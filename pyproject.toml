@@ -1,0 +1,17 @@
+[project]
+name = "alesca-tfg"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Alberto España", email = "aespac00@estudiantes.unileon.es" }
+]
+requires-python = ">=3.14"
+dependencies = []
+
+[project.scripts]
+alesca-tfg = "alesca_tfg:main"
+
+[build-system]
+requires = ["uv_build>=0.12.13,<0.13.0"]
+build-backend = "uv_build"
