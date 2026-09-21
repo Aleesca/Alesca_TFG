@@ -1,0 +1,77 @@
+# Gobierno del repositorio
+
+## Propósito y ámbito
+
+Este documento establece las reglas operativas para trabajar en todo el
+repositorio. Su objetivo es que cualquier persona o agente pueda continuar el
+trabajo existente, localizar la intención funcional vigente y mantener
+coherentes la implementación, las pruebas y la documentación.
+
+Antes de actuar, se deben consultar la fotografía operativa de
+[`ESTADO.md`](ESTADO.md) y el catálogo de especificaciones de
+[`specs/ESPECIFICACION.md`](specs/ESPECIFICACION.md).
+
+## Jerarquía documental
+
+Las instrucciones se aplican en este orden de prevalencia, sin usar la fecha de
+los archivos para resolver conflictos:
+
+1. Instrucciones externas de mayor autoridad aplicables a la tarea.
+2. El `AGENTS.md` aplicable más cercano al archivo o directorio afectado.
+3. Este `AGENTS.md` raíz.
+4. La especificación funcional vigente propietaria de la capacidad afectada.
+5. La documentación general del repositorio.
+
+Un futuro `AGENTS.md` anidado puede concretar reglas para su ámbito. Puede
+prevalecer sobre una regla raíz por ser más específico, pero no puede debilitar
+ni contradecir una regla declarada aquí como **invariante global**. Si dos
+instrucciones del mismo nivel resultan incompatibles, se debe detener el cambio,
+hacer explícita la contradicción y solicitar una decisión; no se elegirá por la
+antigüedad o novedad del archivo.
+
+Las especificaciones expresan la intención y los requisitos funcionales. El
+código y las pruebas describen lo que está implementado y comprobado. `ESTADO.md`
+es únicamente una fotografía operativa reemplazable. Si esta fotografía no
+coincide con el repositorio, se corrige `ESTADO.md`; esa corrección no autoriza a
+alterar silenciosamente una especificación ni a presentar la implementación
+actual como intención funcional.
+
+## Invariante global: continuidad e incremento
+
+> **ANTE CUALQUIER MODIFICACIÓN, ESTÁ PROHIBIDO REINICIAR LA TAREA, RECREAR LA
+> ESPECIFICACIÓN COMPLETA O SUSTITUIRLA POR OTRA PARA EVITAR ACTUALIZARLA. SE
+> DEBE PARTIR DEL ESTADO REAL DEL REPOSITORIO Y AJUSTAR INCREMENTALMENTE LA SPEC
+> PROPIETARIA EXISTENTE, CONSERVANDO SU TRAZABILIDAD.**
+
+Esta regla es una invariante global y también obliga a los futuros
+`AGENTS.md` anidados. Solo se crea una spec cuando aparece una capacidad
+funcional genuinamente nueva y ninguna spec vigente es propietaria de ella. Una
+corrección, ampliación o cambio de una capacidad ya descrita no constituye una
+capacidad nueva.
+
+## Flujo de trabajo obligatorio
+
+1. Inspeccionar el estado de Git y los cambios existentes para no sobrescribir
+   trabajo en curso.
+2. Leer [`ESTADO.md`](ESTADO.md) y contrastarlo con el código, las pruebas y los
+   demás artefactos afectados.
+3. Consultar [`specs/ESPECIFICACION.md`](specs/ESPECIFICACION.md), localizar la
+   única spec propietaria de la capacidad y leerla completa antes de modificarla.
+4. Continuar desde el estado actual y efectuar el cambio mínimo coherente con
+   las reglas y la intención vigentes.
+5. Verificar el comportamiento con las pruebas o comprobaciones pertinentes.
+6. Actualizar de forma conjunta, cuando corresponda:
+   - la spec propietaria y su registro de cambios;
+   - las pruebas y la documentación afectadas;
+   - el catálogo de specs, si cambia su metainformación;
+   - `ESTADO.md`, si cambia la fotografía operativa, el trabajo en curso, los
+     próximos pasos, los bloqueos o las decisiones pendientes.
+7. Revisar el diff completo y dejar explícita cualquier contradicción o trabajo
+   pendiente que no pueda resolverse dentro del alcance autorizado.
+
+Cuando no exista una spec propietaria, se debe decidir primero si el trabajo
+introduce una capacidad nueva. Solo en ese caso se asignará el siguiente
+identificador disponible conforme a la portada de especificaciones. Si la
+capacidad ya existe pero aún no está documentada, se debe registrar la
+inconsistencia y solicitar una decisión antes de crear archivos; no se asumirá
+que la ausencia documental convierte la capacidad en nueva.
