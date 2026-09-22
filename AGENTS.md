@@ -75,3 +75,34 @@ identificador disponible conforme a la portada de especificaciones. Si la
 capacidad ya existe pero aún no está documentada, se debe registrar la
 inconsistencia y solicitar una decisión antes de crear archivos; no se asumirá
 que la ausencia documental convierte la capacidad en nueva.
+
+## Organización y trazabilidad del trabajo
+
+La secuencia organizativa está en
+[`plans/organizacion-tfg-planta-motorizacion.md`](plans/organizacion-tfg-planta-motorizacion.md).
+Los hitos se cierran por evidencia de aceptación, no por fechas ni por completar
+una disciplina aislada.
+
+- Los documentos externos pendientes de revisión son contexto no aprobado. No
+  pueden cerrar decisiones del repositorio ni adquirir autoridad normativa por
+  incorporarse a un plan.
+- Las propuestas se mantienen en `plans/`; `docs/` recoge únicamente decisiones
+  metodológicas aprobadas, con su evidencia. Los registros editoriales de
+  `TFG_Memoria/docs/` conservan su función y sus reglas locales.
+- No se crea `SPEC-001` durante la aprobación. Antes del primer desarrollo se
+  delimitará la capacidad del recorrido reproducible desde un caso versionado
+  hasta sus KPI, si los tutores confirman ese comienzo, siguiendo el catálogo.
+- El contrato CSV/JSON sigue siendo candidato. El futuro trazador delimitará un
+  subconjunto mínimo con identificadores estables, unidades, procedencia, versión
+  y manifiesto de ejecución.
+- Un dato sin fuente se registra como supuesto o necesidad pendiente. No se
+  presupone la disponibilidad de informes JATO ni de información por solicitar.
+- La lógica necesaria para reproducir resultados reside en código comprobable;
+  los cuadernos se reservan para exploración.
+- Cada resultado debe enlazar con sus datos, configuración y ejecución. Cada
+  hito debe entregar un recorrido revisable conforme a su aceptación.
+- Un cambio de alcance o metodología requiere actualizar primero los documentos
+  propietarios y después sus artefactos dependientes.
+- La evaluación distingue cumplimiento, incumplimiento e inconclusión. La
+  ausencia de una alternativa satisfactoria es una conclusión válida y no obliga
+  a seleccionar la menos deficiente.

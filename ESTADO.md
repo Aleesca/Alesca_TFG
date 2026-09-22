@@ -37,28 +37,45 @@ capacidades funcionales y su desarrollo todavía no han comenzado.
 - Portada, catálogo y reglas de evolución incremental de las especificaciones en
   [`specs/ESPECIFICACION.md`](specs/ESPECIFICACION.md).
 
+- Organización del trabajo en seis hitos dependientes de evidencia, con reparto
+  de responsabilidades por directorio y reglas de trazabilidad incorporadas.
+- Registro de revisión preparado en el
+  [plan de planta de motorización](plans/organizacion-tfg-planta-motorizacion.md),
+  sin atribuir aprobación a las propuestas externas.
+
 ## Trabajo en curso
 
+La organización documental del plan está implantada. El hito 1, alineación y
+aprobación, sigue pendiente de revisión con los tutores: no existe todavía una
+base aprobada. Los hitos 2 a 6 no han comenzado.
+
 No hay una capacidad funcional en implementación ni una spec funcional abierta.
-El catálogo está preparado, pero aún no contiene `SPEC-001`. En la memoria
-quedan pendientes las decisiones autorales necesarias para fijar la hipótesis,
-los objetivos específicos y el protocolo experimental.
+El catálogo aún no contiene `SPEC-001`. La hipótesis, los objetivos específicos y
+el protocolo experimental siguen pendientes; el índice y las decisiones
+editoriales se actualizarán incrementalmente cuando se acuerden.
 
 ## Próximos pasos
 
-1. Acordar con los tutores la hipótesis, los objetivos y el alcance experimental
-   que gobernarán el índice detallado de la memoria.
-2. Acordar y delimitar la primera capacidad funcional del simulador.
-3. Confirmar que no tiene una spec propietaria y, si es genuinamente nueva,
-   crear `SPEC-001` como borrador o spec vigente según su grado de definición.
-4. Desarrollar esa capacidad de forma trazable junto con sus pruebas y la
-   documentación pertinente.
+1. Identificar y revisar con los tutores los cuatro documentos externos y
+   registrar cada propuesta y su resolución en el plan, con evidencia.
+2. Acordar alcance, objetivos, exclusiones y metodología, resolver contradicciones
+   y sincronizar las decisiones aprobadas, el índice y los registros autorales.
+3. Si se confirma el comienzo propuesto, delimitar la primera capacidad como el
+   recorrido reproducible desde un caso versionado hasta sus KPI y crear
+   `SPEC-001` conforme al catálogo antes del desarrollo.
+4. Continuar con los hitos de trazador mínimo, caso base, alternativas integradas,
+   robustez y cierre reproducible, sujetos a sus criterios de aceptación.
 5. Confirmar los requisitos formales de entrega y completar
    `TFG_Memoria/docs/requisitos_reglamento.md` con sus fuentes oficiales.
 
 ## Bloqueos o inconsistencias
 
 - No se han identificado bloqueos técnicos activos.
+- Los cuatro documentos externos no están identificados ni disponibles en el
+  plan; su contenido y aprobación no se han verificado. Esto impide cerrar el
+  hito de alineación, pero no la organización documental.
+- No se han recopilado datos ni iniciado modelos, experimentos o redacción de
+  memoria como parte de esta reorganización.
 - Los requisitos formales detallados de la memoria todavía deben contrastarse
   con la normativa vigente de la EIIIA y con las indicaciones de los tutores.
 
@@ -70,3 +87,7 @@ los objetivos específicos y el protocolo experimental.
   formato definitivo de los anejos.
 - Definir el alcance y el estado inicial de la primera capacidad funcional antes
   de asignar `SPEC-001`.
+- Confirmar la cadena propuesta completa, incluida selección del caso,
+  emplazamiento, manutención y evaluación económica, sin asumir aprobación.
+- Confirmar el trazador como primera capacidad y su contrato mínimo; CSV/JSON
+  es candidato y los informes JATO son posibles entradas, no datos disponibles.
