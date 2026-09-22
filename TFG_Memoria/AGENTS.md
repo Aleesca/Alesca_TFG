@@ -1,0 +1,83 @@
+# Gobierno local de `TFG_Memoria`
+
+## Propósito y prevalencia
+
+Esta carpeta contiene la memoria LaTeX del TFG sobre diseño y optimización de
+capacidad y distribución en planta mediante simulación de eventos discretos.
+Estas reglas especializan el [`AGENTS.md`](../AGENTS.md) raíz y no pueden
+debilitar sus invariantes, en particular la continuidad del trabajo y la
+actualización incremental de las especificaciones propietarias.
+
+Toda tarea de redacción, revisión, reestructuración o integración de contenido
+académico en esta carpeta debe aplicar la skill `redactar-latex-academico`.
+
+## Fuentes de verdad
+
+- [`../ESTADO.md`](../ESTADO.md): situación operativa del proyecto.
+- [`../specs/ESPECIFICACION.md`](../specs/ESPECIFICACION.md) y la spec
+  propietaria que exista: intención funcional de las capacidades.
+- `../src/`, `../tests/`, `../data/`, `../notebooks/` y `../results/`:
+  implementación y evidencia técnica disponible.
+- [`docs/indice_detallado_memoria.md`](docs/indice_detallado_memoria.md):
+  arquitectura argumental prevista.
+- [`docs/metodologia_redaccion.md`](docs/metodologia_redaccion.md): ciclo de
+  escritura y revisión.
+- [`docs/criterios_redaccion_y_decisiones.md`](docs/criterios_redaccion_y_decisiones.md):
+  criterios editoriales y decisiones pendientes.
+- Los demás archivos de `docs/`: requisitos, fuentes, citas, figuras y
+  referencias cruzadas pendientes.
+
+`main.tex` determina qué módulos se compilan y en qué orden. Los auxiliares de
+LaTeX y el PDF generado no son fuentes de verdad.
+
+## Reglas esenciales
+
+- No inventar datos, resultados, referencias, requisitos, decisiones ni
+  capacidades. Distinguir hechos verificados, propuestas y tareas pendientes.
+- No presentar como resultado lo que solo sea diseño, expectativa o
+  planificación.
+- Mantener la trazabilidad entre objetivos, datos, modelo, escenarios, métricas,
+  resultados, discusión y conclusiones.
+- Conservar la clase documental, las macros y la estructura modular existentes,
+  salvo que una necesidad académica o reglamentaria justifique el cambio.
+- Trabajar normalmente por subsección y revisar la coherencia global al cerrar
+  una sección o un bloque.
+- No retirar una marca `PENDIENTE` hasta resolverla o trasladarla al registro
+  especializado correspondiente.
+- No activar bibliografía, símbolos ni anejos vacíos. Solo se incorporan al PDF
+  cuando contienen material real y revisado.
+- No versionar auxiliares generados por la compilación.
+- No hacer commits salvo petición explícita del usuario.
+
+## Documentación que consultar
+
+- Para redactar o revisar: índice detallado, metodología de redacción y
+  criterios editoriales.
+- Para una afirmación externa: `plan_fuentes.md` y
+  `citas_pendientes_redaccion.md`; no añadir una cita sin verificar la fuente.
+- Para cambiar formato o preliminares: `requisitos_reglamento.md` y la fuente
+  normativa oficial aplicable.
+- Para figuras o tablas: `plan_figuras_diagramas.md` y la ficha `FIG-xxx.md`.
+- Para referencias internas todavía inestables:
+  `referencias_cruzadas_pendientes.md`.
+- Para explicar implementación, datos o resultados: contrastar directamente con
+  el artefacto del repositorio y con su spec propietaria, si existe.
+
+## Sincronización obligatoria
+
+Cuando una edición cambie la narrativa, las fuentes, las figuras, las
+referencias o la evidencia usada, se actualizarán en el mismo cambio los
+registros editoriales afectados. Si cambia la situación operativa, los próximos
+pasos o una decisión pendiente, se actualizará también `../ESTADO.md`.
+
+## Verificación
+
+La compilación canónica se ejecuta desde esta carpeta:
+
+```bash
+latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex
+```
+
+Después de modificar contenido o maquetación se revisarán el registro de
+compilación, las referencias y el PDF renderizado. El cierre exige además
+revisar el diff completo para detectar cambios no solicitados.

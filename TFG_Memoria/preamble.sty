@@ -42,7 +42,7 @@
 \numberwithin{equation}{section}	% Añade 1.1 ...
 
 % Formato de pagina, margenes...
-\pagestyle{fancy}	
+\pagestyle{fancy}
  	\geometry{
  	a4paper,
  	left=30mm,
@@ -52,7 +52,7 @@
 	headheight = 2cm
  	}
 \setlength{\parindent}{0.5cm}
- 
+
 % Formato de titulos, subtitulos...
 \titleformat{\section}{\normalfont\fontsize{28pt}{28pt}\selectfont\bfseries}{\thesection.}{0.5em}{}
 
@@ -61,23 +61,23 @@
 \titleformat{\subsubsection}{\normalfont\fontsize{12pt}{12pt}\selectfont\bfseries}{\thesubsubsection.}{0.5em}{}
 
 \titlespacing*{\section}{0pt}{0pt}{12pt}	% Linea debajo
-\titlespacing*{\subsection}{0pt}{18pt}{12pt} 
- 
+\titlespacing*{\subsection}{0pt}{18pt}{12pt}
+
 % Pies de imagen y tabla
 \usepackage{caption}
 \usepackage{subcaption} % Para subfiguras
 \DeclareCaptionFont{fuenteimg}{\normalfont\fontsize{12pt}{12pt}\selectfont}	% Define fuente pie a 12 pt
 \captionsetup[figure]{font=fuenteimg,labelsep=period} %La pone
 \captionsetup[table]{font=fuenteimg,labelsep=period}
-\captionsetup[subfigure]{font=fuenteimg,labelsep=period,justification=centering} % Alinea captions de subfiguras centrados 
+\captionsetup[subfigure]{font=fuenteimg,labelsep=period,justification=centering} % Alinea captions de subfiguras centrados
 
 % Encabezado y pie
-\fancyhf{} 
+\fancyhf{}
 \lhead{\includegraphics[height=1.2cm]{Figuras/ule.jpg}}
 \chead{\shortstack{Escuela de Ingenierías \\ Industrial, Informática y Aeroespacial}}
 \rhead{Página \textbf{\thepage} de \textbf{\pageref*{LastPage}}} %El * en \pageref quita la ref. que añade hyperref por error.
-\lfoot{Autor: Alberto España Carrete}
-\rfoot{Tutor: Gabriel Medina Martínez}
+\lfoot{Autor: \autorTFG}
+\rfoot{Tutor: \tutorTFGa}
 \renewcommand{\headrulewidth}{1pt}
 \renewcommand{\footrulewidth}{1pt}
 
@@ -98,8 +98,8 @@
 
 \renewcommand{\cfttoctitlefont}{\normalfont\fontsize{28pt}{28pt}\selectfont\bfseries} % Cambia fuente de la plabra "Indice"
 \setlength{\cftaftertoctitleskip}{2cm} % Espacio entre secciones en TOC
-\cftsetindents{section}{1em}{1em} % Deja los numeros separados                                                                                                                                
-\cftsetindents{subsection}{1em}{2.5em} % Aumenta espacio para numeración de subsecciones  
+\cftsetindents{section}{1em}{1em} % Deja los numeros separados
+\cftsetindents{subsection}{1em}{2.5em} % Aumenta espacio para numeración de subsecciones
 \setlength{\cftsubsecindent}{\dimexpr\cftsecindent+\cftsecnumwidth} % Deja las sec y subsec con sangrado
 \setlength{\cftsubsubsecindent}{\dimexpr\cftsubsecindent+\cftsubsecnumwidth}
 

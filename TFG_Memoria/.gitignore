@@ -5,6 +5,13 @@
 *.lot
 *.out
 *.pdf
+*.bbl
+*.blg
+*.bcf
+*.run.xml
+*.fdb_latexmk
+*.fls
+*.xdv
 *.synctex*
 *.auxlock
 TikZ-Cache/

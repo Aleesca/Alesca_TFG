@@ -1,0 +1,58 @@
+# Requisitos del reglamento aplicables a la memoria
+
+## Criterio de este registro
+
+Este documento separa requisitos confirmados, convenciones de la plantilla y
+cuestiones pendientes. Una indicación del proyecto de referencia o una costumbre
+editorial no se presentará como requisito de la Universidad de León sin una
+fuente oficial vigente.
+
+## Fuentes oficiales localizadas
+
+- [Grado en Ingeniería Mecánica de la Universidad de León](https://www.unileon.es/estudiantes/oferta-academica/grados/grado-en-ingenieria-mecanica).
+- [Normativa de TFG de la Escuela de Ingenierías Industrial, Informática y Aeroespacial](https://ingenierias.unileon.es/wp-content/uploads/2021/02/20210125_Reglamento-TFG_EIIIA-aprobado-JE.pdf).
+- Plataforma institucional de solicitud y depósito enlazada desde la página
+  oficial del grado: <https://tfg.unileon.es>.
+
+Antes del depósito debe comprobarse si la EIIIA ha publicado una versión más
+reciente de su normativa o instrucciones adicionales para el curso aplicable.
+
+## Requisitos confirmados
+
+- El TFG del Grado en Ingeniería Mecánica tiene una carga de 12 ECTS según la
+  página oficial del título.
+- La solicitud y el depósito se realizan mediante la plataforma institucional
+  indicada por la Universidad.
+- El trabajo debe permitir integrar las competencias adquiridas y defenderse en
+  acto público, conforme a los resultados de aprendizaje publicados para el
+  título.
+
+## Convenciones actuales de la plantilla
+
+Estas decisiones describen el documento actual; no se elevan a requisito
+normativo sin verificación adicional:
+
+- papel A4, clase `article`, cuerpo de 12 puntos e interlineado de 1,5;
+- portada bilingüe con autor, tutor, cotutor y convocatoria;
+- ficha de resumen y abstract, índices, glosario, bibliografía y anejos;
+- referencias con estilo IEEEtran;
+- encabezado y pie con identificación de Escuela, autor y tutor.
+
+## Pendientes de verificación
+
+| ID | Cuestión | Fuente que debe resolverla | Estado |
+|---|---|---|---|
+| REQ-001 | Extensión y formato definitivos de resumen y abstract. | Normativa/instrucciones EIIIA vigentes. | Pendiente. |
+| REQ-002 | Límites de extensión de la memoria y anejos. | Normativa/instrucciones EIIIA vigentes. | Pendiente. |
+| REQ-003 | Estructura obligatoria según la morfología del TFG. | Comisión de TFG y tutores. | Pendiente. |
+| REQ-004 | Declaración de uso de IA y ubicación exigida. | Política ULE/EIIIA vigente. | Pendiente. |
+| REQ-005 | Reglas de entrega de datos, código o anexos externos. | Plataforma y tutores. | Pendiente. |
+| REQ-006 | Formato de firmas, visto bueno y autorizaciones. | Plantilla oficial vigente. | Pendiente. |
+
+## Comprobación antes del depósito
+
+- confirmar que todas las fuentes normativas siguen vigentes;
+- verificar portada, ficha, firmas y convocatoria;
+- comprobar formato, extensión, declaración de IA y morfología;
+- generar un PDF único y revisar fuentes incrustadas, enlaces y legibilidad;
+- validar el procedimiento y los plazos en la plataforma institucional.

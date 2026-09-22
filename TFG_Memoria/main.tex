@@ -1,0 +1,70 @@
+\documentclass[12pt,a4paper]{article}
+
+% Metadatos compartidos por la portada, la ficha y los encabezados.
+\newcommand{\tituloTFG}{Diseño y optimización de la capacidad y la distribución en planta para el mecanizado y montaje de motores mediante simulación de eventos discretos}
+\newcommand{\tituloTFGEnglish}{Design and Optimization of Capacity and Plant Layout for Machining and Assembly of Engines Using Discrete-Event Simulation}
+\newcommand{\autorTFG}{Alberto España Carrete}
+\newcommand{\tutorTFGa}{Gabriel Medina Martínez}
+\newcommand{\cotutorTFG}{Jonathan Del Campo Díaz}
+\newcommand{\gradoTFG}{Grado en Ingeniería Mecánica}
+\newcommand{\convocatoriaTFG}{Diciembre, 2026}
+
+\usepackage{preamble}
+
+\begin{document}
+
+% Páginas preliminares.
+\hypersetup{pageanchor=false}
+\pagenumbering{gobble}
+\input{sections/00_portada}
+\input{sections/00_agradecimientos}
+
+\clearpage
+\hypersetup{pageanchor=true}
+\pagenumbering{roman}
+\input{sections/00_resumen}
+\input{sections/00_indices}
+\input{sections/00_abreviaturas}
+% Activar cuando exista al menos una entrada real y definida:
+% \input{sections/00_simbolos_unidades}
+
+% Cuerpo de la memoria.
+\clearpage
+\pagenumbering{arabic}
+
+\section{Introducción}
+\label{sec:introduccion}
+\input{sections/01_introduccion}
+
+\section{Estado del arte}
+\label{sec:estado-arte}
+\input{sections/02_estado_arte}
+
+\section{Metodología}
+\label{sec:metodologia}
+\input{sections/03_sistema_productivo}
+\input{sections/04_modelo_simulacion}
+\input{sections/05_diseno_experimental}
+
+\section{Resultados y discusión}
+\label{sec:resultados-discusion}
+\input{sections/06_resultados}
+\input{sections/07_discusion}
+
+\section{Conclusiones y trabajo futuro}
+\label{sec:conclusiones}
+\input{sections/08_conclusiones}
+
+% Bibliografía. Activar este bloque cuando exista la primera cita pertinente y
+% verificada en el texto. No se usará \nocite{*}.
+% \clearpage
+% \renewcommand{\refname}{Bibliografía}
+% \bibliographystyle{IEEEtran}
+% \phantomsection
+% \addcontentsline{toc}{section}{Bibliografía}
+% \bibliography{refs}
+
+% Anejos. Los esqueletos de appendices/ se activarán individualmente cuando
+% contengan evidencia real y revisada.
+
+\end{document}
