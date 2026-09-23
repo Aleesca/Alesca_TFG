@@ -12,6 +12,8 @@ mediante simulación de eventos discretos.
 - [`TFG_Memoria/README.md`](TFG_Memoria/README.md): organización y flujo de
   trabajo de la memoria LaTeX.
 - [`plans/`](plans/): planes de implantación y evolución del proyecto.
+- [`.agents/skills/`](.agents/skills/): flujos reutilizables adaptados al
+  gobierno, la documentación y las herramientas del TFG.
 
 ## Organización del trabajo
 
@@ -32,6 +34,7 @@ robustez y contraste, y cierre reproducible. No hay un calendario fijo aprobado.
 | `notebooks/` | Exploración; la lógica necesaria para reproducir resultados pasa a `src/`. |
 | `results/` | Resultados vinculados a datos, configuración y ejecución reproducible. |
 | `TFG_Memoria/` | Narración académica sustentada por evidencia y registros editoriales. |
+| `.agents/skills/` | Instrucciones especializadas para las tareas recurrentes del proyecto. |
 
 La cadena propuesta abarca caso, emplazamiento, producto, demanda, procesos,
 capacidad, distribución en planta, manutención, simulación y evaluación económica.

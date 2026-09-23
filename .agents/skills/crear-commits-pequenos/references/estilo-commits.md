@@ -1,28 +1,36 @@
 # Estilo de commits
 
-## Asuntos
+## Prioridad de estilo
 
-Usar preferentemente:
+Aplicar las fuentes en este orden:
 
-- una frase breve en espanol;
-- verbo en presente, tercera persona;
-- mayuscula inicial;
-- intencion y resultado reconocibles;
-- sin prefijo, ambito entre parentesis ni punto final.
+1. Convención indicada expresamente por el usuario.
+2. Convención establecida por las instrucciones aplicables del repositorio.
+3. Patrón predominante en los commits recientes y representativos.
+4. Estilo alternativo de esta guía cuando no exista una convención reconocible.
 
-Ejemplos acordes al historial reciente:
+La coherencia comprende el idioma, los prefijos, los ámbitos, las mayúsculas, el
+tiempo verbal y el nivel de detalle. No se debe tratar un commit aislado como
+convención si el resto del historial sigue otro patrón.
 
-- `Alinea la documentacion con la evidencia final`
-- `Hace reproducible el entrenamiento neuronal`
-- `Consolida la evidencia experimental comparable`
-- `Generaliza la transferencia de PID congelados`
-- `Endurece la generacion atomica de datasets`
-- `Documenta el flujo de tuneo PID base`
+El historial reciente de este repositorio utiliza asuntos con prefijos y ámbitos,
+por ejemplo:
+
+- `docs(planning): implement motor plant work organization plan`
+- `feat(thesis): establish modular and traceable writing workflow`
+- `build(uv): configure Python environment`
+
+Mientras ese patrón siga vigente, los nuevos commits deben conservarlo salvo que
+el usuario indique otra convención.
+
+## Estilo alternativo
+
+Cuando no exista una convención clara, usar una frase breve en español, con
+intención reconocible, verbo en presente, mayúscula inicial, sin prefijo ni punto
+final.
 
 Evitar:
 
-- `feat: add controller`
-- `docs(simulador): update docs`
 - `chore: miscellaneous changes`
 - `Cambios varios`
 - asuntos que enumeren muchos cambios independientes.

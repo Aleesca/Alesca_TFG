@@ -1,6 +1,6 @@
 # Estado operativo del proyecto
 
-Fecha de actualización: **2026-09-22**
+Fecha de actualización: **2026-09-23**
 
 Esta página es una fotografía reemplazable del estado actual, no una bitácora.
 El historial se conserva en Git y, para la evolución funcional, en el registro
@@ -42,6 +42,10 @@ capacidades funcionales y su desarrollo todavía no han comenzado.
 - Registro de revisión preparado en el
   [plan de planta de motorización](plans/organizacion-tfg-planta-motorizacion.md),
   sin atribuir aprobación a las propuestas externas.
+- Flujos de trabajo del agente adaptados al TFG para definir capacidades,
+  redactar documentación, revisar la arquitectura de información y preparar
+  commits pequeños. El flujo funcional reutiliza el catálogo y el plan vigentes,
+  sin introducir PRD ni planes paralelos por defecto.
 
 ## Trabajo en curso
 

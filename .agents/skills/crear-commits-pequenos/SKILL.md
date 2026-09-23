@@ -1,20 +1,25 @@
 ---
 name: crear-commits-pequenos
-description: Revisar cambios Git, dividirlos en unidades funcionales pequeñas y crear commits con asuntos expresivos y sencillos, sin prefijos de Conventional Commits. Usar cuando el usuario pida preparar, dividir, organizar, realizar o revisar commits en este repositorio.
+description: Revisar cambios Git, dividirlos en unidades funcionales pequeñas y crear commits coherentes con la convención del repositorio. Usar cuando el usuario pida preparar, dividir, organizar, realizar o revisar commits en este repositorio.
 ---
 
 # Crear commits pequenos
 
 ## Regla principal
 
-Crear commits solo cuando el usuario lo solicite explicitamente. Hacer que cada commit represente una unica unidad funcional completa y revisable.
+Crear commits solo cuando el usuario lo solicite explicitamente. Hacer que cada commit represente una unica unidad funcional completa y revisable. La coherencia con las indicaciones del usuario y con el historial del repositorio prevalece sobre las preferencias de estilo predeterminadas.
 
 Leer [estilo-commits.md](references/estilo-commits.md) antes de crear los commits.
+
+Antes de preparar el primer commit, presentar la agrupación propuesta y sus
+asuntos para que el usuario pueda revisarlos. Crear los commits después de su
+aprobación; una autorización para implementar de forma autónoma no elimina esta
+revisión específica de la historia Git.
 
 ## Preparar la division
 
 1. Leer las instrucciones `AGENTS.md` aplicables.
-2. Inspeccionar `git status`, `git diff`, `git diff --staged` y el historial reciente.
+2. Inspeccionar `git status`, `git diff`, `git diff --staged` y el historial reciente para identificar su convención de mensajes.
 3. Identificar cambios ajenos o no relacionados y dejarlos intactos.
 4. Dividir por intencion funcional, no solo por tipo de archivo.
 5. Mantener juntos una modificacion y sus pruebas o documentacion necesaria.
@@ -27,8 +32,18 @@ Leer [estilo-commits.md](references/estilo-commits.md) antes de crear los commit
 - Revisar el diff staged antes de confirmar.
 - Ejecutar las verificaciones focales apropiadas para esa unidad.
 - Comprobar que no se incluyen secretos, caches, artefactos generados ni resultados accidentales.
-- Usar un asunto en espanol, sencillo, expresivo y sin punto final.
-- No usar prefijos como `feat:`, `fix:`, `docs:`, `test:`, `chore:`, `refactor:` ni variantes con ambito.
+- Mantener el idioma, el formato, los prefijos, los ámbitos y el tono de la
+  convención vigente en el repositorio, salvo indicación expresa del usuario.
+- Si el historial no muestra una convención clara, usar como alternativa un
+  asunto en español, sencillo, expresivo, sin prefijo y sin punto final.
+
+## Archivos no textuales
+
+Agrupar PDF, DOCX, imágenes, datasets y otros archivos no textuales por su
+relación funcional con el cambio. Pueden compartir commit con sus fuentes,
+configuración o documentación cuando formen una unidad revisable. Separarlos
+cuando sean un resultado independiente o cuando la división facilite de forma
+clara la revisión.
 
 ## Finalizar
 

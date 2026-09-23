@@ -1,11 +1,13 @@
 ---
 name: conventional-commits
-description: Propose English Conventional Commit messages following the official Conventional Commits 1.0.0 specification. Use when the user asks for commit names, commit proposals, commit messages, Conventional Commits, or wants commit wording adapted to another active skill or project area.
+description: Propose English Conventional Commit messages following version 1.0.0. Use only when the user explicitly requests Conventional Commits or typed English commit prefixes.
 ---
 
 # Conventional Commits
 
-Use this skill when the user asks for commit message proposals, commit names, commit titles, Conventional Commits, or commit wording related to work done through another skill.
+Use this skill only when the user explicitly asks for Conventional Commits or
+for typed commit prefixes in English. Ordinary commit preparation in this
+repository follows its local Spanish commit convention.
 
 All proposed commit messages must be in English, even when the conversation, source files, or project documentation are in another language.
 
@@ -73,10 +75,7 @@ When another skill is active, adapt the scope or description to that work:
 | Related skill | Suggested scopes |
 | --- | --- |
 | `spec-driven-development` | `spec`, `planning`, `skills` |
-| `prd-to-plan` | `plans`, `planning` |
-| `write-a-prd` | `prd`, `planning` |
 | `nlm-skill` | `notebooklm`, `automation` |
-| `doc_tecnica_solar_hibrida` | `solar`, `docs` |
 
 Do not edit other skills just to integrate this one unless the user explicitly asks for cross-references.
 

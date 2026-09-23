@@ -1,200 +1,75 @@
 ---
 name: spec-driven-development
-description: Creates specs before coding. Use when starting a new project, feature, or significant change and no specification exists yet. Use when requirements are unclear, ambiguous, or only exist as a vague idea.
+description: Define, update and plan functional capabilities in this TFG before implementation. Use when a capability is new, changes behavior or acceptance criteria, or still has material unresolved requirements.
 ---
 
-# Spec-Driven Development
+# Desarrollo guiado por especificaciones del TFG
 
-## Overview
+Convierte una necesidad funcional en el siguiente artefacto útil y mantiene
+alineadas la intención, la implementación y la evidencia. No impone una cadena
+de documentos cuando la tarea ya está suficientemente definida.
 
-Write a structured specification before writing any code. The spec is the shared source of truth between you and the human engineer — it defines what we're building, why, and how we'll know it's done. Code without a spec is guessing.
+## Referencias obligatorias
 
-## When to Use
+Antes de cambiar una capacidad funcional:
 
-- Starting a new project or feature
-- Requirements are ambiguous or incomplete
-- The change touches multiple files or modules
-- You're about to make an architectural decision
-- The task would take more than 30 minutes to implement
+1. Lee el `AGENTS.md` aplicable y `ESTADO.md`.
+2. Consulta `specs/ESPECIFICACION.md` y localiza la única spec propietaria.
+3. Contrasta la intención con el código, las pruebas, los datos, los resultados
+   y los planes afectados.
 
-**When NOT to use:** Single-line fixes, typo corrections, or changes where requirements are unambiguous and self-contained.
+Las reglas del catálogo prevalecen sobre cualquier estructura genérica propuesta
+por esta skill.
 
-## The Gated Workflow
+## Elegir el siguiente artefacto
 
-Spec-driven development has four phases. Do not advance to the next phase until the current one is validated.
+- Si falta aclarar intención, alcance o resultado esperado, registra esa
+  definición en el plan o documento propietario pertinente. No crees por defecto
+  un `definition.md` ni un PRD separado.
+- Si la petición es un documento, una investigación o una propuesta, produce el
+  entregable adecuado cuando su propósito esté claro. Una preparación temporal
+  puede retirarse cuando el entregable absorba toda su función.
+- Si la petición introduce o modifica comportamiento técnico, trabaja sobre la
+  spec propietaria antes de implementar.
+- Crea una spec nueva únicamente para una capacidad genuinamente nueva sin
+  propietaria. Una corrección, ampliación o restricción actualiza de forma
+  incremental la spec existente y su registro de cambios.
 
-```
-SPECIFY ──→ PLAN ──→ TASKS ──→ IMPLEMENT
-   │          │        │          │
-   ▼          ▼        ▼          ▼
- Human      Human    Human      Human
- reviews    reviews  reviews    reviews
-```
+No confundas la autorización del usuario para trabajar con una aprobación
+académica. Las decisiones pendientes de los tutores siguen figurando como tales.
 
-### Phase 1: Specify
+## Definir y planificar
 
-Start with a high-level vision. Ask the human clarifying questions until requirements are concrete.
+La spec debe conservar la estructura exigida por el catálogo y concretar el
+comportamiento observable y los criterios de aceptación necesarios para poder
+construir y verificar la capacidad. Incluye decisiones de implementación solo
+cuando formen parte estable del contrato o de sus restricciones.
 
-**Surface assumptions immediately.** Before writing any spec content, list what you're assuming:
+Usa un plan o una lista de tareas cuando ayuden a ordenar trabajo sustancial.
+Actualiza el plan propietario existente si el trabajo ya forma parte de él. Si
+se necesita un plan específico, organízalo por recorridos verificables de
+extremo a extremo, con dependencias, aceptación y comprobación proporcionadas.
+Señala qué partes pueden ejecutarse en paralelo cuando sean independientes.
 
-```
-ASSUMPTIONS I'M MAKING:
-1. This is a web application (not native mobile)
-2. Authentication uses session-based cookies (not JWT)
-3. The database is PostgreSQL (based on existing Prisma schema)
-4. We're targeting modern browsers only (no IE11)
-→ Correct me now or I'll proceed with these.
-```
+No fijes una cantidad de fases, archivos o tareas por adelantado. Los planes y
+las tareas son artefactos de trabajo; al completarlos, actualiza su estado o
+condénsalos según las reglas del repositorio en lugar de dejarlos como trabajo
+activo.
 
-Don't silently fill in ambiguous requirements. The spec's entire purpose is to surface misunderstandings *before* code gets written — assumptions are the most dangerous form of misunderstanding.
+## Ejecutar y cerrar
 
-**Write a spec document covering these six core areas:**
+Implementa desde el estado real del repositorio y conserva el trabajo ajeno.
+Cuando aparezca una decisión funcional nueva, actualiza primero la spec y
+después los artefactos dependientes. Verifica los criterios de aceptación con
+las comprobaciones pertinentes.
 
-1. **Objective** — What are we building and why? Who is the user? What does success look like?
+Al cerrar, revisa conjuntamente:
 
-2. **Commands** — Full executable commands with flags, not just tool names.
-   ```
-   Build: npm run build
-   Test: npm test -- --coverage
-   Lint: npm run lint --fix
-   Dev: npm run dev
-   ```
+- spec y registro de cambios;
+- implementación y pruebas;
+- datos, configuración, ejecución y resultados afectados;
+- documentación y memoria que consuman esa evidencia;
+- catálogo y `ESTADO.md` cuando cambie su información.
 
-3. **Project Structure** — Where source code lives, where tests go, where docs belong.
-   ```
-   src/           → Application source code
-   src/components → React components
-   src/lib        → Shared utilities
-   tests/         → Unit and integration tests
-   e2e/           → End-to-end tests
-   docs/          → Documentation
-   ```
-
-4. **Code Style** — One real code snippet showing your style beats three paragraphs describing it. Include naming conventions, formatting rules, and examples of good output.
-
-5. **Testing Strategy** — What framework, where tests live, coverage expectations, which test levels for which concerns.
-
-6. **Boundaries** — Three-tier system:
-   - **Always do:** Run tests before commits, follow naming conventions, validate inputs
-   - **Ask first:** Database schema changes, adding dependencies, changing CI config
-   - **Never do:** Commit secrets, edit vendor directories, remove failing tests without approval
-
-**Spec template:**
-
-```markdown
-# Spec: [Project/Feature Name]
-
-## Objective
-[What we're building and why. User stories or acceptance criteria.]
-
-## Tech Stack
-[Framework, language, key dependencies with versions]
-
-## Commands
-[Build, test, lint, dev — full commands]
-
-## Project Structure
-[Directory layout with descriptions]
-
-## Code Style
-[Example snippet + key conventions]
-
-## Testing Strategy
-[Framework, test locations, coverage requirements, test levels]
-
-## Boundaries
-- Always: [...]
-- Ask first: [...]
-- Never: [...]
-
-## Success Criteria
-[How we'll know this is done — specific, testable conditions]
-
-## Open Questions
-[Anything unresolved that needs human input]
-```
-
-**Reframe instructions as success criteria.** When receiving vague requirements, translate them into concrete conditions:
-
-```
-REQUIREMENT: "Make the dashboard faster"
-
-REFRAMED SUCCESS CRITERIA:
-- Dashboard LCP < 2.5s on 4G connection
-- Initial data load completes in < 500ms
-- No layout shift during load (CLS < 0.1)
-→ Are these the right targets?
-```
-
-This lets you loop, retry, and problem-solve toward a clear goal rather than guessing what "faster" means.
-
-### Phase 2: Plan
-
-With the validated spec, generate a technical implementation plan:
-
-1. Identify the major components and their dependencies
-2. Determine the implementation order (what must be built first)
-3. Note risks and mitigation strategies
-4. Identify what can be built in parallel vs. what must be sequential
-5. Define verification checkpoints between phases
-
-The plan should be reviewable: the human should be able to read it and say "yes, that's the right approach" or "no, change X."
-
-### Phase 3: Tasks
-
-Break the plan into discrete, implementable tasks:
-
-- Each task should be completable in a single focused session
-- Each task has explicit acceptance criteria
-- Each task includes a verification step (test, build, manual check)
-- Tasks are ordered by dependency, not by perceived importance
-- No task should require changing more than ~5 files
-
-**Task template:**
-```markdown
-- [ ] Task: [Description]
-  - Acceptance: [What must be true when done]
-  - Verify: [How to confirm — test command, build, manual check]
-  - Files: [Which files will be touched]
-```
-
-### Phase 4: Implement
-
-Execute tasks one at a time following `incremental-implementation` and `test-driven-development` skills. Use `context-engineering` to load the right spec sections and source files at each step rather than flooding the agent with the entire spec.
-
-## Keeping the Spec Alive
-
-The spec is a living document, not a one-time artifact:
-
-- **Update when decisions change** — If you discover the data model needs to change, update the spec first, then implement.
-- **Update when scope changes** — Features added or cut should be reflected in the spec.
-- **Commit the spec** — The spec belongs in version control alongside the code.
-- **Reference the spec in PRs** — Link back to the spec section that each PR implements.
-
-## Common Rationalizations
-
-| Rationalization | Reality |
-|---|---|
-| "This is simple, I don't need a spec" | Simple tasks don't need *long* specs, but they still need acceptance criteria. A two-line spec is fine. |
-| "I'll write the spec after I code it" | That's documentation, not specification. The spec's value is in forcing clarity *before* code. |
-| "The spec will slow us down" | A 15-minute spec prevents hours of rework. Waterfall in 15 minutes beats debugging in 15 hours. |
-| "Requirements will change anyway" | That's why the spec is a living document. An outdated spec is still better than no spec. |
-| "The user knows what they want" | Even clear requests have implicit assumptions. The spec surfaces those assumptions. |
-
-## Red Flags
-
-- Starting to write code without any written requirements
-- Asking "should I just start building?" before clarifying what "done" means
-- Implementing features not mentioned in any spec or task list
-- Making architectural decisions without documenting them
-- Skipping the spec because "it's obvious what to build"
-
-## Verification
-
-Before proceeding to implementation, confirm:
-
-- [ ] The spec covers all six core areas
-- [ ] The human has reviewed and approved the spec
-- [ ] Success criteria are specific and testable
-- [ ] Boundaries (Always/Ask First/Never) are defined
-- [ ] The spec is saved to a file in the repository
+El resultado debe permitir relacionar la decisión funcional con su evidencia
+sin duplicar la misma explicación en varios documentos.
