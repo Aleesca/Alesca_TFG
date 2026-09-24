@@ -33,6 +33,7 @@ TFG_Memoria/
 | Bloque del PDF | Módulos | Función |
 |---|---|---|
 | Preliminares | `sections/00_*.tex` | Portada, agradecimientos, resumen, índices y glosarios. |
+| Antes de la introducción | `00_declaracion_ia_generativa.tex` | Declaración no numerada, dentro de la paginación arábiga del cuerpo. |
 | 1. Introducción | `01_introduccion.tex` | Motivación, objetivos, alcance y estructura. |
 | 2. Estado del arte | `02_estado_arte.tex` | Fundamentos y antecedentes bibliográficos. |
 | 3. Metodología | `03_sistema_productivo.tex` a `05_diseno_experimental.tex` | Sistema real, modelo de simulación y protocolo experimental. |

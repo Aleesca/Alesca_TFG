@@ -7,8 +7,9 @@ estudio técnico experimental de simulación. Los títulos numerados deben
 mantenerse sincronizados con el PDF. Los contenidos descritos son funciones
 narrativas previstas, no afirmaciones de que el trabajo ya se haya realizado.
 
-La hipótesis, los objetivos específicos, los datos disponibles y el protocolo
-experimental están pendientes de confirmación por el usuario. Al acordarlos se
+El objetivo general y una orientación inicial de modelado y evaluación están
+confirmados. La hipótesis, los objetivos específicos, los datos disponibles y
+el protocolo experimental definitivo siguen pendientes. Al acordarlos se
 actualizará este documento de forma incremental, sin rehacerlo desde cero.
 
 ## Título
@@ -23,11 +24,15 @@ and Assembly of Engines Using Discrete-Event Simulation.
 
 Debe formularse con el usuario una pregunta verificable que relacione las
 decisiones de capacidad y layout con indicadores medibles del sistema simulado.
-No se adoptará una hipótesis concreta hasta conocer los datos, las alternativas
-que se compararán y los criterios de éxito.
+El [criterio inicial](../../docs/criterio-inicial-modelado-evaluacion.md) fija el
+diseño integral de la planta como objetivo general y la resiliencia y los
+buffers como foco provisional. No se adoptará una hipótesis concreta hasta
+conocer los datos, las alternativas y los criterios de éxito.
 
 ## Fronteras entre bloques
 
+- La declaración de uso de IA generativa precede a la introducción y comparte
+  con el cuerpo la numeración arábiga de páginas.
 - La introducción formula el problema, los objetivos y el alcance sin anticipar
   resultados.
 - El estado del arte presenta conocimientos externos y alternativas
@@ -38,6 +43,18 @@ que se compararán y los criterios de éxito.
 - Las conclusiones responden a los objetivos y separan lo demostrado del trabajo
   futuro.
 
+## Declaración de uso de IA generativa
+
+**Función narrativa.** Declarar de forma transparente el uso efectivo de
+herramientas de IA generativa durante el trabajo, conforme a la política y al
+formato que resulten aplicables.
+
+**Ubicación confirmada.** Apartado no numerado, inmediatamente antes de la
+introducción y dentro de la misma numeración arábiga de páginas que el cuerpo.
+
+**Pendiente.** Confirmar la política aplicable, las indicaciones de los tutores
+y el contenido definitivo a partir del uso realmente realizado.
+
 # 1. Introducción
 
 ## 1.1 Motivación
@@ -46,16 +63,19 @@ que se compararán y los criterios de éxito.
 contexto del mecanizado y montaje de motores, explicar por qué necesita un
 análisis cuantitativo y justificar el uso de simulación.
 
-**Pendiente.** Confirmar contexto industrial, necesidad concreta y destinatarios
-de las decisiones.
+**Orientación confirmada.** El caso se apoyará en un producto real y una planta
+hipotética. Quedan pendientes el contexto concreto, la necesidad que se
+formulará y los destinatarios de las decisiones.
 
 ## 1.2 Objetivos y alcance
 
 **Función narrativa.** Traducir el problema en un objetivo general, objetivos
 específicos verificables y límites explícitos.
 
-**Pendiente.** Acordar hipótesis o pregunta central, alternativas de layout,
-decisiones de capacidad, horizonte temporal y exclusiones.
+**Orientación confirmada.** Se estudiará integralmente una planta de
+motorización con la [frontera general](../../docs/frontera-de-trabajo.md) ya
+acordada. Quedan pendientes la hipótesis o pregunta central, los objetivos
+específicos, las alternativas, el horizonte y las exclusiones detalladas.
 
 ## 1.3 Estructura del documento
 
@@ -95,27 +115,31 @@ revisados, sin atribuir resultados todavía no obtenidos.
 
 **Función narrativa.** Definir la frontera del sistema real que se representará.
 
-**Contenido por confirmar.** Familias de producto, rutas, operaciones, recursos,
-turnos, calendarios, tiempos, fallos, buffers, transporte, reglas de prioridad,
-fuentes de datos, limpieza y supuestos.
+**Orientación confirmada.** El sistema será una red sincronizada de extremo a
+extremo con detalle selectivo, calidad configurable e intralogística ligada al
+layout. Siguen por confirmar producto, rutas, operaciones, recursos, turnos,
+calendarios, tiempos, parámetros, reglas, fuentes, limpieza y supuestos.
 
 ## 3.2 Modelo de simulación de eventos discretos
 
 **Función narrativa.** Explicar cómo la caracterización se transforma en un
 modelo ejecutable y qué comprobaciones sostienen su credibilidad.
 
-**Contenido por confirmar.** Entidades, eventos, estados, recursos, lógica,
-inicialización, calentamiento, horizonte, aleatoriedad, verificación, validación,
-trazabilidad de configuraciones y limitaciones.
+**Orientación confirmada.** Se empleará simulación de eventos discretos en
+Python con réplicas Montecarlo;
+Simio será opcional y las distribuciones se elegirán por fenómeno y evidencia.
+Siguen por confirmar biblioteca, versiones, entidades, eventos, lógica,
+inicialización, calentamiento, horizonte, parámetros, validación y limitaciones.
 
 ## 3.3 Diseño experimental para capacidad y distribución en planta
 
 **Función narrativa.** Fijar antes de ejecutar qué alternativas se compararán y
 con qué reglas se evaluarán.
 
-**Contenido por confirmar.** Escenario base, factores, niveles, escenarios,
-réplicas, semillas, respuestas, comparaciones, criterios de inclusión y análisis
-de sensibilidad.
+**Orientación confirmada.** Casos deterministas, extremos y revisión visual
+precederán a la experimentación estocástica. Se filtrará primero por requisitos
+y después se compararán compromisos. Siguen por confirmar escenario base,
+factores, niveles, réplicas, semillas, respuestas, umbrales y sensibilidad.
 
 # 4. Resultados y discusión
 

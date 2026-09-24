@@ -17,7 +17,7 @@ título actualmente mostrado en la portada de la memoria.
 
 Preparación y estructuración inicial del proyecto. El repositorio dispone del
 armazón general, del gobierno documental, de un sistema editorial modular y de
-los cuatro documentos de contexto originales. Se está puliendo el flujo previo
+cinco fuentes de contexto originales. Se está puliendo el flujo previo
 al desarrollo; la definición de capacidades funcionales y el TFG técnico aún
 no han comenzado.
 
@@ -32,6 +32,12 @@ no han comenzado.
 - Flujo editorial de la memoria con instrucciones locales, índice detallado,
   metodología de redacción y registros separados para requisitos, fuentes,
   citas, figuras y referencias cruzadas.
+- Inclusión confirmada de un apartado no numerado «Declaración de uso de IA
+  generativa» inmediatamente antes de la introducción y dentro de la misma
+  paginación arábiga que el cuerpo. La estructura está incorporada en
+  `TFG_Memoria/main.tex`; su redacción definitiva sigue pendiente de la política
+  aplicable, las indicaciones de los tutores y el uso efectivo que deba
+  declararse.
 - Compilación canónica de la memoria con `latexmk` y exclusión de auxiliares
   generados.
 - Gobierno documental raíz en [`AGENTS.md`](AGENTS.md).
@@ -40,8 +46,8 @@ no han comenzado.
 
 - Organización del trabajo en seis hitos dependientes de evidencia, con reparto
   de responsabilidades por directorio y reglas de trazabilidad incorporadas.
-- Los cuatro documentos antes situados en `contexto_proyecto/` se han
-  conservado íntegros en
+- Los cuatro documentos antes situados en `contexto_proyecto/` y la declaración
+  de intenciones posterior se han conservado íntegros en
   [`references/propuestas-pendientes/`](references/propuestas-pendientes/README.md).
   El [plan de planta de motorización](plans/organizacion-tfg-planta-motorizacion.md)
   identifica sus aportaciones y registra su estado sin convertirlas en reglas.
@@ -54,6 +60,12 @@ no han comenzado.
 - [Criterio inicial de datos](docs/criterio-datos-caso.md) confirmado: si faltan
   JATO o datos industriales utilizables, podrán emplearse fuentes públicas y
   supuestos explícitos con procedencia y límites registrados.
+- [Criterio inicial de modelado y evaluación](docs/criterio-inicial-modelado-evaluacion.md)
+  confirmado: diseño integral de una planta de motorización, con resiliencia y
+  buffers como foco provisional; producto real y planta hipotética; Python como
+  plataforma principal para simulación de eventos discretos y réplicas
+  Montecarlo; detalle selectivo, verificación
+  previa y comparación mediante requisitos y compromisos.
 - Flujos de trabajo del agente adaptados al TFG para definir capacidades,
   redactar documentación, revisar la arquitectura de información y preparar
   commits pequeños. El flujo funcional reutiliza el catálogo y el plan vigentes,
@@ -63,14 +75,17 @@ no han comenzado.
 
 La organización documental está implantada. El hito 1, alineación y
 confirmación del usuario, sigue abierto: la frontera general y el criterio
-alternativo de datos están confirmados; los métodos, herramientas y umbrales
-concretos se han pospuesto hasta el hito que los necesite. Los hitos 2 a 6 no
-han comenzado; el desarrollo técnico espera una orden expresa del usuario.
+alternativo de datos están confirmados, y ya existe una orientación inicial de
+modelado y evaluación. La pregunta verificable, el caso concreto, los datos,
+los parámetros, la biblioteca, los umbrales y el protocolo definitivo siguen
+pendientes hasta el hito que los necesite. Los hitos 2 a 6 no han comenzado; el
+desarrollo técnico espera una orden expresa del usuario.
 
 No hay una capacidad funcional en implementación ni una spec funcional abierta.
-El catálogo aún no contiene `SPEC-001`. La hipótesis, los objetivos específicos y
-el protocolo experimental siguen pendientes; el índice y las decisiones
-editoriales se actualizarán incrementalmente cuando se acuerden.
+El catálogo aún no contiene `SPEC-001`. El objetivo general está orientado hacia
+el diseño integral, con resiliencia y buffers como foco provisional, pero la
+hipótesis, los objetivos específicos y el protocolo experimental siguen
+pendientes.
 
 ## Próximos pasos
 
@@ -80,7 +95,8 @@ editoriales se actualizarán incrementalmente cuando se acuerden.
    el primer desarrollo, cerrar el hito 1 si su base es suficiente y delimitar
    la primera capacidad antes de crear `SPEC-001` conforme al catálogo.
 3. Confirmar los requisitos formales de entrega y completar
-   `TFG_Memoria/docs/requisitos_reglamento.md` con sus fuentes oficiales.
+   `TFG_Memoria/docs/requisitos_reglamento.md` con sus fuentes oficiales,
+   incluida la redacción y el formato definitivos de la declaración de IA.
 
 ## Bloqueos o inconsistencias
 
@@ -90,16 +106,17 @@ editoriales se actualizarán incrementalmente cuando se acuerden.
   remite a un PDF que habrá que contrastar antes de usar sus afirmaciones en la
   memoria.
 - No se han recopilado datos ni iniciado modelos, experimentos o redacción de
-  memoria como parte de esta reorganización.
+  capítulos de la memoria como parte de esta preparación.
 - Los requisitos formales detallados de la memoria todavía deben contrastarse
   con la normativa vigente de la EIIIA y con las indicaciones de los tutores.
 
 ## Decisiones pendientes
 
 - Confirmar con el usuario la pregunta o hipótesis, los objetivos específicos,
-  los límites detallados del estudio y el protocolo experimental.
-- Confirmar si la entrega requiere declaración específica de uso de IA y el
-  formato definitivo de los anejos.
+  los límites detallados del estudio y el protocolo experimental, partiendo del
+  [criterio inicial confirmado](docs/criterio-inicial-modelado-evaluacion.md).
+- Confirmar el contenido y formato exigidos para la declaración de uso de IA
+  generativa y el formato definitivo de los anejos.
 - Definir el alcance y el estado inicial de la primera capacidad funcional antes
   de asignar `SPEC-001`.
 - Revisar la cadena propuesta completa en los hitos pertinentes, incluida

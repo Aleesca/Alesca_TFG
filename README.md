@@ -13,7 +13,7 @@ mediante simulación de eventos discretos.
   trabajo de la memoria LaTeX.
 - [`plans/`](plans/): planes de implantación y evolución del proyecto.
 - [`references/propuestas-pendientes/`](references/propuestas-pendientes/README.md):
-  cuatro documentos de contexto conservados como propuestas originales.
+  cinco fuentes de contexto conservadas como propuestas originales.
 - [`.agents/skills/`](.agents/skills/): flujos reutilizables adaptados al
   gobierno, la documentación y las herramientas del TFG.
 
@@ -47,5 +47,5 @@ capacidad, distribución en planta, manutención, simulación y evaluación econ
 El alcance concreto, los métodos y sus umbrales siguen pospuestos hasta el hito
 que los necesite; entonces se resolverán en el
 [plan propietario](plans/organizacion-tfg-planta-motorizacion.md). Los cuatro
-documentos de referencia están disponibles, pero no sustituyen las decisiones
-vigentes del repositorio.
+documentos del paquete inicial y la declaración de intenciones posterior están
+disponibles, pero no sustituyen las decisiones vigentes del repositorio.

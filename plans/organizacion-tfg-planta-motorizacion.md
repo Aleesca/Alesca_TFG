@@ -3,8 +3,9 @@
 ## Resumen
 
 - Mantener la estructura actual del repositorio; no necesita una reorganización completa.
-- Conservar los cuatro documentos externos como propuestas originales en
-  `references/propuestas-pendientes/`, sin atribuirles autoridad normativa.
+- Conservar como fuentes originales en `references/propuestas-pendientes/` los
+  cuatro documentos del paquete inicial y la declaración de intenciones
+  posterior, sin atribuirles autoridad normativa.
 - Mantener seis hitos dependientes de evidencia como flujo principal. Las ocho
   fases externas sirven como desglose técnico candidato; sus dieciocho semanas
   no son un calendario comprometido.
@@ -61,7 +62,7 @@ por esta lectura.
 
 ### 1. Alineación y confirmación del usuario
 
-Contrastar el alcance general de los cuatro documentos con las decisiones del
+Contrastar el alcance general de las fuentes originales con las decisiones del
 repositorio. Registrar lo confirmado y posponer los métodos, herramientas,
 umbrales y detalles que correspondan a hitos posteriores. Al abordar cada hito,
 resolver solo las decisiones que condicionen su ejecución y actualizar sus
@@ -120,9 +121,10 @@ Consolidar configuración final, resultados, limitaciones, decisiones, memoria y
 
 ## Supuestos
 
-- Los cuatro documentos conservan el estado de propuesta; sus afirmaciones
+- Las fuentes originales conservan el estado de propuesta; sus afirmaciones
   históricas sobre el antecedente requieren contrastar el PDF original antes
-  de citarse en la memoria.
+  de citarse en la memoria. La declaración posterior es un semillero de ideas,
+  no una confirmación en bloque.
 - La cadena completa es la propuesta de alcance que debe revisar el usuario.
 - No existe por ahora un plazo fijo; el avance se gobierna por hitos de aceptación.
 - Los informes JATO y la información solicitada posteriormente al usuario serán entradas posibles, no datos que se presuponen disponibles.
@@ -132,12 +134,14 @@ Consolidar configuración final, resultados, limitaciones, decisiones, memoria y
 
 Actualizado: **2026-09-24**.
 
-La organización documental está implantada y los cuatro documentos originales
-se conservan como referencia. El usuario ha confirmado el gobierno de las
-propuestas, el flujo de seis hitos y una frontera de trabajo general. Los demás
-bloques metodológicos se revisarán cuando correspondan; ya hay un criterio
-confirmado para suplir la falta de datos. No se ha ordenado comenzar el
-desarrollo ni se ha cerrado el hito 1.
+La organización documental está implantada y las cinco fuentes originales se
+conservan como referencia. El usuario ha confirmado el gobierno de las
+propuestas, el flujo de seis hitos, una frontera de trabajo general, un criterio
+para suplir la falta de datos y un
+[criterio inicial de modelado y evaluación](../docs/criterio-inicial-modelado-evaluacion.md).
+La pregunta verificable, los datos, los parámetros y el protocolo definitivo
+siguen pendientes. No se ha ordenado comenzar el desarrollo ni se ha cerrado el
+hito 1.
 
 | Hito | Estado | Evidencia necesaria para cerrar |
 |---|---|---|
@@ -150,8 +154,8 @@ desarrollo ni se ha cerrado el hito 1.
 
 ### Preparación y transferencia al desarrollo
 
-1. Localizar las cuatro propuestas originales y clasificar sus aportaciones
-   por bloque de decisión. Este inventario ya está hecho.
+1. Localizar las cinco fuentes originales y clasificar sus aportaciones por
+   bloque de decisión. Este inventario ya está hecho.
 2. Mantener pospuestos los detalles técnicos hasta el hito que los necesite.
 3. Al recibir la orden de inicio, resolver lo imprescindible para el primer
    desarrollo, conservar el origen y motivo de cada resolución y sincronizar
@@ -174,7 +178,7 @@ resolverlas todas ahora ni convierte el plan en una agenda de entrevistas.
 |---|---|---|
 | 1 | Problema, alcance y exclusiones; frontera general confirmada, detalle pendiente | ORG-001, ORG-005 |
 | 2 | Caso, demanda, fuentes y condiciones de uso; criterio alternativo de datos confirmado | ORG-004, ORG-013 |
-| 3 | Cadena metodológica y nivel de detalle | ORG-006 |
+| 3 | Cadena metodológica, nivel de detalle y resiliencia | ORG-006, ORG-014 |
 | 4 | Herramientas y disponibilidad | ORG-007 |
 | 5 | Protocolo experimental y comparación | ORG-009 |
 | 6 | Indicadores y regla de decisión | ORG-008 |
@@ -194,6 +198,7 @@ aprobación del repositorio:
 | [Especificación metodológica](../references/propuestas-pendientes/especificacion_metodologica.md) | Versión 1.1; 2026-09-21 | Métodos, umbrales y contrato técnico candidatos. |
 | [Plan de ejecución](../references/propuestas-pendientes/plan_ejecucion.md) | Versión 1.1; 2026-09-21 | Secuencia técnica y calendario propuestos. |
 | [Nota del antecedente](../references/propuestas-pendientes/antecedente_trabajo_procesos.md) | Consulta declarada el 2026-09-21 | Mapa de contenido histórico potencialmente útil; PDF original no contrastado en este repositorio. |
+| [Declaración de intenciones](../references/propuestas-pendientes/declaracion_intenciones.md) | Declaración inicial aportada el 2026-09-24 | Semillero de ideas sometido a decisión por bloques; no confirma en conjunto sus métodos ni ejemplos. |
 
 Estados: **propuesta** (sin adoptar), **confirmada** (aceptada expresamente por
 el usuario), **descartada** (rechazada con motivo) y **pospuesta** (decisión
@@ -203,19 +208,20 @@ fila.
 
 | ID | Bloque y propuesta | Origen | Decisión afectada | Estado y resolución |
 |---|---|---|---|---|
-| ORG-001 | Cadena completa desde caso y emplazamiento hasta evaluación económica. | Propuesta, §§ «Problema industrial propuesto»–«Metodología»; especificación, §§ 1 y 5. | DEC-001 y DEC-002. | Propuesta; concretar frontera y prioridad con el usuario. |
+| ORG-001 | Cadena completa desde caso y emplazamiento hasta evaluación económica. | Propuesta, §§ «Problema industrial propuesto»–«Metodología»; especificación, §§ 1 y 5; declaración de intenciones. | DEC-001 y DEC-002. | Parcialmente confirmada: el objetivo general es el diseño integral de una planta de motorización; la pregunta verificable, la prioridad final de cada bloque y la función económica siguen pendientes ([criterio inicial](../docs/criterio-inicial-modelado-evaluacion.md), usuario, 2026-09-24). |
 | ORG-002 | Primer recorrido reproducible desde caso versionado hasta KPI. | Plan externo, «Fase 1»; especificación, § 8. | Primera capacidad funcional y DEC-006. | Pospuesta hasta la orden de inicio; delimitar antes de `SPEC-001` y del desarrollo (usuario, 2026-09-24). |
 | ORG-003 | Contrato de intercambio CSV/JSON con identificadores, unidades, procedencia y manifiesto. | Especificación, § 8. | DEC-003 y futura spec propietaria. | Pospuesta hasta definir el trazador, si se confirma; el esquema extenso no está adoptado (usuario, 2026-09-24). |
-| ORG-004 | Usar JATO para orientar motor y demanda; solicitar otros datos si existen. | Propuesta, «Selección del caso»; especificación, § 2. | DEC-003. | Pospuesta hasta definir el caso; acceso y condiciones por verificar. El criterio alternativo está en ORG-013 (usuario, 2026-09-24). |
+| ORG-004 | Usar JATO para orientar motor y demanda; solicitar otros datos si existen. | Propuesta, «Selección del caso»; especificación, § 2; declaración de intenciones. | DEC-003. | Parcialmente confirmada: un producto real orientará una planta hipotética y la demanda será un escenario trazable con cuota explícita; fabricante, motor, acceso a JATO y valores siguen pendientes. El criterio alternativo está en ORG-013 ([criterio inicial](../docs/criterio-inicial-modelado-evaluacion.md), usuario, 2026-09-24). |
 | ORG-005 | Planta hipotética para un único motor: mecanizado y controles de calidad de bloque, culata y cigüeñal, componentes comprados, montaje y ensayo final. | Propuesta, «Problema industrial propuesto» y «Alcance»; especificación, § 1; precisión del usuario. | DEC-001 y DEC-002. | Confirmada como [frontera general](../docs/frontera-de-trabajo.md) por el usuario el 2026-09-24; motor, operaciones y exclusiones detalladas pendientes. |
-| ORG-006 | Emplazamiento mediante AHP, rutas compatibles, recursos compartidos con preparaciones, SLP, buffers y manutención híbrida. | Propuesta, «Metodología»; especificación, §§ 3–5. | DEC-002 y DEC-004. | Pospuesta hasta los hitos de caso base y alternativas; revisar cada método según necesidad y evidencia (usuario, 2026-09-24). |
-| ORG-007 | Criba en Python/SimPy y contraste detallado en Simio con animación 3D. | Propuesta, «Simulación y evaluación»; especificación, §§ 5 y 7. | DEC-005 y DEC-006. | Pospuesta hasta definir los modelos; herramientas y disponibilidad sin confirmar (usuario, 2026-09-24). |
-| ORG-008 | Filtrar por servicio del 95 % de réplicas y después minimizar TCO anual relevante. | Propuesta, «Indicadores y regla de decisión»; especificación, § 6. | DEC-006. | Pospuesta hasta fijar la evaluación; objetivo, umbral y costes sin confirmar (usuario, 2026-09-24). |
-| ORG-009 | Réplicas 30/100, precisión del 5 %, escenarios 80/100/120 %, contraste entre modelos y sensibilidad. | Propuesta, «Simulación y evaluación»; especificación, §§ 7 y 9. | DEC-006. | Pospuesta hasta fijar el protocolo experimental y su presupuesto (usuario, 2026-09-24). |
+| ORG-006 | Emplazamiento mediante AHP, rutas compatibles, recursos compartidos con preparaciones, SLP, buffers y manutención híbrida. | Propuesta, «Metodología», §§ 3–5; declaración de intenciones. | DEC-002 y DEC-004. | Parcialmente confirmada: AHP será un bloque previo acotado; capacidad partirá de cálculo nominal y validación mediante simulación de eventos discretos; layout e intralogística usarán alternativas viables con detalle selectivo. Criterios, rutas, métodos y alternativas exactas siguen pendientes ([criterio inicial](../docs/criterio-inicial-modelado-evaluacion.md), usuario, 2026-09-24). |
+| ORG-007 | Criba en Python/SimPy y contraste detallado en Simio con animación 3D. | Propuesta, «Simulación y evaluación», §§ 5 y 7; declaración de intenciones. | DEC-005 y DEC-006. | Reformulada: Python será la plataforma principal de una simulación de eventos discretos con réplicas Montecarlo y diseño de dominio híbrido; Simio y la animación quedan opcionales. Biblioteca, versiones y alcance implementado siguen pendientes ([criterio inicial](../docs/criterio-inicial-modelado-evaluacion.md), usuario, 2026-09-24). |
+| ORG-008 | Filtrar por servicio del 95 % de réplicas y después minimizar TCO anual relevante. | Propuesta, «Indicadores y regla de decisión», § 6; declaración de intenciones. | DEC-006. | Parcialmente confirmada: primero se exigirán demanda, continuidad, atención de mantenimiento y viabilidad física; después se compararán coste, superficie, WIP y robustez. El 95 %, el TCO y los demás umbrales no están adoptados ([criterio inicial](../docs/criterio-inicial-modelado-evaluacion.md), usuario, 2026-09-24). |
+| ORG-009 | Réplicas 30/100, precisión del 5 %, escenarios 80/100/120 %, contraste entre modelos y sensibilidad. | Propuesta, «Simulación y evaluación», §§ 7 y 9; declaración de intenciones. | DEC-006. | Parcialmente confirmada: distribuciones por fenómeno y evidencia, verificación determinista y extrema y revisión visual antes de experimentar. Réplicas, precisión, escenarios, semillas, tolerancias y presupuesto siguen pendientes; no se exige contraste con Simio ([criterio inicial](../docs/criterio-inicial-modelado-evaluacion.md), usuario, 2026-09-24). |
 | ORG-010 | Horizonte de dieciocho semanas. | Plan externo, «Organización y dependencias». | Calendario. | Pospuesta; no se ha fijado plazo (usuario, 2026-09-24). |
 | ORG-011 | Usar el trabajo de procesos de 2025 como motivación y evitar trasladar sus parámetros al caso nuevo. | Nota del antecedente, «Mapa de integración»; propuesta, «Antecedente académico». | Contexto y fuentes de la memoria. | Propuesta; contrastar primero el PDF original si se va a citar. |
 | ORG-012 | Entregar caso y procedencia, rutas, alternativas, modelos, experimentos, conclusión y guía reproducible. | Propuesta, «Aportación académica y entregables»; especificación, § 10. | DEC-002, DEC-003 y cierre reproducible. | Propuesta; contenido y formato por confirmar. |
 | ORG-013 | Si faltan JATO o datos industriales utilizables, construir el caso con fuentes públicas y supuestos explícitos, conservando procedencia y límites. | Propuesta, «Riesgos, procedencia y límites»; especificación, § 2; confirmación del usuario. | DEC-003. | Confirmada como [criterio inicial de datos](../docs/criterio-datos-caso.md) por el usuario el 2026-09-24; fuentes y valores concretos pendientes. |
+| ORG-014 | Usar resiliencia ante averías y dimensionamiento físico de buffers como foco experimental provisional dentro del diseño integral. | Declaración de intenciones y revisión con el usuario. | DEC-001, DEC-002, DEC-004 y DEC-006. | Parcialmente confirmada: red sincronizada con detalle selectivo; fallos mediante tiempos hasta fallo y reparación; espera de mantenimiento como KPI y restricción; buffers en puntos candidatos; recuperación por ritmo y cola; calidad y reproceso configurables. Parámetros, umbrales y centralidad definitiva siguen pendientes ([criterio inicial](../docs/criterio-inicial-modelado-evaluacion.md), usuario, 2026-09-24). |
 
 Las decisiones DEC pertenecen al
 [registro autoral existente](../TFG_Memoria/docs/criterios_redaccion_y_decisiones.md).

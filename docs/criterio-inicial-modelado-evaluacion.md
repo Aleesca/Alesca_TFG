@@ -1,0 +1,109 @@
+# Criterio inicial de modelado y evaluación
+
+**Estado:** confirmado por el usuario el 2026-09-24 como orientación para
+preparar el proyecto. Este criterio no inicia el TFG técnico, no define una
+capacidad funcional y no autoriza a recopilar datos, construir modelos ni
+ejecutar experimentos.
+
+La fuente autoral de estas decisiones es la
+[declaración de intenciones](../references/propuestas-pendientes/declaracion_intenciones.md),
+conservada sin modificar como semillero de propuestas. El estado de cada bloque
+se mantiene en el
+[plan de organización](../plans/organizacion-tfg-planta-motorizacion.md).
+
+## Orientación general
+
+El objetivo general es diseñar integralmente una planta de motorización. La
+frontera ya confirmada comprende mecanizado y controles de calidad de bloque,
+culata y cigüeñal, componentes comprados, montaje y ensayo final. «Planta de
+ensamblaje» se considera una formulación imprecisa de la declaración original,
+no una reducción de esa frontera.
+
+La resiliencia ante averías y el dimensionamiento de buffers constituyen un
+foco experimental provisional. Podrán ganar, compartir o perder centralidad a
+medida que la evidencia permita formular la pregunta verificable definitiva;
+no son todavía el único criterio de diseño ni una hipótesis cerrada.
+
+El caso tomará como referencia un producto real, pero representará una planta
+hipotética. No se atribuirán al fabricante seleccionado el layout, la capacidad,
+las averías ni los resultados del modelo. La demanda se construirá como un
+escenario trazable: las ventas o el mercado podrán servir de base si existe una
+fuente utilizable, mientras la cuota asignada a la planta será un supuesto
+académico explícito y sujeto a sensibilidad. JATO sigue siendo una fuente
+posible, no disponible por presunción.
+
+La selección de emplazamiento mediante AHP será, si se conserva al concretar el
+caso, un bloque previo y acotado. No tendrá la misma profundidad que el diseño y
+la evaluación dinámica de la planta.
+
+## Representación del sistema
+
+El futuro modelo abarcará el flujo completo con detalle selectivo. Representará
+de forma individual las entidades y reglas que condicionen decisiones de
+capacidad, layout, averías, mantenimiento, buffers o transporte, y agregará los
+procesos secundarios mediante supuestos trazables.
+
+El flujo se representará como una red con rutas parcialmente secuenciales,
+ramas paralelas y sincronización de componentes en montaje. Los controles de
+calidad admitirán rechazos y reprocesos configurables cuando exista evidencia;
+si faltan datos, se declarará el supuesto adoptado y su limitación. La
+intralogística se vinculará con distancias, tiempos y capacidades coherentes con
+el layout, detallando colas, lotes y recursos solo cuando cambien las decisiones.
+
+El número nominal de recursos paralelos se obtendrá primero mediante demanda,
+calendarios, takt, cargas y tiempos trazables. La simulación comprobará y
+ajustará después esa referencia al incorporar variabilidad, bloqueos, averías y
+transporte. Los layouts se tratarán como alternativas físicamente viables que
+se comparan bajo métricas comunes; no se promete ahora una optimización global
+ni una metaheurística concreta.
+
+## Simulación, averías y buffers
+
+La dinámica se estudiará mediante simulación de eventos discretos. Montecarlo
+designa las réplicas con semillas controladas usadas para estimar incertidumbre,
+no un segundo modelo independiente. Las distribuciones se elegirán por fenómeno
+y evidencia para llegadas, procesos, transporte, fallos y reparación. Poisson
+solo se empleará cuando su variable y sus supuestos sean adecuados.
+
+Python será la plataforma principal del modelo reproducible. Simio queda como
+ampliación opcional para contraste o visualización si está disponible y aporta
+valor. En Python se usará un diseño híbrido: objetos para entidades con identidad
+y estado, y contratos de datos y configuración para entradas, escenarios y
+resultados. La biblioteca y las versiones concretas siguen pendientes.
+
+Las averías se expresarán mediante tiempos hasta fallo y tiempos de reparación,
+con fuentes o escenarios identificados. La espera para recibir mantenimiento se
+medirá como KPI y se tratará como restricción que debe minimizarse, sin prometer
+que nunca existirán demoras ni convertir la plantilla de mantenimiento en el
+problema principal.
+
+Los buffers se evaluarán en puntos candidatos de desacoplamiento. Su capacidad
+será discreta y deberá ser compatible con el espacio, la geometría y la
+manutención; un cociente simple entre longitud disponible y separación física
+solo será una estimación preliminar. Se observarán tanto el bloqueo aguas arriba
+como la falta de material aguas abajo. La recuperación tras una avería se medirá
+por separado mediante el retorno sostenido del ritmo de producción y la
+absorción del atraso o vuelta de la ocupación a una banda de referencia.
+
+## Comparación y evidencia
+
+Las alternativas se filtrarán primero por cumplimiento de demanda, continuidad,
+atención de mantenimiento y viabilidad física. Entre las alternativas que
+cumplan se harán explícitos los compromisos entre coste, superficie, trabajo en
+curso y robustez antes de elegir una configuración. Los umbrales y la regla de
+decisión definitiva siguen pendientes.
+
+Antes de usar réplicas estocásticas para decidir, el modelo deberá superar casos
+deterministas y extremos que comprueben balance de materiales, precedencias,
+unidades, ausencia de fallos, buffers nulo y amplio, fallo crítico y capacidad
+insuficiente. Las series temporales y trazas de ocupación, estados, producción y
+recuperación apoyarán esa verificación; una animación espacial será opcional.
+
+## Decisiones todavía pendientes
+
+Siguen sin fijarse el fabricante y motor, el acceso y condiciones de JATO, la
+cuota de demanda, las operaciones y rutas, los datos y parámetros, las
+distribuciones concretas, las ubicaciones y criterios AHP, las alternativas
+exactas de capacidad y layout, la biblioteca y las versiones de simulación, los
+umbrales, las réplicas, la función económica y la pregunta verificable final.
+Los ejemplos numéricos de la declaración no se adoptan como parámetros.

@@ -83,7 +83,7 @@ La secuencia organizativa está en
 Los hitos se cierran por evidencia de aceptación, no por fechas ni por completar
 una disciplina aislada.
 
-- Los cuatro documentos trasladados a `references/propuestas-pendientes/` son
+- Los documentos conservados en `references/propuestas-pendientes/` son
   contexto provisional. Sus declaraciones de vigencia o autoridad no prevalecen
   sobre este repositorio. Cada decisión se registra y resuelve por separado en
   el plan propietario, bajo el criterio del usuario. Una revisión académica

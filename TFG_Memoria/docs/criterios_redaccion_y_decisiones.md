@@ -34,12 +34,12 @@ justificarán con evidencia o bibliografía.
 
 | ID | Decisión | Impacto | Estado |
 |---|---|---|---|
-| DEC-001 | Hipótesis o pregunta central verificable. | Objetivos, experimento y conclusiones. | Pendiente de decisión del usuario. |
-| DEC-002 | Objetivos específicos y exclusiones. | Índice y criterios de aceptación académica. | Pendiente de decisión del usuario. |
-| DEC-003 | Datos industriales disponibles y condiciones de uso. | Modelo, validación y reproducibilidad. | Disponibilidad pendiente; [criterio alternativo](../../docs/criterio-datos-caso.md) confirmado. |
-| DEC-004 | Alternativas de capacidad y layout que se compararán. | Diseño experimental y resultados. | Pendiente. |
-| DEC-005 | Herramienta y versión del simulador. | Metodología y reproducción. | Pendiente. |
-| DEC-006 | Protocolo experimental y métricas definitivas. | Validez de resultados. | Pendiente. |
+| DEC-001 | Hipótesis o pregunta central verificable. | Objetivos, experimento y conclusiones. | Parcialmente orientada: diseño integral como objetivo general y resiliencia y buffers como foco provisional; pregunta o hipótesis verificable pendiente ([criterio inicial](../../docs/criterio-inicial-modelado-evaluacion.md)). |
+| DEC-002 | Objetivos específicos y exclusiones. | Índice y criterios de aceptación académica. | Parcialmente orientada: frontera general, detalle selectivo y red sincronizada confirmados; objetivos específicos y límites detallados pendientes ([frontera](../../docs/frontera-de-trabajo.md), [criterio inicial](../../docs/criterio-inicial-modelado-evaluacion.md)). |
+| DEC-003 | Datos industriales disponibles y condiciones de uso. | Modelo, validación y reproducibilidad. | Parcialmente orientada: producto real, planta hipotética y demanda trazable confirmados en el [criterio inicial](../../docs/criterio-inicial-modelado-evaluacion.md), junto con el [criterio alternativo de datos](../../docs/criterio-datos-caso.md); fuentes, acceso, valores y condiciones de uso pendientes. |
+| DEC-004 | Alternativas de capacidad y layout que se compararán. | Diseño experimental y resultados. | Parcialmente orientada: cálculo nominal con validación mediante simulación de eventos discretos y comparación de alternativas físicamente viables; alternativas y método concreto pendientes ([criterio inicial](../../docs/criterio-inicial-modelado-evaluacion.md)). |
+| DEC-005 | Herramienta y versión del simulador. | Metodología y reproducción. | Parcialmente orientada: Python será principal y Simio opcional; biblioteca y versiones pendientes ([criterio inicial](../../docs/criterio-inicial-modelado-evaluacion.md)). |
+| DEC-006 | Protocolo experimental y métricas definitivas. | Validez de resultados. | Parcialmente orientada: requisitos antes de compromisos, recuperación por ritmo y cola y verificación determinista, extrema y visual; KPI definitivos, umbrales, réplicas, semillas y presupuesto pendientes ([criterio inicial](../../docs/criterio-inicial-modelado-evaluacion.md)). |
 
 Las propuestas que pueden informar estas decisiones se consultarán por hito en
 el [plan de organización](../../plans/organizacion-tfg-planta-motorizacion.md).
@@ -54,3 +54,7 @@ el [plan de organización](../../plans/organizacion-tfg-planta-motorizacion.md).
 - Las referencias internas usarán etiquetas estables.
 - Los fragmentos de código se limitarán a los que expliquen una decisión técnica
   relevante; el detalle reproducible se desplazará a los anejos.
+- La declaración de uso de IA generativa será un apartado no numerado antes de
+  la introducción, dentro de la paginación arábiga del cuerpo; su contenido se
+  regirá por
+  [`REQ-004`](requisitos_reglamento.md) y por el uso efectivo que deba declararse.

@@ -27,6 +27,14 @@ reciente de su normativa o instrucciones adicionales para el curso aplicable.
   acto público, conforme a los resultados de aprendizaje publicados para el
   título.
 
+## Decisiones editoriales confirmadas
+
+- La memoria incluirá un apartado no numerado titulado «Declaración de uso de IA
+  generativa», situado inmediatamente antes de la introducción y dentro de la
+  misma numeración arábiga de páginas que el cuerpo. La decisión fue confirmada
+  por el usuario el 2026-09-24; el contenido y formato definitivos deberán
+  contrastarse con la política aplicable y con los tutores.
+
 ## Convenciones actuales de la plantilla
 
 Estas decisiones describen el documento actual; no se elevan a requisito
@@ -45,7 +53,7 @@ normativo sin verificación adicional:
 | REQ-001 | Extensión y formato definitivos de resumen y abstract. | Normativa/instrucciones EIIIA vigentes. | Pendiente. |
 | REQ-002 | Límites de extensión de la memoria y anejos. | Normativa/instrucciones EIIIA vigentes. | Pendiente. |
 | REQ-003 | Estructura obligatoria según la morfología del TFG. | Comisión de TFG y tutores. | Pendiente. |
-| REQ-004 | Declaración de uso de IA y ubicación exigida. | Política ULE/EIIIA vigente. | Pendiente. |
+| REQ-004 | Contenido y formato exigidos para la declaración de uso de IA generativa. | Política ULE/EIIIA vigente y tutores. | Inclusión, ubicación y numeración de página confirmadas por el usuario; redacción y adecuación normativa pendientes. |
 | REQ-005 | Reglas de entrega de datos, código o anexos externos. | Plataforma y tutores. | Pendiente. |
 | REQ-006 | Formato de firmas, visto bueno y autorizaciones. | Plantilla oficial vigente. | Pendiente. |
 

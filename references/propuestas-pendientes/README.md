@@ -1,8 +1,9 @@
 # Propuestas originales pendientes de decisión
 
 Esta carpeta conserva, sin modificar su contenido, los cuatro documentos que
-el usuario incorporó inicialmente en `contexto_proyecto/`. Son una base de
-diseño provisional para comprender el TFG y preparar su flujo de trabajo.
+el usuario incorporó inicialmente en `contexto_proyecto/` y una declaración de
+intenciones posterior. Son fuentes provisionales para comprender el TFG y
+preparar su flujo de trabajo.
 
 Los textos usan expresiones como «vigente», «fuente de verdad» y «prevalece», y
 proponen métodos, umbrales y un calendario. Esas expresiones pertenecen al
@@ -16,8 +17,11 @@ repositorio**. La secuencia y el estado de cada propuesta se consultan en el
 | [Especificación metodológica](especificacion_metodologica.md) | Detalle técnico candidato para revisar por bloques. |
 | [Plan de ejecución](plan_ejecucion.md) | Secuencia técnica candidata; calendario sin compromiso. |
 | [Nota del antecedente](antecedente_trabajo_procesos.md) | Localizadores y mapa de posibles aportaciones del trabajo de 2025. |
+| [Declaración de intenciones](declaracion_intenciones.md) | Semillero posterior de ideas; sus métodos, cifras y ejemplos requieren decisión separada. |
 
 La nota del antecedente declara una consulta mediante NotebookLM. El PDF
 original no está en esta carpeta; antes de citar datos o afirmaciones de ese
 trabajo en la memoria habrá que contrastarlos con la fuente primaria. Ningún
 parámetro del ejercicio anterior se transfiere automáticamente al caso nuevo.
+Las decisiones ya confirmadas a partir de la declaración se sintetizan en el
+[criterio inicial de modelado y evaluación](../../docs/criterio-inicial-modelado-evaluacion.md).
