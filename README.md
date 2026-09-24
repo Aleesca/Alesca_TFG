@@ -12,6 +12,8 @@ mediante simulación de eventos discretos.
 - [`TFG_Memoria/README.md`](TFG_Memoria/README.md): organización y flujo de
   trabajo de la memoria LaTeX.
 - [`plans/`](plans/): planes de implantación y evolución del proyecto.
+- [`references/propuestas-pendientes/`](references/propuestas-pendientes/README.md):
+  cuatro documentos de contexto conservados como propuestas originales.
 - [`.agents/skills/`](.agents/skills/): flujos reutilizables adaptados al
   gobierno, la documentación y las herramientas del TFG.
 
@@ -20,13 +22,17 @@ mediante simulación de eventos discretos.
 La secuencia de trabajo se recoge en el
 [plan de planta de motorización](plans/organizacion-tfg-planta-motorizacion.md).
 El avance depende de la evidencia de aceptación de seis hitos: alineación y
-aprobación, trazador mínimo completo, caso base completo, alternativas integradas,
-robustez y contraste, y cierre reproducible. No hay un calendario fijo aprobado.
+confirmación del usuario, trazador mínimo completo, caso base completo,
+alternativas integradas, robustez y contraste, y cierre reproducible. No se ha
+fijado un calendario.
+Completar la preparación o confirmar el primer hito no inicia el trabajo técnico:
+este requiere una orden explícita del usuario.
 
 | Directorio | Responsabilidad |
 |---|---|
-| `plans/` | Secuencia de trabajo y propuestas pendientes de aprobación. |
-| `docs/` | Decisiones metodológicas aprobadas, con evidencia de aprobación. |
+| `plans/` | Secuencia de trabajo y registro de propuestas y decisiones del usuario. |
+| `docs/` | Decisiones metodológicas confirmadas por el usuario, con su evidencia. |
+| `references/propuestas-pendientes/` | Documentos originales de contexto, sin autoridad normativa. |
 | `specs/` | Contratos de capacidades funcionales estables y su evolución. |
 | `data/` | Entradas, procedencia y estado de datos y supuestos. |
 | `src/` | Lógica comprobable necesaria para reproducir los resultados. |
@@ -38,6 +44,8 @@ robustez y contraste, y cierre reproducible. No hay un calendario fijo aprobado.
 
 La cadena propuesta abarca caso, emplazamiento, producto, demanda, procesos,
 capacidad, distribución en planta, manutención, simulación y evaluación económica.
-Su alcance académico queda pendiente de revisión con los tutores. Los cuatro
-documentos externos mencionados en el plan son contexto no aprobado; no se
-presuponen disponibles ni sustituyen las decisiones vigentes del repositorio.
+El alcance concreto, los métodos y sus umbrales siguen pospuestos hasta el hito
+que los necesite; entonces se resolverán en el
+[plan propietario](plans/organizacion-tfg-planta-motorizacion.md). Los cuatro
+documentos de referencia están disponibles, pero no sustituyen las decisiones
+vigentes del repositorio.

@@ -8,7 +8,7 @@ mantenerse sincronizados con el PDF. Los contenidos descritos son funciones
 narrativas previstas, no afirmaciones de que el trabajo ya se haya realizado.
 
 La hipótesis, los objetivos específicos, los datos disponibles y el protocolo
-experimental están pendientes de confirmación con los tutores. Al acordarlos se
+experimental están pendientes de confirmación por el usuario. Al acordarlos se
 actualizará este documento de forma incremental, sin rehacerlo desde cero.
 
 ## Título
@@ -21,7 +21,7 @@ and Assembly of Engines Using Discrete-Event Simulation.
 
 ## Cuestión central pendiente
 
-Debe formularse con los tutores una pregunta verificable que relacione las
+Debe formularse con el usuario una pregunta verificable que relacione las
 decisiones de capacidad y layout con indicadores medibles del sistema simulado.
 No se adoptará una hipótesis concreta hasta conocer los datos, las alternativas
 que se compararán y los criterios de éxito.

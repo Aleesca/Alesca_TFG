@@ -22,7 +22,8 @@ breve con:
 ## Ciclo de una subsección
 
 1. **Recoger criterio autoral.** Identificar decisiones, motivos, alternativas y
-   límites expresados por el autor o los tutores.
+   límites expresados por el usuario; las observaciones externas se incorporan
+   cuando este las adopte.
 2. **Contrastar el repositorio.** Revisar specs, implementación, pruebas, datos y
    resultados aplicables.
 3. **Cubrir fuentes.** Consultar el plan de fuentes y registrar las afirmaciones

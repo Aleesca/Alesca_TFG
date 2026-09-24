@@ -83,18 +83,23 @@ La secuencia organizativa está en
 Los hitos se cierran por evidencia de aceptación, no por fechas ni por completar
 una disciplina aislada.
 
-- Los documentos externos pendientes de revisión son contexto no aprobado. No
-  pueden cerrar decisiones del repositorio ni adquirir autoridad normativa por
-  incorporarse a un plan.
-- Las propuestas se mantienen en `plans/`; `docs/` recoge únicamente decisiones
-  metodológicas aprobadas, con su evidencia. Los registros editoriales de
-  `TFG_Memoria/docs/` conservan su función y sus reglas locales.
-- No se crea `SPEC-001` durante la aprobación. Antes del primer desarrollo se
-  delimitará la capacidad del recorrido reproducible desde un caso versionado
-  hasta sus KPI, si los tutores confirman ese comienzo, siguiendo el catálogo.
-- El contrato CSV/JSON sigue siendo candidato. El futuro trazador delimitará un
-  subconjunto mínimo con identificadores estables, unidades, procedencia, versión
-  y manifiesto de ejecución.
+- Los cuatro documentos trasladados a `references/propuestas-pendientes/` son
+  contexto provisional. Sus declaraciones de vigencia o autoridad no prevalecen
+  sobre este repositorio. Cada decisión se registra y resuelve por separado en
+  el plan propietario, bajo el criterio del usuario. Una revisión académica
+  posterior puede aportar información, pero no constituye una puerta de avance.
+- Las propuestas y su resolución se mantienen en `plans/`; `docs/` recoge
+  únicamente decisiones metodológicas confirmadas por el usuario, con su
+  evidencia. Los registros editoriales de `TFG_Memoria/docs/` conservan su
+  función y sus reglas locales.
+- La preparación arquitectónica y la confirmación de propuestas no inician el
+  desarrollo del TFG. Este solo comienza por orden explícita del usuario.
+  Antes del primer desarrollo se delimitará la capacidad del recorrido
+  reproducible desde un caso versionado hasta sus KPI, si el usuario confirma
+  ese comienzo, siguiendo el catálogo; hasta entonces no se crea `SPEC-001`.
+- El contrato CSV/JSON sigue siendo candidato. Si el usuario confirma el
+  trazador como primera capacidad, se delimitará entonces el contrato mínimo
+  necesario para identificar datos, unidades, procedencia y ejecuciones.
 - Un dato sin fuente se registra como supuesto o necesidad pendiente. No se
   presupone la disponibilidad de informes JATO ni de información por solicitar.
 - La lógica necesaria para reproducir resultados reside en código comprobable;

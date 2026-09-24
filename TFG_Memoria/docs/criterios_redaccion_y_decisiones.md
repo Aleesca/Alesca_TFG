@@ -34,12 +34,15 @@ justificarán con evidencia o bibliografía.
 
 | ID | Decisión | Impacto | Estado |
 |---|---|---|---|
-| DEC-001 | Hipótesis o pregunta central verificable. | Objetivos, experimento y conclusiones. | Pendiente de autor y tutores. |
-| DEC-002 | Objetivos específicos y exclusiones. | Índice y criterios de aceptación académica. | Pendiente de autor y tutores. |
-| DEC-003 | Datos industriales disponibles y condiciones de uso. | Modelo, validación y reproducibilidad. | Pendiente. |
+| DEC-001 | Hipótesis o pregunta central verificable. | Objetivos, experimento y conclusiones. | Pendiente de decisión del usuario. |
+| DEC-002 | Objetivos específicos y exclusiones. | Índice y criterios de aceptación académica. | Pendiente de decisión del usuario. |
+| DEC-003 | Datos industriales disponibles y condiciones de uso. | Modelo, validación y reproducibilidad. | Disponibilidad pendiente; [criterio alternativo](../../docs/criterio-datos-caso.md) confirmado. |
 | DEC-004 | Alternativas de capacidad y layout que se compararán. | Diseño experimental y resultados. | Pendiente. |
 | DEC-005 | Herramienta y versión del simulador. | Metodología y reproducción. | Pendiente. |
 | DEC-006 | Protocolo experimental y métricas definitivas. | Validez de resultados. | Pendiente. |
+
+Las propuestas que pueden informar estas decisiones se consultarán por hito en
+el [plan de organización](../../plans/organizacion-tfg-planta-motorizacion.md).
 
 ## Formato y terminología
 

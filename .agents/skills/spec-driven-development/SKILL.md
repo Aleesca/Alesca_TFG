@@ -35,8 +35,9 @@ por esta skill.
   propietaria. Una corrección, ampliación o restricción actualiza de forma
   incremental la spec existente y su registro de cambios.
 
-No confundas la autorización del usuario para trabajar con una aprobación
-académica. Las decisiones pendientes de los tutores siguen figurando como tales.
+La revisión de propuestas se rige por el plan propietario: el usuario confirma,
+descarta o pospone cada decisión. La autorización para preparar el repositorio
+no equivale a una orden de comenzar el desarrollo técnico.
 
 ## Definir y planificar
 
