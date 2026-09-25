@@ -84,30 +84,109 @@ hasta la evidencia, la discusión y las conclusiones.
 
 # 2. Estado del arte
 
-## 2.1 Sistemas productivos de mecanizado y montaje
+**Secuencia argumental acordada.** La evolución de la fabricación explica la
+cadena productiva actual; esta plantea decisiones de capacidad, distribución y
+flujo que requieren métodos de evaluación. La comparación de esos métodos
+conduce a una síntesis crítica y al posicionamiento del TFG. Los apartados
+siguientes son una guía de redacción, no afirmaciones históricas ni una lista
+de tecnologías ya seleccionadas para el caso.
 
-**Función narrativa.** Introducir solo los conceptos de procesos, recursos,
-flujos, variabilidad y restricciones necesarios para comprender el caso.
+## 2.1 Origen y evolución de la fabricación de motores
 
-## 2.2 Simulación de eventos discretos
+**Función narrativa.** Explicar cómo los cambios en la fabricación del motor de
+combustión interna fueron modificando los procesos, los recursos, el control de
+calidad y la organización de las plantas. La historia se seleccionará por su
+capacidad para explicar el problema productivo actual, sin extenderse a la
+historia general del automóvil ni a la evolución termodinámica del motor.
 
-**Función narrativa.** Presentar entidades, eventos, colas, recursos, relojes de
-simulación y principios de verificación y validación desde fuentes académicas.
+**Recorrido previsto.** Primeras formas de fabricación; normalización de piezas
+y producción en serie; mecanizado y líneas especializadas; control numérico y
+automatización; flexibilidad y control de calidad integrado. En cada transición
+se documentarán la necesidad que la impulsó, el cambio técnico, su efecto en
+capacidad y distribución, y la limitación que permaneció. Los hitos, fechas y
+relaciones causales concretos requerirán fuentes verificadas.
 
-## 2.3 Planificación de capacidad
+## 2.2 Tecnologías actuales de fabricación y montaje de motores
 
-**Función narrativa.** Situar indicadores y métodos para analizar utilización,
-cuellos de botella, producción, tiempos de flujo y trabajo en curso.
+**Función narrativa.** Mostrar la cadena industrial que transforma componentes
+en un motor terminado y las tecnologías relevantes para cada etapa. La frontera
+general confirmada comprende bloque, culata y cigüeñal; componentes comprados;
+montaje y ensayo final. Las rutas y operaciones exactas dependerán del motor
+que se seleccione.
 
-## 2.4 Distribución en planta
+**Recorrido previsto.** Obtención de piezas en bruto cuando sea relevante;
+mecanizado de las tres piezas principales; lavado, medición y controles de
+calidad; incorporación de componentes comprados; montaje; comprobaciones y
+ensayo final. Para cada etapa se explicarán entradas y salidas, recursos,
+controles, tecnologías empleadas y efecto potencial sobre capacidad, flujo,
+espacio o transporte. Se estudiarán solo tecnologías cuya pertinencia pueda
+sostenerse para esta frontera, como mecanizado automatizado, metrología,
+manutención, trazabilidad o monitorización.
 
-**Función narrativa.** Presentar criterios de layout, relaciones entre áreas,
-movimientos y restricciones que resulten aplicables al caso confirmado.
+**Límite.** Este apartado describe posibilidades y prácticas respaldadas por
+fuentes. La selección de equipos, tiempos, rutas y parámetros de la planta
+hipotética pertenece a metodología.
 
-## 2.5 Posicionamiento del trabajo
+## 2.3 Diseño y evaluación de la planta de motorización
 
-**Función narrativa.** Delimitar qué aporta el TFG frente a los enfoques
-revisados, sin atribuir resultados todavía no obtenidos.
+**Función narrativa.** Presentar los fundamentos y métodos necesarios para
+pasar del proceso productivo a decisiones de capacidad y distribución: demanda
+y capacidad nominal, recursos y cuellos de botella, configuración de layout,
+distancias e intralogística, buffers, variabilidad, averías y mantenimiento.
+También se explicará la simulación de eventos discretos mediante entidades,
+eventos, colas, recursos y reloj de simulación, junto con los principios de
+verificación, validación y análisis de salidas.
+
+**Criterio de detalle.** Cada concepto o ecuación debe permitir comprender una
+decisión, un supuesto, una comprobación o un indicador que reaparezca en el
+trabajo. Se distinguirá el dimensionamiento nominal de la evaluación dinámica
+de un sistema con interacciones y variabilidad.
+
+## 2.4 Enfoques actuales para el diseño y simulación de plantas
+
+**Función narrativa.** Comparar trabajos y enfoques contemporáneos que
+relacionen capacidad, distribución, intralogística y comportamiento dinámico.
+Las líneas sobre simulación integrada, optimización basada en simulación,
+resiliencia, modelos conectados a datos o gemelos digitales se incorporarán
+solo si la revisión demuestra su pertinencia para la pregunta del TFG.
+
+**Comparación común.** Para cada enfoque se registrarán problema y escala,
+decisiones que permite estudiar, datos necesarios, evidencia de validación,
+ventajas, límites y grado de madurez. Se distinguirán prácticas consolidadas
+de propuestas emergentes; la novedad por sí sola no justifica su adopción.
+
+## 2.5 Síntesis crítica de la literatura
+
+**Función narrativa.** Reunir en una comparación verificable los enfoques
+revisados y explicitar qué necesidades del caso quedan suficientemente
+cubiertas, cuáles siguen abiertas y bajo qué condiciones. Una matriz podrá
+comparar alcance productivo, capacidad y layout, transporte, calidad y
+reproceso, averías y buffers, datos, verificación y validación, indicadores y
+reproducibilidad. Solo se usarán dimensiones que resulten pertinentes para la
+pregunta finalmente acordada.
+
+## 2.6 Posicionamiento del trabajo
+
+**Función narrativa.** Derivar de la síntesis qué parte del problema abordará
+este TFG, con qué combinación de enfoques y criterios de evaluación, qué
+aportación se espera y cuáles son sus límites. El posicionamiento no repetirá
+la «Estructura del documento» de la introducción ni atribuirá resultados aún
+no obtenidos.
+
+**Orientación actual.** El trabajo estudia una planta hipotética basada en un
+producto real, con mecanizado, calidad, montaje y ensayo; relacionará el
+cálculo nominal, alternativas físicamente viables de capacidad y layout y
+evaluación mediante simulación de eventos discretos. La resiliencia y los
+buffers son un foco provisional. La pregunta verificable, las alternativas,
+los indicadores definitivos y cualquier necesidad bibliográfica específica
+siguen pendientes de confirmación y evidencia.
+
+**Guía para empezar a redactar.** Preparar cada subsección conforme a la
+[metodología de redacción](metodologia_redaccion.md), localizar primero las
+necesidades en el [plan de fuentes](plan_fuentes.md) y registrar afirmaciones
+sin respaldo en [citas pendientes](citas_pendientes_redaccion.md). Las memorias
+ajenas consultadas para diseñar este esquema son ejemplos de arquitectura,
+no fuentes técnicas del capítulo.
 
 # 3. Metodología
 
@@ -180,10 +259,15 @@ identificará respuestas negativas o incertidumbres cuando existan.
 Recogerá extensiones justificadas sin presentarlas como capacidades o resultados
 del trabajo realizado.
 
-# Anejos previstos
+# Anejos
 
 - **Datos y supuestos:** procedencia, transformaciones y detalle que interrumpiría
   la narración principal.
 - **Reproducibilidad:** configuraciones, comandos y trazabilidad de ejecuciones.
 - **Layouts y resultados detallados:** planos, tablas extensas y evidencia de
   apoyo cuando existan.
+- **Código del modelo:** anejo obligatorio en la entrega final. Reunirá los
+  archivos fuente necesarios para construir y ejecutar el modelo, definir los
+  escenarios y calcular los indicadores. Cada listado identificará su ruta
+  relativa y la revisión Git correspondiente; se incluirá desde los archivos
+  versionados para que no exista una copia divergente en la memoria.

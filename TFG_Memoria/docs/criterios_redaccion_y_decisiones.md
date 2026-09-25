@@ -40,6 +40,7 @@ justificarán con evidencia o bibliografía.
 | DEC-004 | Alternativas de capacidad y layout que se compararán. | Diseño experimental y resultados. | Parcialmente orientada: cálculo nominal con validación mediante simulación de eventos discretos y comparación de alternativas físicamente viables; alternativas y método concreto pendientes ([criterio inicial](../../docs/criterio-inicial-modelado-evaluacion.md)). |
 | DEC-005 | Herramienta y versión del simulador. | Metodología y reproducción. | Parcialmente orientada: Python será principal y Simio opcional; biblioteca y versiones pendientes ([criterio inicial](../../docs/criterio-inicial-modelado-evaluacion.md)). |
 | DEC-006 | Protocolo experimental y métricas definitivas. | Validez de resultados. | Parcialmente orientada: requisitos antes de compromisos, recuperación por ritmo y cola y verificación determinista, extrema y visual; KPI definitivos, umbrales, réplicas, semillas y presupuesto pendientes ([criterio inicial](../../docs/criterio-inicial-modelado-evaluacion.md)). |
+| DEC-007 | Incluir un anejo de código en la entrega final. | Trazabilidad de la implementación y reproducibilidad. | Confirmada por el usuario el 2026-09-25. El anejo incorporará el código fuente que construya y ejecute el modelo, defina escenarios y calcule indicadores, identificado con sus rutas y revisión Git. |
 
 Las propuestas que pueden informar estas decisiones se consultarán por hito en
 el [plan de organización](../../plans/organizacion-tfg-planta-motorizacion.md).
@@ -54,6 +55,10 @@ el [plan de organización](../../plans/organizacion-tfg-planta-motorizacion.md).
 - Las referencias internas usarán etiquetas estables.
 - Los fragmentos de código se limitarán a los que expliquen una decisión técnica
   relevante; el detalle reproducible se desplazará a los anejos.
+- El anejo de código es obligatorio en la entrega final. Los listados se
+  incorporarán desde los archivos fuente versionados e identificarán la revisión
+  que produjo los resultados, evitando copias que puedan desalinearse del código
+  ejecutable.
 - La declaración de uso de IA generativa será un apartado no numerado antes de
   la introducción, dentro de la paginación arábiga del cuerpo; su contenido se
   regirá por

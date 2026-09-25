@@ -10,25 +10,43 @@ pertinente para el texto que la cita.
 
 ## Necesidades iniciales
 
-### Sistemas de mecanizado y montaje
+### Evolución de la fabricación de motores (2.1)
 
-- configuraciones y flujos productivos aplicables al caso;
-- capacidad, cuellos de botella, trabajo en curso y tiempos de flujo;
-- variabilidad, disponibilidad y políticas operativas.
+- fuentes históricas o estudios técnicos que documenten cambios relevantes en
+  fabricación, mecanizado, montaje, control de calidad y organización de planta;
+- evidencia de cómo cada cambio respondió a una limitación productiva y alteró
+  capacidad, flujo, especialización o flexibilidad.
 
-### Simulación de eventos discretos
+### Fabricación y montaje actuales de motores (2.2)
 
-- fundamentos y terminología;
-- modelado conceptual;
-- verificación, validación y credibilidad;
-- inicialización, calentamiento, réplicas y análisis de salidas.
+- referencias técnicas para la cadena de bloque, culata, cigüeñal, componentes
+  comprados, montaje y ensayo final;
+- procesos, recursos, controles de calidad, tecnologías y restricciones de flujo
+  aplicables a la frontera confirmada;
+- fuentes que permitan distinguir prácticas industriales documentadas de
+  tecnologías emergentes, sin trasladar parámetros ajenos al caso hipotético.
 
-### Capacidad y distribución en planta
+### Diseño y evaluación de la planta (2.3)
 
 - métodos de planificación de capacidad;
 - diseño y evaluación de layouts;
-- indicadores de flujo, transporte y utilización;
-- optimización basada en simulación, si finalmente se implementa.
+- relaciones entre recursos, transporte, buffers, variabilidad, averías,
+  mantenimiento y comportamiento del flujo;
+- fundamentos de simulación de eventos discretos, modelado conceptual,
+  verificación, validación y análisis de salidas;
+- indicadores de producción, utilización, tiempo de flujo, trabajo en curso,
+  distancias y recuperación que se usen realmente.
+
+### Enfoques actuales, síntesis y posicionamiento (2.4–2.6)
+
+- estudios comparables de capacidad, layout e intralogística evaluados de forma
+  conjunta o por separado;
+- evidencia sobre datos requeridos, validación, límites y madurez de los métodos
+  contemporáneos que resulten pertinentes;
+- trabajos suficientes para construir una matriz comparativa y sostener el
+  posicionamiento sin afirmar un vacío bibliográfico no demostrado;
+- optimización basada en simulación u otras técnicas emergentes únicamente si
+  pasan a formar parte de la pregunta o de la comparación justificada.
 
 ### Diseño experimental
 

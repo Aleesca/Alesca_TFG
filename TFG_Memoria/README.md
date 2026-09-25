@@ -39,11 +39,13 @@ TFG_Memoria/
 | 3. Metodología | `03_sistema_productivo.tex` a `05_diseno_experimental.tex` | Sistema real, modelo de simulación y protocolo experimental. |
 | 4. Resultados y discusión | `06_resultados.tex` y `07_discusion.tex` | Evidencia obtenida e interpretación de sus límites. |
 | 5. Conclusiones | `08_conclusiones.tex` | Respuesta a los objetivos y trabajo futuro. |
-| Anejos | `appendices/*.tex` | Datos, reproducción, layouts y evidencia extensa cuando exista. |
+| Anejos | `appendices/*.tex` | Datos, reproducción, layouts, código del modelo y evidencia extensa. |
 
 `main.tex` conserva el orden de lectura y activa solo los módulos que tienen
 contenido real. Los anejos, la lista de símbolos y la bibliografía permanecen
-inactivos mientras estén vacíos.
+inactivos mientras estén vacíos. El anejo `d_codigo_modelo.tex` será obligatorio
+en la entrega final e incluirá los archivos fuente versionados que produzcan el
+modelo y sus resultados.
 
 ## Capas de trabajo
 

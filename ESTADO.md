@@ -1,6 +1,6 @@
 # Estado operativo del proyecto
 
-Fecha de actualización: **2026-09-24**
+Fecha de actualización: **2026-09-25**
 
 Esta página es una fotografía reemplazable del estado actual, no una bitácora.
 El historial se conserva en Git y, para la evolución funcional, en el registro
@@ -70,6 +70,14 @@ no han comenzado.
   redactar documentación, revisar la arquitectura de información y preparar
   commits pequeños. El flujo funcional reutiliza el catálogo y el plan vigentes,
   sin introducir PRD ni planes paralelos por defecto.
+- Arquitectura del estado del arte acordada y registrada en el
+  [índice de la memoria](TFG_Memoria/docs/indice_detallado_memoria.md): evolución
+  de la fabricación del motor, tecnologías actuales de fabricación y montaje,
+  diseño y simulación de la planta, enfoques contemporáneos, síntesis crítica y
+  posicionamiento. El esqueleto LaTeX y el plan de fuentes reflejan esta guía.
+- Anejo de código confirmado como obligatorio para la entrega final. Su
+  esqueleto incorporará los listados desde el código fuente versionado y los
+  relacionará con la revisión que produzca las ejecuciones reproducibles.
 
 ## Trabajo en curso
 
@@ -107,6 +115,9 @@ pendientes.
   memoria.
 - No se han recopilado datos ni iniciado modelos, experimentos o redacción de
   capítulos de la memoria como parte de esta preparación.
+- La sigla «P-F» heredada queda pendiente de justificar; su marcador suelto se
+  ha retirado del cuerpo y la lista de abreviaturas no se mostrará hasta que
+  contenga entradas definidas y utilizadas.
 - Los requisitos formales detallados de la memoria todavía deben contrastarse
   con la normativa vigente de la EIIIA y con las indicaciones de los tutores.
 
