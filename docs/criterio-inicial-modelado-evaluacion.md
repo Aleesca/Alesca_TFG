@@ -58,6 +58,23 @@ transporte. Los layouts se tratarán como alternativas físicamente viables que
 se comparan bajo métricas comunes; no se promete ahora una optimización global
 ni una metaheurística concreta.
 
+### Modelos CAD de culata y cigüeñal
+
+En el caso base se modelarán en Autodesk Fusion una preforma y una pieza final
+representativas para la culata y el cigüeñal. No se presentarán como geometría
+exacta del fabricante: cada dimensión tendrá fuente, derivación o supuesto
+identificado. Los archivos editables se versionarán en el repositorio junto con
+las exportaciones necesarias y los parámetros derivados, enlazados con la pieza
+y revisión de origen.
+
+La simulación de eventos discretos en Python consumirá los parámetros derivados
+del CAD; no requerirá ejecutar geometría sólida durante la simulación. Los
+tiempos por operación se establecerán con fuentes técnicas o supuestos
+explícitos, ya que la geometría por sí sola no determina la duración del
+mecanizado. Simio podrá utilizar los modelos para visualización o contraste si
+hay licencia disponible y esa integración aporta valor. El trazador sintético
+previo no depende de estos modelos.
+
 ## Simulación, averías y buffers
 
 La dinámica se estudiará mediante simulación de eventos discretos. Montecarlo

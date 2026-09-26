@@ -72,6 +72,19 @@ no han comenzado.
   plataforma principal para simulación de eventos discretos y réplicas
   Montecarlo; detalle selectivo, verificación
   previa y comparación mediante requisitos y compromisos.
+- Decisión metodológica CAD confirmada el 2026-09-26: el caso base incluirá
+  preforma y pieza final representativas de culata y cigüeñal, con parámetros y
+  dimensiones trazables; Simio queda condicionado a licencia y utilidad. El
+  [plan](plans/organizacion-tfg-planta-motorizacion.md) ya define el recorrido
+  operativo de modelado, revisión, extracción y transferencia a Python para el
+  futuro hito 3, sin crear aún modelos del caso ni una skill CAD.
+- Preparación técnica MCP confirmada como tarea separada: probar el MCP oficial
+  local de Fusion con Codex antes del modelado del caso. Su dirección local está
+  registrada en `.codex/config.toml`, configuración local excluida de Git.
+  Fusion lo tiene activado y una conexión MCP local verificó descubrimiento de herramientas,
+  creación y edición paramétrica, inspección y exportación STEP de una pieza
+  temporal. Queda comprobar que Codex lo cargue como herramienta nativa después
+  de recargar su configuración; esta tarea aún no lo muestra en su lista.
 - Flujos de trabajo del agente adaptados al TFG para definir capacidades,
   redactar documentación, revisar la arquitectura de información y preparar
   commits pequeños. El flujo funcional reutiliza el catálogo y el plan vigentes,
@@ -91,11 +104,13 @@ no han comenzado.
 La organización documental está implantada. La frontera operativa quedó
 delimitada el 2026-09-26 a culata y cigüeñal, excluyendo el bloque motor. El
 hito 1, alineación y confirmación del usuario, sigue abierto: la frontera
-general y el criterio alternativo de datos están confirmados, y ya existe una
-orientación inicial de modelado y evaluación. La pregunta verificable, el caso concreto, los datos,
-los parámetros, la biblioteca, los umbrales y el protocolo definitivo siguen
-pendientes hasta el hito que los necesite. Los hitos 2 a 6 no han comenzado; el
-desarrollo técnico espera una orden expresa del usuario.
+general, el criterio alternativo de datos, la incorporación de CAD al hito 3 y
+la preparación MCP separada están registradas. La pregunta verificable, el caso
+concreto, los datos, los parámetros, la biblioteca, los umbrales y el protocolo
+definitivo siguen pendientes hasta el hito que los necesite. Los hitos 2 a 6 no
+han comenzado; el modelado del caso y el desarrollo técnico esperan una orden
+expresa del usuario. Fusion está instalado; Simio no aparece instalado en este
+equipo.
 
 No hay una capacidad funcional en implementación ni una spec funcional abierta.
 El catálogo aún no contiene `SPEC-001`. El objetivo general está orientado hacia
@@ -138,3 +153,6 @@ específicos y el protocolo experimental siguen pendientes.
 - Antes del primer desarrollo, confirmar el trazador como primera capacidad y
   su contrato mínimo; CSV/JSON es candidato y los informes JATO son posibles
   entradas, no datos disponibles.
+- Comprobar en una sesión nueva de Codex que el MCP de Fusion aparece como
+  herramienta nativa. Resolver los formatos de exportación definitivos y el
+  contrato de parámetros CAD al preparar el caso base del hito 3.

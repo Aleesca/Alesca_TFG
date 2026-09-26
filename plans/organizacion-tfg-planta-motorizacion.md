@@ -10,6 +10,8 @@
   fases externas sirven como desglose técnico candidato.
 - Revisar como propuesta de alcance la cadena completa: caso, emplazamiento,
   procesos, capacidad, layout, manutención, simulación y evaluación económica.
+- Incorporar al caso base CAD representativo y trazable de preforma y pieza final
+  de culata y cigüeñal; preparar por separado la conexión local Codex–Fusion MCP.
 - Conservar las propuestas por bloques y resolver los detalles técnicos al llegar
   al hito que los necesite. El desarrollo técnico requiere una orden posterior
   y explícita del usuario.
@@ -77,18 +79,27 @@ usuario.
 
 Si el usuario confirma este comienzo, construir un caso sintético diminuto que
 recorra desde datos versionados y su procedencia hasta un KPI comprobable. Las
-etapas y el contrato mínimos se delimitarán entonces en la spec propietaria.
+etapas y el contrato mínimos se delimitarán entonces en la spec propietaria. Este
+trazador no dependerá de los modelos CAD definitivos.
 
 **Aceptación:** una modificación de entrada llega al resultado esperado y la ejecución determinista puede repetirse.
 
 ### 3. Caso base completo
 
 Incorporar una primera versión coherente de los bloques de la cadena que se
-confirmen para el caso base. Mantener explícitas las lagunas y los supuestos,
-solicitando información al usuario cuando corresponda. El método de evaluación
-económica se decidirá antes de comparar resultados.
+confirmen para el caso base, incluidos modelos CAD representativos de preforma y
+pieza final de culata y cigüeñal. Versionar en el repositorio los archivos
+editables y las exportaciones necesarias, relacionando dimensiones derivadas con
+su pieza, revisión, fuente o supuesto. Python consumirá parámetros derivados del
+CAD; los tiempos de mecanizado tendrán fuentes técnicas o supuestos explícitos.
+Simio podrá usar la geometría para visualización o contraste si hay licencia y
+aporta valor. Mantener explícitas las lagunas y los supuestos, solicitando
+información al usuario cuando corresponda. El método de evaluación económica se
+decidirá antes de comparar resultados.
 
-**Aceptación:** el caso es ejecutable de extremo a extremo y cada dato o supuesto tiene procedencia y estado.
+**Aceptación:** el caso es ejecutable de extremo a extremo; los modelos de ambas
+piezas contienen preforma y estado final con dimensiones trazables; Python usa
+los parámetros CAD acordados y cada dato o supuesto tiene procedencia y estado.
 
 ### 4. Alternativas integradas
 
@@ -163,6 +174,73 @@ hito 1.
    entre decisiones confirmadas; entonces podrá comenzar el hito 2. El registro
    de aquí no sustituye la spec funcional ni el registro editorial.
 
+#### Carril A: decisión operativa de CAD
+
+La decisión de incorporar CAD al caso base queda registrada en ORG-015 y en el
+[criterio inicial de modelado y evaluación](../docs/criterio-inicial-modelado-evaluacion.md).
+El modelado académico corresponde al hito 3. La preparación del conector MCP no
+cambia esta secuencia ni constituye modelado del caso.
+
+Al llegar al hito 3, el trabajo CAD seguirá este recorrido:
+
+1. Fijar la pieza y el estado que se va a representar, la finalidad de cada
+   geometría, las dimensiones necesarias y la procedencia de cada valor. Los
+   valores sin fuente se marcarán como supuestos antes de dibujarlos.
+2. Construir en Fusion la preforma y la pieza final mediante parámetros y
+   operaciones identificables. Revisar cada bloque de operaciones en la sesión
+   local antes de seguir; no aceptar una forma solo por su apariencia.
+3. Comprobar unidades, cotas principales, relaciones entre preforma y pieza
+   final, cuerpos y parámetros. Guardar los archivos editables y las
+   exportaciones que hagan falta, con una revisión identificable.
+4. Extraer únicamente los parámetros geométricos que necesiten las rutas, la
+   capacidad, la distribución o la simulación. Registrar pieza, estado, revisión,
+   unidad, origen y derivación para que Python pueda leerlos sin abrir Fusion.
+   Justificar los tiempos de operación por separado.
+5. Relacionar cada cambio de geometría con los parámetros y resultados que
+   invalida, y volver a comprobarlos antes de comparar alternativas.
+
+`data/` alojará los modelos editables, las exportaciones necesarias y la
+procedencia de los parámetros del caso; el formato exacto y la estructura
+interna se fijarán cuando exista el caso. Las reglas de extracción y validación
+que afecten a resultados reproducibles se incorporarán a código comprobable en
+`src/` y `tests/`, no a instrucciones de una skill ni a un cuaderno.
+
+Codex coordinará la sesión de Fusion y la revisión de cada bloque. Las skills
+vigentes de documentación y especificación se usarán para sus respectivos
+artefactos; no se crea una skill CAD por una única preparación. Se valorará una
+skill CAD propia si la prueba y el trabajo posterior revelan una secuencia
+repetida de pasos y comprobaciones que convenga reutilizar. Un agente adicional
+solo tendrá sentido para una tarea independiente, como contrastar fuentes o
+revisar una exportación ya cerrada; dos agentes no editarán simultáneamente el
+mismo documento abierto de Fusion. Ninguna skill ni agente sustituye la spec
+propietaria cuando se defina una capacidad funcional.
+
+#### Carril B: preparación técnica de Fusion MCP
+
+Como trabajo de preparación independiente, registrar el MCP oficial local de
+Fusion en la configuración de Codex de este proyecto y probar con una pieza
+temporal fuera del caso. Verificar descubrimiento de herramientas, creación y
+edición paramétrica por bloques revisables, inspección y exportación. Si una
+operación necesaria no está expuesta, adaptar solo esa función desde la API local
+de Fusion y el ejemplo MCP oficial de Autodesk. Evaluar una skill propia solo si
+el flujo se repite; no añadir agentes sin una tarea independiente que lo
+justifique. No contratar servicios de API de terceros ni añadir costes de API.
+Este trabajo de preparación se registra por separado en ORG-016 y no inicia los
+hitos técnicos del TFG.
+
+La configuración local del proyecto, `.codex/config.toml`, está excluida de Git
+y apunta al servidor local de Fusion. El 2026-09-26 se comprobó que Fusion
+escucha en `127.0.0.1:27182`,
+que Codex reconoce la configuración y que un cliente MCP local descubre cuatro
+herramientas: lectura, ejecución, actualización y lectura de electrónica. Una
+prueba ajena al caso creó un sólido temporal, cambió su altura de 5 a 7 mm,
+verificó una caja de 10 × 8 × 7 mm y un volumen de 0,56 cm³, y exportó un STEP
+válido al directorio temporal del equipo. La operación de ejecución permitió
+usar la API de Fusion sin ampliar el conector. Falta comprobar en una sesión
+nueva que Codex exponga estas herramientas de forma nativa; la lista de esta
+tarea se cargó antes de la configuración. La prueba no constituye un modelo de
+culata o cigüeñal ni entra en los datos del caso.
+
 Las ocho fases de la propuesta externa describen tareas candidatas dentro de
 este flujo: su prototipo corresponde al hito 2; caso, procesos, estaciones y
 primera distribución alimentan el hito 3; el diseño y la criba de alternativas
@@ -219,6 +297,8 @@ fila.
 | ORG-012 | Entregar caso y procedencia, rutas, alternativas, modelos, experimentos, conclusión y guía reproducible. | Propuesta, «Aportación académica y entregables»; especificación, § 10. | DEC-002, DEC-003 y cierre reproducible. | Propuesta; contenido y formato por confirmar. |
 | ORG-013 | Si faltan JATO o datos industriales utilizables, construir el caso con fuentes públicas y supuestos explícitos, conservando procedencia y límites. | Propuesta, «Riesgos, procedencia y límites»; especificación, § 2; confirmación del usuario. | DEC-003. | Confirmada como [criterio inicial de datos](../docs/criterio-datos-caso.md) por el usuario el 2026-09-24; fuentes y valores concretos pendientes. |
 | ORG-014 | Usar resiliencia ante averías y dimensionamiento físico de buffers como foco experimental provisional dentro del diseño integral. | Declaración de intenciones y revisión con el usuario. | DEC-001, DEC-002, DEC-004 y DEC-006. | Parcialmente confirmada: red sincronizada con detalle selectivo; fallos mediante tiempos hasta fallo y reparación; espera de mantenimiento como KPI y restricción; buffers en puntos candidatos; recuperación por ritmo y cola; calidad y reproceso configurables. Parámetros, umbrales y centralidad definitiva siguen pendientes ([criterio inicial](../docs/criterio-inicial-modelado-evaluacion.md), usuario, 2026-09-24). |
+| ORG-015 | Incorporar modelos CAD de culata y cigüeñal como fuente de parámetros y geometría para el caso base. | Decisión del usuario, 2026-09-26. | DEC-002, caracterización del producto y hito 3. | Decisión operativa implantada: el recorrido de preparación, modelado por bloques, revisión, extracción y trazabilidad queda definido arriba. Los modelos del caso siguen reservados al hito 3. Python recibirá parámetros derivados; Simio queda condicionado a licencia y utilidad. Los tiempos se justificarán con fuentes o supuestos, no solo con el sólido ([criterio inicial](../docs/criterio-inicial-modelado-evaluacion.md), usuario, 2026-09-26). |
+| ORG-016 | Preparar Codex para modelar en una sesión local de Fusion mediante MCP. | Decisión del usuario, 2026-09-26. | Preparación de herramientas; no cambia el contrato metodológico ni inicia el hito 3. | Configuración y servidor local activos; conexión MCP, descubrimiento, edición paramétrica, inspección y exportación temporal verificados. Pendiente únicamente de comprobar la exposición nativa de las herramientas en una sesión nueva de Codex. No se ha necesitado ampliar el conector ni crear una skill o agente; no requiere servicios ni costes adicionales de API. |
 
 Las decisiones DEC pertenecen al
 [registro autoral existente](../TFG_Memoria/docs/criterios_redaccion_y_decisiones.md).
