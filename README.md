@@ -23,8 +23,7 @@ La secuencia de trabajo se recoge en el
 [plan de planta de motorización](plans/organizacion-tfg-planta-motorizacion.md).
 El avance depende de la evidencia de aceptación de seis hitos: alineación y
 confirmación del usuario, trazador mínimo completo, caso base completo,
-alternativas integradas, robustez y contraste, y cierre reproducible. No se ha
-fijado un calendario.
+alternativas integradas, robustez y contraste, y cierre reproducible.
 Completar la preparación o confirmar el primer hito no inicia el trabajo técnico:
 este requiere una orden explícita del usuario.
 

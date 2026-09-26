@@ -7,8 +7,7 @@
   cuatro documentos del paquete inicial y la declaración de intenciones
   posterior, sin atribuirles autoridad normativa.
 - Mantener seis hitos dependientes de evidencia como flujo principal. Las ocho
-  fases externas sirven como desglose técnico candidato; sus dieciocho semanas
-  no son un calendario comprometido.
+  fases externas sirven como desglose técnico candidato.
 - Revisar como propuesta de alcance la cadena completa: caso, emplazamiento,
   procesos, capacidad, layout, manutención, simulación y evaluación económica.
 - Conservar las propuestas por bloques y resolver los detalles técnicos al llegar
@@ -126,7 +125,6 @@ Consolidar configuración final, resultados, limitaciones, decisiones, memoria y
   de citarse en la memoria. La declaración posterior es un semillero de ideas,
   no una confirmación en bloque.
 - La cadena completa es la propuesta de alcance que debe revisar el usuario.
-- No existe por ahora un plazo fijo; el avance se gobierna por hitos de aceptación.
 - Los informes JATO y la información solicitada posteriormente al usuario serán entradas posibles, no datos que se presuponen disponibles.
 - Este archivo es únicamente un plan; no implica que el desarrollo haya comenzado.
 
@@ -170,7 +168,7 @@ este flujo: su prototipo corresponde al hito 2; caso, procesos, estaciones y
 primera distribución alimentan el hito 3; el diseño y la criba de alternativas
 alimentan el hito 4; el contraste de modelos y la sensibilidad alimentan el
 hito 5; la consolidación y entrega alimentan el hito 6. Esta correspondencia no
-adopta las herramientas, las cifras ni las semanas de aquella propuesta.
+adopta las herramientas ni las cifras de aquella propuesta.
 
 Este índice ayuda a localizar las decisiones cuando se necesiten. No exige
 resolverlas todas ahora ni convierte el plan en una agenda de entrevistas.
@@ -184,7 +182,6 @@ resolverlas todas ahora ni convierte el plan en una agenda de entrevistas.
 | 5 | Protocolo experimental y comparación | ORG-009 |
 | 6 | Indicadores y regla de decisión | ORG-008 |
 | 7 | Entregables y trazabilidad | ORG-003, ORG-012 |
-| 8 | Calendario, si se necesitara | ORG-010 |
 
 ### Registro de propuestas y resoluciones
 
@@ -197,7 +194,7 @@ aprobación del repositorio:
 |---|---|---|
 | [Propuesta para el tutor](../references/propuestas-pendientes/propuesta_tfg_planta_motorizacion.md) | 2026-09-21; «versión vigente» en el original | Problema, objetivos, alcance y entregables propuestos. |
 | [Especificación metodológica](../references/propuestas-pendientes/especificacion_metodologica.md) | Versión 1.1; 2026-09-21 | Métodos, umbrales y contrato técnico candidatos. |
-| [Plan de ejecución](../references/propuestas-pendientes/plan_ejecucion.md) | Versión 1.1; 2026-09-21 | Secuencia técnica y calendario propuestos. |
+| [Plan de ejecución](../references/propuestas-pendientes/plan_ejecucion.md) | Versión 1.1; 2026-09-21 | Secuencia técnica propuesta. |
 | [Nota del antecedente](../references/propuestas-pendientes/antecedente_trabajo_procesos.md) | Consulta declarada el 2026-09-21 | Mapa de contenido histórico potencialmente útil; PDF original no contrastado en este repositorio. |
 | [Declaración de intenciones](../references/propuestas-pendientes/declaracion_intenciones.md) | Declaración inicial aportada el 2026-09-24 | Semillero de ideas sometido a decisión por bloques; no confirma en conjunto sus métodos ni ejemplos. |
 
@@ -218,7 +215,6 @@ fila.
 | ORG-007 | Criba en Python/SimPy y contraste detallado en Simio con animación 3D. | Propuesta, «Simulación y evaluación», §§ 5 y 7; declaración de intenciones. | DEC-005 y DEC-006. | Reformulada: Python será la plataforma principal de una simulación de eventos discretos con réplicas Montecarlo y diseño de dominio híbrido; Simio y la animación quedan opcionales. Biblioteca, versiones y alcance implementado siguen pendientes ([criterio inicial](../docs/criterio-inicial-modelado-evaluacion.md), usuario, 2026-09-24). |
 | ORG-008 | Filtrar por servicio del 95 % de réplicas y después minimizar TCO anual relevante. | Propuesta, «Indicadores y regla de decisión», § 6; declaración de intenciones. | DEC-006. | Parcialmente confirmada: primero se exigirán demanda, continuidad, atención de mantenimiento y viabilidad física; después se compararán coste, superficie, WIP y robustez. El 95 %, el TCO y los demás umbrales no están adoptados ([criterio inicial](../docs/criterio-inicial-modelado-evaluacion.md), usuario, 2026-09-24). |
 | ORG-009 | Réplicas 30/100, precisión del 5 %, escenarios 80/100/120 %, contraste entre modelos y sensibilidad. | Propuesta, «Simulación y evaluación», §§ 7 y 9; declaración de intenciones. | DEC-006. | Parcialmente confirmada: distribuciones por fenómeno y evidencia, verificación determinista y extrema y revisión visual antes de experimentar. Réplicas, precisión, escenarios, semillas, tolerancias y presupuesto siguen pendientes; no se exige contraste con Simio ([criterio inicial](../docs/criterio-inicial-modelado-evaluacion.md), usuario, 2026-09-24). |
-| ORG-010 | Horizonte de dieciocho semanas. | Plan externo, «Organización y dependencias». | Calendario. | Pospuesta; no se ha fijado plazo (usuario, 2026-09-24). |
 | ORG-011 | Usar el trabajo de procesos de 2025 como motivación y evitar trasladar sus parámetros al caso nuevo. | Nota del antecedente, «Mapa de integración»; propuesta, «Antecedente académico». | Contexto y fuentes de la memoria. | Propuesta; contrastar primero el PDF original si se va a citar. |
 | ORG-012 | Entregar caso y procedencia, rutas, alternativas, modelos, experimentos, conclusión y guía reproducible. | Propuesta, «Aportación académica y entregables»; especificación, § 10. | DEC-002, DEC-003 y cierre reproducible. | Propuesta; contenido y formato por confirmar. |
 | ORG-013 | Si faltan JATO o datos industriales utilizables, construir el caso con fuentes públicas y supuestos explícitos, conservando procedencia y límites. | Propuesta, «Riesgos, procedencia y límites»; especificación, § 2; confirmación del usuario. | DEC-003. | Confirmada como [criterio inicial de datos](../docs/criterio-datos-caso.md) por el usuario el 2026-09-24; fuentes y valores concretos pendientes. |

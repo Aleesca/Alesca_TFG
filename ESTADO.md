@@ -84,6 +84,7 @@ no han comenzado.
 - Anejo de código confirmado como obligatorio para la entrega final. Su
   esqueleto incorporará los listados desde el código fuente versionado y los
   relacionará con la revisión que produzca las ejecuciones reproducibles.
+- Criterio editorial del resumen fijado en menos de 300 palabras.
 
 ## Trabajo en curso
 
@@ -109,9 +110,6 @@ específicos y el protocolo experimental siguen pendientes.
 2. Al recibir una orden expresa de inicio, revisar las decisiones mínimas para
    el primer desarrollo, cerrar el hito 1 si su base es suficiente y delimitar
    la primera capacidad antes de crear `SPEC-001` conforme al catálogo.
-3. Confirmar los requisitos formales de entrega y completar
-   `TFG_Memoria/docs/requisitos_reglamento.md` con sus fuentes oficiales,
-   incluida la redacción y el formato definitivos de la declaración de IA.
 
 ## Bloqueos o inconsistencias
 
@@ -125,16 +123,14 @@ específicos y el protocolo experimental siguen pendientes.
 - La sigla «P-F» heredada queda pendiente de justificar; su marcador suelto se
   ha retirado del cuerpo y la lista de abreviaturas no se mostrará hasta que
   contenga entradas definidas y utilizadas.
-- Los requisitos formales detallados de la memoria todavía deben contrastarse
-  con la normativa vigente de la EIIIA y con las indicaciones de los tutores.
 
 ## Decisiones pendientes
 
 - Confirmar con el usuario la pregunta o hipótesis, los objetivos específicos,
   los límites detallados del estudio y el protocolo experimental, partiendo del
   [criterio inicial confirmado](docs/criterio-inicial-modelado-evaluacion.md).
-- Confirmar el contenido y formato exigidos para la declaración de uso de IA
-  generativa y el formato definitivo de los anejos.
+- Completar la declaración de uso de IA generativa conforme al uso efectivo y
+  dar contenido a los anejos cuando exista evidencia que incorporar.
 - Definir el alcance y el estado inicial de la primera capacidad funcional antes
   de asignar `SPEC-001`.
 - Revisar la cadena propuesta completa en los hitos pertinentes, incluida
