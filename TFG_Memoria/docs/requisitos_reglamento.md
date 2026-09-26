@@ -29,6 +29,7 @@ reciente de su normativa o instrucciones adicionales para el curso aplicable.
 
 ## Decisiones editoriales confirmadas
 
+- El resumen de la memoria tendrá menos de 300 palabras.
 - La memoria incluirá un apartado no numerado titulado «Declaración de uso de IA
   generativa», situado inmediatamente antes de la introducción y dentro de la
   misma numeración arábiga de páginas que el cuerpo. La decisión fue confirmada
@@ -46,11 +47,11 @@ normativo sin verificación adicional:
 - referencias con estilo IEEEtran;
 - encabezado y pie con identificación de Escuela, autor y tutor.
 
-## Pendientes de verificación
+## Criterios y cuestiones de entrega
 
 | ID | Cuestión | Fuente que debe resolverla | Estado |
 |---|---|---|---|
-| REQ-001 | Extensión y formato definitivos de resumen y abstract. | Normativa/instrucciones EIIIA vigentes. | Pendiente. |
+| REQ-001 | Extensión y formato de resumen y abstract. | Criterio editorial de la memoria. | Resumen: menos de 300 palabras. El abstract aún no tiene contenido. |
 | REQ-002 | Límites de extensión de la memoria y anejos. | Normativa/instrucciones EIIIA vigentes. | Pendiente. |
 | REQ-003 | Estructura obligatoria según la morfología del TFG. | Comisión de TFG y tutores. | Pendiente. |
 | REQ-004 | Contenido y formato exigidos para la declaración de uso de IA generativa. | Política ULE/EIIIA vigente y tutores. | Inclusión, ubicación y numeración de página confirmadas por el usuario; redacción y adecuación normativa pendientes. |
