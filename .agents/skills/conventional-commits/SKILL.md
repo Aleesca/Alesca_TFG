@@ -98,9 +98,31 @@ When asked for commit proposals:
 6. Add alternatives when type, scope, or wording is ambiguous.
 7. Explain briefly why the recommended type and scope were selected.
 
+When the user asks for a terminal-ready result, or asks to put the proposal in
+terminal format, provide copyable shell commands rather than a bare commit
+message. In a repository, include the exact `git commit` invocation with the
+subject and explanatory body inside the command, for example
+`git commit -m "<subject>" -m "<body>"`. When staging is part of the requested
+sequence, include `git add -- <specific paths>` for only the files in that
+commit. If the changes form multiple commits, present the complete ordered
+command sequence for each unit. Commands are proposals for the user to run;
+do not stage, commit, push, amend, or rewrite history unless the user explicitly
+requests execution.
+
+When invoked together with `curar-repositorio` to close repository work, also
+decide whether the current changes form a coherent commit. Give a brief reason
+and, if a commit is appropriate, provide the exact shell commands to stage only
+the relevant paths and run `git commit` with both an English subject and an
+English explanatory body. Put the description inside the commit message, not
+only in the surrounding answer; use `git commit -m "<subject>" -m "<body>"`.
+The body should explain the relevant change and its reason or effect without
+merely repeating the subject. Split independent changes into separate commits
+when the Git diff supports it. The commands are a proposal for the user to run;
+do not stage or commit unless the user explicitly requests execution.
+
 ## Output Format
 
-For simple requests, use:
+For a simple proposal when no terminal command is requested, use:
 
 ```text
 Recommended:
@@ -109,6 +131,13 @@ docs(skills): add conventional commit guidance
 Alternatives:
 feat(skills): add commit proposal skill
 docs(git): document conventional commit workflow
+```
+
+When the user asks for terminal format, return a command such as:
+
+```sh
+git add -- path/to/file.md
+git commit -m "docs(skills): add conventional commit guidance" -m "Explain the change and its effect here."
 ```
 
 For breaking changes, use either:

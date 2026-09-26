@@ -42,3 +42,14 @@ Al ejecutar:
   para evitar mantenerlos;
 - revisa el diff completo y actualiza `ESTADO.md` si cambia la fotografía
   operativa.
+
+## Cierre cuando se invoca también `conventional-commits`
+
+Tras revisar la coherencia documental y el estado de Git, decide si los cambios
+realizados merecen commit y explica brevemente por qué. Si procede, entrega los
+comandos exactos para añadir solo las rutas pertinentes y crear el commit con
+un asunto y un cuerpo explicativo en inglés conforme a `conventional-commits`.
+La descripción debe quedar dentro del mensaje de commit, por ejemplo con
+`git commit -m "<asunto>" -m "<descripción>"`; no basta con ponerla fuera de los
+comandos. Separa unidades independientes cuando resulte más claro. Presentar
+comandos no autoriza a ejecutarlos.
