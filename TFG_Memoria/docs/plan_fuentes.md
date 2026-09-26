@@ -19,8 +19,8 @@ pertinente para el texto que la cita.
 
 ### Fabricación y montaje actuales de motores (2.2)
 
-- referencias técnicas para la cadena de bloque, culata, cigüeñal, componentes
-  comprados, montaje y ensayo final;
+- referencias técnicas para la fabricación y el control de calidad de culata y
+  cigüeñal, junto con los componentes comprados, el montaje y el ensayo final;
 - procesos, recursos, controles de calidad, tecnologías y restricciones de flujo
   aplicables a la frontera confirmada;
 - fuentes que permitan distinguir prácticas industriales documentadas de

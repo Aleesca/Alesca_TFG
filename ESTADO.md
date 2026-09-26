@@ -59,14 +59,16 @@ no han comenzado.
   evidencia, decisiones revisadas por bloques con estados propuesta,
   confirmada, descartada o pospuesta, y comienzo técnico solo por orden expresa.
 - [Frontera de trabajo general](docs/frontera-de-trabajo.md) confirmada para
-  una planta hipotética de un motor, con mecanizado y controles de calidad de
-  tres piezas principales, componentes comprados, montaje y ensayo final.
+  una planta hipotética de un motor: mecanizado y controles de calidad de
+  culata y cigüeñal; el bloque motor queda fuera del alcance. Se mantienen
+  componentes comprados, montaje y ensayo final.
 - [Criterio inicial de datos](docs/criterio-datos-caso.md) confirmado: si faltan
   JATO o datos industriales utilizables, podrán emplearse fuentes públicas y
   supuestos explícitos con procedencia y límites registrados.
 - [Criterio inicial de modelado y evaluación](docs/criterio-inicial-modelado-evaluacion.md)
-  confirmado: diseño integral de una planta de motorización, con resiliencia y
-  buffers como foco provisional; producto real y planta hipotética; Python como
+  confirmado: diseño integral de una planta de motorización, con mecanizado y
+  control de calidad de culata y cigüeñal, resiliencia y buffers como foco
+  provisional; producto real y planta hipotética; Python como
   plataforma principal para simulación de eventos discretos y réplicas
   Montecarlo; detalle selectivo, verificación
   previa y comparación mediante requisitos y compromisos.
@@ -85,19 +87,20 @@ no han comenzado.
 
 ## Trabajo en curso
 
-La organización documental está implantada. El hito 1, alineación y
-confirmación del usuario, sigue abierto: la frontera general y el criterio
-alternativo de datos están confirmados, y ya existe una orientación inicial de
-modelado y evaluación. La pregunta verificable, el caso concreto, los datos,
+La organización documental está implantada. La frontera operativa quedó
+delimitada el 2026-09-26 a culata y cigüeñal, excluyendo el bloque motor. El
+hito 1, alineación y confirmación del usuario, sigue abierto: la frontera
+general y el criterio alternativo de datos están confirmados, y ya existe una
+orientación inicial de modelado y evaluación. La pregunta verificable, el caso concreto, los datos,
 los parámetros, la biblioteca, los umbrales y el protocolo definitivo siguen
 pendientes hasta el hito que los necesite. Los hitos 2 a 6 no han comenzado; el
 desarrollo técnico espera una orden expresa del usuario.
 
 No hay una capacidad funcional en implementación ni una spec funcional abierta.
 El catálogo aún no contiene `SPEC-001`. El objetivo general está orientado hacia
-el diseño integral, con resiliencia y buffers como foco provisional, pero la
-hipótesis, los objetivos específicos y el protocolo experimental siguen
-pendientes.
+el diseño integral de la planta limitada operativamente a culata y cigüeñal,
+con resiliencia y buffers como foco provisional; la hipótesis, los objetivos
+específicos y el protocolo experimental siguen pendientes.
 
 ## Próximos pasos
 

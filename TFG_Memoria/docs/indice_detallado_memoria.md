@@ -110,18 +110,19 @@ relaciones causales concretos requerirán fuentes verificadas.
 
 **Función narrativa.** Mostrar la cadena industrial que transforma componentes
 en un motor terminado y las tecnologías relevantes para cada etapa. La frontera
-general confirmada comprende bloque, culata y cigüeñal; componentes comprados;
-montaje y ensayo final. Las rutas y operaciones exactas dependerán del motor
-que se seleccione.
+general confirmada comprende el mecanizado y control de calidad de culata y
+cigüeñal, componentes comprados, montaje y ensayo final; el bloque motor queda
+excluido del alcance operativo. Las rutas y operaciones exactas dependerán del
+motor que se seleccione.
 
 **Recorrido previsto.** Obtención de piezas en bruto cuando sea relevante;
-mecanizado de las tres piezas principales; lavado, medición y controles de
-calidad; incorporación de componentes comprados; montaje; comprobaciones y
-ensayo final. Para cada etapa se explicarán entradas y salidas, recursos,
-controles, tecnologías empleadas y efecto potencial sobre capacidad, flujo,
-espacio o transporte. Se estudiarán solo tecnologías cuya pertinencia pueda
-sostenerse para esta frontera, como mecanizado automatizado, metrología,
-manutención, trazabilidad o monitorización.
+mecanizado de culata y cigüeñal; lavado, medición y controles de calidad;
+incorporación de componentes comprados; montaje; comprobaciones y ensayo final.
+Para cada etapa se explicarán entradas y salidas, recursos, controles,
+tecnologías empleadas y efecto potencial sobre capacidad, flujo, espacio o
+transporte. Se estudiarán solo tecnologías cuya pertinencia pueda sostenerse
+para esta frontera, como mecanizado automatizado, metrología, manutención,
+trazabilidad o monitorización.
 
 **Límite.** Este apartado describe posibilidades y prácticas respaldadas por
 fuentes. La selección de equipos, tiempos, rutas y parámetros de la planta

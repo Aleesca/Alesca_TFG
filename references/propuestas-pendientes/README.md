@@ -25,3 +25,8 @@ trabajo en la memoria habrá que contrastarlos con la fuente primaria. Ningún
 parámetro del ejercicio anterior se transfiere automáticamente al caso nuevo.
 Las decisiones ya confirmadas a partir de la declaración se sintetizan en el
 [criterio inicial de modelado y evaluación](../../docs/criterio-inicial-modelado-evaluacion.md).
+
+Algunas propuestas originales incluyen mecanizado del bloque motor. El usuario
+delimitó el 2026-09-26 el alcance operativo a culata y cigüeñal, excluyendo el
+bloque. Los originales permanecen intactos como registro de contexto; sus
+menciones al bloque no representan la decisión vigente.

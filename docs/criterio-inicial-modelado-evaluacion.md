@@ -14,10 +14,11 @@ se mantiene en el
 ## Orientación general
 
 El objetivo general es diseñar integralmente una planta de motorización. La
-frontera ya confirmada comprende mecanizado y controles de calidad de bloque,
-culata y cigüeñal, componentes comprados, montaje y ensayo final. «Planta de
-ensamblaje» se considera una formulación imprecisa de la declaración original,
-no una reducción de esa frontera.
+frontera confirmada comprende mecanizado y controles de calidad de culata y
+cigüeñal, componentes comprados, montaje y ensayo final; el bloque motor queda
+fuera del alcance operativo. «Planta de ensamblaje» se considera una
+formulación imprecisa de la declaración original, no una reducción de esa
+frontera.
 
 La resiliencia ante averías y el dimensionamiento de buffers constituyen un
 foco experimental provisional. Podrán ganar, compartir o perder centralidad a
