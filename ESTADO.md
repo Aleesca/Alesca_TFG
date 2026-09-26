@@ -1,6 +1,6 @@
 # Estado operativo del proyecto
 
-Fecha de actualización: **2026-09-25**
+Fecha de actualización: **2026-09-26**
 
 Esta página es una fotografía reemplazable del estado actual, no una bitácora.
 El historial se conserva en Git y, para la evolución funcional, en el registro
@@ -32,6 +32,10 @@ no han comenzado.
 - Flujo editorial de la memoria con instrucciones locales, índice detallado,
   metodología de redacción y registros separados para requisitos, fuentes,
   citas, figuras y referencias cruzadas.
+- Estilo bibliográfico IEEE confirmado e integrado en el flujo académico: la
+  skill de redacción LaTeX utiliza un extracto operativo de las directrices y
+  patrones por tipo documental de la guía aportada; la configuración de citas
+  evita comprimir secuencias numéricas en intervalos.
 - Inclusión confirmada de un apartado no numerado «Declaración de uso de IA
   generativa» inmediatamente antes de la introducción y dentro de la misma
   paginación arábiga que el cuerpo. La estructura está incorporada en

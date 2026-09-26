@@ -53,6 +53,12 @@ el [plan de organización](../../plans/organizacion-tfg-planta-motorizacion.md).
   primera aparición y se registran en el glosario.
 - Los símbolos y unidades recurrentes se incorporan a su lista al introducirlos.
 - Las referencias internas usarán etiquetas estables.
+- El estilo bibliográfico de la memoria es IEEE. Las citas se numeran por orden
+  de primera aparición y las citas múltiples se enumeran sin comprimir
+  intervalos (`[1], [2], [3]`, no `[1]--[3]`). Las entradas verificadas se
+  mantienen en `refs.bib` y se generan con `IEEEtran`; los tipos documentales y
+  sus patrones se consultan en el
+  [extracto operativo de la guía IEEE](../../.agents/skills/redactar-latex-academico/references/patrones-referencias-ieee.md).
 - Los fragmentos de código se limitarán a los que expliquen una decisión técnica
   relevante; el detalle reproducible se desplazará a los anejos.
 - El anejo de código es obligatorio en la entrega final. Los listados se

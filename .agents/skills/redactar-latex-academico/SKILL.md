@@ -20,6 +20,8 @@ description: Redactar, revisar y editar documentos academicos o tecnicos escrito
 2. Identificar el idioma, tono, estructura, convenciones y macros existentes antes de editar.
 3. Consultar las fuentes del proyecto necesarias para distinguir hechos verificados, interpretaciones, afirmaciones que requieren cita y contenido pendiente.
 4. Leer [guia-redaccion.md](references/guia-redaccion.md) como lista de comprobacion.
+5. Cuando el trabajo incorpore o revise citas, bibliografia o `refs.bib`, leer
+   [patrones-referencias-ieee.md](references/patrones-referencias-ieee.md).
 
 ## Gestionar verbalizaciones
 
@@ -63,6 +65,10 @@ Al integrar una verbalizacion:
 - Usar referencias cruzadas y citas en lugar de referencias textuales fragiles.
 - Mantener ecuaciones, figuras y tablas numeradas, etiquetadas y mencionadas en el texto.
 - Añadir referencias bibliograficas solo cuando sean reales y verificadas.
+- Aplicar el estilo IEEE y registrar los metadatos bibliograficos en `refs.bib`;
+  no componer ni numerar manualmente la lista de referencias.
+- Mantener las citas multiples IEEE sin comprimir intervalos: `[1], [2], [3]`,
+  no `[1]--[3]`.
 - Dar procedencia a datos, figuras, tablas y resultados.
 - Evitar bloques de codigo extensos cuando una explicacion, ecuacion o pseudocodigo breve sea suficiente.
 - No versionar artefactos auxiliares generados por la compilacion salvo que el proyecto indique lo contrario.

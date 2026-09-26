@@ -55,6 +55,9 @@ LaTeX y el PDF generado no son fuentes de verdad.
   criterios editoriales.
 - Para una afirmación externa: `plan_fuentes.md` y
   `citas_pendientes_redaccion.md`; no añadir una cita sin verificar la fuente.
+- Para crear o revisar citas y entradas de `refs.bib`: aplicar el estilo IEEE y
+  consultar los
+  [patrones operativos](../.agents/skills/redactar-latex-academico/references/patrones-referencias-ieee.md).
 - Para cambiar formato o preliminares: `requisitos_reglamento.md` y la fuente
   normativa oficial aplicable.
 - Para figuras o tablas: `plan_figuras_diagramas.md` y la ficha `FIG-xxx.md`.
