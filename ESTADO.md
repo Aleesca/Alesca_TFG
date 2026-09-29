@@ -1,6 +1,6 @@
 # Estado operativo del proyecto
 
-Fecha de actualización: **2026-09-26**
+Fecha de actualización: **2026-09-29**
 
 Esta página es una fotografía reemplazable del estado actual, no una bitácora.
 El historial se conserva en Git y, para la evolución funcional, en el registro
@@ -77,7 +77,12 @@ no han comenzado.
   dimensiones trazables; Simio queda condicionado a licencia y utilidad. El
   [plan](plans/organizacion-tfg-planta-motorizacion.md) ya define el recorrido
   operativo de modelado, revisión, extracción y transferencia a Python para el
-  futuro hito 3, sin crear aún modelos del caso ni una skill CAD.
+  futuro hito 3, sin dar aún por validados modelos del caso ni crear una skill CAD.
+- El usuario ha aportado dos [exportaciones STEP iniciales de culata y
+  cigüeñal](data/cad/README.md), conservadas en `data/cad/` para su revisión en
+  el hito 3. Su estado geométrico, cotas y procedencia siguen pendientes de
+  comprobar; todavía no constan allí los archivos editables ni los parámetros
+  derivados.
 - Preparación técnica MCP confirmada como tarea separada: probar el MCP oficial
   local de Fusion con Codex antes del modelado del caso. Su dirección local está
   registrada en `.codex/config.toml`, configuración local excluida de Git.
@@ -108,9 +113,9 @@ general, el criterio alternativo de datos, la incorporación de CAD al hito 3 y
 la preparación MCP separada están registradas. La pregunta verificable, el caso
 concreto, los datos, los parámetros, la biblioteca, los umbrales y el protocolo
 definitivo siguen pendientes hasta el hito que los necesite. Los hitos 2 a 6 no
-han comenzado; el modelado del caso y el desarrollo técnico esperan una orden
-expresa del usuario. Fusion está instalado; Simio no aparece instalado en este
-equipo.
+han comenzado; la validación e integración de las exportaciones CAD en el
+caso y el desarrollo técnico esperan una orden expresa del usuario. Fusion está
+instalado; Simio no aparece instalado en este equipo.
 
 No hay una capacidad funcional en implementación ni una spec funcional abierta.
 El catálogo aún no contiene `SPEC-001`. El objetivo general está orientado hacia
@@ -133,8 +138,10 @@ específicos y el protocolo experimental siguen pendientes.
   elecciones técnicas concretas no están confirmadas. La nota del antecedente
   remite a un PDF que habrá que contrastar antes de usar sus afirmaciones en la
   memoria.
-- No se han recopilado datos ni iniciado modelos, experimentos o redacción de
-  capítulos de la memoria como parte de esta preparación.
+- No se han recopilado datos del caso ni iniciado modelos de simulación,
+  experimentos o redacción de capítulos de la memoria como parte de esta
+  preparación. Las exportaciones CAD iniciales aún no se han validado para el
+  caso base.
 - La sigla «P-F» heredada queda pendiente de justificar; su marcador suelto se
   ha retirado del cuerpo y la lista de abreviaturas no se mostrará hasta que
   contenga entradas definidas y utilizadas.
@@ -154,5 +161,6 @@ específicos y el protocolo experimental siguen pendientes.
   su contrato mínimo; CSV/JSON es candidato y los informes JATO son posibles
   entradas, no datos disponibles.
 - Comprobar en una sesión nueva de Codex que el MCP de Fusion aparece como
-  herramienta nativa. Resolver los formatos de exportación definitivos y el
-  contrato de parámetros CAD al preparar el caso base del hito 3.
+  herramienta nativa. Revisar las exportaciones STEP iniciales y resolver los
+  formatos de exportación definitivos y el contrato de parámetros CAD al
+  preparar el caso base del hito 3.
