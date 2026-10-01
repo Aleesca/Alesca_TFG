@@ -1,0 +1,17 @@
+% Planta didáctica, sin escala espacial ni temporal.
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+\node[tfg/recurso,minimum width=2cm] (origen) at (1.3,2.2) {Origen $i$};
+\node[tfg/recurso,minimum width=2cm] (destino) at (11.4,2.2) {Destino $j$};
+\filldraw[draw=black!55,pattern=north east lines,pattern color=black!15] (5,0.6) rectangle (7.6,3.4);
+\node[align=center] at (6.3,2.65) {Obstáculo};
+\draw[dashed,line width=0.7pt] (origen.east) -- (destino.west);
+\node[tfg/rotulo] at (6.3,3.9) {Segmento entre puestos (no transitable)};
+\draw[tfg/flecha,line width=1pt] (origen.south) -- (1.3,0) -- (11.4,0) -- (destino.south);
+\node[tfg/rotulo] at (6.3,0) {Recorrido factible de longitud $d_{ij}$};
+\node[anchor=west,font=\small\bfseries] at (0,-1) {Componentes del tiempo de transferencia};
+\foreach \x/\title/\term in {1.4/Carga/t_{\mathrm{carga}},4.55/Viaje/{d_{ij}/v},7.7/Descarga/t_{\mathrm{descarga}}} {
+  \node[tfg/caja,minimum width=2.6cm] at (\x,-1.9) {\title\\$\term$};
+}
+\node[tfg/espera,minimum width=2.6cm,inner sep=3pt] at (10.85,-1.9) {Espera\\$t_{\mathrm{espera}}$};
+\foreach \x in {2.98,6.13,9.28} {\node at (\x,-1.9) {$+$};}
+\end{tikzpicture}

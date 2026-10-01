@@ -181,6 +181,107 @@ bibliográfica usa 2023 y registra la fecha 2024 del PDF; no presupone una segun
 edición. Se eliminaron las condiciones heredadas del resumen original para
 ajustar la exposición a la formulación consultada.
 
+### Consulta para proponer figuras — 2026-10-01
+
+El [plan de figuras](plan_figuras_diagramas.md) registra ocho candidatos con
+ubicaciones concretas en el capítulo refinado. La consulta inicial buscó material
+explicativo en la bibliografía ya incorporada, sin añadir entradas a `refs.bib`.
+La ejecución posterior incorpora dos fuentes visuales verificadas, según el
+registro siguiente; mantiene los límites de los resúmenes de Choi y Kritzinger.
+
+| Clave | Localización comprobada para el apoyo visual | Alcance de la comprobación |
+|---|---|---|
+| `koren2010reconfigurable` | Figuras 8–9, página 6 del manuscrito de autor. | Localizadores y explicación de las configuraciones contrastados textualmente. Redibujado previsto como adaptación atribuida. |
+| `sandvikCylinderHead` | Imagen principal de la página técnica, sin número. | Vista del componente comprobada en navegador; original sin extraer y anotaciones pendientes. La guía interior necesita un detalle que realmente la muestre. |
+| `sandvik2014crankshaft` | «Main and pin journals», p. 4; «Oil hole drilling», pp. 6–7. | Páginas y contenido contrastados mediante extracción textual del PDF oficial. La apertura posterior en navegador no fue autorizada; selección y comprobación visual de recortes pendientes. |
+| `marpossFenar` | Imagen principal y descripción del contacto durante rectificado. | Página y fundamento técnico reconsultados; legibilidad del contacto en el recorte pendiente. |
+| `sargent2013verification` | Figura 1, p. 323, tercera página del PDF. | Localizador y relaciones contrastados textualmente. Adaptación al español pendiente. |
+| `miller2000manufacturing` | Apartados de recursos, manutención, buffers y lógica de estaciones. | Fundamento reconsultado para esquemas propios; no se extrae una figura original. |
+| `papa2026logistics` | Figura 1, escenario de intralogística, y texto sobre recorridos. | Localizador consultado para una alternativa externa y fundamento del esquema general; recorte sin seleccionar. |
+| `mohanavelu2025layout` | Figura 2, marco de trabajo. | Localizador consultado como alternativa al esquema general de búsqueda; no se trasladan cifras o condiciones al caso. |
+
+Para White–Ingalls, El Ahmadi–El Abbadi y Urnauer se conserva el respaldo y
+alcance de los textos completos del registro anterior. La extracción web de
+esas tres URL no devolvió contenido en esta consulta; no se afirma una nueva
+inspección completa. Sus figuras propuestas son ejemplos o síntesis propias
+de los conceptos ya expuestos, con contraste pendiente al producirlas.
+
+Las fichas separan original, adaptación y anotación propia. En esta consulta
+inicial se reservó la comprobación visual para los archivos seleccionados y
+su inclusión en la memoria; esa comprobación se ha completado en la ejecución
+registrada a continuación.
+
+### Fuentes seleccionadas e integración de figuras — 2026-10-01
+
+Las ocho figuras se han producido e incorporado por petición del autor. Este
+registro completa la consulta inicial, conservada arriba como trazabilidad de
+los candidatos. La primera integración dejó 24 referencias citadas; la sustitución posterior de FIG-002 añade una referencia visual, por lo que el capítulo contiene ahora 25.
+
+| Clave | Consulta y material utilizado | Límites |
+|---|---|---|
+| `koren2010reconfigurable` | Inspección visual de figs. 8–9, p. 6 del manuscrito de autor. | FIG-001 adapta tres etapas con dos máquinas; omite fallos y porcentajes. |
+| `sandvikCylinderHead` | Página oficial e imagen principal consultada, 848 × 363 píxeles. | Imagen inicialmente integrada en FIG-002, sustituida después por la comparación de dos caras. La selección y procedencia se conservan en la ficha por URL; no se requiere una copia local. La página mantiene el fundamento de mecanizado en el texto. |
+| `sandvikCrankshafts` (nueva) | [Página oficial «Crankshafts»](https://www.sandvik.coromant.com/en-us/industries/automotive/engine/crankshafts), imagen principal y descripción; entidad Sandvik Coromant, sin fecha de publicación indicada, consulta 2026-10-01. | FIG-003(a): vista completa con apoyos, muñequillas y orificios. Imagen ilustrativa, sin geometría o parámetros del caso. Entrada IEEE de página web. |
+| `sandvik2014crankshaft` | Inspección visual de portada y pp. 3–4 del folleto oficial para comparar candidatos. | La portada contiene más píxeles pero corta el componente; p. 4 enfatiza herramientas. No son las imágenes de FIG-003. Conserva su función bibliográfica para mecanizado. |
+| `marpossFenar` | Página oficial, descripción e imagen del medidor aislado. | La imagen no muestra pieza en contacto y se descarta. La descripción mantiene el fundamento del control integrado. |
+| `marposs2005fenar` (nueva) | [Folleto FENAR L en español](https://www.marposs.com/media/2933/d-1/t-file/D6I01602E0.pdf), p. 1 y descripción del sistema en p. 2. Edición 10/2005, D6I01602E0; Marposs S.p.A.; consulta 2026-10-01. | FIG-003(b): fotografía superior extraída a resolución nativa, 492 × 404 píxeles. No se trasladan especificaciones comerciales al caso. Entrada IEEE de manual/folleto. |
+| `sargent2013verification` | Inspección visual de figura 1, p. 323, y explicación del modelo simplificado. | FIG-007 traduce y adapta relaciones; propósito y dominio como marco. No acredita validación propia. |
+
+Para FIG-004–FIG-006 y FIG-008 se conserva el fundamento de los textos
+completos ya consultados y registrados. Sus ejemplos se contrastan con la prosa
+vigente: recorrido factible, bloqueo después de servicio, calendario y cola de
+dos entidades, y funciones de búsqueda y evaluación. No se extraen algoritmos
+del resumen de Choi ni categorías gráficas adicionales de Kritzinger.
+
+Las fichas [FIG-002](../Figuras/diagramas/FIG-002.md) y
+[FIG-003](../Figuras/diagramas/FIG-003.md) contienen URLs de archivo, tamaños,
+SHA-256, transformaciones y condiciones de reutilización consultadas. Los
+materiales de proveedores tienen derechos reservados y no se presupone permiso
+ni licencia abierta. El PDF final se compila sin citas pendientes de resolución
+y se inspeccionan los paneles y sus atribuciones.
+
+### Sustitución de la imagen de culata — 2026-10-01
+
+Por petición del autor, FIG-002 muestra ahora dos caras completas de una misma
+culata en paralelo. La fotografía Enginetech EHF121 distribuida por CARiD se
+consulta y descarga desde [el archivo JPEG](https://images.carid.com/enginetech/items/ehf121.jpg):
+600 × 600 píxeles, 93 800 bytes, sin fecha de publicación ni nombre de fotógrafo
+identificados. La clave `enginetechEHF121Image` cita el recurso visual con título
+descriptivo y fecha de consulta. La página comercial no permitió acceso; no se
+registran sus especificaciones como comprobadas. La fotografía se inspecciona
+directamente: cara superior con alojamientos e inferior con plano y asientos.
+No se extraen datos del caso, cotas ni una ruta de mecanizado. La página de
+Sandvik sigue respaldando las operaciones y las anotaciones son propias.
+
+El JPEG de inclusión de Enginetech se versiona y las dos ventanas se definen en
+la fuente TikZ, sin remuestreo. La selección anterior de Sandvik queda
+documentada por su URL, sin requerir una copia local. La ficha registra la
+comparación de candidatos, SHA-256, resolución de inclusión y ausencia de
+licencia abierta identificada. La atribución distingue producto Enginetech y
+distribución CARiD.
+
+### Fotografía histórica del departamento de motores — 2026-10-01
+
+Necesidad registrada antes de la integración en [FIG-009](../Figuras/diagramas/FIG-009.md),
+R1–R7: ilustrar en 2.1.1 la organización temprana de la fabricación de motores,
+con una fotografía histórica institucional del interior y sin instalación de
+motores en coches. La selección inicial de Mack Avenue queda descartada por
+mostrar solo el edificio de una fábrica de automóviles; su localizador y huella
+se conservan en la ficha, sin entrada bibliográfica ni inclusión en la memoria.
+
+| Clave | Fuente consultada y evidencia | Alcance y límites |
+|---|---|---|
+| `henryFord1913EngineDepartment` (nueva) | [Publicación institucional de The Henry Ford en Flickr](https://www.flickr.com/photos/thehenryford/4974226017/): título, THF32079, id. 4974226017, licencia y tamaños de imagen; [JPEG publicado](https://live.staticflickr.com/4087/4974226017_39b8c8e07f_o.jpg), 750 × 500 px según metadatos. Consulta: 2026-10-01. El archivo versionado para inclusión mide 724 × 454 px; su transformación es desconocida y la copia publicada no está conservada localmente. | Departamento de montaje de motores de Highland Park, 1913: motores y piezas sobre bancos, sin vehículos ni chasis. La fecha histórica procede del título; subida digital 2010-09-09. Fotógrafo no identificado; marca de *American Machinist* visible. No respalda movimiento continuo, ritmos productivos, primacía mundial ni una planta independiente dedicada exclusivamente a motores. |
+
+La página y sus metadatos `ImageObject.license` indican
+[CC BY-NC-SA 2.0](https://creativecommons.org/licenses/by-nc-sa/2.0/), consultada:
+atribución, enlace, uso no comercial y misma licencia para adaptaciones. La
+ficha registra la URL publicada y la huella del archivo de inclusión
+versionado; sus dimensiones difieren y la transformación es desconocida. El
+pie atribuye la fuente y la licencia. La biblioteca
+contará con 26 referencias citadas tras esta incorporación; los límites de las
+fuentes técnicas anteriores se mantienen. No se extraen parámetros del caso.
+
 ### Necesidades abiertas tras esta redacción
 
 - Consultar los textos completos de Choi y Kritzinger antes de ampliar sus

@@ -24,6 +24,19 @@ elimina `subsec:sintesis-critica-literatura` y `tab:comparacion-enfoques`, sin
 dejar referencias hacia esos destinos. La etiqueta
 `subsec:posicionamiento-trabajo` se mantiene; su número pasa a 2.5.
 
+## Figuras incorporadas el 2026-10-01
+
+`fig:configuraciones-conexiones`, `fig:zonas-mecanizado-culata`,
+`fig:mecanizado-medicion-ciguenal`, `fig:recorrido-transferencia`,
+`fig:estados-buffer`, `fig:eventos-estado-des`, `fig:verificacion-validacion` y
+`fig:busqueda-evaluacion-configuraciones` tienen figura y llamada explicativa
+mediante `\figref` en el capítulo 2. Corresponden a FIG-001–FIG-008 y se
+resuelven como figuras 2.1–2.8. FIG-004 enlaza además con
+`eq:tiempo-transferencia`. Compilación e índice comprobados; no quedan destinos
+visuales inexistentes ni referencias a resultados futuros. La sustitución de
+FIG-002 por dos vistas conserva la etiqueta y el número 2.2; se actualizan
+llamada y pie, con la atribución `enginetechEHF121Image`.
+
 ## Ubicaciones narrativas de decisiones propias
 
 Las decisiones retiradas del capítulo 2 siguen en sus documentos propietarios.
@@ -47,3 +60,38 @@ todavía debe redactarse con evidencia cuando corresponda.
   tablas o ecuaciones.
 - Las referencias hacia resultados futuros permanecerán registradas hasta que
   el resultado exista y sea verificable.
+
+## Fotografía histórica FIG-009 — 2026-10-01
+
+La incorporación en 2.1.1 usa `fig:fabricacion-motores-highland-park`, con
+llamada mediante `\figref`, título breve de índice y pie que cita
+`henryFord1913EngineDepartment`. La etiqueta prevista inicialmente para Mack
+Avenue, `fig:primera-fabrica-ford`, no llegó a integrarse: no hay referencias
+hacia ese candidato descartado. FIG-009 precede a FIG-001 y pasa a ser la
+figura 2.1; FIG-001–FIG-008 se desplazan a 2.2–2.9. Sus etiquetas semánticas se
+conservan, por lo que las llamadas se actualizan por compilación. Las
+numeraciones y páginas del cierre previo son antecedentes de esa versión.
+
+Llamada, pie e índice comprobados en la versión revisada: figura 2.1 en página
+arábiga 4, cita [2], compilación sin referencias ausentes. El archivo de
+imagen versionado tiene 724 × 454 px frente a los 750 × 500 px publicados; no
+se conserva localmente la fuente y se desconoce la transformación. La ficha y
+el plan de figuras registran esta limitación; las demás páginas y números se
+mantienen según la evidencia de compilación disponible.
+
+## Refinamiento visual de FIG-007 — 2026-10-01
+
+Se conserva `fig:verificacion-validacion`; la reestilización no modifica su
+llamada, procedencia ni relaciones. En la paginación vigente, FIG-009 es 2.1,
+FIG-001–FIG-006 son 2.2–2.7, FIG-007 es 2.8 y FIG-008 es 2.9. La Figura 2.8
+mantiene sus referencias a validez conceptual, verificación y validez
+operacional; la adecuación de los datos sigue vinculada a las tres
+representaciones. Tras señalar el autor la pérdida de explicabilidad, se
+recuperan la disposición triangular original, las tres conexiones
+discontinuas de doble extremo y la leyenda de tipos de línea. Las cajas de
+comprobación son rótulos integrados en esas aristas, no nodos aislados. Se
+restaura «Verificación de la implementación» y se mantienen los datos en un
+rectángulo malva central. La ficha corrige la anterior declaración de
+conservación de relaciones y documenta las nueve conexiones recuperadas.
+Compilación e inspección visual cerradas: PDF de 38 páginas, figura en la
+página arábiga 16, sin advertencias ni referencias ausentes.

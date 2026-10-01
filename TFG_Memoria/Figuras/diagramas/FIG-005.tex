@@ -1,0 +1,29 @@
+% Bloqueo después de servicio: la pieza terminada retiene la estación.
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+\foreach \y/\title/\count/\up/\down in {
+  0/{(a) Transferencia posible}/1/{Pieza terminada}/{Disponible},
+  -2.7/{(b) Bloqueo después de servicio}/3/{Pieza retenida}/{Ocupada},
+  -5.4/{(c) Falta de material}/0/{En proceso}/{Disponible; espera}} {
+  \node[anchor=west,font=\small\bfseries] at (0,\y+1.2) {\title};
+  \node[tfg/recurso,text width=2.65cm] (up\count) at (1.5,\y-0.1) {Estación anterior\\\up};
+  \node[tfg/recurso,text width=2.65cm] (down\count) at (11.3,\y-0.1) {Estación posterior\\\down};
+  \foreach \x/\slot in {5.1/1,6.3/2,7.5/3} {
+    \draw[draw=tfgMalva,fill=tfgMalva!5,line width=0.7pt] (\x-0.38,\y-0.45) rectangle (\x+0.38,\y+0.25);
+    \ifnum\slot>\count\relax\else
+      \fill[black] (\x,\y-0.1) circle (0.17);
+    \fi
+  }
+  \node at (6.3,\y-0.9) {Buffer: \count/3 posiciones ocupadas};
+}
+\draw[tfg/flecha] (up1.east) -- (4.7,-0.1);
+\draw[tfg/flecha] (7.9,-0.1) -- (down1.west);
+\draw[tfg/flecha] (up3.east) -- (4.2,-2.8);
+\draw[draw=black,line width=1.2pt] (4.25,-2.45) -- (4.25,-3.15);
+\node[anchor=south,font=\footnotesize] at (3.9,-2.4) {Impedida};
+\draw[dashed] (3,-5.5) -- (4.7,-5.5);
+\draw[dashed] (7.9,-5.5) -- (9.8,-5.5);
+\node[align=center,font=\footnotesize] at (6.3,-7.25)
+  {\textbullet\ Pieza en espera. Contorno vacío: posición libre. Capacidad ilustrativa de tres piezas.\\
+   En (c) no hay pieza terminada aguas arriba; trazos discontinuos: sin transferencia.\\
+   Estados conceptuales, sin escala temporal.};
+\end{tikzpicture}

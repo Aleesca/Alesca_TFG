@@ -1,0 +1,28 @@
+% Adaptación topológica de Koren y Shpitalni, figs. 8–9; sin escala.
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+\foreach \panel/\offset/\title in {a/0/Líneas independientes,b/7/Conexiones cruzadas} {
+  \begin{scope}[xshift=\offset cm]
+    \node[font=\small\bfseries] at (3,2.7) {(\panel) \title};
+    \foreach \x/\stage in {1/1,3/2,5/3} {
+      \node at (\x,2.05) {Etapa \stage};
+      \foreach \y/\machine in {1.3/A,0/B} {
+        \node[tfg/recurso,minimum width=1.1cm,minimum height=0.65cm,inner sep=2pt]
+          (\panel-\stage-\machine) at (\x,\y) {$M_{\stage\machine}$};
+      }
+    }
+    \foreach \machine in {A,B} {
+      \draw[tfg/flecha] (\panel-1-\machine) -- (\panel-2-\machine);
+      \draw[tfg/flecha] (\panel-2-\machine) -- (\panel-3-\machine);
+    }
+  \end{scope}
+}
+\foreach \stage/\next in {1/2,2/3} {
+  \draw[tfg/flecha,dashed] (b-\stage-A.east) -- (b-\next-B.west);
+  \draw[tfg/flecha,dashed] (b-\stage-B.east) -- (b-\next-A.west);
+}
+\node[align=center] at (6.5,-0.9) {Mismas seis máquinas; distintas transferencias permitidas.};
+\node[align=center,font=\footnotesize] at (6.5,-1.45)
+  {Flechas: flujo de material. Trazos discontinuos: conexiones adicionales. Sin escala.};
+\node[align=center,font=\footnotesize] at (6.5,-1.95)
+  {$M_{kA}$ y $M_{kB}$: las dos máquinas de la etapa $k$.};
+\end{tikzpicture}

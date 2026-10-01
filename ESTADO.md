@@ -1,6 +1,6 @@
 # Estado operativo del proyecto
 
-Fecha de actualización: **2026-10-01**
+Fecha de actualización: **2026-10-02**
 
 Esta página es una fotografía reemplazable del estado actual, no una bitácora.
 El historial se conserva en Git y, para la evolución funcional, en el registro
@@ -24,6 +24,35 @@ El refinamiento de 2.1–2.5 está cerrado por instrucción expresa del autor,
 que confirma que no queda revisión suya pendiente. El posicionamiento 2.5
 explica el encaje con la literatura, sin nota de borrador ni inventario de
 decisiones personales.
+El apoyo visual del capítulo 2 está implementado por petición del autor:
+una fotografía histórica de fabricación de motores, seis diagramas
+conceptuales y dos composiciones de imágenes técnicas, con
+fuentes TikZ editables, llamadas, etiquetas y pies atribuidos. Las imágenes
+de FIG-002 y FIG-003 se han consultado en fuentes de proveedores; sus archivos
+de inclusión están versionados y sus fichas guardan procedencia y condiciones
+de reutilización. Las ocho figuras y su índice estaban comprobados en el PDF
+compilado. La incorporación posterior de FIG-009 en 2.1.1 utiliza el
+departamento de montaje de motores de Highland Park, 1913 (The Henry Ford,
+THF32079), con especificación editorial R1–R7, licencia CC BY-NC-SA 2.0
+registrada y huella del archivo de inclusión. El archivo integrado difiere
+del publicado (724 × 454 frente a 750 × 500 px); su transformación se
+desconoce y la ficha registra esa limitación. La precisión del autor excluye
+la instalación del motor en el coche; el exterior de Mack Avenue queda como antecedente descartado. La
+compilación, índice y fotografía incorporada están comprobados: PDF de
+38 páginas, figura 2.1 en la página arábiga 4, sin advertencias ni referencias
+ausentes. Por indicación posterior del autor, la Figura 2.8 se reestiliza con
+nodos y comprobaciones individuales, sin panel de fondo; conserva las
+relaciones, la llamada y su procedencia. La figura se inspecciona en color y
+en escala de grises tras la compilación canónica. El plan de figuras registra
+la numeración y las páginas vigentes.
+Por indicación posterior del autor, las figuras TikZ usan azul índigo, malva
+y coral suave, con rellenos claros y geometrías según la función. Todas las
+flechas son negras, incluidas las anotaciones de fotografías; se ha retirado
+el verde petróleo. Los rótulos y trazos permiten la lectura sin depender del
+color.
+La figura de culata se ha sustituido después por dos vistas completas en
+paralelo, superior e inferior, de una fotografía de producto Enginetech
+distribuida por CARiD; se conserva también la selección anterior de Sandvik.
 El desarrollo técnico y la definición de capacidades
 funcionales aún no han comenzado.
 
@@ -115,8 +144,8 @@ funcionales aún no han comenzado.
   ejecutado en su preparación, búsqueda y redacción de los cinco
   apartados vigentes. El [capítulo 2](TFG_Memoria/sections/02_estado_arte.tex)
   incorpora
-  22 referencias consultadas y citadas, siete ecuaciones con sus supuestos y
-  una tabla bibliográfica de siete filas. El refinamiento de 2.1–2.5 está
+  26 referencias consultadas y citadas, nueve figuras, siete ecuaciones con sus
+  supuestos y una tabla bibliográfica de siete filas. El refinamiento de 2.1–2.5 está
   cerrado por instrucción del autor; se retira la nota de borrador de 2.5.
 - [Plan de refinamiento del estado del arte](plans/refinamiento-estado-del-arte.md)
   ejecutado por orden del autor: 2.5 conserva su función bibliográfica;
@@ -127,6 +156,20 @@ funcionales aún no han comenzado.
   Las siglas se introducen una vez con el nombre inglés en cursiva y se usan
   solas después. Los registros se sincronizan y las ubicaciones futuras de
   decisiones propias quedan documentadas sin desarrollar nuevos capítulos.
+- [Plan de figuras del estado del arte](TFG_Memoria/docs/plan_figuras_diagramas.md)
+  implementado: FIG-001–FIG-008 integradas en las ubicaciones previstas, con
+  dos composiciones de imágenes técnicas y seis diagramas vectoriales. Las
+  fuentes TikZ y los archivos de imagen usados en la compilación están
+  versionados directamente; las fichas mantienen URL, procedencia, dimensiones,
+  huellas y condiciones de reutilización. No se requieren copias locales de
+  originales de descarga ni un script de conversión para compilar. Las fichas
+  registran la selección, dimensiones, procedencia, condiciones de uso y
+  simplificaciones. La consulta verifica dos fuentes visuales nuevas,
+  `sandvikCrankshafts` y `marposs2005fenar`. La sustitución posterior de FIG-002
+  añade `enginetechEHF121Image`, un JPEG intacto con ambas caras; se separan
+  mediante ventanas de inclusión en LaTeX. Las alternativas en Papa y
+  Mohanavelu permanecen sin priorizar. No se incorporan datos o resultados
+  del caso ni se inicia una capacidad funcional.
 - Bibliografía IEEE, lista de cinco acrónimos definidos y lista de símbolos
   activadas con contenido real. Las fuentes y límites de consulta se registran
   en el [plan de fuentes](TFG_Memoria/docs/plan_fuentes.md); Choi y Kritzinger
@@ -145,8 +188,40 @@ funcionales aún no han comenzado.
   inspeccionado visualmente, con los cinco enlaces de abreviaturas comprobados.
   En el cierre posterior se unifica la sangría de primera línea de 0,5 cm en
   todos los párrafos del cuerpo, incluidos los posteriores a títulos, y se
-  retira la nota de borrador. Esta actualización se verifica mediante fuentes
-  y compilación, sin inspeccionar el PDF por indicación del autor.
+  retira la nota de borrador. Esta actualización se verificó mediante fuentes
+  y compilación, sin inspeccionar el PDF por indicación del autor. La posterior
+  implementación del plan de figuras sí incluye inspección visual: PDF de
+  37 páginas, ocho figuras y sus entradas en el índice revisadas, sin
+  advertencias, desbordamientos, citas ni referencias sin resolver.
+  El refinamiento posterior de colores y geometrías conserva esas páginas y
+  ubicaciones; las ocho figuras se comprueban en color y escala de grises,
+  con compilación limpia y sin solapamientos de rótulos.
+  La sustitución de la culata por dos vistas también queda comprobada: figura
+  2.2 en la página arábiga 5, PDF de 37 páginas y 25 referencias citadas;
+  ambos paneles, flechas, pie e índice revisados, sin advertencias.
+- Fotografía histórica FIG-009 especificada e incorporada en 2.1.1 según la
+  precisión del autor: fabricación del propio motor, sin instalación en el
+  vehículo. The Henry Ford (THF32079) documenta el departamento de motores de
+  Highland Park, 1913. La ficha mantiene R1–R7, fuente, licencia, dimensiones,
+  SHA-256 y antecedentes. El archivo incluido mide 724 × 454 px frente a los
+  750 × 500 px del recurso publicado; se desconoce cómo se transformó. No se
+  conserva una copia local de la descarga íntegra. Compilación limpia, PDF de
+  38 páginas y 26 referencias; fotografía,
+  llamada, pie y entrada en el índice inspeccionados. Numeración vigente:
+  FIG-009 como figura 2.1 y FIG-001–FIG-008 como 2.2–2.9.
+- Refinamiento de estilo de FIG-007 por indicación del autor: nodos con
+  contornos y rellenos suaves sobre la estructura triangular original,
+  recuperada tras señalar el autor la pérdida de explicabilidad de la
+  reorganización anterior. Datos centrales en rectángulo malva; tres curvas
+  discontinuas de doble extremo para las comprobaciones, con sus rótulos
+  integrados en las conexiones. Se recuperan la leyenda y «Verificación de la
+  implementación». La ficha registra la corrección y las nueve conexiones
+  comprobadas. Figura 2.8, página arábiga 16 del PDF de 38 páginas;
+  compilación limpia e inspección visual cerradas.
+  El 2026-10-02 se corrige la visibilidad de la flecha del modelo conceptual
+  al implementado: «Programación e implementación» se coloca encima de la
+  línea, cuyo trazado quedaba oculto por el rótulo. Dirección contrastada con
+  Sargent, compilación limpia y figura inspeccionada en la misma página.
 - Anejo de código confirmado como obligatorio para la entrega final. Su
   esqueleto incorporará los listados desde el código fuente versionado y los
   relacionará con la revisión que produzca las ejecuciones reproducibles.
@@ -159,7 +234,11 @@ con el estado del arte. Sus cinco apartados ya tienen texto y fuentes; la
 revisión del autor ha definido ajustes para 2.1–2.4 y el refinamiento de 2.5,
 que se conserva para posicionar el trabajo sin detallar decisiones personales.
 El plan independiente está ejecutado, verificado y cerrado; el autor confirma
-que no queda revisión suya pendiente. La frontera
+que no queda revisión suya pendiente. El plan posterior de apoyo visual
+está implementado: las nueve figuras cuentan con fuente editable
+y procedencia y están integradas en el capítulo 2. La fotografía histórica
+FIG-009 incorpora especificación y atribución; su integración está
+verificada mediante compilación e inspección del PDF. La frontera
 operativa quedó delimitada el 2026-09-26 a culata y cigüeñal, excluyendo el
 bloque motor; el 2026-10-01 se confirmó que el motor será genérico y no se
 identificarán fabricante, marca ni modelo comercial. El hito 1, alineación y
@@ -185,12 +264,18 @@ siguen pendientes.
 
 ## Próximos pasos
 
-1. Ampliar el examen de Choi y Kritzinger solo tras consultar sus textos completos,
+1. Continuar el trabajo académico por los bloques que indique el autor. El
+   estado del arte y sus nueve figuras están integrados y comprobados conforme
+   al [plan de figuras](TFG_Memoria/docs/plan_figuras_diagramas.md); las fuentes
+   editables y condiciones de reutilización de imágenes se conservan en sus
+   fichas. La introducción y metodología siguen pendientes de redacción con
+   evidencia y decisiones propias.
+2. Ampliar el examen de Choi y Kritzinger solo tras consultar sus textos completos,
    si resulta pertinente para la pregunta definitiva. Incorporar las decisiones
    propias en introducción y metodología cuando se redacten esos bloques.
-2. Mantener el registro de propuestas como referencia y resolver cada detalle
+3. Mantener el registro de propuestas como referencia y resolver cada detalle
    técnico solo cuando el hito correspondiente lo necesite.
-3. Antes del primer desarrollo técnico, decidir si el trazador reproducible
+4. Antes del primer desarrollo técnico, decidir si el trazador reproducible
    desde un caso versionado hasta sus KPI será la primera capacidad funcional;
    si se confirma, delimitarla y crear su spec conforme al catálogo.
 

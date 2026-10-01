@@ -1,0 +1,30 @@
+% Dos vistas del mismo original: solo se separan los paneles de la fotografía.
+% Sin metadatos de resolución: graphicx usa una caja de 600 × 600 bp.
+\begin{tikzpicture}[font=\small,x=1cm,y=1cm]
+\node[font=\small\bfseries] at (3.325,4.2) {(a) Cara superior};
+\node[font=\small\bfseries] at (10.575,4.2) {(b) Cara inferior};
+\node[anchor=south west,inner sep=0] (superior) at (0,0)
+  {\includegraphics[width=6.65cm,viewport=0 300 600 600,clip]{Figuras/FIG-002-enginetech-original.jpg}};
+\node[anchor=south west,inner sep=0] (inferior) at (7.25,0)
+  {\includegraphics[width=6.65cm,viewport=0 0 600 300,clip]{Figuras/FIG-002-enginetech-original.jpg}};
+\begin{scope}[x=6.65cm,y=3.325cm]
+  \node[tfg/numero] (n1) at (0.10,1.08) {1};
+  \node[tfg/numero] (n2) at (0.88,1.08) {2};
+  \draw[tfg/anotacion] (n1) -- (0.234,0.897);
+  \draw[tfg/anotacion] (n2) -- (0.58,0.46);
+\end{scope}
+\begin{scope}[shift={(7.25,0)},x=6.65cm,y=3.325cm]
+  \node[tfg/numero] (n3) at (0.12,1.08) {3};
+  \node[tfg/numero] (n4) at (0.85,1.08) {4};
+  \draw[tfg/anotacion] (n3) -- (0.136,0.467);
+  \draw[tfg/anotacion] (n4) -- (0.423,0.69);
+\end{scope}
+\node[align=left,anchor=north west,text width=6.55cm] at (0,-0.25)
+  {1. Superficie de cierre: fresado.\\
+   2. Alojamiento: mecanizado de precisión.};
+\node[align=left,anchor=north west,text width=6.55cm] at (7.25,-0.25)
+  {3. Plano de unión: fresado.\\
+   4. Asiento: mecanizado de precisión.};
+\node[align=center,font=\footnotesize,anchor=north,text width=13.8cm] at (6.95,-1.6)
+  {Vistas exteriores de una misma culata, sin escala. No muestran la geometría interna de guías y conductos.};
+\end{tikzpicture}

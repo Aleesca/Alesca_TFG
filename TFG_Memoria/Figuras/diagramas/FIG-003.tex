@@ -1,0 +1,25 @@
+% Imagen del componente y fotografía de contacto extraída del folleto FENAR L.
+\begin{tikzpicture}[font=\small]
+\node[anchor=south west,inner sep=0] (foto) at (0,0)
+  {\includegraphics[width=12cm]{Figuras/FIG-003-sandvik.png}};
+\node[anchor=south west,font=\small\bfseries] at (0,5.7) {(a) Zonas del cigüeñal};
+\begin{scope}[x={(foto.south east)},y={(foto.north west)}]
+  \node[tfg/numero] (n1) at (0.33,1.04) {1};
+  \node[tfg/numero] (n2) at (0.67,-0.02) {2};
+  \node[tfg/numero] (n3) at (0.96,0.68) {3};
+  \draw[tfg/anotacion] (n1) -- (0.519,0.606);
+  \draw[tfg/anotacion] (n2) -- (0.61,0.41);
+  \draw[tfg/anotacion] (n3) -- (0.755,0.687);
+\end{scope}
+\node[anchor=north,align=center] at (6,-0.6)
+  {1. Apoyo concéntrico.\quad 2. Muñequilla excéntrica.\quad 3. Orificio de lubricación.};
+\node[anchor=north west,inner sep=0] (contacto) at (0,-1.6)
+  {\includegraphics[width=6.3cm]{Figuras/FIG-003-marposs-contacto.png}};
+\node[anchor=north west,font=\small\bfseries] at (7,-1.6) {(b) Medición durante rectificado};
+\node[anchor=north west,align=left,text width=5.2cm] at (7,-2.3)
+  {El cabezal contacta con el diámetro que se rectifica. La señal de medida
+   informa al control del ciclo.};
+\node[tfg/numero] (n4) at (7.45,-5.3) {4};
+\draw[tfg/anotacion] (n4) -- (2.28,-4.96);
+\node[anchor=west] at (7.85,-5.3) {Zona de contacto};
+\end{tikzpicture}

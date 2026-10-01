@@ -1,0 +1,65 @@
+% Adaptación de Sargent, fig. 1: disposición triangular y relaciones explícitas.
+% Continuas = desarrollo, experimentación y datos; discontinuas = comprobación.
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,
+  tfg/modelo/.style={draw=tfgIndigo,fill=tfgIndigo!13,
+    rounded corners=4pt,line width=0.9pt,align=center,text width=2.8cm,
+    minimum height=1.05cm,inner sep=5pt},
+  tfg/implementacion/.style={draw=tfgCoral,fill=tfgCoral!11,
+    rounded corners=4pt,line width=0.9pt,align=center,text width=2.8cm,
+    minimum height=1.05cm,inner sep=5pt},
+  tfg/sistema-card/.style={draw=tfgIndigo,fill=tfgIndigo!10,
+    ellipse,line width=0.9pt,align=center,text width=2.6cm,
+    minimum height=1.1cm,inner sep=4pt},
+  tfg/comprobacion-card/.style={rectangle,rounded corners=5pt,
+    draw=black,solid,fill=black!4,line width=0.9pt,align=center,
+    inner sep=5pt,font=\footnotesize\sffamily,text width=3.4cm}]
+
+% Se conserva el contexto del original, sin un panel de fondo.
+\node[align=center,font=\small\bfseries] at (7,4.3)
+  {Propósito, dominio de aplicación y precisión requerida};
+
+% Triángulo original: sistema arriba y modelos en los vértices inferiores.
+\node[tfg/sistema-card] (sistema) at (7,3)
+  {\textbf{Sistema o}\\\textbf{problema}};
+\node[tfg/modelo] (conceptual) at (11,-1.6)
+  {\textbf{Modelo}\\\textbf{conceptual}};
+\node[tfg/implementacion] (implementado) at (3,-1.6)
+  {\textbf{Modelo}\\\textbf{implementado}};
+\node[tfg/datos,rectangle,text width=2.7cm,minimum height=1cm,inner sep=5pt]
+  (datos) at (7,0.4) {\textbf{Adecuación}\\\textbf{de los datos}};
+
+% Datos en el centro, conectados con las tres representaciones.
+\draw[tfg/flecha] (datos.north) -- (sistema.south);
+\draw[tfg/flecha] (datos.south west) -- (implementado.north east);
+\draw[tfg/flecha] (datos.south east) -- (conceptual.north west);
+
+% Desarrollo y experimentación sobre las aristas interiores del triángulo.
+\draw[tfg/flecha] (sistema.south east) --
+  node[tfg/rotulo,pos=0.62,text width=2cm] {Análisis y\\modelado}
+  (conceptual.north);
+\draw[tfg/flecha] (conceptual.west) --
+  node[tfg/rotulo,above=4pt,text width=3.7cm] {Programación e\\implementación}
+  (implementado.east);
+\draw[tfg/flecha] (implementado.north) --
+  node[tfg/rotulo,pos=0.45,xshift=-16pt,text width=2.8cm] {Experimentación}
+  (sistema.south west);
+
+% Se recuperan las tres relaciones discontinuas de doble extremo.
+% Las cajas son rótulos de esas conexiones, no elementos separados del grafo.
+\draw[tfg/comprobacion] (sistema.east) to[out=0,in=90]
+  node[tfg/comprobacion-card,pos=0.48]
+    {\textbf{Validez conceptual}\\[3pt]Sistema y modelo\\conceptual}
+  (conceptual.north east);
+\draw[tfg/comprobacion] (sistema.west) to[out=180,in=90]
+  node[tfg/comprobacion-card,pos=0.48]
+    {\textbf{Validez operacional}\\[3pt]Sistema y modelo\\implementado}
+  (implementado.north west);
+\draw[tfg/comprobacion] (implementado.south) to[out=-40,in=-140]
+  node[tfg/comprobacion-card,pos=0.5,text width=3.7cm]
+    {\textbf{Verificación}\\[3pt]de la implementación}
+  (conceptual.south);
+
+\node[align=center,font=\footnotesize,text width=13cm] at (7,-5.05)
+  {Línea continua: desarrollo, experimentación y uso de datos. Discontinua: comprobación.\\
+   Los datos sustentan las tres representaciones; no se acredita aquí un modelo validado.};
+\end{tikzpicture}
