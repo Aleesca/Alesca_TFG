@@ -27,9 +27,11 @@
   `specs/`, capacidades funcionales estables; `data/`, entradas y procedencia;
   `src/` y `tests/`, modelos y verificaciones; `results/`, ejecuciones
   reproducibles; `TFG_Memoria/`, la narración sustentada por evidencia.
-- No se creará `SPEC-001` durante la preparación. Antes del primer desarrollo
-  se delimitará la primera capacidad como el recorrido reproducible desde un
-  caso versionado hasta sus KPI, si el usuario confirma ese comienzo.
+- El TFG ha comenzado por el trabajo académico del estado del arte; esa tarea
+  editorial no crea una capacidad funcional. Antes del primer desarrollo
+  técnico se decidirá si el trazador reproducible desde un caso versionado
+  hasta sus KPI será la primera capacidad; si se confirma, se delimitará y
+  especificará antes de implementarlo.
 - Las specs posteriores se crearán por capacidades diferenciadas, nunca por fase, herramienta o carpeta.
 - El contrato CSV/JSON propuesto seguirá siendo candidato. Si se confirma el
   trazador, se delimitará su contrato mínimo en la spec propietaria.
@@ -292,7 +294,7 @@ fila.
 | ID | Bloque y propuesta | Origen | Decisión afectada | Estado y resolución |
 |---|---|---|---|---|
 | ORG-001 | Cadena completa desde caso y emplazamiento hasta evaluación económica. | Propuesta, §§ «Problema industrial propuesto»–«Metodología»; especificación, §§ 1 y 5; declaración de intenciones. | DEC-001 y DEC-002. | Parcialmente confirmada: el objetivo general es el diseño integral de una planta de motorización; la pregunta verificable, la prioridad final de cada bloque y la función económica siguen pendientes ([criterio inicial](../docs/criterio-inicial-modelado-evaluacion.md), usuario, 2026-09-24). |
-| ORG-002 | Primer recorrido reproducible desde caso versionado hasta KPI. | Plan externo, «Fase 1»; especificación, § 8. | Primera capacidad funcional y DEC-006. | Pospuesta hasta la orden de inicio; delimitar antes de `SPEC-001` y del desarrollo (usuario, 2026-09-24). |
+| ORG-002 | Primer recorrido reproducible desde caso versionado hasta KPI. | Plan externo, «Fase 1»; especificación, § 8. | Primera capacidad funcional y DEC-006. | Pendiente de decisión antes del desarrollo técnico. El usuario inició el trabajo académico del TFG con el estado del arte el 2026-10-01; ese inicio no confirma todavía el trazador como primera capacidad. Si se confirma, delimitar antes de `SPEC-001` y de implementarlo. |
 | ORG-003 | Contrato de intercambio CSV/JSON con identificadores, unidades, procedencia y manifiesto. | Especificación, § 8. | DEC-003 y futura spec propietaria. | Pospuesta hasta definir el trazador, si se confirma; el esquema extenso no está adoptado (usuario, 2026-09-24). |
 | ORG-004 | Usar JATO para orientar motor y demanda; solicitar otros datos si existen. | Propuesta, «Selección del caso»; especificación, § 2; declaración de intenciones. | DEC-003. | Reformulada por el usuario el 2026-10-01: se consultará JATO como referencia sobre fabricantes y contexto del sector, sin seleccionar por ello marca o modelo para el motor genérico. Acceso y condiciones de uso siguen pendientes; también la pertinencia de datos JATO para cuantificar la demanda del caso. El criterio alternativo está en ORG-013 ([criterio inicial](../docs/criterio-inicial-modelado-evaluacion.md)). |
 | ORG-005 | Planta hipotética para un único motor: mecanizado y controles de calidad de culata y cigüeñal; componentes comprados, montaje y ensayo final. El bloque motor queda excluido. | Propuesta, «Problema industrial propuesto» y «Alcance»; precisiones del usuario. | DEC-001 y DEC-002. | Confirmada inicialmente el 2026-09-24, delimitada el 2026-09-26 y precisada el 2026-10-01; la [frontera general](../docs/frontera-de-trabajo.md) recoge el alcance vigente: motor genérico sin marca ni modelo comercial. Sus características técnicas, operaciones, rutas y exclusiones adicionales siguen pendientes. |

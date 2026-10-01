@@ -17,6 +17,21 @@ justificarán con evidencia o bibliografía.
 - Las conclusiones responden a los objetivos sin introducir evidencia nueva.
 - El trabajo futuro no se presentará como capacidad demostrada.
 
+## Criterios específicos del estado del arte
+
+- El capítulo seguirá la arquitectura acordada en el
+  [índice detallado](indice_detallado_memoria.md) y el seguimiento del
+  [plan operativo del estado del arte](../../plans/redaccion-estado-del-arte.md).
+- Los apartados 2.1–2.4 se redactarán con profundidad técnica proporcionada,
+  se revisarán internamente como un bloque y se presentarán juntos al autor.
+- Las fuentes se consultarán y se comprobará qué afirmación respalda cada una.
+  Se distinguirán los preprints de las versiones revisadas o publicadas; la
+  bibliografía no verificada no se incorporará como evidencia.
+- Los apartados 2.5 y 2.6 se redactarán sin esperar a los resultados del TFG.
+  Se identificarán en el PDF como borradores sujetos a revisión futura por el
+  autor, se evitarán afirmaciones de novedad no demostradas y se distinguirán
+  decisiones confirmadas de orientaciones provisionales y cuestiones abiertas.
+
 ## Decisiones que deben justificarse
 
 - frontera del sistema y nivel de detalle del modelo;

@@ -190,6 +190,13 @@ sin respaldo en [citas pendientes](citas_pendientes_redaccion.md). Las memorias
 ajenas consultadas para diseñar este esquema son ejemplos de arquitectura,
 no fuentes técnicas del capítulo.
 
+**Plan de trabajo.** La preparación, búsqueda, redacción y revisión de estos
+seis apartados se organizan en el
+[plan operativo del estado del arte](../../plans/redaccion-estado-del-arte.md).
+Los apartados 2.1–2.4 se presentarán juntos para revisión del autor. La síntesis
+crítica y el posicionamiento se redactarán con una nota visible de borrador
+sujeto a revisión futura.
+
 # 3. Metodología
 
 ## 3.1 Caracterización del sistema productivo

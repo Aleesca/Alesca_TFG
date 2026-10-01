@@ -80,6 +80,9 @@ El ciclo obligatorio es:
 El procedimiento detallado está en
 [`docs/metodologia_redaccion.md`](docs/metodologia_redaccion.md).
 
+La secuencia y el seguimiento de los seis apartados del estado del arte están
+en el [plan operativo de redacción](../plans/redaccion-estado-del-arte.md).
+
 ## Gestión editorial
 
 | Documento | Responsabilidad |
@@ -92,6 +95,7 @@ El procedimiento detallado está en
 | `citas_pendientes_redaccion.md` | Afirmaciones que aún requieren respaldo. |
 | `plan_figuras_diagramas.md` | Inventario y trazabilidad de recursos visuales. |
 | `referencias_cruzadas_pendientes.md` | Relaciones internas sin etiqueta estable. |
+| [Plan operativo del estado del arte](../plans/redaccion-estado-del-arte.md) | Tareas, entregables, estados y criterios para redactar y revisar el capítulo 2. |
 
 Los registros especializados evitan mezclar en una lista genérica problemas
 que tienen ciclos de resolución diferentes.
