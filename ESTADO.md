@@ -1,6 +1,6 @@
 # Estado operativo del proyecto
 
-Fecha de actualización: **2026-09-29**
+Fecha de actualización: **2026-10-01**
 
 Esta página es una fotografía reemplazable del estado actual, no una bitácora.
 El historial se conserva en Git y, para la evolución funcional, en el registro
@@ -59,16 +59,19 @@ no han comenzado.
   evidencia, decisiones revisadas por bloques con estados propuesta,
   confirmada, descartada o pospuesta, y comienzo técnico solo por orden expresa.
 - [Frontera de trabajo general](docs/frontera-de-trabajo.md) confirmada para
-  una planta hipotética de un motor: mecanizado y controles de calidad de
-  culata y cigüeñal; el bloque motor queda fuera del alcance. Se mantienen
+  una planta hipotética de un motor genérico sin marca ni modelo comercial,
+  real o inventado: mecanizado y controles de calidad de culata y cigüeñal; el
+  bloque motor queda fuera del alcance. Se mantienen
   componentes comprados, montaje y ensayo final.
 - [Criterio inicial de datos](docs/criterio-datos-caso.md) confirmado: si faltan
   JATO o datos industriales utilizables, podrán emplearse fuentes públicas y
-  supuestos explícitos con procedencia y límites registrados.
+  supuestos explícitos con procedencia y límites registrados. El usuario prevé
+  consultar JATO como referencia sobre fabricantes y contexto del sector; la
+  posible aplicación de sus datos a la demanda del caso sigue pendiente.
 - [Criterio inicial de modelado y evaluación](docs/criterio-inicial-modelado-evaluacion.md)
   confirmado: diseño integral de una planta de motorización, con mecanizado y
   control de calidad de culata y cigüeñal, resiliencia y buffers como foco
-  provisional; producto real y planta hipotética; Python como
+  provisional; motor genérico y planta hipotética; Python como
   plataforma principal para simulación de eventos discretos y réplicas
   Montecarlo; detalle selectivo, verificación
   previa y comparación mediante requisitos y compromisos.
@@ -107,12 +110,15 @@ no han comenzado.
 ## Trabajo en curso
 
 La organización documental está implantada. La frontera operativa quedó
-delimitada el 2026-09-26 a culata y cigüeñal, excluyendo el bloque motor. El
-hito 1, alineación y confirmación del usuario, sigue abierto: la frontera
-general, el criterio alternativo de datos, la incorporación de CAD al hito 3 y
-la preparación MCP separada están registradas. La pregunta verificable, el caso
-concreto, los datos, los parámetros, la biblioteca, los umbrales y el protocolo
-definitivo siguen pendientes hasta el hito que los necesite. Los hitos 2 a 6 no
+delimitada el 2026-09-26 a culata y cigüeñal, excluyendo el bloque motor; el
+2026-10-01 se confirmó que el motor será genérico y no se identificarán
+fabricante, marca ni modelo comercial. El hito 1, alineación y confirmación del
+usuario, sigue abierto: la frontera general, el criterio alternativo de datos,
+la incorporación de CAD al hito 3 y la preparación MCP separada están
+registradas. La pregunta verificable, las características técnicas del motor
+genérico, la base y el valor de la demanda, los datos, los parámetros, la
+biblioteca, los umbrales y el protocolo definitivo siguen pendientes hasta el
+hito que los necesite. Los hitos 2 a 6 no
 han comenzado; la validación e integración de las exportaciones CAD en el
 caso y el desarrollo técnico esperan una orden expresa del usuario. Fusion está
 instalado; Simio no aparece instalado en este equipo.

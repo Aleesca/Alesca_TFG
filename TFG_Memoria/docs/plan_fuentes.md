@@ -25,6 +25,9 @@ pertinente para el texto que la cita.
   aplicables a la frontera confirmada;
 - fuentes que permitan distinguir prácticas industriales documentadas de
   tecnologías emergentes, sin trasladar parámetros ajenos al caso hipotético.
+- informes JATO para contextualizar fabricantes y el sector; esta consulta será
+  de referencia y no asignará marca ni modelo comercial al motor genérico.
+  Su posible uso para justificar demanda se decidirá por separado.
 
 ### Diseño y evaluación de la planta (2.3)
 

@@ -63,9 +63,10 @@ y el contenido definitivo a partir del uso realmente realizado.
 contexto del mecanizado y montaje de motores, explicar por qué necesita un
 análisis cuantitativo y justificar el uso de simulación.
 
-**Orientación confirmada.** El caso se apoyará en un producto real y una planta
-hipotética. Quedan pendientes el contexto concreto, la necesidad que se
-formulará y los destinatarios de las decisiones.
+**Orientación confirmada.** El caso representará una planta hipotética para un
+motor genérico, sin marca ni modelo comercial, reales o inventados. Quedan
+pendientes sus características técnicas, el contexto concreto, la necesidad
+que se formulará y los destinatarios de las decisiones.
 
 ## 1.2 Objetivos y alcance
 
@@ -174,13 +175,13 @@ aportación se espera y cuáles son sus límites. El posicionamiento no repetir�
 la «Estructura del documento» de la introducción ni atribuirá resultados aún
 no obtenidos.
 
-**Orientación actual.** El trabajo estudia una planta hipotética basada en un
-producto real, con mecanizado, calidad, montaje y ensayo; relacionará el
-cálculo nominal, alternativas físicamente viables de capacidad y layout y
-evaluación mediante simulación de eventos discretos. La resiliencia y los
-buffers son un foco provisional. La pregunta verificable, las alternativas,
-los indicadores definitivos y cualquier necesidad bibliográfica específica
-siguen pendientes de confirmación y evidencia.
+**Orientación actual.** El trabajo estudia una planta hipotética para un motor
+genérico sin marca ni modelo comercial, con mecanizado, calidad, montaje y
+ensayo; relacionará el cálculo nominal, alternativas físicamente viables de
+capacidad y layout y evaluación mediante simulación de eventos discretos. La
+resiliencia y los buffers son un foco provisional. La pregunta verificable,
+las alternativas, los indicadores definitivos y cualquier necesidad
+bibliográfica específica siguen pendientes de confirmación y evidencia.
 
 **Guía para empezar a redactar.** Preparar cada subsección conforme a la
 [metodología de redacción](metodologia_redaccion.md), localizar primero las

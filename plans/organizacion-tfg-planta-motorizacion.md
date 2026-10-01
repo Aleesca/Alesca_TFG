@@ -141,7 +141,7 @@ Consolidar configuración final, resultados, limitaciones, decisiones, memoria y
 
 ## Seguimiento de implantación
 
-Actualizado: **2026-09-26**.
+Actualizado: **2026-10-01**.
 
 La organización documental está implantada y las cinco fuentes originales se
 conservan como referencia. El usuario ha confirmado el gobierno de las
@@ -152,6 +152,13 @@ y un [criterio inicial de modelado y evaluación](../docs/criterio-inicial-model
 La pregunta verificable, los datos, los parámetros y el protocolo definitivo
 siguen pendientes. No se ha ordenado comenzar el desarrollo ni se ha cerrado el
 hito 1.
+
+El usuario ha confirmado el 2026-10-01 que el caso no identificará fabricante,
+marca ni modelo comercial, reales o inventados, y que el motor se describirá
+como genérico. También ha confirmado que consultará JATO como referencia sobre
+fabricantes y contexto del sector; esa consulta no seleccionará la marca o el
+modelo del motor simulado. El acceso, las condiciones de uso y la pertinencia
+de JATO para cuantificar la demanda del caso siguen pendientes.
 
 | Hito | Estado | Evidencia necesaria para cerrar |
 |---|---|---|
@@ -287,8 +294,8 @@ fila.
 | ORG-001 | Cadena completa desde caso y emplazamiento hasta evaluación económica. | Propuesta, §§ «Problema industrial propuesto»–«Metodología»; especificación, §§ 1 y 5; declaración de intenciones. | DEC-001 y DEC-002. | Parcialmente confirmada: el objetivo general es el diseño integral de una planta de motorización; la pregunta verificable, la prioridad final de cada bloque y la función económica siguen pendientes ([criterio inicial](../docs/criterio-inicial-modelado-evaluacion.md), usuario, 2026-09-24). |
 | ORG-002 | Primer recorrido reproducible desde caso versionado hasta KPI. | Plan externo, «Fase 1»; especificación, § 8. | Primera capacidad funcional y DEC-006. | Pospuesta hasta la orden de inicio; delimitar antes de `SPEC-001` y del desarrollo (usuario, 2026-09-24). |
 | ORG-003 | Contrato de intercambio CSV/JSON con identificadores, unidades, procedencia y manifiesto. | Especificación, § 8. | DEC-003 y futura spec propietaria. | Pospuesta hasta definir el trazador, si se confirma; el esquema extenso no está adoptado (usuario, 2026-09-24). |
-| ORG-004 | Usar JATO para orientar motor y demanda; solicitar otros datos si existen. | Propuesta, «Selección del caso»; especificación, § 2; declaración de intenciones. | DEC-003. | Parcialmente confirmada: un producto real orientará una planta hipotética y la demanda será un escenario trazable con cuota explícita; fabricante, motor, acceso a JATO y valores siguen pendientes. El criterio alternativo está en ORG-013 ([criterio inicial](../docs/criterio-inicial-modelado-evaluacion.md), usuario, 2026-09-24). |
-| ORG-005 | Planta hipotética para un único motor: mecanizado y controles de calidad de culata y cigüeñal; componentes comprados, montaje y ensayo final. El bloque motor queda excluido. | Propuesta, «Problema industrial propuesto» y «Alcance»; especificación, § 1; precisiones del usuario. | DEC-001 y DEC-002. | Confirmada inicialmente el 2026-09-24 y delimitada por el usuario el 2026-09-26; la [frontera general](../docs/frontera-de-trabajo.md) recoge el alcance vigente. Motor, operaciones, rutas y exclusiones adicionales siguen pendientes. |
+| ORG-004 | Usar JATO para orientar motor y demanda; solicitar otros datos si existen. | Propuesta, «Selección del caso»; especificación, § 2; declaración de intenciones. | DEC-003. | Reformulada por el usuario el 2026-10-01: se consultará JATO como referencia sobre fabricantes y contexto del sector, sin seleccionar por ello marca o modelo para el motor genérico. Acceso y condiciones de uso siguen pendientes; también la pertinencia de datos JATO para cuantificar la demanda del caso. El criterio alternativo está en ORG-013 ([criterio inicial](../docs/criterio-inicial-modelado-evaluacion.md)). |
+| ORG-005 | Planta hipotética para un único motor: mecanizado y controles de calidad de culata y cigüeñal; componentes comprados, montaje y ensayo final. El bloque motor queda excluido. | Propuesta, «Problema industrial propuesto» y «Alcance»; precisiones del usuario. | DEC-001 y DEC-002. | Confirmada inicialmente el 2026-09-24, delimitada el 2026-09-26 y precisada el 2026-10-01; la [frontera general](../docs/frontera-de-trabajo.md) recoge el alcance vigente: motor genérico sin marca ni modelo comercial. Sus características técnicas, operaciones, rutas y exclusiones adicionales siguen pendientes. |
 | ORG-006 | Emplazamiento mediante AHP, rutas compatibles, recursos compartidos con preparaciones, SLP, buffers y manutención híbrida. | Propuesta, «Metodología», §§ 3–5; declaración de intenciones. | DEC-002 y DEC-004. | Parcialmente confirmada: AHP será un bloque previo acotado; capacidad partirá de cálculo nominal y validación mediante simulación de eventos discretos; layout e intralogística usarán alternativas viables con detalle selectivo. Criterios, rutas, métodos y alternativas exactas siguen pendientes ([criterio inicial](../docs/criterio-inicial-modelado-evaluacion.md), usuario, 2026-09-24). |
 | ORG-007 | Criba en Python/SimPy y contraste detallado en Simio con animación 3D. | Propuesta, «Simulación y evaluación», §§ 5 y 7; declaración de intenciones. | DEC-005 y DEC-006. | Reformulada: Python será la plataforma principal de una simulación de eventos discretos con réplicas Montecarlo y diseño de dominio híbrido; Simio y la animación quedan opcionales. Biblioteca, versiones y alcance implementado siguen pendientes ([criterio inicial](../docs/criterio-inicial-modelado-evaluacion.md), usuario, 2026-09-24). |
 | ORG-008 | Filtrar por servicio del 95 % de réplicas y después minimizar TCO anual relevante. | Propuesta, «Indicadores y regla de decisión», § 6; declaración de intenciones. | DEC-006. | Parcialmente confirmada: primero se exigirán demanda, continuidad, atención de mantenimiento y viabilidad física; después se compararán coste, superficie, WIP y robustez. El 95 %, el TCO y los demás umbrales no están adoptados ([criterio inicial](../docs/criterio-inicial-modelado-evaluacion.md), usuario, 2026-09-24). |

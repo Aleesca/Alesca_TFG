@@ -25,13 +25,16 @@ foco experimental provisional. Podrán ganar, compartir o perder centralidad a
 medida que la evidencia permita formular la pregunta verificable definitiva;
 no son todavía el único criterio de diseño ni una hipótesis cerrada.
 
-El caso tomará como referencia un producto real, pero representará una planta
-hipotética. No se atribuirán al fabricante seleccionado el layout, la capacidad,
-las averías ni los resultados del modelo. La demanda se construirá como un
-escenario trazable: las ventas o el mercado podrán servir de base si existe una
-fuente utilizable, mientras la cuota asignada a la planta será un supuesto
-académico explícito y sujeto a sensibilidad. JATO sigue siendo una fuente
-posible, no disponible por presunción.
+El caso representará una planta hipotética para un motor genérico, sin asignarle
+una marca ni un modelo comercial, reales o inventados. Las piezas, dimensiones,
+procesos y parámetros serán representativos y deberán identificarse como
+procedentes de una fuente, derivados o supuestos; no se presentarán como datos
+de un fabricante concreto. La demanda se definirá como un escenario trazable y
+explícito, con la base y los supuestos pendientes de concretar. Está previsto
+consultar JATO como referencia sobre fabricantes y contexto del sector. Esa
+consulta no asignará una marca o modelo al motor genérico. El acceso, las
+condiciones de uso y cualquier posible uso de datos JATO para construir la
+demanda del caso siguen pendientes.
 
 La selección de emplazamiento mediante AHP será, si se conserva al concretar el
 caso, un bloque previo y acotado. No tendrá la misma profundidad que el diseño y
@@ -61,11 +64,12 @@ ni una metaheurística concreta.
 ### Modelos CAD de culata y cigüeñal
 
 En el caso base se modelarán en Autodesk Fusion una preforma y una pieza final
-representativas para la culata y el cigüeñal. No se presentarán como geometría
-exacta del fabricante: cada dimensión tendrá fuente, derivación o supuesto
-identificado. Los archivos editables se versionarán en el repositorio junto con
-las exportaciones necesarias y los parámetros derivados, enlazados con la pieza
-y revisión de origen.
+representativas para la culata y el cigüeñal del motor genérico. No se les
+asignará marca ni modelo comercial ni se presentarán como geometría exacta de un
+fabricante: cada dimensión tendrá fuente, derivación o supuesto identificado.
+Los archivos editables se versionarán en el repositorio junto con las
+exportaciones necesarias y los parámetros derivados, enlazados con la pieza y
+revisión de origen.
 
 La simulación de eventos discretos en Python consumirá los parámetros derivados
 del CAD; no requerirá ejecutar geometría sólida durante la simulación. Los
@@ -119,9 +123,12 @@ recuperación apoyarán esa verificación; una animación espacial será opciona
 
 ## Decisiones todavía pendientes
 
-Siguen sin fijarse el fabricante y motor, el acceso y condiciones de JATO, la
-cuota de demanda, las operaciones y rutas, los datos y parámetros, las
-distribuciones concretas, las ubicaciones y criterios AHP, las alternativas
-exactas de capacidad y layout, la biblioteca y las versiones de simulación, los
-umbrales, las réplicas, la función económica y la pregunta verificable final.
+Quedan por concretar la base y el valor del escenario de demanda, la
+compatibilidad de cualquier fuente de mercado con el caso genérico y las
+condiciones de uso de esas fuentes; no se seleccionará fabricante ni modelo
+comercial. También siguen pendientes las operaciones y rutas, los datos y
+parámetros, las distribuciones concretas, las ubicaciones y criterios AHP, las
+alternativas exactas de capacidad y layout, la biblioteca y las versiones de
+simulación, los umbrales, las réplicas, la función económica y la pregunta
+verificable final.
 Los ejemplos numéricos de la declaración no se adoptan como parámetros.
