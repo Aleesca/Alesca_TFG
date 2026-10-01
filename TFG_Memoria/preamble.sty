@@ -15,10 +15,11 @@
 \onehalfspacing
 \usepackage[bottom]{footmisc}  % Fuerza footnotes al final de la página
 \usepackage[spanish,provide=*]{babel}
+\addto\captionsspanish{\renewcommand{\tablename}{Tabla}}
 \usepackage{graphicx}
 \usepackage{tocloft}
 \usepackage{float}  % Permite añadir H para poder forzar posiciones de figuras.
-\usepackage{url}    % Para escritura de URLs.
+\usepackage{xurl}   % URLs largas de fuentes técnicas con cortes dentro del margen.
 \usepackage[nocompress]{cite} % IEEE: ordena sin convertir [1], [2], [3] en un intervalo
 \usepackage{etoolbox} % Para modificar el comportamiento de \appendix
 \usepackage{pdflscape}

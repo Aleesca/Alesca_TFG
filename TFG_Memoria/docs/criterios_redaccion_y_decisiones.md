@@ -32,6 +32,25 @@ justificarán con evidencia o bibliografía.
   autor, se evitarán afirmaciones de novedad no demostradas y se distinguirán
   decisiones confirmadas de orientaciones provisionales y cuestiones abiertas.
 
+## Seguimiento editorial del estado del arte
+
+El 2026-10-01 se redactaron los seis apartados y se revisaron internamente
+2.1–2.4 como conjunto: progresión de fabricación a evaluación, terminología,
+alcance, citas, transiciones y distinción de evidencia industrial y simulada.
+Su presentación conjunta al autor no equivale a una aprobación: el estado
+**revisado con el usuario** queda pendiente de sus observaciones.
+
+2.5–2.6 contienen texto y la indicación visible «Borrador sujeto a revisión
+futura por el autor». Su revisión no exige esperar a resultados. Siguen abiertas
+la pregunta verificable, las alternativas, los indicadores y los umbrales de
+DEC-001 a DEC-006; el texto distingue esas cuestiones del alcance confirmado.
+
+Las limitaciones de consulta se conservan en el
+[plan de fuentes](plan_fuentes.md) y en
+[citas pendientes](citas_pendientes_redaccion.md). La declaración de uso de IA
+deberá considerar la asistencia efectiva en búsqueda, síntesis y redacción de
+este capítulo, sin resolver aquí la política y el formato pendientes.
+
 ## Decisiones que deben justificarse
 
 - frontera del sistema y nivel de detalle del modelo;

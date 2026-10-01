@@ -7,8 +7,8 @@ del capítulo 2 de la memoria. Conserva la arquitectura y las funciones
 narrativas acordadas en el [índice detallado](../TFG_Memoria/docs/indice_detallado_memoria.md)
 y aplica el ciclo de la [metodología de redacción](../TFG_Memoria/docs/metodologia_redaccion.md).
 No sustituye esos documentos. El usuario ha confirmado que el TFG comienza con
-el trabajo académico del estado del arte; las búsquedas y la redacción efectiva
-siguen siendo las próximas tareas. Este trabajo editorial no inicia por sí
+el trabajo académico del estado del arte y ha ordenado ejecutar este plan.
+Este trabajo editorial no inicia por sí
 mismo los hitos técnicos ni crea una capacidad funcional.
 
 La prioridad es desarrollar los apartados 2.1–2.4 con profundidad técnica
@@ -54,16 +54,39 @@ investigación que la revisión no permita sostener.
 Los estados posibles son **pendiente**, **en preparación**, **redactado**,
 **revisado internamente** y **revisado con el usuario**. Para 2.5 y 2.6 se
 mantendrá además la condición editorial **borrador sujeto a revisión futura**.
-Las tareas de búsqueda y redacción están pendientes al preparar este plan.
+Las tareas de búsqueda y redacción se iniciaron el 2026-10-01 por orden del usuario.
 
-| Apartado | Tareas y dependencias | Entregable | Criterio de aceptación | Estado inicial |
+### Preparación de los apartados
+
+Las seis unidades parten de la frontera confirmada y de los registros
+editoriales, sin datos ni resultados experimentales propios disponibles.
+
+| Apartado | Preguntas y contenido que se contrastarán | Evidencia prevista y criterio de cobertura | Apoyo y transición |
+|---|---|---|---|
+| 2.1 | ¿Qué cambiaron la producción en serie, la especialización y la automatización en el flujo de motores? | Fuentes históricas institucionales y estudios industriales; conservar únicamente hitos y relaciones documentados. | Relato selectivo hacia la cadena actual; sin cronología decorativa. |
+| 2.2 | ¿Qué transformaciones y controles requieren culata, cigüeñal, montaje y ensayo? | Documentación primaria de procesos y estudios; describir posibilidades sin adoptar tiempos o equipos del caso. | Tabla de entradas, recursos y consecuencias de flujo hacia 2.3. |
+| 2.3 | ¿Qué distingue capacidad nominal de rendimiento dinámico y cómo se comprueba el modelo? | Fundamentos de colas y simulación, verificación, validación y análisis de salidas. | Ecuaciones con supuestos explícitos; puente hacia los estudios de 2.4. |
+| 2.4 | ¿Qué permiten decidir los enfoques y qué evidencia limita su transferencia? | Artículos consultados; comparar problema, decisiones, datos, validación, ventajas, límites y madurez. | Comparación argumentada que alimenta la matriz de 2.5. |
+| 2.5 | ¿Qué necesidades cubren los trabajos consultados y cuáles dependen de datos propios? | Síntesis de 2.1–2.4; sin atribuir exhaustividad o vacíos universales. | Matriz comparativa y nota visible de borrador. |
+| 2.6 | ¿Cómo encaja la frontera confirmada con los métodos revisados? | Decisiones autorales versionadas y literatura; distinguir confirmaciones, foco provisional y preguntas abiertas. | Posicionamiento hacia metodología, con nota visible de borrador. |
+
+La necesidad previa de cada búsqueda y su resolución se registran en el
+[plan de fuentes](../TFG_Memoria/docs/plan_fuentes.md).
+
+| Apartado | Tareas y dependencias | Entregable | Criterio de aceptación | Estado actual |
 |---|---|---|---|---|
-| **2.1 Origen y evolución de la fabricación de motores** | Seleccionar hitos productivos pertinentes y documentar con fuentes sus causas, cambios en procesos y recursos, efectos sobre capacidad o distribución y límites persistentes. No requiere fijar una historia general del automóvil. | Relato histórico selectivo que explique el contexto productivo actual. | Hitos, fechas y relaciones causales cuentan con fuentes verificadas; el detalle sirve a la cuestión de planta estudiada. | Pendiente |
-| **2.2 Tecnologías actuales de fabricación y montaje de motores** | Revisar la cadena pertinente a la frontera acordada: piezas en bruto cuando corresponda, mecanizado y calidad de culata y cigüeñal, componentes comprados, montaje y ensayo final. Explicar recursos, tecnologías y consecuencias potenciales para capacidad y flujo. | Descripción técnica estructurada de la cadena y las tecnologías pertinentes. | Las prácticas descritas tienen respaldo; la selección de equipos, rutas y parámetros propios del caso permanece en metodología. | Pendiente |
-| **2.3 Diseño y evaluación de la planta de motorización** | Fundamentar demanda y capacidad nominal, cuellos de botella, layout, distancias, intralogística, buffers, variabilidad, averías, mantenimiento y simulación de eventos discretos; incluir verificación, validación y análisis de salidas. | Marco técnico de los conceptos y métodos necesarios para comprender las decisiones del TFG. | Cada concepto o ecuación apoya una decisión, supuesto, comprobación o indicador pertinente; se distingue el cálculo nominal de la evaluación dinámica. | Pendiente |
-| **2.4 Enfoques actuales para el diseño y simulación de plantas** | Comparar estudios pertinentes según problema y escala, decisiones, datos, validación, ventajas, límites y madurez. Incorporar líneas contemporáneas adicionales solo cuando la revisión sustente su pertinencia. | Comparación argumentada de los enfoques aplicables al problema. | La comparación usa criterios coherentes y evidencia consultada; distingue práctica consolidada de propuesta emergente. | Pendiente |
-| **2.5 Síntesis crítica de la literatura** | Integrar los apartados anteriores; comparar dimensiones pertinentes con una matriz si facilita la lectura; determinar qué necesidades cubre la literatura y bajo qué condiciones, sin extrapolar vacíos. | Síntesis argumentada y trazable a los trabajos revisados. | Cada valoración se apoya en la revisión; el texto se identifica en el PDF como borrador sujeto a revisión futura. | Pendiente; borrador sujeto a revisión futura |
-| **2.6 Posicionamiento del trabajo** | Derivar de la síntesis el alcance del TFG, su enfoque y límites; distinguir decisiones confirmadas, orientaciones provisionales y cuestiones abiertas. No atribuir resultados o aportaciones demostradas antes de obtenerlos. | Texto articulado que posiciona el TFG frente a la literatura revisada. | El posicionamiento concuerda con el alcance confirmado y la evidencia bibliográfica; el PDF indica que es un borrador sujeto a revisión futura. | Pendiente; borrador sujeto a revisión futura |
+| **2.1 Origen y evolución de la fabricación de motores** | Seleccionar hitos productivos pertinentes y documentar con fuentes sus causas, cambios en procesos y recursos, efectos sobre capacidad o distribución y límites persistentes. No requiere fijar una historia general del automóvil. | Relato histórico selectivo que explique el contexto productivo actual. | Hitos, fechas y relaciones causales cuentan con fuentes verificadas; el detalle sirve a la cuestión de planta estudiada. | Revisado internamente; revisión con el usuario pendiente |
+| **2.2 Tecnologías actuales de fabricación y montaje de motores** | Revisar la cadena pertinente a la frontera acordada: piezas en bruto cuando corresponda, mecanizado y calidad de culata y cigüeñal, componentes comprados, montaje y ensayo final. Explicar recursos, tecnologías y consecuencias potenciales para capacidad y flujo. | Descripción técnica estructurada de la cadena y las tecnologías pertinentes. | Las prácticas descritas tienen respaldo; la selección de equipos, rutas y parámetros propios del caso permanece en metodología. | Revisado internamente; revisión con el usuario pendiente |
+| **2.3 Diseño y evaluación de la planta de motorización** | Fundamentar demanda y capacidad nominal, cuellos de botella, layout, distancias, intralogística, buffers, variabilidad, averías, mantenimiento y simulación de eventos discretos; incluir verificación, validación y análisis de salidas. | Marco técnico de los conceptos y métodos necesarios para comprender las decisiones del TFG. | Cada concepto o ecuación apoya una decisión, supuesto, comprobación o indicador pertinente; se distingue el cálculo nominal de la evaluación dinámica. | Revisado internamente; revisión con el usuario pendiente |
+| **2.4 Enfoques actuales para el diseño y simulación de plantas** | Comparar estudios pertinentes según problema y escala, decisiones, datos, validación, ventajas, límites y madurez. Incorporar líneas contemporáneas adicionales solo cuando la revisión sustente su pertinencia. | Comparación argumentada de los enfoques aplicables al problema. | La comparación usa criterios coherentes y evidencia consultada; distingue práctica consolidada de propuesta emergente. | Revisado internamente; revisión con el usuario pendiente |
+| **2.5 Síntesis crítica de la literatura** | Integrar los apartados anteriores; comparar dimensiones pertinentes con una matriz si facilita la lectura; determinar qué necesidades cubre la literatura y bajo qué condiciones, sin extrapolar vacíos. | Síntesis argumentada y trazable a los trabajos revisados. | Cada valoración se apoya en la revisión; el texto se identifica en el PDF como borrador sujeto a revisión futura. | Redactado y revisado internamente; borrador sujeto a revisión futura |
+| **2.6 Posicionamiento del trabajo** | Derivar de la síntesis el alcance del TFG, su enfoque y límites; distinguir decisiones confirmadas, orientaciones provisionales y cuestiones abiertas. No atribuir resultados o aportaciones demostradas antes de obtenerlos. | Texto articulado que posiciona el TFG frente a la literatura revisada. | El posicionamiento concuerda con el alcance confirmado y la evidencia bibliográfica; el PDF indica que es un borrador sujeto a revisión futura. | Redactado y revisado internamente; borrador sujeto a revisión futura |
+
+Los seis apartados están redactados a 2026-10-01. 2.1–2.4 han pasado la revisión
+interna como bloque y se presentan juntos al autor; no se consideran revisados
+con el usuario hasta recibir e integrar sus observaciones. 2.5–2.6 conservan
+su nota visible de borrador, con cuestiones abiertas en el registro editorial.
+La consulta y los límites de cada fuente constan en el plan de fuentes.
 
 ## Integración editorial
 
@@ -101,9 +124,27 @@ ese alcance, se delimitará y especificará conforme al
   borrador en el PDF y sus cuestiones abiertas registradas.
 - La memoria compila y el PDF se inspecciona después de incorporar el contenido.
 
+## Verificación de la entrega inicial
+
+El 2026-10-01 se compiló desde `TFG_Memoria/` con
+`latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex`. La compilación
+finalizó correctamente y los registros de LaTeX y BibTeX no presentan
+advertencias, citas o referencias sin resolver ni desbordamientos. Las 22
+entradas bibliográficas están citadas; no se usa `\nocite{*}`.
+
+Se inspeccionó visualmente el PDF de 34 páginas, incluidos índices, glosarios,
+ecuaciones, tablas y bibliografía. El capítulo 2 ocupa las páginas arábigas
+3–16; 2.1–2.4 se presentan en 3–13, y los borradores 2.5–2.6 en 14–16. Se
+comprobaron las dos notas visibles de borrador y la legibilidad de ambas tablas.
+El diff se revisó y `git diff --check` no detectó errores de formato. El PDF y
+los auxiliares permanecen excluidos de Git; las fuentes editables y los
+registros son la entrega versionable. La revisión conjunta con el autor sigue
+pendiente.
+
 ## Registro de cambios
 
 | Fecha | Cambio | Motivo |
 |---|---|---|
 | 2026-10-01 | Creación del plan operativo para redactar y revisar el estado del arte. | Organizar los seis apartados ya definidos, priorizar 2.1–2.4 y conservar 2.5–2.6 como borradores sujetos a revisión futura. |
 | 2026-10-01 | Se registra el inicio académico del TFG con el trabajo del estado del arte y la decisión funcional pendiente antes del desarrollo técnico. | Precisar la relación entre la redacción de la memoria y la futura decisión sobre `SPEC-001`. |
+| 2026-10-01 | Ejecución de la preparación, búsqueda dirigida y redacción de 2.1–2.6; revisión interna de 2.1–2.4 y presentación conjunta al autor. Bibliografía, tablas, ecuaciones y glosarios incorporados; 2.5–2.6 mantienen nota de borrador. | Cumplir la orden de implementar el plan, conservando trazabilidad de las fuentes y sin dar por realizada la revisión del usuario ni iniciar desarrollo técnico. |

@@ -17,8 +17,9 @@ título actualmente mostrado en la portada de la memoria.
 
 El usuario ha dado comienzo al TFG por el trabajo académico del estado del
 arte. El repositorio cuenta con el armazón general, el gobierno documental y un
-sistema editorial modular. La búsqueda bibliográfica y la redacción de los
-apartados siguen las tareas pendientes del plan específico. El desarrollo
+sistema editorial modular. El capítulo 2 está redactado con fuentes consultadas:
+2.1–2.4 están revisados internamente y preparados para revisión conjunta del
+autor; 2.5–2.6 mantienen su condición visible de borrador. El desarrollo
 técnico y la definición de capacidades funcionales aún no han comenzado.
 
 ## Trabajo completado
@@ -104,10 +105,22 @@ técnico y la definición de capacidades funcionales aún no han comenzado.
   posicionamiento. El esqueleto LaTeX y el plan de fuentes reflejan esta guía.
 - Plan operativo de redacción del estado del arte en
   [`plans/redaccion-estado-del-arte.md`](plans/redaccion-estado-del-arte.md):
-  organiza el trabajo de los seis apartados y enlaza el flujo editorial. La
-  prioridad es redactar 2.1–2.4 y revisarlos juntos con el autor; 2.5 y 2.6
-  tendrán texto con fuentes verificadas y una nota visible de borrador sujeto a
-  revisión futura.
+  ejecutado en su preparación, búsqueda y redacción inicial de los seis
+  apartados. El [capítulo 2](TFG_Memoria/sections/02_estado_arte.tex) incorpora
+  22 referencias consultadas y citadas, siete ecuaciones con sus supuestos y
+  dos tablas bibliográficas. 2.1–2.4 están revisados internamente y se presentan
+  como bloque para revisión del autor; 2.5–2.6 llevan una nota visible de
+  borrador sujeto a revisión futura.
+- Bibliografía IEEE, lista de cinco acrónimos definidos y lista de símbolos
+  activadas con contenido real. Las fuentes y límites de consulta se registran
+  en el [plan de fuentes](TFG_Memoria/docs/plan_fuentes.md); Choi y Kritzinger
+  se usan solo para afirmaciones de sus resúmenes, y Little para la relación
+  y las condiciones expresas de su resumen original. No se atribuyen al caso
+  parámetros ni rendimientos de los estudios ajenos.
+- Verificación editorial del 2026-10-01: compilación canónica correcta, sin
+  advertencias, citas o referencias cruzadas sin resolver ni desbordamientos.
+  PDF de 34 páginas inspeccionado visualmente; el capítulo 2 ocupa las páginas
+  arábigas 3–16. Su revisión autoral sigue pendiente.
 - Anejo de código confirmado como obligatorio para la entrega final. Su
   esqueleto incorporará los listados desde el código fuente versionado y los
   relacionará con la revisión que produzca las ejecuciones reproducibles.
@@ -116,8 +129,9 @@ técnico y la definición de capacidades funcionales aún no han comenzado.
 ## Trabajo en curso
 
 La organización documental está implantada y el trabajo académico ha comenzado
-con el estado del arte. Su plan ya está preparado; las búsquedas bibliográficas
-y la redacción de los seis apartados son las próximas tareas. La frontera
+con el estado del arte. Sus seis apartados ya tienen texto y fuentes; la
+revisión conjunta de 2.1–2.4 por el autor y la futura revisión de los borradores
+2.5–2.6 siguen pendientes. La frontera
 operativa quedó delimitada el 2026-09-26 a culata y cigüeñal, excluyendo el
 bloque motor; el 2026-10-01 se confirmó que el motor será genérico y no se
 identificarán fabricante, marca ni modelo comercial. El hito 1, alineación y
@@ -143,11 +157,11 @@ siguen pendientes.
 
 ## Próximos pasos
 
-1. Iniciar la preparación por apartados, las búsquedas bibliográficas y la
-   redacción del estado del arte conforme a su
-   [plan operativo](plans/redaccion-estado-del-arte.md). Presentar 2.1–2.4
-   conjuntamente para revisión e incorporar las correcciones del autor; redactar
-   2.5–2.6 como borradores sujetos a revisión futura.
+1. Revisar con el autor el bloque redactado 2.1–2.4 e incorporar sus
+   observaciones conforme al [plan operativo](plans/redaccion-estado-del-arte.md).
+   Mantener 2.5–2.6 como borradores y revisar su formulación cuando el autor
+   lo indique. Ampliar el examen de Choi y Kritzinger solo tras consultar sus
+   textos completos, si resulta pertinente para la pregunta definitiva.
 2. Mantener el registro de propuestas como referencia y resolver cada detalle
    técnico solo cuando el hito correspondiente lo necesite.
 3. Antes del primer desarrollo técnico, decidir si el trazador reproducible
@@ -162,13 +176,12 @@ siguen pendientes.
   remite a un PDF que habrá que contrastar antes de usar sus afirmaciones en la
   memoria.
 - No se han recopilado datos del caso ni iniciado modelos de simulación o
-  experimentos. El trabajo académico ha comenzado con la planificación del
-  estado del arte; la búsqueda de fuentes y la redacción de sus apartados aún
-  están pendientes. Las exportaciones CAD iniciales todavía no se han validado
-  para el caso base.
+  experimentos. El estado del arte ya está redactado, con límites de consulta
+  identificados y revisión autoral pendiente. Las exportaciones CAD iniciales
+  todavía no se han validado para el caso base.
 - La sigla «P-F» heredada queda pendiente de justificar; su marcador suelto se
-  ha retirado del cuerpo y la lista de abreviaturas no se mostrará hasta que
-  contenga entradas definidas y utilizadas.
+  ha retirado del cuerpo y de la lista de abreviaturas. La lista activa contiene
+  únicamente CNC, WIP, DES, AGV y RTLS, definidos y utilizados.
 
 ## Decisiones pendientes
 

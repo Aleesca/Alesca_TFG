@@ -24,10 +24,8 @@
 \pagenumbering{roman}
 \input{sections/00_resumen}
 \input{sections/00_indices}
-% PENDIENTE: activar cuando haya siglas definidas y usadas en el cuerpo.
-% \input{sections/00_abreviaturas}
-% Activar cuando exista al menos una entrada real y definida:
-% \input{sections/00_simbolos_unidades}
+\input{sections/00_abreviaturas}
+\input{sections/00_simbolos_unidades}
 
 % Cuerpo de la memoria.
 \clearpage
@@ -62,14 +60,13 @@
 \label{sec:conclusiones}
 \input{sections/08_conclusiones}
 
-% Bibliografía. Activar este bloque cuando exista la primera cita pertinente y
-% verificada en el texto. No se usará \nocite{*}.
-% \clearpage
-% \renewcommand{\refname}{Bibliografía}
-% \bibliographystyle{IEEEtran}
-% \phantomsection
-% \addcontentsline{toc}{section}{Bibliografía}
-% \bibliography{refs}
+% Bibliografía: solo referencias consultadas y citadas, en orden de aparición.
+\clearpage
+\renewcommand{\refname}{Bibliografía}
+\bibliographystyle{IEEEtran}
+\phantomsection
+\addcontentsline{toc}{section}{Bibliografía}
+\bibliography{refs}
 
 % Anejos. Los esqueletos de appendices/ se activarán individualmente cuando
 % contengan evidencia real y revisada. El anejo d_codigo_modelo.tex es

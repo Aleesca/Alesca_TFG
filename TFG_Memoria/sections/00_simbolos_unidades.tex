@@ -1,2 +1,38 @@
-% Activar desde main.tex cuando existan símbolos o unidades recurrentes.
-% Cada entrada deberá definir el símbolo, su significado y la unidad SI.
+\section*{Símbolos y unidades}
+\phantomsection
+\addcontentsline{toc}{section}{Símbolos y unidades}
+
+Los tiempos y las distancias de las relaciones del estado del arte deben
+expresarse con unidades compatibles. Se indican las unidades SI de referencia;
+los recuentos de unidades y recursos son adimensionales. Los subíndices $i$ y
+$j$ identifican etapas o puestos y $r$ identifica una réplica.
+
+\begin{description}[style=nextline,leftmargin=1.6cm]
+  \item[$D$, $D_i$] Demanda de unidades terminadas y visitas requeridas en la
+  etapa $i$ durante el horizonte; unidad de recuento: unidad y visita.
+  \item[$H$, $H_i$] Tiempo programado de producción y tiempo por recurso
+  en la etapa $i$ durante el horizonte; s.
+  \item[$\tau$] Tiempo disponible por unidad demandada o takt; s por unidad.
+  \item[$p_i$] Tiempo de ocupación de un recurso por visita en la etapa $i$;
+  s por visita.
+  \item[$m_i$, $m_i^{\mathrm{min}}$] Número de recursos paralelos y mínimo
+  ideal calculado en la etapa $i$; unidad de recuento: recurso.
+  \item[$C_i^{\mathrm{nom}}$] Capacidad nominal de la etapa $i$ durante el
+  horizonte; unidad de recuento: visita.
+  \item[$d_{ij}$, $v$] Longitud del recorrido entre puestos y velocidad de
+  transporte; m y m/s, respectivamente.
+  \item[$t_{ij}$] Tiempo de transferencia, con carga, desplazamiento,
+  descarga y espera; s.
+  \item[$L$, $\lambda$, $W$] Número medio de unidades en el sistema, tasa
+  efectiva de entrada y tiempo medio de permanencia de la misma población;
+  unidades, unidades/s y s, respectivamente.
+  \item[$U$, $R$, $A$] Duraciones de funcionamiento e indisponibilidad y
+  fracción de tiempo disponible; s, s y magnitud adimensional, respectivamente.
+  \item[{$\mathrm{E}[\cdot]$}] Esperanza matemática; conserva la unidad de
+  la variable.
+  \item[$n$, $X_r$, $\overline{X}$, $s_X$] Número de réplicas, respuesta
+  de una réplica, media muestral y desviación típica muestral; $n$ es un
+  recuento y las otras magnitudes conservan la unidad del indicador.
+  \item[$\alpha$, $t_{n-1,\,1-\alpha/2}$] Complemento del nivel nominal
+  de confianza y cuantil de Student; adimensionales.
+\end{description}

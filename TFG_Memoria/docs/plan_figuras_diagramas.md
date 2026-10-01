@@ -24,6 +24,21 @@ justificado. La exportación PDF no sustituye a la fuente.
 |---|---|---|---|---|
 | — | — | No hay figuras aprobadas todavía. | — | — |
 
+## Tablas del estado del arte
+
+Estas tablas son síntesis bibliográficas, no resultados de ejecuciones. Su
+fuente editable es `../sections/02_estado_arte.tex`, se generan con la
+compilación canónica y llevan citas en las filas. No se asigna `FIG-xxx`,
+reservado para diagramas explicativos.
+
+| Etiqueta | Apartado y pregunta | Procedencia y límites | Verificación |
+|---|---|---|---|
+| `tab:cadena-motorizacion` | 2.2: ¿qué recursos y consecuencias de flujo corresponden a cada etapa? | Elaboración propia a partir de fuentes técnicas; las implicaciones son inferencias de diseño, sin tiempos o equipos del caso. | Verificada en el PDF el 2026-10-01: legibilidad, filas, encabezados, índice y referencia desde el texto. |
+| `tab:comparacion-enfoques` | 2.5: ¿qué decisiones, comprobaciones y límites tienen los estudios consultados? | Cinco trabajos completos; distinción entre validación del modelo y evidencia de implantación. No mide madurez sectorial. | Verificada en el PDF el 2026-10-01: columnas, filas, encabezados y nota visible de borrador. |
+
+No se ha añadido un diagrama de ruta: la selección y las precedencias del caso
+siguen pendientes y un esquema podría sugerir que ya están confirmadas.
+
 ## Gráficas y tablas de resultados
 
 Cada recurso derivado de una ejecución debe registrar:
