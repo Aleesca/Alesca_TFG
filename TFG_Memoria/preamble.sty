@@ -101,6 +101,18 @@
 \captionsetup[table]{font=fuenteimg,labelsep=period}
 \captionsetup[subfigure]{font=fuenteimg,labelsep=period,justification=centering} % Alinea captions de subfiguras centrados
 
+% Atribución uniforme en los pies; el comentario se escribe sin punto final.
+\newcommand{\tfgcomentariofuente}[1]{\ifblank{#1}{}{; #1}.}
+\DeclareRobustCommand{\fuentepropia}[1][]{%
+  Fuente: Elaboración propia\tfgcomentariofuente{#1}%
+}
+\DeclareRobustCommand{\fuenteapartir}[2][]{%
+  Fuente: Elaboración propia a partir de~\cite{#2}\tfgcomentariofuente{#1}%
+}
+\DeclareRobustCommand{\fuenteadaptada}[2][]{%
+  Fuente: Adaptado de~\cite{#2}\tfgcomentariofuente{#1}%
+}
+
 % Encabezado y pie
 \fancyhf{}
 \lhead{\includegraphics[height=1.2cm]{Figuras/ule.jpg}}

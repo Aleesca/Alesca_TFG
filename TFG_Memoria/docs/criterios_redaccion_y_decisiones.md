@@ -88,6 +88,35 @@ Las limitaciones de consulta se conservan en el
 deberá considerar la asistencia efectiva en búsqueda, síntesis y redacción de
 este capítulo, sin resolver aquí la política y el formato pendientes.
 
+## Atribución de figuras y tablas
+
+Convención acordada el 2026-10-02 y aplicada por petición del autor conforme al
+[plan de atribuciones](../../plans/unificacion-atribucion-figuras-tablas.md).
+La atribución sigue al título en el mismo pie. El comentario es opcional,
+aparece tras punto y coma y se escribe sin punto final: el comando añade el
+punto de cierre. Los comandos robustos de `preamble.sty` son:
+
+| Procedencia | Comando | Fórmula sin comentario |
+|---|---|---|
+| Recurso elaborado íntegramente para la memoria, sin fuente externa. | `\fuentepropia[comentario]` | Fuente: Elaboración propia. |
+| Gráfico o síntesis propios basados en información externa. | `\fuenteapartir[comentario]{claves}` | Fuente: Elaboración propia a partir de [1], [2]. |
+| Imagen o diagrama de otra fuente, también si se modifica o se anota. | `\fuenteadaptada[comentario]{claves}` | Fuente: Adaptado de [1], [2]. |
+
+Se puede omitir por completo `[comentario]`. Las claves se separan con comas
+y el comando produce una única llamada a `\cite`; la configuración IEEE
+mantiene cada referencia en su propio corchete, sin intervalos ni numeración
+manual. Ejemplo: `\fuenteadaptada[anotaciones de elaboración propia]{clave}`.
+El comentario conserva los créditos por panel, las transformaciones, la
+licencia enlazada o los límites que requiera el recurso. La atribución no
+modifica las condiciones de reutilización documentadas en las fichas.
+
+Los índices usan el título breve de `\caption[título breve]{...}`, sin la
+atribución. Las nueve figuras del estado del arte emplean adaptación en
+FIG-001–FIG-003, FIG-007 y FIG-009, y elaboración propia a partir de fuentes
+en FIG-004–FIG-006 y FIG-008. La tabla `tab:cadena-motorizacion` usa esta
+última fórmula con sus siete fuentes en el pie y conserva las citas por fila.
+Este criterio se aplica también a futuros recursos.
+
 ## Decisiones que deben justificarse
 
 - frontera del sistema y nivel de detalle del modelo;

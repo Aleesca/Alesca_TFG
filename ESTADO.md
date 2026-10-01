@@ -226,6 +226,20 @@ funcionales aún no han comenzado.
   esqueleto incorporará los listados desde el código fuente versionado y los
   relacionará con la revisión que produzca las ejecuciones reproducibles.
 - Criterio editorial del resumen fijado en menos de 300 palabras.
+- Unificación de atribuciones aplicada el 2026-10-02 conforme al
+  [plan acordado](plans/unificacion-atribucion-figuras-tablas.md), conservado
+  sin modificaciones por instrucción del autor. `preamble.sty` centraliza las
+  tres fórmulas en comandos robustos con comentario opcional. Las nueve figuras
+  y la tabla del capítulo 2 los utilizan según su procedencia; el pie de la
+  tabla enumera siete fuentes y conserva las citas por fila. Se mantienen
+  créditos por panel, atribución y enlace de licencia de FIG-009, límites e
+  índices sin atribución. Convención, plantilla y fichas sincronizadas con
+  antecedentes conservados. Compilación canónica sin advertencias,
+  desbordamientos ni referencias ausentes: PDF de 38 páginas y 26 referencias.
+  Inspeccionados los nueve pies, ambos índices y la tabla en las páginas
+  arábigas 9–10; comprobadas las tres fórmulas con y sin comentario en un
+  documento temporal. El registro de ejecución está en los documentos
+  editoriales y en esta fotografía operativa.
 
 ## Trabajo en curso
 
@@ -238,7 +252,9 @@ que no queda revisión suya pendiente. El plan posterior de apoyo visual
 está implementado: las nueve figuras cuentan con fuente editable
 y procedencia y están integradas en el capítulo 2. La fotografía histórica
 FIG-009 incorpora especificación y atribución; su integración está
-verificada mediante compilación e inspección del PDF. La frontera
+verificada mediante compilación e inspección del PDF. La atribución de las
+nueve figuras y la tabla está unificada y verificada el 2026-10-02; su
+convención queda disponible para futuros recursos. La frontera
 operativa quedó delimitada el 2026-09-26 a culata y cigüeñal, excluyendo el
 bloque motor; el 2026-10-01 se confirmó que el motor será genérico y no se
 identificarán fabricante, marca ni modelo comercial. El hito 1, alineación y
@@ -268,8 +284,13 @@ siguen pendientes.
    estado del arte y sus nueve figuras están integrados y comprobados conforme
    al [plan de figuras](TFG_Memoria/docs/plan_figuras_diagramas.md); las fuentes
    editables y condiciones de reutilización de imágenes se conservan en sus
-   fichas. La introducción y metodología siguen pendientes de redacción con
-   evidencia y decisiones propias.
+   fichas. La unificación de las atribuciones de figuras y tablas está
+   aplicada y verificada; la [convención editorial](TFG_Memoria/docs/criterios_redaccion_y_decisiones.md#atribución-de-figuras-y-tablas)
+   rige también los recursos futuros. El [plan de atribuciones](plans/unificacion-atribucion-figuras-tablas.md)
+   se conserva sin modificaciones por instrucción del autor; su ejecución
+   queda registrada en el [plan de figuras](TFG_Memoria/docs/plan_figuras_diagramas.md#unificación-de-la-atribución--2026-10-02).
+   La introducción y metodología siguen pendientes de redacción con evidencia y
+   decisiones propias.
 2. Ampliar el examen de Choi y Kritzinger solo tras consultar sus textos completos,
    si resulta pertinente para la pregunta definitiva. Incorporar las decisiones
    propias en introducción y metodología cuando se redacten esos bloques.

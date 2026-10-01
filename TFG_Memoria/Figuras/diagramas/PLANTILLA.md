@@ -23,6 +23,12 @@
 - **Símbolos y unidades:**
 - **Colores, patrones y etiquetas:**
 - **Datos, código o bibliografía de procedencia:**
+- **Pie vigente y comando de atribución:** título seguido de `\fuentepropia`,
+  `\fuenteapartir{claves}` o `\fuenteadaptada{claves}`, según la
+  [convención editorial](../../docs/criterios_redaccion_y_decisiones.md#atribución-de-figuras-y-tablas).
+  Comentario opcional entre corchetes, sin punto final; conservar créditos,
+  transformaciones, licencia y límites cuando corresponda.
+- **Título breve para el índice:** sin atribución.
 - **Revisión Git o versión de datos:**
 
 ## Reproducción

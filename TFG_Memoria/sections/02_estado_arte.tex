@@ -35,8 +35,9 @@ vehículo~\cite{henryFord1913EngineDepartment}.
   \centering
   \includegraphics[width=12cm]{Figuras/FIG-009-motores-highland-park-1913.jpg}
   \caption[Departamento de montaje de motores de Highland Park, 1913]{Departamento
-de montaje de motores de la fábrica de Highland Park, 1913. Fuente: imagen adaptada de \cite{henryFord1913EngineDepartment},
-\href{https://creativecommons.org/licenses/by-nc-sa/2.0/}{CC BY-NC-SA 2.0}.}
+de montaje de motores de la fábrica de Highland Park, 1913.
+\fuenteadaptada[The Henry Ford (THF32079),
+\href{https://creativecommons.org/licenses/by-nc-sa/2.0/}{CC BY-NC-SA 2.0}]{henryFord1913EngineDepartment}}
   \label{fig:fabricacion-motores-highland-park}
 \end{figure}
 
@@ -84,7 +85,7 @@ adicionales requieren medios de manutención que permitan esas transferencias.
   \centering
   \input{Figuras/diagramas/FIG-001.tex}
   \caption[Configuraciones con líneas independientes y conexiones cruzadas]{Configuraciones de máquinas con líneas paralelas independientes y conexiones
-cruzadas. Adaptado de~\cite{koren2010reconfigurable}; esquema topológico sin escala.}
+cruzadas. \fuenteadaptada[esquema topológico sin escala]{koren2010reconfigurable}}
   \label{fig:configuraciones-conexiones}
 \end{figure}
 
@@ -138,8 +139,8 @@ guías ni el trazado completo de los conductos.
   \centering
   \input{Figuras/diagramas/FIG-002.tex}
   \caption[Zonas de mecanizado de una culata]{Caras superior e inferior y zonas de mecanizado de una culata
-ilustrativa. Fotografía de producto Enginetech distribuida por
-CARiD~\cite{enginetechEHF121Image}; separación de vistas y anotaciones de elaboración propia.}
+ilustrativa. \fuenteadaptada[fotografía de producto Enginetech distribuida por
+CARiD, separación de vistas y anotaciones de elaboración propia]{enginetechEHF121Image}}
   \label{fig:zonas-mecanizado-culata}
 \end{figure}
 
@@ -191,8 +192,8 @@ fotografía del segundo panel muestra el cabezal en contacto con la pieza.
   \centering
   \input{Figuras/diagramas/FIG-003.tex}
   \caption[Mecanizado y medición del cigüeñal]{Mecanizado y medición de un cigüeñal: (a) zonas del componente; (b) medición
-durante rectificado. Imágenes de Sandvik Coromant~\cite{sandvikCrankshafts}
-y Marposs~\cite{marposs2005fenar}; anotaciones de elaboración propia.}
+durante rectificado. \fuenteadaptada[(a) Sandvik Coromant y (b) Marposs,
+anotaciones de elaboración propia]{sandvikCrankshafts,marposs2005fenar}}
   \label{fig:mecanizado-medicion-ciguenal}
 \end{figure}
 
@@ -251,8 +252,9 @@ de fabricación.
 \setlength{\tabcolsep}{4pt}
 \renewcommand{\arraystretch}{1.15}
 \begin{longtable}{>{\raggedright\arraybackslash}p{0.17\textwidth}>{\raggedright\arraybackslash}p{0.37\textwidth}>{\raggedright\arraybackslash}p{0.38\textwidth}}
-\caption{Procesos documentados e implicaciones para la capacidad y el flujo. Elaboración
-propia a partir de las fuentes citadas.}\label{tab:cadena-motorizacion}\\
+\caption[Procesos documentados e implicaciones para la capacidad y el flujo]{Procesos
+documentados e implicaciones para la capacidad y el flujo.
+\fuenteapartir{sandvikCylinderHead,thyssenkruppComponents,sandvik2014crankshaft,marpossFenar,ecocleanEcoCtrans,marpossM110,sciemetric2018engine}}\label{tab:cadena-motorizacion}\\
 \toprule
 \textbf{Etapa} & \textbf{Transformación y recursos documentados} &
 \textbf{Implicaciones para la capacidad y el flujo} \\
@@ -373,9 +375,8 @@ a $d_{ij}$ en la ecuación~\eqref{eq:tiempo-transferencia}.
 \begin{figure}[htbp]
   \centering
   \input{Figuras/diagramas/FIG-004.tex}
-  \caption[Recorrido factible y tiempo de transferencia]{Recorrido factible y componentes del tiempo de transferencia. Fuente:
-Elaboración propia a partir de~\cite{miller2000manufacturing,papa2026logistics},
-sin escala espacial ni temporal.}
+  \caption[Recorrido factible y tiempo de transferencia]{Recorrido factible y componentes del tiempo de transferencia.
+\fuenteapartir[sin escala espacial ni temporal]{miller2000manufacturing,papa2026logistics}}
   \label{fig:recorrido-transferencia}
 \end{figure}
 
@@ -410,8 +411,8 @@ hasta que puede transferirse al buffer.
   \centering
   \input{Figuras/diagramas/FIG-005.tex}
   \caption[Buffer, bloqueo y falta de material]{Estados de una línea con buffer finito: transferencia posible, bloqueo
-después de servicio y falta de material. Ejemplo conceptual de elaboración
-propia a partir de~\cite{miller2000manufacturing}; capacidad ilustrativa.}
+después de servicio y falta de material.
+\fuenteapartir[ejemplo conceptual, capacidad ilustrativa]{miller2000manufacturing}}
   \label{fig:estados-buffer}
 \end{figure}
 
@@ -495,8 +496,7 @@ $t_1$ y $t_2$.
   \centering
   \input{Figuras/diagramas/FIG-006.tex}
   \caption[Eventos, estado y estadísticas en DES]{Eventos y evolución de una cola en un ejemplo didáctico con dos piezas y
-un recurso. Elaboración propia a partir de~\cite{white2009simulation};
-tiempos simbólicos, sin parámetros del caso.}
+un recurso. \fuenteapartir[tiempos simbólicos, sin parámetros del caso]{white2009simulation}}
   \label{fig:eventos-estado-des}
 \end{figure}
 
@@ -536,8 +536,7 @@ y experimentación se distinguen de las comprobaciones de adecuación.
   \centering
   \input{Figuras/diagramas/FIG-007.tex}
   \caption[Relaciones de verificación y validación]{Relaciones de verificación y validación en el desarrollo de un modelo.
-Adaptado de~\cite{sargent2013verification}; el propósito y el dominio
-delimitan el alcance de las comprobaciones.}
+\fuenteadaptada[el propósito y el dominio delimitan el alcance de las comprobaciones]{sargent2013verification}}
   \label{fig:verificacion-validacion}
 \end{figure}
 
@@ -659,9 +658,8 @@ un orden operativo idéntico.
 \begin{figure}[htbp]
   \centering
   \input{Figuras/diagramas/FIG-008.tex}
-  \caption[Búsqueda y evaluación de configuraciones]{Funciones de búsqueda y evaluación de configuraciones. Síntesis conceptual
-de elaboración propia a partir de~\cite{elahmadi2022flow,urnauer2019buffers};
-no representa un algoritmo común ni acredita optimalidad global.}
+  \caption[Búsqueda y evaluación de configuraciones]{Funciones de búsqueda y evaluación de configuraciones.
+\fuenteapartir[síntesis conceptual, no representa un algoritmo común ni acredita optimalidad global]{elahmadi2022flow,urnauer2019buffers}}
   \label{fig:busqueda-evaluacion-configuraciones}
 \end{figure}
 

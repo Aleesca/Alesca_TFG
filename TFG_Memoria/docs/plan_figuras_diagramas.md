@@ -15,6 +15,11 @@
   son negras y se elimina el verde petróleo. Las convenciones locales se
   documentan en cada ficha.
 - Las unidades, escalas, leyendas y condiciones experimentales serán explícitas.
+- Los pies usan los comandos de atribución de `preamble.sty` según la
+  [convención editorial vigente](criterios_redaccion_y_decisiones.md#atribución-de-figuras-y-tablas),
+  con créditos y límites en el comentario opcional y títulos breves sin
+  atribución en los índices. La procedencia determina la fórmula también
+  para los recursos futuros.
 - No se creará una figura decorativa ni se presentará una expectativa como
   resultado.
 
@@ -435,6 +440,43 @@ No se ha añadido un diagrama de ruta: la selección y las precedencias del caso
 siguen pendientes y un esquema podría sugerir que ya están confirmadas.
 Las figuras integradas arriba explican conceptos o tecnologías documentadas;
 no fijan esa ruta ni sustituyen la tabla bibliográfica.
+
+## Unificación de la atribución — 2026-10-02
+
+Se aplica el [plan acordado](../../plans/unificacion-atribucion-figuras-tablas.md)
+por petición del autor. Ese archivo se conserva sin modificaciones; este
+apartado y `ESTADO.md` registran la ejecución y su cierre. La indicación de
+ejecución pendiente del plan corresponde al momento del acuerdo.
+
+`preamble.sty` define `\fuentepropia`, `\fuenteapartir` y `\fuenteadaptada`,
+con la puntuación y el comentario opcional establecidos en la
+[convención editorial](criterios_redaccion_y_decisiones.md#atribución-de-figuras-y-tablas).
+Los nueve pies y sus fichas usan adaptación para FIG-001–FIG-003, FIG-007 y
+FIG-009, y elaboración propia a partir de fuentes para FIG-004–FIG-006 y
+FIG-008. Se conservan créditos por panel, transformaciones y límites; FIG-009
+mantiene The Henry Ford (THF32079), la cita y el enlace de licencia.
+Los pies anteriores de las fichas se conservan como antecedentes.
+
+Pie vigente de la tabla `tab:cadena-motorizacion`:
+
+```latex
+Procesos documentados e implicaciones para la capacidad y el flujo.
+\fuenteapartir{sandvikCylinderHead,thyssenkruppComponents,sandvik2014crankshaft,marpossFenar,ecocleanEcoCtrans,marpossM110,sciemetric2018engine}
+```
+
+Las siete claves coinciden con las fuentes de las filas, cuyas citas y contenido
+se conservan íntegros. El título breve del índice excluye la atribución.
+
+Verificación: compilación canónica sin errores, advertencias, desbordamientos
+ni referencias ausentes; PDF de 38 páginas y 26 referencias. Inspeccionados
+visualmente los nueve pies, los índices y las dos páginas de la tabla
+(arábigas 9–10, físicas 21–22), con encabezado repetido y filas completas.
+Se conserva la numeración y la paginación del inventario de nueve figuras.
+Una compilación temporal con el preámbulo real comprueba las tres fórmulas
+con y sin comentario, los comentarios vacíos y el uso en argumentos móviles;
+las citas múltiples aparecen en corchetes separados y la puntuación es uniforme.
+El contraste de fuentes verifica que el capítulo solo cambia en los pies y
+que el archivo del plan acordado permanece idéntico.
 
 ## Gráficas y tablas de resultados
 
