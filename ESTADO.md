@@ -17,10 +17,15 @@ título actualmente mostrado en la portada de la memoria.
 
 El usuario ha dado comienzo al TFG por el trabajo académico del estado del
 arte. El repositorio cuenta con el armazón general, el gobierno documental y un
-sistema editorial modular. El capítulo 2 está redactado con fuentes consultadas:
-2.1–2.4 están revisados internamente y preparados para revisión conjunta del
-autor; 2.5–2.6 mantienen su condición visible de borrador. El desarrollo
-técnico y la definición de capacidades funcionales aún no han comenzado.
+sistema editorial modular. El capítulo 2 está redactado con fuentes
+consultadas: las observaciones del autor se han integrado mediante el
+[plan de refinamiento independiente](plans/refinamiento-estado-del-arte.md).
+El refinamiento de 2.1–2.5 está cerrado por instrucción expresa del autor,
+que confirma que no queda revisión suya pendiente. El posicionamiento 2.5
+explica el encaje con la literatura, sin nota de borrador ni inventario de
+decisiones personales.
+El desarrollo técnico y la definición de capacidades
+funcionales aún no han comenzado.
 
 ## Trabajo completado
 
@@ -101,26 +106,47 @@ técnico y la definición de capacidades funcionales aún no han comenzado.
 - Arquitectura del estado del arte acordada y registrada en el
   [índice de la memoria](TFG_Memoria/docs/indice_detallado_memoria.md): evolución
   de la fabricación del motor, tecnologías actuales de fabricación y montaje,
-  diseño y simulación de la planta, enfoques contemporáneos, síntesis crítica y
-  posicionamiento. El esqueleto LaTeX y el plan de fuentes reflejan esta guía.
+  diseño y simulación de la planta, enfoques contemporáneos y posicionamiento.
+  La síntesis crítica ya se ha retirado; 2.5 se conserva como posicionamiento
+  bibliográfico. El texto y los registros editoriales incorporan los ajustes
+  confirmados y su evidencia de verificación.
 - Plan operativo de redacción del estado del arte en
   [`plans/redaccion-estado-del-arte.md`](plans/redaccion-estado-del-arte.md):
-  ejecutado en su preparación, búsqueda y redacción inicial de los seis
-  apartados. El [capítulo 2](TFG_Memoria/sections/02_estado_arte.tex) incorpora
+  ejecutado en su preparación, búsqueda y redacción de los cinco
+  apartados vigentes. El [capítulo 2](TFG_Memoria/sections/02_estado_arte.tex)
+  incorpora
   22 referencias consultadas y citadas, siete ecuaciones con sus supuestos y
-  dos tablas bibliográficas. 2.1–2.4 están revisados internamente y se presentan
-  como bloque para revisión del autor; 2.5–2.6 llevan una nota visible de
-  borrador sujeto a revisión futura.
+  una tabla bibliográfica de siete filas. El refinamiento de 2.1–2.5 está
+  cerrado por instrucción del autor; se retira la nota de borrador de 2.5.
+- [Plan de refinamiento del estado del arte](plans/refinamiento-estado-del-arte.md)
+  ejecutado por orden del autor: 2.5 conserva su función bibliográfica;
+  se separan las decisiones propias, se mejora la redacción, se contrastan
+  y reformulan las filas de la tabla 2.1, separando limpieza y control, y
+  se explican verificación y validación en 2.3.5. Se precisa la exclusión
+  de perturbaciones en Mohanavelu (2.4.1) y se actualiza el respaldo de Little.
+  Las siglas se introducen una vez con el nombre inglés en cursiva y se usan
+  solas después. Los registros se sincronizan y las ubicaciones futuras de
+  decisiones propias quedan documentadas sin desarrollar nuevos capítulos.
 - Bibliografía IEEE, lista de cinco acrónimos definidos y lista de símbolos
   activadas con contenido real. Las fuentes y límites de consulta se registran
   en el [plan de fuentes](TFG_Memoria/docs/plan_fuentes.md); Choi y Kritzinger
-  se usan solo para afirmaciones de sus resúmenes, y Little para la relación
-  y las condiciones expresas de su resumen original. No se atribuyen al caso
-  parámetros ni rendimientos de los estudios ajenos.
+  se usan solo para afirmaciones de sus resúmenes. Little se respalda ahora
+  con las secciones 27.7–27.10 de Harchol-Balter: edición de Cambridge de 2023,
+  PDF de autora fechado en 2024. Se conserva la trazabilidad de la referencia
+  de 1961 en el plan de fuentes. Las citas múltiples usan corchetes individuales
+  sin intervalos. Las citas del capítulo muestran solo el número de referencia,
+  sin localizadores de sección; estos se conservan en el plan de fuentes.
+  Las menciones de trabajos con tres o más autores usan el primer apellido
+  seguido de *et al.* en cursiva.
+  No se atribuyen al caso parámetros ni rendimientos ajenos.
 - Verificación editorial del 2026-10-01: compilación canónica correcta, sin
   advertencias, citas o referencias cruzadas sin resolver ni desbordamientos.
-  PDF de 34 páginas inspeccionado visualmente; el capítulo 2 ocupa las páginas
-  arábigas 3–16. Su revisión autoral sigue pendiente.
+  La primera ejecución del refinamiento produjo un PDF de 33 páginas,
+  inspeccionado visualmente, con los cinco enlaces de abreviaturas comprobados.
+  En el cierre posterior se unifica la sangría de primera línea de 0,5 cm en
+  todos los párrafos del cuerpo, incluidos los posteriores a títulos, y se
+  retira la nota de borrador. Esta actualización se verifica mediante fuentes
+  y compilación, sin inspeccionar el PDF por indicación del autor.
 - Anejo de código confirmado como obligatorio para la entrega final. Su
   esqueleto incorporará los listados desde el código fuente versionado y los
   relacionará con la revisión que produzca las ejecuciones reproducibles.
@@ -129,9 +155,11 @@ técnico y la definición de capacidades funcionales aún no han comenzado.
 ## Trabajo en curso
 
 La organización documental está implantada y el trabajo académico ha comenzado
-con el estado del arte. Sus seis apartados ya tienen texto y fuentes; la
-revisión conjunta de 2.1–2.4 por el autor y la futura revisión de los borradores
-2.5–2.6 siguen pendientes. La frontera
+con el estado del arte. Sus cinco apartados ya tienen texto y fuentes; la
+revisión del autor ha definido ajustes para 2.1–2.4 y el refinamiento de 2.5,
+que se conserva para posicionar el trabajo sin detallar decisiones personales.
+El plan independiente está ejecutado, verificado y cerrado; el autor confirma
+que no queda revisión suya pendiente. La frontera
 operativa quedó delimitada el 2026-09-26 a culata y cigüeñal, excluyendo el
 bloque motor; el 2026-10-01 se confirmó que el motor será genérico y no se
 identificarán fabricante, marca ni modelo comercial. El hito 1, alineación y
@@ -157,11 +185,9 @@ siguen pendientes.
 
 ## Próximos pasos
 
-1. Revisar con el autor el bloque redactado 2.1–2.4 e incorporar sus
-   observaciones conforme al [plan operativo](plans/redaccion-estado-del-arte.md).
-   Mantener 2.5–2.6 como borradores y revisar su formulación cuando el autor
-   lo indique. Ampliar el examen de Choi y Kritzinger solo tras consultar sus
-   textos completos, si resulta pertinente para la pregunta definitiva.
+1. Ampliar el examen de Choi y Kritzinger solo tras consultar sus textos completos,
+   si resulta pertinente para la pregunta definitiva. Incorporar las decisiones
+   propias en introducción y metodología cuando se redacten esos bloques.
 2. Mantener el registro de propuestas como referencia y resolver cada detalle
    técnico solo cuando el hito correspondiente lo necesite.
 3. Antes del primer desarrollo técnico, decidir si el trazador reproducible
@@ -177,7 +203,7 @@ siguen pendientes.
   memoria.
 - No se han recopilado datos del caso ni iniciado modelos de simulación o
   experimentos. El estado del arte ya está redactado, con límites de consulta
-  identificados y revisión autoral pendiente. Las exportaciones CAD iniciales
+  identificados y refinamiento cerrado. Las exportaciones CAD iniciales
   todavía no se han validado para el caso base.
 - La sigla «P-F» heredada queda pendiente de justificar; su marcador suelto se
   ha retirado del cuerpo y de la lista de abreviaturas. La lista activa contiene

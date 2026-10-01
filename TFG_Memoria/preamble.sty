@@ -7,7 +7,7 @@
 \usepackage[utf8]{inputenc}
 \usepackage{fancyhdr}
 \usepackage{lastpage}
-\usepackage{titlesec}
+\usepackage[indentafter]{titlesec} % Sangría también en el primer párrafo tras cada título.
 \usepackage{textcase}
 \usepackage{anyfontsize}
 \usepackage{mathptmx}
@@ -21,6 +21,7 @@
 \usepackage{float}  % Permite añadir H para poder forzar posiciones de figuras.
 \usepackage{xurl}   % URLs largas de fuentes técnicas con cortes dentro del margen.
 \usepackage[nocompress]{cite} % IEEE: ordena sin convertir [1], [2], [3] en un intervalo
+\renewcommand{\citepunct}{], [} % Separa también los corchetes de las citas múltiples.
 \usepackage{etoolbox} % Para modificar el comportamiento de \appendix
 \usepackage{pdflscape}
 \usepackage{enumitem}
@@ -61,8 +62,8 @@
 
 \titleformat{\subsubsection}{\normalfont\fontsize{12pt}{12pt}\selectfont\bfseries}{\thesubsubsection.}{0.5em}{}
 
-\titlespacing*{\section}{0pt}{0pt}{12pt}	% Linea debajo
-\titlespacing*{\subsection}{0pt}{18pt}{12pt}
+\titlespacing{\section}{0pt}{0pt}{12pt}	% Linea debajo
+\titlespacing{\subsection}{0pt}{18pt}{12pt}
 
 % Pies de imagen y tabla
 \usepackage{caption}

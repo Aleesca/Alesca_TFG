@@ -88,7 +88,8 @@ hasta la evidencia, la discusión y las conclusiones.
 **Secuencia argumental acordada.** La evolución de la fabricación explica la
 cadena productiva actual; esta plantea decisiones de capacidad, distribución y
 flujo que requieren métodos de evaluación. La comparación de esos métodos
-conduce a una síntesis crítica y al posicionamiento del TFG. Los apartados
+conduce al posicionamiento del trabajo en 2.5, que relaciona el problema con la
+literatura sin desarrollar las decisiones metodológicas propias. Los apartados
 siguientes son una guía de redacción, no afirmaciones históricas ni una lista
 de tecnologías ya seleccionadas para el caso.
 
@@ -113,8 +114,8 @@ relaciones causales concretos requerirán fuentes verificadas.
 en un motor terminado y las tecnologías relevantes para cada etapa. La frontera
 general confirmada comprende el mecanizado y control de calidad de culata y
 cigüeñal, componentes comprados, montaje y ensayo final; el bloque motor queda
-excluido del alcance operativo. Las rutas y operaciones exactas dependerán del
-motor que se seleccione.
+excluido del alcance operativo. Las rutas y operaciones exactas dependerán de las
+características técnicas que se definan para el motor genérico.
 
 **Recorrido previsto.** Obtención de piezas en bruto cuando sea relevante;
 mecanizado de culata y cigüeñal; lavado, medición y controles de calidad;
@@ -157,31 +158,24 @@ decisiones que permite estudiar, datos necesarios, evidencia de validación,
 ventajas, límites y grado de madurez. Se distinguirán prácticas consolidadas
 de propuestas emergentes; la novedad por sí sola no justifica su adopción.
 
-## 2.5 Síntesis crítica de la literatura
+## 2.5 Posicionamiento del trabajo
 
-**Función narrativa.** Reunir en una comparación verificable los enfoques
-revisados y explicitar qué necesidades del caso quedan suficientemente
-cubiertas, cuáles siguen abiertas y bajo qué condiciones. Una matriz podrá
-comparar alcance productivo, capacidad y layout, transporte, calidad y
-reproceso, averías y buffers, datos, verificación y validación, indicadores y
-reproducibilidad. Solo se usarán dimensiones que resulten pertinentes para la
-pregunta finalmente acordada.
+**Función narrativa.** Explicar el encaje del trabajo con los enfoques
+revisados y los límites de la evidencia pertinentes para el problema. Puede
+mencionar el problema y el alcance en lo necesario para comprender esa
+relación, sin repetir los objetivos ni detallar herramientas, parámetros,
+protocolo, preferencias personales o cuestiones pendientes del proyecto.
 
-## 2.6 Posicionamiento del trabajo
-
-**Función narrativa.** Derivar de la síntesis qué parte del problema abordará
-este TFG, con qué combinación de enfoques y criterios de evaluación, qué
-aportación se espera y cuáles son sus límites. El posicionamiento no repetirá
-la «Estructura del documento» de la introducción ni atribuirá resultados aún
-no obtenidos.
-
-**Orientación actual.** El trabajo estudia una planta hipotética para un motor
-genérico sin marca ni modelo comercial, con mecanizado, calidad, montaje y
-ensayo; relacionará el cálculo nominal, alternativas físicamente viables de
-capacidad y layout y evaluación mediante simulación de eventos discretos. La
-resiliencia y los buffers son un foco provisional. La pregunta verificable,
-las alternativas, los indicadores definitivos y cualquier necesidad
-bibliográfica específica siguen pendientes de confirmación y evidencia.
+**Refinamiento confirmado el 2026-10-01.** El autor precisa que se conserva
+el apartado y se retiran las decisiones personales del estado del arte.
+Los objetivos y el alcance se desarrollan en introducción; las elecciones
+del caso, en metodología. Las decisiones confirmadas permanecen en sus
+documentos propietarios. Por instrucción posterior del autor se retira la
+nota de borrador y se cierra la revisión autoral pendiente. No se atribuyen
+resultados ni novedad demostrada sin evidencia.
+Los ajustes se aplicaron el 2026-10-01 conforme al
+[plan de refinamiento](../../plans/refinamiento-estado-del-arte.md). El texto
+resultante queda cerrado por instrucción expresa del autor.
 
 **Guía para empezar a redactar.** Preparar cada subsección conforme a la
 [metodología de redacción](metodologia_redaccion.md), localizar primero las
@@ -190,12 +184,16 @@ sin respaldo en [citas pendientes](citas_pendientes_redaccion.md). Las memorias
 ajenas consultadas para diseñar este esquema son ejemplos de arquitectura,
 no fuentes técnicas del capítulo.
 
-**Plan de trabajo.** La preparación, búsqueda, redacción y revisión de estos
-seis apartados se organizan en el
-[plan operativo del estado del arte](../../plans/redaccion-estado-del-arte.md).
-Los apartados 2.1–2.4 se presentarán juntos para revisión del autor. La síntesis
-crítica y el posicionamiento se redactarán con una nota visible de borrador
-sujeto a revisión futura.
+**Plan de trabajo.** El
+[plan operativo inicial](../../plans/redaccion-estado-del-arte.md) conserva la
+preparación y la entrega del capítulo. El
+[plan independiente de refinamiento](../../plans/refinamiento-estado-del-arte.md)
+recoge las observaciones aceptadas, incluida la separación de decisiones
+personales conservando 2.5, y registra los cambios aplicados y su verificación.
+Los apartados 2.1–2.5 se han releído como conjunto; el autor confirma que no
+queda revisión suya pendiente.
+La síntesis crítica ya se retiró por decisión del autor del 2026-10-01;
+la comparación de enfoques de 2.4 se conserva.
 
 # 3. Metodología
 

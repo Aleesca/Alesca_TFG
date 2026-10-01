@@ -30,6 +30,9 @@ reciente de su normativa o instrucciones adicionales para el curso aplicable.
 ## Decisiones editoriales confirmadas
 
 - El resumen de la memoria tendrá menos de 300 palabras.
+- Todos los párrafos de prosa del cuerpo tendrán sangría de primera línea de
+  0,5 cm, incluidos los primeros tras títulos. Criterio confirmado por el
+  usuario el 2026-10-01; no se atribuye a una exigencia normativa.
 - La memoria incluirá un apartado no numerado titulado «Declaración de uso de IA
   generativa», situado inmediatamente antes de la introducción y dentro de la
   misma numeración arábiga de páginas que el cuerpo. La decisión fue confirmada

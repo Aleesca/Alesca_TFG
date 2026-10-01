@@ -26,15 +26,22 @@ justificado. La exportación PDF no sustituye a la fuente.
 
 ## Tablas del estado del arte
 
-Estas tablas son síntesis bibliográficas, no resultados de ejecuciones. Su
-fuente editable es `../sections/02_estado_arte.tex`, se generan con la
-compilación canónica y llevan citas en las filas. No se asigna `FIG-xxx`,
+La tabla vigente es una síntesis bibliográfica, no un resultado de ejecuciones. Su
+fuente editable es `../sections/02_estado_arte.tex`, se genera con la
+compilación canónica y lleva citas en las filas. No se asigna `FIG-xxx`,
 reservado para diagramas explicativos.
 
 | Etiqueta | Apartado y pregunta | Procedencia y límites | Verificación |
 |---|---|---|---|
-| `tab:cadena-motorizacion` | 2.2: ¿qué recursos y consecuencias de flujo corresponden a cada etapa? | Elaboración propia a partir de fuentes técnicas; las implicaciones son inferencias de diseño, sin tiempos o equipos del caso. | Verificada en el PDF el 2026-10-01: legibilidad, filas, encabezados, índice y referencia desde el texto. |
-| `tab:comparacion-enfoques` | 2.5: ¿qué decisiones, comprobaciones y límites tienen los estudios consultados? | Cinco trabajos completos; distinción entre validación del modelo y evidencia de implantación. No mide madurez sectorial. | Verificada en el PDF el 2026-10-01: columnas, filas, encabezados y nota visible de borrador. |
+| `tab:cadena-motorizacion` | 2.2: ¿qué recursos y consecuencias de flujo corresponden a cada etapa? | Elaboración propia a partir de fuentes técnicas; siete filas de procesos documentados; las implicaciones describen capacidad y flujo como interpretación de ingeniería, sin una ruta universal ni parámetros del caso. | Fuentes recontrastadas e inspección del PDF el 2026-10-01: tabla completa en la página arábiga 7, encabezados, índice, citas y referencia desde el texto. |
+
+La tabla `tab:comparacion-enfoques` se retira junto con la síntesis crítica
+por decisión del autor del 2026-10-01; no se reubica en 2.4.
+
+El título vigente es «Procesos documentados e implicaciones para la capacidad
+y el flujo». Limpieza y control se separan por sus recursos y transferencias,
+sin añadir procesos ajenos a 2.2. El contraste por fila se conserva en
+[plan de fuentes](plan_fuentes.md).
 
 No se ha añadido un diagrama de ruta: la selección y las precedencias del caso
 siguen pendientes y un esquema podría sugerir que ya están confirmadas.

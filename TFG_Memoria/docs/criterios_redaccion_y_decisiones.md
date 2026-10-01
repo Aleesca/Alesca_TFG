@@ -20,30 +20,67 @@ justificarán con evidencia o bibliografía.
 ## Criterios específicos del estado del arte
 
 - El capítulo seguirá la arquitectura acordada en el
-  [índice detallado](indice_detallado_memoria.md) y el seguimiento del
-  [plan operativo del estado del arte](../../plans/redaccion-estado-del-arte.md).
+  [índice detallado](indice_detallado_memoria.md). El
+  [plan operativo inicial](../../plans/redaccion-estado-del-arte.md) conserva
+  la preparación y la entrega; el
+  [plan de refinamiento](../../plans/refinamiento-estado-del-arte.md) organiza
+  la aplicación de las observaciones del autor.
 - Los apartados 2.1–2.4 se redactarán con profundidad técnica proporcionada,
-  se revisarán internamente como un bloque y se presentarán juntos al autor.
+  se revisarán internamente como un bloque. La revisión autoral del
+  refinamiento está cerrada por instrucción expresa del 2026-10-01.
 - Las fuentes se consultarán y se comprobará qué afirmación respalda cada una.
   Se distinguirán los preprints de las versiones revisadas o publicadas; la
   bibliografía no verificada no se incorporará como evidencia.
-- Los apartados 2.5 y 2.6 se redactarán sin esperar a los resultados del TFG.
-  Se identificarán en el PDF como borradores sujetos a revisión futura por el
-  autor, se evitarán afirmaciones de novedad no demostradas y se distinguirán
-  decisiones confirmadas de orientaciones provisionales y cuestiones abiertas.
+- Se conserva 2.5, «Posicionamiento del trabajo», sin nota de borrador tras
+  el cierre indicado por el autor. Explicará el encaje del trabajo con los enfoques
+  revisados, sin inventariar decisiones personales ni desarrollar metodología.
+  Los apartados 2.1–2.4 se centrarán en conocimiento externo, métodos,
+  resultados ajenos y límites de la evidencia.
+- Las decisiones propias se conservarán en sus documentos propietarios y se
+  presentarán en introducción o metodología según su función. La revisión del
+  estado del arte no desarrolla esos capítulos ni modifica las decisiones.
 
 ## Seguimiento editorial del estado del arte
 
 El 2026-10-01 se redactaron los seis apartados y se revisaron internamente
 2.1–2.4 como conjunto: progresión de fabricación a evaluación, terminología,
 alcance, citas, transiciones y distinción de evidencia industrial y simulada.
-Su presentación conjunta al autor no equivale a una aprobación: el estado
-**revisado con el usuario** queda pendiente de sus observaciones.
+El autor aportó observaciones de refinamiento, que se integraron. Después
+confirmó expresamente que no quedaba revisión suya pendiente y ordenó ejecutar
+el cierre; el estado queda **revisado con el usuario**.
 
-2.5–2.6 contienen texto y la indicación visible «Borrador sujeto a revisión
-futura por el autor». Su revisión no exige esperar a resultados. Siguen abiertas
-la pregunta verificable, las alternativas, los indicadores y los umbrales de
-DEC-001 a DEC-006; el texto distingue esas cuestiones del alcance confirmado.
+El posicionamiento, ahora 2.5, conserva su texto bibliográfico. Su refinamiento
+para separar las decisiones personales se aplicó el 2026-10-01; la indicación
+visible de borrador se retiró por la posterior instrucción de cierre del autor.
+Siguen abiertas la pregunta verificable, las alternativas, los indicadores y los
+umbrales de DEC-001 a DEC-006.
+
+El autor solicita el 2026-10-01 eliminar la síntesis crítica porque no aporta
+valor adicional. Se retiran el apartado y su tabla, sin reubicarlos; el
+posicionamiento pasa de 2.6 a 2.5. La comparación de enfoques de 2.4 se conserva.
+
+En la revisión posterior del mismo día, el autor precisa que quiere conservar
+el posicionamiento y quitar las decisiones personales del estado del arte.
+Acepta las sugerencias sobre enfoque bibliográfico, naturalidad, tabla 2.1,
+siglas, explicación de 2.3.5, valoración de 2.4.1 y
+respaldo de la ley de Little. Solicita documentarlas en un plan independiente.
+El [plan de refinamiento](../../plans/refinamiento-estado-del-arte.md) recoge
+las tareas y su aceptación; su preparación no equivale a cambios aplicados ni
+a la aprobación del capítulo resultante.
+
+El autor solicita después ejecutar el plan y se aplican sus siete cambios
+el 2026-10-01. Se conserva 2.5 como posicionamiento bibliográfico, se retiran las
+anticipaciones propias de 2.1–2.4, se reformula la tabla en siete filas separando
+limpieza y control y se revisan las siglas, 2.3.5, 2.4.1 y el respaldo de Little.
+La fecha editorial de Harchol-Balter es 2023; el PDF de la autora lleva 2024,
+diferencia registrada en el plan de fuentes. Se ajusta además el separador de
+citas múltiples para producir corchetes individuales conforme al criterio IEEE
+ya confirmado. La compilación y la inspección se registran en el plan de
+refinamiento. La instrucción posterior del autor cierra la revisión pendiente
+y solicita uniformidad en la sangría de los párrafos. Se aplica una sangría de
+primera línea de 0,5 cm, también tras títulos, y se comprueba la compilación.
+Por indicación expresa del autor, esta corrección no incluye inspección del
+PDF. El desarrollo del modelo técnico aún no ha comenzado.
 
 Las limitaciones de consulta se conservan en el
 [plan de fuentes](plan_fuentes.md) y en
@@ -83,8 +120,17 @@ el [plan de organización](../../plans/organizacion-tfg-planta-motorizacion.md).
 
 - Se mantiene la clase `article` y la plantilla visual mientras cumplan los
   requisitos confirmados.
-- Los términos se introducen primero en español; los acrónimos se definen en su
-  primera aparición y se registran en el glosario.
+- Todos los párrafos de prosa del cuerpo tendrán sangría de primera línea de
+  0,5 cm, incluidos los primeros tras títulos de cualquier nivel. Es el
+  criterio confirmado por el autor el 2026-10-01; se configura globalmente
+  en `preamble.sty`.
+- En la primera aparición de cada sigla en el cuerpo se presenta el término
+  español seguido de la sigla y el nombre inglés en cursiva entre paréntesis:
+  «trabajo en curso (WIP, *work in process*)». En las menciones posteriores se
+  usa únicamente la sigla, sin reiniciar la definición en cada apartado.
+  Se conservan la lista de abreviaturas y sus enlaces a las primeras
+  apariciones. Este criterio, precisado por el autor el 2026-10-01, se ha
+  aplicado en el capítulo; WIP se introduce en 2.2.4, su primera mención.
 - Los símbolos y unidades recurrentes se incorporan a su lista al introducirlos.
 - Las referencias internas usarán etiquetas estables.
 - El estilo bibliográfico de la memoria es IEEE. Las citas se numeran por orden
@@ -93,6 +139,18 @@ el [plan de organización](../../plans/organizacion-tfg-planta-motorizacion.md).
   mantienen en `refs.bib` y se generan con `IEEEtran`; los tipos documentales y
   sus patrones se consultan en el
   [extracto operativo de la guía IEEE](../../.agents/skills/redactar-latex-academico/references/patrones-referencias-ieee.md).
+- En el estado del arte, las citas mostrarán únicamente el número de
+  referencia entre corchetes, sin añadir secciones, capítulos o páginas.
+  Criterio indicado por el autor el 2026-10-01; los localizadores consultados
+  se conservan en el plan de fuentes.
+- Al mencionar autores en el texto, se usará el apellido para un autor, los
+  dos apellidos unidos por «y» para dos autores y el primer apellido seguido
+  de *et al.* para tres o más. Se mantiene la cita numérica correspondiente.
+  Esta convención, ya recogida en los patrones IEEE del repositorio, se aplica
+  uniformemente tras la observación del autor del 2026-10-01. El
+  [manual IEEE, apartado «Citing References»](https://rincon-mora.gatech.edu/research/ieee_style.pdf)
+  respalda la abreviación; la cursiva sigue el criterio español para
+  [abreviaturas de latinismos de FundéuRAE](https://www.fundeu.es/consulta/abreviaturas-en-cursiva/).
 - Los fragmentos de código se limitarán a los que expliquen una decisión técnica
   relevante; el detalle reproducible se desplazará a los anejos.
 - El anejo de código es obligatorio en la entrega final. Los listados se
