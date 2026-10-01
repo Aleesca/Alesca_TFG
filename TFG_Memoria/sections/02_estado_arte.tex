@@ -25,6 +25,21 @@ planta de motores reside en la coordinación entre operaciones y suministro:
 el flujo pasó a condicionar tanto la asignación de tareas como la distribución
 de los recursos.
 
+La \figref{fig:fabricacion-motores-highland-park} muestra el departamento de
+montaje de motores de Highland Park en 1913. Se observan componentes y
+conjuntos de motor dispuestos sobre bancos de trabajo; la fotografía documenta
+la fabricación del propio motor, antes de su incorporación al
+vehículo~\cite{henryFord1913EngineDepartment}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=12cm]{Figuras/FIG-009-motores-highland-park-1913.jpg}
+  \caption[Departamento de montaje de motores de Highland Park, 1913]{Departamento
+de montaje de motores de la fábrica de Highland Park, 1913. Fuente: imagen adaptada de \cite{henryFord1913EngineDepartment},
+\href{https://creativecommons.org/licenses/by-nc-sa/2.0/}{CC BY-NC-SA 2.0}.}
+  \label{fig:fabricacion-motores-highland-park}
+\end{figure}
+
 La línea de montaje necesitaba un suministro compatible de componentes.
 Koren y Shpitalni relacionan la producción en masa de motores y transmisiones
 con las líneas dedicadas de mecanizado: estaciones especializadas, automatización
@@ -35,6 +50,8 @@ limitaba la adaptación a cambios de producto o de volumen. Por ello, la
 capacidad de una instalación no puede interpretarse únicamente como el número
 de máquinas: también depende de la compatibilidad entre operaciones, conexiones
 y producto previsto.
+
+\FloatBarrier
 
 \subsubsection{Control numérico, flexibilidad y reconfiguración}
 
@@ -59,12 +76,26 @@ fallo afecte a varios recursos~\cite{koren2010reconfigurable}. Por tanto,
 añadir rutas alternativas puede mejorar la continuidad del mecanizado, pero
 también requiere evaluar la disponibilidad del transporte que las hace posibles.
 
+La \figref{fig:configuraciones-conexiones} compara dos configuraciones con
+igual disposición de máquinas y distintas conexiones entre etapas. Las rutas
+adicionales requieren medios de manutención que permitan esas transferencias.
+
+\begin{figure}[htbp]
+  \centering
+  \input{Figuras/diagramas/FIG-001.tex}
+  \caption[Configuraciones con líneas independientes y conexiones cruzadas]{Configuraciones de máquinas con líneas paralelas independientes y conexiones
+cruzadas. Adaptado de~\cite{koren2010reconfigurable}; esquema topológico sin escala.}
+  \label{fig:configuraciones-conexiones}
+\end{figure}
+
 Esta evolución conduce desde el flujo
 especializado hacia configuraciones capaces de adaptar recursos y controlar
 calidad durante el proceso. Persiste una cuestión común: las prestaciones de
 una estación aislada no determinan el comportamiento de toda la planta.
 La cadena tecnológica del \apartadoref{subsec:tecnologias-fabricacion-motores}
 permite concretar dónde aparecen esas interdependencias.
+
+\FloatBarrier
 
 \subsection{Tecnologías actuales de fabricación y montaje de motores}
 \label{subsec:tecnologias-fabricacion-motores}
@@ -98,6 +129,20 @@ la culata en un único tiempo podría ocultar un recurso limitante o un control
 que genere retornos. La selección del nivel de detalle dependerá de las
 decisiones que el modelo deba evaluar.
 
+La \figref{fig:zonas-mecanizado-culata} compara las caras superior e inferior
+de una culata ilustrativa y localiza características que requieren operaciones
+diferenciadas. Las vistas exteriores no muestran la geometría interna de las
+guías ni el trazado completo de los conductos.
+
+\begin{figure}[htbp]
+  \centering
+  \input{Figuras/diagramas/FIG-002.tex}
+  \caption[Zonas de mecanizado de una culata]{Caras superior e inferior y zonas de mecanizado de una culata
+ilustrativa. Fotografía de producto Enginetech distribuida por
+CARiD~\cite{enginetechEHF121Image}; separación de vistas y anotaciones de elaboración propia.}
+  \label{fig:zonas-mecanizado-culata}
+\end{figure}
+
 El amarre y la orientación de la pieza también restringen cómo se agrupan
 tareas. El ejemplo de diseño de Koren y Shpitalni separa operaciones según las
 caras que requieren distintas puestas y muestra que configuraciones con el
@@ -105,6 +150,8 @@ mismo número total de máquinas pueden presentar diferentes cuellos de
 botella~\cite{koren2010reconfigurable}. La posibilidad de programar varias
 operaciones en un centro de mecanizado no permite ignorar las precedencias,
 las sujeciones o las tareas de carga y descarga.
+
+\FloatBarrier
 
 \subsubsection{Mecanizado, acabado y medición del cigüeñal}
 
@@ -135,6 +182,21 @@ finales~\cite{marpossM110}. Un control integrado puede compartir el tiempo
 del proceso, mientras que una estación independiente añade carga y
 transferencias. Esa diferencia deberá reflejarse al estimar capacidad; no toda
 medición implica automáticamente una cola separada.
+
+La \figref{fig:mecanizado-medicion-ciguenal} relaciona los apoyos y las
+muñequillas con un ejemplo de medición integrada durante el rectificado. La
+fotografía del segundo panel muestra el cabezal en contacto con la pieza.
+
+\begin{figure}[H]
+  \centering
+  \input{Figuras/diagramas/FIG-003.tex}
+  \caption[Mecanizado y medición del cigüeñal]{Mecanizado y medición de un cigüeñal: (a) zonas del componente; (b) medición
+durante rectificado. Imágenes de Sandvik Coromant~\cite{sandvikCrankshafts}
+y Marposs~\cite{marposs2005fenar}; anotaciones de elaboración propia.}
+  \label{fig:mecanizado-medicion-ciguenal}
+\end{figure}
+
+\FloatBarrier
 
 \subsubsection{Limpieza, calidad y trazabilidad}
 
@@ -188,51 +250,45 @@ de fabricación.
 \small
 \setlength{\tabcolsep}{4pt}
 \renewcommand{\arraystretch}{1.15}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.17\textwidth}|>{\raggedright\arraybackslash}p{0.37\textwidth}|>{\raggedright\arraybackslash}p{0.38\textwidth}|}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.17\textwidth}>{\raggedright\arraybackslash}p{0.37\textwidth}>{\raggedright\arraybackslash}p{0.38\textwidth}}
 \caption{Procesos documentados e implicaciones para la capacidad y el flujo. Elaboración
 propia a partir de las fuentes citadas.}\label{tab:cadena-motorizacion}\\
-\hline
+\toprule
 \textbf{Etapa} & \textbf{Transformación y recursos documentados} &
 \textbf{Implicaciones para la capacidad y el flujo} \\
-\hline
+\toprule
 \endfirsthead
-\hline
+\toprule
 \textbf{Etapa} & \textbf{Transformación y recursos documentados} &
 \textbf{Implicaciones para la capacidad y el flujo} \\
-\hline
+\toprule
 \endhead
 Preformas & Entrada de culatas fundidas y cigüeñales forjados en las soluciones
 consultadas~\cite{sandvikCylinderHead,thyssenkruppComponents}. & El estado de
 suministro determina las transformaciones posteriores y la dependencia del
 abastecimiento externo. \\
-\hline
 Culata & Fresado, taladrado y roscado; características críticas en plano,
 asientos y guías~\cite{sandvikCylinderHead}. & La compatibilidad de operaciones
 y puestas condiciona su agrupación; la carga de cada recurso puede limitar el
 ritmo. \\
-\hline
 Cigüeñal & Mecanizado de apoyos y muñequillas, conductos de aceite, acabado y
 medición~\cite{sandvik2014crankshaft,marpossFenar}. & El amarre y la manipulación
 añaden ocupación al recurso; la medición durante el rectificado comparte el
 ciclo de la máquina. \\
-\hline
 Limpieza & Lavado, filtración y secado en un sistema de transferencia
 ~\cite{ecocleanEcoCtrans}. & Las posiciones y los ciclos de limpieza consumen
 capacidad y condicionan la liberación de piezas. \\
-\hline
 Control de calidad & Inspección dimensional, geométrica y no destructiva;
 estanqueidad y registros de defectos y reparación
 ~\cite{marpossM110,sciemetric2018engine}. & La inspección independiente añade
 carga y transferencias; el destino de las piezas no conformes altera el flujo. \\
-\hline
 Montaje & Incorporación y comprobación de componentes y subconjuntos
 ~\cite{sciemetric2018engine}. & La disponibilidad simultánea de componentes y
 subconjuntos condiciona el inicio y la continuidad del montaje. \\
-\hline
 Ensayo final & Comprobaciones en frío y en caliente
 ~\cite{sciemetric2018engine}. & La cobertura y la duración de las pruebas
 determinan la carga de ensayo; la reparación requiere recursos adicionales. \\
-\hline
+\bottomrule
 \end{longtable}
 \endgroup
 
@@ -309,6 +365,20 @@ complementan ese cálculo con simulación~\cite{papa2026logistics}. El estudio
 ilustra por qué el tiempo de suministro depende de algo más que de la
 distancia recorrida.
 
+La \figref{fig:recorrido-transferencia} distingue la distancia geométrica,
+el recorrido factible y los componentes del tiempo de transferencia. El
+segmento recto atraviesa un obstáculo; solo el trayecto permitido corresponde
+a $d_{ij}$ en la ecuación~\eqref{eq:tiempo-transferencia}.
+
+\begin{figure}[htbp]
+  \centering
+  \input{Figuras/diagramas/FIG-004.tex}
+  \caption[Recorrido factible y tiempo de transferencia]{Recorrido factible y componentes del tiempo de transferencia. Fuente:
+Elaboración propia a partir de~\cite{miller2000manufacturing,papa2026logistics},
+sin escala espacial ni temporal.}
+  \label{fig:recorrido-transferencia}
+\end{figure}
+
 Las alternativas pueden organizar recursos por secuencia de producto,
 agrupar operaciones o permitir recorridos entre etapas con máquinas paralelas.
 La elección afecta a la carga, al espacio y a los recursos compartidos.
@@ -317,6 +387,8 @@ pero exigen una manutención más compleja~\cite{koren2010reconfigurable}.
 La viabilidad física debe comprobararse antes de comparar prestaciones: una
 alternativa con trayectos más cortos no resulta admisible si sus equipos,
 almacenamientos o accesos no caben en la superficie prevista.
+
+\FloatBarrier
 
 \subsubsection{Buffers, variabilidad y disponibilidad}
 
@@ -328,6 +400,20 @@ variables distintas: disponer de posiciones libres no aporta piezas a una
 etapa que se ha quedado sin suministro. La utilidad de un buffer depende de su
 posición, de las reglas de transferencia y del comportamiento de las etapas
 vecinas.
+
+La \figref{fig:estados-buffer} compara transferencia posible, bloqueo y
+falta de material en una línea elemental. Se adopta, solo para este ejemplo,
+bloqueo después de servicio: la pieza terminada retiene la estación anterior
+hasta que puede transferirse al buffer.
+
+\begin{figure}[htbp]
+  \centering
+  \input{Figuras/diagramas/FIG-005.tex}
+  \caption[Buffer, bloqueo y falta de material]{Estados de una línea con buffer finito: transferencia posible, bloqueo
+después de servicio y falta de material. Ejemplo conceptual de elaboración
+propia a partir de~\cite{miller2000manufacturing}; capacidad ilustrativa.}
+  \label{fig:estados-buffer}
+\end{figure}
 
 El WIP incluye unidades que esperan, se procesan o se transportan dentro de
 la frontera analizada. La ley de Little relaciona el número medio de unidades
@@ -377,6 +463,8 @@ misma distribución a fenómenos distintos sin evidencia. Asimismo, recuperar
 el ritmo tras una parada y absorber la cola acumulada son respuestas diferentes:
 la primera no implica automáticamente que haya desaparecido el atraso.
 
+\FloatBarrier
+
 \subsubsection{Representación mediante eventos discretos}
 
 La simulación de eventos discretos (\hypertarget{primera:DES}{DES},
@@ -396,6 +484,23 @@ requiere una media ponderada por tiempo, mientras que el tiempo de permanencia
 se registra por entidad: son estadísticas diferentes~\cite{white2009simulation}.
 Una animación puede facilitar la revisión de recorridos, pero no sustituye las
 trazas ni los balances que comprueban la lógica.
+
+La \figref{fig:eventos-estado-des} muestra la actualización del estado con
+dos piezas y un recurso. La espera de B se registra por entidad; el área bajo
+la ocupación de la cola aporta tiempo acumulado de espera. El recurso permanece
+ocupado desde $t_0$ hasta $t_3$, mientras la cola solo está ocupada entre
+$t_1$ y $t_2$.
+
+\begin{figure}[htbp]
+  \centering
+  \input{Figuras/diagramas/FIG-006.tex}
+  \caption[Eventos, estado y estadísticas en DES]{Eventos y evolución de una cola en un ejemplo didáctico con dos piezas y
+un recurso. Elaboración propia a partir de~\cite{white2009simulation};
+tiempos simbólicos, sin parámetros del caso.}
+  \label{fig:eventos-estado-des}
+\end{figure}
+
+\FloatBarrier
 
 \subsubsection{Verificación, validación y análisis de salidas}
 
@@ -422,6 +527,19 @@ observados pertinentes, se limita el respaldo empírico de las respuestas;
 los balances y las pruebas de lógica no resuelven esa carencia. La documentación
 debe identificar qué se comprobó, contra qué referencia y bajo qué condiciones
 ~\cite{sargent2013verification}.
+
+La \figref{fig:verificacion-validacion} sitúa esas comprobaciones respecto
+al problema, las representaciones y los datos. Las relaciones de construcción
+y experimentación se distinguen de las comprobaciones de adecuación.
+
+\begin{figure}[htbp]
+  \centering
+  \input{Figuras/diagramas/FIG-007.tex}
+  \caption[Relaciones de verificación y validación]{Relaciones de verificación y validación en el desarrollo de un modelo.
+Adaptado de~\cite{sargent2013verification}; el propósito y el dominio
+delimitan el alcance de las comprobaciones.}
+  \label{fig:verificacion-validacion}
+\end{figure}
 
 El análisis de salidas aborda otra cuestión: cuánto varían los indicadores
 entre ejecuciones y con qué incertidumbre se estima su media. Una lógica
@@ -460,6 +578,8 @@ automáticamente la incertidumbre de sus parámetros ni garantiza cumplimiento
 en cada jornada. Al comparar alternativas, Law propone analizar diferencias
 entre respuestas emparejadas y controlar la simultaneidad cuando se realizan
 varias comparaciones~\cite{law2023experiments}.
+
+\FloatBarrier
 
 \subsection{Enfoques actuales para el diseño y simulación de plantas}
 \label{subsec:enfoques-actuales-plantas}
@@ -530,6 +650,22 @@ Encontrar la mejor alternativa ensayada no equivale a demostrar optimalidad
 global. Una comparación limitada a un conjunto explícito de configuraciones
 solo permite establecer preferencias dentro de ese conjunto y bajo las
 condiciones evaluadas.
+
+La \figref{fig:busqueda-evaluacion-configuraciones} resume las funciones de
+generación y evaluación de candidatos presentes en estos enfoques. Es una
+síntesis conceptual: no atribuye a todos los estudios un mismo algoritmo ni
+un orden operativo idéntico.
+
+\begin{figure}[htbp]
+  \centering
+  \input{Figuras/diagramas/FIG-008.tex}
+  \caption[Búsqueda y evaluación de configuraciones]{Funciones de búsqueda y evaluación de configuraciones. Síntesis conceptual
+de elaboración propia a partir de~\cite{elahmadi2022flow,urnauer2019buffers};
+no representa un algoritmo común ni acredita optimalidad global.}
+  \label{fig:busqueda-evaluacion-configuraciones}
+\end{figure}
+
+\FloatBarrier
 
 \subsubsection{Integración del cálculo de cargas con la intralogística}
 

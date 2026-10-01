@@ -17,6 +17,33 @@
 \usepackage[spanish,provide=*]{babel}
 \addto\captionsspanish{\renewcommand{\tablename}{Tabla}}
 \usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,patterns,positioning,shapes.geometric}
+\usepackage{placeins} % Mantiene cada figura dentro de su apartado explicativo.
+% Tres tonos suaves para nodos; todas las flechas son negras.
+% Las formas, los rótulos y los tipos de línea conservan el significado.
+\definecolor{tfgIndigo}{HTML}{5368A3}
+\definecolor{tfgMalva}{HTML}{8A6FA5}
+\definecolor{tfgCoral}{HTML}{C47F69}
+\tikzset{
+  tfg/base/.style={draw=tfgIndigo, fill=tfgIndigo!12, text=black, align=center,
+    line width=0.7pt, inner sep=5pt, minimum height=0.8cm},
+  tfg/caja/.style={tfg/base, rectangle, rounded corners=3pt},
+  tfg/recurso/.style={tfg/base, rectangle},
+  tfg/sistema/.style={tfg/base, ellipse},
+  tfg/datos/.style={tfg/base, trapezium, trapezium left angle=75,
+    trapezium right angle=105, draw=tfgMalva, fill=tfgMalva!12},
+  tfg/decision/.style={tfg/base, diamond, aspect=2,
+    draw=tfgCoral, fill=tfgCoral!12, inner sep=2pt},
+  tfg/espera/.style={tfg/base, ellipse, draw=tfgCoral, fill=tfgCoral!12},
+  tfg/flecha/.style={-{Latex[length=2.2mm]}, draw=black, line width=0.7pt},
+  tfg/comprobacion/.style={{Latex[length=2mm]}-{Latex[length=2mm]}, dashed,
+    draw=black, line width=0.7pt},
+  tfg/rotulo/.style={align=center, fill=white, inner sep=2pt},
+  tfg/numero/.style={circle, draw=tfgIndigo, fill=tfgIndigo!12, text=black,
+    font=\small\bfseries, inner sep=1pt, minimum size=5mm},
+  tfg/anotacion/.style={tfg/flecha}
+}
 \usepackage{tocloft}
 \usepackage{float}  % Permite añadir H para poder forzar posiciones de figuras.
 \usepackage{xurl}   % URLs largas de fuentes técnicas con cortes dentro del margen.
@@ -30,6 +57,7 @@
 \usepackage{tabularx}
 \usepackage{tabularray}
 \usepackage{longtable}
+\usepackage{booktabs}
 \usepackage{listings}
 \usepackage[all]{nowidow} % Control automático de líneas viudas y huérfanas
 
