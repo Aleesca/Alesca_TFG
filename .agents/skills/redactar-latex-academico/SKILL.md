@@ -40,6 +40,7 @@ Al integrar una verbalizacion:
 
 - Escribir con registro academico claro, preciso y sobrio, respetando el idioma del documento.
 - Mantener una linea argumental explicita: motivacion, metodo, evidencia, interpretacion y limites.
+- Desarrollar cada idea en parrafos conectados: explicar las relaciones tecnicas que el lector necesita comprender e integrar las cautelas junto a la afirmacion que delimitan. Una precision rigurosa puede perder claridad si queda como advertencia aislada; revisar su funcion antes de unirla, moverla o condensarla. La [guia](references/guia-redaccion.md#continuidad-de-la-exposicion) concreta esta lectura sin imponer palabras prohibidas ni longitudes fijas.
 - Separar hechos, decisiones metodologicas, resultados e interpretaciones.
 - Definir conceptos, simbolos, siglas y unidades antes de depender de ellos.
 - Declarar hipotesis, alcance y limitaciones cerca del contenido al que afectan.
@@ -81,7 +82,7 @@ Al integrar una verbalizacion:
 3. Compilar el documento con la herramienta establecida por el proyecto y resolver errores o avisos relevantes.
 4. Inspeccionar visualmente el resultado cuando cambien ecuaciones, tablas, figuras o maquetacion.
 5. Revisar el diff para evitar cambios narrativos o de formato no solicitados.
-6. Al cerrar una subseccion, seccion o capitulo, revisar coherencia global, ubicacion de ideas, nivel tecnico, necesidad de figuras y citas pendientes.
+6. Al cerrar una subseccion, seccion o capitulo, releer la continuidad y claridad del bloque completo, ademas de revisar coherencia global, ubicacion de ideas, nivel tecnico, necesidad de figuras y citas pendientes. Comprobar que tabla, pies y notas de figuras complementan la prosa y conservan los limites pertinentes sin advertencias redundantes.
 
 ## Cierre con el usuario
 
