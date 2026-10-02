@@ -57,7 +57,12 @@ sus dependencias lo requieran. No cargar todos los registros editoriales por
 defecto.
 
 - Para redactar o revisar: índice detallado, metodología de redacción y
-  criterios editoriales.
+  criterios editoriales, incluida la
+  [voz gramatical y persona](docs/criterios_redaccion_y_decisiones.md#voz-gramatical-y-persona-de-la-memoria).
+  Consultar la [matriz de tono](../.agents/skills/redactar-latex-academico/SKILL.md#1-matriz-de-tono-y-registro)
+  de la skill y los [patrones y ejemplos](../.agents/skills/redactar-latex-academico/references/guia-redaccion.md#patrones-de-redaccion-del-corpus)
+  de su guía. Los bloques de las directrices se mantienen en esos destinos
+  propietarios.
 - Para una afirmación externa: `plan_fuentes.md` y
   `citas_pendientes_redaccion.md`; no añadir una cita sin verificar la fuente.
 - Para crear o revisar citas y entradas de `refs.bib`: aplicar el estilo IEEE y

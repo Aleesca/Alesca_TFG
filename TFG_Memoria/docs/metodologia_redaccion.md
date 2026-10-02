@@ -23,7 +23,8 @@ breve con:
 
 1. **Recoger criterio autoral.** Identificar decisiones, motivos, alternativas y
    límites expresados por el usuario; las observaciones externas se incorporan
-   cuando este las adopte.
+   cuando este las adopte. Elegir la persona según la función del apartado
+   conforme al [criterio de voz gramatical](criterios_redaccion_y_decisiones.md#voz-gramatical-y-persona-de-la-memoria).
 2. **Contrastar el repositorio.** Revisar specs, implementación, pruebas, datos y
    resultados aplicables.
 3. **Cubrir fuentes.** Consultar el plan de fuentes y registrar las afirmaciones
@@ -34,6 +35,9 @@ breve con:
    antecedentes, decisiones propias, método, evidencia e interpretación.
    Integrar las condiciones y limitaciones donde explican el alcance de cada
    afirmación, conforme al [criterio de continuidad y claridad](criterios_redaccion_y_decisiones.md#continuidad-y-claridad-de-la-exposición).
+   Aplicar la [matriz de tono de la skill](../../.agents/skills/redactar-latex-academico/SKILL.md#1-matriz-de-tono-y-registro)
+   y consultar los [patrones y ejemplos de la guía](../../.agents/skills/redactar-latex-academico/references/guia-redaccion.md#patrones-de-redaccion-del-corpus)
+   para desarrollar las relaciones técnicas y las transiciones.
 6. **Cerrar localmente.** Revisar terminología, unidades, citas, referencias,
    transiciones y coherencia con los apartados vecinos.
 7. **Compilar e inspeccionar.** Resolver errores y revisar visualmente el PDF.
@@ -52,6 +56,9 @@ aislados o precisiones repetidas, unirlos, reordenarlos o condensarlos sin perde
 hechos, condiciones de aplicación ni respaldo. Revisar también las llamadas,
 la tabla, los pies y las notas de figuras para que cada elemento cumpla su
 función sin duplicar innecesariamente la prosa.
+
+En esa lectura se revisarán también el tono, la persona y el ritmo conforme
+a los [destinos propietarios de las directrices](criterios_redaccion_y_decisiones.md#destinos-de-las-directrices-integradas).
 
 ## Referencias cruzadas
 

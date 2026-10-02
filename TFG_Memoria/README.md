@@ -80,6 +80,14 @@ El ciclo obligatorio es:
 El procedimiento detallado está en
 [`docs/metodologia_redaccion.md`](docs/metodologia_redaccion.md).
 
+Las directrices de redacción se consultan en sus destinos propietarios:
+la [skill académica](../.agents/skills/redactar-latex-academico/SKILL.md#1-matriz-de-tono-y-registro)
+conserva la matriz de tono; la
+[guía de redacción](../.agents/skills/redactar-latex-academico/references/guia-redaccion.md#patrones-de-redaccion-del-corpus),
+la densidad, los conectores, el ritmo, los giros y los ejemplos; y el
+[registro editorial](docs/criterios_redaccion_y_decisiones.md#voz-gramatical-y-persona-de-la-memoria),
+la voz gramatical y el mapa completo de distribución.
+
 La secuencia y el seguimiento de los seis apartados del estado del arte están
 en el [plan operativo de redacción](../plans/redaccion-estado-del-arte.md).
 

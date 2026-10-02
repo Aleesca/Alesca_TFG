@@ -23,6 +23,22 @@ description: Redactar, revisar y editar documentos academicos o tecnicos escrito
 5. Cuando el trabajo incorpore o revise citas, bibliografia o `refs.bib`, leer
    [patrones-referencias-ieee.md](references/patrones-referencias-ieee.md).
 
+## **1\. Matriz de Tono y Registro**
+
+El análisis del corpus revela una voz académica pragmática, orientada a la ingeniería aplicada, donde conviven el rigor metodológico formal y giros propios del proceso de investigación y modelado técnico.
+
+### **Tono predominante**
+
+* **Analítico-evaluativo y funcional:** La redacción prioriza justificar decisiones de diseño mediante balances de compromiso (*trade-offs* aerodinámicos, estructurales o computacionales). No se limita a describir; evalúa continuamente la validez de los resultados frente a la teoría física previa o a las restricciones de cálculo.  
+* **Pragmático y transparente ante la limitación:** A diferencia de la literatura científica consolidada, en este corpus estudiantil los autores reconocen abiertamente las limitaciones computacionales, los fallos de convergencia de los mallados o las hipótesis simplificadoras impuestas por falta de tiempo o hardware.  
+* **Didáctico-argumentativo:** Abundan las explicaciones que buscan guiar activamente al tribunal o lector a través del razonamiento físico y la formulación matemática subyacente.
+
+El desarrollo sobre densidad, conectores, ritmo, giros y ejemplos se mantiene
+en los [patrones de redaccion de la guia](references/guia-redaccion.md#patrones-de-redaccion-del-corpus).
+Para la memoria del TFG, consultar la
+[voz gramatical y persona](../../../TFG_Memoria/docs/criterios_redaccion_y_decisiones.md#voz-gramatical-y-persona-de-la-memoria)
+en su registro editorial propietario.
+
 ## Gestionar verbalizaciones
 
 Salvo que el usuario indique lo contrario, interpretar cada verbalizacion como una revision autoral apoyada en un borrador o estructura previa. Usar esa version como base de contraste, pero dar prioridad a las decisiones, correcciones y preferencias expresadas por el usuario.

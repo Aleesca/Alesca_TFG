@@ -53,6 +53,35 @@ Dos ejemplos de la revisión explican el criterio:
 Estos ejemplos orientan la revisión contextual; no establecen sustituciones
 automáticas ni una regla general de palabras prohibidas.
 
+## Voz gramatical y persona de la memoria
+
+La integración de las directrices, solicitada por el autor el 2026-10-02,
+incorpora el siguiente bloque literal al registro editorial propietario.
+
+### **Voz gramatical y persona**
+
+La voz no es uniforme; oscila de forma deliberada según la sección del trabajo y el autor:
+
+* **Impersonal con pasiva refleja ("se" \+ 3.ª persona) (\~65%):** Es la forma hegemónica en la exposición teórica, descripción de metodologías y planteamiento de ecuaciones (*"se analiza"*, *"se implementa"*, *"se procede a la discretización"*, *"se definen las condiciones de contorno"*).  
+* **Plural de modestia / Primera persona del plural (\~30%):** Aparece de forma recurrente al relatar la toma de decisiones, la interpretación de gráficos y las hipótesis de cálculo (*"hemos considerado"*, *"analizaremos"*, *"podemos observar"*, *"optamos por seleccionar"*, *"nuestro caso de estudio"*). Genera una sensación de recorrido conjunto con el lector.  
+* **Primera persona del singular (\~5%):** Rara en el cuerpo técnico estándar, pero irrumpe con fuerza en declaraciones metodológicas específicas, introducciones personales, justificaciones de interés vocacional o memorias de uso de herramientas (*"elevas mi interés"*, *"puedo redefinir"*, *"declaro de forma explícita"*, *"tomé la decisión"*).
+
+### Destinos de las directrices integradas
+
+El contenido de `directrices_redaccion.md` se distribuye entre los siguientes
+documentos propietarios. Cada bloque conserva su redacción original en un
+único destino; la metodología y las instrucciones de consulta remiten a ellos.
+
+| Bloque original | Destino propietario |
+|---|---|
+| 1. Matriz de Tono y Registro: presentación y tono predominante. | [Skill académica](../../.agents/skills/redactar-latex-academico/SKILL.md#1-matriz-de-tono-y-registro). |
+| 1. Voz gramatical y persona. | [Este registro editorial](#voz-gramatical-y-persona-de-la-memoria). |
+| 1. Nivel de densidad léxica y complejidad oracional. | [Guía de redacción](../../.agents/skills/redactar-latex-academico/references/guia-redaccion.md#nivel-de-densidad-léxica-y-complejidad-oracional). |
+| 2. Repertorio de Conectores y Marcadores del Discurso (Fieles al texto). | [Guía de redacción](../../.agents/skills/redactar-latex-academico/references/guia-redaccion.md#2-repertorio-de-conectores-y-marcadores-del-discurso-fieles-al-texto). |
+| 3. Ritmo, Sintaxis y Métricas de "Humanización". | [Guía de redacción](../../.agents/skills/redactar-latex-academico/references/guia-redaccion.md#3-ritmo-sintaxis-y-métricas-de-humanización). |
+| 4. Patrones Transversales y Muletillas Académicas. | [Guía de redacción](../../.agents/skills/redactar-latex-academico/references/guia-redaccion.md#4-patrones-transversales-y-muletillas-académicas). |
+| 5. Ejemplos Representativos (Citas Textuales), incluidos los cuatro ejemplos y sus explicaciones. | [Guía de redacción](../../.agents/skills/redactar-latex-academico/references/guia-redaccion.md#5-ejemplos-representativos-citas-textuales). |
+
 ## Separación de contenidos
 
 - Los conocimientos externos y alternativas de la literatura pertenecen al

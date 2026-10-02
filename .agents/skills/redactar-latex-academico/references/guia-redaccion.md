@@ -56,6 +56,138 @@ recurso; la prosa desarrolla las relaciones. Revisar sus funciones en conjunto
 antes de repetir una cautela. Este criterio exige juicio contextual, no una
 lista de palabras prohibidas ni una longitud uniforme de frases o parrafos.
 
+## Patrones de redaccion del corpus
+
+Los bloques siguientes conservan literalmente el desarrollo y los ejemplos
+aportados por el autor en las directrices de redacción. La
+[matriz de tono](../SKILL.md#1-matriz-de-tono-y-registro) se mantiene en la
+skill y la [voz gramatical de la memoria](../../../../TFG_Memoria/docs/criterios_redaccion_y_decisiones.md#voz-gramatical-y-persona-de-la-memoria)
+en su registro editorial.
+
+### **Nivel de densidad léxica y complejidad oracional**
+
+* **Predominio de la hipotaxis (subordinación encadenada):** Oraciones complejas de entre 30 y 55 palabras que enlazan causas, condiciones y consecuencias mediante gerundios de modo y proposiciones causales/consecutivas (*"Al considerar un ala de sección finita, la diferencia de presión entre el intradós y extradós provoca que el flujo tienda a curvarse en la punta, induciendo torbellinos que aumentan la resistencia inducida..."*).  
+* **Nominalización técnica densa:** Frecuente conversión de verbos en sustantivos para condensar procesos (*"discretización espacial"*, *"invarianza temporal"*, *"recorte de inclinación"*, *"convergencia de los residuos"*).  
+* **Incisiones aclaratorias recurrentes:** Alto volumen de aclaraciones parentéticas y aposiciones explicativas intercaladas entre comas, introducidas para matizar restricciones o equivalencias de notación física.
+
+## **2\. Repertorio de Conectores y Marcadores del Discurso (Fieles al texto)**
+
+Los textos analizados presentan un repertorio específico de enlaces que vertebran la argumentación técnica.
+
+### **De transición y avance**
+
+* *"Partiendo de esta premisa..."* / *"Bajo esta premisa..."*  
+* *"Al hilo de lo anterior..."* / *"En consonancia con lo anterior..."*  
+* *"En este contexto,"* / *"En este panorama,"*  
+* *"A partir de este preámbulo que constituye el punto de partida..."*  
+* *"Una vez completado este proceso, el siguiente paso es..."*  
+* *"Seguidamente se procede a..."*  
+* *"De este modo,"* / *"De esta forma,", "De manera que,"*  
+* *"Con todo esto que se ha obtenido..."*
+
+### **De contraste o matización**
+
+* *"Si bien es cierto que \[X\], \[Y\]"* / *"Si bien \[X\], no obstante \[Y\]"*  
+* *"No obstante,"* (marcador de matización predominante en todo el corpus).  
+* *"En contrapartida,"* / *"Por contrapartida,"*  
+* *"Por el contrario,"*  
+* *"A pesar de ello,"* / *"Pese a que..."*  
+* *"A diferencia de lo observado en..."*  
+* *"Sin embargo, esta ganancia no es suficiente para..."*
+
+### **De ejemplificación e ilustración**
+
+* *"Sirva como ejemplo, que en el caso de..."*  
+* *"Tal y como se puede apreciar en la Figura X..."* / *"Tal como se observa en..."*  
+* *"A modo de visualización,"* / *"A modo de ilustración,"*  
+* *"Un ejemplo típico de esta clasificación es..."*  
+* *"Concretamente,"* / *"En particular,"*  
+* *"(e.g., ...)"* (abreviatura latina empleada recurrentemente como inciso técnico).
+
+### **De conclusión o recapitulación**
+
+* *"Todo ello permite concluir que..."* / *"Todo ello conduce a..."*  
+* *"A raíz de esto podemos concluir que..."*  
+* *"En síntesis,"*  
+* *"Como conclusión,"*  
+* *"En resumen,"*  
+* *"Finalmente, podemos asegurar que..."*
+
+### **Marcadores de posicionamiento del autor (epistémicos y de evidencia)**
+
+* *"Resulta evidente que..."*  
+* *"Cabe destacar que..."* / *"Cabe mencionar que..."* / *"Cabe añadir que..."*  
+* *"Es preciso recordar / recalcar que..."*  
+* *"Es importante hacer notar al lector que..."*  
+* *"La Tabla X no deja lugar a dudas / no deja lugar a evidencias..."*  
+* *"Se puede afirmar sin lugar a dudas que..."*  
+* *"Como es lógico esperar,"*
+
+## **3\. Ritmo, Sintaxis y Métricas de "Humanización"**
+
+La autenticidad del estilo de los TFG radica en la variabilidad métrica y en las imperfecciones sintácticas propias de un redactor técnico humano.
+
+### **Estructura y alternancia de oraciones**
+
+* **Ritmo sístole-diástole (periodo largo vs. sentencia corta):** Tras un párrafo de tres o cuatro líneas con subordinadas encadenadas donde se describe una formulación matemática o un fenómeno físico, los autores recurren habitualmente a una frase breve y categórica para fijar la idea central.*Ejemplo de patrón:* "Al aumentar la frecuencia de muestreo se amplía la banda de guarda, por lo que los requerimientos del filtro antialiasing se reducen drásticamente. De esta manera, el filtrado analógico resulta prescindible. Esto no siempre es viable."  
+* **Construcción causal en cascada:** Uso frecuente de encadenamientos causales del tipo: *\[Hecho físico/técnico\]* \$\\rightarrow\$ *lo que provoca \[Consecuencia 1\]* \$\\rightarrow\$ *traduciéndose en \[Consecuencia 2\]* \$\\rightarrow\$ *motivo por el cual \[Decisión final\]*.
+
+### **Uso de pausas y puntuación**
+
+* **Comas asimétricas en complementos circunstanciales largos:** Tendencia a abrir oraciones con complementos circunstanciales o condiciones extensas seguidas de coma obligatoria (*"Tras la realización del análisis CFD, el estudio prosigue con..."*; *"Para valores de relación de aspecto inferiores a este valor, se observa..."*).  
+* **Uso explicativo del paréntesis:** El paréntesis no solo alberga referencias bibliográficas o siglas, sino que se emplea de forma conversacional para aclarar notaciones en conflicto, conversiones de unidades o advertencias al lector (*"(en adelante denotado por...)"*, *"(para más información, ver capítulo 3)"*).  
+* **Dos puntos enunciativos tras conclusiones:** Empleo frecuente de dos puntos para presentar la deducción inmediata tras una operación lógica (*"El resultado es evidente: la convergencia no se alcanza en menos de cien iteraciones"*).
+
+### **Aperturas y cierres de párrafos**
+
+* **Aperturas temáticas anafóricas:** Los párrafos rara vez comienzan con conectores huecos; suelen arrancar retomando el concepto final del párrafo anterior mediante una referencia anafórica (*"Esta diferencia de presiones genera..."*, *"Dicho proceso se fundamenta en..."*, *"A partir de estos datos básicos..."*).  
+* **Cierres de párrafo con puente resolutivo:** Los párrafos suelen cerrarse proyectando el siguiente paso metodológico (*"...aspecto que será objeto de estudio en el siguiente apartado"*, *"lo cual imposibilita su uso en este diseño"*).
+
+## **4\. Patrones Transversales y Muletillas Académicas**
+
+A lo largo de los diferentes documentos analizados se aprecian colocaciones, giros idiomáticos e incluso modismos locales y de redacción que revelan la autoría humana real del corpus.
+
+### **Colocaciones académicas e ingenieriles compartidas**
+
+* **"Solución de compromiso":** Es la expresión transversal por excelencia en todos los proyectos para traducir el concepto anglosajón de *trade-off* (equilibrio entre coste computacional y precisión, rigidez y peso, sustentación y resistencia).  
+* **"Jugar un papel fundamental / crucial / primordial":** Fórmula estandarizada para justificar la importancia de una variable, componente o fenómeno.  
+* **"Marco comparativo / Entorno de estudio":** Utilizado recurrentemente para dar validez formal a las pruebas.  
+* **"Comportamiento errático / convergencia no alcanzada":** Diagnóstico estándar ante fallos en simulaciones o algoritmos.  
+* **"De forma análoga / De forma contraria":** Estructura dual recurrente para comparar casos o simetrías.
+
+### **Peculiaridades, modismos e imperfecciones sintácticas humanas**
+
+* **Uso del giro dialectal leonés/noroccidental "a mayores":** Presente de manera genuina en varios autores del corpus de la Universidad de León para indicar *"adicionalmente"*, *"además"* o *"como añadido"* (*"se utilizan a mayores los siguientes dimensionados"*, *"la adición de alguna superficie a mayores"*, *"a mayores no debería tener relevancia"*).  
+* **La construcción pleonástica "Es por ello por lo que...":** Estructura enfática repetida en sustitución del simple *"Por ello,"* o *"Por tanto,"*.  
+* **Locuciones expresivas o de desahogo técnico:** Aparición esporádica de giros coloquiales en medio del discurso técnico que humanizan el texto (*"para más inri"*, *"algo lógico"*, *"un claro intento de"*, *"quedaron lejos del break even"*).  
+* **Desplazamientos léxicos por calco o confusión menor:** Uso de *"inducir a"* por *"conducir a"*, o *"no deja lugar a evidencias"* por *"no deja lugar a dudas"*, ejemplos claros de redacción espontánea no filtrada por correctores automáticos.
+
+## **5\. Ejemplos Representativos (Citas Textuales)**
+
+### **Ejemplo 1: Planteamiento de la limitación y solución de compromiso**
+
+*"En cuanto a la semi-envergadura, la reducción de coeficiente de resistencia inducida no compensa el aumento de 1 metro de semi-envergadura desde el punto de vista estructural, por lo que la solución adoptada es la de 2 metros de winglet inferior."*
+
+* **Por qué funciona:** Sintetiza el ritmo argumentativo del ingeniero: expone los dos polos del problema (*aerodinámica vs. peso estructural*) y zanja la discusión con una decisión de diseño justificada y directa.
+
+### **Ejemplo 2: Transición honesta ante fallos en la simulación**
+
+*"Tras haberse realizado el análisis tridimensional del ala, al pasar al módulo estructural para aplicar el campo de presiones obtenido mediante la simulación aerodinámica, se pudo observar cierta inviabilidad a la hora de converger en una solución para una estructura de tal complejidad con la capacidad de cálculo de la que se dispone \[...\]. Es por ello por lo que se buscó como alternativa realizar un nuevo diseño..."*
+
+* **Por qué funciona:** Muestra una estructura sintáctica típicamente humana: arranca con una subordinación temporal larga, reconoce una dificultad práctica (*"cierta inviabilidad"* y *"capacidad de cálculo de la que se dispone"*) y enlaza con la resolución del problema mediante la muletilla académica (*"Es por ello por lo que..."*).
+
+### **Ejemplo 3: Argumentación con matización equilibrada y rigor metodológico**
+
+*"GRU y LSTM aproximan mejor la fuerza en evaluación supervisada, pero esa ventaja no se traduce de forma sistemática en menor RMSE de posición; MLP resulta competitivo en varias familias y LSTM se degrada en trayectorias geométrica o dinámicamente exigentes. El estudio concluye que la calidad del seguimiento depende de la arquitectura, de la distribución de entrenamiento y de los límites de actuación..."*
+
+* **Por qué funciona:** Representa la madurez de la redacción científica técnica: uso del punto y coma para separar contrastes directos, ausencia de adjetivos vacíos y conclusión que distribuye la causalidad entre múltiples factores reales sin caer en conclusiones absolutistas.
+
+### **Ejemplo 4: Expresividad del proceso empírico de ensayo y error**
+
+*"Este método no resultó muy bueno, debido a la falta de precisión de la misma al usar el calibre por la forma del álabe que es muy compleja y se tenían muchas dificultades para saber las alturas. Por ello la solución del mismo fue realizar las medidas con yeso para poder obtener las alturas \[...\] y para más inri las temperaturas en la parte delantera del borde de ataque..."*
+
+* **Por qué funciona:** Refleja la narrativa artesanal y tangible de la ingeniería de laboratorio. La sintaxis pierde rigidez de manual y gana autenticidad humana al describir el obstáculo práctico y la solución creativa adoptada, rematada con modismos expresivos reales.
+
 ## LaTeX
 
 - Conservar macros y convenciones existentes.
