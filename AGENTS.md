@@ -31,8 +31,9 @@ antigüedad o novedad del archivo.
 
 Las especificaciones expresan la intención y los requisitos funcionales. El
 código, las pruebas y los artefactos describen lo que está implementado y
-comprobado. Los planes propietarios conservan el trabajo pendiente y las
-decisiones sobre su ejecución. Una divergencia entre intención e implementación
+comprobado. Los planes propietarios conservan el trabajo acordado y las
+decisiones sobre su ejecución; su seguimiento se mantiene por separado cuando
+están cerrados. Una divergencia entre intención e implementación
 debe hacerse explícita; no autoriza a alterar silenciosamente una especificación
 ni a presentar la implementación actual como intención funcional.
 
@@ -49,6 +50,58 @@ funcional genuinamente nueva y ninguna spec vigente es propietaria de ella. Una
 corrección, ampliación o cambio de una capacidad ya descrita no constituye una
 capacidad nueva.
 
+## Invariante global: separación de planificación e implementación
+
+Toda tarea distingue las fases de **planificación** e **implementación**, aunque
+ambas ocurran en el mismo chat. Esta invariante rige todo el repositorio y sus
+skills de desarrollo, documentación y redacción académica. Su protección es
+normativa; no exige un mecanismo técnico de bloqueo.
+
+Durante la planificación se definen y revisan alcance, estrategia, secuencia,
+dependencias, entregables y criterios de aceptación en el documento propietario
+existente. El plan puede ser un archivo del repositorio o un mensaje acordado
+en el chat; no se exige crear un archivo de planificación para cada retoque.
+
+La orden del usuario de implementar **cierra y autoriza el plan presentado**.
+Permite empezar sin una segunda confirmación. Desde ese momento:
+
+- El plan permanece íntegramente en lectura, incluidas casillas, estados,
+  enlaces, anotaciones y decisiones. El estado que figure en él describe el
+  momento de su preparación; el estado de ejecución se registra fuera.
+- Se permiten elecciones locales necesarias para ejecutar lo acordado, siempre
+  que no cambien alcance, estrategia, secuencia, dependencias, entregables ni
+  criterios de aceptación.
+- Si un hallazgo exige alguno de esos cambios, se registra su descripción e
+  impacto en el seguimiento, se conserva el trabajo realizado y **se detiene
+  toda la implementación**. No se modifica el plan, la spec ni otros requisitos
+  para acomodar el resultado, ni se continúa con otras partes de la ejecución.
+- Solo una instrucción explícita del usuario para volver a planificar reabre
+  la fase deliberativa. Se revisa incrementalmente el mismo documento
+  propietario, preservando su trazabilidad. La reapertura no autoriza ejecutar:
+  tras revisar el plan se requiere una nueva orden de implementación.
+
+Los planes históricos y el trabajo en curso se conservan, sin migrarlos. Esta
+invariante prevalece sobre instrucciones anteriores que permitan modificar un
+plan durante la implementación.
+
+### Registro de ejecución y cierre
+
+El seguimiento se mantiene en `plans/ejecucion/<nombre-del-plan>.md`, con enlace
+al plan, referencia a la orden autorizada, estado, incidencias y verificaciones.
+Para un acuerdo en chat se usa un nombre estable de la tarea y se identifica
+el mensaje autorizado. Si hay ejecuciones anteriores en ese registro, se
+conservan y se añade la nueva ejecución.
+
+Para un plan guardado en archivo, se registra su SHA-256 antes de implementar
+y se compara al cerrar. Una discrepancia se registra como incidencia, detiene
+la ejecución y no permite cerrarla como conforme. Para un plan acordado en
+chat, el registro identifica el mensaje que se autorizó.
+
+Las fuentes, decisiones, supuestos y evidencias siguen en sus registros
+especializados y se enlazan desde el seguimiento, sin duplicarlas. Un registro
+editorial o técnico que actúe como plan cerrado queda protegido íntegramente;
+sus incidencias y avances se registran fuera durante la ejecución.
+
 ## Flujo de trabajo obligatorio
 
 1. Inspeccionar el estado de Git y los cambios existentes para no sobrescribir
@@ -61,16 +114,22 @@ capacidad nueva.
    [`specs/ESPECIFICACION.md`](specs/ESPECIFICACION.md), localizar su única spec
    propietaria y leerla completa antes de modificarla. Las tareas editoriales o
    de gobierno documental se rigen por sus documentos propietarios.
-4. Continuar desde el estado actual y efectuar el cambio mínimo coherente con
-   las reglas y la intención vigentes.
-5. Verificar el comportamiento con las pruebas o comprobaciones pertinentes.
-6. Actualizar de forma conjunta, cuando corresponda:
-   - la spec propietaria y su registro de cambios, si cambia la intención funcional;
+4. Determinar la fase: en planificación, ajustar los documentos propietarios;
+   en implementación, identificar el plan cerrado por la orden del usuario e
+   iniciar el registro de ejecución, incluido su SHA-256 si es un archivo.
+5. Continuar desde el estado actual y efectuar el cambio mínimo acordado.
+   Aplicar la invariante de separación ante cualquier desvío.
+6. Verificar el comportamiento con las pruebas o comprobaciones pertinentes.
+7. Actualizar de forma conjunta, cuando corresponda y dentro de lo acordado:
+   - la spec propietaria y su registro de cambios, si el cambio de intención
+     funcional se ha resuelto en planificación;
    - las pruebas y la documentación afectadas;
    - el catálogo de specs, si cambia su metainformación;
-   - el plan o registro propietario, si cambian sus pendientes, bloqueos o decisiones.
-7. Revisar el diff completo y dejar explícita cualquier contradicción o trabajo
-   pendiente que no pueda resolverse dentro del alcance autorizado.
+   - los registros especializados que no sean planes cerrados;
+   - el registro de ejecución para avances, bloqueos, incidencias y cierre.
+8. Revisar el diff completo, comprobar la integridad del plan cerrado y dejar
+   explícita cualquier contradicción o trabajo pendiente que no pueda
+   resolverse dentro del alcance autorizado.
 
 Cuando una capacidad funcional no tenga spec propietaria, se debe decidir primero
 si el trabajo introduce una capacidad nueva. Solo en ese caso se asignará el siguiente
@@ -88,8 +147,9 @@ se consultan los antecedentes relevantes cuando sean necesarios.
 
 Las decisiones, supuestos, fuentes, criterios de aceptación y evidencia de
 resultados conservan sus registros especializados. Un ajuste puramente
-tipográfico o de estilo no exige entradas de seguimiento ni sincronizaciones
-adicionales si no altera esa información.
+tipográfico o de estilo no exige entradas en esos registros ni sincronizaciones
+adicionales si no altera esa información; el seguimiento de un plan cerrado
+se mantiene en su registro de ejecución.
 
 ## Organización y trazabilidad del trabajo
 
@@ -103,7 +163,9 @@ una disciplina aislada.
   sobre este repositorio. Cada decisión se registra y resuelve por separado en
   el plan propietario, bajo el criterio del usuario. Una revisión académica
   posterior puede aportar información, pero no constituye una puerta de avance.
-- Las propuestas y su resolución se mantienen en `plans/`; `docs/` recoge
+- Las propuestas y su resolución se mantienen en `plans/` durante la
+  planificación; los avances de implementación, en `plans/ejecucion/`.
+  `docs/` recoge
   únicamente decisiones metodológicas confirmadas por el usuario, con su
   evidencia. Los registros editoriales de `TFG_Memoria/docs/` conservan su
   función y sus reglas locales.
@@ -121,8 +183,10 @@ una disciplina aislada.
   los cuadernos se reservan para exploración.
 - Cada resultado debe enlazar con sus datos, configuración y ejecución. Cada
   hito debe entregar un recorrido revisable conforme a su aceptación.
-- Un cambio de alcance o metodología requiere actualizar primero los documentos
-  propietarios y después sus artefactos dependientes.
+- Un cambio de alcance o metodología se resuelve en planificación, actualizando
+  primero los documentos propietarios. Si aparece durante la implementación,
+  se detiene toda la ejecución hasta que el usuario reabra la planificación;
+  los artefactos dependientes se ajustan tras una nueva orden de implementar.
 - La evaluación distingue cumplimiento, incumplimiento e inconclusión. La
   ausencia de una alternativa satisfactoria es una conclusión válida y no obliga
   a seleccionar la menos deficiente.

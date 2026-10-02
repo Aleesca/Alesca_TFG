@@ -11,8 +11,31 @@ description: Redactar, revisar y editar documentos academicos o tecnicos escrito
 - Convertir notas, borradores y verbalizaciones en argumentacion academica verificable, sin tratarlas como transcripciones literales salvo peticion expresa.
 - Distinguir explicitamente entre hechos verificados, inferencias razonables, propuestas de redaccion, resultados experimentales y tareas pendientes.
 - No presentar como resultado experimental lo que solo sea planificacion, diseno, expectativa o interpretacion no validada.
-- No preguntar por cada decision menor: si una mejora es coherente con la estructura, la evidencia y las preferencias del usuario, aplicarla y explicarla al cerrar el trabajo.
+- No preguntar por cada decision menor: si una mejora es coherente con la estructura, la evidencia, las preferencias del usuario y el plan cerrado, aplicarla y explicarla al cerrar el trabajo.
 - Preguntar solo cuando falte una decision autoral que no pueda inferirse o cuando haya opciones con consecuencias narrativas, tecnicas o reglamentarias relevantes.
+
+## Planificacion y ejecucion editorial
+
+Aplicar la [invariante global de separacion](../../../AGENTS.md#invariante-global-separación-de-planificación-e-implementación).
+La orden de implementar cierra el plan presentado, en archivo o chat, sin otra
+confirmacion. Durante la ejecucion no se modifica ninguna parte de ese plan,
+incluidas sus casillas, estados, enlaces y decisiones. No hace falta crear un
+archivo de planificacion para cada retoque.
+
+Mantener el seguimiento en `plans/ejecucion/<nombre-del-plan>.md`, con la orden
+autorizada, estado, incidencias y verificaciones. Registrar el SHA-256 inicial
+del plan en archivo y compararlo al cerrar; para un acuerdo en chat, identificar
+el mensaje autorizado. Enlazar fuentes y evidencias desde sus registros
+editoriales propietarios. Si un registro editorial actua como plan cerrado,
+conservarlo integro y registrar los avances fuera.
+
+Las ampliaciones, recursos visuales y reubicaciones deben ajustarse al acuerdo.
+Si un hallazgo o una decision autoral pendiente requiere cambiar alcance,
+estrategia, secuencia, dependencias, entregables o aceptacion, registrar su
+descripcion e impacto, conservar el trabajo y detener toda la implementacion.
+No adaptar el plan, la spec ni otros requisitos al resultado. Solo una
+instruccion explicita del usuario reabre la planificacion; se revisa
+incrementalmente el mismo documento y se requiere otra orden para implementar.
 
 ## Preparar el trabajo
 
@@ -50,7 +73,7 @@ Al integrar una verbalizacion:
 3. completar el texto con evidencia del repositorio cuando sea necesario;
 4. proponer o incorporar ampliaciones tecnicas, citas, figuras, tablas, ecuaciones, pseudocodigo o reubicaciones si mejoran el documento;
 5. conservar la voz, prioridad y criterio del usuario, convirtiendo el contenido en redaccion academica clara y verificable;
-6. actualizar planificacion, citas pendientes o referencias cruzadas cuando una idea quede diferida o dependa de trabajo posterior.
+6. actualizar la planificacion solo en su fase deliberativa; durante la ejecucion, registrar avances e incidencias fuera del plan cerrado y actualizar citas o referencias cruzadas en sus registros propietarios cuando este previsto por el acuerdo.
 
 ## Redactar
 

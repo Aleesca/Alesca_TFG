@@ -9,7 +9,29 @@ intención funcional vigente.
 
 La colección se rige también por [`AGENTS.md`](../AGENTS.md). La implementación
 se comprueba en los artefactos afectados; el trabajo pendiente se consulta en
-su plan propietario, sin duplicarlo aquí.
+su plan propietario y el avance de una ejecución autorizada en
+`plans/ejecucion/<nombre-del-plan>.md`, sin duplicarlos aquí.
+
+## Planificación e implementación
+
+La [invariante global de separación](../AGENTS.md#invariante-global-separación-de-planificación-e-implementación)
+rige también el mantenimiento de specs. La intención funcional y las decisiones
+necesarias se resuelven durante la planificación. La orden del usuario de
+implementar cierra el plan presentado, en archivo o chat, sin una confirmación
+adicional; se ejecuta lo acordado y se conserva íntegro el plan.
+
+Si un hallazgo exige cambiar alcance, estrategia, secuencia, dependencias,
+entregables o aceptación, se registra su descripción e impacto en el seguimiento,
+se conserva el trabajo y se detiene toda la implementación. No se adapta el
+plan, la spec ni otros requisitos al resultado. Solo una instrucción explícita
+del usuario reabre la planificación; los documentos propietarios se revisan
+incrementalmente y se necesita una nueva orden de implementar.
+
+El registro de ejecución identifica la orden autorizada, el estado, las
+incidencias y las verificaciones. Para un plan en archivo registra su SHA-256
+inicial y lo compara al cerrar; para un plan en chat identifica el mensaje
+autorizado. Las evidencias permanecen en sus registros propietarios y se
+enlazan desde el seguimiento.
 
 ## Principios de organización
 
@@ -83,7 +105,8 @@ Antes de modificar una capacidad funcional:
    o del sistema, no desde el archivo o la tecnología que se editará.
 2. Buscarla por ID, nombre y alcance en el catálogo.
 3. Leer las specs candidatas, incluidas sus exclusiones y dependencias.
-4. Seleccionar una sola spec propietaria y realizar allí el ajuste incremental.
+4. Seleccionar una sola spec propietaria y resolver allí el ajuste incremental
+   durante la planificación.
 5. Si hay solapamiento, aclarar los límites de las specs existentes antes de
    continuar; no se crea una spec para esquivar el conflicto.
 
@@ -102,8 +125,14 @@ capacidad existente se procesa así:
 3. Añadir una entrada fechada al registro de cambios con el resumen y el motivo.
 4. Actualizar la fila del catálogo si cambian nombre, alcance, estado, archivo o
    fecha de actualización.
-5. Sincronizar implementación, pruebas y documentos propietarios afectados,
-   incluidos sus pendientes o decisiones cuando cambien.
+5. Tras la orden de implementar, sincronizar implementación, pruebas y
+   documentos propietarios conforme a lo acordado. Los avances y el cierre se
+   registran fuera del plan cerrado; los registros especializados se actualizan
+   solo si no actúan como ese plan.
+
+Los pasos 1–4 resuelven el cambio de intención en planificación. Una decisión
+funcional nueva durante la ejecución exige detenerla y aplicar la regla de
+reapertura anterior.
 
 Por ejemplo, variar una regla de cálculo de una capacidad ya catalogada conduce
 a editar su spec vigente y registrar el cambio; no a asignar otro `SPEC-NNN`.
@@ -111,7 +140,8 @@ a editar su spec vigente y registrar el cambio; no a asignar otro `SPEC-NNN`.
 ## Crear una capacidad nueva
 
 Solo se crea una spec si, tras revisar el catálogo y los alcances existentes, la
-capacidad nueva no tiene propietaria. En ese caso:
+capacidad nueva no tiene propietaria. Su definición se resuelve durante la
+planificación. En ese caso:
 
 1. Asignar el siguiente ID secuencial no reutilizado (`SPEC-001` inicialmente).
 2. Crear el archivo con la estructura obligatoria y estado `Borrador` o

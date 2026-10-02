@@ -29,9 +29,21 @@ alternativas integradas, robustez y contraste, y cierre reproducible.
 Completar la preparación o confirmar el primer hito no inicia el trabajo técnico:
 este requiere una orden explícita del usuario.
 
+Cada tarea distingue planificación e implementación conforme a la
+[invariante global](AGENTS.md#invariante-global-separación-de-planificación-e-implementación).
+La orden de implementar cierra el plan presentado, en archivo o chat, y permite
+empezar sin otra confirmación. El plan queda íntegramente en lectura; los avances,
+incidencias y verificaciones se registran en
+`plans/ejecucion/<nombre-del-plan>.md`. Para un archivo, se compara al cerrar su
+SHA-256 con el registrado al inicio; para un acuerdo en chat, se identifica el
+mensaje autorizado. Un hallazgo que exija cambiar el acuerdo detiene toda la
+ejecución. Solo el usuario puede reabrir explícitamente la planificación, cuya
+revisión requiere después una nueva orden de implementar.
+
 | Directorio | Responsabilidad |
 |---|---|
-| `plans/` | Secuencia de trabajo y registro de propuestas y decisiones del usuario. |
+| `plans/` | Planificación, propuestas y decisiones del usuario; los planes cerrados se conservan íntegros. |
+| `plans/ejecucion/` | Orden autorizada, estado, incidencias y verificaciones de cada ejecución; enlaces a evidencias propietarias. |
 | `docs/` | Decisiones metodológicas confirmadas por el usuario, con su evidencia. |
 | `references/propuestas-pendientes/` | Documentos originales de contexto, sin autoridad normativa. |
 | `specs/` | Contratos de capacidades funcionales estables y su evolución. |

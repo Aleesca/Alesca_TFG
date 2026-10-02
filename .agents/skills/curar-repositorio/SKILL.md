@@ -32,18 +32,31 @@ acción propones: mantener, reescribir, fusionar, dividir, mover, renombrar,
 marcar como obsoleto o retirar.
 
 Si el usuario pide un diagnóstico, presenta la propuesta sin modificar archivos.
-Si pide realizar la reorganización, el propio encargo autoriza su ejecución; no
-añadas una segunda aprobación salvo que aparezca una contradicción entre fuentes
-de igual autoridad o una decisión de alcance que solo pueda resolver el usuario.
+Si pide realizar la reorganización, el propio encargo autoriza su ejecución y
+cierra el plan presentado, sin una segunda aprobación. Aplica la
+[invariante de separación](../../../AGENTS.md#invariante-global-separación-de-planificación-e-implementación):
+el plan, en archivo o chat, permanece íntegramente en lectura. Registra la orden,
+el SHA-256 inicial del archivo o el mensaje autorizado y el seguimiento en
+`plans/ejecucion/<nombre-del-plan>.md`.
+
+Ante una contradicción entre fuentes de igual autoridad o un hallazgo que exija
+cambiar alcance, estrategia, secuencia, dependencias, entregables o aceptación,
+registra la descripción y el impacto, conserva el trabajo y detén toda la
+implementación. No ajustes el plan, la spec ni otros requisitos. Solo una
+instrucción explícita del usuario reabre la planificación; su revisión
+incremental requiere después una nueva orden para implementar.
 
 Al ejecutar:
 
 - conserva la información que siga siendo válida;
 - actualiza enlaces y referencias cuando cambien rutas o títulos;
-- ajusta incrementalmente los documentos propietarios en vez de sustituirlos
-  para evitar mantenerlos;
+- ajusta incrementalmente los documentos propietarios previstos por el acuerdo
+  que no sean planes cerrados, en vez de sustituirlos para evitar mantenerlos;
 - revisa el diff completo y conserva los pendientes y decisiones vigentes en
-  sus documentos propietarios, sin crear un resumen global paralelo.
+  sus registros propietarios que no sean planes cerrados, sin crear un resumen
+  global paralelo;
+- registra avances, incidencias y cierre fuera del plan, enlaza las evidencias
+  propietarias y compara el SHA-256 del archivo con el inicial al cerrar.
 
 ## Cierre cuando se invoca también `conventional-commits`
 

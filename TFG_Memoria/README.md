@@ -77,6 +77,23 @@ El ciclo obligatorio es:
 6. compilar y revisar localmente;
 7. releer el bloque completo al cerrar una sección.
 
+Los pasos 1–3 y el diseño de los recursos visuales preparan el acuerdo durante
+la planificación. La orden del usuario de implementar lo cierra y permite
+comenzar la redacción y verificación sin otra confirmación, conforme a la
+[invariante global](../AGENTS.md#invariante-global-separación-de-planificación-e-implementación).
+El plan puede ser un archivo o un mensaje acordado en chat; no hace falta crear
+un documento para cada retoque. Durante la ejecución se conserva íntegro,
+incluidas sus casillas, estados y enlaces, y el seguimiento se registra en
+`../plans/ejecucion/<nombre-del-plan>.md`. Allí se identifica la orden autorizada,
+se enlazan las evidencias y se compara el SHA-256 del archivo con el inicial al
+cerrar, o se identifica el mensaje autorizado si el plan está en chat.
+
+Un hallazgo que exija cambiar el acuerdo detiene toda la implementación y se
+registra con su impacto, conservando el trabajo. Solo una instrucción explícita
+del usuario reabre la planificación; después de revisar el plan se requiere una
+nueva orden para implementar. Los registros editoriales que actúen como plan
+cerrado también quedan protegidos íntegramente.
+
 El procedimiento detallado está en
 [`docs/metodologia_redaccion.md`](docs/metodologia_redaccion.md).
 
@@ -88,8 +105,10 @@ la densidad, los conectores, el ritmo, los giros y los ejemplos; y el
 [registro editorial](docs/criterios_redaccion_y_decisiones.md#voz-gramatical-y-persona-de-la-memoria),
 la voz gramatical y el mapa completo de distribución.
 
-La secuencia y el seguimiento de los seis apartados del estado del arte están
-en el [plan operativo de redacción](../plans/redaccion-estado-del-arte.md).
+La secuencia y el seguimiento histórico de los seis apartados del estado del
+arte están en el [plan operativo de redacción](../plans/redaccion-estado-del-arte.md).
+Los planes históricos se conservan sin migrar; el seguimiento de nuevas
+ejecuciones se mantiene fuera del plan cerrado.
 
 ## Gestión editorial
 
@@ -103,10 +122,12 @@ en el [plan operativo de redacción](../plans/redaccion-estado-del-arte.md).
 | `citas_pendientes_redaccion.md` | Afirmaciones que aún requieren respaldo. |
 | `plan_figuras_diagramas.md` | Inventario y trazabilidad de recursos visuales. |
 | `referencias_cruzadas_pendientes.md` | Relaciones internas sin etiqueta estable. |
-| [Plan operativo del estado del arte](../plans/redaccion-estado-del-arte.md) | Tareas, entregables, estados y criterios para redactar y revisar el capítulo 2. |
+| [Plan operativo del estado del arte](../plans/redaccion-estado-del-arte.md) | Tareas, entregables, criterios y seguimiento histórico del capítulo 2. |
+| `../plans/ejecucion/<nombre-del-plan>.md` | Autorización, estado, incidencias y verificaciones de cada ejecución, separados del plan cerrado. |
 
 Los registros especializados evitan mezclar en una lista genérica problemas
-que tienen ciclos de resolución diferentes.
+que tienen ciclos de resolución diferentes. Se actualizan dentro de lo acordado
+siempre que no actúen como plan cerrado; en ese caso el avance se registra fuera.
 
 ## Figuras reproducibles
 
@@ -123,6 +144,10 @@ Las gráficas de resultados deben registrar además los datos de entrada, el
 comando de generación y la revisión del repositorio de la que proceden.
 
 ## Incorporar contenido nuevo
+
+Durante la planificación se resuelven la función narrativa, la ubicación y los
+entregables de los pasos siguientes; tras la orden de implementar, se aplica
+solo lo acordado. Una necesidad de cambiarlo se trata como desvío del plan.
 
 1. localizar su función en el índice detallado;
 2. decidir si amplía una subsección o necesita una responsabilidad nueva;
