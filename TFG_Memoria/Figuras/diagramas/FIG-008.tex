@@ -3,9 +3,9 @@
 \node[tfg/caja,text width=2.8cm] (generar) at (1.7,2.1) {Proponer una\\configuración};
 \node[tfg/decision,text width=2.15cm,execute at begin node=\setstretch{1}] (restricciones) at (6.3,2.1) {¿Cumple\\restricciones?};
 \node[tfg/caja,text width=2.8cm] (simular) at (10.9,2.1) {Evaluar mediante\\simulación};
-\node[tfg/datos,text width=2.8cm] (indicadores) at (10.9,-0.5) {Indicadores de\\la configuración};
+\node[tfg/datos,rectangle,text width=2.8cm] (indicadores) at (10.9,-0.5) {Indicadores de\\la configuración};
 \node[tfg/decision,text width=2.15cm,aspect=1.8,execute at begin node=\setstretch{1}] (parada) at (6.3,-0.5) {¿Criterio de\\parada\\alcanzado?};
-\node[tfg/datos,text width=2.5cm] (salida) at (1.7,-0.5) {Alternativas\\evaluadas};
+\node[tfg/datos,rectangle,text width=2.5cm] (salida) at (1.7,-0.5) {Alternativas\\evaluadas};
 \draw[tfg/flecha] (generar) -- node[above=18pt,font=\footnotesize] {Candidata} (restricciones);
 \draw[tfg/flecha] (restricciones) -- node[above=18pt,font=\footnotesize] {Admisible} (simular);
 \draw[tfg/flecha] (simular) -- (indicadores);
@@ -13,9 +13,10 @@
 \draw[tfg/flecha] (parada) -- node[above=3pt,xshift=4pt] {Sí} (salida);
 \draw[tfg/flecha] (restricciones.north) -- (6.3,3.5) -- node[above,font=\footnotesize] {No admisible: revisar candidata} (1.7,3.5) -- (generar.north);
 \draw[tfg/flecha] (parada.south) -- (6.3,-2.05) -- (-0.3,-2.05) -- (-0.3,2.1) -- (generar.west);
-\node[tfg/rotulo,text width=5cm] at (3.3,-2.05) {No: usar indicadores para proponer otra};
-\node[tfg/datos,text width=3.2cm] (entradas) at (10.9,4.45) {Parámetros del modelo y\\condiciones de evaluación};
+\node[tfg/rotulo,anchor=south,fill=none,text width=5cm] at (3.3,-2.05)
+  {No: usar indicadores para proponer otra};
+\node[tfg/datos,rectangle,text width=3.2cm] (entradas) at (10.9,4.45) {Parámetros del modelo y\\condiciones de evaluación};
 \draw[tfg/flecha] (entradas.south) -- (simular.north);
 \node[align=center,font=\footnotesize] at (6.3,-3.05)
-  {Comparación bajo condiciones comunes. El mejor candidato ensayado no acredita un óptimo global.};
+  {Los indicadores permiten comparar las alternativas evaluadas bajo condiciones comunes.};
 \end{tikzpicture}

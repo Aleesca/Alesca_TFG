@@ -1,6 +1,7 @@
 # Plan de refinamiento del estado del arte
 
-Fecha: **2026-10-01**. Estado: **ejecutado, verificado y cerrado por instrucción del autor**.
+Ejecución original: **2026-10-01**, completada y cerrada por instrucción del autor.
+Revisión estilística complementaria: **ejecutada y verificada el 2026-10-02**.
 
 ## Propósito y punto de partida
 
@@ -368,3 +369,145 @@ el registro de LaTeX, sin errores, advertencias, referencias sin resolver ni
 desbordamientos. Se revisan las fuentes y el diff; `git diff --check` pasa.
 Por instrucción expresa del autor no se inspecciona el PDF en esta corrección.
 No queda una tarea de revisión del usuario asociada al refinamiento.
+
+## Revisión estilística complementaria — 2026-10-02
+
+### Motivo y diagnóstico
+
+El autor señala que algunas partes del estado del arte suenan contractuales y
+fragmentadas, con términos que parecen elegidos como etiquetas aisladas y
+advertencias que interrumpen la explicación. Las notas de
+[`Errores-redaccion_EA.md`](../Errores-redaccion_EA.md) sirven como ejemplos de
+un problema que debe comprobarse en el capítulo completo.
+
+El diagnóstico editorial que orienta esta revisión es que los criterios
+vigentes explican con detalle cómo respaldar afirmaciones y delimitar la
+evidencia, pero dejan implícito cómo enlazar las ideas para que la prosa avance
+con naturalidad. La naturalidad aparece como una meta general y no como parte
+explícita del cierre editorial. Esto puede favorecer que las cautelas se
+formulen por separado y que una precisión válida termine sonando repetitiva.
+
+### Alcance y criterio de revisión
+
+Revisar 2.1–2.5 como una unidad, incluidas la tabla de procesos, sus pies y las
+notas que forman parte de los diagramas. Se mantiene la estructura existente y
+el tono académico fluido acordado con el autor.
+
+La edición puede unir, reordenar o quitar frases y párrafos redundantes.
+Conservará los hechos, relaciones técnicas, ecuaciones, citas y condiciones que
+el lector necesita para interpretar correctamente cada explicación. Las
+limitaciones pertinentes se integrarán junto al concepto o resultado al que
+afectan. Los rótulos breves conservarán la función que cumplen en las figuras.
+Las afirmaciones se contrastarán con las fuentes antes de cambiar su sentido.
+
+### Localización de las observaciones y contenido conservado
+
+Las notas del autor se han contrastado con los pasajes reales, incluidas las
+frases incompletas o transcritas con pequeñas diferencias. Se conserva intacto
+`Errores-redaccion_EA.md` como entrada autoral.
+
+| Observación | Localización | Información conservada en la revisión |
+|---|---|---|
+| Alcance de la selección y número de máquinas. | Inicio de 2.1 y 2.1.1. | Revisión dirigida, sin demostración de un vacío general; capacidad ligada a operaciones, conexiones y producto. |
+| Alcance de la documentación comercial. | Introducción de 2.2. | Soluciones técnicas documentadas y prestaciones ligadas a sus condiciones de aplicación. |
+| Geometría interior repetida en texto y figura. | 2.2.1 y nota de FIG-002. | Dos caras del mismo componente, sin escala, con guías y trazado interno fuera de las vistas. La nota se concentra en la figura. |
+| Programación, precedencias y sujeciones. | Final de 2.2.1. | Orden de operaciones, orientaciones, amarre, carga y descarga vinculados a la agrupación y ocupación del recurso. |
+| Tratamientos y tiempos genéricos del cigüeñal. | 2.2.2. | Ruta dependiente de la aplicación y ciclo dependiente de operaciones, geometría y sujeción. |
+| Medición y cola independiente. | 2.2.2 y tabla 2.1. | Medición durante el rectificado frente a inspección independiente, con carga y transferencias distintas. |
+| Limpieza como fragmento aislado. | 2.2.3 y tabla 2.1. | Operaciones, ciclos y recursos de limpieza que condicionan la liberación de piezas. |
+| Detección y tasas de defectos. | 2.2.3. | Trazabilidad y destinos de aceptación, rechazo o reparación; cuantificación ligada a registros de producción. |
+| Ruta universal en la tabla. | 2.2.4 y tabla 2.1. | Siete filas de posibilidades documentadas e implicaciones de ingeniería, con citas y atribución. |
+| Takt, visitas, preparaciones, arranque y vaciado. | 2.3.1. | Demanda y tiempo programado, significado de $D_i$, capacidad ideal, condiciones excluidas y diferencia respecto a unidades terminadas. |
+
+La lectura se extendió a 2.3.2–2.5 y a los demás pies y diagramas: transporte,
+Little, disponibilidad, variabilidad, verificación, validación, réplicas,
+comparación de estudios y posicionamiento. Se mantienen sus condiciones y
+límites; se condensan las advertencias repetidas de FIG-007 y FIG-008 y se
+reformula el comentario de FIG-006 para describir su ejemplo simbólico.
+
+### Ajustes previstos para el workflow académico
+
+Al ejecutar la revisión, registrar el diagnóstico y el criterio común en
+`TFG_Memoria/docs/criterios_redaccion_y_decisiones.md`, que será la referencia
+editorial del capítulo. Actualizar la skill académica y su guía para explicar
+que una exposición técnica puede mantener cautelas rigurosas y, a la vez,
+desarrollar sus ideas en párrafos conectados y centrados en lo que el lector
+necesita entender. Incorporar a la metodología una lectura final de continuidad
+y claridad. Las instrucciones locales de `TFG_Memoria/AGENTS.md` apuntarán a
+ese criterio, sin copiarlo.
+
+El diagnóstico describe el efecto editorial observado en este capítulo; no
+establece una lista general de palabras prohibidas ni una regla mecánica de
+longitud. Los ejemplos antes/después se limitarán a pasajes representativos y
+explicarán la relación entre claridad, evidencia y continuidad.
+
+### Secuencia y aceptación
+
+1. Localizar las observaciones en sus párrafos, tabla o figura y anotar qué
+   información debe conservar cada pasaje.
+2. Revisar el capítulo completo y contrastar las afirmaciones modificadas con
+   sus fuentes, ecuaciones y registros editoriales.
+3. Actualizar conjuntamente los criterios, la metodología, la skill académica
+   y las instrucciones locales según el diagnóstico anterior.
+4. Compilar la memoria con el procedimiento canónico, inspeccionar el PDF y
+   comprobar citas, referencias, figuras, tabla, advertencias y desbordamientos.
+5. Revisar el diff completo y registrar el resultado en este plan y
+   `ESTADO.md`.
+
+La revisión se considerará cerrada cuando el capítulo se lea con progresión
+clara de principio a fin; los límites necesarios estén explicados junto a las
+ideas a las que afectan; no queden advertencias redundantes ni fragmentos que
+parezcan instrucciones sueltas; y el texto, la tabla, las figuras, las fuentes
+y el PDF sean coherentes. La preparación de este bloque no modificó el
+capítulo ni las instrucciones del workflow; su ejecución se registra abajo.
+
+### Registro
+
+| Fecha | Decisión | Evidencia y alcance |
+|---|---|---|
+| 2026-10-02 | Añadir una revisión estilística completa del capítulo 2 y planificar un ajuste del workflow académico que explique el problema observado. | Petición del autor y observaciones en `Errores-redaccion_EA.md`. Se mantiene cerrado el refinamiento anterior; esta revisión queda planificada y sin ejecutar. |
+| 2026-10-02 | Ejecutar la revisión estilística complementaria y los ajustes del workflow. | Orden expresa del autor «implemente refinamiento-estado-del-arte.md». Capítulo, criterios, metodología, skill y guía editados; instrucciones locales enlazadas y registros sincronizados. |
+
+### Resultado y verificación de la revisión complementaria
+
+Se releen 2.1–2.5 como unidad y se reformulan los pasajes para explicar sus
+relaciones técnicas. Las limitaciones permanecen junto a la idea o al estudio
+que delimitan. La tabla conserva sus siete filas, fuentes y función de síntesis;
+los diagramas mantienen geometría, conexiones y rótulos de identificación.
+2.5 conserva su función bibliográfica, sin inventario de decisiones propias.
+El contraste realizado está en el
+[plan de fuentes](../TFG_Memoria/docs/plan_fuentes.md#contraste-de-la-revisión-estilística--2026-10-02).
+Choi y Kritzinger conservan su consulta limitada a los resúmenes y sus tareas
+de ampliación; no son pendientes de esta revisión estilística.
+
+El [criterio editorial común](../TFG_Memoria/docs/criterios_redaccion_y_decisiones.md#continuidad-y-claridad-de-la-exposición)
+registra el diagnóstico y dos ejemplos representativos antes/después. La
+metodología incorpora la lectura final de continuidad; la skill académica y
+su guía explican cómo integrar cautelas y párrafos conectados. `AGENTS.md`
+local remite al criterio, sin duplicarlo. La skill pasa `quick_validate.py`,
+ejecutado con PyYAML en un entorno temporal de `uv`, sin cambiar dependencias
+del proyecto.
+
+Verificación de cierre:
+
+- Compilación canónica con `latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex`:
+  **38 páginas**, sin errores, advertencias, desbordamientos, citas ni referencias
+  sin resolver.
+- Siete bloques de ecuaciones, 20 títulos y 22 etiquetas conservados respecto
+  al inicio de la revisión. Las 26 entradas bibliográficas siguen citadas, sin
+  claves ausentes ni entradas huérfanas. Se comprueban los cinco destinos y
+  enlaces de las abreviaturas.
+- Inspección del capítulo completo, nueve figuras, tabla, índices, símbolos y
+  bibliografía. La primera compilación produjo 39 páginas y dejó dos líneas
+  del cierre en una página nueva. Se condensó el párrafo de Kritzinger sin
+  perder alcance ni contenido; la versión final cierra 2.5 en la página 20.
+- Capítulo 2 en páginas arábigas **3–20**, tabla 2.1 en **9–10**, 2.3.5 en
+  **15–17**, 2.4.1 en **17–18**, 2.5 en **20** y bibliografía en **24–26**.
+  Las figuras 2.1–2.9 permanecen en **4, 5, 6, 8, 12, 13, 15, 16 y 19**.
+- Diff completo y `git diff --check` revisados, con las notas y los cambios
+  previos conservados. Auxiliares y PDF excluidos de Git; sin commits.
+
+La ejecución editorial y su verificación quedan completadas. Se conserva el
+cierre autoral de la etapa anterior con su fecha y alcance; esta comprobación
+no se presenta como una nueva aprobación del texto por el usuario. No se inicia
+desarrollo técnico ni se crea una spec funcional.

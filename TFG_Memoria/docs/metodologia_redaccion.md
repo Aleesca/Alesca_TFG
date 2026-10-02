@@ -30,8 +30,10 @@ breve con:
    que todavía carezcan de respaldo.
 4. **Diseñar el apoyo visual.** Registrar cada recurso necesario antes de
    producirlo y conservar su fuente reproducible.
-5. **Redactar.** Separar antecedentes, decisiones propias, método, evidencia,
-   interpretación y limitaciones.
+5. **Redactar.** Desarrollar las ideas en párrafos conectados, distinguiendo
+   antecedentes, decisiones propias, método, evidencia e interpretación.
+   Integrar las condiciones y limitaciones donde explican el alcance de cada
+   afirmación, conforme al [criterio de continuidad y claridad](criterios_redaccion_y_decisiones.md#continuidad-y-claridad-de-la-exposición).
 6. **Cerrar localmente.** Revisar terminología, unidades, citas, referencias,
    transiciones y coherencia con los apartados vecinos.
 7. **Compilar e inspeccionar.** Resolver errores y revisar visualmente el PDF.
@@ -42,6 +44,14 @@ Al cerrar una sección se releerá completa para eliminar repeticiones y
 contradicciones, comprobar que cada subsección cumple una función distinta y
 resolver o registrar referencias cruzadas. Al cerrar un bloque se comprobará
 además su relación con los objetivos y con los bloques anterior y posterior.
+
+Esta lectura incluirá una revisión de continuidad y claridad: comprobar qué
+idea desarrolla cada párrafo, cómo enlaza con el siguiente y si los términos
+y las cautelas ayudan a entender la explicación. Cuando aparezcan fragmentos
+aislados o precisiones repetidas, unirlos, reordenarlos o condensarlos sin perder
+hechos, condiciones de aplicación ni respaldo. Revisar también las llamadas,
+la tabla, los pies y las notas de figuras para que cada elemento cumpla su
+función sin duplicar innecesariamente la prosa.
 
 ## Referencias cruzadas
 

@@ -38,7 +38,8 @@
   node[tfg/rotulo,pos=0.62,text width=2cm] {Análisis y\\modelado}
   (conceptual.north);
 \draw[tfg/flecha] (conceptual.west) --
-  node[tfg/rotulo,above=4pt,text width=3.7cm] {Programación e\\implementación}
+  node[tfg/rotulo,above=4pt,text width=3.7cm,fill=none]
+    {Programación e\\implementación}
   (implementado.east);
 \draw[tfg/flecha] (implementado.north) --
   node[tfg/rotulo,pos=0.45,xshift=-16pt,text width=2.8cm] {Experimentación}
@@ -59,7 +60,12 @@
     {\textbf{Verificación}\\[3pt]de la implementación}
   (conceptual.south);
 
-\node[align=center,font=\footnotesize,text width=13cm] at (7,-5.05)
-  {Línea continua: desarrollo, experimentación y uso de datos. Discontinua: comprobación.\\
-   Los datos sustentan las tres representaciones; no se acredita aquí un modelo validado.};
+\draw[draw=black,line width=0.7pt] (4.1,-4.8) -- (5.15,-4.8);
+\node[anchor=west,font=\footnotesize] at (5.35,-4.8)
+  {Línea continua: desarrollo, experimentación y uso de datos};
+\draw[draw=black,dashed,line width=0.7pt] (4.1,-5.2) -- (5.15,-5.2);
+\node[anchor=west,font=\footnotesize] at (5.35,-5.2)
+  {Línea discontinua: comprobación};
+\node[align=center,font=\footnotesize,text width=13cm] at (7,-5.65)
+  {Los datos sustentan la construcción y la evaluación de las tres representaciones.};
 \end{tikzpicture}

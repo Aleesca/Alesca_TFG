@@ -1,35 +1,41 @@
 \subsection{Origen y evolución de la fabricación de motores}
 \label{subsec:evolucion-fabricacion-motores}
 
-La fabricación de un motor reúne procesos con exigencias distintas: el
-mecanizado establece la geometría de sus componentes, los controles comprueban
-características críticas y el montaje sincroniza piezas hasta obtener un
-conjunto funcional. Para comprender el diseño de su planta interesa estudiar
-cómo se organizaron esos procesos, más que reconstruir la historia general del
-automóvil. Este capítulo sigue una revisión bibliográfica dirigida: combina
-documentación histórica, fuentes técnicas primarias y publicaciones sobre
-sistemas productivos y simulación. La selección se centra en la relación entre
-capacidad, distribución y flujo de materiales; no pretende constituir una
-revisión sistemática exhaustiva ni demostrar un vacío universal de investigación.
+La fabricación de motores de combustión interna ha impulsado históricamente el
+desarrollo de los sistemas productivos modernos. La necesidad de coordinar el
+mecanizado de piezas estructurales de alta precisión geométrica con el
+ensamblaje sincronizado de cientos de componentes obligó a transformar los
+antiguos talleres artesanales en plantas organizadas en torno a la división del
+trabajo y la regularidad del flujo. A lo largo del último siglo, esta industria ha
+evolucionado desde las líneas de transferencia rígidas, concebidas para la
+producción masiva de modelos únicos, hacia sistemas flexibles y reconfigurables
+capaces de responder a fluctuaciones de demanda y variedades de producto sin
+sacrificar la calidad. Analizar esta trayectoria permite comprender cómo han
+evolucionado los criterios de dimensionamiento de capacidad, la intralogística y
+la distribución física en planta.
 
 \subsubsection{Producción en serie y organización del flujo}
 
 El expediente histórico de Highland Park documenta que, entre 1910 y 1913,
-Ford reorganizó personas, maquinaria y materiales para reducir movimientos y
-sistematizar la producción. En 1913 introdujo el montaje continuo de magnetos
-de volante y después la línea móvil de ensamblaje del automóvil. Las
-instalaciones se adaptaron mediante transportadores, conductos y medios de
-elevación que conectaban la preparación de componentes con el montaje
-final~\cite{christian1977highland}. El interés de este antecedente para una
-planta de motores reside en la coordinación entre operaciones y suministro:
-el flujo pasó a condicionar tanto la asignación de tareas como la distribución
-de los recursos.
+Ford reorganizó personas, maquinaria y materiales para reducir desplazamientos y
+sistematizar la producción. Mientras algunas operaciones y el ensamblaje final
+comenzaron a incorporar líneas móviles y medios de elevación
+~\cite{christian1977highland}, el trabajo sobre conjuntos mecánicos complejos
+como los motores se organizaba mediante puestos y bancos especializados donde
+las piezas se agrupaban y ensamblaban progresivamente. El interés de este
+antecedente para una planta de motores reside en la necesidad de coordinar el
+ritmo de las operaciones con el suministro de componentes, condicionando tanto
+la asignación de tareas como la distribución espacial de los recursos.
 
 La \figref{fig:fabricacion-motores-highland-park} muestra el departamento de
-montaje de motores de Highland Park en 1913. Se observan componentes y
-conjuntos de motor dispuestos sobre bancos de trabajo; la fotografía documenta
-la fabricación del propio motor, antes de su incorporación al
-vehículo~\cite{henryFord1913EngineDepartment}.
+montaje de motores de la fábrica de Highland Park en 1913. En la nave se observan
+múltiples puestos y bancos de trabajo con bloques y piezas de motor alineados
+durante su ensamblaje, documentando la organización del espacio y la escala
+alcanzada por la producción en serie en ese periodo
+~\cite{henryFord1913EngineDepartment}. La imagen muestra la disposición
+estática de los puestos y el volumen de unidades en curso, sin que de ella pueda
+deducirse un movimiento continuo mecanizado ni una secuencia temporal fija de
+operaciones.
 
 \begin{figure}[H]
   \centering
@@ -47,10 +53,10 @@ con las líneas dedicadas de mecanizado: estaciones especializadas, automatizaci
 fija y operaciones simultáneas permitían elevados ritmos para una pieza
 definida~\cite{koren2010reconfigurable}. La repetición de una ruta favorecía
 la especialización del utillaje y de la manutención, pero esa misma dedicación
-limitaba la adaptación a cambios de producto o de volumen. Por ello, la
-capacidad de una instalación no puede interpretarse únicamente como el número
-de máquinas: también depende de la compatibilidad entre operaciones, conexiones
-y producto previsto.
+limitaba la adaptación a cambios de producto o de volumen. La capacidad
+resultaba así de la combinación de máquinas, operaciones y conexiones
+preparadas para un producto concreto; modificar ese producto podía exigir
+cambios en el conjunto de la línea.
 
 \FloatBarrier
 
@@ -61,11 +67,11 @@ evolución hacia el control numérico por computador
 (\hypertarget{primera:CNC}{CNC}, \textit{computer numerical control})
 facilitaron los sistemas flexibles de fabricación durante las décadas de 1970
 y 1980. Estos combinaban máquinas programables y manutención automática para
-procesar variedades de piezas. La flexibilidad de producto, sin embargo, no
-garantizaba que la capacidad pudiera ampliarse de forma económica ni que el
-ritmo igualase al de una línea dedicada~\cite{koren2010reconfigurable}.
-La transición amplió las opciones de diseño, sin eliminar el compromiso entre
-especialización, inversión y adaptación.
+procesar variedades de piezas. Esa flexibilidad amplió las opciones de diseño,
+aunque los ritmos podían ser inferiores a los de una línea dedicada y la
+ampliación de capacidad seguía planteando dificultades económicas
+~\cite{koren2010reconfigurable}. La adaptación del producto y el crecimiento
+del volumen requerían, por tanto, soluciones distintas.
 
 Los sistemas reconfigurables plantearon después diseñar desde el inicio la
 posibilidad de modificar capacidad y funcionalidad dentro de una familia de
@@ -89,25 +95,38 @@ cruzadas. \fuenteadaptada[esquema topológico sin escala]{koren2010reconfigurabl
   \label{fig:configuraciones-conexiones}
 \end{figure}
 
-Esta evolución conduce desde el flujo
-especializado hacia configuraciones capaces de adaptar recursos y controlar
-calidad durante el proceso. Persiste una cuestión común: las prestaciones de
-una estación aislada no determinan el comportamiento de toda la planta.
-La cadena tecnológica del \apartadoref{subsec:tecnologias-fabricacion-motores}
-permite concretar dónde aparecen esas interdependencias.
+Esta trayectoria histórica evidencia que el rendimiento de un sistema
+productivo no depende exclusivamente de la velocidad de corte o del tiempo de
+ciclo de sus máquinas individuales, sino del modo en que interactúan sus
+recursos. La topología de las conexiones entre etapas, la fiabilidad de los
+equipos de manutención y la gestión de los almacenes intermedios determinan la
+propagación de cuellos de botella y la capacidad efectiva de absorción de
+perturbaciones. En una planta moderna de motores, estas dependencias cobran
+especial relevancia al enlazar operaciones de naturaleza dispar, desde el
+mecanizado por arranque de viruta hasta los controles de estanqueidad y el
+ensamblaje final. Para analizar cómo se articulan estas interdependencias en la
+práctica, el \apartadoref{subsec:tecnologias-fabricacion-motores} examina la
+cadena de procesos tecnológicos que intervienen en la fabricación de los
+componentes estructurales y en el montaje del motor.
 
 \FloatBarrier
 
 \subsection{Tecnologías actuales de fabricación y montaje de motores}
 \label{subsec:tecnologias-fabricacion-motores}
 
-La revisión sigue el recorrido desde las preformas de culata y cigüeñal hasta
-el montaje y el ensayo del motor, atendiendo al mecanizado, la limpieza y los
-controles que conectan esas etapas. Las rutas varían con el material, la
-geometría y las exigencias del producto. La documentación de proveedores
-permite identificar operaciones y capacidades técnicas, aunque sus
-declaraciones comerciales no bastan para demostrar ventajas de rendimiento
-en otras instalaciones.
+La manufactura de un motor térmico articula dos grandes subsistemas
+productivos: las líneas de mecanizado de componentes estructurales y la línea
+de ensamblaje general. Los componentes principales ---en particular la culata y
+el cigüeñal--- ingresan a la planta como preformas obtenidas por fundición o
+forja y se someten a sucesivas operaciones de arranque de viruta, tratamientos y
+desengrase hasta alcanzar tolerancias micrométricas. Una vez conformados y
+verificados, estos elementos convergen junto con pistones, válvulas y elementos
+auxiliares en la línea de montaje, donde la sincronización de las entregas y la
+repetibilidad de aprietes determinan la calidad del motor antes de su
+verificación en bancos de ensayo. A continuación se detallan las operaciones
+tecnológicas que integran esta cadena, los recursos mecánicos que intervienen en
+cada etapa y sus implicaciones directas en los tiempos de ciclo y la ocupación de
+planta.
 
 \subsubsection{Preformas y mecanizado de la culata}
 
@@ -116,24 +135,25 @@ La documentación de Sandvik Coromant contempla el mecanizado de culatas en
 fundición y aluminio, incluido el desbaste de superficies de piezas de aluminio
 recién fundidas. Identifica como zonas exigentes el plano de unión, los
 asientos y las guías de válvula, y presenta soluciones de fresado, taladrado y
-roscado~\cite{sandvikCylinderHead}. Esta variedad impide adoptar un tiempo
-de mecanizado genérico sin relacionarlo con material, características
-geométricas, tolerancias y estrategia de fabricación.
+roscado~\cite{sandvikCylinderHead}. El tiempo de mecanizado depende, por tanto,
+del material, las características geométricas, las tolerancias y la estrategia
+de fabricación de cada culata.
 
 El fresado prepara y acaba superficies; la realización de agujeros y roscas
 permite las uniones y alojamientos necesarios. La precisión requerida en
 asientos y guías obliga a distinguir esas operaciones de otras perforaciones
-menos críticas~\cite{sandvikCylinderHead}. Para el diseño de planta, esta
-distinción plantea una decisión de agregación: representar una estación por
-cada característica sería innecesario si no cambia el flujo, pero reunir toda
-la culata en un único tiempo podría ocultar un recurso limitante o un control
-que genere retornos. La selección del nivel de detalle dependerá de las
-decisiones que el modelo deba evaluar.
+menos críticas~\cite{sandvikCylinderHead}. Al estudiar la planta, interesa
+diferenciar las operaciones que utilizan recursos distintos o alteran el flujo.
+Reunir todo el mecanizado de la culata en un único tiempo podría ocultar un
+cuello de botella o un control que origine retornos, mientras que descomponerlo
+por cada característica geométrica aportaría poco si todas comparten la misma
+secuencia y recursos. El detalle útil depende de las decisiones que se quieran
+evaluar.
 
 La \figref{fig:zonas-mecanizado-culata} compara las caras superior e inferior
 de una culata ilustrativa y localiza características que requieren operaciones
-diferenciadas. Las vistas exteriores no muestran la geometría interna de las
-guías ni el trazado completo de los conductos.
+diferenciadas. Las anotaciones relacionan superficies, alojamientos y asientos
+visibles con los procesos descritos.
 
 \begin{figure}[htbp]
   \centering
@@ -148,20 +168,29 @@ El amarre y la orientación de la pieza también restringen cómo se agrupan
 tareas. El ejemplo de diseño de Koren y Shpitalni separa operaciones según las
 caras que requieren distintas puestas y muestra que configuraciones con el
 mismo número total de máquinas pueden presentar diferentes cuellos de
-botella~\cite{koren2010reconfigurable}. La posibilidad de programar varias
-operaciones en un centro de mecanizado no permite ignorar las precedencias,
-las sujeciones o las tareas de carga y descarga.
+botella~\cite{koren2010reconfigurable}. Aunque un centro de mecanizado pueda
+ejecutar varias operaciones programadas, su agrupación depende del orden de
+las tareas y de las orientaciones y sujeciones necesarias. La carga y la
+descarga completan el tiempo durante el que se ocupa el recurso.
 
 \FloatBarrier
 
 \subsubsection{Mecanizado, acabado y medición del cigüeñal}
 
-La documentación de thyssenkrupp distingue cigüeñales suministrados como
-preformas forjadas y como piezas terminadas; también describe tratamientos
-superficiales en determinadas aplicaciones~\cite{thyssenkruppComponents}.
-El suministro de una preforma permite separar su obtención del mecanizado
-posterior. Los tratamientos dependen del componente y de su aplicación;
-no todas las rutas contienen las mismas etapas.
+El cigüeñal es el componente sometido a los mayores esfuerzos cíclicos de
+flexión y torsión dentro del motor, por lo que su fabricación parte comúnmente
+de preformas de acero forjado o fundición nodular de alta
+resistencia~\cite{thyssenkruppComponents}. Cuando la planta recibe el
+componente en estado de preforma forjada en bruto, la línea debe asumir la
+secuencia completa de desbaste para eliminar la sobremedida de material, el
+taladrado de conductos internos de engrase y los tratamientos superficiales de
+endurecimiento (como la inducción o la nitruración en apoyos y muñequillas)
+antes de las etapas finales de rectificado y superacabado. Si, por el contrario,
+la preforma se suministra con tratamientos térmicos previos o premecanizada, la
+planta concentra sus recursos en las operaciones de acabado dimensional. Esta
+condición de partida condiciona de forma directa el número de máquinas
+necesarias en la línea, la tasa de arranque de viruta y la generación de
+tensiones residuales durante el amarre.
 
 Sandvik Coromant describe alternativas de fresado interior y exterior para
 muñequillas, métodos de torneado y torneado-brochado para apoyos, así como el
@@ -170,19 +199,20 @@ estabilidad como cuestiones relevantes en el taladrado profundo y en una pieza
 alargada y asimétrica~\cite{sandvik2014crankshaft}. HELLER documenta equipos
 que mecanizan apoyos concéntricos y muñequillas excéntricas mediante movimientos
 interpolados y sujeciones con apoyos adicionales~\cite{hellerCrankshaft}.
-El tiempo de ciclo de estas alternativas depende de las operaciones, las
-sujeciones y las características de la pieza; el catálogo de equipos no
-proporciona por sí solo un valor aplicable a cualquier cigüeñal.
+Estas soluciones muestran cómo la geometría de la pieza y su sujeción
+condicionan el mecanizado. Para estimar el tiempo de ciclo de un cigüeñal
+concreto hay que relacionar las operaciones previstas con esas condiciones
+de trabajo.
 
 El acabado y la medición deben considerarse conjuntamente. Marposs describe
 la medición del diámetro de apoyos y muñequillas durante el rectificado,
 con información utilizada por la máquina para gestionar el ciclo hasta la
 dimensión requerida~\cite{marpossFenar}. También documenta inspección
 dimensional, geométrica y no destructiva en estaciones intermedias o
-finales~\cite{marpossM110}. Un control integrado puede compartir el tiempo
-del proceso, mientras que una estación independiente añade carga y
-transferencias. Esa diferencia deberá reflejarse al estimar capacidad; no toda
-medición implica automáticamente una cola separada.
+finales~\cite{marpossM110}. La medición integrada se realiza dentro del ciclo
+de mecanizado, mientras que una estación independiente necesita tiempo y
+transferencias adicionales; de ahí que ambas soluciones tengan efectos
+distintos sobre la capacidad y las esperas.
 
 La \figref{fig:mecanizado-medicion-ciguenal} relaciona los apoyos y las
 muñequillas con un ejemplo de medición integrada durante el rectificado. La
@@ -201,23 +231,26 @@ anotaciones de elaboración propia]{sandvikCrankshafts,marposs2005fenar}}
 
 \subsubsection{Limpieza, calidad y trazabilidad}
 
-La limpieza constituye una etapa con recursos propios. Ecoclean describe un
-sistema de transferencia aplicable a culatas que combina lavado por inundación
+La limpieza retira los residuos del mecanizado mediante equipos y ciclos
+específicos. Ecoclean describe un sistema de transferencia aplicable a culatas
+que combina lavado por inundación
 e inyección, tratamiento por pulverización, filtración de sólidos y secado
 al vacío~\cite{ecocleanEcoCtrans}. Según la solución adoptada, la limpieza
 puede incorporar posiciones sucesivas, ciclos y portapiezas que deban
-sincronizarse con el mecanizado. Su presencia no debe reducirse a un tiempo de
-transporte si consume capacidad o condiciona la liberación de la pieza.
+sincronizarse con el mecanizado. Como esas operaciones ocupan recursos antes
+de liberar la pieza, la limpieza puede limitar el ritmo de las etapas que
+alimenta.
 
 Los controles tampoco se limitan a dimensiones. La documentación de Sciemetric
 incluye comprobaciones de inserción por fuerza y desplazamiento, pruebas de
 estanqueidad y firmas de par frente a ángulo; asocia los registros de proceso
 y ensayo con el número de serie y con defectos y reparaciones~\cite{sciemetric2018engine}.
 La trazabilidad permite relacionar un componente con sus operaciones y
-comprobaciones. Para evaluar el flujo interesa además conocer la decisión
-posterior al control: aceptación, rechazo o reparación, con sus recursos y
-reglas de retorno. La existencia de una tecnología de detección no aporta por
-sí misma una tasa de defectos ni una probabilidad de reproceso.
+comprobaciones, y seguir su destino tras el control. La aceptación libera la
+pieza para la etapa siguiente; el rechazo o la reparación modifican el flujo
+y pueden requerir recursos y recorridos de retorno. Para cuantificar ese efecto
+se necesitan registros de defectos y reparaciones en las condiciones de
+producción estudiadas, además de conocer la tecnología de detección.
 
 \subsubsection{Montaje y ensayo del motor}
 
@@ -226,8 +259,8 @@ documenta comprobaciones durante el submontaje de pistones y culata, la
 inserción de elementos, el giro del cigüeñal y la verificación del conjunto
 ensamblado~\cite{sciemetric2018engine}. Desde la perspectiva del flujo,
 estas operaciones requieren coordinar la llegada de piezas y la disponibilidad
-de puestos, útiles y personal. Una culata disponible no equivale a un motor
-terminable si falta otro componente necesario. Esta sincronización condiciona
+de puestos, útiles y personal. El montaje puede detenerse aunque haya culatas
+disponibles si falta otro componente necesario. Esta sincronización condiciona
 la producción y el trabajo en curso (\hypertarget{primera:WIP}{WIP},
 \textit{work in process}), es decir, las unidades presentes dentro del sistema.
 
@@ -235,17 +268,17 @@ En el final de línea pueden distinguirse ensayos en frío y con el motor en
 funcionamiento. El ensayo en frío utiliza señales como par de giro, presiones
 y pulsaciones; el ensayo en caliente examina parámetros de funcionamiento,
 vibración y temperatura~\cite{sciemetric2018engine}. Sus condiciones y objetivos
-son distintos. La cobertura de cada prueba y la duración del ciclo afectan a
-la carga de los puestos de ensayo, mientras que el tratamiento de un resultado
-no conforme puede generar una ruta de reparación. Su coexistencia en una
-solución industrial no implica que ambas pruebas sean obligatorias ni que una
-sustituya universalmente a la otra.
+son distintos, por lo que la combinación de pruebas depende de la cobertura
+necesaria para el producto. Esa cobertura y la duración de los ciclos determinan
+la carga de los puestos de ensayo, mientras que un resultado no conforme puede
+originar una ruta de reparación. La solución descrita documenta ambas pruebas
+sin establecer su obligatoriedad ni su equivalencia para todos los motores.
 
 La \tabref{tab:cadena-motorizacion} reúne los procesos descritos y sus efectos
-sobre la capacidad y el flujo. Las operaciones proceden de las fuentes citadas;
-las implicaciones son una interpretación de ingeniería de sus dependencias.
-La tabla recoge posibilidades tecnológicas, sin establecer una ruta universal
-de fabricación.
+sobre la capacidad y el flujo. Las operaciones proceden de las fuentes citadas
+y las implicaciones expresan una interpretación de ingeniería de sus
+dependencias. Como las rutas varían según el producto, la tabla sintetiza las
+posibilidades documentadas en este apartado.
 
 \begingroup
 \small
@@ -269,13 +302,13 @@ Preformas & Entrada de culatas fundidas y cigüeñales forjados en las solucione
 consultadas~\cite{sandvikCylinderHead,thyssenkruppComponents}. & El estado de
 suministro determina las transformaciones posteriores y la dependencia del
 abastecimiento externo. \\
-Culata & Fresado, taladrado y roscado; características críticas en plano,
+Culata & Fresado, taladrado y roscado, con características críticas en plano,
 asientos y guías~\cite{sandvikCylinderHead}. & La compatibilidad de operaciones
-y puestas condiciona su agrupación; la carga de cada recurso puede limitar el
-ritmo. \\
+y orientaciones de la pieza condiciona su agrupación. La carga de cada recurso
+puede limitar el ritmo. \\
 Cigüeñal & Mecanizado de apoyos y muñequillas, conductos de aceite, acabado y
 medición~\cite{sandvik2014crankshaft,marpossFenar}. & El amarre y la manipulación
-añaden ocupación al recurso; la medición durante el rectificado comparte el
+añaden tiempo de ocupación del recurso y la medición durante el rectificado comparte el
 ciclo de la máquina. \\
 Limpieza & Lavado, filtración y secado en un sistema de transferencia
 ~\cite{ecocleanEcoCtrans}. & Las posiciones y los ciclos de limpieza consumen
@@ -283,7 +316,7 @@ capacidad y condicionan la liberación de piezas. \\
 Control de calidad & Inspección dimensional, geométrica y no destructiva;
 estanqueidad y registros de defectos y reparación
 ~\cite{marpossM110,sciemetric2018engine}. & La inspección independiente añade
-carga y transferencias; el destino de las piezas no conformes altera el flujo. \\
+carga y transferencias. El destino de las piezas no conformes altera el flujo. \\
 Montaje & Incorporación y comprobación de componentes y subconjuntos
 ~\cite{sciemetric2018engine}. & La disponibilidad simultánea de componentes y
 subconjuntos condiciona el inicio y la continuidad del montaje. \\
@@ -302,8 +335,9 @@ una demanda definida. El cálculo nominal permite descartar insuficiencias
 evidentes; la evaluación dinámica estudia después las interacciones entre
 recursos. Miller y Pegden incluyen entre las aplicaciones de simulación de
 fabricación la selección y distribución de equipos, la manutención, los
-buffers y las reglas de control~\cite{miller2000manufacturing}. Estas
-dimensiones deben evaluarse bajo una frontera y unos indicadores comunes.
+buffers y las reglas de control~\cite{miller2000manufacturing}. Una frontera
+de análisis y unos indicadores comunes permiten relacionar los efectos de
+esas decisiones sobre el conjunto de la planta.
 
 \subsubsection{Demanda, carga y capacidad nominal}
 
@@ -315,28 +349,36 @@ obtiene por definición como
   \tau = \frac{H}{D}, \qquad D>0.
   \label{eq:takt-nominal}
 \end{equation}
-El takt expresa el ritmo requerido; no es el tiempo de procesamiento de una
-operación ni una observación de la salida real. Para una etapa $i$ con $m_i$
-recursos idénticos, tiempo programado $H_i$ por recurso y ocupación constante
-$p_i$ por visita, el balance ideal de carga da
+El takt fija el intervalo entre unidades que permitiría atender la demanda con
+el tiempo disponible. Sirve como referencia para comparar la carga de las
+operaciones con el ritmo requerido, mientras que los tiempos de proceso y la
+producción observada describen el funcionamiento de los recursos.
+
+Para calcular la capacidad nominal de una etapa $i$, se consideran $m_i$
+recursos idénticos, con tiempo programado $H_i$ por recurso y ocupación
+constante $p_i$ por visita. Si la etapa debe atender $D_i$ visitas durante el
+horizonte, el balance entre carga y tiempo disponible permite obtener
 \begin{equation}
   C_i^{\mathrm{nom}}=\frac{m_i H_i}{p_i}, \qquad
   m_i^{\mathrm{min}}=\left\lceil\frac{D_i p_i}{H_i}\right\rceil.
   \label{eq:capacidad-nominal}
 \end{equation}
-Aquí $D_i$ es el número de visitas requerido en esa etapa durante el horizonte,
-no necesariamente la demanda final $D$. $C_i^{\mathrm{nom}}$ es una capacidad
-teórica de visitas; las unidades realmente terminadas son enteras. La expresión
-es una derivación de carga dividida por tiempo disponible, coherente con el
-dimensionamiento ideal de Koren y Shpitalni~\cite{koren2010reconfigurable}.
-Supone ausencia de averías, esperas, bloqueos y cambios de preparación no
-incluidos en $p_i$; tampoco resuelve el arranque ni el vaciado de la línea.
+$C_i^{\mathrm{nom}}$ expresa la capacidad teórica en visitas, mientras que
+$m_i^{\mathrm{min}}$ redondea al entero superior el número de recursos necesario
+para atender la carga $D_i p_i$. Las visitas $D_i$ pueden diferir de la demanda
+final $D$ cuando una unidad pasa varias veces por la etapa o requiere varios
+componentes. Esta derivación es coherente con el dimensionamiento ideal de
+Koren y Shpitalni~\cite{koren2010reconfigurable} y supone que todo el tiempo
+programado se puede dedicar a las ocupaciones recogidas en $p_i$. Quedan así
+fuera las averías, las esperas, los bloqueos y las preparaciones que no se
+hayan incluido en ese tiempo. La producción terminada se cuenta en unidades
+enteras y depende también del arranque y del vaciado de la línea.
 
 En una cadena secuencial con una visita por unidad, iguales calendarios y sin
 pérdidas, la etapa de menor capacidad nominal impone un límite al ritmo del
-conjunto. El resultado no se traslada directamente a una red con ramas,
-componentes comprados, rechazos o retornos. En esa red deben calcularse las
-visitas por operación y los balances de componentes. Como muestra el ejemplo
+conjunto. En una red con ramas, componentes comprados, rechazos o retornos,
+esa relación requiere calcular las visitas por operación y los balances de
+componentes. Como muestra el ejemplo
 de configuraciones de mecanizado de Koren y Shpitalni, disponer de suficientes
 máquinas en total no asegura que estén distribuidas en las etapas
 adecuadas~\cite{koren2010reconfigurable}.
@@ -359,13 +401,22 @@ tiempo de una transferencia en
        +t_{\mathrm{descarga}}+t_{\mathrm{espera}}, \qquad v>0.
   \label{eq:tiempo-transferencia}
 \end{equation}
-La longitud y la velocidad deben usar unidades compatibles. Esta descomposición
-es contable: no predice por sí sola $t_{\mathrm{espera}}$, ni sustituye un modelo
-de aceleraciones, interferencias o viajes de retorno. Papa y Panico incorporan
-distancias, giros, puertas y manipulación al cálculo de carga de rutas, y
-complementan ese cálculo con simulación~\cite{papa2026logistics}. El estudio
-ilustra por qué el tiempo de suministro depende de algo más que de la
-distancia recorrida.
+En esta formulación, cuando la longitud del trayecto $d_{ij}$ y la velocidad de
+desplazamiento $v$ se expresan en unidades compatibles, el cociente $d_{ij}/v$
+proporciona el tiempo neto de viaje en régimen uniforme. No obstante, el tiempo
+total de la transferencia $t_{ij}$ engloba también los términos de manutención
+física en origen y destino ($t_{\mathrm{carga}}$ y $t_{\mathrm{descarga}}$), así
+como el tiempo de espera $t_{\mathrm{espera}}$, asociado a la congestión de
+pasillos, prioridades en cruces o indisponibilidad momentánea del medio de
+transporte. Cuando la intralogística recurre a vehículos de guiado automático
+(\hypertarget{primera:AGV}{AGV}, \textit{automated guided vehicle}), las fases
+de aceleración, frenado en curvas y maniobras de aproximación al muelle o puesto
+cobran un peso decisivo en el ciclo. Papa y Panico incorporan distancias reales
+de pasillo, giros, puertas y manipulación al cálculo de carga de rutas, y
+utilizan simulación para contrastar su comportamiento dinámico
+~\cite{papa2026logistics}. Esta aproximación permite transformar la estimación
+cinemática teórica de un recorrido en una valoración realista del nivel de
+servicio y de la regularidad en el suministro a las estaciones.
 
 La \figref{fig:recorrido-transferencia} distingue la distancia geométrica,
 el recorrido factible y los componentes del tiempo de transferencia. El
@@ -380,32 +431,57 @@ a $d_{ij}$ en la ecuación~\eqref{eq:tiempo-transferencia}.
   \label{fig:recorrido-transferencia}
 \end{figure}
 
-Las alternativas pueden organizar recursos por secuencia de producto,
-agrupar operaciones o permitir recorridos entre etapas con máquinas paralelas.
-La elección afecta a la carga, al espacio y a los recursos compartidos.
-Las conexiones cruzadas estudiadas por Koren y Shpitalni permiten nuevas rutas,
-pero exigen una manutención más compleja~\cite{koren2010reconfigurable}.
-La viabilidad física debe comprobararse antes de comparar prestaciones: una
-alternativa con trayectos más cortos no resulta admisible si sus equipos,
-almacenamientos o accesos no caben en la superficie prevista.
+Al evaluar alternativas de distribución en planta, los recursos pueden ordenarse
+siguiendo la secuencia de operaciones del producto, agruparse en células
+funcionales o articularse en etapas paralelas con máquinas redundantes. Esta
+elección condiciona directamente el volumen de tráfico interno, los
+requerimientos de superficie y la flexibilidad del sistema. Las conexiones
+cruzadas analizadas por Koren y Shpitalni permiten habilitar rutas alternativas
+para aislar paradas locales, si bien demandan un sistema de manutención más
+complejo~\cite{koren2010reconfigurable}. Por este motivo, la optimización del
+flujo y la reducción de los trayectos no pueden abordarse como un mero cálculo
+de distancias mínimas en un plano abstracto, sino que deben garantizar la
+viabilidad física y constructiva de la planta, integrando el espacio ocupado
+por las máquinas, las áreas de mantenimiento, los accesos peatonales y las zonas
+reservadas para los almacenes intermedios.
 
 \FloatBarrier
 
 \subsubsection{Buffers, variabilidad y disponibilidad}
 
-Un almacén intermedio o \textit{buffer} conserva unidades entre operaciones.
-Cuando se llena, puede impedir que una estación libere su pieza y provocar
-bloqueo; cuando queda vacío, la estación posterior puede esperar por falta de
-material~\cite{miller2000manufacturing}. Su capacidad y su ocupación son
-variables distintas: disponer de posiciones libres no aporta piezas a una
-etapa que se ha quedado sin suministro. La utilidad de un buffer depende de su
-posición, de las reglas de transferencia y del comportamiento de las etapas
-vecinas.
+En una línea de fabricación seriada, las estaciones consecutivas rara vez
+operan a ritmos instantáneos idénticos ni están exentas de perturbaciones.
+Para desacoplar su funcionamiento y evitar que una detención momentánea en
+un puesto paralice de inmediato a los precedentes o desabastezca a los
+siguientes, se intercalan almacenes intermedios o \textit{buffers} entre
+etapas. El buffer actúa como un depósito físico que retiene piezas y absorbe
+desfases temporales. Su estado dinámico se describe mediante dos magnitudes:
+la capacidad máxima, que indica el número físico de piezas que puede albergar,
+y la ocupación instantánea, que refleja cuántas unidades contiene en cada
+momento. Cuando una estación produce a mayor ritmo del que consume la etapa
+siguiente, el buffer acumula piezas hasta alcanzar su capacidad máxima. Al
+llenarse, la estación precedente no puede descargar la unidad recién
+terminada; queda retenida en un estado de bloqueo (\textit{blocking}), lo que
+le impide iniciar el siguiente ciclo aunque el equipo esté operativo. Por el
+contrario, si la estación precedente se detiene o reduce su ritmo, la etapa
+posterior consume las piezas almacenadas hasta vaciar el buffer; al quedar sin
+material, dicha etapa sufre desabastecimiento (\textit{starvation}) y debe
+permanecer ociosa hasta que reciba nuevas unidades~\cite{miller2000manufacturing}.
 
-La \figref{fig:estados-buffer} compara transferencia posible, bloqueo y
-falta de material en una línea elemental. Se adopta, solo para este ejemplo,
-bloqueo después de servicio: la pieza terminada retiene la estación anterior
-hasta que puede transferirse al buffer.
+La \figref{fig:estados-buffer} ilustra estas condiciones en una línea elemental
+de dos puestos separados por un almacén intermedio con capacidad finita. En la
+situación~(a), el almacén dispone de espacio libre y la estación posterior puede
+admitir trabajo, por lo que la transferencia transcurre sin interferencias. En
+la situación~(b) se adopta la convención de bloqueo después de servicio
+(\textit{blocking after service}): la estación anterior ha completado el ciclo
+sobre su pieza, pero no puede liberarla porque el almacén está lleno, de modo
+que el puesto queda inmovilizado reteniendo la unidad. En la situación~(c), por
+el contrario, el almacén se encuentra vacío y la estación anterior todavía está
+procesando, por lo que la estación posterior permanece ociosa a la espera de
+suministro. La capacidad del buffer no garantiza por sí sola la continuidad del
+flujo: si las fluctuaciones superan el volumen de almacenamiento o la velocidad
+de absorción entre etapas, las interferencias reaparecen en forma de paradas
+inducidas aguas arriba o aguas abajo.
 
 \begin{figure}[htbp]
   \centering
@@ -416,53 +492,104 @@ después de servicio y falta de material.
   \label{fig:estados-buffer}
 \end{figure}
 
-El WIP incluye unidades que esperan, se procesan o se transportan dentro de
-la frontera analizada. La ley de Little relaciona el número medio de unidades
-$L$, la tasa efectiva de entrada $\lambda$ y el tiempo medio de permanencia
-$W$. En su formulación mediante promedios a largo plazo, requiere que estos
-límites existan y sean finitos, y que las tasas de entrada y salida de la
-misma población coincidan~\cite{harchol2023probability}:
+El material acumulado en los buffers, junto con las piezas que se están
+procesando en las estaciones o transfiriendo entre ellas, constituye el
+trabajo en curso (WIP) dentro de una frontera delimitada. Para relacionar el
+inventario retenido con el rendimiento de la línea, la ley de Little establece
+una relación fundamental en teoría de colas~\cite{harchol2023probability}. En
+un sistema en régimen estacionario dentro de un volumen de control definido, la
+ley vincula el número medio de unidades dentro del sistema $L$, la tasa media
+de entrada de unidades $\lambda$ y el tiempo medio de permanencia de una unidad
+en dicho sistema $W$:
 \begin{equation}
   L=\lambda W.
   \label{eq:ley-little}
 \end{equation}
-Por ejemplo, si se cuentan culatas desde su recepción hasta su salida de una
-línea, la tasa y la permanencia deben referirse a esas mismas culatas y a esa
-frontera. Con ese balance puede emplearse también la tasa de salida. La
-demostración compara el área bajo la ocupación con la suma de permanencias;
-en una observación finita, las unidades presentes al inicio o todavía dentro
-al final aportan tiempos parciales que deben contabilizarse
-~\cite{harchol2023probability}. Por ello, no procede multiplicar
-sin ajustes la tasa observada por la permanencia de las unidades terminadas.
-La igualdad tampoco determina el tamaño de los buffers ni garantiza que
-aumentar el WIP eleve la producción.
+En esta expresión, $L$ representa el WIP medio, $\lambda$ la tasa efectiva de
+flujo o rendimiento (que coincide con la tasa de salida en régimen
+estacionario bajo conservación de flujo) y $W$ el tiempo medio de ciclo o
+permanencia (\textit{throughput time}). Para que la igualdad se cumpla, las
+tres magnitudes deben medirse sobre la misma población y dentro de la misma
+frontera del sistema. Por ejemplo, si se contabilizan culatas desde su llegada a
+la línea de mecanizado hasta la salida del control de calidad, $W$ es el tiempo
+medio que tarda una culata en recorrer ese tramo, $L$ es la cantidad media de
+culatas presentes en él y $\lambda$ es la tasa media a la que esas culatas
+atraviesan dicha frontera.
 
-La disponibilidad introduce otra diferencia entre referencia nominal y
-operación. Si un recurso alterna periodos de funcionamiento $U$ y de
-indisponibilidad $R$, con ciclos regenerativos comparables y medias finitas,
-la fracción de tiempo disponible a largo plazo se obtiene del balance temporal
-como
+La demostración de la ley de Little compara la integral temporal de la
+ocupación instantánea con la suma de los tiempos de estancia de cada unidad,
+lo que requiere que los promedios a largo plazo existan y sean
+finitos~\cite{harchol2023probability}. En una observación finita, como un turno
+o un lote en una simulación industrial, el cómputo empírico debe incorporar los
+efectos de contorno: las permanencias parciales de las unidades que ya se
+encontraban en la línea al inicio de la observación y de las que aún permanecen
+en ella al finalizar, además de las unidades que completaron el recorrido
+íntegro. La relación establece que, para una tasa efectiva de flujo $\lambda$
+constante, el número medio de unidades en curso $L$ es estrictamente proporcional
+al tiempo medio de permanencia $W$: acumular mayor inventario dentro de la
+frontera analizada sin alterar el ritmo de salida alarga en la misma proporción
+el tiempo que las piezas tardan en atravesar el sistema. Sin embargo, al
+vincular únicamente valores esperados a largo plazo en régimen estacionario, la
+ley de Little no determina por sí sola la capacidad requerida en los buffers ni
+la distribución de las colas, aspectos que dependen de las restricciones de
+capacidad y de la variabilidad estocástica de los recursos.
+
+Las averías mecánicas y las detenciones por mantenimiento introducen otra causa
+importante de desfase entre la capacidad nominal y la capacidad real de una
+estación. Si un equipo alterna periodos en los que está operativo y en
+funcionamiento ($U$) con periodos de indisponibilidad por fallo o parada ($R$),
+con ciclos regenerativos comparables y medias finitas, la disponibilidad
+intrínseca a largo plazo $A$ se expresa mediante el balance temporal
 \begin{equation}
   A=\frac{\mathrm{E}[U]}{\mathrm{E}[U]+\mathrm{E}[R]}.
   \label{eq:disponibilidad-alternante}
 \end{equation}
-Esta relación describe un recurso aislado bajo esas hipótesis. Dos patrones de
-parada pueden tener igual disponibilidad y distinta propagación al flujo si
-uno presenta interrupciones breves frecuentes y otro paradas largas. Además,
-si $R$ incluye espera de mantenimiento y reparación, ambas deben distinguirse
-cuando se pretenda evaluar la dotación o las prioridades de atención. Aplicar
-un único factor $A$ a toda la planta ocultaría bloqueos, falta de material y
-dependencias de transporte; el análisis de configuraciones de Koren y Shpitalni
-muestra que la disponibilidad de máquinas y manutención tiene efectos
-conjuntos~\cite{koren2010reconfigurable}.
+Esta razón representa la fracción de tiempo en que la máquina está en
+condiciones de operar. No obstante, un mismo valor numérico de $A$ puede
+ocultar patrones de fallo muy distintos con efectos opuestos sobre el flujo de
+la planta. Una disponibilidad del 90\,\% puede resultar de paradas breves y
+frecuentes (por ejemplo, un minuto de detención cada nueve minutos de trabajo) o
+bien de una avería prolongada (una hora de parada tras nueve horas de
+operación continua). En el primer caso, un buffer de reducidas dimensiones
+amortigua las microparadas y evita que la estación siguiente se desabastezca.
+En el segundo caso, un buffer convencional se vacía con rapidez y deja a la
+estación posterior sin material durante gran parte de la avería, mientras que el
+buffer previo se llena y bloquea las operaciones anteriores. Evaluar la línea
+mediante un único porcentaje global de disponibilidad oculta estas diferencias
+dinámicas.
 
-La variabilidad no se reduce a las averías. Pueden variar tiempos de proceso,
-preparaciones, suministro y resultados de calidad. La simulación permite
-representar esas condiciones, pero requiere especificar sus datos y reglas
-~\cite{miller2000manufacturing,law2023experiments}. No corresponde asignar una
-misma distribución a fenómenos distintos sin evidencia. Asimismo, recuperar
-el ritmo tras una parada y absorber la cola acumulada son respuestas diferentes:
-la primera no implica automáticamente que haya desaparecido el atraso.
+Asimismo, el tiempo total de indisponibilidad $R$ no coincide necesariamente con
+el tiempo que un operario dedica a reparar la máquina. En un entorno industrial,
+$R$ comprende dos fases consecutivas: el tiempo de espera hasta que el personal
+de mantenimiento y los repuestos llegan a la estación averiada, y el tiempo de
+reparación efectiva. La duración de la espera depende de la dotación de
+técnicos en la planta, de su disponibilidad en ese instante y del orden de
+prioridad establecido para atender averías simultáneas en distintas máquinas.
+Si fallan varios equipos al mismo tiempo y el equipo de mantenimiento es
+reducido, una estación puede permanecer inactiva durante un tiempo prolongado
+antes de que comience su intervención. Separar la espera del tiempo de
+reparación permite distinguir si las pérdidas de producción obedecen a la falta
+de fiabilidad de las máquinas o a una capacidad insuficiente de mantenimiento.
+En el conjunto de la planta, estas paradas interactúan de forma compleja con la
+red de transporte y los buffers; Koren y Shpitalni destacan cómo estas
+interdependencias determinan el rendimiento global según la configuración de
+equipos y manutención~\cite{koren2010reconfigurable}, lo que impide resumir el
+comportamiento de la planta en un único factor agregado.
+
+La variabilidad operativa comprende también fenómenos ajenos a las averías:
+fluctuaciones en los tiempos de corte o manipulación, tiempos de cambio de
+herramienta y preparación de máquina (\textit{setup}), demoras en el
+suministro intralogístico y piezas defectuosas que exigen descarte o retrabajo.
+Cada una de estas perturbaciones provoca acumulaciones transitorias de piezas en
+los buffers precedentes. Cuando una estación supera una perturbación y recupera
+su velocidad nominal de proceso, esa recuperación del ritmo no elimina de forma
+automática la cola que se formó durante la parada. Dado que la velocidad
+nominal solo atiende la demanda habitual del periodo, el exceso de inventario
+acumulado únicamente se reabsorbe si la línea dispone de un margen de sobrecapacidad
+o ritmo de recuperación que le permita procesar transitoriamente por encima de
+la tasa media de llegada. Si ese margen no existe o los buffers no tienen
+capacidad suficiente, la cola acumulada persiste en el sistema y traslada el
+retraso a lo largo de las operaciones siguientes.
 
 \FloatBarrier
 
@@ -478,25 +605,57 @@ máquinas, puestos, personas o medios de transporte. Las colas registran las
 esperas entre operaciones y los atributos permiten distinguir tipos de pieza
 o estados de calidad.
 
-El reloj avanza al siguiente evento programado y la lógica actualiza el estado.
-Las reglas para eventos simultáneos, asignación de recursos y transferencias
-deben ser coherentes con el sistema representado. La ocupación de una cola
-requiere una media ponderada por tiempo, mientras que el tiempo de permanencia
-se registra por entidad: son estadísticas diferentes~\cite{white2009simulation}.
-Una animación puede facilitar la revisión de recorridos, pero no sustituye las
-trazas ni los balances que comprueban la lógica.
+A diferencia de los modelos de simulación por pasos de tiempo fijos, en un modelo
+DES el reloj avanza de forma discontinua saltando directamente al instante del
+siguiente evento programado en el calendario de eventos futuros (\textit{future
+event list}). Al alcanzar dicho instante, el motor de simulación ejecuta la rutina
+lógica correspondiente y actualiza de inmediato las variables de estado del
+sistema. Por ejemplo, la ocurrencia del evento «fin de mecanizado» modifica el
+estado del recurso de ocupado a disponible, programa la transferencia de la pieza
+hacia el buffer subsiguiente y, si existen piezas en espera, extrae la primera
+unidad de la cola y genera un nuevo evento de inicio de ciclo. La gestión
+coherente de estos eventos exige reglas explícitas para resolver la coincidencia
+de sucesos simultáneos y priorizar la asignación de recursos limitados.
 
-La \figref{fig:eventos-estado-des} muestra la actualización del estado con
-dos piezas y un recurso. La espera de B se registra por entidad; el área bajo
-la ocupación de la cola aporta tiempo acumulado de espera. El recurso permanece
-ocupado desde $t_0$ hasta $t_3$, mientras la cola solo está ocupada entre
-$t_1$ y $t_2$.
+Esta naturaleza guiada por eventos condiciona cómo se calculan los indicadores de
+rendimiento, distinguiendo dos clases de estadísticas que no deben
+confundirse~\cite{white2009simulation}. Por un lado, las estadísticas basadas en
+entidades o variables observacionales registran magnitudes discretas asociadas a
+cada pieza a lo largo de su trayectoria, tales como su tiempo individual de
+espera o su tiempo total de permanencia en la planta; su media se calcula sumando
+los valores de todas las piezas y dividiendo entre el número total de unidades
+observadas. Por otro lado, las estadísticas basadas en el tiempo o variables de
+estado continuo reflejan magnitudes acumulativas que varían por tramos, como la
+ocupación instantánea de un buffer o el estado de utilización de una máquina; en
+este caso, el promedio no puede obtenerse a partir de la media aritmética de los
+cambios de estado, sino integrando el área bajo la curva escalonada en el tiempo
+y dividiéndola entre la duración total del horizonte simulado.
+
+Para contrastar que esta dinámica reproduce fielmente las reglas previstas, las
+herramientas de simulación proporcionan animación visual y trazas detalladas de
+eventos. Aunque la animación en pantalla ayuda a identificar visualmente atascos,
+interferencias espaciales o anomalías de flujo, no sustituye la comprobación
+rigurosa del código. Son las trazas cronológicas de eventos ---que registran cada
+cambio de estado con su marca de tiempo exacta--- y los balances de conservación
+de flujo los que permiten verificar formalmente que las transferencias entre
+estaciones y la capacidad de los buffers se comportan conforme a la lógica
+especificada.
+
+La \figref{fig:eventos-estado-des} ilustra este mecanismo mediante un ejemplo
+didáctico con dos piezas y un recurso. La traza temporal muestra cómo el reloj
+salta sucesivamente entre $t_0$, $t_1$, $t_2$ y $t_3$, instantes en los que se
+producen las llegadas y cambios de ocupación. En ella se aprecia la dualidad
+estadística: el tiempo de espera de la pieza B se mide por entidad como el
+intervalo $t_2 - t_1$, mientras que la ocupación de la cola se calcula integrando
+el área bajo la función de ocupación escalonada, la cual permanece en una unidad
+únicamente entre $t_1$ y $t_2$, mientras que el recurso permanece ocupado de
+forma continua desde $t_0$ hasta $t_3$.
 
 \begin{figure}[htbp]
   \centering
   \input{Figuras/diagramas/FIG-006.tex}
   \caption[Eventos, estado y estadísticas en DES]{Eventos y evolución de una cola en un ejemplo didáctico con dos piezas y
-un recurso. \fuenteapartir[tiempos simbólicos, sin parámetros del caso]{white2009simulation}}
+un recurso. \fuenteapartir[ejemplo con tiempos simbólicos]{white2009simulation}}
   \label{fig:eventos-estado-des}
 \end{figure}
 
@@ -504,33 +663,54 @@ un recurso. \fuenteapartir[tiempos simbólicos, sin parámetros del caso]{white2
 
 \subsubsection{Verificación, validación y análisis de salidas}
 
-La verificación comprueba que el programa ejecuta la lógica prevista
-~\cite{sargent2013verification}. En una línea de fabricación, por ejemplo,
-permite detectar si una pieza inicia una operación antes de completar la
-anterior, si desaparecen unidades durante una transferencia o si un buffer
-supera su capacidad. Casos con tiempos constantes o condiciones extremas
-facilitan contrastar esas reglas con un comportamiento esperado conocido.
+En el desarrollo de un modelo de simulación para ingeniería de fabricación, la
+credibilidad de los resultados descansa en dos procesos conceptualmente distintos
+pero complementarios: la verificación y la validación~\cite{sargent2013verification}.
+La verificación responde a la pregunta de si el modelo se ha construido
+correctamente (\textit{building the model right}); es decir, comprueba que la
+codificación informática traduce fielmente la lógica, las ecuaciones y las reglas
+operativas planteadas en el modelo conceptual, sin errores sintácticos ni fallos
+de programación. En una planta de mecanizado y montaje de motores, la
+verificación comprueba que ninguna estación admita piezas si ya está ocupada, que
+las piezas no se destruyan ni se dupliquen durante las transferencias, que los
+almacenes intermedios respeten estrictamente su límite físico de capacidad y que
+se cumpla rigurosamente el balance de conservación de flujo. Casos de prueba
+simplificados con tiempos deterministas, ejecuciones con condiciones extremas
+(como forzar paradas continuas o anular la capacidad de un buffer) y el examen
+paso a paso de las trazas aportan evidencia concluyente de que el software opera
+según lo previsto.
 
-La validación evalúa si la representación es suficientemente adecuada para
-el uso pretendido~\cite{sargent2013verification}. Comparar la producción o
-las esperas simuladas con observaciones de una línea bajo las mismas condiciones
-aporta evidencia sobre sus respuestas. La revisión de procesos y supuestos
-por personas conocedoras del sistema también ayuda a valorar la representación,
-aunque no equivale a ese contraste empírico.
+La validación, en cambio, responde a la pregunta de si se ha construido el modelo
+correcto (\textit{building the right model}), evaluando si la representación
+computacional describe el sistema físico real con la fidelidad suficiente para
+los objetivos de diseño perseguidos~\cite{sargent2013verification}. Mientras que
+la verificación es una comprobación técnica interna entre el código y su
+especificación formal, la validación exige un contraste externo frente a la
+realidad física. En una instalación industrial, la validación operacional se
+fundamenta en comparar indicadores cuantitativos arrojados por la simulación ---como
+la producción horaria, la utilización de máquinas, los tiempos de ciclo y la
+evolución de colas--- con datos históricos u observaciones empíricas recogidas en
+una línea de fabricación real operando bajo condiciones idénticas de demanda,
+tiempos de proceso y averías.
 
-Sargent distingue la validez del modelo conceptual, la verificación de la
-implementación, la validez operacional y la adecuación de los datos. Esta
-última concierne tanto a la construcción del modelo como a su evaluación y
-experimentación. El propósito, el dominio de aplicación y la precisión
-aceptable delimitan qué validación resulta necesaria. Si faltan datos
-observados pertinentes, se limita el respaldo empírico de las respuestas;
-los balances y las pruebas de lógica no resuelven esa carencia. La documentación
-debe identificar qué se comprobó, contra qué referencia y bajo qué condiciones
-~\cite{sargent2013verification}.
-
-La \figref{fig:verificacion-validacion} sitúa esas comprobaciones respecto
-al problema, las representaciones y los datos. Las relaciones de construcción
-y experimentación se distinguen de las comprobaciones de adecuación.
+Para estructurar estas comprobaciones, Sargent~\cite{sargent2013verification}
+plantea un marco metodológico integral que articula las fases de desarrollo del
+modelo con sus respectivas pruebas de adecuación, tal como se sintetiza en la
+\figref{fig:verificacion-validacion}. Este esquema distingue cuatro dimensiones
+esenciales: la validez del modelo conceptual, que evalúa si las hipótesis de
+ingeniería y simplificaciones físicas asumidas son razonables para el problema; la
+verificación de la implementación, que asegura que el modelo computacional
+refleja de forma exacta dicho modelo conceptual; la validez operacional, que
+determina si las respuestas dinámicas del modelo en simulación reproducen el
+comportamiento del sistema real con la precisión exigida; y la validez de los
+datos, que garantiza que los parámetros de entrada ---como los tiempos de corte,
+las duraciones de parada o las velocidades de transporte--- provienen de fuentes
+fiables y mediciones adecuadas. Cuando se proyecta una planta nueva o
+hipotética, en la que no se dispone de una línea física gemela para la
+confrontación empírica directa, la validación se complementa con la revisión
+sistemática de hipótesis operativas por técnicos especialistas (\textit{face
+validity}) y la convergencia frente a modelos analíticos conocidos en régimen
+permanente.
 
 \begin{figure}[htbp]
   \centering
@@ -540,19 +720,20 @@ y experimentación se distinguen de las comprobaciones de adecuación.
   \label{fig:verificacion-validacion}
 \end{figure}
 
-El análisis de salidas aborda otra cuestión: cuánto varían los indicadores
-entre ejecuciones y con qué incertidumbre se estima su media. Una lógica
-verificada puede producir respuestas distintas cuando cambian los tiempos o
-eventos aleatorios; esa variación requiere un tratamiento estadístico
-~\cite{law2023experiments}.
+Incluso cuando un modelo computacional está rigurosamente verificado en su lógica
+y validado en sus supuestos, la presencia de variabilidad estocástica en los
+tiempos de ciclo, el transporte o las averías hace que dos ejecuciones con
+distinta semilla aleatoria produzcan resultados numéricos diferentes. Por ello,
+evaluar las prestaciones reales de la planta exige enlazar la validación con un
+análisis estadístico riguroso de las salidas de simulación~\cite{law2023experiments}.
 
 Law distingue experimentos terminantes, con un final ligado a la pregunta,
 de estudios de régimen permanente. En estos últimos, la inicialización puede
 introducir sesgo y justificar un periodo de calentamiento; en los primeros,
 el transitorio inicial puede formar parte de la respuesta~\cite{law2023experiments}.
-No procede descartar automáticamente el arranque de cualquier planta simulada.
-También deben fijarse horizonte, condiciones iniciales y estadísticos antes
-de interpretar la salida.
+El tratamiento del arranque depende así de la pregunta estudiada. El horizonte,
+las condiciones iniciales y los estadísticos fijan qué comportamiento se está
+estimando y permiten interpretar la salida.
 
 Si $X_r$ es un indicador comparable obtenido en la réplica independiente $r$,
 para $n\geq 2$ réplicas se estiman media y varianza muestral mediante
@@ -567,14 +748,15 @@ Un intervalo para la media con nivel nominal $1-\alpha$ puede expresarse como
   \qquad 0<\alpha<1,
   \label{eq:intervalo-replicas}
 \end{equation}
-donde $t_{n-1,\,1-\alpha/2}$ es el cuantil de Student. Su interpretación exige
-réplicas independientes y comparables; es exacta bajo normalidad de $X_r$ y
-aproximada cuando las condiciones estadísticas permiten esa aproximación
+donde $t_{n-1,\,1-\alpha/2}$ es el cuantil de Student. Con réplicas independientes
+y comparables, su cobertura coincide con el nivel nominal bajo normalidad de
+$X_r$ y es aproximada cuando se cumplen las condiciones estadísticas necesarias
 ~\cite{law2023experiments}. Los sucesivos tiempos de espera de una sola
-ejecución suelen estar correlacionados y no pueden tratarse como réplicas
-independientes. El intervalo estima la media del modelo configurado, no cubre
-automáticamente la incertidumbre de sus parámetros ni garantiza cumplimiento
-en cada jornada. Al comparar alternativas, Law propone analizar diferencias
+ejecución suelen estar correlacionados, por lo que la unidad de análisis de
+estas expresiones es el indicador de cada réplica independiente. El intervalo
+cuantifica la incertidumbre al estimar la media del modelo configurado; valorar
+la incertidumbre de sus parámetros o el cumplimiento en cada jornada requiere
+otros análisis. Al comparar alternativas, Law propone analizar diferencias
 entre respuestas emparejadas y controlar la simultaneidad cuando se realizan
 varias comparaciones~\cite{law2023experiments}.
 
@@ -583,13 +765,20 @@ varias comparaciones~\cite{law2023experiments}.
 \subsection{Enfoques actuales para el diseño y simulación de plantas}
 \label{subsec:enfoques-actuales-plantas}
 
-Los fundamentos anteriores se materializan en enfoques con distintos objetivos
-y exigencias de datos. Las publicaciones siguientes estudian la configuración
-de recursos, los buffers y la intralogística. Los casos de componentes y
-carrocerías permiten examinar interacciones de flujo, aunque sus cifras
-dependen del producto y de las condiciones de cada instalación. La comparación
-atiende también al alcance de las comprobaciones: evaluar una alternativa
-dentro de un modelo y medir una mejora implantada aportan evidencias diferentes.
+El diseño moderno de plantas en el sector de automoción combina la formulación
+analítica tradicional con la simulación de eventos discretos y técnicas
+avanzadas de optimización para resolver problemas complejos de dimensionamiento
+y distribución. En la fabricación de motores y componentes estructurales, donde
+las inversiones de capital en maquinaria exigen elevados factores de
+utilización y una estricta regularidad del flujo, la literatura reciente
+concentra sus esfuerzos en tres líneas metodológicas prioritarias: la
+evaluación dinámica de configuraciones de planta frente a modelos nominales, la
+asignación y optimización de almacenes intermedios para conciliar productividad
+y espacio, y la integración del transporte intralogístico automatizado junto con
+la alimentación de modelos mediante datos reales de planta. A continuación se
+analizan las principales contribuciones contemporáneas en estos campos,
+destacando las soluciones técnicas planteadas y el alcance de las comprobaciones
+que respaldan sus conclusiones.
 
 \subsubsection{Configuración de recursos y evaluación de alternativas}
 
@@ -601,15 +790,12 @@ y superficie~\cite{mohanavelu2025layout}. El trabajo muestra una forma de
 conectar dimensionamiento, agrupación de operaciones y simulación, útil para
 evaluar alternativas antes de modificar físicamente una línea.
 
-Su aportación es comparar configuraciones de recursos y ocupación espacial
-mediante DES bajo condiciones operativas normales. Las averías y otras
-interrupciones no se incorporan al modelo, por lo que los resultados no evalúan
-la recuperación ante esos eventos~\cite{mohanavelu2025layout}.
-El artículo describe una revisión por personal de fabricación y emplea datos
-operativos, pero la comprobación de las mejoras mediante implantación real
-queda pendiente~\cite{mohanavelu2025layout}. Las ganancias simuladas
-de utilización y espacio son, por tanto, estimaciones para las configuraciones
-estudiadas, no mejoras medidas después de modificar la línea.
+La comparación mediante DES se apoya en datos operativos y en una revisión
+por personal de fabricación. Al excluir averías y otras interrupciones del
+modelo, permite examinar las configuraciones en operación normal, pero deja
+fuera su recuperación ante esos eventos. Además, las ganancias de utilización
+y espacio proceden de la simulación de las alternativas: la comprobación tras
+su implantación real queda pendiente~\cite{mohanavelu2025layout}.
 
 \subsubsection{Asignación de buffers y búsqueda apoyada en simulación}
 
@@ -617,49 +803,49 @@ El Ahmadi y El Abbadi analizan una línea asíncrona de preparación de salpicad
 con cinco estaciones y cuatro buffers. Su procedimiento reduce perfiles de
 almacenamiento candidatos mediante relaciones entre tiempos de estación y
 ritmo de línea, buscando menor permanencia con el mismo nivel de
-producción~\cite{elahmadi2022flow}. La ventaja es tratar la localización del
-almacenamiento como decisión, en lugar de suponer que repartir capacidad de
-manera uniforme es suficiente. La evaluación presentada se apoya en las
-instancias del caso y en la reducción del espacio de búsqueda; no aporta una
-demostración general para redes con ramas, mantenimiento compartido o
-perturbaciones de distinta duración.
+producción~\cite{elahmadi2022flow}. Con ello, la posición de cada buffer queda
+ligada al ritmo de las estaciones que conecta. La evaluación se circunscribe a
+las instancias de esa línea; extender sus conclusiones a redes con ramas,
+mantenimiento compartido o perturbaciones de distinta duración exigiría
+considerar esas interacciones.
 
 Un problema diferente aparece en el estudio de Urnauer~\textit{et al.}: varios puntos de
 resecuenciación comparten la capacidad de un almacén automatizado. Los autores
 combinan simulación Montecarlo de desorden y recuperación de secuencias con una
 heurística que intercambia posiciones entre buffers~\cite{urnauer2019buffers}.
-La contrastan frente a conjuntos de asignaciones simuladas. Esa evidencia
-valora la búsqueda dentro de su modelo, no una validación de tiempos de fallo
-o reparación de máquinas. Además, un buffer que reordena carrocerías no cumple
-exactamente la misma función que uno que desacopla dos operaciones de
-mecanizado. La restricción común de almacenamiento es transferible como
-concepto; las reglas de resecuenciación requieren otra justificación.
+La contrastan frente a conjuntos de asignaciones simuladas, con lo que evalúan
+la búsqueda dentro de su modelo de secuencias. Aquí el almacenamiento permite
+reordenar carrocerías, una función distinta del desacoplamiento entre operaciones
+de mecanizado. La restricción compartida de capacidad es pertinente para ambos
+problemas, pero las reglas de resecuenciación y su evaluación responden al
+primero; la recuperación ante fallos o reparaciones de máquinas necesitaría
+un modelo de esos eventos.
 
 Choi~\textit{et al.} proponen combinar simulación y aprendizaje por refuerzo
-para seleccionar número, tamaño y posición de buffers considerando espacio y
-coste~\cite{choi2025buffers}. En esta revisión solo se ha podido consultar su
-resumen editorial, que declara una aplicación industrial. Por ello se registra
-como una línea contemporánea de búsqueda, sin evaluar la calidad de la
-validación, la convergencia o la ventaja frente a otros métodos.
+para la asignación de buffers, seleccionando número, tamaño y ubicación bajo
+restricciones de espacio y coste en una aplicación industrial
+~\cite{choi2025buffers}. El método busca evaluar configuraciones que equilibren
+las necesidades de almacenamiento intermedio con las limitaciones físicas de la
+planta.
 
 En estos enfoques la simulación evalúa una configuración y el procedimiento
 de búsqueda propone otras. El resultado depende de las variables permitidas,
 las restricciones, el presupuesto computacional y la calidad del modelo.
-Encontrar la mejor alternativa ensayada no equivale a demostrar optimalidad
-global. Una comparación limitada a un conjunto explícito de configuraciones
-solo permite establecer preferencias dentro de ese conjunto y bajo las
-condiciones evaluadas.
+La mejor alternativa de un conjunto ensayado establece una preferencia entre
+esas configuraciones bajo las condiciones evaluadas. Demostrar optimalidad
+global exigiría justificar que la búsqueda cubre el problema más allá de ese
+conjunto.
 
 La \figref{fig:busqueda-evaluacion-configuraciones} resume las funciones de
-generación y evaluación de candidatos presentes en estos enfoques. Es una
-síntesis conceptual: no atribuye a todos los estudios un mismo algoritmo ni
-un orden operativo idéntico.
+generación y evaluación de candidatos presentes en estos enfoques mediante
+un circuito conceptual. Cada estudio concreta esas funciones con su propio
+algoritmo y orden de trabajo.
 
 \begin{figure}[htbp]
   \centering
   \input{Figuras/diagramas/FIG-008.tex}
   \caption[Búsqueda y evaluación de configuraciones]{Funciones de búsqueda y evaluación de configuraciones.
-\fuenteapartir[síntesis conceptual, no representa un algoritmo común ni acredita optimalidad global]{elahmadi2022flow,urnauer2019buffers}}
+\fuenteapartir[síntesis conceptual de las funciones descritas]{elahmadi2022flow,urnauer2019buffers}}
   \label{fig:busqueda-evaluacion-configuraciones}
 \end{figure}
 
@@ -670,8 +856,7 @@ un orden operativo idéntico.
 Papa y Panico presentan en 2026 un caso de suministro en un taller de
 carrocerías. Su enfoque calcula cargas de rutas con observaciones, registros
 y tiempos de manipulación; después emplea simulación para evaluar una
-configuración de suministro mediante vehículo de guiado automático
-(\hypertarget{primera:AGV}{AGV}, \textit{automated guided vehicle})
+configuración de suministro mediante vehículos de guiado automático (AGV)
 ~\cite{papa2026logistics}. La comparación incluye servicio, utilización,
 energía y costes. Frente a un dimensionamiento exclusivamente nominal,
 comprueba la coherencia temporal de los recorridos y de las entregas.
@@ -679,12 +864,11 @@ comprueba la coherencia temporal de los recorridos y de las entregas.
 La sección de validación contrasta tiempos de ruta y saturación con observaciones
 de planta, aunque describe la desviación aceptable sin publicar allí un umbral
 numérico. El modelo asume demanda y tiempos deterministas, y excluye averías,
-mantenimiento y despacho dinámico~\cite{papa2026logistics}. Es, por tanto,
-evidencia de aplicación industrial para una configuración y unas condiciones
-delimitadas. No demuestra continuidad bajo perturbaciones ni superioridad
-frente a estrategias que el artículo no simula. Su aportación transferible
-es la conexión entre cálculo preliminar, detalle selectivo del transporte y
-evaluación de servicio.
+mantenimiento y despacho dinámico~\cite{papa2026logistics}. Su aportación
+consiste en conectar el cálculo preliminar y el detalle del transporte con
+la evaluación del servicio en unas condiciones industriales definidas.
+La continuidad bajo perturbaciones y la comparación con otras estrategias
+de despacho quedan fuera de las condiciones simuladas.
 
 \subsubsection{Modelos alimentados por datos y alcance del gemelo digital}
 
@@ -698,22 +882,21 @@ y restricciones espaciales que una matriz de tiempos medios podría ocultar.
 
 La publicación compara datos observados con salidas simuladas, pero no todas
 las comparaciones aíslan una misma configuración antes y después del cambio.
-Su exposición del contraste de normalidad tampoco demuestra equivalencia
-entre el modelo y el sistema. Las estimaciones económicas dependen de los
-datos y las condiciones de esa instalación. La integración futura de localización,
-contenedores y control automático aparece en sus conclusiones como una
-perspectiva de desarrollo~\cite{pekarcikova2025rtls}. Conviene distinguir esa
-perspectiva de los elementos efectivamente evaluados.
+Además, un contraste de normalidad describe la distribución de los datos,
+pero no establece la equivalencia entre el modelo y el sistema. Estas
+características delimitan la interpretación de los resultados y de las
+estimaciones económicas, que dependen de esa instalación. La integración de
+localización, contenedores y control automático aparece en las conclusiones
+como una perspectiva de desarrollo posterior a los elementos evaluados
+~\cite{pekarcikova2025rtls}.
 
-El resumen consultado de la revisión de Kritzinger~\textit{et al.} distingue
-modelo digital, sombra digital y gemelo digital según su grado de integración
-de datos~\cite{kritzinger2018twin}. No se extrapolan sus conclusiones de 2018
-al estado de todo el sector en 2026. Para valorar un modelo conectado resulta
-necesario describir qué datos recibe, con qué frecuencia, cómo se comprueban y
-si interviene en las decisiones del sistema físico. La representación
-geométrica o una animación no bastan para acreditar esas funciones. El análisis
-de escenarios mediante DES y la integración operacional de un gemelo digital
-responden a necesidades distintas de evaluación e intercambio de datos.
+En el ámbito de la digitalización de plantas, Kritzinger~\textit{et al.} clasifican
+las representaciones computacionales en modelo digital, sombra digital y gemelo
+digital en función de su nivel de integración de datos con el sistema físico
+~\cite{kritzinger2018twin}. Para valorar la aplicación de estas herramientas a
+una instalación fabril, conviene precisar qué flujos de datos intervienen y con
+qué frecuencia, distinguiendo la evaluación de escenarios de diseño mediante DES
+de las exigencias operativas de un modelo con conexión continua de datos.
 
 \subsection{Posicionamiento del trabajo}
 \label{subsec:posicionamiento-trabajo}

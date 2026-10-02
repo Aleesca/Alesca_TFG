@@ -195,6 +195,13 @@ queda revisión suya pendiente.
 La síntesis crítica ya se retiró por decisión del autor del 2026-10-01;
 la comparación de enfoques de 2.4 se conserva.
 
+**Revisión estilística del 2026-10-02.** Ejecutada por orden del autor sobre
+2.1–2.5, sin cambiar los títulos ni la función de los apartados. El
+[criterio de continuidad y claridad](criterios_redaccion_y_decisiones.md#continuidad-y-claridad-de-la-exposición)
+guía los enlaces entre ideas y la integración de las cautelas. Su contraste y
+verificación se registran en el mismo plan de refinamiento; el cierre autoral
+anterior conserva su fecha y alcance.
+
 # 3. Metodología
 
 ## 3.1 Caracterización del sistema productivo

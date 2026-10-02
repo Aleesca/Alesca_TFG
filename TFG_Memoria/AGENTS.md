@@ -42,6 +42,8 @@ LaTeX y el PDF generado no son fuentes de verdad.
   salvo que una necesidad académica o reglamentaria justifique el cambio.
 - Trabajar normalmente por subsección y revisar la coherencia global al cerrar
   una sección o un bloque.
+- Aplicar el [criterio editorial de continuidad y claridad](docs/criterios_redaccion_y_decisiones.md#continuidad-y-claridad-de-la-exposición)
+  al redactar y en la lectura final del bloque.
 - No retirar una marca `PENDIENTE` hasta resolverla o trasladarla al registro
   especializado correspondiente.
 - No activar bibliografía, símbolos ni anejos vacíos. Solo se incorporan al PDF

@@ -282,6 +282,28 @@ pie atribuye la fuente y la licencia. La biblioteca
 contará con 26 referencias citadas tras esta incorporación; los límites de las
 fuentes técnicas anteriores se mantienen. No se extraen parámetros del caso.
 
+### Contraste de la revisión estilística — 2026-10-02
+
+La revisión de 2.1–2.5 conserva las 26 entradas de `refs.bib` y su alcance de
+consulta. Se reconsultan las fuentes necesarias para reformular las relaciones
+técnicas, sin añadir parámetros ni resultados del caso:
+
+| Pasajes | Contraste realizado | Resultado editorial |
+|---|---|---|
+| 2.1 y agrupación de operaciones en 2.2.1 | Manuscrito de Koren y Shpitalni, apartados de evolución, configuraciones, puestas y dimensionamiento ideal. Descarga desde University of Michigan y extracción del PDF tras fallar la apertura web. | Se conservan la diferencia entre flexibilidad y ampliación de capacidad, la dependencia de las conexiones y las condiciones del cálculo nominal. |
+| 2.2 y tabla 2.1 | Páginas oficiales de Sandvik (culatas), thyssenkrupp, HELLER, Marposs FENAR L y M110, y Ecoclean; lámina Sciemetric descargada desde su URL oficial. | Las operaciones siguen siendo posibilidades documentadas; capacidad, esperas y retornos se explican como implicaciones de ingeniería. La medición integrada y la independiente mantienen sus funciones distintas. |
+| 2.3 | Miller–Pegden y White–Ingalls, PDF oficiales WSC; Harchol-Balter, 27.7–27.10; Sargent, secciones 1 y 3; Law, secciones 2–6. | Las siete ecuaciones se conservan. Se explican carga y visitas, tiempos parciales en Little, alcance de verificación y validación y cobertura del intervalo entre réplicas. |
+| 2.4.1 y 2.4.3 | Texto del editor de Mohanavelu (5.1 y 6.2) y Papa–Panico (supuestos, 4.1 y límites). | La operación normal, la exclusión de perturbaciones, la revisión industrial y la implantación pendiente permanecen vinculadas a cada estudio. |
+| 2.4.2 | PDF de la revista de El Ahmadi–El Abbadi y actas WSC de Urnauer, descargados desde las URL registradas; caso y procedimiento, y secciones 3–4, respectivamente. | Se distinguen asignación de almacenamiento, resecuenciación y recuperación ante fallos; la preferencia entre candidatos evaluados no se amplía a una garantía de optimalidad. |
+| 2.4.4 | PDF oficial de Pekarčíková, apartados 3.3–4, desde [MDPI](https://mdpi-res.com/d_attachment/applsci/applsci-15-09102/article_deploy/applsci-15-09102.pdf), tras fallar la extracción de la página. | El contraste de normalidad y la comparación de configuraciones mantienen sus límites; la integración futura sigue siendo una perspectiva. |
+
+Choi y Kritzinger mantienen la consulta limitada a sus resúmenes: se reformula
+su exposición sin ampliar la valoración ni dar por consultados los textos
+completos. Las notas de FIG-002, FIG-007 y FIG-008 y el pie de FIG-006 se
+contrastan con los conceptos y las simplificaciones de sus fichas. La edición
+concentra las cautelas donde explican la interpretación y conserva procedencia,
+créditos y licencia de los recursos visuales.
+
 ### Necesidades abiertas tras esta redacción
 
 - Consultar los textos completos de Choi y Kritzinger antes de ampliar sus

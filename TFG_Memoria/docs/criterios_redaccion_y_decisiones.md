@@ -7,6 +7,52 @@ representa, cómo se comprueba y qué evidencia permite responder a los objetivo
 Cada bloque preparará el siguiente y las decisiones metodológicas importantes se
 justificarán con evidencia o bibliografía.
 
+## Continuidad y claridad de la exposición
+
+La revisión estilística del capítulo 2, solicitada el 2026-10-02 en el
+[plan de refinamiento](../../plans/refinamiento-estado-del-arte.md), detecta
+que algunas precisiones rigurosas quedan como advertencias aisladas. Al
+acumularse, interrumpen la explicación y dan al texto un tono contractual.
+El problema afecta a la relación entre las ideas, no a una lista de términos
+ni a la longitud de las frases.
+
+Cada párrafo desarrollará una idea que el lector necesite entender y explicará
+su relación con el proceso, el método o la evidencia examinados. Las condiciones
+y limitaciones se integrarán junto a la afirmación que delimitan, explicando
+por qué afectan a su interpretación. Una cautela repetida se concentrará donde
+resulte más útil, conservando la información técnica que aporta.
+
+Las transiciones mostrarán cómo una idea prepara la siguiente. La lectura final
+comprobará esa progresión, además del respaldo bibliográfico: un conjunto de
+frases correctas puede seguir siendo difícil de leer si sus relaciones quedan
+implícitas. La tabla conservará su función de síntesis y los rótulos breves de
+las figuras, su función de identificación; no se les exigirá la extensión de
+la prosa. Los pies mantendrán atribuciones, créditos y límites necesarios.
+
+La revisión V2 (2026-10-02) profundiza en este principio centrando la exposición
+en el contenido técnico y la progresión explicativa:
+- Cada párrafo debe tener una idea central reconocible y desarrollarla antes de
+  introducir otra.
+- La relación entre afirmaciones debe quedar explicada, no depender de que el
+  lector la complete por su cuenta.
+- Los términos abstractos deben conectarse con el mecanismo o efecto que
+  representan en el pasaje.
+- Las introducciones deben presentar el tema y su progresión narrativa
+  directamente; los registros documentales conservan el protocolo de selección
+  y las condiciones de consulta de las fuentes.
+- La revisión final debe comprobar la progresión del apartado y del capítulo
+  completo, además de la corrección de cada frase considerada por separado.
+
+Dos ejemplos de la revisión explican el criterio:
+
+| Antes | Después | Información conservada y mejora |
+|---|---|---|
+| «Esa diferencia deberá reflejarse al estimar capacidad; no toda medición implica automáticamente una cola separada». | «La medición integrada se realiza dentro del ciclo de mecanizado, mientras que una estación independiente necesita tiempo y transferencias adicionales; de ahí que ambas soluciones tengan efectos distintos sobre la capacidad y las esperas». | Conserva la diferencia entre medición integrada e independiente y explica su efecto, en lugar de dar una instrucción seguida de una advertencia. |
+| «El takt expresa el ritmo requerido; no es el tiempo de procesamiento de una operación ni una observación de la salida real». | «El takt fija el intervalo entre unidades que permitiría atender la demanda con el tiempo disponible. Sirve como referencia para comparar la carga de las operaciones con el ritmo requerido, mientras que los tiempos de proceso y la producción observada describen el funcionamiento de los recursos». | Mantiene la distinción entre demanda, proceso y salida, conectándola con la utilidad del cálculo. |
+
+Estos ejemplos orientan la revisión contextual; no establecen sustituciones
+automáticas ni una regla general de palabras prohibidas.
+
 ## Separación de contenidos
 
 - Los conocimientos externos y alternativas de la literatura pertenecen al
@@ -87,6 +133,16 @@ Las limitaciones de consulta se conservan en el
 [citas pendientes](citas_pendientes_redaccion.md). La declaración de uso de IA
 deberá considerar la asistencia efectiva en búsqueda, síntesis y redacción de
 este capítulo, sin resolver aquí la política y el formato pendientes.
+
+El 2026-10-02 el autor ordena ejecutar la revisión estilística complementaria
+del mismo plan. Se revisan 2.1–2.5, la tabla, los pies y las notas de los
+diagramas con el [criterio de continuidad y claridad](#continuidad-y-claridad-de-la-exposición).
+Las cautelas se integran junto a sus conceptos y se condensan repeticiones,
+manteniendo las relaciones técnicas y los límites de consulta. La metodología,
+la skill académica y su guía incorporan esa lectura final; las instrucciones
+locales remiten al criterio propietario. La verificación y la paginación final
+se registran en el plan de refinamiento. El cierre autoral del 2026-10-01 se
+conserva como antecedente, sin atribuir una aprobación nueva al texto editado.
 
 ## Atribución de figuras y tablas
 

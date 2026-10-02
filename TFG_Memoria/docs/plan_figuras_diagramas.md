@@ -34,15 +34,15 @@ justificado. La exportación PDF no sustituye a la fuente.
 
 | ID | Apartado | Pregunta que responde | Tipo y fuente | Estado |
 |---|---|---|---|---|
-| [FIG-009](../Figuras/diagramas/FIG-009.md) | 2.1.1 | ¿Cómo se organizaba el trabajo sobre los propios motores a comienzos del siglo XX? | Fotografía del departamento de montaje de motores de Highland Park, 1913, publicada por The Henry Ford (THF32079). | Integrada y verificada el 2026-10-01: figura 2.1, página 4; especificación R1–R7 en ficha. |
-| [FIG-001](../Figuras/diagramas/FIG-001.md) | 2.1.2 | ¿Qué cambia al conectar máquinas de etapas sucesivas mediante rutas alternativas? | Adaptación en TikZ de las figuras 8–9 de Koren y Shpitalni. | Integrada y verificada el 2026-10-01. |
-| [FIG-002](../Figuras/diagramas/FIG-002.md) | 2.2.1 | ¿Qué zonas de mecanizado se ven en las caras superior e inferior de la culata? | Dos vistas completas en paralelo de una fotografía de producto Enginetech distribuida por CARiD; anotaciones propias en TikZ. | Imagen inicial de Sandvik sustituida por petición del autor el 2026-10-01; URL y selección previa documentadas, sin requerir sus archivos locales. |
-| [FIG-003](../Figuras/diagramas/FIG-003.md) | 2.2.2 | ¿Qué se mecaniza en el cigüeñal y cómo puede integrarse la medición en el acabado? | Imágenes de inclusión de Sandvik y Marposs, seleccionadas mediante consulta web. | PNG de ambos paneles y composición integrada y verificada el 2026-10-01; las fuentes originales se identifican por URL y no se requieren para compilar. |
-| [FIG-004](../Figuras/diagramas/FIG-004.md) | 2.3.2 | ¿Por qué la distancia entre puestos no representa por sí sola una transferencia? | Esquema propio en TikZ; fundamento en Miller–Pegden y Papa–Panico. | Integrada y verificada el 2026-10-01. |
-| [FIG-005](../Figuras/diagramas/FIG-005.md) | 2.3.3 | ¿Cómo se distinguen buffer lleno, bloqueo y falta de material? | Tres estados de una línea elemental en TikZ; fundamento en Miller–Pegden. | Integrada y verificada el 2026-10-01. |
-| [FIG-006](../Figuras/diagramas/FIG-006.md) | 2.3.4 | ¿Cómo relaciona la DES los eventos, el estado y las estadísticas? | Ejemplo didáctico propio en TikZ; fundamento en White–Ingalls. | Integrada y verificada el 2026-10-01. |
-| [FIG-007](../Figuras/diagramas/FIG-007.md) | 2.3.5 | ¿Qué relaciones comprueban la verificación y los distintos tipos de validación? | Adaptación en TikZ de la figura 1 de Sargent. | Reestilada por petición del autor el 2026-10-01; figura 2.8, página 16, recompilada e inspeccionada. |
-| [FIG-008](../Figuras/diagramas/FIG-008.md) | 2.4.2 | ¿Qué función tienen la simulación y la búsqueda al comparar configuraciones? | Síntesis propia en TikZ; fundamento en El Ahmadi–El Abbadi y Urnauer et al. | Integrada y verificada el 2026-10-01. |
+| [FIG-009](../Figuras/diagramas/FIG-009.md) | 2.1.1 | ¿Cómo se organizaba el trabajo sobre los propios motores a comienzos del siglo XX? | Fotografía del departamento de montaje de motores de Highland Park, 1913, publicada por The Henry Ford (THF32079). | Integrada y verificada: figura 2.1, pág. 4; especificación R1–R7 en ficha. |
+| [FIG-001](../Figuras/diagramas/FIG-001.md) | 2.1.2 | ¿Qué cambia al conectar máquinas de etapas sucesivas mediante rutas alternativas? | Adaptación en TikZ de las figuras 8–9 de Koren y Shpitalni. | Integrada y verificada: figura 2.2, pág. 5. |
+| [FIG-002](../Figuras/diagramas/FIG-002.md) | 2.2.1 | ¿Qué zonas de mecanizado se ven en las caras superior e inferior de la culata? | Dos vistas completas en paralelo de una fotografía de producto Enginetech distribuida por CARiD; anotaciones propias en TikZ. | Integrada y verificada: figura 2.3, pág. 7. |
+| [FIG-003](../Figuras/diagramas/FIG-003.md) | 2.2.2 | ¿Qué se mecaniza en el cigüeñal y cómo puede integrarse la medición en el acabado? | Imágenes de inclusión de Sandvik y Marposs, seleccionadas mediante consulta web. | Integrada y verificada: figura 2.4, pág. 8. |
+| [FIG-004](../Figuras/diagramas/FIG-004.md) | 2.3.2 | ¿Por qué la distancia entre puestos no representa por sí sola una transferencia? | Esquema propio en TikZ; fundamento en Miller–Pegden y Papa–Panico. | Integrada y verificada: figura 2.5, pág. 12. |
+| [FIG-005](../Figuras/diagramas/FIG-005.md) | 2.3.3 | ¿Cómo se distinguen buffer lleno, bloqueo y falta de material? | Tres estados de una línea elemental en TikZ; fundamento en Miller–Pegden. | Integrada y verificada: figura 2.6, pág. 14. |
+| [FIG-006](../Figuras/diagramas/FIG-006.md) | 2.3.4 | ¿Cómo relaciona la DES los eventos, el estado y las estadísticas? | Ejemplo didáctico propio en TikZ; fundamento en White–Ingalls. | Integrada y verificada: figura 2.7, pág. 18. |
+| [FIG-007](../Figuras/diagramas/FIG-007.md) | 2.3.5 | ¿Qué relaciones comprueban la verificación y los distintos tipos de validación? | Adaptación en TikZ de la figura 1 de Sargent. | Integrada y verificada: figura 2.8, pág. 19. |
+| [FIG-008](../Figuras/diagramas/FIG-008.md) | 2.4.2 | ¿Qué función tienen la simulación y la búsqueda al comparar configuraciones? | Síntesis propia en TikZ; fundamento en El Ahmadi–El Abbadi y Urnauer et al. | Integrada y verificada: figura 2.9, pág. 22. |
 
 ## Análisis del apoyo visual del estado del arte — 2026-10-01
 
@@ -257,7 +257,8 @@ con paralelogramos; en FIG-007, «Adecuación de los datos» usa un rectángulo
 malva por indicación del autor.
 Las elipses distinguen el sistema en FIG-007 y
 la espera en FIG-004. Círculos, barras y escalones mantienen sus funciones en
-buffers y eventos. Las conexiones adicionales, las comprobaciones y los
+buffers y eventos; FIG-006 usa amarillo de advertencia para el escalón y el
+área de tiempo acumulado en cola. Las conexiones adicionales, las comprobaciones y los
 retornos conservan trazos o rótulos explícitos. Las fotografías incorporan un único
 tono azul en las llamadas, sin modificar las imágenes originales. Los
 estilos comunes residen en `preamble.sty` y las convenciones concretas se
@@ -426,7 +427,7 @@ reservado para diagramas explicativos.
 
 | Etiqueta | Apartado y pregunta | Procedencia y límites | Verificación |
 |---|---|---|---|
-| `tab:cadena-motorizacion` | 2.2: ¿qué recursos y consecuencias de flujo corresponden a cada etapa? | Elaboración propia a partir de fuentes técnicas; siete filas de procesos documentados; las implicaciones describen capacidad y flujo como interpretación de ingeniería, sin una ruta universal ni parámetros del caso. | Fuentes recontrastadas e inspección del PDF el 2026-10-01: tabla, encabezados, índice, citas y referencia desde el texto. En el PDF de 38 páginas ocupa las páginas arábigas 9–10. |
+| `tab:cadena-motorizacion` | 2.2: ¿qué recursos y consecuencias de flujo corresponden a cada etapa? | Elaboración propia a partir de fuentes técnicas; siete filas de procesos documentados; las implicaciones describen capacidad y flujo como interpretación de ingeniería, sin una ruta universal ni parámetros del caso. | Fuentes recontrastadas e inspección del PDF el 2026-10-01; revisión estilística y nueva comprobación el 2026-10-02: tabla, encabezados, índice, citas y llamada. En el PDF final de 38 páginas ocupa las páginas arábigas 9–10. |
 
 La tabla `tab:comparacion-enfoques` se retira junto con la síntesis crítica
 por decisión del autor del 2026-10-01; no se reubica en 2.4.
@@ -477,6 +478,56 @@ con y sin comentario, los comentarios vacíos y el uso en argumentos móviles;
 las citas múltiples aparecen en corchetes separados y la puntuación es uniforme.
 El contraste de fuentes verifica que el capítulo solo cambia en los pies y
 que el archivo del plan acordado permanece idéntico.
+
+## Revisión estilística del capítulo (V1, histórico) — 2026-10-02
+
+Se revisaron las llamadas, pies y notas conforme al
+[plan de refinamiento](../../plans/refinamiento-estado-del-arte.md). Los rótulos
+breves siguen identificando elementos. FIG-002 concentra la precisión sobre
+las vistas exteriores; FIG-007 explica el papel de los datos, y FIG-008, la
+comparación entre alternativas evaluadas. Los límites de validación y
+optimalidad se desarrollan junto a los conceptos en la prosa. El comentario
+del pie de FIG-006 describe el ejemplo simbólico y el de FIG-008 conserva su
+función de síntesis conceptual. Las fichas afectadas registran las versiones
+y la comprobación; geometrías, relaciones, créditos y licencia se conservan.
+
+La tabla mantiene siete filas y siete fuentes, con redacción más conectada
+de las implicaciones de culata, cigüeñal y control de calidad. Se revisan su
+introducción, pie, encabezados repetidos y la integridad de las filas en las
+páginas arábigas 9–10 (físicas 21–22).
+
+En esa fase intermedia V1 la compilación produjo un PDF de **38 páginas** y
+26 referencias, con figuras en las páginas arábigas 4, 5, 6, 8, 12, 13, 15, 16 y 19,
+y cierre en la página 20. Esa paginación queda superada por la versión V2
+tras la ampliación de explicaciones metodológicas, balance de inventario y
+ajustes conceptuales solicitados por el autor.
+
+## Revisión del estado del arte V2 — 2026-10-02
+
+Se implementa el [plan V2](../../plans/refinamiento-estado-del-arte-v2.md) a
+partir de las observaciones de `Errores-redaccion_EA.md` y las cuatro precisiones
+posteriores del autor. Se ajustan las llamadas y el texto explicativo de las figuras:
+- **FIG-009 (Highland Park, 1913):** la llamada describe documentalmente la nave
+  y los puestos de ensamblaje con piezas y bloques alineados, retirando la
+  mención previa al vehículo y excluyendo expresamente en el texto la deducción de
+  movimiento continuo, secuencias fijas o transporte mecanizado, en estricto
+  cumplimiento de los límites de su ficha (R1–R7).
+- **FIG-004:** la prosa detalla los sumandos del tiempo de transferencia $t_{ij}$,
+  el cociente cinemático $d_{ij}/v$ y el efecto dinámico del transporte AGV.
+- **FIG-005:** se reescribe íntegramente la explicación del desacoplamiento,
+  bloqueo después de servicio (*BAS*) y desabastecimiento (*starvation*).
+- **FIG-006:** se detalla el avance del reloj por eventos discretos y la
+  distinción entre estadísticas por entidad y ponderadas en el tiempo.
+- **FIG-007:** se integra el marco de Sargent en el flujo técnico de verificación
+  y validación de modelos industriales.
+- **FIG-008:** se expone el circuito de búsqueda y evaluación de configuraciones
+  de planta sin extrapolar a algoritmos no verificados.
+
+Compilación canónica limpia e inspección del PDF vigente de **42 páginas** y
+26 referencias. Las nueve figuras se ubican en las páginas arábigas del PDF:
+FIG-009 en la pág. 4, FIG-001 en la 5, FIG-002 en la 7, FIG-003 en la 8,
+FIG-004 en la 12, FIG-005 en la 14, FIG-006 en la 18, FIG-007 en la 19 y
+FIG-008 en la 22. El capítulo 2 cierra en la página arábiga 24 (física 32).
 
 ## Gráficas y tablas de resultados
 

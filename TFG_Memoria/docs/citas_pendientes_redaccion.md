@@ -21,6 +21,12 @@ de 2.5. La sustitución de Little está resuelta con el capítulo 27 de
 Harchol-Balter, consultado y citado; su trazabilidad y la diferencia de fechas
 se registran en el [plan de fuentes](plan_fuentes.md).
 
+La revisión estilística del 2026-10-02 conserva CIT-001 y CIT-002 con el mismo
+alcance. Se enlazan mejor sus límites con la aportación de cada trabajo,
+sin añadir resultados ni desarrollar procedimientos de los textos no
+disponibles. Las 26 referencias de la bibliografía siguen citadas; el contraste
+de los pasajes editados se registra en el plan de fuentes.
+
 ## Reglas
 
 - No registrar una referencia que no se haya consultado.

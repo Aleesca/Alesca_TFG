@@ -95,3 +95,13 @@ rectángulo malva central. La ficha corrige la anterior declaración de
 conservación de relaciones y documenta las nueve conexiones recuperadas.
 Compilación e inspección visual cerradas: PDF de 38 páginas, figura en la
 página arábiga 16, sin advertencias ni referencias ausentes.
+
+## Revisión estilística — 2026-10-02
+
+La edición conserva las 22 etiquetas del capítulo, las nueve llamadas a
+figuras y la referencia a la tabla. Los cinco destinos de abreviaturas y sus
+enlaces están comprobados en el PDF; permanecen en sus primeras apariciones.
+No se añaden destinos ni se trasladan decisiones a capítulos futuros. La
+compilación final no presenta referencias sin resolver; capítulo 2 en páginas
+arábigas 3–20 del PDF de 38 páginas. La numeración y las ubicaciones vigentes
+se mantienen en el [plan de figuras](plan_figuras_diagramas.md).
