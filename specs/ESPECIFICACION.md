@@ -7,8 +7,9 @@ especificación monolítica ni contiene requisitos propios de una capacidad: sir
 como catálogo, convención de mantenimiento y punto de entrada para localizar la
 intención funcional vigente.
 
-La colección se rige también por [`AGENTS.md`](../AGENTS.md). La situación
-operativa actual se consulta en [`ESTADO.md`](../ESTADO.md), sin duplicarla aquí.
+La colección se rige también por [`AGENTS.md`](../AGENTS.md). La implementación
+se comprueba en los artefactos afectados; el trabajo pendiente se consulta en
+su plan propietario, sin duplicarlo aquí.
 
 ## Principios de organización
 
@@ -76,7 +77,7 @@ explicar la evolución funcional, no enumerar ediciones puramente tipográficas.
 
 ## Localizar la spec propietaria
 
-Antes de modificar el proyecto:
+Antes de modificar una capacidad funcional:
 
 1. Definir la capacidad funcional afectada desde el punto de vista del usuario
    o del sistema, no desde el archivo o la tecnología que se editará.
@@ -86,9 +87,9 @@ Antes de modificar el proyecto:
 5. Si hay solapamiento, aclarar los límites de las specs existentes antes de
    continuar; no se crea una spec para esquivar el conflicto.
 
-Si `ESTADO.md` está desactualizado respecto del repositorio, se corrige la
-fotografía operativa. Esta corrección no cambia por sí sola los requisitos de la
-spec localizada.
+Si los artefactos contradicen la spec localizada, se hace explícita la
+divergencia antes de resolverla; la implementación no redefine por sí sola los
+requisitos.
 
 ## Modificar una capacidad existente
 
@@ -101,8 +102,8 @@ capacidad existente se procesa así:
 3. Añadir una entrada fechada al registro de cambios con el resumen y el motivo.
 4. Actualizar la fila del catálogo si cambian nombre, alcance, estado, archivo o
    fecha de actualización.
-5. Sincronizar implementación, pruebas, documentación y `ESTADO.md` cuando el
-   cambio afecte a esos artefactos.
+5. Sincronizar implementación, pruebas y documentos propietarios afectados,
+   incluidos sus pendientes o decisiones cuando cambien.
 
 Por ejemplo, variar una regla de cálculo de una capacidad ya catalogada conduce
 a editar su spec vigente y registrar el cambio; no a asignar otro `SPEC-NNN`.

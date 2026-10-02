@@ -6,7 +6,9 @@ mediante simulación de eventos discretos.
 
 ## Puntos de entrada
 
-- [`ESTADO.md`](ESTADO.md): fotografía operativa y siguientes pasos.
+- [`AGENTS.md`](AGENTS.md): reglas de trabajo y consulta del contexto por ámbito.
+- [Plan de organización](plans/organizacion-tfg-planta-motorizacion.md): hitos,
+  propuestas y decisiones pendientes del trabajo técnico.
 - [`specs/ESPECIFICACION.md`](specs/ESPECIFICACION.md): catálogo y reglas de las
   especificaciones funcionales.
 - [`TFG_Memoria/README.md`](TFG_Memoria/README.md): organización y flujo de

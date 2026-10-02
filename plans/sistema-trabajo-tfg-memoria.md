@@ -35,7 +35,7 @@ de editar.
 
 - Completar el traslado de `TFG_Template/` a `TFG_Memoria/`.
 - Crear el README y el `AGENTS.md` local, y enlazarlos desde la raíz.
-- Actualizar `ESTADO.md` sin crear una spec funcional.
+- Actualizar los puntos de entrada afectados sin crear una spec funcional.
 
 ### Criterios de aceptación
 
@@ -81,7 +81,7 @@ cerrarse con trazabilidad.
 - Compilar con `latexmk` y revisar avisos, referencias y PDF.
 - Comprobar enlaces Markdown, rutas LaTeX y módulos activos.
 - Revisar el diff y la detección de renombres.
-- Dejar `ESTADO.md` sincronizado con el resultado.
+- Dejar coherentes los documentos propietarios y sus enlaces.
 
 ### Criterios de aceptación
 

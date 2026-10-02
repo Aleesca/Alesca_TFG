@@ -446,7 +446,7 @@ no fijan esa ruta ni sustituyen la tabla bibliográfica.
 
 Se aplica el [plan acordado](../../plans/unificacion-atribucion-figuras-tablas.md)
 por petición del autor. Ese archivo se conserva sin modificaciones; este
-apartado y `ESTADO.md` registran la ejecución y su cierre. La indicación de
+apartado registra la ejecución y su cierre. La indicación de
 ejecución pendiente del plan corresponde al momento del acuerdo.
 
 `preamble.sty` define `\fuentepropia`, `\fuenteapartir` y `\fuenteadaptada`,

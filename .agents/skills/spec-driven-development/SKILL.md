@@ -13,8 +13,9 @@ de documentos cuando la tarea ya está suficientemente definida.
 
 Antes de cambiar una capacidad funcional:
 
-1. Lee el `AGENTS.md` aplicable y `ESTADO.md`.
-2. Consulta `specs/ESPECIFICACION.md` y localiza la única spec propietaria.
+1. Lee el `AGENTS.md` aplicable e inspecciona el estado de Git.
+2. Consulta `specs/ESPECIFICACION.md`, localiza la única spec propietaria y
+   léela completa.
 3. Contrasta la intención con el código, las pruebas, los datos, los resultados
    y los planes afectados.
 
@@ -70,7 +71,7 @@ Al cerrar, revisa conjuntamente:
 - implementación y pruebas;
 - datos, configuración, ejecución y resultados afectados;
 - documentación y memoria que consuman esa evidencia;
-- catálogo y `ESTADO.md` cuando cambie su información.
+- catálogo y planes propietarios cuando cambie su información.
 
 El resultado debe permitir relacionar la decisión funcional con su evidencia
 sin duplicar la misma explicación en varios documentos.

@@ -19,9 +19,11 @@ Examina solo el ámbito necesario e identifica problemas relevantes, como:
 - nombres, ubicación o referencias que dificultan encontrar y relacionar la
   información.
 
-Contrasta siempre `AGENTS.md`, `ESTADO.md`, el catálogo de specs y los documentos
-propietarios afectados. La ausencia de una spec no convierte por sí sola una
-capacidad existente en una capacidad nueva.
+Contrasta las instrucciones aplicables y los documentos propietarios afectados;
+consulta el catálogo de specs si el ámbito incluye capacidades funcionales.
+Busca primero las secciones pertinentes y amplía la lectura según sus
+dependencias. La ausencia de una spec no convierte por sí sola una capacidad
+existente en una capacidad nueva.
 
 ## Propuesta y ejecución
 
@@ -40,8 +42,8 @@ Al ejecutar:
 - actualiza enlaces y referencias cuando cambien rutas o títulos;
 - ajusta incrementalmente los documentos propietarios en vez de sustituirlos
   para evitar mantenerlos;
-- revisa el diff completo y actualiza `ESTADO.md` si cambia la fotografía
-  operativa.
+- revisa el diff completo y conserva los pendientes y decisiones vigentes en
+  sus documentos propietarios, sin crear un resumen global paralelo.
 
 ## Cierre cuando se invoca también `conventional-commits`
 

@@ -265,7 +265,6 @@ autoral queda cerrada por instrucción posterior del mismo día.
 | [`docs/citas_pendientes_redaccion.md`](../TFG_Memoria/docs/citas_pendientes_redaccion.md) | Revisar los destinos de las necesidades abiertas según el texto refinado; mantener las limitaciones de Choi y Kritzinger. |
 | [`docs/plan_figuras_diagramas.md`](../TFG_Memoria/docs/plan_figuras_diagramas.md) | Actualizar intención, título, alcance y verificación de la tabla 2.1. |
 | [`docs/referencias_cruzadas_pendientes.md`](../TFG_Memoria/docs/referencias_cruzadas_pendientes.md) | Comprobar las conexiones del posicionamiento y registrar las ubicaciones narrativas de decisiones propias que sigan pendientes. |
-| [`ESTADO.md`](../ESTADO.md) | Reflejar cambios realmente aplicados, verificación y siguientes pasos. |
 | Este plan | Actualizar el seguimiento y la evidencia de cierre. |
 
 El plan inicial permanece como registro de la entrega anterior; el seguimiento
@@ -333,8 +332,8 @@ revisión. Los auxiliares y el PDF se regeneran, no se editan manualmente.
   la implantación pendiente. Little conserva ecuación y frontera consistente,
   con exposición y demostración consultadas y cautela para observaciones finitas.
 - **D:** se sincronizan índice, criterios, fuentes, citas, tabla, referencias
-  narrativas y `ESTADO.md`. Se sustituye `little1961queue` por
-  `harchol2023probability`, conservando la referencia anterior en el plan de
+  narrativas y el entonces existente `ESTADO.md`. Se sustituye
+  `little1961queue` por `harchol2023probability`, conservando la referencia anterior en el plan de
   fuentes. La URL de Sandvik se actualiza tras su redirección. La bibliografía
   contiene 22 entradas y todas están citadas; no hay referencias huérfanas.
 - **E:** compilación canónica con
@@ -358,8 +357,9 @@ consulta; ampliar sus valoraciones sigue pendiente de sus textos completos.
 ## Verificación del cierre y de la sangría — 2026-10-01
 
 Se retira la nota de borrador de 2.5 y se sincroniza el cierre de la revisión
-autoral en el plan inicial, el índice, los criterios y `ESTADO.md`. El autor
-precisa que la sangría afecta únicamente a la primera línea de cada párrafo
+autoral en el plan inicial, el índice, los criterios y el entonces existente
+`ESTADO.md`. El autor precisa que la sangría afecta únicamente a la primera
+línea de cada párrafo
 del texto normal. Se conserva el valor de 0,5 cm de `\parindent`, se activa
 `indentafter` en `titlesec` y se elimina la supresión explícita de sangría
 en el párrafo de la declaración de IA. Los títulos mantienen su formato.
@@ -451,8 +451,7 @@ explicarán la relación entre claridad, evidencia y continuidad.
    y las instrucciones locales según el diagnóstico anterior.
 4. Compilar la memoria con el procedimiento canónico, inspeccionar el PDF y
    comprobar citas, referencias, figuras, tabla, advertencias y desbordamientos.
-5. Revisar el diff completo y registrar el resultado en este plan y
-   `ESTADO.md`.
+5. Revisar el diff completo y registrar el resultado en este plan.
 
 La revisión se considerará cerrada cuando el capítulo se lea con progresión
 clara de principio a fin; los límites necesarios estén explicados junto a las

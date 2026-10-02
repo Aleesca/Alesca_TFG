@@ -2,6 +2,29 @@
 
 > Fuente: solicitud de reorganización documental del proyecto.
 
+## Ajuste vigente — 2026-10-02
+
+Por decisión del usuario se retira `ESTADO.md` y su consulta y actualización
+obligatorias para reducir la duplicación y el contexto procesado en cada tarea.
+No se crea otro resumen global. Git conserva el historial de ediciones; cada
+documento propietario conserva la información vigente de su ámbito.
+
+La consulta parte de las instrucciones aplicables y de los documentos afectados,
+buscando las secciones pertinentes y ampliando la lectura ante dependencias o
+contradicciones. Para un cambio funcional se sigue leyendo completa la spec
+propietaria. Los requisitos, decisiones, supuestos, fuentes y evidencia mantienen
+sus registros; los retoques menores que no los alteren quedan en Git.
+
+Los pendientes técnicos ya están en el plan de organización, los datos CAD en
+su README y las decisiones académicas en los registros de la memoria. La
+justificación pendiente de «P-F» se conserva en los criterios editoriales.
+Las instrucciones raíz y locales, las skills y los enlaces operativos se
+ajustan al mismo criterio. La retirada no inicia el desarrollo técnico ni
+introduce una capacidad funcional.
+
+Las secciones siguientes conservan el diseño inicial como antecedente. Sus
+indicaciones sobre crear o mantener `ESTADO.md` quedan sustituidas por este ajuste.
+
 ## Resumen
 
 Crear un sistema documental vivo compuesto por:

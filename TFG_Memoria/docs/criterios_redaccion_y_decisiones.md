@@ -217,6 +217,8 @@ el [plan de organización](../../plans/organizacion-tfg-planta-motorizacion.md).
   apariciones. Este criterio, precisado por el autor el 2026-10-01, se ha
   aplicado en el capítulo; WIP se introduce en 2.2.4, su primera mención.
 - Los símbolos y unidades recurrentes se incorporan a su lista al introducirlos.
+- La sigla heredada «P-F» sigue pendiente de justificación y se mantiene fuera
+  del cuerpo y de la lista de abreviaturas hasta resolver su significado y uso.
 - Las referencias internas usarán etiquetas estables.
 - El estilo bibliográfico de la memoria es IEEE. Las citas se numeran por orden
   de primera aparición y las citas múltiples se enumeran sin comprimir

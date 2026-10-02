@@ -7,9 +7,9 @@ repositorio. Su objetivo es que cualquier persona o agente pueda continuar el
 trabajo existente, localizar la intención funcional vigente y mantener
 coherentes la implementación, las pruebas y la documentación.
 
-Antes de actuar, se deben consultar la fotografía operativa de
-[`ESTADO.md`](ESTADO.md) y el catálogo de especificaciones de
-[`specs/ESPECIFICACION.md`](specs/ESPECIFICACION.md).
+Antes de actuar, se deben consultar las instrucciones aplicables y los
+documentos propietarios del ámbito afectado. Para cambios de capacidades
+funcionales, el punto de entrada es [`specs/ESPECIFICACION.md`](specs/ESPECIFICACION.md).
 
 ## Jerarquía documental
 
@@ -30,11 +30,11 @@ hacer explícita la contradicción y solicitar una decisión; no se elegirá por
 antigüedad o novedad del archivo.
 
 Las especificaciones expresan la intención y los requisitos funcionales. El
-código y las pruebas describen lo que está implementado y comprobado. `ESTADO.md`
-es únicamente una fotografía operativa reemplazable. Si esta fotografía no
-coincide con el repositorio, se corrige `ESTADO.md`; esa corrección no autoriza a
-alterar silenciosamente una especificación ni a presentar la implementación
-actual como intención funcional.
+código, las pruebas y los artefactos describen lo que está implementado y
+comprobado. Los planes propietarios conservan el trabajo pendiente y las
+decisiones sobre su ejecución. Una divergencia entre intención e implementación
+debe hacerse explícita; no autoriza a alterar silenciosamente una especificación
+ni a presentar la implementación actual como intención funcional.
 
 ## Invariante global: continuidad e incremento
 
@@ -53,28 +53,43 @@ capacidad nueva.
 
 1. Inspeccionar el estado de Git y los cambios existentes para no sobrescribir
    trabajo en curso.
-2. Leer [`ESTADO.md`](ESTADO.md) y contrastarlo con el código, las pruebas y los
-   demás artefactos afectados.
-3. Consultar [`specs/ESPECIFICACION.md`](specs/ESPECIFICACION.md), localizar la
-   única spec propietaria de la capacidad y leerla completa antes de modificarla.
+2. Delimitar el ámbito de la tarea y consultar sus documentos propietarios y
+   artefactos afectados. Buscar primero las secciones pertinentes y ampliar la
+   lectura cuando existan dependencias, dudas o contradicciones. No releer
+   documentos ya consultados en la misma tarea si no han cambiado.
+3. Si se afecta una capacidad funcional, consultar
+   [`specs/ESPECIFICACION.md`](specs/ESPECIFICACION.md), localizar su única spec
+   propietaria y leerla completa antes de modificarla. Las tareas editoriales o
+   de gobierno documental se rigen por sus documentos propietarios.
 4. Continuar desde el estado actual y efectuar el cambio mínimo coherente con
    las reglas y la intención vigentes.
 5. Verificar el comportamiento con las pruebas o comprobaciones pertinentes.
 6. Actualizar de forma conjunta, cuando corresponda:
-   - la spec propietaria y su registro de cambios;
+   - la spec propietaria y su registro de cambios, si cambia la intención funcional;
    - las pruebas y la documentación afectadas;
    - el catálogo de specs, si cambia su metainformación;
-   - `ESTADO.md`, si cambia la fotografía operativa, el trabajo en curso, los
-     próximos pasos, los bloqueos o las decisiones pendientes.
+   - el plan o registro propietario, si cambian sus pendientes, bloqueos o decisiones.
 7. Revisar el diff completo y dejar explícita cualquier contradicción o trabajo
    pendiente que no pueda resolverse dentro del alcance autorizado.
 
-Cuando no exista una spec propietaria, se debe decidir primero si el trabajo
-introduce una capacidad nueva. Solo en ese caso se asignará el siguiente
+Cuando una capacidad funcional no tenga spec propietaria, se debe decidir primero
+si el trabajo introduce una capacidad nueva. Solo en ese caso se asignará el siguiente
 identificador disponible conforme a la portada de especificaciones. Si la
 capacidad ya existe pero aún no está documentada, se debe registrar la
 inconsistencia y solicitar una decisión antes de crear archivos; no se asumirá
 que la ausencia documental convierte la capacidad en nueva.
+
+## Consulta y mantenimiento del contexto
+
+Cada información se mantiene en su documento propietario y se enlaza desde los
+demás. El historial de ediciones se conserva en Git. No se mantiene una
+fotografía global paralela ni se reconstruye todo el historial para cada tarea;
+se consultan los antecedentes relevantes cuando sean necesarios.
+
+Las decisiones, supuestos, fuentes, criterios de aceptación y evidencia de
+resultados conservan sus registros especializados. Un ajuste puramente
+tipográfico o de estilo no exige entradas de seguimiento ni sincronizaciones
+adicionales si no altera esa información.
 
 ## Organización y trazabilidad del trabajo
 

@@ -104,7 +104,7 @@ longitudes, tipos de frase ni preferencias fijas de puntuación.
 
 Durante la implementación, actualizar según corresponda la memoria, los
 criterios editoriales, la metodología, la skill académica y su guía, los
-registros de fuentes y citas, y esta fotografía operativa. El plan inicial y
+registros de fuentes y citas, y el seguimiento de este plan. El plan inicial y
 el refinamiento anterior conservarán su historial; solo se corregirán sus
 referencias operativas si quedan desactualizadas. Este trabajo editorial no
 introduce una capacidad funcional.

@@ -105,8 +105,8 @@ de cada fuente constan en el plan de fuentes.
   recoge la revisión conjunta y el cierre autoral del refinamiento de 2.1–2.5.
 - Las citas aplican el estilo IEEE establecido y solo se activará la bibliografía
   cuando existan entradas reales, consultadas y citadas en el texto.
-- La fotografía operativa y los próximos pasos se sincronizan en
-  [`ESTADO.md`](../ESTADO.md) cuando cambie el estado de este trabajo.
+- El seguimiento y los próximos pasos de este trabajo se mantienen en este
+  plan y, para las revisiones posteriores, en el plan propietario correspondiente.
 
 ## Relación con las especificaciones funcionales
 

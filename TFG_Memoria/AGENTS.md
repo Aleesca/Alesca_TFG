@@ -13,7 +13,6 @@ académico en esta carpeta debe aplicar la skill `redactar-latex-academico`.
 
 ## Fuentes de verdad
 
-- [`../ESTADO.md`](../ESTADO.md): situación operativa del proyecto.
 - [`../specs/ESPECIFICACION.md`](../specs/ESPECIFICACION.md) y la spec
   propietaria que exista: intención funcional de las capacidades.
 - `../src/`, `../tests/`, `../data/`, `../notebooks/` y `../results/`:
@@ -53,6 +52,10 @@ LaTeX y el PDF generado no son fuentes de verdad.
 
 ## Documentación que consultar
 
+Consultar las secciones pertinentes para la tarea y ampliar la lectura cuando
+sus dependencias lo requieran. No cargar todos los registros editoriales por
+defecto.
+
 - Para redactar o revisar: índice detallado, metodología de redacción y
   criterios editoriales.
 - Para una afirmación externa: `plan_fuentes.md` y
@@ -70,10 +73,11 @@ LaTeX y el PDF generado no son fuentes de verdad.
 
 ## Sincronización obligatoria
 
-Cuando una edición cambie la narrativa, las fuentes, las figuras, las
+Cuando una edición cambie el alcance narrativo, las fuentes, las figuras, las
 referencias o la evidencia usada, se actualizarán en el mismo cambio los
-registros editoriales afectados. Si cambia la situación operativa, los próximos
-pasos o una decisión pendiente, se actualizará también `../ESTADO.md`.
+registros editoriales afectados. Los pendientes y decisiones se mantienen en
+su plan o registro propietario. Un retoque de estilo sin efecto en los criterios,
+fuentes, alcance o evidencia no exige añadir seguimiento documental.
 
 ## Verificación
 

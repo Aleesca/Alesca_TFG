@@ -26,7 +26,9 @@ Adapta cada texto a su propósito, destinatario y función dentro del repositori
 
 Antes de editar, identifica qué documento es propietario de la información y
 consulta las instrucciones aplicables. Después revisa coherencia, enlaces y
-referencias afectadas. Si cambia la situación operativa, actualiza `ESTADO.md`.
+referencias afectadas. Actualiza los pendientes y decisiones solo en su
+documento propietario cuando cambien. Los retoques de estilo que no alteren
+decisiones, requisitos o evidencia quedan en Git.
 
 Para redactar o revisar contenido dentro de `TFG_Memoria/`, aplica la skill
 `redactar-latex-academico` y las instrucciones locales de esa carpeta.

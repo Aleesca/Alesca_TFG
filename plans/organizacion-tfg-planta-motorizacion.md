@@ -18,7 +18,7 @@
 
 ## Organización documental y técnica
 
-- `AGENTS.md`, `ESTADO.md` y el catálogo de specs conservan su autoridad. Las
+- `AGENTS.md` y el catálogo de specs conservan su autoridad. Las
   afirmaciones de vigencia y jerarquía que figuran en las propuestas originales
   solo describen la intención de sus autores en aquel paquete.
 - `plans/` contiene la secuencia y la resolución de propuestas; `docs/`, solo
@@ -64,6 +64,9 @@ por esta lectura.
 ## Fases futuras
 
 ### 1. Alineación y confirmación del usuario
+
+El hito sigue abierto: las decisiones imprescindibles para el primer desarrollo
+no están cerradas. Los hitos técnicos 2–6 aún no han comenzado.
 
 Contrastar el alcance general de las fuentes originales con las decisiones del
 repositorio. Registrar lo confirmado y posponer los métodos, herramientas,
