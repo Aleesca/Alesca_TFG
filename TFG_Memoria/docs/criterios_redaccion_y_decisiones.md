@@ -227,20 +227,26 @@ párrafos densos y se actualizan los criterios editoriales, la skill y la guía.
 
 Convención acordada el 2026-10-02 y aplicada por petición del autor conforme al
 [plan de atribuciones](../../plans/unificacion-atribucion-figuras-tablas.md).
+El 2026-10-03 el autor pide simplificar el código LaTeX: la atribución se
+escribe directamente en el pie con texto y `\cite`, sin comandos propios
+para componerla. La gestión de las fuentes permanece en `refs.bib` y en los
+registros editoriales. El
+[registro de ejecución](../../plans/ejecucion/simplificacion-citas-latex.md)
+identifica el acuerdo en chat y sus verificaciones; el plan y las fichas
+anteriores se conservan como antecedentes del sistema sustituido.
+
 La atribución sigue al título en el mismo pie. El comentario es opcional,
-aparece tras punto y coma y se escribe sin punto final: el comando añade el
-punto de cierre. Los comandos robustos de `preamble.sty` son:
+aparece tras punto y coma y la frase termina en punto:
 
-| Procedencia | Comando | Fórmula sin comentario |
-|---|---|---|
-| Recurso elaborado íntegramente para la memoria, sin fuente externa. | `\fuentepropia[comentario]` | Fuente: Elaboración propia. |
-| Gráfico o síntesis propios basados en información externa. | `\fuenteapartir[comentario]{claves}` | Fuente: Elaboración propia a partir de [1], [2]. |
-| Imagen o diagrama de otra fuente, también si se modifica o se anota. | `\fuenteadaptada[comentario]{claves}` | Fuente: Adaptado de [1], [2]. |
+| Procedencia | Texto LaTeX sin comentario |
+|---|---|
+| Recurso elaborado íntegramente para la memoria, sin fuente externa. | `Fuente: Elaboración propia.` |
+| Gráfico o síntesis propios basados en información externa. | `Fuente: Elaboración propia a partir de~\cite{claves}.` |
+| Imagen o diagrama de otra fuente, también si se modifica o se anota. | `Fuente: Adaptado de~\cite{claves}.` |
 
-Se puede omitir por completo `[comentario]`. Las claves se separan con comas
-y el comando produce una única llamada a `\cite`; la configuración IEEE
+Las claves se separan con comas en una única llamada a `\cite`; la configuración IEEE
 mantiene cada referencia en su propio corchete, sin intervalos ni numeración
-manual. Ejemplo: `\fuenteadaptada[anotaciones de elaboración propia]{clave}`.
+manual. Ejemplo: `Fuente: Adaptado de~\cite{clave}; anotaciones de elaboración propia.`
 El comentario conserva los créditos por panel, las transformaciones, la
 licencia enlazada o los límites que requiera el recurso. La atribución no
 modifica las condiciones de reutilización de la fuente; para las figuras

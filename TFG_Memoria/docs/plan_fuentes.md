@@ -304,6 +304,16 @@ contrastan con los conceptos y las simplificaciones de sus fichas. La edición
 concentra las cautelas donde explican la interpretación y conserva procedencia,
 créditos y licencia de los recursos visuales.
 
+### Contraste de las correcciones autorales del 2026-10-03
+
+La revisión de 2.2.2 y 2.4.2 corrige dos afirmaciones que excedían el respaldo
+utilizado, sin añadir referencias ni ampliar el alcance de consulta:
+
+| Pasaje | Fuente contrastada | Alcance conservado |
+|---|---|---|
+| 2.2.2: medición durante el rectificado. | `marpossFenar`, «Description» y «Automatic measurement cycle». | La medición proporciona información en tiempo real durante el mecanizado, sin interrumpirlo. Se retira la afirmación de que integrar la medición incrementa el tiempo de ocupación, no respaldada por la fuente. |
+| 2.4.2: síntesis de búsqueda y simulación. | `elahmadi2022flow`, procedimiento y caso; `urnauer2019buffers`, secciones 3–4. | Se describe la comparación de asignaciones dentro de ambos modelos. La dificultad analítica del problema de Urnauer no se convierte en una inexistencia general de soluciones cerradas para líneas con paradas estocásticas; comparar candidatos tampoco se presenta como demostración de optimalidad global. |
+
 ### Necesidades abiertas tras esta redacción
 
 - Consultar los textos completos de Choi y Kritzinger antes de ampliar sus
