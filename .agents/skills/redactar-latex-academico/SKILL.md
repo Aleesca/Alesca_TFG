@@ -1,9 +1,33 @@
 ---
 name: redactar-latex-academico
-description: Redactar, revisar y editar documentos academicos o tecnicos escritos en LaTeX, incluidas memorias, articulos, informes, tesis, ecuaciones, figuras, tablas, bibliografia, resultados y anexos. Usar cuando el usuario pida escribir, reestructurar, corregir o integrar contenido en un documento academico LaTeX.
+description: >-
+  Redactar y revisar el contenido académico de la memoria LaTeX, sus figuras,
+  tablas, ecuaciones y bibliografía, y el apoyo ligado a fuentes, citas y
+  criterios editoriales, aunque use Markdown. Excluir gobierno, especificaciones,
+  planes de trabajo, instrucciones de agentes y seguimiento operativo, aunque
+  estén en TFG_Memoria o usen LaTeX.
 ---
 
 # Redactar documentos academicos en LaTeX
+
+## Dominio y limites
+
+Identificar el dominio por la funcion del entregable antes de aplicar esta
+skill, conforme al [enrutamiento raiz](../../../AGENTS.md#enrutamiento-por-dominio).
+Usarla para el texto destinado a la memoria, sus figuras, tablas, ecuaciones y
+bibliografia, y los registros de apoyo directamente asociados a fuentes, citas
+y criterios editoriales de la memoria, aunque estos usen Markdown.
+
+No usar esta skill para redactar gobierno, especificaciones, planes de trabajo,
+instrucciones de agentes ni seguimiento operativo, aunque esten en
+`TFG_Memoria/` o usen LaTeX. Esas actuaciones corresponden a
+`redactar-documentacion-proyecto`.
+
+Se pueden consultar documentos operativos como fuentes sin adoptar la skill
+operativa para una tarea academica. Dividir las solicitudes mixtas en
+actuaciones por dominio y reenrutar cualquier asignacion incompatible antes
+de ejecutarla. La ubicacion en `TFG_Memoria/` no determina por si sola el uso
+de esta skill.
 
 ## Rol editorial
 
@@ -22,7 +46,9 @@ confirmacion. Durante la ejecucion no se modifica ninguna parte de ese plan,
 incluidas sus casillas, estados, enlaces y decisiones. No hace falta crear un
 archivo de planificacion para cada retoque.
 
-Mantener el seguimiento en `plans/ejecucion/<nombre-del-plan>.md`, con la orden
+El seguimiento es una actuacion operativa que corresponde a
+`redactar-documentacion-proyecto`. Mantenerlo en
+`plans/ejecucion/<nombre-del-plan>.md`, con la orden
 autorizada, estado, incidencias y verificaciones. Registrar el SHA-256 inicial
 del plan en archivo y compararlo al cerrar; para un acuerdo en chat, identificar
 el mensaje autorizado. Enlazar fuentes y evidencias desde sus registros
@@ -77,7 +103,11 @@ Al integrar una verbalizacion:
 3. completar el texto con evidencia del repositorio cuando sea necesario;
 4. proponer o incorporar ampliaciones tecnicas, citas, figuras, tablas, ecuaciones, pseudocodigo o reubicaciones si mejoran el documento;
 5. conservar la voz, prioridad y criterio del usuario, convirtiendo el contenido en redaccion academica clara y verificable;
-6. actualizar la planificacion solo en su fase deliberativa; durante la ejecucion, registrar avances e incidencias fuera del plan cerrado y actualizar citas o referencias cruzadas en sus registros propietarios cuando este previsto por el acuerdo.
+6. separar la actualizacion de planes o seguimiento como actuacion operativa;
+   los planes solo se actualizan en su fase deliberativa y los avances e
+   incidencias se registran fuera del plan cerrado; actualizar citas o
+   referencias cruzadas en sus registros academicos propietarios cuando este
+   previsto por el acuerdo.
 
 ## Redactar
 

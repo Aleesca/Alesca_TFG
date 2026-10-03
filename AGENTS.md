@@ -37,6 +37,32 @@ están cerrados. Una divergencia entre intención e implementación
 debe hacerse explícita; no autoriza a alterar silenciosamente una especificación
 ni a presentar la implementación actual como intención funcional.
 
+## Enrutamiento por dominio
+
+Antes de seleccionar una skill, identificar el dominio de cada tarea por la
+función del entregable, con independencia de su carpeta o extensión:
+
+- **Operativo:** gobierno, especificaciones, planes de trabajo, instrucciones
+  de agentes, seguimiento y documentación operativa del repositorio. Su
+  redacción corresponde a
+  [`redactar-documentacion-proyecto`](.agents/skills/redactar-documentacion-proyecto/SKILL.md),
+  también cuando el documento esté en `TFG_Memoria/` o use LaTeX.
+- **Académico:** texto destinado a la memoria, sus figuras, tablas, ecuaciones
+  y bibliografía, y registros de apoyo directamente asociados a fuentes, citas
+  y criterios editoriales de la memoria. Su redacción corresponde a
+  [`redactar-latex-academico`](.agents/skills/redactar-latex-academico/SKILL.md),
+  también cuando un registro de apoyo use Markdown.
+
+Una tarea operativa no puede invocar la skill académica para producir planes,
+especificaciones, instrucciones o seguimiento. Una tarea académica no puede
+invocar la skill operativa para redactar el contenido de la memoria, sus
+artefactos o el apoyo académico descrito arriba.
+
+Se pueden consultar documentos del otro dominio como fuentes sin adoptar su
+skill para la tarea asignada. Las solicitudes mixtas se dividen en actuaciones
+con su dominio y skill correspondientes. Si una asignación resulta
+incompatible, se debe reenrutar antes de ejecutarla.
+
 ## Invariante global: continuidad e incremento
 
 > **ANTE CUALQUIER MODIFICACIÓN, ESTÁ PROHIBIDO REINICIAR LA TAREA, RECREAR LA

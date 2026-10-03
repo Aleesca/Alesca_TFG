@@ -1,11 +1,35 @@
 ---
 name: redactar-documentacion-proyecto
-description: Redact or revise repository Markdown documentation, plans, status reports and specifications. Use outside the academic LaTeX manuscript, which has its own specialized skill.
+description: >-
+  Redactar y revisar documentación operativa del repositorio, incluidos gobierno,
+  especificaciones, planes, instrucciones y seguimiento, con independencia de
+  su carpeta o formato, también en TFG_Memoria o LaTeX. Excluir el texto
+  académico de la memoria, sus artefactos y el apoyo ligado a fuentes, citas y
+  criterios editoriales.
 ---
 
 # Redactar documentación del proyecto
 
 Adapta cada texto a su propósito, destinatario y función dentro del repositorio.
+
+## Dominio y límites
+
+Identifica el dominio por la función del entregable antes de aplicar esta skill,
+conforme al [enrutamiento raíz](../../../AGENTS.md#enrutamiento-por-dominio).
+Úsala para gobierno, especificaciones, planes de trabajo, instrucciones de
+agentes, seguimiento y documentación operativa, aunque el documento esté en
+`TFG_Memoria/` o use LaTeX.
+
+No uses esta skill para redactar o revisar el texto académico de la memoria,
+sus figuras, tablas, ecuaciones o bibliografía, ni los registros de apoyo
+directamente asociados a fuentes, citas y criterios editoriales de la memoria.
+Esas actuaciones corresponden a `redactar-latex-academico`.
+
+Puedes consultar documentos académicos como fuentes sin adoptar la skill
+académica para una tarea operativa. Divide las solicitudes mixtas en actuaciones
+por dominio y reenruta cualquier asignación incompatible antes de ejecutarla.
+Para documentos en `TFG_Memoria/`, consulta sus instrucciones locales sin
+derivar a la skill académica por la ubicación del archivo.
 
 ## Criterios de redacción
 
@@ -50,6 +74,3 @@ pendientes y decisiones acordados solo en sus registros propietarios que no
 sean planes cerrados. Los retoques de estilo que no alteren decisiones,
 requisitos o evidencia quedan en Git, además del seguimiento de ejecución
 cuando corresponda.
-
-Para redactar o revisar contenido dentro de `TFG_Memoria/`, aplica la skill
-`redactar-latex-academico` y las instrucciones locales de esa carpeta.
