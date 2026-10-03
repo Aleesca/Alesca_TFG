@@ -1,4 +1,11 @@
-# Ficha de diagrama: título pendiente
+# Plantilla histórica de ficha de diagrama
+
+Este formato se conserva como referencia de las fichas existentes. No se usa
+para crear fichas de nuevas figuras, que siguen el
+[flujo ligero propietario](../../docs/criterios_redaccion_y_decisiones.md#flujo-ligero-para-nuevas-figuras).
+Los campos siguientes describen el formato anterior.
+
+## Ficha de diagrama: título pendiente
 
 ## Identificación
 

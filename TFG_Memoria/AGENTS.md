@@ -82,12 +82,14 @@ sus dependencias lo requieran. No cargar todos los registros editoriales por
 defecto.
 
 - Para redactar o revisar: índice detallado, metodología de redacción y
-  criterios editoriales, incluida la
+  criterios editoriales, incluidos los
+  [criterios editoriales y convenio de incisos](docs/criterios_redaccion_y_decisiones.md#continuidad-y-claridad-de-la-exposición)
+  y la
   [voz gramatical y persona](docs/criterios_redaccion_y_decisiones.md#voz-gramatical-y-persona-de-la-memoria).
   Consultar la [matriz de tono](../.agents/skills/redactar-latex-academico/SKILL.md#1-matriz-de-tono-y-registro)
   de la skill y los [patrones y ejemplos](../.agents/skills/redactar-latex-academico/references/guia-redaccion.md#patrones-de-redaccion-del-corpus)
-  de su guía. Los bloques de las directrices se mantienen en esos destinos
-  propietarios.
+  de su guía, considerando el carácter descriptivo del corpus. Los bloques de
+  las directrices se mantienen en esos destinos propietarios.
 - Para una afirmación externa: `plan_fuentes.md` y
   `citas_pendientes_redaccion.md`; no añadir una cita sin verificar la fuente.
 - Para crear o revisar citas y entradas de `refs.bib`: aplicar el estilo IEEE y
@@ -95,7 +97,14 @@ defecto.
   [patrones operativos](../.agents/skills/redactar-latex-academico/references/patrones-referencias-ieee.md).
 - Para cambiar formato o preliminares: `requisitos_reglamento.md` y la fuente
   normativa oficial aplicable.
-- Para figuras o tablas: `plan_figuras_diagramas.md` y la ficha `FIG-xxx.md`.
+- Para nuevas figuras: aplicar el
+  [flujo ligero propietario](docs/criterios_redaccion_y_decisiones.md#flujo-ligero-para-nuevas-figuras)
+  y consultar el bloque por su etiqueta, el pasaje relacionado y las fuentes
+  necesarias. Para redactar el pasaje no cargar el bloque TikZ completo.
+  `plan_figuras_diagramas.md` y las fichas existentes son antecedentes;
+  consultarlos solo cuando sean pertinentes para una figura ya existente.
+- Para atribuir figuras o tablas: consultar la
+  [convención de atribución](docs/criterios_redaccion_y_decisiones.md#atribución-de-figuras-y-tablas).
 - Para referencias internas todavía inestables:
   `referencias_cruzadas_pendientes.md`.
 - Para explicar implementación, datos o resultados: contrastar directamente con

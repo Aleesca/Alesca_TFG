@@ -18,3 +18,6 @@ TikZ-Cache/
 *.synctex(busy)
 *.synctex(busy).gz
 *.synctex.gz
+
+# Borrador auxiliar transitorio de figuras
+/docs/figuras_pendientes.md

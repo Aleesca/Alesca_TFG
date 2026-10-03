@@ -61,8 +61,10 @@ la ejecución es una elección local solo si mantiene el acuerdo cerrado.
    resultados aplicables.
 3. **Cubrir fuentes.** Consultar el plan de fuentes y registrar las afirmaciones
    que todavía carezcan de respaldo.
-4. **Diseñar el apoyo visual.** Registrar cada recurso necesario antes de
-   producirlo y conservar su fuente reproducible.
+4. **Diseñar el apoyo visual.** Para nuevas figuras, acordar el lote en chat
+   conforme al [flujo ligero propietario](criterios_redaccion_y_decisiones.md#flujo-ligero-para-nuevas-figuras).
+   Ese criterio regula integración, procedencia, consulta y cierre; los
+   registros de figuras anteriores se consultan solo cuando sean pertinentes.
 5. **Redactar.** Desarrollar las ideas en párrafos conectados, distinguiendo
    antecedentes, decisiones propias, método, evidencia e interpretación.
    Integrar las condiciones y limitaciones donde explican el alcance de cada
@@ -74,8 +76,9 @@ la ejecución es una elección local solo si mantiene el acuerdo cerrado.
    transiciones y coherencia con los apartados vecinos.
 7. **Compilar e inspeccionar.** Resolver errores y revisar visualmente el PDF.
 
-La actualización de fuentes, citas, figuras o referencias prevista por el
-acuerdo se realiza en sus registros propietarios si no actúan como plan cerrado.
+La actualización de fuentes, citas o referencias prevista por el acuerdo se
+realiza en sus registros propietarios si no actúan como plan cerrado. Para
+nuevas figuras se aplica el registro mínimo del flujo ligero enlazado.
 El estado y el cierre de la ejecución se mantienen en el seguimiento externo.
 
 ## Cierre de sección y bloque

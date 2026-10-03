@@ -58,8 +58,12 @@ El análisis del corpus revela una voz académica pragmática, orientada a la in
 
 El desarrollo sobre densidad, conectores, ritmo, giros y ejemplos se mantiene
 en los [patrones de redaccion de la guia](references/guia-redaccion.md#patrones-de-redaccion-del-corpus).
-Para la memoria del TFG, consultar la
-[voz gramatical y persona](../../../TFG_Memoria/docs/criterios_redaccion_y_decisiones.md#voz-gramatical-y-persona-de-la-memoria)
+Los bloques literales del corpus describen patrones observados en textos
+reales de ingeniería como referencia descriptiva de autenticidad; las
+imperfecciones sintácticas, modismos o giros coloquiales no son recursos
+normativos que deban añadirse o forzarse artificialmente en la redacción formal.
+Para la memoria del TFG, consultar los
+[criterios editoriales, convenio de incisos y voz gramatical](../../../TFG_Memoria/docs/criterios_redaccion_y_decisiones.md)
 en su registro editorial propietario.
 
 ## Gestionar verbalizaciones
@@ -112,7 +116,13 @@ Al integrar una verbalizacion:
 - Dar procedencia a datos, figuras, tablas y resultados.
 - Evitar bloques de codigo extensos cuando una explicacion, ecuacion o pseudocodigo breve sea suficiente.
 - No versionar artefactos auxiliares generados por la compilacion salvo que el proyecto indique lo contrario.
-- Si se anaden o modifican figuras y diagramas, conservar una fuente editable y documentar su intencion, contenido, convenciones y procedimiento de reproduccion cuando el proyecto lo requiera.
+- Para nuevas figuras de `TFG_Memoria/`, aplicar el
+  [flujo ligero propietario](../../../TFG_Memoria/docs/criterios_redaccion_y_decisiones.md#flujo-ligero-para-nuevas-figuras).
+  Consultar el pasaje y sus vecinos al redactar, y el bloque por etiqueta y su
+  explicacion al editar el diagrama. Las fichas y fuentes separadas existentes
+  se conservan y se consultan solo cuando sean pertinentes.
+- En otros documentos, conservar la fuente editable y la procedencia necesaria
+  de figuras y diagramas conforme a las reglas del proyecto.
 
 ## Verificar
 

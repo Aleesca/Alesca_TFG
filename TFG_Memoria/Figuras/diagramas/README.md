@@ -1,23 +1,13 @@
-# Fuentes reproducibles de diagramas
+# Diagramas existentes y flujo para nuevas figuras
 
-Los diagramas se mantienen preferentemente como fuentes TikZ o como scripts
-reproducibles cuando proceden de datos. Nunca se conservará solo la exportación
-incluida en la memoria.
+Las nuevas figuras siguen el
+[flujo ligero propietario](../../docs/criterios_redaccion_y_decisiones.md#flujo-ligero-para-nuevas-figuras).
+Ese criterio regula integración, identificación, procedencia, reproducción y
+cierre por lote. Esta carpeta conserva las fichas y fuentes separadas de los
+recursos existentes; se consultan cuando sean pertinentes. `PLANTILLA.md`
+queda como referencia del formato anterior.
 
-Cada recurso usará un identificador `FIG-xxx` y una ficha Markdown creada desde
-`PLANTILLA.md`:
-
-```text
-FIG-001.md
-FIG-001.tex
-FIG-001.pdf
-```
-
-Si se genera con Python, la fuente será `FIG-xxx.py` y la ficha indicará los
-datos y el comando exactos. Las exportaciones deben ser legibles al tamaño de
-inclusión, emplear etiquetas en español y no depender solo del color.
-
-## Figuras del estado del arte
+## Figuras existentes del estado del arte
 
 FIG-001–FIG-008 están integradas mediante `\input` desde el capítulo; sus
 fuentes TikZ se compilan dentro de `main.tex`. No necesitan PDF intermedios.

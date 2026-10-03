@@ -22,7 +22,7 @@ TFG_Memoria/
 ├── appendices/              # Esqueletos de evidencia de apoyo
 ├── docs/                    # Planificación y control editorial
 ├── Figuras/
-│   ├── diagramas/          # Fichas y fuentes editables
+│   ├── diagramas/          # Fichas y fuentes de figuras existentes
 │   └── resultados/         # Gráficas derivadas de datos
 ├── AGENTS.md               # Reglas específicas de la memoria
 └── .gitignore              # Exclusión de artefactos generados
@@ -120,7 +120,7 @@ ejecuciones se mantiene fuera del plan cerrado.
 | `requisitos_reglamento.md` | Requisitos formales confirmados y por verificar. |
 | `plan_fuentes.md` | Necesidades bibliográficas por tema. |
 | `citas_pendientes_redaccion.md` | Afirmaciones que aún requieren respaldo. |
-| `plan_figuras_diagramas.md` | Inventario y trazabilidad de recursos visuales. |
+| `plan_figuras_diagramas.md` | Antecedentes de planificación y trazabilidad de figuras existentes. |
 | `referencias_cruzadas_pendientes.md` | Relaciones internas sin etiqueta estable. |
 | [Plan operativo del estado del arte](../plans/redaccion-estado-del-arte.md) | Tareas, entregables, criterios y seguimiento histórico del capítulo 2. |
 | `../plans/ejecucion/<nombre-del-plan>.md` | Autorización, estado, incidencias y verificaciones de cada ejecución, separados del plan cerrado. |
@@ -131,17 +131,12 @@ siempre que no actúen como plan cerrado; en ese caso el avance se registra fuer
 
 ## Figuras reproducibles
 
-Los diagramas explicativos usarán un identificador estable `FIG-xxx`. Cada
-figura tendrá, cuando proceda:
-
-```text
-FIG-xxx.md    # Intención, contenido, fuentes y verificación
-FIG-xxx.tex   # Fuente TikZ editable, o FIG-xxx.py para una gráfica
-FIG-xxx.pdf   # Exportación consumida por la memoria
-```
-
-Las gráficas de resultados deben registrar además los datos de entrada, el
-comando de generación y la revisión del repositorio de la que proceden.
+Las nuevas figuras siguen el
+[flujo ligero propietario](docs/criterios_redaccion_y_decisiones.md#flujo-ligero-para-nuevas-figuras),
+que regula la preparación por lote, la integración por etiqueta, la
+procedencia y el cierre. Las fichas y fuentes separadas ya existentes se
+conservan como antecedentes; no son una plantilla obligatoria para nuevas
+incorporaciones.
 
 ## Incorporar contenido nuevo
 

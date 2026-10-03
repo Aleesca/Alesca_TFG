@@ -53,6 +53,40 @@ Dos ejemplos de la revisión explican el criterio:
 Estos ejemplos orientan la revisión contextual; no establecen sustituciones
 automáticas ni una regla general de palabras prohibidas.
 
+La revisión V3 (2026-10-03), acordada en el
+[plan de refinamiento V3](../../plans/refinamiento-estado-del-arte-v3.md)
+a partir de las observaciones de `Errores_redaccion_EA.md`, establece los
+siguientes criterios editoriales complementarios:
+
+- **Convenio de puntuación e incisos:**
+  - *Paréntesis:* reservados para siglas, denominaciones en otros idiomas
+    (principalmente inglés) y datos auxiliares breves.
+  - *Rayas (guiones largos `---`):* incisos explicativos ocasionales que matizan
+    o ilustran un concepto dentro de la oración.
+  - *Explicaciones extensas o esenciales:* se integran directamente en la oración
+    principal o se desarrollan en una oración independiente, evitando acumulaciones
+    de incisos o paréntesis anidados.
+- **Naturalidad y precisión léxica:**
+  - Emplear español de España estándar, verbos directos y términos concretos.
+    Preferir «transporte», «manipulación» o «almacenamiento» frente a
+    «manutención» cuando describan con precisión la operación.
+  - Evitar términos artificiosos y muletillas de pretendida tecnicidad como
+    «documenta», «cómputo» o similares; utilizar verbos específicos acordes
+    con la acción real («muestra», «describe», «detalla», «calcula», «recoge»).
+- **Explicaciones matemáticas y estadísticas:**
+  - Identificar explícitamente magnitudes, cantidades y divisores, evitando
+    formulaciones herméticas. En promedios temporales frente a promedios por
+    entidad, explicitar la base de cálculo y el procedimiento de ponderación.
+- **Equilibrio de extensión y párrafos:**
+  - Distribuir los párrafos según sus ideas centrales, evitando tanto
+    enunciados telegráficos como parrafadas densas e intensas. Cada párrafo
+    debe mantener una extensión proporcionada con una idea reconocible.
+- **Carácter descriptivo de los patrones del corpus:**
+  - Los bloques literales del corpus describen rasgos observados en textos
+    reales de ingeniería. Son observaciones descriptivas de autenticidad; las
+    imperfecciones sintácticas, modismos o giros coloquiales no constituyen
+    recursos que deban añadirse o forzarse artificialmente en la redacción formal.
+
 ## Voz gramatical y persona de la memoria
 
 La integración de las directrices, solicitada por el autor el 2026-10-02,
@@ -173,6 +207,22 @@ locales remiten al criterio propietario. La verificación y la paginación final
 se registran en el plan de refinamiento. El cierre autoral del 2026-10-01 se
 conserva como antecedente, sin atribuir una aprobación nueva al texto editado.
 
+El 2026-10-03 el autor ordena implementar el
+[plan de refinamiento V3](../../plans/refinamiento-estado-del-arte-v3.md)
+para atender las observaciones de `Errores_redaccion_EA.md`. Se corrigen los
+pasajes señalados en 2.1.1 (descripción directa de Highland Park sin cautela
+forzada), 2.2.2 (rayas para el inciso de endurecimiento y conservación del
+contraste de preformas), 2.2.4 (separación de ensayos en frío y en caliente,
+retirando la frase redundante sobre obligatoriedad y equivalencia), la
+explicación de la figura 2.6 (relación directa entre capacidad de buffer,
+llenado, vaciado y propagación de paradas), 2.3.4 (explicación directa del
+promedio ponderado en el tiempo frente a la media por pieza), la figura 2.9 y
+FIG-008 (circuito conceptual de propuesta y evaluación con indicadores, y ajuste
+de ancho del rótulo inferior). Asimismo, se sustituye sistemáticamente
+«manutención» por términos precisos («transporte», «manipulación»), se eliminan
+las repeticiones de «documenta» y «cómputo», se equilibra la longitud de
+párrafos densos y se actualizan los criterios editoriales, la skill y la guía.
+
 ## Atribución de figuras y tablas
 
 Convención acordada el 2026-10-02 y aplicada por petición del autor conforme al
@@ -193,7 +243,8 @@ mantiene cada referencia en su propio corchete, sin intervalos ni numeración
 manual. Ejemplo: `\fuenteadaptada[anotaciones de elaboración propia]{clave}`.
 El comentario conserva los créditos por panel, las transformaciones, la
 licencia enlazada o los límites que requiera el recurso. La atribución no
-modifica las condiciones de reutilización documentadas en las fichas.
+modifica las condiciones de reutilización de la fuente; para las figuras
+existentes se conservan las documentadas en sus fichas.
 
 Los índices usan el título breve de `\caption[título breve]{...}`, sin la
 atribución. Las nueve figuras del estado del arte emplean adaptación en
@@ -201,6 +252,80 @@ FIG-001–FIG-003, FIG-007 y FIG-009, y elaboración propia a partir de fuentes
 en FIG-004–FIG-006 y FIG-008. La tabla `tab:cadena-motorizacion` usa esta
 última fórmula con sus siete fuentes en el pie y conserva las citas por fila.
 Este criterio se aplica también a futuros recursos.
+
+## Flujo ligero para nuevas figuras
+
+Criterio autorizado por el autor el 2026-10-03 al ordenar implementar el
+[plan de flujo ligero](../../plans/flujo-ligero-figuras-memoria.md).
+Rige para las figuras añadidas desde esta implementación. Los diagramas,
+fichas, registros y planes anteriores se conservan íntegros y se consultan
+solo cuando sean pertinentes para el recurso tratado. El
+[seguimiento de implementación](../../plans/ejecucion/flujo-ligero-figuras-memoria.md)
+conserva las verificaciones de este cambio documental.
+
+### Preparación del lote
+
+Antes de producir las figuras, acordar en el chat el alcance y los criterios
+de aceptación del lote. La orden de implementar cierra ese acuerdo, que se
+conserva en el chat conforme a la separación global de fases.
+
+Se puede usar como máximo un borrador auxiliar por capítulo/lote en
+`TFG_Memoria/docs/figuras_pendientes.md`, ruta exacta excluida de Git en
+`TFG_Memoria/.gitignore`. El borrador no es fuente de verdad ni plan
+autorizado. Por figura contiene únicamente etiqueta prevista, ubicación,
+pregunta o mensaje, contenido, procedencia prevista y criterio de aceptación;
+las convenciones comunes se enlazan. Al cerrar el lote, trasladar solo los
+pendientes reales a sus registros propietarios y borrar el borrador. El
+acuerdo autorizado y el seguimiento se conservan.
+
+### Integración y procedencia
+
+La etiqueta semántica `fig:...` es el identificador estable de cada figura;
+LaTeX mantiene la numeración visual y las referencias cruzadas. Las nuevas
+figuras no requieren un identificador editorial `FIG-xxx` adicional.
+
+Integrar los diagramas TikZ nuevos directamente en el entorno `figure` de
+la sección `.tex` correspondiente. Delimitar el bloque con comentarios
+breves que incluyan su etiqueta, por ejemplo `% Inicio figura fig:recorrido`
+y `% Fin figura fig:recorrido`. Los estilos compartidos permanecen en
+`preamble.sty`. No crear un `.tex`, `.md` o PDF auxiliar por figura.
+Mantener los rótulos en español, legibles al tamaño de inclusión y comprensibles
+sin depender solo del color.
+
+Conservar las imágenes necesarias para compilar. Las gráficas derivadas de
+datos mantienen sus datos y fuente reproducible comunes al lote o conjunto
+relacionado, con los comandos y la revisión necesarios para reproducirlas;
+no requieren una ficha individual.
+
+La atribución se registra en el pie según la
+[convención de atribución](#atribución-de-figuras-y-tablas) y las fuentes
+bibliográficas en `refs.bib`. Añadir un comentario local solo cuando hagan
+falta datos singulares para reproducir o interpretar el recurso: URL y
+licencia de una imagen, transformación aplicada o enlace a los datos/código
+propietarios. Conservar procedencia, condiciones de reutilización y límites
+necesarios sin duplicarlos en otros registros. No copiar llamadas, pies,
+versiones anteriores, paginación, explicaciones del diagrama ni verificaciones
+rutinarias a un inventario paralelo.
+
+### Consulta, verificación y cierre
+
+Para redactar, leer el pasaje y sus vecinos relevantes sin cargar el bloque
+TikZ completo. Para editar un diagrama, localizar su etiqueta y leer su bloque
+y el texto que lo explica, sin consultar fichas de otras figuras. Ampliar la
+consulta a fuentes, datos o antecedentes cuando el contenido lo requiera y
+registrar únicamente la procedencia o limitación necesaria para mantenerlo.
+
+Tras integrar un lote, compilar con el
+[procedimiento canónico de la memoria](../AGENTS.md#verificación) e
+inspeccionar cada figura en el PDF: contenido, legibilidad, ubicación,
+llamada, pie, atribución, etiqueta y referencias.
+
+Cerrar con una entrada breve por lote en un registro de ejecución estable
+del capítulo, `plans/ejecucion/figuras-<capitulo>.md` desde la raíz. Identificar
+el mensaje de autorización y el acuerdo en chat, las etiquetas incluidas,
+el resultado, las verificaciones y las excepciones. Si el capítulo ya tiene
+un registro de ejecución para sus lotes de figuras, continuar en él y
+conservar las entradas anteriores. No mantener una crónica por figura.
 
 ## Decisiones que deben justificarse
 
