@@ -92,3 +92,68 @@ de las notas se limita al workflow autorizado.
   finales. La comprobación del diff local no produce errores.
 
 La publicación queda completada, sin pendientes de ejecución.
+
+## Ejecución v0.3.0 — 2026-10-03
+
+### Autorización, acuerdo y revisión
+
+- **Orden autorizada:** mensaje del usuario en este chat del 2026-10-03:
+  «[@GitHub] haz tu la release por mi».
+- **Plan cerrado en chat:** propuesta inmediatamente anterior de publicar una
+  nueva prerelease del workflow con `v0.3.0` como etiqueta candidata, sujeta a
+  comprobar disponibilidad, y la revisión resultante del commit propuesto.
+  Las notas agrupan separación de dominios de redacción, flujo ligero de
+  nuevas figuras y criterios editoriales reutilizables. No se incluyen avances
+  concretos de capítulos.
+- **Revisión prevista:** `5951939cf9eb066855fbf44eaf0e7a3820dcb9d1`,
+  `docs(skills): separate operational and academic writing domains`.
+  Al iniciar, el commit ya existe en `main` y `origin/main`; Git está limpio.
+- **Estado:** completada; prerelease publicada y verificada el 2026-10-03.
+- **Versión publicada:** [Actualización del workflow del TFG — v0.3.0](https://github.com/Aleesca/Alesca_TFG/releases/tag/v0.3.0).
+
+### Incidencias y verificaciones
+
+La consulta de releases mediante el conector GitHub devuelve `404 Not Found`
+para el repositorio configurado. El navegador integrado muestra GitHub sin
+sesión iniciada y Git no dispone de autenticación utilizable para consultar
+el remoto. El usuario indica que se le debe permitir introducir las
+credenciales. Se abre y conserva la pantalla de inicio de sesión del navegador
+integrado para que complete la autenticación y después continuar con la
+publicación ya autorizada. Esta incidencia no cambia el acuerdo.
+
+Se ha verificado el commit previsto y su mensaje, la ausencia de cambios
+locales al inicio y la integridad del plan de enrutamiento, cuyo SHA-256 sigue
+siendo `4a54c5e210a6afd1b4125aebb4c1f27b7a8aa6b48124ec699735ddb0bfd5bb5c`.
+
+El usuario confirma que ha iniciado sesión. El navegador permite consultar el
+repositorio privado, la revisión remota `5951939` y las dos prereleases
+anteriores. El selector de etiquetas confirma que `v0.3.0` está disponible.
+Se selecciona el commit concreto, se marca la condición Pre-release y se
+publica mediante el navegador integrado.
+
+Durante la preparación, el usuario pide evitar la formulación sobre patrones
+del corpus por su tono artificial. El punto de redacción académica queda como
+«pautas más claras para elegir los términos, explicar las ideas y usar los
+incisos y la puntuación». Es un ajuste editorial de las notas dentro del
+alcance acordado.
+
+### Publicación y cierre
+
+- La página publicada muestra `v0.3.0`, el título acordado, la condición
+  **Pre-release** y el enlace al commit
+  `5951939cf9eb066855fbf44eaf0e7a3820dcb9d1`.
+- Las notas publicadas son propietarias de la descripción de esta versión.
+  Recogen los tres cambios de workflow acordados con la corrección editorial
+  del usuario. Las versiones `v0.1.0` y `v0.2.0` se conservan.
+- Se inspecciona y guarda la
+  [evidencia visual de la publicación](/home/alesca/.codex/visualizations/2026/10/03/01a10232-8ca1-73c0-889b-035604cd8c14/prerelease-workflow-v0.3.0.jpg).
+- La publicación no altera el commit existente. Este registro queda como único
+  cambio local, pendiente de versionado; se propone un commit independiente
+  `docs(releases): record workflow v0.3.0 prerelease publication`, porque
+  documenta la publicación y su evidencia, una unidad distinta del
+  enrutamiento de skills ya publicado.
+- Se revisa el diff del registro, se comprueban sus enlaces locales y espacios
+  finales y se confirma que el plan de enrutamiento conserva su SHA-256.
+
+La publicación de v0.3.0 queda completada. El commit del registro se mantiene
+como propuesta para el usuario.
