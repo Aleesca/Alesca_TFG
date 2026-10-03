@@ -18,12 +18,26 @@
 - Presentar como pendiente cualquier afirmacion que aun no tenga fuente o evidencia.
 
 ## Claridad
-
-- Preferir frases directas y terminos precisos.
-- Evitar grandilocuencia, vaguedad y repeticiones.
+ 
+- Preferir frases directas, verbos activos y terminos precisos en espanol de Espana.
+- Evitar grandilocuencia, vaguedad, repeticiones y muletillas de pretendida
+  tecnicidad (p. ej., evitar el abuso de «documenta» o «computo»).
+- Preferir terminos directos y propios de la operacion («transporte», «manipulacion»
+  o «almacenamiento» frente a calcos como «manutencion»).
 - Definir siglas, simbolos y terminos especializados al introducirlos.
 - Mantener terminologia consistente en todo el documento.
+- En explicaciones matematicas y estadisticas, explicitar con precision magnitudes,
+  cantidades y divisores.
 - Explicar tablas y figuras en el texto sin repetir todos sus valores.
+
+## Convenio de incisos y puntuacion
+
+- **Parentesis:** siglas, denominaciones en otros idiomas (ingles) y datos
+  auxiliares breves.
+- **Rayas (`---`):** incisos explicativos ocasionales que matizan o ilustran un
+  concepto dentro de la frase.
+- **Explicaciones extensas o esenciales:** integrarlas en la oracion principal o
+  desarrollarlas en una frase independiente, sin acumular incisos parenteticos.
 
 ## Continuidad de la exposicion
 
@@ -63,6 +77,12 @@ aportados por el autor en las directrices de redacción. La
 [matriz de tono](../SKILL.md#1-matriz-de-tono-y-registro) se mantiene en la
 skill y la [voz gramatical de la memoria](../../../../TFG_Memoria/docs/criterios_redaccion_y_decisiones.md#voz-gramatical-y-persona-de-la-memoria)
 en su registro editorial.
+
+Estos patrones tienen carácter estrictamente descriptivo: reflejan rasgos
+observados en textos reales de ingeniería para comprender su tono pragmático
+y auténtico. Las imperfecciones sintácticas, modismos, peculiaridades o giros
+coloquiales documentados no son recursos normativos que deban añadirse o
+forzarse artificialmente en la redacción formal de la memoria.
 
 ### **Nivel de densidad léxica y complejidad oracional**
 
