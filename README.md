@@ -71,20 +71,30 @@ uv python install 3.14.7
 .\scripts\uv.ps1 sync --locked
 ```
 
-El lanzador de Windows guarda el entorno fuera del repositorio. En CachyOS
-están pendientes la instalación y la validación en el equipo. Cuando esté
-disponible, ejecuta:
+El lanzador de Windows guarda el entorno fuera del repositorio. La instalación
+y ejecución en CachyOS también se han validado; sus resultados constan en el
+[registro de ejecución](plans/ejecucion/entorno-python-uv-multiplataforma.md).
+Para preparar el entorno en CachyOS con el instalador oficial, ejecuta:
 
 ```bash
-uv self update 0.12.23
+curl --proto '=https' --tlsv1.2 -LsSf https://astral.sh/uv/0.12.23/install.sh | env UV_INSTALL_DIR="$HOME/.local/bin" UV_NO_MODIFY_PATH=1 sh
+uv --version
 uv python install 3.14.7
 bash scripts/uv.sh sync --locked
 ```
 
-El lanzador Bash propone guardar ese entorno en
-`${XDG_DATA_HOME:-$HOME/.local/share}/uv/venvs/Alesca_TFG`; la ruta aún no se ha
-validado en CachyOS. Ambos lanzadores sitúan uv en la raíz del repositorio y
-mantienen sus entornos fuera del árbol de trabajo.
+La carpeta `~/.local/bin` debe estar en `PATH` antes que la instalación de uv
+del sistema; el comando de instalación no modifica los perfiles de la terminal.
+Comprueba que `uv --version` muestra `0.12.23` o posterior antes de continuar.
+Si utilizas uv instalado mediante pacman, actualízalo con ese gestor;
+`uv self update` corresponde a instalaciones mediante el
+[instalador oficial](https://docs.astral.sh/uv/getting-started/installation/#upgrading-uv).
+
+El lanzador Bash guarda el entorno en
+`${XDG_DATA_HOME:-$HOME/.local/share}/uv/venvs/Alesca_TFG`, ruta ya validada en
+CachyOS. Ambos lanzadores sitúan uv en la raíz del repositorio y mantienen sus
+entornos fuera del árbol de trabajo. Cada ruta externa se reserva a la copia
+principal de este proyecto; no se debe compartir entre proyectos o checkouts.
 
 Añade dependencias de ejecución o desarrollo con el lanzador correspondiente:
 
