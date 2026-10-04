@@ -33,17 +33,21 @@ Cada tarea distingue planificación e implementación conforme a la
 [invariante global](AGENTS.md#invariante-global-separación-de-planificación-e-implementación).
 La orden de implementar cierra el plan presentado, en archivo o chat, y permite
 empezar sin otra confirmación. El plan queda íntegramente en lectura; los avances,
-incidencias y verificaciones se registran en
-`plans/ejecucion/<nombre-del-plan>.md`. Para un archivo, se compara al cerrar su
-SHA-256 con el registrado al inicio; para un acuerdo en chat, se identifica el
-mensaje autorizado. Un hallazgo que exija cambiar el acuerdo detiene toda la
+incidencias y verificaciones de las implementaciones en el repositorio se
+registran en `plans/ejecucion/<nombre-del-plan>.md`. Para un archivo, se compara
+al cerrar su SHA-256 con el registrado al inicio; para un acuerdo en chat, se
+identifica el mensaje autorizado. Un hallazgo que exija cambiar el acuerdo detiene toda la
 ejecución. Solo el usuario puede reabrir explícitamente la planificación, cuya
 revisión requiere después una nueva orden de implementar.
+
+El seguimiento de la publicación y actualización de releases se completa en
+GitHub y el chat, conforme al
+[gobierno raíz](AGENTS.md#registro-de-ejecución-y-cierre).
 
 | Directorio | Responsabilidad |
 |---|---|
 | `plans/` | Planificación, propuestas y decisiones del usuario; los planes cerrados se conservan íntegros. |
-| `plans/ejecucion/` | Orden autorizada, estado, incidencias y verificaciones de cada ejecución; enlaces a evidencias propietarias. |
+| `plans/ejecucion/` | Orden autorizada, estado, incidencias y verificaciones de las implementaciones en el repositorio; enlaces a evidencias propietarias. |
 | `docs/` | Decisiones metodológicas confirmadas por el usuario, con su evidencia. |
 | `references/propuestas-pendientes/` | Documentos originales de contexto, sin autoridad normativa. |
 | `specs/` | Contratos de capacidades funcionales estables y su evolución. |

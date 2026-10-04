@@ -112,8 +112,14 @@ plan durante la implementación.
 
 ### Registro de ejecución y cierre
 
-El seguimiento se mantiene en `plans/ejecucion/<nombre-del-plan>.md`, con enlace
-al plan, referencia a la orden autorizada, estado, incidencias y verificaciones.
+Para publicar o actualizar releases, utiliza GitHub como registro propietario
+de las notas, la etiqueta, la revisión y el estado de publicación. Comunica el
+cierre en el chat con el enlace a la release y la confirmación de esos datos.
+Este recorrido constituye el seguimiento y cierre completos de la publicación.
+
+El seguimiento de las implementaciones en el repositorio se mantiene en
+`plans/ejecucion/<nombre-del-plan>.md`, con enlace al plan, referencia a la orden
+autorizada, estado, incidencias y verificaciones.
 Para un acuerdo en chat se usa un nombre estable de la tarea y se identifica
 el mensaje autorizado. Si hay ejecuciones anteriores en ese registro, se
 conservan y se añade la nueva ejecución.
@@ -141,8 +147,10 @@ sus incidencias y avances se registran fuera durante la ejecución.
    propietaria y leerla completa antes de modificarla. Las tareas editoriales o
    de gobierno documental se rigen por sus documentos propietarios.
 4. Determinar la fase: en planificación, ajustar los documentos propietarios;
-   en implementación, identificar el plan cerrado por la orden del usuario e
-   iniciar el registro de ejecución, incluido su SHA-256 si es un archivo.
+   en implementación, identificar el plan cerrado por la orden del usuario y
+   abrir el seguimiento en el destino establecido en
+   [registro de ejecución y cierre](#registro-de-ejecución-y-cierre), incluido
+   el SHA-256 del plan si es un archivo.
 5. Continuar desde el estado actual y efectuar el cambio mínimo acordado.
    Aplicar la invariante de separación ante cualquier desvío.
 6. Verificar el comportamiento con las pruebas o comprobaciones pertinentes.
@@ -152,7 +160,8 @@ sus incidencias y avances se registran fuera durante la ejecución.
    - las pruebas y la documentación afectadas;
    - el catálogo de specs, si cambia su metainformación;
    - los registros especializados que no sean planes cerrados;
-   - el registro de ejecución para avances, bloqueos, incidencias y cierre.
+   - el seguimiento en su registro propietario para avances, bloqueos,
+     incidencias y cierre.
 8. Revisar el diff completo, comprobar la integridad del plan cerrado y dejar
    explícita cualquier contradicción o trabajo pendiente que no pueda
    resolverse dentro del alcance autorizado.

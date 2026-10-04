@@ -79,3 +79,26 @@ y los flujos especializados enlazados arriba.
 | El usuario ordena implementar el plan revisado. | Se inicia una nueva ejecución autorizada y se conserva el seguimiento anterior. |
 
 No quedan pendientes de esta implementación.
+
+## Ajuste del seguimiento de releases — 2026-10-04
+
+- **Orden autorizada:** mensaje del usuario en este chat del 2026-10-04 que
+  solicita implementar una indicación afirmativa para registrar las releases
+  en GitHub y confirmar su publicación en el chat.
+- **Acuerdo cerrado en chat:** ajustar la indicación en el gobierno raíz y
+  alinear su resumen en README. Este ajuste se registra como una nueva
+  ejecución de gobierno en este seguimiento existente.
+- **Estado:** completada el 2026-10-04.
+- **Conservación:** las eliminaciones previas de `Errores_redaccion_EA.md` y
+  `actualizacion-prerelease-workflow-tfg.md` se conservan. El plan histórico
+  mantiene el SHA-256
+  `efa89cde4380a20e54bf464e9831deaf5bdeedfbf7f8ca78276d0b18946db049`
+  comprobado al inicio de este ajuste.
+- **Cambios:** indicación en el
+  [gobierno raíz](../../AGENTS.md#registro-de-ejecución-y-cierre), adaptación
+  de sus pasos de seguimiento y resumen enlazado en el
+  [README](../../README.md#organización-del-trabajo).
+- **Verificación:** el texto añadido utiliza formulaciones afirmativas;
+  `git diff --check` pasa y los enlaces locales son válidos. El plan histórico
+  conserva al cierre el SHA-256 comprobado al inicio. El historial previo de
+  este seguimiento permanece íntegro.
