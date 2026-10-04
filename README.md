@@ -55,6 +55,63 @@ revisión requiere después una nueva orden de implementar.
 | `TFG_Memoria/` | Narración académica sustentada por evidencia y registros editoriales. |
 | `.agents/skills/` | Instrucciones especializadas para las tareas recurrentes del proyecto. |
 
+## Entorno Python con uv
+
+El proyecto fija Python `3.14.7` en `.python-version` y guarda las dependencias
+de desarrollo en `pyproject.toml` y `uv.lock`. Se requiere uv `0.12.23` o
+posterior. Instálalo siguiendo la [guía oficial de uv](https://docs.astral.sh/uv/getting-started/installation/)
+y actualízalo a la versión prevista; luego instala la copia gestionada de
+Python y sincroniza el entorno del proyecto.
+
+En Windows, ejecuta una vez:
+
+```powershell
+uv self update 0.12.23
+uv python install 3.14.7
+.\scripts\uv.ps1 sync --locked
+```
+
+El lanzador de Windows guarda el entorno fuera del repositorio. En CachyOS
+están pendientes la instalación y la validación en el equipo. Cuando esté
+disponible, ejecuta:
+
+```bash
+uv self update 0.12.23
+uv python install 3.14.7
+bash scripts/uv.sh sync --locked
+```
+
+El lanzador Bash propone guardar ese entorno en
+`${XDG_DATA_HOME:-$HOME/.local/share}/uv/venvs/Alesca_TFG`; la ruta aún no se ha
+validado en CachyOS. Ambos lanzadores sitúan uv en la raíz del repositorio y
+mantienen sus entornos fuera del árbol de trabajo.
+
+Añade dependencias de ejecución o desarrollo con el lanzador correspondiente:
+
+```powershell
+.\scripts\uv.ps1 add nombre-paquete
+.\scripts\uv.ps1 add --dev nombre-paquete
+```
+
+```bash
+bash scripts/uv.sh add nombre-paquete
+bash scripts/uv.sh add --dev nombre-paquete
+```
+
+Después, sincroniza con `sync --locked` y ejecuta programas, pytest o Ruff con
+`run --locked`:
+
+```powershell
+.\scripts\uv.ps1 run --locked python programa.py
+.\scripts\uv.ps1 run --locked pytest
+.\scripts\uv.ps1 run --locked ruff check .
+```
+
+En CachyOS, usa `bash scripts/uv.sh` con los mismos argumentos. pytest y Ruff
+son herramientas de desarrollo; todavía no hay pruebas del modelo. El comando
+`alesca-tfg` figura en los metadatos, pero no es ejecutable mientras el proyecto
+no se instale como paquete.
+
 La cadena propuesta abarca caso, emplazamiento, producto, demanda, procesos,
 capacidad, distribución en planta, manutención, simulación y evaluación económica.
 El alcance concreto, los métodos y sus umbrales siguen pospuestos hasta el hito

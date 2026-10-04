@@ -177,6 +177,13 @@ tipográfico o de estilo no exige entradas en esos registros ni sincronizaciones
 adicionales si no altera esa información; el seguimiento de un plan cerrado
 se mantiene en su registro de ejecución.
 
+## Entorno Python y dependencias
+
+Gestiona las dependencias del repositorio con uv mediante
+`scripts/uv.ps1` en PowerShell o `bash scripts/uv.sh` en CachyOS. Decláralas con
+`add`, ejecuta comandos con `run --locked` y sincroniza el entorno con
+`sync --locked`; conserva `uv.lock` como referencia compartida.
+
 ## Organización y trazabilidad del trabajo
 
 La secuencia organizativa está en
