@@ -1,0 +1,405 @@
+"""AHP para pesos e indicadores fijos para parques; SPEC-001."""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import hashlib
+import itertools
+import json
+import math
+import subprocess
+from datetime import UTC, date, datetime
+from pathlib import Path
+
+import numpy as np
+from openpyxl import load_workbook
+
+# Saaty (2008), EJPAM 1(1), tabla 5, p. 129. No mezclar series RI.
+RI = [0, 0, 0, 0.52, 0.89, 1.11, 1.25, 1.35, 1.40, 1.45, 1.49,
+      1.52, 1.54, 1.56, 1.58, 1.59]
+RI_SOURCE = "https://www.ejpam.com/index.php/ejpam/article/viewFile/6/18#page=8"
+TIE_TOLERANCE = 1e-8  # Precisión numérica, en puntos de la escala 0–100.
+ADMISSION_IDS = [f"A-{i:02}" for i in range(1, 8)]
+COST_ITEMS = ["suelo", "obras", "acometidas", "fiscalidad_inicial", "logistica",
+              "energia", "agua", "residuos", "personal", "fiscalidad_anual",
+              "mantenimiento", "otros"]
+
+
+def number(value):
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise TypeError(f"Se esperaba un número, recibido {value!r}")
+    if not math.isfinite(value):
+        raise ValueError("No se admiten valores infinitos ni NaN")
+    return float(value)
+
+
+def index_unique(rows, keys):
+    result = {}
+    for row in rows:
+        key = tuple(row.get(k) for k in keys)
+        if any(v in (None, "") for v in key):
+            raise ValueError(f"Identificador incompleto en {keys}: {key}")
+        if key in result:
+            raise ValueError(f"Registro duplicado: {key}")
+        result[key] = row
+    return result
+
+
+def ahp(matrix):
+    """Autovector de Perron y CR de una matriz completa recíproca."""
+    a = np.asarray(matrix, dtype=float)
+    if a.ndim != 2 or a.shape[0] != a.shape[1] or not len(a):
+        raise ValueError("La matriz debe ser cuadrada y no vacía")
+    n = len(a)
+    if n >= len(RI):
+        raise ValueError("La serie RI documentada no cubre este orden")
+    if not np.all(np.isfinite(a)) or np.any(a <= 0):
+        raise ValueError("La matriz debe contener valores positivos finitos")
+    if not np.allclose(a * a.T, 1, atol=1e-10, rtol=1e-10):
+        raise ValueError("La matriz no es recíproca")
+    if not np.allclose(np.diag(a), 1, atol=1e-10, rtol=0):
+        raise ValueError("La diagonal debe valer 1")
+    values, vectors = np.linalg.eig(a)
+    principal = int(np.argmax(values.real))
+    eigenvalue = float(values[principal].real)
+    weights = vectors[:, principal].real
+    if weights.sum() < 0:
+        weights = -weights
+    if np.any(weights <= 0):
+        raise ValueError("No se obtuvo un autovector principal positivo")
+    weights /= weights.sum()
+    ci = max(0.0, (eigenvalue - n) / (n - 1)) if n > 1 else 0.0
+    cr = ci / RI[n] if n > 2 else 0.0
+    return {"pesos": weights.tolist(), "lambda_max": eigenvalue,
+            "CI": ci, "RI": RI[n], "CR": cr, "matriz": a.tolist()}
+
+
+def pairwise(ids, rows):
+    matrix = np.ones((len(ids), len(ids)))
+    pairs = {}
+    for row in rows:
+        a, b = row.get("a"), row.get("b")
+        if a not in ids or b not in ids or a == b:
+            raise ValueError(f"Comparación ajena a la jerarquía: {a}, {b}")
+        pair = frozenset((a, b))
+        if pair in pairs:
+            raise ValueError(f"Comparación duplicada: {a}, {b}")
+        pairs[pair] = row
+    missing = []
+    for a, b in itertools.combinations(ids, 2):
+        row = pairs.get(frozenset((a, b)))
+        if not row or row.get("intensidad") in (None, ""):
+            missing.append(f"{a}/{b}")
+            continue
+        intensity = number(row["intensidad"])
+        if intensity not in range(1, 10):
+            raise ValueError("La intensidad debe ser un entero entre 1 y 9")
+        direction = row.get("preferido")
+        if direction not in (row["a"], row["b"], "igual"):
+            raise ValueError(f"Dirección de preferencia inválida: {direction}")
+        if direction == "igual" and intensity != 1:
+            raise ValueError("Igual importancia requiere intensidad 1")
+        if not row.get("justificacion"):
+            missing.append(f"justificación de {a}/{b}")
+            continue
+        value = intensity if direction == a else 1 / intensity
+        i, j = ids.index(a), ids.index(b)
+        matrix[i, j], matrix[j, i] = value, 1 / value
+    if missing:
+        return {"estado": "pendiente", "faltan": missing}
+    return {"estado": "calculado", "ids": ids, **ahp(matrix)}
+
+
+def score(value, anchors, kind, direction):
+    if value is None or value == "":
+        return None
+    if kind == "cualitativo":
+        mapping = index_unique(anchors, ["valor"])
+        row = mapping.get((value,))
+        if not row:
+            raise ValueError(f"Nivel cualitativo sin escala: {value}")
+        result = number(row["puntuacion"])
+        if not 0 <= result <= 100:
+            raise ValueError("Puntuación fuera de 0–100")
+        return result
+    points = sorted((number(r["valor"]), number(r["puntuacion"])) for r in anchors)
+    if len(points) < 2 or len({x for x, _ in points}) != len(points):
+        raise ValueError("La escala requiere al menos dos anclas diferentes")
+    if any(not 0 <= y <= 100 for _, y in points):
+        raise ValueError("Puntuación fuera de 0–100")
+    differences = np.diff([y for _, y in points])
+    if direction not in ("min", "max"):
+        raise ValueError("Sentido favorable inválido")
+    if (direction == "max" and np.any(differences < 0)) or (
+        direction == "min" and np.any(differences > 0)
+    ):
+        raise ValueError("Las anclas contradicen el sentido favorable")
+    return float(np.interp(number(value), [x for x, _ in points], [y for _, y in points]))
+
+
+def perturb(weights, family, change):
+    old = weights[family]
+    new = old * (1 + change)
+    if not 0 < new < 1 or old >= 1:
+        raise ValueError("Perturbación fuera del intervalo de pesos")
+    return {k: new if k == family else v * (1 - new) / (1 - old)
+            for k, v in weights.items()}
+
+
+def backed(row):
+    return bool(row and row.get("fuente") and row.get("consulta")
+                and row.get("condicion") in ("observado", "supuesto", "artificial"))
+
+
+def evaluate(model):
+    params = model["parametros"]
+    if number(params["CR_max"]) != 0.10:
+        raise ValueError("El plan autorizado fija CR máximo en 0,10")
+    alternatives = index_unique(model["parques"], ["id"])
+    criteria = index_unique(model["criterios"], ["id"])
+    scenarios = index_unique(model["escenarios"], ["id"])
+    data = index_unique(model["datos"], ["escenario", "alternativa", "indicador"])
+    admission = index_unique(model["admisibilidad"], ["escenario", "alternativa", "requisito"])
+    costs = index_unique(model["costes"], ["escenario", "alternativa", "concepto"])
+    if params.get("tipo_datos") not in ("observado", "artificial"):
+        raise ValueError("Indicar datos observados o comprobación artificial")
+    if params["tipo_datos"] == "observado" and any(
+        r.get("condicion") == "artificial" for r in model["datos"] + model["costes"] + model["admisibilidad"]
+    ):
+        raise ValueError("Los datos artificiales no se mezclan con evidencia territorial")
+    if any(r["tipo"] not in ("numerico", "cualitativo", "coste") for r in criteria.values()):
+        raise ValueError("Tipo de indicador desconocido")
+    if any((r["indicador"],) not in criteria for r in model["escalas"]):
+        raise ValueError("Escala de indicador ajeno a la matriz")
+    if any(r["concepto"] not in COST_ITEMS + ["ayudas"] for r in model["costes"]):
+        raise ValueError("Concepto económico desconocido: revisar el desglose")
+    families = list(dict.fromkeys(r["familia"] for r in criteria.values()))
+    if not criteria or not alternatives or not scenarios:
+        raise ValueError("Faltan criterios, alternativas o escenarios")
+    for row in model["datos"] + model["admisibilidad"] + model["costes"]:
+        if (row["alternativa"],) not in alternatives or (row["escenario"],) not in scenarios:
+            raise ValueError("Dato con alternativa o escenario desconocidos")
+    if any((r["indicador"],) not in criteria for r in model["datos"]):
+        raise ValueError("Dato de indicador ajeno a la matriz")
+    if any(r["requisito"] not in ADMISSION_IDS for r in model["admisibilidad"]):
+        raise ValueError("Requisito de admisibilidad desconocido")
+    groups = {"OBJ": families}
+    groups.update({f: [r["id"] for r in criteria.values() if r["familia"] == f]
+                   for f in families})
+    if any(r["grupo"] not in groups for r in model["juicios"]):
+        raise ValueError("Grupo pareado ajeno a la jerarquía")
+    matrices = {g: pairwise(ids, [r for r in model["juicios"] if r["grupo"] == g])
+                for g, ids in groups.items()}
+    complete = all(m["estado"] == "calculado" for m in matrices.values())
+    consistent = complete and all(m["CR"] <= 0.1 for m in matrices.values())
+    family_weights = dict(zip(families, matrices["OBJ"].get("pesos", []), strict=False))
+    local_weights = {}
+    if complete:
+        for f in families:
+            local_weights.update(zip(groups[f], matrices[f]["pesos"], strict=True))
+    anchors = {cid: [r for r in model["escalas"] if r["indicador"] == cid]
+               for cid, in criteria}
+    # Validar toda escala antes de puntuar, incluso con datos todavía vacíos.
+    for cid, in criteria:
+        rows = anchors[cid]
+        if not rows:
+            raise ValueError(f"Indicador sin escala: {cid}")
+        for row in rows:
+            score(row["valor"], rows, criteria[cid,]["tipo"], criteria[cid,]["sentido"])
+
+    def run(scenario, horizon, weights, label):
+        results = []
+        for aid, in alternatives:
+            states, issues = [], []
+            for rid in ADMISSION_IDS:
+                row = admission.get((scenario, aid, rid))
+                state = row.get("estado") if row else "inconcluso"
+                if state not in ("cumple", "incumple", "inconcluso"):
+                    raise ValueError(f"Estado de admisibilidad inválido: {state}")
+                if state != "inconcluso" and not backed(row):
+                    state = "inconcluso"
+                states.append(state)
+                if state == "inconcluso":
+                    issues.append(f"{rid}: evidencia pendiente")
+            admissible = ("incumple" if "incumple" in states else
+                          "inconcluso" if "inconcluso" in states else "cumple")
+            scores, raw = {}, {}
+            for cid, criterion in ((r["id"], r) for r in criteria.values()):
+                if criterion["tipo"] == "coste":
+                    values = []
+                    for item in COST_ITEMS:
+                        row = costs.get((scenario, aid, item))
+                        if (not backed(row) or row.get("inicial") in (None, "")
+                                or row.get("anual") in (None, "")):
+                            values = None
+                            break
+                        initial, annual = number(row["inicial"]), number(row["anual"])
+                        if initial < 0 or annual < 0:
+                            raise ValueError("Coste negativo; registrar ayudas por separado")
+                        values.append(initial + annual * horizon)
+                    value = sum(values) / 1e6 if values is not None else None
+                    aid_row = costs.get((scenario, aid, "ayudas"))
+                    if value is not None and aid_row:
+                        if scenario == "BASE" and aid_row.get("concedida") != "si":
+                            issues.append("Ayuda no concedida excluida del caso base")
+                        elif not backed(aid_row) or aid_row.get("inicial") in (None, "") or aid_row.get("anual") in (None, ""):
+                            value = None
+                        else:
+                            if number(aid_row["inicial"]) < 0 or number(aid_row["anual"]) < 0:
+                                raise ValueError("El importe de ayuda debe ser no negativo")
+                            value -= (number(aid_row["inicial"]) + number(aid_row["anual"]) * horizon) / 1e6
+                    # El libro exige importes convertidos, no precios históricos sin deflactor.
+                    if params.get("unidad_economica") != "EUR_2026_constantes":
+                        raise ValueError("La base monetaria debe ser euros constantes de 2026")
+                else:
+                    row = data.get((scenario, aid, cid))
+                    value = row.get("valor") if backed(row) else None
+                    if value is not None and row.get("unidad") != criterion["unidad"]:
+                        raise ValueError(f"Unidad incompatible en {aid}/{cid}")
+                raw[cid] = value
+                scores[cid] = score(value, anchors[cid], criterion["tipo"], criterion["sentido"])
+                if scores[cid] is None:
+                    issues.append(f"{cid}: dato o procedencia pendiente")
+            total, contributions = None, {}
+            if complete and admissible == "cumple" and all(v is not None for v in scores.values()):
+                contributions = {cid: weights[criteria[cid,]["familia"]] * local_weights[cid] * v
+                                 for cid, v in scores.items()}
+                total = sum(contributions.values())
+            results.append({"alternativa": aid, "admisibilidad": admissible,
+                            "valores": raw, "puntuaciones": scores,
+                            "contribuciones": contributions, "total": total,
+                            "incidencias": issues})
+        ranked = sorted((r for r in results if r["total"] is not None), key=lambda r: -r["total"])
+        for r in ranked:
+            r["posicion"] = 1 + sum(x["total"] > r["total"] + TIE_TOLERANCE for x in ranked)
+        ties = [r["alternativa"] for r in ranked if r["posicion"] == 1]
+        blockers = []
+        if not complete:
+            blockers.append("Juicios pareados incompletos")
+        elif not consistent:
+            blockers.append("CR superior a 0,10: revisar juicios")
+        if params.get("revision_entradas") != "revisadas":
+            blockers.append("Criterios, escenarios y escalas pendientes de revisión")
+        if params.get("cobertura_territorial") != "justificada":
+            blockers.append("Cobertura de alternativas comparables sin acreditar")
+        if len(alternatives) < 4 or len({r["region"] for r in alternatives.values()}) < 2:
+            blockers.append("No se alcanza el mínimo territorial de cuatro parques en dos regiones")
+        if not ranked:
+            blockers.append("No hay alternativa admisible con indicadores completos")
+        if any(r["admisibilidad"] == "inconcluso" or (
+            r["admisibilidad"] == "cumple" and r["total"] is None
+        ) for r in results):
+            blockers.append("Alternativas con datos críticos inconclusos: no se puede cerrar comparación")
+        if params.get("tipo_datos") != "observado":
+            blockers.append("Comprobación artificial: sin selección territorial")
+        return {"variante": label, "escenario": scenario, "horizonte": horizon,
+                "pesos_familias": weights, "resultados": results,
+                "cabeza_clasificacion": ties, "seleccion": ties if not blockers else None,
+                "impedimentos": blockers}
+
+    base = run("BASE", 10, family_weights, "BASE") if ("BASE",) in scenarios else None
+    sensitivity = []
+    for sid, in scenarios:
+        for horizon in (5, 10, 15):
+            variant = run(sid, horizon, family_weights, f"{sid}_{horizon}a")
+            sensitivity.append(variant)
+    if complete and len(families) > 1:
+        for family, change in itertools.product(families, (-0.2, -0.1, 0.1, 0.2)):
+            sensitivity.append(run("BASE", 10, perturb(family_weights, family, change),
+                                   f"{family}_{change:+.0%}"))
+    for variant in sensitivity:
+        if not base or base["seleccion"] is None or variant["seleccion"] is None:
+            variant["estabilidad"] = "inconclusa"
+        elif len(variant["seleccion"]) > 1:
+            variant["estabilidad"] = "empate"
+        else:
+            before = sorted((r["alternativa"], r.get("posicion")) for r in base["resultados"])
+            after = sorted((r["alternativa"], r.get("posicion")) for r in variant["resultados"])
+            variant["estabilidad"] = "se mantiene" if before == after else "cambia"
+    return {"serie_RI": {"valores_por_orden": RI[1:], "fuente": RI_SOURCE},
+            "tolerancia_empate": TIE_TOLERANCE, "matrices": matrices,
+            "consistencia_aceptable": consistent, "base": base,
+            "sensibilidad": sensitivity}
+
+
+def read_book(path):
+    workbook = load_workbook(path, read_only=True, data_only=False)
+    model = {}
+    sheets = {"Parametros": "parametros", "Criterios": "criterios", "Escalas": "escalas",
+              "Parques": "parques", "Escenarios": "escenarios", "Datos": "datos",
+              "Admisibilidad": "admisibilidad", "Costes": "costes", "Juicios": "juicios"}
+    if "Hechos" in workbook.sheetnames:
+        sheets["Hechos"] = "hechos"
+    try:
+        for sheet, key in sheets.items():
+            if sheet not in workbook.sheetnames:
+                raise ValueError(f"Falta la hoja {sheet}")
+            iterator = workbook[sheet].iter_rows(values_only=True)
+            header = next(iterator)
+            if not header or len(header) != len(set(header)) or any(h is None for h in header):
+                raise ValueError(f"Cabecera vacía/duplicada en {sheet}")
+            rows = []
+            for values in iterator:
+                if not any(v is not None for v in values):
+                    continue
+                if any(isinstance(v, str) and v.startswith("=") for v in values):
+                    raise ValueError(f"La hoja {sheet} requiere valores, no fórmulas sin recalcular")
+                rows.append(dict(zip(header, values, strict=True)))
+            if key == "parametros":
+                index_unique(rows, ["clave"])
+                model[key] = {r["clave"]: r["valor"] for r in rows}
+            else:
+                model[key] = rows
+    finally:
+        workbook.close()
+    return model
+
+
+def json_default(value):
+    if isinstance(value, (date, datetime)):
+        return value.isoformat()
+    raise TypeError(type(value).__name__)
+
+
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("entrada", type=Path)
+    parser.add_argument("--salida", type=Path, required=True)
+    args = parser.parse_args()
+    model = read_book(args.entrada)
+    result = evaluate(model)
+    repo = Path(__file__).resolve().parents[1]
+    git = subprocess.run(["git", "rev-parse", "HEAD"], cwd=repo, capture_output=True, text=True, check=False)
+    status = subprocess.run(["git", "status", "--porcelain"], cwd=repo, capture_output=True, text=True, check=False)
+    result["trazabilidad"] = {"fecha_UTC": datetime.now(UTC).isoformat(),
+        "entrada": str(args.entrada.resolve()), "sha256_entrada": digest(args.entrada),
+        "sha256_codigo": digest(Path(__file__)), "git_revision": git.stdout.strip(),
+        "arbol_con_cambios": bool(status.stdout.strip()), "sha256_uv_lock": digest(repo / "uv.lock")}
+    args.salida.mkdir(parents=True, exist_ok=False)
+    for name, obj in (("resultados.json", result), ("entradas.json", model)):
+        (args.salida / name).write_text(json.dumps(obj, ensure_ascii=False, indent=2,
+                                                 default=json_default, allow_nan=False) + "\n", encoding="utf-8")
+    with (args.salida / "sensibilidad.csv").open("w", newline="", encoding="utf-8") as file:
+        writer = csv.writer(file)
+        writer.writerow(["variante", "escenario", "horizonte", "estabilidad", "seleccion", "impedimentos"])
+        for r in result["sensibilidad"]:
+            writer.writerow([r["variante"], r["escenario"], r["horizonte"], r["estabilidad"],
+                             ";".join(r["seleccion"] or []), "; ".join(r["impedimentos"])])
+    with (args.salida / "resultados.csv").open("w", newline="", encoding="utf-8") as file:
+        writer = csv.writer(file)
+        writer.writerow(["alternativa", "admisibilidad", "puntuacion", "posicion", "incidencias"])
+        for r in result["base"]["resultados"] if result["base"] else []:
+            writer.writerow([r["alternativa"], r["admisibilidad"], r["total"], r.get("posicion"),
+                             "; ".join(r["incidencias"])])
+    print("Selección:", result["base"]["seleccion"] if result["base"] else "sin escenario BASE")
+    if result["base"]:
+        print("\n".join(result["base"]["impedimentos"]))
+
+
+if __name__ == "__main__":
+    main()

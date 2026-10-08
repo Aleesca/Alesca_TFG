@@ -1,3 +1,171 @@
 \subsection{Caracterización del sistema productivo}
 \label{subsec:sistema-productivo}
 % PENDIENTE: documentar procesos, recursos, flujos, datos y supuestos verificados.
+
+\subsubsection{Emplazamiento y escenarios del caso}
+\label{subsubsec:emplazamiento}
+
+La comparación de emplazamientos considera una planta de motor genérico en
+España, con mecanizado y control de culata y cigüeñal, montaje, ensayo final y
+los espacios auxiliares correspondientes. El bloque entra preparado para el
+montaje. Esta frontera permite relacionar las necesidades de implantación con
+las operaciones estudiadas, conservando fuera del caso la fundición, el
+mecanizado del bloque y la fabricación del vehículo. La revisión territorial
+excluye la geotecnia y limita la protección contra incendios a los
+condicionantes generales publicados.
+
+Se han elegido Castilla y León, Aragón y Galicia para explorar dos parques por
+región. La alternativa es el parque industrial; las observaciones de parcelas
+identificadas sirven para comprobar su posible implantación. Por tanto, una
+superficie total de polígono o una media regional no sustituye la oferta de
+terreno ni la prestación de un servicio al caso. La cobertura prevista es de
+seis alternativas; si la documentación no lo permite, el mínimo es de cuatro
+en dos regiones, después de explorar reemplazos y justificar su comparabilidad.
+
+Los escenarios de la tabla~\ref{tab:escenarios-emplazamiento} son supuestos
+construidos para examinar distintas metas de producción. Comparten 250 días
+por año, dos turnos diarios y siete horas por turno reservadas al recorrido
+productivo, que suman 3.500 h/año. El intervalo requerido se obtiene dividiendo
+ese tiempo, expresado en segundos, por la meta anual. Esta cuenta establece
+el ritmo necesario para atender cada meta; la capacidad efectiva dependerá de
+las rutas, los recursos y las pérdidas todavía por caracterizar.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \begin{tabular}{lrrr}
+    \hline
+    Escenario & Motores/año & Motores/h & Intervalo (s/motor) \\
+    \hline
+    EC-01 & 50.000 & 14,286 & 252 \\
+    EC-02 & 100.000 & 28,571 & 126 \\
+    EC-03 & 150.000 & 42,857 & 84 \\
+    \hline
+  \end{tabular}
+  \caption[Escenarios preliminares de producción]{Escenarios preliminares de
+  producción con calendario común. Fuente: Elaboración propia; metas
+  hipotéticas, sin demanda contratada ni capacidad demostrada.}
+  \label{tab:escenarios-emplazamiento}
+\end{table}
+
+La superficie se explora por separado mediante asignaciones rectangulares a
+operaciones y auxiliares. Las tres configuraciones AG-01, AG-02 y AG-03 suman
+3.450, 4.935 y 6.870 m\textsuperscript{2} interiores, respectivamente, incluyendo
+la circulación supuesta. Son envolventes geométricas preliminares: faltan el
+inventario de equipos, los exteriores, las restricciones de parcela y el
+contraste del layout. El volumen no determina automáticamente el área, y estas
+sumas tampoco permiten verificar potencia, caudal o plantilla. Los escenarios
+de sensibilidad mantienen independientes las variaciones de volumen y área.
+
+\subsubsection{Admisibilidad y evaluación mediante AHP e indicadores}
+\label{subsubsec:metodo-ahp}
+
+La admisibilidad se comprueba antes de combinar preferencias. Comprende el uso
+urbanístico y ambiental, el encaje y la disponibilidad, la suficiencia eléctrica
+y de agua, el destino de residuos y efluentes, el acceso de mercancías y los
+condicionantes territoriales y generales de seguridad. Cada comprobación
+conserva evidencia y uno de tres estados: cumplimiento, incumplimiento o
+inconclusión. Una falta de información mantiene la comprobación inconclusa;
+un incumplimiento acreditado excluye la alternativa aunque presente ventajas
+en otros indicadores.
+
+Para las preferencias se prepara un método híbrido. El proceso analítico
+jerárquico, AHP, determina la importancia relativa de criterios mediante
+comparaciones pareadas, mientras que los parques se califican con indicadores
+observables. La tabla~\ref{tab:familias-emplazamiento} recoge la estructura
+candidata. Los quince factores considerados se distribuyen entre admisibilidad,
+contexto e indicadores, evitando valorar dos veces un mismo efecto. Así, la
+fiscalidad, los salarios, las tarifas y el transporte monetario alimentan el
+coste; el tiempo de viaje compara una prestación logística y la continuidad
+cuenta una sola vez los episodios simultáneos de interrupción.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \begin{tabularx}{\linewidth}{lX}
+    \hline
+    Familia & Indicadores candidatos \\
+    \hline
+    Mercado y suministro & M-01: proveedores compatibles de la entrada más dependiente. \\
+    Logística & L-01: tiempo ponderado de la red; L-02: servicio intermodal efectivo. \\
+    Implantación y economía & E-01: coste territorial; E-02: plazo de puesta a disposición. \\
+    Infraestructuras y medioambiente & I-01: reserva contigua; I-02: interrupciones externas. \\
+    Personas & P-01: cobertura de perfiles y turnos; P-02: acceso a formación. \\
+    Entorno operativo & O-01: control de acceso y vigilancia del parque. \\
+    \hline
+  \end{tabularx}
+  \caption[Jerarquía candidata de emplazamiento]{Jerarquía candidata para
+  evaluar emplazamientos. Fuente: Elaboración propia; los indicadores y sus
+  anclas requieren contraste antes de recoger preferencias.}
+  \label{tab:familias-emplazamiento}
+\end{table}
+
+Los juicios expresarán dirección e intensidad de 1 a 9, con una justificación.
+Para una matriz de orden $n$, la diagonal vale uno y la comparación inversa
+es $a_{ji}=1/a_{ij}$. Se obtiene el autovector principal positivo y se normaliza
+para que sus componentes sumen uno. Saaty describe esta formulación y el
+contraste de consistencia mediante el índice CI y la razón CR~\cite{saaty2008measurement}:
+\begin{equation}
+  A\boldsymbol{w}=\lambda_{\max}\boldsymbol{w},\qquad
+  \mathrm{CI}=\frac{\lambda_{\max}-n}{n-1},\qquad
+  \mathrm{CR}=\frac{\mathrm{CI}}{\mathrm{RI}_n}.
+  \label{eq:ahp-consistencia}
+\end{equation}
+Se usa la serie RI de su tabla 5: 0,52 para orden tres y 1,25 para orden seis,
+entre otros valores. En órdenes uno y dos, la estructura recíproca es
+consistente y se toma CR igual a cero. El umbral adoptado para este estudio
+es 0,10; superarlo conserva el diagnóstico y exige revisar los juicios antes
+de emitir una selección. La estructura candidata requiere quince
+comparaciones entre familias y cuatro entre parejas de indicadores.
+
+Las puntuaciones $s_{fk}(a)$ pertenecen a una escala de 0 a 100, donde $a$
+identifica el parque y $k$ el indicador dentro de la familia $f$. Las anclas
+numéricas se aplican por interpolación lineal y los niveles cualitativos por
+condiciones descritas. Se fijarán antes de calcular pesos y permanecerán
+independientes del conjunto de parques, de modo que retirar una alternativa
+no recalibre las restantes. El resultado de una alternativa admisible y con
+datos completos será
+\begin{equation}
+  S(a)=\sum_f w_f\sum_k w_{k\mid f}\,s_{fk}(a),
+  \label{eq:ahp-indicadores}
+\end{equation}
+donde $w_f$ es el peso de familia y $w_{k\mid f}$ el peso local del indicador.
+Cada término identifica su contribución al resultado. Un dato desconocido
+mantiene su condición y no origina un cero ni una redistribución automática
+de pesos.
+
+La comparación económica suma desembolsos iniciales y costes recurrentes
+anuales durante diez años, en euros constantes de 2026 y sin descuento.
+Se mantienen separados los conceptos para no duplicar importes. Las ayudas
+no concedidas quedan fuera de la base y se examinan mediante escenarios
+respaldados. La sensibilidad incluye horizontes de cinco y quince años,
+variantes productivas y una red de suministro europea frente a la base
+española. Para cada familia se prevén cambios relativos de $\pm10\,\%$ y
+$\pm20\,\%$ en su peso, renormalizando proporcionalmente los demás.
+
+La figura~\ref{fig:proceso-emplazamiento} sintetiza la relación entre evidencia,
+preferencias y conclusión. El libro editable recoge las entradas y conserva
+fuente, unidad, fecha y condición de uso; el programa calcula matrices, pesos,
+consistencia, puntuaciones y sensibilidad. Cada ejecución guarda las entradas
+utilizadas y las huellas de los archivos. Los casos artificiales comprueban
+el cálculo en un ámbito separado de las observaciones territoriales.
+
+% Inicio figura fig:proceso-emplazamiento
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[font=\small, node distance=6mm]
+    \node[tfg/datos, text width=10cm] (datos) {Caso y escenarios; regiones elegidas; fuentes de parques};
+    \node[tfg/caja, text width=10cm, below=of datos] (adm) {Comprobar uso, encaje, servicios y acceso\\Cumple / incumple / inconcluso};
+    \node[tfg/caja, text width=10cm, below=of adm] (esc) {Revisar indicadores, anclas fijas y cobertura territorial};
+    \node[tfg/caja, text width=10cm, below=of esc] (ahp) {Recoger juicios del usuario y calcular pesos AHP\\Conservar matrices y comprobar CR};
+    \node[tfg/caja, text width=10cm, below=of ahp] (eval) {Combinar indicadores y pesos; analizar contribuciones,\\empates y sensibilidad};
+    \node[tfg/espera, text width=10cm, below=of eval] (fin) {Selección respaldada o conclusión inconclusa\\según admisibilidad, datos, cobertura y consistencia};
+    \foreach \a/\b in {datos/adm,adm/esc,esc/ahp,ahp/eval,eval/fin}
+      \draw[tfg/flecha] (\a) -- (\b);
+  \end{tikzpicture}
+  \caption[Proceso de evaluación del emplazamiento]{Proceso de evaluación del
+  emplazamiento. Fuente: Elaboración propia; las carencias de evidencia o
+  consistencia impiden cerrar una selección.}
+  \label{fig:proceso-emplazamiento}
+\end{figure}
+% Fin figura fig:proceso-emplazamiento

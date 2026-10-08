@@ -336,3 +336,58 @@ Antes de buscar una fuente se anotará:
 
 Las afirmaciones todavía no cubiertas se registrarán en
 `citas_pendientes_redaccion.md`.
+
+## Apoyo al emplazamiento: campaña del 2026-10-08
+
+Esta campaña ejecuta el [plan de preparación del emplazamiento](../../plans/emplazamiento-planta-motorizacion.md).
+Sus fuentes sirven al dossier de apoyo, sin incorporarse por ahora a `refs.bib`
+ni a la memoria compilada. El registro de esta campaña no modifica los acuerdos
+de redacción anteriores.
+
+| ID | Necesidad de respaldo | Fuente esperada y uso | Criterio de cobertura | Estado |
+|---|---|---|---|---|
+| EM-01 | Ámbito, superficies, producción y auxiliares de Hams Hall, Wolverhampton y Jelcz-Laskowice. | Fichas y comunicados originales; comparación europea de apoyo al emplazamiento. | Dato atribuible a la planta, con año y tipo de superficie; lagunas explícitas. | Cubierta para la comparación preparatoria con F01, F05, F34, F35, F41 y F42; superficies por operación y suministros pendientes. |
+| EM-02 | Atribución de los datos de Valladolid a su fábrica de motores. | Fabricante y registros institucionales; incorporación condicionada a la comparación. | Separar fábrica, I+D, país y proyectos parciales; no adoptar fundición como dimensión del caso. | Parcial: F29 identifica actividad y F40 un proyecto de fundición; agregados españoles y superficie parcial excluidos del dimensionado. Datos del alcance pertinente pendientes. |
+| EM-03 | Necesidades espaciales asociadas a los procesos y sus auxiliares. | Evidencia industrial consultada y frontera confirmada; ficha del caso. | Cada necesidad enlaza con su operación y distingue evidencia, inferencia, supuesto y pendiente. | Ficha NE-01 a NE-15 preparada; cuantificación posterior. F01, F04 y F34 respaldan analogías funcionales, sin dotaciones transferibles. |
+
+El historial internacional de Exa se conserva en el dossier antecedente. Las
+consultas adicionales y los localizadores usados en la comparación europea se
+registran en el dossier activo, sin contar resultados de búsqueda como documentos
+leídos.
+
+- [Dossier antecedente internacional](plantas-motorizacion-2026-10-08.md):
+  matrices, fuentes F01–F39 e historial original de Exa.
+- [Dossier activo de preparación](emplazamiento-planta-motorizacion.md):
+  comparación europea, ficha espacial, criterios candidatos CA-01 a CA-08,
+  fuentes adicionales F40–F42 y consultas dirigidas.
+- [Seguimiento de ejecución](../../plans/ejecucion/emplazamiento-planta-motorizacion.md):
+  autorización, integridad del plan y verificaciones.
+
+## Apoyo a la selección AHP: ejecución del 2026-10-08
+
+La nueva etapa continúa la campaña industrial anterior conforme al mismo
+[plan autorizado](../../plans/emplazamiento-planta-motorizacion.md#plan-de-implementación-de-la-selección-mediante-ahp).
+Las fuentes territoriales y los parámetros construidos para el caso se mantienen
+separados. Los originales se comprobarán después del descubrimiento con Exa;
+la aparición en los resultados no acredita una afirmación.
+
+| ID | Afirmación o necesidad | Fuente esperada y uso | Criterio de cobertura | Estado |
+|---|---|---|---|---|
+| AHP-01 | Pertinencia industrial y cobertura documental de regiones españolas. | Fabricantes, organismos regionales y gestores de suelo; lista corta para elección del usuario. | Actividad y territorio atribuibles, fecha identificada y enlaces originales; no inferir demanda contratada. | Lista corta cubierta en el [informe territorial](emplazamiento-ahp-regiones.md); el usuario elige Castilla y León, Aragón y Galicia. Comparabilidad y admisibilidad de parques todavía inconclusas. |
+| AHP-02 | Condicionantes españoles para futura admisibilidad y comparación. | Normativa y organismos oficiales de suelo, suministros, fiscalidad y medioambiente. | Distinguir regla general, aplicabilidad territorial y dato concreto pendiente; no certificar parques. | [Informe español](emplazamiento-ahp-marco-espana.md): 17 fuentes oficiales acotadas; aplicabilidad y capacidades concretas pendientes. Sin geotecnia y con incendios de detalle mínimo. |
+| AHP-03 | Escenarios preliminares de producción, superficie y recursos. | Referentes ya registrados, bibliografía y repositorios abiertos, incluido Kaggle. | Separar valores observados de supuestos construidos; explicar unidades, justificación, licencia y pertinencia. | [Registro del caso](emplazamiento-ahp-caso-datos.md): escenarios construidos y cuatro repositorios examinados; sin dataset pertinente para calibrar toda la planta. Recursos y servicios permanecen ND. |
+| AHP-04 | Fundamento de pesos mediante autovector principal, reciprocidad y consistencia. | Publicaciones originales del método AHP; metodología y comprobación del cálculo. | Localizar ecuaciones y condiciones consultadas; separar el método AHP de la puntuación de parques mediante indicadores. | Sección 2 de Saaty, EJPAM 1(1), 2008, pp. 124–131, y tabla 5, en el [dossier activo](emplazamiento-planta-motorizacion.md#fuente-metodológica-para-el-cálculo-posterior). Serie RI identificada en el programa y fundamento incorporado a la memoria; sin juicios ni clasificación territorial. |
+
+Los avances y las verificaciones de esta ejecución se mantienen en su
+[seguimiento](../../plans/ejecucion/emplazamiento-planta-motorizacion.md#nueva-ejecución-del-2026-10-08-selección-mediante-ahp).
+La evidencia extensa quedará en los informes académicos de cada ámbito.
+
+El contraste complementario del 2026-10-08 incorpora a `refs.bib` y al texto
+compilado únicamente Saaty, el anuncio de adjudicación directa de PLISAN y su
+documentación de servicios. La metodología explica el método híbrido y el
+resultado conserva la inconclusión de la comparación. Las fichas territoriales
+mantienen los localizadores y límites de R01–R47; los cuatro últimos corresponden
+a documentos dentro del ZIP original, no a cuatro búsquedas adicionales.
+Los precios de suelo, las referencias hidráulicas y la demanda eléctrica
+atribuida no se presentan como presupuesto, suministro firme ni dotación
+demostrada de la planta.

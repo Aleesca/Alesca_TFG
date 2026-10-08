@@ -48,16 +48,11 @@ enlazan desde el seguimiento.
 
 ## Catálogo
 
-Última actualización del catálogo: **2026-09-21**.
-
-Todavía no existen especificaciones funcionales. La primera que se cree tendrá
-el identificador `SPEC-001` y deberá añadirse a esta tabla.
+Última actualización del catálogo: **2026-10-08**.
 
 | ID | Nombre | Alcance | Estado | Archivo | Última actualización |
 |---|---|---|---|---|---|
-| — | — | No hay specs funcionales registradas | — | — | — |
-
-La fila informativa se eliminará al registrar la primera spec.
+| SPEC-001 | Evaluación reproducible de emplazamientos mediante AHP e indicadores | Libro de entradas, pesos, consistencia, admisibilidad, puntuaciones y sensibilidad; sin simulación productiva. | Vigente | [SPEC-001-evaluacion-emplazamientos-ahp.md](SPEC-001-evaluacion-emplazamientos-ahp.md) | 2026-10-08 |
 
 ## Identificación y estados
 

@@ -1,0 +1,217 @@
+"""Casos artificiales separados de los parques investigados."""
+
+from copy import deepcopy
+
+import numpy as np
+import pytest
+
+from emplazamiento_ahp import (
+    ADMISSION_IDS,
+    COST_ITEMS,
+    ahp,
+    evaluate,
+    pairwise,
+    perturb,
+    score,
+)
+
+
+def evidence(**values):
+    return {"fuente": "urn:comprobacion:artificial", "consulta": "2026-10-08",
+            "condicion": "artificial", **values}
+
+
+@pytest.fixture
+def model():
+    families = [f"F{i}" for i in range(6)]
+    parks = [{"id": f"PRUEBA-{i}", "nombre": f"Parque artificial {i}",
+              "region": "R1" if i < 2 else "R2"} for i in range(4)]
+    criteria = [{"id": f"C{i}", "familia": f, "tipo": "numerico",
+                 "sentido": "max", "unidad": "fraccion"} for i, f in enumerate(families)]
+    return {
+        "parametros": {"CR_max": 0.1, "tipo_datos": "artificial",
+                       "revision_entradas": "revisadas", "cobertura_territorial": "justificada",
+                       "unidad_economica": "EUR_2026_constantes"},
+        "parques": parks, "criterios": criteria,
+        "escenarios": [{"id": "BASE"}],
+        "juicios": [{"grupo": "OBJ", "a": a, "b": b, "preferido": "igual",
+                     "intensidad": 1, "justificacion": "Comprobación de igualdad"}
+                    for i, a in enumerate(families) for b in families[i + 1:]],
+        "escalas": [{"indicador": c["id"], "valor": x, "puntuacion": y}
+                    for c in criteria for x, y in [(0, 0), (1, 100)]],
+        "datos": [evidence(escenario="BASE", alternativa=p["id"], indicador=c["id"],
+                           valor=0.9 - i * 0.2, unidad="fraccion")
+                  for i, p in enumerate(parks) for c in criteria],
+        "admisibilidad": [evidence(escenario="BASE", alternativa=p["id"], requisito=r,
+                                   estado="cumple") for p in parks for r in ADMISSION_IDS],
+        "costes": [],
+    }
+
+
+def test_known_consistent_weights_and_reciprocity():
+    result = ahp([[1, 2, 4], [0.5, 1, 2], [0.25, 0.5, 1]])
+    assert result["pesos"] == pytest.approx([4 / 7, 2 / 7, 1 / 7])
+    assert result["lambda_max"] == pytest.approx(3)
+    assert result["CR"] == pytest.approx(0, abs=1e-12)
+
+
+def test_cyclic_inconsistency_is_diagnosed():
+    result = ahp([[1, 9, 1 / 9], [1 / 9, 1, 9], [9, 1 / 9, 1]])
+    assert result["CR"] > 0.1
+
+
+@pytest.mark.parametrize("matrix", [[], [[1, 2]], [[1, 2], [1, 1]],
+                                     [[1, 0], [1, 1]], [[1, np.nan], [1, 1]]])
+def test_invalid_matrices_rejected(matrix):
+    with pytest.raises(ValueError):
+        ahp(matrix)
+
+
+def test_pairwise_orientation_and_missing_are_preserved():
+    row = {"a": "B", "b": "A", "preferido": "A", "intensidad": 3, "justificacion": "Caso"}
+    original = deepcopy(row)
+    result = pairwise(["A", "B"], [row])
+    assert result["pesos"] == pytest.approx([0.75, 0.25])
+    assert result["matriz"] == [[1, 3], [1 / 3, 1]]
+    assert row == original
+    assert pairwise(["A", "B"], [])["estado"] == "pendiente"
+    with pytest.raises(ValueError, match="duplicada"):
+        pairwise(["A", "B"], [row, {**row, "a": "A", "b": "B"}])
+
+
+def test_interpolation_saturation_zero_and_unknown():
+    anchors = [{"valor": x, "puntuacion": y} for x, y in [(10, 100), (20, 50), (40, 0)]]
+    assert score(15, anchors, "numerico", "min") == 75
+    assert score(30, anchors, "numerico", "min") == 25
+    assert score(0, anchors, "numerico", "min") == 100
+    assert score(80, anchors, "numerico", "min") == 0
+    assert score(None, anchors, "numerico", "min") is None
+    with pytest.raises(ValueError, match="contradicen"):
+        score(15, anchors, "numerico", "max")
+
+
+def test_qualitative_unknown_is_not_worst_level():
+    anchors = [{"valor": "no", "puntuacion": 0}, {"valor": "si", "puntuacion": 100}]
+    assert score("no", anchors, "cualitativo", "max") == 0
+    assert score(None, anchors, "cualitativo", "max") is None
+    with pytest.raises(ValueError):
+        score("sin fuente", anchors, "cualitativo", "max")
+
+
+@pytest.mark.parametrize("change", [-0.2, -0.1, 0.1, 0.2])
+def test_weight_sensitivity_preserves_rest_proportions(change):
+    result = perturb({"A": 0.4, "B": 0.35, "C": 0.25}, "A", change)
+    assert sum(result.values()) == pytest.approx(1)
+    assert result["A"] == pytest.approx(0.4 * (1 + change))
+    assert result["B"] / result["C"] == pytest.approx(0.35 / 0.25)
+
+
+def test_hierarchy_ranking_and_contributions_artificial(model):
+    result = evaluate(model)
+    rows = result["base"]["resultados"]
+    assert [r["total"] for r in rows] == pytest.approx([90, 70, 50, 30])
+    assert [r["posicion"] for r in rows] == [1, 2, 3, 4]
+    assert all(sum(r["contribuciones"].values()) == pytest.approx(r["total"]) for r in rows)
+    assert result["base"]["cabeza_clasificacion"] == ["PRUEBA-0"]
+    assert result["base"]["seleccion"] is None  # Nunca resultado territorial artificial.
+    assert len(result["sensibilidad"]) == 27  # 3 horizontes + 6×4 perturbaciones.
+
+
+def test_hierarchical_local_weight_composition(model):
+    model["criterios"].append({"id": "C6", "familia": "F0", "tipo": "numerico",
+                               "sentido": "max", "unidad": "fraccion"})
+    model["escalas"] += [{"indicador": "C6", "valor": x, "puntuacion": y} for x, y in [(0, 0), (1, 100)]]
+    model["juicios"].append({"grupo": "F0", "a": "C0", "b": "C6", "preferido": "C0",
+                             "intensidad": 3, "justificacion": "Relación 3:1 artificial"})
+    for p in model["parques"]:
+        model["datos"].append(evidence(escenario="BASE", alternativa=p["id"], indicador="C6",
+                                      valor=0, unidad="fraccion"))
+    first = evaluate(model)["base"]["resultados"][0]
+    # Cinco familias aportan90/6; la sexta,90×0,75/6.
+    assert first["total"] == pytest.approx(5 * 90 / 6 + 90 * 0.75 / 6)
+
+
+def test_inconclusive_data_and_admission_block_selection(model):
+    model["datos"][0]["valor"] = None
+    model["admisibilidad"][7]["estado"] = "inconcluso"
+    rows = evaluate(model)["base"]["resultados"]
+    assert rows[0]["puntuaciones"]["C0"] is None
+    assert rows[0]["total"] is None
+    assert rows[1]["admisibilidad"] == "inconcluso"
+    assert rows[1]["total"] is None
+
+
+def test_inconsistent_weights_never_select_even_complete_data(model):
+    for row in model["juicios"][:3]:
+        row.update(preferido=row["a"], intensidad=9)
+    result = evaluate(model)
+    assert not result["consistencia_aceptable"]
+    assert result["base"]["seleccion"] is None
+    assert any("CR" in reason for reason in result["base"]["impedimentos"])
+
+
+def test_ties_and_alternative_changes_do_not_change_scores(model):
+    for row in model["datos"]:
+        if row["alternativa"] == "PRUEBA-1":
+            row["valor"] = 0.9
+    before = evaluate(model)["base"]
+    assert before["cabeza_clasificacion"] == ["PRUEBA-0", "PRUEBA-1"]
+    assert before["resultados"][1]["posicion"] == 1
+    for key in ("datos", "admisibilidad"):
+        model[key] = [r for r in model[key] if r["alternativa"] != "PRUEBA-3"]
+    model["parques"] = model["parques"][:3]
+    after = evaluate(model)["base"]
+    assert [r["total"] for r in after["resultados"]] == pytest.approx([r["total"] for r in before["resultados"][:3]])
+
+
+def test_missing_judgments_duplicate_unit_and_artificial_separation(model):
+    missing = deepcopy(model)
+    missing["juicios"][0]["intensidad"] = None
+    assert evaluate(missing)["base"]["resultados"][0]["total"] is None
+    duplicate = deepcopy(model)
+    duplicate["datos"].append(duplicate["datos"][0])
+    with pytest.raises(ValueError, match="duplicado"):
+        evaluate(duplicate)
+    invalid = deepcopy(model)
+    invalid["datos"][0]["unidad"] = "m2"
+    with pytest.raises(ValueError, match="Unidad"):
+        evaluate(invalid)
+    model["parametros"]["tipo_datos"] = "observado"
+    with pytest.raises(ValueError, match="artificiales"):
+        evaluate(model)
+
+
+def test_complete_costs_horizons_and_missing_component(model):
+    criterion = model["criterios"][0]
+    criterion.update(tipo="coste", sentido="min", unidad="M_EUR_2026")
+    model["escalas"] = [r for r in model["escalas"] if r["indicador"] != "C0"]
+    model["escalas"] += [{"indicador": "C0", "valor": x, "puntuacion": y} for x, y in [(0, 100), (20, 0)]]
+    model["costes"] = [evidence(escenario="BASE", alternativa=p["id"], concepto=item,
+                                inicial=1e6 if item == "suelo" else 0,
+                                anual=1e6 if item == "personal" else 0)
+                       for p in model["parques"] for item in COST_ITEMS]
+    result = evaluate(model)
+    assert [r["resultados"][0]["valores"]["C0"] for r in result["sensibilidad"][:3]] == [6, 11, 16]
+    model["costes"] = model["costes"][1:]
+    assert evaluate(model)["base"]["resultados"][0]["valores"]["C0"] is None
+
+
+def test_ungranted_aid_is_excluded_even_when_amount_unknown(model):
+    model["criterios"][0].update(tipo="coste", sentido="min", unidad="M_EUR_2026")
+    model["escalas"] = [r for r in model["escalas"] if r["indicador"] != "C0"]
+    model["escalas"] += [{"indicador": "C0", "valor": x, "puntuacion": y}
+                         for x, y in [(0, 100), (20, 0)]]
+    model["costes"] = [evidence(escenario="BASE", alternativa=p["id"], concepto=item,
+                                inicial=1e6 if item == "suelo" else 0,
+                                anual=1e6 if item == "personal" else 0)
+                       for p in model["parques"] for item in COST_ITEMS]
+    aid = {"escenario": "BASE", "alternativa": "PRUEBA-0", "concepto": "ayudas",
+           "concedida": "no", "inicial": None, "anual": None}
+    model["costes"].append(aid)
+    assert evaluate(model)["base"]["resultados"][0]["valores"]["C0"] == 11
+    aid.update(evidence(inicial=2e6, anual=1e5))
+    assert evaluate(model)["base"]["resultados"][0]["valores"]["C0"] == 11
+    aid["concedida"] = "si"
+    assert evaluate(model)["base"]["resultados"][0]["valores"]["C0"] == 8
+    aid["fuente"] = None
+    assert evaluate(model)["base"]["resultados"][0]["valores"]["C0"] is None

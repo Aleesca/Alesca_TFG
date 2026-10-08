@@ -1,0 +1,2447 @@
+{
+  "parametros": {
+    "formato": 1,
+    "CR_max": 0.1,
+    "revision_entradas": "pendientes",
+    "cobertura_territorial": "inconclusa",
+    "tipo_datos": "observado",
+    "unidad_economica": "EUR_2026_constantes",
+    "dias_anuales": 250,
+    "turnos_dia": 2,
+    "horas_productivas_turno": 7,
+    "consulta": "2026-10-08T00:00:00"
+  },
+  "criterios": [
+    {
+      "id": "M-01",
+      "familia": "M",
+      "nombre": "Alternativas de suministro compatibles",
+      "tipo": "numerico",
+      "unidad": "proveedores",
+      "sentido": "max"
+    },
+    {
+      "id": "L-01",
+      "familia": "L",
+      "nombre": "Tiempo medio de la red logística",
+      "tipo": "numerico",
+      "unidad": "min",
+      "sentido": "min"
+    },
+    {
+      "id": "L-02",
+      "familia": "L",
+      "nombre": "Servicio intermodal efectivo",
+      "tipo": "cualitativo",
+      "unidad": "nivel",
+      "sentido": "max"
+    },
+    {
+      "id": "E-01",
+      "familia": "E",
+      "nombre": "Coste territorial total del horizonte",
+      "tipo": "coste",
+      "unidad": "M_EUR_2026",
+      "sentido": "min"
+    },
+    {
+      "id": "E-02",
+      "familia": "E",
+      "nombre": "Plazo hasta puesta a disposición",
+      "tipo": "numerico",
+      "unidad": "meses",
+      "sentido": "min"
+    },
+    {
+      "id": "I-01",
+      "familia": "I",
+      "nombre": "Reserva contigua de ampliación",
+      "tipo": "numerico",
+      "unidad": "fraccion",
+      "sentido": "max"
+    },
+    {
+      "id": "I-02",
+      "familia": "I",
+      "nombre": "Interrupciones externas sin duplicar episodios",
+      "tipo": "numerico",
+      "unidad": "h_anuales",
+      "sentido": "min"
+    },
+    {
+      "id": "P-01",
+      "familia": "P",
+      "nombre": "Cobertura documentada de perfiles y turnos",
+      "tipo": "numerico",
+      "unidad": "fraccion",
+      "sentido": "max"
+    },
+    {
+      "id": "P-02",
+      "familia": "P",
+      "nombre": "Tiempo de acceso a formación pertinente",
+      "tipo": "numerico",
+      "unidad": "min",
+      "sentido": "min"
+    },
+    {
+      "id": "O-01",
+      "familia": "O",
+      "nombre": "Seguridad patrimonial del parque",
+      "tipo": "cualitativo",
+      "unidad": "nivel",
+      "sentido": "max"
+    }
+  ],
+  "escalas": [
+    {
+      "indicador": "M-01",
+      "valor": 0,
+      "puntuacion": 0
+    },
+    {
+      "indicador": "M-01",
+      "valor": 1,
+      "puntuacion": 0
+    },
+    {
+      "indicador": "M-01",
+      "valor": 2,
+      "puntuacion": 50
+    },
+    {
+      "indicador": "M-01",
+      "valor": 3,
+      "puntuacion": 100
+    },
+    {
+      "indicador": "L-01",
+      "valor": 60,
+      "puntuacion": 100
+    },
+    {
+      "indicador": "L-01",
+      "valor": 240,
+      "puntuacion": 50
+    },
+    {
+      "indicador": "L-01",
+      "valor": 480,
+      "puntuacion": 0
+    },
+    {
+      "indicador": "L-02",
+      "valor": "sin_servicio_apto_verificado",
+      "puntuacion": 0
+    },
+    {
+      "indicador": "L-02",
+      "valor": "terminal_y_servicio_apto_operativos",
+      "puntuacion": 50
+    },
+    {
+      "indicador": "L-02",
+      "valor": "servicio_apto_operativo_condiciones_documentadas",
+      "puntuacion": 100
+    },
+    {
+      "indicador": "E-01",
+      "valor": 50,
+      "puntuacion": 100
+    },
+    {
+      "indicador": "E-01",
+      "valor": 100,
+      "puntuacion": 50
+    },
+    {
+      "indicador": "E-01",
+      "valor": 200,
+      "puntuacion": 0
+    },
+    {
+      "indicador": "E-02",
+      "valor": 0,
+      "puntuacion": 100
+    },
+    {
+      "indicador": "E-02",
+      "valor": 12,
+      "puntuacion": 50
+    },
+    {
+      "indicador": "E-02",
+      "valor": 24,
+      "puntuacion": 0
+    },
+    {
+      "indicador": "I-01",
+      "valor": 0,
+      "puntuacion": 0
+    },
+    {
+      "indicador": "I-01",
+      "valor": 0.25,
+      "puntuacion": 50
+    },
+    {
+      "indicador": "I-01",
+      "valor": 0.5,
+      "puntuacion": 100
+    },
+    {
+      "indicador": "I-02",
+      "valor": 0,
+      "puntuacion": 100
+    },
+    {
+      "indicador": "I-02",
+      "valor": 8,
+      "puntuacion": 50
+    },
+    {
+      "indicador": "I-02",
+      "valor": 24,
+      "puntuacion": 0
+    },
+    {
+      "indicador": "P-01",
+      "valor": 0,
+      "puntuacion": 0
+    },
+    {
+      "indicador": "P-01",
+      "valor": 0.5,
+      "puntuacion": 50
+    },
+    {
+      "indicador": "P-01",
+      "valor": 1,
+      "puntuacion": 100
+    },
+    {
+      "indicador": "P-02",
+      "valor": 0,
+      "puntuacion": 100
+    },
+    {
+      "indicador": "P-02",
+      "valor": 30,
+      "puntuacion": 50
+    },
+    {
+      "indicador": "P-02",
+      "valor": 60,
+      "puntuacion": 0
+    },
+    {
+      "indicador": "O-01",
+      "valor": "ausencia_documentada",
+      "puntuacion": 0
+    },
+    {
+      "indicador": "O-01",
+      "valor": "control_o_vigilancia_cobertura_definida",
+      "puntuacion": 50
+    },
+    {
+      "indicador": "O-01",
+      "valor": "control_y_vigilancia_continua",
+      "puntuacion": 100
+    }
+  ],
+  "parques": [
+    {
+      "id": "ALT-CYL-01",
+      "nombre": "Villadangos del Páramo",
+      "region": "Castilla y León",
+      "municipio": "Villadangos del Páramo, León",
+      "fuente": "https://comunicacion.jcyl.es/web/jcyl/Comunicacion/es/Plantilla100Detalle/1284721199092/NotaPrensa/1285589715188/Comunicacion",
+      "fecha_dato": "2025-12-15",
+      "consulta": "2026-10-08T00:00:00",
+      "laguna": "Oferta de ampliación, uso y servicios individuales pendientes."
+    },
+    {
+      "id": "ALT-CYL-02",
+      "nombre": "Olmedo / José Antonio González Caviedes",
+      "region": "Castilla y León",
+      "municipio": "Olmedo, Valladolid",
+      "fuente": "https://empresas.jcyl.es/web/jcyl/binarios/241/780/Olmedo%20precios.pdf?blobheader=application%2Fpdf%3Bcharset%3DUTF-8&blobnocache=true",
+      "fecha_dato": "2026–2027",
+      "consulta": "2026-10-08T00:00:00",
+      "laguna": "Oferta industrial individual; agrupación, encaje y potencia pendientes."
+    },
+    {
+      "id": "ALT-ARA-01",
+      "nombre": "PLAZA",
+      "region": "Aragón",
+      "municipio": "Zaragoza",
+      "fuente": "https://www.plazalogistica.com/quienes-somos/datos-tecnicos/",
+      "fecha_dato": "Sin fecha del pasaje",
+      "consulta": "2026-10-08T00:00:00",
+      "laguna": "Recinto y redes; lote, precio, compatibilidad y conexión pendientes."
+    },
+    {
+      "id": "ALT-ARA-02",
+      "nombre": "PLATEA",
+      "region": "Aragón",
+      "municipio": "Teruel",
+      "fuente": "https://www.platealogistica.com/quienes-somos/datos-tecnicos/caracteristicas/",
+      "fecha_dato": "Sin fecha del pasaje",
+      "consulta": "2026-10-08T00:00:00",
+      "laguna": "Recinto y redes; lote, precio y capacidades individuales pendientes."
+    },
+    {
+      "id": "ALT-GAL-01",
+      "nombre": "PLISAN",
+      "region": "Galicia",
+      "municipio": "Salvaterra de Miño y As Neves, Pontevedra",
+      "fuente": "https://www.xunta.gal/es/notas-de-prensa/-/nova/023074/xunta-inicia-venta-directa-32-parcelas-suelo-empresarial-plataforma-logistica",
+      "fecha_dato": "2026-04-01",
+      "consulta": "2026-10-08T00:00:00",
+      "laguna": "Agrupación publicada; identificar lotes actuales, precio y servicios."
+    },
+    {
+      "id": "ALT-GAL-02",
+      "nombre": "Porto do Molle",
+      "region": "Galicia",
+      "municipio": "Nigrán, Pontevedra",
+      "fuente": "https://www.zfv.es/portal/infraestructuras/infraestructuras/parques-empresariales-porto-do-molle.html",
+      "fecha_dato": "Sin fecha del pasaje",
+      "consulta": "2026-10-08T00:00:00",
+      "laguna": "Oferta industrial actual y servicios pendientes; pliego histórico excluido."
+    }
+  ],
+  "escenarios": [
+    {
+      "id": "BASE",
+      "nombre": "Referencia intermedia candidata",
+      "volumen_id": "EC-02",
+      "area_id": "AG-02",
+      "red": "España; nodos y flujos pendientes",
+      "motores_anuales": 100000,
+      "area_interior_m2": 4935
+    },
+    {
+      "id": "VOLUMEN_MENOR",
+      "nombre": "Sensibilidad de volumen",
+      "volumen_id": "EC-01",
+      "area_id": "AG-02",
+      "red": "España; nodos y flujos pendientes",
+      "motores_anuales": 50000,
+      "area_interior_m2": 4935
+    },
+    {
+      "id": "VOLUMEN_MAYOR",
+      "nombre": "Sensibilidad de volumen",
+      "volumen_id": "EC-03",
+      "area_id": "AG-02",
+      "red": "España; nodos y flujos pendientes",
+      "motores_anuales": 150000,
+      "area_interior_m2": 4935
+    },
+    {
+      "id": "AREA_MENOR",
+      "nombre": "Sensibilidad espacial",
+      "volumen_id": "EC-02",
+      "area_id": "AG-01",
+      "red": "España; nodos y flujos pendientes",
+      "motores_anuales": 100000,
+      "area_interior_m2": 3450
+    },
+    {
+      "id": "AREA_MAYOR",
+      "nombre": "Sensibilidad espacial",
+      "volumen_id": "EC-02",
+      "area_id": "AG-03",
+      "red": "España; nodos y flujos pendientes",
+      "motores_anuales": 100000,
+      "area_interior_m2": 6870
+    },
+    {
+      "id": "RED_EUROPEA",
+      "nombre": "Sensibilidad logística",
+      "volumen_id": "EC-02",
+      "area_id": "AG-02",
+      "red": "Europa; nodos y flujos pendientes",
+      "motores_anuales": 100000,
+      "area_interior_m2": 4935
+    }
+  ],
+  "datos": [
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-CYL-01",
+      "indicador": "M-01",
+      "valor": null,
+      "unidad": "proveedores",
+      "condicion": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "nota": "Dato verificable pendiente; no sustituir por cero."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-CYL-01",
+      "indicador": "L-01",
+      "valor": null,
+      "unidad": "min",
+      "condicion": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "nota": "Dato verificable pendiente; no sustituir por cero."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-CYL-01",
+      "indicador": "L-02",
+      "valor": null,
+      "unidad": "nivel",
+      "condicion": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "nota": "Dato verificable pendiente; no sustituir por cero."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-CYL-01",
+      "indicador": "E-02",
+      "valor": null,
+      "unidad": "meses",
+      "condicion": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "nota": "Dato verificable pendiente; no sustituir por cero."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-CYL-01",
+      "indicador": "I-01",
+      "valor": null,
+      "unidad": "fraccion",
+      "condicion": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "nota": "Dato verificable pendiente; no sustituir por cero."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-CYL-01",
+      "indicador": "I-02",
+      "valor": null,
+      "unidad": "h_anuales",
+      "condicion": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "nota": "Dato verificable pendiente; no sustituir por cero."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-CYL-01",
+      "indicador": "P-01",
+      "valor": null,
+      "unidad": "fraccion",
+      "condicion": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "nota": "Dato verificable pendiente; no sustituir por cero."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-CYL-01",
+      "indicador": "P-02",
+      "valor": null,
+      "unidad": "min",
+      "condicion": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "nota": "Dato verificable pendiente; no sustituir por cero."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-CYL-01",
+      "indicador": "O-01",
+      "valor": null,
+      "unidad": "nivel",
+      "condicion": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "nota": "Dato verificable pendiente; no sustituir por cero."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-CYL-02",
+      "indicador": "M-01",
+      "valor": null,
+      "unidad": "proveedores",
+      "condicion": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "nota": "Dato verificable pendiente; no sustituir por cero."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-CYL-02",
+      "indicador": "L-01",
+      "valor": null,
+      "unidad": "min",
+      "condicion": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "nota": "Dato verificable pendiente; no sustituir por cero."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-CYL-02",
+      "indicador": "L-02",
+      "valor": null,
+      "unidad": "nivel",
+      "condicion": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "nota": "Dato verificable pendiente; no sustituir por cero."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-CYL-02",
+      "indicador": "E-02",
+      "valor": null,
+      "unidad": "meses",
+      "condicion": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "nota": "Dato verificable pendiente; no sustituir por cero."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-CYL-02",
+      "indicador": "I-01",
+      "valor": null,
+      "unidad": "fraccion",
+      "condicion": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "nota": "Dato verificable pendiente; no sustituir por cero."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-CYL-02",
+      "indicador": "I-02",
+      "valor": null,
+      "unidad": "h_anuales",
+      "condicion": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "nota": "Dato verificable pendiente; no sustituir por cero."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-CYL-02",
+      "indicador": "P-01",
+      "valor": null,
+      "unidad": "fraccion",
+      "condicion": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "nota": "Dato verificable pendiente; no sustituir por cero."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-CYL-02",
+      "indicador": "P-02",
+      "valor": null,
+      "unidad": "min",
+      "condicion": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "nota": "Dato verificable pendiente; no sustituir por cero."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-CYL-02",
+      "indicador": "O-01",
+      "valor": null,
+      "unidad": "nivel",
+      "condicion": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "nota": "Dato verificable pendiente; no sustituir por cero."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-ARA-01",
+      "indicador": "M-01",
+      "valor": null,
+      "unidad": "proveedores",
+      "condicion": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "nota": "Dato verificable pendiente; no sustituir por cero."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-ARA-01",
+      "indicador": "L-01",
+      "valor": null,
+      "unidad": "min",
+      "condicion": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "nota": "Dato verificable pendiente; no sustituir por cero."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-ARA-01",
+      "indicador": "L-02",
+      "valor": null,
+      "unidad": "nivel",
+      "condicion": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "nota": "Dato verificable pendiente; no sustituir por cero."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-ARA-01",
+      "indicador": "E-02",
+      "valor": null,
+      "unidad": "meses",
+      "condicion": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "nota": "Dato verificable pendiente; no sustituir por cero."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-ARA-01",
+      "indicador": "I-01",
+      "valor": null,
+      "unidad": "fraccion",
+      "condicion": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "nota": "Dato verificable pendiente; no sustituir por cero."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-ARA-01",
+      "indicador": "I-02",
+      "valor": null,
+      "unidad": "h_anuales",
+      "condicion": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "nota": "Dato verificable pendiente; no sustituir por cero."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-ARA-01",
+      "indicador": "P-01",
+      "valor": null,
+      "unidad": "fraccion",
+      "condicion": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "nota": "Dato verificable pendiente; no sustituir por cero."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-ARA-01",
+      "indicador": "P-02",
+      "valor": null,
+      "unidad": "min",
+      "condicion": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "nota": "Dato verificable pendiente; no sustituir por cero."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-ARA-01",
+      "indicador": "O-01",
+      "valor": null,
+      "unidad": "nivel",
+      "condicion": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "nota": "Dato verificable pendiente; no sustituir por cero."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-ARA-02",
+      "indicador": "M-01",
+      "valor": null,
+      "unidad": "proveedores",
+      "condicion": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "nota": "Dato verificable pendiente; no sustituir por cero."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-ARA-02",
+      "indicador": "L-01",
+      "valor": null,
+      "unidad": "min",
+      "condicion": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "nota": "Dato verificable pendiente; no sustituir por cero."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-ARA-02",
+      "indicador": "L-02",
+      "valor": null,
+      "unidad": "nivel",
+      "condicion": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "nota": "Dato verificable pendiente; no sustituir por cero."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-ARA-02",
+      "indicador": "E-02",
+      "valor": null,
+      "unidad": "meses",
+      "condicion": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "nota": "Dato verificable pendiente; no sustituir por cero."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-ARA-02",
+      "indicador": "I-01",
+      "valor": null,
+      "unidad": "fraccion",
+      "condicion": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "nota": "Dato verificable pendiente; no sustituir por cero."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-ARA-02",
+      "indicador": "I-02",
+      "valor": null,
+      "unidad": "h_anuales",
+      "condicion": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "nota": "Dato verificable pendiente; no sustituir por cero."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-ARA-02",
+      "indicador": "P-01",
+      "valor": null,
+      "unidad": "fraccion",
+      "condicion": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "nota": "Dato verificable pendiente; no sustituir por cero."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-ARA-02",
+      "indicador": "P-02",
+      "valor": null,
+      "unidad": "min",
+      "condicion": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "nota": "Dato verificable pendiente; no sustituir por cero."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-ARA-02",
+      "indicador": "O-01",
+      "valor": null,
+      "unidad": "nivel",
+      "condicion": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "nota": "Dato verificable pendiente; no sustituir por cero."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-GAL-01",
+      "indicador": "M-01",
+      "valor": null,
+      "unidad": "proveedores",
+      "condicion": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "nota": "Dato verificable pendiente; no sustituir por cero."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-GAL-01",
+      "indicador": "L-01",
+      "valor": null,
+      "unidad": "min",
+      "condicion": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "nota": "Dato verificable pendiente; no sustituir por cero."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-GAL-01",
+      "indicador": "L-02",
+      "valor": null,
+      "unidad": "nivel",
+      "condicion": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "nota": "Dato verificable pendiente; no sustituir por cero."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-GAL-01",
+      "indicador": "E-02",
+      "valor": null,
+      "unidad": "meses",
+      "condicion": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "nota": "Dato verificable pendiente; no sustituir por cero."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-GAL-01",
+      "indicador": "I-01",
+      "valor": null,
+      "unidad": "fraccion",
+      "condicion": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "nota": "Dato verificable pendiente; no sustituir por cero."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-GAL-01",
+      "indicador": "I-02",
+      "valor": null,
+      "unidad": "h_anuales",
+      "condicion": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "nota": "Dato verificable pendiente; no sustituir por cero."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-GAL-01",
+      "indicador": "P-01",
+      "valor": null,
+      "unidad": "fraccion",
+      "condicion": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "nota": "Dato verificable pendiente; no sustituir por cero."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-GAL-01",
+      "indicador": "P-02",
+      "valor": null,
+      "unidad": "min",
+      "condicion": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "nota": "Dato verificable pendiente; no sustituir por cero."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-GAL-01",
+      "indicador": "O-01",
+      "valor": null,
+      "unidad": "nivel",
+      "condicion": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "nota": "Dato verificable pendiente; no sustituir por cero."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-GAL-02",
+      "indicador": "M-01",
+      "valor": null,
+      "unidad": "proveedores",
+      "condicion": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "nota": "Dato verificable pendiente; no sustituir por cero."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-GAL-02",
+      "indicador": "L-01",
+      "valor": null,
+      "unidad": "min",
+      "condicion": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "nota": "Dato verificable pendiente; no sustituir por cero."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-GAL-02",
+      "indicador": "L-02",
+      "valor": null,
+      "unidad": "nivel",
+      "condicion": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "nota": "Dato verificable pendiente; no sustituir por cero."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-GAL-02",
+      "indicador": "E-02",
+      "valor": null,
+      "unidad": "meses",
+      "condicion": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "nota": "Dato verificable pendiente; no sustituir por cero."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-GAL-02",
+      "indicador": "I-01",
+      "valor": null,
+      "unidad": "fraccion",
+      "condicion": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "nota": "Dato verificable pendiente; no sustituir por cero."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-GAL-02",
+      "indicador": "I-02",
+      "valor": null,
+      "unidad": "h_anuales",
+      "condicion": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "nota": "Dato verificable pendiente; no sustituir por cero."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-GAL-02",
+      "indicador": "P-01",
+      "valor": null,
+      "unidad": "fraccion",
+      "condicion": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "nota": "Dato verificable pendiente; no sustituir por cero."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-GAL-02",
+      "indicador": "P-02",
+      "valor": null,
+      "unidad": "min",
+      "condicion": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "nota": "Dato verificable pendiente; no sustituir por cero."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-GAL-02",
+      "indicador": "O-01",
+      "valor": null,
+      "unidad": "nivel",
+      "condicion": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "nota": "Dato verificable pendiente; no sustituir por cero."
+    }
+  ],
+  "admisibilidad": [
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-CYL-01",
+      "requisito": "A-01",
+      "estado": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "nota": "Uso y ambiente: demanda del caso y evidencia de implantación pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-CYL-01",
+      "requisito": "A-02",
+      "estado": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "nota": "Encaje y disponibilidad: demanda del caso y evidencia de implantación pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-CYL-01",
+      "requisito": "A-03",
+      "estado": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "nota": "Electricidad suficiente: demanda del caso y evidencia de implantación pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-CYL-01",
+      "requisito": "A-04",
+      "estado": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "nota": "Agua suficiente y calidad: demanda del caso y evidencia de implantación pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-CYL-01",
+      "requisito": "A-05",
+      "estado": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "nota": "Residuos y efluentes: demanda del caso y evidencia de implantación pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-CYL-01",
+      "requisito": "A-06",
+      "estado": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "nota": "Acceso de mercancías: demanda del caso y evidencia de implantación pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-CYL-01",
+      "requisito": "A-07",
+      "estado": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "nota": "Territorio y seguridad general: demanda del caso y evidencia de implantación pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-CYL-02",
+      "requisito": "A-01",
+      "estado": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "nota": "Uso y ambiente: demanda del caso y evidencia de implantación pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-CYL-02",
+      "requisito": "A-02",
+      "estado": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "nota": "Encaje y disponibilidad: demanda del caso y evidencia de implantación pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-CYL-02",
+      "requisito": "A-03",
+      "estado": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "nota": "Electricidad suficiente: demanda del caso y evidencia de implantación pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-CYL-02",
+      "requisito": "A-04",
+      "estado": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "nota": "Agua suficiente y calidad: demanda del caso y evidencia de implantación pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-CYL-02",
+      "requisito": "A-05",
+      "estado": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "nota": "Residuos y efluentes: demanda del caso y evidencia de implantación pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-CYL-02",
+      "requisito": "A-06",
+      "estado": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "nota": "Acceso de mercancías: demanda del caso y evidencia de implantación pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-CYL-02",
+      "requisito": "A-07",
+      "estado": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "nota": "Territorio y seguridad general: demanda del caso y evidencia de implantación pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-ARA-01",
+      "requisito": "A-01",
+      "estado": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "nota": "Uso y ambiente: demanda del caso y evidencia de implantación pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-ARA-01",
+      "requisito": "A-02",
+      "estado": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "nota": "Encaje y disponibilidad: demanda del caso y evidencia de implantación pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-ARA-01",
+      "requisito": "A-03",
+      "estado": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "nota": "Electricidad suficiente: demanda del caso y evidencia de implantación pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-ARA-01",
+      "requisito": "A-04",
+      "estado": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "nota": "Agua suficiente y calidad: demanda del caso y evidencia de implantación pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-ARA-01",
+      "requisito": "A-05",
+      "estado": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "nota": "Residuos y efluentes: demanda del caso y evidencia de implantación pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-ARA-01",
+      "requisito": "A-06",
+      "estado": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "nota": "Acceso de mercancías: demanda del caso y evidencia de implantación pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-ARA-01",
+      "requisito": "A-07",
+      "estado": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "nota": "Territorio y seguridad general: demanda del caso y evidencia de implantación pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-ARA-02",
+      "requisito": "A-01",
+      "estado": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "nota": "Uso y ambiente: demanda del caso y evidencia de implantación pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-ARA-02",
+      "requisito": "A-02",
+      "estado": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "nota": "Encaje y disponibilidad: demanda del caso y evidencia de implantación pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-ARA-02",
+      "requisito": "A-03",
+      "estado": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "nota": "Electricidad suficiente: demanda del caso y evidencia de implantación pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-ARA-02",
+      "requisito": "A-04",
+      "estado": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "nota": "Agua suficiente y calidad: demanda del caso y evidencia de implantación pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-ARA-02",
+      "requisito": "A-05",
+      "estado": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "nota": "Residuos y efluentes: demanda del caso y evidencia de implantación pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-ARA-02",
+      "requisito": "A-06",
+      "estado": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "nota": "Acceso de mercancías: demanda del caso y evidencia de implantación pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-ARA-02",
+      "requisito": "A-07",
+      "estado": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "nota": "Territorio y seguridad general: demanda del caso y evidencia de implantación pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-GAL-01",
+      "requisito": "A-01",
+      "estado": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "nota": "Uso y ambiente: demanda del caso y evidencia de implantación pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-GAL-01",
+      "requisito": "A-02",
+      "estado": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "nota": "Encaje y disponibilidad: demanda del caso y evidencia de implantación pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-GAL-01",
+      "requisito": "A-03",
+      "estado": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "nota": "Electricidad suficiente: demanda del caso y evidencia de implantación pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-GAL-01",
+      "requisito": "A-04",
+      "estado": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "nota": "Agua suficiente y calidad: demanda del caso y evidencia de implantación pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-GAL-01",
+      "requisito": "A-05",
+      "estado": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "nota": "Residuos y efluentes: demanda del caso y evidencia de implantación pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-GAL-01",
+      "requisito": "A-06",
+      "estado": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "nota": "Acceso de mercancías: demanda del caso y evidencia de implantación pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-GAL-01",
+      "requisito": "A-07",
+      "estado": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "nota": "Territorio y seguridad general: demanda del caso y evidencia de implantación pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-GAL-02",
+      "requisito": "A-01",
+      "estado": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "nota": "Uso y ambiente: demanda del caso y evidencia de implantación pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-GAL-02",
+      "requisito": "A-02",
+      "estado": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "nota": "Encaje y disponibilidad: demanda del caso y evidencia de implantación pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-GAL-02",
+      "requisito": "A-03",
+      "estado": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "nota": "Electricidad suficiente: demanda del caso y evidencia de implantación pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-GAL-02",
+      "requisito": "A-04",
+      "estado": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "nota": "Agua suficiente y calidad: demanda del caso y evidencia de implantación pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-GAL-02",
+      "requisito": "A-05",
+      "estado": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "nota": "Residuos y efluentes: demanda del caso y evidencia de implantación pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-GAL-02",
+      "requisito": "A-06",
+      "estado": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "nota": "Acceso de mercancías: demanda del caso y evidencia de implantación pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-GAL-02",
+      "requisito": "A-07",
+      "estado": "inconcluso",
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "nota": "Territorio y seguridad general: demanda del caso y evidencia de implantación pendientes."
+    }
+  ],
+  "costes": [
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-CYL-01",
+      "concepto": "suelo",
+      "inicial": null,
+      "anual": null,
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "concedida": null,
+      "nota": "EUR constantes de 2026; desglose y cantidades pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-CYL-01",
+      "concepto": "obras",
+      "inicial": null,
+      "anual": null,
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "concedida": null,
+      "nota": "EUR constantes de 2026; desglose y cantidades pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-CYL-01",
+      "concepto": "acometidas",
+      "inicial": null,
+      "anual": null,
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "concedida": null,
+      "nota": "EUR constantes de 2026; desglose y cantidades pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-CYL-01",
+      "concepto": "fiscalidad_inicial",
+      "inicial": null,
+      "anual": null,
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "concedida": null,
+      "nota": "EUR constantes de 2026; desglose y cantidades pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-CYL-01",
+      "concepto": "logistica",
+      "inicial": null,
+      "anual": null,
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "concedida": null,
+      "nota": "EUR constantes de 2026; desglose y cantidades pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-CYL-01",
+      "concepto": "energia",
+      "inicial": null,
+      "anual": null,
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "concedida": null,
+      "nota": "EUR constantes de 2026; desglose y cantidades pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-CYL-01",
+      "concepto": "agua",
+      "inicial": null,
+      "anual": null,
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "concedida": null,
+      "nota": "EUR constantes de 2026; desglose y cantidades pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-CYL-01",
+      "concepto": "residuos",
+      "inicial": null,
+      "anual": null,
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "concedida": null,
+      "nota": "EUR constantes de 2026; desglose y cantidades pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-CYL-01",
+      "concepto": "personal",
+      "inicial": null,
+      "anual": null,
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "concedida": null,
+      "nota": "EUR constantes de 2026; desglose y cantidades pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-CYL-01",
+      "concepto": "fiscalidad_anual",
+      "inicial": null,
+      "anual": null,
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "concedida": null,
+      "nota": "EUR constantes de 2026; desglose y cantidades pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-CYL-01",
+      "concepto": "mantenimiento",
+      "inicial": null,
+      "anual": null,
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "concedida": null,
+      "nota": "EUR constantes de 2026; desglose y cantidades pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-CYL-01",
+      "concepto": "otros",
+      "inicial": null,
+      "anual": null,
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "concedida": null,
+      "nota": "EUR constantes de 2026; desglose y cantidades pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-CYL-02",
+      "concepto": "suelo",
+      "inicial": null,
+      "anual": null,
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "concedida": null,
+      "nota": "EUR constantes de 2026; desglose y cantidades pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-CYL-02",
+      "concepto": "obras",
+      "inicial": null,
+      "anual": null,
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "concedida": null,
+      "nota": "EUR constantes de 2026; desglose y cantidades pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-CYL-02",
+      "concepto": "acometidas",
+      "inicial": null,
+      "anual": null,
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "concedida": null,
+      "nota": "EUR constantes de 2026; desglose y cantidades pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-CYL-02",
+      "concepto": "fiscalidad_inicial",
+      "inicial": null,
+      "anual": null,
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "concedida": null,
+      "nota": "EUR constantes de 2026; desglose y cantidades pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-CYL-02",
+      "concepto": "logistica",
+      "inicial": null,
+      "anual": null,
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "concedida": null,
+      "nota": "EUR constantes de 2026; desglose y cantidades pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-CYL-02",
+      "concepto": "energia",
+      "inicial": null,
+      "anual": null,
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "concedida": null,
+      "nota": "EUR constantes de 2026; desglose y cantidades pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-CYL-02",
+      "concepto": "agua",
+      "inicial": null,
+      "anual": null,
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "concedida": null,
+      "nota": "EUR constantes de 2026; desglose y cantidades pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-CYL-02",
+      "concepto": "residuos",
+      "inicial": null,
+      "anual": null,
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "concedida": null,
+      "nota": "EUR constantes de 2026; desglose y cantidades pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-CYL-02",
+      "concepto": "personal",
+      "inicial": null,
+      "anual": null,
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "concedida": null,
+      "nota": "EUR constantes de 2026; desglose y cantidades pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-CYL-02",
+      "concepto": "fiscalidad_anual",
+      "inicial": null,
+      "anual": null,
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "concedida": null,
+      "nota": "EUR constantes de 2026; desglose y cantidades pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-CYL-02",
+      "concepto": "mantenimiento",
+      "inicial": null,
+      "anual": null,
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "concedida": null,
+      "nota": "EUR constantes de 2026; desglose y cantidades pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-CYL-02",
+      "concepto": "otros",
+      "inicial": null,
+      "anual": null,
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "concedida": null,
+      "nota": "EUR constantes de 2026; desglose y cantidades pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-ARA-01",
+      "concepto": "suelo",
+      "inicial": null,
+      "anual": null,
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "concedida": null,
+      "nota": "EUR constantes de 2026; desglose y cantidades pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-ARA-01",
+      "concepto": "obras",
+      "inicial": null,
+      "anual": null,
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "concedida": null,
+      "nota": "EUR constantes de 2026; desglose y cantidades pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-ARA-01",
+      "concepto": "acometidas",
+      "inicial": null,
+      "anual": null,
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "concedida": null,
+      "nota": "EUR constantes de 2026; desglose y cantidades pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-ARA-01",
+      "concepto": "fiscalidad_inicial",
+      "inicial": null,
+      "anual": null,
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "concedida": null,
+      "nota": "EUR constantes de 2026; desglose y cantidades pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-ARA-01",
+      "concepto": "logistica",
+      "inicial": null,
+      "anual": null,
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "concedida": null,
+      "nota": "EUR constantes de 2026; desglose y cantidades pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-ARA-01",
+      "concepto": "energia",
+      "inicial": null,
+      "anual": null,
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "concedida": null,
+      "nota": "EUR constantes de 2026; desglose y cantidades pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-ARA-01",
+      "concepto": "agua",
+      "inicial": null,
+      "anual": null,
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "concedida": null,
+      "nota": "EUR constantes de 2026; desglose y cantidades pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-ARA-01",
+      "concepto": "residuos",
+      "inicial": null,
+      "anual": null,
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "concedida": null,
+      "nota": "EUR constantes de 2026; desglose y cantidades pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-ARA-01",
+      "concepto": "personal",
+      "inicial": null,
+      "anual": null,
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "concedida": null,
+      "nota": "EUR constantes de 2026; desglose y cantidades pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-ARA-01",
+      "concepto": "fiscalidad_anual",
+      "inicial": null,
+      "anual": null,
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "concedida": null,
+      "nota": "EUR constantes de 2026; desglose y cantidades pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-ARA-01",
+      "concepto": "mantenimiento",
+      "inicial": null,
+      "anual": null,
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "concedida": null,
+      "nota": "EUR constantes de 2026; desglose y cantidades pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-ARA-01",
+      "concepto": "otros",
+      "inicial": null,
+      "anual": null,
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "concedida": null,
+      "nota": "EUR constantes de 2026; desglose y cantidades pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-ARA-02",
+      "concepto": "suelo",
+      "inicial": null,
+      "anual": null,
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "concedida": null,
+      "nota": "EUR constantes de 2026; desglose y cantidades pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-ARA-02",
+      "concepto": "obras",
+      "inicial": null,
+      "anual": null,
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "concedida": null,
+      "nota": "EUR constantes de 2026; desglose y cantidades pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-ARA-02",
+      "concepto": "acometidas",
+      "inicial": null,
+      "anual": null,
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "concedida": null,
+      "nota": "EUR constantes de 2026; desglose y cantidades pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-ARA-02",
+      "concepto": "fiscalidad_inicial",
+      "inicial": null,
+      "anual": null,
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "concedida": null,
+      "nota": "EUR constantes de 2026; desglose y cantidades pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-ARA-02",
+      "concepto": "logistica",
+      "inicial": null,
+      "anual": null,
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "concedida": null,
+      "nota": "EUR constantes de 2026; desglose y cantidades pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-ARA-02",
+      "concepto": "energia",
+      "inicial": null,
+      "anual": null,
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "concedida": null,
+      "nota": "EUR constantes de 2026; desglose y cantidades pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-ARA-02",
+      "concepto": "agua",
+      "inicial": null,
+      "anual": null,
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "concedida": null,
+      "nota": "EUR constantes de 2026; desglose y cantidades pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-ARA-02",
+      "concepto": "residuos",
+      "inicial": null,
+      "anual": null,
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "concedida": null,
+      "nota": "EUR constantes de 2026; desglose y cantidades pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-ARA-02",
+      "concepto": "personal",
+      "inicial": null,
+      "anual": null,
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "concedida": null,
+      "nota": "EUR constantes de 2026; desglose y cantidades pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-ARA-02",
+      "concepto": "fiscalidad_anual",
+      "inicial": null,
+      "anual": null,
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "concedida": null,
+      "nota": "EUR constantes de 2026; desglose y cantidades pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-ARA-02",
+      "concepto": "mantenimiento",
+      "inicial": null,
+      "anual": null,
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "concedida": null,
+      "nota": "EUR constantes de 2026; desglose y cantidades pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-ARA-02",
+      "concepto": "otros",
+      "inicial": null,
+      "anual": null,
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "concedida": null,
+      "nota": "EUR constantes de 2026; desglose y cantidades pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-GAL-01",
+      "concepto": "suelo",
+      "inicial": null,
+      "anual": null,
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "concedida": null,
+      "nota": "EUR constantes de 2026; desglose y cantidades pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-GAL-01",
+      "concepto": "obras",
+      "inicial": null,
+      "anual": null,
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "concedida": null,
+      "nota": "EUR constantes de 2026; desglose y cantidades pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-GAL-01",
+      "concepto": "acometidas",
+      "inicial": null,
+      "anual": null,
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "concedida": null,
+      "nota": "EUR constantes de 2026; desglose y cantidades pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-GAL-01",
+      "concepto": "fiscalidad_inicial",
+      "inicial": null,
+      "anual": null,
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "concedida": null,
+      "nota": "EUR constantes de 2026; desglose y cantidades pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-GAL-01",
+      "concepto": "logistica",
+      "inicial": null,
+      "anual": null,
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "concedida": null,
+      "nota": "EUR constantes de 2026; desglose y cantidades pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-GAL-01",
+      "concepto": "energia",
+      "inicial": null,
+      "anual": null,
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "concedida": null,
+      "nota": "EUR constantes de 2026; desglose y cantidades pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-GAL-01",
+      "concepto": "agua",
+      "inicial": null,
+      "anual": null,
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "concedida": null,
+      "nota": "EUR constantes de 2026; desglose y cantidades pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-GAL-01",
+      "concepto": "residuos",
+      "inicial": null,
+      "anual": null,
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "concedida": null,
+      "nota": "EUR constantes de 2026; desglose y cantidades pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-GAL-01",
+      "concepto": "personal",
+      "inicial": null,
+      "anual": null,
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "concedida": null,
+      "nota": "EUR constantes de 2026; desglose y cantidades pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-GAL-01",
+      "concepto": "fiscalidad_anual",
+      "inicial": null,
+      "anual": null,
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "concedida": null,
+      "nota": "EUR constantes de 2026; desglose y cantidades pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-GAL-01",
+      "concepto": "mantenimiento",
+      "inicial": null,
+      "anual": null,
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "concedida": null,
+      "nota": "EUR constantes de 2026; desglose y cantidades pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-GAL-01",
+      "concepto": "otros",
+      "inicial": null,
+      "anual": null,
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "concedida": null,
+      "nota": "EUR constantes de 2026; desglose y cantidades pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-GAL-02",
+      "concepto": "suelo",
+      "inicial": null,
+      "anual": null,
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "concedida": null,
+      "nota": "EUR constantes de 2026; desglose y cantidades pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-GAL-02",
+      "concepto": "obras",
+      "inicial": null,
+      "anual": null,
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "concedida": null,
+      "nota": "EUR constantes de 2026; desglose y cantidades pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-GAL-02",
+      "concepto": "acometidas",
+      "inicial": null,
+      "anual": null,
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "concedida": null,
+      "nota": "EUR constantes de 2026; desglose y cantidades pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-GAL-02",
+      "concepto": "fiscalidad_inicial",
+      "inicial": null,
+      "anual": null,
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "concedida": null,
+      "nota": "EUR constantes de 2026; desglose y cantidades pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-GAL-02",
+      "concepto": "logistica",
+      "inicial": null,
+      "anual": null,
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "concedida": null,
+      "nota": "EUR constantes de 2026; desglose y cantidades pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-GAL-02",
+      "concepto": "energia",
+      "inicial": null,
+      "anual": null,
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "concedida": null,
+      "nota": "EUR constantes de 2026; desglose y cantidades pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-GAL-02",
+      "concepto": "agua",
+      "inicial": null,
+      "anual": null,
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "concedida": null,
+      "nota": "EUR constantes de 2026; desglose y cantidades pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-GAL-02",
+      "concepto": "residuos",
+      "inicial": null,
+      "anual": null,
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "concedida": null,
+      "nota": "EUR constantes de 2026; desglose y cantidades pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-GAL-02",
+      "concepto": "personal",
+      "inicial": null,
+      "anual": null,
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "concedida": null,
+      "nota": "EUR constantes de 2026; desglose y cantidades pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-GAL-02",
+      "concepto": "fiscalidad_anual",
+      "inicial": null,
+      "anual": null,
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "concedida": null,
+      "nota": "EUR constantes de 2026; desglose y cantidades pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-GAL-02",
+      "concepto": "mantenimiento",
+      "inicial": null,
+      "anual": null,
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "concedida": null,
+      "nota": "EUR constantes de 2026; desglose y cantidades pendientes."
+    },
+    {
+      "escenario": "BASE",
+      "alternativa": "ALT-GAL-02",
+      "concepto": "otros",
+      "inicial": null,
+      "anual": null,
+      "fuente": null,
+      "consulta": null,
+      "condicion": "inconcluso",
+      "concedida": null,
+      "nota": "EUR constantes de 2026; desglose y cantidades pendientes."
+    }
+  ],
+  "juicios": [
+    {
+      "grupo": "OBJ",
+      "a": "M",
+      "b": "L",
+      "preferido": null,
+      "intensidad": null,
+      "justificacion": null,
+      "criterio_a": "Mercado y suministro",
+      "criterio_b": "Logística"
+    },
+    {
+      "grupo": "OBJ",
+      "a": "M",
+      "b": "E",
+      "preferido": null,
+      "intensidad": null,
+      "justificacion": null,
+      "criterio_a": "Mercado y suministro",
+      "criterio_b": "Implantación y economía"
+    },
+    {
+      "grupo": "OBJ",
+      "a": "M",
+      "b": "I",
+      "preferido": null,
+      "intensidad": null,
+      "justificacion": null,
+      "criterio_a": "Mercado y suministro",
+      "criterio_b": "Infraestructuras y medioambiente"
+    },
+    {
+      "grupo": "OBJ",
+      "a": "M",
+      "b": "P",
+      "preferido": null,
+      "intensidad": null,
+      "justificacion": null,
+      "criterio_a": "Mercado y suministro",
+      "criterio_b": "Personas"
+    },
+    {
+      "grupo": "OBJ",
+      "a": "M",
+      "b": "O",
+      "preferido": null,
+      "intensidad": null,
+      "justificacion": null,
+      "criterio_a": "Mercado y suministro",
+      "criterio_b": "Entorno operativo"
+    },
+    {
+      "grupo": "OBJ",
+      "a": "L",
+      "b": "E",
+      "preferido": null,
+      "intensidad": null,
+      "justificacion": null,
+      "criterio_a": "Logística",
+      "criterio_b": "Implantación y economía"
+    },
+    {
+      "grupo": "OBJ",
+      "a": "L",
+      "b": "I",
+      "preferido": null,
+      "intensidad": null,
+      "justificacion": null,
+      "criterio_a": "Logística",
+      "criterio_b": "Infraestructuras y medioambiente"
+    },
+    {
+      "grupo": "OBJ",
+      "a": "L",
+      "b": "P",
+      "preferido": null,
+      "intensidad": null,
+      "justificacion": null,
+      "criterio_a": "Logística",
+      "criterio_b": "Personas"
+    },
+    {
+      "grupo": "OBJ",
+      "a": "L",
+      "b": "O",
+      "preferido": null,
+      "intensidad": null,
+      "justificacion": null,
+      "criterio_a": "Logística",
+      "criterio_b": "Entorno operativo"
+    },
+    {
+      "grupo": "OBJ",
+      "a": "E",
+      "b": "I",
+      "preferido": null,
+      "intensidad": null,
+      "justificacion": null,
+      "criterio_a": "Implantación y economía",
+      "criterio_b": "Infraestructuras y medioambiente"
+    },
+    {
+      "grupo": "OBJ",
+      "a": "E",
+      "b": "P",
+      "preferido": null,
+      "intensidad": null,
+      "justificacion": null,
+      "criterio_a": "Implantación y economía",
+      "criterio_b": "Personas"
+    },
+    {
+      "grupo": "OBJ",
+      "a": "E",
+      "b": "O",
+      "preferido": null,
+      "intensidad": null,
+      "justificacion": null,
+      "criterio_a": "Implantación y economía",
+      "criterio_b": "Entorno operativo"
+    },
+    {
+      "grupo": "OBJ",
+      "a": "I",
+      "b": "P",
+      "preferido": null,
+      "intensidad": null,
+      "justificacion": null,
+      "criterio_a": "Infraestructuras y medioambiente",
+      "criterio_b": "Personas"
+    },
+    {
+      "grupo": "OBJ",
+      "a": "I",
+      "b": "O",
+      "preferido": null,
+      "intensidad": null,
+      "justificacion": null,
+      "criterio_a": "Infraestructuras y medioambiente",
+      "criterio_b": "Entorno operativo"
+    },
+    {
+      "grupo": "OBJ",
+      "a": "P",
+      "b": "O",
+      "preferido": null,
+      "intensidad": null,
+      "justificacion": null,
+      "criterio_a": "Personas",
+      "criterio_b": "Entorno operativo"
+    },
+    {
+      "grupo": "L",
+      "a": "L-01",
+      "b": "L-02",
+      "preferido": null,
+      "intensidad": null,
+      "justificacion": null,
+      "criterio_a": "Tiempo medio de la red logística",
+      "criterio_b": "Servicio intermodal efectivo"
+    },
+    {
+      "grupo": "E",
+      "a": "E-01",
+      "b": "E-02",
+      "preferido": null,
+      "intensidad": null,
+      "justificacion": null,
+      "criterio_a": "Coste territorial total del horizonte",
+      "criterio_b": "Plazo hasta puesta a disposición"
+    },
+    {
+      "grupo": "I",
+      "a": "I-01",
+      "b": "I-02",
+      "preferido": null,
+      "intensidad": null,
+      "justificacion": null,
+      "criterio_a": "Reserva contigua de ampliación",
+      "criterio_b": "Interrupciones externas sin duplicar episodios"
+    },
+    {
+      "grupo": "P",
+      "a": "P-01",
+      "b": "P-02",
+      "preferido": null,
+      "intensidad": null,
+      "justificacion": null,
+      "criterio_a": "Cobertura documentada de perfiles y turnos",
+      "criterio_b": "Tiempo de acceso a formación pertinente"
+    }
+  ]
+}
