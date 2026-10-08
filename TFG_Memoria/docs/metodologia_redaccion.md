@@ -74,6 +74,10 @@ la ejecución es una elección local solo si mantiene el acuerdo cerrado.
    para desarrollar las relaciones técnicas y las transiciones.
 6. **Cerrar localmente.** Revisar terminología, unidades, citas, referencias,
    transiciones y coherencia con los apartados vecinos.
+   Aplicar la [revisión editorial contextual de la guía](../../.agents/skills/redactar-latex-academico/references/guia-redaccion.md#revisión-editorial-contextual)
+   al pasaje y al bloque: comprobar su función y progresión, reformular las
+   fórmulas que no aportan información y contrastar la versión revisada con el
+   original para conservar contenido, alcance y citas.
 7. **Compilar e inspeccionar.** Resolver errores y revisar visualmente el PDF.
 
 La actualización de fuentes, citas o referencias prevista por el acuerdo se

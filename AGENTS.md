@@ -134,6 +134,19 @@ especializados y se enlazan desde el seguimiento, sin duplicarlas. Un registro
 editorial o técnico que actúe como plan cerrado queda protegido íntegramente;
 sus incidencias y avances se registran fuera durante la ejecución.
 
+## Redacción de respuestas y explicaciones
+
+En las respuestas del chat, presentar directamente el resultado, la decisión
+o la información solicitada. Explicar las relaciones que el lector necesita
+comprender y ajustar el nivel técnico y la estructura al propósito. Evitar
+elogios de trámite, introducciones genéricas y cierres que repiten lo ya dicho
+sin aportar información.
+
+Revisar las fórmulas de relleno en su contexto, conservando precisión, alcance
+y matices. La naturalidad no exige palabras prohibidas, frases de longitud fija
+ni defectos deliberados. Para los entregables del repositorio, aplicar los
+criterios de la skill propietaria conforme al enrutamiento por dominio.
+
 ## Flujo de trabajo obligatorio
 
 1. Inspeccionar el estado de Git y los cambios existentes para no sobrescribir

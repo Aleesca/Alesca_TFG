@@ -87,6 +87,22 @@ siguientes criterios editoriales complementarios:
     imperfecciones sintácticas, modismos o giros coloquiales no constituyen
     recursos que deban añadirse o forzarse artificialmente en la redacción formal.
 
+### Revisión editorial del estado del arte
+
+Presentar las aportaciones mediante lo que los trabajos analizan, comparan o
+demuestran y las condiciones que delimitan sus resultados. Si una frase solo
+califica una contribución como importante o avanzada, explicar qué información
+respalda esa valoración. Distinguir las conclusiones de los trabajos revisados
+de las afirmaciones sobre el conjunto de la literatura; estas últimas necesitan
+respaldo de alcance correspondiente.
+
+La revisión se aplica al pasaje y a la progresión del apartado. Conservar hechos,
+citas, cifras, unidades, atribuciones, relaciones causales e incertidumbre;
+integrar los límites donde ayudan a interpretar la evidencia. Los términos
+técnicos y los incisos se juzgan por su función, manteniendo los convenios ya
+acordados. Los criterios y ejemplos de aplicación se desarrollan en la
+[revisión editorial de la guía](../../.agents/skills/redactar-latex-academico/references/guia-redaccion.md#revisión-editorial-contextual).
+
 ## Voz gramatical y persona de la memoria
 
 La integración de las directrices, solicitada por el autor el 2026-10-02,
@@ -99,6 +115,12 @@ La voz no es uniforme; oscila de forma deliberada según la sección del trabajo
 * **Impersonal con pasiva refleja ("se" \+ 3.ª persona) (\~65%):** Es la forma hegemónica en la exposición teórica, descripción de metodologías y planteamiento de ecuaciones (*"se analiza"*, *"se implementa"*, *"se procede a la discretización"*, *"se definen las condiciones de contorno"*).  
 * **Plural de modestia / Primera persona del plural (\~30%):** Aparece de forma recurrente al relatar la toma de decisiones, la interpretación de gráficos y las hipótesis de cálculo (*"hemos considerado"*, *"analizaremos"*, *"podemos observar"*, *"optamos por seleccionar"*, *"nuestro caso de estudio"*). Genera una sensación de recorrido conjunto con el lector.  
 * **Primera persona del singular (\~5%):** Rara en el cuerpo técnico estándar, pero irrumpe con fuerza en declaraciones metodológicas específicas, introducciones personales, justificaciones de interés vocacional o memorias de uso de herramientas (*"elevas mi interés"*, *"puedo redefinir"*, *"declaro de forma explícita"*, *"tomé la decisión"*).
+
+Los porcentajes del bloque anterior describen el corpus de referencia; no son
+cuotas que deba alcanzar la memoria. Elegir la persona según la función del
+apartado y mantener su coherencia. La preferencia por verbos directos no obliga
+a sustituir toda construcción impersonal ni a introducir una primera persona
+que el contexto no necesita.
 
 ### Destinos de las directrices integradas
 

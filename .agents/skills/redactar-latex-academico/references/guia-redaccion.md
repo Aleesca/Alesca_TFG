@@ -70,6 +70,62 @@ recurso; la prosa desarrolla las relaciones. Revisar sus funciones en conjunto
 antes de repetir una cautela. Este criterio exige juicio contextual, no una
 lista de palabras prohibidas ni una longitud uniforme de frases o parrafos.
 
+## Revisión editorial contextual
+
+Localizar el pasaje que dificulta la lectura y explicar qué problema presenta
+antes de reformularlo. Una palabra, una pasiva, un inciso o una enumeración no
+constituyen por sí solos un defecto. Valorar si la formulación comunica una
+aportación, un mecanismo, un resultado o una condición que el lector necesita.
+
+- Cuando una valoración genérica sustituya la explicación, precisar qué analiza
+  el trabajo, qué compara o qué resultado respalda esa valoración. No añadir
+  detalles, cifras ni relaciones causales que la fuente no sostenga.
+- Sustituir nominalizaciones y verbos de trámite por la acción concreta cuando
+  conserven el sentido. Mantener los sustantivos que designan procesos o
+  magnitudes técnicas y los términos cuya repetición evita ambigüedades.
+- Comprobar que una transición explica la relación entre ideas. Los contrastes,
+  agrupaciones y cierres deben responder al argumento, no a un esquema prefijado.
+- Integrar cada cautela junto a la afirmación que delimita. Reducir su repetición
+  sin eliminar incertidumbre, condiciones de aplicación o límites de la evidencia.
+- Desarrollar oraciones completas y distribuir las ideas según su relación.
+  Dividir una frase densa cuando ayude a comprenderla, conservando los vínculos
+  entre causas, condiciones y consecuencias.
+
+Releer después el bloque: comprobar qué aporta cada párrafo, cómo prepara el
+siguiente y si el ritmo permite seguir la explicación. Comparar con el original
+y sus fuentes para conservar hechos, citas, cifras, ecuaciones, símbolos,
+unidades, atribuciones y alcance. Respetar el convenio de incisos y la voz del
+apartado; no imponer porcentajes de voz, longitudes uniformes ni sustituciones
+automáticas.
+
+### Ejemplos de revisión en español
+
+Los ejemplos siguientes son formulaciones didácticas, no afirmaciones sobre
+estudios concretos ni resultados del proyecto. Ilustran decisiones locales de
+edición; al aplicarlas a la memoria se conservan las citas del pasaje y se
+contrasta la información con sus fuentes.
+
+| Antes | Después posible | Criterio y límite de aplicación |
+|---|---|---|
+| «El estudio lleva a cabo la realización de una comparación de distribuciones de planta mediante simulación de eventos discretos». | «El estudio compara distribuciones de planta mediante simulación de eventos discretos». | Conserva la acción, el objeto y el método; elimina verbos y sustantivos de trámite. No simplificar términos que definan una operación distinta. |
+| «El modelo representa el transporte entre estaciones, poniendo de manifiesto su importancia». | «El modelo representa el transporte entre estaciones». | El añadido no explica en qué consiste la importancia. Si la fuente respalda un efecto relevante, explicarlo con sus condiciones en lugar de borrar esa aportación. |
+| «El estudio no incorpora averías. No permite evaluar la recuperación tras esas interrupciones». | «Al excluir las averías, el estudio no permite evaluar la recuperación tras esas interrupciones». | Integra el límite junto a su causa y mantiene la conclusión negativa. No generalizarlo a todos los usos del modelo ni convertirlo en un resultado sobre recuperación. |
+| «La ocupación media se obtiene mediante la realización de la división del área bajo la curva de ocupación entre la duración del horizonte». | «La ocupación media se calcula dividiendo el área bajo la curva de ocupación entre la duración del horizonte». | Conserva magnitud, numerador y divisor. Una explicación matemática necesita esos elementos aunque una fórmula breve parezca más ágil. |
+
+### Lectura editorial del corpus
+
+Los bloques descriptivos conservados a continuación permiten reconocer cómo
+otros autores relacionan dificultades reales, evidencia y decisiones. Sus
+conectores, longitudes de frase, muletillas o imperfecciones no son modelos que
+deban reproducirse. Las valoraciones originales tituladas «Por qué funciona»
+describen aquella lectura del corpus, no prescriben cada rasgo de su expresión.
+
+En los ejemplos 2 y 4, el interés argumental está en explicar una dificultad y
+la alternativa adoptada. Se puede conservar ese recorrido con verbos directos y
+relaciones claras, sin imitar «Es por ello por lo que», «para más inri» ni los
+problemas sintácticos de las citas. Suprimir una muletilla no basta si el lector
+sigue sin entender qué falló, por qué importa y qué decisión se tomó.
+
 ## Patrones de redaccion del corpus
 
 Los bloques siguientes conservan literalmente el desarrollo y los ejemplos

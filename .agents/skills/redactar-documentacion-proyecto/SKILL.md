@@ -42,11 +42,25 @@ derivar a la skill académica por la ubicación del archivo.
 - Mantén una estructura proporcional al propósito; no impongas el mismo esquema
   a planes, especificaciones, instrucciones y documentos de consulta.
 - Conserva la terminología y la voz ya establecidas en el contexto afectado.
+- Prefiere verbos que nombren la acción frente a cadenas de sustantivos como
+  «realizar la elaboración del registro». Identifica al responsable cuando
+  resulte necesario para entender o ejecutar la instrucción.
+- Revisa valoraciones genéricas, transiciones intercambiables, contrastes
+  retóricos y etiquetas que repiten el contenido. Sustituye o retira una fórmula
+  si no explica una decisión, una acción o una relación útil en ese contexto;
+  no conviertas su detección en una lista de palabras prohibidas.
 - Distingue con claridad hechos verificados, decisiones vigentes, propuestas,
   supuestos y cuestiones pendientes cuando esa diferencia sea relevante.
 - Enlaza el documento propietario en vez de desarrollar la misma información en
   varios lugares.
 - No inventes datos, fuentes, aprobaciones, resultados ni decisiones.
+
+Antes de entregar, relee el bloque para comprobar su propósito y progresión,
+además de revisar cada frase. Compara la versión revisada con el original:
+conserva obligaciones, prohibiciones, permisos, responsables, estados, condiciones
+y referencias. Una simplificación no puede convertir una propuesta en decisión
+vigente ni debilitar un requisito. Mantén los términos técnicos precisos y evita
+que la compresión obligue al lector a reconstruir instrucciones incompletas.
 
 Antes de editar, identifica qué documento es propietario de la información y
 consulta las instrucciones aplicables. Aplica la

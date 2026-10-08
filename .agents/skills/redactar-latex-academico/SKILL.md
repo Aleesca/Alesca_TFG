@@ -88,6 +88,8 @@ Los bloques literales del corpus describen patrones observados en textos
 reales de ingeniería como referencia descriptiva de autenticidad; las
 imperfecciones sintácticas, modismos o giros coloquiales no son recursos
 normativos que deban añadirse o forzarse artificialmente en la redacción formal.
+Al consultar esos bloques, separar el razonamiento útil de su formulación
+literal conforme a la [lectura editorial del corpus](references/guia-redaccion.md#lectura-editorial-del-corpus).
 Para la memoria del TFG, consultar los
 [criterios editoriales, convenio de incisos y voz gramatical](../../../TFG_Memoria/docs/criterios_redaccion_y_decisiones.md)
 en su registro editorial propietario.
@@ -120,6 +122,11 @@ Al integrar una verbalizacion:
 - No inventar datos, resultados, referencias, procedencias ni conclusiones.
 - Marcar claramente el contenido pendiente cuando falte evidencia o una fuente.
 - Conservar la voz, terminologia y nivel de detalle del documento salvo que el usuario pida cambiarlos.
+- Al revisar el estilo, conservar hechos, citas, cifras, símbolos, unidades,
+  ecuaciones, atribuciones, relaciones causales y alcance de la evidencia.
+  Aplicar la [revisión editorial contextual](references/guia-redaccion.md#revisión-editorial-contextual)
+  para explicar aportaciones, mecanismos y límites sin fórmulas de relleno ni
+  sustituciones automáticas.
 - Justificar decisiones relevantes y mantener trazabilidad entre objetivos, metodo, modelo, implementacion, escenarios, metricas, resultados y conclusiones.
 - Evitar descripciones vagas cuando el funcionamiento real este implementado y sea relevante para el argumento tecnico.
 - Si una idea encaja mejor en otro capitulo, o necesita preparacion previa y cierre posterior, moverla o dejar registrada la reubicacion pendiente.
@@ -162,6 +169,8 @@ Al integrar una verbalizacion:
 4. Inspeccionar visualmente el resultado cuando cambien ecuaciones, tablas, figuras o maquetacion.
 5. Revisar el diff para evitar cambios narrativos o de formato no solicitados.
 6. Al cerrar una subseccion, seccion o capitulo, releer la continuidad y claridad del bloque completo, ademas de revisar coherencia global, ubicacion de ideas, nivel tecnico, necesidad de figuras y citas pendientes. Comprobar que tabla, pies y notas de figuras complementan la prosa y conservan los limites pertinentes sin advertencias redundantes.
+   Contrastar la versión revisada con el original y sus fuentes para comprobar
+   que la mejora de lectura conserva el contenido y sus condiciones de aplicación.
 
 ## Cierre con el usuario
 
