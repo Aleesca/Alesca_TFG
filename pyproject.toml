@@ -7,7 +7,10 @@ authors = [
     { name = "Alberto España", email = "aespac00@estudiantes.unileon.es" }
 ]
 requires-python = ">=3.14"
-dependencies = []
+dependencies = [
+    "numpy>=2.5.3",
+    "openpyxl>=3.1.5",
+]
 
 [project.scripts]
 alesca-tfg = "alesca_tfg:main"
@@ -26,3 +29,6 @@ dev = [
     "pytest>=9.1.1",
     "ruff>=0.16.10",
 ]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
