@@ -1,0 +1,14 @@
+{
+  "cambios": [
+    {
+      "hoja": "Parametros",
+      "celda": "B15",
+      "antes": "Año, fechas locales y relevos pendientes",
+      "despues": "2025 confirmado; cierre, festivos locales y relevos pendientes"
+    }
+  ],
+  "hojas": 13,
+  "valores_no_previstos": 0,
+  "estilos_y_dimensiones_conservados": true,
+  "validaciones_conservadas": true
+}

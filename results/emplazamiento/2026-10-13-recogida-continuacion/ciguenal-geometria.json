@@ -1,0 +1,43 @@
+{
+  "producto_seleccionado": "Ciguenal v1",
+  "productos_importados": [
+    "Ciguenal v1"
+  ],
+  "unidades_fuente": [
+    "millimetre"
+  ],
+  "unidad_medicion": "mm",
+  "numero_solidos_seleccionados": 1,
+  "validez_brep": false,
+  "validez_brep_estandar": true,
+  "validez_brep_exacta": false,
+  "extremos_ejes_del_producto_mm": {
+    "minimo": [
+      -656.7,
+      -76.0,
+      -80.0000001
+    ],
+    "maximo": [
+      70.0,
+      76.0,
+      80.0
+    ]
+  },
+  "envolvente_ejes_del_producto_mm": [
+    726.7,
+    152.0,
+    160.0000001
+  ],
+  "volumen_mm3": null,
+  "volumen_diagnostico_mm3": 3549812.722057629,
+  "masa_kg": null,
+  "metodo": "XCAF por nombre; normalización a mm; BRepBndLib.AddOptimal sin triangulación; BRepGProp.VolumeProperties de sólido cerrado sin triangulación; BRepCheck_Analyzer estándar y con GeomControls/IsExact activados.",
+  "limite": "Envolvente alineada a los ejes de la definición importada, no orientación óptima ni bruto de fabricación. Una importación válida no verifica datums, tolerancias ni aptitud funcional. La masa requiere material/densidad aprobados; un BREP inválido no aporta volumen válido para masa.",
+  "trazabilidad": {
+    "entrada": "data/cad/Ciguenal.step",
+    "sha256_entrada": "2bb67adc1265fb585e02bb4009f5fc1c2188bff1022a589fa2304e6762b8b2b1",
+    "sha256_codigo": "3c77a0ee6f44b4bd70388b5f96d93b8a769cd0712564ce17dd9f7d06aeb74034",
+    "sha256_uv_lock": "eb9c65aeda6796e270da98b8078eb84b0b6bb43f78cb545f0e1d42c23f49a7b8",
+    "lector": "8.0.1.0.0"
+  }
+}

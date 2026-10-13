@@ -21,6 +21,23 @@ el usuario pide prácticas equilibradas y sostenidas, sin adoptar el 75 %.
 Las fuentes y el tratamiento del calendario/pérdidas están en el
 [registro del caso](../../TFG_Memoria/docs/emplazamiento-ahp-caso-datos.md#calendario-recibido-y-vacaciones).
 
+La continuación de REC-02 confirma el año natural 2025 en
+`Parametros.calendario_estado`. La propuesta de parada productiva del
+1 al 21 de agosto con mantenimiento y servicios necesarios queda aceptada
+por el usuario; los festivos locales y la cobertura de puestos siguen abiertos.
+El [contraste industrial](../../TFG_Memoria/docs/emplazamiento-ahp-caso-datos.md#año-2025-confirmado-y-contraste-de-la-parada-estival)
+conserva las fuentes y sus límites. Los diagnósticos anteriores mantienen
+sus instantáneas históricas; esta confirmación no completa días ni horas.
+La [ejecución con el año confirmado](../../results/emplazamiento/2026-10-13-calendario-2025/resultados.json)
+conserva el resultado inconcluso anterior.
+
+La [regla de calendario BASE queda cerrada](../../TFG_Memoria/docs/emplazamiento-ahp-caso-datos.md#regla-de-calendario-base-cerrada)
+por la aclaración posterior del usuario. No se preparan más variantes de
+vacaciones. Las diferencias municipales son recuentos del mismo calendario;
+el mínimo de vacaciones personales y la parada colectiva se mantienen
+separados. Las sensibilidades y salidas anteriores se conservan como
+antecedentes, sin modificar los planes cerrados.
+
 `Parques` conserva el nombre de hoja para compatibilidad, pero ahora identifica
 seis espacios físicos preliminares. `espacio_id`, `referencia_fisica`,
 `tipo_activo`, `modalidad` y `parque_id` separan identidad, activo, contrato y
@@ -65,7 +82,41 @@ preferencias del usuario.
 su evidencia o la decisión prevista los resuelva. No se utilizan para suplir
 los controles de datos, consistencia o admisibilidad.
 
+## Recogida de datos del 2026-10-13
+
+La [campaña documental](../../plans/ejecucion/recogida-datos-emplazamiento.md)
+entrega adquisición parcial. `Hechos` incorpora 19 observaciones adicionales
+de áreas, dimensiones y parámetros de ficha de PLATEA, PLAZA GTI 505503 y PTL
+Valladares; conserva fechas, fuentes y condición comercial. No sustituyen área
+útil, disponibilidad ni encaje. `Necesidades`, `Capacidades`, `Admisibilidad`,
+`Datos` y `Costes` precisan sus motivos pendientes por magnitud o clave.
+
+Los seis espacios, siete escenarios, anclas y 19 juicios se conservan.
+No se fijan días/horas, OEE, recursos, redes ni costes desconocidos. El
+[inventario de lagunas](../../plans/ejecucion/recogida-datos-emplazamiento-lagunas.csv)
+incluye las dependencias y el soporte sin celda. El diagnóstico se reproduce en
+[esta nueva ejecución](../../results/emplazamiento/2026-10-13-recogida-datos/resultados.json).
+La tarifa pública de agua y la ayuda candidata permanecen en el
+[registro territorial](../../TFG_Memoria/docs/emplazamiento-ahp-regiones.md#tarifas-y-ayudas-evidencia-parcial)
+hasta comprobar cantidades/aplicabilidad; no completan E-01 ni se descuentan
+ayudas en BASE.
+
 ## Reproducción
+
+La [continuación](../../plans/ejecucion/recogida-datos-emplazamiento.md#continuación-hasta-agotar-las-cuestiones-previstas)
+incorpora el cierre exacto, las pausas escalonadas/relevos aceptados y 34
+hechos de soporte: 28 observaciones de días/horas nominales de 14 ramas y seis
+cotas de cuerpos CAD. `Hechos` contiene 93 observaciones. Miranda y Zaragoza
+mantienen calendarios provisionales; PLISAN tiene dos ramas municipales.
+Las cotas no son dimensiones de bruto, útil o embalaje. Los resultados BREP
+impiden usar los volúmenes diagnósticos como masa. Estos hechos conservan
+fuentes y límites, sin rellenar necesidades o tiempos productivos.
+
+La [evaluación posterior](../../results/emplazamiento/2026-10-13-recogida-continuacion/evaluacion/resultados.json)
+mantiene seis alternativas inconclusas y ningún emplazamiento seleccionado.
+Las instantáneas anteriores se conservan como evidencia histórica; sus
+verificadores no deben aplicarse al libro actual como si las entradas fueran
+las mismas.
 
 Desde la raíz, con una carpeta de salida nueva:
 
@@ -83,6 +134,21 @@ Los identificadores y las filas se conservan en la instantánea, incluidas las
 observaciones de `Hechos`. La selección puede quedar inconclusa y sus motivos
 se muestran explícitamente. Los resultados numéricos artificiales solo están
 en las pruebas separadas, nunca en este libro territorial.
+
+Para recalcular los hechos auxiliares en rutas de salida nuevas:
+
+```bash
+bash scripts/uv.sh run --locked python scripts/calcular_calendario_emplazamiento.py \
+  data/emplazamiento/calendario-2025.json --salida results/calendario-nuevo.json
+bash scripts/uv.sh run --locked --extra cad python scripts/medir_cad_emplazamiento.py \
+  data/cad/Culata.step --producto Culata --salida results/culata-nueva.json
+bash scripts/uv.sh run --locked --extra cad python scripts/medir_cad_emplazamiento.py \
+  data/cad/Ciguenal.step --producto 'Ciguenal v1' --salida results/ciguenal-nuevo.json
+```
+
+La dependencia opcional `cad` se instala desde `uv.lock` al solicitarla. El
+lector conserva el archivo de entrada y rechaza el ensamblaje completo;
+registra ambas validaciones geométricas y separa volumen diagnóstico y válido.
 
 ## Contrato del libro
 

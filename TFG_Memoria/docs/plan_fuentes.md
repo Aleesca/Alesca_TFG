@@ -440,3 +440,226 @@ datos parciales de precio y superficie no acreditan disponibilidad, uso ni
 conexiones. La cobertura de fuentes no permite cerrar comparabilidad o
 admisibilidad. Se conservan los recuentos de investigación sin equiparar
 resultados solicitados, fetches y documentos únicos verificados.
+
+## Recogida de entradas del emplazamiento: 2026-10-13
+
+Esta ampliación conserva evidencia en sus propietarios: las fichas de producto,
+calendario y contraste de equipos están en el
+[registro del caso](emplazamiento-ahp-caso-datos.md#recogida-de-entradas-evidencia-del-2026-10-13);
+las observaciones inmobiliarias, tarifa y ayuda candidata, en el
+[registro territorial](emplazamiento-ahp-regiones.md#contraste-de-la-recogida-de-datos-2026-10-13).
+Las decisiones, lagunas y verificaciones de la ejecución permanecen en el
+[seguimiento](../../plans/ejecucion/recogida-datos-emplazamiento.md).
+
+| Necesidad de evidencia | Resultado y límite de lectura |
+|---|---|
+| Representar material/preforma de culata y cigüeñal sin escoger marca. | RC-01, ficha GM ©2016 conservada en NHTSA, respalda una pareja de materiales como opción. No publica masas, envolventes ni ciclos del caso. El coordinador comprobó extracción original; descarga independiente bloqueada por 403. Sin adopción del producto. |
+| Obtener un calendario comprobable y cobertura de puestos. | RC-02 respalda calendario nacional/autonómico 2026 y necesidad de fiestas locales. Año, fechas, atribución municipal de LE-3.6 y relevos no están resueltos. Convenios empresariales no aplicables por analogía. |
+| Contrastar magnitudes críticas de equipos. | PC-05, páginas 5 y 10, revisado en PDF/texto/imagen: MiSTAR Series tiene unidad principal de 276 W; 142 W pertenece a CRT-AV574. La continuación corrige el localizador de la huella, conservando límites de transferencia. PC-04 y CD-05 mantienen sus condiciones de configuración y caso. |
+| Precisar prestación individual de inmuebles. | EF-03/04 y R42 aportan áreas/medidas y parámetros de ficha. Se registran como hechos; sin disponibilidad contractual, área útil ni encaje. No se revalidan EF-01/02 después de fallar dos fetches. |
+| Tarifas y ayudas atribuibles. | RT-01, Zaragoza 2026, arts. 8/11/12, contiene cuotas por calibre/consumo; póliza y cantidades siguen pendientes. RT-02, convocatoria CYL 2026, permite estudiar elegibilidad de pymes; no acredita concesión ni descuento en BASE. Aragón/Galicia y cobertura patrimonial siguen pendientes de originales suficientes. |
+
+La campaña inicial pidió **129 resultados** mediante 16 consultas Exa,
+repartidas en dos apoyos, y reutilizó originales ya registrados. Esa cifra
+es la suma de resultados solicitados, no de documentos únicos verificados.
+El coordinador efectuó seis lecturas adicionales por Exa de originales,
+incluida la relectura tarifaria. Las ampliaciones posteriores de los tres
+apoyos se interrumpieron por límite de uso y no cuentan como evidencia
+terminada. La adquisición es parcial; no se añaden citas al texto compilado
+ni entradas bibliográficas sin necesidad narrativa.
+
+### Continuación: calendario 2025 y organización de vacaciones
+
+El año natural 2025 queda confirmado por el usuario. Los originales RC-03–06,
+sus localizadores y límites se conservan en el
+[registro del caso](emplazamiento-ahp-caso-datos.md#año-2025-confirmado-y-contraste-de-la-parada-estival).
+La resolución nacional/autonómica permite continuar la investigación de
+festivos locales; los convenios de HORSE y CIE Galfor respaldan una propuesta
+de parada productiva con servicios que permanecen activos. No acreditan una
+frecuencia sectorial ni una fecha o duración universal, y no se aplican por
+analogía como convenio de la planta hipotética.
+
+La búsqueda dirigida de prácticas estivales usó diez consultas Exa y solicitó
+65 resultados, incluyendo contrastes de motores, transmisiones y componentes.
+Se contrastaron los originales de HORSE, Renault y su prórroga de 2025; el
+convenio de CIE Galfor se descargó del BOP y se leyó su texto, arts. 1–6,
+pp. 2–7. Se comprobó además la ficha institucional de actividad de CIE Galfor.
+Renault y HORSE comparten antecedentes organizativos y no se cuentan como
+dos observaciones independientes para inferir predominio. Los resultados de
+prensa, convenios antiguos y recuperaciones fallidas no fijan el calendario
+del caso. La resolución de fiestas de 2025 se releyó en el BOE.
+
+### Continuación: cuerpos CAD, calendario municipal y logística
+
+El usuario confirma los cuerpos CAD como piezas finales y acepta la
+delimitación de operaciones y la cobertura con pausas escalonadas/relevos.
+El [registro del caso](emplazamiento-ahp-caso-datos.md#cad-de-referencia-y-contraste-de-materiales-bmwtoyota)
+conserva las fuentes OEM RC-07–09 y RC-19: Toyota Deeside respalda aluminio para
+culata; BMW respalda la clase de acero forjado del cigüeñal, sin atribuir esa
+clase a Toyota por falta de pasaje público localizado. Grados y tratamientos
+no se extrapolan de manuales de variantes anteriores. El usuario decide
+acero forjado para el cigüeñal y, posteriormente, aluminio fundido para el
+cuerpo de la culata. Grados y tratamientos quedan por justificar. RC-19
+confirma forja en el S58 del M4 CS modelo 2025,
+sin publicar grado o tratamiento; se localizó mediante una consulta dirigida
+adicional del coordinador, de cinco resultados solicitados, y lectura del
+comunicado original.
+
+La lectura geométrica posterior usa OCP 8.0.1.0.0 y conserva los STEP
+originales: medidas de cuerpos individuales, validación estándar y modo
+exacto separados. La culata falla ambas comprobaciones; el cigüeñal pasa la
+estándar y falla la exacta. Volúmenes diagnósticos no se convierten en masas.
+El diagnóstico independiente identifica dos caras de la culata sin contorno
+2D cerrado, sin inferir abertura física ni reparar la geometría.
+
+Los originales municipales RC-10–15 permiten calcular ventanas nominales
+con la unión de fechas y sus condiciones. Magaz, Teruel y Vigo tienen
+resoluciones laborales leídas; Miranda y Zaragoza mantienen las lagunas
+precisas del acto laboral final, y LE-3.6 la atribución municipal. Los
+resultados preservan esas condiciones y no acreditan cobertura personal o
+capacidad. El art. 34.4 del Estatuto respalda el mínimo de pausa, sin decidir
+su cómputo convencional ni número de relevistas.
+
+El [contraste territorial adicional](emplazamiento-ahp-regiones.md#continuación-territorial-tarifas-ayudas-y-servicios)
+incluye RT-01 art. 21 y programas RT-03–05. Los plazos Aragón/Galicia de
+2026 ya están cerrados; elegibilidad y cuantía individual siguen sin
+resolver. La pasada logística conserva RL-01–08: actividad de potenciales
+proveedores sin compatibilidad/suministro acreditados, destinos hipotéticos
+y embalajes sin ficha completa. No fija contratos, demanda o viajes.
+
+Los apoyos registran 150 resultados solicitados acumulados en 19 consultas
+técnicas, 365 territoriales y 30 logísticos. Se distingue recuperación de
+originales y verificación independiente de ese recuento; ninguna cifra se
+presenta como cantidad de documentos únicos leídos. Se mantienen los
+antecedentes de búsquedas y sus correcciones en el seguimiento, sin añadir
+citas al texto compilado de la memoria por mera incorporación al dossier.
+
+### Reanudación: configuración y reglas de medición
+
+Los apoyos reutilizan originales y registros; no realizan nuevas búsquedas
+Exa. El técnico relee cinco originales (Wang, GROB, HELLER, FFG y Ecoclean)
+para preparar la arquitectura de células y atención. No obtiene un ciclo de
+mecanizado compatible con estos cuerpos/preformas. PC-04, página 3, respalda
+60 s/ciclo para un proceso de referencia de lavado/desbarbado de culata;
+el revisor contrasta texto y página, sin inferir piezas por ciclo ni una base
+temporal para los 30 kWh publicados. El coordinador también lee el original.
+La [propuesta del caso](emplazamiento-ahp-caso-datos.md#propuesta-de-configuración-y-atención-por-operación)
+separa esa referencia del objetivo nominal de salida y de una capacidad
+demostrada. Sus 42 observaciones de cadencia derivan de las ventanas y
+volúmenes existentes, con código y contraste independiente.
+
+El apoyo territorial no abre búsquedas o recuperaciones nuevas: las lagunas
+de fechas, exposición e indicadores laborales requieren registros del activo,
+gestor u operador y necesidades del caso. Las
+[reglas propuestas](emplazamiento-ahp-criterios.md#reglas-de-periodo-y-denominador-preparadas-en-la-reanudación)
+mantienen las definiciones vigentes de E-02, I-02 y P-01/P-02. El contraste
+independiente evita presuponer atención 24/7, cambiar la ponderación literal
+de perfiles/turnos, exigir un organigrama o tratar demanda histórica como
+capacidad disponible. Esas propuestas no completan datos territoriales.
+
+Las pasadas siguientes del apoyo territorial obtienen RP-01–04 (competencias
+oficiales TodoFP) y RL-09 (localizador corporativo Fagor). Añaden 20 y cinco
+resultados solicitados al acumulado anterior de 365; el total territorial
+queda en 390, sin tratarlo como número de originales únicos. El coordinador
+relee las cuatro fichas TodoFP. Describen competencias nacionales con plan
+visible 2024–2025; no prueban oferta local 2026–2027 o contratación. La
+dirección corporativa tampoco demuestra puerta de carga o suministro.
+
+La revisión de las propuestas de inventario separa existencias físicas y
+material pedido/en tránsito. El coordinador consulta originales MIT OCW:
+[Chris Caplice, *Inventory Management: Probabilistic Demand*](https://ocw.mit.edu/courses/esd-260j-logistics-systems-fall-2006/8b53c45fd26ffff706d815131e8d177e_lect11.pdf),
+curso de octubre de 2006, apartado de notación de posición de inventario, e
+[*Inventory Management, Part II*](https://ocw.mit.edu/courses/15-772j-d-lab-supply-chains-fall-2014/0d50c5c77382852102ee30b98f1d4657_MIT15_772JF14_Lec14.pdf),
+D-Lab de octubre de 2014, política periódica con plazo.
+La portada del PDF de Caplice prevalece sobre el título/autor erróneos del
+resultado de búsqueda. Una consulta dirigida pidió cinco resultados; las
+lecturas no se cuentan como búsquedas. Son referencias de método, sin
+transferir reservas, niveles de servicio o ejemplos de demanda al caso.
+La frecuencia logística no se fija con esas referencias.
+
+La aclaración posterior del usuario da por cerrada la
+[regla de calendario BASE](emplazamiento-ahp-caso-datos.md#regla-de-calendario-base-cerrada).
+Se reconsulta el Estatuto, art. 38, en BOE: mínimo personal de 30 días
+naturales, separado de las tres semanas de parada colectiva. No se producen
+nuevas variantes de vacaciones. Las fuentes municipales aplican al mismo
+calendario y los resultados anteriores conservan sus huellas históricas.
+
+### REC-04: contraste de periodicidad logística
+
+La autorización condicional del usuario permite elegir una frecuencia tras
+comprobar su adecuación. Los apoyos realizan una pasada dirigida de entrada
+y otra de salida: dos consultas de cinco resultados y dos de diez,
+respectivamente, **30 resultados solicitados**, sin equipararlos a fuentes
+únicas verificadas. Son incrementos de 10 técnicos y 20 territoriales sobre
+los acumulados previos de 150 y 390: 160 y 410. No se repite el calendario.
+
+El coordinador lee los originales ZF SL10, versión 1.5 de septiembre de 2024,
+D.2/D.3/F.4.1; Toyota Production System; y Toyota European Supply Chain.
+La [frecuencia adoptada](emplazamiento-ahp-caso-datos.md#frecuencia-logística-base-adoptada)
+conserva sus localizadores RL-10–12 y límites: modalidad diaria acordable,
+sincronización por necesidad y actividad diaria de una red agregada,
+respectivamente. Ninguno demuestra una cadencia contractual de HORSE.
+Las páginas Toyota no muestran fecha editorial; consulta del 2026-10-13.
+No se considera SL10 una prueba de frecuencia predominante en la industria.
+
+El apoyo técnico también localiza una entrevista a personal de BMW
+Spartanburg publicada por Automotive Logistics y un original EDI de BMW
+Steyr alojado en un espejo. La entrevista es evidencia secundaria; el EDI
+describe señal diaria y parámetros de entrega, sin versión verificable.
+No fundamentan una afirmación de entregas físicas diarias de nuestros
+componentes. Las páginas oficiales Deeside documentan despachos y cantidades
+anuales, sin frecuencia por planta. No se confunde producción por día con
+expediciones por día. El contraste tampoco respalda suspender toda logística
+por la parada productiva: el caso conserva operaciones necesarias según
+calendarios y existencias aún pendientes.
+
+### Continuación: embalaje, condición del bruto y accesos
+
+El usuario acepta bastidores retornables por familia. ZF SL10 F.2.2/F.3
+respalda la arquitectura reutilizable y los interiores específicos; no
+selecciona las dimensiones/capacidades de nuestros bastidores. La revisión
+independiente de los [balances](emplazamiento-ahp-caso-datos.md#balances-previos-a-stocks-y-transporte)
+exige cohortes compatibles, conciliación de existencias/retrabajo y lotes
+realmente expedidos, separando retorno diario del parque en circuito.
+No se generan stocks o viajes sin sus entradas.
+
+El apoyo técnico realiza dos consultas de cinco resultados para rutas y
+otras dos de cinco para grado: 20 resultados solicitados. El contraste
+de accesos del territorial añade dos consultas de diez: 20 solicitados.
+Los acumulados técnicos y territoriales pasan de 160/410 a **180/430**,
+sin equivaler a originales únicos o evidencia suficiente. La búsqueda
+de tratamientos reutiliza BMW/ALFING/GROB y localiza RC-20, manual Toyota
+1KD/2KD alojado por tercero, sin fecha editorial recuperada. El coordinador
+lee el pasaje de rolado EG-119 y GROB, además del proceso general ALFING.
+La consulta web dirigida del coordinador sobre secuencia EMAG no aporta
+una ruta transferible al cigüeñal; no se usan ciclos de rotores o piñones.
+
+El [grado BASE y condición de entrada](emplazamiento-ahp-caso-datos.md#grado-de-acero-base-y-condición-de-entrada)
+usa AUSA RC-21 y Ovako RC-22, ambos originales leídos por el coordinador.
+La aptitud para inducción no se convierte en requisito y la designación
+BMW modificada no se sustituye por equivalencia. Salzgitter se refiere
+a acero plano y Reintjes a rotores; no se usan sus propiedades como datos
+de nuestra preforma. Se descarta la propuesta del apoyo de crear una
+sensibilidad adicional: la consulta se refiere al grado nominal del caso.
+El usuario acepta posteriormente 42CrMo4 forjado y bonificado a la entrada.
+El revisor contrasta AUSA y Ovako de forma independiente y confirma que
+permiten esa hipótesis académica, con propiedades y tratamientos finales
+todavía abiertos.
+
+El coordinador lee también el plano corporativo BMW de Steyr RL-13 y la
+ficha de planta Fagor Aretxabaleta RL-14. Sus direcciones acotan la
+[localización](emplazamiento-ahp-caso-datos.md#precisión-de-las-anclas-geográficas),
+sin acreditar puerta asignada al envío, cliente o proveedor compatible.
+Los originales del anuncio GTI 505503 y PLISAN LE-3.6 no resuelven sus
+precisiones parcelarias. La ausencia queda asociada al documento necesario,
+sin prolongar búsquedas equivalentes ni convertirla en cumplimiento.
+
+La pasada siguiente del técnico se limita al grado/condición de la culata:
+dos consultas de cinco resultados, 10 solicitados, que elevan el acumulado
+técnico a 190. El coordinador lee BMW *B58TU Engine*, portada y §2.1.1,
+p. 5: AlSi7MgCu0.5 T5 y colada por gravedad, con estado julio de 2018.
+Se prepara la [consulta de aleación](emplazamiento-ahp-caso-datos.md#aleación-de-culata-preparada-para-revisión),
+sin afirmar vigencia de grado OEM en 2026. El contraste Ford muestra otras
+condiciones y el trabajo ORNL/Nemak/FCA corresponde a desarrollo; no se
+transfieren como especificaciones del cuerpo. La condición de recepción
+propuesta es una elección de frontera del caso, no un suministro acreditado.

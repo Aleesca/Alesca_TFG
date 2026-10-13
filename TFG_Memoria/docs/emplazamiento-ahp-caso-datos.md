@@ -490,7 +490,7 @@ condición de entrada y el material de las piezas siguen por concretar.
 | SERDI PROFILE [PC-02] | 2,8 × 1,4 m de cuerpo: 3,92 m²; conexión 6,3 kVA; aire a 6 bar, máximo 120 L/min. | Referencia de asientos de válvula para pequeños/medianos volúmenes. No se adopta como equipo de producción ni se convierte kVA a kW sin factor de potencia. |
 | MAG SPECHT 450 DUO [PC-03] | Huella declarada: 11,2 m². | Familia configurable con aplicación a culata; no acredita la configuración concreta, sus auxiliares ni su demanda eléctrica. |
 | Ecoclean EcoCflex 3M/3L [PC-04] | 7,0 × 3,2 m y 7,9 × 3,6 m: 22,4 y 28,44 m². | Lavado aplicable a componentes, hasta 500 × 400 × 300 mm y 45 kg según catálogo. Se deben comprobar pieza, útiles y servicios. |
-| Mitutoyo MiSTAR 575 [PC-05] | Huella 1,49 m²; 142 W de unidad principal en la comparación del folleto. | Control en taller; el área de medida y los útiles deben corresponder a las piezas. No representa consumo ni superficie del departamento completo. |
+| Mitutoyo MiSTAR 575 [PC-05] | Huella 1,49 m²; la gráfica de la serie MiSTAR atribuye 276 W a la unidad principal. | Control en taller; el área de medida y los útiles deben corresponder a las piezas. No representa consumo ni superficie del departamento completo. |
 
 Las huellas publicadas delimitan equipos aislados. No se suman máquinas
 heterogéneas para aparentar una línea completa ni se multiplican por las 28
@@ -523,8 +523,9 @@ ratio de superficie por motor de los referentes integrados.
 
 **Decisión del usuario en este chat:** tres turnos nominales de ocho horas;
 base con tres semanas de cierre en agosto y sensibilidad con agosto completo.
-El año y el municipio del calendario, los festivos efectivos y las pérdidas
-no se confunden con estas decisiones. El usuario propone partir de 365 días,
+El año natural **2025** queda confirmado por el usuario el 2026-10-13;
+el municipio del calendario, los festivos efectivos y las pérdidas
+siguen pendientes. El usuario propone partir de 365 días,
 52 sábados, 52 domingos y 14 festivos; los cierres se deben contar mediante la
 unión de fechas para no descontar una fecha más de una vez.
 
@@ -557,7 +558,7 @@ vacaciones individuales restantes, los descansos compensatorios y la jornada
 convencional requieren cobertura de personal o paradas adicionales; esa
 cobertura no está demostrada. El mínimo legal queda registrado, pero los
 232/226 días no se fijan como resultado del convenio. El calendario definitivo
-requiere año, fechas locales y distribución de relevos. La cuenta será la
+requiere fechas locales y distribución de relevos para 2025. La cuenta será la
 unión de días sin apertura, seguida del tratamiento único de pérdidas dentro
 de la ventana nominal. El calendario subsidiario de Pontevedra aprobado en
 noviembre de 2025 para 2026 no se usa para cerrar esta entrada: precede al
@@ -674,3 +675,718 @@ sus originales; los contadores de búsquedas no representan documentos únicos.
 [PC-14]: https://itl.nist.gov/div898/handbook/pmc/section1/pmc16.htm
 [PC-15]: https://doi.org/10.35378/gujs.735969
 [PC-16]: https://nvlpubs.nist.gov/nistpubs/ir/2015/NIST.IR.8099.pdf
+
+## Recogida de entradas: evidencia del 2026-10-13
+
+La nueva campaña separa las opciones de producto de los datos utilizables.
+Una tipología industrial respaldada permite preparar una ruta para revisión,
+pero no determina la masa, los útiles ni el tiempo de cada operación. Estas
+dependencias mantienen inconcluso el predimensionado por escenario; el
+[seguimiento de adquisición](../../plans/ejecucion/recogida-datos-emplazamiento.md)
+identifica las consultas y los campos pendientes.
+
+### Fichas de producto y rutas para revisar
+
+La ficha de General Motors *2.0L LTG Engine Features and Specifications*,
+con copyright de 2016 [RC-01], describe una culata de aluminio fundido mediante
+Rotocast y un cigüeñal de acero forjado con tratamiento de los radios de acuerdo por
+inducción. Se consulta como ejemplo de materiales compatibles en un mismo
+motor; no se escoge ese modelo comercial ni se traslada su geometría al caso.
+La extracción del original permite comprobar los apartados de culata y
+conjunto giratorio, pero no aporta masa, envolvente externa o ciclos.
+
+| Ficha | Representación candidata | Ruta y operaciones por aclarar | Datos necesarios antes de cuantificar |
+|---|---|---|---|
+| RC-CUL | Culata genérica de aluminio recibida como preforma fundida; salida mecanizada, lavada y controlada. Material respaldado como opción por RC-01; estado de entrada/salida propuesto, sin adopción. | Preparación de referencias y amarres; mecanizado de caras, taladros, alojamientos y pasos; desbarbado, limpieza y comprobaciones. GROB [CD16] incluye instalación de asientos/guías: su inclusión en la ruta del caso requiere revisión expresa. | Aleación, preforma y sobrematerial, envolventes XYZ y masas de entrada/salida, útiles, tolerancias/características críticas, operaciones, frecuencia de limpieza y control. |
+| RC-CIG | Cigüeñal genérico de acero recibido como preforma forjada; salida mecanizada, lavada y controlada. Material respaldado como opción por RC-01; estado metalúrgico de entrada pendiente. | Torneado/fresado/taladrado, acabado de muñequillas y limpieza/control, con secuencia y configuraciones por fijar. ALFING [PC-01] incluye tratamientos en su cadena empresarial: no se presume su realización en el recinto. | Material y tratamientos recibidos, sobrematerial, envolventes y masas, puntos de amarre, operaciones/acabados, útiles, ciclos y condiciones de calidad. |
+
+Estas rutas son fichas abiertas y no acreditan una línea completa. Los
+materiales alternativos conservan pendiente una ficha equivalente; no se
+promedian piezas o ciclos incompatibles para construir un rango. La consulta
+de Honda localizada en una copia ajena al fabricante solo ofrece geometría
+funcional de un motor concreto y no se usa para fijar dimensiones o masas.
+El artículo de Wang [CD05], tabla I, sigue siendo una referencia de estructura
+de ruta con condiciones propias, sin escalar sus equipos a nuestro volumen.
+
+### Calendario y cobertura de puestos
+
+La representación posterior del producto queda ligada a los
+[STEP aportados](../../data/cad/README.md): el usuario confirma que representan
+las piezas finales y que se estudian solo los cuerpos «Culata» y cigüeñal.
+Las fichas genéricas anteriores conservan su función de propuestas de material
+y ruta, sin sustituir esas geometrías. La recepción de preformas de proveedores
+no incluye fundición o forja dentro de la planta.
+
+La resolución BOE-A-2025-21667 [RC-02], fundamento cuarto y anexo, permite
+investigar el calendario nacional/autonómico de **2026** y exige completar las
+fiestas locales publicadas. Su consulta no adoptó el año durante la campaña
+inicial; la confirmación posterior de 2025 se registra abajo. Los seis espacios
+requieren
+comprobar Magaz de Pisuerga, Miranda de Ebro, Teruel, Zaragoza y Vigo, y
+atribuir LE-3.6 al municipio pertinente dentro de Salvaterra–As Neves antes de
+aplicar sus fiestas locales. No se confunde la ubicación de la oficina del
+anunciante GTI en Cuarte de Huerva con la de la nave de PLAZA.
+
+En la campaña inicial se prepararon tres semanas completas de lunes a
+domingo dentro de agosto. Son intervalos para revisar, sin adopción del año ni
+de las fechas y sin descontar todavía fiestas locales o autonómicas:
+
+| Año candidato | Tres semanas propuestas | Lunes–viernes del intervalo | Lunes–viernes de agosto completo |
+|---|---|---:|---:|
+| 2026 | 3–23 de agosto | 15 | 21 |
+| 2027 | 2–22 de agosto | 15 | 22 |
+
+La cuenta de fechas se conserva en el
+[código de comprobación de esta campaña](../../results/emplazamiento/2026-10-13-recogida-datos/verificar_adquisicion.py).
+Estos recuentos son brutos: no fijan días anuales, horas disponibles ni
+cobertura. La resolución RC-02 respalda únicamente 2026; un calendario de
+2027 necesita sus propios originales nacional/autonómicos y locales.
+
+Los convenios de empresa ya consultados no son aplicables por analogía a esta
+planta hipotética. Para proponer cobertura se deben relacionar jornada personal,
+descansos, pausas, vacaciones y ausencias con los puestos que han de permanecer
+atendidos por turno. Sin perfiles, automatización y tiempos de atención, no se
+puede calcular una plantilla de relevo ni horas efectivas de producción.
+Continúan pendientes la unión de fechas sin apertura y las pérdidas dentro de
+esa ventana; no se adoptan 232/226 días ni un OEE numérico.
+
+### Año 2025 confirmado y contraste de la parada estival
+
+El usuario confirma el **año natural 2025**, del 1 de enero al 31 de diciembre,
+en respuesta a la propuesta de REC-02, y solicita investigar la práctica de
+vacaciones antes de elegir su organización. La referencia monetaria sigue
+siendo euros constantes de 2026. Los intervalos 2026/2027 de la campaña inicial
+quedan como antecedentes sin adopción.
+
+La resolución BOE-A-2024-21316 [RC-03], publicada el 2024-10-18, proporciona
+el calendario nacional/autonómico de 2025 y exige completarlo con las fiestas
+locales. El año confirmado no acredita las fechas municipales ni la cobertura
+de los tres turnos.
+
+Para distinguir vacaciones personales y parada productiva se consultan dos
+referentes españoles de propulsión y componentes. Son ejemplos documentados,
+no una muestra representativa que permita medir qué porcentaje del sector
+adopta cada organización.
+
+| Referente y original | Práctica documentada | Límite de transferencia |
+|---|---|---|
+| HORSE Powertrain Spain, convenio publicado el 2026-08-04, efectos 2025–2026 [RC-04]. | Arts. 13.4 y 15.A: vacaciones normalmente colectivas, con excepciones por grupos, turnos o líneas; vigilancia, mantenimiento y otros servicios tienen calendarios diferenciados. Distribuye 18 días laborables preferentemente en verano, contando sábados y excluyendo domingos y fiestas oficiales. | La publicación posterior a 2025 aporta una regla con efectos retroactivos, no el calendario observado de ese año. Sus 18 días no equivalen a 18 días de lunes a viernes ni a tres semanas naturales. |
+| CIE Galfor, convenio 2025–2028 publicado en el BOP de Ourense del 2026-01-07 [RC-05]. | Art. 5, pp. 6–7: periodo de 30 días naturales consecutivos en agosto, también posible en julio con preaviso. Describe expresamente la parada de producción durante vacaciones para realizar mantenimiento; gran parte de ese personal disfruta sus vacaciones fuera del periodo general. | Referente de forja con mecanizado y montaje posibles según su ficha institucional [RC-06]. Se contrasta la organización del trabajo, sin incorporar forja al caso ni trasladar sus jornadas, costes o dotación. |
+
+**Decisión posterior del usuario:** parada colectiva de producción de culatas
+y cigüeñales del **1 al 21 de agosto de 2025**, ambos incluidos, manteniendo
+mantenimiento y servicios necesarios. La organización tiene respaldo en los
+referentes; las tres semanas proceden del caso acordado y el día 1 de la
+preferencia del usuario. No se presentan como fecha o duración universales.
+Las vacaciones del personal que atienda esos servicios se distribuirían fuera
+del cierre, con cobertura aún por dimensionar. Agosto completo permanece
+como sensibilidad. El usuario la acepta mediante «Vale me parece bien
+continuemos hasta el final con las cuestiones que faltan»; la política queda
+elegida, sin presumir resuelta su dotación.
+
+La ventana propuesta contiene 15 fechas de lunes a viernes antes de descontar
+festivos; el 15 de agosto ya está incluido y no debe restarse dos veces.
+El mantenimiento efectuado durante la parada tampoco se vuelve a descontar
+de la ventana de producción como pérdida interna. Continúan sin fijarse días
+anuales, horas productivas ni factores de OEE.
+
+### Contraste independiente de equipos y límites
+
+La página impresa **5** de PC-05 compara la unidad principal CRT-AV574,
+de 142 W, con la serie MiSTAR, de **276 W**. Los 640 W del compresor y
+1.000 W de climatización pertenecen a la configuración de referencia de esa
+comparación. El folleto termina con impresión de noviembre de 2024. El revisor
+comprobó texto y gráfica; el coordinador revisó la página renderizada y corrigió
+la atribución previa de 142 W a MiSTAR. Se mantiene la huella de 1,49 m² de
+MiSTAR 575. Ninguna de estas cifras es el balance del departamento de control.
+
+El contraste mantiene separados los kVA de SERDI, la opción de alta presión
+de EcoCflex y las huellas de cuerpos aislados. No hay un inventario instalado
+coherente que permita integrar áreas, potencia activa/simultaneidad, agua,
+efluentes, residuos y perfiles. Se requieren también contenedores y tara,
+unidades por soporte, retornos, stocks y nodos comunes para convertir flujos
+de piezas en viajes; las fuentes examinadas no cierran esas magnitudes.
+
+### Procedencia de la ampliación
+
+| Fuente | Lectura y fecha | Suficiencia |
+|---|---|---|
+| RC-01, General Motors, ficha técnica LTG, ©2016, original conservado en expediente público de NHTSA [RC-01]. | Apartados del conjunto giratorio y culata, especificaciones y pie; extracción Exa del PDF comprobada por el coordinador el 2026-10-13. La descarga directa del revisor respondió 403. | Materiales ilustrativos; sin dimensiones/masa/ciclos del caso. El contraste independiente de esta nueva ficha no quedó completado. |
+| RC-02, Resolución de 17 de octubre de 2025; BOE de 28 de octubre, pp. 140540–140544 [RC-02]. | Fundamento cuarto y anexo 2026; contraste directo del revisor. | Fuente nacional/autonómica condicionada a elección de año y fiestas locales. No cierra cobertura ni calendario de planta. |
+| PC-05, Mitutoyo, *MiSTAR Series*, B23213, impresión noviembre de 2024 [PC-05]. | Página 5, gráfica de potencia, y página 10, comparación de huellas/rangos; PDF, texto y revisión visual independientes. | Corrige la asignación de potencia y el localizador previo de huella, sin transferir el consumo comparativo al área completa. |
+
+La búsqueda técnica inicial realizó ocho consultas Exa y solicitó 65
+resultados entre descubrimiento y contraste. Se reutilizaron CD-05/CD-15/CD-16
+y PC-01–07/10–12 antes de preparar las fichas. Los resultados solicitados no
+representan originales únicos leídos. Las ampliaciones posteriores de los
+apoyos no terminaron y no se presentan como evidencia adquirida.
+
+[RC-01]: https://downloads.regulations.gov/NHTSA-2023-0022-0039/attachment_4.pdf
+[RC-02]: https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-21667
+[RC-03]: https://www.boe.es/diario_boe/txt.php?id=BOE-A-2024-21316
+[RC-04]: https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-16990
+[RC-05]: https://bop.depourense.es/portalapi/api/boletin/descargar/87555/idioma/es
+[RC-06]: https://www.cie-india.com/forg-spain-2.html
+
+## CAD de referencia y contraste de materiales BMW/Toyota
+
+El usuario identifica `data/cad/` como referencia exacta y confirma que los
+STEP representan piezas finales: el procesamiento del caso se refiere al
+cuerpo de la culata y al cigüeñal. El conjunto de culata también contiene
+tapa, colector, junta, válvulas, platillos, muelles y levas; no se suman sus
+geometrías o masas al cuerpo «Culata» ni se incorporan como nuevas familias
+de fabricación. Sus unidades geométricas declaradas son milímetros.
+
+| Archivo | Exportación y huella SHA-256 | Lectura y límite |
+|---|---|---|
+| [Culata.step](../../data/cad/Culata.step) | 2026-09-29T13:42:10+02:00; `c8c8e7d12add3f6806c8c93382f3358a73144ba7e21205482dfe0321d89757c0`. | AP214, exportador Autodesk; nueve tipos de producto bajo el conjunto raíz. Declara atributos «Acero» y densidad 7.850 kg/m³, sin validación metalúrgica. No se aplica ese atributo como decisión de material de la culata. |
+| [Ciguenal.step](../../data/cad/Ciguenal.step) | 2026-09-29T13:20:46+02:00; `2bb67adc1265fb585e02bb4009f5fc1c2188bff1022a589fa2304e6762b8b2b1`. | Un sólido; representación de material #2961 «Acero» y densidad #2956 de 7.850 kg/m³. El estilo «Acero - Satinado» es visual: no acredita grado, tratamiento ni rugosidad funcional. |
+
+La geometría proporcionada evita buscar otra pieza o motor comercial. Tras
+la lectura inicial de metadatos se incorpora un lector BREP opcional,
+`cadquery-ocp-novtk` 8.0.1.0.0, mediante uv. El
+[medidor por nombre de producto](../../scripts/medir_cad_emplazamiento.py)
+importa un único sólido, normaliza a milímetros y mide las superficies,
+sin usar extremos de puntos STEP. Conserva las huellas de ambos originales.
+
+| Cuerpo final seleccionado | Envolvente XYZ alineada a los ejes importados, mm | Comprobación estándar / exacta | Evidencia |
+|---|---:|---|---|
+| Culata | 566,90 × 270,00 × 80,56 | No conforme / no conforme. | [Medición](../../results/emplazamiento/2026-10-13-recogida-continuacion/culata-geometria.json). |
+| Ciguenal v1 | 726,70 × 152,00 × 160,00 | Conforme / no conforme. | [Medición](../../results/emplazamiento/2026-10-13-recogida-continuacion/ciguenal-geometria.json). |
+
+Son envolventes del cuerpo acabado en su definición importada, no del bruto,
+utillaje, embalaje ni una orientación óptima. La comprobación estándar de la
+culata localiza dos caras cónicas, índices 755 y 762 del recorrido, con
+contorno 2D no cerrado; el shell no presenta fallo de cierre u orientación.
+No se concluye que exista una abertura física de tamaño conocido. El
+[diagnóstico independiente](../../results/emplazamiento/2026-10-13-recogida-continuacion/cad-diagnostico-estandar.json)
+conserva los métodos y tolerancias. El modo exacto adicional del kernel falla
+también en el cigüeñal; se registra separado del resultado estándar y no se
+interpreta como una certificación funcional. Los volúmenes integrados se
+conservan solo como diagnóstico: `volumen_mm3` y `masa_kg` permanecen vacíos.
+No se reparan ni sustituyen los STEP. Bruto, sobrematerial, datums, sujeciones
+y tolerancias de fabricación siguen sin especificar.
+
+Las cotas permiten un cribado limitado: el PM2 citado admite longitud de
+pieza hasta 500 mm y no cubre los 726,70 mm del cigüeñal. La caja de pieza
+500 × 400 × 300 mm de EcoCflex tiene diagonal 707,11 mm, menor que esa
+extensión: tampoco puede alojarlo mediante rotación. Esto descarta esas
+configuraciones para ese cuerpo, sin seleccionar otra máquina ni decidir
+admisibilidad de los inmuebles. La culata requiere comprobar orientación,
+amarre y superficies accesibles; comparar solo tres longitudes no acredita
+su procesabilidad.
+
+**Materiales solicitados:** el usuario pide referencias actuales de BMW y
+Toyota. La atribución se mantiene por componente y fuente:
+
+| Original y localizador | Evidencia utilizable | Límite |
+|---|---|---|
+| Toyota Motor Manufacturing UK, *Deeside Engine Plant* [RC-07], apartados de fundición y mecanizado, página con producción de 2025. | Lingotes de aluminio se funden e inyectan para fabricar culatas y bloques; después pasan al mecanizado de precisión. Respalda la clase de culata de aluminio fundida. | No publica grado de aleación ni material del cigüeñal. Los 44 s de montaje del motor y el agregado de seis líneas no son ciclos o recursos transferibles al cuerpo de culata. |
+| BMW M, *M3 and M4: Engine Details* [RC-08], 2021-02-04, respuestas sobre cigüeñal y procesos. | El S58 utiliza cigüeñal forjado; distingue las piezas internas forjadas de culata y bloque obtenidos por fundición. | No da aleación de culata ni demuestra que toda la gama BMW/Toyota tenga idénticos materiales. Su masa de cigüeñal no se asigna al STEP. |
+| BMW Group Technical Training, *S58 Engine* [RC-09], estado de información febrero de 2019; §4.2.1, página impresa 23, copia del original OEM alojada por tercero. | Identifica acero 42CrMoS4Mod y nitrocarburizado gaseoso en aquella variante S58. Permite respaldar la clase de acero para el ejemplo BMW. | La especificación y tratamiento son de esa variante y fecha. No se adoptan como grado/tratamiento del CAD ni como operación dentro del recinto. |
+| BMW Group, *The new 2025 BMW M4 CS* [RC-19], comunicado fechado 7 mayo 2024, portal 8 mayo; apartado del motor de seis cilindros. | Identifica el S58 y su cigüeñal forjado en el modelo 2025. Actualiza el respaldo del proceso de forja más allá del artículo de 2021. | No publica grado ni tratamiento. El núcleo de culata impreso 3D no equivale a fabricar el cuerpo metálico por impresión. |
+
+**Material decidido para el cigüeñal:** el usuario elige explícitamente
+acero forjado para dejar resuelta esa clase y mantener coherencia con la
+pieza CAD. No selecciona grado, tratamiento o densidad de cálculo.
+**Material decidido para la culata:** el usuario acepta aleación de aluminio
+fundida para el cuerpo, conservando el atributo «Acero» del STEP como
+metadato original. Quedan elegidas las dos clases, sin grado concreto.
+La especificación de grado/tratamiento se
+justificará cuando afecte a la ruta. La selección se registra separada
+de los atributos de los STEP. No se afirma que la fuente
+Toyota confirme acero forjado para su cigüeñal; el material de ese componente
+no quedó documentado en los originales públicos examinados.
+
+La delimitación de operaciones queda aceptada por el usuario: para culata,
+solo el cuerpo, sin instalar válvulas, levas, tapa ni colector; para cigüeñal,
+mecanizado, rectificado, equilibrado, lavado y control. Los tratamientos
+térmicos y el rolado quedan por justificar antes de atribuirlos al proveedor
+o a la planta. Esa aceptación no especifica grado, tolerancias ni ciclos.
+
+Las rutas revisables dentro de esa delimitación son: para culata, recepción de preforma, referencias y
+amarres, mecanizado de caras/alojamientos/taladros, desbarbado, lavado y control;
+para cigüeñal, recepción de preforma, centrado, torneado/fresado, taladrado de
+aceite, rectificado, equilibrado, desbarbado, lavado y control. La instalación
+de asientos/guías y los tratamientos o rolado requieren decidir su ubicación
+en la cadena antes de sumar recursos. No se incluyen por inferencia de la
+geometría final ni del catálogo de un motor ajeno.
+
+[RC-07]: https://www.toyotauk.com/deeside/
+[RC-08]: https://www.bmw-m.com/en/topics/magazine-article-pool/bmw-m3-m4-motordetails.html
+[RC-09]: https://www.billswebspace.com/ST1926%20S58%20Engine.pdf
+[RC-19]: https://www.press.bmwgroup.com/usa/article/detail/T0441789EN_US/the-new-2025-bmw-m4-cs?language=en_US
+
+### Condición del bruto y tratamientos de superficies
+
+El contraste de ruta distingue el acondicionamiento metalúrgico del forjado
+y las operaciones que afectan a superficies ya mecanizadas. ALFING [PC-01],
+apartado de proceso general, separa tratamiento del bruto, mecanizado previo
+e intermedio, tratamiento superficial y acabado. Su cadena empresarial
+permite justificar esa distinción; no selecciona una combinación para el
+CAD ni transfiere la secuencia de cigüeñales grandes a nuestra pieza.
+
+BMW documenta nitrocarburizado gaseoso para una variante S58 de 2019
+[RC-09]. El documento Toyota *ENGINE – 1KD-FTV AND 2KD-FTV ENGINES*,
+§8, p. EG-119 [RC-20], describe radios de muñones y apoyos terminados por
+rolado. Es un original técnico alojado por tercero, sin fecha editorial
+recuperada; acredita esa variante, sin demostrar una práctica actual
+universal o el orden relativo al rectificado. No se combinan automáticamente
+ambas operaciones en la ruta del caso.
+
+La compra de un forjado con material y condición de entrega especificados
+no garantiza que estén realizados todos los tratamientos finales. Tampoco
+puede darse por conservada una capa tratada si el mecanizado posterior la
+elimina. Se mantiene pendiente la elección de grado, zonas/propiedades
+funcionales y proceso; después se asignarán ubicación, orden, inspección
+y recursos. No se contabiliza una célula térmica o de rolado, ni un servicio
+externo intermedio, antes de justificar esa ruta. La ausencia de una célula
+contabilizada expresa una necesidad abierta, no la eliminación técnica
+de un tratamiento necesario.
+
+Para culata, GROB [CD16] acredita montaje de asientos/guías en la línea
+Daimler Mannheim de 2017. No prueba que el cuerpo CAD deba incluir esos
+insertos; su inclusión necesita definición de producto/plano. Se conserva
+la exclusión aceptada de válvulas, levas, tapa y colector.
+
+[RC-20]: https://www.jdmfsm.info/Auto/Japan/Toyota/Hilux%20Surf/Service%20Manual%20HTML/ncf/pdf/m_eg_0116.pdf
+
+### Grado de acero BASE y condición de entrada
+
+El usuario adopta **42CrMo4 (1.7225), forjado y recibido en condición +QT**,
+templado y revenido por el proveedor antes del mecanizado, como hipótesis
+nominal del caso BASE. La ficha original AUSA [RC-21] publica esa condición
+de suministro, maquinabilidad en estado bonificado y cigüeñales entre sus
+aplicaciones comunes. La ficha Ovako [RC-22], revisada el 2026-02-03,
+documenta forja en caliente, bonificado y aptitud para endurecimiento por
+inducción de su material. El coordinador lee ambas fichas el 2026-10-13;
+AUSA no muestra fecha editorial.
+
+La combinación constituye una propuesta industrial trazable para el estudio,
+no una validación de resistencia/fatiga del cigüeñal CAD. Las fichas se
+refieren a productos siderúrgicos y no certifican esa preforma concreta.
+No se copia una propiedad de barra según su diámetro como si describiera
+la sección del forjado, ni se prescribe inducción por la sola aptitud del
+acero. +QT del bruto tampoco resuelve el acabado superficial o el rolado.
+
+No se considera equivalente al 42CrMoS4Mod del BMW S58, cuya composición
+modificada no consta en RC-09. Se conserva el metadato STEP sin alterarlo.
+La respuesta explícita fija el grado nominal y condición de entrada;
+no introduce otra sensibilidad ni sustituye los siete escenarios existentes.
+Quedan por justificar zonas funcionales, tratamientos superficiales,
+tolerancias, sobrematerial y parámetros de operación. La condición +QT
+corresponde al proveedor del bruto; no se suma un horno para realizarla
+en nuestra planta.
+
+[RC-21]: https://www.ausasteel.com/fichas/Alloyed-Steel-42CrMo4-QUENCHED-TEMPERED-AUSA.pdf
+[RC-22]: https://steelnavigator.ovako.com/steel-grades/42crmo4/pdf?variantIDs=50
+
+### Aleación de culata preparada para revisión
+
+Se propone **AlSi7MgCu0.5 T5, fundida por gravedad**, recibida del proveedor
+en esa condición antes de mecanizar, como hipótesis nominal BASE. BMW Group
+Technical Training, *B58TU Engine*, estado de información julio de 2018,
+§2.1.1, p. impresa 5 [RC-23], identifica esa combinación en la culata del
+B58TU y describe el molde de acero y arena. El original OEM está alojado
+en una copia de Bimmerpost; el coordinador lee portada y apartado el
+2026-10-13. Toyota Deeside RC-07 mantiene el respaldo de la clase de
+aluminio fundido, sin revelar grado o condición térmica.
+
+La fuente BMW no acredita la aleación vigente de toda la gama BMW/Toyota
+en 2026. Se utiliza como referencia industrial identificable, conservando
+el cuerpo CAD y sin seleccionar un motor comercial. La condición T5 a
+la recepción es la frontera de suministro propuesta para nuestro caso,
+no un contrato encontrado ni un dato del STEP. Fundición y preparación
+de esa condición permanecerían en el proveedor, sin añadir hornos a
+la planta de mecanizado.
+
+La propuesta está en consulta. No se fija T6 por defecto, una equivalencia
+normalizada, densidad, resistencia o ciclo térmico a partir de la notación.
+Las propiedades de la preforma y las zonas funcionales/tolerancias siguen
+por definir. La referencia tampoco incorpora colector, válvulas o levas
+ni transfiere la geometría del B58TU a la pieza del caso.
+
+[RC-23]: https://f30.bimmerpost.com/forums/attachment.php?attachmentid=2120404&d=1565745080
+
+## Calendarios municipales calculados de 2025
+
+La [entrada versionada](../../data/emplazamiento/calendario-2025.json) reúne
+los festivos nacionales/autonómicos de RC-03, las fechas municipales y sus
+estados de verificación. El
+[cálculo](../../scripts/calcular_calendario_emplazamiento.py) resta la unión
+de fines de semana, festivos y cierre: 2025 tiene 261 días de lunes a viernes;
+el cierre BASE ocupa 15 y agosto completo, 21. El 15 de agosto se descuenta
+una sola vez. El festivo de Magaz del 7 de agosto y el de As Neves del 5 de
+agosto también están absorbidos por el cierre.
+
+| Espacio y municipio | Fiestas locales consideradas | BASE: días / horas nominales | Agosto completo: días / horas nominales | Estado |
+|---|---|---:|---:|---|
+| ESP-CYL-01, Magaz de Pisuerga | 7 agosto; 8 septiembre [RC-10]. | 236 / 5.664 | 230 / 5.520 | Resolución laboral leída. |
+| ESP-CYL-02, Miranda de Ebro | 9 junio; 12 septiembre [RC-11], [RC-12]. | 235 / 5.640 | 229 / 5.496 | Provisional: falta resolución laboral de junio de 2025; el aviso de fiestas no la sustituye. |
+| ESP-ARA-01, Teruel | 22 abril; 14 julio [RC-13]. | 235 / 5.640 | 229 / 5.496 | Resolución laboral, anexo, p. 33073. |
+| ESP-ARA-02, Zaragoza | 29 enero; 5 marzo [RC-14]. | 235 / 5.640 | 229 / 5.496 | Propuesta plenaria de 25 julio 2024; acto laboral final de 2025 no recuperado. |
+| ESP-GAL-01, LE-3.6 si Salvaterra de Miño | 13 mayo; 9 junio [RC-15], anexo IV, fila 50. | 236 / 5.664 | 230 / 5.520 | Fechas oficiales; atribución municipal de la parcela pendiente. |
+| ESP-GAL-01, LE-3.6 si As Neves | 29 julio; 5 agosto [RC-15], anexo IV, fila 34. | 237 / 5.688 | 231 / 5.544 | Fechas oficiales; atribución municipal de la parcela pendiente. |
+| ESP-GAL-02, Vigo | 4 marzo; 28 marzo [RC-15], anexo IV, fila 57. | 236 / 5.664 | 230 / 5.520 | Resolución laboral leída. |
+
+Los [resultados reproducibles](../../results/emplazamiento/2026-10-13-recogida-continuacion/calendarios.json)
+conservan las fechas excluidas y la demanda anual por hora nominal para cada
+volumen. A 300.000 piezas por familia, BASE exige 52,74–53,19 piezas buenas
+por hora nominal según el calendario considerado; son objetivos de salida,
+sin acreditar ciclo, recursos o pérdidas. Agosto completo resta seis jornadas
+y 144 horas nominales a cada variante. LE-3.6 tiene dos calendarios posibles,
+con una jornada de diferencia: unir los festivos de ambos municipios no
+representaría el calendario real de la parcela.
+
+La etiqueta auxiliar `AGOSTO_COMPLETO` corresponde a la sensibilidad
+`CAL_AGOSTO` del libro; no añade un octavo escenario ni hereda datos de BASE.
+
+**Cobertura aceptada:** pausas escalonadas y relevos en los puestos que deban
+permanecer atendidos durante los tres turnos de ocho horas. No se resta
+automáticamente una hora por turno. Jornada personal, descansos y plantilla
+se calcularán según actividad, convenio aplicable y tiempos de atención. El
+art. 34.4 del Estatuto [RC-16] exige al menos 15 minutos para jornada
+continuada superior a seis horas; su cómputo como trabajo efectivo depende
+del convenio o contrato. La apertura nominal de una línea no equivale a
+jornada individual ni a tiempo productivo. La política queda adoptada, no
+la dotación de relevos.
+
+`Parametros.dias_anuales` y `horas_productivas_turno` siguen vacíos: el contrato actual
+contiene un calendario global, mientras estas observaciones son municipales
+y condicionales. Se incorporan como hechos de soporte, sin atribuir un valor
+global al caso ni cambiar el contrato de cálculo. El rango no se usa como
+OEE o disponibilidad demostrada.
+
+[RC-10]: https://www.diputaciondepalencia.es/system/files/bop/2024/20241218-bop-152-Ordinario.pdf
+[RC-11]: https://www.mirandadeebro.es/restricciones-y-regulacion-trafico-y-autobus-urbano-fiestas-de-san-juan-del-monte-2025/
+[RC-12]: https://www.mirandadeebro.es/las-piscinas-de-verano-comienzan-a-cerrarse-de-manera-progresiva/
+[RC-13]: https://www.boa.aragon.es/cgi-bin/EBOA/BRSCGI?CMD=VEROBJ&MLKOB=1360631970707
+[RC-14]: https://www.zaragoza.es/sede/portal/transparencia/servicio/fehaciente/113364
+[RC-15]: https://www.xunta.gal/dog/Publicados/2024/20241114/AnuncioG0767-071124-0001_es.html
+[RC-16]: https://www.boe.es/buscar/act.php?id=BOE-A-2015-11430#a34
+
+## Red y embalaje preparados para revisión
+
+La investigación de REC-04 distingue actividad, producto y compra externa.
+CIE Galfor, Ourense, acredita forja en caliente y tratamiento de aceros,
+pero la atribución de cigüeñales se obtuvo a nivel de grupo, sin asignación
+directa a esa planta [RL-01], [RL-02]. Fagor Ederlan acredita fundición de
+aluminio automotriz en sus centros vascos, con bloques y carcasas en el
+alcance examinado; no quedó documentada allí la culata [RL-03]. Toyota
+Deeside respalda culatas de aluminio, pero es producción cautiva, sin oferta
+externa de preformas acreditada [RC-07]. Ninguno acredita suministro
+compatible para los STEP, capacidad libre o contrato.
+
+HORSE Valladolid [RL-04] y BMW Steyr [RL-05] son destinos geográficos
+hipotéticos español y europeo para revisar. Su fabricación de motores no
+demuestra compra de estas piezas ni demanda del caso. Steyr declara además
+fabricación propia de culatas y cigüeñales. El usuario adopta esos destinos
+y las zonas de suministro en Ourense/País Vasco como **red geográfica
+hipotética común** para comparar los seis espacios, con Valladolid en BASE
+y Steyr en la sensibilidad europea. No acredita proveedores o clientes
+compatibles, contratos o demanda real. Puntos precisos, reparto, embalajes,
+lotes y retornos siguen por definir; todavía no se calculan viajes o costes
+a partir de los nombres.
+
+| Embalaje examinado | Resultado | Impedimento para cuantificar |
+|---|---|---|
+| Cowin, rack de cuatro motores, SKU 287075 [RL-06]. | Exterior 2.246 × 1.680 × 1.072 mm; tara 355 kg en texto y 385 kg en tabla. | Contradicción de 30 kg; capacidad vacía y cotas interiores ausentes. Motores completos, no piezas sueltas. |
+| Morrison, rack de seis motores I4 [RL-07]. | Diseño retornable para contenedor marítimo. | Sin cotas, tara o carga admisible publicadas; seis motores no equivalen a seis cuerpos. |
+| Lowe, soportes automotrices a medida [RL-08]. | Desarrollo y ensayo según especificación. | No ofrece ficha cuantitativa precalificada para nuestros cuerpos. |
+
+Se prepara como opción un bastidor retornable por familia con apoyos
+específicos, sujeto a geometría, masa, superficies de apoyo, protección,
+acceso de horquilla y apilado. Sin tara/carga admisible y patrón de colocación
+no hay piezas por soporte; sin lotes, cobertura, retornos y nodos elegidos no
+hay racks, almacén o camiones por día. La pasada logística realizó seis
+consultas Exa de cinco resultados: 30 solicitados, no 30 originales leídos.
+
+[RL-01]: https://cieautomotive.com/documents/10182/147412/CIE+Galfor+ISO+TS+16949/34dccd7e-be24-4af6-9b64-72f5495c9cde
+[RL-02]: https://cieautomotive.com/w/technology-forging
+[RL-03]: https://aluminium-stewardship.org/wp-content/uploads/2026/04/ASI-Audit-Report-Fagor-Ederlan-S.Coop_.-Aluminium-Spain-Certificate-552-PS.pdf
+[RL-04]: https://news.cision.com/horse-powertrain/r/horse-starts-plug-in-hybrid-engine-production-at-valladolid-facility,c4257141
+[RL-05]: https://www.bmwgroup-werke.com/steyr/en.html
+[RL-06]: https://cowinglobal.com/product/engine-rack-4-up/
+[RL-07]: https://morrisonindustries.com/builds/four-cylinder-engine-rack-sea-container-spec/
+[RL-08]: https://www.stillagesandcages.co.uk/industries/automotive
+
+## Lavado: alternativas de configuración contrastadas
+
+Los originales de MecWash [RC-17], p. 4, y BUPI [RC-18], p. 2, amplían el
+cribado posterior al descarte de EcoCflex para el cigüeñal. Son opciones
+mutuamente excluyentes por estudiar, sin sumarlas como equipos instalados.
+
+| Configuración publicada | Envolvente del equipo y carga | Límite de uso en el caso |
+|---|---|---|
+| MecWash MWX300, folleto 2022. | 1.400 × 1.750 × 2.470 mm; huella 2,45 m²; cámara 300 × 300 × 400 mm; carga 50 kg. | La diagonal de cámara es 583,10 mm: no aloja el cigüeñal de 726,70 mm. No acredita ciclo ni acceso a galerías de culata. |
+| MecWash MWX400, mismo folleto. | 2.500 × 2.100 × 2.230 mm; huella 5,25 m²; cámara 400 × 470 × 650–2.000 mm según configuración; carga 150 kg. | El intervalo longitudinal no significa que todo MWX400 admita 2.000 mm. Hace falta variante, cesta/útil, carga total y programa de limpieza. No se declara seleccionado. |
+| BUPI POWERTEC PRO, tamaños 3/4/5/7, folleto 2023. | Carga estándar 700/900/1.200/1.500 kg; potencia instalada 25/37/46/75 kW; dos tanques, desde 250/250 hasta 800/800 litros. | La envolvente excluye accesorios; carro extendido y puerta abierta añaden espacio. Potencia instalada no es demanda activa simultánea; volumen de tanques no es consumo anual ni vertido. |
+
+Los caudales de lavado/enjuague son recirculación, sin fijar aporte de agua,
+purgas o efluentes. Ningún folleto da un ciclo validado con ambas piezas,
+su útil y el criterio de limpieza del caso. Faltan especificación de
+contaminación residual, tiempo de ciclo y cargas por lote para calcular
+paralelismo; las huellas aisladas no permiten cerrar el área de lavado.
+
+[RC-17]: https://www.mecwash.com/downloads/Mecwash-2022-MWX300-400-4pp-brochure-WEB.pdf
+[RC-18]: https://www.bupicleaner.com/wp-content/uploads/2023/03/EN-BUPI-CLEANER-POWERTEC-PRO.pdf
+
+## Propuesta de configuración y atención por operación
+
+La reanudación prepara una arquitectura dentro de las operaciones aceptadas.
+El usuario adopta **carga y transferencia automatizadas como configuración
+BASE**, con operadores dedicados a preparación, herramientas, control y
+resolución de incidencias. Se estudian células CNC por familia, útiles y
+transferencias configurados al cuerpo. Esa elección no determina cantidad de equipos
+u operadores: requiere tiempos de intervención y desplazamiento, solapes,
+carga/descarga, cambio de herramienta y control. No se asigna un operador
+a un número fijo de máquinas por analogía con otro taller.
+
+| Secuencia por familia | Clase de recurso propuesta | Atención y dato que falta |
+|---|---|---|
+| Recepción de ambas preformas; identificación y preparación. | Soporte dedicado y transporte interno; comprobación de lote/material. | Logística y calidad; bruto, carga de soporte, lotes y retornos sin fijar. |
+| Culata: referencias y amarres; caras, alojamientos, taladros y pasos. | Centros CNC horizontales/multieje, útiles y palés; transferencia con buffers por definir. | Preparación, primera pieza, herramientas y excepciones; grado, tolerancias/datums y ciclos pendientes. Clase de aluminio fundido elegida. |
+| Cigüeñal: centrado, extremos, torneado/fresado y taladros de aceite. | Células CNC con amarre específico; carga automatizada por pórtico/robot según configuración por justificar. | Alimentación, ajuste, herramienta y control en proceso; bruto, grado y condición metalúrgica pendientes. |
+| Cigüeñal: rectificado y equilibrado. | Rectificado CNC y equipo de equilibrado configurados a los límites del plano. | Tolerancias, sobrematerial y criterio de equilibrado pendientes. No se asignan tratamientos o rolado al recinto. |
+| Ambas: desbarbado, lavado, inspección, identificación y soporte de salida. | Lavado por flujo/lote, metrología en proceso/final y bastidor por familia. | Cargas por ciclo, limpieza requerida, rechazo/retrabajo y patrón de soporte pendientes. |
+
+GROB [CD16], HELLER [CD15] y FFG [PC-03] respaldan clases de mecanizado y
+transferencia. Sus productos, cantidades o ritmos no dimensionan estas
+células. Asientos y guías permanecen sin atribuir a la ruta; no se incorporan
+por aparecer en una línea de otro fabricante.
+
+El [cálculo del objetivo de cadencia](../../results/emplazamiento/2026-10-13-recogida-continuacion/calcular_cadencia_objetivo.py)
+deriva 42 observaciones de los 14 calendarios y tres volúmenes, sin modificar
+sus resultados previos. Para volumen `V` y ventana nominal `H`, el intervalo
+medio requerido entre piezas buenas a la salida es `3.600 × H / V` segundos
+por familia. A 300.000 piezas, BASE exige **67,68–68,26 s** y agosto completo
+**65,95–66,53 s**, según rama municipal. Los
+[resultados](../../results/emplazamiento/2026-10-13-recogida-continuacion/cadencia_objetivo.json)
+conservan las condiciones provisionales. Ese intervalo no es ciclo de
+estación ni margen para pérdidas: un recurso con igual ciclo no garantiza
+alcanzar el objetivo tras cambios, paradas o rechazo.
+
+El folleto EcoCflex de junio de 2024 [PC-04] describe un proceso de referencia
+de limpieza/desbarbado de culata con 60 s/ciclo y otros procesos hasta 30 s,
+dependiendo de la configuración. No especifica en ese pasaje piezas por
+ciclo ni valida esta culata con su orientación, útil, masa y criterio de
+limpieza. La referencia sigue condicionada, sin convertirla en capacidad
+del caso; no aplica al cigüeñal excluido por encaje. La cifra energética del
+pasaje no define un denominador temporal suficiente para calcular energía
+anual. No se traduce a potencia activa ni a demanda de conexión.
+
+El contraste de los cinco originales reutilizados no obtiene un ciclo de
+mecanizado que empareje estos cuerpos, preformas, datums, amarre y máquina.
+La tabla de Wang [CD05] da OP y paralelismo de una línea ajena, sin justificar
+una correspondencia a esta secuencia. La configuración automatizada está
+elegida, pero su arquitectura detallada requiere configuración y contraste;
+los ciclos, recursos, pérdidas y balances globales permanecen sin cuantificar.
+
+## Competencias formativas de referencia
+
+La configuración automatizada permite preparar una correspondencia documental
+de tareas y competencias, todavía sin plantilla ni perfiles obligatorios.
+TodoFP, portal oficial del Ministerio, publica las siguientes fichas; se leen
+sus apartados de competencias y formación el 2026-10-13.
+
+| Tarea por revisar en el caso | Referencia oficial | Correspondencia y límite |
+|---|---|---|
+| Preparación y operación CNC. | Técnico en Mecanizado [RP-01]. | Preparación/programación de equipos, mecanizado y verificación. No fija experiencia en nuestra máquina ni contratación local. |
+| Programación y coordinación de producción mecanizada. | Técnico Superior en Programación de la Producción en Fabricación Mecánica [RP-02]. | Procesos, puesta a punto, programación de producción y aprovisionamiento. No determina cantidad de coordinadores o turnos. |
+| Metrología y calidad. | RP-01 y RP-02. | Medición/verificación y gestión de calidad como competencias pertinentes. No especifica tolerancias, instrumentos, calibración o autoridad de liberación del caso. |
+| Mantenimiento de equipos y líneas. | Técnico Superior en Mecatrónica Industrial [RP-03]. | Sistemas mecánicos, eléctricos y fluidos; diagnóstico y mantenimiento de líneas automatizadas. Sin guardias o dotación derivadas. |
+| Integración/control de transferencias. | Técnico Superior en Automatización y Robótica Industrial [RP-04]. | Control, redes e integración de automatización. Correspondencia parcial para logística interna: no demuestra competencia específica de transporte, carretilla, AGV o almacén. |
+
+Las páginas describen títulos nacionales de 2.000 horas y remiten al decreto
+de cada título para el detalle; ese decreto no se extrajo en esta pasada.
+Las fichas no muestran fecha editorial y su plan visible referencia el curso
+2024–2025. No acreditan oferta local activa en 2026–2027 ni plazas disponibles,
+personas contratables, ponderaciones o duración de la formación interna.
+La necesidad formativa se fijará desde las tareas, competencias y cantidades
+por turno; después se verificará oferta pertinente y ruta común para P-02.
+Los títulos no completan P-01 o P-02 por su mera existencia.
+
+[RP-01]: https://todofp.es/que-estudiar/familias-profesionales/fabricacion-mecanica/mecanizado.html
+[RP-02]: https://todofp.es/que-estudiar/familias-profesionales/fabricacion-mecanica/programacion-produccion-fab-mecanica.html
+[RP-03]: https://www.todofp.es/que-estudiar/familias-profesionales/instalacion-mantenimiento/mecatronica-industrial.html
+[RP-04]: https://todofp.es/que-estudiar/familias-profesionales/electricidad-electronica/automatizacion-robotica-industrial.html
+
+## Precisión de las anclas geográficas
+
+La red elegida es hipotética; la identificación territorial no acredita un
+servicio de suministro o compra. La reanudación reutiliza RL-01–05 y contrasta
+el localizador corporativo de Fagor en el original [RL-09].
+
+| Nodo | Localizador documentado | Precisión pendiente para rutas |
+|---|---|---|
+| SUM-OU, referencia Ourense. | CIE Galfor, polígono San Cibrao das Viñas, 32901, según certificado RL-01. | Calle/puerta y coordenada de acceso logístico. La forja del grupo no asigna cigüeñales a este sitio. |
+| SUM-PV, referencia País Vasco. | Complejo principal Eskoriatza–Aretxabaleta, RL-03. La ficha de planta HPDC Aretxabaleta publica Apotzaga–Etxebarri Autzoa 7, 20550 [RL-14]. Torrebaso pasealekua 7, 20540, corresponde al domicilio corporativo RL-09. | La ficha permite localizar una instalación concreta, pero no elige esa planta como origen ni acredita su puerta de carga o compatibilidad con culatas. No se promedian otros sitios ni se añade una ruta multi-origen. |
+| DST-ES, BASE. | Planta HORSE Valladolid, RL-04. | El comunicado identifica municipio/planta, sin puerta logística en el pasaje leído. No se usa sede corporativa o centro municipal como llegada acreditada. |
+| DST-EU, sensibilidad europea prevista. | BMW Group Plant Steyr, Hinterbergerstraße 2, 4400 Steyr, según plano corporativo de acceso [RL-13]; indica puertas 1 y 7. | El plano distingue zonas de camiones, pero no asigna una puerta al flujo hipotético. Falta punto de recepción trazable antes de medir el último tramo. Su fabricación propia no demuestra demanda externa. |
+
+Los activos mantienen sus referencias de parcela/nave. Cuando solo se pueda
+localizar la entrada al parque, se separará el trayecto hasta ese punto del
+acceso final al inmueble. Un centroide sirve para indexar un lote; su acceso
+de camión requiere otra evidencia. PLAZA GTI 505503 aún carece de calle/lote
+preciso; LE-3.6 mantiene municipio/puerta por identificar; Valladares publica
+Rúa B y acceso ligero, sin acreditar puerta apta para los vehículos del caso.
+No se atribuye la oficina del anunciante al inmueble.
+
+Direcciones, coordenadas, perfil de vehículo, embalajes, repartos y viajes
+siguen impidiendo L-01 completo. La aproximación hasta parque no se registra
+como tiempo completo hasta el activo ni como acceso A-06 cumplido.
+
+[RL-09]: https://www.fagorederlan.com/es/
+
+El contraste adicional de accesos lee el plano BMW [RL-13] y la ficha Fagor
+[RL-14], sin fecha editorial visible, el 2026-10-13. Acota sus localizaciones
+sin convertir dirección de planta en muelle. HORSE y CIE Galfor conservan
+la laguna de calle/puerta logística original; no se elevan domicilios sociales
+o directorios a puntos de recepción. GTI 505503 sigue siendo una referencia
+de anuncio sin parcela identificada; LE-3.6 requiere plano parcelario
+georreferenciado que determine vial y municipio. Los anuncios y folletos ya
+reunidos no resuelven esas dos precisiones físicas. No se repite la búsqueda
+general de nodos ni se calcula una ruta completa con centros de parques.
+
+[RL-13]: https://www.bmwgroup-werke.com/content/dam/grpw/websites/bmwgroup-werke_com/steyr/kontakt/MIT_xxxxxx_Anfahrt-Werk-Steyr-EN-Web.pdf
+[RL-14]: https://www.fagorederlan.com/en/global/aretxabaleta-aluminium-high-pressure-diecasting
+
+## Regla de calendario BASE cerrada
+
+El usuario confirma que no debe seguir tratándose el calendario acordado
+como una elección abierta: año natural **2025**, producción de lunes a
+viernes, **tres turnos nominales de ocho horas** y parada productiva
+**1–21 de agosto**, ambos incluidos, con mantenimiento/servicios necesarios
+y cobertura mediante relevos ya aceptados. No se preparan nuevas variantes
+vacacionales ni se vuelve a consultar su duración.
+
+El art. 38 del Estatuto [PC-10] establece un mínimo de 30 días naturales
+de vacaciones personales, con disfrute según convenio/contrato y acuerdo.
+Los 21 días naturales del cierre colectivo no agotan ese periodo personal;
+el resto se organiza mediante cobertura fuera del cierre. El personal que
+atiende los servicios necesarios tiene distribución propia. No se transforman
+30 días personales en un mes de parada productiva.
+
+Las cifras municipales son recuentos bajo la misma regla de calendario,
+condicionados a sus festivos y a la identificación del municipio de LE-3.6.
+No son elecciones alternativas de días trabajados. La comprobación de esas
+fuentes y la dotación de relevos siguen siendo tareas de datos, sin reabrir
+las decisiones de año, semana laboral, turnos o vacaciones. Los resultados
+de agosto completo ya preparados se conservan como antecedente; los próximos
+cálculos necesarios se centrarán en BASE y no generarán variantes de duración
+por mera exploración.
+
+## Frecuencia logística BASE adoptada
+
+El usuario delega la elección tras comprobar su adecuación a la industria.
+El contraste respalda la cadencia diaria como modalidad documentada de
+logística de componentes de automoción; no permite identificarla como la
+frecuencia estadísticamente más habitual ni como el óptimo de esta red.
+Se adopta **reposición de preformas y expedición de piezas buenas por cada
+jornada abierta**, como hipótesis BASE del caso. Su aplicación contractual
+requiere las ventanas y llamadas de proveedores y cliente, aún desconocidas.
+La elección cierra la consulta de periodicidad sin crear otro calendario
+de producción ni introducir la alternativa de entregas cada cinco días.
+
+ZF Gotha, unidad de transmisiones de eje, publica en SL10, versión 1.5,
+septiembre de 2024, apartado D.2, p. 11 [RL-10], frecuencias de recepción
+acordadas entre planta y proveedor, entre ellas diaria y por turno. D.3
+separa la frecuencia de la cantidad mínima por referencia. Es evidencia
+primaria de una modalidad permitida en componentes de automoción, sin
+acreditar su uso para nuestras piezas o para HORSE. Toyota describe la
+sincronización según cantidades y momentos necesarios [RL-11]; ese
+principio orienta la elección, pero no prescribe un intervalo diario.
+Toyota Europa declara envíos diarios en su red [RL-12], agregando
+componentes, accesorios y vehículos. Ese dato no identifica la frecuencia
+de expedición de una planta de motores ni de una relación concreta.
+
+La política elegida vincula entradas al consumo de preformas y salidas al
+producto bueno solicitado. Una jornada puede requerir varios vehículos;
+la periodicidad no determina número de camiones, consolidación entre
+familias o carga por soporte. La entrada diaria de preformas depende del
+rendimiento acumulado hasta producto bueno, que sigue sin cuantificar.
+No se presupone rendimiento del 100 % ni se copia un stock de otra planta.
+
+Se corrige la propuesta previa de suspender todos los envíos durante la
+parada: **el cierre productivo del 1 al 21 de agosto no implica un cierre
+logístico completo**. Durante él no se programa reposición ordinaria por
+consumo fabril; las expediciones desde existencias, las recepciones para
+preparar el reinicio y los servicios necesarios se programan según
+necesidad. No se supone que HORSE o los proveedores compartan nuestra
+parada. Sus calendarios y las cantidades de esas operaciones siguen
+pendientes. ZF incluye los cierres de proveedor entre los factores de
+circulación de embalajes, F.4.1 [RL-10], sin establecer una suspensión
+automática de toda entrega.
+
+Quedan por derivar cantidades/lotes, plazos, reservas, embalajes, retornos,
+viajes y áreas. Se distinguen existencias físicas, material en tránsito y
+posición de inventario; adoptar la frecuencia no completa REC-04 ni L-01.
+
+[RL-10]: https://www.zf.com/apps/supplierboard/rest/filesv/download?id=940
+[RL-11]: https://global.toyota/en/company/vision-and-philosophy/production-system/
+[RL-12]: https://www.toyota-europe.com/about-us/toyota-in-europe/european-supply-chain
+
+## Bastidores retornables por familia
+
+El usuario acepta bastidores retornables separados para culata y cigüeñal,
+con apoyos y protección específicos. La elección fija la arquitectura de
+embalaje; no aprueba todavía dimensiones, masa, cantidad de piezas,
+apilabilidad o carga admisible. ZF SL10 F.2.2/F.3 [RL-10] documenta embalajes
+reutilizables y la definición específica de interiores según geometría.
+Su aplicación al caso es una decisión de diseño, sin copiar las capacidades
+o límites del cliente ZF.
+
+| Dato de diseño del bastidor | Condición antes de cuantificar |
+|---|---|
+| Hueco y patrón de colocación. | Partir de la envolvente del cuerpo final y añadir espacio para apoyos, protección y manipulación. La preforma necesita su envolvente propia; no se le atribuye la del acabado. |
+| Apoyos y retención. | Definir superficies admisibles de contacto, separación entre piezas y protección de superficies mecanizadas; comprobar acceso para carga automatizada y horquilla. |
+| Piezas por bastidor. | Verificar conjuntamente geometría, masa de pieza, tara, carga admisible y estabilidad. Una caja que encaja no demuestra capacidad de carga. |
+| Apilado y ocupación. | Justificar alturas y cargas de apilado lleno/vacío, así como circulación y manipulación; no asignar un número de niveles por analogía. |
+| Circuito y limpieza. | Distinguir preformas, producto limpio y retornos; especificar limpieza/inspección del bastidor antes de reutilizarlo. La separación por familia no acredita intercambiabilidad entre bruto y acabado. |
+
+Se conservan los STEP y sus incidencias. Las masas de pieza siguen sin
+certificar; no se usa el rack de cuatro motores ni su tara contradictoria
+como bastidor seleccionado. El parque de bastidores deberá cubrir llenos,
+vacíos, tránsito, estancia en proveedor/cliente y operaciones de retorno.
+La expedición diaria no implica recuperación de todos los vacíos ese día.
+
+### Balances previos a stocks y transporte
+
+Se prepara el cálculo por familia, separando recepción, consumo, liberación
+y expedición. Las 300.000 piezas buenas anuales son el objetivo productivo;
+no fijan automáticamente las compras o expediciones si varían las existencias.
+La media por jornada ya calculada es una referencia de planificación. El
+programa deberá asignar lotes enteros sin repetir el techo de esa media
+todos los días, pues excedería el objetivo anual.
+
+Para una cohorte completada, `y_r` es la fracción de preformas recibidas
+que se aceptan y `y_p` la fracción de preformas aceptadas consumidas que
+termina como piezas buenas liberadas, incluyendo recuperación por retrabajo
+una sola vez. Si aceptación y consumo corresponden a esa misma cohorte,
+la necesidad condicionada es `Q_rec = Q_buena / (y_r × y_p)`. Ambos factores
+siguen sin valor. El rendimiento material no se sustituye por OEE ni por
+calidad de primera pasada si existen recuperaciones posteriores.
+
+En un periodo con cambios de stock, el balance de preformas aceptadas es
+`A = C + I_f − I_i`, donde `A` son aceptadas recibidas, `C` consumidas e
+`I_i/I_f` existencias iniciales/finales; la igualdad presupone ausencia de
+otros movimientos. Transferencias, devoluciones y retiradas se incorporan
+con su signo cuando existan, sin darles valor cero por omisión. Las cohortes
+en proceso o retrabajo al cierre requieren conciliación propia. Para el
+producto liberado se aplica también el balance entre producción, expedición
+y cambio de existencias, separado del stock en tránsito.
+
+Con capacidad validada `p` piezas por bastidor y lote realmente expedido
+`q_d`, los bastidores cargados del lote son `ceil(q_d / p)` cuando se admite
+una última carga parcial. Si un bastidor queda abierto entre jornadas,
+se registra su remanente para no contarlo como un bastidor nuevo cada día.
+La suma de cargas diarias no se obtiene redondeando una sola cantidad anual.
+El parque total requiere estados disjuntos y tiempos de circuito completos,
+incluidas estancias, vacíos, inspección, limpieza y reparación.
+
+La huella exterior del bastidor por posiciones ocupadas en suelo mide solo
+ocupación geométrica. El área de almacén añade zonas de manipulación,
+circulación y separación de flujos con geometría propia; el apilado debe
+justificarse antes de reducir posiciones. Plazos, reservas, rendimientos,
+capacidades de bastidor y lotes permanecen pendientes: estas relaciones
+ordenan el cálculo, sin introducir un nivel de stock o tráfico arbitrario.

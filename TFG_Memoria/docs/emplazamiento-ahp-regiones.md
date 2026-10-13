@@ -18,12 +18,17 @@ consideradas, sin expresar un orden de preferencia. Las fichas posteriores
 permiten revisar la cobertura documental, sin establecer admisibilidad ni
 puntuaciones.
 
-El caso conserva la frontera del [dossier europeo](emplazamiento-planta-motorizacion.md):
+El antecedente del 2026-10-08 conservaba la frontera del
+[dossier europeo](emplazamiento-planta-motorizacion.md):
 mecanizado y control de culata y cigüeñal, montaje de un motor genérico y ensayo
-final, con sus auxiliares. La fabricación de vehículos, el mecanizado del
-bloque, la pintura y el embalaje quedan fuera. Los centros de vehículos y las
+final, con sus auxiliares. En aquel alcance, la fabricación de vehículos, el
+mecanizado del bloque, la pintura y el embalaje quedaban fuera.
+La recogida vigente del 2026-10-13 utiliza la
+[frontera actual del caso](emplazamiento-ahp-caso-datos.md#cad-de-referencia-y-contraste-de-materiales-bmwtoyota):
+los cuerpos de culata y cigüeñal, con montaje y ensayo del motor excluidos.
+Los centros de vehículos y las
 redes de automoción citados aquí describen el entorno territorial; su presencia
-no acredita clientes para el motor del caso ni proveedores disponibles de sus
+no acredita clientes para las piezas del caso ni proveedores disponibles de sus
 componentes.
 
 La consulta se realizó el **2026-10-08**. Se distingue información expresada en
@@ -470,3 +475,125 @@ contadores no se presentan como originales únicos ni como ofertas admitidas.
 [EF-02]: https://empresas.jcyl.es/web/jcyl/binarios/81/80/ircio%20precios.pdf?blobheader=application%2Fpdf%3Bcharset%3DUTF-8&blobnocache=true
 [EF-03]: https://www.gtizaragoza.es/inmueble/505503-nave-en-alquiler
 [EF-04]: https://www.locales.es/vigo/venta/local51905
+
+## Contraste de la recogida de datos: 2026-10-13
+
+La campaña reconsulta los originales de los espacios para precisar las
+observaciones y las comprobaciones que impiden compararlos. El anuncio GTI
+[EF-03] permite desglosar áreas, medidas y acceso de carga; el de Valladares
+[EF-04], plantas y alturas. Estas magnitudes se conservan en `Hechos`, sin
+convertirlas en superficie útil o capacidad de circulación del proyecto.
+
+| Espacio | Observación adicional y pasaje | Consecuencia para el encaje |
+|---|---|---|
+| ESP-ARA-01, PLATEA LI-1.7 | Ficha R42, bloque «Información»: ocupación máxima 70 %, edificabilidad 35.200,36 m², retranqueo 7,5 m y tres plantas/15 m. La nota del plano condiciona ocupación/edificabilidad a viales privados mancomunados; en naves la altura es a cornisa. | Son parámetros de ficha, sin fecha editorial recuperable. No se multiplica parcela por ocupación para atribuir área útil ni se declara geometría comprobada. |
+| ESP-ARA-02, PLAZA GTI 505503 | EF-03, descripción: planta baja/almacén 8.113 m², altillo 1.053,5 m², oficinas 282 m² y comunes 72,09 m²; ancho 84,20 m, largo 95,67 m, altura 13,11 m, playa de maniobra 35 m y siete muelles. | Oferta comercial sin fecha editorial. El desglose suma el total anunciado de 9.520,59 m², pero otro bloque indica oficinas de 282,16 m²: se conservan ambas menciones sin resolver la diferencia. La dirección de la oficina GTI no identifica la nave. |
+| ESP-GAL-02, PTL Valladares | EF-04, descripción: 2.971 y 3.013 m² por planta, con alturas libres de 3,90/4,40 m, montacargas y acceso para vehículos industriales ligeros. Última actualización 2024-11-13. | No equivale a una nave industrial de una planta ni a acceso pesado. Continúan pendientes cargas de forjado/montacargas, geometría útil y la discrepancia de superficie construida. |
+
+Los originales se releyeron con Exa el 2026-10-13. No hubo visita, contacto ni
+comprobación transaccional. Magaz e Ircio conservan la lectura previa de sus
+PDF oficiales: los dos intentos nuevos de Exa fallaron y no se presentan como
+nueva verificación de oferta. PLISAN mantiene el anuncio del 31 de marzo;
+el expediente publicado no acredita vacancia de LE-3.6 en octubre, y la demanda
+eléctrica atribuida de 306 kW sigue separada de una conexión contratable.
+
+### Tarifas y ayudas: evidencia parcial
+
+La Ordenanza Fiscal 24.25 de Zaragoza para 2026 [RT-01], arts. 8, 11 y 12,
+publica una cuota fija por calibre en euros/día y una variable por consumo.
+Los usos industrial y totalizador de nave industrial remiten a la tarifa 2:
+0,688 €/m³ en los dos primeros tramos diarios, hasta 0,2 y entre 0,2 y
+0,616 m³/día, y 1,892 €/m³ sobre el exceso de 0,616. La asignación de uso,
+coeficientes y propiedad del contador afectan al recibo. Por ejemplo, el cuadro
+fijo indica 2,957631 €/día para calibre 50 mm y 13,137350 para 100 mm.
+Son tarifas publicadas, no calibres elegidos ni coste de la nave. Falta confirmar
+póliza/punto, suministrador y aplicabilidad, y cuantificar consumos; saneamiento,
+cánones y acometidas requieren sus propias partidas. `Costes.agua` sigue ND.
+
+La convocatoria de inversión de Castilla y León [RT-02], publicada el
+2026-03-17, contempla pymes de industrias transformadoras y otras actividades,
+inversión subvencionable de 30.000–1.500.000 € y puntuación mínima de 30.
+Para las provincias de Magaz e Ircio indica un máximo del 35 %, sin afirmar
+que el caso sea elegible. El plazo publicado es 18 de marzo–30 de diciembre
+de 2026, sujeto a cierre anticipado; la resolución tiene un máximo de seis
+meses. Tamaño empresarial, inversión elegible, compatibilidades, solicitud y
+concesión están pendientes. No se crea un escenario monetario sin respaldo ni
+se descuenta ayuda en BASE. La investigación adicional de programas de Aragón
+y Galicia quedó incompleta por interrupción de los apoyos.
+
+### Suficiencia por requisito e indicador
+
+Las siete comprobaciones conservan inconclusión en los seis espacios y siete
+escenarios: A-01 requiere atribuir la actividad al instrumento urbanístico y
+ambiental; A-02, disponibilidad y encaje con necesidades; A-03 y A-04, demandas
+y condiciones individuales de conexión; A-05, flujos y aceptación de residuos
+y vertido separados; A-06, vehículos y acceso final; A-07, condicionantes
+parcelarios y detalle mínimo de seguridad. El
+[inventario de ejecución](../../plans/ejecucion/recogida-datos-emplazamiento-lagunas.csv)
+identifica claves, campos, responsables y próxima actuación.
+
+La búsqueda no obtuvo cobertura/horarios de vigilancia que permitieran fijar
+O-01 ni un servicio intermodal apto para los flujos que cerrara L-02. M-01
+espera material/preforma; L-01, nodos/cargas/viajes; E-02, hito y calendario de
+puesta a disposición; I-01, reserva contigua y parcela necesaria; I-02,
+historial común de episodios; P-01/P-02, necesidades de perfiles/formación y
+evidencia territorial comparable. Los doce conceptos de coste requieren
+cantidades, tarifas, bases y vigencia: los tres precios parciales de suelo no
+cierran E-01. Estos impedimentos no equivalen a prestaciones nulas.
+
+Se mantienen seis identidades de trabajo con cobertura documental parcial.
+Los reemplazos del registro previo no aportan suficiencia demostrada y no se
+declara la excepción territorial. Sin necesidades fijadas, no existe un
+requisito de encaje que justifique sustituir ahora un espacio por otro.
+
+La pasada territorial inicial solicitó 64 resultados en ocho consultas y
+realizó once intentos de fetch: nueve devolvieron contenido y dos fallaron.
+Estos recuentos no expresan documentos únicos. El coordinador contrastó los
+anuncios, la ficha de PLATEA, la ordenanza y la convocatoria en sus originales.
+La descarga de parte de los originales por el revisor no llegó a completarse;
+esa limitación sigue en el seguimiento.
+
+[RT-01]: https://zaragoza.es/contenidos/normativa/ordenanzas-fiscales/2026/ord-24-25-2026.pdf
+[RT-02]: https://www.tramitacastillayleon.jcyl.es/web/jcyl/AdministracionElectronica/es/Plantilla100Detalle/1251181050732/Ayuda012/1285619475146/Propuesta
+
+### Continuación territorial: tarifas, ayudas y servicios
+
+Tras reactivar el apoyo se completa el contexto de Aragón y Galicia que la
+campaña inicial dejó abierto. La lectura de RT-01 incluye ahora el art. 21:
+la tarifa A de establecimiento del punto de suministro depende del calibre.
+Por ejemplo, indica 2.530,17 € para 50 mm y 4.305,24 € para 100 mm. Son
+cuotas únicas condicionales, sin seleccionar contador ni incluir todas las
+obras. Punto, póliza, actuación, calibre y cantidad siguen faltando;
+`Costes.acometidas` permanece ND y no se duplica con el consumo de agua.
+
+| Programa y original | Condiciones leídas | Estado a la consulta de 2026-10-13 y límite |
+|---|---|---|
+| Aragón, PAIP TDI-FEDER 2026, Orden PEJ/1386/2025 [RT-03], [RT-04]. | Actividad industrial o conexa en Aragón; categorías de inversión, I+D, innovación y servicios con reglas distintas. Tope agregado de 500.000 € por solicitud/beneficiario, sujeto a lo previsto en convocatoria. | Plazo 25 octubre 2025–15 enero 2026 cerrado. Intensidad depende de tamaño, localización y categoría; sin esos datos no se calcula ayuda del caso. El crédito del programa no es una concesión individual. |
+| Galicia, IG408H 2026–2029, resolución DOG de 16 enero 2026 [RT-05], arts. 4–8. | PYME y centro de trabajo gallego; inversión elegible 800.000–10.000.000 €, o desde 100.000 € con al menos 25 nuevos puestos indefinidos a jornada completa, según modalidad. | Plazo 2026 hasta 30 septiembre, 14:00, cerrado. La extracción examinada no devolvió íntegro el cuadro de intensidades del anexo I. Los 33,74 M€ de crédito y 60 % de cofinanciación FEDER son del programa, no importe ni porcentaje concedido a esta planta. |
+
+No se confirma tamaño empresarial, actividad elegible, inversión, empleo,
+solicitud o resolución de concesión. Ningún importe se descuenta en BASE.
+Una convocatoria posterior necesita sus propias bases y vigencia; estas
+fuentes proporcionan contexto para un escenario condicionado, sin fijar
+todavía una cuantía.
+
+La búsqueda dirigida en los gestores y originales de los seis activos no
+obtuvo modalidad, ámbito espacial ni calendario de vigilancia/acceso
+suficientes para O-01. Hace falta norma, contrato, pliego o ficha vigente del
+servicio que describa horas y días, puertas/perímetro y atención. En las
+naves de GTI y Valladares debe distinguirse alarma privada y cobertura común.
+No se atribuyen licitaciones de otro activo ni se convierte ausencia de
+documentación en ausencia de seguridad. L-02 mantiene la necesidad de
+operador, ruta, frecuencia, terminal y servicio apto para los flujos del caso.
+
+El recuento acumulado del apoyo territorial es 365 resultados solicitados
+en búsquedas Exa, incluidas las consultas municipales dirigidas; no son
+originales únicos leídos ni evidencia suficiente por volumen. Los
+[calendarios y sus límites](emplazamiento-ahp-caso-datos.md#calendarios-municipales-calculados-de-2025)
+quedan en el propietario del caso. Esta continuación no cambia los estados
+de los siete requisitos: demanda, documentación individual y encaje siguen
+impidiendo el contraste completo de los seis candidatos.
+
+[RT-03]: https://www.aragon.es/tramitador/-/tramite/ayudas-industria-digital-integradora-sostenible-marco-programa-ayudas-industria-pyme-aragon-paip/convocatoria-2026-en-desarrollo?refererPlid=184982
+[RT-04]: https://www.boa.aragon.es/cgi-bin/EBOA/BRSCGI?CMD=VEROBJ&MLKOB=1417007541010
+[RT-05]: https://www.xunta.gal/dog/Publicados/2026/20260116/AnuncioO92-161225-0001_es.html

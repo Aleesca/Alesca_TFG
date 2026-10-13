@@ -1,0 +1,52 @@
+{
+  "producto_seleccionado": "Culata",
+  "productos_importados": [
+    "0.-Prueba Culata v2",
+    "Culata",
+    "Valvula escape",
+    "Valvula admision",
+    "Platillo Valv",
+    "Muelle Valv",
+    "Levas AD",
+    "Junta Colector",
+    "Colector Escape",
+    "Tapa Culata"
+  ],
+  "unidades_fuente": [
+    "millimetre"
+  ],
+  "unidad_medicion": "mm",
+  "numero_solidos_seleccionados": 1,
+  "validez_brep": false,
+  "validez_brep_estandar": false,
+  "validez_brep_exacta": false,
+  "extremos_ejes_del_producto_mm": {
+    "minimo": [
+      -611.418878305483,
+      -125.0000001,
+      -1.0000000355271367e-07
+    ],
+    "maximo": [
+      -44.51887820548327,
+      145.0000001,
+      80.5591462724272
+    ]
+  },
+  "envolvente_ejes_del_producto_mm": [
+    566.9000000999997,
+    270.0000002,
+    80.55914637242721
+  ],
+  "volumen_mm3": null,
+  "volumen_diagnostico_mm3": 5237162.149591258,
+  "masa_kg": null,
+  "metodo": "XCAF por nombre; normalización a mm; BRepBndLib.AddOptimal sin triangulación; BRepGProp.VolumeProperties de sólido cerrado sin triangulación; BRepCheck_Analyzer estándar y con GeomControls/IsExact activados.",
+  "limite": "Envolvente alineada a los ejes de la definición importada, no orientación óptima ni bruto de fabricación. Una importación válida no verifica datums, tolerancias ni aptitud funcional. La masa requiere material/densidad aprobados; un BREP inválido no aporta volumen válido para masa.",
+  "trazabilidad": {
+    "entrada": "data/cad/Culata.step",
+    "sha256_entrada": "c8c8e7d12add3f6806c8c93382f3358a73144ba7e21205482dfe0321d89757c0",
+    "sha256_codigo": "3c77a0ee6f44b4bd70388b5f96d93b8a769cd0712564ce17dd9f7d06aeb74034",
+    "sha256_uv_lock": "eb9c65aeda6796e270da98b8078eb84b0b6bb43f78cb545f0e1d42c23f49a7b8",
+    "lector": "8.0.1.0.0"
+  }
+}

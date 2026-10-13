@@ -1,5 +1,25 @@
 # Matriz de criterios e indicadores de emplazamiento
 
+## Estado tras la recogida de datos del 2026-10-13
+
+La [campaña de adquisición](../../plans/ejecucion/recogida-datos-emplazamiento.md)
+precisa las carencias de cada indicador y conserva sus definiciones y anclas.
+Los anuncios aportan geometría y áreas construidas parciales; no resuelven
+la reserva útil, continuidad, cobertura de perfiles, formación o seguridad
+patrimonial. La tarifa pública de agua es una entrada de cálculo condicionada
+a póliza y consumo; no completa el coste del escenario.
+
+REC-09 sigue pendiente porque no se han cuantificado las configuraciones de
+proceso, pérdidas, necesidades, redes y desglose económico comparable. La
+continuación confirma los cuerpos finales, delimita operaciones, calcula
+calendarios nominales municipales y acepta pausas escalonadas con relevos;
+permanecen condiciones locales, grados/tratamientos y dotación por resolver. No se presenta
+el paquete como revisado ni se activan los 19 juicios de REC-10. Las anclas
+económicas continúan candidatas: no se ajustan retrospectivamente al precio
+parcial del suelo o a la renta. El
+[inventario por clave](../../plans/ejecucion/recogida-datos-emplazamiento-lagunas.csv)
+incluye E-01 derivado, las nueve mediciones directas y sus dependencias.
+
 ## Condición y relación con el caso
 
 **Revisión de entrada, 2026-10-13:** se conservan seis familias y diez
@@ -113,6 +133,23 @@ Los costes comunes que se excluyan por no diferenciar ubicaciones se deben
 identificar y justificar antes de calcular, conservando los costes territoriales
 que sí cambian. La cobertura de personas se debe definir por perfiles y turnos,
 sin elegir retrospectivamente denominadores favorables.
+
+## Reglas de periodo y denominador preparadas en la reanudación
+
+Estas propuestas concretan qué datos pediría la medición vigente; no fijan
+valores territoriales ni cambian la definición de los indicadores.
+
+| Indicador | Propuesta de aplicación | Condición que impide calcular ahora |
+|---|---|---|
+| E-02 | T0 común: fecha de fijación del mismo paquete BASE y comienzo supuesto de los procedimientos de adquisición/conexión. T1 por espacio: concurrencia de posesión exigible y servicios necesarios disponibles en puntos/umbrales definidos. Las tramitaciones paralelas no se suman. | Faltan necesidades y cronogramas documentados de propietario/suministradores. Conservar la frontera de terreno/nave y conexiones del indicador; no sustituirla silenciosamente por apertura productiva ni incluir una penalización monetaria del mismo retraso. |
+| I-02 | Ventana candidata 2021–2025, cinco años completos, solo si hay registros íntegros comparables en los seis espacios; en otro caso, intersección común explícita o ND. Horas únicas de episodios divididas por años de exposición. | Faltan bitácoras, puntos/servicios, umbrales y periodos de cobertura. No se presume necesidad de cada servicio durante 24/7 todo el año. Hay que identificar su calendario necesario y pertinencia de cada episodio; simultaneidad se cuenta una vez. |
+| P-01 | Aplicación literal: denominador de pares distintos perfil×turno requeridos; numerador de pares cuya necesidad completa puede cubrirse con evidencia territorial comparable. | No hay perfiles y cantidades por turno, frontera de captación ni evidencia de disponibilidad. Una falta de fuente sigue ND; no se pesa por plantilla, lo que cambiaría la definición vigente. |
+| P-02 | Minutos al programa oficial pertinente ponderados por plazas/personas que el caso necesita por programa en un mismo ciclo formativo. | Faltan programas y necesidades cuantificadas, oferta vigente y regla común de rutas/horarios. No omitir una necesidad sin oferta ni ponderar por matrícula regional. |
+
+Periodo de I-02, hito común y necesidades deben revisarse antes de aplicarlos;
+la evidencia territorial no permite aún esa aplicación. Las propuestas no
+aprueban un cambio de alcance ni un indicador nuevo. No requieren escoger
+denominadores a partir de los parques con datos más favorables.
 
 ## Anclas candidatas para revisión
 

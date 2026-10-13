@@ -1,0 +1,165 @@
+[
+  {
+    "archivo": "data/cad/Culata.step",
+    "sha256": "c8c8e7d12add3f6806c8c93382f3358a73144ba7e21205482dfe0321d89757c0",
+    "nombre": "Culata",
+    "label": 2,
+    "lectura": "IFSelect_RetDone",
+    "transfer": true,
+    "unidad_geometria": "mm",
+    "metodo_validacion": "BRepCheck_Analyzer GeomControls=True IsExact=False",
+    "validacion_estandar": false,
+    "bbox_mm": [
+      -611.418878305483,
+      -125.0000001,
+      -1.0000000355271367e-07,
+      -44.51887820548327,
+      145.0000001,
+      80.5591462724272
+    ],
+    "dimensiones_mm": [
+      566.9000000999997,
+      270.0000002,
+      80.55914637242721
+    ],
+    "volumen_bruto_integracion_mm3": 5237162.149591258,
+    "subshapes": {
+      "vertice": 1529,
+      "arista": 2345,
+      "alambre": 946,
+      "cara": 789,
+      "shell": 1,
+      "solido": 1
+    },
+    "errores": [
+      {
+        "tipo": "cara",
+        "indice_explorador": 755,
+        "valid": false,
+        "detalle": {
+          "IntersectWires": "BRepCheck_Status.BRepCheck_NoError",
+          "ClassifyWires": "BRepCheck_Status.BRepCheck_NoError",
+          "OrientationOfWires": "BRepCheck_Status.BRepCheck_NoError",
+          "IsUnorientable": false,
+          "superficie": "GeomAbs_SurfaceType.GeomAbs_Cone",
+          "tolerancia_cara_mm": 1e-07,
+          "bbox_cara_mm": [
+            -303.94807602816434,
+            -41.0291977226813,
+            3.4175330275294,
+            -221.8896805828017,
+            41.0291977226813,
+            3.4175330275294
+          ],
+          "alambres_en_cara": [
+            {
+              "Closed2d": "BRepCheck_Status.BRepCheck_NotClosed",
+              "Orientation": "BRepCheck_Status.BRepCheck_NoError",
+              "SelfIntersect": "BRepCheck_Status.BRepCheck_NoError"
+            }
+          ],
+          "aristas_muestreo": [
+            {
+              "tolerancia_mm": 1e-07,
+              "same_parameter": true,
+              "degenerada": false,
+              "max_error_muestreo_101_mm": 1.2029818496668793e-13
+            }
+          ]
+        }
+      },
+      {
+        "tipo": "cara",
+        "indice_explorador": 762,
+        "valid": false,
+        "detalle": {
+          "IntersectWires": "BRepCheck_Status.BRepCheck_NoError",
+          "ClassifyWires": "BRepCheck_Status.BRepCheck_NoError",
+          "OrientationOfWires": "BRepCheck_Status.BRepCheck_NoError",
+          "IsUnorientable": false,
+          "superficie": "GeomAbs_SurfaceType.GeomAbs_Cone",
+          "tolerancia_cara_mm": 1e-07,
+          "bbox_cara_mm": [
+            -531.9480760281643,
+            -41.0291977226813,
+            3.4175330275294,
+            -449.8896805828017,
+            41.0291977226813,
+            3.4175330275294
+          ],
+          "alambres_en_cara": [
+            {
+              "Closed2d": "BRepCheck_Status.BRepCheck_NotClosed",
+              "Orientation": "BRepCheck_Status.BRepCheck_NoError",
+              "SelfIntersect": "BRepCheck_Status.BRepCheck_NoError"
+            }
+          ],
+          "aristas_muestreo": [
+            {
+              "tolerancia_mm": 1e-07,
+              "same_parameter": true,
+              "degenerada": false,
+              "max_error_muestreo_101_mm": 1.5545152334292275e-13
+            }
+          ]
+        }
+      },
+      {
+        "tipo": "shell",
+        "indice_explorador": 1,
+        "valid": false,
+        "detalle": {
+          "Closed": "BRepCheck_Status.BRepCheck_NoError",
+          "Orientation": "BRepCheck_Status.BRepCheck_NoError",
+          "IsUnorientable": false
+        }
+      },
+      {
+        "tipo": "solido",
+        "indice_explorador": 1,
+        "valid": false,
+        "detalle": {}
+      }
+    ],
+    "recuento_errores": {
+      "cara": 2,
+      "shell": 1,
+      "solido": 1
+    }
+  },
+  {
+    "archivo": "data/cad/Ciguenal.step",
+    "sha256": "2bb67adc1265fb585e02bb4009f5fc1c2188bff1022a589fa2304e6762b8b2b1",
+    "nombre": "Ciguenal v1",
+    "label": 1,
+    "lectura": "IFSelect_RetDone",
+    "transfer": true,
+    "unidad_geometria": "mm",
+    "metodo_validacion": "BRepCheck_Analyzer GeomControls=True IsExact=False",
+    "validacion_estandar": true,
+    "bbox_mm": [
+      -656.7,
+      -76.0,
+      -80.0000001,
+      70.0,
+      76.0,
+      80.0
+    ],
+    "dimensiones_mm": [
+      726.7,
+      152.0,
+      160.0000001
+    ],
+    "volumen_bruto_integracion_mm3": 3549812.722057629,
+    "subshapes": {
+      "vertice": 283,
+      "arista": 424,
+      "alambre": 237,
+      "cara": 176,
+      "shell": 1,
+      "solido": 1
+    },
+    "errores": [],
+    "recuento_errores": {}
+  }
+]

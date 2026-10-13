@@ -1,0 +1,431 @@
+{
+  "anio": 2025,
+  "cadencias": [
+    {
+      "espacio_id": "ESP-CYL-01",
+      "municipio_posible": "Magaz de Pisuerga",
+      "municipio_atribuido": true,
+      "estado_fuente_local": "resolucion_laboral_leida",
+      "escenario_calendario": "BASE",
+      "piezas_buenas_objetivo_anuales_por_familia": 240000,
+      "horas_nominales": 5664,
+      "segundos_entre_piezas_buenas_objetivo": 84.96
+    },
+    {
+      "espacio_id": "ESP-CYL-01",
+      "municipio_posible": "Magaz de Pisuerga",
+      "municipio_atribuido": true,
+      "estado_fuente_local": "resolucion_laboral_leida",
+      "escenario_calendario": "BASE",
+      "piezas_buenas_objetivo_anuales_por_familia": 300000,
+      "horas_nominales": 5664,
+      "segundos_entre_piezas_buenas_objetivo": 67.968
+    },
+    {
+      "espacio_id": "ESP-CYL-01",
+      "municipio_posible": "Magaz de Pisuerga",
+      "municipio_atribuido": true,
+      "estado_fuente_local": "resolucion_laboral_leida",
+      "escenario_calendario": "BASE",
+      "piezas_buenas_objetivo_anuales_por_familia": 360000,
+      "horas_nominales": 5664,
+      "segundos_entre_piezas_buenas_objetivo": 56.64
+    },
+    {
+      "espacio_id": "ESP-CYL-01",
+      "municipio_posible": "Magaz de Pisuerga",
+      "municipio_atribuido": true,
+      "estado_fuente_local": "resolucion_laboral_leida",
+      "escenario_calendario": "AGOSTO_COMPLETO",
+      "piezas_buenas_objetivo_anuales_por_familia": 240000,
+      "horas_nominales": 5520,
+      "segundos_entre_piezas_buenas_objetivo": 82.8
+    },
+    {
+      "espacio_id": "ESP-CYL-01",
+      "municipio_posible": "Magaz de Pisuerga",
+      "municipio_atribuido": true,
+      "estado_fuente_local": "resolucion_laboral_leida",
+      "escenario_calendario": "AGOSTO_COMPLETO",
+      "piezas_buenas_objetivo_anuales_por_familia": 300000,
+      "horas_nominales": 5520,
+      "segundos_entre_piezas_buenas_objetivo": 66.24
+    },
+    {
+      "espacio_id": "ESP-CYL-01",
+      "municipio_posible": "Magaz de Pisuerga",
+      "municipio_atribuido": true,
+      "estado_fuente_local": "resolucion_laboral_leida",
+      "escenario_calendario": "AGOSTO_COMPLETO",
+      "piezas_buenas_objetivo_anuales_por_familia": 360000,
+      "horas_nominales": 5520,
+      "segundos_entre_piezas_buenas_objetivo": 55.2
+    },
+    {
+      "espacio_id": "ESP-CYL-02",
+      "municipio_posible": "Miranda de Ebro",
+      "municipio_atribuido": true,
+      "estado_fuente_local": "provisional",
+      "escenario_calendario": "BASE",
+      "piezas_buenas_objetivo_anuales_por_familia": 240000,
+      "horas_nominales": 5640,
+      "segundos_entre_piezas_buenas_objetivo": 84.6
+    },
+    {
+      "espacio_id": "ESP-CYL-02",
+      "municipio_posible": "Miranda de Ebro",
+      "municipio_atribuido": true,
+      "estado_fuente_local": "provisional",
+      "escenario_calendario": "BASE",
+      "piezas_buenas_objetivo_anuales_por_familia": 300000,
+      "horas_nominales": 5640,
+      "segundos_entre_piezas_buenas_objetivo": 67.68
+    },
+    {
+      "espacio_id": "ESP-CYL-02",
+      "municipio_posible": "Miranda de Ebro",
+      "municipio_atribuido": true,
+      "estado_fuente_local": "provisional",
+      "escenario_calendario": "BASE",
+      "piezas_buenas_objetivo_anuales_por_familia": 360000,
+      "horas_nominales": 5640,
+      "segundos_entre_piezas_buenas_objetivo": 56.4
+    },
+    {
+      "espacio_id": "ESP-CYL-02",
+      "municipio_posible": "Miranda de Ebro",
+      "municipio_atribuido": true,
+      "estado_fuente_local": "provisional",
+      "escenario_calendario": "AGOSTO_COMPLETO",
+      "piezas_buenas_objetivo_anuales_por_familia": 240000,
+      "horas_nominales": 5496,
+      "segundos_entre_piezas_buenas_objetivo": 82.44
+    },
+    {
+      "espacio_id": "ESP-CYL-02",
+      "municipio_posible": "Miranda de Ebro",
+      "municipio_atribuido": true,
+      "estado_fuente_local": "provisional",
+      "escenario_calendario": "AGOSTO_COMPLETO",
+      "piezas_buenas_objetivo_anuales_por_familia": 300000,
+      "horas_nominales": 5496,
+      "segundos_entre_piezas_buenas_objetivo": 65.952
+    },
+    {
+      "espacio_id": "ESP-CYL-02",
+      "municipio_posible": "Miranda de Ebro",
+      "municipio_atribuido": true,
+      "estado_fuente_local": "provisional",
+      "escenario_calendario": "AGOSTO_COMPLETO",
+      "piezas_buenas_objetivo_anuales_por_familia": 360000,
+      "horas_nominales": 5496,
+      "segundos_entre_piezas_buenas_objetivo": 54.96
+    },
+    {
+      "espacio_id": "ESP-ARA-01",
+      "municipio_posible": "Teruel",
+      "municipio_atribuido": true,
+      "estado_fuente_local": "resolucion_laboral_leida",
+      "escenario_calendario": "BASE",
+      "piezas_buenas_objetivo_anuales_por_familia": 240000,
+      "horas_nominales": 5640,
+      "segundos_entre_piezas_buenas_objetivo": 84.6
+    },
+    {
+      "espacio_id": "ESP-ARA-01",
+      "municipio_posible": "Teruel",
+      "municipio_atribuido": true,
+      "estado_fuente_local": "resolucion_laboral_leida",
+      "escenario_calendario": "BASE",
+      "piezas_buenas_objetivo_anuales_por_familia": 300000,
+      "horas_nominales": 5640,
+      "segundos_entre_piezas_buenas_objetivo": 67.68
+    },
+    {
+      "espacio_id": "ESP-ARA-01",
+      "municipio_posible": "Teruel",
+      "municipio_atribuido": true,
+      "estado_fuente_local": "resolucion_laboral_leida",
+      "escenario_calendario": "BASE",
+      "piezas_buenas_objetivo_anuales_por_familia": 360000,
+      "horas_nominales": 5640,
+      "segundos_entre_piezas_buenas_objetivo": 56.4
+    },
+    {
+      "espacio_id": "ESP-ARA-01",
+      "municipio_posible": "Teruel",
+      "municipio_atribuido": true,
+      "estado_fuente_local": "resolucion_laboral_leida",
+      "escenario_calendario": "AGOSTO_COMPLETO",
+      "piezas_buenas_objetivo_anuales_por_familia": 240000,
+      "horas_nominales": 5496,
+      "segundos_entre_piezas_buenas_objetivo": 82.44
+    },
+    {
+      "espacio_id": "ESP-ARA-01",
+      "municipio_posible": "Teruel",
+      "municipio_atribuido": true,
+      "estado_fuente_local": "resolucion_laboral_leida",
+      "escenario_calendario": "AGOSTO_COMPLETO",
+      "piezas_buenas_objetivo_anuales_por_familia": 300000,
+      "horas_nominales": 5496,
+      "segundos_entre_piezas_buenas_objetivo": 65.952
+    },
+    {
+      "espacio_id": "ESP-ARA-01",
+      "municipio_posible": "Teruel",
+      "municipio_atribuido": true,
+      "estado_fuente_local": "resolucion_laboral_leida",
+      "escenario_calendario": "AGOSTO_COMPLETO",
+      "piezas_buenas_objetivo_anuales_por_familia": 360000,
+      "horas_nominales": 5496,
+      "segundos_entre_piezas_buenas_objetivo": 54.96
+    },
+    {
+      "espacio_id": "ESP-ARA-02",
+      "municipio_posible": "Zaragoza",
+      "municipio_atribuido": true,
+      "estado_fuente_local": "provisional",
+      "escenario_calendario": "BASE",
+      "piezas_buenas_objetivo_anuales_por_familia": 240000,
+      "horas_nominales": 5640,
+      "segundos_entre_piezas_buenas_objetivo": 84.6
+    },
+    {
+      "espacio_id": "ESP-ARA-02",
+      "municipio_posible": "Zaragoza",
+      "municipio_atribuido": true,
+      "estado_fuente_local": "provisional",
+      "escenario_calendario": "BASE",
+      "piezas_buenas_objetivo_anuales_por_familia": 300000,
+      "horas_nominales": 5640,
+      "segundos_entre_piezas_buenas_objetivo": 67.68
+    },
+    {
+      "espacio_id": "ESP-ARA-02",
+      "municipio_posible": "Zaragoza",
+      "municipio_atribuido": true,
+      "estado_fuente_local": "provisional",
+      "escenario_calendario": "BASE",
+      "piezas_buenas_objetivo_anuales_por_familia": 360000,
+      "horas_nominales": 5640,
+      "segundos_entre_piezas_buenas_objetivo": 56.4
+    },
+    {
+      "espacio_id": "ESP-ARA-02",
+      "municipio_posible": "Zaragoza",
+      "municipio_atribuido": true,
+      "estado_fuente_local": "provisional",
+      "escenario_calendario": "AGOSTO_COMPLETO",
+      "piezas_buenas_objetivo_anuales_por_familia": 240000,
+      "horas_nominales": 5496,
+      "segundos_entre_piezas_buenas_objetivo": 82.44
+    },
+    {
+      "espacio_id": "ESP-ARA-02",
+      "municipio_posible": "Zaragoza",
+      "municipio_atribuido": true,
+      "estado_fuente_local": "provisional",
+      "escenario_calendario": "AGOSTO_COMPLETO",
+      "piezas_buenas_objetivo_anuales_por_familia": 300000,
+      "horas_nominales": 5496,
+      "segundos_entre_piezas_buenas_objetivo": 65.952
+    },
+    {
+      "espacio_id": "ESP-ARA-02",
+      "municipio_posible": "Zaragoza",
+      "municipio_atribuido": true,
+      "estado_fuente_local": "provisional",
+      "escenario_calendario": "AGOSTO_COMPLETO",
+      "piezas_buenas_objetivo_anuales_por_familia": 360000,
+      "horas_nominales": 5496,
+      "segundos_entre_piezas_buenas_objetivo": 54.96
+    },
+    {
+      "espacio_id": "ESP-GAL-01",
+      "municipio_posible": "Salvaterra de Miño",
+      "municipio_atribuido": false,
+      "estado_fuente_local": "resolucion_laboral_leida",
+      "escenario_calendario": "BASE",
+      "piezas_buenas_objetivo_anuales_por_familia": 240000,
+      "horas_nominales": 5664,
+      "segundos_entre_piezas_buenas_objetivo": 84.96
+    },
+    {
+      "espacio_id": "ESP-GAL-01",
+      "municipio_posible": "Salvaterra de Miño",
+      "municipio_atribuido": false,
+      "estado_fuente_local": "resolucion_laboral_leida",
+      "escenario_calendario": "BASE",
+      "piezas_buenas_objetivo_anuales_por_familia": 300000,
+      "horas_nominales": 5664,
+      "segundos_entre_piezas_buenas_objetivo": 67.968
+    },
+    {
+      "espacio_id": "ESP-GAL-01",
+      "municipio_posible": "Salvaterra de Miño",
+      "municipio_atribuido": false,
+      "estado_fuente_local": "resolucion_laboral_leida",
+      "escenario_calendario": "BASE",
+      "piezas_buenas_objetivo_anuales_por_familia": 360000,
+      "horas_nominales": 5664,
+      "segundos_entre_piezas_buenas_objetivo": 56.64
+    },
+    {
+      "espacio_id": "ESP-GAL-01",
+      "municipio_posible": "Salvaterra de Miño",
+      "municipio_atribuido": false,
+      "estado_fuente_local": "resolucion_laboral_leida",
+      "escenario_calendario": "AGOSTO_COMPLETO",
+      "piezas_buenas_objetivo_anuales_por_familia": 240000,
+      "horas_nominales": 5520,
+      "segundos_entre_piezas_buenas_objetivo": 82.8
+    },
+    {
+      "espacio_id": "ESP-GAL-01",
+      "municipio_posible": "Salvaterra de Miño",
+      "municipio_atribuido": false,
+      "estado_fuente_local": "resolucion_laboral_leida",
+      "escenario_calendario": "AGOSTO_COMPLETO",
+      "piezas_buenas_objetivo_anuales_por_familia": 300000,
+      "horas_nominales": 5520,
+      "segundos_entre_piezas_buenas_objetivo": 66.24
+    },
+    {
+      "espacio_id": "ESP-GAL-01",
+      "municipio_posible": "Salvaterra de Miño",
+      "municipio_atribuido": false,
+      "estado_fuente_local": "resolucion_laboral_leida",
+      "escenario_calendario": "AGOSTO_COMPLETO",
+      "piezas_buenas_objetivo_anuales_por_familia": 360000,
+      "horas_nominales": 5520,
+      "segundos_entre_piezas_buenas_objetivo": 55.2
+    },
+    {
+      "espacio_id": "ESP-GAL-01",
+      "municipio_posible": "As Neves",
+      "municipio_atribuido": false,
+      "estado_fuente_local": "resolucion_laboral_leida",
+      "escenario_calendario": "BASE",
+      "piezas_buenas_objetivo_anuales_por_familia": 240000,
+      "horas_nominales": 5688,
+      "segundos_entre_piezas_buenas_objetivo": 85.32
+    },
+    {
+      "espacio_id": "ESP-GAL-01",
+      "municipio_posible": "As Neves",
+      "municipio_atribuido": false,
+      "estado_fuente_local": "resolucion_laboral_leida",
+      "escenario_calendario": "BASE",
+      "piezas_buenas_objetivo_anuales_por_familia": 300000,
+      "horas_nominales": 5688,
+      "segundos_entre_piezas_buenas_objetivo": 68.256
+    },
+    {
+      "espacio_id": "ESP-GAL-01",
+      "municipio_posible": "As Neves",
+      "municipio_atribuido": false,
+      "estado_fuente_local": "resolucion_laboral_leida",
+      "escenario_calendario": "BASE",
+      "piezas_buenas_objetivo_anuales_por_familia": 360000,
+      "horas_nominales": 5688,
+      "segundos_entre_piezas_buenas_objetivo": 56.88
+    },
+    {
+      "espacio_id": "ESP-GAL-01",
+      "municipio_posible": "As Neves",
+      "municipio_atribuido": false,
+      "estado_fuente_local": "resolucion_laboral_leida",
+      "escenario_calendario": "AGOSTO_COMPLETO",
+      "piezas_buenas_objetivo_anuales_por_familia": 240000,
+      "horas_nominales": 5544,
+      "segundos_entre_piezas_buenas_objetivo": 83.16
+    },
+    {
+      "espacio_id": "ESP-GAL-01",
+      "municipio_posible": "As Neves",
+      "municipio_atribuido": false,
+      "estado_fuente_local": "resolucion_laboral_leida",
+      "escenario_calendario": "AGOSTO_COMPLETO",
+      "piezas_buenas_objetivo_anuales_por_familia": 300000,
+      "horas_nominales": 5544,
+      "segundos_entre_piezas_buenas_objetivo": 66.528
+    },
+    {
+      "espacio_id": "ESP-GAL-01",
+      "municipio_posible": "As Neves",
+      "municipio_atribuido": false,
+      "estado_fuente_local": "resolucion_laboral_leida",
+      "escenario_calendario": "AGOSTO_COMPLETO",
+      "piezas_buenas_objetivo_anuales_por_familia": 360000,
+      "horas_nominales": 5544,
+      "segundos_entre_piezas_buenas_objetivo": 55.44
+    },
+    {
+      "espacio_id": "ESP-GAL-02",
+      "municipio_posible": "Vigo",
+      "municipio_atribuido": true,
+      "estado_fuente_local": "resolucion_laboral_leida",
+      "escenario_calendario": "BASE",
+      "piezas_buenas_objetivo_anuales_por_familia": 240000,
+      "horas_nominales": 5664,
+      "segundos_entre_piezas_buenas_objetivo": 84.96
+    },
+    {
+      "espacio_id": "ESP-GAL-02",
+      "municipio_posible": "Vigo",
+      "municipio_atribuido": true,
+      "estado_fuente_local": "resolucion_laboral_leida",
+      "escenario_calendario": "BASE",
+      "piezas_buenas_objetivo_anuales_por_familia": 300000,
+      "horas_nominales": 5664,
+      "segundos_entre_piezas_buenas_objetivo": 67.968
+    },
+    {
+      "espacio_id": "ESP-GAL-02",
+      "municipio_posible": "Vigo",
+      "municipio_atribuido": true,
+      "estado_fuente_local": "resolucion_laboral_leida",
+      "escenario_calendario": "BASE",
+      "piezas_buenas_objetivo_anuales_por_familia": 360000,
+      "horas_nominales": 5664,
+      "segundos_entre_piezas_buenas_objetivo": 56.64
+    },
+    {
+      "espacio_id": "ESP-GAL-02",
+      "municipio_posible": "Vigo",
+      "municipio_atribuido": true,
+      "estado_fuente_local": "resolucion_laboral_leida",
+      "escenario_calendario": "AGOSTO_COMPLETO",
+      "piezas_buenas_objetivo_anuales_por_familia": 240000,
+      "horas_nominales": 5520,
+      "segundos_entre_piezas_buenas_objetivo": 82.8
+    },
+    {
+      "espacio_id": "ESP-GAL-02",
+      "municipio_posible": "Vigo",
+      "municipio_atribuido": true,
+      "estado_fuente_local": "resolucion_laboral_leida",
+      "escenario_calendario": "AGOSTO_COMPLETO",
+      "piezas_buenas_objetivo_anuales_por_familia": 300000,
+      "horas_nominales": 5520,
+      "segundos_entre_piezas_buenas_objetivo": 66.24
+    },
+    {
+      "espacio_id": "ESP-GAL-02",
+      "municipio_posible": "Vigo",
+      "municipio_atribuido": true,
+      "estado_fuente_local": "resolucion_laboral_leida",
+      "escenario_calendario": "AGOSTO_COMPLETO",
+      "piezas_buenas_objetivo_anuales_por_familia": 360000,
+      "horas_nominales": 5520,
+      "segundos_entre_piezas_buenas_objetivo": 55.2
+    }
+  ],
+  "limite": "Objetivo medio de salida por familia en la ventana nominal. No es ciclo de una estación ni acredita capacidad, cobertura, disponibilidad, calidad, pérdidas o número de recursos.",
+  "trazabilidad": {
+    "entrada": "results/emplazamiento/2026-10-13-recogida-continuacion/calendarios.json",
+    "sha256_entrada": "7b541673f3845a09b5054c0022eef38e07e92c48ebe22fb90671c8ad17a6cdbb",
+    "sha256_codigo": "4c77563ddf677d850b87c8d96614df68cd337860e45a2dd55371d3e45975e8ce"
+  }
+}
