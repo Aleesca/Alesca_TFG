@@ -1,0 +1,118 @@
+"""Mide un cuerpo STEP identificado sin modificar el archivo ni inferir material."""
+import argparse
+import hashlib
+import importlib.metadata
+import json
+from pathlib import Path
+
+from OCP.Bnd import Bnd_Box
+from OCP.BRepBndLib import BRepBndLib
+from OCP.BRepCheck import BRepCheck_Analyzer
+from OCP.BRepGProp import BRepGProp
+from OCP.collections import Sequence_TCollection_AsciiString, Sequence_TDF_Label
+from OCP.GProp import GProp_GProps
+from OCP.IFSelect import IFSelect_RetDone
+from OCP.STEPCAFControl import STEPCAFControl_Reader
+from OCP.TCollection import TCollection_ExtendedString
+from OCP.TDataStd import TDataStd_Name
+from OCP.TDocStd import TDocStd_Document
+from OCP.TopAbs import TopAbs_SOLID
+from OCP.TopExp import TopExp_Explorer
+from OCP.XCAFDoc import XCAFDoc_DocumentTool, XCAFDoc_ShapeTool
+
+
+def nombre_etiqueta(etiqueta):
+    atributo = TDataStd_Name()
+    if etiqueta.FindAttribute(TDataStd_Name.GetID_s(), atributo):
+        return atributo.Get().ToExtString()
+    return ''
+
+
+def medir(entrada, producto):
+    lector = STEPCAFControl_Reader()
+    documento = TDocStd_Document(TCollection_ExtendedString('MDTV-XCAF'))
+    if lector.ReadFile(str(entrada)) != IFSelect_RetDone:
+        raise ValueError('No se pudo leer el STEP')
+    longitudes, angulos, solidos = (Sequence_TCollection_AsciiString() for _ in range(3))
+    lector.Reader().FileUnits(longitudes, angulos, solidos)
+    unidades_fuente = [longitudes.Value(i).ToCString() for i in range(1, longitudes.Length() + 1)]
+    lector.ChangeReader().SetSystemLengthUnit(1.0)
+    if not lector.Transfer(documento):
+        raise ValueError('No se pudo importar la geometría')
+    herramienta = XCAFDoc_DocumentTool.ShapeTool_s(documento.Main())
+    etiquetas = Sequence_TDF_Label()
+    herramienta.GetShapes(etiquetas)
+    nombres = [nombre_etiqueta(etiquetas.Value(i)) for i in range(1, etiquetas.Length() + 1)]
+    elegidas = [etiquetas.Value(i) for i in range(1, etiquetas.Length() + 1)
+               if nombre_etiqueta(etiquetas.Value(i)) == producto]
+    if len(elegidas) != 1:
+        raise ValueError(f'El nombre debe identificar un único cuerpo: {producto}; disponibles: {nombres}')
+    etiqueta = elegidas[0]
+    if herramienta.IsAssembly_s(etiqueta):
+        raise ValueError('Se ha seleccionado un ensamblaje; se requiere un cuerpo')
+    geometria = XCAFDoc_ShapeTool.GetShape_s(etiqueta)
+    if geometria.IsNull():
+        raise ValueError('Cuerpo sin geometría')
+    explorador = TopExp_Explorer(geometria, TopAbs_SOLID)
+    cantidad = 0
+    while explorador.More():
+        cantidad += 1
+        explorador.Next()
+    if cantidad != 1:
+        raise ValueError('El producto seleccionado no contiene exactamente un sólido')
+    valida_estandar = BRepCheck_Analyzer(geometria).IsValid()
+    valida_exacta = BRepCheck_Analyzer(geometria, True, False, True).IsValid()
+    valida = valida_estandar and valida_exacta
+    caja = Bnd_Box()
+    BRepBndLib.AddOptimal_s(geometria, caja, False, False)
+    minimo, maximo = caja.CornerMin(), caja.CornerMax()
+    extremos = {'minimo': [minimo.X(), minimo.Y(), minimo.Z()],
+                'maximo': [maximo.X(), maximo.Y(), maximo.Z()]}
+    propiedades = GProp_GProps()
+    BRepGProp.VolumeProperties_s(geometria, propiedades, True, True, False)
+    volumen = propiedades.Mass()
+    if valida and volumen <= 0:
+        raise ValueError('Sólido válido sin volumen positivo')
+    return {
+        'producto_seleccionado': producto, 'productos_importados': nombres,
+        'unidades_fuente': unidades_fuente, 'unidad_medicion': 'mm',
+        'numero_solidos_seleccionados': cantidad, 'validez_brep': valida,
+        'validez_brep_estandar': valida_estandar, 'validez_brep_exacta': valida_exacta,
+        'extremos_ejes_del_producto_mm': extremos,
+        'envolvente_ejes_del_producto_mm': [alto - bajo for alto, bajo
+                                          in zip(extremos['maximo'], extremos['minimo'])],
+        'volumen_mm3': volumen if valida else None,
+        'volumen_diagnostico_mm3': volumen,
+        'masa_kg': None,
+        'metodo': 'XCAF por nombre; normalización a mm; BRepBndLib.AddOptimal sin triangulación; BRepGProp.VolumeProperties de sólido cerrado sin triangulación; BRepCheck_Analyzer estándar y con GeomControls/IsExact activados.',
+        'limite': 'Envolvente alineada a los ejes de la definición importada, no orientación óptima ni bruto de fabricación. Una importación válida no verifica datums, tolerancias ni aptitud funcional. La masa requiere material/densidad aprobados; un BREP inválido no aporta volumen válido para masa.',
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('entrada', type=Path)
+    parser.add_argument('--producto', required=True)
+    parser.add_argument('--salida', required=True, type=Path)
+    argumentos = parser.parse_args()
+    if argumentos.salida.exists():
+        raise FileExistsError('La salida existente se conserva; elija otra ruta')
+    huella = hashlib.sha256(argumentos.entrada.read_bytes()).hexdigest()
+    resultado = medir(argumentos.entrada, argumentos.producto)
+    if hashlib.sha256(argumentos.entrada.read_bytes()).hexdigest() != huella:
+        raise RuntimeError('STEP alterado durante la lectura')
+    resultado['trazabilidad'] = {
+        'entrada': argumentos.entrada.as_posix(), 'sha256_entrada': huella,
+        'sha256_codigo': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+        'sha256_uv_lock': hashlib.sha256(Path('uv.lock').read_bytes()).hexdigest(),
+        'lector': importlib.metadata.version('cadquery-ocp-novtk'),
+    }
+    argumentos.salida.parent.mkdir(parents=True, exist_ok=True)
+    argumentos.salida.write_text(json.dumps(resultado, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    print(json.dumps({clave: resultado[clave] for clave in
+        ('producto_seleccionado', 'validez_brep_estandar', 'validez_brep_exacta', 'envolvente_ejes_del_producto_mm', 'volumen_mm3', 'masa_kg')},
+        ensure_ascii=False, indent=2))
+
+
+if __name__ == '__main__':
+    main()
