@@ -333,18 +333,6 @@ nlm skill uninstall <tool>
 
 Verb-first aliases include `nlm update skill`, `nlm list skills`, and `nlm install skill`.
 
-### 12. Output Formats
-
-Most list commands support multiple formats:
-
-| Flag | Description |
-|------|-------------|
-| none | Rich table, human-readable |
-| `--json` | JSON output for parsing |
-| `--quiet` | IDs only for piping |
-| `--title` | `ID: Title` format |
-| `--url` | `ID: URL` format for sources |
-| `--full` | All columns or details |
 
 ### 13. Batch Operations
 
