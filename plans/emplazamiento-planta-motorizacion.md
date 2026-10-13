@@ -427,3 +427,232 @@ prescindir de ella si el coste de integración supera el ahorro.
 - [Criterio inicial de modelado y evaluación](../docs/criterio-inicial-modelado-evaluacion.md)
 - [Registro de fuentes de la memoria](../TFG_Memoria/docs/plan_fuentes.md)
 - [Seguimiento de la investigación industrial ya realizada](ejecucion/investigacion-emplazamiento-plantas-motores.md)
+
+## Revisión de planificación: predimensionado y selección del emplazamiento (2026-10-13)
+
+Esta revisión incremental define la siguiente etapa del trabajo y prevalece para
+ella sobre las decisiones provisionales incompatibles de las secciones
+anteriores. Las etapas y ejecuciones anteriores se conservan como antecedentes.
+Esta revisión queda guardada en planificación; **no autoriza por sí sola la
+implementación**. Antes de ejecutarla, el usuario deberá emitir una nueva orden
+de implementación. Su seguimiento y la huella del plan se registran en
+[`ejecucion/emplazamiento-planta-motorizacion.md`](ejecucion/emplazamiento-planta-motorizacion.md).
+
+### Objetivo y decisiones confirmadas
+
+Seleccionar y justificar un emplazamiento para una planta dedicada al
+**procesamiento y control de culata y cigüeñal, con sus auxiliares**. Se
+excluyen el montaje y ensayo del motor completo en el emplazamiento objeto de
+esta etapa. La búsqueda incluirá naves existentes en compra o alquiler y
+parcelas para construir, en Castilla y León, Aragón y Galicia. Se buscarán seis
+espacios físicos concretos, dos por región; si no es posible, se buscará
+reemplazo y se documentará el mejor conjunto disponible, con mínimo objetivo
+justificado de cuatro espacios en dos regiones.
+
+La referencia de producción confirmada es **300.000 motores equivalentes al
+año**, es decir, 300.000 culatas y 300.000 cigüeñales anuales. No constituye un
+benchmark sectorial ni una previsión contrastada. El AHP conservará las seis
+familias y diez indicadores acordados; las valoraciones existentes solo
+orientarán la conversación de juicios pareados, sin convertirse directamente
+en matrices AHP.
+
+**El calendario productivo sigue pendiente de decisión aparte:** no se fijan
+días laborables anuales, turnos, horas disponibles por turno, pérdidas,
+horas/año, ritmos por hora ni intervalos entre piezas. No se derivará ningún
+ritmo temporal de la referencia anual hasta que el usuario resuelva ese
+calendario.
+
+El predimensionado servirá para comparar espacios. El diseño detallado de
+máquinas, la distribución interior, los buffers, la estructura de mandos y la
+simulación detallada quedan para fases posteriores.
+
+### Secuencia de trabajo pendiente
+
+1. **Preparar el predimensionado funcional.** Obtener estimaciones centrales y
+   rangos para superficie útil de mecanizado, control, lavado, almacenamiento,
+   mantenimiento, servicios y circulación, distinguiendo edificio, parcela y
+   exteriores. Estimar potencia eléctrica, agua, efluentes y residuos; dejar
+   energía y consumos anuales que dependan del calendario pendientes hasta
+   contar con una base explícita. Estimar perfiles de personal sin elaborar un
+   organigrama y describir volúmenes transportados, vehículos, frecuencias y
+   maniobras. Usar rutas y equipos representativos respaldados por fuentes
+   comparables, sin extrapolar superficies de fábricas integradas mediante
+   ratios por motor ni cerrar un inventario definitivo de máquinas. Diferenciar
+   datos publicados, cálculos y supuestos; justificar rangos y sensibilidad o
+   dejar la magnitud pendiente cuando no haya base suficiente. La búsqueda
+   documental puede avanzar sin calendario; las decisiones dependientes de él
+   se consultarán al usuario.
+2. **Localizar espacios concretos.** Partir de parques y portales ya
+   investigados y ampliar la búsqueda cuando haga falta. Cada ficha recogerá
+   ubicación, identificador del espacio físico, modalidad contractual,
+   disponibilidad y fecha, precio, superficies y geometría, uso industrial,
+   accesos, servicios, posibilidad de ampliación y plazo. La misma nave
+   anunciada para compra y alquiler es un solo espacio físico con dos variantes,
+   no dos alternativas territoriales. Usar Exa para descubrir candidatos y
+   verificar las afirmaciones utilizadas en sus fuentes originales. Distinguir
+   anuncios de oferta frente a evidencia urbanística o de suministros. Limitarse
+   a información pública, sin contactar con terceros.
+3. **Cribar y completar la comparación.** Contrastar los espacios con los
+   rangos del caso y los siete requisitos de admisibilidad existentes: uso,
+   encaje, electricidad, agua, residuos/efluentes, acceso y condicionantes
+   territoriales. Clasificar como *cumple* cuando haya evidencia suficiente
+   para el requisito preliminar, considerando el extremo superior pertinente y
+   encaje geométrico básico; como *incumple* ante incompatibilidad demostrada o
+   capacidad insuficiente incluso para el extremo inferior; y como
+   *inconcluso* ante lagunas críticas o dependencia de supuestos no resueltos.
+   Completar proveedores/clientes hipotéticos, rutas, formación, disponibilidad
+   de perfiles, intermodalidad, seguridad y continuidad. La red logística será
+   común y no se presentará como contratación real. Buscar reemplazos para
+   candidatos con lagunas críticas. Ninguna ventaja compensará incumplir un
+   requisito.
+4. **Completar costes, indicadores y escalas.** Comparar desembolsos iniciales
+   y recurrentes a diez años, en euros constantes de 2026 y sin descuento, con
+   sensibilidad a cinco y quince años. Incluir compra/alquiler,
+   construcción/adecuación, acometidas, fiscalidad, transporte y operación
+   pertinentes. Identificar costes comunes excluidos, evitar duplicidades y
+   conservar como desconocidos los importes sin respaldo. No atribuir valor
+   residual a inmuebles ni ayudas no concedidas al caso BASE. Revisar anclas
+   económicas actuales y fijar escalas solo tras contrastar datos, con anclas
+   independientes del mínimo y máximo del conjunto. Mantener ND sin sustituirlo
+   por cero ni eliminar indicadores automáticamente.
+5. **Revisar entradas, obtener preferencias y calcular.** Presentar al usuario
+   fichas, predimensionado, matriz y escalas antes de fijarlas. Recoger después
+   los 19 juicios AHP guiados con dirección, intensidad y justificación.
+   Calcular pesos, CR, puntuaciones, contribuciones, clasificación y empates.
+   Un CR superior a 0,10 requiere revisar juicios antes de una selección final.
+6. **Examinar sensibilidad.** Variar pesos de familias ±10 % y ±20 %; considerar
+   240.000/300.000/360.000 motores equivalentes/año como escenarios
+   exploratorios; probar rangos de superficie y recursos, redes logísticas
+   española/europea y horizontes económicos. Cada escenario tendrá datos
+   propios y trazables, sin heredar silenciosamente el encaje o coste de BASE.
+
+### Cambios previstos para una implementación futura
+
+La ejecución futura reutilizará el libro y programa existentes, ampliará los
+metadatos de alternativas para separar espacio físico, tipo de activo y
+modalidad contractual, y conservará la lectura de identificadores históricos.
+La cobertura territorial contará espacios físicos distintos; actualizará
+BASE y escenarios y separará datos del parque y del inmueble. Las verificaciones
+deberán cubrir flujos anuales por componente, unidades, admisibilidad con
+rangos y datos ausentes, ausencia de duplicados, cálculos AHP y sensibilidad, y
+reproducción de resultados históricos. Las pruebas pertinentes se ejecutarán
+con uv; cada ejecución conservará entradas, fuentes, configuración y huellas.
+Estos son entregables planificados, no cambios realizados en esta revisión.
+
+### Entregables y aceptación
+
+Los entregables previstos son predimensionado trazable, fichas de espacios,
+matriz revisada, libro actualizado, juicios, resultados y sensibilidad, además
+de la integración metodológica y conclusión en la memoria con compilación y
+revisión de fuentes. El cierre deberá justificar la alternativa elegida y sus
+condiciones pendientes. Si no existen suficientes alternativas admisibles o
+faltan datos críticos, se documentará una conclusión inconclusa, sin forzar un
+ganador. Se conservan la exclusión de geotecnia y el tratamiento mínimo de
+incendios. No se establece presupuesto máximo ni fecha de puesta en marcha.
+
+### Organización propuesta de agentes y consultas
+
+La siguiente distribución es una recomendación para la futura implementación,
+no está activada. GPT-6.1 Sol en esfuerzo `high` coordinará la ejecución,
+integrará evidencia y será responsable de decisiones operativas dentro del
+plan y de los archivos propietarios. GPT-6 Luna en `xhigh` preparará preguntas
+claras sobre decisiones pendientes y revisará que las respuestas se registren
+sin responder por el usuario ni inventar preferencias. Cuando haga falta
+investigación web, GPT-6 Luna en `high` localizará evidencia con Exa y fuentes
+originales, informando fuente, fecha, ámbito, unidades y límites. Los modelos y
+esfuerzos se contrastaron con la [documentación oficial de GPT-6.1
+Sol](https://developers.openai.com/api/docs/models/gpt-6.1-sol) y [GPT-6
+Luna](https://developers.openai.com/api/docs/models/gpt-6-luna).
+
+Durante la ejecución, el coordinador consultará primero el estado vigente y
+distinguirá evidencia investigable de decisiones que correspondan al usuario.
+El apoyo de consultas preparará bloques de una a tres preguntas relevantes,
+con contexto, opciones, recomendación y consecuencias; el coordinador las
+presentará en este chat y conservará las respuestas. Se preguntará, entre otros
+momentos, cuando una estimación dependa del calendario, antes de cerrar escalas
+y alternativas, al recoger juicios AHP y ante una inconsistencia. No se
+repetirán decisiones vigentes ni se interpretará la ausencia de respuesta como
+confirmación. Mientras se espera una respuesta necesaria, solo continuará el
+trabajo independiente autorizado. Los apoyos no editarán simultáneamente los
+archivos propietarios. Las elecciones operativas rutinarias dentro del plan se
+resolverán sin consulta; un hallazgo que cambie alcance, estrategia, secuencia,
+dependencias, entregables o aceptación se registrará y detendrá toda la
+implementación hasta una reapertura explícita de planificación, conforme a
+`AGENTS.md`.
+
+### Límites de esta revisión
+
+Esta revisión guarda la planificación y no inicia su ejecución. No modifica el
+libro, código, resultados, valoraciones del usuario ni memoria académica. Las
+cifras históricas de 50.000/100.000/150.000 motores y sus superficies no se
+trasladan automáticamente al caso revisado. No se fijan escalas definitivas,
+preferencias ni juicios AHP en esta etapa.
+
+## Revisión de planificación: retirada y estructura académica del emplazamiento (2026-10-13)
+
+Esta revisión incremental modifica el alcance de la integración académica
+prevista en las secciones anteriores. Se conserva íntegro el historial de
+planificación y ejecución; las disposiciones anteriores sobre integrar ahora
+metodología, resultados y conclusión en la memoria quedan aplazadas y se
+sustituyen por esta revisión. La evaluación reproducible, sus entradas y sus
+entregables técnicos no cambian.
+
+**Orden recibida:** mensaje del usuario del 2026-10-13: «guarde el plan en
+plans/ sin implementar». Autoriza guardar esta revisión de planificación; no
+autoriza editar la memoria ni ejecutar otras partes del plan. La retirada del
+contenido existente y cualquier incorporación futura requieren sus respectivas
+órdenes de implementación. La retirada se hará antes de incorporar una nueva
+redacción. Esta revisión no cambia la spec propietaria, porque no modifica el
+comportamiento de la herramienta.
+
+### Retirada prevista
+
+En una ejecución autorizada para retirar el borrador:
+
+- Quitar de los módulos compilados los bloques de emplazamiento, sus tablas,
+  ecuaciones y figura. Mantener los encabezados generales y las marcas de
+  pendiente que correspondan al contenido restante.
+- No cambiar la estructura ni las inclusiones de `main.tex`; actuar sobre los
+  módulos que contienen el contenido retirado.
+- Conservar los registros de investigación, fuentes, datos, valoraciones,
+  libro, código y resultados. Mantener `refs.bib`; la bibliografía compilada
+  solo incluirá las referencias que sigan citadas.
+- Actualizar los registros editoriales afectados para señalar que el contenido
+  salió de la memoria compilada y que su incorporación queda pendiente. No
+  reescribir registros de ejecuciones anteriores.
+
+### Estructura para una incorporación posterior
+
+Cuando el usuario ordene expresamente incorporar el emplazamiento, el apartado
+se ubicará en metodología bajo el título «Selección y justificación del
+emplazamiento del caso de estudio» y seguirá estos cuatro bloques:
+
+1. **Planteamiento metodológico de la selección.** Exponer alcance,
+   preselección territorial, admisibilidad, fuentes, ponderación AHP,
+   evaluación mediante indicadores y análisis de sensibilidad. Distinguir el
+   procedimiento de los resultados de aplicarlo.
+2. **Justificación de los quince factores considerados.** Tratar cada factor
+   por separado según el inventario vigente: relevancia, evidencia requerida,
+   tratamiento y relación con los demás. Explicar si corresponde a un
+   requisito, contexto o indicador puntuable, y cómo se evitan duplicidades.
+   Se conservan las seis familias y diez indicadores vigentes; los quince
+   factores no se convierten automáticamente en quince indicadores.
+3. **Análisis de las alternativas preseleccionadas.** Dedicar un subapartado
+   a cada espacio físico, identificado por ubicación y provincia, aplicando
+   una misma pauta: características, fuentes, admisibilidad, datos
+   comparables, ventajas, limitaciones y lagunas. El término «finalista» se
+   reserva para una alternativa cuya admisibilidad esté acreditada.
+4. **Decisión y justificación del emplazamiento.** Presentar comparación,
+   puntuaciones, contribuciones de los criterios, compromisos entre
+   alternativas y sensibilidad. Explicar cómo la decisión configura el caso
+   que después se simulará. Si la evidencia no permite elegir, declarar la
+   selección inconclusa sin forzar un ganador.
+
+### Entregables y aceptación de la retirada
+
+La ejecución de retirada se cerrará cuando el emplazamiento ya no aparezca en
+el contenido compilado, la evidencia y los registros de apoyo permanezcan
+conservados, y la memoria compile sin referencias, citas o etiquetas rotas
+causadas por la retirada. Se revisarán visualmente metodología, resultados,
+índices y bibliografía. La integración futura será una ejecución distinta y
+necesitará una orden expresa del usuario.

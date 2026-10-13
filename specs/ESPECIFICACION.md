@@ -48,11 +48,11 @@ enlazan desde el seguimiento.
 
 ## Catálogo
 
-Última actualización del catálogo: **2026-10-08**.
+Última actualización del catálogo: **2026-10-13**.
 
 | ID | Nombre | Alcance | Estado | Archivo | Última actualización |
 |---|---|---|---|---|---|
-| SPEC-001 | Evaluación reproducible de emplazamientos mediante AHP e indicadores | Libro de entradas, pesos, consistencia, admisibilidad, puntuaciones y sensibilidad; sin simulación productiva. | Vigente | [SPEC-001-evaluacion-emplazamientos-ahp.md](SPEC-001-evaluacion-emplazamientos-ahp.md) | 2026-10-08 |
+| SPEC-001 | Evaluación reproducible de emplazamientos mediante AHP e indicadores | Libro de entradas y evaluación AHP de espacios industriales físicos (naves en compra/alquiler y parcelas), pesos, consistencia, admisibilidad, puntuaciones y sensibilidad; sin simulación productiva. | Vigente | [SPEC-001-evaluacion-emplazamientos-ahp.md](SPEC-001-evaluacion-emplazamientos-ahp.md) | 2026-10-13 |
 
 ## Identificación y estados
 
