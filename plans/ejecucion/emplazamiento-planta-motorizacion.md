@@ -253,3 +253,339 @@ académicos enlazados, sin modificar el plan cerrado.
 igual al inicial. No se han identificado cambios de alcance, estrategia o
 aceptación que exijan reabrir planificación. La evaluación sigue pendiente;
 no se cierra como selección completada. No se han creado commits.
+
+### Incidencia del 2026-10-13: delimitación productiva y nuevas valoraciones
+
+**Entrada del usuario:** mensaje que establece 150.000 unidades anuales como
+hipótesis base, tres turnos y líneas centradas exclusivamente en culata y
+cigüeñal; solicita contrastar el volumen con bibliografía e informes de mercado
+y continuar el flujo automatizado. Aporta
+[`mis_valoraciones.md`](../../data/emplazamiento/mis_valoraciones.md).
+
+**Estado actual:** implementación detenida conforme a la invariante de
+separación de fases, pendiente de aclaración de alcance y autorización explícita
+para reabrir la planificación si se excluyen montaje y ensayo. Se conserva el
+trabajo anterior. La orden de continuar no se utiliza para modificar el plan
+cerrado ni para resolver por inferencia un cambio metodológico.
+
+El [alcance del plan](../emplazamiento-planta-motorizacion.md#alcance-del-caso)
+incluye mecanizado y control de culata/cigüeñal, montaje del motor y ensayo
+final. La [frontera general](../../docs/frontera-de-trabajo.md) también conserva
+montaje y ensayo. Excluir estas actividades cambia requisitos de superficie,
+equipos, auxiliares, energía, agua, plantilla, flujos y costes; los escenarios
+actuales no se pueden trasladar íntegros al nuevo caso. La comparación
+bibliográfica tendrá que distinguir componentes, motores y ámbitos de planta.
+
+El volumen base y los tres turnos son decisiones de entrada recibidas; resta
+aclarar si el volumen significa 150.000 piezas de cada familia o 150.000 piezas
+en total. No se presuponen días/año, horas útiles por turno, reparto entre
+familias ni superficie útil de una nave concreta. Tampoco se presupone acceso
+a informes JATO ni se presenta la hipótesis como estándar del sector.
+
+La inspección aritmética de las valoraciones comprueba 15 filas, intervalo
+0,1942–0,9709 y suma exacta 10,0000, igual al total declarado. Dividir cada
+valoración por la suma produciría pesos directos de suma uno y conservaría sus
+proporciones. El archivo no contiene comparaciones pareadas ni justificaciones
+de esas comparaciones: no permite obtener una CR de juicios independientes ni
+reemplaza automáticamente la jerarquía vigente de seis familias y diez
+indicadores. Si se adopta ponderación directa, habrá que resolver el método y
+la correspondencia de los factores en planificación, evitando duplicar costes
+y convertir requisitos de admisibilidad en ventajas compensables. No se
+generan matrices pareadas a partir de las valoraciones ni se asignan pesos.
+
+**Decisiones pendientes:** confirmar si montaje/ensayo quedan excluidos y
+reabrir expresamente la planificación en ese caso; aclarar la unidad del
+volumen; decidir si el archivo orienta los juicios AHP o se propone cambiar a
+ponderación directa. Tras una revisión del plan se necesitará una nueva orden
+de implementar conforme al gobierno del repositorio.
+
+**Verificaciones:** el estado inicial de Git solo muestra el archivo de
+valoraciones sin seguimiento; se mantiene intacto. No se modifican plan,
+spec, programa, libro, resultados, bibliografía ni memoria. No se ejecuta el
+cálculo territorial ni se inicia una nueva campaña de comparación mientras
+permanezca esta incidencia.
+
+- SHA-256 del plan, igual al registrado al inicio:
+  `3070d5d8b7c2c801f006ebbf858ffedb60f0ccd64d74cb6bf646b8a036d7449c`.
+- SHA-256 del archivo de valoraciones consultado:
+  `63e56870ab0b91a76739d12a8c532c84a2bd7201391a2d7bc06b9afa43d4a01e`.
+
+### Encargo de contraste documental del 2026-10-13
+
+El usuario aclara: «los de 150000 motores [...] habría que mirar en fuentes
+contrastadas a ver si es una cifra razonable», pide Exa y sugiere expresamente
+un subagente con GPT-6 Luna. Para dimensiones, solicita atender a culata y
+cigüeñal. Este mensaje autoriza el contraste documental acotado en el chat;
+se continúa la evidencia existente, sin modificar el plan cerrado.
+
+Se corrige la interpretación de la entrada anterior: **150.000 motores/año
+es una hipótesis por contrastar**, no una cifra sectorial validada ni una
+decisión definitiva de capacidad. La unidad indicada es motores; convertirla
+a flujos de piezas requerirá explicitar componentes por motor. El encargo
+espacial compara líneas propias de culata/cigüeñal y sus auxiliares; no retira
+por inferencia procesos de la frontera general ni adopta áreas de fábricas
+integradas como necesidad de parcela. El método de preferencias queda fuera
+de esta investigación.
+
+**Trabajo autorizado:** verificar producción y capacidad publicadas, año y
+ámbito de referentes comparables; comprobar qué información pública de JATO
+es aplicable; buscar bibliografía y documentación técnica de líneas de culata
+y cigüeñal; separar hechos, supuestos, cálculos condicionales y lagunas. Exa
+sirve al descubrimiento y los originales respaldan las afirmaciones. Se usa
+el [registro del caso](../../TFG_Memoria/docs/emplazamiento-ahp-caso-datos.md)
+como destino académico, conservando la campaña del 2026-10-08.
+
+**Delegación solicitada:** subagente `contraste_150k_luna`, modelo
+`gpt-6-luna`, con encargo de búsqueda y devolución de evidencia; el agente
+principal verifica originales e integra resultados. El subagente no modifica
+archivos del repositorio.
+
+**Estado:** contraste documental completado; no se cierra la selección de
+emplazamiento ni se valida una dotación industrial. El archivo de valoraciones,
+las entradas de cálculo, la spec, la memoria y el plan cerrado se conservan.
+Las decisiones globales que requieran revisar alcance o método no se resuelven
+mediante esta campaña de fuentes.
+
+**Resultado y evidencia:** el
+[registro del caso](../../TFG_Memoria/docs/emplazamiento-ahp-caso-datos.md#contraste-de-150000-motoresaño-campaña-del-2026-10-13)
+incorpora la ampliación, con nueve originales contrastados, comparación de
+capacidades y producción, documentación de líneas de componentes, alcance
+público de JATO y cálculos condicionales. El
+[registro de fuentes](../../TFG_Memoria/docs/plan_fuentes.md#contraste-de-volumen-y-líneas-de-componentes-2026-10-13)
+conserva cobertura y lagunas. Se pueden estudiar 150.000 motores/año como
+hipótesis industrial plausible; no se demuestra demanda ni capacidad de
+las líneas propias. La superficie útil y la parcela requieren inventario,
+rutas, dotación, auxiliares y encaje geométrico propios.
+
+La búsqueda delegada terminó con 21 consultas Exa y 210 resultados solicitados,
+incluidos reintentos; no se declaran como 210 originales leídos. La integración
+verificó la atribución de 320.000 motores/año a Douvrin, separó capacidad de
+producción y confirmó el bloque de la línea de culatas de HELLER en el cuerpo
+original, más allá del extracto indexado recuperado por el subagente. Las
+tasas de Riko y el objetivo del resumen de SAGE no se usan para validar el caso.
+
+**Cálculo y pendientes:** con los tres turnos indicados por el usuario, 250
+días/año y 7 h/turno como supuestos condicionales, resultan 5.250 h/año,
+28,571 motores/h y 126 s/motor. Días, horas, pérdidas y componentes por motor
+requieren definición antes de calcular capacidad o superficie. Los supuestos
+anteriores de dos turnos y las áreas exploratorias se conservan como antecedente;
+no se regeneran el libro, los resultados ni las matrices de preferencias.
+
+**Verificaciones de cierre:** comprobación de aritmética, nuevos enlaces locales,
+consultas exactas, identificadores de fuentes y diff documental; sin cambios
+en código o texto LaTeX que requieran pruebas o compilación. El SHA-256 del
+plan sigue siendo
+`3070d5d8b7c2c801f006ebbf858ffedb60f0ccd64d74cb6bf646b8a036d7449c`;
+el archivo de valoraciones conserva
+`63e56870ab0b91a76739d12a8c532c84a2bd7201391a2d7bc06b9afa43d4a01e`.
+
+La comprobación ampliada detectó un enlace anterior de `plan_fuentes.md` a
+`../Figuras/diagramas/FIG-002.md` sin archivo de destino. Se comprobó que
+pertenece al antecedente conservado; no se altera ese registro ni se amplía
+el encargo para corregir referencias ajenas a esta campaña.
+
+### Entrada del 2026-10-13: prioridad, volumen y nivel de detalle
+
+El usuario confirma **300.000 motores/año como volumen de referencia** y
+plantea priorizar el emplazamiento. A continuación aclara: «una cosa es
+cuantificar recursos y otra es tanto a nivel de detalle»; solicita una
+recomendación y precisa que su planteamiento es una sugerencia sobre cómo
+proceder. Por tanto, no se considera una orden de reabrir o modificar el
+plan cerrado ni de cambiar la unidad de alternativa de la herramienta.
+
+La cifra confirmada se registra como entrada del usuario, no como una media
+sectorial demostrada ni una previsión de demanda contrastada. Los 150.000
+motores/año de la investigación anterior permanecen como antecedente. Se
+conservan los tres turnos indicados; días, horas disponibles y componentes por
+motor siguen pendientes. El libro y las ejecuciones existentes todavía no
+incorporan la nueva referencia anual.
+
+**Recomendación propuesta:** preparar un predimensionado funcional con rangos
+de superficie, electricidad, agua, flujos logísticos y personal operativo;
+utilizarlo para localizar y cribar espacios concretos con los criterios
+acordados. El inventario definitivo de máquinas, el layout, la estructura de
+mandos y la simulación detallada se resolverían después. Los rangos tendrían
+fuente o supuesto explícito y no certificarían por sí solos el encaje. La
+confirmación de esta secuencia y su efecto en los documentos propietarios
+quedan en planificación; no se ejecuta la propuesta mediante esta anotación.
+
+### Corrección del calendario y propuesta de coordinación: 2026-10-13
+
+El usuario señala en el borrador de implementación que el calendario y el
+ritmo derivado no están decididos y pide eliminarlos para evitar confusión.
+Esta precisión prevalece sobre la respuesta anterior que aceptaba una base
+temporal preliminar. Días/año, número de turnos, horas disponibles y pérdidas
+quedan pendientes; se mantiene la referencia anual confirmada de 300.000
+motores equivalentes. La corrección se aplica al borrador seleccionado en la
+aplicación, sin reescribir el plan histórico del repositorio ni las ejecuciones.
+
+El usuario propone agentes para consultas, decisiones operativas e
+investigación y solicita una recomendación de organización. Se incorpora al
+borrador una propuesta de coordinador GPT-6.1 Sol y apoyos GPT-6 Luna para
+consultas (`xhigh`) e investigación (`high`), con preguntas al usuario durante
+la ejecución, respuestas explícitas y encargos acotados. La organización se
+identifica como recomendación; no se activan agentes ni comienza esta ejecución.
+
+Las estimaciones dependientes del calendario deberán explicitar su laguna y
+consultarse antes de adoptar una base temporal. La búsqueda documental puede
+avanzar sin fijar un ritmo horario. La implementación que cambie el acuerdo
+cerrado conserva la obligación de detenerse y reabrir planificación; las
+consultas previstas no constituyen una autorización para alterar ese acuerdo.
+
+
+### Revisión de planificación guardada: 2026-10-13
+
+El usuario solicita guardar la revisión de planificación en `plans/` sin
+implementarla. Se actualizan incrementalmente el [plan propietario](../emplazamiento-planta-motorizacion.md), la [SPEC-001](../../specs/SPEC-001-evaluacion-emplazamientos-ahp.md), el catálogo y la delimitación específica del emplazamiento en el documento de frontera. Esta edición no es una nueva ejecución: no se modifican el código, el libro, los resultados, las valoraciones del usuario ni la memoria académica.
+
+La nueva revisión del plan queda registrada con SHA-256
+`65f5b3b3645fb55b0384610516267285c9a198f1978255faa3630dbe2e0c2b7f`.
+El SHA anterior `3070d5d8b7c2c801f006ebbf858ffedb60f0ccd64d74cb6bf646b8a036d7449c`
+se conserva como línea base de la ejecución histórica, cuyo plan permanece
+protegido en su propio registro. La huella del libro sigue siendo
+`ec2d1363955baec1a2cdc3b4713fba7b90e81fd1357e01846e3ec30619a7001f` y la de
+`mis_valoraciones.md` es
+`63e56870ab0b91a76739d12a8c532c84a2bd7201391a2d7bc06b9afa43d4a01e`; no
+cambiaron durante esta revisión.
+
+La implementación futura permanece pendiente de una nueva orden explícita.
+Antes de ella deberán verificarse la huella inicial del plan y el estado de
+las decisiones del usuario. No se ejecutaron pruebas de código por tratarse de
+una revisión documental; se comprobó `git diff --check` y la integridad de las
+huellas de los artefactos de entrada.
+
+## Ejecución autorizada: predimensionado y espacios físicos (2026-10-13)
+
+**Orden:** mensaje del usuario «implemente
+[emplazamiento-planta-motorizacion.md](../emplazamiento-planta-motorizacion.md)»
+en este chat, después de guardar la revisión del 2026-10-13. Autoriza dicha
+revisión; se conservan las ejecuciones anteriores como antecedentes.
+
+**SHA-256 inicial del plan cerrado:**
+`65f5b3b3645fb55b0384610516267285c9a198f1978255faa3630dbe2e0c2b7f`.
+El plan y la spec propietaria se mantienen en lectura durante esta ejecución.
+
+**Estado:** en curso. La inspección inicial encuentra siete documentos ya
+modificados y el archivo de valoraciones sin seguimiento; se conserva ese
+trabajo. La implementación del cálculo y el libro siguen en su versión previa.
+
+**Entradas vigentes:** procesamiento y control de culata y cigüeñal, con
+auxiliares; 300.000 unidades anuales de cada componente; Castilla y León,
+Aragón y Galicia; seis familias/diez indicadores. El calendario y los 19
+juicios permanecen pendientes. Se ha solicitado el calendario al usuario;
+no se adoptan ritmos temporales mientras no lo resuelva.
+
+**Actuaciones iniciadas:** contraste documental de equipos y recursos, y
+búsqueda de espacios físicos mediante dos apoyos GPT-6 Luna (`high`), conforme
+a la organización recomendada. Entregan informes independientes; la integración
+y la comprobación de originales corresponden al coordinador. No se contacta
+con terceros ni se convierten las valoraciones existentes en juicios AHP.
+
+**Verificaciones y cierre:** pendientes de la implementación y de las entradas
+que corresponden al usuario. La revisión de fichas, matriz y escalas precederá
+a la recogida de preferencias; ninguna ausencia de respuesta autoriza fijarlas.
+
+### Avance y consultas de esta ejecución
+
+El usuario confirma en respuesta a la consulta de calendario **tres turnos
+nominales de ocho horas**, con sábados y domingos sin producción, catorce
+festivos propuestos y vacaciones en agosto. En la segunda respuesta elige
+**tres semanas de cierre como BASE y agosto completo como sensibilidad**.
+Solicita investigar el tratamiento empresarial de pérdidas. Las respuestas
+se conservan en el
+[registro académico del caso](../../TFG_Memoria/docs/emplazamiento-ahp-caso-datos.md#calendario-recibido-y-vacaciones).
+No se modifica el plan para introducir estas entradas previstas por él.
+
+El [predimensionado documental](../../TFG_Memoria/docs/emplazamiento-ahp-caso-datos.md#predimensionado-de-componentes-2026-10-13)
+incorpora originales de equipos y una propuesta de tratamiento OEE. No hay
+base suficiente para cuantificar necesidades globales de superficie,
+electricidad, agua, residuos, perfiles y tráfico; esas magnitudes conservan
+ND. Las estimaciones condicionales de 232/226 días y 5.568/5.424 horas
+nominales no se adoptan como calendario definitivo. Se ha consultado al
+usuario su adopción provisional y la propuesta de explorar OEE 60/75/85 %;
+el valor intermedio es un supuesto, no un rendimiento observado.
+
+La [comparación territorial](../../TFG_Memoria/docs/emplazamiento-ahp-regiones.md#espacios-físicos-preliminares-2026-10-13)
+identifica seis espacios físicos: Magaz M2-12, Ircio 14.14, PLATEA LI-1.7,
+PLAZA GTI 505503, PLISAN LE-3.6 y Valladares VN21-003. La investigación de
+reemplazos se conserva en ese registro. La identificación no acredita
+disponibilidad contractual, compatibilidad, encaje ni suministros. Las siete
+comprobaciones permanecen inconclusas. La referencia errónea de 19.715 m²
+para PLATEA procedía del encargo auxiliar, no del repositorio, que ya registra
+correctamente 35.200,36 m²; no se altera su antecedente.
+
+El programa y el libro incorporan metadatos de espacio/activo/contrato,
+recuento sin duplicar modalidades, flujos por componente y comprobaciones
+de rangos con unidades/procedencia. `Necesidades` y `Capacidades` separan caso
+y prestación, sin sustituir ND por cero. Los escenarios usan sus propias
+filas; el formato anterior sigue legible. Se conservan criterios, escalas y
+19 juicios vacíos; no se infieren preferencias del archivo de valoraciones.
+La economía incorpora solo precios de suelo de 2026 conocidos, dejando
+abierto el desglose completo y las anclas. Los registros propietarios
+contienen fuentes y supuestos; aquí no se duplican.
+
+**Estado de la etapa:** preparación e implementación de la ampliación
+realizadas; evaluación territorial inconclusa. No se inicia la recogida de
+juicios antes de cerrar y revisar las entradas. Siguen pendientes concreciones
+de calendario/pérdidas, predimensionado cuantificado, geometría y servicios,
+red común, costes completos y revisión de fichas/matriz/escalas. No se cierra
+el plan como selección terminada ni se declara ganador o robustez territorial.
+
+### Respuestas finales sobre vacaciones y operación sostenida
+
+El usuario pide contrastar el convenio de vacaciones en España para fijar la
+entrada. Sobre pérdidas indica que lo prioritario es mantener los tres
+factores equilibrados y un proceso eficiente que se sostenga, y solicita
+investigar las mejores prácticas. No adopta el 75 % ni la propuesta 60/75/85 %.
+El [registro del caso](../../TFG_Memoria/docs/emplazamiento-ahp-caso-datos.md#calendario-recibido-y-vacaciones)
+incorpora el contraste del Estatuto y convenios provinciales, separando mínimo
+personal, calendario convencional y cierre de planta. El cierre de tres semanas
+se conserva como elección del usuario; no se presenta como obligación estatal.
+Los días anuales requieren fechas locales y cobertura. Las prácticas de
+mantenimiento, cambios y control estadístico se documentan con sus límites
+sin introducir un OEE numérico ni ampliar los indicadores territoriales.
+Estas concreciones corresponden a las consultas previstas en el plan.
+
+### Verificación de la ampliación y estado entregado
+
+La ejecución reproducible final se conserva en
+[2026-10-13-preparacion-componentes](../../results/emplazamiento/2026-10-13-preparacion-componentes/resultados.json).
+Contiene seis espacios y siete escenarios, con 21 variantes a 5/10/15 años
+inconclusas y sin selección. Se comprobaron las huellas de entrada, código y
+`uv.lock` del resultado. Las dos instantáneas previas de esta ejecución se
+conservan como etapas, sin reemplazarlas por el resultado final.
+
+El libro final tiene SHA-256
+`79ee0c3fc9c54a2ef9afb04c07c6c474f8e106ea9d7a13b70667b038917291f9`.
+Se verificó la conservación exacta de valores en `Criterios`, `Escalas` y
+`Juicios`, y las veinte validaciones de esa última hoja. La inspección del
+libro no detectó errores de fórmula; se revisaron visualmente las hojas
+afectadas y los nuevos parámetros de vacaciones/OEE. El libro mantiene vacíos
+los días efectivos, el OEE y las necesidades sin respaldo, diferenciados del
+mínimo legal de vacaciones y del calendario nominal confirmado.
+
+`pytest -q`: **34 pruebas superadas**, incluida reproducción exacta de las
+tres instantáneas históricas. `ruff check`: sin incidencias. La memoria compila
+con `latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex`; el registro
+final no contiene referencias/citas sin resolver ni avisos de desbordamiento.
+Se comprobaron las páginas de metodología, resultados y bibliografía y los
+enlaces/citas del material añadido. Se revisó el diff, con conservación del
+trabajo previo, y `git diff --check` no detectó problemas.
+
+La recompilación incremental tras proteger siglas en la bibliografía encontró
+un error en los auxiliares generados y referencias sin resolver. Se limpiaron
+los auxiliares con `latexmk -C main.tex` y se repitió la compilación completa;
+no se modificó la configuración ni otros capítulos para resolverlo. La
+verificación de compilación indicada corresponde a la pasada completa final.
+
+**Integridad del plan:** SHA-256 final
+`65f5b3b3645fb55b0384610516267285c9a198f1978255faa3630dbe2e0c2b7f`,
+igual al inicial. Las valoraciones conservan SHA-256
+`63e56870ab0b91a76739d12a8c532c84a2bd7201391a2d7bc06b9afa43d4a01e`.
+El plan y la spec no se modificaron durante esta ejecución.
+
+**Estado entregado:** ampliación implementada y verificada; selección sin
+cerrar por datos críticos y revisión de entradas pendientes. La investigación
+documental no permite fijar un rango global fiable ni acreditar alternativas
+admisibles. Se entregan los artefactos para revisar esa evidencia y sus lagunas,
+sin inferir los 19 juicios ni declarar terminada la totalidad del plan.

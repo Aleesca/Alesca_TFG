@@ -9,13 +9,56 @@ define los indicadores y las anclas candidatas.
 
 ## Estado de las entradas
 
-El usuario ha escogido Castilla y León, Aragón y Galicia y mantiene la estructura
-de seis familias/diez indicadores, con datos por completar antes de fijar
-escalas. Los seis parques son candidatos investigados: no se acredita todavía
-el mínimo de alternativas comparables. `Hechos` conserva observaciones
-publicadas con ámbito y vigencia; no las transforma en coste total ni en
-admisibilidad. Los valores vacíos de `Datos`, `Costes` y `Admisibilidad`
-siguen pendientes. `Juicios` no contiene preferencias del usuario.
+La ejecución del 2026-10-13 incorpora la revisión del caso: 300.000 culatas y
+300.000 cigüeñales/año, excluidos montaje y ensayo del motor. El usuario
+confirma tres turnos nominales de ocho horas, tres semanas de cierre en agosto
+como base y el mes completo como sensibilidad. Días efectivos y pérdidas
+permanecen pendientes; no se reutilizan las 3.500 horas ni las áreas históricas.
+El mínimo legal de vacaciones se registra como 30 días naturales por persona,
+con duración convencional y cobertura aún por concretar. No se convierte en
+30 días de cierre. Los factores de OEE y sus valores de diseño siguen vacíos;
+el usuario pide prácticas equilibradas y sostenidas, sin adoptar el 75 %.
+Las fuentes y el tratamiento del calendario/pérdidas están en el
+[registro del caso](../../TFG_Memoria/docs/emplazamiento-ahp-caso-datos.md#calendario-recibido-y-vacaciones).
+
+`Parques` conserva el nombre de hoja para compatibilidad, pero ahora identifica
+seis espacios físicos preliminares. `espacio_id`, `referencia_fisica`,
+`tipo_activo`, `modalidad` y `parque_id` separan identidad, activo, contrato y
+contexto territorial. Una nave con compra y alquiler puede tener dos filas de
+variante con IDs diferentes y el mismo `espacio_id`; cuenta una sola vez para
+la cobertura. Repetir una modalidad del mismo espacio o su referencia bajo
+otro ID físico produce un error. Las identidades anunciadas con dirección
+incompleta conservan esa laguna y no se declaran disponibles.
+
+`Necesidades` contiene rangos explícitos por escenario/requisito/magnitud;
+`Capacidades`, valores atribuibles al espacio y escenario con unidades iguales.
+La suficiencia numérica compara con ambos extremos: inferior al mínimo supone
+incumplimiento, entre extremos mantiene inconclusión, igual o superior al
+máximo supera solo la comprobación numérica. Las restantes condiciones
+documentales permanecen necesarias. En A-02 se exige además
+`encaje_geometrico=comprobado` y `fuente_geometria`, junto con evidencia del
+requisito. Datos ausentes y rangos no respaldados no permiten cumplimiento.
+El inventario global del caso mantiene ND; las áreas brutas publicadas no
+acreditan superficie útil de producción.
+
+El formato 2 usa `unidad_volumen=motores_equivalentes_anuales`, con una pieza
+de cada familia por equivalente; el programa informa ambos flujos sin deducir
+horas o cadencias. Hay siete escenarios con entradas propias, incluidos los
+volúmenes 240.000/300.000/360.000 y el cierre de agosto completo. Se preservan
+`Criterios`, `Escalas` y los 19 juicios vacíos. Las escalas siguen candidatas,
+especialmente la económica. Las instantáneas históricas de formato 1 continúan
+legibles y reproducibles.
+
+La preparación histórica del 2026-10-08 conserva los seis parques
+investigados como antecedentes. `Hechos` mantiene aquellas observaciones y
+las de los espacios actuales con ámbito y vigencia; no las transforma en
+coste total ni en admisibilidad. `Costes` incorpora el precio parcial de compra
+del suelo publicado en 2026 para Magaz, Ircio y PLISAN, sin IVA y con anual cero
+por tratarse de adquisición; fiscalidad y los demás conceptos siguen ND. Las
+rentas sin fecha editorial y el precio de Valladares de 2024 permanecen en
+`Hechos`, sin presentarlos como importes convertidos. Los valores vacíos de
+`Datos`, `Costes` y `Admisibilidad` siguen pendientes. `Juicios` no contiene
+preferencias del usuario.
 
 `Parametros` conserva `revision_entradas=pendientes` y
 `cobertura_territorial=inconclusa`. Solo se cambiarán estos estados cuando

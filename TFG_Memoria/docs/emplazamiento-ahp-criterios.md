@@ -2,6 +2,23 @@
 
 ## Condición y relación con el caso
 
+**Revisión de entrada, 2026-10-13:** se conservan seis familias y diez
+indicadores para espacios físicos concretos. BASE comprende solo culata y
+cigüeñal, con 300.000 piezas/año de cada familia. Compra y alquiler son
+variantes contractuales del mismo inmueble. Las anclas siguientes permanecen
+candidatas, especialmente E-01: aún no existe desglose económico completo que
+permita justificarlas para esta frontera. ND no autoriza retirar indicadores.
+En A-02 se exige geometría básica y suficiencia para el extremo superior
+pertinente; en A-03 a A-06 faltan rangos del caso y capacidades atribuibles.
+El libro registra por separado necesidades y capacidades, con unidad, fecha
+y procedencia. Una capacidad inferior al mínimo supone incumplimiento; una
+capacidad entre extremos conserva inconclusión. Ninguna superficie publicada
+del parque acredita por sí sola encaje del inmueble.
+
+La revisión del usuario de fichas, predimensionado, matriz y escalas seguirá
+precediendo a los 19 juicios. Las valoraciones directas aportadas no los
+reemplazan. Los estados de revisión y cobertura permanecen pendientes.
+
 Esta matriz desarrolla el paso 3 del [plan autorizado](../../plans/emplazamiento-planta-motorizacion.md#secuencia-de-trabajo).
 Se prepara para revisión antes de solicitar juicios pareados. La selección
 regional recibida comprende Castilla y León, Aragón y Galicia; las fichas de

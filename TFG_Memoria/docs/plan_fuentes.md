@@ -391,3 +391,52 @@ a documentos dentro del ZIP original, no a cuatro búsquedas adicionales.
 Los precios de suelo, las referencias hidráulicas y la demanda eléctrica
 atribuida no se presentan como presupuesto, suministro firme ni dotación
 demostrada de la planta.
+
+## Contraste de volumen y líneas de componentes: 2026-10-13
+
+El usuario solicita comprobar la plausibilidad de 150.000 motores/año con
+fuentes contrastadas, explorar la utilidad de JATO y atender a culata y
+cigüeñal al estudiar dimensiones. La campaña amplía la necesidad AHP-03;
+sus resultados se incorporan al [registro del caso](emplazamiento-ahp-caso-datos.md#contraste-de-150000-motoresaño-campaña-del-2026-10-13).
+La cifra sigue siendo una hipótesis. No se trasladan superficies de plantas
+integradas al mecanizado propio ni se incorporan referencias a `refs.bib` o
+al texto compilado en esta actuación.
+
+| Necesidad | Fuente esperada y uso | Criterio de cobertura | Resultado y límite |
+|---|---|---|---|
+| Contrastar el orden de magnitud de 150.000 motores/año. | Fabricantes: capacidad o producción por planta/familia con fecha y unidad; comparación industrial dirigida. | Separar capacidad nominal, producción comunicada y ritmo diario; no atribuir equivalencia de procesos o calendario. | CD-09 a CD-14 permiten considerarla una hipótesis industrial plausible. No prueban demanda, rentabilidad, frecuencia sectorial ni capacidad efectiva de nuestras líneas. |
+| Obtener evidencia específica de mecanizado de culata y cigüeñal para dimensionar equipos y superficie. | Artículos originales e integradores; rutas, ciclos, paralelismo y envolventes completas. | Identificar producto y operaciones; distinguir cuerpo de máquina, célula, nave y parcela. | CD-15 y CD-16 documentan configuraciones de culatas; CD-05 y CD-06 conservan evidencia de cigüeñales. Cobertura parcial: inventario y layout propios, ciclos aplicables, auxiliares y exteriores siguen pendientes. |
+| Comprobar si la información pública de JATO valida producción/capacidad de motores. | Documentación oficial del producto e informes públicos accesibles; clasificación de la magnitud. | Identificar producción de motores por fábrica y periodo, frente a ventas/matriculaciones de vehículos. | CD-17 documenta JATO Volumes como información de ventas/matriculaciones. No se obtuvo un informe público aplicable a la capacidad del caso; sin acceso comercial. |
+
+El registro del caso conserva nueve originales comprobados, límites de lectura
+y las 21 consultas delegadas con Exa al subagente GPT-6 Luna. Los 210 resultados
+solicitados son un contador de descubrimiento, no de documentos leídos. El
+cálculo de tres turnos se presenta condicionado a días y horas disponibles,
+sin asignar piezas por motor o reemplazar las entradas del cálculo territorial.
+La autorización y el cierre de este contraste se registran en el
+[seguimiento de ejecución](../../plans/ejecucion/emplazamiento-planta-motorizacion.md#encargo-de-contraste-documental-del-2026-10-13).
+
+## Predimensionado y pérdidas del caso revisado: 2026-10-13
+
+El [registro propietario del caso](emplazamiento-ahp-caso-datos.md#predimensionado-de-componentes-2026-10-13)
+conserva las fichas PC-01 a PC-16, el alcance de lectura y las consultas.
+Fabricantes originales respaldan envolventes de equipos aislados; los
+convenios respaldan ejemplos de calendario, y Vorne la definición y límites
+del OEE. No se ha obtenido una dotación equivalente que justifique superficie,
+potencia, agua, plantilla y logística totales. Estas magnitudes conservan ND.
+La elección de tres turnos de ocho horas y tres semanas de cierre base procede
+del usuario. La respuesta posterior pide operación sostenida: no adopta un
+OEE numérico. NIST y el estudio original de SMED respaldan mantenimiento,
+preparación de cambios y calidad estadística como prácticas conjuntas, sin
+transferir sus mejoras cuantificadas. El Estatuto y los convenios contrastados
+distinguen vacaciones personales de cierre colectivo; no fijan un calendario
+único para los seis centros.
+
+El [registro de espacios](emplazamiento-ahp-regiones.md#espacios-físicos-preliminares-2026-10-13)
+separa los seis candidatos actuales, antecedentes, reemplazos y límites. Las
+ofertas de Magaz, Ircio, PLATEA y PLISAN se contrastan en originales oficiales;
+PLAZA GTI 505503 y Valladares VN21-003 proceden de anuncios comerciales. Los
+datos parciales de precio y superficie no acreditan disponibilidad, uso ni
+conexiones. La cobertura de fuentes no permite cerrar comparabilidad o
+admisibilidad. Se conservan los recuentos de investigación sin equiparar
+resultados solicitados, fetches y documentos únicos verificados.

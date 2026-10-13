@@ -2,6 +2,12 @@
 
 ## Objeto y condición de la propuesta
 
+**Actualización del 2026-10-13:** las fichas de parques del antecedente se
+conservan. La comparación vigente utiliza los
+[espacios físicos documentados](#espacios-físicos-preliminares-2026-10-13),
+separando inmueble, parque y modalidad contractual. La cobertura preliminar
+identifica seis espacios; su admisibilidad y comparabilidad siguen inconclusas.
+
 La lista corta reúne seis comunidades autónomas con actividad industrial
 pertinente y fuentes públicas localizables. Se preparó para la elección regional
 prevista en el [plan autorizado](../../plans/emplazamiento-planta-motorizacion.md#secuencia-de-trabajo).
@@ -379,3 +385,88 @@ alternativas concretas.
 [R45]: https://www.xesturgalicia.com/ckfinder/userfiles/files/DOC_PLISAN.zip
 [R46]: https://www.xesturgalicia.com/ckfinder/userfiles/files/DOC_PLISAN.zip
 [R47]: https://www.xesturgalicia.com/ckfinder/userfiles/files/DOC_PLISAN.zip
+
+## Espacios físicos preliminares: 2026-10-13
+
+La revisión parte de los parques estudiados y busca inmuebles identificados.
+Se retienen seis candidatos para revisar sus fichas, dos por región; ninguno
+queda admitido. Las referencias ESP identifican espacios, mientras ALT
+conserva las referencias históricas de parques. No se cuentan anuncios
+replicados ni compra/alquiler como espacios diferentes.
+
+| Espacio / región | Identidad, modalidad y oferta | Superficie publicada y geometría | Precio y fecha | Lagunas y condición |
+|---|---|---|---|---|
+| ESP-CYL-01 / Castilla y León | Magaz de Pisuerga UA-1, lote M2-12; parcela en compra [EF-01]. | 7.539,71 m² de parcela; sin edificio. Lados, edificabilidad y exteriores netos: ND. | 137.524,31 € sin IVA; catálogo 2026–2027. | Estado publicado «En Venta»; no vacancia confirmada. Uso industrial de catálogo; compatibilidad del proyecto, acceso final y acometidas individuales pendientes. |
+| ESP-CYL-02 / Castilla y León | Ircio Actividades, Miranda de Ebro, lote 14.14; parcela en compra [EF-02]. | 6.000 m² de parcela. Geometría, huella/edificabilidad y reserva: ND. | 186.120 € sin IVA; catálogo 2026–2027. | Publicada en venta para industria de densidad media. No se acredita conexión eléctrica, agua, vertido ni acceso del caso. |
+| ESP-ARA-01 / Aragón | PLATEA, Teruel, LI-1.7; parcela en compra candidata [R42]. | 35.200,36 m²; ocupación máxima 70 % y edificabilidad máxima 35.200,36 m², con reglas de viales mancomunados. Retranqueo 7,5 m; hasta 3 plantas/15 m. | Precio ND; ficha sin fecha editorial. | Uso logístico-industrial. Una ficha de parcela no acredita oferta vigente ni capacidad de servicios. Sin superficie útil de edificio proyectado ni encaje geométrico realizado. |
+| ESP-ARA-02 / Aragón | PLAZA, Zaragoza; inmueble anunciado por GTI con ref. 505503, alquiler [EF-03]. | 9.520,59 m² construidos; parcela anunciada 42.000 m²; planta baja/almacén 8.113 m². Anuncio: 84,20 × 95,67 m, altura 13,11 m y maniobra 35 m. | 42.840 €/mes; sin fecha editorial, consulta 2026-10-13. | Oferta comercial no contractual; uso anterior logístico. Falta parcela/calle exacta, licencia para mecanizado, potencia y capacidades. Las cifras publicadas no son superficie útil industrial comprobada. |
+| ESP-GAL-01 / Galicia | PLISAN, Salvaterra–As Neves, parcela LE-3.6; compra candidata [R43]. | 8.743,50 m² de parcela; coeficiente de edificabilidad 0,7. Geometría útil y exteriores: ND. | 695.982,58 € sin IVA; anuncio de 2026-03-31. | Anexo con derecho de reversión y servidumbres para este lote; oferta en marzo no prueba disponibilidad en octubre. Los 306 kW históricos son demanda atribuida, no capacidad contratable. |
+| ESP-GAL-02 / Galicia | PTL Valladares, Vigo, Rúa B; VN21-003 / LO51905, una nave en compra [EF-04]. | Encabezado 5.980 m² construidos; descripción 5.984 m² (2.971 + 3.013); parcela 5.983 m². Dos plantas, alturas 3,90/4,40 m; acceso anunciado para vehículos ligeros. | 2.384.400 €; última actualización 2024-11-13. | Diferencia de 4 m² dentro del anuncio, precio antiguo sin conversión y vacancia no confirmada. Montacargas, cargas de forjado, acceso pesado, uso, geometría y redes requieren evidencia. |
+
+La ficha de PLATEA confirma 35.200,36 m², ya recogidos correctamente en el
+antecedente. Se descarta una referencia de 19.715 m² que apareció en el
+encargo auxiliar; no había discrepancia en el registro propietario.
+
+### Cribado, reemplazos y suficiencia
+
+El predimensionado aún mantiene ND en las magnitudes globales. Por ello,
+**A-01 a A-07 permanecen inconclusos en los seis espacios**: no se ha
+acreditado incompatibilidad ni suficiencia de la implantación propuesta.
+Un anuncio de electricidad trifásica no define kW disponibles; las redes del
+parque no prueban conexiones individuales. Una superficie construida en varias
+plantas no es intercambiable con suelo útil de producción. No se verifica
+encaje a partir de un área total ni se calcula una reserva como parcela menos
+construcción sin conocer ocupación y restricciones.
+
+La campaña examinó como reemplazos: Olmedo (lotes industriales hasta 3.293 m²),
+El Bayo (lotes individuales, sin agregación acreditada), Venta de Baños
+346+347 (oferta conjunta con segregación pendiente y posible afección ADIF),
+PLAZA ALI-30, GTI 506116, naves de Malpica y A Veigadaña, parcelas PLISAN,
+Palencia Sector 8, Pardilla V6305 y Topacio 3 en Valladolid. No se declaró un
+umbral de 5.000 o 10.000 m²: esas cifras solo dirigieron búsquedas hacia otras
+escalas, sin sustituir el predimensionado. Las ofertas pequeñas o con identidad
+insuficiente no se elevan a cumplimiento. ALI-30 figura disponible en catálogo,
+pero noticias del mismo gestor describen un proyecto en una parcela de igual
+superficie; no se ha demostrado identidad entre ambas referencias ni vacancia.
+La coincidencia no justifica declarar incumplimiento.
+
+La exploración acredita seis identidades de trabajo con evidencia parcial;
+**no acredita seis alternativas comparables ni el mínimo excepcional**. Los
+reemplazos tampoco resuelven las lagunas críticas. Se conserva una conclusión
+inconclusa hasta cerrar necesidades y suficiencia documental, sin seleccionar
+el inmueble con menor número de lagunas.
+
+### Economía, red y fuentes
+
+Los precios son observaciones de oferta, no costes de implantación. La renta
+anunciada de EF-03 equivaldría, si se mantuviera constante, a 514.080 €/año y
+2.570.400/5.140.800/7.711.200 € a 5/10/15 años. Es una cuenta parcial; faltan
+adecuación, acometidas, fiscalidad, mantenimiento y operación. El precio de
+EF-04 de 2024 no se inserta como euros constantes de 2026. No se asignan
+residuales ni se descuentan ayudas no concedidas.
+
+La red común seguirá distinguiendo preformas de culata/cigüeñal y componentes
+acabados. No se han fijado masa, contenedores, proveedores/clientes hipotéticos,
+nodos, retornos ni viajes comparables. Se mantienen ND L-01, proveedores
+compatibles, servicio intermodal apto, perfiles disponibles, tiempos de
+formación, reserva, vigilancia e interrupciones; no se sustituyen por presencia
+de un clúster, proximidad a un centro o ausencia de estadísticas. Las páginas
+históricas de redes no convierten un ferrocarril previsto en servicio operativo.
+
+Consulta 2026-10-13. EF-01 y EF-02 son inventarios oficiales de ICECYL
+2026–2027; R42 y R43, documentos originales del gestor. EF-03 y EF-04 son
+fuentes originales del anuncio, con condición comercial; no son certificados
+urbanísticos. No se comprobó licencia abierta de reutilización de sus planos;
+se registran cifras y enlaces con atribución. El coordinador verificó las
+filas oficiales de Magaz e Ircio en los PDF descargados, tras fallar Exa Fetch,
+y los originales de las otras cuatro fichas. No hubo visitas ni contactos.
+
+La búsqueda delegada acumuló 63 consultas Exa, 344 resultados solicitados y
+41 intentos de fetch (37 con texto y cuatro errores), además de doce lecturas
+de PDF por descarga directa, algunas repetidas respecto de fetch. Esos
+contadores no se presentan como originales únicos ni como ofertas admitidas.
+
+[EF-01]: https://empresas.jcyl.es/web/jcyl/binarios/1021/887/Magaz%20precios.pdf?blobheader=application%2Fpdf%3Bcharset%3DUTF-8&blobnocache=true
+[EF-02]: https://empresas.jcyl.es/web/jcyl/binarios/81/80/ircio%20precios.pdf?blobheader=application%2Fpdf%3Bcharset%3DUTF-8&blobnocache=true
+[EF-03]: https://www.gtizaragoza.es/inmueble/505503-nave-en-alquiler
+[EF-04]: https://www.locales.es/vigo/venta/local51905
