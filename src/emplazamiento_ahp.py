@@ -1,4 +1,4 @@
-"""AHP para pesos e indicadores fijos para parques; SPEC-001."""
+"""AHP para pesos e indicadores fijos de emplazamientos; SPEC-001."""
 
 from __future__ import annotations
 
@@ -24,6 +24,7 @@ ADMISSION_IDS = [f"A-{i:02}" for i in range(1, 8)]
 COST_ITEMS = ["suelo", "obras", "acometidas", "fiscalidad_inicial", "logistica",
               "energia", "agua", "residuos", "personal", "fiscalidad_anual",
               "mantenimiento", "otros"]
+REGIONS = {"Castilla y León", "Aragón", "Galicia"}
 
 
 def number(value):
@@ -152,20 +153,88 @@ def backed(row):
                 and row.get("condicion") in ("observado", "supuesto", "artificial"))
 
 
+def physical_spaces(rows, revised=False):
+    """Conservar IDs históricos; las modalidades no amplían la cobertura."""
+    spaces, variants = {}, set()
+    for row in rows:
+        if revised and any(not row.get(k) for k in
+                           ("espacio_id", "tipo_activo", "modalidad", "referencia_fisica")):
+            raise ValueError("Espacio físico con metadatos incompletos")
+        sid = row.get("espacio_id") or row["id"]
+        if revised and (row["region"] not in REGIONS or
+                        row["tipo_activo"] not in ("nave", "parcela") or
+                        row["modalidad"] not in ("compra", "alquiler")):
+            raise ValueError("Región, tipo de activo o modalidad inválidos")
+        variant = (sid, row.get("modalidad"))
+        if variant in variants:
+            raise ValueError(f"Modalidad duplicada del espacio físico: {variant}")
+        variants.add(variant)
+        if sid in spaces and any(row.get(k) != spaces[sid].get(k)
+                                 for k in ("region", "tipo_activo", "referencia_fisica")):
+            raise ValueError(f"Metadatos incompatibles del mismo espacio: {sid}")
+        if revised and any(row["referencia_fisica"] == other["referencia_fisica"]
+                           and sid != other_id for other_id, other in spaces.items()):
+            raise ValueError("Referencia física duplicada con identificadores distintos")
+        spaces[sid] = row
+    return spaces
+
+
+def annual_flows(scenario):
+    """Flujos de componentes; no presuponer horas ni disponibilidad."""
+    if scenario.get("unidad_volumen") != "motores_equivalentes_anuales":
+        raise ValueError("Unidad del volumen incompatible")
+    volume = number(scenario["motores_anuales"])
+    if volume <= 0 or volume != int(volume):
+        raise ValueError("El volumen anual debe ser un entero positivo")
+    return {"culatas_anuales": int(volume), "ciguenales_anuales": int(volume),
+            "unidad": "piezas_anuales", "horas_anuales": None}
+
+
+def range_check(need, capacity):
+    """Suficiencia numérica; geometría y habilitación se comprueban aparte."""
+    if not backed(need) or not backed(capacity):
+        return "inconcluso"
+    if need.get("unidad") != capacity.get("unidad"):
+        raise ValueError("Unidad incompatible entre necesidad y capacidad")
+    low, high, value = (need.get("minimo"), need.get("maximo"), capacity.get("valor"))
+    if any(v in (None, "") for v in (low, high, value)):
+        return "inconcluso"
+    low, high, value = number(low), number(high), number(value)
+    if low < 0 or high < low or value < 0:
+        raise ValueError("Rango o capacidad inválidos")
+    return "incumple" if value < low else "cumple" if value >= high else "inconcluso"
+
+
 def evaluate(model):
     params = model["parametros"]
     if number(params["CR_max"]) != 0.10:
         raise ValueError("El plan autorizado fija CR máximo en 0,10")
     alternatives = index_unique(model["parques"], ["id"])
+    revised = params.get("formato", 1) == 2
+    spaces = physical_spaces(alternatives.values(), revised)
     criteria = index_unique(model["criterios"], ["id"])
     scenarios = index_unique(model["escenarios"], ["id"])
     data = index_unique(model["datos"], ["escenario", "alternativa", "indicador"])
     admission = index_unique(model["admisibilidad"], ["escenario", "alternativa", "requisito"])
     costs = index_unique(model["costes"], ["escenario", "alternativa", "concepto"])
+    needs = index_unique(model.get("necesidades", []), ["escenario", "magnitud"])
+    capacities = index_unique(model.get("capacidades", []), ["escenario", "alternativa", "magnitud"])
+    if revised:
+        for scenario in scenarios.values():
+            annual_flows(scenario)
+        for row in needs.values():
+            if (row["escenario"],) not in scenarios or row.get("requisito") not in ADMISSION_IDS:
+                raise ValueError("Necesidad con escenario o requisito desconocidos")
+        for row in capacities.values():
+            if (row["escenario"],) not in scenarios or (row["alternativa"],) not in alternatives:
+                raise ValueError("Capacidad con escenario o alternativa desconocidos")
+            if (row["escenario"], row["magnitud"]) not in needs:
+                raise ValueError("Capacidad sin necesidad correspondiente")
     if params.get("tipo_datos") not in ("observado", "artificial"):
         raise ValueError("Indicar datos observados o comprobación artificial")
     if params["tipo_datos"] == "observado" and any(
         r.get("condicion") == "artificial" for r in model["datos"] + model["costes"] + model["admisibilidad"]
+        + list(needs.values()) + list(capacities.values())
     ):
         raise ValueError("Los datos artificiales no se mezclan con evidencia territorial")
     if any(r["tipo"] not in ("numerico", "cualitativo", "coste") for r in criteria.values()):
@@ -219,6 +288,20 @@ def evaluate(model):
                     raise ValueError(f"Estado de admisibilidad inválido: {state}")
                 if state != "inconcluso" and not backed(row):
                     state = "inconcluso"
+                if revised:
+                    required = [n for n in needs.values()
+                                if n["escenario"] == scenario and n["requisito"] == rid]
+                    checks = [range_check(n, capacities.get((scenario, aid, n["magnitud"])))
+                              for n in required]
+                    if "incumple" in checks:
+                        state = "incumple"
+                    elif state != "incumple" and ("inconcluso" in checks or
+                            (rid in ("A-02", "A-03", "A-04", "A-05", "A-06") and not checks)):
+                        state = "inconcluso"
+                    # El área suficiente no demuestra por sí sola encaje geométrico.
+                    if rid == "A-02" and state == "cumple" and not (
+                            row.get("encaje_geometrico") == "comprobado" and row.get("fuente_geometria")):
+                        state = "inconcluso"
                 states.append(state)
                 if state == "inconcluso":
                     issues.append(f"{rid}: evidencia pendiente")
@@ -270,6 +353,9 @@ def evaluate(model):
                             "valores": raw, "puntuaciones": scores,
                             "contribuciones": contributions, "total": total,
                             "incidencias": issues})
+            if revised:
+                results[-1].update(espacio_id=alternatives[aid,]["espacio_id"],
+                                   modalidad=alternatives[aid,]["modalidad"])
         ranked = sorted((r for r in results if r["total"] is not None), key=lambda r: -r["total"])
         for r in ranked:
             r["posicion"] = 1 + sum(x["total"] > r["total"] + TIE_TOLERANCE for x in ranked)
@@ -283,8 +369,13 @@ def evaluate(model):
             blockers.append("Criterios, escenarios y escalas pendientes de revisión")
         if params.get("cobertura_territorial") != "justificada":
             blockers.append("Cobertura de alternativas comparables sin acreditar")
-        if len(alternatives) < 4 or len({r["region"] for r in alternatives.values()}) < 2:
-            blockers.append("No se alcanza el mínimo territorial de cuatro parques en dos regiones")
+        if len(spaces) < 4 or len({r["region"] for r in spaces.values()}) < 2:
+            blockers.append("No se alcanza el mínimo territorial de cuatro parques en dos regiones"
+                            if not revised else "No se alcanza el mínimo de cuatro espacios físicos en dos regiones")
+        if revised:
+            counts = {region: sum(r["region"] == region for r in spaces.values()) for region in REGIONS}
+            if (len(spaces) < 6 or any(n < 2 for n in counts.values())) and not params.get("justificacion_cobertura"):
+                blockers.append("Mínimo excepcional sin justificación de búsqueda y reemplazos")
         if not ranked:
             blockers.append("No hay alternativa admisible con indicadores completos")
         if any(r["admisibilidad"] == "inconcluso" or (
@@ -317,10 +408,14 @@ def evaluate(model):
             before = sorted((r["alternativa"], r.get("posicion")) for r in base["resultados"])
             after = sorted((r["alternativa"], r.get("posicion")) for r in variant["resultados"])
             variant["estabilidad"] = "se mantiene" if before == after else "cambia"
-    return {"serie_RI": {"valores_por_orden": RI[1:], "fuente": RI_SOURCE},
+    output = {"serie_RI": {"valores_por_orden": RI[1:], "fuente": RI_SOURCE},
             "tolerancia_empate": TIE_TOLERANCE, "matrices": matrices,
             "consistencia_aceptable": consistent, "base": base,
             "sensibilidad": sensitivity}
+    if revised:
+        output["espacios_fisicos"] = len(spaces)
+        output["flujos"] = {sid: annual_flows(row) for (sid,), row in scenarios.items()}
+    return output
 
 
 def read_book(path):
@@ -331,6 +426,9 @@ def read_book(path):
               "Admisibilidad": "admisibilidad", "Costes": "costes", "Juicios": "juicios"}
     if "Hechos" in workbook.sheetnames:
         sheets["Hechos"] = "hechos"
+    for sheet, key in (("Necesidades", "necesidades"), ("Capacidades", "capacidades")):
+        if sheet in workbook.sheetnames:
+            sheets[sheet] = key
     try:
         for sheet, key in sheets.items():
             if sheet not in workbook.sheetnames:

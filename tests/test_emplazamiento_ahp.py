@@ -1,6 +1,8 @@
 """Casos artificiales separados de los parques investigados."""
 
+import json
 from copy import deepcopy
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -9,9 +11,12 @@ from emplazamiento_ahp import (
     ADMISSION_IDS,
     COST_ITEMS,
     ahp,
+    annual_flows,
     evaluate,
     pairwise,
     perturb,
+    physical_spaces,
+    range_check,
     score,
 )
 
@@ -215,3 +220,91 @@ def test_ungranted_aid_is_excluded_even_when_amount_unknown(model):
     assert evaluate(model)["base"]["resultados"][0]["valores"]["C0"] == 8
     aid["fuente"] = None
     assert evaluate(model)["base"]["resultados"][0]["valores"]["C0"] is None
+
+
+def test_physical_coverage_counts_purchase_and_rental_once():
+    purchase = {"id": "COMPRA", "espacio_id": "ESP-1", "tipo_activo": "nave",
+                "modalidad": "compra", "region": "Aragón", "referencia_fisica": "calle E, 10"}
+    rental = {**purchase, "id": "ALQUILER", "modalidad": "alquiler"}
+    assert len(physical_spaces([purchase, rental], revised=True)) == 1
+    with pytest.raises(ValueError, match="duplicada"):
+        physical_spaces([purchase, {**purchase, "id": "OTRO"}], revised=True)
+    with pytest.raises(ValueError, match="Referencia física duplicada"):
+        physical_spaces([purchase, {**purchase, "espacio_id": "ESP-2"}], revised=True)
+    with pytest.raises(ValueError, match="incompatibles"):
+        physical_spaces([purchase, {**rental, "region": "Galicia"}], revised=True)
+
+
+@pytest.mark.parametrize("volume", [240000, 300000, 360000])
+def test_annual_component_flows_do_not_infer_calendar(volume):
+    flow = annual_flows({"motores_anuales": volume,
+                         "unidad_volumen": "motores_equivalentes_anuales"})
+    assert flow["culatas_anuales"] == flow["ciguenales_anuales"] == volume
+    assert flow["horas_anuales"] is None
+    with pytest.raises(ValueError, match="Unidad"):
+        annual_flows({"motores_anuales": volume, "unidad_volumen": "piezas_totales"})
+
+
+@pytest.mark.parametrize("value,state", [(99, "incumple"), (100, "inconcluso"),
+                                         (149, "inconcluso"), (150, "cumple"), (None, "inconcluso")])
+def test_ranges_use_upper_bound_and_missing_is_unknown(value, state):
+    need = evidence(minimo=100, maximo=150, unidad="kW")
+    capacity = evidence(valor=value, unidad="kW")
+    assert range_check(need, capacity) == state
+    assert range_check(need, None) == "inconcluso"
+    with pytest.raises(ValueError, match="Unidad"):
+        range_check(need, {**capacity, "unidad": "kVA"})
+
+
+def test_new_admission_needs_ranges_and_geometry(model):
+    model["parametros"]["formato"] = 2
+    for i, row in enumerate(model["parques"]):
+        row.update(espacio_id=row["id"], tipo_activo="nave", modalidad="compra",
+                   referencia_fisica=f"dirección artificial {i}",
+                   region="Aragón" if i < 2 else "Galicia")
+    model["escenarios"][0].update(motores_anuales=300000,
+                                  unidad_volumen="motores_equivalentes_anuales")
+    model["necesidades"] = [evidence(escenario="BASE", requisito="A-02",
+                                     magnitud="edificio", minimo=100, maximo=150, unidad="m2")]
+    model["capacidades"] = [evidence(escenario="BASE", alternativa="PRUEBA-0",
+                                     magnitud="edificio", valor=160, unidad="m2")]
+    output = evaluate(model)
+    assert output["base"]["resultados"][0]["admisibilidad"] == "inconcluso"
+    assert output["base"]["resultados"][0]["total"] is None
+    assert output["espacios_fisicos"] == 4
+    assert any("excepcional" in s for s in output["base"]["impedimentos"])
+    model["capacidades"][0]["valor"] = 80
+    assert evaluate(model)["base"]["resultados"][0]["admisibilidad"] == "incumple"
+    # La insuficiencia se reconoce incluso si los demás requisitos siguen abiertos.
+
+
+def test_geometry_is_needed_after_all_numeric_checks_pass(model):
+    model["parametros"]["formato"] = 2
+    for i, row in enumerate(model["parques"]):
+        row.update(espacio_id=row["id"], tipo_activo="nave", modalidad="compra",
+                   referencia_fisica=f"dirección artificial {i}",
+                   region="Aragón" if i < 2 else "Galicia")
+    model["escenarios"][0].update(motores_anuales=300000,
+                                  unidad_volumen="motores_equivalentes_anuales")
+    model["necesidades"] = [evidence(escenario="BASE", requisito=rid, magnitud=rid,
+                                     minimo=1, maximo=2, unidad="unidad_prueba")
+                            for rid in ADMISSION_IDS[1:6]]
+    model["capacidades"] = [evidence(escenario="BASE", alternativa=p["id"],
+                                     magnitud=rid, valor=2, unidad="unidad_prueba")
+                            for p in model["parques"] for rid in ADMISSION_IDS[1:6]]
+    assert evaluate(model)["base"]["resultados"][0]["admisibilidad"] == "inconcluso"
+    for row in model["admisibilidad"]:
+        if row["requisito"] == "A-02":
+            row.update(encaje_geometrico="comprobado", fuente_geometria="urn:prueba:plano")
+    assert evaluate(model)["base"]["resultados"][0]["admisibilidad"] == "cumple"
+    model["capacidades"][0]["valor"] = None
+    assert evaluate(model)["base"]["resultados"][0]["admisibilidad"] == "inconcluso"
+
+
+def test_historical_snapshots_reproduce_results_exactly():
+    root = Path(__file__).resolve().parents[1] / "results" / "emplazamiento"
+    for folder in sorted(root.glob("2026-10-08-*")):
+        model = json.loads((folder / "entradas.json").read_text())
+        expected = json.loads((folder / "resultados.json").read_text())
+        expected.pop("trazabilidad")
+        assert evaluate(model) == expected
