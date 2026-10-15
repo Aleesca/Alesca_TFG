@@ -38,8 +38,8 @@ contrastada con la evidencia disponible.
 
 ## Fuentes de verdad
 
-- [`../specs/ESPECIFICACION.md`](../specs/ESPECIFICACION.md) y la spec
-  propietaria que exista: intención funcional de las capacidades.
+- [`../specs/SPEC-001-evaluacion-emplazamientos-ahp.md`](../specs/SPEC-001-evaluacion-emplazamientos-ahp.md):
+  cálculo vigente de emplazamientos.
 - `../src/`, `../tests/`, `../data/`, `../notebooks/` y `../results/`:
   implementación y evidencia técnica disponible.
 - [`docs/indice_detallado_memoria.md`](docs/indice_detallado_memoria.md):

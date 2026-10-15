@@ -7,8 +7,8 @@ mediante simulación de eventos discretos.
 ## Puntos de entrada
 
 - [`AGENTS.md`](AGENTS.md): reglas de trabajo del repositorio.
-- [`specs/ESPECIFICACION.md`](specs/ESPECIFICACION.md): catálogo de las
-  especificaciones funcionales.
+- [`specs/SPEC-001-evaluacion-emplazamientos-ahp.md`](specs/SPEC-001-evaluacion-emplazamientos-ahp.md):
+  cálculo de emplazamientos.
 - [`TFG_Memoria/README.md`](TFG_Memoria/README.md): organización y flujo de
   trabajo de la memoria LaTeX.
 - [`plans/`](plans/): plan intermedio, solo mientras el trabajo no esté en el archivo.
