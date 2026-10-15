@@ -11,6 +11,8 @@ Usa el término técnico cuando precise, y explícalo si sin eso no se entiende.
 
 Distingue hecho verificado, decisión vigente, propuesta, supuesto y cuestión pendiente cuando esa diferencia importe. Enlaza el documento dueño en lugar de repetir la misma información. No inventes datos, fuentes, aprobaciones, resultados ni decisiones.
 
+El texto operativo que se guarda sigue siendo cierto. Si el archivo o la decisión cambian, actualiza el documento dueño. No escribas texto sin función. Condensa o retira un plan intermedio cuando el trabajo ya está en el archivo que lo cumple. No dejes registros de cómo fue la ejecución.
+
 Quita una fórmula si no explica una decisión, una acción o una relación. No conviertas esa revisión en una lista de palabras prohibidas.
 
 Al acortar, compara con el original. Conserva obligaciones, prohibiciones, permisos, responsables, estados, condiciones y referencias. Una simplificación no convierte una propuesta en decisión vigente ni debilita un requisito. No dejes una instrucción que el lector tenga que reconstruir.
