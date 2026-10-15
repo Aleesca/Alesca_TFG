@@ -658,8 +658,129 @@ La pasada siguiente del técnico se limita al grado/condición de la culata:
 dos consultas de cinco resultados, 10 solicitados, que elevan el acumulado
 técnico a 190. El coordinador lee BMW *B58TU Engine*, portada y §2.1.1,
 p. 5: AlSi7MgCu0.5 T5 y colada por gravedad, con estado julio de 2018.
-Se prepara la [consulta de aleación](emplazamiento-ahp-caso-datos.md#aleación-de-culata-preparada-para-revisión),
+Se prepara la [consulta de aleación](emplazamiento-ahp-caso-datos.md#aleación-de-culata-base-y-condición-de-entrada),
 sin afirmar vigencia de grado OEM en 2026. El contraste Ford muestra otras
 condiciones y el trabajo ORNL/Nemak/FCA corresponde a desarrollo; no se
 transfieren como especificaciones del cuerpo. La condición de recepción
 propuesta es una elección de frontera del caso, no un suministro acreditado.
+
+### Continuación del 2026-10-15: rutas y contraste geométrico
+
+El usuario acepta AlSi7MgCu0.5 T5 por gravedad para la culata y sitúa fuera
+de planta la instalación de asientos/guías. Adopta para el cigüeñal la
+inducción localizada dentro de planta antes del rectificado final, sin
+nitrocarburizado o rolado en BASE. La elección utiliza la aptitud del acero
+de RC-22, la sección automotriz de ALFING PC-01, pp. 36–37, y el proceso
+de rectificado JUNKER RC-24. No convierte esos antecedentes en requisitos
+funcionales del STEP ni transfiere una receta térmica.
+
+El coordinador lee la página original JUNKER y conserva la variante de un
+cabezal JUCRANK 6S como opción de cribado, sin seleccionar máquina o ciclo.
+El apoyo declara tres consultas y 14 resultados devueltos para esa búsqueda;
+el total solicitado no queda acreditado y no se suma al acumulado anterior
+de 190 solicitados técnicos. Para densidad de culata declara una consulta
+con cinco resultados solicitados y 18 devueltos por el servicio, más lectura
+de RC-23: no encuentra densidad específica aplicable. Se conserva esa
+diferencia de contadores, sin equiparar recuperación con originales leídos.
+No se amplían búsquedas equivalentes ni se asigna densidad de otra aleación.
+
+La [estimación nominal del cigüeñal](emplazamiento-ahp-caso-datos.md#estimación-nominal-de-masa-del-cigüeñal)
+utiliza diagnóstico reproducible y densidad típica RC-22 de 7.800 kg/m³,
+releída por el coordinador en p. 2. El revisor compara integración adaptativa
+y tres mallas completas con suma tetraédrica directa, sin fallback geométrico.
+Los resultados históricos, campos del contrato y libro no se alteran.
+
+El primer acceso a Fusion falla por conexión local. Tras el aviso del usuario
+de que ha abierto el programa, se consultan documentos y documentación API;
+la importación a documento nuevo sin guardar y la lectura posterior aislada
+del cuerpo «Culata» quedan en scripts y JSON. El revisor contrasta esa
+[evidencia nativa](emplazamiento-ahp-caso-datos.md#volumen-de-culata-en-fusion)
+sin repetir llamadas Fusion. Se adopta el volumen nativo para la culata;
+no se traslada precisión de integración a error físico de pieza.
+
+El contraste territorial de vigencia de LE-3.6 conserva R43 y añade RT-06,
+inventario Xestur consultado el 2026-10-15. Ambos originales se leen también
+por el coordinador. El precio de marzo no queda confirmado como oferta
+actual; la omisión en el listado no demuestra adjudicación o retirada.
+El apoyo declara dos llamadas web con cuatro consultas y ocho resultados
+devueltos, sin control del número solicitado; abre los dos originales y
+la página oficial del procedimiento. Ese recuento no se mezcla con los
+430 resultados solicitados territoriales de campañas Exa anteriores.
+
+### Equipos auxiliares y compatibilidad de suministro: 2026-10-15
+
+La continuación «continúe con las tareas» reutiliza los tres puestos.
+El técnico realiza una consulta Exa de cinco resultados solicitados y
+recuperados; contrasta ALFING RC-25 en dos lecturas. El coordinador lee
+FLEX y servicios: los 60 s aproximados no identifican salida por pieza ni
+alcance de carga/descarga. No se transfiere un ciclo de línea de una
+referencia secundaria a la culata del caso.
+
+El coordinador realiza una consulta Exa de lavado de cinco resultados
+solicitados/devueltos. Lee RC-26 y el [folleto LPW](https://www.lpw-reinigungssysteme.de/data/uploads/downloads/LPW-More-than-Cleaning.en.pdf).
+El caso LPW de engranajes/ejes no identifica cuántos de nuestros cuerpos
+admitiría cada cesta: no se adopta su ciclo de 3–4 min. RC-26 aporta tabla
+de dimensiones, conexión y rendimiento orientativo; el revisor relee el
+original independientemente. El [cribado](emplazamiento-ahp-caso-datos.md#cribado-de-inducción-y-lavado-2026-10-15)
+separa encaje dimensional y capacidad productiva.
+
+El territorial realiza dos consultas Exa, descubrimiento y contraste, de
+cinco resultados cada una; declara diez devueltos y ocho páginas originales
+leídas. El coordinador lee AMC fabricación/ubicación, CIE forja y FORVASA
+actividad/productos. La lectura CIE mediante web falla por tiempo de espera
+y se recupera mediante fetch Exa. El [contraste](emplazamiento-ahp-caso-datos.md#compatibilidad-de-posibles-fuentes-de-preformas)
+separa producto del grupo, proceso de planta y entrega específica. No se
+cuentan empresas como suministro verificado ni se altera la red. Estos
+recuentos corresponden a esta pasada y no son originales únicos.
+
+### Lavado final por lotes y referencia de embalaje
+
+La orden «continue» retoma REC-03/04/05. Técnico, coordinador y revisor
+releen LPW RC-27 sin nueva búsqueda: pp. impresas 18–19, página 10 del PDF.
+El intervalo de 3–4 min figura como requisito del cliente por pila, sin
+desglose temporal; los aproximadamente 250 kg no son carga admisible.
+Se prepara una hipótesis propia de seis cuerpos finales por lote y salida
+lavada/seca cada cuatro minutos, con manejo incluido. El usuario responde
+«Sí, como hipótesis preliminar»; se incorpora al
+[predimensionado](emplazamiento-ahp-caso-datos.md#lavado-final-por-lotes-del-cigüeñal-hipótesis-base-preliminar)
+sin presentarla como resultado de ensayo, adoptar OEE o cubrir el prelavado.
+
+El territorial realiza una consulta Exa dirigida de cinco resultados
+solicitados/devueltos y lee cuatro originales CHEP/ORBIS, además de releer
+ZF SL10. El coordinador contrasta mediante fetch Exa la ficha CHEP EuroBin
+FLC 121098 RL-20; el acceso web no recupera el PDF. Se conservan dimensiones,
+tara, carga y apilado como referencia de catálogo, sin aprobar embalaje o
+capacidad del conjunto. No se mezclan las fichas 121097/121098 ni los
+límites contractuales de ZF con una homologación del soporte propio.
+
+### Control, lavado de culata y patrón logístico para revisar
+
+Ante «vale continuemos, vete lanzando las preguntas y avancemos» se
+reutilizan los tres puestos. El usuario confirma control automático en
+línea y laboratorio, y una línea dedicada de lavado individual automático
+de culata. Las decisiones están en el
+[caso](emplazamiento-ahp-caso-datos.md#control-en-línea-y-laboratorio-organización-base)
+y no equivalen a un plan de control detallado o ciclos validados.
+
+El revisor realiza una consulta Exa, cinco resultados solicitados/devueltos,
+y tres fetch con seis originales: cinco reutilizados y ZEISS RC-29 nuevo.
+M110 RC-28 respalda cobertura de cigüeñales; el caso ZEISS selecciona piezas
+en producción y laboratorio, sin demostrar cobertura total. El coordinador
+relee M110 y localiza el caso ZEISS en una consulta web dirigida, sin fijar
+número de resultados; no suma ese recuento al de Exa ni adopta la frecuencia
+de laboratorio de la referencia.
+
+El técnico reutiliza LPW/MecWash/BUPI/Ecoclean sin nuevas búsquedas.
+El coordinador lee el original EcoCtrans RC-30, ya citado, y el técnico contrasta la arquitectura
+individual que acepta el usuario, sin transferir tiempos de otros equipos.
+
+El territorial reutiliza RL-20 para preparar el patrón de doce cigüeñales
+por unidad logística. No hace búsquedas ni selecciona contenedor. El cálculo
+propietario utiliza todos los calendarios BASE existentes, conserva la rama
+municipal no atribuida y separa cargas equivalentes de envíos y parque.
+La consulta de patrón logístico permanece pendiente.
+
+La lectura de las bibliotecas de materiales de Fusion, de solo lectura,
+no encuentra la denominación AlSi7MgCu0.5 entre los 356 materiales disponibles
+en tres bibliotecas con contenido. No se cambia el material del diseño ni se
+obtiene de esta consulta una densidad aplicable; masa de culata sigue ND.
