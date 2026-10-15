@@ -1,0 +1,34 @@
+{
+  "producto": "Ciguenal v1",
+  "estado": "hipotesis_nominal_para_predimensionado",
+  "material_base": "42CrMo4 forjado, recibido +QT",
+  "volumen_nominal_mm3": 3549812.5289340382,
+  "densidad_tipica_kg_m3": 7800,
+  "fuente_densidad": {
+    "referencia": "RC-22",
+    "url": "https://steelnavigator.ovako.com/steel-grades/42crmo4/pdf?variantIDs=50",
+    "revision": "2026-02-03",
+    "consulta": "2026-10-15",
+    "localizador": "p. 2, Other properties (typical values), Density"
+  },
+  "formula": "masa_kg = volumen_mm3 * densidad_kg_m3 / 1e9",
+  "masa_nominal_kg": 27.688537725685496,
+  "masa_para_presentacion_kg": 27.7,
+  "validez_exacta": false,
+  "trazabilidad": {
+    "diagnostico": "results/emplazamiento/2026-10-15-continuacion/volumen-cad-diagnostico-revisado.json",
+    "sha256_diagnostico": "df49ab79cb2f4c85c000073b58c08f6b6dc2b1318d7bbf9954012cadbf3a75d7",
+    "sha256_codigo": "d010e8156aa66883533813b626bb06c691fde32fbdf718d26f508873511dcbdb",
+    "STEP": {
+      "ruta": "data/cad/Ciguenal.step",
+      "sha256_fisico": "e9eb888a9c65774c80baf6cd9ce2c836f8f3cb75e2c498be157e1a37f189d2ae",
+      "sha256_crlf_a_lf": "2bb67adc1265fb585e02bb4009f5fc1c2188bff1022a589fa2304e6762b8b2b1",
+      "sha256_historico": "2bb67adc1265fb585e02bb4009f5fc1c2188bff1022a589fa2304e6762b8b2b1",
+      "equivalencia_historica_solo_crlf_a_lf": true,
+      "crlf": 6474,
+      "resultado_historico": "results/emplazamiento/2026-10-13-recogida-continuacion/ciguenal-geometria.json",
+      "sha256_resultado_historico": "15aa386bda7a59ae994de9dbc44005466bbfc540f81247ae15aefef3ebd2b9bf"
+    }
+  },
+  "limite": "Estimación nominal del cuerpo final, no masa del bruto, carga máxima ni certificación. La estabilidad entre integración y mallas no es una cota rigurosa del error. Densidad típica sin tolerancia de lote; no modifica campos de masa/volumen del contrato o resultados históricos. No valida por sí sola bastidores, amarre, robot o transporte."
+}
