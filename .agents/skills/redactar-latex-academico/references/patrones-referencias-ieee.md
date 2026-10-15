@@ -1,42 +1,10 @@
 # Patrones de referencias IEEE para la memoria
 
-## Propósito y fuente
+Patrones para comprobar la salida de BibTeX. Van en `TFG_Memoria/refs.bib` y se generan con `\bibliographystyle{IEEEtran}`. No se numera la lista a mano ni se usa `\nocite{*}`.
 
-Este documento recoge los patrones por tipo de fuente y las reglas de la guía
-de referencia IEEE 2025 aportada al proyecto que afectan a la redacción de la
-memoria. La guía original se retiró del repositorio a petición del usuario tras
-extraer estas directrices. No se reproducen sus ejemplos repetidos ni sus
-catálogos extensos de abreviaturas, editoriales y títulos de revistas.
+Si falta un campo, se corrige el metadato o el tipo de entrada. No se inventan abreviaturas de revista. Un archivo bajado de una web se cita por su tipo documental, no por el sitio. Una figura o un dato tomado de una fuente se atribuye en el pie o en el texto.
 
-Los patrones marcados como **literales** reproducen el orden, la puntuación y
-los marcadores de la guía; solo se han normalizado saltos de línea y se han
-separado rótulos como `Examples:`. La conversión de origen presenta algunas
-erratas e inconsistencias. Estas se señalan sin corregir silenciosamente el
-patrón fuente.
-
-## Aplicación en este TFG
-
-- El estilo bibliográfico confirmado es IEEE.
-- Las referencias se registran con metadatos verificados en `TFG_Memoria/refs.bib`
-  y el resultado se genera con `\bibliographystyle{IEEEtran}`. No se redacta ni
-  numera manualmente la bibliografía.
-- Cada entrada de la bibliografía final debe estar citada en el texto. La frase
-  de la guía que permite referencias no citadas no se aplica a este proyecto y
-  no se usará `\nocite{*}`.
-- Los patrones sirven para validar el resultado producido por BibTeX. Si el
-  tipo de entrada elegido no produce los campos necesarios, se corrigen los
-  metadatos o el tipo de entrada; no se fuerza el aspecto mediante texto LaTeX
-  incrustado sin justificarlo.
-- Se conserva el idioma y la grafía oficial de títulos, autores, entidades,
-  versiones, normas e identificadores. Los rótulos propios del estilo IEEE
-  (`vol.`, `no.`, `pp.`, `doi:`, `[Online]`, `Available:`) se mantienen según el
-  estilo bibliográfico.
-- Para datos y software se identifica la versión concreta utilizada y se
-  prefiere un identificador persistente. La cita bibliográfica no sustituye la
-  trazabilidad interna de datos, configuración y ejecución.
-- Una figura, tabla o dato tomado o adaptado de una fuente debe atribuirse en su
-  pie o texto y citar la fuente según su tipo documental. La guía no define un
-  patrón bibliográfico autónomo para «figura» o «tabla».
+Los bloques conservan el orden y la puntuación de la guía. Una errata se señala y no se corrige el patrón en silencio.
 
 ## Citas dentro del texto
 
@@ -248,14 +216,7 @@ Author, Date, "Title of Dataset," Source, doi: URL.
 Author, Date, "Title of Dataset," Source. [Online]. Available: http://www.url.com
 ```
 
-La guía considera esenciales: responsables individuales o corporativos, fecha,
-título completo, edición o versión, editor o distribuidor y DOI o URL. Se añade
-la fecha de consulta cuando el título y el localizador no identifican de forma
-inequívoca la instancia exacta utilizada. La cita debe dar crédito a quienes
-crearon los datos, sostener la afirmación que depende de ellos y permitir
-recuperar la misma versión o porción, junto con su procedencia y metadatos.
-Para un paquete mixto de datos y software se registran también el identificador,
-el repositorio y la versión publicada.
+Responsables, fecha, título, versión, distribuidor y DOI o URL. Si eso no identifica la instancia, añade la fecha de consulta. En un paquete de datos y software, también el identificador, el repositorio y la versión.
 
 ### Manuales, *handbooks* y material de clase
 
@@ -291,9 +252,7 @@ Name of Manual/Handbook, x ed., Abbrev. Name of Co., City of Co., Abbrev. State,
 
 ### Documentos jurídicos
 
-La guía no formula plantillas abstractas para esta categoría: la documenta con
-ejemplos estadounidenses. Los nombres de casos judiciales se escriben en cursiva
-en el texto.
+Los ejemplos siguientes son estadounidenses. El nombre del caso va en cursiva en el texto.
 
 **Decisión del Tribunal Supremo de EE. UU. — ejemplo documental**
 
@@ -313,10 +272,7 @@ U.S. v. Councilman, Federal Supplement, 2nd Series, vol. 245, 2003, p. 321 (U.S.
 U.S. Code, Title 18, section 3123(a)(1),(2), 2000 and 2002 Supplement.
 ```
 
-Estos ejemplos no deben trasladarse mecánicamente a normativa española o de la
-Unión Europea. Para una norma jurídica aplicable al TFG se conservan su
-denominación oficial, órgano, número, fecha y publicación oficial, y se valida
-la salida dentro del estilo numérico IEEE.
+No traslades estos ejemplos a normativa española o de la Unión Europea. Conserva denominación oficial, órgano, número, fecha y publicación oficial.
 
 ### Noticias
 
@@ -445,12 +401,7 @@ J. K. Author, "Title of report," Company, City, State, Country, Rep. no., (optio
 J. K. Author. Title of Software. Date Repository or Archive. (version or year). Publisher Name. Accessed: Date (when applicable). [Type of Medium]. Global Persistent Identifier. Available: site/path/file
 ```
 
-La guía exige la especificidad suficiente para recuperar la versión utilizada:
-autoría, nombre, repositorio o archivo, versión o revisión, fecha de publicación
-y un identificador único cuando exista. Para reproducibilidad pueden ser
-necesarios además licencia y descripción, aunque no todos esos datos tengan que
-aparecer en la referencia impresa. El software empleado se cita como producto
-de investigación, además de cualquier artículo que lo describa.
+Cita la versión usada, con identificador si existe, además del artículo que la describa.
 
 ### Normas técnicas
 
@@ -512,8 +463,6 @@ la persona autora; no se cambia solo por inferir el nivel académico.
 Legislative body. Number of Congress, Session. (year, month day). Number of bill or resolution, Title. [Type of medium]. Available: site/path/file
 ```
 
-La sección `Government Online` repite exactamente este mismo patrón.
-
 ### Obras no publicadas y preprints
 
 **Comunicación privada — literal**
@@ -542,19 +491,13 @@ J. K. Author, "Title of paper," year, arXiv number.
 First Name Initial(s) Last Name. "Page Title." Website Title. Date Accessed. [Online]. Available: Web Address.
 ```
 
-La guía concreta la fecha como `Accessed: Abbrev. month and day, year.` y sus
-ejemplos usan `[Online.]` con el punto dentro del corchete. Para el TFG se
-normaliza la salida que produzca `IEEEtran` y se valida que estén presentes
-autor o entidad responsable, título de la página, nombre del sitio, fecha de
-consulta y URL.
+Fecha como `Accessed: Abbrev. month and day, year.` En los ejemplos el punto va dentro de `[Online.]`. En el TFG manda la salida de `IEEEtran`: autor o entidad, título, sitio, fecha de consulta y URL.
 
 **Red social — patrón documentado mediante ejemplo**
 
 ```text
 P. Costanzo, "Clemson orange uniforms are messing with the color on my TV. And apparently messing with the ND offense, too." Twitter. Accessed Apr. 19, 2021. [Online.] Available: https://twitter.com/PaulCostanzo/status/817826295707041793
 ```
-
-La guía no ofrece una plantilla abstracta separada para redes sociales.
 
 ## Referencias en línea: orden y puntuación
 
@@ -569,34 +512,8 @@ DOI. URL
 URL
 ```
 
-No se añade punto después de una URL final. Para partir visualmente una URL, la
-guía permite el corte después de barra, doble barra o punto; antes de guion,
-virgulilla, guion bajo, interrogación o porcentaje; y antes o después de `=` o
-`&` o `@`. No se introducen espacios ni guiones ajenos a la dirección. En la
-memoria, esta gestión se delega normalmente a LaTeX y al paquete de URL.
+No añadas punto tras una URL final ni espacios o guiones que no estén en la dirección. El corte visual lo hace LaTeX.
 
 ## Abreviaturas y editoriales
 
-La guía reúne listas extensas de términos, nombres de editoriales y títulos de
-revistas. Su regla general es abreviar solo con una forma comprobada y escribir
-completa cualquier palabra sin abreviatura segura. Una palabra compuesta puede
-tomar la abreviatura del último componente; dos palabras distintas pueden
-compartir abreviatura. Los sufijos `-ology` y `-graphy` se acortan según los
-ejemplos de la guía, pero no se generan abreviaturas nuevas automáticamente.
-
-En la lista de editoriales de la guía, el texto entre paréntesis explica el
-nombre completo de la entidad y no forma parte del nombre abreviado que aparece
-en la referencia. Para cada fuente real se verifica el nombre de la editorial y
-el título abreviado de la revista en sus propios metadatos.
-
-## Comprobación antes de incorporar una referencia
-
-1. Confirmar que la fuente se ha consultado y que sostiene la afirmación.
-2. Clasificarla por el tipo documental real, no por el sitio desde el que se
-   descargó; un artículo obtenido en una web sigue siendo un artículo.
-3. Verificar autoría, título, fecha, versión, entidad, volumen, número, páginas o
-   número de artículo y DOI o URL según corresponda.
-4. Registrar los metadatos en `refs.bib` y citar la clave desde el texto.
-5. Compilar y comparar la salida con el patrón de esta referencia.
-6. Revisar que el orden numérico sigue la primera aparición, que no hay entradas
-   huérfanas y que las citas múltiples no se comprimen en intervalos.
+Abrevia solo con una forma comprobada en la propia fuente. El texto entre paréntesis de una editorial explica el nombre completo y no entra en la referencia.
