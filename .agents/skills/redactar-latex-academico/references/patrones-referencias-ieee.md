@@ -252,27 +252,7 @@ Name of Manual/Handbook, x ed., Abbrev. Name of Co., City of Co., Abbrev. State,
 
 ### Documentos jurídicos
 
-Los ejemplos siguientes son estadounidenses. El nombre del caso va en cursiva en el texto.
-
-**Decisión del Tribunal Supremo de EE. UU. — ejemplo documental**
-
-```text
-Olmstead v. United States, U.S. Reports, vol. 277, 1928, p. 438.
-```
-
-**Decisión de tribunal inferior — ejemplo documental**
-
-```text
-U.S. v. Councilman, Federal Supplement, 2nd Series, vol. 245, 2003, p. 321 (U.S. District Court for the District of Mass.).
-```
-
-**Ley estadounidense — ejemplo documental**
-
-```text
-U.S. Code, Title 18, section 3123(a)(1),(2), 2000 and 2002 Supplement.
-```
-
-No traslades estos ejemplos a normativa española o de la Unión Europea. Conserva denominación oficial, órgano, número, fecha y publicación oficial.
+El nombre del caso va en cursiva en el texto. Conserva denominación oficial, órgano, número, fecha y publicación oficial. No copies la forma de un caso o código de Estados Unidos para normativa española o de la Unión Europea.
 
 ### Noticias
 
