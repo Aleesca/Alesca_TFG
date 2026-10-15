@@ -1,0 +1,127 @@
+\subsubsection{Base común de comparación y aplicación del predimensionado}
+\label{subsubsec:base-emplazamiento}
+
+Los siguientes datos y cálculos constituyen la aplicación del procedimiento
+al caso. Se emplean con una misma regla en todas las ubicaciones. Las cifras
+de reserva son resultados parciales del predimensionado logístico; no son
+reglas generales del método ni necesidades globales de superficie.
+
+\paragraph{Hipótesis productivas y calendario.}
+La referencia anual confirmada por el autor es 300.000 motores equivalentes,
+con una culata y un cigüeñal por unidad. La tabla~\ref{tab:escenarios-emplazamiento}
+separa los flujos por componente. Los volúmenes de sensibilidad son escenarios
+exploratorios y no previsiones de demanda.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \begin{tabular}{lrr}
+    \hline
+    Escenario & Culatas/año & Cigüeñales/año \\
+    \hline
+    Volumen menor & 240.000 & 240.000 \\
+    BASE & 300.000 & 300.000 \\
+    Volumen mayor & 360.000 & 360.000 \\
+    \hline
+  \end{tabular}
+  \caption[Flujos anuales del caso]{Flujos anuales por componente. Fuente:
+  Elaboración propia a partir del volumen de referencia; sin capacidad
+  productiva ni demanda contratada demostradas.}
+  \label{tab:escenarios-emplazamiento}
+\end{table}
+
+El calendario BASE corresponde al año 2025, de lunes a viernes, con tres
+turnos nominales de ocho horas y cierre productivo del 1 al 21 de agosto,
+ambos incluidos. La variante de agosto completo queda como antecedente de
+sensibilidad. Los festivos, fines de semana y cierres se cuentan sin duplicar
+fechas; los recuentos municipales conservan las condiciones de sus fuentes.
+El mínimo legal de vacaciones es de treinta días naturales por trabajador;
+sus fechas se fijan en el calendario de empresa~\cite{estatutoVacaciones}.
+La duración convencional y los relevos se distinguen del cierre de planta.
+Siguen pendientes comprobaciones locales, la dotación de cobertura y las
+pérdidas efectivas. El tiempo
+nominal no acredita producción: se propone distinguir disponibilidad,
+rendimiento y calidad mediante OEE. La documentación de Vorne explica estos
+factores y advierte que la referencia del 85\,\% no es un estándar universal
+para todas las empresas~\cite{vorneWorldClassOEE}. No se adopta un porcentaje
+de diseño sin datos de la ruta configurada.
+
+La operación sostenible requiere revisar conjuntamente paradas, ciclos y
+piezas conformes. El mantenimiento preventivo y por condición debe ajustarse
+al riesgo y al coste de intervención; la evidencia de NIST relaciona las
+estrategias de mantenimiento con pérdidas por paradas y defectos, sin aportar
+tasas transferibles a este caso~\cite{thomas2020maintenance}. Para los cambios
+de referencia, SMED separa tareas internas y externas y permite preparar
+útiles y materiales antes de la parada~\cite{sahin2022smed}. El control de
+calidad debe comprobar estabilidad y especificaciones antes de interpretar
+índices de capacidad~\cite{nistProcessCapability}. Estas prácticas orientan
+el registro de pérdidas; no implican igualar los tres factores OEE ni fijar
+el inventario de equipos.
+
+\paragraph{Recursos y servicios: estimación preliminar.}
+El predimensionado utiliza envolventes de equipos representativos sin cerrar
+un inventario de compra. MAG publica 11,2 m\textsuperscript{2} para el SPECHT
+450 DUO, cuya familia incluye aplicaciones de culata~\cite{ffgSpechtDuo}.
+Ecoclean publica 7,0 × 3,2 m y 7,9 × 3,6 m para dos variantes EcoCflex,
+respectivamente~\cite{ecoclean2024EcoCflex}. Esas referencias no incluyen una
+ruta completa con paralelismo, stocks, circulación y auxiliares. Tampoco
+permiten extrapolar una parcela mediante ratios por motor. Superficie útil,
+exteriores, potencia, agua, efluentes, residuos, perfiles y tráfico conservan
+datos críticos pendientes; los anteriores escenarios de áreas integradas
+permanecen únicamente como antecedentes de investigación.
+
+\paragraph{Aplicación al inventario y resultados de reserva.}
+El inventario se separa por función: ciclo de reposición, protección frente
+a interrupciones, material en proceso, reserva programada de cierre y
+retornables. Graves relaciona el stock de ciclo con lote y frecuencia, y el
+de seguridad con la variabilidad durante la reposición y la revisión del
+inventario~\cite{graves2005inventoryPlanning}. Esa distinción orienta el
+predimensionado sin establecer días universales de cobertura.
+
+Para aislar el efecto de la parada se comparan entregas continuadas y
+suspendidas del 1 al 21 de agosto. En ambos casos se distribuyen uniformemente
+las mismas 300.000 piezas anuales por familia entre las jornadas de entrega
+de lunes a viernes, excluidos los festivos nacionales y autonómicos de
+Castilla y León y los locales de Valladolid de 2025~\cite{boe2024fiestas2025,valladolid2025festivos}.
+Es una hipótesis de comparación aceptada por el autor, sin atribuir al cliente
+un calendario empresarial comprobado. La tabla~\ref{tab:reserva-cierre}
+presenta la reserva específica para las entregas durante el cierre.
+
+\begin{table}[H]
+  \centering
+  \small
+  \begin{tabular}{lrrr}
+    \hline
+    Entregas en el cierre & Jornadas/año & Piezas/familia & Huella, m\textsuperscript{2} \\
+    \hline
+    Continuadas & 249 & 16.868 & 3.374,4 \\
+    Suspendidas & 235 & 0 & 0 \\
+    \hline
+  \end{tabular}
+  \caption[Reserva para las entregas durante el cierre]{Reserva específica
+  del cierre productivo. Fuente: Elaboración propia con los calendarios
+  citados y los bastidores preliminares de doce piezas y base de
+  1.200 × 1.000 mm. La huella comprende ambas familias sin apilado; las piezas
+  se redondean al entero superior por familia.}
+  \label{tab:reserva-cierre}
+\end{table}
+
+En la hipótesis continuada se obtienen catorce jornadas de entrega durante
+la parada, excluido el 15 de agosto. La reserva exige 1.406 bastidores por
+familia. Los ceros de la segunda hipótesis afectan solo a esa reserva;
+no implican existencias ni almacén total nulos. Falta comprobar la capacidad
+de formar las existencias antes del cierre.
+
+Como contingencias explícitas del estudio se comparan protecciones de una
+y dos reposiciones diarias perdidas, sin atribuirles un nivel de servicio
+estadístico. Para producto final y entregas continuadas, la coincidencia
+íntegra de reserva y protección exigiría 3.616,8--3.856,8 m\textsuperscript{2}
+de huella. Con entregas suspendidas, la protección aislada ocuparía
+256,8--511,2 m\textsuperscript{2}. Estas magnitudes excluyen existencias de
+ciclo, preformas, material en proceso, vacíos, no conformes, calles y
+manipulación; no completan la superficie útil ni acreditan el encaje de una
+ubicación. Las preformas requieren consumo, rendimiento y soporte propios,
+sin trasladarles la capacidad de los bastidores finales.
+
+
+\FloatBarrier

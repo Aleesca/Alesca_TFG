@@ -1,0 +1,107 @@
+\subsubsection{Comparación global y resolución de la decisión}
+\label{subsubsec:decision-emplazamiento}
+
+El balance relaciona tres elementos diferentes: las prioridades del autor,
+las calificaciones obtenidas por cada espacio y su admisibilidad.
+Las valoraciones de la tabla~\ref{tab:prioridades-emplazamiento} y su
+correspondencia analítica resuelven la ponderación. La tabla~\ref{tab:pesos-directos}
+presenta el resultado de aplicar la ecuación~\ref{eq:pesos-directos}.
+La importancia económica concentra varios factores del autor, pero el coste
+se mide una sola vez. Los pesos no completan las mediciones territoriales.
+
+\begin{table}[H]
+  \centering\small
+  \begin{tabular}{lrr}
+    \hline
+    Familia / indicador & Peso global, \% & Peso de familia, \% \\
+    \hline
+    Mercado: M-01 & 12,3763 & 12,3763 \\
+    Logística: L-01 / L-02 & 14,3568 / 4,4555 & 18,8123 \\
+    Economía: E-01 / E-02 & 43,5640 / 2,9702 & 46,5342 \\
+    Infraestructuras: I-01 / I-02 & 2,9702 / 1,9805 & 4,9506 \\
+    Personas: P-01 / P-02 & 7,4257 / 3,9604 & 11,3861 \\
+    Seguridad: O-01 & 5,9404 & 5,9404 \\
+    \hline
+    Total & 100 & 100 \\
+    \hline
+  \end{tabular}
+  \caption[Pesos directos de la comparación]{Pesos directos. Fuente:
+  Elaboración propia a partir de las valoraciones del autor y la correspondencia
+  declarada; el cálculo conserva toda su precisión y la tabla redondea.}
+  \label{tab:pesos-directos}
+\end{table}
+
+La tabla~\ref{tab:calificaciones-emplazamiento} presenta el estado de las
+calificaciones de los diez indicadores de la jerarquía. Se usan las
+abreviaturas CYL-1 y CYL-2 para Magaz e Ircio, ARA-1 y ARA-2 para PLATEA
+y la nave de PLAZA, y GAL-1 y GAL-2 para PLISAN y Valladares.
+ND significa que no existe una calificación calculable con los datos
+disponibles; no es una nota de cero ni un empate.
+
+% Fuente propia: results/emplazamiento/comparacion-directa.json, base.resultados.
+\begin{table}[H]
+  \centering
+  \small
+  \begin{tabularx}{\linewidth}{l*{6}{>{\centering\arraybackslash}X}}
+    \hline
+    Indicador & CYL-1 & CYL-2 & ARA-1 & ARA-2 & GAL-1 & GAL-2 \\
+    \hline
+    M-01 & ND & ND & ND & ND & ND & ND \\
+    L-01 & ND & ND & ND & ND & ND & ND \\
+    L-02 & ND & ND & ND & ND & ND & ND \\
+    E-01 & ND & ND & ND & ND & ND & ND \\
+    E-02 & ND & ND & ND & ND & ND & ND \\
+    I-01 & ND & ND & ND & ND & ND & ND \\
+    I-02 & ND & ND & ND & ND & ND & ND \\
+    P-01 & ND & ND & ND & ND & ND & ND \\
+    P-02 & ND & ND & ND & ND & ND & ND \\
+    O-01 & ND & ND & ND & ND & ND & ND \\
+    \hline
+    Nota global & ND & ND & ND & ND & ND & ND \\
+    Posición & --- & --- & --- & --- & --- & --- \\
+    \hline
+  \end{tabularx}
+  \caption[Estado de las calificaciones y del balance global]{Calificaciones
+  disponibles para el escenario BASE. Fuente: Elaboración propia a partir
+  del diagnóstico de evaluación; las sesenta calificaciones y las seis
+  notas globales están pendientes. No se asignan posiciones a datos ND.}
+  \label{tab:calificaciones-emplazamiento}
+\end{table}
+
+Los siete requisitos A-01 a A-07 permanecen inconclusos en cada uno de
+los seis espacios. La ponderación directa elimina la dependencia de los
+diecinueve juicios pareados previstos en la preparación anterior; no se
+rellenan ni se simulan esos juicios. Las escalas conservan cuestiones
+pendientes de revisión, especialmente la económica, porque
+los precios parciales no permiten fijar el orden de magnitud del coste
+completo comparable.
+
+Las comprobaciones con datos artificiales verifican reciprocidad,
+pesos, consistencia, interpolación, composición jerárquica,
+contribuciones, empates y perturbaciones. Esa verificación comprueba
+el procedimiento de cálculo; no aporta notas territoriales. Con
+las entradas disponibles se han obtenido los pesos, pero no una puntuación global,
+una clasificación ni una sensibilidad que respalden la elección.
+
+\paragraph{Justificación del cierre y condiciones para resolverlo.}
+La reserva logística calculada y las fichas de oferta aportan evidencia
+para el predimensionado, pero no completan necesidades, capacidades
+y costes del mismo alcance. Por tanto, el resultado actual es una
+comparación todavía inconclusa. No se ha adoptado un emplazamiento
+ni se interpreta la ausencia de notas como equivalencia entre opciones.
+
+La decisión se resolverá al completar la cobertura de alternativas,
+los requisitos críticos, las mediciones comparables y la revisión de
+escalas y correspondencia de prioridades. El balance deberá mostrar, para
+cada espacio admisible, la calificación de cada indicador, su peso,
+la contribución resultante y la suma de la ecuación~\ref{eq:ahp-indicadores}.
+La explicación de la alternativa elegida deberá relacionar las
+contribuciones que determinan la diferencia, las desventajas que se
+aceptan y la estabilidad frente a los cambios de pesos, volumen, red
+y horizonte previstos en el método.
+
+\noindent\textbf{PENDIENTE:} completar la matriz de calificaciones y
+las mediciones territoriales, resolver la admisibilidad y justificar
+la elección con el balance global y su sensibilidad.
+
+\FloatBarrier

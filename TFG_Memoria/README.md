@@ -36,7 +36,7 @@ TFG_Memoria/
 | Antes de la introducción | `00_declaracion_ia_generativa.tex` | Declaración no numerada, dentro de la paginación arábiga del cuerpo. |
 | 1. Introducción | `01_introduccion.tex` | Motivación, objetivos, alcance y estructura. |
 | 2. Estado del arte | `02_estado_arte.tex` | Fundamentos y antecedentes bibliográficos. |
-| 3. Metodología | `03_sistema_productivo.tex` a `05_diseno_experimental.tex` | Sistema real, modelo de simulación y protocolo experimental. |
+| 3. Metodología | `03_emplazamiento.tex`, `sections/emplazamiento/*.tex` y módulos de `03_sistema_productivo.tex` a `05_diseno_experimental.tex` | Emplazamiento con método, criterios, aplicación, alternativas y decisión; caracterización del sistema, modelo y protocolo experimental. |
 | 4. Resultados y discusión | `06_resultados.tex` y `07_discusion.tex` | Evidencia obtenida e interpretación de sus límites. |
 | 5. Conclusiones | `08_conclusiones.tex` | Respuesta a los objetivos y trabajo futuro. |
 | Anejos | `appendices/*.tex` | Datos, reproducción, layouts, código del modelo y evidencia extensa. |
