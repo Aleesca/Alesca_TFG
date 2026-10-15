@@ -3,4 +3,12 @@ name: grilling
 description: Use when the user wants to stress-test a plan or design before building, or says grill.
 ---
 
-Ask one question at a time, with a recommended answer, and wait. If the repository can answer it, look there instead of asking.
+Use this interview in the planning phase under the repository's
+[workflow guidelines](../../../AGENTS.md#fases-de-trabajo-planificación-e-implementación).
+Revise the plan incrementally; an implementation order is required to proceed.
+
+Interview me relentlessly about every aspect of this plan until we reach a shared understanding. Walk down each branch of the design tree, resolving dependencies between decisions one-by-one. For each question, provide your recommended answer.
+
+Ask the questions one at a time, waiting for feedback on each question before continuing.
+
+If a question can be answered by exploring the codebase, explore the codebase instead.
