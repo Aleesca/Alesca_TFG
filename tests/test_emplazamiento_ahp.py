@@ -22,33 +22,81 @@ from emplazamiento_ahp import (
 
 
 def evidence(**values):
-    return {"fuente": "urn:comprobacion:artificial", "consulta": "2026-10-08",
-            "condicion": "artificial", **values}
+    return {
+        "fuente": "urn:comprobacion:artificial",
+        "consulta": "2026-10-08",
+        "condicion": "artificial",
+        **values,
+    }
 
 
 @pytest.fixture
 def model():
     families = [f"F{i}" for i in range(6)]
-    parks = [{"id": f"PRUEBA-{i}", "nombre": f"Parque artificial {i}",
-              "region": "R1" if i < 2 else "R2"} for i in range(4)]
-    criteria = [{"id": f"C{i}", "familia": f, "tipo": "numerico",
-                 "sentido": "max", "unidad": "fraccion"} for i, f in enumerate(families)]
+    parks = [
+        {
+            "id": f"PRUEBA-{i}",
+            "nombre": f"Parque artificial {i}",
+            "region": "R1" if i < 2 else "R2",
+        }
+        for i in range(4)
+    ]
+    criteria = [
+        {
+            "id": f"C{i}",
+            "familia": f,
+            "tipo": "numerico",
+            "sentido": "max",
+            "unidad": "fraccion",
+        }
+        for i, f in enumerate(families)
+    ]
     return {
-        "parametros": {"CR_max": 0.1, "tipo_datos": "artificial",
-                       "revision_entradas": "revisadas", "cobertura_territorial": "justificada",
-                       "unidad_economica": "EUR_2026_constantes"},
-        "parques": parks, "criterios": criteria,
+        "parametros": {
+            "CR_max": 0.1,
+            "tipo_datos": "artificial",
+            "revision_entradas": "revisadas",
+            "cobertura_territorial": "justificada",
+            "unidad_economica": "EUR_2026_constantes",
+        },
+        "parques": parks,
+        "criterios": criteria,
         "escenarios": [{"id": "BASE"}],
-        "juicios": [{"grupo": "OBJ", "a": a, "b": b, "preferido": "igual",
-                     "intensidad": 1, "justificacion": "Comprobación de igualdad"}
-                    for i, a in enumerate(families) for b in families[i + 1:]],
-        "escalas": [{"indicador": c["id"], "valor": x, "puntuacion": y}
-                    for c in criteria for x, y in [(0, 0), (1, 100)]],
-        "datos": [evidence(escenario="BASE", alternativa=p["id"], indicador=c["id"],
-                           valor=0.9 - i * 0.2, unidad="fraccion")
-                  for i, p in enumerate(parks) for c in criteria],
-        "admisibilidad": [evidence(escenario="BASE", alternativa=p["id"], requisito=r,
-                                   estado="cumple") for p in parks for r in ADMISSION_IDS],
+        "juicios": [
+            {
+                "grupo": "OBJ",
+                "a": a,
+                "b": b,
+                "preferido": "igual",
+                "intensidad": 1,
+                "justificacion": "Comprobación de igualdad",
+            }
+            for i, a in enumerate(families)
+            for b in families[i + 1 :]
+        ],
+        "escalas": [
+            {"indicador": c["id"], "valor": x, "puntuacion": y}
+            for c in criteria
+            for x, y in [(0, 0), (1, 100)]
+        ],
+        "datos": [
+            evidence(
+                escenario="BASE",
+                alternativa=p["id"],
+                indicador=c["id"],
+                valor=0.9 - i * 0.2,
+                unidad="fraccion",
+            )
+            for i, p in enumerate(parks)
+            for c in criteria
+        ],
+        "admisibilidad": [
+            evidence(
+                escenario="BASE", alternativa=p["id"], requisito=r, estado="cumple"
+            )
+            for p in parks
+            for r in ADMISSION_IDS
+        ],
         "costes": [],
     }
 
@@ -65,15 +113,22 @@ def test_cyclic_inconsistency_is_diagnosed():
     assert result["CR"] > 0.1
 
 
-@pytest.mark.parametrize("matrix", [[], [[1, 2]], [[1, 2], [1, 1]],
-                                     [[1, 0], [1, 1]], [[1, np.nan], [1, 1]]])
+@pytest.mark.parametrize(
+    "matrix", [[], [[1, 2]], [[1, 2], [1, 1]], [[1, 0], [1, 1]], [[1, np.nan], [1, 1]]]
+)
 def test_invalid_matrices_rejected(matrix):
     with pytest.raises(ValueError):
         ahp(matrix)
 
 
 def test_pairwise_orientation_and_missing_are_preserved():
-    row = {"a": "B", "b": "A", "preferido": "A", "intensidad": 3, "justificacion": "Caso"}
+    row = {
+        "a": "B",
+        "b": "A",
+        "preferido": "A",
+        "intensidad": 3,
+        "justificacion": "Caso",
+    }
     original = deepcopy(row)
     result = pairwise(["A", "B"], [row])
     assert result["pesos"] == pytest.approx([0.75, 0.25])
@@ -116,21 +171,49 @@ def test_hierarchy_ranking_and_contributions_artificial(model):
     rows = result["base"]["resultados"]
     assert [r["total"] for r in rows] == pytest.approx([90, 70, 50, 30])
     assert [r["posicion"] for r in rows] == [1, 2, 3, 4]
-    assert all(sum(r["contribuciones"].values()) == pytest.approx(r["total"]) for r in rows)
+    assert all(
+        sum(r["contribuciones"].values()) == pytest.approx(r["total"]) for r in rows
+    )
     assert result["base"]["cabeza_clasificacion"] == ["PRUEBA-0"]
-    assert result["base"]["seleccion"] is None  # Nunca resultado territorial artificial.
+    assert (
+        result["base"]["seleccion"] is None
+    )  # Nunca resultado territorial artificial.
     assert len(result["sensibilidad"]) == 27  # 3 horizontes + 6×4 perturbaciones.
 
 
 def test_hierarchical_local_weight_composition(model):
-    model["criterios"].append({"id": "C6", "familia": "F0", "tipo": "numerico",
-                               "sentido": "max", "unidad": "fraccion"})
-    model["escalas"] += [{"indicador": "C6", "valor": x, "puntuacion": y} for x, y in [(0, 0), (1, 100)]]
-    model["juicios"].append({"grupo": "F0", "a": "C0", "b": "C6", "preferido": "C0",
-                             "intensidad": 3, "justificacion": "Relación 3:1 artificial"})
+    model["criterios"].append(
+        {
+            "id": "C6",
+            "familia": "F0",
+            "tipo": "numerico",
+            "sentido": "max",
+            "unidad": "fraccion",
+        }
+    )
+    model["escalas"] += [
+        {"indicador": "C6", "valor": x, "puntuacion": y} for x, y in [(0, 0), (1, 100)]
+    ]
+    model["juicios"].append(
+        {
+            "grupo": "F0",
+            "a": "C0",
+            "b": "C6",
+            "preferido": "C0",
+            "intensidad": 3,
+            "justificacion": "Relación 3:1 artificial",
+        }
+    )
     for p in model["parques"]:
-        model["datos"].append(evidence(escenario="BASE", alternativa=p["id"], indicador="C6",
-                                      valor=0, unidad="fraccion"))
+        model["datos"].append(
+            evidence(
+                escenario="BASE",
+                alternativa=p["id"],
+                indicador="C6",
+                valor=0,
+                unidad="fraccion",
+            )
+        )
     first = evaluate(model)["base"]["resultados"][0]
     # Cinco familias aportan90/6; la sexta,90×0,75/6.
     assert first["total"] == pytest.approx(5 * 90 / 6 + 90 * 0.75 / 6)
@@ -166,7 +249,9 @@ def test_ties_and_alternative_changes_do_not_change_scores(model):
         model[key] = [r for r in model[key] if r["alternativa"] != "PRUEBA-3"]
     model["parques"] = model["parques"][:3]
     after = evaluate(model)["base"]
-    assert [r["total"] for r in after["resultados"]] == pytest.approx([r["total"] for r in before["resultados"][:3]])
+    assert [r["total"] for r in after["resultados"]] == pytest.approx(
+        [r["total"] for r in before["resultados"][:3]]
+    )
 
 
 def test_missing_judgments_duplicate_unit_and_artificial_separation(model):
@@ -190,13 +275,24 @@ def test_complete_costs_horizons_and_missing_component(model):
     criterion = model["criterios"][0]
     criterion.update(tipo="coste", sentido="min", unidad="M_EUR_2026")
     model["escalas"] = [r for r in model["escalas"] if r["indicador"] != "C0"]
-    model["escalas"] += [{"indicador": "C0", "valor": x, "puntuacion": y} for x, y in [(0, 100), (20, 0)]]
-    model["costes"] = [evidence(escenario="BASE", alternativa=p["id"], concepto=item,
-                                inicial=1e6 if item == "suelo" else 0,
-                                anual=1e6 if item == "personal" else 0)
-                       for p in model["parques"] for item in COST_ITEMS]
+    model["escalas"] += [
+        {"indicador": "C0", "valor": x, "puntuacion": y} for x, y in [(0, 100), (20, 0)]
+    ]
+    model["costes"] = [
+        evidence(
+            escenario="BASE",
+            alternativa=p["id"],
+            concepto=item,
+            inicial=1e6 if item == "suelo" else 0,
+            anual=1e6 if item == "personal" else 0,
+        )
+        for p in model["parques"]
+        for item in COST_ITEMS
+    ]
     result = evaluate(model)
-    assert [r["resultados"][0]["valores"]["C0"] for r in result["sensibilidad"][:3]] == [6, 11, 16]
+    assert [
+        r["resultados"][0]["valores"]["C0"] for r in result["sensibilidad"][:3]
+    ] == [6, 11, 16]
     model["costes"] = model["costes"][1:]
     assert evaluate(model)["base"]["resultados"][0]["valores"]["C0"] is None
 
@@ -204,14 +300,28 @@ def test_complete_costs_horizons_and_missing_component(model):
 def test_ungranted_aid_is_excluded_even_when_amount_unknown(model):
     model["criterios"][0].update(tipo="coste", sentido="min", unidad="M_EUR_2026")
     model["escalas"] = [r for r in model["escalas"] if r["indicador"] != "C0"]
-    model["escalas"] += [{"indicador": "C0", "valor": x, "puntuacion": y}
-                         for x, y in [(0, 100), (20, 0)]]
-    model["costes"] = [evidence(escenario="BASE", alternativa=p["id"], concepto=item,
-                                inicial=1e6 if item == "suelo" else 0,
-                                anual=1e6 if item == "personal" else 0)
-                       for p in model["parques"] for item in COST_ITEMS]
-    aid = {"escenario": "BASE", "alternativa": "PRUEBA-0", "concepto": "ayudas",
-           "concedida": "no", "inicial": None, "anual": None}
+    model["escalas"] += [
+        {"indicador": "C0", "valor": x, "puntuacion": y} for x, y in [(0, 100), (20, 0)]
+    ]
+    model["costes"] = [
+        evidence(
+            escenario="BASE",
+            alternativa=p["id"],
+            concepto=item,
+            inicial=1e6 if item == "suelo" else 0,
+            anual=1e6 if item == "personal" else 0,
+        )
+        for p in model["parques"]
+        for item in COST_ITEMS
+    ]
+    aid = {
+        "escenario": "BASE",
+        "alternativa": "PRUEBA-0",
+        "concepto": "ayudas",
+        "concedida": "no",
+        "inicial": None,
+        "anual": None,
+    }
     model["costes"].append(aid)
     assert evaluate(model)["base"]["resultados"][0]["valores"]["C0"] == 11
     aid.update(evidence(inicial=2e6, anual=1e5))
@@ -223,8 +333,14 @@ def test_ungranted_aid_is_excluded_even_when_amount_unknown(model):
 
 
 def test_physical_coverage_counts_purchase_and_rental_once():
-    purchase = {"id": "COMPRA", "espacio_id": "ESP-1", "tipo_activo": "nave",
-                "modalidad": "compra", "region": "Aragón", "referencia_fisica": "calle E, 10"}
+    purchase = {
+        "id": "COMPRA",
+        "espacio_id": "ESP-1",
+        "tipo_activo": "nave",
+        "modalidad": "compra",
+        "region": "Aragón",
+        "referencia_fisica": "calle E, 10",
+    }
     rental = {**purchase, "id": "ALQUILER", "modalidad": "alquiler"}
     assert len(physical_spaces([purchase, rental], revised=True)) == 1
     with pytest.raises(ValueError, match="duplicada"):
@@ -237,16 +353,25 @@ def test_physical_coverage_counts_purchase_and_rental_once():
 
 @pytest.mark.parametrize("volume", [240000, 300000, 360000])
 def test_annual_component_flows_do_not_infer_calendar(volume):
-    flow = annual_flows({"motores_anuales": volume,
-                         "unidad_volumen": "motores_equivalentes_anuales"})
+    flow = annual_flows(
+        {"motores_anuales": volume, "unidad_volumen": "motores_equivalentes_anuales"}
+    )
     assert flow["culatas_anuales"] == flow["ciguenales_anuales"] == volume
     assert flow["horas_anuales"] is None
     with pytest.raises(ValueError, match="Unidad"):
         annual_flows({"motores_anuales": volume, "unidad_volumen": "piezas_totales"})
 
 
-@pytest.mark.parametrize("value,state", [(99, "incumple"), (100, "inconcluso"),
-                                         (149, "inconcluso"), (150, "cumple"), (None, "inconcluso")])
+@pytest.mark.parametrize(
+    "value,state",
+    [
+        (99, "incumple"),
+        (100, "inconcluso"),
+        (149, "inconcluso"),
+        (150, "cumple"),
+        (None, "inconcluso"),
+    ],
+)
 def test_ranges_use_upper_bound_and_missing_is_unknown(value, state):
     need = evidence(minimo=100, maximo=150, unidad="kW")
     capacity = evidence(valor=value, unidad="kW")
@@ -259,15 +384,35 @@ def test_ranges_use_upper_bound_and_missing_is_unknown(value, state):
 def test_new_admission_needs_ranges_and_geometry(model):
     model["parametros"]["formato"] = 2
     for i, row in enumerate(model["parques"]):
-        row.update(espacio_id=row["id"], tipo_activo="nave", modalidad="compra",
-                   referencia_fisica=f"dirección artificial {i}",
-                   region="Aragón" if i < 2 else "Galicia")
-    model["escenarios"][0].update(motores_anuales=300000,
-                                  unidad_volumen="motores_equivalentes_anuales")
-    model["necesidades"] = [evidence(escenario="BASE", requisito="A-02",
-                                     magnitud="edificio", minimo=100, maximo=150, unidad="m2")]
-    model["capacidades"] = [evidence(escenario="BASE", alternativa="PRUEBA-0",
-                                     magnitud="edificio", valor=160, unidad="m2")]
+        row.update(
+            espacio_id=row["id"],
+            tipo_activo="nave",
+            modalidad="compra",
+            referencia_fisica=f"dirección artificial {i}",
+            region="Aragón" if i < 2 else "Galicia",
+        )
+    model["escenarios"][0].update(
+        motores_anuales=300000, unidad_volumen="motores_equivalentes_anuales"
+    )
+    model["necesidades"] = [
+        evidence(
+            escenario="BASE",
+            requisito="A-02",
+            magnitud="edificio",
+            minimo=100,
+            maximo=150,
+            unidad="m2",
+        )
+    ]
+    model["capacidades"] = [
+        evidence(
+            escenario="BASE",
+            alternativa="PRUEBA-0",
+            magnitud="edificio",
+            valor=160,
+            unidad="m2",
+        )
+    ]
     output = evaluate(model)
     assert output["base"]["resultados"][0]["admisibilidad"] == "inconcluso"
     assert output["base"]["resultados"][0]["total"] is None
@@ -281,21 +426,44 @@ def test_new_admission_needs_ranges_and_geometry(model):
 def test_geometry_is_needed_after_all_numeric_checks_pass(model):
     model["parametros"]["formato"] = 2
     for i, row in enumerate(model["parques"]):
-        row.update(espacio_id=row["id"], tipo_activo="nave", modalidad="compra",
-                   referencia_fisica=f"dirección artificial {i}",
-                   region="Aragón" if i < 2 else "Galicia")
-    model["escenarios"][0].update(motores_anuales=300000,
-                                  unidad_volumen="motores_equivalentes_anuales")
-    model["necesidades"] = [evidence(escenario="BASE", requisito=rid, magnitud=rid,
-                                     minimo=1, maximo=2, unidad="unidad_prueba")
-                            for rid in ADMISSION_IDS[1:6]]
-    model["capacidades"] = [evidence(escenario="BASE", alternativa=p["id"],
-                                     magnitud=rid, valor=2, unidad="unidad_prueba")
-                            for p in model["parques"] for rid in ADMISSION_IDS[1:6]]
+        row.update(
+            espacio_id=row["id"],
+            tipo_activo="nave",
+            modalidad="compra",
+            referencia_fisica=f"dirección artificial {i}",
+            region="Aragón" if i < 2 else "Galicia",
+        )
+    model["escenarios"][0].update(
+        motores_anuales=300000, unidad_volumen="motores_equivalentes_anuales"
+    )
+    model["necesidades"] = [
+        evidence(
+            escenario="BASE",
+            requisito=rid,
+            magnitud=rid,
+            minimo=1,
+            maximo=2,
+            unidad="unidad_prueba",
+        )
+        for rid in ADMISSION_IDS[1:6]
+    ]
+    model["capacidades"] = [
+        evidence(
+            escenario="BASE",
+            alternativa=p["id"],
+            magnitud=rid,
+            valor=2,
+            unidad="unidad_prueba",
+        )
+        for p in model["parques"]
+        for rid in ADMISSION_IDS[1:6]
+    ]
     assert evaluate(model)["base"]["resultados"][0]["admisibilidad"] == "inconcluso"
     for row in model["admisibilidad"]:
         if row["requisito"] == "A-02":
-            row.update(encaje_geometrico="comprobado", fuente_geometria="urn:prueba:plano")
+            row.update(
+                encaje_geometrico="comprobado", fuente_geometria="urn:prueba:plano"
+            )
     assert evaluate(model)["base"]["resultados"][0]["admisibilidad"] == "cumple"
     model["capacidades"][0]["valor"] = None
     assert evaluate(model)["base"]["resultados"][0]["admisibilidad"] == "inconcluso"
@@ -308,3 +476,4 @@ def test_historical_snapshots_reproduce_results_exactly():
         expected = json.loads((folder / "resultados.json").read_text())
         expected.pop("trazabilidad")
         assert evaluate(model) == expected
+
