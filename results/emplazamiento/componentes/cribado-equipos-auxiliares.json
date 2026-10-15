@@ -52,10 +52,9 @@
   },
   "limite": "Cajas finales sin útiles, apoyos ni acceso validado; no prueba procesabilidad. Sin ciclo por pieza de inducción ni capacidad real de lavado. Toneladas de cuerpos buenos, no compras, expediciones o carga de vehículos. No modifica calendarios ni libro.",
   "sha256_entradas": {
-    "results/emplazamiento/2026-10-13-recogida-continuacion/culata-geometria.json": "86bd966d834725c7c7dd36934c727a90d74011a1e61f283ca0dbf04e9e7f7859",
-    "results/emplazamiento/2026-10-13-recogida-continuacion/ciguenal-geometria.json": "15aa386bda7a59ae994de9dbc44005466bbfc540f81247ae15aefef3ebd2b9bf",
-    "results/emplazamiento/2026-10-15-continuacion/masa-ciguenal-nominal-revisada.json": "e94ff76ce11aad72adb98836260782fb7957cdf42dfd5ac01078bb875eb4237a",
-    "results/emplazamiento/2026-10-13-recogida-continuacion/cadencia_objetivo.json": "5ee4c54faca4cdf1a4a9d4fec35e409b5c2c68a947e10f37f31c3da6cf87ca02"
+    "data/cad/envolventes-productos.json": "10bda3df256de1de47519fb68984c5e944e151815bd5bc273f3d4d7c7ed30f0a",
+    "results/emplazamiento/componentes/masa-ciguenal-nominal-revisada.json": "e94ff76ce11aad72adb98836260782fb7957cdf42dfd5ac01078bb875eb4237a",
+    "results/emplazamiento/cadencia-objetivo.json": "5c15219fe1c184d1c395efbb0f7a01c0591e126b67249a9f0c91a34538700893"
   },
-  "sha256_codigo": "9f4d185e1b79818a8b3ce2ebd464b43478bdb7ade3c51d10ab6a1addc739fa66"
+  "sha256_codigo": "7c67a78295119f09ac112113b2bebf867218d977e8815d075251810cfda9e4a8"
 }

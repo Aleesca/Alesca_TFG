@@ -1,0 +1,43 @@
+{
+  "productos": [
+    {
+      "producto_seleccionado": "Culata",
+      "envolvente_ejes_del_producto_mm": [
+        566.9000000999997,
+        270.0000002,
+        80.55914637242721
+      ],
+      "unidad_medicion": "mm",
+      "metodo": "Envolvente alineada a los ejes de la definición importada; XCAF por nombre y BRepBndLib.AddOptimal sin triangulación.",
+      "trazabilidad": {
+        "entrada": "data/cad/Culata.step",
+        "sha256_entrada": "22d2cd814e7c40317683569456debc35926d34db4b56090cc27424a4a83f54b2",
+        "sha256_entrada_lf": "c8c8e7d12add3f6806c8c93382f3358a73144ba7e21205482dfe0321d89757c0",
+        "medicion_git": "678337048e951b06323c2cb4c00f9bd9d90078d5",
+        "sha256_medicion_git": "1627978a5ed5b5a40bcd74632dde8e46e2ba6048d2a3af7df36cc31a5d933f9d",
+        "sha256_codigo_medicion_lf": "3c77a0ee6f44b4bd70388b5f96d93b8a769cd0712564ce17dd9f7d06aeb74034",
+        "lector": "8.0.1.0.0"
+      }
+    },
+    {
+      "producto_seleccionado": "Ciguenal v1",
+      "envolvente_ejes_del_producto_mm": [
+        726.7,
+        152.0,
+        160.0000001
+      ],
+      "unidad_medicion": "mm",
+      "metodo": "Envolvente alineada a los ejes de la definición importada; XCAF por nombre y BRepBndLib.AddOptimal sin triangulación.",
+      "trazabilidad": {
+        "entrada": "data/cad/Ciguenal.step",
+        "sha256_entrada": "e9eb888a9c65774c80baf6cd9ce2c836f8f3cb75e2c498be157e1a37f189d2ae",
+        "sha256_entrada_lf": "2bb67adc1265fb585e02bb4009f5fc1c2188bff1022a589fa2304e6762b8b2b1",
+        "medicion_git": "46e66388e5e4d0d1ff35381afd8d868470a2f152",
+        "sha256_medicion_git": "d91d140ea793b1b752b3c805675296c343ceb317b2e2942727d7953bb3ff6706",
+        "sha256_codigo_medicion_lf": "3c77a0ee6f44b4bd70388b5f96d93b8a769cd0712564ce17dd9f7d06aeb74034",
+        "lector": "8.0.1.0.0"
+      }
+    }
+  ],
+  "limite": "Cotas de los cuerpos finales para cribado; no incluyen bruto, útiles, apoyos, separaciones o tolerancias. El volumen adoptado de culata está en results/emplazamiento/componentes/culata-volumen-fusion.json."
+}

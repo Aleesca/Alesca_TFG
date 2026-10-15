@@ -77,7 +77,7 @@
   "masa_kg": null,
   "densidad_adoptada_kg_m3": null,
   "precision_api": "La documentación de CalculationAccuracy describe High +/-0.1% y VeryHigh +/-0.01% para cálculo de propiedades; no son cotas del error del CAD, del importador ni de la masa real.",
-  "limite": "Volumen del cuerpo final Culata, no del ensamblaje o de la preforma. Masa pendiente de densidad documentada para la aleación elegida. No modifica el STEP, el contrato ni los resultados históricos.",
+  "limite": "Volumen del cuerpo final Culata, no del ensamblaje o de la preforma. La masa preliminar con densidad de referencia se deriva aparte en masa-culata-nominal.json; esta lectura no mide la masa ni utiliza el material original. No modifica el STEP.",
   "trazabilidad": {
     "fusion_importar_culata.py": "0468bc78386fb1eb736da04149291d651456a33836bf14c4cdda8a76993ac40c",
     "fusion_leer_volumen_culata.py": "d15296fef1e040d792f982172c04572a684610c97ebd8d43c07a07f16bd7c3f1"

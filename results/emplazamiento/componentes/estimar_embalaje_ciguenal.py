@@ -1,4 +1,4 @@
-"""Propuesta logística de cuerpos finales; sin selección o validación del útil."""
+"""Hipótesis logística aceptada para cuerpos finales; útil por validar."""
 
 import hashlib
 import json
@@ -6,13 +6,15 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
-OLD = ROOT / 'results/emplazamiento/2026-10-13-recogida-continuacion'
 
 
 def main():
-    paths = [OLD / 'ciguenal-geometria.json', HERE / 'masa-ciguenal-nominal-revisada.json',
-             OLD / 'cadencia_objetivo.json']
-    geometry, mass, cadence = [json.loads(p.read_text(encoding='utf-8')) for p in paths]
+    paths = [ROOT / 'data/cad/envolventes-productos.json',
+             HERE / 'masa-ciguenal-nominal-revisada.json',
+             HERE.parent / 'cadencia-objetivo.json']
+    envelopes, mass, cadence = [json.loads(p.read_text(encoding='utf-8')) for p in paths]
+    geometry = next(r for r in envelopes['productos']
+                    if r['producto_seleccionado'] == 'Ciguenal v1')
     count = 12
     pattern = [1, 4, 3]
     reference_inside = [1126, 926, 842]
@@ -21,7 +23,8 @@ def main():
     base = [r for r in cadence['cadencias'] if r['escenario_calendario'] == 'BASE'
             and r['piezas_buenas_objetivo_anuales_por_familia'] == 300000]
     result = {
-        'fecha': '2026-10-15', 'estado': 'propuesta_pendiente_de_decision_autoral',
+        'fecha': '2026-10-15', 'estado': 'hipotesis_preliminar_aceptada_por_usuario',
+        'decision': 'Usuario: Sí, adoptar como hipótesis preliminar; 2026-10-15',
         'familia_y_estado': 'ciguenal_final_bueno',
         'hipotesis_propuesta': {'base_exterior_mm': [1200, 1000],
                                 'piezas_por_bastidor': count, 'patron_xyz': pattern},
@@ -47,6 +50,13 @@ def main():
             'municipio_atribuido': r['municipio_atribuido'],
             'estado_fuente_local': r['estado_fuente_local'],
             'horas_nominales_existentes': r['horas_nominales'],
+            'dias_apertura_nominal': r['dias_apertura_nominal'],
+            'piezas_buenas_por_jornada_media':
+                300000 / r['dias_apertura_nominal'],
+            'cargas_equivalentes_por_jornada_media':
+                300000 / count / r['dias_apertura_nominal'],
+            'masa_neta_por_jornada_media_kg':
+                300000 * mass['masa_nominal_kg'] / r['dias_apertura_nominal'],
             'cargas_equivalentes_por_hora_nominal':
                 300000 / count / r['horas_nominales'],
         } for r in base],
@@ -54,7 +64,10 @@ def main():
                   'retención, apoyos, extracción o estabilidad validados. No certifica '
                   'capacidad del conjunto ni adopta la tara del catálogo para un bastidor '
                   'propio. Las cargas equivalentes no son parque de bastidores, '
-                  'expediciones diarias, camiones o almacenamiento. Preformas excluidas.',
+                  'programa diario de expediciones, camiones o almacenamiento. '
+                  'Los cocientes por jornada son medias anuales sin redondear a '
+                  'bastidores completos; no fijan existencias ni actividad logística '
+                  'durante el cierre productivo. Preformas excluidas.',
         'sha256_entradas': {p.relative_to(ROOT).as_posix():
                            hashlib.sha256(p.read_bytes()).hexdigest() for p in paths},
         'sha256_codigo': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),

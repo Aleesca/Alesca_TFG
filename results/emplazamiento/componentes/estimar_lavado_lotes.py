@@ -6,13 +6,15 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
-OLD = ROOT / 'results/emplazamiento/2026-10-13-recogida-continuacion'
 
 
 def main():
-    paths = [OLD / 'ciguenal-geometria.json', HERE / 'masa-ciguenal-nominal-revisada.json',
-             OLD / 'cadencia_objetivo.json']
-    geometry, mass, cadence = [json.loads(p.read_text(encoding='utf-8')) for p in paths]
+    paths = [ROOT / 'data/cad/envolventes-productos.json',
+             HERE / 'masa-ciguenal-nominal-revisada.json',
+             HERE.parent / 'cadencia-objetivo.json']
+    envelopes, mass, cadence = [json.loads(p.read_text(encoding='utf-8')) for p in paths]
+    geometry = next(r for r in envelopes['productos']
+                    if r['producto_seleccionado'] == 'Ciguenal v1')
     count = 6
     interval_s = 240
     pattern = [1, 3, 2]
