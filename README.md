@@ -103,7 +103,15 @@ Después, sincroniza con `sync --locked` y ejecuta programas, pytest o Ruff con
 .\scripts\uv.ps1 run --locked python programa.py
 .\scripts\uv.ps1 run --locked pytest
 .\scripts\uv.ps1 run --locked ruff check .
+.\scripts\uv.ps1 run --locked ruff format --check .
 ```
+
+Ruff analiza y formatea el Python del repositorio. `results/` queda fuera de
+ambos comandos: cada campaña conserva los bytes que identifica su SHA-256. El
+formateador deja también sin reescribir `src/emplazamiento_ahp.py`,
+`scripts/calcular_calendario_emplazamiento.py` y
+`scripts/medir_cad_emplazamiento.py` mientras esa huella siga en las
+comprobaciones. La configuración está en `pyproject.toml`.
 
 En CachyOS, usa `bash scripts/uv.sh` con los mismos argumentos. pytest y Ruff
 son herramientas de desarrollo; todavía no hay pruebas del modelo. El comando
