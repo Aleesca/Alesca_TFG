@@ -876,8 +876,8 @@ de las fechas y sin descontar todavía fiestas locales o autonómicas:
 | 2026 | 3–23 de agosto | 15 | 21 |
 | 2027 | 2–22 de agosto | 15 | 22 |
 
-La cuenta de fechas se conserva en el
-[código de comprobación de esta campaña](../../results/emplazamiento/2026-10-13-recogida-datos/verificar_adquisicion.py).
+La cuenta de fechas de esa campaña permanece en el historial de Git, en
+`results/emplazamiento/2026-10-13-recogida-datos/verificar_adquisicion.py`.
 Estos recuentos son brutos: no fijan días anuales, horas disponibles ni
 cobertura. La resolución RC-02 respalda únicamente 2026; un calendario de
 2027 necesita sus propios originales nacional/autonómicos y locales.
