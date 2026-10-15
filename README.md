@@ -11,6 +11,7 @@ mediante simulación de eventos discretos.
   cálculo de emplazamientos.
 - [`TFG_Memoria/README.md`](TFG_Memoria/README.md): organización y flujo de
   trabajo de la memoria LaTeX.
+- [`docs/notas-trabajo.md`](docs/notas-trabajo.md): cómo pedir un cambio.
 - [`plans/`](plans/): plan intermedio, solo mientras el trabajo no esté en el archivo.
 - [`.agents/skills/`](.agents/skills/): flujos reutilizables adaptados al
   gobierno, la documentación y las herramientas del TFG.
