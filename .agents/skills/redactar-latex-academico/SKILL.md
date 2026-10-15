@@ -15,6 +15,8 @@ Prioriza lo que sostiene la hipótesis, el método, la evaluación y los resulta
 
 Al revisar el estilo, conserva hechos, citas, cifras, símbolos, unidades, ecuaciones, atribuciones y el alcance de la evidencia. Sigue [guia-redaccion.md](references/guia-redaccion.md).
 
+Al redactar la memoria, sigue `TFG_Memoria/docs/criterios_redaccion_y_decisiones.md` y `TFG_Memoria/docs/metodologia_redaccion.md`.
+
 Reutiliza macros y comandos del proyecto antes de repetir formato a mano. Numera, etiqueta y menciona en el texto cada ecuación, figura y tabla. Da procedencia a datos, figuras, tablas y resultados. Sustituye un bloque largo de código por una explicación, una ecuación o un pseudocódigo breve cuando baste.
 
 Al citar o tocar `TFG_Memoria/refs.bib`, sigue [patrones-referencias-ieee.md](references/patrones-referencias-ieee.md): las reglas comunes van una vez y cada tipo solo añade lo que cambia. La bibliografía sale de ese archivo con `\bibliographystyle{IEEEtran}`. No numeres la lista a mano. Citas múltiples sin comprimir: `[1], [2], [3]`.
