@@ -17,7 +17,7 @@ Al revisar el estilo, conserva hechos, citas, cifras, símbolos, unidades, ecuac
 
 Reutiliza macros y comandos del proyecto antes de repetir formato a mano. Numera, etiqueta y menciona en el texto cada ecuación, figura y tabla. Da procedencia a datos, figuras, tablas y resultados. Sustituye un bloque largo de código por una explicación, una ecuación o un pseudocódigo breve cuando baste.
 
-Al citar o tocar `TFG_Memoria/refs.bib`, sigue [patrones-referencias-ieee.md](references/patrones-referencias-ieee.md). La bibliografía sale de ese archivo con `\bibliographystyle{IEEEtran}`. No numeres la lista a mano. Citas múltiples sin comprimir: `[1], [2], [3]`.
+Al citar o tocar `TFG_Memoria/refs.bib`, sigue [patrones-referencias-ieee.md](references/patrones-referencias-ieee.md): las reglas comunes van una vez y cada tipo solo añade lo que cambia. La bibliografía sale de ese archivo con `\bibliographystyle{IEEEtran}`. No numeres la lista a mano. Citas múltiples sin comprimir: `[1], [2], [3]`.
 
 Figuras nuevas: «Flujo ligero para nuevas figuras» en `TFG_Memoria/docs/criterios_redaccion_y_decisiones.md`. Etiqueta `fig:...`.
 
