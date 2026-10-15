@@ -339,7 +339,7 @@ Las afirmaciones todavía no cubiertas se registrarán en
 
 ## Apoyo al emplazamiento: campaña del 2026-10-08
 
-Esta campaña ejecuta el [plan de preparación del emplazamiento](../../plans/emplazamiento-planta-motorizacion.md).
+Esta campaña reúne las fuentes del dossier de apoyo.
 Sus fuentes sirven al dossier de apoyo, sin incorporarse por ahora a `refs.bib`
 ni a la memoria compilada. El registro de esta campaña no modifica los acuerdos
 de redacción anteriores.
@@ -360,13 +360,10 @@ leídos.
 - [Dossier activo de preparación](emplazamiento-planta-motorizacion.md):
   comparación europea, ficha espacial, criterios candidatos CA-01 a CA-08,
   fuentes adicionales F40–F42 y consultas dirigidas.
-- [Seguimiento de ejecución](../../plans/ejecucion/emplazamiento-planta-motorizacion.md):
-  autorización, integridad del plan y verificaciones.
 
 ## Apoyo a la selección AHP: ejecución del 2026-10-08
 
-La nueva etapa continúa la campaña industrial anterior conforme al mismo
-[plan autorizado](../../plans/emplazamiento-planta-motorizacion.md#plan-de-implementación-de-la-selección-mediante-ahp).
+La nueva etapa continúa la campaña industrial anterior.
 Las fuentes territoriales y los parámetros construidos para el caso se mantienen
 separados. Los originales se comprobarán después del descubrimiento con Exa;
 la aparición en los resultados no acredita una afirmación.
@@ -378,9 +375,7 @@ la aparición en los resultados no acredita una afirmación.
 | AHP-03 | Escenarios preliminares de producción, superficie y recursos. | Referentes ya registrados, bibliografía y repositorios abiertos, incluido Kaggle. | Separar valores observados de supuestos construidos; explicar unidades, justificación, licencia y pertinencia. | [Registro del caso](emplazamiento-ahp-caso-datos.md): escenarios construidos y cuatro repositorios examinados; sin dataset pertinente para calibrar toda la planta. Recursos y servicios permanecen ND. |
 | AHP-04 | Fundamento de pesos mediante autovector principal, reciprocidad y consistencia. | Publicaciones originales del método AHP; metodología y comprobación del cálculo. | Localizar ecuaciones y condiciones consultadas; separar el método AHP de la puntuación de parques mediante indicadores. | Sección 2 de Saaty, EJPAM 1(1), 2008, pp. 124–131, y tabla 5, en el [dossier activo](emplazamiento-planta-motorizacion.md#fuente-metodológica-para-el-cálculo-posterior). Serie RI identificada en el programa y fundamento incorporado a la memoria; sin juicios ni clasificación territorial. |
 
-Los avances y las verificaciones de esta ejecución se mantienen en su
-[seguimiento](../../plans/ejecucion/emplazamiento-planta-motorizacion.md#nueva-ejecución-del-2026-10-08-selección-mediante-ahp).
-La evidencia extensa quedará en los informes académicos de cada ámbito.
+La evidencia extensa queda en los informes académicos de cada ámbito.
 
 El contraste complementario del 2026-10-08 incorpora a `refs.bib` y al texto
 compilado únicamente Saaty, el anuncio de adjudicación directa de PLISAN y su
@@ -413,8 +408,6 @@ y las 21 consultas delegadas con Exa al subagente GPT-6 Luna. Los 210 resultados
 solicitados son un contador de descubrimiento, no de documentos leídos. El
 cálculo de tres turnos se presenta condicionado a días y horas disponibles,
 sin asignar piezas por motor o reemplazar las entradas del cálculo territorial.
-La autorización y el cierre de este contraste se registran en el
-[seguimiento de ejecución](../../plans/ejecucion/emplazamiento-planta-motorizacion.md#encargo-de-contraste-documental-del-2026-10-13).
 
 ## Predimensionado y pérdidas del caso revisado: 2026-10-13
 
@@ -448,8 +441,6 @@ calendario y contraste de equipos están en el
 [registro del caso](emplazamiento-ahp-caso-datos.md#recogida-de-entradas-evidencia-del-2026-10-13);
 las observaciones inmobiliarias, tarifa y ayuda candidata, en el
 [registro territorial](emplazamiento-ahp-regiones.md#contraste-de-la-recogida-de-datos-2026-10-13).
-Las decisiones, lagunas y verificaciones de la ejecución permanecen en el
-[seguimiento](../../plans/ejecucion/recogida-datos-emplazamiento.md).
 
 | Necesidad de evidencia | Resultado y límite de lectura |
 |---|---|

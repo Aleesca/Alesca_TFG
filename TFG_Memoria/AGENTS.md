@@ -50,8 +50,8 @@ contrastada con la evidencia disponible.
   criterios editoriales y decisiones pendientes.
 - Los demás archivos de `docs/`: requisitos, fuentes, citas, figuras y
   referencias cruzadas pendientes.
-- `../plans/ejecucion/<nombre-del-plan>.md`: orden autorizada, estado,
-  incidencias y verificaciones de la ejecución, con enlaces a las evidencias.
+- No se amplían registros de ejecución. El texto guardado tiene que seguir
+  siendo cierto.
 
 `main.tex` determina qué módulos se compilan y en qué orden. Los auxiliares de
 LaTeX y el PDF generado no son fuentes de verdad.
@@ -66,7 +66,7 @@ LaTeX y el PDF generado no son fuentes de verdad.
   resultados, discusión y conclusiones.
 - Conservar la clase documental, las macros y la estructura modular existentes,
   salvo que una necesidad académica o reglamentaria justifique un cambio
-  coherente con el plan cerrado.
+  coherente con el acuerdo.
 - Trabajar normalmente por subsección y revisar la coherencia global al cerrar
   una sección o un bloque.
 - Aplicar el [criterio editorial de continuidad y claridad](docs/criterios_redaccion_y_decisiones.md#continuidad-y-claridad-de-la-exposición)
@@ -80,24 +80,15 @@ LaTeX y el PDF generado no son fuentes de verdad.
 
 ## Planificación y ejecución editorial
 
-La orden de implementar cierra el plan presentado, en archivo o chat, y autoriza
-empezar sin otra confirmación. No exige crear un archivo de plan para cada
-retoque. Durante la ejecución el plan permanece íntegramente en lectura,
-incluidas casillas, estados, enlaces y decisiones. Si un registro editorial
-actúa como plan cerrado, también se protege íntegramente.
-
-El seguimiento se mantiene en `../plans/ejecucion/<nombre-del-plan>.md`, con la
-orden autorizada, estado, incidencias y verificaciones. Para un plan en archivo,
-se registra el SHA-256 antes de ejecutar y se compara al cerrar; para un acuerdo
-en chat, se identifica el mensaje autorizado. Las evidencias se conservan en
-sus registros propietarios y se enlazan desde el seguimiento.
+La orden de implementar cierra el acuerdo del chat, o de un plan intermedio si
+se escribió uno, y autoriza empezar sin otra confirmación. No exige crear un
+archivo de plan para cada retoque. No se amplían registros de ejecución. El
+texto guardado tiene que seguir siendo cierto.
 
 Una necesidad académica, reglamentaria o documental que exija cambiar alcance,
-estrategia, secuencia, dependencias, entregables o aceptación se registra con su
-impacto y detiene toda la implementación, conservando lo realizado. No se adapta
-el plan, la spec ni otros requisitos al resultado. Solo una instrucción explícita
-del usuario reabre la planificación; se revisa incrementalmente el mismo
-documento y después se requiere una nueva orden de implementar.
+estrategia, secuencia, dependencias, entregables o aceptación se comunica y
+detiene la implementación, conservando lo realizado. Solo una instrucción
+explícita del usuario cambia ese acuerdo.
 
 ## Documentación que consultar
 
@@ -136,14 +127,11 @@ defecto.
 
 ## Sincronización obligatoria
 
-Los cambios de alcance narrativo se resuelven en planificación. Durante la
+Los cambios de alcance narrativo se acuerdan con el usuario. Durante la
 implementación se actualizan los registros editoriales afectados por las
-fuentes, figuras, referencias o evidencias previstas en el acuerdo, siempre que
-no actúen como plan cerrado. Los pendientes y decisiones se mantienen en sus
-registros propietarios; los avances, incidencias y cierre, en el registro de
-ejecución. Un retoque de estilo sin efecto en criterios, fuentes, alcance o
-evidencia no exige entradas en registros especializados adicionales al
-seguimiento del plan cerrado.
+fuentes, figuras, referencias o evidencias previstas en el acuerdo. Un retoque
+de estilo sin efecto en criterios, fuentes, alcance o evidencia no exige otro
+registro.
 
 ## Verificación
 

@@ -173,8 +173,7 @@ del caso, en metodología. Las decisiones confirmadas permanecen en sus
 documentos propietarios. Por instrucción posterior del autor se retira la
 nota de borrador y se cierra la revisión autoral pendiente. No se atribuyen
 resultados ni novedad demostrada sin evidencia.
-Los ajustes se aplicaron el 2026-10-01 conforme al
-[plan de refinamiento](../../plans/refinamiento-estado-del-arte.md). El texto
+Los ajustes se aplicaron el 2026-10-01. El texto
 resultante queda cerrado por instrucción expresa del autor.
 
 **Guía para empezar a redactar.** Preparar cada subsección conforme a la
@@ -184,13 +183,7 @@ sin respaldo en [citas pendientes](citas_pendientes_redaccion.md). Las memorias
 ajenas consultadas para diseñar este esquema son ejemplos de arquitectura,
 no fuentes técnicas del capítulo.
 
-**Plan de trabajo.** El
-[plan operativo inicial](../../plans/redaccion-estado-del-arte.md) conserva la
-preparación y la entrega del capítulo. El
-[plan independiente de refinamiento](../../plans/refinamiento-estado-del-arte.md)
-recoge las observaciones aceptadas, incluida la separación de decisiones
-personales conservando 2.5, y registra los cambios aplicados y su verificación.
-Los apartados 2.1–2.5 se han releído como conjunto; el autor confirma que no
+**Plan de trabajo.** Los apartados 2.1–2.5 se han releído como conjunto; el autor confirma que no
 queda revisión suya pendiente.
 La síntesis crítica ya se retiró por decisión del autor del 2026-10-01;
 la comparación de enfoques de 2.4 se conserva.
@@ -198,8 +191,7 @@ la comparación de enfoques de 2.4 se conserva.
 **Revisión estilística del 2026-10-02.** Ejecutada por orden del autor sobre
 2.1–2.5, sin cambiar los títulos ni la función de los apartados. El
 [criterio de continuidad y claridad](criterios_redaccion_y_decisiones.md#continuidad-y-claridad-de-la-exposición)
-guía los enlaces entre ideas y la integración de las cautelas. Su contraste y
-verificación se registran en el mismo plan de refinamiento; el cierre autoral
+guía los enlaces entre ideas y la integración de las cautelas. El cierre autoral
 anterior conserva su fecha y alcance.
 
 # 3. Metodología

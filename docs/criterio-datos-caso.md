@@ -16,6 +16,3 @@ límites de cada dato o supuesto deberán quedar identificados para que el caso
 sea reproducible y sus conclusiones no se atribuyan a una planta real.
 
 Las fuentes concretas, la demanda y las condiciones de uso siguen pendientes.
-El seguimiento de JATO y del criterio alternativo está en el
-[plan de organización](../plans/organizacion-tfg-planta-motorizacion.md),
-registros `ORG-004` y `ORG-013`.

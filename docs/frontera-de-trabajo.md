@@ -13,11 +13,7 @@ motor y su ensayo final.
 
 Esta frontera no define todavía las características técnicas del motor
 genérico, las operaciones y controles de culata y cigüeñal, las rutas, los
-datos, la base y el valor de la demanda ni las exclusiones detalladas. Esas
-decisiones se resolverán cuando el hito pertinente las necesite; su seguimiento
-está en el
-[plan de organización](../plans/organizacion-tfg-planta-motorizacion.md),
-registro `ORG-005`.
+datos, la base y el valor de la demanda ni las exclusiones detalladas.
 
 ## Alcance del emplazamiento: revisión del 2026-10-13
 

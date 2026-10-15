@@ -9,9 +9,7 @@ separando inmueble, parque y modalidad contractual. La cobertura preliminar
 identifica seis espacios; su admisibilidad y comparabilidad siguen inconclusas.
 
 La lista corta reúne seis comunidades autónomas con actividad industrial
-pertinente y fuentes públicas localizables. Se preparó para la elección regional
-prevista en el [plan autorizado](../../plans/emplazamiento-planta-motorizacion.md#secuencia-de-trabajo).
-El usuario escogió **Castilla y León, Aragón y Galicia** en el chat durante la
+pertinente y fuentes públicas localizables. El usuario escogió **Castilla y León, Aragón y Galicia** en el chat durante la
 ejecución del 2026-10-08. Esa elección autoriza profundizar en los parques de
 estas regiones; las filas iniciales conservan la justificación y las alternativas
 consideradas, sin expresar un orden de preferencia. Las fichas posteriores
@@ -63,8 +61,7 @@ aragonés, y la red gallega de componentes junto con información industrial y
 portuaria del área de Vigo [R02], [R05], [R06], [R08], [R09]. La razón es obtener
 tres contextos industriales y logísticos distintos con entradas documentales
 comprobadas; no afirmar que tengan menores costes o mejores condiciones de
-implantación. La referencia al mensaje del usuario se conserva en el
-[seguimiento propietario](../../plans/ejecucion/emplazamiento-planta-motorizacion.md).
+implantación.
 
 **País Vasco, Cataluña y Comunitat Valenciana son alternativas posibles.** País
 Vasco permite centrar la investigación en fabricación avanzada y servicios;
@@ -529,7 +526,7 @@ ambiental; A-02, disponibilidad y encaje con necesidades; A-03 y A-04, demandas
 y condiciones individuales de conexión; A-05, flujos y aceptación de residuos
 y vertido separados; A-06, vehículos y acceso final; A-07, condicionantes
 parcelarios y detalle mínimo de seguridad. El
-[inventario de ejecución](../../plans/ejecucion/recogida-datos-emplazamiento-lagunas.csv)
+[inventario de lagunas](../../data/emplazamiento/recogida-datos-emplazamiento-lagunas.csv)
 identifica claves, campos, responsables y próxima actuación.
 
 La búsqueda no obtuvo cobertura/horarios de vigilancia que permitieran fijar

@@ -6,14 +6,12 @@ mediante simulación de eventos discretos.
 
 ## Puntos de entrada
 
-- [`AGENTS.md`](AGENTS.md): reglas de trabajo y consulta del contexto por ámbito.
-- [Plan de organización](plans/organizacion-tfg-planta-motorizacion.md): hitos,
-  propuestas y decisiones pendientes del trabajo técnico.
-- [`specs/ESPECIFICACION.md`](specs/ESPECIFICACION.md): catálogo y reglas de las
+- [`AGENTS.md`](AGENTS.md): reglas de trabajo del repositorio.
+- [`specs/ESPECIFICACION.md`](specs/ESPECIFICACION.md): catálogo de las
   especificaciones funcionales.
 - [`TFG_Memoria/README.md`](TFG_Memoria/README.md): organización y flujo de
   trabajo de la memoria LaTeX.
-- [`plans/`](plans/): planes de implantación y evolución del proyecto.
+- [`plans/`](plans/): plan intermedio, solo mientras el trabajo no esté en el archivo.
 - [`references/propuestas-pendientes/`](references/propuestas-pendientes/README.md):
   cinco fuentes de contexto conservadas como propuestas originales.
 - [`.agents/skills/`](.agents/skills/): flujos reutilizables adaptados al
@@ -30,7 +28,7 @@ la memoria, sin crear bitácoras intermedias ni carpetas de seguimiento.
 
 | Directorio | Responsabilidad |
 |---|---|
-| `plans/` | Planes de trabajo del proyecto, sin carpetas de ejecución ni bitácoras intermedias. |
+| `plans/` | Plan intermedio. Se retira cuando el trabajo ya está en el archivo. |
 | `docs/` | Decisiones metodológicas y notas técnicas del proyecto. |
 | `references/propuestas-pendientes/` | Documentos originales de contexto, sin autoridad normativa. |
 | `specs/` | Contratos concisos de capacidades funcionales vigentes. |
@@ -60,8 +58,7 @@ uv python install 3.14.7
 ```
 
 El lanzador de Windows guarda el entorno fuera del repositorio. La instalación
-y ejecución en CachyOS también se han validado; sus resultados constan en el
-[registro de ejecución](plans/ejecucion/entorno-python-uv-multiplataforma.md).
+y ejecución en CachyOS también se han validado.
 Para preparar el entorno en CachyOS con el instalador oficial, ejecuta:
 
 ```bash
@@ -120,8 +117,6 @@ no se instale como paquete.
 
 La cadena propuesta abarca caso, emplazamiento, producto, demanda, procesos,
 capacidad, distribución en planta, manutención, simulación y evaluación económica.
-El alcance concreto, los métodos y sus umbrales siguen pospuestos hasta el hito
-que los necesite; entonces se resolverán en el
-[plan propietario](plans/organizacion-tfg-planta-motorizacion.md). Los cuatro
-documentos del paquete inicial y la declaración de intenciones posterior están
-disponibles, pero no sustituyen las decisiones vigentes del repositorio.
+El alcance y los métodos confirmados están en
+[la frontera](docs/frontera-de-trabajo.md) y en el
+[criterio de modelado](docs/criterio-inicial-modelado-evaluacion.md).

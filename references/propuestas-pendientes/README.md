@@ -8,8 +8,9 @@ preparar su flujo de trabajo.
 Los textos usan expresiones como «vigente», «fuente de verdad» y «prevalece», y
 proponen métodos, umbrales y un calendario. Esas expresiones pertenecen al
 paquete original: **no atribuyen autoridad a estos archivos dentro del
-repositorio**. La secuencia y el estado de cada propuesta se consultan en el
-[plan de organización](../../plans/organizacion-tfg-planta-motorizacion.md).
+repositorio**. Las decisiones ya confirmadas están en
+[el criterio de modelado](../../docs/criterio-inicial-modelado-evaluacion.md)
+y en [la frontera](../../docs/frontera-de-trabajo.md).
 
 | Documento original | Uso previsto |
 |---|---|
