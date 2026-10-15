@@ -3,7 +3,9 @@ name: crear-commits-pequenos
 description: Úsala cuando el usuario pida preparar, dividir, organizar, hacer o revisar commits en este repositorio.
 ---
 
-Parte en unidades pequeñas: una intención por commit. El cambio va con las pruebas o la documentación que necesita para entenderse.
+Parte en unidades pequeñas: una intención por commit. El cambio va con las pruebas o la documentación que necesita para entenderse. No fuerces un corte que deje el repositorio roto o el commit incomprensible.
+
+PDF, imágenes y datasets van con la unidad funcional a la que pertenecen. Sepáralos si son un resultado que se revisa aparte de la herramienta.
 
 Asuntos en inglés, Conventional Commits, como el historial: `type(scope): imperative description`, minúsculas, sin punto final. Tipos vistos: `feat`, `docs`, `test`, `build`, `style`, `chore`, `data`. Si no cabe, otro tipo de Conventional Commits en el mismo molde.
 
