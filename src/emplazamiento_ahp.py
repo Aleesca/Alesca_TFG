@@ -1,4 +1,11 @@
-"""AHP para pesos e indicadores fijos de emplazamientos; SPEC-001."""
+"""Evaluate fixed-layout site alternatives with hierarchical AHP.
+
+Read a workbook of criteria, judgments, admission, and costs, then write
+weights, scores, and sensitivity for that comparison. The consistency
+ceiling in this code is 0.10 and the random-index series is the table
+stored in this module. Missing evidence blocks a selection. The command
+does not fill gaps or treat a sufficient area as a geometric fit.
+"""
 
 from __future__ import annotations
 
@@ -28,6 +35,22 @@ REGIONS = {"Castilla y León", "Aragón", "Galicia"}
 
 
 def number(value):
+    """Coerce a finite int or float to float.
+
+    Accept only magnitudes that can be used as real numbers in a score or a
+    check. Booleans are rejected because they are integers in Python. NaN and
+    infinities are rejected instead of being carried into a later result.
+
+    Args:
+        value: Candidate magnitude. The signature does not annotate a type.
+
+    Returns:
+        The same magnitude as a float.
+
+    Raises:
+        TypeError: value is a bool or is not an int or float.
+        ValueError: value is NaN or infinite.
+    """
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise TypeError(f"Se esperaba un número, recibido {value!r}")
     if not math.isfinite(value):
@@ -36,6 +59,22 @@ def number(value):
 
 
 def index_unique(rows, keys):
+    """Index rows by one composite key and reject duplicates.
+
+    Build the key from the named fields in order. None and an empty string
+    count as incomplete and do not collapse into one blank key. A repeated
+    key is rejected rather than overwritten. The row objects are not copied.
+
+    Args:
+        rows: Sequence of mappings to index.
+        keys: Field names that form the key, in order.
+
+    Returns:
+        Mapping from each key tuple to its row.
+
+    Raises:
+        ValueError: A key field is missing or blank, or two rows share a key.
+    """
     result = {}
     for row in rows:
         key = tuple(row.get(k) for k in keys)
@@ -48,7 +87,26 @@ def index_unique(rows, keys):
 
 
 def ahp(matrix):
-    """Autovector de Perron y CR de una matriz completa recíproca."""
+    """Return the Perron vector and consistency ratio of a reciprocal matrix.
+
+    Normalize the principal eigenvector of a complete positive reciprocal
+    matrix and compare its consistency index with the documented Saaty RI
+    series. Reject matrices that are empty, not square, not positive, not
+    reciprocal, or outside the orders covered by that series.
+
+    Args:
+        matrix: Square sequence of positive finite pairwise judgments. The
+            diagonal is 1 and each entry times its transpose is 1.
+
+    Returns:
+        Mapping with normalized weights, lambda_max, CI, RI, CR, and the
+        matrix that was evaluated.
+
+    Raises:
+        ValueError: The matrix fails the shape, sign, reciprocity, diagonal,
+            or documented-order conditions, or the principal vector is not
+            positive.
+    """
     a = np.asarray(matrix, dtype=float)
     if a.ndim != 2 or a.shape[0] != a.shape[1] or not len(a):
         raise ValueError("La matriz debe ser cuadrada y no vacía")
@@ -77,6 +135,29 @@ def ahp(matrix):
 
 
 def pairwise(ids, rows):
+    """Build a pairwise matrix for one level of the hierarchy.
+
+    Every unordered pair of ids needs one row with a whole-number intensity
+    from 1 to 9, a direction, and a justification. The favored id receives
+    the intensity and the other receives its reciprocal. Equal importance is
+    accepted only at intensity 1. A missing intensity or justification
+    returns a pending result and does not guess a value. Duplicate and
+    out-of-hierarchy pairs are rejected.
+
+    Args:
+        ids: Ordered identifiers of the rows and columns.
+        rows: Comparison records with a, b, intensidad, preferido, and
+            justificacion.
+
+    Returns:
+        A pending mapping naming the missing pairs, or a calculated mapping
+        with the ids and the result of ahp.
+
+    Raises:
+        ValueError: A pair lies outside ids, is repeated, or has an intensity
+            or direction this function rejects, or ahp rejects the completed
+            matrix.
+    """
     matrix = np.ones((len(ids), len(ids)))
     pairs = {}
     for row in rows:
@@ -113,6 +194,32 @@ def pairwise(ids, rows):
 
 
 def score(value, anchors, kind, direction):
+    """Map one observation onto the 0-100 scale of its anchors.
+
+    None and an empty string stay unscored. A qualitative value must name an
+    anchor; an unknown level is rejected and is not stored as the worst
+    score. Any other kind is interpolated as numeric. Numeric anchors are
+    sorted by the measured value, and a value outside that span takes the
+    score of the nearest end rather than extrapolating. Anchor scores must
+    stay inside 0-100 and must not fall when the favorable direction is max,
+    or rise when it is min.
+
+    Args:
+        value: Observed level or magnitude. None and an empty string are
+            unscored.
+        anchors: Scale rows with valor and puntuacion.
+        kind: cualitativo, or any other text treated as numeric.
+        direction: min or max. Required for a numeric scale.
+
+    Returns:
+        The score as a float, or None when value is missing.
+
+    Raises:
+        ValueError: The qualitative level is unknown, a score lies outside
+            0-100, the numeric anchors have fewer than two distinct values,
+            the direction is not min or max, or the anchors contradict it.
+        TypeError: A numeric anchor or value is not an int or float.
+    """
     if value is None or value == "":
         return None
     if kind == "cualitativo":
@@ -140,6 +247,29 @@ def score(value, anchors, kind, direction):
 
 
 def perturb(weights, family, change):
+    """Rescale family weights after a relative change to one family.
+
+    The chosen weight becomes its old value times one plus the change. That
+    new weight must lie strictly between 0 and 1, and the old weight must be
+    below 1. Every other weight is multiplied by (1 - new) / (1 - old). The
+    input mapping is not modified. The function does not check that the
+    weights already sum to 1; the rescaling preserves that sum only when
+    they do.
+
+    Args:
+        weights: Mapping from family name to weight.
+        family: Key of the family that changes.
+        change: Relative change. A value of 0.1 asks for a ten percent
+            increase of that family's current weight.
+
+    Returns:
+        New mapping with the same keys and the rescaled weights.
+
+    Raises:
+        ValueError: The new weight is not strictly inside (0, 1), or the old
+            weight is 1 or greater.
+        KeyError: family is not a key of weights.
+    """
     old = weights[family]
     new = old * (1 + change)
     if not 0 < new < 1 or old >= 1:
@@ -149,12 +279,47 @@ def perturb(weights, family, change):
 
 
 def backed(row):
+    """Report whether a row names an accepted provenance.
+
+    A usable row has a source, a consultation, and a condition of observado,
+    supuesto, or artificial. Any other condition, or a missing field, makes
+    the row unusable. The check does not decide whether the cited source
+    exists.
+
+    Args:
+        row: Evidence mapping, or a false value.
+
+    Returns:
+        True when fuente, consulta, and an accepted condicion are present.
+    """
     return bool(row and row.get("fuente") and row.get("consulta")
                 and row.get("condicion") in ("observado", "supuesto", "artificial"))
 
 
 def physical_spaces(rows, revised=False):
-    """Conservar IDs históricos; las modalidades no amplían la cobertura."""
+    """Index physical spaces so each identifier counts once.
+
+    A historical row may carry id when espacio_id is absent. Two modalities
+    of the same identifier remain one coverage unit: the result keeps a
+    single row per identifier, the last one whose shared metadata agrees.
+    With revised data, region, asset type, and modality must belong to the
+    lists fixed in this module, and one physical reference cannot appear
+    under two identifiers. Without that flag those checks are skipped.
+
+    Args:
+        rows: Sequence of alternative or space mappings.
+        revised: Whether the format-2 metadata rules apply. Defaults to False
+            when the caller omits it.
+
+    Returns:
+        Mapping from space identifier to the retained row.
+
+    Raises:
+        ValueError: A revised row lacks metadata, uses a region, asset type,
+            or modality outside the fixed lists, repeats a modality, disagrees
+            on shared metadata, or reuses a physical reference.
+        KeyError: A row has neither espacio_id nor id.
+    """
     spaces, variants = {}, set()
     for row in rows:
         if revised and any(not row.get(k) for k in
@@ -180,7 +345,25 @@ def physical_spaces(rows, revised=False):
 
 
 def annual_flows(scenario):
-    """Flujos de componentes; no presuponer horas ni disponibilidad."""
+    """Derive annual component counts from an equivalent engine volume.
+
+    The scenario must name motores_equivalentes_anuales and a positive whole
+    number of engines. Cylinder heads and crankshafts each copy that count.
+    Hours stay unknown. This function does not read a calendar and does not
+    infer whether the plant can run those pieces.
+
+    Args:
+        scenario: Mapping with unidad_volumen and motores_anuales.
+
+    Returns:
+        Mapping of annual head and crankshaft counts, the piece unit, and
+        horas_anuales set to None.
+
+    Raises:
+        ValueError: The volume unit differs, or the volume is not a positive
+            whole number.
+        TypeError: The volume is not an int or float.
+    """
     if scenario.get("unidad_volumen") != "motores_equivalentes_anuales":
         raise ValueError("Unidad del volumen incompatible")
     volume = number(scenario["motores_anuales"])
@@ -191,7 +374,29 @@ def annual_flows(scenario):
 
 
 def range_check(need, capacity):
-    """Suficiencia numérica; geometría y habilitación se comprueban aparte."""
+    """Compare a numeric capacity with the closed bounds of a need.
+
+    An unbacked need or capacity is inconclusive and its numbers are not
+    read. Backed records must share a unit. A missing bound or value stays
+    inconclusive. A capacity below the lower bound fails, and a capacity
+    at or above the upper bound passes. Any other value, including the
+    lower bound when it is below the upper bound, stays inconclusive.
+    Geometry, staffing, and the meaning of the unit are outside this
+    comparison.
+
+    Args:
+        need: Mapping with minimo, maximo, unidad, and provenance fields.
+        capacity: Mapping with valor, unidad, and provenance fields.
+
+    Returns:
+        One of cumple, incumple, or inconcluso.
+
+    Raises:
+        ValueError: The units differ, a present bound or value is not finite,
+            the lower bound is negative, the upper bound is below the lower
+            bound, or the capacity is negative.
+        TypeError: A present bound or value is not an int or float.
+    """
     if not backed(need) or not backed(capacity):
         return "inconcluso"
     if need.get("unidad") != capacity.get("unidad"):
@@ -206,6 +411,34 @@ def range_check(need, capacity):
 
 
 def evaluate(model):
+    """Score the alternatives and record what blocks a selection.
+
+    The mapping supplies parameters, parks, criteria, scenarios, judgments,
+    scales, data, admission, and costs. Format 2 also reads needs and
+    capacities and counts physical spaces rather than modalities. Pairwise
+    weights use the Saaty series stored in this module, and CR_max must be
+    0.10. A variant is selected only when the judgments are complete and
+    consistent, admission passes, every score exists, and the review and
+    coverage gates in this function are clear. Missing evidence stays
+    inconclusive and blocks the selection. Artificial data never becomes a
+    territorial choice. An area that passes its numeric range does not prove
+    geometric fit. Scoring a cost criterion uses millions over the stated
+    horizon and requires 2026 constant euros.
+
+    Args:
+        model: Mapping of the input tables named above.
+
+    Returns:
+        Mapping with the random-index series, the pairwise matrices, the BASE
+        variant when that scenario exists, and the sensitivity variants. A
+        blocked variant has seleccion set to None.
+
+    Raises:
+        ValueError: A parameter, identifier, judgment, scale, unit, cost,
+            admission state, or coverage input fails a check in this function.
+        KeyError: A required table or field is absent.
+        TypeError: A magnitude that must be numeric has another type.
+    """
     params = model["parametros"]
     if number(params["CR_max"]) != 0.10:
         raise ValueError("El plan autorizado fija CR máximo en 0,10")
@@ -419,6 +652,29 @@ def evaluate(model):
 
 
 def read_book(path):
+    """Load the site workbook into the mapping evaluate expects.
+
+    Read the cells stored in the file. A text formula is rejected so an
+    uncalculated sheet cannot pass as data. Parametros becomes a key-to-value
+    mapping; every other recognized sheet stays a list of row mappings.
+    Hechos, Necesidades, and Capacidades are included only when those sheets
+    exist. The workbook is closed before the mapping is returned. This
+    function does not recalculate formulas. A file that openpyxl cannot open
+    raises that library's exception.
+
+    Args:
+        path: Filesystem path of an xlsx workbook.
+
+    Returns:
+        Mapping from table name to rows, or to the parameter mapping for
+        Parametros.
+
+    Raises:
+        ValueError: A required sheet is missing, a header is empty or
+            duplicated, a cell still holds a formula, or a parameter key is
+            incomplete or duplicated.
+        KeyError: A parameter row lacks clave or valor.
+    """
     workbook = load_workbook(path, read_only=True, data_only=False)
     model = {}
     sheets = {"Parametros": "parametros", "Criterios": "criterios", "Escalas": "escalas",
@@ -455,16 +711,57 @@ def read_book(path):
 
 
 def json_default(value):
+    """Serialize a date or datetime for json.dumps.
+
+    Args:
+        value: Object that json.dumps could not encode by itself.
+
+    Returns:
+        ISO 8601 text for a date or a datetime.
+
+    Raises:
+        TypeError: value has any other type. The message is the type name.
+    """
     if isinstance(value, (date, datetime)):
         return value.isoformat()
     raise TypeError(type(value).__name__)
 
 
 def digest(path):
+    """Hash a file with SHA-256.
+
+    Read the stored bytes. Newlines and character encoding are not
+    normalized, and the contents are not interpreted.
+
+    Args:
+        path: Path of an existing file.
+
+    Returns:
+        Lowercase hexadecimal SHA-256 digest.
+
+    Raises:
+        OSError: The path cannot be read.
+    """
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def main():
+    """Write one evaluation directory from a workbook path.
+
+    The command takes a workbook path and a required --salida directory that
+    must not already exist. It writes resultados.json, entradas.json,
+    sensibilidad.csv, and resultados.csv, then prints the BASE selection and
+    its blockers. Git revision and status are recorded when those commands
+    return. The help text is this module's docstring.
+
+    Raises:
+        SystemExit: The command line omits a required argument.
+        FileExistsError: The output directory already exists.
+        FileNotFoundError: The git executable cannot be started.
+        ValueError: The workbook or the evaluation rejects the input.
+        OSError: The workbook or the output directory cannot be read or
+            created.
+    """
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("entrada", type=Path)
     parser.add_argument("--salida", type=Path, required=True)

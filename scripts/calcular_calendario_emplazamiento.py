@@ -1,4 +1,10 @@
-"""Deriva apertura nominal por municipio sin descontar una fecha dos veces."""
+"""Count nominal opening days for one year of site calendars.
+
+Read a JSON configuration of municipalities, holiday dates, and closure
+windows. A date that is both a holiday and a closure is removed once from
+the weekday openings. The result does not check that a local list is
+legally complete, and it does not infer staffing or shift feasibility.
+"""
 import argparse
 import hashlib
 import json
@@ -7,6 +13,23 @@ from pathlib import Path
 
 
 def intervalo(inicio, fin):
+    """Build the inclusive set of dates from the start through the end.
+
+    Both arguments are ISO calendar dates. The end date belongs to the set.
+    An inverted span is rejected. Weekends and holidays are not classified
+    in this function.
+
+    Args:
+        inicio: First date, inclusive, as YYYY-MM-DD text.
+        fin: Last date, inclusive, as YYYY-MM-DD text.
+
+    Returns:
+        Set of datetime.date values for every calendar day in the span.
+
+    Raises:
+        ValueError: A string is not an ISO date, or fin is before inicio.
+        TypeError: A boundary is not a string.
+    """
     primero, ultimo = date.fromisoformat(inicio), date.fromisoformat(fin)
     if ultimo < primero:
         raise ValueError('Intervalo invertido')
@@ -14,6 +37,37 @@ def intervalo(inicio, fin):
 
 
 def calcular(configuracion):
+    """Count nominal weekday openings for each site and closure scenario.
+
+    The configuration names one year, spaces with candidate municipalities,
+    twelve regional dates and two local dates inside that year, closure
+    windows, the number of shifts, nominal hours per shift, and annual
+    volumes by family. Monday-to-Friday dates are the only opening
+    candidates. A date that falls in both a holiday set and a closure is
+    subtracted once. Hours equal opening days times shifts times nominal
+    hours per shift, and each family volume is divided by those hours. A
+    space listed with more than one municipality is not marked as attributed
+    to a single municipality. Source status and limits are copied and are
+    not checked against an external calendar.
+
+    Args:
+        configuracion: Mapping with anio, espacios, municipios, regiones,
+            cierres, turnos_dia, horas_nominales_turno,
+            volumenes_por_familia, fuentes, and limite_comun.
+
+    Returns:
+        Mapping with the year, the shared limit, and a calendarios list of
+        opening days, nominal hours, laborable dates without opening, and
+        pieces per nominal hour.
+
+    Raises:
+        ValueError: A date is not ISO, a municipality does not have twelve
+            regional dates and two local dates inside the year, or a closure
+            leaves the year.
+        KeyError: A required configuration field is missing.
+        TypeError: A date value is not a string.
+        ZeroDivisionError: A scenario has no nominal opening hours.
+    """
     anio = configuracion['anio']
     fechas = intervalo(f'{anio}-01-01', f'{anio}-12-31')
     laborables = {d for d in fechas if d.weekday() < 5}
@@ -52,6 +106,23 @@ def calcular(configuracion):
 
 
 def main():
+    """Write the calendar JSON for one configuration file.
+
+    The command takes an input JSON path and a required --salida path. An
+    existing output file is left in place. The written object adds
+    trazabilidad with the input path and the SHA-256 digests of the input
+    and of this script. Each calendar row is also printed as one line. The
+    help text is this module's docstring.
+
+    Raises:
+        SystemExit: The command line omits a required argument.
+        FileExistsError: The output path already exists.
+        json.JSONDecodeError: The input text is not a JSON value.
+        ValueError: The configuration dates are rejected.
+        KeyError: A required configuration field is missing.
+        ZeroDivisionError: A scenario has no nominal opening hours.
+        OSError: The input cannot be read or the output cannot be written.
+    """
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('entrada', type=Path)
     parser.add_argument('--salida', type=Path, required=True)

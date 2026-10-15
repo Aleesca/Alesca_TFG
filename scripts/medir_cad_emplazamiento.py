@@ -1,4 +1,11 @@
-"""Mide un cuerpo STEP identificado sin modificar el archivo ni inferir material."""
+"""Measure one named solid in a STEP file without changing the file.
+
+Import the file with XCAF, select a product by its exact label, and
+report axis-aligned bounds and volume in millimetres. Mass stays empty
+because density is not read from the file. A shape that passes the
+geometric checks does not establish datums, tolerances, or functional
+fitness.
+"""
 import argparse
 import hashlib
 import importlib.metadata
@@ -22,6 +29,15 @@ from OCP.XCAFDoc import XCAFDoc_DocumentTool, XCAFDoc_ShapeTool
 
 
 def nombre_etiqueta(etiqueta):
+    """Read the XCAF name stored on a label.
+
+    Args:
+        etiqueta: TDF label that may carry a TDataStd_Name attribute.
+
+    Returns:
+        The extended-string name, or an empty string when the attribute is
+        absent. An empty name does not identify a product for medir.
+    """
     atributo = TDataStd_Name()
     if etiqueta.FindAttribute(TDataStd_Name.GetID_s(), atributo):
         return atributo.Get().ToExtString()
@@ -29,6 +45,35 @@ def nombre_etiqueta(etiqueta):
 
 
 def medir(entrada, producto):
+    """Measure the one solid whose XCAF name equals producto.
+
+    Read the STEP file, record the length-unit names it declares, and set
+    the reader length unit to 1 before the transfer. The reported unit is
+    the millimetre. The product name must match exactly one label, that
+    label must not be an assembly, and the shape must contain exactly one
+    solid. Bounds come from an optimal axis-aligned box without
+    triangulation. Volume is reported in cubic millimetres only when both
+    BRep checks pass; otherwise the reported volume is null and the
+    diagnostic volume is kept. A solid that passes those checks without a
+    positive volume is rejected. Mass is always null. This function does
+    not write the STEP file. Bounds follow the imported axes, not a
+    manufacturing orientation.
+
+    Args:
+        entrada: Path of the STEP file.
+        producto: Exact XCAF product name to select.
+
+    Returns:
+        Mapping of the selected name, imported names, source units, validity
+        flags, bounds, envelope, volumes, a null mass, the method sentence,
+        and the measurement limit.
+
+    Raises:
+        ValueError: The file or the geometry cannot be imported, the name
+            does not select exactly one body, the label is an assembly or has
+            no shape, the shape is not exactly one solid, or a solid that
+            passes both BRep checks has no positive volume.
+    """
     lector = STEPCAFControl_Reader()
     documento = TDocStd_Document(TCollection_ExtendedString('MDTV-XCAF'))
     if lector.ReadFile(str(entrada)) != IFSelect_RetDone:
@@ -90,6 +135,23 @@ def medir(entrada, producto):
 
 
 def main():
+    """Write one measurement JSON and print a short summary.
+
+    The command takes a STEP path, a required --producto name, and a
+    required --salida path. An existing output file is left in place. The
+    input digest is checked again after the measurement, and a changed file
+    aborts before the write. Trazabilidad stores the input and code digests,
+    the uv.lock digest read from the working directory, and the installed
+    cadquery-ocp-novtk version. The help text is this module's docstring.
+
+    Raises:
+        SystemExit: The command line omits a required argument.
+        FileExistsError: The output path already exists.
+        ValueError: The STEP file or the product name is rejected.
+        RuntimeError: The STEP bytes change while they are being read.
+        FileNotFoundError: uv.lock is not in the working directory.
+        OSError: The STEP file or the output path cannot be read or written.
+    """
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('entrada', type=Path)
     parser.add_argument('--producto', required=True)
