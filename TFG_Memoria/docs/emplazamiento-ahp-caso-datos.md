@@ -867,6 +867,62 @@ conservan solo como diagnóstico: `volumen_mm3` y `masa_kg` permanecen vacíos.
 No se reparan ni sustituyen los STEP. Bruto, sobrematerial, datums, sujeciones
 y tolerancias de fabricación siguen sin especificar.
 
+### Estimación nominal de masa del cigüeñal
+
+El contraste adicional del 2026-10-15 conserva esos resultados históricos y
+el fallo de comprobación exacta. Para el predimensionado se estudia por
+separado la estabilidad del volumen, con
+[código](../../results/emplazamiento/2026-10-15-continuacion/diagnosticar_volumen_cad.py)
+y [diagnóstico](../../results/emplazamiento/2026-10-15-continuacion/volumen-cad-diagnostico-revisado.json).
+El cigüeñal presenta un sólido con shell cerrado/orientado y clasificación
+exterior del punto infinito. La integración adaptativa da 3.549.812,53 mm³.
+
+Tres mallas cubren todas sus caras y pasan la auditoría numérica de bordes,
+sin bordes abiertos o incoherentes a cuantización de 0,00001 mm. La suma
+explícita de tetraedros, sin sustituir caras ausentes por integración
+geométrica, difiere de la integración analítica en −0,0672 %, −0,0284 % y
+−0,00764 %, con deflexiones lineales 0,4/0,15/0,05 mm y angulares
+0,15/0,10/0,05 rad. Son métodos distintos sobre la misma importación OCP;
+su acuerdo aporta evidencia de estabilidad, no una cota rigurosa del error.
+
+Se adopta para esta estimación la densidad **típica de 7.800 kg/m³** de la
+ficha 42CrMo4 de Ovako [RC-22], p. 2, revisada el 2026-02-03 y reconsultada
+el 2026-10-15. La [derivación reproducible](../../results/emplazamiento/2026-10-15-continuacion/derivar_masa_ciguenal.py)
+calcula `m = V_mm3 × rho_kg/m3 / 10^9`: **unos 27,7 kg por cuerpo final**.
+El [resultado](../../results/emplazamiento/2026-10-15-continuacion/masa-ciguenal-nominal-revisada.json)
+registra volumen, densidad, fuentes, huellas y condición de hipótesis nominal.
+No es masa de preforma ni carga máxima; no valida por sí sola un bastidor,
+robot o amarre. La densidad típica tampoco caracteriza la tolerancia de un lote.
+Los campos históricos utilizables y el libro permanecen intactos.
+
+Para la culata se adopta el volumen de Fusion registrado a continuación.
+Su masa continúa sin estimación adoptada. Los nuevos resultados conservan
+las huellas físicas Windows y
+demuestran en memoria la equivalencia CRLF→LF con los STEP históricos,
+sin modificar los archivos originales.
+
+### Volumen de culata en Fusion
+
+El usuario abre Fusion y pide comprobar sus herramientas. El servicio
+responde; se importa el STEP a un documento nuevo sin guardar, dejando
+intacto el documento previo. El [script de importación](../../results/emplazamiento/2026-10-15-continuacion/fusion_importar_culata.py)
+comprueba la huella antes y después. La
+[lectura posterior](../../results/emplazamiento/2026-10-15-continuacion/fusion_leer_volumen_culata.py)
+es de solo lectura y selecciona exactamente el componente «Culata», con
+un cuerpo sólido y 785 caras, sin sumar el ensamblaje ni usar su masa
+asociada al material original «Acero».
+
+Se adopta **5.338,60812 cm³**, calculado por Fusion 2705.1.30 con precisión
+VeryHigh. La lectura y el inventario se conservan
+en la [evidencia nativa](../../results/emplazamiento/2026-10-15-continuacion/culata-volumen-fusion.json).
+La API describe VeryHigh como precisión de cálculo de ±0,01 %; no es una
+cota de error de la geometría importada ni de masa.
+
+La búsqueda del grado AlSi7MgCu0.5 T5 no obtiene una
+densidad específica comprobada; RC-23 confirma grado/condición, sin ese dato.
+No se sustituye por 2.700 kg/m³ de aluminio genérico ni por otra aleación.
+La masa de culata, el bruto y las cargas máximas continúan pendientes.
+
 Las cotas permiten un cribado limitado: el PM2 citado admite longitud de
 pieza hasta 500 mm y no cubre los 726,70 mm del cigüeñal. La caja de pieza
 500 × 400 × 300 mm de EcoCflex tiene diagonal 707,11 mm, menor que esa
@@ -891,9 +947,9 @@ acero forjado para dejar resuelta esa clase y mantener coherencia con la
 pieza CAD. No selecciona grado, tratamiento o densidad de cálculo.
 **Material decidido para la culata:** el usuario acepta aleación de aluminio
 fundida para el cuerpo, conservando el atributo «Acero» del STEP como
-metadato original. Quedan elegidas las dos clases, sin grado concreto.
-La especificación de grado/tratamiento se
-justificará cuando afecte a la ruta. La selección se registra separada
+metadato original. Las dos clases se eligieron inicialmente sin grado concreto;
+las decisiones posteriores de 42CrMo4 +QT y AlSi7MgCu0.5 T5 se registran en
+los apartados siguientes. La selección se mantiene separada
 de los atributos de los STEP. No se afirma que la fuente
 Toyota confirme acero forjado para su cigüeñal; el material de ese componente
 no quedó documentado en los originales públicos examinados.
@@ -901,16 +957,21 @@ no quedó documentado en los originales públicos examinados.
 La delimitación de operaciones queda aceptada por el usuario: para culata,
 solo el cuerpo, sin instalar válvulas, levas, tapa ni colector; para cigüeñal,
 mecanizado, rectificado, equilibrado, lavado y control. Los tratamientos
-térmicos y el rolado quedan por justificar antes de atribuirlos al proveedor
-o a la planta. Esa aceptación no especifica grado, tolerancias ni ciclos.
+térmicos y el rolado quedaron inicialmente por justificar antes de atribuirlos
+al proveedor o a la planta. Esa aceptación inicial no especificaba grado,
+tolerancias ni ciclos.
+El 2026-10-15 el usuario concreta que tampoco se instalan asientos o guías:
+se mecanizan sus alojamientos y se entrega el cuerpo lavado y controlado;
+la instalación de esos elementos pertenece a una etapa posterior externa.
 
 Las rutas revisables dentro de esa delimitación son: para culata, recepción de preforma, referencias y
 amarres, mecanizado de caras/alojamientos/taladros, desbarbado, lavado y control;
 para cigüeñal, recepción de preforma, centrado, torneado/fresado, taladrado de
 aceite, rectificado, equilibrado, desbarbado, lavado y control. La instalación
-de asientos/guías y los tratamientos o rolado requieren decidir su ubicación
-en la cadena antes de sumar recursos. No se incluyen por inferencia de la
-geometría final ni del catálogo de un motor ajeno.
+de asientos/guías queda fuera de la planta por decisión explícita. Los
+tratamientos superficiales del cigüeñal se concretan mediante la elección
+posterior de inducción localizada dentro de la planta, descrita abajo.
+Nitrocarburizado y rolado no forman parte del BASE elegido.
 
 [RC-07]: https://www.toyotauk.com/deeside/
 [RC-08]: https://www.bmw-m.com/en/topics/magazine-article-pool/bmw-m3-m4-motordetails.html
@@ -937,17 +998,27 @@ ambas operaciones en la ruta del caso.
 La compra de un forjado con material y condición de entrega especificados
 no garantiza que estén realizados todos los tratamientos finales. Tampoco
 puede darse por conservada una capa tratada si el mecanizado posterior la
-elimina. Se mantiene pendiente la elección de grado, zonas/propiedades
-funcionales y proceso; después se asignarán ubicación, orden, inspección
-y recursos. No se contabiliza una célula térmica o de rolado, ni un servicio
-externo intermedio, antes de justificar esa ruta. La ausencia de una célula
-contabilizada expresa una necesidad abierta, no la eliminación técnica
-de un tratamiento necesario.
+elimina. El grado nominal del cigüeñal ya está fijado en 42CrMo4 +QT,
+según la decisión registrada a continuación. El 2026-10-15 el usuario adopta
+inducción localizada dentro de la planta, después del mecanizado previo y
+antes del rectificado final, con controles. Es una hipótesis de proceso
+respaldada por la aptitud del 42CrMo4 [RC-22] y el tratamiento de cigüeñales
+automotrices descrito por ALFING [PC-01], pp. impresas 36–37. No se deduce
+como exigencia funcional del STEP ni práctica universal BMW/Toyota.
+
+La ruta BASE incorpora la célula de inducción y temple localizado, inspección
+de dureza/capa, fisuras y deformación, y acabado posterior. Se especificarán
+zonas, profundidad residual tras rectificado, receta de temple, refrigeración
+y revenido posterior si procede. No se suma un horno genérico ni se adoptan
+tiempos, durezas o potencias sin esa definición. Nitrocarburizado y rolado
+quedan excluidos del BASE, sin afirmar que sean técnicamente innecesarios
+para cualquier motor. La célula y sus auxiliares deberán incluirse en las
+necesidades de REC-05; aún no tienen cantidad o consumo determinados.
 
 Para culata, GROB [CD16] acredita montaje de asientos/guías en la línea
-Daimler Mannheim de 2017. No prueba que el cuerpo CAD deba incluir esos
-insertos; su inclusión necesita definición de producto/plano. Se conserva
-la exclusión aceptada de válvulas, levas, tapa y colector.
+Daimler Mannheim de 2017. El caso adopta otra frontera: el usuario deja
+esa instalación fuera de la planta y mantiene solo el mecanizado del cuerpo.
+Se conserva también la exclusión de válvulas, levas, tapa y colector.
 
 [RC-20]: https://www.jdmfsm.info/Auto/Japan/Toyota/Hilux%20Surf/Service%20Manual%20HTML/ncf/pdf/m_eg_0116.pdf
 
@@ -981,9 +1052,9 @@ en nuestra planta.
 [RC-21]: https://www.ausasteel.com/fichas/Alloyed-Steel-42CrMo4-QUENCHED-TEMPERED-AUSA.pdf
 [RC-22]: https://steelnavigator.ovako.com/steel-grades/42crmo4/pdf?variantIDs=50
 
-### Aleación de culata preparada para revisión
+### Aleación de culata BASE y condición de entrada
 
-Se propone **AlSi7MgCu0.5 T5, fundida por gravedad**, recibida del proveedor
+El usuario adopta **AlSi7MgCu0.5 T5, fundida por gravedad**, recibida del proveedor
 en esa condición antes de mecanizar, como hipótesis nominal BASE. BMW Group
 Technical Training, *B58TU Engine*, estado de información julio de 2018,
 §2.1.1, p. impresa 5 [RC-23], identifica esa combinación en la culata del
@@ -995,12 +1066,13 @@ aluminio fundido, sin revelar grado o condición térmica.
 La fuente BMW no acredita la aleación vigente de toda la gama BMW/Toyota
 en 2026. Se utiliza como referencia industrial identificable, conservando
 el cuerpo CAD y sin seleccionar un motor comercial. La condición T5 a
-la recepción es la frontera de suministro propuesta para nuestro caso,
+la recepción es la frontera de suministro elegida para nuestro caso,
 no un contrato encontrado ni un dato del STEP. Fundición y preparación
-de esa condición permanecerían en el proveedor, sin añadir hornos a
+de esa condición permanecen en el proveedor, sin añadir hornos a
 la planta de mecanizado.
 
-La propuesta está en consulta. No se fija T6 por defecto, una equivalencia
+La aceptación explícita del 2026-10-15 cierra la consulta de grado y condición
+de entrada de la culata. No se fija T6 por defecto, una equivalencia
 normalizada, densidad, resistencia o ciclo térmico a partir de la notación.
 Las propiedades de la preforma y las zonas funcionales/tolerancias siguen
 por definir. La referencia tampoco incorpora colector, válvulas o levas
@@ -1145,15 +1217,16 @@ a un número fijo de máquinas por analogía con otro taller.
 | Secuencia por familia | Clase de recurso propuesta | Atención y dato que falta |
 |---|---|---|
 | Recepción de ambas preformas; identificación y preparación. | Soporte dedicado y transporte interno; comprobación de lote/material. | Logística y calidad; bruto, carga de soporte, lotes y retornos sin fijar. |
-| Culata: referencias y amarres; caras, alojamientos, taladros y pasos. | Centros CNC horizontales/multieje, útiles y palés; transferencia con buffers por definir. | Preparación, primera pieza, herramientas y excepciones; grado, tolerancias/datums y ciclos pendientes. Clase de aluminio fundido elegida. |
-| Cigüeñal: centrado, extremos, torneado/fresado y taladros de aceite. | Células CNC con amarre específico; carga automatizada por pórtico/robot según configuración por justificar. | Alimentación, ajuste, herramienta y control en proceso; bruto, grado y condición metalúrgica pendientes. |
-| Cigüeñal: rectificado y equilibrado. | Rectificado CNC y equipo de equilibrado configurados a los límites del plano. | Tolerancias, sobrematerial y criterio de equilibrado pendientes. No se asignan tratamientos o rolado al recinto. |
+| Culata: referencias y amarres; caras, alojamientos, taladros y pasos. | Centros CNC horizontales/multieje, útiles y palés; transferencia con buffers por definir. | AlSi7MgCu0.5 T5 por gravedad elegido. Pendientes bruto, preparación, primera pieza, herramientas, tolerancias/datums y ciclos. |
+| Cigüeñal: centrado, extremos, torneado/fresado y taladros de aceite. | Células CNC con amarre específico; carga automatizada por pórtico/robot según configuración por justificar. | Grado 42CrMo4 forjado y condición +QT de entrada elegidos. Pendientes bruto/sobrematerial, alimentación, ajuste, herramienta y control en proceso. |
+| Cigüeñal: inducción localizada y controles antes del rectificado final. | Célula de inducción/temple dentro de planta, con refrigeración e inspección; revenido posterior si receta. | Ubicación y clase elegidas; faltan mapa de zonas, capa/dureza residual, distorsión, receta, ciclo y auxiliares. Sin nitrocarburizado ni rolado en BASE. |
+| Cigüeñal: rectificado y equilibrado. | Rectificado CNC y equipo de equilibrado configurados a los límites del plano. | Tolerancias, sobrematerial, capa residual tras rectificado y criterio de equilibrado pendientes. |
 | Ambas: desbarbado, lavado, inspección, identificación y soporte de salida. | Lavado por flujo/lote, metrología en proceso/final y bastidor por familia. | Cargas por ciclo, limpieza requerida, rechazo/retrabajo y patrón de soporte pendientes. |
 
 GROB [CD16], HELLER [CD15] y FFG [PC-03] respaldan clases de mecanizado y
 transferencia. Sus productos, cantidades o ritmos no dimensionan estas
-células. Asientos y guías permanecen sin atribuir a la ruta; no se incorporan
-por aparecer en una línea de otro fabricante.
+células. Los alojamientos de asientos/guías pertenecen al mecanizado del
+cuerpo; la instalación de los insertos queda fuera por decisión del usuario.
 
 El [cálculo del objetivo de cadencia](../../results/emplazamiento/2026-10-13-recogida-continuacion/calcular_cadencia_objetivo.py)
 deriva 42 observaciones de los 14 calendarios y tres volúmenes, sin modificar
@@ -1276,6 +1349,52 @@ de agosto completo ya preparados se conservan como antecedente; los próximos
 cálculos necesarios se centrarán en BASE y no generarán variantes de duración
 por mera exploración.
 
+## Ficha de operaciones del cigüeñal para predimensionado
+
+La ficha desarrolla la ruta acordada sin convertir cada fila en una máquina.
+El bruto se recibe forjado en 42CrMo4 +QT; la inducción se realiza dentro
+de planta y se conserva la carga/transferencia automatizada.
+
+| Etapa | Entrada y salida | Definición necesaria para tiempos |
+|---|---|---|
+| Recepción y preparación. | Forjado identificado; sale disponible para amarre. | Envolvente/masa del bruto, sobrematerial, lote y comprobaciones de recepción. |
+| Referencias y extremos. | Preforma; sale con referencias para las operaciones siguientes. | Datums, apoyos admisibles, centros, amarres y número de posicionados. |
+| Desbaste y conformado CNC. | Pieza referenciada; salen apoyos, muñequillas, caras y extremos con reserva para acabado. | Diámetros/anchos, carrera, radios, sobrematerial, trayectorias, herramientas y avances. |
+| Taladrado de aceite y desbarbado local. | Pieza mecanizada; salen pasos conectados y sin rebabas según criterio. | Diámetros, profundidades, intersecciones, accesos y método de desbarbado/verificación. |
+| Inducción localizada, temple y controles. | Superficies preparadas; sale pieza tratada para acabado. | Zonas/transiciones, capa/dureza residual, receta, enfriamiento, deformación, fisuras y revenido si procede. |
+| Rectificado final. | Pieza tratada; salen superficies acabadas y medidas. | Sobrematerial, tolerancias geométricas, rugosidad, pasadas, medición y conservación de capa. |
+| Equilibrado. | Pieza acabada; sale conforme al requisito que se defina. | Configuración/velocidad de ensayo, planos, límite y corrección autorizada. |
+| Lavado, control e identificación. | Pieza equilibrada; sale cuerpo liberado. | Limpieza residual, cobertura y método de inspección, rechazo/retrabajo y trazabilidad. |
+
+Los tiempos se descompondrán en carga/descarga, amarre/indexado, corte o
+tratamiento, herramientas/medición y transferencia, identificando solapes y
+preparación externa. No se suman como tiempos secuenciales actividades que
+ocurran a la vez ni se equipara el objetivo de salida de 67,68–68,26 s a
+un ciclo por estación. Los parámetros de proceso son trabajo de ingeniería
+del equipo; no se pide al usuario inventar tiempos, tolerancias o potencias.
+
+### Configuración de rectificado que supera el cribado longitudinal
+
+JUNKER publica la siguiente variante JUCRANK 6S [RC-24], leída el 2026-10-15;
+la página no muestra fecha editorial.
+
+| Parámetro publicado | Valor |
+|---|---:|
+| Longitud de rectificado, un cabezal. | 1.000 mm |
+| Longitud de amarre. | 1.200 mm |
+| Masa de componente. | 150 kg |
+| Diámetro de giro, según configuración. | 280/320 mm |
+| Cuerpo sin periféricos, ancho × fondo × alto. | 4.100 × 3.750 × 2.450 mm |
+
+Los 726,70 mm del cuerpo final no descartan esta variante por longitud.
+La cota circular de su caja, respecto del eje X supuesto por Y=Z=0, es
+`2 × sqrt(76² + 80²) = 220,69 mm`; no es diámetro de giro validado ni
+comprobación de amarre. Faltan bruto, sujeción, muela y programa antes de
+seleccionar equipo o ciclo. La huella del cuerpo, 15,375 m², excluye
+periféricos, automatización, mantenimiento y circulación; no es área de célula.
+
+[RC-24]: https://www.junker-group.com/grinding-machines/products/jucrank/
+
 ## Frecuencia logística BASE adoptada
 
 El usuario delega la elección tras comprobar su adecuación a la industria.
@@ -1390,3 +1509,230 @@ circulación y separación de flujos con geometría propia; el apilado debe
 justificarse antes de reducir posiciones. Plazos, reservas, rendimientos,
 capacidades de bastidor y lotes permanecen pendientes: estas relaciones
 ordenan el cálculo, sin introducir un nivel de stock o tráfico arbitrario.
+
+## Cribado de inducción y lavado: 2026-10-15
+
+ALFING describe su máquina modular FLEX para cigüeñales de hasta 1,5 m
+y 250 kg, carga por portal o manual y hasta tres piezas en máquina
+[RC-25], pp. impresas 26–27. Los 726,70 mm del cuerpo final no la descartan
+por longitud. Publica un ciclo aproximado de 60 s, sin precisar la unidad
+de salida ni si incluye carga, descarga y módulos adicionales. No se asignan
+60 s por cigüeñal ni tres piezas por ciclo. Material, zonas, receta y masa
+en esa etapa requieren contraste con la configuración. Las variantes
+Compact-S, FAST/FAST-FT y BAZ del folleto limitan la longitud a 0,6 m.
+
+Los módulos previos/posteriores al endurecimiento, pp. 16–19, y los
+circuitos de refrigeración/temple, extracción de vapor y enfriador opcional,
+pp. 30–31, concretan servicios que deben aparecer en el balance de la célula.
+No se les asigna consumo ni se suma un horno a partir de la opción de
+revenido por calor residual.
+
+Ecoclean 179W KVI [RC-26], junio de 2024, p. 3, publica una caja de pieza
+de 1.200 × 550 × 550 mm y 500 kg, condicionada por altura sobre transportador
+y relación ancho/alto. Ambas cajas finales caben en esas dimensiones sin
+girarlas; faltan soportes, acceso a cavidades y validación de limpieza.
+El cuerpo de 4.240 × 2.100 × 3.860 mm ocupa 8,904 m², sin accesos ni
+auxiliares. La conexión de 140 kVA no equivale a potencia activa o energía.
+Su rendimiento orientativo de unas seis piezas por hora queda por debajo
+de la salida requerida por familia de BASE. El encaje dimensional no
+justifica adoptar una sola unidad para la línea; tampoco se convierte ese
+rendimiento en ciclo garantizado o cantidad de máquinas seleccionadas.
+
+El [cálculo auxiliar](../../results/emplazamiento/2026-10-15-continuacion/cribar_equipos_auxiliares.py)
+y su [resultado](../../results/emplazamiento/2026-10-15-continuacion/cribado-equipos-auxiliares.json)
+conservan entradas, huellas y límites; reutilizan solo BASE de 300.000 piezas
+y sus calendarios municipales existentes. También derivan **unas 8.307 t/año**
+de cuerpos buenos de cigüeñal con la masa nominal unitaria sin redondear.
+Es flujo material final: no incluye bruto, virutas, embalajes o cambios de
+existencias, ni determina expediciones o camiones.
+
+[RC-25]: https://mafade.alfing.de/fileadmin/user_upload/pdf/imageprospekte/Imagebrochures_Hardening_en.pdf
+[RC-26]: https://ecoclean-group.net/fileadmin/pdf/ECOCLEAN/Ecoclean_KVI/EN/179W_KVI_EN_2024_06.pdf
+
+## Compatibilidad de posibles fuentes de preformas
+
+La consulta del 2026-10-15 contrasta familia, proceso, grado, condición y
+planta con los materiales ya decididos. Acota candidatos sin contar todavía
+proveedores compatibles para M-01. Las páginas no muestran fecha editorial.
+
+| Referencia industrial | Correspondencia publicada | Dato necesario para el caso |
+|---|---|---|
+| AMC, Nules (Castellón), [RL-15], [RL-16]. | Culatas por gravedad en series bajas a medias; distintas aleaciones de aluminio a petición del cliente. | AlSi7MgCu0.5 T5, venta de preforma antes de mecanizar, capacidad y disponibilidad para el volumen. Su planta no corresponde al nodo vasco. |
+| CIE Automotive / referencia Galfor en Ourense, [RL-17], [RL-01]. | El grupo publica cigüeñales forjados y piezas brutas, premecanizadas o acabadas. El certificado de Galfor acredita forja en caliente y tratamiento de aceros al carbono/aleados en esa planta. | Vínculo cigüeñal–planta, 42CrMo4 +QT y disponibilidad de preforma. La capacidad del grupo no se atribuye automáticamente a Galfor. |
+| FORVASA, [RL-18], [RL-19]. | Forja en caliente de aceros aleados, series pequeñas/medias, piezas de 0,1–70 kg y aplicaciones de automoción. | No identifica cigüeñales ni 42CrMo4 +QT. El intervalo de masa no valida el bruto del caso. |
+
+Fagor Ederlan aporta contexto vasco de fundición de aluminio, sin acreditar
+la culata por gravedad elegida. AMC tampoco sustituye el nodo hipotético
+del País Vasco por Castellón. La red geográfica acordada y la compatibilidad
+efectiva de proveedores son datos distintos. Las fichas específicas ausentes
+mantienen M-01 inconcluso; esta pasada no demuestra cero proveedores ni
+autoriza contactos externos.
+
+[RL-15]: https://www.amc.es/en/manufacturing/
+[RL-16]: https://www.amc.es/en/
+[RL-17]: https://cieautomotive.com/w/technology-forging
+[RL-18]: https://forvasa.net/en/business/
+[RL-19]: https://forvasa.net/en/manufacture-of-forgings/
+
+## Lavado final por lotes del cigüeñal: hipótesis BASE preliminar
+
+El usuario acepta el 2026-10-15 la hipótesis de predimensionado de
+**una línea automática dedicada al lavado final del cigüeñal**,
+con seis cuerpos por lote y una salida de lote lavado y seco cada cuatro
+minutos, incluyendo manipulación. Se separa el prelavado que requiera la
+inducción; esta estimación cubre una visita final por pieza.
+
+LPW [RC-27], pp. impresas 18–19, describe un caso de engranajes y ejes de
+transmisión con requisito de 3–4 min por pila de cestas de unos 250 kg.
+La solución tiene tres cámaras, carga de 800 × 600 × 560 mm, lavado y dos
+aclarados, ultrasonidos, tratamiento de baños, secado por aire caliente y
+vacío externo y alimentación automática por pórtico. El pasaje no distingue
+residencia e intervalo de salida ni acredita el rendimiento obtenido.
+Los cuatro minutos entre lotes completos son, por tanto, una hipótesis del
+estudio; no se atribuyen al folleto como capacidad garantizada. Tampoco se
+traslada el requisito de limpieza del cliente LPW a nuestro cigüeñal.
+
+El [cálculo reproducible](../../results/emplazamiento/2026-10-15-continuacion/estimar_lavado_lotes.py)
+y su [resultado](../../results/emplazamiento/2026-10-15-continuacion/propuesta-lavado-lotes.json)
+proponen una disposición geométrica de una pieza en longitud, tres en
+anchura y dos niveles. Las cajas ocupan 726,7 × 456 × 320 mm y dejan
+73,3 / 144 / 240 mm totales por eje para desarrollar separaciones, apoyos y
+accesos. Esto permite estudiar la configuración, sin validar útiles,
+retención, drenaje o exposición a la limpieza. Los seis cuerpos suman
+166,13 kg nominales antes de cesta y útiles. Los 250 kg del caso LPW son
+una masa aproximada, no la carga admisible de la máquina.
+
+La hipótesis da 90 piezas/h ideales. Para el objetivo BASE, la salida
+neta buena debe conservar al menos un 58,60–59,10 % de esa referencia,
+según el calendario municipal existente. Es una condición necesaria de
+producción, sin adoptar un OEE ni demostrar pérdidas reales. No se multiplica
+la salida por tres cámaras. Las 300.000 piezas buenas equivalen a 50.000
+lotes completos y 3.333,33 h de salidas al intervalo elegido, sin añadir
+lavados de rechazo/retrabajo o arranque/vaciado de línea. No son horas de
+residencia total de todos los lotes ni un horario de trabajo del personal.
+Se fija una línea como dotación preliminar de esta operación; consumos,
+huella completa y capacidad efectiva requieren contraste técnico. El lavado
+de culata se dimensiona aparte.
+
+[RC-27]: https://www.lpw-reinigungssysteme.de/data/uploads/downloads/LPW-More-than-Cleaning.en.pdf
+
+## Referencia comercial para desarrollar el soporte retornable
+
+CHEP publica el EuroBin FLC 121098 [RL-20], ficha sin fecha editorial
+recuperada, destinado entre otras aplicaciones a piezas de motor y
+transmisión. Ofrece una referencia con dimensiones y carga declaradas para
+desarrollar un soporte específico del producto final, sin seleccionarlo
+como embalaje del caso ni extenderlo a la preforma.
+
+| Magnitud publicada | EuroBin FLC 121098 |
+|---|---:|
+| Dimensiones exteriores. | 1.200 × 1.000 × 980 mm |
+| Dimensiones interiores. | 1.126 × 926 × 842 mm |
+| Altura plegado. | 307,5 mm |
+| Tara. | 47,7 kg |
+| Carga máxima publicada. | 900 kg |
+| Contenedores abiertos apilados en tránsito / almacenamiento. | 3 / 6 |
+
+Esos límites corresponden al contenedor comercial; no validan el conjunto
+con cigüeñales, útiles y retenciones. Antes de adoptar el soporte se deben
+comprobar masa bruta, reparto de cargas, estabilidad, apoyos, protección de
+superficies y acceso para manipulación. Tampoco se trasladan los niveles
+de apilado al almacén o transporte del caso sin esa comprobación.
+Las seis piezas del lote de lavado no fijan las piezas por bastidor de
+expedición: cesta de proceso y soporte logístico tienen funciones distintas.
+
+[RL-20]: https://www.chep.com/files/download/combinepdf%20%281%29_0.pdf
+
+## Control en línea y laboratorio: organización BASE
+
+El usuario acepta el 2026-10-15 medir automáticamente todas las piezas en
+las características de liberación que puedan comprobarse en línea,
+complementando el control con muestras y auditorías de laboratorio. El
+equipo definirá características, medios y frecuencias según el proceso;
+esta decisión no obliga a medir toda la geometría en una máquina
+tridimensional ni convierte los ensayos destructivos en controles de cada
+pieza. Se aplica al cuerpo de culata y al cigüeñal, con los accesorios
+y la instalación de asientos/guías fuera de la frontera ya acordada.
+
+Marposs M110 [RC-28], apartado *Description/Benefits*, acredita la posibilidad
+de inspeccionar el 100 % de los cigüeñales producidos mediante comprobaciones
+configuradas. Su página no proporciona un ciclo aplicable a nuestro cuerpo.
+La referencia ZEISS–Schabmüller [RC-29], del 2021-05-18, combina medición
+automática en producción y mediciones completas de piezas seleccionadas en
+laboratorio. También selecciona piezas en línea: no demuestra inspección
+de todas las piezas de ese caso. Se utiliza para separar funciones, sin
+copiar sus 35 características, frecuencias o cantidades de equipos.
+
+El plan de control distinguirá comprobaciones durante mecanizado,
+liberación final y auditorías del proceso/material. Por familia, registrará
+característica, etapa, método, cobertura, criterio, reacción y trazabilidad.
+Dimensiones y geometría, tratamiento superficial, limpieza y otros requisitos
+se asignarán a medios compatibles; los valores no se deducen del STEP ni
+de una promesa comercial de inspección. La medición integrada no se suma
+como una estación secuencial si ocurre simultáneamente con el proceso.
+
+El predimensionado debe reservar medios de control y laboratorio, registro
+y segregación de no conformes. Aún faltan programas, tiempos, muestras,
+reensayos y atención para calcular equipos y personal. Las 300.000 piezas
+buenas no equivalen automáticamente a 300.000 inspecciones: rechazos,
+retrabajos y comprobaciones intermedias generan cargas propias. La cobertura
+elegida tampoco acredita detectabilidad ni ausencia de defectos.
+
+[RC-28]: https://www.marposs.com/eng/product/automatic-measuring-machine-for-inspection-of-shaft-like-components-crankshafts-camshafts-gear-shafts
+[RC-29]: https://www.zeiss.com/metrology/en/industries/success-stories/inline-quality-assurance-guarantees-competitiveness.html
+
+## Lavado final de culata: línea individual automatizada
+
+El usuario acepta el 2026-10-15 una línea dedicada de lavado final
+**pieza a pieza**, con carga y transferencia automáticas, limpieza de
+galerías y alojamientos, aclarado y secado. Es una base preliminar que se
+ajustará al cuerpo CAD y al objetivo productivo; no se adopta el ciclo del
+lavado por lotes del cigüeñal.
+
+Ecoclean describe EcoCtrans [RC-30], referencia ya recogida en la bibliografía,
+como transferencia modular con proceso continuo combinado con lavado por
+inundación/inyección y pulverización, filtración y secado al vacío. Cita
+culatas y piezas de geometría compleja entre sus aplicaciones. Respalda la
+arquitectura funcional; la página no publica dimensiones de pieza, carga,
+ciclo, huella o servicios que permitan seleccionar una variante para este CAD.
+La elección no constituye una compra o selección de marca.
+
+Se contabiliza una línea preliminar para esta operación. Debe resolver
+limpieza de viruta/residuos y líquido retenido, accesos y drenaje de
+cavidades, fijación y protección frente a recontaminación antes de control
+y embalaje. Los asientos y guías siguen sin instalarse en nuestra planta;
+la limpieza de sus alojamientos pertenece al cuerpo mecanizado.
+
+Con una pieza por salida, el intervalo ideal máximo para obtener las
+300.000 culatas buenas es el objetivo ya calculado de 67,68–68,26 s, según
+las atribuciones municipales existentes. No es un ciclo elegido o medido.
+El intervalo de diseño debe permitir además las pérdidas y la carga que
+se justifiquen; tiempos, capacidad efectiva, paralelismo interno, masa
+admisible, huella y consumos permanecen por determinar. No se atribuyen
+a esta línea los tiempos o superficies de EcoCflex, LPW o 179W KVI.
+
+[RC-30]: https://ecoclean-group.net/products/ecoctrans/
+
+## Embalaje del cigüeñal: propuesta para predimensionado
+
+Se consulta al usuario una hipótesis logística, todavía **pendiente de
+respuesta**: bastidor retornable de base 1.200 × 1.000 mm, doce cuerpos
+finales en tres niveles de cuatro, con apoyos y protección específicos.
+El [cálculo](../../results/emplazamiento/2026-10-15-continuacion/estimar_embalaje_ciguenal.py)
+y su [resultado](../../results/emplazamiento/2026-10-15-continuacion/propuesta-embalaje-ciguenal.json)
+permiten revisar la propuesta sin adoptar marca, altura o carga admisible
+del conjunto.
+
+La caja geométrica conjunta mide 726,7 × 608 × 480 mm antes de soportes.
+Frente al interior comercial de RL-20 quedan reservas totales por eje de
+399,3 / 318 / 362 mm; no se dan por resueltos retención, acceso, reparto
+de cargas o extracción. Los doce cuerpos suman unos 332,26 kg nominales.
+La tara de 47,7 kg y carga de 900 kg son de la caja CHEP de referencia;
+no se asignan al bastidor propio ni prueban capacidad del conjunto.
+
+Si se adoptara el patrón, el volumen anual equivaldría a 25.000 cargas
+completas de producto bueno. Son cargas equivalentes, no parque de
+bastidores, programa diario o camiones. El circuito exige contabilizar
+retornos, tránsito, existencias, inspección y reparación. Esta propuesta
+no define embalaje de preformas ni impone doce piezas al lote de lavado,
+que conserva las seis ya aceptadas.
