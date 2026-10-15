@@ -1,0 +1,114 @@
+{
+  "fecha": "2026-10-15",
+  "estado": "propuesta_pendiente_de_decision_autoral",
+  "familia_y_estado": "ciguenal_final_bueno",
+  "hipotesis_propuesta": {
+    "base_exterior_mm": [
+      1200,
+      1000
+    ],
+    "piezas_por_bastidor": 12,
+    "patron_xyz": [
+      1,
+      4,
+      3
+    ]
+  },
+  "referencia_comercial_no_seleccionada": {
+    "id": "RL-20",
+    "modelo": "CHEP EuroBin FLC 121098",
+    "url": "https://www.chep.com/files/download/combinepdf%20%281%29_0.pdf",
+    "dimensiones_interiores_publicadas_mm": [
+      1126,
+      926,
+      842
+    ],
+    "tara_publicada_kg": 47.7,
+    "carga_maxima_publicada_kg": 900
+  },
+  "cribado_cajas_sin_utiles": {
+    "ocupacion_xyz_mm": [
+      726.7,
+      608.0,
+      480.0000003
+    ],
+    "reservas_totales_referencia_por_eje_mm": [
+      399.29999999999995,
+      318.0,
+      361.9999997
+    ],
+    "interior_bastidor_propio_validado": false
+  },
+  "masa_neta_piezas_por_bastidor_kg": 332.26245270822596,
+  "tara_bastidor_propio_kg": null,
+  "masa_bruta_bastidor_kg": null,
+  "altura_bastidor_propio_mm": null,
+  "carga_admisible_conjunto_kg": null,
+  "huella_base_hipotetica_m2": 1.2,
+  "cargas_completas_equivalentes_anuales": 25000.0,
+  "equivalentes_medios_sin_programa_diario": [
+    {
+      "espacio": "ESP-CYL-01",
+      "municipio_posible": "Magaz de Pisuerga",
+      "municipio_atribuido": true,
+      "estado_fuente_local": "resolucion_laboral_leida",
+      "horas_nominales_existentes": 5664,
+      "cargas_equivalentes_por_hora_nominal": 4.413841807909605
+    },
+    {
+      "espacio": "ESP-CYL-02",
+      "municipio_posible": "Miranda de Ebro",
+      "municipio_atribuido": true,
+      "estado_fuente_local": "provisional",
+      "horas_nominales_existentes": 5640,
+      "cargas_equivalentes_por_hora_nominal": 4.432624113475177
+    },
+    {
+      "espacio": "ESP-ARA-01",
+      "municipio_posible": "Teruel",
+      "municipio_atribuido": true,
+      "estado_fuente_local": "resolucion_laboral_leida",
+      "horas_nominales_existentes": 5640,
+      "cargas_equivalentes_por_hora_nominal": 4.432624113475177
+    },
+    {
+      "espacio": "ESP-ARA-02",
+      "municipio_posible": "Zaragoza",
+      "municipio_atribuido": true,
+      "estado_fuente_local": "provisional",
+      "horas_nominales_existentes": 5640,
+      "cargas_equivalentes_por_hora_nominal": 4.432624113475177
+    },
+    {
+      "espacio": "ESP-GAL-01",
+      "municipio_posible": "Salvaterra de Miño",
+      "municipio_atribuido": false,
+      "estado_fuente_local": "resolucion_laboral_leida",
+      "horas_nominales_existentes": 5664,
+      "cargas_equivalentes_por_hora_nominal": 4.413841807909605
+    },
+    {
+      "espacio": "ESP-GAL-01",
+      "municipio_posible": "As Neves",
+      "municipio_atribuido": false,
+      "estado_fuente_local": "resolucion_laboral_leida",
+      "horas_nominales_existentes": 5688,
+      "cargas_equivalentes_por_hora_nominal": 4.39521800281294
+    },
+    {
+      "espacio": "ESP-GAL-02",
+      "municipio_posible": "Vigo",
+      "municipio_atribuido": true,
+      "estado_fuente_local": "resolucion_laboral_leida",
+      "horas_nominales_existentes": 5664,
+      "cargas_equivalentes_por_hora_nominal": 4.413841807909605
+    }
+  ],
+  "limite": "Patrón de cuerpos finales y referencia interior comercial sin útiles, retención, apoyos, extracción o estabilidad validados. No certifica capacidad del conjunto ni adopta la tara del catálogo para un bastidor propio. Las cargas equivalentes no son parque de bastidores, expediciones diarias, camiones o almacenamiento. Preformas excluidas.",
+  "sha256_entradas": {
+    "results/emplazamiento/2026-10-13-recogida-continuacion/ciguenal-geometria.json": "15aa386bda7a59ae994de9dbc44005466bbfc540f81247ae15aefef3ebd2b9bf",
+    "results/emplazamiento/2026-10-15-continuacion/masa-ciguenal-nominal-revisada.json": "e94ff76ce11aad72adb98836260782fb7957cdf42dfd5ac01078bb875eb4237a",
+    "results/emplazamiento/2026-10-13-recogida-continuacion/cadencia_objetivo.json": "5ee4c54faca4cdf1a4a9d4fec35e409b5c2c68a947e10f37f31c3da6cf87ca02"
+  },
+  "sha256_codigo": "d604b53f170028151fdfd59cb59c55149ba60a3e7e719d668863a3fc855ccd6a"
+}
