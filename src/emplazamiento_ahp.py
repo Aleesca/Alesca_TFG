@@ -491,15 +491,33 @@ def evaluate(model):
                    for f in families})
     if any(r["grupo"] not in groups for r in model["juicios"]):
         raise ValueError("Grupo pareado ajeno a la jerarquía")
-    matrices = {g: pairwise(ids, [r for r in model["juicios"] if r["grupo"] == g])
-                for g, ids in groups.items()}
-    complete = all(m["estado"] == "calculado" for m in matrices.values())
-    consistent = complete and all(m["CR"] <= 0.1 for m in matrices.values())
-    family_weights = dict(zip(families, matrices["OBJ"].get("pesos", []), strict=False))
-    local_weights = {}
-    if complete:
-        for f in families:
-            local_weights.update(zip(groups[f], matrices[f]["pesos"], strict=True))
+    direct = model.get("ponderacion_directa")
+    if direct is not None:
+        if any(r.get("intensidad") not in (None, "") for r in model["juicios"]):
+            raise ValueError("No mezclar ponderación directa y juicios pareados")
+        supplied = direct["pesos_indicadores"]
+        if set(supplied) != {r["id"] for r in criteria.values()} or not direct.get("fuente"):
+            raise ValueError("Pesos directos: faltan indicadores o fuente")
+        global_weights = {cid: number(value) for cid, value in supplied.items()}
+        if any(v <= 0 for v in global_weights.values()) or not math.isclose(
+                sum(global_weights.values()), 1, abs_tol=1e-10, rel_tol=0):
+            raise ValueError("Los pesos directos deben ser positivos y sumar uno")
+        family_weights = {f: sum(global_weights[cid] for cid in groups[f]) for f in families}
+        local_weights = {cid: global_weights[cid] / family_weights[r["familia"]]
+                         for (cid,), r in criteria.items()}
+        matrices = {}
+        complete = True
+        consistent = None  # CR no procede sin comparaciones pareadas.
+    else:
+        matrices = {g: pairwise(ids, [r for r in model["juicios"] if r["grupo"] == g])
+                    for g, ids in groups.items()}
+        complete = all(m["estado"] == "calculado" for m in matrices.values())
+        consistent = complete and all(m["CR"] <= 0.1 for m in matrices.values())
+        family_weights = dict(zip(families, matrices["OBJ"].get("pesos", []), strict=False))
+        local_weights = {}
+        if complete:
+            for f in families:
+                local_weights.update(zip(groups[f], matrices[f]["pesos"], strict=True))
     anchors = {cid: [r for r in model["escalas"] if r["indicador"] == cid]
                for cid, in criteria}
     # Validar toda escala antes de puntuar, incluso con datos todavía vacíos.
@@ -596,7 +614,7 @@ def evaluate(model):
         blockers = []
         if not complete:
             blockers.append("Juicios pareados incompletos")
-        elif not consistent:
+        elif direct is None and not consistent:
             blockers.append("CR superior a 0,10: revisar juicios")
         if params.get("revision_entradas") != "revisadas":
             blockers.append("Criterios, escenarios y escalas pendientes de revisión")
@@ -648,6 +666,10 @@ def evaluate(model):
     if revised:
         output["espacios_fisicos"] = len(spaces)
         output["flujos"] = {sid: annual_flows(row) for (sid,), row in scenarios.items()}
+    if direct is not None:
+        output["metodo_ponderacion"] = "directa"
+        output["pesos_locales"] = local_weights
+        output["ponderacion_directa"] = direct
     return output
 
 
@@ -765,8 +787,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("entrada", type=Path)
     parser.add_argument("--salida", type=Path, required=True)
+    parser.add_argument("--pesos-directos", type=Path)
     args = parser.parse_args()
     model = read_book(args.entrada)
+    if args.pesos_directos:
+        model["ponderacion_directa"] = json.loads(args.pesos_directos.read_text(encoding="utf-8"))
     result = evaluate(model)
     repo = Path(__file__).resolve().parents[1]
     git = subprocess.run(["git", "rev-parse", "HEAD"], cwd=repo, capture_output=True, text=True, check=False)

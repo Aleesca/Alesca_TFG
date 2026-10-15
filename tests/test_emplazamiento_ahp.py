@@ -108,6 +108,44 @@ def test_known_consistent_weights_and_reciprocity():
     assert result["CR"] == pytest.approx(0, abs=1e-12)
 
 
+def test_direct_weights_preserve_scores_and_do_not_fabricate_ahp(model):
+    model["juicios"] = []
+    weights = {f"C{i}": (i + 1) / 21 for i in range(6)}
+    model["ponderacion_directa"] = {
+        "pesos_indicadores": weights, "fuente": "urn:comprobacion:artificial"
+    }
+    result = evaluate(model)
+    assert result["matrices"] == {}
+    assert result["consistencia_aceptable"] is None
+    assert result["metodo_ponderacion"] == "directa"
+    assert result["base"]["resultados"][0]["total"] == pytest.approx(90)
+    assert not any("Juicios" in s or "CR superior" in s
+                   for s in result["base"]["impedimentos"])
+    model["datos"][0]["valor"] = None
+    result = evaluate(model)
+    assert result["base"]["resultados"][0]["total"] is None
+    assert result["base"]["seleccion"] is None
+
+
+@pytest.mark.parametrize("invalid", [{"C0": 1}, {f"C{i}": 1 for i in range(6)}])
+def test_direct_weights_require_full_normalized_coverage(model, invalid):
+    model["juicios"] = []
+    model["ponderacion_directa"] = {
+        "pesos_indicadores": invalid, "fuente": "urn:comprobacion:artificial"
+    }
+    with pytest.raises(ValueError):
+        evaluate(model)
+
+
+def test_direct_weights_cannot_silently_replace_pairwise_judgments(model):
+    model["ponderacion_directa"] = {
+        "pesos_indicadores": {f"C{i}": 1 / 6 for i in range(6)},
+        "fuente": "urn:comprobacion:artificial",
+    }
+    with pytest.raises(ValueError, match="No mezclar"):
+        evaluate(model)
+
+
 def test_cyclic_inconsistency_is_diagnosed():
     result = ahp([[1, 9, 1 / 9], [1 / 9, 1, 9], [9, 1 / 9, 1]])
     assert result["CR"] > 0.1

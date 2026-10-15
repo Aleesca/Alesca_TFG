@@ -1,0 +1,167 @@
+{
+  "metodo": "ponderacion_directa",
+  "correspondencia": [
+    {
+      "factor": "Demanda local",
+      "valoracion": 0.9709,
+      "peso_original": 0.09709,
+      "destinos": [
+        "L-01"
+      ],
+      "reparto": "igual"
+    },
+    {
+      "factor": "Precio Suelo",
+      "valoracion": 0.7767,
+      "peso_original": 0.07767,
+      "destinos": [
+        "E-01"
+      ],
+      "reparto": "igual"
+    },
+    {
+      "factor": "Acceso a distribuidores",
+      "valoracion": 0.8738,
+      "peso_original": 0.08738,
+      "destinos": [
+        "M-01"
+      ],
+      "reparto": "igual"
+    },
+    {
+      "factor": "Restricciones medioambientales",
+      "valoracion": 0.1942,
+      "peso_original": 0.01942,
+      "destinos": [],
+      "reparto": "admisibilidad A-01/A-07"
+    },
+    {
+      "factor": "Integración Logística",
+      "valoracion": 0.8738,
+      "peso_original": 0.08738,
+      "destinos": [
+        "L-01",
+        "L-02"
+      ],
+      "reparto": "igual"
+    },
+    {
+      "factor": "Carga impositiva",
+      "valoracion": 0.9709,
+      "peso_original": 0.09709,
+      "destinos": [
+        "E-01"
+      ],
+      "reparto": "igual"
+    },
+    {
+      "factor": "Competencia",
+      "valoracion": 0.6796,
+      "peso_original": 0.06796,
+      "destinos": [
+        "M-01",
+        "P-01"
+      ],
+      "reparto": "igual"
+    },
+    {
+      "factor": "Meteorología",
+      "valoracion": 0.1942,
+      "peso_original": 0.01942,
+      "destinos": [
+        "I-02"
+      ],
+      "reparto": "igual"
+    },
+    {
+      "factor": "Coste de acceso de agua",
+      "valoracion": 0.5825,
+      "peso_original": 0.05825,
+      "destinos": [
+        "E-01"
+      ],
+      "reparto": "igual"
+    },
+    {
+      "factor": "Gestión de residuos",
+      "valoracion": 0.4854,
+      "peso_original": 0.04854,
+      "destinos": [
+        "E-01"
+      ],
+      "reparto": "igual"
+    },
+    {
+      "factor": "Coste de mano de obra",
+      "valoracion": 0.6796,
+      "peso_original": 0.06796,
+      "destinos": [
+        "E-01"
+      ],
+      "reparto": "igual"
+    },
+    {
+      "factor": "Acceso a mano de obra cualificada",
+      "valoracion": 0.7767,
+      "peso_original": 0.07767,
+      "destinos": [
+        "P-01",
+        "P-02"
+      ],
+      "reparto": "igual"
+    },
+    {
+      "factor": "Acceso a subvenciones",
+      "valoracion": 0.7767,
+      "peso_original": 0.07767,
+      "destinos": [
+        "E-01"
+      ],
+      "reparto": "igual"
+    },
+    {
+      "factor": "Seguridad",
+      "valoracion": 0.5825,
+      "peso_original": 0.05825,
+      "destinos": [
+        "O-01"
+      ],
+      "reparto": "igual"
+    },
+    {
+      "factor": "Acceso a instalaciones",
+      "valoracion": 0.5825,
+      "peso_original": 0.05825,
+      "destinos": [
+        "E-02",
+        "I-01"
+      ],
+      "reparto": "igual"
+    }
+  ],
+  "suma_valoraciones": 10.0,
+  "masa_compensable": 0.98058,
+  "masa_admisibilidad": 0.01942,
+  "pesos_indicadores": {
+    "E-01": 0.4356401313508332,
+    "E-02": 0.029701809133370047,
+    "I-01": 0.029701809133370047,
+    "I-02": 0.019804605437598155,
+    "L-01": 0.14356809235350507,
+    "L-02": 0.04455526321156866,
+    "M-01": 0.12376348691590691,
+    "O-01": 0.059403618266740094,
+    "P-01": 0.07425707234493871,
+    "P-02": 0.039604111852169124
+  },
+  "hipotesis": [
+    "Correspondencia analítica del agente, no nuevos juicios del autor.",
+    "Reparto igual cuando un factor alimenta dos indicadores.",
+    "Restricciones ambientales se comprueban en admisibilidad; no son ventaja.",
+    "Normalización estructural antes de observar notas; no elimina indicadores ND.",
+    "Fiscalidad, salarios, agua, residuos y ayudas solo afectan E-01 una vez.",
+    "Ayudas no concedidas excluidas de BASE; no reciben una segunda nota."
+  ],
+  "fuente": "data/emplazamiento/mis_valoraciones.md",
+  "sha256_fuente": "582c543d607ddd14153d1da8f054902505cbf48857651d30c29c24f31f74fe74"
+}
