@@ -3,7 +3,7 @@ name: crear-commits-pequenos
 description: Úsala cuando el usuario pida preparar, dividir, organizar, hacer o revisar commits en este repositorio.
 ---
 
-Parte en unidades pequeñas: una intención por commit. El cambio va con las pruebas o la documentación que necesita para entenderse. No fuerces un corte que deje el repositorio roto o el commit incomprensible.
+Parte por decisiones: una intención por commit. Esa intención reúne el cálculo, el resultado y la documentación que hacen falta para entenderla. El corte siguiente empieza en otra decisión. No fuerces un corte que deje el repositorio roto o el commit incomprensible.
 
 PDF, imágenes y datasets van con la unidad funcional a la que pertenecen. Sepáralos si son un resultado que se revisa aparte de la herramienta.
 
