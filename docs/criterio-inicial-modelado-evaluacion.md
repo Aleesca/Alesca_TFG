@@ -1,15 +1,13 @@
 # Criterio inicial de modelado y evaluación
 
-**Estado:** confirmado por el usuario el 2026-09-24 como orientación para
-preparar el proyecto. Este criterio no inicia el TFG técnico, no define una
-capacidad funcional y no autoriza a recopilar datos, construir modelos ni
-ejecutar experimentos.
+**Estado:** confirmado por el usuario el 2026-09-24 como orientación del
+diseño de la planta. El emplazamiento de esta etapa ya tiene cálculo; el resto
+de la cadena sigue abierto.
 
-La fuente autoral de estas decisiones es la
-[declaración de intenciones](../references/propuestas-pendientes/declaracion_intenciones.md),
-conservada sin modificar como semillero de propuestas. El estado de cada bloque
-se mantiene en el
-[plan de organización](../plans/organizacion-tfg-planta-motorizacion.md).
+Los ejemplos numéricos del borrador inicial no se adoptan como parámetros.
+El trabajo de campo de procesos de 2025 no transfiere al caso el apoyo móvil,
+el soporte de rodamiento, sus máquinas, tiempos ni costes, ni continúa su
+modelo de secuenciación. Si se cita, se contrasta el PDF original.
 
 ## Orientación general
 
@@ -127,8 +125,7 @@ Quedan por concretar la base y el valor del escenario de demanda, la
 compatibilidad de cualquier fuente de mercado con el caso genérico y las
 condiciones de uso de esas fuentes; no se seleccionará fabricante ni modelo
 comercial. También siguen pendientes las operaciones y rutas, los datos y
-parámetros, las distribuciones concretas, las ubicaciones y criterios AHP, las
+parámetros, las distribuciones concretas, las
 alternativas exactas de capacidad y layout, la biblioteca y las versiones de
 simulación, los umbrales, las réplicas, la función económica y la pregunta
 verificable final.
-Los ejemplos numéricos de la declaración no se adoptan como parámetros.

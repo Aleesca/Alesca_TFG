@@ -9,8 +9,7 @@ justificarán con evidencia o bibliografía.
 
 ## Continuidad y claridad de la exposición
 
-La revisión estilística del capítulo 2, solicitada el 2026-10-02 en el
-[plan de refinamiento](../../plans/refinamiento-estado-del-arte.md), detecta
+La revisión estilística del capítulo 2, solicitada el 2026-10-02, detecta
 que algunas precisiones rigurosas quedan como advertencias aisladas. Al
 acumularse, interrumpen la explicación y dan al texto un tono contractual.
 El problema afecta a la relación entre las ideas, no a una lista de términos
@@ -53,9 +52,7 @@ Dos ejemplos de la revisión explican el criterio:
 Estos ejemplos orientan la revisión contextual; no establecen sustituciones
 automáticas ni una regla general de palabras prohibidas.
 
-La revisión V3 (2026-10-03), acordada en el
-[plan de refinamiento V3](../../plans/refinamiento-estado-del-arte-v3.md)
-a partir de las observaciones de `Errores_redaccion_EA.md`, establece los
+La revisión V3 (2026-10-03), a partir de las observaciones de `Errores_redaccion_EA.md`, establece los
 siguientes criterios editoriales complementarios:
 
 - **Convenio de puntuación e incisos:**
@@ -151,11 +148,7 @@ documentos propietarios. Cada bloque conserva su redacción original en un
 ## Criterios específicos del estado del arte
 
 - El capítulo seguirá la arquitectura acordada en el
-  [índice detallado](indice_detallado_memoria.md). El
-  [plan operativo inicial](../../plans/redaccion-estado-del-arte.md) conserva
-  la preparación y la entrega; el
-  [plan de refinamiento](../../plans/refinamiento-estado-del-arte.md) organiza
-  la aplicación de las observaciones del autor.
+  [índice detallado](indice_detallado_memoria.md).
 - Los apartados 2.1–2.4 se redactarán con profundidad técnica proporcionada,
   se revisarán internamente como un bloque. La revisión autoral del
   refinamiento está cerrada por instrucción expresa del 2026-10-01.
@@ -194,10 +187,8 @@ En la revisión posterior del mismo día, el autor precisa que quiere conservar
 el posicionamiento y quitar las decisiones personales del estado del arte.
 Acepta las sugerencias sobre enfoque bibliográfico, naturalidad, tabla 2.1,
 siglas, explicación de 2.3.5, valoración de 2.4.1 y
-respaldo de la ley de Little. Solicita documentarlas en un plan independiente.
-El [plan de refinamiento](../../plans/refinamiento-estado-del-arte.md) recoge
-las tareas y su aceptación; su preparación no equivale a cambios aplicados ni
-a la aprobación del capítulo resultante.
+respaldo de la ley de Little. Esas observaciones quedan en los criterios de
+esta sección.
 
 El autor solicita después ejecutar el plan y se aplican sus siete cambios
 el 2026-10-01. Se conserva 2.5 como posicionamiento bibliográfico, se retiran las
@@ -219,18 +210,16 @@ Las limitaciones de consulta se conservan en el
 deberá considerar la asistencia efectiva en búsqueda, síntesis y redacción de
 este capítulo, sin resolver aquí la política y el formato pendientes.
 
-El 2026-10-02 el autor ordena ejecutar la revisión estilística complementaria
-del mismo plan. Se revisan 2.1–2.5, la tabla, los pies y las notas de los
+El 2026-10-02 el autor ordena la revisión estilística complementaria.
+Se revisan 2.1–2.5, la tabla, los pies y las notas de los
 diagramas con el [criterio de continuidad y claridad](#continuidad-y-claridad-de-la-exposición).
 Las cautelas se integran junto a sus conceptos y se condensan repeticiones,
 manteniendo las relaciones técnicas y los límites de consulta. La metodología,
 la skill académica y su guía incorporan esa lectura final; las instrucciones
-locales remiten al criterio propietario. La verificación y la paginación final
-se registran en el plan de refinamiento. El cierre autoral del 2026-10-01 se
+locales remiten al criterio propietario. El cierre autoral del 2026-10-01 se
 conserva como antecedente, sin atribuir una aprobación nueva al texto editado.
 
-El 2026-10-03 el autor ordena implementar el
-[plan de refinamiento V3](../../plans/refinamiento-estado-del-arte-v3.md)
+El 2026-10-03 el autor ordena la revisión V3
 para atender las observaciones de `Errores_redaccion_EA.md`. Se corrigen los
 pasajes señalados en 2.1.1 (descripción directa de Highland Park sin cautela
 forzada), 2.2.2 (rayas para el inciso de endurecimiento y conservación del
@@ -247,15 +236,11 @@ párrafos densos y se actualizan los criterios editoriales, la skill y la guía.
 
 ## Atribución de figuras y tablas
 
-Convención acordada el 2026-10-02 y aplicada por petición del autor conforme al
-[plan de atribuciones](../../plans/unificacion-atribucion-figuras-tablas.md).
+Convención acordada el 2026-10-02.
 El 2026-10-03 el autor pide simplificar el código LaTeX: la atribución se
 escribe directamente en el pie con texto y `\cite`, sin comandos propios
 para componerla. La gestión de las fuentes permanece en `refs.bib` y en los
-registros editoriales. El
-[registro de ejecución](../../plans/ejecucion/simplificacion-citas-latex.md)
-identifica el acuerdo en chat y sus verificaciones; el plan y las fichas
-anteriores se conservan como antecedentes del sistema sustituido.
+registros editoriales.
 
 La atribución sigue al título en el mismo pie. El comentario es opcional,
 aparece tras punto y coma y la frase termina en punto:
@@ -283,13 +268,10 @@ Este criterio se aplica también a futuros recursos.
 
 ## Flujo ligero para nuevas figuras
 
-Criterio autorizado por el autor el 2026-10-03 al ordenar implementar el
-[plan de flujo ligero](../../plans/flujo-ligero-figuras-memoria.md).
-Rige para las figuras añadidas desde esta implementación. Los diagramas,
-fichas, registros y planes anteriores se conservan íntegros y se consultan
-solo cuando sean pertinentes para el recurso tratado. El
-[seguimiento de implementación](../../plans/ejecucion/flujo-ligero-figuras-memoria.md)
-conserva las verificaciones de este cambio documental.
+Criterio autorizado por el autor el 2026-10-03.
+Rige para las figuras añadidas desde entonces. Los diagramas,
+fichas y registros anteriores se consultan
+solo cuando sean pertinentes para el recurso tratado.
 
 ### Preparación del lote
 
@@ -348,12 +330,8 @@ Tras integrar un lote, compilar con el
 inspeccionar cada figura en el PDF: contenido, legibilidad, ubicación,
 llamada, pie, atribución, etiqueta y referencias.
 
-Cerrar con una entrada breve por lote en un registro de ejecución estable
-del capítulo, `plans/ejecucion/figuras-<capitulo>.md` desde la raíz. Identificar
-el mensaje de autorización y el acuerdo en chat, las etiquetas incluidas,
-el resultado, las verificaciones y las excepciones. Si el capítulo ya tiene
-un registro de ejecución para sus lotes de figuras, continuar en él y
-conservar las entradas anteriores. No mantener una crónica por figura.
+No se abre un registro de ejecución por lote. El pie y la procedencia quedan
+en la figura.
 
 ## Decisiones que deben justificarse
 
@@ -379,9 +357,6 @@ conservar las entradas anteriores. No mantener una crónica por figura.
 | DEC-005 | Herramienta y versión del simulador. | Metodología y reproducción. | Parcialmente orientada: Python será principal y Simio opcional; biblioteca y versiones pendientes ([criterio inicial](../../docs/criterio-inicial-modelado-evaluacion.md)). |
 | DEC-006 | Protocolo experimental y métricas definitivas. | Validez de resultados. | Parcialmente orientada: requisitos antes de compromisos, recuperación por ritmo y cola y verificación determinista, extrema y visual; KPI definitivos, umbrales, réplicas, semillas y presupuesto pendientes ([criterio inicial](../../docs/criterio-inicial-modelado-evaluacion.md)). |
 | DEC-007 | Incluir un anejo de código en la entrega final. | Trazabilidad de la implementación y reproducibilidad. | Confirmada por el usuario el 2026-09-25. El anejo incorporará el código fuente que construya y ejecute el modelo, defina escenarios y calcule indicadores, identificado con sus rutas y revisión Git. |
-
-Las propuestas que pueden informar estas decisiones se consultarán por hito en
-el [plan de organización](../../plans/organizacion-tfg-planta-motorizacion.md).
 
 ## Formato y terminología
 

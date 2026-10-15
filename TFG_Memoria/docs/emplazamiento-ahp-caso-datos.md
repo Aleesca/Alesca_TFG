@@ -17,9 +17,7 @@ Este registro amplía la evidencia del
 comparación de parques industriales. La campaña inicial conserva el motor genérico y la
 frontera de mecanizado y control de culata y cigüeñal, montaje, ensayo final y
 auxiliares. Quedan fuera el mecanizado del bloque, la fundición, la pintura,
-el embalaje y la fabricación de vehículos. El
-[plan autorizado](../../plans/emplazamiento-planta-motorizacion.md) conserva las
-decisiones y la secuencia de la etapa; este documento contiene evidencia y
+el embalaje y la fabricación de vehículos. Este documento contiene evidencia y
 supuestos académicos, sin asignar preferencias AHP.
 
 **Fecha de consulta y elaboración: 2026-10-08.** «Publicado» identifica un dato
@@ -681,9 +679,9 @@ sus originales; los contadores de búsquedas no representan documentos únicos.
 La nueva campaña separa las opciones de producto de los datos utilizables.
 Una tipología industrial respaldada permite preparar una ruta para revisión,
 pero no determina la masa, los útiles ni el tiempo de cada operación. Estas
-dependencias mantienen inconcluso el predimensionado por escenario; el
-[seguimiento de adquisición](../../plans/ejecucion/recogida-datos-emplazamiento.md)
-identifica las consultas y los campos pendientes.
+dependencias mantienen inconcluso el predimensionado por escenario. Las lagunas
+por clave están en
+[`data/emplazamiento/recogida-datos-emplazamiento-lagunas.csv`](../../data/emplazamiento/recogida-datos-emplazamiento-lagunas.csv).
 
 ### Fichas de producto y rutas para revisar
 

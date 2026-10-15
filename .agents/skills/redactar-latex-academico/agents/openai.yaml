@@ -1,4 +1,4 @@
 interface:
   display_name: "Redactar LaTeX academico"
-  short_description: "Redacta la memoria y su apoyo académico"
-  default_prompt: "Usa $redactar-latex-academico para redactar o revisar el contenido de la memoria o su apoyo de fuentes, citas y criterios editoriales; separa los planes, instrucciones y seguimiento como actuaciones operativas."
+  short_description: "Cuando pidan redactar la memoria"
+  default_prompt: "Usa $redactar-latex-academico cuando pida redactar o revisar la memoria, sus figuras, tablas, ecuaciones, citas o bibliografía."

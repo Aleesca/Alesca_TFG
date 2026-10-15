@@ -1,9 +1,7 @@
 # Fuentes del marco español para comparar emplazamientos
 
 Este informe reúne evidencia oficial para preparar la admisibilidad y la futura
-comparación de parques industriales del caso de motorización. Desarrolla el
-encargo de marco español e infraestructuras del
-[plan autorizado](../../plans/emplazamiento-planta-motorizacion.md#organización-recomendada-con-subagentes).
+comparación de parques industriales del caso de motorización.
 Las reglas generales permiten identificar qué documentación falta; no acreditan
 la compatibilidad ni la capacidad de suministro de un parque concreto.
 

@@ -1,6 +1,6 @@
 ---
 name: nlm-skill
-description: "Expert guide for the NotebookLM CLI (`nlm`) interface for Google NotebookLM. Use this skill when users want to interact with NotebookLM programmatically via terminal commands, including: creating/managing notebooks, adding sources (URLs, YouTube, text, Google Drive), generating content (podcasts, reports, quizzes, flashcards, mind maps, slides, infographics, videos, data tables), conducting research, chatting with sources, or automating NotebookLM workflows. Triggers on mentions of \"nlm\", \"notebooklm\", \"notebook lm\", \"podcast generation\", \"audio overview\", or any NotebookLM-related automation task."
+description: Use when the user mentions nlm, NotebookLM, or asks to work with a NotebookLM notebook.
 version: "0.6.1"
 ---
 

@@ -79,36 +79,24 @@ El ciclo obligatorio es:
 
 Los pasos 1–3 y el diseño de los recursos visuales preparan el acuerdo durante
 la planificación. La orden del usuario de implementar lo cierra y permite
-comenzar la redacción y verificación sin otra confirmación, conforme a la
-[invariante global](../AGENTS.md#invariante-global-separación-de-planificación-e-implementación).
-El plan puede ser un archivo o un mensaje acordado en chat; no hace falta crear
-un documento para cada retoque. Durante la ejecución se conserva íntegro,
-incluidas sus casillas, estados y enlaces, y el seguimiento se registra en
-`../plans/ejecucion/<nombre-del-plan>.md`. Allí se identifica la orden autorizada,
-se enlazan las evidencias y se compara el SHA-256 del archivo con el inicial al
-cerrar, o se identifica el mensaje autorizado si el plan está en chat.
+comenzar la redacción y verificación sin otra confirmación. El acuerdo puede
+ser un mensaje en el chat o un plan intermedio; no hace falta crear un
+documento para cada retoque. No se amplían registros de ejecución. El texto
+guardado tiene que seguir siendo cierto.
 
-Un hallazgo que exija cambiar el acuerdo detiene toda la implementación y se
-registra con su impacto, conservando el trabajo. Solo una instrucción explícita
-del usuario reabre la planificación; después de revisar el plan se requiere una
-nueva orden para implementar. Los registros editoriales que actúen como plan
-cerrado también quedan protegidos íntegramente.
+Un hallazgo que exija cambiar el acuerdo detiene la implementación y se
+comunica, conservando el trabajo. Solo una instrucción explícita del usuario
+cambia ese acuerdo.
 
 El procedimiento detallado está en
 [`docs/metodologia_redaccion.md`](docs/metodologia_redaccion.md).
 
-Las directrices de redacción se consultan en sus destinos propietarios:
-la [skill académica](../.agents/skills/redactar-latex-academico/SKILL.md#1-matriz-de-tono-y-registro)
-conserva la matriz de tono; la
-[guía de redacción](../.agents/skills/redactar-latex-academico/references/guia-redaccion.md#patrones-de-redaccion-del-corpus),
-la densidad, los conectores, el ritmo, los giros y los ejemplos; y el
-[registro editorial](docs/criterios_redaccion_y_decisiones.md#voz-gramatical-y-persona-de-la-memoria),
-la voz gramatical y el mapa completo de distribución.
+El
+[registro editorial](docs/criterios_redaccion_y_decisiones.md#voz-gramatical-y-persona-de-la-memoria)
+conserva la voz gramatical.
 
-La secuencia y el seguimiento histórico de los seis apartados del estado del
-arte están en el [plan operativo de redacción](../plans/redaccion-estado-del-arte.md).
-Los planes históricos se conservan sin migrar; el seguimiento de nuevas
-ejecuciones se mantiene fuera del plan cerrado.
+La secuencia del estado del arte está en el capítulo y en los
+[criterios editoriales](docs/criterios_redaccion_y_decisiones.md).
 
 ## Gestión editorial
 
@@ -122,12 +110,9 @@ ejecuciones se mantiene fuera del plan cerrado.
 | `citas_pendientes_redaccion.md` | Afirmaciones que aún requieren respaldo. |
 | `plan_figuras_diagramas.md` | Antecedentes de planificación y trazabilidad de figuras existentes. |
 | `referencias_cruzadas_pendientes.md` | Relaciones internas sin etiqueta estable. |
-| [Plan operativo del estado del arte](../plans/redaccion-estado-del-arte.md) | Tareas, entregables, criterios y seguimiento histórico del capítulo 2. |
-| `../plans/ejecucion/<nombre-del-plan>.md` | Autorización, estado, incidencias y verificaciones de cada ejecución, separados del plan cerrado. |
 
 Los registros especializados evitan mezclar en una lista genérica problemas
-que tienen ciclos de resolución diferentes. Se actualizan dentro de lo acordado
-siempre que no actúen como plan cerrado; en ese caso el avance se registra fuera.
+que tienen ciclos de resolución diferentes. Se actualizan dentro de lo acordado.
 
 ## Figuras reproducibles
 

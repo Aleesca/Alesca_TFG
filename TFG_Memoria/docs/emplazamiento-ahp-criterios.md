@@ -2,7 +2,7 @@
 
 ## Estado tras la recogida de datos del 2026-10-13
 
-La [campaña de adquisición](../../plans/ejecucion/recogida-datos-emplazamiento.md)
+La campaña de adquisición
 precisa las carencias de cada indicador y conserva sus definiciones y anclas.
 Los anuncios aportan geometría y áreas construidas parciales; no resuelven
 la reserva útil, continuidad, cobertura de perfiles, formación o seguridad
@@ -17,7 +17,7 @@ permanecen condiciones locales, grados/tratamientos y dotación por resolver. No
 el paquete como revisado ni se activan los 19 juicios de REC-10. Las anclas
 económicas continúan candidatas: no se ajustan retrospectivamente al precio
 parcial del suelo o a la renta. El
-[inventario por clave](../../plans/ejecucion/recogida-datos-emplazamiento-lagunas.csv)
+[inventario por clave](../../data/emplazamiento/recogida-datos-emplazamiento-lagunas.csv)
 incluye E-01 derivado, las nueve mediciones directas y sus dependencias.
 
 ## Condición y relación con el caso
@@ -39,7 +39,6 @@ La revisión del usuario de fichas, predimensionado, matriz y escalas seguirá
 precediendo a los 19 juicios. Las valoraciones directas aportadas no los
 reemplazan. Los estados de revisión y cobertura permanecen pendientes.
 
-Esta matriz desarrolla el paso 3 del [plan autorizado](../../plans/emplazamiento-planta-motorizacion.md#secuencia-de-trabajo).
 Se prepara para revisión antes de solicitar juicios pareados. La selección
 regional recibida comprende Castilla y León, Aragón y Galicia; las fichas de
 parques y los reemplazos investigados están en el
@@ -190,7 +189,5 @@ implicaría 15 comparaciones entre familias y cuatro entre parejas de indicadore
 con intensidad 1–9, dirección y justificación. Todavía no se solicitan esas
 19 respuestas ni se asigna ningún peso.
 
-Las fuentes de las definiciones son el inventario del plan y los informes
-enlazados; las anclas numéricas y cualitativas son propuestas explícitas de esta
-ejecución. El [seguimiento](../../plans/ejecucion/emplazamiento-planta-motorizacion.md)
-recoge la decisión de revisión que se reciba, sin modificar el plan cerrado.
+Las anclas numéricas y cualitativas son propuestas explícitas de esta
+matriz. Siguen pendientes de revisión.

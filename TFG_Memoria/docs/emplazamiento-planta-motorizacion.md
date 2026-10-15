@@ -4,20 +4,15 @@
 
 Este dossier relaciona la evidencia de plantas europeas con las necesidades
 espaciales del caso y propone variables observables para preparar el proceso
-analítico jerárquico (AHP, *analytic hierarchy process*). Es apoyo académico a la
-ejecución del [plan autorizado](../../plans/emplazamiento-planta-motorizacion.md),
-con [seguimiento separado](../../plans/ejecucion/emplazamiento-planta-motorizacion.md).
-La preparación industrial inicial se conserva. La etapa de selección AHP,
-incorporada al mismo plan y autorizada el 2026-10-08, desarrolla sus evidencias
+analítico jerárquico (AHP, *analytic hierarchy process*). La preparación industrial inicial se conserva. La etapa de selección AHP
+desarrolla sus evidencias
 en los [informes de apoyo](#apoyo-a-la-etapa-de-selección-ahp).
-Las dimensiones finales, la matriz puntuable y las preferencias siguen abiertas
-hasta completar las decisiones de entrada previstas por el plan.
+Las dimensiones finales, la matriz puntuable y las preferencias siguen abiertas.
 
 El caso abarca mecanizado y control de culata y cigüeñal, incorporación de
 componentes comprados, montaje y ensayo final, con sus auxiliares. Se excluyen
 mecanizado del bloque, pintura, embalaje y fabricación de vehículos. Se parte
-de la [frontera general](../../docs/frontera-de-trabajo.md); el plan autorizado
-delimita las exclusiones adicionales de esta preparación. La recepción y la
+de la [frontera general](../../docs/frontera-de-trabajo.md). La recepción y la
 expedición requieren espacio, aunque no se incluya un proceso de embalaje.
 
 La comparación activa utiliza Hams Hall, Wolverhampton y Jelcz-Laskowice.
@@ -243,7 +238,8 @@ no selecciona emplazamiento ni fija dimensiones finales.
 
 La nueva ejecución parte de las necesidades NE-01 a NE-15 y de las fuentes
 industriales anteriores. El inventario español de quince factores y el método
-híbrido se mantienen en el [plan propietario](../../plans/emplazamiento-planta-motorizacion.md#plan-de-implementación-de-la-selección-mediante-ahp).
+híbrido están en la
+[matriz de criterios](emplazamiento-ahp-criterios.md).
 Los informes separan tres ámbitos de evidencia:
 
 - [Regiones y cobertura documental](emplazamiento-ahp-regiones.md): lista corta
@@ -258,8 +254,7 @@ Los informes separan tres ámbitos de evidencia:
 Cada informe conserva sus consultas, fuentes y límites; el
 [registro académico de fuentes](plan_fuentes.md#apoyo-a-la-selección-ahp-ejecución-del-2026-10-08)
 enlaza la cobertura. La elección regional debe preceder a la evaluación de
-parques. El estado de ejecución y las decisiones recibidas se registran en el
-[seguimiento](../../plans/ejecucion/emplazamiento-planta-motorizacion.md#nueva-ejecución-del-2026-10-08-selección-mediante-ahp).
+parques.
 
 ### Fuente metodológica para el cálculo posterior
 

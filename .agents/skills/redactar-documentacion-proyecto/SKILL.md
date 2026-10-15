@@ -1,77 +1,18 @@
 ---
 name: redactar-documentacion-proyecto
-description: >-
-  Redactar y revisar documentación operativa del repositorio, incluidos gobierno,
-  especificaciones, planes, instrucciones y seguimiento, con independencia de
-  su carpeta o formato, también en TFG_Memoria o LaTeX. Excluir el texto
-  académico de la memoria, sus artefactos y el apoyo ligado a fuentes, citas y
-  criterios editoriales.
+description: Úsala cuando el usuario pida escribir o revisar documentación operativa del repositorio.
 ---
 
-# Redactar documentación del proyecto
+Escribe documentación operativa: gobierno, especificaciones, planes, instrucciones y seguimiento. El texto académico de la memoria corresponde a `redactar-latex-academico`.
 
-Adapta cada texto a su propósito, destinatario y función dentro del repositorio.
+Adapta el texto a su función y a quien lo usa. Español claro, salvo que el documento fije otro idioma. El registro y la extensión siguen esa función. No copies el mismo esquema en un plan, una especificación y una instrucción.
 
-## Dominio y límites
+Usa el término técnico cuando precise, y explícalo si sin eso no se entiende. Conserva la terminología y la voz ya usadas en ese contexto. Prefiere el verbo que nombra la acción. Nombra al responsable cuando haga falta para ejecutar la instrucción.
 
-Identifica el dominio por la función del entregable antes de aplicar esta skill,
-conforme al [enrutamiento raíz](../../../AGENTS.md#enrutamiento-por-dominio).
-Úsala para gobierno, especificaciones, planes de trabajo, instrucciones de
-agentes, seguimiento y documentación operativa, aunque el documento esté en
-`TFG_Memoria/` o use LaTeX.
+Distingue hecho verificado, decisión vigente, propuesta, supuesto y cuestión pendiente cuando esa diferencia importe. Enlaza el documento dueño en lugar de repetir la misma información. No inventes datos, fuentes, aprobaciones, resultados ni decisiones.
 
-No uses esta skill para redactar o revisar el texto académico de la memoria,
-sus figuras, tablas, ecuaciones o bibliografía, ni los registros de apoyo
-directamente asociados a fuentes, citas y criterios editoriales de la memoria.
-Esas actuaciones corresponden a `redactar-latex-academico`.
+El texto operativo que se guarda sigue siendo cierto. Si el archivo o la decisión cambian, actualiza el documento dueño. No escribas texto sin función. Condensa o retira un plan intermedio cuando el trabajo ya está en el archivo que lo cumple. No dejes registros de cómo fue la ejecución.
 
-Puedes consultar documentos académicos como fuentes sin adoptar la skill
-académica para una tarea operativa. Divide las solicitudes mixtas en actuaciones
-por dominio y reenruta cualquier asignación incompatible antes de ejecutarla.
-Para documentos en `TFG_Memoria/`, consulta sus instrucciones locales sin
-derivar a la skill académica por la ubicación del archivo.
+Quita una fórmula si no explica una decisión, una acción o una relación. No conviertas esa revisión en una lista de palabras prohibidas.
 
-## Criterios de redacción
-
-- Escribe en español claro, preciso y natural, salvo que el documento establezca
-  otro idioma.
-- Ajusta el registro, la extensión y el nivel técnico a la función real del
-  documento.
-- Usa terminología técnica cuando aporte precisión y explícala cuando sea
-  necesaria para comprender el contenido.
-- Mantén una estructura proporcional al propósito; no impongas el mismo esquema
-  a planes, especificaciones, instrucciones y documentos de consulta.
-- Conserva la terminología y la voz ya establecidas en el contexto afectado.
-- Prefiere verbos que nombren la acción frente a cadenas de sustantivos como
-  «realizar la elaboración del registro». Identifica al responsable cuando
-  resulte necesario para entender o ejecutar la instrucción.
-- Revisa valoraciones genéricas, transiciones intercambiables, contrastes
-  retóricos y etiquetas que repiten el contenido. Sustituye o retira una fórmula
-  si no explica una decisión, una acción o una relación útil en ese contexto;
-  no conviertas su detección en una lista de palabras prohibidas.
-- Distingue con claridad hechos verificados, decisiones vigentes, propuestas,
-  supuestos y cuestiones pendientes cuando esa diferencia sea relevante.
-- Enlaza el documento propietario en vez de desarrollar la misma información en
-  varios lugares.
-- No inventes datos, fuentes, aprobaciones, resultados ni decisiones.
-
-Antes de entregar, relee el bloque para comprobar su propósito y progresión,
-además de revisar cada frase. Compara la versión revisada con el original:
-conserva obligaciones, prohibiciones, permisos, responsables, estados, condiciones
-y referencias. Una simplificación no puede convertir una propuesta en decisión
-vigente ni debilitar un requisito. Mantén los términos técnicos precisos y evita
-que la compresión obligue al lector a reconstruir instrucciones incompletas.
-
-Antes de editar, identifica el documento propietario de la información y
-consulta las directrices de [AGENTS.md](../../../AGENTS.md).
-El acuerdo del trabajo se gestiona directamente en el chat, recurriendo a un
-único archivo transitorio `TASK.md` en la raíz si la extensión de la tarea lo
-aconseja.
-
-Durante la ejecución, la redacción se ciñe estrictamente al alcance y a los
-documentos acordados. Las dudas de alcance o cambios relevantes se comunican
-en el chat para acordar su ajuste.
-
-Al concluir, revisa la coherencia de los documentos editados y sus referencias.
-El archivo temporal `TASK.md` se retira al entregar la tarea, manteniendo Git
-como el único registro histórico de cambios.
+Al acortar, compara con el original. Conserva obligaciones, prohibiciones, permisos, responsables, estados, condiciones y referencias. Una simplificación no convierte una propuesta en decisión vigente ni debilita un requisito. No dejes una instrucción que el lector tenga que reconstruir.

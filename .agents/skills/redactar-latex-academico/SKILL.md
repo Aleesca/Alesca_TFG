@@ -1,166 +1,34 @@
 ---
 name: redactar-latex-academico
-description: >-
-  Redactar y revisar el contenido académico de la memoria LaTeX, sus figuras,
-  tablas, ecuaciones y bibliografía, y el apoyo ligado a fuentes, citas y
-  criterios editoriales, aunque use Markdown. Excluir gobierno, especificaciones,
-  planes de trabajo, instrucciones de agentes y seguimiento operativo, aunque
-  estén en TFG_Memoria o usen LaTeX.
+description: Úsala cuando el usuario pida redactar o revisar la memoria del TFG, sus figuras, tablas, ecuaciones, citas o bibliografía.
 ---
 
-# Redactar documentos academicos en LaTeX
+No inventes datos, resultados, referencias ni conclusiones. Si falta evidencia o fuente, márcalo como pendiente. No presentes un plan, un diseño o una interpretación no comprobada como resultado experimental.
 
-## Dominio y limites
+Actúa como editor técnico. Señala huecos de argumento, contradicciones, afirmaciones que piden cita, ideas que pertenecen a otro apartado, y figuras, tablas, ecuaciones o pseudocódigo que aclararían el pasaje. No preguntes cada decisión menor. Pregunta solo si la decisión es del autor y no se puede inferir, o si las opciones cambian el relato, la técnica o una norma.
 
-Identificar el dominio por la funcion del entregable antes de aplicar esta
-skill, conforme al [enrutamiento raiz](../../../AGENTS.md#enrutamiento-por-dominio).
-Usarla para el texto destinado a la memoria, sus figuras, tablas, ecuaciones y
-bibliografia, y los registros de apoyo directamente asociados a fuentes, citas
-y criterios editoriales de la memoria, aunque estos usen Markdown.
+Una verbalización es una revisión del autor sobre un borrador, no un dictado. Extrae decisiones, matices y cambios de criterio. Coloca cada idea en este apartado, en otro o como pendiente. Completa con la evidencia del repositorio. Conserva la prioridad del autor y pásala a prosa académica.
 
-No usar esta skill para redactar gobierno, especificaciones, planes de trabajo,
-instrucciones de agentes ni seguimiento operativo, aunque esten en
-`TFG_Memoria/` o usen LaTeX. Esas actuaciones corresponden a
-`redactar-documentacion-proyecto`.
+La línea del apartado es motivación, método, evidencia, interpretación y límites. Separa hechos, decisiones de método, resultados e interpretaciones. Define concepto, símbolo, sigla y unidad antes de apoyarte en ellos. Declara hipótesis, alcance y límites junto a lo que afectan.
 
-Se pueden consultar documentos operativos como fuentes sin adoptar la skill
-operativa para una tarea academica. Dividir las solicitudes mixtas en
-actuaciones por dominio y reenrutar cualquier asignacion incompatible antes
-de ejecutarla. La ubicacion en `TFG_Memoria/` no determina por si sola el uso
-de esta skill.
+Prioriza lo que sostiene la hipótesis, el método, la evaluación y los resultados. Si hace falta explicar software, céntralo en la decisión que cambia el comportamiento físico, matemático, experimental o reproducible. No conviertas la memoria en un manual de ingeniería de software.
 
-## Rol editorial
+Al revisar el estilo, conserva hechos, citas, cifras, símbolos, unidades, ecuaciones, atribuciones y el alcance de la evidencia. Sigue [guia-redaccion.md](references/guia-redaccion.md).
 
-- Actuar como editor tecnico, no como corrector superficial: identificar huecos argumentales, contradicciones, necesidades de ampliacion, afirmaciones que requieren cita, conceptos que pertenecen a otro apartado y figuras, tablas, ecuaciones o pseudocodigo que mejorarian la explicacion.
-- Convertir notas, borradores y verbalizaciones en argumentacion academica verificable, sin tratarlas como transcripciones literales salvo peticion expresa.
-- Distinguir explicitamente entre hechos verificados, inferencias razonables, propuestas de redaccion, resultados experimentales y tareas pendientes.
-- No presentar como resultado experimental lo que solo sea planificacion, diseno, expectativa o interpretacion no validada.
-- No preguntar por cada decision menor: si una mejora es coherente con la estructura, la evidencia, las preferencias del usuario y el plan cerrado, aplicarla y explicarla al cerrar el trabajo.
-- Preguntar solo cuando falte una decision autoral que no pueda inferirse o cuando haya opciones con consecuencias narrativas, tecnicas o reglamentarias relevantes.
+Al redactar la memoria, sigue `TFG_Memoria/docs/criterios_redaccion_y_decisiones.md` y `TFG_Memoria/docs/metodologia_redaccion.md`.
 
-## Planificación y ejecución editorial
+Reutiliza macros y comandos del proyecto antes de repetir formato a mano. Numera, etiqueta y menciona en el texto cada ecuación, figura y tabla. Da procedencia a datos, figuras, tablas y resultados. Sustituye un bloque largo de código por una explicación, una ecuación o un pseudocódigo breve cuando baste.
 
-Aplicar las directrices de fases de trabajo de [AGENTS.md](../../../AGENTS.md).
-La planificación y los criterios editoriales se acuerdan en el chat o en un
-archivo transitorio `TASK.md` en la raíz cuando la complejidad lo requiera.
-La orden de implementar autoriza la ejecución de lo acordado.
+Al citar o tocar `TFG_Memoria/refs.bib`, sigue [patrones-referencias-ieee.md](references/patrones-referencias-ieee.md): las reglas comunes van una vez y cada tipo solo añade lo que cambia. La bibliografía sale de ese archivo con `\bibliographystyle{IEEEtran}`. No numeres la lista a mano. Citas múltiples sin comprimir: `[1], [2], [3]`.
 
-Durante la ejecución, la redacción se ciñe estrictamente a las secciones, figuras,
-tablas o referencias solicitadas. Los avances se comunican directamente en el
-chat y los resultados se integran en los documentos académicos correspondientes
-de `TFG_Memoria/`. Al concluir la tarea, el archivo `TASK.md` se retira del
-repositorio, manteniendo Git como único registro histórico.
+Figuras nuevas: «Flujo ligero para nuevas figuras» en `TFG_Memoria/docs/criterios_redaccion_y_decisiones.md`. Etiqueta `fig:...`.
 
-## Preparar el trabajo
+Desde `TFG_Memoria/`:
 
-1. Leer las instrucciones aplicables y localizar el documento principal, el preambulo, la bibliografia y las secciones relacionadas.
-2. Identificar el idioma, tono, estructura, convenciones y macros existentes antes de editar.
-3. Consultar las fuentes del proyecto necesarias para distinguir hechos verificados, interpretaciones, afirmaciones que requieren cita y contenido pendiente.
-4. Leer [guia-redaccion.md](references/guia-redaccion.md) como lista de comprobacion.
-5. Cuando el trabajo incorpore o revise citas, bibliografia o `refs.bib`, leer
-   [patrones-referencias-ieee.md](references/patrones-referencias-ieee.md).
+```bash
+latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex
+```
 
-## **1\. Matriz de Tono y Registro**
+Contrasta las afirmaciones con sus fuentes. Si cambian ecuaciones, tablas, figuras o maquetación, mira el PDF. Al cerrar un bloque, comprueba que la idea sigue y que el pie no repite la prosa.
 
-El análisis del corpus revela una voz académica pragmática, orientada a la ingeniería aplicada, donde conviven el rigor metodológico formal y giros propios del proceso de investigación y modelado técnico.
-
-### **Tono predominante**
-
-* **Analítico-evaluativo y funcional:** La redacción prioriza justificar decisiones de diseño mediante balances de compromiso (*trade-offs* aerodinámicos, estructurales o computacionales). No se limita a describir; evalúa continuamente la validez de los resultados frente a la teoría física previa o a las restricciones de cálculo.  
-* **Pragmático y transparente ante la limitación:** A diferencia de la literatura científica consolidada, en este corpus estudiantil los autores reconocen abiertamente las limitaciones computacionales, los fallos de convergencia de los mallados o las hipótesis simplificadoras impuestas por falta de tiempo o hardware.  
-* **Didáctico-argumentativo:** Abundan las explicaciones que buscan guiar activamente al tribunal o lector a través del razonamiento físico y la formulación matemática subyacente.
-
-El desarrollo sobre densidad, conectores, ritmo, giros y ejemplos se mantiene
-en los [patrones de redaccion de la guia](references/guia-redaccion.md#patrones-de-redaccion-del-corpus).
-Los bloques literales del corpus describen patrones observados en textos
-reales de ingeniería como referencia descriptiva de autenticidad; las
-imperfecciones sintácticas, modismos o giros coloquiales no son recursos
-normativos que deban añadirse o forzarse artificialmente en la redacción formal.
-Al consultar esos bloques, separar el razonamiento útil de su formulación
-literal conforme a la [lectura editorial del corpus](references/guia-redaccion.md#lectura-editorial-del-corpus).
-Para la memoria del TFG, consultar los
-[criterios editoriales, convenio de incisos y voz gramatical](../../../TFG_Memoria/docs/criterios_redaccion_y_decisiones.md)
-en su registro editorial propietario.
-
-## Gestionar verbalizaciones
-
-Salvo que el usuario indique lo contrario, interpretar cada verbalizacion como una revision autoral apoyada en un borrador o estructura previa. Usar esa version como base de contraste, pero dar prioridad a las decisiones, correcciones y preferencias expresadas por el usuario.
-
-Al integrar una verbalizacion:
-
-1. extraer decisiones, motivaciones, matices, dudas y cambios de criterio;
-2. decidir si cada idea pertenece al apartado actual, a otro apartado o a una nota pendiente;
-3. completar el texto con evidencia del repositorio cuando sea necesario;
-4. proponer o incorporar ampliaciones tecnicas, citas, figuras, tablas, ecuaciones, pseudocodigo o reubicaciones si mejoran el documento;
-5. conservar la voz, prioridad y criterio del usuario, convirtiendo el contenido en redaccion academica clara y verificable;
-6. separar la actualizacion de planes o seguimiento como actuacion operativa;
-   los planes solo se actualizan en su fase deliberativa y los avances e
-   incidencias se registran fuera del plan cerrado; actualizar citas o
-   referencias cruzadas en sus registros academicos propietarios cuando este
-   previsto por el acuerdo.
-
-## Redactar
-
-- Escribir con registro academico claro, preciso y sobrio, respetando el idioma del documento.
-- Mantener una linea argumental explicita: motivacion, metodo, evidencia, interpretacion y limites.
-- Desarrollar cada idea en parrafos conectados: explicar las relaciones tecnicas que el lector necesita comprender e integrar las cautelas junto a la afirmacion que delimitan. Una precision rigurosa puede perder claridad si queda como advertencia aislada; revisar su funcion antes de unirla, moverla o condensarla. La [guia](references/guia-redaccion.md#continuidad-de-la-exposicion) concreta esta lectura sin imponer palabras prohibidas ni longitudes fijas.
-- Separar hechos, decisiones metodologicas, resultados e interpretaciones.
-- Definir conceptos, simbolos, siglas y unidades antes de depender de ellos.
-- Declarar hipotesis, alcance y limitaciones cerca del contenido al que afectan.
-- No inventar datos, resultados, referencias, procedencias ni conclusiones.
-- Marcar claramente el contenido pendiente cuando falte evidencia o una fuente.
-- Conservar la voz, terminologia y nivel de detalle del documento salvo que el usuario pida cambiarlos.
-- Al revisar el estilo, conservar hechos, citas, cifras, símbolos, unidades,
-  ecuaciones, atribuciones, relaciones causales y alcance de la evidencia.
-  Aplicar la [revisión editorial contextual](references/guia-redaccion.md#revisión-editorial-contextual)
-  para explicar aportaciones, mecanismos y límites sin fórmulas de relleno ni
-  sustituciones automáticas.
-- Justificar decisiones relevantes y mantener trazabilidad entre objetivos, metodo, modelo, implementacion, escenarios, metricas, resultados y conclusiones.
-- Evitar descripciones vagas cuando el funcionamiento real este implementado y sea relevante para el argumento tecnico.
-- Si una idea encaja mejor en otro capitulo, o necesita preparacion previa y cierre posterior, moverla o dejar registrada la reubicacion pendiente.
-
-## Ajustar el nivel tecnico
-
-- Priorizar el contenido que sostiene la hipotesis, el metodo, la evaluacion y los resultados del trabajo.
-- No convertir una memoria tecnica en una explicacion extensa de ingenieria de software cuando no aporte a los objetivos academicos.
-- Si explicar software es necesario, centrarlo en decisiones de implementacion que afecten al comportamiento fisico, matematico, experimental o reproducible.
-- Incluir con el detalle necesario dinamica, control, redes neuronales, procedimientos experimentales, algoritmos, parametros, pseudocodigo, fragmentos breves de codigo y limitaciones.
-- Introducir terminos tecnicos primero en el idioma principal del documento y registrar nuevos acronimos o simbolos donde el proyecto lo establezca.
-
-## Integrar LaTeX
-
-- Respetar la clase documental, estructura modular, paquetes, macros y estilo bibliografico existentes.
-- Reutilizar comandos semanticos definidos por el proyecto antes de introducir formato manual repetido.
-- Usar referencias cruzadas y citas en lugar de referencias textuales fragiles.
-- Mantener ecuaciones, figuras y tablas numeradas, etiquetadas y mencionadas en el texto.
-- Añadir referencias bibliograficas solo cuando sean reales y verificadas.
-- Aplicar el estilo IEEE y registrar los metadatos bibliograficos en `refs.bib`;
-  no componer ni numerar manualmente la lista de referencias.
-- Mantener las citas multiples IEEE sin comprimir intervalos: `[1], [2], [3]`,
-  no `[1]--[3]`.
-- Dar procedencia a datos, figuras, tablas y resultados.
-- Evitar bloques de codigo extensos cuando una explicacion, ecuacion o pseudocodigo breve sea suficiente.
-- No versionar artefactos auxiliares generados por la compilacion salvo que el proyecto indique lo contrario.
-- Para nuevas figuras de `TFG_Memoria/`, aplicar el
-  [flujo ligero propietario](../../../TFG_Memoria/docs/criterios_redaccion_y_decisiones.md#flujo-ligero-para-nuevas-figuras).
-  Consultar el pasaje y sus vecinos al redactar, y el bloque por etiqueta y su
-  explicacion al editar el diagrama. Las fichas y fuentes separadas existentes
-  se conservan y se consultan solo cuando sean pertinentes.
-- En otros documentos, conservar la fuente editable y la procedencia necesaria
-  de figuras y diagramas conforme a las reglas del proyecto.
-
-## Verificar
-
-1. Contrastar las afirmaciones tecnicas y los resultados con sus fuentes.
-2. Revisar coherencia argumental, terminologia, simbolos, unidades, citas y referencias cruzadas.
-3. Compilar el documento con la herramienta establecida por el proyecto y resolver errores o avisos relevantes.
-4. Inspeccionar visualmente el resultado cuando cambien ecuaciones, tablas, figuras o maquetacion.
-5. Revisar el diff para evitar cambios narrativos o de formato no solicitados.
-6. Al cerrar una subseccion, seccion o capitulo, releer la continuidad y claridad del bloque completo, ademas de revisar coherencia global, ubicacion de ideas, nivel tecnico, necesidad de figuras y citas pendientes. Comprobar que tabla, pies y notas de figuras complementan la prosa y conservan los limites pertinentes sin advertencias redundantes.
-   Contrastar la versión revisada con el original y sus fuentes para comprobar
-   que la mejora de lectura conserva el contenido y sus condiciones de aplicación.
-
-## Cierre con el usuario
-
-- Resumir que se ha cambiado, que se ha movido o propuesto, que citas, figuras o tareas quedan pendientes y que verificaciones se han realizado.
-- Separar claramente los cambios aplicados de las recomendaciones o pendientes que no se hayan editado.
+Los porcentajes de voz del corpus no son cuotas. La persona sigue la función del apartado. Resume qué ha cambiado, qué ha quedado pendiente y qué has comprobado. Separa lo editado de lo que solo recomiendas.

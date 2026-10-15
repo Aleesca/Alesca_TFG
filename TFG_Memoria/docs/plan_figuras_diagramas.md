@@ -444,10 +444,9 @@ no fijan esa ruta ni sustituyen la tabla bibliográfica.
 
 ## Unificación de la atribución — 2026-10-02
 
-Se aplica el [plan acordado](../../plans/unificacion-atribucion-figuras-tablas.md)
-por petición del autor. Ese archivo se conserva sin modificaciones; este
-apartado registra la ejecución y su cierre. La indicación de
-ejecución pendiente del plan corresponde al momento del acuerdo.
+Por petición del autor el 2026-10-02 se unifica la atribución. La convención
+vigente está en los
+[criterios editoriales](criterios_redaccion_y_decisiones.md#atribución-de-figuras-y-tablas).
 
 `preamble.sty` define `\fuentepropia`, `\fuenteapartir` y `\fuenteadaptada`,
 con la puntuación y el comentario opcional establecidos en la
@@ -476,13 +475,11 @@ Se conserva la numeración y la paginación del inventario de nueve figuras.
 Una compilación temporal con el preámbulo real comprueba las tres fórmulas
 con y sin comentario, los comentarios vacíos y el uso en argumentos móviles;
 las citas múltiples aparecen en corchetes separados y la puntuación es uniforme.
-El contraste de fuentes verifica que el capítulo solo cambia en los pies y
-que el archivo del plan acordado permanece idéntico.
+El contraste de fuentes verifica que el capítulo solo cambia en los pies.
 
 ## Revisión estilística del capítulo (V1, histórico) — 2026-10-02
 
-Se revisaron las llamadas, pies y notas conforme al
-[plan de refinamiento](../../plans/refinamiento-estado-del-arte.md). Los rótulos
+Se revisaron las llamadas, pies y notas. Los rótulos
 breves siguen identificando elementos. FIG-002 concentra la precisión sobre
 las vistas exteriores; FIG-007 explica el papel de los datos, y FIG-008, la
 comparación entre alternativas evaluadas. Los límites de validación y
@@ -504,7 +501,7 @@ ajustes conceptuales solicitados por el autor.
 
 ## Revisión del estado del arte V2 — 2026-10-02
 
-Se implementa el [plan V2](../../plans/refinamiento-estado-del-arte-v2.md) a
+Se aplica la revisión V2 a
 partir de las observaciones de `Errores-redaccion_EA.md` y las cuatro precisiones
 posteriores del autor. Se ajustan las llamadas y el texto explicativo de las figuras:
 - **FIG-009 (Highland Park, 1913):** la llamada describe documentalmente la nave
