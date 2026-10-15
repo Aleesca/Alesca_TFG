@@ -9,11 +9,32 @@ define los indicadores y las anclas candidatas.
 
 ## Estado de las entradas
 
-La ejecución del 2026-10-13 incorpora la revisión del caso: 300.000 culatas y
-300.000 cigüeñales/año, excluidos montaje y ensayo del motor. El usuario
-confirma tres turnos nominales de ocho horas, tres semanas de cierre en agosto
-como base y el mes completo como sensibilidad. Días efectivos y pérdidas
-permanecen pendientes; no se reutilizan las 3.500 horas ni las áreas históricas.
+El desarrollo sigue las [intenciones de selección](../../docs/intenciones-emplazamiento.md).
+La [base común de necesidades](../../TFG_Memoria/docs/emplazamiento-ahp-caso-datos.md#base-común-de-necesidades-para-comparar-espacios)
+ordena el predimensionado y los datos mínimos pendientes. No se exige completar
+preformas, CAM y ciclos detallados antes de comparar espacios; se profundiza
+solo cuando una operación pueda cambiar la admisibilidad o la comparación.
+
+Las [entregas hipotéticas al cliente](entregas-cliente-2025.json) separan su
+calendario del productivo. El [resultado de reserva y protección](../../results/emplazamiento/reserva-cierre.json)
+compara continuidad/suspensión durante agosto y una/dos reposiciones perdidas,
+con la misma demanda anual. La reserva de cierre por entregas continuadas
+ocupa 3.374,4 m² de huella de bastidores finales sin apilado; no es superficie
+de almacén ni requisito A-02 completo. Los límites y la práctica de inventario
+contrastada están en el [caso](../../TFG_Memoria/docs/emplazamiento-ahp-caso-datos.md#inventario-y-reserva-de-agosto-comparación-vigente).
+Se reproduce con:
+
+```powershell
+.\scripts\uv.ps1 run --locked python scripts/calcular_reserva_cierre.py data/emplazamiento/entregas-cliente-2025.json --salida results/emplazamiento/reserva-cierre.json
+```
+
+El caso fija 300.000 culatas y 300.000 cigüeñales/año, excluidos montaje y
+ensayo del motor, con tres turnos nominales de ocho horas. La apertura nominal
+BASE se calcula con el año 2025, semana de lunes a viernes y cierre productivo
+del 1 al 21 de agosto. Los recuentos municipales y sus condiciones están en
+los [objetivos BASE](../../results/emplazamiento/cadencia-objetivo.json).
+Las pérdidas productivas permanecen pendientes; no se reutilizan las 3.500
+horas ni las áreas históricas.
 El mínimo legal de vacaciones se registra como 30 días naturales por persona,
 con duración convencional y cobertura aún por concretar. No se convierte en
 30 días de cierre. Los factores de OEE y sus valores de diseño siguen vacíos;
@@ -21,22 +42,19 @@ el usuario pide prácticas equilibradas y sostenidas, sin adoptar el 75 %.
 Las fuentes y el tratamiento del calendario/pérdidas están en el
 [registro del caso](../../TFG_Memoria/docs/emplazamiento-ahp-caso-datos.md#calendario-recibido-y-vacaciones).
 
-La continuación de REC-02 confirma el año natural 2025 en
-`Parametros.calendario_estado`. La propuesta de parada productiva del
-1 al 21 de agosto con mantenimiento y servicios necesarios queda aceptada
-por el usuario; los festivos locales y la cobertura de puestos siguen abiertos.
-El [contraste industrial](../../TFG_Memoria/docs/emplazamiento-ahp-caso-datos.md#año-2025-confirmado-y-contraste-de-la-parada-estival)
-conserva las fuentes y sus límites. Los diagnósticos anteriores mantienen
-sus instantáneas históricas; esta confirmación no completa días ni horas.
-La [ejecución con el año confirmado](../../results/emplazamiento/2026-10-13-calendario-2025/resultados.json)
-conserva el resultado inconcluso anterior.
+`Parametros.calendario_estado` confirma el año natural 2025. La parada
+productiva mantiene mantenimiento y servicios necesarios; la cobertura de
+puestos sigue pendiente. Miranda y Zaragoza conservan fuentes locales
+provisionales y PLISAN dos atribuciones municipales posibles. El
+[contraste industrial](../../TFG_Memoria/docs/emplazamiento-ahp-caso-datos.md#año-2025-confirmado-y-contraste-de-la-parada-estival)
+conserva las fuentes y sus límites.
 
 La [regla de calendario BASE queda cerrada](../../TFG_Memoria/docs/emplazamiento-ahp-caso-datos.md#regla-de-calendario-base-cerrada)
 por la aclaración posterior del usuario. No se preparan más variantes de
 vacaciones. Las diferencias municipales son recuentos del mismo calendario;
 el mínimo de vacaciones personales y la parada colectiva se mantienen
-separados. Las sensibilidades y salidas anteriores se conservan como
-antecedentes, sin modificar los planes cerrados.
+separados. Los antecedentes se consultan en Git; los cálculos auxiliares
+vigentes se centran en BASE.
 
 `Parques` conserva el nombre de hoja para compatibilidad, pero ahora identifica
 seis espacios físicos preliminares. `espacio_id`, `referencia_fisica`,
@@ -82,10 +100,10 @@ preferencias del usuario.
 su evidencia o la decisión prevista los resuelva. No se utilizan para suplir
 los controles de datos, consistencia o admisibilidad.
 
-## Recogida de datos del 2026-10-13
+## Evidencia y pendientes
 
-La [campaña documental](../../plans/ejecucion/recogida-datos-emplazamiento.md)
-entrega adquisición parcial. `Hechos` incorpora 19 observaciones adicionales
+El [caso de datos](../../TFG_Memoria/docs/emplazamiento-ahp-caso-datos.md)
+recoge adquisición parcial. `Hechos` incorpora observaciones
 de áreas, dimensiones y parámetros de ficha de PLATEA, PLAZA GTI 505503 y PTL
 Valladares; conserva fechas, fuentes y condición comercial. No sustituyen área
 útil, disponibilidad ni encaje. `Necesidades`, `Capacidades`, `Admisibilidad`,
@@ -93,9 +111,9 @@ Valladares; conserva fechas, fuentes y condición comercial. No sustituyen área
 
 Los seis espacios, siete escenarios, anclas y 19 juicios se conservan.
 No se fijan días/horas, OEE, recursos, redes ni costes desconocidos. El
-[inventario de lagunas](../../plans/ejecucion/recogida-datos-emplazamiento-lagunas.csv)
+[inventario de lagunas](recogida-datos-emplazamiento-lagunas.csv)
 incluye las dependencias y el soporte sin celda. El diagnóstico se reproduce en
-[esta nueva ejecución](../../results/emplazamiento/2026-10-13-recogida-datos/resultados.json).
+[la evaluación conservada](../../results/emplazamiento/resultados.json).
 La tarifa pública de agua y la ayuda candidata permanecen en el
 [registro territorial](../../TFG_Memoria/docs/emplazamiento-ahp-regiones.md#tarifas-y-ayudas-evidencia-parcial)
 hasta comprobar cantidades/aplicabilidad; no completan E-01 ni se descuentan
@@ -103,20 +121,47 @@ ayudas en BASE.
 
 ## Reproducción
 
-La [continuación](../../plans/ejecucion/recogida-datos-emplazamiento.md#continuación-hasta-agotar-las-cuestiones-previstas)
-incorpora el cierre exacto, las pausas escalonadas/relevos aceptados y 34
-hechos de soporte: 28 observaciones de días/horas nominales de 14 ramas y seis
-cotas de cuerpos CAD. `Hechos` contiene 93 observaciones. Miranda y Zaragoza
-mantienen calendarios provisionales; PLISAN tiene dos ramas municipales.
-Las cotas no son dimensiones de bruto, útil o embalaje. Los resultados BREP
-impiden usar los volúmenes diagnósticos como masa. Estos hechos conservan
-fuentes y límites, sin rellenar necesidades o tiempos productivos.
+El predimensionado vigente utiliza las
+[envolventes de los cuerpos finales](../cad/envolventes-productos.json), la
+[masa nominal del cigüeñal](../../results/emplazamiento/componentes/masa-ciguenal-nominal-revisada.json)
+y siete [objetivos de cadencia BASE](../../results/emplazamiento/cadencia-objetivo.json).
+Los embalajes de [cigüeñal](../../results/emplazamiento/componentes/propuesta-embalaje-ciguenal.json)
+y [culata](../../results/emplazamiento/componentes/propuesta-embalaje-culata.json)
+recogen doce piezas por bastidor de cada familia: tres niveles de cuatro
+para cigüeñal y cuatro de tres para culata. Incluyen medias por jornada
+productiva; carga admisible, tara, parque y programa de transporte
+siguen pendientes. Las decisiones de control y lavado están en el
+[caso](../../TFG_Memoria/docs/emplazamiento-ahp-caso-datos.md#control-en-línea-y-laboratorio-organización-base).
 
-La [evaluación posterior](../../results/emplazamiento/2026-10-13-recogida-continuacion/evaluacion/resultados.json)
+Desde PowerShell, las salidas auxiliares vigentes se recalculan con:
+
+```powershell
+.\scripts\uv.ps1 run --locked python scripts/calcular_cadencia_objetivo.py data/emplazamiento/calendario-2025.json --salida results/emplazamiento/cadencia-objetivo.json
+.\scripts\uv.ps1 run --locked python results/emplazamiento/componentes/derivar_masa_culata.py
+.\scripts\uv.ps1 run --locked python results/emplazamiento/componentes/estimar_lavado_lotes.py
+.\scripts\uv.ps1 run --locked python results/emplazamiento/componentes/estimar_embalaje_ciguenal.py
+.\scripts\uv.ps1 run --locked python results/emplazamiento/componentes/estimar_embalaje_culata.py
+.\scripts\uv.ps1 run --locked python results/emplazamiento/componentes/cribar_equipos_auxiliares.py
+.\scripts\uv.ps1 run --locked python results/emplazamiento/componentes/verificar_continuacion.py
+```
+
+Estos comandos actualizan sus salidas funcionales. La verificación contrasta
+las cifras BASE con la medición anterior conservada en Git y comprueba la
+trazabilidad, los balances anuales y que el libro conserva su huella. No
+acredita la capacidad de los equipos ni la validación de los bastidores.
+
+El libro contiene 93 observaciones en `Hechos`, incluidos los recuentos
+nominales y las cotas de cuerpos CAD. Las cotas no son dimensiones de bruto,
+útil o embalaje. El cigüeñal dispone de una estimación nominal de masa y
+la culata de una [aproximación preliminar de 14,20 kg](../../results/emplazamiento/componentes/masa-culata-nominal.json),
+con el volumen de Fusion y una densidad de referencia aceptada para
+predimensionado. Las masas de las preformas siguen pendientes.
+
+La [evaluación conservada](../../results/emplazamiento/resultados.json)
 mantiene seis alternativas inconclusas y ningún emplazamiento seleccionado.
-Las instantáneas anteriores se conservan como evidencia histórica; sus
-verificadores no deben aplicarse al libro actual como si las entradas fueran
-las mismas.
+Su instantánea de entradas está en `results/emplazamiento/entradas.json`;
+no incorpora automáticamente las decisiones posteriores del caso. Las
+instantáneas anteriores se consultan en Git.
 
 Desde la raíz, con una carpeta de salida nueva:
 

@@ -769,9 +769,14 @@ El territorial reutiliza RL-20 para preparar el patrón de doce cigüeñales
 por unidad logística. No hace búsquedas ni selecciona contenedor. El cálculo
 propietario utiliza todos los calendarios BASE existentes, conserva la rama
 municipal no atribuida y separa cargas equivalentes de envíos y parque.
-La consulta de patrón logístico permanece pendiente.
+El usuario acepta el patrón de doce cigüeñales por bastidor como hipótesis
+preliminar; el [caso](emplazamiento-ahp-caso-datos.md#embalaje-del-cigüeñal-propuesta-para-predimensionado)
+conserva el cálculo y las comprobaciones que faltan del conjunto.
 
 La lectura de las bibliotecas de materiales de Fusion, de solo lectura,
 no encuentra la denominación AlSi7MgCu0.5 entre los 356 materiales disponibles
 en tres bibliotecas con contenido. No se cambia el material del diseño ni se
-obtiene de esta consulta una densidad aplicable; masa de culata sigue ND.
+obtiene de esta consulta una densidad aplicable. La
+[masa preliminar de culata](emplazamiento-ahp-caso-datos.md#masa-preliminar-de-culata)
+se calcula con el volumen de Fusion y la densidad de referencia de Raffmetal
+aceptada por el usuario, conservando el límite de grado/condición de esa ficha.

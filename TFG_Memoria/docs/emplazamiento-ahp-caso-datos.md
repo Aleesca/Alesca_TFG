@@ -4,11 +4,13 @@
 
 **Caso vigente desde la revisión del 2026-10-13:** procesamiento y control de
 300.000 culatas y 300.000 cigüeñales anuales, con auxiliares; sin montaje ni
-ensayo del motor completo. El usuario confirma tres turnos de ocho horas y,
-durante esta ejecución, tres semanas de cierre en agosto como base y agosto
-completo como sensibilidad. Los días efectivos y las pérdidas requieren
-tratamiento explícito. La campaña vigente se desarrolla en
-[predimensionado de componentes](#predimensionado-de-componentes-2026-10-13).
+ensayo del motor completo. El calendario BASE vigente es 2025, de lunes a
+viernes, con tres turnos nominales de ocho horas y cierre productivo del
+1 al 21 de agosto. Agosto completo queda como antecedente de sensibilidad;
+no se reabre esa elección. Los recuentos municipales conservan sus condiciones
+de fuente y las pérdidas siguen pendientes. El desarrollo actual sigue las
+[intenciones de selección](../../docs/intenciones-emplazamiento.md) y la
+[base común de necesidades](#base-común-de-necesidades-para-comparar-espacios).
 Los escenarios EC/AG y los calendarios anteriores se conservan como
 antecedentes; no son entradas del caso revisado.
 
@@ -35,6 +37,146 @@ coeficientes de dimensionado. En particular, una superficie construida dividida
 por motores al año combina un inventario espacial y un flujo temporal;
 faltan condiciones equivalentes de proceso, calendario e integración para
 transferir esa relación al caso.
+
+## Base común de necesidades para comparar espacios
+
+La selección requiere un predimensionado con rangos e hipótesis explícitas,
+anterior al diseño detallado de fabricación. Las operaciones ya aceptadas
+permiten organizar las necesidades sin esperar a planos completos de
+preformas, sobrematerial por superficie, programas CAM o ciclos detallados.
+Solo se profundizará en una operación cuando pueda cambiar la admisibilidad
+o la comparación entre ubicaciones. Los apartados de proceso posteriores
+aportan referencias parciales; sus datos pendientes no constituyen por sí
+solos condiciones previas para continuar la selección.
+
+| Familia | Esquema general vigente |
+|---|---|
+| Culata | Recepción de preforma AlSi7MgCu0.5 T5 por gravedad → referencias y mecanizado del cuerpo → desbarbado → lavado individual automatizado → control, identificación y bastidor de salida. Sin instalación de asientos/guías. |
+| Cigüeñal | Recepción de forjado 42CrMo4 +QT → referencias, mecanizado previo y taladros → inducción localizada y controles → rectificado y equilibrado → lavado por lotes → control, identificación y bastidor de salida. |
+
+El control en proceso acompaña a las etapas que lo requieran. El esquema
+no convierte cada etapa en una máquina ni obliga a sumar mediciones
+simultáneas como estaciones sucesivas. Recepción, existencias, transferencias,
+laboratorio, no conformes, herramientas, mantenimiento, residuos, instalaciones,
+servicios al personal y exteriores completan las necesidades de ambas líneas.
+
+| Necesidad para comparar | Dato mínimo que falta y límite del predimensionado |
+|---|---|
+| Superficie interior y parcela, A-02 | Rangos de dotación y envolvente completa de células, incluidos auxiliares y accesos; posiciones de existencias y retornables; zonas de soporte y exteriores sin duplicar. Para preformas bastan inicialmente rangos de envolvente y masa de suministro justificados. La parcela se comprobará con geometría y condiciones propias de cada espacio. |
+| Electricidad, A-03 | Rango de demanda simultánea de procesos y auxiliares, distinguiendo potencia activa, aparente y consumo anual. La potencia del husillo o una conexión comercial aislada no representan la planta. |
+| Agua y efluentes, A-04/A-05 | Esquema de circuitos y balances de aportación, recirculación, pérdidas, purgas y vertidos; calidad y punta requeridas. Faltan cargas térmicas y prestaciones de las configuraciones consideradas. |
+| Residuos, A-05 | Rangos de entradas, retirada de material, fluidos y residuos de tratamiento, con almacenamiento y destino separados. La masa final no determina la viruta sin una hipótesis de bruto. |
+| Logística y acceso, A-06/L-01 | Coberturas de inventario, lotes, circuito de retornables y vehículos compatibles; ventanas y entregas durante la parada. La frecuencia diaria ya elegida no fija estas cantidades. |
+| Personas y coste, P-01/P-02/E-01 | Funciones y puestos simultáneos por turno, atención y relevos; conceptos territoriales con cantidades y precios comparables. No se deduce plantilla de la superficie ni del número de máquinas. |
+
+Cada rango debe conservar su origen: dato publicado, cálculo o hipótesis del
+caso. No se aplica un multiplicador general de superficie para suplir las
+zonas ausentes. Las necesidades se estiman con una misma regla para todos
+los espacios y se contrastan después con sus capacidades atribuibles.
+Los requisitos críticos sin evidencia suficiente permanecen inconclusos.
+
+### Almacenamiento: conversión disponible sin elegir todavía el stock
+
+Los patrones finales aceptados contienen doce piezas por bastidor de base
+1,2 m². Con 300.000 piezas buenas por familia y las 235–237 jornadas
+nominales BASE, una cantidad igual a una jornada media de producto bueno
+requiere 106–107 bastidores enteros por familia, admitiendo una última carga
+parcial. Si todos ocupasen posiciones individuales en suelo, ambas familias
+sumarían **254,4–256,8 m² de huella de bastidores**. El cálculo es
+`2 × 1,2 × ceil(300.000 / (jornadas × 12))`; utiliza los
+[recuentos BASE](../../results/emplazamiento/cadencia-objetivo.json) y los
+patrones ya aceptados, sin adoptar una política de stock.
+
+Esta conversión excluye calles, manipulación, vacíos, entradas, trabajo en
+curso y no conformes. Tampoco acredita apilado ni valida los bastidores.
+Una cobertura de varias jornadas se calcula sobre su cantidad total antes
+de redondear. La reserva que pudiera cubrir expediciones durante la parada
+requiere el calendario de entregas; no se deduce de la media productiva.
+
+### Auxiliares: magnitudes que deben mantenerse separadas
+
+GS1 permite identificar activos retornables mediante GRAI [RP-01]. Para el
+caso se distinguirán llenos, tránsito, estancia en destino, retorno vacío e
+inspección, limpieza o reparación; el número de salidas diarias no dimensiona
+por sí solo el parque. La fuente respalda la identificación de activos,
+sin establecer plazos de circuito o días de cobertura.
+
+La guía de agua de EPA [RP-02] distingue reposición, evaporación, purga y
+arrastre en torres de refrigeración. Su balance ayuda a separar agua circulante
+y aportación exterior, sin elegir una torre para esta planta. La descripción
+de fluidos de mecanizado de EPA [RP-03] recoge recirculación y gestión de su
+contaminación; no aporta consumos transferibles a estas piezas. Arquitectura,
+reposición, tratamiento y rechazo térmico siguen pendientes de definición.
+Estas referencias técnicas no sustituyen las condiciones del suministrador
+ni los requisitos españoles de vertido.
+
+### Inventario y reserva de agosto: comparación vigente
+
+El criterio de inventario distingue existencias de ciclo, protección frente
+a interrupciones, material en proceso, reserva programada del cierre y estados
+de los retornables. Toyota explica la reposición según consumo mediante el
+método supermercado [RP-04]. ZF exige acordar por referencia la cobertura de
+ciertos esquemas de reposición y contempla entregas conforme a planificación
+durante la parada del proveedor [RP-05], §§3.2 y 5.1. Son prácticas publicadas,
+no requisitos contractuales de nuestro cliente hipotético. MIT [RP-06], p. 5,
+relaciona el stock de ciclo con lote/frecuencia y el de seguridad con la
+variabilidad durante el plazo de reposición y el periodo de revisión.
+Ninguna de esas fuentes determina días óptimos de cobertura para el caso.
+
+El autor adopta dos hipótesis de entrega con demanda anual constante de
+300.000 piezas por familia: entregas continuadas durante la parada propia,
+o suspendidas del 1 al 21 de agosto. En ambas se reparte uniformemente el
+objetivo anual entre las jornadas de entrega de lunes a viernes, excluidos
+los festivos oficiales de Valladolid de 2025. El BOE [RP-07] fija las fiestas
+nacionales/autonómicas; el Ayuntamiento [RP-08] recoge el 13 de mayo y el
+8 de septiembre como locales. Esta regla es una hipótesis académica aceptada,
+sin atribuir a HORSE un calendario empresarial real.
+
+El [cálculo de reserva](../../scripts/calcular_reserva_cierre.py) utiliza las
+[entradas de entrega](../../data/emplazamiento/entregas-cliente-2025.json) y
+conserva su [resultado trazable](../../results/emplazamiento/reserva-cierre.json).
+El 15 de agosto se excluye una sola vez; quedan catorce jornadas de entrega
+dentro del cierre en la hipótesis continuada.
+
+| Hipótesis de entregas | Jornadas/año | Piezas/jornada media por familia | Reserva de cierre, piezas enteras por familia | Bastidores de reserva por familia | Huella de reserva, ambas familias, m² |
+|---|---:|---:|---:|---:|---:|
+| Continuadas durante el cierre. | 249 | 1.204,82 | 16.868 | 1.406 | 3.374,4 |
+| Suspendidas durante el cierre. | 235 | 1.276,60 | 0 | 0 | 0 |
+
+Los ceros corresponden únicamente a la reserva específica para esas entregas
+de agosto. No significan almacén ni inventario total nulos. En la primera
+hipótesis, la reserva de planificación equivale a `14 × 300.000 / 249 =
+16.867,47` piezas por familia; se redondea la cantidad física al entero superior
+y los bastidores sobre el total, sin sumar techos diarios. Falta demostrar
+que el programa de producción y sus pérdidas permiten formar la reserva
+antes del cierre; esta cuenta no acredita esa capacidad.
+
+El autor acepta comparar protección equivalente a una y dos reposiciones
+diarias perdidas. Son contingencias del estudio, sin frecuencia estadística
+ni nivel de servicio demostrado. Para el producto final, el bloque aislado
+de protección ocuparía 242,4–482,4 m² en entregas continuadas, o
+256,8–511,2 m² en entregas interrumpidas. Si reserva de cierre y protección
+coincidieran íntegramente, la primera hipótesis exigiría 3.616,8–3.856,8 m²
+de huella conjunta. Se redondea la suma de cantidades antes de asignar
+posiciones; no se suman automáticamente máximos de estados que no coincidan.
+
+Todas las superficies anteriores son huellas de bastidores finales sin
+apilado, no superficies útiles de almacén ni requisitos globales A-02.
+Quedan fuera ciclo ordinario, calles, manipulación, vacíos, material en proceso,
+no conformes y preformas. Para estas últimas, las mismas contingencias deben
+aplicarse al consumo de entrada, con rendimiento, soporte y envolvente de
+suministro propios todavía pendientes; no se trasladan los doce cuerpos
+finales ni su huella como si describieran el bruto. La reserva programada de
+agosto tampoco se presenta como stock de seguridad estadístico.
+
+[RP-01]: https://www.gs1.org/standards/id-keys/grai
+[RP-02]: https://www.epa.gov/sites/default/files/2021-01/documents/cii-users-guide.pdf
+[RP-03]: https://www.epa.gov/sites/default/files/2015-11/documents/mp-m_dd_2003.pdf
+[RP-04]: https://www.toyota-global.com/company/history_of_toyota/75years/text/taking_on_the_automotive_business/chapter2/section7/item4.html
+[RP-05]: https://cdn.zf-lifetec.com/uploads/Global_Logistics_Directive_2022_20250319_bd52a76bbf.pdf
+[RP-06]: https://ocw.mit.edu/courses/15-763j-manufacturing-system-and-supply-chain-design-spring-2005/e1800430fdccaf618b22bd551fc00fac_summary.pdf
+[RP-07]: https://www.boe.es/diario_boe/txt.php?id=BOE-A-2024-21316
+[RP-08]: https://sede.valladolid.es/opencms/system/modules/gsede/elements/contenido/calendario.jsp
 
 ## Repositorios abiertos examinados
 
@@ -849,16 +991,16 @@ sin usar extremos de puntos STEP. Conserva las huellas de ambos originales.
 
 | Cuerpo final seleccionado | Envolvente XYZ alineada a los ejes importados, mm | Comprobación estándar / exacta | Evidencia |
 |---|---:|---|---|
-| Culata | 566,90 × 270,00 × 80,56 | No conforme / no conforme. | [Medición](../../results/emplazamiento/2026-10-13-recogida-continuacion/culata-geometria.json). |
-| Ciguenal v1 | 726,70 × 152,00 × 160,00 | Conforme / no conforme. | [Medición](../../results/emplazamiento/2026-10-13-recogida-continuacion/ciguenal-geometria.json). |
+| Culata | 566,90 × 270,00 × 80,56 | No conforme / no conforme. | [Medición](../../data/cad/envolventes-productos.json). |
+| Ciguenal v1 | 726,70 × 152,00 × 160,00 | Conforme / no conforme. | [Medición](../../data/cad/envolventes-productos.json). |
 
 Son envolventes del cuerpo acabado en su definición importada, no del bruto,
 utillaje, embalaje ni una orientación óptima. La comprobación estándar de la
 culata localiza dos caras cónicas, índices 755 y 762 del recorrido, con
 contorno 2D no cerrado; el shell no presenta fallo de cierre u orientación.
 No se concluye que exista una abertura física de tamaño conocido. El
-[diagnóstico independiente](../../results/emplazamiento/2026-10-13-recogida-continuacion/cad-diagnostico-estandar.json)
-conserva los métodos y tolerancias. El modo exacto adicional del kernel falla
+[diagnóstico geométrico](../../results/emplazamiento/componentes/volumen-cad-diagnostico-revisado.json)
+conserva las comprobaciones estándar y exacta. El modo exacto adicional del kernel falla
 también en el cigüeñal; se registra separado del resultado estándar y no se
 interpreta como una certificación funcional. Los volúmenes integrados se
 conservan solo como diagnóstico: `volumen_mm3` y `masa_kg` permanecen vacíos.
@@ -870,8 +1012,8 @@ y tolerancias de fabricación siguen sin especificar.
 El contraste adicional del 2026-10-15 conserva esos resultados históricos y
 el fallo de comprobación exacta. Para el predimensionado se estudia por
 separado la estabilidad del volumen, con
-[código](../../results/emplazamiento/2026-10-15-continuacion/diagnosticar_volumen_cad.py)
-y [diagnóstico](../../results/emplazamiento/2026-10-15-continuacion/volumen-cad-diagnostico-revisado.json).
+[código](../../results/emplazamiento/componentes/diagnosticar_volumen_cad.py)
+y [diagnóstico](../../results/emplazamiento/componentes/volumen-cad-diagnostico-revisado.json).
 El cigüeñal presenta un sólido con shell cerrado/orientado y clasificación
 exterior del punto infinito. La integración adaptativa da 3.549.812,53 mm³.
 
@@ -885,9 +1027,9 @@ su acuerdo aporta evidencia de estabilidad, no una cota rigurosa del error.
 
 Se adopta para esta estimación la densidad **típica de 7.800 kg/m³** de la
 ficha 42CrMo4 de Ovako [RC-22], p. 2, revisada el 2026-02-03 y reconsultada
-el 2026-10-15. La [derivación reproducible](../../results/emplazamiento/2026-10-15-continuacion/derivar_masa_ciguenal.py)
+el 2026-10-15. La [derivación reproducible](../../results/emplazamiento/componentes/derivar_masa_ciguenal.py)
 calcula `m = V_mm3 × rho_kg/m3 / 10^9`: **unos 27,7 kg por cuerpo final**.
-El [resultado](../../results/emplazamiento/2026-10-15-continuacion/masa-ciguenal-nominal-revisada.json)
+El [resultado](../../results/emplazamiento/componentes/masa-ciguenal-nominal-revisada.json)
 registra volumen, densidad, fuentes, huellas y condición de hipótesis nominal.
 No es masa de preforma ni carga máxima; no valida por sí sola un bastidor,
 robot o amarre. La densidad típica tampoco caracteriza la tolerancia de un lote.
@@ -903,23 +1045,36 @@ sin modificar los archivos originales.
 
 El usuario abre Fusion y pide comprobar sus herramientas. El servicio
 responde; se importa el STEP a un documento nuevo sin guardar, dejando
-intacto el documento previo. El [script de importación](../../results/emplazamiento/2026-10-15-continuacion/fusion_importar_culata.py)
+intacto el documento previo. El [script de importación](../../results/emplazamiento/componentes/fusion_importar_culata.py)
 comprueba la huella antes y después. La
-[lectura posterior](../../results/emplazamiento/2026-10-15-continuacion/fusion_leer_volumen_culata.py)
+[lectura posterior](../../results/emplazamiento/componentes/fusion_leer_volumen_culata.py)
 es de solo lectura y selecciona exactamente el componente «Culata», con
 un cuerpo sólido y 785 caras, sin sumar el ensamblaje ni usar su masa
 asociada al material original «Acero».
 
 Se adopta **5.338,60812 cm³**, calculado por Fusion 2705.1.30 con precisión
 VeryHigh. La lectura y el inventario se conservan
-en la [evidencia nativa](../../results/emplazamiento/2026-10-15-continuacion/culata-volumen-fusion.json).
+en la [evidencia nativa](../../results/emplazamiento/componentes/culata-volumen-fusion.json).
 La API describe VeryHigh como precisión de cálculo de ±0,01 %; no es una
 cota de error de la geometría importada ni de masa.
 
-La búsqueda del grado AlSi7MgCu0.5 T5 no obtiene una
-densidad específica comprobada; RC-23 confirma grado/condición, sin ese dato.
-No se sustituye por 2.700 kg/m³ de aluminio genérico ni por otra aleación.
-La masa de culata, el bruto y las cargas máximas continúan pendientes.
+### Masa preliminar de culata
+
+El usuario acepta el 2026-10-15 una aproximación de masa para predimensionado
+con la densidad de referencia de Raffmetal [RC-31]: **2.660 kg/m³**, publicada
+para EN AB/AC-45500, AlSi7Cu0,5Mg. La ficha califica sus propiedades físicas
+como aproximadas; no acredita la identidad exacta del grado BMW ni la
+condición T5 elegida. Su uso se limita a esta estimación preliminar, sin
+cambiar material o condición de suministro.
+
+El [cálculo](../../results/emplazamiento/componentes/derivar_masa_culata.py)
+multiplica el volumen de Fusion en mm³ por la densidad en kg/m³ y divide
+entre 10⁹. El [resultado](../../results/emplazamiento/componentes/masa-culata-nominal.json)
+es **14,20 kg por cuerpo final**, que equivale a unas **4.260 t/año** para
+300.000 piezas buenas. La masa de preforma, los rechazos, los embalajes y
+las cargas máximas requieren datos propios.
+
+[RC-31]: https://www.raffmetal.com/wp-content/uploads/sites/4/EN-45500-AlSi7Cu05Mg-1.pdf
 
 Las cotas permiten un cribado limitado: el PM2 citado admite longitud de
 pieza hasta 500 mm y no cubre los 726,70 mm del cigüeñal. La caja de pieza
@@ -1099,9 +1254,12 @@ agosto también están absorbidos por el cierre.
 | ESP-GAL-01, LE-3.6 si As Neves | 29 julio; 5 agosto [RC-15], anexo IV, fila 34. | 237 / 5.688 | 231 / 5.544 | Fechas oficiales; atribución municipal de la parcela pendiente. |
 | ESP-GAL-02, Vigo | 4 marzo; 28 marzo [RC-15], anexo IV, fila 57. | 236 / 5.664 | 230 / 5.520 | Resolución laboral leída. |
 
-Los [resultados reproducibles](../../results/emplazamiento/2026-10-13-recogida-continuacion/calendarios.json)
-conservan las fechas excluidas y la demanda anual por hora nominal para cada
-volumen. A 300.000 piezas por familia, BASE exige 52,74–53,19 piezas buenas
+La [entrada de calendario](../../data/emplazamiento/calendario-2025.json) y el
+[programa](../../scripts/calcular_calendario_emplazamiento.py) permiten obtener
+las fechas excluidas. Los [objetivos BASE](../../results/emplazamiento/cadencia-objetivo.json)
+conservan las jornadas y horas nominales por atribución municipal; el detalle
+de resultados anteriores se consulta en Git. A 300.000 piezas por familia,
+BASE exige 52,74–53,19 piezas buenas
 por hora nominal según el calendario considerado; son objetivos de salida,
 sin acreditar ciclo, recursos o pérdidas. Agosto completo resta seis jornadas
 y 144 horas nominales a cada variante. LE-3.6 tiene dos calendarios posibles,
@@ -1219,20 +1377,19 @@ a un número fijo de máquinas por analogía con otro taller.
 | Cigüeñal: centrado, extremos, torneado/fresado y taladros de aceite. | Células CNC con amarre específico; carga automatizada por pórtico/robot según configuración por justificar. | Grado 42CrMo4 forjado y condición +QT de entrada elegidos. Pendientes bruto/sobrematerial, alimentación, ajuste, herramienta y control en proceso. |
 | Cigüeñal: inducción localizada y controles antes del rectificado final. | Célula de inducción/temple dentro de planta, con refrigeración e inspección; revenido posterior si receta. | Ubicación y clase elegidas; faltan mapa de zonas, capa/dureza residual, distorsión, receta, ciclo y auxiliares. Sin nitrocarburizado ni rolado en BASE. |
 | Cigüeñal: rectificado y equilibrado. | Rectificado CNC y equipo de equilibrado configurados a los límites del plano. | Tolerancias, sobrematerial, capa residual tras rectificado y criterio de equilibrado pendientes. |
-| Ambas: desbarbado, lavado, inspección, identificación y soporte de salida. | Lavado por flujo/lote, metrología en proceso/final y bastidor por familia. | Cargas por ciclo, limpieza requerida, rechazo/retrabajo y patrón de soporte pendientes. |
+| Ambas: desbarbado, lavado, inspección, identificación y soporte de salida. | Lavado por flujo/lote, metrología en proceso/final y bastidor por familia. | Validación de cargas, limpieza requerida, rechazo/retrabajo y útiles del soporte pendientes. |
 
 GROB [CD16], HELLER [CD15] y FFG [PC-03] respaldan clases de mecanizado y
 transferencia. Sus productos, cantidades o ritmos no dimensionan estas
 células. Los alojamientos de asientos/guías pertenecen al mecanizado del
 cuerpo; la instalación de los insertos queda fuera por decisión del usuario.
 
-El [cálculo del objetivo de cadencia](../../results/emplazamiento/2026-10-13-recogida-continuacion/calcular_cadencia_objetivo.py)
-deriva 42 observaciones de los 14 calendarios y tres volúmenes, sin modificar
-sus resultados previos. Para volumen `V` y ventana nominal `H`, el intervalo
+El [cálculo del objetivo de cadencia](../../scripts/calcular_cadencia_objetivo.py)
+deriva siete observaciones BASE de las atribuciones municipales existentes,
+con 300.000 piezas buenas por familia y año. Para volumen `V` y ventana nominal `H`, el intervalo
 medio requerido entre piezas buenas a la salida es `3.600 × H / V` segundos
-por familia. A 300.000 piezas, BASE exige **67,68–68,26 s** y agosto completo
-**65,95–66,53 s**, según rama municipal. Los
-[resultados](../../results/emplazamiento/2026-10-13-recogida-continuacion/cadencia_objetivo.json)
+por familia. BASE exige **67,68–68,26 s**, según rama municipal. Los
+[resultados](../../results/emplazamiento/cadencia-objetivo.json)
 conservan las condiciones provisionales. Ese intervalo no es ciclo de
 estación ni margen para pérdidas: un recurso con igual ciclo no garantiza
 alcanzar el objetivo tras cambios, paradas o rechazo.
@@ -1371,6 +1528,33 @@ ocurran a la vez ni se equipara el objetivo de salida de 67,68–68,26 s a
 un ciclo por estación. Los parámetros de proceso son trabajo de ingeniería
 del equipo; no se pide al usuario inventar tiempos, tolerancias o potencias.
 
+### Preformas y cálculo de tiempos por operación
+
+Para seleccionar el emplazamiento se necesitan rangos justificados de
+envolvente y masa de suministro, y una secuencia general que incluya los
+tratamientos y auxiliares ya acordados. Los planos completos de preformas,
+reservas por superficie, trayectorias y ciclos detallados corresponden al
+desarrollo posterior. Solo se anticipará el detalle que pueda cambiar el
+encaje, los suministros o la comparación de ubicaciones. No se asigna un
+sobrematerial uniforme al CAD para suplir la falta de datos del bruto.
+
+La ficha oficial de ISO 8062-3:2023, segunda edición, febrero de 2023
+[RC-32], limita su alcance a dimensiones indicadas y excluye el uso de modelos
+CAD 3D sin ellas. La consulta de su resumen no permite seleccionar un
+sobrematerial o tolerancia para la culata a partir del STEP acabado.
+
+Para el desarrollo posterior, Sandvik [RC-33] relaciona tiempo de corte,
+longitud mecanizada y avance; la longitud de la pieza no fija una trayectoria.
+Fusion [RC-34] separa avances, rápidos y cambios de herramienta, y Autodesk
+advierte que esa estimación no incorpora aceleraciones y deceleraciones
+[RC-35]. Estas fuentes no proporcionan ciclos de estación transferibles al
+predimensionado ni justifican exigir un programa CAM antes de comparar sitios.
+
+[RC-32]: https://www.iso.org/standard/77952.html
+[RC-33]: https://www.sandvik.coromant.com/en-us/knowledge/machining-formulas-definitions/milling-formulas-definitions
+[RC-34]: https://help.autodesk.com/cloudhelp/ENU/Fusion-CAM/files/MFG-MACHINING-TIME-OVERVIEW.htm
+[RC-35]: https://www.autodesk.com/support/technical/article/caas/sfdcarticles/sfdcarticles/Machining-time-in-Fusion-360-does-not-match-actual-machining-time.html
+
 ### Configuración de rectificado que supera el cribado longitudinal
 
 JUNKER publica la siguiente variante JUCRANK 6S [RC-24], leída el 2026-10-15;
@@ -1504,9 +1688,11 @@ incluidas estancias, vacíos, inspección, limpieza y reparación.
 La huella exterior del bastidor por posiciones ocupadas en suelo mide solo
 ocupación geométrica. El área de almacén añade zonas de manipulación,
 circulación y separación de flujos con geometría propia; el apilado debe
-justificarse antes de reducir posiciones. Plazos, reservas, rendimientos,
-capacidades de bastidor y lotes permanecen pendientes: estas relaciones
-ordenan el cálculo, sin introducir un nivel de stock o tráfico arbitrario.
+justificarse antes de reducir posiciones. Los patrones finales de doce
+piezas por bastidor están aceptados para predimensionado. Sus capacidades
+admisibles, plazos, reservas, rendimientos y lotes de suministro/expedición
+permanecen pendientes: estas relaciones ordenan el cálculo, sin introducir
+un nivel de stock o tráfico arbitrario.
 
 ## Cribado de inducción y lavado: 2026-10-15
 
@@ -1536,8 +1722,8 @@ de la salida requerida por familia de BASE. El encaje dimensional no
 justifica adoptar una sola unidad para la línea; tampoco se convierte ese
 rendimiento en ciclo garantizado o cantidad de máquinas seleccionadas.
 
-El [cálculo auxiliar](../../results/emplazamiento/2026-10-15-continuacion/cribar_equipos_auxiliares.py)
-y su [resultado](../../results/emplazamiento/2026-10-15-continuacion/cribado-equipos-auxiliares.json)
+El [cálculo auxiliar](../../results/emplazamiento/componentes/cribar_equipos_auxiliares.py)
+y su [resultado](../../results/emplazamiento/componentes/cribado-equipos-auxiliares.json)
 conservan entradas, huellas y límites; reutilizan solo BASE de 300.000 piezas
 y sus calendarios municipales existentes. También derivan **unas 8.307 t/año**
 de cuerpos buenos de cigüeñal con la masa nominal unitaria sin redondear.
@@ -1590,8 +1776,8 @@ Los cuatro minutos entre lotes completos son, por tanto, una hipótesis del
 estudio; no se atribuyen al folleto como capacidad garantizada. Tampoco se
 traslada el requisito de limpieza del cliente LPW a nuestro cigüeñal.
 
-El [cálculo reproducible](../../results/emplazamiento/2026-10-15-continuacion/estimar_lavado_lotes.py)
-y su [resultado](../../results/emplazamiento/2026-10-15-continuacion/propuesta-lavado-lotes.json)
+El [cálculo reproducible](../../results/emplazamiento/componentes/estimar_lavado_lotes.py)
+y su [resultado](../../results/emplazamiento/componentes/propuesta-lavado-lotes.json)
 proponen una disposición geométrica de una pieza en longitud, tres en
 anchura y dos niveles. Las cajas ocupan 726,7 × 456 × 320 mm y dejan
 73,3 / 144 / 240 mm totales por eje para desarrollar separaciones, apoyos y
@@ -1713,11 +1899,11 @@ a esta línea los tiempos o superficies de EcoCflex, LPW o 179W KVI.
 
 ## Embalaje del cigüeñal: propuesta para predimensionado
 
-Se consulta al usuario una hipótesis logística, todavía **pendiente de
-respuesta**: bastidor retornable de base 1.200 × 1.000 mm, doce cuerpos
-finales en tres niveles de cuatro, con apoyos y protección específicos.
-El [cálculo](../../results/emplazamiento/2026-10-15-continuacion/estimar_embalaje_ciguenal.py)
-y su [resultado](../../results/emplazamiento/2026-10-15-continuacion/propuesta-embalaje-ciguenal.json)
+El usuario acepta el 2026-10-15 como hipótesis preliminar un bastidor
+retornable de base 1.200 × 1.000 mm, con doce cuerpos finales en tres
+niveles de cuatro y apoyos y protección específicos.
+El [cálculo](../../results/emplazamiento/componentes/estimar_embalaje_ciguenal.py)
+y su [resultado](../../results/emplazamiento/componentes/propuesta-embalaje-ciguenal.json)
 permiten revisar la propuesta sin adoptar marca, altura o carga admisible
 del conjunto.
 
@@ -1728,9 +1914,74 @@ de cargas o extracción. Los doce cuerpos suman unos 332,26 kg nominales.
 La tara de 47,7 kg y carga de 900 kg son de la caja CHEP de referencia;
 no se asignan al bastidor propio ni prueban capacidad del conjunto.
 
-Si se adoptara el patrón, el volumen anual equivaldría a 25.000 cargas
-completas de producto bueno. Son cargas equivalentes, no parque de
-bastidores, programa diario o camiones. El circuito exige contabilizar
-retornos, tránsito, existencias, inspección y reparación. Esta propuesta
-no define embalaje de preformas ni impone doce piezas al lote de lavado,
-que conserva las seis ya aceptadas.
+Con el patrón aceptado, las 300.000 piezas buenas anuales equivalen a
+25.000 cargas completas. Al dividirlas por las jornadas productivas del
+calendario BASE se obtiene una referencia media para desarrollar la
+expedición diaria. La masa se calcula con 27,6885 kg nominales por cuerpo.
+
+| Municipio posible | Jornadas productivas | Piezas buenas/jornada media | Cargas equivalentes/jornada media | Masa neta/jornada media, t |
+|---|---:|---:|---:|---:|
+| Magaz de Pisuerga | 236 | 1.271,19 | 105,93 | 35,20 |
+| Miranda de Ebro | 235 | 1.276,60 | 106,38 | 35,35 |
+| Teruel | 235 | 1.276,60 | 106,38 | 35,35 |
+| Zaragoza | 235 | 1.276,60 | 106,38 | 35,35 |
+| Salvaterra de Miño | 236 | 1.271,19 | 105,93 | 35,20 |
+| As Neves | 237 | 1.265,82 | 105,49 | 35,05 |
+| Vigo | 236 | 1.271,19 | 105,93 | 35,20 |
+
+Miranda y Zaragoza conservan la condición provisional de sus festivos
+locales. Las dos filas de PLISAN son atribuciones municipales posibles de
+un mismo espacio, todavía sin localización individual suficiente; no se
+suman. Los cocientes son medias anuales sin redondear cada jornada a
+bastidores completos. El programa real debe conservar el balance de piezas
+y permitir expediciones desde existencias durante el cierre productivo
+cuando sean necesarias.
+
+Estas cantidades no fijan el parque de bastidores ni los camiones. El
+circuito requiere plazos de ida, descarga y retorno, existencias de producto
+y vacíos, inspección y reparación, además de la tara, altura y apilabilidad
+del conjunto. El embalaje de culata se define a continuación; los de
+preformas siguen pendientes. El lavado del cigüeñal conserva sus seis piezas
+por lote.
+
+## Embalaje de culata: hipótesis para predimensionado
+
+El usuario acepta el 2026-10-15 un bastidor retornable de base exterior
+**1.200 × 1.000 mm con doce culatas en cuatro niveles de tres**, como
+hipótesis preliminar. Se orienta la longitud de la pieza sobre el lado de
+1.000 mm del bastidor y se disponen tres anchuras sobre el de 1.200 mm.
+El [cálculo](../../results/emplazamiento/componentes/estimar_embalaje_culata.py)
+y su [resultado](../../results/emplazamiento/componentes/propuesta-embalaje-culata.json)
+utilizan la envolvente final y la masa de referencia aceptada de 14,20 kg.
+
+| Magnitud del patrón propuesto | Valor |
+|---|---:|
+| Caja conjunta de cuerpos, sin útiles. | 810 × 566,9 × 322,24 mm |
+| Reserva total XYZ frente al interior comercial RL-20. | 316 × 359,1 × 519,76 mm |
+| Masa neta por nivel. | 42,60 kg |
+| Masa neta por bastidor. | 170,41 kg |
+| Cargas completas equivalentes anuales. | 25.000 |
+
+Las reservas son diferencias geométricas totales respecto de una caja
+comercial; el bastidor propio necesita definir montantes, bandejas, apoyos,
+separaciones y acceso. No se transfieren tara, altura, capacidad o apilado
+de CHEP al conjunto. El patrón girado conserva espacio para desarrollar el
+útil; dos longitudes de culata requerirían 1.133,8 mm, por encima de los
+1.126 mm interiores de esa referencia.
+
+Sohner [RL-21], folios 1.1.3 y 1.1.10, muestra separadores para bastidores
+y una bandeja de culata con apoyos de uretano para reducir el desprendimiento
+de material del embalaje. Los folios 1.2 y 1.4 describen ingeniería específica
+del alojamiento y una muestra para comprobar ajuste e interferencias.
+Respalda estudiar bandejas y protección de superficies, sin validar este
+patrón, material, capacidad o acceso automático para nuestro cuerpo.
+
+Las medias BASE son 105,49–106,38 cargas equivalentes y 17,98–18,13 t netas
+por jornada productiva. Con los bastidores separados ya elegidos para ambas
+familias, el objetivo anual suma 50.000 cargas equivalentes de producto
+bueno y unas 12.567 t netas. Son referencias de flujo; el programa de
+expedición, parque de retornables, existencias y viajes necesitan plazos,
+retornos y capacidades del conjunto. Los embalajes de preformas siguen
+pendientes y no se deducen de los cuerpos finales.
+
+[RL-21]: https://sohnerplastics.com/wp-content/uploads/2017/02/Sohner_Plastics_080411_web-1.pdf

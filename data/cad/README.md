@@ -9,14 +9,12 @@ cigüeñal, generadas desde Autodesk Fusion según sus cabeceras:
 | [`Ciguenal.step`](Ciguenal.step) | Cigüeñal |
 
 Se conservan como material inicial para el caso base. Su incorporación inicial no
-supone que las geometrías estén validadas ni que representen ya la preforma y la
-pieza final requeridas. En esta carpeta todavía no constan los archivos
-editables, las cotas con su procedencia, los parámetros derivados ni una revisión
-identificada del caso.
+supone que las geometrías estén validadas. El uso como cuerpos finales y las
+medidas disponibles se detallan a continuación; las preformas y los archivos
+editables siguen pendientes.
 
-Al abordar el hito 3 se revisarán estos archivos conforme al
-[recorrido CAD del plan](../../plans/organizacion-tfg-planta-motorizacion.md#carril-a-decisión-operativa-de-cad)
-y al [criterio metodológico confirmado](../../docs/criterio-inicial-modelado-evaluacion.md#modelos-cad-de-culata-y-cigüeñal).
+El [criterio metodológico confirmado](../../docs/criterio-inicial-modelado-evaluacion.md#modelos-cad-de-culata-y-cigüeñal)
+define su función en el estudio.
 
 ## Uso confirmado en la recogida de emplazamiento
 
@@ -26,17 +24,18 @@ ensamblaje de culata no se agregan como familias de fabricación. La decisión,
 materiales propuestos, medidas, métodos y límites se conservan en el
 [registro propietario del caso](../../TFG_Memoria/docs/emplazamiento-ahp-caso-datos.md#cad-de-referencia-y-contraste-de-materiales-bmwtoyota).
 
-La extracción BREP posterior conserva ambos STEP. La culata falla la
-validación estándar y exacta; el cigüeñal pasa la estándar y falla la exacta
-adicional. Las envolventes sirven para cribado con esas condiciones y los
-volúmenes permanecen como diagnóstico, sin masa validada. Esta lectura no
-añade un modelo editable, bruto, datums, tolerancias o reparación geométrica.
-La trazabilidad de la ejecución está en el
-[seguimiento](../../plans/ejecucion/recogida-datos-emplazamiento.md#continuación-hasta-agotar-las-cuestiones-previstas).
+Las [envolventes por producto](envolventes-productos.json) conservan las
+cotas medidas, el método y las huellas de los STEP y de las mediciones en
+Git. Sirven para cribado geométrico y no incluyen bruto, útiles o apoyos.
+No añaden datums, tolerancias o una reparación del modelo.
 
 El contraste del 2026-10-15 añade una
 [estimación nominal de masa del cigüeñal](../../TFG_Memoria/docs/emplazamiento-ahp-caso-datos.md#estimación-nominal-de-masa-del-cigüeñal)
 y el [volumen de culata en Fusion](../../TFG_Memoria/docs/emplazamiento-ahp-caso-datos.md#volumen-de-culata-en-fusion),
 separados de los campos históricos y de una validación industrial. No se
 reparan los STEP, se cambia su material ni se guarda el documento temporal
-de Fusion. La masa del bruto y la de la culata siguen pendientes.
+de Fusion. La [masa preliminar de culata](../../results/emplazamiento/componentes/masa-culata-nominal.json)
+es de 14,20 kg, calculada con ese volumen y la densidad de referencia de
+2.660 kg/m³ aceptada por el usuario. La ficha de densidad no acredita la
+identidad exacta del grado BMW en condición T5. Las masas de los brutos
+siguen pendientes.
