@@ -534,7 +534,9 @@ identifica claves, campos, responsables y próxima actuación.
 
 La búsqueda no obtuvo cobertura/horarios de vigilancia que permitieran fijar
 O-01 ni un servicio intermodal apto para los flujos que cerrara L-02. M-01
-espera material/preforma; L-01, nodos/cargas/viajes; E-02, hito y calendario de
+espera fichas de suministro compatibles con los materiales y condiciones
+elegidos, según el [contraste de fuentes](emplazamiento-ahp-caso-datos.md#compatibilidad-de-posibles-fuentes-de-preformas);
+L-01, nodos/cargas/viajes; E-02, hito y calendario de
 puesta a disposición; I-01, reserva contigua y parcela necesaria; I-02,
 historial común de episodios; P-01/P-02, necesidades de perfiles/formación y
 evidencia territorial comparable. Los doce conceptos de coste requieren
@@ -597,3 +599,21 @@ impidiendo el contraste completo de los seis candidatos.
 [RT-03]: https://www.aragon.es/tramitador/-/tramite/ayudas-industria-digital-integradora-sostenible-marco-programa-ayudas-industria-pyme-aragon-paip/convocatoria-2026-en-desarrollo?refererPlid=184982
 [RT-04]: https://www.boa.aragon.es/cgi-bin/EBOA/BRSCGI?CMD=VEROBJ&MLKOB=1417007541010
 [RT-05]: https://www.xunta.gal/dog/Publicados/2026/20260116/AnuncioO92-161225-0001_es.html
+
+## Vigencia de la oferta LE-3.6: contraste del 2026-10-15
+
+Se relee el anuncio oficial de 2026-03-31 [R43], pp. 2–5. Mantiene la
+referencia histórica de LE-3.6: 8.743,50 m², 695.982,58 € sin IVA y
+servidumbres inscritas; remite a actualizaciones de disponibilidad según
+las solicitudes posteriores. La garantía de participación no se suma
+automáticamente como coste de adquisición o implantación.
+
+El inventario general de suelo disponible de Xestur [RT-06], consultado
+el 2026-10-15, no muestra PLISAN ni LE-3.6 en el listado obtenido. Esa
+omisión no acredita adjudicación, retirada o falta de disponibilidad.
+Tampoco el anuncio de marzo prueba que la oferta siga vigente en octubre.
+Se requiere un estado actualizado del lote y, si está disponible, precio
+y condiciones aplicables. Se mantiene la disponibilidad inconclusa y no
+se transforma la referencia histórica en coste actual confirmado.
+
+[RT-06]: https://www.xesturgalicia.com/index.php?opcion=solo_disponible&seccion=solo_empresarial
