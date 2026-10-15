@@ -2,246 +2,66 @@
 
 ## Propósito y ámbito
 
-Este documento establece las reglas operativas para trabajar en todo el
-repositorio. Su objetivo es que cualquier persona o agente pueda continuar el
-trabajo existente, localizar la intención funcional vigente y mantener
-coherentes la implementación, las pruebas y la documentación.
-
-Antes de actuar, se deben consultar las instrucciones aplicables y los
-documentos propietarios del ámbito afectado. Para cambios de capacidades
-funcionales, el punto de entrada es [`specs/ESPECIFICACION.md`](specs/ESPECIFICACION.md).
+Este documento establece los criterios operativos para trabajar en el repositorio. Su objetivo es mantener un entorno de trabajo ligero y ordenado, facilitar la colaboración continua y asegurar que la implementación, las pruebas y la memoria del proyecto se desarrollen de manera coherente y verificable.
 
 ## Jerarquía documental
 
-Las instrucciones se aplican en este orden de prevalencia, sin usar la fecha de
-los archivos para resolver conflictos:
+La prioridad de las directrices sigue este orden:
 
 1. Instrucciones externas de mayor autoridad aplicables a la tarea.
-2. El `AGENTS.md` aplicable más cercano al archivo o directorio afectado.
+2. El `AGENTS.md` más cercano al archivo o directorio afectado.
 3. Este `AGENTS.md` raíz.
-4. La especificación funcional vigente propietaria de la capacidad afectada.
+4. La especificación técnica vigente en `specs/` correspondiente a la capacidad afectada.
 5. La documentación general del repositorio.
 
-Un futuro `AGENTS.md` anidado puede concretar reglas para su ámbito. Puede
-prevalecer sobre una regla raíz por ser más específico, pero no puede debilitar
-ni contradecir una regla declarada aquí como **invariante global**. Si dos
-instrucciones del mismo nivel resultan incompatibles, se debe detener el cambio,
-hacer explícita la contradicción y solicitar una decisión; no se elegirá por la
-antigüedad o novedad del archivo.
+Ante discrepancias entre documentos del mismo nivel, se solicita aclaración al usuario antes de proceder.
 
-Las especificaciones expresan la intención y los requisitos funcionales. El
-código, las pruebas y los artefactos describen lo que está implementado y
-comprobado. Los planes propietarios conservan el trabajo acordado y las
-decisiones sobre su ejecución; su seguimiento se mantiene por separado cuando
-están cerrados. Una divergencia entre intención e implementación
-debe hacerse explícita; no autoriza a alterar silenciosamente una especificación
-ni a presentar la implementación actual como intención funcional.
+## Principios operativos fundamentales
+
+### 1. Alcance estricto y mínima intervención
+Cada intervención se circunscribe estrictamente a los archivos, módulos y objetivos solicitados de manera explícita por el usuario. El resto del espacio de trabajo permanece inalterado. Se prescinde de refactorizaciones preventivas, tareas accesorias y creación de documentación no solicitada.
+
+### 2. Planificación y ejecución directa
+Los planes de trabajo residen en la carpeta `plans/`. Durante la implementación de cualquier plan, se prescinde por completo de carpetas de ejecución (`plans/ejecucion/`), bitácoras intermedias de seguimiento o comprobaciones de hash (SHA-256). El modelo se ciñe directamente a implementar lo solicitado sobre los entregables definitivos (código, pruebas o memoria), sin añadir subcarpetas burocráticas de estado ni tareas accesorias de control.
+
+### 3. Nomenclatura funcional y control temporal mediante Git
+Los archivos, carpetas y artefactos emplean nombres funcionales y semánticos estables. La dimensión cronológica e histórica del proyecto corresponde íntegramente al historial de commits de Git. Se omiten prefijos numéricos de fecha (como `AAAA-MM-DD`), marcas temporales en nombres de directorios y encabezados de fecha en documentos operativos.
+
+### 4. Especificaciones técnicas compactas y vivas
+El directorio `specs/` contiene la definición concisa del comportamiento y requisitos vigentes de las capacidades del sistema. Las especificaciones se mantienen actualizadas con el estado funcional real, omitiendo bitácoras de cambios, tablas de control de versiones o metadatos administrativos.
+
+### 5. Continuidad incremental
+Las modificaciones parten del estado existente en el repositorio y se aplican de forma incremental, preservando el trabajo previo y la coherencia funcional.
 
 ## Enrutamiento por dominio
 
-Antes de seleccionar una skill, identificar el dominio de cada tarea por la
-función del entregable, con independencia de su carpeta o extensión:
+La redacción de entregables se organiza según su propósito funcional:
 
-- **Operativo:** gobierno, especificaciones, planes de trabajo, instrucciones
-  de agentes, seguimiento y documentación operativa del repositorio. Su
-  redacción corresponde a
-  [`redactar-documentacion-proyecto`](.agents/skills/redactar-documentacion-proyecto/SKILL.md),
-  también cuando el documento esté en `TFG_Memoria/` o use LaTeX.
-- **Académico:** texto destinado a la memoria, sus figuras, tablas, ecuaciones
-  y bibliografía, y registros de apoyo directamente asociados a fuentes, citas
-  y criterios editoriales de la memoria. Su redacción corresponde a
-  [`redactar-latex-academico`](.agents/skills/redactar-latex-academico/SKILL.md),
-  también cuando un registro de apoyo use Markdown.
+- **Operativo:** directrices de gobierno, especificaciones técnicas, instrucciones y documentación operativa del repositorio. Corresponde a la skill `redactar-documentacion-proyecto`.
+- **Académico:** texto destinado a la memoria del TFG (`TFG_Memoria/`), figuras, tablas, ecuaciones, bibliografía y registros de apoyo editorial y de fuentes. Corresponde a la skill `redactar-latex-academico`.
 
-Una tarea operativa no puede invocar la skill académica para producir planes,
-especificaciones, instrucciones o seguimiento. Una tarea académica no puede
-invocar la skill operativa para redactar el contenido de la memoria, sus
-artefactos o el apoyo académico descrito arriba.
+Cada tarea emplea la skill asignada a su dominio. Las solicitudes mixtas se desglosan en actuaciones diferenciadas según corresponda.
 
-Se pueden consultar documentos del otro dominio como fuentes sin adoptar su
-skill para la tarea asignada. Las solicitudes mixtas se dividen en actuaciones
-con su dominio y skill correspondientes. Si una asignación resulta
-incompatible, se debe reenrutar antes de ejecutarla.
+## Fases de trabajo: planificación e implementación
 
-## Invariante global: continuidad e incremento
+Las intervenciones diferencian la fase deliberativa de la fase ejecutiva:
 
-> **ANTE CUALQUIER MODIFICACIÓN, ESTÁ PROHIBIDO REINICIAR LA TAREA, RECREAR LA
-> ESPECIFICACIÓN COMPLETA O SUSTITUIRLA POR OTRA PARA EVITAR ACTUALIZARLA. SE
-> DEBE PARTIR DEL ESTADO REAL DEL REPOSITORIO Y AJUSTAR INCREMENTALMENTE LA SPEC
-> PROPIETARIA EXISTENTE, CONSERVANDO SU TRAZABILIDAD.**
+1. **Planificación:** se analiza la solicitud, se exploran antecedentes en el repositorio y se acuerda con el usuario el alcance, los entregables y los criterios de aceptación a través del chat o en un plan dentro de `plans/` cuando la tarea lo justifique.
+2. **Implementación:** la orden del usuario de implementar autoriza la ejecución de lo acordado. Durante la ejecución se realizan los cambios necesarios para cumplir el objetivo directamente en los archivos correspondientes, sin generar registros intermedios de seguimiento. Si surge un impedimento o un cambio relevante en el alcance convenido, se comunica el hallazgo al usuario y se acuerda el ajuste antes de continuar.
 
-Esta regla es una invariante global y también obliga a los futuros
-`AGENTS.md` anidados. Solo se crea una spec cuando aparece una capacidad
-funcional genuinamente nueva y ninguna spec vigente es propietaria de ella. Una
-corrección, ampliación o cambio de una capacidad ya descrita no constituye una
-capacidad nueva.
+## Comunicación y respuestas en el chat
 
-## Invariante global: separación de planificación e implementación
-
-Toda tarea distingue las fases de **planificación** e **implementación**, aunque
-ambas ocurran en el mismo chat. Esta invariante rige todo el repositorio y sus
-skills de desarrollo, documentación y redacción académica. Su protección es
-normativa; no exige un mecanismo técnico de bloqueo.
-
-Durante la planificación se definen y revisan alcance, estrategia, secuencia,
-dependencias, entregables y criterios de aceptación en el documento propietario
-existente. El plan puede ser un archivo del repositorio o un mensaje acordado
-en el chat; no se exige crear un archivo de planificación para cada retoque.
-
-La orden del usuario de implementar **cierra y autoriza el plan presentado**.
-Permite empezar sin una segunda confirmación. Desde ese momento:
-
-- El plan permanece íntegramente en lectura, incluidas casillas, estados,
-  enlaces, anotaciones y decisiones. El estado que figure en él describe el
-  momento de su preparación; el estado de ejecución se registra fuera.
-- Se permiten elecciones locales necesarias para ejecutar lo acordado, siempre
-  que no cambien alcance, estrategia, secuencia, dependencias, entregables ni
-  criterios de aceptación.
-- Si un hallazgo exige alguno de esos cambios, se registra su descripción e
-  impacto en el seguimiento, se conserva el trabajo realizado y **se detiene
-  toda la implementación**. No se modifica el plan, la spec ni otros requisitos
-  para acomodar el resultado, ni se continúa con otras partes de la ejecución.
-- Solo una instrucción explícita del usuario para volver a planificar reabre
-  la fase deliberativa. Se revisa incrementalmente el mismo documento
-  propietario, preservando su trazabilidad. La reapertura no autoriza ejecutar:
-  tras revisar el plan se requiere una nueva orden de implementación.
-
-Los planes históricos y el trabajo en curso se conservan, sin migrarlos. Esta
-invariante prevalece sobre instrucciones anteriores que permitan modificar un
-plan durante la implementación.
-
-### Registro de ejecución y cierre
-
-Para publicar o actualizar releases, utiliza GitHub como registro propietario
-de las notas, la etiqueta, la revisión y el estado de publicación. Comunica el
-cierre en el chat con el enlace a la release y la confirmación de esos datos.
-Este recorrido constituye el seguimiento y cierre completos de la publicación.
-
-El seguimiento de las implementaciones en el repositorio se mantiene en
-`plans/ejecucion/<nombre-del-plan>.md`, con enlace al plan, referencia a la orden
-autorizada, estado, incidencias y verificaciones.
-Para un acuerdo en chat se usa un nombre estable de la tarea y se identifica
-el mensaje autorizado. Si hay ejecuciones anteriores en ese registro, se
-conservan y se añade la nueva ejecución.
-
-Para un plan guardado en archivo, se registra su SHA-256 antes de implementar
-y se compara al cerrar. Una discrepancia se registra como incidencia, detiene
-la ejecución y no permite cerrarla como conforme. Para un plan acordado en
-chat, el registro identifica el mensaje que se autorizó.
-
-Las fuentes, decisiones, supuestos y evidencias siguen en sus registros
-especializados y se enlazan desde el seguimiento, sin duplicarlas. Un registro
-editorial o técnico que actúe como plan cerrado queda protegido íntegramente;
-sus incidencias y avances se registran fuera durante la ejecución.
-
-## Redacción de respuestas y explicaciones
-
-En las respuestas del chat, presentar directamente el resultado, la decisión
-o la información solicitada. Explicar las relaciones que el lector necesita
-comprender y ajustar el nivel técnico y la estructura al propósito. Evitar
-elogios de trámite, introducciones genéricas y cierres que repiten lo ya dicho
-sin aportar información.
-
-Revisar las fórmulas de relleno en su contexto, conservando precisión, alcance
-y matices. La naturalidad no exige palabras prohibidas, frases de longitud fija
-ni defectos deliberados. Para los entregables del repositorio, aplicar los
-criterios de la skill propietaria conforme al enrutamiento por dominio.
-
-## Flujo de trabajo obligatorio
-
-1. Inspeccionar el estado de Git y los cambios existentes para no sobrescribir
-   trabajo en curso.
-2. Delimitar el ámbito de la tarea y consultar sus documentos propietarios y
-   artefactos afectados. Buscar primero las secciones pertinentes y ampliar la
-   lectura cuando existan dependencias, dudas o contradicciones. No releer
-   documentos ya consultados en la misma tarea si no han cambiado.
-3. Si se afecta una capacidad funcional, consultar
-   [`specs/ESPECIFICACION.md`](specs/ESPECIFICACION.md), localizar su única spec
-   propietaria y leerla completa antes de modificarla. Las tareas editoriales o
-   de gobierno documental se rigen por sus documentos propietarios.
-4. Determinar la fase: en planificación, ajustar los documentos propietarios;
-   en implementación, identificar el plan cerrado por la orden del usuario y
-   abrir el seguimiento en el destino establecido en
-   [registro de ejecución y cierre](#registro-de-ejecución-y-cierre), incluido
-   el SHA-256 del plan si es un archivo.
-5. Continuar desde el estado actual y efectuar el cambio mínimo acordado.
-   Aplicar la invariante de separación ante cualquier desvío.
-6. Verificar el comportamiento con las pruebas o comprobaciones pertinentes.
-7. Actualizar de forma conjunta, cuando corresponda y dentro de lo acordado:
-   - la spec propietaria y su registro de cambios, si el cambio de intención
-     funcional se ha resuelto en planificación;
-   - las pruebas y la documentación afectadas;
-   - el catálogo de specs, si cambia su metainformación;
-   - los registros especializados que no sean planes cerrados;
-   - el seguimiento en su registro propietario para avances, bloqueos,
-     incidencias y cierre.
-8. Revisar el diff completo, comprobar la integridad del plan cerrado y dejar
-   explícita cualquier contradicción o trabajo pendiente que no pueda
-   resolverse dentro del alcance autorizado.
-
-Cuando una capacidad funcional no tenga spec propietaria, se debe decidir primero
-si el trabajo introduce una capacidad nueva. Solo en ese caso se asignará el siguiente
-identificador disponible conforme a la portada de especificaciones. Si la
-capacidad ya existe pero aún no está documentada, se debe registrar la
-inconsistencia y solicitar una decisión antes de crear archivos; no se asumirá
-que la ausencia documental convierte la capacidad en nueva.
-
-## Consulta y mantenimiento del contexto
-
-Cada información se mantiene en su documento propietario y se enlaza desde los
-demás. El historial de ediciones se conserva en Git. No se mantiene una
-fotografía global paralela ni se reconstruye todo el historial para cada tarea;
-se consultan los antecedentes relevantes cuando sean necesarios.
-
-Las decisiones, supuestos, fuentes, criterios de aceptación y evidencia de
-resultados conservan sus registros especializados. Un ajuste puramente
-tipográfico o de estilo no exige entradas en esos registros ni sincronizaciones
-adicionales si no altera esa información; el seguimiento de un plan cerrado
-se mantiene en su registro de ejecución.
+Las respuestas en el chat presentan de forma directa y concisa la información solicitada, las decisiones adoptadas o el resultado obtenido, estructurando los argumentos según el propósito técnico del mensaje.
 
 ## Entorno Python y dependencias
 
-Gestiona las dependencias del repositorio con uv mediante
-`scripts/uv.ps1` en PowerShell o `bash scripts/uv.sh` en CachyOS. Decláralas con
-`add`, ejecuta comandos con `run --locked` y sincroniza el entorno con
-`sync --locked`; conserva `uv.lock` como referencia compartida.
+La gestión de dependencias y la ejecución del entorno se realiza con `uv` mediante `scripts/uv.ps1` en PowerShell o `bash scripts/uv.sh` en entornos Unix/Linux. Los comandos se ejecutan con `--locked` y la sincronización se realiza mediante `sync --locked`, manteniendo `uv.lock` como referencia compartida.
 
-## Organización y trazabilidad del trabajo
+## Documentación del código Python
 
-La secuencia organizativa está en
-[`plans/organizacion-tfg-planta-motorizacion.md`](plans/organizacion-tfg-planta-motorizacion.md).
-Los hitos se cierran por evidencia de aceptación, no por fechas ni por completar
-una disciplina aislada.
+En los módulos y scripts de `src/` y `scripts/`, las funciones, clases y métodos incluyen docstrings en inglés bajo el estilo Google:
+- Resumen en imperativo en una sola línea.
+- Descripción del propósito funcional, contexto de uso y limitaciones.
+- Secciones `Args`, `Returns` y `Raises` cuando correspondan según la firma y el contrato funcional.
 
-- Los documentos conservados en `references/propuestas-pendientes/` son
-  contexto provisional. Sus declaraciones de vigencia o autoridad no prevalecen
-  sobre este repositorio. Cada decisión se registra y resuelve por separado en
-  el plan propietario, bajo el criterio del usuario. Una revisión académica
-  posterior puede aportar información, pero no constituye una puerta de avance.
-- Las propuestas y su resolución se mantienen en `plans/` durante la
-  planificación; los avances de implementación, en `plans/ejecucion/`.
-  `docs/` recoge
-  únicamente decisiones metodológicas confirmadas por el usuario, con su
-  evidencia. Los registros editoriales de `TFG_Memoria/docs/` conservan su
-  función y sus reglas locales.
-- La preparación arquitectónica y la confirmación de propuestas no inician el
-  desarrollo del TFG. Este solo comienza por orden explícita del usuario.
-  Antes del primer desarrollo se delimitará la capacidad del recorrido
-  reproducible desde un caso versionado hasta sus KPI, si el usuario confirma
-  ese comienzo, siguiendo el catálogo; hasta entonces no se crea `SPEC-001`.
-- El contrato CSV/JSON sigue siendo candidato. Si el usuario confirma el
-  trazador como primera capacidad, se delimitará entonces el contrato mínimo
-  necesario para identificar datos, unidades, procedencia y ejecuciones.
-- Un dato sin fuente se registra como supuesto o necesidad pendiente. No se
-  presupone la disponibilidad de informes JATO ni de información por solicitar.
-- La lógica necesaria para reproducir resultados reside en código comprobable;
-  los cuadernos se reservan para exploración.
-- Cada resultado debe enlazar con sus datos, configuración y ejecución. Cada
-  hito debe entregar un recorrido revisable conforme a su aceptación.
-- Un cambio de alcance o metodología se resuelve en planificación, actualizando
-  primero los documentos propietarios. Si aparece durante la implementación,
-  se detiene toda la ejecución hasta que el usuario reabra la planificación;
-  los artefactos dependientes se ajustan tras una nueva orden de implementar.
-- La evaluación distingue cumplimiento, incumplimiento e inconclusión. La
-  ausencia de una alternativa satisfactoria es una conclusión válida y no obliga
-  a seleccionar la menos deficiente.
+Los módulos de pruebas en `tests/` y los artefactos de `results/` quedan exentos de esta obligación.

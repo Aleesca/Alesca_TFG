@@ -21,43 +21,27 @@ mediante simulación de eventos discretos.
 
 ## Organización del trabajo
 
-La secuencia de trabajo se recoge en el
-[plan de planta de motorización](plans/organizacion-tfg-planta-motorizacion.md).
-El avance depende de la evidencia de aceptación de seis hitos: alineación y
-confirmación del usuario, trazador mínimo completo, caso base completo,
-alternativas integradas, robustez y contraste, y cierre reproducible.
-Completar la preparación o confirmar el primer hito no inicia el trabajo técnico:
-este requiere una orden explícita del usuario.
-
-Cada tarea distingue planificación e implementación conforme a la
-[invariante global](AGENTS.md#invariante-global-separación-de-planificación-e-implementación).
-La orden de implementar cierra el plan presentado, en archivo o chat, y permite
-empezar sin otra confirmación. El plan queda íntegramente en lectura; los avances,
-incidencias y verificaciones de las implementaciones en el repositorio se
-registran en `plans/ejecucion/<nombre-del-plan>.md`. Para un archivo, se compara
-al cerrar su SHA-256 con el registrado al inicio; para un acuerdo en chat, se
-identifica el mensaje autorizado. Un hallazgo que exija cambiar el acuerdo detiene toda la
-ejecución. Solo el usuario puede reabrir explícitamente la planificación, cuya
-revisión requiere después una nueva orden de implementar.
-
-El seguimiento de la publicación y actualización de releases se completa en
-GitHub y el chat, conforme al
-[gobierno raíz](AGENTS.md#registro-de-ejecución-y-cierre).
+El proyecto sigue las directrices de gobierno establecidas en [`AGENTS.md`](AGENTS.md).
+Las tareas diferencian la fase de planificación de la fase de implementación.
+El acuerdo del trabajo se gestiona en el diálogo del chat o mediante planes de
+trabajo en `plans/` cuando la complejidad lo requiera. La orden de implementar
+autoriza la ejecución de lo acordado directamente sobre el código, las pruebas o
+la memoria, sin crear bitácoras intermedias ni carpetas de seguimiento.
 
 | Directorio | Responsabilidad |
 |---|---|
-| `plans/` | Planificación, propuestas y decisiones del usuario; los planes cerrados se conservan íntegros. |
-| `plans/ejecucion/` | Orden autorizada, estado, incidencias y verificaciones de las implementaciones en el repositorio; enlaces a evidencias propietarias. |
-| `docs/` | Decisiones metodológicas confirmadas por el usuario, con su evidencia. |
+| `plans/` | Planes de trabajo del proyecto, sin carpetas de ejecución ni bitácoras intermedias. |
+| `docs/` | Decisiones metodológicas y notas técnicas del proyecto. |
 | `references/propuestas-pendientes/` | Documentos originales de contexto, sin autoridad normativa. |
-| `specs/` | Contratos de capacidades funcionales estables y su evolución. |
+| `specs/` | Contratos concisos de capacidades funcionales vigentes. |
 | `data/` | Entradas, procedencia y estado de datos y supuestos. |
 | `src/` | Lógica comprobable necesaria para reproducir los resultados. |
 | `tests/` | Verificaciones de los modelos y sus comportamientos. |
-| `notebooks/` | Exploración; la lógica necesaria para reproducir resultados pasa a `src/`. |
-| `results/` | Resultados vinculados a datos, configuración y ejecución reproducible. |
+| `notebooks/` | Exploración; la lógica reproducible se traslada a `src/`. |
+| `results/` | Resultados computacionales con nombres funcionales y reproducibles. |
 | `TFG_Memoria/` | Narración académica sustentada por evidencia y registros editoriales. |
 | `.agents/skills/` | Instrucciones especializadas para las tareas recurrentes del proyecto. |
+
 
 ## Entorno Python con uv
 

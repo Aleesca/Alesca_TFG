@@ -4,11 +4,8 @@ description: Interview the user relentlessly about a plan or design. Use when th
 ---
 
 Use this interview in the planning phase under the repository's
-[global separation rule](../../../AGENTS.md#invariante-global-separación-de-planificación-e-implementación).
-For a closed plan, begin deliberation only when the user explicitly asks to
-reopen planning. Revise the same plan incrementally; a new implementation order
-is required after that revision. An implementation finding does not itself
-authorize this interview or autonomous replanning.
+[workflow guidelines](../../../AGENTS.md#fases-de-trabajo-planificación-e-implementación).
+Revise the plan incrementally; an implementation order is required to proceed.
 
 Interview me relentlessly about every aspect of this plan until we reach a shared understanding. Walk down each branch of the design tree, resolving dependencies between decisions one-by-one. For each question, provide your recommended answer.
 

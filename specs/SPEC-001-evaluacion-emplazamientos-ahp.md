@@ -6,10 +6,6 @@
 - **Nombre:** evaluación reproducible de emplazamientos mediante AHP e indicadores.
 - **Estado:** Vigente para el comportamiento de la herramienta; sus datos,
   alternativas, indicadores y preferencias son entradas con su propio estado.
-- **Última actualización:** 2026-10-13.
-- **Origen:** [plan autorizado](../plans/emplazamiento-planta-motorizacion.md#plan-de-implementación-de-la-selección-mediante-ahp),
-  orden del usuario «implemente emplazamiento-planta-motorizacion.md» y
-  [seguimiento](../plans/ejecucion/emplazamiento-planta-motorizacion.md).
 
 La capacidad es nueva y el catálogo no tiene una propietaria anterior. Esta
 spec formaliza el comportamiento definido en el plan autorizado, que prevé
@@ -123,9 +119,4 @@ usa espacios físicos distintos, no modalidades contractuales. La integración
 académica requiere fuentes verificadas y el flujo canónico de compilación de
 la memoria.
 
-## Registro de cambios
 
-| Fecha | Resumen | Motivo |
-|---|---|---|
-| 2026-10-08 | Primera formalización del comportamiento AHP e indicadores definido en el plan autorizado. | Delimitar la capacidad nueva en el catálogo antes de programarla; decisiones territoriales y preferencias conservadas como entradas. |
-| 2026-10-13 | Se amplía la alternativa de parque a espacio físico concreto, con naves en compra/alquiler y parcelas; se fijan regiones y referencia anual, manteniendo calendario y escalas como pendientes. | Replanificación del emplazamiento para comparar opciones físicas compatibles con el alcance de culata y cigüeñal, sin confundir modalidades contractuales ni derivar un calendario no decidido. |

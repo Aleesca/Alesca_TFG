@@ -62,29 +62,16 @@ y referencias. Una simplificación no puede convertir una propuesta en decisión
 vigente ni debilitar un requisito. Mantén los términos técnicos precisos y evita
 que la compresión obligue al lector a reconstruir instrucciones incompletas.
 
-Antes de editar, identifica qué documento es propietario de la información y
-consulta las instrucciones aplicables. Aplica la
-[separación de planificación e implementación](../../../AGENTS.md#invariante-global-separación-de-planificación-e-implementación):
-los planes se revisan durante la planificación; la orden de implementar cierra
-el plan presentado y permite empezar sin otra confirmación. Puede ser un archivo
-o un mensaje del chat y no exige crear un documento para cada retoque.
+Antes de editar, identifica el documento propietario de la información y
+consulta las directrices de [AGENTS.md](../../../AGENTS.md).
+El acuerdo del trabajo se gestiona directamente en el chat, recurriendo a un
+único archivo transitorio `TASK.md` en la raíz si la extensión de la tarea lo
+aconseja.
 
-Durante la ejecución, no cambies ninguna parte del plan cerrado, incluidas
-casillas, estados y enlaces. Mantén orden autorizada, estado, incidencias y
-verificaciones en `plans/ejecucion/<nombre-del-plan>.md`; registra el SHA-256
-inicial y compruébalo al cerrar si es un archivo, o identifica el mensaje
-autorizado si el plan está en chat. Enlaza las evidencias desde sus registros
-propietarios.
+Durante la ejecución, la redacción se ciñe estrictamente al alcance y a los
+documentos acordados. Las dudas de alcance o cambios relevantes se comunican
+en el chat para acordar su ajuste.
 
-Si un hallazgo exige cambiar alcance, estrategia, secuencia, dependencias,
-entregables o aceptación, registra su descripción e impacto, conserva el trabajo
-y detén toda la implementación. No adaptes el plan, la spec ni otros requisitos
-al resultado. Solo una instrucción explícita del usuario reabre la planificación;
-se revisa incrementalmente el mismo documento y se necesita una nueva orden para
-implementar.
-
-Después revisa coherencia, enlaces y referencias afectadas. Actualiza los
-pendientes y decisiones acordados solo en sus registros propietarios que no
-sean planes cerrados. Los retoques de estilo que no alteren decisiones,
-requisitos o evidencia quedan en Git, además del seguimiento de ejecución
-cuando corresponda.
+Al concluir, revisa la coherencia de los documentos editados y sus referencias.
+El archivo temporal `TASK.md` se retira al entregar la tarea, manteniendo Git
+como el único registro histórico de cambios.

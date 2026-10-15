@@ -38,30 +38,18 @@ de esta skill.
 - No preguntar por cada decision menor: si una mejora es coherente con la estructura, la evidencia, las preferencias del usuario y el plan cerrado, aplicarla y explicarla al cerrar el trabajo.
 - Preguntar solo cuando falte una decision autoral que no pueda inferirse o cuando haya opciones con consecuencias narrativas, tecnicas o reglamentarias relevantes.
 
-## Planificacion y ejecucion editorial
+## Planificación y ejecución editorial
 
-Aplicar la [invariante global de separacion](../../../AGENTS.md#invariante-global-separación-de-planificación-e-implementación).
-La orden de implementar cierra el plan presentado, en archivo o chat, sin otra
-confirmacion. Durante la ejecucion no se modifica ninguna parte de ese plan,
-incluidas sus casillas, estados, enlaces y decisiones. No hace falta crear un
-archivo de planificacion para cada retoque.
+Aplicar las directrices de fases de trabajo de [AGENTS.md](../../../AGENTS.md).
+La planificación y los criterios editoriales se acuerdan en el chat o en un
+archivo transitorio `TASK.md` en la raíz cuando la complejidad lo requiera.
+La orden de implementar autoriza la ejecución de lo acordado.
 
-El seguimiento es una actuacion operativa que corresponde a
-`redactar-documentacion-proyecto`. Mantenerlo en
-`plans/ejecucion/<nombre-del-plan>.md`, con la orden
-autorizada, estado, incidencias y verificaciones. Registrar el SHA-256 inicial
-del plan en archivo y compararlo al cerrar; para un acuerdo en chat, identificar
-el mensaje autorizado. Enlazar fuentes y evidencias desde sus registros
-editoriales propietarios. Si un registro editorial actua como plan cerrado,
-conservarlo integro y registrar los avances fuera.
-
-Las ampliaciones, recursos visuales y reubicaciones deben ajustarse al acuerdo.
-Si un hallazgo o una decision autoral pendiente requiere cambiar alcance,
-estrategia, secuencia, dependencias, entregables o aceptacion, registrar su
-descripcion e impacto, conservar el trabajo y detener toda la implementacion.
-No adaptar el plan, la spec ni otros requisitos al resultado. Solo una
-instruccion explicita del usuario reabre la planificacion; se revisa
-incrementalmente el mismo documento y se requiere otra orden para implementar.
+Durante la ejecución, la redacción se ciñe estrictamente a las secciones, figuras,
+tablas o referencias solicitadas. Los avances se comunican directamente en el
+chat y los resultados se integran en los documentos académicos correspondientes
+de `TFG_Memoria/`. Al concluir la tarea, el archivo `TASK.md` se retira del
+repositorio, manteniendo Git como único registro histórico.
 
 ## Preparar el trabajo
 
