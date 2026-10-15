@@ -1,0 +1,127 @@
+{
+  "estado": "hipotesis_de_comparacion_aceptada_por_usuario",
+  "anio": 2025,
+  "municipio_cliente_hipotetico": "Valladolid",
+  "hipotesis": "Entregas de lunes a viernes salvo festivos oficiales de Valladolid 2025. Reparto uniforme de la misma demanda anual entre los días de cada escenario: cliente sin cierre de agosto o con suspensión 1–21 agosto. Se comparan protecciones equivalentes a una y dos reposiciones diarias. No describe el calendario real de HORSE ni adopta una cobertura óptima.",
+  "limite": "Producto final bueno; bastidores preliminares de ambas familias sin apilado. La huella excluye calles, vacíos, preformas, WIP, no conformes y auxiliares. El cálculo de reserva no demuestra capacidad de acumulación previa ni programa expediciones reales.",
+  "redondeo": "Techo de la cantidad total por familia / piezas por bastidor; no suma de techos diarios.",
+  "stock_ciclo_wip_vacios_y_preformas": null,
+  "escenarios": [
+    {
+      "escenario": "ENTREGAS_CONTINUADAS",
+      "jornadas_entrega": 249,
+      "piezas_por_jornada_media_y_familia": 1204.8192771084337,
+      "demanda_anual_por_familia": 300000,
+      "fechas_entrega_durante_cierre": [
+        "2025-08-01",
+        "2025-08-04",
+        "2025-08-05",
+        "2025-08-06",
+        "2025-08-07",
+        "2025-08-08",
+        "2025-08-11",
+        "2025-08-12",
+        "2025-08-13",
+        "2025-08-14",
+        "2025-08-18",
+        "2025-08-19",
+        "2025-08-20",
+        "2025-08-21"
+      ],
+      "reserva_cierre": {
+        "piezas_por_familia": 16867.469879518074,
+        "piezas_enteras_necesarias_por_familia": 16868,
+        "bastidores_por_familia": 1406,
+        "huella_ambas_familias_m2": 3374.4
+      },
+      "proteccion_reposicion": [
+        {
+          "reposiciones_diarias_perdidas": 1,
+          "proteccion_aislada": {
+            "piezas_por_familia": 1204.8192771084337,
+            "piezas_enteras_necesarias_por_familia": 1205,
+            "bastidores_por_familia": 101,
+            "huella_ambas_familias_m2": 242.4
+          },
+          "reserva_mas_proteccion_si_coinciden": {
+            "piezas_por_familia": 18072.289156626506,
+            "piezas_enteras_necesarias_por_familia": 18073,
+            "bastidores_por_familia": 1507,
+            "huella_ambas_familias_m2": 3616.8
+          }
+        },
+        {
+          "reposiciones_diarias_perdidas": 2,
+          "proteccion_aislada": {
+            "piezas_por_familia": 2409.6385542168673,
+            "piezas_enteras_necesarias_por_familia": 2410,
+            "bastidores_por_familia": 201,
+            "huella_ambas_familias_m2": 482.4
+          },
+          "reserva_mas_proteccion_si_coinciden": {
+            "piezas_por_familia": 19277.10843373494,
+            "piezas_enteras_necesarias_por_familia": 19278,
+            "bastidores_por_familia": 1607,
+            "huella_ambas_familias_m2": 3856.8
+          }
+        }
+      ]
+    },
+    {
+      "escenario": "ENTREGAS_INTERRUMPIDAS",
+      "jornadas_entrega": 235,
+      "piezas_por_jornada_media_y_familia": 1276.595744680851,
+      "demanda_anual_por_familia": 300000,
+      "fechas_entrega_durante_cierre": [],
+      "reserva_cierre": {
+        "piezas_por_familia": 0.0,
+        "piezas_enteras_necesarias_por_familia": 0,
+        "bastidores_por_familia": 0,
+        "huella_ambas_familias_m2": 0.0
+      },
+      "proteccion_reposicion": [
+        {
+          "reposiciones_diarias_perdidas": 1,
+          "proteccion_aislada": {
+            "piezas_por_familia": 1276.595744680851,
+            "piezas_enteras_necesarias_por_familia": 1277,
+            "bastidores_por_familia": 107,
+            "huella_ambas_familias_m2": 256.8
+          },
+          "reserva_mas_proteccion_si_coinciden": {
+            "piezas_por_familia": 1276.595744680851,
+            "piezas_enteras_necesarias_por_familia": 1277,
+            "bastidores_por_familia": 107,
+            "huella_ambas_familias_m2": 256.8
+          }
+        },
+        {
+          "reposiciones_diarias_perdidas": 2,
+          "proteccion_aislada": {
+            "piezas_por_familia": 2553.191489361702,
+            "piezas_enteras_necesarias_por_familia": 2554,
+            "bastidores_por_familia": 213,
+            "huella_ambas_familias_m2": 511.2
+          },
+          "reserva_mas_proteccion_si_coinciden": {
+            "piezas_por_familia": 2553.191489361702,
+            "piezas_enteras_necesarias_por_familia": 2554,
+            "bastidores_por_familia": 213,
+            "huella_ambas_familias_m2": 511.2
+          }
+        }
+      ]
+    }
+  ],
+  "trazabilidad": {
+    "sha256_entradas": {
+      "data/emplazamiento/entregas-cliente-2025.json": "7e1b16e4f39f685e52339476eff40b442487263433845152da8113fddc0435ed",
+      "data/emplazamiento/calendario-2025.json": "21691b1d7af256e2e27de47ab8fdf3863526abaa99edd47bbd16dde87daa1981"
+    },
+    "sha256_codigo": "6cb11ff1b5e3a887e3279680e40dfee0fc5f67f729931f68790ca50782898fcd",
+    "fuentes_festivos": [
+      "https://sede.valladolid.es/opencms/system/modules/gsede/elements/contenido/calendario.jsp",
+      "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2024-21316"
+    ]
+  }
+}

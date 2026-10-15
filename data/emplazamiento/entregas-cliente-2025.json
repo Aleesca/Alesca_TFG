@@ -1,0 +1,16 @@
+{
+  "estado": "hipotesis_de_comparacion_aceptada_por_usuario",
+  "calendario_productivo": "data/emplazamiento/calendario-2025.json",
+  "municipio_cliente": "Valladolid",
+  "region_cliente": "Castilla y León",
+  "festivos_locales": ["2025-05-13", "2025-09-08"],
+  "fuente_local": "https://sede.valladolid.es/opencms/system/modules/gsede/elements/contenido/calendario.jsp",
+  "fuente_regional": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2024-21316",
+  "demanda_anual_por_familia": 300000,
+  "familias": ["culata", "ciguenal"],
+  "piezas_por_bastidor": 12,
+  "base_bastidor_mm": [1200, 1000],
+  "contingencias_reposiciones_diarias": [1, 2],
+  "hipotesis": "Entregas de lunes a viernes salvo festivos oficiales de Valladolid 2025. Reparto uniforme de la misma demanda anual entre los días de cada escenario: cliente sin cierre de agosto o con suspensión 1–21 agosto. Se comparan protecciones equivalentes a una y dos reposiciones diarias. No describe el calendario real de HORSE ni adopta una cobertura óptima.",
+  "limite": "Producto final bueno; bastidores preliminares de ambas familias sin apilado. La huella excluye calles, vacíos, preformas, WIP, no conformes y auxiliares. El cálculo de reserva no demuestra capacidad de acumulación previa ni programa expediciones reales."
+}
