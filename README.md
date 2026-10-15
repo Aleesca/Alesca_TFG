@@ -12,8 +12,6 @@ mediante simulación de eventos discretos.
 - [`TFG_Memoria/README.md`](TFG_Memoria/README.md): organización y flujo de
   trabajo de la memoria LaTeX.
 - [`plans/`](plans/): plan intermedio, solo mientras el trabajo no esté en el archivo.
-- [`references/propuestas-pendientes/`](references/propuestas-pendientes/README.md):
-  cinco fuentes de contexto conservadas como propuestas originales.
 - [`.agents/skills/`](.agents/skills/): flujos reutilizables adaptados al
   gobierno, la documentación y las herramientas del TFG.
 
@@ -30,7 +28,6 @@ la memoria, sin crear bitácoras intermedias ni carpetas de seguimiento.
 |---|---|
 | `plans/` | Plan intermedio. Se retira cuando el trabajo ya está en el archivo. |
 | `docs/` | Decisiones metodológicas y notas técnicas del proyecto. |
-| `references/propuestas-pendientes/` | Documentos originales de contexto, sin autoridad normativa. |
 | `specs/` | Contratos concisos de capacidades funcionales vigentes. |
 | `data/` | Entradas, procedencia y estado de datos y supuestos. |
 | `src/` | Lógica comprobable necesaria para reproducir los resultados. |

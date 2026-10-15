@@ -5,8 +5,9 @@ diseño de la planta. El emplazamiento de esta etapa ya tiene cálculo; el resto
 de la cadena sigue abierto.
 
 Los ejemplos numéricos del borrador inicial no se adoptan como parámetros.
-El trabajo de campo de procesos de 2025 no transfiere parámetros, tiempos ni
-costes al caso. Si se cita, se contrasta el PDF original.
+El trabajo de campo de procesos de 2025 no transfiere al caso el apoyo móvil,
+el soporte de rodamiento, sus máquinas, tiempos ni costes, ni continúa su
+modelo de secuenciación. Si se cita, se contrasta el PDF original.
 
 ## Orientación general
 
