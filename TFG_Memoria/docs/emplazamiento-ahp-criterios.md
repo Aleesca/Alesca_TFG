@@ -1,5 +1,23 @@
 # Matriz de criterios e indicadores de emplazamiento
 
+## Ponderación vigente
+
+Las [intenciones de selección](../../docs/intenciones-emplazamiento.md) indican
+utilizar las valoraciones ya aportadas por el autor como base de ponderación.
+Se utiliza ponderación directa, sin solicitar ni fabricar los diecinueve juicios
+pareados de la preparación AHP. La correspondencia se explica en la memoria,
+`sections/emplazamiento/metodo.tex`, y se calcula con
+`scripts/calcular_ponderaciones_emplazamiento.py`. Los repartos iguales de factores
+mixtos son hipótesis analíticas del agente. Las restricciones ambientales se
+mantienen en A-01/A-07 y no forman una ventaja compensatoria. Los pesos globales
+están en `results/emplazamiento/ponderaciones-directas.json`; su suma es uno.
+No se elimina ningún indicador por falta de datos. La comparación con las
+entradas disponibles está en `results/emplazamiento/comparacion-directa.json`:
+pesos calculados, notas y selección todavía inconclusas. El libro conserva
+vacíos los juicios antiguos y la opción AHP sigue disponible para reproducir
+los antecedentes. Las anclas y los estados de revisión no se dan por resueltos
+al calcular los pesos.
+
 ## Estado tras la recogida de datos del 2026-10-13
 
 La campaña de adquisición
@@ -35,11 +53,10 @@ y procedencia. Una capacidad inferior al mínimo supone incumplimiento; una
 capacidad entre extremos conserva inconclusión. Ninguna superficie publicada
 del parque acredita por sí sola encaje del inmueble.
 
-La revisión del usuario de fichas, predimensionado, matriz y escalas seguirá
-precediendo a los 19 juicios. Las valoraciones directas aportadas no los
-reemplazan. Los estados de revisión y cobertura permanecen pendientes.
-
-Se prepara para revisión antes de solicitar juicios pareados. La selección
+La preparación AHP del 2026-10-13 preveía revisar fichas, predimensionado,
+matriz y escalas antes de recoger juicios. La ponderación directa vigente
+reemplaza esa dependencia; revisión y cobertura conservan sus lagunas.
+La selección
 regional recibida comprende Castilla y León, Aragón y Galicia; las fichas de
 parques y los reemplazos investigados están en el
 [informe territorial](emplazamiento-ahp-regiones.md).
@@ -106,11 +123,10 @@ compensa un incumplimiento y un dato desconocido no acredita cumplimiento.
 ## Jerarquía candidata y definiciones
 
 Las seis familias reproducen la agrupación prevista. M y O tienen un solo
-indicador candidato: su peso local sería 1 por estructura, mientras que la
-importancia de cada familia seguirá dependiendo de los juicios del usuario.
-Las cuatro familias restantes requieren una comparación entre sus dos
-indicadores. Si la cobertura obligara a retirar un indicador antes de recoger
-preferencias, se revisará la entrada de criterios y se expondrá el efecto;
+indicador candidato: su peso local es 1 por estructura. En la ponderación
+directa, el peso de familia es la suma de los pesos globales de sus indicadores
+y los pesos locales son sus proporciones. Si fuera necesario revisar la
+jerarquía, se revisará la entrada de criterios y se expondrá el efecto;
 no se atribuirá un valor ficticio al parque para conservar la jerarquía.
 
 | ID | Familia e indicador | Definición, unidad y sentido favorable | Fuente y condición para medir |
@@ -184,10 +200,10 @@ y mantenerse separados de hechos observados en parques.
 La revisión tiene que resolver: escenarios de entrada y red logística;
 indicadores realmente respaldados y diferenciadores; denominadores de cobertura;
 orden de magnitud de las anclas económicas; y suficiencia de alternativas.
-Solo después se recogerán los juicios del usuario. La propuesta completa
-implicaría 15 comparaciones entre familias y cuatro entre parejas de indicadores,
-con intensidad 1–9, dirección y justificación. Todavía no se solicitan esas
-19 respuestas ni se asigna ningún peso.
+La preparación AHP implicaba quince comparaciones entre familias y cuatro
+entre parejas de indicadores. En la aplicación vigente no se solicitan esas
+respuestas: se usan los pesos directos y se mantiene la revisión de datos y
+escalas pendiente donde falta evidencia.
 
 Las anclas numéricas y cualitativas son propuestas explícitas de esta
 matriz. Siguen pendientes de revisión.

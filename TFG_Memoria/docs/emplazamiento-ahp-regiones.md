@@ -1,5 +1,19 @@
 # Regiones españolas para preparar la comparación de emplazamientos
 
+## Espacios de la aplicación vigente
+
+La [identificación de inmuebles](../../data/emplazamiento/identificacion-inmuebles.json)
+recoge las correspondencias catastrales y las capturas que se presentan en la
+memoria. Ircio 14.14 corresponde a 6832414WN0263S, calle República Dominicana 29,
+Miranda de Ebro. ALI-30 de PLAZA, 6922921XM6162D, calle Castillo de Prades PE-8,
+Zaragoza, sustituye a la nave GTI 505503 con dirección incompleta. Para ALI-30
+se utiliza únicamente la superficie catastral de 33.773 m². La unidad consultada
+en PLATEA, 6105007XK5760N, calle París 3, es mayor que el lote LI-1.7 y no se
+trata como el mismo perímetro comercial. Las identidades aún sin correspondencia
+catastral permanecen pendientes. El cálculo actual aplica este registro al libro
+de preparación; los inventarios y anuncios de apartados siguientes conservan
+la condición de antecedentes con sus fechas de consulta.
+
 ## Objeto y condición de la propuesta
 
 **Actualización del 2026-10-13:** las fichas de parques del antecedente se
