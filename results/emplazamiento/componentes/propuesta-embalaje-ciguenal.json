@@ -85,7 +85,7 @@
       "cargas_equivalentes_por_hora_nominal": 4.432624113475177
     },
     {
-      "espacio": "ESP-ARA-02",
+      "espacio": "ESP-ARA-03",
       "municipio_posible": "Zaragoza",
       "municipio_atribuido": true,
       "estado_fuente_local": "provisional",
@@ -99,7 +99,7 @@
     {
       "espacio": "ESP-GAL-01",
       "municipio_posible": "Salvaterra de Miño",
-      "municipio_atribuido": false,
+      "municipio_atribuido": true,
       "estado_fuente_local": "resolucion_laboral_leida",
       "horas_nominales_existentes": 5664,
       "dias_apertura_nominal": 236,
@@ -109,20 +109,8 @@
       "cargas_equivalentes_por_hora_nominal": 4.413841807909605
     },
     {
-      "espacio": "ESP-GAL-01",
-      "municipio_posible": "As Neves",
-      "municipio_atribuido": false,
-      "estado_fuente_local": "resolucion_laboral_leida",
-      "horas_nominales_existentes": 5688,
-      "dias_apertura_nominal": 237,
-      "piezas_buenas_por_jornada_media": 1265.8227848101267,
-      "cargas_equivalentes_por_jornada_media": 105.48523206751055,
-      "masa_neta_por_jornada_media_kg": 35048.78193124746,
-      "cargas_equivalentes_por_hora_nominal": 4.39521800281294
-    },
-    {
-      "espacio": "ESP-GAL-02",
-      "municipio_posible": "Vigo",
+      "espacio": "ESP-GAL-03",
+      "municipio_posible": "Ponte Caldelas",
       "municipio_atribuido": true,
       "estado_fuente_local": "resolucion_laboral_leida",
       "horas_nominales_existentes": 5664,
@@ -137,7 +125,7 @@
   "sha256_entradas": {
     "data/cad/envolventes-productos.json": "10bda3df256de1de47519fb68984c5e944e151815bd5bc273f3d4d7c7ed30f0a",
     "results/emplazamiento/componentes/masa-ciguenal-nominal-revisada.json": "e94ff76ce11aad72adb98836260782fb7957cdf42dfd5ac01078bb875eb4237a",
-    "results/emplazamiento/cadencia-objetivo.json": "5c15219fe1c184d1c395efbb0f7a01c0591e126b67249a9f0c91a34538700893"
+    "results/emplazamiento/cadencia-objetivo.json": "58576eb203aeed69f4787eac5d554df61e3df24654a8f7cf135f5c34a4fdf9eb"
   },
   "sha256_codigo": "5df1b4a0b72d3a8c57717898b1b1ee751b044c35367d09756072c5c598a877e5"
 }

@@ -15,7 +15,8 @@
     "miranda_septiembre": "https://www.mirandadeebro.es/las-piscinas-de-verano-comienzan-a-cerrarse-de-manera-progresiva/",
     "teruel": "https://www.boa.aragon.es/cgi-bin/EBOA/BRSCGI?CMD=VEROBJ&MLKOB=1360631970707",
     "zaragoza_propuesta": "https://www.zaragoza.es/sede/portal/transparencia/servicio/fehaciente/113364",
-    "galicia_locales": "https://www.xunta.gal/dog/Publicados/2024/20241114/AnuncioG0767-071124-0001_es.html"
+    "galicia_locales": "https://www.xunta.gal/dog/Publicados/2024/20241114/AnuncioG0767-071124-0001_es.html",
+    "galicia_locales_correccion": "https://www.xunta.gal/dog/Publicados/2025/20250116/AnuncioG0767-100125-0002_gl.html"
   },
   "regiones": {
     "Castilla y León": ["2025-01-01", "2025-01-06", "2025-04-17", "2025-04-18", "2025-04-23", "2025-05-01", "2025-08-15", "2025-10-13", "2025-11-01", "2025-12-06", "2025-12-08", "2025-12-25"],
@@ -28,16 +29,17 @@
     "Teruel": {"region": "Aragón", "fechas": ["2025-04-22", "2025-07-14"], "fuentes": ["teruel"], "estado": "resolucion_laboral_leida", "limite": "Calendario nominal; cobertura de puestos y calendario empresarial pendientes."},
     "Zaragoza": {"region": "Aragón", "fechas": ["2025-01-29", "2025-03-05"], "fuentes": ["zaragoza_propuesta"], "estado": "provisional", "limite": "Propuesta unánime de Pleno 2024-07-25, acuerdo 25. No se recuperó el acto final de autoridad laboral 2025; el de 2026 no lo sustituye."},
     "Vigo": {"region": "Galicia", "fechas": ["2025-03-04", "2025-03-28"], "fuentes": ["galicia_locales"], "estado": "resolucion_laboral_leida", "limite": "Anexo IV, fila 57. Calendario nominal; cobertura de puestos y calendario empresarial pendientes."},
-    "Salvaterra de Miño": {"region": "Galicia", "fechas": ["2025-05-13", "2025-06-09"], "fuentes": ["galicia_locales"], "estado": "resolucion_laboral_leida", "limite": "Anexo IV, fila 50. No se atribuye LE-3.6 a este municipio sin localización individual."},
+    "Salvaterra de Miño": {"region": "Galicia", "fechas": ["2025-05-13", "2025-06-09"], "fuentes": ["galicia_locales"], "estado": "resolucion_laboral_leida", "limite": "Anexo IV, fila 50. LE-3.6 se atribuye a Salvaterra de Miño tras su identificación catastral; As Neves permanece como referencia municipal no asignada a este espacio."},
+    "Ponte Caldelas": {"region": "Galicia", "fechas": ["2025-04-21", "2025-09-03"], "fuentes": ["galicia_locales", "galicia_locales_correccion"], "estado": "resolucion_laboral_leida", "limite": "Anexo IV, fila 40. La corrección DOG 10 de 16-01-2025 modifica únicamente la fila de Meira; no cambia las fechas de Ponte Caldelas. Calendario nominal; la cobertura de puestos y el calendario empresarial quedan fuera."},
     "As Neves": {"region": "Galicia", "fechas": ["2025-07-29", "2025-08-05"], "fuentes": ["galicia_locales"], "estado": "resolucion_laboral_leida", "limite": "Anexo IV, fila 34. No se atribuye LE-3.6 a este municipio sin localización individual."}
   },
   "espacios": {
     "ESP-CYL-01": ["Magaz de Pisuerga"],
     "ESP-CYL-02": ["Miranda de Ebro"],
     "ESP-ARA-01": ["Teruel"],
-    "ESP-ARA-02": ["Zaragoza"],
-    "ESP-GAL-01": ["Salvaterra de Miño", "As Neves"],
-    "ESP-GAL-02": ["Vigo"]
+    "ESP-ARA-03": ["Zaragoza"],
+    "ESP-GAL-01": ["Salvaterra de Miño"],
+    "ESP-GAL-03": ["Ponte Caldelas"]
   },
-  "limite_comun": "No son horas productivas ni capacidad demostrada. No calcula jornada personal, descansos, relevos, mantenimiento o pérdidas. La incertidumbre municipal PLISAN no autoriza unir los festivos de ambos términos como calendario real."
+  "limite_comun": "No son horas productivas ni capacidad demostrada. No calcula jornada personal, descansos, relevos, mantenimiento o pérdidas. As Neves y Vigo se conservan como referencias municipales sin asignación a un espacio candidato."
 }

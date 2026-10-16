@@ -35,7 +35,7 @@
       "segundos_entre_piezas_buenas_objetivo": 67.68
     },
     {
-      "espacio_id": "ESP-ARA-02",
+      "espacio_id": "ESP-ARA-03",
       "municipio_posible": "Zaragoza",
       "municipio_atribuido": true,
       "estado_fuente_local": "provisional",
@@ -48,7 +48,7 @@
     {
       "espacio_id": "ESP-GAL-01",
       "municipio_posible": "Salvaterra de Miño",
-      "municipio_atribuido": false,
+      "municipio_atribuido": true,
       "estado_fuente_local": "resolucion_laboral_leida",
       "escenario_calendario": "BASE",
       "piezas_buenas_objetivo_anuales_por_familia": 300000,
@@ -57,19 +57,8 @@
       "segundos_entre_piezas_buenas_objetivo": 67.968
     },
     {
-      "espacio_id": "ESP-GAL-01",
-      "municipio_posible": "As Neves",
-      "municipio_atribuido": false,
-      "estado_fuente_local": "resolucion_laboral_leida",
-      "escenario_calendario": "BASE",
-      "piezas_buenas_objetivo_anuales_por_familia": 300000,
-      "dias_apertura_nominal": 237,
-      "horas_nominales": 5688,
-      "segundos_entre_piezas_buenas_objetivo": 68.256
-    },
-    {
-      "espacio_id": "ESP-GAL-02",
-      "municipio_posible": "Vigo",
+      "espacio_id": "ESP-GAL-03",
+      "municipio_posible": "Ponte Caldelas",
       "municipio_atribuido": true,
       "estado_fuente_local": "resolucion_laboral_leida",
       "escenario_calendario": "BASE",
@@ -82,8 +71,8 @@
   "limite": "Objetivo medio por familia sobre la apertura nominal BASE; no es ciclo de equipo ni acredita capacidad o pérdidas. Se conservan las atribuciones municipales y sus fuentes provisionales.",
   "trazabilidad": {
     "entrada": "data/emplazamiento/calendario-2025.json",
-    "sha256_entrada": "21691b1d7af256e2e27de47ab8fdf3863526abaa99edd47bbd16dde87daa1981",
-    "sha256_codigo": "9911fffabfd27469882e0940afe0f3b615961a099474ddf9460afc42d40de9c1",
+    "sha256_entrada": "f119b9ab0687ff26840b4ab76fdd67b5b249959774e11d9167b624c7463d1ce8",
+    "sha256_codigo": "466b9a55ae60099255f7f4396a0cf1ac15c44077412493556544203de46011cf",
     "sha256_calendario": "8ee8fad44d91def72c6c1593655356a0d4a4cab27d86ce5a92d9ec139d1b46ff"
   }
 }

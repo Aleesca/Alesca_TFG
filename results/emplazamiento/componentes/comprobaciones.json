@@ -4,8 +4,8 @@
     "data/emplazamiento/entradas-ahp.xlsx": "79dd2745f8969fbceee33c2fd88c405694787004ed358144acc20bc5e767f843"
   },
   "sha256_envolventes": "10bda3df256de1de47519fb68984c5e944e151815bd5bc273f3d4d7c7ed30f0a",
-  "sha256_cadencia_base": "5c15219fe1c184d1c395efbb0f7a01c0591e126b67249a9f0c91a34538700893",
-  "ramas_calendario_base": 7,
+  "sha256_cadencia_base": "58576eb203aeed69f4787eac5d554df61e3df24654a8f7cf135f5c34a4fdf9eb",
+  "ramas_calendario_base": 6,
   "embalaje_ciguenal": "hipotesis_preliminar_aceptada_por_usuario",
   "embalaje_culata": "hipotesis_preliminar_aceptada_por_usuario",
   "cargas_equivalentes_anuales": 25000.0,
@@ -36,7 +36,7 @@
     }
   },
   "archivos_auxiliares_sha256": {
-    "cribado-equipos-auxiliares.json": "c2655c407db63f169a140092f7dd10749af67ddcce39409ccd0942b8756c9e81",
+    "cribado-equipos-auxiliares.json": "770408c0dd4249ce83d900df47ccf16ed7c63b0c702a2a2d686907f93421fef1",
     "cribar_equipos_auxiliares.py": "7c67a78295119f09ac112113b2bebf867218d977e8815d075251810cfda9e4a8",
     "culata-volumen-fusion.json": "ef21d3b5c76313bae1a861db5ce04bb10b875578731d5e40f7c29959c64cf153",
     "derivar_masa_ciguenal.py": "d010e8156aa66883533813b626bb06c691fde32fbdf718d26f508873511dcbdb",
@@ -52,10 +52,10 @@
     "masa-ciguenal-nominal-revisada.json": "e94ff76ce11aad72adb98836260782fb7957cdf42dfd5ac01078bb875eb4237a",
     "masa-ciguenal-nominal.json": "e07284e2fafb905cf7be47b2f08f88d976b919093ba1e07bc9dae84cb765d805",
     "masa-culata-nominal.json": "c855fb9bce2046f5b5f94c57b3b7c7e61b545015c4af2fa6f7ad24420466d749",
-    "propuesta-embalaje-ciguenal.json": "8a8cd85e7a3c10482a58d4a310c289056602a87511e2d59e11fd0e84c6246846",
-    "propuesta-embalaje-culata.json": "b7b80b601ffb26a14515d9cf3ac872189a9f8480407d1d6153d3b1ba5391d0fa",
-    "propuesta-lavado-lotes.json": "06925b0bb07bbc08ac3cc0088221f02d4937da770b1e16ad2c205ddf39e4e86f",
-    "verificar_continuacion.py": "57bd861575d4a009ce4c1a4532d92af24d90e0dd6522a92ca303c2d28231a175",
+    "propuesta-embalaje-ciguenal.json": "e43b406549ae55dc1ae3b7cf6bba4f6f2a901b890985cff77671fcb0c366473f",
+    "propuesta-embalaje-culata.json": "1b9207783cd43c8883bf8444f628e4adfeb93738ffe178be93c446091e5da590",
+    "propuesta-lavado-lotes.json": "176951d5e66eea11395dee604de4ebc94839bc594704584cf64a57a97353670a",
+    "verificar_continuacion.py": "30cb4f5e2c60a5bd26fd6e2dfe0b6d109537cd2d588a60975f1b89157a891d83",
     "volumen-cad-diagnostico-revisado.json": "df49ab79cb2f4c85c000073b58c08f6b6dc2b1318d7bbf9954012cadbf3a75d7",
     "volumen-cad-diagnostico.json": "a4f672c0b92f05c541edba8f2b84e6c03b0d1ade44af66c886e9f5edd1e2f26c"
   },

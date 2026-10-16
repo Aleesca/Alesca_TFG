@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def calcular(config, calendario):
+    """Calcula reserva y proteccion sin duplicar festivos ni redondeos diarios."""
     """Keep annual demand fixed; count delivery dates and isolate storage blocks.
 
     Quantities are uniform planning averages, not integer shipment schedules.
@@ -100,6 +101,7 @@ def calcular(config, calendario):
 
 
 def main():
+    """Carga las entradas y guarda los escenarios de reserva con su trazabilidad."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("entrada", type=Path)
     parser.add_argument("--salida", type=Path, required=True)

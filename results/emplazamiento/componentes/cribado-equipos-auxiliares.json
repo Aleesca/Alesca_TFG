@@ -32,7 +32,7 @@
       }
     ],
     "salida_buena_requerida_por_familia_h_min_max": [
-      52.742616033755276,
+      52.96610169491525,
       53.191489361702125
     ],
     "una_unidad_a_6_piezas_h_cubriria_objetivo": false
@@ -54,7 +54,7 @@
   "sha256_entradas": {
     "data/cad/envolventes-productos.json": "10bda3df256de1de47519fb68984c5e944e151815bd5bc273f3d4d7c7ed30f0a",
     "results/emplazamiento/componentes/masa-ciguenal-nominal-revisada.json": "e94ff76ce11aad72adb98836260782fb7957cdf42dfd5ac01078bb875eb4237a",
-    "results/emplazamiento/cadencia-objetivo.json": "5c15219fe1c184d1c395efbb0f7a01c0591e126b67249a9f0c91a34538700893"
+    "results/emplazamiento/cadencia-objetivo.json": "58576eb203aeed69f4787eac5d554df61e3df24654a8f7cf135f5c34a4fdf9eb"
   },
   "sha256_codigo": "7c67a78295119f09ac112113b2bebf867218d977e8815d075251810cfda9e4a8"
 }

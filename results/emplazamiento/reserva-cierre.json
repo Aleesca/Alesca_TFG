@@ -116,9 +116,9 @@
   "trazabilidad": {
     "sha256_entradas": {
       "data/emplazamiento/entregas-cliente-2025.json": "7e1b16e4f39f685e52339476eff40b442487263433845152da8113fddc0435ed",
-      "data/emplazamiento/calendario-2025.json": "21691b1d7af256e2e27de47ab8fdf3863526abaa99edd47bbd16dde87daa1981"
+      "data/emplazamiento/calendario-2025.json": "f119b9ab0687ff26840b4ab76fdd67b5b249959774e11d9167b624c7463d1ce8"
     },
-    "sha256_codigo": "6cb11ff1b5e3a887e3279680e40dfee0fc5f67f729931f68790ca50782898fcd",
+    "sha256_codigo": "312fcc6f867061dac20a186e60e36582bf4ec3e5dd3c6a22be653e96220c03b6",
     "fuentes_festivos": [
       "https://sede.valladolid.es/opencms/system/modules/gsede/elements/contenido/calendario.jsp",
       "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2024-21316"

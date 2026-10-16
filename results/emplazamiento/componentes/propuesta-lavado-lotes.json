@@ -78,7 +78,7 @@
       "fraccion_minima_salida_ideal_convertida_en_buenas": 0.5910165484633569
     },
     {
-      "espacio": "ESP-ARA-02",
+      "espacio": "ESP-ARA-03",
       "municipio_posible": "Zaragoza",
       "municipio_atribuido": true,
       "estado_fuente_local": "provisional",
@@ -89,24 +89,15 @@
     {
       "espacio": "ESP-GAL-01",
       "municipio_posible": "Salvaterra de Miño",
-      "municipio_atribuido": false,
+      "municipio_atribuido": true,
       "estado_fuente_local": "resolucion_laboral_leida",
       "horas_nominales_existentes": 5664,
       "salida_buena_objetivo_piezas_h": 52.96610169491525,
       "fraccion_minima_salida_ideal_convertida_en_buenas": 0.588512241054614
     },
     {
-      "espacio": "ESP-GAL-01",
-      "municipio_posible": "As Neves",
-      "municipio_atribuido": false,
-      "estado_fuente_local": "resolucion_laboral_leida",
-      "horas_nominales_existentes": 5688,
-      "salida_buena_objetivo_piezas_h": 52.742616033755276,
-      "fraccion_minima_salida_ideal_convertida_en_buenas": 0.5860290670417253
-    },
-    {
-      "espacio": "ESP-GAL-02",
-      "municipio_posible": "Vigo",
+      "espacio": "ESP-GAL-03",
+      "municipio_posible": "Ponte Caldelas",
       "municipio_atribuido": true,
       "estado_fuente_local": "resolucion_laboral_leida",
       "horas_nominales_existentes": 5664,
@@ -120,7 +111,7 @@
   "sha256_entradas": {
     "data/cad/envolventes-productos.json": "10bda3df256de1de47519fb68984c5e944e151815bd5bc273f3d4d7c7ed30f0a",
     "results/emplazamiento/componentes/masa-ciguenal-nominal-revisada.json": "e94ff76ce11aad72adb98836260782fb7957cdf42dfd5ac01078bb875eb4237a",
-    "results/emplazamiento/cadencia-objetivo.json": "5c15219fe1c184d1c395efbb0f7a01c0591e126b67249a9f0c91a34538700893"
+    "results/emplazamiento/cadencia-objetivo.json": "58576eb203aeed69f4787eac5d554df61e3df24654a8f7cf135f5c34a4fdf9eb"
   },
   "sha256_codigo": "54181e05bca53b978d2444d5e25cfdee6978f96d47b266bdeb91a0f44d2c6019"
 }

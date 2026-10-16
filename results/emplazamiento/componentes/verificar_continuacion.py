@@ -3,6 +3,7 @@ import csv
 import hashlib
 import json
 import subprocess
+import sys
 from pathlib import Path
 
 from openpyxl import load_workbook
@@ -44,12 +45,32 @@ def main():
     previous = json.loads(subprocess.check_output([
         'git', 'cat-file', 'blob', 'd6c66dd4123887ddfcce3794a93b25b20990ec84'
     ], cwd=ROOT))
-    previous_base = [r for r in previous['cadencias'] if r['escenario_calendario'] == 'BASE'
-                     and r['piezas_buenas_objetivo_anuales_por_familia'] == 300000]
-    assert len(cadence['cadencias']) == len(previous_base) == 7
-    for current, original in zip(cadence['cadencias'], previous_base, strict=True):
-        assert all(current[key] == value for key, value in original.items())
-        assert current['dias_apertura_nominal'] * 24 == current['horas_nominales']
+    # La salida vigente debe reproducir exactamente las seis atribuciones y
+    # calendarios configurados; la referencia anterior sirve solo para contrastar
+    # los municipios que siguen presentes y conservan las mismas horas nominales.
+    sys.path.insert(0, str(ROOT / 'scripts'))
+    from calcular_cadencia_objetivo import derivar
+    calendar_config = json.loads((ROOT / trace['entrada']).read_text(encoding='utf-8'))
+    current_base = [r for r in cadence['cadencias']
+                   if r['escenario_calendario'] == 'BASE'
+                   and r['piezas_buenas_objetivo_anuales_por_familia'] == 300000]
+    assert len(current_base) == 6
+    assert len({r['espacio_id'] for r in current_base}) == 6
+    assert cadence['cadencias'] == derivar(calendar_config)['cadencias']
+    assert all(r['dias_apertura_nominal'] * 24 == r['horas_nominales']
+               for r in current_base)
+    previous_base = {(r['municipio_posible'], r['horas_nominales']): r
+                     for r in previous['cadencias']
+                     if r['escenario_calendario'] == 'BASE'
+                     and r['piezas_buenas_objetivo_anuales_por_familia'] == 300000}
+    historical_matches = 0
+    for current in current_base:
+        original = previous_base.get((current['municipio_posible'], current['horas_nominales']))
+        if original:
+            assert current['segundos_entre_piezas_buenas_objetivo'] == original[
+                'segundos_entre_piezas_buenas_objetivo']
+            historical_matches += 1
+    assert historical_matches >= 3
     diagnostics = read('volumen-cad-diagnostico-revisado.json')
     assert sha(HERE / 'diagnosticar_volumen_cad.py') == diagnostics['sha256_codigo']
     for body in diagnostics['resultados']:

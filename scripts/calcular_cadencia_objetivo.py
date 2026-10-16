@@ -9,6 +9,7 @@ from calcular_calendario_emplazamiento import calcular
 
 
 def derivar(configuracion):
+    """Deriva el intervalo objetivo por familia desde la apertura nominal BASE."""
     calendario = calcular(configuracion)
     volumen = 300000
     filas = []
@@ -39,6 +40,7 @@ def derivar(configuracion):
 
 
 def main():
+    """Lee el calendario y guarda las cadencias junto con sus huellas de origen."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("entrada", type=Path)
     parser.add_argument("--salida", type=Path, required=True)
