@@ -1,0 +1,19 @@
+{
+  "espacio_id": "ESP-CYL-01",
+  "referencia_catastral": "9590312UM7499S",
+  "epsg": 25830,
+  "gml": "data/emplazamiento/geometria/magaz-m212.gml",
+  "direcciones_vertices": [[0, 2], [18, 19], [19, 0]],
+  "criterio_direcciones": "Tres direcciones dominantes del anillo GML, con indices desde cero. Cada recta se desplaza hacia fuera hasta contener todos los vertices, incluido el extremo redondeado.",
+  "fuente_almacen": "results/emplazamiento/almacenamiento-preliminar.json",
+  "fuente_teorema": {
+    "autor": "M. T. Bird",
+    "titulo": "Maximum Rectangle Inscribed in a Triangle",
+    "publicacion": "Mathematics Teacher 64(8), 1971, pp. 759-760",
+    "url": "https://pubs.nctm.org/view/journals/mt/64/8/article-p759.xml",
+    "doi": "10.5951/MT.64.8.0759",
+    "alcance": "El registro editorial afirma el maximo sin imponer que un lado del rectangulo coincida con un lado del triangulo. Texto completo de acceso restringido.",
+    "fecha_consulta": "2026-10-16"
+  },
+  "limite": "Cota superior para un unico rectangulo integro dentro de la parcela, en cualquier orientacion y sin descontar retranqueos. No descarta formas adaptadas, bloques separados, otras tecnologias ni el emplazamiento para todo escenario. No comprueba el encaje del resto de la planta."
+}
