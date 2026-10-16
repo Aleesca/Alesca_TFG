@@ -1,0 +1,42 @@
+{
+  "fase": "definicion_del_emplazamiento",
+  "ambito": "Todo el almacenamiento dentro del emplazamiento; decision del usuario del 2026-10-16.",
+  "escenario_referencia": "ENTREGAS_CONTINUADAS",
+  "criterio_referencia": "Hipotesis de diseno propuesta por el agente tras el contraste solicitado con Exa: poder atender el programa del cliente durante el cierre propio, sin presumir un cierre coincidente del cliente. ENTREGAS_INTERRUMPIDAS queda como sensibilidad condicionada a coordinacion. No acredita un contrato ni calendario real de HORSE.",
+  "fuentes_referencia": [
+    "https://cdn.zf-lifetec.com/uploads/Global_Logistics_Directive_2022_20250319_bd52a76bbf.pdf",
+    "https://autoneum.com/content/content-images/Documents/Guidelines-and-Policies/BG-EU/Archive/BGEU-Supplier-Logistics-Manual-SLM-October-2019-EN.pdf"
+  ],
+  "reserva": "results/emplazamiento/reserva-cierre.json",
+  "inmuebles": "data/emplazamiento/identificacion-inmuebles.json",
+  "disposicion": {
+    "tipo": "selectiva, con acceso a cada posicion desde pasillo; dos filas espalda con espalda",
+    "frente_bastidor_m": 1.0,
+    "fondo_bastidor_m": 1.2,
+    "holgura_por_posicion_m": 0.1,
+    "pasillos_m": [3.8, 4.2],
+    "niveles_incluido_suelo": [1, 2, 3],
+    "relacion_maxima_lados": 2.0,
+    "columnas_maximas_exploradas": 300,
+    "estado": "Hipotesis geometrica del agente para comparar; no seleccion de estanteria ni carretilla. Los niveles superiores requieren estanteria y validacion de carga, altura, incendio y manutencion. Un nivel significa suelo, sin apilar."
+  },
+  "fundamento": {
+    "base_bastidor": "1200 x 1000 mm, doce piezas por bastidor y familia, aceptados en el caso.",
+    "ast_referencia_m": 3.749,
+    "ast_calculo": "EFG 320: b12=1000 <= 2*b13=1124 mm; Ast=Wa+x+l6+a=1985+364+1200+200=3749 mm. Calculo con geometria de fabricante y formula Toyota; no fila publicada para este bastidor.",
+    "pasillos": "3,8 a 4,2 m son una propuesta de estudio por encima del Ast calculado, no una prescripcion ni ancho validado. Peatones, protecciones y voladizos pueden exigir mas.",
+    "holgura": "0,10 m adicional por posicion en cada eje es una reserva geometrica propuesta; falta dimensionar estructura, protecciones, apoyos y tolerancias.",
+    "forma": "Se exploran rectangulos con relacion entre lados <=2 para obtener una disposicion compacta. Es una condicion de construccion del escenario, no limite de las parcelas.",
+    "fuente_carretilla": "https://media.prod.shop.jungheinrichcloud.com/PCMSS/en/0381d4f6a0d51ceda344dc78f3457f4dd8532ed9.pdf",
+    "localizador_carretilla": "Tabla VDI 09/2024, pagina PDF 6, filas 1.8, 4.35 y 4.36, columna EFG 320.",
+    "fuente_ast": "https://toyota-forklifts.es/guias/guia-ancho-pasillo/",
+    "consulta": "2026-10-16"
+  },
+  "exclusiones": [
+    "Este calculo cubre solo reserva de cierre y proteccion de producto final, no todo el almacen.",
+    "No incluye stock de ciclo, preformas, WIP, vacios, cuarentena, recepcion, expedicion, peatones segregados ni instalaciones.",
+    "No garantiza acumulacion previa de la reserva ni capacidad productiva.",
+    "No es el minimo de superficie entre todas las tecnologias: almacenamiento en bloque o pasillos estrechos requieren otro estudio.",
+    "La capacidad nominal de una carretilla a 500 mm no valida este conjunto a otro centro de carga ni altura."
+  ]
+}
