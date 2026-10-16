@@ -1,12 +1,12 @@
 """Trasladar las prioridades del autor a los indicadores, sin juicios AHP."""
 
 import argparse
+import copy
 import hashlib
 import json
 import sys
 from decimal import Decimal
 from pathlib import Path
-
 
 # Correspondencia analítica del caso; los repartos iguales son hipótesis de método.
 DESTINOS = {
@@ -55,9 +55,13 @@ def calcular(texto):
                 valor / len(destinos)
             )
         correspondencia.append(
-            {"factor": nombre, "valoracion": float(valor),
-             "peso_original": float(valor / total), "destinos": list(destinos),
-             "reparto": "igual" if destinos else "admisibilidad A-01/A-07"}
+            {
+                "factor": nombre,
+                "valoracion": float(valor),
+                "peso_original": float(valor / total),
+                "destinos": list(destinos),
+                "reparto": "igual" if destinos else "admisibilidad A-01/A-07",
+            }
         )
     masa = sum(acumuladas.values())
     return {
@@ -81,15 +85,92 @@ def calcular(texto):
     }
 
 
+def actualizar_inmuebles(modelo, identificacion):
+    """Aplicar identidades contrastadas sin heredar prestaciones de otro activo."""
+    model = copy.deepcopy(modelo)
+    consulta = identificacion["consulta"]
+    for ficha in identificacion["inmuebles"]:
+        original = ficha.get("sustituye", ficha["id"])
+        filas = [r for r in model["parques"] if r["id"] == original]
+        if len(filas) != 1:
+            raise ValueError(f"Identidad ausente o duplicada: {original}")
+        parque = filas[0]
+        if "sustituye" in ficha:
+            if any(r["id"] == ficha["id"] for r in model["parques"]):
+                raise ValueError("El inmueble de sustitución ya existe")
+            parque.update(
+                id=ficha["id"],
+                espacio_id=ficha["id"],
+                nombre=ficha["inmueble"],
+                tipo_activo=ficha["tipo_activo"],
+                modalidad=ficha["modalidad"],
+                region=ficha["region"],
+                municipio=ficha["municipio"],
+                referencia_fisica=f"{ficha['direccion']}; RC {ficha['referencia_catastral']}",
+                fuente=ficha["fuente_lote"],
+                consulta=consulta,
+                fecha_dato="Catastro consultado " + consulta,
+                laguna=ficha["limite"],
+            )
+            for tabla in ("datos", "costes", "capacidades", "admisibilidad"):
+                for fila in model.get(tabla, []):
+                    if fila["alternativa"] != original:
+                        continue
+                    fila.update(
+                        alternativa=ficha["id"],
+                        condicion="inconcluso",
+                        fuente=ficha["fuente_lote"],
+                        consulta=consulta,
+                        nota="Nuevo inmueble: no se heredan prestaciones del anuncio retirado.",
+                    )
+                    for campo in (
+                        "valor",
+                        "inicial",
+                        "anual",
+                        "encaje_geometrico",
+                        "fuente_geometria",
+                    ):
+                        if campo in fila:
+                            fila[campo] = None
+                    if "estado" in fila:
+                        fila["estado"] = "inconcluso"
+        elif ficha.get("referencia_catastral"):
+            parque.update(
+                referencia_fisica=f"{ficha['direccion']}; RC {ficha['referencia_catastral']}",
+                consulta=consulta,
+            )
+            if ficha.get("municipio"):
+                parque["municipio"] = ficha["municipio"]
+        if ficha.get("superficie_catastral_m2") is not None:
+            for fila in model.get("capacidades", []):
+                if (
+                    fila["alternativa"] == ficha["id"]
+                    and fila["magnitud"] == "superficie_parcela"
+                ):
+                    fila.update(
+                        valor=ficha["superficie_catastral_m2"],
+                        unidad="m2",
+                        fuente=ficha["fuente_catastro"],
+                        consulta=consulta,
+                        condicion="observado",
+                        nota="Superficie catastral; no acredita encaje ni disponibilidad.",
+                    )
+    return model
+
+
 def main():
+    """Guarda los pesos directos y la comparacion solicitada con sus entradas."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("entrada", type=Path)
     parser.add_argument("--salida", required=True, type=Path)
     parser.add_argument("--libro", type=Path)
     parser.add_argument("--comparacion", type=Path)
+    parser.add_argument("--inmuebles", type=Path)
     args = parser.parse_args()
     if bool(args.libro) != bool(args.comparacion):
         parser.error("--libro y --comparacion deben indicarse juntos")
+    if args.inmuebles and not args.libro:
+        parser.error("--inmuebles requiere --libro y --comparacion")
     result = calcular(args.entrada.read_text(encoding="utf-8-sig"))
     result["fuente"] = args.entrada.as_posix()
     result["sha256_fuente"] = hashlib.sha256(args.entrada.read_bytes()).hexdigest()
@@ -103,16 +184,31 @@ def main():
         from emplazamiento_ahp import evaluate, json_default, read_book
 
         model = read_book(args.libro)
+        if args.inmuebles:
+            model = actualizar_inmuebles(
+                model, json.loads(args.inmuebles.read_text(encoding="utf-8"))
+            )
         model["ponderacion_directa"] = result
         evaluation = evaluate(model)
         evaluation["entrada_libro"] = {
             "ruta": args.libro.as_posix(),
             "sha256": hashlib.sha256(args.libro.read_bytes()).hexdigest(),
         }
+        if args.inmuebles:
+            evaluation["identificacion_inmuebles"] = {
+                "ruta": args.inmuebles.as_posix(),
+                "sha256": hashlib.sha256(args.inmuebles.read_bytes()).hexdigest(),
+            }
         args.comparacion.parent.mkdir(parents=True, exist_ok=True)
         args.comparacion.write_text(
-            json.dumps(evaluation, ensure_ascii=False, indent=2,
-                       default=json_default, allow_nan=False) + "\n",
+            json.dumps(
+                evaluation,
+                ensure_ascii=False,
+                indent=2,
+                default=json_default,
+                allow_nan=False,
+            )
+            + "\n",
             encoding="utf-8",
         )
 

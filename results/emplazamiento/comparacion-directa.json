@@ -189,7 +189,7 @@
         "modalidad": "compra"
       },
       {
-        "alternativa": "ESP-ARA-02",
+        "alternativa": "ESP-ARA-03",
         "admisibilidad": "inconcluso",
         "valores": {
           "M-01": null,
@@ -236,8 +236,8 @@
           "P-02: dato o procedencia pendiente",
           "O-01: dato o procedencia pendiente"
         ],
-        "espacio_id": "ESP-ARA-02",
-        "modalidad": "alquiler"
+        "espacio_id": "ESP-ARA-03",
+        "modalidad": "compra"
       },
       {
         "alternativa": "ESP-GAL-01",
@@ -291,7 +291,7 @@
         "modalidad": "compra"
       },
       {
-        "alternativa": "ESP-GAL-02",
+        "alternativa": "ESP-GAL-03",
         "admisibilidad": "inconcluso",
         "valores": {
           "M-01": null,
@@ -338,7 +338,7 @@
           "P-02: dato o procedencia pendiente",
           "O-01: dato o procedencia pendiente"
         ],
-        "espacio_id": "ESP-GAL-02",
+        "espacio_id": "ESP-GAL-03",
         "modalidad": "compra"
       }
     ],
@@ -519,7 +519,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-ARA-02",
+          "alternativa": "ESP-ARA-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -566,8 +566,8 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-ARA-02",
-          "modalidad": "alquiler"
+          "espacio_id": "ESP-ARA-03",
+          "modalidad": "compra"
         },
         {
           "alternativa": "ESP-GAL-01",
@@ -621,7 +621,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-GAL-02",
+          "alternativa": "ESP-GAL-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -668,7 +668,7 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-GAL-02",
+          "espacio_id": "ESP-GAL-03",
           "modalidad": "compra"
         }
       ],
@@ -849,7 +849,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-ARA-02",
+          "alternativa": "ESP-ARA-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -896,8 +896,8 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-ARA-02",
-          "modalidad": "alquiler"
+          "espacio_id": "ESP-ARA-03",
+          "modalidad": "compra"
         },
         {
           "alternativa": "ESP-GAL-01",
@@ -951,7 +951,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-GAL-02",
+          "alternativa": "ESP-GAL-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -998,7 +998,7 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-GAL-02",
+          "espacio_id": "ESP-GAL-03",
           "modalidad": "compra"
         }
       ],
@@ -1179,7 +1179,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-ARA-02",
+          "alternativa": "ESP-ARA-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -1226,8 +1226,8 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-ARA-02",
-          "modalidad": "alquiler"
+          "espacio_id": "ESP-ARA-03",
+          "modalidad": "compra"
         },
         {
           "alternativa": "ESP-GAL-01",
@@ -1281,7 +1281,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-GAL-02",
+          "alternativa": "ESP-GAL-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -1328,7 +1328,7 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-GAL-02",
+          "espacio_id": "ESP-GAL-03",
           "modalidad": "compra"
         }
       ],
@@ -1509,7 +1509,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-ARA-02",
+          "alternativa": "ESP-ARA-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -1556,8 +1556,8 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-ARA-02",
-          "modalidad": "alquiler"
+          "espacio_id": "ESP-ARA-03",
+          "modalidad": "compra"
         },
         {
           "alternativa": "ESP-GAL-01",
@@ -1611,7 +1611,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-GAL-02",
+          "alternativa": "ESP-GAL-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -1658,7 +1658,7 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-GAL-02",
+          "espacio_id": "ESP-GAL-03",
           "modalidad": "compra"
         }
       ],
@@ -1839,7 +1839,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-ARA-02",
+          "alternativa": "ESP-ARA-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -1886,8 +1886,8 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-ARA-02",
-          "modalidad": "alquiler"
+          "espacio_id": "ESP-ARA-03",
+          "modalidad": "compra"
         },
         {
           "alternativa": "ESP-GAL-01",
@@ -1941,7 +1941,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-GAL-02",
+          "alternativa": "ESP-GAL-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -1988,7 +1988,7 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-GAL-02",
+          "espacio_id": "ESP-GAL-03",
           "modalidad": "compra"
         }
       ],
@@ -2169,7 +2169,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-ARA-02",
+          "alternativa": "ESP-ARA-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -2216,8 +2216,8 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-ARA-02",
-          "modalidad": "alquiler"
+          "espacio_id": "ESP-ARA-03",
+          "modalidad": "compra"
         },
         {
           "alternativa": "ESP-GAL-01",
@@ -2271,7 +2271,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-GAL-02",
+          "alternativa": "ESP-GAL-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -2318,7 +2318,7 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-GAL-02",
+          "espacio_id": "ESP-GAL-03",
           "modalidad": "compra"
         }
       ],
@@ -2499,7 +2499,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-ARA-02",
+          "alternativa": "ESP-ARA-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -2546,8 +2546,8 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-ARA-02",
-          "modalidad": "alquiler"
+          "espacio_id": "ESP-ARA-03",
+          "modalidad": "compra"
         },
         {
           "alternativa": "ESP-GAL-01",
@@ -2601,7 +2601,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-GAL-02",
+          "alternativa": "ESP-GAL-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -2648,7 +2648,7 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-GAL-02",
+          "espacio_id": "ESP-GAL-03",
           "modalidad": "compra"
         }
       ],
@@ -2829,7 +2829,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-ARA-02",
+          "alternativa": "ESP-ARA-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -2876,8 +2876,8 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-ARA-02",
-          "modalidad": "alquiler"
+          "espacio_id": "ESP-ARA-03",
+          "modalidad": "compra"
         },
         {
           "alternativa": "ESP-GAL-01",
@@ -2931,7 +2931,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-GAL-02",
+          "alternativa": "ESP-GAL-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -2978,7 +2978,7 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-GAL-02",
+          "espacio_id": "ESP-GAL-03",
           "modalidad": "compra"
         }
       ],
@@ -3159,7 +3159,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-ARA-02",
+          "alternativa": "ESP-ARA-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -3206,8 +3206,8 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-ARA-02",
-          "modalidad": "alquiler"
+          "espacio_id": "ESP-ARA-03",
+          "modalidad": "compra"
         },
         {
           "alternativa": "ESP-GAL-01",
@@ -3261,7 +3261,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-GAL-02",
+          "alternativa": "ESP-GAL-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -3308,7 +3308,7 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-GAL-02",
+          "espacio_id": "ESP-GAL-03",
           "modalidad": "compra"
         }
       ],
@@ -3489,7 +3489,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-ARA-02",
+          "alternativa": "ESP-ARA-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -3536,8 +3536,8 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-ARA-02",
-          "modalidad": "alquiler"
+          "espacio_id": "ESP-ARA-03",
+          "modalidad": "compra"
         },
         {
           "alternativa": "ESP-GAL-01",
@@ -3591,7 +3591,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-GAL-02",
+          "alternativa": "ESP-GAL-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -3638,7 +3638,7 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-GAL-02",
+          "espacio_id": "ESP-GAL-03",
           "modalidad": "compra"
         }
       ],
@@ -3819,7 +3819,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-ARA-02",
+          "alternativa": "ESP-ARA-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -3866,8 +3866,8 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-ARA-02",
-          "modalidad": "alquiler"
+          "espacio_id": "ESP-ARA-03",
+          "modalidad": "compra"
         },
         {
           "alternativa": "ESP-GAL-01",
@@ -3921,7 +3921,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-GAL-02",
+          "alternativa": "ESP-GAL-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -3968,7 +3968,7 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-GAL-02",
+          "espacio_id": "ESP-GAL-03",
           "modalidad": "compra"
         }
       ],
@@ -4149,7 +4149,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-ARA-02",
+          "alternativa": "ESP-ARA-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -4196,8 +4196,8 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-ARA-02",
-          "modalidad": "alquiler"
+          "espacio_id": "ESP-ARA-03",
+          "modalidad": "compra"
         },
         {
           "alternativa": "ESP-GAL-01",
@@ -4251,7 +4251,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-GAL-02",
+          "alternativa": "ESP-GAL-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -4298,7 +4298,7 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-GAL-02",
+          "espacio_id": "ESP-GAL-03",
           "modalidad": "compra"
         }
       ],
@@ -4479,7 +4479,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-ARA-02",
+          "alternativa": "ESP-ARA-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -4526,8 +4526,8 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-ARA-02",
-          "modalidad": "alquiler"
+          "espacio_id": "ESP-ARA-03",
+          "modalidad": "compra"
         },
         {
           "alternativa": "ESP-GAL-01",
@@ -4581,7 +4581,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-GAL-02",
+          "alternativa": "ESP-GAL-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -4628,7 +4628,7 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-GAL-02",
+          "espacio_id": "ESP-GAL-03",
           "modalidad": "compra"
         }
       ],
@@ -4809,7 +4809,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-ARA-02",
+          "alternativa": "ESP-ARA-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -4856,8 +4856,8 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-ARA-02",
-          "modalidad": "alquiler"
+          "espacio_id": "ESP-ARA-03",
+          "modalidad": "compra"
         },
         {
           "alternativa": "ESP-GAL-01",
@@ -4911,7 +4911,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-GAL-02",
+          "alternativa": "ESP-GAL-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -4958,7 +4958,7 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-GAL-02",
+          "espacio_id": "ESP-GAL-03",
           "modalidad": "compra"
         }
       ],
@@ -5139,7 +5139,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-ARA-02",
+          "alternativa": "ESP-ARA-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -5186,8 +5186,8 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-ARA-02",
-          "modalidad": "alquiler"
+          "espacio_id": "ESP-ARA-03",
+          "modalidad": "compra"
         },
         {
           "alternativa": "ESP-GAL-01",
@@ -5241,7 +5241,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-GAL-02",
+          "alternativa": "ESP-GAL-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -5288,7 +5288,7 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-GAL-02",
+          "espacio_id": "ESP-GAL-03",
           "modalidad": "compra"
         }
       ],
@@ -5469,7 +5469,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-ARA-02",
+          "alternativa": "ESP-ARA-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -5516,8 +5516,8 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-ARA-02",
-          "modalidad": "alquiler"
+          "espacio_id": "ESP-ARA-03",
+          "modalidad": "compra"
         },
         {
           "alternativa": "ESP-GAL-01",
@@ -5571,7 +5571,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-GAL-02",
+          "alternativa": "ESP-GAL-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -5618,7 +5618,7 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-GAL-02",
+          "espacio_id": "ESP-GAL-03",
           "modalidad": "compra"
         }
       ],
@@ -5799,7 +5799,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-ARA-02",
+          "alternativa": "ESP-ARA-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -5846,8 +5846,8 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-ARA-02",
-          "modalidad": "alquiler"
+          "espacio_id": "ESP-ARA-03",
+          "modalidad": "compra"
         },
         {
           "alternativa": "ESP-GAL-01",
@@ -5901,7 +5901,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-GAL-02",
+          "alternativa": "ESP-GAL-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -5948,7 +5948,7 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-GAL-02",
+          "espacio_id": "ESP-GAL-03",
           "modalidad": "compra"
         }
       ],
@@ -6129,7 +6129,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-ARA-02",
+          "alternativa": "ESP-ARA-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -6176,8 +6176,8 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-ARA-02",
-          "modalidad": "alquiler"
+          "espacio_id": "ESP-ARA-03",
+          "modalidad": "compra"
         },
         {
           "alternativa": "ESP-GAL-01",
@@ -6231,7 +6231,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-GAL-02",
+          "alternativa": "ESP-GAL-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -6278,7 +6278,7 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-GAL-02",
+          "espacio_id": "ESP-GAL-03",
           "modalidad": "compra"
         }
       ],
@@ -6459,7 +6459,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-ARA-02",
+          "alternativa": "ESP-ARA-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -6506,8 +6506,8 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-ARA-02",
-          "modalidad": "alquiler"
+          "espacio_id": "ESP-ARA-03",
+          "modalidad": "compra"
         },
         {
           "alternativa": "ESP-GAL-01",
@@ -6561,7 +6561,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-GAL-02",
+          "alternativa": "ESP-GAL-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -6608,7 +6608,7 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-GAL-02",
+          "espacio_id": "ESP-GAL-03",
           "modalidad": "compra"
         }
       ],
@@ -6789,7 +6789,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-ARA-02",
+          "alternativa": "ESP-ARA-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -6836,8 +6836,8 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-ARA-02",
-          "modalidad": "alquiler"
+          "espacio_id": "ESP-ARA-03",
+          "modalidad": "compra"
         },
         {
           "alternativa": "ESP-GAL-01",
@@ -6891,7 +6891,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-GAL-02",
+          "alternativa": "ESP-GAL-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -6938,7 +6938,7 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-GAL-02",
+          "espacio_id": "ESP-GAL-03",
           "modalidad": "compra"
         }
       ],
@@ -7119,7 +7119,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-ARA-02",
+          "alternativa": "ESP-ARA-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -7166,8 +7166,8 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-ARA-02",
-          "modalidad": "alquiler"
+          "espacio_id": "ESP-ARA-03",
+          "modalidad": "compra"
         },
         {
           "alternativa": "ESP-GAL-01",
@@ -7221,7 +7221,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-GAL-02",
+          "alternativa": "ESP-GAL-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -7268,7 +7268,7 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-GAL-02",
+          "espacio_id": "ESP-GAL-03",
           "modalidad": "compra"
         }
       ],
@@ -7449,7 +7449,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-ARA-02",
+          "alternativa": "ESP-ARA-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -7496,8 +7496,8 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-ARA-02",
-          "modalidad": "alquiler"
+          "espacio_id": "ESP-ARA-03",
+          "modalidad": "compra"
         },
         {
           "alternativa": "ESP-GAL-01",
@@ -7551,7 +7551,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-GAL-02",
+          "alternativa": "ESP-GAL-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -7598,7 +7598,7 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-GAL-02",
+          "espacio_id": "ESP-GAL-03",
           "modalidad": "compra"
         }
       ],
@@ -7779,7 +7779,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-ARA-02",
+          "alternativa": "ESP-ARA-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -7826,8 +7826,8 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-ARA-02",
-          "modalidad": "alquiler"
+          "espacio_id": "ESP-ARA-03",
+          "modalidad": "compra"
         },
         {
           "alternativa": "ESP-GAL-01",
@@ -7881,7 +7881,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-GAL-02",
+          "alternativa": "ESP-GAL-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -7928,7 +7928,7 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-GAL-02",
+          "espacio_id": "ESP-GAL-03",
           "modalidad": "compra"
         }
       ],
@@ -8109,7 +8109,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-ARA-02",
+          "alternativa": "ESP-ARA-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -8156,8 +8156,8 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-ARA-02",
-          "modalidad": "alquiler"
+          "espacio_id": "ESP-ARA-03",
+          "modalidad": "compra"
         },
         {
           "alternativa": "ESP-GAL-01",
@@ -8211,7 +8211,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-GAL-02",
+          "alternativa": "ESP-GAL-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -8258,7 +8258,7 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-GAL-02",
+          "espacio_id": "ESP-GAL-03",
           "modalidad": "compra"
         }
       ],
@@ -8439,7 +8439,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-ARA-02",
+          "alternativa": "ESP-ARA-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -8486,8 +8486,8 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-ARA-02",
-          "modalidad": "alquiler"
+          "espacio_id": "ESP-ARA-03",
+          "modalidad": "compra"
         },
         {
           "alternativa": "ESP-GAL-01",
@@ -8541,7 +8541,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-GAL-02",
+          "alternativa": "ESP-GAL-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -8588,7 +8588,7 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-GAL-02",
+          "espacio_id": "ESP-GAL-03",
           "modalidad": "compra"
         }
       ],
@@ -8769,7 +8769,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-ARA-02",
+          "alternativa": "ESP-ARA-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -8816,8 +8816,8 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-ARA-02",
-          "modalidad": "alquiler"
+          "espacio_id": "ESP-ARA-03",
+          "modalidad": "compra"
         },
         {
           "alternativa": "ESP-GAL-01",
@@ -8871,7 +8871,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-GAL-02",
+          "alternativa": "ESP-GAL-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -8918,7 +8918,7 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-GAL-02",
+          "espacio_id": "ESP-GAL-03",
           "modalidad": "compra"
         }
       ],
@@ -9099,7 +9099,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-ARA-02",
+          "alternativa": "ESP-ARA-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -9146,8 +9146,8 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-ARA-02",
-          "modalidad": "alquiler"
+          "espacio_id": "ESP-ARA-03",
+          "modalidad": "compra"
         },
         {
           "alternativa": "ESP-GAL-01",
@@ -9201,7 +9201,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-GAL-02",
+          "alternativa": "ESP-GAL-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -9248,7 +9248,7 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-GAL-02",
+          "espacio_id": "ESP-GAL-03",
           "modalidad": "compra"
         }
       ],
@@ -9429,7 +9429,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-ARA-02",
+          "alternativa": "ESP-ARA-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -9476,8 +9476,8 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-ARA-02",
-          "modalidad": "alquiler"
+          "espacio_id": "ESP-ARA-03",
+          "modalidad": "compra"
         },
         {
           "alternativa": "ESP-GAL-01",
@@ -9531,7 +9531,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-GAL-02",
+          "alternativa": "ESP-GAL-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -9578,7 +9578,7 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-GAL-02",
+          "espacio_id": "ESP-GAL-03",
           "modalidad": "compra"
         }
       ],
@@ -9759,7 +9759,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-ARA-02",
+          "alternativa": "ESP-ARA-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -9806,8 +9806,8 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-ARA-02",
-          "modalidad": "alquiler"
+          "espacio_id": "ESP-ARA-03",
+          "modalidad": "compra"
         },
         {
           "alternativa": "ESP-GAL-01",
@@ -9861,7 +9861,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-GAL-02",
+          "alternativa": "ESP-GAL-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -9908,7 +9908,7 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-GAL-02",
+          "espacio_id": "ESP-GAL-03",
           "modalidad": "compra"
         }
       ],
@@ -10089,7 +10089,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-ARA-02",
+          "alternativa": "ESP-ARA-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -10136,8 +10136,8 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-ARA-02",
-          "modalidad": "alquiler"
+          "espacio_id": "ESP-ARA-03",
+          "modalidad": "compra"
         },
         {
           "alternativa": "ESP-GAL-01",
@@ -10191,7 +10191,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-GAL-02",
+          "alternativa": "ESP-GAL-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -10238,7 +10238,7 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-GAL-02",
+          "espacio_id": "ESP-GAL-03",
           "modalidad": "compra"
         }
       ],
@@ -10419,7 +10419,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-ARA-02",
+          "alternativa": "ESP-ARA-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -10466,8 +10466,8 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-ARA-02",
-          "modalidad": "alquiler"
+          "espacio_id": "ESP-ARA-03",
+          "modalidad": "compra"
         },
         {
           "alternativa": "ESP-GAL-01",
@@ -10521,7 +10521,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-GAL-02",
+          "alternativa": "ESP-GAL-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -10568,7 +10568,7 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-GAL-02",
+          "espacio_id": "ESP-GAL-03",
           "modalidad": "compra"
         }
       ],
@@ -10749,7 +10749,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-ARA-02",
+          "alternativa": "ESP-ARA-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -10796,8 +10796,8 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-ARA-02",
-          "modalidad": "alquiler"
+          "espacio_id": "ESP-ARA-03",
+          "modalidad": "compra"
         },
         {
           "alternativa": "ESP-GAL-01",
@@ -10851,7 +10851,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-GAL-02",
+          "alternativa": "ESP-GAL-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -10898,7 +10898,7 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-GAL-02",
+          "espacio_id": "ESP-GAL-03",
           "modalidad": "compra"
         }
       ],
@@ -11079,7 +11079,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-ARA-02",
+          "alternativa": "ESP-ARA-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -11126,8 +11126,8 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-ARA-02",
-          "modalidad": "alquiler"
+          "espacio_id": "ESP-ARA-03",
+          "modalidad": "compra"
         },
         {
           "alternativa": "ESP-GAL-01",
@@ -11181,7 +11181,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-GAL-02",
+          "alternativa": "ESP-GAL-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -11228,7 +11228,7 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-GAL-02",
+          "espacio_id": "ESP-GAL-03",
           "modalidad": "compra"
         }
       ],
@@ -11409,7 +11409,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-ARA-02",
+          "alternativa": "ESP-ARA-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -11456,8 +11456,8 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-ARA-02",
-          "modalidad": "alquiler"
+          "espacio_id": "ESP-ARA-03",
+          "modalidad": "compra"
         },
         {
           "alternativa": "ESP-GAL-01",
@@ -11511,7 +11511,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-GAL-02",
+          "alternativa": "ESP-GAL-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -11558,7 +11558,7 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-GAL-02",
+          "espacio_id": "ESP-GAL-03",
           "modalidad": "compra"
         }
       ],
@@ -11739,7 +11739,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-ARA-02",
+          "alternativa": "ESP-ARA-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -11786,8 +11786,8 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-ARA-02",
-          "modalidad": "alquiler"
+          "espacio_id": "ESP-ARA-03",
+          "modalidad": "compra"
         },
         {
           "alternativa": "ESP-GAL-01",
@@ -11841,7 +11841,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-GAL-02",
+          "alternativa": "ESP-GAL-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -11888,7 +11888,7 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-GAL-02",
+          "espacio_id": "ESP-GAL-03",
           "modalidad": "compra"
         }
       ],
@@ -12069,7 +12069,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-ARA-02",
+          "alternativa": "ESP-ARA-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -12116,8 +12116,8 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-ARA-02",
-          "modalidad": "alquiler"
+          "espacio_id": "ESP-ARA-03",
+          "modalidad": "compra"
         },
         {
           "alternativa": "ESP-GAL-01",
@@ -12171,7 +12171,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-GAL-02",
+          "alternativa": "ESP-GAL-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -12218,7 +12218,7 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-GAL-02",
+          "espacio_id": "ESP-GAL-03",
           "modalidad": "compra"
         }
       ],
@@ -12399,7 +12399,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-ARA-02",
+          "alternativa": "ESP-ARA-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -12446,8 +12446,8 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-ARA-02",
-          "modalidad": "alquiler"
+          "espacio_id": "ESP-ARA-03",
+          "modalidad": "compra"
         },
         {
           "alternativa": "ESP-GAL-01",
@@ -12501,7 +12501,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-GAL-02",
+          "alternativa": "ESP-GAL-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -12548,7 +12548,7 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-GAL-02",
+          "espacio_id": "ESP-GAL-03",
           "modalidad": "compra"
         }
       ],
@@ -12729,7 +12729,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-ARA-02",
+          "alternativa": "ESP-ARA-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -12776,8 +12776,8 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-ARA-02",
-          "modalidad": "alquiler"
+          "espacio_id": "ESP-ARA-03",
+          "modalidad": "compra"
         },
         {
           "alternativa": "ESP-GAL-01",
@@ -12831,7 +12831,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-GAL-02",
+          "alternativa": "ESP-GAL-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -12878,7 +12878,7 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-GAL-02",
+          "espacio_id": "ESP-GAL-03",
           "modalidad": "compra"
         }
       ],
@@ -13059,7 +13059,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-ARA-02",
+          "alternativa": "ESP-ARA-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -13106,8 +13106,8 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-ARA-02",
-          "modalidad": "alquiler"
+          "espacio_id": "ESP-ARA-03",
+          "modalidad": "compra"
         },
         {
           "alternativa": "ESP-GAL-01",
@@ -13161,7 +13161,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-GAL-02",
+          "alternativa": "ESP-GAL-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -13208,7 +13208,7 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-GAL-02",
+          "espacio_id": "ESP-GAL-03",
           "modalidad": "compra"
         }
       ],
@@ -13389,7 +13389,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-ARA-02",
+          "alternativa": "ESP-ARA-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -13436,8 +13436,8 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-ARA-02",
-          "modalidad": "alquiler"
+          "espacio_id": "ESP-ARA-03",
+          "modalidad": "compra"
         },
         {
           "alternativa": "ESP-GAL-01",
@@ -13491,7 +13491,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-GAL-02",
+          "alternativa": "ESP-GAL-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -13538,7 +13538,7 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-GAL-02",
+          "espacio_id": "ESP-GAL-03",
           "modalidad": "compra"
         }
       ],
@@ -13719,7 +13719,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-ARA-02",
+          "alternativa": "ESP-ARA-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -13766,8 +13766,8 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-ARA-02",
-          "modalidad": "alquiler"
+          "espacio_id": "ESP-ARA-03",
+          "modalidad": "compra"
         },
         {
           "alternativa": "ESP-GAL-01",
@@ -13821,7 +13821,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-GAL-02",
+          "alternativa": "ESP-GAL-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -13868,7 +13868,7 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-GAL-02",
+          "espacio_id": "ESP-GAL-03",
           "modalidad": "compra"
         }
       ],
@@ -14049,7 +14049,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-ARA-02",
+          "alternativa": "ESP-ARA-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -14096,8 +14096,8 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-ARA-02",
-          "modalidad": "alquiler"
+          "espacio_id": "ESP-ARA-03",
+          "modalidad": "compra"
         },
         {
           "alternativa": "ESP-GAL-01",
@@ -14151,7 +14151,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-GAL-02",
+          "alternativa": "ESP-GAL-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -14198,7 +14198,7 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-GAL-02",
+          "espacio_id": "ESP-GAL-03",
           "modalidad": "compra"
         }
       ],
@@ -14379,7 +14379,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-ARA-02",
+          "alternativa": "ESP-ARA-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -14426,8 +14426,8 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-ARA-02",
-          "modalidad": "alquiler"
+          "espacio_id": "ESP-ARA-03",
+          "modalidad": "compra"
         },
         {
           "alternativa": "ESP-GAL-01",
@@ -14481,7 +14481,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-GAL-02",
+          "alternativa": "ESP-GAL-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -14528,7 +14528,7 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-GAL-02",
+          "espacio_id": "ESP-GAL-03",
           "modalidad": "compra"
         }
       ],
@@ -14709,7 +14709,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-ARA-02",
+          "alternativa": "ESP-ARA-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -14756,8 +14756,8 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-ARA-02",
-          "modalidad": "alquiler"
+          "espacio_id": "ESP-ARA-03",
+          "modalidad": "compra"
         },
         {
           "alternativa": "ESP-GAL-01",
@@ -14811,7 +14811,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-GAL-02",
+          "alternativa": "ESP-GAL-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -14858,7 +14858,7 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-GAL-02",
+          "espacio_id": "ESP-GAL-03",
           "modalidad": "compra"
         }
       ],
@@ -15039,7 +15039,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-ARA-02",
+          "alternativa": "ESP-ARA-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -15086,8 +15086,8 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-ARA-02",
-          "modalidad": "alquiler"
+          "espacio_id": "ESP-ARA-03",
+          "modalidad": "compra"
         },
         {
           "alternativa": "ESP-GAL-01",
@@ -15141,7 +15141,7 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-GAL-02",
+          "alternativa": "ESP-GAL-03",
           "admisibilidad": "inconcluso",
           "valores": {
             "M-01": null,
@@ -15188,7 +15188,7 @@
             "P-02: dato o procedencia pendiente",
             "O-01: dato o procedencia pendiente"
           ],
-          "espacio_id": "ESP-GAL-02",
+          "espacio_id": "ESP-GAL-03",
           "modalidad": "compra"
         }
       ],
@@ -15427,5 +15427,13 @@
     ],
     "fuente": "data/emplazamiento/mis_valoraciones.md",
     "sha256_fuente": "582c543d607ddd14153d1da8f054902505cbf48857651d30c29c24f31f74fe74"
+  },
+  "entrada_libro": {
+    "ruta": "data/emplazamiento/entradas-ahp.xlsx",
+    "sha256": "79dd2745f8969fbceee33c2fd88c405694787004ed358144acc20bc5e767f843"
+  },
+  "identificacion_inmuebles": {
+    "ruta": "data/emplazamiento/identificacion-inmuebles.json",
+    "sha256": "30941141fd7d262bfd1e42b2ee85c54e0484598df8d885d03b4804e1740bbf77"
   }
 }
