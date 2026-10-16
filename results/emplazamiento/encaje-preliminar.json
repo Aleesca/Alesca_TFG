@@ -1,0 +1,329 @@
+{
+  "condicion": "Pruebas geometricas puntuales, no necesidades reales de edificio ni encaje de planta. Pendientes cadena urbanistica, servidumbres, accesos, incendios, servicios y distribucion completa. No valida A-02 ni I-01.",
+  "orientacion_condicion": "Solo orientacion paralela al frente supuesto; el fallo de 120 x 120 m no descarta otras orientaciones.",
+  "almacen_fila_fuente": {
+    "entregas": "ENTREGAS_CONTINUADAS",
+    "bloque": "reserva_mas_2_reposiciones",
+    "niveles_incluido_suelo": 3,
+    "pasillo_m": 4.2,
+    "lados_m": [
+      82.1,
+      58.6
+    ],
+    "superficie_m2": 4811.06
+  },
+  "configuracion": {
+    "gml": "data/emplazamiento/geometria/reigosa-p08.gml",
+    "registro": "data/emplazamiento/identificacion-inmuebles.json",
+    "fuente_ordenanza": "https://www.xesturgalicia.com/tmpl/poligono/308/Ordenanza.pdf",
+    "localizador": "Articulo 60 y tabla P-8; aplicacion particular y vigencia pendientes",
+    "referencia_catastral": "4747153NG3944N",
+    "epsg": 25829,
+    "frente_vertices_utm": [
+      [
+        534317.07,
+        4694479.25
+      ],
+      [
+        534452.39,
+        4694491.52
+      ]
+    ],
+    "frente_condicion": "Hipotesis de aplicacion: lado norte junto al vial del plano oficial de Xestur; no verificacion juridica del frente.",
+    "retranqueo_frente_m": 10,
+    "retranqueo_otros_m": 5,
+    "ocupacion_maxima": 0.7,
+    "edificabilidad": 0.85,
+    "altura_cornisa_m": 11,
+    "altura_cumbrera_m": 14,
+    "rectangulos_estudio_m": [
+      [
+        100,
+        120
+      ],
+      [
+        120,
+        120
+      ]
+    ],
+    "almacen_estudio_m": [
+      58.6,
+      82.1
+    ],
+    "fuente_almacen": "results/emplazamiento/almacenamiento-preliminar.json",
+    "condicion_almacen": "Reserva y dos reposiciones, tres niveles con pasillo de 4,2 m: hipotesis geometrica sin validacion de estanteria, manutencion o incendio.",
+    "limites": "Pruebas geometricas puntuales, no necesidades reales de edificio ni encaje de planta. Pendientes cadena urbanistica, servidumbres, accesos, incendios, servicios y distribucion completa. No valida A-02 ni I-01."
+  },
+  "epsg": 25829,
+  "origen_utm_m": [
+    534317.07,
+    4694479.25
+  ],
+  "eje_local_x_utm": [
+    0.9959142932729673,
+    0.09030349082181653
+  ],
+  "eje_local_y_utm": [
+    0.09030349082181653,
+    -0.9959142932729673
+  ],
+  "parcela_vertices_utm_m": [
+    [
+      534321.72,
+      4694309.71
+    ],
+    [
+      534317.07,
+      4694479.25
+    ],
+    [
+      534452.39,
+      4694491.52
+    ],
+    [
+      534438.29,
+      4694324.01
+    ],
+    [
+      534401.63,
+      4694314.24
+    ]
+  ],
+  "parcela_local_m": [
+    [
+      -10.679052370191654,
+      169.26722051385954
+    ],
+    [
+      0.0,
+      0.0
+    ],
+    [
+      135.87514599810618,
+      0.0
+    ],
+    [
+      106.70601671543822,
+      165.55232404534667
+    ],
+    [
+      69.31353361873,
+      171.97188071664758
+    ]
+  ],
+  "area_gml_declarada_m2": 21470.0,
+  "area_poligono_m2": 21469.434949978502,
+  "ocupacion_teorica_maxima_m2": 15028.999999999998,
+  "edificabilidad_teorica_m2": 18249.5,
+  "retranqueo_poligono_local_m": [
+    [
+      -5.364817738605473,
+      164.44404494413848
+    ],
+    [
+      4.37904193614853,
+      10.0
+    ],
+    [
+      129.0362012811576,
+      10.0
+    ],
+    [
+      102.39236984543555,
+      161.21974238282084
+    ],
+    [
+      68.9714610777009,
+      166.95745756172366
+    ]
+  ],
+  "pruebas": [
+    {
+      "dimensiones_m": [
+        100,
+        120
+      ],
+      "area_m2": 12000,
+      "region_anclaje_local_m": [
+        [
+          2.41888625993937,
+          41.06924580803741
+        ],
+        [
+          4.37904193614853,
+          10.0
+        ],
+        [
+          7.89306400353539,
+          10.0
+        ]
+      ],
+      "cabe_geometricamente": true,
+      "dentro_ocupacion_teorica": true
+    },
+    {
+      "dimensiones_m": [
+        120,
+        120
+      ],
+      "area_m2": 14400,
+      "region_anclaje_local_m": [],
+      "cabe_geometricamente": false,
+      "dentro_ocupacion_teorica": true
+    }
+  ],
+  "seleccion_anclaje": "Media de vertices de region factible del mayor rectangulo; almacen en esquina local de menor x/y (aproximadamente NO).",
+  "geometrias": {
+    "base": {
+      "vertices_locales_m": [
+        [
+          4.89699739987443,
+          20.356415269345803
+        ],
+        [
+          104.89699739987444,
+          20.356415269345803
+        ],
+        [
+          104.89699739987444,
+          140.3564152693458
+        ],
+        [
+          4.89699739987443,
+          140.3564152693458
+        ]
+      ],
+      "vertices_utm_m": [
+        [
+          534323.7852450641,
+          4694459.418971033
+        ],
+        [
+          534423.3766743913,
+          4694468.449320115
+        ],
+        [
+          534434.21309329,
+          4694348.939604922
+        ],
+        [
+          534334.6216639627,
+          4694339.90925584
+        ]
+      ],
+      "area_m2": 12000.000000000002,
+      "bordes": [
+        {
+          "borde_indice": 0,
+          "exigido_m": 5,
+          "separacion_minima_m": 6.169016460631333,
+          "holgura_m": 1.1690164606313331
+        },
+        {
+          "borde_indice": 1,
+          "exigido_m": 10,
+          "separacion_minima_m": 20.356415269345803,
+          "holgura_m": 10.356415269345803
+        },
+        {
+          "borde_indice": 2,
+          "exigido_m": 5,
+          "separacion_minima_m": 6.153571850356997,
+          "holgura_m": 1.1535718503569967
+        },
+        {
+          "borde_indice": 3,
+          "exigido_m": 5,
+          "separacion_minima_m": 25.138701201185455,
+          "holgura_m": 20.138701201185455
+        },
+        {
+          "borde_indice": 4,
+          "exigido_m": 5,
+          "separacion_minima_m": 29.420640896536725,
+          "holgura_m": 24.420640896536725
+        }
+      ]
+    },
+    "almacen_estudio": {
+      "vertices_locales_m": [
+        [
+          4.89699739987443,
+          20.356415269345803
+        ],
+        [
+          63.49699739987443,
+          20.356415269345803
+        ],
+        [
+          63.49699739987443,
+          102.4564152693458
+        ],
+        [
+          4.89699739987443,
+          102.4564152693458
+        ]
+      ],
+      "vertices_utm_m": [
+        [
+          534323.7852450641,
+          4694459.418971033
+        ],
+        [
+          534382.1458226498,
+          4694464.710755595
+        ],
+        [
+          534389.5597392463,
+          4694382.946192117
+        ],
+        [
+          534331.1991616605,
+          4694377.654407555
+        ]
+      ],
+      "area_m2": 4811.0599999999995,
+      "bordes": [
+        {
+          "borde_indice": 0,
+          "exigido_m": 5,
+          "separacion_minima_m": 6.169016460631333,
+          "holgura_m": 1.1690164606313331
+        },
+        {
+          "borde_indice": 1,
+          "exigido_m": 10,
+          "separacion_minima_m": 20.356415269345803,
+          "holgura_m": 10.356415269345803
+        },
+        {
+          "borde_indice": 2,
+          "exigido_m": 5,
+          "separacion_minima_m": 53.50195694749496,
+          "holgura_m": 48.50195694749496
+        },
+        {
+          "borde_indice": 3,
+          "exigido_m": 5,
+          "separacion_minima_m": 69.49730095747232,
+          "holgura_m": 64.49730095747232
+        },
+        {
+          "borde_indice": 4,
+          "exigido_m": 5,
+          "separacion_minima_m": 67.29899562742001,
+          "holgura_m": 62.29899562742001
+        }
+      ]
+    }
+  },
+  "resto_base_para_estudio_m2": 7188.9400000000005,
+  "resto_condicion": "Diferencia geometrica, no superficie util comprobada ni dimensionado de otras zonas.",
+  "huellas_sha256": {
+    "data/emplazamiento/geometria/reigosa-p08.gml": "6a725bf3a007cc2a976a7b52aa0183e2e46f42f9c561c59c7c6445f3f7d573fb",
+    "data/emplazamiento/identificacion-inmuebles.json": "30941141fd7d262bfd1e42b2ee85c54e0484598df8d885d03b4804e1740bbf77",
+    "results/emplazamiento/almacenamiento-preliminar.json": "9c2bc82bc6a001de02b6e11a2804f237e16444fc1dceaba8ae092b35c16dcb0b",
+    "data/emplazamiento/encaje-preliminar.json": "bb9f57d17733564f52bd4c43f1dc793b763ffed5b38972c2805990a740571dff",
+    "scripts/calcular_encaje_preliminar.py": "8813663ff797757e54dea1dd735bde2b752a77f7ba0ea998a63b06d5aa5ec136"
+  }
+}

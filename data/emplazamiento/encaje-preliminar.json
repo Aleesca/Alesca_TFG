@@ -1,0 +1,21 @@
+{
+  "gml": "data/emplazamiento/geometria/reigosa-p08.gml",
+  "registro": "data/emplazamiento/identificacion-inmuebles.json",
+  "fuente_ordenanza": "https://www.xesturgalicia.com/tmpl/poligono/308/Ordenanza.pdf",
+  "localizador": "Articulo 60 y tabla P-8; aplicacion particular y vigencia pendientes",
+  "referencia_catastral": "4747153NG3944N",
+  "epsg": 25829,
+  "frente_vertices_utm": [[534317.07, 4694479.25], [534452.39, 4694491.52]],
+  "frente_condicion": "Hipotesis de aplicacion: lado norte junto al vial del plano oficial de Xestur; no verificacion juridica del frente.",
+  "retranqueo_frente_m": 10,
+  "retranqueo_otros_m": 5,
+  "ocupacion_maxima": 0.7,
+  "edificabilidad": 0.85,
+  "altura_cornisa_m": 11,
+  "altura_cumbrera_m": 14,
+  "rectangulos_estudio_m": [[100, 120], [120, 120]],
+  "almacen_estudio_m": [58.6, 82.1],
+  "fuente_almacen": "results/emplazamiento/almacenamiento-preliminar.json",
+  "condicion_almacen": "Reserva y dos reposiciones, tres niveles con pasillo de 4,2 m: hipotesis geometrica sin validacion de estanteria, manutencion o incendio.",
+  "limites": "Pruebas geometricas puntuales, no necesidades reales de edificio ni encaje de planta. Pendientes cadena urbanistica, servidumbres, accesos, incendios, servicios y distribucion completa. No valida A-02 ni I-01."
+}

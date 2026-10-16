@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="760" viewBox="0 0 1100 760">
+<rect width="1100" height="760" fill="white"/>
+<g font-family="sans-serif" font-size="14">
+<text x="30" y="28" font-size="20">Reigosa P-08: pruebas geometricas preliminares</text>
+<polygon points="67.96,587.80 100.00,80.00 507.63,80.00 420.12,576.66 307.94,595.92" fill="#eeeeee" stroke="#222" stroke-width="1.5" />
+<polygon points="83.91,573.33 113.14,110.00 487.11,110.00 407.18,563.66 306.91,580.87" fill="none" stroke="#555" stroke-width="1.5" stroke-dasharray="5 4"/>
+<polygon points="114.69,141.07 414.69,141.07 414.69,501.07 114.69,501.07" fill="#b9dcec" stroke="#333" stroke-width="1.5" />
+<polygon points="114.69,141.07 290.49,141.07 290.49,387.37 114.69,387.37" fill="#a7d4ac" stroke="#333" stroke-width="1.5" />
+<text x="610" y="100">EPSG:25829 | cotas en metros</text>
+<text x="610" y="128">Gris: parcela catastral, 21.470 m2</text>
+<text x="610" y="156">Discontinuo: retranqueos 10 m norte / 5 m resto</text>
+<text x="610" y="184">Azul: base de estudio 100 x 120 m</text>
+<text x="610" y="212">120 x 120 m: NO encaja; sin franja propuesta</text>
+<text x="610" y="240">Verde: almacen de estudio 58,6 x 82,1 m</text>
+<text x="610" y="268">Almacen: 4.811,06 m2; tres niveles NO validados</text>
+<text x="610" y="296">Resto base: 7.188,94 m2 para estudiar otras zonas</text>
+<text x="610" y="324">Frente norte: hipotesis segun plano Xestur</text>
+<text x="610" y="352">No acredita encaje de planta ni A-02 / I-01</text>
+<text x="610" y="380">Pendientes: urbanismo, servidumbres, accesos,</text>
+<text x="610" y="408">incendios, acometidas y distribucion completa.</text>
+<text x="610" y="436">Fuentes: GML Catastro y ordenanza Xestur art.60.</text>
+<text x="610" y="464">Solo orientacion paralela al frente supuesto.</text>
+<text x="610" y="492">El fallo de 120 x 120 no excluye otros giros.</text>
+<path d="M 100 80 H 190 M 100 80 V 170" fill="none" stroke="#111"/>
+<text x="195" y="85">+x local (frente)</text>
+<text x="20" y="185">+y interior</text>
+<path d="M 100 680 V 670 H 250 V 680" fill="none" stroke="#111" stroke-width="2"/>
+<text x="145" y="700">50 m</text>
+</g></svg>
