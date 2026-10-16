@@ -1,0 +1,130 @@
+{
+  "estado": "evidencia_parcial_sin_puntuaciones",
+  "fecha_consulta_fuentes": "2026-10-16",
+  "criterios": "data/emplazamiento/criterios-usuario.json",
+  "alcance": "Oferta y capacidades publicadas; no acredita relaciones comerciales del caso.",
+  "vinculacion_inmuebles": "Accesibilidad indicativa en la matriz de carreteras de results/emplazamiento/indicadores-emplazamiento.json: ambito comun de 90 minutos, perfil driving, con precision espacial declarada por nodo. No equivale a respuesta urgente o contratos; la busqueda parcial no permite interpretar ausencia como inexistencia.",
+  "entidades": [
+    {
+      "nombre": "Vallcal",
+      "direccion_publicada": "Calle Merindad de Sotoscueva 10, 09001 Burgos",
+      "actividad_publicada": [
+        "Herramientas y utillajes",
+        "Abrasivos",
+        "Metrologia y consumibles",
+        "Mantenimiento y reparacion de maquinas"
+      ],
+      "fuente": "https://www.vallcal.com/",
+      "rol_candidato": "Oferta para Acceso a distribuidores",
+      "limitaciones": "Oferta localizada en Burgos; sin cercania medida ni servicio confirmado a Magaz o Ircio. No demuestra stock, compatibilidad ni respuesta urgente para esta planta.",
+      "id_ruta": "ECO-VALLCAL",
+      "categorias_oferta_de_estudio": {
+        "corte_utillajes": "Herramientas y utillajes publicados",
+        "fluidos_consumibles": "Abrasivos y consumibles publicados; no se atribuye oferta de fluidos especificos",
+        "metrologia_herramientas_especializadas": "Metrologia publicada, distinta de las herramientas de corte ya contadas"
+      }
+    },
+    {
+      "nombre": "Ztooling",
+      "direccion_publicada": "Calle Antonio Ubieto 8, 50015 Zaragoza",
+      "actividad_publicada": [
+        "Herramientas de corte y taller",
+        "Tornilleria",
+        "Abrasivos",
+        "EPI"
+      ],
+      "fuente": "https://ztooling.es/",
+      "rol_candidato": "Oferta para Acceso a distribuidores",
+      "limitaciones": "Sin stock especifico ni compatibilidad acreditada. La direccion no demuestra proximidad medida, servicio o respuesta urgente a ALI-30 ni a los otros espacios.",
+      "id_ruta": "ECO-ZTOOLING",
+      "categorias_oferta_de_estudio": {
+        "corte_utillajes": "Herramientas de corte y equipamiento de taller publicados",
+        "fluidos_consumibles": "Abrasivos publicados; no se atribuye oferta de fluidos especificos"
+      }
+    },
+    {
+      "nombre": "Torres y Saez",
+      "ubicaciones_publicadas": [
+        {
+          "tipo": "Tienda de suministros industriales",
+          "direccion": "Avenida de Madrid s/n, 36214 Vigo"
+        },
+        {
+          "tipo": "Almacen de productos siderurgicos",
+          "direccion": "Poligono Industrial da Granxa, parcela 10, 36400 O Porrino"
+        }
+      ],
+      "actividad_publicada": [
+        "Suministros industriales: herramientas, abrasivos y neumatica",
+        "Productos siderurgicos en almacen diferenciado"
+      ],
+      "fuente": "https://torresysaez.com/suministros-industriales/",
+      "rol_candidato": "Oferta para Acceso a distribuidores",
+      "limitaciones": "No confundir actividades y sucursales. El catalogo no acredita preformas AlSi7MgCu0.5 o 42CrMo4, especificaciones del caso, stock o servicio a cada parcela."
+    },
+    {
+      "nombre": "Sanvicor",
+      "direccion_publicada": "Plaza Eugenio Fadrique 11, 36208 Vigo",
+      "actividad_publicada": [
+        "Herramientas de torneado, fresado, roscado y taladrado",
+        "Fluidos y utillajes",
+        "Metrologia y componentes de maquinas",
+        "Asesoria de mecanizado"
+      ],
+      "ambito_suministro_declarado": "Galicia, entre otros ambitos publicados",
+      "fuente": "https://www.sanvicor.es/",
+      "rol_candidato": "Oferta para Acceso a distribuidores",
+      "limitaciones": "El ambito declarado no acredita disponibilidad, compatibilidad, plazo ni respuesta urgente para esta planta. Proximidad y rutas a cada parcela pendientes.",
+      "id_ruta": "ECO-SANVICOR",
+      "categorias_oferta_de_estudio": {
+        "corte_utillajes": "Herramientas de mecanizado y utillajes publicados",
+        "repuestos_maquinaria": "Componentes de maquina, unidades de mecanizado y guias lineales publicados",
+        "fluidos_consumibles": "Fluidos de corte y protectores publicados",
+        "metrologia_herramientas_especializadas": "Instrumentacion de metrologia publicada, sin repetir el corte"
+      }
+    },
+    {
+      "nombre": "Vibral",
+      "localizacion_publicada": "Camino del Fragosino 2, Sardoma, 36214 Vigo, segun el apartado Contactanos del original; geocodificacion a nivel de nucleo Fragosino, no portal.",
+      "actividad_publicada": [
+        "Rectificado de ciguenales",
+        "Rectificado de superficies de culatas",
+        "Mecanizados de precision",
+        "Metrologia"
+      ],
+      "fuente": "https://vibral.net/",
+      "rol_candidato": "Capacidades afines para Competencia",
+      "limitaciones": "Pertinencia funcional preliminar; no acredita compatibilidad con nuestras piezas, capacidad sobrante, compra, acuerdo de cooperacion ni subcontratacion. No se atribuye cercania a una parcela sin contraste. La oferta publicada no acredita ejecucion interna de todos los tratamientos. El punto geocodificado corresponde al nucleo, no a la puerta del taller.",
+      "id_ruta": "ECO-VIBRAL",
+      "capacidades_afines_de_estudio": {
+        "mecanizado_precision": "Mecanizados de precision publicados",
+        "rectificado_acabado": "Rectificado de ciguenales y superficies de culatas publicado",
+        "tratamientos": "Tratamientos y recuperacion superficial publicados; no acredita que todas las tecnicas se ejecuten internamente",
+        "metrologia_ensayo": "Metrologia dimensional, dureza, rugosidad y ensayos no destructivos publicados"
+      }
+    },
+    {
+      "nombre": "HORSE Powertrain, Valladolid",
+      "localizacion_publicada": "Valladolid; sin direccion postal incorporada a esta evidencia",
+      "actividad_publicada": [
+        "Fundicion de culatas e internalizacion de componentes descritas en comunicado de 24-02-2026",
+        "Fabricacion en Valladolid de motores de combustion para aplicaciones hibridas, segun comunicado corporativo de 2024; la fuente de 2026 confirma actividad de culatas."
+      ],
+      "fecha_publicacion": "2026-02-24",
+      "fuente": "https://news.cision.com/horse-powertrain/r/horse-powertrain-invests--45-million-in-spain-s-first-tilting-gravity-die-casting-plant-in-valladoli,c4312033",
+      "rol_candidato": "Usuario industrial potencial de las familias de piezas para prospeccion comercial, no comprador real o demanda externa acreditados.",
+      "limitaciones": "No acredita comprador de nuestras piezas, demanda externa ni contrato; la internalizacion no demuestra una oportunidad de venta. La evidencia de 2026 no es un hecho acreditado del calendario productivo de 2025. No trasladar cifras de su fundicion a la capacidad de nuestra planta. Identificar un usuario industrial potencial no demuestra compatibilidad de nuestro cuerpo generico, compra externa ni oportunidad comercial efectiva.",
+      "id_ruta": "DST-ES",
+      "fuente_actividad_motores": "https://news.cision.com/horse-powertrain/r/horse-starts-plug-in-hybrid-engine-production-at-valladolid-facility,c4257141",
+      "fecha_fuente_actividad_motores": "2024-09-19"
+    }
+  ],
+  "cooperacion_internacional": {
+    "fuente": "https://rea.ec.europa.eu/horizon-europe-who-should-apply_en",
+    "regla_publicada": "En la mayoria de convocatorias, al menos tres organizaciones de tres paises distintos de la UE o asociados, con al menos una de la UE; existen excepciones segun convocatoria.",
+    "interpretacion": "Un ecosistema afin puede facilitar contactos con posibles socios; su vecindad no otorga elegibilidad automatica ni mas financiacion.",
+    "limitaciones": "No acredita consorcio, convocatoria aplicable, elegibilidad ni concesion para este caso. El acceso a subvenciones se evalua en su criterio propio."
+  },
+  "regla_no_duplicidad": "Competencia examina potencial de cooperacion y capacidades afines; disponibilidad de talento y acceso a ayudas se evalúan en sus propios criterios. Acceso a distribuidores examina oferta y servicio; no vuelve a sumar tiempos o distancias de Integracion Logistica.",
+  "fuente_rutas": "data/emplazamiento/red-logistica.json"
+}

@@ -1,0 +1,795 @@
+{
+  "fecha_consulta": "2026-10-16",
+  "estado": "evidencia_inicial_parcial_sin_modificar_matriz",
+  "consulta_exa": {
+    "workstreams": 7,
+    "sources_reviewed": 28,
+    "limite": "Las búsquedas regionales hallaron los registros públicos oficiales, pero no permitieron en esta pasada validar empresas, centros autorizados y códigos LER concretos con cobertura por carretera de 90 minutos. No encontrar un registro en este barrido no acredita inexistencia de gestores."
+  },
+  "criterios": {
+    "residuos": "data/emplazamiento/criterios-usuario.json#Gestión de residuos",
+    "seguridad": "data/emplazamiento/criterios-usuario.json#Seguridad"
+  },
+  "clasificacion_preliminar_residuos": {
+    "estado": "codigos_candidatos_no_asignados",
+    "principio": "La Lista Europea de Residuos organiza la clasificación por origen; los códigos con asterisco son peligrosos y las entradas espejo requieren comprobar composición/características. No se asigna código definitivo ni se presupone que cada corriente exista.",
+    "corrientes": [
+      {
+        "familia_rubrica": "virutas y recortes de mecanizado",
+        "estado": "plausible_por_procesos_de_mecanizado_de_aluminio_y_acero_del_caso",
+        "codigos_candidatos": [
+          {
+            "ler": "12 01 01",
+            "descripcion": "Limaduras y virutas de metales férreos",
+            "condicion": "Si el residuo son virutas/limaduras de acero sin contaminación que exija otra clasificación."
+          },
+          {
+            "ler": "12 01 03",
+            "descripcion": "Limaduras y virutas de metales no férreos",
+            "condicion": "Si el residuo son virutas/limaduras de aluminio sin contaminación que exija otra clasificación."
+          }
+        ]
+      },
+      {
+        "familia_rubrica": "fluidos y emulsiones agotados de mecanizado",
+        "estado": "plausible_si_se_usan_fluidos_y_se_retiren_como_residuo",
+        "codigos_candidatos": [
+          {
+            "ler": "12 01 09*",
+            "descripcion": "Emulsiones y soluciones de mecanizado que no contienen halógenos",
+            "condicion": "La formulación real y composición del residuo deben confirmarse."
+          },
+          {
+            "ler": "12 01 10*",
+            "descripcion": "Aceites de mecanizado sintéticos",
+            "condicion": "Solo si el residuo corresponde a aceite sintético de mecanizado."
+          }
+        ],
+        "no_duplicidad": "Un baño agotado retirado íntegramente se contabiliza como fluido agotado; no se añade otra vez como residuo de depuración si no se trata en una instalación propia."
+      },
+      {
+        "familia_rubrica": "absorbentes y envases contaminados",
+        "estado": "condicional_a_la_generacion_y_composicion",
+        "codigos_candidatos": [
+          {
+            "ler": "15 01 10*",
+            "descripcion": "Envases que contienen restos de sustancias peligrosas o están contaminados por ellas",
+            "condicion": "La contaminación y peligrosidad deben comprobarse."
+          },
+          {
+            "ler": "15 02 02*",
+            "descripcion": "Absorbentes, materiales de filtración, trapos de limpieza y ropas de protección contaminados por sustancias peligrosas",
+            "condicion": "Si la contaminación confiere peligrosidad; el código espejo no peligroso requiere clasificación."
+          }
+        ]
+      },
+      {
+        "familia_rubrica": "finos, lodos o filtrados de rectificado / tratamiento de efluentes",
+        "estado": "condicional; no_se_confirma_sistema_propio_depuracion",
+        "codigos_candidatos": [
+          {
+            "ler": "12 01 18*",
+            "descripcion": "Lodos metálicos de rectificado, bruñido y lapeado que contienen aceite",
+            "condicion": "Solo si el residuo real es lodo metálico aceitoso de esas operaciones."
+          },
+          {
+            "ler": "12 01 14*",
+            "descripcion": "Lodos de mecanizado que contienen sustancias peligrosas",
+            "condicion": "La composición y procedencia deben confirmar la entrada."
+          },
+          {
+            "ler": "12 01 15",
+            "descripcion": "Lodos de mecanizado distintos de los especificados en 12 01 14",
+            "condicion": "Entrada alternativa según clasificación y composición."
+          },
+          {
+            "ler": "19 08 13*",
+            "descripcion": "Lodos de otros tratamientos de aguas residuales industriales que contienen sustancias peligrosas",
+            "condicion": "Solo si la planta define tratamiento propio de aguas residuales industriales y el lodo cumple la descripción."
+          },
+          {
+            "ler": "19 08 14",
+            "descripcion": "Lodos de otros tratamientos de aguas residuales industriales distintos de 19 08 13",
+            "condicion": "Solo si se define tratamiento propio y la composición permite esta entrada."
+          }
+        ],
+        "exclusiones": "No se presupone que se genere lodo de una depuradora propia; una EDAR municipal/parque no se atribuye como residuo de planta. No se añaden fundición, pintura ni montaje, fuera del caso."
+      }
+    ],
+    "fuentes_legales": [
+      {
+        "url": "https://www.boe.es/doue/2014/370/L00044-00086.pdf",
+        "localizador": "Decisión 2014/955/UE, anexo: Lista de residuos, reglas de evaluación/clasificación y códigos de los capítulos 12, 15 y 19; aplicable desde 01-06-2015.",
+        "fecha_consulta": "2026-10-16",
+        "ámbito": "Lista Europea de Residuos de la UE publicada en el BOE/DOUE."
+      },
+      {
+        "url": "https://www.miteco.gob.es/content/dam/miteco/es/calidad-y-evaluacion-ambiental/temas/prevencion-y-gestion-residuos/guiatecnicaclasificacionderesiduosnov_21_tcm30-509157.pdf",
+        "localizador": "Guía Técnica de clasificación de residuos, secuencia de selección por origen y evaluación de códigos espejo/peligrosidad.",
+        "fecha_consulta": "2026-10-16",
+        "ámbito": "Guía técnica ministerial; orienta clasificación, no clasifica los residuos futuros del caso."
+      }
+    ]
+  },
+  "registros_oficiales_gestores": [
+    {
+      "territorio": "Castilla y León",
+      "municipios_candidatos": [
+        "Magaz de Pisuerga",
+        "Miranda de Ebro"
+      ],
+      "registro": "GASER, Registro de producción y gestión de residuos de Castilla y León",
+      "url": "https://servicios.jcyl.es/gaser/verFrmBuscadorGestores.action",
+      "fuente_informativa": "https://www.tramitacastillayleon.jcyl.es/web/jcyl/AdministracionElectronica/es/Plantilla100Detalle/1251181050732/Servicio/1284135754321/Tramite",
+      "hecho_publicado": "El buscador permite filtrar instalaciones y operadores inscritos por actividad, provincia, residuos autorizados y operación de tratamiento; informa centro/dirección y coordenadas para instalaciones autorizadas.",
+      "resultado_de_este_bloque": "Se verificaron dos fichas individuales GASER (Venta de Baños y Villalonquéjar) con códigos/operaciones pertinentes; rutas y cobertura desde las parcelas siguen pendientes.",
+      "fecha_consulta": "2026-10-16"
+    },
+    {
+      "territorio": "Aragón",
+      "municipios_candidatos": [
+        "Teruel",
+        "Zaragoza"
+      ],
+      "registro": "Plataforma Documental de Residuos / Registro de Productores y Gestores de Residuos de Aragón",
+      "url": "https://aplicaciones2.aragon.es/pdr/pdr_pub/residuos/informacionAmbiental/busquedaAvanzadaEmpresa",
+      "fuente_informativa": "https://www.aragon.es/residuos/gestion-y-tipologia/aplicaciones",
+      "hecho_publicado": "El Gobierno de Aragón informa que en el registro pueden consultarse empresas y centros gestores inscritos.",
+      "resultado_de_este_bloque": "Se verificó ficha PDR individual de SAFETY KLEEN Cadrete con LER y operaciones R13/D15 pertinentes; rutas a Teruel/Zaragoza y cobertura siguen pendientes.",
+      "fecha_consulta": "2026-10-16"
+    },
+    {
+      "territorio": "Galicia",
+      "municipios_candidatos": [
+        "Salvaterra de Miño",
+        "Ponte Caldelas"
+      ],
+      "registro": "SIRGA, buscador de gestores y transportistas",
+      "url": "https://sirga.xunta.gal/xestores",
+      "fuente_lista_ler": "https://sirga.xunta.gal/ler",
+      "hecho_publicado": "La Xunta publica buscador de gestores/transportistas con filtros de operación, categoría, grupo y subgrupo de residuos, además de una lista LER.",
+      "resultado_de_este_bloque": "Se verificó una ficha individual con centro, operación R13 y LER 12 01 01/12 01 03; queda pendiente su proximidad por carretera a las parcelas y la aceptación del residuo del proyecto.",
+      "fecha_consulta": "2026-10-16"
+    }
+  ],
+  "gestion_residuos_por_inmueble": [
+    {
+      "inmueble_id": "ESP-CYL-01",
+      "municipio": "Magaz de Pisuerga",
+      "familias_confirmadas": [],
+      "familias_pendientes": [
+        "virutas/recortes",
+        "fluidos/emulsiones",
+        "absorbentes/envases",
+        "tratamiento/depuración (condicional)"
+      ],
+      "cobertura_minima_documentada": 0,
+      "cobertura_maxima_posible": 4,
+      "intervalo_nota_0_100": [
+        0,
+        100
+      ],
+      "radio_90_min_ruta_verificado": false
+    },
+    {
+      "inmueble_id": "ESP-CYL-02",
+      "municipio": "Miranda de Ebro",
+      "familias_confirmadas": [],
+      "familias_pendientes": [
+        "virutas/recortes",
+        "fluidos/emulsiones",
+        "absorbentes/envases",
+        "tratamiento/depuración (condicional)"
+      ],
+      "cobertura_minima_documentada": 0,
+      "cobertura_maxima_posible": 4,
+      "intervalo_nota_0_100": [
+        0,
+        100
+      ],
+      "radio_90_min_ruta_verificado": false
+    },
+    {
+      "inmueble_id": "ESP-ARA-01",
+      "municipio": "Teruel",
+      "familias_confirmadas": [],
+      "familias_pendientes": [
+        "virutas/recortes",
+        "fluidos/emulsiones",
+        "absorbentes/envases",
+        "tratamiento/depuración (condicional)"
+      ],
+      "cobertura_minima_documentada": 0,
+      "cobertura_maxima_posible": 4,
+      "intervalo_nota_0_100": [
+        0,
+        100
+      ],
+      "radio_90_min_ruta_verificado": false
+    },
+    {
+      "inmueble_id": "ESP-ARA-03",
+      "municipio": "Zaragoza",
+      "familias_confirmadas": [],
+      "familias_pendientes": [
+        "virutas/recortes",
+        "fluidos/emulsiones",
+        "absorbentes/envases",
+        "tratamiento/depuración (condicional)"
+      ],
+      "cobertura_minima_documentada": 0,
+      "cobertura_maxima_posible": 4,
+      "intervalo_nota_0_100": [
+        0,
+        100
+      ],
+      "radio_90_min_ruta_verificado": false
+    },
+    {
+      "inmueble_id": "ESP-GAL-01",
+      "municipio": "Salvaterra de Miño",
+      "familias_confirmadas": [],
+      "familias_pendientes": [
+        "virutas/recortes",
+        "fluidos/emulsiones",
+        "absorbentes/envases",
+        "tratamiento/depuración (condicional)"
+      ],
+      "cobertura_minima_documentada": 0,
+      "cobertura_maxima_posible": 4,
+      "intervalo_nota_0_100": [
+        0,
+        100
+      ],
+      "radio_90_min_ruta_verificado": false
+    },
+    {
+      "inmueble_id": "ESP-GAL-03",
+      "municipio": "Ponte Caldelas",
+      "familias_confirmadas": [],
+      "familias_pendientes": [
+        "virutas/recortes",
+        "fluidos/emulsiones",
+        "absorbentes/envases",
+        "tratamiento/depuración (condicional)"
+      ],
+      "cobertura_minima_documentada": 0,
+      "cobertura_maxima_posible": 4,
+      "intervalo_nota_0_100": [
+        0,
+        100
+      ],
+      "radio_90_min_ruta_verificado": false
+    }
+  ],
+  "seguridad_por_inmueble": [
+    {
+      "inmueble_id": "ESP-CYL-01",
+      "municipio": "Magaz de Pisuerga",
+      "medidas_publicadas_atribuibles": [],
+      "medidas_desconocidas": [
+        "iluminación de viales",
+        "control de acceso",
+        "videovigilancia",
+        "vigilancia presencial organizada"
+      ],
+      "intervalo_nota_0_100": [
+        0,
+        100
+      ],
+      "nota_metodologica": "No hallar una medida en la ficha disponible no acredita su inexistencia."
+    },
+    {
+      "inmueble_id": "ESP-CYL-02",
+      "municipio": "Miranda de Ebro",
+      "medidas_publicadas_atribuibles": [],
+      "medidas_desconocidas": [
+        "iluminación de viales",
+        "control de acceso",
+        "videovigilancia",
+        "vigilancia presencial organizada"
+      ],
+      "intervalo_nota_0_100": [
+        0,
+        100
+      ],
+      "nota_metodologica": "No hallar una medida en la ficha disponible no acredita su inexistencia."
+    },
+    {
+      "inmueble_id": "ESP-ARA-01",
+      "municipio": "Teruel",
+      "medidas_publicadas_atribuibles": [
+        "iluminación pública de la plataforma: la ficha oficial publica 18 centros de transformación para alimentar alumbrado público y otras demandas"
+      ],
+      "medidas_desconocidas": [
+        "control de acceso",
+        "videovigilancia",
+        "vigilancia presencial organizada"
+      ],
+      "intervalo_nota_0_100": [
+        25,
+        100
+      ],
+      "fuentes": [
+        {
+          "url": "https://www.platealogistica.com/quienes-somos/datos-tecnicos/caracteristicas/",
+          "localizador": "§3 Energía eléctrica: 18 centros de transformación para alimentación del alumbrado público y otras demandas; descripción de la plataforma, no prestación de vigilancia."
+        }
+      ],
+      "nota_metodologica": "Se cuenta solo alumbrado público del parque como una medida; no se infiere CCTV, control de acceso ni patrulla."
+    },
+    {
+      "inmueble_id": "ESP-ARA-03",
+      "municipio": "Zaragoza",
+      "medidas_publicadas_atribuibles": [],
+      "medidas_desconocidas": [
+        "iluminación de viales",
+        "control de acceso",
+        "videovigilancia",
+        "vigilancia presencial organizada"
+      ],
+      "intervalo_nota_0_100": [
+        0,
+        100
+      ],
+      "nota_metodologica": "Empresas de seguridad/CCTV que aparecen como instaladas en PLAZA no acreditan que presten esos servicios a la plataforma o a ALI-30; no se puntúan como infraestructura de seguridad."
+    },
+    {
+      "inmueble_id": "ESP-GAL-01",
+      "municipio": "Salvaterra de Miño",
+      "medidas_publicadas_atribuibles": [],
+      "medidas_desconocidas": [
+        "iluminación de viales",
+        "control de acceso",
+        "videovigilancia",
+        "vigilancia presencial organizada"
+      ],
+      "intervalo_nota_0_100": [
+        0,
+        100
+      ],
+      "nota_metodologica": "No hallar una medida en la ficha disponible no acredita su inexistencia."
+    },
+    {
+      "inmueble_id": "ESP-GAL-03",
+      "municipio": "Ponte Caldelas",
+      "medidas_publicadas_atribuibles": [],
+      "medidas_desconocidas": [
+        "iluminación de viales",
+        "control de acceso",
+        "videovigilancia",
+        "vigilancia presencial organizada"
+      ],
+      "intervalo_nota_0_100": [
+        0,
+        100
+      ],
+      "nota_metodologica": "No hallar una medida en la ficha disponible no acredita su inexistencia."
+    }
+  ],
+  "fuente_seguridad_generica_rechazada": [
+    {
+      "url": "https://www.plazalogistica.com/empresainstalada/scati/",
+      "motivo": "Scati es un fabricante/proveedor de video inteligente con sede en PLAZA; la ficha no dice que preste CCTV al parque o a ALI-30. No cuenta como servicio de seguridad de parcela."
+    },
+    {
+      "url": "https://www.plazalogistica.com/empresainstalada/grupo-coviar/",
+      "motivo": "Grupo Coviar publica actividad de seguridad y vigilancia y ubicación en PLAZA; la página no acredita servicio contratado u organizado para la plataforma. No cuenta como medida atribuible."
+    }
+  ],
+  "candidatos_gestores_verificados": [
+    {
+      "territorio": "Galicia",
+      "empresa": "TOCA SALGADO SL (TOYSAL)",
+      "nima": "3600000008",
+      "inscripcion": "SC-I-NP-XA-00025",
+      "operacion": "R13 - almacenamiento de residuos pendiente de operaciones R1-R12",
+      "centro": "Camiño Caramuxo, núm. 65, Polígono Industrial ZIES, 36213 Vigo, Pontevedra",
+      "corriente_rubrica_posible": "virutas y recortes de mecanizado",
+      "ler_autorizados_relevantes": [
+        {
+          "ler": "12 01 01",
+          "descripcion_publicada": "Limaduras e labras de metais férreos"
+        },
+        {
+          "ler": "12 01 03",
+          "descripcion_publicada": "Limaduras e labras de metais non férreos"
+        }
+      ],
+      "alcance": "La ficha acredita autorización de almacenamiento R13 para esos códigos en el centro indicado; no acredita aceptación del residuo concreto del proyecto, contrato, capacidad disponible ni tratamiento final.",
+      "proximidad": "Pendiente de calcular rutas por carretera y verificar el umbral de 90 minutos desde cada parcela gallega; no se asigna a un inmueble ni se computa cobertura todavía.",
+      "fuente": {
+        "url": "https://sirga.xunta.gal/xestores",
+        "localizador": "Buscador SIRGA, filtros Pontevedra / Metais; ficha TOCA SALGADO SL (TOYSAL), autorización SC-I-NP-XA-00025, 1.ª página, LER 120101 y 120103.",
+        "fecha_documento": "2026-10-16",
+        "fecha_consulta": "2026-10-16",
+        "copia_local": "data/emplazamiento/autorizaciones/toca-salgado-sirga.pdf"
+      }
+    },
+    {
+      "territorio": "Castilla y León",
+      "empresa": "HERA HOLDING HABITAT ECOLOGIA Y RESTAURACION AMBIENTAL S.L.",
+      "nima": "3400000094",
+      "centro": "CENTRO VENTA DE BAÑOS; Polígono de Venta de Baños, parcela 174, 34200 Venta de Baños, Palencia",
+      "inscripciones_por_codigo": [
+        {
+          "ler": "12 01 01",
+          "tipo_inscripcion": "no peligrosos, 07G04043400000094",
+          "operaciones": [
+            "R13 - almacenamiento previo a valorización"
+          ],
+          "pagina_pdf": 31
+        },
+        {
+          "ler": "12 01 03",
+          "tipo_inscripcion": "no peligrosos, 07G04043400000094",
+          "operaciones": [
+            "R13 - almacenamiento previo a valorización"
+          ],
+          "pagina_pdf": 31
+        },
+        {
+          "ler": "12 01 15",
+          "tipo_inscripcion": "no peligrosos, 07G04043400000094",
+          "operaciones": [
+            "R13 - almacenamiento previo a valorización"
+          ],
+          "pagina_pdf": 31
+        },
+        {
+          "ler": "12 01 09*",
+          "tipo_inscripcion": "peligrosos, 07G01043400000094",
+          "operaciones": [
+            "R13 - almacenamiento previo a valorización",
+            "D15 - almacenamiento previo a eliminación"
+          ],
+          "paginas_pdf": [
+            12,
+            22
+          ]
+        },
+        {
+          "ler": "12 03 01*",
+          "tipo_inscripcion": "peligrosos, 07G01043400000094",
+          "operaciones": [
+            "D9 - inmovilización/estabilización/solidificación",
+            "R12 - mezcla o combinación de residuos",
+            "R13 - almacenamiento previo a valorización",
+            "D15 - almacenamiento previo a eliminación"
+          ],
+          "paginas_pdf": [
+            4,
+            6,
+            12,
+            22
+          ]
+        },
+        {
+          "ler": "12 01 14*",
+          "tipo_inscripcion": "peligrosos, 07G01043400000094",
+          "operaciones": [
+            "D9 - inmovilización/estabilización/solidificación",
+            "R12 - mezcla o combinación de residuos",
+            "R13 - almacenamiento previo a valorización",
+            "D15 - almacenamiento previo a eliminación"
+          ],
+          "paginas_pdf": [
+            4,
+            6,
+            12,
+            22
+          ]
+        },
+        {
+          "ler": "15 01 10*",
+          "tipo_inscripcion": "peligrosos, 07G01043400000094",
+          "operaciones": [
+            "R12 - mezcla o combinación de residuos",
+            "R13 - almacenamiento previo a valorización",
+            "D15 - almacenamiento previo a eliminación"
+          ],
+          "paginas_pdf": [
+            7,
+            13,
+            22
+          ]
+        },
+        {
+          "ler": "15 02 02*",
+          "tipo_inscripcion": "peligrosos, 07G01043400000094",
+          "operaciones": [
+            "D9 - inmovilización/estabilización/solidificación",
+            "R12 - mezcla o combinación de residuos",
+            "R13 - almacenamiento previo a valorización",
+            "D15 - almacenamiento previo a eliminación"
+          ],
+          "paginas_pdf": [
+            5,
+            6,
+            13,
+            22
+          ]
+        }
+      ],
+      "posibles_corrientes_rubrica": [
+        {
+          "familia": "virutas y recortes de mecanizado",
+          "ler": [
+            "12 01 01",
+            "12 01 03"
+          ],
+          "estado": "candidato autorizado para almacenamiento R13; confirmar composición y aceptación del residuo concreto"
+        },
+        {
+          "familia": "fluidos/emulsiones y líquidos de limpieza",
+          "ler": [
+            "12 01 09*",
+            "12 03 01*"
+          ],
+          "estado": "candidato autorizado; los LER identifican emulsiones sin halógenos y líquidos acuosos de limpieza; confirmar proceso/composición"
+        },
+        {
+          "familia": "envases y absorbentes contaminados",
+          "ler": [
+            "15 01 10*",
+            "15 02 02*"
+          ],
+          "estado": "candidato autorizado; depende de contaminación/peligrosidad de la corriente futura"
+        },
+        {
+          "familia": "lodos de mecanizado/rectificado, condicional",
+          "ler": [
+            "12 01 14*",
+            "12 01 15"
+          ],
+          "estado": "candidato autorizado según composición; no implica que el proceso genere esos lodos ni depuración propia"
+        }
+      ],
+      "alcance_y_limites": "La ficha acredita códigos autorizados y operaciones de almacenamiento/tratamiento indicadas para este centro. No acredita rutas ≤90 min desde parcela, aceptación del residuo futuro, contrato, capacidad disponible ni prestación de tratamiento final para las autorizaciones R13/D15.",
+      "fuente": {
+        "url": "https://servicios.jcyl.es/gaser/visualizarFichero.action?fichero.nombre=qCzTUD30RMugGe_jvC0a3g.pdf",
+        "localizador": "Ficha de inscripciones GASER de HERA HOLDING HABITAT ECOLOGIA Y RESTAURACION AMBIENTAL S.L., centro NIMA 3400000094 Venta de Baños; páginas PDF indicadas por inscripción/código y operación.",
+        "fecha_generacion": "2026-10-16",
+        "fecha_consulta": "2026-10-16",
+        "copia_local": "data/emplazamiento/autorizaciones/hera-venta-banos-gaser.pdf"
+      }
+    },
+    {
+      "territorio": "Castilla y León",
+      "empresa": "GPA Gestión y Protección Ambiental SL",
+      "nima": "0900000036",
+      "centro": "Villalonquéjar, C/ Condado de Treviño 13 y 19, Burgos",
+      "inscripciones_por_codigo": [
+        {
+          "ler": "12 01 01",
+          "tipo_inscripcion": "no peligrosos, 07G04030900000036",
+          "operaciones": [
+            "R12 - clasificación/separación/agrupación previa a valorización",
+            "R13 - almacenamiento previo a valorización",
+            "R12 - reenvasado previo a valorización",
+            "D15 - almacenamiento previo a eliminación"
+          ],
+          "paginas_pdf": [
+            2,
+            4,
+            6,
+            7
+          ]
+        },
+        {
+          "ler": "12 01 03",
+          "tipo_inscripcion": "no peligrosos, 07G04030900000036",
+          "operaciones": [
+            "R12 - reenvasado previo a valorización"
+          ],
+          "paginas_pdf": [
+            6
+          ]
+        },
+        {
+          "ler": "15 02 02*",
+          "tipo_inscripcion": "peligrosos, 07G01030900000036",
+          "operaciones": [
+            "R12 - clasificación/separación/agrupación previa a valorización",
+            "R13 - almacenamiento previo a valorización",
+            "D15 - almacenamiento previo a eliminación"
+          ],
+          "paginas_pdf": [
+            8,
+            14,
+            16,
+            24
+          ]
+        },
+        {
+          "ler": "15 01 10*",
+          "tipo_inscripcion": "peligrosos, 07G01030900000036",
+          "operaciones": [
+            "R12 - clasificación/separación/agrupación previa a valorización",
+            "R13 - almacenamiento previo a valorización",
+            "R12 - reenvasado previo a valorización",
+            "D14 - reenvasado previo a eliminación",
+            "D15 - almacenamiento previo a eliminación"
+          ],
+          "paginas_pdf": [
+            10,
+            14,
+            16,
+            18,
+            21,
+            24
+          ]
+        },
+        {
+          "ler": "12 01 09*",
+          "tipo_inscripcion": "peligrosos, 07G01030900000036",
+          "operaciones": [
+            "R13 - almacenamiento previo a valorización",
+            "R12 - reenvasado previo a valorización",
+            "D14 - reenvasado previo a eliminación",
+            "D15 - almacenamiento previo a eliminación"
+          ],
+          "paginas_pdf": [
+            13,
+            19,
+            21,
+            23
+          ]
+        },
+        {
+          "ler": "12 01 14*",
+          "tipo_inscripcion": "peligrosos, 07G01030900000036",
+          "operaciones": [
+            "R13 - almacenamiento previo a valorización",
+            "R12 - reenvasado previo a valorización",
+            "D14 - reenvasado previo a eliminación",
+            "D15 - almacenamiento previo a eliminación"
+          ],
+          "paginas_pdf": [
+            13,
+            20,
+            21,
+            23
+          ]
+        },
+        {
+          "ler": "12 03 01*",
+          "tipo_inscripcion": "peligrosos, 07G01030900000036",
+          "operaciones": [
+            "R13 - almacenamiento previo a valorización",
+            "R12 - reenvasado previo a valorización",
+            "D14 - reenvasado previo a eliminación",
+            "D15 - almacenamiento previo a eliminación"
+          ],
+          "paginas_pdf": [
+            13,
+            20,
+            21,
+            23
+          ]
+        }
+      ],
+      "posibles_corrientes_rubrica": [
+        {
+          "familia": "virutas y recortes de mecanizado",
+          "ler": [
+            "12 01 01",
+            "12 01 03"
+          ],
+          "estado": "candidato autorizado en las operaciones detalladas; confirmar composición y aceptación futura"
+        },
+        {
+          "familia": "fluidos/emulsiones y líquidos de limpieza",
+          "ler": [
+            "12 01 09*",
+            "12 03 01*"
+          ],
+          "estado": "candidato autorizado; confirmar proceso y clasificación del residuo"
+        },
+        {
+          "familia": "envases y absorbentes contaminados",
+          "ler": [
+            "15 01 10*",
+            "15 02 02*"
+          ],
+          "estado": "candidato autorizado; depende de contaminación/peligrosidad de la corriente futura"
+        },
+        {
+          "familia": "lodos de mecanizado, condicional",
+          "ler": [
+            "12 01 14*"
+          ],
+          "estado": "candidato autorizado para operaciones listadas; no implica que el proceso genere lodos"
+        }
+      ],
+      "alcance_y_limites": "La ficha acredita las inscripciones, códigos y operaciones indicadas para este centro. No acredita rutas ≤90 min desde parcela, aceptación del residuo futuro, contrato, capacidad disponible ni tratamiento final en operaciones de almacenamiento/reenvasado.",
+      "fuente": {
+        "url": "https://servicios.jcyl.es/gaser/visualizarFichero.action?fichero.nombre=dtagSj4cRzCjupK5nuetow.pdf",
+        "localizador": "Ficha GASER de GPA Gestión y Protección Ambiental SL, centro NIMA 0900000036, códigos, inscripciones y operaciones por páginas consignadas.",
+        "fecha_generacion": "2026-10-16",
+        "fecha_consulta": "2026-10-16",
+        "copia_local": "data/emplazamiento/autorizaciones/gpa-burgos-gaser.pdf"
+      }
+    },
+    {
+      "territorio": "Aragón",
+      "empresa": "SAFETY KLEEN ESPANA SA",
+      "nima": "5000004946",
+      "centro": "Poligono Industrial Proalca, nave42,50420 Cadrete,Zaragoza",
+      "inscripciones_por_codigo": [
+        {
+          "ler": "120109",
+          "operaciones": [
+            "D15",
+            "R13"
+          ],
+          "pagina_tabla": 7
+        },
+        {
+          "ler": "120114",
+          "operaciones": [
+            "D15",
+            "R13"
+          ],
+          "pagina_tabla": 7
+        },
+        {
+          "ler": "120301",
+          "operaciones": [
+            "D15",
+            "R13"
+          ],
+          "pagina_tabla": 8
+        },
+        {
+          "ler": "150110",
+          "operaciones": [
+            "D15",
+            "R13"
+          ],
+          "pagina_tabla": 12
+        },
+        {
+          "ler": "150202",
+          "operaciones": [
+            "D15",
+            "R13"
+          ],
+          "pagina_tabla": 12
+        }
+      ],
+      "posibles_corrientes_rubrica": [
+        {
+          "familia": "fluidos/emulsiones y líquidos de limpieza",
+          "ler": [
+            "120109",
+            "120301"
+          ],
+          "estado": "candidato autorizado para almacenamiento R13/D15; confirmar composición, correspondencia y aceptación futura"
+        },
+        {
+          "familia": "lodos de mecanizado, condicional",
+          "ler": [
+            "120114"
+          ],
+          "estado": "candidato autorizado para almacenamiento R13/D15; confirmar composición, correspondencia y aceptación futura"
+        },
+        {
+          "familia": "envases y absorbentes contaminados",
+          "ler": [
+            "150110",
+            "150202"
+          ],
+          "estado": "candidato autorizado para almacenamiento R13/D15; confirmar composición, correspondencia y aceptación futura"
+        }
+      ],
+      "alcance_y_limites": "Acredita almacenamiento autorizado segun registro, no tratamiento final, aceptacion, caracterizacion del futuro residuo o proximidad. La fuente tabula codigos sinasterisco: no se omite por ello la necesidad de clasificacion legal. Lodos de mecanizado son corriente condicional, no una depuradora propia supuesta.",
+      "fuente": {
+        "url": "https://aplicaciones2.aragon.es/pdr/pdr_pub/residuos/informacionAmbiental/busquedaSimple/detalle/5000004946",
+        "localizador": "Registro G02, GRP, AR/GRP-14; consultar tabla de autorizaciones de gestor (no tabla de productor P02), páginas indicadas por código.",
+        "fecha_consulta": "2026-10-16",
+        "copia_local": "data/emplazamiento/autorizaciones/safety-kleen-cadrete-pdr.json"
+      }
+    }
+  ]
+}

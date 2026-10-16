@@ -1,0 +1,202 @@
+{
+  "fecha_consulta": "2026-10-16",
+  "alcance": "Proxy de salario bruto anual de convenio para jornada ordinaria completa, sin antigüedad ni horas extra. No incluye coste empresarial ni plantilla. Complementos fijos obligatorios se registran por separado; no se incorporan cuando su aplicabilidad o cuantía no puede establecerse.",
+  "perfil_objetivo": "Operador/a de mecanizado CNC; la clasificación convencional equivalente requiere asignación por funciones y cualificación en cada convenio.",
+  "provincias": [
+    {
+      "provincia": "Palencia",
+      "convenio": "Industrias Siderometalúrgicas de Palencia",
+      "codigo_convenio": "34000355011981",
+      "vigencia_referida": "2024-01-01/2026-12-31",
+      "categoria_equivalente": null,
+      "salario_bruto_anual_eur": null,
+      "complementos_fijos_obligatorios": null,
+      "estado": "Pendiente: la búsqueda recuperó una tabla 2024, no una tabla anual 2026 verificable; el resultado consultado no permite cuantificar el proxy del año solicitado ni establecer equivalencia CNC.",
+      "fuentes": [
+        {
+          "url": "https://calculadornomina.es/convenios/metal/palencia/",
+          "naturaleza": "Índice secundario que remite al BOP y REGCON; no usado como fuente de cuantías.",
+          "localizador": "Ficha de convenio: cita código 34000355011981, vigencia 2024-2026 y tablas 2024 publicadas en BOP núm. 94, 07-08-2023."
+        }
+      ]
+    },
+    {
+      "provincia": "Burgos",
+      "convenio": "Industria siderometalúrgica de la provincia de Burgos",
+      "codigo_convenio": "09000555011982",
+      "vigencia_referida": "ND",
+      "categoria_equivalente": {
+        "candidatas_no_asignadas": [
+          "Grupo 5 operarios — Oficial de 1.ª de oficio",
+          "Grupo 5 operarios — Profesional Siderometalurgico de 1.ª",
+          "Grupo 5 operarios — Oficial de 2.ª",
+          "Grupo 6 — Oficial de 3.ª",
+          "Grupo 6 — Especialista"
+        ],
+        "condicion": "Rotulos y grupos publicados; no se asigna legalmente el perfil CNC a una categoria. La equivalencia funcional se debe justificar aparte."
+      },
+      "salario_bruto_anual_eur": {
+        "valores_publicados_por_categoria": [
+          {
+            "categoria": "Grupo 5 operarios — Oficial de 1.ª de oficio",
+            "importe_columna_salario_eur": 56.55,
+            "importe_columna_plus_eur": 11.09,
+            "importe": 28691.55,
+            "unidad": "EUR/ano, columna ANUAL TOTAL, 2026"
+          },
+          {
+            "categoria": "Grupo 5 operarios — Profesional Siderometalurgico de 1.ª",
+            "importe_columna_salario_eur": 56.55,
+            "importe_columna_plus_eur": 11.09,
+            "importe": 28691.55,
+            "unidad": "EUR/ano, columna ANUAL TOTAL, 2026"
+          },
+          {
+            "categoria": "Grupo 5 operarios — Oficial de 2.ª",
+            "importe_columna_salario_eur": 53.92,
+            "importe_columna_plus_eur": 10.54,
+            "importe": 27342.8,
+            "unidad": "EUR/ano, columna ANUAL TOTAL, 2026"
+          },
+          {
+            "categoria": "Grupo 6 — Oficial de 3.ª",
+            "importe": 25873.5,
+            "unidad": "EUR/ano, columna ANUAL TOTAL, 2026"
+          },
+          {
+            "categoria": "Grupo 6 — Especialista",
+            "importe": 25492.25,
+            "unidad": "EUR/ano, columna ANUAL TOTAL, 2026"
+          }
+        ],
+        "importe_proxy_operador_cnc": null,
+        "contenido_tabla": "Se conservan columnas salario, plus y ANUAL TOTAL. El anual total es el publicado: no volver a sumarle las columnas salario o plus ni reconstruir dias o pagas no contrastados. No acredita cargas empresariales ni complementos adicionales aplicables."
+      },
+      "complementos_fijos_obligatorios": null,
+      "estado": "Cuantias de tabla 2026 comprobadas visualmente en reproduccion del BOP; equivalencia funcional CNC, otras condiciones y complementos pendientes. Sin notas ni coste empresarial.",
+      "fuentes": [
+        {
+          "url": "https://www.asprometal.es/convenios_colectivos/9/587-Tabla2026Burgoscorregida.pdf",
+          "naturaleza": "Reproduccion del BOP de Burgos numero 33, de 18-02-2026, alojada en Asprometal; no se infiere de su alojamiento condicion de firmante. Resolucion y correccion de tablas salariales 2026.",
+          "localizador": "Paginas PDF 3-4, impresas 13-14: tabla Industria siderometalurgica, ano 2026; grupos 5 y 6, columnas salario, plus y ANUAL TOTAL. Importes comprobados por lectura visual de la tabla, no por OCR."
+        }
+      ]
+    },
+    {
+      "provincia": "Teruel",
+      "convenio": "Industria del metal de la provincia de Teruel",
+      "codigo_convenio": null,
+      "vigencia_referida": null,
+      "categoria_equivalente": null,
+      "salario_bruto_anual_eur": null,
+      "complementos_fijos_obligatorios": null,
+      "estado": "Pendiente: la búsqueda no devolvió una fuente pertinente de industria del metal; el único resultado oficial recuperado era del convenio de construcción y no se usa como sustituto.",
+      "fuentes": []
+    },
+    {
+      "provincia": "Zaragoza",
+      "convenio": "Industria, Tecnología y Servicios del sector del Metal de Zaragoza",
+      "codigo_convenio": "50000675011982",
+      "vigencia_referida": "2023-2026",
+      "categoria_equivalente": {
+        "candidatas_no_asignadas": [
+          "Grupo 5 operarios — Oficial Primera*",
+          "Grupo 5 operarios — Oficial Segunda*"
+        ],
+        "condicion": "Filas publicadas; no asignan por si solas el perfil CNC ni la aplicabilidad de ex-categoria."
+      },
+      "salario_bruto_anual_eur": {
+        "valores_publicados_por_categoria": [
+          {
+            "categoria": "Grupo 5 operarios — Oficial Primera*",
+            "retribucion_bruta_anual_eur": 22443.49,
+            "ex_categoria_eur": 393.14,
+            "total_con_ex_categoria_eur": 22836.63,
+            "condicion_ex_categoria": "Concepto especifico de ex-categoria; no se atribuye automaticamente a una nueva empresa o contratacion."
+          },
+          {
+            "categoria": "Grupo 5 operarios — Oficial Segunda*",
+            "retribucion_bruta_anual_eur": 22443.49,
+            "ex_categoria_eur": null,
+            "total_con_ex_categoria_eur": null,
+            "condicion_ex_categoria": "No se incorpora complemento no contrastado para esta fila."
+          }
+        ],
+        "importe_proxy_operador_cnc": null,
+        "contenido_tabla": "Anexo I: retribucion bruta anual separada del concepto ex-categoria y del total que lo incluye. El plus de transporte se registra aparte y no se suma sin comprobar aplicacion. No incluye cargas empresariales acreditadas para el caso."
+      },
+      "complementos_fijos_obligatorios": {
+        "plus_transporte": {
+          "importe_eur_anual": 744,
+          "condicion": "744 EUR/ano publicados (62 EUR/mes durante doce meses), pagina PDF 3, impresa 4. Aplicacion condicionada al articulo 20, cuyo supuesto concreto no esta verificado; no sumado a retribucion anual ni considerado universal."
+        },
+        "plus_distancia": {
+          "importe": "0,31 EUR/km en 2026; garantía de 62 EUR/mes a quien perciba menos por ese concepto",
+          "condicion": "Dependiente del desplazamiento; no se incluye como fijo universal."
+        }
+      },
+      "estado": "Anexo I de 2026 leido visualmente: importes de grupo 5 conservados por fila; equivalencia CNC, ex-categoria y complementos aplicables pendientes. Sin notas ni coste empresarial.",
+      "fuentes": [
+        {
+          "url": "https://www.boa.aragon.es/cgi-bin/EBOA/BRSCGI?CMD=VEROBJ&MLKOB=1436863830202",
+          "naturaleza": "Boletin Oficial de la Provincia de Zaragoza (BOPZ) numero 42, de 21-02-2026, anuncio 701, servido desde el portal BOA. 701 es el numero de anuncio, no el del boletin.",
+          "localizador": "Pagina PDF 4, impresa 5, Anexo I Tablas salariales ano 2026, grupo 5 operarios Oficial Primera* y Oficial Segunda*: retribucion bruta anual y columnas ex-categoria/total. Plus transporte en pagina PDF 3, impresa 4. Cuantias comprobadas por lectura visual."
+        }
+      ]
+    },
+    {
+      "provincia": "Pontevedra",
+      "convenio": "Empresas del metal sin convenio propio de Pontevedra (industria)",
+      "codigo_convenio": "36001155011981",
+      "vigencia_referida": "2026-01-01/2029-12-31",
+      "categoria_equivalente": {
+        "candidatas_no_asignadas": [
+          "Grupo 5 A: Oficial de 1.ª taller",
+          "Grupo 5 A: Oficial de 2.ª taller",
+          "Grupo 6 A: Oficial de 3.ª",
+          "Grupo 6 B: Especialista"
+        ],
+        "condicion": "La tabla publica esos rótulos; no se afirma que operador/a CNC deba encuadrarse en ellos. El artículo de clasificación y su aplicación funcional quedan pendientes."
+      },
+      "salario_bruto_anual_eur": {
+        "valores_publicados_por_categoria": [
+          {
+            "categoria": "Grupo 5 A — Oficial de 1.ª taller",
+            "importe": 26045.19,
+            "unidad": "EUR/año, 2026"
+          },
+          {
+            "categoria": "Grupo 5 A — Oficial de 2.ª taller",
+            "importe": 26045.19,
+            "unidad": "EUR/año, 2026"
+          },
+          {
+            "categoria": "Grupo 6 A — Oficial de 3.ª",
+            "importe": 24111.27,
+            "unidad": "EUR/año, 2026"
+          },
+          {
+            "categoria": "Grupo 6 B — Especialista",
+            "importe": 23510.66,
+            "unidad": "EUR/año, 2026"
+          }
+        ],
+        "importe_proxy_operador_cnc": null
+      },
+      "complementos_fijos_obligatorios": null,
+      "estado": "Tabla 2026 disponible y cuantías por categoría verificables; equivalencia CNC y aplicación de complementos pendientes. Las cifras son salarios anuales publicados, no coste empresarial.",
+      "fuentes": [
+        {
+          "url": "https://atra.gal/files/noticias/Archivos_4419.pdf",
+          "naturaleza": "PDF de tablas 2026 publicado por ATRA; no se verificó en esta consulta si el editor es firmante del convenio, por lo que se conserva como reproducción y se marca pendiente el cotejo con el texto íntegro del BOP.",
+          "localizador": "Anexo I, tabla salarial 2026; columnas salario/mes, salario/año, valor hora ordinaria y extraordinaria; filas Grupo 5 A y Grupo 6 A/B."
+        },
+        {
+          "url": "https://www.relacioneslaborales.net/mc-mutual/convenios5RL.asp?Opcion=Documento&id=752&t=METAL+SIN+CONVENIO+PROPIO+DE+PONTEVEDRA+%28INDUSTRIA%29+-+Cod.+3601155%2C+36001155011981",
+          "naturaleza": "Índice secundario usado solo para comprobar identificación y fecha de publicación del convenio en el BOP; no fuente de cuantías.",
+          "localizador": "Indica convenio vigente 01-01-2026 a 31-12-2029, BOP de 08-07-2026."
+        }
+      ]
+    }
+  ]
+}

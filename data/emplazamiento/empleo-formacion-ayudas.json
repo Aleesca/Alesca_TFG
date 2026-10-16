@@ -1,0 +1,382 @@
+{
+  "fecha_consulta": "2026-10-16",
+  "criterios": "data/emplazamiento/criterios-usuario.json",
+  "alcance": "Evidencia pública de empleo industrial cuantificado, formación pertinente y convocatorias de ayuda vigentes; sin atribuir personas disponibles, elegibilidad o concesiones al proyecto.",
+  "empleo_industrial": {
+    "medida_requerida": "Empleo industrial del ámbito municipal o agregado accesible en 60 minutos por carretera, con la misma fuente, fecha y delimitación para los seis espacios.",
+    "datos_comparables_encontrados": false,
+    "espacios": [
+      {
+        "espacio_id": "ESP-CYL-01",
+        "municipio": "Magaz de Pisuerga",
+        "empleo_industrial_personas": null
+      },
+      {
+        "espacio_id": "ESP-CYL-02",
+        "municipio": "Miranda de Ebro",
+        "empleo_industrial_personas": null
+      },
+      {
+        "espacio_id": "ESP-ARA-01",
+        "municipio": "Teruel",
+        "empleo_industrial_personas": null
+      },
+      {
+        "espacio_id": "ESP-ARA-03",
+        "municipio": "Zaragoza",
+        "empleo_industrial_personas": null
+      },
+      {
+        "espacio_id": "ESP-GAL-01",
+        "municipio": "Salvaterra de Miño",
+        "empleo_industrial_personas": null
+      },
+      {
+        "espacio_id": "ESP-GAL-03",
+        "municipio": "Ponte Caldelas",
+        "empleo_industrial_personas": null
+      }
+    ],
+    "limite": "No se obtuvo una serie oficial comparable de empleo manufacturero a nivel municipal ni un agregado homogéneo dentro de 60 minutos. Los valores quedan desconocidos, no equivalen a cero y no permiten completar el subcomponente de base laboral."
+  },
+  "formacion_pertinente": [
+    {
+      "entidad": "IES Trinidad Arroyo",
+      "municipio": "Palencia",
+      "direccion_publicada": "Calle Filipinos, s/n, Palencia",
+      "coordenadas": null,
+      "fuente_direccion": {
+        "url": "http://iestrinidadarroyo.centros.educa.jcyl.es/sitio/index.cgi?wid_item=2&wid_seccion=1",
+        "localizador": "Apartado ¿Dónde estamos?: calle Filipinos s/n, zona sur de Palencia."
+      },
+      "oferta": "Técnico en Mecanizado, grado medio, curso 2026-2027; Fabricación Mecánica; 2.000 horas. La competencia publicada incluye preparación, programación, operación de máquinas herramienta y verificación de producto.",
+      "familias_acreditadas": [
+        "mecanizado"
+      ],
+      "espacios_relacionados": [
+        "ESP-CYL-01"
+      ],
+      "ambito_accesibilidad": "Ruta indicativa OSRM driving comprobada en ambos sentidos frente a60min; ver accesibilidad_comprobada y red-logistica.json. No es tiempo real ni acceso en transporte colectivo.",
+      "fuente": {
+        "url": "https://www.educa.jcyl.es/fp/es/oferta-modalidad-presencial/titulos-grado-medio/mecanizado",
+        "localizador": "Ficha Técnico en Mecanizado; sección Centros donde se oferta (curso académico 2026-2027), entrada Palencia–IES Trinidad Arroyo; duración y competencia general del título."
+      },
+      "limite": "Oferta formativa publicada; no acredita matrícula, plazas libres, graduados disponibles ni contratación.",
+      "nodo_ruta": "FOR-PAL",
+      "familias_puntuables_oferta_diferenciada": [
+        "mecanizado"
+      ],
+      "regla_contenidos": "Los modulos ordinarios de un ciclo no cuentan como ofertas diferenciadas adicionales; mismo criterio para los cinco centros.",
+      "accesibilidad_comprobada": [
+        {
+          "espacio_id": "ESP-CYL-01",
+          "nodo_entidad": "FOR-PAL",
+          "tipo_posicion": "referencia_geocodificada_centro",
+          "ida_estimada_min": 10.873333333333333,
+          "vuelta_estimada_min": 12.383333333333333,
+          "maximo_ida_vuelta_estimado_min": 12.383333333333333,
+          "ambito_90_min_en_ambas_direcciones": true,
+          "ambito_60_min_en_ambas_direcciones": true
+        }
+      ]
+    },
+    {
+      "entidad": "Instituto Técnico Industrial de Miranda",
+      "municipio": "Miranda de Ebro",
+      "direccion_publicada": "Carretera de Orón, 28, 09200 Miranda de Ebro (Burgos)",
+      "coordenadas": null,
+      "fuente_direccion": {
+        "url": "https://directorio.educa.jcyl.es/es/centros/2026/1-9004099-instituto-tecnico-industrial-de-miranda",
+        "localizador": "Ficha del centro, Datos Generales: dirección y municipio."
+      },
+      "oferta": "Técnico en Mecanizado, grado medio, curso 2026-2027; Fabricación Mecánica; 2.000 horas. Competencia publicada incluye programación y operación de máquinas herramienta y verificación.",
+      "familias_acreditadas": [
+        "mecanizado"
+      ],
+      "espacios_relacionados": [
+        "ESP-CYL-02"
+      ],
+      "ambito_accesibilidad": "Ruta indicativa OSRM driving comprobada en ambos sentidos frente a60min; ver accesibilidad_comprobada y red-logistica.json. No es tiempo real ni acceso en transporte colectivo.",
+      "fuente": {
+        "url": "https://www.educa.jcyl.es/fp/es/oferta-modalidad-presencial/titulos-grado-medio/mecanizado",
+        "localizador": "Ficha Técnico en Mecanizado; sección Centros donde se oferta (curso académico 2026-2027), entrada Miranda de Ebro–Instituto Técnico Industrial de Miranda."
+      },
+      "limite": "Oferta formativa publicada; no acredita matrícula, plazas libres, graduados disponibles ni contratación.",
+      "nodo_ruta": "FOR-MIR",
+      "familias_puntuables_oferta_diferenciada": [
+        "mecanizado"
+      ],
+      "regla_contenidos": "Los modulos ordinarios de un ciclo no cuentan como ofertas diferenciadas adicionales; mismo criterio para los cinco centros.",
+      "accesibilidad_comprobada": [
+        {
+          "espacio_id": "ESP-CYL-02",
+          "nodo_entidad": "FOR-MIR",
+          "tipo_posicion": "referencia_geocodificada_centro",
+          "ida_estimada_min": 12.85,
+          "vuelta_estimada_min": 12.42,
+          "maximo_ida_vuelta_estimado_min": 12.85,
+          "ambito_90_min_en_ambas_direcciones": true,
+          "ambito_60_min_en_ambas_direcciones": true
+        }
+      ]
+    },
+    {
+      "entidad": "IES Segundo de Chomón",
+      "municipio": "Teruel",
+      "direccion_publicada": "Calle Pablo Monguió, 48, Teruel",
+      "coordenadas": null,
+      "fuente_direccion": {
+        "url": "https://educa.aragon.es/documents/20126/0/Resoluci%C3%B3n+y+anexos+%28web%29.pdf/7a77724c-0a6c-972b-1393-1a03918f9a4b?t=1686914699690",
+        "localizador": "Documento oficial de Aragón, entrada IES Segundo de Chomón: C/ Pablo Monguió 48, Teruel."
+      },
+      "oferta": "Proyecto de Formación Profesional Dual intensiva autorizado para Automatización y Robótica Industrial (ELE303), convocatoria/curso 2026-2027.",
+      "familias_acreditadas": [
+        "automatización"
+      ],
+      "espacios_relacionados": [
+        "ESP-ARA-01"
+      ],
+      "ambito_accesibilidad": "Ruta indicativa OSRM driving comprobada en ambos sentidos frente a60min; ver accesibilidad_comprobada y red-logistica.json. No es tiempo real ni acceso en transporte colectivo.",
+      "fuente": {
+        "url": "https://educa.aragon.es/documents/20126/6322824/CSV5V3OLBP4LK1D0XFIL+Resoluci%C3%B3n+General+Dual+Intensiva+-+2026.pdf/da2e204e-b5da-3615-2e77-35482d6a5652?t=1781164933515",
+        "localizador": "Anexo I, proyectos autorizados; fila IES Segundo de Chomón, Teruel, ciclo ELE303 Automatización y Robótica Industrial."
+      },
+      "limite": "La autorización del ciclo dual acredita oferta/proyecto formativo, no alumnado activo disponible ni vacantes.",
+      "nodo_ruta": "FOR-TER",
+      "familias_puntuables_oferta_diferenciada": [
+        "automatizacion"
+      ],
+      "regla_contenidos": "Los modulos ordinarios de un ciclo no cuentan como ofertas diferenciadas adicionales; mismo criterio para los cinco centros.",
+      "accesibilidad_comprobada": [
+        {
+          "espacio_id": "ESP-ARA-01",
+          "nodo_entidad": "FOR-TER",
+          "tipo_posicion": "referencia_geocodificada_centro",
+          "ida_estimada_min": 11.121666666666666,
+          "vuelta_estimada_min": 11.041666666666666,
+          "maximo_ida_vuelta_estimado_min": 11.121666666666666,
+          "ambito_90_min_en_ambas_direcciones": true,
+          "ambito_60_min_en_ambas_direcciones": true
+        }
+      ]
+    },
+    {
+      "entidad": "CPIFP Corona de Aragón",
+      "municipio": "Zaragoza",
+      "direccion_publicada": "Calle Corona de Aragón, 35, 50009 Zaragoza",
+      "coordenadas": null,
+      "fuente_direccion": {
+        "url": "https://educa.aragon.es/documents/20126/0/SEDES+INFANTIL.pdf/e9e35ab1-f280-ff60-1cb4-d89c4b36e017?t=1655212263764",
+        "localizador": "Documento oficial de Aragón, listado de sedes: IES/CPIFP Corona de Aragón, C/ Corona de Aragón 35, Zaragoza."
+      },
+      "oferta": "Proyecto de Formación Profesional Dual intensiva autorizado para FME202 Mecanizado, curso 2026-2027.",
+      "familias_acreditadas": [
+        "mecanizado"
+      ],
+      "espacios_relacionados": [
+        "ESP-ARA-03"
+      ],
+      "ambito_accesibilidad": "Ruta indicativa OSRM driving comprobada en ambos sentidos frente a60min; ver accesibilidad_comprobada y red-logistica.json. No es tiempo real ni acceso en transporte colectivo.",
+      "fuente": {
+        "url": "https://educa.aragon.es/documents/20126/6322824/CSV5V3OLBP4LK1D0XFIL+Resoluci%C3%B3n+General+Dual+Intensiva+-+2026.pdf/da2e204e-b5da-3615-2e77-35482d6a5652?t=1781164933515",
+        "localizador": "Anexo I, proyectos autorizados; CPIFP Corona de Aragón, Zaragoza, ciclo FME202 Mecanizado."
+      },
+      "limite": "La autorización de proyecto dual acredita oferta formativa, no matrícula, plazas libres o personas contratables.",
+      "nodo_ruta": "FOR-ZAR",
+      "familias_puntuables_oferta_diferenciada": [
+        "mecanizado"
+      ],
+      "regla_contenidos": "Los modulos ordinarios de un ciclo no cuentan como ofertas diferenciadas adicionales; mismo criterio para los cinco centros.",
+      "accesibilidad_comprobada": [
+        {
+          "espacio_id": "ESP-ARA-03",
+          "nodo_entidad": "FOR-ZAR",
+          "tipo_posicion": "direccion_geocodificada",
+          "ida_estimada_min": 15.206666666666667,
+          "vuelta_estimada_min": 15.975,
+          "maximo_ida_vuelta_estimado_min": 15.975,
+          "ambito_90_min_en_ambas_direcciones": true,
+          "ambito_60_min_en_ambas_direcciones": true
+        }
+      ]
+    },
+    {
+      "entidad": "IES Politécnico de Vigo",
+      "municipio": "Vigo",
+      "direccion_publicada": "Rúa Torrecedeira, 88, 36208 Vigo (Pontevedra)",
+      "coordenadas": {
+        "latitud": 42.226747,
+        "longitud": -8.734866,
+        "sistema": "WGS84, publicado por la Xunta"
+      },
+      "fuente_direccion": {
+        "url": "https://www.edu.xunta.gal/fp/centro/36011634",
+        "localizador": "Ficha oficial del centro 36011634: dirección, latitud y longitud."
+      },
+      "oferta": "Oferta modular presencial 2026-2027 de Mecanizado; módulos publicados incluyen mecanizado por control numérico, metrología y ensayos, procesos de mecanizado y sistemas automatizados. El PDF indica 22 plazas por módulo en esta ficha.",
+      "familias_acreditadas": [
+        "mecanizado",
+        "metrología/calidad",
+        "automatización"
+      ],
+      "espacios_relacionados": [
+        "ESP-GAL-01",
+        "ESP-GAL-03"
+      ],
+      "ambito_accesibilidad": "Ruta indicativa OSRM driving comprobada en ambos sentidos frente a60min; ver accesibilidad_comprobada y red-logistica.json. No es tiempo real ni acceso en transporte colectivo.",
+      "fuente": {
+        "url": "https://www.edu.xunta.gal/fp/webfm_send/11785",
+        "localizador": "Oferta modular presencial de ciclos formativos, curso 2026-2027; Pontevedra, sección Fabricación Mecánica, ciclo D2FME000100 Mecanizado, centro Vigo 36011634 IES Politécnico de Vigo; módulos de CNC, metrología/ensayos y sistemas automatizados."
+      },
+      "limite": "Las plazas enumeradas por módulo no equivalen a plazas vacantes; la oferta provincial no demuestra acceso en el radio vial común ni disponibilidad individual de egresados.",
+      "nodo_ruta": "FOR-VIG",
+      "familias_puntuables_oferta_diferenciada": [
+        "mecanizado"
+      ],
+      "regla_contenidos": "Los modulos ordinarios de un ciclo no cuentan como ofertas diferenciadas adicionales; mismo criterio para los cinco centros.",
+      "accesibilidad_comprobada": [
+        {
+          "espacio_id": "ESP-GAL-01",
+          "nodo_entidad": "FOR-VIG",
+          "tipo_posicion": "coordenadas_centro_publicadas",
+          "ida_estimada_min": 38.06333333333334,
+          "vuelta_estimada_min": 38.666666666666664,
+          "maximo_ida_vuelta_estimado_min": 38.666666666666664,
+          "ambito_90_min_en_ambas_direcciones": true,
+          "ambito_60_min_en_ambas_direcciones": true
+        },
+        {
+          "espacio_id": "ESP-GAL-03",
+          "nodo_entidad": "FOR-VIG",
+          "tipo_posicion": "coordenadas_centro_publicadas",
+          "ida_estimada_min": 32.86,
+          "vuelta_estimada_min": 33.26,
+          "maximo_ida_vuelta_estimado_min": 33.26,
+          "ambito_90_min_en_ambas_direcciones": true,
+          "ambito_60_min_en_ambas_direcciones": true
+        }
+      ]
+    }
+  ],
+  "ayudas": {
+    "regla": "Solo convocatorias abiertas el 2026-10-16 se consideran activas. Una línea regional disponible no acredita elegibilidad, concesión, acumulación ni ventaja de ubicación dentro de la misma comunidad.",
+    "convocatorias": [
+      {
+        "programa": "Proyectos de Inversión en Pymes (2026), ICECYL",
+        "region": "Castilla y León",
+        "estado_al_2026_10_16": "vigente_en_listado_oficial; fecha_fin_2026-12-30",
+        "familia": "inversión productiva / creación de empleo vinculada a inversión",
+        "espacios_relacionados": [
+          "ESP-CYL-01",
+          "ESP-CYL-02"
+        ],
+        "condiciones_publicadas": "El portal regional describe apoyo a proyectos de inversión empresarial para creación, competitividad y consolidación, ligado a creación o mantenimiento de empleo. La ficha específica de requisitos y costes elegibles no quedó contrastada en esta búsqueda.",
+        "fuentes": [
+          {
+            "url": "https://empresas.jcyl.es/web/es/plataforma-financiera/ayudas.html",
+            "localizador": "Sección A la inversión, entrada Proyectos de Inversión en Pymes (2026)."
+          },
+          {
+            "url": "https://www.tramitacastillayleon.jcyl.es/web/jcyl/AdministracionElectronica/es/Plantilla100ListadoTramite/1284933058677/111/1284867177470/MateriaTramite",
+            "localizador": "Listado de trámites Empresas e Industria; ayuda a proyectos de inversión 2026 con fecha de fin 30-12-2026."
+          }
+        ],
+        "limite": "Pymes, CNAE, gastos, inversión mínima y compatibilidad del proyecto no contrastados en la ficha de bases; no se afirma elegibilidad."
+      },
+      {
+        "programa": "Proyectos de I+D (ICECYL), opción de costes simplificados",
+        "region": "Castilla y León",
+        "estado_al_2026_10_16": "publicado_como_plazo_de_solicitud_abierto",
+        "familia": "I+D / mejora tecnológica de procesos o productos",
+        "espacios_relacionados": [
+          "ESP-CYL-01",
+          "ESP-CYL-02"
+        ],
+        "condiciones_publicadas": "El portal oficial indica proyectos de investigación industrial y desarrollo experimental realizados por empresas en centros de trabajo de Castilla y León; presupuesto indicado de 20.000–500.000 EUR para PYMEs, 200.000–750.000 EUR para grandes empresas y 200.000–1.000.000 EUR para proyectos en colaboración; intensidad anunciada hasta 80%.",
+        "fuentes": [
+          {
+            "url": "https://empresas.jcyl.es/web/es/plataforma-financiera/ayudas.html",
+            "localizador": "Sección A la I+D+i, entrada Proyectos de I+D (OCS), que figura con plazo abierto y presupuestos por tamaño/modalidad."
+          }
+        ],
+        "limite": "La fecha de cierre y requisitos detallados no constan en la página resumen consultada; requiere proyecto de I+D, no compra rutinaria de equipo."
+      },
+      {
+        "programa": "Proyectos de I+D en tecnologías fundamentales en provincias de León y Palencia (2026)",
+        "region": "Castilla y León; convocatoria territorial de Palencia y León",
+        "estado_al_2026_10_16": "abierta; plazo anunciado 2026-06-16/2028-06-30, salvo cierre previo",
+        "familia": "I+D industrial/desarrollo experimental",
+        "espacios_relacionados": [
+          "ESP-CYL-01"
+        ],
+        "condiciones_publicadas": "La convocatoria se restringe a proyectos en tecnologías fundamentales en el territorio incluido en el programa del Fondo de Transición Justa, provincias de León y Palencia.",
+        "fuente": {
+          "url": "https://www.tramitacastillayleon.jcyl.es/web/jcyl/AdministracionElectronica/es/Plantilla100Detalle/1251181050732/61/1285649037264/Propuesta",
+          "localizador": "Ficha oficial: apartado plazo y convocatoria, Resolución ICECYL de 10-06-2026; BOCyL 15-06-2026."
+        },
+        "limite": "Magaz está en Palencia, pero el encaje sectorial y tecnológico del proyecto de mecanizado no está acreditado; no se asigna a Ircio ni se presume elegibilidad."
+      },
+      {
+        "programa": "PAIP / TDI-FEDER 2026 y tecnologías limpias eficientes 2026",
+        "region": "Aragón",
+        "estado_al_2026_10_16": "convocatorias específicas localizadas fuera de plazo",
+        "familia": "inversión productiva, I+D/proceso y eficiencia",
+        "espacios_relacionados": [
+          "ESP-ARA-01",
+          "ESP-ARA-03"
+        ],
+        "condiciones_publicadas": "PAIP describe familias posibles de inversión, I+D, innovación de procesos y formación; las líneas TDI-FEDER 2026 cerraron 2026-01-15 y la convocatoria de tecnologías limpias cerró 2026-04-06.",
+        "fuentes": [
+          {
+            "url": "https://www.aragon.es/-/programa-ayudas-industria-pyme",
+            "localizador": "Página PAIP, sección Convocatoria 2026; TDI-FEDER y resoluciones posteriores."
+          },
+          {
+            "url": "https://www.aragon.es/tramitador/-/tramite/ayudas-para-el-fomento-de-inversiones-productivas-en-tecnologias-limpias-y-eficientes-en-el-uso-de-los-recursos/convocatoria-2026",
+            "localizador": "Convocatoria 2026; plazo 09-02-2026 a 06-04-2026, señalado Fuera de plazo."
+          }
+        ],
+        "limite": "No se identificó en esta búsqueda una subvención aragonesa pertinente con plazo abierto en la fecha de consulta; no equivale a que no exista otra línea o futura convocatoria."
+      },
+      {
+        "programa": "Industria Innova IG530B 2026-2028",
+        "region": "Galicia",
+        "estado_al_2026_10_16": "convocatoria_cerrada",
+        "familia": "I+D, desarrollo experimental e innovación de procesos/organización",
+        "espacios_relacionados": [
+          "ESP-GAL-01",
+          "ESP-GAL-03"
+        ],
+        "condiciones_publicadas": "DOG convoca en concurrencia competitiva para empresas industriales con centro permanente legal en Galicia y proyectos en RIS3; la convocatoria cerró el 17-03-2026.",
+        "fuentes": [
+          {
+            "url": "https://www.xunta.gal/dog/Publicados/2026/20260116/AnuncioO92-181225-0003_gl.html",
+            "localizador": "DOG 10, 16-01-2026, convocatoria IG530B; actividades, beneficiarios y periodo de solicitud."
+          },
+          {
+            "url": "https://buscador-subvencions.xunta.gal/es/detalle-procedemento-iframe?ano=2026&codtram=IG530B&lang=es&numpub=1",
+            "localizador": "Ficha oficial de procedimiento: plazo 17-01-2026 a 17-03-2026, cerrado."
+          }
+        ],
+        "limite": "No es una convocatoria abierta a fecha de consulta; no se cuenta como acceso activo."
+      },
+      {
+        "programa": "IG408B préstamos directos para financiación empresarial",
+        "region": "Galicia",
+        "estado_al_2026_10_16": "plazo_abierto_2026-01-26/2026-12-01",
+        "familia": "financiación reembolsable; no subvención",
+        "espacios_relacionados": [
+          "ESP-GAL-01",
+          "ESP-GAL-03"
+        ],
+        "condiciones_publicadas": "Procedimiento del IGAPE dirigido a empresas con iniciativa empresarial en un centro de trabajo localizado en Galicia; se aplican condiciones por modalidad de préstamo.",
+        "fuente": {
+          "url": "https://sede.xunta.gal/detalle-procedemento?anno=2026&codtram=IG408B&lang=gl&numpub=1",
+          "localizador": "Procedimiento 2026/1: plazo abierto del 26-01-2026 al 01-12-2026; requisitos para empresas con centro de trabajo en Galicia."
+        },
+        "limite": "Es financiación reembolsable y no se incluye como subvención en la nota del criterio."
+      }
+    ],
+    "comparabilidad": "Cada pareja comparte programas regionales. Hay una convocatoria territorial adicional para Palencia cuyo encaje tecnologico no esta acreditado; por ahora no acredita ventaja puntuable de Magaz sobre Ircio. La elegibilidad depende de entidad, tamano, calendario, tipo de proyecto y gastos. Convocatorias cerradas o prestamos no acreditan subvencion activa."
+  }
+}

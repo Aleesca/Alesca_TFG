@@ -1,0 +1,1371 @@
+{
+  "fecha_consulta": "2026-10-16",
+  "limitaciones": "Perfil driving sin acreditacion de restricciones de pesados, trafico en tiempo real, peajes elegidos, descansos o ventanas de carga. Distancias corresponden a las rutas elegidas por el motor, no necesariamente las mas cortas. Duraciones no son plazos de camion. No demuestra acceso legal desde el vial al inmueble ni disponibilidad de una puerta.",
+  "consulta_osrm": "https://router.project-osrm.org/table/v1/driving/-7.8571773,42.3438932;-2.5036785,43.0359732;-4.7259906,41.6200024;14.4191276,48.0390046;-4.45243665566526,41.9848585288593;-2.91660735892805,42.659222381504;-1.15931751978033,40.367685906363;-0.995720537323667,41.6428939338008;-8.45441191275978,42.1084969347666;-8.58220990229397,42.4011400103365;-3.7159633,42.3657714;-0.87185,41.678332;-8.7364945,42.2246206;-8.7102069,42.2113172;-4.5206484,42.0012216;-2.9667368,42.681799;-1.0985579,40.3269151;-0.8973399,41.6435871;-8.734866,42.226747?annotations=distance,duration",
+  "alcance": "Nodos municipales de la red hipotetica y puntos de referencia de inmuebles, ajustados por OSRM a la red viaria. Aproximacion geografica para comparar ubicaciones, no rutas contratadas entre puertas logisticas. Aretxabaleta representa la zona vasca, sin acreditar origen compatible de culatas. PLATEA conserva su correspondencia catastral mayor pendiente.",
+  "perfil": "driving",
+  "atribucion": "Data copyright OpenStreetMap contributors, ODbL 1.0; routing OSRM public demonstration service.",
+  "fuente_registro": "data/emplazamiento/identificacion-inmuebles.json",
+  "documentacion": "https://project-osrm.org/docs/v5.24.0/api/#table-service",
+  "unidades": {
+    "distancia": "m",
+    "duracion": "s"
+  },
+  "matriz_osrm": {
+    "code": "Ok",
+    "distances": [
+      [
+        0,
+        598476.9,
+        348986.9,
+        2460265.8,
+        396460.1,
+        540368.8,
+        794277.6,
+        757559.3,
+        69031.8,
+        95929.5,
+        453787.4,
+        756381.7,
+        95905.6,
+        92590.2,
+        350806.6,
+        534269.4,
+        815749.1,
+        753930.9,
+        96110.4
+      ],
+      [
+        594730.9,
+        0,
+        272126.9,
+        1866565.8,
+        222016.4,
+        66275.9,
+        453463.1,
+        291808.9,
+        657427,
+        684324.8,
+        145574.4,
+        290631.4,
+        684300.8,
+        680985.4,
+        228506.1,
+        67804.1,
+        461878.2,
+        288180.6,
+        684505.6
+      ],
+      [
+        351154,
+        272674.3,
+        0,
+        2134463,
+        57077.7,
+        214566.2,
+        417556.9,
+        369510.9,
+        413850.2,
+        440747.9,
+        136704.5,
+        430579.1,
+        440724,
+        437408.5,
+        53944.1,
+        208466.8,
+        425972,
+        428128.3,
+        440928.7
+      ],
+      [
+        2458368.5,
+        1868716,
+        2135764.5,
+        0,
+        2085653.9,
+        1929913.4,
+        2055946.8,
+        1920480.5,
+        2521064.5,
+        2547962.3,
+        2009211.8,
+        1909657.5,
+        2547938.3,
+        2544623,
+        2092143.5,
+        1931441.5,
+        2046794.3,
+        1917200,
+        2548143
+      ],
+      [
+        396997.9,
+        223000.5,
+        55528.3,
+        2084789.3,
+        0,
+        164892.3,
+        408644.4,
+        382082.8,
+        459694.1,
+        486591.8,
+        87030.6,
+        380905.3,
+        486567.9,
+        483252.4,
+        8831.8,
+        158792.9,
+        417059.6,
+        378454.5,
+        486772.6
+      ],
+      [
+        538320.8,
+        65767.9,
+        215716.8,
+        1927556.5,
+        165606.3,
+        0,
+        397301.5,
+        235647.4,
+        601016.9,
+        627914.6,
+        89164.3,
+        234469.9,
+        627890.7,
+        624575.3,
+        172096,
+        6205.1,
+        405716.7,
+        232019.1,
+        628095.5
+      ],
+      [
+        819908.8,
+        454395.1,
+        417659.2,
+        2057409,
+        408153.3,
+        398521.7,
+        0,
+        168166.6,
+        882604.9,
+        909502.7,
+        372240.9,
+        178870,
+        909478.8,
+        906163.3,
+        414642.9,
+        401480.2,
+        9889.5,
+        165440.2,
+        909683.5
+      ],
+      [
+        754922.9,
+        293480.5,
+        368974.9,
+        1919502.4,
+        382208.4,
+        237607.1,
+        167182.7,
+        0,
+        817619,
+        844516.8,
+        305766.4,
+        17955.4,
+        844492.8,
+        841177.4,
+        388698.1,
+        240565.6,
+        175597.8,
+        13735.3,
+        844697.6
+      ],
+      [
+        68785.5,
+        660163.9,
+        410673.9,
+        2521952.8,
+        458147.2,
+        602055.9,
+        855964.8,
+        819246.3,
+        0,
+        63426.4,
+        515474.4,
+        818068.8,
+        36504.4,
+        33189,
+        412493.6,
+        595956.4,
+        877436.1,
+        815618,
+        36709.2
+      ],
+      [
+        95791.1,
+        687794.7,
+        438304.7,
+        2549583.5,
+        485777.9,
+        629686.6,
+        883595.5,
+        846877.1,
+        64658.7,
+        0,
+        543105.2,
+        845699.5,
+        36568.9,
+        37156,
+        440124.4,
+        623587.2,
+        905066.9,
+        843248.8,
+        36276.3
+      ],
+      [
+        453324.3,
+        145206.5,
+        134719.7,
+        2006995.3,
+        84609.2,
+        87098.4,
+        371986.2,
+        304288.9,
+        516020.4,
+        542918.1,
+        0,
+        303111.3,
+        542894.3,
+        539578.9,
+        91098.9,
+        80999,
+        380401.3,
+        300660.6,
+        543099
+      ],
+      [
+        750993.7,
+        289551.2,
+        428389.7,
+        1905421.1,
+        378279.2,
+        233677.8,
+        177538,
+        15883.8,
+        813689.8,
+        840587.5,
+        301837.1,
+        0,
+        840563.6,
+        837248.2,
+        384768.8,
+        236636.3,
+        185953.1,
+        5952.1,
+        840768.4
+      ],
+      [
+        96661.1,
+        688039.5,
+        438549.5,
+        2549828.3,
+        486022.8,
+        629931.4,
+        883840.3,
+        847121.9,
+        36299.5,
+        36238.5,
+        543350,
+        845944.3,
+        0,
+        5036.6,
+        440369.1,
+        623832,
+        905311.6,
+        843493.6,
+        382.9
+      ],
+      [
+        93429.4,
+        684807.8,
+        435317.8,
+        2546596.5,
+        482791,
+        626699.7,
+        880608.5,
+        843890.1,
+        33067.8,
+        36308,
+        540118.3,
+        842712.6,
+        3735.4,
+        0,
+        437137.4,
+        620600.3,
+        902079.9,
+        840261.8,
+        3940.1
+      ],
+      [
+        351615.9,
+        228277.4,
+        52889.8,
+        2090066,
+        8778.2,
+        170169.3,
+        413921.3,
+        387359.7,
+        414312.1,
+        441209.8,
+        92307.5,
+        386182.2,
+        441185.9,
+        437870.4,
+        0,
+        164069.8,
+        422336.5,
+        383731.4,
+        441390.6
+      ],
+      [
+        530476.8,
+        67241.9,
+        207872.8,
+        1929030.5,
+        157762.3,
+        6008.2,
+        407134.5,
+        245480.4,
+        593172.9,
+        620070.6,
+        81320.2,
+        244302.9,
+        620046.6,
+        616731.3,
+        164251.9,
+        0,
+        415549.7,
+        241852.1,
+        620251.5
+      ],
+      [
+        815602.5,
+        463635.8,
+        426899.9,
+        2048415.4,
+        417393.9,
+        407762.4,
+        9547.2,
+        177407.3,
+        878298.6,
+        905196.4,
+        381481.6,
+        188110.7,
+        905172.5,
+        901857,
+        423883.6,
+        410720.9,
+        0,
+        174680.9,
+        905377.3
+      ],
+      [
+        748895.6,
+        287453.1,
+        426291.6,
+        1909692.8,
+        376181.1,
+        231579.7,
+        164239.7,
+        10625.1,
+        811591.6,
+        838489.4,
+        299739,
+        6005.1,
+        838465.4,
+        835150.1,
+        382670.7,
+        234538.2,
+        172654.8,
+        0,
+        838670.3
+      ],
+      [
+        96898,
+        688276.4,
+        438786.4,
+        2550065.3,
+        486259.6,
+        630168.3,
+        884077.1,
+        847358.8,
+        36536.4,
+        36191.9,
+        543586.9,
+        846181.2,
+        307.8,
+        5273.5,
+        440606.1,
+        624068.9,
+        905548.6,
+        843730.4,
+        0
+      ]
+    ],
+    "destinations": [
+      {
+        "hint": "9-tggfrrYIEQAAAAEQAAAAgAAAAAAAAAQdE8QVpaNUFTO7dAAAAAABAAAAARAAAACAAAAAAAAADnKAEAPB2I_6cchgLnG4j_1R2GAgIALwMAAAAA",
+        "location": [
+          -7.856836,
+          42.343591
+        ],
+        "name": "Rúa Doutor Temes",
+        "distance": 43.76517381
+      },
+      {
+        "hint": "1m7Bgf___38eAAAAHgAAAM4AAAApAAAA4w2mQQAAAAC7uw9DXLzgQR4AAAAeAAAAzgAAACkAAADnKAEAiMrZ_-OskAIBzNn_Ra2QAgoAfxUAAAAA",
+        "location": [
+          -2.504056,
+          43.035875
+        ],
+        "name": "Durana kalea",
+        "distance": 32.6001401
+      },
+      {
+        "hint": "IKKYgP___39JAAAAVgAAAJIAAADbAQAAfgujQrnoX0F0IQxD9V_8Q0kAAABWAAAAkgAAANsBAADnKAEAY-K3_yISewIZ47f_IhJ7AgoADwAAAAAA",
+        "location": [
+          -4.726173,
+          41.620002
+        ],
+        "name": "Avenida de Madrid",
+        "distance": 15.16704538
+      },
+      {
+        "hint": "lm8gjP___38CAAAABwAAAAAAAAAjAAAAsTv4P0IALEAAAAAAyCS6QQIAAAAHAAAAAAAAACMAAADnKAEAuwTcABAE3QK4BNwAXQTdAgAAjwUAAAAA",
+        "location": [
+          14.419131,
+          48.038928
+        ],
+        "name": "Stadtplatz",
+        "distance": 8.564615977
+      },
+      {
+        "hint": "apzJgo6cyYKJAAAAZAAAANoBAABLAAAAIAK_QouDiULwuaRDhQlQQokAAABkAAAA2gEAAEsAAADnKAEA-w-8_7ikgAKrD7z_W6OAAg4APwYAAAAA",
+        "location": [
+          -4.452357,
+          41.985208
+        ],
+        "name": "Camino Viejo de Palencia",
+        "distance": 39.32740516
+      },
+      {
+        "hint": "Zcc2hGrHNoRbAAAAmgAAACAAAAAAAAAA8Lh9QsIo1UK2eq9BAAAAAFsAAACaAAAAIAAAAAAAAADnKAEA84DT_5DsigIBf9P_lu2KAgIAPwIAAAAA",
+        "location": [
+          -2.916109,
+          42.65896
+        ],
+        "name": "Calle Colombia",
+        "distance": 50.1339699
+      },
+      {
+        "hint": "GLK5gf___39SAQAADQIAAAAAAAAAAAAAMAVrQ2u0AUMAAAAAAAAAAFIBAAANAgAAAAAAAAAAAADnKAEA8lPu_wX6ZwJqT-7_RvZnAgAATwgAAAAA",
+        "location": [
+          -1.158158,
+          40.368645
+        ],
+        "name": "Calle París",
+        "distance": 145.0679935
+      },
+      {
+        "hint": "J0m9kzBJvZP0AAAACgEAAAAAAAAAAAAA5AcqQ99qOEMAAAAAAAAAAPQAAAAKAQAAAAAAAAAAAADnKAEAetHw_3dsewJ3zvD_jmt7AgAA3wkAAAAA",
+        "location": [
+          -0.99495,
+          41.643127
+        ],
+        "name": "",
+        "distance": 69.26730249
+      },
+      {
+        "hint": "SUtDhqdXPYcXAAAAAAAAAAAAAAAdAwAAlYTMQAAAAAAAAAAA7ERdQxcAAAAAAAAAAAAAAB0DAADnKAEArv9-_6KJggL0_n7_UYaCAgAAnxAAAAAA",
+        "location": [
+          -8.454226,
+          42.109346
+        ],
+        "name": "",
+        "distance": 95.54922414
+      },
+      {
+        "hint": "LhdxiSLpiZVvAAAATgAAAPwAAAAEAAAA1eOaQlesVkIr4C5DPzgzQG8AAABOAAAA_AAAAAQAAADnKAEAYAt9_9AAhwK-C33_dP2GAgYAnxAAAAAA",
+        "location": [
+          -8.582304,
+          42.402
+        ],
+        "name": "",
+        "distance": 95.84283923
+      },
+      {
+        "hint": "037EjNV-xIwAAAAABAAAAAAAAAAiAAAAAAAAAAOQSD8AAAAAhjDwQAAAAAACAAAAAAAAABEAAADnKAEAkk3H_6hyhgKFTMf_S3OGAgAATwkAAAAA",
+        "location": [
+          -3.715694,
+          42.365608
+        ],
+        "name": "",
+        "distance": 28.61292152
+      },
+      {
+        "hint": "9qLTgfii04FtAAAAPgAAAAAAAAAEAAAAKcORQlNCJEIAAAAArTUlQG0AAAA-AAAAAAAAAAQAAADnKAEAUrLy_371ewJWsvL__PV7AgAAvwUAAAAA",
+        "location": [
+          -0.871854,
+          41.678206
+        ],
+        "name": "Calle de Antonio Ubieto",
+        "distance": 13.99840242
+      },
+      {
+        "hint": "nc0jgSsDPog0AAAADQAAAAAAAAAbAAAAgQJpQogVYUEAAAAALgDnQDQAAAANAAAAAAAAABsAAADnKAEAb7J6_4tMhAIRsXr_7UuEAgAATwkAAAAA",
+        "location": [
+          -8.736145,
+          42.224779
+        ],
+        "name": "Rúa da Coruña",
+        "distance": 33.8076249
+      },
+      {
+        "hint": "oQ3EgqQNxIIcAAAAEQAAAAAAAADhAAAAAUWcQfZGNkEAAAAA3hkcQxwAAAARAAAAAAAAAOEAAADnKAEAKhl7_9AYhALBF3v_9ReEAgAAzwgAAAAA",
+        "location": [
+          -8.709846,
+          42.211536
+        ],
+        "name": "Camiño Cerdeira",
+        "distance": 38.4708333
+      },
+      {
+        "hint": "A_n0g____39dAAAAqgAAAEQAAAARAAAAa1yCQjfZVEKiXzpCPYpBQV0AAACqAAAARAAAABEAAADnKAEAEQe7_6fhgAI4Bbv_RuOAAggAXw4AAAAA",
+        "location": [
+          -4.520175,
+          42.000807
+        ],
+        "name": "Calle General San Martín",
+        "distance": 60.49243635
+      },
+      {
+        "hint": "zB1phP___39JAAAAVwAAAGIAAAAOAAAA-XFEQno6EUE2nYJCYwIQQUkAAABXAAAAYgAAAA4AAADnKAEAFbrS_9dHiwIvu9L_x0WLAgQATwQAAAAA",
+        "location": [
+          -2.967019,
+          42.682327
+        ],
+        "name": "Calle Rosalía de Castro",
+        "distance": 63.04417484
+      },
+      {
+        "hint": "7jDyhUxN6IwWAAAAPgAAACYAAAAAAAAAkgV3Qb_CK0IuD9BBAAAAABYAAAA-AAAAJgAAAAAAAADnKAEABzvv_xlYZwLCPO__A1dnAgoAfwIAAAAA",
+        "location": [
+          -1.099001,
+          40.327193
+        ],
+        "name": "Calle Pablo Monguió",
+        "distance": 48.68679826
+      },
+      {
+        "hint": "uGVCgP___38JAAAACwAAADsAAAAAAAAAnb4qQdauqj-k6INCAAAAAAkAAAALAAAAOwAAAAAAAADnKAEABk_y_4puewLETvL_Q257AgIA3wcAAAAA",
+        "location": [
+          -0.897274,
+          41.643658
+        ],
+        "name": "Calle de Corona de Aragón",
+        "distance": 9.614341512
+      },
+      {
+        "hint": "1JCxgJrNI4EAAAAAFAAAAAAAAADSAAAAAAAAACvlU0EAAAAAOrH8QgAAAAAUAAAAAAAAANIAAADnKAEAlLh6_-JThAJut3r_O1SEAgAAjwwAAAAAVc0jgf___38FAAAABQAAAHsAAAAAAAAAgwZfQAAAAADwTaRCAAAAAAUAAAAFAAAAewAAAAAAAADnKAEAlLh6_-JThAJut3r_O1SEAgYATxIAAAAA",
+        "location": [
+          -8.734572,
+          42.226658
+        ],
+        "name": "Rúa Conde de Torrecedeira / Rúa de Jaime Balmes",
+        "distance": 26.20815534
+      }
+    ],
+    "durations": [
+      [
+        0,
+        23403.5,
+        13700,
+        91780.6,
+        15619.7,
+        21250.7,
+        33431.3,
+        29621.4,
+        3263.5,
+        4596,
+        17674.1,
+        29478.2,
+        4480.9,
+        4214,
+        15402,
+        20866.5,
+        33173.2,
+        29414.3,
+        4518
+      ],
+      [
+        23438.3,
+        0,
+        10869.5,
+        68973.4,
+        8981.2,
+        3215.3,
+        17864.5,
+        11638.3,
+        26032.1,
+        27364.6,
+        6154.8,
+        11495.1,
+        27249.5,
+        26982.6,
+        9219.9,
+        3292.7,
+        18084.5,
+        11431.2,
+        27286.6
+      ],
+      [
+        14057.9,
+        11170.8,
+        0,
+        79547.9,
+        2832,
+        9018,
+        20424.5,
+        17202.9,
+        16651.7,
+        17984.2,
+        5902.7,
+        17245.5,
+        17869.1,
+        17602.2,
+        2668.8,
+        8633.8,
+        20644.5,
+        17181.6,
+        17906.2
+      ],
+      [
+        92037.3,
+        69191.7,
+        79468.5,
+        0,
+        77580.2,
+        71814.3,
+        79240.3,
+        73351.7,
+        94631.1,
+        95963.6,
+        74753.8,
+        72910.6,
+        95848.5,
+        95581.6,
+        77818.9,
+        71891.7,
+        78773.4,
+        73268.6,
+        95885.6
+      ],
+      [
+        15674.4,
+        9102.2,
+        2495,
+        77479.3,
+        0,
+        6949.4,
+        20207.1,
+        15320.1,
+        18268.2,
+        19600.7,
+        3834.1,
+        15176.9,
+        19485.6,
+        19218.7,
+        652.4,
+        6565.2,
+        20427.1,
+        15113,
+        19522.7
+      ],
+      [
+        21411.9,
+        3217.1,
+        8843.1,
+        71594.2,
+        6954.8,
+        0,
+        15748.3,
+        9522.1,
+        24005.7,
+        25338.2,
+        4128.4,
+        9378.9,
+        25223.1,
+        24956.2,
+        7193.5,
+        771,
+        15968.3,
+        9315,
+        25260.2
+      ],
+      [
+        33515.1,
+        18084.7,
+        20150.2,
+        78917.8,
+        20023.3,
+        15952.4,
+        0,
+        6919.2,
+        36108.9,
+        37441.4,
+        18562,
+        7316.4,
+        37326.3,
+        37059.4,
+        20262,
+        16375.3,
+        667.3,
+        6891.3,
+        37363.4
+      ],
+      [
+        29693.4,
+        11709,
+        16800.4,
+        73433.4,
+        15236.3,
+        9576.7,
+        6779,
+        0,
+        32287.2,
+        33619.7,
+        12409.9,
+        940.7,
+        33504.6,
+        33237.7,
+        15475,
+        9999.6,
+        6999,
+        912.4,
+        33541.7
+      ],
+      [
+        3144.4,
+        25821.3,
+        16117.8,
+        94198.4,
+        18037.5,
+        23668.5,
+        35849.1,
+        32039.2,
+        0,
+        3250.6,
+        20091.9,
+        31896,
+        2246.7,
+        1979.8,
+        17819.8,
+        23284.3,
+        35591,
+        31832.1,
+        2283.8
+      ],
+      [
+        4578.8,
+        27274.2,
+        17570.7,
+        95651.3,
+        19490.4,
+        25121.4,
+        37302,
+        33492.1,
+        3289.6,
+        0,
+        21544.8,
+        33348.9,
+        1920.9,
+        2093.4,
+        19272.7,
+        24737.2,
+        37043.9,
+        33285,
+        1971.6
+      ],
+      [
+        17686.9,
+        6182.1,
+        5530.4,
+        74559.2,
+        3642.1,
+        4029.3,
+        18478.3,
+        12400,
+        20280.7,
+        21613.2,
+        0,
+        12256.8,
+        21498.1,
+        21231.2,
+        3880.8,
+        3645.1,
+        18698.3,
+        12192.9,
+        21535.2
+      ],
+      [
+        29473.4,
+        11489,
+        16904.6,
+        73025.5,
+        15016.3,
+        9356.7,
+        7170.7,
+        944.5,
+        32067.2,
+        33399.7,
+        12189.9,
+        0,
+        33284.6,
+        33017.7,
+        15255,
+        9779.6,
+        7390.7,
+        606.6,
+        33321.7
+      ],
+      [
+        4483,
+        27159.9,
+        17456.4,
+        95537,
+        19376.1,
+        25007.1,
+        37187.7,
+        33377.8,
+        2281,
+        1973,
+        21430.5,
+        33234.6,
+        0,
+        582,
+        19158.4,
+        24622.9,
+        36929.6,
+        33170.7,
+        53
+      ],
+      [
+        4216.3,
+        26893.2,
+        17189.7,
+        95270.3,
+        19109.4,
+        24740.4,
+        36921,
+        33111.1,
+        2014.3,
+        2143,
+        21163.8,
+        32967.9,
+        586.6,
+        0,
+        18891.7,
+        24356.2,
+        36662.9,
+        32904,
+        623.7
+      ],
+      [
+        15513.3,
+        9244.4,
+        2422.9,
+        77621.5,
+        743,
+        7091.6,
+        20349.3,
+        15462.3,
+        18107.1,
+        19439.6,
+        3976.3,
+        15319.1,
+        19324.5,
+        19057.6,
+        0,
+        6707.4,
+        20569.3,
+        15255.2,
+        19361.6
+      ],
+      [
+        21083.7,
+        3256,
+        8514.9,
+        71633.1,
+        6626.6,
+        745.2,
+        16156.1,
+        9929.9,
+        23677.5,
+        25010,
+        3800.2,
+        9786.7,
+        24894.9,
+        24628,
+        6865.3,
+        0,
+        16376.1,
+        9722.8,
+        24932
+      ],
+      [
+        33204.9,
+        18199.2,
+        20264.7,
+        78532.2,
+        20137.8,
+        16066.9,
+        662.5,
+        7033.7,
+        35798.7,
+        37131.2,
+        18676.5,
+        7430.9,
+        37016.1,
+        36749.2,
+        20376.5,
+        16489.8,
+        0,
+        7005.8,
+        37053.2
+      ],
+      [
+        29475,
+        11490.6,
+        16906.2,
+        73300.5,
+        15017.9,
+        9358.3,
+        6757.6,
+        958.5,
+        32068.8,
+        33401.3,
+        12191.5,
+        610.1,
+        33286.2,
+        33019.3,
+        15256.6,
+        9781.2,
+        6977.6,
+        0,
+        33323.3
+      ],
+      [
+        4522,
+        27198.9,
+        17495.4,
+        95576,
+        19415.1,
+        25046.1,
+        37226.7,
+        33416.8,
+        2320,
+        1995.6,
+        21469.5,
+        33273.6,
+        49,
+        621,
+        19197.4,
+        24661.9,
+        36968.6,
+        33209.7,
+        0
+      ]
+    ],
+    "sources": [
+      {
+        "hint": "9-tggfrrYIEQAAAAEQAAAAgAAAAAAAAAQdE8QVpaNUFTO7dAAAAAABAAAAARAAAACAAAAAAAAADnKAEAPB2I_6cchgLnG4j_1R2GAgIALwMAAAAA",
+        "location": [
+          -7.856836,
+          42.343591
+        ],
+        "name": "Rúa Doutor Temes",
+        "distance": 43.76517381
+      },
+      {
+        "hint": "1m7Bgf___38eAAAAHgAAAM4AAAApAAAA4w2mQQAAAAC7uw9DXLzgQR4AAAAeAAAAzgAAACkAAADnKAEAiMrZ_-OskAIBzNn_Ra2QAgoAfxUAAAAA",
+        "location": [
+          -2.504056,
+          43.035875
+        ],
+        "name": "Durana kalea",
+        "distance": 32.6001401
+      },
+      {
+        "hint": "IKKYgP___39JAAAAVgAAAJIAAADbAQAAfgujQrnoX0F0IQxD9V_8Q0kAAABWAAAAkgAAANsBAADnKAEAY-K3_yISewIZ47f_IhJ7AgoADwAAAAAA",
+        "location": [
+          -4.726173,
+          41.620002
+        ],
+        "name": "Avenida de Madrid",
+        "distance": 15.16704538
+      },
+      {
+        "hint": "lm8gjP___38CAAAABwAAAAAAAAAjAAAAsTv4P0IALEAAAAAAyCS6QQIAAAAHAAAAAAAAACMAAADnKAEAuwTcABAE3QK4BNwAXQTdAgAAjwUAAAAA",
+        "location": [
+          14.419131,
+          48.038928
+        ],
+        "name": "Stadtplatz",
+        "distance": 8.564615977
+      },
+      {
+        "hint": "apzJgo6cyYKJAAAAZAAAANoBAABLAAAAIAK_QouDiULwuaRDhQlQQokAAABkAAAA2gEAAEsAAADnKAEA-w-8_7ikgAKrD7z_W6OAAg4APwYAAAAA",
+        "location": [
+          -4.452357,
+          41.985208
+        ],
+        "name": "Camino Viejo de Palencia",
+        "distance": 39.32740516
+      },
+      {
+        "hint": "Zcc2hGrHNoRbAAAAmgAAACAAAAAAAAAA8Lh9QsIo1UK2eq9BAAAAAFsAAACaAAAAIAAAAAAAAADnKAEA84DT_5DsigIBf9P_lu2KAgIAPwIAAAAA",
+        "location": [
+          -2.916109,
+          42.65896
+        ],
+        "name": "Calle Colombia",
+        "distance": 50.1339699
+      },
+      {
+        "hint": "GLK5gf___39SAQAADQIAAAAAAAAAAAAAMAVrQ2u0AUMAAAAAAAAAAFIBAAANAgAAAAAAAAAAAADnKAEA8lPu_wX6ZwJqT-7_RvZnAgAATwgAAAAA",
+        "location": [
+          -1.158158,
+          40.368645
+        ],
+        "name": "Calle París",
+        "distance": 145.0679935
+      },
+      {
+        "hint": "J0m9kzBJvZP0AAAACgEAAAAAAAAAAAAA5AcqQ99qOEMAAAAAAAAAAPQAAAAKAQAAAAAAAAAAAADnKAEAetHw_3dsewJ3zvD_jmt7AgAA3wkAAAAA",
+        "location": [
+          -0.99495,
+          41.643127
+        ],
+        "name": "",
+        "distance": 69.26730249
+      },
+      {
+        "hint": "SUtDhqdXPYcXAAAAAAAAAAAAAAAdAwAAlYTMQAAAAAAAAAAA7ERdQxcAAAAAAAAAAAAAAB0DAADnKAEArv9-_6KJggL0_n7_UYaCAgAAnxAAAAAA",
+        "location": [
+          -8.454226,
+          42.109346
+        ],
+        "name": "",
+        "distance": 95.54922414
+      },
+      {
+        "hint": "LhdxiSLpiZVvAAAATgAAAPwAAAAEAAAA1eOaQlesVkIr4C5DPzgzQG8AAABOAAAA_AAAAAQAAADnKAEAYAt9_9AAhwK-C33_dP2GAgYAnxAAAAAA",
+        "location": [
+          -8.582304,
+          42.402
+        ],
+        "name": "",
+        "distance": 95.84283923
+      },
+      {
+        "hint": "037EjNV-xIwAAAAABAAAAAAAAAAiAAAAAAAAAAOQSD8AAAAAhjDwQAAAAAACAAAAAAAAABEAAADnKAEAkk3H_6hyhgKFTMf_S3OGAgAATwkAAAAA",
+        "location": [
+          -3.715694,
+          42.365608
+        ],
+        "name": "",
+        "distance": 28.61292152
+      },
+      {
+        "hint": "9qLTgfii04FtAAAAPgAAAAAAAAAEAAAAKcORQlNCJEIAAAAArTUlQG0AAAA-AAAAAAAAAAQAAADnKAEAUrLy_371ewJWsvL__PV7AgAAvwUAAAAA",
+        "location": [
+          -0.871854,
+          41.678206
+        ],
+        "name": "Calle de Antonio Ubieto",
+        "distance": 13.99840242
+      },
+      {
+        "hint": "nc0jgSsDPog0AAAADQAAAAAAAAAbAAAAgQJpQogVYUEAAAAALgDnQDQAAAANAAAAAAAAABsAAADnKAEAb7J6_4tMhAIRsXr_7UuEAgAATwkAAAAA",
+        "location": [
+          -8.736145,
+          42.224779
+        ],
+        "name": "Rúa da Coruña",
+        "distance": 33.8076249
+      },
+      {
+        "hint": "oQ3EgqQNxIIcAAAAEQAAAAAAAADhAAAAAUWcQfZGNkEAAAAA3hkcQxwAAAARAAAAAAAAAOEAAADnKAEAKhl7_9AYhALBF3v_9ReEAgAAzwgAAAAA",
+        "location": [
+          -8.709846,
+          42.211536
+        ],
+        "name": "Camiño Cerdeira",
+        "distance": 38.4708333
+      },
+      {
+        "hint": "A_n0g____39dAAAAqgAAAEQAAAARAAAAa1yCQjfZVEKiXzpCPYpBQV0AAACqAAAARAAAABEAAADnKAEAEQe7_6fhgAI4Bbv_RuOAAggAXw4AAAAA",
+        "location": [
+          -4.520175,
+          42.000807
+        ],
+        "name": "Calle General San Martín",
+        "distance": 60.49243635
+      },
+      {
+        "hint": "zB1phP___39JAAAAVwAAAGIAAAAOAAAA-XFEQno6EUE2nYJCYwIQQUkAAABXAAAAYgAAAA4AAADnKAEAFbrS_9dHiwIvu9L_x0WLAgQATwQAAAAA",
+        "location": [
+          -2.967019,
+          42.682327
+        ],
+        "name": "Calle Rosalía de Castro",
+        "distance": 63.04417484
+      },
+      {
+        "hint": "7jDyhUxN6IwWAAAAPgAAACYAAAAAAAAAkgV3Qb_CK0IuD9BBAAAAABYAAAA-AAAAJgAAAAAAAADnKAEABzvv_xlYZwLCPO__A1dnAgoAfwIAAAAA",
+        "location": [
+          -1.099001,
+          40.327193
+        ],
+        "name": "Calle Pablo Monguió",
+        "distance": 48.68679826
+      },
+      {
+        "hint": "uGVCgP___38JAAAACwAAADsAAAAAAAAAnb4qQdauqj-k6INCAAAAAAkAAAALAAAAOwAAAAAAAADnKAEABk_y_4puewLETvL_Q257AgIA3wcAAAAA",
+        "location": [
+          -0.897274,
+          41.643658
+        ],
+        "name": "Calle de Corona de Aragón",
+        "distance": 9.614341512
+      },
+      {
+        "hint": "1JCxgJrNI4EAAAAAFAAAAAAAAADSAAAAAAAAACvlU0EAAAAAOrH8QgAAAAAUAAAAAAAAANIAAADnKAEAlLh6_-JThAJut3r_O1SEAgAAjwwAAAAAVc0jgf___38FAAAABQAAAHsAAAAAAAAAgwZfQAAAAADwTaRCAAAAAAUAAAAFAAAAewAAAAAAAADnKAEAlLh6_-JThAJut3r_O1SEAgYATxIAAAAA",
+        "location": [
+          -8.734572,
+          42.226658
+        ],
+        "name": "Rúa Conde de Torrecedeira / Rúa de Jaime Balmes",
+        "distance": 26.20815534
+      }
+    ]
+  },
+  "nodos": [
+    {
+      "nombre": "Ourense",
+      "latitud": 42.3438932,
+      "longitud": -7.8571773,
+      "tipo": "nodo_municipal_hipotetico",
+      "fuente": "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&city=Ourense&country=Spain",
+      "osm_relation": 343932,
+      "id": "SUM-OU"
+    },
+    {
+      "nombre": "Aretxabaleta",
+      "latitud": 43.0359732,
+      "longitud": -2.5036785,
+      "tipo": "nodo_municipal_hipotetico",
+      "fuente": "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=Aretxabaleta%2C%20Gipuzkoa%2C%20Spain",
+      "osm_relation": 343226,
+      "id": "SUM-PV"
+    },
+    {
+      "nombre": "Valladolid",
+      "latitud": 41.6200024,
+      "longitud": -4.7259906,
+      "tipo": "nodo_municipal_hipotetico",
+      "fuente": "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=Valladolid%2C%20Castilla%20y%20Leon%2C%20Spain",
+      "osm_relation": 348849,
+      "id": "DST-ES"
+    },
+    {
+      "nombre": "Steyr",
+      "latitud": 48.0390046,
+      "longitud": 14.4191276,
+      "tipo": "nodo_municipal_hipotetico",
+      "fuente": "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=Steyr%2C%20Austria",
+      "osm_relation": 90143,
+      "id": "DST-EU"
+    },
+    {
+      "nombre": "Magaz UA-1, M2-12",
+      "latitud": 41.9848585288593,
+      "longitud": -4.45243665566526,
+      "tipo": "punto_referencia_registro_inmueble",
+      "fuente": "data/emplazamiento/identificacion-inmuebles.json",
+      "id": "ESP-CYL-01"
+    },
+    {
+      "nombre": "Ircio Actividades, 14.14",
+      "latitud": 42.659222381504,
+      "longitud": -2.91660735892805,
+      "tipo": "punto_referencia_registro_inmueble",
+      "fuente": "data/emplazamiento/identificacion-inmuebles.json",
+      "id": "ESP-CYL-02"
+    },
+    {
+      "nombre": "PLATEA, LI-1.7",
+      "latitud": 40.367685906363,
+      "longitud": -1.15931751978033,
+      "tipo": "referencia_de_unidad_catastral_mayor_no_centro_del_lote",
+      "fuente": "data/emplazamiento/identificacion-inmuebles.json",
+      "id": "ESP-ARA-01"
+    },
+    {
+      "nombre": "PLAZA, ALI-30",
+      "latitud": 41.6428939338008,
+      "longitud": -0.995720537323667,
+      "tipo": "punto_referencia_registro_inmueble",
+      "fuente": "data/emplazamiento/identificacion-inmuebles.json",
+      "id": "ESP-ARA-03"
+    },
+    {
+      "nombre": "PLISAN, LE-3.6",
+      "latitud": 42.1084969347666,
+      "longitud": -8.45441191275978,
+      "tipo": "punto_referencia_registro_inmueble",
+      "fuente": "data/emplazamiento/identificacion-inmuebles.json",
+      "id": "ESP-GAL-01"
+    },
+    {
+      "nombre": "A Reigosa, P-08",
+      "latitud": 42.4011400103365,
+      "longitud": -8.58220990229397,
+      "tipo": "punto_referencia_registro_inmueble",
+      "fuente": "data/emplazamiento/identificacion-inmuebles.json",
+      "id": "ESP-GAL-03"
+    },
+    {
+      "id": "ECO-VALLCAL",
+      "nombre": "Suministros Industriales Vallcal, 10, Calle Merindad de Sotoscueva, Polígono Industrial de Villalonquéjar, Residencial La Rebolleda, Burgos, Castilla y León, 09001, España",
+      "tipo": "referencia_geocodificada_building",
+      "latitud": 42.3657714,
+      "longitud": -3.7159633,
+      "fuente": "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=Calle%20Merindad%20de%20Sotoscueva%2010%2C%20Burgos%2C%20Spain",
+      "fuente_actividad": "https://www.vallcal.com/",
+      "referencia_osm": "way/52174101",
+      "precision": "El tipo de objeto geocodificado indica edificio, direccion, plaza o nucleo; no se atribuye precision de portal cuando no aparece."
+    },
+    {
+      "id": "ECO-ZTOOLING",
+      "nombre": "8, Calle Antonio Ubieto, Picarral, El Rabal, Zaragoza, Aragón, 50015, España",
+      "tipo": "referencia_geocodificada_place",
+      "latitud": 41.678332,
+      "longitud": -0.87185,
+      "fuente": "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=Calle%20Antonio%20Ubieto%208%2C%20Zaragoza%2C%20Spain",
+      "fuente_actividad": "https://ztooling.es/",
+      "referencia_osm": "node/2353944651",
+      "precision": "El tipo de objeto geocodificado indica edificio, direccion, plaza o nucleo; no se atribuye precision de portal cuando no aparece."
+    },
+    {
+      "id": "ECO-SANVICOR",
+      "nombre": "Praza de Eugenio Fadrique, O Chouzo, Vigo, Pontevedra, Galicia, España",
+      "tipo": "referencia_geocodificada_park",
+      "latitud": 42.2246206,
+      "longitud": -8.7364945,
+      "fuente": "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=Eugenio%20Fadrique%2C%20Vigo%2C%20Spain",
+      "fuente_actividad": "https://www.sanvicor.es/",
+      "referencia_osm": "way/90043149",
+      "precision": "El tipo de objeto geocodificado indica edificio, direccion, plaza o nucleo; no se atribuye precision de portal cuando no aparece."
+    },
+    {
+      "id": "ECO-VIBRAL",
+      "nombre": "Fragosiño, Sárdoma, Vigo, Pontevedra, Galicia, 36214, España",
+      "tipo": "referencia_geocodificada_hamlet",
+      "latitud": 42.2113172,
+      "longitud": -8.7102069,
+      "fuente": "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=Fragosi%C3%B1o%2C%20Vigo%2C%20Spain",
+      "fuente_actividad": "https://vibral.net/",
+      "referencia_osm": "node/11902503394",
+      "precision": "El tipo de objeto geocodificado indica edificio, direccion, plaza o nucleo; no se atribuye precision de portal cuando no aparece."
+    },
+    {
+      "id": "FOR-PAL",
+      "nombre": "IES Trinidad Arroyo",
+      "tipo": "referencia_geocodificada_centro",
+      "latitud": 42.0012216,
+      "longitud": -4.5206484,
+      "fuente": "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=3&q=IES+Trinidad+Arroyo%2C+Palencia%2C+Spain",
+      "fuente_direccion": {
+        "url": "http://iestrinidadarroyo.centros.educa.jcyl.es/sitio/index.cgi?wid_item=2&wid_seccion=1",
+        "localizador": "Apartado ¿Dónde estamos?: calle Filipinos s/n, zona sur de Palencia."
+      },
+      "direccion_publicada": "Calle Filipinos, s/n, Palencia",
+      "referencia_osm": "way/151296893",
+      "precision": "Referencia del recinto o direccion publicada; no puerta ni tiempo real de desplazamiento."
+    },
+    {
+      "id": "FOR-MIR",
+      "nombre": "Instituto Técnico Industrial de Miranda",
+      "tipo": "referencia_geocodificada_centro",
+      "latitud": 42.681799,
+      "longitud": -2.9667368,
+      "fuente": "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=3&q=Instituto+Tecnico+Industrial%2C+Miranda+de+Ebro%2C+Spain",
+      "fuente_direccion": {
+        "url": "https://directorio.educa.jcyl.es/es/centros/2026/1-9004099-instituto-tecnico-industrial-de-miranda",
+        "localizador": "Ficha del centro, Datos Generales: dirección y municipio."
+      },
+      "direccion_publicada": "Carretera de Orón, 28, 09200 Miranda de Ebro (Burgos)",
+      "referencia_osm": "way/219533832",
+      "precision": "Referencia del recinto o direccion publicada; no puerta ni tiempo real de desplazamiento."
+    },
+    {
+      "id": "FOR-TER",
+      "nombre": "IES Segundo de Chomón",
+      "tipo": "referencia_geocodificada_centro",
+      "latitud": 40.3269151,
+      "longitud": -1.0985579,
+      "fuente": "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=3&q=IES+Segundo+de+Chomon%2C+Teruel%2C+Spain",
+      "fuente_direccion": {
+        "url": "https://educa.aragon.es/documents/20126/0/Resoluci%C3%B3n+y+anexos+%28web%29.pdf/7a77724c-0a6c-972b-1393-1a03918f9a4b?t=1686914699690",
+        "localizador": "Documento oficial de Aragón, entrada IES Segundo de Chomón: C/ Pablo Monguió 48, Teruel."
+      },
+      "direccion_publicada": "Calle Pablo Monguió, 48, Teruel",
+      "referencia_osm": "way/769264767",
+      "precision": "Referencia del recinto o direccion publicada; no puerta ni tiempo real de desplazamiento."
+    },
+    {
+      "id": "FOR-ZAR",
+      "nombre": "CPIFP Corona de Aragón",
+      "tipo": "direccion_geocodificada",
+      "latitud": 41.6435871,
+      "longitud": -0.8973399,
+      "fuente": "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=3&q=Corona+de+Aragon+35%2C+Zaragoza%2C+Spain",
+      "fuente_direccion": {
+        "url": "https://educa.aragon.es/documents/20126/0/SEDES+INFANTIL.pdf/e9e35ab1-f280-ff60-1cb4-d89c4b36e017?t=1655212263764",
+        "localizador": "Documento oficial de Aragón, listado de sedes: IES/CPIFP Corona de Aragón, C/ Corona de Aragón 35, Zaragoza."
+      },
+      "direccion_publicada": "Calle Corona de Aragón, 35, 50009 Zaragoza",
+      "referencia_osm": "node/2132162358",
+      "precision": "Referencia del recinto o direccion publicada; no puerta ni tiempo real de desplazamiento."
+    },
+    {
+      "id": "FOR-VIG",
+      "nombre": "IES Politécnico de Vigo",
+      "tipo": "coordenadas_centro_publicadas",
+      "latitud": 42.226747,
+      "longitud": -8.734866,
+      "fuente": "https://www.edu.xunta.gal/fp/centro/36011634",
+      "fuente_direccion": {
+        "url": "https://www.edu.xunta.gal/fp/centro/36011634",
+        "localizador": "Ficha oficial del centro 36011634: dirección, latitud y longitud."
+      },
+      "direccion_publicada": "Rúa Torrecedeira, 88, 36208 Vigo (Pontevedra)",
+      "referencia_osm": null,
+      "precision": "Referencia del recinto o direccion publicada; no puerta ni tiempo real de desplazamiento."
+    }
+  ],
+  "alcance_formacion": "Centros con oferta pertinente publicada; geocodificacion de recinto o direccion, umbral comun60min en ambas direcciones. No estima trafico real, frecuencia de transporte colectivo ni disponibilidad de personas."
+}

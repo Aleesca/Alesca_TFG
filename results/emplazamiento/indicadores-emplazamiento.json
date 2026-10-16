@@ -1,0 +1,1392 @@
+{
+  "logistica": {
+    "orden_arcos": [
+      "Ourense a parcela",
+      "Aretxabaleta a parcela",
+      "Parcela a destino"
+    ],
+    "perfil": "driving",
+    "nodos_y_ajustes": [
+      {
+        "id": "SUM-OU",
+        "tipo": "nodo_municipal_hipotetico",
+        "posicion_solicitada_lon_lat": [
+          -7.8571773,
+          42.3438932
+        ],
+        "posicion_ajustada_lon_lat": [
+          -7.856836,
+          42.343591
+        ],
+        "desplazamiento_a_red_m": 43.76517381
+      },
+      {
+        "id": "SUM-PV",
+        "tipo": "nodo_municipal_hipotetico",
+        "posicion_solicitada_lon_lat": [
+          -2.5036785,
+          43.0359732
+        ],
+        "posicion_ajustada_lon_lat": [
+          -2.504056,
+          43.035875
+        ],
+        "desplazamiento_a_red_m": 32.6001401
+      },
+      {
+        "id": "DST-ES",
+        "tipo": "nodo_municipal_hipotetico",
+        "posicion_solicitada_lon_lat": [
+          -4.7259906,
+          41.6200024
+        ],
+        "posicion_ajustada_lon_lat": [
+          -4.726173,
+          41.620002
+        ],
+        "desplazamiento_a_red_m": 15.16704538
+      },
+      {
+        "id": "DST-EU",
+        "tipo": "nodo_municipal_hipotetico",
+        "posicion_solicitada_lon_lat": [
+          14.4191276,
+          48.0390046
+        ],
+        "posicion_ajustada_lon_lat": [
+          14.419131,
+          48.038928
+        ],
+        "desplazamiento_a_red_m": 8.564615977
+      },
+      {
+        "id": "ESP-CYL-01",
+        "tipo": "punto_referencia_registro_inmueble",
+        "posicion_solicitada_lon_lat": [
+          -4.45243665566526,
+          41.9848585288593
+        ],
+        "posicion_ajustada_lon_lat": [
+          -4.452357,
+          41.985208
+        ],
+        "desplazamiento_a_red_m": 39.32740516
+      },
+      {
+        "id": "ESP-CYL-02",
+        "tipo": "punto_referencia_registro_inmueble",
+        "posicion_solicitada_lon_lat": [
+          -2.91660735892805,
+          42.659222381504
+        ],
+        "posicion_ajustada_lon_lat": [
+          -2.916109,
+          42.65896
+        ],
+        "desplazamiento_a_red_m": 50.1339699
+      },
+      {
+        "id": "ESP-ARA-01",
+        "tipo": "referencia_de_unidad_catastral_mayor_no_centro_del_lote",
+        "posicion_solicitada_lon_lat": [
+          -1.15931751978033,
+          40.367685906363
+        ],
+        "posicion_ajustada_lon_lat": [
+          -1.158158,
+          40.368645
+        ],
+        "desplazamiento_a_red_m": 145.0679935
+      },
+      {
+        "id": "ESP-ARA-03",
+        "tipo": "punto_referencia_registro_inmueble",
+        "posicion_solicitada_lon_lat": [
+          -0.995720537323667,
+          41.6428939338008
+        ],
+        "posicion_ajustada_lon_lat": [
+          -0.99495,
+          41.643127
+        ],
+        "desplazamiento_a_red_m": 69.26730249
+      },
+      {
+        "id": "ESP-GAL-01",
+        "tipo": "punto_referencia_registro_inmueble",
+        "posicion_solicitada_lon_lat": [
+          -8.45441191275978,
+          42.1084969347666
+        ],
+        "posicion_ajustada_lon_lat": [
+          -8.454226,
+          42.109346
+        ],
+        "desplazamiento_a_red_m": 95.54922414
+      },
+      {
+        "id": "ESP-GAL-03",
+        "tipo": "punto_referencia_registro_inmueble",
+        "posicion_solicitada_lon_lat": [
+          -8.58220990229397,
+          42.4011400103365
+        ],
+        "posicion_ajustada_lon_lat": [
+          -8.582304,
+          42.402
+        ],
+        "desplazamiento_a_red_m": 95.84283923
+      },
+      {
+        "id": "ECO-VALLCAL",
+        "tipo": "referencia_geocodificada_building",
+        "posicion_solicitada_lon_lat": [
+          -3.7159633,
+          42.3657714
+        ],
+        "posicion_ajustada_lon_lat": [
+          -3.715694,
+          42.365608
+        ],
+        "desplazamiento_a_red_m": 28.61292152
+      },
+      {
+        "id": "ECO-ZTOOLING",
+        "tipo": "referencia_geocodificada_place",
+        "posicion_solicitada_lon_lat": [
+          -0.87185,
+          41.678332
+        ],
+        "posicion_ajustada_lon_lat": [
+          -0.871854,
+          41.678206
+        ],
+        "desplazamiento_a_red_m": 13.99840242
+      },
+      {
+        "id": "ECO-SANVICOR",
+        "tipo": "referencia_geocodificada_park",
+        "posicion_solicitada_lon_lat": [
+          -8.7364945,
+          42.2246206
+        ],
+        "posicion_ajustada_lon_lat": [
+          -8.736145,
+          42.224779
+        ],
+        "desplazamiento_a_red_m": 33.8076249
+      },
+      {
+        "id": "ECO-VIBRAL",
+        "tipo": "referencia_geocodificada_hamlet",
+        "posicion_solicitada_lon_lat": [
+          -8.7102069,
+          42.2113172
+        ],
+        "posicion_ajustada_lon_lat": [
+          -8.709846,
+          42.211536
+        ],
+        "desplazamiento_a_red_m": 38.4708333
+      },
+      {
+        "id": "FOR-PAL",
+        "tipo": "referencia_geocodificada_centro",
+        "posicion_solicitada_lon_lat": [
+          -4.5206484,
+          42.0012216
+        ],
+        "posicion_ajustada_lon_lat": [
+          -4.520175,
+          42.000807
+        ],
+        "desplazamiento_a_red_m": 60.49243635
+      },
+      {
+        "id": "FOR-MIR",
+        "tipo": "referencia_geocodificada_centro",
+        "posicion_solicitada_lon_lat": [
+          -2.9667368,
+          42.681799
+        ],
+        "posicion_ajustada_lon_lat": [
+          -2.967019,
+          42.682327
+        ],
+        "desplazamiento_a_red_m": 63.04417484
+      },
+      {
+        "id": "FOR-TER",
+        "tipo": "referencia_geocodificada_centro",
+        "posicion_solicitada_lon_lat": [
+          -1.0985579,
+          40.3269151
+        ],
+        "posicion_ajustada_lon_lat": [
+          -1.099001,
+          40.327193
+        ],
+        "desplazamiento_a_red_m": 48.68679826
+      },
+      {
+        "id": "FOR-ZAR",
+        "tipo": "direccion_geocodificada",
+        "posicion_solicitada_lon_lat": [
+          -0.8973399,
+          41.6435871
+        ],
+        "posicion_ajustada_lon_lat": [
+          -0.897274,
+          41.643658
+        ],
+        "desplazamiento_a_red_m": 9.614341512
+      },
+      {
+        "id": "FOR-VIG",
+        "tipo": "coordenadas_centro_publicadas",
+        "posicion_solicitada_lon_lat": [
+          -8.734866,
+          42.226747
+        ],
+        "posicion_ajustada_lon_lat": [
+          -8.734572,
+          42.226658
+        ],
+        "desplazamiento_a_red_m": 26.20815534
+      }
+    ],
+    "parcelas": [
+      {
+        "espacio_id": "ESP-CYL-01",
+        "escenarios": [
+          {
+            "escenario": "BASE",
+            "destino": "DST-ES",
+            "arcos_km": [
+              396.46009999999995,
+              222.0164,
+              55.5283
+            ],
+            "indice_media_tres_arcos_km": 224.66826666666665,
+            "sensibilidad_peso_destino": [
+              {
+                "peso_destino": 0.25,
+                "peso_cada_origen": 0.375,
+                "indice_km": 245.8107625
+              },
+              {
+                "peso_destino": 0.5,
+                "peso_cada_origen": 0.25,
+                "indice_km": 182.383275
+              },
+              {
+                "peso_destino": 0.75,
+                "peso_cada_origen": 0.125,
+                "indice_km": 118.9557875
+              }
+            ],
+            "dominado_en_los_tres_arcos_por": []
+          },
+          {
+            "escenario": "DESTINO_EUROPEO",
+            "destino": "DST-EU",
+            "arcos_km": [
+              396.46009999999995,
+              222.0164,
+              2084.7893
+            ],
+            "indice_media_tres_arcos_km": 901.0885999999999,
+            "sensibilidad_peso_destino": [
+              {
+                "peso_destino": 0.25,
+                "peso_cada_origen": 0.375,
+                "indice_km": 753.1260125
+              },
+              {
+                "peso_destino": 0.5,
+                "peso_cada_origen": 0.25,
+                "indice_km": 1197.013775
+              },
+              {
+                "peso_destino": 0.75,
+                "peso_cada_origen": 0.125,
+                "indice_km": 1640.9015375
+              }
+            ],
+            "dominado_en_los_tres_arcos_por": []
+          }
+        ]
+      },
+      {
+        "espacio_id": "ESP-CYL-02",
+        "escenarios": [
+          {
+            "escenario": "BASE",
+            "destino": "DST-ES",
+            "arcos_km": [
+              540.3688000000001,
+              66.2759,
+              215.71679999999998
+            ],
+            "indice_media_tres_arcos_km": 274.12050000000005,
+            "sensibilidad_peso_destino": [
+              {
+                "peso_destino": 0.25,
+                "peso_cada_origen": 0.375,
+                "indice_km": 281.42096250000003
+              },
+              {
+                "peso_destino": 0.5,
+                "peso_cada_origen": 0.25,
+                "indice_km": 259.51957500000003
+              },
+              {
+                "peso_destino": 0.75,
+                "peso_cada_origen": 0.125,
+                "indice_km": 237.6181875
+              }
+            ],
+            "dominado_en_los_tres_arcos_por": []
+          },
+          {
+            "escenario": "DESTINO_EUROPEO",
+            "destino": "DST-EU",
+            "arcos_km": [
+              540.3688000000001,
+              66.2759,
+              1927.5565
+            ],
+            "indice_media_tres_arcos_km": 844.7337333333334,
+            "sensibilidad_peso_destino": [
+              {
+                "peso_destino": 0.25,
+                "peso_cada_origen": 0.375,
+                "indice_km": 709.3808875
+              },
+              {
+                "peso_destino": 0.5,
+                "peso_cada_origen": 0.25,
+                "indice_km": 1115.439425
+              },
+              {
+                "peso_destino": 0.75,
+                "peso_cada_origen": 0.125,
+                "indice_km": 1521.4979625
+              }
+            ],
+            "dominado_en_los_tres_arcos_por": []
+          }
+        ]
+      },
+      {
+        "espacio_id": "ESP-ARA-01",
+        "escenarios": [
+          {
+            "escenario": "BASE",
+            "destino": "DST-ES",
+            "arcos_km": [
+              794.2776,
+              453.4631,
+              417.6592
+            ],
+            "indice_media_tres_arcos_km": 555.1333,
+            "sensibilidad_peso_destino": [
+              {
+                "peso_destino": 0.25,
+                "peso_cada_origen": 0.375,
+                "indice_km": 572.3175625
+              },
+              {
+                "peso_destino": 0.5,
+                "peso_cada_origen": 0.25,
+                "indice_km": 520.764775
+              },
+              {
+                "peso_destino": 0.75,
+                "peso_cada_origen": 0.125,
+                "indice_km": 469.21198749999996
+              }
+            ],
+            "dominado_en_los_tres_arcos_por": [
+              "ESP-CYL-01",
+              "ESP-CYL-02",
+              "ESP-ARA-03"
+            ]
+          },
+          {
+            "escenario": "DESTINO_EUROPEO",
+            "destino": "DST-EU",
+            "arcos_km": [
+              794.2776,
+              453.4631,
+              2057.409
+            ],
+            "indice_media_tres_arcos_km": 1101.7165666666667,
+            "sensibilidad_peso_destino": [
+              {
+                "peso_destino": 0.25,
+                "peso_cada_origen": 0.375,
+                "indice_km": 982.2550125
+              },
+              {
+                "peso_destino": 0.5,
+                "peso_cada_origen": 0.25,
+                "indice_km": 1340.6396750000001
+              },
+              {
+                "peso_destino": 0.75,
+                "peso_cada_origen": 0.125,
+                "indice_km": 1699.0243375000002
+              }
+            ],
+            "dominado_en_los_tres_arcos_por": [
+              "ESP-CYL-02",
+              "ESP-ARA-03"
+            ]
+          }
+        ]
+      },
+      {
+        "espacio_id": "ESP-ARA-03",
+        "escenarios": [
+          {
+            "escenario": "BASE",
+            "destino": "DST-ES",
+            "arcos_km": [
+              757.5593,
+              291.80890000000005,
+              368.97490000000005
+            ],
+            "indice_media_tres_arcos_km": 472.78103333333337,
+            "sensibilidad_peso_destino": [
+              {
+                "peso_destino": 0.25,
+                "peso_cada_origen": 0.375,
+                "indice_km": 485.7568000000001
+              },
+              {
+                "peso_destino": 0.5,
+                "peso_cada_origen": 0.25,
+                "indice_km": 446.82950000000005
+              },
+              {
+                "peso_destino": 0.75,
+                "peso_cada_origen": 0.125,
+                "indice_km": 407.9022
+              }
+            ],
+            "dominado_en_los_tres_arcos_por": [
+              "ESP-CYL-01",
+              "ESP-CYL-02"
+            ]
+          },
+          {
+            "escenario": "DESTINO_EUROPEO",
+            "destino": "DST-EU",
+            "arcos_km": [
+              757.5593,
+              291.80890000000005,
+              1919.5023999999999
+            ],
+            "indice_media_tres_arcos_km": 989.6235333333333,
+            "sensibilidad_peso_destino": [
+              {
+                "peso_destino": 0.25,
+                "peso_cada_origen": 0.375,
+                "indice_km": 873.388675
+              },
+              {
+                "peso_destino": 0.5,
+                "peso_cada_origen": 0.25,
+                "indice_km": 1222.09325
+              },
+              {
+                "peso_destino": 0.75,
+                "peso_cada_origen": 0.125,
+                "indice_km": 1570.797825
+              }
+            ],
+            "dominado_en_los_tres_arcos_por": []
+          }
+        ]
+      },
+      {
+        "espacio_id": "ESP-GAL-01",
+        "escenarios": [
+          {
+            "escenario": "BASE",
+            "destino": "DST-ES",
+            "arcos_km": [
+              69.0318,
+              657.427,
+              410.6739
+            ],
+            "indice_media_tres_arcos_km": 379.04423333333335,
+            "sensibilidad_peso_destino": [
+              {
+                "peso_destino": 0.25,
+                "peso_cada_origen": 0.375,
+                "indice_km": 375.090525
+              },
+              {
+                "peso_destino": 0.5,
+                "peso_cada_origen": 0.25,
+                "indice_km": 386.95165
+              },
+              {
+                "peso_destino": 0.75,
+                "peso_cada_origen": 0.125,
+                "indice_km": 398.812775
+              }
+            ],
+            "dominado_en_los_tres_arcos_por": []
+          },
+          {
+            "escenario": "DESTINO_EUROPEO",
+            "destino": "DST-EU",
+            "arcos_km": [
+              69.0318,
+              657.427,
+              2521.9528
+            ],
+            "indice_media_tres_arcos_km": 1082.8038666666666,
+            "sensibilidad_peso_destino": [
+              {
+                "peso_destino": 0.25,
+                "peso_cada_origen": 0.375,
+                "indice_km": 902.91025
+              },
+              {
+                "peso_destino": 0.5,
+                "peso_cada_origen": 0.25,
+                "indice_km": 1442.5911
+              },
+              {
+                "peso_destino": 0.75,
+                "peso_cada_origen": 0.125,
+                "indice_km": 1982.27195
+              }
+            ],
+            "dominado_en_los_tres_arcos_por": []
+          }
+        ]
+      },
+      {
+        "espacio_id": "ESP-GAL-03",
+        "escenarios": [
+          {
+            "escenario": "BASE",
+            "destino": "DST-ES",
+            "arcos_km": [
+              95.9295,
+              684.3248000000001,
+              438.3047
+            ],
+            "indice_media_tres_arcos_km": 406.1863333333334,
+            "sensibilidad_peso_destino": [
+              {
+                "peso_destino": 0.25,
+                "peso_cada_origen": 0.375,
+                "indice_km": 402.1715375
+              },
+              {
+                "peso_destino": 0.5,
+                "peso_cada_origen": 0.25,
+                "indice_km": 414.215925
+              },
+              {
+                "peso_destino": 0.75,
+                "peso_cada_origen": 0.125,
+                "indice_km": 426.2603125
+              }
+            ],
+            "dominado_en_los_tres_arcos_por": [
+              "ESP-GAL-01"
+            ]
+          },
+          {
+            "escenario": "DESTINO_EUROPEO",
+            "destino": "DST-EU",
+            "arcos_km": [
+              95.9295,
+              684.3248000000001,
+              2549.5835
+            ],
+            "indice_media_tres_arcos_km": 1109.9459333333334,
+            "sensibilidad_peso_destino": [
+              {
+                "peso_destino": 0.25,
+                "peso_cada_origen": 0.375,
+                "indice_km": 929.9912375000001
+              },
+              {
+                "peso_destino": 0.5,
+                "peso_cada_origen": 0.25,
+                "indice_km": 1469.855325
+              },
+              {
+                "peso_destino": 0.75,
+                "peso_cada_origen": 0.125,
+                "indice_km": 2009.7194125
+              }
+            ],
+            "dominado_en_los_tres_arcos_por": [
+              "ESP-GAL-01"
+            ]
+          }
+        ]
+      }
+    ],
+    "accesibilidad_ecosistema": [
+      {
+        "espacio_id": "ESP-CYL-01",
+        "entidades": [
+          {
+            "nodo_entidad": "DST-ES",
+            "tipo_posicion": "nodo_municipal_hipotetico",
+            "ida_estimada_min": 41.583333333333336,
+            "vuelta_estimada_min": 47.2,
+            "maximo_ida_vuelta_estimado_min": 47.2,
+            "ambito_90_min_en_ambas_direcciones": true,
+            "ambito_60_min_en_ambas_direcciones": true
+          },
+          {
+            "nodo_entidad": "ECO-VALLCAL",
+            "tipo_posicion": "referencia_geocodificada_building",
+            "ida_estimada_min": 63.901666666666664,
+            "vuelta_estimada_min": 60.70166666666667,
+            "maximo_ida_vuelta_estimado_min": 63.901666666666664,
+            "ambito_90_min_en_ambas_direcciones": true,
+            "ambito_60_min_en_ambas_direcciones": false
+          },
+          {
+            "nodo_entidad": "ECO-ZTOOLING",
+            "tipo_posicion": "referencia_geocodificada_place",
+            "ida_estimada_min": 252.94833333333332,
+            "vuelta_estimada_min": 250.27166666666665,
+            "maximo_ida_vuelta_estimado_min": 252.94833333333332,
+            "ambito_90_min_en_ambas_direcciones": false,
+            "ambito_60_min_en_ambas_direcciones": false
+          },
+          {
+            "nodo_entidad": "ECO-SANVICOR",
+            "tipo_posicion": "referencia_geocodificada_park",
+            "ida_estimada_min": 324.76,
+            "vuelta_estimada_min": 322.935,
+            "maximo_ida_vuelta_estimado_min": 324.76,
+            "ambito_90_min_en_ambas_direcciones": false,
+            "ambito_60_min_en_ambas_direcciones": false
+          },
+          {
+            "nodo_entidad": "ECO-VIBRAL",
+            "tipo_posicion": "referencia_geocodificada_hamlet",
+            "ida_estimada_min": 320.31166666666667,
+            "vuelta_estimada_min": 318.49,
+            "maximo_ida_vuelta_estimado_min": 320.31166666666667,
+            "ambito_90_min_en_ambas_direcciones": false,
+            "ambito_60_min_en_ambas_direcciones": false
+          }
+        ]
+      },
+      {
+        "espacio_id": "ESP-CYL-02",
+        "entidades": [
+          {
+            "nodo_entidad": "DST-ES",
+            "tipo_posicion": "nodo_municipal_hipotetico",
+            "ida_estimada_min": 147.38500000000002,
+            "vuelta_estimada_min": 150.3,
+            "maximo_ida_vuelta_estimado_min": 150.3,
+            "ambito_90_min_en_ambas_direcciones": false,
+            "ambito_60_min_en_ambas_direcciones": false
+          },
+          {
+            "nodo_entidad": "ECO-VALLCAL",
+            "tipo_posicion": "referencia_geocodificada_building",
+            "ida_estimada_min": 68.80666666666666,
+            "vuelta_estimada_min": 67.155,
+            "maximo_ida_vuelta_estimado_min": 68.80666666666666,
+            "ambito_90_min_en_ambas_direcciones": true,
+            "ambito_60_min_en_ambas_direcciones": false
+          },
+          {
+            "nodo_entidad": "ECO-ZTOOLING",
+            "tipo_posicion": "referencia_geocodificada_place",
+            "ida_estimada_min": 156.315,
+            "vuelta_estimada_min": 155.94500000000002,
+            "maximo_ida_vuelta_estimado_min": 156.315,
+            "ambito_90_min_en_ambas_direcciones": false,
+            "ambito_60_min_en_ambas_direcciones": false
+          },
+          {
+            "nodo_entidad": "ECO-SANVICOR",
+            "tipo_posicion": "referencia_geocodificada_park",
+            "ida_estimada_min": 420.385,
+            "vuelta_estimada_min": 416.78499999999997,
+            "maximo_ida_vuelta_estimado_min": 420.385,
+            "ambito_90_min_en_ambas_direcciones": false,
+            "ambito_60_min_en_ambas_direcciones": false
+          },
+          {
+            "nodo_entidad": "ECO-VIBRAL",
+            "tipo_posicion": "referencia_geocodificada_hamlet",
+            "ida_estimada_min": 415.93666666666667,
+            "vuelta_estimada_min": 412.34000000000003,
+            "maximo_ida_vuelta_estimado_min": 415.93666666666667,
+            "ambito_90_min_en_ambas_direcciones": false,
+            "ambito_60_min_en_ambas_direcciones": false
+          }
+        ]
+      },
+      {
+        "espacio_id": "ESP-ARA-01",
+        "entidades": [
+          {
+            "nodo_entidad": "DST-ES",
+            "tipo_posicion": "nodo_municipal_hipotetico",
+            "ida_estimada_min": 335.8366666666667,
+            "vuelta_estimada_min": 340.40833333333336,
+            "maximo_ida_vuelta_estimado_min": 340.40833333333336,
+            "ambito_90_min_en_ambas_direcciones": false,
+            "ambito_60_min_en_ambas_direcciones": false
+          },
+          {
+            "nodo_entidad": "ECO-VALLCAL",
+            "tipo_posicion": "referencia_geocodificada_building",
+            "ida_estimada_min": 309.3666666666667,
+            "vuelta_estimada_min": 307.97166666666664,
+            "maximo_ida_vuelta_estimado_min": 309.3666666666667,
+            "ambito_90_min_en_ambas_direcciones": false,
+            "ambito_60_min_en_ambas_direcciones": false
+          },
+          {
+            "nodo_entidad": "ECO-ZTOOLING",
+            "tipo_posicion": "referencia_geocodificada_place",
+            "ida_estimada_min": 121.94,
+            "vuelta_estimada_min": 119.51166666666667,
+            "maximo_ida_vuelta_estimado_min": 121.94,
+            "ambito_90_min_en_ambas_direcciones": false,
+            "ambito_60_min_en_ambas_direcciones": false
+          },
+          {
+            "nodo_entidad": "ECO-SANVICOR",
+            "tipo_posicion": "referencia_geocodificada_park",
+            "ida_estimada_min": 622.105,
+            "vuelta_estimada_min": 619.795,
+            "maximo_ida_vuelta_estimado_min": 622.105,
+            "ambito_90_min_en_ambas_direcciones": false,
+            "ambito_60_min_en_ambas_direcciones": false
+          },
+          {
+            "nodo_entidad": "ECO-VIBRAL",
+            "tipo_posicion": "referencia_geocodificada_hamlet",
+            "ida_estimada_min": 617.6566666666666,
+            "vuelta_estimada_min": 615.35,
+            "maximo_ida_vuelta_estimado_min": 617.6566666666666,
+            "ambito_90_min_en_ambas_direcciones": false,
+            "ambito_60_min_en_ambas_direcciones": false
+          }
+        ]
+      },
+      {
+        "espacio_id": "ESP-ARA-03",
+        "entidades": [
+          {
+            "nodo_entidad": "DST-ES",
+            "tipo_posicion": "nodo_municipal_hipotetico",
+            "ida_estimada_min": 280.0066666666667,
+            "vuelta_estimada_min": 286.71500000000003,
+            "maximo_ida_vuelta_estimado_min": 286.71500000000003,
+            "ambito_90_min_en_ambas_direcciones": false,
+            "ambito_60_min_en_ambas_direcciones": false
+          },
+          {
+            "nodo_entidad": "ECO-VALLCAL",
+            "tipo_posicion": "referencia_geocodificada_building",
+            "ida_estimada_min": 206.83166666666665,
+            "vuelta_estimada_min": 206.66666666666666,
+            "maximo_ida_vuelta_estimado_min": 206.83166666666665,
+            "ambito_90_min_en_ambas_direcciones": false,
+            "ambito_60_min_en_ambas_direcciones": false
+          },
+          {
+            "nodo_entidad": "ECO-ZTOOLING",
+            "tipo_posicion": "referencia_geocodificada_place",
+            "ida_estimada_min": 15.678333333333335,
+            "vuelta_estimada_min": 15.741666666666667,
+            "maximo_ida_vuelta_estimado_min": 15.741666666666667,
+            "ambito_90_min_en_ambas_direcciones": true,
+            "ambito_60_min_en_ambas_direcciones": true
+          },
+          {
+            "nodo_entidad": "ECO-SANVICOR",
+            "tipo_posicion": "referencia_geocodificada_park",
+            "ida_estimada_min": 558.41,
+            "vuelta_estimada_min": 556.2966666666667,
+            "maximo_ida_vuelta_estimado_min": 558.41,
+            "ambito_90_min_en_ambas_direcciones": false,
+            "ambito_60_min_en_ambas_direcciones": false
+          },
+          {
+            "nodo_entidad": "ECO-VIBRAL",
+            "tipo_posicion": "referencia_geocodificada_hamlet",
+            "ida_estimada_min": 553.9616666666666,
+            "vuelta_estimada_min": 551.8516666666667,
+            "maximo_ida_vuelta_estimado_min": 553.9616666666666,
+            "ambito_90_min_en_ambas_direcciones": false,
+            "ambito_60_min_en_ambas_direcciones": false
+          }
+        ]
+      },
+      {
+        "espacio_id": "ESP-GAL-01",
+        "entidades": [
+          {
+            "nodo_entidad": "DST-ES",
+            "tipo_posicion": "nodo_municipal_hipotetico",
+            "ida_estimada_min": 268.63,
+            "vuelta_estimada_min": 277.52833333333336,
+            "maximo_ida_vuelta_estimado_min": 277.52833333333336,
+            "ambito_90_min_en_ambas_direcciones": false,
+            "ambito_60_min_en_ambas_direcciones": false
+          },
+          {
+            "nodo_entidad": "ECO-VALLCAL",
+            "tipo_posicion": "referencia_geocodificada_building",
+            "ida_estimada_min": 334.865,
+            "vuelta_estimada_min": 338.01166666666666,
+            "maximo_ida_vuelta_estimado_min": 338.01166666666666,
+            "ambito_90_min_en_ambas_direcciones": false,
+            "ambito_60_min_en_ambas_direcciones": false
+          },
+          {
+            "nodo_entidad": "ECO-ZTOOLING",
+            "tipo_posicion": "referencia_geocodificada_place",
+            "ida_estimada_min": 531.6,
+            "vuelta_estimada_min": 534.4533333333334,
+            "maximo_ida_vuelta_estimado_min": 534.4533333333334,
+            "ambito_90_min_en_ambas_direcciones": false,
+            "ambito_60_min_en_ambas_direcciones": false
+          },
+          {
+            "nodo_entidad": "ECO-SANVICOR",
+            "tipo_posicion": "referencia_geocodificada_park",
+            "ida_estimada_min": 37.445,
+            "vuelta_estimada_min": 38.016666666666666,
+            "maximo_ida_vuelta_estimado_min": 38.016666666666666,
+            "ambito_90_min_en_ambas_direcciones": true,
+            "ambito_60_min_en_ambas_direcciones": true
+          },
+          {
+            "nodo_entidad": "ECO-VIBRAL",
+            "tipo_posicion": "referencia_geocodificada_hamlet",
+            "ida_estimada_min": 32.99666666666666,
+            "vuelta_estimada_min": 33.571666666666665,
+            "maximo_ida_vuelta_estimado_min": 33.571666666666665,
+            "ambito_90_min_en_ambas_direcciones": true,
+            "ambito_60_min_en_ambas_direcciones": true
+          }
+        ]
+      },
+      {
+        "espacio_id": "ESP-GAL-03",
+        "entidades": [
+          {
+            "nodo_entidad": "DST-ES",
+            "tipo_posicion": "nodo_municipal_hipotetico",
+            "ida_estimada_min": 292.845,
+            "vuelta_estimada_min": 299.7366666666667,
+            "maximo_ida_vuelta_estimado_min": 299.7366666666667,
+            "ambito_90_min_en_ambas_direcciones": false,
+            "ambito_60_min_en_ambas_direcciones": false
+          },
+          {
+            "nodo_entidad": "ECO-VALLCAL",
+            "tipo_posicion": "referencia_geocodificada_building",
+            "ida_estimada_min": 359.08,
+            "vuelta_estimada_min": 360.22,
+            "maximo_ida_vuelta_estimado_min": 360.22,
+            "ambito_90_min_en_ambas_direcciones": false,
+            "ambito_60_min_en_ambas_direcciones": false
+          },
+          {
+            "nodo_entidad": "ECO-ZTOOLING",
+            "tipo_posicion": "referencia_geocodificada_place",
+            "ida_estimada_min": 555.815,
+            "vuelta_estimada_min": 556.6616666666666,
+            "maximo_ida_vuelta_estimado_min": 556.6616666666666,
+            "ambito_90_min_en_ambas_direcciones": false,
+            "ambito_60_min_en_ambas_direcciones": false
+          },
+          {
+            "nodo_entidad": "ECO-SANVICOR",
+            "tipo_posicion": "referencia_geocodificada_park",
+            "ida_estimada_min": 32.015,
+            "vuelta_estimada_min": 32.88333333333333,
+            "maximo_ida_vuelta_estimado_min": 32.88333333333333,
+            "ambito_90_min_en_ambas_direcciones": true,
+            "ambito_60_min_en_ambas_direcciones": true
+          },
+          {
+            "nodo_entidad": "ECO-VIBRAL",
+            "tipo_posicion": "referencia_geocodificada_hamlet",
+            "ida_estimada_min": 34.89,
+            "vuelta_estimada_min": 35.71666666666667,
+            "maximo_ida_vuelta_estimado_min": 35.71666666666667,
+            "ambito_90_min_en_ambas_direcciones": true,
+            "ambito_60_min_en_ambas_direcciones": true
+          }
+        ]
+      }
+    ],
+    "limite_ecosistema": "Tiempos indicativos driving para delimitar un ambito comun, no respuesta de proveedor ni plazo de camion. La posicion de plaza o nucleo no es el portal de la empresa; DST-ES sigue siendo referencia municipal de Valladolid, no puerta industrial. Una entidad no encontrada o no incluida no se considera inexistente.",
+    "accesibilidad_formacion": [
+      {
+        "espacio_id": "ESP-CYL-01",
+        "centros": [
+          {
+            "nodo_entidad": "FOR-PAL",
+            "tipo_posicion": "referencia_geocodificada_centro",
+            "ida_estimada_min": 10.873333333333333,
+            "vuelta_estimada_min": 12.383333333333333,
+            "maximo_ida_vuelta_estimado_min": 12.383333333333333,
+            "ambito_90_min_en_ambas_direcciones": true,
+            "ambito_60_min_en_ambas_direcciones": true
+          },
+          {
+            "nodo_entidad": "FOR-MIR",
+            "tipo_posicion": "referencia_geocodificada_centro",
+            "ida_estimada_min": 109.42,
+            "vuelta_estimada_min": 110.44333333333334,
+            "maximo_ida_vuelta_estimado_min": 110.44333333333334,
+            "ambito_90_min_en_ambas_direcciones": false,
+            "ambito_60_min_en_ambas_direcciones": false
+          },
+          {
+            "nodo_entidad": "FOR-TER",
+            "tipo_posicion": "referencia_geocodificada_centro",
+            "ida_estimada_min": 340.45166666666665,
+            "vuelta_estimada_min": 335.63,
+            "maximo_ida_vuelta_estimado_min": 340.45166666666665,
+            "ambito_90_min_en_ambas_direcciones": false,
+            "ambito_60_min_en_ambas_direcciones": false
+          },
+          {
+            "nodo_entidad": "FOR-ZAR",
+            "tipo_posicion": "direccion_geocodificada",
+            "ida_estimada_min": 251.88333333333333,
+            "vuelta_estimada_min": 250.29833333333332,
+            "maximo_ida_vuelta_estimado_min": 251.88333333333333,
+            "ambito_90_min_en_ambas_direcciones": false,
+            "ambito_60_min_en_ambas_direcciones": false
+          },
+          {
+            "nodo_entidad": "FOR-VIG",
+            "tipo_posicion": "coordenadas_centro_publicadas",
+            "ida_estimada_min": 325.37833333333333,
+            "vuelta_estimada_min": 323.585,
+            "maximo_ida_vuelta_estimado_min": 325.37833333333333,
+            "ambito_90_min_en_ambas_direcciones": false,
+            "ambito_60_min_en_ambas_direcciones": false
+          }
+        ]
+      },
+      {
+        "espacio_id": "ESP-CYL-02",
+        "centros": [
+          {
+            "nodo_entidad": "FOR-PAL",
+            "tipo_posicion": "referencia_geocodificada_centro",
+            "ida_estimada_min": 119.89166666666667,
+            "vuelta_estimada_min": 118.19333333333334,
+            "maximo_ida_vuelta_estimado_min": 119.89166666666667,
+            "ambito_90_min_en_ambas_direcciones": false,
+            "ambito_60_min_en_ambas_direcciones": false
+          },
+          {
+            "nodo_entidad": "FOR-MIR",
+            "tipo_posicion": "referencia_geocodificada_centro",
+            "ida_estimada_min": 12.85,
+            "vuelta_estimada_min": 12.42,
+            "maximo_ida_vuelta_estimado_min": 12.85,
+            "ambito_90_min_en_ambas_direcciones": true,
+            "ambito_60_min_en_ambas_direcciones": true
+          },
+          {
+            "nodo_entidad": "FOR-TER",
+            "tipo_posicion": "referencia_geocodificada_centro",
+            "ida_estimada_min": 266.1383333333333,
+            "vuelta_estimada_min": 267.78166666666664,
+            "maximo_ida_vuelta_estimado_min": 267.78166666666664,
+            "ambito_90_min_en_ambas_direcciones": false,
+            "ambito_60_min_en_ambas_direcciones": false
+          },
+          {
+            "nodo_entidad": "FOR-ZAR",
+            "tipo_posicion": "direccion_geocodificada",
+            "ida_estimada_min": 155.25,
+            "vuelta_estimada_min": 155.97166666666666,
+            "maximo_ida_vuelta_estimado_min": 155.97166666666666,
+            "ambito_90_min_en_ambas_direcciones": false,
+            "ambito_60_min_en_ambas_direcciones": false
+          },
+          {
+            "nodo_entidad": "FOR-VIG",
+            "tipo_posicion": "coordenadas_centro_publicadas",
+            "ida_estimada_min": 421.00333333333333,
+            "vuelta_estimada_min": 417.435,
+            "maximo_ida_vuelta_estimado_min": 421.00333333333333,
+            "ambito_90_min_en_ambas_direcciones": false,
+            "ambito_60_min_en_ambas_direcciones": false
+          }
+        ]
+      },
+      {
+        "espacio_id": "ESP-ARA-01",
+        "centros": [
+          {
+            "nodo_entidad": "FOR-PAL",
+            "tipo_posicion": "referencia_geocodificada_centro",
+            "ida_estimada_min": 337.7,
+            "vuelta_estimada_min": 339.155,
+            "maximo_ida_vuelta_estimado_min": 339.155,
+            "ambito_90_min_en_ambas_direcciones": false,
+            "ambito_60_min_en_ambas_direcciones": false
+          },
+          {
+            "nodo_entidad": "FOR-MIR",
+            "tipo_posicion": "referencia_geocodificada_centro",
+            "ida_estimada_min": 272.9216666666667,
+            "vuelta_estimada_min": 269.2683333333333,
+            "maximo_ida_vuelta_estimado_min": 272.9216666666667,
+            "ambito_90_min_en_ambas_direcciones": false,
+            "ambito_60_min_en_ambas_direcciones": false
+          },
+          {
+            "nodo_entidad": "FOR-TER",
+            "tipo_posicion": "referencia_geocodificada_centro",
+            "ida_estimada_min": 11.121666666666666,
+            "vuelta_estimada_min": 11.041666666666666,
+            "maximo_ida_vuelta_estimado_min": 11.121666666666666,
+            "ambito_90_min_en_ambas_direcciones": true,
+            "ambito_60_min_en_ambas_direcciones": true
+          },
+          {
+            "nodo_entidad": "FOR-ZAR",
+            "tipo_posicion": "direccion_geocodificada",
+            "ida_estimada_min": 114.855,
+            "vuelta_estimada_min": 112.62666666666668,
+            "maximo_ida_vuelta_estimado_min": 114.855,
+            "ambito_90_min_en_ambas_direcciones": false,
+            "ambito_60_min_en_ambas_direcciones": false
+          },
+          {
+            "nodo_entidad": "FOR-VIG",
+            "tipo_posicion": "coordenadas_centro_publicadas",
+            "ida_estimada_min": 622.7233333333334,
+            "vuelta_estimada_min": 620.4449999999999,
+            "maximo_ida_vuelta_estimado_min": 622.7233333333334,
+            "ambito_90_min_en_ambas_direcciones": false,
+            "ambito_60_min_en_ambas_direcciones": false
+          }
+        ]
+      },
+      {
+        "espacio_id": "ESP-ARA-03",
+        "centros": [
+          {
+            "nodo_entidad": "FOR-PAL",
+            "tipo_posicion": "referencia_geocodificada_centro",
+            "ida_estimada_min": 257.9166666666667,
+            "vuelta_estimada_min": 257.705,
+            "maximo_ida_vuelta_estimado_min": 257.9166666666667,
+            "ambito_90_min_en_ambas_direcciones": false,
+            "ambito_60_min_en_ambas_direcciones": false
+          },
+          {
+            "nodo_entidad": "FOR-MIR",
+            "tipo_posicion": "referencia_geocodificada_centro",
+            "ida_estimada_min": 166.66,
+            "vuelta_estimada_min": 165.49833333333333,
+            "maximo_ida_vuelta_estimado_min": 166.66,
+            "ambito_90_min_en_ambas_direcciones": false,
+            "ambito_60_min_en_ambas_direcciones": false
+          },
+          {
+            "nodo_entidad": "FOR-TER",
+            "tipo_posicion": "referencia_geocodificada_centro",
+            "ida_estimada_min": 116.65,
+            "vuelta_estimada_min": 117.22833333333332,
+            "maximo_ida_vuelta_estimado_min": 117.22833333333332,
+            "ambito_90_min_en_ambas_direcciones": false,
+            "ambito_60_min_en_ambas_direcciones": false
+          },
+          {
+            "nodo_entidad": "FOR-ZAR",
+            "tipo_posicion": "direccion_geocodificada",
+            "ida_estimada_min": 15.206666666666667,
+            "vuelta_estimada_min": 15.975,
+            "maximo_ida_vuelta_estimado_min": 15.975,
+            "ambito_90_min_en_ambas_direcciones": true,
+            "ambito_60_min_en_ambas_direcciones": true
+          },
+          {
+            "nodo_entidad": "FOR-VIG",
+            "tipo_posicion": "coordenadas_centro_publicadas",
+            "ida_estimada_min": 559.0283333333333,
+            "vuelta_estimada_min": 556.9466666666667,
+            "maximo_ida_vuelta_estimado_min": 559.0283333333333,
+            "ambito_90_min_en_ambas_direcciones": false,
+            "ambito_60_min_en_ambas_direcciones": false
+          }
+        ]
+      },
+      {
+        "espacio_id": "ESP-GAL-01",
+        "centros": [
+          {
+            "nodo_entidad": "FOR-PAL",
+            "tipo_posicion": "referencia_geocodificada_centro",
+            "ida_estimada_min": 296.99666666666667,
+            "vuelta_estimada_min": 301.78499999999997,
+            "maximo_ida_vuelta_estimado_min": 301.78499999999997,
+            "ambito_90_min_en_ambas_direcciones": false,
+            "ambito_60_min_en_ambas_direcciones": false
+          },
+          {
+            "nodo_entidad": "FOR-MIR",
+            "tipo_posicion": "referencia_geocodificada_centro",
+            "ida_estimada_min": 388.07166666666666,
+            "vuelta_estimada_min": 394.625,
+            "maximo_ida_vuelta_estimado_min": 394.625,
+            "ambito_90_min_en_ambas_direcciones": false,
+            "ambito_60_min_en_ambas_direcciones": false
+          },
+          {
+            "nodo_entidad": "FOR-TER",
+            "tipo_posicion": "referencia_geocodificada_centro",
+            "ida_estimada_min": 593.1833333333333,
+            "vuelta_estimada_min": 596.645,
+            "maximo_ida_vuelta_estimado_min": 596.645,
+            "ambito_90_min_en_ambas_direcciones": false,
+            "ambito_60_min_en_ambas_direcciones": false
+          },
+          {
+            "nodo_entidad": "FOR-ZAR",
+            "tipo_posicion": "direccion_geocodificada",
+            "ida_estimada_min": 530.535,
+            "vuelta_estimada_min": 534.48,
+            "maximo_ida_vuelta_estimado_min": 534.48,
+            "ambito_90_min_en_ambas_direcciones": false,
+            "ambito_60_min_en_ambas_direcciones": false
+          },
+          {
+            "nodo_entidad": "FOR-VIG",
+            "tipo_posicion": "coordenadas_centro_publicadas",
+            "ida_estimada_min": 38.06333333333334,
+            "vuelta_estimada_min": 38.666666666666664,
+            "maximo_ida_vuelta_estimado_min": 38.666666666666664,
+            "ambito_90_min_en_ambas_direcciones": true,
+            "ambito_60_min_en_ambas_direcciones": true
+          }
+        ]
+      },
+      {
+        "espacio_id": "ESP-GAL-03",
+        "centros": [
+          {
+            "nodo_entidad": "FOR-PAL",
+            "tipo_posicion": "referencia_geocodificada_centro",
+            "ida_estimada_min": 321.2116666666667,
+            "vuelta_estimada_min": 323.9933333333333,
+            "maximo_ida_vuelta_estimado_min": 323.9933333333333,
+            "ambito_90_min_en_ambas_direcciones": false,
+            "ambito_60_min_en_ambas_direcciones": false
+          },
+          {
+            "nodo_entidad": "FOR-MIR",
+            "tipo_posicion": "referencia_geocodificada_centro",
+            "ida_estimada_min": 412.2866666666667,
+            "vuelta_estimada_min": 416.8333333333333,
+            "maximo_ida_vuelta_estimado_min": 416.8333333333333,
+            "ambito_90_min_en_ambas_direcciones": false,
+            "ambito_60_min_en_ambas_direcciones": false
+          },
+          {
+            "nodo_entidad": "FOR-TER",
+            "tipo_posicion": "referencia_geocodificada_centro",
+            "ida_estimada_min": 617.3983333333333,
+            "vuelta_estimada_min": 618.8533333333332,
+            "maximo_ida_vuelta_estimado_min": 618.8533333333332,
+            "ambito_90_min_en_ambas_direcciones": false,
+            "ambito_60_min_en_ambas_direcciones": false
+          },
+          {
+            "nodo_entidad": "FOR-ZAR",
+            "tipo_posicion": "direccion_geocodificada",
+            "ida_estimada_min": 554.75,
+            "vuelta_estimada_min": 556.6883333333334,
+            "maximo_ida_vuelta_estimado_min": 556.6883333333334,
+            "ambito_90_min_en_ambas_direcciones": false,
+            "ambito_60_min_en_ambas_direcciones": false
+          },
+          {
+            "nodo_entidad": "FOR-VIG",
+            "tipo_posicion": "coordenadas_centro_publicadas",
+            "ida_estimada_min": 32.86,
+            "vuelta_estimada_min": 33.26,
+            "maximo_ida_vuelta_estimado_min": 33.26,
+            "ambito_90_min_en_ambas_direcciones": true,
+            "ambito_60_min_en_ambas_direcciones": true
+          }
+        ]
+      }
+    ],
+    "limite": "Perfil driving sin acreditacion de restricciones de pesados, trafico en tiempo real, peajes elegidos, descansos o ventanas de carga. Distancias corresponden a las rutas elegidas por el motor, no necesariamente las mas cortas. Duraciones no son plazos de camion. No demuestra acceso legal desde el vial al inmueble ni disponibilidad de una puerta.",
+    "regla_indices": "Medias y ponderaciones de arcos son convenciones geograficas de estudio, no frecuencias, costes, tonelada-km o flujos contratados. Se conserva cada arco; ningun indice acredita plazo o ruta legal de pesados. La dominancia es solo de esta matriz de distancias y no una eleccion de emplazamiento."
+  },
+  "meteorologia": {
+    "parcelas": [
+      {
+        "espacio_id": "ESP-CYL-01",
+        "punto_solicitado_lat_lon": [
+          41.9848585288593,
+          -4.45243665566526
+        ],
+        "punto_devuelto_lat_lon": [
+          42.0,
+          -4.5
+        ],
+        "dias_periodo": 10958,
+        "dias_calor_35_o_mas": 168,
+        "dias_helada_menos_0": 976,
+        "dias_precipitacion_50_o_mas": 0,
+        "dias_union_confirmados": 1144,
+        "dias_evento_desconocido": 0,
+        "intervalo_dias_evento_por_ano": [
+          38.13333333333333,
+          38.13333333333333
+        ]
+      },
+      {
+        "espacio_id": "ESP-CYL-02",
+        "punto_solicitado_lat_lon": [
+          42.659222381504,
+          -2.91660735892805
+        ],
+        "punto_devuelto_lat_lon": [
+          42.75,
+          -3.0
+        ],
+        "dias_periodo": 10958,
+        "dias_calor_35_o_mas": 54,
+        "dias_helada_menos_0": 609,
+        "dias_precipitacion_50_o_mas": 0,
+        "dias_union_confirmados": 663,
+        "dias_evento_desconocido": 0,
+        "intervalo_dias_evento_por_ano": [
+          22.1,
+          22.1
+        ]
+      },
+      {
+        "espacio_id": "ESP-ARA-01",
+        "punto_solicitado_lat_lon": [
+          40.367685906363,
+          -1.15931751978033
+        ],
+        "punto_devuelto_lat_lon": [
+          40.25,
+          -1.25
+        ],
+        "dias_periodo": 10958,
+        "dias_calor_35_o_mas": 143,
+        "dias_helada_menos_0": 1308,
+        "dias_precipitacion_50_o_mas": 0,
+        "dias_union_confirmados": 1451,
+        "dias_evento_desconocido": 0,
+        "intervalo_dias_evento_por_ano": [
+          48.36666666666667,
+          48.36666666666667
+        ]
+      },
+      {
+        "espacio_id": "ESP-ARA-03",
+        "punto_solicitado_lat_lon": [
+          41.6428939338008,
+          -0.995720537323667
+        ],
+        "punto_devuelto_lat_lon": [
+          41.75,
+          -1.0
+        ],
+        "dias_periodo": 10958,
+        "dias_calor_35_o_mas": 1027,
+        "dias_helada_menos_0": 398,
+        "dias_precipitacion_50_o_mas": 2,
+        "dias_union_confirmados": 1427,
+        "dias_evento_desconocido": 0,
+        "intervalo_dias_evento_por_ano": [
+          47.56666666666667,
+          47.56666666666667
+        ]
+      },
+      {
+        "espacio_id": "ESP-GAL-01",
+        "punto_solicitado_lat_lon": [
+          42.1084969347666,
+          -8.45441191275978
+        ],
+        "punto_devuelto_lat_lon": [
+          42.0,
+          -8.5
+        ],
+        "dias_periodo": 10958,
+        "dias_calor_35_o_mas": 28,
+        "dias_helada_menos_0": 55,
+        "dias_precipitacion_50_o_mas": 79,
+        "dias_union_confirmados": 162,
+        "dias_evento_desconocido": 0,
+        "intervalo_dias_evento_por_ano": [
+          5.4,
+          5.4
+        ]
+      },
+      {
+        "espacio_id": "ESP-GAL-03",
+        "punto_solicitado_lat_lon": [
+          42.4011400103365,
+          -8.58220990229397
+        ],
+        "punto_devuelto_lat_lon": [
+          42.5,
+          -8.5
+        ],
+        "dias_periodo": 10958,
+        "dias_calor_35_o_mas": 8,
+        "dias_helada_menos_0": 285,
+        "dias_precipitacion_50_o_mas": 66,
+        "dias_union_confirmados": 359,
+        "dias_evento_desconocido": 0,
+        "intervalo_dias_evento_por_ano": [
+          11.966666666666667,
+          11.966666666666667
+        ]
+      }
+    ],
+    "fuente": "https://open-meteo.com/en/docs/historical-weather-api",
+    "modelo": "ERA5",
+    "resolucion_grados": 0.25,
+    "periodo": [
+      "1991-01-01",
+      "2020-12-31"
+    ],
+    "limite": "Reanalisis en rejilla, no observaciones de una estacion en la parcela ni dias efectivos de parada. No caracteriza inundabilidad, restricciones de acceso o episodios subhorarios. Datos a la ubicacion representativa del inmueble; PLATEA usa la unidad catastral mayor identificada, sin equiparar parcelas."
+  },
+  "huellas_sha256": {
+    "data/emplazamiento/identificacion-inmuebles.json": "30941141fd7d262bfd1e42b2ee85c54e0484598df8d885d03b4804e1740bbf77",
+    "data/emplazamiento/red-logistica.json": "79f01b5e3b86d4da04bce1587c1a0cf1223f12d716ef6517b613f125cc403676",
+    "data/emplazamiento/clima-era5-1991-2020.json.gz": "7e0f5a921da4ca1ac8d951d207718b1f132e1c8a57cbb320defcf7c79022eb72",
+    "scripts/calcular_indicadores_emplazamiento.py": "c1b6e36b965bfb6bd03b2867ac833f9a6279ccc1fbbf9859f47fa2b24ad6a819"
+  }
+}

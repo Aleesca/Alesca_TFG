@@ -1,0 +1,521 @@
+{
+  "fecha_consulta": "2026-10-16",
+  "alcance": "Tipos de IBI urbano y coeficientes municipales de situación del IAE para el benchmark académico. No es liquidación fiscal ni incluye ICIO. Los coeficientes IAE se conservan como intervalo cuando la categoría de calle no está asociada al activo.",
+  "benchmark_referido": {
+    "ibi_base_imponible_eur": 1000000,
+    "iae_cuota_municipal_antes_de_coeficientes_eur": 1000,
+    "limites": [
+      "La cuota IBI real depende del valor catastral/base liquidable del inmueble y de los tipos diferenciados y bonificaciones que resulten aplicables.",
+      "El benchmark municipal calculado incluye ponderacion estatal IAE1.29–1.35 y coeficiente municipal de situacion como intervalos; separa escenario exento. El recargo provincial permanece ND fuera del indice municipal, no se trata como cero.",
+      "El recargo provincial del IAE se deja separado y no incluido en el índice municipal; no se ha recopilado su tipo y no se supone igual a cero.",
+      "El sujeto pasivo, el epígrafe, cifra de negocios, exenciones y bonificaciones del proyecto no están definidos; no se atribuye una cuota final."
+    ]
+  },
+  "iae_ponderacion_estatal": {
+    "regla": "Sobre cuotas municipales, provinciales o nacionales fijadas en tarifa se aplica en todo caso coeficiente de ponderación por importe neto de cifra de negocios del sujeto pasivo, considerando en conjunto sus actividades económicas.",
+    "tramos": [
+      {
+        "cifra_neta_negocios_eur": "1.000.000,00–5.000.000,00",
+        "coeficiente": 1.29
+      },
+      {
+        "cifra_neta_negocios_eur": "5.000.000,01–10.000.000,00",
+        "coeficiente": 1.3
+      },
+      {
+        "cifra_neta_negocios_eur": "10.000.000,01–50.000.000,00",
+        "coeficiente": 1.32
+      },
+      {
+        "cifra_neta_negocios_eur": "50.000.000,01–100.000.000,00",
+        "coeficiente": 1.33
+      },
+      {
+        "cifra_neta_negocios_eur": "Más de 100.000.000,00",
+        "coeficiente": 1.35
+      },
+      {
+        "cifra_neta_negocios_eur": "Sin cifra neta de negocio",
+        "coeficiente": 1.31
+      }
+    ],
+    "limite": "Sujetos exentos por art. 82 no generan cuota IAE a la que aplicar estos coeficientes; para no exentos no se selecciona tramo sin cifra neta de negocios.",
+    "fuente": {
+      "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2004-4214#a86",
+      "localizador": "TRLRHL, arts. 86–87: tabla del coeficiente de ponderación y coeficiente de situación municipal aplicado sobre la cuota ponderada.",
+      "fecha_consulta": "2026-10-16",
+      "ámbito": "Normativa estatal de régimen común."
+    }
+  },
+  "recargo_provincial_iae": {
+    "importe_o_tipo": null,
+    "estado": "No recopilado en este bloque; separado del índice municipal, no registrado como cero.",
+    "norma_base": {
+      "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2004-4214",
+      "localizador": "TRLRHL, art. 134: recargo provincial sobre cuotas municipales modificadas por la ponderación del art. 86; límite legal máximo 40%.",
+      "fecha_consulta": "2026-10-16"
+    }
+  },
+  "regla_iae_exenciones": {
+    "hechos": [
+      "La normativa estatal exime, entre otros supuestos, a personas físicas y a entidades con importe neto de cifra de negocios inferior a 1.000.000 EUR, sujeto a las reglas legales de cómputo.",
+      "Las entidades que inician actividad están exentas durante los dos primeros períodos impositivos en que se desarrolla aquella, según condiciones legales."
+    ],
+    "fuente": {
+      "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2004-4214",
+      "localizador": "Texto refundido de la Ley Reguladora de las Haciendas Locales, art. 82.1.b y c.",
+      "fecha_consulta": "2026-10-16"
+    },
+    "efecto_comparativo": "Las exenciones podrían llevar el IAE pagadero a cero; sin forma societaria, cifra de negocios ni antigüedad de actividad, se conservan escenario gravado y exento sin asignar uno al caso."
+  },
+  "municipios": [
+    {
+      "inmueble_id": "ESP-CYL-01",
+      "municipio": "Magaz de Pisuerga",
+      "ibi_urbano_porcentaje": 0.57,
+      "ibi_ejercicio_dato": 2025,
+      "ibi_estado": "Último dato municipal oficial que se ha podido verificar; el municipio no aparece en el cuadro estatal 2026 de municipios mayores de 1.000 habitantes. No afirmar vigencia 2026 sin confirmación municipal/BOP.",
+      "iae_coeficiente_situacion": {
+        "minimo": 0.5,
+        "maximo": 1.0,
+        "ejercicio_dato": 2025
+      },
+      "iae_estado": "Último dato municipal oficial recuperado; no confirmado para 2026.",
+      "condiciones": [
+        "La categoría de calle y la aplicación de coeficiente a la parcela no están identificadas.",
+        "No se halló en esta ronda una modificación oficial 2026 de las ordenanzas de Magaz."
+      ],
+      "fuentes": [
+        {
+          "url": "https://serviciostelematicosext.hacienda.gob.es/SGFAL/ConsultaTipos/aspx/descargaPDF.aspx?URLPDF=2025%2FCASTILLA-LEON%2FPalencia.pdf",
+          "localizador": "Palencia, año 2025, tabla IBI/IAE, fila 34-098 Magaz de Pisuerga: IBI urbano 0,57000%; coeficientes situación IAE máximo 1,00 y mínimo 0,50.",
+          "fecha_consulta": "2026-10-16",
+          "ámbito": "Dato municipal publicado en la estadística oficial del Ministerio de Hacienda; ejercicio 2025."
+        },
+        {
+          "url": "https://serviciostelematicosext.hacienda.gob.es/SGFAL/ConsultaTipos/aspx/descargaPDF.aspx?URLPDF=2026%2FCASTILLA-LEON%2FPalencia.pdf",
+          "localizador": "Palencia, año 2026, apartado 1.M municipios mayores de 1.000 habitantes; Magaz no figura en este cuadro.",
+          "fecha_consulta": "2026-10-16",
+          "ámbito": "La ausencia de Magaz en esta tabla por tramo poblacional no prueba que sus tipos hayan cambiado ni confirma continuidad."
+        }
+      ],
+      "benchmark_calculado": {
+        "base_ibi_convencional_eur": 1000000,
+        "cuota_iae_tarifa_convencional_eur": 1000,
+        "tipo_ibi_estudiado_porcentaje": [
+          0.57,
+          0.57
+        ],
+        "ponderacion_iae_intervalo": [
+          1.29,
+          1.35
+        ],
+        "situacion_iae_intervalo": [
+          0.5,
+          1.0
+        ],
+        "formula_no_exento": "base_ibi * tipo_ibi /100 + cuota_tarifa_iae * ponderacion * situacion",
+        "ibi_benchmark_intervalo_eur": [
+          5700.0,
+          5700.0
+        ],
+        "iae_municipal_no_exento_intervalo_eur": [
+          645.0,
+          1350.0
+        ],
+        "total_escenario_exento_iae_eur": [
+          5700.0,
+          5700.0
+        ],
+        "total_escenario_no_exento_iae_eur": [
+          6345.0,
+          7050.0
+        ],
+        "intervalo_referencia_municipal_eur": [
+          5700.0,
+          7050.0
+        ],
+        "condiciones_pendientes_impiden_cerrar_intervalo_de_nota": true,
+        "recargo_provincial_incluido": false,
+        "recargo_provincial_importe_eur": null,
+        "limite": "Indice municipal convencional IBI+IAE sin bonificaciones, no factura fiscal ni carga tributaria completa de la planta. Los calculos generales/historicos condicionados no sustituyen la nota desconocida."
+      }
+    },
+    {
+      "inmueble_id": "ESP-CYL-02",
+      "municipio": "Miranda de Ebro",
+      "ibi_urbano_porcentaje_general": 0.55,
+      "iae_coeficiente_situacion": {
+        "minimo": 2.19,
+        "maximo": 2.32,
+        "ejercicio": 2026
+      },
+      "condiciones": [
+        "La ordenanza IBI prevé tipo diferenciado para uso catastral industrial: 1,10% si el valor catastral supera 348.114,52 EUR y el inmueble queda entre el 10% de mayor valor catastral urbano de ese uso. Para el benchmark de 1.000.000 EUR se supera el umbral monetario, pero no se ha comprobado el requisito de decil; conservar tipo general/diferenciado como escenarios.",
+        "IAE: coeficiente de situación depende de la categoría de calle; no se asigna categoría a Ircio en esta comparación.",
+        "Exenciones/bonificaciones IBI/IAE sujetas a sus condiciones y a solicitud cuando la ordenanza así lo establece; no se atribuyen al caso."
+      ],
+      "fuentes": [
+        {
+          "url": "https://serviciostelematicosext.hacienda.gob.es/SGFAL/ConsultaTipos/aspx/descargaPDF.aspx?URLPDF=2026%2FCASTILLA-LEON%2FBurgos.pdf",
+          "localizador": "Burgos, año 2026, apartado 1.M municipios mayores de 1.000 habitantes, fila 09-219 Miranda de Ebro: IBI urbano 0,55000%; IAE máximo 2,32 y mínimo 2,19.",
+          "fecha_consulta": "2026-10-16",
+          "ámbito": "Tipos municipales recopilados por el Ministerio de Hacienda, ejercicio 2026."
+        },
+        {
+          "url": "https://www.mirandadeebro.es/wp-content/uploads/FMS/A8/A7/ORDENANZA%20IBI.pdf",
+          "localizador": "Art. 7, tipo general urbano 0,55%; tipos diferenciados, código I uso industrial, umbral 348.114,52 EUR y tipo 1,10%; máximo 10% de bienes urbanos del uso por valor catastral.",
+          "fecha_consulta": "2026-10-16",
+          "ámbito": "Ordenanza municipal; el propio texto fija vigencia hasta modificación/derogación."
+        },
+        {
+          "url": "https://www.mirandadeebro.es/documentacion/fiscales-ordenanza-iae/",
+          "localizador": "Página oficial de descarga de la Ordenanza Fiscal reguladora del IAE; se usa para identificar la ordenanza, no para atribuir categoría de calle al lote.",
+          "fecha_consulta": "2026-10-16",
+          "ámbito": "Ayuntamiento de Miranda de Ebro."
+        }
+      ],
+      "benchmark_calculado": {
+        "base_ibi_convencional_eur": 1000000,
+        "cuota_iae_tarifa_convencional_eur": 1000,
+        "tipo_ibi_estudiado_porcentaje": [
+          0.55,
+          1.1
+        ],
+        "ponderacion_iae_intervalo": [
+          1.29,
+          1.35
+        ],
+        "situacion_iae_intervalo": [
+          2.19,
+          2.32
+        ],
+        "formula_no_exento": "base_ibi * tipo_ibi /100 + cuota_tarifa_iae * ponderacion * situacion",
+        "ibi_benchmark_intervalo_eur": [
+          5500.0,
+          11000
+        ],
+        "iae_municipal_no_exento_intervalo_eur": [
+          2825.1,
+          3132.0
+        ],
+        "total_escenario_exento_iae_eur": [
+          5500.0,
+          11000
+        ],
+        "total_escenario_no_exento_iae_eur": [
+          8325.1,
+          14132.0
+        ],
+        "intervalo_referencia_municipal_eur": [
+          5500.0,
+          14132.0
+        ],
+        "condiciones_pendientes_impiden_cerrar_intervalo_de_nota": false,
+        "recargo_provincial_incluido": false,
+        "recargo_provincial_importe_eur": null,
+        "limite": "Indice municipal convencional IBI+IAE sin bonificaciones, no factura fiscal ni carga tributaria completa de la planta. Los calculos generales/historicos condicionados no sustituyen la nota desconocida."
+      }
+    },
+    {
+      "inmueble_id": "ESP-ARA-01",
+      "municipio": "Teruel",
+      "ibi_urbano_porcentaje_general": 0.444,
+      "iae_coeficiente_situacion": {
+        "minimo": 1.26,
+        "maximo": 1.96,
+        "ejercicio": 2026
+      },
+      "condiciones": [
+        "La ordenanza IBI consultada publica tipo general urbano 0,444%, rústico 0,63% y BICE 0,63%; no fija tipo urbano diferenciado por uso industrial/valor catastral.",
+        "La ordenanza municipal IAE asigna coeficientes de situación según categoría de vía: primera 1,96; segunda 1,60; tercera 1,40; cuarta 1,26. Las vías no incluidas en el índice alfabético se consideran tercera categoría hasta su clasificación; no se asocia aquí la parcela a una vía fiscal.",
+        "IBI: bonificaciones específicas pueden requerir solicitud, declaración municipal de interés o condiciones de empleo/energía; no asumidas en el benchmark.",
+        "Cuota IAE final depende además del coeficiente de ponderación y del recargo provincial aplicable."
+      ],
+      "fuentes": [
+        {
+          "url": "https://serviciostelematicosext.hacienda.gob.es/SGFAL/ConsultaTipos/aspx/descargaPDF.aspx?URLPDF=2026%2FARAGON%2FTeruel.pdf",
+          "localizador": "Teruel, año 2026, tabla IBI/IAE, fila 44-216: IBI urbano 0,44400%; IAE máximo 1,96 y mínimo 1,26.",
+          "fecha_consulta": "2026-10-16",
+          "ámbito": "Tipos municipales recopilados por el Ministerio de Hacienda, ejercicio 2026."
+        },
+        {
+          "url": "https://www.teruel.es/wp-content/uploads/documentos/02-Impuesto-Bienes-Inmuebles.pdf",
+          "localizador": "Ordenanza Fiscal n.º 2, art. 2: IBI urbano 0,444%; incluye bonificaciones condicionales en artículos siguientes.",
+          "fecha_consulta": "2026-10-16",
+          "ámbito": "Ayuntamiento de Teruel; texto publicado como vigente, última modificación indicada 2022, efectiva 2023."
+        },
+        {
+          "url": "https://www.teruel.es/wp-content/uploads/documentos/03-Impuesto-Actividades-Economicas.pdf",
+          "localizador": "Ordenanza Fiscal n.º 3, arts. 2-3: coeficiente de ponderación por cifra de negocios; coeficientes de situación por cuatro categorías de vía; vías no listadas, tercera categoría.",
+          "fecha_consulta": "2026-10-16",
+          "ámbito": "Ayuntamiento de Teruel; página de ordenanzas fiscales mantiene acceso a ordenanzas y anexo de calles."
+        }
+      ],
+      "benchmark_calculado": {
+        "base_ibi_convencional_eur": 1000000,
+        "cuota_iae_tarifa_convencional_eur": 1000,
+        "tipo_ibi_estudiado_porcentaje": [
+          0.444,
+          0.444
+        ],
+        "ponderacion_iae_intervalo": [
+          1.29,
+          1.35
+        ],
+        "situacion_iae_intervalo": [
+          1.26,
+          1.96
+        ],
+        "formula_no_exento": "base_ibi * tipo_ibi /100 + cuota_tarifa_iae * ponderacion * situacion",
+        "ibi_benchmark_intervalo_eur": [
+          4440.0,
+          4440.0
+        ],
+        "iae_municipal_no_exento_intervalo_eur": [
+          1625.4,
+          2646.0
+        ],
+        "total_escenario_exento_iae_eur": [
+          4440.0,
+          4440.0
+        ],
+        "total_escenario_no_exento_iae_eur": [
+          6065.4,
+          7086.0
+        ],
+        "intervalo_referencia_municipal_eur": [
+          4440.0,
+          7086.0
+        ],
+        "condiciones_pendientes_impiden_cerrar_intervalo_de_nota": false,
+        "recargo_provincial_incluido": false,
+        "recargo_provincial_importe_eur": null,
+        "limite": "Indice municipal convencional IBI+IAE sin bonificaciones, no factura fiscal ni carga tributaria completa de la planta. Los calculos generales/historicos condicionados no sustituyen la nota desconocida."
+      }
+    },
+    {
+      "inmueble_id": "ESP-ARA-03",
+      "municipio": "Zaragoza",
+      "ibi_urbano_porcentaje_general": 0.4,
+      "iae_coeficiente_situacion": {
+        "minimo": 1.39,
+        "maximo": 3.75,
+        "ejercicio": 2026
+      },
+      "condiciones": [
+        "La parcela no se ha asociado a categoría de calle del callejero fiscal; se conserva el intervalo municipal IAE.",
+        "IBI diferenciado industrial: 0,7498% si el valor catastral supera 1.000.000 EUR, limitado al 10% de bienes de cada uso con mayor valor. La base convencional de 1.000.000 EUR no supera literalmente ese umbral; valor y posición del inmueble real desconocidos.",
+        "Cuota IAE final depende además del coeficiente de ponderación por cifra de negocios y del recargo provincial aplicable."
+      ],
+      "fuentes": [
+        {
+          "url": "https://serviciostelematicosext.hacienda.gob.es/SGFAL/ConsultaTipos/aspx/descargaPDF.aspx?URLPDF=2026%2FARAGON%2FZaragoza.pdf",
+          "localizador": "Zaragoza, año 2026, tabla IBI/IAE, fila 50-297: IBI urbano 0,40000%; IAE máximo 3,75 y mínimo 1,39.",
+          "fecha_consulta": "2026-10-16",
+          "ámbito": "Tipos municipales recopilados por el Ministerio de Hacienda, ejercicio 2026."
+        },
+        {
+          "url": "https://www.zaragoza.es/contenidos/normativa/ordenanzas-fiscales/2026/ord-2-2026.pdf",
+          "localizador": "Ordenanza Fiscal n.º 2 IBI, art. 12; aprobada 27-12-2025 y publicada BOPZ n.º 296 de 27-12-2025 según texto descargado.",
+          "fecha_consulta": "2026-10-16",
+          "ámbito": "Ayuntamiento de Zaragoza, ejercicio fiscal 2026."
+        },
+        {
+          "url": "https://www.zaragoza.es/contenidos/normativa/ordenanzas-fiscales/2026/ord-2-2026.pdf",
+          "localizador": "Art. 12.3: uso industrial, tipo diferenciado 0,7498% si valor catastral superior a 1.000.000 EUR; máximo 10% de bienes de cada uso por valor catastral.",
+          "fecha_consulta": "2026-10-16",
+          "ámbito": "Ayuntamiento de Zaragoza, ejercicio fiscal 2026."
+        },
+        {
+          "url": "https://www.zaragoza.es/contenidos/normativa/ordenanzas-fiscales/2026/Callejero_fiscal_2026.pdf",
+          "localizador": "Callejero fiscal municipal 2026; la categoría B se usa para IAE. No se ha localizado/asignado calle del lote ALI-30 en esta ronda.",
+          "fecha_consulta": "2026-10-16",
+          "ámbito": "Ayuntamiento de Zaragoza; herramienta para resolver categoría de vía, pendiente de asociación al activo."
+        }
+      ],
+      "benchmark_calculado": {
+        "base_ibi_convencional_eur": 1000000,
+        "cuota_iae_tarifa_convencional_eur": 1000,
+        "tipo_ibi_estudiado_porcentaje": [
+          0.4,
+          0.4
+        ],
+        "ponderacion_iae_intervalo": [
+          1.29,
+          1.35
+        ],
+        "situacion_iae_intervalo": [
+          1.39,
+          3.75
+        ],
+        "formula_no_exento": "base_ibi * tipo_ibi /100 + cuota_tarifa_iae * ponderacion * situacion",
+        "ibi_benchmark_intervalo_eur": [
+          4000.0,
+          4000.0
+        ],
+        "iae_municipal_no_exento_intervalo_eur": [
+          1793.1,
+          5062.5
+        ],
+        "total_escenario_exento_iae_eur": [
+          4000.0,
+          4000.0
+        ],
+        "total_escenario_no_exento_iae_eur": [
+          5793.1,
+          9062.5
+        ],
+        "intervalo_referencia_municipal_eur": [
+          4000.0,
+          9062.5
+        ],
+        "condiciones_pendientes_impiden_cerrar_intervalo_de_nota": false,
+        "recargo_provincial_incluido": false,
+        "recargo_provincial_importe_eur": null,
+        "limite": "Indice municipal convencional IBI+IAE sin bonificaciones, no factura fiscal ni carga tributaria completa de la planta. Los calculos generales/historicos condicionados no sustituyen la nota desconocida."
+      }
+    },
+    {
+      "inmueble_id": "ESP-GAL-01",
+      "municipio": "Salvaterra de Miño",
+      "ibi_urbano_porcentaje_general": 0.4,
+      "iae_coeficiente_situacion": {
+        "minimo": 2.05,
+        "maximo": 2.55,
+        "ejercicio": 2026
+      },
+      "condiciones": [
+        "La ordenanza IBI consultada publica tipo urbano general 0,40% y rústico 0,40%; no aparece tipo diferenciado urbano industrial por valor catastral.",
+        "La ordenanza IAE contempla bonificaciones condicionadas, entre ellas inicio de actividad profesional, creación de empleo, energías renovables/cogeneración y actividad industrial alejada de zonas más pobladas con plan de transporte; no se presume elegibilidad ni concesión.",
+        "No se asocia la dirección Rúa H/PLISAN a una categoría fiscal IAE; se conserva intervalo estatal municipal.",
+        "Cuota IAE final depende además del coeficiente de ponderación por cifra de negocios y del recargo provincial aplicable."
+      ],
+      "fuentes": [
+        {
+          "url": "https://serviciostelematicosext.hacienda.gob.es/SGFAL/ConsultaTipos/aspx/descargaPDF.aspx?URLPDF=2026%2FGALICIA%2FPontevedra.pdf",
+          "localizador": "Pontevedra, año 2026, tabla IBI/IAE, fila 36-050 Salvaterra de Miño: IBI urbano 0,40000%; IAE máximo 2,55 y mínimo 2,05.",
+          "fecha_consulta": "2026-10-16",
+          "ámbito": "Tipos municipales recopilados por el Ministerio de Hacienda, ejercicio 2026."
+        },
+        {
+          "url": "https://www.concellodesalvaterra.com/images/PDF/Ordenanzas/NOVAS%20ORDENANZAS/ORDENANZA_FISCAL_REGULADORA_DO_IBI.pdf",
+          "localizador": "Ordenanza IBI, art. 2: tipo urbano 0,40%; texto refundido tras modificación aprobada en noviembre de 2021 y publicación BOPPO n.º 221 de 16-11-2021.",
+          "fecha_consulta": "2026-10-16",
+          "ámbito": "Ayuntamiento de Salvaterra de Miño."
+        },
+        {
+          "url": "https://www.concellodesalvaterra.com/images/PDF/Ordenanzas/NOVAS%20ORDENANZAS/ORDENANZA_FISCAL_REGULADORA_DO_IAE.pdf",
+          "localizador": "Ordenanza IAE, art. 6: bonificaciones condicionadas; modificación aprobada en noviembre de 2021, publicada BOPPO n.º 9 de 14-01-2022.",
+          "fecha_consulta": "2026-10-16",
+          "ámbito": "Ayuntamiento de Salvaterra de Miño/BOPPO."
+        }
+      ],
+      "benchmark_calculado": {
+        "base_ibi_convencional_eur": 1000000,
+        "cuota_iae_tarifa_convencional_eur": 1000,
+        "tipo_ibi_estudiado_porcentaje": [
+          0.4,
+          0.4
+        ],
+        "ponderacion_iae_intervalo": [
+          1.29,
+          1.35
+        ],
+        "situacion_iae_intervalo": [
+          2.05,
+          2.55
+        ],
+        "formula_no_exento": "base_ibi * tipo_ibi /100 + cuota_tarifa_iae * ponderacion * situacion",
+        "ibi_benchmark_intervalo_eur": [
+          4000.0,
+          4000.0
+        ],
+        "iae_municipal_no_exento_intervalo_eur": [
+          2644.4999999999995,
+          3442.4999999999995
+        ],
+        "total_escenario_exento_iae_eur": [
+          4000.0,
+          4000.0
+        ],
+        "total_escenario_no_exento_iae_eur": [
+          6644.5,
+          7442.5
+        ],
+        "intervalo_referencia_municipal_eur": [
+          4000.0,
+          7442.5
+        ],
+        "condiciones_pendientes_impiden_cerrar_intervalo_de_nota": false,
+        "recargo_provincial_incluido": false,
+        "recargo_provincial_importe_eur": null,
+        "limite": "Indice municipal convencional IBI+IAE sin bonificaciones, no factura fiscal ni carga tributaria completa de la planta. Los calculos generales/historicos condicionados no sustituyen la nota desconocida."
+      }
+    },
+    {
+      "inmueble_id": "ESP-GAL-03",
+      "municipio": "Ponte Caldelas",
+      "ibi_urbano_porcentaje_general": 0.45,
+      "iae_coeficiente_situacion": {
+        "minimo": 1.0,
+        "maximo": 1.0,
+        "ejercicio": 2026
+      },
+      "condiciones": [
+        "El cuadro estatal municipal informa un único coeficiente de situación 1,00; no se ha contrastado una ordenanza municipal de detalle ni bonificación IBI/IAE aplicable al activo.",
+        "No se localizó una ordenanza IBI municipal vigente con el tipo diferenciado industrial/por valor; el dato estatal 0,45% es el tipo urbano general y no basta para afirmar inexistencia de tipo diferenciado.",
+        "Cuota IAE final depende además del coeficiente de ponderación por cifra de negocios y del recargo provincial aplicable."
+      ],
+      "fuentes": [
+        {
+          "url": "https://serviciostelematicosext.hacienda.gob.es/SGFAL/ConsultaTipos/aspx/descargaPDF.aspx?URLPDF=2026%2FGALICIA%2FPontevedra.pdf",
+          "localizador": "Pontevedra, año 2026, tabla IBI/IAE, fila 36-043 Ponte Caldelas: IBI urbano 0,45000%; IAE máximo y mínimo 1,00.",
+          "fecha_consulta": "2026-10-16",
+          "ámbito": "Tipos municipales recopilados por el Ministerio de Hacienda, ejercicio 2026."
+        }
+      ],
+      "benchmark_calculado": {
+        "base_ibi_convencional_eur": 1000000,
+        "cuota_iae_tarifa_convencional_eur": 1000,
+        "tipo_ibi_estudiado_porcentaje": [
+          0.45,
+          0.45
+        ],
+        "ponderacion_iae_intervalo": [
+          1.29,
+          1.35
+        ],
+        "situacion_iae_intervalo": [
+          1.0,
+          1.0
+        ],
+        "formula_no_exento": "base_ibi * tipo_ibi /100 + cuota_tarifa_iae * ponderacion * situacion",
+        "ibi_benchmark_intervalo_eur": [
+          4500.0,
+          4500.0
+        ],
+        "iae_municipal_no_exento_intervalo_eur": [
+          1290.0,
+          1350.0
+        ],
+        "total_escenario_exento_iae_eur": [
+          4500.0,
+          4500.0
+        ],
+        "total_escenario_no_exento_iae_eur": [
+          5790.0,
+          5850.0
+        ],
+        "intervalo_referencia_municipal_eur": [
+          4500.0,
+          5850.0
+        ],
+        "condiciones_pendientes_impiden_cerrar_intervalo_de_nota": true,
+        "recargo_provincial_incluido": false,
+        "recargo_provincial_importe_eur": null,
+        "limite": "Indice municipal convencional IBI+IAE sin bonificaciones, no factura fiscal ni carga tributaria completa de la planta. Los calculos generales/historicos condicionados no sustituyen la nota desconocida."
+      }
+    }
+  ]
+}

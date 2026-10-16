@@ -1,0 +1,169 @@
+{
+  "fecha_consulta": "2026-10-16",
+  "inmuebles": [
+    {
+      "espacio_id": "ESP-CYL-01",
+      "parcela": "Magaz UA-1 M2-12",
+      "superficie_adoptada_catastro_m2": 7538,
+      "superficie_comercial_base_precio_m2": 7539.71,
+      "precio_base_publicado_eur": 137524.31,
+      "precio_por_m2_publicado_eur": 18.24,
+      "iva_porcentaje": 21,
+      "iva_importe_publicado_eur": 28880.11,
+      "total_con_iva_publicado_eur": 166404.42,
+      "precio_bonificado_publicado_eur": null,
+      "precio_bonificado_por_m2_publicado_eur": null,
+      "condicion_bonificacion": "No se aplica bonificación: Magaz no figura en la relación de polígonos beneficiarios publicada por ICECYL para 2026-2027.",
+      "periodo_vigencia_publicado": "2026-2027",
+      "fecha_aprobacion_precios": "2025-12-22",
+      "estado_publicado": "En Venta",
+      "condicion_disponibilidad": "Estado del catálogo; no confirma reserva ni disponibilidad contractual al consultar.",
+      "fuente_precio": {
+        "url": "https://empresas.jcyl.es/web/jcyl/binarios/1021/887/Magaz%20precios.pdf?blobheader=application%2Fpdf%3Bcharset%3DUTF-8&blobnocache=true",
+        "localizador": "PDF PRECIOS PARCELAS 2026-2027, tabla industrial, fila M2-12; superficie, precio unitario, precio, IVA y total.",
+        "tipo": "Inventario oficial ICECYL"
+      },
+      "fuente_vigencia_y_bonificacion": {
+        "url": "https://empresas.jcyl.es/web/es/suelo-industrial-tecnologico/nuevas-medidas-impulso-actividad.html",
+        "localizador": "Medidas de impulso: aprobación de precios el 22-12-2025, periodo 2026-2027 y relación de polígonos con bonificación del 50%."
+      }
+    },
+    {
+      "espacio_id": "ESP-CYL-02",
+      "parcela": "Ircio Actividades 14.14",
+      "superficie_adoptada_catastro_m2": 6000,
+      "superficie_comercial_base_precio_m2": 6000,
+      "precio_base_publicado_eur": 186120,
+      "precio_por_m2_publicado_eur": 31.02,
+      "iva_porcentaje": 21,
+      "iva_importe_publicado_eur": 39085.20,
+      "total_con_iva_publicado_eur": 225205.20,
+      "precio_bonificado_publicado_eur": null,
+      "precio_bonificado_por_m2_publicado_eur": null,
+      "condicion_bonificacion": "No se aplica bonificación: Miranda de Ebro no figura en la relación de polígonos beneficiarios publicada por ICECYL para 2026-2027.",
+      "periodo_vigencia_publicado": "2026-2027",
+      "fecha_aprobacion_precios": "2025-12-22",
+      "estado_publicado": "En Venta",
+      "condicion_disponibilidad": "Estado del catálogo; no confirma reserva ni disponibilidad contractual al consultar.",
+      "fuente_precio": {
+        "url": "https://empresas.jcyl.es/web/jcyl/binarios/81/80/ircio%20precios.pdf?blobheader=application%2Fpdf%3Bcharset%3DUTF-8&blobnocache=true",
+        "localizador": "PDF PRECIOS PARCELAS 2026-2027, tabla industrial, fila 106, parcela 14.14; superficie, precio unitario, precio, IVA y total.",
+        "tipo": "Inventario oficial ICECYL"
+      },
+      "fuente_vigencia_y_bonificacion": {
+        "url": "https://empresas.jcyl.es/web/es/suelo-industrial-tecnologico/nuevas-medidas-impulso-actividad.html",
+        "localizador": "Medidas de impulso: aprobación de precios el 22-12-2025, periodo 2026-2027 y relación de polígonos con bonificación del 50%."
+      }
+    },
+    {
+      "espacio_id": "ESP-ARA-01",
+      "parcela": "PLATEA LI-1.7",
+      "superficie_adoptada_catastro_m2": null,
+      "superficie_comercial_base_precio_m2": null,
+      "superficie_comercial_publicada_m2": 35200.36,
+      "precio_base_publicado_eur": null,
+      "precio_por_m2_publicado_eur": null,
+      "iva_porcentaje": null,
+      "iva_importe_publicado_eur": null,
+      "condicion_iva": "Sin precio publicado; tratamiento de IVA ND.",
+      "precio_bonificado_publicado_eur": null,
+      "precio_bonificado_por_m2_publicado_eur": null,
+      "periodo_vigencia_publicado": null,
+      "fecha_oferta": null,
+      "estado_publicado": "La ficha de parcela no publica estado de oferta.",
+      "condicion_disponibilidad": "Disponibilidad actual ND.",
+      "fuente_precio": {
+        "url": "https://www.platealogistica.com/wp-content/plugins/mapas-parcelas/pdf/Web_PLATEA_LI-1.7.pdf",
+        "localizador": "Ficha LI-1.7, bloque Información: superficie comercial de 35.200,36 m²; no aparece precio.",
+        "tipo": "Ficha oficial del gestor",
+        "resultado_contraste": "No publica importe ni precio unitario. La superficie de ficha corresponde al lote LI-1.7 y no a la unidad catastral mayor."
+      }
+    },
+    {
+      "espacio_id": "ESP-ARA-03",
+      "parcela": "PLAZA ALI-30",
+      "superficie_adoptada_catastro_m2": 33773,
+      "superficie_comercial_base_precio_m2": null,
+      "precio_base_publicado_eur": null,
+      "precio_por_m2_publicado_eur": null,
+      "iva_porcentaje": null,
+      "iva_importe_publicado_eur": null,
+      "condicion_iva": "Sin precio publicado; tratamiento de IVA ND.",
+      "precio_bonificado_publicado_eur": null,
+      "precio_bonificado_por_m2_publicado_eur": null,
+      "periodo_vigencia_publicado": null,
+      "fecha_oferta": null,
+      "estado_publicado": "Libre",
+      "condicion_disponibilidad": "El catálogo muestra Libre al consultar; no equivale a reserva ni disponibilidad contractual.",
+      "fuente_precio": {
+        "url": "https://www.aragonplataformalogistica.es/our-offer/parcel-detail/?id=11&lang=es",
+        "localizador": "Detalle ALI-30: la ficha informa disponibilidad Libre, pero no publica precio.",
+        "tipo": "Detalle oficial del gestor"
+      },
+      "fuente_estado_publicado": {
+        "url": "https://www.aragonplataformalogistica.es/our-offer/parcel-detail/?id=11&lang=es",
+        "localizador": "Detalle ALI-30, campo Disponibilidad."
+      },
+      "contraste_precio": {
+        "fecha_consulta": "2026-10-16",
+        "url": "https://www.aragonplataformalogistica.es/our-offer/parcel-detail/?id=11&lang=es",
+        "localizador": "Detalle oficial ALI-30: disponibilidad Libre, edificabilidad máxima 40.529 m² y ocupación máxima 75%; no publica precio. Se conserva únicamente la superficie adoptada del Catastro en el registro de identificación.",
+        "importe_y_unidad": null
+      }
+    },
+    {
+      "espacio_id": "ESP-GAL-01",
+      "parcela": "PLISAN LE-3.6",
+      "superficie_adoptada_catastro_m2": 8744,
+      "superficie_comercial_base_precio_m2": 8743.50,
+      "precio_base_publicado_eur": 695982.58,
+      "precio_por_m2_publicado_eur": null,
+      "precio_por_m2_calculado_eur": 79.60,
+      "base_calculo_precio_por_m2": "Cociente del precio publicado y la superficie comercial publicada; redondeado a dos decimales. No sustituye la superficie catastral adoptada.",
+      "iva_porcentaje": null,
+      "iva_importe_publicado_eur": null,
+      "condicion_iva": "El anuncio indica precio IVA excluido; tipo e importe adicional ND.",
+      "precio_bonificado_publicado_eur": null,
+      "precio_bonificado_por_m2_publicado_eur": null,
+      "fecha_oferta": "2026-03-31",
+      "periodo_vigencia_publicado": "Adjudicación directa del expediente PLISAN 2025/Compravenda (5)-LE; no se confirma vigencia del precio al 2026-10-16.",
+      "estado_publicado": "LE-3.6 figura en el anexo de precios del anuncio de adjudicación directa del 2026-03-31.",
+      "condicion_disponibilidad": "La lista actual de suelo disponible de Xestur consultada el 2026-10-16 no muestra LE-3.6; la omisión no prueba adjudicación ni retirada.",
+      "fuente_precio": {
+        "url": "https://www.xesturgalicia.com/ckfinder/userfiles/files/Anuncio/260331_Anuncio%20PLISAN.pdf",
+        "localizador": "Anexo I, tabla LISTADO DE PARCELAS PLISAN 2025/COMPRAVENDA (5)-LE, fila LE-3.6; precio total con IVA excluido.",
+        "tipo": "Anuncio oficial Xestur"
+      },
+      "fuente_estado_actual_consultado": {
+        "url": "https://www.xesturgalicia.com/index.php?opcion=solo_disponible&seccion=solo_empresarial",
+        "localizador": "Listado de parcelas disponibles consultado el 2026-10-16; no contiene fila PLISAN LE-3.6."
+      }
+    },
+    {
+      "espacio_id": "ESP-GAL-03",
+      "parcela": "A Reigosa P-08",
+      "superficie_adoptada_catastro_m2": 21470,
+      "superficie_comercial_base_precio_m2": 21529.23,
+      "precio_base_publicado_eur": 2045276.88,
+      "precio_por_m2_publicado_eur": 95.00,
+      "iva_porcentaje": null,
+      "iva_importe_publicado_eur": null,
+      "condicion_iva": "La lista consultada no indica tratamiento ni importe de IVA.",
+      "precio_bonificado_publicado_eur": 1431693.80,
+      "precio_bonificado_por_m2_publicado_eur": 66.50,
+      "condicion_bonificacion": "La fila del listado marca con asterisco el precio de venta bonificado; el listado define el asterisco como bonificación aprobada por la Xunta. No se adopta el precio bonificado como precio base ni se acredita concesión individual.",
+      "periodo_vigencia_publicado": null,
+      "fecha_oferta": null,
+      "estado_publicado": "P-08 figura en el listado de parcelas disponibles consultado el 2026-10-16.",
+      "condicion_disponibilidad": "La inclusión en el listado no confirma reserva ni disponibilidad contractual individual.",
+      "fuente_precio_y_estado": {
+        "url": "https://www.xesturgalicia.com/index.php?opcion=solo_disponible&seccion=solo_empresarial",
+        "localizador": "Tabla Parcelas Disponibles, fila P.E. A Reigosa, parcela P-08: superficie comercial, precio base, €/m², precio de venta marcado con asterisco y €/m² bonificado; nota inicial define asterisco.",
+        "tipo": "Catálogo oficial Xestur consultado el 2026-10-16"
+      },
+      "fecha_catalogo": "2026-10-16",
+      "condicion_vigencia_precio": "El catálogo indica que los precios de las parcelas ofertadas son válidos salvo error tipográfico o informático. No define una fecha final de vigencia.",
+      "tratamiento_fiscal": "El listado consultado no especifica IVA ni otra fiscalidad del precio base de 95 EUR/m²; ambos quedan ND."
+    }
+  ]
+}
