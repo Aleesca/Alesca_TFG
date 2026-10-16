@@ -1,0 +1,212 @@
+{
+  "estado": "balance_inverso_y_geometria_de_referencia_sin_dotacion_cerrada",
+  "capacidad": {
+    "por_inmueble": [
+      {
+        "espacio_id": "ESP-CYL-01",
+        "horas_nominales": 5664,
+        "piezas_buenas_requeridas_h": 52.96610169491525,
+        "intervalo_objetivo_s": 67.968
+      },
+      {
+        "espacio_id": "ESP-CYL-02",
+        "horas_nominales": 5640,
+        "piezas_buenas_requeridas_h": 53.191489361702125,
+        "intervalo_objetivo_s": 67.68
+      },
+      {
+        "espacio_id": "ESP-ARA-01",
+        "horas_nominales": 5640,
+        "piezas_buenas_requeridas_h": 53.191489361702125,
+        "intervalo_objetivo_s": 67.68
+      },
+      {
+        "espacio_id": "ESP-ARA-03",
+        "horas_nominales": 5640,
+        "piezas_buenas_requeridas_h": 53.191489361702125,
+        "intervalo_objetivo_s": 67.68
+      },
+      {
+        "espacio_id": "ESP-GAL-01",
+        "horas_nominales": 5664,
+        "piezas_buenas_requeridas_h": 52.96610169491525,
+        "intervalo_objetivo_s": 67.968
+      },
+      {
+        "espacio_id": "ESP-GAL-03",
+        "horas_nominales": 5664,
+        "piezas_buenas_requeridas_h": 52.96610169491525,
+        "intervalo_objetivo_s": 67.968
+      }
+    ],
+    "intervalo_comun_exigente_s": 67.68,
+    "intervalo_municipal_min_max_s": [
+      67.68,
+      67.968
+    ],
+    "definicion": "Para un grupo de recursos equivalentes paralelos: t/(b*r) <= n*T. t es intervalo ideal por recurso, b piezas por salida, r fraccion efectiva buena sobre apertura nominal, n recursos y T intervalo objetivo. No se calcula r ni se lo identifica automaticamente con OEE.",
+    "frontera_generica": [
+      {
+        "recursos_paralelos": 1,
+        "maximo_t_sobre_b_r_s": 67.68
+      },
+      {
+        "recursos_paralelos": 2,
+        "maximo_t_sobre_b_r_s": 135.36
+      },
+      {
+        "recursos_paralelos": 3,
+        "maximo_t_sobre_b_r_s": 203.04000000000002
+      }
+    ]
+  },
+  "lavado_ciguenal": {
+    "estado_fuente": "hipotesis_preliminar_aceptada_por_usuario",
+    "lineas_preliminares": 1,
+    "piezas_por_salida": 6,
+    "intervalo_salida_s": 240,
+    "salida_ideal_condicionada_h": 90.0,
+    "fraccion_efectiva_minima_requerida": 0.5910165484633569,
+    "capacidad_acreditada": false
+  },
+  "casos_condicionales": [
+    {
+      "bloque": "CIG-03",
+      "referencia": "ALFING-FLEX1.5",
+      "condicion": "Si el intervalo entre salidas fuese de 60 s y cada salida contuviese una pieza",
+      "comparacion": [
+        {
+          "recursos_paralelos": 1,
+          "fraccion_efectiva_minima_requerida": 0.8865248226950354
+        },
+        {
+          "recursos_paralelos": 2,
+          "fraccion_efectiva_minima_requerida": 0.4432624113475177
+        },
+        {
+          "recursos_paralelos": 3,
+          "fraccion_efectiva_minima_requerida": 0.29550827423167847
+        }
+      ],
+      "ciclo_del_caso_adoptado_s": null,
+      "limite": "El dato Cycle time Min 60 s no demuestra esta hipotesis ni fija receta, tiempos auxiliares, perdida o capacidad real; no reemplaza los nulos del bloque."
+    }
+  ],
+  "referencias_espaciales": [
+    {
+      "id": "MAG-SPECHT450DUO",
+      "huella_referencia_m2": 11.2,
+      "base_huella": "Superficie publicada sin rectangulo de implantacion",
+      "huella_para_cantidades_exploradas": [
+        {
+          "unidades": 1,
+          "huella_referencia_m2": 11.2
+        },
+        {
+          "unidades": 2,
+          "huella_referencia_m2": 22.4
+        },
+        {
+          "unidades": 3,
+          "huella_referencia_m2": 33.599999999999994
+        }
+      ],
+      "cribado_caja_ciguenal": null,
+      "superficie_celula_completa_m2": null
+    },
+    {
+      "id": "KOMATSU-GPM240",
+      "huella_referencia_m2": 25.6,
+      "base_huella": "Producto de dos cotas de maquina",
+      "huella_para_cantidades_exploradas": [
+        {
+          "unidades": 1,
+          "huella_referencia_m2": 25.6
+        },
+        {
+          "unidades": 2,
+          "huella_referencia_m2": 51.2
+        },
+        {
+          "unidades": 3,
+          "huella_referencia_m2": 76.80000000000001
+        }
+      ],
+      "cribado_caja_ciguenal": {
+        "longitud_final_mm": 726.7,
+        "diagonal_caja_transversal_mm": 220.68982765863947,
+        "longitud_limite_cribado_mm": 950,
+        "giro_limite_cribado_mm": 240,
+        "bajo_limite_longitud": true,
+        "bajo_limite_giro_con_eje_supuesto": true,
+        "condicion": "Solo caja final y eje longitudinal supuesto por el centro de la caja transversal; no valida eje mecanico real, bruto, amarre, accesibilidad ni proceso."
+      },
+      "superficie_celula_completa_m2": null
+    },
+    {
+      "id": "ALFING-FLEX1.5",
+      "huella_referencia_m2": 42.9,
+      "base_huella": "Producto de dos cotas de maquina",
+      "huella_para_cantidades_exploradas": [
+        {
+          "unidades": 1,
+          "huella_referencia_m2": 42.9
+        },
+        {
+          "unidades": 2,
+          "huella_referencia_m2": 85.8
+        },
+        {
+          "unidades": 3,
+          "huella_referencia_m2": 128.7
+        }
+      ],
+      "cribado_caja_ciguenal": {
+        "longitud_final_mm": 726.7,
+        "diagonal_caja_transversal_mm": 220.68982765863947,
+        "longitud_limite_cribado_mm": 1500,
+        "giro_limite_cribado_mm": 340,
+        "bajo_limite_longitud": true,
+        "bajo_limite_giro_con_eje_supuesto": true,
+        "condicion": "Solo caja final y eje longitudinal supuesto por el centro de la caja transversal; no valida eje mecanico real, bruto, amarre, accesibilidad ni proceso."
+      },
+      "superficie_celula_completa_m2": null
+    },
+    {
+      "id": "JUNKER-JUCRANK6S",
+      "huella_referencia_m2": 15.374999999999998,
+      "base_huella": "Producto de dos cotas de maquina",
+      "huella_para_cantidades_exploradas": [
+        {
+          "unidades": 1,
+          "huella_referencia_m2": 15.374999999999998
+        },
+        {
+          "unidades": 2,
+          "huella_referencia_m2": 30.749999999999996
+        },
+        {
+          "unidades": 3,
+          "huella_referencia_m2": 46.12499999999999
+        }
+      ],
+      "cribado_caja_ciguenal": null,
+      "superficie_celula_completa_m2": null
+    }
+  ],
+  "fuente_arquitectura": "data/emplazamiento/produccion-preliminar.json",
+  "dotacion_total_maquinas": null,
+  "superficie_total_produccion_m2": null,
+  "oee_adoptado": null,
+  "planta_dimensionada": false,
+  "limite": "Los bloques agrupados no son una maquina ni un grupo de recursos intercambiables. La frontera se aplica a cada grupo homogeneo de operaciones; sumar capacidades de etapas secuenciales no da capacidad de linea. Deben comprobarse tambien bloqueo, falta de material y rendimientos posteriores: son condiciones necesarias, no capacidad efectiva acreditada. Un recurso paralelo no equivale automaticamente a una estacion interna FLEX o un husillo MAG. Referencias de cuerpo sin completar auxiliares, automatizacion, mantenimiento y circulacion; no se suman como linea completa ni se validan notas o admisibilidad.",
+  "huellas_sha256": {
+    "results/emplazamiento/cadencia-objetivo.json": "58576eb203aeed69f4787eac5d554df61e3df24654a8f7cf135f5c34a4fdf9eb",
+    "results/emplazamiento/componentes/propuesta-lavado-lotes.json": "176951d5e66eea11395dee604de4ebc94839bc594704584cf64a57a97353670a",
+    "data/cad/envolventes-productos.json": "10bda3df256de1de47519fb68984c5e944e151815bd5bc273f3d4d7c7ed30f0a",
+    "results/emplazamiento/componentes/masa-ciguenal-nominal-revisada.json": "e94ff76ce11aad72adb98836260782fb7957cdf42dfd5ac01078bb875eb4237a",
+    "data/emplazamiento/identificacion-inmuebles.json": "30941141fd7d262bfd1e42b2ee85c54e0484598df8d885d03b4804e1740bbf77",
+    "data/emplazamiento/produccion-preliminar.json": "6c3b90fdddc168b46295e99a7b8ed190375e4992ae6652c18a9c025d6671a3ed",
+    "scripts/calcular_produccion_preliminar.py": "4583218cd1815fad09659006473713a62b18bc67c593aeeb5fb05fce7d7d6c24"
+  }
+}
