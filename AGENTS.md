@@ -10,6 +10,11 @@ Python se lanza con `scripts/uv.ps1` en PowerShell o `scripts/uv.sh` en Unix, y 
 
 En el momento de realizar decisiones operativas, consulte al user si buscar fuentes que ratifiquen dichas decisiones.
 
-Si eres GPT 6.1 Sol y le solicito que busque en la web delegue la búsqueda en un subagente con GPT 6 Luna effort medio y que reporta usted la información de la manera más adecuada.
+Si eres GPT 6.1 Sol y recibes directamente del usuario la solicitud de buscar en la web, delega la búsqueda en un subagente con GPT 6 Luna (effort medio) para que te reporte la información de la manera más adecuada.
 
-En función de esa búsqueda, las preguntas, a raiz de las búsqueda, que sean planteadas al user se delegarán en un subagente GPT 6.1 Sol 
+En función de esa búsqueda, las preguntas que surjan para plantearle al usuario se delegarán en un subagente GPT 6.1 Sol.
+
+Para cualquier otra tarea que no esté contemplada en este flujo o que no haya sido pedida de forma explícita por el usuario, resuélvela utilizando los subagentes mencionados en este documento, sin necesidad de delegar en otros nuevos.
+
+
+
