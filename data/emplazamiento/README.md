@@ -1,13 +1,147 @@
 # Entradas de emplazamiento
 
-[Entradas AHP](entradas-ahp.xlsx) es la interfaz editable de la
-[capacidad de cálculo](../../specs/SPEC-001-evaluacion-emplazamientos-ahp.md).
-La lógica está en [el programa](../../src/emplazamiento_ahp.py); los supuestos,
-fuentes y límites permanecen en el [dossier académico](../../TFG_Memoria/docs/emplazamiento-planta-motorizacion.md#apoyo-a-la-etapa-de-selección-ahp).
-La [matriz de criterios](../../TFG_Memoria/docs/emplazamiento-ahp-criterios.md)
-define los indicadores y las anclas candidatas.
+La fase actual es la definición del emplazamiento. Aquí se preparan las
+necesidades, las propuestas y las evidencias para compararlas y justificar
+la elección. La redacción e integración en la memoria quedan para después.
+La [definición en desarrollo](../../docs/definicion-emplazamiento.md) reúne
+el programa espacial común, los inmuebles y la comparación activa de los
+[quince criterios originales](criterios-usuario.json). La evidencia y sus
+notas están en [comparacion-criterios.json](comparacion-criterios.json), y el
+[balance por intervalos](../../results/emplazamiento/balance-criterios.json)
+conserva todos los pesos sin convertir lagunas en notas cero.
+
+Todo el almacenamiento debe quedar dentro del emplazamiento. Los auxiliares
+de almacenamiento, geometría y producción aportan comprobaciones parciales;
+las huellas de máquinas y los ejemplos de capacidad no dimensionan la planta
+ni son requisitos para iniciar la comparación.
+
+[Entradas AHP](entradas-ahp.xlsx) y [su programa](../../src/emplazamiento_ahp.py)
+permiten reproducir el modelo anterior de diez indicadores. Su contrato está
+en la [especificación](../../specs/SPEC-001-evaluacion-emplazamientos-ahp.md),
+separado del balance vigente de quince criterios.
+
+El [contraste de formación y ayudas](empleo-formacion-ayudas.json) recoge
+ofertas oficiales, direcciones, rutas indicativas de 60 minutos y convocatorias
+con fecha y condiciones. Un ciclo cuenta una oferta diferenciada; los módulos
+ordinarios no multiplican familias. La base laboral cuantificada y la
+elegibilidad de las ayudas conservan incertidumbre.
 
 ## Estado de las entradas
+
+La [identificación vigente](identificacion-inmuebles.json) complementa el libro
+de preparación con las correspondencias catastrales verificadas. ALI-30
+(`ESP-ARA-03`) sustituye a la nave GTI 505503 (`ESP-ARA-02`); sus 33.773 m²
+proceden exclusivamente del Catastro. El cálculo actualiza el inmueble y
+limpia las prestaciones del anterior antes de aplicar esa capacidad bruta.
+No se transfieren renta, área de nave, potencia ni admisibilidad. Ircio 14.14
+queda asociado a su referencia y superficie catastrales. PLATEA conserva
+separadas la unidad catastral mayor y el lote comercial. PLISAN LE-3.6
+corresponde a 36050A07101428, de 8.744 m², en Salvaterra de Miño. Magaz M2-12
+corresponde a 9590312UM7499S, calle Quiñones 2, de 7.538 m². A Reigosa P-08
+(`ESP-GAL-03`), referencia 4747153NG3944N y 21.470 m² catastrales, sustituye
+a la nave de Valladares (`ESP-GAL-02`), cuya dirección era insuficiente.
+El nuevo activo es una parcela en compra; no hereda prestaciones de la nave.
+Este registro
+es material de definición del emplazamiento, sin dar por validada su
+integración en la memoria.
+
+La comparación vigente conserva los quince criterios independientes en
+[criterios-usuario.json](criterios-usuario.json), con los nombres y prioridades
+de [mis_valoraciones.md](mis_valoraciones.md). Cada peso es su prioridad
+dividida por diez; no se reparte entre otros indicadores ni se elimina el
+peso ambiental. Las rúbricas fijas de 0–100 son convenciones académicas
+propuestas por el agente, con notas parciales e intervalos respaldados;
+no son preferencias adicionales confirmadas del usuario.
+Los impedimentos físicos o legales se comprueban aparte y no se compensan
+con una buena nota.
+
+La [matriz activa](comparacion-criterios.json) conserva evidencia, medidas,
+notas e incertidumbre por inmueble. El
+[evaluador de quince criterios](../../scripts/evaluar_comparacion_emplazamientos.py)
+genera el [balance](../../results/emplazamiento/balance-criterios.json): suma
+cotas ponderadas sin renormalizar pesos ni imputar puntos medios. Sus
+intervalos son posibilidades analíticas, no confianza estadística ni
+clasificación por cotas inferiores. El resultado mantiene la elección vacía.
+
+Los [indicadores de carreteras y clima](../../results/emplazamiento/indicadores-emplazamiento.json),
+el [ecosistema publicado](ecosistema-industrial.json), las
+[infraestructuras](infraestructuras-inmuebles.json), los
+[precios](precios-suelo.json) y las [tablas salariales](coste-laboral.json)
+alimentan las evaluaciones documentadas. Clima es exposición ERA5 en rejilla;
+logística conserva arcos y sensibilidad de destino/pesos; salario es un
+benchmark de Oficial Primera publicado, no coste empresarial o categoría
+CNC legal. La síntesis y los pendientes prioritarios están en
+[definición del emplazamiento](../../docs/definicion-emplazamiento.md#comparación-activa-de-los-quince-criterios).
+No se exige diseño de máquinas, CAM o proyecto de nave para completar el
+cribado de ubicación.
+
+La [fiscalidad municipal](carga-impositiva-municipios.json) conserva fuentes y
+escenarios: IBI sobre 1.000.000 € convencionales, más IAE de tarifa 1.000 €
+por ponderación estatal y situación municipal cuando no está exento. Los
+intervalos anuales son Miranda 5.500–14.132 €, Teruel 4.440–7.086 €,
+Zaragoza 4.000–9.062,50 € y Salvaterra 4.000–7.442,50 €. Magaz, con dato
+2025, y Ponte Caldelas, con tipo industrial pendiente, mantienen nota
+desconocida; sus cálculos condicionados no cierran el benchmark vigente.
+Zaragoza usa la base exacta de un millón, sin aplicar el umbral industrial
+estrictamente superior. No se presuponen exención o bonificaciones del caso;
+el recargo provincial está separado y desconocido, no a cero. Es un índice
+municipal de comparación, no una liquidación ni coste tributario completo.
+La [síntesis fiscal](../../docs/definicion-emplazamiento.md#comparación-activa-de-los-quince-criterios)
+relaciona los importes con las notas y sus límites.
+
+El [benchmark de agua](coste-agua.json) separa suministro, saneamiento y acceso
+inicial. Ircio tiene nota proxy **50**, robusta entre dos lecturas del tramo
+ambiguo de la tarifa general: **20.855–22.554,12 €/año sin IVA** para
+10.000 m³/año. Teruel conserva **9.489,64–9.629,49 €/año** entre todas las
+clases Q3, incluido el cargo obligatorio de inversión del suministro; su
+nota municipal 100 no se atribuye a PLATEA sin identificar el régimen del
+parque. Zaragoza y los demás activos mantienen sus condiciones pendientes.
+No se exige un contrato para usar una tarifa pública como proxy.
+
+Para Reigosa se conserva el comunicado interadministrativo de junio de 2025
+que reclamaba regularización del convenio: es una condición fechada por
+aclarar, no evidencia de corte actual o inexistencia de suministro. La
+[definición del emplazamiento](../../docs/definicion-emplazamiento.md#comparación-activa-de-los-quince-criterios)
+explica las cotas, la atribución de tarifas y su separación de la aptitud.
+
+```powershell
+.\scripts\uv.ps1 run --locked python scripts/evaluar_comparacion_emplazamientos.py
+```
+
+El auxiliar heredado agrupa esos quince factores en diez indicadores mediante
+una correspondencia propuesta por el agente. Sus
+[pesos](../../results/emplazamiento/ponderaciones-directas.json) y la
+[comparación](../../results/emplazamiento/comparacion-directa.json) se conservan
+como diagnóstico del modelo anterior, no como ponderación vigente ni elección.
+Se reproducen sin modificar el libro mediante el comando indicado a
+continuación.
+
+Los [precios de suelo contrastados](precios-suelo.json) distinguen importes
+publicados, superficies comerciales de referencia, IVA, bonificaciones y
+vigencia. Las áreas comerciales sirven para interpretar esas ofertas; las
+comprobaciones físicas usan las superficies y perímetros del registro vigente.
+Un precio ausente no se sustituye por cero ni por el de otra parcela.
+
+El alcance actual de las [intenciones](../../docs/intenciones-emplazamiento.md)
+excluye el proyecto de nave y el estudio de costes de construcción,
+edificación o adecuación y plazos de obra. El E-01 de coste total heredado y
+su actualización por el auxiliar aún no están adaptados a ese alcance:
+no imponen recabar costes de obras ni introducir ceros para esconder su
+exclusión. Las salidas con notas ND y sin clasificación son diagnósticos,
+no una selección conforme al caso actual. El contrato general de `Costes`
+descrito más abajo se conserva para reproducir los cálculos anteriores;
+no sustituye el criterio de precio del suelo del usuario ni autoriza cambios
+de jerarquía o ponderación.
+
+```powershell
+.\scripts\uv.ps1 run --locked python scripts/calcular_ponderaciones_emplazamiento.py data/emplazamiento/mis_valoraciones.md --salida results/emplazamiento/ponderaciones-directas.json --libro data/emplazamiento/entradas-ahp.xlsx --inmuebles data/emplazamiento/identificacion-inmuebles.json --comparacion results/emplazamiento/comparacion-directa.json
+```
+
+El evaluador heredado también admite `--pesos-directos` al usar su interfaz habitual.
+La salida directa no contiene matrices ni un CR ficticio. Las lagunas de
+admisibilidad y medición siguen impidiendo una selección global; la falta de
+juicios pareados ya no la bloquea. Los resultados AHP anteriores corresponden
+a la preparación del libro y se conservan para reproducción.
 
 El desarrollo sigue las [intenciones de selección](../../docs/intenciones-emplazamiento.md).
 La [base común de necesidades](../../TFG_Memoria/docs/emplazamiento-ahp-caso-datos.md#base-común-de-necesidades-para-comparar-espacios)
@@ -45,7 +179,8 @@ Las fuentes y el tratamiento del calendario/pérdidas están en el
 `Parametros.calendario_estado` confirma el año natural 2025. La parada
 productiva mantiene mantenimiento y servicios necesarios; la cobertura de
 puestos sigue pendiente. Miranda y Zaragoza conservan fuentes locales
-provisionales y PLISAN dos atribuciones municipales posibles. El
+provisionales. PLISAN queda atribuido a Salvaterra de Miño; A Reigosa, a
+Ponte Caldelas, con sus festivos locales del DOG de 2025. El
 [contraste industrial](../../TFG_Memoria/docs/emplazamiento-ahp-caso-datos.md#año-2025-confirmado-y-contraste-de-la-parada-estival)
 conserva las fuentes y sus límites.
 
@@ -124,7 +259,7 @@ ayudas en BASE.
 El predimensionado vigente utiliza las
 [envolventes de los cuerpos finales](../cad/envolventes-productos.json), la
 [masa nominal del cigüeñal](../../results/emplazamiento/componentes/masa-ciguenal-nominal-revisada.json)
-y siete [objetivos de cadencia BASE](../../results/emplazamiento/cadencia-objetivo.json).
+y seis [objetivos de cadencia BASE](../../results/emplazamiento/cadencia-objetivo.json).
 Los embalajes de [cigüeñal](../../results/emplazamiento/componentes/propuesta-embalaje-ciguenal.json)
 y [culata](../../results/emplazamiento/componentes/propuesta-embalaje-culata.json)
 recogen doce piezas por bastidor de cada familia: tres niveles de cuatro
