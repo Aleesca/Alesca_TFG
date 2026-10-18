@@ -1,0 +1,615 @@
+{
+  "fase": "definicion_del_emplazamiento",
+  "estado": "envolvente_conceptual_de_estudio_por_bloques_funcionales",
+  "fecha_consulta": "2026-10-18",
+  "alcance": "Estimación conceptual por intervalos (cota conservadora mínima y cota técnica estándar) de la superficie de las funciones adicionales A (producción de culata y cigüeñal, metrología, herramientas/mantenimiento, fluidos/virutas/residuos, recepción/expedición, preformas/retornables/WIP y personal) para contrastar la viabilidad física de las seis parcelas candidatas junto con el bloque de almacenamiento de referencia (4.811,06 m²). No sustituye el proyecto constructivo ni la distribución en planta de detalle.",
+  "fundamento_metodologico": [
+    {
+      "id": "MUTHER-SLP",
+      "referencia": "Muther, R. (1973/2015), Systematic Layout Planning (SLP), Cap. 1 (Fases I-II) y Paso 5 (Space Requirements).",
+      "url": "https://www.richardmuther.com/",
+      "criterio": "La determinación de las necesidades de espacio (Space Requirements) de todas las actividades productivas y auxiliares precede a la validación de emplazamientos y actúa como filtro físico excluyente."
+    },
+    {
+      "id": "TOMPKINS-FP",
+      "referencia": "Tompkins, J. A., White, J. A., Bozer, Y. A., & Tanchoco, J. M. A. (2010), Facilities Planning (4th ed., John Wiley & Sons), Cap. 1 (p. 15), Cap. 3 (Tabla 3.4: Aisle Allowance Estimates 30–40%) y Cap. 9 (Receiving and Shipping).",
+      "criterio": "El Paso 2 (determinar los requerimientos de espacio de todas las actividades) precede estrictamente al Paso 3 (determinar la localización de la instalación). Para unidades de carga en palé/bastidor (>1,67 m²), la holgura de pasillos generales representa un 30–40% sobre el área neta de estaciones."
+    },
+    {
+      "id": "VDI-5200",
+      "referencia": "VDI 5200 Blatt 1:2011-07, Fabrikplanung - Planungsvorgehen, Apartado 4.2 (Phase 2: Grundlagenermittlung - Flächenbedarfsermittlung).",
+      "url": "https://www.vdi.de/richtlinien/details/vdi-5200-blatt-1-fabrikplanung-planungsvorgehen",
+      "criterio": "La determinación sistemática de superficies por áreas funcionales (Fertigung, Logistik, Instandhaltung, Qualitätswesen, Nebenbereiche) se realiza en la Fase 2 para contrastar los requerimientos del emplazamiento (Standortanforderungen) antes del diseño conceptual."
+    },
+    {
+      "id": "GUERCHET-SCHMIGALLA",
+      "referencia": "Método de Guerchet (St = Ss * (1 + N) * (1 + K), con N=1..1,5 y K=0,25..0,60 en mecanizado) y factores de recargo de puesto de trabajo de Kettner-Schmidt-Greim (1984) / Schmigalla (1995).",
+      "criterio": "La superficie de estación de trabajo de mecanizado (incluyendo operación, acceso de mantenimiento perimetral, periféricos a pie de máquina y evolución local) se sitúa entre 2,5x y 4,0x la huella estática de los equipos."
+    },
+    {
+      "id": "ISO-1-VDI-2627",
+      "referencia": "ISO 1:2016 (Standard reference temperature 20 °C) y VDI/VDE 2627 Blatt 1 (Measuring rooms).",
+      "url": "https://www.iso.org/standard/66209.html",
+      "criterio": "Exige sala de metrología dimensional climatizada a 20 °C con zona de atemperamiento térmico previo de piezas (culatas y cigüeñales) y bancada aislada para CMM."
+    },
+    {
+      "id": "RD-486-1997",
+      "referencia": "Real Decreto 486/1997, de 14 de abril, sobre disposiciones mínimas de seguridad y salud en los lugares de trabajo (Anexo I ap. 2 y Anexo V).",
+      "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1997-8658",
+      "criterio": "Mínimo 2 m² libres y 10 m³ por trabajador, vestuarios separados con taquillas dobles para actividades con fluidos de corte/aceites y servicios higiénicos."
+    },
+    {
+      "id": "MANIOBRA-CAMIONES-EMS-DUOTRAILER",
+      "referencia": "Directiva 96/53/CE y Real Decreto 2822/1998 (Anexo IX, tráiler 16,50 m, corona R_ext=12,50 m / R_int=5,30 m); Orden PRE/2788/2015 (megacamión EMS 25,25 m y 60 t, R_ext=14,50 m / R_int=6,50 m); Instrucción MOV 2023/28 de la DGT y Orden PJC/780/2025 (dúo-tráiler de hasta 32,00 m y 72 t); Tompkins et al. (2010, Cap. 9) y Guías UNO Logística / NTP INSST sobre muelles en diente de sierra.",
+      "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2015-13988",
+      "criterio": "Mediante un diseño industrial compacto con muelles en diente de sierra (sawtooth docks a 45° o 60°), el fondo de playa de maniobra (apron depth) con vial pasante se reduce de 38–45 m (a 90°) a 23–29 m (ahorro del 35%–45%). Combinado con un anillo perimetral unidireccional pasante (drive-through de 4,50 m con sobreanchos en curva y embocadura doble de 7,5–8,0 m para entrada/salida simultánea de camiones) y una franja lineal de desenganche rápido (drop strip de 4,0 x 40 m) donde los dúo-tráileres (32 m) desacoplan en 5–10 min el segundo semirremolque y el dolly sin necesidad de sobredimensionar el patio, la superficie exterior requerida queda en 3.200–4.800 m², situando la parcela neta total en 10.651–13.901 m² (rango óptimo compacto de 11.000 a 21.500 m², siempre < 25.000 m²)."
+    }
+  ],
+  "requerimiento_exterior_maniobra_camiones": {
+    "vehiculos_considerados": [
+      "Tráiler articulado estándar (16,50 m, 40–44 t, R_ext = 12,50 m)",
+      "Megacamión EMS (25,25 m, 60 t, R_ext = 14,50 m)",
+      "Dúo-tráiler euro-modular (31,70–32,00 m, 72 t, operado mediante franja lineal de desenganche rápido de dolly y segundo semirremolque)"
+    ],
+    "fondo_playa_muelles_diente_sierra_con_vial_m": [
+      23.0,
+      29.0
+    ],
+    "ancho_vial_embocadura_doble_y_anillo_pasante_m": [
+      4.5,
+      8.0
+    ],
+    "superficie_exterior_minima_m2": 3200.0,
+    "superficie_exterior_estandar_con_duotrailer_m2": 4800.0,
+    "zonas_exteriores": [
+      {
+        "id": "EXT-01",
+        "nombre": "Playa de maniobra y atraque en muelles en diente de sierra (45°/60°)",
+        "superficie_minima_m2": 1100.0,
+        "superficie_estandar_m2": 1500.0
+      },
+      {
+        "id": "EXT-02",
+        "nombre": "Circuito perimetral pasante (drive-through) y embocadura de doble sentido (entrada/salida simultánea)",
+        "superficie_minima_m2": 1200.0,
+        "superficie_estandar_m2": 1800.0
+      },
+      {
+        "id": "EXT-03",
+        "nombre": "Franja lineal de desenganche de dúo-tráiler (drop strip 4x40 m), espera (staging), aparcamiento y auxiliares exteriores",
+        "superficie_minima_m2": 900.0,
+        "superficie_estandar_m2": 1500.0
+      }
+    ],
+    "desglose_conceptual": "Playa de atraque frente a muelles en diente de sierra a 45°/60° (23–29 m de fondo = 1.100–1.500 m²), circuito perimetral pasante unidireccional con embocadura de doble sentido para entrada y salida simultánea de camiones (1.200–1.800 m²), y franja lineal pavimentada de desenganche rápido (drop strip de 4 x 40 m) para dúo-tráileres de 32 m más espera/staging, aparcamiento e instalaciones exteriores PCI/CT (900–1.500 m²).",
+    "superficie_parcela_neta_minima_recomendada_m2": 10651.06,
+    "superficie_parcela_neta_estandar_recomendada_m2": 13901.06,
+    "rango_parcela_optima_compacta_sin_sobredimensionar_m2": [
+      11000.0,
+      21500.0
+    ],
+    "opciones_parcelas_compactas_menos_25000_m2_catalogos_oficiales": {
+      "marco_juridico_y_precedentes_industriales_ICECYL": "Conforme a la Ley 5/1999 de Urbanismo de Castilla y León (LUCyL), el Reglamento de Urbanismo (RUCyL Decreto 22/2004, art. 288) y los Pliegos de Enajenación de Suelo de ICECYL, la agrupación de parcelas contiguas de una misma manzana extingue los linderos interiores y suprime el retranqueo intermedio (0,00 m), aplicando los retranqueos únicamente al perímetro exterior resultante para edificar una nave continua. Casos reales acreditados en el propio Polígono de Magaz de Pisuerga: Semark AC Group (Lupa/Top Cash, >92.000 m² agrupando >10 parcelas) y Agropal/Naturavena (38.590 m² agrupando parcelas colindantes); y en Ircio (ICECYL): SEUR (44.660 m² agrupando 10 parcelas del Bloque 14) y Transportes Van Overveld (10.336 m²).",
+      "ESP-CYL-01_Magaz_agrupacion_M2": "Verificado en los ficheros GML oficiales WFS INSPIRE del Catastro (EPSG:25830: data/emplazamiento/geometria/magaz-m212.gml, magaz-9590311.gml y magaz-9590310.gml): M2-12 (7.538 m², ref. 9590312UM7499S, CL Quiñones 2) comparte con desviación 0,000 m un lindero recto de 106,61 m [entre P1=(379610,44; 4649159,71) y P2=(379657,16; 4649063,88)] con M2-11 (4.848 m², ref. 9590311UM7499S, CL Quiñones 4), y M2-11 comparte un lindero recto de 129,93 m [entre P3=(379564,26; 4649163,13) y P4=(379621,21; 4649046,35)] con M2-10 (5.198 m², ref. 9590310UM7499S, CL Quiñones 6), todas sin edificación (suelo vacante en venta por ICECYL). La agrupación M2-12 + M2-11 suma 12.386 m² catastrales (12.387,71 m² ICECYL, >195 m de fachada continua a CL Quiñones, 225.951,83 € sin IVA a 18,24 €/m², techo edificable 9.413,36 m²) y la agrupación M2-12 + M2-11 + M2-10 suma 17.584 m² catastrales (17.585,71 m² ICECYL, >235 m de fachada continua, 320.763,35 € sin IVA, techo edificable 13.363,84 m²). También existe la parcela única F1 de 24.352,26 m² (444.185,22 €).",
+      "ESP-CYL-02_Ircio_agrupacion_B14": "Agrupación de 2 parcelas contiguas de 6.000 m² en Bloque 14 (14.13 + 14.14 = 12.000 m² por 372.240 € sin IVA) o parcela 13.1 (18.325 m²).",
+      "ESP-GAL-01_PLISAN_agrupacion_LE": "Agrupación de lotes correlativos en el Área LE (11.000 a 17.183 m²).",
+      "ESP-GAL-03_A_Reigosa_P08": "Parcela única actual P-08 de 21.470 m² catastrales (< 25.000 m², cumple directamente sin agrupar ni segregar)."
+    }
+  },
+  "resumen_bloques_A": {
+    "num_bloques": 8,
+    "superficie_minima_A_m2": 2640.0,
+    "superficie_estandar_A_m2": 4290.0,
+    "intervalo_A_m2": [
+      2640.0,
+      4290.0
+    ],
+    "desglose_bloques": [
+      {
+        "id": "PROD-CUL",
+        "nombre": "Línea de mecanizado, desbarbado, lavado y control en línea de culata (300.000 uds/año)",
+        "bloques_proceso": [
+          "CUL-01",
+          "CUL-02",
+          "CUL-03",
+          "CUL-04"
+        ],
+        "base_estimacion": "Secuencia mínima de centros de mecanizado CNC horizontales/multieje en serie/paralelo (huella unitaria de referencia 11,2 m² en MAG SPECHT 450 DUO, mínimo 6–10 estaciones para desbaste/acabado de caras, cámaras, guías y taladrado a takt <= 67,68 s) más célula de desbarbado (CUL-02), túnel de lavado pieza a pieza (CUL-03) y estación de control de estanqueidad/liberación y carga en bastidor (CUL-04), aplicando factor Guerchet 2,5x–4,0x (célula completa, pórtico/robot y acceso trasero de viruta/mantenimiento).",
+        "superficie_minima_m2": 420.0,
+        "superficie_estandar_m2": 720.0
+      },
+      {
+        "id": "PROD-CIG",
+        "nombre": "Línea de mecanizado, temple por inducción, rectificado, equilibrado, lavado y control de cigüeñal (300.000 uds/año)",
+        "bloques_proceso": [
+          "CIG-01",
+          "CIG-02",
+          "CIG-03",
+          "CIG-04",
+          "CIG-05",
+          "CIG-06",
+          "CIG-07"
+        ],
+        "base_estimacion": "Secuencia de 7 etapas obligatorias: centrado/extremos (CIG-01), desbaste/fresado interno y taladrado de galerías de aceite (CIG-02, ref. Komatsu GPM240 de 25,6 m²), temple por inducción (CIG-03, ref. Alfing FLEX 1.5 de 42,9 m², 2 unidades para fracción efectiva <= 0,85), rectificado CNC de apoyos y muñequillas (CIG-04, ref. Junker JUCRANK 6S de 15,375 m²), equilibrado dinámico (CIG-05), lavadora por lotes aceptada (CIG-06, ref. LPW RC-27) y control final/carga (CIG-07), aplicando factor Guerchet 2,5x–4,0x sobre la huella estática de las estaciones.",
+        "superficie_minima_m2": 650.0,
+        "superficie_estandar_m2": 1100.0
+      },
+      {
+        "id": "SUP-01-07",
+        "nombre": "Muelles, playas de recepción y expedición, preformas de entrada y gestión de bastidores retornables vacíos",
+        "bloques_proceso": [
+          "SUP-01",
+          "SUP-07"
+        ],
+        "base_estimacion": "Playa de clasificación de muelles (Tompkins Cap. 9: profundidad mínima 12–15 m para carga/descarga de tráileres y control de entrada de preformas) más stock operativo de preformas en bruto (mínimo 2 jornadas = 2.410 piezas/familia -> 402 bastidores a 3 niveles en estantería selectiva) y pulmón de bastidores vacíos retornables e inspección.",
+        "superficie_minima_m2": 650.0,
+        "superficie_estandar_m2": 950.0
+      },
+      {
+        "id": "SUP-02",
+        "nombre": "Buffers intermedios de proceso (WIP), cuarentena/no conformes y pasillos troncales de transferencia entre áreas",
+        "bloques_proceso": [
+          "SUP-02"
+        ],
+        "base_estimacion": "Pulmones de desacoplamiento entre mecanizado, tratamiento térmico, rectificado y lavado final, zona segregada de cuarentena/no conformes y pasillo principal de conexión entre recepción, líneas de producción y almacén (Tompkins Tabla 3.4).",
+        "superficie_minima_m2": 220.0,
+        "superficie_estandar_m2": 380.0
+      },
+      {
+        "id": "SUP-03",
+        "nombre": "Laboratorio de metrología dimensional (CMM), ensayos y área de atemperamiento térmico a 20 °C",
+        "bloques_proceso": [
+          "SUP-03"
+        ],
+        "base_estimacion": "Sala climatizada según ISO 1:2016 y VDI/VDE 2627 con bancada aislada para CMM de puente, rugosímetros/redondímetros de cigüeñal, lavado ultrasónico de muestras y zona de atemperamiento térmico de 12–24 h para culatas y cigüeñales.",
+        "superficie_minima_m2": 110.0,
+        "superficie_estandar_m2": 180.0
+      },
+      {
+        "id": "SUP-04",
+        "nombre": "Taller de preparación de herramientas (tool presetting), útiles, muelas de rectificado y mantenimiento",
+        "bloques_proceso": [
+          "SUP-04"
+        ],
+        "base_estimacion": "Sala limpia de preajuste de herramientas (presetter), almacén de portaherramientas HSK/plaquitas y muelas CBN, y taller de mantenimiento electromecánico y recambios críticos (Meyers & Stephens Cap. 8).",
+        "superficie_minima_m2": 150.0,
+        "superficie_estandar_m2": 260.0
+      },
+      {
+        "id": "SUP-05-06",
+        "nombre": "Central de fluidos de corte/filtración, briquetado segregado de viruta (Al y Fe), lodos LER 12 01 14* y salas técnicas",
+        "bloques_proceso": [
+          "SUP-05",
+          "SUP-06"
+        ],
+        "base_estimacion": "Dos líneas independientes de trituración, centrifugado y briquetado de viruta (aluminio de culatas LER 12 01 03 y acero de cigüeñales LER 12 01 01), central de filtración de taladrina y decantación de finos/lodos de rectificado (LER 12 01 14* / 12 01 15), almacén cubierto y pavimentado con cubetos de retención para residuos peligrosos, sala de compresores y cuadros generales.",
+        "superficie_minima_m2": 260.0,
+        "superficie_estandar_m2": 420.0
+      },
+      {
+        "id": "SUP-08",
+        "nombre": "Servicios al personal (vestuarios con taquillas dobles, duchas, descanso) y oficinas técnicas/administrativas",
+        "bloques_proceso": [
+          "SUP-08"
+        ],
+        "base_estimacion": "Dimensionado según Real Decreto 486/1997 (Anexos I y V) para plantilla a 3 turnos en mecanizado con taladrinas (vestuarios con doble taquilla ropa limpia/trabajo, duchas, sala de descanso, botiquín y oficinas de ingeniería de planta, calidad y logística).",
+        "superficie_minima_m2": 180.0,
+        "superficie_estandar_m2": 280.0
+      }
+    ]
+  },
+  "resumen_espacio_exterior_camiones": {
+    "num_zonas_exteriores": 3,
+    "superficie_minima_E_camiones_m2": 3200.0,
+    "superficie_estandar_E_camiones_m2": 4800.0,
+    "intervalo_E_camiones_m2": [
+      3200.0,
+      4800.0
+    ],
+    "desglose_zonas_exteriores": [
+      {
+        "id": "EXT-01",
+        "nombre": "Playa de maniobra y atraque en muelles en diente de sierra (45°/60°)",
+        "superficie_minima_m2": 1100.0,
+        "superficie_estandar_m2": 1500.0
+      },
+      {
+        "id": "EXT-02",
+        "nombre": "Circuito perimetral pasante (drive-through) y embocadura de doble sentido (entrada/salida simultánea)",
+        "superficie_minima_m2": 1200.0,
+        "superficie_estandar_m2": 1800.0
+      },
+      {
+        "id": "EXT-03",
+        "nombre": "Franja lineal de desenganche de dúo-tráiler (drop strip 4x40 m), espera (staging), aparcamiento y auxiliares exteriores",
+        "superficie_minima_m2": 900.0,
+        "superficie_estandar_m2": 1500.0
+      }
+    ]
+  },
+  "escenario_referencia_entregas_continuadas": {
+    "entregas": "ENTREGAS_CONTINUADAS",
+    "bloque_almacen": "reserva_mas_2_reposiciones",
+    "niveles_incluido_suelo": 3,
+    "pasillo_m": 4.2,
+    "bastidores_por_familia": 1607,
+    "superficie_almacen_m2": 4811.06,
+    "lados_almacen_m": [
+      82.1,
+      58.6
+    ],
+    "superficie_A_intervalo_m2": [
+      2640.0,
+      4290.0
+    ],
+    "superficie_planta_total_intervalo_m2": [
+      7451.06,
+      9101.06
+    ],
+    "superficie_exterior_camiones_intervalo_m2": [
+      3200.0,
+      4800.0
+    ],
+    "superficie_parcela_minima_total_intervalo_m2": [
+      10651.06,
+      13901.06
+    ],
+    "superficie_parcela_requerida_con_camiones_intervalo_m2": [
+      10651.06,
+      13901.06
+    ],
+    "contraste_parcelas": [
+      {
+        "espacio_id": "ESP-CYL-01",
+        "nombre": "Magaz UA-1, M2-12 (y agrupación adoptada Opción A.2: M2-10 + M2-11 + M2-12)",
+        "superficie_parcela_m2": 7538.0,
+        "techo_ocupacion_planta_baja_m2": 6030.4,
+        "techo_edificable_total_m2": 5728.88,
+        "techo_efectivo_planta_baja_m2": 5728.88,
+        "margen_restante_tras_almacen_m2": 917.82,
+        "cabe_cota_minima_A": false,
+        "holgura_cota_minima_m2": -1722.18,
+        "cabe_cota_estandar_A": false,
+        "holgura_cota_estandar_m2": -3372.18,
+        "cabe_con_playa_maniobra_camiones_minima": false,
+        "holgura_parcela_con_maniobra_minima_m2": -3113.06,
+        "cabe_con_playa_duotrailer_estandar": false,
+        "holgura_parcela_con_duotrailer_estandar_m2": -6363.06,
+        "base_techo": "Lote individual M2-12: edificabilidad 0,76 m²/m² sobre 7.538 m² catastrales (5.728,88 m² construidos) y ocupación máxima 80% (6.030,40 m²). Con la Opción A.2 adoptada (agrupación colindante M2-10 + M2-11 + M2-12 en CL Quiñones 2-4-6): 17.584 m² catastrales (17.585,71 m² ICECYL), ocupación máxima 80% = 14.067,20 m² y edificabilidad 0,76 m²/m² = 13.365,14 m² construidos (con retranqueo interior 0,00 m según LUCyL/RUCyL art. 288).",
+        "agrupacion_colindante_adoptada_opcion_A2": {
+          "lotes": [
+            "M2-10",
+            "M2-11",
+            "M2-12"
+          ],
+          "referencias_catastrales": [
+            "9590310UM7499S",
+            "9590311UM7499S",
+            "9590312UM7499S"
+          ],
+          "superficie_parcela_agrupada_m2": 17584.0,
+          "techo_ocupacion_planta_baja_agrupada_m2": 14067.2,
+          "techo_edificable_total_agrupada_m2": 13365.14,
+          "precio_base_sin_iva_eur": 320763.35,
+          "precio_unitario_eur_m2": 18.24,
+          "cabe_cota_minima_y_estandar_con_duotrailer": true,
+          "holgura_techo_edificable_cota_estandar_m2": 4264.08,
+          "holgura_parcela_con_duotrailer_estandar_m2": 3682.94
+        }
+      },
+      {
+        "espacio_id": "ESP-CYL-02",
+        "nombre": "Ircio Actividades, 14.14",
+        "superficie_parcela_m2": 6000.0,
+        "techo_ocupacion_planta_baja_m2": 6000.0,
+        "techo_edificable_total_m2": 6000.0,
+        "techo_efectivo_planta_baja_m2": 6000.0,
+        "margen_restante_tras_almacen_m2": 1188.94,
+        "cabe_cota_minima_A": false,
+        "holgura_cota_minima_m2": -1451.06,
+        "cabe_cota_estandar_A": false,
+        "holgura_cota_estandar_m2": -3101.06,
+        "cabe_con_playa_maniobra_camiones_minima": false,
+        "holgura_parcela_con_maniobra_minima_m2": -4651.06,
+        "cabe_con_playa_duotrailer_estandar": false,
+        "holgura_parcela_con_duotrailer_estandar_m2": -7901.06,
+        "base_techo": "Superficie catastral íntegra de la parcela (6.000,00 m²) antes de descontar retranqueos, viales interiores y playa exterior de maniobra de camiones."
+      },
+      {
+        "espacio_id": "ESP-GAL-01",
+        "nombre": "PLISAN, LE-3.6",
+        "superficie_parcela_m2": 8744.0,
+        "techo_ocupacion_planta_baja_m2": 6120.45,
+        "techo_edificable_total_m2": 6120.45,
+        "techo_efectivo_planta_baja_m2": 6120.45,
+        "margen_restante_tras_almacen_m2": 1309.39,
+        "cabe_cota_minima_A": false,
+        "holgura_cota_minima_m2": -1330.61,
+        "cabe_cota_estandar_A": false,
+        "holgura_cota_estandar_m2": -2980.61,
+        "cabe_con_playa_maniobra_camiones_minima": false,
+        "holgura_parcela_con_maniobra_minima_m2": -1907.06,
+        "cabe_con_playa_duotrailer_estandar": false,
+        "holgura_parcela_con_duotrailer_estandar_m2": -5157.06,
+        "base_techo": "Edificabilidad máxima publicada del lote LE-3.6 en el anuncio oficial de Xestur (6.120,45 m² construidos sobre 8.743,50 m² comerciales / 8.744 m² catastrales)."
+      },
+      {
+        "espacio_id": "ESP-GAL-03",
+        "nombre": "A Reigosa, P-08",
+        "superficie_parcela_m2": 21470.0,
+        "techo_ocupacion_planta_baja_m2": 15029.0,
+        "techo_edificable_total_m2": 18249.5,
+        "techo_efectivo_planta_baja_m2": 15029.0,
+        "margen_restante_tras_almacen_m2": 10217.94,
+        "cabe_cota_minima_A": true,
+        "holgura_cota_minima_m2": 7577.94,
+        "cabe_cota_estandar_A": true,
+        "holgura_cota_estandar_m2": 5927.94,
+        "cabe_con_playa_maniobra_camiones_minima": true,
+        "holgura_parcela_con_maniobra_minima_m2": 10818.94,
+        "cabe_con_playa_duotrailer_estandar": true,
+        "holgura_parcela_con_duotrailer_estandar_m2": 7568.94,
+        "base_techo": "Ocupación máxima 70% (15.029,00 m²), edificabilidad 0,85 m²/m² (18.249,50 m²) y envolvente rectangular comprobada con retranqueos por semiplanos de 100 x 120 m (12.000,00 m²).",
+        "rectangulo_envolvente_comprobado_m2": 12000.0,
+        "cabe_en_rectangulo_comprobado_cota_minima": true,
+        "cabe_en_rectangulo_comprobado_cota_estandar": true,
+        "holgura_rectangulo_cota_estandar_m2": 2898.94
+      },
+      {
+        "espacio_id": "ESP-ARA-01",
+        "nombre": "PLATEA, LI-1.7",
+        "superficie_parcela_m2": 35200.36,
+        "techo_ocupacion_planta_baja_m2": 24640.25,
+        "techo_edificable_total_m2": 29920.31,
+        "techo_efectivo_planta_baja_m2": 24640.25,
+        "margen_restante_tras_almacen_m2": 19829.19,
+        "cabe_cota_minima_A": true,
+        "holgura_cota_minima_m2": 17189.19,
+        "cabe_cota_estandar_A": true,
+        "holgura_cota_estandar_m2": 15539.19,
+        "cabe_con_playa_maniobra_camiones_minima": true,
+        "holgura_parcela_con_maniobra_minima_m2": 24549.3,
+        "cabe_con_playa_duotrailer_estandar": true,
+        "holgura_parcela_con_duotrailer_estandar_m2": 21299.3,
+        "base_techo": "Ocupación teórica 70% (24.640,25 m²) y edificabilidad 0,85 m²/m² (29.920,31 m²) sobre los 35.200,36 m² comerciales de la ficha LI-1.7 (perímetro catastral segregado pendiente)."
+      },
+      {
+        "espacio_id": "ESP-ARA-03",
+        "nombre": "PLAZA, ALI-30",
+        "superficie_parcela_m2": 33773.0,
+        "techo_ocupacion_planta_baja_m2": 25329.75,
+        "techo_edificable_total_m2": 40529.0,
+        "techo_efectivo_planta_baja_m2": 25329.75,
+        "margen_restante_tras_almacen_m2": 20518.69,
+        "cabe_cota_minima_A": true,
+        "holgura_cota_minima_m2": 17878.69,
+        "cabe_cota_estandar_A": true,
+        "holgura_cota_estandar_m2": 16228.69,
+        "cabe_con_playa_maniobra_camiones_minima": true,
+        "holgura_parcela_con_maniobra_minima_m2": 23121.94,
+        "cabe_con_playa_duotrailer_estandar": true,
+        "holgura_parcela_con_duotrailer_estandar_m2": 19871.94,
+        "base_techo": "Ocupación máxima 75% sobre los 33.773 m² catastrales (25.329,75 m²) y edificabilidad máxima publicada de 40.529 m²."
+      }
+    ]
+  },
+  "sensibilidad_entregas_interrumpidas": {
+    "entregas": "ENTREGAS_INTERRUMPIDAS",
+    "bloque_almacen": "reserva_mas_2_reposiciones",
+    "niveles_incluido_suelo": 3,
+    "pasillo_m": 4.2,
+    "bastidores_por_familia": 213,
+    "superficie_almacen_m2": 885.48,
+    "lados_almacen_m": [
+      28.2,
+      31.4
+    ],
+    "superficie_A_intervalo_m2": [
+      2640.0,
+      4290.0
+    ],
+    "superficie_planta_total_intervalo_m2": [
+      3525.48,
+      5175.48
+    ],
+    "superficie_exterior_camiones_intervalo_m2": [
+      3200.0,
+      4800.0
+    ],
+    "superficie_parcela_minima_total_intervalo_m2": [
+      6725.48,
+      9975.48
+    ],
+    "superficie_parcela_requerida_con_camiones_intervalo_m2": [
+      6725.48,
+      9975.48
+    ],
+    "contraste_parcelas": [
+      {
+        "espacio_id": "ESP-CYL-01",
+        "nombre": "Magaz UA-1, M2-12 (y agrupación adoptada Opción A.2: M2-10 + M2-11 + M2-12)",
+        "superficie_parcela_m2": 7538.0,
+        "techo_ocupacion_planta_baja_m2": 6030.4,
+        "techo_edificable_total_m2": 5728.88,
+        "techo_efectivo_planta_baja_m2": 5728.88,
+        "margen_restante_tras_almacen_m2": 4843.4,
+        "cabe_cota_minima_A": true,
+        "holgura_cota_minima_m2": 2203.4,
+        "cabe_cota_estandar_A": true,
+        "holgura_cota_estandar_m2": 553.4,
+        "cabe_con_playa_maniobra_camiones_minima": true,
+        "holgura_parcela_con_maniobra_minima_m2": 812.52,
+        "cabe_con_playa_duotrailer_estandar": false,
+        "holgura_parcela_con_duotrailer_estandar_m2": -2437.48,
+        "base_techo": "Lote individual M2-12: edificabilidad 0,76 m²/m² sobre 7.538 m² catastrales (5.728,88 m² construidos) y ocupación máxima 80% (6.030,40 m²). Con la Opción A.2 adoptada (agrupación colindante M2-10 + M2-11 + M2-12 en CL Quiñones 2-4-6): 17.584 m² catastrales (17.585,71 m² ICECYL), ocupación máxima 80% = 14.067,20 m² y edificabilidad 0,76 m²/m² = 13.365,14 m² construidos (con retranqueo interior 0,00 m según LUCyL/RUCyL art. 288).",
+        "agrupacion_colindante_adoptada_opcion_A2": {
+          "lotes": [
+            "M2-10",
+            "M2-11",
+            "M2-12"
+          ],
+          "referencias_catastrales": [
+            "9590310UM7499S",
+            "9590311UM7499S",
+            "9590312UM7499S"
+          ],
+          "superficie_parcela_agrupada_m2": 17584.0,
+          "techo_ocupacion_planta_baja_agrupada_m2": 14067.2,
+          "techo_edificable_total_agrupada_m2": 13365.14,
+          "precio_base_sin_iva_eur": 320763.35,
+          "precio_unitario_eur_m2": 18.24,
+          "cabe_cota_minima_y_estandar_con_duotrailer": true,
+          "holgura_techo_edificable_cota_estandar_m2": 8189.66,
+          "holgura_parcela_con_duotrailer_estandar_m2": 7608.52
+        }
+      },
+      {
+        "espacio_id": "ESP-CYL-02",
+        "nombre": "Ircio Actividades, 14.14",
+        "superficie_parcela_m2": 6000.0,
+        "techo_ocupacion_planta_baja_m2": 6000.0,
+        "techo_edificable_total_m2": 6000.0,
+        "techo_efectivo_planta_baja_m2": 6000.0,
+        "margen_restante_tras_almacen_m2": 5114.52,
+        "cabe_cota_minima_A": true,
+        "holgura_cota_minima_m2": 2474.52,
+        "cabe_cota_estandar_A": true,
+        "holgura_cota_estandar_m2": 824.52,
+        "cabe_con_playa_maniobra_camiones_minima": false,
+        "holgura_parcela_con_maniobra_minima_m2": -725.48,
+        "cabe_con_playa_duotrailer_estandar": false,
+        "holgura_parcela_con_duotrailer_estandar_m2": -3975.48,
+        "base_techo": "Superficie catastral íntegra de la parcela (6.000,00 m²) antes de descontar retranqueos, viales interiores y playa exterior de maniobra de camiones."
+      },
+      {
+        "espacio_id": "ESP-GAL-01",
+        "nombre": "PLISAN, LE-3.6",
+        "superficie_parcela_m2": 8744.0,
+        "techo_ocupacion_planta_baja_m2": 6120.45,
+        "techo_edificable_total_m2": 6120.45,
+        "techo_efectivo_planta_baja_m2": 6120.45,
+        "margen_restante_tras_almacen_m2": 5234.97,
+        "cabe_cota_minima_A": true,
+        "holgura_cota_minima_m2": 2594.97,
+        "cabe_cota_estandar_A": true,
+        "holgura_cota_estandar_m2": 944.97,
+        "cabe_con_playa_maniobra_camiones_minima": true,
+        "holgura_parcela_con_maniobra_minima_m2": 2018.52,
+        "cabe_con_playa_duotrailer_estandar": false,
+        "holgura_parcela_con_duotrailer_estandar_m2": -1231.48,
+        "base_techo": "Edificabilidad máxima publicada del lote LE-3.6 en el anuncio oficial de Xestur (6.120,45 m² construidos sobre 8.743,50 m² comerciales / 8.744 m² catastrales)."
+      },
+      {
+        "espacio_id": "ESP-GAL-03",
+        "nombre": "A Reigosa, P-08",
+        "superficie_parcela_m2": 21470.0,
+        "techo_ocupacion_planta_baja_m2": 15029.0,
+        "techo_edificable_total_m2": 18249.5,
+        "techo_efectivo_planta_baja_m2": 15029.0,
+        "margen_restante_tras_almacen_m2": 14143.52,
+        "cabe_cota_minima_A": true,
+        "holgura_cota_minima_m2": 11503.52,
+        "cabe_cota_estandar_A": true,
+        "holgura_cota_estandar_m2": 9853.52,
+        "cabe_con_playa_maniobra_camiones_minima": true,
+        "holgura_parcela_con_maniobra_minima_m2": 14744.52,
+        "cabe_con_playa_duotrailer_estandar": true,
+        "holgura_parcela_con_duotrailer_estandar_m2": 11494.52,
+        "base_techo": "Ocupación máxima 70% (15.029,00 m²), edificabilidad 0,85 m²/m² (18.249,50 m²) y envolvente rectangular comprobada con retranqueos por semiplanos de 100 x 120 m (12.000,00 m²).",
+        "rectangulo_envolvente_comprobado_m2": 12000.0,
+        "cabe_en_rectangulo_comprobado_cota_minima": true,
+        "cabe_en_rectangulo_comprobado_cota_estandar": true,
+        "holgura_rectangulo_cota_estandar_m2": 6824.52
+      },
+      {
+        "espacio_id": "ESP-ARA-01",
+        "nombre": "PLATEA, LI-1.7",
+        "superficie_parcela_m2": 35200.36,
+        "techo_ocupacion_planta_baja_m2": 24640.25,
+        "techo_edificable_total_m2": 29920.31,
+        "techo_efectivo_planta_baja_m2": 24640.25,
+        "margen_restante_tras_almacen_m2": 23754.77,
+        "cabe_cota_minima_A": true,
+        "holgura_cota_minima_m2": 21114.77,
+        "cabe_cota_estandar_A": true,
+        "holgura_cota_estandar_m2": 19464.77,
+        "cabe_con_playa_maniobra_camiones_minima": true,
+        "holgura_parcela_con_maniobra_minima_m2": 28474.88,
+        "cabe_con_playa_duotrailer_estandar": true,
+        "holgura_parcela_con_duotrailer_estandar_m2": 25224.88,
+        "base_techo": "Ocupación teórica 70% (24.640,25 m²) y edificabilidad 0,85 m²/m² (29.920,31 m²) sobre los 35.200,36 m² comerciales de la ficha LI-1.7 (perímetro catastral segregado pendiente)."
+      },
+      {
+        "espacio_id": "ESP-ARA-03",
+        "nombre": "PLAZA, ALI-30",
+        "superficie_parcela_m2": 33773.0,
+        "techo_ocupacion_planta_baja_m2": 25329.75,
+        "techo_edificable_total_m2": 40529.0,
+        "techo_efectivo_planta_baja_m2": 25329.75,
+        "margen_restante_tras_almacen_m2": 24444.27,
+        "cabe_cota_minima_A": true,
+        "holgura_cota_minima_m2": 21804.27,
+        "cabe_cota_estandar_A": true,
+        "holgura_cota_estandar_m2": 20154.27,
+        "cabe_con_playa_maniobra_camiones_minima": true,
+        "holgura_parcela_con_maniobra_minima_m2": 27047.52,
+        "cabe_con_playa_duotrailer_estandar": true,
+        "holgura_parcela_con_duotrailer_estandar_m2": 23797.52,
+        "base_techo": "Ocupación máxima 75% sobre los 33.773 m² catastrales (25.329,75 m²) y edificabilidad máxima publicada de 40.529 m²."
+      }
+    ]
+  },
+  "sintesis_cribado": {
+    "parcelas_compatibles_escenario_referencia_cota_minima": [
+      "ESP-GAL-03",
+      "ESP-ARA-01",
+      "ESP-ARA-03"
+    ],
+    "parcelas_compatibles_escenario_referencia_cota_estandar": [
+      "ESP-GAL-03",
+      "ESP-ARA-01",
+      "ESP-ARA-03"
+    ],
+    "parcelas_compatibles_escenario_referencia_con_playa_duotrailer": [
+      "ESP-GAL-03",
+      "ESP-ARA-01",
+      "ESP-ARA-03"
+    ],
+    "parcelas_compatibles_sensibilidad_con_playa_maniobra_camiones": [
+      "ESP-CYL-01",
+      "ESP-GAL-01",
+      "ESP-GAL-03",
+      "ESP-ARA-01",
+      "ESP-ARA-03"
+    ],
+    "parcelas_excedidas_escenario_referencia_incluso_cota_minima": [
+      "ESP-CYL-01",
+      "ESP-CYL-02",
+      "ESP-GAL-01"
+    ],
+    "opcion_adoptada_agrupacion_compacta_A2": {
+      "espacio_id": "ESP-CYL-01",
+      "denominacion": "Agrupacion colindante M2-10 + M2-11 + M2-12 en Calle Quinones 2, 4 y 6 (Magaz de Pisuerga)",
+      "superficie_catastral_agrupada_m2": 17584.0,
+      "techo_edificable_agrupado_m2": 13365.14,
+      "ocupacion_maxima_agrupada_m2": 14067.2,
+      "precio_base_sin_iva_eur": 320763.35,
+      "cumple_techo_y_campa_duotrailer_estandar": true,
+      "holgura_techo_cota_estandar_m2": 4264.08,
+      "holgura_parcela_cota_estandar_m2": 3682.94
+    },
+    "conclusion_operativa": "Bajo la hipotesis de referencia (entregas continuadas en agosto, reserva + 2 reposiciones, almacen selectivo a 3 niveles y pasillo de 4,2 m = 4.811,06 m2), la nave completa (almacen + funciones adicionales A = 7451.06–9101.06 m2) mas el espacio exterior compacto de maniobra de camiones articulados (16,5 m), megacamiones (25,25 m) y duo-traileres (32 m, mediante muelles en diente de sierra a 45°/60°, circuito perimetral pasante drive-through para entrada/salida simultanea y franja lineal de desenganche de dolly) (3200.0–4800.0 m2; total parcela neta requerido = 10651.06–13901.06 m2, rango optimo sin sobredimensionar de 11.000 a 21.500 m2) supera la capacidad de los lotes individuales pequenos ESP-CYL-01 (M2-12 aislado, 7.538 m2), ESP-CYL-02 (Ircio 14.14, 6.000 m2) y ESP-GAL-01 (PLISAN LE-3.6, 8.744 m2). Adoptada por decision operativa la Opcion A.2 en Magaz de Pisuerga (ESP-CYL-01, agrupacion de las 3 parcelas colindantes vacantes M2-10 + M2-11 + M2-12 en Calle Quinones 2-4-6 = 17.584 m2 catastrales y 13.365,14 m2 edificables por 320.763,35 € sin IVA a 18,24 €/m2), el emplazamiento lider absoluto del balance AHP ([75,80, 81,67] puntos) cumple con una holgura de +4.264,08 m2 en techo edificable y +3.682,94 m2 en parcela neta total sin superar el umbral de 25.000 m2."
+  },
+  "trazabilidad": {
+    "sha256_entradas": {
+      "data/emplazamiento/envolvente-planta-preliminar.json": "7eb02fed0bbd21a070dfad2b142ec10a19277aa5336213898fee3c9c0c80d431",
+      "results/emplazamiento/almacenamiento-preliminar.json": "9c2bc82bc6a001de02b6e11a2804f237e16444fc1dceaba8ae092b35c16dcb0b",
+      "results/emplazamiento/produccion-preliminar.json": "8d7d103c67efb23a163e7788fb2588c80c456b75cbe7b7de0bf3e218a8c47bf0",
+      "results/emplazamiento/reserva-cierre.json": "12d0ec928a5c5be27e92fe394166779bda2eff685710b026bec134dccc15d6eb",
+      "data/emplazamiento/identificacion-inmuebles.json": "e5b57500bcf986bbd7328f639d450127cbe89cda9c4fa6dc118098e98eab6630",
+      "results/emplazamiento/cota-rectangular-magaz.json": "e63459cc70563655743a5be125b1930fc5c8542fdf9651a673b170d6ba523e73",
+      "results/emplazamiento/encaje-preliminar.json": "f79ee938255e21861b5c259d6c34cf342d910b3288c52559fce6cac1bf337d2e"
+    },
+    "sha256_codigo": "0bb836aee5402b27ffba39cb6e9dc041a95dc7a3e89e135eee7ef9eb11d9f125"
+  }
+}
