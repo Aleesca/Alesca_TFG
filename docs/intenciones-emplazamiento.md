@@ -1,6 +1,12 @@
 # Intenciones para la selección del emplazamiento
 
-## Fase actual: definición del emplazamiento
+> [!NOTE] ESTADO: FASE CERRADA Y EJECUTADA (2026-10-18)
+> La fase de selección de emplazamiento descrita en este documento de intenciones ha quedado **completada y formalmente cerrada**.
+> 
+> La evaluación multicriterio y el cribado espacial han concluido con la selección definitiva de **Magaz de Pisuerga (`ESP-CYL-01`)**, adoptando la agrupación de parcelas colindantes en la Calle Quiñones 2, 4 y 6 (`M2-10 + M2-11 + M2-12 = 17.584 m²`, Opción A.2).
+> Los resultados consolidados y reproducibles se encuentran en [`docs/definicion-emplazamiento.md`](definicion-emplazamiento.md), [`specs/SPEC-001-evaluacion-emplazamientos-ahp.md`](../specs/SPEC-001-evaluacion-emplazamientos-ahp.md), [`results/emplazamiento/balance-criterios.json`](../results/emplazamiento/balance-criterios.json) y [`results/emplazamiento/envolvente-planta-preliminar.json`](../results/emplazamiento/envolvente-planta-preliminar.json). Las pautas para el croquis de encaje gráfico en Magaz se recogen en [`docs/intenciones-encaje-magaz.md`](intenciones-encaje-magaz.md). Este documento se conserva congelado exclusivamente como registro de las decisiones iniciales y trazabilidad de enlaces cruzados.
+
+## Fase actual: definición del emplazamiento (Completada)
 
 Estamos definiendo el emplazamiento, no redactando la memoria. El trabajo
 actual comprende el predimensionado, la identificación y el contraste de

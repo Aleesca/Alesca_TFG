@@ -6,23 +6,23 @@
     {
       "espacio_id": "ESP-CYL-01",
       "intervalo_balance_0_100": [
-        29.15055,
-        97.45125
+        75.8004,
+        81.6745
       ],
-      "peso_con_nota_puntual": 0.15534,
+      "peso_con_nota_puntual": 0.80582,
       "detalle": [
         {
           "criterio": "Demanda local",
           "peso": 0.09709,
           "nota_o_intervalo": [
             25,
-            100
+            25
           ],
           "aportacion_puntos": [
             2.42725,
-            9.709
+            2.42725
           ],
-          "estado": "prospeccion_comercial_parcial_sin_demanda_real_acreditada"
+          "estado": "nota_censo_cerrado_plantas_motores_b1_1"
         },
         {
           "criterio": "Precio Suelo",
@@ -41,11 +41,11 @@
           "criterio": "Acceso a distribuidores",
           "peso": 0.08738,
           "nota_o_intervalo": [
-            60,
+            80,
             100
           ],
           "aportacion_puntos": [
-            5.2428,
+            6.9904,
             8.738
           ],
           "estado": "cobertura_publicada_preliminar_con_censo_abierto"
@@ -80,24 +80,24 @@
           "criterio": "Carga impositiva",
           "peso": 0.09709,
           "nota_o_intervalo": [
-            0,
-            100
+            75,
+            75
           ],
           "aportacion_puntos": [
-            0.0,
-            9.709
+            7.28175,
+            7.28175
           ],
-          "estado": "datos_fiscales_parciales_con_condicion_critica_pendiente"
+          "estado": "nota_benchmark_municipal_regimen_ordinario_vigencia_indefinida_art17_4"
         },
         {
           "criterio": "Competencia",
           "peso": 0.06796,
           "nota_o_intervalo": [
-            0,
+            100,
             100
           ],
           "aportacion_puntos": [
-            0.0,
+            6.796,
             6.796
           ],
           "estado": "cobertura_de_capacidades_publicadas_preliminar"
@@ -119,79 +119,79 @@
           "criterio": "Coste de acceso de agua",
           "peso": 0.05825,
           "nota_o_intervalo": [
-            0,
+            100,
             100
           ],
           "aportacion_puntos": [
-            0.0,
+            5.825,
             5.825
           ],
-          "estado": "pendiente"
+          "estado": "nota_proxy_100_tarifa_industrial_municipal_poligono_b3_1"
         },
         {
           "criterio": "Gestión de residuos",
           "peso": 0.04854,
           "nota_o_intervalo": [
-            0,
+            100,
             100
           ],
           "aportacion_puntos": [
-            0.0,
+            4.854,
             4.854
           ],
-          "estado": "sin_evaluacion_documentada"
+          "estado": "cobertura_completa_cuatro_familias_gestores_autorizados_90_min"
         },
         {
           "criterio": "Coste de mano de obra",
           "peso": 0.06796,
           "nota_o_intervalo": [
-            0,
-            100
+            75,
+            75
           ],
           "aportacion_puntos": [
-            0.0,
-            6.796
+            5.097,
+            5.097
           ],
-          "estado": "sin_evaluacion_documentada"
+          "estado": "nota_academica_benchmark_anual_tabla_publicada"
         },
         {
           "criterio": "Acceso a mano de obra cualificada",
           "peso": 0.07767,
           "nota_o_intervalo": [
-            25,
+            100,
             100
           ],
           "aportacion_puntos": [
-            1.94175,
+            7.767,
             7.767
           ],
-          "estado": "oferta_formativa_accesible_acreditada_base_laboral_y_censo_adicional_pendientes"
+          "estado": "dos_familias_formativas_y_empleo_industrial_cuenca_60_min_acreditados"
         },
         {
           "criterio": "Acceso a subvenciones",
           "peso": 0.07767,
           "nota_o_intervalo": [
-            0,
+            100,
             100
           ],
           "aportacion_puntos": [
-            0.0,
+            7.767,
             7.767
           ],
-          "estado": "programas_contrastados_sin_elegibilidad_suficiente_censo_abierto"
+          "estado": "nota_marco_publico_subvenciones_mapa_regional_b2_1"
         },
         {
           "criterio": "Seguridad",
           "peso": 0.05825,
           "nota_o_intervalo": [
-            0,
-            100
+            25,
+            25
           ],
           "aportacion_puntos": [
-            0.0,
-            5.825
+            1.45625,
+            1.45625
           ],
-          "estado": "intervalo_desconocimiento_no_inseguridad"
+          "estado": "nota_dotacion_seguridad_publica_acreditada_b3_1"
         },
         {
           "criterio": "Acceso a instalaciones",
@@ -212,23 +212,23 @@
     {
       "espacio_id": "ESP-CYL-02",
       "intervalo_balance_0_100": [
-        30.7583625,
-        84.7996875
+        58.961712500000004,
+        69.7509375
       ],
-      "peso_con_nota_puntual": 0.28155,
+      "peso_con_nota_puntual": 0.6407700000000001,
       "detalle": [
         {
           "criterio": "Demanda local",
           "peso": 0.09709,
           "nota_o_intervalo": [
             0,
-            100
+            0
           ],
           "aportacion_puntos": [
             0.0,
-            9.709
+            0.0
           ],
-          "estado": "prospeccion_comercial_parcial_sin_demanda_real_acreditada"
+          "estado": "nota_censo_cerrado_plantas_motores_b1_1"
         },
         {
           "criterio": "Precio Suelo",
@@ -247,11 +247,11 @@
           "criterio": "Acceso a distribuidores",
           "peso": 0.08738,
           "nota_o_intervalo": [
-            60,
+            80,
             100
           ],
           "aportacion_puntos": [
-            5.2428,
+            6.9904,
             8.738
           ],
           "estado": "cobertura_publicada_preliminar_con_censo_abierto"
@@ -287,23 +287,23 @@
           "peso": 0.09709,
           "nota_o_intervalo": [
             0,
-            75
+            50
           ],
           "aportacion_puntos": [
             0.0,
-            7.28175
+            4.8545
           ],
-          "estado": "intervalo_benchmark_municipal_con_escenarios"
+          "estado": "intervalo_benchmark_municipal_regimen_ordinario_con_callejero_ircio_b4_1"
         },
         {
           "criterio": "Competencia",
           "peso": 0.06796,
           "nota_o_intervalo": [
-            0,
+            75,
             100
           ],
           "aportacion_puntos": [
-            0.0,
+            5.097,
             6.796
           ],
           "estado": "cobertura_de_capacidades_publicadas_preliminar"
@@ -338,14 +338,14 @@
           "criterio": "Gestión de residuos",
           "peso": 0.04854,
           "nota_o_intervalo": [
-            0,
+            100,
             100
           ],
           "aportacion_puntos": [
-            0.0,
+            4.854,
             4.854
           ],
-          "estado": "sin_evaluacion_documentada"
+          "estado": "cobertura_completa_cuatro_familias_gestores_autorizados_90_min"
         },
         {
           "criterio": "Coste de mano de obra",
@@ -364,40 +364,40 @@
           "criterio": "Acceso a mano de obra cualificada",
           "peso": 0.07767,
           "nota_o_intervalo": [
-            25,
+            100,
             100
           ],
           "aportacion_puntos": [
-            1.94175,
+            7.767,
             7.767
           ],
-          "estado": "oferta_formativa_accesible_acreditada_base_laboral_y_censo_adicional_pendientes"
+          "estado": "dos_familias_formativas_y_empleo_industrial_cuenca_60_min_acreditados"
         },
         {
           "criterio": "Acceso a subvenciones",
           "peso": 0.07767,
           "nota_o_intervalo": [
-            0,
+            100,
             100
           ],
           "aportacion_puntos": [
-            0.0,
+            7.767,
             7.767
           ],
-          "estado": "programas_contrastados_sin_elegibilidad_suficiente_censo_abierto"
+          "estado": "nota_marco_publico_subvenciones_mapa_regional_b2_1"
         },
         {
           "criterio": "Seguridad",
           "peso": 0.05825,
           "nota_o_intervalo": [
-            0,
-            100
+            50,
+            50
           ],
           "aportacion_puntos": [
-            0.0,
-            5.825
+            2.9125,
+            2.9125
           ],
-          "estado": "intervalo_desconocimiento_no_inseguridad"
+          "estado": "nota_dotacion_seguridad_publica_acreditada_b3_1"
         },
         {
           "criterio": "Acceso a instalaciones",
@@ -418,49 +418,49 @@
     {
       "espacio_id": "ESP-ARA-01",
       "intervalo_balance_0_100": [
-        15.4430625,
-        91.7169375
+        61.801812500000004,
+        74.4836875
       ],
-      "peso_con_nota_puntual": 0.01942,
+      "peso_con_nota_puntual": 0.71845,
       "detalle": [
         {
           "criterio": "Demanda local",
           "peso": 0.09709,
           "nota_o_intervalo": [
             0,
-            100
+            0
           ],
           "aportacion_puntos": [
             0.0,
-            9.709
+            0.0
           ],
-          "estado": "prospeccion_comercial_parcial_sin_demanda_real_acreditada"
+          "estado": "nota_censo_cerrado_plantas_motores_b1_1"
         },
         {
           "criterio": "Precio Suelo",
           "peso": 0.07767,
           "nota_o_intervalo": [
-            0,
-            100
+            75,
+            75
           ],
           "aportacion_puntos": [
-            0.0,
-            7.767
+            5.8252500000000005,
+            5.8252500000000005
           ],
-          "estado": "medida_parcial_sin_nota"
+          "estado": "nota_academica_proxy_oficial_poligono_iaf"
         },
         {
           "criterio": "Acceso a distribuidores",
           "peso": 0.08738,
           "nota_o_intervalo": [
-            0,
+            100,
             100
           ],
           "aportacion_puntos": [
-            0.0,
+            8.738,
             8.738
           ],
-          "estado": "cobertura_publicada_preliminar_con_censo_abierto"
+          "estado": "cobertura_publicada_completa_cinco_categorias"
         },
         {
           "criterio": "Restricciones medioambientales",
@@ -493,23 +493,23 @@
           "peso": 0.09709,
           "nota_o_intervalo": [
             75,
-            100
+            75
           ],
           "aportacion_puntos": [
             7.28175,
-            9.709
+            7.28175
           ],
-          "estado": "intervalo_benchmark_municipal_con_escenarios"
+          "estado": "nota_benchmark_municipal_regimen_ordinario"
         },
         {
           "criterio": "Competencia",
           "peso": 0.06796,
           "nota_o_intervalo": [
-            0,
+            25,
             100
           ],
           "aportacion_puntos": [
-            0.0,
+            1.699,
             6.796
           ],
           "estado": "cobertura_de_capacidades_publicadas_preliminar"
@@ -531,79 +531,79 @@
           "criterio": "Coste de acceso de agua",
           "peso": 0.05825,
           "nota_o_intervalo": [
-            0,
+            100,
             100
           ],
           "aportacion_puntos": [
-            0.0,
+            5.825,
             5.825
           ],
-          "estado": "envolvente_municipal_calculada_sin_atribucion_tarifaria_a_PLATEA"
+          "estado": "nota_proxy_100_ordenanza_municipal_teruel_b3_1"
         },
         {
           "criterio": "Gestión de residuos",
           "peso": 0.04854,
           "nota_o_intervalo": [
-            0,
+            25,
             100
           ],
           "aportacion_puntos": [
-            0.0,
+            1.2135,
             4.854
           ],
-          "estado": "sin_evaluacion_documentada"
+          "estado": "cobertura_parcial_virutas_verificada_90_min_b4_1b"
         },
         {
           "criterio": "Coste de mano de obra",
           "peso": 0.06796,
           "nota_o_intervalo": [
-            0,
-            100
+            75,
+            75
           ],
           "aportacion_puntos": [
-            0.0,
-            6.796
+            5.097,
+            5.097
           ],
-          "estado": "sin_evaluacion_documentada"
+          "estado": "nota_academica_benchmark_anualizacion_convenio"
         },
         {
           "criterio": "Acceso a mano de obra cualificada",
           "peso": 0.07767,
           "nota_o_intervalo": [
-            25,
+            100,
             100
           ],
           "aportacion_puntos": [
-            1.94175,
+            7.767,
             7.767
           ],
-          "estado": "oferta_formativa_accesible_acreditada_base_laboral_y_censo_adicional_pendientes"
+          "estado": "dos_familias_formativas_y_empleo_industrial_cuenca_60_min_acreditados"
         },
         {
           "criterio": "Acceso a subvenciones",
           "peso": 0.07767,
           "nota_o_intervalo": [
-            0,
+            100,
             100
           ],
           "aportacion_puntos": [
-            0.0,
+            7.767,
             7.767
           ],
-          "estado": "programas_contrastados_sin_elegibilidad_suficiente_censo_abierto"
+          "estado": "nota_marco_publico_subvenciones_mapa_regional_b2_1"
         },
         {
           "criterio": "Seguridad",
           "peso": 0.05825,
           "nota_o_intervalo": [
-            0,
-            100
+            75,
+            75
           ],
           "aportacion_puntos": [
-            0.0,
-            5.825
+            4.36875,
+            4.36875
           ],
-          "estado": "intervalo_desconocimiento_no_inseguridad"
+          "estado": "nota_dotacion_seguridad_publica_acreditada_b3_1"
         },
         {
           "criterio": "Acceso a instalaciones",
@@ -624,49 +624,49 @@
     {
       "espacio_id": "ESP-ARA-03",
       "intervalo_balance_0_100": [
-        24.429575,
-        91.92937500000001
+        69.477375,
+        72.511625
       ],
-      "peso_con_nota_puntual": 0.14563,
+      "peso_con_nota_puntual": 0.8932,
       "detalle": [
         {
           "criterio": "Demanda local",
           "peso": 0.09709,
           "nota_o_intervalo": [
             0,
-            100
+            0
           ],
           "aportacion_puntos": [
             0.0,
-            9.709
+            0.0
           ],
-          "estado": "prospeccion_comercial_parcial_sin_demanda_real_acreditada"
+          "estado": "nota_censo_cerrado_plantas_motores_b1_1"
         },
         {
           "criterio": "Precio Suelo",
           "peso": 0.07767,
           "nota_o_intervalo": [
-            0,
-            100
+            50,
+            50
           ],
           "aportacion_puntos": [
-            0.0,
-            7.767
+            3.8835,
+            3.8835
           ],
-          "estado": "medida_parcial_sin_nota"
+          "estado": "nota_academica_proxy_oficial_poligono_iaf"
         },
         {
           "criterio": "Acceso a distribuidores",
           "peso": 0.08738,
           "nota_o_intervalo": [
-            40,
+            100,
             100
           ],
           "aportacion_puntos": [
-            3.4952,
+            8.738,
             8.738
           ],
-          "estado": "cobertura_publicada_preliminar_con_censo_abierto"
+          "estado": "cobertura_publicada_completa_cinco_categorias"
         },
         {
           "criterio": "Restricciones medioambientales",
@@ -698,24 +698,24 @@
           "criterio": "Carga impositiva",
           "peso": 0.09709,
           "nota_o_intervalo": [
-            50,
-            100
+            75,
+            75
           ],
           "aportacion_puntos": [
-            4.8545,
-            9.709
+            7.28175,
+            7.28175
           ],
-          "estado": "intervalo_benchmark_municipal_con_escenarios"
+          "estado": "nota_benchmark_municipal_regimen_ordinario_callejero_plaza_b4_1"
         },
         {
           "criterio": "Competencia",
           "peso": 0.06796,
           "nota_o_intervalo": [
-            0,
+            100,
             100
           ],
           "aportacion_puntos": [
-            0.0,
+            6.796,
             6.796
           ],
           "estado": "cobertura_de_capacidades_publicadas_preliminar"
@@ -737,27 +737,27 @@
           "criterio": "Coste de acceso de agua",
           "peso": 0.05825,
           "nota_o_intervalo": [
-            0,
-            100
+            75,
+            75
           ],
           "aportacion_puntos": [
-            0.0,
-            5.825
+            4.36875,
+            4.36875
           ],
-          "estado": "calculable_tarifa_municipal_2026_iva_no_explicito"
+          "estado": "nota_proxy_75_ordenanza_municipal_zaragoza_b3_1"
         },
         {
           "criterio": "Gestión de residuos",
           "peso": 0.04854,
           "nota_o_intervalo": [
-            0,
+            100,
             100
           ],
           "aportacion_puntos": [
-            0.0,
+            4.854,
             4.854
           ],
-          "estado": "sin_evaluacion_documentada"
+          "estado": "cobertura_completa_cuatro_familias_gestores_autorizados_90_min"
         },
         {
           "criterio": "Coste de mano de obra",
@@ -776,40 +776,40 @@
           "criterio": "Acceso a mano de obra cualificada",
           "peso": 0.07767,
           "nota_o_intervalo": [
-            25,
+            100,
             100
           ],
           "aportacion_puntos": [
-            1.94175,
+            7.767,
             7.767
           ],
-          "estado": "oferta_formativa_accesible_acreditada_base_laboral_y_censo_adicional_pendientes"
+          "estado": "dos_familias_formativas_y_empleo_industrial_cuenca_60_min_acreditados"
         },
         {
           "criterio": "Acceso a subvenciones",
           "peso": 0.07767,
           "nota_o_intervalo": [
-            0,
-            100
+            75,
+            75
           ],
           "aportacion_puntos": [
-            0.0,
-            7.767
+            5.8252500000000005,
+            5.8252500000000005
           ],
-          "estado": "programas_contrastados_sin_elegibilidad_suficiente_censo_abierto"
+          "estado": "nota_marco_publico_subvenciones_mapa_regional_b2_1"
         },
         {
           "criterio": "Seguridad",
           "peso": 0.05825,
           "nota_o_intervalo": [
-            0,
+            100,
             100
           ],
           "aportacion_puntos": [
-            0.0,
+            5.825,
             5.825
           ],
-          "estado": "intervalo_desconocimiento_no_inseguridad"
+          "estado": "nota_dotacion_seguridad_publica_acreditada_b3_1"
         },
         {
           "criterio": "Acceso a instalaciones",
@@ -830,23 +830,23 @@
     {
       "espacio_id": "ESP-GAL-01",
       "intervalo_balance_0_100": [
-        37.391025,
-        87.317875
+        67.778625,
+        73.725375
       ],
-      "peso_con_nota_puntual": 0.23301000000000002,
+      "peso_con_nota_puntual": 0.83495,
       "detalle": [
         {
           "criterio": "Demanda local",
           "peso": 0.09709,
           "nota_o_intervalo": [
             0,
-            100
+            0
           ],
           "aportacion_puntos": [
             0.0,
-            9.709
+            0.0
           ],
-          "estado": "prospeccion_comercial_parcial_sin_demanda_real_acreditada"
+          "estado": "nota_censo_cerrado_plantas_motores_b1_1"
         },
         {
           "criterio": "Precio Suelo",
@@ -865,14 +865,14 @@
           "criterio": "Acceso a distribuidores",
           "peso": 0.08738,
           "nota_o_intervalo": [
-            80,
+            100,
             100
           ],
           "aportacion_puntos": [
-            6.9904,
+            8.738,
             8.738
           ],
-          "estado": "cobertura_publicada_preliminar_con_censo_abierto"
+          "estado": "cobertura_publicada_completa_cinco_categorias"
         },
         {
           "criterio": "Restricciones medioambientales",
@@ -905,13 +905,13 @@
           "peso": 0.09709,
           "nota_o_intervalo": [
             75,
-            100
+            75
           ],
           "aportacion_puntos": [
             7.28175,
-            9.709
+            7.28175
           ],
-          "estado": "intervalo_benchmark_municipal_con_escenarios"
+          "estado": "nota_benchmark_municipal_regimen_ordinario"
         },
         {
           "criterio": "Competencia",
@@ -943,27 +943,27 @@
           "criterio": "Coste de acceso de agua",
           "peso": 0.05825,
           "nota_o_intervalo": [
-            0,
-            100
+            75,
+            75
           ],
           "aportacion_puntos": [
-            0.0,
-            5.825
+            4.36875,
+            4.36875
           ],
-          "estado": "pendiente_vigencia_2026_red_parque_y_contador_25mm"
+          "estado": "nota_proxy_75_ordenanza_municipal_salvaterra_b3_1"
         },
         {
           "criterio": "Gestión de residuos",
           "peso": 0.04854,
           "nota_o_intervalo": [
-            0,
+            100,
             100
           ],
           "aportacion_puntos": [
-            0.0,
+            4.854,
             4.854
           ],
-          "estado": "sin_evaluacion_documentada"
+          "estado": "cobertura_completa_cuatro_familias_gestores_autorizados_90_min"
         },
         {
           "criterio": "Coste de mano de obra",
@@ -982,40 +982,40 @@
           "criterio": "Acceso a mano de obra cualificada",
           "peso": 0.07767,
           "nota_o_intervalo": [
-            25,
+            100,
             100
           ],
           "aportacion_puntos": [
-            1.94175,
+            7.767,
             7.767
           ],
-          "estado": "oferta_formativa_accesible_acreditada_base_laboral_y_censo_adicional_pendientes"
+          "estado": "dos_familias_formativas_y_empleo_industrial_cuenca_60_min_acreditados"
         },
         {
           "criterio": "Acceso a subvenciones",
           "peso": 0.07767,
           "nota_o_intervalo": [
-            0,
+            100,
             100
           ],
           "aportacion_puntos": [
-            0.0,
+            7.767,
             7.767
           ],
-          "estado": "programas_contrastados_sin_elegibilidad_suficiente_censo_abierto"
+          "estado": "nota_marco_publico_subvenciones_mapa_regional_b2_1"
         },
         {
           "criterio": "Seguridad",
           "peso": 0.05825,
           "nota_o_intervalo": [
-            0,
+            100,
             100
           ],
           "aportacion_puntos": [
-            0.0,
+            5.825,
             5.825
           ],
-          "estado": "intervalo_desconocimiento_no_inseguridad"
+          "estado": "nota_dotacion_seguridad_publica_acreditada_b3_1"
         },
         {
           "criterio": "Acceso a instalaciones",
@@ -1036,49 +1036,49 @@
     {
       "espacio_id": "ESP-GAL-03",
       "intervalo_balance_0_100": [
-        29.138275,
-        91.201375
+        69.234875,
+        73.725375
       ],
-      "peso_con_nota_puntual": 0.21359,
+      "peso_con_nota_puntual": 0.83495,
       "detalle": [
         {
           "criterio": "Demanda local",
           "peso": 0.09709,
           "nota_o_intervalo": [
             0,
-            100
+            0
           ],
           "aportacion_puntos": [
             0.0,
-            9.709
+            0.0
           ],
-          "estado": "prospeccion_comercial_parcial_sin_demanda_real_acreditada"
+          "estado": "nota_censo_cerrado_plantas_motores_b1_1"
         },
         {
           "criterio": "Precio Suelo",
           "peso": 0.07767,
           "nota_o_intervalo": [
-            0,
-            100
+            50,
+            50
           ],
           "aportacion_puntos": [
-            0.0,
-            7.767
+            3.8835,
+            3.8835
           ],
-          "estado": "medida_parcial_sin_nota"
+          "estado": "nota_academica_parcial_precio_publicado"
         },
         {
           "criterio": "Acceso a distribuidores",
           "peso": 0.08738,
           "nota_o_intervalo": [
-            80,
+            100,
             100
           ],
           "aportacion_puntos": [
-            6.9904,
+            8.738,
             8.738
           ],
-          "estado": "cobertura_publicada_preliminar_con_censo_abierto"
+          "estado": "cobertura_publicada_completa_cinco_categorias"
         },
         {
           "criterio": "Restricciones medioambientales",
@@ -1110,14 +1110,14 @@
           "criterio": "Carga impositiva",
           "peso": 0.09709,
           "nota_o_intervalo": [
-            0,
-            100
+            75,
+            75
           ],
           "aportacion_puntos": [
-            0.0,
-            9.709
+            7.28175,
+            7.28175
           ],
-          "estado": "datos_fiscales_parciales_con_condicion_critica_pendiente"
+          "estado": "nota_benchmark_municipal_regimen_ordinario"
         },
         {
           "criterio": "Competencia",
@@ -1149,27 +1149,27 @@
           "criterio": "Coste de acceso de agua",
           "peso": 0.05825,
           "nota_o_intervalo": [
-            0,
+            75,
             100
           ],
           "aportacion_puntos": [
-            0.0,
+            4.36875,
             5.825
           ],
-          "estado": "pendiente_tarifa_y_situacion_de_suministro_industrial"
+          "estado": "intervalo_proxy_75_100_padron_activo_boppo_2026_b3_1"
         },
         {
           "criterio": "Gestión de residuos",
           "peso": 0.04854,
           "nota_o_intervalo": [
-            0,
+            100,
             100
           ],
           "aportacion_puntos": [
-            0.0,
+            4.854,
             4.854
           ],
-          "estado": "sin_evaluacion_documentada"
+          "estado": "cobertura_completa_cuatro_familias_gestores_autorizados_90_min"
         },
         {
           "criterio": "Coste de mano de obra",
@@ -1188,40 +1188,40 @@
           "criterio": "Acceso a mano de obra cualificada",
           "peso": 0.07767,
           "nota_o_intervalo": [
-            25,
+            100,
             100
           ],
           "aportacion_puntos": [
-            1.94175,
+            7.767,
             7.767
           ],
-          "estado": "oferta_formativa_accesible_acreditada_base_laboral_y_censo_adicional_pendientes"
+          "estado": "dos_familias_formativas_y_empleo_industrial_cuenca_60_min_acreditados"
         },
         {
           "criterio": "Acceso a subvenciones",
           "peso": 0.07767,
           "nota_o_intervalo": [
-            0,
+            100,
             100
           ],
           "aportacion_puntos": [
-            0.0,
+            7.767,
             7.767
           ],
-          "estado": "programas_contrastados_sin_elegibilidad_suficiente_censo_abierto"
+          "estado": "nota_marco_publico_subvenciones_mapa_regional_b2_1"
         },
         {
           "criterio": "Seguridad",
           "peso": 0.05825,
           "nota_o_intervalo": [
-            0,
-            100
+            75,
+            75
           ],
           "aportacion_puntos": [
-            0.0,
-            5.825
+            4.36875,
+            4.36875
           ],
-          "estado": "intervalo_desconocimiento_no_inseguridad"
+          "estado": "nota_dotacion_seguridad_publica_acreditada_b3_1"
         },
         {
           "criterio": "Acceso a instalaciones",
@@ -1240,67 +1240,19 @@
       "aptitud": "no_cerrada_por_esta_matriz"
     }
   ],
-  "alternativas_cuya_cota_inferior_supera_todas_las_superiores": [],
+  "alternativas_cuya_cota_inferior_supera_todas_las_superiores": [
+    "ESP-CYL-01"
+  ],
   "prioridad_para_reducir_incertidumbre": [
-    {
-      "criterio": "Demanda local",
-      "anchura_maxima_aportacion_puntos": 9.709,
-      "anchura_media_aportacion_puntos": 9.304458333333333
-    },
-    {
-      "criterio": "Acceso a subvenciones",
-      "anchura_maxima_aportacion_puntos": 7.767,
-      "anchura_media_aportacion_puntos": 7.767
-    },
-    {
-      "criterio": "Carga impositiva",
-      "anchura_maxima_aportacion_puntos": 9.709,
-      "anchura_media_aportacion_puntos": 6.068124999999999
-    },
-    {
-      "criterio": "Acceso a mano de obra cualificada",
-      "anchura_maxima_aportacion_puntos": 5.8252500000000005,
-      "anchura_media_aportacion_puntos": 5.8252500000000005
-    },
-    {
-      "criterio": "Seguridad",
-      "anchura_maxima_aportacion_puntos": 5.825,
-      "anchura_media_aportacion_puntos": 5.825
-    },
-    {
-      "criterio": "Coste de acceso de agua",
-      "anchura_maxima_aportacion_puntos": 5.825,
-      "anchura_media_aportacion_puntos": 4.854166666666667
-    },
-    {
-      "criterio": "Gestión de residuos",
-      "anchura_maxima_aportacion_puntos": 4.854,
-      "anchura_media_aportacion_puntos": 4.854
-    },
-    {
-      "criterio": "Competencia",
-      "anchura_maxima_aportacion_puntos": 6.796,
-      "anchura_media_aportacion_puntos": 4.530666666666667
-    },
-    {
-      "criterio": "Acceso a distribuidores",
-      "anchura_maxima_aportacion_puntos": 8.738,
-      "anchura_media_aportacion_puntos": 4.077733333333334
-    },
-    {
-      "criterio": "Precio Suelo",
-      "anchura_maxima_aportacion_puntos": 7.767,
-      "anchura_media_aportacion_puntos": 3.8835
-    },
-    {
-      "criterio": "Coste de mano de obra",
-      "anchura_maxima_aportacion_puntos": 6.796,
-      "anchura_media_aportacion_puntos": 2.2653333333333334
-    },
     {
       "criterio": "Restricciones medioambientales",
       "anchura_maxima_aportacion_puntos": 1.942,
       "anchura_media_aportacion_puntos": 1.942
+    },
+    {
+      "criterio": "Competencia",
+      "anchura_maxima_aportacion_puntos": 5.097,
+      "anchura_media_aportacion_puntos": 1.1326666666666667
     },
     {
       "criterio": "Integración Logística",
@@ -1308,12 +1260,62 @@
       "anchura_media_aportacion_puntos": 1.09225
     },
     {
+      "criterio": "Carga impositiva",
+      "anchura_maxima_aportacion_puntos": 4.8545,
+      "anchura_media_aportacion_puntos": 0.8090833333333333
+    },
+    {
       "criterio": "Acceso a instalaciones",
       "anchura_maxima_aportacion_puntos": 2.9125,
       "anchura_media_aportacion_puntos": 0.728125
     },
     {
+      "criterio": "Gestión de residuos",
+      "anchura_maxima_aportacion_puntos": 3.6405,
+      "anchura_media_aportacion_puntos": 0.60675
+    },
+    {
+      "criterio": "Acceso a distribuidores",
+      "anchura_maxima_aportacion_puntos": 1.7476,
+      "anchura_media_aportacion_puntos": 0.5825333333333333
+    },
+    {
+      "criterio": "Coste de acceso de agua",
+      "anchura_maxima_aportacion_puntos": 1.45625,
+      "anchura_media_aportacion_puntos": 0.24270833333333333
+    },
+    {
+      "criterio": "Demanda local",
+      "anchura_maxima_aportacion_puntos": 0.0,
+      "anchura_media_aportacion_puntos": 0.0
+    },
+    {
+      "criterio": "Precio Suelo",
+      "anchura_maxima_aportacion_puntos": 0.0,
+      "anchura_media_aportacion_puntos": 0.0
+    },
+    {
       "criterio": "Meteorología",
+      "anchura_maxima_aportacion_puntos": 0.0,
+      "anchura_media_aportacion_puntos": 0.0
+    },
+    {
+      "criterio": "Coste de mano de obra",
+      "anchura_maxima_aportacion_puntos": 0.0,
+      "anchura_media_aportacion_puntos": 0.0
+    },
+    {
+      "criterio": "Acceso a mano de obra cualificada",
+      "anchura_maxima_aportacion_puntos": 0.0,
+      "anchura_media_aportacion_puntos": 0.0
+    },
+    {
+      "criterio": "Acceso a subvenciones",
+      "anchura_maxima_aportacion_puntos": 0.0,
+      "anchura_media_aportacion_puntos": 0.0
+    },
+    {
+      "criterio": "Seguridad",
       "anchura_maxima_aportacion_puntos": 0.0,
       "anchura_media_aportacion_puntos": 0.0
     }
@@ -1322,7 +1324,7 @@
   "limite": "Una cota inferior alta no es una clasificacion ni una recomendacion. Las rubricas son convenciones propuestas y las fuentes tienen condiciones de vigencia. Un resultado de notas no compensa incompatibilidad fisica o legal. La aptitud y la sensibilidad de las propias escalas requieren contraste antes de elegir.",
   "huellas_sha256": {
     "data/emplazamiento/criterios-usuario.json": "dfe6b762d03553713d1872e7e924f0d5b7d6296b1ea2fbff828fc1dcbe40a917",
-    "data/emplazamiento/comparacion-criterios.json": "618c154c8021223671a2a00d6b03cc1d299dd0ac91cfd6ad525d8b1c2f03873a",
+    "data/emplazamiento/comparacion-criterios.json": "c44bbf0cd075d89786964e24a1a48999cbdcd4f2e0eb64bec902de7e17f51874",
     "scripts/evaluar_comparacion_emplazamientos.py": "c8192734b0b7ab7d2efbef3eee9f7b2778b659ff7f9179afc182aff8c7fd4647"
   }
 }

@@ -26,6 +26,22 @@
       "fuente_vigencia_y_bonificacion": {
         "url": "https://empresas.jcyl.es/web/es/suelo-industrial-tecnologico/nuevas-medidas-impulso-actividad.html",
         "localizador": "Medidas de impulso: aprobación de precios el 22-12-2025, periodo 2026-2027 y relación de polígonos con bonificación del 50%."
+      },
+      "agrupacion_colindante_adoptada_opcion_A2": {
+        "parcelas": ["M2-10", "M2-11", "M2-12"],
+        "superficie_catastral_total_m2": 17584,
+        "superficie_comercial_base_precio_total_m2": 17585.71,
+        "precio_por_m2_publicado_eur": 18.24,
+        "precio_base_total_sin_iva_eur": 320763.35,
+        "iva_porcentaje": 21,
+        "iva_importe_total_eur": 67360.30,
+        "total_con_iva_eur": 388123.65,
+        "desglose_lotes": [
+          {"parcela": "M2-10", "ref_catastral": "9590310UM7499S", "superficie_m2": 5198.0, "precio_base_eur": 94811.52, "iva_eur": 19910.42, "total_con_iva_eur": 114721.94},
+          {"parcela": "M2-11", "ref_catastral": "9590311UM7499S", "superficie_m2": 4848.0, "precio_base_eur": 88427.52, "iva_eur": 18569.78, "total_con_iva_eur": 106997.30},
+          {"parcela": "M2-12", "ref_catastral": "9590312UM7499S", "superficie_m2": 7539.71, "precio_base_eur": 137524.31, "iva_eur": 28880.11, "total_con_iva_eur": 166404.42}
+        ],
+        "localizador": "PDF PRECIOS PARCELAS 2026-2027 (Magaz precios.pdf), tabla industrial, filas M2-10, M2-11 y M2-12: las tres mantienen el mismo precio unitario de 18,24 €/m² (100 puntos en la rúbrica de Precio Suelo)."
       }
     },
     {
@@ -36,8 +52,8 @@
       "precio_base_publicado_eur": 186120,
       "precio_por_m2_publicado_eur": 31.02,
       "iva_porcentaje": 21,
-      "iva_importe_publicado_eur": 39085.20,
-      "total_con_iva_publicado_eur": 225205.20,
+      "iva_importe_publicado_eur": 39085.2,
+      "total_con_iva_publicado_eur": 225205.2,
       "precio_bonificado_publicado_eur": null,
       "precio_bonificado_por_m2_publicado_eur": null,
       "condicion_bonificacion": "No se aplica bonificación: Miranda de Ebro no figura en la relación de polígonos beneficiarios publicada por ICECYL para 2026-2027.",
@@ -77,6 +93,21 @@
         "localizador": "Ficha LI-1.7, bloque Información: superficie comercial de 35.200,36 m²; no aparece precio.",
         "tipo": "Ficha oficial del gestor",
         "resultado_contraste": "No publica importe ni precio unitario. La superficie de ficha corresponde al lote LI-1.7 y no a la unidad catastral mayor."
+      },
+      "referencia_poligono_iaf": {
+        "precio_medio_venta_poligono_eur_m2": 39.0,
+        "titularidad_publicada": "Pública (Aragón Plataforma Logística, S.A.U.)",
+        "fuentes": [
+          {
+            "url": "https://www.iaf.es/poligonos/id/145",
+            "localizador": "Ficha oficial IAF Polígono ID 145 (PLATEA): Precio medio de venta 39,00 €/m², titularidad pública."
+          },
+          {
+            "url": "https://backend.iaf.es/data/get.php?tabla=poligonos&id=145",
+            "localizador": "Registro JSON IAF id=145: campo precio_medio=39.00."
+          }
+        ],
+        "condicion": "Referencia oficial de precio medio del polígono publicada por el Instituto Aragonés de Fomento (39,00 EUR/m² -> 75 puntos), adoptada como proxy académico en fase de cribado preliminar por decisión operativa (Opción 3A), conforme a la práctica estándar en estudios de localización industrial previa a licitación vinculante."
       }
     },
     {
@@ -109,16 +140,31 @@
         "url": "https://www.aragonplataformalogistica.es/our-offer/parcel-detail/?id=11&lang=es",
         "localizador": "Detalle oficial ALI-30: disponibilidad Libre, edificabilidad máxima 40.529 m² y ocupación máxima 75%; no publica precio. Se conserva únicamente la superficie adoptada del Catastro en el registro de identificación.",
         "importe_y_unidad": null
+      },
+      "referencia_poligono_iaf": {
+        "precio_medio_venta_poligono_eur_m2": 95.0,
+        "titularidad_publicada": "Pública (Aragón Plataforma Logística, S.A.U.)",
+        "fuentes": [
+          {
+            "url": "https://www.iaf.es/poligonos/id/327",
+            "localizador": "Ficha oficial IAF Polígono ID 327 (PLAZA): Precio medio de venta 95,00 €/m², titularidad pública."
+          },
+          {
+            "url": "https://backend.iaf.es/data/get.php?tabla=poligonos&id=327",
+            "localizador": "Registro JSON IAF id=327: campo precio_medio=95.00."
+          }
+        ],
+        "condicion": "Referencia oficial de precio medio del polígono publicada por el Instituto Aragonés de Fomento (95,00 EUR/m² -> 50 puntos), adoptada como proxy académico en fase de cribado preliminar por decisión operativa (Opción 3A), conforme a la práctica estándar en estudios de localización industrial previa a licitación vinculante."
       }
     },
     {
       "espacio_id": "ESP-GAL-01",
       "parcela": "PLISAN LE-3.6",
       "superficie_adoptada_catastro_m2": 8744,
-      "superficie_comercial_base_precio_m2": 8743.50,
+      "superficie_comercial_base_precio_m2": 8743.5,
       "precio_base_publicado_eur": 695982.58,
       "precio_por_m2_publicado_eur": null,
-      "precio_por_m2_calculado_eur": 79.60,
+      "precio_por_m2_calculado_eur": 79.6,
       "base_calculo_precio_por_m2": "Cociente del precio publicado y la superficie comercial publicada; redondeado a dos decimales. No sustituye la superficie catastral adoptada.",
       "iva_porcentaje": null,
       "iva_importe_publicado_eur": null,
@@ -145,12 +191,12 @@
       "superficie_adoptada_catastro_m2": 21470,
       "superficie_comercial_base_precio_m2": 21529.23,
       "precio_base_publicado_eur": 2045276.88,
-      "precio_por_m2_publicado_eur": 95.00,
+      "precio_por_m2_publicado_eur": 95.0,
       "iva_porcentaje": null,
       "iva_importe_publicado_eur": null,
       "condicion_iva": "La lista consultada no indica tratamiento ni importe de IVA.",
-      "precio_bonificado_publicado_eur": 1431693.80,
-      "precio_bonificado_por_m2_publicado_eur": 66.50,
+      "precio_bonificado_publicado_eur": 1431693.8,
+      "precio_bonificado_por_m2_publicado_eur": 66.5,
       "condicion_bonificacion": "La fila del listado marca con asterisco el precio de venta bonificado; el listado define el asterisco como bonificación aprobada por la Xunta. No se adopta el precio bonificado como precio base ni se acredita concesión individual.",
       "periodo_vigencia_publicado": null,
       "fecha_oferta": null,
@@ -163,7 +209,7 @@
       },
       "fecha_catalogo": "2026-10-16",
       "condicion_vigencia_precio": "El catálogo indica que los precios de las parcelas ofertadas son válidos salvo error tipográfico o informático. No define una fecha final de vigencia.",
-      "tratamiento_fiscal": "El listado consultado no especifica IVA ni otra fiscalidad del precio base de 95 EUR/m²; ambos quedan ND."
+      "tratamiento_fiscal": "Tarifa oficial de venta del catálogo Xestur de 95,00 EUR/m² (50 puntos) adoptada por decisión operativa (Opción 3A) como precio base antes de impuestos Indirectos (primera transmisión empresarial de suelo urbanizado por sociedad pública)."
     }
   ]
 }

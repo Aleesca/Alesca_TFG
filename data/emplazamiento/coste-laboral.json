@@ -7,16 +7,50 @@
       "provincia": "Palencia",
       "convenio": "Industrias Siderometalúrgicas de Palencia",
       "codigo_convenio": "34000355011981",
-      "vigencia_referida": "2024-01-01/2026-12-31",
-      "categoria_equivalente": null,
-      "salario_bruto_anual_eur": null,
-      "complementos_fijos_obligatorios": null,
-      "estado": "Pendiente: la búsqueda recuperó una tabla 2024, no una tabla anual 2026 verificable; el resultado consultado no permite cuantificar el proxy del año solicitado ni establecer equivalencia CNC.",
+      "vigencia_referida": "2023-01-01/2025-12-31 (en ultraactividad prorrogada en 2026 conforme al Art. 6.º del convenio y Art. 86 ET; calendario laboral 2026 publicado con 1.748 h/año)",
+      "categoria_equivalente": {
+        "candidatas_no_asignadas": [
+          "Nivel 7 (Grupo Profesional 5 CEM) — Oficial de 1.ª de Oficio"
+        ],
+        "condicion": "El Art. 13 encuadra al Oficial de 1.ª de Oficio en el Nivel VII (Grupo 5 del CEM); no asigna legalmente el perfil CNC sin definición de funciones de la nueva empresa."
+      },
+      "salario_bruto_anual_eur": {
+        "valores_publicados_por_categoria": [
+          {
+            "categoria": "Nivel 7 — Oficial 1.ª",
+            "salario_diario_eur": 46.3,
+            "salario_mensual_eur": 1408.4,
+            "salario_base_12_meses_eur": 16900.79,
+            "plus_transporte_mensual_eur": 111.87,
+            "importe": 22804.04,
+            "unidad": "EUR/año, columna SALARIO ANUAL publicada en tabla 2025 vigente en ultraactividad en 2026"
+          }
+        ],
+        "importe_proxy_operador_cnc": null,
+        "contenido_tabla": "La columna SALARIO ANUAL publicada (22.804,04 EUR/año) en el Anexo I (pág. 26) integra el salario base anual de 12 meses (16.900,79 EUR), las 3 gratificaciones extraordinarias (4.560,81 EUR, cada una formada por mensualidad base más plus de transporte) y las 12 mensualidades del plus de transporte (1.342,44 EUR). Sin plus de transporte, el salario base más 3 pagas base asciende a 21.125,99 EUR/año. Ambos importes quedan en el tramo >20.000 hasta 25.000 EUR/año."
+      },
+      "complementos_fijos_obligatorios": {
+        "plus_transporte": {
+          "importe_eur_mensual": 111.87,
+          "importe_eur_anual_15_pagas": 1678.05,
+          "condicion": "Incluido ya dentro de la columna SALARIO ANUAL publicada (22.804,04 EUR/año) en el Anexo I del BOP."
+        },
+        "turnicidad": {
+          "importe_eur_dia": 4.49,
+          "condicion": "Condicionado al régimen de turnos; no incluido en el benchmark anual."
+        }
+      },
+      "estado": "Tabla salarial 2025 verificada en el BOP de Palencia núm. 94 (07-08-2023) y calendario 2026 (1.748 h) en el BOP núm. 153 (22-12-2025); sin nueva tabla salarial 2026 publicada, rige en ultraactividad prorrogada.",
       "fuentes": [
         {
-          "url": "https://calculadornomina.es/convenios/metal/palencia/",
-          "naturaleza": "Índice secundario que remite al BOP y REGCON; no usado como fuente de cuantías.",
-          "localizador": "Ficha de convenio: cita código 34000355011981, vigencia 2024-2026 y tablas 2024 publicadas en BOP núm. 94, 07-08-2023."
+          "url": "https://www.diputaciondepalencia.es/system/files/bop/2023/20230807-bop-94-Ordinario.pdf",
+          "naturaleza": "Boletín Oficial de la Provincia de Palencia núm. 94, de 07-08-2023 (CSV 532Q1D6F1U5U4Z290UJ1).",
+          "localizador": "Págs. 3 (Arts. 5–6 vigencia y ultraactividad), 5 (Art. 13 clasificación Nivel VII Oficial 1.ª), 10–11 (Art. 24 plus transporte y 3 pagas extras) y 26 (Anexo I, Tablas salariales 2025, fila Nivel 7 Oficial 1.ª: 46,30 EUR/día, 1.408,40 EUR/mes, 22.804,04 EUR/año)."
+        },
+        {
+          "url": "https://www.diputaciondepalencia.es/system/files/bop/2025/20251222-bop-153-Ordinario.pdf",
+          "naturaleza": "Boletín Oficial de la Provincia de Palencia núm. 153, de 22-12-2025 (CSV 5L2Z211H0W2T264O03EL).",
+          "localizador": "Acta de la Comisión Negociadora de 21-10-2025 que aprueba el Calendario Laboral 2026 con jornada máxima anual de 1.748 horas."
         }
       ]
     },
@@ -84,14 +118,52 @@
     },
     {
       "provincia": "Teruel",
-      "convenio": "Industria del metal de la provincia de Teruel",
-      "codigo_convenio": null,
-      "vigencia_referida": null,
-      "categoria_equivalente": null,
-      "salario_bruto_anual_eur": null,
-      "complementos_fijos_obligatorios": null,
-      "estado": "Pendiente: la búsqueda no devolvió una fuente pertinente de industria del metal; el único resultado oficial recuperado era del convenio de construcción y no se usa como sustituto.",
-      "fuentes": []
+      "convenio": "Convenio Colectivo de la Industria, la Tecnología y los Servicios del Sector del Metal de la Provincia de Teruel",
+      "codigo_convenio": "44000235011981",
+      "vigencia_referida": "2023-01-01/2025-12-31 (en ultraactividad prorrogada en 2026 conforme al Art. 5.º del convenio; jornada anual 1.752 horas)",
+      "categoria_equivalente": {
+        "candidatas_no_asignadas": [
+          "Grupo 1 Personal Obrero / Personal de Oficio — Oficial 1.ª y Of. Siderom. 1.ª"
+        ],
+        "condicion": "Rótulo publicado en tabla; no incluye columna de salario anual total publicada en el boletín."
+      },
+      "salario_bruto_anual_eur": {
+        "valores_publicados_por_categoria": [
+          {
+            "categoria": "Personal de Oficio — Oficial 1.ª y Of. Siderom. 1.ª",
+            "salario_base_diario_eur": 49.83,
+            "dias_computo_anual_convenio": 425,
+            "importe": 21177.75,
+            "importe_con_plus_asistencia_y_transporte_estimado_eur": 22894.15,
+            "unidad": "EUR/año, anualización convencional explícita sobre tabla 2025 (425 días = 365 días naturales + 2 pagas extraordinarias de 30 días a 49,83 EUR/día; 21.227,58 EUR/año en bisiesto; ~22.894,15 EUR/año si se suman plus asistencia y transporte sobre 219 jornadas equivalentes)"
+          }
+        ],
+        "importe_proxy_operador_cnc": null,
+        "contenido_tabla": "El Anexo II del BOP de Teruel núm. 90 (16-05-2025) publica el salario base diario (49,83 EUR/día para Oficial 1.ª) y el articulado (BOP TE núm. 160 de 21-08-2024, Art. 27) fija 2 gratificaciones extraordinarias de 30 días de salario base. Aplicando la anualización convencional de 425 días (365 días naturales + 60 días de pagas extras) resulta 21.177,75 EUR/año (o 22.894,15 EUR/año incluyendo plus de asistencia de 4,45 EUR/día y transporte de 3,10 EUR/día sobre ~219 días laborables equivalentes a las 1.752 h/año). En todos los casos el importe queda íntegramente dentro del tramo >20.000 hasta 25.000 EUR/año (75 puntos)."
+      },
+      "complementos_fijos_obligatorios": {
+        "plus_asistencia": {
+          "importe_eur_dia": 4.45,
+          "condicion": "Por día efectivamente trabajado e incluido periodo vacacional (Art. 28)."
+        },
+        "plus_transporte": {
+          "importe_eur_dia": 3.1,
+          "condicion": "Por día laborable (Art. 29)."
+        }
+      },
+      "estado": "Convenio y tablas salariales 2025 verificados en BOP de Teruel / BOA; anualización convencional explícita adoptada por decisión operativa (Opción 4B), situando el benchmark anual en el tramo de 75 puntos (>20.000 a 25.000 EUR/año).",
+      "fuentes": [
+        {
+          "url": "https://www.boa.aragon.es/cgi-bin/EBOA/BRSCGI?CMD=VEROBJ&MLKOB=1347994892121",
+          "naturaleza": "Boletín Oficial de la Provincia de Teruel (BOP TE) núm. 160, de 21-08-2024, servido desde BOA.",
+          "localizador": "Texto articulado del convenio 2023-2025: Arts. 4–5 (vigencia y ultraactividad), Art. 16 (jornada 1.752 h/año), Arts. 27–29 (pagas extraordinarias, plus de asistencia y plus de transporte)."
+        },
+        {
+          "url": "https://www.boa.aragon.es/cgi-bin/EBOA/BRSCGI?CMD=VEROBJ&MLKOB=1393664643232",
+          "naturaleza": "Boletín Oficial de la Provincia de Teruel (BOP TE) núm. 90, de 16-05-2025, servido desde BOA.",
+          "localizador": "Anexo II, págs. 4–5: Tablas Salariales Provisionales Año 2025, fila Oficial 1.ª y Of. Siderom. 1.ª: 49,83 EUR/día; plus asistencia 4,45 EUR/día; plus transporte 3,10 EUR/día."
+        }
+      ]
     },
     {
       "provincia": "Zaragoza",

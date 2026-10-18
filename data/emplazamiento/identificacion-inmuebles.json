@@ -57,7 +57,45 @@
       "captura_earth": "data/emplazamiento/capturas/magaz-m212-earth.jpg",
       "fuente_earth": "https://earth.google.com/web/search/41.9848585288593,+-4.45243665566526/@41.9848585,-4.4524367,757.54042679a,617.23761912d,35y,0h,0t,0r/",
       "fecha_imagen_earth": "2026-04-25",
-      "limite": "Identidad contrastada; disponibilidad contractual, acometidas individuales y encaje de la planta pendientes. La superficie adoptada es la catastral."
+      "limite": "Identidad contrastada; disponibilidad contractual, acometidas individuales y encaje de la planta pendientes. La superficie adoptada del lote base es la catastral (7.538 m²), complementada por la agrupación colindante Opción A.2 (M2-10 + M2-11 + M2-12 = 17.584 m² catastrales).",
+      "agrupacion_colindante_adoptada_opcion_A2": {
+        "denominacion": "Agrupación Manzana M2 (M2-10 + M2-11 + M2-12), Calle Quiñones 2, 4 y 6",
+        "superficie_catastral_total_m2": 17584,
+        "superficie_comercial_icecyl_total_m2": 17585.71,
+        "techo_edificable_total_m2": 13365.14,
+        "ocupacion_maxima_total_m2": 14067.2,
+        "frente_continuo_vial_m": 235.0,
+        "retranqueo_linderos_interiores_m": 0.0,
+        "parcelas_integrantes": [
+          {
+            "lote_icecyl": "M2-10",
+            "referencia_catastral": "9590310UM7499S",
+            "direccion": "CL QUIÑONES 6",
+            "superficie_catastral_m2": 5198,
+            "superficie_comercial_icecyl_m2": 5198.0,
+            "gml": "data/emplazamiento/geometria/magaz-9590310.gml"
+          },
+          {
+            "lote_icecyl": "M2-11",
+            "referencia_catastral": "9590311UM7499S",
+            "direccion": "CL QUIÑONES 4",
+            "superficie_catastral_m2": 4848,
+            "superficie_comercial_icecyl_m2": 4848.0,
+            "gml": "data/emplazamiento/geometria/magaz-9590311.gml"
+          },
+          {
+            "lote_icecyl": "M2-12",
+            "referencia_catastral": "9590312UM7499S",
+            "direccion": "CL QUIÑONES 2",
+            "superficie_catastral_m2": 7538,
+            "superficie_comercial_icecyl_m2": 7539.71,
+            "gml": "data/emplazamiento/geometria/magaz-m212.gml"
+          }
+        ],
+        "captura_catastro_agrupada": "data/emplazamiento/capturas/magaz-m2-agrupada-catastro.png",
+        "captura_pnoa_agrupada": "data/emplazamiento/capturas/magaz-m2-agrupada-pnoa.png",
+        "normativa_agrupacion": "Ley 5/1999 de Urbanismo de Castilla y León (LUCyL), Decreto 22/2004 (RUCyL art. 288) y Pliego de Enajenación de Suelo de ICECYL: la agrupación de parcelas contiguas en la misma manzana extingue los linderos interiores (retranqueo interior 0,00 m) para edificar una nave continua."
+      }
     },
     {
       "id": "ESP-CYL-02",

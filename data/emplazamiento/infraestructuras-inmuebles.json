@@ -220,8 +220,9 @@
         "fuente": "S-PLATEA-LI17"
       },
       "seguridad_vigilancia": {
-        "valor": null,
-        "estado": "no localizada en las fuentes oficiales del gestor consultadas"
+        "valor": "Iluminación pública de la plataforma (18 centros de transformación para alimentar alumbrado público y otras demandas, §3 Energía eléctrica de la ficha técnica de PLATEA).",
+        "estado": "una medida patrimonial publicada a escala de plataforma; control de acceso, videovigilancia y vigilancia presencial organizada no localizados en fuentes oficiales",
+        "fuente": "S-PLATEA-CARACT"
       },
       "hechos_que_distinguen": [
         "Mayor superficie comercial publicada (35.200,36 m²); los servicios del gestor se anuncian como infraestructuras disponibles en parcela, sin capacidad individual ni acometida verificada."
@@ -591,6 +592,14 @@
       "fecha_publicacion": "2011-11-02",
       "fecha_consulta": "2026-10-16",
       "limitacion": "Normativa aprobada para el ámbito; las autorizaciones pueden depender de categoría industrial y condicionantes ambientales."
+    },
+    "S-PLATEA-CARACT": {
+      "titulo": "Características técnicas de PLATEA",
+      "entidad": "Aragón Plataforma Logística / PLATEA",
+      "url": "https://www.platealogistica.com/quienes-somos/datos-tecnicos/caracteristicas/",
+      "localizador": "§3 Energía eléctrica: 18 centros de transformación para alimentación del alumbrado público y otras demandas.",
+      "fecha_consulta": "2026-10-16",
+      "limitacion": "Acredita alumbrado público de viales de la plataforma; no acredita control de accesos, CCTV ni vigilancia presencial."
     }
   }
 }

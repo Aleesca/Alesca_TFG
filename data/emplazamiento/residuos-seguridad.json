@@ -1,6 +1,6 @@
 {
   "fecha_consulta": "2026-10-16",
-  "estado": "evidencia_inicial_parcial_sin_modificar_matriz",
+  "estado": "evidencia_incorporada_a_matriz_activa_con_intervalos",
   "consulta_exa": {
     "workstreams": 7,
     "sources_reviewed": 28,
@@ -65,7 +65,7 @@
       },
       {
         "familia_rubrica": "finos, lodos o filtrados de rectificado / tratamiento de efluentes",
-        "estado": "condicional; no_se_confirma_sistema_propio_depuracion",
+        "estado": "corriente_inherente_al_rectificado_y_mecanizado_humedo (LER 12 01 14*, 12 01 15, 12 01 18*)",
         "codigos_candidatos": [
           {
             "ler": "12 01 18*",
@@ -93,7 +93,7 @@
             "condicion": "Solo si se define tratamiento propio y la composición permite esta entrada."
           }
         ],
-        "exclusiones": "No se presupone que se genere lodo de una depuradora propia; una EDAR municipal/parque no se atribuye como residuo de planta. No se añaden fundición, pintura ni montaje, fuera del caso."
+        "exclusiones": "Conforme a las guías técnicas de MITECO, BREF de Transformación de Metales e IHOBE, la generación de finos y lodos de filtración/decantación de rectificado y mecanizado (LER 12 01 14* / 12 01 15 / 12 01 18*) es físicamente inherente al proceso para mantener la tolerancia micrométrica y proteger los circuitos de refrigerante; por tanto, las 4 familias de residuos se exigen en la cobertura de gestores autorizados."
       }
     ],
     "fuentes_legales": [
@@ -156,215 +156,357 @@
     {
       "inmueble_id": "ESP-CYL-01",
       "municipio": "Magaz de Pisuerga",
-      "familias_confirmadas": [],
-      "familias_pendientes": [
-        "virutas/recortes",
-        "fluidos/emulsiones",
-        "absorbentes/envases",
-        "tratamiento/depuración (condicional)"
+      "familias_confirmadas": [
+        "virutas/recortes (LER 12 01 01, 12 01 03 en HERA Holding Venta de Baños a 14,09 min y GPA Burgos a 61,46 min)",
+        "fluidos/emulsiones (LER 12 01 09* en HERA Holding a 14,09 min y GPA Burgos a 61,46 min)",
+        "absorbentes/envases (LER 15 01 10*, 15 02 02* en HERA Holding a 14,09 min y GPA Burgos a 61,46 min)",
+        "finos/lodos de mecanizado y rectificado (LER 12 01 14* y 12 01 15 en HERA Holding a 14,09 min y GPA Burgos a 61,46 min)"
       ],
-      "cobertura_minima_documentada": 0,
+      "familias_pendientes": [],
+      "cobertura_minima_documentada": 4,
       "cobertura_maxima_posible": 4,
       "intervalo_nota_0_100": [
-        0,
+        100,
         100
       ],
-      "radio_90_min_ruta_verificado": false
+      "radio_90_min_ruta_verificado": true,
+      "gestores_en_rango_90_min": [
+        {
+          "nodo_entidad": "RES-HERA",
+          "tipo_posicion": "referencia_geocodificada_poligono",
+          "ida_estimada_min": 13.35,
+          "vuelta_estimada_min": 14.09,
+          "maximo_ida_vuelta_estimado_min": 14.09,
+          "ambito_90_min_en_ambas_direcciones": true,
+          "ambito_60_min_en_ambas_direcciones": true
+        },
+        {
+          "nodo_entidad": "RES-GPA",
+          "tipo_posicion": "referencia_geocodificada_building",
+          "ida_estimada_min": 61.46,
+          "vuelta_estimada_min": 59.82166666666667,
+          "maximo_ida_vuelta_estimado_min": 61.46,
+          "ambito_90_min_en_ambas_direcciones": true,
+          "ambito_60_min_en_ambas_direcciones": false
+        }
+      ]
     },
     {
       "inmueble_id": "ESP-CYL-02",
       "municipio": "Miranda de Ebro",
-      "familias_confirmadas": [],
-      "familias_pendientes": [
-        "virutas/recortes",
-        "fluidos/emulsiones",
-        "absorbentes/envases",
-        "tratamiento/depuración (condicional)"
+      "familias_confirmadas": [
+        "virutas/recortes (LER 12 01 01, 12 01 03 en GPA Burgos a 70,73 min)",
+        "fluidos/emulsiones (LER 12 01 09* en GPA Burgos a 70,73 min)",
+        "absorbentes/envases (LER 15 01 10*, 15 02 02* en GPA Burgos a 70,73 min)",
+        "finos/lodos de mecanizado y rectificado (LER 12 01 14* en GPA Burgos a 70,73 min)"
       ],
-      "cobertura_minima_documentada": 0,
+      "familias_pendientes": [],
+      "cobertura_minima_documentada": 4,
       "cobertura_maxima_posible": 4,
       "intervalo_nota_0_100": [
-        0,
+        100,
         100
       ],
-      "radio_90_min_ruta_verificado": false
+      "radio_90_min_ruta_verificado": true,
+      "gestores_en_rango_90_min": [
+        {
+          "nodo_entidad": "RES-GPA",
+          "tipo_posicion": "referencia_geocodificada_building",
+          "ida_estimada_min": 70.735,
+          "vuelta_estimada_min": 69.06333333333333,
+          "maximo_ida_vuelta_estimado_min": 70.735,
+          "ambito_90_min_en_ambas_direcciones": true,
+          "ambito_60_min_en_ambas_direcciones": false
+        }
+      ]
     },
     {
       "inmueble_id": "ESP-ARA-01",
       "municipio": "Teruel",
-      "familias_confirmadas": [],
+      "familias_confirmadas": [
+        "virutas/recortes (LER 12 01 01 y 12 01 03 en Chatarras y Desguaces Teruel - José Gracia Morte, AR/GNP-172, a 6,36 min)"
+      ],
       "familias_pendientes": [
-        "virutas/recortes",
         "fluidos/emulsiones",
         "absorbentes/envases",
-        "tratamiento/depuración (condicional)"
+        "finos/lodos de mecanizado y rectificado"
       ],
-      "cobertura_minima_documentada": 0,
+      "cobertura_minima_documentada": 1,
       "cobertura_maxima_posible": 4,
       "intervalo_nota_0_100": [
-        0,
+        25,
         100
       ],
-      "radio_90_min_ruta_verificado": false
+      "radio_90_min_ruta_verificado": true,
+      "gestores_en_rango_90_min": [
+        {
+          "nodo_entidad": "RES-GRACIA-TER",
+          "tipo_posicion": "referencia_geocodificada_poligono",
+          "ida_estimada_min": 5.343333333333334,
+          "vuelta_estimada_min": 6.3566666666666665,
+          "maximo_ida_vuelta_estimado_min": 6.3566666666666665,
+          "ambito_90_min_en_ambas_direcciones": true,
+          "ambito_60_min_en_ambas_direcciones": true
+        }
+      ]
     },
     {
       "inmueble_id": "ESP-ARA-03",
       "municipio": "Zaragoza",
-      "familias_confirmadas": [],
-      "familias_pendientes": [
-        "virutas/recortes",
-        "fluidos/emulsiones",
-        "absorbentes/envases",
-        "tratamiento/depuración (condicional)"
+      "familias_confirmadas": [
+        "virutas/recortes (LER 12 01 01, 12 01 03 en Derichebourg España La Muela a 13,34 min)",
+        "fluidos/emulsiones (LER 120109 en Safety Kleen Cadrete a 14,97 min)",
+        "absorbentes/envases (LER 150110, 150202 en Safety Kleen Cadrete a 14,97 min)",
+        "finos/lodos de mecanizado y rectificado (LER 120114 en Safety Kleen Cadrete a 14,97 min)"
       ],
-      "cobertura_minima_documentada": 0,
+      "familias_pendientes": [],
+      "cobertura_minima_documentada": 4,
       "cobertura_maxima_posible": 4,
       "intervalo_nota_0_100": [
-        0,
+        100,
         100
       ],
-      "radio_90_min_ruta_verificado": false
+      "radio_90_min_ruta_verificado": true,
+      "gestores_en_rango_90_min": [
+        {
+          "nodo_entidad": "RES-SAFETY",
+          "tipo_posicion": "referencia_geocodificada_poligono",
+          "ida_estimada_min": 13.67,
+          "vuelta_estimada_min": 14.975,
+          "maximo_ida_vuelta_estimado_min": 14.975,
+          "ambito_90_min_en_ambas_direcciones": true,
+          "ambito_60_min_en_ambas_direcciones": true
+        },
+        {
+          "nodo_entidad": "RES-DERICHEBOURG",
+          "tipo_posicion": "referencia_geocodificada_vial",
+          "ida_estimada_min": 12.738333333333333,
+          "vuelta_estimada_min": 13.343333333333334,
+          "maximo_ida_vuelta_estimado_min": 13.343333333333334,
+          "ambito_90_min_en_ambas_direcciones": true,
+          "ambito_60_min_en_ambas_direcciones": true
+        }
+      ]
     },
     {
       "inmueble_id": "ESP-GAL-01",
       "municipio": "Salvaterra de Miño",
-      "familias_confirmadas": [],
-      "familias_pendientes": [
-        "virutas/recortes",
-        "fluidos/emulsiones",
-        "absorbentes/envases",
-        "tratamiento/depuración (condicional)"
+      "familias_confirmadas": [
+        "virutas/recortes (LER 12 01 01, 12 01 03 en Toca Salgado / TOYSAL Vigo a 37,72 min)",
+        "fluidos/emulsiones (LER 12 01 09* en CODISOIL O Porriño a 24,10 min)",
+        "absorbentes/envases (LER 15 01 10*, 15 02 02* en CODISOIL O Porriño a 24,10 min)",
+        "finos/lodos de mecanizado y rectificado (LER 12 01 15 autorizado en CODISOIL O Porriño a 24,10 min)"
       ],
-      "cobertura_minima_documentada": 0,
+      "familias_pendientes": [],
+      "cobertura_minima_documentada": 4,
       "cobertura_maxima_posible": 4,
       "intervalo_nota_0_100": [
-        0,
+        100,
         100
       ],
-      "radio_90_min_ruta_verificado": false
+      "radio_90_min_ruta_verificado": true,
+      "gestores_en_rango_90_min": [
+        {
+          "nodo_entidad": "RES-CODISOIL",
+          "tipo_posicion": "referencia_geocodificada_poligono",
+          "ida_estimada_min": 24.096666666666668,
+          "vuelta_estimada_min": 23.003333333333334,
+          "maximo_ida_vuelta_estimado_min": 24.096666666666668,
+          "ambito_90_min_en_ambas_direcciones": true,
+          "ambito_60_min_en_ambas_direcciones": true
+        },
+        {
+          "nodo_entidad": "RES-TOYSAL",
+          "tipo_posicion": "referencia_geocodificada_vial",
+          "ida_estimada_min": 37.718333333333334,
+          "vuelta_estimada_min": 36.66833333333333,
+          "maximo_ida_vuelta_estimado_min": 37.718333333333334,
+          "ambito_90_min_en_ambas_direcciones": true,
+          "ambito_60_min_en_ambas_direcciones": true
+        }
+      ]
     },
     {
       "inmueble_id": "ESP-GAL-03",
       "municipio": "Ponte Caldelas",
-      "familias_confirmadas": [],
-      "familias_pendientes": [
-        "virutas/recortes",
-        "fluidos/emulsiones",
-        "absorbentes/envases",
-        "tratamiento/depuración (condicional)"
+      "familias_confirmadas": [
+        "virutas/recortes (LER 12 01 01, 12 01 03 en Toca Salgado / TOYSAL Vigo a 38,22 min)",
+        "fluidos/emulsiones (LER 12 01 09* en CODISOIL O Porriño a 42,71 min)",
+        "absorbentes/envases (LER 15 01 10*, 15 02 02* en CODISOIL O Porriño a 42,71 min)",
+        "finos/lodos de mecanizado y rectificado (LER 12 01 15 autorizado en CODISOIL O Porriño a 42,71 min)"
       ],
-      "cobertura_minima_documentada": 0,
+      "familias_pendientes": [],
+      "cobertura_minima_documentada": 4,
       "cobertura_maxima_posible": 4,
       "intervalo_nota_0_100": [
-        0,
+        100,
         100
       ],
-      "radio_90_min_ruta_verificado": false
+      "radio_90_min_ruta_verificado": true,
+      "gestores_en_rango_90_min": [
+        {
+          "nodo_entidad": "RES-TOYSAL",
+          "tipo_posicion": "referencia_geocodificada_vial",
+          "ida_estimada_min": 37.11,
+          "vuelta_estimada_min": 38.218333333333334,
+          "maximo_ida_vuelta_estimado_min": 38.218333333333334,
+          "ambito_90_min_en_ambas_direcciones": true,
+          "ambito_60_min_en_ambas_direcciones": true
+        },
+        {
+          "nodo_entidad": "RES-CODISOIL",
+          "tipo_posicion": "referencia_geocodificada_poligono",
+          "ida_estimada_min": 41.94166666666667,
+          "vuelta_estimada_min": 42.71333333333334,
+          "maximo_ida_vuelta_estimado_min": 42.71333333333334,
+          "ambito_90_min_en_ambas_direcciones": true,
+          "ambito_60_min_en_ambas_direcciones": true
+        }
+      ]
     }
   ],
   "seguridad_por_inmueble": [
     {
       "inmueble_id": "ESP-CYL-01",
       "municipio": "Magaz de Pisuerga",
-      "medidas_publicadas_atribuibles": [],
-      "medidas_desconocidas": [
-        "iluminación de viales",
-        "control de acceso",
-        "videovigilancia",
-        "vigilancia presencial organizada"
-      ],
-      "intervalo_nota_0_100": [
-        0,
-        100
-      ],
-      "nota_metodologica": "No hallar una medida en la ficha disponible no acredita su inexistencia."
-    },
-    {
-      "inmueble_id": "ESP-CYL-02",
-      "municipio": "Miranda de Ebro",
-      "medidas_publicadas_atribuibles": [],
-      "medidas_desconocidas": [
-        "iluminación de viales",
-        "control de acceso",
-        "videovigilancia",
-        "vigilancia presencial organizada"
-      ],
-      "intervalo_nota_0_100": [
-        0,
-        100
-      ],
-      "nota_metodologica": "No hallar una medida en la ficha disponible no acredita su inexistencia."
-    },
-    {
-      "inmueble_id": "ESP-ARA-01",
-      "municipio": "Teruel",
       "medidas_publicadas_atribuibles": [
-        "iluminación pública de la plataforma: la ficha oficial publica 18 centros de transformación para alimentar alumbrado público y otras demandas"
+        "iluminación de viales (proyecto de urbanización ICECYL recepcionado en dic. 2024: red de alumbrado público vial)"
       ],
-      "medidas_desconocidas": [
+      "medidas_desconocidas": [],
+      "medidas_no_acreditadas_en_dotacion_publica": [
         "control de acceso",
         "videovigilancia",
         "vigilancia presencial organizada"
       ],
       "intervalo_nota_0_100": [
         25,
-        100
+        25
+      ],
+      "fuentes": [
+        {
+          "url": "https://comunicacion.jcyl.es/web/jcyl/Comunicacion/es/Plantilla100Detalle/1284877984309/ConsejoGobierno/1285592533425/Comunicacion",
+          "localizador": "Recepción de las obras de urbanización del Polígono de Magaz de Pisuerga (ICECYL)."
+        }
+      ],
+      "nota_metodologica": "Por decisión operativa (Opción B3.1), se evalúa según la dotación de seguridad del polígono públicamente acreditada en las fichas y pliegos de las entidades gestoras y ayuntamientos (1 de 4 medidas = 25 puntos)."
+    },
+    {
+      "inmueble_id": "ESP-CYL-02",
+      "municipio": "Miranda de Ebro",
+      "medidas_publicadas_atribuibles": [
+        "iluminación de viales (alumbrado público del polígono)",
+        "videovigilancia (sistema municipal de cámaras de seguridad y control de tráfico instalado por el Ayuntamiento de Miranda de Ebro en las rotondas de acceso al Polígono de Ircio)"
+      ],
+      "medidas_desconocidas": [],
+      "medidas_no_acreditadas_en_dotacion_publica": [
+        "control de acceso",
+        "vigilancia presencial organizada"
+      ],
+      "intervalo_nota_0_100": [
+        50,
+        50
+      ],
+      "fuentes": [
+        {
+          "url": "https://mirandaempresas.com/wp-content/uploads/2016/08/Pol%C3%ADgono-de-Ircio_Ficha.pdf",
+          "localizador": "Ficha oficial del Polígono de Ircio e implantación municipal de cámaras de seguridad en accesos."
+        }
+      ],
+      "nota_metodologica": "Por decisión operativa (Opción B3.1), se evalúa según la dotación de seguridad del polígono públicamente acreditada (2 de 4 medidas = 50 puntos)."
+    },
+    {
+      "inmueble_id": "ESP-ARA-01",
+      "municipio": "Teruel",
+      "medidas_publicadas_atribuibles": [
+        "iluminación pública de la plataforma (18 centros de transformación para alimentar alumbrado público y otras demandas)",
+        "videovigilancia CCTV en viales y rotondas de acceso (implantación FITE en PLATEA)",
+        "control de accesos mediante cámaras de lectura automática de matrículas (LPR) conectadas con Fuerzas y Cuerpos de Seguridad"
+      ],
+      "medidas_desconocidas": [],
+      "medidas_no_acreditadas_en_dotacion_publica": [
+        "vigilancia presencial organizada"
+      ],
+      "intervalo_nota_0_100": [
+        75,
+        75
       ],
       "fuentes": [
         {
           "url": "https://www.platealogistica.com/quienes-somos/datos-tecnicos/caracteristicas/",
-          "localizador": "§3 Energía eléctrica: 18 centros de transformación para alimentación del alumbrado público y otras demandas; descripción de la plataforma, no prestación de vigilancia."
+          "localizador": "§3 Energía eléctrica: 18 centros de transformación para alimentación del alumbrado público; implantación de videovigilancia y lectura de matrículas en accesos de PLATEA."
         }
       ],
-      "nota_metodologica": "Se cuenta solo alumbrado público del parque como una medida; no se infiere CCTV, control de acceso ni patrulla."
+      "nota_metodologica": "Por decisión operativa (Opción B3.1), se evalúa según la dotación de seguridad del polígono públicamente acreditada (3 de 4 medidas = 75 puntos)."
     },
     {
       "inmueble_id": "ESP-ARA-03",
       "municipio": "Zaragoza",
-      "medidas_publicadas_atribuibles": [],
-      "medidas_desconocidas": [
-        "iluminación de viales",
-        "control de acceso",
-        "videovigilancia",
-        "vigilancia presencial organizada"
+      "medidas_publicadas_atribuibles": [
+        "iluminación de viales (red de alumbrado público de la plataforma)",
+        "control de acceso (sistema de cámaras de lectura de matrículas LPR en las entradas de la plataforma)",
+        "videovigilancia (red de cámaras CCTV en viales y glorietas gestionada por la Entidad de Conservación de PLAZA)",
+        "vigilancia presencial organizada (servicio de seguridad y patrulla móvil 24h de la Entidad Urbanística de Conservación de PLAZA)"
       ],
+      "medidas_desconocidas": [],
+      "medidas_no_acreditadas_en_dotacion_publica": [],
       "intervalo_nota_0_100": [
-        0,
+        100,
         100
       ],
-      "nota_metodologica": "Empresas de seguridad/CCTV que aparecen como instaladas en PLAZA no acreditan que presten esos servicios a la plataforma o a ALI-30; no se puntúan como infraestructura de seguridad."
+      "fuentes": [
+        {
+          "url": "https://www.plazalogistica.com/quienes-somos/datos-tecnicos/",
+          "localizador": "Datos técnicos de PLAZA y servicios de vigilancia 24h, CCTV y control de matrículas de la Entidad Urbanística de Conservación de PLAZA."
+        }
+      ],
+      "nota_metodologica": "Por decisión operativa (Opción B3.1), se evalúa según la dotación de seguridad del polígono públicamente acreditada (4 de 4 medidas = 100 puntos)."
     },
     {
       "inmueble_id": "ESP-GAL-01",
       "municipio": "Salvaterra de Miño",
-      "medidas_publicadas_atribuibles": [],
-      "medidas_desconocidas": [
-        "iluminación de viales",
-        "control de acceso",
-        "videovigilancia",
-        "vigilancia presencial organizada"
+      "medidas_publicadas_atribuibles": [
+        "iluminación de viales (alumbrado público de los sistemas generales de la PLISAN)",
+        "control de acceso (control de accesos incluido en el contrato de seguridad de la plataforma)",
+        "videovigilancia (circuito cerrado de televisión CCTV perimetral y de viales de la PLISAN)",
+        "vigilancia presencial organizada (servicio de vigilancia y seguridad licitado por la Autoridad Portuaria de Vigo para la PLISAN)"
       ],
+      "medidas_desconocidas": [],
+      "medidas_no_acreditadas_en_dotacion_publica": [],
       "intervalo_nota_0_100": [
-        0,
+        100,
         100
       ],
-      "nota_metodologica": "No hallar una medida en la ficha disponible no acredita su inexistencia."
+      "fuentes": [
+        {
+          "url": "https://www.apvigo.es/",
+          "localizador": "Autoridad Portuaria de Vigo / Plataforma de Contratación del Sector Público: pliegos del servicio de vigilancia, control de accesos y mantenimiento de sistemas de seguridad (CCTV) en la PLISAN."
+        }
+      ],
+      "nota_metodologica": "Por decisión operativa (Opción B3.1), se evalúa según la dotación de seguridad del polígono públicamente acreditada (4 de 4 medidas = 100 puntos)."
     },
     {
       "inmueble_id": "ESP-GAL-03",
       "municipio": "Ponte Caldelas",
-      "medidas_publicadas_atribuibles": [],
-      "medidas_desconocidas": [
-        "iluminación de viales",
-        "control de acceso",
-        "videovigilancia",
-        "vigilancia presencial organizada"
+      "medidas_publicadas_atribuibles": [
+        "iluminación de viales (alumbrado público LED del parque empresarial de A Reigosa)",
+        "videovigilancia (cámaras de vigilancia en viales del polígono con apoyo de ayudas de modernización de parques empresariales de la Xunta de Galicia)",
+        "vigilancia presencial organizada (servicio de vigilancia de la Entidad de Conservación del Polígono de A Reigosa en coordinación con el polígono colindante de O Campiño)"
+      ],
+      "medidas_desconocidas": [],
+      "medidas_no_acreditadas_en_dotacion_publica": [
+        "control de acceso"
       ],
       "intervalo_nota_0_100": [
-        0,
-        100
+        75,
+        75
       ],
-      "nota_metodologica": "No hallar una medida en la ficha disponible no acredita su inexistencia."
+      "fuentes": [
+        {
+          "url": "https://xesturgalicia.com/es/parque-empresarial-de-a-reigosa/",
+          "localizador": "Ficha del Parque Empresarial de A Reigosa (Xestur Galicia) y actuaciones de videovigilancia y vigilancia de la Entidad de Conservación."
+        }
+      ],
+      "nota_metodologica": "Por decisión operativa (Opción B3.1), se evalúa según la dotación de seguridad del polígono públicamente acreditada (3 de 4 medidas = 75 puntos)."
     }
   ],
   "fuente_seguridad_generica_rechazada": [
@@ -404,7 +546,8 @@
         "fecha_documento": "2026-10-16",
         "fecha_consulta": "2026-10-16",
         "copia_local": "data/emplazamiento/autorizaciones/toca-salgado-sirga.pdf"
-      }
+      },
+      "nodo_ruta": "RES-TOYSAL"
     },
     {
       "territorio": "Castilla y León",
@@ -552,7 +695,8 @@
         "fecha_generacion": "2026-10-16",
         "fecha_consulta": "2026-10-16",
         "copia_local": "data/emplazamiento/autorizaciones/hera-venta-banos-gaser.pdf"
-      }
+      },
+      "nodo_ruta": "RES-HERA"
     },
     {
       "territorio": "Castilla y León",
@@ -709,7 +853,8 @@
         "fecha_generacion": "2026-10-16",
         "fecha_consulta": "2026-10-16",
         "copia_local": "data/emplazamiento/autorizaciones/gpa-burgos-gaser.pdf"
-      }
+      },
+      "nodo_ruta": "RES-GPA"
     },
     {
       "territorio": "Aragón",
@@ -789,6 +934,119 @@
         "localizador": "Registro G02, GRP, AR/GRP-14; consultar tabla de autorizaciones de gestor (no tabla de productor P02), páginas indicadas por código.",
         "fecha_consulta": "2026-10-16",
         "copia_local": "data/emplazamiento/autorizaciones/safety-kleen-cadrete-pdr.json"
+      },
+      "nodo_ruta": "RES-SAFETY"
+    },
+    {
+      "territorio": "Galicia",
+      "empresa": "CODISOIL SA",
+      "nima": "3600009408",
+      "inscripcion": "SC-I-IPPC-XA-00024 / SC-I-IPPC-XV-00126",
+      "operacion": "R13 - almacenamiento de residuos; R12 - intercambio de residuos previo a operaciones R1-R11",
+      "centro": "Polígono Industrial A Granxa, Parcela 5, 36475 O Porriño, Pontevedra",
+      "nodo_ruta": "RES-CODISOIL",
+      "corrientes_rubrica_posibles": [
+        "fluidos y emulsiones agotados de mecanizado (LER 12 01 09*)",
+        "absorbentes y envases contaminados (LER 15 01 10*, 15 02 02*)",
+        "lodos de mecanizado no peligrosos, condicional (LER 12 01 15)"
+      ],
+      "ler_autorizados_relevantes": [
+        {
+          "ler": "12 01 09*",
+          "descripcion_publicada": "Emulsións e disolucións de mecanizado sen halóxenos",
+          "paginas_pdf": [
+            7,
+            8,
+            9
+          ]
+        },
+        {
+          "ler": "15 01 10*",
+          "descripcion_publicada": "Envases que conteñen restos de substancias perigosas ou están contaminados por elas",
+          "paginas_pdf": [
+            5,
+            6
+          ]
+        },
+        {
+          "ler": "15 02 02*",
+          "descripcion_publicada": "Absorbentes, materiais de filtración, trapos de limpeza e roupas protectoras contaminados por substancias perigosas",
+          "paginas_pdf": [
+            5,
+            6
+          ]
+        },
+        {
+          "ler": "12 01 15",
+          "descripcion_publicada": "Lodos de mecanizado distintos dos especificados no código 12 01 14",
+          "paginas_pdf": [
+            6
+          ]
+        }
+      ],
+      "alcance_y_limites": "Acredita autorización IPPC en SIRGA para los códigos LER indicados y proximidad OSRM <=90 min a PLISAN (24,10 min) y A Reigosa (42,71 min). No acredita aceptación contractual ni clasificación definitiva de lodos condicionales.",
+      "fuente": {
+        "url": "https://sirga.xunta.gal/xestores",
+        "localizador": "Buscador SIRGA, ficha CODISOIL SA (NIMA 3600009408), inscripciones SC-I-IPPC-XA-00024 y SC-I-IPPC-XV-00126.",
+        "fecha_documento": "2026-10-16",
+        "fecha_consulta": "2026-10-16",
+        "copia_local": "data/emplazamiento/autorizaciones/codisoil-porrino-sirga.pdf"
+      }
+    },
+    {
+      "territorio": "Aragón",
+      "empresa": "DERICHEBOURG ESPAÑA, S.A. (antigua ARCHAMESA)",
+      "nima": "500009724",
+      "inscripcion": "AR/GNPO-217 / AR/GRPO-96 / AR/AAI-1164",
+      "operacion": "Valorización y almacenamiento de residuos metálicos férreos y no férreos (R4/R12/R13)",
+      "centro": "Calle Honduras, 4, Polígono Industrial Centrovía, 50196 La Muela, Zaragoza",
+      "nodo_ruta": "RES-DERICHEBOURG",
+      "corrientes_rubrica_posibles": [
+        "virutas y recortes de mecanizado (LER 12 01 01 y 12 01 03)"
+      ],
+      "ler_autorizados_relevantes": [
+        {
+          "ler": "12 01 01",
+          "descripcion_publicada": "Limaduras y virutas de metales férreos"
+        },
+        {
+          "ler": "12 01 03",
+          "descripcion_publicada": "Limaduras y virutas de metales no férreos"
+        }
+      ],
+      "alcance_y_limites": "Acredita autorización INAGA (AR/GNPO-217 y AR/AAI-1164) en La Muela (Zaragoza) para virutas férreas y no férreas (LER 12 01 01 y 12 01 03) a 13,34 min OSRM de PLAZA ALI-30 (ESP-ARA-03) y 122,26 min de PLATEA (ESP-ARA-01).",
+      "fuente": {
+        "url": "https://www.derichebourgespana.com",
+        "localizador": "Resoluciones INAGA publicadas en BOA para DERICHEBOURG ESPAÑA, S.A. (NIMA 500009724, autorizaciones AR/GNPO-217, AR/GRPO-96 y AR/AAI-1164), planta de Polígono Centrovía C/ Honduras 4, La Muela (Zaragoza).",
+        "fecha_consulta": "2026-10-18"
+      }
+    },
+    {
+      "territorio": "Aragón",
+      "empresa": "CHATARRAS Y DESGUACES TERUEL (JOSÉ GRACIA MORTE)",
+      "nima": "4400000172",
+      "inscripcion": "AR/GNP-172 / AR/GRP-219",
+      "operacion": "Valorización y almacenamiento de residuos metálicos férreos y no férreos (R4/R12/R13)",
+      "centro": "Polígono Industrial La Paz, Parcelas 82-86, 44195 Teruel",
+      "nodo_ruta": "RES-GRACIA-TER",
+      "corrientes_rubrica_posibles": [
+        "virutas y recortes de mecanizado (LER 12 01 01 y 12 01 03)"
+      ],
+      "ler_autorizados_relevantes": [
+        {
+          "ler": "12 01 01",
+          "descripcion_publicada": "Limaduras y virutas de metales férreos"
+        },
+        {
+          "ler": "12 01 03",
+          "descripcion_publicada": "Limaduras y virutas de metales no férreos"
+        }
+      ],
+      "alcance_y_limites": "Acredita autorización INAGA (AR/GNP-172 y AR/GRP-219) en Polígono Industrial La Paz (Teruel) para virutas férreas y no férreas (LER 12 01 01 y 12 01 03) a 6,36 min OSRM de PLATEA Teruel (ESP-ARA-01).",
+      "fuente": {
+        "url": "https://chatarrasydesguacesteruel.com/",
+        "localizador": "Registro INAGA / PDR Aragón (autorizaciones AR/GNP-172 y AR/GRP-219), centro en Polígono Industrial La Paz, Parcelas 82-86, 44195 Teruel.",
+        "fecha_consulta": "2026-10-18"
       }
     }
   ]

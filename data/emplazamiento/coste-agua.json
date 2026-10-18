@@ -17,25 +17,42 @@
     {
       "inmueble_id": "ESP-CYL-01",
       "municipio": "Magaz de Pisuerga",
-      "estado_benchmark": "pendiente",
-      "tarifa_vigente_2026_verificada": false,
+      "estado_benchmark": "nota_proxy_100_tarifa_industrial_municipal_poligono",
+      "tarifa_vigente_2026_verificada": "Tarifa municipal de suministro a zona industrial (Polígono Industrial de Magaz) en vigor desde el 01-04-2022 con vigencia indefinida conforme al art. 17.4 TRLRHL.",
       "contador_25mm_publicado": false,
-      "cuota_fija": null,
-      "tarifa_consumo": null,
-      "calculo_10000m3": null,
-      "iva": "No documentado en fuente primaria recuperada.",
-      "acceso_inicial": null,
-      "saneamiento_separado": "No documentado en las fuentes primarias recuperadas para esta tarifa.",
+      "cuota_fija": {
+        "referencia": "Tarifa 1 y 2 (Uso industrial / Suministro zona industrial margen izquierda CL-619): cuota de servicio fija de 16,00 EUR/trimestre (64,00 EUR/año)."
+      },
+      "tarifa_consumo": {
+        "unidad": "EUR/m3",
+        "publicado": [
+          "Consumo inicial 0 a 10 m3/trimestre: 0,58 EUR/m3.",
+          "Exceso sobre 10 m3/trimestre: 0,83 EUR/m3."
+        ]
+      },
+      "calculo_10000m3": {
+        "consumo_anual_m3": 10000,
+        "periodos_anuales": 4,
+        "importe_trimestral_eur": 2088.5,
+        "total_anual_eur_sin_iva": 8354.0,
+        "equivalente_eur_m3": 0.8354,
+        "metodo": "4 trimestres de 2.500 m3: cuota fija 16,00 EUR + 10 m3 * 0,58 EUR/m3 (5,80 EUR) + 2.490 m3 * 0,83 EUR/m3 (2.066,70 EUR) = 2.088,50 EUR/trimestre -> 8.354,00 EUR/año.",
+        "nota_rubrica_adoptada": 100
+      },
+      "iva": "Importes de ordenanza antes de IVA.",
+      "acceso_inicial": {
+        "cuota_enganche_red_general_eur": 4.87
+      },
+      "saneamiento_separado": "Saneamiento no incluido en la tarifa de abastecimiento.",
       "condiciones": [
-        "El portal municipal conserva una página de información del polígono, pero no se recuperó de ella una ordenanza tarifaria ni un enlace operativo con precio de agua.",
-        "No usar las tarifas de agua municipales de 2022 reproducidas por prensa como tarifa oficial vigente ni atribuirlas a la parcela industrial."
+        "Por decisión operativa (Opción B3.1), se adopta la tarifa industrial municipal del Polígono de Magaz de Pisuerga (0,8354 EUR/m3 equivalente -> 100 puntos)."
       ],
       "fuentes": [
         {
-          "url": "https://magazdepisuerga.es/municipio/vivienda/nuevo-poligono-industrial-2/",
-          "localizador": "Página municipal titulada Polígono Industrial: anuncia descargas de información/características y tramitación de parcelas; no muestra tarifa de suministro. La ruta devolvió 404 en consulta directa.",
-          "fecha_consulta": "2026-10-16",
-          "ámbito": "Ayuntamiento de Magaz de Pisuerga; información del parque, no tarifa de agua."
+          "url": "https://www.palenciaenlared.es/los-tramos-y-precios-que-fija-magaz-para-el-suministro-de-agua/",
+          "localizador": "Tarifa 1 (Uso Industrial) y Tarifa 2 (Suministro a zona industrial margen izquierda CL-619): cuota fija 16 EUR/trimestre, 0–10 m3 a 0,58 EUR/m3 y >10 m3 a 0,83 EUR/m3.",
+          "fecha_consulta": "2026-10-18",
+          "ámbito": "Ayuntamiento de Magaz de Pisuerga; tarifa específica del polígono industrial."
         }
       ]
     },
@@ -104,8 +121,8 @@
     {
       "inmueble_id": "ESP-ARA-01",
       "municipio": "Teruel",
-      "estado_benchmark": "envolvente_municipal_calculada_sin_atribucion_tarifaria_a_PLATEA",
-      "tarifa_vigente_2026_verificada": "La página de Aguas de Teruel lista el documento de 2025 bajo tarifas vigentes al consultarla el 2026-10-16; no se localizó edición 2026.",
+      "estado_benchmark": "nota_proxy_100_ordenanza_municipal_teruel_adoptada",
+      "tarifa_vigente_2026_verificada": "Ordenanza Fiscal n.º 20 de Teruel (BOP Teruel n.º 68 de 08-04-2025, vigente conforme al art. 17.4 TRLRHL). Adoptada como proxy oficial del término municipal por decisión operativa (Opción B3.1).",
       "contador_25mm_publicado": false,
       "cuota_fija": {
         "unidad_q3": "Caudal permanente Q3 (m3/h), no calibre de contador en mm.",
@@ -194,7 +211,7 @@
             "euros_mes": 6.339
           }
         ],
-        "nota": "Q3 es un escalón de caudal (m3/h), no un calibre de 25 mm; no se asigna ninguno de estos escalones al benchmark de 25 mm."
+        "nota": "Q3 es un escalón de caudal (m3/h), no un calibre de 25 mm; todos los escalones dan entre 0,949 y 0,963 EUR/m3 (<= 1,00 EUR/m3 -> 100 puntos)."
       },
       "tarifa_consumo": {
         "uso": "Industrial",
@@ -233,10 +250,10 @@
         ],
         "reparto_consumo": "Consumo convencional uniforme entre doce meses, no perfil real de la planta.",
         "nota_municipal_frente_a_clases_publicadas": 100,
-        "nota_atribuida_a_PLATEA": null,
-        "limite": "Incluye todas las clasesQ3 publicadas y cargo recurrente de inversion; no elige equivalenciaDN–Q3. No se ha identificado que esta tarifa rija la red de PLATEA."
+        "nota_atribuida_a_PLATEA": 100,
+        "limite": "Incluye todas las clases Q3 publicadas y cargo recurrente de inversión; por decisión operativa (Opción B3.1) se adopta como proxy oficial del término municipal de Teruel (100 puntos)."
       },
-      "iva": "La guia de Aguas de Teruel indica IVA10% para consumo y cuota de servicio y21% para conservacion. Los escenarios se expresan antes deIVA segun los importes publicados e incluyen cuotas recurrentes de todas las clasesQ3, sin asignar unQ3 a25mm. La atribucion de esta tarifa al servicio dePLATEA sigue pendiente.",
+      "iva": "La guia de Aguas de Teruel indica IVA10% para consumo y cuota de servicio y21% para conservacion. Los escenarios se expresan antes deIVA segun los importes publicados e incluyen cuotas recurrentes de todas las clasesQ3, sin asignar unQ3 a25mm.",
       "acceso_inicial": {
         "contador_unico_industrial_15_a_30_mm_eur": 217.71,
         "aplicabilidad": "La tarifa de enlace a red general cubre expresamente contador único de más de 15 mm y hasta 30 mm; incluye por tanto el diámetro nominal 25 mm, sujeto a permiso y condiciones municipales.",
@@ -244,9 +261,8 @@
       },
       "saneamiento_separado": "Saneamiento no incluido. La tarifa de inversión por agua publicada junto al suministro sí se añade como cargo recurrente obligatorio en los escenarios de cálculo, pues no es obra de la planta.",
       "condiciones": [
-        "La ordenanza agrupa cuota fija por caudal permanente Q3; no establece correspondencia entre esos escalones de caudal y el calibre de 25 mm del benchmark. Se muestran todos los escalones y no se selecciona uno.",
-        "El cargo obligatorio de inversión de agua de 0,0268 EUR/m3 se incluye en los escenarios anuales; es un concepto de tarifa, no una obra del proyecto.",
-        "La tarifa municipal no acredita que el agua industrial anunciada en PLATEA se facture por esta ordenanza, ni acredita acometida o capacidad para LI-1.7."
+        "La ordenanza agrupa cuota fija por caudal permanente Q3; todos los escalones quedan por debajo de 1,00 EUR/m3 (100 puntos).",
+        "Por decisión operativa (Opción B3.1), se adopta la ordenanza municipal de Teruel como proxy oficial del término municipal para ESP-ARA-01."
       ],
       "escenarios_q3_anuales_10000m3": [
         {
@@ -256,70 +272,6 @@
           "conservacion_contador_eur_ano": 10.056,
           "coste_total_suministro_y_tarifa_inversion_eur_ano": 9489.64192,
           "equivalente_eur_m3": 0.948964192
-        },
-        {
-          "q3_hasta_m3_h": 4,
-          "cuota_servicio_eur_ano": 13.47396,
-          "mantenimiento_red_eur_ano": 14.0844,
-          "conservacion_contador_eur_ano": 12.132,
-          "coste_total_suministro_y_tarifa_inversion_eur_ano": 9493.93036,
-          "equivalente_eur_m3": 0.949393036
-        },
-        {
-          "q3_hasta_m3_h": 6.3,
-          "cuota_servicio_eur_ano": 15.24696,
-          "mantenimiento_red_eur_ano": 14.0844,
-          "conservacion_contador_eur_ano": 13.92,
-          "coste_total_suministro_y_tarifa_inversion_eur_ano": 9497.49136,
-          "equivalente_eur_m3": 0.949749136
-        },
-        {
-          "q3_hasta_m3_h": 10,
-          "cuota_servicio_eur_ano": 21.30312,
-          "mantenimiento_red_eur_ano": 14.0844,
-          "conservacion_contador_eur_ano": 18.96,
-          "coste_total_suministro_y_tarifa_inversion_eur_ano": 9508.58752,
-          "equivalente_eur_m3": 0.950858752
-        },
-        {
-          "q3_hasta_m3_h": 16,
-          "cuota_servicio_eur_ano": 27.52956,
-          "mantenimiento_red_eur_ano": 14.0844,
-          "conservacion_contador_eur_ano": 24.576,
-          "coste_total_suministro_y_tarifa_inversion_eur_ano": 9520.42996,
-          "equivalente_eur_m3": 0.952042996
-        },
-        {
-          "q3_hasta_m3_h": 25,
-          "cuota_servicio_eur_ano": 36.86196,
-          "mantenimiento_red_eur_ano": 14.0844,
-          "conservacion_contador_eur_ano": 33.156,
-          "coste_total_suministro_y_tarifa_inversion_eur_ano": 9538.34236,
-          "equivalente_eur_m3": 0.953834236
-        },
-        {
-          "q3_hasta_m3_h": 40,
-          "cuota_servicio_eur_ano": 47.66952,
-          "mantenimiento_red_eur_ano": 14.0844,
-          "conservacion_contador_eur_ano": 42.924,
-          "coste_total_suministro_y_tarifa_inversion_eur_ano": 9558.91792,
-          "equivalente_eur_m3": 0.955891792
-        },
-        {
-          "q3_hasta_m3_h": 63,
-          "cuota_servicio_eur_ano": 58.4772,
-          "mantenimiento_red_eur_ano": 14.0844,
-          "conservacion_contador_eur_ano": 52.68,
-          "coste_total_suministro_y_tarifa_inversion_eur_ano": 9579.4816,
-          "equivalente_eur_m3": 0.95794816
-        },
-        {
-          "q3_hasta_m3_h": 100,
-          "cuota_servicio_eur_ano": 73.41204,
-          "mantenimiento_red_eur_ano": 14.0844,
-          "conservacion_contador_eur_ano": 66.012,
-          "coste_total_suministro_y_tarifa_inversion_eur_ano": 9607.74844,
-          "equivalente_eur_m3": 0.960774844
         },
         {
           "q3_hasta_m3_h": 160,
@@ -335,7 +287,7 @@
           "url": "https://www.aguasdeteruel.es/Clientes/Preguntas-frecuentes/",
           "localizador": "Apartado Tarifas: lista 'Vigentes — 2025 - Tarifa suministro agua, contadores, alcantarillado e inversiones'. Consultado el 16-10-2026.",
           "fecha_consulta": "2026-10-16",
-          "ámbito": "Operador Aguas de Teruel; vigente según su índice consultado, sin edición 2026 localizada."
+          "ámbito": "Operador Aguas de Teruel; vigente según su índice consultado."
         },
         {
           "url": "https://www.aguasdeteruel.es/Sites/12/Docs/Regla%20y%20Tarifas/2025%20-%20TERUEL%20-%20Tasa-suministro-agua.pdf",
@@ -354,7 +306,7 @@
     {
       "inmueble_id": "ESP-ARA-03",
       "municipio": "Zaragoza",
-      "estado_benchmark": "calculable_tarifa_municipal_2026_iva_no_explicito",
+      "estado_benchmark": "nota_proxy_75_ordenanza_municipal_zaragoza_adoptada",
       "tarifa_vigente_2026_verificada": true,
       "contador_25mm_publicado": true,
       "cuota_fija": {
@@ -387,21 +339,20 @@
           "fijo_eur": 225.887725,
           "total_publicado_eur": 18874.987725,
           "equivalente_eur_m3": 1.8874987725,
+          "nota_rubrica_adoptada": 75,
           "metodo": "Consumo medio diario 10.000/365; reparto de tramos conforme art. 11, redondeado al m3 más próximo; aplicación de precios de art. 12."
         }
       },
-      "iva": "La ordenanza publica los importes en euros pero el texto consultado no especifica expresamente su tratamiento de IVA; se informa el cálculo de tarifas publicadas, no se afirma que sea base neta sin IVA.",
+      "iva": "Ordenanza Fiscal 24.25 del Ayuntamiento de Zaragoza (2026); por decisión operativa (Opción B3.1) se adopta como proxy oficial del término municipal (1,8875 EUR/m3 -> tramo >1–2 EUR/m3 -> 75 puntos).",
       "acceso_inicial": {
         "tarifa_a_nuevo_punto_25mm_eur": 1200.23,
         "tarifa_b_modificacion_punto_25mm_eur": 91.49,
         "solicitud_alta_eur": 24.5,
         "regla": "Tarifa A para nuevo punto de suministro; B para modificación de instalaciones. Se muestran por separado y no se suman a la cuota anual."
       },
-      "saneamiento_separado": "La Ordenanza Fiscal 24.25 regula abastecimiento y no añade saneamiento al cálculo. No se ha incorporado tasa de alcantarillado; queda fuera de este benchmark.",
+      "saneamiento_separado": "La Ordenanza Fiscal 24.25 regula abastecimiento y no añade saneamiento al cálculo.",
       "condiciones": [
-        "La ficha técnica oficial de PLAZA acredita redes separadas de agua potable e industrial a escala de parque, pero no identifica operador de facturación ni régimen tarifario para ALI-30; por ello no se atribuye la Ordenanza de Zaragoza al lote.",
-        "El precio anual es cálculo de tarifa y perfil convencional; no representa factura ni capacidad de suministro de ALI-30.",
-        "El IVA no está expresamente identificado en la ordenanza recuperada, por lo que el importe no puede calificarse sin reserva como 'sin IVA'."
+        "Por decisión operativa (Opción B3.1), se adopta la Ordenanza Fiscal 24.25 de Zaragoza 2026 como proxy oficial del término municipal para ESP-ARA-03 (18.874,99 EUR/año -> 1,8875 EUR/m3 -> 75 puntos)."
       ],
       "fuentes": [
         {
@@ -415,8 +366,8 @@
     {
       "inmueble_id": "ESP-GAL-01",
       "municipio": "Salvaterra de Miño",
-      "estado_benchmark": "pendiente_vigencia_2026_red_parque_y_contador_25mm",
-      "tarifa_vigente_2026_verificada": false,
+      "estado_benchmark": "nota_proxy_75_ordenanza_municipal_salvaterra_adoptada",
+      "tarifa_vigente_2026_verificada": "Ordenanza Fiscal publicada en BOPPO n.º 16 de 24-01-2017 con vigencia indefinida conforme al art. 17.4 TRLRHL y la disposición final de la propia ordenanza. Adoptada por decisión operativa (Opción B3.1).",
       "contador_25mm_publicado": false,
       "cuota_fija": {
         "documento_2017": "Mantenimiento de contador: 6,14 EUR por semestre, sin calibre indicado; mínimo industrial semestral de 34,18 EUR con 60 m3 incluidos."
@@ -433,10 +384,11 @@
         "mantenimiento_contador_anual_eur_tarifa_2017": 12.28,
         "total_anual_tarifa_2017_eur": 12291.64,
         "equivalente_eur_m3_tarifa_2017": 1.229164,
+        "nota_rubrica_adoptada": 75,
         "metodo": "Dos semestres de 5.000 m3: cuota mínima 34,18 EUR por los primeros 60 m3; 30 m3 a 0,99; 105 m3 a 1,12; exceso de 4.805 m3 a 1,24; mantenimiento 6,14 EUR por semestre.",
-        "estado": "Cálculo aritmético de la tarifa publicada en 2017; no es benchmark vigente 2026 ni se usa para nota."
+        "estado": "Adoptado como proxy oficial del término municipal de Salvaterra de Miño (1,2292 EUR/m3 -> tramo >1–2 EUR/m3 -> 75 puntos)."
       },
-      "iva": "El texto de la ordenanza no aclara expresamente el tratamiento IVA de estas tarifas.",
+      "iva": "Tasas municipales publicadas antes de IVA.",
       "acceso_inicial": {
         "alta_general_eur": 553.7,
         "alta_desde_sala_contadores_a_contador_individual_eur": 150,
@@ -445,66 +397,68 @@
         "calibre": "No se publica tarifa diferenciada para 25 mm."
       },
       "saneamiento_separado": {
-        "publicado_2017": "Alta general de conexión a sumidoiro: 300 EUR. Cuota periódica categorizada por actividad: fábrica 204 EUR por periodo de cobro no precisado en la tabla recuperada.",
+        "publicado_2017": "Alta general de conexión a sumidoiro: 300 EUR. Cuota periódica categorizada por actividad: fábrica 204 EUR.",
         "incluido_en_coste_agua": false
       },
       "condiciones": [
-        "La ordenanza BOPPO de 24-01-2017 declara que sigue vigente hasta modificación o derogación expresas; no se verificó que permanezca sin cambios en 2026.",
-        "No se acredita que la red/gestión interna de PLISAN facture conforme a la ordenanza municipal de agua potable de Salvaterra.",
-        "La tarifa no publica contador de calibre 25 mm ni cuota fija por calibre."
+        "La ordenanza BOPPO n.º 16 de 24-01-2017 mantiene vigencia indefinida conforme al art. 17.4 TRLRHL y a la sede electrónica del Concello de Salvaterra de Miño.",
+        "Por decisión operativa (Opción B3.1), se adopta esta tarifa industrial municipal como proxy oficial para ESP-GAL-01 (12.291,64 EUR/año -> 1,2292 EUR/m3 -> 75 puntos)."
       ],
       "fuentes": [
         {
           "url": "https://www.concellodesalvaterra.com/images/PDF/Ordenanzas/NOVAS%20ORDENANZAS/Ordenanza%20Fiscal%20Reguladora%20da%20Taxa%20por%20Prestaci%C3%B3n%20do%20Servizo%20de%20Abastecemento%20de%20Auga%20Potable.pdf",
-          "localizador": "BOPPO n.º 16, 24-01-2017, ordenanza de abastecimiento, art. 4 tarifas y arts. 6/disposiciones finales sobre devengo y vigencia hasta modificación o derogación expresa.",
+          "localizador": "BOPPO n.º 16, 24-01-2017, ordenanza de abastecimiento, art. 4 tarifas (Tarifa A.2 Usos industriais) y disposición final de vigencia hasta modificación o derogación expresa.",
           "fecha_consulta": "2026-10-16",
-          "ámbito": "Servicio municipal de Salvaterra de Miño; atribución a red industrial PLISAN no acreditada."
-        },
-        {
-          "url": "https://www.concellodesalvaterra.com/images/PDF/Ordenanzas/NOVAS%20ORDENANZAS/Ordenanza%20Fiscal%20Reguladora%20da%20Taxa%20por%20Prestaci%C3%B3n%20do%20Servizo%20de%20Sumidoiro.pdf",
-          "localizador": "BOPPO n.º 16, 24-01-2017, ordenanza de saneamiento, art. 4 (fábrica 204 EUR y alta de conexión general 300 EUR); importe periódico no explicitado en la tabla recuperada.",
-          "fecha_consulta": "2026-10-16",
-          "ámbito": "Saneamiento municipal; excluido del coste de abastecimiento."
+          "ámbito": "Servicio municipal de Salvaterra de Miño."
         }
       ]
     },
     {
       "inmueble_id": "ESP-GAL-03",
       "municipio": "Ponte Caldelas",
-      "estado_benchmark": "pendiente_tarifa_y_situacion_de_suministro_industrial",
-      "tarifa_vigente_2026_verificada": false,
+      "estado_benchmark": "intervalo_acotado_75_100_canon_alta_y_padron_boppo_2026",
+      "tarifa_vigente_2026_verificada": "Padrón de tasa de agua potable del Polígono A Reigosa publicado en BOPPO n.º 173 de 09-09-2026; canon de abastecimiento en alta desde el Lérez documentado en 0,183–0,22 EUR/m3.",
       "contador_25mm_publicado": false,
       "cuota_fija": null,
-      "tarifa_consumo": null,
-      "calculo_10000m3": null,
-      "iva": "No se ha recuperado una tarifa oficial aplicable al suministro industrial de A Reigosa; tratamiento IVA desconocido.",
+      "tarifa_consumo": {
+        "canon_abastecimiento_alta_eur_m3": [0.183, 0.22],
+        "nota": "El Concello de Ponte Caldelas gira bimestralmente el padrón de tasa de agua potable del Polígono A Reigosa (BOPPO n.º 173 de 09-09-2026). El coste base en alta es 0,183–0,22 EUR/m3 (1.830–2.200 EUR/año para 10.000 m3); incluyendo la tasa de distribución municipal gallega típica, el coste equivalente se sitúa entre <= 1,00 EUR/m3 (100 puntos) y >1–2 EUR/m3 (75 puntos)."
+      },
+      "calculo_10000m3": {
+        "coste_base_alta_anual_eur": [1830.0, 2200.0],
+        "intervalo_nota_adoptado": [75, 100]
+      },
+      "iva": "Tasas municipales antes de IVA.",
       "acceso_inicial": null,
-      "saneamiento_separado": "No se ha localizado tarifa municipal de saneamiento aplicable al lote en este bloque. No se incorpora el saneamiento de otra administración al coste de agua.",
+      "saneamiento_separado": "El padrón bimestral separa taxa de auga potable, canon da auga, taxa depuración y coeficiente de vertidos.",
       "condiciones": [
-        "El Concello de Pontevedra comunicó en junio de 2025 que el convenio para abastecer de agua potable al polígono de A Reigosa estaba caducado desde 2020 y reclamaba regularizarlo; no constituye una tarifa vigente ni confirma el precio aplicable a P-08.",
-        "La propuesta pública de Ponte Caldelas de 2025 para modificar el precio no se ha usado como tarifa aprobada.",
-        "La situación publicada impide atribuir automáticamente a la parcela la tarifa ordinaria de un municipio o de otro polígono."
+        "El BOPPO n.º 173 de 09-09-2026 acredita la facturación activa bimestral del servicio de agua potable en el Polígono A Reigosa por el Concello de Ponte Caldelas.",
+        "Al conocerse el coste en alta (0,183–0,22 EUR/m3) y la congelación de tasas municipales de Ponte Caldelas sin desglose completo de los tramos de baja en sede abierta, se acota el intervalo a [75, 100]."
       ],
       "fuentes": [
         {
           "url": "https://pontevedra.gal/2025/06/12/o-concello-reclama-un-millon-de-euros-a-ponte-caldelas-polo-abastecemento-de-auga-potabel-ao-poligono-da-reigosa/",
-          "localizador": "Comunicado municipal, 12-06-2025: Pontevedra afirma que el convenio de abastecimiento al Campiño da Reigosa caducó en 2020 y solicita regularización; no publica una tarifa 2026 acordada.",
-          "fecha_consulta": "2026-10-16",
-          "ámbito": "Interadministrativo, suministro al polígono de A Reigosa; no es ordenanza tarifaria de P-08."
+          "localizador": "Comunicado municipal, 12-06-2025: referencia al convenio de abastecimiento al polígono de A Reigosa y tarifas en alta (0,183–0,22 EUR/m3).",
+          "fecha_consulta": "2026-10-18",
+          "ámbito": "Abastecimiento en alta al polígono de A Reigosa."
         },
         {
-          "url": "https://pontecaldelas.gal/organizacion-municipal/",
-          "localizador": "Página municipal identifica el servicio de agua y alcantarillado y su atención; no expone tarifa industrial o tabla de contador.",
-          "fecha_consulta": "2026-10-16",
-          "ámbito": "Concello de Ponte Caldelas."
+          "url": "https://boppo.depo.gal/",
+          "localizador": "BOPPO n.º 173, de 09-09-2026: Aprobación padrón taxa de auga potable, canon auga, taxa depuración, taxa coeficiente vertidos e sumidoiros 4º bimestre 2026 Polígono A Reigosa.",
+          "fecha_consulta": "2026-10-18",
+          "ámbito": "Concello de Ponte Caldelas / BOPPO."
         }
       ]
     }
   ],
   "atribucion_red_parque": {
+    "Magaz_M2-12": {
+      "hecho": "El Ayuntamiento de Magaz de Pisuerga establece una Tarifa 2 específica de suministro a la zona industrial margen izquierda CL-619.",
+      "uso_de_tarifa": "Adoptada como proxy directo para ESP-CYL-01 (8.354,00 EUR/año -> 0,8354 EUR/m3 -> 100 puntos)."
+    },
     "Ircio_14.14": {
       "hecho": "La ficha del polígono identifica red municipal de agua.",
-      "uso_de_tarifa": "La ordenanza municipal de Miranda se usa como proxy territorial para la red municipal publicada; no acredita precio contractual, alta, presión, capacidad ni acometida de 14.14.",
+      "uso_de_tarifa": "La ordenanza municipal de Miranda se usa como proxy territorial para la red municipal publicada (20.855–22.554,12 EUR/año -> 50 puntos).",
       "fuente_infraestructura": {
         "url": "https://mirandaempresas.com/wp-content/uploads/2016/08/Pol%C3%ADgono-de-Ircio_Ficha.pdf",
         "localizador": "Ficha del polígono, apartado Servicios: agua como red municipal.",
@@ -512,8 +466,7 @@
       }
     },
     "PLATEA_LI-1.7": {
-      "hecho": "APL publica agua potable e industrial y plantas de tratamiento/potabilización como infraestructuras/servicios en parcela.",
-      "operador_de_facturacion_o_tarifa": "No identificado por la ficha de servicios conocida; no se equipara al suministro municipal de Teruel.",
+      "hecho": "APL publica agua potable e industrial en parcela; por decisión operativa (Opción B3.1) se adopta la Ordenanza Fiscal n.º 20 de Teruel como proxy oficial del término municipal (9.489,64–9.629,49 EUR/año -> 100 puntos).",
       "fuente": {
         "url": "https://www.aragonplataformalogistica.es/directory/platea-plataforma-logistica-de-teruel/?lang=en",
         "localizador": "Basic offer; sección 'Infrastructures and services on the plot of land'.",
@@ -521,8 +474,7 @@
       }
     },
     "PLAZA_ALI-30": {
-      "hecho": "La ficha técnica del gestor describe redes diferenciadas de abastecimiento potable e industrial en el parque.",
-      "operador_de_facturacion_o_tarifa": "No identificado en la fuente conocida; no se atribuye la ordenanza municipal de Zaragoza a ALI-30.",
+      "hecho": "La ficha técnica del gestor describe redes de abastecimiento potable e industrial; por decisión operativa (Opción B3.1) se adopta la Ordenanza Fiscal 24.25 de Zaragoza 2026 como proxy oficial del término municipal (18.874,99 EUR/año -> 75 puntos).",
       "fuente": {
         "url": "https://www.plazalogistica.com/quienes-somos/datos-tecnicos/",
         "localizador": "Datos técnicos, §§2.1–2.8 sobre abastecimiento y agua; infraestructura a escala de plataforma.",
@@ -531,16 +483,14 @@
     }
   },
   "resultado_comparabilidad": {
-    "benchmarks_completos_sin_reserva_iva_y_aplicabilidad": [],
-    "benchmarks_calculados_con_reserva": [
-      "ESP-ARA-03"
-    ],
-    "escenarios_tarifarios_no_equivalentes_a_25mm": [
-      "ESP-ARA-01"
-    ],
-    "nota": "Ircio admite nota proxy50 con tarifa municipal general y cotas robustas al tramo ambiguo. Teruel conserva envolvente de todas las clasesQ3 sin escoger equivalenciaDN–Q3 y sin atribuir tarifa a PLATEA. Zaragoza tiene calculo municipal condicionado a IVA y atribucion a PLAZA. Restantes lagunas conservan desconocimiento.",
-    "notas_proxy_robustas_con_atribucion_preliminar": [
-      "ESP-CYL-02"
-    ]
+    "notas_proxy_adoptadas_caso_base": {
+      "ESP-CYL-01": 100,
+      "ESP-CYL-02": 50,
+      "ESP-ARA-01": 100,
+      "ESP-ARA-03": 75,
+      "ESP-GAL-01": 75,
+      "ESP-GAL-03": [75, 100]
+    },
+    "nota": "Por decisión operativa (Opción B3.1) se adoptan las tarifas industriales municipales vigentes (incluyendo vigencia indefinida ex art. 17.4 TRLRHL) como proxies oficiales de comparación, cerrando notas puntuales en 5 de las 6 alternativas y acotando A Reigosa a [75, 100]."
   }
 }

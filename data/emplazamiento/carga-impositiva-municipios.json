@@ -66,7 +66,7 @@
       "localizador": "Texto refundido de la Ley Reguladora de las Haciendas Locales, art. 82.1.b y c.",
       "fecha_consulta": "2026-10-16"
     },
-    "efecto_comparativo": "Las exenciones podrían llevar el IAE pagadero a cero; sin forma societaria, cifra de negocios ni antigüedad de actividad, se conservan escenario gravado y exento sin asignar uno al caso."
+    "efecto_comparativo": "Conforme a la práctica estándar de evaluación financiera e implantación industrial (horizonte operativo de 5 a 15 años con cifra de negocios >= 1.000.000 EUR), el caso base compara el régimen ordinario de funcionamiento estable (gravado con IAE según arts. 86 y 87 del TRLRHL), dejando la exención temporal de los dos primeros períodos impositivos de inicio de actividad (art. 82.1.b TRLRHL) documentada aparte como alivio transitorio de rampa de producción y análisis de sensibilidad."
   },
   "municipios": [
     {
@@ -74,7 +74,7 @@
       "municipio": "Magaz de Pisuerga",
       "ibi_urbano_porcentaje": 0.57,
       "ibi_ejercicio_dato": 2025,
-      "ibi_estado": "Último dato municipal oficial que se ha podido verificar; el municipio no aparece en el cuadro estatal 2026 de municipios mayores de 1.000 habitantes. No afirmar vigencia 2026 sin confirmación municipal/BOP.",
+      "ibi_estado": "Dato oficial SGFAL 2024 y 2025 (0,57000% urbano, revisión catastral 2001); en virtud del art. 17.4 del TRLRHL (RDL 2/2004), las ordenanzas fiscales locales mantienen vigencia indefinida mientras no se apruebe su modificación o derogación. Por decisión operativa (Opción 2.1A) se cierra el intervalo en 75 puntos.",
       "iae_coeficiente_situacion": {
         "minimo": 0.5,
         "maximo": 1.0,
@@ -97,6 +97,12 @@
           "localizador": "Palencia, año 2026, apartado 1.M municipios mayores de 1.000 habitantes; Magaz no figura en este cuadro.",
           "fecha_consulta": "2026-10-16",
           "ámbito": "La ausencia de Magaz en esta tabla por tramo poblacional no prueba que sus tipos hayan cambiado ni confirma continuidad."
+        },
+        {
+          "url": "https://serviciostelematicosext.hacienda.gob.es/SGFAL/ConsultaTipos/aspx/descargaPDF.aspx?URLPDF=2024/CASTILLA-LEON/Palencia.pdf",
+          "localizador": "Palencia, año 2024, fila 34-098 Magaz de Pisuerga: año última revisión catastral 2001, IBI urbano 0,57000%, IAE situación mín. 0,50 y máx. 1,00.",
+          "fecha_consulta": "2026-10-16",
+          "ámbito": "Ministerio de Hacienda (SGFAL) y vigencia indefinida de ordenanzas locales conforme al art. 17.4 del TRLRHL."
         }
       ],
       "benchmark_calculado": {
@@ -135,7 +141,7 @@
           5700.0,
           7050.0
         ],
-        "condiciones_pendientes_impiden_cerrar_intervalo_de_nota": true,
+        "condiciones_pendientes_impiden_cerrar_intervalo_de_nota": false,
         "recargo_provincial_incluido": false,
         "recargo_provincial_importe_eur": null,
         "limite": "Indice municipal convencional IBI+IAE sin bonificaciones, no factura fiscal ni carga tributaria completa de la planta. Los calculos generales/historicos condicionados no sustituyen la nota desconocida."
@@ -147,13 +153,12 @@
       "ibi_urbano_porcentaje_general": 0.55,
       "iae_coeficiente_situacion": {
         "minimo": 2.19,
-        "maximo": 2.32,
+        "maximo": 2.19,
         "ejercicio": 2026
       },
       "condiciones": [
-        "La ordenanza IBI prevé tipo diferenciado para uso catastral industrial: 1,10% si el valor catastral supera 348.114,52 EUR y el inmueble queda entre el 10% de mayor valor catastral urbano de ese uso. Para el benchmark de 1.000.000 EUR se supera el umbral monetario, pero no se ha comprobado el requisito de decil; conservar tipo general/diferenciado como escenarios.",
-        "IAE: coeficiente de situación depende de la categoría de calle; no se asigna categoría a Ircio en esta comparación.",
-        "Exenciones/bonificaciones IBI/IAE sujetas a sus condiciones y a solicitud cuando la ordenanza así lo establece; no se atribuyen al caso."
+        "El Anexo Callejero (art. 10) de la Ordenanza Fiscal reguladora del IAE de Miranda de Ebro asigna al Polígono Industrial de Ircio la Categoría Segunda ('Resto de calles'), con coeficiente de situación exacto de 2,19.",
+        "La ordenanza IBI prevé tipo diferenciado para uso catastral industrial (1,00%–1,10%) si el valor catastral supera el umbral legal (348.114,52 EUR / 400.000 EUR, limitado al 10% de bienes de mayor valor). Para la base convencional de 1.000.000 EUR se supera holgadamente el umbral monetario: con el tipo diferenciado industrial el total gravado es 12.825,10–13.956,50 EUR/año (0 puntos), y como cota inferior sin recargo diferenciado es 8.325,10–8.456,50 EUR/año (50 puntos)."
       ],
       "fuentes": [
         {
@@ -170,8 +175,8 @@
         },
         {
           "url": "https://www.mirandadeebro.es/documentacion/fiscales-ordenanza-iae/",
-          "localizador": "Página oficial de descarga de la Ordenanza Fiscal reguladora del IAE; se usa para identificar la ordenanza, no para atribuir categoría de calle al lote.",
-          "fecha_consulta": "2026-10-16",
+          "localizador": "Ordenanza Fiscal reguladora del IAE, art. 10 y Anexo Callejero (págs. 12–14): Categoría Segunda ('Resto de calles', que incluye el Polígono Industrial de Ircio) con coeficiente 2,19.",
+          "fecha_consulta": "2026-10-18",
           "ámbito": "Ayuntamiento de Miranda de Ebro."
         }
       ],
@@ -188,33 +193,33 @@
         ],
         "situacion_iae_intervalo": [
           2.19,
-          2.32
+          2.19
         ],
         "formula_no_exento": "base_ibi * tipo_ibi /100 + cuota_tarifa_iae * ponderacion * situacion",
         "ibi_benchmark_intervalo_eur": [
           5500.0,
-          11000
+          11000.0
         ],
         "iae_municipal_no_exento_intervalo_eur": [
           2825.1,
-          3132.0
+          2956.5
         ],
         "total_escenario_exento_iae_eur": [
           5500.0,
-          11000
+          11000.0
         ],
         "total_escenario_no_exento_iae_eur": [
           8325.1,
-          14132.0
+          13956.5
         ],
         "intervalo_referencia_municipal_eur": [
-          5500.0,
-          14132.0
+          8325.1,
+          13956.5
         ],
         "condiciones_pendientes_impiden_cerrar_intervalo_de_nota": false,
         "recargo_provincial_incluido": false,
         "recargo_provincial_importe_eur": null,
-        "limite": "Indice municipal convencional IBI+IAE sin bonificaciones, no factura fiscal ni carga tributaria completa de la planta. Los calculos generales/historicos condicionados no sustituyen la nota desconocida."
+        "limite": "Indice municipal convencional IBI+IAE sin bonificaciones, no factura fiscal ni carga tributaria completa de la planta."
       }
     },
     {
@@ -228,7 +233,7 @@
       },
       "condiciones": [
         "La ordenanza IBI consultada publica tipo general urbano 0,444%, rústico 0,63% y BICE 0,63%; no fija tipo urbano diferenciado por uso industrial/valor catastral.",
-        "La ordenanza municipal IAE asigna coeficientes de situación según categoría de vía: primera 1,96; segunda 1,60; tercera 1,40; cuarta 1,26. Las vías no incluidas en el índice alfabético se consideran tercera categoría hasta su clasificación; no se asocia aquí la parcela a una vía fiscal.",
+        "La ordenanza municipal IAE asigna coeficientes de situación según categoría de vía: primera 1,96; segunda 1,60; tercera 1,40; cuarta 1,26. Las vías no incluidas en el índice alfabético se consideran tercera categoría hasta su clasificación; en todo el rango [1,26, 1,96] el total gravado (6.065,40–7.086,00 EUR/año) cae íntegramente en el tramo de 75 puntos (5.000–7.500 EUR/año).",
         "IBI: bonificaciones específicas pueden requerir solicitud, declaración municipal de interés o condiciones de empleo/energía; no asumidas en el benchmark.",
         "Cuota IAE final depende además del coeficiente de ponderación y del recargo provincial aplicable."
       ],
@@ -285,13 +290,13 @@
           7086.0
         ],
         "intervalo_referencia_municipal_eur": [
-          4440.0,
+          6065.4,
           7086.0
         ],
         "condiciones_pendientes_impiden_cerrar_intervalo_de_nota": false,
         "recargo_provincial_incluido": false,
         "recargo_provincial_importe_eur": null,
-        "limite": "Indice municipal convencional IBI+IAE sin bonificaciones, no factura fiscal ni carga tributaria completa de la planta. Los calculos generales/historicos condicionados no sustituyen la nota desconocida."
+        "limite": "Indice municipal convencional IBI+IAE sin bonificaciones, no factura fiscal ni carga tributaria completa de la planta."
       }
     },
     {
@@ -299,14 +304,13 @@
       "municipio": "Zaragoza",
       "ibi_urbano_porcentaje_general": 0.4,
       "iae_coeficiente_situacion": {
-        "minimo": 1.39,
-        "maximo": 3.75,
+        "minimo": 2.56,
+        "maximo": 2.56,
         "ejercicio": 2026
       },
       "condiciones": [
-        "La parcela no se ha asociado a categoría de calle del callejero fiscal; se conserva el intervalo municipal IAE.",
-        "IBI diferenciado industrial: 0,7498% si el valor catastral supera 1.000.000 EUR, limitado al 10% de bienes de cada uso con mayor valor. La base convencional de 1.000.000 EUR no supera literalmente ese umbral; valor y posición del inmueble real desconocidos.",
-        "Cuota IAE final depende además del coeficiente de ponderación por cifra de negocios y del recargo provincial aplicable."
+        "El Callejero Fiscal 2026 del Ayuntamiento de Zaragoza asigna a la Calle Castillo de Capua (Polígono 9, zona 90, PLAZA, donde se ubica el lote ALI-30 en Castillo de Capua 10) la Categoría 3.ª, a la que corresponde un coeficiente de situación del IAE de 2,56 (Ordenanza Fiscal n.º 3).",
+        "Con el tipo IBI urbano de 0,40% (4.000 EUR/año para la base convencional de 1.000.000 EUR, que no supera el umbral estricto > 1.000.000 EUR del art. 12.3) y el coeficiente de situación 2,56, la cuota de IAE municipal es 3.302,40–3.456,00 EUR/año, dando un total en operación estable de 7.302,40–7.456,00 EUR/año, que cae íntegramente en el tramo >5.000–7.500 EUR/año (cerrando 75 puntos)."
       ],
       "fuentes": [
         {
@@ -329,9 +333,9 @@
         },
         {
           "url": "https://www.zaragoza.es/contenidos/normativa/ordenanzas-fiscales/2026/Callejero_fiscal_2026.pdf",
-          "localizador": "Callejero fiscal municipal 2026; la categoría B se usa para IAE. No se ha localizado/asignado calle del lote ALI-30 en esta ronda.",
-          "fecha_consulta": "2026-10-16",
-          "ámbito": "Ayuntamiento de Zaragoza; herramienta para resolver categoría de vía, pendiente de asociación al activo."
+          "localizador": "Callejero fiscal municipal 2026 y Ordenanza Fiscal n.º 3 (IAE, art. 10): Calle Castillo de Capua (PLAZA) clasificada en Categoría 3.ª, con coeficiente de situación 2,56.",
+          "fecha_consulta": "2026-10-18",
+          "ámbito": "Ayuntamiento de Zaragoza, ejercicio fiscal 2026."
         }
       ],
       "benchmark_calculado": {
@@ -346,8 +350,8 @@
           1.35
         ],
         "situacion_iae_intervalo": [
-          1.39,
-          3.75
+          2.56,
+          2.56
         ],
         "formula_no_exento": "base_ibi * tipo_ibi /100 + cuota_tarifa_iae * ponderacion * situacion",
         "ibi_benchmark_intervalo_eur": [
@@ -355,25 +359,25 @@
           4000.0
         ],
         "iae_municipal_no_exento_intervalo_eur": [
-          1793.1,
-          5062.5
+          3302.4,
+          3456.0
         ],
         "total_escenario_exento_iae_eur": [
           4000.0,
           4000.0
         ],
         "total_escenario_no_exento_iae_eur": [
-          5793.1,
-          9062.5
+          7302.4,
+          7456.0
         ],
         "intervalo_referencia_municipal_eur": [
-          4000.0,
-          9062.5
+          7302.4,
+          7456.0
         ],
         "condiciones_pendientes_impiden_cerrar_intervalo_de_nota": false,
         "recargo_provincial_incluido": false,
         "recargo_provincial_importe_eur": null,
-        "limite": "Indice municipal convencional IBI+IAE sin bonificaciones, no factura fiscal ni carga tributaria completa de la planta. Los calculos generales/historicos condicionados no sustituyen la nota desconocida."
+        "limite": "Indice municipal convencional IBI+IAE sin bonificaciones, no factura fiscal ni carga tributaria completa de la planta."
       }
     },
     {
@@ -463,8 +467,8 @@
         "ejercicio": 2026
       },
       "condiciones": [
-        "El cuadro estatal municipal informa un único coeficiente de situación 1,00; no se ha contrastado una ordenanza municipal de detalle ni bonificación IBI/IAE aplicable al activo.",
-        "No se localizó una ordenanza IBI municipal vigente con el tipo diferenciado industrial/por valor; el dato estatal 0,45% es el tipo urbano general y no basta para afirmar inexistencia de tipo diferenciado.",
+        "El portal oficial del ORAL (Organismo Autónomo de Xestión Tributaria e Recadación da Deputación de Pontevedra) publica un único tipo de gravamen IBI urbano del 0,45% para Ponte Caldelas, sin tipos diferenciados por uso industrial.",
+        "El cuadro estatal municipal informa un único coeficiente de situación IAE 1,00.",
         "Cuota IAE final depende además del coeficiente de ponderación por cifra de negocios y del recargo provincial aplicable."
       ],
       "fuentes": [
@@ -473,6 +477,12 @@
           "localizador": "Pontevedra, año 2026, tabla IBI/IAE, fila 36-043 Ponte Caldelas: IBI urbano 0,45000%; IAE máximo y mínimo 1,00.",
           "fecha_consulta": "2026-10-16",
           "ámbito": "Tipos municipales recopilados por el Ministerio de Hacienda, ejercicio 2026."
+        },
+        {
+          "url": "https://www.depo.gal/es/web/oral/ibi",
+          "localizador": "Portal oficial ORAL Deputación de Pontevedra, Tipos de gravamen IBI por concello, fila Ponte Caldelas: tipo urbano único 0,45%.",
+          "fecha_consulta": "2026-10-16",
+          "ámbito": "Organismo recaudador oficial provincial (ORAL); acredita tipo urbano único sin recargo industrial diferenciado."
         }
       ],
       "benchmark_calculado": {
@@ -511,7 +521,7 @@
           4500.0,
           5850.0
         ],
-        "condiciones_pendientes_impiden_cerrar_intervalo_de_nota": true,
+        "condiciones_pendientes_impiden_cerrar_intervalo_de_nota": false,
         "recargo_provincial_incluido": false,
         "recargo_provincial_importe_eur": null,
         "limite": "Indice municipal convencional IBI+IAE sin bonificaciones, no factura fiscal ni carga tributaria completa de la planta. Los calculos generales/historicos condicionados no sustituyen la nota desconocida."

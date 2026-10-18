@@ -148,6 +148,18 @@ def road_indicators(data, ids):
             }
             for site in ids
         ],
+        "accesibilidad_residuos": [
+            {
+                "espacio_id": site,
+                "gestores": [
+                    local_access(site, entity, j)
+                    for j, entity in enumerate(nodes)
+                    if entity["id"].startswith("RES-")
+                ],
+            }
+            for site in ids
+        ],
+        "limite_residuos": "Tiempos indicativos driving en ambos sentidos frente al umbral comun de 90 minutos para gestores con inscripcion pública verificada; no acreditan aceptacion contractual, capacidad disponible ni clasificacion definitiva del residuo del proceso.",
         "limite": data["limitaciones"],
         "regla_indices": "Medias y ponderaciones de arcos son convenciones geograficas de estudio, no frecuencias, costes, tonelada-km o flujos contratados. Se conserva cada arco; ningun indice acredita plazo o ruta legal de pesados. La dominancia es solo de esta matriz de distancias y no una eleccion de emplazamiento.",
     }

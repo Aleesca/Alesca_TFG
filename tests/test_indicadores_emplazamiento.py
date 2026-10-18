@@ -96,6 +96,37 @@ def test_formacion_no_usa_radio_de_proveedores_y_respeta_ambos_sentidos():
     )
 
 
+def test_residuos_respeta_ambos_sentidos_a_90_minutos():
+    """Comprueba el umbral de 90 minutos en ambos sentidos para gestores RES-*."""
+    data = sample_roads()
+    data["nodos"].append(
+        {"id": "RES-TEST", "tipo": "artificial", "latitud": 5, "longitud": 5}
+    )
+    matrix = data["matriz_osrm"]
+    for key in ("distances", "durations"):
+        for row in matrix[key]:
+            row.append(0)
+        matrix[key].append([0] * 6)
+    for key in ("sources", "destinations"):
+        matrix[key] = [
+            *matrix[key],
+            {"location": [5, 5], "distance": 0},
+        ]
+    matrix["durations"][4][5] = 5400
+    matrix["durations"][5][4] = 5400
+    result = M.road_indicators(data, ["ESP-TEST"])
+    manager = result["accesibilidad_residuos"][0]["gestores"][0]
+    assert manager["ambito_90_min_en_ambas_direcciones"] is True
+    matrix["durations"][5][4] = 5460
+    result = M.road_indicators(data, ["ESP-TEST"])
+    assert (
+        result["accesibilidad_residuos"][0]["gestores"][0][
+            "ambito_90_min_en_ambas_direcciones"
+        ]
+        is False
+    )
+
+
 def test_union_climatica_no_duplica_y_acota_ausentes():
     first = date(1991, 1, 1)
     size = (date(2020, 12, 31) - first).days + 1

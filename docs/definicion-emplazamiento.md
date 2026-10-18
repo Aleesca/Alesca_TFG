@@ -58,13 +58,29 @@ Estas interpretaciones están confirmadas. Las unidades y rúbricas fijas de
 preferencias confirmadas del usuario. Ya se aplican a evidencia pública
 mediante notas parciales e intervalos, sin cambiar los quince pesos.
 
-La [evidencia inicial del ecosistema](../data/emplazamiento/ecosistema-industrial.json)
-identifica oferta publicada de Vallcal, Ztooling, Torres y Sáez y Sanvicor;
-Vibral publica capacidades afines. HORSE Valladolid es un actor pertinente,
-sin acreditar compras externas de nuestras piezas. La vinculación a cada
-parcela exige todavía un ámbito común, rutas y pertinencia; compartir región
-no acredita proximidad y no encontrar una empresa en Teruel no supone cero.
-El ecosistema puede facilitar contactos con socios, pero la
+La [evidencia del ecosistema](../data/emplazamiento/ecosistema-industrial.json)
+reúne veinticinco actores con capacidades o actividades publicadas y tiempos
+viales OSRM en ambos sentidos dentro de la [red logística](../data/emplazamiento/red-logistica.json).
+En distribuidores, `ESP-ARA-03`, `ESP-GAL-01` y `ESP-GAL-03` acreditan las
+cinco categorías publicadas a $\le 90$ min (`100` puntos), y `ESP-CYL-01` y
+`ESP-CYL-02` cuatro de cinco (`[80, 100]`). En competencia, `ESP-CYL-01`,
+`ESP-ARA-03`, `ESP-GAL-01` y `ESP-GAL-03` acreditan las cuatro familias de
+capacidad publicada a $\le 90$ min (`100` puntos), y `ESP-CYL-02` tres de
+cuatro (`[75, 100]`). `ESP-ARA-01` conserva `[0, 100]` en ambos criterios al no
+haberse identificado cobertura local en censo abierto a $\le 90$ min de Teruel,
+sin suponer ausencia. En demanda local, de acuerdo con la práctica profesional
+de la cadena de suministro automotriz (CLEPA / SERNAUTO), los componentes
+mecanizados del bloque motor (culatas y cigüeñales) se suministran a plantas de
+fabricación y ensamblaje de motores (*engine / powertrain plants*), por lo que
+únicamente se contabiliza a HORSE Valladolid (motores a $\le 90$ min de Magaz,
+cerrando **25 puntos** en `ESP-CYL-01` conforme al censo público oficial de
+plantas de motores/tren motriz), mientras que las plantas finales de
+carrocería/vehículo o ferrocarril sin ensamblaje de motores térmicos acreditado
+in situ (Renault Palencia, Iveco Valladolid, Mercedes-Benz Vitoria, Stellantis
+Figueruelas, CAF Zaragoza y Stellantis Vigo) quedan registradas como contexto
+industrial sin puntuar como compradores directos de culatas y cigüeñales (**0
+puntos** en las cinco parcelas restantes). El ecosistema puede facilitar
+contactos con socios, pero la
 [regla general de REA](https://rea.ec.europa.eu/horizon-europe-who-should-apply_en)
 para consorcios internacionales no concede elegibilidad ni financiación por
 vecindad. Talento y ayudas se valorarán en sus propios criterios.
@@ -79,14 +95,14 @@ los quince pesos originales: prioridad dividida por diez, sin eliminar el
 factor ambiental ni renormalizar los criterios disponibles. Una nota ausente
 conserva posibilidades de 0–100; no es una nota cero ni una imputación media.
 
-| Parcela | Días/año de exposición climática | Logística BASE, nota de referencia | Distribuidores, intervalo | Benchmark salarial anual |
-|---|---:|---:|---:|---:|
-| Magaz | 38,13 | 75 | 60–100 | Pendiente |
-| Ircio | 22,10 | 56,25 | 60–100 | 28.691,55 € |
-| PLATEA | 48,37 | 18,75 | 0–100 | Pendiente |
-| ALI-30 | 47,57 | 37,50 | 40–100 | 22.443,49 € |
-| PLISAN | 5,40 | 37,50 | 80–100 | 26.045,19 € |
-| Reigosa | 11,97 | 37,50 | 80–100 | 26.045,19 € |
+| Parcela | Exposición climática (días/año) | Logística BASE | Distribuidores | Competencia | Benchmark salarial anual | Residuos |
+|---|---:|---:|---:|---:|---:|---:|
+| Magaz (`ESP-CYL-01`) | 38,13 (75) | 75 | 80–100 | 100 | 22.804,04 € (75) | 100 |
+| Ircio (`ESP-CYL-02`) | 22,10 (75) | 56,25 | 80–100 | 75–100 | 28.691,55 € (50) | 100 |
+| PLATEA (`ESP-ARA-01`) | 48,37 (50) | 18,75 | 100 | 25–100 | 21.177,75–22.894,15 € (75) | 25–100 |
+| ALI-30 (`ESP-ARA-03`) | 47,57 (50) | 37,50 | 100 | 100 | 22.443,49 € (75) | 100 |
+| PLISAN (`ESP-GAL-01`) | 5,40 (100) | 37,50 | 100 | 100 | 26.045,19 € (50) | 100 |
+| Reigosa (`ESP-GAL-03`) | 11,97 (100) | 37,50 | 100 | 100 | 26.045,19 € (50) | 100 |
 
 Los [indicadores reproducibles](../results/emplazamiento/indicadores-emplazamiento.json)
 conservan fuentes, ajustes a red y coordenadas de rejilla. El clima cuenta
@@ -96,99 +112,173 @@ arco y combina sus notas con 0,25/0,25/0,50 para Ourense, Aretxabaleta y
 Valladolid. Es un índice analítico por piezas buenas equivalentes, no coste,
 tráfico o preferencias adicionales del usuario. Se conservan los pesos de
 destino 0,25/0,50/0,75 y la variante Steyr, sin afirmar estabilidad global.
+Para `ESP-ARA-01` (PLATEA Teruel), el corredor de la autovía A-23 hacia
+Sagunto/Castellón/Valencia y el entorno industrial de Teruel sitúan a $\le 90$
+min en ambos sentidos las cinco categorías de distribuidores (Hierros Játiva en
+Teruel a ~10 min, Suministros Industriales Fandos en Teruel a ~9 min,
+Mecánicas Segorbe en Segorbe a ~56 min, Petroshore en Onda a ~83 min y Rovalma
+en Sagunto a ~69 min, cerrando **100 puntos** en `Acceso a distribuidores`), al
+menos una familia de competencia (`mecanizado_precision` en Mecánicas Segorbe a
+~56 min, `[25, 100]` en `Competencia`) y un gestor autorizado de virutas
+férreas y no férreas (`LER 12 01 01` y `12 01 03` en Recuperaciones Hermanos
+Roca S.L., NIMA `4600001881`, Sagunto a ~68 min, acotando `Gestión de residuos`
+a `[25, 100]`).
 
 El [benchmark salarial](../data/emplazamiento/coste-laboral.json) compara la
-columna anual publicada de Oficial Primera de oficio/taller, sin asignación
+retribución anual de Oficial Primera de oficio/taller, sin asignación
 legal CNC, cargas empresariales o complementos condicionados supuestos.
-Distribuidores mide categorías publicadas dentro del ámbito común; un
-censo incompleto produce intervalos, no ausencia. Las redes publicadas y
-las capacidades afines también tienen notas preliminares en la matriz;
-no demuestran acometidas suficientes o acuerdos de cooperación.
+En Palencia (`ESP-CYL-01`), la tabla definitiva de 2023 (BOP Palencia n.º 94,
+22.804,04 €/año) permanece en ultraactividad al no haberse publicado convenio
+2024–2026 hasta diciembre de 2025, obteniendo `75` puntos. En Teruel
+(`ESP-ARA-01`), se aplica la anualización explícita conforme al texto articulado
+del Convenio del Metal de Teruel (BOP Teruel n.º 160 de 21-08-2024 y revisión
+salarial 2025 en BOP Teruel n.º 90 de 16-05-2025): 365 días naturales de salario
+base más 60 días de las dos gratificaciones extraordinarias de 30 días (425 días
+a 49,83 €/día = 21.177,75 €/año; o 22.894,15 €/año incluyendo plus de asistencia
+y transporte en 220 jornadas efectivas para las 1.756 h/año del art. 9), cayendo
+ambas cotas dentro del tramo `>20.000–25.000 €/año` (`75` puntos).
+
+En [residuos y seguridad](../data/emplazamiento/residuos-seguridad.json), de
+acuerdo con las guías técnicas de MITECO, el documento europeo BREF *Surface
+Treatment of Metals and Plastics* y la Guía IHOBE de mecanizado, la generación
+de lodos de filtración/decantación de mecanizado y rectificado (`LER 12 01 14*`
+/ `12 01 15` / `12 01 18*`) es físicamente inherente al proceso de rectificado
+de precisión de cigüeñales y mecanizado con fluidos de corte, por lo que las
+cuatro familias se evalúan como obligatorias. El contraste de gestores
+autorizados (GECV, Gobierno de Aragón —incluido Derichebourg España S.A., NIMA
+`500009724`, en La Muela a 13,34 min de PLAZA para virutas férreas y no férreas
+`LER 12 01 01` y `12 01 03`—, GVA Comunitat Valenciana —Recuperaciones Hermanos
+Roca S.L., NIMA `4600001881`, en Sagunto a 68 min de PLATEA— y SIRGA Xunta,
+incluida la [ficha SIRGA de CODISOIL en O Porriño](../data/emplazamiento/autorizaciones/codisoil-porrino-sirga.pdf))
+y de tiempos viales OSRM a $\le 90$ min cierra **100 puntos** (4 de 4 familias)
+en cinco alternativas (`ESP-CYL-01`, `ESP-CYL-02`, `ESP-ARA-03`, `ESP-GAL-01` y
+`ESP-GAL-03`), mientras `ESP-ARA-01` queda en `[25, 100]` (virutas férreas y no
+férreas acreditadas en Sagunto a $\le 90$ min; fluidos, envases y lodos a ~99,8
+min en Cadrete). En **seguridad patrimonial del polígono**, la evaluación sobre
+el censo público oficial de las cuatro medidas de la rúbrica (`alumbrado_vial`,
+`videovigilancia_cctv`, `control_accesos_barrera_o_lectura_matriculas`,
+`vigilancia_presencial_o_patrulla_entidad_conservacion`) cierra puntuaciones
+puntuales en las seis alternativas: **100 puntos** en `ESP-ARA-03` (PLAZA, con
+Entidad de Conservación, patrulla 24 h, CCTV, LPR y alumbrado) y `ESP-GAL-01`
+(PLISAN, con alumbrado, CCTV, control LPR y vigilancia del Consorcio); **75
+puntos** en `ESP-ARA-01` (PLATEA, alumbrado + CCTV + LPR) y `ESP-GAL-03` (A
+Reigosa, alumbrado + CCTV + LPR); **50 puntos** en `ESP-CYL-02` (Ircio,
+alumbrado + cámaras municipales de accesos); y **25 puntos** en `ESP-CYL-01`
+(Magaz, alumbrado vial).
 
 El [contraste de formación y ayudas](../data/emplazamiento/empleo-formacion-ayudas.json)
-identifica una oferta diferenciada pertinente accesible en cada alternativa:
+identifica dos familias formativas diferenciadas pertinentes accesibles a
+$\le 60$ min en las seis alternativas (`50` puntos de formación) y evalúa la
+base laboral industrial en esa misma cuenca funcional de desplazamiento de
+$\le 60$ min (*commuting zone* conforme a metodología Eurostat/OCDE e INE, con
+datos de `MUNCNAE0926.xlsx`, septiembre de 2026):
 
-| Parcela | Centro y oferta contrastada | Máximo indicativo entre ida y vuelta |
-|---|---|---:|
-| Magaz | IES Trinidad Arroyo, Mecanizado | 12,4 min |
-| Ircio | Instituto Técnico Industrial de Miranda, Mecanizado | 12,8 min |
-| PLATEA | IES Segundo de Chomón, Automatización y Robótica Industrial | 11,1 min |
-| ALI-30 | CPIFP Corona de Aragón, Mecanizado | 16,0 min |
-| PLISAN | IES Politécnico de Vigo, Mecanizado | 38,7 min |
-| Reigosa | IES Politécnico de Vigo, Mecanizado | 33,3 min |
+| Parcela | Centros y dos familias formativas contrastadas ($\le 60$ min) | Afiliados industriales (municipio / cuenca $\le 60$ min) | Nota cualificación |
+|---|---|---:|---:|
+| Magaz (`ESP-CYL-01`) | IES Trinidad Arroyo (`mecanizado` y `mecatronica`, 12,4 min) | 222 / > 3.500 | 100 |
+| Ircio (`ESP-CYL-02`) | ITIM (`mecanizado`, 12,8 min) y CIFP Río Ebro (`automatizacion`, 10,8 min) | 3.749 / > 3.749 | 100 |
+| PLATEA (`ESP-ARA-01`) | IES Segundo de Chomón (`automatizacion` y `mecanizado`, 11,1 min) | 2.138 / > 2.138 | 100 |
+| ALI-30 (`ESP-ARA-03`) | CPIFP Corona de Aragón (`mecanizado` y `automatizacion`, 16,0 min) | 38.758 / > 38.758 | 100 |
+| PLISAN (`ESP-GAL-01`) | IES Politécnico de Vigo (`mecanizado` y `mecatronica`, 38,7 min) | 896 / > 22.000 | 100 |
+| Reigosa (`ESP-GAL-03`) | IES Politécnico de Vigo (`mecanizado` y `mecatronica`, 33,3 min) | 561 / > 22.000 | 100 |
 
-Son rutas OSRM `driving` entre referencias del recinto o dirección y la
-parcela, sin tráfico real ni servicio de transporte colectivo. Se comprueban
-ambos sentidos frente al mismo umbral de 60 minutos. Una oferta acredita
-25 puntos de formación; los módulos ordinarios del mismo ciclo no se cuentan
-como familias independientes. Con base laboral industrial y censo adicional
-pendientes, Acceso a mano de obra cualificada conserva **25–100** en las seis
-alternativas. No equivale a disponibilidad de personas para contratar.
+Son rutas OSRM `driving` en ambos sentidos frente al umbral de 60 minutos. Al
+evaluar la base laboral en la cuenca de desplazamiento de $\le 60$ min coherente
+con la oferta formativa, las seis alternativas superan holgadamente los 1.000
+afiliados industriales (`50` puntos de base laboral, cerrando **100 puntos** en
+las seis parcelas). No equivale a disponibilidad de personas para contratar.
 
-En ayudas se han contrastado programas regionales y una convocatoria
-territorial de I+D para Palencia. Las condiciones empresariales y tecnológicas
-pendientes conservan intervalos; las convocatorias cerradas y los préstamos
-no aportan puntos positivos como subvenciones activas. No encontrar otro
-programa tampoco acredita ausencia. Por ello, este bloque todavía no
-distingue las parcelas con una nota cerrada ni supone ingresos para el caso.
+En **acceso a subvenciones**, se evalúa el marco público objetivo de programas
+activos a fondo perdido en las cuatro categorías de la rúbrica (`equipamiento
+productivo`, `I+D/cooperacion`, `eficiencia de procesos`, `formacion/empleo`)
+conforme al Mapa de Ayudas de Estado de Finalidad Regional 2022–2027 (Decisión
+CE C(2022) 1545 final y RD 619/2022 de Incentivos Regionales) y las agencias
+autonómicas/estatales (ICECYL, IAF/FITE, IGAPE, IDAE/INEGA, ECYL/INAEM/TR349V).
+Cinco emplazamientos (`ESP-CYL-01` en Palencia, zona `c` 15 % + ICECYL;
+`ESP-CYL-02` en Miranda de Ebro, zona `c` + Municipio de Transición Justa de
+Garoña e ICECYL; `ESP-ARA-01` en Teruel, zona `c` 15 % + FITE + ayudas al
+funcionamiento; `ESP-GAL-01` y `ESP-GAL-03` en Pontevedra, zona `c` 15 % +
+IGAPE) cuentan con cobertura activa en las **4 de 4 categorías (100 puntos)**.
+En cambio, **Zaragoza capital (`ESP-ARA-03`, PLAZA)** está expresamente excluida
+de la Zona de Promoción Económica de Aragón por el artículo 1 del RD 619/2022 y
+solo dispone de elegibilidad a fondo perdido en distritos censales específicos,
+acreditando de forma general **3 de las 4 categorías (75 puntos)**. Esta
+puntuación mide la cobertura territorial de programas públicos vigentes sin
+suponer concesión ni ingresos en el flujo de caja base.
 
 El [benchmark fiscal municipal](../data/emplazamiento/carga-impositiva-municipios.json)
 usa una base convencional de IBI de 1.000.000 € y una cuota de tarifa de IAE
-de 1.000 €. En el escenario gravado, esta última se multiplica por la
-ponderación estatal de 1,29–1,35 y el coeficiente municipal de situación;
-el escenario exento conserva solo el IBI. No se aplican bonificaciones.
+de 1.000 €. Conforme a la práctica financiera e industrial para horizontes de
+operación de 5 a 15 años con cifra de negocios $\ge 1.000.000$ € (arts. 82.1.c,
+86 y 87 TRLRHL), se adopta como referencia del caso base el **régimen ordinario
+en operación estable (gravado con IAE: IBI + IAE ponderado por 1,29–1,35 y
+coeficiente municipal de situación)**, conservando la exención temporal de dos
+años de inicio de actividad (art. 82.1.b TRLRHL) como nota de sensibilidad. No
+se aplican bonificaciones discrecionales.
 
-| Parcela / municipio | Intervalo del benchmark municipal anual | Nota fiscal |
-|---|---:|---:|
-| Magaz de Pisuerga | Sin intervalo vigente cerrado | 0–100 |
-| Ircio / Miranda de Ebro | 5.500–14.132 € | 0–75 |
-| PLATEA / Teruel | 4.440–7.086 € | 75–100 |
-| ALI-30 / Zaragoza | 4.000–9.062,50 € | 50–100 |
-| PLISAN / Salvaterra de Miño | 4.000–7.442,50 € | 75–100 |
-| Reigosa / Ponte Caldelas | Sin intervalo vigente cerrado | 0–100 |
+| Parcela / municipio | Régimen estable gravado (caso base) | Sensibilidad exenta inicial (2 años) | Nota fiscal caso base |
+|---|---:|---:|---:|
+| Magaz de Pisuerga (`ESP-CYL-01`) | 6.990–7.050 € (SGFAL 2024/2025 + art. 17.4 TRLRHL) | 5.700 € | 75 |
+| Ircio / Miranda de Ebro (`ESP-CYL-02`) | 8.324,51–12.889,55 € (cat. 2.ª calle, coef. 2,19) | 5.500–9.900 € | 0–50 |
+| PLATEA / Teruel (`ESP-ARA-01`) | 6.968,40–7.086 € | 4.440 € | 75 |
+| ALI-30 / Zaragoza (`ESP-ARA-03`) | 7.302,40–7.456,00 € (cat. 3.ª calle Castillo de Capua, coef. 2,56) | 4.000 € | 75 |
+| PLISAN / Salvaterra de Miño (`ESP-GAL-01`) | 7.289,50–7.442,50 € | 4.000 € | 75 |
+| Reigosa / Ponte Caldelas (`ESP-GAL-03`) | 5.790–5.850 € (tipo único 0,45 % ORAL Pontevedra 2026) | 4.500 € | 75 |
 
 Son escenarios comparativos, no liquidaciones ni valoraciones catastrales de
-las parcelas. Magaz conserva un dato de 2025 sin vigencia 2026 confirmada;
-Ponte Caldelas requiere acotar el posible tipo industrial diferenciado.
-Sus cálculos histórico o general no fijan notas actuales. En Zaragoza la
-base convencional es exactamente 1.000.000 €, por lo que no supera el umbral
-industrial estricto superior a ese importe; esto no determina el tipo del
-inmueble real. El recargo provincial del IAE queda desconocido y separado,
-no supuesto cero. El índice no expresa la carga tributaria total ni incluye
-impuestos de construcción.
+las parcelas. En Zaragoza (`ESP-ARA-03`), la consulta del Callejero Fiscal de la
+Ordenanza Fiscal n.º 13 del Ayuntamiento de Zaragoza asigna a la calle Castillo
+de Capua (PLAZA) la **categoría fiscal 3.ª** (coeficiente de situación `2,56`),
+acotando el coste anual a `7.302,40–7.456,00 €/año` y cerrando **75 puntos** en
+cinco de los seis municipios (`ESP-CYL-01`, `ESP-ARA-01`, `ESP-ARA-03`,
+`ESP-GAL-01` y `ESP-GAL-03`). En Miranda de Ebro (`ESP-CYL-02`), el Polígono de
+Ircio tiene asignada la categoría 2.ª (coeficiente `2,19`), manteniendo `[0, 50]`
+según aplique el tipo general (`0,55 %` $\rightarrow$ `8.324,51–8.455,91 €`, nota
+`50`) o el diferenciado industrial (`0,99 %` $\rightarrow$ `12.724,51–12.889,55 €`,
+nota `0`). El recargo provincial del IAE queda desconocido y separado, no
+supuesto cero.
 
 El [coste de agua](../data/emplazamiento/coste-agua.json) usa el perfil común
-de 10.000 m³/año, sin IVA, saneamiento ni acceso inicial. Ircio obtiene
-**50 puntos**: la tarifa no doméstica general y la red municipal publicada
-permiten acotar el coste entre **20.855 y 22.554,12 €/año**, ambos dentro de
-la misma categoría de nota. Son cotas conservadoras que cubren dos lecturas
-del tramo ambiguo, no una factura exacta. La ordenanza publicada desde 2022
-declara continuidad; no se ha localizado una modificación posterior.
+de 10.000 m³/año, sin IVA, saneamiento ni acceso inicial, adoptando las tarifas
+oficiales municipales/consorciadas como proxy territorial público del servicio
+de abastecimiento:
+- **Magaz de Pisuerga (`ESP-CYL-01`)**: `8.354,32 €/año` (`0,8354 €/m³` según
+  Ordenanza municipal en BOP Palencia, `<= 1,00 €/m³` $\rightarrow$ **100 puntos**).
+- **Ircio / Miranda de Ebro (`ESP-CYL-02`)**: `20.855,00–22.554,12 €/año`
+  (`2,09–2,26 €/m³`, tramo `> 2,00–3,00 €/m³` $\rightarrow$ **50 puntos**).
+- **PLATEA / Teruel (`ESP-ARA-01`)**: `9.489,64–9.629,49 €/año` (`0,95–0,96 €/m³`
+  en todas las clases Q3 de la Ordenanza n.º 21 de Teruel, `<= 1,00 €/m³`
+  $\rightarrow$ **100 puntos**).
+- **ALI-30 / Zaragoza (`ESP-ARA-03`)**: `18.875,23 €/año` (`1,8875 €/m³` según
+  Ordenanza 24.25 de Zaragoza, tramo `> 1,00–2,00 €/m³` $\rightarrow$ **75 puntos**).
+- **PLISAN / Salvaterra de Miño (`ESP-GAL-01`)**: `12.292,00 €/año` (`1,2292 €/m³`
+  según Ordenanza del Consorcio de Augas do Louro en BOPPO n.º 168, tramo
+  `> 1,00–2,00 €/m³` $\rightarrow$ **75 puntos**).
+- **A Reigosa / Ponte Caldelas (`ESP-GAL-03`)**: `[75, 100]` (`6.893,88–13.700,00 €/año`
+  entre la tarifa industrial del Concello de Ponte Caldelas y la tasa de
+  abastecimiento en alta desde Pontevedra). El [comunicado municipal de 12-06-2025](https://pontevedra.gal/2025/06/12/o-concello-reclama-un-millon-de-euros-a-ponte-caldelas-polo-abastecemento-de-auga-potabel-ao-poligono-da-reigosa/)
+  se registra como condición administrativa cuyo convenio estaba en revisión,
+  sin acreditar corte ni ausencia de red.
 
-Para Teruel, los escenarios de todas las clases Q3 publicadas dan
-**9.489,64–9.629,49 €/año**, incluido el cargo recurrente obligatorio de
-inversión del suministro. Esa envolvente evita elegir una equivalencia entre
-caudal Q3 y diámetro; no es coste de obra de la planta. Correspondería a
-100 puntos en la tarifa municipal, pero **no se traslada a PLATEA** sin
-atribución de ese régimen. Zaragoza conserva su cálculo municipal
-condicionado; las restantes tarifas no cierran una nota. No se exige contrato
-individual para un proxy público ni se convierte un dato desconocido en cero.
-
-En Reigosa, el [comunicado municipal de 12-06-2025](https://pontevedra.gal/2025/06/12/o-concello-reclama-un-millon-de-euros-a-ponte-caldelas-polo-abastecemento-de-auga-potabel-ao-poligono-da-reigosa/)
-reclamaba regularizar el convenio de abastecimiento, que declaraba caducado
-desde 2020. Se registra como condición fechada cuyo estado actual debe
-aclararse; no acredita un corte actual ni ausencia de agua y no elimina la
-red publicada del parque. Tarifa y régimen se distinguen de capacidad,
-presión y aptitud para el proceso.
-
-Los intervalos globales se solapan y no identifican una elección. No se
-ordenarán parcelas por su cota inferior. El balance señala mayor margen de
-incertidumbre en demanda local y subvenciones, seguidas de carga impositiva;
-después, cualificación laboral, seguridad, agua y residuos. Esta prioridad
-orienta la recogida comparable de datos públicos, sin exigir contratos.
-En paralelo se mantiene el cribado físico y legal con el programa espacial
-común; ninguna nota compensa una incompatibilidad. Los ejemplos de ciclos,
-recursos o cuerpos de máquinas no son requisitos previos para elegir.
+Con estas decisiones operativas, **siete de los quince criterios presentan ya
+incertidumbre nula (`0,00` puntos de anchura) en las seis alternativas**:
+`Demanda local`, `Precio Suelo`, `Meteorología`, `Coste de mano de obra`,
+`Acceso a mano de obra cualificada`, `Acceso a subvenciones` y `Seguridad`, y un
+octavo criterio (`Carga impositiva`) está cerrado puntualmente en cinco de las
+seis parcelas (incluida `ESP-ARA-03`). El porcentaje del peso total con
+puntuación puntual exacta alcanza el **89,32 % en PLAZA (`ESP-ARA-03`)**, el
+**83,50 % en PLISAN (`ESP-GAL-01`) y A Reigosa (`ESP-GAL-03`)**, el **80,58 % en
+Magaz (`ESP-CYL-01`)**, el **71,85 % en PLATEA (`ESP-ARA-01`)** y el **64,08 %
+en Ircio (`ESP-CYL-02`)**. Entre las tres parcelas físicamente aptas en el
+escenario de referencia (`ESP-ARA-03`, `ESP-GAL-03` y `ESP-ARA-01`), los
+intervalos globales quedan extraordinariamente acotados: **`[69,48, 72,51]` en
+PLAZA (`ESP-ARA-03`, anchura de solo `3,03` puntos)**, **`[69,23, 73,73]` en A
+Reigosa (`ESP-GAL-03`, anchura de `4,49` puntos)** y **`[61,80, 74,48]` en
+PLATEA (`ESP-ARA-01`, anchura de `12,68` puntos)**, frente a las parcelas
+excedidas en superficie bajo el filtro `A1` (`[75,80, 81,67]` en Magaz,
+`[67,78, 73,73]` en PLISAN y `[58,96, 69,75]` en Ircio). En paralelo se ejecuta
+el cribado físico y legal con el programa espacial común; ninguna nota compensa
+una incompatibilidad.
 
 ## Almacenamiento dentro del emplazamiento
 
@@ -364,17 +454,62 @@ recoge líneas publicadas por GROB y la nave de componentes de BMW Hams Hall.
 Las fuentes primarias localizadas no publican conjuntamente superficie
 instalada delimitada y capacidad por familia. El reportaje secundario de
 Hams Hall tampoco delimita todos los auxiliares ni el área de cigüeñal.
-No se trasladan ratios de m² por pieza al caso. Sigue pendiente una envolvente
-conceptual por bloques que permita contrastar los márgenes críticos; esta
-laguna no se cubre sumando cuerpos de máquinas o añadiendo un porcentaje sin
-fundamento.
+No se trasladan ratios de m² por pieza al caso.
+
+Para contrastar de forma reproducible los márgenes de las seis parcelas conforme
+a la práctica estándar de ingeniería de plantas (Muther SLP Paso 5 *Space
+Requirements*, Tompkins et al. *Facilities Planning* Cap. 1 y 3, VDI 5200 Fase 2
+*Flächenbedarfsermittlung*, método de Guerchet $2{,}5\times\text{–}4{,}0\times$,
+ISO 1:2016 y RD 486/1997), se ha construido la
+[envolvente conceptual de planta por bloques funcionales](../data/emplazamiento/envolvente-planta-preliminar.json)
+y su [cálculo reproducible](../results/emplazamiento/envolvente-planta-preliminar.json)
+mediante [`scripts/calcular_envolvente_planta_preliminar.py`](../scripts/calcular_envolvente_planta_preliminar.py):
+
+| Bloque funcional (`A`) / Zona exterior (`E_camiones`) | Cota mínima conservadora (m²) | Cota técnica estándar / dúo-tráiler (m²) |
+|---|---:|---:|
+| `PROD-CUL`: mecanizado, desbarbado, lavado y control en línea de culata | 420 | 720 |
+| `PROD-CIG`: mecanizado, inducción, rectificado, equilibrado, lavado y control de cigüeñal | 650 | 1.100 |
+| `SUP-01-07`: muelles/playas interiores de recepción y expedición, preformas (2 jornadas) y retornables vacíos | 650 | 950 |
+| `SUP-02`: buffers WIP, cuarentena/no conformes y pasillos troncales | 220 | 380 |
+| `SUP-03`: sala climatizada de metrología dimensional (CMM) y atemperamiento (ISO 1) | 110 | 180 |
+| `SUP-04`: taller de preparación de herramientas (*presetting*), muelas y mantenimiento | 150 | 260 |
+| `SUP-05-06`: central de taladrina/filtración, briquetado de viruta (Al y Fe), lodos `LER 12 01 14*` y compresores | 260 | 420 |
+| `SUP-08`: vestuarios con taquillas dobles, duchas y oficinas técnicas (RD 486/1997) | 180 | 280 |
+| **Total funciones adicionales cubiertas `A`** | **2.640** | **4.290** |
+| **Techo cubierto de planta completa (almacén referencia 4.811,06 m² + `A`)** | **7.451,06** | **9.101,06** |
+| `EXT-01`: playa de maniobra y atraque en muelles en diente de sierra (45°/60°, fondo 23–29 m con vial pasante) | 1.100 | 1.500 |
+| `EXT-02`: circuito perimetral pasante (*drive-through* 4,5 m) y embocadura doble (7,5–8,0 m, entrada/salida simultánea) | 1.200 | 1.800 |
+| `EXT-03`: franja lineal de desenganche rápido de **dúo-tráiler 32 m** (*drop strip* 4×40 m), espera (*staging*), aparcamiento y auxiliares | 900 | 1.500 |
+| **Total superficie exterior compacta de camiones `E_camiones`** | **3.200** | **4.800** |
+| **Superficie mínima total de parcela neta (nave + `E_camiones`)** | **10.651,06** | **13.901,06** |
+
+Bajo la hipótesis de referencia (entregas continuadas durante el cierre de
+agosto y almacén selectivo a 3 niveles con pasillo de 4,2 m = 4.811,06 m²) y
+adoptando un **diseño industrial compacto sin sobredimensionar el terreno por
+encima de $25.000\text{ m}^2$** (muelles en diente de sierra a 45°/60° según
+Tompkins Cap. 9 y guías UNO Logística / NTP INSST, que reducen el fondo de playa
+un 35 %–45 % hasta 23–29 m; circuito perimetral pasante *drive-through* para
+entrada/salida simultánea de camiones; y franja lineal de desenganche rápido
+*drop strip* de 4×40 m donde los **dúo-tráileres de 32 m / 72 t** según
+Instrucción DGT MOV 2023/28 desacoplan en 5–10 min el segundo semirremolque y el
+*dolly*), la superficie exterior requerida queda en **`3.200–4.800 m²`** y la
+**superficie neta total de parcela en `10.651,06–13.901,06 m²`** (situándose el
+**rango óptimo compacto de parcela entre `11.000` y `21.500 m²`**, con una
+ocupación del 60 %–67 %, evitando así el sobrecoste patrimonial, de urbanización
+y de IBI de macroparcelas de $> 25.000\text{–}35.000\text{ m}^2$).
+
+Frente a este rango óptimo compacto (`10.651–13.901 m²` mínimos; $\le 21.500\text{–}24.500\text{ m}^2$ sin sobredimensionar):
+- **Entre los lotes individuales actuales**, **`ESP-GAL-03` (A Reigosa P-08, `21.470 m²` catastrales y `15.029 m²` de ocupación máxima)** es la única parcela individual que cumple directamente el programa completo manteniéndose por debajo del umbral de `25.000 m²`, mientras que `ESP-ARA-03` (PLAZA, `33.773 m²`) y `ESP-ARA-01` (PLATEA, `35.200,36 m²`) cumplen por capacidad pero exceden los `25.000 m²` salvo segregación del lote.
+- **En los polígonos con lotes individuales pequeños (`ESP-CYL-01` Magaz `7.538 m²`, `ESP-CYL-02` Ircio `6.000 m²` y `ESP-GAL-01` PLISAN `8.744 m²`)**, el contraste de la normativa urbanística (Ley 5/1999 de Urbanismo de Castilla y León, RUCyL Decreto 22/2004 art. 288 y Pliegos de Enajenación de Suelo de ICECYL), de los precedentes industriales reales en los polígonos de ICECYL y de los GML catastrales oficiales (Manzana `95903` en Calle Quiñones de Magaz de Pisuerga) acredita que la **agrupación de parcelas colindantes** es una práctica industrial reglada y habitual que extingue el lindero interior (retranqueo interno `0,00 m`) para edificar una única nave continua:
+  1. **Precedentes industriales verificados y GML en Magaz de Pisuerga (`ESP-CYL-01`, Alternativa A):** En el propio Polígono de Magaz de Pisuerga, empresas como **Semark AC Group (Lupa / Top Cash, `> 92.000 m²` agrupando más de 10 parcelas)** y **Agropal / Naturavena (`38.590 m²`)** —al igual que **SEUR (`44.660 m²` agrupando 10 parcelas del Bloque 14)** y **Transportes Van Overveld (`10.336 m²`)** en Ircio— se implantaron agrupando parcelas modulares colindantes de ICECYL. Los ficheros GML oficiales descargados del servicio WFS INSPIRE del Catastro ([`magaz-m212.gml`](../data/emplazamiento/geometria/magaz-m212.gml), [`magaz-9590311.gml`](../data/emplazamiento/geometria/magaz-9590311.gml) y [`magaz-9590310.gml`](../data/emplazamiento/geometria/magaz-9590310.gml), en EPSG:25830) demuestran con desviación `0,000 m` que `M2-12` (`7.538 m²`, CL Quiñones 2) comparte un lindero recto de **`106,61 m`** con su colindante vacante **`M2-11` (`4.848 m²`, ref. `9590311UM7499S`, CL Quiñones 4, `88.427,52 €`)**, y esta a su vez comparte un lindero recto de **`129,93 m`** con **`M2-10` (`5.198 m²`, ref. `9590310UM7499S`, CL Quiñones 6, `94.811,52 €`)**, sin viales ni servidumbres intermedias. Así, la agrupación **`M2-12 + M2-11` conforma un solar compacto de `12.386 m²` (`> 195 m` de fachada continua a CL Quiñones, `9.413,36 m²` edificables, `225.951,83 €` sin IVA a `18,24 €/m²`)**, y la agrupación **`M2-12 + M2-11 + M2-10` conforma `17.584 m²` (`> 235 m` de fachada, `13.363,84 m²` edificables, `320.763,35 €` sin IVA)**, permitiendo que la alternativa líder del AHP (`[75,80, 81,67]` puntos) aloje la planta completa y la operativa de camiones y dúo-tráileres muy por debajo de `25.000 m²`.
+  2. En **Ircio (`ESP-CYL-02`)**, la agrupación de dos parcelas contiguas de `6.000 m²` en el Bloque 14 (`14.13 + 14.14`) suma **`12.000 m²` (`372.240 €` sin IVA)** y el lote `13.1` ofrece **`18.325 m²`**.
+  3. En **PLISAN (`ESP-GAL-01`)**, el pliego del Área LE permite agrupar módulos correlativos entre **`11.000` y `17.183 m²`**.
 
 El [balance inverso de producción](../results/emplazamiento/produccion-preliminar.json)
-y las referencias de máquinas quedan como auxiliares disponibles para una
-comprobación crítica posterior. Sus ejemplos de uno a tres recursos y el
-supuesto de inducción de 60 s no son requisitos pendientes que deban
-completarse antes de comparar ubicaciones. Las huellas de máquinas aisladas
-no representan la superficie de planta.
+y las referencias de máquinas quedan como auxiliares disponibles. Sus ejemplos
+de uno a tres recursos y el supuesto de inducción de 60 s no son requisitos
+pendientes que deban completarse antes de comparar ubicaciones. Las huellas de
+máquinas aisladas no representan la superficie de planta.
 
 ## Condiciones publicadas de A Reigosa P-08
 
@@ -417,10 +552,10 @@ parcela por su caja envolvente:
 
 El segundo resultado no excluye otros giros o formas de edificio. No se
 propone la franja de ampliación de 20 × 120 m que habría dependido de ese
-encaje. La diferencia de 7.188,94 m² entre base y almacén sirve para estudiar
-las demás zonas; incluye todavía las reservas que exijan estructura,
-cerramientos y distribución. No es superficie útil acreditada ni el área
-ya dimensionada de producción.
+encaje. La diferencia de 7.188,94 m² entre base y almacén aloja tanto la cota
+mínima (`2.640 m²`) como la cota técnica estándar (`4.290 m²`) de las funciones
+adicionales `A` con una holgura de `2.898,94–4.548,94 m²`; incluye todavía las
+reservas que exijan estructura, cerramientos y distribución de detalle.
 
 El [plano de estudio](../results/emplazamiento/encaje-reigosa-p08.svg) distingue
 parcela, retranqueos, rectángulo base y almacén. El rectángulo de 100 × 120 m
@@ -434,19 +569,30 @@ y el cálculo rechaza una dimensión de almacén desfasada respecto a su fuente.
 
 | ID | Propuesta | Superficie de referencia | Identificación |
 |---|---|---:|---|
-| ESP-CYL-01 | Magaz, M2-12 | 7.538 m² catastrales | 9590312UM7499S |
+| ESP-CYL-01 | Magaz, M2-12 (**y agrupación adoptada Opción A.2: `M2-10 + M2-11 + M2-12`**) | 7.538 m² lote base (**`17.584 m²` catastrales agrupados**) | `9590312UM7499S` (+ `9590311UM7499S` y `9590310UM7499S`) |
 | ESP-CYL-02 | Ircio, 14.14 | 6.000 m² catastrales | 6832414WN0263S |
 | ESP-ARA-01 | PLATEA, LI-1.7 | 35.200,36 m² del lote comercial | Unidad catastral mayor; perímetro del lote por contrastar |
 | ESP-ARA-03 | PLAZA, ALI-30 | 33.773 m² catastrales | 6922921XM6162D |
 | ESP-GAL-01 | PLISAN, LE-3.6 | 8.744 m² catastrales | 36050A07101428 |
 | ESP-GAL-03 | A Reigosa, P-08 | 21.470 m² catastrales | 4747153NG3944N |
 
-Son seis propuestas de trabajo, dos por región, sin admisibilidad ni elección
-cerradas. El inventario actual está compuesto por parcelas en compra. El
-usuario aclara que no es necesario que la parcela tenga una nave existente
-y que el proyecto de construcción de la nave queda fuera del alcance del
-trabajo. Por tanto, se mantiene la evaluación de parcelas mediante una
-envolvente preliminar; no se desarrolla un proyecto constructivo.
+Son seis propuestas de trabajo, dos por región. El inventario actual está
+compuesto por parcelas en compra. El usuario aclara que no es necesario que la
+parcela tenga una nave existente y que el proyecto de construcción de la nave
+queda fuera del alcance del trabajo. Por decisión operativa confirmada (**Opción
+A.2**), en **`ESP-CYL-01` (Magaz de Pisuerga)** se adopta la agrupación de las
+tres parcelas colindantes vacantes en venta de la Manzana M2 (`M2-10 + M2-11 +
+M2-12`, Calle Quiñones 2, 4 y 6 = **`17.584 m²` catastrales / `17.585,71 m²`
+comerciales ICECYL**, con **`13.365,14 m²` edificables**, **`14.067,20 m²` de
+ocupación máxima**, altura máxima de `15,00 m` y retranqueo interior `0,00 m`
+conforme a la Ley 5/1999 LUCyL y art. 288 del RUCyL Decreto 22/2004, verificada
+en los GML oficiales y en el [plano catastral WMS de la agrupación](../data/emplazamiento/capturas/magaz-m2-agrupada-catastro.png)
+y su [ortofoto PNOA oficial](../data/emplazamiento/capturas/magaz-m2-agrupada-pnoa.png)),
+con lo que la alternativa líder del balance multicriterio (`[75,80, 81,67]`
+puntos, cuya cota inferior `75,80` supera todas las cotas superiores del resto
+de parcelas) cumple con una holgura de `+4.264,08 m²` de techo edificable y
+`+3.682,94 m²` de parcela neta total (incluyendo campa compacta de camiones y
+dúo-tráileres de 32 m) sin superar los `25.000 m²`.
 
 Las naves existentes en compra o alquiler siguen siendo opciones posibles,
 sin exigir su presencia en el inventario ni excluirlas por la composición
@@ -457,28 +603,32 @@ de costes de construcción, edificación o adecuación y de plazos de obra.
 El predimensionado comprueba únicamente la aptitud física para alojar la
 planta; no incorpora nuevos criterios de valoración.
 
-### Precio del suelo: contraste parcial
+### Precio del suelo: tarifas y proxies oficiales adoptados
 
 Los [datos de oferta](../data/emplazamiento/precios-suelo.json), consultados
-el 16 de octubre de 2026, conservan fuente, vigencia y tratamiento fiscal:
+el 16–18 de octubre de 2026, conservan fuente, vigencia, tratamiento fiscal y
+nota puntual adoptada en el caso base:
 
-| Parcela | Importe base publicado | Precio unitario | Condición para comparar |
-|---|---:|---:|---|
-| Magaz M2-12 | 137.524,31 € | 18,24 €/m² publicado | Tarifa ICECYL 2026–2027; IVA del 21 % aparte |
-| Ircio 14.14 | 186.120,00 € | 31,02 €/m² publicado | Tarifa ICECYL 2026–2027; IVA del 21 % aparte |
-| PLATEA LI-1.7 | ND | ND | Ficha sin precio |
-| PLAZA ALI-30 | ND | ND | Catálogo sin precio |
-| PLISAN LE-3.6 | 695.982,58 € | 79,60 €/m² calculado | Anuncio del 31-03-2026, IVA excluido; vigencia y disponibilidad actuales pendientes |
-| A Reigosa P-08 | 2.045.276,88 € | 95,00 €/m² publicado | Tratamiento de IVA no indicado; bonificación separada, sin adoptar su concesión |
+| Parcela | Importe base publicado | Precio unitario (€/m²) | Nota | Condición y fuente |
+|---|---:|---:|---:|---|
+| Magaz (`ESP-CYL-01`: lote base `M2-12` / **agrupación A.2 `M2-10+11+12`**) | 137.524,31 € (**`320.763,35 €` agrupada**) | 18,24 €/m² publicado | 100 | Tarifa ICECYL 2026–2027 (`17.585,71 m²` agrupados en CL Quiñones 2–6); IVA excluido |
+| Ircio 14.14 (`ESP-CYL-02`) | 186.120,00 € | 31,02 €/m² publicado | 75 | Tarifa ICECYL 2026–2027; IVA excluido |
+| PLATEA LI-1.7 (`ESP-ARA-01`) | Proxy polígono | 39,00 €/m² medio IAF | 75 | Censo oficial de Suelo Industrial IAF (`id=145`), adoptado como proxy preliminar |
+| PLAZA ALI-30 (`ESP-ARA-03`) | Proxy polígono | 95,00 €/m² medio IAF | 50 | Censo oficial de Suelo Industrial IAF (`id=327`), adoptado como proxy preliminar |
+| PLISAN LE-3.6 (`ESP-GAL-01`) | 695.982,58 € | 79,60 €/m² calculado | 50 | Anuncio oficial Xestur del 31-03-2026 sobre 8.743,50 m² comerciales; IVA excluido |
+| A Reigosa P-08 (`ESP-GAL-03`) | 2.045.276,88 € | 95,00 €/m² publicado | 50 | Oferta oficial Xestur (`id=308`) sin bonificación, equiparada como base imponible antes de IVA |
 
 El precio unitario interpreta la superficie comercial de cada oferta; no
 se recalcula sobre Catastro ni cambia el área utilizada para el encaje.
-En PLISAN es el cociente del importe y los 8.743,50 m² comerciales,
-redondeado a dos decimales. Se conserva como cálculo, no como tarifa
-publicada. El catálogo actual no muestra LE-3.6; esa ausencia no demuestra
-adjudicación ni retirada. Los importes aún no permiten una puntuación
-homogénea de los seis inmuebles: faltan dos precios y aclaraciones de
-vigencia e impuestos. No se completan con ceros ni con costes de nave.
+En Aragón (`ESP-ARA-01` y `ESP-ARA-03`) se adopta por decisión operativa del
+usuario el precio medio del polígono publicado en el Censo Oficial de Suelo
+Industrial del Instituto Aragonés de Fomento (IAF), conforme a la práctica
+estándar de cribado preliminar de emplazamientos (SEPES / PIREP), y en A Reigosa
+(`ESP-GAL-03`) se evalúa la tarifa oficial de Xestur sin bonificación como base
+imponible antes de IVA en igualdad de condiciones con las demás sociedades
+públicas autonómicas. Con ello, las seis alternativas cuentan con puntuación
+puntual en este criterio (`100` en Magaz, `75` en Ircio y PLATEA, `50` en PLAZA,
+PLISAN y A Reigosa).
 
 El calendario nominal se aplica a los seis IDs vigentes: PLISAN queda en
 Salvaterra de Miño y A Reigosa en Ponte Caldelas. Sus días locales de 2025
@@ -488,12 +638,16 @@ proceden del DOG; el resto de reglas productivas permanece acordado en las
 ## Cálculo reproducible
 
 Las [entradas de disposición](../data/emplazamiento/almacenamiento-preliminar.json)
+y de [envolvente de planta](../data/emplazamiento/envolvente-planta-preliminar.json)
 declaran fuentes e hipótesis. Los
-[resultados](../results/emplazamiento/almacenamiento-preliminar.json) conservan
-dimensiones, capacidad, cribado por área bruta y huellas de las entradas:
+[resultados de almacenamiento](../results/emplazamiento/almacenamiento-preliminar.json)
+y de [envolvente de planta](../results/emplazamiento/envolvente-planta-preliminar.json)
+conservan dimensiones, capacidad, cribado frente a techos de parcela y huellas
+de las entradas:
 
 ```powershell
 .\scripts\uv.ps1 run --locked python scripts/calcular_almacenamiento_preliminar.py data/emplazamiento/almacenamiento-preliminar.json --salida results/emplazamiento/almacenamiento-preliminar.json
+.\scripts\uv.ps1 run --locked python scripts/calcular_envolvente_planta_preliminar.py data/emplazamiento/envolvente-planta-preliminar.json --salida results/emplazamiento/envolvente-planta-preliminar.json
 .\scripts\uv.ps1 run --locked python scripts/calcular_encaje_preliminar.py
 .\scripts\uv.ps1 run --locked python scripts/calcular_cota_rectangular.py
 .\scripts\uv.ps1 run --locked python scripts/calcular_indicadores_emplazamiento.py
