@@ -1,10 +1,12 @@
 # Encaje geométrico preliminar en Magaz de Pisuerga
 
 El [plano vectorial](../results/emplazamiento/encaje-magaz.svg) y su
-[PDF A3](../results/emplazamiento/encaje-magaz.pdf) representan una **propuesta
-de nave escalonada**, con almacén rectangular, sobre la agrupación M2-10,
-M2-11 y M2-12. La alternativa cabe bajo las hipótesis de retranqueos del
-estudio; **no está adoptada ni valida las maniobras de vehículos pesados**.
+[PDF A3](../results/emplazamiento/encaje-magaz.pdf) representan la nave
+escalonada de la elección registrada en
+[intenciones-cierre-emplazamiento.md](intenciones-cierre-emplazamiento.md),
+con almacén rectangular, sobre la agrupación M2-10, M2-11 y M2-12. Cabe
+bajo las hipótesis de retranqueos del estudio. No es una licencia ni valida
+el conjunto de hasta 32 m.
 La nave íntegramente rectangular de las [intenciones](intenciones-encaje-magaz.md)
 no cabe con la envolvente contrastada: su cota superior en cualquier giro
 es 6.799,95 m², inferior a los 7.451,06 m² mínimos requeridos.
@@ -34,10 +36,11 @@ fuera de M5 y señala las manzanas 2 y 8 para superficies extensivas. El
 estudio usa **10 m a ambos frentes y al testero viario, y 5 m al vecino**,
 como hipótesis de industria grande. Se conserva una
 [copia de la ficha](../data/emplazamiento/fuentes/magaz-ficha-icecyl.pdf).
-Falta ratificar ante ICECYL/Ayuntamiento la categoría, la ordenanza completa
-vigente, las condiciones de venta y la continuidad edificatoria tras la
-agrupación formal. La [modificación municipal del Plan Parcial](https://www.magazdepisuerga.es/files/downloads/2014/11/Modificaci%C3%B3n-Puntual-Plan-Parcial.pdf)
-localizada trata parcelas de infraestructuras; no resuelve esas condiciones.
+La categoría de industria grande, la ausencia de retranqueos interiores y la
+holgura de 0,69 m del frente norte son hipótesis adoptadas para el estudio.
+La ratificación registral, la consulta urbanística y el levantamiento quedan
+fuera de la elección. La [modificación municipal del Plan Parcial](https://www.magazdepisuerga.es/files/downloads/2014/11/Modificaci%C3%B3n-Puntual-Plan-Parcial.pdf)
+localizada trata parcelas de infraestructuras y no altera esa decisión.
 
 La ficha publica edificabilidad 0,76 m²/m², ocupación 80 %, altura máxima
 15 m y hasta dos plantas. Aplicados a la superficie **catastral**, resultan
@@ -92,11 +95,9 @@ continua ni demuestra que puedan añadirse 80 plazas.
 | La Montaña y testero viario | 10,69 m | 10,00 m | 0,69 m |
 | Vecino occidental | 15,00 m | 5,00 m | 10,00 m |
 
-La pequeña holgura del frente norte requiere contrastar cartografía,
-alineación oficial y levantamiento antes de fijar una implantación definitiva.
-No hay retranqueos aplicados a divisorias interiores en esta propuesta:
-es una **condición de la futura agrupación**, no un derecho acreditado por
-la mera continuidad de los GML ni por la sola cita del art. 288 RUCyL.
+La holgura de 0,69 m del frente norte se acepta bajo la hipótesis de
+industria grande. No hay retranqueos en las divisorias interiores: es la
+configuración de estudio de la agrupación A.2, no un derecho registral.
 
 ## Circulación y límites operativos
 
@@ -115,22 +116,20 @@ contempla conjuntos euromodulares de hasta 32 m y 72 t bajo sus condiciones
 e itinerarios. Esa posibilidad no acredita el acceso a esta parcela. La
 corona de 12,50/5,30 m del [Reglamento General de Vehículos, anexo IX](https://www.boe.es/buscar/act.php?id=BOE-A-1999-1826)
 es una prueba reglamentaria, no el dimensionado suficiente de este patio.
-Los radios, muelles, playa y desacople son hipótesis por comprobar con los
-vehículos concretos. Quedan pendientes el barrido con tractor, remolques
-y dolly; acceso desde calzada, itinerario autorizado, sobreanchos, atraque,
-desacople y salida; y la interacción con otros camiones. No se garantiza
-entrada/salida simultánea ni ausencia de marcha atrás en la calle.
+Los radios, muelles, playa y desacople dimensionan el vehículo de estudio.
+El barrido con tractor, remolques y dolly, el acceso desde la calzada, el
+itinerario autorizado, el atraque, el desacople y la operación simultánea
+quedan fuera de la elección.
 
 Se dibujan 32 plazas ordinarias de 2,5 × 5 m en dos filas con pasillo de
 6 m, con acceso rodado independiente desde La Montaña. Este acceso y el
 aparcamiento no se solapan con la reserva de camiones. Para alcanzar la
-nave se atraviesa el anillo: se señala un **cruce peatonal cuyo control y
-protección están pendientes**, sin declarar separación peatonal completa.
-El [RD 486/1997, anexo I.A.5](https://www.boe.es/buscar/act.php?id=BOE-A-1997-8669)
+nave se atraviesa el anillo. El cruce peatonal, la dotación legal de plazas
+y su accesibilidad quedan fuera de la elección. El
+[RD 486/1997, anexo I.A.5](https://www.boe.es/buscar/act.php?id=BOE-A-1997-8669)
 exige dimensionar las vías para su uso y mantener separación suficiente
 entre peatones y vehículos; no determina esas dimensiones ni el número de
-plazas. Falta comprobar dotación urbanística, plazas accesibles, itinerario
-accesible, señalización y protección del cruce.
+plazas.
 
 ## Reproducción y archivos
 
@@ -154,6 +153,5 @@ siguen siendo la referencia si se reduce para incluirlo en LaTeX.
 Las pruebas comprueban contención, balance sin duplicados, distancias por
 cálculo independiente, transformación UTM, cota de un triángulo conocido,
 conservación al giro e invasiones de nave, calzada o retranqueos.
-No sustituyen la ratificación urbanística ni las comprobaciones operativas
-pendientes. La memoria y el estudio territorial cerrado no se modifican
-con esta propuesta.
+No sustituyen una licencia ni las comprobaciones que quedan fuera de la
+elección. La variante escalonada es la configuración adoptada del estudio.

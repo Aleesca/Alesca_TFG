@@ -1,6 +1,6 @@
 {
   "espacio_id": "ESP-CYL-01",
-  "estado": "propuesta escalonada para revisión; no adopción de variante ni licencia",
+  "estado": "variante escalonada adoptada para el estudio; no es licencia ni acometida",
   "parcelas": [
     {"id": "M2-10", "rc": "9590310UM7499S", "gml": "data/emplazamiento/geometria/magaz-9590310.gml"},
     {"id": "M2-11", "rc": "9590311UM7499S", "gml": "data/emplazamiento/geometria/magaz-9590311.gml"},
@@ -29,10 +29,10 @@
   "acceso_personal_caja_m": [5, 122, 11, 131],
   "muelles_origen_m": [[141, 20], [141, 33]],
   "limites": [
-    "Nave escalonada, variante no adoptada de la intención de nave íntegramente rectangular.",
-    "Agrupación formal y posibilidad de cruzar divisorias sujetas a ratificación urbanística y comercial.",
-    "Reserva de superficies y radios, sin validar barridos, atraque, desacople, simultaneidad ni acceso desde vial.",
-    "32 plazas ordinarias de estudio; dotación legal, accesibilidad y cruce peatonal por dimensionar.",
-    "No valida estanterías a tres niveles ni distribución útil de los bloques funcionales A."
+    "Nave escalonada adoptada como configuración de estudio de Magaz A.2.",
+    "Agrupación A.2 de estudio, sin retranqueos en las divisorias interiores.",
+    "Fuera de la elección: barrido, atraque, desacople, simultaneidad, conjunto de hasta 32 m e itinerario.",
+    "Fuera de la elección: dotación legal de plazas, accesibilidad y cruce peatonal.",
+    "Fuera de la elección: estanterías a tres niveles y distribución interna de los bloques A."
   ]
 }

@@ -1,18 +1,15 @@
 # Intenciones para la selección del emplazamiento
 
-> [!NOTE] ESTADO: FASE CERRADA Y EJECUTADA (2026-10-18)
-> La fase de selección de emplazamiento descrita en este documento de intenciones ha quedado **completada y formalmente cerrada**.
-> 
-> La evaluación multicriterio y el cribado espacial han concluido con la selección definitiva de **Magaz de Pisuerga (`ESP-CYL-01`)**, adoptando la agrupación de parcelas colindantes en la Calle Quiñones 2, 4 y 6 (`M2-10 + M2-11 + M2-12 = 17.584 m²`, Opción A.2).
-> Los resultados consolidados y reproducibles se encuentran en [`docs/definicion-emplazamiento.md`](definicion-emplazamiento.md), [`specs/SPEC-001-evaluacion-emplazamientos-ahp.md`](../specs/SPEC-001-evaluacion-emplazamientos-ahp.md), [`results/emplazamiento/balance-criterios.json`](../results/emplazamiento/balance-criterios.json) y [`results/emplazamiento/envolvente-planta-preliminar.json`](../results/emplazamiento/envolvente-planta-preliminar.json). Las pautas para el croquis de encaje gráfico en Magaz se recogen en [`docs/intenciones-encaje-magaz.md`](intenciones-encaje-magaz.md). Este documento se conserva congelado exclusivamente como registro de las decisiones iniciales y trazabilidad de enlaces cruzados.
+> [!NOTE] ESTADO: DECISIONES INICIALES; LA ELECCIÓN ESTÁ EN EL CIERRE
+> Este archivo conserva las decisiones con las que se compararon las parcelas. La elección aceptada está en [`intenciones-cierre-emplazamiento.md`](intenciones-cierre-emplazamiento.md).
+>
+> Los resultados están en [`definicion-emplazamiento.md`](definicion-emplazamiento.md), [`SPEC-001`](../specs/SPEC-001-evaluacion-emplazamientos-ahp.md), [`balance-criterios.json`](../results/emplazamiento/balance-criterios.json) y [`envolvente-planta-preliminar.json`](../results/emplazamiento/envolvente-planta-preliminar.json). El croquis sigue en [`intenciones-encaje-magaz.md`](intenciones-encaje-magaz.md).
 
-## Fase actual: definición del emplazamiento (Completada)
+## Decisiones iniciales de definición del emplazamiento
 
-Estamos definiendo el emplazamiento, no redactando la memoria. El trabajo
-actual comprende el predimensionado, la identificación y el contraste de
-inmuebles, las capturas y la comparación que permita justificar la elección.
-Estos materiales son de trabajo; su preparación no valida una redacción de
-la memoria. La integración en `TFG_Memoria/` corresponde a una fase posterior.
+Estas decisiones fijaron el predimensionado, la identificación y el contraste
+de inmuebles, las capturas y la comparación. La elección que resultó de ellas
+está en el cierre. La memoria recoge esa elección; este archivo no la repite.
 
 - Priorizar la selección del emplazamiento sin esperar a completar el diseño
   de fabricación de la planta.
@@ -46,16 +43,16 @@ la memoria. La integración en `TFG_Memoria/` corresponde a una fase posterior.
   piezas. HORSE no condiciona por sí sola el calendario, la demanda o la
   elección: las políticas de la fábrica se definen como hipótesis del caso
   y se comprueba la sensibilidad a la red logística.
-- Mantener pendientes los requisitos críticos sin evidencia suficiente, sin
-  presentar una estimación preliminar como comprobación definitiva de encaje
-  o de capacidad de suministro.
+- No presentar una estimación preliminar como comprobación definitiva de
+  encaje o de capacidad de suministro. Los requisitos ya cerrados están en
+  el archivo de cierre y no se reabren.
 - Alojar todo el almacenamiento dentro del emplazamiento, incluida la
   reserva para las entregas durante la parada de agosto cuando corresponda.
   Esta condición, confirmada por el usuario el 2026-10-16, comprende producto,
   preformas, material en curso, no conformes y retornables. El predimensionado
   no recurrirá a un almacén externo para hacer encajar una alternativa.
-- Identificar y cubrir primero los datos mínimos que faltan para decidir el
-  emplazamiento; evitar ampliar el diseño de fabricación por cada laguna.
+- No ampliar el diseño de fabricación para reabrir la elección ya registrada
+  en el cierre.
 - Desarrollar después el diseño detallado y comprobar que sus necesidades se
   mantienen dentro de las condiciones previstas para la ubicación elegida.
   Revisar la elección si ese desarrollo revela una incompatibilidad relevante.

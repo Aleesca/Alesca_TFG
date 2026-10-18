@@ -2,7 +2,7 @@
   "estado": "propuesta_geometrica_condicionada_no_validacion_operativa",
   "configuracion": {
     "espacio_id": "ESP-CYL-01",
-    "estado": "propuesta escalonada para revisión; no adopción de variante ni licencia",
+    "estado": "variante escalonada adoptada para el estudio; no es licencia ni acometida",
     "parcelas": [
       {
         "id": "M2-10",
@@ -142,11 +142,11 @@
       ]
     ],
     "limites": [
-      "Nave escalonada, variante no adoptada de la intención de nave íntegramente rectangular.",
-      "Agrupación formal y posibilidad de cruzar divisorias sujetas a ratificación urbanística y comercial.",
-      "Reserva de superficies y radios, sin validar barridos, atraque, desacople, simultaneidad ni acceso desde vial.",
-      "32 plazas ordinarias de estudio; dotación legal, accesibilidad y cruce peatonal por dimensionar.",
-      "No valida estanterías a tres niveles ni distribución útil de los bloques funcionales A."
+      "Nave escalonada adoptada como configuración de estudio de Magaz A.2.",
+      "Agrupación A.2 de estudio, sin retranqueos en las divisorias interiores.",
+      "Fuera de la elección: barrido, atraque, desacople, simultaneidad, conjunto de hasta 32 m e itinerario.",
+      "Fuera de la elección: dotación legal de plazas, accesibilidad y cruce peatonal.",
+      "Fuera de la elección: estanterías a tres niveles y distribución interna de los bloques A."
     ]
   },
   "epsg": 25830,
@@ -559,7 +559,7 @@
     "operacion_simultanea_validada": false,
     "agrupacion_formal_y_ordenanza_ratificadas": false,
     "nave_rectangular_completa": false,
-    "variante_escalonada_adoptada_por_usuario": false
+    "variante_escalonada_adoptada_por_usuario": true
   },
   "geometrias": {
     "parcela": {
@@ -27292,8 +27292,8 @@
     }
   },
   "huellas_sha256": {
-    "data/emplazamiento/encaje-magaz.json": "30965b35c652a3fa057ff91dc36991552b07b2af8c660455952e750b0c841c47",
-    "scripts/calcular_encaje_magaz.py": "0a28d249f4a298ad6adbcbbb2bc17c0dc96b527718c86d148814989773effb79",
+    "data/emplazamiento/encaje-magaz.json": "f811aab2bc2a03bc166aaae40ed2d34bba21a962db84f221426cabcd51891d28",
+    "scripts/calcular_encaje_magaz.py": "96ddd4457084692dbbbfcd42ece1cef3930c8ce405eac3a790baa44c7ae188da",
     "results/emplazamiento/almacenamiento-preliminar.json": "9c2bc82bc6a001de02b6e11a2804f237e16444fc1dceaba8ae092b35c16dcb0b",
     "data/emplazamiento/envolvente-planta-preliminar.json": "7eb02fed0bbd21a070dfad2b142ec10a19277aa5336213898fee3c9c0c80d431",
     "data/emplazamiento/fuentes-encaje-magaz.json": "5d9e3d54c40fb2592cf40d6c90d50873c791b65cad2897f7ea65efb68414da39",

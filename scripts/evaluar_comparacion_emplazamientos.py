@@ -124,11 +124,28 @@ def evaluate(criteria, matrix):
     }
 
 
+ELECCION_ACEPTADA = {
+    "espacio_id": "ESP-CYL-01",
+    "configuracion": "variante escalonada de Magaz A.2",
+    "parcelas": ["M2-10", "M2-11", "M2-12"],
+    "veredicto": "aceptado_por_el_usuario",
+    "fecha": "2026-10-18",
+}
+
+
 def main():
-    """Guarda el balance vigente y las huellas que permiten reproducirlo."""
+    """Guarda el balance vigente y la elección aceptada por el usuario."""
     criteria = json.loads((ROOT / CRITERIA).read_text(encoding="utf-8"))
     matrix = json.loads((ROOT / MATRIX).read_text(encoding="utf-8"))
     result = evaluate(criteria, matrix)
+    result["estado"] = "balance_por_intervalos_con_eleccion_aceptada"
+    result["emplazamiento_elegido"] = ELECCION_ACEPTADA
+    result["limite"] = (
+        "La suma ponderada conserva intervalos analíticos y no imputa un punto medio. "
+        "El usuario aceptó el 2026-10-18 la variante escalonada de Magaz A.2. "
+        "Las notas no compensan una incompatibilidad. El intervalo ambiental 0-100 "
+        "permanece en la matriz y no bloquea la elección."
+    )
     result["huellas_sha256"] = {
         path: hashlib.sha256((ROOT / path).read_bytes()).hexdigest()
         for path in [CRITERIA, MATRIX, Path(__file__).relative_to(ROOT).as_posix()]

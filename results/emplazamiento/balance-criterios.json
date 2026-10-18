@@ -1,5 +1,5 @@
 {
-  "estado": "balance_por_intervalos_sin_eleccion_definitiva",
+  "estado": "balance_por_intervalos_con_eleccion_aceptada",
   "criterios": 15,
   "regla": "Cotas de la suma ponderada con los quince pesos intactos; no hay renormalizacion ni punto medio imputado. Los intervalos son posibilidades analiticas, no intervalos de confianza estadisticos.",
   "parcelas": [
@@ -1320,11 +1320,21 @@
       "anchura_media_aportacion_puntos": 0.0
     }
   ],
-  "emplazamiento_elegido": null,
-  "limite": "Una cota inferior alta no es una clasificacion ni una recomendacion. Las rubricas son convenciones propuestas y las fuentes tienen condiciones de vigencia. Un resultado de notas no compensa incompatibilidad fisica o legal. La aptitud y la sensibilidad de las propias escalas requieren contraste antes de elegir.",
+  "emplazamiento_elegido": {
+    "espacio_id": "ESP-CYL-01",
+    "configuracion": "variante escalonada de Magaz A.2",
+    "parcelas": [
+      "M2-10",
+      "M2-11",
+      "M2-12"
+    ],
+    "veredicto": "aceptado_por_el_usuario",
+    "fecha": "2026-10-18"
+  },
+  "limite": "La suma ponderada conserva intervalos analíticos y no imputa un punto medio. El usuario aceptó el 2026-10-18 la variante escalonada de Magaz A.2. Las notas no compensan una incompatibilidad. El intervalo ambiental 0-100 permanece en la matriz y no bloquea la elección.",
   "huellas_sha256": {
     "data/emplazamiento/criterios-usuario.json": "dfe6b762d03553713d1872e7e924f0d5b7d6296b1ea2fbff828fc1dcbe40a917",
     "data/emplazamiento/comparacion-criterios.json": "c44bbf0cd075d89786964e24a1a48999cbdcd4f2e0eb64bec902de7e17f51874",
-    "scripts/evaluar_comparacion_emplazamientos.py": "c8192734b0b7ab7d2efbef3eee9f7b2778b659ff7f9179afc182aff8c7fd4647"
+    "scripts/evaluar_comparacion_emplazamientos.py": "17a119d3bc47847f9b5eca2a97ff5656c877148aea47cd4df0f5a7a5da6cc853"
   }
 }

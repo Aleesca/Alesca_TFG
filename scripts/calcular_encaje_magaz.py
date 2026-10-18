@@ -386,7 +386,7 @@ def calculate(config):
             "operacion_simultanea_validada": False,
             "agrupacion_formal_y_ordenanza_ratificadas": False,
             "nave_rectangular_completa": False,
-            "variante_escalonada_adoptada_por_usuario": False,
+            "variante_escalonada_adoptada_por_usuario": True,
         },
         "geometrias": {
             k: {
@@ -616,18 +616,18 @@ def plot(result, shapes, parcels, fronts, bays, docks):
         ("", False),
         ("CONDICIONES DEL ESTUDIO", True),
         ("10 m a ambos viales / 5 m a vecino.", False),
-        ("Ficha ICECYL: industria grande;", False),
-        ("categoría y ordenanza por ratificar.", False),
+        ("Ficha ICECYL: industria grande.", False),
+        ("Sin retranqueo en divisorias interiores.", False),
         ("Calzada 4,5 m / curvas R ext. 14,5 m*.", False),
         ("Antiguos linderos: línea discontinua.", False),
-        ("Agrupación y continuidad edificatoria", False),
-        ("sujetas a tramitación y autorización.", False),
+        ("Agrupación A.2 adoptada para el estudio.", False),
+        ("Holgura norte 0,69 m aceptada.", False),
         ("", False),
-        ("* DIMENSIONES DE PROPUESTA", True),
-        ("Sin barrido de vehículos EMS/dúo.", False),
-        ("Sin validar atraque ni simultaneidad.", False),
-        ("Plazas, accesibilidad y cruce peatonal", False),
-        ("pendientes del diseño de seguridad.", False),
+        ("* FUERA DE LA ELECCIÓN", True),
+        ("Conjunto de hasta 32 m e itinerario.", False),
+        ("Barrido, atraque y simultaneidad.", False),
+        ("Cruce peatonal y dotación de plazas.", False),
+        ("Acometida, licencia y proyecto.", False),
     ]
     for i, (text, bold) in enumerate(lines):
         panel.text(
