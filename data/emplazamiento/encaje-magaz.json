@@ -1,0 +1,38 @@
+{
+  "espacio_id": "ESP-CYL-01",
+  "estado": "propuesta escalonada para revisión; no adopción de variante ni licencia",
+  "parcelas": [
+    {"id": "M2-10", "rc": "9590310UM7499S", "gml": "data/emplazamiento/geometria/magaz-9590310.gml"},
+    {"id": "M2-11", "rc": "9590311UM7499S", "gml": "data/emplazamiento/geometria/magaz-9590311.gml"},
+    {"id": "M2-12", "rc": "9590312UM7499S", "gml": "data/emplazamiento/geometria/magaz-m212.gml"}
+  ],
+  "eje_x_utm": [[379585.26, 4649028.82], [379621.21, 4649046.35]],
+  "retranqueos_m": {"Quinones": 10, "La_Montana_y_testero": 10, "vecino_oeste": 5},
+  "edificabilidad": 0.76,
+  "ocupacion": 0.8,
+  "fuente_almacen": "results/emplazamiento/almacenamiento-preliminar.json",
+  "fuente_envolvente": "data/emplazamiento/envolvente-planta-preliminar.json",
+  "fuentes": "data/emplazamiento/fuentes-encaje-magaz.json",
+  "funciones_adicionales_m2": [2640, 4290],
+  "nave_vertices_locales_m": [[15, 12], [140, 12], [140, 46], [90, 46], [90, 86], [75, 86], [75, 96], [15, 96]],
+  "almacen_origen_local_m": [15, 12],
+  "banda_exterior_m": 7.5,
+  "ancho_circuito_m": 4.5,
+  "radio_exterior_estudio_m": 14.5,
+  "reserva_patio_caja_m": [140, 0.5, 204, 60],
+  "drop_caja_m": [90, 0.5, 130, 4.5],
+  "espera_caja_m": [165, 0.5, 193, 4.5],
+  "acceso_camiones_caja_m": [152, -0.01, 160, 18],
+  "retorno_centro_m": [168, 20],
+  "playa_muelles_caja_m": [140, 12, 163, 44],
+  "aparcamiento_caja_m": [5, 106, 45, 122],
+  "acceso_personal_caja_m": [5, 122, 11, 131],
+  "muelles_origen_m": [[141, 20], [141, 33]],
+  "limites": [
+    "Nave escalonada, variante no adoptada de la intención de nave íntegramente rectangular.",
+    "Agrupación formal y posibilidad de cruzar divisorias sujetas a ratificación urbanística y comercial.",
+    "Reserva de superficies y radios, sin validar barridos, atraque, desacople, simultaneidad ni acceso desde vial.",
+    "32 plazas ordinarias de estudio; dotación legal, accesibilidad y cruce peatonal por dimensionar.",
+    "No valida estanterías a tres niveles ni distribución útil de los bloques funcionales A."
+  ]
+}
