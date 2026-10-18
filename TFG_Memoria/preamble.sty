@@ -94,12 +94,12 @@
 \titlespacing{\section}{0pt}{0pt}{12pt}	% Linea debajo
 \titlespacing{\subsection}{0pt}{18pt}{12pt}
 
-% Pies de imagen y tabla
+% Figuras: leyenda debajo. Tablas: título y explicación encima.
 \usepackage{caption}
 \usepackage{subcaption} % Para subfiguras
 \DeclareCaptionFont{fuenteimg}{\normalfont\fontsize{12pt}{12pt}\selectfont}	% Define fuente pie a 12 pt
 \captionsetup[figure]{font=fuenteimg,labelsep=period} %La pone
-\captionsetup[table]{font=fuenteimg,labelsep=period}
+\captionsetup[table]{font=fuenteimg,labelsep=period,position=top,skip=8pt}
 \captionsetup[subfigure]{font=fuenteimg,labelsep=period,justification=centering} % Alinea captions de subfiguras centrados
 
 % Encabezado y pie

@@ -102,10 +102,16 @@ acordados. Los criterios y ejemplos de aplicación se desarrollan en la
 
 ## Voz gramatical y persona de la memoria
 
+El cuerpo técnico de la memoria se redactará de forma impersonal, preferentemente
+mediante pasiva refleja: «se asignan los pesos», «se adopta la configuración» o
+«se comprueba el encaje». Las decisiones metodológicas se expresarán como
+operaciones del estudio, sin recurrir a la primera persona ni atribuirlas a
+«el autor». Este criterio se aplica también a los rótulos de figuras y tablas.
+
 La integración de las directrices, solicitada por el autor el 2026-10-02,
 incorpora el siguiente bloque literal al registro editorial propietario.
 
-### **Voz gramatical y persona**
+### Rasgos descriptivos del corpus de referencia
 
 La voz no es uniforme; oscila de forma deliberada según la sección del trabajo y el autor:
 
@@ -114,10 +120,9 @@ La voz no es uniforme; oscila de forma deliberada según la sección del trabajo
 * **Primera persona del singular (\~5%):** Rara en el cuerpo técnico estándar, pero irrumpe con fuerza en declaraciones metodológicas específicas, introducciones personales, justificaciones de interés vocacional o memorias de uso de herramientas (*"elevas mi interés"*, *"puedo redefinir"*, *"declaro de forma explícita"*, *"tomé la decisión"*).
 
 Los porcentajes del bloque anterior describen el corpus de referencia; no son
-cuotas que deba alcanzar la memoria. Elegir la persona según la función del
-apartado y mantener su coherencia. La preferencia por verbos directos no obliga
-a sustituir toda construcción impersonal ni a introducir una primera persona
-que el contexto no necesita.
+cuotas ni instrucciones para combinar personas en la memoria. El bloque conserva
+su carácter descriptivo y no modifica el criterio de redacción impersonal del
+cuerpo técnico.
 
 ### Destinos de las directrices integradas
 
@@ -238,22 +243,27 @@ párrafos densos y se actualizan los criterios editoriales, la skill y la guía.
 
 Convención acordada el 2026-10-02.
 El 2026-10-03 el autor pide simplificar el código LaTeX: la atribución se
-escribe directamente en el pie con texto y `\cite`, sin comandos propios
+escribe directamente en la leyenda con texto y `\cite`, sin comandos propios
 para componerla. La gestión de las fuentes permanece en `refs.bib` y en los
 registros editoriales.
 
-La atribución sigue al título en el mismo pie. El comentario es opcional,
-aparece tras punto y coma y la frase termina en punto:
+En las tablas, el título y cualquier explicación se colocan encima del
+cuerpo. En las figuras, la leyenda se coloca debajo. La atribución es siempre
+la última oración de esa leyenda y solo admite las siguientes formas:
 
 | Procedencia | Texto LaTeX sin comentario |
 |---|---|
 | Recurso elaborado íntegramente para la memoria, sin fuente externa. | `Fuente: Elaboración propia.` |
-| Gráfico o síntesis propios basados en información externa. | `Fuente: Elaboración propia a partir de~\cite{claves}.` |
+| Gráfico o síntesis propios basados en información externa. Las citas se sitúan en la explicación anterior. | `Fuente: Elaboración propia.` |
 | Imagen o diagrama de otra fuente, también si se modifica o se anota. | `Fuente: Adaptado de~\cite{claves}.` |
 
 Las claves se separan con comas en una única llamada a `\cite`; la configuración IEEE
 mantiene cada referencia en su propio corchete, sin intervalos ni numeración
-manual. Ejemplo: `Fuente: Adaptado de~\cite{clave}; anotaciones de elaboración propia.`
+manual. Las aclaraciones contextuales, anotaciones, créditos y licencias se
+sitúan antes de la fuente; la atribución es siempre el cierre definitivo del
+texto. No se añade «a partir de», «con» ni otra explicación después de
+«Elaboración propia». En una adaptación, solo se añaden las citas tras
+«Adaptado de». Ejemplo: `Anotaciones de elaboración propia. Fuente: Adaptado de~\cite{clave}.`
 El comentario conserva los créditos por panel, las transformaciones, la
 licencia enlazada o los límites que requiera el recurso. La atribución no
 modifica las condiciones de reutilización de la fuente; para las figuras
@@ -261,9 +271,10 @@ existentes se conservan las documentadas en sus fichas.
 
 Los índices usan el título breve de `\caption[título breve]{...}`, sin la
 atribución. Las nueve figuras del estado del arte emplean adaptación en
-FIG-001–FIG-003, FIG-007 y FIG-009, y elaboración propia a partir de fuentes
-en FIG-004–FIG-006 y FIG-008. La tabla `tab:cadena-motorizacion` usa esta
-última fórmula con sus siete fuentes en el pie y conserva las citas por fila.
+FIG-001–FIG-003, FIG-007 y FIG-009. FIG-004–FIG-006 y FIG-008 cierran con
+«Fuente: Elaboración propia.» y citan sus bases en la explicación anterior.
+La tabla `tab:cadena-motorizacion` sigue esta última fórmula, con sus siete
+fuentes antes de la atribución y las citas por fila.
 Este criterio se aplica también a futuros recursos.
 
 ## Flujo ligero para nuevas figuras
