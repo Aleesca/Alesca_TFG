@@ -1,0 +1,2327 @@
+{
+  "estado": "sensibilidad_de_pesos_con_eleccion_aceptada",
+  "emplazamiento_elegido": {
+    "espacio_id": "ESP-CYL-01",
+    "configuracion": "variante escalonada de Magaz A.2",
+    "parcelas": [
+      "M2-10",
+      "M2-11",
+      "M2-12"
+    ],
+    "veredicto": "aceptado_por_el_usuario",
+    "fecha": "2026-10-18"
+  },
+  "veredictos": {
+    "propuesta": {
+      "configuracion": "variante escalonada de Magaz A.2",
+      "espacio_id": "ESP-CYL-01",
+      "parcelas": [
+        "M2-10",
+        "M2-11",
+        "M2-12"
+      ],
+      "veredictos": {
+        "A-01": "cumplimiento",
+        "A-02": "cumplimiento",
+        "A-03": "cumplimiento",
+        "A-04": "cumplimiento",
+        "A-05": "cumplimiento",
+        "A-06": "cumplimiento",
+        "A-07": "cumplimiento"
+      }
+    },
+    "parcelas_comparadas": [
+      {
+        "espacio_id": "ESP-CYL-01",
+        "uso_publicado": "Industrial; M2-12 está en la manzana 2, indicada para empresas que precisen superficies extensivas",
+        "A-01": "cumplimiento",
+        "A-03": "cumplimiento",
+        "A-04": "cumplimiento",
+        "A-05": "cumplimiento",
+        "A-07": "cumplimiento"
+      },
+      {
+        "espacio_id": "ESP-CYL-02",
+        "uso_publicado": "Industria de densidad media",
+        "A-01": "cumplimiento",
+        "A-03": "cumplimiento",
+        "A-04": "cumplimiento",
+        "A-05": "cumplimiento",
+        "A-07": "cumplimiento"
+      },
+      {
+        "espacio_id": "ESP-ARA-01",
+        "uso_publicado": "Logístico-industrial (LI)",
+        "A-01": "cumplimiento",
+        "A-03": "cumplimiento",
+        "A-04": "cumplimiento",
+        "A-05": "cumplimiento",
+        "A-07": "cumplimiento"
+      },
+      {
+        "espacio_id": "ESP-ARA-03",
+        "uso_publicado": "Logístico/industrial",
+        "A-01": "cumplimiento",
+        "A-03": "cumplimiento",
+        "A-04": "cumplimiento",
+        "A-05": "cumplimiento",
+        "A-07": "cumplimiento"
+      },
+      {
+        "espacio_id": "ESP-GAL-01",
+        "uso_publicado": "Parcela de la zona logística empresarial PLISAN; uso y categoría urbanística exactos de LE-3.6 requieren cotejo con el anexo de parcela del procedimiento",
+        "A-01": "cumplimiento",
+        "A-03": "cumplimiento",
+        "A-04": "cumplimiento",
+        "A-05": "cumplimiento",
+        "A-07": "cumplimiento"
+      },
+      {
+        "espacio_id": "ESP-GAL-03",
+        "uso_publicado": "Uso predominante comercial-industrial; las ordenanzas incluyen actividades industriales, transformación, almacenaje y distribución sujetas a autorización y condicionantes ambientales según categoría.",
+        "A-01": "cumplimiento",
+        "A-03": "cumplimiento",
+        "A-04": "cumplimiento",
+        "A-05": "cumplimiento",
+        "A-07": "cumplimiento"
+      }
+    ],
+    "configuraciones_incompatibles": [
+      {
+        "configuracion": "nave rectangular de Magaz A.2",
+        "espacio_id": "ESP-CYL-01",
+        "requisito": "A-02",
+        "veredicto": "incompatibilidad",
+        "cota_superior_giro_libre_m2": 6799.94777344235,
+        "nave_minima_requerida_m2": 7451.0599999999995
+      },
+      {
+        "configuracion": "Ircio 14.14, lote individual",
+        "espacio_id": "ESP-CYL-02",
+        "requisito": "A-02",
+        "veredicto": "incompatibilidad"
+      },
+      {
+        "configuracion": "PLISAN LE-3.6, lote individual",
+        "espacio_id": "ESP-GAL-01",
+        "requisito": "A-02",
+        "veredicto": "incompatibilidad"
+      }
+    ],
+    "sin_ensayo_geometrico_de_A-02": [
+      "ESP-ARA-01",
+      "ESP-ARA-03",
+      "ESP-GAL-03"
+    ]
+  },
+  "sensibilidad": {
+    "regla": "Cada peso directo se multiplica por 0,8, 0,9, 1,1 o 1,2 y el resto se reescala con (1 - peso nuevo) / (1 - peso anterior). La propuesta sigue siendo la mayor cota inferior del escenario base.",
+    "escenario_base": {
+      "cotas": {
+        "ESP-CYL-01": [
+          75.80040000000001,
+          81.6745
+        ],
+        "ESP-CYL-02": [
+          58.96171250000001,
+          69.7509375
+        ],
+        "ESP-ARA-01": [
+          61.801812500000004,
+          74.48368750000002
+        ],
+        "ESP-ARA-03": [
+          69.47737500000001,
+          72.51162500000001
+        ],
+        "ESP-GAL-01": [
+          67.778625,
+          73.72537500000001
+        ],
+        "ESP-GAL-03": [
+          69.234875,
+          73.72537500000001
+        ]
+      },
+      "maxima_cota_inferior": [
+        "ESP-CYL-01"
+      ],
+      "cota_inferior_supera_las_demas_superiores": true
+    },
+    "casos": [
+      {
+        "criterio": "Demanda local",
+        "variacion": -0.2,
+        "peso_perturbado": 0.077672,
+        "cotas": {
+          "ESP-CYL-01": [
+            76.89291438925252,
+            82.89334289796325
+          ],
+          "ESP-CYL-02": [
+            60.229744234419826,
+            71.25100251686216
+          ],
+          "ESP-ARA-01": [
+            63.130923480191825,
+            76.08553513030093
+          ],
+          "ESP-ARA-03": [
+            70.9715567764229,
+            74.07106141586648
+          ],
+          "ESP-GAL-01": [
+            69.23627342592286,
+            75.31091434694488
+          ],
+          "ESP-GAL-03": [
+            70.72384156671208,
+            75.31091434694488
+          ]
+        },
+        "maxima_cota_inferior": [
+          "ESP-CYL-01"
+        ],
+        "misma_lider_que_el_escenario_base": true,
+        "cota_inferior_supera_las_demas_superiores": true
+      },
+      {
+        "criterio": "Demanda local",
+        "variacion": -0.1,
+        "peso_perturbado": 0.087381,
+        "cotas": {
+          "ESP-CYL-01": [
+            76.34665719462626,
+            82.28392144898163
+          ],
+          "ESP-CYL-02": [
+            59.59572836720991,
+            70.50097000843107
+          ],
+          "ESP-ARA-01": [
+            62.466367990095904,
+            75.28461131515046
+          ],
+          "ESP-ARA-03": [
+            70.22446588821144,
+            73.29134320793324
+          ],
+          "ESP-GAL-01": [
+            68.50744921296143,
+            74.51814467347243
+          ],
+          "ESP-GAL-03": [
+            69.97935828335604,
+            74.51814467347243
+          ]
+        },
+        "maxima_cota_inferior": [
+          "ESP-CYL-01"
+        ],
+        "misma_lider_que_el_escenario_base": true,
+        "cota_inferior_supera_las_demas_superiores": true
+      },
+      {
+        "criterio": "Demanda local",
+        "variacion": 0.1,
+        "peso_perturbado": 0.106799,
+        "cotas": {
+          "ESP-CYL-01": [
+            75.25414280537375,
+            81.06507855101839
+          ],
+          "ESP-CYL-02": [
+            58.3276966327901,
+            69.00090499156894
+          ],
+          "ESP-ARA-01": [
+            61.13725700990409,
+            73.68276368484955
+          ],
+          "ESP-ARA-03": [
+            68.73028411178855,
+            71.73190679206677
+          ],
+          "ESP-GAL-01": [
+            67.04980078703858,
+            72.93260532652756
+          ],
+          "ESP-GAL-03": [
+            68.49039171664397,
+            72.93260532652756
+          ]
+        },
+        "maxima_cota_inferior": [
+          "ESP-CYL-01"
+        ],
+        "misma_lider_que_el_escenario_base": true,
+        "cota_inferior_supera_las_demas_superiores": true
+      },
+      {
+        "criterio": "Demanda local",
+        "variacion": 0.2,
+        "peso_perturbado": 0.11650799999999999,
+        "cotas": {
+          "ESP-CYL-01": [
+            74.70788561074745,
+            80.45565710203675
+          ],
+          "ESP-CYL-02": [
+            57.693680765580176,
+            68.25087248313784
+          ],
+          "ESP-ARA-01": [
+            60.47270151980818,
+            72.88183986969906
+          ],
+          "ESP-ARA-03": [
+            67.98319322357709,
+            70.95218858413351
+          ],
+          "ESP-GAL-01": [
+            66.32097657407715,
+            72.1398356530551
+          ],
+          "ESP-GAL-03": [
+            67.74590843328792,
+            72.1398356530551
+          ]
+        },
+        "maxima_cota_inferior": [
+          "ESP-CYL-01"
+        ],
+        "misma_lider_que_el_escenario_base": true,
+        "cota_inferior_supera_las_demas_superiores": true
+      },
+      {
+        "criterio": "Precio Suelo",
+        "variacion": -0.2,
+        "peso_perturbado": 0.062136000000000004,
+        "cotas": {
+          "ESP-CYL-01": [
+            75.39282723710602,
+            81.36585958171152
+          ],
+          "ESP-CYL-02": [
+            58.69159360760248,
+            69.6625321170297
+          ],
+          "ESP-ARA-01": [
+            61.579526935587054,
+            74.47499169874123
+          ],
+          "ESP-ARA-03": [
+            69.80541544458056,
+            72.89076867173354
+          ],
+          "ESP-GAL-01": [
+            68.07805487949,
+            74.12496080470115
+          ],
+          "ESP-GAL-03": [
+            69.55883122851908,
+            74.12496080470113
+          ]
+        },
+        "maxima_cota_inferior": [
+          "ESP-CYL-01"
+        ],
+        "misma_lider_que_el_escenario_base": true,
+        "cota_inferior_supera_las_demas_superiores": true
+      },
+      {
+        "criterio": "Precio Suelo",
+        "variacion": -0.1,
+        "peso_perturbado": 0.069903,
+        "cotas": {
+          "ESP-CYL-01": [
+            75.59661361855302,
+            81.52017979085576
+          ],
+          "ESP-CYL-02": [
+            58.82665305380125,
+            69.70673480851485
+          ],
+          "ESP-ARA-01": [
+            61.69066971779354,
+            74.47933959937063
+          ],
+          "ESP-ARA-03": [
+            69.6413952222903,
+            72.70119683586678
+          ],
+          "ESP-GAL-01": [
+            67.928339939745,
+            73.9251679023506
+          ],
+          "ESP-GAL-03": [
+            69.39685311425954,
+            73.92516790235058
+          ]
+        },
+        "maxima_cota_inferior": [
+          "ESP-CYL-01"
+        ],
+        "misma_lider_que_el_escenario_base": true,
+        "cota_inferior_supera_las_demas_superiores": true
+      },
+      {
+        "criterio": "Precio Suelo",
+        "variacion": 0.1,
+        "peso_perturbado": 0.08543700000000001,
+        "cotas": {
+          "ESP-CYL-01": [
+            76.004186381447,
+            81.82882020914424
+          ],
+          "ESP-CYL-02": [
+            59.096771946198764,
+            69.79514019148517
+          ],
+          "ESP-ARA-01": [
+            61.91295528220649,
+            74.48803540062939
+          ],
+          "ESP-ARA-03": [
+            69.31335477770972,
+            72.32205316413324
+          ],
+          "ESP-GAL-01": [
+            67.62891006025501,
+            73.52558209764945
+          ],
+          "ESP-GAL-03": [
+            69.07289688574048,
+            73.52558209764943
+          ]
+        },
+        "maxima_cota_inferior": [
+          "ESP-CYL-01"
+        ],
+        "misma_lider_que_el_escenario_base": true,
+        "cota_inferior_supera_las_demas_superiores": true
+      },
+      {
+        "criterio": "Precio Suelo",
+        "variacion": 0.2,
+        "peso_perturbado": 0.093204,
+        "cotas": {
+          "ESP-CYL-01": [
+            76.20797276289397,
+            81.98314041828846
+          ],
+          "ESP-CYL-02": [
+            59.23183139239752,
+            69.8393428829703
+          ],
+          "ESP-ARA-01": [
+            62.024098064412954,
+            74.49238330125877
+          ],
+          "ESP-ARA-03": [
+            69.14933455541943,
+            72.13248132826646
+          ],
+          "ESP-GAL-01": [
+            67.47919512051001,
+            73.32578919529885
+          ],
+          "ESP-GAL-03": [
+            68.91091877148092,
+            73.32578919529885
+          ]
+        },
+        "maxima_cota_inferior": [
+          "ESP-CYL-01"
+        ],
+        "misma_lider_que_el_escenario_base": true,
+        "cota_inferior_supera_las_demas_superiores": true
+      },
+      {
+        "criterio": "Acceso a distribuidores",
+        "variacion": -0.2,
+        "peso_perturbado": 0.06990400000000001,
+        "cotas": {
+          "ESP-CYL-01": [
+            75.71998075694155,
+            81.32358018890666
+          ],
+          "ESP-CYL-02": [
+            58.55884480879227,
+            69.17169025991105
+          ],
+          "ESP-ARA-01": [
+            61.07034537814205,
+            73.9950689323048
+          ],
+          "ESP-ARA-03": [
+            68.89288923977121,
+            71.98524288970218
+          ],
+          "ESP-GAL-01": [
+            67.16160942999278,
+            73.2222353071377
+          ],
+          "ESP-GAL-03": [
+            68.64574554359974,
+            73.2222353071377
+          ]
+        },
+        "maxima_cota_inferior": [
+          "ESP-CYL-01"
+        ],
+        "misma_lider_que_el_escenario_base": true,
+        "cota_inferior_supera_las_demas_superiores": true
+      },
+      {
+        "criterio": "Acceso a distribuidores",
+        "variacion": -0.1,
+        "peso_perturbado": 0.078642,
+        "cotas": {
+          "ESP-CYL-01": [
+            75.7601903784708,
+            81.49904009445335
+          ],
+          "ESP-CYL-02": [
+            58.760278654396146,
+            69.46131387995553
+          ],
+          "ESP-ARA-01": [
+            61.43607893907103,
+            74.23937821615242
+          ],
+          "ESP-ARA-03": [
+            69.18513211988561,
+            72.2484339448511
+          ],
+          "ESP-GAL-01": [
+            67.47011721499639,
+            73.47380515356886
+          ],
+          "ESP-GAL-03": [
+            68.94031027179989,
+            73.47380515356886
+          ]
+        },
+        "maxima_cota_inferior": [
+          "ESP-CYL-01"
+        ],
+        "misma_lider_que_el_escenario_base": true,
+        "cota_inferior_supera_las_demas_superiores": true
+      },
+      {
+        "criterio": "Acceso a distribuidores",
+        "variacion": 0.1,
+        "peso_perturbado": 0.09611800000000001,
+        "cotas": {
+          "ESP-CYL-01": [
+            75.84060962152924,
+            81.84995990554668
+          ],
+          "ESP-CYL-02": [
+            59.163146345603884,
+            70.04056112004449
+          ],
+          "ESP-ARA-01": [
+            62.167546060928984,
+            74.72799678384763
+          ],
+          "ESP-ARA-03": [
+            69.76961788011442,
+            72.77481605514893
+          ],
+          "ESP-GAL-01": [
+            68.08713278500363,
+            73.97694484643117
+          ],
+          "ESP-GAL-03": [
+            69.52943972820013,
+            73.97694484643117
+          ]
+        },
+        "maxima_cota_inferior": [
+          "ESP-CYL-01"
+        ],
+        "misma_lider_que_el_escenario_base": true,
+        "cota_inferior_supera_las_demas_superiores": true
+      },
+      {
+        "criterio": "Acceso a distribuidores",
+        "variacion": 0.2,
+        "peso_perturbado": 0.10485599999999999,
+        "cotas": {
+          "ESP-CYL-01": [
+            75.88081924305845,
+            82.02541981109334
+          ],
+          "ESP-CYL-02": [
+            59.364580191207736,
+            70.33018474008898
+          ],
+          "ESP-ARA-01": [
+            62.53327962185794,
+            74.97230606769521
+          ],
+          "ESP-ARA-03": [
+            70.0618607602288,
+            73.03800711029783
+          ],
+          "ESP-GAL-01": [
+            68.39564057000723,
+            74.2285146928623
+          ],
+          "ESP-GAL-03": [
+            69.82400445640026,
+            74.22851469286232
+          ]
+        },
+        "maxima_cota_inferior": [
+          "ESP-CYL-01"
+        ],
+        "misma_lider_que_el_escenario_base": true,
+        "cota_inferior_supera_las_demas_superiores": true
+      },
+      {
+        "criterio": "Restricciones medioambientales",
+        "variacion": -0.2,
+        "peso_perturbado": 0.015536000000000001,
+        "cotas": {
+          "ESP-CYL-01": [
+            76.10063940280241,
+            81.60191414061065
+          ],
+          "ESP-CYL-02": [
+            59.19525519039751,
+            69.63112335046604
+          ],
+          "ESP-ARA-01": [
+            62.04660460237818,
+            74.38261939974299
+          ],
+          "ESP-ARA-03": [
+            69.75256939974301,
+            72.40274571580085
+          ],
+          "ESP-GAL-01": [
+            68.0470907850456,
+            73.62130328377083
+          ],
+          "ESP-GAL-03": [
+            69.50910887637929,
+            73.62130328377083
+          ]
+        },
+        "maxima_cota_inferior": [
+          "ESP-CYL-01"
+        ],
+        "misma_lider_que_el_escenario_base": true,
+        "cota_inferior_supera_las_demas_superiores": true
+      },
+      {
+        "criterio": "Restricciones medioambientales",
+        "variacion": -0.1,
+        "peso_perturbado": 0.017478,
+        "cotas": {
+          "ESP-CYL-01": [
+            75.95051970140122,
+            81.63820707030533
+          ],
+          "ESP-CYL-02": [
+            59.07848384519877,
+            69.69103042523304
+          ],
+          "ESP-ARA-01": [
+            61.9242085511891,
+            74.43315344987153
+          ],
+          "ESP-ARA-03": [
+            69.61497219987152,
+            72.45718535790044
+          ],
+          "ESP-GAL-01": [
+            67.91285789252281,
+            73.67333914188544
+          ],
+          "ESP-GAL-03": [
+            69.37199193818967,
+            73.67333914188544
+          ]
+        },
+        "maxima_cota_inferior": [
+          "ESP-CYL-01"
+        ],
+        "misma_lider_que_el_escenario_base": true,
+        "cota_inferior_supera_las_demas_superiores": true
+      },
+      {
+        "criterio": "Restricciones medioambientales",
+        "variacion": 0.1,
+        "peso_perturbado": 0.021362000000000003,
+        "cotas": {
+          "ESP-CYL-01": [
+            75.6502802985988,
+            81.71079292969466
+          ],
+          "ESP-CYL-02": [
+            58.84494115480125,
+            69.81084457476699
+          ],
+          "ESP-ARA-01": [
+            61.679416448810926,
+            74.5342215501285
+          ],
+          "ESP-ARA-03": [
+            69.33977780012849,
+            72.56606464209958
+          ],
+          "ESP-GAL-01": [
+            67.64439210747722,
+            73.7774108581146
+          ],
+          "ESP-GAL-03": [
+            69.09775806181037,
+            73.77741085811459
+          ]
+        },
+        "maxima_cota_inferior": [
+          "ESP-CYL-01"
+        ],
+        "misma_lider_que_el_escenario_base": true,
+        "cota_inferior_supera_las_demas_superiores": true
+      },
+      {
+        "criterio": "Restricciones medioambientales",
+        "variacion": 0.2,
+        "peso_perturbado": 0.023304,
+        "cotas": {
+          "ESP-CYL-01": [
+            75.50016059719758,
+            81.74708585938933
+          ],
+          "ESP-CYL-02": [
+            58.728169809602484,
+            69.87075164953396
+          ],
+          "ESP-ARA-01": [
+            61.55702039762183,
+            74.58475560025698
+          ],
+          "ESP-ARA-03": [
+            69.202180600257,
+            72.62050428419914
+          ],
+          "ESP-GAL-01": [
+            67.51015921495441,
+            73.82944671622917
+          ],
+          "ESP-GAL-03": [
+            68.96064112362072,
+            73.82944671622917
+          ]
+        },
+        "maxima_cota_inferior": [
+          "ESP-CYL-01"
+        ],
+        "misma_lider_que_el_escenario_base": true,
+        "cota_inferior_supera_las_demas_superiores": true
+      },
+      {
+        "criterio": "Integración Logística",
+        "variacion": -0.2,
+        "peso_perturbado": 0.06990400000000001,
+        "cotas": {
+          "ESP-CYL-01": [
+            76.05509285178935,
+            81.5629459709408
+          ],
+          "ESP-CYL-02": [
+            59.073481240165684,
+            69.94962905152201
+          ],
+          "ESP-ARA-01": [
+            62.68606440687252,
+            75.4911050700182
+          ],
+          "ESP-ARA-03": [
+            70.209401040959,
+            73.06238890885582
+          ],
+          "ESP-GAL-01": [
+            68.47812123118057,
+            74.29938132629135
+          ],
+          "ESP-GAL-03": [
+            69.96225734478755,
+            74.29938132629135
+          ]
+        },
+        "maxima_cota_inferior": [
+          "ESP-CYL-01"
+        ],
+        "misma_lider_que_el_escenario_base": true,
+        "cota_inferior_supera_las_demas_superiores": true
+      },
+      {
+        "criterio": "Integración Logística",
+        "variacion": -0.1,
+        "peso_perturbado": 0.078642,
+        "cotas": {
+          "ESP-CYL-01": [
+            75.9277464258947,
+            81.61872298547041
+          ],
+          "ESP-CYL-02": [
+            59.017596870082855,
+            69.850283275761
+          ],
+          "ESP-ARA-01": [
+            62.243938453436265,
+            74.98739628500911
+          ],
+          "ESP-ARA-03": [
+            69.84338802047951,
+            72.78700695442792
+          ],
+          "ESP-GAL-01": [
+            68.12837311559029,
+            74.01237816314568
+          ],
+          "ESP-GAL-03": [
+            69.59856617239377,
+            74.01237816314568
+          ]
+        },
+        "maxima_cota_inferior": [
+          "ESP-CYL-01"
+        ],
+        "misma_lider_que_el_escenario_base": true,
+        "cota_inferior_supera_las_demas_superiores": true
+      },
+      {
+        "criterio": "Integración Logística",
+        "variacion": 0.1,
+        "peso_perturbado": 0.09611800000000001,
+        "cotas": {
+          "ESP-CYL-01": [
+            75.67305357410535,
+            81.7302770145296
+          ],
+          "ESP-CYL-02": [
+            58.905828129917175,
+            69.65159172423901
+          ],
+          "ESP-ARA-01": [
+            61.35968654656375,
+            73.97997871499092
+          ],
+          "ESP-ARA-03": [
+            69.11136197952051,
+            72.23624304557211
+          ],
+          "ESP-GAL-01": [
+            67.42887688440973,
+            73.43837183685434
+          ],
+          "ESP-GAL-03": [
+            68.87118382760625,
+            73.43837183685434
+          ]
+        },
+        "maxima_cota_inferior": [
+          "ESP-CYL-01"
+        ],
+        "misma_lider_que_el_escenario_base": true,
+        "cota_inferior_supera_las_demas_superiores": true
+      },
+      {
+        "criterio": "Integración Logística",
+        "variacion": 0.2,
+        "peso_perturbado": 0.10485599999999999,
+        "cotas": {
+          "ESP-CYL-01": [
+            75.54570714821065,
+            81.7860540290592
+          ],
+          "ESP-CYL-02": [
+            58.84994375983432,
+            69.55224594847802
+          ],
+          "ESP-ARA-01": [
+            60.917560593127476,
+            73.47626992998181
+          ],
+          "ESP-ARA-03": [
+            68.74534895904101,
+            71.96086109114418
+          ],
+          "ESP-GAL-01": [
+            67.07912876881944,
+            73.15136867370867
+          ],
+          "ESP-GAL-03": [
+            68.50749265521247,
+            73.15136867370867
+          ]
+        },
+        "maxima_cota_inferior": [
+          "ESP-CYL-01"
+        ],
+        "misma_lider_que_el_escenario_base": true,
+        "cota_inferior_supera_las_demas_superiores": true
+      },
+      {
+        "criterio": "Carga impositiva",
+        "variacion": -0.2,
+        "peso_perturbado": 0.077672,
+        "cotas": {
+          "ESP-CYL-01": [
+            75.81761341794864,
+            81.81804192665936
+          ],
+          "ESP-CYL-02": [
+            60.229744234419826,
+            70.17570154555825
+          ],
+          "ESP-ARA-01": [
+            61.51797202323599,
+            74.47258367334507
+          ],
+          "ESP-ARA-03": [
+            69.35860531946706,
+            72.45810995891064
+          ],
+          "ESP-GAL-01": [
+            67.62332196896702,
+            73.69796288998904
+          ],
+          "ESP-GAL-03": [
+            69.11089010975624,
+            73.69796288998904
+          ]
+        },
+        "maxima_cota_inferior": [
+          "ESP-CYL-01"
+        ],
+        "misma_lider_que_el_escenario_base": true,
+        "cota_inferior_supera_las_demas_superiores": true
+      },
+      {
+        "criterio": "Carga impositiva",
+        "variacion": -0.1,
+        "peso_perturbado": 0.087381,
+        "cotas": {
+          "ESP-CYL-01": [
+            75.80900670897432,
+            81.74627096332968
+          ],
+          "ESP-CYL-02": [
+            59.59572836720991,
+            69.96331952277912
+          ],
+          "ESP-ARA-01": [
+            61.65989226161798,
+            74.47813558667254
+          ],
+          "ESP-ARA-03": [
+            69.41799015973353,
+            72.48486747945532
+          ],
+          "ESP-GAL-01": [
+            67.70097348448351,
+            73.71166894499451
+          ],
+          "ESP-GAL-03": [
+            69.17288255487811,
+            73.71166894499451
+          ]
+        },
+        "maxima_cota_inferior": [
+          "ESP-CYL-01"
+        ],
+        "misma_lider_que_el_escenario_base": true,
+        "cota_inferior_supera_las_demas_superiores": true
+      },
+      {
+        "criterio": "Carga impositiva",
+        "variacion": 0.1,
+        "peso_perturbado": 0.106799,
+        "cotas": {
+          "ESP-CYL-01": [
+            75.7917932910257,
+            81.60272903667033
+          ],
+          "ESP-CYL-02": [
+            58.3276966327901,
+            69.53855547722088
+          ],
+          "ESP-ARA-01": [
+            61.94373273838202,
+            74.48923941332747
+          ],
+          "ESP-ARA-03": [
+            69.53675984026647,
+            72.53838252054469
+          ],
+          "ESP-GAL-01": [
+            67.8562765155165,
+            73.73908105500549
+          ],
+          "ESP-GAL-03": [
+            69.29686744512189,
+            73.73908105500549
+          ]
+        },
+        "maxima_cota_inferior": [
+          "ESP-CYL-01"
+        ],
+        "misma_lider_que_el_escenario_base": true,
+        "cota_inferior_supera_las_demas_superiores": true
+      },
+      {
+        "criterio": "Carga impositiva",
+        "variacion": 0.2,
+        "peso_perturbado": 0.11650799999999999,
+        "cotas": {
+          "ESP-CYL-01": [
+            75.78318658205136,
+            81.53095807334064
+          ],
+          "ESP-CYL-02": [
+            57.693680765580176,
+            69.32617345444173
+          ],
+          "ESP-ARA-01": [
+            62.085652976764024,
+            74.4947913266549
+          ],
+          "ESP-ARA-03": [
+            69.59614468053293,
+            72.56514004108935
+          ],
+          "ESP-GAL-01": [
+            67.93392803103298,
+            73.75278711001094
+          ],
+          "ESP-GAL-03": [
+            69.35885989024376,
+            73.75278711001094
+          ]
+        },
+        "maxima_cota_inferior": [
+          "ESP-CYL-01"
+        ],
+        "misma_lider_que_el_escenario_base": true,
+        "cota_inferior_supera_las_demas_superiores": true
+      },
+      {
+        "criterio": "Competencia",
+        "variacion": -0.2,
+        "peso_perturbado": 0.05436800000000001,
+        "cotas": {
+          "ESP-CYL-01": [
+            75.4474956576971,
+            81.40725804042746
+          ],
+          "ESP-CYL-02": [
+            58.727825109222785,
+            69.30981345221235
+          ],
+          "ESP-ARA-01": [
+            62.33849572765118,
+            74.11158145358569
+          ],
+          "ESP-ARA-03": [
+            69.03226157246472,
+            72.11076023775804
+          ],
+          "ESP-GAL-01": [
+            67.30873859061845,
+            73.34221043302864
+          ],
+          "ESP-GAL-03": [
+            68.78622517917687,
+            73.34221043302863
+          ]
+        },
+        "maxima_cota_inferior": [
+          "ESP-CYL-01"
+        ],
+        "misma_lider_que_el_escenario_base": true,
+        "cota_inferior_supera_las_demas_superiores": true
+      },
+      {
+        "criterio": "Competencia",
+        "variacion": -0.1,
+        "peso_perturbado": 0.06116400000000001,
+        "cotas": {
+          "ESP-CYL-01": [
+            75.62394782884853,
+            81.54087902021371
+          ],
+          "ESP-CYL-02": [
+            58.84476880461139,
+            69.53037547610617
+          ],
+          "ESP-ARA-01": [
+            62.07015411382559,
+            74.29763447679282
+          ],
+          "ESP-ARA-03": [
+            69.25481828623235,
+            72.31119261887902
+          ],
+          "ESP-GAL-01": [
+            67.54368179530921,
+            73.53379271651431
+          ],
+          "ESP-GAL-03": [
+            69.01055008958842,
+            73.53379271651431
+          ]
+        },
+        "maxima_cota_inferior": [
+          "ESP-CYL-01"
+        ],
+        "misma_lider_que_el_escenario_base": true,
+        "cota_inferior_supera_las_demas_superiores": true
+      },
+      {
+        "criterio": "Competencia",
+        "variacion": 0.1,
+        "peso_perturbado": 0.07475600000000002,
+        "cotas": {
+          "ESP-CYL-01": [
+            75.97685217115146,
+            81.80812097978628
+          ],
+          "ESP-CYL-02": [
+            59.07865619538862,
+            69.97149952389383
+          ],
+          "ESP-ARA-01": [
+            61.53347088617442,
+            74.66974052320717
+          ],
+          "ESP-ARA-03": [
+            69.69993171376765,
+            72.71205738112099
+          ],
+          "ESP-GAL-01": [
+            68.01356820469078,
+            73.91695728348569
+          ],
+          "ESP-GAL-03": [
+            69.45919991041157,
+            73.91695728348567
+          ]
+        },
+        "maxima_cota_inferior": [
+          "ESP-CYL-01"
+        ],
+        "misma_lider_que_el_escenario_base": true,
+        "cota_inferior_supera_las_demas_superiores": true
+      },
+      {
+        "criterio": "Competencia",
+        "variacion": 0.2,
+        "peso_perturbado": 0.081552,
+        "cotas": {
+          "ESP-CYL-01": [
+            76.15330434230292,
+            81.94174195957257
+          ],
+          "ESP-CYL-02": [
+            59.19559989077722,
+            70.19206154778766
+          ],
+          "ESP-ARA-01": [
+            61.26512927234883,
+            74.85579354641432
+          ],
+          "ESP-ARA-03": [
+            69.92248842753531,
+            72.91248976224198
+          ],
+          "ESP-GAL-01": [
+            68.24851140938158,
+            74.10853956697139
+          ],
+          "ESP-GAL-03": [
+            69.68352482082315,
+            74.10853956697137
+          ]
+        },
+        "maxima_cota_inferior": [
+          "ESP-CYL-01"
+        ],
+        "misma_lider_que_el_escenario_base": true,
+        "cota_inferior_supera_las_demas_superiores": true
+      },
+      {
+        "criterio": "Meteorología",
+        "variacion": -0.2,
+        "peso_perturbado": 0.015536000000000001,
+        "cotas": {
+          "ESP-CYL-01": [
+            76.00161637561442,
+            81.89898322217462
+          ],
+          "ESP-CYL-02": [
+            58.99720913602153,
+            69.82916940484203
+          ],
+          "ESP-ARA-01": [
+            61.9475815751902,
+            74.67968848130697
+          ],
+          "ESP-ARA-03": [
+            69.65354637255501,
+            72.69981479736481
+          ],
+          "ESP-GAL-01": [
+            67.75002170348162,
+            73.72032631095881
+          ],
+          "ESP-GAL-03": [
+            69.21203979481531,
+            73.72032631095881
+          ]
+        },
+        "maxima_cota_inferior": [
+          "ESP-CYL-01"
+        ],
+        "misma_lider_que_el_escenario_base": true,
+        "cota_inferior_supera_las_demas_superiores": true
+      },
+      {
+        "criterio": "Meteorología",
+        "variacion": -0.1,
+        "peso_perturbado": 0.017478,
+        "cotas": {
+          "ESP-CYL-01": [
+            75.90100818780724,
+            81.78674161108731
+          ],
+          "ESP-CYL-02": [
+            58.97946081801078,
+            69.79005345242103
+          ],
+          "ESP-ARA-01": [
+            61.874697037595105,
+            74.5816879906535
+          ],
+          "ESP-ARA-03": [
+            69.56546068627752,
+            72.60571989868242
+          ],
+          "ESP-GAL-01": [
+            67.76432335174081,
+            73.72285065547942
+          ],
+          "ESP-GAL-03": [
+            69.22345739740766,
+            73.72285065547942
+          ]
+        },
+        "maxima_cota_inferior": [
+          "ESP-CYL-01"
+        ],
+        "misma_lider_que_el_escenario_base": true,
+        "cota_inferior_supera_las_demas_superiores": true
+      },
+      {
+        "criterio": "Meteorología",
+        "variacion": 0.1,
+        "peso_perturbado": 0.021362000000000003,
+        "cotas": {
+          "ESP-CYL-01": [
+            75.6997918121928,
+            81.56225838891268
+          ],
+          "ESP-CYL-02": [
+            58.94396418198924,
+            69.711821547579
+          ],
+          "ESP-ARA-01": [
+            61.728927962404924,
+            74.38568700934653
+          ],
+          "ESP-ARA-03": [
+            69.38928931372249,
+            72.4175301013176
+          ],
+          "ESP-GAL-01": [
+            67.79292664825921,
+            73.72789934452061
+          ],
+          "ESP-GAL-03": [
+            69.24629260259236,
+            73.72789934452061
+          ]
+        },
+        "maxima_cota_inferior": [
+          "ESP-CYL-01"
+        ],
+        "misma_lider_que_el_escenario_base": true,
+        "cota_inferior_supera_las_demas_superiores": true
+      },
+      {
+        "criterio": "Meteorología",
+        "variacion": 0.2,
+        "peso_perturbado": 0.023304,
+        "cotas": {
+          "ESP-CYL-01": [
+            75.59918362438557,
+            81.45001677782537
+          ],
+          "ESP-CYL-02": [
+            58.92621586397846,
+            69.67270559515796
+          ],
+          "ESP-ARA-01": [
+            61.656043424809816,
+            74.28768651869302
+          ],
+          "ESP-ARA-03": [
+            69.30120362744498,
+            72.32343520263518
+          ],
+          "ESP-GAL-01": [
+            67.80722829651837,
+            73.73042368904117
+          ],
+          "ESP-GAL-03": [
+            69.25771020518468,
+            73.73042368904117
+          ]
+        },
+        "maxima_cota_inferior": [
+          "ESP-CYL-01"
+        ],
+        "misma_lider_que_el_escenario_base": true,
+        "cota_inferior_supera_las_demas_superiores": true
+      },
+      {
+        "criterio": "Coste de acceso de agua",
+        "variacion": -0.2,
+        "peso_perturbado": 0.0466,
+        "cotas": {
+          "ESP-CYL-01": [
+            75.50103675073002,
+            81.44780281391027
+          ],
+          "ESP-CYL-02": [
+            59.072574141226454,
+            69.99526818423149
+          ],
+          "ESP-ARA-01": [
+            61.329278510751266,
+            74.16803574462438
+          ],
+          "ESP-ARA-03": [
+            69.4090568887709,
+            72.48084234138572
+          ],
+          "ESP-GAL-01": [
+            67.68929235465889,
+            73.70960714096098
+          ],
+          "ESP-GAL-03": [
+            69.16355702150253,
+            73.40034247411734
+          ]
+        },
+        "maxima_cota_inferior": [
+          "ESP-CYL-01"
+        ],
+        "misma_lider_que_el_escenario_base": true,
+        "cota_inferior_supera_las_demas_superiores": true
+      },
+      {
+        "criterio": "Coste de acceso de agua",
+        "variacion": -0.1,
+        "peso_perturbado": 0.052425000000000006,
+        "cotas": {
+          "ESP-CYL-01": [
+            75.65071837536502,
+            81.56115140695513
+          ],
+          "ESP-CYL-02": [
+            59.01714332061322,
+            69.87310284211576
+          ],
+          "ESP-ARA-01": [
+            61.56554550537564,
+            74.32586162231219
+          ],
+          "ESP-ARA-03": [
+            69.44321594438546,
+            72.49623367069286
+          ],
+          "ESP-GAL-01": [
+            67.73395867732945,
+            73.71749107048049
+          ],
+          "ESP-GAL-03": [
+            69.19921601075127,
+            73.56285873705868
+          ]
+        },
+        "maxima_cota_inferior": [
+          "ESP-CYL-01"
+        ],
+        "misma_lider_que_el_escenario_base": true,
+        "cota_inferior_supera_las_demas_superiores": true
+      },
+      {
+        "criterio": "Coste de acceso de agua",
+        "variacion": 0.1,
+        "peso_perturbado": 0.06407500000000001,
+        "cotas": {
+          "ESP-CYL-01": [
+            75.950081624635,
+            81.78784859304487
+          ],
+          "ESP-CYL-02": [
+            58.90628167938679,
+            69.62877215788427
+          ],
+          "ESP-ARA-01": [
+            62.03807949462437,
+            74.64151337768782
+          ],
+          "ESP-ARA-03": [
+            69.51153405561455,
+            72.52701632930716
+          ],
+          "ESP-GAL-01": [
+            67.82329132267057,
+            73.73325892951952
+          ],
+          "ESP-GAL-03": [
+            69.27053398924875,
+            73.88789126294135
+          ]
+        },
+        "maxima_cota_inferior": [
+          "ESP-CYL-01"
+        ],
+        "misma_lider_que_el_escenario_base": true,
+        "cota_inferior_supera_las_demas_superiores": true
+      },
+      {
+        "criterio": "Coste de acceso de agua",
+        "variacion": 0.2,
+        "peso_perturbado": 0.0699,
+        "cotas": {
+          "ESP-CYL-01": [
+            76.09976324926998,
+            81.90119718608972
+          ],
+          "ESP-CYL-02": [
+            58.85085085877356,
+            69.50660681576852
+          ],
+          "ESP-ARA-01": [
+            62.27434648924875,
+            74.79933925537563
+          ],
+          "ESP-ARA-03": [
+            69.5456931112291,
+            72.54240765861428
+          ],
+          "ESP-GAL-01": [
+            67.86795764534112,
+            73.74114285903903
+          ],
+          "ESP-GAL-03": [
+            69.30619297849749,
+            74.05040752588268
+          ]
+        },
+        "maxima_cota_inferior": [
+          "ESP-CYL-01"
+        ],
+        "misma_lider_que_el_escenario_base": true,
+        "cota_inferior_supera_las_demas_superiores": true
+      },
+      {
+        "criterio": "Gestión de residuos",
+        "variacion": -0.2,
+        "peso_perturbado": 0.038832000000000005,
+        "cotas": {
+          "ESP-CYL-01": [
+            75.55348503058458,
+            81.48752003867742
+          ],
+          "ESP-CYL-02": [
+            58.542987913522374,
+            69.44229825215983
+          ],
+          "ESP-ARA-01": [
+            62.177311202783095,
+            74.22333776196582
+          ],
+          "ESP-ARA-03": [
+            69.16594452105186,
+            72.23115378260778
+          ],
+          "ESP-GAL-01": [
+            67.44986172198516,
+            73.45728799739348
+          ],
+          "ESP-GAL-03": [
+            68.92097022891136,
+            73.45728799739348
+          ]
+        },
+        "maxima_cota_inferior": [
+          "ESP-CYL-01"
+        ],
+        "misma_lider_que_el_escenario_base": true,
+        "cota_inferior_supera_las_demas_superiores": true
+      },
+      {
+        "criterio": "Gestión de residuos",
+        "variacion": -0.1,
+        "peso_perturbado": 0.043686,
+        "cotas": {
+          "ESP-CYL-01": [
+            75.67694251529228,
+            81.58101001933869
+          ],
+          "ESP-CYL-02": [
+            58.75235020676119,
+            69.59661787607992
+          ],
+          "ESP-ARA-01": [
+            61.98956185139155,
+            74.3535126309829
+          ],
+          "ESP-ARA-03": [
+            69.32165976052593,
+            72.3713893913039
+          ],
+          "ESP-GAL-01": [
+            67.61424336099259,
+            73.59133149869675
+          ],
+          "ESP-GAL-03": [
+            69.07792261445569,
+            73.59133149869675
+          ]
+        },
+        "maxima_cota_inferior": [
+          "ESP-CYL-01"
+        ],
+        "misma_lider_que_el_escenario_base": true,
+        "cota_inferior_supera_las_demas_superiores": true
+      },
+      {
+        "criterio": "Gestión de residuos",
+        "variacion": 0.1,
+        "peso_perturbado": 0.053394000000000004,
+        "cotas": {
+          "ESP-CYL-01": [
+            75.9238574847077,
+            81.7679899806613
+          ],
+          "ESP-CYL-02": [
+            59.17107479323881,
+            69.90525712392008
+          ],
+          "ESP-ARA-01": [
+            61.61406314860845,
+            74.61386236901708
+          ],
+          "ESP-ARA-03": [
+            69.63309023947407,
+            72.6518606086961
+          ],
+          "ESP-GAL-01": [
+            67.94300663900741,
+            73.85941850130325
+          ],
+          "ESP-GAL-03": [
+            69.3918273855443,
+            73.85941850130325
+          ]
+        },
+        "maxima_cota_inferior": [
+          "ESP-CYL-01"
+        ],
+        "misma_lider_que_el_escenario_base": true,
+        "cota_inferior_supera_las_demas_superiores": true
+      },
+      {
+        "criterio": "Gestión de residuos",
+        "variacion": 0.2,
+        "peso_perturbado": 0.058247999999999994,
+        "cotas": {
+          "ESP-CYL-01": [
+            76.04731496941542,
+            81.8614799613226
+          ],
+          "ESP-CYL-02": [
+            59.38043708647763,
+            70.05957674784017
+          ],
+          "ESP-ARA-01": [
+            61.426313797216906,
+            74.74403723803418
+          ],
+          "ESP-ARA-03": [
+            69.78880547894813,
+            72.79209621739221
+          ],
+          "ESP-GAL-01": [
+            68.10738827801484,
+            73.99346200260652
+          ],
+          "ESP-GAL-03": [
+            69.54877977108863,
+            73.9934620026065
+          ]
+        },
+        "maxima_cota_inferior": [
+          "ESP-CYL-01"
+        ],
+        "misma_lider_que_el_escenario_base": true,
+        "cota_inferior_supera_las_demas_superiores": true
+      },
+      {
+        "criterio": "Coste de mano de obra",
+        "variacion": -0.2,
+        "peso_perturbado": 0.05436800000000001,
+        "cotas": {
+          "ESP-CYL-01": [
+            75.81207228530967,
+            81.77183466804001
+          ],
+          "ESP-CYL-02": [
+            59.092401736835335,
+            70.03896670743747
+          ],
+          "ESP-ARA-01": [
+            61.60934247242608,
+            74.47615808119824
+          ],
+          "ESP-ARA-03": [
+            69.39683820007727,
+            72.4753368653706
+          ],
+          "ESP-GAL-01": [
+            68.03789184584355,
+            74.07136368825373
+          ],
+          "ESP-GAL-03": [
+            69.51537843440197,
+            74.07136368825373
+          ]
+        },
+        "maxima_cota_inferior": [
+          "ESP-CYL-01"
+        ],
+        "misma_lider_que_el_escenario_base": true,
+        "cota_inferior_supera_las_demas_superiores": true
+      },
+      {
+        "criterio": "Coste de mano de obra",
+        "variacion": -0.1,
+        "peso_perturbado": 0.06116400000000001,
+        "cotas": {
+          "ESP-CYL-01": [
+            75.80623614265481,
+            81.72316733401999
+          ],
+          "ESP-CYL-02": [
+            59.027057118417666,
+            69.89495210371872
+          ],
+          "ESP-ARA-01": [
+            61.70557748621304,
+            74.4799227905991
+          ],
+          "ESP-ARA-03": [
+            69.43710660003862,
+            72.49348093268529
+          ],
+          "ESP-GAL-01": [
+            67.90825842292176,
+            73.89836934412686
+          ],
+          "ESP-GAL-03": [
+            69.37512671720097,
+            73.89836934412685
+          ]
+        },
+        "maxima_cota_inferior": [
+          "ESP-CYL-01"
+        ],
+        "misma_lider_que_el_escenario_base": true,
+        "cota_inferior_supera_las_demas_superiores": true
+      },
+      {
+        "criterio": "Coste de mano de obra",
+        "variacion": 0.1,
+        "peso_perturbado": 0.07475600000000002,
+        "cotas": {
+          "ESP-CYL-01": [
+            75.79456385734518,
+            81.62583266598001
+          ],
+          "ESP-CYL-02": [
+            58.896367881582336,
+            69.60692289628128
+          ],
+          "ESP-ARA-01": [
+            61.89804751378697,
+            74.48745220940089
+          ],
+          "ESP-ARA-03": [
+            69.51764339996139,
+            72.52976906731472
+          ],
+          "ESP-GAL-01": [
+            67.64899157707823,
+            73.55238065587314
+          ],
+          "ESP-GAL-03": [
+            69.09462328279902,
+            73.55238065587314
+          ]
+        },
+        "maxima_cota_inferior": [
+          "ESP-CYL-01"
+        ],
+        "misma_lider_que_el_escenario_base": true,
+        "cota_inferior_supera_las_demas_superiores": true
+      },
+      {
+        "criterio": "Coste de mano de obra",
+        "variacion": 0.2,
+        "peso_perturbado": 0.081552,
+        "cotas": {
+          "ESP-CYL-01": [
+            75.78872771469037,
+            81.57716533196002
+          ],
+          "ESP-CYL-02": [
+            58.831023263164674,
+            69.46290829256256
+          ],
+          "ESP-ARA-01": [
+            61.99428252757393,
+            74.49121691880178
+          ],
+          "ESP-ARA-03": [
+            69.55791179992275,
+            72.54791313462943
+          ],
+          "ESP-GAL-01": [
+            67.51935815415648,
+            73.37938631174629
+          ],
+          "ESP-GAL-03": [
+            68.95437156559805,
+            73.37938631174629
+          ]
+        },
+        "maxima_cota_inferior": [
+          "ESP-CYL-01"
+        ],
+        "misma_lider_que_el_escenario_base": true,
+        "cota_inferior_supera_las_demas_superiores": true
+      },
+      {
+        "criterio": "Acceso a mano de obra cualificada",
+        "variacion": -0.2,
+        "peso_perturbado": 0.062136000000000004,
+        "cotas": {
+          "ESP-CYL-01": [
+            75.39282723710602,
+            81.36585958171153
+          ],
+          "ESP-CYL-02": [
+            58.27054040538635,
+            69.24147891481357
+          ],
+          "ESP-ARA-01": [
+            61.158473733370926,
+            74.0539384965251
+          ],
+          "ESP-ARA-03": [
+            68.96330904014832,
+            72.0486622673013
+          ],
+          "ESP-GAL-01": [
+            67.23594847505774,
+            73.28285440026889
+          ],
+          "ESP-GAL-03": [
+            68.71672482408682,
+            73.28285440026889
+          ]
+        },
+        "maxima_cota_inferior": [
+          "ESP-CYL-01"
+        ],
+        "misma_lider_que_el_escenario_base": true,
+        "cota_inferior_supera_las_demas_superiores": true
+      },
+      {
+        "criterio": "Acceso a mano de obra cualificada",
+        "variacion": -0.1,
+        "peso_perturbado": 0.069903,
+        "cotas": {
+          "ESP-CYL-01": [
+            75.59661361855302,
+            81.52017979085576
+          ],
+          "ESP-CYL-02": [
+            58.61612645269318,
+            69.4962082074068
+          ],
+          "ESP-ARA-01": [
+            61.48014311668547,
+            74.26881299826256
+          ],
+          "ESP-ARA-03": [
+            69.22034202007416,
+            72.28014363365065
+          ],
+          "ESP-GAL-01": [
+            67.50728673752886,
+            73.50411470013445
+          ],
+          "ESP-GAL-03": [
+            68.97579991204341,
+            73.50411470013445
+          ]
+        },
+        "maxima_cota_inferior": [
+          "ESP-CYL-01"
+        ],
+        "misma_lider_que_el_escenario_base": true,
+        "cota_inferior_supera_las_demas_superiores": true
+      },
+      {
+        "criterio": "Acceso a mano de obra cualificada",
+        "variacion": 0.1,
+        "peso_perturbado": 0.08543700000000001,
+        "cotas": {
+          "ESP-CYL-01": [
+            76.004186381447,
+            81.82882020914423
+          ],
+          "ESP-CYL-02": [
+            59.30729854730682,
+            70.00566679259323
+          ],
+          "ESP-ARA-01": [
+            62.12348188331455,
+            74.69856200173744
+          ],
+          "ESP-ARA-03": [
+            69.73440797992585,
+            72.74310636634937
+          ],
+          "ESP-GAL-01": [
+            68.04996326247114,
+            73.94663529986556
+          ],
+          "ESP-GAL-03": [
+            69.49395008795659,
+            73.94663529986556
+          ]
+        },
+        "maxima_cota_inferior": [
+          "ESP-CYL-01"
+        ],
+        "misma_lider_que_el_escenario_base": true,
+        "cota_inferior_supera_las_demas_superiores": true
+      },
+      {
+        "criterio": "Acceso a mano de obra cualificada",
+        "variacion": 0.2,
+        "peso_perturbado": 0.093204,
+        "cotas": {
+          "ESP-CYL-01": [
+            76.20797276289397,
+            81.98314041828846
+          ],
+          "ESP-CYL-02": [
+            59.652884594613646,
+            70.26039608518641
+          ],
+          "ESP-ARA-01": [
+            62.4451512666291,
+            74.91343650347488
+          ],
+          "ESP-ARA-03": [
+            69.99144095985167,
+            72.97458773269872
+          ],
+          "ESP-GAL-01": [
+            68.32130152494227,
+            74.16789559973111
+          ],
+          "ESP-GAL-03": [
+            69.75302517591317,
+            74.16789559973111
+          ]
+        },
+        "maxima_cota_inferior": [
+          "ESP-CYL-01"
+        ],
+        "misma_lider_que_el_escenario_base": true,
+        "cota_inferior_supera_las_demas_superiores": true
+      },
+      {
+        "criterio": "Acceso a subvenciones",
+        "variacion": -0.2,
+        "peso_perturbado": 0.062136000000000004,
+        "cotas": {
+          "ESP-CYL-01": [
+            75.39282723710602,
+            81.36585958171153
+          ],
+          "ESP-CYL-02": [
+            58.27054040538635,
+            69.24147891481357
+          ],
+          "ESP-ARA-01": [
+            61.158473733370926,
+            74.0539384965251
+          ],
+          "ESP-ARA-03": [
+            69.38436224236445,
+            72.46971546951742
+          ],
+          "ESP-GAL-01": [
+            67.23594847505774,
+            73.28285440026889
+          ],
+          "ESP-GAL-03": [
+            68.71672482408682,
+            73.28285440026889
+          ]
+        },
+        "maxima_cota_inferior": [
+          "ESP-CYL-01"
+        ],
+        "misma_lider_que_el_escenario_base": true,
+        "cota_inferior_supera_las_demas_superiores": true
+      },
+      {
+        "criterio": "Acceso a subvenciones",
+        "variacion": -0.1,
+        "peso_perturbado": 0.069903,
+        "cotas": {
+          "ESP-CYL-01": [
+            75.59661361855302,
+            81.52017979085578
+          ],
+          "ESP-CYL-02": [
+            58.61612645269318,
+            69.4962082074068
+          ],
+          "ESP-ARA-01": [
+            61.48014311668547,
+            74.26881299826256
+          ],
+          "ESP-ARA-03": [
+            69.43086862118223,
+            72.49067023475872
+          ],
+          "ESP-GAL-01": [
+            67.50728673752886,
+            73.50411470013445
+          ],
+          "ESP-GAL-03": [
+            68.97579991204341,
+            73.50411470013445
+          ]
+        },
+        "maxima_cota_inferior": [
+          "ESP-CYL-01"
+        ],
+        "misma_lider_que_el_escenario_base": true,
+        "cota_inferior_supera_las_demas_superiores": true
+      },
+      {
+        "criterio": "Acceso a subvenciones",
+        "variacion": 0.1,
+        "peso_perturbado": 0.08543700000000001,
+        "cotas": {
+          "ESP-CYL-01": [
+            76.004186381447,
+            81.82882020914424
+          ],
+          "ESP-CYL-02": [
+            59.30729854730682,
+            70.00566679259323
+          ],
+          "ESP-ARA-01": [
+            62.12348188331455,
+            74.69856200173747
+          ],
+          "ESP-ARA-03": [
+            69.52388137881779,
+            72.53257976524131
+          ],
+          "ESP-GAL-01": [
+            68.04996326247114,
+            73.94663529986556
+          ],
+          "ESP-GAL-03": [
+            69.49395008795659,
+            73.94663529986556
+          ]
+        },
+        "maxima_cota_inferior": [
+          "ESP-CYL-01"
+        ],
+        "misma_lider_que_el_escenario_base": true,
+        "cota_inferior_supera_las_demas_superiores": true
+      },
+      {
+        "criterio": "Acceso a subvenciones",
+        "variacion": 0.2,
+        "peso_perturbado": 0.093204,
+        "cotas": {
+          "ESP-CYL-01": [
+            76.20797276289397,
+            81.98314041828849
+          ],
+          "ESP-CYL-02": [
+            59.652884594613646,
+            70.26039608518644
+          ],
+          "ESP-ARA-01": [
+            62.44515126662909,
+            74.91343650347491
+          ],
+          "ESP-ARA-03": [
+            69.57038775763556,
+            72.55353453048258
+          ],
+          "ESP-GAL-01": [
+            68.32130152494226,
+            74.16789559973111
+          ],
+          "ESP-GAL-03": [
+            69.75302517591317,
+            74.16789559973111
+          ]
+        },
+        "maxima_cota_inferior": [
+          "ESP-CYL-01"
+        ],
+        "misma_lider_que_el_escenario_base": true,
+        "cota_inferior_supera_las_demas_superiores": true
+      },
+      {
+        "criterio": "Seguridad",
+        "variacion": -0.2,
+        "peso_perturbado": 0.0466,
+        "cotas": {
+          "ESP-CYL-01": [
+            76.42883075126096,
+            82.37559681444121
+          ],
+          "ESP-CYL-02": [
+            59.07257414122644,
+            69.99526818423149
+          ],
+          "ESP-ARA-01": [
+            61.638543177594904,
+            74.47730041146802
+          ],
+          "ESP-ARA-03": [
+            69.09979222192726,
+            72.17157767454208
+          ],
+          "ESP-GAL-01": [
+            67.38002768781524,
+            73.40034247411734
+          ],
+          "ESP-GAL-03": [
+            69.16355702150253,
+            73.70960714096098
+          ]
+        },
+        "maxima_cota_inferior": [
+          "ESP-CYL-01"
+        ],
+        "misma_lider_que_el_escenario_base": true,
+        "cota_inferior_supera_las_demas_superiores": true
+      },
+      {
+        "criterio": "Seguridad",
+        "variacion": -0.1,
+        "peso_perturbado": 0.052425000000000006,
+        "cotas": {
+          "ESP-CYL-01": [
+            76.11461537563048,
+            82.02504840722061
+          ],
+          "ESP-CYL-02": [
+            59.01714332061323,
+            69.87310284211576
+          ],
+          "ESP-ARA-01": [
+            61.72017783879746,
+            74.48049395573402
+          ],
+          "ESP-ARA-03": [
+            69.28858361096364,
+            72.34160133727104
+          ],
+          "ESP-GAL-01": [
+            67.57932634390764,
+            73.56285873705869
+          ],
+          "ESP-GAL-03": [
+            69.19921601075127,
+            73.7174910704805
+          ]
+        },
+        "maxima_cota_inferior": [
+          "ESP-CYL-01"
+        ],
+        "misma_lider_que_el_escenario_base": true,
+        "cota_inferior_supera_las_demas_superiores": true
+      },
+      {
+        "criterio": "Seguridad",
+        "variacion": 0.1,
+        "peso_perturbado": 0.06407500000000001,
+        "cotas": {
+          "ESP-CYL-01": [
+            75.48618462436954,
+            81.32395159277942
+          ],
+          "ESP-CYL-02": [
+            58.90628167938679,
+            69.62877215788427
+          ],
+          "ESP-ARA-01": [
+            61.883447161202554,
+            74.48688104426601
+          ],
+          "ESP-ARA-03": [
+            69.66616638903638,
+            72.68164866272897
+          ],
+          "ESP-GAL-01": [
+            67.97792365609239,
+            73.88789126294135
+          ],
+          "ESP-GAL-03": [
+            69.27053398924875,
+            73.73325892951952
+          ]
+        },
+        "maxima_cota_inferior": [
+          "ESP-CYL-01"
+        ],
+        "misma_lider_que_el_escenario_base": true,
+        "cota_inferior_supera_las_demas_superiores": true
+      },
+      {
+        "criterio": "Seguridad",
+        "variacion": 0.2,
+        "peso_perturbado": 0.0699,
+        "cotas": {
+          "ESP-CYL-01": [
+            75.17196924873906,
+            80.9734031855588
+          ],
+          "ESP-CYL-02": [
+            58.85085085877356,
+            69.50660681576852
+          ],
+          "ESP-ARA-01": [
+            61.965081822405104,
+            74.490074588532
+          ],
+          "ESP-ARA-03": [
+            69.85495777807273,
+            72.85167232545793
+          ],
+          "ESP-GAL-01": [
+            68.17722231218477,
+            74.05040752588268
+          ],
+          "ESP-GAL-03": [
+            69.30619297849748,
+            73.74114285903903
+          ]
+        },
+        "maxima_cota_inferior": [
+          "ESP-CYL-01"
+        ],
+        "misma_lider_que_el_escenario_base": true,
+        "cota_inferior_supera_las_demas_superiores": true
+      },
+      {
+        "criterio": "Acceso a instalaciones",
+        "variacion": -0.2,
+        "peso_perturbado": 0.0466,
+        "cotas": {
+          "ESP-CYL-01": [
+            75.50103675073002,
+            81.44780281391027
+          ],
+          "ESP-CYL-02": [
+            58.45404480753916,
+            69.37673885054421
+          ],
+          "ESP-ARA-01": [
+            61.638543177594904,
+            74.16803574462438
+          ],
+          "ESP-ARA-03": [
+            69.09979222192726,
+            72.17157767454208
+          ],
+          "ESP-GAL-01": [
+            67.99855702150252,
+            73.40034247411734
+          ],
+          "ESP-GAL-03": [
+            68.85429235465888,
+            73.40034247411734
+          ]
+        },
+        "maxima_cota_inferior": [
+          "ESP-CYL-01"
+        ],
+        "misma_lider_que_el_escenario_base": true,
+        "cota_inferior_supera_las_demas_superiores": true
+      },
+      {
+        "criterio": "Acceso a instalaciones",
+        "variacion": -0.1,
+        "peso_perturbado": 0.052425000000000006,
+        "cotas": {
+          "ESP-CYL-01": [
+            75.65071837536502,
+            81.56115140695515
+          ],
+          "ESP-CYL-02": [
+            58.70787865376958,
+            69.56383817527212
+          ],
+          "ESP-ARA-01": [
+            61.72017783879746,
+            74.3258616223122
+          ],
+          "ESP-ARA-03": [
+            69.28858361096366,
+            72.34160133727106
+          ],
+          "ESP-GAL-01": [
+            67.88859101075127,
+            73.56285873705869
+          ],
+          "ESP-GAL-03": [
+            69.04458367732946,
+            73.56285873705869
+          ]
+        },
+        "maxima_cota_inferior": [
+          "ESP-CYL-01"
+        ],
+        "misma_lider_que_el_escenario_base": true,
+        "cota_inferior_supera_las_demas_superiores": true
+      },
+      {
+        "criterio": "Acceso a instalaciones",
+        "variacion": 0.1,
+        "peso_perturbado": 0.06407500000000001,
+        "cotas": {
+          "ESP-CYL-01": [
+            75.95008162463499,
+            81.78784859304487
+          ],
+          "ESP-CYL-02": [
+            59.21554634623043,
+            69.93803682472792
+          ],
+          "ESP-ARA-01": [
+            61.883447161202554,
+            74.64151337768783
+          ],
+          "ESP-ARA-03": [
+            69.66616638903638,
+            72.68164866272897
+          ],
+          "ESP-GAL-01": [
+            67.66865898924875,
+            73.88789126294134
+          ],
+          "ESP-GAL-03": [
+            69.42516632267058,
+            73.88789126294134
+          ]
+        },
+        "maxima_cota_inferior": [
+          "ESP-CYL-01"
+        ],
+        "misma_lider_que_el_escenario_base": true,
+        "cota_inferior_supera_las_demas_superiores": true
+      },
+      {
+        "criterio": "Acceso a instalaciones",
+        "variacion": 0.2,
+        "peso_perturbado": 0.0699,
+        "cotas": {
+          "ESP-CYL-01": [
+            76.09976324926998,
+            81.90119718608972
+          ],
+          "ESP-CYL-02": [
+            59.46938019246085,
+            70.1251361494558
+          ],
+          "ESP-ARA-01": [
+            61.965081822405104,
+            74.79933925537564
+          ],
+          "ESP-ARA-03": [
+            69.85495777807274,
+            72.85167232545793
+          ],
+          "ESP-GAL-01": [
+            67.55869297849749,
+            74.05040752588268
+          ],
+          "ESP-GAL-03": [
+            69.61545764534112,
+            74.05040752588268
+          ]
+        },
+        "maxima_cota_inferior": [
+          "ESP-CYL-01"
+        ],
+        "misma_lider_que_el_escenario_base": true,
+        "cota_inferior_supera_las_demas_superiores": true
+      }
+    ],
+    "resumen": {
+      "casos": 60,
+      "casos_con_la_misma_lider": 60,
+      "casos_con_separacion_estricta": 60
+    }
+  },
+  "huellas_sha256": {
+    "results/emplazamiento/balance-criterios.json": "788902270049a2fa7fc78187921c959e732dc08457f94b87c361bacebbe05b4b",
+    "results/emplazamiento/encaje-magaz.json": "1b785bccbc920a25964a8832c880534bf9988494a3d7ef9c1b3f1d0dd7cd568c",
+    "results/emplazamiento/envolvente-planta-preliminar.json": "7f62042ba1079bd26cd22e5e623cb3a5f33389d42dbfb8f8975576e60fb1cc89",
+    "data/emplazamiento/infraestructuras-inmuebles.json": "1c99d34e55751e2a715f196d76c975df1e76d11d84f2f86e909f17cafa59e705",
+    "data/emplazamiento/comparacion-criterios.json": "c44bbf0cd075d89786964e24a1a48999cbdcd4f2e0eb64bec902de7e17f51874",
+    "scripts/calcular_sensibilidad_pesos_directos.py": "df0f1978ee796e7e4e2d111d0c06368bb9e4b5abc36b92acdbfd85579563dc6e"
+  }
+}
