@@ -1,195 +1,153 @@
 \subsubsection{Metodología de selección}
 \label{subsubsec:metodo-ahp}
 
-El trabajo sigue seis pasos, con una separación entre las reglas de
-comparación y los datos obtenidos al aplicarlas:
+La selección de un emplazamiento combina magnitudes heterogéneas: precios, distancias, cobertura de servicios y características del entorno que no pueden sumarse directamente en sus unidades originales. Para compararlas se establece una escala de valoración común y se asigna a cada criterio una importancia relativa. El procedimiento permite mostrar tanto la calificación global como la contribución de cada factor a las diferencias entre parcelas.
 
-\begin{enumerate}[label=\arabic*., leftmargin=*]
-  \item Definir la frontera, el volumen y una base común de necesidades,
-  mediante un esquema de procesos y un predimensionado con incertidumbre explícita.
-  \item Identificar los espacios físicos y recoger sus fuentes, fechas,
-  condiciones de oferta y magnitudes atribuibles, distinguiendo hechos,
-  cálculos, hipótesis y datos desconocidos.
-  \item Contrastar los requisitos de admisibilidad. Conservar el motivo
-  de cumplimiento, incumplimiento o inconclusión antes de comparar ventajas.
-  \item Revisar indicadores y escalas, relacionarlos con las prioridades
-  del autor y calcular las ponderaciones directas, explicitando la correspondencia.
-  \item Calificar las alternativas mediante reglas comunes y calcular
-  la nota global y las contribuciones de cada indicador, cuando los datos lo permitan.
-  \item Comprobar sensibilidad y justificar la resolución: alternativa
-  elegida y condiciones de validez, o razones que impiden cerrar la selección.
-\end{enumerate}
+\paragraph{Fundamento jerárquico y alcance de la aplicación}
 
-\paragraph{Admisibilidad y calidad de la evidencia.}
-La admisibilidad se comprueba antes de combinar preferencias. Comprende el uso
-urbanístico y ambiental, el encaje y la disponibilidad, la suficiencia eléctrica
-y de agua, el destino de residuos y efluentes, el acceso de mercancías y los
-condicionantes territoriales y generales de seguridad. Cada comprobación
-conserva evidencia y uno de tres estados: cumplimiento, incumplimiento o
-inconclusión. Una falta de información mantiene la comprobación inconclusa;
-un incumplimiento acreditado excluye la alternativa aunque presente ventajas
-en otros indicadores.
+El proceso analítico jerárquico (AHP, \textit{Analytic Hierarchy Process}) organiza las decisiones complejas en niveles relacionados. Parte de un objetivo general, lo descompone en criterios de valoración y compara alternativas respecto de esos criterios. En su formulación completa, las prioridades se obtienen mediante comparaciones pareadas, habitualmente expresadas con una escala de intensidad de preferencia. Los juicios recíprocos forman matrices de comparación, a partir de las cuales se calculan vectores de prioridades y se examina su consistencia~\cite{saaty2008measurement}.
 
-\begin{table}[H]
-  \centering
-  \small
-  \begin{tabularx}{\linewidth}{lX}
-    \hline
-    Requisito & Comprobación previa a la puntuación \\
-    \hline
-    A-01 & Compatibilidad urbanística y ambiental del uso y del proyecto. \\
-    A-02 & Disponibilidad, geometría y encaje físico de interiores y exteriores. \\
-    A-03 & Suficiencia eléctrica y condiciones del punto de conexión. \\
-    A-04 & Cantidad, calidad y punta del suministro de agua. \\
-    A-05 & Destino y aceptación de residuos y efluentes, separados por flujo. \\
-    A-06 & Acceso final de mercancías y maniobras para los vehículos previstos. \\
-    A-07 & Condicionantes territoriales y seguridad general dentro del alcance. \\
-    \hline
-  \end{tabularx}
-  \caption[Requisitos de admisibilidad del emplazamiento]{Requisitos de
-  admisibilidad. Fuente: Elaboración propia a partir de la matriz del caso;
-  su cumplimiento no puede compensarse con otras puntuaciones.}
-  \label{tab:admisibilidad-emplazamiento}
-\end{table}
+La comprobación de consistencia permite identificar contradicciones entre los juicios. En una matriz de orden $n$, el índice $CI$ relaciona el autovalor principal con ese orden, mientras que la razón $CR$ compara dicho índice con el índice aleatorio de referencia. Estas comprobaciones pertenecen al AHP completo y requieren disponer de las correspondientes matrices pareadas.
 
-La tabla~\ref{tab:admisibilidad-emplazamiento} separa los requisitos de las
-ventajas que pueden valorarse después. Para una necesidad expresada mediante
-un intervalo, una capacidad inferior al mínimo acredita insuficiencia;
-entre ambos extremos, la comprobación permanece inconclusa. Alcanzar el máximo
-supera solo la comparación numérica: siguen siendo necesarias la evidencia
-del suministro y, en A-02, la comprobación geométrica del encaje. El área
-publicada de una parcela o una nave no sustituye esa comprobación.
+En este estudio se adopta del proceso analítico jerárquico la organización de la decisión en un objetivo, quince criterios y seis alternativas, pero no se aplica el procedimiento completo del AHP. Las prioridades se asignan directamente para la evaluación, en lugar de obtenerse mediante comparaciones pareadas. Al no existir las matrices correspondientes, no se calculan vectores de prioridades AHP, valores propios ni índices de consistencia $CI$ y $CR$. El cálculo consiste en transformar las evidencias de cada parcela en notas en una escala común y combinarlas mediante una suma ponderada, conforme a los modelos aditivos de decisión multicriterio~\cite{fishburn1967additive}. El resultado expresa, por tanto, las preferencias directas utilizadas en el estudio, sin atribuirles comprobaciones de consistencia propias del AHP completo.
 
-\paragraph{Ponderación directa y calificación.}
-
-Las valoraciones aportadas por el autor se utilizan como base de ponderación
-directa. La formulación aditiva permite combinar prestaciones de varios
-factores~\cite{fishburn1967additive}. Se conserva una estructura de seis familias y diez indicadores,
-sin generar comparaciones pareadas a partir de esas valoraciones.
-La tabla~\ref{tab:familias-emplazamiento} recoge la estructura.
-Los quince factores considerados se distribuyen entre admisibilidad,
-contexto e indicadores, evitando valorar dos veces un mismo efecto. Así, la
-fiscalidad, los salarios, las tarifas y el transporte monetario alimentan el
-coste; el tiempo de viaje compara una prestación logística y la continuidad
-cuenta una sola vez los episodios simultáneos de interrupción.
-
-\begin{table}[htbp]
-  \centering
-  \small
-  \begin{tabularx}{\linewidth}{lX}
-    \hline
-    Familia & Indicadores candidatos \\
-    \hline
-    Mercado y suministro & M-01: proveedores compatibles de la entrada más dependiente. \\
-    Logística & L-01: tiempo ponderado de la red; L-02: servicio intermodal efectivo. \\
-    Implantación y economía & E-01: coste territorial; E-02: plazo de puesta a disposición. \\
-    Infraestructuras y medioambiente & I-01: reserva contigua; I-02: interrupciones externas. \\
-    Personas & P-01: cobertura de perfiles y turnos; P-02: acceso a formación. \\
-    Entorno operativo & O-01: control de acceso y vigilancia del parque. \\
-    \hline
-  \end{tabularx}
-  \caption[Jerarquía candidata de emplazamiento]{Jerarquía candidata para
-  evaluar emplazamientos. Fuente: Elaboración propia; las definiciones y anclas
-  se aplican con la misma regla a todos los espacios.}
-  \label{tab:familias-emplazamiento}
-\end{table}
-\FloatBarrier
-
-La tabla~\ref{tab:prioridades-emplazamiento} conserva las quince valoraciones
-$p_i$. La tabla~\ref{tab:traslado-prioridades} asigna cada factor una sola vez
-a sus efectos medibles. Cuando alimenta dos indicadores se reparte por igual:
-es una hipótesis analítica, no una preferencia nueva del autor. Las restricciones
-ambientales se verifican en A-01 y A-07; su importancia declarada no reduce
-la exigencia de cumplimiento ni premia una regulación menos estricta.
-
-\begin{table}[H]
-  \centering\small
-  \begin{tabularx}{\linewidth}{lX}
-    \hline
-    Factores originales & Destino de su importancia \\
-    \hline
-    1 & L-01: acceso a la red de clientes supuesta. \\
-    2, 6, 9, 10, 11 y 13 & E-01: coste; ayudas solo en escenarios respaldados. \\
-    3 & M-01: alternativas de suministro compatibles. \\
-    4 & A-01/A-07: condición previa fuera de la suma compensatoria. \\
-    5 & L-01 y L-02, a partes iguales. \\
-    7 & M-01 y P-01, a partes iguales; suministro y personas. \\
-    8 & I-02: interrupciones externas atribuibles. \\
-    12 & P-01 y P-02, a partes iguales. \\
-    14 & O-01: control de acceso y vigilancia. \\
-    15 & E-02 e I-01, a partes iguales: disposición y expansión. \\
-    \hline
-  \end{tabularx}
-  \caption[Correspondencia entre prioridades e indicadores]{Correspondencia
-  de las prioridades. Fuente: Elaboración propia; los repartos y la interpretación
-  de competencia como efectos sobre suministro y personas son hipótesis del estudio.}
-  \label{tab:traslado-prioridades}
-\end{table}
-
-Si $D_i$ es el conjunto de indicadores asignados al factor $i$, se calcula
-su importancia acumulada $q_j$ y el peso global $g_j$:
-\begin{equation}
-  q_j=\sum_{i:j\in D_i}\frac{p_i}{|D_i|},\qquad
-  g_j=\frac{q_j}{\sum_\ell q_\ell},\qquad \sum_j g_j=1.
-  \label{eq:pesos-directos}
-\end{equation}
-El factor 4 no interviene en esta suma. El denominador es 9,8058 y conserva
-el 98,058\,\% de la importancia original; el 1,942\,\% restante corresponde
-a aquella condición previa. Esta normalización estructural se fija antes
-de conocer las notas y no retira indicadores por falta de datos. La
-ponderación directa no produce matrices AHP; CI y CR no son aplicables.
-
-Las puntuaciones $s_{fk}(a)$ pertenecen a una escala de 0 a 100, donde $a$
-identifica el espacio físico y $k$ el indicador dentro de la familia $f$. Las anclas
-numéricas se aplican por interpolación lineal y los niveles cualitativos por
-condiciones descritas. Las anclas se mantienen fijas antes de puntuar y permanecen
-independientes del conjunto de espacios, de modo que retirar una alternativa
-no recalibre las restantes. El resultado de una alternativa admisible y con
-datos completos será
-\begin{equation}
-  S(a)=\sum_f w_f\sum_k w_{k\mid f}\,s_{fk}(a),
-  \label{eq:ahp-indicadores}
-\end{equation}
-donde $w_f=\sum_{j\in f}g_j$ es el peso de familia y
-$w_{k\mid f}=g_{fk}/w_f$ el peso local del indicador.
-Cada término identifica su contribución al resultado. Un dato desconocido
-mantiene su condición y no origina un cero ni una redistribución automática
-de pesos.
-
-La comparación económica suma desembolsos iniciales y costes recurrentes
-anuales durante diez años, en euros constantes de 2026 y sin descuento.
-Se mantienen separados los conceptos para no duplicar importes. Las ayudas
-no concedidas quedan fuera de la base y se examinan mediante escenarios
-respaldados. La sensibilidad incluye horizontes de cinco y quince años,
-variantes productivas y una red de suministro europea frente a la base
-española. Para cada familia se prevén cambios relativos de $\pm10\,\%$ y
-$\pm20\,\%$ en su peso, renormalizando proporcionalmente los demás.
-
-La figura~\ref{fig:proceso-emplazamiento} sintetiza la relación entre evidencia,
-preferencias y conclusión. El libro editable recoge las entradas y conserva
-fuente, unidad, fecha y condición de uso. El cálculo conserva las prioridades
-originales, sus destinos y la huella de su archivo; la evaluación combina
-los pesos con puntuaciones y sensibilidad. Los casos artificiales comprueban
-el cálculo en un ámbito separado de las observaciones territoriales.
+La figura~\ref{fig:proceso-emplazamiento} reúne la jerarquía conceptual y la secuencia realmente utilizada. Los quince criterios se conservan como factores con ponderaciones propias; la comprobación de admisibilidad precede a la interpretación de las puntuaciones y vuelve a intervenir al resolver la decisión.
 
 % Inicio figura fig:proceso-emplazamiento
 \begin{figure}[htbp]
   \centering
-  \begin{tikzpicture}[font=\small, node distance=6mm]
-    \node[tfg/datos, text width=10cm] (datos) {Caso y escenarios; regiones elegidas; fuentes de espacios físicos};
-    \node[tfg/caja, text width=10cm, below=of datos] (adm) {Comprobar uso, encaje, servicios y acceso\\Cumple / incumple / inconcluso};
-    \node[tfg/caja, text width=10cm, below=of adm] (esc) {Revisar indicadores, anclas fijas y cobertura territorial};
-    \node[tfg/caja, text width=10cm, below=of esc] (ahp) {Trasladar las prioridades recibidas a los indicadores\\Calcular pesos directos y conservar las hipótesis};
-    \node[tfg/caja, text width=10cm, below=of ahp] (eval) {Combinar indicadores y pesos; analizar contribuciones,\\empates y sensibilidad};
-    \node[tfg/espera, text width=10cm, below=of eval] (fin) {Selección respaldada o conclusión inconclusa\\según admisibilidad, datos y cobertura};
-    \foreach \a/\b in {datos/adm,adm/esc,esc/ahp,ahp/eval,eval/fin}
-      \draw[tfg/flecha] (\a) -- (\b);
+  \begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize\sffamily,
+    bloque/.style={draw=black,fill=black!5,rounded corners=1.5pt,
+      align=center,line width=0.7pt,inner sep=4pt},
+    concepto/.style={bloque,text width=3.35cm,minimum height=1.3cm},
+    operacion/.style={bloque,text width=2.25cm,minimum height=1.7cm,inner sep=3pt},
+    calculo/.style={postaction={pattern=north east lines,pattern color=black!12}}]
+    \draw[draw=red!65!black,fill=red!2,line width=0.9pt,rounded corners=4pt]
+      (-1.45,-0.95) rectangle (13.85,0.95);
+    \draw[draw=green!45!black,fill=green!2,line width=0.9pt,rounded corners=4pt]
+      (-1.45,-4.15) rectangle (13.85,-1.95);
+    \node[anchor=west,font=\small\sffamily\bfseries,text=black] at (-1.3,1.25)
+      {Jerarquía conceptual};
+    \node[concepto] (objetivo) at (1.1,0)
+      {\textbf{Objetivo}\\Seleccionar el\\emplazamiento};
+    \node[concepto] (criterios) at (6.2,0)
+      {\textbf{Quince criterios}\\Asignación directa\\de prioridades};
+    \node[concepto] (opciones) at (11.3,0)
+      {\textbf{Seis alternativas}\\Parcelas concretas\\identificadas};
+    \draw[tfg/flecha] (objetivo) -- (criterios);
+    \draw[tfg/flecha] (criterios) -- (opciones);
+    \node[anchor=west,font=\small\sffamily\bfseries,text=black] at (-1.3,-1.65)
+      {Procedimiento aplicado};
+    \node[operacion] (identificar) at (0,-3.05)
+      {\textbf{1. Evidencia}\\Identificación\\y fuentes};
+    \node[operacion,fill=white] (admitir) at (3.1,-3.05)
+      {\textbf{2. Aptitud}\\Comprobar\\admisibilidad};
+    \node[operacion,calculo] (notas) at (6.2,-3.05)
+      {\textbf{3. Notas}\\Rúbricas fijas\\de 0 a 100};
+    \node[operacion,calculo] (agregar) at (9.3,-3.05)
+      {\textbf{4. Agregación}\\Suma\\ponderada\\e intervalos};
+    \node[operacion,fill=white] (decidir) at (12.4,-3.05)
+      {\textbf{5. Decisión}\\Balance y\\contraste técnico};
+    \draw[tfg/flecha] (identificar) -- (admitir);
+    \draw[tfg/flecha] (admitir) -- (notas);
+    \draw[tfg/flecha] (notas) -- (agregar);
+    \draw[tfg/flecha] (agregar) -- (decidir);
+    \draw[tfg/flecha,dashed] (criterios.south) -- (6.2,-1.3)
+      -- (9.3,-1.3) -- (agregar.north);
+    \node[anchor=west,font=\scriptsize\sffamily] at (9.45,-1.55)
+      {Pesos normalizados};
   \end{tikzpicture}
-  \caption[Proceso de evaluación del emplazamiento]{Proceso de evaluación del
-  emplazamiento. Fuente: Elaboración propia; los requisitos críticos
-  inconclusos impiden cerrar una selección.}
+  \caption[Proceso de evaluación del emplazamiento]{Jerarquía conceptual y procedimiento de comparación. La primera fila representa los niveles propios del planteamiento multicriterio; la segunda, las operaciones efectivamente aplicadas mediante prioridades directas y agregación aditiva. Fuente: Elaboración propia.}
   \label{fig:proceso-emplazamiento}
 \end{figure}
 % Fin figura fig:proceso-emplazamiento
 
-\FloatBarrier
+\paragraph{Identificación y comprobación de admisibilidad}
+
+La primera fase reúne seis espacios físicos identificables mediante las fichas de los gestores, información catastral y documentación territorial. Una misma ubicación no se multiplica en alternativas por disponer de distintas modalidades de contratación. En el inventario vigente se comparan parcelas destinadas a una posible implantación industrial; la elección de esta modalidad no implica haber desarrollado el proyecto de construcción.
+
+Antes de interpretar las ventajas se examinan los requisitos A-01 a A-07. La tabla~\ref{tab:admisibilidad-emplazamiento} recoge las comprobaciones que pueden impedir o condicionar la utilización de una ubicación. Cada una admite tres estados: cumplimiento acreditado para el alcance estudiado, incompatibilidad acreditada o situación inconclusa. Una comprobación desconocida no equivale a incumplimiento, pero tampoco permite declarar aptitud completa.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption[Requisitos de admisibilidad del emplazamiento]{Comprobaciones independientes de las puntuaciones multicriterio. Fuente: Elaboración propia.}
+  \label{tab:admisibilidad-emplazamiento}
+  \begin{tabularx}{\linewidth}{lX}
+    \hline
+    Requisito & Objeto de la comprobación \\
+    \hline
+    A-01 & Compatibilidad urbanística y ambiental del uso industrial y las operaciones previstas. \\
+    A-02 & Disponibilidad física, geometría, retranqueos y encaje de superficies interiores y exteriores. \\
+    A-03 & Suficiencia del suministro eléctrico y condiciones de conexión. \\
+    A-04 & Caudal, calidad, puntas y condiciones del suministro de agua. \\
+    A-05 & Gestión y aceptación de residuos, efluentes y corrientes especiales del proceso. \\
+    A-06 & Acceso de mercancías, itinerarios autorizados y maniobras de los vehículos considerados. \\
+    A-07 & Condicionantes territoriales y requisitos generales de seguridad. \\
+    \hline
+  \end{tabularx}
+\end{table}
+
+Una parcela puede disponer de superficie suficiente y, sin embargo, no ofrecer una zona continua donde situar la nave y organizar los exteriores. La forma del perímetro y los retranqueos condicionan la huella realmente aprovechable; cuando intervienen varias parcelas, también importa que puedan utilizarse conjuntamente a efectos edificatorios. Con los suministros ocurre algo parecido: la presencia de una red pública en las proximidades permite identificar una posible conexión, pero no determina la potencia eléctrica, el caudal de agua ni las condiciones de servicio disponibles para la planta. Por ello, el encaje geométrico y las prestaciones de las acometidas se examinan al margen de las puntuaciones, ya que una incompatibilidad en cualquiera de estas condiciones no puede compensarse con ventajas en otros criterios.
+
+\paragraph{Prioridades directas y normalización}
+
+En el reparto inicial, expresado en fracciones decimales $q_i$, se asigna 0,10 a Demanda local y Carga impositiva; 0,09 a Acceso a distribuidores e Integración Logística; 0,08 a Precio Suelo, Acceso a mano de obra cualificada y Acceso a subvenciones; 0,07 a Competencia y Coste de mano de obra; 0,06 a Coste de acceso de agua, Seguridad y Acceso a instalaciones; 0,05 a Gestión de residuos; y 0,02 a Restricciones medioambientales y Meteorología. Estas quince cantidades suman 1,03. Por tanto, aunque su formato sea decimal, todavía no constituyen un reparto unitario.
+
+La normalización divide cada cantidad por la suma común. Así se conservan las proporciones de importancia entre criterios y se expresa su participación relativa en un total igual a la unidad:
+
+\begin{equation}
+  \widehat{w}_i=\frac{q_i}{\displaystyle\sum_{j=1}^{15}q_j}
+  =\frac{q_i}{1{,}03},
+  \qquad \sum_{i=1}^{15}\widehat{w}_i=1.
+  \label{eq:normalizacion-prioridades}
+\end{equation}
+
+La condición de la ecuación~\ref{eq:normalizacion-prioridades} hace que la suma ponderada sea una media en la escala de las notas: si una alternativa recibiera 100 en todos los criterios, su valoración sería 100. Utilizar directamente el reparto inicial daría 103 y sobredimensionaría todas las contribuciones en el mismo factor. Normalizar equilibra la participación total sin igualar los criterios ni introducir preferencias nuevas.
+
+El archivo de prioridades conserva el reparto normalizado en una escala de diez, con cuatro decimales: $p_i=\operatorname{redondeo}_{4}(10\widehat{w}_i)$. Las quince cantidades almacenadas suman exactamente 10,0000. El balance vigente utiliza esos valores, de modo que el peso operativo es:
+
+\begin{equation}
+  w_i=\frac{p_i}{\displaystyle\sum_{j=1}^{15}p_j}=\frac{p_i}{10},
+  \qquad \sum_{i=1}^{15}w_i=1.
+  \label{eq:pesos-directos}
+\end{equation}
+
+Por ejemplo, al aplicar la ecuación~\ref{eq:pesos-directos}, $q_i=0{,}10$ conduce a $\widehat{w}_i=0{,}097087\ldots$, a la prioridad guardada $p_i=0{,}9709$ y al peso operativo $w_i=0{,}09709$, equivalente al 9,709\,\% mostrado en la matriz. Para $q_i=0{,}02$, los valores son $p_i=0{,}1942$ y $w_i=0{,}01942$, esto es, el 1,942\,\%. El desglose decimal procede de esa normalización y de su redondeo de registro; no representa una precisión adicional de la valoración inicial. La agregación conserva los pesos operativos para reproducir las calificaciones consolidadas.
+
+El peso expresa cuánto influye cada criterio en el total, mientras que la nota describe en qué medida una parcela satisface su rúbrica. Las prioridades se conservan aunque falten datos sobre una alternativa, sin redistribuirlas entre indicadores ni renormalizarlas sobre los factores conocidos. Restricciones medioambientales mantiene también su peso, pues valora diferencias entre alternativas compatibles; una prohibición ambiental acreditada se resuelve mediante la admisibilidad.
+
+Las reglas de puntuación son convenciones académicas fijas, aplicadas por igual a los seis espacios y no ajustadas posteriormente a los mejores resultados observados. Cada rúbrica transforma la evidencia disponible en una nota $s_{ik}$ comprendida entre cero y cien, donde una nota superior representa una situación más favorable para el criterio $i$ en la alternativa $k$.
+
+Las rúbricas convierten la evidencia de cada alternativa en notas sin modificar el reparto de pesos. Sus umbrales son comunes para las seis parcelas, de modo que una calificación depende de las condiciones acreditadas y no del resultado obtenido por las demás. Las rúbricas simples producen notas discretas, mientras que las compuestas pueden generar valores decimales al combinar varios indicadores. En Integración Logística, por ejemplo, se puntúan primero los tres arcos mediante sus escalas fijas y después se combinan las notas con coeficientes de referencia de 0,25, 0,25 y 0,50. Sobre ese resultado se aplica el peso $w_i$ del criterio. Así, el extremo logístico de 62,5 de Magaz aporta $0{,}08738\times62{,}5=5{,}46125$ puntos, que aparecen como 5,46 en la matriz. El redondeo se realiza para presentar la contribución, no antes de incorporarla a la suma global.
+
+\paragraph{Agregación e incertidumbre de las notas}
+
+La puntuación global se define mediante el modelo aditivo:
+
+\begin{equation}
+  S_k=\sum_{i=1}^{15}w_i\,s_{ik},
+  \qquad 0\leq S_k\leq100.
+  \label{eq:ahp-indicadores}
+\end{equation}
+
+La ecuación~\ref{eq:ahp-indicadores} obtiene la valoración global de cada emplazamiento mediante la suma de las calificaciones ponderadas de los quince criterios, lo que permite relacionar las diferencias entre alternativas con los factores que las originan. Cada contribución $w_i s_{ik}$ se expresa en puntos sobre cien y puede interpretarse individualmente antes de obtener el total.
+
+Cuando una nota no puede fijarse de manera puntual, se conserva un intervalo $s_{ik}\in[s_{ik}^{-},s_{ik}^{+}]$. Como muestra la ecuación~\ref{eq:intervalo-emplazamiento}, sus extremos se agregan con los mismos pesos para obtener los límites inferior y superior de la puntuación global:
+
+\begin{equation}
+  S_k\in\left[\sum_{i=1}^{15}w_i s_{ik}^{-},\;\sum_{i=1}^{15}w_i s_{ik}^{+}\right].
+  \label{eq:intervalo-emplazamiento}
+\end{equation}
+
+La ausencia total de evaluación de un criterio mantiene el intervalo de notas $[0,100]$. Asignarle un cero, una media o un valor favorable supondría fijar una nota que la evidencia no permite determinar. Los intervalos expresan las posibilidades analíticas admitidas por las reglas y evidencias registradas, sin atribuirles una probabilidad: no son intervalos de confianza estadísticos ni demuestran que todas las combinaciones intermedias de condiciones puedan producirse simultáneamente.
+
+Los resultados se calculan conservando la precisión interna del balance. Las cifras de las tablas se redondean para facilitar la lectura, por lo que la suma de las contribuciones visibles puede diferir ligeramente del extremo global indicado. La primera posición se considera inequívoca cuando la cota inferior de una alternativa supera las cotas superiores de todas las demás. El solapamiento entre otros intervalos deja sin resolver su orden relativo; utilizar sus puntos medios impondría una clasificación que las notas disponibles no sostienen.
+
+\paragraph{Escenarios y resolución de la decisión}
+
+La comparación principal utiliza una demanda y una red logística comunes. Para el transporte se puntúan por separado los arcos de suministro desde Ourense y Aretxabaleta y el arco de expedición hacia Valladolid, con pesos analíticos de referencia de 0,25, 0,25 y 0,50. Se examinan además variaciones del peso del destino y la alternativa de Steyr. Estas ponderaciones internas son hipótesis de construcción del indicador logístico, sin modificar los quince pesos establecidos para la evaluación.
+
+El resultado se interpreta en dos etapas. En primer lugar se determina si existe una alternativa numéricamente dominante con las calificaciones y la incertidumbre disponibles. Después se comprueba si esa alternativa puede albergar la actividad conforme al programa espacial y a las condiciones críticas de admisibilidad. Solo la convergencia de ambos análisis permite justificar una elección definitiva; en caso contrario se conserva el liderazgo comparativo y se identifican las comprobaciones que condicionan su materialización.
+
+% Procedencia: data/emplazamiento/criterios-usuario.json; data/emplazamiento/comparacion-criterios.json; results/emplazamiento/balance-criterios.json; SPEC-001-evaluacion-emplazamientos-ahp.md.

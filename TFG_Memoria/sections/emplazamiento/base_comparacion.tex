@@ -1,20 +1,17 @@
-\subsubsection{Base común de comparación y aplicación del predimensionado}
+\subsubsection{Base común de comparación}
 \label{subsubsec:base-emplazamiento}
 
-Los siguientes datos y cálculos constituyen la aplicación del procedimiento
-al caso. Se emplean con una misma regla en todas las ubicaciones. Las cifras
-de reserva son resultados parciales del predimensionado logístico; no son
-reglas generales del método ni necesidades globales de superficie.
+Las alternativas se comparan con el mismo volumen productivo, la misma política de almacenamiento y las mismas necesidades de acceso. Así, las diferencias de valoración responden a las condiciones de los emplazamientos y no a modificar el programa industrial para ajustarlo a cada parcela. Se conserva, por tanto, un escenario productivo de referencia, cuyas envolventes espaciales sirven para el estudio preliminar y deberán contrastarse en la implantación posterior.
 
-\paragraph{Hipótesis productivas y calendario.}
-La referencia anual confirmada por el autor es 300.000 motores equivalentes,
-con una culata y un cigüeñal por unidad. La tabla~\ref{tab:escenarios-emplazamiento}
-separa los flujos por componente. Los volúmenes de sensibilidad son escenarios
-exploratorios y no previsiones de demanda.
+\paragraph{Alcance productivo y calendario}
+
+La producción de referencia es de \textbf{300.000 piezas buenas por familia y año}, con una culata y un cigüeñal por motor equivalente. Ambas familias se someten a mecanizado, operaciones de acabado y control, con los servicios auxiliares correspondientes. La tabla~\ref{tab:escenarios-emplazamiento} recoge las variantes de volumen empleadas para sensibilidad; no representan pedidos confirmados ni objetivos comerciales contratados.
 
 \begin{table}[htbp]
   \centering
   \small
+  \caption[Volúmenes productivos de referencia]{Piezas buenas anuales por familia en los escenarios de estudio. Fuente: Elaboración propia.}
+  \label{tab:escenarios-emplazamiento}
   \begin{tabular}{lrr}
     \hline
     Escenario & Culatas/año & Cigüeñales/año \\
@@ -24,129 +21,82 @@ exploratorios y no previsiones de demanda.
     Volumen mayor & 360.000 & 360.000 \\
     \hline
   \end{tabular}
-  \caption[Flujos anuales del caso]{Flujos anuales por componente. Fuente:
-  Elaboración propia a partir del volumen de referencia; sin capacidad
-  productiva ni demanda contratada demostradas.}
-  \label{tab:escenarios-emplazamiento}
 \end{table}
 
-El calendario BASE corresponde al año 2025, de lunes a viernes, con tres
-turnos nominales de ocho horas y cierre productivo del 1 al 21 de agosto,
-ambos incluidos. La variante de agosto completo queda como antecedente de
-sensibilidad. Los festivos, fines de semana y cierres se cuentan sin duplicar
-fechas; los recuentos municipales conservan las condiciones de sus fuentes.
-El mínimo legal de vacaciones es de treinta días naturales por trabajador;
-sus fechas se fijan en el calendario de empresa~\cite{estatutoVacaciones}.
-La duración convencional y los relevos se distinguen del cierre de planta.
-Siguen pendientes comprobaciones locales, la dotación de cobertura y las
-pérdidas efectivas. El tiempo
-nominal no acredita producción: se propone distinguir disponibilidad,
-rendimiento y calidad mediante OEE. La documentación de Vorne explica estos
-factores y advierte que la referencia del 85\,\% no es un estándar universal
-para todas las empresas~\cite{vorneWorldClassOEE}. No se adopta un porcentaje
-de diseño sin datos de la ruta configurada.
+El calendario nominal corresponde a 2025, con tres turnos de ocho horas, de lunes a viernes, y cierre productivo desde el 1 hasta el 21 de agosto, ambos incluidos. La programación distingue días laborables, festivos y cierre sin duplicar fechas.
 
-La operación sostenible requiere revisar conjuntamente paradas, ciclos y
-piezas conformes. El mantenimiento preventivo y por condición debe ajustarse
-al riesgo y al coste de intervención; la evidencia de NIST relaciona las
-estrategias de mantenimiento con pérdidas por paradas y defectos, sin aportar
-tasas transferibles a este caso~\cite{thomas2020maintenance}. Para los cambios
-de referencia, SMED separa tareas internas y externas y permite preparar
-útiles y materiales antes de la parada~\cite{sahin2022smed}. El control de
-calidad debe comprobar estabilidad y especificaciones antes de interpretar
-índices de capacidad~\cite{nistProcessCapability}. Estas prácticas orientan
-el registro de pérdidas; no implican igualar los tres factores OEE ni fijar
-el inventario de equipos.
+Las pérdidas por disponibilidad, rendimiento y calidad deberán evaluarse cuando se definan los ciclos y recursos. Por ello, el calendario aporta una referencia temporal para estimar capacidad, pero no determina la producción efectiva. La eficacia global de los equipos (OEE, \textit{overall equipment effectiveness}) no tiene todavía un valor estimado que permita incorporar esas pérdidas al dimensionado~\cite{vorneWorldClassOEE}.
 
-\paragraph{Recursos y servicios: estimación preliminar.}
-El predimensionado utiliza envolventes de equipos representativos sin cerrar
-un inventario de compra. MAG publica 11,2 m\textsuperscript{2} para el SPECHT
-450 DUO, cuya familia incluye aplicaciones de culata~\cite{ffgSpechtDuo}.
-Ecoclean publica 7,0 × 3,2 m y 7,9 × 3,6 m para dos variantes EcoCflex,
-respectivamente~\cite{ecoclean2024EcoCflex}. Esas referencias no incluyen una
-ruta completa con paralelismo, stocks, circulación y auxiliares. Tampoco
-permiten extrapolar una parcela mediante ratios por motor. Superficie útil,
-exteriores, potencia, agua, efluentes, residuos, perfiles y tráfico conservan
-datos críticos pendientes; los anteriores escenarios de áreas integradas
-permanecen únicamente como antecedentes de investigación.
+La referencia logística mantiene las entregas durante el cierre productivo. La suspensión de expediciones en esas fechas se conserva como sensibilidad, dado que exigiría coordinación con el destino y modificaría de forma importante la reserva de producto terminado. Ninguno de los dos calendarios se atribuye como condición contractual a HORSE Valladolid, utilizado únicamente como nodo geográfico hipotético.
 
-\paragraph{Aplicación al inventario y resultados de reserva.}
-El inventario se separa por función: ciclo de reposición, protección frente
-a interrupciones, material en proceso, reserva programada de cierre y
-retornables. Graves relaciona el stock de ciclo con lote y frecuencia, y el
-de seguridad con la variabilidad durante la reposición y la revisión del
-inventario~\cite{graves2005inventoryPlanning}. Esa distinción orienta el
-predimensionado sin establecer días universales de cobertura.
+\paragraph{Inventario y reserva del cierre}
 
-Para aislar el efecto de la parada se comparan entregas continuadas y
-suspendidas del 1 al 21 de agosto. En ambos casos se distribuyen uniformemente
-las mismas 300.000 piezas anuales por familia entre las jornadas de entrega
-de lunes a viernes, excluidos los festivos nacionales y autonómicos de
-Castilla y León y los locales de Valladolid de 2025~\cite{boe2024fiestas2025,valladolid2025festivos}.
-Es una hipótesis de comparación aceptada por el autor, sin atribuir al cliente
-un calendario empresarial comprobado. La tabla~\ref{tab:reserva-cierre}
-presenta la reserva específica para las entregas durante el cierre.
+Todo el almacenamiento se sitúa dentro del emplazamiento. La organización distingue producto terminado, preformas, material en proceso, retornables, herramientas y corrientes de residuos, además de las reservas que permiten atender variaciones de reposición y expedición. Esta separación responde a que el stock de ciclo y el de protección se originan por mecanismos diferentes y no pueden calcularse mediante una única cobertura universal~\cite{graves2005inventoryPlanning}.
 
-\begin{table}[H]
+Para mantener las entregas durante el cierre productivo de agosto se considera una reserva equivalente a catorce jornadas de expedición. Con bastidores de doce piezas de una misma familia y base de 1.200 por 1.000 mm, esta reserva requiere 1.406 bastidores por familia. Si coinciden además dos reposiciones diarias perdidas, la cantidad asciende a 1.607 bastidores por familia. La reserva del cierre permite mantener el suministro al destino mientras la planta permanece cerrada; el incremento cubre además la pérdida de reposición considerada. La tabla~\ref{tab:reserva-cierre} compara este funcionamiento con la suspensión de entregas, que elimina la reserva específica del cierre, pero no las demás necesidades de almacenamiento.
+
+\begin{table}[htbp]
   \centering
   \small
+  \caption[Reserva durante el cierre productivo]{Reserva específica asociada a expediciones del 1 al 21 de agosto; no equivale al almacén completo. Fuente: Elaboración propia.}
+  \label{tab:reserva-cierre}
   \begin{tabular}{lrrr}
     \hline
-    Entregas en el cierre & Jornadas/año & Piezas/familia & Huella, m\textsuperscript{2} \\
+    Entregas durante el cierre & Jornadas anuales & Piezas/familia de reserva & Huella sin apilar, m\textsuperscript{2} \\
     \hline
     Continuadas & 249 & 16.868 & 3.374,4 \\
     Suspendidas & 235 & 0 & 0 \\
     \hline
   \end{tabular}
-  \caption[Reserva para las entregas durante el cierre]{Reserva específica
-  del cierre productivo. Fuente: Elaboración propia con los calendarios
-  citados y los bastidores preliminares de doce piezas y base de
-  1.200 × 1.000 mm. La huella comprende ambas familias sin apilado; las piezas
-  se redondean al entero superior por familia.}
-  \label{tab:reserva-cierre}
 \end{table}
 
-En la hipótesis continuada se obtienen catorce jornadas de entrega durante
-la parada, excluido el 15 de agosto. La reserva exige 1.406 bastidores por
-familia. Los ceros de la segunda hipótesis afectan solo a esa reserva;
-no implican existencias ni almacén total nulos. Falta comprobar la capacidad
-de formar las existencias antes del cierre.
+El cero del escenario suspendido afecta exclusivamente a la reserva por expediciones durante el cierre. Permanecen las necesidades de material de ciclo, preformas y otros stocks. Además, la formación anticipada de existencias antes de agosto depende de la capacidad y de la programación productiva, por lo que la superficie calculada no demuestra por sí sola que esa política pueda ejecutarse.
 
-Como contingencias explícitas del estudio se comparan protecciones de una
-y dos reposiciones diarias perdidas, sin atribuirles un nivel de servicio
-estadístico. Para producto final y entregas continuadas, la coincidencia
-íntegra de reserva y protección exigiría 3.616,8--3.856,8 m\textsuperscript{2}
-de huella. Con entregas suspendidas, la protección aislada ocuparía
-256,8--511,2 m\textsuperscript{2}. Estas magnitudes excluyen existencias de
-ciclo, preformas, material en proceso, vacíos, no conformes, calles y
-manipulación; no completan la superficie útil ni acreditan el encaje de una
-ubicación. Las preformas requieren consumo, rendimiento y soporte propios,
-sin trasladarles la capacidad de los bastidores finales.
+\paragraph{Disposición de almacén}
 
-\paragraph{Efecto de la reserva sobre el cribado de inmuebles.}
-La reserva de 3.374,4 m\textsuperscript{2} permite una primera comprobación
-sin completar los ciclos de mecanizado. Como antecedente del cribado, en
-la nave de PLAZA GTI 505503, los 8.113
-m\textsuperscript{2} de planta baja anunciados dejarían 4.738,6
-m\textsuperscript{2} antes de asignar circulación, producción, otros stocks
-y auxiliares~\cite{gti505503}. En Valladares, los 2.971 m\textsuperscript{2}
-anunciados para la planta inferior serían 403,4 m\textsuperscript{2} menores
-que la huella de la reserva~\cite{localesLO51905}. Por tanto, almacenar
-toda esa reserva en aquella planta, con posiciones individuales en suelo,
-no es compatible con dicha hipótesis. Su traslado a la planta superior
-requeriría comprobar estructura y transferencias; suspender entregas o
-apilar constituye un escenario distinto que no se adopta por conveniencia
-del inmueble.
+La disposición selectiva estudiada utiliza bastidores con acceso individual y estanterías de hasta tres niveles, incluido el suelo. Se adoptan filas dobles espalda con espalda, holguras por posición y calles de circulación compartidas. Los anchos de pasillo explorados son 3,8 y 4,2 m; la segunda referencia proporciona mayor margen geométrico para la maniobra. Quedan pendientes la elección de la carretilla y la comprobación de su capacidad residual para la carga y la altura previstas.
 
-Para PLISAN LE-3.6, el coeficiente publicado de 0,7 aplicado a 8.743,50
-m\textsuperscript{2} da un techo de 6.120,45 m\textsuperscript{2} edificables;
-la misma reserva consumiría el 55,1\,\% de ese techo antes de las restantes
-funciones~\cite{plisan2026adjudicacion,plisanServicios}. El techo edificable
-no acredita superficie útil ni ocupación en una sola planta. En Magaz e
-Ircio falta una envolvente edificable atribuible al lote que permita efectuar
-la misma resta. Estos contrastes muestran qué configuración logística puede
-cambiar el cribado y dónde se necesita más evidencia; no son notas de E-01
-ni comprobaciones completas de A-02.
+Con tres niveles, pasillos de 4,2 m y coexistencia de la reserva de cierre con dos reposiciones, la envolvente calculada para el almacén es de \textbf{4.811,06 m\textsuperscript{2}}. Esta superficie corresponde únicamente al almacén y se utiliza como referencia común para comparar los inmuebles. Su implantación requerirá comprobar la estantería, la altura útil, las cargas, la protección contra incendios y la circulación de personas. La disposición estudiada permite estimar una necesidad espacial, sin demostrar que sea la solución de almacenamiento óptima.
 
+\paragraph{Envolvente funcional de nave y exteriores}
 
-\FloatBarrier
+Para relacionar el almacén con el resto de la instalación se organiza un programa preliminar por funciones. Las áreas adicionales incluyen las zonas de mecanizado y control de las dos familias, recepción y expedición, preformas y retornables, material en proceso, metrología climatizada, mantenimiento, fluidos, residuos y servicios de personal. Se conservan dos extremos de estudio que permiten explorar soluciones compactas sin imponer una distribución definitiva.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption[Programa superficial preliminar]{Envolventes espaciales comunes para el cribado de parcelas; no representan una demanda definitiva de superficie ni un proyecto constructivo. Fuente: Elaboración propia.}
+  \label{tab:programa-superficies-emplazamiento}
+  \begin{tabularx}{\linewidth}{Xrr}
+    \hline
+    Bloque de estudio & Mínimo, m\textsuperscript{2} & Extremo técnico, m\textsuperscript{2} \\
+    \hline
+    Mecanizado y control de culata & 420 & 720 \\
+    Mecanizado y control de cigüeñal & 650 & 1.100 \\
+    Recepción, expedición, preformas y retornables & 650 & 950 \\
+    Material en proceso, cuarentena y circulación troncal & 220 & 380 \\
+    Metrología y atemperamiento & 110 & 180 \\
+    Herramientas y mantenimiento & 150 & 260 \\
+    Fluidos, filtración, virutas y servicios técnicos & 260 & 420 \\
+    Vestuarios y oficinas técnicas & 180 & 280 \\
+    \hline
+    Total adicional cubierto, $A$ & 2.640 & 4.290 \\
+    Almacén de referencia & 4.811,06 & 4.811,06 \\
+    \textbf{Nave completa de estudio} & \textbf{7.451,06} & \textbf{9.101,06} \\
+    Exteriores de mercancías & 3.200 & 4.800 \\
+    \textbf{Parcela neta de referencia} & \textbf{10.651,06} & \textbf{13.901,06} \\
+    \hline
+  \end{tabularx}
+\end{table}
+
+El programa reserva entre 3.200 y 4.800 m\textsuperscript{2} de exteriores para atraque, circulación de mercancías, espera, desenganche y servicios asociados. Estas superficies compactas permiten estimar la ocupación inicial de la parcela, pero su aprovechamiento depende de la posición de los accesos y muelles, de las separaciones a linderos y de las trayectorias de los vehículos. La referencia de conjuntos de hasta 32 m exige comprobar los itinerarios autorizados, los radios de giro y el espacio barrido durante la entrada, la maniobra y la salida, además de resolver los posibles cruces con peatones. Por tanto, la reserva superficial es una hipótesis de predimensionado y no demuestra todavía que la circulación exterior pueda desarrollarse en condiciones adecuadas.
+
+La suma cubierta de 7.451,06 a 9.101,06 m\textsuperscript{2} y la superficie neta de parcela de 10.651,06 a 13.901,06 m\textsuperscript{2} establecen los márgenes que se aplican a todas las alternativas. Una parcela con área inferior a una necesidad mínima demostrada resultaría incompatible con esa configuración. En cambio, un área catastral superior al límite de referencia no prueba por sí sola la implantación: es necesario situar los edificios y los exteriores dentro del perímetro útil y de sus restricciones.
+
+\paragraph{Red geográfica de referencia}
+
+Se mantienen dos nodos de abastecimiento, Ourense y Aretxabaleta, y un destino principal de expedición en Valladolid. La comparación utiliza recorridos por carretera en ambos sentidos cuando corresponde, con una misma regla de cálculo y sin atribuir contratos a empresas próximas a esos nodos. El destino de Steyr se reserva para examinar la sensibilidad a una orientación europea de la red.
+
+La logística influye en la puntuación mediante su criterio específico, mientras que las exigencias de acceso final de mercancías permanecen como comprobación de admisibilidad. Del mismo modo, la proximidad de suministradores y gestores se refleja en las coberturas de sus respectivos criterios, sin volver a añadir sus distancias a la nota logística principal. La matriz siguiente aplica estas reglas comunes al conjunto de espacios identificados.
+
+% Procedencia: data/emplazamiento/calendario-2025.json; data/emplazamiento/almacenamiento-preliminar.json; data/emplazamiento/envolvente-planta-preliminar.json; data/emplazamiento/red-logistica.json; results/emplazamiento/reserva-cierre.json; results/emplazamiento/almacenamiento-preliminar.json; results/emplazamiento/envolvente-planta-preliminar.json.

@@ -1,107 +1,109 @@
-\subsubsection{Comparación global y resolución de la decisión}
-\label{subsubsec:decision-emplazamiento}
+% Este archivo define dos bloques. 03_emplazamiento.tex imprime la matriz antes de alternativas.tex y la conclusión después. La matriz no se duplica.
+\newcommand{\MatrizComparativaEmplazamiento}{%
+  \subsubsection{Matriz comparativa de los quince criterios}
+  \label{subsubsec:matriz-emplazamiento}
+  La tabla~\ref{tab:matriz-criterios-emplazamiento} recoge las notas, intervalos y aportaciones ponderadas del escenario de referencia y sus sensibilidades documentadas. Las notas se expresan de 0 a 100; cada columna de puntos contiene el producto de la nota por el peso, que se presenta en porcentaje. Los extremos globales se calculan con precisión completa y se muestran con dos decimales, por lo que pueden diferir ligeramente de la suma de las contribuciones redondeadas que aparecen en la tabla.
 
-El balance relaciona tres elementos diferentes: las prioridades del autor,
-las calificaciones obtenidas por cada espacio y su admisibilidad.
-Las valoraciones de la tabla~\ref{tab:prioridades-emplazamiento} y su
-correspondencia analítica resuelven la ponderación. La tabla~\ref{tab:pesos-directos}
-presenta el resultado de aplicar la ecuación~\ref{eq:pesos-directos}.
-La importancia económica concentra varios factores del autor, pero el coste
-se mide una sola vez. Los pesos no completan las mediciones territoriales.
-
-\begin{table}[H]
-  \centering\small
-  \begin{tabular}{lrr}
+  Los intervalos representan posibilidades analíticas conforme a las evidencias y rúbricas, no intervalos de confianza. Un criterio sin evaluación conserva $[0,100]$ y no equivale a una nota nula. El orden obtenido corresponde a la suma ponderada y requiere contrastarse después con la admisibilidad física y legal. Las columnas identifican Magaz A.2 como M2-10+M2-11+M2-12; Ircio como 14.14; PLATEA como LI-1.7; PLAZA como ALI-30; PLISAN como LE-3.6; y A Reigosa como P-08.
+  \par\smallskip
+  \clearpage
+  \begin{landscape}
+  \begingroup
+  \singlespacing
+  \fontsize{9}{10.5}\selectfont
+  \setlength{\tabcolsep}{0.9pt}
+  \renewcommand{\arraystretch}{1.1}
+  \captionsetup{hypcap=false}
+  \centering
+  \captionof{table}[Matriz multicriterio de emplazamientos]{Matriz de quince criterios y seis alternativas. Fuente: Elaboración propia.}
+  \label{tab:calificaciones-emplazamiento}
+  \label{tab:matriz-criterios-emplazamiento}
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\centering\arraybackslash}p{1.03cm}*{6}{>{\centering\arraybackslash}p{1.72cm}>{\centering\arraybackslash}p{1.48cm}}@{}}
     \hline
-    Familia / indicador & Peso global, \% & Peso de familia, \% \\
+    \textbf{Criterio} & \textbf{Peso \%} & \multicolumn{2}{c}{\textbf{Magaz A.2}} & \multicolumn{2}{c}{\textbf{Ircio 14.14}} & \multicolumn{2}{c}{\textbf{PLATEA LI-1.7}} & \multicolumn{2}{c}{\textbf{PLAZA ALI-30}} & \multicolumn{2}{c}{\textbf{PLISAN LE-3.6}} & \multicolumn{2}{c}{\textbf{Reigosa P-08}} \\
+    & & \multicolumn{2}{c}{ESP-CYL-01} & \multicolumn{2}{c}{ESP-CYL-02} & \multicolumn{2}{c}{ESP-ARA-01} & \multicolumn{2}{c}{ESP-ARA-03} & \multicolumn{2}{c}{ESP-GAL-01} & \multicolumn{2}{c}{ESP-GAL-03} \\
+    \cline{3-14}
+    & & Nota & Puntos & Nota & Puntos & Nota & Puntos & Nota & Puntos & Nota & Puntos & Nota & Puntos \\
     \hline
-    Mercado: M-01 & 12,3763 & 12,3763 \\
-    Logística: L-01 / L-02 & 14,3568 / 4,4555 & 18,8123 \\
-    Economía: E-01 / E-02 & 43,5640 / 2,9702 & 46,5342 \\
-    Infraestructuras: I-01 / I-02 & 2,9702 / 1,9805 & 4,9506 \\
-    Personas: P-01 / P-02 & 7,4257 / 3,9604 & 11,3861 \\
-    Seguridad: O-01 & 5,9404 & 5,9404 \\
+    Demanda local & 9,709 & 25 & 2,43 & 0 & 0,00 & 0 & 0,00 & 0 & 0,00 & 0 & 0,00 & 0 & 0,00 \\
+    Precio Suelo & 7,767 & 100 & 7,77 & 75 & 5,83 & 75 & 5,83 & 50 & 3,88 & 50 & 3,88 & 50 & 3,88 \\
+    Acceso a distribuidores & 8,738 & 80--100 & 6,99--8,74 & 80--100 & 6,99--8,74 & 100 & 8,74 & 100 & 8,74 & 100 & 8,74 & 100 & 8,74 \\
+    Restricciones medioambientales & 1,942 & 0--100 & 0,00--1,94 & 0--100 & 0,00--1,94 & 0--100 & 0,00--1,94 & 0--100 & 0,00--1,94 & 0--100 & 0,00--1,94 & 0--100 & 0,00--1,94 \\
+    Integración Logística & 8,738 & 62,5--87,5 & 5,46--7,65 & 53,125--59,375 & 4,64--5,19 & 15,625--21,875 & 1,37--1,91 & 31,25--43,75 & 2,73--3,82 & 31,25--43,75 & 2,73--3,82 & 31,25--43,75 & 2,73--3,82 \\
+    Carga impositiva & 9,709 & 75 & 7,28 & 0--50 & 0,00--4,85 & 75 & 7,28 & 75 & 7,28 & 75 & 7,28 & 75 & 7,28 \\
+    Competencia & 6,796 & 100 & 6,80 & 75--100 & 5,10--6,80 & 25--100 & 1,70--6,80 & 100 & 6,80 & 100 & 6,80 & 100 & 6,80 \\
+    Meteorología & 1,942 & 25 & 0,49 & 50 & 0,97 & 25 & 0,49 & 25 & 0,49 & 75 & 1,46 & 75 & 1,46 \\
+    Coste de acceso de agua & 5,825 & 100 & 5,83 & 50 & 2,91 & 100 & 5,83 & 75 & 4,37 & 75 & 4,37 & 75--100 & 4,37--5,83 \\
+    Gestión de residuos & 4,854 & 100 & 4,85 & 100 & 4,85 & 25--100 & 1,21--4,85 & 100 & 4,85 & 100 & 4,85 & 100 & 4,85 \\
+    Coste de mano de obra & 6,796 & 75 & 5,10 & 50 & 3,40 & 75 & 5,10 & 75 & 5,10 & 50 & 3,40 & 50 & 3,40 \\
+    Acceso a mano de obra cualificada & 7,767 & 100 & 7,77 & 100 & 7,77 & 100 & 7,77 & 100 & 7,77 & 100 & 7,77 & 100 & 7,77 \\
+    Acceso a subvenciones & 7,767 & 100 & 7,77 & 100 & 7,77 & 100 & 7,77 & 75 & 5,83 & 100 & 7,77 & 100 & 7,77 \\
+    Seguridad & 5,825 & 25 & 1,46 & 50 & 2,91 & 75 & 4,37 & 100 & 5,83 & 100 & 5,83 & 75 & 4,37 \\
+    Acceso a instalaciones & 5,825 & 100 & 5,83 & 100 & 5,83 & 75--100 & 4,37--5,83 & 100 & 5,83 & 50--100 & 2,91--5,83 & 100 & 5,83 \\
     \hline
-    Total & 100 & 100 \\
+    \textbf{Total, puntos} & \textbf{100,000} & \multicolumn{2}{c}{\textbf{75,80--81,67}} & \multicolumn{2}{c}{\textbf{58,96--69,75}} & \multicolumn{2}{c}{\textbf{61,80--74,48}} & \multicolumn{2}{c}{\textbf{69,48--72,51}} & \multicolumn{2}{c}{\textbf{67,78--73,73}} & \multicolumn{2}{c}{\textbf{69,23--73,73}} \\
+    \textbf{Orden} & --- & \multicolumn{2}{c}{\textbf{1 numérico}} & \multicolumn{2}{c}{sin resolver} & \multicolumn{2}{c}{sin resolver} & \multicolumn{2}{c}{sin resolver} & \multicolumn{2}{c}{sin resolver} & \multicolumn{2}{c}{sin resolver} \\
     \hline
   \end{tabular}
-  \caption[Pesos directos de la comparación]{Pesos directos. Fuente:
-  Elaboración propia a partir de las valoraciones del autor y la correspondencia
-  declarada; el cálculo conserva toda su precisión y la tabla redondea.}
-  \label{tab:pesos-directos}
-\end{table}
+  \endgroup
+  \end{landscape}
+  \clearpage
+}
 
-La tabla~\ref{tab:calificaciones-emplazamiento} presenta el estado de las
-calificaciones de los diez indicadores de la jerarquía. Se usan las
-abreviaturas CYL-1 y CYL-2 para Magaz e Ircio, ARA-1 y ARA-2 para PLATEA
-y ALI-30 de PLAZA, y GAL-1 y GAL-2 para PLISAN y Valladares.
-ND significa que no existe una calificación calculable con los datos
-disponibles; no es una nota de cero ni un empate.
+\newcommand{\DecisionEmplazamiento}{%
+  \subsubsection{Balance global y alcance de la decisión}
+  \label{subsubsec:decision-emplazamiento}
 
-% Fuente propia: results/emplazamiento/comparacion-directa.json, base.resultados.
-\begin{table}[H]
-  \centering
-  \small
-  \begin{tabularx}{\linewidth}{l*{6}{>{\centering\arraybackslash}X}}
-    \hline
-    Indicador & CYL-1 & CYL-2 & ARA-1 & ARA-2 & GAL-1 & GAL-2 \\
-    \hline
-    M-01 & ND & ND & ND & ND & ND & ND \\
-    L-01 & ND & ND & ND & ND & ND & ND \\
-    L-02 & ND & ND & ND & ND & ND & ND \\
-    E-01 & ND & ND & ND & ND & ND & ND \\
-    E-02 & ND & ND & ND & ND & ND & ND \\
-    I-01 & ND & ND & ND & ND & ND & ND \\
-    I-02 & ND & ND & ND & ND & ND & ND \\
-    P-01 & ND & ND & ND & ND & ND & ND \\
-    P-02 & ND & ND & ND & ND & ND & ND \\
-    O-01 & ND & ND & ND & ND & ND & ND \\
-    \hline
-    Nota global & ND & ND & ND & ND & ND & ND \\
-    Posición & --- & --- & --- & --- & --- & --- \\
-    \hline
-  \end{tabularx}
-  \caption[Estado de las calificaciones y del balance global]{Calificaciones
-  disponibles para el escenario BASE. Fuente: Elaboración propia a partir
-  del diagnóstico de evaluación; las sesenta calificaciones y las seis
-  notas globales están pendientes. No se asignan posiciones a datos ND.}
-  \label{tab:calificaciones-emplazamiento}
-\end{table}
+  El balance de la tabla~\ref{tab:calificaciones-emplazamiento} permite distinguir un resultado numérico inequívoco y una cuestión técnica todavía no resuelta. La agrupación A.2 de Magaz de Pisuerga presenta una puntuación global de $[75,8004;81,6745]$ puntos, cuya cota inferior supera las cotas superiores de Ircio, PLATEA, PLAZA, PLISAN y A Reigosa. La comparación no depende de seleccionar un punto medio para los intervalos ni de asignar puntuaciones nulas a información desconocida.
 
-Los siete requisitos A-01 a A-07 permanecen inconclusos en cada uno de
-los seis espacios. La ponderación directa elimina la dependencia de los
-diecinueve juicios pareados previstos en la preparación anterior; no se
-rellenan ni se simulan esos juicios. Las escalas conservan cuestiones
-pendientes de revisión, especialmente la económica, porque
-los precios parciales no permiten fijar el orden de magnitud del coste
-completo comparable.
+  \paragraph{Interpretación de las diferencias}
 
-Las comprobaciones con datos artificiales verifican reciprocidad,
-pesos, consistencia, interpolación, composición jerárquica,
-contribuciones, empates y perturbaciones. Esa verificación comprueba
-el procedimiento de cálculo; no aporta notas territoriales. Con
-las entradas disponibles se han obtenido los pesos, pero no una puntuación global,
-una clasificación ni una sensibilidad que respalden la elección.
+  Magaz presenta ventajas frente a las otras cinco alternativas en el precio del suelo, la integración logística de la red considerada y la demanda local, donde se identifica un posible comprador industrial pertinente. La cobertura de servicios y distribuidores y las valoraciones favorables de fiscalidad, cualificación y acceso potencial a ayudas sostienen también su puntuación, aunque varias de esas condiciones se comparten con otros emplazamientos. En particular, la cualificación recibe la misma nota en todas las alternativas y, por ello, no explica las diferencias entre ellas. La ventaja global combina varios factores, más allá de la cercanía a Valladolid.
 
-\paragraph{Justificación del cierre y condiciones para resolverlo.}
-La reserva logística calculada y las fichas de oferta aportan evidencia
-para el predimensionado, pero no completan necesidades, capacidades
-y costes del mismo alcance. Por tanto, el resultado actual es una
-comparación todavía inconclusa. No se ha adoptado un emplazamiento
-ni se interpreta la ausencia de notas como equivalencia entre opciones.
+  El resultado incorpora también desventajas. Magaz obtiene únicamente 25 puntos en seguridad patrimonial del parque y en meteorología; el criterio ambiental permanece sin cerrar y la cobertura completa de distribuidores conserva incertidumbre. No obstante, aun utilizando simultáneamente los extremos más desfavorables admitidos para esas notas, su balance mínimo supera el máximo de las otras cinco alternativas.
 
-La decisión se resolverá al completar la cobertura de alternativas,
-los requisitos críticos, las mediciones comparables y la revisión de
-escalas y correspondencia de prioridades. El balance deberá mostrar, para
-cada espacio admisible, la calificación de cada indicador, su peso,
-la contribución resultante y la suma de la ecuación~\ref{eq:ahp-indicadores}.
-La explicación de la alternativa elegida deberá relacionar las
-contribuciones que determinan la diferencia, las desventajas que se
-aceptan y la estabilidad frente a los cambios de pesos, volumen, red
-y horizonte previstos en el método.
+  Los restantes intervalos se solapan entre sí. Ircio presenta $[58,9617;69,7509]$; PLATEA, $[61,8018;74,4837]$; PLAZA, $[69,4774;72,5116]$; PLISAN, $[67,7786;73,7254]$; y A Reigosa, $[69,2349;73,7254]$. Por ello, aunque todas quedan numéricamente por debajo de Magaz, no procede establecer entre ellas una clasificación completa mediante centros de intervalo, cotas inferiores o diferencias de redondeo. Tampoco debe interpretarse la incertidumbre como un empate general del conjunto, ya que el liderazgo de Magaz sí está resuelto.
 
-\noindent\textbf{PENDIENTE:} completar la matriz de calificaciones y
-las mediciones territoriales, resolver la admisibilidad y justificar
-la elección con el balance global y su sensibilidad.
+  \paragraph{Contraste con la aptitud física}
 
-\FloatBarrier
+  La puntuación describe preferencia relativa, mientras que la admisibilidad exige comprobar condiciones que no admiten compensación. En el caso de Magaz se ha adoptado la agrupación A.2 de las parcelas M2-10, M2-11 y M2-12, con una superficie catastral total de 17.584 m\textsuperscript{2}. Esta decisión proporciona una configuración de suelo más amplia que M2-12 individual y permite continuar el estudio de implantación sobre un ámbito concreto.
+
+  Sin embargo, la comprobación geométrica más reciente demuestra que una nave íntegramente rectangular no puede contener el programa mínimo con los retranqueos de estudio. La cota superior de 6.799,95 m\textsuperscript{2}, válida para cualquier giro del rectángulo dentro de la envolvente contrastada, es inferior a los 7.451,06 m\textsuperscript{2} necesarios. La diferencia no se resuelve utilizando el techo edificable de la parcela, puesto que este no determina la forma de la superficie implantable.
+
+  La alternativa escalonada de 7.850 m\textsuperscript{2} constituye una propuesta geométrica distinta que sí se ha representado bajo las hipótesis del estudio. Acomoda el almacén de 4.811,06 m\textsuperscript{2} y reserva 3.038,94 m\textsuperscript{2} para funciones adicionales, pero todavía no está adoptada como implantación. Tampoco se ha validado la circulación completa de pesados, incluidos accesos, maniobras, atraque y posibles conjuntos de mayor longitud. La utilización efectiva de las parcelas agrupadas requiere además ratificar la compatibilidad del uso, la agrupación formal, las condiciones de linderos y retranqueos y las acometidas individuales.
+
+  Estas cuestiones explican por qué la primera posición de la matriz no constituye una certificación de aptitud técnica. La incertidumbre que afecta al cierre no se reduce únicamente a la anchura del intervalo multicriterio; incluye condiciones de implantación que pueden impedir ejecutar la solución espacial inicialmente considerada.
+
+  \paragraph{Decisión alcanzada y condiciones de cierre}
+
+  El estudio identifica a \textbf{Magaz de Pisuerga como primera alternativa de la evaluación multicriterio}, con $[75,80;81,67]$ puntos, y adopta la \textbf{agrupación A.2 de M2-10, M2-11 y M2-12 para desarrollar su comprobación técnica}. Esta preferencia orienta el estudio de implantación, pero la \textbf{selección definitiva permanece pendiente}: aún no se ha demostrado la aptitud integral de la parcela agrupada.
+
+  La elección definitiva requiere adoptar una configuración de nave que resuelva el encaje, comprobar la distribución de las funciones interiores y validar la circulación exterior. También deben contrastarse las condiciones urbanísticas de la agrupación, su disponibilidad efectiva y las prestaciones críticas de servicios y accesos. La incompatibilidad demostrada de la nave rectangular obliga a resolver la forma del edificio antes de dar por viable la implantación. Estas comprobaciones deben confirmar que el programa común puede alojarse y funcionar en el inmueble identificado, dentro del alcance del estudio, que excluye el proyecto constructivo y la evaluación económica de las obras.
+
+
+
+  La tabla~\ref{tab:resumen-calificaciones-emplazamiento} resume las calificaciones consolidadas. El resaltado identifica la primera posición numérica de Magaz; se conservan los intervalos para mostrar la incertidumbre de las notas y el solapamiento entre las otras cinco alternativas.
+
+  \begin{table}[htbp]
+    \centering
+    \small
+    \caption[Calificaciones consolidadas de emplazamiento]{Resumen de calificaciones consolidadas de las seis alternativas. Fuente: Elaboración propia.}
+    \label{tab:resumen-calificaciones-emplazamiento}
+    \begin{tabularx}{0.85\linewidth}{@{}X>{\centering\arraybackslash}p{4cm}@{}}
+      \toprule
+      Alternativa & Calificación consolidada, puntos \\
+      \midrule
+      \textbf{Magaz de Pisuerga, A.2} & \textbf{75,80--81,67} \\
+      Ircio, 14.14 & 58,96--69,75 \\
+      PLATEA, LI-1.7 & 61,80--74,48 \\
+      PLAZA, ALI-30 & 69,48--72,51 \\
+      PLISAN, LE-3.6 & 67,78--73,73 \\
+      A Reigosa, P-08 & 69,23--73,73 \\
+      \bottomrule
+    \end{tabularx}
+  \end{table}
+
+  % Autoridad para puntuaciones: results/emplazamiento/balance-criterios.json, estado balance_por_intervalos_sin_eleccion_definitiva; emplazamiento_elegido=null.
+  % Autoridad más reciente para encaje: docs/encaje-magaz.md; results/emplazamiento/encaje-magaz.json; data/emplazamiento/fuentes-encaje-magaz.json.
+  \FloatBarrier
+}
