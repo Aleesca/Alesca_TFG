@@ -16,5 +16,5 @@ En función de esa búsqueda, las preguntas que surjan para plantearle al usuari
 
 Para cualquier otra tarea que no esté contemplada en este flujo o que no haya sido pedida de forma explícita por el usuario, resuélvela utilizando los subagentes mencionados en este documento, sin necesidad de delegar en otros nuevos.
 
-
+En el caso de que haya que analizar la geometría de la culata y el cigüeñal, activa el MCP de Fusion para realizar esa tarea.
 
