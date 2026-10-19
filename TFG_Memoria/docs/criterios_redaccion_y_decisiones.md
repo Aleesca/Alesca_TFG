@@ -1,4 +1,4 @@
-# Criterios de redacción y decisiones pendientes
+# Criterios de redacción
 
 ## Criterio narrativo
 
@@ -158,94 +158,12 @@ documentos propietarios. Cada bloque conserva su redacción original en un
 - Las conclusiones responden a los objetivos sin introducir evidencia nueva.
 - El trabajo futuro no se presentará como capacidad demostrada.
 
-## Criterios específicos del estado del arte
+## Estado del arte
 
-- El capítulo seguirá la arquitectura acordada en el
-  [índice detallado](indice_detallado_memoria.md).
-- Los apartados 2.1–2.4 se redactarán con profundidad técnica proporcionada,
-  se revisarán internamente como un bloque. La revisión autoral del
-  refinamiento está cerrada por instrucción expresa del 2026-10-01.
-- Las fuentes se consultarán y se comprobará qué afirmación respalda cada una.
-  Se distinguirán los preprints de las versiones revisadas o publicadas; la
-  bibliografía no verificada no se incorporará como evidencia.
-- Se conserva 2.5, «Posicionamiento del trabajo», sin nota de borrador tras
-  el cierre indicado por el autor. Explicará el encaje del trabajo con los enfoques
-  revisados, sin inventariar decisiones personales ni desarrollar metodología.
-  Los apartados 2.1–2.4 se centrarán en conocimiento externo, métodos,
-  resultados ajenos y límites de la evidencia.
-- Las decisiones propias se conservarán en sus documentos propietarios y se
-  presentarán en introducción o metodología según su función. La revisión del
-  estado del arte no desarrolla esos capítulos ni modifica las decisiones.
-
-## Seguimiento editorial del estado del arte
-
-El 2026-10-01 se redactaron los seis apartados y se revisaron internamente
-2.1–2.4 como conjunto: progresión de fabricación a evaluación, terminología,
-alcance, citas, transiciones y distinción de evidencia industrial y simulada.
-El autor aportó observaciones de refinamiento, que se integraron. Después
-confirmó expresamente que no quedaba revisión suya pendiente y ordenó ejecutar
-el cierre; el estado queda **revisado con el usuario**.
-
-El posicionamiento, ahora 2.5, conserva su texto bibliográfico. Su refinamiento
-para separar las decisiones personales se aplicó el 2026-10-01; la indicación
-visible de borrador se retiró por la posterior instrucción de cierre del autor.
-Siguen abiertas la pregunta verificable, las alternativas, los indicadores y los
-umbrales de DEC-001 a DEC-006.
-
-El autor solicita el 2026-10-01 eliminar la síntesis crítica porque no aporta
-valor adicional. Se retiran el apartado y su tabla, sin reubicarlos; el
-posicionamiento pasa de 2.6 a 2.5. La comparación de enfoques de 2.4 se conserva.
-
-En la revisión posterior del mismo día, el autor precisa que quiere conservar
-el posicionamiento y quitar las decisiones personales del estado del arte.
-Acepta las sugerencias sobre enfoque bibliográfico, naturalidad, tabla 2.1,
-siglas, explicación de 2.3.5, valoración de 2.4.1 y
-respaldo de la ley de Little. Esas observaciones quedan en los criterios de
-esta sección.
-
-El autor solicita después ejecutar el plan y se aplican sus siete cambios
-el 2026-10-01. Se conserva 2.5 como posicionamiento bibliográfico, se retiran las
-anticipaciones propias de 2.1–2.4, se reformula la tabla en siete filas separando
-limpieza y control y se revisan las siglas, 2.3.5, 2.4.1 y el respaldo de Little.
-La fecha editorial de Harchol-Balter es 2023; el PDF de la autora lleva 2024,
-diferencia registrada en el plan de fuentes. Se ajusta además el separador de
-citas múltiples para producir corchetes individuales conforme al criterio IEEE
-ya confirmado. La compilación y la inspección se registran en el plan de
-refinamiento. La instrucción posterior del autor cierra la revisión pendiente
-y solicita uniformidad en la sangría de los párrafos. Se aplica una sangría de
-primera línea de 0,5 cm, también tras títulos, y se comprueba la compilación.
-Por indicación expresa del autor, esta corrección no incluye inspección del
-PDF. El desarrollo del modelo técnico aún no ha comenzado.
-
-Las limitaciones de consulta se conservan en el
-[plan de fuentes](plan_fuentes.md) y en
-[citas pendientes](citas_pendientes_redaccion.md). La declaración de uso de IA
-deberá considerar la asistencia efectiva en búsqueda, síntesis y redacción de
-este capítulo, sin resolver aquí la política y el formato pendientes.
-
-El 2026-10-02 el autor ordena la revisión estilística complementaria.
-Se revisan 2.1–2.5, la tabla, los pies y las notas de los
-diagramas con el [criterio de continuidad y claridad](#continuidad-y-claridad-de-la-exposición).
-Las cautelas se integran junto a sus conceptos y se condensan repeticiones,
-manteniendo las relaciones técnicas y los límites de consulta. La metodología,
-la skill académica y su guía incorporan esa lectura final; las instrucciones
-locales remiten al criterio propietario. El cierre autoral del 2026-10-01 se
-conserva como antecedente, sin atribuir una aprobación nueva al texto editado.
-
-El 2026-10-03 el autor ordena la revisión V3
-para atender las observaciones de `Errores_redaccion_EA.md`. Se corrigen los
-pasajes señalados en 2.1.1 (descripción directa de Highland Park sin cautela
-forzada), 2.2.2 (rayas para el inciso de endurecimiento y conservación del
-contraste de preformas), 2.2.4 (separación de ensayos en frío y en caliente,
-retirando la frase redundante sobre obligatoriedad y equivalencia), la
-explicación de la figura 2.6 (relación directa entre capacidad de buffer,
-llenado, vaciado y propagación de paradas), 2.3.4 (explicación directa del
-promedio ponderado en el tiempo frente a la media por pieza), la figura 2.9 y
-FIG-008 (circuito conceptual de propuesta y evaluación con indicadores, y ajuste
-de ancho del rótulo inferior). Asimismo, se sustituye sistemáticamente
-«manutención» por términos precisos («transporte», «manipulación»), se eliminan
-las repeticiones de «documenta» y «cómputo», se equilibra la longitud de
-párrafos densos y se actualizan los criterios editoriales, la skill y la guía.
+El capítulo escrito sigue el [índice](indice_detallado_memoria.md).
+Los apartados 2.1–2.4 exponen conocimiento externo. 2.5, «Posicionamiento
+del trabajo», explica el encaje con los enfoques revisados, sin inventariar
+decisiones del caso ni desarrollar la metodología.
 
 ## Atribución de figuras y tablas
 
@@ -402,10 +320,9 @@ en la figura.
   mantienen en `refs.bib` y se generan con `IEEEtran`; los tipos documentales y
   sus patrones se consultan en el
   [extracto operativo de la guía IEEE](../../.agents/skills/redactar-latex-academico/references/patrones-referencias-ieee.md).
-- En el estado del arte, las citas mostrarán únicamente el número de
+- En el estado del arte, las citas muestran únicamente el número de
   referencia entre corchetes, sin añadir secciones, capítulos o páginas.
-  Criterio indicado por el autor el 2026-10-01; los localizadores consultados
-  se conservan en el plan de fuentes.
+  Criterio indicado por el autor el 2026-10-01.
 - Al mencionar autores en el texto, se usará el apellido para un autor, los
   dos apellidos unidos por «y» para dos autores y el primer apellido seguido
   de *et al.* para tres o más. Se mantiene la cita numérica correspondiente.

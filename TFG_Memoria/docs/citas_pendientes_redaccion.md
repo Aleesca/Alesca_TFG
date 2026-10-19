@@ -19,14 +19,12 @@ no deben darse por verificadas a partir de los resúmenes. No impiden revisar
 2.1–2.5 conjuntamente en su alcance actual. El refinamiento del 2026-10-01
 conserva ambos límites y no utiliza esos resúmenes para ampliar la valoración
 de 2.5. La sustitución de Little está resuelta con el capítulo 27 de
-Harchol-Balter, consultado y citado; su trazabilidad y la diferencia de fechas
-se registran en el [plan de fuentes](plan_fuentes.md).
+Harchol-Balter, consultado y citado en la memoria.
 
 La revisión estilística del 2026-10-02 conserva CIT-001 y CIT-002 con el mismo
 alcance. Se enlazan mejor sus límites con la aportación de cada trabajo,
 sin añadir resultados ni desarrollar procedimientos de los textos no
-disponibles. Las 26 referencias de la bibliografía siguen citadas; el contraste
-de los pasajes editados se registra en el plan de fuentes.
+disponibles. Las referencias incorporadas siguen citadas en la memoria.
 
 ## Reglas
 

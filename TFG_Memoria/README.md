@@ -102,14 +102,14 @@ La secuencia del estado del arte está en el capítulo y en los
 
 | Documento | Responsabilidad |
 |---|---|
-| `indice_detallado_memoria.md` | Arquitectura prevista y función narrativa de cada apartado. |
+| `indice_detallado_memoria.md` | Orden del PDF y función de cada apartado. |
 | `metodologia_redaccion.md` | Ciclo incremental de escritura y revisión. |
-| `criterios_redaccion_y_decisiones.md` | Criterios comunes y decisiones autorales pendientes. |
+| `criterios_redaccion_y_decisiones.md` | Criterios de redacción y decisiones aún abiertas. |
 | `requisitos_reglamento.md` | Requisitos formales confirmados y por verificar. |
-| `plan_fuentes.md` | Necesidades bibliográficas por tema. |
+| `plan_fuentes.md` | Criterio bibliográfico y necesidades de los apartados que faltan. |
 | `citas_pendientes_redaccion.md` | Afirmaciones que aún requieren respaldo. |
-| `plan_figuras_diagramas.md` | Antecedentes de planificación y trazabilidad de figuras existentes. |
-| `referencias_cruzadas_pendientes.md` | Relaciones internas sin etiqueta estable. |
+| `plan_figuras_diagramas.md` | Criterios de figuras y de las gráficas de resultados. |
+| `emplazamiento-ahp-caso-datos.md` | STEP, masas y materiales de culata y cigüeñal. |
 
 Los registros especializados evitan mezclar en una lista genérica problemas
 que tienen ciclos de resolución diferentes. Se actualizan dentro de lo acordado.

@@ -93,15 +93,15 @@ a los [destinos propietarios de las directrices](criterios_redaccion_y_decisione
 
 ## Referencias cruzadas
 
-Si el destino todavía no tiene etiqueta estable, la relación se registrará en
-`referencias_cruzadas_pendientes.md`. No se usarán referencias textuales frágiles
-como «más adelante» cuando pueda existir una etiqueta LaTeX.
+Si el destino todavía no tiene etiqueta estable, no se usará una remisión
+textual frágil como «más adelante». La referencia se crea cuando ambos
+extremos existen.
 
 ## Orden inicial recomendado
 
 1. fijar problema, objetivos, alcance e índice;
-2. caracterizar el sistema productivo y las fuentes de datos;
-3. documentar el modelo y sus comprobaciones;
-4. congelar el diseño experimental y las métricas;
-5. completar el estado del arte según las necesidades reales de fundamento;
+2. el estado del arte y el emplazamiento ya están en la memoria;
+3. caracterizar el sistema productivo y las fuentes de datos;
+4. documentar el modelo y sus comprobaciones;
+5. congelar el diseño experimental y las métricas;
 6. redactar resultados, discusión y conclusiones tras estabilizar la evidencia.
