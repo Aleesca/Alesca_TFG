@@ -2,6 +2,7 @@
 
 import json
 from copy import deepcopy
+from hashlib import sha256
 from pathlib import Path
 
 import numpy as np
@@ -13,6 +14,7 @@ from emplazamiento_ahp import (
     ahp,
     annual_flows,
     evaluate,
+    main,
     pairwise,
     perturb,
     physical_spaces,
@@ -517,3 +519,37 @@ def test_canonical_results_reproduce_exactly():
         expected.pop("trazabilidad", None)
         assert evaluate(model) == expected
 
+
+@pytest.mark.parametrize("ubicacion", ["relativa", "absoluta", "externa"])
+def test_cli_trace_does_not_publish_personal_directories(
+    ubicacion, tmp_path, monkeypatch
+):
+    repo = Path(__file__).resolve().parents[1]
+    relativa = Path("data/emplazamiento/entradas-ahp.xlsx")
+    entrada = relativa if ubicacion == "relativa" else repo / relativa
+    esperada = relativa.as_posix()
+    if ubicacion == "externa":
+        entrada = tmp_path / "cuenta-privada" / "entradas.xlsx"
+        entrada.parent.mkdir()
+        entrada.write_bytes((repo / relativa).read_bytes())
+        esperada = entrada.name
+    salida = tmp_path / "salida"
+    monkeypatch.chdir(repo)
+    monkeypatch.setattr(
+        "sys.argv", ["emplazamiento_ahp", str(entrada), "--salida", str(salida)]
+    )
+
+    main()
+
+    resultado = json.loads((salida / "resultados.json").read_text(encoding="utf-8"))
+    traza = resultado.pop("trazabilidad")
+    assert traza["entrada"] == esperada
+    assert traza["sha256_entrada"] == sha256(entrada.read_bytes()).hexdigest()
+    assert (
+        traza["sha256_codigo"]
+        == sha256((repo / "src/emplazamiento_ahp.py").read_bytes()).hexdigest()
+    )
+    assert str(repo) not in json.dumps(traza)
+    assert "cuenta-privada" not in json.dumps(traza)
+    modelo = json.loads((salida / "entradas.json").read_text(encoding="utf-8"))
+    assert resultado == evaluate(modelo)

@@ -774,7 +774,9 @@ def main():
     must not already exist. It writes resultados.json, entradas.json,
     sensibilidad.csv, and resultados.csv, then prints the BASE selection and
     its blockers. Git revision and status are recorded when those commands
-    return. The help text is this module's docstring.
+    return. The input is recorded relative to the repository, or by filename
+    for an external workbook, with its SHA-256 in both cases. Personal
+    directory names are not published. The help text is this module's docstring.
 
     Raises:
         SystemExit: The command line omits a required argument.
@@ -794,10 +796,15 @@ def main():
         model["ponderacion_directa"] = json.loads(args.pesos_directos.read_text(encoding="utf-8"))
     result = evaluate(model)
     repo = Path(__file__).resolve().parents[1]
+    entrada = args.entrada.resolve()
+    try:
+        entrada_publicada = entrada.relative_to(repo).as_posix()
+    except ValueError:
+        entrada_publicada = entrada.name
     git = subprocess.run(["git", "rev-parse", "HEAD"], cwd=repo, capture_output=True, text=True, check=False)
     status = subprocess.run(["git", "status", "--porcelain"], cwd=repo, capture_output=True, text=True, check=False)
     result["trazabilidad"] = {"fecha_UTC": datetime.now(UTC).isoformat(),
-        "entrada": str(args.entrada.resolve()), "sha256_entrada": digest(args.entrada),
+        "entrada": entrada_publicada, "sha256_entrada": digest(args.entrada),
         "sha256_codigo": digest(Path(__file__)), "git_revision": git.stdout.strip(),
         "arbol_con_cambios": bool(status.stdout.strip()), "sha256_uv_lock": digest(repo / "uv.lock")}
     args.salida.mkdir(parents=True, exist_ok=False)

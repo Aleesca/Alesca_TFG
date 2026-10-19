@@ -7279,7 +7279,7 @@
   },
   "trazabilidad": {
     "fecha_UTC": "2026-10-13T14:43:39.840570+00:00",
-    "entrada": "/home/alesca/Documents/Alesca_TFG/data/emplazamiento/entradas-ahp.xlsx",
+    "entrada": "data/emplazamiento/entradas-ahp.xlsx",
     "sha256_entrada": "4bd269e0e5454ff7de72fde1b841a56df71828ddf7aab22ce4c36314cc7909d5",
     "sha256_codigo": "de78d5c52838fc354b30df29883dbbc87b1ff17ec0369172bac7b37475ca9212",
     "git_revision": "086bcd1cb0d91671577021a53e2e5ea8356f2601",
