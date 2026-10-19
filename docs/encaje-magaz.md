@@ -2,14 +2,13 @@
 
 El [plano vectorial](../results/emplazamiento/encaje-magaz.svg) y su
 [PDF A3](../results/emplazamiento/encaje-magaz.pdf) representan la nave
-escalonada de la elección registrada en
-[intenciones-cierre-emplazamiento.md](intenciones-cierre-emplazamiento.md),
-con almacén rectangular, sobre la agrupación M2-10, M2-11 y M2-12. Cabe
-bajo las hipótesis de retranqueos del estudio. No es una licencia ni valida
-el conjunto de hasta 32 m.
-La nave íntegramente rectangular de las [intenciones](intenciones-encaje-magaz.md)
-no cabe con la envolvente contrastada: su cota superior en cualquier giro
-es 6.799,95 m², inferior a los 7.451,06 m² mínimos requeridos.
+escalonada aceptada para el estudio, con almacén rectangular, sobre la
+agrupación M2-10, M2-11 y M2-12. La memoria recoge esa elección en el
+[balance del apartado](../TFG_Memoria/sections/emplazamiento/balance_decision.tex).
+Cabe bajo las hipótesis de retranqueos del estudio. No es una licencia ni
+valida el conjunto de hasta 32 m. La nave íntegramente rectangular no cabe
+con la envolvente contrastada: su cota superior en cualquier giro es
+6.799,95 m², inferior a los 7.451,06 m² mínimos requeridos.
 
 ## Base y condiciones de la comprobación
 
@@ -44,8 +43,8 @@ localizada trata parcelas de infraestructuras y no altera esa decisión.
 
 La ficha publica edificabilidad 0,76 m²/m², ocupación 80 %, altura máxima
 15 m y hasta dos plantas. Aplicados a la superficie **catastral**, resultan
-13.363,84 m² de techo y 14.067,20 m² de ocupación. Los 13.365,14 m² de las
-intenciones procedían de aplicar el coeficiente a la superficie comercial.
+13.363,84 m² de techo y 14.067,20 m² de ocupación. Los 13.365,14 m² de un cálculo anterior procedían de aplicar el coeficiente
+a la superficie comercial.
 No se atribuye a la altura publicada la referencia «a cumbrera», ausente
 en la ficha. El estudio solo coloca superficie en una planta.
 
@@ -71,8 +70,7 @@ La propuesta escalonada reserva el almacén completo de 58,6 × 82,1 m y
 3.038,94 m² adicionales cubiertos, dentro del intervalo A de 2.640–4.290 m².
 Ese intervalo A es la superficie cubierta adicional al almacén. En el plano
 se rotula «Producción y servicios: distribución pendiente». La memoria deja
-el veredicto en el emplazamiento y el plano en la distribución en planta,
-según [intenciones-encaje-y-distribucion.md](intenciones-encaje-y-distribucion.md).
+el veredicto en el emplazamiento y el plano en la distribución en planta.
 Los bloques A se mantienen sin distribuir: líneas de culata y cigüeñal,
 recepción/expedición, retornables/WIP, CMM a 20 °C, herramientas/mantenimiento,
 fluidos/virutas/residuos y servicios/oficinas. La mera reserva de área no

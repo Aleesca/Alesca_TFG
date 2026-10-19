@@ -1331,7 +1331,7 @@
   },
   "limite": "La suma ponderada conserva intervalos analíticos y no imputa un punto medio. El usuario aceptó el 2026-10-18 la variante escalonada de Magaz A.2. Las notas no compensan una incompatibilidad. El intervalo ambiental 0-100 permanece en la matriz y no bloquea la elección.",
   "huellas_sha256": {
-    "data/emplazamiento/criterios-usuario.json": "dfe6b762d03553713d1872e7e924f0d5b7d6296b1ea2fbff828fc1dcbe40a917",
+    "data/emplazamiento/criterios-usuario.json": "6191236757b7f3fe819e649c89f45aea3443a87a0ea857631f34fb5a3e3a484d",
     "data/emplazamiento/comparacion-criterios.json": "53d19ea2b287560d681e3c722114df1f4a136a44a73576a71ff647dc143843f4",
     "scripts/evaluar_comparacion_emplazamientos.py": "17a119d3bc47847f9b5eca2a97ff5656c877148aea47cd4df0f5a7a5da6cc853"
   }

@@ -1,6 +1,6 @@
 {
   "fuente_prioridades": "data/emplazamiento/mis_valoraciones.md",
-  "alcance": "docs/intenciones-emplazamiento.md",
+  "alcance": "docs/definicion-emplazamiento.md",
   "suma_prioridades": 10.0,
   "regla_pesos": "Cada prioridad original dividida por 10; quince criterios independientes, sin reparto ni exclusiones.",
   "regla_notas": "Escalas fijas propuestas como convenciones academicas transparentes, no umbrales legales ni estimaciones de mercado; no se ajustan al mejor o peor de las seis parcelas. Pesos originales intactos. Datos desconocidos no son cero; en rubricas aditivas un intervalo conserva las opciones desconocidas y no valida capacidad. La nota de un proxy no es una prestacion contractual ni acredita por si sola aptitud tecnica.",

@@ -1,9 +1,7 @@
 # Encaje geométrico preliminar en Magaz
 
-La intención y sus límites vigentes están en las
-[intenciones](../docs/intenciones-encaje-magaz.md); el informe de resultados,
-fuentes y método es el documento dueño del análisis:
-[`docs/encaje-magaz.md`](../docs/encaje-magaz.md).
+Los límites y el informe de resultados, fuentes y método están en
+[`docs/encaje-magaz.md`](../docs/encaje-magaz.md), documento dueño del análisis.
 
 ## Contrato
 
