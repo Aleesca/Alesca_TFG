@@ -124,7 +124,7 @@
   "limite": "Patrón de cuerpos finales y referencia interior comercial sin útiles, retención, apoyos, extracción o estabilidad validados. No certifica capacidad del conjunto ni adopta la tara del catálogo para un bastidor propio. Las cargas equivalentes no son parque de bastidores, programa diario de expediciones, camiones o almacenamiento. Los cocientes por jornada son medias anuales sin redondear a bastidores completos; no fijan existencias ni actividad logística durante el cierre productivo. Preformas excluidas.",
   "sha256_entradas": {
     "data/cad/envolventes-productos.json": "10bda3df256de1de47519fb68984c5e944e151815bd5bc273f3d4d7c7ed30f0a",
-    "results/emplazamiento/componentes/masa-ciguenal-nominal-revisada.json": "e94ff76ce11aad72adb98836260782fb7957cdf42dfd5ac01078bb875eb4237a",
+    "results/emplazamiento/componentes/masa-ciguenal-nominal-revisada.json": "e3c781f59f049422d84d3193bd1c67f0aa2afd76840dba89c11bfea1645a630b",
     "results/emplazamiento/cadencia-objetivo.json": "58576eb203aeed69f4787eac5d554df61e3df24654a8f7cf135f5c34a4fdf9eb"
   },
   "sha256_codigo": "5df1b4a0b72d3a8c57717898b1b1ee751b044c35367d09756072c5c598a877e5"

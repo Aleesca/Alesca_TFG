@@ -204,7 +204,7 @@
     "results/emplazamiento/cadencia-objetivo.json": "58576eb203aeed69f4787eac5d554df61e3df24654a8f7cf135f5c34a4fdf9eb",
     "results/emplazamiento/componentes/propuesta-lavado-lotes.json": "176951d5e66eea11395dee604de4ebc94839bc594704584cf64a57a97353670a",
     "data/cad/envolventes-productos.json": "10bda3df256de1de47519fb68984c5e944e151815bd5bc273f3d4d7c7ed30f0a",
-    "results/emplazamiento/componentes/masa-ciguenal-nominal-revisada.json": "e94ff76ce11aad72adb98836260782fb7957cdf42dfd5ac01078bb875eb4237a",
+    "results/emplazamiento/componentes/masa-ciguenal-nominal-revisada.json": "e3c781f59f049422d84d3193bd1c67f0aa2afd76840dba89c11bfea1645a630b",
     "data/emplazamiento/identificacion-inmuebles.json": "30941141fd7d262bfd1e42b2ee85c54e0484598df8d885d03b4804e1740bbf77",
     "data/emplazamiento/produccion-preliminar.json": "6c3b90fdddc168b46295e99a7b8ed190375e4992ae6652c18a9c025d6671a3ed",
     "scripts/calcular_produccion_preliminar.py": "4583218cd1815fad09659006473713a62b18bc67c593aeeb5fb05fce7d7d6c24"

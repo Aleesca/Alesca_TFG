@@ -1,7 +1,7 @@
-"""Diagnóstico reproducible de volumen; conserva STEP y resultados históricos.
+"""Diagnóstico reproducible de volumen de los cuerpos finales.
 
-Ejecutar desde la raíz con scripts/uv.ps1 run --locked --extra cad python
-results/emplazamiento/2026-10-15-continuacion/diagnosticar_volumen_cad.py
+Ejecutar desde la raíz con scripts/uv.sh run --locked --extra cad python
+results/emplazamiento/componentes/diagnosticar_volumen_cad.py
 La estabilidad numérica no constituye una cota rigurosa del error geométrico.
 """
 
@@ -34,9 +34,8 @@ from OCP.XCAFDoc import XCAFDoc_DocumentTool, XCAFDoc_ShapeTool
 
 ROOT = Path(__file__).resolve().parents[3]
 HERE = Path(__file__).resolve().parent
-HISTORICAL = ROOT / 'results/emplazamiento/2026-10-13-recogida-continuacion'
-PARTS = [('Ciguenal.step', 'Ciguenal v1', 'ciguenal-geometria.json'),
-         ('Culata.step', 'Culata', 'culata-geometria.json')]
+PARTS = [('Ciguenal.step', 'Ciguenal v1'),
+         ('Culata.step', 'Culata')]
 RESOLUTIONS = [(0.4, 0.15), (0.15, 0.10), (0.05, 0.05)]
 EDGE_QUANTIZATION_MM = 1e-5
 
@@ -151,12 +150,9 @@ def tetra_mesh(shape, deflection, angle):
     }
 
 
-def diagnose(filename, product, historical_filename):
+def diagnose(filename, product):
     path = ROOT / 'data/cad' / filename
     original = path.read_bytes()
-    historical_path = HISTORICAL / historical_filename
-    historical = json.loads(historical_path.read_text(encoding='utf-8'))
-    old_hash = historical['trazabilidad']['sha256_entrada']
     shape = read_body(path, product)
     standard = BRepCheck_Analyzer(shape)
     exact = BRepCheck_Analyzer(shape, True, False, True)
@@ -189,11 +185,7 @@ def diagnose(filename, product, historical_filename):
         'producto': product, 'unidad_longitud': 'mm', 'unidad_volumen': 'mm3',
         'fuente': {'ruta': path.relative_to(ROOT).as_posix(), 'sha256_fisico': sha(original),
                    'sha256_crlf_a_lf': sha(original.replace(b'\r\n', b'\n')),
-                   'sha256_historico': old_hash,
-                   'equivalencia_historica_solo_crlf_a_lf': sha(original.replace(b'\r\n', b'\n')) == old_hash,
-                   'crlf': original.count(b'\r\n'),
-                   'resultado_historico': historical_path.relative_to(ROOT).as_posix(),
-                   'sha256_resultado_historico': sha(historical_path.read_bytes())},
+                   'crlf': original.count(b'\r\n')},
         'numero_solidos': len(list(shapes(shape, TopAbs_SOLID))),
         'validez_estandar': standard.IsValid(), 'validez_exacta': exact.IsValid(),
         'caras_fallan_exacta': sum(not exact.IsValid(face) for face in shapes(shape, TopAbs_FACE)),
@@ -207,7 +199,7 @@ def diagnose(filename, product, historical_filename):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--salida', type=Path, default=HERE / 'volumen-cad-diagnostico.json')
+    parser.add_argument('--salida', type=Path, default=HERE / 'volumen-cad-diagnostico-revisado.json')
     args = parser.parse_args()
     if args.salida.exists():
         raise FileExistsError('Se conserva el resultado existente; elija otra salida')

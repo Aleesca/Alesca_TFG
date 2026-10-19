@@ -110,7 +110,7 @@
   "limite": "Hipótesis preliminar aceptada, pendiente de validación técnica. El caso LPW es de ejes/engranajes de transmisión, sin validación del cigüeñal, útil, limpieza, takt o carga admisible. La fracción calculada es una condición de salida neta sobre toda la apertura nominal, no un OEE elegido ni evidencia de capacidad. No cubre prelavados previos a inducción ni lavados adicionales.",
   "sha256_entradas": {
     "data/cad/envolventes-productos.json": "10bda3df256de1de47519fb68984c5e944e151815bd5bc273f3d4d7c7ed30f0a",
-    "results/emplazamiento/componentes/masa-ciguenal-nominal-revisada.json": "e94ff76ce11aad72adb98836260782fb7957cdf42dfd5ac01078bb875eb4237a",
+    "results/emplazamiento/componentes/masa-ciguenal-nominal-revisada.json": "e3c781f59f049422d84d3193bd1c67f0aa2afd76840dba89c11bfea1645a630b",
     "results/emplazamiento/cadencia-objetivo.json": "58576eb203aeed69f4787eac5d554df61e3df24654a8f7cf135f5c34a4fdf9eb"
   },
   "sha256_codigo": "54181e05bca53b978d2444d5e25cfdee6978f96d47b266bdeb91a0f44d2c6019"

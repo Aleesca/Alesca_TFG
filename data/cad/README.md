@@ -32,7 +32,7 @@ No añaden datums, tolerancias o una reparación del modelo.
 El contraste del 2026-10-15 añade una
 [estimación nominal de masa del cigüeñal](../../TFG_Memoria/docs/emplazamiento-ahp-caso-datos.md#estimación-nominal-de-masa-del-cigüeñal)
 y el [volumen de culata en Fusion](../../TFG_Memoria/docs/emplazamiento-ahp-caso-datos.md#volumen-de-culata-en-fusion),
-separados de los campos históricos y de una validación industrial. No se
+separados de una validación industrial. No se
 reparan los STEP, se cambia su material ni se guarda el documento temporal
 de Fusion. La [masa preliminar de culata](../../results/emplazamiento/componentes/masa-culata-nominal.json)
 es de 14,20 kg, calculada con ese volumen y la densidad de referencia de

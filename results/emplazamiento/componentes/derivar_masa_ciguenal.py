@@ -19,7 +19,6 @@ def main():
     diagnosis = json.loads(INPUT.read_text(encoding='utf-8'))
     body = next(row for row in diagnosis['resultados'] if row['producto'] == 'Ciguenal v1')
     assert body['numero_solidos'] == 1 and body['validez_estandar']
-    assert body['fuente']['equivalencia_historica_solo_crlf_a_lf']
     assert sha(ROOT / body['fuente']['ruta']) == body['fuente']['sha256_fisico']
     assert all(mesh['malla_cubre_todas_caras'] and
                mesh['malla_cerrada_y_orientada_segun_auditoria']

@@ -2,7 +2,7 @@
   "metodo": "Integración adaptativa BRepGProp y suma explícita de tetraedros orientados de todas las caras trianguladas, sin fallback geométrico.",
   "version_ocp": "8.0.1.0.0",
   "version_numpy": "2.5.3",
-  "sha256_codigo": "d5ab728b66c1033e3fad25931a148a630cfcafecc490f775546e73743785d965",
+  "sha256_codigo": "f5f676a426f0c85a9627a6686b64e4b24b51acae5b5f0ac00d86d208e7790db2",
   "sha256_uv_lock_fisico": "374ca5f0c82c03186533e0451f3919aa8c1a17ef2eed9ef5f86597cc07730b1d",
   "resultados": [
     {
@@ -13,11 +13,7 @@
         "ruta": "data/cad/Ciguenal.step",
         "sha256_fisico": "e9eb888a9c65774c80baf6cd9ce2c836f8f3cb75e2c498be157e1a37f189d2ae",
         "sha256_crlf_a_lf": "2bb67adc1265fb585e02bb4009f5fc1c2188bff1022a589fa2304e6762b8b2b1",
-        "sha256_historico": "2bb67adc1265fb585e02bb4009f5fc1c2188bff1022a589fa2304e6762b8b2b1",
-        "equivalencia_historica_solo_crlf_a_lf": true,
-        "crlf": 6474,
-        "resultado_historico": "results/emplazamiento/2026-10-13-recogida-continuacion/ciguenal-geometria.json",
-        "sha256_resultado_historico": "15aa386bda7a59ae994de9dbc44005466bbfc540f81247ae15aefef3ebd2b9bf"
+        "crlf": 6474
       },
       "numero_solidos": 1,
       "validez_estandar": true,
@@ -146,11 +142,7 @@
         "ruta": "data/cad/Culata.step",
         "sha256_fisico": "22d2cd814e7c40317683569456debc35926d34db4b56090cc27424a4a83f54b2",
         "sha256_crlf_a_lf": "c8c8e7d12add3f6806c8c93382f3358a73144ba7e21205482dfe0321d89757c0",
-        "sha256_historico": "c8c8e7d12add3f6806c8c93382f3358a73144ba7e21205482dfe0321d89757c0",
-        "equivalencia_historica_solo_crlf_a_lf": true,
-        "crlf": 51948,
-        "resultado_historico": "results/emplazamiento/2026-10-13-recogida-continuacion/culata-geometria.json",
-        "sha256_resultado_historico": "86bd966d834725c7c7dd36934c727a90d74011a1e61f283ca0dbf04e9e7f7859"
+        "crlf": 51948
       },
       "numero_solidos": 1,
       "validez_estandar": false,
