@@ -11,3 +11,7 @@ __pycache__/
 build/
 dist/
 *.egg-info/
+
+# Registros de compilación y mapas de fuentes con rutas locales
+/TFG_Template/*.log
+/TFG_Template/*.synctex*
