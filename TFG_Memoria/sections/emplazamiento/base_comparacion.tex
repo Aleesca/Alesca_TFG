@@ -1,11 +1,11 @@
 \subsubsection{Base común de comparación}
 \label{subsubsec:base-emplazamiento}
 
-Las alternativas se comparan con el mismo volumen productivo, la misma política de almacenamiento y las mismas necesidades de acceso. Así, las diferencias de valoración responden a las condiciones de los emplazamientos y no a modificar el programa industrial para ajustarlo a cada parcela. Se conserva, por tanto, un escenario productivo de referencia, cuyas envolventes espaciales sirven para el estudio preliminar y deberán contrastarse en la implantación posterior.
+Todas las alternativas territoriales se evalúan bajo el mismo programa productivo, idéntica política de almacenamiento y las mismas exigencias de maniobra y acceso viario. De este modo, las diferencias de valoración reflejan las condiciones objetivas de cada emplazamiento y no una adaptación de conveniencia del programa industrial a las limitaciones de cada parcela. Se adopta, por consiguiente, un escenario productivo común de referencia cuyas envolventes espaciales articulan el cribado preliminar y deberán contrastarse en la fase posterior de distribución en planta.
 
 \paragraph{Alcance productivo y calendario}
 
-La producción de referencia es de \textbf{300.000 piezas buenas por familia y año}, con una culata y un cigüeñal por motor equivalente. Ambas familias se someten a mecanizado, operaciones de acabado y control, con los servicios auxiliares correspondientes. La \tabref{tab:escenarios-emplazamiento} recoge las variantes de volumen empleadas para sensibilidad; no representan pedidos confirmados ni objetivos comerciales contratados.
+El volumen productivo de referencia asciende a \textbf{300000 piezas buenas por familia y año}, a razón de una culata y un cigüeñal por motor equivalente. Ambas familias recorren secuencias completas de mecanizado, lavado técnico, operaciones de acabado y verificación dimensional junto con sus servicios auxiliares asociados. La \tabref{tab:escenarios-emplazamiento} recoge el escenario central junto con las dos variantes de volumen de 240000 y 360000 piezas anuales empleadas en el análisis de sensibilidad, las cuales acotan la respuesta del almacén sin representar pedidos en firme ni compromisos comerciales contratados.
 
 \begin{table}[htbp]
   \centering
@@ -16,24 +16,24 @@ La producción de referencia es de \textbf{300.000 piezas buenas por familia y a
     \hline
     Escenario & Culatas/año & Cigüeñales/año \\
     \hline
-    Volumen menor & 240.000 & 240.000 \\
-    BASE & 300.000 & 300.000 \\
-    Volumen mayor & 360.000 & 360.000 \\
+    Volumen menor & 240000 & 240000 \\
+    BASE & 300000 & 300000 \\
+    Volumen mayor & 360000 & 360000 \\
     \hline
   \end{tabular}
 \end{table}
 
-El calendario nominal corresponde a 2025, con tres turnos de ocho horas, de lunes a viernes, y cierre productivo desde el 1 hasta el 21 de agosto, ambos incluidos. La programación distingue días laborables, festivos y cierre sin duplicar fechas.
+El calendario operativo de referencia se construye sobre el año 2025 con un régimen de tres turnos diarios de ocho horas, de lunes a viernes, y un cierre productivo estival entre el 1 y el 21 de agosto, ambos inclusive, de acuerdo con la regulación laboral general y los calendarios oficiales de fiestas nacionales y autonómicas~\cite{estatutoVacaciones,boe2024fiestas2025}. La contabilidad temporal clasifica cada fecha natural en día laborable, festivo o jornada de cierre sin solapamientos ni dobles cómputos.
 
-Las pérdidas por disponibilidad, rendimiento y calidad deberán evaluarse cuando se definan los ciclos y recursos. Por ello, el calendario aporta una referencia temporal para estimar capacidad, pero no determina la producción efectiva. La eficacia global de los equipos (OEE, \textit{overall equipment effectiveness}) no tiene todavía un valor estimado que permita incorporar esas pérdidas al dimensionado~\cite{vorneWorldClassOEE}.
+Dado que las pérdidas por disponibilidad, rendimiento y calidad solo pueden cuantificarse una vez definidos los tiempos de ciclo y el parque de máquinas, este calendario proporciona una base temporal homogénea para estimar flujos y reservas, pero no fija todavía la capacidad efectiva de fabricación. En particular, la eficacia global de los equipos (OEE, \textit{overall equipment effectiveness}) carece en esta fase preliminar de un valor empírico verificado que permita trasladar dichas pérdidas al dimensionado de los talleres~\cite{vorneWorldClassOEE}.
 
-La referencia logística mantiene las entregas durante el cierre productivo. La suspensión de expediciones en esas fechas se conserva como sensibilidad, dado que exigiría coordinación con el destino y modificaría de forma importante la reserva de producto terminado. Ninguno de los dos calendarios se atribuye como condición contractual a HORSE Valladolid, utilizado únicamente como nodo geográfico hipotético.
+En el escenario logístico base se mantienen las expediciones hacia el nodo receptor durante el cierre productivo de agosto, lo que exige constituir una reserva previa de producto terminado~\cite{graves2005inventoryPlanning}. La hipótesis alternativa de suspensión simultánea de las entregas durante esas tres semanas se conserva como caso de sensibilidad, puesto que requeriría una parada coordinada con el cliente y alteraría sustancialmente la necesidad de almacenamiento. Ninguno de ambos regímenes se atribuye como condición contractual vigente al complejo de HORSE en Valladolid, el cual interviene únicamente como nodo geográfico de referencia para el análisis espacial~\cite{horseValladolidMotores2024}.
 
 \paragraph{Inventario y reserva del cierre}
 
-Todo el almacenamiento se concentra dentro del emplazamiento, donde se distinguen producto terminado, preformas, material en proceso, retornables, herramientas y corrientes de residuos, además de las reservas necesarias para atender variaciones de reposición y expedición. La superficie necesaria depende de la función de esas existencias: el stock de ciclo y el de protección responden a mecanismos diferentes, por lo que no se calculan con una única cobertura universal~\cite{graves2005inventoryPlanning}.
+La totalidad del almacenamiento se integra dentro del propio recinto industrial, diferenciando el producto terminado, las preformas fundidas y forjadas, el material en curso, los embalajes retornables, el utillaje y las corrientes de residuos, además de los márgenes requeridos frente a fluctuaciones de suministro y expedición~\cite{graves2005inventoryPlanning}. La superficie demandada por cada partida responde a su función específica dentro de la cadena de suministro, ya que el inventario de ciclo y el stock de protección obedecen a mecanismos operativos distintos y no pueden agregarse bajo un único coeficiente de cobertura universal.
 
-Para mantener las entregas durante el cierre productivo de agosto se considera una reserva equivalente a catorce jornadas de expedición. Con bastidores de doce piezas de una misma familia y base de 1.200 por 1.000 mm, esta reserva requiere 1.406 bastidores por familia. Si coinciden además dos reposiciones diarias perdidas, la cantidad asciende a 1.607 bastidores por familia. La reserva del cierre permite mantener el suministro al destino mientras la planta permanece cerrada; el incremento cubre además la pérdida de reposición considerada. La \tabref{tab:reserva-cierre} compara este funcionamiento con la suspensión de entregas, que elimina la reserva específica del cierre, pero no las demás necesidades de almacenamiento.
+Para sostener el flujo de entregas durante la parada estival de agosto en el calendario de Valladolid se precisa una reserva equivalente a 14 jornadas hábiles de expedición sobre un total anual de 249 días de entrega, lo que representa 16868 piezas por familia en el escenario base de 300000 unidades anuales. Adoptando contenedores metálicos específicos de 12 piezas por unidad de carga con planta normalizada de 1200 por 1000 mm~\cite{zfLogisticsDirective2022}, dicha reserva demanda 1406 bastidores por familia, cifra que asciende a 1607 bastidores por familia cuando se superponen dos reposiciones diarias de seguridad equivalentes a 201 bastidores adicionales. La \tabref{tab:reserva-cierre} contrasta esta configuración con la hipótesis de suspensión estival de expediciones, cuya activación suprime las 14 jornadas de reserva del cierre y deja el calendario en 235 días operativos sin eliminar las restantes necesidades de almacenamiento de ciclo y seguridad.
 
 \begin{table}[htbp]
   \centering
@@ -44,23 +44,23 @@ Para mantener las entregas durante el cierre productivo de agosto se considera u
     \hline
     Entregas durante el cierre & Jornadas anuales & Piezas/familia de reserva & Huella sin apilar, m\textsuperscript{2} \\
     \hline
-    Continuadas & 249 & 16.868 & 3.374,4 \\
+    Continuadas & 249 & 16868 & 3374.4 \\
     Suspendidas & 235 & 0 & 0 \\
     \hline
   \end{tabular}
 \end{table}
 
-El cero del escenario suspendido afecta exclusivamente a la reserva por expediciones durante el cierre. Permanecen las necesidades de material de ciclo, preformas y otros stocks. Además, la formación anticipada de existencias antes de agosto depende de la capacidad y de la programación productiva, por lo que la superficie calculada no demuestra por sí sola que esa política pueda ejecutarse.
+El valor nulo del escenario con entregas suspendidas concierne exclusivamente al stock acumulado para cubrir las tres semanas de agosto, por lo que subsisten íntegras las partidas de material en curso, preformas de entrada y embalajes vacíos. Asimismo, la acumulación progresiva de 16868 piezas por familia antes del mes de agosto está supeditada a la holgura de capacidad de las líneas de mecanizado y a la programación maestra de la producción, de modo que la reserva superficial calculada constituye una condición necesaria pero no suficiente para validar la factibilidad operativa de dicha política.
 
 \paragraph{Disposición de almacén}
 
-La disposición selectiva estudiada utiliza bastidores con acceso individual y estanterías de hasta tres niveles, incluido el suelo. Se adoptan filas dobles espalda con espalda, holguras por posición y calles de circulación compartidas. Los anchos de pasillo explorados son 3,8 y 4,2 m; la segunda referencia proporciona mayor margen geométrico para la maniobra. Quedan pendientes la elección de la carretilla y la comprobación de su capacidad residual para la carga y la altura previstas.
+El diseño preliminar del almacén se apoya en un sistema selectivo de estanterías convencionales con acceso individual a cada contenedor y tres niveles de carga que incluyen el apoyo en solera, dispuestos en alineaciones dobles espalda con espalda con holguras operativas y pasillos transversales de conexión. El estudio paramétrico evalúa anchos libres de calle de trabajo de 3.8 y 4.2 m en correspondencia con las especificaciones de giro de carretillas contrapesadas eléctricas de cuatro ruedas, adoptándose la referencia de 4.2 m para garantizar un margen geométrico conservador en las maniobras con carga~\cite{jungheinrichEfg2024,toyotaAnchoPasillo}. El cierre constructivo de esta instalación requerirá verificar en fases posteriores el modelo exacto de carretilla y su curva de capacidad residual para el peso bruto del bastidor y la cota del tercer nivel.
 
-Con tres niveles, pasillos de 4,2 m y coexistencia de la reserva de cierre con dos reposiciones, la envolvente calculada para el almacén es de \textbf{4.811,06 m\textsuperscript{2}}. Esta superficie corresponde únicamente al almacén y se utiliza como referencia común para comparar los inmuebles. Depende de la política de inventario descrita, no solo del volumen anual de 300.000 piezas por familia, y no demuestra que sea una necesidad definitiva ni la solución óptima. Su implantación requerirá comprobar la estantería, la altura útil, las cargas, la protección contra incendios y la circulación de personas.
+Bajo la configuración de tres niveles de estiba, pasillos de trabajo de 4.2 m y simultaneidad de la reserva de cierre estival con dos jornadas de reposición, la huella del bloque de almacenamiento asciende a \textbf{4811.06 m\textsuperscript{2}}, materializada en un rectángulo envolvente de 58.6 por 82.1 m. Esta magnitud representa exclusivamente la superficie del almacén y se emplea como módulo invariante para cribar la aptitud física de las seis parcelas candidatas, si bien su implantación definitiva exigirá comprobar el cálculo estructural de las estanterías, la altura libre bajo cercha, la sectorización contra incendios y los recorridos de evacuación~\cite{rd486LugaresTrabajo1997}.
 
 \paragraph{Envolvente funcional de nave y exteriores}
 
-En el programa preliminar se añaden al almacén las zonas de mecanizado y control de las dos familias, recepción y expedición, preformas y retornables, material en proceso, metrología climatizada, mantenimiento, fluidos, residuos y servicios de personal. Las superficies de estas funciones se acotan entre dos extremos de estudio para explorar soluciones compactas antes de fijar su distribución definitiva.
+Para conformar la envolvente completa de la edificación se agregan al módulo de almacén las áreas productivas de mecanizado, lavado y verificación de culatas y cigüeñales, las playas de recepción, expedición y gestión de retornables, los pulmones de material en proceso y cuarentena, el laboratorio climatizado de metrología, el taller de herramientas y mantenimiento, la central de fluidos de corte y tratamiento de viruta y las dependencias de vestuarios y oficinas técnicas~\cite{bird1971,rd486LugaresTrabajo1997}. Las superficies asignadas a cada bloque funcional se acotan mediante un intervalo de estudio, definido en la \tabref{tab:programa-superficies-emplazamiento}, que permite evaluar soluciones compactas y holgadas antes de fijar la implantación detallada de la maquinaria.
 
 \begin{table}[htbp]
   \centering
@@ -72,7 +72,7 @@ En el programa preliminar se añaden al almacén las zonas de mecanizado y contr
     Bloque de estudio & Mínimo, m\textsuperscript{2} & Extremo técnico, m\textsuperscript{2} \\
     \hline
     Mecanizado y control de culata & 420 & 720 \\
-    Mecanizado y control de cigüeñal & 650 & 1.100 \\
+    Mecanizado y control de cigüeñal & 650 & 1100 \\
     Recepción, expedición, preformas y retornables & 650 & 950 \\
     Material en proceso, cuarentena y circulación troncal & 220 & 380 \\
     Metrología y atemperamiento & 110 & 180 \\
@@ -80,23 +80,23 @@ En el programa preliminar se añaden al almacén las zonas de mecanizado y contr
     Fluidos, filtración, virutas y servicios técnicos & 260 & 420 \\
     Vestuarios y oficinas técnicas & 180 & 280 \\
     \hline
-    Superficie cubierta adicional al almacén, $A$ & 2.640 & 4.290 \\
-    Almacén de referencia & 4.811,06 & 4.811,06 \\
-    \textbf{Nave completa de estudio} & \textbf{7.451,06} & \textbf{9.101,06} \\
-    Exteriores de mercancías & 3.200 & 4.800 \\
-    \textbf{Parcela neta de referencia} & \textbf{10.651,06} & \textbf{13.901,06} \\
+    Superficie cubierta adicional al almacén, $A$ & 2640 & 4290 \\
+    Almacén de referencia & 4811.06 & 4811.06 \\
+    \textbf{Nave completa de estudio} & \textbf{7451.06} & \textbf{9101.06} \\
+    Exteriores de mercancías & 3200 & 4800 \\
+    \textbf{Parcela neta de referencia} & \textbf{10651.06} & \textbf{13901.06} \\
     \hline
   \end{tabularx}
 \end{table}
 
-En esta tabla, $A$ designa la superficie cubierta adicional al almacén, que reúne producción principal y servicios. Sus extremos son reservas conceptuales para el cribado y no proceden de distribuir máquinas ni de dimensionar una plantilla. Para estimar la ocupación inicial de la parcela se reservan entre 3.200 y 4.800 m\textsuperscript{2} de exteriores para atraque, circulación de mercancías, espera, desenganche y servicios asociados.
+En la \tabref{tab:programa-superficies-emplazamiento}, el término $A$ sintetiza la superficie cubierta adicional al almacén, acotada entre 2640 y 4290 m\textsuperscript{2} para albergar los procesos de transformación y los servicios de soporte. A su vez, la urbanización interior de la parcela reserva entre 3200 y 4800 m\textsuperscript{2} de playas exteriores pavimentadas para el giro, espera, desenganche y atraque en muelle de vehículos articulados y conjuntos euromodulares conforme a las exigencias geométricas del transporte pesado y del planeamiento industrial~\cite{rgvAnexoIx1999,dgtEuromodulares}.
 
-La suma cubierta de 7.451,06 a 9.101,06 m\textsuperscript{2} y la superficie neta de parcela de 10.651,06 a 13.901,06 m\textsuperscript{2} establecen los márgenes que se aplican a todas las alternativas. Una parcela con área inferior a una necesidad mínima demostrada resultaría incompatible con esa configuración. En cambio, un área catastral superior al límite de referencia no prueba por sí sola la implantación: es necesario situar los edificios y los exteriores dentro del perímetro útil y de sus restricciones.
+La envolvente cubierta total, comprendida entre 7451.06 y 9101.06 m\textsuperscript{2}, junto con la superficie neta de parcela asociada, de 10651.06 a 13901.06 m\textsuperscript{2}, constituyen los umbrales de referencia aplicados de manera uniforme a las seis alternativas. Cualquier inmueble cuya superficie o edificabilidad máxima quede por debajo del umbral mínimo requerido resulta físicamente incompatible con esta configuración de planta única, mientras que una extensión catastral superior al extremo técnico de 13901.06 m\textsuperscript{2} no garantiza por sí sola la aptitud del lote hasta comprobar geométricamente que los bloques edificados y los viales exteriores encajan dentro del perímetro retranqueado.
 
 \paragraph{Red geográfica de referencia}
 
-Se mantienen dos nodos de abastecimiento, Ourense y Aretxabaleta, y un destino principal de expedición en Valladolid. La comparación utiliza recorridos por carretera en ambos sentidos cuando corresponde, con una misma regla de cálculo y sin atribuir contratos a empresas próximas a esos nodos. El destino de Steyr se reserva para examinar la sensibilidad a una orientación europea de la red.
+El modelo espacial de transporte evalúa las conexiones con dos nodos de aprovisionamiento de brutos —situados en Ourense para la fundición de aluminio de las culatas y en Aretxabaleta para la estampación de acero de los cigüeñales— y un nodo principal de entrega en las plantas de motores de Valladolid~\cite{horseValladolidMotores2024}. Los recorridos por carretera se calculan de forma simétrica en ambos sentidos de circulación aplicando el motor de enrutamiento OSRM sobre la cartografía de OpenStreetMap~\cite{openstreetmap,osrmTable}, sin presuponer adjudicaciones comerciales a proveedores específicos de dichos municipios. De manera complementaria, se incorpora el nodo de Steyr en Austria para examinar la sensibilidad del balance logístico ante una eventual orientación centroeuropea de las expediciones.
 
-Para evitar contabilizar dos veces la proximidad a los servicios, en Integración Logística se valoran los recorridos de la red principal, mientras que la cobertura de suministradores y gestores se puntúa en sus propios criterios. La posibilidad de utilizar los accesos finales de mercancías se examina por separado como condición de admisibilidad, de modo que la comparación de distancias no sustituye esa comprobación.
+Con el fin de evitar cualquier doble contabilidad espacial en la matriz multicriterio, el indicador de integración logística cuantifica exclusivamente los tiempos y distancias hacia estos nodos troncales de aprovisionamiento y expedición, en tanto que la proximidad a suministradores industriales, talleres auxiliares, centros formativos y gestores de residuos se valora de forma independiente en sus respectivos criterios sectoriales. Asimismo, la viabilidad geométrica de los accesos últimos para vehículos pesados en el entorno inmediato de cada parcela se verifica por separado dentro del contraste de admisibilidad física, dado que una distancia competitiva en la red nacional de carreteras no suple las posibles restricciones geométricas del viario interior del polígono~\cite{rgvAnexoIx1999,dgtEuromodulares}.
 
 % Procedencia: data/emplazamiento/calendario-2025.json; data/emplazamiento/almacenamiento-preliminar.json; data/emplazamiento/envolvente-planta-preliminar.json; data/emplazamiento/red-logistica.json; results/emplazamiento/reserva-cierre.json; results/emplazamiento/almacenamiento-preliminar.json; results/emplazamiento/envolvente-planta-preliminar.json.
