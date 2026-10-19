@@ -1,120 +1,123 @@
 # Alesca TFG
 
-Repositorio del Trabajo de Fin de Grado sobre el diseño y la optimización de
-la capacidad y la distribución en planta para el mecanizado y montaje de motores
-mediante simulación de eventos discretos.
+Trabajo de Fin de Grado sobre el diseño de capacidad y distribución en planta
+para el mecanizado y montaje de motores, con evaluación mediante simulación de
+eventos discretos.
 
-## Puntos de entrada
+El entregable académico es la [memoria LaTeX](TFG_Memoria/README.md). Este
+repositorio reúne sus datos, cálculos, resultados y documentación de apoyo.
+El caso representa una planta hipotética para un motor genérico. El
+[alcance confirmado](docs/frontera-de-trabajo.md) delimita el mecanizado y
+control de culata y cigüeñal, excluye el bloque motor y distingue el alcance
+general del estudio del alcance específico del emplazamiento.
 
-- [`AGENTS.md`](AGENTS.md): reglas de trabajo del repositorio.
-- [`specs/SPEC-001-evaluacion-emplazamientos-ahp.md`](specs/SPEC-001-evaluacion-emplazamientos-ahp.md):
-  cálculo de emplazamientos.
-- [`TFG_Memoria/README.md`](TFG_Memoria/README.md): organización y flujo de
-  trabajo de la memoria LaTeX.
-- [`docs/notas-trabajo.md`](docs/notas-trabajo.md): cómo pedir un cambio.
-- [`plans/`](plans/): plan intermedio, solo mientras el trabajo no esté en el archivo.
-- [`.agents/skills/`](.agents/skills/): flujos reutilizables adaptados al
-  gobierno, la documentación y las herramientas del TFG.
+## Estado del proyecto
 
-## Organización del trabajo
+La selección de emplazamiento está incorporada a la memoria: se ha elegido
+Magaz de Pisuerga, variante escalonada de la agrupación A.2, bajo las hipótesis
+y condiciones del [balance de decisión](TFG_Memoria/sections/emplazamiento/balance_decision.tex).
+La comparación vigente emplea quince criterios con ponderación directa e
+intervalos para las notas no cerradas. El auxiliar AHP de diez indicadores se
+conserva como antecedente reproducible; sus salidas no son la selección vigente.
 
-El proyecto sigue las directrices de gobierno establecidas en [`AGENTS.md`](AGENTS.md).
-Las tareas diferencian la fase de planificación de la fase de implementación.
-El acuerdo del trabajo se gestiona en el diálogo del chat o mediante planes de
-trabajo en `plans/` cuando la complejidad lo requiera. La orden de implementar
-autoriza la ejecución de lo acordado directamente sobre el código, las pruebas o
-la memoria, sin crear bitácoras intermedias ni carpetas de seguimiento.
+Hay cálculos y pruebas automatizadas de comparación, indicadores,
+calendarios, producción, almacenamiento y encaje preliminares. Sus resultados
+no acreditan por sí solos la viabilidad industrial o el cumplimiento integral.
+El diseño detallado de procesos, el modelo dinámico y la evaluación económica
+siguen abiertos conforme al [criterio de modelado y evaluación](docs/criterio-inicial-modelado-evaluacion.md).
 
-| Directorio | Responsabilidad |
+## Organización del repositorio
+
+| Ruta | Contenido |
 |---|---|
-| `plans/` | Plan intermedio. Se retira cuando el trabajo ya está en el archivo. |
-| `docs/` | Decisiones metodológicas y notas técnicas del proyecto. |
-| `specs/` | Contratos concisos de capacidades funcionales vigentes. |
-| `data/` | Entradas, procedencia y estado de datos y supuestos. |
-| `src/` | Lógica comprobable necesaria para reproducir los resultados. |
-| `tests/` | Verificaciones de los modelos y sus comportamientos. |
-| `notebooks/` | Exploración; la lógica reproducible se traslada a `src/`. |
-| `results/` | Resultados computacionales con nombres funcionales y reproducibles. |
-| `TFG_Memoria/` | Narración académica sustentada por evidencia y registros editoriales. |
-| `.agents/skills/` | Instrucciones especializadas para las tareas recurrentes del proyecto. |
+| [`TFG_Memoria/`](TFG_Memoria/README.md) | Texto académico, bibliografía, figuras y documentación editorial. |
+| [`data/emplazamiento/`](data/emplazamiento/README.md) | Entradas de los cálculos, fuentes y comandos de reproducción. |
+| [`data/cad/`](data/cad/README.md) | Exportaciones STEP, parámetros derivados y límites de su uso. |
+| [`src/`](src/) | Lógica del evaluador heredado de emplazamientos. |
+| [`scripts/`](scripts/) | Cálculos auxiliares, auditoría de docstrings y lanzadores de uv. |
+| [`tests/`](tests/) | Pruebas de comportamiento y de reproducción de los cálculos. |
+| [`results/emplazamiento/`](results/emplazamiento/) | Resultados, planos y evidencia computacional conservada. |
+| [`specs/`](specs/) | Contratos de los cálculos de emplazamiento y encaje. |
+| [`docs/`](docs/) | Alcance, criterios metodológicos y decisiones técnicas. |
 
+## Preparación del entorno
 
-## Entorno Python con uv
+Se requiere [uv](https://docs.astral.sh/uv/getting-started/installation/)
+`0.12.23` o posterior. La versión de Python está fijada en
+[`.python-version`](.python-version) y las dependencias en
+[`pyproject.toml`](pyproject.toml) y [`uv.lock`](uv.lock).
 
-El proyecto fija Python `3.14.7` en `.python-version` y guarda las dependencias
-de desarrollo en `pyproject.toml` y `uv.lock`. Se requiere uv `0.12.23` o
-posterior. Instálalo siguiendo la [guía oficial de uv](https://docs.astral.sh/uv/getting-started/installation/)
-y actualízalo a la versión prevista; luego instala la copia gestionada de
-Python y sincroniza el entorno del proyecto.
-
-En Windows, ejecuta una vez:
-
-```powershell
-uv self update 0.12.23
-uv python install 3.14.7
-.\scripts\uv.ps1 sync --locked
-```
-
-El lanzador de Windows guarda el entorno fuera del repositorio. La instalación
-y ejecución en CachyOS también se han validado.
-Para preparar el entorno en CachyOS con el instalador oficial, ejecuta:
+Desde la raíz del repositorio, en Linux o macOS con Bash:
 
 ```bash
-curl --proto '=https' --tlsv1.2 -LsSf https://astral.sh/uv/0.12.23/install.sh | env UV_INSTALL_DIR="$HOME/.local/bin" UV_NO_MODIFY_PATH=1 sh
-uv --version
-uv python install 3.14.7
-bash scripts/uv.sh sync --locked
+uv python install
+bash scripts/uv.sh sync --locked --group geometria
 ```
 
-La carpeta `~/.local/bin` debe estar en `PATH` antes que la instalación de uv
-del sistema; el comando de instalación no modifica los perfiles de la terminal.
-Comprueba que `uv --version` muestra `0.12.23` o posterior antes de continuar.
-Si utilizas uv instalado mediante pacman, actualízalo con ese gestor;
-`uv self update` corresponde a instalaciones mediante el
-[instalador oficial](https://docs.astral.sh/uv/getting-started/installation/#upgrading-uv).
-
-El lanzador Bash guarda el entorno en
-`${XDG_DATA_HOME:-$HOME/.local/share}/uv/venvs/Alesca_TFG`, ruta ya validada en
-CachyOS. Ambos lanzadores sitúan uv en la raíz del repositorio y mantienen sus
-entornos fuera del árbol de trabajo. Cada ruta externa se reserva a la copia
-principal de este proyecto; no se debe compartir entre proyectos o checkouts.
-
-Añade dependencias de ejecución o desarrollo con el lanzador correspondiente:
+En Windows con PowerShell:
 
 ```powershell
-.\scripts\uv.ps1 add nombre-paquete
-.\scripts\uv.ps1 add --dev nombre-paquete
+uv python install
+.\scripts\uv.ps1 sync --locked --group geometria
 ```
+
+El grupo `geometria` incorpora Shapely y Matplotlib para el encaje y sus
+pruebas. La dependencia opcional `cad` se reserva a los scripts que requieren
+OCP; no es necesaria para la comparación ni para el plano de encaje.
+
+Ejecuta Python mediante el lanzador correspondiente y usa `--locked` al
+sincronizar o ejecutar. Ambos lanzadores sitúan uv en la raíz y mantienen el
+entorno fuera del repositorio. Sus ubicaciones están definidas en los scripts
+y se reservan a la copia principal: no compartas el mismo entorno entre
+proyectos o checkouts.
+
+## Reproducción y comprobación
+
+Para regenerar el balance vigente de quince criterios:
 
 ```bash
-bash scripts/uv.sh add nombre-paquete
-bash scripts/uv.sh add --dev nombre-paquete
+bash scripts/uv.sh run --locked python scripts/evaluar_comparacion_emplazamientos.py
 ```
 
-Después, sincroniza con `sync --locked` y ejecuta programas, pytest o Ruff con
-`run --locked`:
+La salida es `results/emplazamiento/balance-criterios.json`. Para regenerar el
+encaje de Magaz y su plano en JSON, SVG, PDF y PNG:
 
-```powershell
-.\scripts\uv.ps1 run --locked python programa.py
-.\scripts\uv.ps1 run --locked pytest
-.\scripts\uv.ps1 run --locked ruff check .
-.\scripts\uv.ps1 run --locked ruff format --check .
+```bash
+bash scripts/uv.sh run --locked --group geometria python scripts/calcular_encaje_magaz.py
 ```
 
-Ruff analiza y formatea el Python del repositorio. `results/` queda fuera de
-ambos comandos: cada campaña conserva los bytes que identifica su SHA-256. El
-formateador deja también sin reescribir `src/emplazamiento_ahp.py`,
-`scripts/calcular_calendario_emplazamiento.py` y
-`scripts/medir_cad_emplazamiento.py` mientras esa huella siga en las
-comprobaciones. La configuración está en `pyproject.toml`.
+Estos comandos sobrescriben las salidas funcionales correspondientes. Las
+entradas, los demás cálculos y el modo de reproducir el evaluador heredado se
+explican en el [README de emplazamiento](data/emplazamiento/README.md).
+Los contratos son [SPEC-001](specs/SPEC-001-evaluacion-emplazamientos-ahp.md) y
+[SPEC-002](specs/SPEC-002-encaje-magaz.md); el alcance del encaje y sus límites
+se detallan en el [informe técnico](docs/encaje-magaz.md).
 
-En CachyOS, usa `bash scripts/uv.sh` con los mismos argumentos. pytest y Ruff
-son herramientas de desarrollo; todavía no hay pruebas del modelo. El comando
-`alesca-tfg` figura en los metadatos, pero no es ejecutable mientras el proyecto
-no se instale como paquete.
+Para ejecutar las pruebas y comprobar el estilo del código:
 
-La cadena propuesta abarca caso, emplazamiento, producto, demanda, procesos,
-capacidad, distribución en planta, manutención, simulación y evaluación económica.
-El alcance y los métodos confirmados están en
-[la frontera](docs/frontera-de-trabajo.md) y en el
-[criterio de modelado](docs/criterio-inicial-modelado-evaluacion.md).
+```bash
+bash scripts/uv.sh run --locked --group geometria pytest
+bash scripts/uv.sh run --locked ruff check .
+bash scripts/uv.sh run --locked ruff format --check .
+```
+
+En Windows, sustituye `bash scripts/uv.sh` por `.\scripts\uv.ps1` y conserva
+los argumentos. El comando `alesca-tfg` de los metadatos no es una entrada
+operativa: el proyecto tiene desactivada la instalación como paquete.
+
+Ruff excluye `results/`. El formateador también excluye tres fuentes
+identificadas en `pyproject.toml` para conservar los bytes de las ejecuciones
+históricas. Las huellas SHA-256 y las revisiones registradas identifican las
+entradas y el código de cada ejecución; cambiar una fuente no actualiza las
+huellas de resultados anteriores.
+
+La compilación de la memoria requiere una distribución LaTeX con `latexmk`.
+El [README de la memoria](TFG_Memoria/README.md#compilación) contiene el comando
+y la organización de sus fuentes.
+
+## Documentación de trabajo
+
+- [Definición del estudio de emplazamiento](docs/definicion-emplazamiento.md).
+- [Criterio de datos del caso](docs/criterio-datos-caso.md).
+- [Reglas de trabajo](AGENTS.md) y [cómo pedir un cambio](docs/notas-trabajo.md).
+- [Habilidades del proyecto](.agents/skills/) para tareas recurrentes.
