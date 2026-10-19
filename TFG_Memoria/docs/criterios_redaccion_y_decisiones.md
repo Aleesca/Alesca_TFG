@@ -21,6 +21,14 @@ y limitaciones se integrarán junto a la afirmación que delimitan, explicando
 por qué afectan a su interpretación. Una cautela repetida se concentrará donde
 resulte más útil, conservando la información técnica que aporta.
 
+La oración inicial debe aportar contenido que permita entender el pasaje, no
+limitarse a anunciar una figura, un resultado o una fase del procedimiento. Si
+solo describe la organización del texto o emplea una expresión abstracta, se
+precisará qué se compara, cómo se realiza la operación o qué consecuencia tiene.
+Unir frases mediante comas o conectores no resuelve la falta de explicación:
+debe quedar expresada la relación que el lector necesita comprender. Las frases
+breves se conservarán cuando aporten un dato o una distinción útil.
+
 Las transiciones mostrarán cómo una idea prepara la siguiente. La lectura final
 comprobará esa progresión, además del respaldo bibliográfico: un conjunto de
 frases correctas puede seguir siendo difícil de leer si sus relaciones quedan
