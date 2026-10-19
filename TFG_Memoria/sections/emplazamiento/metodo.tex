@@ -11,7 +11,7 @@ La comprobación de consistencia permite identificar contradicciones entre los j
 
 En este estudio se adopta del proceso analítico jerárquico la organización de la decisión en un objetivo, quince criterios y seis alternativas, pero no se aplica el procedimiento completo del AHP. Las prioridades se asignan directamente para la evaluación, en lugar de obtenerse mediante comparaciones pareadas. Al no existir las matrices correspondientes, no se calculan vectores de prioridades AHP, valores propios ni índices de consistencia $CI$ y $CR$. El cálculo consiste en transformar las evidencias de cada parcela en notas en una escala común y combinarlas mediante una suma ponderada, conforme a los modelos aditivos de decisión multicriterio~\cite{fishburn1967additive}. El resultado expresa, por tanto, las preferencias directas utilizadas en el estudio, sin atribuirles comprobaciones de consistencia propias del AHP completo.
 
-La figura~\ref{fig:proceso-emplazamiento} reúne la jerarquía conceptual y la secuencia realmente utilizada. Los quince criterios se conservan como factores con ponderaciones propias; la comprobación de admisibilidad precede a la interpretación de las puntuaciones y vuelve a intervenir al resolver la decisión.
+Para comparar las seis parcelas se sigue el proceso de la \figref{fig:proceso-emplazamiento}: se asigna un peso a cada uno de los quince criterios y se combinan las notas mediante una suma ponderada. Antes de interpretar las puntuaciones se comprueba la compatibilidad física y legal, y se vuelve a contrastar al tomar la decisión, porque una ventaja económica o logística no puede compensar una incompatibilidad de la instalación.
 
 % Inicio figura fig:proceso-emplazamiento
 \begin{figure}[htbp]
@@ -64,9 +64,9 @@ La figura~\ref{fig:proceso-emplazamiento} reúne la jerarquía conceptual y la s
 
 \paragraph{Identificación y comprobación de admisibilidad}
 
-La primera fase reúne seis espacios físicos identificables mediante las fichas de los gestores, información catastral y documentación territorial. Una misma ubicación no se multiplica en alternativas por disponer de distintas modalidades de contratación. En el inventario vigente se comparan parcelas destinadas a una posible implantación industrial; la elección de esta modalidad no implica haber desarrollado el proyecto de construcción.
+Se identifican seis espacios físicos mediante las fichas de los gestores, la información catastral y la documentación territorial. Las distintas modalidades de contratación de un mismo inmueble no se consideran alternativas adicionales, puesto que no cambian el espacio disponible para implantar la actividad. En el inventario se comparan parcelas destinadas a una posible implantación industrial, sin que se haya desarrollado el proyecto de construcción.
 
-Antes de interpretar las ventajas se examinan los requisitos A-01 a A-07. La tabla~\ref{tab:admisibilidad-emplazamiento} recoge las comprobaciones que pueden impedir o condicionar la utilización de una ubicación. Cada una admite tres estados: cumplimiento acreditado para el alcance estudiado, incompatibilidad acreditada o situación inconclusa. Una comprobación desconocida no equivale a incumplimiento, pero tampoco permite declarar aptitud completa.
+Antes de interpretar las ventajas de una ubicación se examinan los requisitos A-01 a A-07 de la \tabref{tab:admisibilidad-emplazamiento} para detectar condiciones que impidan o limiten su utilización. En cada comprobación se distingue entre cumplimiento acreditado para el alcance estudiado, incompatibilidad acreditada y situación inconclusa. Cuando falta información no se atribuye un incumplimiento, pero tampoco se considera demostrada la aptitud completa de la parcela.
 
 \begin{table}[htbp]
   \centering
@@ -131,7 +131,7 @@ La puntuación global se define mediante el modelo aditivo:
   \label{eq:ahp-indicadores}
 \end{equation}
 
-La ecuación~\ref{eq:ahp-indicadores} obtiene la valoración global de cada emplazamiento mediante la suma de las calificaciones ponderadas de los quince criterios, lo que permite relacionar las diferencias entre alternativas con los factores que las originan. Cada contribución $w_i s_{ik}$ se expresa en puntos sobre cien y puede interpretarse individualmente antes de obtener el total.
+Cada producto $w_i s_{ik}$ expresa la aportación de un criterio en puntos sobre cien; al sumar las contribuciones de los quince criterios se obtiene la valoración global de cada emplazamiento de la ecuación~\ref{eq:ahp-indicadores}. El desglose permite identificar qué factores explican las diferencias entre parcelas y cuánto influye cada uno en el resultado.
 
 Cuando una nota no puede fijarse de manera puntual, se conserva un intervalo $s_{ik}\in[s_{ik}^{-},s_{ik}^{+}]$. Como muestra la ecuación~\ref{eq:intervalo-emplazamiento}, sus extremos se agregan con los mismos pesos para obtener los límites inferior y superior de la puntuación global:
 
@@ -148,6 +148,6 @@ Los resultados se calculan conservando la precisión interna del balance. Las ci
 
 La comparación principal utiliza una demanda y una red logística comunes. Para el transporte se puntúan por separado los arcos de suministro desde Ourense y Aretxabaleta y el arco de expedición hacia Valladolid, con pesos analíticos de referencia de 0,25, 0,25 y 0,50. Se examinan además variaciones del peso del destino y la alternativa de Steyr. Estas ponderaciones internas son hipótesis de construcción del indicador logístico, sin modificar los quince pesos establecidos para la evaluación.
 
-El resultado se interpreta en dos etapas. En primer lugar se determina si existe una alternativa numéricamente dominante con las calificaciones y la incertidumbre disponibles. Después se comprueba si esa alternativa puede albergar la actividad conforme al programa espacial y a las condiciones críticas de admisibilidad. Solo la convergencia de ambos análisis permite justificar una elección definitiva; en caso contrario se conserva el liderazgo comparativo y se identifican las comprobaciones que condicionan su materialización.
+Con los intervalos disponibles se comprueba si una alternativa conserva la mayor puntuación incluso en las condiciones de valoración más desfavorables. Esa preferencia se contrasta después con el programa espacial y las condiciones críticas de admisibilidad para determinar si la parcela puede albergar la actividad. Cuando ambos análisis conducen a la misma alternativa, se justifica su elección dentro de las hipótesis examinadas; si no coinciden, se mantiene la preferencia numérica y se identifican las condiciones que impiden adoptarla.
 
 % Procedencia: data/emplazamiento/criterios-usuario.json; data/emplazamiento/comparacion-criterios.json; results/emplazamiento/balance-criterios.json; SPEC-001-evaluacion-emplazamientos-ahp.md.

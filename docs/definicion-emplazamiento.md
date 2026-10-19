@@ -154,17 +154,7 @@ y de tiempos viales OSRM a $\le 90$ min cierra **100 puntos** (4 de 4 familias)
 en cinco alternativas (`ESP-CYL-01`, `ESP-CYL-02`, `ESP-ARA-03`, `ESP-GAL-01` y
 `ESP-GAL-03`), mientras `ESP-ARA-01` queda en `[25, 100]` (virutas férreas y no
 férreas acreditadas en Sagunto a $\le 90$ min; fluidos, envases y lodos a ~99,8
-min en Cadrete). En **seguridad patrimonial del polígono**, la evaluación sobre
-el censo público oficial de las cuatro medidas de la rúbrica (`alumbrado_vial`,
-`videovigilancia_cctv`, `control_accesos_barrera_o_lectura_matriculas`,
-`vigilancia_presencial_o_patrulla_entidad_conservacion`) cierra puntuaciones
-puntuales en las seis alternativas: **100 puntos** en `ESP-ARA-03` (PLAZA, con
-Entidad de Conservación, patrulla 24 h, CCTV, LPR y alumbrado) y `ESP-GAL-01`
-(PLISAN, con alumbrado, CCTV, control LPR y vigilancia del Consorcio); **75
-puntos** en `ESP-ARA-01` (PLATEA, alumbrado + CCTV + LPR) y `ESP-GAL-03` (A
-Reigosa, alumbrado + CCTV + LPR); **50 puntos** en `ESP-CYL-02` (Ircio,
-alumbrado + cámaras municipales de accesos); y **25 puntos** en `ESP-CYL-01`
-(Magaz, alumbrado vial).
+min en Cadrete). En **seguridad patrimonial del polígono**, el contraste de fuentes primarias del 19 de octubre de 2026 acredita el alumbrado publicado en PLATEA y PLAZA. Se conservan `[25,100]` en esas dos alternativas y `[0,100]` en Magaz, Ircio, PLISAN y A Reigosa. Los anuncios de contratación, el suministro de material y los servicios de recintos particulares no se presentan como medidas generales instaladas. Las medidas desconocidas mantienen intervalo conforme a la rúbrica; no se ha demostrado su ausencia. El detalle de fuentes, ámbitos y exclusiones está en [residuos-seguridad.json](../data/emplazamiento/residuos-seguridad.json), y el balance y la sensibilidad se recalculan sin alterar los pesos ni la elección aceptada de Magaz A.2.
 
 El [contraste de formación y ayudas](../data/emplazamiento/empleo-formacion-ayudas.json)
 identifica dos familias formativas diferenciadas pertinentes accesibles a
@@ -260,25 +250,7 @@ de abastecimiento:
   se registra como condición administrativa cuyo convenio estaba en revisión,
   sin acreditar corte ni ausencia de red.
 
-Con estas decisiones operativas, **siete de los quince criterios presentan ya
-incertidumbre nula (`0,00` puntos de anchura) en las seis alternativas**:
-`Demanda local`, `Precio Suelo`, `Meteorología`, `Coste de mano de obra`,
-`Acceso a mano de obra cualificada`, `Acceso a subvenciones` y `Seguridad`, y un
-octavo criterio (`Carga impositiva`) está cerrado puntualmente en cinco de las
-seis parcelas (incluida `ESP-ARA-03`). El porcentaje del peso total con
-puntuación puntual exacta alcanza el **89,32 % en PLAZA (`ESP-ARA-03`)**, el
-**83,50 % en PLISAN (`ESP-GAL-01`) y A Reigosa (`ESP-GAL-03`)**, el **80,58 % en
-Magaz (`ESP-CYL-01`)**, el **71,85 % en PLATEA (`ESP-ARA-01`)** y el **64,08 %
-en Ircio (`ESP-CYL-02`)**. Entre las tres parcelas físicamente aptas en el
-escenario de referencia (`ESP-ARA-03`, `ESP-GAL-03` y `ESP-ARA-01`), los
-intervalos globales quedan extraordinariamente acotados: **`[69,48, 72,51]` en
-PLAZA (`ESP-ARA-03`, anchura de solo `3,03` puntos)**, **`[69,23, 73,73]` en A
-Reigosa (`ESP-GAL-03`, anchura de `4,49` puntos)** y **`[61,80, 74,48]` en
-PLATEA (`ESP-ARA-01`, anchura de `12,68` puntos)**, frente a las parcelas
-excedidas en superficie bajo el filtro `A1` (`[75,80, 81,67]` en Magaz,
-`[67,78, 73,73]` en PLISAN y `[58,96, 69,75]` en Ircio). En paralelo se ejecuta
-el cribado físico y legal con el programa espacial común; ninguna nota compensa
-una incompatibilidad.
+El contraste de seguridad del 19 de octubre de 2026 obliga a conservar intervalos en las seis parcelas. Por ello no se considera un criterio cerrado. Las cotas globales y el peso con nota puntual se toman del [balance recalculado](../results/emplazamiento/balance-criterios.json), sin conservar las cifras anteriores basadas en medidas no confirmadas. Magaz A.2 mantiene la mayor cota inferior y la elección aceptada; su intervalo se solapa ahora con los de PLATEA y A Reigosa. El balance no demuestra dominancia estricta sobre las otras cinco alternativas.
 
 ## Almacenamiento dentro del emplazamiento
 
@@ -501,7 +473,7 @@ y de IBI de macroparcelas de $> 25.000\text{–}35.000\text{ m}^2$).
 Frente a este rango óptimo compacto (`10.651–13.901 m²` mínimos; $\le 21.500\text{–}24.500\text{ m}^2$ sin sobredimensionar):
 - **Entre los lotes individuales actuales**, **`ESP-GAL-03` (A Reigosa P-08, `21.470 m²` catastrales y `15.029 m²` de ocupación máxima)** es la única parcela individual que cumple directamente el programa completo manteniéndose por debajo del umbral de `25.000 m²`, mientras que `ESP-ARA-03` (PLAZA, `33.773 m²`) y `ESP-ARA-01` (PLATEA, `35.200,36 m²`) cumplen por capacidad pero exceden los `25.000 m²` salvo segregación del lote.
 - **En los polígonos con lotes individuales pequeños (`ESP-CYL-01` Magaz `7.538 m²`, `ESP-CYL-02` Ircio `6.000 m²` y `ESP-GAL-01` PLISAN `8.744 m²`)**, el contraste de la normativa urbanística (Ley 5/1999 de Urbanismo de Castilla y León, RUCyL Decreto 22/2004 art. 288 y Pliegos de Enajenación de Suelo de ICECYL), de los precedentes industriales reales en los polígonos de ICECYL y de los GML catastrales oficiales (Manzana `95903` en Calle Quiñones de Magaz de Pisuerga) acredita que la **agrupación de parcelas colindantes** es una práctica industrial reglada y habitual que extingue el lindero interior (retranqueo interno `0,00 m`) para edificar una única nave continua:
-  1. **Precedentes industriales verificados y GML en Magaz de Pisuerga (`ESP-CYL-01`, Alternativa A):** En el propio Polígono de Magaz de Pisuerga, empresas como **Semark AC Group (Lupa / Top Cash, `> 92.000 m²` agrupando más de 10 parcelas)** y **Agropal / Naturavena (`38.590 m²`)** —al igual que **SEUR (`44.660 m²` agrupando 10 parcelas del Bloque 14)** y **Transportes Van Overveld (`10.336 m²`)** en Ircio— se implantaron agrupando parcelas modulares colindantes de ICECYL. Los ficheros GML oficiales descargados del servicio WFS INSPIRE del Catastro ([`magaz-m212.gml`](../data/emplazamiento/geometria/magaz-m212.gml), [`magaz-9590311.gml`](../data/emplazamiento/geometria/magaz-9590311.gml) y [`magaz-9590310.gml`](../data/emplazamiento/geometria/magaz-9590310.gml), en EPSG:25830) demuestran con desviación `0,000 m` que `M2-12` (`7.538 m²`, CL Quiñones 2) comparte un lindero recto de **`106,61 m`** con su colindante vacante **`M2-11` (`4.848 m²`, ref. `9590311UM7499S`, CL Quiñones 4, `88.427,52 €`)**, y esta a su vez comparte un lindero recto de **`129,93 m`** con **`M2-10` (`5.198 m²`, ref. `9590310UM7499S`, CL Quiñones 6, `94.811,52 €`)**, sin viales ni servidumbres intermedias. Así, la agrupación **`M2-12 + M2-11` conforma un solar compacto de `12.386 m²` (`> 195 m` de fachada continua a CL Quiñones, `9.413,36 m²` edificables, `225.951,83 €` sin IVA a `18,24 €/m²`)**, y la agrupación **`M2-12 + M2-11 + M2-10` conforma `17.584 m²` (`> 235 m` de fachada, `13.363,84 m²` edificables, `320.763,35 €` sin IVA)**, permitiendo que la alternativa líder del AHP (`[75,80, 81,67]` puntos) aloje la planta completa y la operativa de camiones y dúo-tráileres muy por debajo de `25.000 m²`.
+  1. **Precedentes industriales verificados y GML en Magaz de Pisuerga (`ESP-CYL-01`, Alternativa A):** En el propio Polígono de Magaz de Pisuerga, empresas como **Semark AC Group (Lupa / Top Cash, `> 92.000 m²` agrupando más de 10 parcelas)** y **Agropal / Naturavena (`38.590 m²`)** —al igual que **SEUR (`44.660 m²` agrupando 10 parcelas del Bloque 14)** y **Transportes Van Overveld (`10.336 m²`)** en Ircio— se implantaron agrupando parcelas modulares colindantes de ICECYL. Los ficheros GML oficiales descargados del servicio WFS INSPIRE del Catastro ([`magaz-m212.gml`](../data/emplazamiento/geometria/magaz-m212.gml), [`magaz-9590311.gml`](../data/emplazamiento/geometria/magaz-9590311.gml) y [`magaz-9590310.gml`](../data/emplazamiento/geometria/magaz-9590310.gml), en EPSG:25830) demuestran con desviación `0,000 m` que `M2-12` (`7.538 m²`, CL Quiñones 2) comparte un lindero recto de **`106,61 m`** con su colindante vacante **`M2-11` (`4.848 m²`, ref. `9590311UM7499S`, CL Quiñones 4, `88.427,52 €`)**, y esta a su vez comparte un lindero recto de **`129,93 m`** con **`M2-10` (`5.198 m²`, ref. `9590310UM7499S`, CL Quiñones 6, `94.811,52 €`)**, sin viales ni servidumbres intermedias. Así, la agrupación **`M2-12 + M2-11` conforma un solar compacto de `12.386 m²` (`> 195 m` de fachada continua a CL Quiñones, `9.413,36 m²` edificables, `225.951,83 €` sin IVA a `18,24 €/m²`)**, y la agrupación **`M2-12 + M2-11 + M2-10` conforma `17.584 m²` (`> 235 m` de fachada, `13.363,84 m²` edificables, `320.763,35 €` sin IVA)**, permitiendo que la alternativa líder del AHP (`[74,34, 86,04]` puntos) aloje la planta completa y la operativa de camiones y dúo-tráileres muy por debajo de `25.000 m²`.
   2. En **Ircio (`ESP-CYL-02`)**, la agrupación de dos parcelas contiguas de `6.000 m²` en el Bloque 14 (`14.13 + 14.14`) suma **`12.000 m²` (`372.240 €` sin IVA)** y el lote `13.1` ofrece **`18.325 m²`**.
   3. En **PLISAN (`ESP-GAL-01`)**, el pliego del Área LE permite agrupar módulos correlativos entre **`11.000` y `17.183 m²`**.
 
@@ -588,9 +560,8 @@ ocupación máxima**, altura máxima de `15,00 m` y retranqueo interior `0,00 m`
 conforme a la Ley 5/1999 LUCyL y art. 288 del RUCyL Decreto 22/2004, verificada
 en los GML oficiales y en el [plano catastral WMS de la agrupación](../data/emplazamiento/capturas/magaz-m2-agrupada-catastro.png)
 y su [ortofoto PNOA oficial](../data/emplazamiento/capturas/magaz-m2-agrupada-pnoa.png)),
-con lo que la alternativa líder del balance multicriterio (`[75,80, 81,67]`
-puntos, cuya cota inferior `75,80` supera todas las cotas superiores del resto
-de parcelas) cumple con una holgura de `+4.264,08 m²` de techo edificable y
+con lo que la alternativa líder del balance multicriterio (`[74,34, 86,04]`
+puntos, con la mayor cota inferior pero solapamiento con PLATEA y A Reigosa) cumple con una holgura de `+4.264,08 m²` de techo edificable y
 `+3.682,94 m²` de parcela neta total (incluyendo campa compacta de camiones y
 dúo-tráileres de 32 m) sin superar los `25.000 m²`.
 

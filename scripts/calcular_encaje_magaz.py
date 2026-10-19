@@ -12,7 +12,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
-from matplotlib.patches import Polygon as PlotPolygon
+from matplotlib.patches import Polygon as PlotPolygon, Rectangle
 from shapely.affinity import affine_transform, rotate
 from shapely.geometry import LineString, Point, Polygon, box, mapping
 from shapely.ops import unary_union
@@ -405,28 +405,39 @@ def calculate(config):
 
 def plot(result, shapes, parcels, fronts, bays, docks):
     """Figura vectorial A3 apaisada, plano a 1:1000 al imprimir al 100 %."""
-    plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 8})
+    ink = "#202020"
+    muted = "#555555"
+    hairline = "#707070"
+    plt.rcParams.update({
+        "font.family": "Times New Roman",
+        "font.size": 9,
+        "text.color": ink,
+        "axes.labelcolor": ink,
+        "pdf.fonttype": 42,
+        "ps.fonttype": 42,
+    })
     fig = plt.figure(figsize=(420 / 25.4, 297 / 25.4), facecolor="white")
     fig.text(
         0.055,
         0.94,
         "MAGAZ DE PISUERGA | AGRUPACIÓN M2-10 + M2-11 + M2-12",
-        size=17,
+        size=16,
         weight="bold",
-        color="#173b4e",
+        color=ink,
     )
     fig.text(
         0.055,
         0.91,
         "Propuesta geométrica escalonada · Implantación preliminar · ESP-CYL-01",
-        size=12,
+        size=11,
+        color=muted,
     )
     # 260 m x 180 m en 260 x 180 mm: la relación de escala es exacta.
     ax = fig.add_axes([20 / 420, 64 / 297, 260 / 420, 180 / 297])
     ax.set(xlim=(-25, 235), ylim=(-25, 155), aspect="equal")
     ax.set_axis_off()
 
-    def draw(geom, fill, edge="#52636a", lw=0.7, **kwargs):
+    def draw(geom, fill, edge=hairline, lw=0.7, **kwargs):
         for g in components(geom):
             if g.geom_type != "Polygon":
                 continue
@@ -443,7 +454,7 @@ def plot(result, shapes, parcels, fronts, bays, docks):
                 ax.add_patch(
                     PlotPolygon(
                         list(ring.coords),
-                        facecolor="#edf4e8",
+                        facecolor="white",
                         edgecolor=edge,
                         linewidth=lw,
                     )
@@ -452,98 +463,98 @@ def plot(result, shapes, parcels, fronts, bays, docks):
     # Viales contextuales: ancho de calzada NO levantado; solo banda gráfica.
     for key, line in fronts.items():
         if key != "vecino_oeste":
-            draw(line.buffer(8).difference(shapes["parcela"]), "#edf0f2", "none")
-    draw(shapes["parcela"], "#edf4e8", "#283d37", 1.3)
+            draw(line.buffer(8).difference(shapes["parcela"]), "#f2f2f2", "none")
+    draw(shapes["parcela"], "white", ink, 1.25)
     for p in parcels.values():
         x, y = p.exterior.xy
-        ax.plot(x, y, color="#7b8e80", linewidth=0.5, linestyle=(0, (4, 4)))
-    draw(shapes["camiones_union"], "#e4cda4", "#ab8956")
-    draw(shapes["personal_union"], "#d5dce7", "#6e8096")
-    draw(shapes["nave"], "#a7cbdc", "#1f5970", 1.0)
-    draw(shapes["almacen"], "#77a98e", "#38694f")
+        ax.plot(x, y, color="#a0a0a0", linewidth=0.5, linestyle=(0, (4, 4)))
+    draw(shapes["camiones_union"], "#f1e6d3", "#9a8060")
+    draw(shapes["personal_union"], "#ededed", hairline)
+    draw(shapes["nave"], "#e2eaf0", "#536d7a", 1.0)
+    draw(shapes["almacen"], "#dce8df", "#607c67")
     # Dibujar la envolvente como línea, sin tapar superficies ya dibujadas.
     for p in components(shapes["envolvente"]):
         x, y = p.exterior.xy
-        ax.plot(x, y, color="#aa4f45", lw=0.8, linestyle=(0, (5, 3)))
+        ax.plot(x, y, color="#a46d60", lw=0.8, linestyle=(0, (5, 3)))
     for name in ("drop", "espera", "playa_muelles"):
-        draw(shapes[name], "none", "#856135", 0.8, linestyle="--")
+        draw(shapes[name], "none", "#9a8060", 0.8, linestyle="--")
     for b in bays:
-        draw(b, "none", "#6e8096", 0.35)
+        draw(b, "none", hairline, 0.35)
     for d in docks:
-        draw(d, "#c29152", "#72512e", 0.5)
+        draw(d, "#ddc8a7", "#80684e", 0.5)
     # Círculo orientativo: reserva de radio, sin presentarlo como barrido.
     x, y = shapes["retorno"].exterior.xy
-    ax.plot(x, y, color="#92662d", lw=0.8, linestyle="--")
+    ax.plot(x, y, color="#9a8060", lw=0.8, linestyle="--")
     ax.text(
         168,
         20,
         "Reserva giro\nR ext. 14,5 m\n(sin barrido)",
         ha="center",
         va="center",
-        size=6,
+        size=8,
     )
     ax.text(
         44,
         54,
-        "ALMACÉN\n58,6 × 82,1 m\n4.811,06 m²",
+        "Almacén\n58,6 × 82,1 m\n4.811,06 m²",
         ha="center",
         va="center",
-        color="white",
+        color=ink,
         weight="bold",
-        size=9,
+        size=11,
     )
-    ax.text(112, 28, "Funciones A\ny auxiliares", ha="center", va="center", size=8)
-    ax.text(81, 78, "A*", ha="center", size=7)
-    ax.text(24, 114, "32 plazas*", ha="center", size=7)
+    ax.text(112, 28, "Producción y servicios:\ndistribución pendiente", ha="center", va="center", size=9)
+    ax.text(81, 78, "Reserva*", ha="center", size=8)
+    ax.text(24, 114, "32 plazas*", ha="center", size=8)
     ax.annotate(
-        "Acceso personal\nLa Montaña",
+        "Acceso de personal\npropuesto",
         xy=(8, 128),
         xytext=(-18, 145),
-        arrowprops={"arrowstyle": "->", "color": "#536e8e"},
-        size=7,
+        arrowprops={"arrowstyle": "->", "color": hairline, "lw": 0.7},
+        size=8,
     )
     ax.annotate(
         "Acceso camiones\n8 m*",
         xy=(156, 0),
         xytext=(145, -19),
-        arrowprops={"arrowstyle": "->", "color": "#856135"},
-        size=7,
+        arrowprops={"arrowstyle": "->", "color": hairline, "lw": 0.7},
+        size=8,
     )
     ax.annotate(
-        "Drop strip 4 × 40 m*",
+        "Desenganche dúo-tráiler\n4 × 40 m*",
         xy=(110, 2.5),
         xytext=(89, -11),
-        arrowprops={"arrowstyle": "-", "color": "#856135"},
-        size=7,
+        arrowprops={"arrowstyle": "-", "color": hairline, "lw": 0.7},
+        size=8,
     )
     ax.annotate(
         "2 muelles a 45°*\nPlaya de 23 m*",
         xy=(148, 35),
         xytext=(188, 72),
-        arrowprops={"arrowstyle": "-", "color": "#856135"},
-        size=7,
+        arrowprops={"arrowstyle": "-", "color": hairline, "lw": 0.7},
+        size=8,
         ha="center",
     )
     ax.annotate(
         "Espera / báscula*",
         xy=(179, 2.5),
         xytext=(215, 52),
-        arrowprops={"arrowstyle": "-", "color": "#856135"},
-        size=7,
+        arrowprops={"arrowstyle": "-", "color": hairline, "lw": 0.7},
+        size=8,
     )
     # Cruce peatonal explícito: un anillo que rodea la nave exige atravesarlo.
-    ax.plot([24, 24], [96, 106], color="#374b70", lw=2, linestyle=":")
+    ax.plot([24, 24], [96, 106], color=ink, lw=1.3, linestyle=":")
     ax.annotate(
         "Cruce peatonal\ncontrolado pendiente",
         xy=(24, 101),
         xytext=(-24, 89),
-        arrowprops={"arrowstyle": "-"},
-        size=6.5,
+        arrowprops={"arrowstyle": "-", "color": hairline, "lw": 0.7},
+        size=8,
     )
-    ax.text(42, 97, "Acceso peatonal*", size=5.5)
-    ax.text(98, -6, "CALLE QUIÑONES", ha="center", size=9, color="#59656b")
+    ax.text(42, 97, "Acceso peatonal*", size=7)
+    ax.text(64, -6, "CALLE QUIÑONES", ha="center", size=9, color=muted)
     ax.text(
-        102, 118, "CALLE LA MONTAÑA", rotation=-36, ha="center", size=8, color="#59656b"
+        102, 118, "CALLE LA MONTAÑA", rotation=-36, ha="center", size=9, color=muted
     )
     ax.text(-5, 64, "Lindero privado", rotation=90, va="center", size=7)
     ax.text(15, 132, "M2-10", size=7)
@@ -555,7 +566,7 @@ def plot(result, shapes, parcels, fronts, bays, docks):
             "",
             xy=b,
             xytext=a,
-            arrowprops={"arrowstyle": "|-|", "lw": 0.55, "color": "#304b5a"},
+            arrowprops={"arrowstyle": "|-|", "lw": 0.55, "color": hairline},
         )
         ax.text(
             (a[0] + b[0]) / 2,
@@ -563,7 +574,7 @@ def plot(result, shapes, parcels, fronts, bays, docks):
             label,
             ha="center",
             va="center",
-            size=7,
+            size=8,
             bbox={"fc": "white", "ec": "none", "pad": 1},
         )
 
@@ -581,10 +592,10 @@ def plot(result, shapes, parcels, fronts, bays, docks):
         size=10,
         ha="center",
     )
-    ax.plot([174, 224], [-15, -15], color="#233f4b", lw=2)
+    ax.plot([174, 224], [-15, -15], color=ink, lw=1.5)
     for xx in (174, 199, 224):
-        ax.plot([xx, xx], [-17, -13], color="#233f4b", lw=0.7)
-    ax.text(199, -22, "0                 25                 50 m", ha="center", size=7)
+        ax.plot([xx, xx], [-17, -13], color=ink, lw=0.7)
+    ax.text(199, -22, "0                 25                 50 m", ha="center", size=8)
 
     b = result["balance_m2"]
     panel = fig.add_axes([0.70, 0.21, 0.27, 0.60])
@@ -603,7 +614,7 @@ def plot(result, shapes, parcels, fronts, bays, docks):
         ("SUPERFICIES SIN SOLAPES", True),
         (f"Nave escalonada: {b['nave']:,.0f} m²".replace(",", " "), False),
         (f"Almacén: {b['almacen']:,.2f} m²".replace(",", " "), False),
-        (f"Funciones A: {b['adicional_cubierto']:,.2f} m²".replace(",", " "), False),
+        (f"Producción y servicios: {b['adicional_cubierto']:,.2f} m²".replace(",", " "), False),
         (
             f"Reserva camiones: {b['camiones_sin_duplicar']:,.0f} m²".replace(",", " "),
             False,
@@ -635,40 +646,52 @@ def plot(result, shapes, parcels, fronts, bays, docks):
             1 - i * 0.036,
             text,
             transform=panel.transAxes,
-            size=8.5 if bold else 8,
+            size=11.5 if bold else 10.5,
             weight="bold" if bold else "normal",
-            color="#173b4e" if bold else "#364a55",
+            color=ink,
         )
-    fig.text(
-        0.055,
-        0.15,
-        "VERDE: almacén    AZUL: funciones cubiertas    OCRE: reserva logística    GRIS AZUL: personal    ROJO DISCONTINUO: envolvente de retranqueos",
-        size=8,
-    )
+    legend = fig.add_axes([0.055, 0.177, 0.62, 0.034])
+    legend.set_axis_off()
+    legend.add_patch(Rectangle((0, 0), 1, 1, facecolor="#f7f7f7", edgecolor="#b6b6b6", linewidth=0.7))
+    for x, label, fill in (
+        (0.025, "Almacén", "#dce8df"),
+        (0.195, "Producción y servicios", "#e2eaf0"),
+        (0.475, "Reserva logística", "#f1e6d3"),
+        (0.690, "Personal", "#ededed"),
+    ):
+        legend.add_patch(Rectangle((x, 0.31), 0.025, 0.38, facecolor=fill, edgecolor=hairline, linewidth=0.6))
+        legend.text(x + 0.034, 0.5, label, va="center", size=10.5, color=ink)
+    legend.plot([0.835, 0.86], [0.5, 0.5], color="#a46d60", lw=1, linestyle=(0, (5, 3)))
+    legend.text(0.87, 0.5, "Retranqueos", va="center", size=10.5, color=ink)
+    legend.set_xlim(0, 1)
+    legend.set_ylim(0, 1)
     fig.text(
         0.055,
         0.12,
-        "Con retranqueos 10/5 m: rectángulo único ≤ 6.799,95 m² frente a 7.451,06 m² mínimos. Propuesta escalonada pendiente de adopción.",
+        "Con retranqueos 10/5 m: cota superior rectangular 6.799,95 m² frente a 7.451,06 m² mínimos. Variante escalonada aceptada para el estudio.",
         size=9,
-        color="#914c3f",
+        color=ink,
     )
     fig.text(
         0.055,
         0.09,
         "Fuentes: GML Catastro M2-10/11/12; captura catastral de ambos viales; ficha ICECYL Magaz. Ver docs/encaje-magaz.md y JSON de resultados.",
-        size=8,
+        size=9,
+        color=ink,
     )
     fig.text(
         0.055,
         0.075,
-        "A sin distribuir: líneas de culata/cigüeñal, CMM a 20 °C, herramientas/mantenimiento, fluidos/virutas/residuos, recepción y personal/oficinas.",
-        size=7.5,
+        "Distribución pendiente: líneas de culata/cigüeñal, CMM a 20 °C, herramientas/mantenimiento, fluidos/virutas/residuos, recepción y personal/oficinas.",
+        size=9,
+        color=ink,
     )
     fig.text(
         0.055,
         0.055,
         "A3 · Escala 1:1000 al imprimir al 100 % · Viales exteriores: bandas de contexto sin anchura levantada · No es proyecto constructivo ni certificado de viabilidad operativa",
-        size=8,
+        size=9,
+        color=ink,
     )
     OUTPUT.mkdir(parents=True, exist_ok=True)
     for ext in ("svg", "pdf", "png"):

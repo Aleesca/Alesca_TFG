@@ -27293,7 +27293,7 @@
   },
   "huellas_sha256": {
     "data/emplazamiento/encaje-magaz.json": "f811aab2bc2a03bc166aaae40ed2d34bba21a962db84f221426cabcd51891d28",
-    "scripts/calcular_encaje_magaz.py": "96ddd4457084692dbbbfcd42ece1cef3930c8ce405eac3a790baa44c7ae188da",
+    "scripts/calcular_encaje_magaz.py": "67b98db20e45b7930537306528a2c9436444e9ba884308c48dfcafaf401aea6d",
     "results/emplazamiento/almacenamiento-preliminar.json": "9c2bc82bc6a001de02b6e11a2804f237e16444fc1dceaba8ae092b35c16dcb0b",
     "data/emplazamiento/envolvente-planta-preliminar.json": "7eb02fed0bbd21a070dfad2b142ec10a19277aa5336213898fee3c9c0c80d431",
     "data/emplazamiento/fuentes-encaje-magaz.json": "5d9e3d54c40fb2592cf40d6c90d50873c791b65cad2897f7ea65efb68414da39",

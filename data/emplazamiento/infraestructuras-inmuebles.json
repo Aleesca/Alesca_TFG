@@ -40,35 +40,35 @@
       },
       "infraestructuras": {
         "electricidad": {
-          "valor": "Subestación/unidad de transformación eléctrica de alta capacidad publicada para el polígono; canalización eléctrica y líneas adecuadas/soterradas comunicadas por ICECYL/Junta.",
+          "valor": "Energía eléctrica en media y baja tensión publicada en la ficha del polígono.",
           "nivel": "ámbito del polígono; tensión y capacidad asignable a M2-12 no publicadas",
-          "fuente": "S-MAG-ICECYL"
+          "fuente": "S-MAG-FICHA"
         },
         "agua": {
-          "valor": "Estación de tratamiento de agua potable publicada para el polígono.",
+          "valor": "Agua y ETAP publicadas en la ficha del polígono.",
           "nivel": "ámbito del polígono; acometida y capacidad de parcela no verificadas",
-          "fuente": "S-MAG-ICECYL"
+          "fuente": "S-MAG-FICHA"
         },
         "saneamiento": {
-          "valor": "Estación depuradora de aguas residuales publicada para el polígono.",
+          "valor": "Depuradora EDAR publicada en la ficha del polígono.",
           "nivel": "ámbito del polígono; acometida y capacidad de parcela no verificadas",
-          "fuente": "S-MAG-ICECYL"
+          "fuente": "S-MAG-FICHA"
         },
         "telecomunicaciones": {
-          "valor": "Canalización para voz y datos publicada.",
+          "valor": "Canalización para voz y datos publicada en la ficha del polígono.",
           "nivel": "ámbito del polígono; disponibilidad efectiva de servicio en parcela no verificada",
-          "fuente": "S-MAG-ICECYL"
+          "fuente": "S-MAG-FICHA"
         },
         "gas": {
-          "valor": "Infraestructura de gas natural publicada.",
+          "valor": "Gas natural publicado en la ficha del polígono.",
           "nivel": "ámbito del polígono; acometida individual no verificada",
-          "fuente": "S-MAG-ICECYL"
+          "fuente": "S-MAG-FICHA"
         }
       },
       "acceso_viario": {
-        "valor": "Polígono junto a la autovía A-610 entre Palencia y Magaz; puente de acceso sobre la autovía publicado por la Junta.",
+        "valor": "Polígono junto a la A-610 entre Palencia y Magaz, con enlace a la A-62 según la ficha ICECYL.",
         "nivel": "polígono, no acceso directo parcelario",
-        "fuente": "S-MAG-ICECYL"
+        "fuente": "S-MAG-FICHA"
       },
       "seguridad_vigilancia": {
         "valor": null,
@@ -93,7 +93,7 @@
           "ambito": "categoría Industria Densidad Media"
         },
         "edificabilidad_m2_m2": {
-          "valor": 1.0,
+          "valor": 1,
           "fuente": "S-IRCIO-FICHA",
           "ambito": "categoría Industria Densidad Media, atribuida por la ficha del gestor a 14.14"
         },
@@ -166,7 +166,7 @@
       },
       "urbanismo": {
         "edificabilidad_m2_m2": {
-          "valor": 1.0,
+          "valor": 1,
           "condicion": "La ficha expresa edificabilidad máxima de 35.200,36 m², más la parte proporcional de viales privados mancomunados; no es una garantía de superficie realizable sin proyecto.",
           "fuente": "S-PLATEA-LI17"
         },
@@ -466,12 +466,13 @@
       "limitacion": "Parámetros urbanísticos publicados por categoría general, no confirmación de licencia o encaje individual de M2-12; las áreas y redes de ficha no prueban conexión contratada."
     },
     "S-MAG-ICECYL": {
-      "titulo": "Recepción de las obras de urbanización del Polígono de Magaz de Pisuerga",
+      "titulo": "La Junta invierte 870.672 euros para finalizar las obras de abastecimiento y depuración de agua en el polígono de Magaz de Pisuerga (Palencia)",
       "entidad": "Junta de Castilla y León",
-      "url": "https://comunicacion.jcyl.es/web/jcyl/Comunicacion/es/Plantilla100Detalle/1284877984309/ConsejoGobierno/1285592533425/Comunicacion",
-      "localizador": "Descripción de urbanización: EDAR, ETAP, acceso por puente sobre A-610, transformación eléctrica, canalizaciones de telecomunicaciones y gas natural",
-      "fecha_consulta": "2026-10-16",
-      "limitacion": "Infraestructura descrita a escala del polígono, no punto de conexión, capacidad reservada ni servicio individual de M2-12."
+      "url": "https://comunicacion.jcyl.es/web/jcyl/Comunicacion/es/Plantilla100Detalle/1284877984309/ConsejoGobierno/1285350227696/Comunicacion",
+      "localizador": "Consejo de Gobierno del 11 de enero de 2024, obras de abastecimiento y depuración",
+      "fecha_consulta": "2026-10-19",
+      "limitacion": "Describe financiación y actuaciones previstas; no acredita recepción municipal, alumbrado ni conexión individual. El enlace anterior correspondía a otra noticia.",
+      "fecha_publicacion": "2024-01-11"
     },
     "S-IRCIO-FICHA": {
       "titulo": "Polígono Industrial Ircio Actividades — ficha",

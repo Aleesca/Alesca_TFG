@@ -256,8 +256,7 @@ def calcular(config, almacenamiento):
                 "supera la capacidad de los lotes individuales pequenos ESP-CYL-01 (M2-12 aislado, 7.538 m2), ESP-CYL-02 (Ircio 14.14, 6.000 m2) "
                 "y ESP-GAL-01 (PLISAN LE-3.6, 8.744 m2). Adoptada por decision operativa la Opcion A.2 en Magaz de Pisuerga (ESP-CYL-01, "
                 "agrupacion de las 3 parcelas colindantes vacantes M2-10 + M2-11 + M2-12 en Calle Quinones 2-4-6 = 17.584 m2 catastrales "
-                "y 13.365,14 m2 edificables por 320.763,35 € sin IVA a 18,24 €/m2), el emplazamiento lider absoluto del balance AHP "
-                "([75,80, 81,67] puntos) cumple con una holgura de +4.264,08 m2 en techo edificable y +3.682,94 m2 en parcela neta total "
+                "y 13.365,14 m2 edificables por 320.763,35 € sin IVA a 18,24 €/m2), la agrupacion cumple con una holgura de +4.264,08 m2 en techo edificable y +3.682,94 m2 en parcela neta total "
                 "sin superar el umbral de 25.000 m2."
             ),
         },

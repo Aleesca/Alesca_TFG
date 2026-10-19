@@ -369,144 +369,300 @@
     {
       "inmueble_id": "ESP-CYL-01",
       "municipio": "Magaz de Pisuerga",
-      "medidas_publicadas_atribuibles": [
-        "iluminación de viales (proyecto de urbanización ICECYL recepcionado en dic. 2024: red de alumbrado público vial)"
-      ],
-      "medidas_desconocidas": [],
-      "medidas_no_acreditadas_en_dotacion_publica": [
-        "control de acceso",
+      "fecha_contraste": "2026-10-19",
+      "medidas_publicadas_atribuibles": [],
+      "medidas_desconocidas": [
+        "iluminacion_viales",
+        "control_acceso",
         "videovigilancia",
-        "vigilancia presencial organizada"
+        "vigilancia_presencial"
       ],
+      "medidas_ausentes_comprobadas": [],
       "intervalo_nota_0_100": [
-        25,
-        25
+        0,
+        100
       ],
       "fuentes": [
         {
-          "url": "https://comunicacion.jcyl.es/web/jcyl/Comunicacion/es/Plantilla100Detalle/1284877984309/ConsejoGobierno/1285592533425/Comunicacion",
-          "localizador": "Recepción de las obras de urbanización del Polígono de Magaz de Pisuerga (ICECYL)."
+          "id": "MAG-FICHA",
+          "entidad": "ICECYL",
+          "titulo": "Polígono Industrial Magaz de Pisuerga",
+          "url": "https://empresas.jcyl.es/web/jcyl/binarios/668/240/Magaz-ficha,0.pdf?blobheader=application%2Fpdf%3Bcharset%3DUTF-8&blobnocache=true",
+          "localizador": "Una página, panel 02 Servicios",
+          "alcance": "Enumera ETAP, EDAR, electricidad, voz y datos y gas. No declara alumbrado ni medidas de vigilancia.",
+          "fecha_documento": "sin fecha editorial identificada",
+          "fecha_consulta": "2026-10-19"
+        },
+        {
+          "id": "MAG-OBRA",
+          "entidad": "Junta de Castilla y León",
+          "titulo": "La Junta invierte 870.672 euros para finalizar las obras de abastecimiento y depuración de agua en el polígono de Magaz de Pisuerga (Palencia)",
+          "url": "https://comunicacion.jcyl.es/web/jcyl/Comunicacion/es/Plantilla100Detalle/1284877984309/ConsejoGobierno/1285350227696/Comunicacion",
+          "localizador": "Consejo de Gobierno, dosier de 11 de enero de 2024",
+          "alcance": "Obras previstas de ciclo del agua; no acredita recepción ni alumbrado en servicio.",
+          "fecha_documento": "2024-01-11",
+          "fecha_consulta": "2026-10-19"
+        },
+        {
+          "id": "MAG-LED-2026",
+          "entidad": "Alcaldía de Magaz del Pisuerga",
+          "titulo": "Sustitución de luminarias por LED para mejora de la eficiencia energética del Polígono Industrial de Magaz de Pisuerga",
+          "url": "https://contratos.gobierto.es/licitaciones/5192916",
+          "localizador": "Ficha de Gobierto del expediente 437/2026; estado Adjudicada",
+          "alcance": "El objeto publicado es la sustitución de luminarias del polígono. La adjudicación es del 22 de septiembre de 2026 y la ficha no publica fin de contrato. Es un agregador de la Plataforma de Contratación; no se ha recuperado el anuncio original ni el pliego. No acredita recepción ni el alcance de la instalación existente.",
+          "fecha_documento": "2026-09-22",
+          "fecha_consulta": "2026-10-19"
+        },
+        {
+          "id": "MAG-AYTO",
+          "entidad": "Ayuntamiento de Magaz de Pisuerga",
+          "titulo": "Polígono Industrial",
+          "url": "https://magazdepisuerga.es/municipio/vivienda/nuevo-poligono-industrial-2/",
+          "localizador": "Página municipal de documentación del polígono",
+          "alcance": "Ofrece descargas comerciales de características y tramitación. El texto recuperado no declara alumbrado, control de accesos, videovigilancia ni vigilancia presencial.",
+          "fecha_documento": "sin fecha editorial identificada",
+          "fecha_consulta": "2026-10-19"
         }
       ],
-      "nota_metodologica": "Por decisión operativa (Opción B3.1), se evalúa según la dotación de seguridad del polígono públicamente acreditada en las fichas y pliegos de las entidades gestoras y ayuntamientos (1 de 4 medidas = 25 puntos)."
+      "alcance_y_limites": "La ficha no declara alumbrado. La noticia de obras no acredita recepción o servicio. La adjudicación de 2026 para sustituir luminarias no tiene fin de contrato publicado y no se ha leído el pliego ni el anuncio original.",
+      "nota_metodologica": "25 puntos por medida acreditada. Cada medida desconocida conserva [0,25]; solo una ausencia comprobada permite fijar cero. No localizar una fuente no demuestra ausencia ni inseguridad."
     },
     {
       "inmueble_id": "ESP-CYL-02",
       "municipio": "Miranda de Ebro",
-      "medidas_publicadas_atribuibles": [
-        "iluminación de viales (alumbrado público del polígono)",
-        "videovigilancia (sistema municipal de cámaras de seguridad y control de tráfico instalado por el Ayuntamiento de Miranda de Ebro en las rotondas de acceso al Polígono de Ircio)"
+      "fecha_contraste": "2026-10-19",
+      "medidas_publicadas_atribuibles": [],
+      "medidas_desconocidas": [
+        "iluminacion_viales",
+        "control_acceso",
+        "videovigilancia",
+        "vigilancia_presencial"
       ],
-      "medidas_desconocidas": [],
-      "medidas_no_acreditadas_en_dotacion_publica": [
-        "control de acceso",
-        "vigilancia presencial organizada"
-      ],
+      "medidas_ausentes_comprobadas": [],
       "intervalo_nota_0_100": [
-        50,
-        50
+        0,
+        100
       ],
       "fuentes": [
         {
-          "url": "https://mirandaempresas.com/wp-content/uploads/2016/08/Pol%C3%ADgono-de-Ircio_Ficha.pdf",
-          "localizador": "Ficha oficial del Polígono de Ircio e implantación municipal de cámaras de seguridad en accesos."
+          "id": "IRCIO-MATERIAL",
+          "entidad": "Ayuntamiento de Miranda de Ebro",
+          "titulo": "Suministro de material eléctrico destinado a la iluminación parcial del polígono industrial de Ircio",
+          "url": "https://www.mirandadeebro.es/documentacion/suministro-de-material-electrico-destinado-a-la-iluminacioon-parcial-del-poligono-industrial-de-ircio/",
+          "localizador": "Ficha contractual; decreto de adjudicación de 26 de diciembre de 2018",
+          "alcance": "Adjudicación de suministro de material; no prueba por sí sola instalación o puesta en servicio.",
+          "fecha_documento": "2018-12-26",
+          "fecha_consulta": "2026-10-19"
+        },
+        {
+          "id": "IRCIO-CAMARAS-URBANAS",
+          "entidad": "Ayuntamiento de Miranda de Ebro",
+          "titulo": "El Ayuntamiento de Miranda contrata la instalación de cámaras para el tráfico en cuatro puntos de la ciudad",
+          "url": "https://www.mirandadeebro.es/el-ayuntamiento-de-miranda-contrata-la-instalacion-de-camaras-para-el-trafico-en-cuatro-puntos-de-la-ciudad/",
+          "localizador": "Relación de cuatro emplazamientos urbanos",
+          "alcance": "Ninguna de las cuatro ubicaciones se identifica como acceso al polígono de Ircio; no se atribuyen cámaras al parque.",
+          "fecha_documento": "2024-01-11",
+          "fecha_consulta": "2026-10-19"
+        },
+        {
+          "id": "IRCIO-CABLE-2023",
+          "entidad": "Ayuntamiento de Miranda de Ebro",
+          "titulo": "Adquisición de cable eléctrico destinado al cableado parcial del Polígono Industrial de Ircio",
+          "url": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=%2Bi%2FMjPfJaU%2FCfVQHDepjGQ%3D%3D",
+          "localizador": "Anuncio de licitación, expediente 2023/00005988J, publicado el 7 de diciembre de 2023",
+          "alcance": "Suministro de cable para cableado parcial. No acredita instalación, recepción ni alumbrado en servicio.",
+          "fecha_documento": "2023-12-07",
+          "fecha_consulta": "2026-10-19"
         }
       ],
-      "nota_metodologica": "Por decisión operativa (Opción B3.1), se evalúa según la dotación de seguridad del polígono públicamente acreditada (2 de 4 medidas = 50 puntos)."
+      "alcance_y_limites": "La adjudicación de material y la licitación de cable no demuestran instalación. Las cámaras municipales localizadas corresponden a otros puntos urbanos.",
+      "nota_metodologica": "25 puntos por medida acreditada. Cada medida desconocida conserva [0,25]; solo una ausencia comprobada permite fijar cero. No localizar una fuente no demuestra ausencia ni inseguridad."
     },
     {
       "inmueble_id": "ESP-ARA-01",
       "municipio": "Teruel",
+      "fecha_contraste": "2026-10-19",
       "medidas_publicadas_atribuibles": [
-        "iluminación pública de la plataforma (18 centros de transformación para alimentar alumbrado público y otras demandas)",
-        "videovigilancia CCTV en viales y rotondas de acceso (implantación FITE en PLATEA)",
-        "control de accesos mediante cámaras de lectura automática de matrículas (LPR) conectadas con Fuerzas y Cuerpos de Seguridad"
+        "iluminacion_viales"
       ],
-      "medidas_desconocidas": [],
-      "medidas_no_acreditadas_en_dotacion_publica": [
-        "vigilancia presencial organizada"
+      "medidas_desconocidas": [
+        "control_acceso",
+        "videovigilancia",
+        "vigilancia_presencial"
       ],
+      "medidas_ausentes_comprobadas": [],
       "intervalo_nota_0_100": [
-        75,
-        75
+        25,
+        100
       ],
       "fuentes": [
         {
+          "id": "PLATEA-ALUMBRADO",
+          "entidad": "Aragón Plataforma Logística",
+          "titulo": "Características: PLATEA",
           "url": "https://www.platealogistica.com/quienes-somos/datos-tecnicos/caracteristicas/",
-          "localizador": "§3 Energía eléctrica: 18 centros de transformación para alimentación del alumbrado público; implantación de videovigilancia y lectura de matrículas en accesos de PLATEA."
+          "localizador": "Apartado 3, La energía eléctrica",
+          "alcance": "Declara 18 centros de transformación para alumbrado público y otras demandas. Acredita dotación publicada; no CCTV, control de acceso o guardas.",
+          "fecha_documento": "sin fecha editorial identificada",
+          "fecha_consulta": "2026-10-19"
+        },
+        {
+          "id": "TERUEL-CAMARAS-PROYECTO",
+          "entidad": "Ayuntamiento de Teruel",
+          "titulo": "Un total de 86 nuevas cámaras reforzarán la seguridad de la ciudad y sus barrios pedáneos",
+          "url": "https://www.teruel.es/noticias/un-total-de-86-nuevas-camaras-reforzaran-la-seguridad-de-la-ciudad-y-sus-barrios-pedaneos/",
+          "localizador": "Noticia de aprobación de contratación; incluye Polígono La Paz–Platea",
+          "alcance": "Anuncio de contratación y futura puesta en marcha durante 2026; no acredita instalación operativa en PLATEA ni restricción de entrada.",
+          "fecha_documento": "2026-05-04",
+          "fecha_consulta": "2026-10-19"
+        },
+        {
+          "id": "PLATEA-ALUMBRADO-2022",
+          "entidad": "Gobierno de Aragón",
+          "titulo": "Aragón Plataforma Logística renueva el sistema de alumbrado público de PLATEA",
+          "url": "https://www.aragonhoy.es/economia-planificacion-y-empleo/aragon-plataforma-logistica-renueva-sistema-alumbrado-publico-platea-86652",
+          "localizador": "Nota de Aragón Hoy, actualizada el 27 de mayo de 2022",
+          "alcance": "Informa de que el alumbrado público se puso en marcha al finalizar la urbanización de la primera fase. La nota abre la licitación de sustitución de luminarias, reposición de cable y un aviso de corte o manipulación del alumbrado. Ese aviso no es videovigilancia, control de accesos ni vigilancia presencial. Corrobora el alumbrado ya contado; no añade otra medida.",
+          "fecha_documento": "2022-05-27",
+          "fecha_consulta": "2026-10-19"
+        },
+        {
+          "id": "PLATEA-ALUMBRADO-2024",
+          "entidad": "Gobierno de Aragón",
+          "titulo": "Platea dota a la terminal ferroviaria del estándar europeo para acelerar su despegue empresarial",
+          "url": "https://pro.aragonhoy.es/fomento-vivienda-movilidad-logistica/platea-dota-terminal-ferroviaria-estandar-europeo-acelerar-despegue-empresarial-94533",
+          "localizador": "Nota de Aragón Hoy, actualizada el 19 de enero de 2024",
+          "alcance": "Da por finalizados los trabajos de alumbrado de la plataforma, con nuevo cableado y sistema antirrobo, por 642.000 euros. El vallado y la iluminación de la terminal ferroviaria son de ese recinto, no un control de accesos del parque. No añade videovigilancia ni vigilancia presencial.",
+          "fecha_documento": "2024-01-19",
+          "fecha_consulta": "2026-10-19"
         }
       ],
-      "nota_metodologica": "Por decisión operativa (Opción B3.1), se evalúa según la dotación de seguridad del polígono públicamente acreditada (3 de 4 medidas = 75 puntos)."
+      "alcance_y_limites": "El alumbrado de la plataforma está en servicio según la nota oficial del 27 de mayo de 2022 y su renovación se da por finalizada el 19 de enero de 2024. Las cámaras municipales siguen siendo contratación prevista. El aviso de corte de cable y el vallado de la terminal no son las otras tres medidas.",
+      "nota_metodologica": "25 puntos por medida acreditada. Cada medida desconocida conserva [0,25]; solo una ausencia comprobada permite fijar cero. No localizar una fuente no demuestra ausencia ni inseguridad."
     },
     {
       "inmueble_id": "ESP-ARA-03",
       "municipio": "Zaragoza",
+      "fecha_contraste": "2026-10-19",
       "medidas_publicadas_atribuibles": [
-        "iluminación de viales (red de alumbrado público de la plataforma)",
-        "control de acceso (sistema de cámaras de lectura de matrículas LPR en las entradas de la plataforma)",
-        "videovigilancia (red de cámaras CCTV en viales y glorietas gestionada por la Entidad de Conservación de PLAZA)",
-        "vigilancia presencial organizada (servicio de seguridad y patrulla móvil 24h de la Entidad Urbanística de Conservación de PLAZA)"
+        "iluminacion_viales"
       ],
-      "medidas_desconocidas": [],
-      "medidas_no_acreditadas_en_dotacion_publica": [],
+      "medidas_desconocidas": [
+        "control_acceso",
+        "videovigilancia",
+        "vigilancia_presencial"
+      ],
+      "medidas_ausentes_comprobadas": [],
       "intervalo_nota_0_100": [
-        100,
+        25,
         100
       ],
       "fuentes": [
         {
+          "id": "PLAZA-ALUMBRADO",
+          "entidad": "Aragón Plataforma Logística",
+          "titulo": "Características: Plataforma Logística de Zaragoza PLAZA",
           "url": "https://www.plazalogistica.com/quienes-somos/datos-tecnicos/",
-          "localizador": "Datos técnicos de PLAZA y servicios de vigilancia 24h, CCTV y control de matrículas de la Entidad Urbanística de Conservación de PLAZA."
+          "localizador": "Apartado 4.2, Otros datos de interés",
+          "alcance": "Publica aproximadamente 1.200 farolas. Las redes y accesos descritos no acreditan CCTV ni control de autorización de entrada.",
+          "fecha_documento": "sin fecha editorial identificada",
+          "fecha_consulta": "2026-10-19"
+        },
+        {
+          "id": "PLAZA-INVENTARIO-CAMARA",
+          "entidad": "Cámara de Comercio e Industria de Zaragoza",
+          "titulo": "Portal de Suelo Industrial: Plataforma Logística de Zaragoza - PLAZA",
+          "url": "https://www.camarazaragoza.com/poligonos/html/Imprimir.asp?id=73&tabla=t_poligonos_pub",
+          "localizador": "Infraestructuras / Equipamiento",
+          "alcance": "Registra iluminación y vigilancia. No identifica modalidad presencial, horario, proveedor, CCTV ni control de acceso; vigilancia genérica no se convierte automáticamente en vigilancia presencial organizada.",
+          "fecha_documento": "sin fecha editorial identificada",
+          "fecha_consulta": "2026-10-19"
         }
       ],
-      "nota_metodologica": "Por decisión operativa (Opción B3.1), se evalúa según la dotación de seguridad del polígono públicamente acreditada (4 de 4 medidas = 100 puntos)."
+      "alcance_y_limites": "La vigilancia genérica de la ficha no identifica servicio presencial organizado. No se atribuyen CCTV o control de acceso del parque a empresas instaladas o aparcamientos privados.",
+      "nota_metodologica": "25 puntos por medida acreditada. Cada medida desconocida conserva [0,25]; solo una ausencia comprobada permite fijar cero. No localizar una fuente no demuestra ausencia ni inseguridad."
     },
     {
       "inmueble_id": "ESP-GAL-01",
       "municipio": "Salvaterra de Miño",
-      "medidas_publicadas_atribuibles": [
-        "iluminación de viales (alumbrado público de los sistemas generales de la PLISAN)",
-        "control de acceso (control de accesos incluido en el contrato de seguridad de la plataforma)",
-        "videovigilancia (circuito cerrado de televisión CCTV perimetral y de viales de la PLISAN)",
-        "vigilancia presencial organizada (servicio de vigilancia y seguridad licitado por la Autoridad Portuaria de Vigo para la PLISAN)"
+      "fecha_contraste": "2026-10-19",
+      "medidas_publicadas_atribuibles": [],
+      "medidas_desconocidas": [
+        "iluminacion_viales",
+        "control_acceso",
+        "videovigilancia",
+        "vigilancia_presencial"
       ],
-      "medidas_desconocidas": [],
-      "medidas_no_acreditadas_en_dotacion_publica": [],
+      "medidas_ausentes_comprobadas": [],
       "intervalo_nota_0_100": [
-        100,
+        0,
         100
       ],
       "fuentes": [
         {
-          "url": "https://www.apvigo.es/",
-          "localizador": "Autoridad Portuaria de Vigo / Plataforma de Contratación del Sector Público: pliegos del servicio de vigilancia, control de accesos y mantenimiento de sistemas de seguridad (CCTV) en la PLISAN."
+          "id": "PLISAN-NORMATIVA",
+          "entidad": "Xunta de Galicia",
+          "titulo": "Modificación puntual número 2 del proyecto sectorial de la PLISAN",
+          "url": "https://www.xunta.gal/dog/Publicados/2024/20240619/AnuncioC3Q2-130624-0003_gl.html",
+          "localizador": "Artículos 32 y 33 sobre entidad urbanística de conservación",
+          "alcance": "Define organización y funciones de conservación; no acredita servicio patrimonial en operación.",
+          "fecha_documento": "2024-06-19",
+          "fecha_consulta": "2026-10-19"
+        },
+        {
+          "id": "PLISAN-AUTEIMA-2017",
+          "entidad": "AUTEIMA",
+          "titulo": "Urbanización de la plataforma logística industrial Salvaterra do Miño-As Neves (PLISAN) 1.ª fase",
+          "url": "https://auteima.com/2017/02/08/urbanizacion-de-la-plataforma-logistica-industrial-salvaterra-do-mino-as-neves-plisan-1a-fase/",
+          "localizador": "Nota del contratista, 8 de febrero de 2017",
+          "alcance": "Anuncia un contrato firmado para suministro, instalación y montaje del alumbrado de baja tensión de la primera fase. No es un acta de recepción ni acredita el alumbrado en servicio.",
+          "fecha_documento": "2017-02-08",
+          "fecha_consulta": "2026-10-19"
         }
       ],
-      "nota_metodologica": "Por decisión operativa (Opción B3.1), se evalúa según la dotación de seguridad del polígono públicamente acreditada (4 de 4 medidas = 100 puntos)."
+      "alcance_y_limites": "Las funciones de la entidad de conservación, las obras ferroviarias y el anuncio del contratista no prueban medidas patrimoniales comunes en servicio.",
+      "nota_metodologica": "25 puntos por medida acreditada. Cada medida desconocida conserva [0,25]; solo una ausencia comprobada permite fijar cero. No localizar una fuente no demuestra ausencia ni inseguridad."
     },
     {
       "inmueble_id": "ESP-GAL-03",
       "municipio": "Ponte Caldelas",
-      "medidas_publicadas_atribuibles": [
-        "iluminación de viales (alumbrado público LED del parque empresarial de A Reigosa)",
-        "videovigilancia (cámaras de vigilancia en viales del polígono con apoyo de ayudas de modernización de parques empresariales de la Xunta de Galicia)",
-        "vigilancia presencial organizada (servicio de vigilancia de la Entidad de Conservación del Polígono de A Reigosa en coordinación con el polígono colindante de O Campiño)"
+      "fecha_contraste": "2026-10-19",
+      "medidas_publicadas_atribuibles": [],
+      "medidas_desconocidas": [
+        "iluminacion_viales",
+        "control_acceso",
+        "videovigilancia",
+        "vigilancia_presencial"
       ],
-      "medidas_desconocidas": [],
-      "medidas_no_acreditadas_en_dotacion_publica": [
-        "control de acceso"
-      ],
+      "medidas_ausentes_comprobadas": [],
       "intervalo_nota_0_100": [
-        75,
-        75
+        0,
+        100
       ],
       "fuentes": [
         {
-          "url": "https://xesturgalicia.com/es/parque-empresarial-de-a-reigosa/",
-          "localizador": "Ficha del Parque Empresarial de A Reigosa (Xestur Galicia) y actuaciones de videovigilancia y vigilancia de la Entidad de Conservación."
+          "id": "REIGOSA-FICHA",
+          "entidad": "Xestur Galicia",
+          "titulo": "Ficha parque empresarial: P.E. A Reigosa (Pontecaldelas)",
+          "url": "https://www.xesturgalicia.com/index.php?id=308&opcion=fichape&seccion=solo_empresarial",
+          "localizador": "Sección Servizos",
+          "alcance": "Declara redes de servicios, no alumbrado ni medidas patrimoniales de vigilancia.",
+          "fecha_documento": "sin fecha editorial identificada",
+          "fecha_consulta": "2026-10-19"
+        },
+        {
+          "id": "REIGOSA-ALUMBRADO-NORMA",
+          "entidad": "Xunta de Galicia",
+          "titulo": "Modificación puntual del proyecto sectorial del parque empresarial de A Reigosa",
+          "url": "https://www.xunta.gal/dog/Publicados/2011/20111102/AnuncioC3Q2-241011-7846_es.html",
+          "localizador": "DOG núm. 209, 2 de noviembre de 2011, artículo 69",
+          "alcance": "Fija condiciones de los proyectos de alumbrado público. No certifica que la instalación esté recibida o en servicio, ni describe videovigilancia, control de accesos o vigilancia presencial.",
+          "fecha_documento": "2011-11-02",
+          "fecha_consulta": "2026-10-19"
         }
       ],
-      "nota_metodologica": "Por decisión operativa (Opción B3.1), se evalúa según la dotación de seguridad del polígono públicamente acreditada (3 de 4 medidas = 75 puntos)."
+      "alcance_y_limites": "La ficha de redes no acredita medidas patrimoniales. El artículo 69 regula proyectos de alumbrado y no certifica la instalación en servicio. Las noticias históricas de terceros no se elevan a confirmación primaria.",
+      "nota_metodologica": "25 puntos por medida acreditada. Cada medida desconocida conserva [0,25]; solo una ausencia comprobada permite fijar cero. No localizar una fuente no demuestra ausencia ni inseguridad."
     }
   ],
   "fuente_seguridad_generica_rechazada": [
@@ -1049,5 +1205,58 @@
         "fecha_consulta": "2026-10-18"
       }
     }
-  ]
+  ],
+  "contraste_seguridad": {
+    "fecha": "2026-10-19",
+    "pasada": "Segunda comprobación del mismo día: gestores, contratación y notas oficiales. No modifica intervalos.",
+    "estado": "respaldo_publico_incompleto_reflejado_en_intervalos",
+    "regla": "data/emplazamiento/criterios-usuario.json#Seguridad",
+    "alcance": "Fuentes primarias con atribución expresa al parque; proyectos, adjudicaciones de material, tráfico urbano, obras y recintos particulares se distinguen de dotación publicada del conjunto.",
+    "fuentes_descartadas_o_insuficientes": [
+      {
+        "url": "https://comunicacion.jcyl.es/web/jcyl/Comunicacion/es/Plantilla100Detalle/1284877984309/ConsejoGobierno/1285592533425/Comunicacion",
+        "motivo": "El enlace guardado como recepción de Magaz corresponde a una noticia de Horse; no respalda la atribución."
+      },
+      {
+        "url": "https://igvs.xunta.gal/documents/11218/46692/D1%20Ax%2016%20Iluminacion_dx.pdf?version=1.0",
+        "motivo": "HTTP 404 al intentar recuperar el original. El texto de un índice de búsqueda no se usa como documento leído ni para puntuar alumbrado."
+      },
+      {
+        "url": "https://www.heraldo.es/noticias/aragon/2017/06/18/plaza-controla-desde-abril-los-accesos-poligono-graba-las-matriculas-todos-los-vehiculos-1182242-300.html",
+        "motivo": "Noticia histórica de terceros sobre cámaras y rondas en PLAZA; no se ha recuperado confirmación primaria del dispositivo y su alcance. LPR no demuestra autorización o denegación de entrada."
+      },
+      {
+        "url": "https://www.pontevedraviva.com/gl/xeral/ponte-caldelas-aprobara-en-marzo-a-novo-rueiro-do-poligono-da-reigosa_293750_102_amp.html",
+        "motivo": "Información histórica de terceros sobre presupuesto de videovigilancia; no constituye confirmación primaria del servicio."
+      },
+      {
+        "url": "https://www.diputaciondepalencia.es/noticia/reunion-institucional-magaz-pisuerga",
+        "motivo": "El extracto recuperado dice que la renovación del alumbrado del polígono de Magaz se presentará a ayudas provinciales. Es una intención de obra, no una instalación en servicio, y no se ha usado para puntuar."
+      },
+      {
+        "url": "https://www.diariodeburgos.es/noticia/zd5f3f187-c6af-4a95-93652039622e4a75/202510/el-desarrollo-de-ircio-choca-con-la-falta-de-mantenimiento",
+        "motivo": "Quejas de empresas recogidas por un diario sobre tramos mal iluminados. No es una comprobación oficial de ausencia del alumbrado del parque y no fija la medida en cero."
+      },
+      {
+        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-B-2015-33584",
+        "motivo": "Formaliza la urbanización de los sistemas generales de la primera fase de PLISAN. El objeto no certifica la recepción del alumbrado ni otras medidas patrimoniales."
+      },
+      {
+        "url": "https://www.pontevedraviva.com/es/general/los-empresarios-de-a-reigosa-quieren-instalar-un-sistema-de-videovigilancia-para-evitar-robos-en-el-poligono_255362_102.html",
+        "motivo": "Noticia de una solicitud de subvención y de vigilancia nocturna. No se ha recuperado el contrato, el presupuesto de la entidad ni la resolución de la ayuda."
+      },
+      {
+        "url": "https://www.pontevedraviva.com/gl/xeral/o-parque-empresarial-da-reigosa-contara-con-videovixilancia-antes-de-2014_259221_102.html",
+        "motivo": "Anuncia que la videovigilancia se pondrá en marcha antes de fin de 2013. El tiempo verbal es de obra futura y no hay acta de recepción."
+      },
+      {
+        "url": "https://www.plazalogistica.com/noticia/3098/",
+        "motivo": "Anuncia un aparcamiento de camiones con circuito cerrado en una parcela de PLAZA. Es un recinto particular previsto, no un servicio común del parque."
+      },
+      {
+        "url": "https://vlex.es/vid/urbanistica-conservacion-plataforma-logistica-17888612",
+        "motivo": "Reproducción de los estatutos de 2005 de la entidad de conservación de PLAZA. El extracto atribuye conservación y servicios comunes, sin identificar las cuatro medidas. No se ha recuperado el PDF oficial del BOA."
+      }
+    ]
+  }
 }

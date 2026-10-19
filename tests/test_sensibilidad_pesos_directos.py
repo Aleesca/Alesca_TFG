@@ -48,7 +48,9 @@ def test_la_propuesta_es_la_cota_inferior_base_y_no_elige():
     assert incompatibles == {"ESP-CYL-01", "ESP-CYL-02", "ESP-GAL-01"}
     base = resultado["sensibilidad"]["escenario_base"]
     assert base["maxima_cota_inferior"] == ["ESP-CYL-01"]
-    assert base["cota_inferior_supera_las_demas_superiores"] is True
+    # Las medidas de seguridad sin respaldo primario conservan intervalo;
+    # la elección aceptada no exige una dominancia que ya no está demostrada.
+    assert base["cota_inferior_supera_las_demas_superiores"] is False
     resumen = resultado["sensibilidad"]["resumen"]
     assert resumen["casos"] == 60
     assert resumen["casos_con_la_misma_lider"] == 60

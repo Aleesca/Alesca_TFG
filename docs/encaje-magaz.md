@@ -69,6 +69,10 @@ descarte a un barrido discreto sin cota entre ángulos.
 
 La propuesta escalonada reserva el almacén completo de 58,6 × 82,1 m y
 3.038,94 m² adicionales cubiertos, dentro del intervalo A de 2.640–4.290 m².
+Ese intervalo A es la superficie cubierta adicional al almacén. En el plano
+se rotula «Producción y servicios: distribución pendiente». La memoria deja
+el veredicto en el emplazamiento y el plano en la distribución en planta,
+según [intenciones-encaje-y-distribucion.md](intenciones-encaje-y-distribucion.md).
 Los bloques A se mantienen sin distribuir: líneas de culata y cigüeñal,
 recepción/expedición, retornables/WIP, CMM a 20 °C, herramientas/mantenimiento,
 fluidos/virutas/residuos y servicios/oficinas. La mera reserva de área no
@@ -78,7 +82,7 @@ verifica sus superficies útiles, relaciones ni accesibilidad interna.
 |---|---:|
 | Nave escalonada | 7.850,00 m² |
 | Almacén, incluido en la nave | 4.811,06 m² |
-| Funciones A, incluidas en la nave | 3.038,94 m² |
+| Producción y servicios, incluidas en la nave | 3.038,94 m² |
 | Reserva exterior de camiones, sin duplicados | 4.175,11 m² |
 | Aparcamiento y acceso rodado de personal | 687,84 m² |
 | Libre sin asignar | 4.871,83 m² |

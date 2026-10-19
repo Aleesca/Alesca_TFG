@@ -598,7 +598,7 @@
       "holgura_techo_cota_estandar_m2": 4264.08,
       "holgura_parcela_cota_estandar_m2": 3682.94
     },
-    "conclusion_operativa": "Bajo la hipotesis de referencia (entregas continuadas en agosto, reserva + 2 reposiciones, almacen selectivo a 3 niveles y pasillo de 4,2 m = 4.811,06 m2), la nave completa (almacen + funciones adicionales A = 7451.06–9101.06 m2) mas el espacio exterior compacto de maniobra de camiones articulados (16,5 m), megacamiones (25,25 m) y duo-traileres (32 m, mediante muelles en diente de sierra a 45°/60°, circuito perimetral pasante drive-through para entrada/salida simultanea y franja lineal de desenganche de dolly) (3200.0–4800.0 m2; total parcela neta requerido = 10651.06–13901.06 m2, rango optimo sin sobredimensionar de 11.000 a 21.500 m2) supera la capacidad de los lotes individuales pequenos ESP-CYL-01 (M2-12 aislado, 7.538 m2), ESP-CYL-02 (Ircio 14.14, 6.000 m2) y ESP-GAL-01 (PLISAN LE-3.6, 8.744 m2). Adoptada por decision operativa la Opcion A.2 en Magaz de Pisuerga (ESP-CYL-01, agrupacion de las 3 parcelas colindantes vacantes M2-10 + M2-11 + M2-12 en Calle Quinones 2-4-6 = 17.584 m2 catastrales y 13.365,14 m2 edificables por 320.763,35 € sin IVA a 18,24 €/m2), el emplazamiento lider absoluto del balance AHP ([75,80, 81,67] puntos) cumple con una holgura de +4.264,08 m2 en techo edificable y +3.682,94 m2 en parcela neta total sin superar el umbral de 25.000 m2."
+    "conclusion_operativa": "Bajo la hipotesis de referencia (entregas continuadas en agosto, reserva + 2 reposiciones, almacen selectivo a 3 niveles y pasillo de 4,2 m = 4.811,06 m2), la nave completa (almacen + funciones adicionales A = 7451.06–9101.06 m2) mas el espacio exterior compacto de maniobra de camiones articulados (16,5 m), megacamiones (25,25 m) y duo-traileres (32 m, mediante muelles en diente de sierra a 45°/60°, circuito perimetral pasante drive-through para entrada/salida simultanea y franja lineal de desenganche de dolly) (3200.0–4800.0 m2; total parcela neta requerido = 10651.06–13901.06 m2, rango optimo sin sobredimensionar de 11.000 a 21.500 m2) supera la capacidad de los lotes individuales pequenos ESP-CYL-01 (M2-12 aislado, 7.538 m2), ESP-CYL-02 (Ircio 14.14, 6.000 m2) y ESP-GAL-01 (PLISAN LE-3.6, 8.744 m2). Adoptada por decision operativa la Opcion A.2 en Magaz de Pisuerga (ESP-CYL-01, agrupacion de las 3 parcelas colindantes vacantes M2-10 + M2-11 + M2-12 en Calle Quinones 2-4-6 = 17.584 m2 catastrales y 13.365,14 m2 edificables por 320.763,35 € sin IVA a 18,24 €/m2), la agrupacion cumple con una holgura de +4.264,08 m2 en techo edificable y +3.682,94 m2 en parcela neta total sin superar el umbral de 25.000 m2."
   },
   "trazabilidad": {
     "sha256_entradas": {
@@ -610,6 +610,6 @@
       "results/emplazamiento/cota-rectangular-magaz.json": "e63459cc70563655743a5be125b1930fc5c8542fdf9651a673b170d6ba523e73",
       "results/emplazamiento/encaje-preliminar.json": "f79ee938255e21861b5c259d6c34cf342d910b3288c52559fce6cac1bf337d2e"
     },
-    "sha256_codigo": "0bb836aee5402b27ffba39cb6e9dc041a95dc7a3e89e135eee7ef9eb11d9f125"
+    "sha256_codigo": "56356b016162a5b92293d4e5832c67ea019793a9389ef6838aa59a43f6f15083"
   }
 }

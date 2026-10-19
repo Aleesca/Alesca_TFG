@@ -13,7 +13,7 @@
     "notas_precio_proxy_poligono_iaf": 2,
     "precios_sin_nota": 0,
     "evaluaciones_infraestructuras": 6,
-    "intervalos_seguridad_sin_evidencia": 0,
+    "intervalos_seguridad_sin_evidencia": 4,
     "advertencia": "Las notas e intervalos de redes expresan oferta de acceso potencial, no capacidad suficiente o aptitud legal y fisica cerrada.",
     "notas_meteorologia_reanalisis": 6,
     "notas_logistica_referencia_con_sensibilidad": 6,
@@ -29,9 +29,10 @@
     "evaluaciones_coste_agua": 6,
     "notas_agua_proxy_adoptadas": 5,
     "intervalos_agua_proxy_acotados": 1,
-    "notas_seguridad_dotacion_publica_acreditada": 6,
+    "notas_seguridad_dotacion_publica_acreditada": 0,
     "evaluaciones_gestion_residuos": 6,
-    "notas_gestion_residuos_cerradas_4_familias": 5
+    "notas_gestion_residuos_cerradas_4_familias": 5,
+    "intervalos_seguridad_respaldo_parcial": 2
   },
   "parcelas": [
     {
@@ -79,12 +80,12 @@
                 {
                   "id": "S-MAG-ICECYL",
                   "detalle": {
-                    "titulo": "Recepción de las obras de urbanización del Polígono de Magaz de Pisuerga",
+                    "titulo": "Ficha descriptiva del Polígono Industrial Magaz de Pisuerga",
                     "entidad": "Junta de Castilla y León",
-                    "url": "https://comunicacion.jcyl.es/web/jcyl/Comunicacion/es/Plantilla100Detalle/1284877984309/ConsejoGobierno/1285592533425/Comunicacion",
-                    "localizador": "Descripción de urbanización: EDAR, ETAP, acceso por puente sobre A-610, transformación eléctrica, canalizaciones de telecomunicaciones y gas natural",
+                    "url": "https://empresas.jcyl.es/web/jcyl/binarios/668/240/Magaz-ficha,0.pdf?blobheader=application%2Fpdf%3Bcharset%3DUTF-8&blobnocache=true",
+                    "localizador": "Panel 02 Servicios: ETAP, EDAR, electricidad, voz y datos y gas",
                     "fecha_consulta": "2026-10-16",
-                    "limitacion": "Infraestructura descrita a escala del polígono, no punto de conexión, capacidad reservada ni servicio individual de M2-12."
+                    "limitacion": "Dotación publicada en ficha; sin acreditación de recepción ni capacidad contratada."
                   }
                 }
               ]
@@ -140,23 +141,58 @@
             {
               "archivo": "data/emplazamiento/residuos-seguridad.json",
               "selector": "seguridad_por_inmueble[inmueble_id=ESP-CYL-01]",
-              "consulta": "2026-10-18"
+              "consulta": "2026-10-19",
+              "fuentes": [
+                {
+                  "id": "MAG-FICHA",
+                  "entidad": "ICECYL",
+                  "titulo": "Polígono Industrial Magaz de Pisuerga",
+                  "url": "https://empresas.jcyl.es/web/jcyl/binarios/668/240/Magaz-ficha,0.pdf?blobheader=application%2Fpdf%3Bcharset%3DUTF-8&blobnocache=true",
+                  "localizador": "Una página, panel 02 Servicios",
+                  "alcance": "Enumera ETAP, EDAR, electricidad, voz y datos y gas. No declara alumbrado ni medidas de vigilancia.",
+                  "fecha_documento": "sin fecha editorial identificada",
+                  "fecha_consulta": "2026-10-19"
+                },
+                {
+                  "id": "MAG-OBRA",
+                  "entidad": "Junta de Castilla y León",
+                  "titulo": "La Junta invierte 870.672 euros para finalizar las obras de abastecimiento y depuración de agua en el polígono de Magaz de Pisuerga (Palencia)",
+                  "url": "https://comunicacion.jcyl.es/web/jcyl/Comunicacion/es/Plantilla100Detalle/1284877984309/ConsejoGobierno/1285350227696/Comunicacion",
+                  "localizador": "Consejo de Gobierno, dosier de 11 de enero de 2024",
+                  "alcance": "Obras previstas de ciclo del agua; no acredita recepción ni alumbrado en servicio.",
+                  "fecha_documento": "2024-01-11",
+                  "fecha_consulta": "2026-10-19"
+                },
+                {
+                  "id": "MAG-LED-2026",
+                  "entidad": "Alcaldía de Magaz del Pisuerga",
+                  "titulo": "Sustitución de luminarias por LED para mejora de la eficiencia energética del Polígono Industrial de Magaz de Pisuerga",
+                  "url": "https://contratos.gobierto.es/licitaciones/5192916",
+                  "localizador": "Ficha de Gobierto del expediente 437/2026; estado Adjudicada",
+                  "alcance": "Adjudicación del 22 de septiembre de 2026 sin fin de contrato publicado. Agregador; no se ha recuperado el pliego ni el anuncio original. No acredita recepción.",
+                  "fecha_documento": "2026-09-22",
+                  "fecha_consulta": "2026-10-19"
+                }
+              ]
             }
           ],
           "medida": {
-            "medidas_acreditadas": 1,
-            "medidas_publicadas": [
-              "iluminacion_viales: alumbrado público vial recepcionado en urbanización ICECYL"
-            ],
-            "medidas_no_acreditadas_en_dotacion_publica": [
+            "medidas_acreditadas": 0,
+            "medidas_publicadas": [],
+            "medidas_desconocidas": [
+              "iluminacion_viales",
               "control_acceso",
               "videovigilancia",
               "vigilancia_presencial"
-            ]
+            ],
+            "medidas_ausentes_comprobadas": []
           },
-          "nota_o_intervalo": 25,
-          "estado": "nota_dotacion_seguridad_publica_acreditada_b3_1",
-          "pendiente": "Cerrada en 25 puntos por decisión operativa (Opción B3.1: evaluación según las medidas de seguridad patrimonial del polígono públicamente acreditadas en pliegos y fichas de las entidades gestoras; 1 de 4 medidas)."
+          "nota_o_intervalo": [
+            0,
+            100
+          ],
+          "estado": "intervalo_seguridad_respaldo_primario_parcial",
+          "pendiente": "La ficha no declara alumbrado. La noticia de obras y la adjudicación de 2026 para sustituir luminarias no acreditan recepción ni el pliego. Se conserva intervalo para cada medida desconocida conforme a la rúbrica; no se acredita ausencia."
         },
         {
           "criterio": "Meteorología",
@@ -183,7 +219,7 @@
               -4.45243665566526
             ],
             "punto_rejilla_lat_lon": [
-              42.0,
+              42,
               -4.5
             ],
             "resolucion_grados": 0.25
@@ -242,7 +278,7 @@
                   50,
                   100
                 ],
-                "nota_referencia": 75.0,
+                "nota_referencia": 75,
                 "sensibilidad_peso_destino": [
                   {
                     "peso_destino": 0.25,
@@ -252,7 +288,7 @@
                   {
                     "peso_destino": 0.5,
                     "peso_cada_origen": 0.25,
-                    "nota": 75.0
+                    "nota": 75
                   },
                   {
                     "peso_destino": 0.75,
@@ -265,8 +301,8 @@
                   87.5
                 ],
                 "rango_notas_tres_arcos": [
-                  50.0,
-                  100.0
+                  50,
+                  100
                 ],
                 "dominado_en_los_tres_arcos_por": []
               },
@@ -283,7 +319,7 @@
                   50,
                   0
                 ],
-                "nota_referencia": 25.0,
+                "nota_referencia": 25,
                 "sensibilidad_peso_destino": [
                   {
                     "peso_destino": 0.25,
@@ -293,7 +329,7 @@
                   {
                     "peso_destino": 0.5,
                     "peso_cada_origen": 0.25,
-                    "nota": 25.0
+                    "nota": 25
                   },
                   {
                     "peso_destino": 0.75,
@@ -306,8 +342,8 @@
                   37.5
                 ],
                 "rango_notas_tres_arcos": [
-                  0.0,
-                  50.0
+                  0,
+                  50
                 ],
                 "dominado_en_los_tres_arcos_por": []
               }
@@ -319,7 +355,7 @@
             ],
             "condicion": "Indice analitico propuesto por piezas buenas equivalentes de dos familias de igual volumen, no frecuencias o transporte real; entradas de preformas y perdidas reales no dimensionadas. Aplicacion de notas por arco, sin doble transformacion de la media."
           },
-          "nota_referencia": 75.0,
+          "nota_referencia": 75,
           "nota_o_intervalo": [
             62.5,
             87.5
@@ -569,28 +605,28 @@
             ],
             "situacion_iae_intervalo": [
               0.5,
-              1.0
+              1
             ],
             "formula_no_exento": "base_ibi * tipo_ibi /100 + cuota_tarifa_iae * ponderacion * situacion",
             "ibi_benchmark_intervalo_eur": [
-              5700.0,
-              5700.0
+              5700,
+              5700
             ],
             "iae_municipal_no_exento_intervalo_eur": [
-              645.0,
-              1350.0
+              645,
+              1350
             ],
             "total_escenario_exento_iae_eur": [
-              5700.0,
-              5700.0
+              5700,
+              5700
             ],
             "total_escenario_no_exento_iae_eur": [
-              6345.0,
-              7050.0
+              6345,
+              7050
             ],
             "intervalo_referencia_municipal_eur": [
-              5700.0,
-              7050.0
+              5700,
+              7050
             ],
             "condiciones_pendientes_impiden_cerrar_intervalo_de_nota": false,
             "recargo_provincial_incluido": false,
@@ -598,12 +634,12 @@
             "limite": "Indice municipal convencional IBI+IAE sin bonificaciones, no factura fiscal ni carga tributaria completa de la planta.",
             "regimen_iae_caso_base": "Régimen ordinario de funcionamiento estable (gravado con IAE según arts. 86 y 87 TRLRHL, con cifra de negocios >= 1.000.000 EUR/año tras los dos primeros períodos impositivos). La exención temporal de inicio de actividad (art. 82.1.b TRLRHL) se conserva documentada como sensibilidad de los años 1–2.",
             "intervalo_regimen_ordinario_no_exento_eur": [
-              6345.0,
-              7050.0
+              6345,
+              7050
             ],
             "sensibilidad_exento_inicio_actividad_eur": [
-              5700.0,
-              5700.0
+              5700,
+              5700
             ]
           },
           "nota_o_intervalo": 75,
@@ -623,7 +659,7 @@
             "consumo_convencional_anual_m3": 10000,
             "contador_referencia_mm": 25,
             "calculo": {
-              "total_anual_eur_sin_iva": 8354.0,
+              "total_anual_eur_sin_iva": 8354,
               "equivalente_eur_m3": 0.8354,
               "metodo": "Tarifa industrial municipal de Magaz de Pisuerga (zona industrial CL-619): cuota fija 16 EUR/trimestre + 0–10 m3 a 0,58 EUR/m3 + >10 m3 a 0,83 EUR/m3 = 8.354,00 EUR/año (0,8354 EUR/m3)."
             },
@@ -876,23 +912,48 @@
             {
               "archivo": "data/emplazamiento/residuos-seguridad.json",
               "selector": "seguridad_por_inmueble[inmueble_id=ESP-CYL-02]",
-              "consulta": "2026-10-18"
+              "consulta": "2026-10-19",
+              "fuentes": [
+                {
+                  "id": "IRCIO-MATERIAL",
+                  "entidad": "Ayuntamiento de Miranda de Ebro",
+                  "titulo": "Suministro de material eléctrico destinado a la iluminación parcial del polígono industrial de Ircio",
+                  "url": "https://www.mirandadeebro.es/documentacion/suministro-de-material-electrico-destinado-a-la-iluminacioon-parcial-del-poligono-industrial-de-ircio/",
+                  "localizador": "Ficha contractual; decreto de adjudicación de 26 de diciembre de 2018",
+                  "alcance": "Adjudicación de suministro de material; no prueba por sí sola instalación o puesta en servicio.",
+                  "fecha_documento": "2018-12-26",
+                  "fecha_consulta": "2026-10-19"
+                },
+                {
+                  "id": "IRCIO-CAMARAS-URBANAS",
+                  "entidad": "Ayuntamiento de Miranda de Ebro",
+                  "titulo": "El Ayuntamiento de Miranda contrata la instalación de cámaras para el tráfico en cuatro puntos de la ciudad",
+                  "url": "https://www.mirandadeebro.es/el-ayuntamiento-de-miranda-contrata-la-instalacion-de-camaras-para-el-trafico-en-cuatro-puntos-de-la-ciudad/",
+                  "localizador": "Relación de cuatro emplazamientos urbanos",
+                  "alcance": "Ninguna de las cuatro ubicaciones se identifica como acceso al polígono de Ircio; no se atribuyen cámaras al parque.",
+                  "fecha_documento": "2024-01-11",
+                  "fecha_consulta": "2026-10-19"
+                }
+              ]
             }
           ],
           "medida": {
-            "medidas_acreditadas": 2,
-            "medidas_publicadas": [
-              "iluminacion_viales: alumbrado público del polígono",
-              "videovigilancia: cámaras municipales de seguridad y control de tráfico en rotondas de acceso a Ircio"
-            ],
-            "medidas_no_acreditadas_en_dotacion_publica": [
+            "medidas_acreditadas": 0,
+            "medidas_publicadas": [],
+            "medidas_desconocidas": [
+              "iluminacion_viales",
               "control_acceso",
+              "videovigilancia",
               "vigilancia_presencial"
-            ]
+            ],
+            "medidas_ausentes_comprobadas": []
           },
-          "nota_o_intervalo": 50,
-          "estado": "nota_dotacion_seguridad_publica_acreditada_b3_1",
-          "pendiente": "Cerrada en 50 puntos por decisión operativa (Opción B3.1: evaluación según las medidas de seguridad patrimonial del polígono públicamente acreditadas; 2 de 4 medidas)."
+          "nota_o_intervalo": [
+            0,
+            100
+          ],
+          "estado": "intervalo_seguridad_respaldo_primario_parcial",
+          "pendiente": "La adjudicación de material y la licitación de cable de 2023 no demuestran instalación. Las cámaras municipales localizadas corresponden a otros puntos urbanos. Se conserva intervalo para cada medida desconocida conforme a la rúbrica; no se acredita ausencia."
         },
         {
           "criterio": "Meteorología",
@@ -920,7 +981,7 @@
             ],
             "punto_rejilla_lat_lon": [
               42.75,
-              -3.0
+              -3
             ],
             "resolucion_grados": 0.25
           },
@@ -1001,8 +1062,8 @@
                   59.375
                 ],
                 "rango_notas_tres_arcos": [
-                  25.0,
-                  100.0
+                  25,
+                  100
                 ],
                 "dominado_en_los_tres_arcos_por": []
               },
@@ -1042,8 +1103,8 @@
                   46.875
                 ],
                 "rango_notas_tres_arcos": [
-                  0.0,
-                  100.0
+                  0,
+                  100
                 ],
                 "dominado_en_los_tres_arcos_por": []
               }
@@ -1308,16 +1369,16 @@
             ],
             "formula_no_exento": "base_ibi * tipo_ibi /100 + cuota_tarifa_iae * ponderacion * situacion",
             "ibi_benchmark_intervalo_eur": [
-              5500.0,
-              11000.0
+              5500,
+              11000
             ],
             "iae_municipal_no_exento_intervalo_eur": [
               2825.1,
               2956.5
             ],
             "total_escenario_exento_iae_eur": [
-              5500.0,
-              11000.0
+              5500,
+              11000
             ],
             "total_escenario_no_exento_iae_eur": [
               8325.1,
@@ -1337,8 +1398,8 @@
               13956.5
             ],
             "sensibilidad_exento_inicio_actividad_eur": [
-              5500.0,
-              11000.0
+              5500,
+              11000
             ]
           },
           "nota_o_intervalo": [
@@ -1383,7 +1444,7 @@
               "consumo_anual_m3": 10000,
               "periodos_anuales": 4,
               "intervalo_coste_anual_eur_sin_iva": [
-                20855.0,
+                20855,
                 22554.12
               ],
               "intervalo_equivalente_eur_m3": [
@@ -1485,7 +1546,7 @@
             "iva_porcentaje": null,
             "condicion_iva": "Sin precio publicado; tratamiento de IVA ND.",
             "bonificacion_aplicada": false,
-            "precio_medio_poligono_iaf_adoptado_eur_m2": 39.0
+            "precio_medio_poligono_iaf_adoptado_eur_m2": 39
           },
           "nota_o_intervalo": 75,
           "estado": "nota_academica_proxy_oficial_poligono_iaf",
@@ -1600,29 +1661,69 @@
             {
               "archivo": "data/emplazamiento/residuos-seguridad.json",
               "selector": "seguridad_por_inmueble[inmueble_id=ESP-ARA-01]",
-              "consulta": "2026-10-18",
+              "consulta": "2026-10-19",
               "fuentes": [
                 {
+                  "id": "PLATEA-ALUMBRADO",
+                  "entidad": "Aragón Plataforma Logística",
+                  "titulo": "Características: PLATEA",
                   "url": "https://www.platealogistica.com/quienes-somos/datos-tecnicos/caracteristicas/",
-                  "localizador": "§3 Energía eléctrica (18 centros de transformación de alumbrado público) y servicios de vigilancia por circuito cerrado de TV (CCTV) y control de accesos por lectura de matrículas (LPR)."
+                  "localizador": "Apartado 3, La energía eléctrica",
+                  "alcance": "Declara 18 centros de transformación para alumbrado público y otras demandas. Acredita dotación publicada; no CCTV, control de acceso o guardas.",
+                  "fecha_documento": "sin fecha editorial identificada",
+                  "fecha_consulta": "2026-10-19"
+                },
+                {
+                  "id": "TERUEL-CAMARAS-PROYECTO",
+                  "entidad": "Ayuntamiento de Teruel",
+                  "titulo": "Un total de 86 nuevas cámaras reforzarán la seguridad de la ciudad y sus barrios pedáneos",
+                  "url": "https://www.teruel.es/noticias/un-total-de-86-nuevas-camaras-reforzaran-la-seguridad-de-la-ciudad-y-sus-barrios-pedaneos/",
+                  "localizador": "Noticia de aprobación de contratación; incluye Polígono La Paz–Platea",
+                  "alcance": "Anuncio de contratación y futura puesta en marcha durante 2026; no acredita instalación operativa en PLATEA ni restricción de entrada.",
+                  "fecha_documento": "2026-05-04",
+                  "fecha_consulta": "2026-10-19"
+                },
+                {
+                  "id": "PLATEA-ALUMBRADO-2022",
+                  "entidad": "Gobierno de Aragón",
+                  "titulo": "Aragón Plataforma Logística renueva el sistema de alumbrado público de PLATEA",
+                  "url": "https://www.aragonhoy.es/economia-planificacion-y-empleo/aragon-plataforma-logistica-renueva-sistema-alumbrado-publico-platea-86652",
+                  "localizador": "Nota de Aragón Hoy, actualizada el 27 de mayo de 2022",
+                  "alcance": "El alumbrado público se puso en marcha al finalizar la primera fase. La licitación de renovación y el aviso de corte de cable no añaden otra medida.",
+                  "fecha_documento": "2022-05-27",
+                  "fecha_consulta": "2026-10-19"
+                },
+                {
+                  "id": "PLATEA-ALUMBRADO-2024",
+                  "entidad": "Gobierno de Aragón",
+                  "titulo": "Platea dota a la terminal ferroviaria del estándar europeo para acelerar su despegue empresarial",
+                  "url": "https://pro.aragonhoy.es/fomento-vivienda-movilidad-logistica/platea-dota-terminal-ferroviaria-estandar-europeo-acelerar-despegue-empresarial-94533",
+                  "localizador": "Nota de Aragón Hoy, actualizada el 19 de enero de 2024",
+                  "alcance": "Da por finalizada la renovación del alumbrado de la plataforma. El vallado de la terminal ferroviaria no es control de accesos del parque.",
+                  "fecha_documento": "2024-01-19",
+                  "fecha_consulta": "2026-10-19"
                 }
               ]
             }
           ],
           "medida": {
-            "medidas_acreditadas": 3,
+            "medidas_acreditadas": 1,
             "medidas_publicadas": [
-              "iluminacion_viales: alumbrado público de la plataforma alimentado por 18 centros de transformación",
-              "videovigilancia: circuito cerrado de televisión (CCTV) perimetral y de viales",
-              "control_acceso: cámaras de lectura de matrículas (LPR) en accesos a la plataforma"
+              "iluminacion_viales"
             ],
-            "medidas_no_acreditadas_en_dotacion_publica": [
+            "medidas_desconocidas": [
+              "control_acceso",
+              "videovigilancia",
               "vigilancia_presencial"
-            ]
+            ],
+            "medidas_ausentes_comprobadas": []
           },
-          "nota_o_intervalo": 75,
-          "estado": "nota_dotacion_seguridad_publica_acreditada_b3_1",
-          "pendiente": "Cerrada en 75 puntos por decisión operativa (Opción B3.1: evaluación según las medidas de seguridad patrimonial del polígono públicamente acreditadas; 3 de 4 medidas: alumbrado, CCTV y lectura de matrículas)."
+          "nota_o_intervalo": [
+            25,
+            100
+          ],
+          "estado": "intervalo_seguridad_respaldo_primario_parcial",
+          "pendiente": "El alumbrado de la plataforma está en servicio y su renovación se da por finalizada el 19 de enero de 2024. Las cámaras municipales siguen siendo contratación prevista. El aviso de corte de cable y el vallado de la terminal no son las otras tres medidas. Se conserva [25,100]."
         },
         {
           "criterio": "Meteorología",
@@ -1731,8 +1832,8 @@
                   21.875
                 ],
                 "rango_notas_tres_arcos": [
-                  0.0,
-                  25.0
+                  0,
+                  25
                 ],
                 "dominado_en_los_tres_arcos_por": [
                   "ESP-CYL-01",
@@ -1776,8 +1877,8 @@
                   9.375
                 ],
                 "rango_notas_tres_arcos": [
-                  0.0,
-                  25.0
+                  0,
+                  25
                 ],
                 "dominado_en_los_tres_arcos_por": [
                   "ESP-CYL-02",
@@ -2027,24 +2128,24 @@
             ],
             "formula_no_exento": "base_ibi * tipo_ibi /100 + cuota_tarifa_iae * ponderacion * situacion",
             "ibi_benchmark_intervalo_eur": [
-              4440.0,
-              4440.0
+              4440,
+              4440
             ],
             "iae_municipal_no_exento_intervalo_eur": [
               1625.4,
-              2646.0
+              2646
             ],
             "total_escenario_exento_iae_eur": [
-              4440.0,
-              4440.0
+              4440,
+              4440
             ],
             "total_escenario_no_exento_iae_eur": [
               6065.4,
-              7086.0
+              7086
             ],
             "intervalo_referencia_municipal_eur": [
-              4440.0,
-              7086.0
+              4440,
+              7086
             ],
             "condiciones_pendientes_impiden_cerrar_intervalo_de_nota": false,
             "recargo_provincial_incluido": false,
@@ -2053,11 +2154,11 @@
             "regimen_iae_caso_base": "Régimen ordinario de funcionamiento estable (gravado con IAE según arts. 86 y 87 TRLRHL, con cifra de negocios >= 1.000.000 EUR/año tras los dos primeros períodos impositivos). La exención temporal de inicio de actividad (art. 82.1.b TRLRHL) se conserva documentada como sensibilidad de los años 1–2.",
             "intervalo_regimen_ordinario_no_exento_eur": [
               6065.4,
-              7086.0
+              7086
             ],
             "sensibilidad_exento_inicio_actividad_eur": [
-              4440.0,
-              4440.0
+              4440,
+              4440
             ]
           },
           "nota_o_intervalo": 75,
@@ -2237,7 +2338,7 @@
             "iva_porcentaje": null,
             "condicion_iva": "Sin precio publicado; tratamiento de IVA ND.",
             "bonificacion_aplicada": false,
-            "precio_medio_poligono_iaf_adoptado_eur_m2": 95.0
+            "precio_medio_poligono_iaf_adoptado_eur_m2": 95
           },
           "nota_o_intervalo": 50,
           "estado": "nota_academica_proxy_oficial_poligono_iaf",
@@ -2349,28 +2450,49 @@
             {
               "archivo": "data/emplazamiento/residuos-seguridad.json",
               "selector": "seguridad_por_inmueble[inmueble_id=ESP-ARA-03]",
-              "consulta": "2026-10-18",
+              "consulta": "2026-10-19",
               "fuentes": [
                 {
-                  "url": "https://www.plazalogistica.com/servicios-generales-en-plaza/",
-                  "localizador": "Servicios generales de la Entidad Urbanística de Conservación de PLAZA: seguridad 24 h, patrullas móviles, centro de control, CCTV y cámaras lectoras de matrículas."
+                  "id": "PLAZA-ALUMBRADO",
+                  "entidad": "Aragón Plataforma Logística",
+                  "titulo": "Características: Plataforma Logística de Zaragoza PLAZA",
+                  "url": "https://www.plazalogistica.com/quienes-somos/datos-tecnicos/",
+                  "localizador": "Apartado 4.2, Otros datos de interés",
+                  "alcance": "Publica aproximadamente 1.200 farolas. Las redes y accesos descritos no acreditan CCTV ni control de autorización de entrada.",
+                  "fecha_documento": "sin fecha editorial identificada",
+                  "fecha_consulta": "2026-10-19"
+                },
+                {
+                  "id": "PLAZA-INVENTARIO-CAMARA",
+                  "entidad": "Cámara de Comercio e Industria de Zaragoza",
+                  "titulo": "Portal de Suelo Industrial: Plataforma Logística de Zaragoza - PLAZA",
+                  "url": "https://www.camarazaragoza.com/poligonos/html/Imprimir.asp?id=73&tabla=t_poligonos_pub",
+                  "localizador": "Infraestructuras / Equipamiento",
+                  "alcance": "Registra iluminación y vigilancia. No identifica modalidad presencial, horario, proveedor, CCTV ni control de acceso; vigilancia genérica no se convierte automáticamente en vigilancia presencial organizada.",
+                  "fecha_documento": "sin fecha editorial identificada",
+                  "fecha_consulta": "2026-10-19"
                 }
               ]
             }
           ],
           "medida": {
-            "medidas_acreditadas": 4,
+            "medidas_acreditadas": 1,
             "medidas_publicadas": [
-              "iluminacion_viales: red de alumbrado público vial de la plataforma",
-              "videovigilancia: circuito cerrado de televisión (CCTV) conectado a centro de control 24 h",
-              "control_acceso: cámaras de lectura de matrículas (LPR) en rotondas y accesos principales",
-              "vigilancia_presencial: servicio de vigilancia presencial 24 h y patrullas móviles de la Entidad de Conservación de PLAZA"
+              "iluminacion_viales"
             ],
-            "medidas_no_acreditadas_en_dotacion_publica": []
+            "medidas_desconocidas": [
+              "control_acceso",
+              "videovigilancia",
+              "vigilancia_presencial"
+            ],
+            "medidas_ausentes_comprobadas": []
           },
-          "nota_o_intervalo": 100,
-          "estado": "nota_dotacion_seguridad_publica_acreditada_b3_1",
-          "pendiente": "Cerrada en 100 puntos por decisión operativa (Opción B3.1: evaluación según las medidas de seguridad patrimonial del polígono públicamente acreditadas; 4 de 4 medidas acreditadas en la Entidad de Conservación de PLAZA)."
+          "nota_o_intervalo": [
+            25,
+            100
+          ],
+          "estado": "intervalo_seguridad_respaldo_primario_parcial",
+          "pendiente": "La vigilancia genérica de la ficha no identifica servicio presencial organizado. No se atribuyen CCTV o control de acceso del parque a empresas instaladas o aparcamientos privados. Se conserva intervalo para cada medida desconocida conforme a la rúbrica; no se acredita ausencia."
         },
         {
           "criterio": "Meteorología",
@@ -2398,7 +2520,7 @@
             ],
             "punto_rejilla_lat_lon": [
               41.75,
-              -1.0
+              -1
             ],
             "resolucion_grados": 0.25
           },
@@ -2479,8 +2601,8 @@
                   43.75
                 ],
                 "rango_notas_tres_arcos": [
-                  0.0,
-                  50.0
+                  0,
+                  50
                 ],
                 "dominado_en_los_tres_arcos_por": [
                   "ESP-CYL-01",
@@ -2523,8 +2645,8 @@
                   18.75
                 ],
                 "rango_notas_tres_arcos": [
-                  0.0,
-                  50.0
+                  0,
+                  50
                 ],
                 "dominado_en_los_tres_arcos_por": []
               }
@@ -2855,24 +2977,24 @@
             ],
             "formula_no_exento": "base_ibi * tipo_ibi /100 + cuota_tarifa_iae * ponderacion * situacion",
             "ibi_benchmark_intervalo_eur": [
-              4000.0,
-              4000.0
+              4000,
+              4000
             ],
             "iae_municipal_no_exento_intervalo_eur": [
               3302.4,
-              3456.0
+              3456
             ],
             "total_escenario_exento_iae_eur": [
-              4000.0,
-              4000.0
+              4000,
+              4000
             ],
             "total_escenario_no_exento_iae_eur": [
               7302.4,
-              7456.0
+              7456
             ],
             "intervalo_referencia_municipal_eur": [
               7302.4,
-              7456.0
+              7456
             ],
             "condiciones_pendientes_impiden_cerrar_intervalo_de_nota": false,
             "recargo_provincial_incluido": false,
@@ -2881,11 +3003,11 @@
             "regimen_iae_caso_base": "Régimen ordinario de funcionamiento estable (gravado con IAE según arts. 86 y 87 TRLRHL, con categoría fiscal 3.ª = 2,56 para Calle Castillo de Capua en PLAZA).",
             "intervalo_regimen_ordinario_no_exento_eur": [
               7302.4,
-              7456.0
+              7456
             ],
             "sensibilidad_exento_inicio_actividad_eur": [
-              4000.0,
-              4000.0
+              4000,
+              4000
             ]
           },
           "nota_o_intervalo": 75,
@@ -3130,28 +3252,38 @@
             {
               "archivo": "data/emplazamiento/residuos-seguridad.json",
               "selector": "seguridad_por_inmueble[inmueble_id=ESP-GAL-01]",
-              "consulta": "2026-10-18",
+              "consulta": "2026-10-19",
               "fuentes": [
                 {
-                  "url": "https://contrataciondelestado.es/",
-                  "localizador": "Pliegos públicos de la Autoridad Portuaria de Vigo / Consorcio PLISAN para el servicio de vigilancia y seguridad de la PLISAN y proyecto de urbanización sistemas generales."
+                  "id": "PLISAN-NORMATIVA",
+                  "entidad": "Xunta de Galicia",
+                  "titulo": "Modificación puntual número 2 del proyecto sectorial de la PLISAN",
+                  "url": "https://www.xunta.gal/dog/Publicados/2024/20240619/AnuncioC3Q2-130624-0003_gl.html",
+                  "localizador": "Artículos 32 y 33 sobre entidad urbanística de conservación",
+                  "alcance": "Define organización y funciones de conservación; no acredita servicio patrimonial en operación.",
+                  "fecha_documento": "2024-06-19",
+                  "fecha_consulta": "2026-10-19"
                 }
               ]
             }
           ],
           "medida": {
-            "medidas_acreditadas": 4,
-            "medidas_publicadas": [
-              "iluminacion_viales: red de alumbrado público vial de los sistemas generales de la PLISAN",
-              "videovigilancia: sistema de circuito cerrado de televisión (CCTV) y cámaras térmicas",
-              "control_acceso: control de accesos y lectura de matrículas (LPR)",
-              "vigilancia_presencial: servicio licitado de vigilancia presencial 24/7 y patrulla móvil en la PLISAN"
+            "medidas_acreditadas": 0,
+            "medidas_publicadas": [],
+            "medidas_desconocidas": [
+              "iluminacion_viales",
+              "control_acceso",
+              "videovigilancia",
+              "vigilancia_presencial"
             ],
-            "medidas_no_acreditadas_en_dotacion_publica": []
+            "medidas_ausentes_comprobadas": []
           },
-          "nota_o_intervalo": 100,
-          "estado": "nota_dotacion_seguridad_publica_acreditada_b3_1",
-          "pendiente": "Cerrada en 100 puntos por decisión operativa (Opción B3.1: evaluación según las medidas de seguridad patrimonial del polígono públicamente acreditadas; 4 de 4 medidas acreditadas en las licitaciones públicas de seguridad de la PLISAN)."
+          "nota_o_intervalo": [
+            0,
+            100
+          ],
+          "estado": "intervalo_seguridad_respaldo_primario_parcial",
+          "pendiente": "Las funciones de la entidad de conservación, las obras ferroviarias y el anuncio de contrato de alumbrado de 2017 no prueban medidas en servicio. Se conserva intervalo para cada medida desconocida conforme a la rúbrica; no se acredita ausencia."
         },
         {
           "criterio": "Meteorología",
@@ -3178,7 +3310,7 @@
               -8.45441191275978
             ],
             "punto_rejilla_lat_lon": [
-              42.0,
+              42,
               -8.5
             ],
             "resolucion_grados": 0.25
@@ -3260,8 +3392,8 @@
                   43.75
                 ],
                 "rango_notas_tres_arcos": [
-                  0.0,
-                  100.0
+                  0,
+                  100
                 ],
                 "dominado_en_los_tres_arcos_por": []
               },
@@ -3278,7 +3410,7 @@
                   0,
                   0
                 ],
-                "nota_referencia": 25.0,
+                "nota_referencia": 25,
                 "sensibilidad_peso_destino": [
                   {
                     "peso_destino": 0.25,
@@ -3288,7 +3420,7 @@
                   {
                     "peso_destino": 0.5,
                     "peso_cada_origen": 0.25,
-                    "nota": 25.0
+                    "nota": 25
                   },
                   {
                     "peso_destino": 0.75,
@@ -3301,8 +3433,8 @@
                   37.5
                 ],
                 "rango_notas_tres_arcos": [
-                  0.0,
-                  100.0
+                  0,
+                  100
                 ],
                 "dominado_en_los_tres_arcos_por": []
               }
@@ -3577,23 +3709,23 @@
             ],
             "formula_no_exento": "base_ibi * tipo_ibi /100 + cuota_tarifa_iae * ponderacion * situacion",
             "ibi_benchmark_intervalo_eur": [
-              4000.0,
-              4000.0
+              4000,
+              4000
             ],
             "iae_municipal_no_exento_intervalo_eur": [
               2644.4999999999995,
               3442.4999999999995
             ],
             "total_escenario_exento_iae_eur": [
-              4000.0,
-              4000.0
+              4000,
+              4000
             ],
             "total_escenario_no_exento_iae_eur": [
               6644.5,
               7442.5
             ],
             "intervalo_referencia_municipal_eur": [
-              4000.0,
+              4000,
               7442.5
             ],
             "condiciones_pendientes_impiden_cerrar_intervalo_de_nota": false,
@@ -3606,8 +3738,8 @@
               7442.5
             ],
             "sensibilidad_exento_inicio_actividad_eur": [
-              4000.0,
-              4000.0
+              4000,
+              4000
             ]
           },
           "nota_o_intervalo": 75,
@@ -3731,7 +3863,7 @@
           ],
           "medida": {
             "importe_base_publicado_eur": 2045276.88,
-            "precio_por_m2_publicado_o_derivado_eur": 95.0,
+            "precio_por_m2_publicado_o_derivado_eur": 95,
             "superficie_comercial_base_precio_m2": 21529.23,
             "iva_porcentaje": null,
             "condicion_iva": "La lista consultada no indica tratamiento ni importe de IVA.",
@@ -3824,29 +3956,38 @@
             {
               "archivo": "data/emplazamiento/residuos-seguridad.json",
               "selector": "seguridad_por_inmueble[inmueble_id=ESP-GAL-03]",
-              "consulta": "2026-10-18",
+              "consulta": "2026-10-19",
               "fuentes": [
                 {
+                  "id": "REIGOSA-FICHA",
+                  "entidad": "Xestur Galicia",
+                  "titulo": "Ficha parque empresarial: P.E. A Reigosa (Pontecaldelas)",
                   "url": "https://www.xesturgalicia.com/index.php?id=308&opcion=fichape&seccion=solo_empresarial",
-                  "localizador": "Dotación del P.E. A Reigosa y actuaciones municipales/comunitarias de seguridad con cámaras de videovigilancia y lectores de matrículas en accesos."
+                  "localizador": "Sección Servizos",
+                  "alcance": "Declara redes de servicios, no alumbrado ni medidas patrimoniales de vigilancia.",
+                  "fecha_documento": "sin fecha editorial identificada",
+                  "fecha_consulta": "2026-10-19"
                 }
               ]
             }
           ],
           "medida": {
-            "medidas_acreditadas": 3,
-            "medidas_publicadas": [
-              "iluminacion_viales: alumbrado público vial del parque empresarial",
-              "videovigilancia: cámaras de videovigilancia en viales y accesos del polígono",
-              "control_acceso: cámaras con lectura de matrículas (LPR) en accesos compartidos con O Campiño"
-            ],
-            "medidas_no_acreditadas_en_dotacion_publica": [
+            "medidas_acreditadas": 0,
+            "medidas_publicadas": [],
+            "medidas_desconocidas": [
+              "iluminacion_viales",
+              "control_acceso",
+              "videovigilancia",
               "vigilancia_presencial"
-            ]
+            ],
+            "medidas_ausentes_comprobadas": []
           },
-          "nota_o_intervalo": 75,
-          "estado": "nota_dotacion_seguridad_publica_acreditada_b3_1",
-          "pendiente": "Cerrada en 75 puntos por decisión operativa (Opción B3.1: evaluación según las medidas de seguridad patrimonial del polígono públicamente acreditadas; 3 de 4 medidas: alumbrado, CCTV y lectura de matrículas)."
+          "nota_o_intervalo": [
+            0,
+            100
+          ],
+          "estado": "intervalo_seguridad_respaldo_primario_parcial",
+          "pendiente": "La ficha de redes no acredita medidas patrimoniales. El artículo 69 del proyecto sectorial regula el alumbrado de proyecto y no certifica la instalación en servicio. Las noticias históricas de terceros no se elevan a confirmación primaria. Se conserva [0,100]."
         },
         {
           "criterio": "Meteorología",
@@ -3955,8 +4096,8 @@
                   43.75
                 ],
                 "rango_notas_tres_arcos": [
-                  0.0,
-                  100.0
+                  0,
+                  100
                 ],
                 "dominado_en_los_tres_arcos_por": [
                   "ESP-GAL-01"
@@ -3975,7 +4116,7 @@
                   0,
                   0
                 ],
-                "nota_referencia": 25.0,
+                "nota_referencia": 25,
                 "sensibilidad_peso_destino": [
                   {
                     "peso_destino": 0.25,
@@ -3985,7 +4126,7 @@
                   {
                     "peso_destino": 0.5,
                     "peso_cada_origen": 0.25,
-                    "nota": 25.0
+                    "nota": 25
                   },
                   {
                     "peso_destino": 0.75,
@@ -3998,8 +4139,8 @@
                   37.5
                 ],
                 "rango_notas_tres_arcos": [
-                  0.0,
-                  100.0
+                  0,
+                  100
                 ],
                 "dominado_en_los_tres_arcos_por": [
                   "ESP-GAL-01"
@@ -4265,29 +4406,29 @@
               1.35
             ],
             "situacion_iae_intervalo": [
-              1.0,
-              1.0
+              1,
+              1
             ],
             "formula_no_exento": "base_ibi * tipo_ibi /100 + cuota_tarifa_iae * ponderacion * situacion",
             "ibi_benchmark_intervalo_eur": [
-              4500.0,
-              4500.0
+              4500,
+              4500
             ],
             "iae_municipal_no_exento_intervalo_eur": [
-              1290.0,
-              1350.0
+              1290,
+              1350
             ],
             "total_escenario_exento_iae_eur": [
-              4500.0,
-              4500.0
+              4500,
+              4500
             ],
             "total_escenario_no_exento_iae_eur": [
-              5790.0,
-              5850.0
+              5790,
+              5850
             ],
             "intervalo_referencia_municipal_eur": [
-              4500.0,
-              5850.0
+              4500,
+              5850
             ],
             "condiciones_pendientes_impiden_cerrar_intervalo_de_nota": false,
             "recargo_provincial_incluido": false,
@@ -4295,12 +4436,12 @@
             "limite": "Indice municipal convencional IBI+IAE sin bonificaciones, no factura fiscal ni carga tributaria completa de la planta. Los calculos generales/historicos condicionados no sustituyen la nota desconocida.",
             "regimen_iae_caso_base": "Régimen ordinario de funcionamiento estable (gravado con IAE según arts. 86 y 87 TRLRHL, con cifra de negocios >= 1.000.000 EUR/año tras los dos primeros períodos impositivos). La exención temporal de inicio de actividad (art. 82.1.b TRLRHL) se conserva documentada como sensibilidad de los años 1–2.",
             "intervalo_regimen_ordinario_no_exento_eur": [
-              5790.0,
-              5850.0
+              5790,
+              5850
             ],
             "sensibilidad_exento_inicio_actividad_eur": [
-              4500.0,
-              4500.0
+              4500,
+              4500
             ]
           },
           "nota_o_intervalo": 75,
@@ -4466,6 +4607,13 @@
       "criterio": "Acceso a subvenciones",
       "regla": "data/emplazamiento/criterios-usuario.json:criterios[nombre=Acceso a subvenciones].regla_evaluacion",
       "pendiente": "Cerrado según el marco público de programas de subvención a fondo perdido y el Mapa de Ayudas Regionales 2022–2027 (Opción B2.1): 100 puntos en Magaz, Ircio, PLATEA Teruel, PLISAN y A Reigosa; 75 puntos en PLAZA Zaragoza (excluida de ZPE de Incentivos Regionales por Art. 1 RD 619/2022)."
+    },
+    {
+      "criterio": "Seguridad",
+      "regla": "data/emplazamiento/criterios-usuario.json:criterios[nombre=Seguridad].regla_evaluacion",
+      "pendiente": "Recuperar declaraciones del gestor, contratos o documentos de puesta en servicio atribuibles al parque para las medidas desconocidas. Diferenciar alumbrado, control de autorización de acceso, videovigilancia y vigilancia presencial organizada; no contar dos veces un mismo sistema LPR sin acreditar dos funciones distintas.",
+      "fuente_detalle": "data/emplazamiento/residuos-seguridad.json#seguridad_por_inmueble",
+      "limite": "La falta de un documento primario no prueba ausencia ni autoriza una nota cero. No se envían consultas a entidades sin autorización expresa."
     }
   ],
   "evidencia_parcial_no_asignada": [
@@ -4474,5 +4622,5 @@
       "motivo": "La oferta identificada ya se vincula a rutas en evaluaciones; el censo de plantas de motores queda cerrado (Opción B1.1)."
     }
   ],
-  "limite": "Estas notas parciales no eligen emplazamiento sin aplicar primero el filtro físico excluyente de superficie de parcela y nave (Apartado A: requerimiento de 12.051–15.901 m² de parcela neta considerando nave de 7.451–9.101 m² y 4.600–6.800 m² exteriores para maniobra de tráileres y dúo-tráileres de 32 m con tráfico simultáneo, que solo superan ESP-GAL-03 A Reigosa, ESP-ARA-03 PLAZA y ESP-ARA-01 PLATEA)."
+  "limite": "La comparación conserva los quince pesos y los intervalos de medidas desconocidas. Las notas no compensan incompatibilidades físicas o legales. Se mantiene la elección de la variante escalonada de Magaz A.2 aceptada el 18 de octubre de 2026 y no se reabren A-01 a A-07; la corrección del respaldo de Seguridad modifica las cotas numéricas, sin sustituir aquella decisión."
 }

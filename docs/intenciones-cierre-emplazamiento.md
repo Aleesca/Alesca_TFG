@@ -44,7 +44,8 @@ confirmaciones que el repositorio no contenga.
   autoridad es el encaje reproducible: la nave está contenida con esos
   retranqueos, el almacén está dentro de la nave y las zonas logísticas no
   solapan el edificio ni el acceso de personal. Los 3.038,94 m² reservados
-  para el bloque A están dentro del intervalo de 2.640 a 4.290 m². La
+  para producción y servicios están dentro del intervalo de 2.640 a 4.290 m².
+  En el cálculo son la superficie cubierta adicional al almacén. La
   distribución interna de líneas no forma parte de la elección.
 - La agrupación A.2 es la configuración de estudio, sin retranqueos en las
   divisorias interiores. La ficha de ICECYL para industria grande es la
@@ -63,12 +64,16 @@ confirmaciones que el repositorio no contenga.
   sin invadir la nave. El conjunto de hasta 32 m, el itinerario autorizado
   y la operación simultánea de varios camiones quedan fuera de la elección.
 - A-07 queda cumplido si el registro no muestra una prohibición territorial
-  de la actividad. La nota de seguridad del parque permanece en la suma y
-  no se convierte en exclusión. Geotecnia, inundabilidad, servidumbres y
+  de la actividad. La seguridad patrimonial sigue en la suma. Si una medida
+  no tiene confirmación primaria, conserva su intervalo y no se convierte
+  en exclusión ni en ausencia. Geotecnia, inundabilidad, servidumbres y
   titularidad quedan fuera de la elección.
 
-PLATEA, PLAZA y A Reigosa conservan sus notas. No se les abre una ronda de
-comprobaciones: la variante escalonada cumple A-02.
+La comprobación de fuentes del 19 de octubre de 2026 no reabre A-01 a A-07
+ni la elección. Magaz A.2 mantiene la mayor cota inferior. Su intervalo se
+solapa con los de PLATEA y A Reigosa: el balance no demuestra que esa cota
+supere todas las cotas superiores. PLATEA, PLAZA y A Reigosa no reciben otra
+ronda de comprobaciones físicas.
 
 No se completa el AHP pareado, no se imputa el criterio ambiental y no se
 añade el coste de edificación. No se usa un almacén externo para hacer
