@@ -11,6 +11,7 @@
 \usepackage{textcase}
 \usepackage{anyfontsize}
 \usepackage{mathptmx}
+\usepackage{microtype} % Mejora el ajuste de línea con expansión y salientes sutiles.
 \usepackage{setspace}
 \onehalfspacing
 \usepackage[bottom]{footmisc}  % Fuerza footnotes al final de la página
@@ -115,11 +116,8 @@
 % Ajusta el ancho de las líneas del encabezado y pie al ancho del texto
 \setlength{\headwidth}{\textwidth}
 
-% Configuración para evitar que el texto sobresalga de los márgenes
-\sloppy  % Permite mayor flexibilidad en el espaciado entre palabras
-\emergencystretch=1em  % Espacio adicional para evitar desbordamiento
-\tolerance=2000  % Tolerancia al espaciado entre palabras
-\hbadness=2000   % Suprime advertencias de overfull hbox menores
+% Mejora el ajuste de línea sin forzar espacios excesivos entre palabras.
+\emergencystretch=1em % Recurso final para líneas difíciles de ajustar.
 
 
 % Modifica table of contents (TOC)
