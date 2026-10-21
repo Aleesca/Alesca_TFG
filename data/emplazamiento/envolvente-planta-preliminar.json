@@ -1,48 +1,27 @@
 {
   "fase": "definicion_del_emplazamiento",
-  "estado": "envolvente_conceptual_de_estudio_por_bloques_funcionales",
-  "fecha_consulta": "2026-10-18",
-  "alcance": "Estimación conceptual por intervalos (cota conservadora mínima y cota técnica estándar) de la superficie de las funciones adicionales A (producción de culata y cigüeñal, metrología, herramientas/mantenimiento, fluidos/virutas/residuos, recepción/expedición, preformas/retornables/WIP y personal) para contrastar la viabilidad física de las seis parcelas candidatas junto con el bloque de almacenamiento de referencia (4.811,06 m²). No sustituye el proyecto constructivo ni la distribución en planta de detalle.",
+  "estado": "escenarios_conceptuales_sin_minimo_industrial_acreditado",
+  "fecha_consulta": "2026-10-21",
+  "alcance": "Programa común preliminar para 300.000 piezas/año de culata y cigüeñal. Suma de reservas conceptuales por función, independiente de la superficie de las candidaturas; no acredita dotación ni superficie industrial mínima.",
   "fundamento_metodologico": [
     {
-      "id": "MUTHER-SLP",
-      "referencia": "Muther, R. (1973/2015), Systematic Layout Planning (SLP), Cap. 1 (Fases I-II) y Paso 5 (Space Requirements).",
-      "url": "https://www.richardmuther.com/",
-      "criterio": "La determinación de las necesidades de espacio (Space Requirements) de todas las actividades productivas y auxiliares precede a la validación de emplazamientos y actúa como filtro físico excluyente."
-    },
-    {
-      "id": "TOMPKINS-FP",
-      "referencia": "Tompkins, J. A., White, J. A., Bozer, Y. A., & Tanchoco, J. M. A. (2010), Facilities Planning (4th ed., John Wiley & Sons), Cap. 1 (p. 15), Cap. 3 (Tabla 3.4: Aisle Allowance Estimates 30–40%) y Cap. 9 (Receiving and Shipping).",
-      "criterio": "El Paso 2 (determinar los requerimientos de espacio de todas las actividades) precede estrictamente al Paso 3 (determinar la localización de la instalación). Para unidades de carga en palé/bastidor (>1,67 m²), la holgura de pasillos generales representa un 30–40% sobre el área neta de estaciones."
-    },
-    {
-      "id": "VDI-5200",
-      "referencia": "VDI 5200 Blatt 1:2011-07, Fabrikplanung - Planungsvorgehen, Apartado 4.2 (Phase 2: Grundlagenermittlung - Flächenbedarfsermittlung).",
-      "url": "https://www.vdi.de/richtlinien/details/vdi-5200-blatt-1-fabrikplanung-planungsvorgehen",
-      "criterio": "La determinación sistemática de superficies por áreas funcionales (Fertigung, Logistik, Instandhaltung, Qualitätswesen, Nebenbereiche) se realiza en la Fase 2 para contrastar los requerimientos del emplazamiento (Standortanforderungen) antes del diseño conceptual."
-    },
-    {
-      "id": "GUERCHET-SCHMIGALLA",
-      "referencia": "Método de Guerchet (St = Ss * (1 + N) * (1 + K), con N=1..1,5 y K=0,25..0,60 en mecanizado) y factores de recargo de puesto de trabajo de Kettner-Schmidt-Greim (1984) / Schmigalla (1995).",
-      "criterio": "La superficie de estación de trabajo de mecanizado (incluyendo operación, acceso de mantenimiento perimetral, periféricos a pie de máquina y evolución local) se sitúa entre 2,5x y 4,0x la huella estática de los equipos."
-    },
-    {
-      "id": "ISO-1-VDI-2627",
-      "referencia": "ISO 1:2016 (Standard reference temperature 20 °C) y VDI/VDE 2627 Blatt 1 (Measuring rooms).",
-      "url": "https://www.iso.org/standard/66209.html",
-      "criterio": "Exige sala de metrología dimensional climatizada a 20 °C con zona de atemperamiento térmico previo de piezas (culatas y cigüeñales) y bancada aislada para CMM."
+      "id": "PROGRAMA-COMUN",
+      "criterio": "Almacén calculado por bastidores y disposición; superficies adicionales y exteriores como hipótesis de reserva por función. Sin cota máxima de parcela ni rango óptimo."
     },
     {
       "id": "RD-486-1997",
-      "referencia": "Real Decreto 486/1997, de 14 de abril, sobre disposiciones mínimas de seguridad y salud en los lugares de trabajo (Anexo I ap. 2 y Anexo V).",
-      "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1997-8658",
-      "criterio": "Mínimo 2 m² libres y 10 m³ por trabajador, vestuarios separados con taquillas dobles para actividades con fluidos de corte/aceites y servicios higiénicos."
+      "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1997-8669",
+      "criterio": "Anexo I.2: 2 m² libres y 10 m³ no ocupados por trabajador. No fija plantilla ni m² totales de las áreas auxiliares. Anexo V: servicios higiénicos según condiciones del trabajo."
     },
     {
-      "id": "MANIOBRA-CAMIONES-EMS-DUOTRAILER",
-      "referencia": "Directiva 96/53/CE y Real Decreto 2822/1998 (Anexo IX, tráiler 16,50 m, corona R_ext=12,50 m / R_int=5,30 m); Orden PRE/2788/2015 (megacamión EMS 25,25 m y 60 t, R_ext=14,50 m / R_int=6,50 m); Instrucción MOV 2023/28 de la DGT y Orden PJC/780/2025 (dúo-tráiler de hasta 32,00 m y 72 t); Tompkins et al. (2010, Cap. 9) y Guías UNO Logística / NTP INSST sobre muelles en diente de sierra.",
-      "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2015-13988",
-      "criterio": "Mediante un diseño industrial compacto con muelles en diente de sierra (sawtooth docks a 45° o 60°), el fondo de playa de maniobra (apron depth) con vial pasante se reduce de 38–45 m (a 90°) a 23–29 m (ahorro del 35%–45%). Combinado con un anillo perimetral unidireccional pasante (drive-through de 4,50 m con sobreanchos en curva y embocadura doble de 7,5–8,0 m para entrada/salida simultánea de camiones) y una franja lineal de desenganche rápido (drop strip de 4,0 x 40 m) donde los dúo-tráileres (32 m) desacoplan en 5–10 min el segundo semirremolque y el dolly sin necesidad de sobredimensionar el patio, la superficie exterior requerida queda en 3.200–4.800 m², situando la parcela neta total en 10.651–13.901 m² (rango óptimo compacto de 11.000 a 21.500 m², siempre < 25.000 m²)."
+      "id": "RGV-ANEXO-IX",
+      "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1999-1826",
+      "criterio": "Dimensiones y condiciones de vehículos; no determina superficies de patio ni sustituye el trazado conceptual de maniobras."
+    },
+    {
+      "id": "PJC-780-2025",
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-15231",
+      "criterio": "Marco de conjuntos euromodulares; no acredita itinerario ni acceso a una parcela concreta."
     }
   ],
   "entradas_vinculadas": {
@@ -66,8 +45,14 @@
       "Megacamión EMS (25,25 m, 60 t, R_ext = 14,50 m)",
       "Dúo-tráiler euro-modular (31,70–32,00 m, 72 t, operado mediante franja lineal de desenganche rápido de dolly y segundo semirremolque)"
     ],
-    "fondo_playa_muelles_diente_sierra_con_vial_m": [23.0, 29.0],
-    "ancho_vial_embocadura_doble_y_anillo_pasante_m": [4.5, 8.0],
+    "fondo_playa_muelles_diente_sierra_con_vial_m": [
+      23.0,
+      29.0
+    ],
+    "ancho_vial_embocadura_doble_y_anillo_pasante_m": [
+      4.5,
+      8.0
+    ],
     "superficie_exterior_minima_m2": 3200.0,
     "superficie_exterior_estandar_con_duotrailer_m2": 4800.0,
     "zonas_exteriores": [
@@ -90,120 +75,128 @@
         "superficie_estandar_m2": 1500.0
       }
     ],
-    "desglose_conceptual": "Playa de atraque frente a muelles en diente de sierra a 45°/60° (23–29 m de fondo = 1.100–1.500 m²), circuito perimetral pasante unidireccional con embocadura de doble sentido para entrada y salida simultánea de camiones (1.200–1.800 m²), y franja lineal pavimentada de desenganche rápido (drop strip de 4 x 40 m) para dúo-tráileres de 32 m más espera/staging, aparcamiento e instalaciones exteriores PCI/CT (900–1.500 m²).",
-    "superficie_parcela_neta_minima_recomendada_m2": 10651.06,
-    "superficie_parcela_neta_estandar_recomendada_m2": 13901.06,
-    "rango_parcela_optima_compacta_sin_sobredimensionar_m2": [11000.0, 21500.0],
-    "opciones_parcelas_compactas_menos_25000_m2_catalogos_oficiales": {
-      "marco_juridico_y_precedentes_industriales_ICECYL": "Conforme a la Ley 5/1999 de Urbanismo de Castilla y León (LUCyL), el Reglamento de Urbanismo (RUCyL Decreto 22/2004, art. 288) y los Pliegos de Enajenación de Suelo de ICECYL, la agrupación de parcelas contiguas de una misma manzana extingue los linderos interiores y suprime el retranqueo intermedio (0,00 m), aplicando los retranqueos únicamente al perímetro exterior resultante para edificar una nave continua. Casos reales acreditados en el propio Polígono de Magaz de Pisuerga: Semark AC Group (Lupa/Top Cash, >92.000 m² agrupando >10 parcelas) y Agropal/Naturavena (38.590 m² agrupando parcelas colindantes); y en Ircio (ICECYL): SEUR (44.660 m² agrupando 10 parcelas del Bloque 14) y Transportes Van Overveld (10.336 m²).",
-      "ESP-CYL-01_Magaz_agrupacion_M2": "Verificado en los ficheros GML oficiales WFS INSPIRE del Catastro (EPSG:25830: data/emplazamiento/geometria/magaz-m212.gml, magaz-9590311.gml y magaz-9590310.gml): M2-12 (7.538 m², ref. 9590312UM7499S, CL Quiñones 2) comparte con desviación 0,000 m un lindero recto de 106,61 m [entre P1=(379610,44; 4649159,71) y P2=(379657,16; 4649063,88)] con M2-11 (4.848 m², ref. 9590311UM7499S, CL Quiñones 4), y M2-11 comparte un lindero recto de 129,93 m [entre P3=(379564,26; 4649163,13) y P4=(379621,21; 4649046,35)] con M2-10 (5.198 m², ref. 9590310UM7499S, CL Quiñones 6), todas sin edificación (suelo vacante en venta por ICECYL). La agrupación M2-12 + M2-11 suma 12.386 m² catastrales (12.387,71 m² ICECYL, >195 m de fachada continua a CL Quiñones, 225.951,83 € sin IVA a 18,24 €/m², techo edificable 9.413,36 m²) y la agrupación M2-12 + M2-11 + M2-10 suma 17.584 m² catastrales (17.585,71 m² ICECYL, >235 m de fachada continua, 320.763,35 € sin IVA, techo edificable 13.363,84 m²). También existe la parcela única F1 de 24.352,26 m² (444.185,22 €).",
-      "ESP-CYL-02_Ircio_agrupacion_B14": "Agrupación de 2 parcelas contiguas de 6.000 m² en Bloque 14 (14.13 + 14.14 = 12.000 m² por 372.240 € sin IVA) o parcela 13.1 (18.325 m²).",
-      "ESP-GAL-01_PLISAN_agrupacion_LE": "Agrupación de lotes correlativos en el Área LE (11.000 a 17.183 m²).",
-      "ESP-GAL-03_A_Reigosa_P08": "Parcela única actual P-08 de 21.470 m² catastrales (< 25.000 m², cumple directamente sin agrupar ni segregar)."
-    }
+    "desglose_conceptual": "Escenario de patio a comprobar con los tres vehículos. Las cifras de 3.200–4.800 m², playa 23–29 m, anillo 4,5–8 m y franja 4x40 m son hipótesis geométricas, sin ahorros operativos ni normativos acreditados.",
+    "estado": "reserva_conceptual_pendiente_de_trazado",
+    "regla_superficies": "Medir unión de áreas exteriores: maniobra/atraque, viales, espera/desacople, personal y auxiliares. Los retranqueos no se suman otra vez si alojan usos exteriores compatibles. Aparcamiento y PCI se desglosan al trazar; la reserva conceptual actual no demuestra su dotación.",
+    "ampliacion": "Sin reserva común obligatoria ni beneficio automático por suelo libre; una ampliación se valora solo si tiene contorno, acceso y compatibilidad urbanística comprobados."
   },
   "bloques_funcionales_A": [
     {
       "id": "PROD-CUL",
       "nombre": "Línea de mecanizado, desbarbado, lavado y control en línea de culata (300.000 uds/año)",
-      "bloques_proceso": ["CUL-01", "CUL-02", "CUL-03", "CUL-04"],
-      "base_estimacion": "Secuencia mínima de centros de mecanizado CNC horizontales/multieje en serie/paralelo (huella unitaria de referencia 11,2 m² en MAG SPECHT 450 DUO, mínimo 6–10 estaciones para desbaste/acabado de caras, cámaras, guías y taladrado a takt <= 67,68 s) más célula de desbarbado (CUL-02), túnel de lavado pieza a pieza (CUL-03) y estación de control de estanqueidad/liberación y carga en bastidor (CUL-04), aplicando factor Guerchet 2,5x–4,0x (célula completa, pórtico/robot y acceso trasero de viruta/mantenimiento).",
+      "bloques_proceso": [
+        "CUL-01",
+        "CUL-02",
+        "CUL-03",
+        "CUL-04"
+      ],
+      "base_estimacion": "Dotación de recursos, amarres, robots, servicio y accesibilidad local pendientes; la reserva no se deriva de 6–10 máquinas acreditadas.",
       "superficie_minima_m2": 420.0,
-      "superficie_estandar_m2": 720.0
+      "superficie_estandar_m2": 720.0,
+      "estado": "hipotesis_conceptual_no_acreditada",
+      "dato_necesario_para_derivar_superficie": "Número preliminar de recursos por operación y huellas instaladas con zonas de servicio, sin reutilizar pasillos troncales."
     },
     {
       "id": "PROD-CIG",
       "nombre": "Línea de mecanizado, temple por inducción, rectificado, equilibrado, lavado y control de cigüeñal (300.000 uds/año)",
-      "bloques_proceso": ["CIG-01", "CIG-02", "CIG-03", "CIG-04", "CIG-05", "CIG-06", "CIG-07"],
-      "base_estimacion": "Secuencia de 7 etapas obligatorias: centrado/extremos (CIG-01), desbaste/fresado interno y taladrado de galerías de aceite (CIG-02, ref. Komatsu GPM240 de 25,6 m²), temple por inducción (CIG-03, ref. Alfing FLEX 1.5 de 42,9 m², 2 unidades para fracción efectiva <= 0,85), rectificado CNC de apoyos y muñequillas (CIG-04, ref. Junker JUCRANK 6S de 15,375 m²), equilibrado dinámico (CIG-05), lavadora por lotes aceptada (CIG-06, ref. LPW RC-27) y control final/carga (CIG-07), aplicando factor Guerchet 2,5x–4,0x sobre la huella estática de las estaciones.",
+      "bloques_proceso": [
+        "CIG-01",
+        "CIG-02",
+        "CIG-03",
+        "CIG-04",
+        "CIG-05",
+        "CIG-06",
+        "CIG-07"
+      ],
+      "base_estimacion": "Dotación por operación y paralelismo pendientes; el ejemplo condicional de inducción no demuestra dos máquinas necesarias.",
       "superficie_minima_m2": 650.0,
-      "superficie_estandar_m2": 1100.0
+      "superficie_estandar_m2": 1100.0,
+      "estado": "hipotesis_conceptual_no_acreditada",
+      "dato_necesario_para_derivar_superficie": "Número de recursos por operación, periféricos, colas de desacoplamiento y servicio."
     },
     {
       "id": "SUP-01-07",
       "nombre": "Muelles, playas de recepción y expedición, preformas de entrada y gestión de bastidores retornables vacíos",
-      "bloques_proceso": ["SUP-01", "SUP-07"],
-      "base_estimacion": "Playa de clasificación de muelles (Tompkins Cap. 9: profundidad mínima 12–15 m para carga/descarga de tráileres y control de entrada de preformas) más stock operativo de preformas en bruto (mínimo 2 jornadas = 2.410 piezas/familia -> 402 bastidores a 3 niveles en estantería selectiva) y pulmón de bastidores vacíos retornables e inspección.",
+      "bloques_proceso": [
+        "SUP-01",
+        "SUP-07"
+      ],
+      "base_estimacion": "Reserva conceptual de recepción/expedición, preformas y retornables; dos jornadas de preformas no son un stock confirmado.",
       "superficie_minima_m2": 650.0,
-      "superficie_estandar_m2": 950.0
+      "superficie_estandar_m2": 950.0,
+      "estado": "hipotesis_conceptual_no_acreditada",
+      "dato_necesario_para_derivar_superficie": "Cobertura de preformas, unidades de carga y ciclo de retornables, segregados del producto terminado."
     },
     {
       "id": "SUP-02",
       "nombre": "Buffers intermedios de proceso (WIP), cuarentena/no conformes y pasillos troncales de transferencia entre áreas",
-      "bloques_proceso": ["SUP-02"],
-      "base_estimacion": "Pulmones de desacoplamiento entre mecanizado, tratamiento térmico, rectificado y lavado final, zona segregada de cuarentena/no conformes y pasillo principal de conexión entre recepción, líneas de producción y almacén (Tompkins Tabla 3.4).",
+      "bloques_proceso": [
+        "SUP-02"
+      ],
+      "base_estimacion": "Reserva conceptual de WIP, cuarentena y circulación compartida.",
       "superficie_minima_m2": 220.0,
-      "superficie_estandar_m2": 380.0
+      "superficie_estandar_m2": 380.0,
+      "estado": "hipotesis_conceptual_no_acreditada",
+      "dato_necesario_para_derivar_superficie": "Buffers por operación y pasillos troncales contados una sola vez, sin incluir servicio local ya reservado en producción."
     },
     {
       "id": "SUP-03",
       "nombre": "Laboratorio de metrología dimensional (CMM), ensayos y área de atemperamiento térmico a 20 °C",
-      "bloques_proceso": ["SUP-03"],
-      "base_estimacion": "Sala climatizada según ISO 1:2016 y VDI/VDE 2627 con bancada aislada para CMM de puente, rugosímetros/redondímetros de cigüeñal, lavado ultrasónico de muestras y zona de atemperamiento térmico de 12–24 h para culatas y cigüeñales.",
+      "bloques_proceso": [
+        "SUP-03"
+      ],
+      "base_estimacion": "Reserva conceptual de metrología y atemperamiento; la temperatura de referencia no determina su superficie ni impone 12–24 h.",
       "superficie_minima_m2": 110.0,
-      "superficie_estandar_m2": 180.0
+      "superficie_estandar_m2": 180.0,
+      "estado": "hipotesis_conceptual_no_acreditada",
+      "dato_necesario_para_derivar_superficie": "Equipos metrológicos preliminares, muestras y tiempo de estabilización previsto."
     },
     {
       "id": "SUP-04",
       "nombre": "Taller de preparación de herramientas (tool presetting), útiles, muelas de rectificado y mantenimiento",
-      "bloques_proceso": ["SUP-04"],
-      "base_estimacion": "Sala limpia de preajuste de herramientas (presetter), almacén de portaherramientas HSK/plaquitas y muelas CBN, y taller de mantenimiento electromecánico y recambios críticos (Meyers & Stephens Cap. 8).",
+      "bloques_proceso": [
+        "SUP-04"
+      ],
+      "base_estimacion": "Reserva conceptual de utillaje y mantenimiento.",
       "superficie_minima_m2": 150.0,
-      "superficie_estandar_m2": 260.0
+      "superficie_estandar_m2": 260.0,
+      "estado": "hipotesis_conceptual_no_acreditada",
+      "dato_necesario_para_derivar_superficie": "Equipos, recambios y útiles por línea con sus posiciones y acceso."
     },
     {
       "id": "SUP-05-06",
       "nombre": "Central de fluidos de corte/filtración, briquetado segregado de viruta (Al y Fe), lodos LER 12 01 14* y salas técnicas",
-      "bloques_proceso": ["SUP-05", "SUP-06"],
-      "base_estimacion": "Dos líneas independientes de trituración, centrifugado y briquetado de viruta (aluminio de culatas LER 12 01 03 y acero de cigüeñales LER 12 01 01), central de filtración de taladrina y decantación de finos/lodos de rectificado (LER 12 01 14* / 12 01 15), almacén cubierto y pavimentado con cubetos de retención para residuos peligrosos, sala de compresores y cuadros generales.",
+      "bloques_proceso": [
+        "SUP-05",
+        "SUP-06"
+      ],
+      "base_estimacion": "Reserva conceptual de fluidos, virutas, lodos y servicios técnicos.",
       "superficie_minima_m2": 260.0,
-      "superficie_estandar_m2": 420.0
+      "superficie_estandar_m2": 420.0,
+      "estado": "hipotesis_conceptual_no_acreditada",
+      "dato_necesario_para_derivar_superficie": "Corrientes, recipientes, autonomía y equipos auxiliares comunes al programa."
     },
     {
       "id": "SUP-08",
       "nombre": "Servicios al personal (vestuarios con taquillas dobles, duchas, descanso) y oficinas técnicas/administrativas",
-      "bloques_proceso": ["SUP-08"],
-      "base_estimacion": "Dimensionado según Real Decreto 486/1997 (Anexos I y V) para plantilla a 3 turnos en mecanizado con taladrinas (vestuarios con doble taquilla ropa limpia/trabajo, duchas, sala de descanso, botiquín y oficinas de ingeniería de planta, calidad y logística).",
+      "bloques_proceso": [
+        "SUP-08"
+      ],
+      "base_estimacion": "Reserva conceptual para personal y oficinas.",
       "superficie_minima_m2": 180.0,
-      "superficie_estandar_m2": 280.0
+      "superficie_estandar_m2": 280.0,
+      "estado": "hipotesis_conceptual_no_acreditada",
+      "dato_necesario_para_derivar_superficie": "Plantilla por turno y servicios según uso; aparcamiento exterior se mide aparte."
     }
   ],
   "techos_parcelas_para_contraste": [
     {
       "espacio_id": "ESP-CYL-01",
-      "nombre": "Magaz UA-1, M2-12 (y agrupación adoptada Opción A.2: M2-10 + M2-11 + M2-12)",
-      "superficie_parcela_m2": 7538.0,
-      "techo_ocupacion_planta_baja_m2": 6030.4,
-      "techo_edificable_total_m2": 5728.88,
-      "base_techo": "Lote individual M2-12: edificabilidad 0,76 m²/m² sobre 7.538 m² catastrales (5.728,88 m² construidos) y ocupación máxima 80% (6.030,40 m²). Con la Opción A.2 adoptada (agrupación colindante M2-10 + M2-11 + M2-12 en CL Quiñones 2-4-6): 17.584 m² catastrales (17.585,71 m² ICECYL), ocupación máxima 80% = 14.067,20 m² y edificabilidad 0,76 m²/m² = 13.365,14 m² construidos (con retranqueo interior 0,00 m según LUCyL/RUCyL art. 288).",
-      "agrupacion_colindante_adoptada_opcion_A2": {
-        "lotes": ["M2-10", "M2-11", "M2-12"],
-        "referencias_catastrales": ["9590310UM7499S", "9590311UM7499S", "9590312UM7499S"],
-        "superficie_parcela_agrupada_m2": 17584.0,
-        "techo_ocupacion_planta_baja_agrupada_m2": 14067.2,
-        "techo_edificable_total_agrupada_m2": 13365.14,
-        "precio_base_sin_iva_eur": 320763.35,
-        "precio_unitario_eur_m2": 18.24,
-        "cabe_cota_minima_y_estandar_con_duotrailer": true,
-        "holgura_techo_edificable_cota_estandar_m2": 4264.08,
-        "holgura_parcela_con_duotrailer_estandar_m2": 3682.94
-      }
-    },
-    {
-      "espacio_id": "ESP-CYL-02",
-      "nombre": "Ircio Actividades, 14.14",
-      "superficie_parcela_m2": 6000.0,
-      "techo_ocupacion_planta_baja_m2": 6000.0,
-      "techo_edificable_total_m2": 6000.0,
-      "base_techo": "Superficie catastral íntegra de la parcela (6.000,00 m²) antes de descontar retranqueos, viales interiores y playa exterior de maniobra de camiones."
-    },
-    {
-      "espacio_id": "ESP-GAL-01",
-      "nombre": "PLISAN, LE-3.6",
-      "superficie_parcela_m2": 8744.0,
-      "techo_ocupacion_planta_baja_m2": 6120.45,
-      "techo_edificable_total_m2": 6120.45,
-      "base_techo": "Edificabilidad máxima publicada del lote LE-3.6 en el anuncio oficial de Xestur (6.120,45 m² construidos sobre 8.743,50 m² comerciales / 8.744 m² catastrales)."
+      "nombre": "Magaz M2-09 a M2-12, configuración de estudio",
+      "superficie_parcela_m2": 23565,
+      "techo_ocupacion_planta_baja_m2": 18852.0,
+      "techo_edificable_total_m2": 17909.4,
+      "base_techo": "Coeficientes publicados sobre suma catastral de cuatro lotes; no acredita régimen conjunto. Variante de cinco en configuraciones-magaz.json."
     },
     {
       "espacio_id": "ESP-GAL-03",
@@ -219,8 +212,8 @@
       "nombre": "PLATEA, LI-1.7",
       "superficie_parcela_m2": 35200.36,
       "techo_ocupacion_planta_baja_m2": 24640.25,
-      "techo_edificable_total_m2": 29920.31,
-      "base_techo": "Ocupación teórica 70% (24.640,25 m²) y edificabilidad 0,85 m²/m² (29.920,31 m²) sobre los 35.200,36 m² comerciales de la ficha LI-1.7 (perímetro catastral segregado pendiente)."
+      "techo_edificable_total_m2": 35200.36,
+      "base_techo": "Ficha individual LI-1.7: ocupación70%, techo35.200,36m² y retranqueos7,5m; no se usa el coeficiente0,85genérico. La nota proporcional de viales de la ficha se conserva como condición, sin sumar áreas no identificadas."
     },
     {
       "espacio_id": "ESP-ARA-03",
@@ -229,6 +222,51 @@
       "techo_ocupacion_planta_baja_m2": 25329.75,
       "techo_edificable_total_m2": 40529.0,
       "base_techo": "Ocupación máxima 75% sobre los 33.773 m² catastrales (25.329,75 m²) y edificabilidad máxima publicada de 40.529 m²."
+    },
+    {
+      "espacio_id": "ESP-CYL-03",
+      "nombre": "Ircio, agrupación propuesta 11.02 a 11.06",
+      "superficie_parcela_m2": 20600,
+      "base_superficie": "comercial; sin perímetro catastral común contrastado",
+      "techo_ocupacion_planta_baja_m2": null,
+      "techo_edificable_total_m2": null,
+      "base_techo": "Ocupación y edificabilidad específicas pendientes."
+    },
+    {
+      "espacio_id": "ESP-GAL-04",
+      "nombre": "A Sionlla, agrupación propuesta D4B01A + D4B01A-2 + D4B01A-3",
+      "superficie_parcela_m2": 30932,
+      "base_superficie": "comercial; sin perímetro catastral común contrastado",
+      "techo_ocupacion_planta_baja_m2": 15466,
+      "techo_edificable_total_m2": 27838.8,
+      "base_techo": "Cálculo teórico de ordenanza, condicionado al cruce de identidades y agrupación; no acredita encaje."
+    },
+    {
+      "espacio_id": "ESP-GAL-05",
+      "nombre": "Viveiro, III.19",
+      "superficie_parcela_m2": 11545.06,
+      "base_superficie": "comercial; sin perímetro catastral común contrastado",
+      "techo_ocupacion_planta_baja_m2": null,
+      "techo_edificable_total_m2": 9236.048,
+      "base_techo": "Art.41tipoC:0,80m²/m²; ocupación máxima según plano de retranqueosP.2.2.1 no contrastado."
     }
-  ]
+  ],
+  "programa_comun": {
+    "volumen_bueno_anual_por_familia": 300000,
+    "familias": [
+      "culata",
+      "cigüeñal"
+    ],
+    "almacenamiento_interior": true,
+    "entregas_durante_cierre": "continuadas; suspendidas solo sensibilidad",
+    "vehiculos_de_estudio": [
+      "articulado convencional de 16,50 m",
+      "EMS de 25,25 m",
+      "dúo-tráiler hasta 32 m"
+    ],
+    "alcance_vehiculos": "Escenarios conceptuales autorizados por el autor el 2026-10-21; no exigen proyecto constructivo. El acceso, atraque, circulación y eventual desacople deben representarse con detalle preliminar comparable.",
+    "minimo_total_acreditado_m2": null,
+    "limite": "Las reservas por función no son mínimos reglamentarios ni dotaciones validadas."
+  },
+  "politica_reservas": "Contrastar escenario inicial holgado, con almacén aún condicionado; la diferencia compacto/holgado es incertidumbre inicial. Las piezas de crecimiento se comprueban después y no son capacidad máxima."
 }

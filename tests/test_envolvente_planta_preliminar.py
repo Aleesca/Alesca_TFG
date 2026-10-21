@@ -1,5 +1,6 @@
-"""Comprueba el calculo reproducible de la envolvente preliminar de planta (A + almacen)."""
+"""La suma conceptual no acredita encaje ni convierte datos ausentes en ceros."""
 
+import copy
 import importlib.util
 import json
 from pathlib import Path
@@ -8,89 +9,58 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location(
-    "envolvente_planta", ROOT / "scripts/calcular_envolvente_planta_preliminar.py"
+    "envolvente", ROOT / "scripts/calcular_envolvente_planta_preliminar.py"
 )
-MODULE = importlib.util.module_from_spec(SPEC)
-SPEC.loader.exec_module(MODULE)
+M = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(M)
 
 
-def cargar_entradas():
-    cfg = json.loads(
-        (ROOT / "data/emplazamiento/envolvente-planta-preliminar.json").read_text(
-            "utf-8"
+def entradas():
+    return [
+        json.loads((ROOT / p).read_text())
+        for p in (
+            "data/emplazamiento/envolvente-planta-preliminar.json",
+            "results/emplazamiento/almacenamiento-preliminar.json",
         )
-    )
-    almacen = json.loads(
-        (ROOT / "results/emplazamiento/almacenamiento-preliminar.json").read_text(
-            "utf-8"
-        )
-    )
-    return cfg, almacen
-
-
-def test_intervalo_bloques_a_y_escenario_referencia():
-    cfg, almacen = cargar_entradas()
-    res = MODULE.calcular(cfg, almacen)
-    assert res["resumen_bloques_A"]["num_bloques"] == 8
-    assert res["resumen_bloques_A"]["intervalo_A_m2"] == [2640.0, 4290.0]
-    assert res["resumen_espacio_exterior_camiones"]["num_zonas_exteriores"] == 3
-    assert res["resumen_espacio_exterior_camiones"]["intervalo_E_camiones_m2"] == [
-        3200.0,
-        4800.0,
     ]
 
+
+def test_programa_comun_sin_umbral_por_parcela_ni_aptitud_inventada():
+    cfg, almacen = entradas()
+    res = M.calcular(cfg, almacen)
     ref = res["escenario_referencia_entregas_continuadas"]
-    assert ref["superficie_almacen_m2"] == pytest.approx(4811.06)
+    assert res["resumen_bloques_A"]["intervalo_A_m2"] == [2640, 4290]
     assert ref["superficie_planta_total_intervalo_m2"] == [7451.06, 9101.06]
-    assert ref["superficie_parcela_minima_total_intervalo_m2"] == [10651.06, 13901.06]
-
-    assert res["sintesis_cribado"][
-        "parcelas_compatibles_escenario_referencia_cota_estandar"
-    ] == [
-        "ESP-GAL-03",
-        "ESP-ARA-01",
-        "ESP-ARA-03",
-    ]
-    assert res["sintesis_cribado"][
-        "parcelas_excedidas_escenario_referencia_incluso_cota_minima"
-    ] == [
-        "ESP-CYL-01",
-        "ESP-CYL-02",
-        "ESP-GAL-01",
-    ]
+    assert ref["suma_aritmetica_cubierto_y_exterior_m2"] == [10651.06, 13901.06]
+    assert len(ref["contraste_parcelas"]) == 7
+    assert all(p["admisibilidad"] == "inconcluso" for p in ref["contraste_parcelas"])
+    assert res["sintesis_cribado"]["minimo_industrial_acreditado_m2"] is None
+    assert res["sintesis_cribado"]["emplazamiento_elegido"] is None
+    assert res["sensibilidad_entregas_interrumpidas"][
+        "superficie_almacen_m2"
+    ] == pytest.approx(885.48)
 
 
-def test_sensibilidad_entregas_interrumpidas_reduce_almacen():
-    cfg, almacen = cargar_entradas()
-    res = MODULE.calcular(cfg, almacen)
-    sens = res["sensibilidad_entregas_interrumpidas"]
-    assert sens["superficie_almacen_m2"] == pytest.approx(885.48)
-    assert sens["superficie_planta_total_intervalo_m2"] == [3525.48, 5175.48]
-    assert sens["superficie_parcela_minima_total_intervalo_m2"] == [6725.48, 9975.48]
-    for p in sens["contraste_parcelas"]:
-        assert p["cabe_cota_minima_A"] is True
-        assert p["cabe_cota_estandar_A"] is True
+def test_techo_desconocido_no_se_sustituye_por_toda_la_parcela():
+    cfg, almacen = entradas()
+    cfg = copy.deepcopy(cfg)
+    cfg["techos_parcelas_para_contraste"][0]["techo_ocupacion_planta_baja_m2"] = None
+    row = M.calcular(cfg, almacen)["escenario_referencia_entregas_continuadas"][
+        "contraste_parcelas"
+    ][0]
+    assert row["techo_efectivo_planta_baja_m2"] is None
+    assert row["supera_comprobacion_escalar_escenario_compacto"] is None
+    assert row["admisibilidad"] == "inconcluso"
 
 
-def test_archivo_resultado_sincronizado():
-    cfg, almacen = cargar_entradas()
-    esperado = MODULE.calcular(cfg, almacen)
-    guardado = json.loads(
-        (ROOT / "results/emplazamiento/envolvente-planta-preliminar.json").read_text(
-            "utf-8"
-        )
-    )
-    assert guardado["resumen_bloques_A"] == esperado["resumen_bloques_A"]
-    assert (
-        guardado["resumen_espacio_exterior_camiones"]
-        == esperado["resumen_espacio_exterior_camiones"]
-    )
-    assert (
-        guardado["escenario_referencia_entregas_continuadas"]
-        == esperado["escenario_referencia_entregas_continuadas"]
-    )
-    assert (
-        guardado["sensibilidad_entregas_interrumpidas"]
-        == esperado["sensibilidad_entregas_interrumpidas"]
-    )
-    assert guardado["sintesis_cribado"] == esperado["sintesis_cribado"]
+def test_no_oculta_reservas_negativas_ni_desgloses_incoherentes():
+    cfg, almacen = entradas()
+    cfg["bloques_funcionales_A"][0]["superficie_minima_m2"] = -1
+    with pytest.raises(ValueError, match="inválida"):
+        M.calcular(cfg, almacen)
+    cfg, almacen = entradas()
+    cfg["requerimiento_exterior_maniobra_camiones"]["zonas_exteriores"][0][
+        "superficie_minima_m2"
+    ] += 10
+    with pytest.raises(ValueError, match="subtotales"):
+        M.calcular(cfg, almacen)
