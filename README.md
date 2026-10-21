@@ -13,12 +13,26 @@ general del estudio del alcance específico del emplazamiento.
 
 ## Estado del proyecto
 
-La selección de emplazamiento está incorporada a la memoria: se ha elegido
-Magaz de Pisuerga, variante escalonada de la agrupación A.2, bajo las hipótesis
-y condiciones del [balance de decisión](TFG_Memoria/sections/emplazamiento/balance_decision.tex).
-La comparación vigente emplea quince criterios con ponderación directa e
-intervalos para las notas no cerradas. El auxiliar AHP de diez indicadores se
-conserva como antecedente reproducible; sus salidas no son la selección vigente.
+La elección del emplazamiento está **reabierta**, sin ubicación definitiva.
+El [balance](TFG_Memoria/sections/emplazamiento/balance_decision.tex)
+distingue cuatro finalistas —tres parcelas individuales y Magaz como caso de
+agrupación—, el programa conceptual y las comprobaciones
+pendientes. Se mantienen quince criterios con ponderación directa y se comparan
+las notas documentadas bajo un alcance académico condicionado. El estado
+figura en [seleccion.json](data/emplazamiento/seleccion.json); no declara cerrada
+la admisibilidad de una implantación real. El auxiliar AHP de diez indicadores no
+representa la selección vigente.
+
+La exploración de siete candidaturas queda en el registro interno. Los cuatro
+encajes comparados representan hipótesis de ocupación, accesos y ampliación,
+sin convertirlas en una distribución definitiva ni en un criterio adicional.
+Magaz se contrasta con cuatro parcelas, M2-09 a M2-12, y una variante con cinco,
+M2-08 a M2-12, frente a las tres parcelas individuales. Las configuraciones
+están en [configuraciones-magaz.json](data/emplazamiento/configuraciones-magaz.json).
+El escenario holgado del programa inicial se cubre antes de estudiar crecimiento:
+los 1.650 m² de diferencia entre extremos del predimensionado son incertidumbre
+inicial, no ampliación. Los ensayos de crecimiento de 1.000, 2.000 y 4.000 m²
+son parámetros comparativos, sin objetivo obligatorio ni porcentaje normativo.
 
 Hay cálculos y pruebas automatizadas de comparación, indicadores,
 calendarios, producción, almacenamiento y encaje preliminares. Sus resultados
@@ -79,11 +93,11 @@ Para regenerar el balance vigente de quince criterios:
 bash scripts/uv.sh run --locked python scripts/evaluar_comparacion_emplazamientos.py
 ```
 
-La salida es `results/emplazamiento/balance-criterios.json`. Para regenerar el
-encaje de Magaz y su plano en JSON, SVG, PDF y PNG:
+La salida es `results/emplazamiento/balance-criterios.json`. Para regenerar los
+encajes exploratorios comunes y el detalle de Magaz:
 
 ```bash
-bash scripts/uv.sh run --locked --group geometria python scripts/calcular_encaje_magaz.py
+bash scripts/uv.sh run --locked --group geometria python scripts/calcular_encajes_finalistas.py
 ```
 
 Estos comandos sobrescriben las salidas funcionales correspondientes. Las
@@ -92,6 +106,8 @@ explican en el [README de emplazamiento](data/emplazamiento/README.md).
 Los contratos son [SPEC-001](specs/SPEC-001-evaluacion-emplazamientos-ahp.md) y
 [SPEC-002](specs/SPEC-002-encaje-magaz.md); el alcance del encaje y sus límites
 se detallan en el [informe técnico](docs/encaje-magaz.md).
+El auxiliar `calcular_encaje_magaz.py` conserva una base de tres parcelas;
+sus salidas `encaje-magaz.*` no representan la configuración actual de estudio.
 
 Para ejecutar las pruebas y comprobar el estilo del código:
 
