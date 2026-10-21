@@ -1,14 +1,88 @@
 # Encaje geométrico preliminar en Magaz de Pisuerga
 
+## Configuraciones exploratorias y elección reabierta
+
+No hay emplazamiento definitivo. El estado de la decisión está en
+[seleccion.json](../data/emplazamiento/seleccion.json). El caso principal de
+Magaz reúne M2-09 a M2-12; la variante incorpora M2-08, bajo el mismo programa.
+Los componentes, superficies y ofertas se distinguen en
+[configuraciones-magaz.json](../data/emplazamiento/configuraciones-magaz.json).
+No se presupone compra ni agrupación legal. Las otras tres finalistas siguen
+siendo parcelas individuales.
+
+La configuración de cuatro parcelas suma 23.565 m² catastrales y 23.566,59 m²
+comerciales, por 415.238,09 EUR sin IVA. La de cinco suma 27.662 m² catastrales
+y 27.663,39 m² comerciales, por 486.227,44 EUR. M2-09 aporta 5.981 m²
+catastrales, 5.981,15 m² comerciales y 103.641,37 EUR; M2-08, 4.097 m²
+catastrales, 4.096,80 m² comerciales y 70.989,35 EUR. Se mantienen los importes
+directos de la tarifa; no se reconstruyen multiplicando la tarifa redondeada
+de 17,33 EUR/m² por cada cabida. La continuidad cartográfica debe distinguirse
+del régimen urbanístico del ámbito conjunto.
+
+La comparación utiliza primero el extremo holgado del programa inicial,
+9.101,06 m², con huellas de estudio de 9.200 o 9.350 m² según geometría.
+El intervalo de 7.451,06–9.101,06 m² y el almacén de 4.811,06 m² permanecen
+condicionados por sus hipótesis. Los 1.650 m² entre extremos son incertidumbre
+inicial, no crecimiento. Solo tras cubrir ese programa se contrastan piezas
+adicionales y ensayos comunes de 1.000, 2.000 y 4.000 m², sin imponer un mínimo,
+un porcentaje o una norma. Su contención no acredita capacidad industrial.
+
+Los ejemplos corporativos muestran reservas específicas, sin fijar un rango
+adecuado para este caso. [Ford, el 24 de marzo de 2023](https://www.fromtheroad.ford.com/us/en/articles/2023/ford-to-build-next-electric-truck--project-t3--at-blueoval-city),
+publica 380 acres para expansión sobre un campus de 3.600 acres en BlueOval
+City, equivalentes al 10,56 % del suelo. El
+[plano de NACL de 2021](https://environmentclearance.nic.in/writereaddata/Online/TOR/12_Oct_2021_17521662783059762Annexure.pdf)
+señala un 28,01 % del suelo como `Future Expansion`. Son ejemplos de programas
+distintos, no límites normativos ni una obligación para el TFG. En esta
+comparación se informa el crecimiento geométrico ilustrado como porcentaje
+de la parcela y de la nave inicial, indicando ambos denominadores. No se
+impone un mínimo universal ni se añade un criterio de puntuación.
+
+Las entradas actuales son
+[encajes-finalistas.json](../data/emplazamiento/encajes-finalistas.json),
+reproducidas mediante `scripts/calcular_encajes_finalistas.py`. El
+[resultado común](../results/emplazamiento/encajes-finalistas.json), la
+[colección de cuatro láminas](../results/emplazamiento/encajes-finalistas.pdf) y el
+[detalle de Magaz en dos hojas](../results/emplazamiento/encaje-magaz-ampliacion.pdf)
+permiten consultar las superficies geométricas calculadas, sin deducirlas de
+la superficie nominal. Se distinguen crecimiento conservando la implantación
+y crecimiento que exige reorganizarla. Barridos, itinerarios, suministros y
+recorridos de emergencia siguen pendientes; las notas del entorno territorial
+no acreditan condiciones específicas de las parcelas añadidas.
+
+En las configuraciones actuales, la nave inicial de Magaz mide 110 × 85 m
+(9.350 m²). Se adopta una banda conservadora de 10 m en todo el perímetro
+para los edificios, sin atribuir a cada arista el carácter de vial o lindero
+privado. Ambos accesos propuestos, de mercancías y personal, se sitúan
+separados en el frente de coordenada local y ≈ 0; el personal utiliza un paso
+lateral. No se mantiene el acceso norte como conexión a un vial acreditado.
+Estas posiciones requieren contraste. El patio rectangular se sitúa junto a la
+fachada oriental, fuera de la punta estrecha, con 65 m libres perpendiculares a
+la fachada. Con su acceso ocupa 3.871,48 m² en ambas configuraciones. Mantenerlo
+libre deja dos piezas ilustradas de crecimiento de 800 y 400 m²; la quinta
+parcela añade 2.730 m² occidentales. No son reservas máximas. Las láminas usan
+escala común 1:1500 en el original A4 al 100 %, sin ejes y con barra métrica;
+las referencias técnicas y comprobaciones del patio están en SPEC-001 y en
+las entradas comunes. Las colecciones `*-memoria.pdf` amplían cada parcela
+con un campo ajustado y rótulos romanos mayores; su barra métrica indica
+la escala de reproducción. Los nombres de las zonas figuran directamente sobre el dibujo, sin leyenda;
+la memoria cita la bibliografía usada para la nomenclatura industrial.
+
+## Base auxiliar de tres parcelas: huella y retranqueos
+
+
 El [plano vectorial](../results/emplazamiento/encaje-magaz.svg) y su
 [PDF A3](../results/emplazamiento/encaje-magaz.pdf) representan la nave
-escalonada aceptada para el estudio, con almacén rectangular, sobre la
-agrupación M2-10, M2-11 y M2-12. La memoria recoge esa elección en el
+escalonada de estudio, con almacén rectangular, sobre la
+agrupación M2-10, M2-11 y M2-12. Representan una variante auxiliar con anillo,
+utilizada para comprobar la huella y los retranqueos; esa geometría no representa
+las configuraciones actuales de cuatro o cinco parcelas. Este cálculo aislado no elige ubicación.
+La memoria recoge el estado en el
 [balance del apartado](../TFG_Memoria/sections/emplazamiento/balance_decision.tex).
 Cabe bajo las hipótesis de retranqueos del estudio. No es una licencia ni
 valida el conjunto de hasta 32 m. La nave íntegramente rectangular no cabe
 con la envolvente contrastada: su cota superior en cualquier giro es
-6.799,95 m², inferior a los 7.451,06 m² mínimos requeridos.
+6.799,95 m², inferior al escenario compacto de 7.451,06 m².
 
 ## Base y condiciones de la comprobación
 
@@ -19,8 +93,10 @@ M2-11, y 106,61 m entre M2-11 y M2-12. Las superficies declaradas suman
 se conserva explícita y no se usa para incrementar los límites de ficha.
 
 La [captura catastral](../data/emplazamiento/capturas/magaz-m2-agrupada-catastro.png)
-identifica **dos frentes públicos**: Quiñones al sur y La Montaña al norte,
-unidos por el testero curvo oriental. El tramo de Quiñones mide 193,75 m;
+sirvió para interpretar **dos frentes de estudio**: Quiñones al sur y La
+Montaña al norte, unidos por el testero curvo oriental. Esa lectura no acredita
+el carácter público de todo el borde ni un acceso desde el norte; no se hereda
+por las nuevas configuraciones. El tramo asignado a Quiñones mide 193,75 m;
 La Montaña y el testero curvo suman 261,88 m en la clasificación geométrica
 empleada. El lindero occidental, de 129,98 m, da a la parcela M2-09.
 Los más de 235 m citados inicialmente no corresponden a Quiñones.
@@ -35,26 +111,25 @@ fuera de M5 y señala las manzanas 2 y 8 para superficies extensivas. El
 estudio usa **10 m a ambos frentes y al testero viario, y 5 m al vecino**,
 como hipótesis de industria grande. Se conserva una
 [copia de la ficha](../data/emplazamiento/fuentes/magaz-ficha-icecyl.pdf).
-La categoría de industria grande, la ausencia de retranqueos interiores y la
-holgura de 0,69 m del frente norte son hipótesis adoptadas para el estudio.
-La ratificación registral, la consulta urbanística y el levantamiento quedan
-fuera de la elección. La [modificación municipal del Plan Parcial](https://www.magazdepisuerga.es/files/downloads/2014/11/Modificaci%C3%B3n-Puntual-Plan-Parcial.pdf)
+La categoría de industria grande, la ausencia de retranqueos interiores,
+la clasificación de frentes y la holgura de 0,69 m del borde norte son hipótesis
+adoptadas para esta base auxiliar.
+La consulta urbanística del ámbito agrupado queda pendiente para su admisión.
+No se exige un levantamiento definitivo ni una licencia en esta fase. La [modificación municipal del Plan Parcial](https://www.magazdepisuerga.es/files/downloads/2014/11/Modificaci%C3%B3n-Puntual-Plan-Parcial.pdf)
 localizada trata parcelas de infraestructuras y no altera esa decisión.
 
 La ficha publica edificabilidad 0,76 m²/m², ocupación 80 %, altura máxima
 15 m y hasta dos plantas. Aplicados a la superficie **catastral**, resultan
-13.363,84 m² de techo y 14.067,20 m² de ocupación. Los 13.365,14 m² de un cálculo anterior procedían de aplicar el coeficiente
-a la superficie comercial.
-No se atribuye a la altura publicada la referencia «a cumbrera», ausente
+13.363,84 m² de techo y 14.067,20 m² de ocupación. No se atribuye a la altura publicada la referencia «a cumbrera», ausente
 en la ficha. El estudio solo coloca superficie en una planta.
 
-## Rectángulo único y variante representada
+## Rectángulo único y variante auxiliar con anillo
 
 Se construye un trapecio exterior que contiene íntegramente la envolvente
 retranqueada. Su máximo rectangular, muestreando orientaciones cada 0,25°,
 es 6.695,09 m². Para cubrir también las orientaciones intermedias se añade
 104,85 m² más 0,01 m² de margen numérico: la cota en giro libre es
-**6.799,95 m²**, todavía 651,11 m² inferior al mínimo de nave.
+**6.799,95 m²**, todavía 651,11 m² inferior al escenario compacto de nave.
 Este descarte depende de los frentes y retranqueos indicados; no es un
 descarte del emplazamiento ni de una nave adaptada.
 
@@ -69,8 +144,7 @@ descarte a un barrido discreto sin cota entre ángulos.
 La propuesta escalonada reserva el almacén completo de 58,6 × 82,1 m y
 3.038,94 m² adicionales cubiertos, dentro del intervalo A de 2.640–4.290 m².
 Ese intervalo A es la superficie cubierta adicional al almacén. En el plano
-se rotula «Producción y servicios: distribución pendiente». La memoria deja
-el veredicto en el emplazamiento y el plano en la distribución en planta.
+se rotula «Producción y servicios: distribución pendiente». Esta reserva pertenece únicamente a la base auxiliar de tres parcelas; no cubre el escenario holgado inicial vigente ni determina una ampliación futura disponible.
 Los bloques A se mantienen sin distribuir: líneas de culata y cigüeñal,
 recepción/expedición, retornables/WIP, CMM a 20 °C, herramientas/mantenimiento,
 fluidos/virutas/residuos y servicios/oficinas. La mera reserva de área no
@@ -101,7 +175,7 @@ La holgura de 0,69 m del frente norte se acepta bajo la hipótesis de
 industria grande. No hay retranqueos en las divisorias interiores: es la
 configuración de estudio de la agrupación A.2, no un derecho registral.
 
-## Circulación y límites operativos
+## Circulación de la variante auxiliar y límites operativos
 
 El anillo de estudio tiene calzada de 4,5 m y esquinas exteriores redondeadas
 a 14,5 m alrededor de la envolvente convexa de la nave. No corta su huella
@@ -118,22 +192,24 @@ contempla conjuntos euromodulares de hasta 32 m y 72 t bajo sus condiciones
 e itinerarios. Esa posibilidad no acredita el acceso a esta parcela. La
 corona de 12,50/5,30 m del [Reglamento General de Vehículos, anexo IX](https://www.boe.es/buscar/act.php?id=BOE-A-1999-1826)
 es una prueba reglamentaria, no el dimensionado suficiente de este patio.
-Los radios, muelles, playa y desacople dimensionan el vehículo de estudio.
+Los radios, muelles, playa y desacople son hipótesis geométricas del estudio.
 El barrido con tractor, remolques y dolly, el acceso desde la calzada, el
 itinerario autorizado, el atraque, el desacople y la operación simultánea
-quedan fuera de la elección.
+quedan pendientes de contraste preliminar.
 
 Se dibujan 32 plazas ordinarias de 2,5 × 5 m en dos filas con pasillo de
-6 m, con acceso rodado independiente desde La Montaña. Este acceso y el
+6 m, con acceso rodado independiente supuesto desde el borde denominado
+La Montaña en esta base. No se acredita una conexión a vial público en esa
+posición. Este acceso y el
 aparcamiento no se solapan con la reserva de camiones. Para alcanzar la
 nave se atraviesa el anillo. El cruce peatonal, la dotación legal de plazas
-y su accesibilidad quedan fuera de la elección. El
+y su accesibilidad quedan pendientes de contraste preliminar. El
 [RD 486/1997, anexo I.A.5](https://www.boe.es/buscar/act.php?id=BOE-A-1997-8669)
 exige dimensionar las vías para su uso y mantener separación suficiente
 entre peatones y vehículos; no determina esas dimensiones ni el número de
 plazas.
 
-## Reproducción y archivos
+## Reproducción y archivos de la base auxiliar
 
 Desde la raíz, en PowerShell:
 
@@ -155,5 +231,5 @@ siguen siendo la referencia si se reduce para incluirlo en LaTeX.
 Las pruebas comprueban contención, balance sin duplicados, distancias por
 cálculo independiente, transformación UTM, cota de un triángulo conocido,
 conservación al giro e invasiones de nave, calzada o retranqueos.
-No sustituyen una licencia ni las comprobaciones que quedan fuera de la
-elección. La variante escalonada es la configuración adoptada del estudio.
+No sustituyen una licencia ni las comprobaciones que quedan pendientes de
+contraste preliminar. La variante escalonada se conserva como base auxiliar de tres parcelas; no representa la configuración actual ni resuelve su admisibilidad.

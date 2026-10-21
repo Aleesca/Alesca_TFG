@@ -1,0 +1,515 @@
+{
+  "alcance": "Encajes exploratorios del escenario holgado inicial; reserva por incertidumbre separada de piezas de crecimiento futuro. No acreditan máximos, capacidad industrial, permisos ni barridos.",
+  "preseleccion": "data/emplazamiento/preseleccion.json",
+  "programa": "data/emplazamiento/envolvente-planta-preliminar.json",
+  "almacen": "results/emplazamiento/almacenamiento-preliminar.json",
+  "almacen_dimensiones_m": [
+    82.1,
+    58.6
+  ],
+  "vehiculos_longitud_m": [
+    16.5,
+    25.25,
+    32.0
+  ],
+  "vehiculos_ancho_m": 2.55,
+  "radio_reserva_giro_m": 14.5,
+  "plazas_estudio": 32,
+  "casos": [
+    {
+      "espacio_id": "ESP-CYL-01",
+      "configuracion_id": "M2-09-12",
+      "nombre": "Magaz: cuatro parcelas",
+      "tipo": "Agrupación de estudio: M2-09 a M2-12",
+      "base": "agrupacion_gml",
+      "registro_grupo": "data/emplazamiento/configuraciones-magaz.json",
+      "ocupacion": 0.8,
+      "edificabilidad": 0.76,
+      "retranqueo_m": 10,
+      "frente_retranqueo_m": 10,
+      "retranqueo_condicion": "Banda conservadora de 10 m en todo el contorno para el estudio; no identifica cada frente ni acredita agrupación.",
+      "nave_caja_m": [
+        -35,
+        12,
+        75,
+        97
+      ],
+      "almacen_origen_m": [
+        -35,
+        12
+      ],
+      "patio_caja_m": [
+        75,
+        0.5,
+        140,
+        60
+      ],
+      "acceso_trazado_m": [
+        [
+          125,
+          0
+        ],
+        [
+          125,
+          40
+        ]
+      ],
+      "acceso_ancho_m": 8,
+      "giro_centro_m": [
+        110,
+        40
+      ],
+      "personal_caja_m": [
+        -35,
+        105,
+        5,
+        121
+      ],
+      "personal_trazado_m": [
+        [
+          -39,
+          0
+        ],
+        [
+          -39,
+          113
+        ],
+        [
+          -35,
+          113
+        ]
+      ],
+      "personal_ancho_m": 6,
+      "ampliaciones_cajas_m": [
+        [
+          5,
+          97,
+          45,
+          117
+        ],
+        [
+          75,
+          60,
+          95,
+          80
+        ]
+      ],
+      "vehiculos_origen_m": [
+        80,
+        15
+      ],
+      "nota": "Patio rectangular junto a la fachada oriental, con 65 m de fondo libre y acceso directo propuesto desde el frente; se libera la punta estrecha de camiones. Crecimiento trasero y lateral de 1200 m², sin optimización máxima. Agrupación y adquisición pendientes."
+    },
+    {
+      "espacio_id": "ESP-ARA-01",
+      "nombre": "PLATEA LI-1.7",
+      "tipo": "Parcela individual",
+      "base": "plano_acotado",
+      "fuente": "data/emplazamiento/fuentes/platea-li17.pdf",
+      "vertices_locales_m": [
+        [
+          0,
+          0
+        ],
+        [
+          249.19,
+          0
+        ],
+        [
+          259.19,
+          10
+        ],
+        [
+          259.19,
+          136
+        ],
+        [
+          0,
+          136
+        ]
+      ],
+      "superficie_documental_m2": 35200.36,
+      "ocupacion": 0.7,
+      "techo_maximo_m2": 35200.36,
+      "retranqueo_m": 7.5,
+      "frente_retranqueo_m": 7.5,
+      "retranqueo_condicion": "7.5 m según ficha LI-1.7; no se añade superficie de viario común no identificada.",
+      "nave_caja_m": [
+        15,
+        40,
+        125,
+        125
+      ],
+      "almacen_origen_m": [
+        15,
+        40
+      ],
+      "patio_caja_m": [
+        125,
+        35,
+        235,
+        75
+      ],
+      "acceso_trazado_m": [
+        [
+          218,
+          0
+        ],
+        [
+          218,
+          55
+        ],
+        [
+          170,
+          55
+        ]
+      ],
+      "acceso_ancho_m": 8,
+      "giro_centro_m": [
+        190,
+        55
+      ],
+      "personal_caja_m": [
+        20,
+        10,
+        60,
+        26
+      ],
+      "personal_trazado_m": [
+        [
+          40,
+          0
+        ],
+        [
+          40,
+          10
+        ]
+      ],
+      "vehiculos_origen_m": [
+        130,
+        39
+      ],
+      "nota": "Ejes locales desde las cotas del plano: diferencia de 0.52 m² por redondeo. Acceso supuesto por calle París. Oferta actual y precio pendientes.",
+      "ampliaciones_cajas_m": [
+        [
+          125,
+          80,
+          225,
+          125
+        ]
+      ]
+    },
+    {
+      "espacio_id": "ESP-ARA-03",
+      "nombre": "PLAZA ALI-30",
+      "tipo": "Parcela individual",
+      "base": "gml",
+      "fuente": "data/emplazamiento/geometria/plaza-ali30.gml",
+      "referencia_catastral": "6922921XM6162D",
+      "epsg": 25830,
+      "eje_x_utm": [
+        [
+          666805.26,
+          4612037.35
+        ],
+        [
+          667039.26,
+          4611921.48
+        ]
+      ],
+      "interior_izquierda": true,
+      "superficie_documental_m2": 33773,
+      "ocupacion": 0.75,
+      "techo_maximo_m2": 40529,
+      "retranqueo_m": 10,
+      "frente_retranqueo_m": 10,
+      "retranqueo_condicion": "Banda de 10 m a todos los bordes como hipótesis del esquema; retranqueos específicos no ratificados.",
+      "nave_caja_m": [
+        15,
+        20,
+        125,
+        105
+      ],
+      "almacen_origen_m": [
+        15,
+        20
+      ],
+      "patio_caja_m": [
+        125,
+        10,
+        195,
+        60
+      ],
+      "acceso_trazado_m": [
+        [
+          185,
+          0
+        ],
+        [
+          185,
+          35
+        ],
+        [
+          165,
+          35
+        ]
+      ],
+      "acceso_ancho_m": 8,
+      "giro_centro_m": [
+        170,
+        35
+      ],
+      "personal_caja_m": [
+        15,
+        160,
+        55,
+        176
+      ],
+      "personal_trazado_m": [
+        [
+          9,
+          0
+        ],
+        [
+          9,
+          168
+        ],
+        [
+          15,
+          168
+        ]
+      ],
+      "vehiculos_origen_m": [
+        130,
+        14
+      ],
+      "nota": "Patio rectangular de 70 m de fondo libre junto a la nave, retirado de la punta triangular, sin recortarlo contra el lindero oblicuo. Acceso desde el frente largo supuesto. Puertas, muelles y barridos por concretar.",
+      "ampliaciones_cajas_m": [
+        [
+          15,
+          105,
+          95,
+          125
+        ],
+        [
+          15,
+          125,
+          65,
+          155
+        ]
+      ]
+    },
+    {
+      "espacio_id": "ESP-GAL-03",
+      "nombre": "A Reigosa P-08",
+      "tipo": "Parcela individual",
+      "base": "gml",
+      "fuente": "data/emplazamiento/geometria/reigosa-p08.gml",
+      "referencia_catastral": "4747153NG3944N",
+      "epsg": 25829,
+      "eje_x_utm": [
+        [
+          534317.07,
+          4694479.25
+        ],
+        [
+          534452.39,
+          4694491.52
+        ]
+      ],
+      "interior_izquierda": false,
+      "superficie_documental_m2": 21470,
+      "ocupacion": 0.7,
+      "techo_maximo_m2": 18249.5,
+      "retranqueo_m": 5,
+      "frente_retranqueo_m": 10,
+      "retranqueo_condicion": "10 m al frente norte supuesto y 5 m al resto, según ordenanza de estudio; aplicación particular pendiente.",
+      "nave_caja_m": [
+        5,
+        50,
+        105,
+        142
+      ],
+      "almacen_origen_m": [
+        5,
+        50
+      ],
+      "patio_caja_m": [
+        5,
+        10,
+        123,
+        50
+      ],
+      "acceso_trazado_m": [
+        [
+          112,
+          0
+        ],
+        [
+          112,
+          30
+        ],
+        [
+          70,
+          30
+        ]
+      ],
+      "acceso_ancho_m": 8,
+      "giro_centro_m": [
+        85,
+        29
+      ],
+      "personal_caja_m": [
+        5,
+        150,
+        45,
+        166
+      ],
+      "personal_trazado_m": [
+        [
+          1.6,
+          0
+        ],
+        [
+          1.6,
+          153
+        ],
+        [
+          10,
+          153
+        ]
+      ],
+      "vehiculos_origen_m": [
+        10,
+        14
+      ],
+      "nota": "Frente norte como hipótesis. Acceso lateral de personal de 3 m y sentido único supuesto, pendiente de contraste. Reserva trasera de ampliación manteniendo el patio y el paso lateral; conexión de servicios por desarrollar.",
+      "personal_ancho_m": 3,
+      "ampliaciones_cajas_m": [
+        [
+          45,
+          142,
+          95,
+          158
+        ],
+        [
+          105,
+          50,
+          115,
+          80
+        ]
+      ]
+    }
+  ],
+  "umbrales_crecimiento_de_estudio_m2": [
+    1000,
+    2000,
+    4000
+  ],
+  "variantes_magaz": [
+    {
+      "espacio_id": "ESP-CYL-01",
+      "configuracion_id": "M2-08-12",
+      "nombre": "Magaz: cinco parcelas",
+      "tipo": "Agrupación de estudio: M2-08 a M2-12",
+      "base": "agrupacion_gml",
+      "registro_grupo": "data/emplazamiento/configuraciones-magaz.json",
+      "ocupacion": 0.8,
+      "edificabilidad": 0.76,
+      "retranqueo_m": 10,
+      "frente_retranqueo_m": 10,
+      "retranqueo_condicion": "Banda conservadora de 10 m en todo el contorno para el estudio; no identifica cada frente ni acredita agrupación.",
+      "nave_caja_m": [
+        -35,
+        12,
+        75,
+        97
+      ],
+      "almacen_origen_m": [
+        -35,
+        12
+      ],
+      "patio_caja_m": [
+        75,
+        0.5,
+        140,
+        60
+      ],
+      "acceso_trazado_m": [
+        [
+          125,
+          0
+        ],
+        [
+          125,
+          40
+        ]
+      ],
+      "acceso_ancho_m": 8,
+      "giro_centro_m": [
+        110,
+        40
+      ],
+      "personal_caja_m": [
+        -35,
+        105,
+        5,
+        121
+      ],
+      "personal_trazado_m": [
+        [
+          -78,
+          0
+        ],
+        [
+          -78,
+          98
+        ],
+        [
+          -39,
+          98
+        ],
+        [
+          -39,
+          113
+        ],
+        [
+          -35,
+          113
+        ]
+      ],
+      "personal_ancho_m": 6,
+      "ampliaciones_cajas_m": [
+        [
+          5,
+          97,
+          45,
+          117
+        ],
+        [
+          75,
+          60,
+          95,
+          80
+        ],
+        [
+          -70,
+          12,
+          -35,
+          90
+        ]
+      ],
+      "vehiculos_origen_m": [
+        80,
+        15
+      ],
+      "nota": "Patio rectangular junto a la fachada oriental, con 65 m de fondo libre y acceso directo propuesto desde el frente; se libera la punta estrecha de camiones. Crecimiento trasero y lateral de 1200 m², sin optimización máxima. La quinta parcela añade una pieza occidental de 2730 m²; agrupación y adquisición pendientes."
+    }
+  ],
+  "referencia_maniobra_semirremolque": {
+    "fuente": "INSHT, NTP 1076, Muelles de carga y descarga: seguridad (2016)",
+    "url": "https://www.insst.es/documentacion/colecciones-tecnicas/ntp-notas-tecnicas-de-prevencion/31-serie-ntp-numeros-1066-a-1101-ano-2016/ntp-1.076-muelles-de-carga-y-descarga-seguridad",
+    "fondo_m": 32,
+    "alcance": "Recomendación de buena práctica delante del muelle para semirremolques. No valida barridos ni vehículos de 25,25 o 32 m; tampoco acredita acceso exterior, muelles o maniobra simultánea."
+  }
+}

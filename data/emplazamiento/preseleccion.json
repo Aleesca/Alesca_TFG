@@ -1,0 +1,81 @@
+{
+  "alcance": "Preselección documental para desarrollar cuatro encajes conceptuales; no es admisibilidad industrial ni clasificación multicriterio.",
+  "regla": "Cuatro emplazamientos de comparación, con tres parcelas individuales. Magaz estudia por separado configuraciones de cuatro y cinco lotes; precio y encaje se recalculan para cada configuración sin presumir agrupación autorizada.",
+  "inventario": "data/emplazamiento/identificacion-inmuebles.json",
+  "finalistas": [
+    "ESP-CYL-01",
+    "ESP-ARA-01",
+    "ESP-ARA-03",
+    "ESP-GAL-03"
+  ],
+  "casos": [
+    {
+      "espacio_id": "ESP-CYL-01",
+      "tipo": "agrupacion_de_estudio",
+      "desarrollar_en_memoria": true,
+      "motivo": "Contorno catastral conjunto reproducible y parámetros publicados; caso puntual de agrupación, condicionado al régimen conjunto.",
+      "fuentes": [
+        "data/emplazamiento/encaje-magaz.json",
+        "data/emplazamiento/fuentes/magaz-ficha-icecyl.pdf",
+        "data/emplazamiento/configuraciones-magaz.json"
+      ],
+      "configuracion_principal": "M2-09-12",
+      "variante_de_estudio": "M2-08-12"
+    },
+    {
+      "espacio_id": "ESP-ARA-01",
+      "tipo": "parcela_individual",
+      "desarrollar_en_memoria": true,
+      "motivo": "Ficha oficial individual con perímetro acotado y parámetros propios, suficiente para un concepto local sin usar la unidad catastral mayor. Oferta actual y precio de lote pendientes.",
+      "fuentes": [
+        "data/emplazamiento/fuentes/platea-li17.pdf"
+      ]
+    },
+    {
+      "espacio_id": "ESP-ARA-03",
+      "tipo": "parcela_individual",
+      "desarrollar_en_memoria": true,
+      "motivo": "Identidad, GML y ficha atribuibles al lote; permite contrastar la geometría triangular y el acceso. Precio de lote pendiente.",
+      "fuentes": [
+        "data/emplazamiento/geometria/plaza-ali30.gml"
+      ]
+    },
+    {
+      "espacio_id": "ESP-GAL-03",
+      "tipo": "parcela_individual",
+      "desarrollar_en_memoria": true,
+      "motivo": "Identidad catastral, oferta y ordenanza propias; contorno reproducible. La reserva de agua y maniobras sigue siendo preliminar.",
+      "fuentes": [
+        "data/emplazamiento/geometria/reigosa-p08.gml"
+      ]
+    },
+    {
+      "espacio_id": "ESP-CYL-03",
+      "tipo": "agrupacion_propuesta",
+      "desarrollar_en_memoria": false,
+      "motivo": "Se conserva en el inventario interno. No se amplía una solución de agrupación para completar los cuatro casos. La oferta ICECYL y el estado del visor municipal difieren; no se declara incompatibilidad.",
+      "fuentes": [
+        "data/emplazamiento/fuentes/ircio-precios.pdf"
+      ]
+    },
+    {
+      "espacio_id": "ESP-GAL-04",
+      "tipo": "agrupacion_propuesta",
+      "desarrollar_en_memoria": false,
+      "motivo": "Se conserva como exploración interna. Cruce de nomenclatura de los tres lotes y perímetro conjunto pendientes; no se amplía la investigación de agrupación para completar finalistas.",
+      "fuentes": [
+        "data/emplazamiento/fuentes/sionlla-parcelario.pdf"
+      ]
+    },
+    {
+      "espacio_id": "ESP-GAL-05",
+      "tipo": "parcela_individual",
+      "desarrollar_en_memoria": false,
+      "motivo": "Oferta individual localizada y plano sin cotas; ocupación máxima vinculada a un plano de retranqueos no contrastado. Para limitar el desarrollo a cuatro casos se priorizan contornos métricos trazables; no se declara incompatible ni peor por su superficie.",
+      "fuentes": [
+        "data/emplazamiento/fuentes/viveiro-ordenanzas.pdf"
+      ]
+    }
+  ],
+  "paso_siguiente": "Contrastar el programa inicial y el crecimiento, mantener elección reabierta y evitar confundir superficie de las piezas dibujadas con capacidad industrial o crecimiento máximo."
+}

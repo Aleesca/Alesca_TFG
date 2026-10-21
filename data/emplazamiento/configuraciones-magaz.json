@@ -1,0 +1,119 @@
+{
+  "alcance": "Tres, cuatro y cinco lotes de Magaz. Identidades de configuración distintas; no acreditan compra conjunta ni agrupación urbanística.",
+  "fuente_tarifa": "data/emplazamiento/fuentes/magaz-precios.pdf",
+  "fuente_ficha": "data/emplazamiento/fuentes/magaz-ficha-icecyl.pdf",
+  "fuente_entorno": "data/emplazamiento/geometria/magaz-entorno.gml",
+  "precision": "Importes publicados por fila, no producto de unitario redondeado por superficie. Bases comercial/catastral separadas.",
+  "eje_x_utm": [
+    [
+      379585.26,
+      4649028.82
+    ],
+    [
+      379621.21,
+      4649046.35
+    ]
+  ],
+  "parcelas": [
+    {
+      "parcela": "M2-08",
+      "superficie_m2": 4096.8,
+      "unitario_eur_m2": 17.33,
+      "importe_eur": 70989.35,
+      "superficie_catastral_m2": 4097,
+      "rc": "9590308UM7499S",
+      "gml": "data/emplazamiento/geometria/magaz-9590308.gml"
+    },
+    {
+      "parcela": "M2-09",
+      "superficie_m2": 5981.15,
+      "unitario_eur_m2": 17.33,
+      "importe_eur": 103641.37,
+      "superficie_catastral_m2": 5981,
+      "rc": "9590309UM7499S",
+      "gml": "data/emplazamiento/geometria/magaz-9590309.gml"
+    },
+    {
+      "parcela": "M2-10",
+      "superficie_m2": 5198.4,
+      "unitario_eur_m2": 17.33,
+      "importe_eur": 90077.88,
+      "superficie_catastral_m2": 5198,
+      "rc": "9590310UM7499S",
+      "gml": "data/emplazamiento/geometria/magaz-9590310.gml"
+    },
+    {
+      "parcela": "M2-11",
+      "superficie_m2": 4847.33,
+      "unitario_eur_m2": 17.33,
+      "importe_eur": 83994.53,
+      "superficie_catastral_m2": 4848,
+      "rc": "9590311UM7499S",
+      "gml": "data/emplazamiento/geometria/magaz-9590311.gml"
+    },
+    {
+      "parcela": "M2-12",
+      "superficie_m2": 7539.71,
+      "unitario_eur_m2": 18.24,
+      "importe_eur": 137524.31,
+      "superficie_catastral_m2": 7538,
+      "rc": "9590312UM7499S",
+      "gml": "data/emplazamiento/geometria/magaz-m212.gml"
+    }
+  ],
+  "configuraciones": [
+    {
+      "configuracion_id": "M2-10-12",
+      "parcelas": [
+        "M2-10",
+        "M2-11",
+        "M2-12"
+      ],
+      "superficie_catastral_m2": 17584,
+      "superficie_comercial_m2": 17585.44,
+      "importe_base_sin_iva_eur": 311596.72,
+      "precio_medio_derivado_eur_m2": 17.719017550883002,
+      "estado": "base_anterior_compacta"
+    },
+    {
+      "configuracion_id": "M2-09-12",
+      "parcelas": [
+        "M2-09",
+        "M2-10",
+        "M2-11",
+        "M2-12"
+      ],
+      "superficie_catastral_m2": 23565,
+      "superficie_comercial_m2": 23566.59,
+      "importe_base_sin_iva_eur": 415238.09,
+      "precio_medio_derivado_eur_m2": 17.61977825387551,
+      "estado": "configuracion_de_estudio_sin_agrupacion_autorizada"
+    },
+    {
+      "configuracion_id": "M2-08-12",
+      "parcelas": [
+        "M2-08",
+        "M2-09",
+        "M2-10",
+        "M2-11",
+        "M2-12"
+      ],
+      "superficie_catastral_m2": 27662,
+      "superficie_comercial_m2": 27663.39,
+      "importe_base_sin_iva_eur": 486227.44,
+      "precio_medio_derivado_eur_m2": 17.576567441662068,
+      "estado": "configuracion_de_estudio_sin_agrupacion_autorizada"
+    }
+  ],
+  "procedencia_gml": {
+    "organismo": "Dirección General del Catastro",
+    "servicio": "INSPIRE WFS Cadastral Parcels",
+    "consulta": "2026-10-21",
+    "crs": "EPSG:25830",
+    "individuales_agregados": {
+      "9590308UM7499S": "https://ovc.catastro.meh.es/INSPIRE/wfsCP.aspx?service=wfs&version=2.0.0&request=GetFeature&STOREDQUERY_ID=GetParcel&REFCAT=9590308UM7499S&SRSNAME=urn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A25830",
+      "9590309UM7499S": "https://ovc.catastro.meh.es/INSPIRE/wfsCP.aspx?service=wfs&version=2.0.0&request=GetFeature&STOREDQUERY_ID=GetParcel&REFCAT=9590309UM7499S&SRSNAME=urn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A25830"
+    },
+    "entorno": "https://ovc.catastro.meh.es/INSPIRE/wfsCP.aspx?SERVICE=WFS&REQUEST=GetFeature&VERSION=2.0.0&TYPENAMES=cp%3ACadastralParcel&BBOX=379400%2C4648950%2C379750%2C4649250%2CEPSG%3A25830&SRSNAME=urn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A25830"
+  }
+}
