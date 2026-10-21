@@ -18,6 +18,11 @@
 \usepackage[spanish,provide=*]{babel}
 \addto\captionsspanish{\renewcommand{\tablename}{Tabla}}
 \usepackage{graphicx}
+% Dimensiones comunes de las vistas catastrales y satelitales (proporción 6:5).
+% Los recortes de cada captura conservan esa proporción antes de escalar.
+\newcommand{\VistaEmplazamiento}[2][]{%
+  \includegraphics[#1,width=72mm,height=60mm,keepaspectratio]{#2}%
+}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,calc,patterns,positioning,shapes.geometric}
 \usepackage{placeins} % Mantiene cada figura dentro de su apartado explicativo.

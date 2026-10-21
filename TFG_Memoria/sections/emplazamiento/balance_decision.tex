@@ -1,107 +1,94 @@
-% Este archivo define dos bloques. 03_emplazamiento.tex imprime la matriz antes de alternativas.tex y la conclusión después. La matriz no se duplica.
+% Datos: balance-criterios.json, sensibilidad-pesos-directos.json y encajes-finalistas.json.
+% Juicio académico explícito: data/emplazamiento/seleccion.json.
 \newcommand{\MatrizComparativaEmplazamiento}{%
-  \subsubsection{Matriz comparativa de los quince criterios}
+  \subsubsection{Comparación multicriterio}
   \label{subsubsec:matriz-emplazamiento}
-  La \tabref{tab:matriz-criterios-emplazamiento} recoge las notas, los intervalos y las aportaciones ponderadas del escenario de referencia y de sus sensibilidades documentadas. Las notas se expresan de 0 a 100 y cada columna de puntos contiene el producto de la nota por el peso, presentado en porcentaje, de acuerdo con la agregación aditiva descrita en el método. Como los extremos globales se calculan con precisión completa y se muestran con dos decimales, pueden diferir en alguna centésima de la suma de las contribuciones redondeadas que aparecen en la tabla.
 
-  Los intervalos representan los márgenes que admiten la evidencia y las rúbricas, y no deben interpretarse como intervalos de confianza. Así, un criterio sin evaluación conserva $[0, 100]$, lo que no equivale a una nota nula sino a una comprobación pendiente. Mientras que la tabla ordena las alternativas por su suma ponderada, la admisibilidad física de la configuración elegida se resuelve aparte en el balance final, de modo que una puntuación alta no compense un incumplimiento geométrico. Las columnas identifican Magaz A.2 con la agrupación de M2-10, M2-11 y M2-12, Ircio con la parcela 14.14, PLATEA con el lote LI-1.7, PLAZA con la parcela ALI-30, PLISAN con el lote LE-3.6 y A Reigosa con la parcela P-08, cuyas delimitaciones catastrales y fichas técnicas se desarrollan en el análisis individual.
-  \par\smallskip
-  \clearpage
-  \begin{landscape}
-  \begingroup
-  \singlespacing
-  \fontsize{9}{10.5}\selectfont
-  \setlength{\tabcolsep}{0.9pt}
-  \renewcommand{\arraystretch}{1.1}
-  \captionsetup{hypcap=false}
-  \centering
-  \captionof{table}[Matriz multicriterio de emplazamientos]{Matriz de quince criterios y seis alternativas. Las fuentes de cada nota se citan en la descripción de los criterios. Fuente: Elaboración propia.}
-  \label{tab:calificaciones-emplazamiento}
-  \label{tab:matriz-criterios-emplazamiento}
-  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\centering\arraybackslash}p{1.03cm}*{6}{>{\centering\arraybackslash}p{1.72cm}>{\centering\arraybackslash}p{1.48cm}}@{}}
-    \hline
-    \textbf{Criterio} & \textbf{Peso \%} & \multicolumn{2}{c}{\textbf{Magaz A.2}} & \multicolumn{2}{c}{\textbf{Ircio 14.14}} & \multicolumn{2}{c}{\textbf{PLATEA LI-1.7}} & \multicolumn{2}{c}{\textbf{PLAZA ALI-30}} & \multicolumn{2}{c}{\textbf{PLISAN LE-3.6}} & \multicolumn{2}{c}{\textbf{Reigosa P-08}} \\
-    & & \multicolumn{2}{c}{ESP-CYL-01} & \multicolumn{2}{c}{ESP-CYL-02} & \multicolumn{2}{c}{ESP-ARA-01} & \multicolumn{2}{c}{ESP-ARA-03} & \multicolumn{2}{c}{ESP-GAL-01} & \multicolumn{2}{c}{ESP-GAL-03} \\
-    \cline{3-14}
-    & & Nota & Puntos & Nota & Puntos & Nota & Puntos & Nota & Puntos & Nota & Puntos & Nota & Puntos \\
-    \hline
-    Demanda local & 9.709 & 25 & 2.43 & 0 & 0.00 & 0 & 0.00 & 0 & 0.00 & 0 & 0.00 & 0 & 0.00 \\
-    Precio Suelo & 7.767 & 100 & 7.77 & 75 & 5.83 & 75 & 5.83 & 50 & 3.88 & 50 & 3.88 & 50 & 3.88 \\
-    Acceso a distribuidores & 8.738 & 80--100 & 6.99--8.74 & 80--100 & 6.99--8.74 & 100 & 8.74 & 100 & 8.74 & 100 & 8.74 & 100 & 8.74 \\
-    Restricciones medioambientales & 1.942 & 0--100 & 0.00--1.94 & 0--100 & 0.00--1.94 & 0--100 & 0.00--1.94 & 0--100 & 0.00--1.94 & 0--100 & 0.00--1.94 & 0--100 & 0.00--1.94 \\
-    Integración Logística & 8.738 & 62.5--87.5 & 5.46--7.65 & 53.125--59.375 & 4.64--5.19 & 15.625--21.875 & 1.37--1.91 & 31.25--43.75 & 2.73--3.82 & 31.25--43.75 & 2.73--3.82 & 31.25--43.75 & 2.73--3.82 \\
-    Carga impositiva & 9.709 & 75 & 7.28 & 0--50 & 0.00--4.85 & 75 & 7.28 & 75 & 7.28 & 75 & 7.28 & 75 & 7.28 \\
-    Competencia & 6.796 & 100 & 6.80 & 75--100 & 5.10--6.80 & 25--100 & 1.70--6.80 & 100 & 6.80 & 100 & 6.80 & 100 & 6.80 \\
-    Meteorología & 1.942 & 25 & 0.49 & 50 & 0.97 & 25 & 0.49 & 25 & 0.49 & 75 & 1.46 & 75 & 1.46 \\
-    Coste de acceso de agua & 5.825 & 100 & 5.83 & 50 & 2.91 & 100 & 5.83 & 75 & 4.37 & 75 & 4.37 & 75--100 & 4.37--5.83 \\
-    Gestión de residuos & 4.854 & 100 & 4.85 & 100 & 4.85 & 25--100 & 1.21--4.85 & 100 & 4.85 & 100 & 4.85 & 100 & 4.85 \\
-    Coste de mano de obra & 6.796 & 75 & 5.10 & 50 & 3.40 & 75 & 5.10 & 75 & 5.10 & 50 & 3.40 & 50 & 3.40 \\
-    Acceso a mano de obra cualificada & 7.767 & 100 & 7.77 & 100 & 7.77 & 100 & 7.77 & 100 & 7.77 & 100 & 7.77 & 100 & 7.77 \\
-    Acceso a subvenciones & 7.767 & 100 & 7.77 & 100 & 7.77 & 100 & 7.77 & 75 & 5.83 & 100 & 7.77 & 100 & 7.77 \\
-    Seguridad & 5.825 & 0--100 & 0.00--5.83 & 0--100 & 0.00--5.83 & 25--100 & 1.46--5.83 & 25--100 & 1.46--5.83 & 0--100 & 0.00--5.83 & 0--100 & 0.00--5.83 \\
-    Acceso a instalaciones & 5.825 & 100 & 5.83 & 100 & 5.83 & 75--100 & 4.37--5.83 & 100 & 5.83 & 50--100 & 2.91--5.83 & 100 & 5.83 \\
-    \hline
-    \textbf{Total, puntos} & \textbf{100.000} & \multicolumn{2}{c}{\textbf{74.34--86.04}} & \multicolumn{2}{c}{\textbf{56.05--72.66}} & \multicolumn{2}{c}{\textbf{58.89--75.94}} & \multicolumn{2}{c}{\textbf{65.11--72.51}} & \multicolumn{2}{c}{\textbf{61.95--73.73}} & \multicolumn{2}{c}{\textbf{64.87--75.18}} \\
-    \textbf{Orden} & --- & \multicolumn{2}{c}{\textbf{elegida}} & \multicolumn{2}{c}{sin resolver} & \multicolumn{2}{c}{sin resolver} & \multicolumn{2}{c}{sin resolver} & \multicolumn{2}{c}{sin resolver} & \multicolumn{2}{c}{sin resolver} \\
-    \hline
-  \end{tabular}
-  \endgroup
-  \end{landscape}
-  \clearpage
-}
-
-\newcommand{\DecisionEmplazamiento}{%
-  \subsubsection{Balance global y alcance de la decisión}
-  \label{subsubsec:decision-emplazamiento}
-
-  La agrupación A.2 de Magaz de Pisuerga obtiene en la \tabref{tab:calificaciones-emplazamiento} una puntuación global de $[74.3442, 86.0433]$ puntos, la mayor cota inferior y la mayor cota superior del conjunto. Sin embargo, su intervalo se solapa con los de PLATEA y A Reigosa, por lo que la comparación no demuestra que Magaz supere a todas las alternativas para cualquier combinación de las notas desconocidas.
-
-  \paragraph{Interpretación de las diferencias}
-
-  La ventaja de Magaz no procede de un único factor, sino de tres criterios de peso elevado en los que se separa del resto. En demanda local, que pesa el 9.709\,\%, es la única alternativa con una planta de motores dentro de 90 min (HORSE en Valladolid a 47.20 min \cite{horseValladolidMotores2024}), lo que le aporta 2.43 puntos frente a cero en las demás. En precio del suelo, con un peso del 7.767\,\%, sus 18.24 EUR/m\textsuperscript{2} reciben la nota máxima y le dan 1.94 puntos de ventaja sobre Ircio y PLATEA y 3.88 sobre PLAZA, PLISAN y A Reigosa. Por último, en integración logística, con un peso del 8.738\,\%, la cercanía al destino de Valladolid (55.53 km) le otorga $[5.46, 7.65]$ puntos, frente a $[4.64, 5.19]$ en Ircio, $[2.73, 3.82]$ en PLAZA, PLISAN y A Reigosa y $[1.37, 1.91]$ en PLATEA.
-
-  Estos tres criterios se apoyan, además, en un resultado favorable en el resto de costes y servicios. Magaz tiene la menor carga impositiva del estudio, $[5690.00, 5750.00]$ EUR/año, una retribución de convenio de 22804.04 EUR/año, que supera en 1.70 puntos ponderados a Ircio, PLISAN y A Reigosa, y un coste de agua de 0.6929 EUR/m\textsuperscript{3}, con la nota máxima. Asimismo, cubre las cuatro familias de competencia y de gestión de residuos y obtiene el máximo en subvenciones e instalaciones. Varias de estas condiciones se comparten con otros emplazamientos y, en particular, la cualificación recibe la misma nota en las seis alternativas, de modo que no explica las diferencias entre ellas.
-
-  En sentido contrario, la única desventaja demostrada de Magaz es la meteorología, en la que sus 38.13 días adversos al año le dan 0.49 puntos, frente a 0.97 en Ircio y 1.46 en las dos alternativas gallegas. La amplitud de 11.70 puntos de su intervalo procede, en cambio, de comprobaciones pendientes y no de desventajas efectivas, ya que la seguridad conserva $[0, 100]$ al no constar como finalizada la renovación del alumbrado, el criterio ambiental mantiene también $[0, 100]$, la quinta categoría de distribuidores sigue abierta y la integración logística incorpora la sensibilidad de los pesos internos.
-
-  Al comparar los seis intervalos, Ircio presenta $[56.0492, 72.6634]$ puntos, PLATEA $[58.8893, 75.9399]$, PLAZA $[65.1086, 72.5116]$, PLISAN $[61.9536, 73.7254]$ y A Reigosa $[64.8661, 75.1816]$. La cota inferior de Magaz supera, por tanto, las cotas superiores de Ircio, PLAZA y PLISAN, y solo se solapa con PLATEA, en 1.60 puntos, y con A Reigosa, en 0.84 puntos. Por otra parte, el solapamiento entre las cinco alternativas restantes impide establecer un orden completo entre ellas mediante puntos medios o diferencias de redondeo.
-
-  \paragraph{Contraste con la aptitud física}
-
-  Para comprobar el encaje de la planta se adopta la agrupación A.2 de las parcelas M2-10, M2-11 y M2-12, con una superficie catastral total de 17584 m\textsuperscript{2}~\cite{catastroVisor2026}. La agrupación permite estudiar el programa sobre un ámbito más amplio que la parcela M2-12 individual, de 7538 m\textsuperscript{2}, manteniendo separadas la preferencia obtenida con las puntuaciones y la comprobación de las condiciones físicas y legales que no admiten compensación.
-
-  La nave íntegramente rectangular resulta incompatible con el programa mínimo y los retranqueos de estudio, porque su cota superior de 6799.95 m\textsuperscript{2}, válida para cualquier giro del rectángulo dentro de la envolvente, queda por debajo de los 7451.06 m\textsuperscript{2} necesarios. El techo edificable de la parcela, de 13363.84 m\textsuperscript{2}, no resuelve esa diferencia, ya que no determina la forma de la superficie implantable.
-
-  En cambio, la variante escalonada de 7850 m\textsuperscript{2} aloja el almacén de referencia de 4811.06 m\textsuperscript{2} y deja 3038.94 m\textsuperscript{2} cubiertos adicionales, dentro del intervalo de 2640 a 4290 m\textsuperscript{2} del programa común. Su encaje se acepta bajo las hipótesis de estudio, y el plano, las cotas de implantación y la organización exterior se exponen en la \figref{fig:encaje-magaz}.
-
-  \paragraph{Decisión alcanzada y condiciones de cierre}
-
-  Se elige como emplazamiento del estudio Magaz de Pisuerga, variante escalonada de la agrupación A.2 (M2-10, M2-11 y M2-12), con $[74.34, 86.04]$ puntos. Para comprobar el encaje, las parcelas se consideran un terreno continuo, sin franjas libres junto a sus divisorias interiores, y en el perímetro exterior se aplican retranqueos de 10 m a los viales y 5 m al vecino occidental, conforme a las prescripciones de ICECYL para industria grande~\cite{magazFichaIcecyl}. La elección queda cerrada para este programa y estas hipótesis, y el posterior dimensionado de recursos, inventarios y personal permitirá contrastar las reservas espaciales.
-
-  La elección no acredita la concesión de una licencia, la contratación de acometidas ni un proyecto constructivo. El intervalo ambiental de 0 a 100, con su peso de 1.942\,\%, se conserva en la matriz sin bloquear la elección, y la nota de seguridad del parque permanece también en la suma. Por su parte, Ircio 14.14, con 6000 m\textsuperscript{2}, y PLISAN LE-3.6, con un techo edificable de 6120.45 m\textsuperscript{2}, son incompatibles con el programa como lotes individuales y no se sustituyen por agrupaciones nuevas.
-
-  El emplazamiento elegido se resalta en la \tabref{tab:resumen-calificaciones-emplazamiento} junto con los intervalos de calificación de las otras alternativas, que se mantienen para mostrar la incertidumbre de las notas y el solapamiento entre las otras cinco parcelas.
+  La \tabref{tab:notas-finalistas} reúne las notas de las tres finalistas bajo los quince criterios y pesos comunes. Las magnitudes territoriales y las rúbricas se interpretan con los límites descritos en los apartados anteriores: las redes publicadas no acreditan su capacidad para la planta y las ayudas representan acceso potencial, sin concesión garantizada. Las condiciones A-01 a A-07 no resueltas acompañan esta comparación académica y la elección aún abierta; no se convierten en cumplimientos por asignar una nota.
 
   \begin{table}[htbp]
-    \centering
-    \small
-    \caption[Calificaciones consolidadas de emplazamiento]{Resumen de calificaciones consolidadas de las seis alternativas. Fuente: Elaboración propia.}
-    \label{tab:resumen-calificaciones-emplazamiento}
-    \begin{tabularx}{0.85\linewidth}{@{}X>{\centering\arraybackslash}p{4cm}@{}}
+    \centering\small
+    \caption[Notas de las tres finalistas]{Notas sobre 100 e intervalos de posibilidades con los quince pesos originales. Fuente: Elaboración propia.}
+    \label{tab:notas-finalistas}
+    \begin{tabularx}{\linewidth}{Xrrrr}
       \toprule
-      Alternativa & Calificación consolidada, puntos \\
+      Criterio & Peso, \% & Magaz & PLAZA & Reigosa \\
       \midrule
-      \textbf{Magaz de Pisuerga, A.2} & \textbf{74.34--86.04} \\
-      Ircio, 14.14 & 56.05--72.66 \\
-      PLATEA, LI-1.7 & 58.89--75.94 \\
-      PLAZA, ALI-30 & 65.11--72.51 \\
-      PLISAN, LE-3.6 & 61.95--73.73 \\
-      A Reigosa, P-08 & 64.87--75.18 \\
+      Demanda local & 9.709 & 25 & 0 & 0 \\
+      Precio del suelo & 7.767 & 100 & [0,100] & 50 \\
+      Acceso a distribuidores & 8.738 & [80,100] & 100 & 100 \\
+      Restricciones ambientales & 1.942 & [0,100] & [0,100] & [0,100] \\
+      Integración logística BASE & 8.738 & 75 & 37.5 & 37.5 \\
+      Carga impositiva & 9.709 & 75 & 75 & 75 \\
+      Competencia & 6.796 & 100 & 100 & 100 \\
+      Meteorología & 1.942 & 25 & 25 & 75 \\
+      Coste de acceso de agua & 5.825 & 100 & 75 & [75,100] \\
+      Gestión de residuos & 4.854 & 100 & 100 & 100 \\
+      Coste de mano de obra & 6.796 & 75 & 75 & 50 \\
+      Mano de obra cualificada & 7.767 & 100 & 100 & 100 \\
+      Acceso a subvenciones & 7.767 & 100 & 75 & 100 \\
+      Seguridad & 5.825 & [0,100] & [25,100] & [0,100] \\
+      Acceso a instalaciones & 5.825 & 100 & 100 & 100 \\
       \bottomrule
     \end{tabularx}
   \end{table}
+  \FloatBarrier
 
-  % Autoridad para puntuaciones: results/emplazamiento/balance-criterios.json, estado balance_por_intervalos_con_eleccion_aceptada; emplazamiento_elegido=ESP-CYL-01, variante escalonada de Magaz A.2, aceptada el 2026-10-18.
-  % Autoridad más reciente para encaje: docs/encaje-magaz.md; results/emplazamiento/encaje-magaz.json; data/emplazamiento/fuentes-encaje-magaz.json.
+  El precio de PLAZA ALI-30 permanece en [0,100] porque la media de polígono disponible no es una oferta de ese lote. Las restricciones ambientales y las medidas de seguridad desconocidas conservan igualmente sus intervalos. No se imputa una nota media ni se redistribuyen sus pesos entre los criterios conocidos. La logística BASE utiliza el reparto de referencia 0.25, 0.25 y 0.50 para los dos orígenes y el destino, respectivamente; sus variantes se analizan por separado.
+
+  Las notas territoriales se conservan con su alcance de referencia; no acreditan acceso ni capacidad de acometida en las parcelas añadidas de Magaz. El precio conjunto de las cinco parcelas mantiene 100 puntos según la rúbrica. La suma ponderada produce los intervalos de la \tabref{tab:balance-finalistas}. En BASE, la cota inferior de Magaz supera la superior de A Reigosa, pero su intervalo se solapa con el de PLAZA. Por tanto, las notas no generan una clasificación completa ni identifican un ganador inequívoco frente a toda información aún desconocida. La decisión requiere interpretar también el encaje, el desembolso y las condiciones de cada candidatura.
+
+  \begin{table}[htbp]
+    \centering\small
+    \caption[Balance ponderado de las tres finalistas]{Intervalos globales BASE sobre 100, sin imputar puntos medios y con extremos redondeados a dos decimales. Fuente: Elaboración propia.}
+    \label{tab:balance-finalistas}
+    \begin{tabularx}{\linewidth}{Xr}
+      \toprule
+      Candidatura & Intervalo global \\
+      \midrule
+      Magaz, M2-08 a M2-12 & [75.44,84.95] \\
+      PLAZA ALI-30 & [61.77,75.85] \\
+      A Reigosa P-08 & [65.41,74.64] \\
+      \bottomrule
+    \end{tabularx}
+  \end{table}
+  \FloatBarrier
+}
+
+\newcommand{\DecisionEmplazamiento}{%
+  \subsubsection{Balance y elección reabierta}
+  \label{subsubsec:decision-emplazamiento}
+
+  La elección del emplazamiento permanece abierta, sin ubicación definitiva para el TFG. Se comparan Magaz, PLAZA ALI-30 y A Reigosa P-08. Magaz reúne las cinco parcelas M2-08 a M2-12, mientras que las otras dos candidaturas son parcelas individuales. Las tres se estudian bajo el mismo programa, sin convertir una mayor extensión en ventaja automática ni presuponer una compra o agrupación autorizada.
+
+  La comparación espacial cubre primero el escenario holgado de 9101.06 m\textsuperscript{2} del programa inicial, todavía condicionado por sus hipótesis. Magaz reserva una nave de 9350 m\textsuperscript{2}; las demás propuestas utilizan 9200 o 9350 m\textsuperscript{2} según su geometría. Los 1650 m\textsuperscript{2} entre los extremos del programa corresponden a incertidumbre inicial, no a crecimiento. Solo después se ensayan superficies adicionales de 1000, 2000 y 4000 m\textsuperscript{2}, sin adoptar un porcentaje universal ni una ampliación obligatoria. El área libre de una parcela no sustituye la comprobación de piezas conectadas, accesos, patios y límites urbanísticos supuestos.
+
+  En Magaz, las tres piezas adicionales suman 3930 m\textsuperscript{2} de crecimiento ilustrado y la superficie cubierta futura alcanzaría 13280 m\textsuperscript{2}. Estas piezas mantienen el patio rectangular junto a la nave, fuera de la punta estrecha. La implantación inicial conserva 248.94 m\textsuperscript{2} sobre el extremo holgado por su geometría; esa diferencia no vuelve a contarse como crecimiento. La superficie adicional supera los ensayos de 1000 y 2000 m\textsuperscript{2}, pero no alcanza el de 4000 m\textsuperscript{2}. Esta lectura expresa superficie en los polígonos comprobados, sin demostrar una extensión funcional de cada tamaño ni un máximo de ampliación.
+
+  La logística BASE mantiene 75 puntos de referencia para Magaz, frente a 37.5 de PLAZA y A Reigosa. La proximidad al destino de Valladolid y las capacidades industriales del entorno son argumentos territoriales favorables; no acreditan el acceso de los conjuntos articulados a la parcela ni contratos comerciales. El cambio de perímetro requiere revisar la atribución de rutas y parámetros de parcela antes de interpretar esas notas como prestaciones de la nueva implantación.
+
+  La \tabref{tab:adquisicion-candidaturas} compara el desembolso de las tres candidaturas. La oferta de las cinco parcelas de Magaz suma 486227.44 EUR sin IVA sobre 27663.39 m\textsuperscript{2} comerciales y 27662 m\textsuperscript{2} catastrales~\cite{magaz2026precios}. El precio medio se calcula dividiendo la suma de importes directos por la cabida comercial conjunta; la tarifa publicada redondeada de 17.33 EUR/m\textsuperscript{2} no se utiliza para reconstruir los importes de los lotes.
+
+  \begin{table}[htbp]
+    \centering\small
+    \caption[Desembolso de adquisición de las candidaturas]{Ofertas base sin IVA, obras ni bonificaciones condicionadas. El precio medio de Magaz se deriva del importe y la superficie comercial conjuntos, redondeado a dos decimales. Fuente: Elaboración propia.}
+    \label{tab:adquisicion-candidaturas}
+    \begin{tabularx}{\linewidth}{Xrr}
+      \toprule
+      Candidatura & EUR/m\textsuperscript{2} & Importe base, EUR \\
+      \midrule
+      Magaz, M2-08 a M2-12 & 17.58 (media) & 486227.44 \\
+      PLAZA, ALI-30 & Pendiente & Pendiente \\
+      A Reigosa, P-08 & 95.00 & 2045276.88 \\
+      \bottomrule
+    \end{tabularx}
+  \end{table}
+  \FloatBarrier
+
+  La oferta de A Reigosa~\cite{xesturReigosaDisponibles} permite contrastar un desembolso conocido y una parcela individual, con mejor nota meteorológica. PLAZA combina configuración individual y entorno industrial favorable; la falta de un precio aplicable a ALI-30 impide afirmar que Magaz resulte más barato que ese lote. El desembolso y la reserva de crecimiento del conjunto de Magaz deberán valorarse junto a las alternativas individuales antes de elegir el emplazamiento.
+
+  La sensibilidad comprende 60 variaciones individuales de pesos, de $\pm10\,\%$ y $\pm20\,\%$, y seis casos logísticos al combinar Valladolid o Steyr con pesos del destino de 0.25, 0.50 y 0.75. Al considerar las tres candidaturas, cinco de las 60 variaciones de pesos y uno de los seis casos logísticos sitúan la cota inferior de Magaz por encima de las cotas superiores de las demás. En BASE, los intervalos de Magaz y PLAZA siguen solapándose. Con destino Steyr y reparto de referencia, Magaz y A Reigosa igualan su nota logística en 25 puntos; la ventaja de expedición de BASE no se extrapola a cualquier mercado. La sensibilidad no cierra la elección por algoritmo.
+
+  El balance debe completarse contrastando el conjunto de cinco parcelas de Magaz y las dos parcelas individuales con las reservas iniciales y de crecimiento separadas. Permanecen pendientes la definición funcional, el régimen conjunto de las parcelas, la aplicabilidad del planeamiento, las capacidades de suministro y gestión de efluentes, los barridos e itinerarios y los recorridos de emergencia. Ni las notas favorables ni la contención de un polígono acreditan admisibilidad integral. La decisión definitiva se formulará tras interpretar esos resultados y límites bajo el mismo programa.
   \FloatBarrier
 }
