@@ -66,27 +66,15 @@
       "cribado_area_bruta": [
         {
           "id": "ESP-CYL-01",
-          "parcela_catastral_m2": 7538,
-          "almacen_mayor_que_parcela": true,
-          "diferencia_parcela_menos_almacen_m2": -3536.44
-        },
-        {
-          "id": "ESP-CYL-02",
-          "parcela_catastral_m2": 6000,
-          "almacen_mayor_que_parcela": true,
-          "diferencia_parcela_menos_almacen_m2": -5074.44
+          "parcela_catastral_m2": 17584,
+          "almacen_mayor_que_parcela": false,
+          "diferencia_parcela_menos_almacen_m2": 6509.56
         },
         {
           "id": "ESP-ARA-03",
           "parcela_catastral_m2": 33773,
           "almacen_mayor_que_parcela": false,
           "diferencia_parcela_menos_almacen_m2": 22698.56
-        },
-        {
-          "id": "ESP-GAL-01",
-          "parcela_catastral_m2": 8744,
-          "almacen_mayor_que_parcela": true,
-          "diferencia_parcela_menos_almacen_m2": -2330.44
         },
         {
           "id": "ESP-GAL-03",
@@ -116,27 +104,15 @@
       "cribado_area_bruta": [
         {
           "id": "ESP-CYL-01",
-          "parcela_catastral_m2": 7538,
-          "almacen_mayor_que_parcela": true,
-          "diferencia_parcela_menos_almacen_m2": -4319.56
-        },
-        {
-          "id": "ESP-CYL-02",
-          "parcela_catastral_m2": 6000,
-          "almacen_mayor_que_parcela": true,
-          "diferencia_parcela_menos_almacen_m2": -5857.56
+          "parcela_catastral_m2": 17584,
+          "almacen_mayor_que_parcela": false,
+          "diferencia_parcela_menos_almacen_m2": 5726.44
         },
         {
           "id": "ESP-ARA-03",
           "parcela_catastral_m2": 33773,
           "almacen_mayor_que_parcela": false,
           "diferencia_parcela_menos_almacen_m2": 21915.44
-        },
-        {
-          "id": "ESP-GAL-01",
-          "parcela_catastral_m2": 8744,
-          "almacen_mayor_que_parcela": true,
-          "diferencia_parcela_menos_almacen_m2": -3113.56
         },
         {
           "id": "ESP-GAL-03",
@@ -166,27 +142,15 @@
       "cribado_area_bruta": [
         {
           "id": "ESP-CYL-01",
-          "parcela_catastral_m2": 7538,
+          "parcela_catastral_m2": 17584,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 1796.0
-        },
-        {
-          "id": "ESP-CYL-02",
-          "parcela_catastral_m2": 6000,
-          "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 258.0
+          "diferencia_parcela_menos_almacen_m2": 11842.0
         },
         {
           "id": "ESP-ARA-03",
           "parcela_catastral_m2": 33773,
           "almacen_mayor_que_parcela": false,
           "diferencia_parcela_menos_almacen_m2": 28031.0
-        },
-        {
-          "id": "ESP-GAL-01",
-          "parcela_catastral_m2": 8744,
-          "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 3002.0
         },
         {
           "id": "ESP-GAL-03",
@@ -216,27 +180,15 @@
       "cribado_area_bruta": [
         {
           "id": "ESP-CYL-01",
-          "parcela_catastral_m2": 7538,
+          "parcela_catastral_m2": 17584,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 1373.28
-        },
-        {
-          "id": "ESP-CYL-02",
-          "parcela_catastral_m2": 6000,
-          "almacen_mayor_que_parcela": true,
-          "diferencia_parcela_menos_almacen_m2": -164.72
+          "diferencia_parcela_menos_almacen_m2": 11419.28
         },
         {
           "id": "ESP-ARA-03",
           "parcela_catastral_m2": 33773,
           "almacen_mayor_que_parcela": false,
           "diferencia_parcela_menos_almacen_m2": 27608.28
-        },
-        {
-          "id": "ESP-GAL-01",
-          "parcela_catastral_m2": 8744,
-          "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 2579.28
         },
         {
           "id": "ESP-GAL-03",
@@ -266,27 +218,15 @@
       "cribado_area_bruta": [
         {
           "id": "ESP-CYL-01",
-          "parcela_catastral_m2": 7538,
+          "parcela_catastral_m2": 17584,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 3550.5
-        },
-        {
-          "id": "ESP-CYL-02",
-          "parcela_catastral_m2": 6000,
-          "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 2012.5
+          "diferencia_parcela_menos_almacen_m2": 13596.5
         },
         {
           "id": "ESP-ARA-03",
           "parcela_catastral_m2": 33773,
           "almacen_mayor_que_parcela": false,
           "diferencia_parcela_menos_almacen_m2": 29785.5
-        },
-        {
-          "id": "ESP-GAL-01",
-          "parcela_catastral_m2": 8744,
-          "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 4756.5
         },
         {
           "id": "ESP-GAL-03",
@@ -316,27 +256,15 @@
       "cribado_area_bruta": [
         {
           "id": "ESP-CYL-01",
-          "parcela_catastral_m2": 7538,
+          "parcela_catastral_m2": 17584,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 3242.62
-        },
-        {
-          "id": "ESP-CYL-02",
-          "parcela_catastral_m2": 6000,
-          "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 1704.62
+          "diferencia_parcela_menos_almacen_m2": 13288.62
         },
         {
           "id": "ESP-ARA-03",
           "parcela_catastral_m2": 33773,
           "almacen_mayor_que_parcela": false,
           "diferencia_parcela_menos_almacen_m2": 29477.62
-        },
-        {
-          "id": "ESP-GAL-01",
-          "parcela_catastral_m2": 8744,
-          "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 4448.62
         },
         {
           "id": "ESP-GAL-03",
@@ -366,27 +294,15 @@
       "cribado_area_bruta": [
         {
           "id": "ESP-CYL-01",
-          "parcela_catastral_m2": 7538,
-          "almacen_mayor_que_parcela": true,
-          "diferencia_parcela_menos_almacen_m2": -4245.72
-        },
-        {
-          "id": "ESP-CYL-02",
-          "parcela_catastral_m2": 6000,
-          "almacen_mayor_que_parcela": true,
-          "diferencia_parcela_menos_almacen_m2": -5783.72
+          "parcela_catastral_m2": 17584,
+          "almacen_mayor_que_parcela": false,
+          "diferencia_parcela_menos_almacen_m2": 5800.28
         },
         {
           "id": "ESP-ARA-03",
           "parcela_catastral_m2": 33773,
           "almacen_mayor_que_parcela": false,
           "diferencia_parcela_menos_almacen_m2": 21989.28
-        },
-        {
-          "id": "ESP-GAL-01",
-          "parcela_catastral_m2": 8744,
-          "almacen_mayor_que_parcela": true,
-          "diferencia_parcela_menos_almacen_m2": -3039.72
         },
         {
           "id": "ESP-GAL-03",
@@ -416,27 +332,15 @@
       "cribado_area_bruta": [
         {
           "id": "ESP-CYL-01",
-          "parcela_catastral_m2": 7538,
-          "almacen_mayor_que_parcela": true,
-          "diferencia_parcela_menos_almacen_m2": -5074.6
-        },
-        {
-          "id": "ESP-CYL-02",
-          "parcela_catastral_m2": 6000,
-          "almacen_mayor_que_parcela": true,
-          "diferencia_parcela_menos_almacen_m2": -6612.6
+          "parcela_catastral_m2": 17584,
+          "almacen_mayor_que_parcela": false,
+          "diferencia_parcela_menos_almacen_m2": 4971.4
         },
         {
           "id": "ESP-ARA-03",
           "parcela_catastral_m2": 33773,
           "almacen_mayor_que_parcela": false,
           "diferencia_parcela_menos_almacen_m2": 21160.4
-        },
-        {
-          "id": "ESP-GAL-01",
-          "parcela_catastral_m2": 8744,
-          "almacen_mayor_que_parcela": true,
-          "diferencia_parcela_menos_almacen_m2": -3868.6
         },
         {
           "id": "ESP-GAL-03",
@@ -466,27 +370,15 @@
       "cribado_area_bruta": [
         {
           "id": "ESP-CYL-01",
-          "parcela_catastral_m2": 7538,
+          "parcela_catastral_m2": 17584,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 1354.64
-        },
-        {
-          "id": "ESP-CYL-02",
-          "parcela_catastral_m2": 6000,
-          "almacen_mayor_que_parcela": true,
-          "diferencia_parcela_menos_almacen_m2": -183.36
+          "diferencia_parcela_menos_almacen_m2": 11400.64
         },
         {
           "id": "ESP-ARA-03",
           "parcela_catastral_m2": 33773,
           "almacen_mayor_que_parcela": false,
           "diferencia_parcela_menos_almacen_m2": 27589.64
-        },
-        {
-          "id": "ESP-GAL-01",
-          "parcela_catastral_m2": 8744,
-          "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 2560.64
         },
         {
           "id": "ESP-GAL-03",
@@ -516,27 +408,15 @@
       "cribado_area_bruta": [
         {
           "id": "ESP-CYL-01",
-          "parcela_catastral_m2": 7538,
+          "parcela_catastral_m2": 17584,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 922.06
-        },
-        {
-          "id": "ESP-CYL-02",
-          "parcela_catastral_m2": 6000,
-          "almacen_mayor_que_parcela": true,
-          "diferencia_parcela_menos_almacen_m2": -615.94
+          "diferencia_parcela_menos_almacen_m2": 10968.06
         },
         {
           "id": "ESP-ARA-03",
           "parcela_catastral_m2": 33773,
           "almacen_mayor_que_parcela": false,
           "diferencia_parcela_menos_almacen_m2": 27157.06
-        },
-        {
-          "id": "ESP-GAL-01",
-          "parcela_catastral_m2": 8744,
-          "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 2128.06
         },
         {
           "id": "ESP-GAL-03",
@@ -566,27 +446,15 @@
       "cribado_area_bruta": [
         {
           "id": "ESP-CYL-01",
-          "parcela_catastral_m2": 7538,
+          "parcela_catastral_m2": 17584,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 3308.5
-        },
-        {
-          "id": "ESP-CYL-02",
-          "parcela_catastral_m2": 6000,
-          "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 1770.5
+          "diferencia_parcela_menos_almacen_m2": 13354.5
         },
         {
           "id": "ESP-ARA-03",
           "parcela_catastral_m2": 33773,
           "almacen_mayor_que_parcela": false,
           "diferencia_parcela_menos_almacen_m2": 29543.5
-        },
-        {
-          "id": "ESP-GAL-01",
-          "parcela_catastral_m2": 8744,
-          "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 4514.5
         },
         {
           "id": "ESP-GAL-03",
@@ -616,27 +484,15 @@
       "cribado_area_bruta": [
         {
           "id": "ESP-CYL-01",
-          "parcela_catastral_m2": 7538,
+          "parcela_catastral_m2": 17584,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 2984.78
-        },
-        {
-          "id": "ESP-CYL-02",
-          "parcela_catastral_m2": 6000,
-          "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 1446.78
+          "diferencia_parcela_menos_almacen_m2": 13030.78
         },
         {
           "id": "ESP-ARA-03",
           "parcela_catastral_m2": 33773,
           "almacen_mayor_que_parcela": false,
           "diferencia_parcela_menos_almacen_m2": 29219.78
-        },
-        {
-          "id": "ESP-GAL-01",
-          "parcela_catastral_m2": 8744,
-          "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 4190.78
         },
         {
           "id": "ESP-GAL-03",
@@ -666,27 +522,15 @@
       "cribado_area_bruta": [
         {
           "id": "ESP-CYL-01",
-          "parcela_catastral_m2": 7538,
-          "almacen_mayor_que_parcela": true,
-          "diferencia_parcela_menos_almacen_m2": -4955.0
-        },
-        {
-          "id": "ESP-CYL-02",
-          "parcela_catastral_m2": 6000,
-          "almacen_mayor_que_parcela": true,
-          "diferencia_parcela_menos_almacen_m2": -6493.0
+          "parcela_catastral_m2": 17584,
+          "almacen_mayor_que_parcela": false,
+          "diferencia_parcela_menos_almacen_m2": 5091.0
         },
         {
           "id": "ESP-ARA-03",
           "parcela_catastral_m2": 33773,
           "almacen_mayor_que_parcela": false,
           "diferencia_parcela_menos_almacen_m2": 21280.0
-        },
-        {
-          "id": "ESP-GAL-01",
-          "parcela_catastral_m2": 8744,
-          "almacen_mayor_que_parcela": true,
-          "diferencia_parcela_menos_almacen_m2": -3749.0
         },
         {
           "id": "ESP-GAL-03",
@@ -716,27 +560,15 @@
       "cribado_area_bruta": [
         {
           "id": "ESP-CYL-01",
-          "parcela_catastral_m2": 7538,
-          "almacen_mayor_que_parcela": true,
-          "diferencia_parcela_menos_almacen_m2": -5829.64
-        },
-        {
-          "id": "ESP-CYL-02",
-          "parcela_catastral_m2": 6000,
-          "almacen_mayor_que_parcela": true,
-          "diferencia_parcela_menos_almacen_m2": -7367.64
+          "parcela_catastral_m2": 17584,
+          "almacen_mayor_que_parcela": false,
+          "diferencia_parcela_menos_almacen_m2": 4216.36
         },
         {
           "id": "ESP-ARA-03",
           "parcela_catastral_m2": 33773,
           "almacen_mayor_que_parcela": false,
           "diferencia_parcela_menos_almacen_m2": 20405.36
-        },
-        {
-          "id": "ESP-GAL-01",
-          "parcela_catastral_m2": 8744,
-          "almacen_mayor_que_parcela": true,
-          "diferencia_parcela_menos_almacen_m2": -4623.64
         },
         {
           "id": "ESP-GAL-03",
@@ -766,27 +598,15 @@
       "cribado_area_bruta": [
         {
           "id": "ESP-CYL-01",
-          "parcela_catastral_m2": 7538,
+          "parcela_catastral_m2": 17584,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 985.22
-        },
-        {
-          "id": "ESP-CYL-02",
-          "parcela_catastral_m2": 6000,
-          "almacen_mayor_que_parcela": true,
-          "diferencia_parcela_menos_almacen_m2": -552.78
+          "diferencia_parcela_menos_almacen_m2": 11031.22
         },
         {
           "id": "ESP-ARA-03",
           "parcela_catastral_m2": 33773,
           "almacen_mayor_que_parcela": false,
           "diferencia_parcela_menos_almacen_m2": 27220.22
-        },
-        {
-          "id": "ESP-GAL-01",
-          "parcela_catastral_m2": 8744,
-          "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 2191.22
         },
         {
           "id": "ESP-GAL-03",
@@ -816,27 +636,15 @@
       "cribado_area_bruta": [
         {
           "id": "ESP-CYL-01",
-          "parcela_catastral_m2": 7538,
+          "parcela_catastral_m2": 17584,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 498.5
-        },
-        {
-          "id": "ESP-CYL-02",
-          "parcela_catastral_m2": 6000,
-          "almacen_mayor_que_parcela": true,
-          "diferencia_parcela_menos_almacen_m2": -1039.5
+          "diferencia_parcela_menos_almacen_m2": 10544.5
         },
         {
           "id": "ESP-ARA-03",
           "parcela_catastral_m2": 33773,
           "almacen_mayor_que_parcela": false,
           "diferencia_parcela_menos_almacen_m2": 26733.5
-        },
-        {
-          "id": "ESP-GAL-01",
-          "parcela_catastral_m2": 8744,
-          "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 1704.5
         },
         {
           "id": "ESP-GAL-03",
@@ -866,27 +674,15 @@
       "cribado_area_bruta": [
         {
           "id": "ESP-CYL-01",
-          "parcela_catastral_m2": 7538,
+          "parcela_catastral_m2": 17584,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 3066.5
-        },
-        {
-          "id": "ESP-CYL-02",
-          "parcela_catastral_m2": 6000,
-          "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 1528.5
+          "diferencia_parcela_menos_almacen_m2": 13112.5
         },
         {
           "id": "ESP-ARA-03",
           "parcela_catastral_m2": 33773,
           "almacen_mayor_que_parcela": false,
           "diferencia_parcela_menos_almacen_m2": 29301.5
-        },
-        {
-          "id": "ESP-GAL-01",
-          "parcela_catastral_m2": 8744,
-          "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 4272.5
         },
         {
           "id": "ESP-GAL-03",
@@ -916,27 +712,15 @@
       "cribado_area_bruta": [
         {
           "id": "ESP-CYL-01",
-          "parcela_catastral_m2": 7538,
+          "parcela_catastral_m2": 17584,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 2726.94
-        },
-        {
-          "id": "ESP-CYL-02",
-          "parcela_catastral_m2": 6000,
-          "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 1188.94
+          "diferencia_parcela_menos_almacen_m2": 12772.94
         },
         {
           "id": "ESP-ARA-03",
           "parcela_catastral_m2": 33773,
           "almacen_mayor_que_parcela": false,
           "diferencia_parcela_menos_almacen_m2": 28961.94
-        },
-        {
-          "id": "ESP-GAL-01",
-          "parcela_catastral_m2": 8744,
-          "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 3932.94
         },
         {
           "id": "ESP-GAL-03",
@@ -962,27 +746,15 @@
       "cribado_area_bruta": [
         {
           "id": "ESP-CYL-01",
-          "parcela_catastral_m2": 7538,
+          "parcela_catastral_m2": 17584,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 7538
-        },
-        {
-          "id": "ESP-CYL-02",
-          "parcela_catastral_m2": 6000,
-          "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 6000
+          "diferencia_parcela_menos_almacen_m2": 17584
         },
         {
           "id": "ESP-ARA-03",
           "parcela_catastral_m2": 33773,
           "almacen_mayor_que_parcela": false,
           "diferencia_parcela_menos_almacen_m2": 33773
-        },
-        {
-          "id": "ESP-GAL-01",
-          "parcela_catastral_m2": 8744,
-          "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 8744
         },
         {
           "id": "ESP-GAL-03",
@@ -1008,27 +780,15 @@
       "cribado_area_bruta": [
         {
           "id": "ESP-CYL-01",
-          "parcela_catastral_m2": 7538,
+          "parcela_catastral_m2": 17584,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 7538
-        },
-        {
-          "id": "ESP-CYL-02",
-          "parcela_catastral_m2": 6000,
-          "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 6000
+          "diferencia_parcela_menos_almacen_m2": 17584
         },
         {
           "id": "ESP-ARA-03",
           "parcela_catastral_m2": 33773,
           "almacen_mayor_que_parcela": false,
           "diferencia_parcela_menos_almacen_m2": 33773
-        },
-        {
-          "id": "ESP-GAL-01",
-          "parcela_catastral_m2": 8744,
-          "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 8744
         },
         {
           "id": "ESP-GAL-03",
@@ -1054,27 +814,15 @@
       "cribado_area_bruta": [
         {
           "id": "ESP-CYL-01",
-          "parcela_catastral_m2": 7538,
+          "parcela_catastral_m2": 17584,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 7538
-        },
-        {
-          "id": "ESP-CYL-02",
-          "parcela_catastral_m2": 6000,
-          "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 6000
+          "diferencia_parcela_menos_almacen_m2": 17584
         },
         {
           "id": "ESP-ARA-03",
           "parcela_catastral_m2": 33773,
           "almacen_mayor_que_parcela": false,
           "diferencia_parcela_menos_almacen_m2": 33773
-        },
-        {
-          "id": "ESP-GAL-01",
-          "parcela_catastral_m2": 8744,
-          "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 8744
         },
         {
           "id": "ESP-GAL-03",
@@ -1100,27 +848,15 @@
       "cribado_area_bruta": [
         {
           "id": "ESP-CYL-01",
-          "parcela_catastral_m2": 7538,
+          "parcela_catastral_m2": 17584,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 7538
-        },
-        {
-          "id": "ESP-CYL-02",
-          "parcela_catastral_m2": 6000,
-          "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 6000
+          "diferencia_parcela_menos_almacen_m2": 17584
         },
         {
           "id": "ESP-ARA-03",
           "parcela_catastral_m2": 33773,
           "almacen_mayor_que_parcela": false,
           "diferencia_parcela_menos_almacen_m2": 33773
-        },
-        {
-          "id": "ESP-GAL-01",
-          "parcela_catastral_m2": 8744,
-          "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 8744
         },
         {
           "id": "ESP-GAL-03",
@@ -1146,27 +882,15 @@
       "cribado_area_bruta": [
         {
           "id": "ESP-CYL-01",
-          "parcela_catastral_m2": 7538,
+          "parcela_catastral_m2": 17584,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 7538
-        },
-        {
-          "id": "ESP-CYL-02",
-          "parcela_catastral_m2": 6000,
-          "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 6000
+          "diferencia_parcela_menos_almacen_m2": 17584
         },
         {
           "id": "ESP-ARA-03",
           "parcela_catastral_m2": 33773,
           "almacen_mayor_que_parcela": false,
           "diferencia_parcela_menos_almacen_m2": 33773
-        },
-        {
-          "id": "ESP-GAL-01",
-          "parcela_catastral_m2": 8744,
-          "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 8744
         },
         {
           "id": "ESP-GAL-03",
@@ -1192,27 +916,15 @@
       "cribado_area_bruta": [
         {
           "id": "ESP-CYL-01",
-          "parcela_catastral_m2": 7538,
+          "parcela_catastral_m2": 17584,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 7538
-        },
-        {
-          "id": "ESP-CYL-02",
-          "parcela_catastral_m2": 6000,
-          "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 6000
+          "diferencia_parcela_menos_almacen_m2": 17584
         },
         {
           "id": "ESP-ARA-03",
           "parcela_catastral_m2": 33773,
           "almacen_mayor_que_parcela": false,
           "diferencia_parcela_menos_almacen_m2": 33773
-        },
-        {
-          "id": "ESP-GAL-01",
-          "parcela_catastral_m2": 8744,
-          "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 8744
         },
         {
           "id": "ESP-GAL-03",
@@ -1242,27 +954,15 @@
       "cribado_area_bruta": [
         {
           "id": "ESP-CYL-01",
-          "parcela_catastral_m2": 7538,
+          "parcela_catastral_m2": 17584,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 6441.38
-        },
-        {
-          "id": "ESP-CYL-02",
-          "parcela_catastral_m2": 6000,
-          "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 4903.38
+          "diferencia_parcela_menos_almacen_m2": 16487.38
         },
         {
           "id": "ESP-ARA-03",
           "parcela_catastral_m2": 33773,
           "almacen_mayor_que_parcela": false,
           "diferencia_parcela_menos_almacen_m2": 32676.38
-        },
-        {
-          "id": "ESP-GAL-01",
-          "parcela_catastral_m2": 8744,
-          "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 7647.38
         },
         {
           "id": "ESP-GAL-03",
@@ -1292,27 +992,15 @@
       "cribado_area_bruta": [
         {
           "id": "ESP-CYL-01",
-          "parcela_catastral_m2": 7538,
+          "parcela_catastral_m2": 17584,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 6341.66
-        },
-        {
-          "id": "ESP-CYL-02",
-          "parcela_catastral_m2": 6000,
-          "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 4803.66
+          "diferencia_parcela_menos_almacen_m2": 16387.66
         },
         {
           "id": "ESP-ARA-03",
           "parcela_catastral_m2": 33773,
           "almacen_mayor_que_parcela": false,
           "diferencia_parcela_menos_almacen_m2": 32576.66
-        },
-        {
-          "id": "ESP-GAL-01",
-          "parcela_catastral_m2": 8744,
-          "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 7547.66
         },
         {
           "id": "ESP-GAL-03",
@@ -1342,27 +1030,15 @@
       "cribado_area_bruta": [
         {
           "id": "ESP-CYL-01",
-          "parcela_catastral_m2": 7538,
+          "parcela_catastral_m2": 17584,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 6861.8
-        },
-        {
-          "id": "ESP-CYL-02",
-          "parcela_catastral_m2": 6000,
-          "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 5323.8
+          "diferencia_parcela_menos_almacen_m2": 16907.8
         },
         {
           "id": "ESP-ARA-03",
           "parcela_catastral_m2": 33773,
           "almacen_mayor_que_parcela": false,
           "diferencia_parcela_menos_almacen_m2": 33096.8
-        },
-        {
-          "id": "ESP-GAL-01",
-          "parcela_catastral_m2": 8744,
-          "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 8067.8
         },
         {
           "id": "ESP-GAL-03",
@@ -1392,27 +1068,15 @@
       "cribado_area_bruta": [
         {
           "id": "ESP-CYL-01",
-          "parcela_catastral_m2": 7538,
+          "parcela_catastral_m2": 17584,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 6790.68
-        },
-        {
-          "id": "ESP-CYL-02",
-          "parcela_catastral_m2": 6000,
-          "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 5252.68
+          "diferencia_parcela_menos_almacen_m2": 16836.68
         },
         {
           "id": "ESP-ARA-03",
           "parcela_catastral_m2": 33773,
           "almacen_mayor_que_parcela": false,
           "diferencia_parcela_menos_almacen_m2": 33025.68
-        },
-        {
-          "id": "ESP-GAL-01",
-          "parcela_catastral_m2": 8744,
-          "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 7996.68
         },
         {
           "id": "ESP-GAL-03",
@@ -1442,27 +1106,15 @@
       "cribado_area_bruta": [
         {
           "id": "ESP-CYL-01",
-          "parcela_catastral_m2": 7538,
+          "parcela_catastral_m2": 17584,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 7083.16
-        },
-        {
-          "id": "ESP-CYL-02",
-          "parcela_catastral_m2": 6000,
-          "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 5545.16
+          "diferencia_parcela_menos_almacen_m2": 17129.16
         },
         {
           "id": "ESP-ARA-03",
           "parcela_catastral_m2": 33773,
           "almacen_mayor_que_parcela": false,
           "diferencia_parcela_menos_almacen_m2": 33318.16
-        },
-        {
-          "id": "ESP-GAL-01",
-          "parcela_catastral_m2": 8744,
-          "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 8289.16
         },
         {
           "id": "ESP-GAL-03",
@@ -1492,27 +1144,15 @@
       "cribado_area_bruta": [
         {
           "id": "ESP-CYL-01",
-          "parcela_catastral_m2": 7538,
+          "parcela_catastral_m2": 17584,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 7036.04
-        },
-        {
-          "id": "ESP-CYL-02",
-          "parcela_catastral_m2": 6000,
-          "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 5498.04
+          "diferencia_parcela_menos_almacen_m2": 17082.04
         },
         {
           "id": "ESP-ARA-03",
           "parcela_catastral_m2": 33773,
           "almacen_mayor_que_parcela": false,
           "diferencia_parcela_menos_almacen_m2": 33271.04
-        },
-        {
-          "id": "ESP-GAL-01",
-          "parcela_catastral_m2": 8744,
-          "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 8242.04
         },
         {
           "id": "ESP-GAL-03",
@@ -1542,27 +1182,15 @@
       "cribado_area_bruta": [
         {
           "id": "ESP-CYL-01",
-          "parcela_catastral_m2": 7538,
+          "parcela_catastral_m2": 17584,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 5546.16
-        },
-        {
-          "id": "ESP-CYL-02",
-          "parcela_catastral_m2": 6000,
-          "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 4008.16
+          "diferencia_parcela_menos_almacen_m2": 15592.16
         },
         {
           "id": "ESP-ARA-03",
           "parcela_catastral_m2": 33773,
           "almacen_mayor_que_parcela": false,
           "diferencia_parcela_menos_almacen_m2": 31781.16
-        },
-        {
-          "id": "ESP-GAL-01",
-          "parcela_catastral_m2": 8744,
-          "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 6752.16
         },
         {
           "id": "ESP-GAL-03",
@@ -1592,27 +1220,15 @@
       "cribado_area_bruta": [
         {
           "id": "ESP-CYL-01",
-          "parcela_catastral_m2": 7538,
+          "parcela_catastral_m2": 17584,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 5378.0
-        },
-        {
-          "id": "ESP-CYL-02",
-          "parcela_catastral_m2": 6000,
-          "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 3840.0
+          "diferencia_parcela_menos_almacen_m2": 15424.0
         },
         {
           "id": "ESP-ARA-03",
           "parcela_catastral_m2": 33773,
           "almacen_mayor_que_parcela": false,
           "diferencia_parcela_menos_almacen_m2": 31613.0
-        },
-        {
-          "id": "ESP-GAL-01",
-          "parcela_catastral_m2": 8744,
-          "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 6584.0
         },
         {
           "id": "ESP-GAL-03",
@@ -1642,27 +1258,15 @@
       "cribado_area_bruta": [
         {
           "id": "ESP-CYL-01",
-          "parcela_catastral_m2": 7538,
+          "parcela_catastral_m2": 17584,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 6441.38
-        },
-        {
-          "id": "ESP-CYL-02",
-          "parcela_catastral_m2": 6000,
-          "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 4903.38
+          "diferencia_parcela_menos_almacen_m2": 16487.38
         },
         {
           "id": "ESP-ARA-03",
           "parcela_catastral_m2": 33773,
           "almacen_mayor_que_parcela": false,
           "diferencia_parcela_menos_almacen_m2": 32676.38
-        },
-        {
-          "id": "ESP-GAL-01",
-          "parcela_catastral_m2": 8744,
-          "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 7647.38
         },
         {
           "id": "ESP-GAL-03",
@@ -1692,27 +1296,15 @@
       "cribado_area_bruta": [
         {
           "id": "ESP-CYL-01",
-          "parcela_catastral_m2": 7538,
+          "parcela_catastral_m2": 17584,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 6341.66
-        },
-        {
-          "id": "ESP-CYL-02",
-          "parcela_catastral_m2": 6000,
-          "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 4803.66
+          "diferencia_parcela_menos_almacen_m2": 16387.66
         },
         {
           "id": "ESP-ARA-03",
           "parcela_catastral_m2": 33773,
           "almacen_mayor_que_parcela": false,
           "diferencia_parcela_menos_almacen_m2": 32576.66
-        },
-        {
-          "id": "ESP-GAL-01",
-          "parcela_catastral_m2": 8744,
-          "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 7547.66
         },
         {
           "id": "ESP-GAL-03",
@@ -1742,27 +1334,15 @@
       "cribado_area_bruta": [
         {
           "id": "ESP-CYL-01",
-          "parcela_catastral_m2": 7538,
+          "parcela_catastral_m2": 17584,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 6732.44
-        },
-        {
-          "id": "ESP-CYL-02",
-          "parcela_catastral_m2": 6000,
-          "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 5194.44
+          "diferencia_parcela_menos_almacen_m2": 16778.44
         },
         {
           "id": "ESP-ARA-03",
           "parcela_catastral_m2": 33773,
           "almacen_mayor_que_parcela": false,
           "diferencia_parcela_menos_almacen_m2": 32967.44
-        },
-        {
-          "id": "ESP-GAL-01",
-          "parcela_catastral_m2": 8744,
-          "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 7938.44
         },
         {
           "id": "ESP-GAL-03",
@@ -1792,27 +1372,15 @@
       "cribado_area_bruta": [
         {
           "id": "ESP-CYL-01",
-          "parcela_catastral_m2": 7538,
+          "parcela_catastral_m2": 17584,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 6652.52
-        },
-        {
-          "id": "ESP-CYL-02",
-          "parcela_catastral_m2": 6000,
-          "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 5114.52
+          "diferencia_parcela_menos_almacen_m2": 16698.52
         },
         {
           "id": "ESP-ARA-03",
           "parcela_catastral_m2": 33773,
           "almacen_mayor_que_parcela": false,
           "diferencia_parcela_menos_almacen_m2": 32887.52
-        },
-        {
-          "id": "ESP-GAL-01",
-          "parcela_catastral_m2": 8744,
-          "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 7858.52
         },
         {
           "id": "ESP-GAL-03",
@@ -1826,8 +1394,8 @@
   "trazabilidad": {
     "sha256_entradas": {
       "data/emplazamiento/almacenamiento-preliminar.json": "00d2902f724372a685fb77bedbf3bf48497def31c06b06f9ffcdfbcc9b9ebd72",
-      "results/emplazamiento/reserva-cierre.json": "12d0ec928a5c5be27e92fe394166779bda2eff685710b026bec134dccc15d6eb",
-      "data/emplazamiento/identificacion-inmuebles.json": "30941141fd7d262bfd1e42b2ee85c54e0484598df8d885d03b4804e1740bbf77"
+      "results/emplazamiento/reserva-cierre.json": "1a222806c4d64d4a728d79d46412b126c9962f7fdae786e0e69976e89c5a2d14",
+      "data/emplazamiento/identificacion-inmuebles.json": "451eb7c7f1142af8ec2701e65ff105756a9bef27caaa485286bcf8ceecc07c53"
     },
     "sha256_codigo": "e9cfdbf558130033d5ff1e445efc2c4d6a5e89d2106a3fd96ebbdf52adba1f63"
   }

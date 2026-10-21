@@ -69,15 +69,6 @@
       "masa_neta_por_jornada_media_kg": 18051.734249178407
     },
     {
-      "espacio": "ESP-CYL-02",
-      "municipio_posible": "Miranda de Ebro",
-      "municipio_atribuido": true,
-      "estado_fuente_local": "provisional",
-      "dias_apertura_nominal": 235,
-      "cargas_equivalentes_por_jornada_media": 106.38297872340425,
-      "masa_neta_por_jornada_media_kg": 18128.550139600444
-    },
-    {
       "espacio": "ESP-ARA-01",
       "municipio_posible": "Teruel",
       "municipio_atribuido": true,
@@ -96,15 +87,6 @@
       "masa_neta_por_jornada_media_kg": 18128.550139600444
     },
     {
-      "espacio": "ESP-GAL-01",
-      "municipio_posible": "Salvaterra de Miño",
-      "municipio_atribuido": true,
-      "estado_fuente_local": "resolucion_laboral_leida",
-      "dias_apertura_nominal": 236,
-      "cargas_equivalentes_por_jornada_media": 105.9322033898305,
-      "masa_neta_por_jornada_media_kg": 18051.734249178407
-    },
-    {
       "espacio": "ESP-GAL-03",
       "municipio_posible": "Ponte Caldelas",
       "municipio_atribuido": true,
@@ -116,9 +98,9 @@
   ],
   "limite": "Hipótesis preliminar aceptada para cuerpos finales, sin útiles, retención, protección, acceso ni extracción validados. Reservas geométricas totales de la referencia comercial, no holguras por pieza. Sin tara, altura, carga admisible o apilabilidad del conjunto. Las medias anuales no fijan expediciones, parque, existencias o camiones; preformas excluidas.",
   "sha256_entradas": {
-    "data/cad/envolventes-productos.json": "10bda3df256de1de47519fb68984c5e944e151815bd5bc273f3d4d7c7ed30f0a",
-    "results/emplazamiento/componentes/masa-culata-nominal.json": "c855fb9bce2046f5b5f94c57b3b7c7e61b545015c4af2fa6f7ad24420466d749",
-    "results/emplazamiento/cadencia-objetivo.json": "58576eb203aeed69f4787eac5d554df61e3df24654a8f7cf135f5c34a4fdf9eb"
+    "data/cad/envolventes-productos.json": "0a329ac520f58ea10d85b182b62e20084e3647616418c620f1a6b03b9a17af37",
+    "results/emplazamiento/componentes/masa-culata-nominal.json": "bb637a36eafe6d6ffe1603036c5956c6d918c080f5b8a544bacc5cc6a5d3989d",
+    "results/emplazamiento/cadencia-objetivo.json": "aa6705b312767b0f948b2f520621802806c20be45b853e0e634e93b0a15c5174"
   },
   "sha256_codigo": "e917a7f8a269a58a49db5e35e6fcaa13b41bf9dfbb5c3b4df4fc59347b30e349"
 }

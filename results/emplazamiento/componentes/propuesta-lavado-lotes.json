@@ -60,15 +60,6 @@
       "fraccion_minima_salida_ideal_convertida_en_buenas": 0.588512241054614
     },
     {
-      "espacio": "ESP-CYL-02",
-      "municipio_posible": "Miranda de Ebro",
-      "municipio_atribuido": true,
-      "estado_fuente_local": "provisional",
-      "horas_nominales_existentes": 5640,
-      "salida_buena_objetivo_piezas_h": 53.191489361702125,
-      "fraccion_minima_salida_ideal_convertida_en_buenas": 0.5910165484633569
-    },
-    {
       "espacio": "ESP-ARA-01",
       "municipio_posible": "Teruel",
       "municipio_atribuido": true,
@@ -87,15 +78,6 @@
       "fraccion_minima_salida_ideal_convertida_en_buenas": 0.5910165484633569
     },
     {
-      "espacio": "ESP-GAL-01",
-      "municipio_posible": "Salvaterra de Miño",
-      "municipio_atribuido": true,
-      "estado_fuente_local": "resolucion_laboral_leida",
-      "horas_nominales_existentes": 5664,
-      "salida_buena_objetivo_piezas_h": 52.96610169491525,
-      "fraccion_minima_salida_ideal_convertida_en_buenas": 0.588512241054614
-    },
-    {
       "espacio": "ESP-GAL-03",
       "municipio_posible": "Ponte Caldelas",
       "municipio_atribuido": true,
@@ -109,9 +91,9 @@
   "cantidad_definitiva_maquinas": null,
   "limite": "Hipótesis preliminar aceptada, pendiente de validación técnica. El caso LPW es de ejes/engranajes de transmisión, sin validación del cigüeñal, útil, limpieza, takt o carga admisible. La fracción calculada es una condición de salida neta sobre toda la apertura nominal, no un OEE elegido ni evidencia de capacidad. No cubre prelavados previos a inducción ni lavados adicionales.",
   "sha256_entradas": {
-    "data/cad/envolventes-productos.json": "10bda3df256de1de47519fb68984c5e944e151815bd5bc273f3d4d7c7ed30f0a",
+    "data/cad/envolventes-productos.json": "0a329ac520f58ea10d85b182b62e20084e3647616418c620f1a6b03b9a17af37",
     "results/emplazamiento/componentes/masa-ciguenal-nominal-revisada.json": "e3c781f59f049422d84d3193bd1c67f0aa2afd76840dba89c11bfea1645a630b",
-    "results/emplazamiento/cadencia-objetivo.json": "58576eb203aeed69f4787eac5d554df61e3df24654a8f7cf135f5c34a4fdf9eb"
+    "results/emplazamiento/cadencia-objetivo.json": "aa6705b312767b0f948b2f520621802806c20be45b853e0e634e93b0a15c5174"
   },
   "sha256_codigo": "54181e05bca53b978d2444d5e25cfdee6978f96d47b266bdeb91a0f44d2c6019"
 }

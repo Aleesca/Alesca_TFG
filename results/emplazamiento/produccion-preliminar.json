@@ -9,12 +9,6 @@
         "intervalo_objetivo_s": 67.968
       },
       {
-        "espacio_id": "ESP-CYL-02",
-        "horas_nominales": 5640,
-        "piezas_buenas_requeridas_h": 53.191489361702125,
-        "intervalo_objetivo_s": 67.68
-      },
-      {
         "espacio_id": "ESP-ARA-01",
         "horas_nominales": 5640,
         "piezas_buenas_requeridas_h": 53.191489361702125,
@@ -25,12 +19,6 @@
         "horas_nominales": 5640,
         "piezas_buenas_requeridas_h": 53.191489361702125,
         "intervalo_objetivo_s": 67.68
-      },
-      {
-        "espacio_id": "ESP-GAL-01",
-        "horas_nominales": 5664,
-        "piezas_buenas_requeridas_h": 52.96610169491525,
-        "intervalo_objetivo_s": 67.968
       },
       {
         "espacio_id": "ESP-GAL-03",
@@ -201,12 +189,12 @@
   "planta_dimensionada": false,
   "limite": "Los bloques agrupados no son una maquina ni un grupo de recursos intercambiables. La frontera se aplica a cada grupo homogeneo de operaciones; sumar capacidades de etapas secuenciales no da capacidad de linea. Deben comprobarse tambien bloqueo, falta de material y rendimientos posteriores: son condiciones necesarias, no capacidad efectiva acreditada. Un recurso paralelo no equivale automaticamente a una estacion interna FLEX o un husillo MAG. Referencias de cuerpo sin completar auxiliares, automatizacion, mantenimiento y circulacion; no se suman como linea completa ni se validan notas o admisibilidad.",
   "huellas_sha256": {
-    "results/emplazamiento/cadencia-objetivo.json": "58576eb203aeed69f4787eac5d554df61e3df24654a8f7cf135f5c34a4fdf9eb",
-    "results/emplazamiento/componentes/propuesta-lavado-lotes.json": "176951d5e66eea11395dee604de4ebc94839bc594704584cf64a57a97353670a",
-    "data/cad/envolventes-productos.json": "10bda3df256de1de47519fb68984c5e944e151815bd5bc273f3d4d7c7ed30f0a",
+    "results/emplazamiento/cadencia-objetivo.json": "aa6705b312767b0f948b2f520621802806c20be45b853e0e634e93b0a15c5174",
+    "results/emplazamiento/componentes/propuesta-lavado-lotes.json": "15152051f2495ee0e80f4f7110d9eac66daba3d843edc3d0ffcd5395e455359a",
+    "data/cad/envolventes-productos.json": "0a329ac520f58ea10d85b182b62e20084e3647616418c620f1a6b03b9a17af37",
     "results/emplazamiento/componentes/masa-ciguenal-nominal-revisada.json": "e3c781f59f049422d84d3193bd1c67f0aa2afd76840dba89c11bfea1645a630b",
-    "data/emplazamiento/identificacion-inmuebles.json": "30941141fd7d262bfd1e42b2ee85c54e0484598df8d885d03b4804e1740bbf77",
-    "data/emplazamiento/produccion-preliminar.json": "6c3b90fdddc168b46295e99a7b8ed190375e4992ae6652c18a9c025d6671a3ed",
-    "scripts/calcular_produccion_preliminar.py": "4583218cd1815fad09659006473713a62b18bc67c593aeeb5fb05fce7d7d6c24"
+    "data/emplazamiento/identificacion-inmuebles.json": "1d38bd585dd336d278dd21a68cb4d60067b74c4b2beca82c2b7cc9a7ac9e9075",
+    "data/emplazamiento/produccion-preliminar.json": "d61a11996e7aefaf3de11cea177986579cb6f872d6a3e874705d4b3d3a27a915",
+    "scripts/calcular_produccion_preliminar.py": "ce45f034941ce45f8971b56afc4b87bc22af22baf60babaa0b0e96fa45dc2349"
   }
 }
