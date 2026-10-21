@@ -161,57 +161,6 @@
         "modalidad": "compra"
       },
       {
-        "alternativa": "ESP-CYL-02",
-        "admisibilidad": "inconcluso",
-        "valores": {
-          "M-01": null,
-          "L-01": null,
-          "L-02": null,
-          "E-01": null,
-          "E-02": null,
-          "I-01": null,
-          "I-02": null,
-          "P-01": null,
-          "P-02": null,
-          "O-01": null
-        },
-        "puntuaciones": {
-          "M-01": null,
-          "L-01": null,
-          "L-02": null,
-          "E-01": null,
-          "E-02": null,
-          "I-01": null,
-          "I-02": null,
-          "P-01": null,
-          "P-02": null,
-          "O-01": null
-        },
-        "contribuciones": {},
-        "total": null,
-        "incidencias": [
-          "A-01: evidencia pendiente",
-          "A-02: evidencia pendiente",
-          "A-03: evidencia pendiente",
-          "A-04: evidencia pendiente",
-          "A-05: evidencia pendiente",
-          "A-06: evidencia pendiente",
-          "A-07: evidencia pendiente",
-          "M-01: dato o procedencia pendiente",
-          "L-01: dato o procedencia pendiente",
-          "L-02: dato o procedencia pendiente",
-          "E-01: dato o procedencia pendiente",
-          "E-02: dato o procedencia pendiente",
-          "I-01: dato o procedencia pendiente",
-          "I-02: dato o procedencia pendiente",
-          "P-01: dato o procedencia pendiente",
-          "P-02: dato o procedencia pendiente",
-          "O-01: dato o procedencia pendiente"
-        ],
-        "espacio_id": "ESP-CYL-02",
-        "modalidad": "compra"
-      },
-      {
         "alternativa": "ESP-ARA-01",
         "admisibilidad": "inconcluso",
         "valores": {
@@ -314,57 +263,6 @@
         "modalidad": "alquiler"
       },
       {
-        "alternativa": "ESP-GAL-01",
-        "admisibilidad": "inconcluso",
-        "valores": {
-          "M-01": null,
-          "L-01": null,
-          "L-02": null,
-          "E-01": null,
-          "E-02": null,
-          "I-01": null,
-          "I-02": null,
-          "P-01": null,
-          "P-02": null,
-          "O-01": null
-        },
-        "puntuaciones": {
-          "M-01": null,
-          "L-01": null,
-          "L-02": null,
-          "E-01": null,
-          "E-02": null,
-          "I-01": null,
-          "I-02": null,
-          "P-01": null,
-          "P-02": null,
-          "O-01": null
-        },
-        "contribuciones": {},
-        "total": null,
-        "incidencias": [
-          "A-01: evidencia pendiente",
-          "A-02: evidencia pendiente",
-          "A-03: evidencia pendiente",
-          "A-04: evidencia pendiente",
-          "A-05: evidencia pendiente",
-          "A-06: evidencia pendiente",
-          "A-07: evidencia pendiente",
-          "M-01: dato o procedencia pendiente",
-          "L-01: dato o procedencia pendiente",
-          "L-02: dato o procedencia pendiente",
-          "E-01: dato o procedencia pendiente",
-          "E-02: dato o procedencia pendiente",
-          "I-01: dato o procedencia pendiente",
-          "I-02: dato o procedencia pendiente",
-          "P-01: dato o procedencia pendiente",
-          "P-02: dato o procedencia pendiente",
-          "O-01: dato o procedencia pendiente"
-        ],
-        "espacio_id": "ESP-GAL-01",
-        "modalidad": "compra"
-      },
-      {
         "alternativa": "ESP-GAL-02",
         "admisibilidad": "inconcluso",
         "valores": {
@@ -422,6 +320,7 @@
       "Juicios pareados incompletos",
       "Criterios, escenarios y escalas pendientes de revisión",
       "Cobertura de alternativas comparables sin acreditar",
+      "Mínimo excepcional sin justificación de búsqueda y reemplazos",
       "No hay alternativa admisible con indicadores completos",
       "Alternativas con datos críticos inconclusos: no se puede cerrar comparación"
     ]
@@ -485,57 +384,6 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-CYL-02",
-          "admisibilidad": "inconcluso",
-          "valores": {
-            "M-01": null,
-            "L-01": null,
-            "L-02": null,
-            "E-01": null,
-            "E-02": null,
-            "I-01": null,
-            "I-02": null,
-            "P-01": null,
-            "P-02": null,
-            "O-01": null
-          },
-          "puntuaciones": {
-            "M-01": null,
-            "L-01": null,
-            "L-02": null,
-            "E-01": null,
-            "E-02": null,
-            "I-01": null,
-            "I-02": null,
-            "P-01": null,
-            "P-02": null,
-            "O-01": null
-          },
-          "contribuciones": {},
-          "total": null,
-          "incidencias": [
-            "A-01: evidencia pendiente",
-            "A-02: evidencia pendiente",
-            "A-03: evidencia pendiente",
-            "A-04: evidencia pendiente",
-            "A-05: evidencia pendiente",
-            "A-06: evidencia pendiente",
-            "A-07: evidencia pendiente",
-            "M-01: dato o procedencia pendiente",
-            "L-01: dato o procedencia pendiente",
-            "L-02: dato o procedencia pendiente",
-            "E-01: dato o procedencia pendiente",
-            "E-02: dato o procedencia pendiente",
-            "I-01: dato o procedencia pendiente",
-            "I-02: dato o procedencia pendiente",
-            "P-01: dato o procedencia pendiente",
-            "P-02: dato o procedencia pendiente",
-            "O-01: dato o procedencia pendiente"
-          ],
-          "espacio_id": "ESP-CYL-02",
-          "modalidad": "compra"
-        },
-        {
           "alternativa": "ESP-ARA-01",
           "admisibilidad": "inconcluso",
           "valores": {
@@ -638,57 +486,6 @@
           "modalidad": "alquiler"
         },
         {
-          "alternativa": "ESP-GAL-01",
-          "admisibilidad": "inconcluso",
-          "valores": {
-            "M-01": null,
-            "L-01": null,
-            "L-02": null,
-            "E-01": null,
-            "E-02": null,
-            "I-01": null,
-            "I-02": null,
-            "P-01": null,
-            "P-02": null,
-            "O-01": null
-          },
-          "puntuaciones": {
-            "M-01": null,
-            "L-01": null,
-            "L-02": null,
-            "E-01": null,
-            "E-02": null,
-            "I-01": null,
-            "I-02": null,
-            "P-01": null,
-            "P-02": null,
-            "O-01": null
-          },
-          "contribuciones": {},
-          "total": null,
-          "incidencias": [
-            "A-01: evidencia pendiente",
-            "A-02: evidencia pendiente",
-            "A-03: evidencia pendiente",
-            "A-04: evidencia pendiente",
-            "A-05: evidencia pendiente",
-            "A-06: evidencia pendiente",
-            "A-07: evidencia pendiente",
-            "M-01: dato o procedencia pendiente",
-            "L-01: dato o procedencia pendiente",
-            "L-02: dato o procedencia pendiente",
-            "E-01: dato o procedencia pendiente",
-            "E-02: dato o procedencia pendiente",
-            "I-01: dato o procedencia pendiente",
-            "I-02: dato o procedencia pendiente",
-            "P-01: dato o procedencia pendiente",
-            "P-02: dato o procedencia pendiente",
-            "O-01: dato o procedencia pendiente"
-          ],
-          "espacio_id": "ESP-GAL-01",
-          "modalidad": "compra"
-        },
-        {
           "alternativa": "ESP-GAL-02",
           "admisibilidad": "inconcluso",
           "valores": {
@@ -746,6 +543,7 @@
         "Juicios pareados incompletos",
         "Criterios, escenarios y escalas pendientes de revisión",
         "Cobertura de alternativas comparables sin acreditar",
+        "Mínimo excepcional sin justificación de búsqueda y reemplazos",
         "No hay alternativa admisible con indicadores completos",
         "Alternativas con datos críticos inconclusos: no se puede cerrar comparación"
       ],
@@ -809,57 +607,6 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-CYL-02",
-          "admisibilidad": "inconcluso",
-          "valores": {
-            "M-01": null,
-            "L-01": null,
-            "L-02": null,
-            "E-01": null,
-            "E-02": null,
-            "I-01": null,
-            "I-02": null,
-            "P-01": null,
-            "P-02": null,
-            "O-01": null
-          },
-          "puntuaciones": {
-            "M-01": null,
-            "L-01": null,
-            "L-02": null,
-            "E-01": null,
-            "E-02": null,
-            "I-01": null,
-            "I-02": null,
-            "P-01": null,
-            "P-02": null,
-            "O-01": null
-          },
-          "contribuciones": {},
-          "total": null,
-          "incidencias": [
-            "A-01: evidencia pendiente",
-            "A-02: evidencia pendiente",
-            "A-03: evidencia pendiente",
-            "A-04: evidencia pendiente",
-            "A-05: evidencia pendiente",
-            "A-06: evidencia pendiente",
-            "A-07: evidencia pendiente",
-            "M-01: dato o procedencia pendiente",
-            "L-01: dato o procedencia pendiente",
-            "L-02: dato o procedencia pendiente",
-            "E-01: dato o procedencia pendiente",
-            "E-02: dato o procedencia pendiente",
-            "I-01: dato o procedencia pendiente",
-            "I-02: dato o procedencia pendiente",
-            "P-01: dato o procedencia pendiente",
-            "P-02: dato o procedencia pendiente",
-            "O-01: dato o procedencia pendiente"
-          ],
-          "espacio_id": "ESP-CYL-02",
-          "modalidad": "compra"
-        },
-        {
           "alternativa": "ESP-ARA-01",
           "admisibilidad": "inconcluso",
           "valores": {
@@ -962,57 +709,6 @@
           "modalidad": "alquiler"
         },
         {
-          "alternativa": "ESP-GAL-01",
-          "admisibilidad": "inconcluso",
-          "valores": {
-            "M-01": null,
-            "L-01": null,
-            "L-02": null,
-            "E-01": null,
-            "E-02": null,
-            "I-01": null,
-            "I-02": null,
-            "P-01": null,
-            "P-02": null,
-            "O-01": null
-          },
-          "puntuaciones": {
-            "M-01": null,
-            "L-01": null,
-            "L-02": null,
-            "E-01": null,
-            "E-02": null,
-            "I-01": null,
-            "I-02": null,
-            "P-01": null,
-            "P-02": null,
-            "O-01": null
-          },
-          "contribuciones": {},
-          "total": null,
-          "incidencias": [
-            "A-01: evidencia pendiente",
-            "A-02: evidencia pendiente",
-            "A-03: evidencia pendiente",
-            "A-04: evidencia pendiente",
-            "A-05: evidencia pendiente",
-            "A-06: evidencia pendiente",
-            "A-07: evidencia pendiente",
-            "M-01: dato o procedencia pendiente",
-            "L-01: dato o procedencia pendiente",
-            "L-02: dato o procedencia pendiente",
-            "E-01: dato o procedencia pendiente",
-            "E-02: dato o procedencia pendiente",
-            "I-01: dato o procedencia pendiente",
-            "I-02: dato o procedencia pendiente",
-            "P-01: dato o procedencia pendiente",
-            "P-02: dato o procedencia pendiente",
-            "O-01: dato o procedencia pendiente"
-          ],
-          "espacio_id": "ESP-GAL-01",
-          "modalidad": "compra"
-        },
-        {
           "alternativa": "ESP-GAL-02",
           "admisibilidad": "inconcluso",
           "valores": {
@@ -1070,6 +766,7 @@
         "Juicios pareados incompletos",
         "Criterios, escenarios y escalas pendientes de revisión",
         "Cobertura de alternativas comparables sin acreditar",
+        "Mínimo excepcional sin justificación de búsqueda y reemplazos",
         "No hay alternativa admisible con indicadores completos",
         "Alternativas con datos críticos inconclusos: no se puede cerrar comparación"
       ],
@@ -1133,57 +830,6 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-CYL-02",
-          "admisibilidad": "inconcluso",
-          "valores": {
-            "M-01": null,
-            "L-01": null,
-            "L-02": null,
-            "E-01": null,
-            "E-02": null,
-            "I-01": null,
-            "I-02": null,
-            "P-01": null,
-            "P-02": null,
-            "O-01": null
-          },
-          "puntuaciones": {
-            "M-01": null,
-            "L-01": null,
-            "L-02": null,
-            "E-01": null,
-            "E-02": null,
-            "I-01": null,
-            "I-02": null,
-            "P-01": null,
-            "P-02": null,
-            "O-01": null
-          },
-          "contribuciones": {},
-          "total": null,
-          "incidencias": [
-            "A-01: evidencia pendiente",
-            "A-02: evidencia pendiente",
-            "A-03: evidencia pendiente",
-            "A-04: evidencia pendiente",
-            "A-05: evidencia pendiente",
-            "A-06: evidencia pendiente",
-            "A-07: evidencia pendiente",
-            "M-01: dato o procedencia pendiente",
-            "L-01: dato o procedencia pendiente",
-            "L-02: dato o procedencia pendiente",
-            "E-01: dato o procedencia pendiente",
-            "E-02: dato o procedencia pendiente",
-            "I-01: dato o procedencia pendiente",
-            "I-02: dato o procedencia pendiente",
-            "P-01: dato o procedencia pendiente",
-            "P-02: dato o procedencia pendiente",
-            "O-01: dato o procedencia pendiente"
-          ],
-          "espacio_id": "ESP-CYL-02",
-          "modalidad": "compra"
-        },
-        {
           "alternativa": "ESP-ARA-01",
           "admisibilidad": "inconcluso",
           "valores": {
@@ -1286,57 +932,6 @@
           "modalidad": "alquiler"
         },
         {
-          "alternativa": "ESP-GAL-01",
-          "admisibilidad": "inconcluso",
-          "valores": {
-            "M-01": null,
-            "L-01": null,
-            "L-02": null,
-            "E-01": null,
-            "E-02": null,
-            "I-01": null,
-            "I-02": null,
-            "P-01": null,
-            "P-02": null,
-            "O-01": null
-          },
-          "puntuaciones": {
-            "M-01": null,
-            "L-01": null,
-            "L-02": null,
-            "E-01": null,
-            "E-02": null,
-            "I-01": null,
-            "I-02": null,
-            "P-01": null,
-            "P-02": null,
-            "O-01": null
-          },
-          "contribuciones": {},
-          "total": null,
-          "incidencias": [
-            "A-01: evidencia pendiente",
-            "A-02: evidencia pendiente",
-            "A-03: evidencia pendiente",
-            "A-04: evidencia pendiente",
-            "A-05: evidencia pendiente",
-            "A-06: evidencia pendiente",
-            "A-07: evidencia pendiente",
-            "M-01: dato o procedencia pendiente",
-            "L-01: dato o procedencia pendiente",
-            "L-02: dato o procedencia pendiente",
-            "E-01: dato o procedencia pendiente",
-            "E-02: dato o procedencia pendiente",
-            "I-01: dato o procedencia pendiente",
-            "I-02: dato o procedencia pendiente",
-            "P-01: dato o procedencia pendiente",
-            "P-02: dato o procedencia pendiente",
-            "O-01: dato o procedencia pendiente"
-          ],
-          "espacio_id": "ESP-GAL-01",
-          "modalidad": "compra"
-        },
-        {
           "alternativa": "ESP-GAL-02",
           "admisibilidad": "inconcluso",
           "valores": {
@@ -1394,6 +989,7 @@
         "Juicios pareados incompletos",
         "Criterios, escenarios y escalas pendientes de revisión",
         "Cobertura de alternativas comparables sin acreditar",
+        "Mínimo excepcional sin justificación de búsqueda y reemplazos",
         "No hay alternativa admisible con indicadores completos",
         "Alternativas con datos críticos inconclusos: no se puede cerrar comparación"
       ],
@@ -1457,57 +1053,6 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-CYL-02",
-          "admisibilidad": "inconcluso",
-          "valores": {
-            "M-01": null,
-            "L-01": null,
-            "L-02": null,
-            "E-01": null,
-            "E-02": null,
-            "I-01": null,
-            "I-02": null,
-            "P-01": null,
-            "P-02": null,
-            "O-01": null
-          },
-          "puntuaciones": {
-            "M-01": null,
-            "L-01": null,
-            "L-02": null,
-            "E-01": null,
-            "E-02": null,
-            "I-01": null,
-            "I-02": null,
-            "P-01": null,
-            "P-02": null,
-            "O-01": null
-          },
-          "contribuciones": {},
-          "total": null,
-          "incidencias": [
-            "A-01: evidencia pendiente",
-            "A-02: evidencia pendiente",
-            "A-03: evidencia pendiente",
-            "A-04: evidencia pendiente",
-            "A-05: evidencia pendiente",
-            "A-06: evidencia pendiente",
-            "A-07: evidencia pendiente",
-            "M-01: dato o procedencia pendiente",
-            "L-01: dato o procedencia pendiente",
-            "L-02: dato o procedencia pendiente",
-            "E-01: dato o procedencia pendiente",
-            "E-02: dato o procedencia pendiente",
-            "I-01: dato o procedencia pendiente",
-            "I-02: dato o procedencia pendiente",
-            "P-01: dato o procedencia pendiente",
-            "P-02: dato o procedencia pendiente",
-            "O-01: dato o procedencia pendiente"
-          ],
-          "espacio_id": "ESP-CYL-02",
-          "modalidad": "compra"
-        },
-        {
           "alternativa": "ESP-ARA-01",
           "admisibilidad": "inconcluso",
           "valores": {
@@ -1610,57 +1155,6 @@
           "modalidad": "alquiler"
         },
         {
-          "alternativa": "ESP-GAL-01",
-          "admisibilidad": "inconcluso",
-          "valores": {
-            "M-01": null,
-            "L-01": null,
-            "L-02": null,
-            "E-01": null,
-            "E-02": null,
-            "I-01": null,
-            "I-02": null,
-            "P-01": null,
-            "P-02": null,
-            "O-01": null
-          },
-          "puntuaciones": {
-            "M-01": null,
-            "L-01": null,
-            "L-02": null,
-            "E-01": null,
-            "E-02": null,
-            "I-01": null,
-            "I-02": null,
-            "P-01": null,
-            "P-02": null,
-            "O-01": null
-          },
-          "contribuciones": {},
-          "total": null,
-          "incidencias": [
-            "A-01: evidencia pendiente",
-            "A-02: evidencia pendiente",
-            "A-03: evidencia pendiente",
-            "A-04: evidencia pendiente",
-            "A-05: evidencia pendiente",
-            "A-06: evidencia pendiente",
-            "A-07: evidencia pendiente",
-            "M-01: dato o procedencia pendiente",
-            "L-01: dato o procedencia pendiente",
-            "L-02: dato o procedencia pendiente",
-            "E-01: dato o procedencia pendiente",
-            "E-02: dato o procedencia pendiente",
-            "I-01: dato o procedencia pendiente",
-            "I-02: dato o procedencia pendiente",
-            "P-01: dato o procedencia pendiente",
-            "P-02: dato o procedencia pendiente",
-            "O-01: dato o procedencia pendiente"
-          ],
-          "espacio_id": "ESP-GAL-01",
-          "modalidad": "compra"
-        },
-        {
           "alternativa": "ESP-GAL-02",
           "admisibilidad": "inconcluso",
           "valores": {
@@ -1718,6 +1212,7 @@
         "Juicios pareados incompletos",
         "Criterios, escenarios y escalas pendientes de revisión",
         "Cobertura de alternativas comparables sin acreditar",
+        "Mínimo excepcional sin justificación de búsqueda y reemplazos",
         "No hay alternativa admisible con indicadores completos",
         "Alternativas con datos críticos inconclusos: no se puede cerrar comparación"
       ],
@@ -1781,57 +1276,6 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-CYL-02",
-          "admisibilidad": "inconcluso",
-          "valores": {
-            "M-01": null,
-            "L-01": null,
-            "L-02": null,
-            "E-01": null,
-            "E-02": null,
-            "I-01": null,
-            "I-02": null,
-            "P-01": null,
-            "P-02": null,
-            "O-01": null
-          },
-          "puntuaciones": {
-            "M-01": null,
-            "L-01": null,
-            "L-02": null,
-            "E-01": null,
-            "E-02": null,
-            "I-01": null,
-            "I-02": null,
-            "P-01": null,
-            "P-02": null,
-            "O-01": null
-          },
-          "contribuciones": {},
-          "total": null,
-          "incidencias": [
-            "A-01: evidencia pendiente",
-            "A-02: evidencia pendiente",
-            "A-03: evidencia pendiente",
-            "A-04: evidencia pendiente",
-            "A-05: evidencia pendiente",
-            "A-06: evidencia pendiente",
-            "A-07: evidencia pendiente",
-            "M-01: dato o procedencia pendiente",
-            "L-01: dato o procedencia pendiente",
-            "L-02: dato o procedencia pendiente",
-            "E-01: dato o procedencia pendiente",
-            "E-02: dato o procedencia pendiente",
-            "I-01: dato o procedencia pendiente",
-            "I-02: dato o procedencia pendiente",
-            "P-01: dato o procedencia pendiente",
-            "P-02: dato o procedencia pendiente",
-            "O-01: dato o procedencia pendiente"
-          ],
-          "espacio_id": "ESP-CYL-02",
-          "modalidad": "compra"
-        },
-        {
           "alternativa": "ESP-ARA-01",
           "admisibilidad": "inconcluso",
           "valores": {
@@ -1934,57 +1378,6 @@
           "modalidad": "alquiler"
         },
         {
-          "alternativa": "ESP-GAL-01",
-          "admisibilidad": "inconcluso",
-          "valores": {
-            "M-01": null,
-            "L-01": null,
-            "L-02": null,
-            "E-01": null,
-            "E-02": null,
-            "I-01": null,
-            "I-02": null,
-            "P-01": null,
-            "P-02": null,
-            "O-01": null
-          },
-          "puntuaciones": {
-            "M-01": null,
-            "L-01": null,
-            "L-02": null,
-            "E-01": null,
-            "E-02": null,
-            "I-01": null,
-            "I-02": null,
-            "P-01": null,
-            "P-02": null,
-            "O-01": null
-          },
-          "contribuciones": {},
-          "total": null,
-          "incidencias": [
-            "A-01: evidencia pendiente",
-            "A-02: evidencia pendiente",
-            "A-03: evidencia pendiente",
-            "A-04: evidencia pendiente",
-            "A-05: evidencia pendiente",
-            "A-06: evidencia pendiente",
-            "A-07: evidencia pendiente",
-            "M-01: dato o procedencia pendiente",
-            "L-01: dato o procedencia pendiente",
-            "L-02: dato o procedencia pendiente",
-            "E-01: dato o procedencia pendiente",
-            "E-02: dato o procedencia pendiente",
-            "I-01: dato o procedencia pendiente",
-            "I-02: dato o procedencia pendiente",
-            "P-01: dato o procedencia pendiente",
-            "P-02: dato o procedencia pendiente",
-            "O-01: dato o procedencia pendiente"
-          ],
-          "espacio_id": "ESP-GAL-01",
-          "modalidad": "compra"
-        },
-        {
           "alternativa": "ESP-GAL-02",
           "admisibilidad": "inconcluso",
           "valores": {
@@ -2042,6 +1435,7 @@
         "Juicios pareados incompletos",
         "Criterios, escenarios y escalas pendientes de revisión",
         "Cobertura de alternativas comparables sin acreditar",
+        "Mínimo excepcional sin justificación de búsqueda y reemplazos",
         "No hay alternativa admisible con indicadores completos",
         "Alternativas con datos críticos inconclusos: no se puede cerrar comparación"
       ],
@@ -2105,57 +1499,6 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-CYL-02",
-          "admisibilidad": "inconcluso",
-          "valores": {
-            "M-01": null,
-            "L-01": null,
-            "L-02": null,
-            "E-01": null,
-            "E-02": null,
-            "I-01": null,
-            "I-02": null,
-            "P-01": null,
-            "P-02": null,
-            "O-01": null
-          },
-          "puntuaciones": {
-            "M-01": null,
-            "L-01": null,
-            "L-02": null,
-            "E-01": null,
-            "E-02": null,
-            "I-01": null,
-            "I-02": null,
-            "P-01": null,
-            "P-02": null,
-            "O-01": null
-          },
-          "contribuciones": {},
-          "total": null,
-          "incidencias": [
-            "A-01: evidencia pendiente",
-            "A-02: evidencia pendiente",
-            "A-03: evidencia pendiente",
-            "A-04: evidencia pendiente",
-            "A-05: evidencia pendiente",
-            "A-06: evidencia pendiente",
-            "A-07: evidencia pendiente",
-            "M-01: dato o procedencia pendiente",
-            "L-01: dato o procedencia pendiente",
-            "L-02: dato o procedencia pendiente",
-            "E-01: dato o procedencia pendiente",
-            "E-02: dato o procedencia pendiente",
-            "I-01: dato o procedencia pendiente",
-            "I-02: dato o procedencia pendiente",
-            "P-01: dato o procedencia pendiente",
-            "P-02: dato o procedencia pendiente",
-            "O-01: dato o procedencia pendiente"
-          ],
-          "espacio_id": "ESP-CYL-02",
-          "modalidad": "compra"
-        },
-        {
           "alternativa": "ESP-ARA-01",
           "admisibilidad": "inconcluso",
           "valores": {
@@ -2258,57 +1601,6 @@
           "modalidad": "alquiler"
         },
         {
-          "alternativa": "ESP-GAL-01",
-          "admisibilidad": "inconcluso",
-          "valores": {
-            "M-01": null,
-            "L-01": null,
-            "L-02": null,
-            "E-01": null,
-            "E-02": null,
-            "I-01": null,
-            "I-02": null,
-            "P-01": null,
-            "P-02": null,
-            "O-01": null
-          },
-          "puntuaciones": {
-            "M-01": null,
-            "L-01": null,
-            "L-02": null,
-            "E-01": null,
-            "E-02": null,
-            "I-01": null,
-            "I-02": null,
-            "P-01": null,
-            "P-02": null,
-            "O-01": null
-          },
-          "contribuciones": {},
-          "total": null,
-          "incidencias": [
-            "A-01: evidencia pendiente",
-            "A-02: evidencia pendiente",
-            "A-03: evidencia pendiente",
-            "A-04: evidencia pendiente",
-            "A-05: evidencia pendiente",
-            "A-06: evidencia pendiente",
-            "A-07: evidencia pendiente",
-            "M-01: dato o procedencia pendiente",
-            "L-01: dato o procedencia pendiente",
-            "L-02: dato o procedencia pendiente",
-            "E-01: dato o procedencia pendiente",
-            "E-02: dato o procedencia pendiente",
-            "I-01: dato o procedencia pendiente",
-            "I-02: dato o procedencia pendiente",
-            "P-01: dato o procedencia pendiente",
-            "P-02: dato o procedencia pendiente",
-            "O-01: dato o procedencia pendiente"
-          ],
-          "espacio_id": "ESP-GAL-01",
-          "modalidad": "compra"
-        },
-        {
           "alternativa": "ESP-GAL-02",
           "admisibilidad": "inconcluso",
           "valores": {
@@ -2366,6 +1658,7 @@
         "Juicios pareados incompletos",
         "Criterios, escenarios y escalas pendientes de revisión",
         "Cobertura de alternativas comparables sin acreditar",
+        "Mínimo excepcional sin justificación de búsqueda y reemplazos",
         "No hay alternativa admisible con indicadores completos",
         "Alternativas con datos críticos inconclusos: no se puede cerrar comparación"
       ],
@@ -2429,57 +1722,6 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-CYL-02",
-          "admisibilidad": "inconcluso",
-          "valores": {
-            "M-01": null,
-            "L-01": null,
-            "L-02": null,
-            "E-01": null,
-            "E-02": null,
-            "I-01": null,
-            "I-02": null,
-            "P-01": null,
-            "P-02": null,
-            "O-01": null
-          },
-          "puntuaciones": {
-            "M-01": null,
-            "L-01": null,
-            "L-02": null,
-            "E-01": null,
-            "E-02": null,
-            "I-01": null,
-            "I-02": null,
-            "P-01": null,
-            "P-02": null,
-            "O-01": null
-          },
-          "contribuciones": {},
-          "total": null,
-          "incidencias": [
-            "A-01: evidencia pendiente",
-            "A-02: evidencia pendiente",
-            "A-03: evidencia pendiente",
-            "A-04: evidencia pendiente",
-            "A-05: evidencia pendiente",
-            "A-06: evidencia pendiente",
-            "A-07: evidencia pendiente",
-            "M-01: dato o procedencia pendiente",
-            "L-01: dato o procedencia pendiente",
-            "L-02: dato o procedencia pendiente",
-            "E-01: dato o procedencia pendiente",
-            "E-02: dato o procedencia pendiente",
-            "I-01: dato o procedencia pendiente",
-            "I-02: dato o procedencia pendiente",
-            "P-01: dato o procedencia pendiente",
-            "P-02: dato o procedencia pendiente",
-            "O-01: dato o procedencia pendiente"
-          ],
-          "espacio_id": "ESP-CYL-02",
-          "modalidad": "compra"
-        },
-        {
           "alternativa": "ESP-ARA-01",
           "admisibilidad": "inconcluso",
           "valores": {
@@ -2582,57 +1824,6 @@
           "modalidad": "alquiler"
         },
         {
-          "alternativa": "ESP-GAL-01",
-          "admisibilidad": "inconcluso",
-          "valores": {
-            "M-01": null,
-            "L-01": null,
-            "L-02": null,
-            "E-01": null,
-            "E-02": null,
-            "I-01": null,
-            "I-02": null,
-            "P-01": null,
-            "P-02": null,
-            "O-01": null
-          },
-          "puntuaciones": {
-            "M-01": null,
-            "L-01": null,
-            "L-02": null,
-            "E-01": null,
-            "E-02": null,
-            "I-01": null,
-            "I-02": null,
-            "P-01": null,
-            "P-02": null,
-            "O-01": null
-          },
-          "contribuciones": {},
-          "total": null,
-          "incidencias": [
-            "A-01: evidencia pendiente",
-            "A-02: evidencia pendiente",
-            "A-03: evidencia pendiente",
-            "A-04: evidencia pendiente",
-            "A-05: evidencia pendiente",
-            "A-06: evidencia pendiente",
-            "A-07: evidencia pendiente",
-            "M-01: dato o procedencia pendiente",
-            "L-01: dato o procedencia pendiente",
-            "L-02: dato o procedencia pendiente",
-            "E-01: dato o procedencia pendiente",
-            "E-02: dato o procedencia pendiente",
-            "I-01: dato o procedencia pendiente",
-            "I-02: dato o procedencia pendiente",
-            "P-01: dato o procedencia pendiente",
-            "P-02: dato o procedencia pendiente",
-            "O-01: dato o procedencia pendiente"
-          ],
-          "espacio_id": "ESP-GAL-01",
-          "modalidad": "compra"
-        },
-        {
           "alternativa": "ESP-GAL-02",
           "admisibilidad": "inconcluso",
           "valores": {
@@ -2690,6 +1881,7 @@
         "Juicios pareados incompletos",
         "Criterios, escenarios y escalas pendientes de revisión",
         "Cobertura de alternativas comparables sin acreditar",
+        "Mínimo excepcional sin justificación de búsqueda y reemplazos",
         "No hay alternativa admisible con indicadores completos",
         "Alternativas con datos críticos inconclusos: no se puede cerrar comparación"
       ],
@@ -2753,57 +1945,6 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-CYL-02",
-          "admisibilidad": "inconcluso",
-          "valores": {
-            "M-01": null,
-            "L-01": null,
-            "L-02": null,
-            "E-01": null,
-            "E-02": null,
-            "I-01": null,
-            "I-02": null,
-            "P-01": null,
-            "P-02": null,
-            "O-01": null
-          },
-          "puntuaciones": {
-            "M-01": null,
-            "L-01": null,
-            "L-02": null,
-            "E-01": null,
-            "E-02": null,
-            "I-01": null,
-            "I-02": null,
-            "P-01": null,
-            "P-02": null,
-            "O-01": null
-          },
-          "contribuciones": {},
-          "total": null,
-          "incidencias": [
-            "A-01: evidencia pendiente",
-            "A-02: evidencia pendiente",
-            "A-03: evidencia pendiente",
-            "A-04: evidencia pendiente",
-            "A-05: evidencia pendiente",
-            "A-06: evidencia pendiente",
-            "A-07: evidencia pendiente",
-            "M-01: dato o procedencia pendiente",
-            "L-01: dato o procedencia pendiente",
-            "L-02: dato o procedencia pendiente",
-            "E-01: dato o procedencia pendiente",
-            "E-02: dato o procedencia pendiente",
-            "I-01: dato o procedencia pendiente",
-            "I-02: dato o procedencia pendiente",
-            "P-01: dato o procedencia pendiente",
-            "P-02: dato o procedencia pendiente",
-            "O-01: dato o procedencia pendiente"
-          ],
-          "espacio_id": "ESP-CYL-02",
-          "modalidad": "compra"
-        },
-        {
           "alternativa": "ESP-ARA-01",
           "admisibilidad": "inconcluso",
           "valores": {
@@ -2906,57 +2047,6 @@
           "modalidad": "alquiler"
         },
         {
-          "alternativa": "ESP-GAL-01",
-          "admisibilidad": "inconcluso",
-          "valores": {
-            "M-01": null,
-            "L-01": null,
-            "L-02": null,
-            "E-01": null,
-            "E-02": null,
-            "I-01": null,
-            "I-02": null,
-            "P-01": null,
-            "P-02": null,
-            "O-01": null
-          },
-          "puntuaciones": {
-            "M-01": null,
-            "L-01": null,
-            "L-02": null,
-            "E-01": null,
-            "E-02": null,
-            "I-01": null,
-            "I-02": null,
-            "P-01": null,
-            "P-02": null,
-            "O-01": null
-          },
-          "contribuciones": {},
-          "total": null,
-          "incidencias": [
-            "A-01: evidencia pendiente",
-            "A-02: evidencia pendiente",
-            "A-03: evidencia pendiente",
-            "A-04: evidencia pendiente",
-            "A-05: evidencia pendiente",
-            "A-06: evidencia pendiente",
-            "A-07: evidencia pendiente",
-            "M-01: dato o procedencia pendiente",
-            "L-01: dato o procedencia pendiente",
-            "L-02: dato o procedencia pendiente",
-            "E-01: dato o procedencia pendiente",
-            "E-02: dato o procedencia pendiente",
-            "I-01: dato o procedencia pendiente",
-            "I-02: dato o procedencia pendiente",
-            "P-01: dato o procedencia pendiente",
-            "P-02: dato o procedencia pendiente",
-            "O-01: dato o procedencia pendiente"
-          ],
-          "espacio_id": "ESP-GAL-01",
-          "modalidad": "compra"
-        },
-        {
           "alternativa": "ESP-GAL-02",
           "admisibilidad": "inconcluso",
           "valores": {
@@ -3014,6 +2104,7 @@
         "Juicios pareados incompletos",
         "Criterios, escenarios y escalas pendientes de revisión",
         "Cobertura de alternativas comparables sin acreditar",
+        "Mínimo excepcional sin justificación de búsqueda y reemplazos",
         "No hay alternativa admisible con indicadores completos",
         "Alternativas con datos críticos inconclusos: no se puede cerrar comparación"
       ],
@@ -3077,57 +2168,6 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-CYL-02",
-          "admisibilidad": "inconcluso",
-          "valores": {
-            "M-01": null,
-            "L-01": null,
-            "L-02": null,
-            "E-01": null,
-            "E-02": null,
-            "I-01": null,
-            "I-02": null,
-            "P-01": null,
-            "P-02": null,
-            "O-01": null
-          },
-          "puntuaciones": {
-            "M-01": null,
-            "L-01": null,
-            "L-02": null,
-            "E-01": null,
-            "E-02": null,
-            "I-01": null,
-            "I-02": null,
-            "P-01": null,
-            "P-02": null,
-            "O-01": null
-          },
-          "contribuciones": {},
-          "total": null,
-          "incidencias": [
-            "A-01: evidencia pendiente",
-            "A-02: evidencia pendiente",
-            "A-03: evidencia pendiente",
-            "A-04: evidencia pendiente",
-            "A-05: evidencia pendiente",
-            "A-06: evidencia pendiente",
-            "A-07: evidencia pendiente",
-            "M-01: dato o procedencia pendiente",
-            "L-01: dato o procedencia pendiente",
-            "L-02: dato o procedencia pendiente",
-            "E-01: dato o procedencia pendiente",
-            "E-02: dato o procedencia pendiente",
-            "I-01: dato o procedencia pendiente",
-            "I-02: dato o procedencia pendiente",
-            "P-01: dato o procedencia pendiente",
-            "P-02: dato o procedencia pendiente",
-            "O-01: dato o procedencia pendiente"
-          ],
-          "espacio_id": "ESP-CYL-02",
-          "modalidad": "compra"
-        },
-        {
           "alternativa": "ESP-ARA-01",
           "admisibilidad": "inconcluso",
           "valores": {
@@ -3230,57 +2270,6 @@
           "modalidad": "alquiler"
         },
         {
-          "alternativa": "ESP-GAL-01",
-          "admisibilidad": "inconcluso",
-          "valores": {
-            "M-01": null,
-            "L-01": null,
-            "L-02": null,
-            "E-01": null,
-            "E-02": null,
-            "I-01": null,
-            "I-02": null,
-            "P-01": null,
-            "P-02": null,
-            "O-01": null
-          },
-          "puntuaciones": {
-            "M-01": null,
-            "L-01": null,
-            "L-02": null,
-            "E-01": null,
-            "E-02": null,
-            "I-01": null,
-            "I-02": null,
-            "P-01": null,
-            "P-02": null,
-            "O-01": null
-          },
-          "contribuciones": {},
-          "total": null,
-          "incidencias": [
-            "A-01: evidencia pendiente",
-            "A-02: evidencia pendiente",
-            "A-03: evidencia pendiente",
-            "A-04: evidencia pendiente",
-            "A-05: evidencia pendiente",
-            "A-06: evidencia pendiente",
-            "A-07: evidencia pendiente",
-            "M-01: dato o procedencia pendiente",
-            "L-01: dato o procedencia pendiente",
-            "L-02: dato o procedencia pendiente",
-            "E-01: dato o procedencia pendiente",
-            "E-02: dato o procedencia pendiente",
-            "I-01: dato o procedencia pendiente",
-            "I-02: dato o procedencia pendiente",
-            "P-01: dato o procedencia pendiente",
-            "P-02: dato o procedencia pendiente",
-            "O-01: dato o procedencia pendiente"
-          ],
-          "espacio_id": "ESP-GAL-01",
-          "modalidad": "compra"
-        },
-        {
           "alternativa": "ESP-GAL-02",
           "admisibilidad": "inconcluso",
           "valores": {
@@ -3338,6 +2327,7 @@
         "Juicios pareados incompletos",
         "Criterios, escenarios y escalas pendientes de revisión",
         "Cobertura de alternativas comparables sin acreditar",
+        "Mínimo excepcional sin justificación de búsqueda y reemplazos",
         "No hay alternativa admisible con indicadores completos",
         "Alternativas con datos críticos inconclusos: no se puede cerrar comparación"
       ],
@@ -3401,57 +2391,6 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-CYL-02",
-          "admisibilidad": "inconcluso",
-          "valores": {
-            "M-01": null,
-            "L-01": null,
-            "L-02": null,
-            "E-01": null,
-            "E-02": null,
-            "I-01": null,
-            "I-02": null,
-            "P-01": null,
-            "P-02": null,
-            "O-01": null
-          },
-          "puntuaciones": {
-            "M-01": null,
-            "L-01": null,
-            "L-02": null,
-            "E-01": null,
-            "E-02": null,
-            "I-01": null,
-            "I-02": null,
-            "P-01": null,
-            "P-02": null,
-            "O-01": null
-          },
-          "contribuciones": {},
-          "total": null,
-          "incidencias": [
-            "A-01: evidencia pendiente",
-            "A-02: evidencia pendiente",
-            "A-03: evidencia pendiente",
-            "A-04: evidencia pendiente",
-            "A-05: evidencia pendiente",
-            "A-06: evidencia pendiente",
-            "A-07: evidencia pendiente",
-            "M-01: dato o procedencia pendiente",
-            "L-01: dato o procedencia pendiente",
-            "L-02: dato o procedencia pendiente",
-            "E-01: dato o procedencia pendiente",
-            "E-02: dato o procedencia pendiente",
-            "I-01: dato o procedencia pendiente",
-            "I-02: dato o procedencia pendiente",
-            "P-01: dato o procedencia pendiente",
-            "P-02: dato o procedencia pendiente",
-            "O-01: dato o procedencia pendiente"
-          ],
-          "espacio_id": "ESP-CYL-02",
-          "modalidad": "compra"
-        },
-        {
           "alternativa": "ESP-ARA-01",
           "admisibilidad": "inconcluso",
           "valores": {
@@ -3554,57 +2493,6 @@
           "modalidad": "alquiler"
         },
         {
-          "alternativa": "ESP-GAL-01",
-          "admisibilidad": "inconcluso",
-          "valores": {
-            "M-01": null,
-            "L-01": null,
-            "L-02": null,
-            "E-01": null,
-            "E-02": null,
-            "I-01": null,
-            "I-02": null,
-            "P-01": null,
-            "P-02": null,
-            "O-01": null
-          },
-          "puntuaciones": {
-            "M-01": null,
-            "L-01": null,
-            "L-02": null,
-            "E-01": null,
-            "E-02": null,
-            "I-01": null,
-            "I-02": null,
-            "P-01": null,
-            "P-02": null,
-            "O-01": null
-          },
-          "contribuciones": {},
-          "total": null,
-          "incidencias": [
-            "A-01: evidencia pendiente",
-            "A-02: evidencia pendiente",
-            "A-03: evidencia pendiente",
-            "A-04: evidencia pendiente",
-            "A-05: evidencia pendiente",
-            "A-06: evidencia pendiente",
-            "A-07: evidencia pendiente",
-            "M-01: dato o procedencia pendiente",
-            "L-01: dato o procedencia pendiente",
-            "L-02: dato o procedencia pendiente",
-            "E-01: dato o procedencia pendiente",
-            "E-02: dato o procedencia pendiente",
-            "I-01: dato o procedencia pendiente",
-            "I-02: dato o procedencia pendiente",
-            "P-01: dato o procedencia pendiente",
-            "P-02: dato o procedencia pendiente",
-            "O-01: dato o procedencia pendiente"
-          ],
-          "espacio_id": "ESP-GAL-01",
-          "modalidad": "compra"
-        },
-        {
           "alternativa": "ESP-GAL-02",
           "admisibilidad": "inconcluso",
           "valores": {
@@ -3662,6 +2550,7 @@
         "Juicios pareados incompletos",
         "Criterios, escenarios y escalas pendientes de revisión",
         "Cobertura de alternativas comparables sin acreditar",
+        "Mínimo excepcional sin justificación de búsqueda y reemplazos",
         "No hay alternativa admisible con indicadores completos",
         "Alternativas con datos críticos inconclusos: no se puede cerrar comparación"
       ],
@@ -3725,57 +2614,6 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-CYL-02",
-          "admisibilidad": "inconcluso",
-          "valores": {
-            "M-01": null,
-            "L-01": null,
-            "L-02": null,
-            "E-01": null,
-            "E-02": null,
-            "I-01": null,
-            "I-02": null,
-            "P-01": null,
-            "P-02": null,
-            "O-01": null
-          },
-          "puntuaciones": {
-            "M-01": null,
-            "L-01": null,
-            "L-02": null,
-            "E-01": null,
-            "E-02": null,
-            "I-01": null,
-            "I-02": null,
-            "P-01": null,
-            "P-02": null,
-            "O-01": null
-          },
-          "contribuciones": {},
-          "total": null,
-          "incidencias": [
-            "A-01: evidencia pendiente",
-            "A-02: evidencia pendiente",
-            "A-03: evidencia pendiente",
-            "A-04: evidencia pendiente",
-            "A-05: evidencia pendiente",
-            "A-06: evidencia pendiente",
-            "A-07: evidencia pendiente",
-            "M-01: dato o procedencia pendiente",
-            "L-01: dato o procedencia pendiente",
-            "L-02: dato o procedencia pendiente",
-            "E-01: dato o procedencia pendiente",
-            "E-02: dato o procedencia pendiente",
-            "I-01: dato o procedencia pendiente",
-            "I-02: dato o procedencia pendiente",
-            "P-01: dato o procedencia pendiente",
-            "P-02: dato o procedencia pendiente",
-            "O-01: dato o procedencia pendiente"
-          ],
-          "espacio_id": "ESP-CYL-02",
-          "modalidad": "compra"
-        },
-        {
           "alternativa": "ESP-ARA-01",
           "admisibilidad": "inconcluso",
           "valores": {
@@ -3878,57 +2716,6 @@
           "modalidad": "alquiler"
         },
         {
-          "alternativa": "ESP-GAL-01",
-          "admisibilidad": "inconcluso",
-          "valores": {
-            "M-01": null,
-            "L-01": null,
-            "L-02": null,
-            "E-01": null,
-            "E-02": null,
-            "I-01": null,
-            "I-02": null,
-            "P-01": null,
-            "P-02": null,
-            "O-01": null
-          },
-          "puntuaciones": {
-            "M-01": null,
-            "L-01": null,
-            "L-02": null,
-            "E-01": null,
-            "E-02": null,
-            "I-01": null,
-            "I-02": null,
-            "P-01": null,
-            "P-02": null,
-            "O-01": null
-          },
-          "contribuciones": {},
-          "total": null,
-          "incidencias": [
-            "A-01: evidencia pendiente",
-            "A-02: evidencia pendiente",
-            "A-03: evidencia pendiente",
-            "A-04: evidencia pendiente",
-            "A-05: evidencia pendiente",
-            "A-06: evidencia pendiente",
-            "A-07: evidencia pendiente",
-            "M-01: dato o procedencia pendiente",
-            "L-01: dato o procedencia pendiente",
-            "L-02: dato o procedencia pendiente",
-            "E-01: dato o procedencia pendiente",
-            "E-02: dato o procedencia pendiente",
-            "I-01: dato o procedencia pendiente",
-            "I-02: dato o procedencia pendiente",
-            "P-01: dato o procedencia pendiente",
-            "P-02: dato o procedencia pendiente",
-            "O-01: dato o procedencia pendiente"
-          ],
-          "espacio_id": "ESP-GAL-01",
-          "modalidad": "compra"
-        },
-        {
           "alternativa": "ESP-GAL-02",
           "admisibilidad": "inconcluso",
           "valores": {
@@ -3986,6 +2773,7 @@
         "Juicios pareados incompletos",
         "Criterios, escenarios y escalas pendientes de revisión",
         "Cobertura de alternativas comparables sin acreditar",
+        "Mínimo excepcional sin justificación de búsqueda y reemplazos",
         "No hay alternativa admisible con indicadores completos",
         "Alternativas con datos críticos inconclusos: no se puede cerrar comparación"
       ],
@@ -4049,57 +2837,6 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-CYL-02",
-          "admisibilidad": "inconcluso",
-          "valores": {
-            "M-01": null,
-            "L-01": null,
-            "L-02": null,
-            "E-01": null,
-            "E-02": null,
-            "I-01": null,
-            "I-02": null,
-            "P-01": null,
-            "P-02": null,
-            "O-01": null
-          },
-          "puntuaciones": {
-            "M-01": null,
-            "L-01": null,
-            "L-02": null,
-            "E-01": null,
-            "E-02": null,
-            "I-01": null,
-            "I-02": null,
-            "P-01": null,
-            "P-02": null,
-            "O-01": null
-          },
-          "contribuciones": {},
-          "total": null,
-          "incidencias": [
-            "A-01: evidencia pendiente",
-            "A-02: evidencia pendiente",
-            "A-03: evidencia pendiente",
-            "A-04: evidencia pendiente",
-            "A-05: evidencia pendiente",
-            "A-06: evidencia pendiente",
-            "A-07: evidencia pendiente",
-            "M-01: dato o procedencia pendiente",
-            "L-01: dato o procedencia pendiente",
-            "L-02: dato o procedencia pendiente",
-            "E-01: dato o procedencia pendiente",
-            "E-02: dato o procedencia pendiente",
-            "I-01: dato o procedencia pendiente",
-            "I-02: dato o procedencia pendiente",
-            "P-01: dato o procedencia pendiente",
-            "P-02: dato o procedencia pendiente",
-            "O-01: dato o procedencia pendiente"
-          ],
-          "espacio_id": "ESP-CYL-02",
-          "modalidad": "compra"
-        },
-        {
           "alternativa": "ESP-ARA-01",
           "admisibilidad": "inconcluso",
           "valores": {
@@ -4202,57 +2939,6 @@
           "modalidad": "alquiler"
         },
         {
-          "alternativa": "ESP-GAL-01",
-          "admisibilidad": "inconcluso",
-          "valores": {
-            "M-01": null,
-            "L-01": null,
-            "L-02": null,
-            "E-01": null,
-            "E-02": null,
-            "I-01": null,
-            "I-02": null,
-            "P-01": null,
-            "P-02": null,
-            "O-01": null
-          },
-          "puntuaciones": {
-            "M-01": null,
-            "L-01": null,
-            "L-02": null,
-            "E-01": null,
-            "E-02": null,
-            "I-01": null,
-            "I-02": null,
-            "P-01": null,
-            "P-02": null,
-            "O-01": null
-          },
-          "contribuciones": {},
-          "total": null,
-          "incidencias": [
-            "A-01: evidencia pendiente",
-            "A-02: evidencia pendiente",
-            "A-03: evidencia pendiente",
-            "A-04: evidencia pendiente",
-            "A-05: evidencia pendiente",
-            "A-06: evidencia pendiente",
-            "A-07: evidencia pendiente",
-            "M-01: dato o procedencia pendiente",
-            "L-01: dato o procedencia pendiente",
-            "L-02: dato o procedencia pendiente",
-            "E-01: dato o procedencia pendiente",
-            "E-02: dato o procedencia pendiente",
-            "I-01: dato o procedencia pendiente",
-            "I-02: dato o procedencia pendiente",
-            "P-01: dato o procedencia pendiente",
-            "P-02: dato o procedencia pendiente",
-            "O-01: dato o procedencia pendiente"
-          ],
-          "espacio_id": "ESP-GAL-01",
-          "modalidad": "compra"
-        },
-        {
           "alternativa": "ESP-GAL-02",
           "admisibilidad": "inconcluso",
           "valores": {
@@ -4310,6 +2996,7 @@
         "Juicios pareados incompletos",
         "Criterios, escenarios y escalas pendientes de revisión",
         "Cobertura de alternativas comparables sin acreditar",
+        "Mínimo excepcional sin justificación de búsqueda y reemplazos",
         "No hay alternativa admisible con indicadores completos",
         "Alternativas con datos críticos inconclusos: no se puede cerrar comparación"
       ],
@@ -4373,57 +3060,6 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-CYL-02",
-          "admisibilidad": "inconcluso",
-          "valores": {
-            "M-01": null,
-            "L-01": null,
-            "L-02": null,
-            "E-01": null,
-            "E-02": null,
-            "I-01": null,
-            "I-02": null,
-            "P-01": null,
-            "P-02": null,
-            "O-01": null
-          },
-          "puntuaciones": {
-            "M-01": null,
-            "L-01": null,
-            "L-02": null,
-            "E-01": null,
-            "E-02": null,
-            "I-01": null,
-            "I-02": null,
-            "P-01": null,
-            "P-02": null,
-            "O-01": null
-          },
-          "contribuciones": {},
-          "total": null,
-          "incidencias": [
-            "A-01: evidencia pendiente",
-            "A-02: evidencia pendiente",
-            "A-03: evidencia pendiente",
-            "A-04: evidencia pendiente",
-            "A-05: evidencia pendiente",
-            "A-06: evidencia pendiente",
-            "A-07: evidencia pendiente",
-            "M-01: dato o procedencia pendiente",
-            "L-01: dato o procedencia pendiente",
-            "L-02: dato o procedencia pendiente",
-            "E-01: dato o procedencia pendiente",
-            "E-02: dato o procedencia pendiente",
-            "I-01: dato o procedencia pendiente",
-            "I-02: dato o procedencia pendiente",
-            "P-01: dato o procedencia pendiente",
-            "P-02: dato o procedencia pendiente",
-            "O-01: dato o procedencia pendiente"
-          ],
-          "espacio_id": "ESP-CYL-02",
-          "modalidad": "compra"
-        },
-        {
           "alternativa": "ESP-ARA-01",
           "admisibilidad": "inconcluso",
           "valores": {
@@ -4526,57 +3162,6 @@
           "modalidad": "alquiler"
         },
         {
-          "alternativa": "ESP-GAL-01",
-          "admisibilidad": "inconcluso",
-          "valores": {
-            "M-01": null,
-            "L-01": null,
-            "L-02": null,
-            "E-01": null,
-            "E-02": null,
-            "I-01": null,
-            "I-02": null,
-            "P-01": null,
-            "P-02": null,
-            "O-01": null
-          },
-          "puntuaciones": {
-            "M-01": null,
-            "L-01": null,
-            "L-02": null,
-            "E-01": null,
-            "E-02": null,
-            "I-01": null,
-            "I-02": null,
-            "P-01": null,
-            "P-02": null,
-            "O-01": null
-          },
-          "contribuciones": {},
-          "total": null,
-          "incidencias": [
-            "A-01: evidencia pendiente",
-            "A-02: evidencia pendiente",
-            "A-03: evidencia pendiente",
-            "A-04: evidencia pendiente",
-            "A-05: evidencia pendiente",
-            "A-06: evidencia pendiente",
-            "A-07: evidencia pendiente",
-            "M-01: dato o procedencia pendiente",
-            "L-01: dato o procedencia pendiente",
-            "L-02: dato o procedencia pendiente",
-            "E-01: dato o procedencia pendiente",
-            "E-02: dato o procedencia pendiente",
-            "I-01: dato o procedencia pendiente",
-            "I-02: dato o procedencia pendiente",
-            "P-01: dato o procedencia pendiente",
-            "P-02: dato o procedencia pendiente",
-            "O-01: dato o procedencia pendiente"
-          ],
-          "espacio_id": "ESP-GAL-01",
-          "modalidad": "compra"
-        },
-        {
           "alternativa": "ESP-GAL-02",
           "admisibilidad": "inconcluso",
           "valores": {
@@ -4634,6 +3219,7 @@
         "Juicios pareados incompletos",
         "Criterios, escenarios y escalas pendientes de revisión",
         "Cobertura de alternativas comparables sin acreditar",
+        "Mínimo excepcional sin justificación de búsqueda y reemplazos",
         "No hay alternativa admisible con indicadores completos",
         "Alternativas con datos críticos inconclusos: no se puede cerrar comparación"
       ],
@@ -4697,57 +3283,6 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-CYL-02",
-          "admisibilidad": "inconcluso",
-          "valores": {
-            "M-01": null,
-            "L-01": null,
-            "L-02": null,
-            "E-01": null,
-            "E-02": null,
-            "I-01": null,
-            "I-02": null,
-            "P-01": null,
-            "P-02": null,
-            "O-01": null
-          },
-          "puntuaciones": {
-            "M-01": null,
-            "L-01": null,
-            "L-02": null,
-            "E-01": null,
-            "E-02": null,
-            "I-01": null,
-            "I-02": null,
-            "P-01": null,
-            "P-02": null,
-            "O-01": null
-          },
-          "contribuciones": {},
-          "total": null,
-          "incidencias": [
-            "A-01: evidencia pendiente",
-            "A-02: evidencia pendiente",
-            "A-03: evidencia pendiente",
-            "A-04: evidencia pendiente",
-            "A-05: evidencia pendiente",
-            "A-06: evidencia pendiente",
-            "A-07: evidencia pendiente",
-            "M-01: dato o procedencia pendiente",
-            "L-01: dato o procedencia pendiente",
-            "L-02: dato o procedencia pendiente",
-            "E-01: dato o procedencia pendiente",
-            "E-02: dato o procedencia pendiente",
-            "I-01: dato o procedencia pendiente",
-            "I-02: dato o procedencia pendiente",
-            "P-01: dato o procedencia pendiente",
-            "P-02: dato o procedencia pendiente",
-            "O-01: dato o procedencia pendiente"
-          ],
-          "espacio_id": "ESP-CYL-02",
-          "modalidad": "compra"
-        },
-        {
           "alternativa": "ESP-ARA-01",
           "admisibilidad": "inconcluso",
           "valores": {
@@ -4850,57 +3385,6 @@
           "modalidad": "alquiler"
         },
         {
-          "alternativa": "ESP-GAL-01",
-          "admisibilidad": "inconcluso",
-          "valores": {
-            "M-01": null,
-            "L-01": null,
-            "L-02": null,
-            "E-01": null,
-            "E-02": null,
-            "I-01": null,
-            "I-02": null,
-            "P-01": null,
-            "P-02": null,
-            "O-01": null
-          },
-          "puntuaciones": {
-            "M-01": null,
-            "L-01": null,
-            "L-02": null,
-            "E-01": null,
-            "E-02": null,
-            "I-01": null,
-            "I-02": null,
-            "P-01": null,
-            "P-02": null,
-            "O-01": null
-          },
-          "contribuciones": {},
-          "total": null,
-          "incidencias": [
-            "A-01: evidencia pendiente",
-            "A-02: evidencia pendiente",
-            "A-03: evidencia pendiente",
-            "A-04: evidencia pendiente",
-            "A-05: evidencia pendiente",
-            "A-06: evidencia pendiente",
-            "A-07: evidencia pendiente",
-            "M-01: dato o procedencia pendiente",
-            "L-01: dato o procedencia pendiente",
-            "L-02: dato o procedencia pendiente",
-            "E-01: dato o procedencia pendiente",
-            "E-02: dato o procedencia pendiente",
-            "I-01: dato o procedencia pendiente",
-            "I-02: dato o procedencia pendiente",
-            "P-01: dato o procedencia pendiente",
-            "P-02: dato o procedencia pendiente",
-            "O-01: dato o procedencia pendiente"
-          ],
-          "espacio_id": "ESP-GAL-01",
-          "modalidad": "compra"
-        },
-        {
           "alternativa": "ESP-GAL-02",
           "admisibilidad": "inconcluso",
           "valores": {
@@ -4958,6 +3442,7 @@
         "Juicios pareados incompletos",
         "Criterios, escenarios y escalas pendientes de revisión",
         "Cobertura de alternativas comparables sin acreditar",
+        "Mínimo excepcional sin justificación de búsqueda y reemplazos",
         "No hay alternativa admisible con indicadores completos",
         "Alternativas con datos críticos inconclusos: no se puede cerrar comparación"
       ],
@@ -5021,57 +3506,6 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-CYL-02",
-          "admisibilidad": "inconcluso",
-          "valores": {
-            "M-01": null,
-            "L-01": null,
-            "L-02": null,
-            "E-01": null,
-            "E-02": null,
-            "I-01": null,
-            "I-02": null,
-            "P-01": null,
-            "P-02": null,
-            "O-01": null
-          },
-          "puntuaciones": {
-            "M-01": null,
-            "L-01": null,
-            "L-02": null,
-            "E-01": null,
-            "E-02": null,
-            "I-01": null,
-            "I-02": null,
-            "P-01": null,
-            "P-02": null,
-            "O-01": null
-          },
-          "contribuciones": {},
-          "total": null,
-          "incidencias": [
-            "A-01: evidencia pendiente",
-            "A-02: evidencia pendiente",
-            "A-03: evidencia pendiente",
-            "A-04: evidencia pendiente",
-            "A-05: evidencia pendiente",
-            "A-06: evidencia pendiente",
-            "A-07: evidencia pendiente",
-            "M-01: dato o procedencia pendiente",
-            "L-01: dato o procedencia pendiente",
-            "L-02: dato o procedencia pendiente",
-            "E-01: dato o procedencia pendiente",
-            "E-02: dato o procedencia pendiente",
-            "I-01: dato o procedencia pendiente",
-            "I-02: dato o procedencia pendiente",
-            "P-01: dato o procedencia pendiente",
-            "P-02: dato o procedencia pendiente",
-            "O-01: dato o procedencia pendiente"
-          ],
-          "espacio_id": "ESP-CYL-02",
-          "modalidad": "compra"
-        },
-        {
           "alternativa": "ESP-ARA-01",
           "admisibilidad": "inconcluso",
           "valores": {
@@ -5174,57 +3608,6 @@
           "modalidad": "alquiler"
         },
         {
-          "alternativa": "ESP-GAL-01",
-          "admisibilidad": "inconcluso",
-          "valores": {
-            "M-01": null,
-            "L-01": null,
-            "L-02": null,
-            "E-01": null,
-            "E-02": null,
-            "I-01": null,
-            "I-02": null,
-            "P-01": null,
-            "P-02": null,
-            "O-01": null
-          },
-          "puntuaciones": {
-            "M-01": null,
-            "L-01": null,
-            "L-02": null,
-            "E-01": null,
-            "E-02": null,
-            "I-01": null,
-            "I-02": null,
-            "P-01": null,
-            "P-02": null,
-            "O-01": null
-          },
-          "contribuciones": {},
-          "total": null,
-          "incidencias": [
-            "A-01: evidencia pendiente",
-            "A-02: evidencia pendiente",
-            "A-03: evidencia pendiente",
-            "A-04: evidencia pendiente",
-            "A-05: evidencia pendiente",
-            "A-06: evidencia pendiente",
-            "A-07: evidencia pendiente",
-            "M-01: dato o procedencia pendiente",
-            "L-01: dato o procedencia pendiente",
-            "L-02: dato o procedencia pendiente",
-            "E-01: dato o procedencia pendiente",
-            "E-02: dato o procedencia pendiente",
-            "I-01: dato o procedencia pendiente",
-            "I-02: dato o procedencia pendiente",
-            "P-01: dato o procedencia pendiente",
-            "P-02: dato o procedencia pendiente",
-            "O-01: dato o procedencia pendiente"
-          ],
-          "espacio_id": "ESP-GAL-01",
-          "modalidad": "compra"
-        },
-        {
           "alternativa": "ESP-GAL-02",
           "admisibilidad": "inconcluso",
           "valores": {
@@ -5282,6 +3665,7 @@
         "Juicios pareados incompletos",
         "Criterios, escenarios y escalas pendientes de revisión",
         "Cobertura de alternativas comparables sin acreditar",
+        "Mínimo excepcional sin justificación de búsqueda y reemplazos",
         "No hay alternativa admisible con indicadores completos",
         "Alternativas con datos críticos inconclusos: no se puede cerrar comparación"
       ],
@@ -5345,57 +3729,6 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-CYL-02",
-          "admisibilidad": "inconcluso",
-          "valores": {
-            "M-01": null,
-            "L-01": null,
-            "L-02": null,
-            "E-01": null,
-            "E-02": null,
-            "I-01": null,
-            "I-02": null,
-            "P-01": null,
-            "P-02": null,
-            "O-01": null
-          },
-          "puntuaciones": {
-            "M-01": null,
-            "L-01": null,
-            "L-02": null,
-            "E-01": null,
-            "E-02": null,
-            "I-01": null,
-            "I-02": null,
-            "P-01": null,
-            "P-02": null,
-            "O-01": null
-          },
-          "contribuciones": {},
-          "total": null,
-          "incidencias": [
-            "A-01: evidencia pendiente",
-            "A-02: evidencia pendiente",
-            "A-03: evidencia pendiente",
-            "A-04: evidencia pendiente",
-            "A-05: evidencia pendiente",
-            "A-06: evidencia pendiente",
-            "A-07: evidencia pendiente",
-            "M-01: dato o procedencia pendiente",
-            "L-01: dato o procedencia pendiente",
-            "L-02: dato o procedencia pendiente",
-            "E-01: dato o procedencia pendiente",
-            "E-02: dato o procedencia pendiente",
-            "I-01: dato o procedencia pendiente",
-            "I-02: dato o procedencia pendiente",
-            "P-01: dato o procedencia pendiente",
-            "P-02: dato o procedencia pendiente",
-            "O-01: dato o procedencia pendiente"
-          ],
-          "espacio_id": "ESP-CYL-02",
-          "modalidad": "compra"
-        },
-        {
           "alternativa": "ESP-ARA-01",
           "admisibilidad": "inconcluso",
           "valores": {
@@ -5498,57 +3831,6 @@
           "modalidad": "alquiler"
         },
         {
-          "alternativa": "ESP-GAL-01",
-          "admisibilidad": "inconcluso",
-          "valores": {
-            "M-01": null,
-            "L-01": null,
-            "L-02": null,
-            "E-01": null,
-            "E-02": null,
-            "I-01": null,
-            "I-02": null,
-            "P-01": null,
-            "P-02": null,
-            "O-01": null
-          },
-          "puntuaciones": {
-            "M-01": null,
-            "L-01": null,
-            "L-02": null,
-            "E-01": null,
-            "E-02": null,
-            "I-01": null,
-            "I-02": null,
-            "P-01": null,
-            "P-02": null,
-            "O-01": null
-          },
-          "contribuciones": {},
-          "total": null,
-          "incidencias": [
-            "A-01: evidencia pendiente",
-            "A-02: evidencia pendiente",
-            "A-03: evidencia pendiente",
-            "A-04: evidencia pendiente",
-            "A-05: evidencia pendiente",
-            "A-06: evidencia pendiente",
-            "A-07: evidencia pendiente",
-            "M-01: dato o procedencia pendiente",
-            "L-01: dato o procedencia pendiente",
-            "L-02: dato o procedencia pendiente",
-            "E-01: dato o procedencia pendiente",
-            "E-02: dato o procedencia pendiente",
-            "I-01: dato o procedencia pendiente",
-            "I-02: dato o procedencia pendiente",
-            "P-01: dato o procedencia pendiente",
-            "P-02: dato o procedencia pendiente",
-            "O-01: dato o procedencia pendiente"
-          ],
-          "espacio_id": "ESP-GAL-01",
-          "modalidad": "compra"
-        },
-        {
           "alternativa": "ESP-GAL-02",
           "admisibilidad": "inconcluso",
           "valores": {
@@ -5606,6 +3888,7 @@
         "Juicios pareados incompletos",
         "Criterios, escenarios y escalas pendientes de revisión",
         "Cobertura de alternativas comparables sin acreditar",
+        "Mínimo excepcional sin justificación de búsqueda y reemplazos",
         "No hay alternativa admisible con indicadores completos",
         "Alternativas con datos críticos inconclusos: no se puede cerrar comparación"
       ],
@@ -5669,57 +3952,6 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-CYL-02",
-          "admisibilidad": "inconcluso",
-          "valores": {
-            "M-01": null,
-            "L-01": null,
-            "L-02": null,
-            "E-01": null,
-            "E-02": null,
-            "I-01": null,
-            "I-02": null,
-            "P-01": null,
-            "P-02": null,
-            "O-01": null
-          },
-          "puntuaciones": {
-            "M-01": null,
-            "L-01": null,
-            "L-02": null,
-            "E-01": null,
-            "E-02": null,
-            "I-01": null,
-            "I-02": null,
-            "P-01": null,
-            "P-02": null,
-            "O-01": null
-          },
-          "contribuciones": {},
-          "total": null,
-          "incidencias": [
-            "A-01: evidencia pendiente",
-            "A-02: evidencia pendiente",
-            "A-03: evidencia pendiente",
-            "A-04: evidencia pendiente",
-            "A-05: evidencia pendiente",
-            "A-06: evidencia pendiente",
-            "A-07: evidencia pendiente",
-            "M-01: dato o procedencia pendiente",
-            "L-01: dato o procedencia pendiente",
-            "L-02: dato o procedencia pendiente",
-            "E-01: dato o procedencia pendiente",
-            "E-02: dato o procedencia pendiente",
-            "I-01: dato o procedencia pendiente",
-            "I-02: dato o procedencia pendiente",
-            "P-01: dato o procedencia pendiente",
-            "P-02: dato o procedencia pendiente",
-            "O-01: dato o procedencia pendiente"
-          ],
-          "espacio_id": "ESP-CYL-02",
-          "modalidad": "compra"
-        },
-        {
           "alternativa": "ESP-ARA-01",
           "admisibilidad": "inconcluso",
           "valores": {
@@ -5822,57 +4054,6 @@
           "modalidad": "alquiler"
         },
         {
-          "alternativa": "ESP-GAL-01",
-          "admisibilidad": "inconcluso",
-          "valores": {
-            "M-01": null,
-            "L-01": null,
-            "L-02": null,
-            "E-01": null,
-            "E-02": null,
-            "I-01": null,
-            "I-02": null,
-            "P-01": null,
-            "P-02": null,
-            "O-01": null
-          },
-          "puntuaciones": {
-            "M-01": null,
-            "L-01": null,
-            "L-02": null,
-            "E-01": null,
-            "E-02": null,
-            "I-01": null,
-            "I-02": null,
-            "P-01": null,
-            "P-02": null,
-            "O-01": null
-          },
-          "contribuciones": {},
-          "total": null,
-          "incidencias": [
-            "A-01: evidencia pendiente",
-            "A-02: evidencia pendiente",
-            "A-03: evidencia pendiente",
-            "A-04: evidencia pendiente",
-            "A-05: evidencia pendiente",
-            "A-06: evidencia pendiente",
-            "A-07: evidencia pendiente",
-            "M-01: dato o procedencia pendiente",
-            "L-01: dato o procedencia pendiente",
-            "L-02: dato o procedencia pendiente",
-            "E-01: dato o procedencia pendiente",
-            "E-02: dato o procedencia pendiente",
-            "I-01: dato o procedencia pendiente",
-            "I-02: dato o procedencia pendiente",
-            "P-01: dato o procedencia pendiente",
-            "P-02: dato o procedencia pendiente",
-            "O-01: dato o procedencia pendiente"
-          ],
-          "espacio_id": "ESP-GAL-01",
-          "modalidad": "compra"
-        },
-        {
           "alternativa": "ESP-GAL-02",
           "admisibilidad": "inconcluso",
           "valores": {
@@ -5930,6 +4111,7 @@
         "Juicios pareados incompletos",
         "Criterios, escenarios y escalas pendientes de revisión",
         "Cobertura de alternativas comparables sin acreditar",
+        "Mínimo excepcional sin justificación de búsqueda y reemplazos",
         "No hay alternativa admisible con indicadores completos",
         "Alternativas con datos críticos inconclusos: no se puede cerrar comparación"
       ],
@@ -5993,57 +4175,6 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-CYL-02",
-          "admisibilidad": "inconcluso",
-          "valores": {
-            "M-01": null,
-            "L-01": null,
-            "L-02": null,
-            "E-01": null,
-            "E-02": null,
-            "I-01": null,
-            "I-02": null,
-            "P-01": null,
-            "P-02": null,
-            "O-01": null
-          },
-          "puntuaciones": {
-            "M-01": null,
-            "L-01": null,
-            "L-02": null,
-            "E-01": null,
-            "E-02": null,
-            "I-01": null,
-            "I-02": null,
-            "P-01": null,
-            "P-02": null,
-            "O-01": null
-          },
-          "contribuciones": {},
-          "total": null,
-          "incidencias": [
-            "A-01: evidencia pendiente",
-            "A-02: evidencia pendiente",
-            "A-03: evidencia pendiente",
-            "A-04: evidencia pendiente",
-            "A-05: evidencia pendiente",
-            "A-06: evidencia pendiente",
-            "A-07: evidencia pendiente",
-            "M-01: dato o procedencia pendiente",
-            "L-01: dato o procedencia pendiente",
-            "L-02: dato o procedencia pendiente",
-            "E-01: dato o procedencia pendiente",
-            "E-02: dato o procedencia pendiente",
-            "I-01: dato o procedencia pendiente",
-            "I-02: dato o procedencia pendiente",
-            "P-01: dato o procedencia pendiente",
-            "P-02: dato o procedencia pendiente",
-            "O-01: dato o procedencia pendiente"
-          ],
-          "espacio_id": "ESP-CYL-02",
-          "modalidad": "compra"
-        },
-        {
           "alternativa": "ESP-ARA-01",
           "admisibilidad": "inconcluso",
           "valores": {
@@ -6146,57 +4277,6 @@
           "modalidad": "alquiler"
         },
         {
-          "alternativa": "ESP-GAL-01",
-          "admisibilidad": "inconcluso",
-          "valores": {
-            "M-01": null,
-            "L-01": null,
-            "L-02": null,
-            "E-01": null,
-            "E-02": null,
-            "I-01": null,
-            "I-02": null,
-            "P-01": null,
-            "P-02": null,
-            "O-01": null
-          },
-          "puntuaciones": {
-            "M-01": null,
-            "L-01": null,
-            "L-02": null,
-            "E-01": null,
-            "E-02": null,
-            "I-01": null,
-            "I-02": null,
-            "P-01": null,
-            "P-02": null,
-            "O-01": null
-          },
-          "contribuciones": {},
-          "total": null,
-          "incidencias": [
-            "A-01: evidencia pendiente",
-            "A-02: evidencia pendiente",
-            "A-03: evidencia pendiente",
-            "A-04: evidencia pendiente",
-            "A-05: evidencia pendiente",
-            "A-06: evidencia pendiente",
-            "A-07: evidencia pendiente",
-            "M-01: dato o procedencia pendiente",
-            "L-01: dato o procedencia pendiente",
-            "L-02: dato o procedencia pendiente",
-            "E-01: dato o procedencia pendiente",
-            "E-02: dato o procedencia pendiente",
-            "I-01: dato o procedencia pendiente",
-            "I-02: dato o procedencia pendiente",
-            "P-01: dato o procedencia pendiente",
-            "P-02: dato o procedencia pendiente",
-            "O-01: dato o procedencia pendiente"
-          ],
-          "espacio_id": "ESP-GAL-01",
-          "modalidad": "compra"
-        },
-        {
           "alternativa": "ESP-GAL-02",
           "admisibilidad": "inconcluso",
           "valores": {
@@ -6254,6 +4334,7 @@
         "Juicios pareados incompletos",
         "Criterios, escenarios y escalas pendientes de revisión",
         "Cobertura de alternativas comparables sin acreditar",
+        "Mínimo excepcional sin justificación de búsqueda y reemplazos",
         "No hay alternativa admisible con indicadores completos",
         "Alternativas con datos críticos inconclusos: no se puede cerrar comparación"
       ],
@@ -6317,57 +4398,6 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-CYL-02",
-          "admisibilidad": "inconcluso",
-          "valores": {
-            "M-01": null,
-            "L-01": null,
-            "L-02": null,
-            "E-01": null,
-            "E-02": null,
-            "I-01": null,
-            "I-02": null,
-            "P-01": null,
-            "P-02": null,
-            "O-01": null
-          },
-          "puntuaciones": {
-            "M-01": null,
-            "L-01": null,
-            "L-02": null,
-            "E-01": null,
-            "E-02": null,
-            "I-01": null,
-            "I-02": null,
-            "P-01": null,
-            "P-02": null,
-            "O-01": null
-          },
-          "contribuciones": {},
-          "total": null,
-          "incidencias": [
-            "A-01: evidencia pendiente",
-            "A-02: evidencia pendiente",
-            "A-03: evidencia pendiente",
-            "A-04: evidencia pendiente",
-            "A-05: evidencia pendiente",
-            "A-06: evidencia pendiente",
-            "A-07: evidencia pendiente",
-            "M-01: dato o procedencia pendiente",
-            "L-01: dato o procedencia pendiente",
-            "L-02: dato o procedencia pendiente",
-            "E-01: dato o procedencia pendiente",
-            "E-02: dato o procedencia pendiente",
-            "I-01: dato o procedencia pendiente",
-            "I-02: dato o procedencia pendiente",
-            "P-01: dato o procedencia pendiente",
-            "P-02: dato o procedencia pendiente",
-            "O-01: dato o procedencia pendiente"
-          ],
-          "espacio_id": "ESP-CYL-02",
-          "modalidad": "compra"
-        },
-        {
           "alternativa": "ESP-ARA-01",
           "admisibilidad": "inconcluso",
           "valores": {
@@ -6470,57 +4500,6 @@
           "modalidad": "alquiler"
         },
         {
-          "alternativa": "ESP-GAL-01",
-          "admisibilidad": "inconcluso",
-          "valores": {
-            "M-01": null,
-            "L-01": null,
-            "L-02": null,
-            "E-01": null,
-            "E-02": null,
-            "I-01": null,
-            "I-02": null,
-            "P-01": null,
-            "P-02": null,
-            "O-01": null
-          },
-          "puntuaciones": {
-            "M-01": null,
-            "L-01": null,
-            "L-02": null,
-            "E-01": null,
-            "E-02": null,
-            "I-01": null,
-            "I-02": null,
-            "P-01": null,
-            "P-02": null,
-            "O-01": null
-          },
-          "contribuciones": {},
-          "total": null,
-          "incidencias": [
-            "A-01: evidencia pendiente",
-            "A-02: evidencia pendiente",
-            "A-03: evidencia pendiente",
-            "A-04: evidencia pendiente",
-            "A-05: evidencia pendiente",
-            "A-06: evidencia pendiente",
-            "A-07: evidencia pendiente",
-            "M-01: dato o procedencia pendiente",
-            "L-01: dato o procedencia pendiente",
-            "L-02: dato o procedencia pendiente",
-            "E-01: dato o procedencia pendiente",
-            "E-02: dato o procedencia pendiente",
-            "I-01: dato o procedencia pendiente",
-            "I-02: dato o procedencia pendiente",
-            "P-01: dato o procedencia pendiente",
-            "P-02: dato o procedencia pendiente",
-            "O-01: dato o procedencia pendiente"
-          ],
-          "espacio_id": "ESP-GAL-01",
-          "modalidad": "compra"
-        },
-        {
           "alternativa": "ESP-GAL-02",
           "admisibilidad": "inconcluso",
           "valores": {
@@ -6578,6 +4557,7 @@
         "Juicios pareados incompletos",
         "Criterios, escenarios y escalas pendientes de revisión",
         "Cobertura de alternativas comparables sin acreditar",
+        "Mínimo excepcional sin justificación de búsqueda y reemplazos",
         "No hay alternativa admisible con indicadores completos",
         "Alternativas con datos críticos inconclusos: no se puede cerrar comparación"
       ],
@@ -6641,57 +4621,6 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-CYL-02",
-          "admisibilidad": "inconcluso",
-          "valores": {
-            "M-01": null,
-            "L-01": null,
-            "L-02": null,
-            "E-01": null,
-            "E-02": null,
-            "I-01": null,
-            "I-02": null,
-            "P-01": null,
-            "P-02": null,
-            "O-01": null
-          },
-          "puntuaciones": {
-            "M-01": null,
-            "L-01": null,
-            "L-02": null,
-            "E-01": null,
-            "E-02": null,
-            "I-01": null,
-            "I-02": null,
-            "P-01": null,
-            "P-02": null,
-            "O-01": null
-          },
-          "contribuciones": {},
-          "total": null,
-          "incidencias": [
-            "A-01: evidencia pendiente",
-            "A-02: evidencia pendiente",
-            "A-03: evidencia pendiente",
-            "A-04: evidencia pendiente",
-            "A-05: evidencia pendiente",
-            "A-06: evidencia pendiente",
-            "A-07: evidencia pendiente",
-            "M-01: dato o procedencia pendiente",
-            "L-01: dato o procedencia pendiente",
-            "L-02: dato o procedencia pendiente",
-            "E-01: dato o procedencia pendiente",
-            "E-02: dato o procedencia pendiente",
-            "I-01: dato o procedencia pendiente",
-            "I-02: dato o procedencia pendiente",
-            "P-01: dato o procedencia pendiente",
-            "P-02: dato o procedencia pendiente",
-            "O-01: dato o procedencia pendiente"
-          ],
-          "espacio_id": "ESP-CYL-02",
-          "modalidad": "compra"
-        },
-        {
           "alternativa": "ESP-ARA-01",
           "admisibilidad": "inconcluso",
           "valores": {
@@ -6794,57 +4723,6 @@
           "modalidad": "alquiler"
         },
         {
-          "alternativa": "ESP-GAL-01",
-          "admisibilidad": "inconcluso",
-          "valores": {
-            "M-01": null,
-            "L-01": null,
-            "L-02": null,
-            "E-01": null,
-            "E-02": null,
-            "I-01": null,
-            "I-02": null,
-            "P-01": null,
-            "P-02": null,
-            "O-01": null
-          },
-          "puntuaciones": {
-            "M-01": null,
-            "L-01": null,
-            "L-02": null,
-            "E-01": null,
-            "E-02": null,
-            "I-01": null,
-            "I-02": null,
-            "P-01": null,
-            "P-02": null,
-            "O-01": null
-          },
-          "contribuciones": {},
-          "total": null,
-          "incidencias": [
-            "A-01: evidencia pendiente",
-            "A-02: evidencia pendiente",
-            "A-03: evidencia pendiente",
-            "A-04: evidencia pendiente",
-            "A-05: evidencia pendiente",
-            "A-06: evidencia pendiente",
-            "A-07: evidencia pendiente",
-            "M-01: dato o procedencia pendiente",
-            "L-01: dato o procedencia pendiente",
-            "L-02: dato o procedencia pendiente",
-            "E-01: dato o procedencia pendiente",
-            "E-02: dato o procedencia pendiente",
-            "I-01: dato o procedencia pendiente",
-            "I-02: dato o procedencia pendiente",
-            "P-01: dato o procedencia pendiente",
-            "P-02: dato o procedencia pendiente",
-            "O-01: dato o procedencia pendiente"
-          ],
-          "espacio_id": "ESP-GAL-01",
-          "modalidad": "compra"
-        },
-        {
           "alternativa": "ESP-GAL-02",
           "admisibilidad": "inconcluso",
           "valores": {
@@ -6902,6 +4780,7 @@
         "Juicios pareados incompletos",
         "Criterios, escenarios y escalas pendientes de revisión",
         "Cobertura de alternativas comparables sin acreditar",
+        "Mínimo excepcional sin justificación de búsqueda y reemplazos",
         "No hay alternativa admisible con indicadores completos",
         "Alternativas con datos críticos inconclusos: no se puede cerrar comparación"
       ],
@@ -6965,57 +4844,6 @@
           "modalidad": "compra"
         },
         {
-          "alternativa": "ESP-CYL-02",
-          "admisibilidad": "inconcluso",
-          "valores": {
-            "M-01": null,
-            "L-01": null,
-            "L-02": null,
-            "E-01": null,
-            "E-02": null,
-            "I-01": null,
-            "I-02": null,
-            "P-01": null,
-            "P-02": null,
-            "O-01": null
-          },
-          "puntuaciones": {
-            "M-01": null,
-            "L-01": null,
-            "L-02": null,
-            "E-01": null,
-            "E-02": null,
-            "I-01": null,
-            "I-02": null,
-            "P-01": null,
-            "P-02": null,
-            "O-01": null
-          },
-          "contribuciones": {},
-          "total": null,
-          "incidencias": [
-            "A-01: evidencia pendiente",
-            "A-02: evidencia pendiente",
-            "A-03: evidencia pendiente",
-            "A-04: evidencia pendiente",
-            "A-05: evidencia pendiente",
-            "A-06: evidencia pendiente",
-            "A-07: evidencia pendiente",
-            "M-01: dato o procedencia pendiente",
-            "L-01: dato o procedencia pendiente",
-            "L-02: dato o procedencia pendiente",
-            "E-01: dato o procedencia pendiente",
-            "E-02: dato o procedencia pendiente",
-            "I-01: dato o procedencia pendiente",
-            "I-02: dato o procedencia pendiente",
-            "P-01: dato o procedencia pendiente",
-            "P-02: dato o procedencia pendiente",
-            "O-01: dato o procedencia pendiente"
-          ],
-          "espacio_id": "ESP-CYL-02",
-          "modalidad": "compra"
-        },
-        {
           "alternativa": "ESP-ARA-01",
           "admisibilidad": "inconcluso",
           "valores": {
@@ -7118,57 +4946,6 @@
           "modalidad": "alquiler"
         },
         {
-          "alternativa": "ESP-GAL-01",
-          "admisibilidad": "inconcluso",
-          "valores": {
-            "M-01": null,
-            "L-01": null,
-            "L-02": null,
-            "E-01": null,
-            "E-02": null,
-            "I-01": null,
-            "I-02": null,
-            "P-01": null,
-            "P-02": null,
-            "O-01": null
-          },
-          "puntuaciones": {
-            "M-01": null,
-            "L-01": null,
-            "L-02": null,
-            "E-01": null,
-            "E-02": null,
-            "I-01": null,
-            "I-02": null,
-            "P-01": null,
-            "P-02": null,
-            "O-01": null
-          },
-          "contribuciones": {},
-          "total": null,
-          "incidencias": [
-            "A-01: evidencia pendiente",
-            "A-02: evidencia pendiente",
-            "A-03: evidencia pendiente",
-            "A-04: evidencia pendiente",
-            "A-05: evidencia pendiente",
-            "A-06: evidencia pendiente",
-            "A-07: evidencia pendiente",
-            "M-01: dato o procedencia pendiente",
-            "L-01: dato o procedencia pendiente",
-            "L-02: dato o procedencia pendiente",
-            "E-01: dato o procedencia pendiente",
-            "E-02: dato o procedencia pendiente",
-            "I-01: dato o procedencia pendiente",
-            "I-02: dato o procedencia pendiente",
-            "P-01: dato o procedencia pendiente",
-            "P-02: dato o procedencia pendiente",
-            "O-01: dato o procedencia pendiente"
-          ],
-          "espacio_id": "ESP-GAL-01",
-          "modalidad": "compra"
-        },
-        {
           "alternativa": "ESP-GAL-02",
           "admisibilidad": "inconcluso",
           "valores": {
@@ -7226,13 +5003,14 @@
         "Juicios pareados incompletos",
         "Criterios, escenarios y escalas pendientes de revisión",
         "Cobertura de alternativas comparables sin acreditar",
+        "Mínimo excepcional sin justificación de búsqueda y reemplazos",
         "No hay alternativa admisible con indicadores completos",
         "Alternativas con datos críticos inconclusos: no se puede cerrar comparación"
       ],
       "estabilidad": "inconclusa"
     }
   ],
-  "espacios_fisicos": 6,
+  "espacios_fisicos": 4,
   "flujos": {
     "BASE": {
       "culatas_anuales": 300000,
@@ -7278,12 +5056,12 @@
     }
   },
   "trazabilidad": {
-    "fecha_UTC": "2026-10-13T14:43:39.840570+00:00",
+    "fecha_UTC": "2026-10-21T09:18:06.141073+00:00",
     "entrada": "data/emplazamiento/entradas-ahp.xlsx",
-    "sha256_entrada": "4bd269e0e5454ff7de72fde1b841a56df71828ddf7aab22ce4c36314cc7909d5",
-    "sha256_codigo": "de78d5c52838fc354b30df29883dbbc87b1ff17ec0369172bac7b37475ca9212",
-    "git_revision": "086bcd1cb0d91671577021a53e2e5ea8356f2601",
+    "sha256_entrada": "19eaa2bd03ad4b75a59dbb96d5d32030085ded21d46e681eb02089e61a8654cc",
+    "sha256_codigo": "06f6de06b780e6bac23e2d66f72536c02261cebd94a2e0c98fe0f99b769ea4f4",
+    "git_revision": "93b5ffacbef97b174b33d85639e16d5912507f8d",
     "arbol_con_cambios": true,
-    "sha256_uv_lock": "50502bda6f8c9bc25a2b8c2edf3d8753544e02c4cd44fab6c3d06dba81301797"
+    "sha256_uv_lock": "19fc779d2474dafec85e2b34bda4403d9c10779bdf34b1e4194d4ad17aa26147"
   }
 }
