@@ -51,7 +51,8 @@ siguen abiertos conforme al [criterio de modelado y evaluación](docs/criterio-i
 | [`scripts/`](scripts/) | Cálculos auxiliares, auditoría de docstrings y lanzadores de uv. |
 | [`tests/`](tests/) | Pruebas de comportamiento y de reproducción de los cálculos. |
 | [`results/emplazamiento/`](results/emplazamiento/) | Resultados, planos y evidencia computacional conservada. |
-| [`specs/`](specs/) | Contratos de los cálculos de emplazamiento y encaje. |
+| [`results/consulta-json/`](results/consulta-json/evaluacion.json) | Bytes leídos por la consulta selectiva. |
+| [`specs/`](specs/ESPECIFICACION.md) | Contratos de cálculos y consulta selectiva. |
 | [`docs/`](docs/) | Alcance, criterios metodológicos y decisiones técnicas. |
 
 ## Preparación del entorno
@@ -133,6 +134,7 @@ y la organización de sus fuentes.
 
 ## Documentación de trabajo
 
+- [Consulta selectiva de JSON](specs/SPEC-003-consulta-selectiva-json.md).
 - [Definición del estudio de emplazamiento](docs/definicion-emplazamiento.md).
 - [Criterio de datos del caso](docs/criterio-datos-caso.md).
 - [Reglas de trabajo](AGENTS.md) y [cómo pedir un cambio](docs/notas-trabajo.md).

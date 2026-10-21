@@ -1,0 +1,81 @@
+{
+  "unidad": "bytes de archivo leídos y bytes UTF-8 de la respuesta; no tokens",
+  "metodo": "SPEC-003; cada tarea parte sin archivos cargados",
+  "cierre_bytes": 532633,
+  "cierre_archivos": 15,
+  "fuentes_sha256": {
+    "data/emplazamiento/preseleccion.json": "1646a40991dd26c7748bdbcc794b681805d1e61e8c4279df8a853d794496e1e3",
+    "data/emplazamiento/comparacion-criterios.json": "f17113b26a9ec049beb8fb3e6b761cbc636fe2c0538fc4b25edc080b90ac95ef",
+    "data/emplazamiento/criterios-usuario.json": "4ac3f17eabb8873ec42ac1241d39f66a9dbf59d7cf1ace80545cca9b2eb4a96c",
+    "data/emplazamiento/seleccion.json": "138f66ef7a232311a60ebe91862c6b5263366d0b41c424445d1ada26ef384c7a",
+    "data/emplazamiento/configuraciones-magaz.json": "025845095e081121f0299814d6d3528e1584f8b010472a88c2908ec8756cdc08",
+    "data/emplazamiento/identificacion-inmuebles.json": "4d6b4e87b2c8ca2a0c7773ca3b6355744a35486d84b589baaea3de4123acfdce",
+    "data/emplazamiento/precios-suelo.json": "a16580034ada329af7c12fc9f4f632f506c05d5d3b53a29a0c6dc306f6e32cc0",
+    "data/emplazamiento/infraestructuras-inmuebles.json": "03db9af53ffaa0d632b037d8972b7d9e4c6d72d337f7fc42965291ebaa379705",
+    "data/emplazamiento/residuos-seguridad.json": "92601dea5cc05e663c609d50391307a61a5dfe774ed1536e25ca446bdfceca59",
+    "results/emplazamiento/indicadores-emplazamiento.json": "92cf7ce54f44543c70e12d1325bc1db5302f9f38b2d6a9e32ef15b7a02615161",
+    "data/emplazamiento/ecosistema-industrial.json": "b135a6f388d28f9b847193c13257caeb55df38978cd5b1e97c4e700dea0d80ce",
+    "data/emplazamiento/empleo-formacion-ayudas.json": "1885108aa17aeb26ce2e7302207f0ad5742c67cc33e301fc25b2012ccba91095",
+    "data/emplazamiento/carga-impositiva-municipios.json": "bee4b247454dbe34bbe7973d8dd4b81f61a934904ea9d1fac3e0ad3a218b2837",
+    "data/emplazamiento/coste-agua.json": "cf159163f98a2b716b5f5d57291ccb6bc4b306fd358c3dd5aea925cf96bac327",
+    "data/emplazamiento/coste-laboral.json": "41f7a23f1b7a48c7ab6a2d711e28d0f3d34b0948c45574031c5a9aff509f16f4"
+  },
+  "tareas": [
+    {
+      "tarea": "criterio_individual",
+      "bytes_leidos": 228009,
+      "bytes_respuesta": 8266,
+      "archivos_leidos": [
+        "data/emplazamiento/comparacion-criterios.json",
+        "data/emplazamiento/configuraciones-magaz.json",
+        "data/emplazamiento/criterios-usuario.json",
+        "data/emplazamiento/precios-suelo.json",
+        "data/emplazamiento/preseleccion.json",
+        "data/emplazamiento/seleccion.json"
+      ],
+      "archivos_sin_selector": []
+    },
+    {
+      "tarea": "criterio_con_ampliacion",
+      "bytes_leidos": 314493,
+      "bytes_respuesta": 8236,
+      "archivos_leidos": [
+        "data/emplazamiento/comparacion-criterios.json",
+        "data/emplazamiento/configuraciones-magaz.json",
+        "data/emplazamiento/criterios-usuario.json",
+        "data/emplazamiento/preseleccion.json",
+        "data/emplazamiento/seleccion.json",
+        "results/emplazamiento/indicadores-emplazamiento.json"
+      ],
+      "archivos_sin_selector": [
+        "data/emplazamiento/ecosistema-industrial.json"
+      ]
+    },
+    {
+      "tarea": "comparar_criterio",
+      "bytes_leidos": 233241,
+      "bytes_respuesta": 47941,
+      "archivos_leidos": [
+        "data/emplazamiento/carga-impositiva-municipios.json",
+        "data/emplazamiento/comparacion-criterios.json",
+        "data/emplazamiento/configuraciones-magaz.json",
+        "data/emplazamiento/criterios-usuario.json",
+        "data/emplazamiento/preseleccion.json",
+        "data/emplazamiento/seleccion.json"
+      ],
+      "archivos_sin_selector": []
+    },
+    {
+      "tarea": "estado_eleccion",
+      "bytes_leidos": 181392,
+      "bytes_respuesta": 9464,
+      "archivos_leidos": [
+        "data/emplazamiento/comparacion-criterios.json",
+        "data/emplazamiento/preseleccion.json",
+        "data/emplazamiento/seleccion.json"
+      ],
+      "archivos_sin_selector": []
+    }
+  ],
+  "decision": "Cada tarea lee menos bytes que el cierre completo y deja sin copiar las referencias sin selector. El piloto sigue limitado al emplazamiento."
+}
