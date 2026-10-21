@@ -1,2327 +1,3046 @@
 {
-  "estado": "sensibilidad_de_pesos_con_eleccion_aceptada",
-  "emplazamiento_elegido": {
-    "espacio_id": "ESP-CYL-01",
-    "configuracion": "variante escalonada de Magaz A.2",
-    "parcelas": [
-      "M2-10",
-      "M2-11",
-      "M2-12"
-    ],
-    "veredicto": "aceptado_por_el_usuario",
-    "fecha": "2026-10-18"
-  },
-  "veredictos": {
-    "propuesta": {
-      "configuracion": "variante escalonada de Magaz A.2",
+  "estado": "sensibilidad_sin_eleccion_forzada",
+  "modo": "seleccion_academica_con_condiciones",
+  "alcance": "Comparación académica condicionada; requisitos pendientes sin aptitud real acreditada.",
+  "emplazamiento_elegido": null,
+  "origen_eleccion": null,
+  "pendientes_de_admisibilidad": [
+    {
       "espacio_id": "ESP-CYL-01",
-      "parcelas": [
-        "M2-10",
-        "M2-11",
-        "M2-12"
-      ],
-      "veredictos": {
-        "A-01": "cumplimiento",
-        "A-02": "cumplimiento",
-        "A-03": "cumplimiento",
-        "A-04": "cumplimiento",
-        "A-05": "cumplimiento",
-        "A-06": "cumplimiento",
-        "A-07": "cumplimiento"
-      }
+      "requisitos_pendientes": [
+        "A-01",
+        "A-02",
+        "A-03",
+        "A-04",
+        "A-05",
+        "A-06",
+        "A-07"
+      ]
     },
-    "parcelas_comparadas": [
-      {
-        "espacio_id": "ESP-CYL-01",
-        "uso_publicado": "Industrial; M2-12 está en la manzana 2, indicada para empresas que precisen superficies extensivas",
-        "A-01": "cumplimiento",
-        "A-03": "cumplimiento",
-        "A-04": "cumplimiento",
-        "A-05": "cumplimiento",
-        "A-07": "cumplimiento"
-      },
-      {
-        "espacio_id": "ESP-CYL-02",
-        "uso_publicado": "Industria de densidad media",
-        "A-01": "cumplimiento",
-        "A-03": "cumplimiento",
-        "A-04": "cumplimiento",
-        "A-05": "cumplimiento",
-        "A-07": "cumplimiento"
-      },
-      {
-        "espacio_id": "ESP-ARA-01",
-        "uso_publicado": "Logístico-industrial (LI)",
-        "A-01": "cumplimiento",
-        "A-03": "cumplimiento",
-        "A-04": "cumplimiento",
-        "A-05": "cumplimiento",
-        "A-07": "cumplimiento"
-      },
-      {
-        "espacio_id": "ESP-ARA-03",
-        "uso_publicado": "Logístico/industrial",
-        "A-01": "cumplimiento",
-        "A-03": "cumplimiento",
-        "A-04": "cumplimiento",
-        "A-05": "cumplimiento",
-        "A-07": "cumplimiento"
-      },
-      {
-        "espacio_id": "ESP-GAL-01",
-        "uso_publicado": "Parcela de la zona logística empresarial PLISAN; uso y categoría urbanística exactos de LE-3.6 requieren cotejo con el anexo de parcela del procedimiento",
-        "A-01": "cumplimiento",
-        "A-03": "cumplimiento",
-        "A-04": "cumplimiento",
-        "A-05": "cumplimiento",
-        "A-07": "cumplimiento"
-      },
-      {
-        "espacio_id": "ESP-GAL-03",
-        "uso_publicado": "Uso predominante comercial-industrial; las ordenanzas incluyen actividades industriales, transformación, almacenaje y distribución sujetas a autorización y condicionantes ambientales según categoría.",
-        "A-01": "cumplimiento",
-        "A-03": "cumplimiento",
-        "A-04": "cumplimiento",
-        "A-05": "cumplimiento",
-        "A-07": "cumplimiento"
-      }
-    ],
-    "configuraciones_incompatibles": [
-      {
-        "configuracion": "nave rectangular de Magaz A.2",
-        "espacio_id": "ESP-CYL-01",
-        "requisito": "A-02",
-        "veredicto": "incompatibilidad",
-        "cota_superior_giro_libre_m2": 6799.94777344235,
-        "nave_minima_requerida_m2": 7451.0599999999995
-      },
-      {
-        "configuracion": "Ircio 14.14, lote individual",
-        "espacio_id": "ESP-CYL-02",
-        "requisito": "A-02",
-        "veredicto": "incompatibilidad"
-      },
-      {
-        "configuracion": "PLISAN LE-3.6, lote individual",
-        "espacio_id": "ESP-GAL-01",
-        "requisito": "A-02",
-        "veredicto": "incompatibilidad"
-      }
-    ],
-    "sin_ensayo_geometrico_de_A-02": [
-      "ESP-ARA-01",
-      "ESP-ARA-03",
-      "ESP-GAL-03"
-    ]
-  },
+    {
+      "espacio_id": "ESP-ARA-01",
+      "requisitos_pendientes": [
+        "A-01",
+        "A-02",
+        "A-03",
+        "A-04",
+        "A-05",
+        "A-06",
+        "A-07"
+      ]
+    },
+    {
+      "espacio_id": "ESP-ARA-03",
+      "requisitos_pendientes": [
+        "A-01",
+        "A-02",
+        "A-03",
+        "A-04",
+        "A-05",
+        "A-06",
+        "A-07"
+      ]
+    },
+    {
+      "espacio_id": "ESP-GAL-03",
+      "requisitos_pendientes": [
+        "A-01",
+        "A-02",
+        "A-03",
+        "A-04",
+        "A-05",
+        "A-06",
+        "A-07"
+      ]
+    }
+  ],
   "sensibilidad": {
-    "regla": "Cada peso directo se multiplica por 0,8, 0,9, 1,1 o 1,2 y el resto se reescala con (1 - peso nuevo) / (1 - peso anterior). La propuesta sigue siendo la mayor cota inferior del escenario base.",
+    "estado": "calculada",
+    "regla": "Variar un peso y reescalar el resto; separación solo por cotas disjuntas, sin punto medio ni elección forzada.",
     "escenario_base": {
       "cotas": {
         "ESP-CYL-01": [
-          74.34415000000001,
-          86.04325
-        ],
-        "ESP-CYL-02": [
-          56.04921250000001,
-          72.66343750000001
+          75.4364,
+          84.95100000000001
         ],
         "ESP-ARA-01": [
-          58.8893125,
-          75.93993750000001
+          53.337125,
+          77.608625
         ],
         "ESP-ARA-03": [
-          65.108625,
-          72.51162500000001
-        ],
-        "ESP-GAL-01": [
-          61.95362500000001,
-          73.72537500000001
+          61.77125,
+          75.849
         ],
         "ESP-GAL-03": [
-          64.86612500000001,
-          75.18162500000001
+          65.41225,
+          74.63550000000001
         ]
       },
-      "maxima_cota_inferior": [
-        "ESP-CYL-01"
-      ],
-      "cota_inferior_supera_las_demas_superiores": false
+      "dominantes": []
     },
     "casos": [
       {
         "criterio": "Demanda local",
         "variacion": -0.2,
         "peso_perturbado": 0.077672,
+        "pesos": {
+          "Demanda local": 0.077672,
+          "Precio Suelo": 0.07934037252882348,
+          "Acceso a distribuidores": 0.08925919597745069,
+          "Restricciones medioambientales": 0.01983764689725443,
+          "Integración Logística": 0.08925919597745069,
+          "Carga impositiva": 0.0991780194260779,
+          "Competencia": 0.06942154908019627,
+          "Meteorología": 0.01983764689725443,
+          "Coste de acceso de agua": 0.05950272563156904,
+          "Gestión de residuos": 0.04958390218294182,
+          "Coste de mano de obra": 0.06942154908019627,
+          "Acceso a mano de obra cualificada": 0.07934037252882348,
+          "Acceso a subvenciones": 0.07934037252882348,
+          "Seguridad": 0.05950272563156904,
+          "Acceso a instalaciones": 0.05950272563156904
+        },
         "cotas": {
           "ESP-CYL-01": [
-            75.4053462484633,
-            87.35604732033093
-          ],
-          "ESP-CYL-02": [
-            57.25460795284138,
-            74.2261387984406
+            76.52108619818144,
+            86.2403073706128
           ],
           "ESP-ARA-01": [
-            60.155787198613375,
-            77.57310327109015
+            54.48419424638115,
+            79.2776775968812
           ],
           "ESP-ARA-03": [
-            66.50885235405522,
-            74.07106141586648
-          ],
-          "ESP-GAL-01": [
-            63.28600086276595,
-            75.31091434694488
+            63.09970370247312,
+            77.48021006744858
           ],
           "ESP-GAL-03": [
-            66.2611371443444,
-            76.7984824877341
+            66.81900711920346,
+            76.24061251287505
           ]
         },
-        "maxima_cota_inferior": [
-          "ESP-CYL-01"
-        ],
-        "misma_lider_que_el_escenario_base": true,
-        "cota_inferior_supera_las_demas_superiores": false
+        "dominantes": []
       },
       {
         "criterio": "Demanda local",
         "variacion": -0.1,
         "peso_perturbado": 0.087381,
+        "pesos": {
+          "Demanda local": 0.087381,
+          "Precio Suelo": 0.07850518626441173,
+          "Acceso a distribuidores": 0.08831959798872534,
+          "Restricciones medioambientales": 0.019628823448627215,
+          "Integración Logística": 0.08831959798872534,
+          "Carga impositiva": 0.09813400971303894,
+          "Competencia": 0.06869077454009813,
+          "Meteorología": 0.019628823448627215,
+          "Coste de acceso de agua": 0.05887636281578452,
+          "Gestión de residuos": 0.04906195109147091,
+          "Coste de mano de obra": 0.06869077454009813,
+          "Acceso a mano de obra cualificada": 0.07850518626441173,
+          "Acceso a subvenciones": 0.07850518626441173,
+          "Seguridad": 0.05887636281578452,
+          "Acceso a instalaciones": 0.05887636281578452
+        },
         "cotas": {
           "ESP-CYL-01": [
-            74.87474812423164,
-            86.69964866016547
-          ],
-          "ESP-CYL-02": [
-            56.65191022642068,
-            73.44478814922029
+            75.97874309909072,
+            85.5956536853064
           ],
           "ESP-ARA-01": [
-            59.52254984930667,
-            76.75652038554507
+            53.91065962319057,
+            78.4431512984406
           ],
           "ESP-ARA-03": [
-            65.8087386770276,
-            73.29134320793324
-          ],
-          "ESP-GAL-01": [
-            62.61981293138297,
-            74.51814467347243
+            62.43547685123656,
+            76.66460503372429
           ],
           "ESP-GAL-03": [
-            65.5636310721722,
-            75.99005374386705
+            66.11562855960173,
+            75.43805625643752
           ]
         },
-        "maxima_cota_inferior": [
-          "ESP-CYL-01"
-        ],
-        "misma_lider_que_el_escenario_base": true,
-        "cota_inferior_supera_las_demas_superiores": false
+        "dominantes": []
       },
       {
         "criterio": "Demanda local",
         "variacion": 0.1,
         "peso_perturbado": 0.106799,
+        "pesos": {
+          "Demanda local": 0.106799,
+          "Precio Suelo": 0.07683481373558827,
+          "Acceso a distribuidores": 0.08644040201127466,
+          "Restricciones medioambientales": 0.019211176551372784,
+          "Integración Logística": 0.08644040201127466,
+          "Carga impositiva": 0.09604599028696105,
+          "Competencia": 0.06722922545990188,
+          "Meteorología": 0.019211176551372784,
+          "Coste de acceso de agua": 0.05762363718421548,
+          "Gestión de residuos": 0.04801804890852909,
+          "Coste de mano de obra": 0.06722922545990188,
+          "Acceso a mano de obra cualificada": 0.07683481373558827,
+          "Acceso a subvenciones": 0.07683481373558827,
+          "Seguridad": 0.05762363718421548,
+          "Acceso a instalaciones": 0.05762363718421548
+        },
         "cotas": {
           "ESP-CYL-01": [
-            73.81355187576835,
-            85.38685133983455
-          ],
-          "ESP-CYL-02": [
-            55.446514773579324,
-            71.88208685077971
+            74.89405690090929,
+            84.30634631469361
           ],
           "ESP-ARA-01": [
-            58.25607515069331,
-            75.12335461445494
+            52.76359037680943,
+            76.77409870155941
           ],
           "ESP-ARA-03": [
-            64.40851132297239,
-            71.73190679206677
-          ],
-          "ESP-GAL-01": [
-            61.28743706861703,
-            72.93260532652756
+            61.107023148763446,
+            75.03339496627571
           ],
           "ESP-GAL-03": [
-            64.16861892782781,
-            74.37319625613296
+            64.70887144039827,
+            73.83294374356248
           ]
         },
-        "maxima_cota_inferior": [
-          "ESP-CYL-01"
-        ],
-        "misma_lider_que_el_escenario_base": true,
-        "cota_inferior_supera_las_demas_superiores": false
+        "dominantes": []
       },
       {
         "criterio": "Demanda local",
         "variacion": 0.2,
         "peso_perturbado": 0.11650799999999999,
+        "pesos": {
+          "Demanda local": 0.11650799999999999,
+          "Precio Suelo": 0.07599962747117653,
+          "Acceso a distribuidores": 0.08550080402254931,
+          "Restricciones medioambientales": 0.01900235310274557,
+          "Integración Logística": 0.08550080402254931,
+          "Carga impositiva": 0.09500198057392209,
+          "Competencia": 0.06649845091980375,
+          "Meteorología": 0.01900235310274557,
+          "Coste de acceso de agua": 0.05699727436843097,
+          "Gestión de residuos": 0.04749609781705818,
+          "Coste de mano de obra": 0.06649845091980375,
+          "Acceso a mano de obra cualificada": 0.07599962747117653,
+          "Acceso a subvenciones": 0.07599962747117653,
+          "Seguridad": 0.05699727436843097,
+          "Acceso a instalaciones": 0.05699727436843097
+        },
         "cotas": {
           "ESP-CYL-01": [
-            73.28295375153668,
-            84.73045267966907
-          ],
-          "ESP-CYL-02": [
-            54.84381704715863,
-            71.10073620155939
+            74.35171380181856,
+            83.6616926293872
           ],
           "ESP-ARA-01": [
-            57.62283780138663,
-            74.30677172890984
+            52.19005575361886,
+            75.9395724031188
           ],
           "ESP-ARA-03": [
-            63.70839764594477,
-            70.95218858413351
-          ],
-          "ESP-GAL-01": [
-            60.621249137234045,
-            72.1398356530551
+            60.44279629752688,
+            74.21778993255141
           ],
           "ESP-GAL-03": [
-            63.4711128556556,
-            73.56476751226587
+            64.00549288079654,
+            73.03038748712497
           ]
         },
-        "maxima_cota_inferior": [
-          "ESP-CYL-01"
-        ],
-        "misma_lider_que_el_escenario_base": true,
-        "cota_inferior_supera_las_demas_superiores": false
+        "dominantes": []
       },
       {
         "criterio": "Precio Suelo",
         "variacion": -0.2,
         "peso_perturbado": 0.062136000000000004,
+        "pesos": {
+          "Demanda local": 0.09872520221612655,
+          "Precio Suelo": 0.062136000000000004,
+          "Acceso a distribuidores": 0.08885166515238581,
+          "Restricciones medioambientales": 0.019747074127481487,
+          "Integración Logística": 0.08885166515238581,
+          "Carga impositiva": 0.09872520221612655,
+          "Competencia": 0.06910459102490432,
+          "Meteorología": 0.019747074127481487,
+          "Coste de acceso de agua": 0.05923105396116358,
+          "Gestión de residuos": 0.04935751689742283,
+          "Coste de mano de obra": 0.06910459102490432,
+          "Acceso a mano de obra cualificada": 0.07897812808864506,
+          "Acceso a subvenciones": 0.07897812808864506,
+          "Seguridad": 0.05923105396116358,
+          "Acceso a instalaciones": 0.05923105396116358
+        },
         "cotas": {
           "ESP-CYL-01": [
-            73.91205088807693,
-            85.80818862879879
-          ],
-          "ESP-CYL-02": [
-            55.7300409095443,
-            72.62408481508788
+            75.02269670248175,
+            84.69754281439398
           ],
           "ESP-ARA-01": [
-            58.61797423752888,
-            75.95576804777032
+            54.23543569113007,
+            77.23150659416912
           ],
           "ESP-ARA-03": [
-            65.3630863974933,
-            72.89076867173354
-          ],
-          "ESP-GAL-01": [
-            62.154949483373635,
-            74.12496080470115
+            62.811609304695715,
+            75.44224576453114
           ],
           "ESP-GAL-03": [
-            65.11650218143181,
-            75.60573715373023
+            65.67182508863422,
+            75.05041424652782
           ]
         },
-        "maxima_cota_inferior": [
-          "ESP-CYL-01"
-        ],
-        "misma_lider_que_el_escenario_base": true,
-        "cota_inferior_supera_las_demas_superiores": false
+        "dominantes": []
       },
       {
         "criterio": "Precio Suelo",
         "variacion": -0.1,
         "peso_perturbado": 0.069903,
+        "pesos": {
+          "Demanda local": 0.09790760110806326,
+          "Precio Suelo": 0.069903,
+          "Acceso a distribuidores": 0.0881158325761929,
+          "Restricciones medioambientales": 0.019583537063740743,
+          "Integración Logística": 0.0881158325761929,
+          "Carga impositiva": 0.09790760110806326,
+          "Competencia": 0.06853229551245217,
+          "Meteorología": 0.019583537063740743,
+          "Coste de acceso de agua": 0.05874052698058179,
+          "Gestión de residuos": 0.04894875844871142,
+          "Coste de mano de obra": 0.06853229551245217,
+          "Acceso a mano de obra cualificada": 0.07832406404432253,
+          "Acceso a subvenciones": 0.07832406404432253,
+          "Seguridad": 0.05874052698058179,
+          "Acceso a instalaciones": 0.05874052698058179
+        },
         "cotas": {
           "ESP-CYL-01": [
-            74.12810044403848,
-            85.9257193143994
-          ],
-          "ESP-CYL-02": [
-            55.88962670477216,
-            72.64376115754395
+            75.22954835124088,
+            84.82427140719699
           ],
           "ESP-ARA-01": [
-            58.75364336876444,
-            75.94785277388517
+            53.78628034556504,
+            77.42006579708456
           ],
           "ESP-ARA-03": [
-            65.23585569874666,
-            72.70119683586678
-          ],
-          "ESP-GAL-01": [
-            62.05428724168682,
-            73.9251679023506
+            62.29142965234786,
+            75.64562288226557
           ],
           "ESP-GAL-03": [
-            64.99131359071592,
-            75.39368107686512
+            65.54203754431711,
+            74.84295712326391
           ]
         },
-        "maxima_cota_inferior": [
-          "ESP-CYL-01"
-        ],
-        "misma_lider_que_el_escenario_base": true,
-        "cota_inferior_supera_las_demas_superiores": false
+        "dominantes": []
       },
       {
         "criterio": "Precio Suelo",
         "variacion": 0.1,
         "peso_perturbado": 0.08543700000000001,
+        "pesos": {
+          "Demanda local": 0.09627239889193673,
+          "Precio Suelo": 0.08543700000000001,
+          "Acceso a distribuidores": 0.0866441674238071,
+          "Restricciones medioambientales": 0.019256462936259256,
+          "Integración Logística": 0.0866441674238071,
+          "Carga impositiva": 0.09627239889193673,
+          "Competencia": 0.06738770448754784,
+          "Meteorología": 0.019256462936259256,
+          "Coste de acceso de agua": 0.057759473019418216,
+          "Gestión de residuos": 0.04813124155128858,
+          "Coste de mano de obra": 0.06738770448754784,
+          "Acceso a mano de obra cualificada": 0.07701593595567748,
+          "Acceso a subvenciones": 0.07701593595567748,
+          "Seguridad": 0.057759473019418216,
+          "Acceso a instalaciones": 0.057759473019418216
+        },
         "cotas": {
           "ESP-CYL-01": [
-            74.56019955596155,
-            86.16078068560061
-          ],
-          "ESP-CYL-02": [
-            56.20879829522785,
-            72.68311384245608
+            75.64325164875912,
+            85.07772859280301
           ],
           "ESP-ARA-01": [
-            59.024981631235576,
-            75.93202222611485
+            52.88796965443496,
+            77.79718420291545
           ],
           "ESP-ARA-03": [
-            64.98139430125335,
-            72.32205316413324
-          ],
-          "ESP-GAL-01": [
-            61.8529627583132,
-            73.52558209764945
+            61.25107034765214,
+            76.05237711773444
           ],
           "ESP-GAL-03": [
-            64.7409364092841,
-            74.9695689231349
+            65.28246245568289,
+            74.4280428767361
           ]
         },
-        "maxima_cota_inferior": [
-          "ESP-CYL-01"
-        ],
-        "misma_lider_que_el_escenario_base": true,
-        "cota_inferior_supera_las_demas_superiores": false
+        "dominantes": []
       },
       {
         "criterio": "Precio Suelo",
         "variacion": 0.2,
         "peso_perturbado": 0.093204,
+        "pesos": {
+          "Demanda local": 0.09545479778387345,
+          "Precio Suelo": 0.093204,
+          "Acceso a distribuidores": 0.08590833484761419,
+          "Restricciones medioambientales": 0.019092925872518512,
+          "Integración Logística": 0.08590833484761419,
+          "Carga impositiva": 0.09545479778387345,
+          "Competencia": 0.06681540897509569,
+          "Meteorología": 0.019092925872518512,
+          "Coste de acceso de agua": 0.05726894603883643,
+          "Gestión de residuos": 0.04772248310257717,
+          "Coste de mano de obra": 0.06681540897509569,
+          "Acceso a mano de obra cualificada": 0.07636187191135495,
+          "Acceso a subvenciones": 0.07636187191135495,
+          "Seguridad": 0.05726894603883643,
+          "Acceso a instalaciones": 0.05726894603883643
+        },
         "cotas": {
           "ESP-CYL-01": [
-            74.77624911192308,
-            86.2783113712012
-          ],
-          "ESP-CYL-02": [
-            56.3683840904557,
-            72.70279018491212
+            75.85010329751825,
+            85.20445718560602
           ],
           "ESP-ARA-01": [
-            59.16065076247113,
-            75.92410695222966
+            52.43881430886993,
+            77.98574340583089
           ],
           "ESP-ARA-03": [
-            64.8541636025067,
-            72.13248132826646
-          ],
-          "ESP-GAL-01": [
-            61.75230051662636,
-            73.32578919529885
+            60.73089069530429,
+            76.25575423546887
           ],
           "ESP-GAL-03": [
-            64.6157478185682,
-            74.75751284626978
+            65.15267491136578,
+            74.22058575347219
           ]
         },
-        "maxima_cota_inferior": [
-          "ESP-CYL-01"
-        ],
-        "misma_lider_que_el_escenario_base": true,
-        "cota_inferior_supera_las_demas_superiores": false
+        "dominantes": []
       },
       {
         "criterio": "Acceso a distribuidores",
         "variacion": -0.2,
         "peso_perturbado": 0.06990400000000001,
+        "pesos": {
+          "Demanda local": 0.0989492019022156,
+          "Precio Suelo": 0.07915732322324735,
+          "Acceso a distribuidores": 0.06990400000000001,
+          "Restricciones medioambientales": 0.019791878678968245,
+          "Integración Logística": 0.08905326256273147,
+          "Carga impositiva": 0.0989492019022156,
+          "Competencia": 0.06926138388376324,
+          "Meteorología": 0.019791878678968245,
+          "Coste de acceso de agua": 0.05936544454427911,
+          "Gestión de residuos": 0.049469505204794983,
+          "Coste de mano de obra": 0.06926138388376324,
+          "Acceso a mano de obra cualificada": 0.07915732322324735,
+          "Acceso a subvenciones": 0.07915732322324735,
+          "Seguridad": 0.05936544454427911,
+          "Acceso a instalaciones": 0.05936544454427911
+        },
         "cotas": {
           "ESP-CYL-01": [
-            74.23584464333457,
-            85.7759885297276
-          ],
-          "ESP-CYL-02": [
-            55.590572581578314,
-            72.139962487125
+            75.34901042536872,
+            84.66282274769345
           ],
           "ESP-ARA-01": [
-            58.1020731509281,
-            75.47920504591178
+            52.443565354693085,
+            77.17984668098443
           ],
           "ESP-ARA-03": [
-            64.44048089895027,
-            71.98524288970218
-          ],
-          "ESP-GAL-01": [
-            61.22506497556486,
-            73.2222353071377
+            61.03919762880498,
+            75.38652615984748
           ],
           "ESP-GAL-03": [
-            64.19333720277882,
-            74.70637142074467
+            64.74992009379588,
+            74.1497885297276
           ]
         },
-        "maxima_cota_inferior": [
-          "ESP-CYL-01"
-        ],
-        "misma_lider_que_el_escenario_base": true,
-        "cota_inferior_supera_las_demas_superiores": false
+        "dominantes": []
       },
       {
         "criterio": "Acceso a distribuidores",
         "variacion": -0.1,
         "peso_perturbado": 0.078642,
+        "pesos": {
+          "Demanda local": 0.0980196009511078,
+          "Precio Suelo": 0.07841366161162369,
+          "Acceso a distribuidores": 0.078642,
+          "Restricciones medioambientales": 0.019605939339484124,
+          "Integración Logística": 0.08821663128136574,
+          "Carga impositiva": 0.0980196009511078,
+          "Competencia": 0.06861069194188163,
+          "Meteorología": 0.019605939339484124,
+          "Coste de acceso de agua": 0.05880772227213956,
+          "Gestión de residuos": 0.0490047526023975,
+          "Coste de mano de obra": 0.06861069194188163,
+          "Acceso a mano de obra cualificada": 0.07841366161162369,
+          "Acceso a subvenciones": 0.07841366161162369,
+          "Seguridad": 0.05880772227213956,
+          "Acceso a instalaciones": 0.05880772227213956
+        },
         "cotas": {
           "ESP-CYL-01": [
-            74.2899973216673,
-            85.9096192648638
-          ],
-          "ESP-CYL-02": [
-            55.81989254078917,
-            72.4016999935625
+            75.39270521268438,
+            84.80691137384675
           ],
           "ESP-ARA-01": [
-            58.495692825464054,
-            75.7095712729559
+            52.890345177346546,
+            77.39423584049223
           ],
           "ESP-ARA-03": [
-            64.77455294947515,
-            72.2484339448511
-          ],
-          "ESP-GAL-01": [
-            61.58934498778244,
-            73.47380515356886
+            61.4052238144025,
+            75.61776307992375
           ],
           "ESP-GAL-03": [
-            64.52973110138942,
-            74.94399821037236
+            65.08108504689795,
+            74.3926442648638
           ]
         },
-        "maxima_cota_inferior": [
-          "ESP-CYL-01"
-        ],
-        "misma_lider_que_el_escenario_base": true,
-        "cota_inferior_supera_las_demas_superiores": false
+        "dominantes": []
       },
       {
         "criterio": "Acceso a distribuidores",
         "variacion": 0.1,
         "peso_perturbado": 0.09611800000000001,
+        "pesos": {
+          "Demanda local": 0.0961603990488922,
+          "Precio Suelo": 0.07692633838837633,
+          "Acceso a distribuidores": 0.09611800000000001,
+          "Restricciones medioambientales": 0.01923406066051588,
+          "Integración Logística": 0.08654336871863426,
+          "Carga impositiva": 0.0961603990488922,
+          "Competencia": 0.0673093080581184,
+          "Meteorología": 0.01923406066051588,
+          "Coste de acceso de agua": 0.05769227772786045,
+          "Gestión de residuos": 0.04807524739760251,
+          "Coste de mano de obra": 0.0673093080581184,
+          "Acceso a mano de obra cualificada": 0.07692633838837633,
+          "Acceso a subvenciones": 0.07692633838837633,
+          "Seguridad": 0.05769227772786045,
+          "Acceso a instalaciones": 0.05769227772786045
+        },
         "cotas": {
           "ESP-CYL-01": [
-            74.39830267833273,
-            86.17688073513622
-          ],
-          "ESP-CYL-02": [
-            56.27853245921086,
-            72.92517500643751
+            75.48009478731565,
+            85.09508862615328
           ],
           "ESP-ARA-01": [
-            59.282932174535965,
-            76.17030372704414
+            53.78390482265346,
+            77.82301415950779
           ],
           "ESP-ARA-03": [
-            65.44269705052488,
-            72.77481605514893
-          ],
-          "ESP-GAL-01": [
-            62.31790501221758,
-            73.97694484643117
+            62.137276185597514,
+            76.08023692007627
           ],
           "ESP-GAL-03": [
-            65.2025188986106,
-            75.41925178962768
+            65.74341495310206,
+            74.87835573513621
           ]
         },
-        "maxima_cota_inferior": [
-          "ESP-CYL-01"
-        ],
-        "misma_lider_que_el_escenario_base": true,
-        "cota_inferior_supera_las_demas_superiores": false
+        "dominantes": []
       },
       {
         "criterio": "Acceso a distribuidores",
         "variacion": 0.2,
         "peso_perturbado": 0.10485599999999999,
+        "pesos": {
+          "Demanda local": 0.0952307980977844,
+          "Precio Suelo": 0.07618267677675265,
+          "Acceso a distribuidores": 0.10485599999999999,
+          "Restricciones medioambientales": 0.019048121321031754,
+          "Integración Logística": 0.08570673743726853,
+          "Carga impositiva": 0.0952307980977844,
+          "Competencia": 0.06665861611623677,
+          "Meteorología": 0.019048121321031754,
+          "Coste de acceso de agua": 0.057134555455720895,
+          "Gestión de residuos": 0.047610494795205016,
+          "Coste de mano de obra": 0.06665861611623677,
+          "Acceso a mano de obra cualificada": 0.07618267677675265,
+          "Acceso a subvenciones": 0.07618267677675265,
+          "Seguridad": 0.057134555455720895,
+          "Acceso a instalaciones": 0.057134555455720895
+        },
         "cotas": {
           "ESP-CYL-01": [
-            74.45245535666542,
-            86.3105114702724
-          ],
-          "ESP-CYL-02": [
-            56.50785241842169,
-            73.18691251287503
+            75.52378957463128,
+            85.23917725230655
           ],
           "ESP-ARA-01": [
-            59.6765518490719,
-            76.40066995408823
+            54.23068464530692,
+            78.03740331901558
           ],
           "ESP-ARA-03": [
-            65.77676910104972,
-            73.03800711029783
-          ],
-          "ESP-GAL-01": [
-            62.68218502443514,
-            74.2285146928623
+            62.503302371195026,
+            76.31147384015253
           ],
           "ESP-GAL-03": [
-            65.53891279722119,
-            75.65687857925533
+            66.07457990620412,
+            75.12121147027241
           ]
         },
-        "maxima_cota_inferior": [
-          "ESP-CYL-01"
-        ],
-        "misma_lider_que_el_escenario_base": true,
-        "cota_inferior_supera_las_demas_superiores": false
+        "dominantes": []
       },
       {
         "criterio": "Restricciones medioambientales",
         "variacion": -0.2,
         "peso_perturbado": 0.015536000000000001,
+        "pesos": {
+          "Demanda local": 0.09747456582838727,
+          "Precio Suelo": 0.07797764474086764,
+          "Acceso a distribuidores": 0.08772610528462746,
+          "Restricciones medioambientales": 0.015536000000000001,
+          "Integración Logística": 0.08772610528462746,
+          "Carga impositiva": 0.09747456582838727,
+          "Competencia": 0.06822918419710784,
+          "Meteorología": 0.01949692108751963,
+          "Coste de acceso de agua": 0.05848072365334802,
+          "Gestión de residuos": 0.0487322631095882,
+          "Coste de mano de obra": 0.06822918419710784,
+          "Acceso a mano de obra cualificada": 0.07797764474086764,
+          "Acceso a subvenciones": 0.07797764474086764,
+          "Seguridad": 0.05848072365334802,
+          "Acceso a instalaciones": 0.05848072365334802
+        },
         "cotas": {
           "ESP-CYL-01": [
-            74.63862131146871,
-            85.98796841461174
-          ],
-          "ESP-CYL-02": [
-            56.27121900773011,
-            72.55515953313345
+            75.73519762752656,
+            84.89139209855391
           ],
           "ESP-ARA-01": [
-            59.12256841971078,
-            75.8446374910767
+            53.548389143160165,
+            77.51993453058394
           ],
           "ESP-ARA-03": [
-            65.36651512574191,
-            72.40274571580085
-          ],
-          "ESP-GAL-01": [
-            62.19901841971078,
-            73.62130328377083
+            62.01592104672744,
+            75.7533397948153
           ],
           "ESP-GAL-03": [
-            65.12305460237819,
-            75.08332137510453
+            65.6713427604071,
+            74.53503321707561
           ]
         },
-        "maxima_cota_inferior": [
-          "ESP-CYL-01"
-        ],
-        "misma_lider_que_el_escenario_base": true,
-        "cota_inferior_supera_las_demas_superiores": false
+        "dominantes": []
       },
       {
         "criterio": "Restricciones medioambientales",
         "variacion": -0.1,
         "peso_perturbado": 0.017478,
+        "pesos": {
+          "Demanda local": 0.09728228291419365,
+          "Precio Suelo": 0.07782382237043384,
+          "Acceso a distribuidores": 0.08755305264231374,
+          "Restricciones medioambientales": 0.017478,
+          "Integración Logística": 0.08755305264231374,
+          "Carga impositiva": 0.09728228291419365,
+          "Competencia": 0.06809459209855392,
+          "Meteorología": 0.019458460543759815,
+          "Coste de acceso de agua": 0.05836536182667402,
+          "Gestión de residuos": 0.048636131554794106,
+          "Coste de mano de obra": 0.06809459209855392,
+          "Acceso a mano de obra cualificada": 0.07782382237043384,
+          "Acceso a subvenciones": 0.07782382237043384,
+          "Seguridad": 0.05836536182667402,
+          "Acceso a instalaciones": 0.05836536182667402
+        },
         "cotas": {
           "ESP-CYL-01": [
-            74.49138565573438,
-            86.01560920730589
-          ],
-          "ESP-CYL-02": [
-            56.16021575386507,
-            72.60929851656674
+            75.58579881376329,
+            84.92119604927697
           ],
           "ESP-ARA-01": [
-            59.0059404598554,
-            75.89228749553837
+            53.4427570715801,
+            77.56427976529199
           ],
           "ESP-ARA-03": [
-            65.23757006287096,
-            72.45718535790044
-          ],
-          "ESP-GAL-01": [
-            62.07632170985541,
-            73.67333914188544
+            61.89358552336373,
+            75.80116989740766
           ],
           "ESP-GAL-03": [
-            64.99458980118911,
-            75.13247318755228
+            65.54179638020356,
+            74.58526660853781
           ]
         },
-        "maxima_cota_inferior": [
-          "ESP-CYL-01"
-        ],
-        "misma_lider_que_el_escenario_base": true,
-        "cota_inferior_supera_las_demas_superiores": false
+        "dominantes": []
       },
       {
         "criterio": "Restricciones medioambientales",
         "variacion": 0.1,
         "peso_perturbado": 0.021362000000000003,
+        "pesos": {
+          "Demanda local": 0.09689771708580636,
+          "Precio Suelo": 0.07751617762956618,
+          "Acceso a distribuidores": 0.08720694735768628,
+          "Restricciones medioambientales": 0.021362000000000003,
+          "Integración Logística": 0.08720694735768628,
+          "Carga impositiva": 0.09689771708580636,
+          "Competencia": 0.06782540790144609,
+          "Meteorología": 0.019381539456240184,
+          "Coste de acceso de agua": 0.058134638173325995,
+          "Gestión de residuos": 0.0484438684452059,
+          "Coste de mano de obra": 0.06782540790144609,
+          "Acceso a mano de obra cualificada": 0.07751617762956618,
+          "Acceso a subvenciones": 0.07751617762956618,
+          "Seguridad": 0.058134638173325995,
+          "Acceso a instalaciones": 0.058134638173325995
+        },
         "cotas": {
           "ESP-CYL-01": [
-            74.19691434426565,
-            86.07089079269412
-          ],
-          "ESP-CYL-02": [
-            55.938209246134946,
-            72.71757648343329
+            75.28700118623672,
+            84.98080395072304
           ],
           "ESP-ARA-01": [
-            58.772684540144624,
-            75.98758750446166
+            53.23149292841992,
+            77.65297023470804
           ],
           "ESP-ARA-03": [
-            64.97967993712905,
-            72.56606464209958
-          ],
-          "ESP-GAL-01": [
-            61.83092829014462,
-            73.7774108581146
+            61.64891447663628,
+            75.89683010259235
           ],
           "ESP-GAL-03": [
-            64.73766019881091,
-            75.23077681244774
+            65.28270361979645,
+            74.68573339146221
           ]
         },
-        "maxima_cota_inferior": [
-          "ESP-CYL-01"
-        ],
-        "misma_lider_que_el_escenario_base": true,
-        "cota_inferior_supera_las_demas_superiores": false
+        "dominantes": []
       },
       {
         "criterio": "Restricciones medioambientales",
         "variacion": 0.2,
         "peso_perturbado": 0.023304,
+        "pesos": {
+          "Demanda local": 0.09670543417161272,
+          "Precio Suelo": 0.07736235525913235,
+          "Acceso a distribuidores": 0.08703389471537253,
+          "Restricciones medioambientales": 0.023304,
+          "Integración Logística": 0.08703389471537253,
+          "Carga impositiva": 0.09670543417161272,
+          "Competencia": 0.06769081580289217,
+          "Meteorología": 0.01934307891248037,
+          "Coste de acceso de agua": 0.05801927634665198,
+          "Gestión de residuos": 0.048347736890411795,
+          "Coste de mano de obra": 0.06769081580289217,
+          "Acceso a mano de obra cualificada": 0.07736235525913235,
+          "Acceso a subvenciones": 0.07736235525913235,
+          "Seguridad": 0.05801927634665198,
+          "Acceso a instalaciones": 0.05801927634665198
+        },
         "cotas": {
           "ESP-CYL-01": [
-            74.04967868853129,
-            86.09853158538823
-          ],
-          "ESP-CYL-02": [
-            55.82720599226989,
-            72.77171546686654
+            75.13760237247344,
+            85.01060790144608
           ],
           "ESP-ARA-01": [
-            58.656056580289224,
-            76.03523750892327
+            53.12586085683983,
+            77.69731546941605
           ],
           "ESP-ARA-03": [
-            64.8507348742581,
-            72.62050428419914
-          ],
-          "ESP-GAL-01": [
-            61.70823158028922,
-            73.82944671622917
+            61.526578953272555,
+            75.94466020518469
           ],
           "ESP-GAL-03": [
-            64.60919539762182,
-            75.27992862489546
+            65.15315723959289,
+            74.7359667829244
           ]
         },
-        "maxima_cota_inferior": [
-          "ESP-CYL-01"
-        ],
-        "misma_lider_que_el_escenario_base": true,
-        "cota_inferior_supera_las_demas_superiores": false
+        "dominantes": []
       },
       {
         "criterio": "Integración Logística",
         "variacion": -0.2,
         "peso_perturbado": 0.06990400000000001,
+        "pesos": {
+          "Demanda local": 0.0989492019022156,
+          "Precio Suelo": 0.07915732322324735,
+          "Acceso a distribuidores": 0.08905326256273147,
+          "Restricciones medioambientales": 0.019791878678968245,
+          "Integración Logística": 0.06990400000000001,
+          "Carga impositiva": 0.0989492019022156,
+          "Competencia": 0.06926138388376324,
+          "Meteorología": 0.019791878678968245,
+          "Coste de acceso de agua": 0.05936544454427911,
+          "Gestión de residuos": 0.049469505204794983,
+          "Coste de mano de obra": 0.06926138388376324,
+          "Acceso a mano de obra cualificada": 0.07915732322324735,
+          "Acceso a subvenciones": 0.07915732322324735,
+          "Seguridad": 0.05936544454427911,
+          "Acceso a instalaciones": 0.05936544454427911
+        },
         "cotas": {
           "ESP-CYL-01": [
-            74.57095673818237,
-            86.01535431176174
-          ],
-          "ESP-CYL-02": [
-            56.105209012951725,
-            72.91790127873597
+            75.44475673818238,
+            85.14155431176174
           ],
           "ESP-ARA-01": [
-            59.71779217965857,
-            76.97524118362517
+            53.99944293791501,
+            78.73572426420635
           ],
           "ESP-ARA-03": [
-            65.75699270013806,
-            73.06238890885582
-          ],
-          "ESP-GAL-01": [
-            62.54157677675265,
-            74.29938132629135
+            62.2360265389757,
+            76.58335507001819
           ],
           "ESP-GAL-03": [
-            65.50984900396661,
-            75.78351743989833
+            65.9467490039666,
+            75.34661743989831
           ]
         },
-        "maxima_cota_inferior": [
-          "ESP-CYL-01"
-        ],
-        "misma_lider_que_el_escenario_base": true,
-        "cota_inferior_supera_las_demas_superiores": false
+        "dominantes": []
       },
       {
         "criterio": "Integración Logística",
         "variacion": -0.1,
         "peso_perturbado": 0.078642,
+        "pesos": {
+          "Demanda local": 0.0980196009511078,
+          "Precio Suelo": 0.07841366161162369,
+          "Acceso a distribuidores": 0.08821663128136574,
+          "Restricciones medioambientales": 0.019605939339484124,
+          "Integración Logística": 0.078642,
+          "Carga impositiva": 0.0980196009511078,
+          "Competencia": 0.06861069194188163,
+          "Meteorología": 0.019605939339484124,
+          "Coste de acceso de agua": 0.05880772227213956,
+          "Gestión de residuos": 0.0490047526023975,
+          "Coste de mano de obra": 0.06861069194188163,
+          "Acceso a mano de obra cualificada": 0.07841366161162369,
+          "Acceso a subvenciones": 0.07841366161162369,
+          "Seguridad": 0.05880772227213956,
+          "Acceso a instalaciones": 0.05880772227213956
+        },
         "cotas": {
           "ESP-CYL-01": [
-            74.4575533690912,
-            86.02930215588087
-          ],
-          "ESP-CYL-02": [
-            56.07721075647588,
-            72.79066938936798
+            75.4405783690912,
+            85.04627715588089
           ],
           "ESP-ARA-01": [
-            59.30355233982929,
-            76.4575893418126
+            53.66828396895752,
+            78.1721746321032
           ],
           "ESP-ARA-03": [
-            65.43280885006904,
-            72.78700695442792
-          ],
-          "ESP-GAL-01": [
-            62.24760088837633,
-            74.01237816314568
+            62.00363826948786,
+            76.21617753500911
           ],
           "ESP-GAL-03": [
-            65.18798700198332,
-            75.48257121994918
+            65.67949950198332,
+            74.99105871994917
           ]
         },
-        "maxima_cota_inferior": [
-          "ESP-CYL-01"
-        ],
-        "misma_lider_que_el_escenario_base": true,
-        "cota_inferior_supera_las_demas_superiores": false
+        "dominantes": []
       },
       {
         "criterio": "Integración Logística",
         "variacion": 0.1,
         "peso_perturbado": 0.09611800000000001,
+        "pesos": {
+          "Demanda local": 0.0961603990488922,
+          "Precio Suelo": 0.07692633838837633,
+          "Acceso a distribuidores": 0.08654336871863426,
+          "Restricciones medioambientales": 0.01923406066051588,
+          "Integración Logística": 0.09611800000000001,
+          "Carga impositiva": 0.0961603990488922,
+          "Competencia": 0.0673093080581184,
+          "Meteorología": 0.01923406066051588,
+          "Coste de acceso de agua": 0.05769227772786045,
+          "Gestión de residuos": 0.04807524739760251,
+          "Coste de mano de obra": 0.0673093080581184,
+          "Acceso a mano de obra cualificada": 0.07692633838837633,
+          "Acceso a subvenciones": 0.07692633838837633,
+          "Seguridad": 0.05769227772786045,
+          "Acceso a instalaciones": 0.05769227772786045
+        },
         "cotas": {
           "ESP-CYL-01": [
-            74.23074663090884,
-            86.05719784411914
-          ],
-          "ESP-CYL-02": [
-            56.02121424352415,
-            72.53620561063204
+            75.43222163090881,
+            84.85572284411914
           ],
           "ESP-ARA-01": [
-            58.47507266017073,
-            75.42228565818743
+            53.0059660310425,
+            77.04507536789683
           ],
           "ESP-ARA-03": [
-            64.78444114993098,
-            72.23624304557211
-          ],
-          "ESP-GAL-01": [
-            61.65964911162369,
-            73.43837183685434
+            61.53886173051216,
+            75.48182246499091
           ],
           "ESP-GAL-03": [
-            64.5442629980167,
-            74.88067878005086
+            65.1450004980167,
+            74.27994128005085
           ]
         },
-        "maxima_cota_inferior": [
-          "ESP-CYL-01"
-        ],
-        "misma_lider_que_el_escenario_base": true,
-        "cota_inferior_supera_las_demas_superiores": false
+        "dominantes": []
       },
       {
         "criterio": "Integración Logística",
         "variacion": 0.2,
         "peso_perturbado": 0.10485599999999999,
+        "pesos": {
+          "Demanda local": 0.0952307980977844,
+          "Precio Suelo": 0.07618267677675265,
+          "Acceso a distribuidores": 0.08570673743726853,
+          "Restricciones medioambientales": 0.019048121321031754,
+          "Integración Logística": 0.10485599999999999,
+          "Carga impositiva": 0.0952307980977844,
+          "Competencia": 0.06665861611623677,
+          "Meteorología": 0.019048121321031754,
+          "Coste de acceso de agua": 0.057134555455720895,
+          "Gestión de residuos": 0.047610494795205016,
+          "Coste de mano de obra": 0.06665861611623677,
+          "Acceso a mano de obra cualificada": 0.07618267677675265,
+          "Acceso a subvenciones": 0.07618267677675265,
+          "Seguridad": 0.057134555455720895,
+          "Acceso a instalaciones": 0.057134555455720895
+        },
         "cotas": {
           "ESP-CYL-01": [
-            74.11734326181762,
-            86.07114568823826
-          ],
-          "ESP-CYL-02": [
-            55.99321598704827,
-            72.40897372126406
+            75.42804326181762,
+            84.76044568823826
           ],
           "ESP-ARA-01": [
-            58.06083282034143,
-            74.90463381637483
+            52.67480706208499,
+            76.48152573579365
           ],
           "ESP-ARA-03": [
-            64.46025729986194,
-            71.96086109114418
-          ],
-          "ESP-GAL-01": [
-            61.365673223247356,
-            73.15136867370867
+            61.30647346102431,
+            75.11464492998182
           ],
           "ESP-GAL-03": [
-            64.2224009960334,
-            74.57973256010169
+            64.8777509960334,
+            73.92438256010169
           ]
         },
-        "maxima_cota_inferior": [
-          "ESP-CYL-01"
-        ],
-        "misma_lider_que_el_escenario_base": true,
-        "cota_inferior_supera_las_demas_superiores": false
+        "dominantes": []
       },
       {
         "criterio": "Carga impositiva",
         "variacion": -0.2,
         "peso_perturbado": 0.077672,
+        "pesos": {
+          "Demanda local": 0.0991780194260779,
+          "Precio Suelo": 0.07934037252882348,
+          "Acceso a distribuidores": 0.08925919597745069,
+          "Restricciones medioambientales": 0.01983764689725443,
+          "Integración Logística": 0.08925919597745069,
+          "Carga impositiva": 0.077672,
+          "Competencia": 0.06942154908019627,
+          "Meteorología": 0.01983764689725443,
+          "Coste de acceso de agua": 0.05950272563156904,
+          "Gestión de residuos": 0.04958390218294182,
+          "Coste de mano de obra": 0.06942154908019627,
+          "Acceso a mano de obra cualificada": 0.07934037252882348,
+          "Acceso a subvenciones": 0.07934037252882348,
+          "Seguridad": 0.05950272563156904,
+          "Acceso a instalaciones": 0.05950272563156904
+        },
         "cotas": {
           "ESP-CYL-01": [
-            74.33004527715941,
-            86.28074634902704
-          ],
-          "ESP-CYL-02": [
-            57.25460795284138,
-            73.15083782713671
+            75.44578522687755,
+            85.16500639930891
           ],
           "ESP-ARA-01": [
-            58.54283574165754,
-            75.96015181413429
+            52.8712427894253,
+            77.66472613992536
           ],
           "ESP-ARA-03": [
-            64.89590089709938,
-            72.45810995891064
-          ],
-          "ESP-GAL-01": [
-            61.67304940581011,
-            73.69796288998904
+            61.48675224551727,
+            75.86725861049274
           ],
           "ESP-GAL-03": [
-            64.64818568738856,
-            75.18553103077826
+            65.20605566224762,
+            74.6276610559192
           ]
         },
-        "maxima_cota_inferior": [
-          "ESP-CYL-01"
-        ],
-        "misma_lider_que_el_escenario_base": true,
-        "cota_inferior_supera_las_demas_superiores": false
+        "dominantes": []
       },
       {
         "criterio": "Carga impositiva",
         "variacion": -0.1,
         "peso_perturbado": 0.087381,
+        "pesos": {
+          "Demanda local": 0.09813400971303894,
+          "Precio Suelo": 0.07850518626441173,
+          "Acceso a distribuidores": 0.08831959798872534,
+          "Restricciones medioambientales": 0.019628823448627215,
+          "Integración Logística": 0.08831959798872534,
+          "Carga impositiva": 0.087381,
+          "Competencia": 0.06869077454009813,
+          "Meteorología": 0.019628823448627215,
+          "Coste de acceso de agua": 0.05887636281578452,
+          "Gestión de residuos": 0.04906195109147091,
+          "Coste de mano de obra": 0.06869077454009813,
+          "Acceso a mano de obra cualificada": 0.07850518626441173,
+          "Acceso a subvenciones": 0.07850518626441173,
+          "Seguridad": 0.05887636281578452,
+          "Acceso a instalaciones": 0.05887636281578452
+        },
         "cotas": {
           "ESP-CYL-01": [
-            74.3370976385797,
-            86.16199817451351
-          ],
-          "ESP-CYL-02": [
-            56.65191022642068,
-            72.90713766356835
+            75.44109261343877,
+            85.05800319965445
           ],
           "ESP-ARA-01": [
-            58.71607412082875,
-            75.95004465706715
+            53.10418389471265,
+            77.63667556996268
           ],
           "ESP-ARA-03": [
-            65.00226294854969,
-            72.48486747945532
-          ],
-          "ESP-GAL-01": [
-            61.813337202905046,
-            73.71166894499451
+            61.62900112275864,
+            75.85812930524636
           ],
           "ESP-GAL-03": [
-            64.75715534369428,
-            75.18357801538913
+            65.30915283112381,
+            74.6315805279596
           ]
         },
-        "maxima_cota_inferior": [
-          "ESP-CYL-01"
-        ],
-        "misma_lider_que_el_escenario_base": true,
-        "cota_inferior_supera_las_demas_superiores": false
+        "dominantes": []
       },
       {
         "criterio": "Carga impositiva",
         "variacion": 0.1,
         "peso_perturbado": 0.106799,
+        "pesos": {
+          "Demanda local": 0.09604599028696105,
+          "Precio Suelo": 0.07683481373558827,
+          "Acceso a distribuidores": 0.08644040201127466,
+          "Restricciones medioambientales": 0.019211176551372784,
+          "Integración Logística": 0.08644040201127466,
+          "Carga impositiva": 0.106799,
+          "Competencia": 0.06722922545990188,
+          "Meteorología": 0.019211176551372784,
+          "Coste de acceso de agua": 0.05762363718421548,
+          "Gestión de residuos": 0.04801804890852909,
+          "Coste de mano de obra": 0.06722922545990188,
+          "Acceso a mano de obra cualificada": 0.07683481373558827,
+          "Acceso a subvenciones": 0.07683481373558827,
+          "Seguridad": 0.05762363718421548,
+          "Acceso a instalaciones": 0.05762363718421548
+        },
         "cotas": {
           "ESP-CYL-01": [
-            74.3512023614203,
-            85.92450182548649
-          ],
-          "ESP-CYL-02": [
-            55.446514773579324,
-            72.41973733643167
+            75.43170738656124,
+            84.84399680034555
           ],
           "ESP-ARA-01": [
-            59.06255087917124,
-            75.92983034293286
+            53.57006610528735,
+            77.58057443003733
           ],
           "ESP-ARA-03": [
-            65.21498705145031,
-            72.53838252054469
-          ],
-          "ESP-GAL-01": [
-            62.09391279709495,
-            73.73908105500549
+            61.913498877241366,
+            75.83987069475364
           ],
           "ESP-GAL-03": [
-            64.97509465630573,
-            75.17967198461088
+            65.51534716887619,
+            74.6394194720404
           ]
         },
-        "maxima_cota_inferior": [
-          "ESP-CYL-01"
-        ],
-        "misma_lider_que_el_escenario_base": true,
-        "cota_inferior_supera_las_demas_superiores": false
+        "dominantes": []
       },
       {
         "criterio": "Carga impositiva",
         "variacion": 0.2,
         "peso_perturbado": 0.11650799999999999,
+        "pesos": {
+          "Demanda local": 0.09500198057392209,
+          "Precio Suelo": 0.07599962747117653,
+          "Acceso a distribuidores": 0.08550080402254931,
+          "Restricciones medioambientales": 0.01900235310274557,
+          "Integración Logística": 0.08550080402254931,
+          "Carga impositiva": 0.11650799999999999,
+          "Competencia": 0.06649845091980375,
+          "Meteorología": 0.01900235310274557,
+          "Coste de acceso de agua": 0.05699727436843097,
+          "Gestión de residuos": 0.04749609781705818,
+          "Coste de mano de obra": 0.06649845091980375,
+          "Acceso a mano de obra cualificada": 0.07599962747117653,
+          "Acceso a subvenciones": 0.07599962747117653,
+          "Seguridad": 0.05699727436843097,
+          "Acceso a instalaciones": 0.05699727436843097
+        },
         "cotas": {
           "ESP-CYL-01": [
-            74.35825472284058,
-            85.80575365097296
-          ],
-          "ESP-CYL-02": [
-            54.84381704715863,
-            72.17603717286327
+            75.42701477312247,
+            84.7369936006911
           ],
           "ESP-ARA-01": [
-            59.23578925834247,
-            75.91972318586568
+            53.8030072105747,
+            77.55252386007464
           ],
           "ESP-ARA-03": [
-            65.32134910290061,
-            72.56514004108935
-          ],
-          "ESP-GAL-01": [
-            62.234200594189886,
-            73.75278711001094
+            62.05574775448273,
+            75.83074138950727
           ],
           "ESP-GAL-03": [
-            65.08406431261143,
-            75.17771896922171
+            65.61844433775238,
+            74.64333894408081
           ]
         },
-        "maxima_cota_inferior": [
-          "ESP-CYL-01"
-        ],
-        "misma_lider_que_el_escenario_base": true,
-        "cota_inferior_supera_las_demas_superiores": false
+        "dominantes": []
       },
       {
         "criterio": "Competencia",
         "variacion": -0.2,
         "peso_perturbado": 0.05436800000000001,
+        "pesos": {
+          "Demanda local": 0.0985058697909961,
+          "Precio Suelo": 0.07880266666666667,
+          "Acceso a distribuidores": 0.08865426822883139,
+          "Restricciones medioambientales": 0.019703203124329428,
+          "Integración Logística": 0.08865426822883139,
+          "Carga impositiva": 0.0985058697909961,
+          "Competencia": 0.05436800000000001,
+          "Meteorología": 0.019703203124329428,
+          "Coste de acceso de agua": 0.05909946354233725,
+          "Gestión de residuos": 0.04924786198017253,
+          "Coste de mano de obra": 0.06895106510450197,
+          "Acceso a mano de obra cualificada": 0.07880266666666667,
+          "Acceso a subvenciones": 0.07880266666666667,
+          "Seguridad": 0.05909946354233725,
+          "Acceso a instalaciones": 0.05909946354233725
+        },
         "cotas": {
           "ESP-CYL-01": [
-            73.97000906913867,
-            85.83971780610275
-          ],
-          "ESP-CYL-02": [
-            55.77285193210592,
-            72.26478662932922
+            75.07818742199906,
+            84.73153945324236
           ],
           "ESP-ARA-01": [
-            59.38352255053432,
-            75.58906804214412
+            53.75036713874942,
+            77.2820901205957
           ],
           "ESP-ARA-03": [
-            64.59980180678943,
-            72.11076023775804
-          ],
-          "ESP-GAL-01": [
-            61.398792236384715,
-            73.34221043302864
+            61.213757649886276,
+            75.49680439466118
           ],
           "ESP-GAL-03": [
-            64.35376541350158,
-            74.81969702158706
+            64.90785458993177,
+            74.26560784515686
           ]
         },
-        "maxima_cota_inferior": [
-          "ESP-CYL-01"
-        ],
-        "misma_lider_que_el_escenario_base": true,
-        "cota_inferior_supera_las_demas_superiores": false
+        "dominantes": []
       },
       {
         "criterio": "Competencia",
         "variacion": -0.1,
         "peso_perturbado": 0.06116400000000001,
+        "pesos": {
+          "Demanda local": 0.09779793489549804,
+          "Precio Suelo": 0.07823633333333332,
+          "Acceso a distribuidores": 0.08801713411441568,
+          "Restricciones medioambientales": 0.019561601562164712,
+          "Integración Logística": 0.08801713411441568,
+          "Carga impositiva": 0.09779793489549804,
+          "Competencia": 0.06116400000000001,
+          "Meteorología": 0.019561601562164712,
+          "Coste de acceso de agua": 0.058674731771168616,
+          "Gestión de residuos": 0.04889393099008626,
+          "Coste de mano de obra": 0.06845553255225098,
+          "Acceso a mano de obra cualificada": 0.07823633333333332,
+          "Acceso a subvenciones": 0.07823633333333332,
+          "Seguridad": 0.058674731771168616,
+          "Acceso a instalaciones": 0.058674731771168616
+        },
         "cotas": {
           "ESP-CYL-01": [
-            74.15707953456932,
-            85.94148390305136
-          ],
-          "ESP-CYL-02": [
-            55.91103221605296,
-            72.4641120646646
+            75.25729371099952,
+            84.84126972662118
           ],
           "ESP-ARA-01": [
-            59.136417525267156,
-            75.76450277107205
+            53.543746069374706,
+            77.44535756029784
           ],
           "ESP-ARA-03": [
-            64.8542134033947,
-            72.31119261887902
-          ],
-          "ESP-GAL-01": [
-            61.67620861819235,
-            73.53379271651431
+            61.492503824943135,
+            75.67290219733059
           ],
           "ESP-GAL-03": [
-            64.60994520675078,
-            75.00066101079354
+            65.16005229496588,
+            74.45055392257842
           ]
         },
-        "maxima_cota_inferior": [
-          "ESP-CYL-01"
-        ],
-        "misma_lider_que_el_escenario_base": true,
-        "cota_inferior_supera_las_demas_superiores": false
+        "dominantes": []
       },
       {
         "criterio": "Competencia",
         "variacion": 0.1,
         "peso_perturbado": 0.07475600000000002,
+        "pesos": {
+          "Demanda local": 0.09638206510450195,
+          "Precio Suelo": 0.07710366666666667,
+          "Acceso a distribuidores": 0.0867428658855843,
+          "Restricciones medioambientales": 0.019278398437835284,
+          "Integración Logística": 0.0867428658855843,
+          "Carga impositiva": 0.09638206510450195,
+          "Competencia": 0.07475600000000002,
+          "Meteorología": 0.019278398437835284,
+          "Coste de acceso de agua": 0.057825268228831384,
+          "Gestión de residuos": 0.048186069009913735,
+          "Coste de mano de obra": 0.06746446744774903,
+          "Acceso a mano de obra cualificada": 0.07710366666666667,
+          "Acceso a subvenciones": 0.07710366666666667,
+          "Seguridad": 0.057825268228831384,
+          "Acceso a instalaciones": 0.057825268228831384
+        },
         "cotas": {
           "ESP-CYL-01": [
-            74.53122046543068,
-            86.14501609694864
-          ],
-          "ESP-CYL-02": [
-            56.18739278394705,
-            72.8627629353354
+            75.61550628900048,
+            85.06073027337882
           ],
           "ESP-ARA-01": [
-            58.64220747473285,
-            76.11537222892795
+            53.130503930625295,
+            77.77189243970216
           ],
           "ESP-ARA-03": [
-            65.3630365966053,
-            72.71205738112099
-          ],
-          "ESP-GAL-01": [
-            62.23104138180765,
-            73.91695728348569
+            62.04999617505687,
+            76.02509780266942
           ],
           "ESP-GAL-03": [
-            65.12230479324921,
-            75.36258898920646
+            65.66444770503412,
+            74.82044607742156
           ]
         },
-        "maxima_cota_inferior": [
-          "ESP-CYL-01"
-        ],
-        "misma_lider_que_el_escenario_base": true,
-        "cota_inferior_supera_las_demas_superiores": false
+        "dominantes": []
       },
       {
         "criterio": "Competencia",
         "variacion": 0.2,
         "peso_perturbado": 0.081552,
+        "pesos": {
+          "Demanda local": 0.09567413020900391,
+          "Precio Suelo": 0.07653733333333335,
+          "Acceso a distribuidores": 0.08610573177116862,
+          "Restricciones medioambientales": 0.019136796875670572,
+          "Integración Logística": 0.08610573177116862,
+          "Carga impositiva": 0.09567413020900391,
+          "Competencia": 0.081552,
+          "Meteorología": 0.019136796875670572,
+          "Coste de acceso de agua": 0.057400536457662764,
+          "Gestión de residuos": 0.047832138019827476,
+          "Coste de mano de obra": 0.06696893489549806,
+          "Acceso a mano de obra cualificada": 0.07653733333333335,
+          "Acceso a subvenciones": 0.07653733333333335,
+          "Seguridad": 0.057400536457662764,
+          "Acceso a instalaciones": 0.057400536457662764
+        },
         "cotas": {
           "ESP-CYL-01": [
-            74.71829093086134,
-            86.24678219389727
-          ],
-          "ESP-CYL-02": [
-            56.32557306789408,
-            73.0620883706708
+            75.79461257800095,
+            85.17046054675765
           ],
           "ESP-ARA-01": [
-            58.39510244946569,
-            76.29080695785589
+            52.9238828612506,
+            77.93515987940432
           ],
           "ESP-ARA-03": [
-            65.61744819321059,
-            72.91248976224198
-          ],
-          "ESP-GAL-01": [
-            62.508457763615304,
-            74.10853956697139
+            62.328742350113735,
+            76.20119560533884
           ],
           "ESP-GAL-03": [
-            65.37848458649844,
-            75.54355297841295
+            65.91664541006824,
+            75.00539215484315
           ]
         },
-        "maxima_cota_inferior": [
-          "ESP-CYL-01"
-        ],
-        "misma_lider_que_el_escenario_base": true,
-        "cota_inferior_supera_las_demas_superiores": false
+        "dominantes": []
       },
       {
         "criterio": "Meteorología",
         "variacion": -0.2,
         "peso_perturbado": 0.015536000000000001,
+        "pesos": {
+          "Demanda local": 0.09747456582838727,
+          "Precio Suelo": 0.07797764474086764,
+          "Acceso a distribuidores": 0.08772610528462746,
+          "Restricciones medioambientales": 0.01949692108751963,
+          "Integración Logística": 0.08772610528462746,
+          "Carga impositiva": 0.09747456582838727,
+          "Competencia": 0.06822918419710784,
+          "Meteorología": 0.015536000000000001,
+          "Coste de acceso de agua": 0.05848072365334802,
+          "Gestión de residuos": 0.0487322631095882,
+          "Coste de mano de obra": 0.06822918419710784,
+          "Acceso a mano de obra cualificada": 0.07797764474086764,
+          "Acceso a subvenciones": 0.07797764474086764,
+          "Seguridad": 0.05848072365334802,
+          "Acceso a instalaciones": 0.05848072365334802
+        },
         "cotas": {
           "ESP-CYL-01": [
-            74.53959828428071,
-            86.28503749617572
-          ],
-          "ESP-CYL-02": [
-            56.07317295335413,
-            72.75320558750943
+            75.63617460033858,
+            85.18846118011788
           ],
           "ESP-ARA-01": [
-            59.0235453925228,
-            76.14170657264067
+            53.449366115972175,
+            77.81700361214791
           ],
           "ESP-ARA-03": [
-            65.26749209855392,
-            72.69981479736481
-          ],
-          "ESP-GAL-01": [
-            61.90194933814681,
-            73.72032631095881
+            61.91689801953945,
+            76.05040887637928
           ],
           "ESP-GAL-03": [
-            64.82598552081421,
-            75.18234440229251
+            65.37427367884312,
+            74.63405624426359
           ]
         },
-        "maxima_cota_inferior": [
-          "ESP-CYL-01"
-        ],
-        "misma_lider_que_el_escenario_base": true,
-        "cota_inferior_supera_las_demas_superiores": false
+        "dominantes": []
       },
       {
         "criterio": "Meteorología",
         "variacion": -0.1,
         "peso_perturbado": 0.017478,
+        "pesos": {
+          "Demanda local": 0.09728228291419365,
+          "Precio Suelo": 0.07782382237043384,
+          "Acceso a distribuidores": 0.08755305264231374,
+          "Restricciones medioambientales": 0.019458460543759815,
+          "Integración Logística": 0.08755305264231374,
+          "Carga impositiva": 0.09728228291419365,
+          "Competencia": 0.06809459209855392,
+          "Meteorología": 0.017478,
+          "Coste de acceso de agua": 0.05836536182667402,
+          "Gestión de residuos": 0.048636131554794106,
+          "Coste de mano de obra": 0.06809459209855392,
+          "Acceso a mano de obra cualificada": 0.07782382237043384,
+          "Acceso a subvenciones": 0.07782382237043384,
+          "Seguridad": 0.05836536182667402,
+          "Acceso a instalaciones": 0.05836536182667402
+        },
         "cotas": {
           "ESP-CYL-01": [
-            74.44187414214038,
-            86.16414374808787
-          ],
-          "ESP-CYL-02": [
-            56.06119272667708,
-            72.70832154375472
+            75.53628730016929,
+            85.06973059005895
           ],
           "ESP-ARA-01": [
-            58.956428946261404,
-            76.04082203632035
+            53.3932455579861,
+            77.71281430607397
           ],
           "ESP-ARA-03": [
-            65.18805854927697,
-            72.60571989868242
-          ],
-          "ESP-GAL-01": [
-            61.92778716907341,
-            73.72285065547942
+            61.844074009769734,
+            75.94970443818966
           ],
           "ESP-GAL-03": [
-            64.84605526040711,
-            75.18198470114628
+            65.39326183942157,
+            74.6347781221318
           ]
         },
-        "maxima_cota_inferior": [
-          "ESP-CYL-01"
-        ],
-        "misma_lider_que_el_escenario_base": true,
-        "cota_inferior_supera_las_demas_superiores": false
+        "dominantes": []
       },
       {
         "criterio": "Meteorología",
         "variacion": 0.1,
         "peso_perturbado": 0.021362000000000003,
+        "pesos": {
+          "Demanda local": 0.09689771708580636,
+          "Precio Suelo": 0.07751617762956618,
+          "Acceso a distribuidores": 0.08720694735768628,
+          "Restricciones medioambientales": 0.019381539456240184,
+          "Integración Logística": 0.08720694735768628,
+          "Carga impositiva": 0.09689771708580636,
+          "Competencia": 0.06782540790144609,
+          "Meteorología": 0.021362000000000003,
+          "Coste de acceso de agua": 0.058134638173325995,
+          "Gestión de residuos": 0.0484438684452059,
+          "Coste de mano de obra": 0.06782540790144609,
+          "Acceso a mano de obra cualificada": 0.07751617762956618,
+          "Acceso a subvenciones": 0.07751617762956618,
+          "Seguridad": 0.058134638173325995,
+          "Acceso a instalaciones": 0.058134638173325995
+        },
         "cotas": {
           "ESP-CYL-01": [
-            74.24642585785965,
-            85.92235625191213
-          ],
-          "ESP-CYL-02": [
-            56.037232273322935,
-            72.61855345624531
+            75.33651269983072,
+            84.83226940994106
           ],
           "ESP-ARA-01": [
-            58.82219605373862,
-            75.83905296367968
+            53.281004442013916,
+            77.50443569392606
           ],
           "ESP-ARA-03": [
-            65.02919145072305,
-            72.4175301013176
-          ],
-          "ESP-GAL-01": [
-            61.97946283092661,
-            73.72789934452061
+            61.69842599023028,
+            75.74829556181037
           ],
           "ESP-GAL-03": [
-            64.88619473959291,
-            75.18126529885376
+            65.43123816057843,
+            74.63622187786821
           ]
         },
-        "maxima_cota_inferior": [
-          "ESP-CYL-01"
-        ],
-        "misma_lider_que_el_escenario_base": true,
-        "cota_inferior_supera_las_demas_superiores": false
+        "dominantes": []
       },
       {
         "criterio": "Meteorología",
         "variacion": 0.2,
         "peso_perturbado": 0.023304,
+        "pesos": {
+          "Demanda local": 0.09670543417161272,
+          "Precio Suelo": 0.07736235525913235,
+          "Acceso a distribuidores": 0.08703389471537253,
+          "Restricciones medioambientales": 0.01934307891248037,
+          "Integración Logística": 0.08703389471537253,
+          "Carga impositiva": 0.09670543417161272,
+          "Competencia": 0.06769081580289217,
+          "Meteorología": 0.023304,
+          "Coste de acceso de agua": 0.05801927634665198,
+          "Gestión de residuos": 0.048347736890411795,
+          "Coste de mano de obra": 0.06769081580289217,
+          "Acceso a mano de obra cualificada": 0.07736235525913235,
+          "Acceso a subvenciones": 0.07736235525913235,
+          "Seguridad": 0.05801927634665198,
+          "Acceso a instalaciones": 0.05801927634665198
+        },
         "cotas": {
           "ESP-CYL-01": [
-            74.14870171571926,
-            85.80146250382424
-          ],
-          "ESP-CYL-02": [
-            56.02525204664587,
-            72.57366941249055
+            75.23662539966142,
+            84.7135388198821
           ],
           "ESP-ARA-01": [
-            58.755079607477214,
-            75.73816842735931
+            53.22488388402782,
+            77.40024638785209
           ],
           "ESP-ARA-03": [
-            64.94975790144608,
-            72.32343520263518
-          ],
-          "ESP-GAL-01": [
-            62.005300661853184,
-            73.73042368904117
+            61.625601980460544,
+            75.64759112362071
           ],
           "ESP-GAL-03": [
-            64.90626447918578,
-            75.18090559770746
+            65.45022632115686,
+            74.6369437557364
           ]
         },
-        "maxima_cota_inferior": [
-          "ESP-CYL-01"
-        ],
-        "misma_lider_que_el_escenario_base": true,
-        "cota_inferior_supera_las_demas_superiores": false
+        "dominantes": []
       },
       {
         "criterio": "Coste de acceso de agua",
         "variacion": -0.2,
         "peso_perturbado": 0.0466,
+        "pesos": {
+          "Demanda local": 0.09829106026015398,
+          "Precio Suelo": 0.07863082346694984,
+          "Acceso a distribuidores": 0.08846094186355191,
+          "Restricciones medioambientales": 0.019660236793204142,
+          "Integración Logística": 0.08846094186355191,
+          "Carga impositiva": 0.09829106026015398,
+          "Competencia": 0.06880070507034777,
+          "Meteorología": 0.019660236793204142,
+          "Coste de acceso de agua": 0.0466,
+          "Gestión de residuos": 0.04914046827714362,
+          "Coste de mano de obra": 0.06880070507034777,
+          "Acceso a mano de obra cualificada": 0.07863082346694984,
+          "Acceso a subvenciones": 0.07863082346694984,
+          "Seguridad": 0.0589705866737457,
+          "Acceso a instalaciones": 0.0589705866737457
+        },
         "cotas": {
           "ESP-CYL-01": [
-            74.02677208388639,
-            85.8705968144412
-          ],
-          "ESP-CYL-02": [
-            56.124044807539164,
-            72.94379751791877
+            75.13253385718079,
+            84.76483504114681
           ],
           "ESP-ARA-01": [
-            58.38074917706398,
-            75.64230041146801
+            52.759877860366345,
+            77.33163055481818
           ],
           "ESP-ARA-03": [
-            64.98626288823999,
-            72.48084234138572
-          ],
-          "ESP-GAL-01": [
-            61.792233687284316,
-            73.70960714096098
+            61.607602601539696,
+            75.85950262808602
           ],
           "ESP-GAL-03": [
-            64.7407630209716,
-            74.87460714096098
+            65.2936439076188,
+            74.32172625431379
           ]
         },
-        "maxima_cota_inferior": [
-          "ESP-CYL-01"
-        ],
-        "misma_lider_que_el_escenario_base": true,
-        "cota_inferior_supera_las_demas_superiores": false
+        "dominantes": []
       },
       {
         "criterio": "Coste de acceso de agua",
         "variacion": -0.1,
         "peso_perturbado": 0.052425000000000006,
+        "pesos": {
+          "Demanda local": 0.09769053013007699,
+          "Precio Suelo": 0.07815041173347492,
+          "Acceso a distribuidores": 0.08792047093177595,
+          "Restricciones medioambientales": 0.019540118396602073,
+          "Integración Logística": 0.08792047093177595,
+          "Carga impositiva": 0.09769053013007699,
+          "Competencia": 0.06838035253517388,
+          "Meteorología": 0.019540118396602073,
+          "Coste de acceso de agua": 0.052425000000000006,
+          "Gestión de residuos": 0.04884023413857181,
+          "Coste de mano de obra": 0.06838035253517388,
+          "Acceso a mano de obra cualificada": 0.07815041173347492,
+          "Acceso a subvenciones": 0.07815041173347492,
+          "Seguridad": 0.05861029333687285,
+          "Acceso a instalaciones": 0.05861029333687285
+        },
         "cotas": {
           "ESP-CYL-01": [
-            74.1854610419432,
-            85.9569234072206
-          ],
-          "ESP-CYL-02": [
-            56.08662865376958,
-            72.80361750895939
+            75.28446692859039,
+            84.85791752057341
           ],
           "ESP-ARA-01": [
-            58.635030838531996,
-            75.791118955734
+            53.04850143018317,
+            77.47012777740909
           ],
           "ESP-ARA-03": [
-            65.04744394411999,
-            72.49623367069286
-          ],
-          "ESP-GAL-01": [
-            61.87292934364216,
-            73.71749107048049
+            61.689426300769846,
+            75.85425131404301
           ],
           "ESP-GAL-03": [
-            64.8034440104858,
-            75.0281160704805
+            65.35294695380941,
+            74.47861312715689
           ]
         },
-        "maxima_cota_inferior": [
-          "ESP-CYL-01"
-        ],
-        "misma_lider_que_el_escenario_base": true,
-        "cota_inferior_supera_las_demas_superiores": false
+        "dominantes": []
       },
       {
         "criterio": "Coste de acceso de agua",
         "variacion": 0.1,
         "peso_perturbado": 0.06407500000000001,
+        "pesos": {
+          "Demanda local": 0.09648946986992302,
+          "Precio Suelo": 0.0771895882665251,
+          "Acceso a distribuidores": 0.08683952906822405,
+          "Restricciones medioambientales": 0.01929988160339793,
+          "Integración Logística": 0.08683952906822405,
+          "Carga impositiva": 0.09648946986992302,
+          "Competencia": 0.06753964746482613,
+          "Meteorología": 0.01929988160339793,
+          "Coste de acceso de agua": 0.06407500000000001,
+          "Gestión de residuos": 0.0482397658614282,
+          "Coste de mano de obra": 0.06753964746482613,
+          "Acceso a mano de obra cualificada": 0.0771895882665251,
+          "Acceso a subvenciones": 0.0771895882665251,
+          "Seguridad": 0.05788970666312716,
+          "Acceso a instalaciones": 0.05788970666312716
+        },
         "cotas": {
           "ESP-CYL-01": [
-            74.50283895805683,
-            86.12957659277942
-          ],
-          "ESP-CYL-02": [
-            56.011796346230426,
-            72.52325749104062
+            75.58833307140962,
+            85.0440824794266
           ],
           "ESP-ARA-01": [
-            59.14359416146801,
-            76.088756044266
+            53.625748569816835,
+            77.74712222259093
           ],
           "ESP-ARA-03": [
-            65.16980605588002,
-            72.52701632930716
-          ],
-          "ESP-GAL-01": [
-            62.034320656357856,
-            73.73325892951952
+            61.853073699230166,
+            75.843748685957
           ],
           "ESP-GAL-03": [
-            64.92880598951422,
-            75.33513392951953
+            65.4715530461906,
+            74.79238687284312
           ]
         },
-        "maxima_cota_inferior": [
-          "ESP-CYL-01"
-        ],
-        "misma_lider_que_el_escenario_base": true,
-        "cota_inferior_supera_las_demas_superiores": false
+        "dominantes": []
       },
       {
         "criterio": "Coste de acceso de agua",
         "variacion": 0.2,
         "peso_perturbado": 0.0699,
+        "pesos": {
+          "Demanda local": 0.09588893973984604,
+          "Precio Suelo": 0.07670917653305018,
+          "Acceso a distribuidores": 0.08629905813644811,
+          "Restricciones medioambientales": 0.01917976320679586,
+          "Integración Logística": 0.08629905813644811,
+          "Carga impositiva": 0.09588893973984604,
+          "Competencia": 0.06711929492965225,
+          "Meteorología": 0.01917976320679586,
+          "Coste de acceso de agua": 0.0699,
+          "Gestión de residuos": 0.047939531722856386,
+          "Coste de mano de obra": 0.06711929492965225,
+          "Acceso a mano de obra cualificada": 0.07670917653305018,
+          "Acceso a subvenciones": 0.07670917653305018,
+          "Seguridad": 0.057529413326254324,
+          "Acceso a instalaciones": 0.057529413326254324
+        },
         "cotas": {
           "ESP-CYL-01": [
-            74.66152791611363,
-            86.21590318555879
-          ],
-          "ESP-CYL-02": [
-            55.97438019246085,
-            72.38307748208123
+            75.74026614281922,
+            85.1371649588532
           ],
           "ESP-ARA-01": [
-            59.39787582293603,
-            76.23757458853198
+            53.91437213963366,
+            77.88561944518185
           ],
           "ESP-ARA-03": [
-            65.23098711176003,
-            72.54240765861428
-          ],
-          "ESP-GAL-01": [
-            62.115016312715696,
-            73.74114285903903
+            61.93489739846032,
+            75.838497371914
           ],
           "ESP-GAL-03": [
-            64.99148697902841,
-            75.48864285903903
+            65.53085609238121,
+            74.94927374568623
           ]
         },
-        "maxima_cota_inferior": [
-          "ESP-CYL-01"
-        ],
-        "misma_lider_que_el_escenario_base": true,
-        "cota_inferior_supera_las_demas_superiores": false
+        "dominantes": []
       },
       {
         "criterio": "Gestión de residuos",
         "variacion": -0.2,
         "peso_perturbado": 0.038832000000000005,
+        "pesos": {
+          "Demanda local": 0.09808063515019023,
+          "Precio Suelo": 0.07846248771361908,
+          "Acceso a distribuidores": 0.08827156143190465,
+          "Restricciones medioambientales": 0.019618147436571164,
+          "Integración Logística": 0.08827156143190465,
+          "Carga impositiva": 0.09808063515019023,
+          "Competencia": 0.06865341399533349,
+          "Meteorología": 0.019618147436571164,
+          "Coste de acceso de agua": 0.05884434027704791,
+          "Gestión de residuos": 0.038832000000000005,
+          "Coste de mano de obra": 0.06865341399533349,
+          "Acceso a mano de obra cualificada": 0.07846248771361908,
+          "Acceso a subvenciones": 0.07846248771361908,
+          "Seguridad": 0.05884434027704791,
+          "Acceso a instalaciones": 0.05884434027704791
+        },
         "cotas": {
           "ESP-CYL-01": [
-            74.08237652365838,
-            85.900845559456
-          ],
-          "ESP-CYL-02": [
-            55.60077089966998,
-            72.38451526601222
+            75.18577104155719,
+            84.7974510415572
           ],
           "ESP-ARA-01": [
-            59.2350941889307,
-            75.69444626889202
+            53.62625623988397,
+            77.3801598322578
           ],
           "ESP-ARA-03": [
-            64.75261900027327,
-            72.23115378260778
-          ],
-          "ESP-GAL-01": [
-            61.565427694280366,
-            73.45728799739348
+            61.38119187354172,
+            75.60258090933934
           ],
           "ESP-GAL-03": [
-            64.50764470813276,
-            74.92839650431968
+            65.05934196708218,
+            74.37669924537028
           ]
         },
-        "maxima_cota_inferior": [
-          "ESP-CYL-01"
-        ],
-        "misma_lider_que_el_escenario_base": true,
-        "cota_inferior_supera_las_demas_superiores": false
+        "dominantes": []
       },
       {
         "criterio": "Gestión de residuos",
         "variacion": -0.1,
         "peso_perturbado": 0.043686,
+        "pesos": {
+          "Demanda local": 0.09758531757509512,
+          "Precio Suelo": 0.07806624385680953,
+          "Acceso a distribuidores": 0.08782578071595233,
+          "Restricciones medioambientales": 0.01951907371828558,
+          "Integración Logística": 0.08782578071595233,
+          "Carga impositiva": 0.09758531757509512,
+          "Competencia": 0.06830670699766675,
+          "Meteorología": 0.01951907371828558,
+          "Coste de acceso de agua": 0.05854717013852396,
+          "Gestión de residuos": 0.043686,
+          "Coste de mano de obra": 0.06830670699766675,
+          "Acceso a mano de obra cualificada": 0.07806624385680953,
+          "Acceso a subvenciones": 0.07806624385680953,
+          "Seguridad": 0.05854717013852396,
+          "Acceso a instalaciones": 0.05854717013852396
+        },
         "cotas": {
           "ESP-CYL-01": [
-            74.21326326182918,
-            85.97204777972799
-          ],
-          "ESP-CYL-02": [
-            55.824991699834996,
-            72.52397638300612
+            75.31108552077859,
+            84.8742255207786
           ],
           "ESP-ARA-01": [
-            59.06220334446535,
-            75.817191884446
+            53.481690619941986,
+            77.4943924161289
           ],
           "ESP-ARA-03": [
-            64.93062200013664,
-            72.3713893913039
-          ],
-          "ESP-GAL-01": [
-            61.75952634714019,
-            73.59133149869675
+            61.57622093677086,
+            75.72579045466966
           ],
           "ESP-GAL-03": [
-            64.68688485406639,
-            75.05501075215984
+            65.23579598354108,
+            74.50609962268514
           ]
         },
-        "maxima_cota_inferior": [
-          "ESP-CYL-01"
-        ],
-        "misma_lider_que_el_escenario_base": true,
-        "cota_inferior_supera_las_demas_superiores": false
+        "dominantes": []
       },
       {
         "criterio": "Gestión de residuos",
         "variacion": 0.1,
         "peso_perturbado": 0.053394000000000004,
+        "pesos": {
+          "Demanda local": 0.09659468242490488,
+          "Precio Suelo": 0.07727375614319047,
+          "Acceso a distribuidores": 0.08693421928404767,
+          "Restricciones medioambientales": 0.019320926281714418,
+          "Integración Logística": 0.08693421928404767,
+          "Carga impositiva": 0.09659468242490488,
+          "Competencia": 0.06761329300233326,
+          "Meteorología": 0.019320926281714418,
+          "Coste de acceso de agua": 0.05795282986147605,
+          "Gestión de residuos": 0.053394000000000004,
+          "Coste de mano de obra": 0.06761329300233326,
+          "Acceso a mano de obra cualificada": 0.07727375614319047,
+          "Acceso a subvenciones": 0.07727375614319047,
+          "Seguridad": 0.05795282986147605,
+          "Acceso a instalaciones": 0.05795282986147605
+        },
         "cotas": {
           "ESP-CYL-01": [
-            74.47503673817081,
-            86.114452220272
-          ],
-          "ESP-CYL-02": [
-            56.273433300165,
-            72.8028986169939
+            75.56171447922141,
+            85.0277744792214
           ],
           "ESP-ARA-01": [
-            58.71642165553465,
-            76.062683115554
+            53.19255938005802,
+            77.7228575838711
           ],
           "ESP-ARA-03": [
-            65.28662799986337,
-            72.6518606086961
-          ],
-          "ESP-GAL-01": [
-            62.14772365285981,
-            73.85941850130325
+            61.966279063229145,
+            75.97220954533034
           ],
           "ESP-GAL-03": [
-            65.0453651459336,
-            75.30823924784016
+            65.58870401645892,
+            74.76490037731487
           ]
         },
-        "maxima_cota_inferior": [
-          "ESP-CYL-01"
-        ],
-        "misma_lider_que_el_escenario_base": true,
-        "cota_inferior_supera_las_demas_superiores": false
+        "dominantes": []
       },
       {
         "criterio": "Gestión de residuos",
         "variacion": 0.2,
         "peso_perturbado": 0.058247999999999994,
+        "pesos": {
+          "Demanda local": 0.09609936484980977,
+          "Precio Suelo": 0.07687751228638094,
+          "Acceso a distribuidores": 0.08648843856809535,
+          "Restricciones medioambientales": 0.019221852563428836,
+          "Integración Logística": 0.08648843856809535,
+          "Carga impositiva": 0.09609936484980977,
+          "Competencia": 0.06726658600466652,
+          "Meteorología": 0.019221852563428836,
+          "Coste de acceso de agua": 0.0576556597229521,
+          "Gestión de residuos": 0.058247999999999994,
+          "Coste de mano de obra": 0.06726658600466652,
+          "Acceso a mano de obra cualificada": 0.07687751228638094,
+          "Acceso a subvenciones": 0.07687751228638094,
+          "Seguridad": 0.0576556597229521,
+          "Acceso a instalaciones": 0.0576556597229521
+        },
         "cotas": {
           "ESP-CYL-01": [
-            74.60592347634162,
-            86.185654440544
-          ],
-          "ESP-CYL-02": [
-            56.497654100330024,
-            72.94235973398777
+            75.68702895844282,
+            85.10454895844282
           ],
           "ESP-ARA-01": [
-            58.5435308110693,
-            76.18542873110798
+            53.047993760116036,
+            77.83709016774222
           ],
           "ESP-ARA-03": [
-            65.46463099972674,
-            72.79209621739221
-          ],
-          "ESP-GAL-01": [
-            62.341822305719624,
-            73.99346200260652
+            62.16130812645829,
+            76.09541909066067
           ],
           "ESP-GAL-03": [
-            65.22460529186723,
-            75.43485349568031
+            65.76515803291784,
+            74.89430075462974
           ]
         },
-        "maxima_cota_inferior": [
-          "ESP-CYL-01"
-        ],
-        "misma_lider_que_el_escenario_base": true,
-        "cota_inferior_supera_las_demas_superiores": false
+        "dominantes": []
       },
       {
         "criterio": "Coste de mano de obra",
         "variacion": -0.2,
         "peso_perturbado": 0.05436800000000001,
+        "pesos": {
+          "Demanda local": 0.0985058697909961,
+          "Precio Suelo": 0.07880266666666667,
+          "Acceso a distribuidores": 0.08865426822883139,
+          "Restricciones medioambientales": 0.019703203124329428,
+          "Integración Logística": 0.08865426822883139,
+          "Carga impositiva": 0.0985058697909961,
+          "Competencia": 0.06895106510450197,
+          "Meteorología": 0.019703203124329428,
+          "Coste de acceso de agua": 0.05909946354233725,
+          "Gestión de residuos": 0.04924786198017253,
+          "Coste de mano de obra": 0.05436800000000001,
+          "Acceso a mano de obra cualificada": 0.07880266666666667,
+          "Acceso a subvenciones": 0.07880266666666667,
+          "Seguridad": 0.05909946354233725,
+          "Acceso a instalaciones": 0.05909946354233725
+        },
         "cotas": {
           "ESP-CYL-01": [
-            74.33458569675123,
-            86.2042944337153
-          ],
-          "ESP-CYL-02": [
-            56.13742855971847,
-            72.99393988455432
+            75.44276404961161,
+            85.09611608085491
           ],
           "ESP-ARA-01": [
-            58.65436929530922,
-            75.95364466975667
+            53.02121388352432,
+            77.64666674820825
           ],
           "ESP-ARA-03": [
-            64.96437843440198,
-            72.4753368653706
-          ],
-          "ESP-GAL-01": [
-            62.127945491609815,
-            74.07136368825373
+            61.578334277498826,
+            75.86138102227373
           ],
           "ESP-GAL-03": [
-            65.08291866872668,
-            75.54885027681216
+            65.63700784515687,
+            74.99476110038196
           ]
         },
-        "maxima_cota_inferior": [
-          "ESP-CYL-01"
-        ],
-        "misma_lider_que_el_escenario_base": true,
-        "cota_inferior_supera_las_demas_superiores": false
+        "dominantes": []
       },
       {
         "criterio": "Coste de mano de obra",
         "variacion": -0.1,
         "peso_perturbado": 0.06116400000000001,
+        "pesos": {
+          "Demanda local": 0.09779793489549804,
+          "Precio Suelo": 0.07823633333333332,
+          "Acceso a distribuidores": 0.08801713411441568,
+          "Restricciones medioambientales": 0.019561601562164712,
+          "Integración Logística": 0.08801713411441568,
+          "Carga impositiva": 0.09779793489549804,
+          "Competencia": 0.06845553255225098,
+          "Meteorología": 0.019561601562164712,
+          "Coste de acceso de agua": 0.058674731771168616,
+          "Gestión de residuos": 0.04889393099008626,
+          "Coste de mano de obra": 0.06116400000000001,
+          "Acceso a mano de obra cualificada": 0.07823633333333332,
+          "Acceso a subvenciones": 0.07823633333333332,
+          "Seguridad": 0.058674731771168616,
+          "Acceso a instalaciones": 0.058674731771168616
+        },
         "cotas": {
           "ESP-CYL-01": [
-            74.3393678483756,
-            86.12377221685765
-          ],
-          "ESP-CYL-02": [
-            56.093320529859234,
-            72.82868869227715
+            75.4395820248058,
+            85.02355804042745
           ],
           "ESP-ARA-01": [
-            58.771840897654606,
-            75.94679108487833
+            53.179169441762156,
+            77.62764587410412
           ],
           "ESP-ARA-03": [
-            65.03650171720098,
-            72.49348093268529
-          ],
-          "ESP-GAL-01": [
-            62.0407852458049,
-            73.89836934412686
+            61.6747921387494,
+            75.85519051113685
           ],
           "ESP-GAL-03": [
-            64.97452183436333,
-            75.36523763840607
+            65.52462892257843,
+            74.81513055019097
           ]
         },
-        "maxima_cota_inferior": [
-          "ESP-CYL-01"
-        ],
-        "misma_lider_que_el_escenario_base": true,
-        "cota_inferior_supera_las_demas_superiores": false
+        "dominantes": []
       },
       {
         "criterio": "Coste de mano de obra",
         "variacion": 0.1,
         "peso_perturbado": 0.07475600000000002,
+        "pesos": {
+          "Demanda local": 0.09638206510450195,
+          "Precio Suelo": 0.07710366666666667,
+          "Acceso a distribuidores": 0.0867428658855843,
+          "Restricciones medioambientales": 0.019278398437835284,
+          "Integración Logística": 0.0867428658855843,
+          "Carga impositiva": 0.09638206510450195,
+          "Competencia": 0.06746446744774903,
+          "Meteorología": 0.019278398437835284,
+          "Coste de acceso de agua": 0.057825268228831384,
+          "Gestión de residuos": 0.048186069009913735,
+          "Coste de mano de obra": 0.07475600000000002,
+          "Acceso a mano de obra cualificada": 0.07710366666666667,
+          "Acceso a subvenciones": 0.07710366666666667,
+          "Seguridad": 0.057825268228831384,
+          "Acceso a instalaciones": 0.057825268228831384
+        },
         "cotas": {
           "ESP-CYL-01": [
-            74.3489321516244,
-            85.96272778314237
-          ],
-          "ESP-CYL-02": [
-            56.005104470140765,
-            72.49818630772285
+            75.4332179751942,
+            84.87844195957256
           ],
           "ESP-ARA-01": [
-            59.0067841023454,
-            75.93308391512167
+            53.495080558237845,
+            77.58960412589589
           ],
           "ESP-ARA-03": [
-            65.18074828279903,
-            72.52976906731472
-          ],
-          "ESP-GAL-01": [
-            61.8664647541951,
-            73.55238065587314
+            61.867707861250594,
+            75.84280948886314
           ],
           "ESP-GAL-03": [
-            64.75772816563666,
-            74.99801236159392
+            65.29987107742157,
+            74.45586944980903
           ]
         },
-        "maxima_cota_inferior": [
-          "ESP-CYL-01"
-        ],
-        "misma_lider_que_el_escenario_base": true,
-        "cota_inferior_supera_las_demas_superiores": false
+        "dominantes": []
       },
       {
         "criterio": "Coste de mano de obra",
         "variacion": 0.2,
         "peso_perturbado": 0.081552,
+        "pesos": {
+          "Demanda local": 0.09567413020900391,
+          "Precio Suelo": 0.07653733333333335,
+          "Acceso a distribuidores": 0.08610573177116862,
+          "Restricciones medioambientales": 0.019136796875670572,
+          "Integración Logística": 0.08610573177116862,
+          "Carga impositiva": 0.09567413020900391,
+          "Competencia": 0.06696893489549806,
+          "Meteorología": 0.019136796875670572,
+          "Coste de acceso de agua": 0.057400536457662764,
+          "Gestión de residuos": 0.047832138019827476,
+          "Coste de mano de obra": 0.081552,
+          "Acceso a mano de obra cualificada": 0.07653733333333335,
+          "Acceso a subvenciones": 0.07653733333333335,
+          "Seguridad": 0.057400536457662764,
+          "Acceso a instalaciones": 0.057400536457662764
+        },
         "cotas": {
           "ESP-CYL-01": [
-            74.3537143032488,
-            85.88220556628472
-          ],
-          "ESP-CYL-02": [
-            55.960996440281534,
-            72.33293511544571
+            75.4300359503884,
+            84.8058839191451
           ],
           "ESP-ARA-01": [
-            59.12425570469079,
-            75.92623033024336
+            53.65303611647569,
+            77.57058325179177
           ],
           "ESP-ARA-03": [
-            65.25287156559804,
-            72.54791313462943
-          ],
-          "ESP-GAL-01": [
-            61.779304508390204,
-            73.37938631174629
+            61.964165722501185,
+            75.83661897772629
           ],
           "ESP-GAL-03": [
-            64.64933133127334,
-            74.81439972318786
+            65.18749215484314,
+            74.27623889961805
           ]
         },
-        "maxima_cota_inferior": [
-          "ESP-CYL-01"
-        ],
-        "misma_lider_que_el_escenario_base": true,
-        "cota_inferior_supera_las_demas_superiores": false
+        "dominantes": []
       },
       {
         "criterio": "Acceso a mano de obra cualificada",
         "variacion": -0.2,
         "peso_perturbado": 0.062136000000000004,
+        "pesos": {
+          "Demanda local": 0.09872520221612655,
+          "Precio Suelo": 0.07897812808864506,
+          "Acceso a distribuidores": 0.08885166515238581,
+          "Restricciones medioambientales": 0.019747074127481487,
+          "Integración Logística": 0.08885166515238581,
+          "Carga impositiva": 0.09872520221612655,
+          "Competencia": 0.06910459102490432,
+          "Meteorología": 0.019747074127481487,
+          "Coste de acceso de agua": 0.05923105396116358,
+          "Gestión de residuos": 0.04935751689742283,
+          "Coste de mano de obra": 0.06910459102490432,
+          "Acceso a mano de obra cualificada": 0.062136000000000004,
+          "Acceso a subvenciones": 0.07897812808864506,
+          "Seguridad": 0.05923105396116358,
+          "Acceso a instalaciones": 0.05923105396116358
+        },
         "cotas": {
           "ESP-CYL-01": [
-            73.91205088807693,
-            85.8081886287988
-          ],
-          "ESP-CYL-02": [
-            55.30898770732817,
-            72.20303161287175
+            75.02269670248175,
+            84.69754281439398
           ],
           "ESP-ARA-01": [
-            58.19692103531275,
-            75.53471484555419
+            52.55122288226557,
+            77.23150659416912
           ],
           "ESP-ARA-03": [
-            64.52097999306106,
-            72.0486622673013
-          ],
-          "ESP-GAL-01": [
-            61.31284307894138,
-            73.28285440026889
+            61.12739649583121,
+            75.44224576453114
           ],
           "ESP-GAL-03": [
-            64.27439577699955,
-            74.76363074929797
+            64.82971868420196,
+            74.20830784209556
           ]
         },
-        "maxima_cota_inferior": [
-          "ESP-CYL-01"
-        ],
-        "misma_lider_que_el_escenario_base": true,
-        "cota_inferior_supera_las_demas_superiores": false
+        "dominantes": []
       },
       {
         "criterio": "Acceso a mano de obra cualificada",
         "variacion": -0.1,
         "peso_perturbado": 0.069903,
+        "pesos": {
+          "Demanda local": 0.09790760110806326,
+          "Precio Suelo": 0.07832406404432253,
+          "Acceso a distribuidores": 0.0881158325761929,
+          "Restricciones medioambientales": 0.019583537063740743,
+          "Integración Logística": 0.0881158325761929,
+          "Carga impositiva": 0.09790760110806326,
+          "Competencia": 0.06853229551245217,
+          "Meteorología": 0.019583537063740743,
+          "Coste de acceso de agua": 0.05874052698058179,
+          "Gestión de residuos": 0.04894875844871142,
+          "Coste de mano de obra": 0.06853229551245217,
+          "Acceso a mano de obra cualificada": 0.069903,
+          "Acceso a subvenciones": 0.07832406404432253,
+          "Seguridad": 0.05874052698058179,
+          "Acceso a instalaciones": 0.05874052698058179
+        },
         "cotas": {
           "ESP-CYL-01": [
-            74.12810044403848,
-            85.9257193143994
-          ],
-          "ESP-CYL-02": [
-            55.67910010366409,
-            72.43323455643588
+            75.22954835124088,
+            84.82427140719699
           ],
           "ESP-ARA-01": [
-            58.54311676765637,
-            75.73732617277712
+            52.94417394113278,
+            77.42006579708456
           ],
           "ESP-ARA-03": [
-            64.81480249653052,
-            72.28014363365065
-          ],
-          "ESP-GAL-01": [
-            61.63323403947069,
-            73.50411470013445
+            61.44932324791561,
+            75.64562288226557
           ],
           "ESP-GAL-03": [
-            64.57026038849978,
-            74.97262787464899
+            65.12098434210098,
+            74.42190392104779
           ]
         },
-        "maxima_cota_inferior": [
-          "ESP-CYL-01"
-        ],
-        "misma_lider_que_el_escenario_base": true,
-        "cota_inferior_supera_las_demas_superiores": false
+        "dominantes": []
       },
       {
         "criterio": "Acceso a mano de obra cualificada",
         "variacion": 0.1,
         "peso_perturbado": 0.08543700000000001,
+        "pesos": {
+          "Demanda local": 0.09627239889193673,
+          "Precio Suelo": 0.07701593595567748,
+          "Acceso a distribuidores": 0.0866441674238071,
+          "Restricciones medioambientales": 0.019256462936259256,
+          "Integración Logística": 0.0866441674238071,
+          "Carga impositiva": 0.09627239889193673,
+          "Competencia": 0.06738770448754784,
+          "Meteorología": 0.019256462936259256,
+          "Coste de acceso de agua": 0.057759473019418216,
+          "Gestión de residuos": 0.04813124155128858,
+          "Coste de mano de obra": 0.06738770448754784,
+          "Acceso a mano de obra cualificada": 0.08543700000000001,
+          "Acceso a subvenciones": 0.07701593595567748,
+          "Seguridad": 0.057759473019418216,
+          "Acceso a instalaciones": 0.057759473019418216
+        },
         "cotas": {
           "ESP-CYL-01": [
-            74.56019955596155,
-            86.1607806856006
-          ],
-          "ESP-CYL-02": [
-            56.41932489633591,
-            72.89364044356414
+            75.64325164875912,
+            85.07772859280301
           ],
           "ESP-ARA-01": [
-            59.23550823234363,
-            76.14254882722291
+            53.73007605886722,
+            77.79718420291545
           ],
           "ESP-ARA-03": [
-            65.40244750346947,
-            72.74310636634937
-          ],
-          "ESP-GAL-01": [
-            62.27401596052932,
-            73.94663529986556
+            62.093176752084396,
+            76.05237711773444
           ],
           "ESP-GAL-03": [
-            65.16198961150023,
-            75.39062212535102
+            65.70351565789902,
+            74.84909607895221
           ]
         },
-        "maxima_cota_inferior": [
-          "ESP-CYL-01"
-        ],
-        "misma_lider_que_el_escenario_base": true,
-        "cota_inferior_supera_las_demas_superiores": false
+        "dominantes": []
       },
       {
         "criterio": "Acceso a mano de obra cualificada",
         "variacion": 0.2,
         "peso_perturbado": 0.093204,
+        "pesos": {
+          "Demanda local": 0.09545479778387345,
+          "Precio Suelo": 0.07636187191135495,
+          "Acceso a distribuidores": 0.08590833484761419,
+          "Restricciones medioambientales": 0.019092925872518512,
+          "Integración Logística": 0.08590833484761419,
+          "Carga impositiva": 0.09545479778387345,
+          "Competencia": 0.06681540897509569,
+          "Meteorología": 0.019092925872518512,
+          "Coste de acceso de agua": 0.05726894603883643,
+          "Gestión de residuos": 0.04772248310257717,
+          "Coste de mano de obra": 0.06681540897509569,
+          "Acceso a mano de obra cualificada": 0.093204,
+          "Acceso a subvenciones": 0.07636187191135495,
+          "Seguridad": 0.05726894603883643,
+          "Acceso a instalaciones": 0.05726894603883643
+        },
         "cotas": {
           "ESP-CYL-01": [
-            74.77624911192308,
-            86.2783113712012
-          ],
-          "ESP-CYL-02": [
-            56.78943729267183,
-            73.12384338712823
+            75.85010329751825,
+            85.20445718560602
           ],
           "ESP-ARA-01": [
-            59.58170396468727,
-            76.34516015444581
+            54.12302711773444,
+            77.98574340583089
           ],
           "ESP-ARA-03": [
-            65.69627000693896,
-            72.97458773269872
-          ],
-          "ESP-GAL-01": [
-            62.59440692105862,
-            74.16789559973111
+            62.41510350416879,
+            76.25575423546887
           ],
           "ESP-GAL-03": [
-            65.45785422300045,
-            75.59961925070203
+            65.99478131579804,
+            75.06269215790444
           ]
         },
-        "maxima_cota_inferior": [
-          "ESP-CYL-01"
-        ],
-        "misma_lider_que_el_escenario_base": true,
-        "cota_inferior_supera_las_demas_superiores": false
+        "dominantes": []
       },
       {
         "criterio": "Acceso a subvenciones",
         "variacion": -0.2,
         "peso_perturbado": 0.062136000000000004,
+        "pesos": {
+          "Demanda local": 0.09872520221612655,
+          "Precio Suelo": 0.07897812808864506,
+          "Acceso a distribuidores": 0.08885166515238581,
+          "Restricciones medioambientales": 0.019747074127481487,
+          "Integración Logística": 0.08885166515238581,
+          "Carga impositiva": 0.09872520221612655,
+          "Competencia": 0.06910459102490432,
+          "Meteorología": 0.019747074127481487,
+          "Coste de acceso de agua": 0.05923105396116358,
+          "Gestión de residuos": 0.04935751689742283,
+          "Coste de mano de obra": 0.06910459102490432,
+          "Acceso a mano de obra cualificada": 0.07897812808864506,
+          "Acceso a subvenciones": 0.062136000000000004,
+          "Seguridad": 0.05923105396116358,
+          "Acceso a instalaciones": 0.05923105396116358
+        },
         "cotas": {
           "ESP-CYL-01": [
-            73.91205088807693,
-            85.8081886287988
-          ],
-          "ESP-CYL-02": [
-            55.30898770732817,
-            72.20303161287175
+            75.02269670248175,
+            84.69754281439398
           ],
           "ESP-ARA-01": [
-            58.19692103531275,
-            75.53471484555419
+            52.55122288226557,
+            77.23150659416912
           ],
           "ESP-ARA-03": [
-            64.94203319527719,
-            72.46971546951742
-          ],
-          "ESP-GAL-01": [
-            61.31284307894138,
-            73.28285440026889
+            61.548449698047335,
+            75.86329896674727
           ],
           "ESP-GAL-03": [
-            64.27439577699955,
-            74.76363074929797
+            64.82971868420196,
+            74.20830784209556
           ]
         },
-        "maxima_cota_inferior": [
-          "ESP-CYL-01"
-        ],
-        "misma_lider_que_el_escenario_base": true,
-        "cota_inferior_supera_las_demas_superiores": false
+        "dominantes": []
       },
       {
         "criterio": "Acceso a subvenciones",
         "variacion": -0.1,
         "peso_perturbado": 0.069903,
+        "pesos": {
+          "Demanda local": 0.09790760110806326,
+          "Precio Suelo": 0.07832406404432253,
+          "Acceso a distribuidores": 0.0881158325761929,
+          "Restricciones medioambientales": 0.019583537063740743,
+          "Integración Logística": 0.0881158325761929,
+          "Carga impositiva": 0.09790760110806326,
+          "Competencia": 0.06853229551245217,
+          "Meteorología": 0.019583537063740743,
+          "Coste de acceso de agua": 0.05874052698058179,
+          "Gestión de residuos": 0.04894875844871142,
+          "Coste de mano de obra": 0.06853229551245217,
+          "Acceso a mano de obra cualificada": 0.07832406404432253,
+          "Acceso a subvenciones": 0.069903,
+          "Seguridad": 0.05874052698058179,
+          "Acceso a instalaciones": 0.05874052698058179
+        },
         "cotas": {
           "ESP-CYL-01": [
-            74.12810044403848,
-            85.92571931439942
-          ],
-          "ESP-CYL-02": [
-            55.67910010366409,
-            72.43323455643588
+            75.22954835124088,
+            84.82427140719699
           ],
           "ESP-ARA-01": [
-            58.54311676765637,
-            75.73732617277712
+            52.94417394113278,
+            77.42006579708456
           ],
           "ESP-ARA-03": [
-            65.02532909763859,
-            72.49067023475872
-          ],
-          "ESP-GAL-01": [
-            61.63323403947069,
-            73.50411470013445
+            61.65984984902367,
+            75.85614948337363
           ],
           "ESP-GAL-03": [
-            64.57026038849978,
-            74.97262787464899
+            65.12098434210098,
+            74.42190392104779
           ]
         },
-        "maxima_cota_inferior": [
-          "ESP-CYL-01"
-        ],
-        "misma_lider_que_el_escenario_base": true,
-        "cota_inferior_supera_las_demas_superiores": false
+        "dominantes": []
       },
       {
         "criterio": "Acceso a subvenciones",
         "variacion": 0.1,
         "peso_perturbado": 0.08543700000000001,
+        "pesos": {
+          "Demanda local": 0.09627239889193673,
+          "Precio Suelo": 0.07701593595567748,
+          "Acceso a distribuidores": 0.0866441674238071,
+          "Restricciones medioambientales": 0.019256462936259256,
+          "Integración Logística": 0.0866441674238071,
+          "Carga impositiva": 0.09627239889193673,
+          "Competencia": 0.06738770448754784,
+          "Meteorología": 0.019256462936259256,
+          "Coste de acceso de agua": 0.057759473019418216,
+          "Gestión de residuos": 0.04813124155128858,
+          "Coste de mano de obra": 0.06738770448754784,
+          "Acceso a mano de obra cualificada": 0.07701593595567748,
+          "Acceso a subvenciones": 0.08543700000000001,
+          "Seguridad": 0.057759473019418216,
+          "Acceso a instalaciones": 0.057759473019418216
+        },
         "cotas": {
           "ESP-CYL-01": [
-            74.56019955596155,
-            86.16078068560061
-          ],
-          "ESP-CYL-02": [
-            56.41932489633591,
-            72.89364044356414
+            75.64325164875912,
+            85.07772859280301
           ],
           "ESP-ARA-01": [
-            59.23550823234363,
-            76.14254882722292
+            53.73007605886722,
+            77.79718420291545
           ],
           "ESP-ARA-03": [
-            65.19192090236142,
-            72.53257976524131
-          ],
-          "ESP-GAL-01": [
-            62.27401596052932,
-            73.94663529986556
+            61.88265015097633,
+            75.84185051662637
           ],
           "ESP-GAL-03": [
-            65.16198961150023,
-            75.39062212535102
+            65.70351565789902,
+            74.84909607895221
           ]
         },
-        "maxima_cota_inferior": [
-          "ESP-CYL-01"
-        ],
-        "misma_lider_que_el_escenario_base": true,
-        "cota_inferior_supera_las_demas_superiores": false
+        "dominantes": []
       },
       {
         "criterio": "Acceso a subvenciones",
         "variacion": 0.2,
         "peso_perturbado": 0.093204,
+        "pesos": {
+          "Demanda local": 0.09545479778387345,
+          "Precio Suelo": 0.07636187191135495,
+          "Acceso a distribuidores": 0.08590833484761419,
+          "Restricciones medioambientales": 0.019092925872518512,
+          "Integración Logística": 0.08590833484761419,
+          "Carga impositiva": 0.09545479778387345,
+          "Competencia": 0.06681540897509569,
+          "Meteorología": 0.019092925872518512,
+          "Coste de acceso de agua": 0.05726894603883643,
+          "Gestión de residuos": 0.04772248310257717,
+          "Coste de mano de obra": 0.06681540897509569,
+          "Acceso a mano de obra cualificada": 0.07636187191135495,
+          "Acceso a subvenciones": 0.093204,
+          "Seguridad": 0.05726894603883643,
+          "Acceso a instalaciones": 0.05726894603883643
+        },
         "cotas": {
           "ESP-CYL-01": [
-            74.77624911192305,
-            86.2783113712012
-          ],
-          "ESP-CYL-02": [
-            56.78943729267182,
-            73.12384338712826
+            75.85010329751825,
+            85.20445718560602
           ],
           "ESP-ARA-01": [
-            59.581703964687264,
-            76.34516015444581
+            54.12302711773444,
+            77.98574340583089
           ],
           "ESP-ARA-03": [
-            65.27521680472283,
-            72.55353453048258
-          ],
-          "ESP-GAL-01": [
-            62.59440692105862,
-            74.16789559973111
+            61.99405030195267,
+            75.83470103325274
           ],
           "ESP-GAL-03": [
-            65.45785422300044,
-            75.599619250702
+            65.99478131579804,
+            75.06269215790444
           ]
         },
-        "maxima_cota_inferior": [
-          "ESP-CYL-01"
-        ],
-        "misma_lider_que_el_escenario_base": true,
-        "cota_inferior_supera_las_demas_superiores": false
+        "dominantes": []
       },
       {
         "criterio": "Seguridad",
         "variacion": -0.2,
         "peso_perturbado": 0.0466,
+        "pesos": {
+          "Demanda local": 0.09829106026015398,
+          "Precio Suelo": 0.07863082346694984,
+          "Acceso a distribuidores": 0.08846094186355191,
+          "Restricciones medioambientales": 0.019660236793204142,
+          "Integración Logística": 0.08846094186355191,
+          "Carga impositiva": 0.09829106026015398,
+          "Competencia": 0.06880070507034777,
+          "Meteorología": 0.019660236793204142,
+          "Coste de acceso de agua": 0.0589705866737457,
+          "Gestión de residuos": 0.04914046827714362,
+          "Coste de mano de obra": 0.06880070507034777,
+          "Acceso a mano de obra cualificada": 0.07863082346694984,
+          "Acceso a subvenciones": 0.07863082346694984,
+          "Seguridad": 0.0466,
+          "Acceso a instalaciones": 0.0589705866737457
+        },
         "cotas": {
           "ESP-CYL-01": [
-            75.26383075126095,
-            85.8705968144412
-          ],
-          "ESP-CYL-02": [
-            56.74257414122644,
-            72.32526818423149
+            76.36959252455536,
+            84.76483504114681
           ],
           "ESP-ARA-01": [
-            59.308543177594906,
-            75.64230041146801
+            53.687671860897275,
+            77.33163055481818
           ],
           "ESP-ARA-03": [
-            65.60479222192727,
-            72.17157767454208
-          ],
-          "ESP-GAL-01": [
-            62.72002768781524,
-            73.40034247411734
+            62.22613193522698,
+            75.55023796124237
           ],
           "ESP-GAL-03": [
-            65.66855702150252,
-            74.87460714096098
+            66.22143790814974,
+            74.32172625431379
           ]
         },
-        "maxima_cota_inferior": [
-          "ESP-CYL-01"
-        ],
-        "misma_lider_que_el_escenario_base": true,
-        "cota_inferior_supera_las_demas_superiores": false
+        "dominantes": []
       },
       {
         "criterio": "Seguridad",
         "variacion": -0.1,
         "peso_perturbado": 0.052425000000000006,
+        "pesos": {
+          "Demanda local": 0.09769053013007699,
+          "Precio Suelo": 0.07815041173347492,
+          "Acceso a distribuidores": 0.08792047093177595,
+          "Restricciones medioambientales": 0.019540118396602073,
+          "Integración Logística": 0.08792047093177595,
+          "Carga impositiva": 0.09769053013007699,
+          "Competencia": 0.06838035253517388,
+          "Meteorología": 0.019540118396602073,
+          "Coste de acceso de agua": 0.05861029333687285,
+          "Gestión de residuos": 0.04884023413857181,
+          "Coste de mano de obra": 0.06838035253517388,
+          "Acceso a mano de obra cualificada": 0.07815041173347492,
+          "Acceso a subvenciones": 0.07815041173347492,
+          "Seguridad": 0.052425000000000006,
+          "Acceso a instalaciones": 0.05861029333687285
+        },
         "cotas": {
           "ESP-CYL-01": [
-            74.80399037563048,
-            85.95692340722061
-          ],
-          "ESP-CYL-02": [
-            56.395893320613226,
-            72.49435284211576
+            75.90299626227768,
+            84.85791752057341
           ],
           "ESP-ARA-01": [
-            59.098927838797465,
-            75.79111895573402
+            53.51239843044864,
+            77.47012777740909
           ],
           "ESP-ARA-03": [
-            65.35670861096365,
-            72.34160133727104
-          ],
-          "ESP-GAL-01": [
-            62.336826343907624,
-            73.56285873705869
+            61.99869096761349,
+            75.6996189806212
           ],
           "ESP-GAL-03": [
-            65.26734101075127,
-            75.02811607048051
+            65.81684395407487,
+            74.47861312715689
           ]
         },
-        "maxima_cota_inferior": [
-          "ESP-CYL-01"
-        ],
-        "misma_lider_que_el_escenario_base": true,
-        "cota_inferior_supera_las_demas_superiores": false
+        "dominantes": []
       },
       {
         "criterio": "Seguridad",
         "variacion": 0.1,
         "peso_perturbado": 0.06407500000000001,
+        "pesos": {
+          "Demanda local": 0.09648946986992302,
+          "Precio Suelo": 0.0771895882665251,
+          "Acceso a distribuidores": 0.08683952906822405,
+          "Restricciones medioambientales": 0.01929988160339793,
+          "Integración Logística": 0.08683952906822405,
+          "Carga impositiva": 0.09648946986992302,
+          "Competencia": 0.06753964746482613,
+          "Meteorología": 0.01929988160339793,
+          "Coste de acceso de agua": 0.05788970666312716,
+          "Gestión de residuos": 0.0482397658614282,
+          "Coste de mano de obra": 0.06753964746482613,
+          "Acceso a mano de obra cualificada": 0.0771895882665251,
+          "Acceso a subvenciones": 0.0771895882665251,
+          "Seguridad": 0.06407500000000001,
+          "Acceso a instalaciones": 0.05788970666312716
+        },
         "cotas": {
           "ESP-CYL-01": [
-            73.88430962436954,
-            86.12957659277942
-          ],
-          "ESP-CYL-02": [
-            55.70253167938679,
-            72.83252215788427
+            74.96980373772233,
+            85.0440824794266
           ],
           "ESP-ARA-01": [
-            58.679697161202554,
-            76.088756044266
+            53.161851569551374,
+            77.74712222259093
           ],
           "ESP-ARA-03": [
-            64.86054138903637,
-            72.68164866272897
-          ],
-          "ESP-GAL-01": [
-            61.570423656092395,
-            73.88789126294135
+            61.54380903238652,
+            75.99838101937883
           ],
           "ESP-GAL-03": [
-            64.46490898924876,
-            75.33513392951953
+            65.00765604592515,
+            74.79238687284312
           ]
         },
-        "maxima_cota_inferior": [
-          "ESP-CYL-01"
-        ],
-        "misma_lider_que_el_escenario_base": true,
-        "cota_inferior_supera_las_demas_superiores": false
+        "dominantes": []
       },
       {
         "criterio": "Seguridad",
         "variacion": 0.2,
         "peso_perturbado": 0.0699,
+        "pesos": {
+          "Demanda local": 0.09588893973984604,
+          "Precio Suelo": 0.07670917653305018,
+          "Acceso a distribuidores": 0.08629905813644811,
+          "Restricciones medioambientales": 0.01917976320679586,
+          "Integración Logística": 0.08629905813644811,
+          "Carga impositiva": 0.09588893973984604,
+          "Competencia": 0.06711929492965225,
+          "Meteorología": 0.01917976320679586,
+          "Coste de acceso de agua": 0.057529413326254324,
+          "Gestión de residuos": 0.047939531722856386,
+          "Coste de mano de obra": 0.06711929492965225,
+          "Acceso a mano de obra cualificada": 0.07670917653305018,
+          "Acceso a subvenciones": 0.07670917653305018,
+          "Seguridad": 0.0699,
+          "Acceso a instalaciones": 0.057529413326254324
+        },
         "cotas": {
           "ESP-CYL-01": [
-            73.42446924873906,
-            86.21590318555879
-          ],
-          "ESP-CYL-02": [
-            55.355850858773564,
-            73.00160681576851
+            74.50320747544465,
+            85.1371649588532
           ],
           "ESP-ARA-01": [
-            58.470081822405106,
-            76.237574588532
+            52.98657813910274,
+            77.88561944518185
           ],
           "ESP-ARA-03": [
-            64.61245777807274,
-            72.85167232545793
-          ],
-          "ESP-GAL-01": [
-            61.187222312184765,
-            74.05040752588268
+            61.31636806477304,
+            76.14776203875763
           ],
           "ESP-GAL-03": [
-            64.06369297849749,
-            75.48864285903903
+            64.60306209185029,
+            74.94927374568623
           ]
         },
-        "maxima_cota_inferior": [
-          "ESP-CYL-01"
-        ],
-        "misma_lider_que_el_escenario_base": true,
-        "cota_inferior_supera_las_demas_superiores": false
+        "dominantes": []
       },
       {
         "criterio": "Acceso a instalaciones",
         "variacion": -0.2,
         "peso_perturbado": 0.0466,
+        "pesos": {
+          "Demanda local": 0.09829106026015398,
+          "Precio Suelo": 0.07863082346694984,
+          "Acceso a distribuidores": 0.08846094186355191,
+          "Restricciones medioambientales": 0.019660236793204142,
+          "Integración Logística": 0.08846094186355191,
+          "Carga impositiva": 0.09829106026015398,
+          "Competencia": 0.06880070507034777,
+          "Meteorología": 0.019660236793204142,
+          "Coste de acceso de agua": 0.0589705866737457,
+          "Gestión de residuos": 0.04914046827714362,
+          "Coste de mano de obra": 0.06880070507034777,
+          "Acceso a mano de obra cualificada": 0.07863082346694984,
+          "Acceso a subvenciones": 0.07863082346694984,
+          "Seguridad": 0.0589705866737457,
+          "Acceso a instalaciones": 0.0466
+        },
         "cotas": {
           "ESP-CYL-01": [
-            74.02677208388639,
-            85.8705968144412
-          ],
-          "ESP-CYL-02": [
-            55.50551547385187,
-            72.32526818423149
+            75.13253385718079,
+            84.76483504114681
           ],
           "ESP-ARA-01": [
-            58.69001384390762,
-            75.64230041146801
+            53.06914252720999,
+            77.33163055481818
           ],
           "ESP-ARA-03": [
-            64.67699822139635,
-            72.17157767454208
-          ],
-          "ESP-GAL-01": [
-            62.101498354127955,
-            73.40034247411734
+            61.29833793469606,
+            75.55023796124237
           ],
           "ESP-GAL-03": [
-            64.43149835412795,
-            74.87460714096098
+            64.98437924077517,
+            74.32172625431379
           ]
         },
-        "maxima_cota_inferior": [
-          "ESP-CYL-01"
-        ],
-        "misma_lider_que_el_escenario_base": true,
-        "cota_inferior_supera_las_demas_superiores": false
+        "dominantes": []
       },
       {
         "criterio": "Acceso a instalaciones",
         "variacion": -0.1,
         "peso_perturbado": 0.052425000000000006,
+        "pesos": {
+          "Demanda local": 0.09769053013007699,
+          "Precio Suelo": 0.07815041173347492,
+          "Acceso a distribuidores": 0.08792047093177595,
+          "Restricciones medioambientales": 0.019540118396602073,
+          "Integración Logística": 0.08792047093177595,
+          "Carga impositiva": 0.09769053013007699,
+          "Competencia": 0.06838035253517388,
+          "Meteorología": 0.019540118396602073,
+          "Coste de acceso de agua": 0.05861029333687285,
+          "Gestión de residuos": 0.04884023413857181,
+          "Coste de mano de obra": 0.06838035253517388,
+          "Acceso a mano de obra cualificada": 0.07815041173347492,
+          "Acceso a subvenciones": 0.07815041173347492,
+          "Seguridad": 0.05861029333687285,
+          "Acceso a instalaciones": 0.052425000000000006
+        },
         "cotas": {
           "ESP-CYL-01": [
-            74.1854610419432,
-            85.95692340722061
-          ],
-          "ESP-CYL-02": [
-            55.77736398692594,
-            72.49435284211576
+            75.28446692859039,
+            84.85791752057341
           ],
           "ESP-ARA-01": [
-            58.78966317195382,
-            75.79111895573402
+            53.203133763604995,
+            77.47012777740909
           ],
           "ESP-ARA-03": [
-            64.89281161069819,
-            72.34160133727106
-          ],
-          "ESP-GAL-01": [
-            62.027561677063986,
-            73.56285873705869
+            61.53479396734803,
+            75.6996189806212
           ],
           "ESP-GAL-03": [
-            64.64881167706399,
-            75.02811607048051
+            65.19831462038758,
+            74.47861312715689
           ]
         },
-        "maxima_cota_inferior": [
-          "ESP-CYL-01"
-        ],
-        "misma_lider_que_el_escenario_base": true,
-        "cota_inferior_supera_las_demas_superiores": false
+        "dominantes": []
       },
       {
         "criterio": "Acceso a instalaciones",
         "variacion": 0.1,
         "peso_perturbado": 0.06407500000000001,
+        "pesos": {
+          "Demanda local": 0.09648946986992302,
+          "Precio Suelo": 0.0771895882665251,
+          "Acceso a distribuidores": 0.08683952906822405,
+          "Restricciones medioambientales": 0.01929988160339793,
+          "Integración Logística": 0.08683952906822405,
+          "Carga impositiva": 0.09648946986992302,
+          "Competencia": 0.06753964746482613,
+          "Meteorología": 0.01929988160339793,
+          "Coste de acceso de agua": 0.05788970666312716,
+          "Gestión de residuos": 0.0482397658614282,
+          "Coste de mano de obra": 0.06753964746482613,
+          "Acceso a mano de obra cualificada": 0.0771895882665251,
+          "Acceso a subvenciones": 0.0771895882665251,
+          "Seguridad": 0.05788970666312716,
+          "Acceso a instalaciones": 0.06407500000000001
+        },
         "cotas": {
           "ESP-CYL-01": [
-            74.50283895805681,
-            86.12957659277942
-          ],
-          "ESP-CYL-02": [
-            56.32106101307407,
-            72.83252215788427
+            75.58833307140962,
+            85.0440824794266
           ],
           "ESP-ARA-01": [
-            58.98896182804619,
-            76.088756044266
+            53.47111623639501,
+            77.74712222259093
           ],
           "ESP-ARA-03": [
-            65.32443838930183,
-            72.68164866272897
-          ],
-          "ESP-GAL-01": [
-            61.87968832293603,
-            73.88789126294134
+            62.00770603265198,
+            75.99838101937883
           ],
           "ESP-GAL-03": [
-            65.08343832293603,
-            75.33513392951951
+            65.62618537961244,
+            74.79238687284312
           ]
         },
-        "maxima_cota_inferior": [
-          "ESP-CYL-01"
-        ],
-        "misma_lider_que_el_escenario_base": true,
-        "cota_inferior_supera_las_demas_superiores": false
+        "dominantes": []
       },
       {
         "criterio": "Acceso a instalaciones",
         "variacion": 0.2,
         "peso_perturbado": 0.0699,
+        "pesos": {
+          "Demanda local": 0.09588893973984604,
+          "Precio Suelo": 0.07670917653305018,
+          "Acceso a distribuidores": 0.08629905813644811,
+          "Restricciones medioambientales": 0.01917976320679586,
+          "Integración Logística": 0.08629905813644811,
+          "Carga impositiva": 0.09588893973984604,
+          "Competencia": 0.06711929492965225,
+          "Meteorología": 0.01917976320679586,
+          "Coste de acceso de agua": 0.057529413326254324,
+          "Gestión de residuos": 0.047939531722856386,
+          "Coste de mano de obra": 0.06711929492965225,
+          "Acceso a mano de obra cualificada": 0.07670917653305018,
+          "Acceso a subvenciones": 0.07670917653305018,
+          "Seguridad": 0.057529413326254324,
+          "Acceso a instalaciones": 0.0699
+        },
         "cotas": {
           "ESP-CYL-01": [
-            74.66152791611363,
-            86.21590318555879
-          ],
-          "ESP-CYL-02": [
-            56.592909526148134,
-            73.00160681576851
+            75.74026614281922,
+            85.1371649588532
           ],
           "ESP-ARA-01": [
-            59.088611156092384,
-            76.237574588532
+            53.605107472790024,
+            77.88561944518185
           ],
           "ESP-ARA-03": [
-            65.54025177860366,
-            72.85167232545793
-          ],
-          "ESP-GAL-01": [
-            61.80575164587205,
-            74.05040752588268
+            62.24416206530396,
+            76.14776203875763
           ],
           "ESP-GAL-03": [
-            65.30075164587205,
-            75.48864285903903
+            65.84012075922485,
+            74.94927374568623
           ]
         },
-        "maxima_cota_inferior": [
-          "ESP-CYL-01"
-        ],
-        "misma_lider_que_el_escenario_base": true,
-        "cota_inferior_supera_las_demas_superiores": false
+        "dominantes": []
       }
     ],
     "resumen": {
       "casos": 60,
-      "casos_con_la_misma_lider": 60,
       "casos_con_separacion_estricta": 0
     }
   },
+  "sensibilidad_logistica": {
+    "estado": "calculada",
+    "regla": "Tres notas de arco actuales; varía únicamente el reparto logístico interno. Quince pesos y demás intervalos intactos, sin puntos medios.",
+    "fuente": "data/emplazamiento/comparacion-criterios.json",
+    "casos": [
+      {
+        "escenario": "BASE",
+        "pesos_arcos_origen_origen_destino": [
+          0.375,
+          0.375,
+          0.25
+        ],
+        "detalle": {
+          "ESP-CYL-01": {
+            "arcos_km": [
+              396.46009999999995,
+              222.0164,
+              55.5283
+            ],
+            "notas_por_arco": [
+              50,
+              50,
+              100
+            ],
+            "nota_logistica": 62.5
+          },
+          "ESP-ARA-01": {
+            "arcos_km": [
+              794.2776,
+              453.4631,
+              417.6592
+            ],
+            "notas_por_arco": [
+              0,
+              25,
+              25
+            ],
+            "nota_logistica": 15.625
+          },
+          "ESP-ARA-03": {
+            "arcos_km": [
+              757.5593,
+              291.80890000000005,
+              368.97490000000005
+            ],
+            "notas_por_arco": [
+              0,
+              50,
+              50
+            ],
+            "nota_logistica": 31.25
+          },
+          "ESP-GAL-03": {
+            "arcos_km": [
+              95.9295,
+              684.3248000000001,
+              438.3047
+            ],
+            "notas_por_arco": [
+              100,
+              0,
+              25
+            ],
+            "nota_logistica": 43.75
+          }
+        },
+        "cotas": {
+          "ESP-CYL-01": [
+            74.34415,
+            83.85875
+          ],
+          "ESP-ARA-01": [
+            53.0640625,
+            77.3355625
+          ],
+          "ESP-ARA-03": [
+            61.225125,
+            75.302875
+          ],
+          "ESP-GAL-03": [
+            65.958375,
+            75.181625
+          ]
+        },
+        "dominantes": []
+      },
+      {
+        "escenario": "BASE",
+        "pesos_arcos_origen_origen_destino": [
+          0.25,
+          0.25,
+          0.5
+        ],
+        "detalle": {
+          "ESP-CYL-01": {
+            "arcos_km": [
+              396.46009999999995,
+              222.0164,
+              55.5283
+            ],
+            "notas_por_arco": [
+              50,
+              50,
+              100
+            ],
+            "nota_logistica": 75.0
+          },
+          "ESP-ARA-01": {
+            "arcos_km": [
+              794.2776,
+              453.4631,
+              417.6592
+            ],
+            "notas_por_arco": [
+              0,
+              25,
+              25
+            ],
+            "nota_logistica": 18.75
+          },
+          "ESP-ARA-03": {
+            "arcos_km": [
+              757.5593,
+              291.80890000000005,
+              368.97490000000005
+            ],
+            "notas_por_arco": [
+              0,
+              50,
+              50
+            ],
+            "nota_logistica": 37.5
+          },
+          "ESP-GAL-03": {
+            "arcos_km": [
+              95.9295,
+              684.3248000000001,
+              438.3047
+            ],
+            "notas_por_arco": [
+              100,
+              0,
+              25
+            ],
+            "nota_logistica": 37.5
+          }
+        },
+        "cotas": {
+          "ESP-CYL-01": [
+            75.4364,
+            84.95100000000001
+          ],
+          "ESP-ARA-01": [
+            53.337125,
+            77.608625
+          ],
+          "ESP-ARA-03": [
+            61.77125,
+            75.849
+          ],
+          "ESP-GAL-03": [
+            65.41225,
+            74.63550000000001
+          ]
+        },
+        "dominantes": []
+      },
+      {
+        "escenario": "BASE",
+        "pesos_arcos_origen_origen_destino": [
+          0.125,
+          0.125,
+          0.75
+        ],
+        "detalle": {
+          "ESP-CYL-01": {
+            "arcos_km": [
+              396.46009999999995,
+              222.0164,
+              55.5283
+            ],
+            "notas_por_arco": [
+              50,
+              50,
+              100
+            ],
+            "nota_logistica": 87.5
+          },
+          "ESP-ARA-01": {
+            "arcos_km": [
+              794.2776,
+              453.4631,
+              417.6592
+            ],
+            "notas_por_arco": [
+              0,
+              25,
+              25
+            ],
+            "nota_logistica": 21.875
+          },
+          "ESP-ARA-03": {
+            "arcos_km": [
+              757.5593,
+              291.80890000000005,
+              368.97490000000005
+            ],
+            "notas_por_arco": [
+              0,
+              50,
+              50
+            ],
+            "nota_logistica": 43.75
+          },
+          "ESP-GAL-03": {
+            "arcos_km": [
+              95.9295,
+              684.3248000000001,
+              438.3047
+            ],
+            "notas_por_arco": [
+              100,
+              0,
+              25
+            ],
+            "nota_logistica": 31.25
+          }
+        },
+        "cotas": {
+          "ESP-CYL-01": [
+            76.52865,
+            86.04325
+          ],
+          "ESP-ARA-01": [
+            53.6101875,
+            77.8816875
+          ],
+          "ESP-ARA-03": [
+            62.317375,
+            76.39512500000001
+          ],
+          "ESP-GAL-03": [
+            64.866125,
+            74.089375
+          ]
+        },
+        "dominantes": []
+      },
+      {
+        "escenario": "DESTINO_EUROPEO",
+        "pesos_arcos_origen_origen_destino": [
+          0.375,
+          0.375,
+          0.25
+        ],
+        "detalle": {
+          "ESP-CYL-01": {
+            "arcos_km": [
+              396.46009999999995,
+              222.0164,
+              2084.7893
+            ],
+            "notas_por_arco": [
+              50,
+              50,
+              0
+            ],
+            "nota_logistica": 37.5
+          },
+          "ESP-ARA-01": {
+            "arcos_km": [
+              794.2776,
+              453.4631,
+              2057.409
+            ],
+            "notas_por_arco": [
+              0,
+              25,
+              0
+            ],
+            "nota_logistica": 9.375
+          },
+          "ESP-ARA-03": {
+            "arcos_km": [
+              757.5593,
+              291.80890000000005,
+              1919.5023999999999
+            ],
+            "notas_por_arco": [
+              0,
+              50,
+              0
+            ],
+            "nota_logistica": 18.75
+          },
+          "ESP-GAL-03": {
+            "arcos_km": [
+              95.9295,
+              684.3248000000001,
+              2549.5835
+            ],
+            "notas_por_arco": [
+              100,
+              0,
+              0
+            ],
+            "nota_logistica": 37.5
+          }
+        },
+        "cotas": {
+          "ESP-CYL-01": [
+            72.15965,
+            81.67425
+          ],
+          "ESP-ARA-01": [
+            52.5179375,
+            76.7894375
+          ],
+          "ESP-ARA-03": [
+            60.132875,
+            74.21062500000001
+          ],
+          "ESP-GAL-03": [
+            65.41225,
+            74.63550000000001
+          ]
+        },
+        "dominantes": []
+      },
+      {
+        "escenario": "DESTINO_EUROPEO",
+        "pesos_arcos_origen_origen_destino": [
+          0.25,
+          0.25,
+          0.5
+        ],
+        "detalle": {
+          "ESP-CYL-01": {
+            "arcos_km": [
+              396.46009999999995,
+              222.0164,
+              2084.7893
+            ],
+            "notas_por_arco": [
+              50,
+              50,
+              0
+            ],
+            "nota_logistica": 25.0
+          },
+          "ESP-ARA-01": {
+            "arcos_km": [
+              794.2776,
+              453.4631,
+              2057.409
+            ],
+            "notas_por_arco": [
+              0,
+              25,
+              0
+            ],
+            "nota_logistica": 6.25
+          },
+          "ESP-ARA-03": {
+            "arcos_km": [
+              757.5593,
+              291.80890000000005,
+              1919.5023999999999
+            ],
+            "notas_por_arco": [
+              0,
+              50,
+              0
+            ],
+            "nota_logistica": 12.5
+          },
+          "ESP-GAL-03": {
+            "arcos_km": [
+              95.9295,
+              684.3248000000001,
+              2549.5835
+            ],
+            "notas_por_arco": [
+              100,
+              0,
+              0
+            ],
+            "nota_logistica": 25.0
+          }
+        },
+        "cotas": {
+          "ESP-CYL-01": [
+            71.0674,
+            80.58200000000001
+          ],
+          "ESP-ARA-01": [
+            52.244875,
+            76.516375
+          ],
+          "ESP-ARA-03": [
+            59.58675,
+            73.6645
+          ],
+          "ESP-GAL-03": [
+            64.32000000000001,
+            73.54325
+          ]
+        },
+        "dominantes": []
+      },
+      {
+        "escenario": "DESTINO_EUROPEO",
+        "pesos_arcos_origen_origen_destino": [
+          0.125,
+          0.125,
+          0.75
+        ],
+        "detalle": {
+          "ESP-CYL-01": {
+            "arcos_km": [
+              396.46009999999995,
+              222.0164,
+              2084.7893
+            ],
+            "notas_por_arco": [
+              50,
+              50,
+              0
+            ],
+            "nota_logistica": 12.5
+          },
+          "ESP-ARA-01": {
+            "arcos_km": [
+              794.2776,
+              453.4631,
+              2057.409
+            ],
+            "notas_por_arco": [
+              0,
+              25,
+              0
+            ],
+            "nota_logistica": 3.125
+          },
+          "ESP-ARA-03": {
+            "arcos_km": [
+              757.5593,
+              291.80890000000005,
+              1919.5023999999999
+            ],
+            "notas_por_arco": [
+              0,
+              50,
+              0
+            ],
+            "nota_logistica": 6.25
+          },
+          "ESP-GAL-03": {
+            "arcos_km": [
+              95.9295,
+              684.3248000000001,
+              2549.5835
+            ],
+            "notas_por_arco": [
+              100,
+              0,
+              0
+            ],
+            "nota_logistica": 12.5
+          }
+        },
+        "cotas": {
+          "ESP-CYL-01": [
+            69.97515,
+            79.48975
+          ],
+          "ESP-ARA-01": [
+            51.9718125,
+            76.2433125
+          ],
+          "ESP-ARA-03": [
+            59.040625,
+            73.118375
+          ],
+          "ESP-GAL-03": [
+            63.22775,
+            72.45100000000001
+          ]
+        },
+        "dominantes": []
+      }
+    ]
+  },
   "huellas_sha256": {
-    "results/emplazamiento/balance-criterios.json": "51b99e087134197bf9aeb56fe91d29e50073a419a7ed336c79726cee8d1d794e",
-    "results/emplazamiento/encaje-magaz.json": "072e9e560d660690db220fbb2def7e77be148f5f5b7f0f7fd4a03ad44db58503",
-    "results/emplazamiento/envolvente-planta-preliminar.json": "c0804fadd07e6f21155a0f50fe30a0e9c9b2295c05f782ed6998f95c14cc9846",
-    "data/emplazamiento/infraestructuras-inmuebles.json": "2b5fb5bd7a30d1fa265104bbfa46cdcfed765d2fc7dc89a95b12d17bc2b35049",
-    "data/emplazamiento/comparacion-criterios.json": "67a3d687bbb902c5a102970105d7d49ff9d580a2a5a4211ff0950114d3dc663d",
-    "scripts/calcular_sensibilidad_pesos_directos.py": "df0f1978ee796e7e4e2d111d0c06368bb9e4b5abc36b92acdbfd85579563dc6e"
+    "results/emplazamiento/balance-criterios.json": "77c1031ceb6b53e9c443c4671a665334b805211d43dcd28ad20ceee5b87bc211",
+    "data/emplazamiento/comparacion-criterios.json": "7ba25fa793b8b79464ac25c289af20b29bab787b04b632973ce25af691ef95ea",
+    "scripts/calcular_sensibilidad_pesos_directos.py": "16b1828c21cf82de40f8d28393752944735466c8733f2f1465ce36fc8500db44"
   }
 }

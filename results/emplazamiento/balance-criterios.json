@@ -1,15 +1,17 @@
 {
-  "estado": "balance_por_intervalos_con_eleccion_aceptada",
+  "estado": "comparacion_exploratoria_sin_emplazamiento_elegido",
+  "modo": "seleccion_academica_con_condiciones",
+  "alcance": "Comparación académica condicionada; requisitos pendientes sin aptitud real acreditada.",
   "criterios": 15,
   "regla": "Cotas de la suma ponderada con los quince pesos intactos; no hay renormalizacion ni punto medio imputado. Los intervalos son posibilidades analiticas, no intervalos de confianza estadisticos.",
   "parcelas": [
     {
       "espacio_id": "ESP-CYL-01",
       "intervalo_balance_0_100": [
-        74.34415,
-        86.04325
+        75.4364,
+        84.95100000000001
       ],
-      "peso_con_nota_puntual": 0.7475700000000001,
+      "peso_con_nota_puntual": 0.83495,
       "detalle": [
         {
           "criterio": "Demanda local",
@@ -35,7 +37,7 @@
             7.767,
             7.767
           ],
-          "estado": "nota_academica_parcial_precio_publicado"
+          "estado": "oferta_cuatro_lotes_media_17_62_sin_iva"
         },
         {
           "criterio": "Acceso a distribuidores",
@@ -61,20 +63,20 @@
             0.0,
             1.942
           ],
-          "estado": "sin_evaluacion_documentada"
+          "estado": "condiciones_ambientales_locales_pendientes"
         },
         {
           "criterio": "Integración Logística",
           "peso": 0.08738,
           "nota_o_intervalo": [
-            62.5,
-            87.5
+            75,
+            75
           ],
           "aportacion_puntos": [
-            5.46125,
-            7.64575
+            6.5535,
+            6.5535
           ],
-          "estado": "nota_referencia_y_sensibilidad_analitica_parcial"
+          "estado": "nota_BASE_puntual_sensibilidad_separada"
         },
         {
           "criterio": "Carga impositiva",
@@ -207,221 +209,77 @@
           "estado": "nota_preliminar_oferta_infraestructuras_publicada"
         }
       ],
-      "aptitud": "no_cerrada_por_esta_matriz"
-    },
-    {
-      "espacio_id": "ESP-CYL-02",
-      "intervalo_balance_0_100": [
-        56.0492125,
-        72.6634375
-      ],
-      "peso_con_nota_puntual": 0.58252,
-      "detalle": [
-        {
-          "criterio": "Demanda local",
-          "peso": 0.09709,
-          "nota_o_intervalo": [
-            0,
-            0
+      "aptitud": "inconcluso",
+      "condiciones_pendientes": {
+        "A-01": {
+          "estado": "inconcluso",
+          "evidencia": [
+            "data/emplazamiento/identificacion-inmuebles.json",
+            "data/emplazamiento/infraestructuras-inmuebles.json"
           ],
-          "aportacion_puntos": [
-            0.0,
-            0.0
-          ],
-          "estado": "nota_censo_cerrado_plantas_motores_b1_1"
+          "pendiente": "Compatibilidad de las operaciones con el uso publicado y afecciones excluyentes."
         },
-        {
-          "criterio": "Precio Suelo",
-          "peso": 0.07767,
-          "nota_o_intervalo": [
-            75,
-            75
+        "A-02": {
+          "estado": "inconcluso",
+          "evidencia": [
+            "data/emplazamiento/identificacion-inmuebles.json",
+            "data/emplazamiento/infraestructuras-inmuebles.json",
+            "results/emplazamiento/encajes-finalistas.json",
+            "data/emplazamiento/configuraciones-magaz.json"
           ],
-          "aportacion_puntos": [
-            5.8252500000000005,
-            5.8252500000000005
-          ],
-          "estado": "nota_academica_parcial_precio_publicado"
+          "pendiente": "Configuración de cuatro/cinco lotes con encaje exploratorio holgado. Programa, régimen conjunto y condiciones particulares pendientes."
         },
-        {
-          "criterio": "Acceso a distribuidores",
-          "peso": 0.08738,
-          "nota_o_intervalo": [
-            80,
-            100
+        "A-03": {
+          "estado": "inconcluso",
+          "evidencia": [
+            "data/emplazamiento/identificacion-inmuebles.json",
+            "data/emplazamiento/infraestructuras-inmuebles.json"
           ],
-          "aportacion_puntos": [
-            6.9904,
-            8.738
-          ],
-          "estado": "cobertura_publicada_preliminar_con_censo_abierto"
+          "pendiente": "Necesidad preliminar de potencia frente a red publicada."
         },
-        {
-          "criterio": "Restricciones medioambientales",
-          "peso": 0.01942,
-          "nota_o_intervalo": [
-            0,
-            100
+        "A-04": {
+          "estado": "inconcluso",
+          "evidencia": [
+            "data/emplazamiento/identificacion-inmuebles.json",
+            "data/emplazamiento/infraestructuras-inmuebles.json"
           ],
-          "aportacion_puntos": [
-            0.0,
-            1.942
-          ],
-          "estado": "sin_evaluacion_documentada"
+          "pendiente": "Necesidad preliminar de agua y atribución al lote frente a red publicada."
         },
-        {
-          "criterio": "Integración Logística",
-          "peso": 0.08738,
-          "nota_o_intervalo": [
-            53.125,
-            59.375
+        "A-05": {
+          "estado": "inconcluso",
+          "evidencia": [
+            "data/emplazamiento/identificacion-inmuebles.json",
+            "data/emplazamiento/infraestructuras-inmuebles.json"
           ],
-          "aportacion_puntos": [
-            4.6420625,
-            5.1881875
-          ],
-          "estado": "nota_referencia_y_sensibilidad_analitica_parcial"
+          "pendiente": "Compatibilidad de corrientes preliminares con gestores y red de efluentes."
         },
-        {
-          "criterio": "Carga impositiva",
-          "peso": 0.09709,
-          "nota_o_intervalo": [
-            0,
-            50
+        "A-06": {
+          "estado": "inconcluso",
+          "evidencia": [
+            "data/emplazamiento/identificacion-inmuebles.json",
+            "data/emplazamiento/infraestructuras-inmuebles.json",
+            "results/emplazamiento/encajes-finalistas.json",
+            "data/emplazamiento/configuraciones-magaz.json"
           ],
-          "aportacion_puntos": [
-            0.0,
-            4.8545
-          ],
-          "estado": "intervalo_benchmark_municipal_regimen_ordinario_con_callejero_ircio_b4_1"
+          "pendiente": "Nuevos accesos propuestos por frente inferior; punto territorial no equivale a ruta al acceso. Barridos, itinerarios, simultaneidad y emergencias pendientes."
         },
-        {
-          "criterio": "Competencia",
-          "peso": 0.06796,
-          "nota_o_intervalo": [
-            75,
-            100
+        "A-07": {
+          "estado": "inconcluso",
+          "evidencia": [
+            "data/emplazamiento/identificacion-inmuebles.json",
+            "data/emplazamiento/infraestructuras-inmuebles.json"
           ],
-          "aportacion_puntos": [
-            5.097,
-            6.796
-          ],
-          "estado": "cobertura_de_capacidades_publicadas_preliminar"
-        },
-        {
-          "criterio": "Meteorología",
-          "peso": 0.01942,
-          "nota_o_intervalo": [
-            50,
-            50
-          ],
-          "aportacion_puntos": [
-            0.971,
-            0.971
-          ],
-          "estado": "nota_academica_proxy_reanalisis_completo"
-        },
-        {
-          "criterio": "Coste de acceso de agua",
-          "peso": 0.05825,
-          "nota_o_intervalo": [
-            50,
-            50
-          ],
-          "aportacion_puntos": [
-            2.9125,
-            2.9125
-          ],
-          "estado": "nota_proxy_50_robusta_frente_a_dos_lecturas_del_tramo_ambiguo"
-        },
-        {
-          "criterio": "Gestión de residuos",
-          "peso": 0.04854,
-          "nota_o_intervalo": [
-            100,
-            100
-          ],
-          "aportacion_puntos": [
-            4.854,
-            4.854
-          ],
-          "estado": "cobertura_completa_cuatro_familias_gestores_autorizados_90_min"
-        },
-        {
-          "criterio": "Coste de mano de obra",
-          "peso": 0.06796,
-          "nota_o_intervalo": [
-            50,
-            50
-          ],
-          "aportacion_puntos": [
-            3.398,
-            3.398
-          ],
-          "estado": "nota_academica_benchmark_anual_tabla_publicada"
-        },
-        {
-          "criterio": "Acceso a mano de obra cualificada",
-          "peso": 0.07767,
-          "nota_o_intervalo": [
-            100,
-            100
-          ],
-          "aportacion_puntos": [
-            7.767,
-            7.767
-          ],
-          "estado": "dos_familias_formativas_y_empleo_industrial_cuenca_60_min_acreditados"
-        },
-        {
-          "criterio": "Acceso a subvenciones",
-          "peso": 0.07767,
-          "nota_o_intervalo": [
-            100,
-            100
-          ],
-          "aportacion_puntos": [
-            7.767,
-            7.767
-          ],
-          "estado": "nota_marco_publico_subvenciones_mapa_regional_b2_1"
-        },
-        {
-          "criterio": "Seguridad",
-          "peso": 0.05825,
-          "nota_o_intervalo": [
-            0,
-            100
-          ],
-          "aportacion_puntos": [
-            0.0,
-            5.825
-          ],
-          "estado": "intervalo_seguridad_respaldo_primario_parcial"
-        },
-        {
-          "criterio": "Acceso a instalaciones",
-          "peso": 0.05825,
-          "nota_o_intervalo": [
-            100,
-            100
-          ],
-          "aportacion_puntos": [
-            5.825,
-            5.825
-          ],
-          "estado": "nota_preliminar_oferta_infraestructuras_publicada"
+          "pendiente": "Afecciones territoriales y condiciones de seguridad de implantación."
         }
-      ],
-      "aptitud": "no_cerrada_por_esta_matriz"
+      }
     },
     {
       "espacio_id": "ESP-ARA-01",
       "intervalo_balance_0_100": [
-        58.8893125,
-        75.9399375
+        53.337125,
+        77.608625
       ],
-      "peso_con_nota_puntual": 0.6602,
+      "peso_con_nota_puntual": 0.66991,
       "detalle": [
         {
           "criterio": "Demanda local",
@@ -440,14 +298,14 @@
           "criterio": "Precio Suelo",
           "peso": 0.07767,
           "nota_o_intervalo": [
-            75,
-            75
+            0,
+            100
           ],
           "aportacion_puntos": [
-            5.8252500000000005,
-            5.8252500000000005
+            0.0,
+            7.767
           ],
-          "estado": "nota_academica_proxy_oficial_poligono_iaf"
+          "estado": "precio_de_lote_desconocido_sin_nota_de_media_de_parque"
         },
         {
           "criterio": "Acceso a distribuidores",
@@ -473,20 +331,20 @@
             0.0,
             1.942
           ],
-          "estado": "sin_evaluacion_documentada"
+          "estado": "condiciones_ambientales_locales_pendientes"
         },
         {
           "criterio": "Integración Logística",
           "peso": 0.08738,
           "nota_o_intervalo": [
-            15.625,
-            21.875
+            18.75,
+            18.75
           ],
           "aportacion_puntos": [
-            1.3653125,
-            1.9114375
+            1.638375,
+            1.638375
           ],
-          "estado": "nota_referencia_y_sensibilidad_analitica_parcial"
+          "estado": "nota_BASE_puntual_sensibilidad_separada"
         },
         {
           "criterio": "Carga impositiva",
@@ -619,15 +477,75 @@
           "estado": "intervalo_preliminar_con_servicios_desconocidos"
         }
       ],
-      "aptitud": "no_cerrada_por_esta_matriz"
+      "aptitud": "inconcluso",
+      "condiciones_pendientes": {
+        "A-01": {
+          "estado": "inconcluso",
+          "evidencia": [
+            "data/emplazamiento/identificacion-inmuebles.json",
+            "data/emplazamiento/infraestructuras-inmuebles.json"
+          ],
+          "pendiente": "Compatibilidad de las operaciones con el uso publicado y afecciones excluyentes."
+        },
+        "A-02": {
+          "estado": "inconcluso",
+          "evidencia": [
+            "data/emplazamiento/identificacion-inmuebles.json",
+            "data/emplazamiento/infraestructuras-inmuebles.json",
+            "results/emplazamiento/encajes-finalistas.json"
+          ],
+          "pendiente": "Contraste funcional de reservas, aplicabilidad de parámetros y dotaciones. Encaje conceptual dibujado; no es distribución definitiva."
+        },
+        "A-03": {
+          "estado": "inconcluso",
+          "evidencia": [
+            "data/emplazamiento/identificacion-inmuebles.json",
+            "data/emplazamiento/infraestructuras-inmuebles.json"
+          ],
+          "pendiente": "Necesidad preliminar de potencia frente a red publicada."
+        },
+        "A-04": {
+          "estado": "inconcluso",
+          "evidencia": [
+            "data/emplazamiento/identificacion-inmuebles.json",
+            "data/emplazamiento/infraestructuras-inmuebles.json"
+          ],
+          "pendiente": "Necesidad preliminar de agua y atribución al lote frente a red publicada."
+        },
+        "A-05": {
+          "estado": "inconcluso",
+          "evidencia": [
+            "data/emplazamiento/identificacion-inmuebles.json",
+            "data/emplazamiento/infraestructuras-inmuebles.json"
+          ],
+          "pendiente": "Compatibilidad de corrientes preliminares con gestores y red de efluentes."
+        },
+        "A-06": {
+          "estado": "inconcluso",
+          "evidencia": [
+            "data/emplazamiento/identificacion-inmuebles.json",
+            "data/emplazamiento/infraestructuras-inmuebles.json",
+            "results/emplazamiento/encajes-finalistas.json"
+          ],
+          "pendiente": "Esquema de patio y acceso propuesto; barridos de vehículos, atraque, desacople, simultaneidad e itinerario exterior sin contrastar."
+        },
+        "A-07": {
+          "estado": "inconcluso",
+          "evidencia": [
+            "data/emplazamiento/identificacion-inmuebles.json",
+            "data/emplazamiento/infraestructuras-inmuebles.json"
+          ],
+          "pendiente": "Afecciones territoriales y condiciones de seguridad de implantación."
+        }
+      }
     },
     {
       "espacio_id": "ESP-ARA-03",
       "intervalo_balance_0_100": [
-        65.108625,
-        72.511625
+        61.77125,
+        75.849
       ],
-      "peso_con_nota_puntual": 0.83495,
+      "peso_con_nota_puntual": 0.84466,
       "detalle": [
         {
           "criterio": "Demanda local",
@@ -646,14 +564,14 @@
           "criterio": "Precio Suelo",
           "peso": 0.07767,
           "nota_o_intervalo": [
-            50,
-            50
+            0,
+            100
           ],
           "aportacion_puntos": [
-            3.8835,
-            3.8835
+            0.0,
+            7.767
           ],
-          "estado": "nota_academica_proxy_oficial_poligono_iaf"
+          "estado": "precio_de_lote_desconocido_sin_nota_de_media_de_parque"
         },
         {
           "criterio": "Acceso a distribuidores",
@@ -679,20 +597,20 @@
             0.0,
             1.942
           ],
-          "estado": "sin_evaluacion_documentada"
+          "estado": "condiciones_ambientales_locales_pendientes"
         },
         {
           "criterio": "Integración Logística",
           "peso": 0.08738,
           "nota_o_intervalo": [
-            31.25,
-            43.75
+            37.5,
+            37.5
           ],
           "aportacion_puntos": [
-            2.730625,
-            3.822875
+            3.27675,
+            3.27675
           ],
-          "estado": "nota_referencia_y_sensibilidad_analitica_parcial"
+          "estado": "nota_BASE_puntual_sensibilidad_separada"
         },
         {
           "criterio": "Carga impositiva",
@@ -825,221 +743,75 @@
           "estado": "nota_preliminar_oferta_infraestructuras_publicada"
         }
       ],
-      "aptitud": "no_cerrada_por_esta_matriz"
-    },
-    {
-      "espacio_id": "ESP-GAL-01",
-      "intervalo_balance_0_100": [
-        61.953625,
-        73.725375
-      ],
-      "peso_con_nota_puntual": 0.7767000000000001,
-      "detalle": [
-        {
-          "criterio": "Demanda local",
-          "peso": 0.09709,
-          "nota_o_intervalo": [
-            0,
-            0
+      "aptitud": "inconcluso",
+      "condiciones_pendientes": {
+        "A-01": {
+          "estado": "inconcluso",
+          "evidencia": [
+            "data/emplazamiento/identificacion-inmuebles.json",
+            "data/emplazamiento/infraestructuras-inmuebles.json"
           ],
-          "aportacion_puntos": [
-            0.0,
-            0.0
-          ],
-          "estado": "nota_censo_cerrado_plantas_motores_b1_1"
+          "pendiente": "Compatibilidad de las operaciones con el uso publicado y afecciones excluyentes."
         },
-        {
-          "criterio": "Precio Suelo",
-          "peso": 0.07767,
-          "nota_o_intervalo": [
-            50,
-            50
+        "A-02": {
+          "estado": "inconcluso",
+          "evidencia": [
+            "data/emplazamiento/identificacion-inmuebles.json",
+            "data/emplazamiento/infraestructuras-inmuebles.json",
+            "results/emplazamiento/encajes-finalistas.json"
           ],
-          "aportacion_puntos": [
-            3.8835,
-            3.8835
-          ],
-          "estado": "nota_provisional_oferta_fechada"
+          "pendiente": "Contraste funcional de reservas, aplicabilidad de parámetros y dotaciones. Encaje conceptual dibujado; no es distribución definitiva."
         },
-        {
-          "criterio": "Acceso a distribuidores",
-          "peso": 0.08738,
-          "nota_o_intervalo": [
-            100,
-            100
+        "A-03": {
+          "estado": "inconcluso",
+          "evidencia": [
+            "data/emplazamiento/identificacion-inmuebles.json",
+            "data/emplazamiento/infraestructuras-inmuebles.json"
           ],
-          "aportacion_puntos": [
-            8.738,
-            8.738
-          ],
-          "estado": "cobertura_publicada_completa_cinco_categorias"
+          "pendiente": "Necesidad preliminar de potencia frente a red publicada."
         },
-        {
-          "criterio": "Restricciones medioambientales",
-          "peso": 0.01942,
-          "nota_o_intervalo": [
-            0,
-            100
+        "A-04": {
+          "estado": "inconcluso",
+          "evidencia": [
+            "data/emplazamiento/identificacion-inmuebles.json",
+            "data/emplazamiento/infraestructuras-inmuebles.json"
           ],
-          "aportacion_puntos": [
-            0.0,
-            1.942
-          ],
-          "estado": "sin_evaluacion_documentada"
+          "pendiente": "Necesidad preliminar de agua y atribución al lote frente a red publicada."
         },
-        {
-          "criterio": "Integración Logística",
-          "peso": 0.08738,
-          "nota_o_intervalo": [
-            31.25,
-            43.75
+        "A-05": {
+          "estado": "inconcluso",
+          "evidencia": [
+            "data/emplazamiento/identificacion-inmuebles.json",
+            "data/emplazamiento/infraestructuras-inmuebles.json"
           ],
-          "aportacion_puntos": [
-            2.730625,
-            3.822875
-          ],
-          "estado": "nota_referencia_y_sensibilidad_analitica_parcial"
+          "pendiente": "Compatibilidad de corrientes preliminares con gestores y red de efluentes."
         },
-        {
-          "criterio": "Carga impositiva",
-          "peso": 0.09709,
-          "nota_o_intervalo": [
-            75,
-            75
+        "A-06": {
+          "estado": "inconcluso",
+          "evidencia": [
+            "data/emplazamiento/identificacion-inmuebles.json",
+            "data/emplazamiento/infraestructuras-inmuebles.json",
+            "results/emplazamiento/encajes-finalistas.json"
           ],
-          "aportacion_puntos": [
-            7.28175,
-            7.28175
-          ],
-          "estado": "nota_benchmark_municipal_regimen_ordinario"
+          "pendiente": "Esquema de patio y acceso propuesto; barridos de vehículos, atraque, desacople, simultaneidad e itinerario exterior sin contrastar."
         },
-        {
-          "criterio": "Competencia",
-          "peso": 0.06796,
-          "nota_o_intervalo": [
-            100,
-            100
+        "A-07": {
+          "estado": "inconcluso",
+          "evidencia": [
+            "data/emplazamiento/identificacion-inmuebles.json",
+            "data/emplazamiento/infraestructuras-inmuebles.json"
           ],
-          "aportacion_puntos": [
-            6.796,
-            6.796
-          ],
-          "estado": "cobertura_de_capacidades_publicadas_preliminar"
-        },
-        {
-          "criterio": "Meteorología",
-          "peso": 0.01942,
-          "nota_o_intervalo": [
-            75,
-            75
-          ],
-          "aportacion_puntos": [
-            1.4565,
-            1.4565
-          ],
-          "estado": "nota_academica_proxy_reanalisis_completo"
-        },
-        {
-          "criterio": "Coste de acceso de agua",
-          "peso": 0.05825,
-          "nota_o_intervalo": [
-            75,
-            75
-          ],
-          "aportacion_puntos": [
-            4.36875,
-            4.36875
-          ],
-          "estado": "nota_proxy_75_ordenanza_municipal_salvaterra_b3_1"
-        },
-        {
-          "criterio": "Gestión de residuos",
-          "peso": 0.04854,
-          "nota_o_intervalo": [
-            100,
-            100
-          ],
-          "aportacion_puntos": [
-            4.854,
-            4.854
-          ],
-          "estado": "cobertura_completa_cuatro_familias_gestores_autorizados_90_min"
-        },
-        {
-          "criterio": "Coste de mano de obra",
-          "peso": 0.06796,
-          "nota_o_intervalo": [
-            50,
-            50
-          ],
-          "aportacion_puntos": [
-            3.398,
-            3.398
-          ],
-          "estado": "nota_academica_benchmark_anual_tabla_publicada"
-        },
-        {
-          "criterio": "Acceso a mano de obra cualificada",
-          "peso": 0.07767,
-          "nota_o_intervalo": [
-            100,
-            100
-          ],
-          "aportacion_puntos": [
-            7.767,
-            7.767
-          ],
-          "estado": "dos_familias_formativas_y_empleo_industrial_cuenca_60_min_acreditados"
-        },
-        {
-          "criterio": "Acceso a subvenciones",
-          "peso": 0.07767,
-          "nota_o_intervalo": [
-            100,
-            100
-          ],
-          "aportacion_puntos": [
-            7.767,
-            7.767
-          ],
-          "estado": "nota_marco_publico_subvenciones_mapa_regional_b2_1"
-        },
-        {
-          "criterio": "Seguridad",
-          "peso": 0.05825,
-          "nota_o_intervalo": [
-            0,
-            100
-          ],
-          "aportacion_puntos": [
-            0.0,
-            5.825
-          ],
-          "estado": "intervalo_seguridad_respaldo_primario_parcial"
-        },
-        {
-          "criterio": "Acceso a instalaciones",
-          "peso": 0.05825,
-          "nota_o_intervalo": [
-            50,
-            100
-          ],
-          "aportacion_puntos": [
-            2.9125,
-            5.825
-          ],
-          "estado": "intervalo_preliminar_con_servicios_desconocidos"
+          "pendiente": "Afecciones territoriales y condiciones de seguridad de implantación."
         }
-      ],
-      "aptitud": "no_cerrada_por_esta_matriz"
+      }
     },
     {
       "espacio_id": "ESP-GAL-03",
       "intervalo_balance_0_100": [
-        64.866125,
-        75.181625
+        65.41225,
+        74.63550000000001
       ],
-      "peso_con_nota_puntual": 0.7767000000000001,
+      "peso_con_nota_puntual": 0.86408,
       "detalle": [
         {
           "criterio": "Demanda local",
@@ -1091,20 +863,20 @@
             0.0,
             1.942
           ],
-          "estado": "sin_evaluacion_documentada"
+          "estado": "condiciones_ambientales_locales_pendientes"
         },
         {
           "criterio": "Integración Logística",
           "peso": 0.08738,
           "nota_o_intervalo": [
-            31.25,
-            43.75
+            37.5,
+            37.5
           ],
           "aportacion_puntos": [
-            2.730625,
-            3.822875
+            3.27675,
+            3.27675
           ],
-          "estado": "nota_referencia_y_sensibilidad_analitica_parcial"
+          "estado": "nota_BASE_puntual_sensibilidad_separada"
         },
         {
           "criterio": "Carga impositiva",
@@ -1237,7 +1009,117 @@
           "estado": "nota_preliminar_oferta_infraestructuras_publicada"
         }
       ],
-      "aptitud": "no_cerrada_por_esta_matriz"
+      "aptitud": "inconcluso",
+      "condiciones_pendientes": {
+        "A-01": {
+          "estado": "inconcluso",
+          "evidencia": [
+            "data/emplazamiento/identificacion-inmuebles.json",
+            "data/emplazamiento/infraestructuras-inmuebles.json"
+          ],
+          "pendiente": "Compatibilidad de las operaciones con el uso publicado y afecciones excluyentes."
+        },
+        "A-02": {
+          "estado": "inconcluso",
+          "evidencia": [
+            "data/emplazamiento/identificacion-inmuebles.json",
+            "data/emplazamiento/infraestructuras-inmuebles.json",
+            "results/emplazamiento/encajes-finalistas.json"
+          ],
+          "pendiente": "Contraste funcional de reservas, aplicabilidad de parámetros y dotaciones. Encaje conceptual dibujado; no es distribución definitiva."
+        },
+        "A-03": {
+          "estado": "inconcluso",
+          "evidencia": [
+            "data/emplazamiento/identificacion-inmuebles.json",
+            "data/emplazamiento/infraestructuras-inmuebles.json"
+          ],
+          "pendiente": "Necesidad preliminar de potencia frente a red publicada."
+        },
+        "A-04": {
+          "estado": "inconcluso",
+          "evidencia": [
+            "data/emplazamiento/identificacion-inmuebles.json",
+            "data/emplazamiento/infraestructuras-inmuebles.json"
+          ],
+          "pendiente": "Necesidad preliminar de agua y atribución al lote frente a red publicada."
+        },
+        "A-05": {
+          "estado": "inconcluso",
+          "evidencia": [
+            "data/emplazamiento/identificacion-inmuebles.json",
+            "data/emplazamiento/infraestructuras-inmuebles.json"
+          ],
+          "pendiente": "Compatibilidad de corrientes preliminares con gestores y red de efluentes."
+        },
+        "A-06": {
+          "estado": "inconcluso",
+          "evidencia": [
+            "data/emplazamiento/identificacion-inmuebles.json",
+            "data/emplazamiento/infraestructuras-inmuebles.json",
+            "results/emplazamiento/encajes-finalistas.json"
+          ],
+          "pendiente": "Esquema de patio y acceso propuesto; barridos de vehículos, atraque, desacople, simultaneidad e itinerario exterior sin contrastar."
+        },
+        "A-07": {
+          "estado": "inconcluso",
+          "evidencia": [
+            "data/emplazamiento/identificacion-inmuebles.json",
+            "data/emplazamiento/infraestructuras-inmuebles.json"
+          ],
+          "pendiente": "Afecciones territoriales y condiciones de seguridad de implantación."
+        }
+      }
+    }
+  ],
+  "pendientes_de_admisibilidad": [
+    {
+      "espacio_id": "ESP-CYL-01",
+      "requisitos_pendientes": [
+        "A-01",
+        "A-02",
+        "A-03",
+        "A-04",
+        "A-05",
+        "A-06",
+        "A-07"
+      ]
+    },
+    {
+      "espacio_id": "ESP-ARA-01",
+      "requisitos_pendientes": [
+        "A-01",
+        "A-02",
+        "A-03",
+        "A-04",
+        "A-05",
+        "A-06",
+        "A-07"
+      ]
+    },
+    {
+      "espacio_id": "ESP-ARA-03",
+      "requisitos_pendientes": [
+        "A-01",
+        "A-02",
+        "A-03",
+        "A-04",
+        "A-05",
+        "A-06",
+        "A-07"
+      ]
+    },
+    {
+      "espacio_id": "ESP-GAL-03",
+      "requisitos_pendientes": [
+        "A-01",
+        "A-02",
+        "A-03",
+        "A-04",
+        "A-05",
+        "A-06",
+        "A-07"
+      ]
     }
   ],
   "alternativas_cuya_cota_inferior_supera_todas_las_superiores": [],
@@ -1245,7 +1127,12 @@
     {
       "criterio": "Seguridad",
       "anchura_maxima_aportacion_puntos": 5.825,
-      "anchura_media_aportacion_puntos": 5.339583333333334
+      "anchura_media_aportacion_puntos": 5.096875000000001
+    },
+    {
+      "criterio": "Precio Suelo",
+      "anchura_maxima_aportacion_puntos": 7.767,
+      "anchura_media_aportacion_puntos": 3.8835
     },
     {
       "criterio": "Restricciones medioambientales",
@@ -1255,37 +1142,27 @@
     {
       "criterio": "Competencia",
       "anchura_maxima_aportacion_puntos": 5.097,
-      "anchura_media_aportacion_puntos": 1.1326666666666667
-    },
-    {
-      "criterio": "Integración Logística",
-      "anchura_maxima_aportacion_puntos": 2.1845,
-      "anchura_media_aportacion_puntos": 1.09225
-    },
-    {
-      "criterio": "Carga impositiva",
-      "anchura_maxima_aportacion_puntos": 4.8545,
-      "anchura_media_aportacion_puntos": 0.8090833333333333
-    },
-    {
-      "criterio": "Acceso a instalaciones",
-      "anchura_maxima_aportacion_puntos": 2.9125,
-      "anchura_media_aportacion_puntos": 0.728125
+      "anchura_media_aportacion_puntos": 1.27425
     },
     {
       "criterio": "Gestión de residuos",
       "anchura_maxima_aportacion_puntos": 3.6405,
-      "anchura_media_aportacion_puntos": 0.60675
+      "anchura_media_aportacion_puntos": 0.910125
     },
     {
       "criterio": "Acceso a distribuidores",
       "anchura_maxima_aportacion_puntos": 1.7476,
-      "anchura_media_aportacion_puntos": 0.5825333333333333
+      "anchura_media_aportacion_puntos": 0.4369
     },
     {
       "criterio": "Coste de acceso de agua",
       "anchura_maxima_aportacion_puntos": 1.45625,
-      "anchura_media_aportacion_puntos": 0.24270833333333333
+      "anchura_media_aportacion_puntos": 0.3640625
+    },
+    {
+      "criterio": "Acceso a instalaciones",
+      "anchura_maxima_aportacion_puntos": 1.45625,
+      "anchura_media_aportacion_puntos": 0.3640625
     },
     {
       "criterio": "Demanda local",
@@ -1293,7 +1170,12 @@
       "anchura_media_aportacion_puntos": 0.0
     },
     {
-      "criterio": "Precio Suelo",
+      "criterio": "Integración Logística",
+      "anchura_maxima_aportacion_puntos": 0.0,
+      "anchura_media_aportacion_puntos": 0.0
+    },
+    {
+      "criterio": "Carga impositiva",
       "anchura_maxima_aportacion_puntos": 0.0,
       "anchura_media_aportacion_puntos": 0.0
     },
@@ -1318,21 +1200,64 @@
       "anchura_media_aportacion_puntos": 0.0
     }
   ],
-  "emplazamiento_elegido": {
-    "espacio_id": "ESP-CYL-01",
-    "configuracion": "variante escalonada de Magaz A.2",
+  "emplazamiento_elegido": null,
+  "limite": "Una cota inferior alta no es una clasificacion ni una recomendacion. Las rubricas son convenciones propuestas y las fuentes tienen condiciones de vigencia. Un resultado de notas no compensa incompatibilidad fisica o legal. La aptitud y la sensibilidad de las propias escalas requieren contraste antes de elegir.",
+  "contraste_adquisicion": {
+    "base": "Oferta publicada sin IVA, sin obras y sin bonificaciones condicionadas. No se multiplica un precio medio de parque por una cabida para simular una oferta. Suelo libre no equivale a ampliación viable.",
     "parcelas": [
-      "M2-10",
-      "M2-11",
-      "M2-12"
-    ],
-    "veredicto": "aceptado_por_el_usuario",
-    "fecha": "2026-10-18"
+      {
+        "espacio_id": "ESP-CYL-01",
+        "precio_unitario_base_eur_m2": 17.61977825387551,
+        "desembolso_base_sin_iva_eur": 415238.09,
+        "tipo_dato": "oferta_publicada_no_adjudicacion",
+        "ampliacion_util_comprobada_m2": null,
+        "ampliacion_conceptual_ilustrada_m2": 1200.0
+      },
+      {
+        "espacio_id": "ESP-ARA-01",
+        "precio_unitario_base_eur_m2": null,
+        "desembolso_base_sin_iva_eur": null,
+        "tipo_dato": "proxy_medio_de_parque_sin_oferta_de_lote",
+        "ampliacion_util_comprobada_m2": null,
+        "ampliacion_conceptual_ilustrada_m2": 4500.0
+      },
+      {
+        "espacio_id": "ESP-ARA-03",
+        "precio_unitario_base_eur_m2": null,
+        "desembolso_base_sin_iva_eur": null,
+        "tipo_dato": "proxy_medio_de_parque_sin_oferta_de_lote",
+        "ampliacion_util_comprobada_m2": null,
+        "ampliacion_conceptual_ilustrada_m2": 3100.0
+      },
+      {
+        "espacio_id": "ESP-GAL-03",
+        "precio_unitario_base_eur_m2": 95,
+        "desembolso_base_sin_iva_eur": 2045276.88,
+        "tipo_dato": "oferta_publicada_no_adjudicacion",
+        "ampliacion_util_comprobada_m2": null,
+        "ampliacion_conceptual_ilustrada_m2": 1100.0
+      }
+    ]
   },
-  "limite": "La suma ponderada conserva intervalos analíticos y no imputa un punto medio. El usuario aceptó el 2026-10-18 la variante escalonada de Magaz A.2. Las notas no compensan una incompatibilidad. El intervalo ambiental 0-100 permanece en la matriz y no bloquea la elección.",
+  "decision_actual": {
+    "estado": "en_revision",
+    "espacio_id": null,
+    "tipo_decision": "seleccion_reabierta",
+    "alcance": "Sin emplazamiento definitivo. Encajes exploratorios con holgura inicial y crecimiento separados, sin elegir por mayor parcela ni por suma de cotas.",
+    "motivo": "La reserva de 800 m² del esquema anterior podía consumirse al desarrollar el programa inicial. Se comparan cuatro y cinco parcelas en Magaz con las tres opciones individuales.",
+    "condiciones": "Programa de almacén y funciones todavía condicionado; 9101.06m² es escenario holgado de estudio, no límite acreditado. El crecimiento ilustrado no es máximo ni capacidad funcional garantizada.",
+    "evidencia": [
+      "data/emplazamiento/configuraciones-magaz.json",
+      "results/emplazamiento/encajes-finalistas.json",
+      "results/emplazamiento/balance-criterios.json"
+    ]
+  },
   "huellas_sha256": {
-    "data/emplazamiento/criterios-usuario.json": "6191236757b7f3fe819e649c89f45aea3443a87a0ea857631f34fb5a3e3a484d",
-    "data/emplazamiento/comparacion-criterios.json": "53d19ea2b287560d681e3c722114df1f4a136a44a73576a71ff647dc143843f4",
-    "scripts/evaluar_comparacion_emplazamientos.py": "17a119d3bc47847f9b5eca2a97ff5656c877148aea47cd4df0f5a7a5da6cc853"
+    "data/emplazamiento/criterios-usuario.json": "f671a43da3fc187ac56ce4b4c7d4dbcf551cb3e13b2ab618be5bc02f0b03074c",
+    "data/emplazamiento/comparacion-criterios.json": "7ba25fa793b8b79464ac25c289af20b29bab787b04b632973ce25af691ef95ea",
+    "data/emplazamiento/precios-suelo.json": "e9bc0d18b0dcc8c7626470a22fe5beb1ad0e5ed9afbf0164deca93a415e799bd",
+    "data/emplazamiento/seleccion.json": "3e234fd1c19fac5b198a9d874c9eda950478ccf617a01191cf956e5c8ddd7006",
+    "results/emplazamiento/encajes-finalistas.json": "f364d8b5609fcffb4638c7431bbf968878a6eab3f62ebd726121af8ccc281b29",
+    "scripts/evaluar_comparacion_emplazamientos.py": "bfb7bd2c65227ac20f6d4b1d6806d15775fd2592f83542e2129d30db68907918"
   }
 }
