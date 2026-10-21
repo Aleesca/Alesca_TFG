@@ -186,8 +186,8 @@
   ],
   "limite": "Cota superior para un unico rectangulo integro dentro de la parcela, en cualquier orientacion y sin descontar retranqueos. No descarta formas adaptadas, bloques separados, otras tecnologias ni el emplazamiento para todo escenario. No comprueba el encaje del resto de la planta.",
   "huellas_sha256": {
-    "data/emplazamiento/geometria/magaz-m212.gml": "98dcb634a3dda771114bfa632f8c375fc05149528f598421844a37693e5001b0",
-    "results/emplazamiento/almacenamiento-preliminar.json": "9c2bc82bc6a001de02b6e11a2804f237e16444fc1dceaba8ae092b35c16dcb0b",
+    "data/emplazamiento/geometria/magaz-m212.gml": "125d38c6133da99e5f040ac0cf2e36d8f4b521a13f6b8148032718ad984568b3",
+    "results/emplazamiento/almacenamiento-preliminar.json": "6dc960d5eab839a5077ccd011b25a7613a5ccd98bda988a65a46751c07b93e1b",
     "data/emplazamiento/cota-rectangular-magaz.json": "3e7fd74c192077a1229ebef1039964e4bce5c0e56386deef7076a4f4354813f8",
     "scripts/calcular_cota_rectangular.py": "614186befbb9281ed5f5041428b729aa6ba4138ff6c7b9f42e2cdcae219b6b5a"
   }

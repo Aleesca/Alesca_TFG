@@ -12,7 +12,8 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
-from matplotlib.patches import Polygon as PlotPolygon, Rectangle
+from matplotlib.patches import Polygon as PlotPolygon
+from matplotlib.patches import Rectangle
 from shapely.affinity import affine_transform, rotate
 from shapely.geometry import LineString, Point, Polygon, box, mapping
 from shapely.ops import unary_union
@@ -243,7 +244,7 @@ def calculate(config):
     ):
         raise ValueError("Superficie adicional fuera del intervalo de intenciones")
     required = storage.area + expected_a[0]
-    bound["nave_minima_requerida_m2"] = required
+    bound["nave_escenario_compacto_m2"] = required
     bound["rectangulo_unico_descartado_bajo_hipotesis"] = (
         bound["cota_superior_giro_libre_m2"] < required
     )
@@ -386,7 +387,7 @@ def calculate(config):
             "operacion_simultanea_validada": False,
             "agrupacion_formal_y_ordenanza_ratificadas": False,
             "nave_rectangular_completa": False,
-            "variante_escalonada_adoptada_por_usuario": True,
+            "variante_escalonada_de_estudio": True,
         },
         "geometrias": {
             k: {
@@ -409,7 +410,7 @@ def plot(result, shapes, parcels, fronts, bays, docks):
     muted = "#555555"
     hairline = "#707070"
     plt.rcParams.update({
-        "font.family": "Times New Roman",
+        "font.family": ["Times New Roman", "Liberation Serif", "DejaVu Serif"],
         "font.size": 9,
         "text.color": ink,
         "axes.labelcolor": ink,
@@ -631,14 +632,14 @@ def plot(result, shapes, parcels, fronts, bays, docks):
         ("Sin retranqueo en divisorias interiores.", False),
         ("Calzada 4,5 m / curvas R ext. 14,5 m*.", False),
         ("Antiguos linderos: línea discontinua.", False),
-        ("Agrupación A.2 adoptada para el estudio.", False),
-        ("Holgura norte 0,69 m aceptada.", False),
+        ("Agrupación A.2: candidatura en revisión.", False),
+        ("Holgura norte de estudio: 0,69 m.", False),
         ("", False),
-        ("* FUERA DE LA ELECCIÓN", True),
+        ("* PENDIENTE DE CONTRASTE", True),
         ("Conjunto de hasta 32 m e itinerario.", False),
         ("Barrido, atraque y simultaneidad.", False),
         ("Cruce peatonal y dotación de plazas.", False),
-        ("Acometida, licencia y proyecto.", False),
+        ("Licencia/proyecto: fase posterior.", False),
     ]
     for i, (text, bold) in enumerate(lines):
         panel.text(
@@ -668,7 +669,7 @@ def plot(result, shapes, parcels, fronts, bays, docks):
     fig.text(
         0.055,
         0.12,
-        "Con retranqueos 10/5 m: cota superior rectangular 6.799,95 m² frente a 7.451,06 m² mínimos. Variante escalonada aceptada para el estudio.",
+        "Con retranqueos 10/5 m: cota rectangular 6.799,95 m² frente al escenario compacto de 7.451,06 m². Variante escalonada conceptual, sin selección cerrada.",
         size=9,
         color=ink,
     )
@@ -696,6 +697,8 @@ def plot(result, shapes, parcels, fronts, bays, docks):
     OUTPUT.mkdir(parents=True, exist_ok=True)
     for ext in ("svg", "pdf", "png"):
         fig.savefig(OUTPUT / f"encaje-magaz.{ext}", dpi=160)
+    svg = OUTPUT / "encaje-magaz.svg"
+    svg.write_text("\n".join(line.rstrip() for line in svg.read_text().splitlines()) + "\n")
     plt.close(fig)
 
 

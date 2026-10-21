@@ -320,9 +320,9 @@
   "resto_base_para_estudio_m2": 7188.9400000000005,
   "resto_condicion": "Diferencia geometrica, no superficie util comprobada ni dimensionado de otras zonas.",
   "huellas_sha256": {
-    "data/emplazamiento/geometria/reigosa-p08.gml": "6a725bf3a007cc2a976a7b52aa0183e2e46f42f9c561c59c7c6445f3f7d573fb",
-    "data/emplazamiento/identificacion-inmuebles.json": "30941141fd7d262bfd1e42b2ee85c54e0484598df8d885d03b4804e1740bbf77",
-    "results/emplazamiento/almacenamiento-preliminar.json": "9c2bc82bc6a001de02b6e11a2804f237e16444fc1dceaba8ae092b35c16dcb0b",
+    "data/emplazamiento/geometria/reigosa-p08.gml": "79083c12fe354dd4c40874367c6aa165d7f0e5708e9fa8cf846de5a36888453a",
+    "data/emplazamiento/identificacion-inmuebles.json": "1d38bd585dd336d278dd21a68cb4d60067b74c4b2beca82c2b7cc9a7ac9e9075",
+    "results/emplazamiento/almacenamiento-preliminar.json": "6dc960d5eab839a5077ccd011b25a7613a5ccd98bda988a65a46751c07b93e1b",
     "data/emplazamiento/encaje-preliminar.json": "bb9f57d17733564f52bd4c43f1dc793b763ffed5b38972c2805990a740571dff",
     "scripts/calcular_encaje_preliminar.py": "8813663ff797757e54dea1dd735bde2b752a77f7ba0ea998a63b06d5aa5ec136"
   }

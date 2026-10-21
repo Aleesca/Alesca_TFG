@@ -104,7 +104,7 @@ def test_magaz_descarta_rectangulo_unico_sin_descartar_variante(config):
     result = M.calculate(config)[0]
     bound = result["cota_nave_rectangular"]
     assert bound["cota_superior_giro_libre_m2"] < 6801
-    assert bound["nave_minima_requerida_m2"] == pytest.approx(7451.06)
+    assert bound["nave_escenario_compacto_m2"] == pytest.approx(7451.06)
     assert bound["rectangulo_unico_descartado_bajo_hipotesis"]
     assert result["verificaciones"]["contencion_y_retranqueos_nave"]
     assert not result["verificaciones"]["nave_rectangular_completa"]
