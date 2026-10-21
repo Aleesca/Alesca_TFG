@@ -18,3 +18,4 @@ Para cualquier otra tarea que no esté contemplada en este flujo o que no haya s
 
 En el caso de que haya que analizar la geometría de la culata y el cigüeñal, activa el MCP de Fusion para realizar esa tarea.
 
+Activar la skill `redactar-latex-academico` al redactar o editar archivos `.tex` dentro de `TFG_Memoria/`. 
