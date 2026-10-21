@@ -1,72 +1,94 @@
 {
-  "estado": "comparacion_academica_parcial_sin_clasificacion_global",
-  "fecha_evidencia": "2026-10-16",
+  "estado": "comparacion_exploratoria_con_eleccion_reabierta",
+  "fecha_evidencia": "2026-10-21",
   "criterios": "data/emplazamiento/criterios-usuario.json",
   "identificacion": "data/emplazamiento/identificacion-inmuebles.json",
-  "metodo": "Quince criterios originales con pesos intactos. Matriz dispersa: solo se registran evaluaciones con evidencia atribuible; las restantes remiten a tareas comunes. No presentar la suma de notas conocidas como balance global ni renormalizar pesos disponibles. El balance completo por cotas asigna [0,100] a lo desconocido, conserva los quince pesos y no imputa medias ni elige inmueble.",
-  "escalas": "Convenciones academicas propuestas, fijas y explicitas, no calibradas para ordenar estas seis alternativas.",
-  "resumen_avance": {
-    "reglas_comunes": 15,
-    "parcelas": 6,
-    "notas_precio_publico_vigente": 3,
-    "nota_precio_oferta_fechada_provisional": 1,
-    "notas_precio_proxy_poligono_iaf": 2,
-    "precios_sin_nota": 0,
-    "evaluaciones_infraestructuras": 6,
-    "intervalos_seguridad_sin_evidencia": 4,
-    "advertencia": "Las notas e intervalos de redes expresan oferta de acceso potencial, no capacidad suficiente o aptitud legal y fisica cerrada.",
-    "notas_meteorologia_reanalisis": 6,
-    "notas_logistica_referencia_con_sensibilidad": 6,
-    "intervalos_distribuidores": 6,
-    "evaluaciones_competencia_publicada": 6,
-    "notas_demanda_local_censo_motores_cerrado": 6,
-    "notas_benchmark_laboral": 6,
-    "notas_formacion_y_empleo_cuenca_60_min": 6,
-    "notas_ayudas_marco_publico_mapa_regional": 6,
-    "evaluaciones_carga_impositiva": 6,
-    "notas_fiscales_cerradas_regimen_ordinario": 5,
-    "intervalos_fiscales_acotados_regimen_ordinario": 1,
-    "evaluaciones_coste_agua": 6,
-    "notas_agua_proxy_adoptadas": 5,
-    "intervalos_agua_proxy_acotados": 1,
-    "notas_seguridad_dotacion_publica_acreditada": 0,
-    "evaluaciones_gestion_residuos": 6,
-    "notas_gestion_residuos_cerradas_4_familias": 5,
-    "intervalos_seguridad_respaldo_parcial": 2
-  },
+  "metodo": "Cuatro finalistas con encajes conceptuales y quince pesos intactos. Modo académico condicionado autorizado por el autor: permite comparar con requisitos pendientes sin declararlos cumplidos. Una incompatibilidad demostrada impide la comparación. Las notas BASE no incorporan sensibilidades logísticas ni puntos medios.",
+  "escalas": "Quince rúbricas fijas; sin renormalización ni preferencia previa por Magaz.",
   "parcelas": [
     {
       "espacio_id": "ESP-CYL-01",
-      "inmueble": "Magaz UA-1, M2-12",
+      "inmueble": "Magaz, M2-09 a M2-12 (variante M2-08 a M2-12)",
       "municipio": "Magaz de Pisuerga",
-      "referencia_catastral": "9590312UM7499S",
-      "evaluaciones": [
+      "referencia_catastral": null,
+      "criterios_pendientes": [
+        "Restricciones medioambientales"
+      ],
+      "aptitud_fisica_y_legal": {
+        "estado": "inconcluso",
+        "requisitos": {
+          "A-01": {
+            "estado": "inconcluso",
+            "evidencia": [
+              "data/emplazamiento/identificacion-inmuebles.json",
+              "data/emplazamiento/infraestructuras-inmuebles.json"
+            ],
+            "pendiente": "Compatibilidad de las operaciones con el uso publicado y afecciones excluyentes."
+          },
+          "A-02": {
+            "estado": "inconcluso",
+            "evidencia": [
+              "data/emplazamiento/identificacion-inmuebles.json",
+              "data/emplazamiento/infraestructuras-inmuebles.json",
+              "results/emplazamiento/encajes-finalistas.json",
+              "data/emplazamiento/configuraciones-magaz.json"
+            ],
+            "pendiente": "Configuración de cuatro/cinco lotes con encaje exploratorio holgado. Programa, régimen conjunto y condiciones particulares pendientes."
+          },
+          "A-03": {
+            "estado": "inconcluso",
+            "evidencia": [
+              "data/emplazamiento/identificacion-inmuebles.json",
+              "data/emplazamiento/infraestructuras-inmuebles.json"
+            ],
+            "pendiente": "Necesidad preliminar de potencia frente a red publicada."
+          },
+          "A-04": {
+            "estado": "inconcluso",
+            "evidencia": [
+              "data/emplazamiento/identificacion-inmuebles.json",
+              "data/emplazamiento/infraestructuras-inmuebles.json"
+            ],
+            "pendiente": "Necesidad preliminar de agua y atribución al lote frente a red publicada."
+          },
+          "A-05": {
+            "estado": "inconcluso",
+            "evidencia": [
+              "data/emplazamiento/identificacion-inmuebles.json",
+              "data/emplazamiento/infraestructuras-inmuebles.json"
+            ],
+            "pendiente": "Compatibilidad de corrientes preliminares con gestores y red de efluentes."
+          },
+          "A-06": {
+            "estado": "inconcluso",
+            "evidencia": [
+              "data/emplazamiento/identificacion-inmuebles.json",
+              "data/emplazamiento/infraestructuras-inmuebles.json",
+              "results/emplazamiento/encajes-finalistas.json",
+              "data/emplazamiento/configuraciones-magaz.json"
+            ],
+            "pendiente": "Nuevos accesos propuestos por frente inferior; punto territorial no equivale a ruta al acceso. Barridos, itinerarios, simultaneidad y emergencias pendientes."
+          },
+          "A-07": {
+            "estado": "inconcluso",
+            "evidencia": [
+              "data/emplazamiento/identificacion-inmuebles.json",
+              "data/emplazamiento/infraestructuras-inmuebles.json"
+            ],
+            "pendiente": "Afecciones territoriales y condiciones de seguridad de implantación."
+          }
+        }
+      },
+      "evidencia_criterios": [
         {
           "criterio": "Precio Suelo",
           "peso": 0.07767,
           "evidencia": [
             {
               "archivo": "data/emplazamiento/precios-suelo.json",
-              "selector": "inmuebles[espacio_id=ESP-CYL-01]",
-              "fuente": {
-                "url": "https://empresas.jcyl.es/web/jcyl/binarios/1021/887/Magaz%20precios.pdf?blobheader=application%2Fpdf%3Bcharset%3DUTF-8&blobnocache=true",
-                "localizador": "PDF PRECIOS PARCELAS 2026-2027, tabla industrial, fila M2-12; superficie, precio unitario, precio, IVA y total.",
-                "tipo": "Inventario oficial ICECYL"
-              },
-              "consulta": "2026-10-16"
+              "selector": "inmuebles[espacio_id=ESP-CYL-01]"
             }
-          ],
-          "medida": {
-            "importe_base_publicado_eur": 137524.31,
-            "precio_por_m2_publicado_o_derivado_eur": 18.24,
-            "superficie_comercial_base_precio_m2": 7539.71,
-            "iva_porcentaje": 21,
-            "condicion_iva": "Importe base separado de IVA del 21% en fuente oficial.",
-            "bonificacion_aplicada": false
-          },
-          "nota_o_intervalo": 100,
-          "estado": "nota_academica_parcial_precio_publicado",
-          "pendiente": "Ninguno para aplicar esta rubrica al precio publico vigente; no equivale a compraventa o disponibilidad contractual."
+          ]
         },
         {
           "criterio": "Acceso a instalaciones",
@@ -130,8 +152,6 @@
               }
             ]
           },
-          "nota_o_intervalo": 100,
-          "estado": "nota_preliminar_oferta_infraestructuras_publicada",
           "pendiente": "Ninguno para la rubrica de oferta de infraestructura. Capacidad suficiente para la planta y posibles condiciones de vertido siguen siendo aptitud aparte; no se exige acometida firmada para esta nota."
         },
         {
@@ -187,11 +207,6 @@
             ],
             "medidas_ausentes_comprobadas": []
           },
-          "nota_o_intervalo": [
-            0,
-            100
-          ],
-          "estado": "intervalo_seguridad_respaldo_primario_parcial",
           "pendiente": "La ficha no declara alumbrado. La noticia de obras y la adjudicación de 2026 para sustituir luminarias no acreditan recepción ni el pliego. Se conserva intervalo para cada medida desconocida conforme a la rúbrica; no se acredita ausencia."
         },
         {
@@ -224,8 +239,6 @@
             ],
             "resolucion_grados": 0.25
           },
-          "nota_o_intervalo": 25,
-          "estado": "nota_academica_proxy_reanalisis_completo",
           "pendiente": "Ninguno para esta rubrica de exposicion en rejilla. No representa estacion en parcela, dias de parada, inundabilidad o fiabilidad de acceso."
         },
         {
@@ -356,11 +369,6 @@
             "condicion": "Indice analitico propuesto por piezas buenas equivalentes de dos familias de igual volumen, no frecuencias o transporte real; entradas de preformas y perdidas reales no dimensionadas. Aplicacion de notas por arco, sin doble transformacion de la media."
           },
           "nota_referencia": 75,
-          "nota_o_intervalo": [
-            62.5,
-            87.5
-          ],
-          "estado": "nota_referencia_y_sensibilidad_analitica_parcial",
           "pendiente": "Ninguno para aplicar esta convencion a la matriz vial. Interpretacion limitada a perfil driving sin trafico ni restricciones de pesados; no acredita plazo de camion, coste, rutas legales de pesados ni estabilidad global."
         },
         {
@@ -390,11 +398,6 @@
             "criterio_ambito": "Maximo de ida y vuelta driving <=90 minutos, no tiempo de camion ni servicio urgente comprometido.",
             "censo_completo": false
           },
-          "nota_o_intervalo": [
-            80,
-            100
-          ],
-          "estado": "cobertura_publicada_preliminar_con_censo_abierto",
           "pendiente": "Categoria de materias primas pendiente de prospeccion geocodificada en el rango de 90 min, no ausente. No exige contrato ni stock."
         },
         {
@@ -454,8 +457,6 @@
             "ambito": "Maximo ida/vuelta driving <=90 minutos.",
             "censo_completo": false
           },
-          "nota_o_intervalo": 100,
-          "estado": "cobertura_de_capacidades_publicadas_preliminar",
           "pendiente": "Las cuatro familias cuentan con capacidades publicadas verificadas a <=90 min (Valladolid y Burgos). No demuestra acuerdo de cooperacion, capacidad sobrante ni subcontratacion."
         },
         {
@@ -489,8 +490,6 @@
             "ambito": "Maximo ida/vuelta driving <=90 minutos usando la precision geografica publicada.",
             "criterio_profesional_cadena_suministro": "Opción B1.1 adoptada: cierre del censo de plantas de fabricación y ensamblaje de motores (engine/powertrain plants) en <= 90 minutos mediante registros corporativos e industriales públicos verificados (1 planta = 25 puntos)."
           },
-          "nota_o_intervalo": 25,
-          "estado": "nota_censo_cerrado_plantas_motores_b1_1",
           "pendiente": "Cerrada en 25 puntos por decisión operativa (Opción B1.1: 1 planta de motores/powertrain acreditada en <= 90 min, HORSE Valladolid). No presupone contrato de compra externa."
         },
         {
@@ -541,10 +540,8 @@
               50,
               50
             ],
-            "criterio_cuenca_laboral": "Opción 5A: evaluación del empleo industrial (MUNCNAE0926.xlsx) en la misma cuenca de desplazamiento (labor shed / commuting zone <= 60 min por carretera, metodología FUAs/LMAs Eurostat e INE) que la oferta formativa, superando los 1.000 afiliados industriales en las seis alternativas (50 + 50 = 100 puntos)."
+            "criterio_cuenca_laboral": "Cuenca común <=60min por carretera para empleo industrial y formación; datos previos como evidencia territorial, sin notas antes de la admisión ni extrapolación a nuevas candidaturas."
           },
-          "nota_o_intervalo": 100,
-          "estado": "dos_familias_formativas_y_empleo_industrial_cuenca_60_min_acreditados",
           "pendiente": "Cerrada en 100 puntos bajo el criterio estándar de cuenca laboral a <= 60 minutos (Opción 5A). No equivale a disponibilidad inmediata de personas para contratar."
         },
         {
@@ -567,8 +564,6 @@
             "familias_con_acceso_compatible_en_principio_acreditado": 4,
             "familias_sin_evidencia_suficiente": 0
           },
-          "nota_o_intervalo": 100,
-          "estado": "nota_marco_publico_subvenciones_mapa_regional_b2_1",
           "pendiente": "Cerrada en 100 puntos por decisión operativa (Opción B2.1: marco público de programas de subvención a fondo perdido en las 4 familias de la rúbrica e inclusión de Palencia en Zona de Promoción Económica 'c' del RD 613/2022). No equivale a concesión firme."
         },
         {
@@ -642,8 +637,6 @@
               5700
             ]
           },
-          "nota_o_intervalo": 75,
-          "estado": "nota_benchmark_municipal_regimen_ordinario_vigencia_indefinida_art17_4",
           "pendiente": "Cerrada en 75 puntos por decisión operativa (Opción 2.1A: vigencia indefinida art. 17.4 TRLRHL sobre tipo SGFAL 2024/2025 de 0,57% y régimen ordinario gravado 6.345–7.050 EUR/año; en sensibilidad exenta 5.700 EUR/año también es 75 puntos). Recargo provincial IAE separado."
         },
         {
@@ -667,8 +660,6 @@
             "saneamiento_incluido": false,
             "acceso_inicial_incluido": false
           },
-          "nota_o_intervalo": 100,
-          "estado": "nota_proxy_100_tarifa_industrial_municipal_poligono_b3_1",
           "pendiente": "Cerrada en 100 puntos por decisión operativa (Opción B3.1: tarifa industrial municipal del Polígono de Magaz de Pisuerga de 0,8354 EUR/m3 <= 1,00 EUR/m3)."
         },
         {
@@ -702,8 +693,6 @@
             "composicion_tabla": "La columna SALARIO ANUAL publicada (22.804,04 EUR/año) incluye salario base (16.900,79 EUR), 3 pagas extras (4.560,81 EUR) y plus de transporte (1.342,44 EUR). Tanto con plus de transporte (22.804,04 EUR) como sin él (21.125,99 EUR) se sitúa en el tramo >20.000 hasta 25.000 EUR/año (75 puntos).",
             "condicion": "Tabla 2025 vigente en ultraactividad en 2026; benchmark convencional sin asignación legal CNC ni cargas empresariales."
           },
-          "nota_o_intervalo": 75,
-          "estado": "nota_academica_benchmark_anual_tabla_publicada",
           "pendiente": "Equivalencia funcional CNC, eventual revisión salarial retroactiva y cargas empresariales no incluidas."
         },
         {
@@ -753,804 +742,194 @@
             ],
             "criterio_lodos_rectificado": "Conforme a las guías técnicas de MITECO, BREF de Transformación de Metales e IHOBE, la generación de finos y lodos de filtración de rectificado y mecanizado (LER 12 01 14* / 12 01 15 / 12 01 18*) es inherente al proceso; existen gestores autorizados verificados a <= 90 min para las 4 familias."
           },
-          "nota_o_intervalo": 100,
-          "estado": "cobertura_completa_cuatro_familias_gestores_autorizados_90_min",
           "pendiente": "Cobertura documental de las 4 familias de residuos de mecanizado y rectificado verificada a <= 90 minutos en registros autonómicos oficiales (100 puntos). No acredita contrato de aceptación ni caracterización analítica de las corrientes futuras."
         }
       ],
-      "criterios_pendientes": [
-        "Restricciones medioambientales"
-      ],
-      "aptitud_fisica_y_legal": {
-        "estado": "no_cerrada_por_esta_matriz",
-        "evidencia": [
-          "data/emplazamiento/identificacion-inmuebles.json"
-        ],
-        "pendiente": "Contrastar programa comun de planta y condiciones criticas, sin exigir contratos ni proyecto constructivo."
-      }
-    },
-    {
-      "espacio_id": "ESP-CYL-02",
-      "inmueble": "Ircio Actividades, 14.14",
-      "municipio": "Miranda de Ebro",
-      "referencia_catastral": "6832414WN0263S",
       "evaluaciones": [
         {
           "criterio": "Precio Suelo",
           "peso": 0.07767,
-          "evidencia": [
-            {
-              "archivo": "data/emplazamiento/precios-suelo.json",
-              "selector": "inmuebles[espacio_id=ESP-CYL-02]",
-              "fuente": {
-                "url": "https://empresas.jcyl.es/web/jcyl/binarios/81/80/ircio%20precios.pdf?blobheader=application%2Fpdf%3Bcharset%3DUTF-8&blobnocache=true",
-                "localizador": "PDF PRECIOS PARCELAS 2026-2027, tabla industrial, fila 106, parcela 14.14; superficie, precio unitario, precio, IVA y total.",
-                "tipo": "Inventario oficial ICECYL"
-              },
-              "consulta": "2026-10-16"
-            }
-          ],
-          "medida": {
-            "importe_base_publicado_eur": 186120,
-            "precio_por_m2_publicado_o_derivado_eur": 31.02,
-            "superficie_comercial_base_precio_m2": 6000,
-            "iva_porcentaje": 21,
-            "condicion_iva": "Importe base separado de IVA del 21% en fuente oficial.",
-            "bonificacion_aplicada": false
-          },
-          "nota_o_intervalo": 75,
-          "estado": "nota_academica_parcial_precio_publicado",
-          "pendiente": "Ninguno para aplicar esta rubrica al precio publico vigente; no equivale a compraventa o disponibilidad contractual."
+          "nota_o_intervalo": 100,
+          "estado": "oferta_cuatro_lotes_media_17_62_sin_iva"
         },
         {
           "criterio": "Acceso a instalaciones",
           "peso": 0.05825,
-          "evidencia": [
-            {
-              "archivo": "data/emplazamiento/infraestructuras-inmuebles.json",
-              "selector": "inmuebles[id=ESP-CYL-02].infraestructuras",
-              "consulta": "2026-10-16",
-              "fuentes": [
-                {
-                  "id": "S-IRCIO-FICHA",
-                  "detalle": {
-                    "titulo": "Polígono Industrial Ircio Actividades — ficha",
-                    "entidad": "Miranda Empresas / ICECYL",
-                    "url": "https://mirandaempresas.com/wp-content/uploads/2016/08/Pol%C3%ADgono-de-Ircio_Ficha.pdf",
-                    "localizador": "Secciones Localización y comunicaciones, Servicios, Parámetros urbanísticos y Superficies",
-                    "fecha_consulta": "2026-10-16",
-                    "fecha_documento": "2016",
-                    "limitacion": "La ficha es de todo el polígono y su tabla urbanística contiene categorías; no asignar cifras a 14.14 sin asociar correctamente la columna de densidad media."
-                  }
-                },
-                {
-                  "id": "S-IRCIO-FICHA",
-                  "detalle": {
-                    "titulo": "Polígono Industrial Ircio Actividades — ficha",
-                    "entidad": "Miranda Empresas / ICECYL",
-                    "url": "https://mirandaempresas.com/wp-content/uploads/2016/08/Pol%C3%ADgono-de-Ircio_Ficha.pdf",
-                    "localizador": "Secciones Localización y comunicaciones, Servicios, Parámetros urbanísticos y Superficies",
-                    "fecha_consulta": "2026-10-16",
-                    "fecha_documento": "2016",
-                    "limitacion": "La ficha es de todo el polígono y su tabla urbanística contiene categorías; no asignar cifras a 14.14 sin asociar correctamente la columna de densidad media."
-                  }
-                },
-                {
-                  "id": "S-IRCIO-FICHA",
-                  "detalle": {
-                    "titulo": "Polígono Industrial Ircio Actividades — ficha",
-                    "entidad": "Miranda Empresas / ICECYL",
-                    "url": "https://mirandaempresas.com/wp-content/uploads/2016/08/Pol%C3%ADgono-de-Ircio_Ficha.pdf",
-                    "localizador": "Secciones Localización y comunicaciones, Servicios, Parámetros urbanísticos y Superficies",
-                    "fecha_consulta": "2026-10-16",
-                    "fecha_documento": "2016",
-                    "limitacion": "La ficha es de todo el polígono y su tabla urbanística contiene categorías; no asignar cifras a 14.14 sin asociar correctamente la columna de densidad media."
-                  }
-                },
-                {
-                  "id": "S-IRCIO-FICHA",
-                  "detalle": {
-                    "titulo": "Polígono Industrial Ircio Actividades — ficha",
-                    "entidad": "Miranda Empresas / ICECYL",
-                    "url": "https://mirandaempresas.com/wp-content/uploads/2016/08/Pol%C3%ADgono-de-Ircio_Ficha.pdf",
-                    "localizador": "Secciones Localización y comunicaciones, Servicios, Parámetros urbanísticos y Superficies",
-                    "fecha_consulta": "2026-10-16",
-                    "fecha_documento": "2016",
-                    "limitacion": "La ficha es de todo el polígono y su tabla urbanística contiene categorías; no asignar cifras a 14.14 sin asociar correctamente la columna de densidad media."
-                  }
-                }
-              ]
-            }
-          ],
-          "medida": {
-            "servicios_publicados_para_rubrica": 4,
-            "servicios_desconocidos": 0,
-            "servicios_total_rubrica": 4,
-            "detalle": [
-              {
-                "servicio": "electricidad",
-                "oferta_publicada": "Red de baja y media tensión",
-                "estado_para_rubrica": "infraestructura_publicada",
-                "ambito": "polígono",
-                "motivo": "Oferta de infraestructura publicada a escala de parque; no acredita capacidad o acometida individual.",
-                "fuente_id": "S-IRCIO-FICHA"
-              },
-              {
-                "servicio": "agua",
-                "oferta_publicada": "Red municipal",
-                "estado_para_rubrica": "infraestructura_publicada",
-                "ambito": "polígono",
-                "motivo": "Oferta de infraestructura publicada a escala de parque; no acredita capacidad o acometida individual.",
-                "fuente_id": "S-IRCIO-FICHA"
-              },
-              {
-                "servicio": "saneamiento",
-                "oferta_publicada": "Depuradora municipal",
-                "estado_para_rubrica": "infraestructura_publicada",
-                "ambito": "polígono",
-                "motivo": "Oferta de infraestructura publicada a escala de parque; no acredita capacidad o acometida individual.",
-                "fuente_id": "S-IRCIO-FICHA"
-              },
-              {
-                "servicio": "telecomunicaciones",
-                "oferta_publicada": "Canalización para voz y datos; fibra óptica indicada",
-                "estado_para_rubrica": "infraestructura_publicada",
-                "ambito": "polígono",
-                "motivo": "Oferta de infraestructura publicada a escala de parque; no acredita capacidad o acometida individual.",
-                "fuente_id": "S-IRCIO-FICHA"
-              }
-            ]
-          },
           "nota_o_intervalo": 100,
-          "estado": "nota_preliminar_oferta_infraestructuras_publicada",
-          "pendiente": "Ninguno para la rubrica de oferta de infraestructura. Capacidad suficiente para la planta y posibles condiciones de vertido siguen siendo aptitud aparte; no se exige acometida firmada para esta nota."
+          "estado": "nota_preliminar_oferta_infraestructuras_publicada"
         },
         {
           "criterio": "Seguridad",
           "peso": 0.05825,
-          "evidencia": [
-            {
-              "archivo": "data/emplazamiento/residuos-seguridad.json",
-              "selector": "seguridad_por_inmueble[inmueble_id=ESP-CYL-02]",
-              "consulta": "2026-10-19",
-              "fuentes": [
-                {
-                  "id": "IRCIO-MATERIAL",
-                  "entidad": "Ayuntamiento de Miranda de Ebro",
-                  "titulo": "Suministro de material eléctrico destinado a la iluminación parcial del polígono industrial de Ircio",
-                  "url": "https://www.mirandadeebro.es/documentacion/suministro-de-material-electrico-destinado-a-la-iluminacioon-parcial-del-poligono-industrial-de-ircio/",
-                  "localizador": "Ficha contractual; decreto de adjudicación de 26 de diciembre de 2018",
-                  "alcance": "Adjudicación de suministro de material; no prueba por sí sola instalación o puesta en servicio.",
-                  "fecha_documento": "2018-12-26",
-                  "fecha_consulta": "2026-10-19"
-                },
-                {
-                  "id": "IRCIO-CAMARAS-URBANAS",
-                  "entidad": "Ayuntamiento de Miranda de Ebro",
-                  "titulo": "El Ayuntamiento de Miranda contrata la instalación de cámaras para el tráfico en cuatro puntos de la ciudad",
-                  "url": "https://www.mirandadeebro.es/el-ayuntamiento-de-miranda-contrata-la-instalacion-de-camaras-para-el-trafico-en-cuatro-puntos-de-la-ciudad/",
-                  "localizador": "Relación de cuatro emplazamientos urbanos",
-                  "alcance": "Ninguna de las cuatro ubicaciones se identifica como acceso al polígono de Ircio; no se atribuyen cámaras al parque.",
-                  "fecha_documento": "2024-01-11",
-                  "fecha_consulta": "2026-10-19"
-                }
-              ]
-            }
-          ],
-          "medida": {
-            "medidas_acreditadas": 0,
-            "medidas_publicadas": [],
-            "medidas_desconocidas": [
-              "iluminacion_viales",
-              "control_acceso",
-              "videovigilancia",
-              "vigilancia_presencial"
-            ],
-            "medidas_ausentes_comprobadas": []
-          },
           "nota_o_intervalo": [
             0,
             100
           ],
-          "estado": "intervalo_seguridad_respaldo_primario_parcial",
-          "pendiente": "La adjudicación de material y la licitación de cable de 2023 no demuestran instalación. Las cámaras municipales localizadas corresponden a otros puntos urbanos. Se conserva intervalo para cada medida desconocida conforme a la rúbrica; no se acredita ausencia."
+          "estado": "intervalo_seguridad_respaldo_primario_parcial"
         },
         {
           "criterio": "Meteorología",
           "peso": 0.01942,
-          "evidencia": [
-            {
-              "archivo": "results/emplazamiento/indicadores-emplazamiento.json",
-              "selector": "meteorologia.parcelas[espacio_id=ESP-CYL-02]",
-              "fuente": "https://open-meteo.com/en/docs/historical-weather-api",
-              "modelo": "ERA5",
-              "periodo": [
-                "1991-01-01",
-                "2020-12-31"
-              ]
-            }
-          ],
-          "medida": {
-            "dias_union_por_ano": 22.1,
-            "dias_union_periodo": 663,
-            "dias_periodo": 10958,
-            "dias_evento_desconocido": 0,
-            "punto_solicitado_lat_lon": [
-              42.659222381504,
-              -2.91660735892805
-            ],
-            "punto_rejilla_lat_lon": [
-              42.75,
-              -3
-            ],
-            "resolucion_grados": 0.25
-          },
-          "nota_o_intervalo": 50,
-          "estado": "nota_academica_proxy_reanalisis_completo",
-          "pendiente": "Ninguno para esta rubrica de exposicion en rejilla. No representa estacion en parcela, dias de parada, inundabilidad o fiabilidad de acceso."
+          "nota_o_intervalo": 25,
+          "estado": "nota_academica_proxy_reanalisis_completo"
         },
         {
           "criterio": "Integración Logística",
           "peso": 0.08738,
-          "evidencia": [
-            {
-              "archivo": "results/emplazamiento/indicadores-emplazamiento.json",
-              "selector": "logistica.parcelas[espacio_id=ESP-CYL-02]",
-              "perfil": "driving",
-              "huellas": {
-                "data/emplazamiento/identificacion-inmuebles.json": "30941141fd7d262bfd1e42b2ee85c54e0484598df8d885d03b4804e1740bbf77",
-                "data/emplazamiento/red-logistica.json": "f565c594c67a3f455fd168edb965479b96b257458543f37c7484a103763db277",
-                "data/emplazamiento/clima-era5-1991-2020.json.gz": "7e0f5a921da4ca1ac8d951d207718b1f132e1c8a57cbb320defcf7c79022eb72",
-                "scripts/calcular_indicadores_emplazamiento.py": "38eefb1eb9abce18c0492055d7b06dcac786a655f0b4da342252226f088c12e6"
-              }
-            }
-          ],
-          "medida": {
-            "unidad": "km por arco",
-            "orden_arcos": [
-              "Ourense a parcela",
-              "Aretxabaleta a parcela",
-              "Parcela a destino"
-            ],
-            "punto_parcela_ajustado": {
-              "id": "ESP-CYL-02",
-              "tipo": "punto_referencia_registro_inmueble",
-              "posicion_solicitada_lon_lat": [
-                -2.91660735892805,
-                42.659222381504
-              ],
-              "posicion_ajustada_lon_lat": [
-                -2.916109,
-                42.65896
-              ],
-              "desplazamiento_a_red_m": 50.1339699
-            },
-            "escenarios": [
-              {
-                "escenario": "BASE",
-                "destino": "DST-ES",
-                "arcos_km": [
-                  540.3688000000001,
-                  66.2759,
-                  215.71679999999998
-                ],
-                "notas_por_arco": [
-                  25,
-                  100,
-                  50
-                ],
-                "nota_referencia": 56.25,
-                "sensibilidad_peso_destino": [
-                  {
-                    "peso_destino": 0.25,
-                    "peso_cada_origen": 0.375,
-                    "nota": 59.375
-                  },
-                  {
-                    "peso_destino": 0.5,
-                    "peso_cada_origen": 0.25,
-                    "nota": 56.25
-                  },
-                  {
-                    "peso_destino": 0.75,
-                    "peso_cada_origen": 0.125,
-                    "nota": 53.125
-                  }
-                ],
-                "intervalo_notas_pesos_explorados": [
-                  53.125,
-                  59.375
-                ],
-                "rango_notas_tres_arcos": [
-                  25,
-                  100
-                ],
-                "dominado_en_los_tres_arcos_por": []
-              },
-              {
-                "escenario": "DESTINO_EUROPEO",
-                "destino": "DST-EU",
-                "arcos_km": [
-                  540.3688000000001,
-                  66.2759,
-                  1927.5565
-                ],
-                "notas_por_arco": [
-                  25,
-                  100,
-                  0
-                ],
-                "nota_referencia": 31.25,
-                "sensibilidad_peso_destino": [
-                  {
-                    "peso_destino": 0.25,
-                    "peso_cada_origen": 0.375,
-                    "nota": 46.875
-                  },
-                  {
-                    "peso_destino": 0.5,
-                    "peso_cada_origen": 0.25,
-                    "nota": 31.25
-                  },
-                  {
-                    "peso_destino": 0.75,
-                    "peso_cada_origen": 0.125,
-                    "nota": 15.625
-                  }
-                ],
-                "intervalo_notas_pesos_explorados": [
-                  15.625,
-                  46.875
-                ],
-                "rango_notas_tres_arcos": [
-                  0,
-                  100
-                ],
-                "dominado_en_los_tres_arcos_por": []
-              }
-            ],
-            "pesos_referencia_origen_origen_destino": [
-              0.25,
-              0.25,
-              0.5
-            ],
-            "condicion": "Indice analitico propuesto por piezas buenas equivalentes de dos familias de igual volumen, no frecuencias o transporte real; entradas de preformas y perdidas reales no dimensionadas. Aplicacion de notas por arco, sin doble transformacion de la media."
-          },
-          "nota_referencia": 56.25,
-          "nota_o_intervalo": [
-            53.125,
-            59.375
-          ],
-          "estado": "nota_referencia_y_sensibilidad_analitica_parcial",
-          "pendiente": "Ninguno para aplicar esta convencion a la matriz vial. Interpretacion limitada a perfil driving sin trafico ni restricciones de pesados; no acredita plazo de camion, coste, rutas legales de pesados ni estabilidad global."
+          "nota_o_intervalo": 75,
+          "estado": "nota_BASE_puntual_sensibilidad_separada"
         },
         {
           "criterio": "Acceso a distribuidores",
           "peso": 0.08738,
-          "evidencia": [
-            {
-              "entidad": "Vallcal",
-              "fuente": "https://www.vallcal.com/",
-              "id_ruta": "ECO-VALLCAL",
-              "tipo_posicion": "referencia_geocodificada_building",
-              "maximo_ida_vuelta_estimado_min": 68.80666666666666,
-              "archivo_entidad": "data/emplazamiento/ecosistema-industrial.json",
-              "archivo_rutas": "results/emplazamiento/indicadores-emplazamiento.json",
-              "selector_rutas": "logistica.accesibilidad_ecosistema[espacio_id=ESP-CYL-02].entidades[nodo_entidad=ECO-VALLCAL]"
-            }
-          ],
-          "medida": {
-            "categorias_con_oferta_publicada": 4,
-            "categorias_total_rubrica": 5,
-            "categorias_identificadas": {
-              "corte_utillajes": "Herramientas y utillajes publicados (Vallcal)",
-              "repuestos_maquinaria": "Mantenimiento y reparacion de maquinas publicados (Vallcal)",
-              "fluidos_consumibles": "Abrasivos y consumibles publicados (Vallcal)",
-              "metrologia_herramientas_especializadas": "Metrologia publicada (Vallcal)"
-            },
-            "criterio_ambito": "Maximo de ida y vuelta driving <=90 minutos, no tiempo de camion ni servicio urgente comprometido.",
-            "censo_completo": false
-          },
           "nota_o_intervalo": [
             80,
             100
           ],
-          "estado": "cobertura_publicada_preliminar_con_censo_abierto",
-          "pendiente": "Categoria de materias primas pendiente de prospeccion geocodificada en el rango de 90 min, no ausente. No exige contrato ni stock."
+          "estado": "cobertura_publicada_preliminar_con_censo_abierto"
         },
         {
           "criterio": "Competencia",
           "peso": 0.06796,
-          "evidencia": [
-            {
-              "entidad": "Mecabur, S.L.",
-              "fuente": "https://www.mecabur.es/",
-              "id_ruta": "ECO-MECABUR",
-              "tipo_posicion": "referencia_geocodificada_vial",
-              "maximo_ida_vuelta_estimado_min": 69.5,
-              "archivo_entidad": "data/emplazamiento/ecosistema-industrial.json",
-              "archivo_rutas": "results/emplazamiento/indicadores-emplazamiento.json",
-              "selector_rutas": "logistica.accesibilidad_ecosistema[espacio_id=ESP-CYL-02].entidades[nodo_entidad=ECO-MECABUR]"
-            },
-            {
-              "entidad": "Industrial Alavesa de Tratamientos Térmicos (IATT - Grupo Riza)",
-              "fuente": "https://www.gruporiza.com/",
-              "id_ruta": "ECO-IATT",
-              "tipo_posicion": "referencia_geocodificada_place",
-              "maximo_ida_vuelta_estimado_min": 29.69,
-              "archivo_entidad": "data/emplazamiento/ecosistema-industrial.json",
-              "archivo_rutas": "results/emplazamiento/indicadores-emplazamiento.json",
-              "selector_rutas": "logistica.accesibilidad_ecosistema[espacio_id=ESP-CYL-02].entidades[nodo_entidad=ECO-IATT]"
-            },
-            {
-              "entidad": "ITCL Centro Tecnológico",
-              "fuente": "https://itcl.es/",
-              "id_ruta": "ECO-ITCL",
-              "tipo_posicion": "referencia_geocodificada_building",
-              "maximo_ida_vuelta_estimado_min": 70.68833333333333,
-              "archivo_entidad": "data/emplazamiento/ecosistema-industrial.json",
-              "archivo_rutas": "results/emplazamiento/indicadores-emplazamiento.json",
-              "selector_rutas": "logistica.accesibilidad_ecosistema[espacio_id=ESP-CYL-02].entidades[nodo_entidad=ECO-ITCL]"
-            }
-          ],
-          "medida": {
-            "familias_afines_publicadas": 3,
-            "familias_total_rubrica": 4,
-            "familias_identificadas": {
-              "mecanizado_precision": "Mecanizado CNC de precision en tornos y centros de 5 ejes (Mecabur, Burgos)",
-              "tratamientos": "Tratamientos termicos industriales (IATT - Grupo Riza, Vitoria-Gasteiz)",
-              "metrologia_ensayo": "Ensayos industriales, calibracion y control de calidad (ITCL Centro Tecnologico, Burgos)"
-            },
-            "ambito": "Maximo ida/vuelta driving <=90 minutos.",
-            "censo_completo": false
-          },
-          "nota_o_intervalo": [
-            75,
-            100
-          ],
-          "estado": "cobertura_de_capacidades_publicadas_preliminar",
-          "pendiente": "Tres familias acreditadas a <=90 min (Burgos y Vitoria-Gasteiz); familia de rectificado/acabado pendiente de contraste en el radio de 90 min sin equivaler a ausencia."
+          "nota_o_intervalo": 100,
+          "estado": "cobertura_de_capacidades_publicadas_preliminar"
         },
         {
           "criterio": "Demanda local",
           "peso": 0.09709,
-          "evidencia": [
-            {
-              "archivo": "data/emplazamiento/ecosistema-industrial.json",
-              "selector": "criterio_censo_demanda_local_b1_1.resultado_por_inmueble.ESP-CYL-02"
-            }
-          ],
-          "medida": {
-            "plantas_motores_identificadas": 0,
-            "entidades_puntuables": [],
-            "plantas_vehiculos_no_puntuables_documentadas": [
-              "Mercedes-Benz España, Planta de Vitoria (fabricacion de vehiculos comerciales)"
-            ],
-            "censo_completo": true,
-            "ambito": "Maximo ida/vuelta driving <=90 minutos usando la precision geografica publicada.",
-            "criterio_profesional_cadena_suministro": "Opción B1.1 adoptada: cierre del censo de plantas de fabricación y ensamblaje de motores (engine/powertrain plants) en <= 90 minutos mediante registros corporativos e industriales públicos verificados (0 plantas de motores = 0 puntos)."
-          },
-          "nota_o_intervalo": 0,
-          "estado": "nota_censo_cerrado_plantas_motores_b1_1",
-          "pendiente": "Cerrada en 0 puntos por decisión operativa (Opción B1.1: ninguna planta de fabricación de motores térmicos/híbridos en <= 90 min; Mercedes-Benz Vitoria ensambla vehículo final y recibe motores de plantas de tren motriz del grupo)."
-        },
-        {
-          "criterio": "Coste de mano de obra",
-          "peso": 0.06796,
-          "evidencia": [
-            {
-              "archivo": "data/emplazamiento/coste-laboral.json",
-              "selector": "provincias[provincia=Burgos]",
-              "fuentes": [
-                {
-                  "url": "https://www.asprometal.es/convenios_colectivos/9/587-Tabla2026Burgoscorregida.pdf",
-                  "naturaleza": "Reproduccion del BOP de Burgos numero 33, de 18-02-2026, alojada en Asprometal; no se infiere de su alojamiento condicion de firmante. Resolucion y correccion de tablas salariales 2026.",
-                  "localizador": "Paginas PDF 3-4, impresas 13-14: tabla Industria siderometalurgica, ano 2026; grupos 5 y 6, columnas salario, plus y ANUAL TOTAL. Importes comprobados por lectura visual de la tabla, no por OCR."
-                }
-              ],
-              "consulta": "2026-10-16"
-            }
-          ],
-          "medida": {
-            "provincia": "Burgos",
-            "categoria_benchmark": "Grupo 5 operarios — Oficial de 1.ª de oficio",
-            "anual_publicado_eur": 28691.55,
-            "ano": 2026,
-            "composicion_tabla": "Se conservan columnas salario, plus y ANUAL TOTAL. El anual total es el publicado: no volver a sumarle las columnas salario o plus ni reconstruir dias o pagas no contrastados. No acredita cargas empresariales ni complementos adicionales aplicables.",
-            "condicion": "Rotulo Oficial Primera de oficio/taller como benchmark convencional, sin asignacion legal CNC. Ex-categoria y transporte de aplicacion condicionada no se suman. No representa salario final debido ni coste empresarial."
-          },
-          "nota_o_intervalo": 50,
-          "estado": "nota_academica_benchmark_anual_tabla_publicada",
-          "pendiente": "Equivalencia funcional, complementos efectivos y cargas empresariales no completados ni considerados cero; la nota compara solo el benchmark declarado. Mantener la naturaleza y limitaciones de la reproduccion editorial."
+          "nota_o_intervalo": 25,
+          "estado": "nota_censo_cerrado_plantas_motores_b1_1"
         },
         {
           "criterio": "Acceso a mano de obra cualificada",
           "peso": 0.07767,
-          "evidencia": [
-            {
-              "archivo": "data/emplazamiento/empleo-formacion-ayudas.json",
-              "selector": "formacion_pertinente[nodo_ruta=FOR-MIR], formacion_pertinente[nodo_ruta=FOR-MIR-RIOEBRO] y empleo_industrial.espacios[espacio_id=ESP-CYL-02]",
-              "fuentes": [
-                {
-                  "url": "https://www.educa.jcyl.es/fp/es/oferta-modalidad-presencial/titulos-grado-medio/mecanizado",
-                  "localizador": "Ficha Técnico en Mecanizado; Miranda de Ebro – Instituto Técnico Industrial de Miranda."
-                },
-                {
-                  "url": "https://cifprioebro.centros.educa.jcyl.es/sitio/index.cgi?wid_seccion=8&wid_item=55",
-                  "localizador": "CIFP Río Ebro (Miranda de Ebro): Grado Superior en Automatización y Robótica Industrial (ELE303)."
-                },
-                {
-                  "url": "https://www.seg-social.es/descargas/STAT/MUNCNAE0926.xlsx",
-                  "localizador": "Afiliados Seguridad Social Septiembre 2026: Miranda de Ebro (09219) con [2.244, 2.295] afiliados en industria manufacturera y [2.304, 2.388] en industria total (>=1.000)."
-                }
-              ]
-            },
-            {
-              "archivo": "results/emplazamiento/indicadores-emplazamiento.json",
-              "selector": "logistica.accesibilidad_formacion[espacio_id=ESP-CYL-02]"
-            }
-          ],
-          "medida": {
-            "ofertas_diferenciadas_pertinentes_acreditadas": 2,
-            "familias_puntuables_identificadas": [
-              "mecanizado",
-              "automatizacion"
-            ],
-            "centros": [
-              "Instituto Técnico Industrial de Miranda (Mecanizado, 12,85 min)",
-              "CIFP Río Ebro (Automatización y Robótica Industrial, 12,40 min)"
-            ],
-            "tiempo_maximo_ida_vuelta_min": 12.85,
-            "afiliados_industria_municipio_intervalo": [
-              2244,
-              2295
-            ],
-            "contribucion_base_laboral_intervalo": [
-              50,
-              50
-            ],
-            "contribucion_formacion_intervalo": [
-              50,
-              50
-            ],
-            "criterio_cuenca_laboral": "Opción 5A: evaluación del empleo industrial (MUNCNAE0926.xlsx) en la misma cuenca de desplazamiento (labor shed / commuting zone <= 60 min por carretera, metodología FUAs/LMAs Eurostat e INE) que la oferta formativa, superando los 1.000 afiliados industriales en las seis alternativas (50 + 50 = 100 puntos)."
-          },
           "nota_o_intervalo": 100,
-          "estado": "dos_familias_formativas_y_empleo_industrial_cuenca_60_min_acreditados",
-          "pendiente": "Cerrada en 100 puntos bajo el criterio estándar de cuenca laboral a <= 60 minutos (Opción 5A). No equivale a disponibilidad inmediata de personas para contratar."
+          "estado": "dos_familias_formativas_y_empleo_industrial_cuenca_60_min_acreditados"
         },
         {
           "criterio": "Acceso a subvenciones",
           "peso": 0.07767,
-          "evidencia": [
-            {
-              "archivo": "data/emplazamiento/empleo-formacion-ayudas.json",
-              "selector": "ayudas.marco_publico_subvenciones_b2_1.evaluacion_por_inmueble.ESP-CYL-02"
-            }
-          ],
-          "medida": {
-            "zona_mapa_ayudas_regionales_2022_2027": "Zona 'c' no predeterminada + Convenio Transición Justa Garoña (RD 613/2022: 15% GE / 25% ME / 35% PE)",
-            "familias_cubiertas": [
-              "equipamiento_productivo (Incentivos Regionales RD 613/2022 + Ayudas Transición Justa Garoña + Inversión ICECYL)",
-              "id_cooperacion (Proyectos de I+D OCS ICECYL + CDTI)",
-              "eficiencia_procesos (Programa Eficiencia Energética Industrial RD 263/2019 IDAE/EREN)",
-              "formacion_empleo (Subvenciones ECYL de fomento de empleo estable y formación industrial)"
-            ],
-            "familias_con_acceso_compatible_en_principio_acreditado": 4,
-            "familias_sin_evidencia_suficiente": 0
-          },
           "nota_o_intervalo": 100,
-          "estado": "nota_marco_publico_subvenciones_mapa_regional_b2_1",
-          "pendiente": "Cerrada en 100 puntos por decisión operativa (Opción B2.1: marco público de programas de subvención a fondo perdido en las 4 familias de la rúbrica e inclusión de Burgos/Miranda en Zona de Promoción Económica 'c' del RD 613/2022). No equivale a concesión firme."
+          "estado": "nota_marco_publico_subvenciones_mapa_regional_b2_1"
         },
         {
           "criterio": "Carga impositiva",
           "peso": 0.09709,
-          "evidencia": [
-            {
-              "archivo": "data/emplazamiento/carga-impositiva-municipios.json",
-              "selector": "municipios[inmueble_id=ESP-CYL-02]"
-            }
-          ],
-          "medida": {
-            "base_ibi_convencional_eur": 1000000,
-            "cuota_iae_tarifa_convencional_eur": 1000,
-            "tipo_ibi_estudiado_porcentaje": [
-              0.55,
-              1.1
-            ],
-            "ponderacion_iae_intervalo": [
-              1.29,
-              1.35
-            ],
-            "situacion_iae_intervalo": [
-              2.19,
-              2.19
-            ],
-            "formula_no_exento": "base_ibi * tipo_ibi /100 + cuota_tarifa_iae * ponderacion * situacion",
-            "ibi_benchmark_intervalo_eur": [
-              5500,
-              11000
-            ],
-            "iae_municipal_no_exento_intervalo_eur": [
-              2825.1,
-              2956.5
-            ],
-            "total_escenario_exento_iae_eur": [
-              5500,
-              11000
-            ],
-            "total_escenario_no_exento_iae_eur": [
-              8325.1,
-              13956.5
-            ],
-            "intervalo_referencia_municipal_eur": [
-              8325.1,
-              13956.5
-            ],
-            "condiciones_pendientes_impiden_cerrar_intervalo_de_nota": false,
-            "recargo_provincial_incluido": false,
-            "recargo_provincial_importe_eur": null,
-            "limite": "Indice municipal convencional IBI+IAE sin bonificaciones, no factura fiscal ni carga tributaria completa de la planta.",
-            "regimen_iae_caso_base": "Régimen ordinario de funcionamiento estable (gravado con IAE según arts. 86 y 87 TRLRHL, con categoría fiscal 2.ª = 2,19 para el Polígono de Ircio).",
-            "intervalo_regimen_ordinario_no_exento_eur": [
-              8325.1,
-              13956.5
-            ],
-            "sensibilidad_exento_inicio_actividad_eur": [
-              5500,
-              11000
-            ]
-          },
-          "nota_o_intervalo": [
-            0,
-            50
-          ],
-          "estado": "intervalo_benchmark_municipal_regimen_ordinario_con_callejero_ircio_b4_1",
-          "pendiente": "Categoría de calle de Ircio cerrada en 2.ª (coeficiente 2,19) según Anexo Callejero del IAE de Miranda de Ebro (Opción B4.1a). Se conserva [0, 50] puntos según si el inmueble entra en el cupo del 10% de mayor valor catastral sujeto al tipo diferenciado industrial IBI de 1,10% (13.825–13.956 EUR/año -> 0 puntos) o tributa al tipo general de 0,55% (8.325–8.456 EUR/año -> 50 puntos)."
+          "nota_o_intervalo": 75,
+          "estado": "nota_benchmark_municipal_regimen_ordinario_vigencia_indefinida_art17_4"
         },
         {
           "criterio": "Coste de acceso de agua",
           "peso": 0.05825,
-          "evidencia": [
-            {
-              "archivo": "data/emplazamiento/coste-agua.json",
-              "selector": "inmuebles[inmueble_id=ESP-CYL-02]",
-              "fuentes": [
-                {
-                  "url": "https://www.mirandadeebro.es/documentacion/fiscales-ordenanza-tasa-suministro-municipal-de-agua/",
-                  "localizador": "Página municipal oficial que publica/enlaza la Ordenanza Fiscal reguladora de la tasa por suministro municipal de agua.",
-                  "fecha_consulta": "2026-10-16",
-                  "ámbito": "Ayuntamiento de Miranda de Ebro."
-                },
-                {
-                  "url": "https://mirandadeebro.es/wp-content/uploads/FMS/B3/A8/AGUA%202022.pdf",
-                  "localizador": "Ordenanza, art. 4 (tarifas), arts. 5 y 8; última modificación aprobada 22-10-2021 y aplicación desde 01-01-2022 mientras no se modifique o derogue. El documento indica que las tarifas no incluyen IVA.",
-                  "fecha_consulta": "2026-10-16",
-                  "ámbito": "Suministro municipal; no identifica expresamente la red del polígono Ircio."
-                }
-              ]
-            },
-            {
-              "archivo": "data/emplazamiento/infraestructuras-inmuebles.json",
-              "selector": "inmuebles[id=ESP-CYL-02].infraestructuras.agua"
-            }
-          ],
-          "medida": {
-            "consumo_convencional_anual_m3": 10000,
-            "contador_referencia_mm": 25,
-            "calculo": {
-              "tipo": "cotas_conservadoras_no_factura_exacta",
-              "consumo_anual_m3": 10000,
-              "periodos_anuales": 4,
-              "intervalo_coste_anual_eur_sin_iva": [
-                20855,
-                22554.12
-              ],
-              "intervalo_equivalente_eur_m3": [
-                2.0855,
-                2.2554119999999998
-              ],
-              "cota_inferior": "Al menos10000-4*75=9700m3 por encima del bloque75m3/trimestre;9700*2.15=20855EUR, omitiendo deliberadamente los conceptos adicionales no negativos.",
-              "cota_superior": "10000*2.15 +4*(10.17 +20*10.74 +35*1.08 +0.76). Sobrecuenta deliberadamente los bloques bajos sobre todo el consumo ya tasado al precio alto; cubre10.74EUR por bloque o por m3 sin elegir unidad.",
-              "nota_rubrica_robusta": 50,
-              "limite": "Robusta frente a esas dos lecturas tarifarias bajo ordenanza publicada con continuidad; no prueba factura exacta ni que no exista modificacion posterior. No incluye saneamiento ni acceso inicial."
-            },
-            "estado_tarifa": "nota_proxy_50_robusta_frente_a_dos_lecturas_del_tramo_ambiguo",
-            "saneamiento_incluido": false,
-            "acceso_inicial_incluido": false
-          },
-          "nota_o_intervalo": 50,
-          "estado": "nota_proxy_50_robusta_frente_a_dos_lecturas_del_tramo_ambiguo",
-          "pendiente": "Proxy preliminar del suministro municipal, no factura exacta: no cerrar unidad ambigua del tramo ni capacidad con esta nota; vigencia y servicio efectivo por contrastar."
+          "nota_o_intervalo": 100,
+          "estado": "nota_proxy_100_tarifa_industrial_municipal_poligono_b3_1"
+        },
+        {
+          "criterio": "Coste de mano de obra",
+          "peso": 0.06796,
+          "nota_o_intervalo": 75,
+          "estado": "nota_academica_benchmark_anual_tabla_publicada"
         },
         {
           "criterio": "Gestión de residuos",
           "peso": 0.04854,
-          "evidencia": [
-            {
-              "archivo": "data/emplazamiento/residuos-seguridad.json",
-              "selector": "gestion_residuos_por_inmueble[inmueble_id=ESP-CYL-02]",
-              "consulta": "2026-10-16"
-            },
-            {
-              "archivo": "results/emplazamiento/indicadores-emplazamiento.json",
-              "selector": "logistica.accesibilidad_residuos[espacio_id=ESP-CYL-02]"
-            }
-          ],
-          "medida": {
-            "familias_confirmadas": [
-              "virutas/recortes (LER 12 01 01, 12 01 03 en GPA Burgos a 70,73 min)",
-              "fluidos/emulsiones (LER 12 01 09* en GPA Burgos a 70,73 min)",
-              "absorbentes/envases (LER 15 01 10*, 15 02 02* en GPA Burgos a 70,73 min)"
-            ],
-            "familias_pendientes": [
-              "tratamiento/depuración (condicional: LER 12 01 14* autorizado en GPA Burgos, sujeto a clasificación/generación de la corriente)"
-            ],
-            "cobertura_minima_documentada": 4,
-            "cobertura_maxima_posible": 4,
-            "gestores_verificados_90_min": [
-              {
-                "nodo_entidad": "RES-GPA",
-                "tipo_posicion": "referencia_geocodificada_building",
-                "ida_estimada_min": 70.735,
-                "vuelta_estimada_min": 69.06333333333333,
-                "maximo_ida_vuelta_estimado_min": 70.735,
-                "ambito_90_min_en_ambas_direcciones": true,
-                "ambito_60_min_en_ambas_direcciones": false
-              }
-            ],
-            "criterio_lodos_rectificado": "Conforme a las guías técnicas de MITECO, BREF de Transformación de Metales e IHOBE, la generación de finos y lodos de filtración de rectificado y mecanizado (LER 12 01 14* / 12 01 15 / 12 01 18*) es inherente al proceso; existen gestores autorizados verificados a <= 90 min para las 4 familias."
-          },
           "nota_o_intervalo": 100,
-          "estado": "cobertura_completa_cuatro_familias_gestores_autorizados_90_min",
-          "pendiente": "Cobertura documental de las 4 familias de residuos de mecanizado y rectificado verificada a <= 90 minutos en registros autonómicos oficiales (100 puntos). No acredita contrato de aceptación ni caracterización analítica de las corrientes futuras."
+          "estado": "cobertura_completa_cuatro_familias_gestores_autorizados_90_min"
+        },
+        {
+          "criterio": "Restricciones medioambientales",
+          "peso": 0.01942,
+          "nota_o_intervalo": [
+            0,
+            100
+          ],
+          "estado": "condiciones_ambientales_locales_pendientes"
         }
       ],
-      "criterios_pendientes": [
-        "Restricciones medioambientales"
-      ],
-      "aptitud_fisica_y_legal": {
-        "estado": "no_cerrada_por_esta_matriz",
-        "evidencia": [
-          "data/emplazamiento/identificacion-inmuebles.json"
-        ],
-        "pendiente": "Contrastar programa comun de planta y condiciones criticas, sin exigir contratos ni proyecto constructivo."
-      }
+      "configuracion_id": "M2-09-12",
+      "alcance_notas_contexto": "Se conservan notas territoriales con punto de referencia M2-12, no rutas a los nuevos accesos. El precio se recalcula para cuatro lotes; redes publicadas no acreditan capacidad de las parcelas añadidas."
     },
     {
       "espacio_id": "ESP-ARA-01",
       "inmueble": "PLATEA, LI-1.7",
       "municipio": "Teruel",
       "referencia_catastral": null,
-      "evaluaciones": [
+      "criterios_pendientes": [
+        "Restricciones medioambientales"
+      ],
+      "aptitud_fisica_y_legal": {
+        "estado": "inconcluso",
+        "requisitos": {
+          "A-01": {
+            "estado": "inconcluso",
+            "evidencia": [
+              "data/emplazamiento/identificacion-inmuebles.json",
+              "data/emplazamiento/infraestructuras-inmuebles.json"
+            ],
+            "pendiente": "Compatibilidad de las operaciones con el uso publicado y afecciones excluyentes."
+          },
+          "A-02": {
+            "estado": "inconcluso",
+            "evidencia": [
+              "data/emplazamiento/identificacion-inmuebles.json",
+              "data/emplazamiento/infraestructuras-inmuebles.json",
+              "results/emplazamiento/encajes-finalistas.json"
+            ],
+            "pendiente": "Contraste funcional de reservas, aplicabilidad de parámetros y dotaciones. Encaje conceptual dibujado; no es distribución definitiva."
+          },
+          "A-03": {
+            "estado": "inconcluso",
+            "evidencia": [
+              "data/emplazamiento/identificacion-inmuebles.json",
+              "data/emplazamiento/infraestructuras-inmuebles.json"
+            ],
+            "pendiente": "Necesidad preliminar de potencia frente a red publicada."
+          },
+          "A-04": {
+            "estado": "inconcluso",
+            "evidencia": [
+              "data/emplazamiento/identificacion-inmuebles.json",
+              "data/emplazamiento/infraestructuras-inmuebles.json"
+            ],
+            "pendiente": "Necesidad preliminar de agua y atribución al lote frente a red publicada."
+          },
+          "A-05": {
+            "estado": "inconcluso",
+            "evidencia": [
+              "data/emplazamiento/identificacion-inmuebles.json",
+              "data/emplazamiento/infraestructuras-inmuebles.json"
+            ],
+            "pendiente": "Compatibilidad de corrientes preliminares con gestores y red de efluentes."
+          },
+          "A-06": {
+            "estado": "inconcluso",
+            "evidencia": [
+              "data/emplazamiento/identificacion-inmuebles.json",
+              "data/emplazamiento/infraestructuras-inmuebles.json",
+              "results/emplazamiento/encajes-finalistas.json"
+            ],
+            "pendiente": "Esquema de patio y acceso propuesto; barridos de vehículos, atraque, desacople, simultaneidad e itinerario exterior sin contrastar."
+          },
+          "A-07": {
+            "estado": "inconcluso",
+            "evidencia": [
+              "data/emplazamiento/identificacion-inmuebles.json",
+              "data/emplazamiento/infraestructuras-inmuebles.json"
+            ],
+            "pendiente": "Afecciones territoriales y condiciones de seguridad de implantación."
+          }
+        }
+      },
+      "evidencia_criterios": [
         {
           "criterio": "Precio Suelo",
           "peso": 0.07767,
           "evidencia": [
             {
               "archivo": "data/emplazamiento/precios-suelo.json",
-              "selector": "inmuebles[espacio_id=ESP-ARA-01]",
-              "fuente": {
-                "url": "https://www.platealogistica.com/wp-content/plugins/mapas-parcelas/pdf/Web_PLATEA_LI-1.7.pdf",
-                "localizador": "Ficha LI-1.7, bloque Información: superficie comercial de 35.200,36 m²; no aparece precio.",
-                "tipo": "Ficha oficial del gestor"
-              },
-              "consulta": "2026-10-16"
+              "selector": "inmuebles[espacio_id=ESP-ARA-01]"
             }
-          ],
-          "medida": {
-            "importe_base_publicado_eur": null,
-            "precio_por_m2_publicado_o_derivado_eur": null,
-            "superficie_comercial_base_precio_m2": null,
-            "iva_porcentaje": null,
-            "condicion_iva": "Sin precio publicado; tratamiento de IVA ND.",
-            "bonificacion_aplicada": false,
-            "precio_medio_poligono_iaf_adoptado_eur_m2": 39
-          },
-          "nota_o_intervalo": 75,
-          "estado": "nota_academica_proxy_oficial_poligono_iaf",
-          "pendiente": "Cerrada en 75 puntos por decisión operativa (Opción 3A) adoptando el precio medio oficial del polígono PLATEA publicado en el Censo de Suelo Industrial del IAF (39,00 EUR/m², id=145) como proxy en fase de cribado preliminar."
+          ]
         },
         {
           "criterio": "Acceso a instalaciones",
@@ -1647,11 +1026,6 @@
               }
             ]
           },
-          "nota_o_intervalo": [
-            75,
-            100
-          ],
-          "estado": "intervalo_preliminar_con_servicios_desconocidos",
           "pendiente": "Completar evidencia publica de los servicios desconocidos; ausencia de lectura no prueba ausencia de red. La falta de contrato o acometida firme no bloquea esta rubrica."
         },
         {
@@ -1718,11 +1092,6 @@
             ],
             "medidas_ausentes_comprobadas": []
           },
-          "nota_o_intervalo": [
-            25,
-            100
-          ],
-          "estado": "intervalo_seguridad_respaldo_primario_parcial",
           "pendiente": "El alumbrado de la plataforma está en servicio y su renovación se da por finalizada el 19 de enero de 2024. Las cámaras municipales siguen siendo contratación prevista. El aviso de corte de cable y el vallado de la terminal no son las otras tres medidas. Se conserva [25,100]."
         },
         {
@@ -1755,8 +1124,6 @@
             ],
             "resolucion_grados": 0.25
           },
-          "nota_o_intervalo": 25,
-          "estado": "nota_academica_proxy_reanalisis_completo",
           "pendiente": "Ninguno para esta rubrica de exposicion en rejilla. No representa estacion en parcela, dias de parada, inundabilidad o fiabilidad de acceso."
         },
         {
@@ -1837,7 +1204,6 @@
                 ],
                 "dominado_en_los_tres_arcos_por": [
                   "ESP-CYL-01",
-                  "ESP-CYL-02",
                   "ESP-ARA-03"
                 ]
               },
@@ -1881,7 +1247,6 @@
                   25
                 ],
                 "dominado_en_los_tres_arcos_por": [
-                  "ESP-CYL-02",
                   "ESP-ARA-03"
                 ]
               }
@@ -1894,11 +1259,6 @@
             "condicion": "Indice analitico propuesto por piezas buenas equivalentes de dos familias de igual volumen, no frecuencias o transporte real; entradas de preformas y perdidas reales no dimensionadas. Aplicacion de notas por arco, sin doble transformacion de la media."
           },
           "nota_referencia": 18.75,
-          "nota_o_intervalo": [
-            15.625,
-            21.875
-          ],
-          "estado": "nota_referencia_y_sensibilidad_analitica_parcial",
           "pendiente": "Ninguno para aplicar esta convencion a la matriz vial. Interpretacion limitada a perfil driving sin trafico ni restricciones de pesados; no acredita plazo de camion, coste, rutas legales de pesados ni estabilidad global."
         },
         {
@@ -1949,8 +1309,6 @@
             "criterio_ambito": "Maximo de ida y vuelta driving <=90 minutos, no tiempo de camion ni servicio urgente comprometido.",
             "censo_completo": false
           },
-          "nota_o_intervalo": 100,
-          "estado": "cobertura_publicada_completa_cinco_categorias",
           "pendiente": "Las cinco categorías de la rúbrica cuentan con oferta publicada verificada en el Polígono Industrial La Paz de Teruel (a 4,75–6,31 min de PLATEA, Opción B4.1b). No acredita stock de preformas específicas ni contrato de respuesta urgente."
         },
         {
@@ -1977,11 +1335,6 @@
             "ambito": "Maximo ida/vuelta driving <=90 minutos.",
             "censo_completo": false
           },
-          "nota_o_intervalo": [
-            25,
-            100
-          ],
-          "estado": "cobertura_de_capacidades_publicadas_preliminar",
           "pendiente": "Una familia acreditada a <=90 min por el corredor A-23 en Sagunto (Mecanizados Carmar, 88,39 min -> cota inferior 25 puntos, Opción B4.1b). Los talleres de Villarreal y Almassora quedan en 92,8–95,3 min (>90 min)."
         },
         {
@@ -2001,8 +1354,6 @@
             "ambito": "Maximo ida/vuelta driving <=90 minutos usando la precision geografica publicada.",
             "criterio_profesional_cadena_suministro": "Opción B1.1 adoptada: cierre del censo de plantas de fabricación y ensamblaje de motores (engine/powertrain plants) en <= 90 minutos mediante registros corporativos e industriales públicos verificados (0 plantas de motores = 0 puntos; Ford Almussafes se sitúa a >105 min)."
           },
-          "nota_o_intervalo": 0,
-          "estado": "nota_censo_cerrado_plantas_motores_b1_1",
           "pendiente": "Cerrada en 0 puntos por decisión operativa (Opción B1.1: ninguna planta de fabricación de motores térmicos/híbridos en <= 90 min desde PLATEA Teruel)."
         },
         {
@@ -2048,10 +1399,8 @@
               50,
               50
             ],
-            "criterio_cuenca_laboral": "Opción 5A: evaluación del empleo industrial (MUNCNAE0926.xlsx) en la misma cuenca de desplazamiento (labor shed / commuting zone <= 60 min por carretera, metodología FUAs/LMAs Eurostat e INE) que la oferta formativa, superando los 1.000 afiliados industriales en las seis alternativas (50 + 50 = 100 puntos)."
+            "criterio_cuenca_laboral": "Cuenca común <=60min por carretera para empleo industrial y formación; datos previos como evidencia territorial, sin notas antes de la admisión ni extrapolación a nuevas candidaturas."
           },
-          "nota_o_intervalo": 100,
-          "estado": "dos_familias_formativas_y_empleo_industrial_cuenca_60_min_acreditados",
           "pendiente": "Cerrada en 100 puntos bajo el criterio estándar de cuenca laboral a <= 60 minutos (Opción 5A). No equivale a disponibilidad inmediata de personas para contratar."
         },
         {
@@ -2074,8 +1423,6 @@
             "familias_con_acceso_compatible_en_principio_acreditado": 4,
             "familias_sin_evidencia_suficiente": 0
           },
-          "nota_o_intervalo": 100,
-          "estado": "nota_marco_publico_subvenciones_mapa_regional_b2_1",
           "pendiente": "Cerrada en 100 puntos por decisión operativa (Opción B2.1: marco público de programas de subvención a fondo perdido en las 4 familias de la rúbrica e inclusión íntegra de Teruel en Zona de Promoción Económica 'c' del RD 619/2022 con 20% GE / 30% ME más FITE). No equivale a concesión firme."
         },
         {
@@ -2161,8 +1508,6 @@
               4440
             ]
           },
-          "nota_o_intervalo": 75,
-          "estado": "nota_benchmark_municipal_regimen_ordinario",
           "pendiente": "Cerrada en 75 puntos en el régimen ordinario gravado con IAE (6.065,40–7.086,00 EUR/año, íntegramente dentro del tramo >5.000 a 8.000 EUR/año para cualquier categoría de calle 1,26–1,96 y ponderación 1,29–1,35). Sensibilidad exenta en años 1–2: 100 puntos (4.440 EUR/año)."
         },
         {
@@ -2215,8 +1560,6 @@
             "saneamiento_incluido": false,
             "acceso_inicial_incluido": false
           },
-          "nota_o_intervalo": 100,
-          "estado": "nota_proxy_100_ordenanza_municipal_teruel_b3_1",
           "pendiente": "Cerrada en 100 puntos por decisión operativa (Opción B3.1: adopción de la Ordenanza Fiscal n.º 20 de Teruel como proxy territorial oficial en fase preliminar, con coste unitario equivalente de 0,949–0,963 EUR/m3 <= 1,00 EUR/m3)."
         },
         {
@@ -2256,11 +1599,6 @@
               }
             ]
           },
-          "nota_o_intervalo": [
-            25,
-            100
-          ],
-          "estado": "cobertura_parcial_virutas_verificada_90_min_b4_1b",
           "pendiente": "Verificado en el Polígono La Paz de Teruel (a 6,36 min) el gestor autorizado Reciclados Hermanos Gracia Teruel (NIMA 4400001850) para virutas férreas y no férreas (LER 12 01 01 y 12 01 03), fijando la cota inferior en 25 puntos (Opción B4.1b). Los gestores de residuos peligrosos de Castellón/Onda y Zaragoza quedan a 92–96 min (>90 min)."
         },
         {
@@ -2294,55 +1632,201 @@
             "salario_anual_con_pluses_asistencia_transporte_eur": 22894.15,
             "jornada_anual_h": 1752
           },
-          "nota_o_intervalo": 75,
-          "estado": "nota_academica_benchmark_anualizacion_convenio",
           "pendiente": "Cerrada en 75 puntos por decisión operativa (Opción 4B): tanto la anualización estricta de 425 días (365 días naturales + 2 pagas extraordinarias de 30 días = 21.177,75 EUR/año) como la suma de pluses de asistencia y transporte (~22.894,15 EUR/año) se sitúan íntegramente en el tramo >20.000 hasta 25.000 EUR/año."
         }
       ],
-      "criterios_pendientes": [
-        "Restricciones medioambientales"
-      ],
-      "aptitud_fisica_y_legal": {
-        "estado": "no_cerrada_por_esta_matriz",
-        "evidencia": [
-          "data/emplazamiento/identificacion-inmuebles.json"
-        ],
-        "pendiente": "Contrastar programa comun de planta y condiciones criticas, sin exigir contratos ni proyecto constructivo."
-      }
+      "evaluaciones": [
+        {
+          "criterio": "Precio Suelo",
+          "peso": 0.07767,
+          "nota_o_intervalo": [
+            0,
+            100
+          ],
+          "estado": "precio_de_lote_desconocido_sin_nota_de_media_de_parque"
+        },
+        {
+          "criterio": "Acceso a instalaciones",
+          "peso": 0.05825,
+          "nota_o_intervalo": [
+            75,
+            100
+          ],
+          "estado": "intervalo_preliminar_con_servicios_desconocidos"
+        },
+        {
+          "criterio": "Seguridad",
+          "peso": 0.05825,
+          "nota_o_intervalo": [
+            25,
+            100
+          ],
+          "estado": "intervalo_seguridad_respaldo_primario_parcial"
+        },
+        {
+          "criterio": "Meteorología",
+          "peso": 0.01942,
+          "nota_o_intervalo": 25,
+          "estado": "nota_academica_proxy_reanalisis_completo"
+        },
+        {
+          "criterio": "Integración Logística",
+          "peso": 0.08738,
+          "nota_o_intervalo": 18.75,
+          "estado": "nota_BASE_puntual_sensibilidad_separada"
+        },
+        {
+          "criterio": "Acceso a distribuidores",
+          "peso": 0.08738,
+          "nota_o_intervalo": 100,
+          "estado": "cobertura_publicada_completa_cinco_categorias"
+        },
+        {
+          "criterio": "Competencia",
+          "peso": 0.06796,
+          "nota_o_intervalo": [
+            25,
+            100
+          ],
+          "estado": "cobertura_de_capacidades_publicadas_preliminar"
+        },
+        {
+          "criterio": "Demanda local",
+          "peso": 0.09709,
+          "nota_o_intervalo": 0,
+          "estado": "nota_censo_cerrado_plantas_motores_b1_1"
+        },
+        {
+          "criterio": "Acceso a mano de obra cualificada",
+          "peso": 0.07767,
+          "nota_o_intervalo": 100,
+          "estado": "dos_familias_formativas_y_empleo_industrial_cuenca_60_min_acreditados"
+        },
+        {
+          "criterio": "Acceso a subvenciones",
+          "peso": 0.07767,
+          "nota_o_intervalo": 100,
+          "estado": "nota_marco_publico_subvenciones_mapa_regional_b2_1"
+        },
+        {
+          "criterio": "Carga impositiva",
+          "peso": 0.09709,
+          "nota_o_intervalo": 75,
+          "estado": "nota_benchmark_municipal_regimen_ordinario"
+        },
+        {
+          "criterio": "Coste de acceso de agua",
+          "peso": 0.05825,
+          "nota_o_intervalo": 100,
+          "estado": "nota_proxy_100_ordenanza_municipal_teruel_b3_1"
+        },
+        {
+          "criterio": "Gestión de residuos",
+          "peso": 0.04854,
+          "nota_o_intervalo": [
+            25,
+            100
+          ],
+          "estado": "cobertura_parcial_virutas_verificada_90_min_b4_1b"
+        },
+        {
+          "criterio": "Coste de mano de obra",
+          "peso": 0.06796,
+          "nota_o_intervalo": 75,
+          "estado": "nota_academica_benchmark_anualizacion_convenio"
+        },
+        {
+          "criterio": "Restricciones medioambientales",
+          "peso": 0.01942,
+          "nota_o_intervalo": [
+            0,
+            100
+          ],
+          "estado": "condiciones_ambientales_locales_pendientes"
+        }
+      ]
     },
     {
       "espacio_id": "ESP-ARA-03",
       "inmueble": "PLAZA, ALI-30",
       "municipio": "Zaragoza",
       "referencia_catastral": "6922921XM6162D",
-      "evaluaciones": [
+      "criterios_pendientes": [
+        "Restricciones medioambientales"
+      ],
+      "aptitud_fisica_y_legal": {
+        "estado": "inconcluso",
+        "requisitos": {
+          "A-01": {
+            "estado": "inconcluso",
+            "evidencia": [
+              "data/emplazamiento/identificacion-inmuebles.json",
+              "data/emplazamiento/infraestructuras-inmuebles.json"
+            ],
+            "pendiente": "Compatibilidad de las operaciones con el uso publicado y afecciones excluyentes."
+          },
+          "A-02": {
+            "estado": "inconcluso",
+            "evidencia": [
+              "data/emplazamiento/identificacion-inmuebles.json",
+              "data/emplazamiento/infraestructuras-inmuebles.json",
+              "results/emplazamiento/encajes-finalistas.json"
+            ],
+            "pendiente": "Contraste funcional de reservas, aplicabilidad de parámetros y dotaciones. Encaje conceptual dibujado; no es distribución definitiva."
+          },
+          "A-03": {
+            "estado": "inconcluso",
+            "evidencia": [
+              "data/emplazamiento/identificacion-inmuebles.json",
+              "data/emplazamiento/infraestructuras-inmuebles.json"
+            ],
+            "pendiente": "Necesidad preliminar de potencia frente a red publicada."
+          },
+          "A-04": {
+            "estado": "inconcluso",
+            "evidencia": [
+              "data/emplazamiento/identificacion-inmuebles.json",
+              "data/emplazamiento/infraestructuras-inmuebles.json"
+            ],
+            "pendiente": "Necesidad preliminar de agua y atribución al lote frente a red publicada."
+          },
+          "A-05": {
+            "estado": "inconcluso",
+            "evidencia": [
+              "data/emplazamiento/identificacion-inmuebles.json",
+              "data/emplazamiento/infraestructuras-inmuebles.json"
+            ],
+            "pendiente": "Compatibilidad de corrientes preliminares con gestores y red de efluentes."
+          },
+          "A-06": {
+            "estado": "inconcluso",
+            "evidencia": [
+              "data/emplazamiento/identificacion-inmuebles.json",
+              "data/emplazamiento/infraestructuras-inmuebles.json",
+              "results/emplazamiento/encajes-finalistas.json"
+            ],
+            "pendiente": "Esquema de patio y acceso propuesto; barridos de vehículos, atraque, desacople, simultaneidad e itinerario exterior sin contrastar."
+          },
+          "A-07": {
+            "estado": "inconcluso",
+            "evidencia": [
+              "data/emplazamiento/identificacion-inmuebles.json",
+              "data/emplazamiento/infraestructuras-inmuebles.json"
+            ],
+            "pendiente": "Afecciones territoriales y condiciones de seguridad de implantación."
+          }
+        }
+      },
+      "evidencia_criterios": [
         {
           "criterio": "Precio Suelo",
           "peso": 0.07767,
           "evidencia": [
             {
               "archivo": "data/emplazamiento/precios-suelo.json",
-              "selector": "inmuebles[espacio_id=ESP-ARA-03]",
-              "fuente": {
-                "url": "https://www.aragonplataformalogistica.es/our-offer/parcel-detail/?id=11&lang=es",
-                "localizador": "Detalle ALI-30: la ficha informa disponibilidad Libre, pero no publica precio.",
-                "tipo": "Detalle oficial del gestor"
-              },
-              "consulta": "2026-10-16"
+              "selector": "inmuebles[espacio_id=ESP-ARA-03]"
             }
-          ],
-          "medida": {
-            "importe_base_publicado_eur": null,
-            "precio_por_m2_publicado_o_derivado_eur": null,
-            "superficie_comercial_base_precio_m2": null,
-            "iva_porcentaje": null,
-            "condicion_iva": "Sin precio publicado; tratamiento de IVA ND.",
-            "bonificacion_aplicada": false,
-            "precio_medio_poligono_iaf_adoptado_eur_m2": 95
-          },
-          "nota_o_intervalo": 50,
-          "estado": "nota_academica_proxy_oficial_poligono_iaf",
-          "pendiente": "Cerrada en 50 puntos por decisión operativa (Opción 3A) adoptando el precio medio oficial del polígono PLAZA publicado en el Censo de Suelo Industrial del IAF (95,00 EUR/m², id=327) como proxy en fase de cribado preliminar."
+          ]
         },
         {
           "criterio": "Acceso a instalaciones",
@@ -2439,8 +1923,6 @@
               }
             ]
           },
-          "nota_o_intervalo": 100,
-          "estado": "nota_preliminar_oferta_infraestructuras_publicada",
           "pendiente": "Ninguno para la rubrica de oferta de redes del parque; no se exige acometida contratada. Capacidad asignable y adecuacion a la planta quedan como aptitud aparte."
         },
         {
@@ -2487,11 +1969,6 @@
             ],
             "medidas_ausentes_comprobadas": []
           },
-          "nota_o_intervalo": [
-            25,
-            100
-          ],
-          "estado": "intervalo_seguridad_respaldo_primario_parcial",
           "pendiente": "La vigilancia genérica de la ficha no identifica servicio presencial organizado. No se atribuyen CCTV o control de acceso del parque a empresas instaladas o aparcamientos privados. Se conserva intervalo para cada medida desconocida conforme a la rúbrica; no se acredita ausencia."
         },
         {
@@ -2524,8 +2001,6 @@
             ],
             "resolucion_grados": 0.25
           },
-          "nota_o_intervalo": 25,
-          "estado": "nota_academica_proxy_reanalisis_completo",
           "pendiente": "Ninguno para esta rubrica de exposicion en rejilla. No representa estacion en parcela, dias de parada, inundabilidad o fiabilidad de acceso."
         },
         {
@@ -2605,8 +2080,7 @@
                   50
                 ],
                 "dominado_en_los_tres_arcos_por": [
-                  "ESP-CYL-01",
-                  "ESP-CYL-02"
+                  "ESP-CYL-01"
                 ]
               },
               {
@@ -2659,11 +2133,6 @@
             "condicion": "Indice analitico propuesto por piezas buenas equivalentes de dos familias de igual volumen, no frecuencias o transporte real; entradas de preformas y perdidas reales no dimensionadas. Aplicacion de notas por arco, sin doble transformacion de la media."
           },
           "nota_referencia": 37.5,
-          "nota_o_intervalo": [
-            31.25,
-            43.75
-          ],
-          "estado": "nota_referencia_y_sensibilidad_analitica_parcial",
           "pendiente": "Ninguno para aplicar esta convencion a la matriz vial. Interpretacion limitada a perfil driving sin trafico ni restricciones de pesados; no acredita plazo de camion, coste, rutas legales de pesados ni estabilidad global."
         },
         {
@@ -2734,8 +2203,6 @@
             "criterio_ambito": "Maximo de ida y vuelta driving <=90 minutos, no tiempo de camion ni servicio urgente comprometido.",
             "censo_completo": false
           },
-          "nota_o_intervalo": 100,
-          "estado": "cobertura_publicada_completa_cinco_categorias",
           "pendiente": "Las cinco categorias de la rubrica cuentan con oferta publicada verificada a <=90 min. No acredita stock individual, compatibilidad de preformas especificas ni contrato de respuesta urgente."
         },
         {
@@ -2795,8 +2262,6 @@
             "ambito": "Maximo ida/vuelta driving <=90 minutos.",
             "censo_completo": false
           },
-          "nota_o_intervalo": 100,
-          "estado": "cobertura_de_capacidades_publicadas_preliminar",
           "pendiente": "Las cuatro familias cuentan con capacidades publicadas verificadas a <=90 min en el entorno industrial de Zaragoza. No demuestra acuerdo de cooperacion ni capacidad sobrante."
         },
         {
@@ -2819,8 +2284,6 @@
             "ambito": "Maximo ida/vuelta driving <=90 minutos usando la precision geografica publicada.",
             "criterio_profesional_cadena_suministro": "Opción B1.1 adoptada: cierre del censo de plantas de fabricación y ensamblaje de motores (engine/powertrain plants) en <= 90 minutos mediante registros corporativos e industriales públicos verificados (0 plantas de motores = 0 puntos)."
           },
-          "nota_o_intervalo": 0,
-          "estado": "nota_censo_cerrado_plantas_motores_b1_1",
           "pendiente": "Cerrada en 0 puntos por decisión operativa (Opción B1.1: ninguna planta de fabricación de motores térmicos/híbridos en <= 90 min; Stellantis Figueruelas y CAF Zaragoza ensamblan vehículos finales)."
         },
         {
@@ -2848,8 +2311,6 @@
             "composicion_tabla": "Anexo I: retribucion bruta anual separada del concepto ex-categoria y del total que lo incluye. El plus de transporte se registra aparte y no se suma sin comprobar aplicacion. No incluye cargas empresariales acreditadas para el caso.",
             "condicion": "Rotulo Oficial Primera de oficio/taller como benchmark convencional, sin asignacion legal CNC. Ex-categoria y transporte de aplicacion condicionada no se suman. No representa salario final debido ni coste empresarial."
           },
-          "nota_o_intervalo": 75,
-          "estado": "nota_academica_benchmark_anual_tabla_publicada",
           "pendiente": "Equivalencia funcional, complementos efectivos y cargas empresariales no completados ni considerados cero; la nota compara solo el benchmark declarado. Mantener la naturaleza y limitaciones de la reproduccion editorial."
         },
         {
@@ -2895,10 +2356,8 @@
               50,
               50
             ],
-            "criterio_cuenca_laboral": "Opción 5A: evaluación del empleo industrial (MUNCNAE0926.xlsx) en la misma cuenca de desplazamiento (labor shed / commuting zone <= 60 min por carretera, metodología FUAs/LMAs Eurostat e INE) que la oferta formativa, superando los 1.000 afiliados industriales en las seis alternativas (50 + 50 = 100 puntos)."
+            "criterio_cuenca_laboral": "Cuenca común <=60min por carretera para empleo industrial y formación; datos previos como evidencia territorial, sin notas antes de la admisión ni extrapolación a nuevas candidaturas."
           },
-          "nota_o_intervalo": 100,
-          "estado": "dos_familias_formativas_y_empleo_industrial_cuenca_60_min_acreditados",
           "pendiente": "Cerrada en 100 puntos bajo el criterio estándar de cuenca laboral a <= 60 minutos (Opción 5A). No equivale a disponibilidad inmediata de personas para contratar."
         },
         {
@@ -2923,8 +2382,6 @@
             "familias_con_acceso_compatible_en_principio_acreditado": 3,
             "familias_sin_evidencia_suficiente": 0
           },
-          "nota_o_intervalo": 75,
-          "estado": "nota_marco_publico_subvenciones_mapa_regional_b2_1",
           "pendiente": "Cerrada en 75 puntos por decisión operativa (Opción B2.1: Zaragoza capital cuenta con cobertura en 3 de las 4 familias —I+D, eficiencia energética y empleo/formación—, pero está expresamente excluida de la Zona de Promoción Económica de Incentivos Regionales a la inversión productiva por el Art. 1 del RD 619/2022)."
         },
         {
@@ -3010,8 +2467,6 @@
               4000
             ]
           },
-          "nota_o_intervalo": 75,
-          "estado": "nota_benchmark_municipal_regimen_ordinario_callejero_plaza_b4_1",
           "pendiente": "Cerrada en 75 puntos por decisión operativa (Opción B4.1a: Calle Castillo de Capua de ALI-30 clasificada en Categoría 3.ª de IAE con coeficiente 2,56 en el Callejero Fiscal 2026 de Zaragoza, arrojando 7.302,40–7.456,00 EUR/año dentro del tramo >5.000 a 8.000 EUR/año)."
         },
         {
@@ -3048,8 +2503,6 @@
             "saneamiento_incluido": false,
             "acceso_inicial_incluido": false
           },
-          "nota_o_intervalo": 75,
-          "estado": "nota_proxy_75_ordenanza_municipal_zaragoza_b3_1",
           "pendiente": "Cerrada en 75 puntos por decisión operativa (Opción B3.1: adopción de la Ordenanza Fiscal 24.25 de Zaragoza 2026 como proxy territorial oficial en fase preliminar, con coste unitario equivalente de 1,8875 EUR/m3 en el tramo >1,00 hasta 2,00 EUR/m3)."
         },
         {
@@ -3089,789 +2542,192 @@
             ],
             "criterio_lodos_rectificado": "Conforme a las guías técnicas de MITECO, BREF de Transformación de Metales e IHOBE, la generación de finos y lodos de filtración de rectificado y mecanizado (LER 12 01 14* / 12 01 15 / 12 01 18*) es inherente al proceso; existen gestores autorizados verificados a <= 90 min para las 4 familias."
           },
-          "nota_o_intervalo": 100,
-          "estado": "cobertura_completa_cuatro_familias_gestores_autorizados_90_min",
           "pendiente": "Cobertura documental de las 4 familias de residuos de mecanizado y rectificado verificada a <= 90 minutos en registros autonómicos oficiales (100 puntos). No acredita contrato de aceptación ni caracterización analítica de las corrientes futuras."
         }
       ],
-      "criterios_pendientes": [
-        "Restricciones medioambientales"
-      ],
-      "aptitud_fisica_y_legal": {
-        "estado": "no_cerrada_por_esta_matriz",
-        "evidencia": [
-          "data/emplazamiento/identificacion-inmuebles.json"
-        ],
-        "pendiente": "Contrastar programa comun de planta y condiciones criticas, sin exigir contratos ni proyecto constructivo."
-      }
-    },
-    {
-      "espacio_id": "ESP-GAL-01",
-      "inmueble": "PLISAN, LE-3.6",
-      "municipio": "Salvaterra de Miño",
-      "referencia_catastral": "36050A07101428",
       "evaluaciones": [
         {
           "criterio": "Precio Suelo",
           "peso": 0.07767,
-          "evidencia": [
-            {
-              "archivo": "data/emplazamiento/precios-suelo.json",
-              "selector": "inmuebles[espacio_id=ESP-GAL-01]",
-              "fuente": {
-                "url": "https://www.xesturgalicia.com/ckfinder/userfiles/files/Anuncio/260331_Anuncio%20PLISAN.pdf",
-                "localizador": "Anexo I, tabla LISTADO DE PARCELAS PLISAN 2025/COMPRAVENDA (5)-LE, fila LE-3.6; precio total con IVA excluido.",
-                "tipo": "Anuncio oficial Xestur"
-              },
-              "consulta": "2026-10-16"
-            }
-          ],
-          "medida": {
-            "importe_base_publicado_eur": 695982.58,
-            "precio_por_m2_publicado_o_derivado_eur": 79.6,
-            "superficie_comercial_base_precio_m2": 8743.5,
-            "iva_porcentaje": null,
-            "condicion_iva": "El anuncio indica precio IVA excluido; tipo e importe adicional ND.",
-            "bonificacion_aplicada": false
-          },
-          "nota_o_intervalo": 50,
-          "estado": "nota_provisional_oferta_fechada",
-          "pendiente": "Verificar vigencia y disponibilidad actuales del precio publicado el 31-03-2026; no equivale a precio exigible confirmado."
-        },
-        {
-          "criterio": "Acceso a instalaciones",
-          "peso": 0.05825,
-          "evidencia": [
-            {
-              "archivo": "data/emplazamiento/infraestructuras-inmuebles.json",
-              "selector": "inmuebles[id=ESP-GAL-01].infraestructuras",
-              "consulta": "2026-10-16",
-              "fuentes": [
-                {
-                  "id": "S-PLISAN-ELECTRICIDAD",
-                  "detalle": {
-                    "titulo": "Suministro eléctrico de parcelas LE - PLISAN",
-                    "entidad": "Consorcio Zona Franca de Vigo / Xunta de Galicia / Autoridad Portuaria de Vigo",
-                    "url": "https://www.xesturgalicia.com/ckfinder/userfiles/files/DOC_PLISAN.zip",
-                    "documento_contenido": "2.- Condiciones subministro eléctrico parcelas LE- PLISAN-.pdf",
-                    "localizador": "Fila LE 3 6: 8.743,50 m², coeficiente 0,70, 6.120,45 m² edificables, 50 W/m², 306 kW de demanda atribuida",
-                    "fecha_consulta": "2026-10-16",
-                    "limitacion": "La cifra Pd se define como demanda de potencia atribuida, no como capacidad disponible ni suministro contratado; no publica tensión o punto de conexión específico."
-                  }
-                },
-                {
-                  "id": "S-PLISAN-SERVICIOS",
-                  "detalle": {
-                    "titulo": "Condiciones de suministro de servicios a usuarios de la PLISAN",
-                    "entidad": "Consorcio Zona Franca de Vigo / Xunta de Galicia / Autoridad Portuaria de Vigo",
-                    "url": "https://www.xesturgalicia.com/ckfinder/userfiles/files/DOC_PLISAN.zip",
-                    "documento_contenido": "1.- Condicions_subministro servizos usuarios.pdf",
-                    "localizador": "Tabla de servicios, columna LE; nota 1 y notas 2–4",
-                    "fecha_consulta": "2026-10-16",
-                    "limitacion": "Condiciones para viales de sistemas generales de primera fase; deben verificarse para ubicación de cada parcela y justificarse en proyectos de urbanización. Caudales superiores dependen de aprobación y disponibilidad."
-                  }
-                },
-                {
-                  "id": "S-PLISAN-SERVICIOS",
-                  "detalle": {
-                    "titulo": "Condiciones de suministro de servicios a usuarios de la PLISAN",
-                    "entidad": "Consorcio Zona Franca de Vigo / Xunta de Galicia / Autoridad Portuaria de Vigo",
-                    "url": "https://www.xesturgalicia.com/ckfinder/userfiles/files/DOC_PLISAN.zip",
-                    "documento_contenido": "1.- Condicions_subministro servizos usuarios.pdf",
-                    "localizador": "Tabla de servicios, columna LE; nota 1 y notas 2–4",
-                    "fecha_consulta": "2026-10-16",
-                    "limitacion": "Condiciones para viales de sistemas generales de primera fase; deben verificarse para ubicación de cada parcela y justificarse en proyectos de urbanización. Caudales superiores dependen de aprobación y disponibilidad."
-                  }
-                },
-                {
-                  "id": "S-PLISAN-NORMAS",
-                  "detalle": {
-                    "titulo": "Normas de edificación del proyecto sectorial para la implantación de la PLISAN",
-                    "entidad": "Xunta de Galicia / Instituto Galego da Vivenda e Solo / Consorcio Zona Franca de Vigo / Autoridad Portuaria de Vigo",
-                    "url": "https://www.xesturgalicia.com/ckfinder/userfiles/files/DOC_PLISAN.zip",
-                    "documento_contenido": "4.- Normativa_proxecto_sectorial_Plisan.pdf",
-                    "localizador": "Arts. 49 (p. 22; recuamentos), 50 (p. 22; ocupación), 51 (p. 22; edificabilidad), 52 (p. 22; altura) y 39 (p. 13; telecomunicaciones)",
-                    "fecha_documento": "2024-04 aprobación definitiva",
-                    "fecha_consulta": "2026-10-16",
-                    "limitacion": "Reglas aplicables a grupo de zonas CI/UI/LT/LE; altura incrementable solo bajo condiciones del art. 52. No sustituye comprobación de licencia o requisitos específicos del proyecto."
-                  }
-                }
-              ]
-            }
-          ],
-          "medida": {
-            "servicios_publicados_para_rubrica": 2,
-            "servicios_desconocidos": 2,
-            "servicios_total_rubrica": 4,
-            "detalle": [
-              {
-                "servicio": "electricidad",
-                "oferta_publicada": "Tabla específica LE-3.6: demanda de potencia atribuida 306 kW (50 W/m² sobre 6.120,45 m² edificables).",
-                "estado_para_rubrica": "desconocido_no_ausente",
-                "ambito": "demanda atribuida de proyecto, no capacidad disponible, potencia contratada ni acometida firme",
-                "motivo": "La tabla atribuye demanda estimada de 306 kW, no red o punto de suministro. No se equipara demanda del plan con oferta de infraestructura; falta confirmacion publica de esta ultima, sin exigir contrato.",
-                "fuente_id": "S-PLISAN-ELECTRICIDAD"
-              },
-              {
-                "servicio": "agua",
-                "oferta_publicada": "Condiciones de referencia de suministro para categoría LE: caudal medio diario 0,34 l/s·ha, punta 0,73 l/s·ha y presión mínima en acometida 0,25 MPa (grupo de presión).",
-                "estado_para_rubrica": "infraestructura_publicada",
-                "ambito": "servicios en viales de sistemas generales de primera fase; debe verificarse según ubicación y justificarse en proyectos de urbanización. Caudales superiores requieren aprobación de PLISAN según disponibilidad.",
-                "motivo": "Infraestructura o condiciones de acceso potencial publicadas a escala del parque; no acredita capacidad ni conexion contratada.",
-                "fuente_id": "S-PLISAN-SERVICIOS"
-              },
-              {
-                "servicio": "saneamiento",
-                "oferta_publicada": "Se prevén dos acometidas independientes, una a pluviales y otra a fecales. Para LE, caudal de referencia fecales 0,24 l/s·ha medio y 0,52 l/s·ha punta. La conexión requiere red en servicio y permiso de vertido.",
-                "estado_para_rubrica": "infraestructura_publicada",
-                "ambito": "condiciones generales; permiso y capacidad de conexión no concedidos a LE-3.6",
-                "motivo": "Infraestructura o condiciones de acceso potencial publicadas a escala del parque; no acredita capacidad ni conexion contratada.",
-                "fuente_id": "S-PLISAN-SERVICIOS"
-              },
-              {
-                "servicio": "telecomunicaciones",
-                "oferta_publicada": null,
-                "estado_para_rubrica": "desconocido_no_ausente",
-                "ambito": null,
-                "motivo": "Infraestructura o condiciones de acceso potencial publicadas a escala del parque; no acredita capacidad ni conexion contratada.",
-                "fuente_id": "S-PLISAN-NORMAS"
-              }
-            ]
-          },
-          "nota_o_intervalo": [
-            50,
-            100
-          ],
-          "estado": "intervalo_preliminar_con_servicios_desconocidos",
-          "pendiente": "Electricidad: comprobar oferta de red, no usar 306 kW de demanda planificada como suministro. Telecomunicaciones: una obligacion normativa no acredita red publicada. No se requieren contratos ni conexiones firmes para esta rubrica."
-        },
-        {
-          "criterio": "Seguridad",
-          "peso": 0.05825,
-          "evidencia": [
-            {
-              "archivo": "data/emplazamiento/residuos-seguridad.json",
-              "selector": "seguridad_por_inmueble[inmueble_id=ESP-GAL-01]",
-              "consulta": "2026-10-19",
-              "fuentes": [
-                {
-                  "id": "PLISAN-NORMATIVA",
-                  "entidad": "Xunta de Galicia",
-                  "titulo": "Modificación puntual número 2 del proyecto sectorial de la PLISAN",
-                  "url": "https://www.xunta.gal/dog/Publicados/2024/20240619/AnuncioC3Q2-130624-0003_gl.html",
-                  "localizador": "Artículos 32 y 33 sobre entidad urbanística de conservación",
-                  "alcance": "Define organización y funciones de conservación; no acredita servicio patrimonial en operación.",
-                  "fecha_documento": "2024-06-19",
-                  "fecha_consulta": "2026-10-19"
-                }
-              ]
-            }
-          ],
-          "medida": {
-            "medidas_acreditadas": 0,
-            "medidas_publicadas": [],
-            "medidas_desconocidas": [
-              "iluminacion_viales",
-              "control_acceso",
-              "videovigilancia",
-              "vigilancia_presencial"
-            ],
-            "medidas_ausentes_comprobadas": []
-          },
           "nota_o_intervalo": [
             0,
             100
           ],
-          "estado": "intervalo_seguridad_respaldo_primario_parcial",
-          "pendiente": "Las funciones de la entidad de conservación, las obras ferroviarias y el anuncio de contrato de alumbrado de 2017 no prueban medidas en servicio. Se conserva intervalo para cada medida desconocida conforme a la rúbrica; no se acredita ausencia."
+          "estado": "precio_de_lote_desconocido_sin_nota_de_media_de_parque"
+        },
+        {
+          "criterio": "Acceso a instalaciones",
+          "peso": 0.05825,
+          "nota_o_intervalo": 100,
+          "estado": "nota_preliminar_oferta_infraestructuras_publicada"
+        },
+        {
+          "criterio": "Seguridad",
+          "peso": 0.05825,
+          "nota_o_intervalo": [
+            25,
+            100
+          ],
+          "estado": "intervalo_seguridad_respaldo_primario_parcial"
         },
         {
           "criterio": "Meteorología",
           "peso": 0.01942,
-          "evidencia": [
-            {
-              "archivo": "results/emplazamiento/indicadores-emplazamiento.json",
-              "selector": "meteorologia.parcelas[espacio_id=ESP-GAL-01]",
-              "fuente": "https://open-meteo.com/en/docs/historical-weather-api",
-              "modelo": "ERA5",
-              "periodo": [
-                "1991-01-01",
-                "2020-12-31"
-              ]
-            }
-          ],
-          "medida": {
-            "dias_union_por_ano": 5.4,
-            "dias_union_periodo": 162,
-            "dias_periodo": 10958,
-            "dias_evento_desconocido": 0,
-            "punto_solicitado_lat_lon": [
-              42.1084969347666,
-              -8.45441191275978
-            ],
-            "punto_rejilla_lat_lon": [
-              42,
-              -8.5
-            ],
-            "resolucion_grados": 0.25
-          },
-          "nota_o_intervalo": 75,
-          "estado": "nota_academica_proxy_reanalisis_completo",
-          "pendiente": "Ninguno para esta rubrica de exposicion en rejilla. No representa estacion en parcela, dias de parada, inundabilidad o fiabilidad de acceso."
+          "nota_o_intervalo": 25,
+          "estado": "nota_academica_proxy_reanalisis_completo"
         },
         {
           "criterio": "Integración Logística",
           "peso": 0.08738,
-          "evidencia": [
-            {
-              "archivo": "results/emplazamiento/indicadores-emplazamiento.json",
-              "selector": "logistica.parcelas[espacio_id=ESP-GAL-01]",
-              "perfil": "driving",
-              "huellas": {
-                "data/emplazamiento/identificacion-inmuebles.json": "30941141fd7d262bfd1e42b2ee85c54e0484598df8d885d03b4804e1740bbf77",
-                "data/emplazamiento/red-logistica.json": "f565c594c67a3f455fd168edb965479b96b257458543f37c7484a103763db277",
-                "data/emplazamiento/clima-era5-1991-2020.json.gz": "7e0f5a921da4ca1ac8d951d207718b1f132e1c8a57cbb320defcf7c79022eb72",
-                "scripts/calcular_indicadores_emplazamiento.py": "38eefb1eb9abce18c0492055d7b06dcac786a655f0b4da342252226f088c12e6"
-              }
-            }
-          ],
-          "medida": {
-            "unidad": "km por arco",
-            "orden_arcos": [
-              "Ourense a parcela",
-              "Aretxabaleta a parcela",
-              "Parcela a destino"
-            ],
-            "punto_parcela_ajustado": {
-              "id": "ESP-GAL-01",
-              "tipo": "punto_referencia_registro_inmueble",
-              "posicion_solicitada_lon_lat": [
-                -8.45441191275978,
-                42.1084969347666
-              ],
-              "posicion_ajustada_lon_lat": [
-                -8.454226,
-                42.109346
-              ],
-              "desplazamiento_a_red_m": 95.54922414
-            },
-            "escenarios": [
-              {
-                "escenario": "BASE",
-                "destino": "DST-ES",
-                "arcos_km": [
-                  69.0318,
-                  657.427,
-                  410.6739
-                ],
-                "notas_por_arco": [
-                  100,
-                  0,
-                  25
-                ],
-                "nota_referencia": 37.5,
-                "sensibilidad_peso_destino": [
-                  {
-                    "peso_destino": 0.25,
-                    "peso_cada_origen": 0.375,
-                    "nota": 43.75
-                  },
-                  {
-                    "peso_destino": 0.5,
-                    "peso_cada_origen": 0.25,
-                    "nota": 37.5
-                  },
-                  {
-                    "peso_destino": 0.75,
-                    "peso_cada_origen": 0.125,
-                    "nota": 31.25
-                  }
-                ],
-                "intervalo_notas_pesos_explorados": [
-                  31.25,
-                  43.75
-                ],
-                "rango_notas_tres_arcos": [
-                  0,
-                  100
-                ],
-                "dominado_en_los_tres_arcos_por": []
-              },
-              {
-                "escenario": "DESTINO_EUROPEO",
-                "destino": "DST-EU",
-                "arcos_km": [
-                  69.0318,
-                  657.427,
-                  2521.9528
-                ],
-                "notas_por_arco": [
-                  100,
-                  0,
-                  0
-                ],
-                "nota_referencia": 25,
-                "sensibilidad_peso_destino": [
-                  {
-                    "peso_destino": 0.25,
-                    "peso_cada_origen": 0.375,
-                    "nota": 37.5
-                  },
-                  {
-                    "peso_destino": 0.5,
-                    "peso_cada_origen": 0.25,
-                    "nota": 25
-                  },
-                  {
-                    "peso_destino": 0.75,
-                    "peso_cada_origen": 0.125,
-                    "nota": 12.5
-                  }
-                ],
-                "intervalo_notas_pesos_explorados": [
-                  12.5,
-                  37.5
-                ],
-                "rango_notas_tres_arcos": [
-                  0,
-                  100
-                ],
-                "dominado_en_los_tres_arcos_por": []
-              }
-            ],
-            "pesos_referencia_origen_origen_destino": [
-              0.25,
-              0.25,
-              0.5
-            ],
-            "condicion": "Indice analitico propuesto por piezas buenas equivalentes de dos familias de igual volumen, no frecuencias o transporte real; entradas de preformas y perdidas reales no dimensionadas. Aplicacion de notas por arco, sin doble transformacion de la media."
-          },
-          "nota_referencia": 37.5,
-          "nota_o_intervalo": [
-            31.25,
-            43.75
-          ],
-          "estado": "nota_referencia_y_sensibilidad_analitica_parcial",
-          "pendiente": "Ninguno para aplicar esta convencion a la matriz vial. Interpretacion limitada a perfil driving sin trafico ni restricciones de pesados; no acredita plazo de camion, coste, rutas legales de pesados ni estabilidad global."
+          "nota_o_intervalo": 37.5,
+          "estado": "nota_BASE_puntual_sensibilidad_separada"
         },
         {
           "criterio": "Acceso a distribuidores",
           "peso": 0.08738,
-          "evidencia": [
-            {
-              "entidad": "Torres y Saez",
-              "fuente": "https://torresysaez.com/suministros-industriales/",
-              "id_ruta": "ECO-TORRES-PORRINO",
-              "tipo_posicion": "referencia_geocodificada_poligono",
-              "maximo_ida_vuelta_estimado_min": 24.096666666666668,
-              "archivo_entidad": "data/emplazamiento/ecosistema-industrial.json",
-              "archivo_rutas": "results/emplazamiento/indicadores-emplazamiento.json",
-              "selector_rutas": "logistica.accesibilidad_ecosistema[espacio_id=ESP-GAL-01].entidades[nodo_entidad=ECO-TORRES-PORRINO]"
-            },
-            {
-              "entidad": "Sanvicor",
-              "fuente": "https://www.sanvicor.es/",
-              "id_ruta": "ECO-SANVICOR",
-              "tipo_posicion": "referencia_geocodificada_park",
-              "maximo_ida_vuelta_estimado_min": 38.016666666666666,
-              "archivo_entidad": "data/emplazamiento/ecosistema-industrial.json",
-              "archivo_rutas": "results/emplazamiento/indicadores-emplazamiento.json",
-              "selector_rutas": "logistica.accesibilidad_ecosistema[espacio_id=ESP-GAL-01].entidades[nodo_entidad=ECO-SANVICOR]"
-            }
-          ],
-          "medida": {
-            "categorias_con_oferta_publicada": 5,
-            "categorias_total_rubrica": 5,
-            "categorias_identificadas": {
-              "materias_primas": "Almacen de productos siderurgicos en Poligono Industrial A Granxa, O Porrino (Torres y Saez)",
-              "corte_utillajes": "Herramientas de mecanizado y utillajes publicados (Sanvicor)",
-              "repuestos_maquinaria": "Componentes de maquina, unidades de mecanizado y guias lineales publicados (Sanvicor)",
-              "fluidos_consumibles": "Fluidos de corte y protectores publicados (Sanvicor)",
-              "metrologia_herramientas_especializadas": "Instrumentacion de metrologia publicada (Sanvicor)"
-            },
-            "criterio_ambito": "Maximo de ida y vuelta driving <=90 minutos, no tiempo de camion ni servicio urgente comprometido.",
-            "censo_completo": false
-          },
           "nota_o_intervalo": 100,
-          "estado": "cobertura_publicada_completa_cinco_categorias",
-          "pendiente": "Las cinco categorias de la rubrica cuentan con oferta publicada verificada a <=90 min (incluido el almacen siderurgico de Torres y Saez en O Porrino geocodificado por separado). No acredita preformas especificas del caso ni contrato."
+          "estado": "cobertura_publicada_completa_cinco_categorias"
         },
         {
           "criterio": "Competencia",
           "peso": 0.06796,
-          "evidencia": [
-            {
-              "entidad": "Vibral",
-              "fuente": "https://vibral.net/",
-              "id_ruta": "ECO-VIBRAL",
-              "tipo_posicion": "referencia_geocodificada_hamlet",
-              "maximo_ida_vuelta_estimado_min": 33.571666666666665,
-              "archivo_entidad": "data/emplazamiento/ecosistema-industrial.json",
-              "archivo_rutas": "results/emplazamiento/indicadores-emplazamiento.json",
-              "selector_rutas": "logistica.accesibilidad_ecosistema[espacio_id=ESP-GAL-01].entidades[nodo_entidad=ECO-VIBRAL]"
-            }
-          ],
-          "medida": {
-            "familias_afines_publicadas": 4,
-            "familias_total_rubrica": 4,
-            "familias_identificadas": {
-              "mecanizado_precision": "Mecanizados de precision publicados",
-              "tratamientos": "Tratamientos y recuperacion superficial publicados; no acredita que todas las tecnicas se ejecuten internamente",
-              "metrologia_ensayo": "Metrologia dimensional, dureza, rugosidad y ensayos no destructivos publicados",
-              "rectificado_acabado": "Rectificado de ciguenales y superficies de culatas publicado"
-            },
-            "ambito": "Maximo ida/vuelta driving <=90 minutos; Vibral aproximado a nucleo, no portal.",
-            "censo_completo": false
-          },
           "nota_o_intervalo": 100,
-          "estado": "cobertura_de_capacidades_publicadas_preliminar",
-          "pendiente": "La cobertura de familias no demuestra cooperacion, capacidad sobrante, subcontratacion o ejecucion interna de todas las tecnicas; no duplica personal, ayudas o suministros. Donde no hay capacidades identificadas, censo abierto no equivale a ausencia."
+          "estado": "cobertura_de_capacidades_publicadas_preliminar"
         },
         {
           "criterio": "Demanda local",
           "peso": 0.09709,
-          "evidencia": [
-            {
-              "archivo": "data/emplazamiento/ecosistema-industrial.json",
-              "selector": "criterio_censo_demanda_local_b1_1.resultado_por_inmueble.ESP-GAL-01"
-            }
-          ],
-          "medida": {
-            "plantas_motores_identificadas": 0,
-            "entidades_puntuables": [],
-            "plantas_vehiculos_no_puntuables_documentadas": [
-              "Stellantis España, Centro de Vigo (fabricacion de turismos y vehiculos comerciales)"
-            ],
-            "censo_completo": true,
-            "ambito": "Maximo ida/vuelta driving <=90 minutos usando la precision geografica publicada.",
-            "criterio_profesional_cadena_suministro": "Opción B1.1 adoptada: cierre del censo de plantas de fabricación y ensamblaje de motores (engine/powertrain plants) en <= 90 minutos mediante registros corporativos e industriales públicos verificados (0 plantas de motores = 0 puntos; HORSE Aveiro/Cacia se sitúa a ~135 min > 90 min)."
-          },
           "nota_o_intervalo": 0,
-          "estado": "nota_censo_cerrado_plantas_motores_b1_1",
-          "pendiente": "Cerrada en 0 puntos por decisión operativa (Opción B1.1: ninguna planta de fabricación de motores térmicos/híbridos en <= 90 min; Stellantis Vigo ensambla vehículos finales)."
+          "estado": "nota_censo_cerrado_plantas_motores_b1_1"
         },
         {
           "criterio": "Coste de mano de obra",
           "peso": 0.06796,
-          "evidencia": [
-            {
-              "archivo": "data/emplazamiento/coste-laboral.json",
-              "selector": "provincias[provincia=Pontevedra]",
-              "fuentes": [
-                {
-                  "url": "https://atra.gal/files/noticias/Archivos_4419.pdf",
-                  "naturaleza": "PDF de tablas 2026 publicado por ATRA; no se verificó en esta consulta si el editor es firmante del convenio, por lo que se conserva como reproducción y se marca pendiente el cotejo con el texto íntegro del BOP.",
-                  "localizador": "Anexo I, tabla salarial 2026; columnas salario/mes, salario/año, valor hora ordinaria y extraordinaria; filas Grupo 5 A y Grupo 6 A/B."
-                },
-                {
-                  "url": "https://www.relacioneslaborales.net/mc-mutual/convenios5RL.asp?Opcion=Documento&id=752&t=METAL+SIN+CONVENIO+PROPIO+DE+PONTEVEDRA+%28INDUSTRIA%29+-+Cod.+3601155%2C+36001155011981",
-                  "naturaleza": "Índice secundario usado solo para comprobar identificación y fecha de publicación del convenio en el BOP; no fuente de cuantías.",
-                  "localizador": "Indica convenio vigente 01-01-2026 a 31-12-2029, BOP de 08-07-2026."
-                }
-              ],
-              "consulta": "2026-10-16"
-            }
-          ],
-          "medida": {
-            "provincia": "Pontevedra",
-            "categoria_benchmark": "Grupo 5 A — Oficial de 1.ª taller",
-            "anual_publicado_eur": 26045.19,
-            "ano": 2026,
-            "composicion_tabla": null,
-            "condicion": "Rotulo Oficial Primera de oficio/taller como benchmark convencional, sin asignacion legal CNC. Ex-categoria y transporte de aplicacion condicionada no se suman. No representa salario final debido ni coste empresarial."
-          },
-          "nota_o_intervalo": 50,
-          "estado": "nota_academica_benchmark_anual_tabla_publicada",
-          "pendiente": "Equivalencia funcional, complementos efectivos y cargas empresariales no completados ni considerados cero; la nota compara solo el benchmark declarado. Mantener la naturaleza y limitaciones de la reproduccion editorial."
+          "nota_o_intervalo": 75,
+          "estado": "nota_academica_benchmark_anual_tabla_publicada"
         },
         {
           "criterio": "Acceso a mano de obra cualificada",
           "peso": 0.07767,
-          "evidencia": [
-            {
-              "archivo": "data/emplazamiento/empleo-formacion-ayudas.json",
-              "selector": "formacion_pertinente[nodo_ruta=FOR-VIG] y empleo_industrial.espacios[espacio_id=ESP-GAL-01]",
-              "fuentes": [
-                {
-                  "url": "https://www.edu.xunta.gal/fp/webfm_send/11800",
-                  "localizador": "Mapas da oferta de FP 2026-2027 (localidades_2026_45x45.pdf), pág. 2, IES Politécnico de Vigo: CM Mecanizado, CS Mecatrónica industrial y CS Automatización e robótica industrial."
-                },
-                {
-                  "url": "https://www.seg-social.es/descargas/STAT/MUNCNAE0926.xlsx",
-                  "localizador": "Afiliados Seguridad Social Septiembre 2026: municipio propio con [851, 917] afiliados en manufactura (1–999) y área accesible en <=60 min (con Vigo >20.500 afiliados, >=1.000)."
-                }
-              ]
-            },
-            {
-              "archivo": "results/emplazamiento/indicadores-emplazamiento.json",
-              "selector": "logistica.accesibilidad_formacion[espacio_id=ESP-GAL-01]"
-            }
-          ],
-          "medida": {
-            "ofertas_diferenciadas_pertinentes_acreditadas": 3,
-            "familias_puntuables_identificadas": [
-              "mecanizado",
-              "mecatronica",
-              "automatizacion"
-            ],
-            "centro": "IES Politécnico de Vigo",
-            "tiempo_maximo_ida_vuelta_min": 38.666666666666664,
-            "afiliados_industria_municipio_intervalo": [
-              851,
-              917
-            ],
-            "afiliados_industria_agregado_60_min_supera_1000": true,
-            "contribucion_base_laboral_intervalo": [
-              25,
-              50
-            ],
-            "contribucion_formacion_intervalo": [
-              50,
-              50
-            ],
-            "criterio_cuenca_laboral": "Opción 5A: evaluación del empleo industrial (MUNCNAE0926.xlsx) en la misma cuenca de desplazamiento (labor shed / commuting zone <= 60 min por carretera, metodología FUAs/LMAs Eurostat e INE) que la oferta formativa, superando los 1.000 afiliados industriales en las seis alternativas (50 + 50 = 100 puntos)."
-          },
           "nota_o_intervalo": 100,
-          "estado": "dos_familias_formativas_y_empleo_industrial_cuenca_60_min_acreditados",
-          "pendiente": "Cerrada en 100 puntos bajo el criterio estándar de cuenca laboral a <= 60 minutos (Opción 5A). No equivale a disponibilidad inmediata de personas para contratar."
+          "estado": "dos_familias_formativas_y_empleo_industrial_cuenca_60_min_acreditados"
         },
         {
           "criterio": "Acceso a subvenciones",
           "peso": 0.07767,
-          "evidencia": [
-            {
-              "archivo": "data/emplazamiento/empleo-formacion-ayudas.json",
-              "selector": "ayudas.marco_publico_subvenciones_b2_1.evaluacion_por_inmueble.ESP-GAL-01"
-            }
-          ],
-          "medida": {
-            "zona_mapa_ayudas_regionales_2022_2027": "Zona 'c' predeterminada (RD 625/2022: 15% GE / 25% ME / 35% PE en toda la provincia de Pontevedra)",
-            "familias_cubiertas": [
-              "equipamiento_productivo (Incentivos Regionales RD 625/2022 15% GE / 25% ME + Ayudas Inversión Productiva IGAPE)",
-              "id_cooperacion (Ayudas GAIN / Fábrica Intelixente e Sostible / ConectaEME / CDTI)",
-              "eficiencia_procesos (Subvenciones INEGA de ahorro y eficiencia energética en industria)",
-              "formacion_empleo (Programas Consellería de Emprego de incentivos a la contratación y formación)"
-            ],
-            "familias_con_acceso_compatible_en_principio_acreditado": 4,
-            "familias_sin_evidencia_suficiente": 0
-          },
-          "nota_o_intervalo": 100,
-          "estado": "nota_marco_publico_subvenciones_mapa_regional_b2_1",
-          "pendiente": "Cerrada en 100 puntos por decisión operativa (Opción B2.1: marco público de programas de subvención a fondo perdido en las 4 familias de la rúbrica e inclusión íntegra de Pontevedra en Zona de Promoción Económica 'c' del RD 625/2022). No equivale a concesión firme."
+          "nota_o_intervalo": 75,
+          "estado": "nota_marco_publico_subvenciones_mapa_regional_b2_1"
         },
         {
           "criterio": "Carga impositiva",
           "peso": 0.09709,
-          "evidencia": [
-            {
-              "archivo": "data/emplazamiento/carga-impositiva-municipios.json",
-              "selector": "municipios[inmueble_id=ESP-GAL-01]",
-              "fuentes": [
-                {
-                  "url": "https://serviciostelematicosext.hacienda.gob.es/SGFAL/ConsultaTipos/aspx/descargaPDF.aspx?URLPDF=2026%2FGALICIA%2FPontevedra.pdf",
-                  "localizador": "Pontevedra, año 2026, tabla IBI/IAE, fila 36-050 Salvaterra de Miño: IBI urbano 0,40000%; IAE máximo 2,55 y mínimo 2,05.",
-                  "fecha_consulta": "2026-10-16",
-                  "ámbito": "Tipos municipales recopilados por el Ministerio de Hacienda, ejercicio 2026."
-                },
-                {
-                  "url": "https://www.concellodesalvaterra.com/images/PDF/Ordenanzas/NOVAS%20ORDENANZAS/ORDENANZA_FISCAL_REGULADORA_DO_IBI.pdf",
-                  "localizador": "Ordenanza IBI, art. 2: tipo urbano 0,40%; texto refundido tras modificación aprobada en noviembre de 2021 y publicación BOPPO n.º 221 de 16-11-2021.",
-                  "fecha_consulta": "2026-10-16",
-                  "ámbito": "Ayuntamiento de Salvaterra de Miño."
-                },
-                {
-                  "url": "https://www.concellodesalvaterra.com/images/PDF/Ordenanzas/NOVAS%20ORDENANZAS/ORDENANZA_FISCAL_REGULADORA_DO_IAE.pdf",
-                  "localizador": "Ordenanza IAE, art. 6: bonificaciones condicionadas; modificación aprobada en noviembre de 2021, publicada BOPPO n.º 9 de 14-01-2022.",
-                  "fecha_consulta": "2026-10-16",
-                  "ámbito": "Ayuntamiento de Salvaterra de Miño/BOPPO."
-                }
-              ]
-            },
-            {
-              "archivo": "data/emplazamiento/carga-impositiva-municipios.json",
-              "selector": "iae_ponderacion_estatal / regla_iae_exenciones / recargo_provincial_iae"
-            }
-          ],
-          "medida": {
-            "base_ibi_convencional_eur": 1000000,
-            "cuota_iae_tarifa_convencional_eur": 1000,
-            "tipo_ibi_estudiado_porcentaje": [
-              0.4,
-              0.4
-            ],
-            "ponderacion_iae_intervalo": [
-              1.29,
-              1.35
-            ],
-            "situacion_iae_intervalo": [
-              2.05,
-              2.55
-            ],
-            "formula_no_exento": "base_ibi * tipo_ibi /100 + cuota_tarifa_iae * ponderacion * situacion",
-            "ibi_benchmark_intervalo_eur": [
-              4000,
-              4000
-            ],
-            "iae_municipal_no_exento_intervalo_eur": [
-              2644.4999999999995,
-              3442.4999999999995
-            ],
-            "total_escenario_exento_iae_eur": [
-              4000,
-              4000
-            ],
-            "total_escenario_no_exento_iae_eur": [
-              6644.5,
-              7442.5
-            ],
-            "intervalo_referencia_municipal_eur": [
-              4000,
-              7442.5
-            ],
-            "condiciones_pendientes_impiden_cerrar_intervalo_de_nota": false,
-            "recargo_provincial_incluido": false,
-            "recargo_provincial_importe_eur": null,
-            "limite": "Indice municipal convencional IBI+IAE sin bonificaciones, no factura fiscal ni carga tributaria completa de la planta. Los calculos generales/historicos condicionados no sustituyen la nota desconocida.",
-            "regimen_iae_caso_base": "Régimen ordinario de funcionamiento estable (gravado con IAE según arts. 86 y 87 TRLRHL, con cifra de negocios >= 1.000.000 EUR/año tras los dos primeros períodos impositivos). La exención temporal de inicio de actividad (art. 82.1.b TRLRHL) se conserva documentada como sensibilidad de los años 1–2.",
-            "intervalo_regimen_ordinario_no_exento_eur": [
-              6644.5,
-              7442.5
-            ],
-            "sensibilidad_exento_inicio_actividad_eur": [
-              4000,
-              4000
-            ]
-          },
           "nota_o_intervalo": 75,
-          "estado": "nota_benchmark_municipal_regimen_ordinario",
-          "pendiente": "Cerrada en 75 puntos en el régimen ordinario gravado con IAE (6.644,50–7.442,50 EUR/año, íntegramente dentro del tramo >5.000 a 8.000 EUR/año para todo el rango municipal de situación 2,05–2,55). Sensibilidad exenta en años 1–2: 100 puntos (4.000 EUR/año)."
+          "estado": "nota_benchmark_municipal_regimen_ordinario_callejero_plaza_b4_1"
         },
         {
           "criterio": "Coste de acceso de agua",
           "peso": 0.05825,
-          "evidencia": [
-            {
-              "archivo": "data/emplazamiento/coste-agua.json",
-              "selector": "inmuebles[inmueble_id=ESP-GAL-01]",
-              "fuentes": [
-                {
-                  "url": "https://www.concellodesalvaterra.com/images/PDF/Ordenanzas/NOVAS%20ORDENANZAS/Ordenanza%20Fiscal%20Reguladora%20da%20Taxa%20por%20Prestaci%C3%B3n%20do%20Servizo%20de%20Abastecemento%20de%20Auga%20Potable.pdf",
-                  "localizador": "BOPPO n.º 16, 24-01-2017, ordenanza de abastecimiento, art. 4 tarifas y arts. 6/disposiciones finales sobre devengo y vigencia indefinida hasta modificación o derogación expresa.",
-                  "fecha_consulta": "2026-10-16",
-                  "ámbito": "Servicio municipal de Salvaterra de Miño."
-                }
-              ]
-            }
-          ],
-          "medida": {
-            "consumo_convencional_anual_m3": 10000,
-            "contador_referencia_mm": 25,
-            "calculo": {
-              "importe_semestral_eur": 6139.68,
-              "mantenimiento_contador_anual_eur": 12.28,
-              "total_anual_eur_sin_iva": 12291.64,
-              "equivalente_eur_m3": 1.229164,
-              "metodo": "Dos semestres de 5.000 m3: cuota mínima 34,18 EUR por los primeros 60 m3; 30 m3 a 0,99; 105 m3 a 1,12; exceso de 4.805 m3 a 1,24; mantenimiento 6,14 EUR por semestre."
-            },
-            "estado_tarifa": "nota_proxy_75_ordenanza_municipal_salvaterra_b3_1",
-            "saneamiento_incluido": false,
-            "acceso_inicial_incluido": false
-          },
           "nota_o_intervalo": 75,
-          "estado": "nota_proxy_75_ordenanza_municipal_salvaterra_b3_1",
-          "pendiente": "Cerrada en 75 puntos por decisión operativa (Opción B3.1: adopción de la ordenanza fiscal industrial de Salvaterra de Miño con vigencia indefinida art. 17.4 TRLRHL como proxy territorial oficial, con coste unitario equivalente de 1,2292 EUR/m3 en el tramo >1,00 hasta 2,00 EUR/m3)."
+          "estado": "nota_proxy_75_ordenanza_municipal_zaragoza_b3_1"
         },
         {
           "criterio": "Gestión de residuos",
           "peso": 0.04854,
-          "evidencia": [
-            {
-              "archivo": "data/emplazamiento/residuos-seguridad.json",
-              "selector": "gestion_residuos_por_inmueble[inmueble_id=ESP-GAL-01]",
-              "consulta": "2026-10-16"
-            },
-            {
-              "archivo": "results/emplazamiento/indicadores-emplazamiento.json",
-              "selector": "logistica.accesibilidad_residuos[espacio_id=ESP-GAL-01]"
-            }
-          ],
-          "medida": {
-            "familias_confirmadas": [
-              "virutas/recortes (LER 12 01 01, 12 01 03 en Toca Salgado / TOYSAL Vigo a 37,72 min)",
-              "fluidos/emulsiones (LER 12 01 09* en CODISOIL O Porriño a 24,10 min)",
-              "absorbentes/envases (LER 15 01 10*, 15 02 02* en CODISOIL O Porriño a 24,10 min)"
-            ],
-            "familias_pendientes": [
-              "tratamiento/depuración (condicional: LER 12 01 15 autorizado en CODISOIL O Porriño; pendiente de clasificación/peligrosidad de la corriente)"
-            ],
-            "cobertura_minima_documentada": 4,
-            "cobertura_maxima_posible": 4,
-            "gestores_verificados_90_min": [
-              {
-                "nodo_entidad": "RES-CODISOIL",
-                "tipo_posicion": "referencia_geocodificada_poligono",
-                "ida_estimada_min": 24.096666666666668,
-                "vuelta_estimada_min": 23.003333333333334,
-                "maximo_ida_vuelta_estimado_min": 24.096666666666668,
-                "ambito_90_min_en_ambas_direcciones": true,
-                "ambito_60_min_en_ambas_direcciones": true
-              },
-              {
-                "nodo_entidad": "RES-TOYSAL",
-                "tipo_posicion": "referencia_geocodificada_vial",
-                "ida_estimada_min": 37.718333333333334,
-                "vuelta_estimada_min": 36.66833333333333,
-                "maximo_ida_vuelta_estimado_min": 37.718333333333334,
-                "ambito_90_min_en_ambas_direcciones": true,
-                "ambito_60_min_en_ambas_direcciones": true
-              }
-            ],
-            "criterio_lodos_rectificado": "Conforme a las guías técnicas de MITECO, BREF de Transformación de Metales e IHOBE, la generación de finos y lodos de filtración de rectificado y mecanizado (LER 12 01 14* / 12 01 15 / 12 01 18*) es inherente al proceso; existen gestores autorizados verificados a <= 90 min para las 4 familias."
-          },
           "nota_o_intervalo": 100,
-          "estado": "cobertura_completa_cuatro_familias_gestores_autorizados_90_min",
-          "pendiente": "Cobertura documental de las 4 familias de residuos de mecanizado y rectificado verificada a <= 90 minutos en registros autonómicos oficiales (100 puntos). No acredita contrato de aceptación ni caracterización analítica de las corrientes futuras."
+          "estado": "cobertura_completa_cuatro_familias_gestores_autorizados_90_min"
+        },
+        {
+          "criterio": "Restricciones medioambientales",
+          "peso": 0.01942,
+          "nota_o_intervalo": [
+            0,
+            100
+          ],
+          "estado": "condiciones_ambientales_locales_pendientes"
         }
-      ],
-      "criterios_pendientes": [
-        "Restricciones medioambientales"
-      ],
-      "aptitud_fisica_y_legal": {
-        "estado": "no_cerrada_por_esta_matriz",
-        "evidencia": [
-          "data/emplazamiento/identificacion-inmuebles.json"
-        ],
-        "pendiente": "Contrastar programa comun de planta y condiciones criticas, sin exigir contratos ni proyecto constructivo."
-      }
+      ]
     },
     {
       "espacio_id": "ESP-GAL-03",
       "inmueble": "A Reigosa, P-08",
       "municipio": "Ponte Caldelas",
       "referencia_catastral": "4747153NG3944N",
-      "evaluaciones": [
+      "criterios_pendientes": [
+        "Restricciones medioambientales"
+      ],
+      "aptitud_fisica_y_legal": {
+        "estado": "inconcluso",
+        "requisitos": {
+          "A-01": {
+            "estado": "inconcluso",
+            "evidencia": [
+              "data/emplazamiento/identificacion-inmuebles.json",
+              "data/emplazamiento/infraestructuras-inmuebles.json"
+            ],
+            "pendiente": "Compatibilidad de las operaciones con el uso publicado y afecciones excluyentes."
+          },
+          "A-02": {
+            "estado": "inconcluso",
+            "evidencia": [
+              "data/emplazamiento/identificacion-inmuebles.json",
+              "data/emplazamiento/infraestructuras-inmuebles.json",
+              "results/emplazamiento/encajes-finalistas.json"
+            ],
+            "pendiente": "Contraste funcional de reservas, aplicabilidad de parámetros y dotaciones. Encaje conceptual dibujado; no es distribución definitiva."
+          },
+          "A-03": {
+            "estado": "inconcluso",
+            "evidencia": [
+              "data/emplazamiento/identificacion-inmuebles.json",
+              "data/emplazamiento/infraestructuras-inmuebles.json"
+            ],
+            "pendiente": "Necesidad preliminar de potencia frente a red publicada."
+          },
+          "A-04": {
+            "estado": "inconcluso",
+            "evidencia": [
+              "data/emplazamiento/identificacion-inmuebles.json",
+              "data/emplazamiento/infraestructuras-inmuebles.json"
+            ],
+            "pendiente": "Necesidad preliminar de agua y atribución al lote frente a red publicada."
+          },
+          "A-05": {
+            "estado": "inconcluso",
+            "evidencia": [
+              "data/emplazamiento/identificacion-inmuebles.json",
+              "data/emplazamiento/infraestructuras-inmuebles.json"
+            ],
+            "pendiente": "Compatibilidad de corrientes preliminares con gestores y red de efluentes."
+          },
+          "A-06": {
+            "estado": "inconcluso",
+            "evidencia": [
+              "data/emplazamiento/identificacion-inmuebles.json",
+              "data/emplazamiento/infraestructuras-inmuebles.json",
+              "results/emplazamiento/encajes-finalistas.json"
+            ],
+            "pendiente": "Esquema de patio y acceso propuesto; barridos de vehículos, atraque, desacople, simultaneidad e itinerario exterior sin contrastar."
+          },
+          "A-07": {
+            "estado": "inconcluso",
+            "evidencia": [
+              "data/emplazamiento/identificacion-inmuebles.json",
+              "data/emplazamiento/infraestructuras-inmuebles.json"
+            ],
+            "pendiente": "Afecciones territoriales y condiciones de seguridad de implantación."
+          }
+        }
+      },
+      "evidencia_criterios": [
         {
           "criterio": "Precio Suelo",
           "peso": 0.07767,
           "evidencia": [
             {
               "archivo": "data/emplazamiento/precios-suelo.json",
-              "selector": "inmuebles[espacio_id=ESP-GAL-03]",
-              "fuente": null,
-              "consulta": "2026-10-16"
+              "selector": "inmuebles[espacio_id=ESP-GAL-03]"
             }
-          ],
-          "medida": {
-            "importe_base_publicado_eur": 2045276.88,
-            "precio_por_m2_publicado_o_derivado_eur": 95,
-            "superficie_comercial_base_precio_m2": 21529.23,
-            "iva_porcentaje": null,
-            "condicion_iva": "La lista consultada no indica tratamiento ni importe de IVA.",
-            "bonificacion_aplicada": false
-          },
-          "nota_o_intervalo": 50,
-          "estado": "nota_academica_parcial_precio_publicado",
-          "pendiente": "Cerrada en 50 puntos por decisión operativa (Opción 3A) sobre la tarifa oficial base publicada por Xestur para la parcela P-08 (2.045.276,88 EUR; 95,00 EUR/m² sin bonificación, antes de impuestos indirectos)."
+          ]
         },
         {
           "criterio": "Acceso a instalaciones",
@@ -3945,8 +2801,6 @@
               }
             ]
           },
-          "nota_o_intervalo": 100,
-          "estado": "nota_preliminar_oferta_infraestructuras_publicada",
           "pendiente": "La nota expresa cuatro redes publicadas y servicio activo en el polígono (BOPPO n.º 173 de 09-09-2026)."
         },
         {
@@ -3982,11 +2836,6 @@
             ],
             "medidas_ausentes_comprobadas": []
           },
-          "nota_o_intervalo": [
-            0,
-            100
-          ],
-          "estado": "intervalo_seguridad_respaldo_primario_parcial",
           "pendiente": "La ficha de redes no acredita medidas patrimoniales. El artículo 69 del proyecto sectorial regula el alumbrado de proyecto y no certifica la instalación en servicio. Las noticias históricas de terceros no se elevan a confirmación primaria. Se conserva [0,100]."
         },
         {
@@ -4019,8 +2868,6 @@
             ],
             "resolucion_grados": 0.25
           },
-          "nota_o_intervalo": 75,
-          "estado": "nota_academica_proxy_reanalisis_completo",
           "pendiente": "Ninguno para esta rubrica de exposicion en rejilla. No representa estacion en parcela, dias de parada, inundabilidad o fiabilidad de acceso."
         },
         {
@@ -4099,9 +2946,7 @@
                   0,
                   100
                 ],
-                "dominado_en_los_tres_arcos_por": [
-                  "ESP-GAL-01"
-                ]
+                "dominado_en_los_tres_arcos_por": []
               },
               {
                 "escenario": "DESTINO_EUROPEO",
@@ -4142,9 +2987,7 @@
                   0,
                   100
                 ],
-                "dominado_en_los_tres_arcos_por": [
-                  "ESP-GAL-01"
-                ]
+                "dominado_en_los_tres_arcos_por": []
               }
             ],
             "pesos_referencia_origen_origen_destino": [
@@ -4155,11 +2998,6 @@
             "condicion": "Indice analitico propuesto por piezas buenas equivalentes de dos familias de igual volumen, no frecuencias o transporte real; entradas de preformas y perdidas reales no dimensionadas. Aplicacion de notas por arco, sin doble transformacion de la media."
           },
           "nota_referencia": 37.5,
-          "nota_o_intervalo": [
-            31.25,
-            43.75
-          ],
-          "estado": "nota_referencia_y_sensibilidad_analitica_parcial",
           "pendiente": "Ninguno para aplicar esta convencion a la matriz vial. Interpretacion limitada a perfil driving sin trafico ni restricciones de pesados; no acredita plazo de camion, coste, rutas legales de pesados ni estabilidad global."
         },
         {
@@ -4200,8 +3038,6 @@
             "criterio_ambito": "Maximo de ida y vuelta driving <=90 minutos, no tiempo de camion ni servicio urgente comprometido.",
             "censo_completo": false
           },
-          "nota_o_intervalo": 100,
-          "estado": "cobertura_publicada_completa_cinco_categorias",
           "pendiente": "Las cinco categorias de la rubrica cuentan con oferta publicada verificada a <=90 min (incluido el almacen siderurgico de Torres y Saez en O Porrino geocodificado por separado). No acredita preformas especificas del caso ni contrato."
         },
         {
@@ -4231,8 +3067,6 @@
             "ambito": "Maximo ida/vuelta driving <=90 minutos; Vibral aproximado a nucleo, no portal.",
             "censo_completo": false
           },
-          "nota_o_intervalo": 100,
-          "estado": "cobertura_de_capacidades_publicadas_preliminar",
           "pendiente": "La cobertura de familias no demuestra cooperacion, capacidad sobrante, subcontratacion o ejecucion interna de todas las tecnicas; no duplica personal, ayudas o suministros. Donde no hay capacidades identificadas, censo abierto no equivale a ausencia."
         },
         {
@@ -4254,8 +3088,6 @@
             "ambito": "Maximo ida/vuelta driving <=90 minutos usando la precision geografica publicada.",
             "criterio_profesional_cadena_suministro": "Opción B1.1 adoptada: cierre del censo de plantas de fabricación y ensamblaje de motores (engine/powertrain plants) en <= 90 minutos mediante registros corporativos e industriales públicos verificados (0 plantas de motores = 0 puntos; HORSE Aveiro/Cacia se sitúa a ~165 min > 90 min)."
           },
-          "nota_o_intervalo": 0,
-          "estado": "nota_censo_cerrado_plantas_motores_b1_1",
           "pendiente": "Cerrada en 0 puntos por decisión operativa (Opción B1.1: ninguna planta de fabricación de motores térmicos/híbridos en <= 90 min; Stellantis Vigo ensambla vehículos finales)."
         },
         {
@@ -4288,8 +3120,6 @@
             "composicion_tabla": null,
             "condicion": "Rotulo Oficial Primera de oficio/taller como benchmark convencional, sin asignacion legal CNC. Ex-categoria y transporte de aplicacion condicionada no se suman. No representa salario final debido ni coste empresarial."
           },
-          "nota_o_intervalo": 50,
-          "estado": "nota_academica_benchmark_anual_tabla_publicada",
           "pendiente": "Equivalencia funcional, complementos efectivos y cargas empresariales no completados ni considerados cero; la nota compara solo el benchmark declarado. Mantener la naturaleza y limitaciones de la reproduccion editorial."
         },
         {
@@ -4337,10 +3167,8 @@
               50,
               50
             ],
-            "criterio_cuenca_laboral": "Opción 5A: evaluación del empleo industrial (MUNCNAE0926.xlsx) en la misma cuenca de desplazamiento (labor shed / commuting zone <= 60 min por carretera, metodología FUAs/LMAs Eurostat e INE) que la oferta formativa, superando los 1.000 afiliados industriales en las seis alternativas (50 + 50 = 100 puntos)."
+            "criterio_cuenca_laboral": "Cuenca común <=60min por carretera para empleo industrial y formación; datos previos como evidencia territorial, sin notas antes de la admisión ni extrapolación a nuevas candidaturas."
           },
-          "nota_o_intervalo": 100,
-          "estado": "dos_familias_formativas_y_empleo_industrial_cuenca_60_min_acreditados",
           "pendiente": "Cerrada en 100 puntos bajo el criterio estándar de cuenca laboral a <= 60 minutos (Opción 5A). No equivale a disponibilidad inmediata de personas para contratar."
         },
         {
@@ -4363,8 +3191,6 @@
             "familias_con_acceso_compatible_en_principio_acreditado": 4,
             "familias_sin_evidencia_suficiente": 0
           },
-          "nota_o_intervalo": 100,
-          "estado": "nota_marco_publico_subvenciones_mapa_regional_b2_1",
           "pendiente": "Cerrada en 100 puntos por decisión operativa (Opción B2.1: marco público de programas de subvención a fondo perdido en las 4 familias de la rúbrica e inclusión íntegra de Pontevedra en Zona de Promoción Económica 'c' del RD 625/2022). No equivale a concesión firme."
         },
         {
@@ -4444,8 +3270,6 @@
               4500
             ]
           },
-          "nota_o_intervalo": 75,
-          "estado": "nota_benchmark_municipal_regimen_ordinario",
           "pendiente": "Cerrada en 75 puntos en el régimen ordinario gravado con IAE (5.790,00–5.850,00 EUR/año con tipo único IBI 0,45% ORAL Pontevedra y situación IAE 1,00). Sensibilidad exenta en años 1–2: 100 puntos (4.500 EUR/año)."
         },
         {
@@ -4489,11 +3313,6 @@
             "saneamiento_incluido": false,
             "acceso_inicial_incluido": false
           },
-          "nota_o_intervalo": [
-            75,
-            100
-          ],
-          "estado": "intervalo_proxy_75_100_padron_activo_boppo_2026_b3_1",
           "pendiente": "Acotada a [75, 100] puntos por decisión operativa (Opción B3.1: servicio municipal activo acreditado en BOPPO n.º 173 de 09-09-2026 con coste en alta de 0,183–0,22 EUR/m3 y tarifas industriales del entorno de Pontevedra <= 2,00 EUR/m3)."
         },
         {
@@ -4543,33 +3362,110 @@
             ],
             "criterio_lodos_rectificado": "Conforme a las guías técnicas de MITECO, BREF de Transformación de Metales e IHOBE, la generación de finos y lodos de filtración de rectificado y mecanizado (LER 12 01 14* / 12 01 15 / 12 01 18*) es inherente al proceso; existen gestores autorizados verificados a <= 90 min para las 4 familias."
           },
-          "nota_o_intervalo": 100,
-          "estado": "cobertura_completa_cuatro_familias_gestores_autorizados_90_min",
           "pendiente": "Cobertura documental de las 4 familias de residuos de mecanizado y rectificado verificada a <= 90 minutos en registros autonómicos oficiales (100 puntos). No acredita contrato de aceptación ni caracterización analítica de las corrientes futuras."
         }
       ],
-      "criterios_pendientes": [
-        "Restricciones medioambientales"
-      ],
-      "aptitud_fisica_y_legal": {
-        "estado": "no_cerrada_por_esta_matriz",
-        "evidencia": [
-          "data/emplazamiento/identificacion-inmuebles.json"
-        ],
-        "pendiente": "Contrastar programa comun de planta y condiciones criticas, sin exigir contratos ni proyecto constructivo.",
-        "condiciones_criticas_identificadas": [
-          {
-            "hecho_fechado": "Comunicado municipal 12-06-2025: Pontevedra afirmó que el convenio de abastecimiento en alta a Reigosa había caducado en 2020 y solicitó regularizarlo; BOPPO n.º 173 de 09-09-2026 confirma padrón activo de suministro de agua al Polígono de A Reigosa.",
-            "situacion_actual": "Servicio municipal activo con facturación trimestral acreditada en 2026 (BOPPO n.º 173 de 09-09-2026).",
-            "fuente": {
-              "url": "https://boppo.depo.gal/web/boppo/detalle/-/boppo/2026/09/09/2026060245",
-              "localizador": "BOPPO n.º 173 de 09-09-2026: padrón trimestral de la tasa por suministro de agua del Polígono de A Reigosa.",
-              "fecha_consulta": "2026-10-18",
-              "ámbito": "Concello de Ponte Caldelas / BOPPO."
-            }
-          }
-        ]
-      }
+      "evaluaciones": [
+        {
+          "criterio": "Precio Suelo",
+          "peso": 0.07767,
+          "nota_o_intervalo": 50,
+          "estado": "nota_academica_parcial_precio_publicado"
+        },
+        {
+          "criterio": "Acceso a instalaciones",
+          "peso": 0.05825,
+          "nota_o_intervalo": 100,
+          "estado": "nota_preliminar_oferta_infraestructuras_publicada"
+        },
+        {
+          "criterio": "Seguridad",
+          "peso": 0.05825,
+          "nota_o_intervalo": [
+            0,
+            100
+          ],
+          "estado": "intervalo_seguridad_respaldo_primario_parcial"
+        },
+        {
+          "criterio": "Meteorología",
+          "peso": 0.01942,
+          "nota_o_intervalo": 75,
+          "estado": "nota_academica_proxy_reanalisis_completo"
+        },
+        {
+          "criterio": "Integración Logística",
+          "peso": 0.08738,
+          "nota_o_intervalo": 37.5,
+          "estado": "nota_BASE_puntual_sensibilidad_separada"
+        },
+        {
+          "criterio": "Acceso a distribuidores",
+          "peso": 0.08738,
+          "nota_o_intervalo": 100,
+          "estado": "cobertura_publicada_completa_cinco_categorias"
+        },
+        {
+          "criterio": "Competencia",
+          "peso": 0.06796,
+          "nota_o_intervalo": 100,
+          "estado": "cobertura_de_capacidades_publicadas_preliminar"
+        },
+        {
+          "criterio": "Demanda local",
+          "peso": 0.09709,
+          "nota_o_intervalo": 0,
+          "estado": "nota_censo_cerrado_plantas_motores_b1_1"
+        },
+        {
+          "criterio": "Coste de mano de obra",
+          "peso": 0.06796,
+          "nota_o_intervalo": 50,
+          "estado": "nota_academica_benchmark_anual_tabla_publicada"
+        },
+        {
+          "criterio": "Acceso a mano de obra cualificada",
+          "peso": 0.07767,
+          "nota_o_intervalo": 100,
+          "estado": "dos_familias_formativas_y_empleo_industrial_cuenca_60_min_acreditados"
+        },
+        {
+          "criterio": "Acceso a subvenciones",
+          "peso": 0.07767,
+          "nota_o_intervalo": 100,
+          "estado": "nota_marco_publico_subvenciones_mapa_regional_b2_1"
+        },
+        {
+          "criterio": "Carga impositiva",
+          "peso": 0.09709,
+          "nota_o_intervalo": 75,
+          "estado": "nota_benchmark_municipal_regimen_ordinario"
+        },
+        {
+          "criterio": "Coste de acceso de agua",
+          "peso": 0.05825,
+          "nota_o_intervalo": [
+            75,
+            100
+          ],
+          "estado": "intervalo_proxy_75_100_padron_activo_boppo_2026_b3_1"
+        },
+        {
+          "criterio": "Gestión de residuos",
+          "peso": 0.04854,
+          "nota_o_intervalo": 100,
+          "estado": "cobertura_completa_cuatro_familias_gestores_autorizados_90_min"
+        },
+        {
+          "criterio": "Restricciones medioambientales",
+          "peso": 0.01942,
+          "nota_o_intervalo": [
+            0,
+            100
+          ],
+          "estado": "condiciones_ambientales_locales_pendientes"
+        }
+      ]
     }
   ],
   "pendientes_comunes": [
@@ -4581,32 +3477,32 @@
     {
       "criterio": "Carga impositiva",
       "regla": "data/emplazamiento/criterios-usuario.json:criterios[nombre=Carga impositiva].regla_evaluacion",
-      "pendiente": "Cerrada en 75 puntos en cinco emplazamientos (Magaz, Teruel, Zaragoza con Calle Castillo de Capua en 3.ª categoría = 2,56, Salvaterra y Ponte Caldelas) y acotada a [0, 50] en Miranda de Ebro (calle Ircio en 2.ª categoría = 2,19; pendiente solo de si supera el umbral del 10% de mayor valor catastral del IBI diferenciado)."
+      "pendiente": "Completar ordenanzas y categorías de calle de las nuevas candidaturas bajo las mismas bases; conservar exención de IAE solo como sensibilidad."
     },
     {
       "criterio": "Coste de acceso de agua",
       "regla": "data/emplazamiento/criterios-usuario.json:criterios[nombre=Coste de acceso de agua].regla_evaluacion",
-      "pendiente": "Adoptadas las ordenanzas fiscales municipales como proxies territoriales en fase preliminar (Opción B3.1): 100 puntos en Magaz y Teruel, 75 puntos en Zaragoza y Salvaterra, 50 puntos en Ircio y [75, 100] en A Reigosa."
+      "pendiente": "Contrastar tarifa territorial y red atribuible a cada nueva candidatura con el mismo perfil; capacidad y acceso inicial se comprueban aparte."
     },
     {
       "criterio": "Gestión de residuos",
       "regla": "data/emplazamiento/criterios-usuario.json:criterios[nombre=Gestión de residuos].regla_evaluacion",
-      "pendiente": "Cobertura completa de las 4 familias acreditada a <= 90 min (100 puntos) en Magaz, Ircio, Zaragoza, Salvaterra y Ponte Caldelas; en Teruel se acredita gestor de virutas a 6,36 min ([25, 100] puntos, quedando los gestores de residuos peligrosos a 92–96 min)."
+      "pendiente": "Contrastar cuatro familias y rutas propias de las nuevas candidaturas; los gestores de las existentes se conservan como evidencia, sin acreditar aceptación contractual."
     },
     {
       "criterio": "Coste de mano de obra",
       "regla": "data/emplazamiento/criterios-usuario.json:criterios[nombre=Coste de mano de obra].regla_evaluacion",
-      "pendiente": "Cerrado en las seis alternativas: 75 puntos en Palencia, Teruel y Zaragoza; 50 puntos en Burgos y Pontevedra."
+      "pendiente": "Completar las referencias de convenio del mismo año para las provincias de las nuevas candidaturas, sin trasladar salarios de otras provincias."
     },
     {
       "criterio": "Acceso a mano de obra cualificada",
       "regla": "data/emplazamiento/criterios-usuario.json:criterios[nombre=Acceso a mano de obra cualificada].regla_evaluacion",
-      "pendiente": "Cerrado en 100 puntos en las seis alternativas bajo el criterio estándar de cuenca laboral a <= 60 minutos (Opción 5A: 2+ familias de FP industrial + > 1.000 afiliados industriales en la cuenca de desplazamiento)."
+      "pendiente": "Completar empleo industrial y dos familias formativas en una cuenca propia de <=60min para cada nueva candidatura, sin inferir personas contratables."
     },
     {
       "criterio": "Acceso a subvenciones",
       "regla": "data/emplazamiento/criterios-usuario.json:criterios[nombre=Acceso a subvenciones].regla_evaluacion",
-      "pendiente": "Cerrado según el marco público de programas de subvención a fondo perdido y el Mapa de Ayudas Regionales 2022–2027 (Opción B2.1): 100 puntos en Magaz, Ircio, PLATEA Teruel, PLISAN y A Reigosa; 75 puntos en PLAZA Zaragoza (excluida de ZPE de Incentivos Regionales por Art. 1 RD 619/2022)."
+      "pendiente": "Verificar programa activo y elegibilidad preliminar por candidatura; cobertura territorial no equivale a ayuda concedida."
     },
     {
       "criterio": "Seguridad",
@@ -4622,5 +3518,8 @@
       "motivo": "La oferta identificada ya se vincula a rutas en evaluaciones; el censo de plantas de motores queda cerrado (Opción B1.1)."
     }
   ],
-  "limite": "La comparación conserva los quince pesos y los intervalos de medidas desconocidas. Las notas no compensan incompatibilidades físicas o legales. Se mantiene la elección de la variante escalonada de Magaz A.2 aceptada el 18 de octubre de 2026 y no se reabren A-01 a A-07; la corrección del respaldo de Seguridad modifica las cotas numéricas, sin sustituir aquella decisión."
+  "limite": "Sin elección hasta disponer de candidaturas con admisibilidad preliminar resuelta y comparación homogénea.",
+  "preseleccion": "data/emplazamiento/preseleccion.json",
+  "modo": "seleccion_academica_con_condiciones",
+  "procedencia_notas": "Notas y estados del registro Git 93b5ffacbef97b174b33d85639e16d5912507f8d:data/emplazamiento/comparacion-criterios.json, unidos por identidad y criterio a evidencia_criterios actual. Se conservan medidas y fuentes actuales; precio de Aragón queda desconocido, logística usa BASE puntual y restricciones ambientales [0,100]."
 }

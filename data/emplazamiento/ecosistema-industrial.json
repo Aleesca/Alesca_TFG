@@ -186,7 +186,7 @@
       ],
       "fuente": "https://www.media.stellantis.com/es-es/",
       "rol_candidato": "Usuario industrial potencial para Demanda local, sin compras ni contratos supuestos",
-      "limitaciones": "Acredita factoria de automocion a <=90 min de PLISAN (39,34 min) y A Reigosa (40,98 min); no acredita compra externa ni contrato.",
+      "limitaciones": "La planta de ensamblaje de vehículos no acredita fabricación de motores ni compra externa. Para A Reigosa consta acceso vial; no extender a nuevas candidaturas.",
       "id_ruta": "ECO-STELLANTIS-VIG"
     },
     {
@@ -442,22 +442,12 @@
         ],
         "nota_cerrada": 25
       },
-      "ESP-CYL-02": {
-        "plantas_motores_identificadas": 0,
-        "entidades": [],
-        "nota_cerrada": 0
-      },
       "ESP-ARA-01": {
         "plantas_motores_identificadas": 0,
         "entidades": [],
         "nota_cerrada": 0
       },
       "ESP-ARA-03": {
-        "plantas_motores_identificadas": 0,
-        "entidades": [],
-        "nota_cerrada": 0
-      },
-      "ESP-GAL-01": {
         "plantas_motores_identificadas": 0,
         "entidades": [],
         "nota_cerrada": 0

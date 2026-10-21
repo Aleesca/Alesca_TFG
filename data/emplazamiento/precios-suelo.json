@@ -1,16 +1,16 @@
 {
-  "fecha_consulta": "2026-10-16",
+  "fecha_consulta": "2026-10-21",
   "inmuebles": [
     {
       "espacio_id": "ESP-CYL-01",
-      "parcela": "Magaz UA-1 M2-12",
-      "superficie_adoptada_catastro_m2": 7538,
-      "superficie_comercial_base_precio_m2": 7539.71,
-      "precio_base_publicado_eur": 137524.31,
-      "precio_por_m2_publicado_eur": 18.24,
+      "parcela": "Magaz M2-09 + M2-10 + M2-11 + M2-12",
+      "superficie_adoptada_catastro_m2": 23565,
+      "superficie_comercial_base_precio_m2": 23566.59,
+      "precio_base_publicado_eur": 415238.09,
+      "precio_por_m2_publicado_eur": null,
       "iva_porcentaje": 21,
-      "iva_importe_publicado_eur": 28880.11,
-      "total_con_iva_publicado_eur": 166404.42,
+      "iva_importe_publicado_eur": null,
+      "total_con_iva_publicado_eur": null,
       "precio_bonificado_publicado_eur": null,
       "precio_bonificado_por_m2_publicado_eur": null,
       "condicion_bonificacion": "No se aplica bonificación: Magaz no figura en la relación de polígonos beneficiarios publicada por ICECYL para 2026-2027.",
@@ -20,56 +20,46 @@
       "condicion_disponibilidad": "Estado del catálogo; no confirma reserva ni disponibilidad contractual al consultar.",
       "fuente_precio": {
         "url": "https://empresas.jcyl.es/web/jcyl/binarios/1021/887/Magaz%20precios.pdf?blobheader=application%2Fpdf%3Bcharset%3DUTF-8&blobnocache=true",
-        "localizador": "PDF PRECIOS PARCELAS 2026-2027, tabla industrial, fila M2-12; superficie, precio unitario, precio, IVA y total.",
+        "localizador": "Tarifa2026–2027, filas M2-09 a M2-12: importes publicados sumados, sin reconstrucción con unitarios redondeados.",
         "tipo": "Inventario oficial ICECYL"
       },
       "fuente_vigencia_y_bonificacion": {
         "url": "https://empresas.jcyl.es/web/es/suelo-industrial-tecnologico/nuevas-medidas-impulso-actividad.html",
         "localizador": "Medidas de impulso: aprobación de precios el 22-12-2025, periodo 2026-2027 y relación de polígonos con bonificación del 50%."
       },
-      "agrupacion_colindante_adoptada_opcion_A2": {
-        "parcelas": ["M2-10", "M2-11", "M2-12"],
-        "superficie_catastral_total_m2": 17584,
-        "superficie_comercial_base_precio_total_m2": 17585.71,
-        "precio_por_m2_publicado_eur": 18.24,
-        "precio_base_total_sin_iva_eur": 320763.35,
-        "iva_porcentaje": 21,
-        "iva_importe_total_eur": 67360.30,
-        "total_con_iva_eur": 388123.65,
-        "desglose_lotes": [
-          {"parcela": "M2-10", "ref_catastral": "9590310UM7499S", "superficie_m2": 5198.0, "precio_base_eur": 94811.52, "iva_eur": 19910.42, "total_con_iva_eur": 114721.94},
-          {"parcela": "M2-11", "ref_catastral": "9590311UM7499S", "superficie_m2": 4848.0, "precio_base_eur": 88427.52, "iva_eur": 18569.78, "total_con_iva_eur": 106997.30},
-          {"parcela": "M2-12", "ref_catastral": "9590312UM7499S", "superficie_m2": 7539.71, "precio_base_eur": 137524.31, "iva_eur": 28880.11, "total_con_iva_eur": 166404.42}
-        ],
-        "localizador": "PDF PRECIOS PARCELAS 2026-2027 (Magaz precios.pdf), tabla industrial, filas M2-10, M2-11 y M2-12: las tres mantienen el mismo precio unitario de 18,24 €/m² (100 puntos en la rúbrica de Precio Suelo)."
-      }
-    },
-    {
-      "espacio_id": "ESP-CYL-02",
-      "parcela": "Ircio Actividades 14.14",
-      "superficie_adoptada_catastro_m2": 6000,
-      "superficie_comercial_base_precio_m2": 6000,
-      "precio_base_publicado_eur": 186120,
-      "precio_por_m2_publicado_eur": 31.02,
-      "iva_porcentaje": 21,
-      "iva_importe_publicado_eur": 39085.2,
-      "total_con_iva_publicado_eur": 225205.2,
-      "precio_bonificado_publicado_eur": null,
-      "precio_bonificado_por_m2_publicado_eur": null,
-      "condicion_bonificacion": "No se aplica bonificación: Miranda de Ebro no figura en la relación de polígonos beneficiarios publicada por ICECYL para 2026-2027.",
-      "periodo_vigencia_publicado": "2026-2027",
-      "fecha_aprobacion_precios": "2025-12-22",
-      "estado_publicado": "En Venta",
-      "condicion_disponibilidad": "Estado del catálogo; no confirma reserva ni disponibilidad contractual al consultar.",
-      "fuente_precio": {
-        "url": "https://empresas.jcyl.es/web/jcyl/binarios/81/80/ircio%20precios.pdf?blobheader=application%2Fpdf%3Bcharset%3DUTF-8&blobnocache=true",
-        "localizador": "PDF PRECIOS PARCELAS 2026-2027, tabla industrial, fila 106, parcela 14.14; superficie, precio unitario, precio, IVA y total.",
-        "tipo": "Inventario oficial ICECYL"
-      },
-      "fuente_vigencia_y_bonificacion": {
-        "url": "https://empresas.jcyl.es/web/es/suelo-industrial-tecnologico/nuevas-medidas-impulso-actividad.html",
-        "localizador": "Medidas de impulso: aprobación de precios el 22-12-2025, periodo 2026-2027 y relación de polígonos con bonificación del 50%."
-      }
+      "limite_agrupacion": "Suma de ofertas de cuatro lotes, no adjudicación ni agrupación autorizada. Variante de cinco lotes documentada separadamente en configuraciones-magaz.json.",
+      "base_comun_comparacion": "Oferta base sin IVA, sin obras ni bonificación condicionada; los proxies de parque no son ofertas de parcela.",
+      "precio_medio_derivado_eur_m2": 17.61977825387551,
+      "ofertas_componentes": [
+        {
+          "parcela": "M2-09",
+          "superficie_m2": 5981.15,
+          "unitario_eur_m2": 17.33,
+          "importe_eur": 103641.37
+        },
+        {
+          "parcela": "M2-10",
+          "superficie_m2": 5198.4,
+          "unitario_eur_m2": 17.33,
+          "importe_eur": 90077.88
+        },
+        {
+          "parcela": "M2-11",
+          "superficie_m2": 4847.33,
+          "unitario_eur_m2": 17.33,
+          "importe_eur": 83994.53
+        },
+        {
+          "parcela": "M2-12",
+          "superficie_m2": 7539.71,
+          "unitario_eur_m2": 18.24,
+          "importe_eur": 137524.31
+        }
+      ],
+      "fuente_tarifa_actual": "data/emplazamiento/fuentes/magaz-precios.pdf",
+      "precision_tarifa": "Se conservan los importes publicados por fila; no se reconstruyen multiplicando superficies por los unitarios mostrados con dos decimales. La media conjunta se deriva de la suma de importes y superficies comerciales.",
+      "configuracion_id": "M2-09-12",
+      "registro_configuraciones": "data/emplazamiento/configuraciones-magaz.json"
     },
     {
       "espacio_id": "ESP-ARA-01",
@@ -107,8 +97,9 @@
             "localizador": "Registro JSON IAF id=145: campo precio_medio=39.00."
           }
         ],
-        "condicion": "Referencia oficial de precio medio del polígono publicada por el Instituto Aragonés de Fomento (39,00 EUR/m² -> 75 puntos), adoptada como proxy académico en fase de cribado preliminar por decisión operativa (Opción 3A), conforme a la práctica estándar en estudios de localización industrial previa a licitación vinculante."
-      }
+        "condicion": "Referencia territorial de precio medio; no es una oferta del lote ni permite inferir el desembolso de adquisición. Su vigencia y aplicabilidad deben distinguirse de las ofertas de parcela."
+      },
+      "base_comun_comparacion": "Oferta base sin IVA, sin obras ni bonificación condicionada; los proxies de parque no son ofertas de parcela."
     },
     {
       "espacio_id": "ESP-ARA-03",
@@ -154,36 +145,9 @@
             "localizador": "Registro JSON IAF id=327: campo precio_medio=95.00."
           }
         ],
-        "condicion": "Referencia oficial de precio medio del polígono publicada por el Instituto Aragonés de Fomento (95,00 EUR/m² -> 50 puntos), adoptada como proxy académico en fase de cribado preliminar por decisión operativa (Opción 3A), conforme a la práctica estándar en estudios de localización industrial previa a licitación vinculante."
-      }
-    },
-    {
-      "espacio_id": "ESP-GAL-01",
-      "parcela": "PLISAN LE-3.6",
-      "superficie_adoptada_catastro_m2": 8744,
-      "superficie_comercial_base_precio_m2": 8743.5,
-      "precio_base_publicado_eur": 695982.58,
-      "precio_por_m2_publicado_eur": null,
-      "precio_por_m2_calculado_eur": 79.6,
-      "base_calculo_precio_por_m2": "Cociente del precio publicado y la superficie comercial publicada; redondeado a dos decimales. No sustituye la superficie catastral adoptada.",
-      "iva_porcentaje": null,
-      "iva_importe_publicado_eur": null,
-      "condicion_iva": "El anuncio indica precio IVA excluido; tipo e importe adicional ND.",
-      "precio_bonificado_publicado_eur": null,
-      "precio_bonificado_por_m2_publicado_eur": null,
-      "fecha_oferta": "2026-03-31",
-      "periodo_vigencia_publicado": "Adjudicación directa del expediente PLISAN 2025/Compravenda (5)-LE; no se confirma vigencia del precio al 2026-10-16.",
-      "estado_publicado": "LE-3.6 figura en el anexo de precios del anuncio de adjudicación directa del 2026-03-31.",
-      "condicion_disponibilidad": "La lista actual de suelo disponible de Xestur consultada el 2026-10-16 no muestra LE-3.6; la omisión no prueba adjudicación ni retirada.",
-      "fuente_precio": {
-        "url": "https://www.xesturgalicia.com/ckfinder/userfiles/files/Anuncio/260331_Anuncio%20PLISAN.pdf",
-        "localizador": "Anexo I, tabla LISTADO DE PARCELAS PLISAN 2025/COMPRAVENDA (5)-LE, fila LE-3.6; precio total con IVA excluido.",
-        "tipo": "Anuncio oficial Xestur"
+        "condicion": "Referencia territorial de precio medio; no es una oferta del lote ni permite inferir el desembolso de adquisición. Su vigencia y aplicabilidad deben distinguirse de las ofertas de parcela."
       },
-      "fuente_estado_actual_consultado": {
-        "url": "https://www.xesturgalicia.com/index.php?opcion=solo_disponible&seccion=solo_empresarial",
-        "localizador": "Listado de parcelas disponibles consultado el 2026-10-16; no contiene fila PLISAN LE-3.6."
-      }
+      "base_comun_comparacion": "Oferta base sin IVA, sin obras ni bonificación condicionada; los proxies de parque no son ofertas de parcela."
     },
     {
       "espacio_id": "ESP-GAL-03",
@@ -209,7 +173,62 @@
       },
       "fecha_catalogo": "2026-10-16",
       "condicion_vigencia_precio": "El catálogo indica que los precios de las parcelas ofertadas son válidos salvo error tipográfico o informático. No define una fecha final de vigencia.",
-      "tratamiento_fiscal": "Tarifa oficial de venta del catálogo Xestur de 95,00 EUR/m² (50 puntos) adoptada por decisión operativa (Opción 3A) como precio base antes de impuestos Indirectos (primera transmisión empresarial de suelo urbanizado por sociedad pública)."
+      "tratamiento_fiscal": "Tarifa oficial de venta del catálogo Xestur de 95,00 EUR/m² (50 puntos) adoptada por decisión operativa (Opción 3A) como precio base antes de impuestos Indirectos (primera transmisión empresarial de suelo urbanizado por sociedad pública).",
+      "base_comun_comparacion": "Oferta base sin IVA, sin obras ni bonificación condicionada; los proxies de parque no son ofertas de parcela.",
+      "contraste_2026_10_21": {
+        "url": "https://www.xesturgalicia.com/index.php?id=308&opcion=solodisp&seccion=imprimir",
+        "superficie_comercial_m2": 21529.23,
+        "precio_unitario_base_eur_m2": 95,
+        "importe_base_publicado_eur": 2045276.88,
+        "precio_unitario_bonificado_eur_m2": 66.5,
+        "importe_bonificado_publicado_eur": 1431693.8,
+        "limite": "Importes publicados; no recomputar la oferta con la superficie catastral ni suponer elegibilidad de la bonificación."
+      }
+    },
+    {
+      "espacio_id": "ESP-CYL-03",
+      "parcela": "Ircio, agrupación propuesta 11.02 a 11.06",
+      "superficie_comercial_base_precio_m2": 20600,
+      "precio_por_m2_publicado_eur": 31.02,
+      "precio_base_publicado_eur": 639012,
+      "precio_bonificado_por_m2_publicado_eur": null,
+      "precio_bonificado_publicado_eur": null,
+      "fuente": "https://empresas.jcyl.es/web/jcyl/binarios/81/80/ircio%20precios.pdf?blobheader=application%2Fpdf%3Bcharset%3DUTF-8&blobnocache=true",
+      "fuente_base": "https://empresas.jcyl.es/web/jcyl/binarios/81/80/ircio%20precios.pdf?blobheader=application%2Fpdf%3Bcharset%3DUTF-8&blobnocache=true",
+      "localizador": "Precios parcelas 2026–2027, filas 84–88; cinco lotes En Venta de 4.120 m² y 127.802,40 EUR cada uno.",
+      "fecha_consulta": "2026-10-21",
+      "base_comun_comparacion": "Oferta base sin IVA ni obras. Las bonificaciones son sensibilidad sujeta a condiciones, no ingreso garantizado.",
+      "limite": "Importe de lotes individualmente ofertados; agrupación y cabida utilizable deben comprobarse."
+    },
+    {
+      "espacio_id": "ESP-GAL-04",
+      "parcela": "A Sionlla, agrupación propuesta D4B01A + D4B01A-2 + D4B01A-3",
+      "superficie_comercial_base_precio_m2": 30932,
+      "precio_por_m2_publicado_eur": 115,
+      "precio_base_publicado_eur": 3557180,
+      "precio_bonificado_por_m2_publicado_eur": 80.5,
+      "precio_bonificado_publicado_eur": 2490026,
+      "fuente": "https://www.xesturgalicia.com/index.php?opcion=solo_disponible&seccion=solo_empresarial",
+      "fuente_base": "https://www.xesturgalicia.com/index.php?opcion=solo_disponible&seccion=solo_empresarial",
+      "localizador": "Catálogo A Sionlla, superficies 14.120, 8.713 y 8.099 m². Ordenanzas, apartado4.3.4, variante4.B.",
+      "fecha_consulta": "2026-10-21",
+      "base_comun_comparacion": "Oferta base sin IVA ni obras. Las bonificaciones son sensibilidad sujeta a condiciones, no ingreso garantizado.",
+      "limite": "Importe de lotes individualmente ofertados; agrupación y cabida utilizable deben comprobarse."
+    },
+    {
+      "espacio_id": "ESP-GAL-05",
+      "parcela": "Viveiro, III.19",
+      "superficie_comercial_base_precio_m2": 11545.06,
+      "precio_por_m2_publicado_eur": 70,
+      "precio_base_publicado_eur": 808154.19,
+      "precio_bonificado_por_m2_publicado_eur": 35,
+      "precio_bonificado_publicado_eur": 404077.1,
+      "fuente": "https://www.xesturgalicia.com/index.php?id=421&opcion=solodisp&seccion=imprimir",
+      "fuente_base": "https://www.xesturgalicia.com/index.php?opcion=solo_disponible&seccion=solo_empresarial",
+      "localizador": "Catálogo, fila III.19; plano parcelario, III.19; PE421, arts.7–9,18 y21.",
+      "fecha_consulta": "2026-10-21",
+      "base_comun_comparacion": "Oferta base sin IVA ni obras. Las bonificaciones son sensibilidad sujeta a condiciones, no ingreso garantizado.",
+      "limite": "Importe de lotes individualmente ofertados; agrupación y cabida utilizable deben comprobarse."
     }
   ]
 }

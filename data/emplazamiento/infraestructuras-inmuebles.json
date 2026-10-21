@@ -1,10 +1,10 @@
 {
   "consulta": "2026-10-16",
-  "alcance": "Hechos públicos para comparación de las seis parcelas vigentes. La existencia de redes en un parque o de posibilidad de acometida no acredita capacidad, coste, punto de conexión, plazo ni contratación para la parcela. No contiene puntuaciones ni declara aptitud final.",
+  "alcance": "Evidencia pública del subconjunto de cuatro identidades previamente contrastadas; las nuevas se documentan en identificacion-inmuebles.json. Red de parque no acredita capacidad para el programa conceptual.",
   "inmuebles": [
     {
       "id": "ESP-CYL-01",
-      "nombre": "Magaz UA-1 M2-12",
+      "nombre": "Magaz: evidencia del parque y referencia territorial M2-12",
       "uso_publicado": {
         "valor": "Industrial; M2-12 está en la manzana 2, indicada para empresas que precisen superficies extensivas",
         "ambito": "ficha ICECYL; no sustituye el cotejo de la normativa específica",
@@ -33,8 +33,7 @@
           "ambito": "parámetro general publicado para industria"
         },
         "retranqueos": {
-          "valor": null,
-          "estado": "no localizado en la ficha disponible",
+          "valor": "Hipótesis industria grande:10m a viales,5m fondo/laterales; continuidad urbanística interior pendiente.",
           "fuente": "S-MAG-FICHA"
         }
       },
@@ -75,86 +74,9 @@
         "estado": "no localizada en las fuentes oficiales consultadas"
       },
       "hechos_que_distinguen": [
-        "M2-12 tiene 7.538 m² catastrales; ICECYL publica 7.539,71 m² comerciales y la ubica en manzana 2, para empresas que precisan superficies extensivas."
-      ]
-    },
-    {
-      "id": "ESP-CYL-02",
-      "nombre": "Ircio Actividades 14.14",
-      "uso_publicado": {
-        "valor": "Industria de densidad media",
-        "ambito": "parcela 14.14 según catálogo del gestor",
-        "fuente": "S-IRCIO-PARCELA"
-      },
-      "urbanismo": {
-        "parcela_minima_m2": {
-          "valor": 3000,
-          "fuente": "S-IRCIO-FICHA",
-          "ambito": "categoría Industria Densidad Media"
-        },
-        "edificabilidad_m2_m2": {
-          "valor": 1,
-          "fuente": "S-IRCIO-FICHA",
-          "ambito": "categoría Industria Densidad Media, atribuida por la ficha del gestor a 14.14"
-        },
-        "ocupacion_maxima": {
-          "valor": null,
-          "condicion": "La ficha indica Área de Movimiento para Industria Densidad Media, sin porcentaje numérico publicado.",
-          "fuente": "S-IRCIO-FICHA"
-        },
-        "altura_maxima_m": {
-          "valor": 14,
-          "condicion": "a cornisa, fila Industria Densidad Media",
-          "fuente": "S-IRCIO-FICHA"
-        },
-        "retranqueos": {
-          "valor": {
-            "frente_m": 10,
-            "resto_linderos_m": 5
-          },
-          "fuente": "S-IRCIO-FICHA",
-          "ambito": "categoría Industria Densidad Media"
-        }
-      },
-      "infraestructuras": {
-        "electricidad": {
-          "valor": "Red de baja y media tensión",
-          "nivel": "polígono",
-          "fuente": "S-IRCIO-FICHA"
-        },
-        "agua": {
-          "valor": "Red municipal",
-          "nivel": "polígono",
-          "fuente": "S-IRCIO-FICHA"
-        },
-        "saneamiento": {
-          "valor": "Depuradora municipal",
-          "nivel": "polígono",
-          "fuente": "S-IRCIO-FICHA"
-        },
-        "telecomunicaciones": {
-          "valor": "Canalización para voz y datos; fibra óptica indicada",
-          "nivel": "polígono",
-          "fuente": "S-IRCIO-FICHA"
-        },
-        "gas": {
-          "valor": "Gas natural indicado",
-          "nivel": "polígono",
-          "fuente": "S-IRCIO-FICHA"
-        }
-      },
-      "acceso_viario": {
-        "valor": "Acceso próximo a A-68; conexión a N-I a través del polígono de Bayas; enlace desde E-804 y nuevo puente a A-2120, según ficha del gestor. Se publica comunicación con ferrocarril Miranda-Zaragoza.",
-        "nivel": "polígono; no prueba apartadero ni conexión ferroviaria de 14.14",
-        "fuente": "S-IRCIO-FICHA"
-      },
-      "seguridad_vigilancia": {
-        "valor": null,
-        "estado": "no localizada en la ficha oficial consultada"
-      },
-      "hechos_que_distinguen": [
-        "Clasificación publicada como industria de densidad media; la ficha asigna edificabilidad 1,0 m²/m², área de movimiento y altura a cornisa de 14 m. BT/MT, gas natural y ferrocarril aparecen a escala del polígono."
-      ]
+        "Tres parcelas contiguas con 17.584 m² catastrales; parámetros generales del parque sujetos a contraste conjunto."
+      ],
+      "limite_configuraciones": "La información del parque y la referencia M2-12 no acreditan acometidas ni acceso de las configuraciones M2-09 a M2-12 o M2-08 a M2-12."
     },
     {
       "id": "ESP-ARA-01",
@@ -298,79 +220,6 @@
       ]
     },
     {
-      "id": "ESP-GAL-01",
-      "nombre": "PLISAN LE-3.6",
-      "uso_publicado": {
-        "valor": "Parcela de la zona logística empresarial PLISAN; uso y categoría urbanística exactos de LE-3.6 requieren cotejo con el anexo de parcela del procedimiento",
-        "ambito": "PLISAN Salvaterra de Miño-As Neves",
-        "fuente": "S-PLISAN-CONCURSO"
-      },
-      "urbanismo": {
-        "edificabilidad_m2_m2": {
-          "valor": 0.7,
-          "fuente": "S-PLISAN-ELECTRICIDAD",
-          "ambito": "LE-3.6; tabla identifica uso Logístico Empresarial y superficie edificable de 6.120,45 m² sobre superficie total 8.743,50 m²"
-        },
-        "ocupacion_maxima": {
-          "valor": null,
-          "condicion": "Art. 50: ocupación máxima es la resultante de aplicar conjuntamente edificabilidad y retranqueos; no hay porcentaje fijo publicado para LE-3.6.",
-          "fuente": "S-PLISAN-NORMAS"
-        },
-        "altura_maxima_m": {
-          "valor": 18,
-          "condicion": "altura máxima de cornisa según art. 52 para la norma agrupada CI/UI/LT/LE; el artículo permite incremento condicionado, sujeto a sus límites; no se aplica aquí sin verificar sus condiciones",
-          "fuente": "S-PLISAN-NORMAS"
-        },
-        "retranqueos": {
-          "valor": {
-            "frente_m": 15,
-            "linderos_m": 5,
-            "fondo_m": 5
-          },
-          "condicion": "Art. 49 para fachada logística/industrial con atraque de vehículos pesados: 15 m a alineaciones exteriores; puede reducirse a 7 m en fachadas sin atraque/manobra pesada o módulos de oficinas. Lindero 5 m y fondo 5 m.",
-          "fuente": "S-PLISAN-NORMAS"
-        }
-      },
-      "infraestructuras": {
-        "electricidad": {
-          "valor": "Tabla específica LE-3.6: demanda de potencia atribuida 306 kW (50 W/m² sobre 6.120,45 m² edificables).",
-          "nivel": "demanda atribuida de proyecto, no capacidad disponible, potencia contratada ni acometida firme",
-          "fuente": "S-PLISAN-ELECTRICIDAD"
-        },
-        "agua": {
-          "valor": "Condiciones de referencia de suministro para categoría LE: caudal medio diario 0,34 l/s·ha, punta 0,73 l/s·ha y presión mínima en acometida 0,25 MPa (grupo de presión).",
-          "nivel": "servicios en viales de sistemas generales de primera fase; debe verificarse según ubicación y justificarse en proyectos de urbanización. Caudales superiores requieren aprobación de PLISAN según disponibilidad.",
-          "fuente": "S-PLISAN-SERVICIOS"
-        },
-        "saneamiento": {
-          "valor": "Se prevén dos acometidas independientes, una a pluviales y otra a fecales. Para LE, caudal de referencia fecales 0,24 l/s·ha medio y 0,52 l/s·ha punta. La conexión requiere red en servicio y permiso de vertido.",
-          "nivel": "condiciones generales; permiso y capacidad de conexión no concedidos a LE-3.6",
-          "fuente": "S-PLISAN-SERVICIOS"
-        },
-        "telecomunicaciones": {
-          "valor": null,
-          "estado": "Art. 39 exige cumplir la normativa vigente, pero el anexo consultado no especifica red/operador ni fibra para LE-3.6.",
-          "fuente": "S-PLISAN-NORMAS"
-        },
-        "gas": {
-          "valor": null,
-          "estado": "no especificado en los anexos consultados para LE-3.6"
-        }
-      },
-      "acceso_viario": {
-        "valor": "La modificación del proyecto sectorial prevé accesos desde ejes estructurantes/glorietas y viario interior; la ejecución requiere proyecto técnico de urbanización. No acredita acceso individual construido en LE-3.6.",
-        "nivel": "ordenación del ámbito, no parcela",
-        "fuente": "S-PLISAN-DOG2024"
-      },
-      "seguridad_vigilancia": {
-        "valor": null,
-        "estado": "no localizada en fuentes de Xestur consultadas"
-      },
-      "hechos_que_distinguen": [
-        "LE-3.6 se clasifica como Logístico Empresarial, edificabilidad 0,70 (6.120,45 m²) y demanda eléctrica de proyecto atribuida de 306 kW; no es potencia disponible. La ocupación se determina por edificabilidad y retranqueos; fachada con maniobra pesada tiene retranqueo de 15 m y los linderos/fondo de 5 m. Agua y saneamiento tienen condiciones de referencia sujetas a ubicación, disponibilidad y permisos."
-      ]
-    },
-    {
       "id": "ESP-GAL-03",
       "nombre": "A Reigosa P-08",
       "uso_publicado": {
@@ -481,16 +330,7 @@
       "localizador": "Secciones Localización y comunicaciones, Servicios, Parámetros urbanísticos y Superficies",
       "fecha_consulta": "2026-10-16",
       "fecha_documento": "2016",
-      "limitacion": "La ficha es de todo el polígono y su tabla urbanística contiene categorías; no asignar cifras a 14.14 sin asociar correctamente la columna de densidad media."
-    },
-    "S-IRCIO-PARCELA": {
-      "titulo": "14.14",
-      "entidad": "Miranda Empresas",
-      "url": "https://mirandaempresas.com/parcela/14-14/",
-      "localizador": "Ficha parcela: 6.000 m², disponible, industria densidad media",
-      "fecha_consulta": "2026-10-16",
-      "fecha_publicacion": "2016-06-14",
-      "limitacion": "Estado de catálogo, no reserva ni disponibilidad jurídica actual; no detalla acometidas."
+      "limitacion": "Ficha de parque con categorías urbanísticas: contrastar la columna aplicable a cada nueva configuración."
     },
     "S-PLATEA-LI17": {
       "titulo": "Web PLATEA LI-1.7",
@@ -531,51 +371,6 @@
       "localizador": "§§2.1–2.8 abastecimiento y agua; §§3.1–3.2 subestaciones; §4.1 redes de servicios; §§5–6 viario y accesos",
       "fecha_consulta": "2026-10-16",
       "limitacion": "Datos de infraestructura del parque. No asignan capacidad, punto de conexión, plazo, coste o contrato a la parcela ALI-30."
-    },
-    "S-PLISAN-CONCURSO": {
-      "titulo": "Procedimiento de adquisición de parcelas PLISAN, expediente PLISAN 2025/COMPRAVENDA (5)-LE",
-      "entidad": "Xestur Galicia",
-      "url": "https://www.xesturgalicia.com/index.php?id=29&opcion=ver_concurso&seccion=solo_empresarial",
-      "localizador": "Objeto y apartados 1, 3 y 6: anexo I describe parcelas/cargas; documentación incluye ordenanzas y datos de suministros",
-      "fecha_consulta": "2026-10-16",
-      "limitacion": "La página indica dónde están los anexos y que contienen datos; esta consulta no atribuye valores de servicios a LE-3.6."
-    },
-    "S-PLISAN-DOG2024": {
-      "titulo": "Modificación puntual n.º 2 del Proyecto Sectorial PLISAN",
-      "entidad": "Xunta de Galicia, DOG",
-      "url": "https://www.xunta.gal/dog/Publicados/2024/20240619/AnuncioC3Q2-130624-0003_es.html",
-      "localizador": "Normativa/proyecto: accesos, conexiones viarias/interiores y obras de urbanización por proyecto técnico",
-      "fecha_publicacion": "2024-06-19",
-      "fecha_consulta": "2026-10-16",
-      "limitacion": "Ordenación y previsión del ámbito; no acredita obra terminada, acceso individual ni servicio de parcela."
-    },
-    "S-PLISAN-SERVICIOS": {
-      "titulo": "Condiciones de suministro de servicios a usuarios de la PLISAN",
-      "entidad": "Consorcio Zona Franca de Vigo / Xunta de Galicia / Autoridad Portuaria de Vigo",
-      "url": "https://www.xesturgalicia.com/ckfinder/userfiles/files/DOC_PLISAN.zip",
-      "documento_contenido": "1.- Condicions_subministro servizos usuarios.pdf",
-      "localizador": "Tabla de servicios, columna LE; nota 1 y notas 2–4",
-      "fecha_consulta": "2026-10-16",
-      "limitacion": "Condiciones para viales de sistemas generales de primera fase; deben verificarse para ubicación de cada parcela y justificarse en proyectos de urbanización. Caudales superiores dependen de aprobación y disponibilidad."
-    },
-    "S-PLISAN-ELECTRICIDAD": {
-      "titulo": "Suministro eléctrico de parcelas LE - PLISAN",
-      "entidad": "Consorcio Zona Franca de Vigo / Xunta de Galicia / Autoridad Portuaria de Vigo",
-      "url": "https://www.xesturgalicia.com/ckfinder/userfiles/files/DOC_PLISAN.zip",
-      "documento_contenido": "2.- Condiciones subministro eléctrico parcelas LE- PLISAN-.pdf",
-      "localizador": "Fila LE 3 6: 8.743,50 m², coeficiente 0,70, 6.120,45 m² edificables, 50 W/m², 306 kW de demanda atribuida",
-      "fecha_consulta": "2026-10-16",
-      "limitacion": "La cifra Pd se define como demanda de potencia atribuida, no como capacidad disponible ni suministro contratado; no publica tensión o punto de conexión específico."
-    },
-    "S-PLISAN-NORMAS": {
-      "titulo": "Normas de edificación del proyecto sectorial para la implantación de la PLISAN",
-      "entidad": "Xunta de Galicia / Instituto Galego da Vivenda e Solo / Consorcio Zona Franca de Vigo / Autoridad Portuaria de Vigo",
-      "url": "https://www.xesturgalicia.com/ckfinder/userfiles/files/DOC_PLISAN.zip",
-      "documento_contenido": "4.- Normativa_proxecto_sectorial_Plisan.pdf",
-      "localizador": "Arts. 49 (p. 22; recuamentos), 50 (p. 22; ocupación), 51 (p. 22; edificabilidad), 52 (p. 22; altura) y 39 (p. 13; telecomunicaciones)",
-      "fecha_documento": "2024-04 aprobación definitiva",
-      "fecha_consulta": "2026-10-16",
-      "limitacion": "Reglas aplicables a grupo de zonas CI/UI/LT/LE; altura incrementable solo bajo condiciones del art. 52. No sustituye comprobación de licencia o requisitos específicos del proyecto."
     },
     "S-REIGOSA-FICHA": {
       "titulo": "Ficha parque empresarial P.E. A Reigosa (Pontecaldelas)",

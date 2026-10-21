@@ -1,4 +1,4 @@
-"""Indicadores geograficos reproducibles para comparar los seis emplazamientos."""
+"""Indicadores geograficos reproducibles del subconjunto con datos propios."""
 
 import gzip
 import hashlib
@@ -205,7 +205,7 @@ def weather_events(daily):
 
 
 def climate_indicators(data, ids):
-    """Verifica un modelo y periodo comun antes de resumir las seis series."""
+    """Verifica un modelo y periodo comun antes de resumir las series propias."""
     rows = data["series"]
     if len(rows) != len(ids) or {r["espacio_id"] for r in rows} != set(ids):
         raise ValueError("Series climaticas no corresponden al inventario")

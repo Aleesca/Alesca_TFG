@@ -192,35 +192,6 @@
       ]
     },
     {
-      "inmueble_id": "ESP-CYL-02",
-      "municipio": "Miranda de Ebro",
-      "familias_confirmadas": [
-        "virutas/recortes (LER 12 01 01, 12 01 03 en GPA Burgos a 70,73 min)",
-        "fluidos/emulsiones (LER 12 01 09* en GPA Burgos a 70,73 min)",
-        "absorbentes/envases (LER 15 01 10*, 15 02 02* en GPA Burgos a 70,73 min)",
-        "finos/lodos de mecanizado y rectificado (LER 12 01 14* en GPA Burgos a 70,73 min)"
-      ],
-      "familias_pendientes": [],
-      "cobertura_minima_documentada": 4,
-      "cobertura_maxima_posible": 4,
-      "intervalo_nota_0_100": [
-        100,
-        100
-      ],
-      "radio_90_min_ruta_verificado": true,
-      "gestores_en_rango_90_min": [
-        {
-          "nodo_entidad": "RES-GPA",
-          "tipo_posicion": "referencia_geocodificada_building",
-          "ida_estimada_min": 70.735,
-          "vuelta_estimada_min": 69.06333333333333,
-          "maximo_ida_vuelta_estimado_min": 70.735,
-          "ambito_90_min_en_ambas_direcciones": true,
-          "ambito_60_min_en_ambas_direcciones": false
-        }
-      ]
-    },
-    {
       "inmueble_id": "ESP-ARA-01",
       "municipio": "Teruel",
       "familias_confirmadas": [
@@ -283,44 +254,6 @@
           "ida_estimada_min": 12.738333333333333,
           "vuelta_estimada_min": 13.343333333333334,
           "maximo_ida_vuelta_estimado_min": 13.343333333333334,
-          "ambito_90_min_en_ambas_direcciones": true,
-          "ambito_60_min_en_ambas_direcciones": true
-        }
-      ]
-    },
-    {
-      "inmueble_id": "ESP-GAL-01",
-      "municipio": "Salvaterra de Miño",
-      "familias_confirmadas": [
-        "virutas/recortes (LER 12 01 01, 12 01 03 en Toca Salgado / TOYSAL Vigo a 37,72 min)",
-        "fluidos/emulsiones (LER 12 01 09* en CODISOIL O Porriño a 24,10 min)",
-        "absorbentes/envases (LER 15 01 10*, 15 02 02* en CODISOIL O Porriño a 24,10 min)",
-        "finos/lodos de mecanizado y rectificado (LER 12 01 15 autorizado en CODISOIL O Porriño a 24,10 min)"
-      ],
-      "familias_pendientes": [],
-      "cobertura_minima_documentada": 4,
-      "cobertura_maxima_posible": 4,
-      "intervalo_nota_0_100": [
-        100,
-        100
-      ],
-      "radio_90_min_ruta_verificado": true,
-      "gestores_en_rango_90_min": [
-        {
-          "nodo_entidad": "RES-CODISOIL",
-          "tipo_posicion": "referencia_geocodificada_poligono",
-          "ida_estimada_min": 24.096666666666668,
-          "vuelta_estimada_min": 23.003333333333334,
-          "maximo_ida_vuelta_estimado_min": 24.096666666666668,
-          "ambito_90_min_en_ambas_direcciones": true,
-          "ambito_60_min_en_ambas_direcciones": true
-        },
-        {
-          "nodo_entidad": "RES-TOYSAL",
-          "tipo_posicion": "referencia_geocodificada_vial",
-          "ida_estimada_min": 37.718333333333334,
-          "vuelta_estimada_min": 36.66833333333333,
-          "maximo_ida_vuelta_estimado_min": 37.718333333333334,
           "ambito_90_min_en_ambas_direcciones": true,
           "ambito_60_min_en_ambas_direcciones": true
         }
@@ -428,57 +361,6 @@
       "nota_metodologica": "25 puntos por medida acreditada. Cada medida desconocida conserva [0,25]; solo una ausencia comprobada permite fijar cero. No localizar una fuente no demuestra ausencia ni inseguridad."
     },
     {
-      "inmueble_id": "ESP-CYL-02",
-      "municipio": "Miranda de Ebro",
-      "fecha_contraste": "2026-10-19",
-      "medidas_publicadas_atribuibles": [],
-      "medidas_desconocidas": [
-        "iluminacion_viales",
-        "control_acceso",
-        "videovigilancia",
-        "vigilancia_presencial"
-      ],
-      "medidas_ausentes_comprobadas": [],
-      "intervalo_nota_0_100": [
-        0,
-        100
-      ],
-      "fuentes": [
-        {
-          "id": "IRCIO-MATERIAL",
-          "entidad": "Ayuntamiento de Miranda de Ebro",
-          "titulo": "Suministro de material eléctrico destinado a la iluminación parcial del polígono industrial de Ircio",
-          "url": "https://www.mirandadeebro.es/documentacion/suministro-de-material-electrico-destinado-a-la-iluminacioon-parcial-del-poligono-industrial-de-ircio/",
-          "localizador": "Ficha contractual; decreto de adjudicación de 26 de diciembre de 2018",
-          "alcance": "Adjudicación de suministro de material; no prueba por sí sola instalación o puesta en servicio.",
-          "fecha_documento": "2018-12-26",
-          "fecha_consulta": "2026-10-19"
-        },
-        {
-          "id": "IRCIO-CAMARAS-URBANAS",
-          "entidad": "Ayuntamiento de Miranda de Ebro",
-          "titulo": "El Ayuntamiento de Miranda contrata la instalación de cámaras para el tráfico en cuatro puntos de la ciudad",
-          "url": "https://www.mirandadeebro.es/el-ayuntamiento-de-miranda-contrata-la-instalacion-de-camaras-para-el-trafico-en-cuatro-puntos-de-la-ciudad/",
-          "localizador": "Relación de cuatro emplazamientos urbanos",
-          "alcance": "Ninguna de las cuatro ubicaciones se identifica como acceso al polígono de Ircio; no se atribuyen cámaras al parque.",
-          "fecha_documento": "2024-01-11",
-          "fecha_consulta": "2026-10-19"
-        },
-        {
-          "id": "IRCIO-CABLE-2023",
-          "entidad": "Ayuntamiento de Miranda de Ebro",
-          "titulo": "Adquisición de cable eléctrico destinado al cableado parcial del Polígono Industrial de Ircio",
-          "url": "https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=%2Bi%2FMjPfJaU%2FCfVQHDepjGQ%3D%3D",
-          "localizador": "Anuncio de licitación, expediente 2023/00005988J, publicado el 7 de diciembre de 2023",
-          "alcance": "Suministro de cable para cableado parcial. No acredita instalación, recepción ni alumbrado en servicio.",
-          "fecha_documento": "2023-12-07",
-          "fecha_consulta": "2026-10-19"
-        }
-      ],
-      "alcance_y_limites": "La adjudicación de material y la licitación de cable no demuestran instalación. Las cámaras municipales localizadas corresponden a otros puntos urbanos.",
-      "nota_metodologica": "25 puntos por medida acreditada. Cada medida desconocida conserva [0,25]; solo una ausencia comprobada permite fijar cero. No localizar una fuente no demuestra ausencia ni inseguridad."
-    },
-    {
       "inmueble_id": "ESP-ARA-01",
       "municipio": "Teruel",
       "fecha_contraste": "2026-10-19",
@@ -580,47 +462,6 @@
         }
       ],
       "alcance_y_limites": "La vigilancia genérica de la ficha no identifica servicio presencial organizado. No se atribuyen CCTV o control de acceso del parque a empresas instaladas o aparcamientos privados.",
-      "nota_metodologica": "25 puntos por medida acreditada. Cada medida desconocida conserva [0,25]; solo una ausencia comprobada permite fijar cero. No localizar una fuente no demuestra ausencia ni inseguridad."
-    },
-    {
-      "inmueble_id": "ESP-GAL-01",
-      "municipio": "Salvaterra de Miño",
-      "fecha_contraste": "2026-10-19",
-      "medidas_publicadas_atribuibles": [],
-      "medidas_desconocidas": [
-        "iluminacion_viales",
-        "control_acceso",
-        "videovigilancia",
-        "vigilancia_presencial"
-      ],
-      "medidas_ausentes_comprobadas": [],
-      "intervalo_nota_0_100": [
-        0,
-        100
-      ],
-      "fuentes": [
-        {
-          "id": "PLISAN-NORMATIVA",
-          "entidad": "Xunta de Galicia",
-          "titulo": "Modificación puntual número 2 del proyecto sectorial de la PLISAN",
-          "url": "https://www.xunta.gal/dog/Publicados/2024/20240619/AnuncioC3Q2-130624-0003_gl.html",
-          "localizador": "Artículos 32 y 33 sobre entidad urbanística de conservación",
-          "alcance": "Define organización y funciones de conservación; no acredita servicio patrimonial en operación.",
-          "fecha_documento": "2024-06-19",
-          "fecha_consulta": "2026-10-19"
-        },
-        {
-          "id": "PLISAN-AUTEIMA-2017",
-          "entidad": "AUTEIMA",
-          "titulo": "Urbanización de la plataforma logística industrial Salvaterra do Miño-As Neves (PLISAN) 1.ª fase",
-          "url": "https://auteima.com/2017/02/08/urbanizacion-de-la-plataforma-logistica-industrial-salvaterra-do-mino-as-neves-plisan-1a-fase/",
-          "localizador": "Nota del contratista, 8 de febrero de 2017",
-          "alcance": "Anuncia un contrato firmado para suministro, instalación y montaje del alumbrado de baja tensión de la primera fase. No es un acta de recepción ni acredita el alumbrado en servicio.",
-          "fecha_documento": "2017-02-08",
-          "fecha_consulta": "2026-10-19"
-        }
-      ],
-      "alcance_y_limites": "Las funciones de la entidad de conservación, las obras ferroviarias y el anuncio del contratista no prueban medidas patrimoniales comunes en servicio.",
       "nota_metodologica": "25 puntos por medida acreditada. Cada medida desconocida conserva [0,25]; solo una ausencia comprobada permite fijar cero. No localizar una fuente no demuestra ausencia ni inseguridad."
     },
     {
@@ -1140,7 +981,7 @@
           ]
         }
       ],
-      "alcance_y_limites": "Acredita autorización IPPC en SIRGA para los códigos LER indicados y proximidad OSRM <=90 min a PLISAN (24,10 min) y A Reigosa (42,71 min). No acredita aceptación contractual ni clasificación definitiva de lodos condicionales.",
+      "alcance_y_limites": "Autorización IPPC y códigos LER en SIRGA. Acceso previo desde A Reigosa 42,71min. No acredita aceptación contractual ni acceso de nuevas candidaturas.",
       "fuente": {
         "url": "https://sirga.xunta.gal/xestores",
         "localizador": "Buscador SIRGA, ficha CODISOIL SA (NIMA 3600009408), inscripciones SC-I-IPPC-XA-00024 y SC-I-IPPC-XV-00126.",
@@ -1236,10 +1077,6 @@
       {
         "url": "https://www.diariodeburgos.es/noticia/zd5f3f187-c6af-4a95-93652039622e4a75/202510/el-desarrollo-de-ircio-choca-con-la-falta-de-mantenimiento",
         "motivo": "Quejas de empresas recogidas por un diario sobre tramos mal iluminados. No es una comprobación oficial de ausencia del alumbrado del parque y no fija la medida en cero."
-      },
-      {
-        "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-B-2015-33584",
-        "motivo": "Formaliza la urbanización de los sistemas generales de la primera fase de PLISAN. El objeto no certifica la recepción del alumbrado ni otras medidas patrimoniales."
       },
       {
         "url": "https://www.pontevedraviva.com/es/general/los-empresarios-de-a-reigosa-quieren-instalar-un-sistema-de-videovigilancia-para-evitar-robos-en-el-poligono_255362_102.html",

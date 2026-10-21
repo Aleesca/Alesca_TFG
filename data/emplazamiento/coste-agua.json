@@ -57,68 +57,6 @@
       ]
     },
     {
-      "inmueble_id": "ESP-CYL-02",
-      "municipio": "Miranda de Ebro",
-      "estado_benchmark": "nota_proxy_50_robusta_frente_a_dos_lecturas_del_tramo_ambiguo",
-      "tarifa_vigente_2026_verificada": "No se localizó una modificación posterior a la ordenanza publicada en 2022; la ordenanza declara continuidad hasta modificación o derogación expresa.",
-      "contador_25mm_publicado": false,
-      "cuota_fija": {
-        "referencia": "Uso no doméstico: mínimo trimestral de 10,17 EUR con derecho a 20 m3; alquiler de contador publicado: 0,76 EUR/trimestre, sin calibre indicado."
-      },
-      "tarifa_consumo": {
-        "unidad": "EUR/m3 salvo donde el documento no especifica inequívocamente unidad",
-        "publicado": [
-          "No doméstico, 21–40 m3/trimestre: el PDF muestra 10,74 EUR, pero la unidad/representación de tabla es ambigua; no se interpreta ni utiliza en cálculo.",
-          "41–75 m3/trimestre: 1,08 EUR/m3.",
-          "Más de 75 m3/trimestre: 2,15 EUR/m3."
-        ]
-      },
-      "calculo_10000m3": {
-        "tipo": "cotas_conservadoras_no_factura_exacta",
-        "consumo_anual_m3": 10000,
-        "periodos_anuales": 4,
-        "intervalo_coste_anual_eur_sin_iva": [
-          20855.0,
-          22554.12
-        ],
-        "intervalo_equivalente_eur_m3": [
-          2.0855,
-          2.2554119999999998
-        ],
-        "cota_inferior": "Al menos10000-4*75=9700m3 por encima del bloque75m3/trimestre;9700*2.15=20855EUR, omitiendo deliberadamente los conceptos adicionales no negativos.",
-        "cota_superior": "10000*2.15 +4*(10.17 +20*10.74 +35*1.08 +0.76). Sobrecuenta deliberadamente los bloques bajos sobre todo el consumo ya tasado al precio alto; cubre10.74EUR por bloque o por m3 sin elegir unidad.",
-        "nota_rubrica_robusta": 50,
-        "limite": "Robusta frente a esas dos lecturas tarifarias bajo ordenanza publicada con continuidad; no prueba factura exacta ni que no exista modificacion posterior. No incluye saneamiento ni acceso inicial."
-      },
-      "iva": "La ordenanza dice expresamente que sus tarifas no incluyen IVA.",
-      "acceso_inicial": {
-        "alta_uso_no_domestico_eur": 164.21,
-        "acometida_eur": 343.61,
-        "calibre": "No vinculado a calibre de 25 mm en la tabla recuperada."
-      },
-      "saneamiento_separado": "La ordenanza prevé que el recibo pueda cobrarse junto con alcantarillado y basuras; no se incorpora saneamiento al benchmark de agua. Tarifa de alcantarillado no extraída en este bloque.",
-      "condiciones": [
-        "La fuente municipal publica una tarifa general no domestica sin distinguir calibre; sirve al perfil de referencia como proxy.",
-        "El tramo21–40m3 sigue ambiguo. Las cotas cubren lectura10.74EUR por bloque o por m3 y quedan ambas en categoria2–3EUR/m3. No se resuelve su unidad por suposicion.",
-        "La ficha oficial de Ircio publica Red municipal y respalda esta atribucion preliminar. No se exige contrato individual; capacidad y vigencia efectiva quedan separadas."
-      ],
-      "fuentes": [
-        {
-          "url": "https://www.mirandadeebro.es/documentacion/fiscales-ordenanza-tasa-suministro-municipal-de-agua/",
-          "localizador": "Página municipal oficial que publica/enlaza la Ordenanza Fiscal reguladora de la tasa por suministro municipal de agua.",
-          "fecha_consulta": "2026-10-16",
-          "ámbito": "Ayuntamiento de Miranda de Ebro."
-        },
-        {
-          "url": "https://mirandadeebro.es/wp-content/uploads/FMS/B3/A8/AGUA%202022.pdf",
-          "localizador": "Ordenanza, art. 4 (tarifas), arts. 5 y 8; última modificación aprobada 22-10-2021 y aplicación desde 01-01-2022 mientras no se modifique o derogue. El documento indica que las tarifas no incluyen IVA.",
-          "fecha_consulta": "2026-10-16",
-          "ámbito": "Suministro municipal; no identifica expresamente la red del polígono Ircio."
-        }
-      ],
-      "aplicacion_calibre_referencia": "Tarifa general de uso no domestico sin discriminacion de calibre en art4; no se inventa correspondencia tecnica. contador_25mm_publicado=false significa que no se rotula ese diametro, no que se haya probado su exclusion."
-    },
-    {
       "inmueble_id": "ESP-ARA-01",
       "municipio": "Teruel",
       "estado_benchmark": "nota_proxy_100_ordenanza_municipal_teruel_adoptada",
@@ -364,56 +302,6 @@
       ]
     },
     {
-      "inmueble_id": "ESP-GAL-01",
-      "municipio": "Salvaterra de Miño",
-      "estado_benchmark": "nota_proxy_75_ordenanza_municipal_salvaterra_adoptada",
-      "tarifa_vigente_2026_verificada": "Ordenanza Fiscal publicada en BOPPO n.º 16 de 24-01-2017 con vigencia indefinida conforme al art. 17.4 TRLRHL y la disposición final de la propia ordenanza. Adoptada por decisión operativa (Opción B3.1).",
-      "contador_25mm_publicado": false,
-      "cuota_fija": {
-        "documento_2017": "Mantenimiento de contador: 6,14 EUR por semestre, sin calibre indicado; mínimo industrial semestral de 34,18 EUR con 60 m3 incluidos."
-      },
-      "tarifa_consumo": {
-        "documento_2017": [
-          "Más de 60 hasta 90 m3/semestre: 0,99 EUR/m3.",
-          "Más de 90 hasta 195 m3/semestre: 1,12 EUR/m3.",
-          "Exceso sobre 195 m3/semestre: 1,24 EUR/m3."
-        ]
-      },
-      "calculo_10000m3": {
-        "importe_semestral_tarifa_2017_eur": 6139.68,
-        "mantenimiento_contador_anual_eur_tarifa_2017": 12.28,
-        "total_anual_tarifa_2017_eur": 12291.64,
-        "equivalente_eur_m3_tarifa_2017": 1.229164,
-        "nota_rubrica_adoptada": 75,
-        "metodo": "Dos semestres de 5.000 m3: cuota mínima 34,18 EUR por los primeros 60 m3; 30 m3 a 0,99; 105 m3 a 1,12; exceso de 4.805 m3 a 1,24; mantenimiento 6,14 EUR por semestre.",
-        "estado": "Adoptado como proxy oficial del término municipal de Salvaterra de Miño (1,2292 EUR/m3 -> tramo >1–2 EUR/m3 -> 75 puntos)."
-      },
-      "iva": "Tasas municipales publicadas antes de IVA.",
-      "acceso_inicial": {
-        "alta_general_eur": 553.7,
-        "alta_desde_sala_contadores_a_contador_individual_eur": 150,
-        "reapertura_eur": 100,
-        "cargo_lineal_si_contador_no_puede_ir_en_acera_eur_m": 16,
-        "calibre": "No se publica tarifa diferenciada para 25 mm."
-      },
-      "saneamiento_separado": {
-        "publicado_2017": "Alta general de conexión a sumidoiro: 300 EUR. Cuota periódica categorizada por actividad: fábrica 204 EUR.",
-        "incluido_en_coste_agua": false
-      },
-      "condiciones": [
-        "La ordenanza BOPPO n.º 16 de 24-01-2017 mantiene vigencia indefinida conforme al art. 17.4 TRLRHL y a la sede electrónica del Concello de Salvaterra de Miño.",
-        "Por decisión operativa (Opción B3.1), se adopta esta tarifa industrial municipal como proxy oficial para ESP-GAL-01 (12.291,64 EUR/año -> 1,2292 EUR/m3 -> 75 puntos)."
-      ],
-      "fuentes": [
-        {
-          "url": "https://www.concellodesalvaterra.com/images/PDF/Ordenanzas/NOVAS%20ORDENANZAS/Ordenanza%20Fiscal%20Reguladora%20da%20Taxa%20por%20Prestaci%C3%B3n%20do%20Servizo%20de%20Abastecemento%20de%20Auga%20Potable.pdf",
-          "localizador": "BOPPO n.º 16, 24-01-2017, ordenanza de abastecimiento, art. 4 tarifas (Tarifa A.2 Usos industriais) y disposición final de vigencia hasta modificación o derogación expresa.",
-          "fecha_consulta": "2026-10-16",
-          "ámbito": "Servicio municipal de Salvaterra de Miño."
-        }
-      ]
-    },
-    {
       "inmueble_id": "ESP-GAL-03",
       "municipio": "Ponte Caldelas",
       "estado_benchmark": "intervalo_acotado_75_100_canon_alta_y_padron_boppo_2026",
@@ -421,12 +309,21 @@
       "contador_25mm_publicado": false,
       "cuota_fija": null,
       "tarifa_consumo": {
-        "canon_abastecimiento_alta_eur_m3": [0.183, 0.22],
+        "canon_abastecimiento_alta_eur_m3": [
+          0.183,
+          0.22
+        ],
         "nota": "El Concello de Ponte Caldelas gira bimestralmente el padrón de tasa de agua potable del Polígono A Reigosa (BOPPO n.º 173 de 09-09-2026). El coste base en alta es 0,183–0,22 EUR/m3 (1.830–2.200 EUR/año para 10.000 m3); incluyendo la tasa de distribución municipal gallega típica, el coste equivalente se sitúa entre <= 1,00 EUR/m3 (100 puntos) y >1–2 EUR/m3 (75 puntos)."
       },
       "calculo_10000m3": {
-        "coste_base_alta_anual_eur": [1830.0, 2200.0],
-        "intervalo_nota_adoptado": [75, 100]
+        "coste_base_alta_anual_eur": [
+          1830.0,
+          2200.0
+        ],
+        "intervalo_nota_adoptado": [
+          75,
+          100
+        ]
       },
       "iva": "Tasas municipales antes de IVA.",
       "acceso_inicial": null,
@@ -452,19 +349,6 @@
     }
   ],
   "atribucion_red_parque": {
-    "Magaz_M2-12": {
-      "hecho": "El Ayuntamiento de Magaz de Pisuerga establece una Tarifa 2 específica de suministro a la zona industrial margen izquierda CL-619.",
-      "uso_de_tarifa": "Adoptada como proxy directo para ESP-CYL-01 (8.354,00 EUR/año -> 0,8354 EUR/m3 -> 100 puntos)."
-    },
-    "Ircio_14.14": {
-      "hecho": "La ficha del polígono identifica red municipal de agua.",
-      "uso_de_tarifa": "La ordenanza municipal de Miranda se usa como proxy territorial para la red municipal publicada (20.855–22.554,12 EUR/año -> 50 puntos).",
-      "fuente_infraestructura": {
-        "url": "https://mirandaempresas.com/wp-content/uploads/2016/08/Pol%C3%ADgono-de-Ircio_Ficha.pdf",
-        "localizador": "Ficha del polígono, apartado Servicios: agua como red municipal.",
-        "fecha_consulta": "2026-10-16"
-      }
-    },
     "PLATEA_LI-1.7": {
       "hecho": "APL publica agua potable e industrial en parcela; por decisión operativa (Opción B3.1) se adopta la Ordenanza Fiscal n.º 20 de Teruel como proxy oficial del término municipal (9.489,64–9.629,49 EUR/año -> 100 puntos).",
       "fuente": {
@@ -480,16 +364,21 @@
         "localizador": "Datos técnicos, §§2.1–2.8 sobre abastecimiento y agua; infraestructura a escala de plataforma.",
         "fecha_consulta": "2026-10-16"
       }
+    },
+    "Magaz_agrupacion": {
+      "hecho": "El Ayuntamiento de Magaz de Pisuerga establece una Tarifa 2 específica de suministro a la zona industrial margen izquierda CL-619.",
+      "uso_de_tarifa": "Adoptada como proxy directo para ESP-CYL-01 (8.354,00 EUR/año -> 0,8354 EUR/m3 -> 100 puntos)."
     }
   },
   "resultado_comparabilidad": {
     "notas_proxy_adoptadas_caso_base": {
       "ESP-CYL-01": 100,
-      "ESP-CYL-02": 50,
       "ESP-ARA-01": 100,
       "ESP-ARA-03": 75,
-      "ESP-GAL-01": 75,
-      "ESP-GAL-03": [75, 100]
+      "ESP-GAL-03": [
+        75,
+        100
+      ]
     },
     "nota": "Por decisión operativa (Opción B3.1) se adoptan las tarifas industriales municipales vigentes (incluyendo vigencia indefinida ex art. 17.4 TRLRHL) como proxies oficiales de comparación, cerrando notas puntuales en 5 de las 6 alternativas y acotando A Reigosa a [75, 100]."
   }

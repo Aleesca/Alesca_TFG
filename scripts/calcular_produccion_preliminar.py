@@ -31,7 +31,7 @@ def required_fraction(cycle_s, batch, resources, takt_s):
 
 
 def capacity_frontier(cadence, ids, resources):
-    """Conserva seis calendarios y obtiene la referencia comun mas exigente."""
+    """Conserva los calendarios disponibles y obtiene la referencia comun mas exigente."""
     rows = [r for r in cadence["cadencias"] if r["escenario_calendario"] == "BASE"]
     if len(rows) != len(ids) or {r["espacio_id"] for r in rows} != set(ids):
         raise ValueError("Las cadencias no corresponden a todos los inmuebles vigentes")
@@ -210,7 +210,7 @@ def calculate(config):
 
 
 def main():
-    """Guarda el balance funcional para los seis inmuebles actuales."""
+    """Guarda el balance funcional para el subconjunto con calendario propio."""
     config = json.loads((ROOT / CONFIG).read_text(encoding="utf-8"))
     result = calculate(config)
     output = ROOT / "results/emplazamiento/produccion-preliminar.json"

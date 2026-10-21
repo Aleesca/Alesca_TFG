@@ -134,6 +134,13 @@ def actualizar_inmuebles(modelo, identificacion):
                             fila[campo] = None
                     if "estado" in fila:
                         fila["estado"] = "inconcluso"
+        elif ficha.get("referencias_catastrales"):
+            parque.update(
+                nombre=ficha["inmueble"],
+                referencia_fisica="Agrupación de estudio; RC "
+                + ", ".join(ficha["referencias_catastrales"]),
+                consulta=consulta,
+            )
         elif ficha.get("referencia_catastral"):
             parque.update(
                 referencia_fisica=f"{ficha['direccion']}; RC {ficha['referencia_catastral']}",

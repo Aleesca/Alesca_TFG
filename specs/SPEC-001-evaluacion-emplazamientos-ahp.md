@@ -1,37 +1,215 @@
 # Evaluación de emplazamientos
 
-**Caso actual:** la matriz `data/emplazamiento/criterios-usuario.json` conserva los quince nombres y prioridades originales de `data/emplazamiento/mis_valoraciones.md`; cada peso es la prioridad dividida por diez. No se redistribuyen factores ni se elimina el peso ambiental. La interpretación de Demanda local y Acceso a distribuidores está confirmada por el autor: posibles compradores cercanos sin contratos supuestos, y red de suministro de materias primas, repuestos, herramientas y materiales esenciales para continuidad y respuesta urgente, respectivamente. Competencia también tiene intención confirmada: valorar el potencial de cooperación de empresas afines con capacidades pertinentes, sin presumir acuerdos ni duplicar personal, ayudas o suministros; más competidores no implica automáticamente una ventaja. Las unidades y rúbricas fijas de 0–100 son convenciones académicas propuestas por el agente, no nuevas preferencias confirmadas del usuario; ya existen notas parciales e intervalos con evidencia pública. Los impedimentos legales o físicos se comprueban aparte, sin compensarlos ni suprimir criterios. Rige `docs/definicion-emplazamiento.md`: quedan excluidos el proyecto de nave y el estudio de costes de construcción, edificación o adecuación y plazos de obra.
+## Contrato vigente
 
-La comparación activa se registra en `data/emplazamiento/comparacion-criterios.json`. `scripts/evaluar_comparacion_emplazamientos.py` genera `results/emplazamiento/balance-criterios.json`: exige quince criterios con pesos positivos que sumen uno, rechaza duplicados, factores ajenos, pesos de evaluación distintos y notas o intervalos inválidos. Una evaluación ausente conserva [0,100], sin imputar cero ni media; suma extremos ponderados sin renormalizar y separa el balance de la aptitud física/legal. Informa anchuras por criterio para priorizar evidencia y no clasifica por cotas inferiores; son posibilidades analíticas, no intervalos estadísticos. Logística aplica anclas por arco, con referencia propuesta 0,25/0,25/0,50, sensibilidad de pesos y destinos; clima usa exposición ERA5 1991–2020 en rejilla; salario compara la retribución anual de Oficial Primera (fila anual publicada o anualización explícita conforme al articulado del convenio en Teruel), sin asignación legal CNC ni coste empresarial; el precio del suelo incorpora las tarifas oficiales publicadas y el proxy medio oficial del Censo IAF en Aragón; la carga impositiva evalúa como caso base el régimen ordinario en operación estable gravado con IAE (incluyendo las categorías fiscales de calle verificadas en Zaragoza y Miranda de Ebro), dejando la exención inicial de dos años como sensibilidad; el coste de acceso de agua adopta las ordenanzas fiscales municipales o consorciadas vigentes como proxy territorial público del servicio para 10.000 m³/año. Los datos y fuentes quedan enlazados en la matriz y en `results/emplazamiento/indicadores-emplazamiento.json`. La elección aceptada está en `TFG_Memoria/sections/emplazamiento/balance_decision.tex` y en `emplazamiento_elegido` del balance. Esta spec no la calcula: las notas no compensan incompatibilidades y los ejemplos de capacidad o dimensiones aisladas de máquinas no son prerrequisitos de la elección.
+El caso compara suelo para mecanizar y controlar 300.000 culatas y 300.000
+cigüeñales al año, con auxiliares y almacenamiento íntegramente interior.
+El programa y los límites están en
+[definicion-emplazamiento](../docs/definicion-emplazamiento.md).
+El proyecto constructivo y los costes y plazos de obra quedan fuera.
 
-El indicador vial conserva accesibilidad de actores del ecosistema y gestores de residuos a 90 minutos y de centros formativos a 60 minutos, con ambos sentidos y datos ausentes explícitos. Las rutas de formación no implican disponibilidad laboral. Una oferta diferenciada aporta una familia pertinente; los módulos ordinarios del mismo ciclo no se cuentan como ofertas independientes. Se acreditan dos familias formativas pertinentes a <= 60 minutos y la afiliación industrial oficial de la Seguridad Social evaluada en la misma cuenca funcional de desplazamiento de <= 60 minutos. En demanda local se cierra la puntuación sobre el censo público oficial de plantas con fabricación o ensamblaje acreditado de motores térmicos a <= 90 minutos (HORSE Valladolid). En residuos se exigen las cuatro familias inherentes al mecanizado y rectificado con fluidos de corte (incluidos lodos de filtración/rectificado LER 12 01 14* / 12 01 15) mediante gestores autorizados a <= 90 minutos; en acceso a subvenciones y seguridad patrimonial del polígono se evalúa la cobertura territorial de programas públicos activos a fondo perdido (Mapa de Ayudas Regionales 2022–2027 y agencias autonómicas) y las medidas públicas de seguridad del parque, sin que ello suponga ingresos concedidos ni contratos privados. La evidencia está en `data/emplazamiento/empleo-formacion-ayudas.json` y `data/emplazamiento/residuos-seguridad.json`.
+La revisión aplica las mismas necesidades a las cuatro finalistas, sin una
+preferencia previa por Magaz y sin horquilla óptima de superficie. Magaz
+es la única agrupación desarrollada; PLATEA LI-1.7, PLAZA ALI-30 y A Reigosa
+P-08 son parcelas individuales. No se amplía la investigación de agrupaciones
+en otros emplazamientos para completar los casos. En Magaz se comparan M2-09
+a M2-12 como configuración principal y M2-08 a M2-12 como variante, ambas con
+el mismo programa. `configuraciones-magaz.json` distingue sus componentes y
+la base auxiliar de tres parcelas. Magaz requiere contrastar continuidad, oferta y
+régimen conjunto, sin heredar aptitud de los lotes por separado.
+Una extensión mayor no es automáticamente ineficiente. Una ampliación necesita
+un contorno y un aprovechamiento preliminar comprobables.
 
-La identificación física vigente está en `data/emplazamiento/identificacion-inmuebles.json`; no se heredan prestaciones de activos sustituidos ni se usa la unidad catastral mayor de PLATEA como superficie del lote. La matriz de quince criterios es la base de trabajo para la comparación actual. El auxiliar heredado que agrupa quince factores en diez indicadores todavía no ejecuta esa matriz: sus pesos y salidas ND sin clasificación son diagnósticos del modelo anterior, no una selección conforme al alcance vigente. E-01 conserva su definición antigua de coste total, que no obliga a estudiar obras ni permite introducir ceros para ocultar su exclusión.
+El inventario `data/emplazamiento/identificacion-inmuebles.json` conserva siete
+candidaturas como análisis interno. `preseleccion.json` recoge
+la regla documental y delimita las cuatro finalistas de la memoria y de
+`comparacion-criterios.json`. La preselección prioriza parcelas individuales y
+contornos trazables mediante GML o plano oficial acotado, con Magaz como único
+caso puntual de agrupación. No clasifica prestaciones ni acredita admisibilidad.
+La memoria desarrolla las cuatro finalistas sin narrar la exploración interna
+de las siete. Los auxiliares no extrapolan rutas, series ni cadencias entre
+lotes.
 
-El auxiliar `scripts/calcular_cota_rectangular.py` usa las tres direcciones configuradas en `data/emplazamiento/cota-rectangular-magaz.json` para construir un triángulo exterior al GML de Magaz. Comprueba referencia, CRS, anillo cerrado bidimensional y contención de todos los vértices; rechaza rectas paralelas, degeneración o semiplanos sin cierre triangular. La mitad del área del triángulo limita cualquier rectángulo contenido en la parcela, con giro libre y sin descontar retranqueos. Contrasta sin redondear los menores bloques explorados a tres niveles para reserva sola y reserva más dos reposiciones, con entregas continuadas, y conserva fuentes, coordenadas y huellas. Las pruebas comprueban invariancia al giro, soportes desplazados, rechazo de geometría inválida y contención independiente. La cota no descarta otras formas, bloques separados, tecnologías ni la parcela para todos los escenarios, y no modifica notas ni admisibilidad.
+## Cuatro encajes antes de la valoración
 
-El balance `scripts/calcular_produccion_preliminar.py`, con `data/emplazamiento/produccion-preliminar.json`, conserva la arquitectura por bloques y deriva condiciones necesarias de capacidad para grupos equivalentes paralelos. Usa las seis cadencias BASE vigentes y su extremo más exigente como referencia común; rechaza identidades omitidas, cadencias inconsistentes, magnitudes inválidas y una declaración de lavado desfasada frente a su resultado funcional. Explora uno, dos y tres recursos sin adoptar OEE, ciclos desconocidos ni dotación total. El caso de inducción a 60 s por pieza es condicional y no equipara estaciones internas con máquinas ni husillos con salidas. Calcula huellas de máquina por referencia, sin sumarlas como línea o superficie de célula, y comprueba longitud y caja transversal únicamente bajo el eje supuesto declarado. Guarda huellas de entradas y código; dotación, superficie global, capacidad acreditada y admisibilidad permanecen sin cerrar. Las pruebas contrastan balances analíticos, lotes, paralelismo, fuentes desfasadas, conservación de inmuebles, límites transversales y ausencia de totales ficticios.
+Cada finalista tendrá un encaje conceptual con el mismo programa y contenido
+comparable: ocupación y distribución general, accesos y maniobras de tráiler
+convencional, EMS y dúo-tráiler, y posible ampliación identificada. Se harán
+visibles las hipótesis, los límites y las condiciones pendientes. No se exige
+una distribución definitiva ni un proyecto constructivo. El encaje aporta
+evidencia para la admisibilidad, sin añadir un criterio ni alterar los quince
+pesos.
 
-El contrato general que sigue se conserva para reproducir los antecedentes de la herramienta, sin cambiar ahora su software, jerarquía o ponderaciones. El programa lee `data/emplazamiento/entradas-ahp.xlsx`, admite AHP y ponderación directa y calcula puntuaciones, admisibilidad y sensibilidad del modelo heredado. El auxiliar admite `--inmuebles`, sustituye identidades sin transferir prestaciones y guarda las huellas de ambas entradas. Las pruebas verifican esos cálculos y sustituciones; no validan notas para los quince criterios independientes.
+La implantación inicial debe cubrir el extremo holgado del rango conceptual
+de 7.451,06–9.101,06 m². Los 1.650 m² de diferencia son incertidumbre del
+programa inicial, no ampliación futura. Las naves dibujadas de 9.200 o
+9.350 m² responden a la geometría elegida; no fijan capacidad industrial.
+El almacén de 4.811,06 m² también permanece condicionado por las hipótesis
+de bastidores, niveles y operación: no es un límite real invariable.
 
-La comparación heredada utiliza las prioridades recibidas en `data/emplazamiento/mis_valoraciones.md` mediante ponderación directa. `scripts/calcular_ponderaciones_emplazamiento.py` declara la correspondencia de los quince factores a los diez indicadores: cada valoración se reparte una sola vez, por igual si tiene dos destinos. Restricciones ambientales mantiene A-01/A-07 como condición previa y queda fuera de la suma compensatoria; se normaliza la masa restante antes de observar puntuaciones. Se conservan valores originales, destinos, hipótesis y huella de la fuente. Esta correspondencia es una hipótesis del agente, no nuevos juicios del autor. No se retiran indicadores ND. La salida distingue pesos directos y AHP; sin matrices pareadas CR no procede y se informa como nulo. El evaluador exige pesos positivos, finitos, de todos los indicadores y suma uno; rechaza mezclarlos con juicios pareados completados. Mantiene iguales los requisitos de evidencia, cobertura, admisibilidad y sensibilidad. Las pruebas comprueban conservación de prioridades, rechazo de entradas incompletas o mezcladas, y que un dato desconocido sigue impidiendo selección.
+El crecimiento se comprueba después y por separado, manteniendo la nave
+inicial holgada, mercancías, personal y auxiliares. Se ensayan superficies
+adicionales absolutas de 1.000, 2.000 y 4.000 m² en todos los casos, sin
+convertirlas en un requisito obligatorio, porcentaje universal o norma.
+Se registran los contornos de las piezas ilustradas, su conexión a nave, los
+límites urbanísticos supuestos y si exigen reorganizar exteriores. Los ensayos
+comparan su superficie conjunta con cada umbral, sin comprobar una distribución
+funcional específica de ese incremento. Una pieza comprobada
+no equivale al máximo posible ni acredita aumento de producción. No se cuenta
+como crecimiento la incertidumbre inicial ni toda la superficie libre.
 
-Un juicio va de 1 a 9, con dirección. La diagonal es 1 y la inversa es la recíproca. Una matriz incompleta, duplicada o incompatible no se calcula. Los pesos salen del autovector principal, positivos y normalizados. Se informan el valor propio, CI, CR y la serie RI de Saaty (2008), tabla 5. Si CR supera 0,10, se conserva el diagnóstico y no hay selección final; los juicios no se reescriben.
+La ficha oficial `data/emplazamiento/fuentes/platea-li17.pdf` permite desarrollar
+LI-1.7 sobre su contorno acotado: 35.200,36 m², ocupación del 70 %, techo de
+35.200,36 m² y retranqueos de 7,5 m. No se utiliza la unidad catastral mayor
+como perímetro de ese lote; oferta actual y precio permanecen pendientes.
 
-La puntuación numérica interpola entre anclas fijas y se satura en los extremos. La cualitativa usa solo los niveles descritos. Cambiar el conjunto de alternativas no mueve las anclas. Un dato desconocido sigue desconocido: no pasa a cero ni al peor nivel.
+## Comprobaciones y alcance de la decisión
 
-La admisibilidad es cumple, incumple o inconcluso. Un incumplimiento no se compensa. Un requisito crítico sin evidencia deja la alternativa inconclusa. La selección final exige consistencia aceptable cuando se usa AHP y cobertura de espacios físicos: seis, dos en Castilla y León, dos en Aragón y dos en Galicia; si no se alcanza, cuatro en dos regiones después de buscar reemplazo. Compra y alquiler del mismo inmueble cuentan una vez. Sin alternativa admisible, no hay selección.
+A-01 a A-07 cubren uso/ambiente, encaje, electricidad, agua, corrientes
+residuales, acceso/manobras y afecciones/seguridad de implantación. Cada
+comprobación registra `cumple`, `incumple` o `inconcluso` y evidencia.
+El nivel es preliminar: no exige licencia, contrato de acometida, CAM completo
+ni distribución constructiva definitiva. Sí exige contrastar las necesidades
+del caso con lo publicado y un encaje conceptual equivalente entre candidatos.
+Estas siete comprobaciones no son un requisito para comenzar a dibujar.
+Se desarrollan primero los cuatro conceptos y se incorpora su evidencia al
+cribado. La selección del TFG utiliza el modo explícito
+`seleccion_academica_con_condiciones`: permite comparar las notas documentadas
+con requisitos inconclusos, conservando ese estado y sus condiciones. La
+elección académica no acredita que una implantación real esté autorizada.
 
-El coste va en euros constantes de 2026: inicial más recurrente anual por los años del horizonte, sin descuento. Los horizontes son cinco, diez y quince años. Una partida desconocida no se omite para presentar un total. Las ayudas no concedidas quedan fuera del caso base. La sensibilidad mueve cada peso de familia ±10 % y ±20 % y renormaliza el resto; también recorre volumen, red logística y horizonte. Informa si el orden se mantiene, cambia, empata o no puede calcularse.
+`scripts/evaluar_comparacion_emplazamientos.py` exige las siete comprobaciones,
+rechaza estados inválidos y cumplimientos sin evidencia, y rechaza la entrada
+de candidaturas con incumplimientos: se retiran junto con sus datos exclusivos.
+En el modo estricto, alguna condición inconclusa impide calcular puntuación
+global. En el modo académico autorizado, calcula intervalos con los quince
+pesos y conserva los requisitos pendientes, sin sustituirlos por `cumple`.
+La falta de información no es una incompatibilidad. El evaluador no escoge
+una identidad por mayor cota inferior ni por puntuación imputada. La elección
+permanece reabierta; una decisión posterior se registrará como juicio académico
+explícito y se contrastará con los resultados.
 
-El volumen anual no se convierte en ritmo horario. Los casos artificiales de las pruebas no eligen emplazamiento.
+El predimensionado separa el almacén calculado por unidades de carga y las
+reservas conceptuales por función. Las superficies de máquinas de referencia
+no fijan dotaciones. Los intervalos A de 2.640–4.290 m² y exteriores de
+3.200–4.800 m² son hipótesis, sin mínimo industrial acreditado; no se atribuyen
+a una norma ni se usan para afirmar aptitud. Se consideran tráiler convencional,
+EMS y dúo-tráiler como escenarios conceptuales autorizados por el autor el
+21-10-2026. La suma de áreas no prueba encaje, ni un círculo de giro demuestra
+barrido. Retranqueos, viales compartidos, aparcamiento y auxiliares no se
+cuentan dos veces.
 
-Esta etapa compara espacios para procesar y controlar culata y cigüeñal, con sus auxiliares: 300.000 piezas al año de cada familia. Quedan fuera el montaje y el ensayo del motor, la geotecnia, el proyecto de incendios y las captaciones de agua. Los criterios están en `TFG_Memoria/sections/emplazamiento/criterios.tex` y en `data/emplazamiento/criterios-usuario.json`. Las lagunas vigentes están en `data/emplazamiento/recogida-datos-emplazamiento-lagunas.csv`.
+## Quince criterios y economía
 
-El predimensionado sigue `docs/definicion-emplazamiento.md`: rangos e hipótesis comunes sin exigir completar preformas, CAM y ciclos detallados. El cálculo auxiliar `scripts/calcular_reserva_cierre.py` compara entregas uniformes en jornadas L–V no festivas de Valladolid de 2025, con y sin suspensión durante el cierre BASE. Conserva la demanda anual de cada familia, excluye festivos sin duplicar fechas y separa reserva de cierre y protección ante una o dos reposiciones diarias perdidas. Redondea los bastidores sobre la cantidad total por familia; informa huella sin apilado, sin convertirla en superficie de almacén ni suficiencia A-02. Stock de ciclo, WIP, preformas, vacíos, rendimientos y acumulación previa permanecen pendientes. Las pruebas verifican balance anual, festivo dentro del cierre y redondeo conjunto. Este auxiliar no modifica el libro ni selecciona un emplazamiento.
+Los nombres y prioridades de `mis_valoraciones.md` se conservan en
+`criterios-usuario.json`: cada peso es la prioridad dividida por diez.
+Las rúbricas fijas de 0–100 son convenciones académicas, no preferencias nuevas.
+En las candidaturas comparadas, una nota ausente conserva [0,100]; no se imputa cero
+ni media, ni se renormaliza sobre notas conocidas. El evaluador rechaza
+criterios duplicados o ajenos, pesos distintos e intervalos inválidos.
 
-Todo el almacenamiento debe quedar dentro del emplazamiento, por decisión del usuario del 2026-10-16. `scripts/calcular_almacenamiento_preliminar.py` construye disposiciones selectivas para la reserva anterior, aislada o con protección coincidente. Lee sus hipótesis en `data/emplazamiento/almacenamiento-preliminar.json`, separa familias en pares de filas, incluye dos calles transversales y cuenta una sola vez los pasillos compartidos. Compara uno, dos y tres niveles incluidos suelo: los niveles elevados son hipótesis en estantería, sin validar carga ni altura. Mantiene las dos hipótesis de entregas y conserva capacidad para todos los bastidores enteros. Contrasta únicamente área con las superficies catastrales verificadas, sin usar la unidad mayor de PLATEA como si fuese el lote. No actualiza notas ni admisibilidad; superar la parcela descarta esa disposición, y quedar por debajo no demuestra encaje. Las pruebas verifican conservación de cargas, acceso, calles compartidas y ausencia de una selección ficticia. El resultado no es el área total de almacenamiento ni de planta.
+El indicador Precio Suelo conserva su rúbrica unitaria y peso. El contraste de
+adquisición añade el desembolso de la candidatura completa sobre una base común
+sin IVA, obra ni bonificaciones condicionadas. Para agrupaciones suma ofertas
+y deriva el unitario medio con la cabida comercial. No multiplica medias de
+polígono para inventar ofertas individuales. La utilidad de reservas se expone
+aparte; no se añade un decimosexto criterio ni se redistribuyen prioridades.
 
-El cribado espacial de planta por bloques funcionales usa `scripts/calcular_envolvente_planta_preliminar.py` y `data/emplazamiento/envolvente-planta-preliminar.json` para generar `results/emplazamiento/envolvente-planta-preliminar.json`. Suma los ocho bloques funcionales adicionales cubiertos `A` (producción de culata y cigüeñal, muelles/preformas/retornables, buffers WIP y pasillos troncales, laboratorio CMM climatizado, taller de herramientas y mantenimiento, central de fluidos/virutas/lodos y vestuarios/oficinas) en dos cotas (`[2640, 4290]` m²) y las tres zonas exteriores pavimentadas compactas `E_camiones` de maniobra y atraque en muelles en diente de sierra (45°/60°, fondo 23–29 m), circuito perimetral pasante (*drive-through*) con embocadura de doble sentido para tráfico simultáneo y franja lineal de desenganche rápido (*drop strip* 4×40 m) para dúo-tráileres de 32 m (`[3200, 4800]` m²), verifica la coherencia con `results/emplazamiento/almacenamiento-preliminar.json` para el escenario de referencia de entregas continuadas (`4811,06` m² de almacén, `[7451,06, 9101,06]` m² de nave cubierta y `[10651,06, 13901,06]` m² de parcela mínima total, en un rango óptimo sin sobredimensionar de `11.000` a `21.500` m²) y la sensibilidad de entregas interrumpidas (`885,48` m²), y contrasta ambas sumas frente a los techos edificables, de ocupación y de superficie de parcela de las seis alternativas (incluyendo la agrupación colindante adoptada Opción A.2 `M2-10 + M2-11 + M2-12 = 17.584` m² en `ESP-CYL-01` Magaz de Pisuerga), conservando las huellas SHA-256 de entradas y código.
+El precio de Magaz se recalcula para cada configuración sumando los importes
+directos publicados y dividiendo por su cabida comercial conjunta. La tarifa
+unitaria redondeada de 17,33 EUR/m² no sustituye esos importes. Para M2-09 a
+M2-12 son 415.238,09 EUR sobre 23.566,59 m² comerciales; para M2-08 a M2-12,
+486.227,44 EUR sobre 27.663,39 m². Las cabidas catastrales de 23.565 y
+27.662 m² se utilizan para el contraste físico, sin alterar la oferta.
+Las quince notas de contexto territorial mantienen sus pesos y límites;
+cambiar la configuración no transfiere acometidas, capacidad o admisibilidad
+de los lotes anteriores a los añadidos. Se revisa la atribución de rutas,
+umbrales y parámetros específicos y se recalcula la nota del precio.
 
-El cribado geométrico de Reigosa P-08 usa `scripts/calcular_encaje_preliminar.py` y `data/emplazamiento/encaje-preliminar.json`: comprueba referencia y CRS del GML catastral, aplica retranqueos a una parcela convexa mediante semiplanos y obtiene la región de anclajes de rectángulos de estudio de 100 × 120 y 120 × 120 m. La orientación es únicamente paralela al frente norte supuesto; el fallo de una geometría no descarta otros giros. Si encaja el rectángulo mayor, comprueba en la misma posición base y franja contigua, con sus separaciones a todos los bordes y límite teórico de ocupación; si no, conserva solo la base menor. Comprueba dentro de esta el almacén de referencia y rechaza dimensiones o área que no coincidan, admitiendo rotación, con la fila de entregas continuadas, reserva más dos reposiciones, tres niveles y pasillo de 4,2 m del resultado de almacenamiento. Guarda vértices UTM, holguras, huellas de entradas y esquema SVG escalado. Las pruebas verifican contención, imposibilidad geométrica en la orientación estudiada, dependencia de almacenamiento e identidad del GML. Son geometrías de estudio, no necesidades reales ni superficie útil verificada; no validan niveles de estantería, ampliación, encaje de planta, A-02 o I-01, pendientes también de las condiciones urbanísticas y servidumbres.
+Logística mantiene los arcos Ourense, Aretxabaleta y Valladolid, con Steyr como
+sensibilidad; las distancias no validan acceso de pesados ni contratos.
+Demanda local significa posibles compradores de motores; distribuidores,
+suministros de continuidad; competencia, cooperación potencial. No se suponen
+compras, acuerdos ni capacidad disponible. Servicios publicados, salarios de
+referencia y ayudas territoriales no acreditan capacidades o concesiones.
+Las definiciones completas están en los criterios de la memoria.
+
+## Resultados y comprobación
+
+`evaluar_comparacion_emplazamientos.py` genera `balance-criterios.json`.
+`seleccion.json` registra el estado `en_revision`, sin identidad elegida.
+La elección definitiva se ha retirado. Ante una futura decisión explícita,
+el evaluador exige que la identidad elegida
+tenga notas y encaje comparados, comprobaciones geométricas satisfactorias
+y, cuando la decisión lo requiere, una ampliación identificada. No exige ni
+fabrica dominancia matemática. El resultado conserva la aptitud inconclusa;
+la sensibilidad conserva la ausencia de elección o propaga una decisión
+declarada, sin elegir otra por algoritmo.
+`calcular_sensibilidad_pesos_directos.py` utiliza las candidaturas del balance
+bajo su mismo alcance, incluido el modo académico condicionado; modifica un
+peso ±10 % y ±20 % y reescala los restantes. No propone
+una ubicación por mayor cota inferior. Sin dos candidaturas comparables devuelve
+`no_calculable`. Los intervalos son posibilidades analíticas, no estadísticos.
+La logística BASE usa su nota de referencia puntual; la sensibilidad al
+destino y al reparto de arcos se calcula aparte. La elección para el TFG se
+fundamenta en las notas, los encajes y sus límites, sin exigir dominancia
+matemática donde los intervalos se solapan.
+
+`calcular_envolvente_planta_preliminar.py` valida reservas individuales y sus
+sumas, mantiene techos desconocidos como nulos y distingue contraste escalar
+de admisibilidad. Sin preferencia por ninguna parcela, aplica las mismas
+reservas compactas/holgadas al inventario interno, sin convertir ese contraste
+en una matriz de siete finalistas. La sensibilidad de
+entregas suspendidas no reemplaza el escenario de entregas continuadas.
+El encaje de Magaz se rige por [SPEC-002](SPEC-002-encaje-magaz.md).
+
+`encajes-finalistas.json` y `calcular_encajes_finalistas.py` materializan un
+esquema por finalista con el programa holgado inicial y crecimiento separado,
+además de la variante de cinco parcelas de Magaz. Comprueban contención de la nave y las
+piezas de crecimiento en la envolvente supuesta, separación entre nave,
+mercancías y personal, unión de superficies compartidas y límites de ocupación
+y techo. La ampliación ilustrada debe compartir borde con la nave y mantener
+libres patios y accesos; si no se asigna, no se declara imposible en otras
+distribuciones. Los resultados son geometrías de estudio, sin barridos ni
+admisibilidad integral acreditados. PLAZA usa 10 m de retranqueo como hipótesis
+expresa; PLATEA utiliza su plano acotado, sin georreferenciarlo como Catastro.
+
+Los dibujos se publican en hojas independientes A4 apaisadas, sin ejes ni
+cuadrícula, a escala común 1:1500 en el PDF original al 100 % y con barra métrica
+para su reproducción en la memoria. Cada alternativa ocupa una página también
+en las colecciones PDF. La memoria conserva una figura por hoja.
+Los rótulos usan tipografía romana y nombran directamente cada zona, sin
+leyenda. Se emplean «Reserva para producción y servicios de planta», «Reserva
+para ampliación», «Patio de maniobras», «Aparcamiento de personal», «Acceso de
+vehículos pesados» y «Acceso de personal». La reserva interior es conjunta,
+sin subdivisiones ni superficies funcionales definitivas; el acceso de personal
+no se equipara a un itinerario exclusivamente peatonal. Las bases bibliográficas
+de la nomenclatura se citan en la memoria. Las exportaciones `*-memoria.pdf` aprovechan el espacio de
+la página con un campo ajustado a cada parcela y rótulos mayores; su escala
+se lee en la barra métrica, sin atribuirles la escala física de los originales.
+
+El patio se reserva como rectángulo completo junto a la nave: no se recorta
+contra la punta triangular para aparentar cabida. Se comprueba su contención,
+su contacto con la fachada y su fondo perpendicular libre, que se acota.
+La referencia de 32 m delante del muelle procede de la NTP 1076 del INSHT
+(2016), para semirremolques; es buena práctica de estudio, sin validar conjuntos
+de 25,25 o 32 m. La reserva circular debe caber en el patio, además de las
+siluetas en mercancías. La posición de muelles y los barridos siguen pendientes.
+
+Los exteriores y las piezas de crecimiento se contrastan con cada nueva
+configuración, sin trasladar las superficies del esquema auxiliar de tres
+parcelas. Las áreas adicionales se publican solo tras comprobar sus polígonos.
+Los ensayos no presuponen compra ni autorización de agrupación y no representan
+ampliaciones máximas ni aumentos de capacidad productiva acreditados.
+
+Los auxiliares de reserva, almacenamiento, producción, cotas rectangulares y
+calendario conservan sus límites: capacidad, dotación, alturas/cargas y
+maniobras no pasan a acreditadas por reproducir un cálculo. Los resultados
+guardan las huellas de sus entradas. Las pruebas cubren la puerta previa,
+la conservación de los quince pesos y de lo desconocido, la economía sin
+ofertas ficticias y la sensibilidad sin selección forzada.
+
+El libro y el evaluador AHP de diez indicadores se conservan como auxiliares
+del subconjunto con entradas anteriores, sin los lotes retirados. No ejecutan
+la selección de quince criterios ni su cobertura territorial fija constituye
+un requisito de la revisión. Sus casos sintéticos no eligen emplazamiento.

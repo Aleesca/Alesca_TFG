@@ -8,6 +8,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 CRITERIA = "data/emplazamiento/criterios-usuario.json"
 MATRIX = "data/emplazamiento/comparacion-criterios.json"
+PRICES = "data/emplazamiento/precios-suelo.json"
+SELECTION = "data/emplazamiento/seleccion.json"
+CONCEPTS = "results/emplazamiento/encajes-finalistas.json"
+ACADEMIC_MODE = "seleccion_academica_con_condiciones"
+STRICT_MODE = "admisibilidad_previa_estricta"
 
 
 def bounds(value):
@@ -32,6 +37,10 @@ def bounds(value):
 
 def evaluate(criteria, matrix):
     """Suma cotas con todos los pesos y distingue balance de notas de aptitud fisica."""
+    mode = matrix.get("modo", STRICT_MODE)
+    if mode not in {STRICT_MODE, ACADEMIC_MODE}:
+        raise ValueError("Modo de comparación desconocido")
+    academic = mode == ACADEMIC_MODE
     weights = {r["nombre"]: r["peso"] for r in criteria["criterios"]}
     if (
         len(weights) != 15
@@ -47,8 +56,41 @@ def evaluate(criteria, matrix):
     if len({r["espacio_id"] for r in parcels}) != len(parcels):
         raise ValueError("Inmueble duplicado")
     rows = []
+    pending = []
     widths = {name: [] for name in weights}
     for parcel in parcels:
+        aptitude = parcel["aptitud_fisica_y_legal"]
+        requirements = aptitude.get("requisitos", {})
+        if set(requirements) != {f"A-{i:02}" for i in range(1, 8)}:
+            raise ValueError(
+                "Se requieren las siete comprobaciones previas A-01 a A-07"
+            )
+        states = [item["estado"] for item in requirements.values()]
+        if any(state not in {"cumple", "inconcluso", "incumple"} for state in states):
+            raise ValueError("Estado de admisibilidad desconocido")
+        if "incumple" in states:
+            raise ValueError(
+                "Una candidatura incompatible debe retirarse antes de puntuar"
+            )
+        if any(
+            not item.get("evidencia")
+            for item in requirements.values()
+            if item["estado"] == "cumple"
+        ):
+            raise ValueError("Un cumplimiento requiere evidencia")
+        if "inconcluso" in states:
+            pending.append(
+                {
+                    "espacio_id": parcel["espacio_id"],
+                    "requisitos_pendientes": [
+                        name
+                        for name, item in requirements.items()
+                        if item["estado"] == "inconcluso"
+                    ],
+                }
+            )
+            if not academic:
+                continue
         entries = {r["criterio"]: r for r in parcel["evaluaciones"]}
         if len(entries) != len(parcel["evaluaciones"]) or set(entries) - set(weights):
             raise ValueError("Evaluaciones duplicadas o criterio ajeno")
@@ -85,7 +127,12 @@ def evaluate(criteria, matrix):
                     if r["nota_o_intervalo"][0] == r["nota_o_intervalo"][1]
                 ),
                 "detalle": detail,
-                "aptitud": parcel["aptitud_fisica_y_legal"]["estado"],
+                "aptitud": "inconcluso" if "inconcluso" in states else "cumple",
+                "condiciones_pendientes": {
+                    name: item
+                    for name, item in requirements.items()
+                    if item["estado"] == "inconcluso"
+                },
             }
         )
     separated = (
@@ -103,9 +150,14 @@ def evaluate(criteria, matrix):
     )
     return {
         "estado": "balance_por_intervalos_sin_eleccion_definitiva",
+        "modo": mode,
+        "alcance": "Comparación académica condicionada; requisitos pendientes sin aptitud real acreditada."
+        if academic
+        else "Comparación limitada a candidaturas con admisibilidad preliminar resuelta.",
         "criterios": 15,
         "regla": "Cotas de la suma ponderada con los quince pesos intactos; no hay renormalizacion ni punto medio imputado. Los intervalos son posibilidades analiticas, no intervalos de confianza estadisticos.",
         "parcelas": rows,
+        "pendientes_de_admisibilidad": pending,
         "alternativas_cuya_cota_inferior_supera_todas_las_superiores": separated,
         "prioridad_para_reducir_incertidumbre": sorted(
             [
@@ -115,6 +167,7 @@ def evaluate(criteria, matrix):
                     "anchura_media_aportacion_puntos": sum(values) / len(values),
                 }
                 for name, values in widths.items()
+                if values
             ],
             key=lambda r: r["anchura_media_aportacion_puntos"],
             reverse=True,
@@ -124,31 +177,121 @@ def evaluate(criteria, matrix):
     }
 
 
-ELECCION_ACEPTADA = {
-    "espacio_id": "ESP-CYL-01",
-    "configuracion": "variante escalonada de Magaz A.2",
-    "parcelas": ["M2-10", "M2-11", "M2-12"],
-    "veredicto": "aceptado_por_el_usuario",
-    "fecha": "2026-10-18",
-}
+def acquisition_contrast(prices):
+    """Separa ofertas de parcela y medias de parque, sin inventar desembolsos."""
+    rows = []
+    for parcel in prices["inmuebles"]:
+        current = parcel.get("contraste_2026_10_21", {})
+        total = current.get(
+            "importe_base_publicado_eur", parcel.get("precio_base_publicado_eur")
+        )
+        proxy = total is None and "referencia_poligono_iaf" in parcel
+        rows.append(
+            {
+                "espacio_id": parcel["espacio_id"],
+                "precio_unitario_base_eur_m2": None
+                if proxy
+                else current.get(
+                    "precio_unitario_base_eur_m2",
+                    parcel.get("precio_por_m2_publicado_eur")
+                    or parcel.get("precio_medio_derivado_eur_m2"),
+                ),
+                "desembolso_base_sin_iva_eur": total,
+                "tipo_dato": "proxy_medio_de_parque_sin_oferta_de_lote"
+                if proxy
+                else "oferta_publicada_no_adjudicacion"
+                if total is not None
+                else "sin_oferta_de_lote",
+                "ampliacion_util_comprobada_m2": None,
+            }
+        )
+    return {
+        "base": "Oferta publicada sin IVA, sin obras y sin bonificaciones condicionadas. No se multiplica un precio medio de parque por una cabida para simular una oferta. Suelo libre no equivale a ampliación viable.",
+        "parcelas": rows,
+    }
+
+
+def incorporar_decision(result, decision, concepts):
+    """Registra el juicio declarado; no deduce una elección de cotas o medias."""
+    if decision.get("estado") == "en_revision":
+        if decision.get("espacio_id") is not None:
+            raise ValueError("Una elección reabierta no puede fijar emplazamiento")
+        result.pop("decision_adoptada", None)
+        result["emplazamiento_elegido"] = None
+        result["decision_actual"] = decision
+        result["estado"] = "comparacion_exploratoria_sin_emplazamiento_elegido"
+        return result
+    if result.get("modo") != "seleccion_academica_con_condiciones":
+        raise ValueError("La decisión del TFG requiere el modo académico explícito")
+    chosen = decision["espacio_id"]
+    rows = [r for r in result["parcelas"] if r["espacio_id"] == chosen]
+    layouts = [r for r in concepts["casos"] if r["espacio_id"] == chosen]
+    if len(rows) != 1 or len(layouts) != 1:
+        raise ValueError("La ubicación elegida requiere notas y encaje comparados")
+    layout = layouts[0]
+    if not layout["comprobaciones_geometricas"] or not all(
+        layout["comprobaciones_geometricas"].values()
+    ):
+        raise ValueError("El encaje elegido tiene una comprobación geométrica fallida")
+    if decision.get("requiere_ampliacion_conceptual") and not (
+        layout.get("ampliacion_ilustrada_m2", 0)
+        and layout["ampliacion_ilustrada_m2"] > 0
+    ):
+        raise ValueError("La decisión requiere una ampliación conceptual identificada")
+    if decision.get("tipo_decision") != "juicio_tecnico_academico" or not all(
+        decision.get(k) for k in ("fundamentos", "contrapartidas", "condiciones")
+    ):
+        raise ValueError(
+            "La decisión requiere fundamentos, contrapartidas y condiciones"
+        )
+    result["emplazamiento_elegido"] = chosen
+    result["decision_adoptada"] = decision
+    result["estado"] = "emplazamiento_adoptado_para_el_tfg_con_condiciones"
+    result["limite"] = (
+        "Los intervalos no generan una clasificación total ni se sustituyen por medias. "
+        "La elección registrada es un juicio académico explícito; conserva los requisitos "
+        "pendientes y no acredita permisos, suministros ni operación real."
+    )
+    return result
 
 
 def main():
-    """Guarda el balance vigente y la elección aceptada por el usuario."""
+    """Guarda la comparación con el alcance y modo declarados en la entrada."""
     criteria = json.loads((ROOT / CRITERIA).read_text(encoding="utf-8"))
     matrix = json.loads((ROOT / MATRIX).read_text(encoding="utf-8"))
     result = evaluate(criteria, matrix)
-    result["estado"] = "balance_por_intervalos_con_eleccion_aceptada"
-    result["emplazamiento_elegido"] = ELECCION_ACEPTADA
-    result["limite"] = (
-        "La suma ponderada conserva intervalos analíticos y no imputa un punto medio. "
-        "El usuario aceptó el 2026-10-18 la variante escalonada de Magaz A.2. "
-        "Las notas no compensan una incompatibilidad. El intervalo ambiental 0-100 "
-        "permanece en la matriz y no bloquea la elección."
+    result["contraste_adquisicion"] = acquisition_contrast(
+        {
+            "inmuebles": [
+                row
+                for row in json.loads((ROOT / PRICES).read_text(encoding="utf-8"))[
+                    "inmuebles"
+                ]
+                if row["espacio_id"] in {p["espacio_id"] for p in matrix["parcelas"]}
+            ]
+        }
     )
+    if not result["parcelas"]:
+        result["estado"] = "sin_candidaturas_con_admisibilidad_resuelta"
+    concepts = json.loads((ROOT / CONCEPTS).read_text(encoding="utf-8"))
+    decision = json.loads((ROOT / SELECTION).read_text(encoding="utf-8"))
+    incorporar_decision(result, decision, concepts)
+    for row in result["contraste_adquisicion"]["parcelas"]:
+        row["ampliacion_conceptual_ilustrada_m2"] = next(
+            c["ampliacion_ilustrada_m2"]
+            for c in concepts["casos"]
+            if c["espacio_id"] == row["espacio_id"]
+        )
     result["huellas_sha256"] = {
         path: hashlib.sha256((ROOT / path).read_bytes()).hexdigest()
-        for path in [CRITERIA, MATRIX, Path(__file__).relative_to(ROOT).as_posix()]
+        for path in [
+            CRITERIA,
+            MATRIX,
+            PRICES,
+            SELECTION,
+            CONCEPTS,
+            Path(__file__).relative_to(ROOT).as_posix(),
+        ]
     }
     (ROOT / "results/emplazamiento/balance-criterios.json").write_text(
         json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"

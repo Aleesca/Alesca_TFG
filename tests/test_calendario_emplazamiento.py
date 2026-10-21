@@ -18,14 +18,12 @@ def configuracion():
     )
 
 
-def test_seis_espacios_y_municipios_actuales():
+def test_subconjunto_con_calendario_propio():
     config = configuracion()
     assert config["espacios"] == {
         "ESP-CYL-01": ["Magaz de Pisuerga"],
-        "ESP-CYL-02": ["Miranda de Ebro"],
         "ESP-ARA-01": ["Teruel"],
         "ESP-ARA-03": ["Zaragoza"],
-        "ESP-GAL-01": ["Salvaterra de Miño"],
         "ESP-GAL-03": ["Ponte Caldelas"],
     }
     municipios_asignados = {
@@ -39,10 +37,6 @@ def test_seis_espacios_y_municipios_actuales():
         "2025-03-04",
         "2025-03-28",
     ]
-    assert config["municipios"]["As Neves"]["fechas"] == [
-        "2025-07-29",
-        "2025-08-05",
-    ]
 
 
 def test_pont_caldelas_festivos_y_correccion_dog():
@@ -55,15 +49,14 @@ def test_pont_caldelas_festivos_y_correccion_dog():
     )
 
 
-def test_seis_cadencias_base_sin_atribuciones_duplicadas():
+def test_cuatro_cadencias_base_sin_atribuciones_duplicadas():
     resultado = MODULE.calcular(configuracion())
     filas = [
         fila
         for fila in resultado["calendarios"]
         if fila["escenario_calendario"] == "BASE"
     ]
-    assert len(filas) == 6
-    assert sum(fila["espacio_id"] == "ESP-GAL-01" for fila in filas) == 1
+    assert len(filas) == 4
     assert sum(fila["espacio_id"] == "ESP-GAL-03" for fila in filas) == 1
     ponte = next(fila for fila in filas if fila["espacio_id"] == "ESP-GAL-03")
     assert ponte["municipio_posible"] == "Ponte Caldelas"

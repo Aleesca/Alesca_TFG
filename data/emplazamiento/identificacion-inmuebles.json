@@ -1,51 +1,24 @@
 {
-  "fase": "definición del emplazamiento; sin redacción ni cierre de la memoria",
-  "estado": "Propuestas en contraste; sin emplazamiento elegido",
-  "consulta": "2026-10-16",
+  "fase": "Selección reabierta con encajes exploratorios",
+  "estado": "Siete emplazamientos internos; cuatro casos de comparación y dos configuraciones de Magaz.",
+  "consulta": "2026-10-21",
   "sistema_coordenadas": "EPSG:4326",
   "coordenadas": "Centroides de parcelas devueltos por Consulta_CPMRC del Catastro; no son vértices ni accesos.",
   "servicio_coordenadas": "https://ovc.catastro.meh.es/ovcservweb/OVCSWLocalizacionRC/OVCCoordenadas.asmx/Consulta_CPMRC",
-  "candidatos_en_contraste": [
-    {
-      "id": "CAN-CYL-01",
-      "inmueble": "Edificio industrial, Padre Arregui 4",
-      "municipio": "Burgos",
-      "provincia": "Burgos",
-      "direccion": "PADRE ARREGUI N.º 4",
-      "referencia_catastral": null,
-      "estado_identidad": "La dirección está publicada por el anunciante; cruce con Catastro pendiente.",
-      "fecha_consulta": "2026-10-16",
-      "fecha_actualizacion_anuncio": null,
-      "superficie_parcela_anunciada_m2": 9985,
-      "superficie_construida_anunciada_m2": 8863,
-      "superficie_util_m2": null,
-      "altura_anunciada_m": 14,
-      "altura_condicion": "Altura indicada para el cuerpo principal.",
-      "modalidades_anunciadas": [
-        {"tipo": "compra", "precio_eur": 2100000},
-        {"tipo": "alquiler", "precio_eur_mes": 20000, "iva": "más IVA"}
-      ],
-      "disponibilidad_actual": null,
-      "actividad_admisible": null,
-      "fuente_oferta": "https://distrito10.com/inmuebles/edificio-industrial-en-alquiler-poligono-gamonal-burgos/",
-      "limite": "Oferta de edificio existente para contraste independiente; no forma parte de las seis alternativas de suelo y sus precios no se agregan al precio del suelo. Disponibilidad actual, referencia catastral, superficie útil y actividad admisible son ND."
-    }
-  ],
   "inmuebles": [
     {
       "id": "ESP-CYL-01",
-      "inmueble": "Magaz UA-1, M2-12",
+      "inmueble": "Magaz, configuración de estudio M2-09 a M2-12",
       "municipio": "Magaz de Pisuerga",
       "provincia": "Palencia",
-      "direccion": "CL QUIÑONES 2",
-      "referencia_catastral": "9590312UM7499S",
-      "referencia_inmueble": "9590312UM7499S0001ES",
-      "superficie_catastral_m2": 7538,
+      "direccion": "Frente de estudio en manzana M2; posición de cada acceso pendiente de contraste.",
+      "referencia_catastral": null,
+      "superficie_catastral_m2": 23565,
       "latitud": 41.9848585288593,
       "longitud": -4.45243665566526,
-      "fuente_catastro": "https://www1.sedecatastro.gob.es/Cartografia/mapa.aspx?refcat=9590312UM7499S",
+      "fuente_catastro": "data/emplazamiento/configuraciones-magaz.json",
       "fuente_lote": "https://empresas.jcyl.es/web/jcyl/binarios/668/240/Magaz-ficha,0.pdf?blobheader=application%2Fpdf%3Bcharset%3DUTF-8&blobnocache=true",
-      "estado_identidad": "Correspondencia contrastada con el plano de parcelas ICECYL: extremo triangular oriental de la manzana 2, tras M2-11 y al norte de M4-08.",
+      "estado_identidad": "Cuatro GML contiguos como configuración principal; cinco lotes como variante. Régimen conjunto y adquisición sin acreditar.",
       "parametros_ficha": {
         "edificabilidad_m2_m2": 0.76,
         "ocupacion_maxima": 0.8,
@@ -53,68 +26,20 @@
         "plantas_maximas": 2,
         "condicion": "Parametros publicados para industria, sin acreditar encaje, vigencia urbanistica completa ni excepcion particular del lote."
       },
-      "captura_catastro": "data/emplazamiento/capturas/magaz-m212-catastro.jpg",
-      "captura_earth": "data/emplazamiento/capturas/magaz-m212-earth.jpg",
+      "captura_catastro": "data/emplazamiento/capturas/magaz-m2-agrupada-catastro.png",
       "fuente_earth": "https://earth.google.com/web/search/41.9848585288593,+-4.45243665566526/@41.9848585,-4.4524367,757.54042679a,617.23761912d,35y,0h,0t,0r/",
       "fecha_imagen_earth": "2026-04-25",
-      "limite": "Identidad contrastada; disponibilidad contractual, acometidas individuales y encaje de la planta pendientes. La superficie adoptada del lote base es la catastral (7.538 m²), complementada por la agrupación colindante Opción A.2 (M2-10 + M2-11 + M2-12 = 17.584 m² catastrales).",
-      "agrupacion_colindante_adoptada_opcion_A2": {
-        "denominacion": "Agrupación Manzana M2 (M2-10 + M2-11 + M2-12), Calle Quiñones 2, 4 y 6",
-        "superficie_catastral_total_m2": 17584,
-        "superficie_comercial_icecyl_total_m2": 17585.71,
-        "techo_edificable_total_m2": 13365.14,
-        "ocupacion_maxima_total_m2": 14067.2,
-        "frente_continuo_vial_m": 235.0,
-        "retranqueo_linderos_interiores_m": 0.0,
-        "parcelas_integrantes": [
-          {
-            "lote_icecyl": "M2-10",
-            "referencia_catastral": "9590310UM7499S",
-            "direccion": "CL QUIÑONES 6",
-            "superficie_catastral_m2": 5198,
-            "superficie_comercial_icecyl_m2": 5198.0,
-            "gml": "data/emplazamiento/geometria/magaz-9590310.gml"
-          },
-          {
-            "lote_icecyl": "M2-11",
-            "referencia_catastral": "9590311UM7499S",
-            "direccion": "CL QUIÑONES 4",
-            "superficie_catastral_m2": 4848,
-            "superficie_comercial_icecyl_m2": 4848.0,
-            "gml": "data/emplazamiento/geometria/magaz-9590311.gml"
-          },
-          {
-            "lote_icecyl": "M2-12",
-            "referencia_catastral": "9590312UM7499S",
-            "direccion": "CL QUIÑONES 2",
-            "superficie_catastral_m2": 7538,
-            "superficie_comercial_icecyl_m2": 7539.71,
-            "gml": "data/emplazamiento/geometria/magaz-m212.gml"
-          }
-        ],
-        "captura_catastro_agrupada": "data/emplazamiento/capturas/magaz-m2-agrupada-catastro.png",
-        "captura_pnoa_agrupada": "data/emplazamiento/capturas/magaz-m2-agrupada-pnoa.png",
-        "normativa_agrupacion": "Ley 5/1999 de Urbanismo de Castilla y León (LUCyL), Decreto 22/2004 (RUCyL art. 288) y Pliego de Enajenación de Suelo de ICECYL: la agrupación de parcelas contiguas en la misma manzana extingue los linderos interiores (retranqueo interior 0,00 m) para edificar una nave continua."
-      }
-    },
-    {
-      "id": "ESP-CYL-02",
-      "inmueble": "Ircio Actividades, 14.14",
-      "municipio": "Miranda de Ebro",
-      "provincia": "Burgos",
-      "direccion": "CL REPUBLICA DOMINICANA 29, Ircio",
-      "referencia_catastral": "6832414WN0263S",
-      "referencia_inmueble": "6832414WN0263S0001GY",
-      "superficie_catastral_m2": 6000,
-      "latitud": 42.659222381504,
-      "longitud": -2.91660735892805,
-      "fuente_catastro": "https://www1.sedecatastro.gob.es/Cartografia/mapa.aspx?refcat=6832414WN0263S",
-      "fuente_lote": "https://mirandaempresas.com/parcela/14-14/",
-      "asociacion": "Cruce de forma y posición del lote 14.14 del visor del gestor con Catastro, domicilio y superficie de 6.000 m2.",
-      "captura_catastro": "TFG_Memoria/Figuras/emplazamiento/ircio-1414-catastro.jpg",
-      "captura_earth": "TFG_Memoria/Figuras/emplazamiento/ircio-1414-earth.jpg",
-      "fuente_earth": "https://earth.google.com/web/search/42.659222381504,-2.91660735892805",
-      "fecha_imagen_earth": "2025-05-30"
+      "limite": "Almacén y programa inicial condicionados; encaje nuevo de cuatro/cinco parcelas sin validación operativa, urbanística o de acometidas particulares.",
+      "referencias_catastrales": [
+        "9590309UM7499S",
+        "9590310UM7499S",
+        "9590311UM7499S",
+        "9590312UM7499S"
+      ],
+      "coordenadas_alcance": "Se conserva el punto territorial de M2-12 para las notas regionales existentes; no es centro de la nueva agrupación ni acceso propuesto.",
+      "captura_pnoa": "data/emplazamiento/capturas/magaz-m2-agrupada-pnoa.png",
+      "configuracion_id": "M2-09-12",
+      "registro_configuraciones": "data/emplazamiento/configuraciones-magaz.json"
     },
     {
       "id": "ESP-ARA-01",
@@ -134,10 +59,11 @@
         "fuente": "https://www1.sedecatastro.gob.es/Cartografia/mapa.aspx?refcat=6105007XK5760N"
       },
       "limite": "La unidad catastral consultada es mayor que el lote LI-1.7 del gestor, de 35.200,36 m2. Las capturas localizan su entorno; no acreditan igualdad de perímetros ni disponibilidad de toda la unidad catastral.",
-      "captura_catastro": "TFG_Memoria/Figuras/emplazamiento/platea-catastro.jpg",
-      "captura_earth": "TFG_Memoria/Figuras/emplazamiento/platea-earth.jpg",
+      "captura_catastro": "data/emplazamiento/capturas/platea-catastro.jpg",
+      "captura_earth": "data/emplazamiento/capturas/platea-earth.jpg",
       "fuente_earth": "https://earth.google.com/web/search/Calle+Par%C3%ADs+3,+Teruel,+Espa%C3%B1a",
-      "fecha_imagen_earth": "2026-04-27"
+      "fecha_imagen_earth": "2026-04-27",
+      "estado_disponibilidad": "No confirmada en el catálogo APL consultado el 2026-10-21; la ficha técnica no acredita oferta actual."
     },
     {
       "id": "ESP-ARA-03",
@@ -164,28 +90,8 @@
       "captura_catastro": "TFG_Memoria/Figuras/emplazamiento/plaza-ali30-catastro.jpg",
       "captura_earth": "TFG_Memoria/Figuras/emplazamiento/plaza-ali30-earth.jpg",
       "fuente_earth": "https://earth.google.com/web/search/Castillo+de+Prades+Zaragoza/@41.64322842,-0.99558413,263.75008334a,733.41809394d,35y,0h,0t,0r/",
-      "fecha_imagen_earth": "2026-03-21"
-    },
-    {
-      "id": "ESP-GAL-01",
-      "inmueble": "PLISAN, LE-3.6",
-      "municipio": "Salvaterra de Miño",
-      "ambito": "Salvaterra de Miño–As Neves",
-      "provincia": "Pontevedra",
-      "direccion": "Rúa H - PLISAN, polígono 71, parcela 1428, Veiga do Medio",
-      "referencia_catastral": "36050A07101428",
-      "referencia_inmueble": "36050A071014280000PE",
-      "superficie_catastral_m2": 8744,
-      "latitud": 42.1084969347666,
-      "longitud": -8.45441191275978,
-      "fuente_catastro": "https://www1.sedecatastro.gob.es/Cartografia/mapa.aspx?refcat=36050A07101428",
-      "fuente_lote": "https://www.xesturgalicia.com/ckfinder/userfiles/files/PARCELARIO_Concurso%20venta.pdf",
-      "estado_identidad": "Correspondencia morfológica contrastada con Catastro: sexta parcela de la fila norte, entre los lotes LE-3.5 y LE-3.7",
-      "estado_disponibilidad": "Pendiente: la identificación catastral no demuestra disponibilidad comercial actual",
-      "captura_catastro": "data/emplazamiento/capturas/plisan-le36-catastro.jpg",
-      "captura_earth": "data/emplazamiento/capturas/plisan-le36-earth.jpg",
-      "fuente_earth": "https://earth.google.com/web/search/42.1084969347666,+-8.45441191275978/@42.1084969,-8.4544119,57.61031035a,615.95954332d,35y,0h,0t,0r/",
-      "fecha_imagen_earth": "2025-08-22"
+      "fecha_imagen_earth": "2026-03-21",
+      "estado_disponibilidad": "Incluida en catálogo APL consultado el 2026-10-21, sin reserva contractual."
     },
     {
       "id": "ESP-GAL-03",
@@ -210,7 +116,7 @@
       "fuente_ficha": "https://www.xesturgalicia.com/index.php?id=308&opcion=fichape&seccion=solo_empresarial",
       "fuente_ordenanza": "https://www.xesturgalicia.com/tmpl/poligono/308/Ordenanza.pdf",
       "estado_identidad": "Correspondencia contrastada: parcela al sur del vial principal, al este de P-07 y al oeste de la franja del arroyo. La ficha catastral identifica Reigosa 8 y su croquis concuerda con el plano del gestor.",
-      "estado_disponibilidad": "El gestor la publica libre/ofertada al consultar; no equivale a reserva contractual ni disponibilidad juridica verificada.",
+      "estado_disponibilidad": "Ofertada en catálogo Xestur consultado el 2026-10-21; listado imprimible actualizado 2026-10-19, sin reserva contractual.",
       "precio_publicado_sin_bonificacion_eur": 2045276.88,
       "condicion_precio": "Importe del panel de Xestur para P-08, sobre superficie comercial. No se descuenta bonificacion ni se recalcula el precio usando la superficie catastral. El anexo de oferta contiene una diferencia de tres centimos; falta verificar importe exigible y fiscalidad antes de E-01.",
       "parametros_ordenanza": {
@@ -225,9 +131,93 @@
       "captura_catastro": "data/emplazamiento/capturas/reigosa-p08-catastro.jpg",
       "captura_earth": "data/emplazamiento/capturas/reigosa-p08-earth.jpg",
       "fuente_earth": "https://earth.google.com/web/search/42.4011400103365,-8.58220990229397/@42.40114,-8.5822099,323.59155256a,604.6756766d,35y,0h,0t,0r/",
-      "fechas_imagen_earth": ["2011-08-01", "2024-09-15"],
+      "fechas_imagen_earth": [
+        "2011-08-01",
+        "2024-09-15"
+      ],
       "condicion_fechas_earth": "Intervalo de fechas mostrado por Google Earth para el mosaico de esta vista, no una fecha unica de toda la parcela.",
       "limite": "Sin encaje completo, condiciones individuales de acometida o compatibilidad documental de la actividad. Se adopta la superficie catastral para el cribado espacial."
     }
-  ]
+  ],
+  "candidatos_en_contraste": [
+    {
+      "id": "ESP-CYL-03",
+      "inmueble": "Ircio, agrupación propuesta 11.02 a 11.06",
+      "municipio": "Miranda de Ebro",
+      "provincia": "Burgos",
+      "region": "Castilla y León",
+      "tipo": "agrupacion_propuesta",
+      "parcelas": [
+        "11.02",
+        "11.03",
+        "11.04",
+        "11.05",
+        "11.06"
+      ],
+      "superficie_comercial_m2": 20600,
+      "fuente_oferta": "https://empresas.jcyl.es/web/jcyl/binarios/81/80/ircio%20precios.pdf?blobheader=application%2Fpdf%3Bcharset%3DUTF-8&blobnocache=true",
+      "localizador": "Precios parcelas 2026–2027, filas 84–88; cinco lotes En Venta de 4.120 m² y 127.802,40 EUR cada uno.",
+      "estado_identidad": "Lotes identificados en oferta; correspondencia parcelaria/catastral y continuidad física pendientes.",
+      "estado_disponibilidad": "Cinco lotes En Venta en tarifa 2026–2027; no acredita agrupación disponible como unidad.",
+      "fuente_local": "data/emplazamiento/fuentes/ircio-precios.pdf",
+      "limite": "Nueva configuración independiente. No hereda rutas, condiciones ni prestaciones de ningún lote anterior."
+    },
+    {
+      "id": "ESP-GAL-04",
+      "inmueble": "A Sionlla, agrupación propuesta D4B01A + D4B01A-2 + D4B01A-3",
+      "municipio": "Santiago de Compostela",
+      "provincia": "A Coruña",
+      "region": "Galicia",
+      "tipo": "agrupacion_propuesta",
+      "parcelas": [
+        "D4B01A",
+        "D4B01A-2",
+        "D4B01A-3"
+      ],
+      "superficie_comercial_m2": 30932,
+      "fuente_oferta": "https://www.xesturgalicia.com/index.php?opcion=solo_disponible&seccion=solo_empresarial",
+      "fuente_parcelario": "https://www.xesturgalicia.com/tmpl/poligono/223/Parcelario.pdf",
+      "fuente_ordenanza": "https://www.xesturgalicia.com/tmpl/poligono/223/Ordenanzas.pdf",
+      "localizador": "Catálogo A Sionlla, superficies 14.120, 8.713 y 8.099 m². Ordenanzas, apartado4.3.4, variante4.B.",
+      "parametros_publicados": {
+        "ocupacion_maxima": 0.5,
+        "edificabilidad_m2_m2": 0.9,
+        "retranqueos_m": 10,
+        "altura_m": 12,
+        "aparcamientos": "1 plaza/100 m² construidos industriales",
+        "condicion": "Estudio de Detalle para parcela >=10.000 m²; carga y descarga interiores. Parámetros de ordenanza sujetos al cruce de lotes y vigencia."
+      },
+      "estado_identidad": "Parcelario del bloque D4b01 localizado; cruce de nomenclatura comercial y subdivisiones, contigüidad y régimen de agrupación pendientes.",
+      "estado_disponibilidad": "Los tres lotes figuran en oferta Xestur consultada el 2026-10-21; no acredita reserva ni agrupación autorizada.",
+      "limite": "Sin polígono conjunto ni encaje conceptual contrastado. No trasladar automáticamente los parámetros de un lote a una agrupación.",
+      "fuentes_locales": [
+        "data/emplazamiento/fuentes/sionlla-ordenanzas.pdf",
+        "data/emplazamiento/fuentes/sionlla-parcelario.pdf"
+      ]
+    },
+    {
+      "id": "ESP-GAL-05",
+      "inmueble": "Viveiro, III.19",
+      "municipio": "Viveiro",
+      "provincia": "Lugo",
+      "region": "Galicia",
+      "tipo": "parcela_individual",
+      "parcelas": [
+        "III.19"
+      ],
+      "superficie_comercial_m2": 11545.06,
+      "fuente_oferta": "https://www.xesturgalicia.com/index.php?id=421&opcion=solodisp&seccion=imprimir",
+      "fuente_ficha": "https://www.xesturgalicia.com/index.php?id=421&opcion=fichape&seccion=solo_empresarial",
+      "fuente_parcelario": "https://www.xesturgalicia.com/tmpl/poligono/421/Parcelario.pdf",
+      "fuente_ordenanza": "https://www.xesturgalicia.com/tmpl/poligono/421/PE421.pdf",
+      "localizador": "Catálogo, fila III.19; plano parcelario, III.19; PE421, arts.7–9,18 y21.",
+      "estado_identidad": "Parcela identificada en oferta y plano; perímetro métrico y correspondencia catastral pendientes.",
+      "estado_disponibilidad": "Ofertada; impresión Xestur fechada 2026-08-19 y consultada el 2026-10-21.",
+      "limite": "Ocupación y edificabilidad específicas sin confirmar. Aparcamiento interior y acceso deben reservarse; el área de parcela no prueba encaje.",
+      "fuentes_locales": [
+        "data/emplazamiento/fuentes/viveiro-ordenanzas.pdf"
+      ]
+    }
+  ],
+  "preseleccion": "data/emplazamiento/preseleccion.json"
 }

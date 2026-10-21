@@ -7,44 +7,236 @@
     "envolventes_finales": "data/cad/envolventes-productos.json",
     "masa_ciguenal": "results/emplazamiento/componentes/masa-ciguenal-nominal-revisada.json"
   },
-  "recursos_paralelos_de_estudio": [1, 2, 3],
+  "recursos_paralelos_de_estudio": [
+    1,
+    2,
+    3
+  ],
   "regla_dotacion": "Sensibilidad de recursos equivalentes dentro de una misma funcion, no dotacion suficiente ni numero total de maquinas. Cada bloque agrupa operaciones que pueden necesitar varios recursos secuenciales; no es una maquina ni un pool intercambiable. No repartir libremente carga entre funciones incompatibles. No sustituye las dotaciones preliminares ya aceptadas de lavado.",
-  "regla_capacidad": "Usar las seis filas vigentes de cadencia, sin atribuirles ciclos de estacion. Intervalos, cargas y fraccion efectiva de salida buena permanecen sin fijar salvo la hipotesis aceptada de lavado del ciguenal. No elegir OEE ni deducir piezas por ciclo del numero de husillos. Las envolventes y masas finales no describen automaticamente las preformas.",
+  "regla_capacidad": "Usar las filas vigentes del subconjunto con calendario propio, sin extenderlas a las nuevas candidaturas, sin atribuirles ciclos de estacion. Intervalos, cargas y fraccion efectiva de salida buena permanecen sin fijar salvo la hipotesis aceptada de lavado del ciguenal. No elegir OEE ni deducir piezas por ciclo del numero de husillos. Las envolventes y masas finales no describen automaticamente las preformas.",
   "fraccion_efectiva_salida_buena": null,
   "bloques_culata": [
-    {"id": "CUL-01", "funciones": ["Referenciado, preparacion de amarres y mecanizado del cuerpo, caras y alojamientos", "Taladros y pasos"], "clase_recurso": "Centros CNC horizontales o multieje con utiles y transferencia automatizada", "intervalo_salida_s": null, "piezas_por_salida": null, "referencias_geometricas": ["MAG-SPECHT450DUO"], "condicion": "El bloque debe descomponerse por recursos y posicionados antes de balancear. No incluye instalacion de asientos o guias."},
-    {"id": "CUL-02", "funciones": ["Desbarbado"], "clase_recurso": "Medio integrado o dedicado por desarrollar", "intervalo_salida_s": null, "piezas_por_salida": null, "referencias_geometricas": [], "condicion": "No duplicar la superficie o el tiempo si queda integrado en mecanizado o lavado."},
-    {"id": "CUL-03", "funciones": ["Lavado individual final, aclarado y secado"], "clase_recurso": "Linea dedicada con carga y transferencia automatizadas ya aceptada", "lineas_preliminares_aceptadas": 1, "intervalo_salida_s": null, "piezas_por_salida": null, "referencias_geometricas": [], "condicion": "Arquitectura pieza a pieza aceptada; no adoptar ciclo ni huella de otra lavadora o del lavado de ciguenal. La parametrizacion de capacidad sigue pendiente."},
-    {"id": "CUL-04", "funciones": ["Control de liberacion en linea", "Identificacion y colocacion en bastidor"], "clase_recurso": "Medios automaticos de control y manipulacion", "intervalo_salida_s": null, "piezas_por_salida": null, "referencias_geometricas": [], "condicion": "Separar operaciones sucesivas y simultaneas; no sumar como estacion adicional una medicion ya integrada."}
+    {
+      "id": "CUL-01",
+      "funciones": [
+        "Referenciado, preparacion de amarres y mecanizado del cuerpo, caras y alojamientos",
+        "Taladros y pasos"
+      ],
+      "clase_recurso": "Centros CNC horizontales o multieje con utiles y transferencia automatizada",
+      "intervalo_salida_s": null,
+      "piezas_por_salida": null,
+      "referencias_geometricas": [
+        "MAG-SPECHT450DUO"
+      ],
+      "condicion": "El bloque debe descomponerse por recursos y posicionados antes de balancear. No incluye instalacion de asientos o guias."
+    },
+    {
+      "id": "CUL-02",
+      "funciones": [
+        "Desbarbado"
+      ],
+      "clase_recurso": "Medio integrado o dedicado por desarrollar",
+      "intervalo_salida_s": null,
+      "piezas_por_salida": null,
+      "referencias_geometricas": [],
+      "condicion": "No duplicar la superficie o el tiempo si queda integrado en mecanizado o lavado."
+    },
+    {
+      "id": "CUL-03",
+      "funciones": [
+        "Lavado individual final, aclarado y secado"
+      ],
+      "clase_recurso": "Linea dedicada con carga y transferencia automatizadas ya aceptada",
+      "lineas_preliminares_aceptadas": 1,
+      "intervalo_salida_s": null,
+      "piezas_por_salida": null,
+      "referencias_geometricas": [],
+      "condicion": "Arquitectura pieza a pieza aceptada; no adoptar ciclo ni huella de otra lavadora o del lavado de ciguenal. La parametrizacion de capacidad sigue pendiente."
+    },
+    {
+      "id": "CUL-04",
+      "funciones": [
+        "Control de liberacion en linea",
+        "Identificacion y colocacion en bastidor"
+      ],
+      "clase_recurso": "Medios automaticos de control y manipulacion",
+      "intervalo_salida_s": null,
+      "piezas_por_salida": null,
+      "referencias_geometricas": [],
+      "condicion": "Separar operaciones sucesivas y simultaneas; no sumar como estacion adicional una medicion ya integrada."
+    }
   ],
   "bloques_ciguenal": [
-    {"id": "CIG-01", "funciones": ["Referencias, centrado y extremos"], "clase_recurso": "Recursos CNC con amarre especifico y alimentacion automatizada", "intervalo_salida_s": null, "piezas_por_salida": null, "referencias_geometricas": []},
-    {"id": "CIG-02", "funciones": ["Desbaste y conformado", "Taladrado de aceite y desbarbado local"], "clase_recurso": "Recursos CNC especializados por funcion", "intervalo_salida_s": null, "piezas_por_salida": null, "referencias_geometricas": ["KOMATSU-GPM240"], "condicion": "Una fresadora interna no realiza por si sola todas las operaciones del bloque; descomponer secuencia y paralelismos antes de balancear."},
-    {"id": "CIG-03", "funciones": ["Induccion localizada y temple", "Refrigeracion y controles asociados"], "clase_recurso": "Celula de induccion dentro de planta, anterior al rectificado", "intervalo_salida_s": null, "piezas_por_salida": null, "referencias_geometricas": ["ALFING-FLEX1.5"], "condicion": "Receta, zonas, capa residual, distorsion y eventual revenido por desarrollar; el caso condicional de 60 s no fija ciclo real."},
-    {"id": "CIG-04", "funciones": ["Rectificado final"], "clase_recurso": "Rectificado CNC con control pertinente", "intervalo_salida_s": null, "piezas_por_salida": null, "referencias_geometricas": ["JUNKER-JUCRANK6S"], "condicion": "Comprobar superficies, amarres, muelas y conservacion de capa; longitud nominal compatible no selecciona maquina."},
-    {"id": "CIG-05", "funciones": ["Equilibrado y correccion autorizada"], "clase_recurso": "Equipo de equilibrado por configurar", "intervalo_salida_s": null, "piezas_por_salida": null, "referencias_geometricas": []},
-    {"id": "CIG-06", "funciones": ["Lavado final por lotes, aclarado y secado"], "clase_recurso": "Linea dedicada automatizada ya aceptada", "lineas_preliminares_aceptadas": 1, "intervalo_salida_s": 240, "piezas_por_salida": 6, "lectura_obligatoria_resultado_vigente": {"fuente": "results/emplazamiento/componentes/propuesta-lavado-lotes.json", "intervalo_selector": "hipotesis_base_preliminar.intervalo_salida_lotes_s", "piezas_selector": "hipotesis_base_preliminar.piezas_por_lote", "dotacion_selector": "hipotesis_base_preliminar.lineas_dedicadas"}, "referencias_geometricas": [], "condicion": "Los valores son hipotesis aceptadas, no prestaciones garantizadas. Leerlos del resultado vigente antes de calcular; si difieren de esta declaracion, resolver el desfase sin usar silenciosamente estos valores. Intervalo entre lotes lavados y secos con manipulacion, no residencia total ni tres salidas por tener tres camaras. Separar un prelavado de induccion si resulta necesario."},
-    {"id": "CIG-07", "funciones": ["Control de liberacion en linea", "Identificacion y colocacion en bastidor"], "clase_recurso": "Medios automaticos de control y manipulacion", "intervalo_salida_s": null, "piezas_por_salida": null, "referencias_geometricas": [], "condicion": "Las comprobaciones integradas en rectificado o induccion no se vuelven a sumar como estaciones sucesivas."}
+    {
+      "id": "CIG-01",
+      "funciones": [
+        "Referencias, centrado y extremos"
+      ],
+      "clase_recurso": "Recursos CNC con amarre especifico y alimentacion automatizada",
+      "intervalo_salida_s": null,
+      "piezas_por_salida": null,
+      "referencias_geometricas": []
+    },
+    {
+      "id": "CIG-02",
+      "funciones": [
+        "Desbaste y conformado",
+        "Taladrado de aceite y desbarbado local"
+      ],
+      "clase_recurso": "Recursos CNC especializados por funcion",
+      "intervalo_salida_s": null,
+      "piezas_por_salida": null,
+      "referencias_geometricas": [
+        "KOMATSU-GPM240"
+      ],
+      "condicion": "Una fresadora interna no realiza por si sola todas las operaciones del bloque; descomponer secuencia y paralelismos antes de balancear."
+    },
+    {
+      "id": "CIG-03",
+      "funciones": [
+        "Induccion localizada y temple",
+        "Refrigeracion y controles asociados"
+      ],
+      "clase_recurso": "Celula de induccion dentro de planta, anterior al rectificado",
+      "intervalo_salida_s": null,
+      "piezas_por_salida": null,
+      "referencias_geometricas": [
+        "ALFING-FLEX1.5"
+      ],
+      "condicion": "Receta, zonas, capa residual, distorsion y eventual revenido por desarrollar; el caso condicional de 60 s no fija ciclo real."
+    },
+    {
+      "id": "CIG-04",
+      "funciones": [
+        "Rectificado final"
+      ],
+      "clase_recurso": "Rectificado CNC con control pertinente",
+      "intervalo_salida_s": null,
+      "piezas_por_salida": null,
+      "referencias_geometricas": [
+        "JUNKER-JUCRANK6S"
+      ],
+      "condicion": "Comprobar superficies, amarres, muelas y conservacion de capa; longitud nominal compatible no selecciona maquina."
+    },
+    {
+      "id": "CIG-05",
+      "funciones": [
+        "Equilibrado y correccion autorizada"
+      ],
+      "clase_recurso": "Equipo de equilibrado por configurar",
+      "intervalo_salida_s": null,
+      "piezas_por_salida": null,
+      "referencias_geometricas": []
+    },
+    {
+      "id": "CIG-06",
+      "funciones": [
+        "Lavado final por lotes, aclarado y secado"
+      ],
+      "clase_recurso": "Linea dedicada automatizada ya aceptada",
+      "lineas_preliminares_aceptadas": 1,
+      "intervalo_salida_s": 240,
+      "piezas_por_salida": 6,
+      "lectura_obligatoria_resultado_vigente": {
+        "fuente": "results/emplazamiento/componentes/propuesta-lavado-lotes.json",
+        "intervalo_selector": "hipotesis_base_preliminar.intervalo_salida_lotes_s",
+        "piezas_selector": "hipotesis_base_preliminar.piezas_por_lote",
+        "dotacion_selector": "hipotesis_base_preliminar.lineas_dedicadas"
+      },
+      "referencias_geometricas": [],
+      "condicion": "Los valores son hipotesis aceptadas, no prestaciones garantizadas. Leerlos del resultado vigente antes de calcular; si difieren de esta declaracion, resolver el desfase sin usar silenciosamente estos valores. Intervalo entre lotes lavados y secos con manipulacion, no residencia total ni tres salidas por tener tres camaras. Separar un prelavado de induccion si resulta necesario."
+    },
+    {
+      "id": "CIG-07",
+      "funciones": [
+        "Control de liberacion en linea",
+        "Identificacion y colocacion en bastidor"
+      ],
+      "clase_recurso": "Medios automaticos de control y manipulacion",
+      "intervalo_salida_s": null,
+      "piezas_por_salida": null,
+      "referencias_geometricas": [],
+      "condicion": "Las comprobaciones integradas en rectificado o induccion no se vuelven a sumar como estaciones sucesivas."
+    }
   ],
   "soportes_compartidos": [
-    {"id": "SUP-01", "funcion": "Recepcion, descarga, comprobacion e identificacion de preformas", "dimensiones_m": null},
-    {"id": "SUP-02", "funcion": "Transferencias, buffers de proceso y logistica interna", "dimensiones_m": null, "condicion": "Atribuir cada posicion de WIP una vez entre bloque y almacen."},
-    {"id": "SUP-03", "funcion": "Laboratorio, auditorias y metrologia adicional a la liberacion en linea", "dimensiones_m": null},
-    {"id": "SUP-04", "funcion": "Preparacion de herramientas, utiles, repuestos y mantenimiento", "dimensiones_m": null},
-    {"id": "SUP-05", "funcion": "Fluidos, filtracion, aire comprimido, refrigeracion, agua y electricidad", "dimensiones_m": null, "condicion": "Separar auxiliares propios de cada celula de instalaciones centrales para no duplicarlos."},
-    {"id": "SUP-06", "funcion": "Recogida, segregacion y almacenamiento de residuos y efluentes", "dimensiones_m": null},
-    {"id": "SUP-07", "funcion": "Recepcion y expedicion, vacios y manutencion de retornables", "dimensiones_m": null, "condicion": "Distinguir operaciones de las posiciones de stock registradas aparte."},
-    {"id": "SUP-08", "funcion": "Servicios al personal y apoyo administrativo", "dimensiones_m": null}
+    {
+      "id": "SUP-01",
+      "funcion": "Recepcion, descarga, comprobacion e identificacion de preformas",
+      "dimensiones_m": null
+    },
+    {
+      "id": "SUP-02",
+      "funcion": "Transferencias, buffers de proceso y logistica interna",
+      "dimensiones_m": null,
+      "condicion": "Atribuir cada posicion de WIP una vez entre bloque y almacen."
+    },
+    {
+      "id": "SUP-03",
+      "funcion": "Laboratorio, auditorias y metrologia adicional a la liberacion en linea",
+      "dimensiones_m": null
+    },
+    {
+      "id": "SUP-04",
+      "funcion": "Preparacion de herramientas, utiles, repuestos y mantenimiento",
+      "dimensiones_m": null
+    },
+    {
+      "id": "SUP-05",
+      "funcion": "Fluidos, filtracion, aire comprimido, refrigeracion, agua y electricidad",
+      "dimensiones_m": null,
+      "condicion": "Separar auxiliares propios de cada celula de instalaciones centrales para no duplicarlos."
+    },
+    {
+      "id": "SUP-06",
+      "funcion": "Recogida, segregacion y almacenamiento de residuos y efluentes",
+      "dimensiones_m": null
+    },
+    {
+      "id": "SUP-07",
+      "funcion": "Recepcion y expedicion, vacios y manutencion de retornables",
+      "dimensiones_m": null,
+      "condicion": "Distinguir operaciones de las posiciones de stock registradas aparte."
+    },
+    {
+      "id": "SUP-08",
+      "funcion": "Servicios al personal y apoyo administrativo",
+      "dimensiones_m": null
+    }
   ],
   "stocks_internos_separados": [
-    {"tipo": "Preformas y suministros de entrada", "superficie_m2": null},
-    {"tipo": "Material en curso", "superficie_m2": null},
-    {"tipo": "Producto final de ciclo", "superficie_m2": null},
-    {"tipo": "Proteccion ante reposiciones perdidas", "superficie_m2": null},
-    {"tipo": "Reserva programada de agosto", "superficie_m2": null},
-    {"tipo": "No conformes y cuarentena", "superficie_m2": null},
-    {"tipo": "Retornables vacios, inspeccion, limpieza y reparacion", "superficie_m2": null},
-    {"tipo": "Herramientas, repuestos y consumibles", "superficie_m2": null}
+    {
+      "tipo": "Preformas y suministros de entrada",
+      "superficie_m2": null
+    },
+    {
+      "tipo": "Material en curso",
+      "superficie_m2": null
+    },
+    {
+      "tipo": "Producto final de ciclo",
+      "superficie_m2": null
+    },
+    {
+      "tipo": "Proteccion ante reposiciones perdidas",
+      "superficie_m2": null
+    },
+    {
+      "tipo": "Reserva programada de agosto",
+      "superficie_m2": null
+    },
+    {
+      "tipo": "No conformes y cuarentena",
+      "superficie_m2": null
+    },
+    {
+      "tipo": "Retornables vacios, inspeccion, limpieza y reparacion",
+      "superficie_m2": null
+    },
+    {
+      "tipo": "Herramientas, repuestos y consumibles",
+      "superficie_m2": null
+    }
   ],
   "regla_stocks": "Todos permanecen dentro del emplazamiento. Reutilizar los calculos vigentes de almacenamiento para sus bloques concretos, sin convertirlos en todo el almacen ni sumar maximos que no coinciden. Evitar duplicar posiciones con soportes o celulas.",
   "referencias_geometricas": [
@@ -62,8 +254,15 @@
       "fuente": "https://ntc.komatsu/en/product/crankshaft",
       "consulta": "2026-10-16",
       "localizador": "Tabla Internal millers, fila GPM240",
-      "dimensiones_cuerpo_m": [6.4, 4.0, 2.55],
-      "longitudes_pieza_publicadas_mm": [950, 1300],
+      "dimensiones_cuerpo_m": [
+        6.4,
+        4.0,
+        2.55
+      ],
+      "longitudes_pieza_publicadas_mm": [
+        950,
+        1300
+      ],
       "diametro_giro_publicado_mm": 240,
       "limite": "Dimensiones de maquina, no celula completa; variantes y configuracion de capacidad por comprobar. No acredita amarre, proceso o ciclo para el cuerpo. Referencia no seleccionada."
     },
@@ -72,7 +271,11 @@
       "fuente": "https://mafade.alfing.de/fileadmin/user_upload/pdf/haertemaschinen/ALFING_Haertemaschinen_Flex_1-5_Flyer_A4_EN.pdf",
       "consulta": "2026-10-16",
       "localizador": "Ficha de una pagina FLEX 1.5, dimensiones de maquina y datos tecnicos; fila Cycle time Min 60 s",
-      "dimensiones_cuerpo_m": [6.5, 6.6, 4.9],
+      "dimensiones_cuerpo_m": [
+        6.5,
+        6.6,
+        4.9
+      ],
       "longitud_pieza_publicada_mm": 1500,
       "diametro_giro_publicado_mm": 340,
       "masa_pieza_publicada_kg": 250,
@@ -84,12 +287,24 @@
       "fuente": "https://www.junker-group.com/grinding-machines/products/jucrank/",
       "consulta": "2026-10-16",
       "localizador": "Datos tecnicos JUCRANK, variante 6S, dimensiones de maquina",
-      "dimensiones_cuerpo_m": [4.1, 3.75, 2.45],
+      "dimensiones_cuerpo_m": [
+        4.1,
+        3.75,
+        2.45
+      ],
       "limite": "Cuerpo sin perifericos, automatizacion, mantenimiento y circulacion. No selecciona maquina, amarre, muela, programa ni dotacion."
     }
   ],
   "casos_condicionales": [
-    {"bloque": "CIG-03", "referencia": "ALFING-FLEX1.5", "condicion": "Si el intervalo entre salidas fuese de 60 s y cada salida contuviese una pieza", "intervalo_salida_hipotetico_s": 60, "piezas_por_salida_hipoteticas": 1, "estado": "sensibilidad_no_intervalo_adoptado", "limite": "El dato Cycle time Min 60 s no demuestra esta hipotesis ni fija receta, tiempos auxiliares, perdida o capacidad real; no reemplaza los nulos del bloque."}
+    {
+      "bloque": "CIG-03",
+      "referencia": "ALFING-FLEX1.5",
+      "condicion": "Si el intervalo entre salidas fuese de 60 s y cada salida contuviese una pieza",
+      "intervalo_salida_hipotetico_s": 60,
+      "piezas_por_salida_hipoteticas": 1,
+      "estado": "sensibilidad_no_intervalo_adoptado",
+      "limite": "El dato Cycle time Min 60 s no demuestra esta hipotesis ni fija receta, tiempos auxiliares, perdida o capacidad real; no reemplaza los nulos del bloque."
+    }
   ],
   "regla_superficies": "Separar cuerpo, mantenimiento, automatizacion, perifericos y pasillos comunes. Registrar dimensiones no verificadas como pendientes; no aplicar un multiplicador general para suplirlas. Las cuatro referencias no estan seleccionadas ni forman una linea completa; no sumarlas como dotacion de planta. Las alturas publicadas no validan la nave, su estructura, izado o instalaciones.",
   "limite_global": "No acredita capacidad productiva, adecuacion de equipo, numero de operadores, necesidades completas de superficie ni admisibilidad de un emplazamiento. Las operaciones y superficies integradas deben contabilizarse una sola vez."

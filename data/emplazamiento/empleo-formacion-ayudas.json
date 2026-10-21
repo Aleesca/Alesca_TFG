@@ -3,7 +3,7 @@
   "criterios": "data/emplazamiento/criterios-usuario.json",
   "alcance": "Evidencia pública de empleo industrial cuantificado, formación pertinente y convocatorias de ayuda vigentes; sin atribuir personas disponibles, elegibilidad o concesiones al proyecto.",
   "empleo_industrial": {
-    "medida_requerida": "Empleo industrial del ámbito municipal o agregado accesible en 60 minutos por carretera, con la misma fuente, fecha y delimitación para los seis espacios.",
+    "medida_requerida": "Empleo industrial del ámbito municipal o agregado accesible en 60 minutos por carretera, con la misma fuente, fecha y delimitación para todas las candidaturas admitidas.",
     "datos_comparables_encontrados": true,
     "fuente_oficial": {
       "organismo": "Ministerio de Inclusión, Seguridad Social y Migraciones",
@@ -46,25 +46,6 @@
         ]
       },
       {
-        "espacio_id": "ESP-CYL-02",
-        "municipio": "Miranda de Ebro",
-        "codigo_ine": "09219",
-        "afiliados_industria_manufacturera_cnae_10_33_intervalo": [
-          2244,
-          2295
-        ],
-        "afiliados_industria_total_cnae_05_39_intervalo": [
-          2304,
-          2388
-        ],
-        "nota_base_laboral_estrictamente_municipal": 50,
-        "nota_base_laboral_con_agregado_60_min": 50,
-        "intervalo_contribucion_base_laboral": [
-          50,
-          50
-        ]
-      },
-      {
         "espacio_id": "ESP-ARA-01",
         "municipio": "Teruel",
         "codigo_ine": "44216",
@@ -96,37 +77,6 @@
           37519
         ],
         "nota_base_laboral_estrictamente_municipal": 50,
-        "nota_base_laboral_con_agregado_60_min": 50,
-        "intervalo_contribucion_base_laboral": [
-          50,
-          50
-        ]
-      },
-      {
-        "espacio_id": "ESP-GAL-01",
-        "municipio": "Salvaterra de Miño",
-        "codigo_ine": "36050",
-        "afiliados_industria_manufacturera_cnae_10_33_intervalo": [
-          851,
-          917
-        ],
-        "afiliados_industria_total_cnae_05_39_intervalo": [
-          897,
-          975
-        ],
-        "municipio_accesible_40_min": {
-          "municipio": "Vigo",
-          "codigo_ine": "36057",
-          "afiliados_industria_manufacturera_cnae_10_33_intervalo": [
-            20558,
-            20600
-          ],
-          "afiliados_industria_total_cnae_05_39_intervalo": [
-            22124,
-            22190
-          ]
-        },
-        "nota_base_laboral_estrictamente_municipal": 25,
         "nota_base_laboral_con_agregado_60_min": 50,
         "intervalo_contribucion_base_laboral": [
           50,
@@ -232,9 +182,7 @@
       "familias_acreditadas": [
         "mecanizado"
       ],
-      "espacios_relacionados": [
-        "ESP-CYL-02"
-      ],
+      "espacios_relacionados": [],
       "ambito_accesibilidad": "Ruta indicativa OSRM driving comprobada en ambos sentidos frente a60min; ver accesibilidad_comprobada y red-logistica.json. No es tiempo real ni acceso en transporte colectivo.",
       "fuente": {
         "url": "https://www.educa.jcyl.es/fp/es/oferta-modalidad-presencial/titulos-grado-medio/mecanizado",
@@ -246,18 +194,7 @@
         "mecanizado"
       ],
       "regla_contenidos": "Los modulos ordinarios de un ciclo no cuentan como ofertas diferenciadas adicionales; mismo criterio para los cinco centros.",
-      "accesibilidad_comprobada": [
-        {
-          "espacio_id": "ESP-CYL-02",
-          "nodo_entidad": "FOR-MIR",
-          "tipo_posicion": "referencia_geocodificada_centro",
-          "ida_estimada_min": 12.85,
-          "vuelta_estimada_min": 12.42,
-          "maximo_ida_vuelta_estimado_min": 12.85,
-          "ambito_90_min_en_ambas_direcciones": true,
-          "ambito_60_min_en_ambas_direcciones": true
-        }
-      ]
+      "accesibilidad_comprobada": []
     },
     {
       "entidad": "CIFP Río Ebro",
@@ -272,9 +209,7 @@
       "familias_acreditadas": [
         "automatizacion"
       ],
-      "espacios_relacionados": [
-        "ESP-CYL-02"
-      ],
+      "espacios_relacionados": [],
       "ambito_accesibilidad": "Ruta indicativa OSRM driving comprobada en ambos sentidos frente a 60 min; ver accesibilidad_comprobada y red-logistica.json.",
       "fuente": {
         "url": "https://cifprioebro.centros.educa.jcyl.es/sitio/index.cgi?wid_seccion=8&wid_item=55",
@@ -410,7 +345,6 @@
         "automatizacion"
       ],
       "espacios_relacionados": [
-        "ESP-GAL-01",
         "ESP-GAL-03"
       ],
       "ambito_accesibilidad": "Ruta indicativa OSRM driving comprobada en ambos sentidos frente a60min; ver accesibilidad_comprobada y red-logistica.json. No es tiempo real ni acceso en transporte colectivo.",
@@ -427,16 +361,6 @@
       ],
       "regla_contenidos": "Los modulos ordinarios de un ciclo no cuentan como ofertas diferenciadas adicionales; mismo criterio para los cinco centros.",
       "accesibilidad_comprobada": [
-        {
-          "espacio_id": "ESP-GAL-01",
-          "nodo_entidad": "FOR-VIG",
-          "tipo_posicion": "coordenadas_centro_publicadas",
-          "ida_estimada_min": 38.06333333333334,
-          "vuelta_estimada_min": 38.666666666666664,
-          "maximo_ida_vuelta_estimado_min": 38.666666666666664,
-          "ambito_90_min_en_ambas_direcciones": true,
-          "ambito_60_min_en_ambas_direcciones": true
-        },
         {
           "espacio_id": "ESP-GAL-03",
           "nodo_entidad": "FOR-VIG",
@@ -463,8 +387,7 @@
         "estado_al_2026_10_16": "vigente_en_listado_oficial; fecha_fin_2026-12-30",
         "familia": "inversión productiva / creación de empleo vinculada a inversión",
         "espacios_relacionados": [
-          "ESP-CYL-01",
-          "ESP-CYL-02"
+          "ESP-CYL-01"
         ],
         "condiciones_publicadas": "El portal regional describe apoyo a proyectos de inversión empresarial para creación, competitividad y consolidación, ligado a creación o mantenimiento de empleo. La ficha específica de requisitos y costes elegibles no quedó contrastada en esta búsqueda.",
         "fuentes": [
@@ -485,8 +408,7 @@
         "estado_al_2026_10_16": "publicado_como_plazo_de_solicitud_abierto",
         "familia": "I+D / mejora tecnológica de procesos o productos",
         "espacios_relacionados": [
-          "ESP-CYL-01",
-          "ESP-CYL-02"
+          "ESP-CYL-01"
         ],
         "condiciones_publicadas": "El portal oficial indica proyectos de investigación industrial y desarrollo experimental realizados por empresas en centros de trabajo de Castilla y León; presupuesto indicado de 20.000–500.000 EUR para PYMEs, 200.000–750.000 EUR para grandes empresas y 200.000–1.000.000 EUR para proyectos en colaboración; intensidad anunciada hasta 80%.",
         "fuentes": [
@@ -540,7 +462,6 @@
         "estado_al_2026_10_16": "convocatoria_cerrada",
         "familia": "I+D, desarrollo experimental e innovación de procesos/organización",
         "espacios_relacionados": [
-          "ESP-GAL-01",
           "ESP-GAL-03"
         ],
         "condiciones_publicadas": "DOG convoca en concurrencia competitiva para empresas industriales con centro permanente legal en Galicia y proyectos en RIS3; la convocatoria cerró el 17-03-2026.",
@@ -562,7 +483,6 @@
         "estado_al_2026_10_16": "plazo_abierto_2026-01-26/2026-12-01",
         "familia": "financiación reembolsable; no subvención",
         "espacios_relacionados": [
-          "ESP-GAL-01",
           "ESP-GAL-03"
         ],
         "condiciones_publicadas": "Procedimiento del IGAPE dirigido a empresas con iniciativa empresarial en un centro de trabajo localizado en Galicia; se aplican condiciones por modalidad de préstamo.",
@@ -606,18 +526,6 @@
           "familias_acreditadas": 4,
           "nota_cerrada": 100
         },
-        "ESP-CYL-02": {
-          "municipio": "Miranda de Ebro (Burgos)",
-          "zona_mapa_regional_2022_2027": "Zona 'c' no predeterminada + Convenio de Transición Justa de Garoña (15% Gran Empresa / 25% Mediana / 35% Pequeña en Incentivos Regionales RD 613/2022 + líneas ICECYL)",
-          "familias_cubiertas": [
-            "equipamiento_productivo (Incentivos Regionales RD 613/2022 + Ayudas Transición Justa Garoña + Inversión ICECYL)",
-            "id_cooperacion (Proyectos de I+D OCS ICECYL + CDTI)",
-            "eficiencia_procesos (Programa Eficiencia Energética Industrial RD 263/2019 IDAE/EREN)",
-            "formacion_empleo (Subvenciones ECYL de fomento de empleo estable y formación industrial)"
-          ],
-          "familias_acreditadas": 4,
-          "nota_cerrada": 100
-        },
         "ESP-ARA-01": {
           "municipio": "Teruel (PLATEA)",
           "zona_mapa_regional_2022_2027": "Zona 'c' predeterminada de baja densidad demográfica (20% Gran Empresa / 30% Mediana / 40% Pequeña en Incentivos Regionales RD 619/2022 + FITE 60 M€/año + Ayudas al Funcionamiento en cotizaciones SS)",
@@ -644,18 +552,6 @@
           "familias_acreditadas": 3,
           "nota_cerrada": 75
         },
-        "ESP-GAL-01": {
-          "municipio": "Salvaterra de Miño (Pontevedra)",
-          "zona_mapa_regional_2022_2027": "Zona 'c' no predeterminada (15% Gran Empresa / 25% Mediana / 35% Pequeña en Incentivos Regionales RD 625/2022 + líneas IGAPE)",
-          "familias_cubiertas": [
-            "equipamiento_productivo (Incentivos Regionales RD 625/2022 + líneas de inversión productiva IGAPE)",
-            "id_cooperacion (Programas GAIN / IGAPE de I+D+i industrial y CDTI)",
-            "eficiencia_procesos (Ayudas INEGA / IDAE RD 263/2019 de eficiencia energética en industria)",
-            "formacion_empleo (Programas de Consellería de Emprego de la Xunta para formación e incentivos a la contratación)"
-          ],
-          "familias_acreditadas": 4,
-          "nota_cerrada": 100
-        },
         "ESP-GAL-03": {
           "municipio": "Ponte Caldelas (Pontevedra)",
           "zona_mapa_regional_2022_2027": "Zona 'c' no predeterminada (15% Gran Empresa / 25% Mediana / 35% Pequeña en Incentivos Regionales RD 625/2022 + líneas IGAPE)",
@@ -670,6 +566,6 @@
         }
       }
     },
-    "comparabilidad": "Por decisión operativa (Opción B2.1), la puntuación evalúa la disponibilidad pública estructural de programas de subvención a fondo perdido en las 4 familias de la rúbrica, integrando el Mapa de Ayudas de Finalidad Regional 2022–2027 (RD 619/2022, RD 613/2022 y RD 625/2022). Esto discrimina objetivamente a Zaragoza capital (ESP-ARA-03, 75 puntos, excluida expresamente de Incentivos Regionales a la inversión inicial en equipamiento por el art. 1 del RD 619/2022) frente a las cinco parcelas ubicadas en Zonas de Promoción Económica 'c' (ESP-CYL-01, ESP-CYL-02, ESP-ARA-01, ESP-GAL-01 y ESP-GAL-03, con 100 puntos al contar con las 4 familias cubiertas, destacando Teruel con el techo máximo del 20% GE / 30% ME más FITE)."
+    "comparabilidad": "Cobertura territorial de programas como evidencia previa, sin notas de candidaturas ni concesión supuesta. Verificar vigencia y condiciones del mismo proyecto antes de puntuar."
   }
 }

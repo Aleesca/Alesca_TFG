@@ -3,7 +3,7 @@
   "alcance": "docs/definicion-emplazamiento.md",
   "suma_prioridades": 10.0,
   "regla_pesos": "Cada prioridad original dividida por 10; quince criterios independientes, sin reparto ni exclusiones.",
-  "regla_notas": "Escalas fijas propuestas como convenciones academicas transparentes, no umbrales legales ni estimaciones de mercado; no se ajustan al mejor o peor de las seis parcelas. Pesos originales intactos. Datos desconocidos no son cero; en rubricas aditivas un intervalo conserva las opciones desconocidas y no valida capacidad. La nota de un proxy no es una prestacion contractual ni acredita por si sola aptitud tecnica.",
+  "regla_notas": "Escalas fijas propuestas como convenciones academicas transparentes, no umbrales legales ni estimaciones de mercado; no se ajustan al mejor o peor del conjunto investigado. Pesos originales intactos. Datos desconocidos no son cero; en rubricas aditivas un intervalo conserva las opciones desconocidas y no valida capacidad. La nota de un proxy no es una prestacion contractual ni acredita por si sola aptitud tecnica.",
   "regla_impedimentos": "Separar incompatibilidades legales o fisicas acreditadas de lagunas criticas de aptitud y de la precision documental opcional. Una seleccion academica preliminar puede usar oferta, formacion, redes y autorizaciones publicas como proxies sin contratos o compromisos de contratacion. No declarar aptitud completa si una necesidad critica no esta contrastada; tampoco exigir una compra o proyecto definitivo. La comprobacion critica no elimina ningun criterio ni peso.",
   "criterios": [
     {
@@ -50,7 +50,8 @@
         },
         "evidencia_publica_admisible": "Precio oficial publicado o anuncio atribuible y fechado. Una oferta fechada sin vigencia actual acreditada admite nota provisional identificada.",
         "siguiente_dato": "Precio ausente o IVA no identificable: sin nota; no deducir IVA ni recalcular sobre Catastro. No comparar renta de nave con precio del suelo."
-      }
+      },
+      "contraste_desembolso": "Para toda candidatura admitida, mostrar oferta total de adquisición sin IVA ni bonificaciones condicionadas. En agrupaciones, sumar las ofertas individuales y derivar el unitario medio con superficie comercial conjunta. Las medias de parque se muestran como proxies y no producen una oferta de lote. El balance explica importe y utilidad de la superficie; la rúbrica unitaria y el peso no cambian."
     },
     {
       "nombre": "Acceso a distribuidores",
@@ -178,7 +179,7 @@
           "0": "Mas de 60"
         },
         "evidencia_publica_admisible": "Serie diaria ERA5 1991-2020 en rejilla de 0.25 grados, con punto solicitado y punto devuelto explicitos, mediante API historica publica. Contar union de calor, helada y lluvia intensa sin duplicar dias y dividir por 30 anos. Es exposicion climatica, no estacion local ni dias de parada; no acredita inundabilidad o acceso.",
-        "siguiente_dato": "Conservar las seis series completas, los puntos de rejilla y la incertidumbre de representatividad. No convertir esta nota en fiabilidad productiva o seguridad ante inundacion."
+        "siguiente_dato": "Conservar series completas, puntos de rejilla y representatividad de cada candidatura con datos propios. Las nuevas necesitan su propia serie; no atribuir parada real ni seguridad ante inundación a este índice."
       }
     },
     {
