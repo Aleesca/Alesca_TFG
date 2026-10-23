@@ -10,7 +10,7 @@ El inventario interno conserva siete candidaturas exploradas.
 memoria: Magaz, PLATEA LI-1.7, PLAZA ALI-30 y A Reigosa P-08.
 Magaz es la única agrupación desarrollada; las demás son parcelas individuales.
 `configuraciones-magaz.json` distingue la base auxiliar de tres parcelas,
-la configuración principal M2-09 a M2-12 y la variante M2-08 a M2-12.
+la configuración de memoria M2-08 a M2-12 y el contraste auxiliar M2-09 a M2-12.
 Las variantes de Magaz se contrastan bajo el mismo programa y no presuponen
 compra ni agrupación legal.
 La preselección es documental, sin declarar compatibilidad ni una clasificación.
@@ -27,11 +27,23 @@ en capacidad de acometida de las parcelas añadidas.
 
 Los JSON, el libro `entradas-ahp.xlsx`, `mis_valoraciones.md` y
 `recogida-datos-emplazamiento-lagunas.csv` son las entradas de los scripts.
-`geometria/` guarda los GML catastrales de Magaz, PLAZA y Reigosa.
+`geometria/` guarda los GML catastrales de Magaz, PLAZA y Reigosa y la unidad
+mayor consultada en PLATEA, que no sustituye al lote LI-1.7.
 `fuentes/` conserva las fichas, tarifas y parcelarios oficiales citados por
 los registros de identificación y precios. `fuentes/platea-li17.pdf` aporta el
 contorno oficial acotado y los parámetros propios de LI-1.7, sin confirmar su
-oferta actual ni precio. La ficha de Magaz entra en la huella
+oferta actual ni precio. `identidad-platea.json` distingue la ficha de
+35.200,36 m² de los 62.380 m² catastrales y conserva el antecedente de división
+urbanística, el archivo del instrumento de gestión y el inventario de seguros
+de APL. Este último separa LI-1-7 y LI-1.13, pero les asigna la misma referencia
+catastral; no acredita dos fincas registrales ni venta independiente.
+LI-1.7 se desarrolla como cuarta candidatura conceptual condicionada a aclarar
+el objeto de venta y su título o procedimiento de adquisición individual.
+La reconstrucción propia alinea tres lados con el GML sin cambiar de escala;
+el límite interior procede solo de las cotas y no es un deslinde oficial.
+`scripts/contrastar_identidad_platea.py` genera sus mediciones y su vista
+cartográfica, identificada como elaboración propia, sin alterar las capturas.
+La ficha de Magaz entra en la huella
 del encaje. `capturas/` identifica las parcelas consultadas; las figuras de la
 memoria están en `TFG_Memoria/Figuras/emplazamiento/`. La captura
 `capturas/magaz-m2-agrupada-catastro.png` forma parte de la huella de
@@ -45,6 +57,7 @@ Desde la raíz:
 
 ```bash
 bash scripts/uv.sh run --locked --group geometria python scripts/calcular_encaje_magaz.py
+bash scripts/uv.sh run --locked --group geometria python scripts/contrastar_identidad_platea.py
 bash scripts/uv.sh run --locked --group geometria python scripts/calcular_encajes_finalistas.py
 bash scripts/uv.sh run --locked python scripts/evaluar_comparacion_emplazamientos.py
 bash scripts/uv.sh run --locked python scripts/calcular_sensibilidad_pesos_directos.py

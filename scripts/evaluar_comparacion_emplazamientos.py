@@ -197,6 +197,13 @@ def acquisition_contrast(prices):
                     or parcel.get("precio_medio_derivado_eur_m2"),
                 ),
                 "desembolso_base_sin_iva_eur": total,
+                "coste_formalizacion_particion_eur": parcel.get(
+                    "coste_formalizacion_particion_eur"
+                ),
+                "responsable_coste_formalizacion": parcel.get(
+                    "responsable_coste_formalizacion"
+                ),
+                "condicion_transmision": parcel.get("condicion_transmision"),
                 "tipo_dato": "proxy_medio_de_parque_sin_oferta_de_lote"
                 if proxy
                 else "oferta_publicada_no_adjudicacion"

@@ -104,8 +104,8 @@ solas el tamaño del patio. No se exige proyecto constructivo para comparar.
 Las sumas de reservas no fijan superficie óptima, máximo de parcela ni
 horquilla de búsqueda. Se contrasta el mismo programa con forma, envolvente,
 ocupación, edificabilidad y exteriores simultáneos. Magaz es el único caso
-de agrupación: M2-09 a M2-12 como configuración principal, y M2-08 a M2-12
-como variante bajo el mismo programa. Las otras tres finalistas son
+de agrupación: M2-08 a M2-12 como configuración de memoria, y M2-09 a M2-12
+como contraste auxiliar bajo el mismo programa. Las otras tres finalistas son
 individuales; no se extiende la investigación de agrupaciones a ellas.
 Las condiciones pendientes no son cumplimiento ni incompatibilidad. La regla
 de admisión previa está en la [SPEC-001](../specs/SPEC-001-evaluacion-emplazamientos-ahp.md).
@@ -127,8 +127,8 @@ sin narrar paso a paso la exploración interna de las siete.
 
 | ID | Configuración | Superficie y base | Comprobación pendiente principal |
 |---|---|---|---|
-| ESP-CYL-01 | Magaz, M2-09 a M2-12; variante M2-08 a M2-12 | 23.565 m² catastrales; variante 27.662 m² | Programa holgado, crecimiento separado y régimen conjunto |
-| ESP-ARA-01 | PLATEA LI-1.7 individual | 35.200,36 m² comerciales | Oferta actual, precio de lote y maniobras |
+| ESP-CYL-01 | Magaz, M2-08 a M2-12; auxiliar M2-09 a M2-12 | 27.662 m² catastrales; auxiliar 23.565 m² | Programa holgado, crecimiento separado y régimen conjunto |
+| ESP-ARA-01 | PLATEA LI-1.7, lote de estudio condicionado | 35.200,36 m² de ficha | Objeto de venta, autonomía/adquisición individual, precio y costes de división, maniobras |
 | ESP-ARA-03 | PLAZA ALI-30 individual | 33.773 m² catastrales | Retranqueos específicos, maniobras y precio de lote |
 | ESP-GAL-03 | A Reigosa P-08 individual | 21.470 m² catastrales | Programa y exteriores completos |
 
@@ -138,6 +138,14 @@ La [ficha oficial acotada de PLATEA LI-1.7](../data/emplazamiento/fuentes/platea
 permite trabajar con su contorno propio y publica ocupación del 70 %, techo de
 35.200,36 m² y retranqueos de 7,5 m. La unidad catastral mayor no sustituye ese
 contorno. La ficha no acredita oferta actual ni precio de adquisición.
+El antecedente de división urbanística y el estado de su gestión, junto con la
+distinción entre ficha, inventario APL y Catastro, están en
+[identidad-platea.json](../data/emplazamiento/identidad-platea.json).
+La reconstrucción propia permite ilustrar la correspondencia de tres lados,
+pero no acredita un lindero interior catastral ni una finca vendible independiente.
+Se continúa con el concepto condicionado a aclarar qué se transmitiría y con
+qué título o procedimiento. Precio individual, costes de eventual división o
+regularización y su reparto entre las partes permanecen desconocidos.
 
 Antes de valorar los quince criterios se desarrollan cuatro encajes
 conceptuales comparables: ocupación y distribución general de funciones,

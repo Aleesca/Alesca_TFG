@@ -4,7 +4,7 @@
 
 No hay emplazamiento definitivo. El estado de la decisión está en
 [seleccion.json](../data/emplazamiento/seleccion.json). El caso principal de
-Magaz reúne M2-09 a M2-12; la variante incorpora M2-08, bajo el mismo programa.
+Magaz reúne M2-08 a M2-12; el contraste auxiliar utiliza M2-09 a M2-12, bajo el mismo programa.
 Los componentes, superficies y ofertas se distinguen en
 [configuraciones-magaz.json](../data/emplazamiento/configuraciones-magaz.json).
 No se presupone compra ni agrupación legal. Las otras tres finalistas siguen

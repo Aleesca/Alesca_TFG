@@ -1,6 +1,6 @@
 {
-  "alcance": "Preselección documental para desarrollar cuatro encajes conceptuales; no es admisibilidad industrial ni clasificación multicriterio.",
-  "regla": "Cuatro emplazamientos de comparación, con tres parcelas individuales. Magaz estudia por separado configuraciones de cuatro y cinco lotes; precio y encaje se recalculan para cada configuración sin presumir agrupación autorizada.",
+  "alcance": "Cuatro candidaturas de comparación conceptual; LI-1.7 se estudia con la condición expresa de acreditar su autonomía y adquisición individual.",
+  "regla": "Magaz M2-08 a M2-12 y las parcelas individuales de estudio PLATEA LI-1.7, PLAZA ALI-30 y A Reigosa P-08. La configuración de cuatro lotes de Magaz es auxiliar. No se presume compra ni agrupación/segregación autorizada.",
   "inventario": "data/emplazamiento/identificacion-inmuebles.json",
   "finalistas": [
     "ESP-CYL-01",
@@ -19,17 +19,20 @@
         "data/emplazamiento/fuentes/magaz-ficha-icecyl.pdf",
         "data/emplazamiento/configuraciones-magaz.json"
       ],
-      "configuracion_principal": "M2-09-12",
-      "variante_de_estudio": "M2-08-12"
+      "configuracion_principal": "M2-08-12",
+      "variante_de_estudio": "M2-09-12"
     },
     {
       "espacio_id": "ESP-ARA-01",
       "tipo": "parcela_individual",
       "desarrollar_en_memoria": true,
-      "motivo": "Ficha oficial individual con perímetro acotado y parámetros propios, suficiente para un concepto local sin usar la unidad catastral mayor. Oferta actual y precio de lote pendientes.",
+      "motivo": "Candidatura conceptual condicionada a acreditar el objeto de venta y la autonomía del lote LI-1.7. No presupone segregación formalizada, compra independiente de 35.200,36 m² ni compra obligatoria de los 62.380 m² de Catastro.",
       "fuentes": [
-        "data/emplazamiento/fuentes/platea-li17.pdf"
-      ]
+        "data/emplazamiento/fuentes/platea-li17.pdf",
+        "data/emplazamiento/geometria/platea-unidad-catastral.gml",
+        "data/emplazamiento/identidad-platea.json"
+      ],
+      "estado": "conceptual_condicionada_autonomia_y_compra"
     },
     {
       "espacio_id": "ESP-ARA-03",
@@ -53,7 +56,7 @@
       "espacio_id": "ESP-CYL-03",
       "tipo": "agrupacion_propuesta",
       "desarrollar_en_memoria": false,
-      "motivo": "Se conserva en el inventario interno. No se amplía una solución de agrupación para completar los cuatro casos. La oferta ICECYL y el estado del visor municipal difieren; no se declara incompatibilidad.",
+      "motivo": "Se conserva en el inventario interno. No se amplía una solución de agrupación para completar la comparación activa. La oferta ICECYL y el estado del visor municipal difieren; no se declara incompatibilidad.",
       "fuentes": [
         "data/emplazamiento/fuentes/ircio-precios.pdf"
       ]
@@ -71,11 +74,11 @@
       "espacio_id": "ESP-GAL-05",
       "tipo": "parcela_individual",
       "desarrollar_en_memoria": false,
-      "motivo": "Oferta individual localizada y plano sin cotas; ocupación máxima vinculada a un plano de retranqueos no contrastado. Para limitar el desarrollo a cuatro casos se priorizan contornos métricos trazables; no se declara incompatible ni peor por su superficie.",
+      "motivo": "Oferta individual localizada y plano sin cotas; ocupación máxima vinculada a un plano de retranqueos no contrastado. Se priorizan contornos métricos trazables; no se declara incompatible ni peor por su superficie.",
       "fuentes": [
         "data/emplazamiento/fuentes/viveiro-ordenanzas.pdf"
       ]
     }
   ],
-  "paso_siguiente": "Contrastar el programa inicial y el crecimiento, mantener elección reabierta y evitar confundir superficie de las piezas dibujadas con capacidad industrial o crecimiento máximo."
+  "paso_siguiente": "Mantener elección abierta entre cuatro candidaturas conceptuales. LI-1.7 requiere acreditar objeto de venta y título/procedimiento de adquisición individual; la reconstrucción gráfica no los demuestra."
 }

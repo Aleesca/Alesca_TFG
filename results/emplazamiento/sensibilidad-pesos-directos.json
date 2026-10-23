@@ -3039,8 +3039,8 @@
     ]
   },
   "huellas_sha256": {
-    "results/emplazamiento/balance-criterios.json": "77c1031ceb6b53e9c443c4671a665334b805211d43dcd28ad20ceee5b87bc211",
-    "data/emplazamiento/comparacion-criterios.json": "7ba25fa793b8b79464ac25c289af20b29bab787b04b632973ce25af691ef95ea",
-    "scripts/calcular_sensibilidad_pesos_directos.py": "16b1828c21cf82de40f8d28393752944735466c8733f2f1465ce36fc8500db44"
+    "results/emplazamiento/balance-criterios.json": "8c3cdc932590ed56def226eb124c9eed658cd8415c852a105a8807f915d542a2",
+    "data/emplazamiento/comparacion-criterios.json": "91513d791d56f89a91309ab8366eb8bfd9bd70aad3e75e717c22c401c4a293ba",
+    "scripts/calcular_sensibilidad_pesos_directos.py": "1c2f0d7faad8a08ee31834b2d085b834b9df2f6f43437ec2ee1a76c15515da5f"
   }
 }

@@ -12,8 +12,8 @@ La revisión aplica las mismas necesidades a las cuatro finalistas, sin una
 preferencia previa por Magaz y sin horquilla óptima de superficie. Magaz
 es la única agrupación desarrollada; PLATEA LI-1.7, PLAZA ALI-30 y A Reigosa
 P-08 son parcelas individuales. No se amplía la investigación de agrupaciones
-en otros emplazamientos para completar los casos. En Magaz se comparan M2-09
-a M2-12 como configuración principal y M2-08 a M2-12 como variante, ambas con
+en otros emplazamientos para completar los casos. En Magaz se comparan M2-08
+a M2-12 como configuración de memoria y M2-09 a M2-12 como contraste auxiliar, ambas con
 el mismo programa. `configuraciones-magaz.json` distingue sus componentes y
 la base auxiliar de tres parcelas. Magaz requiere contrastar continuidad, oferta y
 régimen conjunto, sin heredar aptitud de los lotes por separado.
@@ -62,6 +62,16 @@ La ficha oficial `data/emplazamiento/fuentes/platea-li17.pdf` permite desarrolla
 LI-1.7 sobre su contorno acotado: 35.200,36 m², ocupación del 70 %, techo de
 35.200,36 m² y retranqueos de 7,5 m. No se utiliza la unidad catastral mayor
 como perímetro de ese lote; oferta actual y precio permanecen pendientes.
+La candidatura es conceptual y queda condicionada a acreditar el objeto de
+transmisión y su autonomía o procedimiento de adquisición individual.
+La reconstrucción cartográfica de elaboración propia se obtiene con
+`contrastar_identidad_platea.py`: ajusta tres lados de la ficha al GML mayor
+sin cambiar de escala y distingue el límite interior tomado solo de la ficha.
+No se presenta como visor oficial ni como acreditación de segregación o venta.
+El antecedente de división urbanística, el archivo del instrumento de gestión
+y el inventario APL se conservan en `data/emplazamiento/identidad-platea.json`.
+Los costes de eventual división/regularización y su reparto quedan desconocidos;
+no se imputan como cero ni se estiman usando la media de precio del parque.
 
 ## Comprobaciones y alcance de la decisión
 
@@ -165,7 +175,7 @@ El encaje de Magaz se rige por [SPEC-002](SPEC-002-encaje-magaz.md).
 
 `encajes-finalistas.json` y `calcular_encajes_finalistas.py` materializan un
 esquema por finalista con el programa holgado inicial y crecimiento separado,
-además de la variante de cinco parcelas de Magaz. Comprueban contención de la nave y las
+además del contraste auxiliar de cuatro parcelas de Magaz. Comprueban contención de la nave y las
 piezas de crecimiento en la envolvente supuesta, separación entre nave,
 mercancías y personal, unión de superficies compartidas y límites de ocupación
 y techo. La ampliación ilustrada debe compartir borde con la nave y mantener

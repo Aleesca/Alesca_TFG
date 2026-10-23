@@ -192,11 +192,11 @@
   "techos_parcelas_para_contraste": [
     {
       "espacio_id": "ESP-CYL-01",
-      "nombre": "Magaz M2-09 a M2-12, configuración de estudio",
-      "superficie_parcela_m2": 23565,
-      "techo_ocupacion_planta_baja_m2": 18852.0,
-      "techo_edificable_total_m2": 17909.4,
-      "base_techo": "Coeficientes publicados sobre suma catastral de cuatro lotes; no acredita régimen conjunto. Variante de cinco en configuraciones-magaz.json."
+      "nombre": "Magaz M2-08 a M2-12, configuración de memoria",
+      "superficie_parcela_m2": 27662,
+      "techo_ocupacion_planta_baja_m2": 22129.600000000002,
+      "techo_edificable_total_m2": 21023.12,
+      "base_techo": "Coeficientes publicados sobre suma catastral de cinco lotes; no acredita régimen conjunto. Cuatro lotes como contraste auxiliar en configuraciones-magaz.json."
     },
     {
       "espacio_id": "ESP-GAL-03",
@@ -213,7 +213,8 @@
       "superficie_parcela_m2": 35200.36,
       "techo_ocupacion_planta_baja_m2": 24640.25,
       "techo_edificable_total_m2": 35200.36,
-      "base_techo": "Ficha individual LI-1.7: ocupación70%, techo35.200,36m² y retranqueos7,5m; no se usa el coeficiente0,85genérico. La nota proporcional de viales de la ficha se conserva como condición, sin sumar áreas no identificadas."
+      "base_techo": "Ficha individual LI-1.7: ocupación70%, techo35.200,36m² y retranqueos7,5m; no se usa el coeficiente0,85genérico. La nota proporcional de viales de la ficha se conserva como condición, sin sumar áreas no identificadas.",
+      "estado_candidatura": "conceptual_condicionada_autonomia_y_compra"
     },
     {
       "espacio_id": "ESP-ARA-03",

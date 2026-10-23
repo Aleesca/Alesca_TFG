@@ -3,12 +3,12 @@
   "fecha_evidencia": "2026-10-21",
   "criterios": "data/emplazamiento/criterios-usuario.json",
   "identificacion": "data/emplazamiento/identificacion-inmuebles.json",
-  "metodo": "Cuatro finalistas con encajes conceptuales y quince pesos intactos. Modo académico condicionado autorizado por el autor: permite comparar con requisitos pendientes sin declararlos cumplidos. Una incompatibilidad demostrada impide la comparación. Las notas BASE no incorporan sensibilidades logísticas ni puntos medios.",
+  "metodo": "Cuatro candidaturas conceptuales y quince pesos/rúbricas intactos. Modo académico condicionado: A-01 a A-07 sin resolver no se convierten en cumplidos. LI-1.7 se representa como reconstrucción propia, sin acreditar independencia jurídica ni oferta actual. Precio del lote desconocido, sin imputación de media de parque.",
   "escalas": "Quince rúbricas fijas; sin renormalización ni preferencia previa por Magaz.",
   "parcelas": [
     {
       "espacio_id": "ESP-CYL-01",
-      "inmueble": "Magaz, M2-09 a M2-12 (variante M2-08 a M2-12)",
+      "inmueble": "Magaz, M2-08 a M2-12 (variante auxiliar M2-09 a M2-12)",
       "municipio": "Magaz de Pisuerga",
       "referencia_catastral": null,
       "criterios_pendientes": [
@@ -750,7 +750,7 @@
           "criterio": "Precio Suelo",
           "peso": 0.07767,
           "nota_o_intervalo": 100,
-          "estado": "oferta_cuatro_lotes_media_17_62_sin_iva"
+          "estado": "oferta_cinco_lotes_media_17_58_sin_iva"
         },
         {
           "criterio": "Acceso a instalaciones",
@@ -846,8 +846,8 @@
           "estado": "condiciones_ambientales_locales_pendientes"
         }
       ],
-      "configuracion_id": "M2-09-12",
-      "alcance_notas_contexto": "Se conservan notas territoriales con punto de referencia M2-12, no rutas a los nuevos accesos. El precio se recalcula para cuatro lotes; redes publicadas no acreditan capacidad de las parcelas añadidas."
+      "configuracion_id": "M2-08-12",
+      "alcance_notas_contexto": "Notas territoriales con punto de referencia M2-12, no rutas a los nuevos accesos. Precio para cinco lotes; las redes publicadas no acreditan capacidad de las parcelas añadidas."
     },
     {
       "espacio_id": "ESP-ARA-01",
@@ -871,11 +871,10 @@
           "A-02": {
             "estado": "inconcluso",
             "evidencia": [
-              "data/emplazamiento/identificacion-inmuebles.json",
-              "data/emplazamiento/infraestructuras-inmuebles.json",
-              "results/emplazamiento/encajes-finalistas.json"
+              "results/emplazamiento/encajes-finalistas.json",
+              "data/emplazamiento/identidad-platea.json"
             ],
-            "pendiente": "Contraste funcional de reservas, aplicabilidad de parámetros y dotaciones. Encaje conceptual dibujado; no es distribución definitiva."
+            "pendiente": "Candidatura conceptual condicionada a acreditar el objeto de venta y la autonomía del lote LI-1.7. No presupone segregación formalizada, compra independiente de 35.200,36 m² ni compra obligatoria de los 62.380 m² de Catastro. Contraste funcional y aplicación particular del planeamiento pendientes."
           },
           "A-03": {
             "estado": "inconcluso",
@@ -904,9 +903,8 @@
           "A-06": {
             "estado": "inconcluso",
             "evidencia": [
-              "data/emplazamiento/identificacion-inmuebles.json",
-              "data/emplazamiento/infraestructuras-inmuebles.json",
-              "results/emplazamiento/encajes-finalistas.json"
+              "results/emplazamiento/encajes-finalistas.json",
+              "data/emplazamiento/identidad-platea.json"
             ],
             "pendiente": "Esquema de patio y acceso propuesto; barridos de vehículos, atraque, desacople, simultaneidad e itinerario exterior sin contrastar."
           },
@@ -1744,7 +1742,9 @@
           ],
           "estado": "condiciones_ambientales_locales_pendientes"
         }
-      ]
+      ],
+      "estado_candidatura": "comparacion_academica_condicionada_autonomia_y_compra",
+      "condicion_adquisicion": "Candidatura conceptual condicionada a acreditar el objeto de venta y la autonomía del lote LI-1.7. No presupone segregación formalizada, compra independiente de 35.200,36 m² ni compra obligatoria de los 62.380 m² de Catastro."
     },
     {
       "espacio_id": "ESP-ARA-03",

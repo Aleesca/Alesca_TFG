@@ -8,7 +8,7 @@ El programa comparado se rige por
 ## Configuraciones actuales
 
 La elección está reabierta, sin emplazamiento definitivo. Se contrasta Magaz
-M2-09 a M2-12 como configuración principal, y M2-08 a M2-12 como variante,
+M2-08 a M2-12 como configuración de memoria, y M2-09 a M2-12 como contraste auxiliar,
 frente a tres parcelas individuales. `data/emplazamiento/configuraciones-magaz.json`
 distingue componentes, cabidas catastrales y comerciales y ofertas directas.
 La continuidad del contorno no valida agrupación legal ni compra conjunta.

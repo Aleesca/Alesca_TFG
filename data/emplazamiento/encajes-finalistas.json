@@ -1,5 +1,5 @@
 {
-  "alcance": "Encajes exploratorios del escenario holgado inicial; reserva por incertidumbre separada de piezas de crecimiento futuro. No acreditan máximos, capacidad industrial, permisos ni barridos.",
+  "alcance": "Cuatro encajes conceptuales bajo el escenario inicial holgado; LI-1.7 condicionado a autonomía/adquisición sin acreditar. Incertidumbre inicial separada de crecimiento; sin acreditar capacidad, permisos ni barridos.",
   "preseleccion": "data/emplazamiento/preseleccion.json",
   "programa": "data/emplazamiento/envolvente-planta-preliminar.json",
   "almacen": "results/emplazamiento/almacenamiento-preliminar.json",
@@ -18,9 +18,9 @@
   "casos": [
     {
       "espacio_id": "ESP-CYL-01",
-      "configuracion_id": "M2-09-12",
-      "nombre": "Magaz: cuatro parcelas",
-      "tipo": "Agrupación de estudio: M2-09 a M2-12",
+      "configuracion_id": "M2-08-12",
+      "nombre": "Magaz: cinco parcelas",
+      "tipo": "Agrupación de estudio: M2-08 a M2-12",
       "base": "agrupacion_gml",
       "registro_grupo": "data/emplazamiento/configuraciones-magaz.json",
       "ocupacion": 0.8,
@@ -67,8 +67,16 @@
       ],
       "personal_trazado_m": [
         [
-          -39,
+          -78,
           0
+        ],
+        [
+          -78,
+          98
+        ],
+        [
+          -39,
+          98
         ],
         [
           -39,
@@ -92,13 +100,19 @@
           60,
           95,
           80
+        ],
+        [
+          -70,
+          12,
+          -35,
+          90
         ]
       ],
       "vehiculos_origen_m": [
         80,
         15
       ],
-      "nota": "Patio rectangular junto a la fachada oriental, con 65 m de fondo libre y acceso directo propuesto desde el frente; se libera la punta estrecha de camiones. Crecimiento trasero y lateral de 1200 m², sin optimización máxima. Agrupación y adquisición pendientes."
+      "nota": "Patio rectangular junto a la fachada oriental, con 65 m de fondo libre y acceso directo propuesto desde el frente; se libera la punta estrecha de camiones. Crecimiento trasero y lateral de 1200 m², sin optimización máxima. La quinta parcela añade una pieza occidental de 2730 m²; agrupación y adquisición pendientes."
     },
     {
       "espacio_id": "ESP-ARA-01",
@@ -189,7 +203,7 @@
         130,
         39
       ],
-      "nota": "Ejes locales desde las cotas del plano: diferencia de 0.52 m² por redondeo. Acceso supuesto por calle París. Oferta actual y precio pendientes.",
+      "nota": "Ejes locales desde las cotas del plano: área 35.199,84 m² frente a 35.200,36 m² publicados. Acceso supuesto por calle París. Candidatura conceptual condicionada a acreditar el objeto de venta y la autonomía del lote LI-1.7. No presupone segregación formalizada, compra independiente de 35.200,36 m² ni compra obligatoria de los 62.380 m² de Catastro.",
       "ampliaciones_cajas_m": [
         [
           125,
@@ -197,7 +211,8 @@
           225,
           125
         ]
-      ]
+      ],
+      "estado": "conceptual_condicionado_no_acredita_venta_independiente"
     },
     {
       "espacio_id": "ESP-ARA-03",
@@ -409,9 +424,9 @@
   "variantes_magaz": [
     {
       "espacio_id": "ESP-CYL-01",
-      "configuracion_id": "M2-08-12",
-      "nombre": "Magaz: cinco parcelas",
-      "tipo": "Agrupación de estudio: M2-08 a M2-12",
+      "configuracion_id": "M2-09-12",
+      "nombre": "Magaz: cuatro parcelas",
+      "tipo": "Agrupación de estudio: M2-09 a M2-12",
       "base": "agrupacion_gml",
       "registro_grupo": "data/emplazamiento/configuraciones-magaz.json",
       "ocupacion": 0.8,
@@ -458,16 +473,8 @@
       ],
       "personal_trazado_m": [
         [
-          -78,
-          0
-        ],
-        [
-          -78,
-          98
-        ],
-        [
           -39,
-          98
+          0
         ],
         [
           -39,
@@ -491,19 +498,13 @@
           60,
           95,
           80
-        ],
-        [
-          -70,
-          12,
-          -35,
-          90
         ]
       ],
       "vehiculos_origen_m": [
         80,
         15
       ],
-      "nota": "Patio rectangular junto a la fachada oriental, con 65 m de fondo libre y acceso directo propuesto desde el frente; se libera la punta estrecha de camiones. Crecimiento trasero y lateral de 1200 m², sin optimización máxima. La quinta parcela añade una pieza occidental de 2730 m²; agrupación y adquisición pendientes."
+      "nota": "Patio rectangular junto a la fachada oriental, con 65 m de fondo libre y acceso directo propuesto desde el frente; se libera la punta estrecha de camiones. Crecimiento trasero y lateral de 1200 m², sin optimización máxima. Agrupación y adquisición pendientes."
     }
   ],
   "referencia_maniobra_semirremolque": {

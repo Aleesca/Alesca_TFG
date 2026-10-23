@@ -37,7 +37,7 @@
             7.767,
             7.767
           ],
-          "estado": "oferta_cuatro_lotes_media_17_62_sin_iva"
+          "estado": "oferta_cinco_lotes_media_17_58_sin_iva"
         },
         {
           "criterio": "Acceso a distribuidores",
@@ -490,11 +490,10 @@
         "A-02": {
           "estado": "inconcluso",
           "evidencia": [
-            "data/emplazamiento/identificacion-inmuebles.json",
-            "data/emplazamiento/infraestructuras-inmuebles.json",
-            "results/emplazamiento/encajes-finalistas.json"
+            "results/emplazamiento/encajes-finalistas.json",
+            "data/emplazamiento/identidad-platea.json"
           ],
-          "pendiente": "Contraste funcional de reservas, aplicabilidad de parámetros y dotaciones. Encaje conceptual dibujado; no es distribución definitiva."
+          "pendiente": "Candidatura conceptual condicionada a acreditar el objeto de venta y la autonomía del lote LI-1.7. No presupone segregación formalizada, compra independiente de 35.200,36 m² ni compra obligatoria de los 62.380 m² de Catastro. Contraste funcional y aplicación particular del planeamiento pendientes."
         },
         "A-03": {
           "estado": "inconcluso",
@@ -523,9 +522,8 @@
         "A-06": {
           "estado": "inconcluso",
           "evidencia": [
-            "data/emplazamiento/identificacion-inmuebles.json",
-            "data/emplazamiento/infraestructuras-inmuebles.json",
-            "results/emplazamiento/encajes-finalistas.json"
+            "results/emplazamiento/encajes-finalistas.json",
+            "data/emplazamiento/identidad-platea.json"
           ],
           "pendiente": "Esquema de patio y acceso propuesto; barridos de vehículos, atraque, desacople, simultaneidad e itinerario exterior sin contrastar."
         },
@@ -1207,16 +1205,22 @@
     "parcelas": [
       {
         "espacio_id": "ESP-CYL-01",
-        "precio_unitario_base_eur_m2": 17.61977825387551,
-        "desembolso_base_sin_iva_eur": 415238.09,
+        "precio_unitario_base_eur_m2": 17.576567441662068,
+        "desembolso_base_sin_iva_eur": 486227.44,
+        "coste_formalizacion_particion_eur": null,
+        "responsable_coste_formalizacion": null,
+        "condicion_transmision": null,
         "tipo_dato": "oferta_publicada_no_adjudicacion",
         "ampliacion_util_comprobada_m2": null,
-        "ampliacion_conceptual_ilustrada_m2": 1200.0
+        "ampliacion_conceptual_ilustrada_m2": 3930.0
       },
       {
         "espacio_id": "ESP-ARA-01",
         "precio_unitario_base_eur_m2": null,
         "desembolso_base_sin_iva_eur": null,
+        "coste_formalizacion_particion_eur": null,
+        "responsable_coste_formalizacion": null,
+        "condicion_transmision": "Objeto de venta y autonomía pendientes. Costes de eventual división/regularización y su reparto sin cuantificar; no se incluyen como cero ni se estiman a partir de la media de parque.",
         "tipo_dato": "proxy_medio_de_parque_sin_oferta_de_lote",
         "ampliacion_util_comprobada_m2": null,
         "ampliacion_conceptual_ilustrada_m2": 4500.0
@@ -1225,6 +1229,9 @@
         "espacio_id": "ESP-ARA-03",
         "precio_unitario_base_eur_m2": null,
         "desembolso_base_sin_iva_eur": null,
+        "coste_formalizacion_particion_eur": null,
+        "responsable_coste_formalizacion": null,
+        "condicion_transmision": null,
         "tipo_dato": "proxy_medio_de_parque_sin_oferta_de_lote",
         "ampliacion_util_comprobada_m2": null,
         "ampliacion_conceptual_ilustrada_m2": 3100.0
@@ -1233,6 +1240,9 @@
         "espacio_id": "ESP-GAL-03",
         "precio_unitario_base_eur_m2": 95,
         "desembolso_base_sin_iva_eur": 2045276.88,
+        "coste_formalizacion_particion_eur": null,
+        "responsable_coste_formalizacion": null,
+        "condicion_transmision": null,
         "tipo_dato": "oferta_publicada_no_adjudicacion",
         "ampliacion_util_comprobada_m2": null,
         "ampliacion_conceptual_ilustrada_m2": 1100.0
@@ -1244,20 +1254,27 @@
     "espacio_id": null,
     "tipo_decision": "seleccion_reabierta",
     "alcance": "Sin emplazamiento definitivo. Encajes exploratorios con holgura inicial y crecimiento separados, sin elegir por mayor parcela ni por suma de cotas.",
-    "motivo": "La reserva de 800 m² del esquema anterior podía consumirse al desarrollar el programa inicial. Se comparan cuatro y cinco parcelas en Magaz con las tres opciones individuales.",
+    "motivo": "Elección abierta entre cuatro candidaturas conceptuales; LI-1.7 condicionado a acreditar objeto de venta y autonomía. No se utiliza su encaje como prueba de una partición realizable ni de disponibilidad.",
     "condiciones": "Programa de almacén y funciones todavía condicionado; 9101.06m² es escenario holgado de estudio, no límite acreditado. El crecimiento ilustrado no es máximo ni capacidad funcional garantizada.",
     "evidencia": [
       "data/emplazamiento/configuraciones-magaz.json",
       "results/emplazamiento/encajes-finalistas.json",
       "results/emplazamiento/balance-criterios.json"
-    ]
+    ],
+    "candidaturas_activas": [
+      "ESP-CYL-01",
+      "ESP-ARA-01",
+      "ESP-ARA-03",
+      "ESP-GAL-03"
+    ],
+    "candidaturas_retiradas": []
   },
   "huellas_sha256": {
-    "data/emplazamiento/criterios-usuario.json": "f671a43da3fc187ac56ce4b4c7d4dbcf551cb3e13b2ab618be5bc02f0b03074c",
-    "data/emplazamiento/comparacion-criterios.json": "7ba25fa793b8b79464ac25c289af20b29bab787b04b632973ce25af691ef95ea",
-    "data/emplazamiento/precios-suelo.json": "e9bc0d18b0dcc8c7626470a22fe5beb1ad0e5ed9afbf0164deca93a415e799bd",
-    "data/emplazamiento/seleccion.json": "3e234fd1c19fac5b198a9d874c9eda950478ccf617a01191cf956e5c8ddd7006",
-    "results/emplazamiento/encajes-finalistas.json": "f364d8b5609fcffb4638c7431bbf968878a6eab3f62ebd726121af8ccc281b29",
-    "scripts/evaluar_comparacion_emplazamientos.py": "bfb7bd2c65227ac20f6d4b1d6806d15775fd2592f83542e2129d30db68907918"
+    "data/emplazamiento/criterios-usuario.json": "4ac3f17eabb8873ec42ac1241d39f66a9dbf59d7cf1ace80545cca9b2eb4a96c",
+    "data/emplazamiento/comparacion-criterios.json": "91513d791d56f89a91309ab8366eb8bfd9bd70aad3e75e717c22c401c4a293ba",
+    "data/emplazamiento/precios-suelo.json": "e3fed8090737f957cc47106a53aa5e603d903f4fb6c666fc761a136a0efc81b4",
+    "data/emplazamiento/seleccion.json": "c59b7e7f95d8521f3dfce0f87e27077861628617ced2b27c7fbb866fd2c9ed8b",
+    "results/emplazamiento/encajes-finalistas.json": "0588f71b47918ae1ed002734cdf3b982e6c4ae55524b22c175239519c84c0003",
+    "scripts/evaluar_comparacion_emplazamientos.py": "b3a885c10dbb5ca555122bb307f1690ae9d5919ea5b5f04cff057766ebdffcce"
   }
 }

@@ -3,10 +3,10 @@
   "inmuebles": [
     {
       "espacio_id": "ESP-CYL-01",
-      "parcela": "Magaz M2-09 + M2-10 + M2-11 + M2-12",
-      "superficie_adoptada_catastro_m2": 23565,
-      "superficie_comercial_base_precio_m2": 23566.59,
-      "precio_base_publicado_eur": 415238.09,
+      "parcela": "Magaz M2-08 + M2-09 + M2-10 + M2-11 + M2-12",
+      "superficie_adoptada_catastro_m2": 27662,
+      "superficie_comercial_base_precio_m2": 27663.39,
+      "precio_base_publicado_eur": 486227.44,
       "precio_por_m2_publicado_eur": null,
       "iva_porcentaje": 21,
       "iva_importe_publicado_eur": null,
@@ -20,17 +20,23 @@
       "condicion_disponibilidad": "Estado del catálogo; no confirma reserva ni disponibilidad contractual al consultar.",
       "fuente_precio": {
         "url": "https://empresas.jcyl.es/web/jcyl/binarios/1021/887/Magaz%20precios.pdf?blobheader=application%2Fpdf%3Bcharset%3DUTF-8&blobnocache=true",
-        "localizador": "Tarifa2026–2027, filas M2-09 a M2-12: importes publicados sumados, sin reconstrucción con unitarios redondeados.",
+        "localizador": "Tarifa 2026–2027, filas M2-08 a M2-12: suma de importes publicados, sin reconstrucción con unitarios redondeados.",
         "tipo": "Inventario oficial ICECYL"
       },
       "fuente_vigencia_y_bonificacion": {
         "url": "https://empresas.jcyl.es/web/es/suelo-industrial-tecnologico/nuevas-medidas-impulso-actividad.html",
         "localizador": "Medidas de impulso: aprobación de precios el 22-12-2025, periodo 2026-2027 y relación de polígonos con bonificación del 50%."
       },
-      "limite_agrupacion": "Suma de ofertas de cuatro lotes, no adjudicación ni agrupación autorizada. Variante de cinco lotes documentada separadamente en configuraciones-magaz.json.",
+      "limite_agrupacion": "Suma de ofertas de cinco lotes, no adjudicación ni agrupación autorizada. Configuración auxiliar de cuatro lotes en configuraciones-magaz.json.",
       "base_comun_comparacion": "Oferta base sin IVA, sin obras ni bonificación condicionada; los proxies de parque no son ofertas de parcela.",
-      "precio_medio_derivado_eur_m2": 17.61977825387551,
+      "precio_medio_derivado_eur_m2": 17.576567441662068,
       "ofertas_componentes": [
+        {
+          "parcela": "M2-08",
+          "superficie_m2": 4096.8,
+          "unitario_eur_m2": 17.33,
+          "importe_eur": 70989.35
+        },
         {
           "parcela": "M2-09",
           "superficie_m2": 5981.15,
@@ -58,7 +64,7 @@
       ],
       "fuente_tarifa_actual": "data/emplazamiento/fuentes/magaz-precios.pdf",
       "precision_tarifa": "Se conservan los importes publicados por fila; no se reconstruyen multiplicando superficies por los unitarios mostrados con dos decimales. La media conjunta se deriva de la suma de importes y superficies comerciales.",
-      "configuracion_id": "M2-09-12",
+      "configuracion_id": "M2-08-12",
       "registro_configuraciones": "data/emplazamiento/configuraciones-magaz.json"
     },
     {
@@ -99,7 +105,20 @@
         ],
         "condicion": "Referencia territorial de precio medio; no es una oferta del lote ni permite inferir el desembolso de adquisición. Su vigencia y aplicabilidad deben distinguirse de las ofertas de parcela."
       },
-      "base_comun_comparacion": "Oferta base sin IVA, sin obras ni bonificación condicionada; los proxies de parque no son ofertas de parcela."
+      "base_comun_comparacion": "Oferta base sin IVA, sin obras ni bonificación condicionada; los proxies de parque no son ofertas de parcela.",
+      "estado_candidatura": "conceptual_condicionada_autonomia_y_compra",
+      "coste_formalizacion_particion_eur": null,
+      "responsable_coste_formalizacion": null,
+      "condicion_transmision": "Objeto de venta y autonomía pendientes. Costes de eventual división/regularización y su reparto sin cuantificar; no se incluyen como cero ni se estiman a partir de la media de parque.",
+      "contraste_precio_2026_10_23": {
+        "resultado": "No localizada oferta, tarifa ni tasación oficial individual aplicable al lote; tampoco coste atribuible a su división.",
+        "fuentes": [
+          "data/emplazamiento/fuentes/platea-li17.pdf",
+          "data/emplazamiento/fuentes/platea-inventario-seguros-apl-2024.pdf",
+          "https://www.aragonplataformalogistica.es/nuestra-oferta/"
+        ],
+        "detalle": "La ficha no contiene precio y el inventario de seguros solo relaciona superficies; la oferta pública consultada no identifica LI-1.7."
+      }
     },
     {
       "espacio_id": "ESP-ARA-03",

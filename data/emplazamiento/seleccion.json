@@ -3,11 +3,18 @@
   "espacio_id": null,
   "tipo_decision": "seleccion_reabierta",
   "alcance": "Sin emplazamiento definitivo. Encajes exploratorios con holgura inicial y crecimiento separados, sin elegir por mayor parcela ni por suma de cotas.",
-  "motivo": "La reserva de 800 m² del esquema anterior podía consumirse al desarrollar el programa inicial. Se comparan cuatro y cinco parcelas en Magaz con las tres opciones individuales.",
+  "motivo": "Elección abierta entre cuatro candidaturas conceptuales; LI-1.7 condicionado a acreditar objeto de venta y autonomía. No se utiliza su encaje como prueba de una partición realizable ni de disponibilidad.",
   "condiciones": "Programa de almacén y funciones todavía condicionado; 9101.06m² es escenario holgado de estudio, no límite acreditado. El crecimiento ilustrado no es máximo ni capacidad funcional garantizada.",
   "evidencia": [
     "data/emplazamiento/configuraciones-magaz.json",
     "results/emplazamiento/encajes-finalistas.json",
     "results/emplazamiento/balance-criterios.json"
-  ]
+  ],
+  "candidaturas_activas": [
+    "ESP-CYL-01",
+    "ESP-ARA-01",
+    "ESP-ARA-03",
+    "ESP-GAL-03"
+  ],
+  "candidaturas_retiradas": []
 }

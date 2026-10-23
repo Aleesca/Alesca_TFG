@@ -1,4 +1,4 @@
-"""Cuatro implantaciones conceptuales; comprueba polígonos, no operación industrial."""
+"""Implantaciones activas; comprueba polígonos, no operación industrial."""
 
 import hashlib
 import json
@@ -24,13 +24,13 @@ TOL = 1e-6
 SHEET_MM = (297, 210)
 DRAWING_RECT = (0.03, 0.105, 0.94, 0.82)
 SCALE = 1500
-DRAWING_NAMES = (
-    "encaje-magaz-cuatro-parcelas",
-    "encaje-platea-li17",
-    "encaje-plaza-ali30",
-    "encaje-reigosa-p08-finalista",
-    "encaje-magaz-cinco-parcelas",
-)
+DRAWING_NAMES = {
+    "M2-09-12": "encaje-magaz-cuatro-parcelas",
+    "M2-08-12": "encaje-magaz-cinco-parcelas",
+    "ESP-ARA-01": "encaje-platea-li17",
+    "ESP-ARA-03": "encaje-plaza-ali30",
+    "ESP-GAL-03": "encaje-reigosa-p08-finalista",
+}
 
 
 def read_json(path):
@@ -137,7 +137,7 @@ def calculate(config):
     """Separa incertidumbre inicial y crecimiento sin convertirlos en admisión."""
     shortlist = read_json(config["preseleccion"])["finalistas"]
     if [c["espacio_id"] for c in config["casos"]] != shortlist:
-        raise ValueError("Los encajes deben coincidir con las cuatro finalistas")
+        raise ValueError("Los encajes deben coincidir con las finalistas activas")
     storage_area = reference_storage(config)
     programme = read_json(config["programa"])
     a_min = sum(r["superficie_minima_m2"] for r in programme["bloques_funcionales_A"])
@@ -582,7 +582,7 @@ def figure(row, shapes, vehicles, compact=False):
 
 
 def plot(result, geometries):
-    """Una alternativa por hoja, también en las colecciones de cuatro finalistas y de Magaz."""
+    """Una alternativa activa por hoja, también en la colección de Magaz."""
     rows = [*result["casos"], *result["variantes_magaz"]]
     with (
         PdfPages(OUTPUT / "encajes-finalistas.pdf") as finalists,
@@ -590,21 +590,22 @@ def plot(result, geometries):
         PdfPages(OUTPUT / "encajes-finalistas-memoria.pdf") as finalists_memory,
         PdfPages(OUTPUT / "encaje-magaz-ampliacion-memoria.pdf") as magaz_memory,
     ):
-        for i, (row, (shapes, vehicles), name) in enumerate(
-            zip(rows, geometries, DRAWING_NAMES, strict=True)
+        for i, (row, (shapes, vehicles)) in enumerate(
+            zip(rows, geometries, strict=True)
         ):
+            name = DRAWING_NAMES[row["configuracion_id"]]
             fig = figure(row, shapes, vehicles)
             fig.savefig(OUTPUT / f"{name}.pdf")
             fig.savefig(OUTPUT / f"{name}.png", dpi=170)
             if i < len(result["casos"]):
                 finalists.savefig(fig)
-            if i in (0, 4):
+            if row["espacio_id"] == "ESP-CYL-01":
                 magaz.savefig(fig)
             plt.close(fig)
             fig = figure(row, shapes, vehicles, compact=True)
             if i < len(result["casos"]):
                 finalists_memory.savefig(fig)
-            if i in (0, 4):
+            if row["espacio_id"] == "ESP-CYL-01":
                 magaz_memory.savefig(fig)
             plt.close(fig)
     # Las antiguas imágenes de mosaico ya no representan las colecciones por hojas.

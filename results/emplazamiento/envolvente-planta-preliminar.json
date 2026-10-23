@@ -255,17 +255,17 @@
     "contraste_parcelas": [
       {
         "espacio_id": "ESP-CYL-01",
-        "nombre": "Magaz M2-09 a M2-12, configuración de estudio",
-        "superficie_parcela_m2": 23565,
+        "nombre": "Magaz M2-08 a M2-12, configuración de memoria",
+        "superficie_parcela_m2": 27662,
         "base_superficie": "ver registro de identidades",
-        "techo_efectivo_planta_baja_m2": 17909.4,
+        "techo_efectivo_planta_baja_m2": 21023.12,
         "margen_techo_frente_nave_m2": [
-          10458.34,
-          8808.34
+          13572.06,
+          11922.06
         ],
         "supera_comprobacion_escalar_escenario_compacto": true,
         "supera_comprobacion_escalar_escenario_holgado": true,
-        "base_techo": "Coeficientes publicados sobre suma catastral de cuatro lotes; no acredita régimen conjunto. Variante de cinco en configuraciones-magaz.json.",
+        "base_techo": "Coeficientes publicados sobre suma catastral de cinco lotes; no acredita régimen conjunto. Cuatro lotes como contraste auxiliar en configuraciones-magaz.json.",
         "admisibilidad": "inconcluso",
         "limite": "Una suma de áreas y techos no verifica la forma, retranqueos, ocupación simultánea de exteriores, maniobras ni utilidad de una ampliación."
       },
@@ -391,17 +391,17 @@
     "contraste_parcelas": [
       {
         "espacio_id": "ESP-CYL-01",
-        "nombre": "Magaz M2-09 a M2-12, configuración de estudio",
-        "superficie_parcela_m2": 23565,
+        "nombre": "Magaz M2-08 a M2-12, configuración de memoria",
+        "superficie_parcela_m2": 27662,
         "base_superficie": "ver registro de identidades",
-        "techo_efectivo_planta_baja_m2": 17909.4,
+        "techo_efectivo_planta_baja_m2": 21023.12,
         "margen_techo_frente_nave_m2": [
-          14383.92,
-          12733.92
+          17497.64,
+          15847.64
         ],
         "supera_comprobacion_escalar_escenario_compacto": true,
         "supera_comprobacion_escalar_escenario_holgado": true,
-        "base_techo": "Coeficientes publicados sobre suma catastral de cuatro lotes; no acredita régimen conjunto. Variante de cinco en configuraciones-magaz.json.",
+        "base_techo": "Coeficientes publicados sobre suma catastral de cinco lotes; no acredita régimen conjunto. Cuatro lotes como contraste auxiliar en configuraciones-magaz.json.",
         "admisibilidad": "inconcluso",
         "limite": "Una suma de áreas y techos no verifica la forma, retranqueos, ocupación simultánea de exteriores, maniobras ni utilidad de una ampliación."
       },
@@ -505,9 +505,9 @@
   },
   "trazabilidad": {
     "sha256_entradas": {
-      "data/emplazamiento/envolvente-planta-preliminar.json": "841b40496ec70fa9e490773f004fd7ea497baa07f5ca8c607012cfed9d94ffff",
-      "results/emplazamiento/almacenamiento-preliminar.json": "6dc960d5eab839a5077ccd011b25a7613a5ccd98bda988a65a46751c07b93e1b"
+      "data/emplazamiento/envolvente-planta-preliminar.json": "5c535129784b82b456e13d7f5863cbd2d81963a49a1077ddef4084146f7b4166",
+      "results/emplazamiento/almacenamiento-preliminar.json": "10429d953bdd69e4081c06bfd39cbf3853a8ac70288e8bf65bc7b7e1c1ba6f73"
     },
-    "sha256_codigo": "1be1d97cab13fc97c1600042aad4200b32bc08543cbb68c798a4f16ed489b0f1"
+    "sha256_codigo": "a7f358794e1b8b6cd32d18629ee3d1e6b7fe4e90dee6adfccd36dab11613dbcc"
   }
 }

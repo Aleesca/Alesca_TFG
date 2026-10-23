@@ -1,6 +1,6 @@
 {
   "fase": "Selección reabierta con encajes exploratorios",
-  "estado": "Siete emplazamientos internos; cuatro casos de comparación y dos configuraciones de Magaz.",
+  "estado": "Siete emplazamientos internos; cuatro candidaturas conceptuales, con autonomía/adquisición de LI-1.7 pendiente y dos configuraciones de Magaz.",
   "consulta": "2026-10-21",
   "sistema_coordenadas": "EPSG:4326",
   "coordenadas": "Centroides de parcelas devueltos por Consulta_CPMRC del Catastro; no son vértices ni accesos.",
@@ -8,17 +8,17 @@
   "inmuebles": [
     {
       "id": "ESP-CYL-01",
-      "inmueble": "Magaz, configuración de estudio M2-09 a M2-12",
+      "inmueble": "Magaz, configuración de estudio M2-08 a M2-12",
       "municipio": "Magaz de Pisuerga",
       "provincia": "Palencia",
       "direccion": "Frente de estudio en manzana M2; posición de cada acceso pendiente de contraste.",
       "referencia_catastral": null,
-      "superficie_catastral_m2": 23565,
+      "superficie_catastral_m2": 27662,
       "latitud": 41.9848585288593,
       "longitud": -4.45243665566526,
       "fuente_catastro": "data/emplazamiento/configuraciones-magaz.json",
       "fuente_lote": "https://empresas.jcyl.es/web/jcyl/binarios/668/240/Magaz-ficha,0.pdf?blobheader=application%2Fpdf%3Bcharset%3DUTF-8&blobnocache=true",
-      "estado_identidad": "Cuatro GML contiguos como configuración principal; cinco lotes como variante. Régimen conjunto y adquisición sin acreditar.",
+      "estado_identidad": "Cinco GML contiguos como configuración de memoria; cuatro lotes como contraste auxiliar. Régimen conjunto y adquisición sin acreditar.",
       "parametros_ficha": {
         "edificabilidad_m2_m2": 0.76,
         "ocupacion_maxima": 0.8,
@@ -31,6 +31,7 @@
       "fecha_imagen_earth": "2026-04-25",
       "limite": "Almacén y programa inicial condicionados; encaje nuevo de cuatro/cinco parcelas sin validación operativa, urbanística o de acometidas particulares.",
       "referencias_catastrales": [
+        "9590308UM7499S",
         "9590309UM7499S",
         "9590310UM7499S",
         "9590311UM7499S",
@@ -38,7 +39,7 @@
       ],
       "coordenadas_alcance": "Se conserva el punto territorial de M2-12 para las notas regionales existentes; no es centro de la nueva agrupación ni acceso propuesto.",
       "captura_pnoa": "data/emplazamiento/capturas/magaz-m2-agrupada-pnoa.png",
-      "configuracion_id": "M2-09-12",
+      "configuracion_id": "M2-08-12",
       "registro_configuraciones": "data/emplazamiento/configuraciones-magaz.json"
     },
     {
@@ -56,14 +57,20 @@
         "superficie_m2": 62380,
         "latitud": 40.367685906363,
         "longitud": -1.15931751978033,
-        "fuente": "https://www1.sedecatastro.gob.es/Cartografia/mapa.aspx?refcat=6105007XK5760N"
+        "fuente": "https://www1.sedecatastro.gob.es/Cartografia/mapa.aspx?refcat=6105007XK5760N",
+        "gml": "data/emplazamiento/geometria/platea-unidad-catastral.gml",
+        "consulta_gml": "2026-10-23"
       },
-      "limite": "La unidad catastral consultada es mayor que el lote LI-1.7 del gestor, de 35.200,36 m2. Las capturas localizan su entorno; no acreditan igualdad de perímetros ni disponibilidad de toda la unidad catastral.",
-      "captura_catastro": "data/emplazamiento/capturas/platea-catastro.jpg",
+      "limite": "Candidatura conceptual condicionada a acreditar el objeto de venta y la autonomía del lote LI-1.7. No presupone segregación formalizada, compra independiente de 35.200,36 m² ni compra obligatoria de los 62.380 m² de Catastro.",
+      "captura_catastro": "data/emplazamiento/capturas/platea-catastro-ficha.png",
       "captura_earth": "data/emplazamiento/capturas/platea-earth.jpg",
       "fuente_earth": "https://earth.google.com/web/search/Calle+Par%C3%ADs+3,+Teruel,+Espa%C3%B1a",
       "fecha_imagen_earth": "2026-04-27",
-      "estado_disponibilidad": "No confirmada en el catálogo APL consultado el 2026-10-21; la ficha técnica no acredita oferta actual."
+      "estado_disponibilidad": "No acreditada; LI-1.7 no figura en la oferta pública APL consultada el 2026-10-23. Esto no demuestra venta ni indisponibilidad definitiva.",
+      "estado_candidatura": "conceptual_condicionada_autonomia_y_compra",
+      "contraste_identidad": "data/emplazamiento/identidad-platea.json",
+      "captura_mapa_catastro": "data/emplazamiento/capturas/platea-unidad-catastro.png",
+      "consulta_catastro": "2026-10-23"
     },
     {
       "id": "ESP-ARA-03",

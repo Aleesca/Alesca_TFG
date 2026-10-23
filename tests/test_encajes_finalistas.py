@@ -23,10 +23,14 @@ def config():
     return json.loads((ROOT / "data/emplazamiento/encajes-finalistas.json").read_text())
 
 
-def test_cuatro_encajes_con_almacen_comun_y_balance_sin_duplicar(model, config):
+def test_cuatro_encajes_condicionados_con_almacen_comun_y_balance_sin_duplicar(model, config):
     result, geometries = model.calculate(config)
     assert len(result["casos"]) == 4
     assert sum(row["tipo"] == "Parcela individual" for row in result["casos"]) == 3
+    platea = next(row for row in result["casos"] if row["espacio_id"] == "ESP-ARA-01")
+    assert platea["superficie_documental_m2"] == 35200.36
+    assert platea["superficie_geometrica_m2"] == pytest.approx(35199.84)
+    assert platea["admisibilidad"] == "inconclusa; esquema exploratorio"
     rows = result["casos"] + result["variantes_magaz"]
     assert len(geometries) == 5
     for row, (shapes, _) in zip(rows, geometries, strict=True):
@@ -60,8 +64,8 @@ def test_cuatro_encajes_con_almacen_comun_y_balance_sin_duplicar(model, config):
 
 def test_cuatro_y_cinco_lotes_separan_crecimiento_de_nave_inicial(model, config):
     result, _ = model.calculate(config)
-    four = result["casos"][0]
-    five = result["variantes_magaz"][0]
+    five = result["casos"][0]
+    four = result["variantes_magaz"][0]
     assert four["superficie_documental_m2"] == 23565
     assert five["superficie_documental_m2"] == 27662
     assert four["nave_m2"] == five["nave_m2"] == 9350
@@ -73,7 +77,7 @@ def test_cuatro_y_cinco_lotes_separan_crecimiento_de_nave_inicial(model, config)
 
 
 def test_el_crecimiento_no_cubre_carencias_del_programa_inicial(model, config):
-    # 8800 iniciales + 1200 futuros superan 9101.06, pero no cubren el inicio.
+    # Una reserva futura no puede completar una nave inicial insuficiente.
     config["casos"][0]["nave_caja_m"] = [-35, 12, 75, 92]
     with pytest.raises(ValueError, match="escenario_holgado_inicial_cubierto.*False"):
         model.calculate(config)
