@@ -11,7 +11,8 @@
 \usepackage{textcase}
 \usepackage{anyfontsize}
 \usepackage{mathptmx}
-\usepackage{microtype} % Mejora el ajuste de línea con expansión y salientes sutiles.
+\usepackage{microtype} % Mejora el ajuste de línea con salientes sutiles.
+\microtypesetup{expansion=false} % Evita fallos de pdfTeX con fuentes T1 no escalables.
 \usepackage{setspace}
 \onehalfspacing
 \usepackage[bottom]{footmisc}  % Fuerza footnotes al final de la página
