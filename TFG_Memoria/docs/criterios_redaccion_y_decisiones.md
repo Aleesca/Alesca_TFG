@@ -60,8 +60,8 @@ Dos ejemplos de la revisión explican el criterio:
 Estos ejemplos orientan la revisión contextual; no establecen sustituciones
 automáticas ni una regla general de palabras prohibidas.
 
-La revisión V3 (2026-10-03), a partir de las observaciones de `Errores_redaccion_EA.md`, establece los
-siguientes criterios editoriales complementarios:
+La revisión V3 (2026-10-03) establece los siguientes criterios editoriales
+complementarios:
 
 - **Convenio de puntuación e incisos:**
   - *Paréntesis:* reservados para siglas, denominaciones en otros idiomas

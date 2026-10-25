@@ -11,7 +11,6 @@ citada en el apartado correspondiente.
 |---|---|---|---|---|
 | CIT-001 | 2.4 | Calidad de validación, convergencia o superioridad del método de buffers con aprendizaje por refuerzo. | Choi et al., DOI 10.1007/s10845-024-02525-w; resumen editorial consultado. | Ampliación pendiente de texto completo. El capítulo solo describe la propuesta del resumen; no afirma esas ventajas. |
 | CIT-002 | 2.4.4; solo si se amplía su taxonomía | Requisitos detallados de intercambio de datos de cada categoría de modelo, sombra y gemelo digital. | Kritzinger et al., DOI 10.1016/j.ifacol.2018.08.474; resumen institucional consultado. | Ampliación pendiente de texto completo. La redacción actual se limita a distinguir categorías según integración. |
-| CIT-003 | 3.1.6.6 A Reigosa | Ocupación máxima del 70 % y edificabilidad de 0,85 m²/m². | Ordenanza o proyecto sectorial cuyo artículo fije esas cifras. | Pendiente. El texto las usa como hipótesis y no las cita. |
 
 La redacción incorporada el 2026-10-01 tiene respaldo para las afirmaciones
 que efectivamente formula. Estas filas registran ampliaciones concretas que
