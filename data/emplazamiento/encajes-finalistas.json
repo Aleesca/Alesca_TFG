@@ -39,26 +39,49 @@
         12
       ],
       "patio_caja_m": [
-        75,
-        0.5,
-        140,
-        60
+        -74,
+        0,
+        8.1,
+        12
       ],
-      "acceso_trazado_m": [
+      "patios_adicionales_m": [
         [
-          125,
-          0
+          -86,
+          12,
+          -74,
+          70.6
         ],
         [
-          125,
-          40
+          -86,
+          0,
+          -74,
+          12
         ]
       ],
-      "acceso_ancho_m": 8,
-      "giro_centro_m": [
-        110,
-        40
+      "muelles": [
+        {
+          "id": "entrada",
+          "segmento_m": [
+            [-74, 12],
+            [8.1, 12]
+          ]
+        },
+        {
+          "id": "salida",
+          "segmento_m": [
+            [-74, 12],
+            [-74, 70.6]
+          ]
+        }
       ],
+      "acceso_trazado_m": [
+        [-40, 0],
+        [-40, 6],
+        [-80, 6],
+        [-80, 40]
+      ],
+      "acceso_ancho_m": 8,
+      "giro_centro_m": [-40, 6],
       "personal_caja_m": [
         -35,
         105,
@@ -67,24 +90,12 @@
       ],
       "personal_trazado_m": [
         [
-          -78,
-          0
+          -15,
+          130
         ],
         [
-          -78,
-          98
-        ],
-        [
-          -39,
-          98
-        ],
-        [
-          -39,
-          113
-        ],
-        [
-          -35,
-          113
+          -15,
+          121
         ]
       ],
       "personal_ancho_m": 6,
@@ -103,10 +114,10 @@
         ]
       ],
       "vehiculos_origen_m": [
-        80,
-        15
+        -70,
+        1
       ],
-      "nota": "Nave revisada de149×80m para distribuir reservas funcionales, con almacén común, producción lateral y auxiliares frontales conectados por corredores. Consume la pieza occidental antes denominada ampliación. Crecimiento separado de1000+400m²; no es máximo ni capacidad garantizada. Mantiene patio y paso exterior de personal. Agrupación y adquisición pendientes.",
+      "nota": "Nave revisada de149×80m para distribuir reservas funcionales, con almacén común, producción lateral y auxiliares frontales conectados por corredores. Consume la pieza occidental antes denominada ampliación. Crecimiento separado de1000+400m²; no es máximo ni capacidad garantizada. Los dos muelles están en los frentes sur y oeste del almacén. El patio ya no usa la fachada este de mecanizado. Agrupación y adquisición pendientes.",
       "distribucion_interior": {
         "tipo": "bloques_propios",
         "rectangulos": [
@@ -269,51 +280,58 @@
         27.5
       ],
       "patio_caja_m": [
-        125.3,
-        35,
-        235,
-        75
+        0,
+        0,
+        97.1,
+        27.5
+      ],
+      "patios_adicionales_m": [
+        [
+          0,
+          27.5,
+          15,
+          86.1
+        ]
+      ],
+      "muelles": [
+        {
+          "id": "entrada",
+          "segmento_m": [
+            [15, 27.5],
+            [97.1, 27.5]
+          ]
+        },
+        {
+          "id": "salida",
+          "segmento_m": [
+            [15, 27.5],
+            [15, 86.1]
+          ]
+        }
       ],
       "acceso_trazado_m": [
-        [
-          218,
-          0
-        ],
-        [
-          218,
-          55
-        ],
-        [
-          170,
-          55
-        ]
+        [50, 0],
+        [50, 14],
+        [7.5, 14],
+        [7.5, 55]
       ],
       "acceso_ancho_m": 8,
-      "giro_centro_m": [
-        190,
-        55
-      ],
+      "giro_centro_m": [50, 14],
       "personal_caja_m": [
-        20,
-        10,
-        60,
-        26
+        140,
+        40,
+        180,
+        56
       ],
       "personal_trazado_m": [
-        [
-          40,
-          0
-        ],
-        [
-          40,
-          10
-        ]
+        [180, 48],
+        [259, 48]
       ],
       "vehiculos_origen_m": [
-        130,
-        39
+        18,
+        2
       ],
-      "nota": "Ejes locales desde las cotas del plano: área 35.199,84 m² frente a 35.200,36 m² publicados. Acceso supuesto por calle París. Candidatura conceptual condicionada a acreditar el objeto de venta y la autonomía del lote LI-1.7. No presupone segregación formalizada, compra independiente de 35.200,36 m² ni compra obligatoria de los 62.380 m² de Catastro. Nave revisada a110,3×98,2m con reservas funcionales acotadas; crecimiento recalculado después del programa inicial y conservando exteriores.",
+      "nota": "Ejes locales desde las cotas del plano: área 35.199,84 m² frente a 35.200,36 m² publicados. Acceso supuesto por calle París. Candidatura conceptual condicionada a acreditar el objeto de venta y la autonomía del lote LI-1.7. No presupone segregación formalizada, compra independiente de 35.200,36 m² ni compra obligatoria de los 62.380 m² de Catastro. Nave revisada a110,3×98,2m con reservas funcionales acotadas; crecimiento recalculado después del programa inicial. Los muelles de entrada y salida están en los frentes sur y oeste del almacén; el aparcamiento sale de esa playa.",
       "ampliaciones_cajas_m": [
         [
           125.3,
@@ -373,30 +391,49 @@
         15
       ],
       "patio_caja_m": [
-        125.3,
-        10,
-        195,
-        60
+        15,
+        0,
+        97.1,
+        15
       ],
-      "acceso_trazado_m": [
+      "patios_adicionales_m": [
         [
-          185,
-          0
+          -7,
+          15,
+          15,
+          73.6
         ],
         [
-          185,
-          35
-        ],
-        [
-          165,
-          35
+          0,
+          7.5,
+          15,
+          15
         ]
       ],
-      "acceso_ancho_m": 8,
-      "giro_centro_m": [
-        170,
-        35
+      "muelles": [
+        {
+          "id": "entrada",
+          "segmento_m": [
+            [15, 15],
+            [97.1, 15]
+          ]
+        },
+        {
+          "id": "salida",
+          "segmento_m": [
+            [15, 15],
+            [15, 73.6]
+          ]
+        }
       ],
+      "acceso_trazado_m": [
+        [50, 0],
+        [50, 8],
+        [4, 8],
+        [4, 45]
+      ],
+      "acceso_ancho_m": 8,
+      "giro_centro_m": [50, 7],
       "personal_caja_m": [
         15,
         160,
@@ -404,24 +441,14 @@
         176
       ],
       "personal_trazado_m": [
-        [
-          9,
-          0
-        ],
-        [
-          9,
-          168
-        ],
-        [
-          15,
-          168
-        ]
+        [35, 176],
+        [35, 210]
       ],
       "vehiculos_origen_m": [
-        130,
-        14
+        18,
+        1
       ],
-      "nota": "Patio rectangular de 70 m de fondo libre junto a la nave, retirado de la punta triangular, sin recortarlo contra el lindero oblicuo. Acceso desde el frente largo supuesto. Puertas, muelles y barridos por concretar. Nave revisada a110,3×98,2m con reservas funcionales y corredores comunes. Se reduce el crecimiento trasero al consumo del programa inicial; el encuadre industrial sigue condicionado al uso vinculado y accesorio al logístico.",
+      "nota": "Los muelles de entrada y salida están en los frentes sur y oeste del almacén, no en la fachada este de producción. El chaflán suroeste de la parcela queda fuera del patio: no hay rectángulo de parcela en esa esquina y no se recorta el patio para fingir cabida. Nave revisada a110,3×98,2m con reservas funcionales y corredores comunes. Se reduce el crecimiento trasero al consumo del programa inicial; el encuadre industrial sigue condicionado al uso vinculado y accesorio al logístico.",
       "ampliaciones_cajas_m": [
         [
           15,
@@ -487,41 +514,58 @@
         30
       ],
       "patio_caja_m": [
-        200.3,
-        10,
-        265.3,
-        70
+        58,
+        30,
+        90,
+        88.6
+      ],
+      "patios_adicionales_m": [
+        [
+          90,
+          6,
+          172.1,
+          30
+        ],
+        [
+          58,
+          6,
+          90,
+          30
+        ]
+      ],
+      "muelles": [
+        {
+          "id": "entrada",
+          "segmento_m": [
+            [90, 30],
+            [172.1, 30]
+          ]
+        },
+        {
+          "id": "salida",
+          "segmento_m": [
+            [90, 30],
+            [90, 88.6]
+          ]
+        }
       ],
       "acceso_trazado_m": [
-        [
-          245,
-          0
-        ],
-        [
-          245,
-          40
-        ]
+        [131, 0],
+        [131, 18],
+        [74, 18],
+        [74, 45]
       ],
       "acceso_ancho_m": 8,
-      "giro_centro_m": [
-        245,
-        45
-      ],
+      "giro_centro_m": [74, 59],
       "personal_caja_m": [
-        30,
-        10,
-        90,
-        58
+        210,
+        15,
+        270,
+        63
       ],
       "personal_trazado_m": [
-        [
-          65,
-          0
-        ],
-        [
-          65,
-          10
-        ]
+        [240, 0],
+        [240, 15]
       ],
       "personal_ancho_m": 6,
       "plazas_personal": 144,
@@ -546,8 +590,8 @@
         ]
       ],
       "vehiculos_origen_m": [
-        205,
-        15
+        58,
+        36
       ],
       "distribucion_interior": {
         "tipo": "plantilla_comun",
@@ -556,7 +600,7 @@
           30
         ]
       },
-      "nota": "Nave inicial de 10.831,46 m² y ampliación separada de 2.651 m² en una pieza rectangular junto a fachada. Banda conservadora de 25 m sin afección vial acreditada. Se reservan 144 plazas. Entrada propuesta desde calle Cantera; trayectorias articuladas y emergencias pendientes. Propiedad plena y precio actual desconocidos; el pliego de 2024 licitó un derecho de superficie con opción de compra.",
+      "nota": "Nave inicial de 10.831,46 m² y ampliación separada de 2.651 m² en una pieza rectangular junto a fachada. Banda conservadora de 25 m sin afección vial acreditada. Se reservan 144 plazas, trasladadas al este para dejar libres los frentes oeste y sur del almacén. Esos dos frentes son la entrada y la salida; la fachada este de la nave no recibe muelles. Propiedad plena y precio actual desconocidos; el pliego de 2024 licitó un derecho de superficie con opción de compra.",
       "aparcamiento_norma": {
         "m2_construidos_por_plaza": 100,
         "fuente": "data/emplazamiento/fuentes/valcorba-plan-parcial-ordenanzas-2005-bop-soria.pdf",
@@ -594,26 +638,33 @@
         12
       ],
       "patio_caja_m": [
-        75,
-        0.5,
-        140,
-        60
+        -46,
+        12,
+        -35,
+        70.6
+      ],
+      "muelles": [
+        {
+          "id": "entrada",
+          "segmento_m": [
+            [-35, 12],
+            [-35, 41.3]
+          ]
+        },
+        {
+          "id": "salida",
+          "segmento_m": [
+            [-35, 41.3],
+            [-35, 70.6]
+          ]
+        }
       ],
       "acceso_trazado_m": [
-        [
-          125,
-          0
-        ],
-        [
-          125,
-          40
-        ]
+        [-40.5, 0],
+        [-40.5, 45]
       ],
       "acceso_ancho_m": 8,
-      "giro_centro_m": [
-        110,
-        40
-      ],
+      "giro_centro_m": [-40.5, 40],
       "personal_caja_m": [
         5,
         101,
@@ -621,22 +672,8 @@
         117
       ],
       "personal_trazado_m": [
-        [
-          -39,
-          0
-        ],
-        [
-          -39,
-          123
-        ],
-        [
-          25,
-          123
-        ],
-        [
-          25,
-          117
-        ]
+        [25, 130],
+        [25, 117]
       ],
       "personal_ancho_m": 6,
       "ampliaciones_cajas_m": [
@@ -648,10 +685,11 @@
         ]
       ],
       "vehiculos_origen_m": [
-        80,
-        15
+        -45.5,
+        14
       ],
-      "nota": "Variante auxiliar con nave enL: cuerpo110×86,5m y anexo posterior40×22m, sin doble contar su unión. Programa escalar cubierto, distribución funcional completa pendiente. Aparcamiento y recorrido de personal reorganizados fuera del anexo. Conserva solo400m² de ampliación ilustrada; no optimiza máxima reserva.",
+      "vehiculos_sentido": "y",
+      "nota": "Variante auxiliar con nave enL: cuerpo110×86,5m y anexo posterior40×22m, sin doble contar su unión. Programa escalar cubierto, distribución funcional completa pendiente. Los dos muelles son tramos del único frente exterior del almacén, el oeste. No hay patio en la fachada este. Conserva solo400m² de ampliación ilustrada; no optimiza máxima reserva.",
       "nave_poligono_m": [
         [
           -35,

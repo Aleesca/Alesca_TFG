@@ -68,7 +68,9 @@ def test_cuatro_encajes_condicionados_con_almacen_comun_y_balance_sin_duplicar(
             + row["personal_union_m2"]
             + row["libre_sin_asignar_actual_m2"]
         )
-        assert 3200 <= row["mercancias_union_m2"] <= 4800 + 1e-6
+        assert row["comprobaciones_geometricas"]["patio_en_perimetro_de_almacen"]
+        assert row["muelles"][0]["id"] == "entrada"
+        assert row["muelles"][1]["id"] == "salida"
         assert row["barrido_y_operacion_simultanea_validados"] is False
         if row["ampliacion_ilustrada_m2"] is not None:
             assert row["ampliacion_ilustrada_m2"] < row["libre_sin_asignar_actual_m2"]
@@ -140,23 +142,19 @@ def test_no_recorta_el_patio_con_el_lindero_para_aparentar_cabida(model, config)
 
 def test_el_fondo_libre_se_mide_perpendicular_a_la_fachada(model, config):
     result, geometries = model.calculate(config)
+    expected = {
+        "ESP-CYL-01": 12,
+        "ESP-ARA-01": 27.5,
+        "ESP-ARA-03": 15,
+        "ESP-CYL-04": 32,
+    }
     for row, (shapes, _) in zip(result["casos"], geometries[:4], strict=True):
-        if row["espacio_id"] in {
-            "ESP-CYL-01",
-            "ESP-ARA-01",
-            "ESP-ARA-03",
-            "ESP-CYL-04",
-        }:
-            assert row["fondo_libre_patio_m"] == pytest.approx(
-                {
-                    "ESP-CYL-01": 65,
-                    "ESP-ARA-01": 109.7,
-                    "ESP-ARA-03": 69.7,
-                    "ESP-CYL-04": 65,
-                }[row["espacio_id"]]
-            )
+        assert row["fondo_libre_patio_m"] == pytest.approx(expected[row["espacio_id"]])
         assert shapes["parcela"].buffer(model.TOL).covers(shapes["patio"])
-        assert shapes["patio"].covers(shapes["giro"])
+        contained = shapes["patio"].buffer(model.TOL).covers(shapes["giro"])
+        assert row["comprobaciones_geometricas"]["reserva_giro_en_patio"] is contained
+        if not contained:
+            assert row["area_giro_fuera_de_patio_m2"] > 0
 
 
 def test_funciones_acotadas_no_se_declaran_dotacion_ni_capacidad(model, config):

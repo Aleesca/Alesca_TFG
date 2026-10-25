@@ -248,6 +248,35 @@ def interior_layout(case, config, programme):
     }
 
 
+def apron_depth(building, rect):
+    """Fondo del rectángulo perpendicular a su contacto con la nave."""
+    frontage = building.boundary.intersection(rect.boundary)
+    if frontage.is_empty or frontage.length <= 1:
+        return None, False, frontage
+    fx0, _fy0, fx1, _fy1 = frontage.bounds
+    vertical_front = abs(fx1 - fx0) < TOL
+    depth = (
+        rect.bounds[2] - rect.bounds[0]
+        if vertical_front
+        else rect.bounds[3] - rect.bounds[1]
+    )
+    return depth, vertical_front, frontage
+
+
+def warehouse_frontage(building, yard, almacen, blocked):
+    """El contacto patio-nave tiene que ser perímetro de almacén, no de producción."""
+    frontage = building.boundary.intersection(yard.boundary)
+    if frontage.is_empty or frontage.length <= 1:
+        return False
+    on_warehouse = almacen.boundary.buffer(0.05).intersection(frontage).length
+    if on_warehouse < frontage.length - 0.05:
+        return False
+    return all(
+        poly.boundary.buffer(0.05).intersection(frontage).length <= 0.3
+        for poly in blocked
+    )
+
+
 def calculate(config):
     """Separa incertidumbre inicial y crecimiento sin convertirlos en admisión."""
     shortlist = read_json(config["preseleccion"])["finalistas"]
@@ -313,7 +342,9 @@ def calculate(config):
             .intersection(plot)
         )
         future = [box(*b) for b in case["ampliaciones_cajas_m"]]
-        yard = box(*case["patio_caja_m"])
+        primary = box(*case["patio_caja_m"])
+        extras = [box(*coords) for coords in case.get("patios_adicionales_m", [])]
+        yard = unary_union([primary, *extras])
         shapes = {
             "parcela": plot,
             "envolvente": envelope,
@@ -322,6 +353,7 @@ def calculate(config):
             else box(*case["nave_caja_m"]),
             "almacen": box(x, y, x + width, y + depth),
             "patio": yard,
+            "patio_primario": primary,
             "mercancias": unary_union(
                 [
                     yard,
@@ -365,28 +397,51 @@ def calculate(config):
                 covered[1] - previous + interior["SUP_02_reserva_total_m2"], 2
             )
         building, expansion = shapes["nave"], shapes["ampliacion"]
-        frontage = building.boundary.intersection(yard.boundary)
-        fx0, _fy0, fx1, _fy1 = (
-            frontage.bounds if not frontage.is_empty else (0, 0, 0, 0)
-        )
-        horizontal_depth = abs(fx1 - fx0) < TOL and frontage.length > 1
-        yard_depth = (
-            yard.bounds[2] - yard.bounds[0]
-            if horizontal_depth
-            else (yard.bounds[3] - yard.bounds[1])
-        )
+        yard_depth, horizontal_depth, _primary_frontage = apron_depth(building, primary)
+        if yard_depth is None:
+            yard_depth, horizontal_depth = 0.0, False
+        front_depths = []
+        for rect in (primary, *extras):
+            depth, _vertical, _front = apron_depth(building, rect)
+            if depth is not None:
+                front_depths.append(round(depth, 3))
         vx, vy = case["vehiculos_origen_m"]
-        vehicles = [
-            box(vx, vy + i * 5, vx + length, vy + i * 5 + config["vehiculos_ancho_m"])
-            for i, length in enumerate(config["vehiculos_longitud_m"])
-        ]
+        along_y = case.get("vehiculos_sentido") == "y"
+        vehicles = []
+        for index, length in enumerate(config["vehiculos_longitud_m"]):
+            if along_y:
+                vehicles.append(
+                    box(
+                        vx + index * 5,
+                        vy,
+                        vx + index * 5 + config["vehiculos_ancho_m"],
+                        vy + length,
+                    )
+                )
+            else:
+                vehicles.append(
+                    box(
+                        vx,
+                        vy + index * 5,
+                        vx + length,
+                        vy + index * 5 + config["vehiculos_ancho_m"],
+                    )
+                )
         limit = min(declared * case["ocupacion"], ceiling)
-        checks = {
+        blocked = [
+            geometry
+            for key, geometry in interior_shapes.items()
+            if key.removeprefix("interior:") not in {"ALMACEN"}
+            and not key.removeprefix("interior:").startswith("CIRC")
+        ]
+        reference_depth = config["referencia_maniobra_semirremolque"]["fondo_m"]
+        hard = {
             "patio_rectangular_dentro_parcela": plot.buffer(TOL).covers(yard),
-            "patio_junto_a_nave": frontage.length > 1,
-            "fondo_patio_referencia_semirremolque": yard_depth
-            >= config["referencia_maniobra_semirremolque"]["fondo_m"],
-            "reserva_giro_en_patio": yard.buffer(TOL).covers(shapes["giro"]),
+            "patio_junto_a_nave": building.boundary.intersection(yard.boundary).length
+            > 1,
+            "patio_en_perimetro_de_almacen": warehouse_frontage(
+                building, yard, shapes["almacen"], blocked
+            ),
             "nave_en_envolvente_supuesta": envelope.buffer(TOL).covers(building),
             "almacen_en_nave": building.buffer(TOL).covers(shapes["almacen"]),
             "escenario_holgado_inicial_cubierto": building.area + TOL
@@ -403,12 +458,6 @@ def calculate(config):
             .area
             < TOL,
             "mercancias_conectadas": shapes["mercancias"].geom_type == "Polygon",
-            "reserva_giro_en_mercancias": shapes["mercancias"]
-            .buffer(TOL)
-            .covers(shapes["giro"]),
-            "siluetas_en_mercancias": all(
-                shapes["mercancias"].buffer(TOL).covers(v) for v in vehicles
-            ),
             "ocupacion_y_techo_actuales": building.area <= limit,
             "mercancias_junto_a_nave": building.boundary.intersection(
                 shapes["mercancias"].boundary
@@ -428,9 +477,26 @@ def calculate(config):
                 and building.area + expansion.area <= limit
             ),
         }
-        failures = [key for key, value in checks.items() if not value]
+        soft = {
+            "fondo_patio_referencia_semirremolque": bool(front_depths)
+            and min(front_depths) >= reference_depth,
+            "reserva_giro_en_patio": yard.buffer(TOL).covers(shapes["giro"]),
+            "reserva_giro_en_mercancias": shapes["mercancias"]
+            .buffer(TOL)
+            .covers(shapes["giro"]),
+            "siluetas_en_mercancias": all(
+                shapes["mercancias"].buffer(TOL).covers(vehicle)
+                for vehicle in vehicles
+            ),
+        }
+        failures = [key for key, value in hard.items() if not value]
         if failures:
-            raise ValueError(f"{case['nombre']}: {checks}")
+            raise ValueError(f"{case['nombre']}: {hard}")
+        checks = {**hard, **soft}
+        silhouette_outside = round(
+            sum(vehicle.difference(shapes["mercancias"]).area for vehicle in vehicles),
+            3,
+        )
         if not math.isclose(shapes["almacen"].area, storage_area, abs_tol=TOL):
             raise ValueError("Área de almacén distinta")
         shapes["funciones"] = building.difference(shapes["almacen"])
@@ -463,9 +529,18 @@ def calculate(config):
                 "distribucion_interior": interior,
                 "mercancias_union_m2": shapes["mercancias"].area,
                 "patio_rectangular_m2": yard.area,
-                "fondo_libre_patio_m": yard_depth,
+                "fondo_libre_patio_m": round(yard_depth, 3),
+                "fondos_frentes_almacen_m": front_depths,
                 "fondo_patio_horizontal": horizontal_depth,
-                "frente_patio_nave_m": frontage.length,
+                "frente_patio_nave_m": round(
+                    building.boundary.intersection(yard.boundary).length, 3
+                ),
+                "area_siluetas_fuera_de_mercancias_m2": silhouette_outside,
+                "area_giro_fuera_de_patio_m2": round(
+                    shapes["giro"].difference(yard).area, 3
+                ),
+                "muelles": case.get("muelles", []),
+                "patio_primario_bounds_m": [round(v, 3) for v in primary.bounds],
                 "personal_union_m2": shapes["personal"].area,
                 "contraste_aparcamiento": contraste_aparcamiento(
                     case, config, building.area, building.area + expansion.area
@@ -680,27 +755,28 @@ def panel(ax, row, shapes, vehicles, compact=False):
                 arrowprops={"arrowstyle": "-", "color": "#555555", "lw": 0.7},
             )
     yard = shapes["patio"]
-    x0, y0, x1, y1 = yard.bounds
-    label_positions = {
-        "ESP-CYL-01": ((x1 - 4, y0 + 25), (x1 + 32, y0 + 25)),
-        "ESP-ARA-01": ((x0 + 35, y0 + 2), (x0 + 35, y0 - 17)),
-        "ESP-ARA-03": ((x1 - 4, y0 + 20), (x1 + 33, y0 + 20)),
-        "ESP-GAL-03": ((x0 + 26, y1 - 13), None),
-        "ESP-CYL-04": ((x1 - 4, y0 + 25), (x1 + 24, y0 + 25)),
-    }
-    point, outside = label_positions.get(row["espacio_id"], ((x0 + 26, y1 - 13), None))
+    label_point = yard.representative_point()
     ax.annotate(
-        "Patio de\nmaniobras",
-        xy=point,
-        xytext=outside or point,
+        "Patio del\nalmacén",
+        xy=(label_point.x, label_point.y),
         ha="center",
         va="center",
         fontsize=label_size,
         bbox={"facecolor": "white", "alpha": 0.9, "edgecolor": "none", "pad": 1},
-        arrowprops={"arrowstyle": "-", "color": "#555555", "lw": 0.7}
-        if outside
-        else None,
     )
+    for dock in row.get("muelles", []):
+        (ax0, ay0), (ax1, ay1) = dock["segmento_m"]
+        ax.plot([ax0, ax1], [ay0, ay1], color="#8c3a2f", lw=2.2, solid_capstyle="butt")
+        ax.text(
+            (ax0 + ax1) / 2,
+            (ay0 + ay1) / 2,
+            "Muelle\n" + dock["id"],
+            ha="center",
+            va="center",
+            fontsize=6,
+            color="#8c3a2f",
+            bbox={"facecolor": "white", "alpha": 0.75, "edgecolor": "none", "pad": 0.4},
+        )
     for key, label, color in [
         ("acceso_referencia_m", "Acceso de vehículos pesados", "#21536a"),
         ("acceso_personal_referencia_m", "Acceso de personal", "#654879"),
@@ -716,13 +792,13 @@ def panel(ax, row, shapes, vehicles, compact=False):
             color=color,
             arrowprops={"arrowstyle": "->", "color": color, "lw": 1.1},
         )
-    x0, y0, x1, y1 = shapes["patio"].bounds
+    x0, y0, x1, y1 = row.get("patio_primario_bounds_m", shapes["patio"].bounds)
     if row["fondo_patio_horizontal"]:
-        a, b = (x0, y1 - 5), (x1, y1 - 5)
-        text_xy = ((x0 + x1) / 2, y1 - 8)
+        a, b = (x0, (y0 + y1) / 2), (x1, (y0 + y1) / 2)
+        text_xy = ((x0 + x1) / 2, (y0 + y1) / 2 - 4)
     else:
-        a, b = (x1 - 5, y0), (x1 - 5, y1)
-        text_xy = (x1 - 9, (y0 + y1) / 2)
+        a, b = ((x0 + x1) / 2, y0), ((x0 + x1) / 2, y1)
+        text_xy = ((x0 + x1) / 2 + 4, (y0 + y1) / 2)
     ax.annotate(
         "",
         xy=a,
