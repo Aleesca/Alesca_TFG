@@ -77,6 +77,37 @@ fijan evidencia comparable y límites de los nuevos indicadores.
 `escenarios-produccion.json` define volumen, recursos de estudio y entradas
 para recalcular áreas sin extrapolar dotaciones o encajes.
 
+## Fuentes auxiliares y antecedentes
+
+Estas copias complementan las fuentes citadas por los registros; su conservación
+no las convierte en entradas del cálculo:
+
+- [Fiestas locales de Soria para 2025](fuentes/valcorba-soria/fiestas-locales-soria-2025-bop136.pdf):
+  respalda las fechas de Soria en `calendario-2025.json`. La fila está en la
+  página impresa 4348 (página 32 del PDF): «26 de junio y 2 de octubre».
+- [Configuraciones Fliegl](fuentes/vehiculos/fliegl-long-lkw-configuraciones.pdf):
+  referencia visual de conjuntos; la página 6 muestra KombiTrain y DuoTrailer.
+  No sustituye la ficha dimensional del Link citada en `vehiculos-preliminares.json`
+  ni acredita las articulaciones supuestas.
+- [Calatorao, anuncio BOPZ](fuentes/precio-provincial/zaragoza-calatorao-bopz-licitacion-suelo-industrial-2024.pdf)
+  (páginas 25–26) y [anuncio PLACE](fuentes/precio-provincial/zaragoza-calatorao-place-anuncio-licitacion-2024.pdf)
+  (página 1): copias de la licitación de 2024 descartada en
+  `precios-industriales-muestra-provincial.json`. PLACE incluye urbanización y
+  edificación entre los criterios; no se incorpora a la muestra de solares
+  con urbanización existente.
+- [Valoración de Zaragoza, MPG198](fuentes/precio-provincial/zaragoza-valoracion-suelo-industrial-11-testigos-mpg198.pdf):
+  antecedente excluido en `precios-industriales-muestra-provincial.json`.
+  Las páginas 14–18 contienen el informe de valoración y el estudio de once
+  testigos, con referencias de 2021; no es una media provincial actual.
+- [Normas de PLATEA, modificación 2 de 2014](fuentes/urbanismo/platea-normas-modificacion-2-2014.pdf):
+  antecedente identificado en `infraestructuras-inmuebles.json`. La página 1
+  publica la aprobación y el texto refundido de entonces; no sustituye la
+  modificación 5 de 2024 citada por el registro.
+- [LPW PowerJet 670 T4 Twin CNp de segunda mano](fuentes/produccion/lpw-powerjet-670-t4-twin-cnp-ficha-usado.pdf):
+  referencia descartada en `produccion-preliminar.json`. La página 1 describe
+  ese modelo concreto; sus dimensiones y consumos no se transfieren al caso
+  PowerJet 960 T3 Triple utilizado como referencia.
+
 ## Reproducción
 
 `infraestructuras-inmuebles.json` distingue el uso publicado del contraste
