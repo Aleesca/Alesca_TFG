@@ -5,8 +5,11 @@ El estado de admisibilidad y de la comparación está en la memoria
 ([balance](../TFG_Memoria/sections/emplazamiento/balance_decision.tex))
 y en
 [balance-criterios.json](../results/emplazamiento/balance-criterios.json).
-La geometría conceptual de Magaz está en
-[encaje-magaz.md](encaje-magaz.md).
+Los encajes de las cuatro candidaturas activas están en
+[encajes-finalistas.json](../data/emplazamiento/encajes-finalistas.json).
+La base auxiliar de tres parcelas de Magaz permanece en
+[encaje-magaz.json](../data/emplazamiento/encaje-magaz.json)
+y no es la configuración de estudio.
 Las hipótesis de estudio no son prestaciones verificadas.
 
 ## Alcance
@@ -128,11 +131,22 @@ Los esquemas comunes usan una plantilla rectangular de 110,3 × 98,2 m
 industrial acreditada. Solo después se identifican piezas adicionales de
 crecimiento, manteniendo nave, exteriores y recorridos. Las áreas ilustradas
 son 1.400 m² en Magaz, 4.556,29 m² en PLATEA LI-1.7, 2.444 m² en PLAZA ALI-30
-y 2.651 m² en Valcorba 2.6.B12. En la variante de cuatro parcelas de Magaz se
-ilustran 400 m² y la distribución funcional completa queda pendiente. Las
-áreas no son máximos ni capacidad productiva acreditada. Se distingue conservar
-la implantación de reorganizarla; el suelo libre no es por sí solo ampliación
-aprovechable.
+y 2.651 m² en Valcorba 2.6.B12. En la variante de cuatro parcelas de Magaz,
+la nave en L mide 10.395 m² y se ilustran 400 m². La distribución funcional
+completa queda pendiente. Esa variante no sustituye el resultado de cinco
+parcelas ni hereda su distribución. Las áreas no son máximos ni capacidad
+productiva acreditada. Se distingue conservar la implantación de reorganizarla;
+el suelo libre no es por sí solo ampliación aprovechable.
+
+Los ejemplos corporativos no fijan un rango de crecimiento ni añaden un
+criterio de puntuación.
+[Ford, el 24 de marzo de 2023](https://www.fromtheroad.ford.com/us/en/articles/2023/ford-to-build-next-electric-truck--project-t3--at-blueoval-city),
+publica 380 acres para expansión sobre un campus de 3.600 acres en BlueOval
+City, el 10,56 % de ese suelo. El
+[plano de NACL de 2021](https://environmentclearance.nic.in/writereaddata/Online/TOR/12_Oct_2021_17521662783059762Annexure.pdf)
+señala un 28,01 % del suelo como expansión futura. Son programas distintos.
+Aquí el crecimiento ilustrado se informa como porcentaje de la parcela y de
+la nave inicial, con ambos denominadores.
 
 Se estudian tráiler convencional, EMS y dúo-tráiler, por indicación del autor
 del 21-10-2026, con alcance preliminar para tener una idea de la implantación.
@@ -162,6 +176,11 @@ Magaz se conserva como único caso puntual de agrupación. Sus configuraciones
 de tres, cuatro y cinco parcelas se distinguen en
 [configuraciones-magaz.json](../data/emplazamiento/configuraciones-magaz.json).
 La de tres parcelas es una base auxiliar, no la configuración principal actual.
+Su anillo, su cota rectangular y su tabla de zonas quedan en
+[encaje-magaz.json](../data/emplazamiento/encaje-magaz.json) y en las salidas
+`encaje-magaz.*`. El rótulo «Producción y servicios: distribución pendiente»
+pertenece a esa base y no cubre el escenario holgado vigente. Esas cotas no
+se transfieren a las configuraciones de cuatro o cinco parcelas.
 Esta preselección
 no acredita compatibilidad industrial ni constituye una clasificación por los
 quince criterios. La memoria presenta las cuatro candidaturas activas y su encaje,
@@ -192,7 +211,8 @@ parque acredita servicios generales de electricidad y agua, no capacidades de
 acometida de la parcela ni conexión específica a EDAR.
 El esquema de Valcorba dibuja 144 plazas frente a un contraste de 109 para la
 nave inicial y 135 para nave más ampliación, con la referencia de una plaza por
-cada 100 m². El cálculo no acredita cumplimiento integral ni sustituye la
+cada 100 m². Los otros tres esquemas reservan 32 plazas conceptuales de
+2,5 × 5 m. El cálculo no acredita cumplimiento integral ni sustituye la
 comprobación de la regla aplicable y su base de cómputo.
 
 La evidencia de identificación, oferta y condiciones está en
@@ -230,10 +250,12 @@ barrido; el diagnóstico de las trazas hipotéticas está en el apartado de
 accesos y no declara la maniobra comprobada. Tampoco presuponen compra o
 agrupación legal.
 Magaz, en su configuración principal de cinco parcelas, utiliza una nave de
-149 × 80 m (11.920 m²) y una banda conservadora
-de 10 m a todo el perímetro para los edificios, sin afirmar qué bordes son
-viales públicos. Los dos accesos propuestos se separan en el frente local
-y ≈ 0, con paso lateral de personal; no se hereda el acceso norte del auxiliar.
+149 × 80 m (11.920 m²). Su circulación particular eleva el programa neto a
+9.692,98 m², frente a 9.679,12 m² de la plantilla común. Lleva una banda
+conservadora de 10 m a todo el perímetro para los edificios, sin afirmar qué
+bordes son viales públicos. Los dos accesos propuestos se separan en el frente
+local y ≈ 0, con paso lateral de personal; no se hereda el acceso norte del
+auxiliar.
 
 No es necesario resolver A-01 a A-07 antes de dibujar: los encajes aportan
 evidencia para esas comprobaciones. El modo académico compara las notas

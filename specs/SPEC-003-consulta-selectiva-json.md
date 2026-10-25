@@ -10,9 +10,9 @@ Conserva `null`, intervalos, estados y texto literalmente como valores JSON.
 La consulta `criterio` exige nombre exacto y admite un finalista o los cuatro.
 Devuelve valoración, fundamento disponible, rúbrica, pendientes del criterio y
 de la parcela, y estado de elección. La aptitud de los finalistas se consulta
-con `seleccion`, una vez. Para Magaz añade solo el array `configuraciones`,
-que distingue base auxiliar, principal y variante.
-`seleccion` devuelve estado y aptitud de los finalistas.
+con `seleccion`, una vez, que devuelve estado y aptitud. En la ficha de Magaz
+incluye además el array `configuraciones`, que distingue base auxiliar,
+principal y variante. Es un campo de la consulta, no un contrato de encaje.
 
 Cada fragmento incluye archivo, SHA-256 y ubicación JSON Pointer, sin repetir
 los escalares de sus ancestros. Las evidencias se recuperan a un nivel; no se

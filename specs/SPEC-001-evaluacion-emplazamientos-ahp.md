@@ -60,7 +60,8 @@ El crecimiento se comprueba por separado, manteniendo nave inicial, exteriores
 y recorridos. Las áreas ilustradas son 1.400 m² para Magaz, 4.556,29 m² para
 PLATEA, 2.444 m² para PLAZA y 2.651 m² para Valcorba. La variante auxiliar
 de cuatro parcelas de Magaz ilustra 400 m² y deja pendiente la distribución
-funcional completa. Se registran contornos, conexión a nave y límites
+funcional completa. No sustituye el resultado de cinco parcelas ni hereda
+esa distribución. Se registran contornos, conexión a nave y límites
 urbanísticos supuestos. Una pieza ilustrada no equivale al máximo posible ni
 acredita aumento de producción; la incertidumbre inicial y toda la superficie
 libre quedan fuera de la ampliación contada.
@@ -266,7 +267,14 @@ de admisibilidad. Aplica las mismas reservas compactas/holgadas al programa
 común; no convierte el contraste en una matriz de todas las candidaturas del
 inventario interno. La sensibilidad de
 entregas suspendidas no reemplaza el escenario de entregas continuadas.
-El encaje de Magaz se rige por [SPEC-002](SPEC-002-encaje-magaz.md).
+Los cuatro encajes, incluidas las dos configuraciones de Magaz, se rigen por
+este contrato. Ninguno valida agrupación legal, disponibilidad del suelo,
+derechos edificatorios, cumplimiento normativo integral, acometidas, barridos,
+itinerarios de emergencia, aparcamiento normativo, capacidad de almacén ni
+aumento productivo. Las condiciones pendientes se conservan en los datos de
+cada candidatura. Reproducir el cálculo o alcanzar una superficie no elige
+emplazamiento. Los ejemplos de Ford y de NACL no fijan un porcentaje de
+crecimiento ni añaden un criterio.
 
 `encajes-finalistas.json` y `calcular_encajes_finalistas.py` materializan un
 esquema por candidatura activa con el programa inicial y crecimiento separado,

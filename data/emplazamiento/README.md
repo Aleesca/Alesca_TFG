@@ -2,8 +2,8 @@
 
 La elección está reabierta, sin emplazamiento definitivo; su estado está en
 [seleccion.json](seleccion.json).
-El contrato está en [SPEC-001](../../specs/SPEC-001-evaluacion-emplazamientos-ahp.md)
-y [SPEC-002](../../specs/SPEC-002-encaje-magaz.md). El estado de admisibilidad
+El contrato está en [SPEC-001](../../specs/SPEC-001-evaluacion-emplazamientos-ahp.md).
+El estado de admisibilidad
 está en el [balance](../../TFG_Memoria/sections/emplazamiento/balance_decision.tex).
 El inventario interno conserva las candidaturas activas y sus antecedentes.
 [preseleccion.json](preseleccion.json) delimita cuatro candidaturas conceptuales

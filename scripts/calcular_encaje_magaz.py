@@ -741,7 +741,7 @@ def plot(result, shapes, parcels, fronts, bays, docks):
     fig.text(
         0.055,
         0.09,
-        "Fuentes: GML Catastro M2-10/11/12; captura catastral de ambos viales; ficha ICECYL Magaz. Ver docs/encaje-magaz.md y JSON de resultados.",
+        "Fuentes: GML Catastro M2-10/11/12; captura catastral de ambos viales; ficha ICECYL Magaz. Ver docs/definicion-emplazamiento.md y JSON de resultados.",
         size=9,
         color=ink,
     )

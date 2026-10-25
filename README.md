@@ -111,9 +111,9 @@ bash scripts/uv.sh run --locked --group geometria python scripts/calcular_encaje
 Estos comandos sobrescriben las salidas funcionales correspondientes. Las
 entradas, los demás cálculos y el modo de reproducir el evaluador heredado se
 explican en el [README de emplazamiento](data/emplazamiento/README.md).
-Los contratos son [SPEC-001](specs/SPEC-001-evaluacion-emplazamientos-ahp.md) y
-[SPEC-002](specs/SPEC-002-encaje-magaz.md); el alcance del encaje y sus límites
-se detallan en el [informe técnico](docs/encaje-magaz.md).
+El contrato es [SPEC-001](specs/SPEC-001-evaluacion-emplazamientos-ahp.md).
+El programa y los límites del encaje están en
+[definicion-emplazamiento.md](docs/definicion-emplazamiento.md).
 El auxiliar `calcular_encaje_magaz.py` conserva una base de tres parcelas;
 sus salidas `encaje-magaz.*` no representan la configuración actual de estudio.
 
