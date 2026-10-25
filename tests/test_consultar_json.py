@@ -1,5 +1,6 @@
 """Comprueba fidelidad, fallos explícitos y regeneración del piloto JSON."""
 
+import hashlib
 import importlib.util
 import json
 import shutil
@@ -21,7 +22,7 @@ def pilot():
 
 
 def test_all_sixty_values_are_exact_and_traceable(pilot):
-    chosen = pilot.selection()
+    chosen = pilot.selection(detail=True)
     assert chosen["seleccion"]["dato"]["espacio_id"] is None
     assert [row["dato"] for row in chosen["aptitud"]] == [
         pilot.matches(M.MATRIX, "parcelas", "espacio_id", identity)["dato"][
@@ -31,7 +32,7 @@ def test_all_sixty_values_are_exact_and_traceable(pilot):
     ]
     count = 0
     for name in pilot.discover()["criterios"]:
-        result = pilot.criterion(name)
+        result = pilot.criterion(name, detail=True)
         assert "contexto_comparacion" not in result
         for row, identity in zip(result["parcelas"], pilot.finalists, strict=True):
             original = pilot.matches(M.MATRIX, "parcelas", "espacio_id", identity)
@@ -61,7 +62,7 @@ def test_all_sixty_values_are_exact_and_traceable(pilot):
 
 
 def test_inventory_accounts_for_every_reference(pilot):
-    inventory = pilot.inventory()
+    inventory = pilot.inventory(detail=True)
     assert sum(inventory["resumen"].values()) == len(pilot.relations)
     for relation in inventory["referencias"]:
         origin = M.at(pilot.docs[M.MATRIX], relation["origen"])
@@ -108,7 +109,7 @@ def test_partial_composition_does_not_hide_missing_part(pilot):
 
 
 def test_absent_foundation_is_not_invented(pilot):
-    result = pilot.criterion("Restricciones medioambientales")
+    result = pilot.criterion("Restricciones medioambientales", detail=True)
     for row in result["parcelas"]:
         assert row["fundamento"] == {"estado": "ausente"}
         assert row["evidencias"] == []
@@ -159,7 +160,10 @@ def test_cache_regenerates_and_original_bytes_unchanged(pilot, tmp_path):
     path.write_text(json.dumps(changed), encoding="utf-8")
     updated = M.Pilot(tmp_path, cache)
     assert updated.cache_state == "regenerado"
-    assert updated.selection()["seleccion"]["dato"]["motivo"] == changed["motivo"]
+    assert (
+        updated.selection(detail=True)["seleccion"]["dato"]["motivo"]
+        == changed["motivo"]
+    )
     assert updated.files[M.SELECTION]["sha256"] != first.files[M.SELECTION]["sha256"]
     evidence_file = next(
         r["archivo"] for r in updated.relations if r["selector"] is not None
@@ -177,11 +181,180 @@ def test_cache_regenerates_and_original_bytes_unchanged(pilot, tmp_path):
 def test_evaluation_reads_less_than_the_full_closure(pilot):
     result = pilot.evaluate()
     assert "no tokens" in result["unidad"]
-    assert len(result["tareas"]) == 4
-    assert any(task["archivos_sin_selector"] for task in result["tareas"])
-    for task in result["tareas"]:
+    assert len(result["tareas"]) == 5
+    queries = result["tareas"][:4]
+    assert any(task["archivos_sin_selector"] for task in queries)
+    for task in queries:
         assert task["bytes_leidos"] < result["cierre_bytes"]
         assert task["bytes_respuesta"] < task["bytes_leidos"]
         assert task["bytes_leidos"] == sum(
             (ROOT / name).stat().st_size for name in task["archivos_leidos"]
         )
+        assert task["despues"]["bytes_respuestas"] < task["antes"]["bytes_respuestas"]
+        assert task["valores_y_estado_conservados"]
+    expanded = result["tareas"][-1]
+    assert expanded["despues"]["consultas"] == 2
+    assert (
+        expanded["despues"]["bytes_respuestas"] > expanded["antes"]["bytes_respuestas"]
+    )
+    assert result["uso_agentes"]["tokens_totales"] is None
+
+
+def test_brief_views_preserve_values_limits_and_recoverable_references(pilot):
+    for name in pilot.discover()["criterios"]:
+        result = pilot.criterion(name)
+        full = pilot.criterion(name, detail=True)
+        assert len(M.encode(result).encode("utf-8")) <= M.BRIEF_LIMIT
+        assert result["seleccion"]["campos"]["espacio_id"] is None
+        assert (
+            result["seleccion"]["campos"]["condiciones"]
+            == (full["seleccion"]["dato"]["condiciones"])
+        )
+        for brief_row, full_row in zip(
+            result["parcelas"], full["parcelas"], strict=True
+        ):
+            assert brief_row["valoracion"] == full_row["valoracion"]
+            assert brief_row["criterios_pendientes"] == full_row["criterios_pendientes"]
+            for _, value in M.walk(brief_row):
+                if isinstance(value, dict) and {"archivo", "pointer"} <= value.keys():
+                    original = M.at(pilot.docs[value["archivo"]], value["pointer"])
+                    if "campos" in value:
+                        assert all(original[k] == v for k, v in value["campos"].items())
+                    elif "dato" in value:
+                        assert original == value["dato"]
+            if full_row["fundamento"] == {"estado": "ausente"}:
+                assert brief_row["fundamento"] == {"estado": "ausente"}
+            else:
+                assert (
+                    brief_row["fundamento"]["campos"]["pendiente"]
+                    == (full_row["fundamento"]["dato"]["pendiente"])
+                )
+    chosen = pilot.selection()
+    assert [row["estado"] for row in chosen["aptitud"]] == [
+        row["dato"]["estado"] for row in pilot.selection(detail=True)["aptitud"]
+    ]
+
+
+def test_brief_overflow_fails_instead_of_truncating_conditions(pilot):
+    fragment = pilot.fragment(M.SELECTION)
+    fragment["dato"] = {"estado": "abierto", "condiciones": "x" * M.BRIEF_LIMIT}
+    with pytest.raises(ValueError, match="No se ha truncado"):
+        M.bounded({"seleccion": M.project(fragment)})
+
+
+def test_project_does_not_turn_a_null_leaf_into_an_empty_object():
+    fragment = {"archivo": "f.json", "pointer": "/medida", "dato": None}
+    assert M.project(fragment)["dato"] is None
+
+
+def test_brief_inventory_keeps_every_unresolved_reference(pilot):
+    brief, full = pilot.inventory(), pilot.inventory(detail=True)
+    assert brief["resumen"] == full["resumen"]
+    assert brief["referencias_no_resueltas"] == [
+        {k: v for k, v in r.items() if k != "partes"}
+        for r in full["referencias"]
+        if r["estado"] != "resuelta"
+    ]
+    assert len(M.encode(brief).encode("utf-8")) <= M.BRIEF_LIMIT
+
+
+def test_freshness_detects_transitive_changes_without_rewriting(tmp_path):
+    def write(name, document):
+        path = tmp_path / name
+        path.write_text(json.dumps(document), encoding="utf-8")
+        return hashlib.sha256(path.read_bytes()).hexdigest()
+
+    source_hash = write("input.json", {"dato": None})
+    child_hash = write("child.json", {"huellas_sha256": {"input.json": source_hash}})
+    write("parent.json", {"huellas_sha256": {"child.json": child_hash}})
+    before = (tmp_path / "child.json").read_bytes()
+    assert M.Pilot(tmp_path).freshness("parent.json")["estado"] == "coinciden"
+    write("input.json", {"dato": 3})
+    changed = M.Pilot(tmp_path).freshness("parent.json")
+    assert changed["estado"] == "requiere_revision"
+    assert changed["diferencias"] == []
+    assert changed["derivados"][0]["diferencias"][0]["estado"] == "cambiado"
+    assert (tmp_path / "child.json").read_bytes() == before
+    (tmp_path / "input.json").unlink()
+    missing = M.Pilot(tmp_path).freshness("child.json")
+    assert missing["diferencias"][0]["estado"] == "inaccesible"
+    assert M.Pilot(tmp_path).freshness("parent.json")["estado"] == "requiere_revision"
+
+
+def test_freshness_does_not_certify_unknowns_or_follow_outside_paths(tmp_path):
+    path = tmp_path / "result.json"
+    path.write_text('{"huellas_sha256":{"../outside.json":"bad"}}', encoding="utf-8")
+    result = M.Pilot(tmp_path).freshness("result.json")
+    assert result["diferencias"][0]["estado"] == "ruta_no_permitida"
+    path.write_text("{}", encoding="utf-8")
+    assert M.Pilot(tmp_path).freshness("result.json")["estado"] == "sin_huellas"
+
+
+def test_cli_requires_a_nonempty_pointer(monkeypatch, capsys):
+    monkeypatch.setattr("sys.argv", ["consultar_json.py", "leer", M.SELECTION])
+    with pytest.raises(SystemExit) as error:
+        M.main()
+    assert error.value.code == 2
+    monkeypatch.setattr("sys.argv", ["q", "leer", M.SELECTION, "--pointer", ""])
+    assert M.main() == 2
+    assert "puntero no vacío" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("value", [None, 3, [], {}])
+def test_freshness_accepts_json_leaves_without_declared_dependencies(tmp_path, value):
+    leaf = tmp_path / "leaf.json"
+    leaf.write_text(json.dumps(value), encoding="utf-8")
+    digest = hashlib.sha256(leaf.read_bytes()).hexdigest()
+    result = tmp_path / "result.json"
+    result.write_text(json.dumps({"huellas_sha256": {"leaf.json": digest}}))
+    assert M.Pilot(tmp_path).freshness("result.json")["estado"] == "coinciden"
+
+
+def test_freshness_reports_invalid_hashes_json_and_cycles(tmp_path):
+    leaf, result = tmp_path / "leaf.json", tmp_path / "result.json"
+    leaf.write_text("null")
+    result.write_text('{"huellas_sha256":{"leaf.json":"bad"}}')
+    report = M.Pilot(tmp_path).freshness("result.json", detail=True)
+    assert report["diferencias"][0]["estado"] == "huella_invalida"
+    assert report["diferencias"][0]["sha256_registrado"] == "bad"
+    leaf.write_text("not JSON")
+    digest = hashlib.sha256(leaf.read_bytes()).hexdigest()
+    result.write_text(json.dumps({"huellas_sha256": {"leaf.json": digest}}))
+    assert M.Pilot(tmp_path).freshness("result.json")["diferencias"][0]["estado"] == (
+        "json_inaccesible"
+    )
+    result.write_text(json.dumps({"huellas_sha256": {"result.json": "0" * 64}}))
+    report = M.Pilot(tmp_path).freshness("result.json")
+    assert report["estado"] == "requiere_revision"
+    assert report["derivados"] == [{"archivo": "result.json", "estado": "ciclo"}]
+
+
+@pytest.mark.parametrize(
+    "arguments",
+    [
+        ["seleccion"],
+        ["inventario"],
+        ["criterio", "Precio Suelo", "--inmueble", "ESP-CYL-01"],
+    ],
+)
+def test_cli_selects_brief_or_full_explicitly(monkeypatch, capsys, arguments):
+    monkeypatch.setattr("sys.argv", ["q", *arguments])
+    assert M.main() == 0
+    brief = json.loads(capsys.readouterr().out)
+    assert brief["vista"] == "breve"
+    monkeypatch.setattr("sys.argv", ["q", *arguments, "--detalle"])
+    assert M.main() == 0
+    full = json.loads(capsys.readouterr().out)
+    assert "vista" not in full
+
+
+def test_freshness_cli_exit_code_exposes_unverified_results(
+    tmp_path, monkeypatch, capsys
+):
+    path = tmp_path / "result.json"
+    path.write_text("{}")
+    pilot_type = M.Pilot
+    monkeypatch.setattr(M, "Pilot", lambda **kwargs: pilot_type(tmp_path, **kwargs))
+    monkeypatch.setattr("sys.argv", ["q", "vigencia", "result.json"])
+    assert M.main() == 1
+    assert json.loads(capsys.readouterr().out)["estado"] == "sin_huellas"

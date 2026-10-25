@@ -17,12 +17,43 @@ SELECTION = BASE + "seleccion.json"
 CONFIG = BASE + "configuraciones-magaz.json"
 IDENTITY = BASE + "identificacion-inmuebles.json"
 VERSION = 1
+BRIEF_LIMIT = 24_576
 TOKEN = re.compile(r"([^.[\]/=]+)(?:\[([^\[\]=]+)=([^\[\]]+)\])?")
 
 
 def encode(value):
     """Serializa igual las respuestas y las muestras de evaluación."""
     return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
+
+
+def reference(fragment):
+    """Conserva la ubicación exacta sin copiar el subárbol citado."""
+    return {k: v for k, v in fragment.items() if k != "dato"}
+
+
+def project(fragment):
+    """Expone escalares e intervalos numéricos sin presentarlos como subárbol completo."""
+    data = fragment["dato"]
+    if not isinstance(data, dict):
+        return fragment
+    fields = scalar_context(data)
+    fields.update(
+        (k, v)
+        for k, v in data.items()
+        if isinstance(v, list)
+        and all(item is None or isinstance(item, (int, float)) for item in v)
+    )
+    return {**reference(fragment), "campos": fields}
+
+
+def bounded(response):
+    """Rechaza una vista breve excesiva sin cortar texto ni ocultar condiciones."""
+    if len(encode(response).encode("utf-8")) > BRIEF_LIMIT:
+        raise ValueError(
+            "La vista breve supera 24576 bytes; concrete la consulta o use --detalle. "
+            "No se ha truncado la respuesta."
+        )
+    return response
 
 
 def child(pointer, key):
@@ -328,9 +359,9 @@ class Pilot:
             "criterios": [c["nombre"] for c in self.docs[RULES]["criterios"]],
         }
 
-    def selection(self):
+    def selection(self, detail=False):
         """Conserva elección abierta y requisitos completos de los finalistas."""
-        return {
+        result = {
             "seleccion": self.fragment(SELECTION),
             "aptitud": [
                 self.fragment(
@@ -341,8 +372,22 @@ class Pilot:
                 for identity in self.finalists
             ],
         }
+        if detail:
+            return result
+        return bounded(
+            {
+                "vista": "breve",
+                "seleccion": project(result["seleccion"]),
+                "aptitud": [
+                    {**reference(row), "estado": row["dato"]["estado"]}
+                    for row in result["aptitud"]
+                ],
+                "limite": "La aptitud requiere revisar los requisitos completos citados; "
+                "esta vista no acredita admisibilidad ni comprueba huellas de derivados.",
+            }
+        )
 
-    def criterion(self, criterion, identity=None):
+    def criterion(self, criterion, identity=None, detail=False):
         """Reúne la nota, su rúbrica y las evidencias que el criterio cita."""
         rule = self.matches(RULES, "criterios", "nombre", criterion)
         identities = self.finalists if identity is None else [identity]
@@ -397,12 +442,35 @@ class Pilot:
             if finalist == "ESP-CYL-01":
                 item["configuraciones"] = self.fragment(CONFIG, "/configuraciones")
             result["parcelas"].append(item)
-        return result
+        if detail:
+            return result
+        result["vista"] = "breve"
+        result["rubrica"] = reference(result["rubrica"])
+        result["seleccion"] = project(result["seleccion"])
+        result["limite"] = (
+            "La valoración no acredita aptitud. Fundamento y evidencias se amplían "
+            "por sus punteros o con --detalle; las huellas de derivados no se han "
+            "comprobado en esta consulta."
+        )
+        for item in result["parcelas"]:
+            foundation = item["fundamento"]
+            if "dato" in foundation:
+                item["fundamento"] = project(foundation)
+                if "medida" in foundation["dato"]:
+                    item["medida"] = project(
+                        self.fragment(MATRIX, foundation["pointer"] + "/medida")
+                    )
+            if "configuraciones" in item:
+                item["configuraciones"] = reference(item["configuraciones"])
+            for evidence in item["evidencias"]:
+                for part in evidence["partes"]:
+                    part["fragmentos"] = [reference(f) for f in part["fragmentos"]]
+        return bounded(result)
 
-    def inventory(self):
+    def inventory(self, detail=False):
         """Inventaría relaciones y permite localizar sus fallos en el original."""
         relations = [self.evidence(r) for r in self.relations]
-        return {
+        result = {
             "catalogo": self.cache_state,
             "archivos": {
                 k: {
@@ -415,9 +483,86 @@ class Pilot:
             "resumen": dict(Counter(r["estado"] for r in relations)),
             "referencias": relations,
         }
+        if detail:
+            return result
+        return bounded(
+            {
+                "vista": "breve",
+                "resumen": result["resumen"],
+                "referencias_no_resueltas": [
+                    {k: v for k, v in row.items() if k != "partes"}
+                    for row in relations
+                    if row["estado"] != "resuelta"
+                ],
+                "detalle": "inventario --detalle conserva las referencias y fragmentos",
+            }
+        )
+
+    def freshness(self, name, visiting=None, detail=False):
+        """Contrasta huellas declaradas y derivados JSON sin reescribir procedencias."""
+        visiting = set() if visiting is None else visiting
+        if name in visiting:
+            return {"archivo": name, "estado": "ciclo"}
+        self.require(name)
+        if not isinstance(self.docs[name], dict):
+            raise TypeError("La comprobación de huellas requiere un objeto JSON")
+        hashes = self.docs[name].get("huellas_sha256")
+        if not isinstance(hashes, dict) or not hashes:
+            return {"archivo": name, "estado": "sin_huellas"}
+        differences, derived = [], []
+        for dependency, expected in hashes.items():
+            current, state = None, "coincide"
+            try:
+                path = self.safe_path(dependency)
+            except ValueError:
+                differences.append(
+                    {"archivo": dependency, "estado": "ruta_no_permitida"}
+                )
+                continue
+            try:
+                with path.open("rb") as source:
+                    current = hashlib.file_digest(source, "sha256").hexdigest()
+                if not isinstance(expected, str) or not re.fullmatch(
+                    r"[0-9a-f]{64}", expected
+                ):
+                    state = "huella_invalida"
+                elif current != expected:
+                    state = "cambiado"
+                if path.suffix == ".json":
+                    self.load(dependency)
+                    if dependency not in self.docs:
+                        state = "json_inaccesible"
+                    elif isinstance(self.docs[dependency], dict) and (
+                        "huellas_sha256" in self.docs[dependency]
+                    ):
+                        derived.append(
+                            self.freshness(dependency, visiting | {name}, detail=detail)
+                        )
+            except OSError:
+                state = "inaccesible"
+            if state != "coincide":
+                difference = {"archivo": dependency, "estado": state}
+                if detail:
+                    difference.update(
+                        sha256_registrado=expected,
+                        sha256_actual=current,
+                    )
+                differences.append(difference)
+        result = {
+            "archivo": name,
+            "estado": "requiere_revision"
+            if differences or any(row["estado"] != "coinciden" for row in derived)
+            else "coinciden",
+            "dependencias_declaradas": len(hashes),
+            "diferencias": differences,
+            "derivados": derived,
+            "limite": "Solo contrasta huellas declaradas. Una diferencia no prueba "
+            "error numérico; coincidir no acredita fuentes vigentes ni dependencias omitidas.",
+        }
+        return result if detail else bounded(result)
 
     def evaluate(self):
-        """Mide bytes leídos por tarea frente al cierre completo de fuentes."""
+        """Compara consultas completas, incluida una ampliación, sin simular tokens."""
         survey = Pilot(self.root)
         names = survey.source_names()
         closure = sum(survey.file_size(name) for name in names)
@@ -428,7 +573,11 @@ class Pilot:
             fingerprints[name] = hashlib.sha256(raw).hexdigest() if raw else None
         tasks = (
             ("criterio_individual", "criterion", ("Precio Suelo", "ESP-CYL-01")),
-            ("criterio_con_ampliacion", "criterion", ("Demanda local", "ESP-CYL-01")),
+            (
+                "criterio_con_referencia_sin_selector",
+                "criterion",
+                ("Demanda local", "ESP-CYL-01"),
+            ),
             ("comparar_criterio", "criterion", ("Carga impositiva", None)),
             ("estado_eleccion", "selection", ()),
         )
@@ -436,6 +585,8 @@ class Pilot:
         for label, method, task_args in tasks:
             probe = Pilot(self.root)
             response = getattr(probe, method)(*task_args)
+            previous = Pilot(self.root)
+            full = getattr(previous, method)(*task_args, detail=True)
             unread = sorted(
                 {
                     item["archivo"]
@@ -451,24 +602,68 @@ class Pilot:
                     "bytes_respuesta": len(encode(response).encode("utf-8")),
                     "archivos_leidos": sorted(probe.files),
                     "archivos_sin_selector": unread,
+                    "antes": {
+                        "bytes_leidos": previous.bytes_read,
+                        "bytes_respuestas": len(encode(full).encode("utf-8")),
+                        "consultas": 1,
+                    },
+                    "despues": {
+                        "bytes_leidos": probe.bytes_read,
+                        "bytes_respuestas": len(encode(response).encode("utf-8")),
+                        "consultas": 1,
+                    },
+                    "valores_y_estado_conservados": (
+                        response["seleccion"]["campos"]
+                        == project(full["seleccion"])["campos"]
+                        and [r["valoracion"] for r in response.get("parcelas", [])]
+                        == [r["valoracion"] for r in full.get("parcelas", [])]
+                    ),
                 }
             )
-        cheaper = all(task["bytes_leidos"] < closure for task in results)
-        decision = (
-            "Cada tarea lee menos bytes que el cierre completo y deja sin "
-            "copiar las referencias sin selector. El piloto sigue limitado "
-            "al emplazamiento."
-            if cheaper
-            else "Alguna tarea alcanza el cierre completo."
+        # Una justificación completa necesita el detalle. Probar breve y volver
+        # a pedirlo es un flujo válido, pero transporta más contexto que ir directo.
+        brief_probe, full_probe = Pilot(self.root), Pilot(self.root)
+        brief = brief_probe.criterion("Precio Suelo", "ESP-CYL-04")
+        full = full_probe.criterion("Precio Suelo", "ESP-CYL-04", detail=True)
+        full_bytes = len(encode(full).encode("utf-8"))
+        results.append(
+            {
+                "tarea": "justificar_con_ampliacion",
+                "antes": {
+                    "bytes_leidos": full_probe.bytes_read,
+                    "bytes_respuestas": full_bytes,
+                    "consultas": 1,
+                },
+                "despues": {
+                    "bytes_leidos": brief_probe.bytes_read + full_probe.bytes_read,
+                    "bytes_respuestas": len(encode(brief).encode("utf-8")) + full_bytes,
+                    "consultas": 2,
+                },
+                "valores_y_estado_conservados": brief["parcelas"][0]["valoracion"]
+                == full["parcelas"][0]["valoracion"],
+            }
         )
         return {
             "unidad": "bytes de archivo leídos y bytes UTF-8 de la respuesta; no tokens",
             "metodo": "SPEC-003; cada tarea parte sin archivos cargados",
+            "codigo_sha256": hashlib.sha256(
+                (self.root / "scripts/consultar_json.py").read_bytes()
+            ).hexdigest(),
             "cierre_bytes": closure,
             "cierre_archivos": len(names),
             "fuentes_sha256": fingerprints,
             "tareas": results,
-            "decision": decision,
+            "uso_agentes": {
+                "tokens_totales": None,
+                "contexto_total": None,
+                "llamadas_modelo": None,
+                "ampliaciones_y_correcciones_agente": None,
+                "motivo": "Este ensayo ejecuta consultas deterministas, no agentes. "
+                "No dispone de telemetría de modelos, caché, razonamiento ni subagentes.",
+            },
+            "decision": "Compare el total de respuestas y consultas por tarea. "
+            "Si se necesita justificar, pida --detalle directamente. "
+            "Los bytes no permiten afirmar ahorro de tokens de una sesión.",
         }
 
 
@@ -479,7 +674,9 @@ def main():
     parser.add_argument("--catalogo")
     commands = parser.add_subparsers(dest="command", required=True)
     for name in ("descubrir", "seleccion", "inventario"):
-        commands.add_parser(name)
+        command = commands.add_parser(name)
+        if name != "descubrir":
+            command.add_argument("--detalle", action="store_true")
     evaluation = commands.add_parser("evaluar")
     evaluation.add_argument(
         "--guardar",
@@ -489,23 +686,34 @@ def main():
     criterion = commands.add_parser("criterio")
     criterion.add_argument("nombre")
     criterion.add_argument("--inmueble")
+    criterion.add_argument("--detalle", action="store_true")
     read = commands.add_parser("leer")
     read.add_argument("archivo")
-    read.add_argument("--pointer", default="")
+    read.add_argument("--pointer", required=True)
+    freshness = commands.add_parser("vigencia")
+    freshness.add_argument("archivo")
+    freshness.add_argument("--detalle", action="store_true")
     args = parser.parse_args()
     try:
         pilot = Pilot(cache=args.catalogo)
         if args.command == "criterio":
-            response = pilot.criterion(args.nombre, args.inmueble)
+            response = pilot.criterion(args.nombre, args.inmueble, detail=args.detalle)
+        elif args.command in {"seleccion", "inventario"}:
+            method = "selection" if args.command == "seleccion" else "inventory"
+            response = getattr(pilot, method)(detail=args.detalle)
+        elif args.command == "vigencia":
+            response = pilot.freshness(args.archivo, detail=args.detalle)
         elif args.command == "leer":
+            if not args.pointer:
+                raise ValueError(
+                    "Indique un puntero no vacío; no se vuelca el archivo padre"
+                )
             if args.archivo not in pilot.source_names():
                 raise ValueError("Archivo no disponible en el catálogo del piloto")
             response = pilot.fragment(args.archivo, args.pointer)
         else:
             method = {
                 "descubrir": "discover",
-                "seleccion": "selection",
-                "inventario": "inventory",
                 "evaluar": "evaluate",
             }[args.command]
             response = getattr(pilot, method)()
@@ -522,6 +730,8 @@ def main():
         print(encode({"error": str(error)}))
         return 2
     print(encode(response))
+    if args.command == "vigencia" and response["estado"] != "coinciden":
+        return 1
     return 0
 
 

@@ -58,7 +58,7 @@ evaluación económica siguen abiertos conforme al
 | [`scripts/`](scripts/) | Cálculos auxiliares, auditoría de docstrings y lanzadores de uv. |
 | [`tests/`](tests/) | Pruebas de comportamiento y de reproducción de los cálculos. |
 | [`results/emplazamiento/`](results/emplazamiento/) | Resultados, planos y evidencia computacional conservada. |
-| [`results/consulta-json/`](results/consulta-json/evaluacion.json) | Bytes leídos por la consulta selectiva. |
+| [`results/consulta-json/`](results/consulta-json/evaluacion.json) | Comparación de consultas breves, completas y con ampliación; bytes y llamadas de consulta. |
 | [`specs/`](specs/ESPECIFICACION.md) | Contratos de cálculos y consulta selectiva. |
 | [`docs/`](docs/) | Alcance, criterios metodológicos y decisiones técnicas. |
 

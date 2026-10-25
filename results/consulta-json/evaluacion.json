@@ -1,30 +1,34 @@
 {
   "unidad": "bytes de archivo leídos y bytes UTF-8 de la respuesta; no tokens",
   "metodo": "SPEC-003; cada tarea parte sin archivos cargados",
-  "cierre_bytes": 532633,
-  "cierre_archivos": 15,
+  "codigo_sha256": "9b4c0e973c95bd85822794ba8f31e157e8f6835350d5443812ec6001c7f06f00",
+  "cierre_bytes": 668439,
+  "cierre_archivos": 18,
   "fuentes_sha256": {
-    "data/emplazamiento/preseleccion.json": "1646a40991dd26c7748bdbcc794b681805d1e61e8c4279df8a853d794496e1e3",
-    "data/emplazamiento/comparacion-criterios.json": "f17113b26a9ec049beb8fb3e6b761cbc636fe2c0538fc4b25edc080b90ac95ef",
-    "data/emplazamiento/criterios-usuario.json": "4ac3f17eabb8873ec42ac1241d39f66a9dbf59d7cf1ace80545cca9b2eb4a96c",
-    "data/emplazamiento/seleccion.json": "138f66ef7a232311a60ebe91862c6b5263366d0b41c424445d1ada26ef384c7a",
+    "data/emplazamiento/preseleccion.json": "c1bc240f16475b8eeb231c087a3e0f7577e90e64264a70b36871ef5ac1548f04",
+    "data/emplazamiento/comparacion-criterios.json": "d6c9502077d98b7beaa15ed4b35b3e07977ecf91850bdb341c242e25fff52a07",
+    "data/emplazamiento/criterios-usuario.json": "00ba856621501431ddd64ccdbab3d837c99a5e5c680364429355dfda04c8aa52",
+    "data/emplazamiento/seleccion.json": "01f25d1f4caf761cf0ee1d657fea1ae4777c9c93631b95c703c0d53f9d96e70f",
     "data/emplazamiento/configuraciones-magaz.json": "025845095e081121f0299814d6d3528e1584f8b010472a88c2908ec8756cdc08",
-    "data/emplazamiento/identificacion-inmuebles.json": "4d6b4e87b2c8ca2a0c7773ca3b6355744a35486d84b589baaea3de4123acfdce",
-    "data/emplazamiento/precios-suelo.json": "a16580034ada329af7c12fc9f4f632f506c05d5d3b53a29a0c6dc306f6e32cc0",
-    "data/emplazamiento/infraestructuras-inmuebles.json": "03db9af53ffaa0d632b037d8972b7d9e4c6d72d337f7fc42965291ebaa379705",
-    "data/emplazamiento/residuos-seguridad.json": "92601dea5cc05e663c609d50391307a61a5dfe774ed1536e25ca446bdfceca59",
-    "results/emplazamiento/indicadores-emplazamiento.json": "92cf7ce54f44543c70e12d1325bc1db5302f9f38b2d6a9e32ef15b7a02615161",
+    "data/emplazamiento/identificacion-inmuebles.json": "69e48fbf4453a04bb24c40cf2bc46246bbf51d78c9bd0ad60944b46b5756c6cb",
+    "data/emplazamiento/precios-suelo.json": "cd18824dc49beb8f4ce7cc1648cbcd6a3976682f0d194a309f34a35ab06388cd",
+    "data/emplazamiento/infraestructuras-inmuebles.json": "0346f983a32c2359d0bebe4dade7de9d3ce45674f336afe0a6e6d4c54c4d4ec4",
+    "results/emplazamiento/indicadores-reunion.json": "5ee39c7d9cba436c118f815b57aebbcfafee1ee061e9861ec59572c53c45bf83",
+    "results/emplazamiento/indicadores-emplazamiento.json": "e556524fdc43fb95d268c4506ed22cbab65f24b80910e5efaf7371e52bcedcbe",
     "data/emplazamiento/ecosistema-industrial.json": "b135a6f388d28f9b847193c13257caeb55df38978cd5b1e97c4e700dea0d80ce",
     "data/emplazamiento/empleo-formacion-ayudas.json": "1885108aa17aeb26ce2e7302207f0ad5742c67cc33e301fc25b2012ccba91095",
     "data/emplazamiento/carga-impositiva-municipios.json": "bee4b247454dbe34bbe7973d8dd4b81f61a934904ea9d1fac3e0ad3a218b2837",
-    "data/emplazamiento/coste-agua.json": "cf159163f98a2b716b5f5d57291ccb6bc4b306fd358c3dd5aea925cf96bac327",
-    "data/emplazamiento/coste-laboral.json": "41f7a23f1b7a48c7ab6a2d711e28d0f3d34b0948c45574031c5a9aff509f16f4"
+    "data/emplazamiento/coste-agua.json": "f49f988f29e90191a61459abde2b443423f4f1679ab30528bd833a5cf838e1a7",
+    "data/emplazamiento/coste-laboral.json": "6d2a28ec3c1435729b530f8b2ebccce1750e349ddce0bb3e6c73c9f694caddd4",
+    "data/emplazamiento/residuos-seguridad.json": "c38338e09293fe9d07f3d7dd8ba1bd5520f4c5dfbdc477ac273459100d1d7e3d",
+    "data/emplazamiento/fuentes/valcorba-criterios-pendientes.json": "b208361829b6eae3e7a739bacf84a049a0c810b3baccf018e140b97a88a7afaf",
+    "data/emplazamiento/fuentes/valcorba-soria/ruta-pico-frentes-osrm.json": "ae93090629ad070fdb03f27aa20c7d0f2c7b7ff1ac6773799d0e580f9796a033"
   },
   "tareas": [
     {
       "tarea": "criterio_individual",
-      "bytes_leidos": 228009,
-      "bytes_respuesta": 8266,
+      "bytes_leidos": 298370,
+      "bytes_respuesta": 4711,
       "archivos_leidos": [
         "data/emplazamiento/comparacion-criterios.json",
         "data/emplazamiento/configuraciones-magaz.json",
@@ -33,12 +37,23 @@
         "data/emplazamiento/preseleccion.json",
         "data/emplazamiento/seleccion.json"
       ],
-      "archivos_sin_selector": []
+      "archivos_sin_selector": [],
+      "antes": {
+        "bytes_leidos": 298370,
+        "bytes_respuestas": 11045,
+        "consultas": 1
+      },
+      "despues": {
+        "bytes_leidos": 298370,
+        "bytes_respuestas": 4711,
+        "consultas": 1
+      },
+      "valores_y_estado_conservados": true
     },
     {
-      "tarea": "criterio_con_ampliacion",
-      "bytes_leidos": 314493,
-      "bytes_respuesta": 8236,
+      "tarea": "criterio_con_referencia_sin_selector",
+      "bytes_leidos": 354000,
+      "bytes_respuesta": 5473,
       "archivos_leidos": [
         "data/emplazamiento/comparacion-criterios.json",
         "data/emplazamiento/configuraciones-magaz.json",
@@ -49,33 +64,88 @@
       ],
       "archivos_sin_selector": [
         "data/emplazamiento/ecosistema-industrial.json"
-      ]
+      ],
+      "antes": {
+        "bytes_leidos": 354000,
+        "bytes_respuestas": 9960,
+        "consultas": 1
+      },
+      "despues": {
+        "bytes_leidos": 354000,
+        "bytes_respuestas": 5473,
+        "consultas": 1
+      },
+      "valores_y_estado_conservados": true
     },
     {
       "tarea": "comparar_criterio",
-      "bytes_leidos": 233241,
-      "bytes_respuesta": 47941,
+      "bytes_leidos": 294276,
+      "bytes_respuesta": 19647,
       "archivos_leidos": [
         "data/emplazamiento/carga-impositiva-municipios.json",
         "data/emplazamiento/comparacion-criterios.json",
         "data/emplazamiento/configuraciones-magaz.json",
         "data/emplazamiento/criterios-usuario.json",
+        "data/emplazamiento/fuentes/valcorba-criterios-pendientes.json",
         "data/emplazamiento/preseleccion.json",
         "data/emplazamiento/seleccion.json"
       ],
-      "archivos_sin_selector": []
+      "archivos_sin_selector": [],
+      "antes": {
+        "bytes_leidos": 294276,
+        "bytes_respuestas": 46097,
+        "consultas": 1
+      },
+      "despues": {
+        "bytes_leidos": 294276,
+        "bytes_respuestas": 19647,
+        "consultas": 1
+      },
+      "valores_y_estado_conservados": true
     },
     {
       "tarea": "estado_eleccion",
-      "bytes_leidos": 181392,
-      "bytes_respuesta": 9464,
+      "bytes_leidos": 213532,
+      "bytes_respuesta": 2924,
       "archivos_leidos": [
         "data/emplazamiento/comparacion-criterios.json",
         "data/emplazamiento/preseleccion.json",
         "data/emplazamiento/seleccion.json"
       ],
-      "archivos_sin_selector": []
+      "archivos_sin_selector": [],
+      "antes": {
+        "bytes_leidos": 213532,
+        "bytes_respuestas": 21317,
+        "consultas": 1
+      },
+      "despues": {
+        "bytes_leidos": 213532,
+        "bytes_respuestas": 2924,
+        "consultas": 1
+      },
+      "valores_y_estado_conservados": true
+    },
+    {
+      "tarea": "justificar_con_ampliacion",
+      "antes": {
+        "bytes_leidos": 294197,
+        "bytes_respuestas": 52960,
+        "consultas": 1
+      },
+      "despues": {
+        "bytes_leidos": 588394,
+        "bytes_respuestas": 59132,
+        "consultas": 2
+      },
+      "valores_y_estado_conservados": true
     }
   ],
-  "decision": "Cada tarea lee menos bytes que el cierre completo y deja sin copiar las referencias sin selector. El piloto sigue limitado al emplazamiento."
+  "uso_agentes": {
+    "tokens_totales": null,
+    "contexto_total": null,
+    "llamadas_modelo": null,
+    "ampliaciones_y_correcciones_agente": null,
+    "motivo": "Este ensayo ejecuta consultas deterministas, no agentes. No dispone de telemetría de modelos, caché, razonamiento ni subagentes."
+  },
+  "decision": "Compare el total de respuestas y consultas por tarea. Si se necesita justificar, pida --detalle directamente. Los bytes no permiten afirmar ahorro de tokens de una sesión."
 }

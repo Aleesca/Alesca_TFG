@@ -1,90 +1,118 @@
 # SPEC-003 — Consulta selectiva de JSON
 
-## Contrato del piloto
+## Contrato del lector
 
-`scripts/consultar_json.py` consulta, sin modificar fuentes, los cuatro IDs
-de `preseleccion.json`, sus quince criterios en `comparacion-criterios.json`,
+`scripts/consultar_json.py` consulta sin modificar fuentes los cuatro IDs de
+`preseleccion.json`, sus quince criterios en `comparacion-criterios.json`,
 las rúbricas de `criterios-usuario.json` y `seleccion.json`. No calcula notas.
-Conserva `null`, intervalos, estados y texto literalmente como valores JSON.
+Conserva literalmente los valores que devuelve, incluidos `null` e intervalos.
 
-La consulta `criterio` exige nombre exacto y admite un finalista o los cuatro.
-Devuelve valoración, fundamento disponible, rúbrica, pendientes del criterio y
-de la parcela, y estado de elección. La aptitud de los finalistas se consulta
-con `seleccion`, una vez, que devuelve estado y aptitud. En la ficha de Magaz
-incluye además el array `configuraciones`, que distingue base auxiliar,
-principal y variante. Es un campo de la consulta, no un contrato de encaje.
+`criterio` exige el nombre exacto y admite un finalista o los cuatro. Su vista
+habitual devuelve la valoración completa, los pendientes comunes y de parcela,
+los escalares del fundamento y de la medida, y referencias a la rúbrica,
+configuraciones y evidencias. Conserva los escalares de selección, incluidas
+sus condiciones y límites. Las colecciones de evidencia quedan en sus fuentes.
+`seleccion` muestra esos escalares y el estado de aptitud de cada finalista;
+los requisitos completos deben revisarse antes de declarar admisibilidad.
 
-Cada fragmento incluye archivo, SHA-256 y ubicación JSON Pointer, sin repetir
-los escalares de sus ancestros. Las evidencias se recuperan a un nivel; no se
-siguen enlaces externos ni se atribuyen a la parcela documentos citados solo
-a escala territorial. El registro de fundamento se conserva completo. Se puede
-ampliar con `leer ARCHIVO --pointer /ruta` dentro de los archivos del catálogo.
+Una referencia lleva archivo, SHA-256 y JSON Pointer. `dato` es un subárbol
+intacto; `campos` es una proyección de sus escalares e intervalos numéricos,
+no el subárbol completo. No se recorta texto. Las vistas breves se rechazan
+si su JSON compacto supera 24.576 bytes UTF-8, sin contar el salto final.
+El límite permite comparar los cuatro finalistas actuales conservando sus
+condiciones; no es una estimación de tokens. Se puede concretar la consulta
+o pedir `--detalle` para ampliar.
 
-Los selectores admitidos son claves separadas por puntos y filtros literales
-`[campo=texto]`, sin equivalencias entre `id`, `espacio_id` e `inmueble_id`.
-Solo las composiciones presentes en el piloto (formación ` y ` empleo y las
-tres claves fiscales separadas por ` / `) se descomponen explícitamente.
-No se ejecuta texto. Cada parte debe resolver exactamente un valor. Una parte
-ausente, varias coincidencias o sintaxis no soportada se informa sin escoger
-una coincidencia. Referencias sin selector conservan archivo y estado
-`sin_selector` y no abren el archivo; la ampliación queda en `leer`. Los
-campos `archivo_entidad` y `archivo_rutas` se registran por separado; no se
-inventa un selector de entidad.
+`criterio --detalle` conserva el fundamento completo, la rúbrica, las
+configuraciones de Magaz y las evidencias a un nivel. `seleccion --detalle`
+devuelve la selección y las aptitudes completas. Para justificar una nota con
+toda su evidencia, conviene pedir detalle directamente. `leer ARCHIVO
+--pointer /ruta` recupera un subárbol exacto del catálogo: exige un puntero
+no vacío y nunca vuelca el documento padre por omisión.
 
-Cada comando abre solo los archivos que resuelve. `inventario` abre las
-referencias que tienen selector. El catálogo con estructura e identidades se
-construye únicamente con `--catalogo`: se compara por SHA-256 y versión, y se
-regenera al cambiar. Un archivo ausente o inválido se registra; una fuente
-base inválida impide consultar. Se rechazan claves JSON duplicadas y rutas
-que salgan de la raíz. No se usa SQLite: este volumen no requiere consultas
-SQL ni un servicio permanente.
+`inventario` muestra recuentos por estado y todas las referencias no resueltas,
+incluidas las que carecen de selector. `inventario --detalle` enumera cada
+relación y sus fragmentos completos. El catálogo persistido es optativo y se
+regenera solo con `--catalogo`, mediante comparación de versión y huellas.
 
-## Aceptación y evaluación
+Los selectores son claves separadas por puntos y filtros literales
+`[campo=texto]`. No se equiparan `id`, `espacio_id` e `inmueble_id`. Solo se
+descomponen los dos compuestos presentes: formación ` y ` empleo y las tres
+claves fiscales con ` / `. Cada parte debe resolver un único valor. Se informa
+ausencia, multiplicidad o sintaxis no soportada sin escoger coincidencias.
+Una referencia sin selector no abre su archivo. `archivo_entidad` y
+`archivo_rutas` se conservan por separado. No se siguen enlaces externos ni
+se atribuye a una parcela un dato citado solo a escala territorial.
 
-- Los 60 pares finalista/criterio devuelven la nota exacta y su ubicación;
-  la ausencia de fundamento se indica, nunca se completa.
-- Las pruebas cubren referencias rotas, filtros múltiples, compuestos, claves
-  duplicadas, `null`, escape de punteros, límites de ruta y cambio de fuente.
-- `inventario` enumera cada relación con origen y resultado de resolución.
-- `evaluar` compara cuatro tareas (dos criterios individuales, uno con
-  referencia sin selector, comparación de cuatro y estado de elección).
-  Cada tarea parte sin archivos cargados. Mide los bytes leídos del disco y
-  los bytes UTF-8 de la respuesta compacta, y los confronta con el tamaño
-  del cierre completo (bases más archivos citados). No copia en la respuesta
-  los archivos sin selector. No llama bytes «tokens» ni estima dinero. El
-  resultado es reproducible, no una bitácora.
-- La continuidad sigue limitada al emplazamiento. Extender a otros dominios
-  requiere ampliar contrato y pruebas.
+Se rechazan claves duplicadas y rutas que salgan de la raíz, también mediante
+enlaces simbólicos. Una fuente base inválida impide consultar; una evidencia
+inaccesible se informa. El script lee los JSON en proceso: esos bytes de disco
+no entran por ello en la conversación. Se mantiene JSON, sin servicio de base
+de datos ni nuevo sistema de recuperación.
+
+## Correspondencia de resultados con sus dependencias
+
+`vigencia ARCHIVO` compara las `huellas_sha256` declaradas por un objeto JSON
+con los archivos actuales y sigue las dependencias JSON que también declaran
+huellas. No cambia los resultados ni sus huellas históricas. La salida breve
+identifica rutas y estados; `--detalle` añade las huellas registrada y actual.
+
+`coinciden` significa únicamente que coinciden las huellas declaradas. Una
+diferencia directa o transitiva, un ciclo o una dependencia inaccesible exige
+revisión. Sin huellas se devuelve `sin_huellas`. No se acredita corrección
+numérica, vigencia normativa ni cobertura de dependencias omitidas. Revisar
+las consecuencias y ejecutar el cálculo afectado corresponde al trabajo de
+ingeniería; una huella no se sustituye para hacer pasar la comprobación.
+
+El comando termina con código 0 si coinciden, 1 si requieren revisión o faltan
+huellas, y 2 ante error de consulta. Las vistas breves mantienen el mismo
+límite de tamaño; el detalle se solicita expresamente.
+
+## Comprobación y comparación
+
+Las pruebas contrastan los 60 pares criterio/finalista y sus ubicaciones,
+los pendientes, condiciones, intervalos y `null`, así como la recuperación
+del contenido omitido. Cubren fallos de referencias y punteros, claves
+duplicadas, rutas, cambios de fuente y discrepancias transitivas de huellas.
+Un resumen fiel a su traza no sustituye esta última comprobación.
+
+`evaluar` compara con las mismas fuentes cuatro tareas de consulta entre la
+interfaz completa conservada (`antes`) y la breve (`despues`). Añade una
+justificación que comienza breve y luego pide detalle: suma ambas respuestas
+y ambas lecturas, con una instancia nueva por consulta. Esto permite detectar
+cuándo una ampliación cuesta más que pedir detalle desde el principio.
+
+La comparación registra bytes de disco, suma de bytes de respuestas, número
+de consultas, coincidencia de valoraciones y estado, y huellas de fuentes y
+código. Es un ensayo de recuperación determinista; no una sesión de agentes
+ni una validación de la interpretación de las fuentes. Los tokens, el contexto
+total de modelos y subagentes, las llamadas y las correcciones de agentes
+quedan `null` porque el ensayo no tiene esa telemetría. No estima dinero ni
+afirma un ahorro de tokens. Esa comparación requiere métricas reales de todas
+las llamadas de las sesiones contrastadas, con calidad equivalente.
 
 ## Uso
 
-Desde la raíz, con `.\scripts\uv.ps1 run --locked python` en Windows o
-`bash scripts/uv.sh run --locked python` en Unix:
+Desde la raíz, anteponer `.\scripts\uv.ps1 run --locked python` en Windows
+o `bash scripts/uv.sh run --locked python` en Unix:
 
 ```text
 scripts/consultar_json.py descubrir
 scripts/consultar_json.py criterio "Precio Suelo" --inmueble ESP-CYL-01
-scripts/consultar_json.py criterio "Carga impositiva"
+scripts/consultar_json.py criterio "Carga impositiva" --detalle
 scripts/consultar_json.py seleccion
 scripts/consultar_json.py inventario
 scripts/consultar_json.py leer data/emplazamiento/precios-suelo.json --pointer /inmuebles/0
-scripts/consultar_json.py evaluar
+scripts/consultar_json.py vigencia results/emplazamiento/balance-criterios.json
 scripts/consultar_json.py evaluar --guardar
 ```
 
-`--catalogo` es una opción global anterior al subcomando; su ruta debe estar
-dentro de `.cache/consulta-json/` para evitar sobrescribir fuentes.
-`evaluar --guardar` regenera [la evaluación](../results/consulta-json/evaluacion.json)
-con los bytes leídos, el tamaño del cierre y el SHA-256 de sus archivos. Una
-tarea es más barata que abrir el cierre completo cuando sus bytes leídos son
-menores. No mide tiempo humano, latencia ni llamadas reales de un agente.
-
-## Fundamento técnico
+`--catalogo` precede al subcomando y solo escribe en `.cache/consulta-json/`.
+`evaluar --guardar` regenera [la comparación](../results/consulta-json/evaluacion.json).
+Es una salida reproducible, no una bitácora. El lector sigue limitado al
+emplazamiento; otros dominios no se incorporan automáticamente.
 
 Las ubicaciones siguen [RFC 6901](https://www.rfc-editor.org/rfc/rfc6901.html).
-Las huellas usan [hashlib](https://docs.python.org/3/library/hashlib.html)
-sobre bytes originales: detectan cambios, no prueban vigencia o corrección.
-El lector usa [json](https://docs.python.org/3/library/json.html) y rechaza
-duplicados conforme a las limitaciones de interoperabilidad de
-[RFC 8259](https://www.rfc-editor.org/rfc/rfc8259.html). La gramática de los
-selectores es una decisión de este piloto.
+Se usan [hashlib](https://docs.python.org/3/library/hashlib.html) para huellas y
+[json](https://docs.python.org/3/library/json.html), rechazando duplicados ante
+las limitaciones de interoperabilidad de [RFC 8259](https://www.rfc-editor.org/rfc/rfc8259.html).
