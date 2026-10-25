@@ -224,10 +224,11 @@ def calculate(config):
     envelope_source = json.loads(
         (ROOT / config["fuente_envolvente"]).read_text(encoding="utf-8")
     )
-    blocks = envelope_source["bloques_funcionales_A"]
+    programme = envelope_source.get("programa_antecedente_distribuido", envelope_source)
+    blocks = programme["bloques_funcionales_A"]
     expected_a = [
-        sum(b["superficie_minima_m2"] for b in blocks),
-        sum(b["superficie_estandar_m2"] for b in blocks),
+        round(sum(b["superficie_minima_m2"] for b in blocks), 2),
+        round(sum(b["superficie_estandar_m2"] for b in blocks), 2),
     ]
     if config["funciones_adicionales_m2"] != expected_a:
         raise ValueError("Intervalo A desfasado respecto de su fuente")
@@ -376,6 +377,24 @@ def calculate(config):
             "ocupacion_ficha_base_catastral": declared * config["ocupacion"],
         },
         "cota_nave_rectangular": bound,
+        "contraste_programa_actual": {
+            "fuente_programa": config["fuente_envolvente"],
+            "base": "programa_antecedente_distribuido"
+            if programme is not envelope_source
+            else "programa_vigente",
+            "programa_vigente_representado": programme is envelope_source,
+            "reservas_adicionales_m2": expected_a,
+            "escenario_cubierto_inicial_m2": [storage.area + a for a in expected_a],
+            "escenario_compacto_cubierto_por_area": building.area + TOL
+            >= storage.area + expected_a[0],
+            "escenario_holgado_cubierto_por_area": building.area + TOL
+            >= storage.area + expected_a[1],
+            "margen_frente_escenario_holgado_m2": building.area
+            - storage.area
+            - expected_a[1],
+            "distribucion_funcional_validada": False,
+            "limite": "Auxiliar de tres lotes; el encaje de un almacén y una suma de áreas no demuestra distribución productiva. No sustituye la configuración activa de cinco lotes ni puede completar el programa inicial con reserva futura.",
+        },
         "plazas_estudio": len(bays),
         "piezas_libres_sin_asignar": len(components(free)),
         "verificaciones": {
@@ -409,14 +428,16 @@ def plot(result, shapes, parcels, fronts, bays, docks):
     ink = "#202020"
     muted = "#555555"
     hairline = "#707070"
-    plt.rcParams.update({
-        "font.family": ["Times New Roman", "Liberation Serif", "DejaVu Serif"],
-        "font.size": 9,
-        "text.color": ink,
-        "axes.labelcolor": ink,
-        "pdf.fonttype": 42,
-        "ps.fonttype": 42,
-    })
+    plt.rcParams.update(
+        {
+            "font.family": ["Times New Roman", "Liberation Serif", "DejaVu Serif"],
+            "font.size": 9,
+            "text.color": ink,
+            "axes.labelcolor": ink,
+            "pdf.fonttype": 42,
+            "ps.fonttype": 42,
+        }
+    )
     fig = plt.figure(figsize=(420 / 25.4, 297 / 25.4), facecolor="white")
     fig.text(
         0.055,
@@ -504,7 +525,14 @@ def plot(result, shapes, parcels, fronts, bays, docks):
         weight="bold",
         size=11,
     )
-    ax.text(112, 28, "Producción y servicios:\ndistribución pendiente", ha="center", va="center", size=9)
+    ax.text(
+        112,
+        28,
+        "Producción y servicios:\ndistribución pendiente",
+        ha="center",
+        va="center",
+        size=9,
+    )
     ax.text(81, 78, "Reserva*", ha="center", size=8)
     ax.text(24, 114, "32 plazas*", ha="center", size=8)
     ax.annotate(
@@ -615,7 +643,12 @@ def plot(result, shapes, parcels, fronts, bays, docks):
         ("SUPERFICIES SIN SOLAPES", True),
         (f"Nave escalonada: {b['nave']:,.0f} m²".replace(",", " "), False),
         (f"Almacén: {b['almacen']:,.2f} m²".replace(",", " "), False),
-        (f"Producción y servicios: {b['adicional_cubierto']:,.2f} m²".replace(",", " "), False),
+        (
+            f"Producción y servicios: {b['adicional_cubierto']:,.2f} m²".replace(
+                ",", " "
+            ),
+            False,
+        ),
         (
             f"Reserva camiones: {b['camiones_sin_duplicar']:,.0f} m²".replace(",", " "),
             False,
@@ -632,7 +665,7 @@ def plot(result, shapes, parcels, fronts, bays, docks):
         ("Sin retranqueo en divisorias interiores.", False),
         ("Calzada 4,5 m / curvas R ext. 14,5 m*.", False),
         ("Antiguos linderos: línea discontinua.", False),
-        ("Agrupación A.2: candidatura en revisión.", False),
+        ("Auxiliar de tres lotes; no finalista.", False),
         ("Holgura norte de estudio: 0,69 m.", False),
         ("", False),
         ("* PENDIENTE DE CONTRASTE", True),
@@ -653,14 +686,25 @@ def plot(result, shapes, parcels, fronts, bays, docks):
         )
     legend = fig.add_axes([0.055, 0.177, 0.62, 0.034])
     legend.set_axis_off()
-    legend.add_patch(Rectangle((0, 0), 1, 1, facecolor="#f7f7f7", edgecolor="#b6b6b6", linewidth=0.7))
+    legend.add_patch(
+        Rectangle((0, 0), 1, 1, facecolor="#f7f7f7", edgecolor="#b6b6b6", linewidth=0.7)
+    )
     for x, label, fill in (
         (0.025, "Almacén", "#dce8df"),
         (0.195, "Producción y servicios", "#e2eaf0"),
         (0.475, "Reserva logística", "#f1e6d3"),
         (0.690, "Personal", "#ededed"),
     ):
-        legend.add_patch(Rectangle((x, 0.31), 0.025, 0.38, facecolor=fill, edgecolor=hairline, linewidth=0.6))
+        legend.add_patch(
+            Rectangle(
+                (x, 0.31),
+                0.025,
+                0.38,
+                facecolor=fill,
+                edgecolor=hairline,
+                linewidth=0.6,
+            )
+        )
         legend.text(x + 0.034, 0.5, label, va="center", size=10.5, color=ink)
     legend.plot([0.835, 0.86], [0.5, 0.5], color="#a46d60", lw=1, linestyle=(0, (5, 3)))
     legend.text(0.87, 0.5, "Retranqueos", va="center", size=10.5, color=ink)
@@ -669,7 +713,21 @@ def plot(result, shapes, parcels, fronts, bays, docks):
     fig.text(
         0.055,
         0.12,
-        "Con retranqueos 10/5 m: cota rectangular 6.799,95 m² frente al escenario compacto de 7.451,06 m². Variante escalonada conceptual, sin selección cerrada.",
+        "Auxiliar de tres lotes: nave "
+        + f"{b['nave']:,.2f}".replace(",", "_").replace(".", ",").replace("_", ".")
+        + " m² frente al extremo holgado revisado de "
+        + f"{result['contraste_programa_actual']['escenario_cubierto_inicial_m2'][1]:,.2f}".replace(
+            ",", "_"
+        )
+        .replace(".", ",")
+        .replace("_", ".")
+        + " m²; margen "
+        + f"{result['contraste_programa_actual']['margen_frente_escenario_holgado_m2']:,.2f}".replace(
+            ",", "_"
+        )
+        .replace(".", ",")
+        .replace("_", ".")
+        + " m². Distribución funcional sin validar.",
         size=9,
         color=ink,
     )
@@ -698,7 +756,9 @@ def plot(result, shapes, parcels, fronts, bays, docks):
     for ext in ("svg", "pdf", "png"):
         fig.savefig(OUTPUT / f"encaje-magaz.{ext}", dpi=160)
     svg = OUTPUT / "encaje-magaz.svg"
-    svg.write_text("\n".join(line.rstrip() for line in svg.read_text().splitlines()) + "\n")
+    svg.write_text(
+        "\n".join(line.rstrip() for line in svg.read_text().splitlines()) + "\n"
+    )
     plt.close(fig)
 
 

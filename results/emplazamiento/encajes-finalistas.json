@@ -1,10 +1,13 @@
 {
-  "alcance": "Cuatro encajes conceptuales bajo el escenario inicial holgado; LI-1.7 condicionado a autonomía/adquisición sin acreditar. Incertidumbre inicial separada de crecimiento; sin acreditar capacidad, permisos ni barridos.",
+  "alcance": "Cuatro encajes con programa revisado y crecimiento separado. Valcorba sustituye A Reigosa por decision autoral; no acredita propiedad plena actual, capacidad, permisos ni barridos.",
+  "programa_vigente_distribuido": false,
+  "estado": "esquemas_del_programa_antecedente; no acreditan encaje ni ampliacion del programa vigente",
+  "escenario_produccion": "V300000",
   "escenario_cubierto_inicial_m2": [
     7451.06,
-    9101.060000000001
+    9679.119999999999
   ],
-  "incertidumbre_inicial_compacto_a_holgado_m2": 1650.000000000001,
+  "incertidumbre_inicial_compacto_a_holgado_m2": 2228.0599999999986,
   "vehiculos_longitud_m": [
     16.5,
     25.25,
@@ -26,30 +29,169 @@
       "tipo": "Agrupación de estudio: M2-08 a M2-12",
       "superficie_documental_m2": 27662,
       "superficie_geometrica_m2": 27663.16875004417,
-      "nave_m2": 9350.0,
+      "nave_m2": 11920.0,
+      "programa_vigente_distribuido": false,
+      "base_comprobaciones_geometricas": "programa_antecedente_distribuido; stocks y operación vigentes pendientes de redistribuir",
+      "ampliacion_remanente_programa_vigente_m2": null,
       "almacen_m2": 4811.06,
-      "reserva_cubierta_adicional_m2": 4538.9400000000005,
+      "reserva_cubierta_adicional_m2": 7108.940000000001,
       "escenario_cubierto_inicial_m2": [
         7451.06,
-        9101.060000000001
+        9692.98
       ],
-      "incertidumbre_inicial_compacto_a_holgado_m2": 1650.000000000001,
-      "holgura_dibujo_sobre_escenario_holgado_m2": 248.9399999999987,
+      "incertidumbre_inicial_compacto_a_holgado_m2": 2241.919999999999,
+      "holgura_dibujo_sobre_escenario_holgado_m2": 2227.0200000000004,
+      "distribucion_interior": {
+        "estado": "reservas_acotadas_con_conexiones_geometricas_sin_dotacion_validada",
+        "rectangulos": [
+          {
+            "id": "ALMACEN",
+            "tipo": "almacen",
+            "caja_m": [
+              -74,
+              12,
+              8.1,
+              70.6
+            ]
+          },
+          {
+            "id": "PROD-CIG",
+            "tipo": "funcion",
+            "caja_m": [
+              12.3,
+              12,
+              56.3,
+              37
+            ]
+          },
+          {
+            "id": "PROD-CUL",
+            "tipo": "funcion",
+            "caja_m": [
+              12.3,
+              37,
+              36.3,
+              67
+            ]
+          },
+          {
+            "id": "SUP-01-07",
+            "tipo": "funcion",
+            "caja_m": [
+              36.3,
+              45.6,
+              74.3,
+              70.6
+            ]
+          },
+          {
+            "id": "SUP-03",
+            "tipo": "funcion",
+            "caja_m": [
+              -74,
+              74.8,
+              -62,
+              89.8
+            ]
+          },
+          {
+            "id": "SUP-04",
+            "tipo": "funcion",
+            "caja_m": [
+              -62,
+              74.8,
+              -42,
+              87.8
+            ]
+          },
+          {
+            "id": "SUP-05-06",
+            "tipo": "funcion",
+            "caja_m": [
+              -42,
+              74.8,
+              -12,
+              88.8
+            ]
+          },
+          {
+            "id": "SUP-08",
+            "tipo": "funcion",
+            "caja_m": [
+              -12,
+              74.8,
+              8,
+              88.8
+            ]
+          },
+          {
+            "id": "SUP-02-WIP",
+            "tipo": "wip",
+            "caja_m": [
+              8,
+              74.8,
+              18,
+              84.8
+            ]
+          },
+          {
+            "id": "CIRC-FRONTAL",
+            "tipo": "circulacion",
+            "caja_m": [
+              -74,
+              70.6,
+              75,
+              74.8
+            ]
+          },
+          {
+            "id": "CIRC-LATERAL",
+            "tipo": "circulacion",
+            "caja_m": [
+              8.1,
+              12,
+              12.3,
+              70.6
+            ]
+          }
+        ],
+        "circulacion_troncal_m2": 871.9200000000004,
+        "WIP_reserva_m2": 100.0,
+        "SUP_02_reserva_total_m2": 971.9200000000004,
+        "frentes_adyacentes_a_circulacion_m": {
+          "ALMACEN": 140.7,
+          "PROD-CIG": 25.0,
+          "PROD-CUL": 30.0,
+          "SUP-01-07": 38.0,
+          "SUP-03": 12.0,
+          "SUP-04": 20.0,
+          "SUP-05-06": 30.0,
+          "SUP-08": 20.0,
+          "SUP-02-WIP": 10.0
+        },
+        "contenido_sin_solape": true,
+        "recursos_y_capacidad_productiva_validados": false
+      },
       "mercancias_union_m2": 3871.475323394915,
       "patio_rectangular_m2": 3867.5,
       "fondo_libre_patio_m": 65.0,
       "fondo_patio_horizontal": true,
       "frente_patio_nave_m": 48.0,
       "personal_union_m2": 1576.0,
-      "libre_sin_asignar_actual_m2": 12865.693426649263,
-      "ampliacion_ilustrada_m2": 3930.0,
-      "ampliacion_sobre_parcela_documental_pct": 14.20721567493312,
-      "ampliacion_sobre_nave_inicial_pct": 42.032085561497325,
-      "nave_futura_ilustrada_m2": 13280.0,
+      "contraste_aparcamiento": {
+        "plazas_declaradas_de_estudio": 32,
+        "disposicion_acotada": false,
+        "cumplimiento_integral_acreditado": false,
+        "estado": "regla_aplicable_pendiente_de_contraste"
+      },
+      "libre_sin_asignar_actual_m2": 10295.693426649263,
+      "ampliacion_ilustrada_m2": 1400.0,
+      "ampliacion_sobre_parcela_documental_pct": 5.061094642469814,
+      "ampliacion_sobre_nave_inicial_pct": 11.74496644295302,
+      "nave_futura_ilustrada_m2": 13320.0,
       "piezas_crecimiento_m2": [
-        800.0,
-        400.0,
-        2730.0
+        1000.0,
+        400.0
       ],
       "ensayos_crecimiento": [
         {
@@ -58,7 +200,7 @@
         },
         {
           "umbral_superficial_m2": 2000,
-          "piezas_ilustradas_alcanzan_umbral": true
+          "piezas_ilustradas_alcanzan_umbral": false
         },
         {
           "umbral_superficial_m2": 4000,
@@ -96,7 +238,7 @@
         }
       ],
       "retranqueos_condicion": "Banda conservadora de 10 m en todo el contorno para el estudio; no identifica cada frente ni acredita agrupación.",
-      "nota": "Patio rectangular junto a la fachada oriental, con 65 m de fondo libre y acceso directo propuesto desde el frente; se libera la punta estrecha de camiones. Crecimiento trasero y lateral de 1200 m², sin optimización máxima. La quinta parcela añade una pieza occidental de 2730 m²; agrupación y adquisición pendientes.",
+      "nota": "Nave revisada de149×80m para distribuir reservas funcionales, con almacén común, producción lateral y auxiliares frontales conectados por corredores. Consume la pieza occidental antes denominada ampliación. Crecimiento separado de1000+400m²; no es máximo ni capacidad garantizada. Mantiene patio y paso exterior de personal. Agrupación y adquisición pendientes.",
       "acceso_referencia_m": [
         125,
         0
@@ -410,14 +552,14 @@
               ],
               [
                 75.0,
-                97.0
+                92.0
               ],
               [
-                -35.0,
-                97.0
+                -74.0,
+                92.0
               ],
               [
-                -35.0,
+                -74.0,
                 12.0
               ],
               [
@@ -432,23 +574,23 @@
           "coordinates": [
             [
               [
-                47.099999999999994,
+                8.099999999999994,
                 12.0
               ],
               [
-                47.099999999999994,
+                8.099999999999994,
                 70.6
               ],
               [
-                -35.0,
+                -74.0,
                 70.6
               ],
               [
-                -35.0,
+                -74.0,
                 12.0
               ],
               [
-                47.099999999999994,
+                8.099999999999994,
                 12.0
               ]
             ]
@@ -1659,29 +1801,9 @@
             [
               [
                 [
-                  -70.0,
-                  12.0
+                  75.0,
+                  60.0
                 ],
-                [
-                  -70.0,
-                  90.0
-                ],
-                [
-                  -35.0,
-                  90.0
-                ],
-                [
-                  -35.0,
-                  12.0
-                ],
-                [
-                  -70.0,
-                  12.0
-                ]
-              ]
-            ],
-            [
-              [
                 [
                   75.0,
                   80.0
@@ -1697,10 +1819,6 @@
                 [
                   75.0,
                   60.0
-                ],
-                [
-                  75.0,
-                  80.0
                 ]
               ]
             ],
@@ -1708,6 +1826,10 @@
               [
                 [
                   5.0,
+                  92.0
+                ],
+                [
+                  5.0,
                   117.0
                 ],
                 [
@@ -1716,16 +1838,309 @@
                 ],
                 [
                   45.0,
-                  97.0
+                  92.0
                 ],
                 [
                   5.0,
-                  97.0
-                ],
-                [
-                  5.0,
-                  117.0
+                  92.0
                 ]
+              ]
+            ]
+          ]
+        },
+        "interior:ALMACEN": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                8.1,
+                12.0
+              ],
+              [
+                8.1,
+                70.6
+              ],
+              [
+                -74.0,
+                70.6
+              ],
+              [
+                -74.0,
+                12.0
+              ],
+              [
+                8.1,
+                12.0
+              ]
+            ]
+          ]
+        },
+        "interior:PROD-CIG": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                56.3,
+                12.0
+              ],
+              [
+                56.3,
+                37.0
+              ],
+              [
+                12.3,
+                37.0
+              ],
+              [
+                12.3,
+                12.0
+              ],
+              [
+                56.3,
+                12.0
+              ]
+            ]
+          ]
+        },
+        "interior:PROD-CUL": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                36.3,
+                37.0
+              ],
+              [
+                36.3,
+                67.0
+              ],
+              [
+                12.3,
+                67.0
+              ],
+              [
+                12.3,
+                37.0
+              ],
+              [
+                36.3,
+                37.0
+              ]
+            ]
+          ]
+        },
+        "interior:SUP-01-07": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                74.3,
+                45.6
+              ],
+              [
+                74.3,
+                70.6
+              ],
+              [
+                36.3,
+                70.6
+              ],
+              [
+                36.3,
+                45.6
+              ],
+              [
+                74.3,
+                45.6
+              ]
+            ]
+          ]
+        },
+        "interior:SUP-03": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -62.0,
+                74.8
+              ],
+              [
+                -62.0,
+                89.8
+              ],
+              [
+                -74.0,
+                89.8
+              ],
+              [
+                -74.0,
+                74.8
+              ],
+              [
+                -62.0,
+                74.8
+              ]
+            ]
+          ]
+        },
+        "interior:SUP-04": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -42.0,
+                74.8
+              ],
+              [
+                -42.0,
+                87.8
+              ],
+              [
+                -62.0,
+                87.8
+              ],
+              [
+                -62.0,
+                74.8
+              ],
+              [
+                -42.0,
+                74.8
+              ]
+            ]
+          ]
+        },
+        "interior:SUP-05-06": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -12.0,
+                74.8
+              ],
+              [
+                -12.0,
+                88.8
+              ],
+              [
+                -42.0,
+                88.8
+              ],
+              [
+                -42.0,
+                74.8
+              ],
+              [
+                -12.0,
+                74.8
+              ]
+            ]
+          ]
+        },
+        "interior:SUP-08": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                8.0,
+                74.8
+              ],
+              [
+                8.0,
+                88.8
+              ],
+              [
+                -12.0,
+                88.8
+              ],
+              [
+                -12.0,
+                74.8
+              ],
+              [
+                8.0,
+                74.8
+              ]
+            ]
+          ]
+        },
+        "interior:SUP-02-WIP": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                18.0,
+                74.8
+              ],
+              [
+                18.0,
+                84.8
+              ],
+              [
+                8.0,
+                84.8
+              ],
+              [
+                8.0,
+                74.8
+              ],
+              [
+                18.0,
+                74.8
+              ]
+            ]
+          ]
+        },
+        "interior:CIRC-FRONTAL": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                75.0,
+                70.6
+              ],
+              [
+                75.0,
+                74.8
+              ],
+              [
+                -74.0,
+                74.8
+              ],
+              [
+                -74.0,
+                70.6
+              ],
+              [
+                75.0,
+                70.6
+              ]
+            ]
+          ]
+        },
+        "interior:CIRC-LATERAL": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                12.3,
+                12.0
+              ],
+              [
+                12.3,
+                70.6
+              ],
+              [
+                8.1,
+                70.6
+              ],
+              [
+                8.1,
+                12.0
+              ],
+              [
+                12.3,
+                12.0
               ]
             ]
           ]
@@ -1735,32 +2150,32 @@
           "coordinates": [
             [
               [
-                -35.0,
-                97.0
+                -74.0,
+                92.0
               ],
               [
                 75.0,
-                97.0
+                92.0
               ],
               [
                 75.0,
                 12.0
               ],
               [
-                47.099999999999994,
+                8.099999999999994,
                 12.0
               ],
               [
-                47.099999999999994,
+                8.099999999999994,
                 70.6
               ],
               [
-                -35.0,
+                -74.0,
                 70.6
               ],
               [
-                -35.0,
-                97.0
+                -74.0,
+                92.0
               ]
             ]
           ]
@@ -1774,28 +2189,191 @@
       "tipo": "Parcela individual",
       "superficie_documental_m2": 35200.36,
       "superficie_geometrica_m2": 35199.84,
-      "nave_m2": 9350.0,
+      "nave_m2": 10831.46,
+      "programa_vigente_distribuido": false,
+      "base_comprobaciones_geometricas": "programa_antecedente_distribuido; stocks y operación vigentes pendientes de redistribuir",
+      "ampliacion_remanente_programa_vigente_m2": null,
       "almacen_m2": 4811.06,
-      "reserva_cubierta_adicional_m2": 4538.9400000000005,
+      "reserva_cubierta_adicional_m2": 6020.400000000001,
       "escenario_cubierto_inicial_m2": [
         7451.06,
-        9101.060000000001
+        9679.12
       ],
-      "incertidumbre_inicial_compacto_a_holgado_m2": 1650.000000000001,
-      "holgura_dibujo_sobre_escenario_holgado_m2": 248.9399999999987,
-      "mercancias_union_m2": 4680.0,
-      "patio_rectangular_m2": 4400.0,
-      "fondo_libre_patio_m": 110.0,
+      "incertidumbre_inicial_compacto_a_holgado_m2": 2228.0600000000004,
+      "holgura_dibujo_sobre_escenario_holgado_m2": 1152.3399999999983,
+      "distribucion_interior": {
+        "estado": "reservas_acotadas_con_conexiones_geometricas_sin_dotacion_validada",
+        "rectangulos": [
+          {
+            "id": "ALMACEN",
+            "tipo": "almacen",
+            "caja_m": [
+              15,
+              27.5,
+              97.1,
+              86.1
+            ]
+          },
+          {
+            "id": "PROD-CUL",
+            "tipo": "funcion",
+            "caja_m": [
+              101.3,
+              27.5,
+              125.3,
+              57.5
+            ]
+          },
+          {
+            "id": "PROD-CIG",
+            "tipo": "funcion",
+            "caja_m": [
+              15,
+              91.7,
+              59,
+              116.7
+            ]
+          },
+          {
+            "id": "SUP-01-07",
+            "tipo": "funcion",
+            "caja_m": [
+              59,
+              91.7,
+              97,
+              116.7
+            ]
+          },
+          {
+            "id": "SUP-03",
+            "tipo": "funcion",
+            "caja_m": [
+              115.3,
+              69.5,
+              125.3,
+              87.5
+            ]
+          },
+          {
+            "id": "SUP-04",
+            "tipo": "funcion",
+            "caja_m": [
+              101.3,
+              91.7,
+              114.3,
+              111.7
+            ]
+          },
+          {
+            "id": "SUP-05-06",
+            "tipo": "funcion",
+            "caja_m": [
+              101.3,
+              57.5,
+              115.3,
+              87.5
+            ]
+          },
+          {
+            "id": "SUP-08",
+            "tipo": "funcion",
+            "caja_m": [
+              101.3,
+              111.7,
+              121.3,
+              125.7
+            ]
+          },
+          {
+            "id": "SUP-02-WIP",
+            "tipo": "wip",
+            "caja_m": [
+              114.3,
+              91.7,
+              124.3,
+              101.7
+            ]
+          },
+          {
+            "id": "CIRC-FRONTAL",
+            "tipo": "circulacion",
+            "caja_m": [
+              15,
+              87.5,
+              125.3,
+              91.7
+            ]
+          },
+          {
+            "id": "CIRC-LATERAL",
+            "tipo": "circulacion",
+            "caja_m": [
+              97.1,
+              27.5,
+              101.3,
+              87.5
+            ]
+          },
+          {
+            "id": "CIRC-AUXILIARES",
+            "tipo": "circulacion",
+            "caja_m": [
+              97.1,
+              91.7,
+              101.3,
+              125.7
+            ]
+          }
+        ],
+        "circulacion_troncal_m2": 858.0600000000006,
+        "WIP_reserva_m2": 100.0,
+        "SUP_02_reserva_total_m2": 958.0600000000006,
+        "frentes_adyacentes_a_circulacion_m": {
+          "ALMACEN": 58.599999999999994,
+          "PROD-CUL": 30.0,
+          "PROD-CIG": 44.0,
+          "SUP-01-07": 38.0,
+          "SUP-03": 10.0,
+          "SUP-04": 33.0,
+          "SUP-05-06": 44.0,
+          "SUP-08": 14.0,
+          "SUP-02-WIP": 10.0
+        },
+        "contenido_sin_solape": true,
+        "recursos_y_capacidad_productiva_validados": false
+      },
+      "mercancias_union_m2": 4668.0,
+      "patio_rectangular_m2": 4388.0,
+      "fondo_libre_patio_m": 109.7,
       "fondo_patio_horizontal": true,
-      "frente_patio_nave_m": 35.0,
+      "frente_patio_nave_m": 40.0,
       "personal_union_m2": 700.0,
-      "libre_sin_asignar_actual_m2": 20469.839999999997,
-      "ampliacion_ilustrada_m2": 4500.0,
-      "ampliacion_sobre_parcela_documental_pct": 12.783960164043776,
-      "ampliacion_sobre_nave_inicial_pct": 48.1283422459893,
-      "nave_futura_ilustrada_m2": 13850.0,
+      "contraste_aparcamiento": {
+        "plazas_declaradas_de_estudio": 32,
+        "disposicion_acotada": false,
+        "cumplimiento_integral_acreditado": false,
+        "norma": {
+          "m2_construidos_por_plaza": 200,
+          "fuente": "data/emplazamiento/fuentes/urbanismo/platea-normas-modificacion-5-2024.pdf",
+          "localizador": "BOA 13-12-2024, apartado 3.1.8, p. 35584",
+          "alcance": "Norma general; confirmar vinculación y vigencia para LI-1.7"
+        },
+        "base_construida_supuesta_m2": 10831.46,
+        "base_futura_supuesta_m2": 15387.75,
+        "plazas_exigidas_iniciales": 55,
+        "plazas_exigidas_con_ampliacion": 77,
+        "deficit_conteo_inicial": 23,
+        "deficit_conteo_con_ampliacion": 45,
+        "estado": "conteo_insuficiente_requiere_reorganizar_exteriores",
+        "limite": "Se usa la huella de nave como superficie construida de estudio. Plantas adicionales, instalaciones computables y cambios del programa obligan a recalcular; no se presume reducción discrecional de la dotación."
+      },
+      "libre_sin_asignar_actual_m2": 19000.379999999997,
+      "ampliacion_ilustrada_m2": 4556.29,
+      "ampliacion_sobre_parcela_documental_pct": 12.943873301295781,
+      "ampliacion_sobre_nave_inicial_pct": 42.06533560572628,
+      "nave_futura_ilustrada_m2": 15387.75,
       "piezas_crecimiento_m2": [
-        4500.0
+        4556.29
       ],
       "ensayos_crecimiento": [
         {
@@ -1813,7 +2391,7 @@
       ],
       "linderos_compartidos": [],
       "retranqueos_condicion": "7.5 m según ficha LI-1.7; no se añade superficie de viario común no identificada.",
-      "nota": "Ejes locales desde las cotas del plano: área 35.199,84 m² frente a 35.200,36 m² publicados. Acceso supuesto por calle París. Candidatura conceptual condicionada a acreditar el objeto de venta y la autonomía del lote LI-1.7. No presupone segregación formalizada, compra independiente de 35.200,36 m² ni compra obligatoria de los 62.380 m² de Catastro.",
+      "nota": "Ejes locales desde las cotas del plano: área 35.199,84 m² frente a 35.200,36 m² publicados. Acceso supuesto por calle París. Candidatura conceptual condicionada a acreditar el objeto de venta y la autonomía del lote LI-1.7. No presupone segregación formalizada, compra independiente de 35.200,36 m² ni compra obligatoria de los 62.380 m² de Catastro. Nave revisada a110,3×98,2m con reservas funcionales acotadas; crecimiento recalculado después del programa inicial y conservando exteriores.",
       "acceso_referencia_m": [
         218,
         0
@@ -1910,24 +2488,24 @@
           "coordinates": [
             [
               [
-                125.0,
-                40.0
+                125.3,
+                27.5
               ],
               [
-                125.0,
-                125.0
-              ],
-              [
-                15.0,
-                125.0
+                125.3,
+                125.7
               ],
               [
                 15.0,
-                40.0
+                125.7
               ],
               [
-                125.0,
-                40.0
+                15.0,
+                27.5
+              ],
+              [
+                125.3,
+                27.5
               ]
             ]
           ]
@@ -1938,23 +2516,23 @@
             [
               [
                 97.1,
-                40.0
+                27.5
               ],
               [
                 97.1,
-                98.6
+                86.1
               ],
               [
                 15.0,
-                98.6
+                86.1
               ],
               [
                 15.0,
-                40.0
+                27.5
               ],
               [
                 97.1,
-                40.0
+                27.5
               ]
             ]
           ]
@@ -1972,11 +2550,11 @@
                 75.0
               ],
               [
-                125.0,
+                125.3,
                 75.0
               ],
               [
-                125.0,
+                125.3,
                 35.0
               ],
               [
@@ -2003,11 +2581,11 @@
                 35.0
               ],
               [
-                125.0,
+                125.3,
                 35.0
               ],
               [
-                125.0,
+                125.3,
                 75.0
               ],
               [
@@ -3144,19 +3722,343 @@
               ],
               [
                 225.0,
-                125.0
+                125.7
               ],
               [
-                125.0,
-                125.0
+                125.3,
+                125.7
               ],
               [
-                125.0,
+                125.3,
                 80.0
               ],
               [
                 225.0,
                 80.0
+              ]
+            ]
+          ]
+        },
+        "interior:ALMACEN": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                97.1,
+                27.5
+              ],
+              [
+                97.1,
+                86.1
+              ],
+              [
+                15.0,
+                86.1
+              ],
+              [
+                15.0,
+                27.5
+              ],
+              [
+                97.1,
+                27.5
+              ]
+            ]
+          ]
+        },
+        "interior:PROD-CUL": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                125.3,
+                27.5
+              ],
+              [
+                125.3,
+                57.5
+              ],
+              [
+                101.3,
+                57.5
+              ],
+              [
+                101.3,
+                27.5
+              ],
+              [
+                125.3,
+                27.5
+              ]
+            ]
+          ]
+        },
+        "interior:PROD-CIG": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                59.0,
+                91.7
+              ],
+              [
+                59.0,
+                116.7
+              ],
+              [
+                15.0,
+                116.7
+              ],
+              [
+                15.0,
+                91.7
+              ],
+              [
+                59.0,
+                91.7
+              ]
+            ]
+          ]
+        },
+        "interior:SUP-01-07": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                97.0,
+                91.7
+              ],
+              [
+                97.0,
+                116.7
+              ],
+              [
+                59.0,
+                116.7
+              ],
+              [
+                59.0,
+                91.7
+              ],
+              [
+                97.0,
+                91.7
+              ]
+            ]
+          ]
+        },
+        "interior:SUP-03": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                125.3,
+                69.5
+              ],
+              [
+                125.3,
+                87.5
+              ],
+              [
+                115.3,
+                87.5
+              ],
+              [
+                115.3,
+                69.5
+              ],
+              [
+                125.3,
+                69.5
+              ]
+            ]
+          ]
+        },
+        "interior:SUP-04": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                114.3,
+                91.7
+              ],
+              [
+                114.3,
+                111.7
+              ],
+              [
+                101.3,
+                111.7
+              ],
+              [
+                101.3,
+                91.7
+              ],
+              [
+                114.3,
+                91.7
+              ]
+            ]
+          ]
+        },
+        "interior:SUP-05-06": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                115.3,
+                57.5
+              ],
+              [
+                115.3,
+                87.5
+              ],
+              [
+                101.3,
+                87.5
+              ],
+              [
+                101.3,
+                57.5
+              ],
+              [
+                115.3,
+                57.5
+              ]
+            ]
+          ]
+        },
+        "interior:SUP-08": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                121.3,
+                111.7
+              ],
+              [
+                121.3,
+                125.7
+              ],
+              [
+                101.3,
+                125.7
+              ],
+              [
+                101.3,
+                111.7
+              ],
+              [
+                121.3,
+                111.7
+              ]
+            ]
+          ]
+        },
+        "interior:SUP-02-WIP": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                124.3,
+                91.7
+              ],
+              [
+                124.3,
+                101.7
+              ],
+              [
+                114.3,
+                101.7
+              ],
+              [
+                114.3,
+                91.7
+              ],
+              [
+                124.3,
+                91.7
+              ]
+            ]
+          ]
+        },
+        "interior:CIRC-FRONTAL": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                125.3,
+                87.5
+              ],
+              [
+                125.3,
+                91.7
+              ],
+              [
+                15.0,
+                91.7
+              ],
+              [
+                15.0,
+                87.5
+              ],
+              [
+                125.3,
+                87.5
+              ]
+            ]
+          ]
+        },
+        "interior:CIRC-LATERAL": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                101.3,
+                27.5
+              ],
+              [
+                101.3,
+                87.5
+              ],
+              [
+                97.1,
+                87.5
+              ],
+              [
+                97.1,
+                27.5
+              ],
+              [
+                101.3,
+                27.5
+              ]
+            ]
+          ]
+        },
+        "interior:CIRC-AUXILIARES": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                101.3,
+                91.7
+              ],
+              [
+                101.3,
+                125.7
+              ],
+              [
+                97.1,
+                125.7
+              ],
+              [
+                97.1,
+                91.7
+              ],
+              [
+                101.3,
+                91.7
               ]
             ]
           ]
@@ -3167,31 +4069,31 @@
             [
               [
                 15.0,
-                125.0
+                125.7
               ],
               [
-                125.0,
-                125.0
+                125.3,
+                125.7
               ],
               [
-                125.0,
-                40.0
-              ],
-              [
-                97.1,
-                40.0
+                125.3,
+                27.5
               ],
               [
                 97.1,
-                98.6
+                27.5
+              ],
+              [
+                97.1,
+                86.1
               ],
               [
                 15.0,
-                98.6
+                86.1
               ],
               [
                 15.0,
-                125.0
+                125.7
               ]
             ]
           ]
@@ -3205,28 +4107,191 @@
       "tipo": "Parcela individual",
       "superficie_documental_m2": 33773,
       "superficie_geometrica_m2": 33773.466000033935,
-      "nave_m2": 9350.0,
+      "nave_m2": 10831.46,
+      "programa_vigente_distribuido": false,
+      "base_comprobaciones_geometricas": "programa_antecedente_distribuido; stocks y operación vigentes pendientes de redistribuir",
+      "ampliacion_remanente_programa_vigente_m2": null,
       "almacen_m2": 4811.06,
-      "reserva_cubierta_adicional_m2": 4538.9400000000005,
+      "reserva_cubierta_adicional_m2": 6020.400000000001,
       "escenario_cubierto_inicial_m2": [
         7451.06,
-        9101.060000000001
+        9679.12
       ],
-      "incertidumbre_inicial_compacto_a_holgado_m2": 1650.000000000001,
-      "holgura_dibujo_sobre_escenario_holgado_m2": 248.9399999999987,
-      "mercancias_union_m2": 3580.0,
-      "patio_rectangular_m2": 3500.0,
-      "fondo_libre_patio_m": 70.0,
+      "incertidumbre_inicial_compacto_a_holgado_m2": 2228.0600000000004,
+      "holgura_dibujo_sobre_escenario_holgado_m2": 1152.3399999999983,
+      "distribucion_interior": {
+        "estado": "reservas_acotadas_con_conexiones_geometricas_sin_dotacion_validada",
+        "rectangulos": [
+          {
+            "id": "ALMACEN",
+            "tipo": "almacen",
+            "caja_m": [
+              15,
+              15,
+              97.1,
+              73.6
+            ]
+          },
+          {
+            "id": "PROD-CUL",
+            "tipo": "funcion",
+            "caja_m": [
+              101.3,
+              15,
+              125.3,
+              45
+            ]
+          },
+          {
+            "id": "PROD-CIG",
+            "tipo": "funcion",
+            "caja_m": [
+              15,
+              79.2,
+              59,
+              104.2
+            ]
+          },
+          {
+            "id": "SUP-01-07",
+            "tipo": "funcion",
+            "caja_m": [
+              59,
+              79.2,
+              97,
+              104.2
+            ]
+          },
+          {
+            "id": "SUP-03",
+            "tipo": "funcion",
+            "caja_m": [
+              115.3,
+              57.0,
+              125.3,
+              75.0
+            ]
+          },
+          {
+            "id": "SUP-04",
+            "tipo": "funcion",
+            "caja_m": [
+              101.3,
+              79.2,
+              114.3,
+              99.2
+            ]
+          },
+          {
+            "id": "SUP-05-06",
+            "tipo": "funcion",
+            "caja_m": [
+              101.3,
+              45,
+              115.3,
+              75
+            ]
+          },
+          {
+            "id": "SUP-08",
+            "tipo": "funcion",
+            "caja_m": [
+              101.3,
+              99.2,
+              121.3,
+              113.2
+            ]
+          },
+          {
+            "id": "SUP-02-WIP",
+            "tipo": "wip",
+            "caja_m": [
+              114.3,
+              79.2,
+              124.3,
+              89.2
+            ]
+          },
+          {
+            "id": "CIRC-FRONTAL",
+            "tipo": "circulacion",
+            "caja_m": [
+              15,
+              75.0,
+              125.3,
+              79.2
+            ]
+          },
+          {
+            "id": "CIRC-LATERAL",
+            "tipo": "circulacion",
+            "caja_m": [
+              97.1,
+              15,
+              101.3,
+              75.0
+            ]
+          },
+          {
+            "id": "CIRC-AUXILIARES",
+            "tipo": "circulacion",
+            "caja_m": [
+              97.1,
+              79.2,
+              101.3,
+              113.2
+            ]
+          }
+        ],
+        "circulacion_troncal_m2": 858.0600000000006,
+        "WIP_reserva_m2": 100.0,
+        "SUP_02_reserva_total_m2": 958.0600000000006,
+        "frentes_adyacentes_a_circulacion_m": {
+          "ALMACEN": 58.599999999999994,
+          "PROD-CUL": 30.0,
+          "PROD-CIG": 44.0,
+          "SUP-01-07": 38.0,
+          "SUP-03": 10.0,
+          "SUP-04": 33.0,
+          "SUP-05-06": 44.0,
+          "SUP-08": 14.0,
+          "SUP-02-WIP": 10.0
+        },
+        "contenido_sin_solape": true,
+        "recursos_y_capacidad_productiva_validados": false
+      },
+      "mercancias_union_m2": 3565.0,
+      "patio_rectangular_m2": 3485.0,
+      "fondo_libre_patio_m": 69.7,
       "fondo_patio_horizontal": true,
-      "frente_patio_nave_m": 40.0,
+      "frente_patio_nave_m": 45.0,
       "personal_union_m2": 1684.0,
-      "libre_sin_asignar_actual_m2": 19159.46600003392,
-      "ampliacion_ilustrada_m2": 3100.0,
-      "ampliacion_sobre_parcela_documental_pct": 9.178929914428686,
-      "ampliacion_sobre_nave_inicial_pct": 33.155080213903744,
-      "nave_futura_ilustrada_m2": 12450.0,
+      "contraste_aparcamiento": {
+        "plazas_declaradas_de_estudio": 32,
+        "disposicion_acotada": false,
+        "cumplimiento_integral_acreditado": false,
+        "norma": {
+          "m2_construidos_por_plaza": 133,
+          "fuente": "data/emplazamiento/fuentes/urbanismo/plaza-modificacion-11-2022.pdf",
+          "localizador": "BOA 08-03-2022, apartado 3.1.11, p. 7984",
+          "alcance": "Sin aplicar reducción discrecional; vinculación y vigencia pendientes"
+        },
+        "base_construida_supuesta_m2": 10831.46,
+        "base_futura_supuesta_m2": 13275.46,
+        "plazas_exigidas_iniciales": 82,
+        "plazas_exigidas_con_ampliacion": 100,
+        "deficit_conteo_inicial": 50,
+        "deficit_conteo_con_ampliacion": 68,
+        "estado": "conteo_insuficiente_requiere_reorganizar_exteriores",
+        "limite": "Se usa la huella de nave como superficie construida de estudio. Plantas adicionales, instalaciones computables y cambios del programa obligan a recalcular; no se presume reducción discrecional de la dotación."
+      },
+      "libre_sin_asignar_actual_m2": 17693.00600003392,
+      "ampliacion_ilustrada_m2": 2444.0,
+      "ampliacion_sobre_parcela_documental_pct": 7.236549906730228,
+      "ampliacion_sobre_nave_inicial_pct": 22.563901819329992,
+      "nave_futura_ilustrada_m2": 13275.46,
       "piezas_crecimiento_m2": [
-        1600.0,
+        943.9999999999998,
         1500.0
       ],
       "ensayos_crecimiento": [
@@ -3245,7 +4310,7 @@
       ],
       "linderos_compartidos": [],
       "retranqueos_condicion": "Banda de 10 m a todos los bordes como hipótesis del esquema; retranqueos específicos no ratificados.",
-      "nota": "Patio rectangular de 70 m de fondo libre junto a la nave, retirado de la punta triangular, sin recortarlo contra el lindero oblicuo. Acceso desde el frente largo supuesto. Puertas, muelles y barridos por concretar.",
+      "nota": "Patio rectangular de 70 m de fondo libre junto a la nave, retirado de la punta triangular, sin recortarlo contra el lindero oblicuo. Acceso desde el frente largo supuesto. Puertas, muelles y barridos por concretar. Nave revisada a110,3×98,2m con reservas funcionales y corredores comunes. Se reduce el crecimiento trasero al consumo del programa inicial; el encuadre industrial sigue condicionado al uso vinculado y accesorio al logístico.",
       "acceso_referencia_m": [
         185,
         0
@@ -3522,24 +4587,24 @@
           "coordinates": [
             [
               [
-                125.0,
-                20.0
+                125.3,
+                15.0
               ],
               [
-                125.0,
-                105.0
-              ],
-              [
-                15.0,
-                105.0
+                125.3,
+                113.2
               ],
               [
                 15.0,
-                20.0
+                113.2
               ],
               [
-                125.0,
-                20.0
+                15.0,
+                15.0
+              ],
+              [
+                125.3,
+                15.0
               ]
             ]
           ]
@@ -3550,23 +4615,23 @@
             [
               [
                 97.1,
-                20.0
+                15.0
               ],
               [
                 97.1,
-                78.6
+                73.6
               ],
               [
                 15.0,
-                78.6
+                73.6
               ],
               [
                 15.0,
-                20.0
+                15.0
               ],
               [
                 97.1,
-                20.0
+                15.0
               ]
             ]
           ]
@@ -3584,11 +4649,11 @@
                 60.0
               ],
               [
-                125.0,
+                125.3,
                 60.0
               ],
               [
-                125.0,
+                125.3,
                 10.0
               ],
               [
@@ -3615,11 +4680,11 @@
                 10.0
               ],
               [
-                125.0,
+                125.3,
                 10.0
               ],
               [
-                125.0,
+                125.3,
                 60.0
               ],
               [
@@ -4764,11 +5829,11 @@
               ],
               [
                 95.0,
-                105.0
+                113.2
               ],
               [
                 15.0,
-                105.0
+                113.2
               ],
               [
                 15.0,
@@ -4793,37 +5858,361 @@
             ]
           ]
         },
+        "interior:ALMACEN": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                97.1,
+                15.0
+              ],
+              [
+                97.1,
+                73.6
+              ],
+              [
+                15.0,
+                73.6
+              ],
+              [
+                15.0,
+                15.0
+              ],
+              [
+                97.1,
+                15.0
+              ]
+            ]
+          ]
+        },
+        "interior:PROD-CUL": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                125.3,
+                15.0
+              ],
+              [
+                125.3,
+                45.0
+              ],
+              [
+                101.3,
+                45.0
+              ],
+              [
+                101.3,
+                15.0
+              ],
+              [
+                125.3,
+                15.0
+              ]
+            ]
+          ]
+        },
+        "interior:PROD-CIG": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                59.0,
+                79.2
+              ],
+              [
+                59.0,
+                104.2
+              ],
+              [
+                15.0,
+                104.2
+              ],
+              [
+                15.0,
+                79.2
+              ],
+              [
+                59.0,
+                79.2
+              ]
+            ]
+          ]
+        },
+        "interior:SUP-01-07": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                97.0,
+                79.2
+              ],
+              [
+                97.0,
+                104.2
+              ],
+              [
+                59.0,
+                104.2
+              ],
+              [
+                59.0,
+                79.2
+              ],
+              [
+                97.0,
+                79.2
+              ]
+            ]
+          ]
+        },
+        "interior:SUP-03": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                125.3,
+                57.0
+              ],
+              [
+                125.3,
+                75.0
+              ],
+              [
+                115.3,
+                75.0
+              ],
+              [
+                115.3,
+                57.0
+              ],
+              [
+                125.3,
+                57.0
+              ]
+            ]
+          ]
+        },
+        "interior:SUP-04": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                114.3,
+                79.2
+              ],
+              [
+                114.3,
+                99.2
+              ],
+              [
+                101.3,
+                99.2
+              ],
+              [
+                101.3,
+                79.2
+              ],
+              [
+                114.3,
+                79.2
+              ]
+            ]
+          ]
+        },
+        "interior:SUP-05-06": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                115.3,
+                45.0
+              ],
+              [
+                115.3,
+                75.0
+              ],
+              [
+                101.3,
+                75.0
+              ],
+              [
+                101.3,
+                45.0
+              ],
+              [
+                115.3,
+                45.0
+              ]
+            ]
+          ]
+        },
+        "interior:SUP-08": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                121.3,
+                99.2
+              ],
+              [
+                121.3,
+                113.2
+              ],
+              [
+                101.3,
+                113.2
+              ],
+              [
+                101.3,
+                99.2
+              ],
+              [
+                121.3,
+                99.2
+              ]
+            ]
+          ]
+        },
+        "interior:SUP-02-WIP": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                124.3,
+                79.2
+              ],
+              [
+                124.3,
+                89.2
+              ],
+              [
+                114.3,
+                89.2
+              ],
+              [
+                114.3,
+                79.2
+              ],
+              [
+                124.3,
+                79.2
+              ]
+            ]
+          ]
+        },
+        "interior:CIRC-FRONTAL": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                125.3,
+                75.0
+              ],
+              [
+                125.3,
+                79.2
+              ],
+              [
+                15.0,
+                79.2
+              ],
+              [
+                15.0,
+                75.0
+              ],
+              [
+                125.3,
+                75.0
+              ]
+            ]
+          ]
+        },
+        "interior:CIRC-LATERAL": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                101.3,
+                15.0
+              ],
+              [
+                101.3,
+                75.0
+              ],
+              [
+                97.1,
+                75.0
+              ],
+              [
+                97.1,
+                15.0
+              ],
+              [
+                101.3,
+                15.0
+              ]
+            ]
+          ]
+        },
+        "interior:CIRC-AUXILIARES": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                101.3,
+                79.2
+              ],
+              [
+                101.3,
+                113.2
+              ],
+              [
+                97.1,
+                113.2
+              ],
+              [
+                97.1,
+                79.2
+              ],
+              [
+                101.3,
+                79.2
+              ]
+            ]
+          ]
+        },
         "funciones": {
           "type": "Polygon",
           "coordinates": [
             [
               [
                 15.0,
-                105.0
+                113.2
               ],
               [
-                125.0,
-                105.0
+                125.3,
+                113.2
               ],
               [
-                125.0,
-                20.0
-              ],
-              [
-                97.1,
-                20.0
+                125.3,
+                15.0
               ],
               [
                 97.1,
-                78.6
+                15.0
+              ],
+              [
+                97.1,
+                73.6
               ],
               [
                 15.0,
-                78.6
+                73.6
               ],
               [
                 15.0,
-                105.0
+                113.2
               ]
             ]
           ]
@@ -4831,35 +6220,197 @@
       }
     },
     {
-      "espacio_id": "ESP-GAL-03",
-      "configuracion_id": "ESP-GAL-03",
-      "nombre": "A Reigosa P-08",
+      "espacio_id": "ESP-CYL-04",
+      "configuracion_id": "ESP-CYL-04",
+      "nombre": "Valcorba 2.6.B12",
       "tipo": "Parcela individual",
-      "superficie_documental_m2": 21470,
-      "superficie_geometrica_m2": 21469.434949978506,
-      "nave_m2": 9200.0,
+      "superficie_documental_m2": 38719,
+      "superficie_geometrica_m2": 38718.754600016924,
+      "nave_m2": 10831.46,
+      "programa_vigente_distribuido": false,
+      "base_comprobaciones_geometricas": "programa_antecedente_distribuido; stocks y operación vigentes pendientes de redistribuir",
+      "ampliacion_remanente_programa_vigente_m2": null,
       "almacen_m2": 4811.06,
-      "reserva_cubierta_adicional_m2": 4388.9400000000005,
+      "reserva_cubierta_adicional_m2": 6020.400000000001,
       "escenario_cubierto_inicial_m2": [
         7451.06,
-        9101.060000000001
+        9679.12
       ],
-      "incertidumbre_inicial_compacto_a_holgado_m2": 1650.000000000001,
-      "holgura_dibujo_sobre_escenario_holgado_m2": 98.93999999999869,
-      "mercancias_union_m2": 4800.0,
-      "patio_rectangular_m2": 4720.0,
-      "fondo_libre_patio_m": 40.0,
-      "fondo_patio_horizontal": false,
-      "frente_patio_nave_m": 100.0,
-      "personal_union_m2": 1109.2,
-      "libre_sin_asignar_actual_m2": 6360.234949978503,
-      "ampliacion_ilustrada_m2": 1100.0,
-      "ampliacion_sobre_parcela_documental_pct": 5.123428039124359,
-      "ampliacion_sobre_nave_inicial_pct": 11.956521739130435,
-      "nave_futura_ilustrada_m2": 10300.0,
+      "incertidumbre_inicial_compacto_a_holgado_m2": 2228.0600000000004,
+      "holgura_dibujo_sobre_escenario_holgado_m2": 1152.3399999999983,
+      "distribucion_interior": {
+        "estado": "reservas_acotadas_con_conexiones_geometricas_sin_dotacion_validada",
+        "rectangulos": [
+          {
+            "id": "ALMACEN",
+            "tipo": "almacen",
+            "caja_m": [
+              90,
+              30,
+              172.1,
+              88.6
+            ]
+          },
+          {
+            "id": "PROD-CUL",
+            "tipo": "funcion",
+            "caja_m": [
+              176.3,
+              30,
+              200.3,
+              60
+            ]
+          },
+          {
+            "id": "PROD-CIG",
+            "tipo": "funcion",
+            "caja_m": [
+              90,
+              94.2,
+              134,
+              119.2
+            ]
+          },
+          {
+            "id": "SUP-01-07",
+            "tipo": "funcion",
+            "caja_m": [
+              134,
+              94.2,
+              172,
+              119.2
+            ]
+          },
+          {
+            "id": "SUP-03",
+            "tipo": "funcion",
+            "caja_m": [
+              190.3,
+              72.0,
+              200.3,
+              90.0
+            ]
+          },
+          {
+            "id": "SUP-04",
+            "tipo": "funcion",
+            "caja_m": [
+              176.3,
+              94.2,
+              189.3,
+              114.2
+            ]
+          },
+          {
+            "id": "SUP-05-06",
+            "tipo": "funcion",
+            "caja_m": [
+              176.3,
+              60,
+              190.3,
+              90
+            ]
+          },
+          {
+            "id": "SUP-08",
+            "tipo": "funcion",
+            "caja_m": [
+              176.3,
+              114.2,
+              196.3,
+              128.2
+            ]
+          },
+          {
+            "id": "SUP-02-WIP",
+            "tipo": "wip",
+            "caja_m": [
+              189.3,
+              94.2,
+              199.3,
+              104.2
+            ]
+          },
+          {
+            "id": "CIRC-FRONTAL",
+            "tipo": "circulacion",
+            "caja_m": [
+              90,
+              90.0,
+              200.3,
+              94.2
+            ]
+          },
+          {
+            "id": "CIRC-LATERAL",
+            "tipo": "circulacion",
+            "caja_m": [
+              172.1,
+              30,
+              176.3,
+              90.0
+            ]
+          },
+          {
+            "id": "CIRC-AUXILIARES",
+            "tipo": "circulacion",
+            "caja_m": [
+              172.1,
+              94.2,
+              176.3,
+              128.2
+            ]
+          }
+        ],
+        "circulacion_troncal_m2": 858.060000000002,
+        "WIP_reserva_m2": 100.0,
+        "SUP_02_reserva_total_m2": 958.060000000002,
+        "frentes_adyacentes_a_circulacion_m": {
+          "ALMACEN": 58.599999999999994,
+          "PROD-CUL": 30.0,
+          "PROD-CIG": 44.0,
+          "SUP-01-07": 38.0,
+          "SUP-03": 10.0,
+          "SUP-04": 33.0,
+          "SUP-05-06": 44.0,
+          "SUP-08": 13.999999999999986,
+          "SUP-02-WIP": 10.0
+        },
+        "contenido_sin_solape": true,
+        "recursos_y_capacidad_productiva_validados": false
+      },
+      "mercancias_union_m2": 3972.871669091619,
+      "patio_rectangular_m2": 3900.0,
+      "fondo_libre_patio_m": 65.0,
+      "fondo_patio_horizontal": true,
+      "frente_patio_nave_m": 40.0,
+      "personal_union_m2": 2930.03443580102,
+      "contraste_aparcamiento": {
+        "plazas_declaradas_de_estudio": 144,
+        "disposicion_acotada": true,
+        "cumplimiento_integral_acreditado": false,
+        "norma": {
+          "m2_construidos_por_plaza": 100,
+          "fuente": "data/emplazamiento/fuentes/valcorba-plan-parcial-ordenanzas-2005-bop-soria.pdf",
+          "localizador": "Capítulo 6.1, Industrial Productivo, categoría II",
+          "alcance": "Regla de estudio pendiente de contraste consolidado"
+        },
+        "base_construida_supuesta_m2": 10831.46,
+        "base_futura_supuesta_m2": 13482.46,
+        "plazas_exigidas_iniciales": 109,
+        "plazas_exigidas_con_ampliacion": 135,
+        "deficit_conteo_inicial": 0,
+        "deficit_conteo_con_ampliacion": 0,
+        "estado": "conteo_suficiente_distribucion_y_accesibilidad_condicionadas",
+        "limite": "Se usa la huella de nave como superficie construida de estudio. Plantas adicionales, instalaciones computables y cambios del programa obligan a recalcular; no se presume reducción discrecional de la dotación."
+      },
+      "libre_sin_asignar_actual_m2": 20984.388495124305,
+      "ampliacion_ilustrada_m2": 2650.9999999999995,
+      "ampliacion_sobre_parcela_documental_pct": 6.84676773677006,
+      "ampliacion_sobre_nave_inicial_pct": 24.47500152334034,
+      "nave_futura_ilustrada_m2": 13482.46,
       "piezas_crecimiento_m2": [
-        800.0,
-        300.0
+        2650.9999999999995
       ],
       "ensayos_crecimiento": [
         {
@@ -4868,7 +6419,7 @@
         },
         {
           "umbral_superficial_m2": 2000,
-          "piezas_ilustradas_alcanzan_umbral": false
+          "piezas_ilustradas_alcanzan_umbral": true
         },
         {
           "umbral_superficial_m2": 4000,
@@ -4876,14 +6427,14 @@
         }
       ],
       "linderos_compartidos": [],
-      "retranqueos_condicion": "10 m al frente norte supuesto y 5 m al resto, según ordenanza de estudio; aplicación particular pendiente.",
-      "nota": "Frente norte como hipótesis. Acceso lateral de personal de 3 m y sentido único supuesto, pendiente de contraste. Reserva trasera de ampliación manteniendo el patio y el paso lateral; conexión de servicios por desarrollar.",
+      "retranqueos_condicion": "Banda de 25 m en todo el contorno como sensibilidad conservadora, superior a 10 m a alineación y 5 m a laterales y testero. No localiza el talud ni resuelve la aplicabilidad de la afección a N-122/N-234.",
+      "nota": "Nave inicial de 10.831,46 m² y ampliación separada de 2.651 m² en una pieza rectangular junto a fachada. Banda conservadora de 25 m sin afección vial acreditada. Se reservan 144 plazas. Entrada propuesta desde calle Cantera; trayectorias articuladas y emergencias pendientes. Propiedad plena y precio actual desconocidos; el pliego de 2024 licitó un derecho de superficie con opción de compra.",
       "acceso_referencia_m": [
-        112,
+        245,
         0
       ],
       "acceso_personal_referencia_m": [
-        1.6,
+        65,
         0
       ],
       "comprobaciones_geometricas": {
@@ -4912,28 +6463,72 @@
           "coordinates": [
             [
               [
-                -10.679052370191654,
-                169.26722051385954
+                71.60159858445736,
+                157.38531087807868
+              ],
+              [
+                71.1589585867142,
+                156.53292022097298
+              ],
+              [
+                -3.4078404701747202,
+                6.717397065209958
+              ],
+              [
+                -3.6068296008481164,
+                3.4849361874745877
+              ],
+              [
+                -2.299672620742174,
+                1.4483113747082705
               ],
               [
                 0.0,
+                -0.0
+              ],
+              [
+                120.34277396051374,
+                3.075086255863667
+              ],
+              [
+                212.96347188949272,
+                1.3924944546607776
+              ],
+              [
+                271.03363477741124,
+                0.4835488104528167
+              ],
+              [
+                278.02322564864676,
                 0.0
               ],
               [
-                135.87514599810618,
-                0.0
+                285.43672858599524,
+                153.75542421027708
               ],
               [
-                106.70601671543822,
-                165.55232404534667
+                285.4827369723731,
+                154.7982967951781
               ],
               [
-                69.31353361873,
-                171.97188071664758
+                283.0839819819287,
+                154.88532837301847
               ],
               [
-                -10.679052370191654,
-                169.26722051385954
+                224.96790350576717,
+                156.9922271715378
+              ],
+              [
+                164.42034903179837,
+                157.87066169607414
+              ],
+              [
+                103.86676052964438,
+                157.4429708094295
+              ],
+              [
+                71.60159858445736,
+                157.38531087807868
               ]
             ]
           ]
@@ -4943,28 +6538,44 @@
           "coordinates": [
             [
               [
-                68.9714610777009,
-                166.95745756172366
+                87.07930900090797,
+                132.41293062774204
               ],
               [
-                102.39236984543555,
-                161.2197423828208
+                103.97738505414057,
+                132.44312858263982
               ],
               [
-                129.03620128115753,
-                10.0
+                164.32729058371473,
+                132.8693808534519
               ],
               [
-                4.379041936148532,
-                10.0
+                224.33362695901124,
+                131.99879841587938
               ],
               [
-                -5.364817738605465,
-                164.4440449441385
+                259.29754672780626,
+                130.73124144225088
               ],
               [
-                68.9714610777009,
-                166.95745756172366
+                254.2357276217533,
+                25.74954109032343
+              ],
+              [
+                213.38614886809444,
+                26.388940823841192
+              ],
+              [
+                120.25046849723883,
+                28.080888041855232
+              ],
+              [
+                34.05447650204643,
+                25.87834524205305
+              ],
+              [
+                87.07930900090797,
+                132.41293062774204
               ]
             ]
           ]
@@ -4974,24 +6585,24 @@
           "coordinates": [
             [
               [
-                105.0,
-                50.0
+                200.3,
+                30.0
               ],
               [
-                105.0,
-                142.0
+                200.3,
+                128.2
               ],
               [
-                5.0,
-                142.0
+                90.0,
+                128.2
               ],
               [
-                5.0,
-                50.0
+                90.0,
+                30.0
               ],
               [
-                105.0,
-                50.0
+                200.3,
+                30.0
               ]
             ]
           ]
@@ -5001,24 +6612,24 @@
           "coordinates": [
             [
               [
-                87.1,
-                50.0
+                172.1,
+                30.0
               ],
               [
-                87.1,
-                108.6
+                172.1,
+                88.6
               ],
               [
-                5.0,
-                108.6
+                90.0,
+                88.6
               ],
               [
-                5.0,
-                50.0
+                90.0,
+                30.0
               ],
               [
-                87.1,
-                50.0
+                172.1,
+                30.0
               ]
             ]
           ]
@@ -5028,23 +6639,23 @@
           "coordinates": [
             [
               [
-                123.0,
+                265.3,
                 10.0
               ],
               [
-                123.0,
-                50.0
+                265.3,
+                70.0
               ],
               [
-                5.0,
-                50.0
+                200.3,
+                70.0
               ],
               [
-                5.0,
+                200.3,
                 10.0
               ],
               [
-                123.0,
+                265.3,
                 10.0
               ]
             ]
@@ -5055,40 +6666,40 @@
           "coordinates": [
             [
               [
-                116.0,
-                0.0
+                249.0,
+                0.8284311968799379
               ],
               [
-                108.0,
-                0.0
+                241.0,
+                0.9536515302152959
               ],
               [
-                108.0,
+                241.0,
                 10.0
               ],
               [
-                5.0,
+                200.3,
                 10.0
               ],
               [
-                5.0,
-                50.0
+                200.3,
+                70.0
               ],
               [
-                123.0,
-                50.0
+                265.3,
+                70.0
               ],
               [
-                123.0,
+                265.3,
                 10.0
               ],
               [
-                116.0,
+                249.0,
                 10.0
               ],
               [
-                116.0,
-                0.0
+                249.0,
+                0.8284311968799379
               ]
             ]
           ]
@@ -5098,48 +6709,40 @@
           "coordinates": [
             [
               [
-                3.1,
-                151.5
+                68.0,
+                1.7375855526426547
               ],
               [
-                3.1,
-                0.0
+                62.0,
+                1.584269180350656
               ],
               [
-                0.10000000000000009,
-                0.0
+                62.0,
+                10.0
               ],
               [
-                0.10000000000000009,
-                154.5
+                30.0,
+                10.0
               ],
               [
-                5.0,
-                154.5
+                30.0,
+                58.0
               ],
               [
-                5.0,
-                166.0
+                90.0,
+                58.0
               ],
               [
-                45.0,
-                166.0
+                90.0,
+                10.0
               ],
               [
-                45.0,
-                150.0
+                68.0,
+                10.0
               ],
               [
-                5.0,
-                150.0
-              ],
-              [
-                5.0,
-                151.5
-              ],
-              [
-                3.1,
-                151.5
+                68.0,
+                1.7375855526426547
               ]
             ]
           ]
@@ -5149,24 +6752,24 @@
           "coordinates": [
             [
               [
-                45.0,
-                150.0
+                90.0,
+                10.0
               ],
               [
-                45.0,
-                166.0
+                90.0,
+                58.0
               ],
               [
-                5.0,
-                166.0
+                30.0,
+                58.0
               ],
               [
-                5.0,
-                150.0
+                30.0,
+                10.0
               ],
               [
-                45.0,
-                150.0
+                90.0,
+                10.0
               ]
             ]
           ]
@@ -5176,1085 +6779,1383 @@
           "coordinates": [
             [
               [
-                99.5,
-                29.0
+                259.5,
+                45.0
               ],
               [
-                99.49563287109495,
-                28.64415218641777
+                259.495632871095,
+                44.64415218641777
               ],
               [
-                99.482534114975,
-                28.288518722252437
+                259.482534114975,
+                44.28851872225244
               ],
               [
-                99.46071162184101,
-                27.933313827804824
+                259.460711621841,
+                43.933313827804824
               ],
               [
-                99.43017853674685,
-                27.578751465221373
+                259.43017853674684,
+                43.57875146522137
               ],
               [
-                99.3909532516813,
-                27.225045209611366
+                259.3909532516813,
+                43.225045209611366
               ],
               [
-                99.34305939448933,
-                26.872408120397253
+                259.34305939448933,
+                42.87240812039725
               ],
               [
-                99.28652581463965,
-                26.521052612975634
+                259.2865258146397,
+                42.52105261297563
               ],
               [
-                99.22138656584684,
-                26.17119033076614
+                259.22138656584684,
+                42.17119033076614
               ],
               [
-                99.14768088555866,
-                25.82303201772539
+                259.14768088555866,
+                41.82303201772539
               ],
               [
-                99.06545317132088,
-                25.476787391402674
+                259.0654531713209,
+                41.476787391402674
               ],
               [
-                98.97475295403387,
-                25.132665016613974
+                258.9747529540339,
+                41.13266501661397
               ],
               [
-                98.87563486811703,
-                24.790872179810297
+                258.875634868117,
+                40.79087217981029
               ],
               [
-                98.76815861859903,
-                24.451614764216075
+                258.76815861859905,
+                40.451614764216075
               ],
               [
-                98.6523889451538,
-                24.11509712581281
+                258.6523889451538,
+                40.11509712581281
               ],
               [
-                98.52839558310372,
-                23.78152197024267
+                258.5283955831037,
+                39.78152197024267
               ],
               [
-                98.39625322141366,
-                23.4510902307062
+                258.39625322141364,
+                39.4510902307062
               ],
               [
-                98.2560414577012,
-                23.124000946927648
+                258.2560414577012,
+                39.124000946927644
               ],
               [
-                98.10784475028993,
-                22.800451145260908
+                258.1078447502899,
+                38.80045114526091
               ],
               [
-                97.95175236733498,
-                22.480635720008205
+                257.95175236733496,
+                38.48063572000821
               ],
               [
-                97.78785833305115,
-                22.164747316023035
+                257.78785833305113,
+                38.16474731602303
               ],
               [
-                97.61626137107632,
-                21.852976212668132
+                257.6162613710763,
+                37.85297621266813
               ],
               [
-                97.43706484500395,
-                21.545510209198284
+                257.43706484500393,
+                37.545510209198284
               ],
               [
-                97.25037669612075,
-                21.24253451163709
+                257.2503766961207,
+                37.24253451163709
               ],
               [
-                97.05630937838691,
-                20.94423162121577
+                257.0563093783869,
+                36.94423162121577
               ],
               [
-                96.85497979069797,
-                20.650781224441243
+                256.85497979069794,
+                36.650781224441246
               ],
               [
-                96.64650920646935,
-                20.362360084859716
+                256.6465092064694,
+                36.362360084859716
               ],
               [
-                96.43102320058578,
-                20.07914193658091
+                256.4310232005858,
+                36.07914193658091
               ],
               [
-                96.20865157375968,
-                19.80129737962714
+                256.2086515737597,
+                35.801297379627144
               ],
               [
-                95.97952827434403,
-                19.528993777170236
+                255.97952827434403,
+                35.528993777170236
               ],
               [
-                95.74379131764691,
-                19.262395154718234
+                255.74379131764692,
+                35.262395154718234
               ],
               [
-                95.50158270279627,
-                19.001662101312533
+                255.50158270279627,
+                35.00166210131253
               ],
               [
-                95.25304832720494,
-                18.74695167279506
+                255.25304832720494,
+                34.74695167279506
               ],
               [
-                94.99833789868747,
-                18.49841729720373
+                254.99833789868748,
+                34.49841729720373
               ],
               [
-                94.73760484528177,
-                18.25620868235309
+                254.73760484528177,
+                34.25620868235309
               ],
               [
-                94.47100622282977,
-                18.020471725655973
+                254.47100622282977,
+                34.02047172565597
               ],
               [
-                94.19870262037286,
-                17.791348426240315
+                254.19870262037287,
+                33.79134842624032
               ],
               [
-                93.92085806341909,
-                17.56897679941421
+                253.92085806341908,
+                33.56897679941421
               ],
               [
-                93.63763991514028,
-                17.35349079353065
+                253.63763991514028,
+                33.35349079353065
               ],
               [
-                93.34921877555875,
-                17.145020209302036
+                253.34921877555877,
+                33.14502020930203
               ],
               [
-                93.05576837878424,
-                16.943690621613094
+                253.05576837878422,
+                32.943690621613094
               ],
               [
-                92.75746548836291,
-                16.749623303879247
+                252.7574654883629,
+                32.74962330387925
               ],
               [
-                92.45448979080172,
-                16.562935154996055
+                252.45448979080172,
+                32.562935154996055
               ],
               [
-                92.14702378733188,
-                16.383738628923687
+                252.14702378733188,
+                32.38373862892369
               ],
               [
-                91.83525268397696,
-                16.212141666948853
+                251.83525268397696,
+                32.21214166694885
               ],
               [
-                91.51936427999179,
-                16.048247632665028
+                251.5193642799918,
+                32.048247632665024
               ],
               [
-                91.19954885473909,
-                15.892155249710072
+                251.19954885473908,
+                31.892155249710072
               ],
               [
-                90.87599905307235,
-                15.743958542298804
+                250.87599905307235,
+                31.743958542298806
               ],
               [
-                90.5489097692938,
-                15.603746778586343
+                250.5489097692938,
+                31.60374677858634
               ],
               [
-                90.21847802975734,
-                15.471604416896287
+                250.21847802975734,
+                31.471604416896287
               ],
               [
-                89.88490287418719,
-                15.347611054846197
+                249.8849028741872,
+                31.347611054846197
               ],
               [
-                89.54838523578393,
-                15.231841381400969
+                249.54838523578394,
+                31.23184138140097
               ],
               [
-                89.2091278201897,
-                15.124365131882971
+                249.2091278201897,
+                31.12436513188297
               ],
               [
-                88.86733498338603,
-                15.025247045966122
+                248.86733498338603,
+                31.025247045966122
               ],
               [
-                88.52321260859733,
-                14.934546828679112
+                248.52321260859733,
+                30.93454682867911
               ],
               [
-                88.17696798227462,
-                14.852319114441336
+                248.17696798227462,
+                30.852319114441336
               ],
               [
-                87.82880966923386,
-                14.778613434153158
+                247.82880966923386,
+                30.778613434153158
               ],
               [
-                87.47894738702436,
-                14.713474185360353
+                247.47894738702436,
+                30.713474185360354
               ],
               [
-                87.12759187960275,
-                14.656940605510675
+                247.12759187960273,
+                30.656940605510677
               ],
               [
-                86.77495479038863,
-                14.609046748318706
+                246.77495479038865,
+                30.609046748318704
               ],
               [
-                86.42124853477863,
-                14.569821463253145
+                246.42124853477864,
+                30.569821463253145
               ],
               [
-                86.06668617219518,
-                14.539288378158991
+                246.06668617219518,
+                30.539288378158993
               ],
               [
-                85.71148127774757,
-                14.517465885025
+                245.71148127774757,
+                30.517465885025
               ],
               [
-                85.35584781358223,
-                14.504367128905038
+                245.35584781358222,
+                30.504367128905038
               ],
               [
-                85.0,
-                14.5
+                245.0,
+                30.5
               ],
               [
-                84.64415218641777,
-                14.504367128905038
+                244.64415218641778,
+                30.504367128905038
               ],
               [
-                84.28851872225243,
-                14.517465885025
+                244.28851872225243,
+                30.517465885025
               ],
               [
-                83.93331382780482,
-                14.539288378158991
+                243.93331382780482,
+                30.539288378158993
               ],
               [
-                83.57875146522137,
-                14.569821463253145
+                243.57875146522136,
+                30.569821463253145
               ],
               [
-                83.22504520961137,
-                14.609046748318706
+                243.22504520961135,
+                30.609046748318704
               ],
               [
-                82.87240812039725,
-                14.656940605510675
+                242.87240812039727,
+                30.656940605510677
               ],
               [
-                82.52105261297564,
-                14.713474185360353
+                242.52105261297564,
+                30.713474185360354
               ],
               [
-                82.17119033076614,
-                14.778613434153158
+                242.17119033076614,
+                30.778613434153158
               ],
               [
-                81.8230320177254,
-                14.852319114441336
+                241.82303201772538,
+                30.852319114441336
               ],
               [
-                81.47678739140267,
-                14.934546828679112
+                241.47678739140267,
+                30.93454682867911
               ],
               [
-                81.13266501661397,
-                15.025247045966122
+                241.13266501661397,
+                31.025247045966122
               ],
               [
-                80.7908721798103,
-                15.124365131882971
+                240.7908721798103,
+                31.12436513188297
               ],
               [
-                80.45161476421607,
-                15.231841381400969
+                240.45161476421606,
+                31.23184138140097
               ],
               [
-                80.11509712581281,
-                15.347611054846197
+                240.1150971258128,
+                31.347611054846197
               ],
               [
-                79.78152197024266,
-                15.471604416896287
+                239.78152197024266,
+                31.471604416896287
               ],
               [
-                79.4510902307062,
-                15.603746778586343
+                239.4510902307062,
+                31.60374677858634
               ],
               [
-                79.12400094692765,
-                15.743958542298804
+                239.12400094692765,
+                31.743958542298806
               ],
               [
-                78.80045114526091,
-                15.89215524971007
+                238.80045114526092,
+                31.892155249710072
               ],
               [
-                78.48063572000821,
-                16.04824763266503
+                238.4806357200082,
+                32.04824763266503
               ],
               [
-                78.16474731602304,
-                16.212141666948853
+                238.16474731602304,
+                32.21214166694885
               ],
               [
-                77.85297621266812,
-                16.383738628923684
+                237.85297621266812,
+                32.38373862892368
               ],
               [
-                77.54551020919828,
-                16.562935154996055
+                237.54551020919828,
+                32.562935154996055
               ],
               [
-                77.24253451163709,
-                16.749623303879247
+                237.2425345116371,
+                32.74962330387925
               ],
               [
-                76.94423162121578,
-                16.943690621613094
+                236.94423162121578,
+                32.943690621613094
               ],
               [
-                76.65078122444125,
-                17.145020209302036
+                236.65078122444123,
+                33.14502020930203
               ],
               [
-                76.36236008485972,
-                17.353490793530646
+                236.36236008485972,
+                33.353490793530646
               ],
               [
-                76.07914193658091,
-                17.56897679941421
+                236.07914193658092,
+                33.56897679941421
               ],
               [
-                75.80129737962714,
-                17.79134842624031
+                235.80129737962713,
+                33.79134842624031
               ],
               [
-                75.52899377717024,
-                18.020471725655973
+                235.52899377717023,
+                34.02047172565597
               ],
               [
-                75.26239515471823,
-                18.256208682353094
+                235.26239515471823,
+                34.25620868235309
               ],
               [
-                75.00166210131253,
-                18.49841729720373
+                235.00166210131252,
+                34.49841729720373
               ],
               [
-                74.74695167279506,
-                18.74695167279506
+                234.74695167279506,
+                34.74695167279506
               ],
               [
-                74.49841729720373,
-                19.001662101312526
+                234.49841729720373,
+                35.001662101312526
               ],
               [
-                74.25620868235309,
-                19.26239515471823
+                234.2562086823531,
+                35.262395154718234
               ],
               [
-                74.02047172565597,
-                19.52899377717024
+                234.02047172565597,
+                35.52899377717024
               ],
               [
-                73.79134842624032,
-                19.80129737962714
+                233.79134842624032,
+                35.801297379627144
               ],
               [
-                73.56897679941422,
-                20.07914193658091
+                233.5689767994142,
+                36.07914193658091
               ],
               [
-                73.35349079353065,
-                20.362360084859716
+                233.35349079353065,
+                36.362360084859716
               ],
               [
-                73.14502020930203,
-                20.65078122444124
+                233.14502020930203,
+                36.65078122444124
               ],
               [
-                72.94369062161309,
-                20.94423162121577
+                232.9436906216131,
+                36.94423162121577
               ],
               [
-                72.74962330387925,
-                21.24253451163709
+                232.74962330387925,
+                37.24253451163709
               ],
               [
-                72.56293515499605,
-                21.545510209198284
+                232.56293515499607,
+                37.545510209198284
               ],
               [
-                72.38373862892368,
-                21.852976212668132
+                232.38373862892368,
+                37.85297621266813
               ],
               [
-                72.21214166694885,
-                22.164747316023032
+                232.21214166694887,
+                38.16474731602303
               ],
               [
-                72.04824763266502,
-                22.480635720008202
+                232.04824763266504,
+                38.4806357200082
               ],
               [
-                71.89215524971007,
-                22.80045114526091
+                231.89215524971007,
+                38.80045114526091
               ],
               [
-                71.7439585422988,
-                23.124000946927644
+                231.7439585422988,
+                39.124000946927644
               ],
               [
-                71.60374677858634,
-                23.451090230706196
+                231.60374677858636,
+                39.4510902307062
               ],
               [
-                71.47160441689628,
-                23.781521970242668
+                231.4716044168963,
+                39.78152197024267
               ],
               [
-                71.3476110548462,
-                24.115097125812806
+                231.3476110548462,
+                40.1150971258128
               ],
               [
-                71.23184138140097,
-                24.451614764216075
+                231.23184138140095,
+                40.451614764216075
               ],
               [
-                71.12436513188297,
-                24.790872179810297
+                231.12436513188297,
+                40.79087217981029
               ],
               [
-                71.02524704596613,
-                25.132665016613974
+                231.02524704596613,
+                41.13266501661397
               ],
               [
-                70.93454682867912,
-                25.47678739140267
+                230.93454682867912,
+                41.476787391402674
               ],
               [
-                70.85231911444134,
-                25.823032017725385
+                230.85231911444134,
+                41.82303201772538
               ],
               [
-                70.77861343415316,
-                26.171190330766134
+                230.77861343415316,
+                42.17119033076614
               ],
               [
-                70.71347418536035,
-                26.521052612975634
+                230.71347418536035,
+                42.52105261297563
               ],
               [
-                70.65694060551067,
-                26.872408120397253
+                230.65694060551067,
+                42.87240812039725
               ],
               [
-                70.6090467483187,
-                27.225045209611363
+                230.60904674831872,
+                43.225045209611366
               ],
               [
-                70.56982146325315,
-                27.57875146522137
+                230.56982146325313,
+                43.578751465221366
               ],
               [
-                70.53928837815899,
-                27.933313827804817
+                230.539288378159,
+                43.93331382780482
               ],
               [
-                70.517465885025,
-                28.28851872225244
+                230.517465885025,
+                44.28851872225244
               ],
               [
-                70.50436712890505,
-                28.64415218641777
+                230.50436712890505,
+                44.64415218641777
               ],
               [
-                70.5,
-                29.0
+                230.5,
+                45.0
               ],
               [
-                70.50436712890505,
-                29.355847813582226
+                230.50436712890505,
+                45.35584781358222
               ],
               [
-                70.517465885025,
-                29.711481277747556
+                230.517465885025,
+                45.71148127774756
               ],
               [
-                70.53928837815899,
-                30.06668617219518
+                230.539288378159,
+                46.066686172195176
               ],
               [
-                70.56982146325315,
-                30.421248534778627
+                230.56982146325313,
+                46.42124853477863
               ],
               [
-                70.6090467483187,
-                30.774954790388634
+                230.60904674831872,
+                46.774954790388634
               ],
               [
-                70.65694060551067,
-                31.127591879602743
+                230.65694060551067,
+                47.12759187960274
               ],
               [
-                70.71347418536035,
-                31.478947387024363
+                230.71347418536035,
+                47.47894738702436
               ],
               [
-                70.77861343415316,
-                31.828809669233863
+                230.77861343415316,
+                47.82880966923386
               ],
               [
-                70.85231911444134,
-                32.17696798227461
+                230.85231911444134,
+                48.17696798227461
               ],
               [
-                70.93454682867912,
-                32.523212608597326
+                230.93454682867912,
+                48.523212608597326
               ],
               [
-                71.02524704596613,
-                32.86733498338602
+                231.02524704596613,
+                48.86733498338602
               ],
               [
-                71.12436513188297,
-                33.2091278201897
+                231.12436513188297,
+                49.2091278201897
               ],
               [
-                71.23184138140097,
-                33.548385235783925
+                231.23184138140095,
+                49.548385235783925
               ],
               [
-                71.3476110548462,
-                33.88490287418719
+                231.3476110548462,
+                49.88490287418719
               ],
               [
-                71.47160441689628,
-                34.21847802975733
+                231.4716044168963,
+                50.21847802975733
               ],
               [
-                71.60374677858634,
-                34.5489097692938
+                231.60374677858636,
+                50.5489097692938
               ],
               [
-                71.7439585422988,
-                34.87599905307235
+                231.7439585422988,
+                50.87599905307235
               ],
               [
-                71.89215524971007,
-                35.199548854739085
+                231.89215524971007,
+                51.199548854739085
               ],
               [
-                72.04824763266502,
-                35.5193642799918
+                232.04824763266504,
+                51.5193642799918
               ],
               [
-                72.21214166694885,
-                35.83525268397697
+                232.21214166694887,
+                51.83525268397697
               ],
               [
-                72.38373862892368,
-                36.14702378733187
+                232.38373862892368,
+                52.14702378733187
               ],
               [
-                72.56293515499605,
-                36.454489790801716
+                232.56293515499607,
+                52.454489790801716
               ],
               [
-                72.74962330387925,
-                36.757465488362904
+                232.74962330387925,
+                52.757465488362904
               ],
               [
-                72.94369062161309,
-                37.05576837878423
+                232.9436906216131,
+                53.05576837878423
               ],
               [
-                73.14502020930203,
-                37.349218775558754
+                233.14502020930203,
+                53.349218775558754
               ],
               [
-                73.35349079353065,
-                37.637639915140284
+                233.35349079353065,
+                53.637639915140284
               ],
               [
-                73.5689767994142,
-                37.92085806341909
+                233.5689767994142,
+                53.92085806341909
               ],
               [
-                73.79134842624032,
-                38.198702620372856
+                233.79134842624032,
+                54.198702620372856
               ],
               [
-                74.02047172565597,
-                38.47100622282976
+                234.02047172565597,
+                54.47100622282976
               ],
               [
-                74.25620868235309,
-                38.737604845281766
+                234.2562086823531,
+                54.737604845281766
               ],
               [
-                74.49841729720373,
-                38.99833789868747
+                234.49841729720373,
+                54.99833789868747
               ],
               [
-                74.74695167279506,
-                39.25304832720494
+                234.74695167279506,
+                55.25304832720494
               ],
               [
-                75.00166210131253,
-                39.50158270279627
+                235.00166210131252,
+                55.50158270279627
               ],
               [
-                75.26239515471823,
-                39.7437913176469
+                235.26239515471823,
+                55.7437913176469
               ],
               [
-                75.52899377717023,
-                39.97952827434402
+                235.52899377717023,
+                55.97952827434402
               ],
               [
-                75.80129737962713,
-                40.20865157375968
+                235.80129737962713,
+                56.20865157375968
               ],
               [
-                76.07914193658091,
-                40.431023200585784
+                236.0791419365809,
+                56.431023200585784
               ],
               [
-                76.36236008485972,
-                40.646509206469354
+                236.36236008485972,
+                56.646509206469354
               ],
               [
-                76.65078122444125,
-                40.85497979069797
+                236.65078122444123,
+                56.85497979069797
               ],
               [
-                76.94423162121576,
-                41.056309378386906
+                236.94423162121578,
+                57.056309378386906
               ],
               [
-                77.24253451163709,
-                41.25037669612075
+                237.2425345116371,
+                57.25037669612075
               ],
               [
-                77.54551020919828,
-                41.437064845003945
+                237.54551020919828,
+                57.437064845003945
               ],
               [
-                77.85297621266812,
-                41.61626137107631
+                237.85297621266812,
+                57.61626137107631
               ],
               [
-                78.16474731602302,
-                41.78785833305115
+                238.16474731602304,
+                57.78785833305115
               ],
               [
-                78.4806357200082,
-                41.95175236733497
+                238.4806357200082,
+                57.95175236733497
               ],
               [
-                78.80045114526091,
-                42.10784475028993
+                238.8004511452609,
+                58.10784475028993
               ],
               [
-                79.12400094692764,
-                42.256041457701194
+                239.12400094692765,
+                58.256041457701194
               ],
               [
-                79.45109023070619,
-                42.39625322141366
+                239.4510902307062,
+                58.39625322141366
               ],
               [
-                79.78152197024268,
-                42.528395583103716
+                239.78152197024266,
+                58.528395583103716
               ],
               [
-                80.11509712581281,
-                42.6523889451538
+                240.1150971258128,
+                58.6523889451538
               ],
               [
-                80.45161476421607,
-                42.76815861859903
+                240.45161476421606,
+                58.76815861859903
               ],
               [
-                80.7908721798103,
-                42.87563486811703
+                240.7908721798103,
+                58.87563486811703
               ],
               [
-                81.13266501661397,
-                42.974752954033875
+                241.13266501661397,
+                58.974752954033875
               ],
               [
-                81.47678739140267,
-                43.06545317132089
+                241.47678739140267,
+                59.06545317132089
               ],
               [
-                81.82303201772538,
-                43.147680885558664
+                241.82303201772538,
+                59.147680885558664
               ],
               [
-                82.17119033076614,
-                43.22138656584684
+                242.17119033076614,
+                59.22138656584684
               ],
               [
-                82.52105261297562,
-                43.286525814639646
+                242.52105261297564,
+                59.286525814639646
               ],
               [
-                82.87240812039725,
-                43.34305939448932
+                242.87240812039724,
+                59.34305939448932
               ],
               [
-                83.22504520961137,
-                43.390953251681296
+                243.22504520961138,
+                59.390953251681296
               ],
               [
-                83.57875146522137,
-                43.43017853674685
+                243.5787514652214,
+                59.43017853674685
               ],
               [
-                83.93331382780482,
-                43.46071162184101
+                243.93331382780482,
+                59.46071162184101
               ],
               [
-                84.28851872225243,
-                43.482534114974996
+                244.28851872225243,
+                59.482534114974996
               ],
               [
-                84.64415218641777,
-                43.49563287109496
+                244.64415218641778,
+                59.49563287109496
               ],
               [
-                85.0,
-                43.5
+                245.0,
+                59.5
               ],
               [
-                85.35584781358223,
-                43.49563287109496
+                245.35584781358222,
+                59.49563287109496
               ],
               [
-                85.71148127774755,
-                43.482534114974996
+                245.71148127774757,
+                59.482534114974996
               ],
               [
-                86.06668617219518,
-                43.46071162184101
+                246.06668617219518,
+                59.46071162184101
               ],
               [
-                86.42124853477863,
-                43.43017853674685
+                246.4212485347786,
+                59.43017853674685
               ],
               [
-                86.77495479038862,
-                43.390953251681296
+                246.77495479038862,
+                59.390953251681296
               ],
               [
-                87.12759187960275,
-                43.34305939448932
+                247.12759187960276,
+                59.34305939448932
               ],
               [
-                87.47894738702436,
-                43.286525814639646
+                247.47894738702436,
+                59.286525814639646
               ],
               [
-                87.82880966923386,
-                43.22138656584684
+                247.82880966923386,
+                59.22138656584684
               ],
               [
-                88.17696798227462,
-                43.147680885558664
+                248.17696798227462,
+                59.147680885558664
               ],
               [
-                88.52321260859732,
-                43.06545317132089
+                248.52321260859733,
+                59.06545317132089
               ],
               [
-                88.86733498338603,
-                42.97475295403388
+                248.86733498338603,
+                58.97475295403388
               ],
               [
-                89.2091278201897,
-                42.87563486811703
+                249.2091278201897,
+                58.87563486811703
               ],
               [
-                89.54838523578393,
-                42.76815861859903
+                249.5483852357839,
+                58.76815861859903
               ],
               [
-                89.88490287418719,
-                42.6523889451538
+                249.8849028741872,
+                58.6523889451538
               ],
               [
-                90.21847802975732,
-                42.528395583103716
+                250.2184780297573,
+                58.528395583103716
               ],
               [
-                90.5489097692938,
-                42.39625322141366
+                250.5489097692938,
+                58.39625322141366
               ],
               [
-                90.87599905307235,
-                42.256041457701194
+                250.87599905307235,
+                58.256041457701194
               ],
               [
-                91.19954885473909,
-                42.10784475028993
+                251.19954885473908,
+                58.10784475028993
               ],
               [
-                91.51936427999179,
-                41.951752367334976
+                251.5193642799918,
+                57.951752367334976
               ],
               [
-                91.83525268397696,
-                41.78785833305115
+                251.83525268397696,
+                57.78785833305115
               ],
               [
-                92.14702378733186,
-                41.61626137107632
+                252.14702378733188,
+                57.61626137107632
               ],
               [
-                92.45448979080172,
-                41.437064845003945
+                252.45448979080172,
+                57.437064845003945
               ],
               [
-                92.75746548836291,
-                41.25037669612075
+                252.7574654883629,
+                57.25037669612075
               ],
               [
-                93.05576837878422,
-                41.05630937838691
+                253.05576837878422,
+                57.05630937838691
               ],
               [
-                93.34921877555875,
-                40.85497979069797
+                253.34921877555874,
+                56.85497979069797
               ],
               [
-                93.63763991514028,
-                40.64650920646936
+                253.63763991514028,
+                56.64650920646936
               ],
               [
-                93.92085806341909,
-                40.43102320058579
+                253.9208580634191,
+                56.43102320058579
               ],
               [
-                94.19870262037286,
-                40.20865157375968
+                254.19870262037287,
+                56.20865157375968
               ],
               [
-                94.47100622282976,
-                39.97952827434403
+                254.47100622282977,
+                55.97952827434403
               ],
               [
-                94.73760484528177,
-                39.74379131764691
+                254.73760484528177,
+                55.74379131764691
               ],
               [
-                94.99833789868747,
-                39.50158270279627
+                254.99833789868748,
+                55.50158270279627
               ],
               [
-                95.25304832720494,
-                39.253048327204944
+                255.25304832720494,
+                55.253048327204944
               ],
               [
-                95.50158270279627,
-                38.998337898687474
+                255.50158270279627,
+                54.998337898687474
               ],
               [
-                95.74379131764691,
-                38.73760484528177
+                255.7437913176469,
+                54.73760484528177
               ],
               [
-                95.97952827434402,
-                38.47100622282977
+                255.97952827434403,
+                54.47100622282977
               ],
               [
-                96.20865157375968,
-                38.19870262037287
+                256.20865157375965,
+                54.19870262037287
               ],
               [
-                96.43102320058578,
-                37.9208580634191
+                256.4310232005858,
+                53.9208580634191
               ],
               [
-                96.64650920646935,
-                37.637639915140284
+                256.6465092064694,
+                53.637639915140284
               ],
               [
-                96.85497979069797,
-                37.349218775558754
+                256.85497979069794,
+                53.349218775558754
               ],
               [
-                97.05630937838691,
-                37.05576837878423
+                257.0563093783869,
+                53.05576837878423
               ],
               [
-                97.25037669612075,
-                36.75746548836291
+                257.2503766961207,
+                52.75746548836291
               ],
               [
-                97.43706484500395,
-                36.454489790801716
+                257.43706484500393,
+                52.454489790801716
               ],
               [
-                97.61626137107632,
-                36.147023787331875
+                257.6162613710763,
+                52.147023787331875
               ],
               [
-                97.78785833305115,
-                35.83525268397697
+                257.78785833305113,
+                51.83525268397697
               ],
               [
-                97.95175236733496,
-                35.519364279991805
+                257.95175236733496,
+                51.519364279991805
               ],
               [
-                98.10784475028993,
-                35.1995488547391
+                258.1078447502899,
+                51.1995488547391
               ],
               [
-                98.25604145770119,
-                34.87599905307236
+                258.2560414577012,
+                50.87599905307236
               ],
               [
-                98.39625322141366,
-                34.548909769293815
+                258.39625322141364,
+                50.548909769293815
               ],
               [
-                98.52839558310372,
-                34.21847802975733
+                258.5283955831037,
+                50.21847802975733
               ],
               [
-                98.6523889451538,
-                33.88490287418719
+                258.6523889451538,
+                49.88490287418719
               ],
               [
-                98.76815861859903,
-                33.548385235783925
+                258.76815861859905,
+                49.548385235783925
               ],
               [
-                98.87563486811703,
-                33.20912782018971
+                258.875634868117,
+                49.20912782018971
               ],
               [
-                98.97475295403387,
-                32.86733498338603
+                258.9747529540339,
+                48.86733498338603
               ],
               [
-                99.06545317132088,
-                32.52321260859733
+                259.0654531713209,
+                48.52321260859733
               ],
               [
-                99.14768088555866,
-                32.17696798227462
+                259.14768088555866,
+                48.17696798227462
               ],
               [
-                99.22138656584684,
-                31.828809669233866
+                259.22138656584684,
+                47.82880966923386
               ],
               [
-                99.28652581463965,
-                31.478947387024377
+                259.2865258146396,
+                47.47894738702438
               ],
               [
-                99.34305939448933,
-                31.127591879602754
+                259.34305939448933,
+                47.127591879602754
               ],
               [
-                99.3909532516813,
-                30.774954790388634
+                259.3909532516813,
+                46.774954790388634
               ],
               [
-                99.43017853674685,
-                30.421248534778627
+                259.43017853674684,
+                46.42124853477863
               ],
               [
-                99.46071162184101,
-                30.066686172195176
+                259.460711621841,
+                46.066686172195176
               ],
               [
-                99.482534114975,
-                29.711481277747563
+                259.482534114975,
+                45.71148127774756
               ],
               [
-                99.49563287109495,
-                29.35584781358223
+                259.495632871095,
+                45.35584781358223
               ],
               [
-                99.5,
-                29.0
+                259.5,
+                45.0
               ]
             ]
           ]
         },
         "ampliacion": {
-          "type": "MultiPolygon",
+          "type": "Polygon",
           "coordinates": [
             [
               [
-                [
-                  105.0,
-                  50.0
-                ],
-                [
-                  105.0,
-                  80.0
-                ],
-                [
-                  115.0,
-                  80.0
-                ],
-                [
-                  115.0,
-                  50.0
-                ],
-                [
-                  105.0,
-                  50.0
-                ]
+                255.3,
+                80.0
+              ],
+              [
+                255.3,
+                128.2
+              ],
+              [
+                200.3,
+                128.2
+              ],
+              [
+                200.3,
+                80.0
+              ],
+              [
+                255.3,
+                80.0
               ]
-            ],
+            ]
+          ]
+        },
+        "interior:ALMACEN": {
+          "type": "Polygon",
+          "coordinates": [
             [
               [
-                [
-                  45.0,
-                  142.0
-                ],
-                [
-                  45.0,
-                  158.0
-                ],
-                [
-                  95.0,
-                  158.0
-                ],
-                [
-                  95.0,
-                  142.0
-                ],
-                [
-                  45.0,
-                  142.0
-                ]
+                172.1,
+                30.0
+              ],
+              [
+                172.1,
+                88.6
+              ],
+              [
+                90.0,
+                88.6
+              ],
+              [
+                90.0,
+                30.0
+              ],
+              [
+                172.1,
+                30.0
+              ]
+            ]
+          ]
+        },
+        "interior:PROD-CUL": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                200.3,
+                30.0
+              ],
+              [
+                200.3,
+                60.0
+              ],
+              [
+                176.3,
+                60.0
+              ],
+              [
+                176.3,
+                30.0
+              ],
+              [
+                200.3,
+                30.0
+              ]
+            ]
+          ]
+        },
+        "interior:PROD-CIG": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                134.0,
+                94.2
+              ],
+              [
+                134.0,
+                119.2
+              ],
+              [
+                90.0,
+                119.2
+              ],
+              [
+                90.0,
+                94.2
+              ],
+              [
+                134.0,
+                94.2
+              ]
+            ]
+          ]
+        },
+        "interior:SUP-01-07": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                172.0,
+                94.2
+              ],
+              [
+                172.0,
+                119.2
+              ],
+              [
+                134.0,
+                119.2
+              ],
+              [
+                134.0,
+                94.2
+              ],
+              [
+                172.0,
+                94.2
+              ]
+            ]
+          ]
+        },
+        "interior:SUP-03": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                200.3,
+                72.0
+              ],
+              [
+                200.3,
+                90.0
+              ],
+              [
+                190.3,
+                90.0
+              ],
+              [
+                190.3,
+                72.0
+              ],
+              [
+                200.3,
+                72.0
+              ]
+            ]
+          ]
+        },
+        "interior:SUP-04": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                189.3,
+                94.2
+              ],
+              [
+                189.3,
+                114.2
+              ],
+              [
+                176.3,
+                114.2
+              ],
+              [
+                176.3,
+                94.2
+              ],
+              [
+                189.3,
+                94.2
+              ]
+            ]
+          ]
+        },
+        "interior:SUP-05-06": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                190.3,
+                60.0
+              ],
+              [
+                190.3,
+                90.0
+              ],
+              [
+                176.3,
+                90.0
+              ],
+              [
+                176.3,
+                60.0
+              ],
+              [
+                190.3,
+                60.0
+              ]
+            ]
+          ]
+        },
+        "interior:SUP-08": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                196.3,
+                114.2
+              ],
+              [
+                196.3,
+                128.2
+              ],
+              [
+                176.3,
+                128.2
+              ],
+              [
+                176.3,
+                114.2
+              ],
+              [
+                196.3,
+                114.2
+              ]
+            ]
+          ]
+        },
+        "interior:SUP-02-WIP": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                199.3,
+                94.2
+              ],
+              [
+                199.3,
+                104.2
+              ],
+              [
+                189.3,
+                104.2
+              ],
+              [
+                189.3,
+                94.2
+              ],
+              [
+                199.3,
+                94.2
+              ]
+            ]
+          ]
+        },
+        "interior:CIRC-FRONTAL": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                200.3,
+                90.0
+              ],
+              [
+                200.3,
+                94.2
+              ],
+              [
+                90.0,
+                94.2
+              ],
+              [
+                90.0,
+                90.0
+              ],
+              [
+                200.3,
+                90.0
+              ]
+            ]
+          ]
+        },
+        "interior:CIRC-LATERAL": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                176.3,
+                30.0
+              ],
+              [
+                176.3,
+                90.0
+              ],
+              [
+                172.1,
+                90.0
+              ],
+              [
+                172.1,
+                30.0
+              ],
+              [
+                176.3,
+                30.0
+              ]
+            ]
+          ]
+        },
+        "interior:CIRC-AUXILIARES": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                176.3,
+                94.2
+              ],
+              [
+                176.3,
+                128.2
+              ],
+              [
+                172.1,
+                128.2
+              ],
+              [
+                172.1,
+                94.2
+              ],
+              [
+                176.3,
+                94.2
               ]
             ]
           ]
@@ -6264,32 +8165,32 @@
           "coordinates": [
             [
               [
-                5.0,
-                142.0
+                90.0,
+                128.2
               ],
               [
-                105.0,
-                142.0
+                200.3,
+                128.2
               ],
               [
-                105.0,
-                50.0
+                200.3,
+                30.0
               ],
               [
-                87.1,
-                50.0
+                172.1,
+                30.0
               ],
               [
-                87.1,
-                108.6
+                172.1,
+                88.6
               ],
               [
-                5.0,
-                108.6
+                90.0,
+                88.6
               ],
               [
-                5.0,
-                142.0
+                90.0,
+                128.2
               ]
             ]
           ]
@@ -6305,34 +8206,46 @@
       "tipo": "Agrupación de estudio: M2-09 a M2-12",
       "superficie_documental_m2": 23565,
       "superficie_geometrica_m2": 23566.142100048568,
-      "nave_m2": 9350.0,
+      "nave_m2": 10395.0,
+      "programa_vigente_distribuido": false,
+      "base_comprobaciones_geometricas": "programa_antecedente_distribuido; stocks y operación vigentes pendientes de redistribuir",
+      "ampliacion_remanente_programa_vigente_m2": null,
       "almacen_m2": 4811.06,
-      "reserva_cubierta_adicional_m2": 4538.9400000000005,
+      "reserva_cubierta_adicional_m2": 5583.9400000000005,
       "escenario_cubierto_inicial_m2": [
         7451.06,
-        9101.060000000001
+        9679.119999999999
       ],
-      "incertidumbre_inicial_compacto_a_holgado_m2": 1650.000000000001,
-      "holgura_dibujo_sobre_escenario_holgado_m2": 248.9399999999987,
+      "incertidumbre_inicial_compacto_a_holgado_m2": 2228.0599999999986,
+      "holgura_dibujo_sobre_escenario_holgado_m2": 715.880000000001,
+      "distribucion_interior": {
+        "estado": "pendiente_de_distribucion_funcional",
+        "limite": "Nave enL revisada y contraste escalar; falta distribuir todas las funciones con corredores propios. No hereda la plantilla rectangular ni la comprobación funcional de cinco parcelas."
+      },
       "mercancias_union_m2": 3871.475323394915,
       "patio_rectangular_m2": 3867.5,
       "fondo_libre_patio_m": 65.0,
       "fondo_patio_horizontal": true,
-      "frente_patio_nave_m": 48.0,
-      "personal_union_m2": 1342.0,
-      "libre_sin_asignar_actual_m2": 9002.666776653645,
-      "ampliacion_ilustrada_m2": 1200.0,
-      "ampliacion_sobre_parcela_documental_pct": 5.092297899427116,
-      "ampliacion_sobre_nave_inicial_pct": 12.834224598930481,
-      "nave_futura_ilustrada_m2": 10550.0,
+      "frente_patio_nave_m": 49.5,
+      "personal_union_m2": 1798.0,
+      "contraste_aparcamiento": {
+        "plazas_declaradas_de_estudio": 32,
+        "disposicion_acotada": false,
+        "cumplimiento_integral_acreditado": false,
+        "estado": "regla_aplicable_pendiente_de_contraste"
+      },
+      "libre_sin_asignar_actual_m2": 7501.6667766536475,
+      "ampliacion_ilustrada_m2": 400.0,
+      "ampliacion_sobre_parcela_documental_pct": 1.6974326331423721,
+      "ampliacion_sobre_nave_inicial_pct": 3.848003848003848,
+      "nave_futura_ilustrada_m2": 10795.0,
       "piezas_crecimiento_m2": [
-        800.0,
         400.0
       ],
       "ensayos_crecimiento": [
         {
           "umbral_superficial_m2": 1000,
-          "piezas_ilustradas_alcanzan_umbral": true
+          "piezas_ilustradas_alcanzan_umbral": false
         },
         {
           "umbral_superficial_m2": 2000,
@@ -6367,7 +8280,7 @@
         }
       ],
       "retranqueos_condicion": "Banda conservadora de 10 m en todo el contorno para el estudio; no identifica cada frente ni acredita agrupación.",
-      "nota": "Patio rectangular junto a la fachada oriental, con 65 m de fondo libre y acceso directo propuesto desde el frente; se libera la punta estrecha de camiones. Crecimiento trasero y lateral de 1200 m², sin optimización máxima. Agrupación y adquisición pendientes.",
+      "nota": "Variante auxiliar con nave enL: cuerpo110×86,5m y anexo posterior40×22m, sin doble contar su unión. Programa escalar cubierto, distribución funcional completa pendiente. Aparcamiento y recorrido de personal reorganizados fuera del anexo. Conserva solo400m² de ampliación ilustrada; no optimiza máxima reserva.",
       "acceso_referencia_m": [
         125,
         0
@@ -6664,24 +8577,32 @@
           "coordinates": [
             [
               [
+                -35.0,
+                10.5
+              ],
+              [
                 75.0,
-                12.0
+                10.5
               ],
               [
                 75.0,
                 97.0
               ],
               [
-                -35.0,
+                5.0,
                 97.0
               ],
               [
-                -35.0,
-                12.0
+                5.0,
+                119.0
               ],
               [
-                75.0,
-                12.0
+                -35.0,
+                119.0
+              ],
+              [
+                -35.0,
+                10.5
               ]
             ]
           ]
@@ -6788,8 +8709,36 @@
           "coordinates": [
             [
               [
+                28.0,
+                117.0
+              ],
+              [
+                45.0,
+                117.0
+              ],
+              [
+                45.0,
+                101.0
+              ],
+              [
+                5.0,
+                101.0
+              ],
+              [
+                5.0,
+                117.0
+              ],
+              [
+                22.0,
+                117.0
+              ],
+              [
+                22.0,
+                120.0
+              ],
+              [
                 -36.0,
-                110.0
+                120.0
               ],
               [
                 -36.0,
@@ -6801,35 +8750,15 @@
               ],
               [
                 -42.0,
-                116.0
+                126.0
               ],
               [
-                -35.0,
-                116.0
+                28.0,
+                126.0
               ],
               [
-                -35.0,
-                121.0
-              ],
-              [
-                5.0,
-                121.0
-              ],
-              [
-                5.0,
-                105.0
-              ],
-              [
-                -35.0,
-                105.0
-              ],
-              [
-                -35.0,
-                110.0
-              ],
-              [
-                -36.0,
-                110.0
+                28.0,
+                117.0
               ]
             ]
           ]
@@ -6839,24 +8768,24 @@
           "coordinates": [
             [
               [
-                5.0,
-                105.0
+                45.0,
+                101.0
+              ],
+              [
+                45.0,
+                117.0
               ],
               [
                 5.0,
-                121.0
-              ],
-              [
-                -35.0,
-                121.0
-              ],
-              [
-                -35.0,
-                105.0
+                117.0
               ],
               [
                 5.0,
-                105.0
+                101.0
+              ],
+              [
+                45.0,
+                101.0
               ]
             ]
           ]
@@ -7897,54 +9826,28 @@
           ]
         },
         "ampliacion": {
-          "type": "MultiPolygon",
+          "type": "Polygon",
           "coordinates": [
             [
               [
-                [
-                  75.0,
-                  60.0
-                ],
-                [
-                  75.0,
-                  80.0
-                ],
-                [
-                  95.0,
-                  80.0
-                ],
-                [
-                  95.0,
-                  60.0
-                ],
-                [
-                  75.0,
-                  60.0
-                ]
-              ]
-            ],
-            [
+                95.0,
+                60.0
+              ],
               [
-                [
-                  5.0,
-                  97.0
-                ],
-                [
-                  5.0,
-                  117.0
-                ],
-                [
-                  45.0,
-                  117.0
-                ],
-                [
-                  45.0,
-                  97.0
-                ],
-                [
-                  5.0,
-                  97.0
-                ]
+                95.0,
+                80.0
+              ],
+              [
+                75.0,
+                80.0
+              ],
+              [
+                75.0,
+                60.0
+              ],
+              [
+                95.0,
+                60.0
               ]
             ]
           ]
@@ -7955,6 +9858,14 @@
             [
               [
                 -35.0,
+                119.0
+              ],
+              [
+                5.0,
+                119.0
+              ],
+              [
+                5.0,
                 97.0
               ],
               [
@@ -7963,6 +9874,14 @@
               ],
               [
                 75.0,
+                10.5
+              ],
+              [
+                -35.0,
+                10.5
+              ],
+              [
+                -35.0,
                 12.0
               ],
               [
@@ -7979,7 +9898,7 @@
               ],
               [
                 -35.0,
-                97.0
+                119.0
               ]
             ]
           ]
@@ -7989,19 +9908,23 @@
   ],
   "huellas_sha256": {
     "data/emplazamiento/configuraciones-magaz.json": "025845095e081121f0299814d6d3528e1584f8b010472a88c2908ec8756cdc08",
-    "data/emplazamiento/encajes-finalistas.json": "bfb7717cbce1bd23cf1da77846b8be3cc2f5a082505932bf76d71060efb8bd01",
-    "data/emplazamiento/envolvente-planta-preliminar.json": "5c535129784b82b456e13d7f5863cbd2d81963a49a1077ddef4084146f7b4166",
+    "data/emplazamiento/encajes-finalistas.json": "f330deecd66e6d0317ee0b4c4e3df0d55762b770f4774162493018b5d782b939",
+    "data/emplazamiento/envolvente-planta-preliminar.json": "52d4c462ec3af2901317de7c656a5c2bf9ae91d6fd16ea23d0eaa86851e0519f",
     "data/emplazamiento/fuentes/platea-li17.pdf": "85a46937754711445ada4ec90b5de24ac6bef7ed965985aaf138641451b596a4",
+    "data/emplazamiento/fuentes/urbanismo/platea-normas-modificacion-5-2024.pdf": "08350d2593ebf79f31dc9f1b4b646f84c7744caded2e58029653dc77c08f5985",
+    "data/emplazamiento/fuentes/urbanismo/plaza-modificacion-11-2022.pdf": "96ab28ae537271394113cae28dfc110189a58c772c95fa466242742b7eaf48fc",
+    "data/emplazamiento/fuentes/valcorba-plan-parcial-ordenanzas-2005-bop-soria.pdf": "868160673fd8abc4816788a43d410246ed788a6a1a9d45b53a7bae6327599836",
     "data/emplazamiento/geometria/magaz-9590308.gml": "2ed4c48994414b29db25540f156dd2f4882beedb623f7433929c85d9562f562c",
     "data/emplazamiento/geometria/magaz-9590309.gml": "057f221fd71d34a2df3726c4a560be81cfa003bf6848ce705be894ec3937dc4c",
     "data/emplazamiento/geometria/magaz-9590310.gml": "4f1a8498ed11492d657d8b3d0f3cf6b6e80cd57b76e1b5b12b258cbe76e4008f",
     "data/emplazamiento/geometria/magaz-9590311.gml": "477dc6cf619f59d698915985e87581b4961f8b6bc1385fc4cde79f481f2d4b91",
     "data/emplazamiento/geometria/magaz-m212.gml": "98dcb634a3dda771114bfa632f8c375fc05149528f598421844a37693e5001b0",
     "data/emplazamiento/geometria/plaza-ali30.gml": "97c327ed2626eb5ed7de5afedb9826e48473bbf5512b3daa6b899c718cf81130",
-    "data/emplazamiento/geometria/reigosa-p08.gml": "6a725bf3a007cc2a976a7b52aa0183e2e46f42f9c561c59c7c6445f3f7d573fb",
-    "data/emplazamiento/preseleccion.json": "31a44e68d79d2655142d607d2472682313e2825670b9c701768ef8e2fb5536bd",
-    "results/emplazamiento/almacenamiento-preliminar.json": "10429d953bdd69e4081c06bfd39cbf3853a8ac70288e8bf65bc7b7e1c1ba6f73",
-    "scripts/calcular_encaje_magaz.py": "8f5b35ad7c1e6f035510e468bf34939376cf54bc2d5e733cb13ef00fc96aec05",
-    "scripts/calcular_encajes_finalistas.py": "971494c12eaaf153e18b242dc80a10ef190bebc3e42f37755fdc9aa44aa984bb"
+    "data/emplazamiento/geometria/valcorba-b12.gml": "330f0a2d0d1a9c17aa305a35f1d0df261a57edbf69286ba0546c13cd386415dc",
+    "data/emplazamiento/preseleccion.json": "17f00ad59511cd49699f4e29fd45da1b8d3cce04fd705f540bb1e41b5209de79",
+    "results/emplazamiento/almacenamiento-preliminar.json": "fb9b9d2284047dd26c9645a7c7b756414e12d4a7a7ede5b032076fee824b0187",
+    "scripts/calcular_encaje_magaz.py": "d8ee81e6a0b7da9ef17086ee03c72032974a0519dbefa26e98183e5138eb220d",
+    "scripts/calcular_encajes_finalistas.py": "d4070f7a8ec5bd6fd1b13ff872203ff6ed64273df61538b92aeb50ddea2b3438",
+    "scripts/calcular_envolvente_planta_preliminar.py": "3cadeadce87365a74fc3d77be5126608a6fc0b17c3b170aa3f7c388b9ef14276"
   }
 }

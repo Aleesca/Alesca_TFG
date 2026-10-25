@@ -1,5 +1,5 @@
 {
-  "alcance": "Cuatro encajes conceptuales bajo el escenario inicial holgado; LI-1.7 condicionado a autonomía/adquisición sin acreditar. Incertidumbre inicial separada de crecimiento; sin acreditar capacidad, permisos ni barridos.",
+  "alcance": "Cuatro encajes con programa revisado y crecimiento separado. Valcorba sustituye A Reigosa por decision autoral; no acredita propiedad plena actual, capacidad, permisos ni barridos.",
   "preseleccion": "data/emplazamiento/preseleccion.json",
   "programa": "data/emplazamiento/envolvente-planta-preliminar.json",
   "almacen": "results/emplazamiento/almacenamiento-preliminar.json",
@@ -29,13 +29,13 @@
       "frente_retranqueo_m": 10,
       "retranqueo_condicion": "Banda conservadora de 10 m en todo el contorno para el estudio; no identifica cada frente ni acredita agrupación.",
       "nave_caja_m": [
-        -35,
+        -74,
         12,
         75,
-        97
+        92
       ],
       "almacen_origen_m": [
-        -35,
+        -74,
         12
       ],
       "patio_caja_m": [
@@ -91,7 +91,7 @@
       "ampliaciones_cajas_m": [
         [
           5,
-          97,
+          92,
           45,
           117
         ],
@@ -100,19 +100,129 @@
           60,
           95,
           80
-        ],
-        [
-          -70,
-          12,
-          -35,
-          90
         ]
       ],
       "vehiculos_origen_m": [
         80,
         15
       ],
-      "nota": "Patio rectangular junto a la fachada oriental, con 65 m de fondo libre y acceso directo propuesto desde el frente; se libera la punta estrecha de camiones. Crecimiento trasero y lateral de 1200 m², sin optimización máxima. La quinta parcela añade una pieza occidental de 2730 m²; agrupación y adquisición pendientes."
+      "nota": "Nave revisada de149×80m para distribuir reservas funcionales, con almacén común, producción lateral y auxiliares frontales conectados por corredores. Consume la pieza occidental antes denominada ampliación. Crecimiento separado de1000+400m²; no es máximo ni capacidad garantizada. Mantiene patio y paso exterior de personal. Agrupación y adquisición pendientes.",
+      "distribucion_interior": {
+        "tipo": "bloques_propios",
+        "rectangulos": [
+          {
+            "id": "ALMACEN",
+            "tipo": "almacen",
+            "caja_m": [
+              -74,
+              12,
+              8.1,
+              70.6
+            ]
+          },
+          {
+            "id": "PROD-CIG",
+            "tipo": "funcion",
+            "caja_m": [
+              12.3,
+              12,
+              56.3,
+              37
+            ]
+          },
+          {
+            "id": "PROD-CUL",
+            "tipo": "funcion",
+            "caja_m": [
+              12.3,
+              37,
+              36.3,
+              67
+            ]
+          },
+          {
+            "id": "SUP-01-07",
+            "tipo": "funcion",
+            "caja_m": [
+              36.3,
+              45.6,
+              74.3,
+              70.6
+            ]
+          },
+          {
+            "id": "SUP-03",
+            "tipo": "funcion",
+            "caja_m": [
+              -74,
+              74.8,
+              -62,
+              89.8
+            ]
+          },
+          {
+            "id": "SUP-04",
+            "tipo": "funcion",
+            "caja_m": [
+              -62,
+              74.8,
+              -42,
+              87.8
+            ]
+          },
+          {
+            "id": "SUP-05-06",
+            "tipo": "funcion",
+            "caja_m": [
+              -42,
+              74.8,
+              -12,
+              88.8
+            ]
+          },
+          {
+            "id": "SUP-08",
+            "tipo": "funcion",
+            "caja_m": [
+              -12,
+              74.8,
+              8,
+              88.8
+            ]
+          },
+          {
+            "id": "SUP-02-WIP",
+            "tipo": "wip",
+            "caja_m": [
+              8,
+              74.8,
+              18,
+              84.8
+            ]
+          },
+          {
+            "id": "CIRC-FRONTAL",
+            "tipo": "circulacion",
+            "caja_m": [
+              -74,
+              70.6,
+              75,
+              74.8
+            ]
+          },
+          {
+            "id": "CIRC-LATERAL",
+            "tipo": "circulacion",
+            "caja_m": [
+              8.1,
+              12,
+              12.3,
+              70.6
+            ]
+          }
+        ],
+        "limite": "Reservas acotadas con corredores y acceso geométrico; sin dotación ni capacidad productiva acreditadas."
+      }
     },
     {
       "espacio_id": "ESP-ARA-01",
@@ -150,16 +260,16 @@
       "retranqueo_condicion": "7.5 m según ficha LI-1.7; no se añade superficie de viario común no identificada.",
       "nave_caja_m": [
         15,
-        40,
-        125,
-        125
+        27.5,
+        125.3,
+        125.7
       ],
       "almacen_origen_m": [
         15,
-        40
+        27.5
       ],
       "patio_caja_m": [
-        125,
+        125.3,
         35,
         235,
         75
@@ -203,16 +313,29 @@
         130,
         39
       ],
-      "nota": "Ejes locales desde las cotas del plano: área 35.199,84 m² frente a 35.200,36 m² publicados. Acceso supuesto por calle París. Candidatura conceptual condicionada a acreditar el objeto de venta y la autonomía del lote LI-1.7. No presupone segregación formalizada, compra independiente de 35.200,36 m² ni compra obligatoria de los 62.380 m² de Catastro.",
+      "nota": "Ejes locales desde las cotas del plano: área 35.199,84 m² frente a 35.200,36 m² publicados. Acceso supuesto por calle París. Candidatura conceptual condicionada a acreditar el objeto de venta y la autonomía del lote LI-1.7. No presupone segregación formalizada, compra independiente de 35.200,36 m² ni compra obligatoria de los 62.380 m² de Catastro. Nave revisada a110,3×98,2m con reservas funcionales acotadas; crecimiento recalculado después del programa inicial y conservando exteriores.",
       "ampliaciones_cajas_m": [
         [
-          125,
+          125.3,
           80,
           225,
-          125
+          125.7
         ]
       ],
-      "estado": "conceptual_condicionado_no_acredita_venta_independiente"
+      "estado": "conceptual_condicionado_no_acredita_venta_independiente",
+      "distribucion_interior": {
+        "tipo": "plantilla_comun",
+        "origen_m": [
+          15,
+          27.5
+        ]
+      },
+      "aparcamiento_norma": {
+        "m2_construidos_por_plaza": 200,
+        "fuente": "data/emplazamiento/fuentes/urbanismo/platea-normas-modificacion-5-2024.pdf",
+        "localizador": "BOA 13-12-2024, apartado 3.1.8, p. 35584",
+        "alcance": "Norma general; confirmar vinculación y vigencia para LI-1.7"
+      }
     },
     {
       "espacio_id": "ESP-ARA-03",
@@ -241,16 +364,16 @@
       "retranqueo_condicion": "Banda de 10 m a todos los bordes como hipótesis del esquema; retranqueos específicos no ratificados.",
       "nave_caja_m": [
         15,
-        20,
-        125,
-        105
+        15,
+        125.3,
+        113.2
       ],
       "almacen_origen_m": [
         15,
-        20
+        15
       ],
       "patio_caja_m": [
-        125,
+        125.3,
         10,
         195,
         60
@@ -298,11 +421,11 @@
         130,
         14
       ],
-      "nota": "Patio rectangular de 70 m de fondo libre junto a la nave, retirado de la punta triangular, sin recortarlo contra el lindero oblicuo. Acceso desde el frente largo supuesto. Puertas, muelles y barridos por concretar.",
+      "nota": "Patio rectangular de 70 m de fondo libre junto a la nave, retirado de la punta triangular, sin recortarlo contra el lindero oblicuo. Acceso desde el frente largo supuesto. Puertas, muelles y barridos por concretar. Nave revisada a110,3×98,2m con reservas funcionales y corredores comunes. Se reduce el crecimiento trasero al consumo del programa inicial; el encuadre industrial sigue condicionado al uso vinculado y accesorio al logístico.",
       "ampliaciones_cajas_m": [
         [
           15,
-          105,
+          113.2,
           95,
           125
         ],
@@ -312,108 +435,134 @@
           65,
           155
         ]
-      ]
+      ],
+      "distribucion_interior": {
+        "tipo": "plantilla_comun",
+        "origen_m": [
+          15,
+          15
+        ]
+      },
+      "aparcamiento_norma": {
+        "m2_construidos_por_plaza": 133,
+        "fuente": "data/emplazamiento/fuentes/urbanismo/plaza-modificacion-11-2022.pdf",
+        "localizador": "BOA 08-03-2022, apartado 3.1.11, p. 7984",
+        "alcance": "Sin aplicar reducción discrecional; vinculación y vigencia pendientes"
+      }
     },
     {
-      "espacio_id": "ESP-GAL-03",
-      "nombre": "A Reigosa P-08",
+      "espacio_id": "ESP-CYL-04",
+      "nombre": "Valcorba 2.6.B12",
       "tipo": "Parcela individual",
       "base": "gml",
-      "fuente": "data/emplazamiento/geometria/reigosa-p08.gml",
-      "referencia_catastral": "4747153NG3944N",
-      "epsg": 25829,
+      "fuente": "data/emplazamiento/geometria/valcorba-b12.gml",
+      "referencia_catastral": "8829101WM4282N",
+      "epsg": 25830,
       "eje_x_utm": [
         [
-          534317.07,
-          4694479.25
+          548503.55,
+          4623053.7
         ],
         [
-          534452.39,
-          4694491.52
+          548754.17,
+          4622933.34
         ]
       ],
       "interior_izquierda": false,
-      "superficie_documental_m2": 21470,
-      "ocupacion": 0.7,
-      "techo_maximo_m2": 18249.5,
-      "retranqueo_m": 5,
-      "frente_retranqueo_m": 10,
-      "retranqueo_condicion": "10 m al frente norte supuesto y 5 m al resto, según ordenanza de estudio; aplicación particular pendiente.",
+      "superficie_documental_m2": 38719,
+      "superficie_registral_pliego_m2": 38792.92,
+      "ocupacion": 0.45,
+      "techo_maximo_m2": 17456.81,
+      "retranqueo_m": 25,
+      "frente_retranqueo_m": 25,
+      "retranqueo_condicion": "Banda de 25 m en todo el contorno como sensibilidad conservadora, superior a 10 m a alineación y 5 m a laterales y testero. No localiza el talud ni resuelve la aplicabilidad de la afección a N-122/N-234.",
       "nave_caja_m": [
-        5,
-        50,
-        105,
-        142
+        90,
+        30,
+        200.3,
+        128.2
       ],
       "almacen_origen_m": [
-        5,
-        50
+        90,
+        30
       ],
       "patio_caja_m": [
-        5,
+        200.3,
         10,
-        123,
-        50
+        265.3,
+        70
       ],
       "acceso_trazado_m": [
         [
-          112,
+          245,
           0
         ],
         [
-          112,
-          30
-        ],
-        [
-          70,
-          30
+          245,
+          40
         ]
       ],
       "acceso_ancho_m": 8,
       "giro_centro_m": [
-        85,
-        29
+        245,
+        45
       ],
       "personal_caja_m": [
-        5,
-        150,
-        45,
-        166
+        30,
+        10,
+        90,
+        58
       ],
       "personal_trazado_m": [
         [
-          1.6,
+          65,
           0
         ],
         [
-          1.6,
-          153
+          65,
+          10
+        ]
+      ],
+      "personal_ancho_m": 6,
+      "plazas_personal": 144,
+      "aparcamiento_hipotesis": {
+        "columnas": 24,
+        "filas": 6,
+        "plaza_m": [
+          2.5,
+          5
         ],
+        "calles_entre_filas_m": 6,
+        "modulos_doble_fila": 3,
+        "exigencia_normativa_plazas_por_100m2": 1,
+        "limite": "Reserva de 60 × 48 m: tres módulos de doble fila, 24 plazas por fila y 144 plazas en total. Conteo preliminar frente a 109 plazas iniciales y 135 tras la ampliación. Distribución detallada y accesibilidad pendientes."
+      },
+      "ampliaciones_cajas_m": [
         [
-          10,
-          153
+          200.3,
+          80,
+          255.3,
+          128.2
         ]
       ],
       "vehiculos_origen_m": [
-        10,
-        14
+        205,
+        15
       ],
-      "nota": "Frente norte como hipótesis. Acceso lateral de personal de 3 m y sentido único supuesto, pendiente de contraste. Reserva trasera de ampliación manteniendo el patio y el paso lateral; conexión de servicios por desarrollar.",
-      "personal_ancho_m": 3,
-      "ampliaciones_cajas_m": [
-        [
-          45,
-          142,
-          95,
-          158
-        ],
-        [
-          105,
-          50,
-          115,
-          80
+      "distribucion_interior": {
+        "tipo": "plantilla_comun",
+        "origen_m": [
+          90,
+          30
         ]
-      ]
+      },
+      "nota": "Nave inicial de 10.831,46 m² y ampliación separada de 2.651 m² en una pieza rectangular junto a fachada. Banda conservadora de 25 m sin afección vial acreditada. Se reservan 144 plazas. Entrada propuesta desde calle Cantera; trayectorias articuladas y emergencias pendientes. Propiedad plena y precio actual desconocidos; el pliego de 2024 licitó un derecho de superficie con opción de compra.",
+      "aparcamiento_norma": {
+        "m2_construidos_por_plaza": 100,
+        "fuente": "data/emplazamiento/fuentes/valcorba-plan-parcial-ordenanzas-2005-bop-soria.pdf",
+        "localizador": "Capítulo 6.1, Industrial Productivo, categoría II",
+        "alcance": "Regla de estudio pendiente de contraste consolidado"
+      }
     }
   ],
   "umbrales_crecimiento_de_estudio_m2": [
@@ -436,9 +585,9 @@
       "retranqueo_condicion": "Banda conservadora de 10 m en todo el contorno para el estudio; no identifica cada frente ni acredita agrupación.",
       "nave_caja_m": [
         -35,
-        12,
+        10.5,
         75,
-        97
+        119
       ],
       "almacen_origen_m": [
         -35,
@@ -466,10 +615,10 @@
         40
       ],
       "personal_caja_m": [
-        -35,
-        105,
         5,
-        121
+        101,
+        45,
+        117
       ],
       "personal_trazado_m": [
         [
@@ -478,21 +627,19 @@
         ],
         [
           -39,
-          113
+          123
         ],
         [
-          -35,
-          113
+          25,
+          123
+        ],
+        [
+          25,
+          117
         ]
       ],
       "personal_ancho_m": 6,
       "ampliaciones_cajas_m": [
-        [
-          5,
-          97,
-          45,
-          117
-        ],
         [
           75,
           60,
@@ -504,7 +651,37 @@
         80,
         15
       ],
-      "nota": "Patio rectangular junto a la fachada oriental, con 65 m de fondo libre y acceso directo propuesto desde el frente; se libera la punta estrecha de camiones. Crecimiento trasero y lateral de 1200 m², sin optimización máxima. Agrupación y adquisición pendientes."
+      "nota": "Variante auxiliar con nave enL: cuerpo110×86,5m y anexo posterior40×22m, sin doble contar su unión. Programa escalar cubierto, distribución funcional completa pendiente. Aparcamiento y recorrido de personal reorganizados fuera del anexo. Conserva solo400m² de ampliación ilustrada; no optimiza máxima reserva.",
+      "nave_poligono_m": [
+        [
+          -35,
+          10.5
+        ],
+        [
+          75,
+          10.5
+        ],
+        [
+          75,
+          97
+        ],
+        [
+          5,
+          97
+        ],
+        [
+          5,
+          119
+        ],
+        [
+          -35,
+          119
+        ]
+      ],
+      "distribucion_interior": {
+        "tipo": "pendiente",
+        "limite": "Nave enL revisada y contraste escalar; falta distribuir todas las funciones con corredores propios. No hereda la plantilla rectangular ni la comprobación funcional de cinco parcelas."
+      }
     }
   ],
   "referencia_maniobra_semirremolque": {
@@ -512,5 +689,19 @@
     "url": "https://www.insst.es/documentacion/colecciones-tecnicas/ntp-notas-tecnicas-de-prevencion/31-serie-ntp-numeros-1066-a-1101-ano-2016/ntp-1.076-muelles-de-carga-y-descarga-seguridad",
     "fondo_m": 32,
     "alcance": "Recomendación de buena práctica delante del muelle para semirremolques. No valida barridos ni vehículos de 25,25 o 32 m; tampoco acredita acceso exterior, muelles o maniobra simultánea."
-  }
+  },
+  "escenario_produccion": "V300000",
+  "escenarios_produccion": "data/emplazamiento/escenarios-produccion.json",
+  "antecedentes_retirados": [
+    {
+      "espacio_id": "ESP-GAL-03",
+      "nombre": "A ReigosaP08",
+      "estado": "retirada_autoral_no_incompatibilidad",
+      "programa_previo_holgado_m2": 9101.06,
+      "nave_previa_m2": 9200,
+      "ampliacion_previa_ilustrada_m2": 1100,
+      "funcion": "Referencia para explicar mejora frente al esquema anterior, no encaje bajo programa revisado.",
+      "fuente_geometria": "data/emplazamiento/geometria/reigosa-p08.gml"
+    }
+  ]
 }

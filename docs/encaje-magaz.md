@@ -20,9 +20,9 @@ de 17,33 EUR/m² por cada cabida. La continuidad cartográfica debe distinguirse
 del régimen urbanístico del ámbito conjunto.
 
 La comparación utiliza primero el extremo holgado del programa inicial,
-9.101,06 m², con huellas de estudio de 9.200 o 9.350 m² según geometría.
-El intervalo de 7.451,06–9.101,06 m² y el almacén de 4.811,06 m² permanecen
-condicionados por sus hipótesis. Los 1.650 m² entre extremos son incertidumbre
+9.679,12 m², con distribución interior y naves revisadas de 10.831,46 o 11.920 m².
+El intervalo de 7.451,06–9.679,12 m² y el almacén de 4.811,06 m² permanecen
+condicionados por sus hipótesis. Los 2.228,06 m² entre extremos son incertidumbre
 inicial, no crecimiento. Solo tras cubrir ese programa se contrastan piezas
 adicionales y ensayos comunes de 1.000, 2.000 y 4.000 m², sin imponer un mínimo,
 un porcentaje o una norma. Su contención no acredita capacidad industrial.
@@ -50,23 +50,24 @@ y crecimiento que exige reorganizarla. Barridos, itinerarios, suministros y
 recorridos de emergencia siguen pendientes; las notas del entorno territorial
 no acreditan condiciones específicas de las parcelas añadidas.
 
-En las configuraciones actuales, la nave inicial de Magaz mide 110 × 85 m
-(9.350 m²). Se adopta una banda conservadora de 10 m en todo el perímetro
-para los edificios, sin atribuir a cada arista el carácter de vial o lindero
-privado. Ambos accesos propuestos, de mercancías y personal, se sitúan
-separados en el frente de coordenada local y ≈ 0; el personal utiliza un paso
-lateral. No se mantiene el acceso norte como conexión a un vial acreditado.
-Estas posiciones requieren contraste. El patio rectangular se sitúa junto a la
-fachada oriental, fuera de la punta estrecha, con 65 m libres perpendiculares a
-la fachada. Con su acceso ocupa 3.871,48 m² en ambas configuraciones. Mantenerlo
-libre deja dos piezas ilustradas de crecimiento de 800 y 400 m²; la quinta
-parcela añade 2.730 m² occidentales. No son reservas máximas. Las láminas usan
-escala común 1:1500 en el original A4 al 100 %, sin ejes y con barra métrica;
-las referencias técnicas y comprobaciones del patio están en SPEC-001 y en
-las entradas comunes. Las colecciones `*-memoria.pdf` amplían cada parcela
-con un campo ajustado y rótulos romanos mayores; su barra métrica indica
-la escala de reproducción. Los nombres de las zonas figuran directamente sobre el dibujo, sin leyenda;
-la memoria cita la bibliografía usada para la nomenclatura industrial.
+La configuración principal de cinco parcelas utiliza una nave de 149 × 80 m
+(11.920 m²), con las ocho reservas funcionales acotadas y corredores conectados.
+Su programa neto asciende a 9.692,98 m² por la circulación particular, frente
+a 9.679,12 m² en la plantilla común. Consume la anterior reserva occidental:
+la ampliación remanente ilustrada suma 1.400 m². La variante auxiliar de cuatro
+lotes utiliza una nave en L de 10.395 m² y 400 m² de ampliación; su distribución
+funcional permanece pendiente. No hereda la comprobación interior del caso
+principal.
+
+Se conserva una banda de estudio de 10 m en todo el perímetro para edificios,
+sin atribuir a cada arista carácter de vial o lindero privado. Los accesos de
+mercancías y personal se proponen separados en el frente local y ≈ 0, con
+paso lateral para personal. El patio oriental conserva 65 m de fondo libre;
+su unión con el acceso ocupa 3.871,48 m². La ampliación mantiene las reservas
+dibujadas, sin validar barridos, atraque, espera/desacople ni emergencias.
+Los originales A4 tienen escala 1:1500 al 100 % y barra métrica; las versiones
+para memoria ajustan el campo y se interpretan por su barra. Los bloques
+interiores representan reservas, no equipos ni capacidad industrial.
 
 ## Base auxiliar de tres parcelas: huella y retranqueos
 
@@ -142,7 +143,7 @@ muestreada cuya pérdida de área no supera ese suplemento. No se limita el
 descarte a un barrido discreto sin cota entre ángulos.
 
 La propuesta escalonada reserva el almacén completo de 58,6 × 82,1 m y
-3.038,94 m² adicionales cubiertos, dentro del intervalo A de 2.640–4.290 m².
+3.038,94 m² adicionales cubiertos, dentro del intervalo A de 2.640–4.868,06 m².
 Ese intervalo A es la superficie cubierta adicional al almacén. En el plano
 se rotula «Producción y servicios: distribución pendiente». Esta reserva pertenece únicamente a la base auxiliar de tres parcelas; no cubre el escenario holgado inicial vigente ni determina una ampliación futura disponible.
 Los bloques A se mantienen sin distribuir: líneas de culata y cigüeñal,

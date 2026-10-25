@@ -16,6 +16,7 @@ from shapely.geometry import LineString, Point, Polygon, box, mapping
 from shapely.ops import unary_union
 
 from calcular_encaje_magaz import frame, read_parcel
+from calcular_envolvente_planta_preliminar import plantilla_distribucion
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = "data/emplazamiento/encajes-finalistas.json"
@@ -30,12 +31,44 @@ DRAWING_NAMES = {
     "ESP-ARA-01": "encaje-platea-li17",
     "ESP-ARA-03": "encaje-plaza-ali30",
     "ESP-GAL-03": "encaje-reigosa-p08-finalista",
+    "ESP-CYL-04": "encaje-valcorba-b12",
 }
 
 
 def read_json(path):
     """Lee una fuente local de la revisión."""
     return json.loads((ROOT / path).read_text(encoding="utf-8"))
+
+
+def contraste_aparcamiento(case, config, building_area, future_area):
+    """Contrasta el conteo de estudio sin dar por trazadas plazas nominales."""
+    rule = case.get("aparcamiento_norma")
+    count = case.get("plazas_personal", config["plazas_estudio"])
+    result = {
+        "plazas_declaradas_de_estudio": count,
+        "disposicion_acotada": "aparcamiento_hipotesis" in case,
+        "cumplimiento_integral_acreditado": False,
+    }
+    if rule is None:
+        return result | {"estado": "regla_aplicable_pendiente_de_contraste"}
+    divisor = rule["m2_construidos_por_plaza"]
+    if not math.isfinite(divisor) or divisor <= 0:
+        raise ValueError("Regla de aparcamiento inválida")
+    initial = math.ceil(building_area / divisor)
+    future = math.ceil(future_area / divisor)
+    return result | {
+        "norma": rule,
+        "base_construida_supuesta_m2": building_area,
+        "base_futura_supuesta_m2": future_area,
+        "plazas_exigidas_iniciales": initial,
+        "plazas_exigidas_con_ampliacion": future,
+        "deficit_conteo_inicial": max(0, initial - count),
+        "deficit_conteo_con_ampliacion": max(0, future - count),
+        "estado": "conteo_insuficiente_requiere_reorganizar_exteriores"
+        if count < initial
+        else "conteo_suficiente_distribucion_y_accesibilidad_condicionadas",
+        "limite": "Se usa la huella de nave como superficie construida de estudio. Plantas adicionales, instalaciones computables y cambios del programa obligan a recalcular; no se presume reducción discrecional de la dotación.",
+    }
 
 
 def parcel(case):
@@ -133,13 +166,99 @@ def group_parcel(case):
     )
 
 
+def interior_layout(case, config, programme):
+    """Desplaza bloques funcionales sin confundir su reserva con equipos instalados."""
+    layout = case.get("distribucion_interior", {})
+    if layout.get("tipo") == "plantilla_comun":
+        template = plantilla_distribucion(
+            {"lados_m": config["almacen_dimensiones_m"], "niveles_incluido_suelo": 3},
+            programme["plantilla_distribucion"],
+        )
+        ox, oy = layout["origen_m"]
+        rectangles = [
+            {
+                "id": r["id"],
+                "tipo": r["tipo"],
+                "caja_m": [
+                    round(ox + r["origen_m"][0], 6),
+                    round(oy + r["origen_m"][1], 6),
+                    round(ox + r["origen_m"][0] + r["dimensiones_m"][0], 6),
+                    round(oy + r["origen_m"][1] + r["dimensiones_m"][1], 6),
+                ],
+            }
+            for r in template["rectangulos"]
+        ]
+    elif layout.get("tipo") == "bloques_propios":
+        rectangles = layout["rectangulos"]
+    else:
+        return {}, {
+            "estado": "pendiente_de_distribucion_funcional",
+            "limite": layout.get(
+                "limite",
+                "La suma de áreas no comprueba recursos ni conexiones interiores.",
+            ),
+        }
+    polygons = {r["id"]: box(*r["caja_m"]) for r in rectangles}
+    building = (
+        Polygon(case["nave_poligono_m"])
+        if "nave_poligono_m" in case
+        else box(*case["nave_caja_m"])
+    )
+    if len(polygons) != len(rectangles) or not building.is_valid:
+        raise ValueError("Identidad repetida o nave inválida en distribución interior")
+    for p in polygons.values():
+        if not building.buffer(TOL).covers(p):
+            raise ValueError("Bloque funcional fuera de la nave")
+    items = list(polygons.items())
+    if any(
+        a.intersection(b).area > TOL
+        for i, (_, a) in enumerate(items)
+        for _, b in items[i + 1 :]
+    ):
+        raise ValueError("Solape de bloques funcionales interiores")
+    circulation = unary_union(
+        [polygons[r["id"]] for r in rectangles if r["tipo"] == "circulacion"]
+    )
+    if circulation.geom_type != "Polygon":
+        raise ValueError("Circulación troncal interior desconectada")
+    connections = {
+        r["id"]: polygons[r["id"]].boundary.intersection(circulation.boundary).length
+        for r in rectangles
+        if r["tipo"] != "circulacion"
+    }
+    if not all(value > TOL for value in connections.values()):
+        raise ValueError("Bloque funcional sin conexión a circulación troncal")
+    functions = {r["id"] for r in programme["bloques_funcionales_A"]} - {"SUP-02"}
+    if not functions <= polygons.keys() or "SUP-02-WIP" not in polygons:
+        raise ValueError("La distribución omite una función del programa común")
+    for r in programme["bloques_funcionales_A"]:
+        if r["id"] != "SUP-02" and not math.isclose(
+            polygons[r["id"]].area, r["superficie_estandar_m2"], abs_tol=TOL
+        ):
+            raise ValueError("Reserva funcional distinta del programa holgado")
+    return {f"interior:{name}": p for name, p in polygons.items()}, {
+        "estado": "reservas_acotadas_con_conexiones_geometricas_sin_dotacion_validada",
+        "rectangulos": rectangles,
+        "circulacion_troncal_m2": circulation.area,
+        "WIP_reserva_m2": polygons["SUP-02-WIP"].area,
+        "SUP_02_reserva_total_m2": circulation.area + polygons["SUP-02-WIP"].area,
+        "frentes_adyacentes_a_circulacion_m": connections,
+        "contenido_sin_solape": True,
+        "recursos_y_capacidad_productiva_validados": False,
+    }
+
+
 def calculate(config):
     """Separa incertidumbre inicial y crecimiento sin convertirlos en admisión."""
     shortlist = read_json(config["preseleccion"])["finalistas"]
     if [c["espacio_id"] for c in config["casos"]] != shortlist:
         raise ValueError("Los encajes deben coincidir con las finalistas activas")
     storage_area = reference_storage(config)
-    programme = read_json(config["programa"])
+    current_programme = read_json(config["programa"])
+    programme = current_programme.get(
+        "programa_antecedente_distribuido", current_programme
+    )
+    is_current = programme is current_programme
     a_min = sum(r["superficie_minima_m2"] for r in programme["bloques_funcionales_A"])
     a_max = sum(r["superficie_estandar_m2"] for r in programme["bloques_funcionales_A"])
     covered = [storage_area + a_min, storage_area + a_max]
@@ -148,11 +267,14 @@ def calculate(config):
         config["preseleccion"],
         config["programa"],
         config["almacen"],
+        "scripts/calcular_envolvente_planta_preliminar.py",
         Path(__file__).relative_to(ROOT).as_posix(),
     }
     results, geometries = [], []
     all_cases = [*config["casos"], *config.get("variantes_magaz", [])]
     for case in all_cases:
+        if "aparcamiento_norma" in case:
+            paths.add(case["aparcamiento_norma"]["fuente"])
         shared = []
         if case["base"] == "agrupacion_gml":
             plot, group, shared, sources = group_parcel(case)
@@ -173,7 +295,9 @@ def calculate(config):
             box(-1000, case["frente_retranqueo_m"], 1000, 1000)
         )
         x, y = case["almacen_origen_m"]
-        width, depth = config["almacen_dimensiones_m"]
+        width, depth = case.get(
+            "almacen_dimensiones_m", config["almacen_dimensiones_m"]
+        )
         road = (
             LineString(case["acceso_trazado_m"])
             .buffer(case["acceso_ancho_m"] / 2, cap_style="flat", join_style="mitre")
@@ -193,7 +317,9 @@ def calculate(config):
         shapes = {
             "parcela": plot,
             "envolvente": envelope,
-            "nave": box(*case["nave_caja_m"]),
+            "nave": Polygon(case["nave_poligono_m"])
+            if "nave_poligono_m" in case
+            else box(*case["nave_caja_m"]),
             "almacen": box(x, y, x + width, y + depth),
             "patio": yard,
             "mercancias": unary_union(
@@ -218,6 +344,26 @@ def calculate(config):
             ),
             "ampliacion": unary_union(future),
         }
+        interior_shapes, interior = interior_layout(case, config, programme)
+        shapes.update(interior_shapes)
+        if (
+            interior_shapes
+            and shapes["almacen"]
+            .symmetric_difference(interior_shapes["interior:ALMACEN"])
+            .area
+            > TOL
+        ):
+            raise ValueError("La distribución interior cambia el almacén común")
+        programme_covered = list(covered)
+        if "SUP_02_reserva_total_m2" in interior:
+            previous = next(
+                r["superficie_estandar_m2"]
+                for r in programme["bloques_funcionales_A"]
+                if r["id"] == "SUP-02"
+            )
+            programme_covered[1] = round(
+                covered[1] - previous + interior["SUP_02_reserva_total_m2"], 2
+            )
         building, expansion = shapes["nave"], shapes["ampliacion"]
         frontage = building.boundary.intersection(yard.boundary)
         fx0, _fy0, fx1, _fy1 = (
@@ -243,7 +389,8 @@ def calculate(config):
             "reserva_giro_en_patio": yard.buffer(TOL).covers(shapes["giro"]),
             "nave_en_envolvente_supuesta": envelope.buffer(TOL).covers(building),
             "almacen_en_nave": building.buffer(TOL).covers(shapes["almacen"]),
-            "escenario_holgado_inicial_cubierto": building.area + TOL >= covered[1],
+            "escenario_holgado_inicial_cubierto": building.area + TOL
+            >= programme_covered[1],
             "exteriores_dentro_parcela": all(
                 plot.buffer(TOL).covers(shapes[k]) for k in ("mercancias", "personal")
             ),
@@ -281,7 +428,8 @@ def calculate(config):
                 and building.area + expansion.area <= limit
             ),
         }
-        if not all(checks.values()):
+        failures = [key for key, value in checks.items() if not value]
+        if failures:
             raise ValueError(f"{case['nombre']}: {checks}")
         if not math.isclose(shapes["almacen"].area, storage_area, abs_tol=TOL):
             raise ValueError("Área de almacén distinta")
@@ -298,17 +446,30 @@ def calculate(config):
                 "superficie_documental_m2": declared,
                 "superficie_geometrica_m2": plot.area,
                 "nave_m2": building.area,
+                "programa_vigente_distribuido": is_current,
+                "base_comprobaciones_geometricas": "programa_vigente"
+                if is_current
+                else "programa_antecedente_distribuido; stocks y operación vigentes pendientes de redistribuir",
+                "ampliacion_remanente_programa_vigente_m2": expansion.area
+                if is_current
+                else None,
                 "almacen_m2": storage_area,
                 "reserva_cubierta_adicional_m2": shapes["funciones"].area,
-                "escenario_cubierto_inicial_m2": covered,
-                "incertidumbre_inicial_compacto_a_holgado_m2": covered[1] - covered[0],
-                "holgura_dibujo_sobre_escenario_holgado_m2": building.area - covered[1],
+                "escenario_cubierto_inicial_m2": programme_covered,
+                "incertidumbre_inicial_compacto_a_holgado_m2": programme_covered[1]
+                - programme_covered[0],
+                "holgura_dibujo_sobre_escenario_holgado_m2": building.area
+                - programme_covered[1],
+                "distribucion_interior": interior,
                 "mercancias_union_m2": shapes["mercancias"].area,
                 "patio_rectangular_m2": yard.area,
                 "fondo_libre_patio_m": yard_depth,
                 "fondo_patio_horizontal": horizontal_depth,
                 "frente_patio_nave_m": frontage.length,
                 "personal_union_m2": shapes["personal"].area,
+                "contraste_aparcamiento": contraste_aparcamiento(
+                    case, config, building.area, building.area + expansion.area
+                ),
                 "libre_sin_asignar_actual_m2": residual.area,
                 "ampliacion_ilustrada_m2": expansion.area,
                 "ampliacion_sobre_parcela_documental_pct": 100
@@ -341,6 +502,11 @@ def calculate(config):
     count = len(config["casos"])
     return {
         "alcance": config["alcance"],
+        "programa_vigente_distribuido": is_current,
+        "estado": "esquemas_del_programa_antecedente; no acreditan encaje ni ampliacion del programa vigente"
+        if not is_current
+        else "esquemas_conceptuales_del_programa_vigente",
+        "escenario_produccion": config["escenario_produccion"],
         "escenario_cubierto_inicial_m2": covered,
         "incertidumbre_inicial_compacto_a_holgado_m2": covered[1] - covered[0],
         "vehiculos_longitud_m": config["vehiculos_longitud_m"],
@@ -412,12 +578,58 @@ def panel(ax, row, shapes, vehicles, compact=False):
         draw_geometry(
             ax, vehicle, facecolor="white", edgecolor="#263d4a", linewidth=0.7
         )
+    interior = row.get("distribucion_interior", {})
+    interior_labels = {
+        "PROD-CUL": "Culata",
+        "PROD-CIG": "Cigüeñal",
+        "SUP-01-07": "Recepción",
+        "SUP-03": "Metrología",
+        "SUP-04": "Mantenim.",
+        "SUP-05-06": "Fluidos",
+        "SUP-08": "Personal",
+        "SUP-02-WIP": "WIP",
+    }
+    for rectangle in interior.get("rectangulos", []):
+        key = rectangle["id"]
+        if key == "ALMACEN":
+            continue
+        geometry = shapes[f"interior:{key}"]
+        draw_geometry(
+            ax,
+            geometry,
+            facecolor="#f9edc9" if rectangle["tipo"] == "circulacion" else "none",
+            edgecolor="#8e795d",
+            linewidth=0.45,
+        )
+        if key in interior_labels:
+            p = geometry.representative_point()
+            ax.text(
+                p.x,
+                p.y,
+                interior_labels[key],
+                ha="center",
+                va="center",
+                fontsize=6.5 if compact else 6,
+                rotation=90
+                if key in {"SUP-03", "SUP-04"}
+                and geometry.bounds[2] - geometry.bounds[0]
+                < geometry.bounds[3] - geometry.bounds[1]
+                else 0,
+                bbox={
+                    "facecolor": "white",
+                    "alpha": 0.6,
+                    "edgecolor": "none",
+                    "pad": 0.5,
+                },
+            )
     for k, label in [
         ("almacen", "Almacén"),
         ("funciones", "Reserva para producción\ny servicios de planta"),
         ("aparcamiento", "Aparcamiento\nde personal"),
     ]:
         if shapes[k].is_empty:
+            continue
+        if k == "funciones" and interior.get("rectangulos"):
             continue
         p = shapes[k].representative_point()
         if k == "funciones":
@@ -474,8 +686,9 @@ def panel(ax, row, shapes, vehicles, compact=False):
         "ESP-ARA-01": ((x0 + 35, y0 + 2), (x0 + 35, y0 - 17)),
         "ESP-ARA-03": ((x1 - 4, y0 + 20), (x1 + 33, y0 + 20)),
         "ESP-GAL-03": ((x0 + 26, y1 - 13), None),
+        "ESP-CYL-04": ((x1 - 4, y0 + 25), (x1 + 24, y0 + 25)),
     }
-    point, outside = label_positions[row["espacio_id"]]
+    point, outside = label_positions.get(row["espacio_id"], ((x0 + 26, y1 - 13), None))
     ax.annotate(
         "Patio de\nmaniobras",
         xy=point,
@@ -572,12 +785,20 @@ def figure(row, shapes, vehicles, compact=False):
             0.5,
             0.925,
             f"Parcela: {row['superficie_documental_m2']:,.0f} m² · Nave inicial: {row['nave_m2']:,.0f} m²"
-            f" · Reserva para ampliación: {row['ampliacion_ilustrada_m2']:,.0f} m²".replace(
+            f" · Pieza adicional dibujada: {row['ampliacion_ilustrada_m2']:,.0f} m²".replace(
                 ",", " "
             ),
             ha="center",
             fontsize=10,
         )
+        if not row.get("programa_vigente_distribuido", True):
+            fig.text(
+                0.5,
+                0.025,
+                "Antecedente geométrico: stocks y operación vigentes pendientes de redistribuir",
+                ha="center",
+                fontsize=9,
+            )
     return fig
 
 
@@ -593,7 +814,9 @@ def plot(result, geometries):
         for i, (row, (shapes, vehicles)) in enumerate(
             zip(rows, geometries, strict=True)
         ):
-            name = DRAWING_NAMES[row["configuracion_id"]]
+            name = DRAWING_NAMES.get(
+                row["configuracion_id"], f"encaje-{row['configuracion_id'].lower()}"
+            )
             fig = figure(row, shapes, vehicles)
             fig.savefig(OUTPUT / f"{name}.pdf")
             fig.savefig(OUTPUT / f"{name}.png", dpi=170)

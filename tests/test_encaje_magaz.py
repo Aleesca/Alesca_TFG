@@ -109,6 +109,15 @@ def test_magaz_descarta_rectangulo_unico_sin_descartar_variante(config):
     assert result["verificaciones"]["contencion_y_retranqueos_nave"]
     assert not result["verificaciones"]["nave_rectangular_completa"]
     assert not result["verificaciones"]["barrido_vehiculos_validado"]
+    programme = result["contraste_programa_actual"]
+    assert programme["reservas_adicionales_m2"] == [2640, 4868.06]
+    assert programme["escenario_cubierto_inicial_m2"] == pytest.approx(
+        [7451.06, 9679.12]
+    )
+    assert programme["escenario_compacto_cubierto_por_area"]
+    assert not programme["escenario_holgado_cubierto_por_area"]
+    assert programme["margen_frente_escenario_holgado_m2"] == pytest.approx(-1829.12)
+    assert not programme["distribucion_funcional_validada"]
 
 
 @pytest.mark.parametrize(

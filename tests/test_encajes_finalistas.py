@@ -2,12 +2,15 @@
 
 import importlib
 import json
+import math
 from pathlib import Path
 
 import pytest
 
 pytest.importorskip("shapely", reason="requiere uv run --group geometria")
 pytest.importorskip("matplotlib", reason="requiere uv run --group geometria")
+from shapely.geometry import box
+from shapely.ops import unary_union
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -23,9 +26,16 @@ def config():
     return json.loads((ROOT / "data/emplazamiento/encajes-finalistas.json").read_text())
 
 
-def test_cuatro_encajes_condicionados_con_almacen_comun_y_balance_sin_duplicar(model, config):
+def test_cuatro_encajes_condicionados_con_almacen_comun_y_balance_sin_duplicar(
+    model, config
+):
     result, geometries = model.calculate(config)
     assert len(result["casos"]) == 4
+    assert result["programa_vigente_distribuido"] is False
+    assert all(
+        row["ampliacion_remanente_programa_vigente_m2"] is None
+        for row in result["casos"]
+    )
     assert sum(row["tipo"] == "Parcela individual" for row in result["casos"]) == 3
     platea = next(row for row in result["casos"] if row["espacio_id"] == "ESP-ARA-01")
     assert platea["superficie_documental_m2"] == 35200.36
@@ -35,7 +45,10 @@ def test_cuatro_encajes_condicionados_con_almacen_comun_y_balance_sin_duplicar(m
     assert len(geometries) == 5
     for row, (shapes, _) in zip(rows, geometries, strict=True):
         assert row["almacen_m2"] == pytest.approx(4811.06)
-        assert row["incertidumbre_inicial_compacto_a_holgado_m2"] == pytest.approx(1650)
+        assert row["incertidumbre_inicial_compacto_a_holgado_m2"] == pytest.approx(
+            row["escenario_cubierto_inicial_m2"][1]
+            - row["escenario_cubierto_inicial_m2"][0]
+        )
         assert row["nave_m2"] >= row["escenario_cubierto_inicial_m2"][1]
         assert row["nave_futura_ilustrada_m2"] == pytest.approx(
             row["nave_m2"] + row["ampliacion_ilustrada_m2"]
@@ -68,17 +81,35 @@ def test_cuatro_y_cinco_lotes_separan_crecimiento_de_nave_inicial(model, config)
     four = result["variantes_magaz"][0]
     assert four["superficie_documental_m2"] == 23565
     assert five["superficie_documental_m2"] == 27662
-    assert four["nave_m2"] == five["nave_m2"] == 9350
-    assert four["ampliacion_ilustrada_m2"] == 1200
-    assert five["ampliacion_ilustrada_m2"] == 3930
+    assert four["nave_m2"] == 10395
+    assert five["nave_m2"] == 11920
+    assert four["ampliacion_ilustrada_m2"] == 400
+    assert five["ampliacion_ilustrada_m2"] == 1400
+    assert (
+        four["distribucion_interior"]["estado"] == "pendiente_de_distribucion_funcional"
+    )
+    assert five["distribucion_interior"]["contenido_sin_solape"]
     for row, boundaries in ((four, 3), (five, 4)):
         assert len(row["linderos_compartidos"]) == boundaries
         assert all(p["lindero_m"] > 100 for p in row["linderos_compartidos"])
 
 
+def test_aparcamiento_redondea_hacia_arriba_y_no_presume_reducciones(model):
+    case = {"aparcamiento_norma": {"m2_construidos_por_plaza": 200}}
+    result = model.contraste_aparcamiento(
+        case, {"plazas_estudio": 32}, 10831.46, 15387.75
+    )
+    assert result["plazas_exigidas_iniciales"] == 55
+    assert result["plazas_exigidas_con_ampliacion"] == 77
+    assert result["deficit_conteo_inicial"] == 23
+    assert result["disposicion_acotada"] is False
+    assert result["cumplimiento_integral_acreditado"] is False
+
+
 def test_el_crecimiento_no_cubre_carencias_del_programa_inicial(model, config):
     # Una reserva futura no puede completar una nave inicial insuficiente.
     config["casos"][0]["nave_caja_m"] = [-35, 12, 75, 92]
+    config["casos"][0].pop("distribucion_interior", None)
     with pytest.raises(ValueError, match="escenario_holgado_inicial_cubierto.*False"):
         model.calculate(config)
 
@@ -110,17 +141,100 @@ def test_no_recorta_el_patio_con_el_lindero_para_aparentar_cabida(model, config)
 def test_el_fondo_libre_se_mide_perpendicular_a_la_fachada(model, config):
     result, geometries = model.calculate(config)
     for row, (shapes, _) in zip(result["casos"], geometries[:4], strict=True):
-        assert (
-            row["fondo_libre_patio_m"]
-            == {
-                "ESP-CYL-01": 65,
-                "ESP-ARA-01": 110,
-                "ESP-ARA-03": 70,
-                "ESP-GAL-03": 40,
-            }[row["espacio_id"]]
-        )
+        if row["espacio_id"] in {
+            "ESP-CYL-01",
+            "ESP-ARA-01",
+            "ESP-ARA-03",
+            "ESP-CYL-04",
+        }:
+            assert row["fondo_libre_patio_m"] == pytest.approx(
+                {
+                    "ESP-CYL-01": 65,
+                    "ESP-ARA-01": 109.7,
+                    "ESP-ARA-03": 69.7,
+                    "ESP-CYL-04": 65,
+                }[row["espacio_id"]]
+            )
         assert shapes["parcela"].buffer(model.TOL).covers(shapes["patio"])
         assert shapes["patio"].covers(shapes["giro"])
+
+
+def test_funciones_acotadas_no_se_declaran_dotacion_ni_capacidad(model, config):
+    result, _ = model.calculate(config)
+    for row in result["casos"]:
+        if row["espacio_id"] in {
+            "ESP-CYL-01",
+            "ESP-ARA-01",
+            "ESP-ARA-03",
+            "ESP-CYL-04",
+        }:
+            interior = row["distribucion_interior"]
+            assert interior["contenido_sin_solape"]
+            assert len(interior["frentes_adyacentes_a_circulacion_m"]) == 9
+            assert min(interior["frentes_adyacentes_a_circulacion_m"].values()) > 0
+            assert not interior["recursos_y_capacidad_productiva_validados"]
+
+
+def test_valcorba_sustituye_reigosa_y_reserva_plazas_para_inicial_y_ampliacion(
+    model, config
+):
+    result, geometries = model.calculate(config)
+    ids = {r["espacio_id"] for r in result["casos"]}
+    assert ids == {"ESP-CYL-01", "ESP-ARA-01", "ESP-ARA-03", "ESP-CYL-04"}
+    assert "ESP-GAL-03" not in model.read_json(config["preseleccion"])["finalistas"]
+    index = next(
+        i for i, r in enumerate(result["casos"]) if r["espacio_id"] == "ESP-CYL-04"
+    )
+    row = result["casos"][index]
+    case = next(r for r in config["casos"] if r["espacio_id"] == "ESP-CYL-04")
+    rule = case["aparcamiento_hipotesis"]
+    initial = math.ceil(
+        row["nave_m2"] / 100 * rule["exigencia_normativa_plazas_por_100m2"]
+    )
+    future = math.ceil(
+        row["nave_futura_ilustrada_m2"]
+        / 100
+        * rule["exigencia_normativa_plazas_por_100m2"]
+    )
+    assert (initial, future) == (109, 135)
+    assert case["plazas_personal"] == rule["columnas"] * rule["filas"] == 144
+    assert case["plazas_personal"] >= max(initial, future)
+    width, depth = rule["plaza_m"]
+    aisle = rule["calles_entre_filas_m"]
+    x, y, _, _ = case["personal_caja_m"]
+    bays = [
+        box(
+            x + c * width,
+            y + module * (2 * depth + aisle) + offset,
+            x + (c + 1) * width,
+            y + module * (2 * depth + aisle) + offset + depth,
+        )
+        for module in range(rule["modulos_doble_fila"])
+        for offset in (0, depth + aisle)
+        for c in range(rule["columnas"])
+    ]
+    parking = geometries[index][0]["aparcamiento"]
+    assert len(bays) == 144
+    assert all(parking.buffer(model.TOL).covers(bay) for bay in bays)
+    assert unary_union(bays).area == pytest.approx(144 * width * depth)
+    assert parking.area == pytest.approx(
+        144 * width * depth
+        + rule["modulos_doble_fila"] * aisle * rule["columnas"] * width
+    )
+    assert not row["barrido_y_operacion_simultanea_validados"]
+
+
+def test_rechaza_compresion_de_nave_sobre_bloques_funcionales(model, config):
+    config["casos"][1]["nave_caja_m"] = [15, 27.5, 120, 125.7]
+    with pytest.raises(ValueError, match="Bloque funcional fuera"):
+        model.calculate(config)
+
+
+def test_rechaza_bloque_aislado_de_circulacion_comun(model, config):
+    blocks = config["casos"][0]["distribucion_interior"]["rectangulos"]
+    next(r for r in blocks if r["id"] == "SUP-03")["caja_m"] = [-74, 75, -62, 90]
+    with pytest.raises(ValueError, match="sin conexión"):
+        model.calculate(config)
 
 
 def test_laminas_sin_ejes_con_escala_fisica_comun(model, config):

@@ -1,6 +1,6 @@
 {
   "espacio_id": "ESP-CYL-01",
-  "estado": "variante escalonada conceptual de una candidatura en revisión",
+  "estado": "auxiliar escalonado de tres lotes; no cubre el extremo holgado del programa actual",
   "parcelas": [
     {
       "id": "M2-10",
@@ -40,7 +40,7 @@
   "fuentes": "data/emplazamiento/fuentes-encaje-magaz.json",
   "funciones_adicionales_m2": [
     2640,
-    4290
+    4868.06
   ],
   "nave_vertices_locales_m": [
     [
@@ -140,7 +140,8 @@
     ]
   ],
   "limites": [
-    "Nave escalonada conceptual de Magaz A.2; no acredita elección ni admisibilidad.",
+    "Nave escalonada auxiliar M2-10 a M2-12; no es la configuración activa de cinco lotes ni acredita elección o admisibilidad.",
+    "La geometría de 7.850 m² cubre solo el extremo compacto de 7.451,06 m²; no cubre el holgado revisado de 9.679,12 m². No hereda la distribución funcional de cinco lotes.",
     "Agrupación A.2 de estudio, sin retranqueos en las divisorias interiores.",
     "Pendiente de contraste preliminar: barrido, atraque, desacople, simultaneidad, conjunto de hasta 32 m e itinerario.",
     "Pendiente de contraste preliminar: dotación legal de plazas, accesibilidad y cruce peatonal.",
