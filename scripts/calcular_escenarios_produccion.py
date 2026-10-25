@@ -6,7 +6,6 @@ from copy import deepcopy
 from pathlib import Path
 
 from calcular_almacenamiento_preliminar import calcular as almacenar
-from calcular_envolvente_planta_preliminar import intervalo
 from calcular_produccion_preliminar import capacity_frontier, required_fraction
 from calcular_reserva_cierre import calcular as reservar
 
@@ -26,7 +25,14 @@ def calcular(config):
     reference = data["cadencia"]["cadencias"][0][
         "piezas_buenas_objetivo_anuales_por_familia"
     ]
-    reserves = intervalo(data["programa"]["bloques_funcionales_A"])
+    reserves = config["reservas_conceptuales_conservadas_m2"]
+    if (
+        not isinstance(reserves, list)
+        or len(reserves) != 2
+        or any(isinstance(v, bool) or not isinstance(v, (int, float)) for v in reserves)
+        or not 0 < reserves[0] <= reserves[1]
+    ):
+        raise ValueError("Las reservas conservadas tienen que ser un intervalo positivo")
     rows = []
     for scenario in config["escenarios"]:
         volume = scenario["piezas_anuales_por_familia"]
