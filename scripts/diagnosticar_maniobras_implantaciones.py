@@ -10,7 +10,8 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.patches import Polygon as PlotPolygon
-from shapely.geometry import LineString, Polygon, box, mapping
+from shapely.affinity import translate
+from shapely.geometry import LineString, Point, Polygon, box, mapping
 from shapely.ops import unary_union
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -33,13 +34,21 @@ def load(path: Path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def route(case_id: str, config):
-    """Lee trazas locales vinculadas a los ejes y cajas del encaje."""
-    raw = config["alternativas"][case_id]
-    return {
-        **raw,
-        "segments": [tuple(segment) for segment in raw["segments"]],
-    }
+def docks_for(case, config):
+    """Lee los dos frentes del almacén. La variante de Magaz no hereda la otra traza."""
+    raw = config["alternativas"]
+    key = case.get("configuracion_id", case["espacio_id"])
+    if key not in raw:
+        key = case["espacio_id"]
+    alternative = raw[key]
+    docks = []
+    for dock in alternative["muelles"]:
+        docks.append({
+            **dock,
+            "segments": [tuple(segment) for segment in dock["segments"]],
+            "nota_alternativa": alternative["nota"],
+        })
+    return docks
 
 
 def simulate_route(spec, route_spec, ds=0.1, link_axle_m=None, dolly_delta_m=None):
@@ -65,9 +74,20 @@ def simulate_route(spec, route_spec, ds=0.1, link_axle_m=None, dolly_delta_m=Non
         "articulaciones_deg": [0.0] * len(chain),
     }]
     next_pose_station = POSE_SAVE_INTERVAL_M
+    reverse_parts = []
+    reverse_art_start = None
+    reverse_art_end = None
     for name, length, curvature, direction in route_spec["segments"]:
         remaining = length
         start_station = station
+        if direction < 0:
+            rows = motor.pose_geometry(state, tractor, chain)
+            reverse_parts.extend(motor.rectangle_for_pose(row) for row in rows)
+            angles_now = [
+                motor.wrap_angle(state[3 + i] - state[2 + i]) for i in range(len(chain))
+            ]
+            if reverse_art_start is None:
+                reverse_art_start = [round(math.degrees(a), 3) for a in angles_now]
         while remaining > 1e-9:
             step = min(ds, remaining)
             state = motor.rk4_step(
@@ -87,6 +107,9 @@ def simulate_route(spec, route_spec, ds=0.1, link_axle_m=None, dolly_delta_m=Non
                 articulation_max[i] = max(articulation_max[i], abs(angle))
                 offset = (rows[i + 1]["center"][0] - state[0], rows[i + 1]["center"][1] - state[1])
                 lateral_max[i] = max(lateral_max[i], abs(motor.dot(offset, motor.normal(state[2]))))
+            if direction < 0:
+                reverse_parts.extend(motor.rectangle_for_pose(row) for row in rows)
+                reverse_art_end = [round(math.degrees(angle), 3) for angle in angles]
             if station >= next_pose_station - 1e-8 or remaining <= 1e-9:
                 poses.append({
                     "s_m": round(station, 3),
@@ -115,7 +138,11 @@ def simulate_route(spec, route_spec, ds=0.1, link_axle_m=None, dolly_delta_m=Non
         for i, body in enumerate(chain)
     ]
     final_rows = motor.pose_geometry(state, tractor, chain)
-    return full, component, poses, boundaries, variants, station, joint_results, final_rows
+    reverse_sweep = unary_union(reverse_parts) if reverse_parts else Polygon()
+    return (
+        full, component, poses, boundaries, variants, station, joint_results,
+        final_rows, reverse_sweep, reverse_art_start, reverse_art_end,
+    )
 
 
 def variants_for(vehicle):
@@ -151,13 +178,18 @@ def plot_geometry(ax, geometry, facecolor, edgecolor, alpha=0.22, linewidth=0.45
         plot_geometry(ax, part, facecolor, edgecolor, alpha, linewidth)
 
 
-def diagnostic_shapes(case):
-    """Reconstruye solo los polígonos necesarios sin depender del interior productivo."""
+def diagnostic_shapes(case, config):
+    """Reconstruye patio, almacén y accesos sin depender del interior productivo."""
     if case["base"] == "agrupacion_gml":
         plot, _group, _shared, _sources = encajes.group_parcel(case)
     else:
         plot = encajes.parcel(case)
-    yard = box(*case["patio_caja_m"])
+    yard_parts = [box(*case["patio_caja_m"])]
+    yard_parts.extend(box(*coords) for coords in case.get("patios_adicionales_m", []))
+    yard = unary_union(yard_parts)
+    origin_x, origin_y = case["almacen_origen_m"]
+    width, depth = case.get("almacen_dimensiones_m", config["almacen_dimensiones_m"])
+    almacen = box(origin_x, origin_y, origin_x + width, origin_y + depth)
     road = LineString(case["acceso_trazado_m"]).buffer(
         case["acceso_ancho_m"] / 2, cap_style="flat", join_style="mitre"
     ).intersection(plot)
@@ -178,11 +210,250 @@ def diagnostic_shapes(case):
         "parcela": plot,
         "nave": nave,
         "patio": yard,
+        "almacen": almacen,
         "mercancias": unary_union(goods),
         "personal": unary_union(personal),
         "aparcamiento": box(*case["personal_caja_m"]),
         "ampliacion": unary_union([box(*coords) for coords in case.get("ampliaciones_cajas_m", [])]),
     }
+
+
+def tail_of(row):
+    """Cola del último módulo: 12 m detrás del enganche delantero."""
+    direction = motor.unit(row["heading_rad"])
+    return (
+        row["front_hitch"][0] - 12.0 * direction[0],
+        row["front_hitch"][1] - 12.0 * direction[1],
+    )
+
+
+def assess_uncouple(final_rows, tail_error, articulation_abs, goods):
+    """Avanza la tractora sin mover el semirremolque. La cola no cambia."""
+    required = tail_error > POSITION_TOL or articulation_abs > 90.0
+    tractor = motor.rectangle_for_pose(final_rows[0])
+    others = unary_union(
+        [motor.rectangle_for_pose(row) for row in final_rows[1:]]
+    )
+    direction = motor.unit(final_rows[0]["heading_rad"])
+    distance = 0.0
+    overlap = tractor.intersection(others).area
+    cleared = overlap <= 1e-6
+    stayed = None
+    if required:
+        step = 0.25
+        while distance < 40.0 and not cleared:
+            distance = round(distance + step, 3)
+            moved = translate(tractor, distance * direction[0], distance * direction[1])
+            cleared = moved.intersection(others).area <= 1e-6
+            stayed = bool(goods.buffer(1e-6).covers(moved))
+            if not stayed:
+                break
+        if stayed is None:
+            stayed = bool(goods.buffer(1e-6).covers(tractor))
+    return {
+        "exigido_por_cola_o_articulacion": required,
+        "distancia_avance_tractora_m": distance,
+        "solape_inicial_modulos_m2": round(overlap, 3),
+        "tractora_despeja_los_otros_modulos": cleared if required else None,
+        "avance_dentro_de_mercancias": stayed,
+        "error_cola_sin_cambio_m": round(tail_error, 3),
+        "desacople_coloca_la_cola": False,
+        "poligono_de_desenganche_guardado": False,
+    }
+
+
+def assess_emergency(personal, nave, parcel, footprints):
+    """Mide si el paso de personal sigue uniendo nave y lindero. No lo certifica."""
+    blocked = unary_union(footprints) if footprints else Polygon()
+    residual = personal.difference(blocked)
+    parts = [residual] if residual.geom_type == "Polygon" else list(residual.geoms)
+    nave_zone = nave.buffer(0.2)
+    boundary = parcel.boundary
+    joined = any(
+        part.intersects(nave_zone) and part.distance(boundary) <= 0.2
+        for part in parts
+        if not part.is_empty
+    )
+    return {
+        "itinerario_de_emergencia_guardado": False,
+        "emergencia_autorizada": False,
+        "personal_toca_la_nave": nave.distance(personal) <= 0.05,
+        "hueco_personal_nave_m": round(nave.distance(personal), 3),
+        "personal_sigue_uniendo_nave_y_lindero_tras_atraque": joined,
+        "solape_huella_atracada_con_personal_m2": round(
+            personal.intersection(blocked).area, 3
+        ),
+    }
+
+
+def evaluate_vehicle(vehicle, variant, dock, shapes, obstacles, *, fine, geojson):
+    """Simula un frente y mide el retroceso sin declarar la maniobra válida."""
+    kwargs = variant["kwargs"]
+    (
+        sweep, component, poses, _phases, resolved_variant, distance, joints,
+        final_rows, reverse_sweep, reverse_art_start, reverse_art_end,
+    ) = simulate_route(
+        vehicle, dock,
+        link_axle_m=kwargs.get("link_axle_m"),
+        dolly_delta_m=kwargs.get("dolly_delta_m"),
+    )
+    parcel = shapes["parcela"]
+    dedicated = shapes["mercancias"]
+    if fine:
+        fine_sweep, *_rest, fine_rows, _rev, _a0, _a1 = simulate_route(
+            vehicle, dock, ds=0.05,
+            link_axle_m=kwargs.get("link_axle_m"),
+            dolly_delta_m=kwargs.get("dolly_delta_m"),
+        )
+        fine_tail = tail_of(fine_rows[-1])
+    else:
+        fine_sweep = None
+        fine_tail = None
+    outside = sweep.difference(parcel)
+    on_parcel = sweep.intersection(parcel)
+    outside_goods = on_parcel.difference(dedicated)
+    position_allowed = dedicated.buffer(POSITION_TOL).covers(on_parcel)
+    obstacle_hits = {}
+    for key, geom in obstacles.items():
+        probe = sweep if key == "nave" else sweep.buffer(POSITION_TOL)
+        obstacle_hits[key] = geom.intersection(probe).area
+    tractor_axle = final_rows[0]["center"]
+    semi_row = final_rows[-1]
+    tail = tail_of(semi_row)
+    target = tuple(dock["target_xy_m"])
+    dock_heading = dock["rumbo_atraque_rad"]
+    gap = (tail[0] - target[0], tail[1] - target[1])
+    heading_u = motor.unit(dock_heading)
+    tail_error = math.hypot(*gap)
+    longitudinal = motor.dot(gap, heading_u)
+    lateral = motor.dot(gap, motor.normal(dock_heading))
+    tail_heading_error = abs(
+        math.degrees(motor.wrap_angle(semi_row["heading_rad"] - dock_heading))
+    )
+    fine_tail_delta = (
+        None if fine_tail is None else math.hypot(tail[0] - fine_tail[0], tail[1] - fine_tail[1])
+    )
+    on_warehouse = (
+        shapes["almacen"].boundary.distance(Point(target)) <= 0.05
+        and shapes["patio"].distance(Point(target)) <= 0.05
+    )
+    full_contained = outside.is_empty
+    obstacle_free = all(value <= 1e-9 for value in obstacle_hits.values())
+    internal_contained = position_allowed and obstacle_free
+    tail_reaches_dock = tail_error <= POSITION_TOL
+    articulation_over_90 = any(joint["maximo_absoluto_deg"] > 90.0 for joint in joints)
+    articulation_abs = max((joint["maximo_absoluto_deg"] for joint in joints), default=0.0)
+    reverse_outside = reverse_sweep.difference(parcel).area
+    radio_fits = bool(dock["alineacion_radio_15_m"])
+    fails = (
+        not tail_reaches_dock
+        or outside.area > 1e-6
+        or not on_warehouse
+        or not radio_fits
+        or reverse_outside > 1e-6
+    )
+    uncouple = assess_uncouple(final_rows, tail_error, articulation_abs, dedicated)
+    convergence = None
+    if fine_sweep is not None:
+        convergence = {
+            "diferencia_area_barrida_m2": round(abs(sweep.area - fine_sweep.area), 4),
+            "distancia_hausdorff_barridos_m": round(sweep.hausdorff_distance(fine_sweep), 4),
+            "variacion_posicion_cola_final_m": round(fine_tail_delta, 4),
+            "resolucion_comparada_m": [0.1, 0.05],
+        }
+    report = {
+        "vehiculo_id": vehicle["id"],
+        "geometria": vehicle["geometria"],
+        "variante": variant["label"],
+        "muelle_id": dock["id"],
+        "parametros_resueltos": resolved_variant,
+        "estado": "hipotesis_parametrica_no_homologacion",
+        "trayectoria": {
+            "distancia_total_m": round(distance, 3),
+            "coordenada_muelle_cara_nave_xy_m": [round(target[0], 3), round(target[1], 3)],
+            "eje_trasero_tractor_final_xy_m": [
+                round(tractor_axle[0], 3), round(tractor_axle[1], 3)
+            ],
+            "cola_semi_posterior_final_xy_m": [round(tail[0], 3), round(tail[1], 3)],
+            "error_cola_a_cara_muelle_m": round(tail_error, 3),
+            "hueco_longitudinal_cola_m": round(longitudinal, 3),
+            "hueco_lateral_cola_m": round(lateral, 3),
+            "desalineacion_cola_frente_a_fachada_deg": round(tail_heading_error, 3),
+            "cola_llega_al_muelle_con_tolerancia_posicional": tail_reaches_dock,
+            "pose_final": poses[-1],
+        },
+        "entrada_marcha_atras": {
+            "resultado": "fallo" if fails else "retroceso_contenido_con_radio_de_estudio",
+            "objetivo_en_perimetro_de_almacen": on_warehouse,
+            "error_cola_m": round(tail_error, 3),
+            "hueco_longitudinal_m": round(longitudinal, 3),
+            "hueco_lateral_m": round(lateral, 3),
+            "area_retroceso_fuera_parcela_m2": round(reverse_outside, 3),
+            "area_retroceso_fuera_mercancias_m2": round(
+                reverse_sweep.intersection(parcel).difference(dedicated).area, 3
+            ),
+            "articulacion_al_empezar_retroceso_deg": reverse_art_start,
+            "articulacion_al_terminar_retroceso_deg": reverse_art_end,
+            "radio_15_cabe_en_el_frente": radio_fits,
+            "fondo_patio_m": dock["fondo_patio_m"],
+            "nota": dock["nota"],
+        },
+        "desacople": uncouple,
+        "articulaciones": joints,
+        "radio_eje_tractora_estudio_m": max(
+            (1 / abs(segment[2]) for segment in dock["segments"] if abs(segment[2]) > 1e-12),
+            default=None,
+        ),
+        "radio_minimo_fabricante_m": None,
+        "radio_minimo_fabricante_estado": "no publicado en geometrías de vehículo empleadas",
+        "barrido": {
+            "area_m2": round(sweep.area, 3),
+            "bounds_m": [round(value, 3) for value in sweep.bounds],
+            "area_fuera_parcela_m2": round(outside.area, 3),
+            "area_fuera_zona_mercancias_exacta_m2": round(outside_goods.area, 3),
+            "tolerancia_posicional_m": POSITION_TOL,
+            "contenido_en_mercancias_con_buffer_posicional": position_allowed,
+            "area_fuera_parcela_exacta_m2": round(outside.area, 3),
+            "todo_barrido_dentro_parcela_con_buffer_posicional": parcel.buffer(
+                POSITION_TOL
+            ).covers(sweep),
+            "interseccion_obstaculos_con_buffer_posicional_m2": {
+                key: round(value, 4) for key, value in obstacle_hits.items()
+            },
+            "sin_interseccion_obstaculos": obstacle_free,
+            "convergencia_malla_0_1_vs_0_05": convergence,
+            "barrido_interior_contenido_geometricamente": internal_contained,
+            "cola_alcanza_muelle": tail_reaches_dock,
+            "alerta_articulacion_mayor_90deg_sin_significado_normativo": articulation_over_90,
+            "estabilidad_en_marcha_atras_validada": False,
+            "todo_el_barrido_dentro_parcela": full_contained,
+            "entrada_publica_resuelta": False,
+            "barrido_articulado_certificado": False,
+            "operacion_real_autorizada": False,
+            "exito_geometrico_completo": False,
+        },
+        "poses_muestreadas": poses,
+        "limitaciones": [
+            "No se inventa ni aplica un límite angular: los fabricantes no publican límite para este conjunto exacto.",
+            "La articulación, geometría del Link y acople posterior del dúo son sensibilidades hipotéticas.",
+            "La unión de huellas aproxima el barrido con poses cada paso RK4 de 0,1 m; poses publicadas se guardan cada metro. Convergencia numérica a malla 0,05 m se reporta en el muelle de entrada. No es un barrido geométrico continuo exacto.",
+            "La unión de huellas conserva todos los módulos y no se recorta. La estabilidad de marcha atrás no queda certificada.",
+            "El enlace de acceso público no se modela. Un retroceso recto contenido no autoriza la operación.",
+        ],
+    }
+    if geojson:
+        report["barrido_completo_geojson"] = mapping(sweep)
+        report["huellas_componentes_geojson"] = {
+            key: mapping(geom) for key, geom in component.items()
+        }
+    if vehicle["geometria"] == "duo":
+        report["pendiente_duo"] = (
+            "La marcha atrás de esta sensibilidad no está validada. "
+            "Si la operación exige desacoplar, reservar espacio y trayectoria de desacople; "
+            "no se simula ni valida aquí."
+        )
+    body = unary_union([motor.rectangle_for_pose(row) for row in final_rows])
+    return report, tail, sweep, body
 
 
 def main():
@@ -197,154 +468,135 @@ def main():
     figure, axes = plt.subplots(2, 3, figsize=(16, 10), constrained_layout=True)
     for case in cases:
         case_id = case["espacio_id"]
-        path = route(case_id, route_config)
-        shapes = diagnostic_shapes(case)
+        configuration_id = case.get("configuracion_id", case_id)
+        docks = docks_for(case, route_config)
+        shapes = diagnostic_shapes(case, config)
         parcel = shapes["parcela"]
-        dedicated = shapes["mercancias"]
         obstacles = {k: shapes[k] for k in ("nave", "personal", "ampliacion", "aparcamiento")}
-        dock_x, dock_y = path["target_wall_x"], path["target_y"]
-        variant_reports = []
         ax = axes.flat[len(reports)]
         plot_geometry(ax, parcel, "#eeeeee", "#333333", 0.2, 0.8)
         plot_geometry(ax, shapes["patio"], "#fff2cc", "#b38f00", 0.4, 0.7)
-        plot_geometry(ax, shapes["nave"], "#bbbbbb", "#222222", 0.55, 0.8)
-        for vehicle in study_vehicles:
-            for variant in variants_for(vehicle):
-                sweep, component, poses, _phases, resolved_variant, distance, joints, final_rows = simulate_route(
-                    vehicle, path, link_axle_m=variant["kwargs"].get("link_axle_m"),
-                    dolly_delta_m=variant["kwargs"].get("dolly_delta_m"),
-                )
-                fine_sweep, _fine_component, _fine_poses, _fine_phases, _fine_variant, _fine_distance, _fine_joints, fine_rows = simulate_route(
-                    vehicle, path, ds=0.05,
-                    link_axle_m=variant["kwargs"].get("link_axle_m"),
-                    dolly_delta_m=variant["kwargs"].get("dolly_delta_m"),
-                )
-                outside = sweep.difference(parcel)
-                on_parcel = sweep.intersection(parcel)
-                outside_goods = on_parcel.difference(dedicated)
-                position_allowed = dedicated.buffer(POSITION_TOL).covers(on_parcel)
-                obstacle_hits = {
-                    key: geom.intersection(sweep.buffer(POSITION_TOL)).area
-                    for key, geom in obstacles.items()
-                }
-                tractor_axle = final_rows[0]["center"]
-                semi_row = final_rows[-1]
-                semi_u = motor.unit(semi_row["heading_rad"])
-                tail = (
-                    semi_row["front_hitch"][0] - 12.0 * semi_u[0],
-                    semi_row["front_hitch"][1] - 12.0 * semi_u[1],
-                )
-                expected_tail = (dock_x, dock_y)
-                tail_error = math.hypot(tail[0] - expected_tail[0], tail[1] - expected_tail[1])
-                tail_heading_error = abs(math.degrees(motor.wrap_angle(semi_row["heading_rad"])))
-                fine_semi = fine_rows[-1]
-                fine_u = motor.unit(fine_semi["heading_rad"])
-                fine_tail = (
-                    fine_semi["front_hitch"][0] - 12.0 * fine_u[0],
-                    fine_semi["front_hitch"][1] - 12.0 * fine_u[1],
-                )
-                fine_tail_delta = math.hypot(tail[0] - fine_tail[0], tail[1] - fine_tail[1])
-                full_contained = outside.is_empty
-                obstacle_free = all(v <= 1e-9 for v in obstacle_hits.values())
-                internal_contained = position_allowed and obstacle_free
-                tail_reaches_dock = tail_error <= POSITION_TOL
-                articulation_over_90 = any(j["maximo_absoluto_deg"] > 90.0 for j in joints)
-                is_duo_reverse = vehicle["geometria"] == "duo"
-                variant_report = {
-                    "vehiculo_id": vehicle["id"],
-                    "geometria": vehicle["geometria"],
-                    "variante": variant["label"],
-                    "parametros_resueltos": resolved_variant,
-                    "estado": "hipotesis_parametrica_no_homologacion",
-                    "trayectoria": {
-                        "distancia_total_m": round(distance, 3),
-                        "coordenada_muelle_cara_nave_xy_m": [dock_x, dock_y],
-                        "eje_trasero_tractor_final_xy_m": [round(tractor_axle[0], 3), round(tractor_axle[1], 3)],
-                        "cola_semi_posterior_final_xy_m": [round(tail[0], 3), round(tail[1], 3)],
-                        "error_cola_a_cara_muelle_m": round(tail_error, 3),
-                        "desalineacion_cola_frente_a_fachada_deg": round(tail_heading_error, 3),
-                        "cola_llega_al_muelle_con_tolerancia_posicional": tail_reaches_dock,
-                        "pose_final": poses[-1],
-                    },
-                    "articulaciones": joints,
-                    "radio_eje_tractora_estudio_m": max(
-                        (1 / abs(s[2]) for s in path["segments"] if abs(s[2]) > 1e-12),
-                        default=None,
-                    ),
-                    "radio_minimo_fabricante_m": None,
-                    "radio_minimo_fabricante_estado": "no publicado en geometrías de vehículo empleadas",
-                    "barrido": {
-                        "area_m2": round(sweep.area, 3),
-                        "bounds_m": [round(v, 3) for v in sweep.bounds],
-                        "area_fuera_parcela_m2": round(outside.area, 3),
-                        "area_fuera_zona_mercancias_exacta_m2": round(outside_goods.area, 3),
-                        "tolerancia_posicional_m": POSITION_TOL,
-                        "contenido_en_mercancias_con_buffer_posicional": position_allowed,
-                        "area_fuera_parcela_exacta_m2": round(outside.area, 3),
-                        "todo_barrido_dentro_parcela_con_buffer_posicional": parcel.buffer(POSITION_TOL).covers(sweep),
-                        "interseccion_obstaculos_con_buffer_posicional_m2": {k: round(v, 4) for k, v in obstacle_hits.items()},
-                        "sin_interseccion_obstaculos": obstacle_free,
-                        "convergencia_malla_0_1_vs_0_05": {
-                            "diferencia_area_barrida_m2": round(abs(sweep.area - fine_sweep.area), 4),
-                            "distancia_hausdorff_barridos_m": round(sweep.hausdorff_distance(fine_sweep), 4),
-                            "variacion_posicion_cola_final_m": round(fine_tail_delta, 4),
-                            "resolucion_comparada_m": [0.1, 0.05],
-                        },
-                        "barrido_interior_contenido_geometricamente": internal_contained,
-                        "cola_alcanza_muelle": tail_reaches_dock,
-                        "alerta_articulacion_mayor_90deg_sin_significado_normativo": articulation_over_90,
-                        "estabilidad_en_marcha_atras_validada": False,
-                        "todo_el_barrido_dentro_parcela": full_contained,
-                        "entrada_publica_resuelta": False,
-                        "exito_geometrico_completo": internal_contained and tail_reaches_dock and obstacle_free and full_contained,
-                    },
-                    "barrido_completo_geojson": mapping(sweep),
-                    "huellas_componentes_geojson": {key: mapping(geom) for key, geom in component.items()},
-                    "poses_muestreadas": poses,
-                    "limitaciones": [
-                        "No se inventa ni aplica un límite angular: los fabricantes no publican límite para este conjunto exacto.",
-                        "La articulación, geometría del Link y acople posterior del dúo son sensibilidades hipotéticas.",
-                        "La unión de huellas aproxima el barrido con poses cada paso RK4 de 0,1 m; poses publicadas se guardan cada metro. Convergencia numérica a malla 0,05 m se reporta aparte. No es un barrido geométrico continuo exacto.",
-                        "La unión de huellas conserva todos los módulos y no se recorta; colisiones módulo-módulo, estabilidad de marcha atrás y maniobras de desacople no quedan certificadas.",
-                        "El enlace de acceso público no se modela; por ello no se declara éxito completo aunque quepa el barrido interior.",
-                    ],
-                }
-                if is_duo_reverse:
-                    variant_report["pendiente_duo"] = "La sensibilidad de marcha atrás presenta articulaciones próximas o superiores a 90 grados o cola que no alcanza el muelle; registrar como fallo de la trayectoria. Si la operación exige desacoplar, reservar espacio y trayectoria de desacople; no se simula ni valida aquí."
-                variant_reports.append(variant_report)
-                plot_geometry(ax, sweep, colors[vehicle["geometria"]], colors[vehicle["geometria"]], 0.065, 0.22)
-                # Indicate every dock arrival; the rear semi tail is derived from the final articulated pose.
-                ax.plot(tail[0], tail[1], marker="x", color=colors[vehicle["geometria"]], markersize=3)
-        ax.set_title(case_id)
+        plot_geometry(ax, shapes["almacen"], "#d9ead3", "#38761d", 0.45, 0.8)
+        plot_geometry(ax, shapes["nave"], "#bbbbbb", "#222222", 0.28, 0.8)
+        for dock_mark in case.get("muelles", []):
+            segment = dock_mark["segmento_m"]
+            ax.plot(
+                [segment[0][0], segment[1][0]],
+                [segment[0][1], segment[1][1]],
+                color="#7a1f1f", linewidth=1.6,
+            )
+        dock_reports = {}
+        conventional = {}
+        for dock in docks:
+            variant_reports = []
+            for vehicle in study_vehicles:
+                for variant in variants_for(vehicle):
+                    report_row, tail, sweep, body = evaluate_vehicle(
+                        vehicle, variant, dock, shapes, obstacles,
+                        fine=dock["id"] == "entrada",
+                        geojson=dock["id"] == "entrada",
+                    )
+                    variant_reports.append(report_row)
+                    plot_geometry(
+                        ax, sweep, colors[vehicle["geometria"]],
+                        colors[vehicle["geometria"]], 0.065, 0.22,
+                    )
+                    ax.plot(
+                        tail[0], tail[1], marker="x",
+                        color=colors[vehicle["geometria"]], markersize=3,
+                    )
+                    if (
+                        vehicle["geometria"] == "convencional"
+                        and variant["label"] == "base"
+                    ):
+                        conventional[dock["id"]] = {"sweep": sweep, "body": body}
+            dock_reports[dock["id"]] = variant_reports
+        entry = next(dock for dock in docks if dock["id"] == "entrada")
+        exit_dock = next(dock for dock in docks if dock["id"] == "salida")
+        entry_body = conventional["entrada"]["body"]
+        exit_body = conventional["salida"]["body"]
+        overlap = entry_body.intersection(exit_body).area
+        sweep_overlap = (
+            conventional["entrada"]["sweep"].intersection(exit_body).area
+            + conventional["salida"]["sweep"].intersection(entry_body).area
+        )
+        operative = {
+            "espera": {
+                "geometria_de_espera_guardada": False,
+                "solape_silueta_reservada_con_barrido_m2": None,
+                "nota": (
+                    "No hay polígono de espera en el encaje. "
+                    "No se busca un rectángulo libre para llamarlo bahía."
+                ),
+            },
+            "desacople_coloca_la_cola": False,
+            "simultaneidad": {
+                "operacion_simultanea_validada": False,
+                "solape_huellas_atracadas_m2": round(overlap, 3),
+                "solape_barrido_con_la_otra_huella_m2": round(sweep_overlap, 3),
+                "nota": "El solape nulo no autoriza la operación simultánea.",
+            },
+            "emergencia": assess_emergency(
+                shapes["personal"], shapes["nave"], parcel, [entry_body, exit_body]
+            ),
+        }
+        ax.set_title(case.get("nombre", case_id), fontsize=9)
         ax.set_aspect("equal", adjustable="datalim")
         ax.set_xlabel("x local (m)")
         ax.set_ylabel("y local (m)")
         ax.grid(True, alpha=0.2)
         report = {
             "espacio_id": case_id,
+            "configuracion_id": configuration_id,
+            "nombre": case["nombre"],
             "estado": "comparacion_hipotetica_no_homologacion",
+            "barrido_articulado_certificado": False,
+            "operacion_real_autorizada": False,
+            "muelles": [
+                {
+                    "id": dock["id"],
+                    "objetivo_xy_m": dock["target_xy_m"],
+                    "fondo_patio_m": dock["fondo_patio_m"],
+                    "alineacion_radio_15_m": dock["alineacion_radio_15_m"],
+                }
+                for dock in docks
+            ],
+            "comprobaciones_operativas": operative,
             "trayectoria": {
-                "inicio_eje_trasero_m": path["start"][:2],
-                "rumbo_inicial_deg": 90.0,
+                "inicio_eje_trasero_m": entry["start"][:2],
+                "rumbo_inicial_deg": round(math.degrees(entry["start"][2]), 3),
                 "fases": [
-                    {"fase": name, "longitud_m": round(length, 3), "curvatura_1_m": curvature, "sentido": "marcha atras" if direction < 0 else "marcha adelante"}
-                    for name, length, curvature, direction in path["segments"]
+                    {
+                        "fase": name,
+                        "longitud_m": round(length, 3),
+                        "curvatura_1_m": curvature,
+                        "sentido": "marcha atras" if direction < 0 else "marcha adelante",
+                    }
+                    for name, length, curvature, direction in entry["segments"]
                 ],
-                "coordenada_muelle_cara_nave_xy_m": [dock_x, dock_y],
-                "nota": path["nota"],
+                "coordenada_muelle_cara_nave_xy_m": entry["target_xy_m"],
+                "nota": entry["nota_alternativa"],
             },
-            "vehiculos": variant_reports,
+            "vehiculos": dock_reports["entrada"],
+            "muelle_salida": {
+                "id": "salida",
+                "objetivo_xy_m": exit_dock["target_xy_m"],
+                "vehiculos": dock_reports["salida"],
+            },
         }
         reports.append(report)
     axes.flat[5].set_visible(False)
-    figure.suptitle("Barridos completos superpuestos · entradas públicas no verificadas\nAzul convencional · naranja B-double · verde dúo; X = cola en pose final")
+    figure.suptitle(
+        "Barridos en los dos frentes del almacén · sin acceso público ni operación autorizada\n"
+        "Azul convencional · naranja B-double · verde dúo; X = cola en pose final"
+    )
     FIGURE_PNG.parent.mkdir(parents=True, exist_ok=True)
     figure.savefig(FIGURE_PNG, dpi=180)
     figure.savefig(FIGURE_PDF)
     plt.close(figure)
     result = {
         "titulo": "Diagnóstico preliminar de maniobras en implantaciones finalistas",
-        "estado": "comparación falsable de trayectorias hipotéticas y sensibilidades EMS; no es validación de accesibilidad",
+        "estado": "comparación falsable de retrocesos a los frentes del almacén; no es validación de accesibilidad ni operación autorizada",
         "resolucion_m": 0.1,
         "tolerancia_posicional_m": POSITION_TOL,
         "fuentes_geometricas": ["data/emplazamiento/encajes-finalistas.json", "data/emplazamiento/vehiculos-preliminares.json", "data/emplazamiento/trazados-maniobras-preliminares.json"],
@@ -354,7 +606,30 @@ def main():
     }
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(json.dumps({r["espacio_id"]: [{"vehiculo": v["vehiculo_id"], "variante": v["variante"], "barrido_interior": v["barrido"]["barrido_interior_contenido_geometricamente"], "fuera_parcela_m2": v["barrido"]["area_fuera_parcela_exacta_m2"], "cola_muelle_error_m": v["trayectoria"]["error_cola_a_cara_muelle_m"], "articulaciones_max_deg": [a["maximo_absoluto_deg"] for a in v["articulaciones"]]} for v in r["vehiculos"]] for r in reports}, ensure_ascii=False, indent=2))
+    summary = {}
+    for row in reports:
+        def base(rows):
+            return next(
+                item for item in rows
+                if item["geometria"] == "convencional" and item["variante"] == "base"
+            )
+        arrival = base(row["vehiculos"])
+        departure = base(row["muelle_salida"]["vehiculos"])
+        summary[row["configuracion_id"]] = {
+            "entrada_cola_m": arrival["trayectoria"]["error_cola_a_cara_muelle_m"],
+            "entrada_fuera_m2": arrival["barrido"]["area_fuera_parcela_exacta_m2"],
+            "entrada_resultado": arrival["entrada_marcha_atras"]["resultado"],
+            "salida_cola_m": departure["trayectoria"]["error_cola_a_cara_muelle_m"],
+            "salida_fuera_m2": departure["barrido"]["area_fuera_parcela_exacta_m2"],
+            "salida_resultado": departure["entrada_marcha_atras"]["resultado"],
+            "solape_atracados_m2": row["comprobaciones_operativas"]["simultaneidad"][
+                "solape_huellas_atracadas_m2"
+            ],
+            "hueco_personal_nave_m": row["comprobaciones_operativas"]["emergencia"][
+                "hueco_personal_nave_m"
+            ],
+        }
+    print(json.dumps(summary, ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":
