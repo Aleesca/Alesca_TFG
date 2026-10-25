@@ -45,8 +45,12 @@ oferta actual ni precio. `identidad-platea.json` distingue la ficha de
 urbanística, el archivo del instrumento de gestión y el inventario de seguros
 de APL. Este último separa LI-1-7 y LI-1.13, pero les asigna la misma referencia
 catastral; no acredita dos fincas registrales ni venta independiente.
-LI-1.7 se desarrolla como candidatura conceptual condicionada a aclarar
-el objeto de venta y su título o procedimiento de adquisición individual.
+El autor adopta el 25-10-2026, como hipótesis académica y no como confirmación
+profesional, que el objeto de estudio es la porción publicada de 35.200,36 m²,
+entendida por el autor como media parcela. Esa hipótesis no equipara la porción
+a los 62.380 m² ni afirma que la división esté formalizada. La candidatura no
+se retira y sigue condicionada a aclarar el objeto de venta y su título o
+procedimiento de adquisición individual.
 La reconstrucción propia alinea tres lados con el GML sin cambiar de escala;
 el límite interior procede solo de las cotas y no es un deslinde oficial.
 `scripts/contrastar_identidad_platea.py` genera sus mediciones y su vista
@@ -117,6 +121,11 @@ crecimiento comprobadas se leen en su resultado. No equivalen a toda la
 superficie libre ni a capacidad máxima. El mismo cálculo exporta el detalle
 `encaje-magaz-ampliacion.{pdf,png}`. Las siluetas y la reserva circular
 no verifican barridos, capacidad de maniobra ni operación simultánea.
+`trazados-maniobras-preliminares.json` y
+`results/emplazamiento/diagnostico-maniobras-implantaciones.json` miden el
+retroceso a los dos frentes del almacén y lo dejan como fallo. Ese cálculo no
+autoriza la operación ni certifica el barrido. La espera, el desacople, la
+emergencia y el enlace con la calle siguen abiertos.
 
 `calcular_encaje_magaz.py` y `encaje-magaz.*` conservan la base auxiliar de
 tres parcelas. Sus áreas, plano con anillo y cota rectangular no representan

@@ -1,6 +1,19 @@
 {
   "fase": "definicion_del_emplazamiento",
   "ambito": "Todo el almacenamiento dentro del emplazamiento; decision del usuario del 2026-10-16.",
+  "decision_autor": {
+    "fecha": "2026-10-25",
+    "hipotesis_aceptada": "Tres niveles incluido el suelo para el producto terminado de referencia, pasillo de estudio de 4,2 m, y 1–2 jornadas de preformas y retornables.",
+    "tipo": "hipotesis_geometrica_de_fase",
+    "sin_cifra": [
+      "stock de ciclo",
+      "material en curso",
+      "cuarentena",
+      "recepcion"
+    ],
+    "efecto_sobre_el_emplazamiento": "Que el stock de ciclo, el material en curso, la cuarentena y la recepción sigan sin cifra es propio de esta fase y no impide cerrar el emplazamiento. La hipótesis no acredita estantería, carretilla, capacidad residual ni altura libre.",
+    "muelles": "Dos frentes, entrada y salida, sobre el bloque de almacén. La fachada de producción no tiene muelles. La superficie de recepción permanece null."
+  },
   "escenario_referencia": "ENTREGAS_CONTINUADAS",
   "criterio_referencia": "Hipotesis de diseno propuesta por el agente tras el contraste solicitado con Exa: poder atender el programa del cliente durante el cierre propio, sin presumir un cierre coincidente del cliente. ENTREGAS_INTERRUMPIDAS queda como sensibilidad condicionada a coordinacion. No acredita un contrato ni calendario real de HORSE.",
   "fuentes_referencia": [
@@ -50,7 +63,7 @@
     ],
     "relacion_maxima_lados": 2.0,
     "columnas_maximas_exploradas": 300,
-    "estado": "Hipotesis geometrica del agente para comparar; no seleccion de estanteria ni carretilla. Los niveles superiores requieren estanteria y validacion de carga, altura, incendio y manutencion. Un nivel significa suelo, sin apilar."
+    "estado": "Hipotesis geometrica aceptada por el autor el 2026-10-25 para esta fase: tres niveles, pasillo de 4,2 m y 1–2 jornadas de preformas y retornables. No es seleccion de estanteria ni carretilla. Los niveles superiores requieren estanteria y validacion de carga, altura, incendio y almacenamiento. Un nivel significa suelo, sin apilar."
   },
   "fundamento": {
     "base_bastidor": "1200 x 1000 mm, doce piezas por bastidor y familia, aceptados en el caso.",
@@ -168,6 +181,7 @@
   "exclusiones": [
     "El bloque principal de resultados cubre reserva de cierre y protección de terminado. Preformas y vacíos se calculan aparte bajo la política autorizada.",
     "Stock de ciclo, WIP, cuarentena y operación de recepción/expedición no se deducen automáticamente de las disposiciones de terminado, preformas o vacíos.",
+    "Que esas partidas sigan sin cifra es propio de esta fase y no impide cerrar el emplazamiento.",
     "No garantiza acumulacion previa de la reserva ni capacidad productiva.",
     "No es el minimo de superficie entre todas las tecnologias: almacenamiento en bloque o pasillos estrechos requieren otro estudio.",
     "La capacidad nominal de una carretilla a 500 mm no valida este conjunto a otro centro de carga ni altura."

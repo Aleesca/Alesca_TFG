@@ -780,7 +780,19 @@
     }
   },
   "necesidades_servicios": {
-    "estado": "totales_no_acotados_por_falta_de_dotacion_y_parametros_fisicos",
+    "estado": "totales_null_por_decision_del_autor_2026_10_25",
+    "decision_autor": {
+      "fecha": "2026-10-25",
+      "magnitudes_null": [
+        "potencia_conectada_planta_kw",
+        "aporte_agua_planta_m3_h",
+        "efluente_industrial_m3_h",
+        "residuos_kg_dia"
+      ],
+      "motivo": "No se fijan demandas sin distribución de planta, máquinas ni cálculo de producción.",
+      "bloquea_emplazamiento": false,
+      "comprobacion": "posterior"
+    },
     "potencia_conectada_planta_kw": null,
     "aporte_agua_planta_m3_h": null,
     "efluente_industrial_m3_h": null,
@@ -835,7 +847,7 @@
           "residuos": "Sin masa acotada ni gestor asignado a B12."
         }
       ],
-      "limitacion": "Los cuatro totales de planta siguen en null. Cuando puedan acotarse, una demanda superior a la capacidad no publicada, o la falta de aceptación del efluente industrial, obliga a revisar la reserva SUP-05-06 y puede reabrir la candidatura. Esa reserva es conceptual y no está dimensionada con estos totales."
+      "limitacion": "Los cuatro totales de planta siguen en null por decisión del autor del 2026-10-25. Esa ausencia no bloquea el emplazamiento y queda como comprobación posterior. Cuando existan demandas, un valor superior a la capacidad no publicada, o la falta de aceptación del efluente industrial, obliga a revisar la reserva SUP-05-06 y puede reabrir la candidatura. Esa reserva es conceptual y no está dimensionada con estos totales."
     },
     "huecos_programa": {
       "archivo": "data/emplazamiento/fuentes/produccion/huecos-programa.json",

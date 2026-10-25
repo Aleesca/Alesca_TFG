@@ -50,7 +50,11 @@ industrial ni distribución definitiva. El almacén de referencia de 4.811,06 m�
 permanece condicionado por las hipótesis de bastidores, niveles y operación.
 Se autorizó estudiar una alternativa de dos niveles de 125,7 × 110,4 m
 (13.877,28 m²) y un almacén de 7.039,50 m², además de stocks de 1–2 jornadas;
-esas dimensiones no permiten inferir capacidad real.
+esas dimensiones no permiten inferir capacidad real. El autor acepta el
+25-10-2026 la hipótesis geométrica de tres niveles, pasillo de 4,2 m y
+1–2 jornadas de preformas y retornables. Que el stock de ciclo, el material
+en curso, la cuarentena y la recepción sigan sin cifra es propio de esta fase
+y no impide cerrar el emplazamiento.
 
 El crecimiento se comprueba por separado, manteniendo nave inicial, exteriores
 y recorridos. Las áreas ilustradas son 1.400 m² para Magaz, 4.556,29 m² para
@@ -69,12 +73,19 @@ plena actual ni se imputa como precio de adquisición. Su disponibilidad y la
 vía para obtener propiedad plena quedan pendientes. La comparación usa la
 superficie Catastro/GML y el techo y parámetros publicados del Plan Parcial;
 los servicios generales del parque no acreditan capacidades de acometida
-individuales ni resuelven las afecciones viarias.
+individuales ni resuelven las afecciones viarias. Los totales de electricidad,
+agua, efluentes y residuos de la planta permanecen null. El autor decide el
+25-10-2026 no fijarlos sin distribución de planta, máquinas ni cálculo de
+producción. Esa comprobación es posterior y no bloquea el emplazamiento.
 
 La ficha oficial `data/emplazamiento/fuentes/platea-li17.pdf` permite desarrollar
 LI-1.7 sobre su contorno acotado: 35.200,36 m², ocupación del 70 %, techo de
-35.200,36 m² y retranqueos de 7,5 m. No se utiliza la unidad catastral mayor
-como perímetro de ese lote; oferta actual y precio permanecen pendientes.
+35.200,36 m² y retranqueos de 7,5 m. El autor adopta el 25-10-2026, como
+hipótesis académica y no como confirmación profesional, que el objeto de
+estudio es esa porción publicada, entendida por el autor como media parcela.
+No se equipara a los 62.380 m² catastrales ni se afirma que la división esté
+formalizada. La candidatura no se retira. No se utiliza la unidad catastral
+mayor como perímetro de ese lote; oferta actual y precio permanecen pendientes.
 La candidatura es conceptual y queda condicionada a acreditar el objeto de
 transmisión y su autonomía o procedimiento de adquisición individual.
 La reconstrucción cartográfica de elaboración propia se obtiene con
@@ -206,7 +217,7 @@ y deriva el unitario medio con la cabida comercial. No multiplica medias de
 polígono para inventar ofertas individuales. La utilidad de reservas se expone
 aparte; no se añade un decimosexto criterio ni se redistribuyen prioridades.
 
-La referencia de Precio Suelo sigue la prioridad oferta individual, media industrial del polígono y muestra provincial industrial. Las medias requieren precios fechados desde 2023; se excluyen las referencias IAF de 2012 y el suelo urbano de usos mezclados. La muestra documentada en `data/emplazamiento/precios-industriales-muestra-provincial.json` suma bases públicas sin IVA y las divide por la superficie conjunta: Teruel 19,53 EUR/m² (cuatro lotes de dos municipios, 2024) y Zaragoza 91,79 EUR/m² (dos lotes de dos municipios, 2023–2025). Son muestras limitadas de ofertas, sin media oficial del mercado provincial. Su producto por la superficie identificada produce un importe orientativo separado de la oferta real, que sigue pendiente para LI-1.7 y ALI-30. No estima formalización, partición ni acometidas.
+La referencia de Precio Suelo sigue la prioridad oferta individual, media industrial del polígono y muestra provincial industrial. Las medias requieren precios fechados desde 2023; se excluyen las referencias IAF de 2012 y el suelo urbano de usos mezclados. La muestra documentada en `data/emplazamiento/precios-industriales-muestra-provincial.json` suma bases públicas sin IVA y las divide por la superficie conjunta: Teruel 19,53 EUR/m² (cuatro lotes de dos municipios, 2024), Zaragoza 91,79 EUR/m² (dos lotes de dos municipios, 2023–2025) y Soria 13,81 EUR/m² (28 lotes de Los Rábanos, Navaleno y Vinuesa, 2024–2025; cociente 52.109.995/3.773.100). Son muestras limitadas de ofertas, sin media oficial del mercado provincial. La de Soria es la referencia sustituta de Valcorba: no es oferta de la parcela 2.6.B12 ni compra plena. El contraste de igual peso municipal, 18,58 EUR/m², no sustituye a la media ponderada. El canon de 1.552.000 EUR del pliego de 2024 queda fuera. Su producto por la superficie identificada produce un importe orientativo separado de la oferta real, que sigue pendiente para LI-1.7, ALI-30 y la compra de B12. No estima formalización, partición ni acometidas.
 
 El precio de Magaz se recalcula para cada configuración sumando los importes
 directos publicados y dividiendo por su cabida comercial conjunta. La tarifa
@@ -288,8 +299,18 @@ contra la punta triangular para aparentar cabida. Se comprueba su contención,
 su contacto con la fachada y su fondo perpendicular libre, que se acota.
 La referencia de 32 m delante del muelle procede de la NTP 1076 del INSHT
 (2016), para semirremolques; es buena práctica de estudio, sin validar conjuntos
-de 25,25 o 32 m. La reserva circular debe caber en el patio, además de las
-siluetas en mercancías. La posición de muelles y los barridos siguen pendientes.
+de 25,25 o 32 m. Los muelles de estudio quedan en dos frentes del bloque
+de almacén, entrada y salida. La fachada de producción no tiene muelles. El
+diagnóstico de retroceso a esos frentes mide la maniobra como insuficiente.
+El conjunto de 16,49 m llega en retroceso recto donde el fondo alcanza. El
+giro de estudio de 15 m solo cabe en la playa oeste de Valcorba, y allí la
+cola articulada queda a 14,117 m. El fondo de 32 m no produce atraque
+contenido en ningún frente. El círculo de reserva de 14,5 m tiene 29 m de
+diámetro y solo ese fondo oeste lo cubre; el diagnóstico no coloca el círculo.
+Siguen abiertos la espera, el desacople, la emergencia y el enlace con la
+calle. El solape de 0 m² no valida la simultaneidad. Reproducir el cálculo no
+autoriza la operación ni certifica el barrido. La superficie de recepción
+permanece null.
 
 Los exteriores y las piezas de crecimiento se contrastan con cada nueva
 configuración, sin trasladar las superficies del esquema auxiliar de tres

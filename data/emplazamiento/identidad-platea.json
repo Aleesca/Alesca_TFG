@@ -2,6 +2,17 @@
   "espacio_id": "ESP-ARA-01",
   "consulta": "2026-10-23",
   "estado": "conceptual_condicionada_autonomia_y_compra",
+  "decision_autor_objeto_de_estudio": {
+    "fecha": "2026-10-25",
+    "tipo": "hipotesis_academica",
+    "confirmacion_profesional": false,
+    "objeto_de_estudio": "porción publicada de 35.200,36 m²",
+    "entendida_por_el_autor_como": "media parcela",
+    "equiparada_a_cabida_catastral": false,
+    "division_formalizada": false,
+    "candidatura_retirada": false,
+    "enunciado": "Hipótesis académica, no confirmación profesional, de que el objeto de estudio es la porción publicada de 35.200,36 m², entendida por el autor como media parcela. No se equipara a los 62.380 m² catastrales ni se afirma que la división esté formalizada. La candidatura no se retira."
+  },
   "ficha": {
     "archivo": "data/emplazamiento/fuentes/platea-li17.pdf",
     "url": "https://www.platealogistica.com/wp-content/plugins/mapas-parcelas/pdf/Web_PLATEA_LI-1.7.pdf",
@@ -54,7 +65,7 @@
     "incluido_en_precio_suelo": null,
     "laguna_economica": "Sin oferta, tarifa o tasación individual localizada para LI-1.7; sin importe ni reparto de costes de eventual división/regularización. La media territorial y los inventarios de seguros no los sustituyen."
   },
-  "conclusion": "La documentación técnica y urbanística reconoce un lote y una división prevista, pero no acredita el objeto de venta actual ni una finca independiente adquirible. Se estudia por autorización expresa como cuarta candidatura conceptual condicionada, sin presumir compra separada de 35.200,36 m² ni compra obligatoria de 62.380 m².",
+  "conclusion": "La documentación técnica y urbanística reconoce un lote y una división prevista, pero no acredita el objeto de venta actual ni una finca independiente adquirible. El autor adopta el 2026-10-25, como hipótesis académica y no como confirmación profesional, que el objeto de estudio es la porción publicada de 35.200,36 m², entendida por el autor como media parcela. Esa hipótesis no equipara la porción a los 62.380 m² catastrales ni afirma que la división esté formalizada. La candidatura no se retira y no se presume compra separada ni compra obligatoria de la unidad catastral.",
   "calculo_reproducible": "scripts/contrastar_identidad_platea.py",
   "resultado_geometrico": "results/emplazamiento/identidad-platea.json",
   "condiciones_para_adquisicion": [

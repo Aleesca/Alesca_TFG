@@ -50,7 +50,7 @@
               "data/emplazamiento/identificacion-inmuebles.json",
               "data/emplazamiento/infraestructuras-inmuebles.json"
             ],
-            "pendiente": "Necesidad preliminar de potencia frente a red publicada."
+            "pendiente": "Necesidad preliminar de potencia frente a red publicada. Decisión del autor del 2026-10-25, en data/emplazamiento/produccion-preliminar.json: los totales de electricidad, agua, efluentes y residuos permanecen null; no se fija demanda sin distribución de planta, máquinas ni cálculo de producción, y esta comprobación no bloquea el emplazamiento."
           },
           "A-04": {
             "estado": "inconcluso",
@@ -58,7 +58,7 @@
               "data/emplazamiento/identificacion-inmuebles.json",
               "data/emplazamiento/infraestructuras-inmuebles.json"
             ],
-            "pendiente": "Necesidad preliminar de agua y atribución al lote frente a red publicada."
+            "pendiente": "Necesidad preliminar de agua y atribución al lote frente a red publicada. Decisión del autor del 2026-10-25, en data/emplazamiento/produccion-preliminar.json: los totales de electricidad, agua, efluentes y residuos permanecen null; no se fija demanda sin distribución de planta, máquinas ni cálculo de producción, y esta comprobación no bloquea el emplazamiento."
           },
           "A-05": {
             "estado": "inconcluso",
@@ -66,7 +66,7 @@
               "data/emplazamiento/identificacion-inmuebles.json",
               "data/emplazamiento/infraestructuras-inmuebles.json"
             ],
-            "pendiente": "Compatibilidad de corrientes preliminares con gestores y red de efluentes."
+            "pendiente": "Compatibilidad de corrientes preliminares con gestores y red de efluentes. Decisión del autor del 2026-10-25, en data/emplazamiento/produccion-preliminar.json: los totales de electricidad, agua, efluentes y residuos permanecen null; no se fija demanda sin distribución de planta, máquinas ni cálculo de producción, y esta comprobación no bloquea el emplazamiento."
           },
           "A-06": {
             "estado": "inconcluso",
@@ -75,9 +75,10 @@
               "data/emplazamiento/infraestructuras-inmuebles.json",
               "results/emplazamiento/encajes-finalistas.json",
               "data/emplazamiento/configuraciones-magaz.json",
+              "data/emplazamiento/trazados-maniobras-preliminares.json",
               "results/emplazamiento/diagnostico-maniobras-implantaciones.json"
             ],
-            "pendiente": "Accesos propuestos por el frente inferior; el punto territorial no es la ruta hasta la puerta. La traza hipotética del conjunto de 16,49 m deja la cola a 23,608 m del muelle y saca 67,902 m² de barrido fuera de la parcela. La variante de cuatro parcelas reutiliza esa traza. Espera, desacople, simultaneidad, marcha atrás y emergencias no comprobados."
+            "pendiente": "Los muelles quedan en el bloque de almacén. En cinco parcelas, sur y oeste miden 12 m y 12 m: la cola del conjunto de 16,49 m llega a la cara y el barrido sale 12,256 m² y 12,248 m²; el B-double y el dúo entran 8,76 m y 15,5 m en la nave. En cuatro parcelas, dos tramos del oeste miden 11 m: cola a 0 m, barrido fuera 15,117 m² y 15,118 m², y la cola larga queda dentro de la nave. La fachada de producción no tiene muelles. No hay polígono de espera ni de desenganche. El solape de 0 m² entre dos vehículos atracados no valida la simultaneidad. La emergencia no tiene itinerario y el acceso público sigue sin modelo. El fondo de referencia de 32 m no se cumple en ningún frente. El círculo de reserva de 14,5 m exige 29 m de diámetro y solo el fondo oeste de Valcorba lo alcanza; el diagnóstico no coloca ese círculo, y el giro de 15 m solo se traza en esa playa. La recepción sigue en null. El resultado es un fallo medido: no es operación autorizada ni barrido certificado."
           },
           "A-07": {
             "estado": "inconcluso",
@@ -922,7 +923,7 @@
               "data/emplazamiento/identificacion-inmuebles.json",
               "data/emplazamiento/infraestructuras-inmuebles.json"
             ],
-            "pendiente": "Necesidad preliminar de potencia frente a red publicada."
+            "pendiente": "Necesidad preliminar de potencia frente a red publicada. Decisión del autor del 2026-10-25, en data/emplazamiento/produccion-preliminar.json: los totales de electricidad, agua, efluentes y residuos permanecen null; no se fija demanda sin distribución de planta, máquinas ni cálculo de producción, y esta comprobación no bloquea el emplazamiento."
           },
           "A-04": {
             "estado": "inconcluso",
@@ -930,7 +931,7 @@
               "data/emplazamiento/identificacion-inmuebles.json",
               "data/emplazamiento/infraestructuras-inmuebles.json"
             ],
-            "pendiente": "Necesidad preliminar de agua y atribución al lote frente a red publicada."
+            "pendiente": "Necesidad preliminar de agua y atribución al lote frente a red publicada. Decisión del autor del 2026-10-25, en data/emplazamiento/produccion-preliminar.json: los totales de electricidad, agua, efluentes y residuos permanecen null; no se fija demanda sin distribución de planta, máquinas ni cálculo de producción, y esta comprobación no bloquea el emplazamiento."
           },
           "A-05": {
             "estado": "inconcluso",
@@ -938,16 +939,17 @@
               "data/emplazamiento/identificacion-inmuebles.json",
               "data/emplazamiento/infraestructuras-inmuebles.json"
             ],
-            "pendiente": "Compatibilidad de corrientes preliminares con gestores y red de efluentes."
+            "pendiente": "Compatibilidad de corrientes preliminares con gestores y red de efluentes. Decisión del autor del 2026-10-25, en data/emplazamiento/produccion-preliminar.json: los totales de electricidad, agua, efluentes y residuos permanecen null; no se fija demanda sin distribución de planta, máquinas ni cálculo de producción, y esta comprobación no bloquea el emplazamiento."
           },
           "A-06": {
             "estado": "inconcluso",
             "evidencia": [
               "results/emplazamiento/encajes-finalistas.json",
               "data/emplazamiento/identidad-platea.json",
+              "data/emplazamiento/trazados-maniobras-preliminares.json",
               "results/emplazamiento/diagnostico-maniobras-implantaciones.json"
             ],
-            "pendiente": "La traza hipotética del conjunto de 16,49 m deja la cola a 23,993 m del muelle y saca 67,894 m² de barrido fuera de la parcela. El enlace público no está modelado. Espera, desacople, simultaneidad, marcha atrás y emergencias no comprobados."
+            "pendiente": "Los muelles quedan en el bloque de almacén. El sur mide 27,5 m y contiene el conjunto recto de 16,49 m; la cola larga entra 8,76 m y 15,5 m en la nave. El oeste mide 15 m y deja 12,266 m² de barrido fuera. La fachada de producción no tiene muelles. No hay polígono de espera ni de desenganche. El solape de 0 m² entre dos vehículos atracados no valida la simultaneidad. La emergencia no tiene itinerario y el acceso público sigue sin modelo. El fondo de referencia de 32 m no se cumple en ningún frente. El círculo de reserva de 14,5 m exige 29 m de diámetro y solo el fondo oeste de Valcorba lo alcanza; el diagnóstico no coloca ese círculo, y el giro de 15 m solo se traza en esa playa. La recepción sigue en null. El resultado es un fallo medido: no es operación autorizada ni barrido certificado."
           },
           "A-07": {
             "estado": "inconcluso",
@@ -1003,9 +1005,9 @@
               }
             ],
             "fecha_dato": "2024-02-20",
-            "metodo": "Media ponderada por superficie = suma de importes base de licitacion/tasacion de las parcelas de la muestra / suma de superficies de suelo. Solo suelo industrial no edificado y datos de 2023 en adelante; base sin IVA. Una parcela una vez; conservar importes publicados sin reconstruirlos con unitarios redondeados. No mezclar adjudicaciones ni naves. Contraste: media de referencias agregadas municipales con igual peso por municipio.",
+            "metodo": "Media ponderada por superficie = suma de importes base de licitacion/tasacion de las parcelas de la muestra / suma de superficies de suelo. Solo suelo industrial no edificado y datos de 2023 en adelante; base sin IVA. Una parcela una vez; conservar importes publicados sin reconstruirlos con unitarios redondeados. No mezclar adjudicaciones ni naves. El requisito es al menos dos municipios por provincia, no un tope de dos. Contraste: media de referencias agregadas municipales con igual peso por municipio; no sustituye a la media ponderada.",
             "tratamiento_fiscal": "Importes base sin IVA expresos en las fuentes; sin bonificaciones condicionadas ni obras.",
-            "limite": "Muestra documental corta de oferta/tasacion municipal, dos municipios por provincia, sin censo provincial ni representatividad estadistica acreditada. No es media oficial del mercado provincial ni oferta de LI-1.7 o ALI-30. La ponderacion por superficie hace dominar los lotes mas grandes y municipios con mas suelo. Las fuentes 2023--2025 no son cotizaciones actualizadas automaticamente a 2026. No estiman acometidas, obras ni costes de division/transmision."
+            "limite": "Muestra documental corta de oferta o precio de venta publicado, al menos dos municipios por provincia, sin censo provincial ni representatividad estadistica acreditada. No es media oficial de mercado ni oferta del lote estudiado (LI-1.7, ALI-30 o 2.6.B12). La media de igual peso municipal es un contraste y no sustituye a la media ponderada por superficie. La ponderacion por superficie hace dominar los lotes mayores. Los precios no se actualizan con un indice. No incluyen acometidas, obras, bonificaciones condicionadas ni costes de division o transmision. Un canon de derecho de superficie queda fuera de la muestra de compra."
           },
           "pendiente": "La referencia de evaluacion no resuelve disponibilidad, transmision ni formalizacion. Una media no es oferta ni valor tasado del lote."
         },
@@ -1862,7 +1864,7 @@
               "data/emplazamiento/identificacion-inmuebles.json",
               "data/emplazamiento/infraestructuras-inmuebles.json"
             ],
-            "pendiente": "Necesidad preliminar de potencia frente a red publicada."
+            "pendiente": "Necesidad preliminar de potencia frente a red publicada. Decisión del autor del 2026-10-25, en data/emplazamiento/produccion-preliminar.json: los totales de electricidad, agua, efluentes y residuos permanecen null; no se fija demanda sin distribución de planta, máquinas ni cálculo de producción, y esta comprobación no bloquea el emplazamiento."
           },
           "A-04": {
             "estado": "inconcluso",
@@ -1870,7 +1872,7 @@
               "data/emplazamiento/identificacion-inmuebles.json",
               "data/emplazamiento/infraestructuras-inmuebles.json"
             ],
-            "pendiente": "Necesidad preliminar de agua y atribución al lote frente a red publicada."
+            "pendiente": "Necesidad preliminar de agua y atribución al lote frente a red publicada. Decisión del autor del 2026-10-25, en data/emplazamiento/produccion-preliminar.json: los totales de electricidad, agua, efluentes y residuos permanecen null; no se fija demanda sin distribución de planta, máquinas ni cálculo de producción, y esta comprobación no bloquea el emplazamiento."
           },
           "A-05": {
             "estado": "inconcluso",
@@ -1878,7 +1880,7 @@
               "data/emplazamiento/identificacion-inmuebles.json",
               "data/emplazamiento/infraestructuras-inmuebles.json"
             ],
-            "pendiente": "Compatibilidad de corrientes preliminares con gestores y red de efluentes."
+            "pendiente": "Compatibilidad de corrientes preliminares con gestores y red de efluentes. Decisión del autor del 2026-10-25, en data/emplazamiento/produccion-preliminar.json: los totales de electricidad, agua, efluentes y residuos permanecen null; no se fija demanda sin distribución de planta, máquinas ni cálculo de producción, y esta comprobación no bloquea el emplazamiento."
           },
           "A-06": {
             "estado": "inconcluso",
@@ -1886,9 +1888,10 @@
               "data/emplazamiento/identificacion-inmuebles.json",
               "data/emplazamiento/infraestructuras-inmuebles.json",
               "results/emplazamiento/encajes-finalistas.json",
+              "data/emplazamiento/trazados-maniobras-preliminares.json",
               "results/emplazamiento/diagnostico-maniobras-implantaciones.json"
             ],
-            "pendiente": "La traza hipotética del conjunto de 16,49 m deja la cola a 23,955 m del muelle y saca 67,891 m² de barrido fuera de la parcela. No se presupone que el uso logístico admita la operación industrial. Espera, desacople, simultaneidad, marcha atrás y emergencias no comprobados."
+            "pendiente": "Los muelles quedan en el bloque de almacén. El sur mide 15 m y deja 12,265 m² de barrido fuera. El oeste mide 22 m, contiene el conjunto recto de 16,49 m y la cola larga entra en la nave. La fachada de producción no tiene muelles. No se presupone que el uso logístico admita la operación industrial. No hay polígono de espera ni de desenganche. El solape de 0 m² entre dos vehículos atracados no valida la simultaneidad. La emergencia no tiene itinerario y el acceso público sigue sin modelo. El fondo de referencia de 32 m no se cumple en ningún frente. El círculo de reserva de 14,5 m exige 29 m de diámetro y solo el fondo oeste de Valcorba lo alcanza; el diagnóstico no coloca ese círculo, y el giro de 15 m solo se traza en esa playa. La recepción sigue en null. El resultado es un fallo medido: no es operación autorizada ni barrido certificado."
           },
           "A-07": {
             "estado": "inconcluso",
@@ -1929,9 +1932,9 @@
               }
             ],
             "fecha_dato": "2023-12-15",
-            "metodo": "Media ponderada por superficie = suma de importes base de licitacion/tasacion de las parcelas de la muestra / suma de superficies de suelo. Solo suelo industrial no edificado y datos de 2023 en adelante; base sin IVA. Una parcela una vez; conservar importes publicados sin reconstruirlos con unitarios redondeados. No mezclar adjudicaciones ni naves. Contraste: media de referencias agregadas municipales con igual peso por municipio.",
+            "metodo": "Media ponderada por superficie = suma de importes base de licitacion/tasacion de las parcelas de la muestra / suma de superficies de suelo. Solo suelo industrial no edificado y datos de 2023 en adelante; base sin IVA. Una parcela una vez; conservar importes publicados sin reconstruirlos con unitarios redondeados. No mezclar adjudicaciones ni naves. El requisito es al menos dos municipios por provincia, no un tope de dos. Contraste: media de referencias agregadas municipales con igual peso por municipio; no sustituye a la media ponderada.",
             "tratamiento_fiscal": "Importes base sin IVA expresos en las fuentes; sin bonificaciones condicionadas ni obras.",
-            "limite": "Muestra documental corta de oferta/tasacion municipal, dos municipios por provincia, sin censo provincial ni representatividad estadistica acreditada. No es media oficial del mercado provincial ni oferta de LI-1.7 o ALI-30. La ponderacion por superficie hace dominar los lotes mas grandes y municipios con mas suelo. Las fuentes 2023--2025 no son cotizaciones actualizadas automaticamente a 2026. No estiman acometidas, obras ni costes de division/transmision."
+            "limite": "Muestra documental corta de oferta o precio de venta publicado, al menos dos municipios por provincia, sin censo provincial ni representatividad estadistica acreditada. No es media oficial de mercado ni oferta del lote estudiado (LI-1.7, ALI-30 o 2.6.B12). La media de igual peso municipal es un contraste y no sustituye a la media ponderada por superficie. La ponderacion por superficie hace dominar los lotes mayores. Los precios no se actualizan con un indice. No incluyen acometidas, obras, bonificaciones condicionadas ni costes de division o transmision. Un canon de derecho de superficie queda fuera de la muestra de compra."
           },
           "pendiente": "La referencia de evaluacion no resuelve disponibilidad, transmision ni formalizacion. Una media no es oferta ni valor tasado del lote."
         },
@@ -2779,7 +2782,6 @@
       "referencia_catastral": "8829101WM4282N",
       "criterios_pendientes": [
         "Demanda local",
-        "Precio Suelo",
         "Acceso a distribuidores",
         "Restricciones medioambientales",
         "Competencia",
@@ -2818,7 +2820,7 @@
               "data/emplazamiento/fuentes/valcorba-plan-parcial-ordenanzas-2005-bop-soria.pdf",
               "data/emplazamiento/fuentes/valcorba-modificacion-plan-parcial-2023.zip"
             ],
-            "pendiente": "Red electrica publicada de parque; potencia total y acometida asignada a B12 desconocidas."
+            "pendiente": "Red electrica publicada de parque; potencia total y acometida asignada a B12 desconocidas. Decisión del autor del 2026-10-25, en data/emplazamiento/produccion-preliminar.json: los totales de electricidad, agua, efluentes y residuos permanecen null; no se fija demanda sin distribución de planta, máquinas ni cálculo de producción, y esta comprobación no bloquea el emplazamiento."
           },
           "A-04": {
             "estado": "inconcluso",
@@ -2828,7 +2830,7 @@
               "data/emplazamiento/fuentes/valcorba-plan-parcial-ordenanzas-2005-bop-soria.pdf",
               "data/emplazamiento/fuentes/valcorba-modificacion-plan-parcial-2023.zip"
             ],
-            "pendiente": "Agua publicada de parque; necesidades de aporte, calidad, caudal y presion de B12 desconocidas."
+            "pendiente": "Agua publicada de parque; necesidades de aporte, calidad, caudal y presion de B12 desconocidas. Decisión del autor del 2026-10-25, en data/emplazamiento/produccion-preliminar.json: los totales de electricidad, agua, efluentes y residuos permanecen null; no se fija demanda sin distribución de planta, máquinas ni cálculo de producción, y esta comprobación no bloquea el emplazamiento."
           },
           "A-05": {
             "estado": "inconcluso",
@@ -2838,7 +2840,7 @@
               "data/emplazamiento/fuentes/valcorba-plan-parcial-ordenanzas-2005-bop-soria.pdf",
               "data/emplazamiento/fuentes/valcorba-modificacion-plan-parcial-2023.zip"
             ],
-            "pendiente": "Corrientes, caudales, aceptacion de vertido y gestores pertinentes con radio comparable sin completar."
+            "pendiente": "Corrientes, caudales, aceptacion de vertido y gestores pertinentes con radio comparable sin completar. Decisión del autor del 2026-10-25, en data/emplazamiento/produccion-preliminar.json: los totales de electricidad, agua, efluentes y residuos permanecen null; no se fija demanda sin distribución de planta, máquinas ni cálculo de producción, y esta comprobación no bloquea el emplazamiento."
           },
           "A-06": {
             "estado": "inconcluso",
@@ -2847,9 +2849,10 @@
               "data/emplazamiento/fuentes/valcorba-derecho-superficie-pliego-2024.pdf",
               "data/emplazamiento/fuentes/valcorba-plan-parcial-ordenanzas-2005-bop-soria.pdf",
               "data/emplazamiento/fuentes/valcorba-modificacion-plan-parcial-2023.zip",
+              "data/emplazamiento/trazados-maniobras-preliminares.json",
               "results/emplazamiento/diagnostico-maniobras-implantaciones.json"
             ],
-            "pendiente": "La traza hipotética prolonga el acceso dibujado y deja la cola a 22,552 m del muelle, con 70,166 m² de barrido fuera de la parcela. Los primeros 15 m desde la calle y la disponibilidad de acceso siguen sin acreditar. Espera, desacople, simultaneidad, marcha atrás y emergencias no comprobados."
+            "pendiente": "Los muelles quedan en el bloque de almacén. El sur mide 24 m y contiene el conjunto recto de 16,49 m; la cola larga entra 8,76 m y 15,5 m en la nave. El oeste mide 32 m y admite el giro de estudio de 15 m: la cola articulada queda a 14,117 m, el barrido sale 14,782 m² y la articulación pasa de -27,544° a -72,057°. Los conjuntos largos quedan entre 19,112 m y 25,521 m, con 37,12 m² y 54,307 m² fuera. La fachada de producción no tiene muelles. Los primeros 15 m desde la calle y la disponibilidad de acceso siguen sin acreditar. No hay polígono de espera ni de desenganche. El solape de 0 m² entre dos vehículos atracados no valida la simultaneidad. La emergencia no tiene itinerario y el acceso público sigue sin modelo. El fondo de referencia de 32 m no produce atraque contenido en ningún frente. Ese oeste es el único fondo que cubre el diámetro de 29 m del círculo de reserva de 14,5 m; el diagnóstico no coloca el círculo. La recepción sigue en null. El resultado es un fallo medido: no es operación autorizada ni barrido certificado."
           },
           "A-07": {
             "estado": "inconcluso",
@@ -2877,12 +2880,9 @@
         {
           "criterio": "Precio Suelo",
           "peso": 0.07899332396101334,
-          "nota_o_intervalo": [
-            0,
-            100
-          ],
-          "estado": "sin_evidencia_suficiente_propia_no_heredada",
-          "motivo": "1.552.000 EUR es la base del derecho de superficie de 2024, no un precio de compra plena. No hay oferta actual, media de polígono ni muestra provincial desde 2023."
+          "nota_o_intervalo": 100,
+          "estado": "media_muestra_provincial_industrial",
+          "motivo": "1.552.000 EUR es la base del derecho de superficie de 2024, no un precio de compra plena. No hay oferta de la parcela 2.6.B12 ni media de polígono. La referencia de evaluación es la media industrial provincial de Soria, 13,81 EUR/m², ancla hasta 25 EUR/m² y nota 100. No es media oficial de mercado ni precio de B12. El contraste de igual peso municipal, 18,58 EUR/m², no sustituye a la media ponderada."
         },
         {
           "criterio": "Acceso a distribuidores",
@@ -2991,6 +2991,196 @@
         }
       ],
       "evidencia_criterios": [
+        {
+          "criterio": "Precio Suelo",
+          "peso": 0.07899332396101334,
+          "evidencia": [
+            {
+              "archivo": "data/emplazamiento/precios-suelo.json",
+              "selector": "inmuebles[espacio_id=ESP-CYL-04]"
+            }
+          ],
+          "medida": {
+            "eur_m2": 13.810923378654158,
+            "tipo": "media_muestra_provincial_industrial",
+            "ambito": "Muestra publica provincial de Soria: Los Rábanos, Navaleno, Vinuesa",
+            "fuentes": [
+              {
+                "url": "https://bop.dipsoria.es/index.php/mod.documentos/mem.descargar/fichero.documentos_1461_8da5433f%232E%23pdf",
+                "entidad": "Ayuntamiento de Navalcaballo / BOP de Soria",
+                "localizador": "BOPSO 73, 30-06-2025, anuncio 1461, pp. 2557-2558. Expediente 14/2025. Acuerdo de Pleno 24-03-2025. Presupuesto base de licitación del solar R-8B 1: 2114,00 m2 y 40166,00 EUR, IVA aparte (8434,86 EUR). La misma cifra figura como valor estimado. Navalcaballo es entidad local menor de Los Rábanos.",
+                "copia_local": "data/emplazamiento/fuentes/precio-provincial/soria-navalcaballo-enajenacion-solares-r8b-bop-2025.pdf"
+              },
+              {
+                "url": "https://bop.dipsoria.es/index.php/mod.documentos/mem.descargar/fichero.documentos_1461_8da5433f%232E%23pdf",
+                "entidad": "Ayuntamiento de Navalcaballo / BOP de Soria",
+                "localizador": "BOPSO 73, 30-06-2025, anuncio 1461, pp. 2557-2558. Expediente 14/2025. Acuerdo de Pleno 24-03-2025. Presupuesto base de licitación del solar R-8B 2: 2122,00 m2 y 42440,00 EUR, IVA aparte (8912,40 EUR). La misma cifra figura como valor estimado. Navalcaballo es entidad local menor de Los Rábanos.",
+                "copia_local": "data/emplazamiento/fuentes/precio-provincial/soria-navalcaballo-enajenacion-solares-r8b-bop-2025.pdf"
+              },
+              {
+                "url": "https://bop.dipsoria.es/index.php/mod.documentos/mem.descargar/fichero.documentos_1461_8da5433f%232E%23pdf",
+                "entidad": "Ayuntamiento de Navalcaballo / BOP de Soria",
+                "localizador": "BOPSO 73, 30-06-2025, anuncio 1461, pp. 2557-2558. Expediente 14/2025. Acuerdo de Pleno 24-03-2025. Presupuesto base de licitación del solar R-8B 3: 2114,00 m2 y 42280,00 EUR, IVA aparte (8878,80 EUR). La misma cifra figura como valor estimado. Navalcaballo es entidad local menor de Los Rábanos.",
+                "copia_local": "data/emplazamiento/fuentes/precio-provincial/soria-navalcaballo-enajenacion-solares-r8b-bop-2025.pdf"
+              },
+              {
+                "url": "https://bop.dipsoria.es/index.php/mod.documentos/mem.descargar/fichero.documentos_1461_8da5433f%232E%23pdf",
+                "entidad": "Ayuntamiento de Navalcaballo / BOP de Soria",
+                "localizador": "BOPSO 73, 30-06-2025, anuncio 1461, pp. 2557-2558. Expediente 14/2025. Acuerdo de Pleno 24-03-2025. Presupuesto base de licitación del solar R-8B 4: 2137,00 m2 y 42740,00 EUR, IVA aparte (8975,40 EUR). La misma cifra figura como valor estimado. Navalcaballo es entidad local menor de Los Rábanos.",
+                "copia_local": "data/emplazamiento/fuentes/precio-provincial/soria-navalcaballo-enajenacion-solares-r8b-bop-2025.pdf"
+              },
+              {
+                "url": "https://empresas.jcyl.es/web/jcyl/binarios/777/989/Navaleno%20precios.pdf?blobheader=application%2Fpdf%3Bcharset%3DUTF-8&blobnocache=true",
+                "entidad": "ICECYL",
+                "localizador": "Hoja ICECYL PRECIOS PARCELAS 2026-2027 del Polígono Industrial de Navaleno, una página. Fila de la parcela 2: 478,00 m2, estado En Venta, uso Industrial Nido y pareadas, unitario 8,39 EUR/m2, PRECIO PARCELA 4010,42 EUR, IVA 21 % en columna aparte. Vigencia impresa 2026-2027. La resolución que aprueba los precios de venta 2026-2027 está firmada el 22-12-2025 (localizador V3DU3D311QGV062XOJST5M); esta hoja no reproduce la firma.",
+                "copia_local": "data/emplazamiento/fuentes/precio-provincial/soria-navaleno-icecyl-precios-parcelas-2026-2027.pdf"
+              },
+              {
+                "url": "https://empresas.jcyl.es/web/jcyl/binarios/777/989/Navaleno%20precios.pdf?blobheader=application%2Fpdf%3Bcharset%3DUTF-8&blobnocache=true",
+                "entidad": "ICECYL",
+                "localizador": "Hoja ICECYL PRECIOS PARCELAS 2026-2027 del Polígono Industrial de Navaleno, una página. Fila de la parcela 3: 478,00 m2, estado En Venta, uso Industrial Nido y pareadas, unitario 8,39 EUR/m2, PRECIO PARCELA 4010,42 EUR, IVA 21 % en columna aparte. Vigencia impresa 2026-2027. La resolución que aprueba los precios de venta 2026-2027 está firmada el 22-12-2025 (localizador V3DU3D311QGV062XOJST5M); esta hoja no reproduce la firma.",
+                "copia_local": "data/emplazamiento/fuentes/precio-provincial/soria-navaleno-icecyl-precios-parcelas-2026-2027.pdf"
+              },
+              {
+                "url": "https://empresas.jcyl.es/web/jcyl/binarios/777/989/Navaleno%20precios.pdf?blobheader=application%2Fpdf%3Bcharset%3DUTF-8&blobnocache=true",
+                "entidad": "ICECYL",
+                "localizador": "Hoja ICECYL PRECIOS PARCELAS 2026-2027 del Polígono Industrial de Navaleno, una página. Fila de la parcela 4: 478,00 m2, estado En Venta, uso Industrial Nido y pareadas, unitario 8,39 EUR/m2, PRECIO PARCELA 4010,42 EUR, IVA 21 % en columna aparte. Vigencia impresa 2026-2027. La resolución que aprueba los precios de venta 2026-2027 está firmada el 22-12-2025 (localizador V3DU3D311QGV062XOJST5M); esta hoja no reproduce la firma.",
+                "copia_local": "data/emplazamiento/fuentes/precio-provincial/soria-navaleno-icecyl-precios-parcelas-2026-2027.pdf"
+              },
+              {
+                "url": "https://empresas.jcyl.es/web/jcyl/binarios/777/989/Navaleno%20precios.pdf?blobheader=application%2Fpdf%3Bcharset%3DUTF-8&blobnocache=true",
+                "entidad": "ICECYL",
+                "localizador": "Hoja ICECYL PRECIOS PARCELAS 2026-2027 del Polígono Industrial de Navaleno, una página. Fila de la parcela 5: 478,00 m2, estado En Venta, uso Industrial Nido y pareadas, unitario 8,39 EUR/m2, PRECIO PARCELA 4010,42 EUR, IVA 21 % en columna aparte. Vigencia impresa 2026-2027. La resolución que aprueba los precios de venta 2026-2027 está firmada el 22-12-2025 (localizador V3DU3D311QGV062XOJST5M); esta hoja no reproduce la firma.",
+                "copia_local": "data/emplazamiento/fuentes/precio-provincial/soria-navaleno-icecyl-precios-parcelas-2026-2027.pdf"
+              },
+              {
+                "url": "https://empresas.jcyl.es/web/jcyl/binarios/777/989/Navaleno%20precios.pdf?blobheader=application%2Fpdf%3Bcharset%3DUTF-8&blobnocache=true",
+                "entidad": "ICECYL",
+                "localizador": "Hoja ICECYL PRECIOS PARCELAS 2026-2027 del Polígono Industrial de Navaleno, una página. Fila de la parcela 11: 478,00 m2, estado En Venta, uso Industrial Nido y pareadas, unitario 8,39 EUR/m2, PRECIO PARCELA 4010,42 EUR, IVA 21 % en columna aparte. Vigencia impresa 2026-2027. La resolución que aprueba los precios de venta 2026-2027 está firmada el 22-12-2025 (localizador V3DU3D311QGV062XOJST5M); esta hoja no reproduce la firma.",
+                "copia_local": "data/emplazamiento/fuentes/precio-provincial/soria-navaleno-icecyl-precios-parcelas-2026-2027.pdf"
+              },
+              {
+                "url": "https://empresas.jcyl.es/web/jcyl/binarios/777/989/Navaleno%20precios.pdf?blobheader=application%2Fpdf%3Bcharset%3DUTF-8&blobnocache=true",
+                "entidad": "ICECYL",
+                "localizador": "Hoja ICECYL PRECIOS PARCELAS 2026-2027 del Polígono Industrial de Navaleno, una página. Fila de la parcela 12: 478,00 m2, estado En Venta, uso Industrial Nido y pareadas, unitario 8,39 EUR/m2, PRECIO PARCELA 4010,42 EUR, IVA 21 % en columna aparte. Vigencia impresa 2026-2027. La resolución que aprueba los precios de venta 2026-2027 está firmada el 22-12-2025 (localizador V3DU3D311QGV062XOJST5M); esta hoja no reproduce la firma.",
+                "copia_local": "data/emplazamiento/fuentes/precio-provincial/soria-navaleno-icecyl-precios-parcelas-2026-2027.pdf"
+              },
+              {
+                "url": "https://empresas.jcyl.es/web/jcyl/binarios/777/989/Navaleno%20precios.pdf?blobheader=application%2Fpdf%3Bcharset%3DUTF-8&blobnocache=true",
+                "entidad": "ICECYL",
+                "localizador": "Hoja ICECYL PRECIOS PARCELAS 2026-2027 del Polígono Industrial de Navaleno, una página. Fila de la parcela 16: 1672,00 m2, estado En Venta, uso Industrial Aisladas, unitario 7,83 EUR/m2, PRECIO PARCELA 13091,76 EUR, IVA 21 % en columna aparte. Vigencia impresa 2026-2027. La resolución que aprueba los precios de venta 2026-2027 está firmada el 22-12-2025 (localizador V3DU3D311QGV062XOJST5M); esta hoja no reproduce la firma.",
+                "copia_local": "data/emplazamiento/fuentes/precio-provincial/soria-navaleno-icecyl-precios-parcelas-2026-2027.pdf"
+              },
+              {
+                "url": "https://empresas.jcyl.es/web/jcyl/binarios/777/989/Navaleno%20precios.pdf?blobheader=application%2Fpdf%3Bcharset%3DUTF-8&blobnocache=true",
+                "entidad": "ICECYL",
+                "localizador": "Hoja ICECYL PRECIOS PARCELAS 2026-2027 del Polígono Industrial de Navaleno, una página. Fila de la parcela 17: 1745,00 m2, estado En Venta, uso Industrial Aisladas, unitario 7,83 EUR/m2, PRECIO PARCELA 13663,35 EUR, IVA 21 % en columna aparte. Vigencia impresa 2026-2027. La resolución que aprueba los precios de venta 2026-2027 está firmada el 22-12-2025 (localizador V3DU3D311QGV062XOJST5M); esta hoja no reproduce la firma.",
+                "copia_local": "data/emplazamiento/fuentes/precio-provincial/soria-navaleno-icecyl-precios-parcelas-2026-2027.pdf"
+              },
+              {
+                "url": "https://empresas.jcyl.es/web/jcyl/binarios/777/989/Navaleno%20precios.pdf?blobheader=application%2Fpdf%3Bcharset%3DUTF-8&blobnocache=true",
+                "entidad": "ICECYL",
+                "localizador": "Hoja ICECYL PRECIOS PARCELAS 2026-2027 del Polígono Industrial de Navaleno, una página. Fila de la parcela 18: 4300,00 m2, estado En Venta, uso Industrial Aisladas, unitario 7,83 EUR/m2, PRECIO PARCELA 33669,00 EUR, IVA 21 % en columna aparte. Vigencia impresa 2026-2027. La resolución que aprueba los precios de venta 2026-2027 está firmada el 22-12-2025 (localizador V3DU3D311QGV062XOJST5M); esta hoja no reproduce la firma.",
+                "copia_local": "data/emplazamiento/fuentes/precio-provincial/soria-navaleno-icecyl-precios-parcelas-2026-2027.pdf"
+              },
+              {
+                "url": "https://empresas.jcyl.es/web/jcyl/binarios/777/989/Navaleno%20precios.pdf?blobheader=application%2Fpdf%3Bcharset%3DUTF-8&blobnocache=true",
+                "entidad": "ICECYL",
+                "localizador": "Hoja ICECYL PRECIOS PARCELAS 2026-2027 del Polígono Industrial de Navaleno, una página. Fila de la parcela 19: 1371,00 m2, estado En Venta, uso Industrial Aisladas, unitario 7,83 EUR/m2, PRECIO PARCELA 10734,93 EUR, IVA 21 % en columna aparte. Vigencia impresa 2026-2027. La resolución que aprueba los precios de venta 2026-2027 está firmada el 22-12-2025 (localizador V3DU3D311QGV062XOJST5M); esta hoja no reproduce la firma.",
+                "copia_local": "data/emplazamiento/fuentes/precio-provincial/soria-navaleno-icecyl-precios-parcelas-2026-2027.pdf"
+              },
+              {
+                "url": "https://empresas.jcyl.es/web/jcyl/binarios/777/989/Navaleno%20precios.pdf?blobheader=application%2Fpdf%3Bcharset%3DUTF-8&blobnocache=true",
+                "entidad": "ICECYL",
+                "localizador": "Hoja ICECYL PRECIOS PARCELAS 2026-2027 del Polígono Industrial de Navaleno, una página. Fila de la parcela 20: 1159,00 m2, estado En Venta, uso Industrial Aisladas, unitario 7,83 EUR/m2, PRECIO PARCELA 9074,97 EUR, IVA 21 % en columna aparte. Vigencia impresa 2026-2027. La resolución que aprueba los precios de venta 2026-2027 está firmada el 22-12-2025 (localizador V3DU3D311QGV062XOJST5M); esta hoja no reproduce la firma.",
+                "copia_local": "data/emplazamiento/fuentes/precio-provincial/soria-navaleno-icecyl-precios-parcelas-2026-2027.pdf"
+              },
+              {
+                "url": "https://empresas.jcyl.es/web/jcyl/binarios/777/989/Navaleno%20precios.pdf?blobheader=application%2Fpdf%3Bcharset%3DUTF-8&blobnocache=true",
+                "entidad": "ICECYL",
+                "localizador": "Hoja ICECYL PRECIOS PARCELAS 2026-2027 del Polígono Industrial de Navaleno, una página. Fila de la parcela 21: 1103,00 m2, estado En Venta, uso Industrial Aisladas, unitario 7,83 EUR/m2, PRECIO PARCELA 8636,49 EUR, IVA 21 % en columna aparte. Vigencia impresa 2026-2027. La resolución que aprueba los precios de venta 2026-2027 está firmada el 22-12-2025 (localizador V3DU3D311QGV062XOJST5M); esta hoja no reproduce la firma.",
+                "copia_local": "data/emplazamiento/fuentes/precio-provincial/soria-navaleno-icecyl-precios-parcelas-2026-2027.pdf"
+              },
+              {
+                "url": "https://empresas.jcyl.es/web/jcyl/binarios/777/989/Navaleno%20precios.pdf?blobheader=application%2Fpdf%3Bcharset%3DUTF-8&blobnocache=true",
+                "entidad": "ICECYL",
+                "localizador": "Hoja ICECYL PRECIOS PARCELAS 2026-2027 del Polígono Industrial de Navaleno, una página. Fila de la parcela 22: 1101,00 m2, estado En Venta, uso Industrial Aisladas, unitario 7,83 EUR/m2, PRECIO PARCELA 8620,83 EUR, IVA 21 % en columna aparte. Vigencia impresa 2026-2027. La resolución que aprueba los precios de venta 2026-2027 está firmada el 22-12-2025 (localizador V3DU3D311QGV062XOJST5M); esta hoja no reproduce la firma.",
+                "copia_local": "data/emplazamiento/fuentes/precio-provincial/soria-navaleno-icecyl-precios-parcelas-2026-2027.pdf"
+              },
+              {
+                "url": "https://empresas.jcyl.es/web/jcyl/binarios/777/989/Navaleno%20precios.pdf?blobheader=application%2Fpdf%3Bcharset%3DUTF-8&blobnocache=true",
+                "entidad": "ICECYL",
+                "localizador": "Hoja ICECYL PRECIOS PARCELAS 2026-2027 del Polígono Industrial de Navaleno, una página. Fila de la parcela 23: 1194,00 m2, estado En Venta, uso Industrial Aisladas, unitario 7,83 EUR/m2, PRECIO PARCELA 9349,02 EUR, IVA 21 % en columna aparte. Vigencia impresa 2026-2027. La resolución que aprueba los precios de venta 2026-2027 está firmada el 22-12-2025 (localizador V3DU3D311QGV062XOJST5M); esta hoja no reproduce la firma.",
+                "copia_local": "data/emplazamiento/fuentes/precio-provincial/soria-navaleno-icecyl-precios-parcelas-2026-2027.pdf"
+              },
+              {
+                "url": "https://empresas.jcyl.es/web/jcyl/binarios/777/989/Navaleno%20precios.pdf?blobheader=application%2Fpdf%3Bcharset%3DUTF-8&blobnocache=true",
+                "entidad": "ICECYL",
+                "localizador": "Hoja ICECYL PRECIOS PARCELAS 2026-2027 del Polígono Industrial de Navaleno, una página. Fila de la parcela 24: 1100,00 m2, estado En Venta, uso Industrial Aisladas, unitario 7,83 EUR/m2, PRECIO PARCELA 8613,00 EUR, IVA 21 % en columna aparte. Vigencia impresa 2026-2027. La resolución que aprueba los precios de venta 2026-2027 está firmada el 22-12-2025 (localizador V3DU3D311QGV062XOJST5M); esta hoja no reproduce la firma.",
+                "copia_local": "data/emplazamiento/fuentes/precio-provincial/soria-navaleno-icecyl-precios-parcelas-2026-2027.pdf"
+              },
+              {
+                "url": "https://empresas.jcyl.es/web/jcyl/binarios/777/989/Navaleno%20precios.pdf?blobheader=application%2Fpdf%3Bcharset%3DUTF-8&blobnocache=true",
+                "entidad": "ICECYL",
+                "localizador": "Hoja ICECYL PRECIOS PARCELAS 2026-2027 del Polígono Industrial de Navaleno, una página. Fila de la parcela 25: 997,00 m2, estado En Venta, uso Industrial Aisladas, unitario 7,83 EUR/m2, PRECIO PARCELA 7806,51 EUR, IVA 21 % en columna aparte. Vigencia impresa 2026-2027. La resolución que aprueba los precios de venta 2026-2027 está firmada el 22-12-2025 (localizador V3DU3D311QGV062XOJST5M); esta hoja no reproduce la firma.",
+                "copia_local": "data/emplazamiento/fuentes/precio-provincial/soria-navaleno-icecyl-precios-parcelas-2026-2027.pdf"
+              },
+              {
+                "url": "https://empresas.jcyl.es/web/jcyl/binarios/777/989/Navaleno%20precios.pdf?blobheader=application%2Fpdf%3Bcharset%3DUTF-8&blobnocache=true",
+                "entidad": "ICECYL",
+                "localizador": "Hoja ICECYL PRECIOS PARCELAS 2026-2027 del Polígono Industrial de Navaleno, una página. Fila de la parcela 26: 485,00 m2, estado En Venta, uso Industrial Nido y pareadas, unitario 8,39 EUR/m2, PRECIO PARCELA 4069,15 EUR, IVA 21 % en columna aparte. Vigencia impresa 2026-2027. La resolución que aprueba los precios de venta 2026-2027 está firmada el 22-12-2025 (localizador V3DU3D311QGV062XOJST5M); esta hoja no reproduce la firma.",
+                "copia_local": "data/emplazamiento/fuentes/precio-provincial/soria-navaleno-icecyl-precios-parcelas-2026-2027.pdf"
+              },
+              {
+                "url": "https://empresas.jcyl.es/web/jcyl/binarios/777/989/Navaleno%20precios.pdf?blobheader=application%2Fpdf%3Bcharset%3DUTF-8&blobnocache=true",
+                "entidad": "ICECYL",
+                "localizador": "Hoja ICECYL PRECIOS PARCELAS 2026-2027 del Polígono Industrial de Navaleno, una página. Fila de la parcela 27: 454,00 m2, estado En Venta, uso Industrial Nido y pareadas, unitario 8,39 EUR/m2, PRECIO PARCELA 3809,06 EUR, IVA 21 % en columna aparte. Vigencia impresa 2026-2027. La resolución que aprueba los precios de venta 2026-2027 está firmada el 22-12-2025 (localizador V3DU3D311QGV062XOJST5M); esta hoja no reproduce la firma.",
+                "copia_local": "data/emplazamiento/fuentes/precio-provincial/soria-navaleno-icecyl-precios-parcelas-2026-2027.pdf"
+              },
+              {
+                "url": "https://empresas.jcyl.es/web/jcyl/binarios/777/989/Navaleno%20precios.pdf?blobheader=application%2Fpdf%3Bcharset%3DUTF-8&blobnocache=true",
+                "entidad": "ICECYL",
+                "localizador": "Hoja ICECYL PRECIOS PARCELAS 2026-2027 del Polígono Industrial de Navaleno, una página. Fila de la parcela 28: 447,00 m2, estado En Venta, uso Industrial Nido y pareadas, unitario 7,97 EUR/m2, PRECIO PARCELA 3562,81 EUR, IVA 21 % en columna aparte. Vigencia impresa 2026-2027. La resolución que aprueba los precios de venta 2026-2027 está firmada el 22-12-2025 (localizador V3DU3D311QGV062XOJST5M); esta hoja no reproduce la firma. El producto superficie x unitario impreso (3562.59 EUR) no coincide con el PRECIO PARCELA impreso; se conserva el PRECIO PARCELA.",
+                "copia_local": "data/emplazamiento/fuentes/precio-provincial/soria-navaleno-icecyl-precios-parcelas-2026-2027.pdf"
+              },
+              {
+                "url": "https://empresas.jcyl.es/web/jcyl/binarios/777/989/Navaleno%20precios.pdf?blobheader=application%2Fpdf%3Bcharset%3DUTF-8&blobnocache=true",
+                "entidad": "ICECYL",
+                "localizador": "Hoja ICECYL PRECIOS PARCELAS 2026-2027 del Polígono Industrial de Navaleno, una página. Fila de la parcela 30: 696,00 m2, estado En Venta, uso Industrial Nido y pareadas, unitario 7,97 EUR/m2, PRECIO PARCELA 5547,47 EUR, IVA 21 % en columna aparte. Vigencia impresa 2026-2027. La resolución que aprueba los precios de venta 2026-2027 está firmada el 22-12-2025 (localizador V3DU3D311QGV062XOJST5M); esta hoja no reproduce la firma. El producto superficie x unitario impreso (5547.12 EUR) no coincide con el PRECIO PARCELA impreso; se conserva el PRECIO PARCELA.",
+                "copia_local": "data/emplazamiento/fuentes/precio-provincial/soria-navaleno-icecyl-precios-parcelas-2026-2027.pdf"
+              },
+              {
+                "url": "https://empresas.jcyl.es/web/jcyl/binarios/777/989/Navaleno%20precios.pdf?blobheader=application%2Fpdf%3Bcharset%3DUTF-8&blobnocache=true",
+                "entidad": "ICECYL",
+                "localizador": "Hoja ICECYL PRECIOS PARCELAS 2026-2027 del Polígono Industrial de Navaleno, una página. Fila de la parcela 31: 1079,00 m2, estado En Venta, uso Industrial Nido y pareadas, unitario 8,39 EUR/m2, PRECIO PARCELA 9052,81 EUR, IVA 21 % en columna aparte. Vigencia impresa 2026-2027. La resolución que aprueba los precios de venta 2026-2027 está firmada el 22-12-2025 (localizador V3DU3D311QGV062XOJST5M); esta hoja no reproduce la firma.",
+                "copia_local": "data/emplazamiento/fuentes/precio-provincial/soria-navaleno-icecyl-precios-parcelas-2026-2027.pdf"
+              },
+              {
+                "url": "https://empresas.jcyl.es/web/jcyl/binarios/777/989/Navaleno%20precios.pdf?blobheader=application%2Fpdf%3Bcharset%3DUTF-8&blobnocache=true",
+                "entidad": "ICECYL",
+                "localizador": "Hoja ICECYL PRECIOS PARCELAS 2026-2027 del Polígono Industrial de Navaleno, una página. Fila de la parcela 32: 1473,00 m2, estado En Venta, uso Industrial Aisladas, unitario 8,22 EUR/m2, PRECIO PARCELA 12110,27 EUR, IVA 21 % en columna aparte. Vigencia impresa 2026-2027. La resolución que aprueba los precios de venta 2026-2027 está firmada el 22-12-2025 (localizador V3DU3D311QGV062XOJST5M); esta hoja no reproduce la firma. El producto superficie x unitario impreso (12108.06 EUR) no coincide con el PRECIO PARCELA impreso; se conserva el PRECIO PARCELA.",
+                "copia_local": "data/emplazamiento/fuentes/precio-provincial/soria-navaleno-icecyl-precios-parcelas-2026-2027.pdf"
+              },
+              {
+                "url": "http://bop.dipsoria.es/index.php/mod.documentos/mem.descargar/fichero.documentos_1964_54e2ccea%232E%23pdf",
+                "entidad": "Ayuntamiento de Vinuesa / BOP de Soria",
+                "localizador": "BOPSO 118, 11-10-2024, anuncio 1964, pp. 3774-3775. Pleno 26-09-2024. Tabla COSTE DE LAS PARCELAS: 1-01, 3.000 m2, precio 28 EUR/m2, total impreso 84.000 EUR. El total impreso coincide con 3000 x 28 y no lleva el 21 % de IVA (3000 x 28 x 1,21 = 101.640). El pliego del mismo boletín, p. 3777, separa la línea M2 x 28 EUR/m2 del 21 % de IVA. No se usa el precio subvencionado de 10 EUR/m2 ni el ejemplo de 6.000 m2.",
+                "copia_local": "data/emplazamiento/fuentes/precio-provincial/soria-vinuesa-bases-ayudas-suelo-industrial-bop-2024.pdf"
+              },
+              {
+                "url": "http://bop.dipsoria.es/index.php/mod.documentos/mem.descargar/fichero.documentos_1964_54e2ccea%232E%23pdf",
+                "entidad": "Ayuntamiento de Vinuesa / BOP de Soria",
+                "localizador": "BOPSO 118, 11-10-2024, anuncio 1964, pp. 3774-3775. Pleno 26-09-2024. Tabla COSTE DE LAS PARCELAS: 1-02, 3.000 m2, precio 28 EUR/m2, total impreso 84.000 EUR. El total impreso coincide con 3000 x 28 y no lleva el 21 % de IVA (3000 x 28 x 1,21 = 101.640). El pliego del mismo boletín, p. 3777, separa la línea M2 x 28 EUR/m2 del 21 % de IVA. No se usa el precio subvencionado de 10 EUR/m2 ni el ejemplo de 6.000 m2.",
+                "copia_local": "data/emplazamiento/fuentes/precio-provincial/soria-vinuesa-bases-ayudas-suelo-industrial-bop-2024.pdf"
+              }
+            ],
+            "fecha_dato": "2024-10-11",
+            "metodo": "Media ponderada por superficie = suma de importes base de licitacion/tasacion de las parcelas de la muestra / suma de superficies de suelo. Solo suelo industrial no edificado y datos de 2023 en adelante; base sin IVA. Una parcela una vez; conservar importes publicados sin reconstruirlos con unitarios redondeados. No mezclar adjudicaciones ni naves. El requisito es al menos dos municipios por provincia, no un tope de dos. Contraste: media de referencias agregadas municipales con igual peso por municipio; no sustituye a la media ponderada.",
+            "tratamiento_fiscal": "Importes base sin IVA expresos en las fuentes; sin bonificaciones condicionadas ni obras.",
+            "limite": "Muestra documental corta de oferta o precio de venta publicado, al menos dos municipios por provincia, sin censo provincial ni representatividad estadistica acreditada. No es media oficial de mercado ni oferta del lote estudiado (LI-1.7, ALI-30 o 2.6.B12). La media de igual peso municipal es un contraste y no sustituye a la media ponderada por superficie. La ponderacion por superficie hace dominar los lotes mayores. Los precios no se actualizan con un indice. No incluyen acometidas, obras, bonificaciones condicionadas ni costes de division o transmision. Un canon de derecho de superficie queda fuera de la muestra de compra."
+          },
+          "pendiente": "La referencia de evaluacion no resuelve disponibilidad, transmision ni formalizacion. Una media no es oferta ni valor tasado del lote."
+        },
         {
           "criterio": "Integración Logística",
           "peso": 0.11139959628187648,
@@ -3272,12 +3462,24 @@
             "base_ibi_convencional_eur": 1000000,
             "cuota_iae_tarifa_convencional_eur": 1000,
             "tipo_ibi_estudiado_porcentaje": 0.621,
-            "ponderacion_iae_intervalo": [1.29, 1.35],
-            "situacion_iae_intervalo": [1.05, 1.3],
+            "ponderacion_iae_intervalo": [
+              1.29,
+              1.35
+            ],
+            "situacion_iae_intervalo": [
+              1.05,
+              1.3
+            ],
             "formula_no_exento": "base_ibi * tipo_ibi /100 + cuota_tarifa_iae * ponderacion * situacion",
             "ibi_benchmark_eur": 6210,
-            "iae_municipal_no_exento_intervalo_eur": [1354.5, 1755],
-            "intervalo_regimen_ordinario_no_exento_eur": [7564.5, 7965],
+            "iae_municipal_no_exento_intervalo_eur": [
+              1354.5,
+              1755
+            ],
+            "intervalo_regimen_ordinario_no_exento_eur": [
+              7564.5,
+              7965
+            ],
             "ancla_regimen_ordinario": 50,
             "sensibilidad_exento_inicio_actividad_eur": 6210,
             "ancla_exencion_no_atribuida": 75,
@@ -3320,8 +3522,14 @@
             }
           ],
           "medida": {
-            "afiliados_manufactura_intervalo": [2259, 2340],
-            "afiliados_industria_total_intervalo": [2514, 2613],
+            "afiliados_manufactura_intervalo": [
+              2259,
+              2340
+            ],
+            "afiliados_industria_total_intervalo": [
+              2514,
+              2613
+            ],
             "contribucion_base_laboral": 50,
             "familias_puntuables_identificadas": [
               "mecatronica",

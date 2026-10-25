@@ -141,7 +141,7 @@
           "2024-05-21"
         ],
         "media_con_igual_peso_por_municipio_eur_m2": 39.81600067842605,
-        "metodo": "Media ponderada por superficie = suma de importes base de licitacion/tasacion de las parcelas de la muestra / suma de superficies de suelo. Solo suelo industrial no edificado y datos de 2023 en adelante; base sin IVA. Una parcela una vez; conservar importes publicados sin reconstruirlos con unitarios redondeados. No mezclar adjudicaciones ni naves. Contraste: media de referencias agregadas municipales con igual peso por municipio.",
+        "metodo": "Media ponderada por superficie = suma de importes base de licitacion/tasacion de las parcelas de la muestra / suma de superficies de suelo. Solo suelo industrial no edificado y datos de 2023 en adelante; base sin IVA. Una parcela una vez; conservar importes publicados sin reconstruirlos con unitarios redondeados. No mezclar adjudicaciones ni naves. El requisito es al menos dos municipios por provincia, no un tope de dos. Contraste: media de referencias agregadas municipales con igual peso por municipio; no sustituye a la media ponderada.",
         "tratamiento_fiscal": "Importes base sin IVA expresos en las fuentes; sin bonificaciones condicionadas ni obras.",
         "fuentes": [
           {
@@ -173,7 +173,7 @@
           }
         ],
         "entrada_muestra": "data/emplazamiento/precios-industriales-muestra-provincial.json",
-        "condicion": "Muestra documental corta de oferta/tasacion municipal, dos municipios por provincia, sin censo provincial ni representatividad estadistica acreditada. No es media oficial del mercado provincial ni oferta de LI-1.7 o ALI-30. La ponderacion por superficie hace dominar los lotes mas grandes y municipios con mas suelo. Las fuentes 2023--2025 no son cotizaciones actualizadas automaticamente a 2026. No estiman acometidas, obras ni costes de division/transmision."
+        "condicion": "Muestra documental corta de oferta o precio de venta publicado, al menos dos municipios por provincia, sin censo provincial ni representatividad estadistica acreditada. No es media oficial de mercado ni oferta del lote estudiado (LI-1.7, ALI-30 o 2.6.B12). La media de igual peso municipal es un contraste y no sustituye a la media ponderada por superficie. La ponderacion por superficie hace dominar los lotes mayores. Los precios no se actualizan con un indice. No incluyen acometidas, obras, bonificaciones condicionadas ni costes de division o transmision. Un canon de derecho de superficie queda fuera de la muestra de compra."
       }
     },
     {
@@ -245,7 +245,7 @@
           "2025-03-07"
         ],
         "media_con_igual_peso_por_municipio_eur_m2": 62.5,
-        "metodo": "Media ponderada por superficie = suma de importes base de licitacion/tasacion de las parcelas de la muestra / suma de superficies de suelo. Solo suelo industrial no edificado y datos de 2023 en adelante; base sin IVA. Una parcela una vez; conservar importes publicados sin reconstruirlos con unitarios redondeados. No mezclar adjudicaciones ni naves. Contraste: media de referencias agregadas municipales con igual peso por municipio.",
+        "metodo": "Media ponderada por superficie = suma de importes base de licitacion/tasacion de las parcelas de la muestra / suma de superficies de suelo. Solo suelo industrial no edificado y datos de 2023 en adelante; base sin IVA. Una parcela una vez; conservar importes publicados sin reconstruirlos con unitarios redondeados. No mezclar adjudicaciones ni naves. El requisito es al menos dos municipios por provincia, no un tope de dos. Contraste: media de referencias agregadas municipales con igual peso por municipio; no sustituye a la media ponderada.",
         "tratamiento_fiscal": "Importes base sin IVA expresos en las fuentes; sin bonificaciones condicionadas ni obras.",
         "fuentes": [
           {
@@ -262,7 +262,7 @@
           }
         ],
         "entrada_muestra": "data/emplazamiento/precios-industriales-muestra-provincial.json",
-        "condicion": "Muestra documental corta de oferta/tasacion municipal, dos municipios por provincia, sin censo provincial ni representatividad estadistica acreditada. No es media oficial del mercado provincial ni oferta de LI-1.7 o ALI-30. La ponderacion por superficie hace dominar los lotes mas grandes y municipios con mas suelo. Las fuentes 2023--2025 no son cotizaciones actualizadas automaticamente a 2026. No estiman acometidas, obras ni costes de division/transmision."
+        "condicion": "Muestra documental corta de oferta o precio de venta publicado, al menos dos municipios por provincia, sin censo provincial ni representatividad estadistica acreditada. No es media oficial de mercado ni oferta del lote estudiado (LI-1.7, ALI-30 o 2.6.B12). La media de igual peso municipal es un contraste y no sustituye a la media ponderada por superficie. La ponderacion por superficie hace dominar los lotes mayores. Los precios no se actualizan con un indice. No incluyen acometidas, obras, bonificaciones condicionadas ni costes de division o transmision. Un canon de derecho de superficie queda fuera de la muestra de compra."
       }
     },
     {
@@ -319,7 +319,7 @@
       "precio_base_publicado_eur": null,
       "precio_por_m2_publicado_eur": null,
       "condicion_disponibilidad": "No consta una oferta actual de venta en pleno dominio ni la adjudicación de la licitación separada.",
-      "base_comun_comparacion": "Compra en pleno dominio, sin IVA ni obras: precio desconocido. La base histórica del derecho de superficie y sus cánones no sustituyen el precio de compra del suelo.",
+      "base_comun_comparacion": "Compra en pleno dominio, sin IVA ni obras: precio de la parcela desconocido. La referencia de evaluación es la muestra provincial industrial y no equivale a desembolso. La base histórica del derecho de superficie y sus cánones no sustituyen el precio de compra del suelo.",
       "antecedente_derecho_superficie": {
         "modalidad": "Derecho de superficie de 30 años, con opción de compra condicionada durante 8 años",
         "base_licitacion_2024_eur": 1552000,
@@ -334,6 +334,201 @@
         "url": "https://www.sepes.es/documents/36596/75746/PLIEGO%2BVALCORBA%2B2024%2BFIRMADO.pdf/d873d773-f1d4-c745-f187-d135e5bbe6df?t=1748273074514",
         "localizador": "Licitación de 2024 del derecho de superficie; no es una oferta actual de compraventa en pleno dominio",
         "tipo": "Pliego oficial historico"
+      },
+      "referencia_provincial_industrial": {
+        "usar_para_evaluacion": true,
+        "uso": "industrial",
+        "tipo_media": "muestra",
+        "ambito": "Muestra publica provincial de Soria: Los Rábanos, Navaleno, Vinuesa",
+        "precio_medio_eur_m2": 13.810923378654158,
+        "superficie_muestra_m2": 37731.0,
+        "importe_base_muestra_eur": 521099.95,
+        "parcelas": 28,
+        "municipios": [
+          "Los Rábanos",
+          "Navaleno",
+          "Vinuesa"
+        ],
+        "fecha_dato": "2024-10-11",
+        "periodo_datos": [
+          "2024-10-11",
+          "2025-12-22"
+        ],
+        "media_con_igual_peso_por_municipio_eur_m2": 18.57678218782461,
+        "metodo": "Media ponderada por superficie = suma de importes base de licitacion/tasacion de las parcelas de la muestra / suma de superficies de suelo. Solo suelo industrial no edificado y datos de 2023 en adelante; base sin IVA. Una parcela una vez; conservar importes publicados sin reconstruirlos con unitarios redondeados. No mezclar adjudicaciones ni naves. El requisito es al menos dos municipios por provincia, no un tope de dos. Contraste: media de referencias agregadas municipales con igual peso por municipio; no sustituye a la media ponderada.",
+        "tratamiento_fiscal": "Importes base sin IVA expresos en las fuentes; sin bonificaciones condicionadas ni obras.",
+        "fuentes": [
+          {
+            "url": "https://bop.dipsoria.es/index.php/mod.documentos/mem.descargar/fichero.documentos_1461_8da5433f%232E%23pdf",
+            "entidad": "Ayuntamiento de Navalcaballo / BOP de Soria",
+            "localizador": "BOPSO 73, 30-06-2025, anuncio 1461, pp. 2557-2558. Expediente 14/2025. Acuerdo de Pleno 24-03-2025. Presupuesto base de licitación del solar R-8B 1: 2114,00 m2 y 40166,00 EUR, IVA aparte (8434,86 EUR). La misma cifra figura como valor estimado. Navalcaballo es entidad local menor de Los Rábanos.",
+            "copia_local": "data/emplazamiento/fuentes/precio-provincial/soria-navalcaballo-enajenacion-solares-r8b-bop-2025.pdf"
+          },
+          {
+            "url": "https://bop.dipsoria.es/index.php/mod.documentos/mem.descargar/fichero.documentos_1461_8da5433f%232E%23pdf",
+            "entidad": "Ayuntamiento de Navalcaballo / BOP de Soria",
+            "localizador": "BOPSO 73, 30-06-2025, anuncio 1461, pp. 2557-2558. Expediente 14/2025. Acuerdo de Pleno 24-03-2025. Presupuesto base de licitación del solar R-8B 2: 2122,00 m2 y 42440,00 EUR, IVA aparte (8912,40 EUR). La misma cifra figura como valor estimado. Navalcaballo es entidad local menor de Los Rábanos.",
+            "copia_local": "data/emplazamiento/fuentes/precio-provincial/soria-navalcaballo-enajenacion-solares-r8b-bop-2025.pdf"
+          },
+          {
+            "url": "https://bop.dipsoria.es/index.php/mod.documentos/mem.descargar/fichero.documentos_1461_8da5433f%232E%23pdf",
+            "entidad": "Ayuntamiento de Navalcaballo / BOP de Soria",
+            "localizador": "BOPSO 73, 30-06-2025, anuncio 1461, pp. 2557-2558. Expediente 14/2025. Acuerdo de Pleno 24-03-2025. Presupuesto base de licitación del solar R-8B 3: 2114,00 m2 y 42280,00 EUR, IVA aparte (8878,80 EUR). La misma cifra figura como valor estimado. Navalcaballo es entidad local menor de Los Rábanos.",
+            "copia_local": "data/emplazamiento/fuentes/precio-provincial/soria-navalcaballo-enajenacion-solares-r8b-bop-2025.pdf"
+          },
+          {
+            "url": "https://bop.dipsoria.es/index.php/mod.documentos/mem.descargar/fichero.documentos_1461_8da5433f%232E%23pdf",
+            "entidad": "Ayuntamiento de Navalcaballo / BOP de Soria",
+            "localizador": "BOPSO 73, 30-06-2025, anuncio 1461, pp. 2557-2558. Expediente 14/2025. Acuerdo de Pleno 24-03-2025. Presupuesto base de licitación del solar R-8B 4: 2137,00 m2 y 42740,00 EUR, IVA aparte (8975,40 EUR). La misma cifra figura como valor estimado. Navalcaballo es entidad local menor de Los Rábanos.",
+            "copia_local": "data/emplazamiento/fuentes/precio-provincial/soria-navalcaballo-enajenacion-solares-r8b-bop-2025.pdf"
+          },
+          {
+            "url": "https://empresas.jcyl.es/web/jcyl/binarios/777/989/Navaleno%20precios.pdf?blobheader=application%2Fpdf%3Bcharset%3DUTF-8&blobnocache=true",
+            "entidad": "ICECYL",
+            "localizador": "Hoja ICECYL PRECIOS PARCELAS 2026-2027 del Polígono Industrial de Navaleno, una página. Fila de la parcela 2: 478,00 m2, estado En Venta, uso Industrial Nido y pareadas, unitario 8,39 EUR/m2, PRECIO PARCELA 4010,42 EUR, IVA 21 % en columna aparte. Vigencia impresa 2026-2027. La resolución que aprueba los precios de venta 2026-2027 está firmada el 22-12-2025 (localizador V3DU3D311QGV062XOJST5M); esta hoja no reproduce la firma.",
+            "copia_local": "data/emplazamiento/fuentes/precio-provincial/soria-navaleno-icecyl-precios-parcelas-2026-2027.pdf"
+          },
+          {
+            "url": "https://empresas.jcyl.es/web/jcyl/binarios/777/989/Navaleno%20precios.pdf?blobheader=application%2Fpdf%3Bcharset%3DUTF-8&blobnocache=true",
+            "entidad": "ICECYL",
+            "localizador": "Hoja ICECYL PRECIOS PARCELAS 2026-2027 del Polígono Industrial de Navaleno, una página. Fila de la parcela 3: 478,00 m2, estado En Venta, uso Industrial Nido y pareadas, unitario 8,39 EUR/m2, PRECIO PARCELA 4010,42 EUR, IVA 21 % en columna aparte. Vigencia impresa 2026-2027. La resolución que aprueba los precios de venta 2026-2027 está firmada el 22-12-2025 (localizador V3DU3D311QGV062XOJST5M); esta hoja no reproduce la firma.",
+            "copia_local": "data/emplazamiento/fuentes/precio-provincial/soria-navaleno-icecyl-precios-parcelas-2026-2027.pdf"
+          },
+          {
+            "url": "https://empresas.jcyl.es/web/jcyl/binarios/777/989/Navaleno%20precios.pdf?blobheader=application%2Fpdf%3Bcharset%3DUTF-8&blobnocache=true",
+            "entidad": "ICECYL",
+            "localizador": "Hoja ICECYL PRECIOS PARCELAS 2026-2027 del Polígono Industrial de Navaleno, una página. Fila de la parcela 4: 478,00 m2, estado En Venta, uso Industrial Nido y pareadas, unitario 8,39 EUR/m2, PRECIO PARCELA 4010,42 EUR, IVA 21 % en columna aparte. Vigencia impresa 2026-2027. La resolución que aprueba los precios de venta 2026-2027 está firmada el 22-12-2025 (localizador V3DU3D311QGV062XOJST5M); esta hoja no reproduce la firma.",
+            "copia_local": "data/emplazamiento/fuentes/precio-provincial/soria-navaleno-icecyl-precios-parcelas-2026-2027.pdf"
+          },
+          {
+            "url": "https://empresas.jcyl.es/web/jcyl/binarios/777/989/Navaleno%20precios.pdf?blobheader=application%2Fpdf%3Bcharset%3DUTF-8&blobnocache=true",
+            "entidad": "ICECYL",
+            "localizador": "Hoja ICECYL PRECIOS PARCELAS 2026-2027 del Polígono Industrial de Navaleno, una página. Fila de la parcela 5: 478,00 m2, estado En Venta, uso Industrial Nido y pareadas, unitario 8,39 EUR/m2, PRECIO PARCELA 4010,42 EUR, IVA 21 % en columna aparte. Vigencia impresa 2026-2027. La resolución que aprueba los precios de venta 2026-2027 está firmada el 22-12-2025 (localizador V3DU3D311QGV062XOJST5M); esta hoja no reproduce la firma.",
+            "copia_local": "data/emplazamiento/fuentes/precio-provincial/soria-navaleno-icecyl-precios-parcelas-2026-2027.pdf"
+          },
+          {
+            "url": "https://empresas.jcyl.es/web/jcyl/binarios/777/989/Navaleno%20precios.pdf?blobheader=application%2Fpdf%3Bcharset%3DUTF-8&blobnocache=true",
+            "entidad": "ICECYL",
+            "localizador": "Hoja ICECYL PRECIOS PARCELAS 2026-2027 del Polígono Industrial de Navaleno, una página. Fila de la parcela 11: 478,00 m2, estado En Venta, uso Industrial Nido y pareadas, unitario 8,39 EUR/m2, PRECIO PARCELA 4010,42 EUR, IVA 21 % en columna aparte. Vigencia impresa 2026-2027. La resolución que aprueba los precios de venta 2026-2027 está firmada el 22-12-2025 (localizador V3DU3D311QGV062XOJST5M); esta hoja no reproduce la firma.",
+            "copia_local": "data/emplazamiento/fuentes/precio-provincial/soria-navaleno-icecyl-precios-parcelas-2026-2027.pdf"
+          },
+          {
+            "url": "https://empresas.jcyl.es/web/jcyl/binarios/777/989/Navaleno%20precios.pdf?blobheader=application%2Fpdf%3Bcharset%3DUTF-8&blobnocache=true",
+            "entidad": "ICECYL",
+            "localizador": "Hoja ICECYL PRECIOS PARCELAS 2026-2027 del Polígono Industrial de Navaleno, una página. Fila de la parcela 12: 478,00 m2, estado En Venta, uso Industrial Nido y pareadas, unitario 8,39 EUR/m2, PRECIO PARCELA 4010,42 EUR, IVA 21 % en columna aparte. Vigencia impresa 2026-2027. La resolución que aprueba los precios de venta 2026-2027 está firmada el 22-12-2025 (localizador V3DU3D311QGV062XOJST5M); esta hoja no reproduce la firma.",
+            "copia_local": "data/emplazamiento/fuentes/precio-provincial/soria-navaleno-icecyl-precios-parcelas-2026-2027.pdf"
+          },
+          {
+            "url": "https://empresas.jcyl.es/web/jcyl/binarios/777/989/Navaleno%20precios.pdf?blobheader=application%2Fpdf%3Bcharset%3DUTF-8&blobnocache=true",
+            "entidad": "ICECYL",
+            "localizador": "Hoja ICECYL PRECIOS PARCELAS 2026-2027 del Polígono Industrial de Navaleno, una página. Fila de la parcela 16: 1672,00 m2, estado En Venta, uso Industrial Aisladas, unitario 7,83 EUR/m2, PRECIO PARCELA 13091,76 EUR, IVA 21 % en columna aparte. Vigencia impresa 2026-2027. La resolución que aprueba los precios de venta 2026-2027 está firmada el 22-12-2025 (localizador V3DU3D311QGV062XOJST5M); esta hoja no reproduce la firma.",
+            "copia_local": "data/emplazamiento/fuentes/precio-provincial/soria-navaleno-icecyl-precios-parcelas-2026-2027.pdf"
+          },
+          {
+            "url": "https://empresas.jcyl.es/web/jcyl/binarios/777/989/Navaleno%20precios.pdf?blobheader=application%2Fpdf%3Bcharset%3DUTF-8&blobnocache=true",
+            "entidad": "ICECYL",
+            "localizador": "Hoja ICECYL PRECIOS PARCELAS 2026-2027 del Polígono Industrial de Navaleno, una página. Fila de la parcela 17: 1745,00 m2, estado En Venta, uso Industrial Aisladas, unitario 7,83 EUR/m2, PRECIO PARCELA 13663,35 EUR, IVA 21 % en columna aparte. Vigencia impresa 2026-2027. La resolución que aprueba los precios de venta 2026-2027 está firmada el 22-12-2025 (localizador V3DU3D311QGV062XOJST5M); esta hoja no reproduce la firma.",
+            "copia_local": "data/emplazamiento/fuentes/precio-provincial/soria-navaleno-icecyl-precios-parcelas-2026-2027.pdf"
+          },
+          {
+            "url": "https://empresas.jcyl.es/web/jcyl/binarios/777/989/Navaleno%20precios.pdf?blobheader=application%2Fpdf%3Bcharset%3DUTF-8&blobnocache=true",
+            "entidad": "ICECYL",
+            "localizador": "Hoja ICECYL PRECIOS PARCELAS 2026-2027 del Polígono Industrial de Navaleno, una página. Fila de la parcela 18: 4300,00 m2, estado En Venta, uso Industrial Aisladas, unitario 7,83 EUR/m2, PRECIO PARCELA 33669,00 EUR, IVA 21 % en columna aparte. Vigencia impresa 2026-2027. La resolución que aprueba los precios de venta 2026-2027 está firmada el 22-12-2025 (localizador V3DU3D311QGV062XOJST5M); esta hoja no reproduce la firma.",
+            "copia_local": "data/emplazamiento/fuentes/precio-provincial/soria-navaleno-icecyl-precios-parcelas-2026-2027.pdf"
+          },
+          {
+            "url": "https://empresas.jcyl.es/web/jcyl/binarios/777/989/Navaleno%20precios.pdf?blobheader=application%2Fpdf%3Bcharset%3DUTF-8&blobnocache=true",
+            "entidad": "ICECYL",
+            "localizador": "Hoja ICECYL PRECIOS PARCELAS 2026-2027 del Polígono Industrial de Navaleno, una página. Fila de la parcela 19: 1371,00 m2, estado En Venta, uso Industrial Aisladas, unitario 7,83 EUR/m2, PRECIO PARCELA 10734,93 EUR, IVA 21 % en columna aparte. Vigencia impresa 2026-2027. La resolución que aprueba los precios de venta 2026-2027 está firmada el 22-12-2025 (localizador V3DU3D311QGV062XOJST5M); esta hoja no reproduce la firma.",
+            "copia_local": "data/emplazamiento/fuentes/precio-provincial/soria-navaleno-icecyl-precios-parcelas-2026-2027.pdf"
+          },
+          {
+            "url": "https://empresas.jcyl.es/web/jcyl/binarios/777/989/Navaleno%20precios.pdf?blobheader=application%2Fpdf%3Bcharset%3DUTF-8&blobnocache=true",
+            "entidad": "ICECYL",
+            "localizador": "Hoja ICECYL PRECIOS PARCELAS 2026-2027 del Polígono Industrial de Navaleno, una página. Fila de la parcela 20: 1159,00 m2, estado En Venta, uso Industrial Aisladas, unitario 7,83 EUR/m2, PRECIO PARCELA 9074,97 EUR, IVA 21 % en columna aparte. Vigencia impresa 2026-2027. La resolución que aprueba los precios de venta 2026-2027 está firmada el 22-12-2025 (localizador V3DU3D311QGV062XOJST5M); esta hoja no reproduce la firma.",
+            "copia_local": "data/emplazamiento/fuentes/precio-provincial/soria-navaleno-icecyl-precios-parcelas-2026-2027.pdf"
+          },
+          {
+            "url": "https://empresas.jcyl.es/web/jcyl/binarios/777/989/Navaleno%20precios.pdf?blobheader=application%2Fpdf%3Bcharset%3DUTF-8&blobnocache=true",
+            "entidad": "ICECYL",
+            "localizador": "Hoja ICECYL PRECIOS PARCELAS 2026-2027 del Polígono Industrial de Navaleno, una página. Fila de la parcela 21: 1103,00 m2, estado En Venta, uso Industrial Aisladas, unitario 7,83 EUR/m2, PRECIO PARCELA 8636,49 EUR, IVA 21 % en columna aparte. Vigencia impresa 2026-2027. La resolución que aprueba los precios de venta 2026-2027 está firmada el 22-12-2025 (localizador V3DU3D311QGV062XOJST5M); esta hoja no reproduce la firma.",
+            "copia_local": "data/emplazamiento/fuentes/precio-provincial/soria-navaleno-icecyl-precios-parcelas-2026-2027.pdf"
+          },
+          {
+            "url": "https://empresas.jcyl.es/web/jcyl/binarios/777/989/Navaleno%20precios.pdf?blobheader=application%2Fpdf%3Bcharset%3DUTF-8&blobnocache=true",
+            "entidad": "ICECYL",
+            "localizador": "Hoja ICECYL PRECIOS PARCELAS 2026-2027 del Polígono Industrial de Navaleno, una página. Fila de la parcela 22: 1101,00 m2, estado En Venta, uso Industrial Aisladas, unitario 7,83 EUR/m2, PRECIO PARCELA 8620,83 EUR, IVA 21 % en columna aparte. Vigencia impresa 2026-2027. La resolución que aprueba los precios de venta 2026-2027 está firmada el 22-12-2025 (localizador V3DU3D311QGV062XOJST5M); esta hoja no reproduce la firma.",
+            "copia_local": "data/emplazamiento/fuentes/precio-provincial/soria-navaleno-icecyl-precios-parcelas-2026-2027.pdf"
+          },
+          {
+            "url": "https://empresas.jcyl.es/web/jcyl/binarios/777/989/Navaleno%20precios.pdf?blobheader=application%2Fpdf%3Bcharset%3DUTF-8&blobnocache=true",
+            "entidad": "ICECYL",
+            "localizador": "Hoja ICECYL PRECIOS PARCELAS 2026-2027 del Polígono Industrial de Navaleno, una página. Fila de la parcela 23: 1194,00 m2, estado En Venta, uso Industrial Aisladas, unitario 7,83 EUR/m2, PRECIO PARCELA 9349,02 EUR, IVA 21 % en columna aparte. Vigencia impresa 2026-2027. La resolución que aprueba los precios de venta 2026-2027 está firmada el 22-12-2025 (localizador V3DU3D311QGV062XOJST5M); esta hoja no reproduce la firma.",
+            "copia_local": "data/emplazamiento/fuentes/precio-provincial/soria-navaleno-icecyl-precios-parcelas-2026-2027.pdf"
+          },
+          {
+            "url": "https://empresas.jcyl.es/web/jcyl/binarios/777/989/Navaleno%20precios.pdf?blobheader=application%2Fpdf%3Bcharset%3DUTF-8&blobnocache=true",
+            "entidad": "ICECYL",
+            "localizador": "Hoja ICECYL PRECIOS PARCELAS 2026-2027 del Polígono Industrial de Navaleno, una página. Fila de la parcela 24: 1100,00 m2, estado En Venta, uso Industrial Aisladas, unitario 7,83 EUR/m2, PRECIO PARCELA 8613,00 EUR, IVA 21 % en columna aparte. Vigencia impresa 2026-2027. La resolución que aprueba los precios de venta 2026-2027 está firmada el 22-12-2025 (localizador V3DU3D311QGV062XOJST5M); esta hoja no reproduce la firma.",
+            "copia_local": "data/emplazamiento/fuentes/precio-provincial/soria-navaleno-icecyl-precios-parcelas-2026-2027.pdf"
+          },
+          {
+            "url": "https://empresas.jcyl.es/web/jcyl/binarios/777/989/Navaleno%20precios.pdf?blobheader=application%2Fpdf%3Bcharset%3DUTF-8&blobnocache=true",
+            "entidad": "ICECYL",
+            "localizador": "Hoja ICECYL PRECIOS PARCELAS 2026-2027 del Polígono Industrial de Navaleno, una página. Fila de la parcela 25: 997,00 m2, estado En Venta, uso Industrial Aisladas, unitario 7,83 EUR/m2, PRECIO PARCELA 7806,51 EUR, IVA 21 % en columna aparte. Vigencia impresa 2026-2027. La resolución que aprueba los precios de venta 2026-2027 está firmada el 22-12-2025 (localizador V3DU3D311QGV062XOJST5M); esta hoja no reproduce la firma.",
+            "copia_local": "data/emplazamiento/fuentes/precio-provincial/soria-navaleno-icecyl-precios-parcelas-2026-2027.pdf"
+          },
+          {
+            "url": "https://empresas.jcyl.es/web/jcyl/binarios/777/989/Navaleno%20precios.pdf?blobheader=application%2Fpdf%3Bcharset%3DUTF-8&blobnocache=true",
+            "entidad": "ICECYL",
+            "localizador": "Hoja ICECYL PRECIOS PARCELAS 2026-2027 del Polígono Industrial de Navaleno, una página. Fila de la parcela 26: 485,00 m2, estado En Venta, uso Industrial Nido y pareadas, unitario 8,39 EUR/m2, PRECIO PARCELA 4069,15 EUR, IVA 21 % en columna aparte. Vigencia impresa 2026-2027. La resolución que aprueba los precios de venta 2026-2027 está firmada el 22-12-2025 (localizador V3DU3D311QGV062XOJST5M); esta hoja no reproduce la firma.",
+            "copia_local": "data/emplazamiento/fuentes/precio-provincial/soria-navaleno-icecyl-precios-parcelas-2026-2027.pdf"
+          },
+          {
+            "url": "https://empresas.jcyl.es/web/jcyl/binarios/777/989/Navaleno%20precios.pdf?blobheader=application%2Fpdf%3Bcharset%3DUTF-8&blobnocache=true",
+            "entidad": "ICECYL",
+            "localizador": "Hoja ICECYL PRECIOS PARCELAS 2026-2027 del Polígono Industrial de Navaleno, una página. Fila de la parcela 27: 454,00 m2, estado En Venta, uso Industrial Nido y pareadas, unitario 8,39 EUR/m2, PRECIO PARCELA 3809,06 EUR, IVA 21 % en columna aparte. Vigencia impresa 2026-2027. La resolución que aprueba los precios de venta 2026-2027 está firmada el 22-12-2025 (localizador V3DU3D311QGV062XOJST5M); esta hoja no reproduce la firma.",
+            "copia_local": "data/emplazamiento/fuentes/precio-provincial/soria-navaleno-icecyl-precios-parcelas-2026-2027.pdf"
+          },
+          {
+            "url": "https://empresas.jcyl.es/web/jcyl/binarios/777/989/Navaleno%20precios.pdf?blobheader=application%2Fpdf%3Bcharset%3DUTF-8&blobnocache=true",
+            "entidad": "ICECYL",
+            "localizador": "Hoja ICECYL PRECIOS PARCELAS 2026-2027 del Polígono Industrial de Navaleno, una página. Fila de la parcela 28: 447,00 m2, estado En Venta, uso Industrial Nido y pareadas, unitario 7,97 EUR/m2, PRECIO PARCELA 3562,81 EUR, IVA 21 % en columna aparte. Vigencia impresa 2026-2027. La resolución que aprueba los precios de venta 2026-2027 está firmada el 22-12-2025 (localizador V3DU3D311QGV062XOJST5M); esta hoja no reproduce la firma. El producto superficie x unitario impreso (3562.59 EUR) no coincide con el PRECIO PARCELA impreso; se conserva el PRECIO PARCELA.",
+            "copia_local": "data/emplazamiento/fuentes/precio-provincial/soria-navaleno-icecyl-precios-parcelas-2026-2027.pdf"
+          },
+          {
+            "url": "https://empresas.jcyl.es/web/jcyl/binarios/777/989/Navaleno%20precios.pdf?blobheader=application%2Fpdf%3Bcharset%3DUTF-8&blobnocache=true",
+            "entidad": "ICECYL",
+            "localizador": "Hoja ICECYL PRECIOS PARCELAS 2026-2027 del Polígono Industrial de Navaleno, una página. Fila de la parcela 30: 696,00 m2, estado En Venta, uso Industrial Nido y pareadas, unitario 7,97 EUR/m2, PRECIO PARCELA 5547,47 EUR, IVA 21 % en columna aparte. Vigencia impresa 2026-2027. La resolución que aprueba los precios de venta 2026-2027 está firmada el 22-12-2025 (localizador V3DU3D311QGV062XOJST5M); esta hoja no reproduce la firma. El producto superficie x unitario impreso (5547.12 EUR) no coincide con el PRECIO PARCELA impreso; se conserva el PRECIO PARCELA.",
+            "copia_local": "data/emplazamiento/fuentes/precio-provincial/soria-navaleno-icecyl-precios-parcelas-2026-2027.pdf"
+          },
+          {
+            "url": "https://empresas.jcyl.es/web/jcyl/binarios/777/989/Navaleno%20precios.pdf?blobheader=application%2Fpdf%3Bcharset%3DUTF-8&blobnocache=true",
+            "entidad": "ICECYL",
+            "localizador": "Hoja ICECYL PRECIOS PARCELAS 2026-2027 del Polígono Industrial de Navaleno, una página. Fila de la parcela 31: 1079,00 m2, estado En Venta, uso Industrial Nido y pareadas, unitario 8,39 EUR/m2, PRECIO PARCELA 9052,81 EUR, IVA 21 % en columna aparte. Vigencia impresa 2026-2027. La resolución que aprueba los precios de venta 2026-2027 está firmada el 22-12-2025 (localizador V3DU3D311QGV062XOJST5M); esta hoja no reproduce la firma.",
+            "copia_local": "data/emplazamiento/fuentes/precio-provincial/soria-navaleno-icecyl-precios-parcelas-2026-2027.pdf"
+          },
+          {
+            "url": "https://empresas.jcyl.es/web/jcyl/binarios/777/989/Navaleno%20precios.pdf?blobheader=application%2Fpdf%3Bcharset%3DUTF-8&blobnocache=true",
+            "entidad": "ICECYL",
+            "localizador": "Hoja ICECYL PRECIOS PARCELAS 2026-2027 del Polígono Industrial de Navaleno, una página. Fila de la parcela 32: 1473,00 m2, estado En Venta, uso Industrial Aisladas, unitario 8,22 EUR/m2, PRECIO PARCELA 12110,27 EUR, IVA 21 % en columna aparte. Vigencia impresa 2026-2027. La resolución que aprueba los precios de venta 2026-2027 está firmada el 22-12-2025 (localizador V3DU3D311QGV062XOJST5M); esta hoja no reproduce la firma. El producto superficie x unitario impreso (12108.06 EUR) no coincide con el PRECIO PARCELA impreso; se conserva el PRECIO PARCELA.",
+            "copia_local": "data/emplazamiento/fuentes/precio-provincial/soria-navaleno-icecyl-precios-parcelas-2026-2027.pdf"
+          },
+          {
+            "url": "http://bop.dipsoria.es/index.php/mod.documentos/mem.descargar/fichero.documentos_1964_54e2ccea%232E%23pdf",
+            "entidad": "Ayuntamiento de Vinuesa / BOP de Soria",
+            "localizador": "BOPSO 118, 11-10-2024, anuncio 1964, pp. 3774-3775. Pleno 26-09-2024. Tabla COSTE DE LAS PARCELAS: 1-01, 3.000 m2, precio 28 EUR/m2, total impreso 84.000 EUR. El total impreso coincide con 3000 x 28 y no lleva el 21 % de IVA (3000 x 28 x 1,21 = 101.640). El pliego del mismo boletín, p. 3777, separa la línea M2 x 28 EUR/m2 del 21 % de IVA. No se usa el precio subvencionado de 10 EUR/m2 ni el ejemplo de 6.000 m2.",
+            "copia_local": "data/emplazamiento/fuentes/precio-provincial/soria-vinuesa-bases-ayudas-suelo-industrial-bop-2024.pdf"
+          },
+          {
+            "url": "http://bop.dipsoria.es/index.php/mod.documentos/mem.descargar/fichero.documentos_1964_54e2ccea%232E%23pdf",
+            "entidad": "Ayuntamiento de Vinuesa / BOP de Soria",
+            "localizador": "BOPSO 118, 11-10-2024, anuncio 1964, pp. 3774-3775. Pleno 26-09-2024. Tabla COSTE DE LAS PARCELAS: 1-02, 3.000 m2, precio 28 EUR/m2, total impreso 84.000 EUR. El total impreso coincide con 3000 x 28 y no lleva el 21 % de IVA (3000 x 28 x 1,21 = 101.640). El pliego del mismo boletín, p. 3777, separa la línea M2 x 28 EUR/m2 del 21 % de IVA. No se usa el precio subvencionado de 10 EUR/m2 ni el ejemplo de 6.000 m2.",
+            "copia_local": "data/emplazamiento/fuentes/precio-provincial/soria-vinuesa-bases-ayudas-suelo-industrial-bop-2024.pdf"
+          }
+        ],
+        "entrada_muestra": "data/emplazamiento/precios-industriales-muestra-provincial.json",
+        "condicion": "Muestra documental corta de oferta o precio de venta publicado, al menos dos municipios por provincia, sin censo provincial ni representatividad estadistica acreditada. No es media oficial de mercado ni oferta del lote estudiado (LI-1.7, ALI-30 o 2.6.B12). La media de igual peso municipal es un contraste y no sustituye a la media ponderada por superficie. La ponderacion por superficie hace dominar los lotes mayores. Los precios no se actualizan con un indice. No incluyen acometidas, obras, bonificaciones condicionadas ni costes de division o transmision. Un canon de derecho de superficie queda fuera de la muestra de compra."
       }
     }
   ],

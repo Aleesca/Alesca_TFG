@@ -30,8 +30,8 @@
     },
     {
       "criterio": "Precio Suelo",
-      "intervalo_que_permanece": [0, 100],
-      "basta_para_aplicar_la_rubrica": false,
+      "intervalo_que_permanece": null,
+      "basta_para_aplicar_la_rubrica": true,
       "medidas": [
         {
           "descripcion": "Precio base de licitacion del derecho de superficie de 2.6.B12: 1.552.000,00 EUR, impuestos indirectos excluidos, para 38.792,92 m2. Es canon de superficie a 30 anos, no precio de compraventa. No se convierte a EUR/m2 de compra.",
@@ -47,7 +47,7 @@
         "localizador": "PDF pagina 4, cuadro B, fila 2.6.B12: 38.792,92 m2 y 1.552.000,00 EUR. La pagina impresa del pliego es la 4 de 23. CSV MFOM021B1EBDA3DD5AEADE8258C."
       },
       "copia_local": "data/emplazamiento/fuentes/valcorba-derecho-superficie-pliego-2024.pdf",
-      "inconcluso": "No hay oferta vigente de compra plena de la parcela, ni media de poligono con dato desde 2023, ni muestra provincial de dos municipios construida con el metodo ya usado. El PDF de precios medios SEPES de enero de 2024 no se descargo: el certificado TLS de sepes.es estaba caducado y no se omitio la comprobacion. Precios de prensa no se usan. El intervalo sigue [0, 100]."
+      "inconcluso": "No hay oferta vigente de compra plena de la parcela ni media de poligono con dato desde 2023. La referencia de evaluacion es la muestra provincial de Soria en data/emplazamiento/fuentes/precio-provincial/soria-muestra.json: 28 parcelas, tres municipios, base sin IVA, 521099.95 EUR / 37731.00 m2, cociente 52109995/3773100, 13.81 EUR/m2. No es media oficial de mercado ni precio de 2.6.B12. El contraste de igual peso municipal, 18.58 EUR/m2, no sustituye a la media ponderada. El canon de 1552000 EUR sigue fuera. El PDF de precios medios SEPES de enero de 2024 no se descargo: el certificado TLS de sepes.es estaba caducado y no se omitio la comprobacion. Precios de prensa no se usan. La rubrica se aplica en el registro de precios, ancla hasta 25 EUR/m2."
     },
     {
       "criterio": "Acceso a distribuidores",

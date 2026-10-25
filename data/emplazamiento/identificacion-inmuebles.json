@@ -61,7 +61,18 @@
         "gml": "data/emplazamiento/geometria/platea-unidad-catastral.gml",
         "consulta_gml": "2026-10-23"
       },
-      "limite": "Candidatura conceptual condicionada a acreditar el objeto de venta y la autonomía del lote LI-1.7. No presupone segregación formalizada, compra independiente de 35.200,36 m² ni compra obligatoria de los 62.380 m² de Catastro.",
+      "limite": "Candidatura conceptual condicionada a acreditar el objeto de venta y la autonomía del lote LI-1.7. El autor adopta el 2026-10-25, como hipótesis académica y no como confirmación profesional, que el objeto de estudio es la porción publicada de 35.200,36 m², entendida por el autor como media parcela. Esa hipótesis no equipara la porción a los 62.380 m² catastrales ni afirma que la división esté formalizada. La candidatura no se retira.",
+      "decision_autor_objeto_de_estudio": {
+        "fecha": "2026-10-25",
+        "tipo": "hipotesis_academica",
+        "confirmacion_profesional": false,
+        "objeto_de_estudio_m2": 35200.36,
+        "entendida_por_el_autor_como": "media parcela",
+        "equiparada_a_cabida_catastral": false,
+        "cabida_catastral_distinta_m2": 62380,
+        "division_formalizada": false,
+        "candidatura_retirada": false
+      },
       "captura_catastro": "data/emplazamiento/capturas/platea-catastro-ficha.png",
       "captura_earth": "data/emplazamiento/capturas/platea-earth.jpg",
       "fuente_earth": "https://earth.google.com/web/search/Calle+Par%C3%ADs+3,+Teruel,+Espa%C3%B1a",

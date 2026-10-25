@@ -89,10 +89,13 @@ La hipótesis que sostiene el almacén de referencia es geométrica: bastidor de
 1,20 × 1,00 m, doce piezas, tres niveles incluido el suelo para el producto
 terminado de cierre y protección, dos niveles para preformas y vacíos, y
 pasillo de estudio de 4,2 m frente a un Ast calculado de 3,749 m con la
-geometría publicada del EFG 320. La capacidad residual a 600 mm y la altura
-libre de la nave no están acreditadas. Siguen sin cuantificar el stock de
-ciclo, el material en curso, la cuarentena y la operación de recepción y
-expedición. No se adopta una tasa de rechazo para cerrar esos huecos.
+geometría publicada del EFG 320. El autor acepta el 25-10-2026 esa hipótesis
+de tres niveles, pasillo de 4,2 m y 1–2 jornadas de preformas y retornables.
+La capacidad residual a 600 mm y la altura libre de la nave no están
+acreditadas. Siguen sin cuantificar el stock de ciclo, el material en curso,
+la cuarentena y la operación de recepción y expedición. Esa ausencia es propia
+de esta fase y no impide cerrar el emplazamiento. No se adopta una tasa de
+rechazo para cerrar esos huecos.
 
 ## Programa y encaje conceptual
 
@@ -254,7 +257,7 @@ en las cuatro. El AHP no compensa las condiciones que siguen inconclusas.
 | Candidatura | Cumplimiento documental | Condición inconclusa | Qué reabre el caso |
 |---|---|---|---|
 | Magaz, M2-08 a M2-12 | Manzana M2 industrial de parcelas grandes; parámetros generales de la ficha | Régimen conjunto de las cinco subparcelas y retranqueo de cada lindero | Régimen que impida el uso o la agrupación, o retranqueos distintos de la banda de 10 m |
-| PLATEA LI-1.7 | Zona L.I. con producción industrial principal; ocupación 0,70, techo 35.200,36 m² y retranqueo 7,5 m del lote dibujado | Objeto de adquisición: ficha, Catastro de 62.380 m² y división no formalizada | Título transmisible distinto del contorno de estudio, o uso no admitido en el lote |
+| PLATEA LI-1.7 | Zona L.I. con producción industrial principal; ocupación 0,70, techo 35.200,36 m² y retranqueo 7,5 m del lote dibujado | El objeto de estudio es la hipótesis académica del autor del 25-10-2026: la porción publicada de 35.200,36 m², entendida como media parcela. No se equipara a los 62.380 m² catastrales ni se da por formalizada la división. El objeto de adquisición sigue inconcluso | Título transmisible distinto del contorno de estudio, o uso no admitido en el lote |
 | PLAZA ALI-30 | Ficha logística-industrial; producción industrial con componente logístico; ocupación 0,75 | Industrial vinculado y accesorio al logístico; altura y retranqueos no publicados en la ficha | Mecanizado autónomo incompatible con esa accesoriedad, o retranqueos distintos de la banda de estudio |
 | Valcorba 2.6.B12 | IPG2, categoría II, ocupación y edificabilidad 0,45, techo 17.456,81 m², retranqueos 10 y 5 m | Compra plena desconocida; alineaciones y afección de carretera sin comprobar | Imposibilidad de adquirir en propiedad, uso principal no admitido, o afección que recorte el encaje |
 
@@ -265,25 +268,34 @@ comprobada sobre B12.
 
 ## Accesos preliminares
 
-`results/emplazamiento/diagnostico-maniobras-implantaciones.json` integra las
-trazas de `trazados-maniobras-preliminares.json` sobre los encajes. Para el
-conjunto convencional de 16,49 m, la cola queda a 23,608 m del muelle en Magaz,
-23,993 m en PLATEA, 23,955 m en PLAZA y 22,552 m en Valcorba. El barrido no
-corta la nave, el paso de personal, el aparcamiento ni la ampliación, y sale
-de la parcela 67,902, 67,894, 67,891 y 70,166 m², respectivamente, porque el
-enlace público no pertenece al contorno. La articulación máxima de ese conjunto
-queda entre 139,993 y 177,182 grados; las fichas usadas no publican un límite
-para esta combinación. Las sensibilidades de B-double y dúo-tráiler usan las
-mismas trazas y tampoco alcanzan el muelle. La variante de cuatro parcelas de
-Magaz repite la traza de cinco parcelas. No se simulan espera, desacople,
-dos vehículos a la vez ni marcha atrás, ni se trazan emergencias. Las siluetas
-y el círculo de reserva no sustituyen este cálculo, y este cálculo no declara
-la maniobra comprobada.
+El autor sitúa los muelles en dos frentes del bloque de almacén: uno de
+entrada y otro de salida. La fachada de producción no tiene muelles. El
+diagnóstico ya mide el retroceso a esos frentes y lo deja como fallo. El
+conjunto de 16,49 m llega en retroceso recto donde el fondo alcanza. El giro
+de estudio de 15 m solo cabe en la playa oeste de Valcorba, y allí la cola
+articulada queda a 14,117 m, con 14,782 m² de barrido fuera y articulación de
+−27,544° a −72,057°. En Magaz de cinco parcelas los fondos son 12 m y 12 m,
+con 12,256 m² y 12,248 m² fuera. En PLATEA el sur de 27,5 m contiene el
+conjunto recto y el oeste de 15 m deja 12,266 m² fuera. En PLAZA el sur de
+15 m deja 12,265 m² fuera y el oeste de 22 m contiene el recto. En Magaz de
+cuatro parcelas los dos tramos del oeste miden 11 m y dejan 15,117 m² y
+15,118 m² fuera. En los retrocesos rectos la cola del B-double y del dúo entra
+8,76 m y 15,5 m en la nave. En el oeste de Valcorba los conjuntos largos quedan
+entre 19,112 m y 25,521 m, con 37,12 m² y 54,307 m² fuera. El fondo de
+referencia de 32 m falla en todos. El círculo de reserva de 14,5 m exige 29 m
+de diámetro y solo ese fondo oeste lo cubre; el diagnóstico no coloca el
+círculo. No hay polígono de espera ni de desenganche. El solape de 0 m² no
+valida la simultaneidad. La emergencia no tiene itinerario y el acceso público
+sigue sin modelo. La superficie de recepción sigue sin cifra. El fallo no es
+operación autorizada ni barrido certificado.
 
 ## Servicios y redes publicadas
 
 Los totales de potencia, agua, efluente y residuos siguen en null en
 [produccion-preliminar.json](../data/emplazamiento/produccion-preliminar.json).
+El autor decide el 25-10-2026 no fijar esas demandas mientras falten la
+distribución de planta, las máquinas y el cálculo de producción. Esa
+comprobación queda para después y no bloquea el emplazamiento.
 El contraste por candidatura distingue la red publicada del parque de la
 capacidad asignada a la parcela: Magaz publica electricidad, agua, ETAP y EDAR
 de polígono; PLATEA anuncia electricidad, agua y tratamiento sin cifras de
@@ -304,7 +316,7 @@ precio medio de un polígono. Precio Suelo conserva su rúbrica unitaria y recib
 el balance deberá explicar también el desembolso y la utilidad de la reserva,
 sin añadir prioridades para favorecer una ubicación.
 
-La referencia de Precio Suelo sigue la prioridad oferta individual, media industrial del polígono y muestra provincial industrial. Las medias requieren precios fechados desde 2023; se excluyen las referencias IAF de 2012 y el suelo urbano de usos mezclados. La muestra documentada en `data/emplazamiento/precios-industriales-muestra-provincial.json` suma bases públicas sin IVA y las divide por la superficie conjunta: Teruel 19,53 EUR/m² (cuatro lotes de dos municipios, 2024) y Zaragoza 91,79 EUR/m² (dos lotes de dos municipios, 2023–2025). Son muestras limitadas de ofertas, sin media oficial del mercado provincial. Su producto por la superficie identificada produce un importe orientativo separado de la oferta real, que sigue pendiente para LI-1.7, ALI-30 y Valcorba. No estima formalización, partición ni acometidas.
+La referencia de Precio Suelo sigue la prioridad oferta individual, media industrial del polígono y muestra provincial industrial. Las medias requieren precios fechados desde 2023; se excluyen las referencias IAF de 2012 y el suelo urbano de usos mezclados. La muestra documentada en `data/emplazamiento/precios-industriales-muestra-provincial.json` suma bases públicas sin IVA y las divide por la superficie conjunta: Teruel 19,53 EUR/m² (cuatro lotes de dos municipios, 2024), Zaragoza 91,79 EUR/m² (dos lotes de dos municipios, 2023–2025) y Soria 13,81 EUR/m² (28 lotes de Los Rábanos, Navaleno y Vinuesa, 2024–2025; cociente 52.109.995/3.773.100). Son muestras limitadas de ofertas, sin media oficial del mercado provincial. La de Soria es la referencia sustituta de Valcorba: no es oferta de la parcela 2.6.B12 ni compra plena. El contraste de igual peso municipal, 18,58 EUR/m², no sustituye a la media ponderada. El canon de 1.552.000 EUR del pliego de 2024 queda fuera. Su producto por los 38.792,92 m² publicados de B12 es 535.766,05 EUR y sigue separado de la oferta real, pendiente también para LI-1.7 y ALI-30. No estima formalización, partición ni acometidas.
 
 La tarifa 2026–2027 de Magaz suma 415.238,09 EUR y 23.566,59 m² comerciales
 para M2-09 a M2-12; con M2-08, 486.227,44 EUR y 27.663,39 m² comerciales.
@@ -335,5 +347,13 @@ criterios, sus incertidumbres y el desembolso revisado. La sensibilidad no
 genera una elección automática. La lectura urbanística, el diagnóstico de
 maniobras y el contraste de redes dejan visibles las condiciones que siguen
 abiertas: régimen conjunto, objeto de adquisición de LI-1.7, accesoriedad de
-ALI-30, compra plena de Valcorba, totales de servicios, stock de ciclo, material
-en curso y emergencias. Programa y distribución conservan carácter conceptual.
+ALI-30, compra plena de Valcorba y emergencias. El objeto de estudio de
+LI-1.7 es la hipótesis académica de la porción publicada de 35.200,36 m².
+Los totales de servicios permanecen null y el stock de ciclo, el material en
+curso, la cuarentena y la recepción siguen sin cifra; ninguna de esas ausencias
+bloquea el cierre por sí sola. Los muelles quedan en dos frentes del almacén
+y la fachada de producción no los tiene. La maniobra de esos frentes está
+comprobada como insuficiente y no cierra la elección. Siguen abiertos la
+espera, el desacople, la emergencia y el enlace con la calle.
+Programa y distribución conservan carácter conceptual. La elección no está
+registrada.

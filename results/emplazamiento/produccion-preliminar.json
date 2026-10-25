@@ -1641,7 +1641,19 @@
     "capacidad_acreditada": false
   },
   "necesidades_servicios": {
-    "estado": "totales_no_acotados_por_falta_de_dotacion_y_parametros_fisicos",
+    "estado": "totales_null_por_decision_del_autor_2026_10_25",
+    "decision_autor": {
+      "fecha": "2026-10-25",
+      "magnitudes_null": [
+        "potencia_conectada_planta_kw",
+        "aporte_agua_planta_m3_h",
+        "efluente_industrial_m3_h",
+        "residuos_kg_dia"
+      ],
+      "motivo": "No se fijan demandas sin distribución de planta, máquinas ni cálculo de producción.",
+      "bloquea_emplazamiento": false,
+      "comprobacion": "posterior"
+    },
     "potencia_conectada_planta_kw": null,
     "aporte_agua_planta_m3_h": null,
     "efluente_industrial_m3_h": null,
@@ -1696,7 +1708,7 @@
           "residuos": "Sin masa acotada ni gestor asignado a B12."
         }
       ],
-      "limitacion": "Los cuatro totales de planta siguen en null. Cuando puedan acotarse, una demanda superior a la capacidad no publicada, o la falta de aceptación del efluente industrial, obliga a revisar la reserva SUP-05-06 y puede reabrir la candidatura. Esa reserva es conceptual y no está dimensionada con estos totales."
+      "limitacion": "Los cuatro totales de planta siguen en null por decisión del autor del 2026-10-25. Esa ausencia no bloquea el emplazamiento y queda como comprobación posterior. Cuando existan demandas, un valor superior a la capacidad no publicada, o la falta de aceptación del efluente industrial, obliga a revisar la reserva SUP-05-06 y puede reabrir la candidatura. Esa reserva es conceptual y no está dimensionada con estos totales."
     },
     "huecos_programa": {
       "archivo": "data/emplazamiento/fuentes/produccion/huecos-programa.json",
@@ -1722,8 +1734,8 @@
     "data/emplazamiento/fuentes/produccion/ecoclean-ecocflex3-ficha-2024-06.pdf": "7c747bb979eec06fbaebb62c5b4c51d18e7167fd1b4e94f9ae70a33352f900ba",
     "data/emplazamiento/fuentes/produccion/cemb-catalogo-equilibrado-ciguenales.pdf": "5aaac2a580d96e6b48fc6efecdefcd13cf9b122526c0cc7a0100c64d2d95099f",
     "data/emplazamiento/fuentes/produccion/lpw-casos-especiales-more-than-cleaning.pdf": "80b001ec14964643ad52f73959e4e7fc4128da4819ae8def665e27b4c0d42d2e",
-    "data/emplazamiento/identificacion-inmuebles.json": "cbc6c220cbbbffa94b8b030c1c92780158555373d50d274252e61d73029e0947",
-    "data/emplazamiento/produccion-preliminar.json": "fdc29e4976a91ead22dd3337ad87b6825286c728ece6593ea0bb656a6563cc2d",
+    "data/emplazamiento/identificacion-inmuebles.json": "69e48fbf4453a04bb24c40cf2bc46246bbf51d78c9bd0ad60944b46b5756c6cb",
+    "data/emplazamiento/produccion-preliminar.json": "e282da91f8856e94e0de6b2928b9f69c3214f5bf143045e1f9a1b7820388d102",
     "scripts/calcular_produccion_preliminar.py": "2d8f638fbc542b2115a30f8fe665b3f64d0d792a5f004aa93cfae2643a02f32c"
   }
 }
