@@ -31,4 +31,6 @@ Para maniobras, encajes, humedad y rutas, ejecuta el script y lee el resumen o l
 - `results/emplazamiento/diagnostico-maniobras-implantaciones-resumen.json` resume el veredicto. La geometría sigue en `diagnostico-maniobras-implantaciones.json` y en `maniobras-preliminares.json`.
 - `results/emplazamiento/encajes-finalistas-resumen.json` y `encaje-magaz-resumen.json` resumen las áreas. Los polígonos siguen en los JSON completos.
 - `data/emplazamiento/humedad-era5-1991-2020-resumen.json` guarda la humedad media. Las series siguen en los `.json.gz`, incluida `clima-era5-1991-2020.json.gz`.
-- `data/emplazamiento/red-logistica.json` y las respuestas OSRM de `fuentes/valcorba-soria/` conservan la matriz y las rutas. Las medias ya calculadas están en `results/emplazamiento/indicadores-emplazamiento.json`, dentro de `meteorologia` y `logistica`. 
+- `data/emplazamiento/red-logistica.json` y las respuestas OSRM de `fuentes/valcorba-soria/` conservan la matriz y las rutas. Las medias ya calculadas están en `results/emplazamiento/indicadores-emplazamiento.json`, dentro de `meteorologia` y `logistica`.
+
+`scripts/actualizar_precios_emplazamiento.py` lee la muestra `data/emplazamiento/precios-industriales-muestra-provincial.json`. No lee ni copia el catálogo archivado `data/emplazamiento/fuentes/precio-provincial/aragon-iaf-poligonos-industriales.json`. Una oferta nueva es una fila de esa muestra, con su PDF en `fuentes/precio-provincial/`. 

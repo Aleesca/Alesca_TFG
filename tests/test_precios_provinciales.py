@@ -22,6 +22,15 @@ def sample():
     return json.loads((ROOT / M.SAMPLE).read_text(encoding="utf-8"))
 
 
+def test_la_actualizacion_lee_la_muestra_y_no_el_catalogo():
+    assert M.INPUTS == (
+        "data/emplazamiento/precios-suelo.json",
+        "data/emplazamiento/precios-industriales-muestra-provincial.json",
+        "data/emplazamiento/comparacion-criterios.json",
+    )
+    assert M.SAMPLE == M.INPUTS[1]
+
+
 def test_ponderacion_por_superficie_y_no_promedio_de_unitarios():
     refs = M.provincial_benchmarks(sample())
     assert refs["Teruel"]["precio_medio_eur_m2"] == pytest.approx(137710.28 / 7052)

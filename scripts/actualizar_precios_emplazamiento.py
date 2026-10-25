@@ -1,4 +1,8 @@
-"""Incorpora precios de referencia documentados a las notas de suelo."""
+"""Incorpora precios de referencia documentados a las notas de suelo.
+
+Lee la muestra provincial y actualiza Precio Suelo. No lee ni copia el
+catálogo IAF archivado en fuentes/precio-provincial/.
+"""
 
 import json
 import math
@@ -10,6 +14,9 @@ from evaluar_comparacion_emplazamientos import price_score, reference_price
 
 ROOT = Path(__file__).resolve().parents[1]
 SAMPLE = "data/emplazamiento/precios-industriales-muestra-provincial.json"
+PRICES = "data/emplazamiento/precios-suelo.json"
+MATRIX = "data/emplazamiento/comparacion-criterios.json"
+INPUTS = (PRICES, SAMPLE, MATRIX)
 
 
 def provincial_benchmarks(sample):
@@ -79,9 +86,7 @@ def provincial_benchmarks(sample):
 
 def main():
     """Actualiza solo precio y evidencia, conservando pesos y admisibilidad."""
-    prices = json.loads(
-        (ROOT / "data/emplazamiento/precios-suelo.json").read_text(encoding="utf-8")
-    )
+    prices = json.loads((ROOT / PRICES).read_text(encoding="utf-8"))
     sample = json.loads((ROOT / SAMPLE).read_text(encoding="utf-8"))
     benchmarks = provincial_benchmarks(sample)
     for source in prices["inmuebles"]:
@@ -92,10 +97,10 @@ def main():
             and source.get("precio_base_publicado_eur") is None
         ):
             source["referencia_provincial_industrial"] = benchmarks[province]
-    (ROOT / "data/emplazamiento/precios-suelo.json").write_text(
+    (ROOT / PRICES).write_text(
         json.dumps(prices, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
-    matrix_path = ROOT / "data/emplazamiento/comparacion-criterios.json"
+    matrix_path = ROOT / MATRIX
     matrix = json.loads(matrix_path.read_text(encoding="utf-8"))
     for parcel in matrix["parcelas"]:
         source = next(
