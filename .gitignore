@@ -16,3 +16,6 @@ dist/
 # Registros de compilación y mapas de fuentes con rutas locales
 /TFG_Template/*.log
 /TFG_Template/*.synctex*
+
+# Resultado local del diagnóstico de maniobras: supera el límite de 100 MB de GitHub
+/results/emplazamiento/diagnostico-maniobras-implantaciones.json

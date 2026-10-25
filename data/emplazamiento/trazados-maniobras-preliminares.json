@@ -1,0 +1,61 @@
+{
+  "titulo": "Trazados hipotéticos de entrada, aproximación y retroceso a muelle",
+  "estado": "hipotesis de proyecto; coordenadas locales vinculadas a los ejes de acceso, cajas de nave y patio de encajes-finalistas.json",
+  "vehiculo_id": "convencional_16_49m_volvo_schmitz",
+  "resolucion_integracion_m": 0.1,
+  "sistema": "coordenadas locales x,y de cada encaje; rumbo 0 grados hacia +x, 90 grados hacia +y",
+  "alternativas": {
+    "ESP-CYL-01": {
+      "start": [125.0, -15.0, 1.5707963267948966],
+      "segments": [
+        ["entrada_recta", 55.0, 0.0, 1],
+        ["giro_270_R15", 70.68583470577035, 0.06666666666666667, 1],
+        ["aproximacion_muelle", 25.0, 0.0, 1],
+        ["retroceso_muelle", 48.375, 0.0, -1]
+      ],
+      "target_wall_x": 75.0,
+      "target_y": 25.0,
+      "nota": "Entrada por el eje de acceso existente; giro izquierdo de 270 grados para alinear el conjunto hacia el este. La trayectoria pública al sur del lindero no está modelada."
+    },
+    "ESP-ARA-01": {
+      "start": [218.0, -15.0, 1.5707963267948966],
+      "segments": [
+        ["entrada_recta", 55.0, 0.0, 1],
+        ["giro_izquierdo_90_R15", 23.561944901923447, 0.06666666666666667, 1],
+        ["alineacion_acceso", 33.0, 0.0, 1],
+        ["retorno_180_R8", 25.132741228718345, 0.125, 1],
+        ["aproximacion_muelle", 60.135, 0.0, 1],
+        ["retroceso_muelle", 93.21, 0.0, -1]
+      ],
+      "target_wall_x": 125.3,
+      "target_y": 39.0,
+      "nota": "Sigue el tramo de acceso hacia el oeste y añade retorno de 180 grados R8 hacia el sur para orientar el conjunto al este. Radio y holgura son hipótesis de trazado; se computa el barrido completo."
+    },
+    "ESP-ARA-03": {
+      "start": [185.0, -15.0, 1.5707963267948966],
+      "segments": [
+        ["entrada_recta", 50.0, 0.0, 1],
+        ["giro_izquierdo_90_R15", 23.561944901923447, 0.06666666666666667, 1],
+        ["alineacion_acceso", 5.0, 0.0, 1],
+        ["retorno_180_R10", 31.41592653589793, 0.1, 1],
+        ["aproximacion_muelle", 25.135, 0.0, 1],
+        ["retroceso_muelle", 53.21, 0.0, -1]
+      ],
+      "target_wall_x": 125.3,
+      "target_y": 30.0,
+      "nota": "Rama de entrada derivada del eje de acceso; retorno de estudio R10 antes de aproximar. No se presupone que la hipótesis de uso logístico admita la operación industrial."
+    },
+    "ESP-CYL-04": {
+      "start": [245.0, -15.0, 1.5707963267948966],
+      "segments": [
+        ["entrada_recta", 65.0, 0.0, 1],
+        ["giro_270_R15", 70.68583470577035, 0.06666666666666667, 1],
+        ["aproximacion_muelle", 30.0, 0.0, 1],
+        ["retroceso_muelle", 48.075, 0.0, -1]
+      ],
+      "target_wall_x": 200.3,
+      "target_y": 35.0,
+      "nota": "Se prolonga el acceso dibujado hasta alcanzar el giro. El enlace de los primeros 15 m desde la calle y la disponibilidad efectiva de acceso siguen sin acreditar."
+    }
+  }
+}
