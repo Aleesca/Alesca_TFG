@@ -28,8 +28,7 @@
     "almacenamiento_preliminar": "results/emplazamiento/almacenamiento-preliminar.json",
     "produccion_preliminar": "results/emplazamiento/produccion-preliminar.json",
     "reserva_cierre": "results/emplazamiento/reserva-cierre.json",
-    "identificacion_inmuebles": "data/emplazamiento/identificacion-inmuebles.json",
-    "cota_rectangular_magaz": "results/emplazamiento/cota-rectangular-magaz.json"
+    "identificacion_inmuebles": "data/emplazamiento/identificacion-inmuebles.json"
   },
   "bloque_almacen_referencia": {
     "entregas": "ENTREGAS_CONTINUADAS",
