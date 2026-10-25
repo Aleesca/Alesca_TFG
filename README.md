@@ -1,148 +1,116 @@
 # Alesca TFG
 
-Trabajo de Fin de Grado sobre el diseño de capacidad y distribución en planta
-para el mecanizado y montaje de motores, con evaluación mediante simulación de
-eventos discretos.
+Trabajo de Fin de Grado sobre capacidad y distribución en planta para el
+mecanizado y montaje de motores. El estudio plantea evaluar el sistema mediante
+simulación de eventos discretos.
 
-El entregable académico es la [memoria LaTeX](TFG_Memoria/README.md). Este
-repositorio reúne sus datos, cálculos, resultados y documentación de apoyo.
-El caso representa una planta hipotética para un motor genérico. El
-[alcance confirmado](docs/frontera-de-trabajo.md) delimita el mecanizado y
-control de culata y cigüeñal, excluye el bloque motor y distingue el alcance
-general del estudio del alcance específico del emplazamiento.
+La [memoria](TFG_Memoria/README.md) es el documento que se presenta. Aquí están
+también los datos, los cálculos en Python y los resultados que la apoyan.
 
-## Estado del proyecto
+El caso es una planta hipotética para un motor genérico. El mecanizado y el
+control de calidad se limitan a la culata y el cigüeñal; el bloque queda fuera.
+El [alcance](docs/frontera-de-trabajo.md) distingue el estudio completo del
+dimensionado de la fase de emplazamiento, que excluye el montaje y ensayo del
+motor completo.
 
-La elección del emplazamiento está **reabierta**, sin ubicación definitiva.
-El [balance](TFG_Memoria/sections/emplazamiento/balance_decision.tex)
-compara cuatro candidaturas conceptuales: Magaz como agrupación y tres parcelas
-individuales (PLATEA LI-1.7, PLAZA ALI-30 y Valcorba 2.6.B12). A Reigosa P-08
-se retiró por decisión autoral para priorizar margen de ampliación; no se ha
-declarado incompatible. La valoración vigente usa quince criterios con pesos
-AHP y conserva condiciones pendientes bajo el alcance académico condicionado.
-El estado figura en [seleccion.json](data/emplazamiento/seleccion.json); no
-declara cerrada la admisibilidad de una implantación real. El auxiliar AHP de
-diez indicadores no representa la selección vigente.
+La elección del emplazamiento sigue reabierta. El
+[estado de la selección](data/emplazamiento/seleccion.json) y el
+[balance de la memoria](TFG_Memoria/sections/emplazamiento/balance_decision.tex)
+recogen las alternativas y las comprobaciones pendientes. El diseño detallado
+de procesos, la simulación y la evaluación económica siguen abiertos según el
+[criterio de modelado](docs/criterio-inicial-modelado-evaluacion.md).
 
-La exploración de siete candidaturas queda en el registro interno. Los cuatro
-encajes comparados representan hipótesis de ocupación, accesos y ampliación,
-sin convertirlas en una distribución definitiva ni en un criterio adicional.
-Magaz se contrasta con cinco parcelas, M2-08 a M2-12, y una variante auxiliar
-con cuatro, M2-09 a M2-12, frente a las tres parcelas individuales. La nave
-rectangular común de estudio mide 110,3 × 98,2 m (10.831,46 m²); cubre las
-ocho reservas funcionales con pasillos. La reserva inicial cubierta es
-7.451,06–9.679,12 m² y la incertidumbre entre extremos, 2.228,06 m², no es
-crecimiento. El área exterior de estudio es 3.200–4.800 m². Se reservan
-crecimientos separados de 1.400 m² en Magaz, 4.556,29 m² en PLATEA,
-2.444 m² en PLAZA y 2.651 m² en Valcorba. Son encajes conceptuales, no máximos
-ni capacidad productiva acreditada. Las configuraciones están en
-[configuraciones-magaz.json](data/emplazamiento/configuraciones-magaz.json).
+## Dónde está cada cosa
 
-Hay cálculos y pruebas automatizadas de comparación, indicadores,
-calendarios, producción, almacenamiento y encaje preliminares. Sus resultados
-no acreditan por sí solos la viabilidad industrial o el cumplimiento integral.
-No hay elección cerrada: faltan comprobaciones completas de recursos y
-servicios, maniobras y emergencias, además de condiciones jurídicas y
-urbanísticas. El diseño detallado de procesos, el modelo dinámico y la
-evaluación económica siguen abiertos conforme al
-[criterio de modelado y evaluación](docs/criterio-inicial-modelado-evaluacion.md).
+| Carpeta | Contenido |
+| --- | --- |
+| [TFG_Memoria/](TFG_Memoria/README.md) | Memoria en LaTeX, bibliografía y figuras. |
+| [data/emplazamiento/](data/emplazamiento/README.md) | Datos, fuentes e instrucciones para reproducir los cálculos. |
+| [data/cad/](data/cad/README.md) | Archivos STEP, parámetros derivados y límites de uso. |
+| [scripts/](scripts/) y [src/](src/) | Cálculos auxiliares y evaluador heredado de emplazamientos. |
+| [results/emplazamiento/](results/emplazamiento/) | Resultados y planos de los cálculos. |
+| [tests/](tests/) | Pruebas del código y de reproducción. |
+| [docs/](docs/) y [specs/](specs/ESPECIFICACION.md) | Alcance, decisiones técnicas y contratos de los cálculos. |
 
-## Organización del repositorio
+## Preparar el entorno
 
-| Ruta | Contenido |
-|---|---|
-| [`TFG_Memoria/`](TFG_Memoria/README.md) | Texto académico, bibliografía, figuras y documentación editorial. |
-| [`data/emplazamiento/`](data/emplazamiento/README.md) | Entradas de los cálculos, fuentes y comandos de reproducción. |
-| [`data/cad/`](data/cad/README.md) | Exportaciones STEP, parámetros derivados y límites de su uso. |
-| [`src/`](src/) | Lógica del evaluador heredado de emplazamientos. |
-| [`scripts/`](scripts/) | Cálculos auxiliares, auditoría de docstrings y lanzadores de uv. |
-| [`tests/`](tests/) | Pruebas de comportamiento y de reproducción de los cálculos. |
-| [`results/emplazamiento/`](results/emplazamiento/) | Resultados, planos y evidencia computacional conservada. |
-| [`results/consulta-json/`](results/consulta-json/evaluacion.json) | Comparación de consultas breves, completas y con ampliación; bytes y llamadas de consulta. |
-| [`specs/`](specs/ESPECIFICACION.md) | Contratos de cálculos y consulta selectiva. |
-| [`docs/`](docs/) | Alcance, criterios metodológicos y decisiones técnicas. |
+Necesitas [uv](https://docs.astral.sh/uv/getting-started/installation/) 0.12.23 o
+posterior. La versión de Python está en [.python-version](.python-version);
+las dependencias, en [pyproject.toml](pyproject.toml) y [uv.lock](uv.lock).
 
-## Preparación del entorno
-
-Se requiere [uv](https://docs.astral.sh/uv/getting-started/installation/)
-`0.12.23` o posterior. La versión de Python está fijada en
-[`.python-version`](.python-version) y las dependencias en
-[`pyproject.toml`](pyproject.toml) y [`uv.lock`](uv.lock).
-
-Desde la raíz del repositorio, en Linux o macOS con Bash:
-
-```bash
-uv python install
-bash scripts/uv.sh sync --locked --group geometria
-```
-
-En Windows con PowerShell:
+Desde la raíz, en PowerShell:
 
 ```powershell
 uv python install
 .\scripts\uv.ps1 sync --locked --group geometria
 ```
 
-El grupo `geometria` incorpora Shapely y Matplotlib para el encaje y sus
-pruebas. La dependencia opcional `cad` se reserva a los scripts que requieren
-OCP; no es necesaria para la comparación ni para el plano de encaje.
-
-Ejecuta Python mediante el lanzador correspondiente y usa `--locked` al
-sincronizar o ejecutar. Ambos lanzadores sitúan uv en la raíz y mantienen el
-entorno fuera del repositorio. Sus ubicaciones están definidas en los scripts
-y se reservan a la copia principal: no compartas el mismo entorno entre
-proyectos o checkouts.
-
-## Reproducción y comprobación
-
-Para regenerar el balance vigente de quince criterios:
+En Linux o macOS con Bash:
 
 ```bash
-bash scripts/uv.sh run --locked python scripts/evaluar_comparacion_emplazamientos.py
+uv python install
+bash scripts/uv.sh sync --locked --group geometria
 ```
 
-La salida es `results/emplazamiento/balance-criterios.json`. Para regenerar los
-encajes exploratorios comunes y el detalle de Magaz:
+Usa estos lanzadores para ejecutar Python y conserva `--locked` al sincronizar
+o ejecutar. Mantienen el entorno fuera del repositorio, en las rutas definidas
+en los scripts. Esas rutas se reservan a la copia principal: no compartas el
+entorno entre proyectos o checkouts.
 
-```bash
-bash scripts/uv.sh run --locked --group geometria python scripts/calcular_encajes_finalistas.py
+El grupo `geometria` incluye Shapely y Matplotlib para los encajes y sus pruebas.
+La dependencia opcional `cad` solo hace falta para los scripts que usan OCP.
+El proyecto no se instala como paquete; `alesca-tfg` no es un comando operativo.
+
+## Ejecutar los cálculos
+
+Balance de emplazamientos con quince criterios:
+
+```powershell
+.\scripts\uv.ps1 run --locked python scripts/evaluar_comparacion_emplazamientos.py
 ```
 
-Estos comandos sobrescriben las salidas funcionales correspondientes. Las
-entradas, los demás cálculos y el modo de reproducir el evaluador heredado se
-explican en el [README de emplazamiento](data/emplazamiento/README.md).
-El contrato es [SPEC-001](specs/SPEC-001-evaluacion-emplazamientos-ahp.md).
-El programa y los límites del encaje están en
-[definicion-emplazamiento.md](docs/definicion-emplazamiento.md).
-El auxiliar `calcular_encaje_magaz.py` conserva una base de tres parcelas;
-sus salidas `encaje-magaz.*` no representan la configuración actual de estudio.
+Encajes conceptuales de las alternativas, incluido el detalle de Magaz:
 
-Para ejecutar las pruebas y comprobar el estilo del código:
-
-```bash
-bash scripts/uv.sh run --locked --group geometria pytest
-bash scripts/uv.sh run --locked ruff check .
-bash scripts/uv.sh run --locked ruff format --check .
+```powershell
+.\scripts\uv.ps1 run --locked --group geometria python scripts/calcular_encajes_finalistas.py
 ```
 
-En Windows, sustituye `bash scripts/uv.sh` por `.\scripts\uv.ps1` y conserva
-los argumentos. El comando `alesca-tfg` de los metadatos no es una entrada
-operativa: el proyecto tiene desactivada la instalación como paquete.
+Estos comandos sobrescriben sus salidas en `results/emplazamiento/`. El
+[README de emplazamiento](data/emplazamiento/README.md#reproducción) explica las
+entradas, las salidas y los demás cálculos. El evaluador antiguo de diez
+indicadores y `calcular_encaje_magaz.py`, basado en tres parcelas, se conservan
+como auxiliares; sus salidas no representan la comparación actual.
 
-Ruff excluye `results/`. El formateador también excluye tres fuentes
-identificadas en `pyproject.toml` para conservar los bytes de las ejecuciones
-históricas. Las huellas SHA-256 y las revisiones registradas identifican las
-entradas y el código de cada ejecución; cambiar una fuente no actualiza las
-huellas de resultados anteriores.
+Los encajes son conceptuales. Los cálculos y las pruebas no acreditan por sí
+solos la viabilidad industrial ni el cumplimiento integral. Los supuestos y
+las comprobaciones pendientes están en la
+[definición del estudio](docs/definicion-emplazamiento.md).
 
-La compilación de la memoria requiere una distribución LaTeX con `latexmk`.
-El [README de la memoria](TFG_Memoria/README.md#compilación) contiene el comando
-y la organización de sus fuentes.
+## Comprobar el código
 
-## Documentación de trabajo
+```powershell
+.\scripts\uv.ps1 run --locked --group geometria pytest
+.\scripts\uv.ps1 run --locked ruff check .
+.\scripts\uv.ps1 run --locked ruff format --check .
+```
 
-- [Consulta selectiva de JSON](specs/SPEC-003-consulta-selectiva-json.md).
-- [Definición del estudio de emplazamiento](docs/definicion-emplazamiento.md).
-- [Criterio de datos del caso](docs/criterio-datos-caso.md).
-- [Reglas de trabajo](AGENTS.md) y [cómo pedir un cambio](docs/notas-trabajo.md).
-- [Habilidades del proyecto](.agents/skills/) para tareas recurrentes.
+En Bash, sustituye `.\scripts\uv.ps1` por `bash scripts/uv.sh` y conserva los
+argumentos de todos los comandos anteriores.
+
+Ruff excluye `results/`. El formateador excluye además tres fuentes indicadas
+en `pyproject.toml` para conservar los bytes de ejecuciones históricas. Las
+huellas y revisiones guardadas identifican las entradas y el código de cada
+ejecución; cambiar una fuente no actualiza las huellas de resultados anteriores.
+
+Para compilar la memoria necesitas LaTeX y `latexmk`. El comando está en las
+[instrucciones de compilación](TFG_Memoria/README.md#compilación).
+
+Para consultar datos sin abrir las trazas completas, usa la
+[consulta selectiva de JSON](specs/SPEC-003-consulta-selectiva-json.md). Su
+[evaluación](results/consulta-json/evaluacion.json) compara las consultas breves
+y completas. Los criterios sobre las entradas están en
+[datos del caso](docs/criterio-datos-caso.md).
+
+Las [reglas de trabajo](AGENTS.md), las
+[notas para pedir cambios](docs/notas-trabajo.md) y las
+[skills del proyecto](.agents/skills/) recogen cómo trabajar en este repositorio.
