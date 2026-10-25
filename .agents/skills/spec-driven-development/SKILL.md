@@ -1,18 +1,20 @@
 ---
 name: spec-driven-development
-description: Úsala cuando el usuario pida definir o cambiar qué debe hacer una parte del TFG.
+description: Úsala cuando el usuario pida crear o revisar una especificación técnica del repositorio. No para búsquedas, actualizaciones de datos, cálculos o redacción ordinaria.
 ---
 
-Elige el siguiente artefacto. Si falta intención o alcance, acláralo en el chat antes de escribir. Si la petición cambia comportamiento técnico, actualiza la spec dueña en `specs/`. Crea una spec nueva solo para una capacidad técnica nueva; un ajuste entra en la spec que ya existe.
+Mantén el contrato técnico solicitado en `specs/`. El catálogo es `specs/ESPECIFICACION.md`. Conserva el comportamiento observable y los criterios de aceptación que necesiten ese contrato; un ajuste entra en la especificación dueña. Una tarea del TFG no necesita una especificación por defecto.
 
-Definir es dejar en esa spec el comportamiento observable y los criterios de aceptación, corta y vigente, ligada a lo que hay en el repo. El catálogo es `specs/ESPECIFICACION.md`; la nota es `SPEC-NNN-*.md`. Ejecutar parte del estado real del repositorio y se ciñe a lo acordado.
+Si falta intención o alcance necesario para ese contrato, acláralo en el chat. Ejecuta desde el estado real del repositorio y dentro de lo acordado.
 
-Una búsqueda o una cifra citada no abre una spec. Antes de calcular quedan la unidad, la fecha, la ruta en `fuentes/`, la página y qué no acredita. Si falta uno, el pasaje no entra al repositorio.
+Una búsqueda o una cifra citada no abre una especificación ni exige una prueba nueva. Su procedencia y sus límites siguen las reglas de `AGENTS.md`.
 
-La comprobación alarga la prueba que ya existe y se escribe para fallar con el dato anterior. Una regla de aceptación que cambia se edita en la spec dueña. La lectura de trazas grandes sigue en `AGENTS.md`.
+Prueba las fórmulas, los criterios de aceptación y la propagación de cambios relevantes. Para una cita, comprueba el documento y la interpretación del pasaje. No conviertas una cifra esperada en la única prueba de que el cálculo es correcto.
 
-Se cierra cuando la frase de `TFG_Memoria/` y la prueba coinciden. La elección sigue abierta mientras `seleccion.json` no la cierre.
+Al cerrar el cambio técnico, comprueba su aceptación y los derivados afectados. Una edición de estilo no reabre el cálculo.
 
-Al cerrar, contrasta la spec, la implementación con sus pruebas y los resultados o pasajes de memoria que dependan de esa decisión. No repitas la misma explicación en varios documentos.
+Antes de cerrar un cambio que afecte a la memoria, comprueba que sus cifras, unidades, estados y conclusiones correspondan a los resultados que presenta y conserven sus límites. Actualiza los pasajes afectados y corrige cualquier incoherencia: que las pruebas pasen no sustituye esa revisión.
+
+No repitas la misma explicación en varios documentos ni deduzcas una elección que `seleccion.json` no declare.
 
 Un plan intermedio se tira o se condensa cuando ya no informa el trabajo vivo.

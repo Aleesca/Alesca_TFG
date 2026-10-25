@@ -12,9 +12,7 @@ En el momento de realizar decisiones operativas, consulte al user si buscar fuen
 
 Si eres GPT 6.1 Sol y recibes directamente del usuario la solicitud de buscar en la web, delega la búsqueda en un subagente con GPT 6 Luna (effort medio) para que te reporte la información de la manera más adecuada.
 
-En función de esa búsqueda, las preguntas que surjan para plantearle al usuario se delegarán en un subagente GPT 6.1 Sol.
-
-Para cualquier otra tarea que no esté contemplada en este flujo o que no haya sido pedida de forma explícita por el usuario, resuélvela utilizando los subagentes mencionados en este documento, sin necesidad de delegar en otros nuevos.
+El agente principal resuelve el trabajo habitual y formula las preguntas al usuario. Delega además cuando se pida un contraste independiente o cuando una tarea separable justifique aislar contexto. Cada encargo lleva solo los archivos y hechos necesarios, un resultado concreto y una respuesta breve con referencias. No delegues un paso solo por ser auxiliar de la tarea pedida.
 
 En el caso de que haya que analizar la geometría de la culata y el cigüeñal, activa el MCP de Fusion para realizar esa tarea.
 
@@ -24,7 +22,9 @@ Activar la skill `redactar-latex-academico` al redactar o editar archivos `.tex`
 
 Una búsqueda web conserva pasajes. El PDF o el HTML se guarda en `data/emplazamiento/fuentes/`. Al repositorio entra el hecho que usa un cálculo: valor, unidad, fecha, ruta, página y una cita corta. Ese hecho se escribe después de abrir la página citada.
 
-Para un criterio o una parcela, ejecuta `scripts/consultar_json.py` y usa su respuesta. El script abre el JSON padre. La conversación lee la respuesta.
+Para un criterio o una parcela, ejecuta `scripts/consultar_json.py`: la vista habitual conserva la valoración, los pendientes y las referencias. Usa `--detalle` cuando la pregunta requiera el fundamento completo, o `leer ARCHIVO --pointer /ruta` para ampliarlo. El script abre el JSON padre; la conversación recibe la respuesta. `inventario` muestra recuentos y referencias no resueltas; su detalle se pide expresamente.
+
+Antes de presentar un resultado derivado como actual, comprueba sus huellas con `scripts/consultar_json.py vigencia ARCHIVO`. Revisa las diferencias y sus consecuencias antes de recalcular los afectados. Que un resumen coincida con su traza no acredita que las entradas sigan iguales. No actualices una huella histórica sin ejecutar el cálculo que la registra.
 
 Para maniobras, encajes, humedad y rutas, ejecuta el script y lee el resumen o la salida impresa. Estas trazas quedan en disco y no se abren en la conversación:
 
