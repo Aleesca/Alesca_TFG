@@ -84,39 +84,40 @@
   "ancho_circuito_m": 4.5,
   "radio_exterior_estudio_m": 14.5,
   "reserva_patio_caja_m": [
-    140,
-    0.5,
-    204,
-    60
+    0,
+    12,
+    15,
+    94.1
   ],
   "drop_caja_m": [
-    90,
-    0.5,
-    130,
-    4.5
+    0.4,
+    20,
+    4.4,
+    60
   ],
   "espera_caja_m": [
-    165,
-    0.5,
-    193,
-    4.5
+    0.4,
+    62,
+    4.4,
+    90
   ],
   "acceso_camiones_caja_m": [
-    152,
-    -0.01,
-    160,
-    18
+    0.3,
+    12.4,
+    7,
+    19
   ],
   "retorno_centro_m": [
-    168,
-    20
+    7.5,
+    53
   ],
   "playa_muelles_caja_m": [
-    140,
+    0,
     12,
-    163,
-    44
+    15,
+    94.1
   ],
+  "muelles_rumbo_deg": 180,
   "aparcamiento_caja_m": [
     5,
     106,
@@ -131,12 +132,12 @@
   ],
   "muelles_origen_m": [
     [
-      141,
-      20
+      15,
+      36
     ],
     [
-      141,
-      33
+      15,
+      68
     ]
   ],
   "limites": [

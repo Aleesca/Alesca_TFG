@@ -193,10 +193,13 @@ contempla conjuntos euromodulares de hasta 32 m y 72 t bajo sus condiciones
 e itinerarios. Esa posibilidad no acredita el acceso a esta parcela. La
 corona de 12,50/5,30 m del [Reglamento General de Vehículos, anexo IX](https://www.boe.es/buscar/act.php?id=BOE-A-1999-1826)
 es una prueba reglamentaria, no el dimensionado suficiente de este patio.
-Los radios, muelles, playa y desacople son hipótesis geométricas del estudio.
-El barrido con tractor, remolques y dolly, el acceso desde la calzada, el
-itinerario autorizado, el atraque, el desacople y la operación simultánea
-quedan pendientes de contraste preliminar.
+Los radios, muelles, playa y desacople de este anillo auxiliar son hipótesis geométricas de aquel estudio. En la comparación activa, los muelles quedan en dos frentes del bloque de almacén, entrada y salida, y la fachada de producción no tiene muelles.
+El contraste activo de la comparación ya mide el retroceso a los dos frentes
+del almacén y lo deja como fallo, sin operación autorizada ni barrido
+certificado. El anillo auxiliar de tres parcelas no es esa maniobra. En la
+comparación siguen abiertos la espera, el desacople, la emergencia y el enlace
+con la calle. El solape nulo de dos huellas atracadas no valida la
+simultaneidad.
 
 Se dibujan 32 plazas ordinarias de 2,5 × 5 m en dos filas con pasillo de
 6 m, con acceso rodado independiente supuesto desde el borde denominado

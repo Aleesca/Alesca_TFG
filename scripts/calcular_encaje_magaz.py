@@ -269,6 +269,9 @@ def calculate(config):
     staging = box(*config["espera_caja_m"])
     gate = box(*config["acceso_camiones_caja_m"]).intersection(union)
     turn = Point(*config["retorno_centro_m"]).buffer(radius, quad_segs=128)
+    turn_contained = union.buffer(TOL).covers(turn) and (
+        turn.intersection(building).area <= TOL
+    )
     dock_apron = box(*config["playa_muelles_caja_m"])
     parking = box(*config["aparcamiento_caja_m"])
     car_gate = box(*config["acceso_personal_caja_m"]).intersection(union)
@@ -278,9 +281,10 @@ def calculate(config):
         "drop": drop,
         "espera": staging,
         "acceso_camiones": gate,
-        "retorno": turn,
         "playa_muelles": dock_apron,
     }
+    if turn_contained:
+        truck_parts["retorno"] = turn
     for name, shape in truck_parts.items():
         if not union.buffer(TOL).covers(shape):
             raise ValueError(f"{name}: sale de la parcela")
@@ -305,8 +309,9 @@ def calculate(config):
         for j in (0, 11)
     ]
     docks = []
+    dock_heading = config.get("muelles_rumbo_deg", 45)
     for x, y in config["muelles_origen_m"]:
-        shape = rotate(box(0, -1.275, 13.6, 1.275), 45, origin=(0, 0))
+        shape = rotate(box(0, -1.275, 13.6, 1.275), dock_heading, origin=(0, 0))
         shape = affine_transform(shape, [1, 0, 0, 1, x, y])
         if (
             not trucks.buffer(TOL).covers(shape)
@@ -323,6 +328,7 @@ def calculate(config):
         "nave": building,
         "almacen": storage,
         **truck_parts,
+        "retorno": turn,
         "camiones_union": trucks,
         "aparcamiento": parking,
         "acceso_personal": car_gate,
@@ -403,6 +409,7 @@ def calculate(config):
             "zonas_logisticas_conectadas": True,
             "sin_solape_nave_camiones_rodado_personal": True,
             "barrido_vehiculos_validado": False,
+            "reserva_giro_contenida": turn_contained,
             "operacion_simultanea_validada": False,
             "agrupacion_formal_y_ordenanza_ratificadas": False,
             "nave_rectangular_completa": False,
@@ -508,12 +515,12 @@ def plot(result, shapes, parcels, fronts, bays, docks):
     x, y = shapes["retorno"].exterior.xy
     ax.plot(x, y, color="#9a8060", lw=0.8, linestyle="--")
     ax.text(
-        168,
-        20,
-        "Reserva giro\nR ext. 14,5 m\n(sin barrido)",
+        7.5,
+        53,
+        "Reserva giro\nR ext. 14,5 m\nno cabe en el frente",
         ha="center",
         va="center",
-        size=8,
+        size=7,
     )
     ax.text(
         44,
@@ -544,30 +551,30 @@ def plot(result, shapes, parcels, fronts, bays, docks):
     )
     ax.annotate(
         "Acceso camiones\n8 m*",
-        xy=(156, 0),
-        xytext=(145, -19),
+        xy=(3.5, 12),
+        xytext=(-20, -8),
         arrowprops={"arrowstyle": "->", "color": hairline, "lw": 0.7},
         size=8,
     )
     ax.annotate(
         "Desenganche dúo-tráiler\n4 × 40 m*",
-        xy=(110, 2.5),
-        xytext=(89, -11),
+        xy=(2.4, 40),
+        xytext=(-22, 36),
         arrowprops={"arrowstyle": "-", "color": hairline, "lw": 0.7},
         size=8,
     )
     ax.annotate(
-        "2 muelles a 45°*\nPlaya de 23 m*",
-        xy=(148, 35),
-        xytext=(188, 72),
+        "2 muelles del almacén\nFrente oeste, playa de 15 m*",
+        xy=(8, 52),
+        xytext=(-22, 78),
         arrowprops={"arrowstyle": "-", "color": hairline, "lw": 0.7},
         size=8,
         ha="center",
     )
     ax.annotate(
         "Espera / báscula*",
-        xy=(179, 2.5),
-        xytext=(215, 52),
+        xy=(2.4, 76),
+        xytext=(-18, 100),
         arrowprops={"arrowstyle": "-", "color": hairline, "lw": 0.7},
         size=8,
     )
@@ -610,7 +617,7 @@ def plot(result, shapes, parcels, fronts, bays, docks):
     dimension((15, 83), (73.6, 83), "58,6 m")
     dimension((70, 12), (70, 94.1), "82,1 m")
     dimension((15, -23), (140, -23), "125 m · longitud máxima de la nave")
-    dimension((140, 49), (163, 49), "23 m")
+    dimension((0, 50), (15, 50), "15 m")
     # Norte geográfico expresado en los ejes locales.
     u, v = result["eje_x_utm"], result["eje_y_utm"]
     ax.annotate(
