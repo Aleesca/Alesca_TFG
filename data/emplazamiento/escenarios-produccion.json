@@ -1,0 +1,47 @@
+{
+  "estado": "propuesta_tecnica_revisable_de_escenarios",
+  "referencia": "V300000",
+  "regla": "Comparar cada volumen con las mismas hipotesis en cuatro candidaturas. Recursos paralelos 1/2/3 son sensibilidad por funcion, no dotacion. Recalcular bastidores y disposicion; conservar reservas conceptuales 2640--4868,06 m2; el extremo holgado incorpora los corredores medidos de la plantilla de tres niveles, y cada variante debe revisar su circulación. No escalar producción ni servicios linealmente por volumen. La superficie de produccion derivada de recursos queda pendiente. Solo V300000 tiene encajes conceptuales dibujados; los otros escenarios ofrecen contraste escalar, sin validar encaje ni capacidad.",
+  "entradas": {
+    "cadencia": "results/emplazamiento/cadencia-objetivo.json",
+    "lavado": "results/emplazamiento/componentes/propuesta-lavado-lotes.json",
+    "entregas": "data/emplazamiento/entregas-cliente-2025.json",
+    "calendario": "data/emplazamiento/calendario-2025.json",
+    "almacen": "data/emplazamiento/almacenamiento-preliminar.json",
+    "inmuebles": "data/emplazamiento/identificacion-inmuebles.json",
+    "programa": "data/emplazamiento/envolvente-planta-preliminar.json",
+    "encajes": "results/emplazamiento/encajes-finalistas.json"
+  },
+  "escenarios": [
+    {
+      "id": "V240000",
+      "piezas_anuales_por_familia": 240000,
+      "recursos_paralelos_de_estudio": [
+        1,
+        2,
+        3
+      ],
+      "estado": "sensibilidad_propuesta"
+    },
+    {
+      "id": "V300000",
+      "piezas_anuales_por_familia": 300000,
+      "recursos_paralelos_de_estudio": [
+        1,
+        2,
+        3
+      ],
+      "estado": "referencia_actual_condicionada"
+    },
+    {
+      "id": "V360000",
+      "piezas_anuales_por_familia": 360000,
+      "recursos_paralelos_de_estudio": [
+        1,
+        2,
+        3
+      ],
+      "estado": "sensibilidad_propuesta"
+    }
+  ]
+}

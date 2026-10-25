@@ -1,0 +1,676 @@
+{
+  "estado": "propuesta_tecnica_revisable_de_escenarios",
+  "regla": "Comparar cada volumen con las mismas hipotesis en cuatro candidaturas. Recursos paralelos 1/2/3 son sensibilidad por funcion, no dotacion. Recalcular bastidores y disposicion; conservar reservas conceptuales 2640--4868,06 m2; el extremo holgado incorpora los corredores medidos de la plantilla de tres niveles, y cada variante debe revisar su circulación. No escalar producción ni servicios linealmente por volumen. La superficie de produccion derivada de recursos queda pendiente. Solo V300000 tiene encajes conceptuales dibujados; los otros escenarios ofrecen contraste escalar, sin validar encaje ni capacidad.",
+  "escenarios": [
+    {
+      "id": "V240000",
+      "piezas_anuales_por_familia": 240000,
+      "recursos_paralelos_de_estudio": [
+        1,
+        2,
+        3
+      ],
+      "estado": "sensibilidad_propuesta",
+      "capacidad": {
+        "piezas_buenas_anuales_por_familia": 240000,
+        "por_inmueble": [
+          {
+            "espacio_id": "ESP-CYL-01",
+            "horas_nominales": 5664,
+            "piezas_buenas_requeridas_h": 42.3728813559322,
+            "intervalo_objetivo_s": 84.96
+          },
+          {
+            "espacio_id": "ESP-ARA-01",
+            "horas_nominales": 5640,
+            "piezas_buenas_requeridas_h": 42.5531914893617,
+            "intervalo_objetivo_s": 84.6
+          },
+          {
+            "espacio_id": "ESP-ARA-03",
+            "horas_nominales": 5640,
+            "piezas_buenas_requeridas_h": 42.5531914893617,
+            "intervalo_objetivo_s": 84.6
+          },
+          {
+            "espacio_id": "ESP-CYL-04",
+            "horas_nominales": 5640,
+            "piezas_buenas_requeridas_h": 42.5531914893617,
+            "intervalo_objetivo_s": 84.6
+          }
+        ],
+        "intervalo_comun_exigente_s": 84.6,
+        "intervalo_municipal_min_max_s": [
+          84.6,
+          84.96
+        ],
+        "definicion": "Para un grupo de recursos equivalentes paralelos: t/(b*r) <= n*T. t es intervalo ideal por recurso, b piezas por salida, r fraccion efectiva buena sobre apertura nominal, n recursos y T intervalo objetivo. No se calcula r ni se lo identifica automaticamente con OEE.",
+        "frontera_generica": [
+          {
+            "recursos_paralelos": 1,
+            "maximo_t_sobre_b_r_s": 84.6
+          },
+          {
+            "recursos_paralelos": 2,
+            "maximo_t_sobre_b_r_s": 169.2
+          },
+          {
+            "recursos_paralelos": 3,
+            "maximo_t_sobre_b_r_s": 253.79999999999998
+          }
+        ]
+      },
+      "lavado_ciguenal_fraccion_requerida_por_recursos": [
+        {
+          "recursos": 1,
+          "fraccion_efectiva_minima": 0.4728132387706856
+        },
+        {
+          "recursos": 2,
+          "fraccion_efectiva_minima": 0.2364066193853428
+        },
+        {
+          "recursos": 3,
+          "fraccion_efectiva_minima": 0.15760441292356187
+        }
+      ],
+      "almacen_referencia_m2": 3942.0,
+      "almacen_lados_m": [
+        87.6,
+        45.0
+      ],
+      "politica_entrada_y_retornables": {
+        "estado": "intervalo_de_estudio_autorizado_por_autor_2026-10-25",
+        "coberturas_jornadas": [
+          1,
+          2
+        ],
+        "piezas_por_bastidor_final": 12,
+        "preformas": "Referenciar la salida buena por jornada productiva del calendario común más exigente, sin adoptar rendimiento material. La cantidad real de preformas puede ser mayor por rechazo; dimensiones, masa y unidad de carga de entrada permanecen pendientes.",
+        "retornables": "Referenciar el flujo medio diario de expediciones de ambas familias y redondear el total de cada cobertura una vez. Doce piezas por bastidor es la hipótesis vigente del producto final; no demuestra la flota total ni el ciclo real de retorno.",
+        "huella_vacios": "Producto de bastidores vacíos presentes por base de 1,20 × 1,00 m, sin apilado ni pasillos. Es un contraste geométrico del intervalo; no adopta apilabilidad, limpieza o manutención.",
+        "contabilizacion": "Todo permanece en el recinto. Preformas y vacíos se asignan a SUP-01-07 y no se añaden de nuevo al almacén de producto final. No se garantiza que la reserva existente de 650–950 m² cubra cantidades, operación y accesos.",
+        "sensibilidades": [
+          {
+            "entregas": "ENTREGAS_CONTINUADAS",
+            "cobertura_jornadas": 1,
+            "jornadas_productivas_referencia": 235,
+            "preformas_equivalentes_a_salida_buena_por_familia": 1022,
+            "preformas_superficie_m2": null,
+            "vacios_bastidores_por_familia": 81,
+            "vacios_bastidores_ambas_familias": 162,
+            "vacios_huella_sin_apilar_ni_pasillos_m2": 194.4,
+            "suficiencia_reserva_SUP_01_07": "pendiente_de_unidad_de_carga_operacion_y_geometria"
+          },
+          {
+            "entregas": "ENTREGAS_CONTINUADAS",
+            "cobertura_jornadas": 2,
+            "jornadas_productivas_referencia": 235,
+            "preformas_equivalentes_a_salida_buena_por_familia": 2043,
+            "preformas_superficie_m2": null,
+            "vacios_bastidores_por_familia": 161,
+            "vacios_bastidores_ambas_familias": 322,
+            "vacios_huella_sin_apilar_ni_pasillos_m2": 386.4,
+            "suficiencia_reserva_SUP_01_07": "pendiente_de_unidad_de_carga_operacion_y_geometria"
+          },
+          {
+            "entregas": "ENTREGAS_INTERRUMPIDAS",
+            "cobertura_jornadas": 1,
+            "jornadas_productivas_referencia": 235,
+            "preformas_equivalentes_a_salida_buena_por_familia": 1022,
+            "preformas_superficie_m2": null,
+            "vacios_bastidores_por_familia": 86,
+            "vacios_bastidores_ambas_familias": 172,
+            "vacios_huella_sin_apilar_ni_pasillos_m2": 206.4,
+            "suficiencia_reserva_SUP_01_07": "pendiente_de_unidad_de_carga_operacion_y_geometria"
+          },
+          {
+            "entregas": "ENTREGAS_INTERRUMPIDAS",
+            "cobertura_jornadas": 2,
+            "jornadas_productivas_referencia": 235,
+            "preformas_equivalentes_a_salida_buena_por_familia": 2043,
+            "preformas_superficie_m2": null,
+            "vacios_bastidores_por_familia": 171,
+            "vacios_bastidores_ambas_familias": 342,
+            "vacios_huella_sin_apilar_ni_pasillos_m2": 410.4,
+            "suficiencia_reserva_SUP_01_07": "pendiente_de_unidad_de_carga_operacion_y_geometria"
+          }
+        ]
+      },
+      "sensibilidad_niveles_misma_politica": [
+        {
+          "niveles_incluido_suelo": 1,
+          "bastidores_por_familia": 1286,
+          "superficie_almacen_m2": 10894.24,
+          "lados_almacen_m": [
+            109.6,
+            99.4
+          ],
+          "incremento_almacen_sobre_referencia_del_volumen_m2": 6952.24,
+          "superficie_interior_conceptual_m2": [
+            13534.24,
+            15762.3
+          ],
+          "encaje_geometrico": "pendiente_no_heredar_desde_otra_disposicion"
+        },
+        {
+          "niveles_incluido_suelo": 2,
+          "bastidores_por_familia": 1286,
+          "superficie_almacen_m2": 5713.5,
+          "lados_almacen_m": [
+            97.5,
+            58.6
+          ],
+          "incremento_almacen_sobre_referencia_del_volumen_m2": 1771.5,
+          "superficie_interior_conceptual_m2": [
+            8353.5,
+            10581.56
+          ],
+          "encaje_geometrico": "pendiente_no_heredar_desde_otra_disposicion"
+        },
+        {
+          "niveles_incluido_suelo": 3,
+          "bastidores_por_familia": 1286,
+          "superficie_almacen_m2": 3942.0,
+          "lados_almacen_m": [
+            87.6,
+            45.0
+          ],
+          "incremento_almacen_sobre_referencia_del_volumen_m2": 0.0,
+          "superficie_interior_conceptual_m2": [
+            6582.0,
+            8810.06
+          ],
+          "encaje_geometrico": "pendiente_no_heredar_desde_otra_disposicion"
+        }
+      ],
+      "reservas_produccion_auxiliares_m2": [
+        2640.0,
+        4868.06
+      ],
+      "superficie_interior_conceptual_m2": [
+        6582.0,
+        8810.060000000001
+      ],
+      "contraste_naves": [
+        {
+          "espacio_id": "ESP-CYL-01",
+          "superficie_nave_m2": 11920.0,
+          "margen_escalar_sobre_extremo_holgado_m2": 3109.9399999999987,
+          "encaje_geometrico_de_este_escenario": "pendiente_no_extrapolar_desde_V300000"
+        },
+        {
+          "espacio_id": "ESP-ARA-01",
+          "superficie_nave_m2": 10831.46,
+          "margen_escalar_sobre_extremo_holgado_m2": 2021.3999999999978,
+          "encaje_geometrico_de_este_escenario": "pendiente_no_extrapolar_desde_V300000"
+        },
+        {
+          "espacio_id": "ESP-ARA-03",
+          "superficie_nave_m2": 10831.46,
+          "margen_escalar_sobre_extremo_holgado_m2": 2021.3999999999978,
+          "encaje_geometrico_de_este_escenario": "pendiente_no_extrapolar_desde_V300000"
+        },
+        {
+          "espacio_id": "ESP-CYL-04",
+          "superficie_nave_m2": 10831.46,
+          "margen_escalar_sobre_extremo_holgado_m2": 2021.3999999999978,
+          "encaje_geometrico_de_este_escenario": "pendiente_no_extrapolar_desde_V300000"
+        }
+      ],
+      "dotacion_acreditada": null
+    },
+    {
+      "id": "V300000",
+      "piezas_anuales_por_familia": 300000,
+      "recursos_paralelos_de_estudio": [
+        1,
+        2,
+        3
+      ],
+      "estado": "referencia_actual_condicionada",
+      "capacidad": {
+        "piezas_buenas_anuales_por_familia": 300000,
+        "por_inmueble": [
+          {
+            "espacio_id": "ESP-CYL-01",
+            "horas_nominales": 5664,
+            "piezas_buenas_requeridas_h": 52.96610169491525,
+            "intervalo_objetivo_s": 67.968
+          },
+          {
+            "espacio_id": "ESP-ARA-01",
+            "horas_nominales": 5640,
+            "piezas_buenas_requeridas_h": 53.191489361702125,
+            "intervalo_objetivo_s": 67.68
+          },
+          {
+            "espacio_id": "ESP-ARA-03",
+            "horas_nominales": 5640,
+            "piezas_buenas_requeridas_h": 53.191489361702125,
+            "intervalo_objetivo_s": 67.68
+          },
+          {
+            "espacio_id": "ESP-CYL-04",
+            "horas_nominales": 5640,
+            "piezas_buenas_requeridas_h": 53.191489361702125,
+            "intervalo_objetivo_s": 67.68
+          }
+        ],
+        "intervalo_comun_exigente_s": 67.68,
+        "intervalo_municipal_min_max_s": [
+          67.68,
+          67.968
+        ],
+        "definicion": "Para un grupo de recursos equivalentes paralelos: t/(b*r) <= n*T. t es intervalo ideal por recurso, b piezas por salida, r fraccion efectiva buena sobre apertura nominal, n recursos y T intervalo objetivo. No se calcula r ni se lo identifica automaticamente con OEE.",
+        "frontera_generica": [
+          {
+            "recursos_paralelos": 1,
+            "maximo_t_sobre_b_r_s": 67.68
+          },
+          {
+            "recursos_paralelos": 2,
+            "maximo_t_sobre_b_r_s": 135.36
+          },
+          {
+            "recursos_paralelos": 3,
+            "maximo_t_sobre_b_r_s": 203.04000000000002
+          }
+        ]
+      },
+      "lavado_ciguenal_fraccion_requerida_por_recursos": [
+        {
+          "recursos": 1,
+          "fraccion_efectiva_minima": 0.5910165484633569
+        },
+        {
+          "recursos": 2,
+          "fraccion_efectiva_minima": 0.29550827423167847
+        },
+        {
+          "recursos": 3,
+          "fraccion_efectiva_minima": 0.19700551615445228
+        }
+      ],
+      "almacen_referencia_m2": 4811.06,
+      "almacen_lados_m": [
+        82.1,
+        58.6
+      ],
+      "politica_entrada_y_retornables": {
+        "estado": "intervalo_de_estudio_autorizado_por_autor_2026-10-25",
+        "coberturas_jornadas": [
+          1,
+          2
+        ],
+        "piezas_por_bastidor_final": 12,
+        "preformas": "Referenciar la salida buena por jornada productiva del calendario común más exigente, sin adoptar rendimiento material. La cantidad real de preformas puede ser mayor por rechazo; dimensiones, masa y unidad de carga de entrada permanecen pendientes.",
+        "retornables": "Referenciar el flujo medio diario de expediciones de ambas familias y redondear el total de cada cobertura una vez. Doce piezas por bastidor es la hipótesis vigente del producto final; no demuestra la flota total ni el ciclo real de retorno.",
+        "huella_vacios": "Producto de bastidores vacíos presentes por base de 1,20 × 1,00 m, sin apilado ni pasillos. Es un contraste geométrico del intervalo; no adopta apilabilidad, limpieza o manutención.",
+        "contabilizacion": "Todo permanece en el recinto. Preformas y vacíos se asignan a SUP-01-07 y no se añaden de nuevo al almacén de producto final. No se garantiza que la reserva existente de 650–950 m² cubra cantidades, operación y accesos.",
+        "sensibilidades": [
+          {
+            "entregas": "ENTREGAS_CONTINUADAS",
+            "cobertura_jornadas": 1,
+            "jornadas_productivas_referencia": 235,
+            "preformas_equivalentes_a_salida_buena_por_familia": 1277,
+            "preformas_superficie_m2": null,
+            "vacios_bastidores_por_familia": 101,
+            "vacios_bastidores_ambas_familias": 202,
+            "vacios_huella_sin_apilar_ni_pasillos_m2": 242.4,
+            "suficiencia_reserva_SUP_01_07": "pendiente_de_unidad_de_carga_operacion_y_geometria"
+          },
+          {
+            "entregas": "ENTREGAS_CONTINUADAS",
+            "cobertura_jornadas": 2,
+            "jornadas_productivas_referencia": 235,
+            "preformas_equivalentes_a_salida_buena_por_familia": 2554,
+            "preformas_superficie_m2": null,
+            "vacios_bastidores_por_familia": 201,
+            "vacios_bastidores_ambas_familias": 402,
+            "vacios_huella_sin_apilar_ni_pasillos_m2": 482.4,
+            "suficiencia_reserva_SUP_01_07": "pendiente_de_unidad_de_carga_operacion_y_geometria"
+          },
+          {
+            "entregas": "ENTREGAS_INTERRUMPIDAS",
+            "cobertura_jornadas": 1,
+            "jornadas_productivas_referencia": 235,
+            "preformas_equivalentes_a_salida_buena_por_familia": 1277,
+            "preformas_superficie_m2": null,
+            "vacios_bastidores_por_familia": 107,
+            "vacios_bastidores_ambas_familias": 214,
+            "vacios_huella_sin_apilar_ni_pasillos_m2": 256.8,
+            "suficiencia_reserva_SUP_01_07": "pendiente_de_unidad_de_carga_operacion_y_geometria"
+          },
+          {
+            "entregas": "ENTREGAS_INTERRUMPIDAS",
+            "cobertura_jornadas": 2,
+            "jornadas_productivas_referencia": 235,
+            "preformas_equivalentes_a_salida_buena_por_familia": 2554,
+            "preformas_superficie_m2": null,
+            "vacios_bastidores_por_familia": 213,
+            "vacios_bastidores_ambas_familias": 426,
+            "vacios_huella_sin_apilar_ni_pasillos_m2": 511.2,
+            "suficiencia_reserva_SUP_01_07": "pendiente_de_unidad_de_carga_operacion_y_geometria"
+          }
+        ]
+      },
+      "sensibilidad_niveles_misma_politica": [
+        {
+          "niveles_incluido_suelo": 1,
+          "bastidores_por_familia": 1607,
+          "superficie_almacen_m2": 13367.64,
+          "lados_almacen_m": [
+            155.8,
+            85.8
+          ],
+          "incremento_almacen_sobre_referencia_del_volumen_m2": 8556.58,
+          "superficie_interior_conceptual_m2": [
+            16007.64,
+            18235.7
+          ],
+          "encaje_geometrico": "pendiente_no_heredar_desde_otra_disposicion"
+        },
+        {
+          "niveles_incluido_suelo": 2,
+          "bastidores_por_familia": 1607,
+          "superficie_almacen_m2": 7039.5,
+          "lados_almacen_m": [
+            97.5,
+            72.2
+          ],
+          "incremento_almacen_sobre_referencia_del_volumen_m2": 2228.44,
+          "superficie_interior_conceptual_m2": [
+            9679.5,
+            11907.56
+          ],
+          "encaje_geometrico": "pendiente_no_heredar_desde_otra_disposicion"
+        },
+        {
+          "niveles_incluido_suelo": 3,
+          "bastidores_por_familia": 1607,
+          "superficie_almacen_m2": 4811.06,
+          "lados_almacen_m": [
+            82.1,
+            58.6
+          ],
+          "incremento_almacen_sobre_referencia_del_volumen_m2": 0.0,
+          "superficie_interior_conceptual_m2": [
+            7451.06,
+            9679.12
+          ],
+          "encaje_geometrico": "concepto_existente_condicionado"
+        }
+      ],
+      "reservas_produccion_auxiliares_m2": [
+        2640.0,
+        4868.06
+      ],
+      "superficie_interior_conceptual_m2": [
+        7451.06,
+        9679.12
+      ],
+      "contraste_naves": [
+        {
+          "espacio_id": "ESP-CYL-01",
+          "superficie_nave_m2": 11920.0,
+          "margen_escalar_sobre_extremo_holgado_m2": 2240.879999999999,
+          "encaje_geometrico_de_este_escenario": "concepto_existente_condicionado"
+        },
+        {
+          "espacio_id": "ESP-ARA-01",
+          "superficie_nave_m2": 10831.46,
+          "margen_escalar_sobre_extremo_holgado_m2": 1152.3399999999983,
+          "encaje_geometrico_de_este_escenario": "concepto_existente_condicionado"
+        },
+        {
+          "espacio_id": "ESP-ARA-03",
+          "superficie_nave_m2": 10831.46,
+          "margen_escalar_sobre_extremo_holgado_m2": 1152.3399999999983,
+          "encaje_geometrico_de_este_escenario": "concepto_existente_condicionado"
+        },
+        {
+          "espacio_id": "ESP-CYL-04",
+          "superficie_nave_m2": 10831.46,
+          "margen_escalar_sobre_extremo_holgado_m2": 1152.3399999999983,
+          "encaje_geometrico_de_este_escenario": "concepto_existente_condicionado"
+        }
+      ],
+      "dotacion_acreditada": null
+    },
+    {
+      "id": "V360000",
+      "piezas_anuales_por_familia": 360000,
+      "recursos_paralelos_de_estudio": [
+        1,
+        2,
+        3
+      ],
+      "estado": "sensibilidad_propuesta",
+      "capacidad": {
+        "piezas_buenas_anuales_por_familia": 360000,
+        "por_inmueble": [
+          {
+            "espacio_id": "ESP-CYL-01",
+            "horas_nominales": 5664,
+            "piezas_buenas_requeridas_h": 63.559322033898304,
+            "intervalo_objetivo_s": 56.64
+          },
+          {
+            "espacio_id": "ESP-ARA-01",
+            "horas_nominales": 5640,
+            "piezas_buenas_requeridas_h": 63.829787234042556,
+            "intervalo_objetivo_s": 56.4
+          },
+          {
+            "espacio_id": "ESP-ARA-03",
+            "horas_nominales": 5640,
+            "piezas_buenas_requeridas_h": 63.829787234042556,
+            "intervalo_objetivo_s": 56.4
+          },
+          {
+            "espacio_id": "ESP-CYL-04",
+            "horas_nominales": 5640,
+            "piezas_buenas_requeridas_h": 63.829787234042556,
+            "intervalo_objetivo_s": 56.4
+          }
+        ],
+        "intervalo_comun_exigente_s": 56.4,
+        "intervalo_municipal_min_max_s": [
+          56.4,
+          56.64
+        ],
+        "definicion": "Para un grupo de recursos equivalentes paralelos: t/(b*r) <= n*T. t es intervalo ideal por recurso, b piezas por salida, r fraccion efectiva buena sobre apertura nominal, n recursos y T intervalo objetivo. No se calcula r ni se lo identifica automaticamente con OEE.",
+        "frontera_generica": [
+          {
+            "recursos_paralelos": 1,
+            "maximo_t_sobre_b_r_s": 56.4
+          },
+          {
+            "recursos_paralelos": 2,
+            "maximo_t_sobre_b_r_s": 112.8
+          },
+          {
+            "recursos_paralelos": 3,
+            "maximo_t_sobre_b_r_s": 169.2
+          }
+        ]
+      },
+      "lavado_ciguenal_fraccion_requerida_por_recursos": [
+        {
+          "recursos": 1,
+          "fraccion_efectiva_minima": 0.7092198581560284
+        },
+        {
+          "recursos": 2,
+          "fraccion_efectiva_minima": 0.3546099290780142
+        },
+        {
+          "recursos": 3,
+          "fraccion_efectiva_minima": 0.2364066193853428
+        }
+      ],
+      "almacen_referencia_m2": 5713.5,
+      "almacen_lados_m": [
+        97.5,
+        58.6
+      ],
+      "politica_entrada_y_retornables": {
+        "estado": "intervalo_de_estudio_autorizado_por_autor_2026-10-25",
+        "coberturas_jornadas": [
+          1,
+          2
+        ],
+        "piezas_por_bastidor_final": 12,
+        "preformas": "Referenciar la salida buena por jornada productiva del calendario común más exigente, sin adoptar rendimiento material. La cantidad real de preformas puede ser mayor por rechazo; dimensiones, masa y unidad de carga de entrada permanecen pendientes.",
+        "retornables": "Referenciar el flujo medio diario de expediciones de ambas familias y redondear el total de cada cobertura una vez. Doce piezas por bastidor es la hipótesis vigente del producto final; no demuestra la flota total ni el ciclo real de retorno.",
+        "huella_vacios": "Producto de bastidores vacíos presentes por base de 1,20 × 1,00 m, sin apilado ni pasillos. Es un contraste geométrico del intervalo; no adopta apilabilidad, limpieza o manutención.",
+        "contabilizacion": "Todo permanece en el recinto. Preformas y vacíos se asignan a SUP-01-07 y no se añaden de nuevo al almacén de producto final. No se garantiza que la reserva existente de 650–950 m² cubra cantidades, operación y accesos.",
+        "sensibilidades": [
+          {
+            "entregas": "ENTREGAS_CONTINUADAS",
+            "cobertura_jornadas": 1,
+            "jornadas_productivas_referencia": 235,
+            "preformas_equivalentes_a_salida_buena_por_familia": 1532,
+            "preformas_superficie_m2": null,
+            "vacios_bastidores_por_familia": 121,
+            "vacios_bastidores_ambas_familias": 242,
+            "vacios_huella_sin_apilar_ni_pasillos_m2": 290.4,
+            "suficiencia_reserva_SUP_01_07": "pendiente_de_unidad_de_carga_operacion_y_geometria"
+          },
+          {
+            "entregas": "ENTREGAS_CONTINUADAS",
+            "cobertura_jornadas": 2,
+            "jornadas_productivas_referencia": 235,
+            "preformas_equivalentes_a_salida_buena_por_familia": 3064,
+            "preformas_superficie_m2": null,
+            "vacios_bastidores_por_familia": 241,
+            "vacios_bastidores_ambas_familias": 482,
+            "vacios_huella_sin_apilar_ni_pasillos_m2": 578.4,
+            "suficiencia_reserva_SUP_01_07": "pendiente_de_unidad_de_carga_operacion_y_geometria"
+          },
+          {
+            "entregas": "ENTREGAS_INTERRUMPIDAS",
+            "cobertura_jornadas": 1,
+            "jornadas_productivas_referencia": 235,
+            "preformas_equivalentes_a_salida_buena_por_familia": 1532,
+            "preformas_superficie_m2": null,
+            "vacios_bastidores_por_familia": 128,
+            "vacios_bastidores_ambas_familias": 256,
+            "vacios_huella_sin_apilar_ni_pasillos_m2": 307.2,
+            "suficiencia_reserva_SUP_01_07": "pendiente_de_unidad_de_carga_operacion_y_geometria"
+          },
+          {
+            "entregas": "ENTREGAS_INTERRUMPIDAS",
+            "cobertura_jornadas": 2,
+            "jornadas_productivas_referencia": 235,
+            "preformas_equivalentes_a_salida_buena_por_familia": 3064,
+            "preformas_superficie_m2": null,
+            "vacios_bastidores_por_familia": 256,
+            "vacios_bastidores_ambas_familias": 512,
+            "vacios_huella_sin_apilar_ni_pasillos_m2": 614.4,
+            "suficiencia_reserva_SUP_01_07": "pendiente_de_unidad_de_carga_operacion_y_geometria"
+          }
+        ]
+      },
+      "sensibilidad_niveles_misma_politica": [
+        {
+          "niveles_incluido_suelo": 1,
+          "bastidores_por_familia": 1928,
+          "superficie_almacen_m2": 15923.88,
+          "lados_almacen_m": [
+            160.2,
+            99.4
+          ],
+          "incremento_almacen_sobre_referencia_del_volumen_m2": 10210.38,
+          "superficie_interior_conceptual_m2": [
+            18563.88,
+            20791.94
+          ],
+          "encaje_geometrico": "pendiente_no_heredar_desde_otra_disposicion"
+        },
+        {
+          "niveles_incluido_suelo": 2,
+          "bastidores_por_familia": 1928,
+          "superficie_almacen_m2": 8310.22,
+          "lados_almacen_m": [
+            115.1,
+            72.2
+          ],
+          "incremento_almacen_sobre_referencia_del_volumen_m2": 2596.72,
+          "superficie_interior_conceptual_m2": [
+            10950.22,
+            13178.28
+          ],
+          "encaje_geometrico": "pendiente_no_heredar_desde_otra_disposicion"
+        },
+        {
+          "niveles_incluido_suelo": 3,
+          "bastidores_por_familia": 1928,
+          "superficie_almacen_m2": 5713.5,
+          "lados_almacen_m": [
+            97.5,
+            58.6
+          ],
+          "incremento_almacen_sobre_referencia_del_volumen_m2": 0.0,
+          "superficie_interior_conceptual_m2": [
+            8353.5,
+            10581.56
+          ],
+          "encaje_geometrico": "pendiente_no_heredar_desde_otra_disposicion"
+        }
+      ],
+      "reservas_produccion_auxiliares_m2": [
+        2640.0,
+        4868.06
+      ],
+      "superficie_interior_conceptual_m2": [
+        8353.5,
+        10581.560000000001
+      ],
+      "contraste_naves": [
+        {
+          "espacio_id": "ESP-CYL-01",
+          "superficie_nave_m2": 11920.0,
+          "margen_escalar_sobre_extremo_holgado_m2": 1338.4399999999987,
+          "encaje_geometrico_de_este_escenario": "pendiente_no_extrapolar_desde_V300000"
+        },
+        {
+          "espacio_id": "ESP-ARA-01",
+          "superficie_nave_m2": 10831.46,
+          "margen_escalar_sobre_extremo_holgado_m2": 249.89999999999782,
+          "encaje_geometrico_de_este_escenario": "pendiente_no_extrapolar_desde_V300000"
+        },
+        {
+          "espacio_id": "ESP-ARA-03",
+          "superficie_nave_m2": 10831.46,
+          "margen_escalar_sobre_extremo_holgado_m2": 249.89999999999782,
+          "encaje_geometrico_de_este_escenario": "pendiente_no_extrapolar_desde_V300000"
+        },
+        {
+          "espacio_id": "ESP-CYL-04",
+          "superficie_nave_m2": 10831.46,
+          "margen_escalar_sobre_extremo_holgado_m2": 249.89999999999782,
+          "encaje_geometrico_de_este_escenario": "pendiente_no_extrapolar_desde_V300000"
+        }
+      ],
+      "dotacion_acreditada": null
+    }
+  ],
+  "huellas_sha256": {
+    "data/emplazamiento/escenarios-produccion.json": "1f3a3f4307d2f6e24e242a5400ab1eb8770cf0f21d03305fa3f672b496f3d508",
+    "results/emplazamiento/cadencia-objetivo.json": "31a724c3c303b1869b2399526856f25b190a000ba8cd29afb5ca482531fe6180",
+    "results/emplazamiento/componentes/propuesta-lavado-lotes.json": "f15271f21e24f3dec7b068f0a5165518504dd125a7a061bab7431f1eca0db765",
+    "data/emplazamiento/entregas-cliente-2025.json": "7e1b16e4f39f685e52339476eff40b442487263433845152da8113fddc0435ed",
+    "data/emplazamiento/calendario-2025.json": "7d6f7af8c9386932e6027e16868332e805e003645f1581c9c28ce3ff966149b1",
+    "data/emplazamiento/almacenamiento-preliminar.json": "c5adec96b22a35af85ab965c72790ec3d09d62caff595ec43fe74437c92cfa1a",
+    "data/emplazamiento/identificacion-inmuebles.json": "cbc6c220cbbbffa94b8b030c1c92780158555373d50d274252e61d73029e0947",
+    "data/emplazamiento/envolvente-planta-preliminar.json": "c98933ca6e683aa8bd2906971319457ad4f98af108bbff5cff70ec345ff8a63a",
+    "results/emplazamiento/encajes-finalistas.json": "dd46b15c7df0da7239da1bd35429a4f8dcbc9ffbbe4851401fa753ac7e59067b",
+    "scripts/calcular_escenarios_produccion.py": "b98c8a03c024900d4491f025a73d23c05ac6beda1e43c2fa527ee85a5661d616",
+    "scripts/calcular_produccion_preliminar.py": "b6f8e7c53f57f9b94ca8e0e2fc12c8479e47d0641a21fa05dcb3b71a34689b75",
+    "scripts/calcular_reserva_cierre.py": "32986722e07f2bdf7ad3d258d4a970594975f1cfd9c4d12c58569014a776af4b",
+    "scripts/calcular_almacenamiento_preliminar.py": "49e5c63d6b0374737169cbe6f3d88f32d7b7a4913272f2e9f7b0f3e0087c04a9",
+    "scripts/calcular_envolvente_planta_preliminar.py": "81ea359db8ce4cc544cb3cb0efd9c48e1d278c9576562cfd257d9c2c4873ebf5"
+  }
+}
