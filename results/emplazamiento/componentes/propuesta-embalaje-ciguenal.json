@@ -85,23 +85,23 @@
       "cargas_equivalentes_por_hora_nominal": 4.432624113475177
     },
     {
-      "espacio": "ESP-GAL-03",
-      "municipio_posible": "Ponte Caldelas",
+      "espacio": "ESP-CYL-04",
+      "municipio_posible": "Soria",
       "municipio_atribuido": true,
       "estado_fuente_local": "resolucion_laboral_leida",
-      "horas_nominales_existentes": 5664,
-      "dias_apertura_nominal": 236,
-      "piezas_buenas_por_jornada_media": 1271.1864406779662,
-      "cargas_equivalentes_por_jornada_media": 105.9322033898305,
-      "masa_neta_por_jornada_media_kg": 35197.29371909174,
-      "cargas_equivalentes_por_hora_nominal": 4.413841807909605
+      "horas_nominales_existentes": 5640,
+      "dias_apertura_nominal": 235,
+      "piezas_buenas_por_jornada_media": 1276.595744680851,
+      "cargas_equivalentes_por_jornada_media": 106.38297872340425,
+      "masa_neta_por_jornada_media_kg": 35347.06943704531,
+      "cargas_equivalentes_por_hora_nominal": 4.432624113475177
     }
   ],
   "limite": "Patrón de cuerpos finales y referencia interior comercial sin útiles, retención, apoyos, extracción o estabilidad validados. No certifica capacidad del conjunto ni adopta la tara del catálogo para un bastidor propio. Las cargas equivalentes no son parque de bastidores, programa diario de expediciones, camiones o almacenamiento. Los cocientes por jornada son medias anuales sin redondear a bastidores completos; no fijan existencias ni actividad logística durante el cierre productivo. Preformas excluidas.",
   "sha256_entradas": {
-    "data/cad/envolventes-productos.json": "0a329ac520f58ea10d85b182b62e20084e3647616418c620f1a6b03b9a17af37",
-    "results/emplazamiento/componentes/masa-ciguenal-nominal-revisada.json": "e3c781f59f049422d84d3193bd1c67f0aa2afd76840dba89c11bfea1645a630b",
-    "results/emplazamiento/cadencia-objetivo.json": "aa6705b312767b0f948b2f520621802806c20be45b853e0e634e93b0a15c5174"
+    "data/cad/envolventes-productos.json": "10bda3df256de1de47519fb68984c5e944e151815bd5bc273f3d4d7c7ed30f0a",
+    "results/emplazamiento/componentes/masa-ciguenal-nominal-revisada.json": "3a55d0d4825709b0ddad3b36fb049a05c044be2fc0f917af8be2a8793e495c0f",
+    "results/emplazamiento/cadencia-objetivo.json": "31a724c3c303b1869b2399526856f25b190a000ba8cd29afb5ca482531fe6180"
   },
   "sha256_codigo": "5df1b4a0b72d3a8c57717898b1b1ee751b044c35367d09756072c5c598a877e5"
 }

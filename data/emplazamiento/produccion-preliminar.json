@@ -50,8 +50,10 @@
       "lineas_preliminares_aceptadas": 1,
       "intervalo_salida_s": null,
       "piezas_por_salida": null,
-      "referencias_geometricas": [],
-      "condicion": "Arquitectura pieza a pieza aceptada; no adoptar ciclo ni huella de otra lavadora o del lavado de ciguenal. La parametrizacion de capacidad sigue pendiente."
+      "referencias_geometricas": [
+        "ECOCLEAN-ECOCFLEX3L"
+      ],
+      "condicion": "Una línea pieza a pieza aceptada. EcoCflex3L es una referencia dimensional y funcional condicionada a verificar pieza, útil y proceso, no una selección ni un ciclo adoptado. La capacidad de liberación sigue pendiente."
     },
     {
       "id": "CUL-04",
@@ -75,7 +77,10 @@
       "clase_recurso": "Recursos CNC con amarre especifico y alimentacion automatizada",
       "intervalo_salida_s": null,
       "piezas_por_salida": null,
-      "referencias_geometricas": []
+      "referencias_geometricas": [
+        "HAAS-ST30L"
+      ],
+      "condicion": "ST-30L es referencia de cuerpo, sin validar amarre de preforma, centrado, extremos ni capacidad. La ficha de producto publica husillo, intensidades, depósito y aire; no son carga conectada, reposición ni agua de proceso. El HTML devolvió HTTP 403 y no está archivado."
     },
     {
       "id": "CIG-02",
@@ -87,9 +92,10 @@
       "intervalo_salida_s": null,
       "piezas_por_salida": null,
       "referencias_geometricas": [
-        "KOMATSU-GPM240"
+        "KOMATSU-GPM240",
+        "MOLLART-DRILLSPRINT-LD1-750"
       ],
-      "condicion": "Una fresadora interna no realiza por si sola todas las operaciones del bloque; descomponer secuencia y paralelismos antes de balancear."
+      "condicion": "Fresado y taladrado son funciones distintas; no sumar capacidades como un pool. Las referencias no seleccionan equipos ni validan galerías, amarre y preforma. El desbarbado se integra solo si el proceso lo permite, sin contar otra estación por defecto."
     },
     {
       "id": "CIG-03",
@@ -126,7 +132,11 @@
       "clase_recurso": "Equipo de equilibrado por configurar",
       "intervalo_salida_s": null,
       "piezas_por_salida": null,
-      "referencias_geometricas": []
+      "referencias_geometricas": [
+        "CEMB-ZBK200-TA",
+        "CEMB-ZBK300-TA"
+      ],
+      "condicion": "El200publica huella aproximada sin longitud; el300publica300kg/1500mm sin huella. No mezclar. El200integra medida y corrección; no crear un segundo recurso de corrección por defecto."
     },
     {
       "id": "CIG-06",
@@ -143,7 +153,9 @@
         "piezas_selector": "hipotesis_base_preliminar.piezas_por_lote",
         "dotacion_selector": "hipotesis_base_preliminar.lineas_dedicadas"
       },
-      "referencias_geometricas": [],
+      "referencias_geometricas": [
+        "LPW-POWERJET960-T3-TRIPLE"
+      ],
       "condicion": "Los valores son hipotesis aceptadas, no prestaciones garantizadas. Leerlos del resultado vigente antes de calcular; si difieren de esta declaracion, resolver el desfase sin usar silenciosamente estos valores. Intervalo entre lotes lavados y secos con manipulacion, no residencia total ni tres salidas por tener tres camaras. Separar un prelavado de induccion si resulta necesario."
     },
     {
@@ -246,8 +258,21 @@
       "consulta": "2026-10-16",
       "localizador": "Serie MAG SPECHT DUO, variante SPECHT 450 DUO, dato de superficie ocupada",
       "area_publicada_m2": 11.2,
-      "dimensiones_cuerpo_m": null,
-      "limite": "Sin ancho y fondo inequivocos ni perifericos. No deducir lados del area ni dos piezas por ciclo por sus dos husillos. Referencia no seleccionada."
+      "dimensiones_cuerpo_m": [
+        3.1,
+        4.15,
+        3.47
+      ],
+      "potencia_conexion_kva": 40,
+      "banda_mantenimiento_publicada_m": null,
+      "agua_proceso": null,
+      "evidencia_cuerpo_y_conexion": {
+        "url": "https://ffg-ea.com/fileadmin/user_upload/PDF/Broschueren/EN/230910_FFG_MAG_SPECHT_Baureihe_en_ES_web.pdf",
+        "archivo": "data/emplazamiento/fuentes/produccion/ffg-mag-specht-duo-ficha-tecnica.pdf",
+        "localizador": "Página PDF e impresa 23, tabla SPECHT 450 DUO: Machine width 3100 mm, length 4150 mm, height 3470 mm y Connection load 40 kVA.",
+        "consulta": "2026-10-25"
+      },
+      "limite": "La caja rectangular documentada de 3,10 × 4,15 m ocupa 12,865 m²; los 11,2 m² son una superficie comercial publicada, no lados deducidos. La caja no incluye por sí sola todos los periféricos, automatización y mantenimiento. Los 40 kVA son conexión publicada de la configuración de ficha, separados de potencia de husillos a 40 % ED y consumo medio. No deducir dos piezas por ciclo por sus dos husillos. Referencia no seleccionada."
     },
     {
       "id": "KOMATSU-GPM240",
@@ -264,7 +289,10 @@
         1300
       ],
       "diametro_giro_publicado_mm": 240,
-      "limite": "Dimensiones de maquina, no celula completa; variantes y configuracion de capacidad por comprobar. No acredita amarre, proceso o ciclo para el cuerpo. Referencia no seleccionada."
+      "banda_mantenimiento_publicada_m": null,
+      "potencia_conectada_publicada": null,
+      "agua_proceso": null,
+      "limite": "Dimensiones de máquina 6400 × 4000 × 2550 mm de la fila GPM240. No publica banda de mantenimiento, potencia conectada ni caudal. El texto de mecanizado sin refrigerante no fija un caudal nulo. No acredita amarre, proceso o ciclo. Referencia no seleccionada."
     },
     {
       "id": "ALFING-FLEX1.5",
@@ -280,7 +308,15 @@
       "diametro_giro_publicado_mm": 340,
       "masa_pieza_publicada_kg": 250,
       "cycle_time_min_publicado_s": 60,
-      "limite": "Dimensiones de la maquina, no del inductor ni de otra FLEX. El minimo de catalogo no acredita intervalo de salida, receta ni rendimiento para nuestro ciguenal. Referencia no seleccionada."
+      "salida_mf_estandar": {
+        "valor": "de 1 × 120 kW a 5 × 300 kW",
+        "es_potencia_conectada": false,
+        "localizador": "Ficha de una página, fila Standard MF output.",
+        "archivo": "data/emplazamiento/fuentes/produccion/alfing-flex-1-5-ficha.pdf"
+      },
+      "banda_mantenimiento_publicada_m": null,
+      "agua_proceso": null,
+      "limite": "Dimensiones 6500 × 6600 × 4900 mm de la ficha FLEX 1.5. El intervalo de salida MF no es potencia conectada; esa carga sigue sin fuente. No hay banda de mantenimiento ni caudal de agua de temple. El mínimo de 60 s no acredita intervalo de salida, receta ni rendimiento. Referencia no seleccionada."
     },
     {
       "id": "JUNKER-JUCRANK6S",
@@ -292,9 +328,523 @@
         3.75,
         2.45
       ],
-      "limite": "Cuerpo sin perifericos, automatizacion, mantenimiento y circulacion. No selecciona maquina, amarre, muela, programa ni dotacion."
+      "integracion_publicada": "La serie JUCRANK publica rectificado de apoyos principales y muñequillas en un amarre. No se crean por defecto dos parques paralelos por esos dos tipos de superficie; configuración y posicionados de la6S concreta por verificar.",
+      "evidencias_documentales": [
+        {
+          "url": "https://www.junker-group.com/fileadmin/user_upload/Prospekte/JUNKER_JUCRANK_en.pdf",
+          "localizador": "Página4: main and pin bearings y superficies adicionales en un amarre; no sustituye configuración particular ni verifica todos los extremos de esta pieza."
+        }
+      ],
+      "dimensiones_sin_perifericos": true,
+      "potencia_no_adoptada": {
+        "referencia": "JUCRANK 6000/10-10 L",
+        "valor_kva": 144,
+        "configuracion": "otra_no_adoptar",
+        "motivo": "Anuncio de máquina usada de otra designación. No está en el folleto JUCRANK ni en la ficha 6S."
+      },
+      "banda_mantenimiento_publicada_m": null,
+      "agua_proceso": null,
+      "limite": "Cuerpo 4100 × 3750 × 2450 mm sin periféricos. No se adoptan los 144 kVA del JUCRANK 6000/10-10 L. No hay potencia conectada, banda de mantenimiento ni volumen de refrigerante. La integración publicada no selecciona máquina, amarre, muela ni programa."
+    },
+    {
+      "id": "HAAS-ST30L",
+      "fuente": "https://www.haascnc.com/es/reference-container/Technical-Details/Machines/Lathes/st-30l.html",
+      "consulta": "2026-10-25",
+      "localizador": "Detalles técnicosST-30L: dimensiones sin transportador4750×1778×2007mm.",
+      "dimensiones_cuerpo_m": [
+        4.75,
+        1.778,
+        2.007
+      ],
+      "capacidad_publicada": {
+        "longitud_maxima_corte_mm": 1588,
+        "volteo_mm": 533,
+        "limite": "La longitud de corte depende del amarre; no es garantía de amarre del cigüeñal bruto ni de centrado/extremos."
+      },
+      "servicios_publicados": {
+        "potencia_husillo_kw": 22.4,
+        "potencia_husillo_hp": 30.0,
+        "es_carga_conectada": false,
+        "electricidad": {
+          "fases": 3,
+          "tension_baja_v": 220,
+          "intensidad_plena_carga_baja_a": 70,
+          "tension_alta_v": 440,
+          "intensidad_plena_carga_alta_a": 35,
+          "potencia_conectada_kw": null,
+          "potencia_conectada_kva": null,
+          "limite": "22,4 kW es régimen de husillo, no carga conectada. 70 A y 35 A no se convierten a kVA."
+        },
+        "deposito_refrigerante_l": 208,
+        "deposito_es_reposicion_o_purga": false,
+        "aire": {
+          "caudal_l_min": 113.0,
+          "presion_bar": 6.9,
+          "presion_minima_bar": 5.5,
+          "es_agua_de_proceso": false
+        },
+        "agua_proceso": null,
+        "separaciones_publicadas": {
+          "armario_a_estructura_m": 1,
+          "pies_nivelacion_al_borde_de_losa_mm": 300,
+          "limite": "No es una banda perimetral de mantenimiento. El transportador y los transformadores externos siguen sin cota propia."
+        },
+        "copia_local": null,
+        "archivo_no_archivado": "HTTP 403 en la ficha https://www.haascnc.com/machines/lathes/st/models/standard/st-30l.html y en la guía https://www.haascnc.com/pre-install-guide/st-30l. El texto se leyó en la captura pública; no hay copia local."
+      },
+      "banda_mantenimiento_publicada_m": null,
+      "limite": "Huella sin transportador 4750 × 1778 × 2007 mm, etiqueta de fabricante ST-30L(Y); no se parte entre L y LY. El plano de familia ST-30L/LY/35L/35LY no se adopta como huella exclusiva. Husillo, intensidades, depósito de 208 L y aire de 113 L/min a 6,9 bar están publicados en la ficha L y no son carga conectada, reposición ni agua. Separaciones: 1 m junto al armario y 300 mm del borde de la losa. Referencia no seleccionada."
+    },
+    {
+      "id": "HAAS-ST30LY-SERVICIOS",
+      "fuente": "https://www.haascnc.com/owners/pre-install-guide/Pre-install-Guide-Template-Lathe/ST-30LY.html",
+      "consulta": "2026-10-25",
+      "localizador": "Guía de preinstalación de la varianteST-30LY; parámetros de suministro eléctrico, refrigerante y aire.",
+      "dimensiones_cuerpo_m": null,
+      "servicios_publicados": {
+        "electricidad": {
+          "fases": 3,
+          "tension_fila_alta_v": 440,
+          "intensidad_fila_alta_a": 35,
+          "tension_fila_baja_v": 220,
+          "intensidad_fila_baja_a": 70,
+          "condicion": "IntensidadesFLA en las tensiones de tabla. La mención de transformador europeo400V no autoriza a conservar35A a400V ni a trasladar estos datos aST-30L."
+        },
+        "deposito_refrigerante_l": 208,
+        "aire": {
+          "caudal_l_min": 113,
+          "presion_bar": 6.9
+        }
+      },
+      "adoptado_para_st30l": false,
+      "limite": "Comparador de la variante ST-30LY. No se suma al depósito, al aire ni a las intensidades ya publicados en la ficha ST-30L. 208 L sigue siendo inventario, no reposición; 113 L/min es aire, no agua. No se obtiene potencia de conexión de la potencia de husillo."
+    },
+    {
+      "id": "CEMB-ZBK200-TA",
+      "fuente": "https://web.archive.org/web/20240911153013/https://www.cemb.com/en/industria/zbk200-ta/",
+      "consulta": "2026-10-25",
+      "localizador": "Captura Wayback 2024-09-11, Approx overall dimensions: 2900 × 1800 × 2550 mm.",
+      "dimensiones_cuerpo_m": [
+        2.9,
+        1.8,
+        2.55
+      ],
+      "dimensiones_cuerpo_aproximadas": true,
+      "fuente_metrica": {
+        "archivo": "data/emplazamiento/fuentes/produccion/cemb-zbk200-ta-ficha-metrica.html",
+        "url": "https://web.archive.org/web/20240911153013/https://www.cemb.com/en/industria/zbk200-ta/",
+        "captura": "2024-09-11"
+      },
+      "dimensiones_originales_pulgadas": [
+        114,
+        71,
+        100
+      ],
+      "pulgadas_no_reconciliadas": true,
+      "capacidad_publicada": {
+        "peso_maximo_lb": 441,
+        "peso_aproximado_kg": 200,
+        "longitud_maxima_mm": null
+      },
+      "integracion_publicada": "La máquina incorpora una parte de medición del desequilibrio y otra de corrección por taladrado de contrapesos.",
+      "evidencias_documentales": [
+        {
+          "archivo": "data/emplazamiento/fuentes/produccion/cemb-zbk200-ta-ficha.html",
+          "url": "https://cemb-usa.com/zbk200-ta/",
+          "localizador": "Texto del fabricante: dos partes de medida/corrección y dimensiones generales aproximadas114×71×100pulgadas."
+        }
+      ],
+      "banda_mantenimiento_publicada_m": null,
+      "agua_proceso": null,
+      "limite": "Cuerpo aproximado 2900 × 1800 × 2550 mm de la captura métrica del 2024-09-11. La ficha USA permanece en 114 × 71 × 100 in y no se reconcilia ni se convierte para sustituir esos milímetros. Longitud máxima de pieza y potencia conectada siguen abiertas. No se presta la longitud de 1500 mm del ZBK300/TA. Referencia no seleccionada."
+    },
+    {
+      "id": "MOLLART-DRILLSPRINT-LD1-750",
+      "fuente": "https://www.asset-trade.de/sites/default/files/media/document/asset-trade-mollart-drillsprint-ld1-750-brochure-english.pdf",
+      "consulta": "2026-10-25",
+      "localizador": "Folleto de autoríaMollart2016 servido porAsset-Trade, cuatro páginas: Specification,p.3. Referencia consultada sin atribuir copia localPDF.",
+      "dimensiones_cuerpo_m": [
+        3,
+        1.5,
+        null
+      ],
+      "capacidad_publicada": {
+        "profundidad_taladrado_estandar_mm": 750,
+        "longitud_componente_estandar_mm": 850,
+        "profundidades_opcionales_mm": [
+          1200,
+          1500
+        ],
+        "longitudes_componente_opcionales_mm": [
+          1300,
+          1600
+        ]
+      },
+      "servicios_publicados": {
+        "electricidad": {
+          "fases": 3,
+          "tension_v": 400,
+          "frecuencia_hz": 50,
+          "intensidad_nominal_a": 64
+        },
+        "motor_husillo_kw_continuos": 7.5,
+        "motor_rotacion_kw": 0.55
+      },
+      "plano_no_adoptado": {
+        "archivo": "data/emplazamiento/fuentes/produccion/mollart-drillsprint-ld1-750-plano-dimensiones-asset-trade.pdf",
+        "titulo": "SPRINT-INST, DRILLSPRINT LD-750, 12/10/00",
+        "motivo": "El cajetín dice LD-750, no LD1-750. No sustituye la planta 3000 × 1500 mm ni rellena la altura."
+      },
+      "banda_mantenimiento_publicada_m": null,
+      "agua_proceso": null,
+      "limite": "Planta 3000 × 1500 mm de la máquina de 750 mm. Altura no publicada. 7,5 kW continuos sirven a dos husillos y no son carga conectada; 0,55 kW es el motor de rotación; 64 A a 400 V no se convierten a kVA. El plano SPRINT-INST de un LD-750 de 2000 no se adopta. Sin volumen de refrigerante. Referencia no seleccionada."
+    },
+    {
+      "id": "ECOCLEAN-ECOCFLEX3L",
+      "fuente": "https://ecoclean-group.net/fileadmin/pdf/ECOCLEAN/EcoCdry_EcoCflex3/EN/EcoCflex_EN_2024_06.pdf",
+      "consulta": "2026-10-25",
+      "localizador": "Ficha2024-06,p.2: EcoCflex3L; p.3: plano de implantación.",
+      "dimensiones_cuerpo_m": [
+        7.9,
+        3.6,
+        3.8
+      ],
+      "envolvente_instalacion_publicada_m": [
+        7.982,
+        7.84
+      ],
+      "capacidad_publicada": {
+        "pieza_maxima_mm": [
+          500,
+          400,
+          300
+        ],
+        "masa_pieza_maxima_kg": 45
+      },
+      "servicios_publicados": {
+        "potencia_conexion_kw": null,
+        "caudal_agua_aporte_m3_h": null,
+        "opcion_alta_presion_potencia_kw": 75,
+        "ejemplo_energetico_no_adoptado": "Menos de 30 kWh en una referencia de 60 s. No es potencia conectada ni el ciclo del caso. No se convierte 30 kWh / 60 s en kW.",
+        "limite": "75 kW es la opción de alta presión, no la carga de la máquina. El ejemplo inferior a 30 kWh no es potencia conectada. Las zonas de mantenimiento de la bomba y del robot ya están en el plano y no se suman otra vez."
+      },
+      "evidencias_documentales": [
+        {
+          "archivo": "data/emplazamiento/fuentes/produccion/ecoclean-ecocflex3-ficha-2024-06.pdf",
+          "url": "https://ecoclean-group.net/fileadmin/pdf/ECOCLEAN/EcoCdry_EcoCflex3/EN/EcoCflex_EN_2024_06.pdf",
+          "localizador": "Cuerpo7,9×3,6m frente a plano de implantación aproximado7,982×7,840m; son magnitudes distintas."
+        }
+      ],
+      "limite": "Referencia de lavado/desbarbado automatizado, no modelo seleccionado para esta culata. Falta verificar pieza, útil, proceso y transferencia. La envolvente de instalación publicada no se suma a una segunda huella de cuerpo ni se incrementa de nuevo por sus propias zonas de servicio; la banda de proyecto es otra variante de estudio, no un suplemento automático al plano del fabricante."
+    },
+    {
+      "id": "CEMB-ZBK300-TA",
+      "fuente": "https://cemb-usa.com/industrial/balancing-machines-for-the-automotive-industry/balancing-machines-for-crankshaft/single-station-balancer-for-crankshafts/",
+      "consulta": "2026-10-25",
+      "localizador": "VarianteZBK300/TA y catálogoCEMB de cigüeñales,p.2:300kg y1500mm.",
+      "dimensiones_cuerpo_m": null,
+      "capacidad_publicada": {
+        "masa_maxima_kg": 300,
+        "longitud_maxima_mm": 1500,
+        "diametro_giro_maximo_mm": 350
+      },
+      "evidencias_documentales": [
+        {
+          "archivo": "data/emplazamiento/fuentes/produccion/cemb-catalogo-equilibrado-ciguenales.pdf",
+          "url": "https://cemb-usa.com/wp-content/uploads/2021/04/crankshafts_catalog.pdf",
+          "localizador": "Página2, varianteZB300/TA: capacidad y longitud; no huella ni conexión."
+        }
+      ],
+      "limite": "Alternativa separada delZBK200. Publica capacidad de pieza, pero no ancho/fondo ni potencia. No se le atribuye la huella aproximada del200ni se infiere selección por la sola longitud nominal."
+    },
+    {
+      "id": "LPW-POWERJET960-T3-TRIPLE",
+      "fuente": "https://www.lpw-reinigungssysteme.de/data/uploads/downloads/LPW-More-than-Cleaning.en.pdf",
+      "consulta": "2026-10-25",
+      "localizador": "Páginas impresas18–19, páginaPDF10, casoPowerJet960T3Triple de ejes/engranajes de transmisión.",
+      "dimensiones_cuerpo_m": null,
+      "arquitectura_publicada": {
+        "camaras_frontales": 3,
+        "caja_carga_mm": [
+          800,
+          600,
+          560
+        ],
+        "depositos": [
+          "Limpieza",
+          "Aclarado1",
+          "Aclarado2"
+        ],
+        "accesorios": [
+          "Ultrasonido en cámara1",
+          "Filtración integral",
+          "Tres separadores coalescentes",
+          "Destilación",
+          "Aire caliente y vacío externo para secado"
+        ]
+      },
+      "evidencias_documentales": [
+        {
+          "archivo": "data/emplazamiento/fuentes/produccion/lpw-casos-especiales-more-than-cleaning.pdf",
+          "url": "https://www.lpw-reinigungssysteme.de/data/uploads/downloads/LPW-More-than-Cleaning.en.pdf",
+          "localizador": "Caso de tres cámaras con caja800×600×560mm.250kg figura como requerimiento aproximado del cliente, no carga nominal admisible garantizada."
+        }
+      ],
+      "configuracion_no_adoptada": {
+        "archivo": "data/emplazamiento/fuentes/produccion/lpw-high-purity-en.pdf",
+        "motivo": "El folleto de alta pureza describe otra configuración, incluida la serie modular y la Twin ULTRA. No sustituye la caja de carga 800 × 600 × 560 mm ni aporta huella, potencia o agua."
+      },
+      "banda_mantenimiento_publicada_m": null,
+      "agua_proceso": null,
+      "limite": "La caja 800 × 600 × 560 mm es carga del caso, no huella global. Siguen sin publicarse huella de máquina, potencia conectada y caudales. El folleto de alta pureza no se adopta. No se sustituye por PowerJet 670 T4."
     }
   ],
+  "modulos_implantacion_de_estudio": {
+    "estado": "modulos_condicionales_de_referencia_sin_rutas_completas",
+    "criterio": "Sumar a cada cuerpo publicado bandas geométricas explícitas de proyecto, sin multiplicador de superficie. Las bandas laterales reservan mantenimiento; las frontal/posterior reservan carga, automatización y servicio local. No son distancias de seguridad verificadas, huellas de robot ni periféricos de fabricante. El pasillo troncal queda en SUP-02 y no se repite.",
+    "bandas_laterales_m": [
+      1.5,
+      1.5
+    ],
+    "bandas_frontal_posterior_m": [
+      2.0,
+      2.0
+    ],
+    "recursos_paralelos": [
+      1,
+      2,
+      3
+    ],
+    "funciones": [
+      {
+        "bloque": "CUL-01",
+        "familia": "culata",
+        "funcion": "Recurso CNC de referencia; cantidad por operación y posicionados todavía por revisar",
+        "referencia": "MAG-SPECHT450DUO"
+      },
+      {
+        "bloque": "CIG-01",
+        "funcion": "Referencia de cuerpo CNC para referencias/extremos; amarre de preforma y proceso no validados",
+        "referencia": "HAAS-ST30L"
+      },
+      {
+        "bloque": "CIG-05",
+        "funcion": "Medición y corrección integradas en variante200; longitud máxima de pieza pendiente",
+        "referencia": "CEMB-ZBK200-TA"
+      },
+      {
+        "bloque": "CIG-02",
+        "funcion": "Taladrado profundo en versión750; amarre, trayectoria y longitud de galería pendientes",
+        "referencia": "MOLLART-DRILLSPRINT-LD1-750"
+      },
+      {
+        "bloque": "CUL-03",
+        "familia": "culata",
+        "funcion": "Lavado/desbarbado automatizado de referencia, condicionado a pieza y proceso; no altera una línea individual aceptada",
+        "referencia": "ECOCLEAN-ECOCFLEX3L"
+      },
+      {
+        "bloque": "CIG-02",
+        "funcion": "Fresado interno; no incluye taladrado de aceite ni todas las operaciones de desbaste",
+        "referencia": "KOMATSU-GPM240"
+      },
+      {
+        "bloque": "CIG-03",
+        "funcion": "Inducción; receta y refrigeración por definir",
+        "referencia": "ALFING-FLEX1.5"
+      },
+      {
+        "bloque": "CIG-04",
+        "funcion": "Rectificado; configuración de superficies y amarres pendiente",
+        "referencia": "JUNKER-JUCRANK6S"
+      }
+    ],
+    "disposicion_tres_por_funcion": {
+      "KOMATSU-GPM240": [
+        [
+          0,
+          10.6
+        ],
+        [
+          9.4,
+          10.6
+        ],
+        [
+          18.8,
+          10.6
+        ]
+      ],
+      "ALFING-FLEX1.5": [
+        [
+          0,
+          0
+        ],
+        [
+          9.5,
+          0
+        ],
+        [
+          19,
+          0
+        ]
+      ],
+      "JUNKER-JUCRANK6S": [
+        [
+          28.5,
+          0
+        ],
+        [
+          28.5,
+          7.75
+        ],
+        [
+          28.5,
+          15.5
+        ]
+      ]
+    },
+    "limite": "Un recurso por función y una máquina concreta son variables de estudio, no equipos seleccionados. No se asignan ciclos observados ni fracción efectiva. Faltan referencias/extremos, taladrado, equilibrado, lavado final aceptado, control, transferencias y buffers locales. La superficie parcial no demuestra que 1.100 m² sean suficientes o insuficientes para toda la línea."
+  },
+  "auditoria_rutas_estudio": {
+    "estado": "contraste_de_ruta_por_funcion_sin_seleccion_de_equipo_ni_capacidad_acreditada",
+    "recursos_por_funcion_homogenea": [2, 3],
+    "reservas_estandar_m2": {
+      "culata": 720,
+      "ciguenal": 1100
+    },
+    "metodo": "Para grupos homogéneos de dos o tres recursos se usa la sensibilidad de banco con banda lateral común entre máquinas de la misma función. Se mantiene la banda frontal y posterior publicada en el módulo. No se comparte servicio entre funciones distintas, no se fuerza una cantidad de máquinas por posición y el mantenimiento compartido requiere validación del fabricante y del layout.",
+    "culata": {
+      "ruta": [
+        {
+          "etapa": "Mecanizado CNC; un grupo de centros, operaciones y posicionados pendientes",
+          "bloque": "CUL-01",
+          "referencia": "MAG-SPECHT450DUO",
+          "recursos": "segun_escenario"
+        }
+      ],
+      "funciones_sin_huella_acreditable": [
+        "Desbarbado si no queda integrado en mecanizado o lavado (CUL-02).",
+        "Una línea de lavado individual aceptada como requisito funcional; la EcoCflex 3L se conserva solo como comparador y no acredita la lavadora de esta ruta.",
+        "Control de liberación, identificación, colocación en bastidor y transferencias que no estén integradas."
+      ],
+      "lavado_comparador": {
+        "referencia": "ECOCLEAN-ECOCFLEX3L",
+        "piezas_maximas_publicadas_mm": [500, 400, 300],
+        "estado_cribado": "La mayor cota axial disponible supera la mayor dimensión de pieza publicada; la referencia no acredita compatibilidad dimensional ni se contabiliza como huella de lavado aplicable. No es una declaración de incompatibilidad absoluta: fabricante debe confirmar orientación, útil y proceso."
+      }
+    },
+    "ciguenal": {
+      "ruta": [
+        {
+          "etapa": "Referencias y extremos",
+          "bloque": "CIG-01",
+          "referencia": "HAAS-ST30L",
+          "recursos": "segun_escenario"
+        },
+        {
+          "etapa": "Fresado/desbaste",
+          "bloque": "CIG-02",
+          "referencia": "KOMATSU-GPM240",
+          "recursos": "segun_escenario"
+        },
+        {
+          "etapa": "Taladrado de aceite; trayectoria y galerías pendientes",
+          "bloque": "CIG-02",
+          "referencia": "MOLLART-DRILLSPRINT-LD1-750",
+          "recursos": "segun_escenario"
+        },
+        {
+          "etapa": "Temple por inducción",
+          "bloque": "CIG-03",
+          "referencia": "ALFING-FLEX1.5",
+          "recursos": "segun_escenario"
+        },
+        {
+          "etapa": "Un grupo funcional de rectificado; apoyos principales y muñequillas publicados en un amarre",
+          "bloque": "CIG-04",
+          "referencia": "JUNKER-JUCRANK6S",
+          "recursos": "segun_escenario"
+        },
+        {
+          "etapa": "Equilibrado y corrección integrados, condicionado a longitud y amarre",
+          "bloque": "CIG-05",
+          "referencia": "CEMB-ZBK200-TA",
+          "recursos": 1
+        }
+      ],
+      "funciones_sin_huella_acreditable": [
+        "Una línea de lavado final por lotes aceptada como hipótesis: LPW PowerJet 960 T3 Triple, 6 piezas/240 s; huella global, potencia y caudales ND.",
+        "Control de liberación, identificación, bastidores, transferencia y auxiliares no incluidos en los módulos."
+      ],
+      "condicion_cemb": "La huella aproximada del ZBK200 TA está publicada, pero la longitud admisible y la conexión no; no se heredan capacidades de longitud del ZBK300 TA."
+    }
+  },
+  "necesidades_servicios": {
+    "estado": "totales_no_acotados_por_falta_de_dotacion_y_parametros_fisicos",
+    "potencia_conectada_planta_kw": null,
+    "aporte_agua_planta_m3_h": null,
+    "efluente_industrial_m3_h": null,
+    "residuos_kg_dia": null,
+    "datos_necesarios": [
+      "Potencia conectada de cada configuración CNC, inducción y lavado; auxiliares comunes y simultaneidad de diseño separada del consumo medio.",
+      "Llenado, reposición, arrastre y purga de baños; refrigeración abierta o en circuito cerrado; limpieza y demanda sanitaria ligada a plantilla.",
+      "Masa y material de preformas frente a piezas, rechazo y arrastre de fluidos; renovaciones y segregación real de residuos/efluentes.",
+      "Recipientes, autonomía y equipos de tratamiento o recogida para comprobar la reserva SUP-05-06 sin duplicar periféricos de células."
+    ],
+    "referencia_parcial_no_adoptada": {
+      "equipo": "Ecoclean EcoCwave acuosa, tres tanques",
+      "fuente": "https://ecoclean-group.net/fileadmin/pdf/ECOCLEAN/EcoCwave/EN/EcoCwave_EN_2024_06.pdf",
+      "localizador": "Ficha 2024-06, pp.12–13, datos técnicos",
+      "potencia_nominal_kw": [
+        56,
+        75
+      ],
+      "limite": "Dato de configuración de otro equipo, sin adoptar este lavado ni sustituir la línea LPW aceptada. No es límite inferior/superior de la potencia de lavado del caso, consumo medio ni potencia total de planta; caudales de reposición/purga no documentados."
+    },
+    "contraste_redes": "La presencia publicada de electricidad, agua o saneamiento no acredita capacidad asignable a parcela. Sin totales de demanda y acometidas individuales no se declara suficiencia.",
+    "contraste_por_candidatura": {
+      "estado": "demanda_no_acotada_oferta_de_parque_sin_capacidad_de_parcela",
+      "fuente": "data/emplazamiento/infraestructuras-inmuebles.json",
+      "candidaturas": [
+        {
+          "espacio_id": "ESP-CYL-01",
+          "electricidad": "Media y baja tensión publicadas en la ficha del polígono; tensión y capacidad asignables a M2-12 no publicadas.",
+          "agua": "Agua y ETAP publicadas a escala de polígono; acometida y caudal de parcela no verificados.",
+          "efluentes": "EDAR publicada a escala de polígono; aceptación individual no verificada.",
+          "residuos": "Sin masa acotada ni capacidad de gestión asignada a la parcela."
+        },
+        {
+          "espacio_id": "ESP-ARA-01",
+          "electricidad": "Electricidad y subestación anunciadas como infraestructura de parcela en PLATEA; potencia y acometida de LI-1.7 no publicadas.",
+          "agua": "Agua potable, agua industrial y planta de tratamiento anunciadas en parcela; caudal individual no publicado.",
+          "efluentes": "Planta de tratamiento indicada a escala de plataforma; conexión de LI-1.7 no detallada.",
+          "residuos": "Sin masa acotada ni gestor asignado al lote."
+        },
+        {
+          "espacio_id": "ESP-ARA-03",
+          "electricidad": "Subestaciones y red de media tensión publicadas para PLAZA, incluida una capacidad total de parque de 240 MW; no asignan potencia a ALI-30.",
+          "agua": "Redes diferenciadas de agua potable e industrial a escala de parque; sin caudal de ALI-30.",
+          "efluentes": "Saneamiento fecal y EDAR del parque; sin conexión ni caudal de ALI-30.",
+          "residuos": "Sin masa acotada ni capacidad asignada a ALI-30."
+        },
+        {
+          "espacio_id": "ESP-CYL-04",
+          "electricidad": "Disponibilidad informada para el funcionamiento normal del parque; sin potencia asignada a B12.",
+          "agua": "Disponibilidad informada a escala de parque; sin caudal, presión ni calidad de B12.",
+          "efluentes": "No se ha confirmado conexión ni aceptación individual.",
+          "residuos": "Sin masa acotada ni gestor asignado a B12."
+        }
+      ],
+      "limitacion": "Los cuatro totales de planta siguen en null. Cuando puedan acotarse, una demanda superior a la capacidad no publicada, o la falta de aceptación del efluente industrial, obliga a revisar la reserva SUP-05-06 y puede reabrir la candidatura. Esa reserva es conceptual y no está dimensionada con estos totales."
+    },
+    "huecos_programa": {
+      "archivo": "data/emplazamiento/fuentes/produccion/huecos-programa.json",
+      "consulta": "2026-10-25",
+      "estado": "incorporado_solo_configuracion_citada",
+      "programa_no_modificado": true,
+      "motivo": "Se registran las cotas publicadas de la configuración citada. No se convierten en capacidad de planta, simultaneidad ni suficiencia de la nave. Siguen en null las bandas de mantenimiento no publicadas, la potencia conectada de Komatsu, Alfing, Junker, Haas, CEMB, EcoCflex y LPW, y el agua de proceso de todas las referencias."
+    }
+  },
   "casos_condicionales": [
     {
       "bloque": "CIG-03",
@@ -306,6 +856,8 @@
       "limite": "El dato Cycle time Min 60 s no demuestra esta hipotesis ni fija receta, tiempos auxiliares, perdida o capacidad real; no reemplaza los nulos del bloque."
     }
   ],
-  "regla_superficies": "Separar cuerpo, mantenimiento, automatizacion, perifericos y pasillos comunes. Registrar dimensiones no verificadas como pendientes; no aplicar un multiplicador general para suplirlas. Las cuatro referencias no estan seleccionadas ni forman una linea completa; no sumarlas como dotacion de planta. Las alturas publicadas no validan la nave, su estructura, izado o instalaciones.",
-  "limite_global": "No acredita capacidad productiva, adecuacion de equipo, numero de operadores, necesidades completas de superficie ni admisibilidad de un emplazamiento. Las operaciones y superficies integradas deben contabilizarse una sola vez."
+  "regla_superficies": "Separar cuerpo, mantenimiento, automatización, periféricos y pasillos comunes. Registrar dimensiones no verificadas como pendientes; no aplicar un multiplicador general para suplirlas. Las referencias no están seleccionadas ni forman una línea completa; no sumarlas como dotación de planta. Las alturas publicadas no validan la nave, su estructura, izado o instalaciones.",
+  "limite_global": "No acredita capacidad productiva, adecuacion de equipo, numero de operadores, necesidades completas de superficie ni admisibilidad de un emplazamiento. Las operaciones y superficies integradas deben contabilizarse una sola vez.",
+  "escenario_produccion": "V300000",
+  "escenarios_produccion": "data/emplazamiento/escenarios-produccion.json"
 }

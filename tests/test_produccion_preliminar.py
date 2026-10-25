@@ -90,3 +90,172 @@ def test_giro_no_se_compara_con_lados_individuales_de_caja():
     assert screen["bajo_limite_longitud"]
     assert screen["diagonal_caja_transversal_mm"] > 220
     assert not screen["bajo_limite_giro_con_eje_supuesto"]
+
+
+def test_modulos_explican_bandas_y_cantidad_sin_asignar_ciclo_real():
+    result = M.study_modules(config(), {"intervalo_comun_exigente_s": 67.68})
+    refs = {r["referencia"]: r for r in result["modulos_por_funcion"]}
+    assert refs["MAG-SPECHT450DUO"]["modulo_dimensiones_m"] == pytest.approx(
+        [6.1, 8.15]
+    )
+    assert refs["MAG-SPECHT450DUO"]["potencia_conectada_publicada_kva"] == 40
+    assert refs["KOMATSU-GPM240"]["modulo_dimensiones_m"] == pytest.approx([9.4, 8])
+    assert refs["ALFING-FLEX1.5"]["modulo_dimensiones_m"] == pytest.approx([9.5, 10.6])
+    assert refs["JUNKER-JUCRANK6S"]["modulo_dimensiones_m"] == pytest.approx(
+        [7.1, 7.75]
+    )
+    for ref in refs.values():
+        assert ref["intervalo_de_salida_adoptado_s"] is None
+        assert [
+            r["maximo_t_sobre_b_r_s"] for r in ref["cantidades_de_estudio"]
+        ] == pytest.approx([67.68, 135.36, 203.04])
+    variant = result["variante_tres_por_funcion"]
+    assert variant["superficie_nueve_modulos_m2"] == pytest.approx(692.775)
+    assert variant["envolvente_rectangular_m"] == pytest.approx([35.6, 23.25])
+    assert variant["modulos_sin_solape"]
+    assert not variant["dotacion_completa_de_ciguenal"]
+    assert not variant["capacidad_acreditada"]
+    assert variant["superficie_cuerpos_documentados_m2"] == pytest.approx(251.625)
+    assert variant["superficie_bandas_de_proyecto_en_modulos_m2"] == pytest.approx(
+        441.15
+    )
+    assert variant["superficie_intersticios_de_caja_m2"] == pytest.approx(134.925)
+    assert variant["circulacion_troncal_adicional_contada_m2"] == 0
+
+
+def test_bandas_compartidas_separan_cuerpo_servicio_y_hipotesis_sin_sumar_pasillos():
+    result = M.study_modules(config(), {"intervalo_comun_exigente_s": 67.68})
+    refs = {r["referencia"]: r for r in result["modulos_por_funcion"]}
+    mag = refs["MAG-SPECHT450DUO"]["cantidades_de_estudio"]
+    assert [r["potencia_conectada_publicada_para_n_recursos_kva"] for r in mag] == [
+        40,
+        80,
+        120,
+    ]
+    assert [
+        r["sensibilidad_banda_lateral_compartida"]["superficie_banco_m2"] for r in mag
+    ] == pytest.approx([49.715, 87.205, 124.695])
+    crank = [
+        refs[key]["cantidades_de_estudio"][-1]
+        for key in ("KOMATSU-GPM240", "ALFING-FLEX1.5", "JUNKER-JUCRANK6S")
+    ]
+    assert sum(
+        r["sensibilidad_banda_lateral_compartida"]["superficie_banco_m2"] for r in crank
+    ) == pytest.approx(613.725)
+    assert all(
+        r["potencia_conectada_publicada_para_n_recursos_kva"] is None for r in crank
+    )
+
+
+def test_bancos_compactos_giran_el_tercero_sin_sumar_vacio_como_demanda():
+    alternative = M.study_modules(config(), {"intervalo_comun_exigente_s": 67.68})[
+        "alternativa_bancos_compactos_ciguenal"
+    ]
+    one, two, three = alternative["variantes"]
+    assert two["caja_dimensiones_m"] == pytest.approx([25.25, 18.6])
+    assert three["caja_dimensiones_m"] == pytest.approx([33.25, 18.6])
+    assert three["superficie_bancos_m2"] == pytest.approx(613.725)
+    assert three["superficie_caja_m2"] == pytest.approx(618.45)
+    assert three["superficie_intersticios_m2"] == pytest.approx(4.725)
+    for variant in (one, two, three):
+        assert not variant["resto_ruta_capacidad_y_trayectorias_validadas"]
+        rectangles = [row["caja_m"] for row in variant["bancos"]]
+        for i, (x, y, x2, y2) in enumerate(rectangles):
+            for u, v, u2, v2 in rectangles[i + 1 :]:
+                assert (
+                    min(x2, u2) - max(x, u) <= 1e-6 or min(y2, v2) - max(y, v) <= 1e-6
+                )
+
+
+def test_mayores_bandas_no_pueden_conservar_una_disposicion_que_solapa():
+    cfg = config()
+    cfg["modulos_implantacion_de_estudio"]["bandas_laterales_m"] = [2, 2]
+    with pytest.raises(ValueError, match="Solape de módulos"):
+        M.study_modules(cfg, {"intervalo_comun_exigente_s": 67.68})
+
+
+def test_referencia_parcial_de_lavado_no_rellena_servicios_de_planta():
+    services = config()["necesidades_servicios"]
+    assert services["referencia_parcial_no_adoptada"]["potencia_nominal_kw"] == [56, 75]
+    assert services["potencia_conectada_planta_kw"] is None
+    assert services["aporte_agua_planta_m3_h"] is None
+    assert services["efluente_industrial_m3_h"] is None
+    assert services["residuos_kg_dia"] is None
+
+
+def test_modelos_distintos_no_se_prestan_cotas_servicios_ni_inventan_altura():
+    result = M.calculate(config())
+    refs = {r["id"]: r for r in result["referencias_espaciales"]}
+    haas = refs["HAAS-ST30L"]["servicios_publicados"]
+    assert haas["potencia_husillo_kw"] == 22.4
+    assert haas["es_carga_conectada"] is False
+    assert haas["electricidad"]["potencia_conectada_kva"] is None
+    assert haas["electricidad"]["intensidad_plena_carga_baja_a"] == 70
+    assert haas["deposito_refrigerante_l"] == 208
+    assert haas["deposito_es_reposicion_o_purga"] is False
+    assert haas["aire"]["es_agua_de_proceso"] is False
+    assert haas["agua_proceso"] is None
+    assert refs["HAAS-ST30L"]["potencia_conexion_publicada_kva"] is None
+    assert refs["HAAS-ST30LY-SERVICIOS"]["servicios_publicados"]["deposito_refrigerante_l"] == 208
+    assert refs["HAAS-ST30LY-SERVICIOS"]["huella_referencia_m2"] is None
+    assert refs["CEMB-ZBK200-TA"]["capacidad_publicada"]["longitud_maxima_mm"] is None
+    assert refs["CEMB-ZBK300-TA"]["huella_referencia_m2"] is None
+    assert refs["CEMB-ZBK300-TA"]["capacidad_publicada"]["longitud_maxima_mm"] == 1500
+    assert refs["CEMB-ZBK200-TA"]["dimensiones_cuerpo_m"] == [2.9, 1.8, 2.55]
+    assert refs["CEMB-ZBK200-TA"]["potencia_conexion_publicada_kva"] is None
+    mollart = refs["MOLLART-DRILLSPRINT-LD1-750"]
+    assert mollart["dimensiones_cuerpo_m"] == [3, 1.5, None]
+    assert mollart["potencia_conexion_publicada_kva"] is None
+    assert mollart["servicios_publicados"]["electricidad"]["intensidad_nominal_a"] == 64
+    assert refs["MOLLART-DRILLSPRINT-LD1-750"]["huella_referencia_m2"] == 4.5
+    assert refs["LPW-POWERJET960-T3-TRIPLE"]["huella_referencia_m2"] is None
+    assert refs["LPW-POWERJET960-T3-TRIPLE"]["potencia_conexion_publicada_kva"] is None
+
+
+def test_rutas_2_y_3_recursos_usan_bancos_compartidos_y_residuo_aritmetico():
+    result = M.calculate(config())
+    routes = result["auditoria_rutas_estudio"]
+    cul2, cul3 = routes["culata"]["escenarios"]
+    cig2, cig3 = routes["ciguenal"]["escenarios"]
+
+    assert [cul2["superficie_suma_bancos_con_referencia_m2"], cul3[
+        "superficie_suma_bancos_con_referencia_m2"
+    ]] == pytest.approx([87.205, 124.695])
+    assert [cul2["residuo_aritmetico_sin_ubicacion_m2"], cul3[
+        "residuo_aritmetico_sin_ubicacion_m2"
+    ]] == pytest.approx([632.795, 595.305])
+    assert [cig2["superficie_suma_bancos_con_referencia_m2"], cig3[
+        "superficie_suma_bancos_con_referencia_m2"
+    ]] == pytest.approx([595.187, 847.45])
+    assert [cig2["residuo_aritmetico_sin_ubicacion_m2"], cig3[
+        "residuo_aritmetico_sin_ubicacion_m2"
+    ]] == pytest.approx([504.813, 252.55])
+    assert not cig2["residuo_es_disponible"]
+    assert cig2["lavado"]["superficie_m2"] is None
+    assert cig2["lavado"]["potencia_conectada"] is None
+    assert cig2["lavado"]["caudales"] is None
+    assert not routes["capacidad_acreditada"]
+
+    stages = {stage["referencia"]: stage for stage in cig2["etapas_con_modulo_de_referencia"]}
+    assert stages["KOMATSU-GPM240"]["banco_dimensiones_m"] == pytest.approx(
+        [17.3, 8.0]
+    )
+    assert stages["JUNKER-JUCRANK6S"]["recursos"] == 2
+    assert "apoyos principales y muñequillas" in stages[
+        "JUNKER-JUCRANK6S"
+    ]["etapa"]
+
+
+def test_lavado_culata_ecocflex_es_solo_cribado_axial_no_veredicto_absoluto():
+    routes = M.calculate(config())["auditoria_rutas_estudio"]
+    screening = routes["culata"]["comparador_lavado"]
+
+    assert screening["mayor_cota_producto_mm"] > screening[
+        "mayor_dimension_pieza_publicada_mm"
+    ]
+    assert screening["cribado_axial_supera_mayor_dimension_publicada"]
+    assert not screening["compatibilidad_confirmada"]
+    assert screening["no_contabilizada_como_huella_aplicable"]
+    assert "no es una declaración de incompatibilidad absoluta" in screening[
+        "limite"
+    ].lower()

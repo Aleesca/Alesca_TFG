@@ -78,22 +78,22 @@
       "fraccion_minima_salida_ideal_convertida_en_buenas": 0.5910165484633569
     },
     {
-      "espacio": "ESP-GAL-03",
-      "municipio_posible": "Ponte Caldelas",
+      "espacio": "ESP-CYL-04",
+      "municipio_posible": "Soria",
       "municipio_atribuido": true,
       "estado_fuente_local": "resolucion_laboral_leida",
-      "horas_nominales_existentes": 5664,
-      "salida_buena_objetivo_piezas_h": 52.96610169491525,
-      "fraccion_minima_salida_ideal_convertida_en_buenas": 0.588512241054614
+      "horas_nominales_existentes": 5640,
+      "salida_buena_objetivo_piezas_h": 53.191489361702125,
+      "fraccion_minima_salida_ideal_convertida_en_buenas": 0.5910165484633569
     }
   ],
   "oee_adoptado": null,
   "cantidad_definitiva_maquinas": null,
   "limite": "Hipótesis preliminar aceptada, pendiente de validación técnica. El caso LPW es de ejes/engranajes de transmisión, sin validación del cigüeñal, útil, limpieza, takt o carga admisible. La fracción calculada es una condición de salida neta sobre toda la apertura nominal, no un OEE elegido ni evidencia de capacidad. No cubre prelavados previos a inducción ni lavados adicionales.",
   "sha256_entradas": {
-    "data/cad/envolventes-productos.json": "0a329ac520f58ea10d85b182b62e20084e3647616418c620f1a6b03b9a17af37",
-    "results/emplazamiento/componentes/masa-ciguenal-nominal-revisada.json": "e3c781f59f049422d84d3193bd1c67f0aa2afd76840dba89c11bfea1645a630b",
-    "results/emplazamiento/cadencia-objetivo.json": "aa6705b312767b0f948b2f520621802806c20be45b853e0e634e93b0a15c5174"
+    "data/cad/envolventes-productos.json": "10bda3df256de1de47519fb68984c5e944e151815bd5bc273f3d4d7c7ed30f0a",
+    "results/emplazamiento/componentes/masa-ciguenal-nominal-revisada.json": "3a55d0d4825709b0ddad3b36fb049a05c044be2fc0f917af8be2a8793e495c0f",
+    "results/emplazamiento/cadencia-objetivo.json": "31a724c3c303b1869b2399526856f25b190a000ba8cd29afb5ca482531fe6180"
   },
   "sha256_codigo": "54181e05bca53b978d2444d5e25cfdee6978f96d47b266bdeb91a0f44d2c6019"
 }
