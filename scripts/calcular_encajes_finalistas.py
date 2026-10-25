@@ -912,6 +912,31 @@ def plot(result, geometries):
         (OUTPUT / name).unlink(missing_ok=True)
 
 
+def published_summary(result):
+    """Keep site areas and leave polygon coordinates in the full result.
+
+    Args:
+        result: Calculated fit for the active cases.
+
+    Returns:
+        State, scope, and the area fields printed for each active case.
+    """
+    keys = (
+        "espacio_id",
+        "configuracion_id",
+        "nombre",
+        "nave_m2",
+        "mercancias_union_m2",
+        "ampliacion_ilustrada_m2",
+    )
+    return {
+        "archivo_completo": "results/emplazamiento/encajes-finalistas.json",
+        "estado": result["estado"],
+        "alcance": result["alcance"],
+        "casos": [{key: row[key] for key in keys} for row in result["casos"]],
+    }
+
+
 def main():
     """Actualiza el resultado común y su figura."""
     result, geometries = calculate(read_json(CONFIG))
@@ -919,25 +944,12 @@ def main():
     (OUTPUT / "encajes-finalistas.json").write_text(
         json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
-    plot(result, geometries)
-    print(
-        json.dumps(
-            [
-                {
-                    k: row[k]
-                    for k in (
-                        "nombre",
-                        "nave_m2",
-                        "mercancias_union_m2",
-                        "ampliacion_ilustrada_m2",
-                    )
-                }
-                for row in result["casos"]
-            ],
-            ensure_ascii=False,
-            indent=2,
-        )
+    summary = published_summary(result)
+    (OUTPUT / "encajes-finalistas-resumen.json").write_text(
+        json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
+    plot(result, geometries)
+    print(json.dumps(summary, ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":

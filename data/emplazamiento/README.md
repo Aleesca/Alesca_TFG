@@ -63,8 +63,10 @@ memoria están en `TFG_Memoria/Figuras/emplazamiento/`. La captura
 citadas desde `residuos-seguridad.json` y `red-logistica.json`.
 `humedad-era5-1991-2020.json.gz` y `humedad-valcorba-era5-1991-2020.json.gz`
 conservan las series de humedad para los emplazamientos incluidos en el
-estudio vigente. Las series de clima anteriores que ya no puntúan no amplían
-la cobertura activa. `seguridad-provincial.json` y `facilidad-gubernamental.json`
+estudio vigente. La media que usa la valoración está en
+`humedad-era5-1991-2020-resumen.json`. `clima-era5-1991-2020.json.gz` conserva
+la serie antigua de temperatura y precipitación. Las series de clima
+anteriores que ya no puntúan no amplían la cobertura activa. `seguridad-provincial.json` y `facilidad-gubernamental.json`
 fijan evidencia comparable y límites de los nuevos indicadores.
 `juicios-ahp.json` contiene los 33 juicios AHP ratificados por el autor el
 25-10-2026 que gobiernan los pesos actuales;
@@ -116,19 +118,23 @@ ilustrados son 1.400 m² en Magaz, 4.556,29 m² en PLATEA, 2.444 m² en PLAZA y
 2.651 m² en Valcorba. En la variante auxiliar de Magaz con cuatro parcelas se
 ilustran 400 m², con distribución funcional pendiente. Las superficies no
 son máximos ni capacidad productiva acreditada.
-Genera `results/emplazamiento/encajes-finalistas.{json,pdf,png}`; las áreas de
-crecimiento comprobadas se leen en su resultado. No equivalen a toda la
+Genera `results/emplazamiento/encajes-finalistas.{json,pdf,png}` y
+`encajes-finalistas-resumen.json`. Las áreas de crecimiento comprobadas se
+leen en el resumen. El JSON completo conserva los polígonos. No equivalen a toda la
 superficie libre ni a capacidad máxima. El mismo cálculo exporta el detalle
 `encaje-magaz-ampliacion.{pdf,png}`. Las siluetas y la reserva circular
 no verifican barridos, capacidad de maniobra ni operación simultánea.
 `trazados-maniobras-preliminares.json` y
 `results/emplazamiento/diagnostico-maniobras-implantaciones.json` miden el
-retroceso a los dos frentes del almacén y lo dejan como fallo. Ese cálculo no
+retroceso a los dos frentes del almacén y lo dejan como fallo. El veredicto
+de la variante base está en
+`diagnostico-maniobras-implantaciones-resumen.json`. Ese cálculo no
 autoriza la operación ni certifica el barrido. La espera, el desacople, la
 emergencia y el enlace con la calle siguen abiertos.
 
 `calcular_encaje_magaz.py` y `encaje-magaz.*` conservan la base auxiliar de
-tres parcelas. Sus áreas, plano con anillo y cota rectangular no representan
+tres parcelas. `results/emplazamiento/encaje-magaz-resumen.json` guarda el
+balance de áreas. El JSON completo conserva las coordenadas. Sus áreas, plano con anillo y cota rectangular no representan
 las configuraciones actuales. El contraste auxiliar de cuatro parcelas usa
 una nave en L de 10.395 m² y 400 m² de crecimiento; su distribución funcional
 completa está pendiente. La configuración principal de cinco parcelas se

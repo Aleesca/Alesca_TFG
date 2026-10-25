@@ -1,0 +1,39 @@
+{
+  "archivo_completo": "results/emplazamiento/encajes-finalistas.json",
+  "estado": "esquemas_del_programa_antecedente; no acreditan encaje ni ampliacion del programa vigente",
+  "alcance": "Cuatro encajes con programa revisado y crecimiento separado. Valcorba sustituye A Reigosa por decision autoral; no acredita propiedad plena actual, capacidad, permisos ni barridos.",
+  "casos": [
+    {
+      "espacio_id": "ESP-CYL-01",
+      "configuracion_id": "M2-08-12",
+      "nombre": "Magaz: cinco parcelas",
+      "nave_m2": 11920.0,
+      "mercancias_union_m2": 1832.3999999999996,
+      "ampliacion_ilustrada_m2": 1400.0
+    },
+    {
+      "espacio_id": "ESP-ARA-01",
+      "configuracion_id": "ESP-ARA-01",
+      "nombre": "PLATEA LI-1.7",
+      "nave_m2": 10831.46,
+      "mercancias_union_m2": 3549.25,
+      "ampliacion_ilustrada_m2": 4556.29
+    },
+    {
+      "espacio_id": "ESP-ARA-03",
+      "configuracion_id": "ESP-ARA-03",
+      "nombre": "PLAZA ALI-30",
+      "nave_m2": 10831.46,
+      "mercancias_union_m2": 2685.7,
+      "ampliacion_ilustrada_m2": 2444.0
+    },
+    {
+      "espacio_id": "ESP-CYL-04",
+      "configuracion_id": "ESP-CYL-04",
+      "nombre": "Valcorba 2.6.B12",
+      "nave_m2": 10831.46,
+      "mercancias_union_m2": 4638.548143987691,
+      "ampliacion_ilustrada_m2": 2650.9999999999995
+    }
+  ]
+}

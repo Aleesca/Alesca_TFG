@@ -22,6 +22,7 @@ import calcular_maniobras_preliminares as motor
 CONFIG = ROOT / "data/emplazamiento/encajes-finalistas.json"
 VEHICLES = ROOT / "data/emplazamiento/vehiculos-preliminares.json"
 OUTPUT = ROOT / "results/emplazamiento/diagnostico-maniobras-implantaciones.json"
+SUMMARY = ROOT / "results/emplazamiento/diagnostico-maniobras-implantaciones-resumen.json"
 ROUTES = ROOT / "data/emplazamiento/trazados-maniobras-preliminares.json"
 FIGURE_PNG = ROOT / "results/emplazamiento/figuras/maniobras-implantaciones-ems.png"
 FIGURE_PDF = ROOT / "results/emplazamiento/figuras/maniobras-implantaciones-ems.pdf"
@@ -606,13 +607,31 @@ def main():
     }
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    summary = implantation_verdict(reports)
+    SUMMARY.write_text(
+        json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+    print(json.dumps(summary, ensure_ascii=False, indent=2))
+
+
+def implantation_verdict(reports):
+    """Return the base-vehicle dock verdict and omit sweep geometry.
+
+    Args:
+        reports: Per-site maneuver reports, including sampled poses and GeoJSON.
+
+    Returns:
+        Mapping of configuration id to the conventional base-vehicle verdict.
+    """
+    def base(rows):
+        return next(
+            item
+            for item in rows
+            if item["geometria"] == "convencional" and item["variante"] == "base"
+        )
+
     summary = {}
     for row in reports:
-        def base(rows):
-            return next(
-                item for item in rows
-                if item["geometria"] == "convencional" and item["variante"] == "base"
-            )
         arrival = base(row["vehiculos"])
         departure = base(row["muelle_salida"]["vehiculos"])
         summary[row["configuracion_id"]] = {
@@ -629,7 +648,7 @@ def main():
                 "hueco_personal_nave_m"
             ],
         }
-    print(json.dumps(summary, ensure_ascii=False, indent=2))
+    return summary
 
 
 if __name__ == "__main__":

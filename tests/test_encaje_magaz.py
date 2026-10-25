@@ -25,6 +25,18 @@ def config():
     return json.loads((ROOT / M.CONFIG).read_text(encoding="utf-8"))
 
 
+def test_resumen_conserva_el_balance_auxiliar():
+    full = json.loads(
+        (ROOT / "results/emplazamiento/encaje-magaz.json").read_text(encoding="utf-8")
+    )
+    saved = json.loads(
+        (ROOT / "results/emplazamiento/encaje-magaz-resumen.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    assert saved == M.magaz_summary(full)
+
+
 def test_balance_contencion_y_segregacion(config):
     result, shapes, _, _, bays, _ = M.calculate(config)
     b = result["balance_m2"]

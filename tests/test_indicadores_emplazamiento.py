@@ -1,6 +1,7 @@
 """Comprobaciones de direccion vial, datos ausentes y union de episodios."""
 
 import importlib.util
+import json
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -125,6 +126,16 @@ def test_residuos_respeta_ambos_sentidos_a_90_minutos():
         ]
         is False
     )
+
+
+def test_resumen_de_humedad_conserva_la_media():
+    full = json.loads(
+        (ROOT / "results/emplazamiento/indicadores-emplazamiento.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    saved = json.loads((ROOT / M.HUMIDITY_SUMMARY).read_text(encoding="utf-8"))
+    assert saved == M.humidity_reading(full["meteorologia"])
 
 
 def test_union_climatica_no_duplica_y_acota_ausentes():

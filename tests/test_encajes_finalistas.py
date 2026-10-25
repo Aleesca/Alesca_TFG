@@ -26,6 +26,20 @@ def config():
     return json.loads((ROOT / "data/emplazamiento/encajes-finalistas.json").read_text())
 
 
+def test_resumen_de_encajes_conserva_las_areas(model):
+    full = json.loads(
+        (ROOT / "results/emplazamiento/encajes-finalistas.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    saved = json.loads(
+        (ROOT / "results/emplazamiento/encajes-finalistas-resumen.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    assert saved == model.published_summary(full)
+
+
 def test_cuatro_encajes_condicionados_con_almacen_comun_y_balance_sin_duplicar(
     model, config
 ):

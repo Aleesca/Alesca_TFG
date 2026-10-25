@@ -778,8 +778,29 @@ def main():
         json.dumps(calculated[0], ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
+    summary = magaz_summary(calculated[0])
+    (OUTPUT / "encaje-magaz-resumen.json").write_text(
+        json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
     plot(*calculated)
-    print(json.dumps(calculated[0]["balance_m2"], ensure_ascii=False, indent=2))
+    print(json.dumps(summary["balance_m2"], ensure_ascii=False, indent=2))
+
+
+def magaz_summary(result):
+    """Keep the area balance and leave coordinates in the full fit.
+
+    Args:
+        result: Calculated three-parcel Magaz fit.
+
+    Returns:
+        State and area balance for the auxiliary configuration.
+    """
+    return {
+        "archivo_completo": "results/emplazamiento/encaje-magaz.json",
+        "estado": result["estado"],
+        "configuracion_estado": result["configuracion"]["estado"],
+        "balance_m2": result["balance_m2"],
+    }
 
 
 if __name__ == "__main__":

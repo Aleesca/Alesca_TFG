@@ -18,4 +18,17 @@ Para cualquier otra tarea que no esté contemplada en este flujo o que no haya s
 
 En el caso de que haya que analizar la geometría de la culata y el cigüeñal, activa el MCP de Fusion para realizar esa tarea.
 
-Activar la skill `redactar-latex-academico` al redactar o editar archivos `.tex` dentro de `TFG_Memoria/`. 
+Activar la skill `redactar-latex-academico` al redactar o editar archivos `.tex` dentro de `TFG_Memoria/`.
+
+## Consultas y trazas grandes
+
+Una búsqueda web conserva pasajes. El PDF o el HTML se guarda en `data/emplazamiento/fuentes/`. Al repositorio entra el hecho que usa un cálculo: valor, unidad, fecha, ruta, página y una cita corta. Ese hecho se escribe después de abrir la página citada.
+
+Para un criterio o una parcela, ejecuta `scripts/consultar_json.py` y usa su respuesta. El script abre el JSON padre. La conversación lee la respuesta.
+
+Para maniobras, encajes, humedad y rutas, ejecuta el script y lee el resumen o la salida impresa. Estas trazas quedan en disco y no se abren en la conversación:
+
+- `results/emplazamiento/diagnostico-maniobras-implantaciones-resumen.json` resume el veredicto. La geometría sigue en `diagnostico-maniobras-implantaciones.json` y en `maniobras-preliminares.json`.
+- `results/emplazamiento/encajes-finalistas-resumen.json` y `encaje-magaz-resumen.json` resumen las áreas. Los polígonos siguen en los JSON completos.
+- `data/emplazamiento/humedad-era5-1991-2020-resumen.json` guarda la humedad media. Las series siguen en los `.json.gz`, incluida `clima-era5-1991-2020.json.gz`.
+- `data/emplazamiento/red-logistica.json` y las respuestas OSRM de `fuentes/valcorba-soria/` conservan la matriz y las rutas. Las medias ya calculadas están en `results/emplazamiento/indicadores-emplazamiento.json`, dentro de `meteorologia` y `logistica`. 

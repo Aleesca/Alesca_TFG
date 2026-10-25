@@ -1,3 +1,4 @@
+import json
 import math
 import sys
 from pathlib import Path
@@ -7,6 +8,12 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import calcular_maniobras_preliminares as motor
 import diagnosticar_maniobras_implantaciones as diagnosis
+
+
+def test_resumen_de_maniobras_conserva_el_veredicto_base():
+    full = json.loads(diagnosis.OUTPUT.read_text(encoding="utf-8"))
+    saved = json.loads(diagnosis.SUMMARY.read_text(encoding="utf-8"))
+    assert saved == diagnosis.implantation_verdict(full["alternativas"])
 
 
 def test_route_stages_are_continuous_and_final_semi_tail_targets_dock():

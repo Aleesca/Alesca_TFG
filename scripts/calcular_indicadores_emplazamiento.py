@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 REGISTER = "data/emplazamiento/identificacion-inmuebles.json"
 ROADS = "data/emplazamiento/red-logistica.json"
 WEATHER = "data/emplazamiento/humedad-era5-1991-2020.json.gz"
+HUMIDITY_SUMMARY = "data/emplazamiento/humedad-era5-1991-2020-resumen.json"
 
 
 def road_indicators(data, ids):
@@ -238,6 +239,32 @@ def climate_indicators(data, ids):
     }
 
 
+def humidity_reading(humidity):
+    """Keep mean humidity and the series path.
+
+    Args:
+        humidity: Meteorology block with one row per active site.
+
+    Returns:
+        Means, period, and the gzip that stores each daily series.
+    """
+    return {
+        "variable": humidity["variable"],
+        "periodo": humidity["periodo"],
+        "resolucion_grados": humidity["resolucion_grados"],
+        "limite": humidity["limite"],
+        "parcelas": [
+            {
+                "espacio_id": row["espacio_id"],
+                "nombre": row["punto_solicitado"].get("name"),
+                "humedad_relativa_media_pct": row["humedad_relativa_media_pct"],
+                "archivo_serie_propia": row["archivo_serie_propia"],
+            }
+            for row in humidity["parcelas"]
+        ],
+    }
+
+
 def main():
     """Guarda medidas sin alterar notas, pesos ni declarar aptitud de la planta."""
     register = json.loads((ROOT / REGISTER).read_text(encoding="utf-8"))
@@ -287,6 +314,10 @@ def main():
     }
     (ROOT / "results/emplazamiento/indicadores-emplazamiento.json").write_text(
         json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+    (ROOT / HUMIDITY_SUMMARY).write_text(
+        json.dumps(humidity_reading(humidity), ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
     )
 
 

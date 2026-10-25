@@ -2621,6 +2621,6 @@
     "data/emplazamiento/fuentes/valcorba-soria/rutas-ida-osrm.json": "a184069957c3dd37740ac0a39e115338e827600a802dcd9c8a30c84d53401e62",
     "data/emplazamiento/fuentes/valcorba-soria/rutas-vuelta-osrm.json": "15075ce75a75c5f178481919f8433e08458091fc81225ae98c6ea93c72e0da91",
     "scripts/actualizar_indicadores_reunion.py": "2c69747c48e917652153c83232271b4fe0ebbef2b4323ebfcd662d045f6efbf0",
-    "scripts/calcular_indicadores_emplazamiento.py": "ccb52aa6f107eb44b8da0d317d7b69193265c9b124f24ed648777e29e5b812ea"
+    "scripts/calcular_indicadores_emplazamiento.py": "43417ea54c75f9e06fcfcbadddce12d410be21b155ebd6d303fcc9c06ff0c4a7"
   }
 }
