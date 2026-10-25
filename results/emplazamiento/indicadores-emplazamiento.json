@@ -2614,7 +2614,7 @@
     "limite": "Reanalisis en celda, no microclima de parcela. Calor, helada y lluvia intensa quedan fuera de la valoracion."
   },
   "huellas_sha256": {
-    "data/emplazamiento/identificacion-inmuebles.json": "cbc6c220cbbbffa94b8b030c1c92780158555373d50d274252e61d73029e0947",
+    "data/emplazamiento/identificacion-inmuebles.json": "69e48fbf4453a04bb24c40cf2bc46246bbf51d78c9bd0ad60944b46b5756c6cb",
     "data/emplazamiento/red-logistica.json": "12f708a113a5ae7f97597c10c977e5f550978bdf11ae181835f642460c181bff",
     "data/emplazamiento/humedad-era5-1991-2020.json.gz": "76ddda8e403eedb78fd16920fe4fb79323c3c3b03c8f94788b910b2320e45b26",
     "data/emplazamiento/humedad-valcorba-era5-1991-2020.json.gz": "7511bacdc68995e13dffe8f16db6119f523634a067908e42231dc0bdc57441a0",

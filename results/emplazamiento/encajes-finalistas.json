@@ -10316,7 +10316,7 @@
   "huellas_sha256": {
     "data/emplazamiento/configuraciones-magaz.json": "025845095e081121f0299814d6d3528e1584f8b010472a88c2908ec8756cdc08",
     "data/emplazamiento/encajes-finalistas.json": "70fca036dd4df4ba307dd84de0fcf7f55f3ce03c849eda30b444b25b50ac8aa5",
-    "data/emplazamiento/envolvente-planta-preliminar.json": "52d4c462ec3af2901317de7c656a5c2bf9ae91d6fd16ea23d0eaa86851e0519f",
+    "data/emplazamiento/envolvente-planta-preliminar.json": "bb105a070e8e3746ea46c35337bcd6847c3c0b14b977959778c516adae7d167a",
     "data/emplazamiento/fuentes/platea-li17.pdf": "85a46937754711445ada4ec90b5de24ac6bef7ed965985aaf138641451b596a4",
     "data/emplazamiento/fuentes/urbanismo/platea-normas-modificacion-5-2024.pdf": "08350d2593ebf79f31dc9f1b4b646f84c7744caded2e58029653dc77c08f5985",
     "data/emplazamiento/fuentes/urbanismo/plaza-modificacion-11-2022.pdf": "96ab28ae537271394113cae28dfc110189a58c772c95fa466242742b7eaf48fc",
@@ -10330,8 +10330,8 @@
     "data/emplazamiento/geometria/valcorba-b12.gml": "330f0a2d0d1a9c17aa305a35f1d0df261a57edbf69286ba0546c13cd386415dc",
     "data/emplazamiento/preseleccion.json": "c1bc240f16475b8eeb231c087a3e0f7577e90e64264a70b36871ef5ac1548f04",
     "results/emplazamiento/almacenamiento-preliminar.json": "fb9b9d2284047dd26c9645a7c7b756414e12d4a7a7ede5b032076fee824b0187",
-    "scripts/calcular_encaje_magaz.py": "fb041e6acc7aa5d363ad6d5edbde808c7cc59f6af842142829e3743c2c2737f4",
-    "scripts/calcular_encajes_finalistas.py": "0410a7e04070ec43f9c84c19f54483d634fcbb9f35e6b0c6a17010cf7a912974",
+    "scripts/calcular_encaje_magaz.py": "8d9612d8e92ab4647cc4fc30a0d94a0cecae673543e2c878a97ae8cac98d4311",
+    "scripts/calcular_encajes_finalistas.py": "aa89345719dabeda886400f4e02c7e8c4d64fac705a4ee85a2bbcdb086925366",
     "scripts/calcular_envolvente_planta_preliminar.py": "3cadeadce87365a74fc3d77be5126608a6fc0b17c3b170aa3f7c388b9ef14276"
   }
 }

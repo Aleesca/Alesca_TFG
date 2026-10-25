@@ -1828,9 +1828,9 @@
     "data/emplazamiento/comparacion-criterios.json": "d6c9502077d98b7beaa15ed4b35b3e07977ecf91850bdb341c242e25fff52a07",
     "data/emplazamiento/precios-suelo.json": "cd18824dc49beb8f4ce7cc1648cbcd6a3976682f0d194a309f34a35ab06388cd",
     "data/emplazamiento/precios-industriales-muestra-provincial.json": "37ba3848b97a481f432a8f13733567c7ace70983ba457f8cbb2a9195f64ad25b",
-    "scripts/actualizar_precios_emplazamiento.py": "99d89ce05e9bd657b5c80ed2302bacd3ac1fd5015b39f72a539200075361805b",
+    "scripts/actualizar_precios_emplazamiento.py": "8389949c3483d5b843f3456dd1b3737aee8b56f0c5a9847dfc56d1bd5aac2daa",
     "data/emplazamiento/seleccion.json": "01f25d1f4caf761cf0ee1d657fea1ae4777c9c93631b95c703c0d53f9d96e70f",
-    "results/emplazamiento/encajes-finalistas.json": "cd1e262ba5d8de6c60a28c6b9584fdaa7839805ca72ac7c416ee7e73b02f0776",
+    "results/emplazamiento/encajes-finalistas.json": "f0af09a4f70526950b7802f99e7d29e028f31848ea08ad7c22f542a2c4d549b5",
     "scripts/evaluar_comparacion_emplazamientos.py": "1c8d66c37c28898eb1cf0dd8d45388fbce0d2e90d5427e4ad8f4cea8057185aa"
   }
 }
