@@ -1,6 +1,6 @@
 {
   "consulta": "2026-10-16",
-  "alcance": "Evidencia pública del subconjunto de cuatro identidades previamente contrastadas; las nuevas se documentan en identificacion-inmuebles.json. Red de parque no acredita capacidad para el programa conceptual.",
+  "alcance": "Evidencia publica de las cuatro candidaturas vigentes; uso publicado separado del contraste urbanistico y de capacidad de infraestructuras para el caso.",
   "inmuebles": [
     {
       "id": "ESP-CYL-01",
@@ -74,9 +74,29 @@
         "estado": "no localizada en las fuentes oficiales consultadas"
       },
       "hechos_que_distinguen": [
-        "Tres parcelas contiguas con 17.584 m² catastrales; parámetros generales del parque sujetos a contraste conjunto."
+        "Configuración principal de cinco parcelas contiguas, M2-08 a M2-12, con 27.662 m² catastrales; parámetros generales del parque sujetos a contraste conjunto."
       ],
-      "limite_configuraciones": "La información del parque y la referencia M2-12 no acreditan acometidas ni acceso de las configuraciones M2-09 a M2-12 o M2-08 a M2-12."
+      "limite_configuraciones": "La información del parque y la referencia M2-12 no acreditan acometidas ni acceso de las configuraciones M2-09 a M2-12 o M2-08 a M2-12.",
+      "contraste_uso_industrial": {
+        "consulta": "2026-10-24",
+        "estado": "inconcluso",
+        "calificacion_del_ambito": "Industrial, parcelas grandes (GD), manzana M2 del plano P.1.",
+        "clasificacion_y_urbanizacion": "La memoria del documento municipal identifica el sector del Plan Parcial industrial; no se infiere de ello clase actual ni recepcion de urbanizacion.",
+        "fuentes": [
+          "S-MAG-PLAN-2014",
+          "S-MAG-FICHA"
+        ],
+        "alcance_verificado": "Uso industrial cartografiado para M2, combinado con identificacion comercial de la candidatura en esa manzana.",
+        "pendiente": "Vincular formalmente M2-08 a M2-12 con ordenacion parcelaria aplicable y contrastar regimen conjunto, vigencia consolidada y condiciones de las operaciones.",
+        "criterio_exclusion": "Descartar si el regimen no permite el uso industrial que requiere la planta. No presuponer cambio de uso ni penalizar falta de evidencia como incompatibilidad.",
+        "lectura_tres_estados": {
+          "cumplimiento_documental": "El plano P.1 identifica la manzana M2 como uso industrial de parcelas grandes (GD). La ficha publica parámetros generales de industria: edificabilidad 0,76 m²/m², ocupación 0,80, altura 15 m y dos plantas. La banda de 10 m a viales y 5 m a fondo y laterales es hipótesis de estudio tomada de esa ficha, no un retranqueo comprobado de cada lindero.",
+          "incompatibilidad_probada": [],
+          "condicion_inconclusa": "Régimen conjunto de M2-08 a M2-12: falta vincular las cinco subparcelas con la ordenación parcelaria, la vigencia consolidada y las condiciones de las operaciones. No se ha identificado qué bordes son viario público.",
+          "efecto_si_se_estudia": "La agrupación puede seguir en la comparación académica. El AHP no compensa un régimen que después impida el uso industrial o la agrupación.",
+          "reapertura": "Excluir la agrupación si el régimen no permite el mecanizado o no admite extinguir los linderos interiores. Reabrir el encaje si los retranqueos aplicables no coinciden con la banda de 10 m."
+        }
+      }
     },
     {
       "id": "ESP-ARA-01",
@@ -148,7 +168,27 @@
       },
       "hechos_que_distinguen": [
         "Mayor superficie comercial publicada (35.200,36 m²); los servicios del gestor se anuncian como infraestructuras disponibles en parcela, sin capacidad individual ni acometida verificada."
-      ]
+      ],
+      "contraste_uso_industrial": {
+        "consulta": "2026-10-24",
+        "estado": "inconcluso",
+        "calificacion_del_ambito": "Zona L.I.: actividades logisticas y productivas industriales en normas refundidas de 2024.",
+        "clasificacion_y_urbanizacion": "Ambito del proyecto supramunicipal; sin inferir de la ficha comercial un estado juridico municipal o autonomia registral.",
+        "fuentes": [
+          "S-PLATEA-NORMAS-2024",
+          "S-PLATEA-LI17"
+        ],
+        "alcance_verificado": "Normas de uso de zona L.I. y ficha del lote LI-1.7; no se ha cerrado el cruce con el plano aprobado.",
+        "pendiente": "Cruzar LI-1.7 con plano O.1/reparcelacion vigente, mantener condicion de identidad y adquisicion; encuadrar las operaciones del caso.",
+        "criterio_exclusion": "Descartar si el regimen no permite el uso industrial que requiere la planta. No presuponer cambio de uso ni penalizar falta de evidencia como incompatibilidad.",
+        "lectura_tres_estados": {
+          "cumplimiento_documental": "Las normas refundidas de 2024 permiten actividades productivas industriales como uso principal de la zona L.I. La ficha del lote dibujado publica ocupación 0,70, edificabilidad máxima 35.200,36 m² y retranqueo de 7,5 m a viales y otros linderos.",
+          "incompatibilidad_probada": [],
+          "condicion_inconclusa": "Objeto de adquisición: la ficha, la unidad catastral de 62.380 m² y la división prevista de 35.196 m² no acreditan qué superficie se transmitiría ni una oferta actual. El documento de enero de 2024 no formaliza la división de LI-1.7. Falta cruzar el lote con el plano aprobado.",
+          "efecto_si_se_estudia": "Se mantiene como candidatura conceptual condicionada. No se presume compra de 35.200,36 m² ni obligación de comprar 62.380 m². El AHP no sustituye el objeto de venta.",
+          "reapertura": "Reabrir o retirar el lote si el título transmisible no es el contorno de estudio, o si el planeamiento aplicable no admite el mecanizado en LI-1.7."
+        }
+      }
     },
     {
       "id": "ESP-ARA-03",
@@ -217,92 +257,118 @@
       },
       "hechos_que_distinguen": [
         "Uso logístico/industrial y ocupación máxima del 75 % publicados para la parcela; frente a viario público en los cuatro lados según plano del gestor."
-      ]
+      ],
+      "contraste_uso_industrial": {
+        "consulta": "2026-10-24",
+        "estado": "inconcluso",
+        "calificacion_del_ambito": "La ficha identifica ALI-30 como logistica-industrial; la norma ALI condiciona el industrial a su vinculacion y accesoriedad al logistico.",
+        "clasificacion_y_urbanizacion": "Calificacion y usos establecidos por planos del proyecto supramunicipal; no confundir con uso catastral.",
+        "fuentes": [
+          "S-PLAZA-NORMAS-2022",
+          "S-ALI30-PLANO",
+          "S-ALI30-GESTOR"
+        ],
+        "alcance_verificado": "El apartado 3.2.7 enumera produccion industrial con componente logistico, junto a la condicion particular de ALI; no prueba por si solo prohibicion ni compatibilidad de mecanizado autonomo.",
+        "pendiente": "Vincular la unidad ALI-30 con el plano normativo aplicable y justificar si una planta cuyo uso principal es mecanizado cumple la condicion de ALI. Comprobar modificaciones posteriores.",
+        "criterio_exclusion": "Descartar si el regimen no permite el uso industrial que requiere la planta. No presuponer cambio de uso ni penalizar falta de evidencia como incompatibilidad.",
+        "lectura_tres_estados": {
+          "cumplimiento_documental": "La ficha identifica ALI-30 como logística-industrial. Las normas enumeran producción industrial con componente logístico. El gestor publica ocupación máxima 0,75 y edificabilidad 1,2.",
+          "incompatibilidad_probada": [],
+          "condicion_inconclusa": "El uso industrial en ALI queda condicionado a ser vinculado y accesorio al logístico. Un uso industrial genérico no acredita que una planta cuyo uso principal es el mecanizado cumpla esa condición. Altura y retranqueos no constan en la ficha específica de ALI-30. La revisión de modificaciones posteriores no es exhaustiva.",
+          "efecto_si_se_estudia": "ALI-30 sigue en comparación con esta condición visible. La nota AHP no compensa un uso principal incompatible con la accesoriedad.",
+          "reapertura": "Excluir la parcela si el régimen no admite el mecanizado como uso principal, o si exige una actividad logística a la que esta planta no queda vinculada. Reabrir el encaje cuando se publiquen retranqueos distintos de la banda de estudio de 10 m."
+        }
+      }
     },
     {
-      "id": "ESP-GAL-03",
-      "nombre": "A Reigosa P-08",
+      "id": "ESP-CYL-04",
+      "nombre": "Valcorba, parcela 2.6.B12",
       "uso_publicado": {
-        "valor": "Uso predominante comercial-industrial; las ordenanzas incluyen actividades industriales, transformación, almacenaje y distribución sujetas a autorización y condicionantes ambientales según categoría.",
-        "ambito": "ordenanza del parque y tabla P-8",
-        "fuente": "S-REIGOSA-ORDENANZA"
+        "valor": "Industrial Productivo Grado 2",
+        "ambito": "Parcela B12; finca registral 52.896",
+        "fuentes": [
+          "S-VAL-PLIEGO2024",
+          "S-VAL-PLAN2005"
+        ]
       },
-      "urbanismo": {
-        "edificabilidad_m2_m2": {
-          "valor": 0.85,
-          "fuente": "S-REIGOSA-ORDENANZA",
-          "ambito": "P-8, artículo 60"
-        },
-        "ocupacion_maxima": {
-          "valor": 0.7,
-          "unidad": "fracción",
-          "fuente": "S-REIGOSA-ORDENANZA",
-          "ambito": "P-8, artículo 60"
-        },
-        "altura_maxima_m": {
-          "valor": 11,
-          "condicion": "cornisa; cumbrera hasta 14 m",
-          "fuente": "S-REIGOSA-ORDENANZA",
-          "ambito": "P-8, artículo 60"
-        },
-        "retranqueos": {
-          "valor": {
-            "frontal_m": 10,
-            "lateral_y_fondo_m": 5
-          },
-          "fuente": "S-REIGOSA-ORDENANZA",
-          "ambito": "P-8, artículo 60"
-        }
+      "parametros_urbanisticos": {
+        "ocupacion_maxima": 0.45,
+        "edificabilidad_m2_m2": 0.45,
+        "techo_documental_m2": 17456.81,
+        "retranqueo_alineacion_m": 10,
+        "retranqueo_lateral_testero_m": 5,
+        "altura_cubierta_maxima_m": 10,
+        "parking": "Una plaza por cada 100 m² construidos de uso productivo y fracción; dimensiones mínimas: 2,20 × 4,50 m",
+        "fuentes": [
+          "S-VAL-PLAN2005",
+          "S-VAL-PLIEGO2024"
+        ],
+        "limite": "Quedan pendientes de comprobar el plano de alineaciones y la afección de 25 m a las carreteras N-122/N-234 desde el borde del talud, si resulta aplicable. La franja conceptual de 25 m no acredita su cumplimiento."
       },
-      "infraestructuras": {
+      "acceso_instalaciones": {
+        "nota_0_100": [75, 100],
+        "justificacion": "El Senado de 14-04-2025 acredita electricidad, agua y canalizaciones de telecomunicaciones del parque recibido el 10-09-2021. Los 20 W/m² del plan son dotación de diseño, no potencia contratada. El saneamiento de parcela y la acometida de B12 siguen sin publicación. No se declara suficiencia."
+      },
+      "servicios_publicados": {
         "electricidad": {
-          "valor": "Posibilidad de acometida en baja y media tensión en todas las parcelas",
-          "nivel": "servicio general publicado por Xestur; no capacidad ni conexión firme de P-08",
-          "fuente": "S-REIGOSA-FICHA"
+          "valor": "El Gobierno informa de la disponibilidad de electricidad para el funcionamiento normal del parque",
+          "nivel": "Disponibilidad informada para el parque; sin potencia asignada a B12",
+          "fuentes": [
+            "S-VAL-SERV2025"
+          ]
         },
         "agua": {
-          "valor": "Abastecimiento",
-          "nivel": "servicio general del parque; no caudal/contrato de P-08",
-          "fuente": "S-REIGOSA-FICHA",
-          "condicion_regimen_suministro": {
-            "hecho_fechado": "Comunicado municipal12-06-2025: Pontevedra afirmo que el convenio de abastecimiento a Reigosa habia caducado en2020 y solicito regularizarlo.",
-            "situacion_actual": "No acreditada por el comunicado historico; aclarar regimen actual. No implica corte, inexistencia de red o incumplimiento actual de P-08.",
-            "fuente": {
-              "url": "https://pontevedra.gal/2025/06/12/o-concello-reclama-un-millon-de-euros-a-ponte-caldelas-polo-abastecemento-de-auga-potabel-ao-poligono-da-reigosa/",
-              "localizador": "Comunicado municipal, 12-06-2025: Pontevedra afirma que el convenio de abastecimiento al Campiño da Reigosa caducó en 2020 y solicita regularización; no publica una tarifa 2026 acordada.",
-              "fecha_consulta": "2026-10-16",
-              "ámbito": "Interadministrativo, suministro al polígono de A Reigosa; no es ordenanza tarifaria de P-08."
-            }
-          }
+          "valor": "El Gobierno informa de disponibilidad de agua para el funcionamiento normal del parque",
+          "nivel": "A escala de parque; sin caudal, presión ni calidad asignados a B12",
+          "fuentes": [
+            "S-VAL-SERV2025"
+          ]
         },
         "saneamiento": {
-          "valor": "Saneamiento y pluviales",
-          "nivel": "servicio general del parque; no capacidad/contrato de P-08",
-          "fuente": "S-REIGOSA-FICHA"
+          "valor": null,
+          "estado": "No se ha confirmado una conexión ni la aceptación individual de efluentes",
+          "fuentes": [
+            "S-VAL-SERV2025"
+          ]
         },
         "telecomunicaciones": {
-          "valor": "Telecomunicaciones; posibilidad de fibra óptica",
-          "nivel": "servicio general del parque; no alta individual verificada",
-          "fuente": "S-REIGOSA-FICHA"
-        },
-        "gas": {
-          "valor": "Red de gas natural",
-          "nivel": "servicio general del parque; no acometida individual verificada",
-          "fuente": "S-REIGOSA-FICHA"
+          "valor": "Canalizaciones y armarios; no consta un servicio activo individual",
+          "nivel": "Obra civil publicada; sin capacidad asignada",
+          "fuentes": [
+            "S-VAL-SERV2025"
+          ]
         }
       },
-      "acceso_viario": {
-        "valor": "La ficha y el parcelario de Xestur muestran viario interior del parque; el gestor describe el área como servicio comercial a Pontevedra. No se atribuye acceso directo a una vía externa a P-08.",
-        "nivel": "parque/parcelario",
-        "fuente": "S-REIGOSA-FICHA"
+      "acceso_pesados": {
+        "valor": "Frentes a calle Cantera y Ronda de la Sierra de Santa Ana según el pliego; los accesos al parque y las obras del acceso 1 están condicionados",
+        "fuentes": [
+          "S-VAL-PLIEGO2024"
+        ],
+        "nivel": "Lindero documentado; puertas y trayectorias pendientes de definir"
       },
-      "seguridad_vigilancia": {
-        "valor": null,
-        "estado": "no localizada en fuentes de Xestur consultadas"
+      "contraste_uso_industrial": {
+        "consulta": "2026-10-25",
+        "estado": "inconcluso",
+        "calificacion_del_ambito": "Industrial Productivo Grado 2, categoría II",
+        "clasificacion_y_urbanizacion": "El pliego de 2024 identifica una parcela urbana. La respuesta de 2025 indica que la urbanización se recibió el 10-09-2021. El pliego advierte de obras pendientes en el acceso 1 y de las obligaciones asociadas.",
+        "fuentes": [
+          "S-VAL-PLIEGO2024",
+          "S-VAL-PLAN2005",
+          "S-VAL-MP2023",
+          "S-VAL-SERV2025"
+        ],
+        "alcance_verificado": "El pliego vincula específicamente B12, su referencia catastral y la finca registral; publica el uso industrial productivo principal y las reglas IPG-2.",
+        "pendiente": "Comprobar el plano de alineaciones, las afecciones de carretera, la vigencia normativa consolidada y las operaciones concretas. Confirmar propiedad o venta en pleno dominio, disponibilidad y obligaciones de urbanización.",
+        "criterio_exclusion": "Descartar si el régimen impide el mecanizado como uso industrial principal. La falta de evidencia no demuestra incompatibilidad.",
+        "lectura_tres_estados": {
+          "cumplimiento_documental": "El pliego vincula la parcela B12, su referencia catastral y la finca registral 52.896 con uso Industrial Productivo Grado 2. Las ordenanzas de categoría II fijan ocupación y edificabilidad 0,45, techo documental 17.456,81 m², retranqueo de 10 m a alineación y 5 m a laterales y testero, y altura de cubierta 10 m. El pliego la identifica como parcela urbana. La respuesta de 2025 indica que la urbanización se recibió el 10-09-2021.",
+          "incompatibilidad_probada": [],
+          "condicion_inconclusa": "Compra plena desconocida: el pliego de 2024 licitaba un derecho de superficie a 30 años con opción de compra de 8 años, no una oferta actual de pleno dominio. El canon y la base histórica no son precio de compra. Faltan el plano de alineaciones y comprobar la afección de 25 m a N-122/N-234 sobre B12. La franja conceptual de 25 m no acredita cumplimiento.",
+          "efecto_si_se_estudia": "El uso IPG2 permite estudiar el mecanizado como uso industrial principal, condicionado a la vía de adquisición. Esa condición jurídica no se presenta como resuelta ni se compensa con el AHP.",
+          "reapertura": "Retirar la candidatura si no hay vía de adquisición en propiedad, o si el régimen impide el mecanizado como uso principal. Reabrir el encaje si la alineación o la afección de carretera recortan la nave, los retranqueos de 10 y 5 m o la ampliación dibujada."
+        }
       },
-      "hechos_que_distinguen": [
-        "Ordenanza P-8 con ocupación 70 %, edificabilidad 0,85, altura 11 m a cornisa/14 m a cumbrera y retranqueos 10 m frontal, 5 m laterales/fondo; Xestur publica posibilidad de acometida BT/MT en todas las parcelas y redes generales de agua, saneamiento, pluviales, gas y telecom."
-      ]
+      "condicion_adquisicion": "El derecho de superficie con opción de compra de 2024 no acredita una oferta actual de venta en pleno dominio. Hay que confirmar la vía de adquisición; no se adopta otra modalidad."
     }
   ],
   "fuentes": {
@@ -387,7 +453,9 @@
       "localizador": "Artículos 29–33 sobre uso comercial-industrial y categorías; tabla urbanística art. 60, fila P-8",
       "fecha_publicacion": "2011-11-02",
       "fecha_consulta": "2026-10-16",
-      "limitacion": "Normativa aprobada para el ámbito; las autorizaciones pueden depender de categoría industrial y condicionantes ambientales."
+      "limitacion": "Normativa aprobada para el ámbito; las autorizaciones pueden depender de categoría industrial y condicionantes ambientales.",
+      "copia_local": "data/emplazamiento/fuentes/urbanismo/reigosa-ordenanza-dog-2011.pdf",
+      "contraste_2026_10_24": "DOG 209 de 2-11-2011, arts.25,27 y60, pp.32109--32111 y32130--32131. Zona industrial-comercial; art.60 permite industrial en todas las categorias. Fila P-8 en tabla de frentes. No se ha localizado modificacion posterior; revision no exhaustiva."
     },
     "S-PLATEA-CARACT": {
       "titulo": "Características técnicas de PLATEA",
@@ -396,6 +464,172 @@
       "localizador": "§3 Energía eléctrica: 18 centros de transformación para alimentación del alumbrado público y otras demandas.",
       "fecha_consulta": "2026-10-16",
       "limitacion": "Acredita alumbrado público de viales de la plataforma; no acredita control de accesos, CCTV ni vigilancia presencial."
+    },
+    "S-MAG-PLAN-2014": {
+      "titulo": "Modificacion puntual del P.P. del Poligono Industrial de Magaz",
+      "entidad": "Ayuntamiento de Magaz de Pisuerga",
+      "url": "https://www.magazdepisuerga.es/files/downloads/2014/11/Modificaci%C3%B3n-Puntual-Plan-Parcial.pdf",
+      "localizador": "Memoria informativa p.1; plano P.1 Zonificacion modificada, pagina PDF 14: M2 en uso industrial parcelas grandes GD.",
+      "copia_local": "data/emplazamiento/fuentes/urbanismo/magaz-plan-parcial-modificacion-2014.pdf",
+      "fecha_documento": "2014",
+      "fecha_consulta": "2026-10-24",
+      "limitacion": "Plano municipal a nivel de manzana, sin etiquetas individuales 08--12. La memoria refiere aprobacion del plan de 2007; no equivale a comprobacion exhaustiva del estado normativo consolidado."
+    },
+    "S-PLATEA-NORMAS-2024": {
+      "titulo": "Orden FOM/1516/2024, modificacion numero 5 del Proyecto Supramunicipal PLATEA; texto refundido",
+      "entidad": "Gobierno de Aragon, BOA 13-12-2024",
+      "url": "https://www.boa.aragon.es/cgi-bin/EBOA/BRSCGI?CMD=VEROBJ&MLKOB=1366238300909&type=pdf",
+      "localizador": "Apartado 3.2.4.4, pp.35599--35600: zona L.I., actividades logisticas y productivas industriales.",
+      "copia_local": "data/emplazamiento/fuentes/urbanismo/platea-normas-modificacion-5-2024.pdf",
+      "fecha_documento": "2024",
+      "fecha_consulta": "2026-10-24",
+      "limitacion": "Texto de zona, no relacion inequivoca de la denominacion comercial LI-1.7 con el plano O.1/reparcelacion aprobado. La modificacion 2 de 2014 es antecedente, no sustituye este refundido."
+    },
+    "S-PLAZA-NORMAS-2022": {
+      "titulo": "Orden VMV/212/2022, modificacion numero 11 del Proyecto Supramunicipal PLAZA; normas urbanisticas",
+      "entidad": "Gobierno de Aragon, BOA 08-03-2022",
+      "url": "https://www.boa.aragon.es/cgi-bin/EBOA/BRSCGI?CMD=VEROBJ&MLKOB=1209676344646&type=pdf",
+      "localizador": "Apartado 2.1, pp.7977--7978; apartado 3.2.7, pp.7993--7995: lista general de usos y especializacion ALI.",
+      "copia_local": "data/emplazamiento/fuentes/urbanismo/plaza-modificacion-11-2022.pdf",
+      "fecha_documento": "2022",
+      "fecha_consulta": "2026-10-24",
+      "limitacion": "La lista general contempla transformacion y produccion industrial con componente logistico, y ALI exige vinculado y accesorio al logistico. Falta plano aprobado que vincule ALI-30 y encuadre concreto de la planta. No se ha localizado cambio posterior de ese regimen; revision posterior no exhaustiva."
+    },
+    "S-VAL-PLIEGO2024": {
+      "titulo": "Pliego de adjudicación del derecho de superficie de parcelas de Valcorba, 2024",
+      "entidad": "SEPES",
+      "url": "https://www.sepes.es/documents/36596/75746/PLIEGO%2BVALCORBA%2B2024%2BFIRMADO.pdf/d873d773-f1d4-c745-f187-d135e5bbe6df?t=1748273074514",
+      "copia_local": "data/emplazamiento/fuentes/valcorba-derecho-superficie-pliego-2024.pdf",
+      "localizador": "pp. 1, 4 y 16 de 23: finca 52.896, referencia catastral, superficie, uso y condiciones de B12",
+      "fecha_consulta": "2026-10-25",
+      "limitacion": "Licitación histórica de un derecho de superficie; no es una compraventa actual en pleno dominio."
+    },
+    "S-VAL-PLAN2005": {
+      "titulo": "Plan Parcial SUD-14 de Valcorba: ordenanzas",
+      "entidad": "Boletín Oficial de la Provincia de Soria, 18-02-2005",
+      "url": "https://bop.dipsoria.es/index.php/mod.documentos/mem.descargar/fichero.migr_18febrero20050%232E%23pdf",
+      "copia_local": "data/emplazamiento/fuentes/valcorba-plan-parcial-ordenanzas-2005-bop-soria.pdf",
+      "localizador": "Cap. 6.1, pp. 33-35: uso industrial productivo, categoría II",
+      "fecha_consulta": "2026-10-25",
+      "limitacion": "Hay que comprobar las alineaciones y las afecciones de carretera. No se ha verificado exhaustivamente la vigencia normativa consolidada."
+    },
+    "S-VAL-MP2023": {
+      "titulo": "Modificación puntual n.º 1 del Plan Parcial SUR-D 14: acceso 1",
+      "entidad": "AyuntamientoSoria",
+      "url": "https://www.soria.es/modificacion-pgou/modificacion-puntual-no-1-del-plan-parcial-del-sector-sur-d-14-area-de-valcorba/",
+      "copia_local": "data/emplazamiento/fuentes/valcorba-modificacion-plan-parcial-2023.zip",
+      "localizador": "Memoria y planos PO-1 a PO-5; aprobación definitiva el 14-04-2023",
+      "fecha_consulta": "2026-10-25",
+      "limitacion": "Modifica el acceso 1; no sustituye el plano base de alineaciones aplicable a B12."
+    },
+    "S-VAL-SERV2025": {
+      "titulo": "Respuesta del Gobierno a los expedientes 684/031067 y 684/031068",
+      "entidad": "Senado / Gobierno de España",
+      "url": "https://www.senado.es/web/expedientdocblobservlet?id=227097&legis=15",
+      "copia_local": "data/emplazamiento/fuentes/valcorba-soria/respuesta-senado-servicios-valcorba-2025.pdf",
+      "localizador": "Respuesta de 14-04-2025: recepción de la urbanización y redes del parque",
+      "fecha_consulta": "2026-10-25",
+      "limitacion": "Informa de redes del parque; no acredita acometidas ni capacidad asignada a B12."
     }
-  }
+  },
+  "antecedentes_retirados": [
+    {
+      "id": "ESP-GAL-03",
+      "nombre": "A Reigosa P-08",
+      "uso_publicado": {
+        "valor": "Uso predominante comercial-industrial; las ordenanzas incluyen actividades industriales, transformación, almacenaje y distribución sujetas a autorización y condicionantes ambientales según categoría.",
+        "ambito": "ordenanza del parque y tabla P-8",
+        "fuente": "S-REIGOSA-ORDENANZA"
+      },
+      "urbanismo": {
+        "edificabilidad_m2_m2": {
+          "valor": 0.85,
+          "fuente": "S-REIGOSA-ORDENANZA",
+          "ambito": "P-8, artículo 60"
+        },
+        "ocupacion_maxima": {
+          "valor": 0.7,
+          "unidad": "fracción",
+          "fuente": "S-REIGOSA-ORDENANZA",
+          "ambito": "P-8, artículo 60"
+        },
+        "altura_maxima_m": {
+          "valor": 11,
+          "condicion": "cornisa; cumbrera hasta 14 m",
+          "fuente": "S-REIGOSA-ORDENANZA",
+          "ambito": "P-8, artículo 60"
+        },
+        "retranqueos": {
+          "valor": {
+            "frontal_m": 10,
+            "lateral_y_fondo_m": 5
+          },
+          "fuente": "S-REIGOSA-ORDENANZA",
+          "ambito": "P-8, artículo 60"
+        }
+      },
+      "infraestructuras": {
+        "electricidad": {
+          "valor": "Posibilidad de acometida en baja y media tensión en todas las parcelas",
+          "nivel": "servicio general publicado por Xestur; no capacidad ni conexión firme de P-08",
+          "fuente": "S-REIGOSA-FICHA"
+        },
+        "agua": {
+          "valor": "Abastecimiento",
+          "nivel": "servicio general del parque; no caudal/contrato de P-08",
+          "fuente": "S-REIGOSA-FICHA",
+          "condicion_regimen_suministro": {
+            "hecho_fechado": "Comunicado municipal12-06-2025: Pontevedra afirmo que el convenio de abastecimiento a Reigosa habia caducado en2020 y solicito regularizarlo.",
+            "situacion_actual": "No acreditada por el comunicado historico; aclarar regimen actual. No implica corte, inexistencia de red o incumplimiento actual de P-08.",
+            "fuente": {
+              "url": "https://pontevedra.gal/2025/06/12/o-concello-reclama-un-millon-de-euros-a-ponte-caldelas-polo-abastecemento-de-auga-potabel-ao-poligono-da-reigosa/",
+              "localizador": "Comunicado municipal, 12-06-2025: Pontevedra afirma que el convenio de abastecimiento al Campiño da Reigosa caducó en 2020 y solicita regularización; no publica una tarifa 2026 acordada.",
+              "fecha_consulta": "2026-10-16",
+              "ámbito": "Interadministrativo, suministro al polígono de A Reigosa; no es ordenanza tarifaria de P-08."
+            }
+          }
+        },
+        "saneamiento": {
+          "valor": "Saneamiento y pluviales",
+          "nivel": "servicio general del parque; no capacidad/contrato de P-08",
+          "fuente": "S-REIGOSA-FICHA"
+        },
+        "telecomunicaciones": {
+          "valor": "Telecomunicaciones; posibilidad de fibra óptica",
+          "nivel": "servicio general del parque; no alta individual verificada",
+          "fuente": "S-REIGOSA-FICHA"
+        },
+        "gas": {
+          "valor": "Red de gas natural",
+          "nivel": "servicio general del parque; no acometida individual verificada",
+          "fuente": "S-REIGOSA-FICHA"
+        }
+      },
+      "acceso_viario": {
+        "valor": "La ficha y el parcelario de Xestur muestran viario interior del parque; el gestor describe el área como servicio comercial a Pontevedra. No se atribuye acceso directo a una vía externa a P-08.",
+        "nivel": "parque/parcelario",
+        "fuente": "S-REIGOSA-FICHA"
+      },
+      "seguridad_vigilancia": {
+        "valor": null,
+        "estado": "no localizada en fuentes de Xestur consultadas"
+      },
+      "hechos_que_distinguen": [
+        "Ordenanza P-8 con ocupación 70 %, edificabilidad 0,85, altura 11 m a cornisa/14 m a cumbrera y retranqueos 10 m frontal, 5 m laterales/fondo; Xestur publica posibilidad de acometida BT/MT en todas las parcelas y redes generales de agua, saneamiento, pluviales, gas y telecom."
+      ],
+      "contraste_uso_industrial": {
+        "consulta": "2026-10-24",
+        "estado": "inconcluso",
+        "calificacion_del_ambito": "Zona industrial-comercial; art.60 admite uso industrial en todas las categorias y recoge P-8 en tabla de frentes.",
+        "clasificacion_y_urbanizacion": "Arts.25 y27 prevén suelo urbano consolidado tras urbanizacion; el texto normativo no acredita por si solo recepcion o estado actual de cada parcela.",
+        "fuentes": [
+          "S-REIGOSA-ORDENANZA",
+          "S-REIGOSA-FICHA"
+        ],
+        "alcance_verificado": "Regimen industrial de la zona y referencia P-8 en la ordenanza publicada en DOG; no se ha cerrado el cruce con el plano aprobado.",
+        "pendiente": "Relacionar P-08 del parcelario con zonificacion aprobada, revisar modificaciones posteriores y condiciones especificas de las operaciones.",
+        "criterio_exclusion": "Descartar si el regimen no permite el uso industrial que requiere la planta. No presuponer cambio de uso ni penalizar falta de evidencia como incompatibilidad."
+      }
+    }
+  ]
 }

@@ -1,0 +1,138 @@
+{
+  "fecha_consulta": "2026-10-24",
+  "objeto": "Facilidad gubernamental para la implantacion industrial: cobertura publicada de servicios publicos regionales de apoyo al proyecto ordinario.",
+  "regla": "25 puntos por dimension acreditada, 0 por ausencia probada y [0,25] por desconocida. Un mismo servicio puede cumplir funciones distintas con evidencia explicita; cada funcion puntua una vez.",
+  "limite": "Proxy de cobertura de apoyo administrativo, no plazo de licencia, calidad efectiva del servicio ni probabilidad de autorizacion. No se cuenta empleo, cooperacion o proveedores; informar sobre ayudas no supone convocatoria abierta, elegibilidad o concesion. Los regimenes estrategicos o apoyos adicionales condicionados no se atribuyen al caso.",
+  "territorios": [
+    {
+      "territorio": "Castilla y Leon",
+      "espacios": [
+        "ESP-CYL-01",
+        "ESP-CYL-04"
+      ],
+      "dimensiones": [
+        {
+          "dimension": "Interlocucion publica para proyectos de inversion",
+          "estado": "confirmado",
+          "fuentes": [
+            "https://www.investincastillayleon.com/investors-support/",
+            "https://www.investincastillayleon.com/your-project/"
+          ],
+          "localizador": "Contacto de inversiones; before the investment"
+        },
+        {
+          "dimension": "Acompanamiento individual del proyecto de implantacion",
+          "estado": "confirmado",
+          "fuentes": [
+            "https://www.investincastillayleon.com/investors-support/",
+            "https://www.investincastillayleon.com/your-project/"
+          ],
+          "localizador": "Before: busqueda de localizacion y requisitos"
+        },
+        {
+          "dimension": "Intermediacion o coordinacion entre administraciones para tramites de implantacion ordinarios",
+          "estado": "confirmado",
+          "fuentes": [
+            "https://www.investincastillayleon.com/investors-support/",
+            "https://www.investincastillayleon.com/your-project/"
+          ],
+          "localizador": "Before: intermediating with private and public institutions; during: procedures and permissions"
+        },
+        {
+          "dimension": "Orientacion sobre instrumentos publicos de inversion",
+          "estado": "confirmado",
+          "fuentes": [
+            "https://www.investincastillayleon.com/investors-support/",
+            "https://www.investincastillayleon.com/your-project/"
+          ],
+          "localizador": "Before y during: localizacion y seguimiento de ayudas"
+        }
+      ]
+    },
+    {
+      "territorio": "Aragon",
+      "espacios": [
+        "ESP-ARA-01",
+        "ESP-ARA-03"
+      ],
+      "dimensiones": [
+        {
+          "dimension": "Interlocucion publica para proyectos de inversion",
+          "estado": "confirmado",
+          "fuentes": [
+            "https://www.iaf.es/transparencia/322"
+          ],
+          "localizador": "II. Identificacion; V.1 espacio de atencion a inversiones"
+        },
+        {
+          "dimension": "Acompanamiento individual del proyecto de implantacion",
+          "estado": "confirmado",
+          "fuentes": [
+            "https://www.iaf.es/transparencia/322"
+          ],
+          "localizador": "V.1 atencion personalizada para proyectos y tramites"
+        },
+        {
+          "dimension": "Intermediacion o coordinacion entre administraciones para tramites de implantacion ordinarios",
+          "estado": "desconocido",
+          "fuentes": [
+            "https://www.iaf.es/transparencia/322"
+          ],
+          "localizador": "La carta ofrece orientacion en tramites; no acredita coordinacion administrativa ordinaria. No extender canalizacion de proyectos estrategicos a todos los casos."
+        },
+        {
+          "dimension": "Orientacion sobre instrumentos publicos de inversion",
+          "estado": "confirmado",
+          "fuentes": [
+            "https://www.iaf.es/transparencia/322"
+          ],
+          "localizador": "IV.2 financiacion; V.1.2 recursos publicos y V.2 programas"
+        }
+      ]
+    },
+    {
+      "territorio": "Galicia",
+      "espacios": [
+        "ESP-GAL-03"
+      ],
+      "dimensiones": [
+        {
+          "dimension": "Interlocucion publica para proyectos de inversion",
+          "estado": "confirmado",
+          "fuentes": [
+            "https://oficinaeconomicagalicia.xunta.gal/es/la-oficina/",
+            "https://oficinaeconomicagalicia.xunta.gal/es/asesoramiento/industria/"
+          ],
+          "localizador": "La Oficina: punto centralizado y personal tecnico"
+        },
+        {
+          "dimension": "Acompanamiento individual del proyecto de implantacion",
+          "estado": "confirmado",
+          "fuentes": [
+            "https://oficinaeconomicagalicia.xunta.gal/es/la-oficina/",
+            "https://oficinaeconomicagalicia.xunta.gal/es/asesoramiento/industria/"
+          ],
+          "localizador": "Industria, implantacion: suelo y conexiones"
+        },
+        {
+          "dimension": "Intermediacion o coordinacion entre administraciones para tramites de implantacion ordinarios",
+          "estado": "confirmado",
+          "fuentes": [
+            "https://oficinaeconomicagalicia.xunta.gal/es/la-oficina/",
+            "https://oficinaeconomicagalicia.xunta.gal/es/asesoramiento/industria/"
+          ],
+          "localizador": "La Oficina: coordinacion de consellerias; Industria: orientacion en tramites"
+        },
+        {
+          "dimension": "Orientacion sobre instrumentos publicos de inversion",
+          "estado": "confirmado",
+          "fuentes": [
+            "https://oficinaeconomicagalicia.xunta.gal/es/la-oficina/",
+            "https://oficinaeconomicagalicia.xunta.gal/es/asesoramiento/industria/"
+          ],
+          "localizador": "Industria: vias de financiacion; apoyos al proyecto"
+        }
+      ]
+    }
+  ]
+}

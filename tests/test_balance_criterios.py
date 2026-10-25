@@ -136,7 +136,8 @@ def test_notas_actuales_separan_base_logistica_precio_y_aptitud():
         assert notes["Integración Logística"] == [reference, reference]
         assert notes["Restricciones medioambientales"] == [0, 100]
         if parcel["espacio_id"].startswith("ESP-ARA"):
-            assert notes["Precio Suelo"] == [0, 100]
+            expected = 100 if parcel["espacio_id"] == "ESP-ARA-01" else 50
+            assert notes["Precio Suelo"] == [expected, expected]
 
 
 def test_media_de_parque_no_produce_oferta_de_adquisicion():
@@ -214,7 +215,9 @@ def test_reabrir_decision_retira_la_eleccion_anterior():
 def test_inventario_programa_economia_y_cribado_comparten_candidaturas():
     def read(name):
         """Lee un registro del caso para contrastar sus identidades."""
-        return json.loads((ROOT / f"data/emplazamiento/{name}.json").read_text(encoding="utf-8"))
+        return json.loads(
+            (ROOT / f"data/emplazamiento/{name}.json").read_text(encoding="utf-8")
+        )
 
     inventory = read("identificacion-inmuebles")
     ids = {

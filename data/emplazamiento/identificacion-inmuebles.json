@@ -1,6 +1,6 @@
 {
   "fase": "Selección reabierta con encajes exploratorios",
-  "estado": "Siete emplazamientos internos; cuatro candidaturas conceptuales, con autonomía/adquisición de LI-1.7 pendiente y dos configuraciones de Magaz.",
+  "estado": "Hay cuatro candidaturas conceptuales activas. A Reigosa se retiró por decisión autoral. Valcorba queda condicionada a una adquisición en propiedad que no está acreditada.",
   "consulta": "2026-10-21",
   "sistema_coordenadas": "EPSG:4326",
   "coordenadas": "Centroides de parcelas devueltos por Consulta_CPMRC del Catastro; no son vértices ni accesos.",
@@ -101,49 +101,58 @@
       "estado_disponibilidad": "Incluida en catálogo APL consultado el 2026-10-21, sin reserva contractual."
     },
     {
-      "id": "ESP-GAL-03",
-      "sustituye": "ESP-GAL-02",
-      "motivo_sustitucion": "La nave de Valladares VN21-003 / LO51905 no permite identificar el inmueble exacto. La parcela P-08 de A Reigosa tiene plano oficial, oferta identificada y correspondencia catastral contrastada. No se heredan areas de nave, rentas, servicios ni admisibilidad.",
-      "inmueble": "A Reigosa, P-08",
-      "municipio": "Ponte Caldelas",
-      "provincia": "Pontevedra",
-      "region": "Galicia",
-      "tipo_activo": "parcela",
-      "modalidad": "compra",
-      "direccion": "LG PL. INDUSTRIAL REIGOSA 8",
-      "referencia_catastral": "4747153NG3944N",
-      "referencia_inmueble": "4747153NG3944N0001SR",
-      "superficie_catastral_m2": 21470,
-      "latitud": 42.4011400103365,
-      "longitud": -8.58220990229397,
-      "fuente_catastro": "https://www1.sedecatastro.gob.es/Cartografia/mapa.aspx?refcat=4747153NG3944N",
-      "fuente_lote": "https://www.xesturgalicia.com/tmpl/poligono/308/Parcelario.pdf",
-      "fuente_localizacion": "https://www.xesturgalicia.com/tmpl/poligono/308/reigosamaps.jpg",
-      "fuente_oferta": "https://www.xesturgalicia.com/index.php?id=308&opcion=solodisp&seccion=imprimir",
-      "fuente_ficha": "https://www.xesturgalicia.com/index.php?id=308&opcion=fichape&seccion=solo_empresarial",
-      "fuente_ordenanza": "https://www.xesturgalicia.com/tmpl/poligono/308/Ordenanza.pdf",
-      "estado_identidad": "Correspondencia contrastada: parcela al sur del vial principal, al este de P-07 y al oeste de la franja del arroyo. La ficha catastral identifica Reigosa 8 y su croquis concuerda con el plano del gestor.",
-      "estado_disponibilidad": "Ofertada en catálogo Xestur consultado el 2026-10-21; listado imprimible actualizado 2026-10-19, sin reserva contractual.",
-      "precio_publicado_sin_bonificacion_eur": 2045276.88,
-      "condicion_precio": "Importe del panel de Xestur para P-08, sobre superficie comercial. No se descuenta bonificacion ni se recalcula el precio usando la superficie catastral. El anexo de oferta contiene una diferencia de tres centimos; falta verificar importe exigible y fiscalidad antes de E-01.",
-      "parametros_ordenanza": {
-        "edificabilidad_m2_m2": 0.85,
-        "ocupacion_maxima": 0.7,
-        "retranqueo_frontal_m": 10,
-        "retranqueo_lateral_y_fondo_m": 5,
-        "altura_cornisa_m": 11,
-        "altura_cumbrera_m": 14,
-        "condicion": "Ordenanza publicada, art. 60 y tabla P-8. Parametros para cribado; falta cadena de vigencia y aplicacion particular. No prueban superficie util ni encaje."
-      },
-      "captura_catastro": "data/emplazamiento/capturas/reigosa-p08-catastro.jpg",
-      "captura_earth": "data/emplazamiento/capturas/reigosa-p08-earth.jpg",
-      "fuente_earth": "https://earth.google.com/web/search/42.4011400103365,-8.58220990229397/@42.40114,-8.5822099,323.59155256a,604.6756766d,35y,0h,0t,0r/",
-      "fechas_imagen_earth": [
-        "2011-08-01",
-        "2024-09-15"
+      "id": "ESP-CYL-04",
+      "inmueble": "Valcorba, 2.6.B12",
+      "municipio": "Soria",
+      "provincia": "Soria",
+      "region": "Castilla y León",
+      "tipo_activo": "parcela_individual",
+      "modalidad": "compra_en_estudio_no_ofertada_en_pleno_dominio",
+      "direccion": "CL CANTERA 14",
+      "referencia_catastral": "8829101WM4282N",
+      "referencia_inmueble": "8829101WM4282N0001IX",
+      "superficie_catastral_m2": 38719,
+      "superficie_documental_registral_m2": 38792.92,
+      "latitud": 41.7566273743405,
+      "longitud": -2.41527367254887,
+      "fuente_catastro": "https://ovc.catastro.meh.es/INSPIRE/wfsCP.aspx?service=WFS&version=2.0.0&request=GetFeature&storedquery_id=GetParcel&REFCAT=8829101WM4282N0001IX&SRSNAME=EPSG::25830",
+      "fuente_coordenadas": "https://ovc.catastro.meh.es/ovcservweb/OVCSWLocalizacionRC/OVCCoordenadas.asmx/Consulta_CPMRC?Provincia=Soria&Municipio=Soria&SRS=EPSG:4326&RC=8829101WM4282N",
+      "fuentes_locales": [
+        "data/emplazamiento/geometria/valcorba-b12.gml",
+        "data/emplazamiento/fuentes/valcorba-derecho-superficie-pliego-2024.pdf",
+        "data/emplazamiento/fuentes/valcorba-plan-parcial-ordenanzas-2005-bop-soria.pdf",
+        "data/emplazamiento/fuentes/valcorba-modificacion-plan-parcial-2023.zip",
+        "data/emplazamiento/fuentes/valcorba-venta-directa-catalogo.pdf"
       ],
-      "condicion_fechas_earth": "Intervalo de fechas mostrado por Google Earth para el mosaico de esta vista, no una fecha unica de toda la parcela.",
-      "limite": "Sin encaje completo, condiciones individuales de acometida o compatibilidad documental de la actividad. Se adopta la superficie catastral para el cribado espacial."
+      "consulta": "2026-10-25",
+      "identidad_registral_publicada": "Finca 52.896, Registro de la Propiedad de Soria 1, tomo 2.446, libro 821, folio 112, inscripción 3; parcela resultante 64, manzana 2.6, UA-1 Sur, SUD-14. Pliego de 2024, p. 1. No es una consulta registral actual.",
+      "contraste_cabida": {
+        "diferencia_documental_menos_catastral_m2": 73.92,
+        "diferencia_pct_sobre_documental": 0.19055023442421967,
+        "superficie_geometrica_gml_m2": 38718.754600016924,
+        "perimetro_gml_m": 823.692,
+        "suma_linderos_publicados_m": 823.21,
+        "lectura": "Se conservan las cabidas y el perímetro publicados por cada fuente. La referencia, la dirección y la forma concuerdan; no se equiparan las superficies catastral y registral."
+      },
+      "estado_identidad": "Parcela individual vinculada por referencia catastral y dirección a la finca registral descrita en el pliego; el GML concuerda. No certifica el estado registral actual.",
+      "estado_disponibilidad": "Desconocida. La licitación de 2024 del derecho de superficie concluyó. CASA47 excluye B12 de la adjudicación directa por estar sujeta a una licitación separada. No se presupone adjudicación ni venta actual en pleno dominio.",
+      "condicion_adquisicion": "El pliego de 2024 prevé un derecho de superficie de 30 años y una opción de compra de 8 años, sujeta al cumplimiento de obligaciones. No es una oferta actual de compra en pleno dominio. Hay que confirmar titularidad, disposición, disponibilidad y vía de adquisición en propiedad; cualquier modalidad distinta requiere decisión del autor.",
+      "parametros_ordenanza": {
+        "ordenanza": "Industrial Productivo Grado 2, categoría II, Plan Parcial SUD-14",
+        "ocupacion_maxima": 0.45,
+        "edificabilidad_m2_m2": 0.45,
+        "techo_documental_m2": 17456.81,
+        "retranqueo_alineacion_m": 10,
+        "retranqueo_laterales_testero_m": 5,
+        "afeccion_carreteras_m": 25,
+        "altura_cubierta_maxima_m": 10,
+        "aparcamiento": "Una plaza por100m2 y fraccion de uso productivo; minima2.20x4.50m. Se dibujan plazas2.5x5 y calles de6m como hipotesis.",
+        "condicion": "Aplicar plano de alineaciones y afeccionN122/N234 si procede; no ubicar talud ni confirmar vigencia completa solo con Catastro. MP2023 modifica acceso1."
+      },
+      "sustituye": "ESP-GAL-03",
+      "motivo_sustitucion": "Estudio de mas margen tras cubrir programa inicial revisado, con identidad individual y GML propio; mejora geometrica pendiente de encaje calculado.",
+      "limite": "Sin oferta actual de propiedad ni capacidades individuales de redes; no transfiere rutas, clima, tarifas o notas de A Reigosa.",
+      "fuente_disponibilidad": "https://www.casa47.es/documents/36596/540855/parqueempresarialvalcorbasoria_sellado.pdf/f2e4b765-7cb4-1ad2-ddfa-41affe008a3c?t=1758268166962"
     }
   ],
   "candidatos_en_contraste": [
@@ -226,5 +235,55 @@
       ]
     }
   ],
-  "preseleccion": "data/emplazamiento/preseleccion.json"
+  "preseleccion": "data/emplazamiento/preseleccion.json",
+  "antecedentes_retirados": [
+    {
+      "id": "ESP-GAL-03",
+      "sustituye": "ESP-GAL-02",
+      "motivo_sustitucion": "La nave de Valladares VN21-003 / LO51905 no permite identificar el inmueble exacto. La parcela P-08 de A Reigosa tiene plano oficial, oferta identificada y correspondencia catastral contrastada. No se heredan areas de nave, rentas, servicios ni admisibilidad.",
+      "inmueble": "A Reigosa, P-08",
+      "municipio": "Ponte Caldelas",
+      "provincia": "Pontevedra",
+      "region": "Galicia",
+      "tipo_activo": "parcela",
+      "modalidad": "compra",
+      "direccion": "LG PL. INDUSTRIAL REIGOSA 8",
+      "referencia_catastral": "4747153NG3944N",
+      "referencia_inmueble": "4747153NG3944N0001SR",
+      "superficie_catastral_m2": 21470,
+      "latitud": 42.4011400103365,
+      "longitud": -8.58220990229397,
+      "fuente_catastro": "https://www1.sedecatastro.gob.es/Cartografia/mapa.aspx?refcat=4747153NG3944N",
+      "fuente_lote": "https://www.xesturgalicia.com/tmpl/poligono/308/Parcelario.pdf",
+      "fuente_localizacion": "https://www.xesturgalicia.com/tmpl/poligono/308/reigosamaps.jpg",
+      "fuente_oferta": "https://www.xesturgalicia.com/index.php?id=308&opcion=solodisp&seccion=imprimir",
+      "fuente_ficha": "https://www.xesturgalicia.com/index.php?id=308&opcion=fichape&seccion=solo_empresarial",
+      "fuente_ordenanza": "https://www.xesturgalicia.com/tmpl/poligono/308/Ordenanza.pdf",
+      "estado_identidad": "Correspondencia contrastada: parcela al sur del vial principal, al este de P-07 y al oeste de la franja del arroyo. La ficha catastral identifica Reigosa 8 y su croquis concuerda con el plano del gestor.",
+      "estado_disponibilidad": "Ofertada en catálogo Xestur consultado el 2026-10-21; listado imprimible actualizado 2026-10-19, sin reserva contractual.",
+      "precio_publicado_sin_bonificacion_eur": 2045276.88,
+      "condicion_precio": "Importe del panel de Xestur para P-08, sobre superficie comercial. No se descuenta bonificacion ni se recalcula el precio usando la superficie catastral. El anexo de oferta contiene una diferencia de tres centimos; falta verificar importe exigible y fiscalidad antes de E-01.",
+      "parametros_ordenanza": {
+        "edificabilidad_m2_m2": 0.85,
+        "ocupacion_maxima": 0.7,
+        "retranqueo_frontal_m": 10,
+        "retranqueo_lateral_y_fondo_m": 5,
+        "altura_cornisa_m": 11,
+        "altura_cumbrera_m": 14,
+        "condicion": "Ordenanza publicada, art. 60 y tabla P-8. Parametros para cribado; falta cadena de vigencia y aplicacion particular. No prueban superficie util ni encaje."
+      },
+      "captura_catastro": "data/emplazamiento/capturas/reigosa-p08-catastro.jpg",
+      "captura_earth": "data/emplazamiento/capturas/reigosa-p08-earth.jpg",
+      "fuente_earth": "https://earth.google.com/web/search/42.4011400103365,-8.58220990229397/@42.40114,-8.5822099,323.59155256a,604.6756766d,35y,0h,0t,0r/",
+      "fechas_imagen_earth": [
+        "2011-08-01",
+        "2024-09-15"
+      ],
+      "condicion_fechas_earth": "Intervalo de fechas mostrado por Google Earth para el mosaico de esta vista, no una fecha unica de toda la parcela.",
+      "limite": "Sin encaje completo, condiciones individuales de acometida o compatibilidad documental de la actividad. Se adopta la superficie catastral para el cribado espacial.",
+      "estado_candidatura": "retirada_por_decision_autoral_no_incompatibilidad",
+      "motivo_retirada": "Se prioriza mayor margen de ampliacion; no es una incompatibilidad demostrada.",
+      "uso_antecedente": "Identidad y esquema espacial anterior para explicar la sustitucion; fuera de comparacion activa."
+    }
+  ]
 }

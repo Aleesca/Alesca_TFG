@@ -269,6 +269,36 @@
           "localizador": "Indica convenio vigente 01-01-2026 a 31-12-2029, BOP de 08-07-2026."
         }
       ]
+    },
+    {
+      "provincia": "Soria",
+      "convenio": "Industrias siderometalúrgicas de Soria, 2026–2028",
+      "vigencia_referida": "2026-2028",
+      "categoria_equivalente": {
+          "candidatas_no_asignadas": [
+            "Personal operario: oficial de primera"
+        ],
+          "condicion": "Referencia nominal de comparación; no constituye una asignación legal de categoría para operarios CNC."
+      },
+      "salario_bruto_anual_eur": {
+        "valores_publicados_por_categoria": [
+          {
+            "categoria": "Oficial de primera",
+            "importe": 21555.71,
+            "salario_base_anual_eur": 17975.84,
+            "plus_asistencia_eur": 1298.58,
+            "plus_actividad_eur": 2281.29,
+            "unidad": "EUR/año bruto según convenio de 2026"
+          }
+        ]
+      },
+      "fuentes": [
+        {
+          "url": "https://bop.dipsoria.es/index.php/mod.documentos/mem.descargar/fichero.documentos_1619_72402dfd%232E%23pdf",
+          "copia_local": "data/emplazamiento/fuentes/valcorba-soria/convenio-metal-soria-tablas-2026.pdf",
+          "localizador": "BOP de Soria n.º 99, 26-08-2026, tabla salarial de 2026, p. 42, fila «Oficial de primera»"
+        }
+      ]
     }
   ]
 }

@@ -1,8 +1,9 @@
 {
   "fase": "definicion_del_emplazamiento",
-  "estado": "escenarios_conceptuales_sin_minimo_industrial_acreditado",
-  "fecha_consulta": "2026-10-21",
-  "alcance": "Programa común preliminar para 300.000 piezas/año de culata y cigüeñal. Suma de reservas conceptuales por función, independiente de la superficie de las candidaturas; no acredita dotación ni superficie industrial mínima.",
+  "escenario_produccion": "V300000",
+  "estado": "subtotal_conocido_con_operacion_recepcion_expedicion_sin_cuantificar",
+  "fecha_consulta": "2026-10-25",
+  "alcance": "Programa común preliminarV300000. Producto final y stock de preformas/vacíos calculados; reservas productivas y auxiliares conceptuales. El subtotal excluye operación de recepción/expedición, aúnND, y no acredita superficie total industrial ni admisibilidad.",
   "programa_comun": {
     "volumen_bueno_anual_por_familia": 300000,
     "familias": [
@@ -18,7 +19,8 @@
     ],
     "alcance_vehiculos": "Escenarios conceptuales autorizados por el autor el 2026-10-21; no exigen proyecto constructivo. El acceso, atraque, circulación y eventual desacople deben representarse con detalle preliminar comparable.",
     "minimo_total_acreditado_m2": null,
-    "limite": "Las reservas por función no son mínimos reglamentarios ni dotaciones validadas."
+    "limite": "Las reservas por función no son mínimos reglamentarios ni dotaciones validadas.",
+    "programa_interior_completo": false
   },
   "fundamento_metodologico": [
     {
@@ -85,8 +87,8 @@
   "resumen_bloques_A": {
     "num_bloques": 8,
     "intervalo_A_m2": [
-      2640.0,
-      4290.0
+      4075.72,
+      6003.78
     ],
     "desglose_bloques": [
       {
@@ -124,16 +126,16 @@
       },
       {
         "id": "SUP-01-07",
-        "nombre": "Muelles, playas de recepción y expedición, preformas de entrada y gestión de bastidores retornables vacíos",
+        "nombre": "Stock de preformas y retornables vacíos, segregados por posición y con pasillos compartidos",
         "bloques_proceso": [
           "SUP-01",
           "SUP-07"
         ],
-        "base_estimacion": "Reserva conceptual de recepción/expedición, preformas y retornables; dos jornadas de preformas no son un stock confirmado.",
-        "superficie_minima_m2": 650.0,
-        "superficie_estandar_m2": 950.0,
-        "estado": "hipotesis_conceptual_no_acreditada",
-        "dato_necesario_para_derivar_superficie": "Cobertura de preformas, unidades de carga y ciclo de retornables, segregados del producto terminado."
+        "base_estimacion": "Disposición calculada para2jornadas,12preformas/bastidor ydosniveles; unidad completa de hasta1t y1,50m como hipótesis de suministro ratificada. Operación de recepción/expedición separada ysin cuantificar.",
+        "superficie_minima_m2": 2085.72,
+        "superficie_estandar_m2": 2085.72,
+        "estado": "stock_cuantificado_condicionalmente_operacion_aparte_ND",
+        "dato_necesario_para_derivar_superficie": "El stock tiene disposición54,6×38,2m. Verificar preforma/embalaje, estructura/cargas/altura/manutención y definir las operaciones que faltan sin duplicar posiciones."
       },
       {
         "id": "SUP-02",
@@ -143,9 +145,9 @@
         ],
         "base_estimacion": "Reserva conceptual de WIP, cuarentena y circulación compartida.",
         "superficie_minima_m2": 220.0,
-        "superficie_estandar_m2": 380.0,
+        "superficie_estandar_m2": 958.06,
         "estado": "hipotesis_conceptual_no_acreditada",
-        "dato_necesario_para_derivar_superficie": "Buffers por operación y pasillos troncales contados una sola vez, sin incluir servicio local ya reservado en producción."
+        "dato_necesario_para_derivar_superficie": "La variante holgada distribuye 100 m² de WIP y 858,06 m² de corredores geométricos; no es una dotación de buffers validada. El extremo compacto permanece como hipótesis sin distribución. No repetir pasillos incluidos en almacén o servicio local."
       },
       {
         "id": "SUP-03",
@@ -196,7 +198,8 @@
         "estado": "hipotesis_conceptual_no_acreditada",
         "dato_necesario_para_derivar_superficie": "Plantilla por turno y servicios según uso; aparcamiento exterior se mide aparte."
       }
-    ]
+    ],
+    "alcance": "Subtotal de funciones cuantificadas; operación de recepción/expedición fuera de la suma, no cero."
   },
   "resumen_espacio_exterior_camiones": {
     "num_zonas_exteriores": 3,
@@ -237,21 +240,61 @@
       58.6
     ],
     "superficie_A_intervalo_m2": [
-      2640.0,
-      4290.0
+      4075.72,
+      6003.78
     ],
-    "superficie_planta_total_intervalo_m2": [
-      7451.06,
-      9101.06
+    "subtotal_cubierto_conocido_intervalo_m2": [
+      8886.78,
+      10814.84
     ],
+    "superficie_planta_total_intervalo_m2": null,
     "superficie_exterior_camiones_intervalo_m2": [
       3200.0,
       4800.0
     ],
-    "suma_aritmetica_cubierto_y_exterior_m2": [
-      10651.06,
-      13901.06
+    "subtotal_conocido_y_exterior_intervalo_m2": [
+      12086.78,
+      15614.84
     ],
+    "suma_aritmetica_cubierto_y_exterior_m2": null,
+    "stock_entrada_y_vacios": {
+      "entregas": "ENTREGAS_CONTINUADAS",
+      "cobertura_jornadas": 2,
+      "niveles_incluido_suelo": 2,
+      "pasillo_m": 4.2,
+      "superficie_m2": 2085.72,
+      "lados_m": [
+        54.6,
+        38.2
+      ],
+      "posiciones_por_fila": 42,
+      "pares_filas_por_familia": 5,
+      "pasillos_longitudinales": 6,
+      "pasillos_transversales": 2,
+      "capacidad_bastidores": 840,
+      "corrientes_segregadas_por_posicion": [
+        {
+          "id": "preformas_culata",
+          "bastidores": 213
+        },
+        {
+          "id": "preformas_ciguenal",
+          "bastidores": 213
+        },
+        {
+          "id": "vacios_culata",
+          "bastidores": 201
+        },
+        {
+          "id": "vacios_ciguenal",
+          "bastidores": 201
+        }
+      ],
+      "limite_segregacion": "Cada corriente tiene posiciones exclusivas identificadas; se comparten pasillos y estructura. No se mezcla con producto terminado ni se ocupa una misma posición dos veces. Requiere definir recepción, inspección y limpieza fuera de estas posiciones."
+    },
+    "programa_interior_completo": false,
+    "operacion_recepcion_expedicion_m2": null,
+    "ampliacion_remanente_programa_vigente_m2": null,
     "contraste_parcelas": [
       {
         "espacio_id": "ESP-CYL-01",
@@ -259,31 +302,17 @@
         "superficie_parcela_m2": 27662,
         "base_superficie": "ver registro de identidades",
         "techo_efectivo_planta_baja_m2": 21023.12,
-        "margen_techo_frente_nave_m2": [
-          13572.06,
-          11922.06
+        "margen_techo_frente_subtotal_conocido_m2": [
+          12136.34,
+          10208.28
         ],
-        "supera_comprobacion_escalar_escenario_compacto": true,
-        "supera_comprobacion_escalar_escenario_holgado": true,
+        "cubre_subtotal_conocido_compacto": true,
+        "cubre_subtotal_conocido_holgado": true,
+        "supera_comprobacion_escalar_escenario_compacto": null,
+        "supera_comprobacion_escalar_escenario_holgado": null,
         "base_techo": "Coeficientes publicados sobre suma catastral de cinco lotes; no acredita régimen conjunto. Cuatro lotes como contraste auxiliar en configuraciones-magaz.json.",
         "admisibilidad": "inconcluso",
-        "limite": "Una suma de áreas y techos no verifica la forma, retranqueos, ocupación simultánea de exteriores, maniobras ni utilidad de una ampliación."
-      },
-      {
-        "espacio_id": "ESP-GAL-03",
-        "nombre": "A Reigosa, P-08",
-        "superficie_parcela_m2": 21470.0,
-        "base_superficie": "ver registro de identidades",
-        "techo_efectivo_planta_baja_m2": 15029.0,
-        "margen_techo_frente_nave_m2": [
-          7577.94,
-          5927.94
-        ],
-        "supera_comprobacion_escalar_escenario_compacto": true,
-        "supera_comprobacion_escalar_escenario_holgado": true,
-        "base_techo": "Ocupación máxima 70% (15.029,00 m²), edificabilidad 0,85 m²/m² (18.249,50 m²) y envolvente rectangular comprobada con retranqueos por semiplanos de 100 x 120 m (12.000,00 m²).",
-        "admisibilidad": "inconcluso",
-        "limite": "Una suma de áreas y techos no verifica la forma, retranqueos, ocupación simultánea de exteriores, maniobras ni utilidad de una ampliación."
+        "limite": "Subtotal conocido: falta operación de recepción/expedición. Superarlo no acredita cobertura del programa total, forma, retranqueos, exteriores, maniobras ni crecimiento."
       },
       {
         "espacio_id": "ESP-ARA-01",
@@ -291,15 +320,17 @@
         "superficie_parcela_m2": 35200.36,
         "base_superficie": "ver registro de identidades",
         "techo_efectivo_planta_baja_m2": 24640.25,
-        "margen_techo_frente_nave_m2": [
-          17189.19,
-          15539.19
+        "margen_techo_frente_subtotal_conocido_m2": [
+          15753.47,
+          13825.41
         ],
-        "supera_comprobacion_escalar_escenario_compacto": true,
-        "supera_comprobacion_escalar_escenario_holgado": true,
+        "cubre_subtotal_conocido_compacto": true,
+        "cubre_subtotal_conocido_holgado": true,
+        "supera_comprobacion_escalar_escenario_compacto": null,
+        "supera_comprobacion_escalar_escenario_holgado": null,
         "base_techo": "Ficha individual LI-1.7: ocupación70%, techo35.200,36m² y retranqueos7,5m; no se usa el coeficiente0,85genérico. La nota proporcional de viales de la ficha se conserva como condición, sin sumar áreas no identificadas.",
         "admisibilidad": "inconcluso",
-        "limite": "Una suma de áreas y techos no verifica la forma, retranqueos, ocupación simultánea de exteriores, maniobras ni utilidad de una ampliación."
+        "limite": "Subtotal conocido: falta operación de recepción/expedición. Superarlo no acredita cobertura del programa total, forma, retranqueos, exteriores, maniobras ni crecimiento."
       },
       {
         "espacio_id": "ESP-ARA-03",
@@ -307,15 +338,17 @@
         "superficie_parcela_m2": 33773.0,
         "base_superficie": "ver registro de identidades",
         "techo_efectivo_planta_baja_m2": 25329.75,
-        "margen_techo_frente_nave_m2": [
-          17878.69,
-          16228.69
+        "margen_techo_frente_subtotal_conocido_m2": [
+          16442.97,
+          14514.91
         ],
-        "supera_comprobacion_escalar_escenario_compacto": true,
-        "supera_comprobacion_escalar_escenario_holgado": true,
+        "cubre_subtotal_conocido_compacto": true,
+        "cubre_subtotal_conocido_holgado": true,
+        "supera_comprobacion_escalar_escenario_compacto": null,
+        "supera_comprobacion_escalar_escenario_holgado": null,
         "base_techo": "Ocupación máxima 75% sobre los 33.773 m² catastrales (25.329,75 m²) y edificabilidad máxima publicada de 40.529 m².",
         "admisibilidad": "inconcluso",
-        "limite": "Una suma de áreas y techos no verifica la forma, retranqueos, ocupación simultánea de exteriores, maniobras ni utilidad de una ampliación."
+        "limite": "Subtotal conocido: falta operación de recepción/expedición. Superarlo no acredita cobertura del programa total, forma, retranqueos, exteriores, maniobras ni crecimiento."
       },
       {
         "espacio_id": "ESP-CYL-03",
@@ -323,12 +356,14 @@
         "superficie_parcela_m2": 20600,
         "base_superficie": "comercial; sin perímetro catastral común contrastado",
         "techo_efectivo_planta_baja_m2": null,
-        "margen_techo_frente_nave_m2": null,
+        "margen_techo_frente_subtotal_conocido_m2": null,
+        "cubre_subtotal_conocido_compacto": null,
+        "cubre_subtotal_conocido_holgado": null,
         "supera_comprobacion_escalar_escenario_compacto": null,
         "supera_comprobacion_escalar_escenario_holgado": null,
         "base_techo": "Ocupación y edificabilidad específicas pendientes.",
         "admisibilidad": "inconcluso",
-        "limite": "Una suma de áreas y techos no verifica la forma, retranqueos, ocupación simultánea de exteriores, maniobras ni utilidad de una ampliación."
+        "limite": "Subtotal conocido: falta operación de recepción/expedición. Superarlo no acredita cobertura del programa total, forma, retranqueos, exteriores, maniobras ni crecimiento."
       },
       {
         "espacio_id": "ESP-GAL-04",
@@ -336,15 +371,17 @@
         "superficie_parcela_m2": 30932,
         "base_superficie": "comercial; sin perímetro catastral común contrastado",
         "techo_efectivo_planta_baja_m2": 15466,
-        "margen_techo_frente_nave_m2": [
-          8014.94,
-          6364.94
+        "margen_techo_frente_subtotal_conocido_m2": [
+          6579.22,
+          4651.16
         ],
-        "supera_comprobacion_escalar_escenario_compacto": true,
-        "supera_comprobacion_escalar_escenario_holgado": true,
+        "cubre_subtotal_conocido_compacto": true,
+        "cubre_subtotal_conocido_holgado": true,
+        "supera_comprobacion_escalar_escenario_compacto": null,
+        "supera_comprobacion_escalar_escenario_holgado": null,
         "base_techo": "Cálculo teórico de ordenanza, condicionado al cruce de identidades y agrupación; no acredita encaje.",
         "admisibilidad": "inconcluso",
-        "limite": "Una suma de áreas y techos no verifica la forma, retranqueos, ocupación simultánea de exteriores, maniobras ni utilidad de una ampliación."
+        "limite": "Subtotal conocido: falta operación de recepción/expedición. Superarlo no acredita cobertura del programa total, forma, retranqueos, exteriores, maniobras ni crecimiento."
       },
       {
         "espacio_id": "ESP-GAL-05",
@@ -352,12 +389,32 @@
         "superficie_parcela_m2": 11545.06,
         "base_superficie": "comercial; sin perímetro catastral común contrastado",
         "techo_efectivo_planta_baja_m2": null,
-        "margen_techo_frente_nave_m2": null,
+        "margen_techo_frente_subtotal_conocido_m2": null,
+        "cubre_subtotal_conocido_compacto": null,
+        "cubre_subtotal_conocido_holgado": null,
         "supera_comprobacion_escalar_escenario_compacto": null,
         "supera_comprobacion_escalar_escenario_holgado": null,
         "base_techo": "Art.41tipoC:0,80m²/m²; ocupación máxima según plano de retranqueosP.2.2.1 no contrastado.",
         "admisibilidad": "inconcluso",
-        "limite": "Una suma de áreas y techos no verifica la forma, retranqueos, ocupación simultánea de exteriores, maniobras ni utilidad de una ampliación."
+        "limite": "Subtotal conocido: falta operación de recepción/expedición. Superarlo no acredita cobertura del programa total, forma, retranqueos, exteriores, maniobras ni crecimiento."
+      },
+      {
+        "espacio_id": "ESP-CYL-04",
+        "nombre": "Valcorba2.6.B12",
+        "superficie_parcela_m2": 38719,
+        "base_superficie": "ver registro de identidades",
+        "techo_efectivo_planta_baja_m2": 17423.55,
+        "margen_techo_frente_subtotal_conocido_m2": [
+          8536.77,
+          6608.71
+        ],
+        "cubre_subtotal_conocido_compacto": true,
+        "cubre_subtotal_conocido_holgado": true,
+        "supera_comprobacion_escalar_escenario_compacto": null,
+        "supera_comprobacion_escalar_escenario_holgado": null,
+        "base_techo": "Catastro38719m2 paraocupacion45%;edificabilidadasignada17456.81m2enpliego2024. Noequipararofertaactualplena.",
+        "admisibilidad": "inconcluso",
+        "limite": "Subtotal conocido: falta operación de recepción/expedición. Superarlo no acredita cobertura del programa total, forma, retranqueos, exteriores, maniobras ni crecimiento."
       }
     ]
   },
@@ -373,21 +430,61 @@
       31.4
     ],
     "superficie_A_intervalo_m2": [
-      2640.0,
-      4290.0
+      4117.74,
+      6045.8
     ],
-    "superficie_planta_total_intervalo_m2": [
-      3525.48,
-      5175.48
+    "subtotal_cubierto_conocido_intervalo_m2": [
+      5003.22,
+      6931.28
     ],
+    "superficie_planta_total_intervalo_m2": null,
     "superficie_exterior_camiones_intervalo_m2": [
       3200.0,
       4800.0
     ],
-    "suma_aritmetica_cubierto_y_exterior_m2": [
-      6725.48,
-      9975.48
+    "subtotal_conocido_y_exterior_intervalo_m2": [
+      8203.22,
+      11731.28
     ],
+    "suma_aritmetica_cubierto_y_exterior_m2": null,
+    "stock_entrada_y_vacios": {
+      "entregas": "ENTREGAS_INTERRUMPIDAS",
+      "cobertura_jornadas": 2,
+      "niveles_incluido_suelo": 2,
+      "pasillo_m": 4.2,
+      "superficie_m2": 2127.74,
+      "lados_m": [
+        55.7,
+        38.2
+      ],
+      "posiciones_por_fila": 43,
+      "pares_filas_por_familia": 5,
+      "pasillos_longitudinales": 6,
+      "pasillos_transversales": 2,
+      "capacidad_bastidores": 860,
+      "corrientes_segregadas_por_posicion": [
+        {
+          "id": "preformas_culata",
+          "bastidores": 213
+        },
+        {
+          "id": "preformas_ciguenal",
+          "bastidores": 213
+        },
+        {
+          "id": "vacios_culata",
+          "bastidores": 213
+        },
+        {
+          "id": "vacios_ciguenal",
+          "bastidores": 213
+        }
+      ],
+      "limite_segregacion": "Cada corriente tiene posiciones exclusivas identificadas; se comparten pasillos y estructura. No se mezcla con producto terminado ni se ocupa una misma posición dos veces. Requiere definir recepción, inspección y limpieza fuera de estas posiciones."
+    },
+    "programa_interior_completo": false,
+    "operacion_recepcion_expedicion_m2": null,
+    "ampliacion_remanente_programa_vigente_m2": null,
     "contraste_parcelas": [
       {
         "espacio_id": "ESP-CYL-01",
@@ -395,31 +492,17 @@
         "superficie_parcela_m2": 27662,
         "base_superficie": "ver registro de identidades",
         "techo_efectivo_planta_baja_m2": 21023.12,
-        "margen_techo_frente_nave_m2": [
-          17497.64,
-          15847.64
+        "margen_techo_frente_subtotal_conocido_m2": [
+          16019.9,
+          14091.84
         ],
-        "supera_comprobacion_escalar_escenario_compacto": true,
-        "supera_comprobacion_escalar_escenario_holgado": true,
+        "cubre_subtotal_conocido_compacto": true,
+        "cubre_subtotal_conocido_holgado": true,
+        "supera_comprobacion_escalar_escenario_compacto": null,
+        "supera_comprobacion_escalar_escenario_holgado": null,
         "base_techo": "Coeficientes publicados sobre suma catastral de cinco lotes; no acredita régimen conjunto. Cuatro lotes como contraste auxiliar en configuraciones-magaz.json.",
         "admisibilidad": "inconcluso",
-        "limite": "Una suma de áreas y techos no verifica la forma, retranqueos, ocupación simultánea de exteriores, maniobras ni utilidad de una ampliación."
-      },
-      {
-        "espacio_id": "ESP-GAL-03",
-        "nombre": "A Reigosa, P-08",
-        "superficie_parcela_m2": 21470.0,
-        "base_superficie": "ver registro de identidades",
-        "techo_efectivo_planta_baja_m2": 15029.0,
-        "margen_techo_frente_nave_m2": [
-          11503.52,
-          9853.52
-        ],
-        "supera_comprobacion_escalar_escenario_compacto": true,
-        "supera_comprobacion_escalar_escenario_holgado": true,
-        "base_techo": "Ocupación máxima 70% (15.029,00 m²), edificabilidad 0,85 m²/m² (18.249,50 m²) y envolvente rectangular comprobada con retranqueos por semiplanos de 100 x 120 m (12.000,00 m²).",
-        "admisibilidad": "inconcluso",
-        "limite": "Una suma de áreas y techos no verifica la forma, retranqueos, ocupación simultánea de exteriores, maniobras ni utilidad de una ampliación."
+        "limite": "Subtotal conocido: falta operación de recepción/expedición. Superarlo no acredita cobertura del programa total, forma, retranqueos, exteriores, maniobras ni crecimiento."
       },
       {
         "espacio_id": "ESP-ARA-01",
@@ -427,15 +510,17 @@
         "superficie_parcela_m2": 35200.36,
         "base_superficie": "ver registro de identidades",
         "techo_efectivo_planta_baja_m2": 24640.25,
-        "margen_techo_frente_nave_m2": [
-          21114.77,
-          19464.77
+        "margen_techo_frente_subtotal_conocido_m2": [
+          19637.03,
+          17708.97
         ],
-        "supera_comprobacion_escalar_escenario_compacto": true,
-        "supera_comprobacion_escalar_escenario_holgado": true,
+        "cubre_subtotal_conocido_compacto": true,
+        "cubre_subtotal_conocido_holgado": true,
+        "supera_comprobacion_escalar_escenario_compacto": null,
+        "supera_comprobacion_escalar_escenario_holgado": null,
         "base_techo": "Ficha individual LI-1.7: ocupación70%, techo35.200,36m² y retranqueos7,5m; no se usa el coeficiente0,85genérico. La nota proporcional de viales de la ficha se conserva como condición, sin sumar áreas no identificadas.",
         "admisibilidad": "inconcluso",
-        "limite": "Una suma de áreas y techos no verifica la forma, retranqueos, ocupación simultánea de exteriores, maniobras ni utilidad de una ampliación."
+        "limite": "Subtotal conocido: falta operación de recepción/expedición. Superarlo no acredita cobertura del programa total, forma, retranqueos, exteriores, maniobras ni crecimiento."
       },
       {
         "espacio_id": "ESP-ARA-03",
@@ -443,15 +528,17 @@
         "superficie_parcela_m2": 33773.0,
         "base_superficie": "ver registro de identidades",
         "techo_efectivo_planta_baja_m2": 25329.75,
-        "margen_techo_frente_nave_m2": [
-          21804.27,
-          20154.27
+        "margen_techo_frente_subtotal_conocido_m2": [
+          20326.53,
+          18398.47
         ],
-        "supera_comprobacion_escalar_escenario_compacto": true,
-        "supera_comprobacion_escalar_escenario_holgado": true,
+        "cubre_subtotal_conocido_compacto": true,
+        "cubre_subtotal_conocido_holgado": true,
+        "supera_comprobacion_escalar_escenario_compacto": null,
+        "supera_comprobacion_escalar_escenario_holgado": null,
         "base_techo": "Ocupación máxima 75% sobre los 33.773 m² catastrales (25.329,75 m²) y edificabilidad máxima publicada de 40.529 m².",
         "admisibilidad": "inconcluso",
-        "limite": "Una suma de áreas y techos no verifica la forma, retranqueos, ocupación simultánea de exteriores, maniobras ni utilidad de una ampliación."
+        "limite": "Subtotal conocido: falta operación de recepción/expedición. Superarlo no acredita cobertura del programa total, forma, retranqueos, exteriores, maniobras ni crecimiento."
       },
       {
         "espacio_id": "ESP-CYL-03",
@@ -459,12 +546,14 @@
         "superficie_parcela_m2": 20600,
         "base_superficie": "comercial; sin perímetro catastral común contrastado",
         "techo_efectivo_planta_baja_m2": null,
-        "margen_techo_frente_nave_m2": null,
+        "margen_techo_frente_subtotal_conocido_m2": null,
+        "cubre_subtotal_conocido_compacto": null,
+        "cubre_subtotal_conocido_holgado": null,
         "supera_comprobacion_escalar_escenario_compacto": null,
         "supera_comprobacion_escalar_escenario_holgado": null,
         "base_techo": "Ocupación y edificabilidad específicas pendientes.",
         "admisibilidad": "inconcluso",
-        "limite": "Una suma de áreas y techos no verifica la forma, retranqueos, ocupación simultánea de exteriores, maniobras ni utilidad de una ampliación."
+        "limite": "Subtotal conocido: falta operación de recepción/expedición. Superarlo no acredita cobertura del programa total, forma, retranqueos, exteriores, maniobras ni crecimiento."
       },
       {
         "espacio_id": "ESP-GAL-04",
@@ -472,15 +561,17 @@
         "superficie_parcela_m2": 30932,
         "base_superficie": "comercial; sin perímetro catastral común contrastado",
         "techo_efectivo_planta_baja_m2": 15466,
-        "margen_techo_frente_nave_m2": [
-          11940.52,
-          10290.52
+        "margen_techo_frente_subtotal_conocido_m2": [
+          10462.78,
+          8534.72
         ],
-        "supera_comprobacion_escalar_escenario_compacto": true,
-        "supera_comprobacion_escalar_escenario_holgado": true,
+        "cubre_subtotal_conocido_compacto": true,
+        "cubre_subtotal_conocido_holgado": true,
+        "supera_comprobacion_escalar_escenario_compacto": null,
+        "supera_comprobacion_escalar_escenario_holgado": null,
         "base_techo": "Cálculo teórico de ordenanza, condicionado al cruce de identidades y agrupación; no acredita encaje.",
         "admisibilidad": "inconcluso",
-        "limite": "Una suma de áreas y techos no verifica la forma, retranqueos, ocupación simultánea de exteriores, maniobras ni utilidad de una ampliación."
+        "limite": "Subtotal conocido: falta operación de recepción/expedición. Superarlo no acredita cobertura del programa total, forma, retranqueos, exteriores, maniobras ni crecimiento."
       },
       {
         "espacio_id": "ESP-GAL-05",
@@ -488,14 +579,1885 @@
         "superficie_parcela_m2": 11545.06,
         "base_superficie": "comercial; sin perímetro catastral común contrastado",
         "techo_efectivo_planta_baja_m2": null,
-        "margen_techo_frente_nave_m2": null,
+        "margen_techo_frente_subtotal_conocido_m2": null,
+        "cubre_subtotal_conocido_compacto": null,
+        "cubre_subtotal_conocido_holgado": null,
         "supera_comprobacion_escalar_escenario_compacto": null,
         "supera_comprobacion_escalar_escenario_holgado": null,
         "base_techo": "Art.41tipoC:0,80m²/m²; ocupación máxima según plano de retranqueosP.2.2.1 no contrastado.",
         "admisibilidad": "inconcluso",
-        "limite": "Una suma de áreas y techos no verifica la forma, retranqueos, ocupación simultánea de exteriores, maniobras ni utilidad de una ampliación."
+        "limite": "Subtotal conocido: falta operación de recepción/expedición. Superarlo no acredita cobertura del programa total, forma, retranqueos, exteriores, maniobras ni crecimiento."
+      },
+      {
+        "espacio_id": "ESP-CYL-04",
+        "nombre": "Valcorba2.6.B12",
+        "superficie_parcela_m2": 38719,
+        "base_superficie": "ver registro de identidades",
+        "techo_efectivo_planta_baja_m2": 17423.55,
+        "margen_techo_frente_subtotal_conocido_m2": [
+          12420.33,
+          10492.27
+        ],
+        "cubre_subtotal_conocido_compacto": true,
+        "cubre_subtotal_conocido_holgado": true,
+        "supera_comprobacion_escalar_escenario_compacto": null,
+        "supera_comprobacion_escalar_escenario_holgado": null,
+        "base_techo": "Catastro38719m2 paraocupacion45%;edificabilidadasignada17456.81m2enpliego2024. Noequipararofertaactualplena.",
+        "admisibilidad": "inconcluso",
+        "limite": "Subtotal conocido: falta operación de recepción/expedición. Superarlo no acredita cobertura del programa total, forma, retranqueos, exteriores, maniobras ni crecimiento."
       }
     ]
+  },
+  "sensibilidad_niveles_misma_politica": [
+    {
+      "entregas": "ENTREGAS_CONTINUADAS",
+      "bloque_almacen": "reserva_mas_2_reposiciones",
+      "niveles_incluido_suelo": 1,
+      "pasillo_m": 4.2,
+      "bastidores_por_familia": 1607,
+      "superficie_almacen_m2": 13367.64,
+      "lados_almacen_m": [
+        155.8,
+        85.8
+      ],
+      "superficie_A_intervalo_m2": [
+        4075.72,
+        6003.78
+      ],
+      "subtotal_cubierto_conocido_intervalo_m2": [
+        17443.36,
+        19371.42
+      ],
+      "superficie_planta_total_intervalo_m2": null,
+      "superficie_exterior_camiones_intervalo_m2": [
+        3200.0,
+        4800.0
+      ],
+      "subtotal_conocido_y_exterior_intervalo_m2": [
+        20643.36,
+        24171.42
+      ],
+      "suma_aritmetica_cubierto_y_exterior_m2": null,
+      "stock_entrada_y_vacios": {
+        "entregas": "ENTREGAS_CONTINUADAS",
+        "cobertura_jornadas": 2,
+        "niveles_incluido_suelo": 2,
+        "pasillo_m": 4.2,
+        "superficie_m2": 2085.72,
+        "lados_m": [
+          54.6,
+          38.2
+        ],
+        "posiciones_por_fila": 42,
+        "pares_filas_por_familia": 5,
+        "pasillos_longitudinales": 6,
+        "pasillos_transversales": 2,
+        "capacidad_bastidores": 840,
+        "corrientes_segregadas_por_posicion": [
+          {
+            "id": "preformas_culata",
+            "bastidores": 213
+          },
+          {
+            "id": "preformas_ciguenal",
+            "bastidores": 213
+          },
+          {
+            "id": "vacios_culata",
+            "bastidores": 201
+          },
+          {
+            "id": "vacios_ciguenal",
+            "bastidores": 201
+          }
+        ],
+        "limite_segregacion": "Cada corriente tiene posiciones exclusivas identificadas; se comparten pasillos y estructura. No se mezcla con producto terminado ni se ocupa una misma posición dos veces. Requiere definir recepción, inspección y limpieza fuera de estas posiciones."
+      },
+      "programa_interior_completo": false,
+      "operacion_recepcion_expedicion_m2": null,
+      "ampliacion_remanente_programa_vigente_m2": null,
+      "contraste_parcelas": [
+        {
+          "espacio_id": "ESP-CYL-01",
+          "nombre": "Magaz M2-08 a M2-12, configuración de memoria",
+          "superficie_parcela_m2": 27662,
+          "base_superficie": "ver registro de identidades",
+          "techo_efectivo_planta_baja_m2": 21023.12,
+          "margen_techo_frente_subtotal_conocido_m2": [
+            3579.76,
+            1651.7
+          ],
+          "cubre_subtotal_conocido_compacto": true,
+          "cubre_subtotal_conocido_holgado": true,
+          "supera_comprobacion_escalar_escenario_compacto": null,
+          "supera_comprobacion_escalar_escenario_holgado": null,
+          "base_techo": "Coeficientes publicados sobre suma catastral de cinco lotes; no acredita régimen conjunto. Cuatro lotes como contraste auxiliar en configuraciones-magaz.json.",
+          "admisibilidad": "inconcluso",
+          "limite": "Subtotal conocido: falta operación de recepción/expedición. Superarlo no acredita cobertura del programa total, forma, retranqueos, exteriores, maniobras ni crecimiento."
+        },
+        {
+          "espacio_id": "ESP-ARA-01",
+          "nombre": "PLATEA, LI-1.7",
+          "superficie_parcela_m2": 35200.36,
+          "base_superficie": "ver registro de identidades",
+          "techo_efectivo_planta_baja_m2": 24640.25,
+          "margen_techo_frente_subtotal_conocido_m2": [
+            7196.89,
+            5268.83
+          ],
+          "cubre_subtotal_conocido_compacto": true,
+          "cubre_subtotal_conocido_holgado": true,
+          "supera_comprobacion_escalar_escenario_compacto": null,
+          "supera_comprobacion_escalar_escenario_holgado": null,
+          "base_techo": "Ficha individual LI-1.7: ocupación70%, techo35.200,36m² y retranqueos7,5m; no se usa el coeficiente0,85genérico. La nota proporcional de viales de la ficha se conserva como condición, sin sumar áreas no identificadas.",
+          "admisibilidad": "inconcluso",
+          "limite": "Subtotal conocido: falta operación de recepción/expedición. Superarlo no acredita cobertura del programa total, forma, retranqueos, exteriores, maniobras ni crecimiento."
+        },
+        {
+          "espacio_id": "ESP-ARA-03",
+          "nombre": "PLAZA, ALI-30",
+          "superficie_parcela_m2": 33773.0,
+          "base_superficie": "ver registro de identidades",
+          "techo_efectivo_planta_baja_m2": 25329.75,
+          "margen_techo_frente_subtotal_conocido_m2": [
+            7886.39,
+            5958.33
+          ],
+          "cubre_subtotal_conocido_compacto": true,
+          "cubre_subtotal_conocido_holgado": true,
+          "supera_comprobacion_escalar_escenario_compacto": null,
+          "supera_comprobacion_escalar_escenario_holgado": null,
+          "base_techo": "Ocupación máxima 75% sobre los 33.773 m² catastrales (25.329,75 m²) y edificabilidad máxima publicada de 40.529 m².",
+          "admisibilidad": "inconcluso",
+          "limite": "Subtotal conocido: falta operación de recepción/expedición. Superarlo no acredita cobertura del programa total, forma, retranqueos, exteriores, maniobras ni crecimiento."
+        },
+        {
+          "espacio_id": "ESP-CYL-03",
+          "nombre": "Ircio, agrupación propuesta 11.02 a 11.06",
+          "superficie_parcela_m2": 20600,
+          "base_superficie": "comercial; sin perímetro catastral común contrastado",
+          "techo_efectivo_planta_baja_m2": null,
+          "margen_techo_frente_subtotal_conocido_m2": null,
+          "cubre_subtotal_conocido_compacto": null,
+          "cubre_subtotal_conocido_holgado": null,
+          "supera_comprobacion_escalar_escenario_compacto": null,
+          "supera_comprobacion_escalar_escenario_holgado": null,
+          "base_techo": "Ocupación y edificabilidad específicas pendientes.",
+          "admisibilidad": "inconcluso",
+          "limite": "Subtotal conocido: falta operación de recepción/expedición. Superarlo no acredita cobertura del programa total, forma, retranqueos, exteriores, maniobras ni crecimiento."
+        },
+        {
+          "espacio_id": "ESP-GAL-04",
+          "nombre": "A Sionlla, agrupación propuesta D4B01A + D4B01A-2 + D4B01A-3",
+          "superficie_parcela_m2": 30932,
+          "base_superficie": "comercial; sin perímetro catastral común contrastado",
+          "techo_efectivo_planta_baja_m2": 15466,
+          "margen_techo_frente_subtotal_conocido_m2": [
+            -1977.36,
+            -3905.42
+          ],
+          "cubre_subtotal_conocido_compacto": false,
+          "cubre_subtotal_conocido_holgado": false,
+          "supera_comprobacion_escalar_escenario_compacto": null,
+          "supera_comprobacion_escalar_escenario_holgado": null,
+          "base_techo": "Cálculo teórico de ordenanza, condicionado al cruce de identidades y agrupación; no acredita encaje.",
+          "admisibilidad": "inconcluso",
+          "limite": "Subtotal conocido: falta operación de recepción/expedición. Superarlo no acredita cobertura del programa total, forma, retranqueos, exteriores, maniobras ni crecimiento."
+        },
+        {
+          "espacio_id": "ESP-GAL-05",
+          "nombre": "Viveiro, III.19",
+          "superficie_parcela_m2": 11545.06,
+          "base_superficie": "comercial; sin perímetro catastral común contrastado",
+          "techo_efectivo_planta_baja_m2": null,
+          "margen_techo_frente_subtotal_conocido_m2": null,
+          "cubre_subtotal_conocido_compacto": null,
+          "cubre_subtotal_conocido_holgado": null,
+          "supera_comprobacion_escalar_escenario_compacto": null,
+          "supera_comprobacion_escalar_escenario_holgado": null,
+          "base_techo": "Art.41tipoC:0,80m²/m²; ocupación máxima según plano de retranqueosP.2.2.1 no contrastado.",
+          "admisibilidad": "inconcluso",
+          "limite": "Subtotal conocido: falta operación de recepción/expedición. Superarlo no acredita cobertura del programa total, forma, retranqueos, exteriores, maniobras ni crecimiento."
+        },
+        {
+          "espacio_id": "ESP-CYL-04",
+          "nombre": "Valcorba2.6.B12",
+          "superficie_parcela_m2": 38719,
+          "base_superficie": "ver registro de identidades",
+          "techo_efectivo_planta_baja_m2": 17423.55,
+          "margen_techo_frente_subtotal_conocido_m2": [
+            -19.81,
+            -1947.87
+          ],
+          "cubre_subtotal_conocido_compacto": false,
+          "cubre_subtotal_conocido_holgado": false,
+          "supera_comprobacion_escalar_escenario_compacto": null,
+          "supera_comprobacion_escalar_escenario_holgado": null,
+          "base_techo": "Catastro38719m2 paraocupacion45%;edificabilidadasignada17456.81m2enpliego2024. Noequipararofertaactualplena.",
+          "admisibilidad": "inconcluso",
+          "limite": "Subtotal conocido: falta operación de recepción/expedición. Superarlo no acredita cobertura del programa total, forma, retranqueos, exteriores, maniobras ni crecimiento."
+        }
+      ],
+      "incremento_almacen_sobre_referencia_m2": 8556.58,
+      "interpretacion": "Se modifica solo el almacén de producto final; entrada/vacíos conserva dos niveles. La operación de recepción/expedición sigueND. El incremento consume programa inicial antes de conservar crecimiento; no hereda distribución geométrica."
+    },
+    {
+      "entregas": "ENTREGAS_CONTINUADAS",
+      "bloque_almacen": "reserva_mas_2_reposiciones",
+      "niveles_incluido_suelo": 2,
+      "pasillo_m": 4.2,
+      "bastidores_por_familia": 1607,
+      "superficie_almacen_m2": 7039.5,
+      "lados_almacen_m": [
+        97.5,
+        72.2
+      ],
+      "superficie_A_intervalo_m2": [
+        4075.72,
+        6003.78
+      ],
+      "subtotal_cubierto_conocido_intervalo_m2": [
+        11115.22,
+        13043.28
+      ],
+      "superficie_planta_total_intervalo_m2": null,
+      "superficie_exterior_camiones_intervalo_m2": [
+        3200.0,
+        4800.0
+      ],
+      "subtotal_conocido_y_exterior_intervalo_m2": [
+        14315.22,
+        17843.28
+      ],
+      "suma_aritmetica_cubierto_y_exterior_m2": null,
+      "stock_entrada_y_vacios": {
+        "entregas": "ENTREGAS_CONTINUADAS",
+        "cobertura_jornadas": 2,
+        "niveles_incluido_suelo": 2,
+        "pasillo_m": 4.2,
+        "superficie_m2": 2085.72,
+        "lados_m": [
+          54.6,
+          38.2
+        ],
+        "posiciones_por_fila": 42,
+        "pares_filas_por_familia": 5,
+        "pasillos_longitudinales": 6,
+        "pasillos_transversales": 2,
+        "capacidad_bastidores": 840,
+        "corrientes_segregadas_por_posicion": [
+          {
+            "id": "preformas_culata",
+            "bastidores": 213
+          },
+          {
+            "id": "preformas_ciguenal",
+            "bastidores": 213
+          },
+          {
+            "id": "vacios_culata",
+            "bastidores": 201
+          },
+          {
+            "id": "vacios_ciguenal",
+            "bastidores": 201
+          }
+        ],
+        "limite_segregacion": "Cada corriente tiene posiciones exclusivas identificadas; se comparten pasillos y estructura. No se mezcla con producto terminado ni se ocupa una misma posición dos veces. Requiere definir recepción, inspección y limpieza fuera de estas posiciones."
+      },
+      "programa_interior_completo": false,
+      "operacion_recepcion_expedicion_m2": null,
+      "ampliacion_remanente_programa_vigente_m2": null,
+      "contraste_parcelas": [
+        {
+          "espacio_id": "ESP-CYL-01",
+          "nombre": "Magaz M2-08 a M2-12, configuración de memoria",
+          "superficie_parcela_m2": 27662,
+          "base_superficie": "ver registro de identidades",
+          "techo_efectivo_planta_baja_m2": 21023.12,
+          "margen_techo_frente_subtotal_conocido_m2": [
+            9907.9,
+            7979.84
+          ],
+          "cubre_subtotal_conocido_compacto": true,
+          "cubre_subtotal_conocido_holgado": true,
+          "supera_comprobacion_escalar_escenario_compacto": null,
+          "supera_comprobacion_escalar_escenario_holgado": null,
+          "base_techo": "Coeficientes publicados sobre suma catastral de cinco lotes; no acredita régimen conjunto. Cuatro lotes como contraste auxiliar en configuraciones-magaz.json.",
+          "admisibilidad": "inconcluso",
+          "limite": "Subtotal conocido: falta operación de recepción/expedición. Superarlo no acredita cobertura del programa total, forma, retranqueos, exteriores, maniobras ni crecimiento."
+        },
+        {
+          "espacio_id": "ESP-ARA-01",
+          "nombre": "PLATEA, LI-1.7",
+          "superficie_parcela_m2": 35200.36,
+          "base_superficie": "ver registro de identidades",
+          "techo_efectivo_planta_baja_m2": 24640.25,
+          "margen_techo_frente_subtotal_conocido_m2": [
+            13525.03,
+            11596.97
+          ],
+          "cubre_subtotal_conocido_compacto": true,
+          "cubre_subtotal_conocido_holgado": true,
+          "supera_comprobacion_escalar_escenario_compacto": null,
+          "supera_comprobacion_escalar_escenario_holgado": null,
+          "base_techo": "Ficha individual LI-1.7: ocupación70%, techo35.200,36m² y retranqueos7,5m; no se usa el coeficiente0,85genérico. La nota proporcional de viales de la ficha se conserva como condición, sin sumar áreas no identificadas.",
+          "admisibilidad": "inconcluso",
+          "limite": "Subtotal conocido: falta operación de recepción/expedición. Superarlo no acredita cobertura del programa total, forma, retranqueos, exteriores, maniobras ni crecimiento."
+        },
+        {
+          "espacio_id": "ESP-ARA-03",
+          "nombre": "PLAZA, ALI-30",
+          "superficie_parcela_m2": 33773.0,
+          "base_superficie": "ver registro de identidades",
+          "techo_efectivo_planta_baja_m2": 25329.75,
+          "margen_techo_frente_subtotal_conocido_m2": [
+            14214.53,
+            12286.47
+          ],
+          "cubre_subtotal_conocido_compacto": true,
+          "cubre_subtotal_conocido_holgado": true,
+          "supera_comprobacion_escalar_escenario_compacto": null,
+          "supera_comprobacion_escalar_escenario_holgado": null,
+          "base_techo": "Ocupación máxima 75% sobre los 33.773 m² catastrales (25.329,75 m²) y edificabilidad máxima publicada de 40.529 m².",
+          "admisibilidad": "inconcluso",
+          "limite": "Subtotal conocido: falta operación de recepción/expedición. Superarlo no acredita cobertura del programa total, forma, retranqueos, exteriores, maniobras ni crecimiento."
+        },
+        {
+          "espacio_id": "ESP-CYL-03",
+          "nombre": "Ircio, agrupación propuesta 11.02 a 11.06",
+          "superficie_parcela_m2": 20600,
+          "base_superficie": "comercial; sin perímetro catastral común contrastado",
+          "techo_efectivo_planta_baja_m2": null,
+          "margen_techo_frente_subtotal_conocido_m2": null,
+          "cubre_subtotal_conocido_compacto": null,
+          "cubre_subtotal_conocido_holgado": null,
+          "supera_comprobacion_escalar_escenario_compacto": null,
+          "supera_comprobacion_escalar_escenario_holgado": null,
+          "base_techo": "Ocupación y edificabilidad específicas pendientes.",
+          "admisibilidad": "inconcluso",
+          "limite": "Subtotal conocido: falta operación de recepción/expedición. Superarlo no acredita cobertura del programa total, forma, retranqueos, exteriores, maniobras ni crecimiento."
+        },
+        {
+          "espacio_id": "ESP-GAL-04",
+          "nombre": "A Sionlla, agrupación propuesta D4B01A + D4B01A-2 + D4B01A-3",
+          "superficie_parcela_m2": 30932,
+          "base_superficie": "comercial; sin perímetro catastral común contrastado",
+          "techo_efectivo_planta_baja_m2": 15466,
+          "margen_techo_frente_subtotal_conocido_m2": [
+            4350.78,
+            2422.72
+          ],
+          "cubre_subtotal_conocido_compacto": true,
+          "cubre_subtotal_conocido_holgado": true,
+          "supera_comprobacion_escalar_escenario_compacto": null,
+          "supera_comprobacion_escalar_escenario_holgado": null,
+          "base_techo": "Cálculo teórico de ordenanza, condicionado al cruce de identidades y agrupación; no acredita encaje.",
+          "admisibilidad": "inconcluso",
+          "limite": "Subtotal conocido: falta operación de recepción/expedición. Superarlo no acredita cobertura del programa total, forma, retranqueos, exteriores, maniobras ni crecimiento."
+        },
+        {
+          "espacio_id": "ESP-GAL-05",
+          "nombre": "Viveiro, III.19",
+          "superficie_parcela_m2": 11545.06,
+          "base_superficie": "comercial; sin perímetro catastral común contrastado",
+          "techo_efectivo_planta_baja_m2": null,
+          "margen_techo_frente_subtotal_conocido_m2": null,
+          "cubre_subtotal_conocido_compacto": null,
+          "cubre_subtotal_conocido_holgado": null,
+          "supera_comprobacion_escalar_escenario_compacto": null,
+          "supera_comprobacion_escalar_escenario_holgado": null,
+          "base_techo": "Art.41tipoC:0,80m²/m²; ocupación máxima según plano de retranqueosP.2.2.1 no contrastado.",
+          "admisibilidad": "inconcluso",
+          "limite": "Subtotal conocido: falta operación de recepción/expedición. Superarlo no acredita cobertura del programa total, forma, retranqueos, exteriores, maniobras ni crecimiento."
+        },
+        {
+          "espacio_id": "ESP-CYL-04",
+          "nombre": "Valcorba2.6.B12",
+          "superficie_parcela_m2": 38719,
+          "base_superficie": "ver registro de identidades",
+          "techo_efectivo_planta_baja_m2": 17423.55,
+          "margen_techo_frente_subtotal_conocido_m2": [
+            6308.33,
+            4380.27
+          ],
+          "cubre_subtotal_conocido_compacto": true,
+          "cubre_subtotal_conocido_holgado": true,
+          "supera_comprobacion_escalar_escenario_compacto": null,
+          "supera_comprobacion_escalar_escenario_holgado": null,
+          "base_techo": "Catastro38719m2 paraocupacion45%;edificabilidadasignada17456.81m2enpliego2024. Noequipararofertaactualplena.",
+          "admisibilidad": "inconcluso",
+          "limite": "Subtotal conocido: falta operación de recepción/expedición. Superarlo no acredita cobertura del programa total, forma, retranqueos, exteriores, maniobras ni crecimiento."
+        }
+      ],
+      "incremento_almacen_sobre_referencia_m2": 2228.44,
+      "interpretacion": "Se modifica solo el almacén de producto final; entrada/vacíos conserva dos niveles. La operación de recepción/expedición sigueND. El incremento consume programa inicial antes de conservar crecimiento; no hereda distribución geométrica."
+    },
+    {
+      "entregas": "ENTREGAS_CONTINUADAS",
+      "bloque_almacen": "reserva_mas_2_reposiciones",
+      "niveles_incluido_suelo": 3,
+      "pasillo_m": 4.2,
+      "bastidores_por_familia": 1607,
+      "superficie_almacen_m2": 4811.06,
+      "lados_almacen_m": [
+        82.1,
+        58.6
+      ],
+      "superficie_A_intervalo_m2": [
+        4075.72,
+        6003.78
+      ],
+      "subtotal_cubierto_conocido_intervalo_m2": [
+        8886.78,
+        10814.84
+      ],
+      "superficie_planta_total_intervalo_m2": null,
+      "superficie_exterior_camiones_intervalo_m2": [
+        3200.0,
+        4800.0
+      ],
+      "subtotal_conocido_y_exterior_intervalo_m2": [
+        12086.78,
+        15614.84
+      ],
+      "suma_aritmetica_cubierto_y_exterior_m2": null,
+      "stock_entrada_y_vacios": {
+        "entregas": "ENTREGAS_CONTINUADAS",
+        "cobertura_jornadas": 2,
+        "niveles_incluido_suelo": 2,
+        "pasillo_m": 4.2,
+        "superficie_m2": 2085.72,
+        "lados_m": [
+          54.6,
+          38.2
+        ],
+        "posiciones_por_fila": 42,
+        "pares_filas_por_familia": 5,
+        "pasillos_longitudinales": 6,
+        "pasillos_transversales": 2,
+        "capacidad_bastidores": 840,
+        "corrientes_segregadas_por_posicion": [
+          {
+            "id": "preformas_culata",
+            "bastidores": 213
+          },
+          {
+            "id": "preformas_ciguenal",
+            "bastidores": 213
+          },
+          {
+            "id": "vacios_culata",
+            "bastidores": 201
+          },
+          {
+            "id": "vacios_ciguenal",
+            "bastidores": 201
+          }
+        ],
+        "limite_segregacion": "Cada corriente tiene posiciones exclusivas identificadas; se comparten pasillos y estructura. No se mezcla con producto terminado ni se ocupa una misma posición dos veces. Requiere definir recepción, inspección y limpieza fuera de estas posiciones."
+      },
+      "programa_interior_completo": false,
+      "operacion_recepcion_expedicion_m2": null,
+      "ampliacion_remanente_programa_vigente_m2": null,
+      "contraste_parcelas": [
+        {
+          "espacio_id": "ESP-CYL-01",
+          "nombre": "Magaz M2-08 a M2-12, configuración de memoria",
+          "superficie_parcela_m2": 27662,
+          "base_superficie": "ver registro de identidades",
+          "techo_efectivo_planta_baja_m2": 21023.12,
+          "margen_techo_frente_subtotal_conocido_m2": [
+            12136.34,
+            10208.28
+          ],
+          "cubre_subtotal_conocido_compacto": true,
+          "cubre_subtotal_conocido_holgado": true,
+          "supera_comprobacion_escalar_escenario_compacto": null,
+          "supera_comprobacion_escalar_escenario_holgado": null,
+          "base_techo": "Coeficientes publicados sobre suma catastral de cinco lotes; no acredita régimen conjunto. Cuatro lotes como contraste auxiliar en configuraciones-magaz.json.",
+          "admisibilidad": "inconcluso",
+          "limite": "Subtotal conocido: falta operación de recepción/expedición. Superarlo no acredita cobertura del programa total, forma, retranqueos, exteriores, maniobras ni crecimiento."
+        },
+        {
+          "espacio_id": "ESP-ARA-01",
+          "nombre": "PLATEA, LI-1.7",
+          "superficie_parcela_m2": 35200.36,
+          "base_superficie": "ver registro de identidades",
+          "techo_efectivo_planta_baja_m2": 24640.25,
+          "margen_techo_frente_subtotal_conocido_m2": [
+            15753.47,
+            13825.41
+          ],
+          "cubre_subtotal_conocido_compacto": true,
+          "cubre_subtotal_conocido_holgado": true,
+          "supera_comprobacion_escalar_escenario_compacto": null,
+          "supera_comprobacion_escalar_escenario_holgado": null,
+          "base_techo": "Ficha individual LI-1.7: ocupación70%, techo35.200,36m² y retranqueos7,5m; no se usa el coeficiente0,85genérico. La nota proporcional de viales de la ficha se conserva como condición, sin sumar áreas no identificadas.",
+          "admisibilidad": "inconcluso",
+          "limite": "Subtotal conocido: falta operación de recepción/expedición. Superarlo no acredita cobertura del programa total, forma, retranqueos, exteriores, maniobras ni crecimiento."
+        },
+        {
+          "espacio_id": "ESP-ARA-03",
+          "nombre": "PLAZA, ALI-30",
+          "superficie_parcela_m2": 33773.0,
+          "base_superficie": "ver registro de identidades",
+          "techo_efectivo_planta_baja_m2": 25329.75,
+          "margen_techo_frente_subtotal_conocido_m2": [
+            16442.97,
+            14514.91
+          ],
+          "cubre_subtotal_conocido_compacto": true,
+          "cubre_subtotal_conocido_holgado": true,
+          "supera_comprobacion_escalar_escenario_compacto": null,
+          "supera_comprobacion_escalar_escenario_holgado": null,
+          "base_techo": "Ocupación máxima 75% sobre los 33.773 m² catastrales (25.329,75 m²) y edificabilidad máxima publicada de 40.529 m².",
+          "admisibilidad": "inconcluso",
+          "limite": "Subtotal conocido: falta operación de recepción/expedición. Superarlo no acredita cobertura del programa total, forma, retranqueos, exteriores, maniobras ni crecimiento."
+        },
+        {
+          "espacio_id": "ESP-CYL-03",
+          "nombre": "Ircio, agrupación propuesta 11.02 a 11.06",
+          "superficie_parcela_m2": 20600,
+          "base_superficie": "comercial; sin perímetro catastral común contrastado",
+          "techo_efectivo_planta_baja_m2": null,
+          "margen_techo_frente_subtotal_conocido_m2": null,
+          "cubre_subtotal_conocido_compacto": null,
+          "cubre_subtotal_conocido_holgado": null,
+          "supera_comprobacion_escalar_escenario_compacto": null,
+          "supera_comprobacion_escalar_escenario_holgado": null,
+          "base_techo": "Ocupación y edificabilidad específicas pendientes.",
+          "admisibilidad": "inconcluso",
+          "limite": "Subtotal conocido: falta operación de recepción/expedición. Superarlo no acredita cobertura del programa total, forma, retranqueos, exteriores, maniobras ni crecimiento."
+        },
+        {
+          "espacio_id": "ESP-GAL-04",
+          "nombre": "A Sionlla, agrupación propuesta D4B01A + D4B01A-2 + D4B01A-3",
+          "superficie_parcela_m2": 30932,
+          "base_superficie": "comercial; sin perímetro catastral común contrastado",
+          "techo_efectivo_planta_baja_m2": 15466,
+          "margen_techo_frente_subtotal_conocido_m2": [
+            6579.22,
+            4651.16
+          ],
+          "cubre_subtotal_conocido_compacto": true,
+          "cubre_subtotal_conocido_holgado": true,
+          "supera_comprobacion_escalar_escenario_compacto": null,
+          "supera_comprobacion_escalar_escenario_holgado": null,
+          "base_techo": "Cálculo teórico de ordenanza, condicionado al cruce de identidades y agrupación; no acredita encaje.",
+          "admisibilidad": "inconcluso",
+          "limite": "Subtotal conocido: falta operación de recepción/expedición. Superarlo no acredita cobertura del programa total, forma, retranqueos, exteriores, maniobras ni crecimiento."
+        },
+        {
+          "espacio_id": "ESP-GAL-05",
+          "nombre": "Viveiro, III.19",
+          "superficie_parcela_m2": 11545.06,
+          "base_superficie": "comercial; sin perímetro catastral común contrastado",
+          "techo_efectivo_planta_baja_m2": null,
+          "margen_techo_frente_subtotal_conocido_m2": null,
+          "cubre_subtotal_conocido_compacto": null,
+          "cubre_subtotal_conocido_holgado": null,
+          "supera_comprobacion_escalar_escenario_compacto": null,
+          "supera_comprobacion_escalar_escenario_holgado": null,
+          "base_techo": "Art.41tipoC:0,80m²/m²; ocupación máxima según plano de retranqueosP.2.2.1 no contrastado.",
+          "admisibilidad": "inconcluso",
+          "limite": "Subtotal conocido: falta operación de recepción/expedición. Superarlo no acredita cobertura del programa total, forma, retranqueos, exteriores, maniobras ni crecimiento."
+        },
+        {
+          "espacio_id": "ESP-CYL-04",
+          "nombre": "Valcorba2.6.B12",
+          "superficie_parcela_m2": 38719,
+          "base_superficie": "ver registro de identidades",
+          "techo_efectivo_planta_baja_m2": 17423.55,
+          "margen_techo_frente_subtotal_conocido_m2": [
+            8536.77,
+            6608.71
+          ],
+          "cubre_subtotal_conocido_compacto": true,
+          "cubre_subtotal_conocido_holgado": true,
+          "supera_comprobacion_escalar_escenario_compacto": null,
+          "supera_comprobacion_escalar_escenario_holgado": null,
+          "base_techo": "Catastro38719m2 paraocupacion45%;edificabilidadasignada17456.81m2enpliego2024. Noequipararofertaactualplena.",
+          "admisibilidad": "inconcluso",
+          "limite": "Subtotal conocido: falta operación de recepción/expedición. Superarlo no acredita cobertura del programa total, forma, retranqueos, exteriores, maniobras ni crecimiento."
+        }
+      ],
+      "incremento_almacen_sobre_referencia_m2": 0.0,
+      "interpretacion": "Se modifica solo el almacén de producto final; entrada/vacíos conserva dos niveles. La operación de recepción/expedición sigueND. El incremento consume programa inicial antes de conservar crecimiento; no hereda distribución geométrica."
+    }
+  ],
+  "sensibilidad_stock_entrada_y_vacios": [
+    {
+      "entregas": "ENTREGAS_CONTINUADAS",
+      "bloque_almacen": "reserva_mas_2_reposiciones",
+      "niveles_incluido_suelo": 3,
+      "pasillo_m": 4.2,
+      "bastidores_por_familia": 1607,
+      "superficie_almacen_m2": 4811.06,
+      "lados_almacen_m": [
+        82.1,
+        58.6
+      ],
+      "superficie_A_intervalo_m2": [
+        4075.72,
+        6003.78
+      ],
+      "subtotal_cubierto_conocido_intervalo_m2": [
+        8886.78,
+        10814.84
+      ],
+      "superficie_planta_total_intervalo_m2": null,
+      "superficie_exterior_camiones_intervalo_m2": [
+        3200.0,
+        4800.0
+      ],
+      "subtotal_conocido_y_exterior_intervalo_m2": [
+        12086.78,
+        15614.84
+      ],
+      "suma_aritmetica_cubierto_y_exterior_m2": null,
+      "stock_entrada_y_vacios": {
+        "entregas": "ENTREGAS_CONTINUADAS",
+        "cobertura_jornadas": 1,
+        "niveles_incluido_suelo": 1,
+        "pasillo_m": 4.2,
+        "superficie_m2": 2085.72,
+        "lados_m": [
+          54.6,
+          38.2
+        ],
+        "posiciones_por_fila": 42,
+        "pares_filas_por_familia": 5,
+        "pasillos_longitudinales": 6,
+        "pasillos_transversales": 2,
+        "capacidad_bastidores": 420,
+        "corrientes_segregadas_por_posicion": [
+          {
+            "id": "preformas_culata",
+            "bastidores": 107
+          },
+          {
+            "id": "preformas_ciguenal",
+            "bastidores": 107
+          },
+          {
+            "id": "vacios_culata",
+            "bastidores": 101
+          },
+          {
+            "id": "vacios_ciguenal",
+            "bastidores": 101
+          }
+        ],
+        "limite_segregacion": "Cada corriente tiene posiciones exclusivas identificadas; se comparten pasillos y estructura. No se mezcla con producto terminado ni se ocupa una misma posición dos veces. Requiere definir recepción, inspección y limpieza fuera de estas posiciones."
+      },
+      "programa_interior_completo": false,
+      "operacion_recepcion_expedicion_m2": null,
+      "ampliacion_remanente_programa_vigente_m2": null,
+      "contraste_parcelas": [
+        {
+          "espacio_id": "ESP-CYL-01",
+          "nombre": "Magaz M2-08 a M2-12, configuración de memoria",
+          "superficie_parcela_m2": 27662,
+          "base_superficie": "ver registro de identidades",
+          "techo_efectivo_planta_baja_m2": 21023.12,
+          "margen_techo_frente_subtotal_conocido_m2": [
+            12136.34,
+            10208.28
+          ],
+          "cubre_subtotal_conocido_compacto": true,
+          "cubre_subtotal_conocido_holgado": true,
+          "supera_comprobacion_escalar_escenario_compacto": null,
+          "supera_comprobacion_escalar_escenario_holgado": null,
+          "base_techo": "Coeficientes publicados sobre suma catastral de cinco lotes; no acredita régimen conjunto. Cuatro lotes como contraste auxiliar en configuraciones-magaz.json.",
+          "admisibilidad": "inconcluso",
+          "limite": "Subtotal conocido: falta operación de recepción/expedición. Superarlo no acredita cobertura del programa total, forma, retranqueos, exteriores, maniobras ni crecimiento."
+        },
+        {
+          "espacio_id": "ESP-ARA-01",
+          "nombre": "PLATEA, LI-1.7",
+          "superficie_parcela_m2": 35200.36,
+          "base_superficie": "ver registro de identidades",
+          "techo_efectivo_planta_baja_m2": 24640.25,
+          "margen_techo_frente_subtotal_conocido_m2": [
+            15753.47,
+            13825.41
+          ],
+          "cubre_subtotal_conocido_compacto": true,
+          "cubre_subtotal_conocido_holgado": true,
+          "supera_comprobacion_escalar_escenario_compacto": null,
+          "supera_comprobacion_escalar_escenario_holgado": null,
+          "base_techo": "Ficha individual LI-1.7: ocupación70%, techo35.200,36m² y retranqueos7,5m; no se usa el coeficiente0,85genérico. La nota proporcional de viales de la ficha se conserva como condición, sin sumar áreas no identificadas.",
+          "admisibilidad": "inconcluso",
+          "limite": "Subtotal conocido: falta operación de recepción/expedición. Superarlo no acredita cobertura del programa total, forma, retranqueos, exteriores, maniobras ni crecimiento."
+        },
+        {
+          "espacio_id": "ESP-ARA-03",
+          "nombre": "PLAZA, ALI-30",
+          "superficie_parcela_m2": 33773.0,
+          "base_superficie": "ver registro de identidades",
+          "techo_efectivo_planta_baja_m2": 25329.75,
+          "margen_techo_frente_subtotal_conocido_m2": [
+            16442.97,
+            14514.91
+          ],
+          "cubre_subtotal_conocido_compacto": true,
+          "cubre_subtotal_conocido_holgado": true,
+          "supera_comprobacion_escalar_escenario_compacto": null,
+          "supera_comprobacion_escalar_escenario_holgado": null,
+          "base_techo": "Ocupación máxima 75% sobre los 33.773 m² catastrales (25.329,75 m²) y edificabilidad máxima publicada de 40.529 m².",
+          "admisibilidad": "inconcluso",
+          "limite": "Subtotal conocido: falta operación de recepción/expedición. Superarlo no acredita cobertura del programa total, forma, retranqueos, exteriores, maniobras ni crecimiento."
+        },
+        {
+          "espacio_id": "ESP-CYL-03",
+          "nombre": "Ircio, agrupación propuesta 11.02 a 11.06",
+          "superficie_parcela_m2": 20600,
+          "base_superficie": "comercial; sin perímetro catastral común contrastado",
+          "techo_efectivo_planta_baja_m2": null,
+          "margen_techo_frente_subtotal_conocido_m2": null,
+          "cubre_subtotal_conocido_compacto": null,
+          "cubre_subtotal_conocido_holgado": null,
+          "supera_comprobacion_escalar_escenario_compacto": null,
+          "supera_comprobacion_escalar_escenario_holgado": null,
+          "base_techo": "Ocupación y edificabilidad específicas pendientes.",
+          "admisibilidad": "inconcluso",
+          "limite": "Subtotal conocido: falta operación de recepción/expedición. Superarlo no acredita cobertura del programa total, forma, retranqueos, exteriores, maniobras ni crecimiento."
+        },
+        {
+          "espacio_id": "ESP-GAL-04",
+          "nombre": "A Sionlla, agrupación propuesta D4B01A + D4B01A-2 + D4B01A-3",
+          "superficie_parcela_m2": 30932,
+          "base_superficie": "comercial; sin perímetro catastral común contrastado",
+          "techo_efectivo_planta_baja_m2": 15466,
+          "margen_techo_frente_subtotal_conocido_m2": [
+            6579.22,
+            4651.16
+          ],
+          "cubre_subtotal_conocido_compacto": true,
+          "cubre_subtotal_conocido_holgado": true,
+          "supera_comprobacion_escalar_escenario_compacto": null,
+          "supera_comprobacion_escalar_escenario_holgado": null,
+          "base_techo": "Cálculo teórico de ordenanza, condicionado al cruce de identidades y agrupación; no acredita encaje.",
+          "admisibilidad": "inconcluso",
+          "limite": "Subtotal conocido: falta operación de recepción/expedición. Superarlo no acredita cobertura del programa total, forma, retranqueos, exteriores, maniobras ni crecimiento."
+        },
+        {
+          "espacio_id": "ESP-GAL-05",
+          "nombre": "Viveiro, III.19",
+          "superficie_parcela_m2": 11545.06,
+          "base_superficie": "comercial; sin perímetro catastral común contrastado",
+          "techo_efectivo_planta_baja_m2": null,
+          "margen_techo_frente_subtotal_conocido_m2": null,
+          "cubre_subtotal_conocido_compacto": null,
+          "cubre_subtotal_conocido_holgado": null,
+          "supera_comprobacion_escalar_escenario_compacto": null,
+          "supera_comprobacion_escalar_escenario_holgado": null,
+          "base_techo": "Art.41tipoC:0,80m²/m²; ocupación máxima según plano de retranqueosP.2.2.1 no contrastado.",
+          "admisibilidad": "inconcluso",
+          "limite": "Subtotal conocido: falta operación de recepción/expedición. Superarlo no acredita cobertura del programa total, forma, retranqueos, exteriores, maniobras ni crecimiento."
+        },
+        {
+          "espacio_id": "ESP-CYL-04",
+          "nombre": "Valcorba2.6.B12",
+          "superficie_parcela_m2": 38719,
+          "base_superficie": "ver registro de identidades",
+          "techo_efectivo_planta_baja_m2": 17423.55,
+          "margen_techo_frente_subtotal_conocido_m2": [
+            8536.77,
+            6608.71
+          ],
+          "cubre_subtotal_conocido_compacto": true,
+          "cubre_subtotal_conocido_holgado": true,
+          "supera_comprobacion_escalar_escenario_compacto": null,
+          "supera_comprobacion_escalar_escenario_holgado": null,
+          "base_techo": "Catastro38719m2 paraocupacion45%;edificabilidadasignada17456.81m2enpliego2024. Noequipararofertaactualplena.",
+          "admisibilidad": "inconcluso",
+          "limite": "Subtotal conocido: falta operación de recepción/expedición. Superarlo no acredita cobertura del programa total, forma, retranqueos, exteriores, maniobras ni crecimiento."
+        }
+      ]
+    },
+    {
+      "entregas": "ENTREGAS_CONTINUADAS",
+      "bloque_almacen": "reserva_mas_2_reposiciones",
+      "niveles_incluido_suelo": 3,
+      "pasillo_m": 4.2,
+      "bastidores_por_familia": 1607,
+      "superficie_almacen_m2": 4811.06,
+      "lados_almacen_m": [
+        82.1,
+        58.6
+      ],
+      "superficie_A_intervalo_m2": [
+        3143.74,
+        5071.8
+      ],
+      "subtotal_cubierto_conocido_intervalo_m2": [
+        7954.8,
+        9882.86
+      ],
+      "superficie_planta_total_intervalo_m2": null,
+      "superficie_exterior_camiones_intervalo_m2": [
+        3200.0,
+        4800.0
+      ],
+      "subtotal_conocido_y_exterior_intervalo_m2": [
+        11154.8,
+        14682.86
+      ],
+      "suma_aritmetica_cubierto_y_exterior_m2": null,
+      "stock_entrada_y_vacios": {
+        "entregas": "ENTREGAS_CONTINUADAS",
+        "cobertura_jornadas": 1,
+        "niveles_incluido_suelo": 2,
+        "pasillo_m": 4.2,
+        "superficie_m2": 1153.74,
+        "lados_m": [
+          46.9,
+          24.6
+        ],
+        "posiciones_por_fila": 35,
+        "pares_filas_por_familia": 3,
+        "pasillos_longitudinales": 4,
+        "pasillos_transversales": 2,
+        "capacidad_bastidores": 420,
+        "corrientes_segregadas_por_posicion": [
+          {
+            "id": "preformas_culata",
+            "bastidores": 107
+          },
+          {
+            "id": "preformas_ciguenal",
+            "bastidores": 107
+          },
+          {
+            "id": "vacios_culata",
+            "bastidores": 101
+          },
+          {
+            "id": "vacios_ciguenal",
+            "bastidores": 101
+          }
+        ],
+        "limite_segregacion": "Cada corriente tiene posiciones exclusivas identificadas; se comparten pasillos y estructura. No se mezcla con producto terminado ni se ocupa una misma posición dos veces. Requiere definir recepción, inspección y limpieza fuera de estas posiciones."
+      },
+      "programa_interior_completo": false,
+      "operacion_recepcion_expedicion_m2": null,
+      "ampliacion_remanente_programa_vigente_m2": null,
+      "contraste_parcelas": [
+        {
+          "espacio_id": "ESP-CYL-01",
+          "nombre": "Magaz M2-08 a M2-12, configuración de memoria",
+          "superficie_parcela_m2": 27662,
+          "base_superficie": "ver registro de identidades",
+          "techo_efectivo_planta_baja_m2": 21023.12,
+          "margen_techo_frente_subtotal_conocido_m2": [
+            13068.32,
+            11140.26
+          ],
+          "cubre_subtotal_conocido_compacto": true,
+          "cubre_subtotal_conocido_holgado": true,
+          "supera_comprobacion_escalar_escenario_compacto": null,
+          "supera_comprobacion_escalar_escenario_holgado": null,
+          "base_techo": "Coeficientes publicados sobre suma catastral de cinco lotes; no acredita régimen conjunto. Cuatro lotes como contraste auxiliar en configuraciones-magaz.json.",
+          "admisibilidad": "inconcluso",
+          "limite": "Subtotal conocido: falta operación de recepción/expedición. Superarlo no acredita cobertura del programa total, forma, retranqueos, exteriores, maniobras ni crecimiento."
+        },
+        {
+          "espacio_id": "ESP-ARA-01",
+          "nombre": "PLATEA, LI-1.7",
+          "superficie_parcela_m2": 35200.36,
+          "base_superficie": "ver registro de identidades",
+          "techo_efectivo_planta_baja_m2": 24640.25,
+          "margen_techo_frente_subtotal_conocido_m2": [
+            16685.45,
+            14757.39
+          ],
+          "cubre_subtotal_conocido_compacto": true,
+          "cubre_subtotal_conocido_holgado": true,
+          "supera_comprobacion_escalar_escenario_compacto": null,
+          "supera_comprobacion_escalar_escenario_holgado": null,
+          "base_techo": "Ficha individual LI-1.7: ocupación70%, techo35.200,36m² y retranqueos7,5m; no se usa el coeficiente0,85genérico. La nota proporcional de viales de la ficha se conserva como condición, sin sumar áreas no identificadas.",
+          "admisibilidad": "inconcluso",
+          "limite": "Subtotal conocido: falta operación de recepción/expedición. Superarlo no acredita cobertura del programa total, forma, retranqueos, exteriores, maniobras ni crecimiento."
+        },
+        {
+          "espacio_id": "ESP-ARA-03",
+          "nombre": "PLAZA, ALI-30",
+          "superficie_parcela_m2": 33773.0,
+          "base_superficie": "ver registro de identidades",
+          "techo_efectivo_planta_baja_m2": 25329.75,
+          "margen_techo_frente_subtotal_conocido_m2": [
+            17374.95,
+            15446.89
+          ],
+          "cubre_subtotal_conocido_compacto": true,
+          "cubre_subtotal_conocido_holgado": true,
+          "supera_comprobacion_escalar_escenario_compacto": null,
+          "supera_comprobacion_escalar_escenario_holgado": null,
+          "base_techo": "Ocupación máxima 75% sobre los 33.773 m² catastrales (25.329,75 m²) y edificabilidad máxima publicada de 40.529 m².",
+          "admisibilidad": "inconcluso",
+          "limite": "Subtotal conocido: falta operación de recepción/expedición. Superarlo no acredita cobertura del programa total, forma, retranqueos, exteriores, maniobras ni crecimiento."
+        },
+        {
+          "espacio_id": "ESP-CYL-03",
+          "nombre": "Ircio, agrupación propuesta 11.02 a 11.06",
+          "superficie_parcela_m2": 20600,
+          "base_superficie": "comercial; sin perímetro catastral común contrastado",
+          "techo_efectivo_planta_baja_m2": null,
+          "margen_techo_frente_subtotal_conocido_m2": null,
+          "cubre_subtotal_conocido_compacto": null,
+          "cubre_subtotal_conocido_holgado": null,
+          "supera_comprobacion_escalar_escenario_compacto": null,
+          "supera_comprobacion_escalar_escenario_holgado": null,
+          "base_techo": "Ocupación y edificabilidad específicas pendientes.",
+          "admisibilidad": "inconcluso",
+          "limite": "Subtotal conocido: falta operación de recepción/expedición. Superarlo no acredita cobertura del programa total, forma, retranqueos, exteriores, maniobras ni crecimiento."
+        },
+        {
+          "espacio_id": "ESP-GAL-04",
+          "nombre": "A Sionlla, agrupación propuesta D4B01A + D4B01A-2 + D4B01A-3",
+          "superficie_parcela_m2": 30932,
+          "base_superficie": "comercial; sin perímetro catastral común contrastado",
+          "techo_efectivo_planta_baja_m2": 15466,
+          "margen_techo_frente_subtotal_conocido_m2": [
+            7511.2,
+            5583.14
+          ],
+          "cubre_subtotal_conocido_compacto": true,
+          "cubre_subtotal_conocido_holgado": true,
+          "supera_comprobacion_escalar_escenario_compacto": null,
+          "supera_comprobacion_escalar_escenario_holgado": null,
+          "base_techo": "Cálculo teórico de ordenanza, condicionado al cruce de identidades y agrupación; no acredita encaje.",
+          "admisibilidad": "inconcluso",
+          "limite": "Subtotal conocido: falta operación de recepción/expedición. Superarlo no acredita cobertura del programa total, forma, retranqueos, exteriores, maniobras ni crecimiento."
+        },
+        {
+          "espacio_id": "ESP-GAL-05",
+          "nombre": "Viveiro, III.19",
+          "superficie_parcela_m2": 11545.06,
+          "base_superficie": "comercial; sin perímetro catastral común contrastado",
+          "techo_efectivo_planta_baja_m2": null,
+          "margen_techo_frente_subtotal_conocido_m2": null,
+          "cubre_subtotal_conocido_compacto": null,
+          "cubre_subtotal_conocido_holgado": null,
+          "supera_comprobacion_escalar_escenario_compacto": null,
+          "supera_comprobacion_escalar_escenario_holgado": null,
+          "base_techo": "Art.41tipoC:0,80m²/m²; ocupación máxima según plano de retranqueosP.2.2.1 no contrastado.",
+          "admisibilidad": "inconcluso",
+          "limite": "Subtotal conocido: falta operación de recepción/expedición. Superarlo no acredita cobertura del programa total, forma, retranqueos, exteriores, maniobras ni crecimiento."
+        },
+        {
+          "espacio_id": "ESP-CYL-04",
+          "nombre": "Valcorba2.6.B12",
+          "superficie_parcela_m2": 38719,
+          "base_superficie": "ver registro de identidades",
+          "techo_efectivo_planta_baja_m2": 17423.55,
+          "margen_techo_frente_subtotal_conocido_m2": [
+            9468.75,
+            7540.69
+          ],
+          "cubre_subtotal_conocido_compacto": true,
+          "cubre_subtotal_conocido_holgado": true,
+          "supera_comprobacion_escalar_escenario_compacto": null,
+          "supera_comprobacion_escalar_escenario_holgado": null,
+          "base_techo": "Catastro38719m2 paraocupacion45%;edificabilidadasignada17456.81m2enpliego2024. Noequipararofertaactualplena.",
+          "admisibilidad": "inconcluso",
+          "limite": "Subtotal conocido: falta operación de recepción/expedición. Superarlo no acredita cobertura del programa total, forma, retranqueos, exteriores, maniobras ni crecimiento."
+        }
+      ]
+    },
+    {
+      "entregas": "ENTREGAS_CONTINUADAS",
+      "bloque_almacen": "reserva_mas_2_reposiciones",
+      "niveles_incluido_suelo": 3,
+      "pasillo_m": 4.2,
+      "bastidores_por_familia": 1607,
+      "superficie_almacen_m2": 4811.06,
+      "lados_almacen_m": [
+        82.1,
+        58.6
+      ],
+      "superficie_A_intervalo_m2": [
+        5783.5,
+        7711.56
+      ],
+      "subtotal_cubierto_conocido_intervalo_m2": [
+        10594.56,
+        12522.62
+      ],
+      "superficie_planta_total_intervalo_m2": null,
+      "superficie_exterior_camiones_intervalo_m2": [
+        3200.0,
+        4800.0
+      ],
+      "subtotal_conocido_y_exterior_intervalo_m2": [
+        13794.56,
+        17322.62
+      ],
+      "suma_aritmetica_cubierto_y_exterior_m2": null,
+      "stock_entrada_y_vacios": {
+        "entregas": "ENTREGAS_CONTINUADAS",
+        "cobertura_jornadas": 2,
+        "niveles_incluido_suelo": 1,
+        "pasillo_m": 4.2,
+        "superficie_m2": 3793.5,
+        "lados_m": [
+          84.3,
+          45.0
+        ],
+        "posiciones_por_fila": 69,
+        "pares_filas_por_familia": 6,
+        "pasillos_longitudinales": 7,
+        "pasillos_transversales": 2,
+        "capacidad_bastidores": 828,
+        "corrientes_segregadas_por_posicion": [
+          {
+            "id": "preformas_culata",
+            "bastidores": 213
+          },
+          {
+            "id": "preformas_ciguenal",
+            "bastidores": 213
+          },
+          {
+            "id": "vacios_culata",
+            "bastidores": 201
+          },
+          {
+            "id": "vacios_ciguenal",
+            "bastidores": 201
+          }
+        ],
+        "limite_segregacion": "Cada corriente tiene posiciones exclusivas identificadas; se comparten pasillos y estructura. No se mezcla con producto terminado ni se ocupa una misma posición dos veces. Requiere definir recepción, inspección y limpieza fuera de estas posiciones."
+      },
+      "programa_interior_completo": false,
+      "operacion_recepcion_expedicion_m2": null,
+      "ampliacion_remanente_programa_vigente_m2": null,
+      "contraste_parcelas": [
+        {
+          "espacio_id": "ESP-CYL-01",
+          "nombre": "Magaz M2-08 a M2-12, configuración de memoria",
+          "superficie_parcela_m2": 27662,
+          "base_superficie": "ver registro de identidades",
+          "techo_efectivo_planta_baja_m2": 21023.12,
+          "margen_techo_frente_subtotal_conocido_m2": [
+            10428.56,
+            8500.5
+          ],
+          "cubre_subtotal_conocido_compacto": true,
+          "cubre_subtotal_conocido_holgado": true,
+          "supera_comprobacion_escalar_escenario_compacto": null,
+          "supera_comprobacion_escalar_escenario_holgado": null,
+          "base_techo": "Coeficientes publicados sobre suma catastral de cinco lotes; no acredita régimen conjunto. Cuatro lotes como contraste auxiliar en configuraciones-magaz.json.",
+          "admisibilidad": "inconcluso",
+          "limite": "Subtotal conocido: falta operación de recepción/expedición. Superarlo no acredita cobertura del programa total, forma, retranqueos, exteriores, maniobras ni crecimiento."
+        },
+        {
+          "espacio_id": "ESP-ARA-01",
+          "nombre": "PLATEA, LI-1.7",
+          "superficie_parcela_m2": 35200.36,
+          "base_superficie": "ver registro de identidades",
+          "techo_efectivo_planta_baja_m2": 24640.25,
+          "margen_techo_frente_subtotal_conocido_m2": [
+            14045.69,
+            12117.63
+          ],
+          "cubre_subtotal_conocido_compacto": true,
+          "cubre_subtotal_conocido_holgado": true,
+          "supera_comprobacion_escalar_escenario_compacto": null,
+          "supera_comprobacion_escalar_escenario_holgado": null,
+          "base_techo": "Ficha individual LI-1.7: ocupación70%, techo35.200,36m² y retranqueos7,5m; no se usa el coeficiente0,85genérico. La nota proporcional de viales de la ficha se conserva como condición, sin sumar áreas no identificadas.",
+          "admisibilidad": "inconcluso",
+          "limite": "Subtotal conocido: falta operación de recepción/expedición. Superarlo no acredita cobertura del programa total, forma, retranqueos, exteriores, maniobras ni crecimiento."
+        },
+        {
+          "espacio_id": "ESP-ARA-03",
+          "nombre": "PLAZA, ALI-30",
+          "superficie_parcela_m2": 33773.0,
+          "base_superficie": "ver registro de identidades",
+          "techo_efectivo_planta_baja_m2": 25329.75,
+          "margen_techo_frente_subtotal_conocido_m2": [
+            14735.19,
+            12807.13
+          ],
+          "cubre_subtotal_conocido_compacto": true,
+          "cubre_subtotal_conocido_holgado": true,
+          "supera_comprobacion_escalar_escenario_compacto": null,
+          "supera_comprobacion_escalar_escenario_holgado": null,
+          "base_techo": "Ocupación máxima 75% sobre los 33.773 m² catastrales (25.329,75 m²) y edificabilidad máxima publicada de 40.529 m².",
+          "admisibilidad": "inconcluso",
+          "limite": "Subtotal conocido: falta operación de recepción/expedición. Superarlo no acredita cobertura del programa total, forma, retranqueos, exteriores, maniobras ni crecimiento."
+        },
+        {
+          "espacio_id": "ESP-CYL-03",
+          "nombre": "Ircio, agrupación propuesta 11.02 a 11.06",
+          "superficie_parcela_m2": 20600,
+          "base_superficie": "comercial; sin perímetro catastral común contrastado",
+          "techo_efectivo_planta_baja_m2": null,
+          "margen_techo_frente_subtotal_conocido_m2": null,
+          "cubre_subtotal_conocido_compacto": null,
+          "cubre_subtotal_conocido_holgado": null,
+          "supera_comprobacion_escalar_escenario_compacto": null,
+          "supera_comprobacion_escalar_escenario_holgado": null,
+          "base_techo": "Ocupación y edificabilidad específicas pendientes.",
+          "admisibilidad": "inconcluso",
+          "limite": "Subtotal conocido: falta operación de recepción/expedición. Superarlo no acredita cobertura del programa total, forma, retranqueos, exteriores, maniobras ni crecimiento."
+        },
+        {
+          "espacio_id": "ESP-GAL-04",
+          "nombre": "A Sionlla, agrupación propuesta D4B01A + D4B01A-2 + D4B01A-3",
+          "superficie_parcela_m2": 30932,
+          "base_superficie": "comercial; sin perímetro catastral común contrastado",
+          "techo_efectivo_planta_baja_m2": 15466,
+          "margen_techo_frente_subtotal_conocido_m2": [
+            4871.44,
+            2943.38
+          ],
+          "cubre_subtotal_conocido_compacto": true,
+          "cubre_subtotal_conocido_holgado": true,
+          "supera_comprobacion_escalar_escenario_compacto": null,
+          "supera_comprobacion_escalar_escenario_holgado": null,
+          "base_techo": "Cálculo teórico de ordenanza, condicionado al cruce de identidades y agrupación; no acredita encaje.",
+          "admisibilidad": "inconcluso",
+          "limite": "Subtotal conocido: falta operación de recepción/expedición. Superarlo no acredita cobertura del programa total, forma, retranqueos, exteriores, maniobras ni crecimiento."
+        },
+        {
+          "espacio_id": "ESP-GAL-05",
+          "nombre": "Viveiro, III.19",
+          "superficie_parcela_m2": 11545.06,
+          "base_superficie": "comercial; sin perímetro catastral común contrastado",
+          "techo_efectivo_planta_baja_m2": null,
+          "margen_techo_frente_subtotal_conocido_m2": null,
+          "cubre_subtotal_conocido_compacto": null,
+          "cubre_subtotal_conocido_holgado": null,
+          "supera_comprobacion_escalar_escenario_compacto": null,
+          "supera_comprobacion_escalar_escenario_holgado": null,
+          "base_techo": "Art.41tipoC:0,80m²/m²; ocupación máxima según plano de retranqueosP.2.2.1 no contrastado.",
+          "admisibilidad": "inconcluso",
+          "limite": "Subtotal conocido: falta operación de recepción/expedición. Superarlo no acredita cobertura del programa total, forma, retranqueos, exteriores, maniobras ni crecimiento."
+        },
+        {
+          "espacio_id": "ESP-CYL-04",
+          "nombre": "Valcorba2.6.B12",
+          "superficie_parcela_m2": 38719,
+          "base_superficie": "ver registro de identidades",
+          "techo_efectivo_planta_baja_m2": 17423.55,
+          "margen_techo_frente_subtotal_conocido_m2": [
+            6828.99,
+            4900.93
+          ],
+          "cubre_subtotal_conocido_compacto": true,
+          "cubre_subtotal_conocido_holgado": true,
+          "supera_comprobacion_escalar_escenario_compacto": null,
+          "supera_comprobacion_escalar_escenario_holgado": null,
+          "base_techo": "Catastro38719m2 paraocupacion45%;edificabilidadasignada17456.81m2enpliego2024. Noequipararofertaactualplena.",
+          "admisibilidad": "inconcluso",
+          "limite": "Subtotal conocido: falta operación de recepción/expedición. Superarlo no acredita cobertura del programa total, forma, retranqueos, exteriores, maniobras ni crecimiento."
+        }
+      ]
+    },
+    {
+      "entregas": "ENTREGAS_CONTINUADAS",
+      "bloque_almacen": "reserva_mas_2_reposiciones",
+      "niveles_incluido_suelo": 3,
+      "pasillo_m": 4.2,
+      "bastidores_por_familia": 1607,
+      "superficie_almacen_m2": 4811.06,
+      "lados_almacen_m": [
+        82.1,
+        58.6
+      ],
+      "superficie_A_intervalo_m2": [
+        4075.72,
+        6003.78
+      ],
+      "subtotal_cubierto_conocido_intervalo_m2": [
+        8886.78,
+        10814.84
+      ],
+      "superficie_planta_total_intervalo_m2": null,
+      "superficie_exterior_camiones_intervalo_m2": [
+        3200.0,
+        4800.0
+      ],
+      "subtotal_conocido_y_exterior_intervalo_m2": [
+        12086.78,
+        15614.84
+      ],
+      "suma_aritmetica_cubierto_y_exterior_m2": null,
+      "stock_entrada_y_vacios": {
+        "entregas": "ENTREGAS_CONTINUADAS",
+        "cobertura_jornadas": 2,
+        "niveles_incluido_suelo": 2,
+        "pasillo_m": 4.2,
+        "superficie_m2": 2085.72,
+        "lados_m": [
+          54.6,
+          38.2
+        ],
+        "posiciones_por_fila": 42,
+        "pares_filas_por_familia": 5,
+        "pasillos_longitudinales": 6,
+        "pasillos_transversales": 2,
+        "capacidad_bastidores": 840,
+        "corrientes_segregadas_por_posicion": [
+          {
+            "id": "preformas_culata",
+            "bastidores": 213
+          },
+          {
+            "id": "preformas_ciguenal",
+            "bastidores": 213
+          },
+          {
+            "id": "vacios_culata",
+            "bastidores": 201
+          },
+          {
+            "id": "vacios_ciguenal",
+            "bastidores": 201
+          }
+        ],
+        "limite_segregacion": "Cada corriente tiene posiciones exclusivas identificadas; se comparten pasillos y estructura. No se mezcla con producto terminado ni se ocupa una misma posición dos veces. Requiere definir recepción, inspección y limpieza fuera de estas posiciones."
+      },
+      "programa_interior_completo": false,
+      "operacion_recepcion_expedicion_m2": null,
+      "ampliacion_remanente_programa_vigente_m2": null,
+      "contraste_parcelas": [
+        {
+          "espacio_id": "ESP-CYL-01",
+          "nombre": "Magaz M2-08 a M2-12, configuración de memoria",
+          "superficie_parcela_m2": 27662,
+          "base_superficie": "ver registro de identidades",
+          "techo_efectivo_planta_baja_m2": 21023.12,
+          "margen_techo_frente_subtotal_conocido_m2": [
+            12136.34,
+            10208.28
+          ],
+          "cubre_subtotal_conocido_compacto": true,
+          "cubre_subtotal_conocido_holgado": true,
+          "supera_comprobacion_escalar_escenario_compacto": null,
+          "supera_comprobacion_escalar_escenario_holgado": null,
+          "base_techo": "Coeficientes publicados sobre suma catastral de cinco lotes; no acredita régimen conjunto. Cuatro lotes como contraste auxiliar en configuraciones-magaz.json.",
+          "admisibilidad": "inconcluso",
+          "limite": "Subtotal conocido: falta operación de recepción/expedición. Superarlo no acredita cobertura del programa total, forma, retranqueos, exteriores, maniobras ni crecimiento."
+        },
+        {
+          "espacio_id": "ESP-ARA-01",
+          "nombre": "PLATEA, LI-1.7",
+          "superficie_parcela_m2": 35200.36,
+          "base_superficie": "ver registro de identidades",
+          "techo_efectivo_planta_baja_m2": 24640.25,
+          "margen_techo_frente_subtotal_conocido_m2": [
+            15753.47,
+            13825.41
+          ],
+          "cubre_subtotal_conocido_compacto": true,
+          "cubre_subtotal_conocido_holgado": true,
+          "supera_comprobacion_escalar_escenario_compacto": null,
+          "supera_comprobacion_escalar_escenario_holgado": null,
+          "base_techo": "Ficha individual LI-1.7: ocupación70%, techo35.200,36m² y retranqueos7,5m; no se usa el coeficiente0,85genérico. La nota proporcional de viales de la ficha se conserva como condición, sin sumar áreas no identificadas.",
+          "admisibilidad": "inconcluso",
+          "limite": "Subtotal conocido: falta operación de recepción/expedición. Superarlo no acredita cobertura del programa total, forma, retranqueos, exteriores, maniobras ni crecimiento."
+        },
+        {
+          "espacio_id": "ESP-ARA-03",
+          "nombre": "PLAZA, ALI-30",
+          "superficie_parcela_m2": 33773.0,
+          "base_superficie": "ver registro de identidades",
+          "techo_efectivo_planta_baja_m2": 25329.75,
+          "margen_techo_frente_subtotal_conocido_m2": [
+            16442.97,
+            14514.91
+          ],
+          "cubre_subtotal_conocido_compacto": true,
+          "cubre_subtotal_conocido_holgado": true,
+          "supera_comprobacion_escalar_escenario_compacto": null,
+          "supera_comprobacion_escalar_escenario_holgado": null,
+          "base_techo": "Ocupación máxima 75% sobre los 33.773 m² catastrales (25.329,75 m²) y edificabilidad máxima publicada de 40.529 m².",
+          "admisibilidad": "inconcluso",
+          "limite": "Subtotal conocido: falta operación de recepción/expedición. Superarlo no acredita cobertura del programa total, forma, retranqueos, exteriores, maniobras ni crecimiento."
+        },
+        {
+          "espacio_id": "ESP-CYL-03",
+          "nombre": "Ircio, agrupación propuesta 11.02 a 11.06",
+          "superficie_parcela_m2": 20600,
+          "base_superficie": "comercial; sin perímetro catastral común contrastado",
+          "techo_efectivo_planta_baja_m2": null,
+          "margen_techo_frente_subtotal_conocido_m2": null,
+          "cubre_subtotal_conocido_compacto": null,
+          "cubre_subtotal_conocido_holgado": null,
+          "supera_comprobacion_escalar_escenario_compacto": null,
+          "supera_comprobacion_escalar_escenario_holgado": null,
+          "base_techo": "Ocupación y edificabilidad específicas pendientes.",
+          "admisibilidad": "inconcluso",
+          "limite": "Subtotal conocido: falta operación de recepción/expedición. Superarlo no acredita cobertura del programa total, forma, retranqueos, exteriores, maniobras ni crecimiento."
+        },
+        {
+          "espacio_id": "ESP-GAL-04",
+          "nombre": "A Sionlla, agrupación propuesta D4B01A + D4B01A-2 + D4B01A-3",
+          "superficie_parcela_m2": 30932,
+          "base_superficie": "comercial; sin perímetro catastral común contrastado",
+          "techo_efectivo_planta_baja_m2": 15466,
+          "margen_techo_frente_subtotal_conocido_m2": [
+            6579.22,
+            4651.16
+          ],
+          "cubre_subtotal_conocido_compacto": true,
+          "cubre_subtotal_conocido_holgado": true,
+          "supera_comprobacion_escalar_escenario_compacto": null,
+          "supera_comprobacion_escalar_escenario_holgado": null,
+          "base_techo": "Cálculo teórico de ordenanza, condicionado al cruce de identidades y agrupación; no acredita encaje.",
+          "admisibilidad": "inconcluso",
+          "limite": "Subtotal conocido: falta operación de recepción/expedición. Superarlo no acredita cobertura del programa total, forma, retranqueos, exteriores, maniobras ni crecimiento."
+        },
+        {
+          "espacio_id": "ESP-GAL-05",
+          "nombre": "Viveiro, III.19",
+          "superficie_parcela_m2": 11545.06,
+          "base_superficie": "comercial; sin perímetro catastral común contrastado",
+          "techo_efectivo_planta_baja_m2": null,
+          "margen_techo_frente_subtotal_conocido_m2": null,
+          "cubre_subtotal_conocido_compacto": null,
+          "cubre_subtotal_conocido_holgado": null,
+          "supera_comprobacion_escalar_escenario_compacto": null,
+          "supera_comprobacion_escalar_escenario_holgado": null,
+          "base_techo": "Art.41tipoC:0,80m²/m²; ocupación máxima según plano de retranqueosP.2.2.1 no contrastado.",
+          "admisibilidad": "inconcluso",
+          "limite": "Subtotal conocido: falta operación de recepción/expedición. Superarlo no acredita cobertura del programa total, forma, retranqueos, exteriores, maniobras ni crecimiento."
+        },
+        {
+          "espacio_id": "ESP-CYL-04",
+          "nombre": "Valcorba2.6.B12",
+          "superficie_parcela_m2": 38719,
+          "base_superficie": "ver registro de identidades",
+          "techo_efectivo_planta_baja_m2": 17423.55,
+          "margen_techo_frente_subtotal_conocido_m2": [
+            8536.77,
+            6608.71
+          ],
+          "cubre_subtotal_conocido_compacto": true,
+          "cubre_subtotal_conocido_holgado": true,
+          "supera_comprobacion_escalar_escenario_compacto": null,
+          "supera_comprobacion_escalar_escenario_holgado": null,
+          "base_techo": "Catastro38719m2 paraocupacion45%;edificabilidadasignada17456.81m2enpliego2024. Noequipararofertaactualplena.",
+          "admisibilidad": "inconcluso",
+          "limite": "Subtotal conocido: falta operación de recepción/expedición. Superarlo no acredita cobertura del programa total, forma, retranqueos, exteriores, maniobras ni crecimiento."
+        }
+      ]
+    }
+  ],
+  "operacion_recepcion_expedicion": {
+    "estado": "no_cuantificada_no_sustituir_por_cero",
+    "superficie_minima_m2": null,
+    "superficie_estandar_m2": null,
+    "funciones": [
+      "Carga y descarga interior",
+      "Recepción e identificación/inspección de entrada",
+      "Preparación de expediciones",
+      "Inspección y limpieza de retornables"
+    ],
+    "cantidad_por_evento_bastidores": null,
+    "incluye_stock_ya_contado": false,
+    "limite": "Se definirá una operación concreta y sus posiciones; una posición de stock en proceso no se vuelve a sumar sin perfil temporal. No se conserva la reserva antigua650–950m² como operación completa porque incluía preformas y vacíos."
+  },
+  "programa_antecedente_distribuido": {
+    "estado": "antecedente_geometrico_no_representa_stock_vigente",
+    "bloques_funcionales_A": [
+      {
+        "id": "PROD-CUL",
+        "superficie_minima_m2": 420.0,
+        "superficie_estandar_m2": 720.0
+      },
+      {
+        "id": "PROD-CIG",
+        "superficie_minima_m2": 650.0,
+        "superficie_estandar_m2": 1100.0
+      },
+      {
+        "id": "SUP-01-07",
+        "superficie_minima_m2": 650.0,
+        "superficie_estandar_m2": 950.0
+      },
+      {
+        "id": "SUP-02",
+        "superficie_minima_m2": 220.0,
+        "superficie_estandar_m2": 958.06
+      },
+      {
+        "id": "SUP-03",
+        "superficie_minima_m2": 110.0,
+        "superficie_estandar_m2": 180.0
+      },
+      {
+        "id": "SUP-04",
+        "superficie_minima_m2": 150.0,
+        "superficie_estandar_m2": 260.0
+      },
+      {
+        "id": "SUP-05-06",
+        "superficie_minima_m2": 260.0,
+        "superficie_estandar_m2": 420.0
+      },
+      {
+        "id": "SUP-08",
+        "superficie_minima_m2": 180.0,
+        "superficie_estandar_m2": 280.0
+      }
+    ],
+    "bloque_almacen_referencia": {
+      "entregas": "ENTREGAS_CONTINUADAS",
+      "bloque": "reserva_mas_2_reposiciones",
+      "niveles_incluido_suelo": 3,
+      "pasillo_m": 4.2,
+      "superficie_m2": 4811.06
+    },
+    "plantilla_distribucion": {
+      "niveles_de_estudio": [
+        3,
+        2
+      ],
+      "pasillo_troncal_m": 4.2
+    },
+    "escenario_cubierto_inicial_m2": [
+      7451.06,
+      9679.12
+    ],
+    "limite": "Datos cuantitativos usados para auditar las cajas anteriores. Incluían recepción y stocks en650–950m². No son el programa vigente ni acreditan ampliación remanente tras la nueva política de suministro."
+  },
+  "diagnostico_programa_vigente": {
+    "programa_interior_completo": false,
+    "superficie_interior_total_m2": null,
+    "programa_vigente_distribuido": false,
+    "ampliacion_remanente_programa_vigente_m2": null,
+    "incremento_minimo_sobre_antiguo_holgado_m2": 1135.72,
+    "limite": "Las naves y reservas de ampliación anteriores tienen geometría de antecedente, pero carecen de distribución del stock vigente. Hay que cuantificar operación de recepción/expedición y revisar nave, exteriores y crecimiento; el subtotal conocido no acredita cobertura completa ni permite conservar reserva futura."
+  },
+  "plantillas_distribucion": {
+    "estado": "antecedente_distribuido_con_stock_recepcion_950_no_programa_vigente",
+    "niveles_de_estudio": [
+      3,
+      2
+    ],
+    "pasillo_troncal_m": 4.2,
+    "criterio": "Mantener dimensiones calculadas del almacén y reservas holgadas de cada función; disponer una banda productiva lateral y una fila de producción/recepción con auxiliares conectados a corredores. Las áreas de cuerpos son reservas funcionales, sin validar dotación, ciclos ni huellas instaladas. La forma elegida no es una nave mínima u óptima.",
+    "contabilizacion": "SUP-02 se sustituye en esta variante por WIP de 100 m² más la unión no solapada de los corredores dibujados. Los pasillos del almacén ya están dentro de su bloque. Los espacios interiores no asignados no son reserva de crecimiento ni prueban suficiencia de las funciones.",
+    "limite": "Caja interior de estudio del programa anterior. Conserva recepción/stock de950m², no el nuevo stock2085,72m² más operaciónND. Sirve para auditar geometría anterior; no acredita programa vigente ni reserva remanente. No sustituye estructura, cerramientos o proyecto de seguridad.",
+    "programa_vigente_representado": false,
+    "variantes": [
+      {
+        "niveles_incluido_suelo": 3,
+        "caja_interior_m": [
+          110.3,
+          98.2
+        ],
+        "caja_interior_superficie_m2": 10831.46,
+        "rectangulos": [
+          {
+            "id": "ALMACEN",
+            "tipo": "almacen",
+            "origen_m": [
+              0,
+              0
+            ],
+            "dimensiones_m": [
+              82.1,
+              58.6
+            ],
+            "superficie_m2": 4811.06
+          },
+          {
+            "id": "PROD-CUL",
+            "tipo": "funcion",
+            "origen_m": [
+              86.3,
+              0
+            ],
+            "dimensiones_m": [
+              24,
+              30
+            ],
+            "superficie_m2": 720
+          },
+          {
+            "id": "PROD-CIG",
+            "tipo": "funcion",
+            "origen_m": [
+              0,
+              64.2
+            ],
+            "dimensiones_m": [
+              44,
+              25
+            ],
+            "superficie_m2": 1100
+          },
+          {
+            "id": "SUP-01-07",
+            "tipo": "funcion",
+            "origen_m": [
+              44,
+              64.2
+            ],
+            "dimensiones_m": [
+              38,
+              25
+            ],
+            "superficie_m2": 950
+          },
+          {
+            "id": "SUP-03",
+            "tipo": "funcion",
+            "origen_m": [
+              100.3,
+              42.0
+            ],
+            "dimensiones_m": [
+              10,
+              18
+            ],
+            "superficie_m2": 180
+          },
+          {
+            "id": "SUP-04",
+            "tipo": "funcion",
+            "origen_m": [
+              86.3,
+              64.2
+            ],
+            "dimensiones_m": [
+              13,
+              20
+            ],
+            "superficie_m2": 260
+          },
+          {
+            "id": "SUP-05-06",
+            "tipo": "funcion",
+            "origen_m": [
+              86.3,
+              30
+            ],
+            "dimensiones_m": [
+              14,
+              30
+            ],
+            "superficie_m2": 420
+          },
+          {
+            "id": "SUP-08",
+            "tipo": "funcion",
+            "origen_m": [
+              86.3,
+              84.2
+            ],
+            "dimensiones_m": [
+              20,
+              14
+            ],
+            "superficie_m2": 280
+          },
+          {
+            "id": "SUP-02-WIP",
+            "tipo": "wip",
+            "origen_m": [
+              99.3,
+              64.2
+            ],
+            "dimensiones_m": [
+              10,
+              10
+            ],
+            "superficie_m2": 100
+          },
+          {
+            "id": "CIRC-FRONTAL",
+            "tipo": "circulacion",
+            "origen_m": [
+              0,
+              60.0
+            ],
+            "dimensiones_m": [
+              110.3,
+              4.2
+            ],
+            "superficie_m2": 463.26
+          },
+          {
+            "id": "CIRC-LATERAL",
+            "tipo": "circulacion",
+            "origen_m": [
+              82.1,
+              0
+            ],
+            "dimensiones_m": [
+              4.2,
+              60.0
+            ],
+            "superficie_m2": 252.0
+          },
+          {
+            "id": "CIRC-AUXILIARES",
+            "tipo": "circulacion",
+            "origen_m": [
+              82.1,
+              64.2
+            ],
+            "dimensiones_m": [
+              4.2,
+              34
+            ],
+            "superficie_m2": 142.8
+          }
+        ],
+        "conexiones_a_circulacion": {
+          "ALMACEN": [
+            "CIRC-LATERAL"
+          ],
+          "PROD-CUL": [
+            "CIRC-LATERAL"
+          ],
+          "PROD-CIG": [
+            "CIRC-FRONTAL"
+          ],
+          "SUP-01-07": [
+            "CIRC-FRONTAL"
+          ],
+          "SUP-03": [
+            "CIRC-FRONTAL"
+          ],
+          "SUP-04": [
+            "CIRC-FRONTAL",
+            "CIRC-AUXILIARES"
+          ],
+          "SUP-05-06": [
+            "CIRC-FRONTAL",
+            "CIRC-LATERAL"
+          ],
+          "SUP-08": [
+            "CIRC-AUXILIARES"
+          ],
+          "SUP-02-WIP": [
+            "CIRC-FRONTAL"
+          ]
+        },
+        "contenidos_sin_solape_y_circulacion_conectada": true,
+        "superficie_circulacion_troncal_m2": 858.06,
+        "superficie_SUP_02_con_WIP_m2": 958.06,
+        "superficie_funciones_y_circulacion_m2": 9679.12,
+        "superficie_interior_no_asignada_m2": 1152.34,
+        "capacidad_productiva_y_maniobras_validadas": false,
+        "programa_vigente_representado": false,
+        "ampliacion_remanente_programa_vigente_m2": null
+      },
+      {
+        "niveles_incluido_suelo": 2,
+        "caja_interior_m": [
+          125.7,
+          110.4
+        ],
+        "caja_interior_superficie_m2": 13877.28,
+        "rectangulos": [
+          {
+            "id": "ALMACEN",
+            "tipo": "almacen",
+            "origen_m": [
+              0,
+              0
+            ],
+            "dimensiones_m": [
+              97.5,
+              72.2
+            ],
+            "superficie_m2": 7039.5
+          },
+          {
+            "id": "PROD-CUL",
+            "tipo": "funcion",
+            "origen_m": [
+              101.7,
+              0
+            ],
+            "dimensiones_m": [
+              24,
+              30
+            ],
+            "superficie_m2": 720
+          },
+          {
+            "id": "PROD-CIG",
+            "tipo": "funcion",
+            "origen_m": [
+              0,
+              76.4
+            ],
+            "dimensiones_m": [
+              44,
+              25
+            ],
+            "superficie_m2": 1100
+          },
+          {
+            "id": "SUP-01-07",
+            "tipo": "funcion",
+            "origen_m": [
+              44,
+              76.4
+            ],
+            "dimensiones_m": [
+              38,
+              25
+            ],
+            "superficie_m2": 950
+          },
+          {
+            "id": "SUP-03",
+            "tipo": "funcion",
+            "origen_m": [
+              115.7,
+              54.2
+            ],
+            "dimensiones_m": [
+              10,
+              18
+            ],
+            "superficie_m2": 180
+          },
+          {
+            "id": "SUP-04",
+            "tipo": "funcion",
+            "origen_m": [
+              101.7,
+              76.4
+            ],
+            "dimensiones_m": [
+              13,
+              20
+            ],
+            "superficie_m2": 260
+          },
+          {
+            "id": "SUP-05-06",
+            "tipo": "funcion",
+            "origen_m": [
+              101.7,
+              30
+            ],
+            "dimensiones_m": [
+              14,
+              30
+            ],
+            "superficie_m2": 420
+          },
+          {
+            "id": "SUP-08",
+            "tipo": "funcion",
+            "origen_m": [
+              101.7,
+              96.4
+            ],
+            "dimensiones_m": [
+              20,
+              14
+            ],
+            "superficie_m2": 280
+          },
+          {
+            "id": "SUP-02-WIP",
+            "tipo": "wip",
+            "origen_m": [
+              114.7,
+              76.4
+            ],
+            "dimensiones_m": [
+              10,
+              10
+            ],
+            "superficie_m2": 100
+          },
+          {
+            "id": "CIRC-FRONTAL",
+            "tipo": "circulacion",
+            "origen_m": [
+              0,
+              72.2
+            ],
+            "dimensiones_m": [
+              125.7,
+              4.2
+            ],
+            "superficie_m2": 527.94
+          },
+          {
+            "id": "CIRC-LATERAL",
+            "tipo": "circulacion",
+            "origen_m": [
+              97.5,
+              0
+            ],
+            "dimensiones_m": [
+              4.2,
+              72.2
+            ],
+            "superficie_m2": 303.24
+          },
+          {
+            "id": "CIRC-AUXILIARES",
+            "tipo": "circulacion",
+            "origen_m": [
+              97.5,
+              76.4
+            ],
+            "dimensiones_m": [
+              4.2,
+              34
+            ],
+            "superficie_m2": 142.8
+          }
+        ],
+        "conexiones_a_circulacion": {
+          "ALMACEN": [
+            "CIRC-FRONTAL",
+            "CIRC-LATERAL"
+          ],
+          "PROD-CUL": [
+            "CIRC-LATERAL"
+          ],
+          "PROD-CIG": [
+            "CIRC-FRONTAL"
+          ],
+          "SUP-01-07": [
+            "CIRC-FRONTAL"
+          ],
+          "SUP-03": [
+            "CIRC-FRONTAL"
+          ],
+          "SUP-04": [
+            "CIRC-FRONTAL",
+            "CIRC-AUXILIARES"
+          ],
+          "SUP-05-06": [
+            "CIRC-LATERAL"
+          ],
+          "SUP-08": [
+            "CIRC-AUXILIARES"
+          ],
+          "SUP-02-WIP": [
+            "CIRC-FRONTAL"
+          ]
+        },
+        "contenidos_sin_solape_y_circulacion_conectada": true,
+        "superficie_circulacion_troncal_m2": 973.98,
+        "superficie_SUP_02_con_WIP_m2": 1073.98,
+        "superficie_funciones_y_circulacion_m2": 12023.48,
+        "superficie_interior_no_asignada_m2": 1853.8,
+        "capacidad_productiva_y_maniobras_validadas": false,
+        "programa_vigente_representado": false,
+        "ampliacion_remanente_programa_vigente_m2": null
+      }
+    ],
+    "interpretacion": "Antecedentes con recepción/stock de950m²; solo se auditan sus contornos y conexiones. No contienen el stock2085,72m² ni la operación pendiente, no representan el programa vigente y no acreditan reserva remanente."
   },
   "sintesis_cribado": {
     "emplazamiento_elegido": null,
@@ -505,9 +2467,9 @@
   },
   "trazabilidad": {
     "sha256_entradas": {
-      "data/emplazamiento/envolvente-planta-preliminar.json": "5c535129784b82b456e13d7f5863cbd2d81963a49a1077ddef4084146f7b4166",
-      "results/emplazamiento/almacenamiento-preliminar.json": "10429d953bdd69e4081c06bfd39cbf3853a8ac70288e8bf65bc7b7e1c1ba6f73"
+      "data/emplazamiento/envolvente-planta-preliminar.json": "52d4c462ec3af2901317de7c656a5c2bf9ae91d6fd16ea23d0eaa86851e0519f",
+      "results/emplazamiento/almacenamiento-preliminar.json": "fb9b9d2284047dd26c9645a7c7b756414e12d4a7a7ede5b032076fee824b0187"
     },
-    "sha256_codigo": "a7f358794e1b8b6cd32d18629ee3d1e6b7fe4e90dee6adfccd36dab11613dbcc"
+    "sha256_codigo": "3cadeadce87365a74fc3d77be5126608a6fc0b17c3b170aa3f7c388b9ef14276"
   }
 }

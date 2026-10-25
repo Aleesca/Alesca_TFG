@@ -1,4 +1,4 @@
-"""Deriva la cadencia BASE de 300.000 piezas buenas por familia y año."""
+"""Deriva la cadencia de referencia desde volumen y calendario declarados."""
 
 import argparse
 import hashlib
@@ -11,7 +11,9 @@ from calcular_calendario_emplazamiento import calcular
 def derivar(configuracion):
     """Deriva el intervalo objetivo por familia desde la apertura nominal BASE."""
     calendario = calcular(configuracion)
-    volumen = 300000
+    volumen = configuracion["volumen_referencia_por_familia"]
+    if isinstance(volumen, bool) or not isinstance(volumen, int) or volumen <= 0:
+        raise ValueError("Volumen de referencia entero positivo requerido")
     filas = []
     for fila in calendario["calendarios"]:
         if fila["escenario_calendario"] != "BASE":
@@ -31,6 +33,7 @@ def derivar(configuracion):
             }
         )
     return {
+        "escenario_produccion": f"V{volumen}",
         "anio": calendario["anio"],
         "cadencias": filas,
         "limite": "Objetivo medio por familia sobre la apertura nominal BASE; "

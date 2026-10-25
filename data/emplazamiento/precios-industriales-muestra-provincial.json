@@ -1,0 +1,148 @@
+{
+  "estado": "referencias_de_muestra_publica_industrial_desde_2023",
+  "fecha_consulta": "2026-10-24",
+  "metodo": "Media ponderada por superficie = suma de importes base de licitacion/tasacion de las parcelas de la muestra / suma de superficies de suelo. Solo suelo industrial no edificado y datos de 2023 en adelante; base sin IVA. Una parcela una vez; conservar importes publicados sin reconstruirlos con unitarios redondeados. No mezclar adjudicaciones ni naves. Contraste: media de referencias agregadas municipales con igual peso por municipio.",
+  "limite": "Muestra documental corta de oferta/tasacion municipal, dos municipios por provincia, sin censo provincial ni representatividad estadistica acreditada. No es media oficial del mercado provincial ni oferta de LI-1.7 o ALI-30. La ponderacion por superficie hace dominar los lotes mas grandes y municipios con mas suelo. Las fuentes 2023--2025 no son cotizaciones actualizadas automaticamente a 2026. No estiman acometidas, obras ni costes de division/transmision.",
+  "ofertas": [
+    {
+      "provincia": "Teruel",
+      "municipio": "Teruel",
+      "parcela": "Area 13.2 Frente a La Paz",
+      "superficie_m2": 1156,
+      "importe_base_eur": 80920,
+      "fecha_precio": "2024-05-21",
+      "uso": "industrial",
+      "base": "oferta_publica_sin_iva",
+      "urbanizacion_documentada": "Parcela urbana industrial municipal; suelo, sin valor de nave.",
+      "fuentes": [
+        {
+          "url": "https://www.boa.aragon.es/cgi-bin/EBOA/BRSCGI?CMD=VEROBJ&MLKOB=1333295192424&type=pdf",
+          "entidad": "Ayuntamiento de Teruel / BOP de Teruel",
+          "localizador": "BOP TE 96, 21-05-2024, pp.10--11, parcela Area 13.2: 1156 m2, tipo 80920 EUR, sin IVA.",
+          "copia_local": "data/emplazamiento/fuentes/precio-provincial/teruel-licitacion-parcela-area13-2-bop-2024.pdf"
+        }
+      ]
+    },
+    {
+      "provincia": "Teruel",
+      "municipio": "La Puebla de Valverde",
+      "parcela": "El Ventorrillo, finca 3",
+      "superficie_m2": 2625,
+      "importe_base_eur": 25284,
+      "fecha_precio": "2024-02-20",
+      "uso": "industrial",
+      "base": "oferta_publica_sin_iva",
+      "urbanizacion_documentada": "Suelo urbano industrial sin construccion; tasacion: agua, saneamiento, viales y alumbrado. Acometida electrica segun demanda.",
+      "fuentes": [
+        {
+          "url": "https://www.boa.aragon.es/cgi-bin/EBOA/BRSCGI?CMD=VEROBJ&MLKOB=1363158755454&type=pdf",
+          "entidad": "Ayuntamiento de La Puebla de Valverde / BOP de Teruel",
+          "localizador": "BOP TE 229, 27-11-2024, p.4: parcelas industriales, tasacion 9.63 EUR/m2 mas IVA; importe individual de la tasacion municipal de 20-02-2024, p.10, finca 3.",
+          "copia_local": "data/emplazamiento/fuentes/precio-provincial/teruel-ventorrillo-bop-licitacion-nov2024.pdf",
+          "tasacion_local": "data/emplazamiento/fuentes/precio-provincial/teruel-ventorrillo-tasacion-industrial-febrero-2024.pdf"
+        }
+      ]
+    },
+    {
+      "provincia": "Teruel",
+      "municipio": "La Puebla de Valverde",
+      "parcela": "El Ventorrillo, finca 5",
+      "superficie_m2": 1363,
+      "importe_base_eur": 13128.42,
+      "fecha_precio": "2024-02-20",
+      "uso": "industrial",
+      "base": "oferta_publica_sin_iva",
+      "urbanizacion_documentada": "Suelo urbano industrial sin construccion; tasacion: agua, saneamiento, viales y alumbrado. Acometida electrica segun demanda.",
+      "fuentes": [
+        {
+          "url": "https://www.boa.aragon.es/cgi-bin/EBOA/BRSCGI?CMD=VEROBJ&MLKOB=1363158755454&type=pdf",
+          "entidad": "Ayuntamiento de La Puebla de Valverde / BOP de Teruel",
+          "localizador": "BOP TE 229, 27-11-2024, p.4; importe individual de la tasacion municipal de 20-02-2024, p.10, finca 5.",
+          "copia_local": "data/emplazamiento/fuentes/precio-provincial/teruel-ventorrillo-bop-licitacion-nov2024.pdf",
+          "tasacion_local": "data/emplazamiento/fuentes/precio-provincial/teruel-ventorrillo-tasacion-industrial-febrero-2024.pdf"
+        }
+      ]
+    },
+    {
+      "provincia": "Teruel",
+      "municipio": "La Puebla de Valverde",
+      "parcela": "El Ventorrillo, finca 7",
+      "superficie_m2": 1908,
+      "importe_base_eur": 18377.86,
+      "fecha_precio": "2024-02-20",
+      "uso": "industrial",
+      "base": "oferta_publica_sin_iva",
+      "urbanizacion_documentada": "Suelo urbano industrial sin construccion; tasacion: agua, saneamiento, viales y alumbrado. Acometida electrica segun demanda.",
+      "fuentes": [
+        {
+          "url": "https://www.boa.aragon.es/cgi-bin/EBOA/BRSCGI?CMD=VEROBJ&MLKOB=1363158755454&type=pdf",
+          "entidad": "Ayuntamiento de La Puebla de Valverde / BOP de Teruel",
+          "localizador": "BOP TE 229, 27-11-2024, p.4; importe individual de la tasacion municipal de 20-02-2024, p.10, finca 7.",
+          "copia_local": "data/emplazamiento/fuentes/precio-provincial/teruel-ventorrillo-bop-licitacion-nov2024.pdf",
+          "tasacion_local": "data/emplazamiento/fuentes/precio-provincial/teruel-ventorrillo-tasacion-industrial-febrero-2024.pdf"
+        }
+      ]
+    },
+    {
+      "provincia": "Zaragoza",
+      "municipio": "Zaragoza",
+      "parcela": "PIGA Malpica-Santa Isabel",
+      "superficie_m2": 20981,
+      "importe_base_eur": 1993195,
+      "fecha_precio": "2023-12-15",
+      "uso": "industrial",
+      "base": "oferta_publica_sin_iva",
+      "urbanizacion_documentada": "Parcela industrial; anuncio municipal de 2023 la describe sin costes de urbanizacion ni cargas.",
+      "fuentes": [
+        {
+          "url": "https://bop.dpz.es/BOPZ/UploadServlet?ruta=Boletines%5C2023%5C286%5CEdictos%5Cbop_9466_2023.pdf",
+          "entidad": "Ayuntamiento de Zaragoza / BOP de Zaragoza",
+          "localizador": "BOPZ 286, 15-12-2023, anuncio 9466, p.9: 20981 m2, tipo 1993195 EUR sin IVA.",
+          "copia_local": "data/emplazamiento/fuentes/precio-provincial/zaragoza-malpica-licitacion-base-industrial-dic2023.pdf"
+        }
+      ]
+    },
+    {
+      "provincia": "Zaragoza",
+      "municipio": "Tauste",
+      "parcela": "Las Rozas II ZI-4.9 manzana 4",
+      "superficie_m2": 1090.8,
+      "importe_base_eur": 32724,
+      "fecha_precio": "2025-03-07",
+      "uso": "industrial",
+      "base": "oferta_publica_sin_iva",
+      "urbanizacion_documentada": "Suelo urbano consolidado industrial grado1; servicios individuales no descritos.",
+      "fuentes": [
+        {
+          "url": "https://bop.dpz.es/BOPZ/UploadServlet?ruta=Boletines%5C2025%5C53%5Cbop.pdf",
+          "entidad": "Ayuntamiento de Tauste / BOP de Zaragoza",
+          "localizador": "BOPZ 53, 07-03-2025, p.50: lote1, ZI-4.9, manzana4, Las Rozas II; 1090.80 m2, 32724 EUR sin IVA.",
+          "copia_local": "data/emplazamiento/fuentes/precio-provincial/zaragoza-tauste-las-rozas-industrial-mar2025.pdf"
+        }
+      ]
+    }
+  ],
+  "incidencias": [
+    "El Ventorrillo: se suman importes individuales 25284.00+13128.42+18377.86=56790.28 EUR; no se reconstruyen con9.63 EUR/m2 redondeados. La tabla anterior de la tasacion imprime total56790.27; su tabla final56790.28. La frase aislada sobre uso residencial en p. 3 contradice encabezado y tabla industrial; el BOP identifica las parcelas industriales. No se usa para acreditar aptitud de la planta."
+  ],
+  "fuente_tasacion_ventorrillo": {
+    "url": "https://contrataciondelestado.es/FileSystem/servlet/GetDocumentByIdServlet?DocumentIdParam=Y7hKuX6UKQVWTRdADK6V5iYFqij0kO1u%2B%2F1HH6eK8ZaJ0%2FYn6zv%2FgW%2FLjop9ei3bpw1ZVolbS0bR7Otg%2BPlBNPNFczmH94eEnnnQuH7rcr5t%2Fo8fNevwsujgRzaBbugn&cifrado=QUC1GjXXSiLkydRHJBmbpw%3D%3D",
+    "fecha": "2024-02-20",
+    "localizador": "Apartados 2,3 y6; valores individuales de fincas 3,5,7 enp.10.",
+    "copia_local": "data/emplazamiento/fuentes/precio-provincial/teruel-ventorrillo-tasacion-industrial-febrero-2024.pdf"
+  },
+  "fuentes_no_aplicadas": [
+    {
+      "fuente": "IAF PLATEA39 y PLAZA95 EUR/m2",
+      "motivo": "Fichas con fechaactualizacion2012 y notasgenerales2018; excluidas por requisito2023+."
+    },
+    {
+      "fuente": "Calatorao2024 SUI-4",
+      "motivo": "La licitacion exige urbanizacion y edificacion; no se equipara a solares con urbanizacion existente."
+    },
+    {
+      "fuente": "Valoracion municipal ZaragozaMPG198,2021--2022",
+      "motivo": "Anterior a2023 y muestra de otroambito, no media provincial."
+    }
+  ]
+}

@@ -41,8 +41,151 @@ def disponer(bastidores_por_familia, familias, niveles, pasillo, config):
     return min(candidatos, key=lambda fila: fila["superficie_m2"])
 
 
-def calcular(config, reserva, inmuebles):
+def calcular_politica_entrada(config, reserva, cadencia):
+    """Distribuye la unidad de carga autorizada, sin inferir rendimiento material."""
+    dias = [
+        r["dias_apertura_nominal"]
+        for r in cadencia["cadencias"]
+        if r["escenario_calendario"] == "BASE"
+    ]
+    if not dias or min(dias) <= 0:
+        raise ValueError("Se requiere calendario productivo positivo para la cobertura")
+    filas = []
+    base = (
+        config["disposicion"]["frente_bastidor_m"]
+        * config["disposicion"]["fondo_bastidor_m"]
+    )
+    for escenario in reserva["escenarios"]:
+        volumen = escenario["demanda_anual_por_familia"]
+        for cobertura in config["politica_entrada_y_retornables"][
+            "coberturas_jornadas"
+        ]:
+            if (
+                isinstance(cobertura, bool)
+                or not isinstance(cobertura, int)
+                or cobertura <= 0
+            ):
+                raise ValueError("La cobertura debe ser un número entero positivo")
+            bastidores = ceil(
+                volumen
+                / escenario["jornadas_entrega"]
+                * cobertura
+                / config["politica_entrada_y_retornables"]["piezas_por_bastidor_final"]
+            )
+            preformas = ceil(volumen / min(dias) * cobertura)
+            cargas_preformas = ceil(
+                preformas
+                / config["politica_entrada_y_retornables"][
+                    "piezas_por_bastidor_preformas"
+                ]
+            )
+            corrientes = [
+                {"id": "preformas_culata", "bastidores": cargas_preformas},
+                {"id": "preformas_ciguenal", "bastidores": cargas_preformas},
+                {"id": "vacios_culata", "bastidores": bastidores},
+                {"id": "vacios_ciguenal", "bastidores": bastidores},
+            ]
+            total = sum(r["bastidores"] for r in corrientes)
+            disposiciones = []
+            for niveles in config["politica_entrada_y_retornables"][
+                "niveles_sensibilidad"
+            ]:
+                entrada = disponer(
+                    cargas_preformas, 2, niveles, 4.2, config["disposicion"]
+                )
+                vacios = disponer(bastidores, 2, niveles, 4.2, config["disposicion"])
+                compartida = disponer(total, 1, niveles, 4.2, config["disposicion"])
+                disposiciones.append(
+                    {
+                        "niveles_incluido_suelo": niveles,
+                        "pasillo_m": 4.2,
+                        "preformas_bloque_separado": entrada,
+                        "vacios_bloque_separado": vacios,
+                        "suma_bloques_separados_m2": round(
+                            entrada["superficie_m2"] + vacios["superficie_m2"], 2
+                        ),
+                        "bloque_con_pasillos_compartidos": compartida,
+                        "corrientes_segregadas_por_posicion": corrientes,
+                        "limite_segregacion": "Cada corriente tiene posiciones exclusivas identificadas; se comparten pasillos y estructura. No se mezcla con producto terminado ni se ocupa una misma posición dos veces. Requiere definir recepción, inspección y limpieza fuera de estas posiciones.",
+                        "supera_reserva_conceptual_SUP_01_07_950_m2": compartida[
+                            "superficie_m2"
+                        ]
+                        > 950,
+                    }
+                )
+            filas.append(
+                {
+                    "entregas": escenario["escenario"],
+                    "cobertura_jornadas": cobertura,
+                    "jornadas_productivas_referencia": min(dias),
+                    "preformas_equivalentes_a_salida_buena_por_familia": preformas,
+                    "preformas_bastidores_por_familia": cargas_preformas,
+                    "preformas_huella_sin_niveles_ni_pasillos_m2": round(
+                        2 * cargas_preformas * base, 2
+                    ),
+                    "preformas_superficie_m2": next(
+                        r["preformas_bloque_separado"]["superficie_m2"]
+                        for r in disposiciones
+                        if r["niveles_incluido_suelo"]
+                        == config["politica_entrada_y_retornables"][
+                            "niveles_referencia_preformas_y_vacios"
+                        ]
+                    ),
+                    "vacios_bastidores_por_familia": bastidores,
+                    "vacios_bastidores_ambas_familias": 2 * bastidores,
+                    "vacios_huella_sin_apilar_ni_pasillos_m2": round(
+                        2 * bastidores * base, 2
+                    ),
+                    "disposiciones_entrada_y_vacios": disposiciones,
+                    "suficiencia_reserva_SUP_01_07": "revisar_con_disposicion_y_operacion; no conserva automaticamente los 950 m²",
+                }
+            )
+    return {**config["politica_entrada_y_retornables"], "sensibilidades": filas}
+
+
+def calcular_evidencia_operacion(evidencia, pasillos):
+    """Deriva el Ast desde la ficha y conserva como ND lo no acreditado."""
+    carga = evidencia["carga_y_geometria"]
+    ast = carga["ast"]
+    if ast["ancho_carga_transversal_mm"] > 2 * ast["distancia_pivote_b13_mm"]:
+        raise ValueError("La fórmula Ast registrada no cubre esta geometría de carga")
+    ast_mm = sum(
+        ast[campo]
+        for campo in (
+            "radio_giro_Wa_mm",
+            "distancia_eje_motriz_hasta_horquilla_x_mm",
+            "longitud_carga_l6_mm",
+            "holgura_a_mm",
+        )
+    )
+    centro_nominal = carga["centro_carga_nominal_fabricante_mm"]
+    centro_carga = carga["centro_carga_hipotesis_mm"]
+    return {
+        "fuente": evidencia["fuente"],
+        "carga_y_geometria": {
+            **carga,
+            "diferencia_centro_carga_hipotesis_vs_nominal_mm": centro_carga
+            - centro_nominal,
+            "centro_carga_difiere_del_nominal": centro_carga != centro_nominal,
+            "ast": {
+                **ast,
+                "valor_derivado_mm": ast_mm,
+                "holgura_geometrica_por_pasillo_mm": {
+                    str(round(pasillo * 1000)): round(pasillo * 1000 - ast_mm)
+                    for pasillo in pasillos
+                },
+            },
+        },
+        "condiciones_de_suministro_y_estanteria": evidencia[
+            "condiciones_de_suministro_y_estanteria"
+        ],
+    }
+
+
+def calcular(config, reserva, inmuebles, cadencia=None):
     """Compara disposiciones por escenario y su area con las parcelas conocidas."""
+    if cadencia is None:
+        cadencia = json.loads((ROOT / config["cadencia"]).read_text(encoding="utf-8"))
     disposicion = config["disposicion"]
     filas = []
     for escenario in reserva["escenarios"]:
@@ -92,6 +235,7 @@ def calcular(config, reserva, inmuebles):
                         }
                     )
     return {
+        "escenario_produccion": reserva["escenario_produccion"],
         "fase": config["fase"],
         "ambito": config["ambito"],
         "escenario_referencia": config["escenario_referencia"],
@@ -99,6 +243,13 @@ def calcular(config, reserva, inmuebles):
         "fuentes_referencia": config["fuentes_referencia"],
         "hipotesis_disposicion": disposicion,
         "fundamento": config["fundamento"],
+        "evidencia_operacion": calcular_evidencia_operacion(
+            config["evidencia_operacion"], disposicion["pasillos_m"]
+        ),
+        "contabilidad_stocks": config["contabilidad_stocks"],
+        "politica_entrada_y_retornables": calcular_politica_entrada(
+            config, reserva, cadencia
+        ),
         "exclusiones": config["exclusiones"],
         "interpretacion": "Superar la parcela descarta solo esta disposicion. Quedar por debajo no acredita encaje: faltan edificio, retranqueos, resto de zonas y geometria. No se modifican notas ni admisibilidad.",
         "resultados": filas,
@@ -113,15 +264,27 @@ def main():
     args = parser.parse_args()
     config = json.loads(args.entrada.read_text(encoding="utf-8"))
     reserva_path, inmuebles_path = ROOT / config["reserva"], ROOT / config["inmuebles"]
+    cadencia_path = ROOT / config["cadencia"]
     reserva = json.loads(reserva_path.read_text(encoding="utf-8"))
     inmuebles = json.loads(inmuebles_path.read_text(encoding="utf-8"))
-    resultado = calcular(config, reserva, inmuebles)
+    resultado = calcular(
+        config,
+        reserva,
+        inmuebles,
+        json.loads(cadencia_path.read_text(encoding="utf-8")),
+    )
     resultado["trazabilidad"] = {
         "sha256_entradas": {
             p.resolve().relative_to(ROOT).as_posix(): hashlib.sha256(
                 p.read_bytes()
             ).hexdigest()
-            for p in (args.entrada, reserva_path, inmuebles_path)
+        for p in (
+            args.entrada,
+            reserva_path,
+            inmuebles_path,
+            cadencia_path,
+            ROOT / config["evidencia_operacion"]["fuente"]["archivo_local"],
+        )
         },
         "sha256_codigo": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
     }

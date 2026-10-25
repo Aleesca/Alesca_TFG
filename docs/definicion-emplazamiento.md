@@ -12,7 +12,9 @@ Las hipótesis de estudio no son prestaciones verificadas.
 ## Alcance
 
 La planta de esta comparación procesa y controla culata y cigüeñal, con sus
-auxiliares: 300.000 piezas al año de cada familia. El montaje y el ensayo del
+auxiliares. El volumen es una variable de escenario: V240000, V300000 y V360000
+representan 240.000, 300.000 y 360.000 piezas buenas/año por familia. V300000
+es la referencia actual, no una obligación para futuros escenarios. El montaje y el ensayo del
 motor quedan fuera del dimensionado y de la comparación, conforme a la
 [frontera de trabajo](frontera-de-trabajo.md).
 
@@ -22,19 +24,25 @@ existente. El predimensionado usa rangos e hipótesis comunes; no exige
 completar preformas, CAM ni ciclos detallados. Sirve para comprobar si el
 programa cabe, sin añadir criterios de obra.
 
-Los pesos son las prioridades de
-[mis_valoraciones.md](../data/emplazamiento/mis_valoraciones.md).
+Los pesos se obtienen por AHP jerárquico a partir de
+[juicios-ahp.json](../data/emplazamiento/juicios-ahp.json). Sus 33 juicios
+proceden de una propuesta técnica cuyos 33 pares y rúbricas fueron ratificados
+por el autor el 25-10-2026; no se presentan como una elicitación original de
+preferencias personales. Las prioridades directas anteriores quedan como
+antecedente en `mis_valoraciones.md`. La demanda local pierde prioridad relativa.
 Las unidades y las rúbricas de 0–100 están en
 [criterios-usuario.json](../data/emplazamiento/criterios-usuario.json):
-son convenciones de cálculo, no preferencias adicionales.
+son convenciones de cálculo ratificadas, no preferencias adicionales ni
+umbrales de aptitud industrial.
 
 ## Red hipotética
 
-La red común usa suministro en Ourense y en el País Vasco, destino español en
-Valladolid y sensibilidad europea en Steyr. El mismo escenario vale para todos
-los inmuebles. HORSE localiza el nodo de Valladolid. El calendario, el volumen
-y la política de agosto son hipótesis de la fábrica del caso. La proximidad a
-esa planta no basta para elegir.
+La red logística conserva sus nodos y destinos en los datos comparables. Las
+series territoriales de clima, calendario y seguridad se actualizan para las
+identidades activas; no se mantienen cuatro ámbitos fijos heredados de las
+candidaturas anteriores. El calendario de producción y el cierre del 1 al 21
+de agosto son hipótesis de la fábrica del caso, no un calendario laboral
+provincial ni de HORSE. La proximidad a una planta no basta para elegir.
 
 ## Criterios con interpretación confirmada
 
@@ -51,6 +59,19 @@ esa planta no basta para elegir.
 La evidencia y las notas de los quince criterios están en
 [comparacion-criterios.json](../data/emplazamiento/comparacion-criterios.json).
 
+## Escenarios de producción
+
+[escenarios-produccion.json](../data/emplazamiento/escenarios-produccion.json)
+identifica volúmenes, entradas y recursos paralelos de estudio. Su
+[resultado](../results/emplazamiento/escenarios-produccion.json) recalcula
+cadencia, fracción efectiva necesaria y almacén con las mismas hipótesis para
+las cuatro candidaturas. Conserva las reservas conceptuales de producción y
+auxiliares; no escala dotación ni superficie productiva por volumen sin ciclos
+y equipos justificados. Solo V300000 tiene los encajes conceptuales actuales.
+Los otros escenarios contrastan áreas, sin heredar la comprobación geométrica.
+El volumen mayor requiere revisar la nave inicial: superar su área no acredita
+que sea imposible otra distribución en la misma parcela.
+
 ## Almacenamiento
 
 Todo el almacenamiento queda dentro del emplazamiento, incluida la reserva de
@@ -64,33 +85,51 @@ Las disposiciones, las huellas y la envolvente de planta están en
 [envolvente-planta-preliminar.json](../data/emplazamiento/envolvente-planta-preliminar.json)
 y en `results/emplazamiento/`.
 
+La hipótesis que sostiene el almacén de referencia es geométrica: bastidor de
+1,20 × 1,00 m, doce piezas, tres niveles incluido el suelo para el producto
+terminado de cierre y protección, dos niveles para preformas y vacíos, y
+pasillo de estudio de 4,2 m frente a un Ast calculado de 3,749 m con la
+geometría publicada del EFG 320. La capacidad residual a 600 mm y la altura
+libre de la nave no están acreditadas. Siguen sin cuantificar el stock de
+ciclo, el material en curso, la cuarentena y la operación de recepción y
+expedición. No se adopta una tasa de rechazo para cerrar esos huecos.
+
 ## Programa y encaje conceptual
 
 El almacén de referencia ocupa 4.811,06 m² bajo las hipótesis de bastidores,
 tres niveles y pasillo de 4,2 m. También es una hipótesis condicionada, no un
-límite fijo de la necesidad real de almacenamiento. Las otras funciones se separan en producción
+límite fijo de la necesidad real de almacenamiento. Se aprobó estudiar una
+alternativa de dos niveles de 125,7 × 110,4 m (13.877,28 m²) y un almacén de
+7.039,50 m²; esa envolvente no permite inferir capacidad de almacenamiento.
+Se conservan como autorización de estudio stocks de 1–2 jornadas. Las otras funciones se separan en producción
 de cada familia, recepción/expedición/preformas/retornables, WIP/cuarentena y
 circulación troncal, metrología, herramientas/mantenimiento, fluidos/virutas y
-personal/oficinas. Sus reservas suman 2.640–4.290 m²: son hipótesis de concepto,
+personal/oficinas. Sus ocho reservas suman 2.640–4.868,06 m²: son hipótesis de concepto,
 pendientes de relacionar con recursos y servicios, no mínimos acreditados.
+`fuentes/produccion/huecos-programa.json` aporta las cotas de la configuración
+citada. Esas cotas no modifican el programa ni acreditan la nave: siguen sin
+banda de mantenimiento publicada, sin potencia conectada de Komatsu, Alfing,
+Junker, Haas, CEMB, EcoCflex y LPW, y sin agua de proceso en todas las
+referencias. El husillo, el depósito y el aire de la ST-30L, la salida MF de
+la FLEX 1.5 y los 75 kW de la opción de alta presión de la EcoCflex no son
+carga conectada.
 Los datos necesarios para derivarlas están junto a cada bloque en
 [envolvente-planta-preliminar.json](../data/emplazamiento/envolvente-planta-preliminar.json).
 No se adoptan cantidades de máquinas por una cita genérica o por la superficie
 de una parcela.
 
-La nave de estudio suma 7.451,06–9.101,06 m². La diferencia de 1.650 m²
+La nave de estudio suma 7.451,06–9.679,12 m². La diferencia de 2.228,06 m²
 representa incertidumbre del programa inicial y no se cuenta como crecimiento.
-Los encajes comunes cubren primero el extremo holgado de 9.101,06 m²;
-las huellas de 9.200 o 9.350 m² responden a la geometría del dibujo, sin
-convertirse en una demanda industrial acreditada. Solo después se identifican
-piezas adicionales de crecimiento, manteniendo el programa inicial y los
-exteriores. Se ensayan 1.000, 2.000 y 4.000 m² adicionales como parámetros
-absolutos comunes, sin mínimo obligatorio, porcentaje universal ni respaldo
-normativo. Los ensayos comparan los umbrales con la superficie conjunta de
-las piezas ilustradas, sin verificar una distribución funcional de cada
-incremento. La superficie comprobada de una pieza no demuestra capacidad
-productiva ni crecimiento máximo. Se distingue conservar la implantación de
-reorganizarla; el suelo libre no es por sí solo ampliación aprovechable.
+Los esquemas comunes usan una plantilla rectangular de 110,3 × 98,2 m
+(10.831,46 m²), que integra las ocho reservas con pasillos. No es una huella
+industrial acreditada. Solo después se identifican piezas adicionales de
+crecimiento, manteniendo nave, exteriores y recorridos. Las áreas ilustradas
+son 1.400 m² en Magaz, 4.556,29 m² en PLATEA LI-1.7, 2.444 m² en PLAZA ALI-30
+y 2.651 m² en Valcorba 2.6.B12. En la variante de cuatro parcelas de Magaz se
+ilustran 400 m² y la distribución funcional completa queda pendiente. Las
+áreas no son máximos ni capacidad productiva acreditada. Se distingue conservar
+la implantación de reorganizarla; el suelo libre no es por sí solo ampliación
+aprovechable.
 
 Se estudian tráiler convencional, EMS y dúo-tráiler, por indicación del autor
 del 21-10-2026, con alcance preliminar para tener una idea de la implantación.
@@ -104,15 +143,15 @@ solas el tamaño del patio. No se exige proyecto constructivo para comparar.
 Las sumas de reservas no fijan superficie óptima, máximo de parcela ni
 horquilla de búsqueda. Se contrasta el mismo programa con forma, envolvente,
 ocupación, edificabilidad y exteriores simultáneos. Magaz es el único caso
-de agrupación: M2-08 a M2-12 como configuración de memoria, y M2-09 a M2-12
-como contraste auxiliar bajo el mismo programa. Las otras tres finalistas son
+de agrupación: M2-08 a M2-12 como configuración principal, y M2-09 a M2-12
+como contraste auxiliar bajo el mismo programa. Las otras tres candidaturas son
 individuales; no se extiende la investigación de agrupaciones a ellas.
 Las condiciones pendientes no son cumplimiento ni incompatibilidad. La regla
 de admisión previa está en la [SPEC-001](../specs/SPEC-001-evaluacion-emplazamientos-ahp.md).
 
-## Preselección y cuatro finalistas
+## Preselección y candidaturas conceptuales activas
 
-El registro interno conserva siete candidaturas exploradas. La
+El registro interno conserva las candidaturas activas y sus antecedentes. La
 [preselección documental](../data/emplazamiento/preseleccion.json) delimita los
 cuatro casos que se desarrollan en la memoria, priorizando parcelas
 individuales y contornos trazables mediante GML o plano oficial acotado.
@@ -122,15 +161,36 @@ de tres, cuatro y cinco parcelas se distinguen en
 La de tres parcelas es una base auxiliar, no la configuración principal actual.
 Esta preselección
 no acredita compatibilidad industrial ni constituye una clasificación por los
-quince criterios. La memoria presenta las cuatro finalistas y su encaje,
-sin narrar paso a paso la exploración interna de las siete.
+quince criterios. La memoria presenta las cuatro candidaturas activas y su encaje,
+sin narrar paso a paso la exploración interna.
 
 | ID | Configuración | Superficie y base | Comprobación pendiente principal |
 |---|---|---|---|
 | ESP-CYL-01 | Magaz, M2-08 a M2-12; auxiliar M2-09 a M2-12 | 27.662 m² catastrales; auxiliar 23.565 m² | Programa holgado, crecimiento separado y régimen conjunto |
 | ESP-ARA-01 | PLATEA LI-1.7, lote de estudio condicionado | 35.200,36 m² de ficha | Objeto de venta, autonomía/adquisición individual, precio y costes de división, maniobras |
 | ESP-ARA-03 | PLAZA ALI-30 individual | 33.773 m² catastrales | Retranqueos específicos, maniobras y precio de lote |
-| ESP-GAL-03 | A Reigosa P-08 individual | 21.470 m² catastrales | Programa y exteriores completos |
+| ESP-CYL-04 | Valcorba, parcela 2.6.B12 | 38.719 m² de Catastro; 38.718,75 m² GML; 38.792,92 m² de pliego | Disponibilidad y adquisición en propiedad, afecciones, servicios de parcela, maniobras y admisibilidad urbanística |
+
+A Reigosa P-08 (ESP-GAL-03) se retiró por decisión autoral para priorizar el
+margen de ampliación después de revisar el programa inicial. Esta retirada no
+declara incompatibilidad, ni establece un umbral universal de superficie.
+Valcorba se mantiene como concepto condicionado: el Catastro identifica la
+parcela 8829101WM4282N y su GML propio concuerda con la identidad registral
+publicada en el pliego de 2024, con una diferencia documental de 73,92 m².
+El plan parcial la clasifica como Industrial Productivo Grado 2, categoría II,
+con ocupación y edificabilidad de 0,45, techo documental de 17.456,81 m² y
+retranqueos de 10 m a alineación y 5 m a laterales/testero. Estos parámetros
+son preliminares y la aplicabilidad de afecciones viarias sigue pendiente.
+El pliego de 2024 ofrecía derecho de superficie a 30 años con opción de compra
+sujeta a obligaciones; no es una oferta actual de compra plena. Disponibilidad,
+titularidad y vía de adquisición en propiedad siguen desconocidas. La tarifa de
+agua municipal localizada es la publicada en 2023; la recepción municipal del
+parque acredita servicios generales de electricidad y agua, no capacidades de
+acometida de la parcela ni conexión específica a EDAR.
+El esquema de Valcorba dibuja 144 plazas frente a un contraste de 109 para la
+nave inicial y 135 para nave más ampliación, con la referencia de una plaza por
+cada 100 m². El cálculo no acredita cumplimiento integral ni sustituye la
+comprobación de la regla aplicable y su base de cómputo.
 
 La evidencia de identificación, oferta y condiciones está en
 [identificacion-inmuebles.json](../data/emplazamiento/identificacion-inmuebles.json).
@@ -159,12 +219,15 @@ Los cuatro esquemas se reproducen desde
 La figura y las áreas calculadas están en
 [`results/emplazamiento/encajes-finalistas.json`](../results/emplazamiento/encajes-finalistas.json).
 El cálculo contrasta la implantación inicial holgada y el crecimiento separado
-en las cuatro finalistas, con una comparación adicional de las configuraciones
+en las cuatro candidaturas activas, con una comparación adicional de las configuraciones
 de cuatro y cinco parcelas de Magaz. Las áreas de crecimiento se consultan en
 su resultado geométrico, sin anticiparlas a partir de la cabida. No son máximos
-ni capacidad industrial acreditada. Los esquemas no verifican el barrido de
-los vehículos ni presuponen compra o agrupación legal.
-Magaz utiliza una nave inicial de 110 × 85 m (9.350 m²) y una banda conservadora
+ni capacidad industrial acreditada. Las siluetas de los esquemas no son el
+barrido; el diagnóstico de las trazas hipotéticas está en el apartado de
+accesos y no declara la maniobra comprobada. Tampoco presuponen compra o
+agrupación legal.
+Magaz, en su configuración principal de cinco parcelas, utiliza una nave de
+149 × 80 m (11.920 m²) y una banda conservadora
 de 10 m a todo el perímetro para los edificios, sin afirmar qué bordes son
 viales públicos. Los dos accesos propuestos se separan en el frente local
 y ≈ 0, con paso lateral de personal; no se hereda el acceso norte del auxiliar.
@@ -173,13 +236,63 @@ No es necesario resolver A-01 a A-07 antes de dibujar: los encajes aportan
 evidencia para esas comprobaciones. El modo académico compara las notas
 documentadas conservando las condiciones pendientes; cualquier incompatibilidad
 demostrada sigue siendo excluyente. No se trasladan rutas ni parámetros
-de un lote a otro; los datos internos de las otras tres candidaturas no se
-incorporan a la matriz de finalistas.
+de un lote a otro; los datos internos de las candidaturas no activas no se
+incorporan a la matriz de candidaturas activas.
 El cambio de configuración de Magaz obliga a recomputar su precio y contrastar
 geometría, accesos, parámetros y suficiencia de servicios. Las notas de contexto
 territorial se conservan con su alcance publicado; no acreditan acometidas de
 los lotes añadidos. Rutas, umbrales y puntos de referencia se revisan cuando
 la nueva identidad física pueda alterar su aplicación.
+
+## Lectura urbanística preliminar
+
+El contraste de cada candidatura está en
+[infraestructuras-inmuebles.json](../data/emplazamiento/infraestructuras-inmuebles.json),
+campo `lectura_tres_estados`. No hay incompatibilidad probada del mecanizado
+en las cuatro. El AHP no compensa las condiciones que siguen inconclusas.
+
+| Candidatura | Cumplimiento documental | Condición inconclusa | Qué reabre el caso |
+|---|---|---|---|
+| Magaz, M2-08 a M2-12 | Manzana M2 industrial de parcelas grandes; parámetros generales de la ficha | Régimen conjunto de las cinco subparcelas y retranqueo de cada lindero | Régimen que impida el uso o la agrupación, o retranqueos distintos de la banda de 10 m |
+| PLATEA LI-1.7 | Zona L.I. con producción industrial principal; ocupación 0,70, techo 35.200,36 m² y retranqueo 7,5 m del lote dibujado | Objeto de adquisición: ficha, Catastro de 62.380 m² y división no formalizada | Título transmisible distinto del contorno de estudio, o uso no admitido en el lote |
+| PLAZA ALI-30 | Ficha logística-industrial; producción industrial con componente logístico; ocupación 0,75 | Industrial vinculado y accesorio al logístico; altura y retranqueos no publicados en la ficha | Mecanizado autónomo incompatible con esa accesoriedad, o retranqueos distintos de la banda de estudio |
+| Valcorba 2.6.B12 | IPG2, categoría II, ocupación y edificabilidad 0,45, techo 17.456,81 m², retranqueos 10 y 5 m | Compra plena desconocida; alineaciones y afección de carretera sin comprobar | Imposibilidad de adquirir en propiedad, uso principal no admitido, o afección que recorte el encaje |
+
+El pliego de Valcorba de 2024 licitaba un derecho de superficie a 30 años con
+opción de compra de 8 años. Ese canon y su base histórica no son una oferta
+actual de pleno dominio. La línea de 25 m de la N-122/N-234 no está
+comprobada sobre B12.
+
+## Accesos preliminares
+
+`results/emplazamiento/diagnostico-maniobras-implantaciones.json` integra las
+trazas de `trazados-maniobras-preliminares.json` sobre los encajes. Para el
+conjunto convencional de 16,49 m, la cola queda a 23,608 m del muelle en Magaz,
+23,993 m en PLATEA, 23,955 m en PLAZA y 22,552 m en Valcorba. El barrido no
+corta la nave, el paso de personal, el aparcamiento ni la ampliación, y sale
+de la parcela 67,902, 67,894, 67,891 y 70,166 m², respectivamente, porque el
+enlace público no pertenece al contorno. La articulación máxima de ese conjunto
+queda entre 139,993 y 177,182 grados; las fichas usadas no publican un límite
+para esta combinación. Las sensibilidades de B-double y dúo-tráiler usan las
+mismas trazas y tampoco alcanzan el muelle. La variante de cuatro parcelas de
+Magaz repite la traza de cinco parcelas. No se simulan espera, desacople,
+dos vehículos a la vez ni marcha atrás, ni se trazan emergencias. Las siluetas
+y el círculo de reserva no sustituyen este cálculo, y este cálculo no declara
+la maniobra comprobada.
+
+## Servicios y redes publicadas
+
+Los totales de potencia, agua, efluente y residuos siguen en null en
+[produccion-preliminar.json](../data/emplazamiento/produccion-preliminar.json).
+El contraste por candidatura distingue la red publicada del parque de la
+capacidad asignada a la parcela: Magaz publica electricidad, agua, ETAP y EDAR
+de polígono; PLATEA anuncia electricidad, agua y tratamiento sin cifras de
+LI-1.7; PLAZA publica la red del parque, incluidos 240 MW de capacidad total,
+sin asignarlos a ALI-30; Valcorba tiene disponibilidad informada de
+electricidad y agua de parque, y no tiene confirmada la aceptación individual
+de efluentes. La reserva SUP-05-06 no está dimensionada con estos totales. Si
+la demanda, cuando exista, supera esa capacidad no publicada o no hay
+aceptación del efluente, se revisan la reserva y la candidatura.
 
 ## Precio y utilidad del suelo
 
@@ -187,9 +300,11 @@ Se muestra precio unitario y desembolso de la candidatura completa, sobre
 oferta base sin IVA, obras ni bonificaciones condicionadas. Los importes
 publicados se conservan con la superficie comercial de su fuente; la cabida
 catastral sirve para geometría. No se calcula una oferta de parcela con el
-precio medio de un polígono. Precio Suelo mantiene su peso y rúbrica unitaria;
+precio medio de un polígono. Precio Suelo conserva su rúbrica unitaria y recibe el peso del AHP vigente;
 el balance deberá explicar también el desembolso y la utilidad de la reserva,
 sin añadir prioridades para favorecer una ubicación.
+
+La referencia de Precio Suelo sigue la prioridad oferta individual, media industrial del polígono y muestra provincial industrial. Las medias requieren precios fechados desde 2023; se excluyen las referencias IAF de 2012 y el suelo urbano de usos mezclados. La muestra documentada en `data/emplazamiento/precios-industriales-muestra-provincial.json` suma bases públicas sin IVA y las divide por la superficie conjunta: Teruel 19,53 EUR/m² (cuatro lotes de dos municipios, 2024) y Zaragoza 91,79 EUR/m² (dos lotes de dos municipios, 2023–2025). Son muestras limitadas de ofertas, sin media oficial del mercado provincial. Su producto por la superficie identificada produce un importe orientativo separado de la oferta real, que sigue pendiente para LI-1.7, ALI-30 y Valcorba. No estima formalización, partición ni acometidas.
 
 La tarifa 2026–2027 de Magaz suma 415.238,09 EUR y 23.566,59 m² comerciales
 para M2-09 a M2-12; con M2-08, 486.227,44 EUR y 27.663,39 m² comerciales.
@@ -204,11 +319,21 @@ suelo libre restante.
 
 ## Estado de la decisión
 
+El uso industrial requerido se comprueba expresamente en A-01, con el
+planeamiento y la correspondencia de zona y parcela. Si no está permitido,
+se descarta la candidatura; no se presupone una recalificación ni una
+penalización compensable por adaptación. La falta de evidencia conserva el
+estado inconcluso. El contraste y sus fuentes están en
+`infraestructuras-inmuebles.json`, campo `contraste_uso_industrial`, y en la
+tabla de calificación industrial de la memoria.
+
 La elección está reabierta, sin emplazamiento definitivo. El estado se recoge
 en [seleccion.json](../data/emplazamiento/seleccion.json). Se comparan las nuevas
 configuraciones de Magaz y las tres parcelas individuales con el escenario
 holgado inicial y el crecimiento paramétrico separado, junto con los quince
 criterios, sus incertidumbres y el desembolso revisado. La sensibilidad no
-genera una elección automática. El régimen conjunto, suministros, efluentes,
-maniobras y recorridos de emergencia siguen pendientes de contraste; programa
-y distribución conservan carácter conceptual.
+genera una elección automática. La lectura urbanística, el diagnóstico de
+maniobras y el contraste de redes dejan visibles las condiciones que siguen
+abiertas: régimen conjunto, objeto de adquisición de LI-1.7, accesoriedad de
+ALI-30, compra plena de Valcorba, totales de servicios, stock de ciclo, material
+en curso y emergencias. Programa y distribución conservan carácter conceptual.

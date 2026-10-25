@@ -99,17 +99,17 @@
         "desplazamiento_a_red_m": 69.26730249
       },
       {
-        "id": "ESP-GAL-03",
-        "tipo": "punto_referencia_registro_inmueble",
+        "id": "ESP-CYL-04",
+        "tipo": "punto_catastral_no_acceso_de_pesados",
         "posicion_solicitada_lon_lat": [
-          -8.58220990229397,
-          42.4011400103365
+          -2.41527367254887,
+          41.7566273743405
         ],
         "posicion_ajustada_lon_lat": [
-          -8.582304,
-          42.402
+          -2.414849,
+          41.757264
         ],
-        "desplazamiento_a_red_m": 95.84283923
+        "desplazamiento_a_red_m": 79.08398233
       },
       {
         "id": "ECO-VALLCAL",
@@ -738,7 +738,8 @@
             ],
             "dominado_en_los_tres_arcos_por": [
               "ESP-CYL-01",
-              "ESP-ARA-03"
+              "ESP-ARA-03",
+              "ESP-CYL-04"
             ]
           },
           {
@@ -768,7 +769,8 @@
               }
             ],
             "dominado_en_los_tres_arcos_por": [
-              "ESP-ARA-03"
+              "ESP-ARA-03",
+              "ESP-CYL-04"
             ]
           }
         ]
@@ -803,7 +805,8 @@
               }
             ],
             "dominado_en_los_tres_arcos_por": [
-              "ESP-CYL-01"
+              "ESP-CYL-01",
+              "ESP-CYL-04"
             ]
           },
           {
@@ -837,32 +840,32 @@
         ]
       },
       {
-        "espacio_id": "ESP-GAL-03",
+        "espacio_id": "ESP-CYL-04",
         "escenarios": [
           {
             "escenario": "BASE",
             "destino": "DST-ES",
             "arcos_km": [
-              95.9295,
-              684.3248000000001,
-              438.3047
+              559.6869,
+              211.6138,
+              213.72570000000002
             ],
-            "indice_media_tres_arcos_km": 406.1863333333334,
+            "indice_media_tres_arcos_km": 328.3421333333334,
             "sensibilidad_peso_destino": [
               {
                 "peso_destino": 0.25,
                 "peso_cada_origen": 0.375,
-                "indice_km": 402.1715375
+                "indice_km": 342.6691875
               },
               {
                 "peso_destino": 0.5,
                 "peso_cada_origen": 0.25,
-                "indice_km": 414.215925
+                "indice_km": 299.68802500000004
               },
               {
                 "peso_destino": 0.75,
                 "peso_cada_origen": 0.125,
-                "indice_km": 426.2603125
+                "indice_km": 256.70686250000006
               }
             ],
             "dominado_en_los_tres_arcos_por": []
@@ -871,26 +874,26 @@
             "escenario": "DESTINO_EUROPEO",
             "destino": "DST-EU",
             "arcos_km": [
-              95.9295,
-              684.3248000000001,
-              2549.5835
+              559.6869,
+              211.6138,
+              2016.1243
             ],
-            "indice_media_tres_arcos_km": 1109.9459333333334,
+            "indice_media_tres_arcos_km": 929.1416666666668,
             "sensibilidad_peso_destino": [
               {
                 "peso_destino": 0.25,
                 "peso_cada_origen": 0.375,
-                "indice_km": 929.9912375000001
+                "indice_km": 793.2688375
               },
               {
                 "peso_destino": 0.5,
                 "peso_cada_origen": 0.25,
-                "indice_km": 1469.855325
+                "indice_km": 1200.887325
               },
               {
                 "peso_destino": 0.75,
                 "peso_cada_origen": 0.125,
-                "indice_km": 2009.7194125
+                "indice_km": 1608.5058125
               }
             ],
             "dominado_en_los_tres_arcos_por": []
@@ -1698,266 +1701,266 @@
         ]
       },
       {
-        "espacio_id": "ESP-GAL-03",
+        "espacio_id": "ESP-CYL-04",
         "entidades": [
           {
             "nodo_entidad": "DST-ES",
             "tipo_posicion": "nodo_municipal_hipotetico",
-            "ida_estimada_min": 292.845,
-            "vuelta_estimada_min": 299.7366666666667,
-            "maximo_ida_vuelta_estimado_min": 299.7366666666667,
+            "ida_estimada_min": 169.34333333333333,
+            "vuelta_estimada_min": 175.04833333333332,
+            "maximo_ida_vuelta_estimado_min": 175.04833333333332,
             "ambito_90_min_en_ambas_direcciones": false,
             "ambito_60_min_en_ambas_direcciones": false
           },
           {
             "nodo_entidad": "ECO-VALLCAL",
             "tipo_posicion": "referencia_geocodificada_building",
-            "ida_estimada_min": 359.08,
-            "vuelta_estimada_min": 360.22,
-            "maximo_ida_vuelta_estimado_min": 360.22,
+            "ida_estimada_min": 142.02833333333334,
+            "vuelta_estimada_min": 141.645,
+            "maximo_ida_vuelta_estimado_min": 142.02833333333334,
             "ambito_90_min_en_ambas_direcciones": false,
             "ambito_60_min_en_ambas_direcciones": false
           },
           {
             "nodo_entidad": "ECO-ZTOOLING",
             "tipo_posicion": "referencia_geocodificada_place",
-            "ida_estimada_min": 555.815,
-            "vuelta_estimada_min": 556.6616666666666,
-            "maximo_ida_vuelta_estimado_min": 556.6616666666666,
+            "ida_estimada_min": 121.88666666666667,
+            "vuelta_estimada_min": 122.24166666666666,
+            "maximo_ida_vuelta_estimado_min": 122.24166666666666,
             "ambito_90_min_en_ambas_direcciones": false,
             "ambito_60_min_en_ambas_direcciones": false
           },
           {
             "nodo_entidad": "ECO-SANVICOR",
             "tipo_posicion": "referencia_geocodificada_park",
-            "ida_estimada_min": 32.015,
-            "vuelta_estimada_min": 32.88333333333333,
-            "maximo_ida_vuelta_estimado_min": 32.88333333333333,
-            "ambito_90_min_en_ambas_direcciones": true,
-            "ambito_60_min_en_ambas_direcciones": true
+            "ida_estimada_min": 460.28,
+            "vuelta_estimada_min": 457.925,
+            "maximo_ida_vuelta_estimado_min": 460.28,
+            "ambito_90_min_en_ambas_direcciones": false,
+            "ambito_60_min_en_ambas_direcciones": false
           },
           {
             "nodo_entidad": "ECO-VIBRAL",
             "tipo_posicion": "referencia_geocodificada_hamlet",
-            "ida_estimada_min": 34.89,
-            "vuelta_estimada_min": 35.71666666666667,
-            "maximo_ida_vuelta_estimado_min": 35.71666666666667,
-            "ambito_90_min_en_ambas_direcciones": true,
-            "ambito_60_min_en_ambas_direcciones": true
+            "ida_estimada_min": 455.8316666666667,
+            "vuelta_estimada_min": 453.47999999999996,
+            "maximo_ida_vuelta_estimado_min": 455.8316666666667,
+            "ambito_90_min_en_ambas_direcciones": false,
+            "ambito_60_min_en_ambas_direcciones": false
           },
           {
             "nodo_entidad": "ECO-RENAULT-PAL",
             "tipo_posicion": "referencia_geocodificada_municipio",
-            "ida_estimada_min": 319.09166666666664,
-            "vuelta_estimada_min": 321.3816666666667,
-            "maximo_ida_vuelta_estimado_min": 321.3816666666667,
+            "ida_estimada_min": 172.56166666666667,
+            "vuelta_estimada_min": 176.73666666666668,
+            "maximo_ida_vuelta_estimado_min": 176.73666666666668,
             "ambito_90_min_en_ambas_direcciones": false,
             "ambito_60_min_en_ambas_direcciones": false
           },
           {
             "nodo_entidad": "ECO-IVECO-VLL",
             "tipo_posicion": "referencia_geocodificada_recinto",
-            "ida_estimada_min": 298.9533333333333,
-            "vuelta_estimada_min": 301.36333333333334,
-            "maximo_ida_vuelta_estimado_min": 301.36333333333334,
+            "ida_estimada_min": 170.17833333333334,
+            "vuelta_estimada_min": 170.975,
+            "maximo_ida_vuelta_estimado_min": 170.975,
             "ambito_90_min_en_ambas_direcciones": false,
             "ambito_60_min_en_ambas_direcciones": false
           },
           {
             "nodo_entidad": "ECO-MERCEDES-VIT",
             "tipo_posicion": "referencia_geocodificada_recinto",
-            "ida_estimada_min": 432.0933333333333,
-            "vuelta_estimada_min": 433.6333333333333,
-            "maximo_ida_vuelta_estimado_min": 433.6333333333333,
+            "ida_estimada_min": 144.04666666666665,
+            "vuelta_estimada_min": 143.39,
+            "maximo_ida_vuelta_estimado_min": 144.04666666666665,
             "ambito_90_min_en_ambas_direcciones": false,
             "ambito_60_min_en_ambas_direcciones": false
           },
           {
             "nodo_entidad": "ECO-STELLANTIS-FIG",
             "tipo_posicion": "referencia_geocodificada_recinto",
-            "ida_estimada_min": 541.025,
-            "vuelta_estimada_min": 543.1116666666667,
-            "maximo_ida_vuelta_estimado_min": 543.1116666666667,
+            "ida_estimada_min": 105.50333333333333,
+            "vuelta_estimada_min": 105.71833333333333,
+            "maximo_ida_vuelta_estimado_min": 105.71833333333333,
             "ambito_90_min_en_ambas_direcciones": false,
             "ambito_60_min_en_ambas_direcciones": false
           },
           {
             "nodo_entidad": "ECO-CAF-ZAR",
             "tipo_posicion": "referencia_geocodificada_building",
-            "ida_estimada_min": 558.0316666666666,
-            "vuelta_estimada_min": 559.1866666666666,
-            "maximo_ida_vuelta_estimado_min": 559.1866666666666,
+            "ida_estimada_min": 124.10333333333332,
+            "vuelta_estimada_min": 124.76666666666667,
+            "maximo_ida_vuelta_estimado_min": 124.76666666666667,
             "ambito_90_min_en_ambas_direcciones": false,
             "ambito_60_min_en_ambas_direcciones": false
           },
           {
             "nodo_entidad": "ECO-STELLANTIS-VIG",
             "tipo_posicion": "referencia_geocodificada_recinto",
-            "ida_estimada_min": 37.70166666666667,
-            "vuelta_estimada_min": 40.983333333333334,
-            "maximo_ida_vuelta_estimado_min": 40.983333333333334,
-            "ambito_90_min_en_ambas_direcciones": true,
-            "ambito_60_min_en_ambas_direcciones": true
+            "ida_estimada_min": 461.3333333333333,
+            "vuelta_estimada_min": 459.25,
+            "maximo_ida_vuelta_estimado_min": 461.3333333333333,
+            "ambito_90_min_en_ambas_direcciones": false,
+            "ambito_60_min_en_ambas_direcciones": false
           },
           {
             "nodo_entidad": "ECO-MECABUR",
             "tipo_posicion": "referencia_geocodificada_vial",
-            "ida_estimada_min": 357.695,
-            "vuelta_estimada_min": 359.5,
-            "maximo_ida_vuelta_estimado_min": 359.5,
+            "ida_estimada_min": 146.43166666666667,
+            "vuelta_estimada_min": 146.13833333333332,
+            "maximo_ida_vuelta_estimado_min": 146.43166666666667,
             "ambito_90_min_en_ambas_direcciones": false,
             "ambito_60_min_en_ambas_direcciones": false
           },
           {
             "nodo_entidad": "ECO-GOCA",
             "tipo_posicion": "referencia_geocodificada_place",
-            "ida_estimada_min": 294.64000000000004,
-            "vuelta_estimada_min": 297.335,
-            "maximo_ida_vuelta_estimado_min": 297.335,
+            "ida_estimada_min": 167.61499999999998,
+            "vuelta_estimada_min": 168.67999999999998,
+            "maximo_ida_vuelta_estimado_min": 168.67999999999998,
             "ambito_90_min_en_ambas_direcciones": false,
             "ambito_60_min_en_ambas_direcciones": false
           },
           {
             "nodo_entidad": "ECO-TTMARGO",
             "tipo_posicion": "referencia_geocodificada_vial",
-            "ida_estimada_min": 300.935,
-            "vuelta_estimada_min": 303.82166666666666,
-            "maximo_ida_vuelta_estimado_min": 303.82166666666666,
+            "ida_estimada_min": 172.16,
+            "vuelta_estimada_min": 173.43333333333334,
+            "maximo_ida_vuelta_estimado_min": 173.43333333333334,
             "ambito_90_min_en_ambas_direcciones": false,
             "ambito_60_min_en_ambas_direcciones": false
           },
           {
             "nodo_entidad": "ECO-IATT",
             "tipo_posicion": "referencia_geocodificada_place",
-            "ida_estimada_min": 430.225,
-            "vuelta_estimada_min": 432.17833333333334,
-            "maximo_ida_vuelta_estimado_min": 432.17833333333334,
+            "ida_estimada_min": 142.17833333333334,
+            "vuelta_estimada_min": 141.935,
+            "maximo_ida_vuelta_estimado_min": 142.17833333333334,
             "ambito_90_min_en_ambas_direcciones": false,
             "ambito_60_min_en_ambas_direcciones": false
           },
           {
             "nodo_entidad": "ECO-ITCL",
             "tipo_posicion": "referencia_geocodificada_building",
-            "ida_estimada_min": 356.76500000000004,
-            "vuelta_estimada_min": 356.69,
-            "maximo_ida_vuelta_estimado_min": 356.76500000000004,
+            "ida_estimada_min": 145.585,
+            "vuelta_estimada_min": 143.32833333333335,
+            "maximo_ida_vuelta_estimado_min": 145.585,
             "ambito_90_min_en_ambas_direcciones": false,
             "ambito_60_min_en_ambas_direcciones": false
           },
           {
             "nodo_entidad": "ECO-QUINTIN",
             "tipo_posicion": "referencia_geocodificada_poligono",
-            "ida_estimada_min": 551.9716666666667,
-            "vuelta_estimada_min": 556.0183333333333,
-            "maximo_ida_vuelta_estimado_min": 556.0183333333333,
+            "ida_estimada_min": 117.925,
+            "vuelta_estimada_min": 121.59833333333333,
+            "maximo_ida_vuelta_estimado_min": 121.59833333333333,
             "ambito_90_min_en_ambas_direcciones": false,
             "ambito_60_min_en_ambas_direcciones": false
           },
           {
             "nodo_entidad": "ECO-UMEC",
             "tipo_posicion": "referencia_geocodificada_vial",
-            "ida_estimada_min": 558.7733333333333,
-            "vuelta_estimada_min": 559.5083333333333,
-            "maximo_ida_vuelta_estimado_min": 559.5083333333333,
+            "ida_estimada_min": 124.845,
+            "vuelta_estimada_min": 125.08833333333334,
+            "maximo_ida_vuelta_estimado_min": 125.08833333333334,
             "ambito_90_min_en_ambas_direcciones": false,
             "ambito_60_min_en_ambas_direcciones": false
           },
           {
             "nodo_entidad": "ECO-TTMETASA",
             "tipo_posicion": "referencia_geocodificada_vial",
-            "ida_estimada_min": 561.83,
-            "vuelta_estimada_min": 561.7083333333334,
-            "maximo_ida_vuelta_estimado_min": 561.83,
+            "ida_estimada_min": 127.90166666666667,
+            "vuelta_estimada_min": 127.28833333333334,
+            "maximo_ida_vuelta_estimado_min": 127.90166666666667,
             "ambito_90_min_en_ambas_direcciones": false,
             "ambito_60_min_en_ambas_direcciones": false
           },
           {
             "nodo_entidad": "ECO-ITAINNOVA",
             "tipo_posicion": "referencia_geocodificada_building",
-            "ida_estimada_min": 557.7233333333334,
-            "vuelta_estimada_min": 556.5766666666666,
-            "maximo_ida_vuelta_estimado_min": 557.7233333333334,
+            "ida_estimada_min": 123.795,
+            "vuelta_estimada_min": 122.15666666666667,
+            "maximo_ida_vuelta_estimado_min": 123.795,
             "ambito_90_min_en_ambas_direcciones": false,
             "ambito_60_min_en_ambas_direcciones": false
           },
           {
             "nodo_entidad": "ECO-ACEROSIMS",
             "tipo_posicion": "referencia_geocodificada_vial",
-            "ida_estimada_min": 569.4066666666666,
-            "vuelta_estimada_min": 570.4466666666667,
-            "maximo_ida_vuelta_estimado_min": 570.4466666666667,
+            "ida_estimada_min": 132.04666666666668,
+            "vuelta_estimada_min": 132.62166666666667,
+            "maximo_ida_vuelta_estimado_min": 132.62166666666667,
             "ambito_90_min_en_ambas_direcciones": false,
             "ambito_60_min_en_ambas_direcciones": false
           },
           {
             "nodo_entidad": "ECO-GMC",
             "tipo_posicion": "referencia_geocodificada_vial",
-            "ida_estimada_min": 558.2933333333333,
-            "vuelta_estimada_min": 559.005,
-            "maximo_ida_vuelta_estimado_min": 559.005,
+            "ida_estimada_min": 124.365,
+            "vuelta_estimada_min": 124.58500000000001,
+            "maximo_ida_vuelta_estimado_min": 124.58500000000001,
             "ambito_90_min_en_ambas_direcciones": false,
             "ambito_60_min_en_ambas_direcciones": false
           },
           {
             "nodo_entidad": "ECO-COGULLADA",
             "tipo_posicion": "referencia_geocodificada_place",
-            "ida_estimada_min": 559.4283333333333,
-            "vuelta_estimada_min": 558.3566666666667,
-            "maximo_ida_vuelta_estimado_min": 559.4283333333333,
+            "ida_estimada_min": 125.5,
+            "vuelta_estimada_min": 123.93666666666667,
+            "maximo_ida_vuelta_estimado_min": 125.5,
             "ambito_90_min_en_ambas_direcciones": false,
             "ambito_60_min_en_ambas_direcciones": false
           },
           {
             "nodo_entidad": "ECO-SUMICUART",
             "tipo_posicion": "referencia_geocodificada_poligono",
-            "ida_estimada_min": 565.525,
-            "vuelta_estimada_min": 568.3466666666667,
-            "maximo_ida_vuelta_estimado_min": 568.3466666666667,
+            "ida_estimada_min": 125.31333333333333,
+            "vuelta_estimada_min": 126.29666666666667,
+            "maximo_ida_vuelta_estimado_min": 126.29666666666667,
             "ambito_90_min_en_ambas_direcciones": false,
             "ambito_60_min_en_ambas_direcciones": false
           },
           {
             "nodo_entidad": "ECO-TORRES-PORRINO",
             "tipo_posicion": "referencia_geocodificada_poligono",
-            "ida_estimada_min": 41.94166666666667,
-            "vuelta_estimada_min": 42.71333333333334,
-            "maximo_ida_vuelta_estimado_min": 42.71333333333334,
-            "ambito_90_min_en_ambas_direcciones": true,
-            "ambito_60_min_en_ambas_direcciones": true
+            "ida_estimada_min": 447.85333333333335,
+            "vuelta_estimada_min": 444.6816666666667,
+            "maximo_ida_vuelta_estimado_min": 447.85333333333335,
+            "ambito_90_min_en_ambas_direcciones": false,
+            "ambito_60_min_en_ambas_direcciones": false
           },
           {
             "nodo_entidad": "ECO-HIERROS-TER",
             "tipo_posicion": "referencia_geocodificada_poligono",
-            "ida_estimada_min": 619.9,
-            "vuelta_estimada_min": 622.4316666666667,
-            "maximo_ida_vuelta_estimado_min": 622.4316666666667,
+            "ida_estimada_min": 170.92166666666665,
+            "vuelta_estimada_min": 171.79833333333332,
+            "maximo_ida_vuelta_estimado_min": 171.79833333333332,
             "ambito_90_min_en_ambas_direcciones": false,
             "ambito_60_min_en_ambas_direcciones": false
           },
           {
             "nodo_entidad": "ECO-ALJA-TER",
             "tipo_posicion": "referencia_geocodificada_vial",
-            "ida_estimada_min": 616.9633333333334,
-            "vuelta_estimada_min": 620.7483333333333,
-            "maximo_ida_vuelta_estimado_min": 620.7483333333333,
+            "ida_estimada_min": 168.55166666666668,
+            "vuelta_estimada_min": 170.67999999999998,
+            "maximo_ida_vuelta_estimado_min": 170.67999999999998,
             "ambito_90_min_en_ambas_direcciones": false,
             "ambito_60_min_en_ambas_direcciones": false
           },
           {
             "nodo_entidad": "ECO-SILA-TER",
             "tipo_posicion": "referencia_geocodificada_vial",
-            "ida_estimada_min": 619.9,
-            "vuelta_estimada_min": 622.4316666666667,
-            "maximo_ida_vuelta_estimado_min": 622.4316666666667,
+            "ida_estimada_min": 170.92166666666665,
+            "vuelta_estimada_min": 171.79833333333332,
+            "maximo_ida_vuelta_estimado_min": 171.79833333333332,
             "ambito_90_min_en_ambas_direcciones": false,
             "ambito_60_min_en_ambas_direcciones": false
           },
           {
             "nodo_entidad": "ECO-CARMAR-SAG",
             "tipo_posicion": "referencia_geocodificada_vial",
-            "ida_estimada_min": 642.9383333333334,
-            "vuelta_estimada_min": 645.5266666666666,
-            "maximo_ida_vuelta_estimado_min": 645.5266666666666,
+            "ida_estimada_min": 246.00833333333333,
+            "vuelta_estimada_min": 245.80833333333334,
+            "maximo_ida_vuelta_estimado_min": 246.00833333333333,
             "ambito_90_min_en_ambas_direcciones": false,
             "ambito_60_min_en_ambas_direcciones": false
           }
@@ -2144,59 +2147,59 @@
         ]
       },
       {
-        "espacio_id": "ESP-GAL-03",
+        "espacio_id": "ESP-CYL-04",
         "centros": [
           {
             "nodo_entidad": "FOR-PAL",
             "tipo_posicion": "referencia_geocodificada_centro",
-            "ida_estimada_min": 321.2116666666667,
-            "vuelta_estimada_min": 323.9933333333333,
-            "maximo_ida_vuelta_estimado_min": 323.9933333333333,
+            "ida_estimada_min": 171.20333333333335,
+            "vuelta_estimada_min": 173.79333333333335,
+            "maximo_ida_vuelta_estimado_min": 173.79333333333335,
             "ambito_90_min_en_ambas_direcciones": false,
             "ambito_60_min_en_ambas_direcciones": false
           },
           {
             "nodo_entidad": "FOR-MIR",
             "tipo_posicion": "referencia_geocodificada_centro",
-            "ida_estimada_min": 412.2866666666667,
-            "vuelta_estimada_min": 416.8333333333333,
-            "maximo_ida_vuelta_estimado_min": 416.8333333333333,
+            "ida_estimada_min": 138.03333333333333,
+            "vuelta_estimada_min": 137.36,
+            "maximo_ida_vuelta_estimado_min": 138.03333333333333,
             "ambito_90_min_en_ambas_direcciones": false,
             "ambito_60_min_en_ambas_direcciones": false
           },
           {
             "nodo_entidad": "FOR-TER",
             "tipo_posicion": "referencia_geocodificada_centro",
-            "ida_estimada_min": 617.3983333333333,
-            "vuelta_estimada_min": 618.8533333333332,
-            "maximo_ida_vuelta_estimado_min": 618.8533333333332,
+            "ida_estimada_min": 173.60333333333335,
+            "vuelta_estimada_min": 173.58166666666665,
+            "maximo_ida_vuelta_estimado_min": 173.60333333333335,
             "ambito_90_min_en_ambas_direcciones": false,
             "ambito_60_min_en_ambas_direcciones": false
           },
           {
             "nodo_entidad": "FOR-ZAR",
             "tipo_posicion": "direccion_geocodificada",
-            "ida_estimada_min": 554.75,
-            "vuelta_estimada_min": 556.6883333333334,
-            "maximo_ida_vuelta_estimado_min": 556.6883333333334,
+            "ida_estimada_min": 120.82166666666667,
+            "vuelta_estimada_min": 122.26833333333335,
+            "maximo_ida_vuelta_estimado_min": 122.26833333333335,
             "ambito_90_min_en_ambas_direcciones": false,
             "ambito_60_min_en_ambas_direcciones": false
           },
           {
             "nodo_entidad": "FOR-VIG",
             "tipo_posicion": "coordenadas_centro_publicadas",
-            "ida_estimada_min": 32.86,
-            "vuelta_estimada_min": 33.26,
-            "maximo_ida_vuelta_estimado_min": 33.26,
-            "ambito_90_min_en_ambas_direcciones": true,
-            "ambito_60_min_en_ambas_direcciones": true
+            "ida_estimada_min": 460.89833333333337,
+            "vuelta_estimada_min": 458.575,
+            "maximo_ida_vuelta_estimado_min": 460.89833333333337,
+            "ambito_90_min_en_ambas_direcciones": false,
+            "ambito_60_min_en_ambas_direcciones": false
           },
           {
             "nodo_entidad": "FOR-MIR-RIOEBRO",
             "tipo_posicion": "referencia_geocodificada_centro",
-            "ida_estimada_min": 412.42,
-            "vuelta_estimada_min": 414.975,
-            "maximo_ida_vuelta_estimado_min": 414.975,
+            "ida_estimada_min": 137.58666666666667,
+            "vuelta_estimada_min": 135.50166666666667,
+            "maximo_ida_vuelta_estimado_min": 137.58666666666667,
             "ambito_90_min_en_ambas_direcciones": false,
             "ambito_60_min_en_ambas_direcciones": false
           }
@@ -2409,68 +2412,68 @@
         ]
       },
       {
-        "espacio_id": "ESP-GAL-03",
+        "espacio_id": "ESP-CYL-04",
         "gestores": [
           {
             "nodo_entidad": "RES-HERA",
             "tipo_posicion": "referencia_geocodificada_poligono",
-            "ida_estimada_min": 317.12666666666667,
-            "vuelta_estimada_min": 321.51166666666666,
-            "maximo_ida_vuelta_estimado_min": 321.51166666666666,
+            "ida_estimada_min": 170.03,
+            "vuelta_estimada_min": 174.235,
+            "maximo_ida_vuelta_estimado_min": 174.235,
             "ambito_90_min_en_ambas_direcciones": false,
             "ambito_60_min_en_ambas_direcciones": false
           },
           {
             "nodo_entidad": "RES-GPA",
             "tipo_posicion": "referencia_geocodificada_building",
-            "ida_estimada_min": 357.6066666666667,
-            "vuelta_estimada_min": 359.34000000000003,
-            "maximo_ida_vuelta_estimado_min": 359.34000000000003,
+            "ida_estimada_min": 146.04500000000002,
+            "vuelta_estimada_min": 145.69666666666666,
+            "maximo_ida_vuelta_estimado_min": 146.04500000000002,
             "ambito_90_min_en_ambas_direcciones": false,
             "ambito_60_min_en_ambas_direcciones": false
           },
           {
             "nodo_entidad": "RES-SAFETY",
             "tipo_posicion": "referencia_geocodificada_poligono",
-            "ida_estimada_min": 562.6583333333333,
-            "vuelta_estimada_min": 566.245,
-            "maximo_ida_vuelta_estimado_min": 566.245,
+            "ida_estimada_min": 122.44666666666667,
+            "vuelta_estimada_min": 123.855,
+            "maximo_ida_vuelta_estimado_min": 123.855,
             "ambito_90_min_en_ambas_direcciones": false,
             "ambito_60_min_en_ambas_direcciones": false
           },
           {
             "nodo_entidad": "RES-TOYSAL",
             "tipo_posicion": "referencia_geocodificada_vial",
-            "ida_estimada_min": 37.11,
-            "vuelta_estimada_min": 38.218333333333334,
-            "maximo_ida_vuelta_estimado_min": 38.218333333333334,
-            "ambito_90_min_en_ambas_direcciones": true,
-            "ambito_60_min_en_ambas_direcciones": true
+            "ida_estimada_min": 460.55333333333334,
+            "vuelta_estimada_min": 456.57666666666665,
+            "maximo_ida_vuelta_estimado_min": 460.55333333333334,
+            "ambito_90_min_en_ambas_direcciones": false,
+            "ambito_60_min_en_ambas_direcciones": false
           },
           {
             "nodo_entidad": "RES-CODISOIL",
             "tipo_posicion": "referencia_geocodificada_poligono",
-            "ida_estimada_min": 41.94166666666667,
-            "vuelta_estimada_min": 42.71333333333334,
-            "maximo_ida_vuelta_estimado_min": 42.71333333333334,
-            "ambito_90_min_en_ambas_direcciones": true,
-            "ambito_60_min_en_ambas_direcciones": true
+            "ida_estimada_min": 447.85333333333335,
+            "vuelta_estimada_min": 444.6816666666667,
+            "maximo_ida_vuelta_estimado_min": 447.85333333333335,
+            "ambito_90_min_en_ambas_direcciones": false,
+            "ambito_60_min_en_ambas_direcciones": false
           },
           {
             "nodo_entidad": "RES-DERICHEBOURG",
             "tipo_posicion": "referencia_geocodificada_vial",
-            "ida_estimada_min": 563.6016666666667,
-            "vuelta_estimada_min": 566.7316666666667,
-            "maximo_ida_vuelta_estimado_min": 566.7316666666667,
+            "ida_estimada_min": 111.52,
+            "vuelta_estimada_min": 110.8,
+            "maximo_ida_vuelta_estimado_min": 111.52,
             "ambito_90_min_en_ambas_direcciones": false,
             "ambito_60_min_en_ambas_direcciones": false
           },
           {
             "nodo_entidad": "RES-GRACIA-TER",
             "tipo_posicion": "referencia_geocodificada_poligono",
-            "ida_estimada_min": 617.745,
-            "vuelta_estimada_min": 620.4033333333333,
-            "maximo_ida_vuelta_estimado_min": 620.4033333333333,
+            "ida_estimada_min": 168.76000000000002,
+            "vuelta_estimada_min": 170.4,
+            "maximo_ida_vuelta_estimado_min": 170.4,
             "ambito_90_min_en_ambas_direcciones": false,
             "ambito_60_min_en_ambas_direcciones": false
           }
@@ -2482,105 +2485,142 @@
     "regla_indices": "Medias y ponderaciones de arcos son convenciones geograficas de estudio, no frecuencias, costes, tonelada-km o flujos contratados. Se conserva cada arco; ningun indice acredita plazo o ruta legal de pesados. La dominancia es solo de esta matriz de distancias y no una eleccion de emplazamiento."
   },
   "meteorologia": {
-    "parcelas": [
-      {
-        "espacio_id": "ESP-CYL-01",
-        "punto_solicitado_lat_lon": [
-          41.9848585288593,
-          -4.45243665566526
+    "fuentes": {
+      "data/emplazamiento/humedad-era5-1991-2020.json.gz": {
+        "source": "Open-Meteo Historical Weather API; ERA5 reanalysis",
+        "api_base_url": "https://archive-api.open-meteo.com/v1/archive",
+        "query_url": "https://archive-api.open-meteo.com/v1/archive?latitude=41.9848585288593,40.367685906363,41.6428939338008,42.4011400103365&longitude=-4.45243665566526,-1.15931751978033,-0.995720537323667,-8.58220990229397&start_date=1991-01-01&end_date=2020-12-31&daily=relative_humidity_2m_mean&timezone=UTC&models=era5",
+        "queried_at_utc": "2026-10-24T15:32:13.844301+00:00",
+        "requested_points": [
+          {
+            "name": "Magaz",
+            "latitude": 41.9848585288593,
+            "longitude": -4.45243665566526
+          },
+          {
+            "name": "PLATEA LI-1.7",
+            "latitude": 40.367685906363,
+            "longitude": -1.15931751978033
+          },
+          {
+            "name": "PLAZA ALI-30",
+            "latitude": 41.6428939338008,
+            "longitude": -0.995720537323667
+          },
+          {
+            "name": "A Reigosa P-08",
+            "latitude": 42.4011400103365,
+            "longitude": -8.58220990229397
+          }
         ],
-        "punto_devuelto_lat_lon": [
-          42.0,
-          -4.5
-        ],
-        "dias_periodo": 10958,
-        "dias_calor_35_o_mas": 168,
-        "dias_helada_menos_0": 976,
-        "dias_precipitacion_50_o_mas": 0,
-        "dias_union_confirmados": 1144,
-        "dias_evento_desconocido": 0,
-        "intervalo_dias_evento_por_ano": [
-          38.13333333333333,
-          38.13333333333333
-        ]
+        "model": "era5",
+        "period": {
+          "start_date": "1991-01-01",
+          "end_date": "2020-12-31",
+          "standard": "inclusive dates; 10,958 days"
+        },
+        "variable": "daily.relative_humidity_2m_mean",
+        "units": "%",
+        "timezone": "UTC",
+        "notes": "Full API responses retained, including returned grid coordinates, elevation, daily dates, and all daily values. Open-Meteo docs describe daily values as 24-hour aggregations of hourly data."
       },
-      {
-        "espacio_id": "ESP-ARA-01",
-        "punto_solicitado_lat_lon": [
-          40.367685906363,
-          -1.15931751978033
+      "data/emplazamiento/humedad-valcorba-era5-1991-2020.json.gz": {
+        "source": "Open-Meteo Historical Weather API; ERA5 reanalysis",
+        "query_url": "https://archive-api.open-meteo.com/v1/archive?latitude=41.7566273743405&longitude=-2.41527367254887&start_date=1991-01-01&end_date=2020-12-31&daily=relative_humidity_2m_mean&timezone=UTC&models=era5",
+        "queried_at_utc": "2026-10-25T10:36:28.895617+00:00",
+        "requested_points": [
+          {
+            "espacio_id": "ESP-CYL-04",
+            "name": "Valcorba 2.6.B12",
+            "latitude": 41.7566273743405,
+            "longitude": -2.41527367254887
+          }
         ],
-        "punto_devuelto_lat_lon": [
-          40.25,
-          -1.25
-        ],
-        "dias_periodo": 10958,
-        "dias_calor_35_o_mas": 143,
-        "dias_helada_menos_0": 1308,
-        "dias_precipitacion_50_o_mas": 0,
-        "dias_union_confirmados": 1451,
-        "dias_evento_desconocido": 0,
-        "intervalo_dias_evento_por_ano": [
-          48.36666666666667,
-          48.36666666666667
-        ]
-      },
-      {
-        "espacio_id": "ESP-ARA-03",
-        "punto_solicitado_lat_lon": [
-          41.6428939338008,
-          -0.995720537323667
-        ],
-        "punto_devuelto_lat_lon": [
-          41.75,
-          -1.0
-        ],
-        "dias_periodo": 10958,
-        "dias_calor_35_o_mas": 1027,
-        "dias_helada_menos_0": 398,
-        "dias_precipitacion_50_o_mas": 2,
-        "dias_union_confirmados": 1427,
-        "dias_evento_desconocido": 0,
-        "intervalo_dias_evento_por_ano": [
-          47.56666666666667,
-          47.56666666666667
-        ]
-      },
-      {
-        "espacio_id": "ESP-GAL-03",
-        "punto_solicitado_lat_lon": [
-          42.4011400103365,
-          -8.58220990229397
-        ],
-        "punto_devuelto_lat_lon": [
-          42.5,
-          -8.5
-        ],
-        "dias_periodo": 10958,
-        "dias_calor_35_o_mas": 8,
-        "dias_helada_menos_0": 285,
-        "dias_precipitacion_50_o_mas": 66,
-        "dias_union_confirmados": 359,
-        "dias_evento_desconocido": 0,
-        "intervalo_dias_evento_por_ano": [
-          11.966666666666667,
-          11.966666666666667
-        ]
+        "model": "era5",
+        "variable": "daily.relative_humidity_2m_mean",
+        "timezone": "UTC",
+        "units": "%",
+        "period": {
+          "start_date": "1991-01-01",
+          "end_date": "2020-12-31"
+        }
       }
-    ],
-    "fuente": "https://open-meteo.com/en/docs/historical-weather-api",
-    "modelo": "ERA5",
-    "resolucion_grados": 0.25,
+    },
+    "variable": "Humedad relativa media a 2 m, %",
     "periodo": [
       "1991-01-01",
       "2020-12-31"
     ],
-    "limite": "Reanalisis en rejilla, no observaciones de una estacion en la parcela ni dias efectivos de parada. No caracteriza inundabilidad, restricciones de acceso o episodios subhorarios. Datos a la ubicacion representativa del inmueble; PLATEA usa la unidad catastral mayor identificada, sin equiparar parcelas."
+    "resolucion_grados": 0.25,
+    "parcelas": [
+      {
+        "espacio_id": "ESP-CYL-01",
+        "humedad_relativa_media_pct": 67.06178134696113,
+        "punto_solicitado": {
+          "name": "Magaz",
+          "latitude": 41.9848585288593,
+          "longitude": -4.45243665566526
+        },
+        "punto_rejilla_lat_lon": [
+          42.0,
+          -4.5
+        ],
+        "archivo_serie_propia": "data/emplazamiento/humedad-era5-1991-2020.json.gz"
+      },
+      {
+        "espacio_id": "ESP-ARA-01",
+        "humedad_relativa_media_pct": 65.3318123745209,
+        "punto_solicitado": {
+          "name": "PLATEA LI-1.7",
+          "latitude": 40.367685906363,
+          "longitude": -1.15931751978033
+        },
+        "punto_rejilla_lat_lon": [
+          40.25,
+          -1.25
+        ],
+        "archivo_serie_propia": "data/emplazamiento/humedad-era5-1991-2020.json.gz"
+      },
+      {
+        "espacio_id": "ESP-ARA-03",
+        "humedad_relativa_media_pct": 61.158240554845776,
+        "punto_solicitado": {
+          "name": "PLAZA ALI-30",
+          "latitude": 41.6428939338008,
+          "longitude": -0.995720537323667
+        },
+        "punto_rejilla_lat_lon": [
+          41.75,
+          -1.0
+        ],
+        "archivo_serie_propia": "data/emplazamiento/humedad-era5-1991-2020.json.gz"
+      },
+      {
+        "espacio_id": "ESP-CYL-04",
+        "humedad_relativa_media_pct": 66.59034495345865,
+        "punto_solicitado": {
+          "espacio_id": "ESP-CYL-04",
+          "name": "Valcorba 2.6.B12",
+          "latitude": 41.7566273743405,
+          "longitude": -2.41527367254887
+        },
+        "punto_rejilla_lat_lon": [
+          41.75,
+          -2.5
+        ],
+        "archivo_serie_propia": "data/emplazamiento/humedad-valcorba-era5-1991-2020.json.gz"
+      }
+    ],
+    "limite": "Reanalisis en celda, no microclima de parcela. Calor, helada y lluvia intensa quedan fuera de la valoracion."
   },
   "huellas_sha256": {
-    "data/emplazamiento/identificacion-inmuebles.json": "1d38bd585dd336d278dd21a68cb4d60067b74c4b2beca82c2b7cc9a7ac9e9075",
-    "data/emplazamiento/red-logistica.json": "869dd212bd23f358a8c3f0048d88024aa10b34aa4a177aa7dd763887ccc2ab9a",
-    "data/emplazamiento/clima-era5-1991-2020.json.gz": "3c860330f2128e248ef7c00ac794628bf07185673fb0eff2583524c73f25a7f9",
-    "scripts/calcular_indicadores_emplazamiento.py": "fb499f3a1be796dfded35bf1b2f9ddd86983e7d67e486707d02e6c0c047fb750"
+    "data/emplazamiento/identificacion-inmuebles.json": "cbc6c220cbbbffa94b8b030c1c92780158555373d50d274252e61d73029e0947",
+    "data/emplazamiento/red-logistica.json": "12f708a113a5ae7f97597c10c977e5f550978bdf11ae181835f642460c181bff",
+    "data/emplazamiento/humedad-era5-1991-2020.json.gz": "76ddda8e403eedb78fd16920fe4fb79323c3c3b03c8f94788b910b2320e45b26",
+    "data/emplazamiento/humedad-valcorba-era5-1991-2020.json.gz": "7511bacdc68995e13dffe8f16db6119f523634a067908e42231dc0bdc57441a0",
+    "data/emplazamiento/fuentes/valcorba-soria/rutas-ida-osrm.json": "a184069957c3dd37740ac0a39e115338e827600a802dcd9c8a30c84d53401e62",
+    "data/emplazamiento/fuentes/valcorba-soria/rutas-vuelta-osrm.json": "15075ce75a75c5f178481919f8433e08458091fc81225ae98c6ea93c72e0da91",
+    "scripts/actualizar_indicadores_reunion.py": "2c69747c48e917652153c83232271b4fe0ebbef2b4323ebfcd662d045f6efbf0",
+    "scripts/calcular_indicadores_emplazamiento.py": "ccb52aa6f107eb44b8da0d317d7b69193265c9b124f24ed648777e29e5b812ea"
   }
 }

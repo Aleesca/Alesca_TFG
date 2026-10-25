@@ -1,4 +1,5 @@
 {
+  "escenario_produccion": "V300000",
   "fase": "definicion_del_emplazamiento",
   "ambito": "Todo el almacenamiento dentro del emplazamiento; decision del usuario del 2026-10-16.",
   "escenario_referencia": "ENTREGAS_CONTINUADAS",
@@ -37,9 +38,692 @@
     "fuente_ast": "https://toyota-forklifts.es/guias/guia-ancho-pasillo/",
     "consulta": "2026-10-16"
   },
+  "evidencia_operacion": {
+    "fuente": {
+      "fabricante": "Jungheinrich",
+      "modelo": "EFG 320",
+      "documento": "Datos técnicos EFG 316 / EFG 318 / EFG 320, edición 09/2024",
+      "url": "https://media.prod.shop.jungheinrichcloud.com/PCMSS/en/0381d4f6a0d51ceda344dc78f3457f4dd8532ed9.pdf",
+      "archivo_local": "data/emplazamiento/fuentes/produccion/jungheinrich-efg-316-320-datos-tecnicos-2024-09.pdf",
+      "sha256": "d6d59a72ecc8e188649632749d114e432c36a18a768e88543f7d91ab930fd851",
+      "localizadores": [
+        "Página PDF 6, tabla VDI, columna EFG 320: c=500 mm, x=364 mm, Wa=1.985 mm, b13=562 mm, b3=980 mm, h6=2.040 mm y horquillas 40 × 100 × 1.150 mm; carga nominal 2.000 kg a centro de carga de 500 mm.",
+        "Página PDF 4, tablas de mástiles: para el mástil ZZ y elevación h3=4.000 mm, h1=2.522 mm y h4=4.642 mm. Es una configuración distinta del mástil ZT de 4.500 mm, cuyo h2 es 150 mm; no se combinan ambas configuraciones.",
+        "Página PDF 3, gráfico de capacidad según centro de gravedad: las curvas no acreditan capacidad residual para la unidad de carga y altura de elevación de este estudio."
+      ]
+    },
+    "carga_y_geometria": {
+      "masa_bruta_maxima_requerida_conjunto_kg": 1000,
+      "alcance_masa": "Límite de diseño para el conjunto bastidor, embalaje y contenido; no es una masa medida ni atribuida a la preforma.",
+      "base_m": [
+        1.2,
+        1.0
+      ],
+      "orientacion_entrada": "Se supone que los 1.200 mm quedan en la dirección de las horquillas; debe confirmarse con el bastidor y la carga reales.",
+      "centro_carga_nominal_fabricante_mm": 500,
+      "centro_carga_hipotesis_mm": 600,
+      "origen_centro_hipotesis": "Mitad de la longitud de 1.200 mm, suponiendo carga centrada y uniforme. No es el centro real de gravedad de la preforma cargada.",
+      "capacidad_residual_kg": null,
+      "estado_capacidad_residual": "no acreditada para centro de carga de 600 mm, altura, mástil, implementos y unidad real; exigir placa de capacidad de la configuración suministrada",
+      "ast": {
+        "ancho_carga_transversal_mm": 1000,
+        "distancia_eje_motriz_hasta_horquilla_x_mm": 364,
+        "radio_giro_Wa_mm": 1985,
+        "distancia_pivote_b13_mm": 562,
+        "longitud_carga_l6_mm": 1200,
+        "holgura_a_mm": 200,
+        "formula": "Al cumplirse b12 ≤ 2 × b13, Ast = Wa + x + l6 + a.",
+        "valor_derivado_mm": 3749,
+        "pasillo_de_estudio_mm": 4200,
+        "holgura_geometrica_derivada_mm": 451,
+        "limite": "Cálculo geométrico con la carga orientada según la hipótesis; no valida maniobra real, protecciones, voladizos, circulación peatonal ni ancho de pasillo del proveedor.",
+        "holgura_geometrica_por_pasillo_mm": {
+          "3800": 51,
+          "4200": 451
+        }
+      },
+      "altura": {
+        "altura_maxima_unidad_m": 1.5,
+        "altura_libre_nave_m": null,
+        "altura_libre_estado": "no publicada ni acreditada en la envolvente disponible",
+        "mástil_referencia": "ZZ, h3=4.000 mm; h1=2.522 mm y h4=4.642 mm según tabla del fabricante.",
+        "limite": "No se declara compatible con la nave ni con tres niveles: faltan altura libre real, alturas de vigas, carga elevada, márgenes de seguridad, luminarias y rociadores."
+      },
+      "diferencia_centro_carga_hipotesis_vs_nominal_mm": 100,
+      "centro_carga_difiere_del_nominal": true
+    },
+    "condiciones_de_suministro_y_estanteria": [
+      "Definir bastidor y orientación de entrada para base 1.200 × 1.000 mm y altura cargada máxima de 1.500 mm; verificar masa bruta real sin atribuir al contenido el límite de 1.000 kg.",
+      "Exigir al suministrador de carretilla placa de capacidad para centro de gravedad medido, altura de elevación y configuración completa de mástil, horquillas e implementos; comprobar compatibilidad de las horquillas 40 × 100 × 1.150 mm con los alojamientos del bastidor.",
+      "Exigir al proveedor de estantería cálculo de cargas por nivel, bastidor, larguero y montante para las posiciones previstas: dos niveles incluidos suelo en preformas y vacíos, y tres niveles incluidos suelo para producto terminado; no apilar bastidores directamente.",
+      "Fijar alturas de vigas, gálibos, protecciones y salientes en el diseño de pasillos; validar altura libre de edificio, instalaciones, iluminación y protección contra incendios antes de afirmar compatibilidad."
+    ]
+  },
+  "contabilidad_stocks": {
+    "regla": "Las posiciones de cada corriente se asignan a una sola zona. La reserva de cierre y la protección se combinan antes de redondear bastidores, sin sumar máximos de hipótesis de entrega distintas. Los pasillos interiores del almacén ya están incluidos en su disposición y no se suman como circulación troncal.",
+    "corrientes": [
+      {
+        "tipo": "Producto terminado: reserva de cierre y protección de reposiciones",
+        "zona_duena": "bloque_almacen_referencia",
+        "estado": "cuantificado_condicionalmente",
+        "fuente_cantidad": "results/emplazamiento/reserva-cierre.json",
+        "incluido_en_disposicion_calculada": true,
+        "limite": "No incluye automáticamente stock de ciclo ni cantidades rechazadas."
+      },
+      {
+        "tipo": "Producto terminado: stock de ciclo",
+        "zona_duena": "SUP-01-07",
+        "estado": "pendiente_de_frecuencia_y_lote_de_expedicion",
+        "incluido_en_disposicion_calculada": false,
+        "limite": "Debe contrastarse el perfil temporal para evitar volver a sumar producto terminado ya incluido en reserva/protección."
+      },
+      {
+        "tipo": "Preformas y materiales de entrada",
+        "zona_duena": "SUP-01-07",
+        "estado": "hipotesis_cuantificada_unidad_carga_y_dos_niveles_por_verificar",
+        "incluido_en_disposicion_calculada": true,
+        "limite": "Se cuantifica en bloque separado del terminado. Rendimiento material, compatibilidad de preformas, pesos/alturas y equipos se comprobarán; no se adopta un rechazo supuesto."
+      },
+      {
+        "tipo": "Material en curso y buffers locales",
+        "zona_duena": "PROD-CUL/PROD-CIG o SUP-02 según posición física",
+        "estado": "pendiente_de_secuencia_y_desacoplamiento",
+        "incluido_en_disposicion_calculada": false,
+        "limite": "Una misma posición no figura a la vez dentro de una célula y en el bloque común de WIP."
+      },
+      {
+        "tipo": "Cuarentena y no conformes",
+        "zona_duena": "SUP-02",
+        "estado": "pendiente_de_cobertura_y_flujo_de_liberacion",
+        "incluido_en_disposicion_calculada": false,
+        "limite": "Se separa físicamente del producto bueno; una tasa de rechazo no se adopta por ausencia de datos."
+      },
+      {
+        "tipo": "Retornables vacíos e inspección/limpieza",
+        "zona_duena": "SUP-01-07",
+        "estado": "vacios_cuantificados_a_dos_niveles_operacion_y_ciclo_pendientes",
+        "incluido_en_disposicion_calculada": true,
+        "limite": "La disposición cuantifica vacíos presentes; no toda la flota ni el espacio de inspección. Dos niveles requieren estantería, sin apilar directamente bastidores."
+      }
+    ]
+  },
+  "politica_entrada_y_retornables": {
+    "estado": "hipotesis_de_suministro_y_almacenamiento_ratificada_por_autor_2026_10_25",
+    "coberturas_jornadas": [
+      1,
+      2
+    ],
+    "piezas_por_bastidor_final": 12,
+    "preformas": "Doce preformas por bastidor de 1,20 × 1,00 m como requisito de suministro de estudio. Unidad completa de hasta 1 t y 1,50 m de alto, por verificar con preforma y embalaje. La cobertura usa piezas buenas equivalentes; no adopta rendimiento material ni rechazos.",
+    "retornables": "Misma base para los vacíos, almacenados en posiciones selectivas a dos niveles; un nivel como sensibilidad. No se presume apilado directo ni plegado de bastidores. El ciclo real de retorno y las operaciones de inspección permanecen condicionados.",
+    "huella_vacios": "Se calcula huella sin niveles y disposición selectiva de referencia. Los pasillos de preformas y vacíos se comparan separados y compartidos sin contarlos dos veces.",
+    "contabilizacion": "Preformas y vacíos se distinguen del producto terminado. La reserva existente SUP-01-07 de 650–950 m² debe revisarse; no se declara suficiente ni se cambia para aparentar encaje.",
+    "piezas_por_bastidor_preformas": 12,
+    "niveles_referencia_preformas_y_vacios": 2,
+    "niveles_sensibilidad": [
+      1,
+      2
+    ],
+    "limite_masa_unidad_kg": 1000,
+    "limite_altura_unidad_m": 1.5,
+    "base_unidad_m": [
+      1.2,
+      1.0
+    ],
+    "sensibilidades": [
+      {
+        "entregas": "ENTREGAS_CONTINUADAS",
+        "cobertura_jornadas": 1,
+        "jornadas_productivas_referencia": 235,
+        "preformas_equivalentes_a_salida_buena_por_familia": 1277,
+        "preformas_bastidores_por_familia": 107,
+        "preformas_huella_sin_niveles_ni_pasillos_m2": 256.8,
+        "preformas_superficie_m2": 747.32,
+        "vacios_bastidores_por_familia": 101,
+        "vacios_bastidores_ambas_familias": 202,
+        "vacios_huella_sin_apilar_ni_pasillos_m2": 242.4,
+        "disposiciones_entrada_y_vacios": [
+          {
+            "niveles_incluido_suelo": 1,
+            "pasillo_m": 4.2,
+            "preformas_bloque_separado": {
+              "superficie_m2": 1196.34,
+              "lados_m": [
+                38.1,
+                31.4
+              ],
+              "posiciones_por_fila": 27,
+              "pares_filas_por_familia": 2,
+              "pasillos_longitudinales": 5,
+              "pasillos_transversales": 2,
+              "capacidad_bastidores": 216
+            },
+            "vacios_bloque_separado": {
+              "superficie_m2": 1161.8,
+              "lados_m": [
+                37.0,
+                31.4
+              ],
+              "posiciones_por_fila": 26,
+              "pares_filas_por_familia": 2,
+              "pasillos_longitudinales": 5,
+              "pasillos_transversales": 2,
+              "capacidad_bastidores": 208
+            },
+            "suma_bloques_separados_m2": 2358.14,
+            "bloque_con_pasillos_compartidos": {
+              "superficie_m2": 2085.72,
+              "lados_m": [
+                54.6,
+                38.2
+              ],
+              "posiciones_por_fila": 42,
+              "pares_filas_por_familia": 5,
+              "pasillos_longitudinales": 6,
+              "pasillos_transversales": 2,
+              "capacidad_bastidores": 420
+            },
+            "corrientes_segregadas_por_posicion": [
+              {
+                "id": "preformas_culata",
+                "bastidores": 107
+              },
+              {
+                "id": "preformas_ciguenal",
+                "bastidores": 107
+              },
+              {
+                "id": "vacios_culata",
+                "bastidores": 101
+              },
+              {
+                "id": "vacios_ciguenal",
+                "bastidores": 101
+              }
+            ],
+            "limite_segregacion": "Cada corriente tiene posiciones exclusivas identificadas; se comparten pasillos y estructura. No se mezcla con producto terminado ni se ocupa una misma posición dos veces. Requiere definir recepción, inspección y limpieza fuera de estas posiciones.",
+            "supera_reserva_conceptual_SUP_01_07_950_m2": true
+          },
+          {
+            "niveles_incluido_suelo": 2,
+            "pasillo_m": 4.2,
+            "preformas_bloque_separado": {
+              "superficie_m2": 747.32,
+              "lados_m": [
+                23.8,
+                31.4
+              ],
+              "posiciones_por_fila": 14,
+              "pares_filas_por_familia": 2,
+              "pasillos_longitudinales": 5,
+              "pasillos_transversales": 2,
+              "capacidad_bastidores": 224
+            },
+            "vacios_bloque_separado": {
+              "superficie_m2": 712.78,
+              "lados_m": [
+                22.7,
+                31.4
+              ],
+              "posiciones_por_fila": 13,
+              "pares_filas_por_familia": 2,
+              "pasillos_longitudinales": 5,
+              "pasillos_transversales": 2,
+              "capacidad_bastidores": 208
+            },
+            "suma_bloques_separados_m2": 1460.1,
+            "bloque_con_pasillos_compartidos": {
+              "superficie_m2": 1153.74,
+              "lados_m": [
+                46.9,
+                24.6
+              ],
+              "posiciones_por_fila": 35,
+              "pares_filas_por_familia": 3,
+              "pasillos_longitudinales": 4,
+              "pasillos_transversales": 2,
+              "capacidad_bastidores": 420
+            },
+            "corrientes_segregadas_por_posicion": [
+              {
+                "id": "preformas_culata",
+                "bastidores": 107
+              },
+              {
+                "id": "preformas_ciguenal",
+                "bastidores": 107
+              },
+              {
+                "id": "vacios_culata",
+                "bastidores": 101
+              },
+              {
+                "id": "vacios_ciguenal",
+                "bastidores": 101
+              }
+            ],
+            "limite_segregacion": "Cada corriente tiene posiciones exclusivas identificadas; se comparten pasillos y estructura. No se mezcla con producto terminado ni se ocupa una misma posición dos veces. Requiere definir recepción, inspección y limpieza fuera de estas posiciones.",
+            "supera_reserva_conceptual_SUP_01_07_950_m2": true
+          }
+        ],
+        "suficiencia_reserva_SUP_01_07": "revisar_con_disposicion_y_operacion; no conserva automaticamente los 950 m²"
+      },
+      {
+        "entregas": "ENTREGAS_CONTINUADAS",
+        "cobertura_jornadas": 2,
+        "jornadas_productivas_referencia": 235,
+        "preformas_equivalentes_a_salida_buena_por_familia": 2554,
+        "preformas_bastidores_por_familia": 213,
+        "preformas_huella_sin_niveles_ni_pasillos_m2": 511.2,
+        "preformas_superficie_m2": 1196.34,
+        "vacios_bastidores_por_familia": 201,
+        "vacios_bastidores_ambas_familias": 402,
+        "vacios_huella_sin_apilar_ni_pasillos_m2": 482.4,
+        "disposiciones_entrada_y_vacios": [
+          {
+            "niveles_incluido_suelo": 1,
+            "pasillo_m": 4.2,
+            "preformas_bloque_separado": {
+              "superficie_m2": 2160.0,
+              "lados_m": [
+                48.0,
+                45.0
+              ],
+              "posiciones_por_fila": 36,
+              "pares_filas_por_familia": 3,
+              "pasillos_longitudinales": 7,
+              "pasillos_transversales": 2,
+              "capacidad_bastidores": 432
+            },
+            "vacios_bloque_separado": {
+              "superficie_m2": 2061.0,
+              "lados_m": [
+                45.8,
+                45.0
+              ],
+              "posiciones_por_fila": 34,
+              "pares_filas_por_familia": 3,
+              "pasillos_longitudinales": 7,
+              "pasillos_transversales": 2,
+              "capacidad_bastidores": 408
+            },
+            "suma_bloques_separados_m2": 4221.0,
+            "bloque_con_pasillos_compartidos": {
+              "superficie_m2": 3793.5,
+              "lados_m": [
+                84.3,
+                45.0
+              ],
+              "posiciones_por_fila": 69,
+              "pares_filas_por_familia": 6,
+              "pasillos_longitudinales": 7,
+              "pasillos_transversales": 2,
+              "capacidad_bastidores": 828
+            },
+            "corrientes_segregadas_por_posicion": [
+              {
+                "id": "preformas_culata",
+                "bastidores": 213
+              },
+              {
+                "id": "preformas_ciguenal",
+                "bastidores": 213
+              },
+              {
+                "id": "vacios_culata",
+                "bastidores": 201
+              },
+              {
+                "id": "vacios_ciguenal",
+                "bastidores": 201
+              }
+            ],
+            "limite_segregacion": "Cada corriente tiene posiciones exclusivas identificadas; se comparten pasillos y estructura. No se mezcla con producto terminado ni se ocupa una misma posición dos veces. Requiere definir recepción, inspección y limpieza fuera de estas posiciones.",
+            "supera_reserva_conceptual_SUP_01_07_950_m2": true
+          },
+          {
+            "niveles_incluido_suelo": 2,
+            "pasillo_m": 4.2,
+            "preformas_bloque_separado": {
+              "superficie_m2": 1196.34,
+              "lados_m": [
+                38.1,
+                31.4
+              ],
+              "posiciones_por_fila": 27,
+              "pares_filas_por_familia": 2,
+              "pasillos_longitudinales": 5,
+              "pasillos_transversales": 2,
+              "capacidad_bastidores": 432
+            },
+            "vacios_bloque_separado": {
+              "superficie_m2": 1161.8,
+              "lados_m": [
+                37.0,
+                31.4
+              ],
+              "posiciones_por_fila": 26,
+              "pares_filas_por_familia": 2,
+              "pasillos_longitudinales": 5,
+              "pasillos_transversales": 2,
+              "capacidad_bastidores": 416
+            },
+            "suma_bloques_separados_m2": 2358.14,
+            "bloque_con_pasillos_compartidos": {
+              "superficie_m2": 2085.72,
+              "lados_m": [
+                54.6,
+                38.2
+              ],
+              "posiciones_por_fila": 42,
+              "pares_filas_por_familia": 5,
+              "pasillos_longitudinales": 6,
+              "pasillos_transversales": 2,
+              "capacidad_bastidores": 840
+            },
+            "corrientes_segregadas_por_posicion": [
+              {
+                "id": "preformas_culata",
+                "bastidores": 213
+              },
+              {
+                "id": "preformas_ciguenal",
+                "bastidores": 213
+              },
+              {
+                "id": "vacios_culata",
+                "bastidores": 201
+              },
+              {
+                "id": "vacios_ciguenal",
+                "bastidores": 201
+              }
+            ],
+            "limite_segregacion": "Cada corriente tiene posiciones exclusivas identificadas; se comparten pasillos y estructura. No se mezcla con producto terminado ni se ocupa una misma posición dos veces. Requiere definir recepción, inspección y limpieza fuera de estas posiciones.",
+            "supera_reserva_conceptual_SUP_01_07_950_m2": true
+          }
+        ],
+        "suficiencia_reserva_SUP_01_07": "revisar_con_disposicion_y_operacion; no conserva automaticamente los 950 m²"
+      },
+      {
+        "entregas": "ENTREGAS_INTERRUMPIDAS",
+        "cobertura_jornadas": 1,
+        "jornadas_productivas_referencia": 235,
+        "preformas_equivalentes_a_salida_buena_por_familia": 1277,
+        "preformas_bastidores_por_familia": 107,
+        "preformas_huella_sin_niveles_ni_pasillos_m2": 256.8,
+        "preformas_superficie_m2": 747.32,
+        "vacios_bastidores_por_familia": 107,
+        "vacios_bastidores_ambas_familias": 214,
+        "vacios_huella_sin_apilar_ni_pasillos_m2": 256.8,
+        "disposiciones_entrada_y_vacios": [
+          {
+            "niveles_incluido_suelo": 1,
+            "pasillo_m": 4.2,
+            "preformas_bloque_separado": {
+              "superficie_m2": 1196.34,
+              "lados_m": [
+                38.1,
+                31.4
+              ],
+              "posiciones_por_fila": 27,
+              "pares_filas_por_familia": 2,
+              "pasillos_longitudinales": 5,
+              "pasillos_transversales": 2,
+              "capacidad_bastidores": 216
+            },
+            "vacios_bloque_separado": {
+              "superficie_m2": 1196.34,
+              "lados_m": [
+                38.1,
+                31.4
+              ],
+              "posiciones_por_fila": 27,
+              "pares_filas_por_familia": 2,
+              "pasillos_longitudinales": 5,
+              "pasillos_transversales": 2,
+              "capacidad_bastidores": 216
+            },
+            "suma_bloques_separados_m2": 2392.68,
+            "bloque_con_pasillos_compartidos": {
+              "superficie_m2": 2127.74,
+              "lados_m": [
+                55.7,
+                38.2
+              ],
+              "posiciones_por_fila": 43,
+              "pares_filas_por_familia": 5,
+              "pasillos_longitudinales": 6,
+              "pasillos_transversales": 2,
+              "capacidad_bastidores": 430
+            },
+            "corrientes_segregadas_por_posicion": [
+              {
+                "id": "preformas_culata",
+                "bastidores": 107
+              },
+              {
+                "id": "preformas_ciguenal",
+                "bastidores": 107
+              },
+              {
+                "id": "vacios_culata",
+                "bastidores": 107
+              },
+              {
+                "id": "vacios_ciguenal",
+                "bastidores": 107
+              }
+            ],
+            "limite_segregacion": "Cada corriente tiene posiciones exclusivas identificadas; se comparten pasillos y estructura. No se mezcla con producto terminado ni se ocupa una misma posición dos veces. Requiere definir recepción, inspección y limpieza fuera de estas posiciones.",
+            "supera_reserva_conceptual_SUP_01_07_950_m2": true
+          },
+          {
+            "niveles_incluido_suelo": 2,
+            "pasillo_m": 4.2,
+            "preformas_bloque_separado": {
+              "superficie_m2": 747.32,
+              "lados_m": [
+                23.8,
+                31.4
+              ],
+              "posiciones_por_fila": 14,
+              "pares_filas_por_familia": 2,
+              "pasillos_longitudinales": 5,
+              "pasillos_transversales": 2,
+              "capacidad_bastidores": 224
+            },
+            "vacios_bloque_separado": {
+              "superficie_m2": 747.32,
+              "lados_m": [
+                23.8,
+                31.4
+              ],
+              "posiciones_por_fila": 14,
+              "pares_filas_por_familia": 2,
+              "pasillos_longitudinales": 5,
+              "pasillos_transversales": 2,
+              "capacidad_bastidores": 224
+            },
+            "suma_bloques_separados_m2": 1494.64,
+            "bloque_con_pasillos_compartidos": {
+              "superficie_m2": 1180.8,
+              "lados_m": [
+                48.0,
+                24.6
+              ],
+              "posiciones_por_fila": 36,
+              "pares_filas_por_familia": 3,
+              "pasillos_longitudinales": 4,
+              "pasillos_transversales": 2,
+              "capacidad_bastidores": 432
+            },
+            "corrientes_segregadas_por_posicion": [
+              {
+                "id": "preformas_culata",
+                "bastidores": 107
+              },
+              {
+                "id": "preformas_ciguenal",
+                "bastidores": 107
+              },
+              {
+                "id": "vacios_culata",
+                "bastidores": 107
+              },
+              {
+                "id": "vacios_ciguenal",
+                "bastidores": 107
+              }
+            ],
+            "limite_segregacion": "Cada corriente tiene posiciones exclusivas identificadas; se comparten pasillos y estructura. No se mezcla con producto terminado ni se ocupa una misma posición dos veces. Requiere definir recepción, inspección y limpieza fuera de estas posiciones.",
+            "supera_reserva_conceptual_SUP_01_07_950_m2": true
+          }
+        ],
+        "suficiencia_reserva_SUP_01_07": "revisar_con_disposicion_y_operacion; no conserva automaticamente los 950 m²"
+      },
+      {
+        "entregas": "ENTREGAS_INTERRUMPIDAS",
+        "cobertura_jornadas": 2,
+        "jornadas_productivas_referencia": 235,
+        "preformas_equivalentes_a_salida_buena_por_familia": 2554,
+        "preformas_bastidores_por_familia": 213,
+        "preformas_huella_sin_niveles_ni_pasillos_m2": 511.2,
+        "preformas_superficie_m2": 1196.34,
+        "vacios_bastidores_por_familia": 213,
+        "vacios_bastidores_ambas_familias": 426,
+        "vacios_huella_sin_apilar_ni_pasillos_m2": 511.2,
+        "disposiciones_entrada_y_vacios": [
+          {
+            "niveles_incluido_suelo": 1,
+            "pasillo_m": 4.2,
+            "preformas_bloque_separado": {
+              "superficie_m2": 2160.0,
+              "lados_m": [
+                48.0,
+                45.0
+              ],
+              "posiciones_por_fila": 36,
+              "pares_filas_por_familia": 3,
+              "pasillos_longitudinales": 7,
+              "pasillos_transversales": 2,
+              "capacidad_bastidores": 432
+            },
+            "vacios_bloque_separado": {
+              "superficie_m2": 2160.0,
+              "lados_m": [
+                48.0,
+                45.0
+              ],
+              "posiciones_por_fila": 36,
+              "pares_filas_por_familia": 3,
+              "pasillos_longitudinales": 7,
+              "pasillos_transversales": 2,
+              "capacidad_bastidores": 432
+            },
+            "suma_bloques_separados_m2": 4320.0,
+            "bloque_con_pasillos_compartidos": {
+              "superficie_m2": 3892.5,
+              "lados_m": [
+                86.5,
+                45.0
+              ],
+              "posiciones_por_fila": 71,
+              "pares_filas_por_familia": 6,
+              "pasillos_longitudinales": 7,
+              "pasillos_transversales": 2,
+              "capacidad_bastidores": 852
+            },
+            "corrientes_segregadas_por_posicion": [
+              {
+                "id": "preformas_culata",
+                "bastidores": 213
+              },
+              {
+                "id": "preformas_ciguenal",
+                "bastidores": 213
+              },
+              {
+                "id": "vacios_culata",
+                "bastidores": 213
+              },
+              {
+                "id": "vacios_ciguenal",
+                "bastidores": 213
+              }
+            ],
+            "limite_segregacion": "Cada corriente tiene posiciones exclusivas identificadas; se comparten pasillos y estructura. No se mezcla con producto terminado ni se ocupa una misma posición dos veces. Requiere definir recepción, inspección y limpieza fuera de estas posiciones.",
+            "supera_reserva_conceptual_SUP_01_07_950_m2": true
+          },
+          {
+            "niveles_incluido_suelo": 2,
+            "pasillo_m": 4.2,
+            "preformas_bloque_separado": {
+              "superficie_m2": 1196.34,
+              "lados_m": [
+                38.1,
+                31.4
+              ],
+              "posiciones_por_fila": 27,
+              "pares_filas_por_familia": 2,
+              "pasillos_longitudinales": 5,
+              "pasillos_transversales": 2,
+              "capacidad_bastidores": 432
+            },
+            "vacios_bloque_separado": {
+              "superficie_m2": 1196.34,
+              "lados_m": [
+                38.1,
+                31.4
+              ],
+              "posiciones_por_fila": 27,
+              "pares_filas_por_familia": 2,
+              "pasillos_longitudinales": 5,
+              "pasillos_transversales": 2,
+              "capacidad_bastidores": 432
+            },
+            "suma_bloques_separados_m2": 2392.68,
+            "bloque_con_pasillos_compartidos": {
+              "superficie_m2": 2127.74,
+              "lados_m": [
+                55.7,
+                38.2
+              ],
+              "posiciones_por_fila": 43,
+              "pares_filas_por_familia": 5,
+              "pasillos_longitudinales": 6,
+              "pasillos_transversales": 2,
+              "capacidad_bastidores": 860
+            },
+            "corrientes_segregadas_por_posicion": [
+              {
+                "id": "preformas_culata",
+                "bastidores": 213
+              },
+              {
+                "id": "preformas_ciguenal",
+                "bastidores": 213
+              },
+              {
+                "id": "vacios_culata",
+                "bastidores": 213
+              },
+              {
+                "id": "vacios_ciguenal",
+                "bastidores": 213
+              }
+            ],
+            "limite_segregacion": "Cada corriente tiene posiciones exclusivas identificadas; se comparten pasillos y estructura. No se mezcla con producto terminado ni se ocupa una misma posición dos veces. Requiere definir recepción, inspección y limpieza fuera de estas posiciones.",
+            "supera_reserva_conceptual_SUP_01_07_950_m2": true
+          }
+        ],
+        "suficiencia_reserva_SUP_01_07": "revisar_con_disposicion_y_operacion; no conserva automaticamente los 950 m²"
+      }
+    ]
+  },
   "exclusiones": [
-    "Este calculo cubre solo reserva de cierre y proteccion de producto final, no todo el almacen.",
-    "No incluye stock de ciclo, preformas, WIP, vacios, cuarentena, recepcion, expedicion, peatones segregados ni instalaciones.",
+    "El bloque principal de resultados cubre reserva de cierre y protección de terminado. Preformas y vacíos se calculan aparte bajo la política autorizada.",
+    "Stock de ciclo, WIP, cuarentena y operación de recepción/expedición no se deducen automáticamente de las disposiciones de terminado, preformas o vacíos.",
     "No garantiza acumulacion previa de la reserva ni capacidad productiva.",
     "No es el minimo de superficie entre todas las tecnologias: almacenamiento en bloque o pasillos estrechos requieren otro estudio.",
     "La capacidad nominal de una carretilla a 500 mm no valida este conjunto a otro centro de carga ni altura."
@@ -66,9 +750,9 @@
       "cribado_area_bruta": [
         {
           "id": "ESP-CYL-01",
-          "parcela_catastral_m2": 17584,
+          "parcela_catastral_m2": 27662,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 6509.56
+          "diferencia_parcela_menos_almacen_m2": 16587.56
         },
         {
           "id": "ESP-ARA-03",
@@ -77,10 +761,10 @@
           "diferencia_parcela_menos_almacen_m2": 22698.56
         },
         {
-          "id": "ESP-GAL-03",
-          "parcela_catastral_m2": 21470,
+          "id": "ESP-CYL-04",
+          "parcela_catastral_m2": 38719,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 10395.56
+          "diferencia_parcela_menos_almacen_m2": 27644.56
         }
       ]
     },
@@ -104,9 +788,9 @@
       "cribado_area_bruta": [
         {
           "id": "ESP-CYL-01",
-          "parcela_catastral_m2": 17584,
+          "parcela_catastral_m2": 27662,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 5726.44
+          "diferencia_parcela_menos_almacen_m2": 15804.44
         },
         {
           "id": "ESP-ARA-03",
@@ -115,10 +799,10 @@
           "diferencia_parcela_menos_almacen_m2": 21915.44
         },
         {
-          "id": "ESP-GAL-03",
-          "parcela_catastral_m2": 21470,
+          "id": "ESP-CYL-04",
+          "parcela_catastral_m2": 38719,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 9612.44
+          "diferencia_parcela_menos_almacen_m2": 26861.44
         }
       ]
     },
@@ -142,9 +826,9 @@
       "cribado_area_bruta": [
         {
           "id": "ESP-CYL-01",
-          "parcela_catastral_m2": 17584,
+          "parcela_catastral_m2": 27662,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 11842.0
+          "diferencia_parcela_menos_almacen_m2": 21920.0
         },
         {
           "id": "ESP-ARA-03",
@@ -153,10 +837,10 @@
           "diferencia_parcela_menos_almacen_m2": 28031.0
         },
         {
-          "id": "ESP-GAL-03",
-          "parcela_catastral_m2": 21470,
+          "id": "ESP-CYL-04",
+          "parcela_catastral_m2": 38719,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 15728.0
+          "diferencia_parcela_menos_almacen_m2": 32977.0
         }
       ]
     },
@@ -180,9 +864,9 @@
       "cribado_area_bruta": [
         {
           "id": "ESP-CYL-01",
-          "parcela_catastral_m2": 17584,
+          "parcela_catastral_m2": 27662,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 11419.28
+          "diferencia_parcela_menos_almacen_m2": 21497.28
         },
         {
           "id": "ESP-ARA-03",
@@ -191,10 +875,10 @@
           "diferencia_parcela_menos_almacen_m2": 27608.28
         },
         {
-          "id": "ESP-GAL-03",
-          "parcela_catastral_m2": 21470,
+          "id": "ESP-CYL-04",
+          "parcela_catastral_m2": 38719,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 15305.28
+          "diferencia_parcela_menos_almacen_m2": 32554.28
         }
       ]
     },
@@ -218,9 +902,9 @@
       "cribado_area_bruta": [
         {
           "id": "ESP-CYL-01",
-          "parcela_catastral_m2": 17584,
+          "parcela_catastral_m2": 27662,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 13596.5
+          "diferencia_parcela_menos_almacen_m2": 23674.5
         },
         {
           "id": "ESP-ARA-03",
@@ -229,10 +913,10 @@
           "diferencia_parcela_menos_almacen_m2": 29785.5
         },
         {
-          "id": "ESP-GAL-03",
-          "parcela_catastral_m2": 21470,
+          "id": "ESP-CYL-04",
+          "parcela_catastral_m2": 38719,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 17482.5
+          "diferencia_parcela_menos_almacen_m2": 34731.5
         }
       ]
     },
@@ -256,9 +940,9 @@
       "cribado_area_bruta": [
         {
           "id": "ESP-CYL-01",
-          "parcela_catastral_m2": 17584,
+          "parcela_catastral_m2": 27662,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 13288.62
+          "diferencia_parcela_menos_almacen_m2": 23366.62
         },
         {
           "id": "ESP-ARA-03",
@@ -267,10 +951,10 @@
           "diferencia_parcela_menos_almacen_m2": 29477.62
         },
         {
-          "id": "ESP-GAL-03",
-          "parcela_catastral_m2": 21470,
+          "id": "ESP-CYL-04",
+          "parcela_catastral_m2": 38719,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 17174.62
+          "diferencia_parcela_menos_almacen_m2": 34423.62
         }
       ]
     },
@@ -294,9 +978,9 @@
       "cribado_area_bruta": [
         {
           "id": "ESP-CYL-01",
-          "parcela_catastral_m2": 17584,
+          "parcela_catastral_m2": 27662,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 5800.28
+          "diferencia_parcela_menos_almacen_m2": 15878.28
         },
         {
           "id": "ESP-ARA-03",
@@ -305,10 +989,10 @@
           "diferencia_parcela_menos_almacen_m2": 21989.28
         },
         {
-          "id": "ESP-GAL-03",
-          "parcela_catastral_m2": 21470,
+          "id": "ESP-CYL-04",
+          "parcela_catastral_m2": 38719,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 9686.28
+          "diferencia_parcela_menos_almacen_m2": 26935.28
         }
       ]
     },
@@ -332,9 +1016,9 @@
       "cribado_area_bruta": [
         {
           "id": "ESP-CYL-01",
-          "parcela_catastral_m2": 17584,
+          "parcela_catastral_m2": 27662,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 4971.4
+          "diferencia_parcela_menos_almacen_m2": 15049.4
         },
         {
           "id": "ESP-ARA-03",
@@ -343,10 +1027,10 @@
           "diferencia_parcela_menos_almacen_m2": 21160.4
         },
         {
-          "id": "ESP-GAL-03",
-          "parcela_catastral_m2": 21470,
+          "id": "ESP-CYL-04",
+          "parcela_catastral_m2": 38719,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 8857.4
+          "diferencia_parcela_menos_almacen_m2": 26106.4
         }
       ]
     },
@@ -370,9 +1054,9 @@
       "cribado_area_bruta": [
         {
           "id": "ESP-CYL-01",
-          "parcela_catastral_m2": 17584,
+          "parcela_catastral_m2": 27662,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 11400.64
+          "diferencia_parcela_menos_almacen_m2": 21478.64
         },
         {
           "id": "ESP-ARA-03",
@@ -381,10 +1065,10 @@
           "diferencia_parcela_menos_almacen_m2": 27589.64
         },
         {
-          "id": "ESP-GAL-03",
-          "parcela_catastral_m2": 21470,
+          "id": "ESP-CYL-04",
+          "parcela_catastral_m2": 38719,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 15286.64
+          "diferencia_parcela_menos_almacen_m2": 32535.64
         }
       ]
     },
@@ -408,9 +1092,9 @@
       "cribado_area_bruta": [
         {
           "id": "ESP-CYL-01",
-          "parcela_catastral_m2": 17584,
+          "parcela_catastral_m2": 27662,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 10968.06
+          "diferencia_parcela_menos_almacen_m2": 21046.06
         },
         {
           "id": "ESP-ARA-03",
@@ -419,10 +1103,10 @@
           "diferencia_parcela_menos_almacen_m2": 27157.06
         },
         {
-          "id": "ESP-GAL-03",
-          "parcela_catastral_m2": 21470,
+          "id": "ESP-CYL-04",
+          "parcela_catastral_m2": 38719,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 14854.06
+          "diferencia_parcela_menos_almacen_m2": 32103.06
         }
       ]
     },
@@ -446,9 +1130,9 @@
       "cribado_area_bruta": [
         {
           "id": "ESP-CYL-01",
-          "parcela_catastral_m2": 17584,
+          "parcela_catastral_m2": 27662,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 13354.5
+          "diferencia_parcela_menos_almacen_m2": 23432.5
         },
         {
           "id": "ESP-ARA-03",
@@ -457,10 +1141,10 @@
           "diferencia_parcela_menos_almacen_m2": 29543.5
         },
         {
-          "id": "ESP-GAL-03",
-          "parcela_catastral_m2": 21470,
+          "id": "ESP-CYL-04",
+          "parcela_catastral_m2": 38719,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 17240.5
+          "diferencia_parcela_menos_almacen_m2": 34489.5
         }
       ]
     },
@@ -484,9 +1168,9 @@
       "cribado_area_bruta": [
         {
           "id": "ESP-CYL-01",
-          "parcela_catastral_m2": 17584,
+          "parcela_catastral_m2": 27662,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 13030.78
+          "diferencia_parcela_menos_almacen_m2": 23108.78
         },
         {
           "id": "ESP-ARA-03",
@@ -495,10 +1179,10 @@
           "diferencia_parcela_menos_almacen_m2": 29219.78
         },
         {
-          "id": "ESP-GAL-03",
-          "parcela_catastral_m2": 21470,
+          "id": "ESP-CYL-04",
+          "parcela_catastral_m2": 38719,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 16916.78
+          "diferencia_parcela_menos_almacen_m2": 34165.78
         }
       ]
     },
@@ -522,9 +1206,9 @@
       "cribado_area_bruta": [
         {
           "id": "ESP-CYL-01",
-          "parcela_catastral_m2": 17584,
+          "parcela_catastral_m2": 27662,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 5091.0
+          "diferencia_parcela_menos_almacen_m2": 15169.0
         },
         {
           "id": "ESP-ARA-03",
@@ -533,10 +1217,10 @@
           "diferencia_parcela_menos_almacen_m2": 21280.0
         },
         {
-          "id": "ESP-GAL-03",
-          "parcela_catastral_m2": 21470,
+          "id": "ESP-CYL-04",
+          "parcela_catastral_m2": 38719,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 8977.0
+          "diferencia_parcela_menos_almacen_m2": 26226.0
         }
       ]
     },
@@ -560,9 +1244,9 @@
       "cribado_area_bruta": [
         {
           "id": "ESP-CYL-01",
-          "parcela_catastral_m2": 17584,
+          "parcela_catastral_m2": 27662,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 4216.36
+          "diferencia_parcela_menos_almacen_m2": 14294.36
         },
         {
           "id": "ESP-ARA-03",
@@ -571,10 +1255,10 @@
           "diferencia_parcela_menos_almacen_m2": 20405.36
         },
         {
-          "id": "ESP-GAL-03",
-          "parcela_catastral_m2": 21470,
+          "id": "ESP-CYL-04",
+          "parcela_catastral_m2": 38719,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 8102.36
+          "diferencia_parcela_menos_almacen_m2": 25351.36
         }
       ]
     },
@@ -598,9 +1282,9 @@
       "cribado_area_bruta": [
         {
           "id": "ESP-CYL-01",
-          "parcela_catastral_m2": 17584,
+          "parcela_catastral_m2": 27662,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 11031.22
+          "diferencia_parcela_menos_almacen_m2": 21109.22
         },
         {
           "id": "ESP-ARA-03",
@@ -609,10 +1293,10 @@
           "diferencia_parcela_menos_almacen_m2": 27220.22
         },
         {
-          "id": "ESP-GAL-03",
-          "parcela_catastral_m2": 21470,
+          "id": "ESP-CYL-04",
+          "parcela_catastral_m2": 38719,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 14917.22
+          "diferencia_parcela_menos_almacen_m2": 32166.22
         }
       ]
     },
@@ -636,9 +1320,9 @@
       "cribado_area_bruta": [
         {
           "id": "ESP-CYL-01",
-          "parcela_catastral_m2": 17584,
+          "parcela_catastral_m2": 27662,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 10544.5
+          "diferencia_parcela_menos_almacen_m2": 20622.5
         },
         {
           "id": "ESP-ARA-03",
@@ -647,10 +1331,10 @@
           "diferencia_parcela_menos_almacen_m2": 26733.5
         },
         {
-          "id": "ESP-GAL-03",
-          "parcela_catastral_m2": 21470,
+          "id": "ESP-CYL-04",
+          "parcela_catastral_m2": 38719,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 14430.5
+          "diferencia_parcela_menos_almacen_m2": 31679.5
         }
       ]
     },
@@ -674,9 +1358,9 @@
       "cribado_area_bruta": [
         {
           "id": "ESP-CYL-01",
-          "parcela_catastral_m2": 17584,
+          "parcela_catastral_m2": 27662,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 13112.5
+          "diferencia_parcela_menos_almacen_m2": 23190.5
         },
         {
           "id": "ESP-ARA-03",
@@ -685,10 +1369,10 @@
           "diferencia_parcela_menos_almacen_m2": 29301.5
         },
         {
-          "id": "ESP-GAL-03",
-          "parcela_catastral_m2": 21470,
+          "id": "ESP-CYL-04",
+          "parcela_catastral_m2": 38719,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 16998.5
+          "diferencia_parcela_menos_almacen_m2": 34247.5
         }
       ]
     },
@@ -712,9 +1396,9 @@
       "cribado_area_bruta": [
         {
           "id": "ESP-CYL-01",
-          "parcela_catastral_m2": 17584,
+          "parcela_catastral_m2": 27662,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 12772.94
+          "diferencia_parcela_menos_almacen_m2": 22850.94
         },
         {
           "id": "ESP-ARA-03",
@@ -723,10 +1407,10 @@
           "diferencia_parcela_menos_almacen_m2": 28961.94
         },
         {
-          "id": "ESP-GAL-03",
-          "parcela_catastral_m2": 21470,
+          "id": "ESP-CYL-04",
+          "parcela_catastral_m2": 38719,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 16658.94
+          "diferencia_parcela_menos_almacen_m2": 33907.94
         }
       ]
     },
@@ -746,9 +1430,9 @@
       "cribado_area_bruta": [
         {
           "id": "ESP-CYL-01",
-          "parcela_catastral_m2": 17584,
+          "parcela_catastral_m2": 27662,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 17584
+          "diferencia_parcela_menos_almacen_m2": 27662
         },
         {
           "id": "ESP-ARA-03",
@@ -757,10 +1441,10 @@
           "diferencia_parcela_menos_almacen_m2": 33773
         },
         {
-          "id": "ESP-GAL-03",
-          "parcela_catastral_m2": 21470,
+          "id": "ESP-CYL-04",
+          "parcela_catastral_m2": 38719,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 21470
+          "diferencia_parcela_menos_almacen_m2": 38719
         }
       ]
     },
@@ -780,9 +1464,9 @@
       "cribado_area_bruta": [
         {
           "id": "ESP-CYL-01",
-          "parcela_catastral_m2": 17584,
+          "parcela_catastral_m2": 27662,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 17584
+          "diferencia_parcela_menos_almacen_m2": 27662
         },
         {
           "id": "ESP-ARA-03",
@@ -791,10 +1475,10 @@
           "diferencia_parcela_menos_almacen_m2": 33773
         },
         {
-          "id": "ESP-GAL-03",
-          "parcela_catastral_m2": 21470,
+          "id": "ESP-CYL-04",
+          "parcela_catastral_m2": 38719,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 21470
+          "diferencia_parcela_menos_almacen_m2": 38719
         }
       ]
     },
@@ -814,9 +1498,9 @@
       "cribado_area_bruta": [
         {
           "id": "ESP-CYL-01",
-          "parcela_catastral_m2": 17584,
+          "parcela_catastral_m2": 27662,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 17584
+          "diferencia_parcela_menos_almacen_m2": 27662
         },
         {
           "id": "ESP-ARA-03",
@@ -825,10 +1509,10 @@
           "diferencia_parcela_menos_almacen_m2": 33773
         },
         {
-          "id": "ESP-GAL-03",
-          "parcela_catastral_m2": 21470,
+          "id": "ESP-CYL-04",
+          "parcela_catastral_m2": 38719,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 21470
+          "diferencia_parcela_menos_almacen_m2": 38719
         }
       ]
     },
@@ -848,9 +1532,9 @@
       "cribado_area_bruta": [
         {
           "id": "ESP-CYL-01",
-          "parcela_catastral_m2": 17584,
+          "parcela_catastral_m2": 27662,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 17584
+          "diferencia_parcela_menos_almacen_m2": 27662
         },
         {
           "id": "ESP-ARA-03",
@@ -859,10 +1543,10 @@
           "diferencia_parcela_menos_almacen_m2": 33773
         },
         {
-          "id": "ESP-GAL-03",
-          "parcela_catastral_m2": 21470,
+          "id": "ESP-CYL-04",
+          "parcela_catastral_m2": 38719,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 21470
+          "diferencia_parcela_menos_almacen_m2": 38719
         }
       ]
     },
@@ -882,9 +1566,9 @@
       "cribado_area_bruta": [
         {
           "id": "ESP-CYL-01",
-          "parcela_catastral_m2": 17584,
+          "parcela_catastral_m2": 27662,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 17584
+          "diferencia_parcela_menos_almacen_m2": 27662
         },
         {
           "id": "ESP-ARA-03",
@@ -893,10 +1577,10 @@
           "diferencia_parcela_menos_almacen_m2": 33773
         },
         {
-          "id": "ESP-GAL-03",
-          "parcela_catastral_m2": 21470,
+          "id": "ESP-CYL-04",
+          "parcela_catastral_m2": 38719,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 21470
+          "diferencia_parcela_menos_almacen_m2": 38719
         }
       ]
     },
@@ -916,9 +1600,9 @@
       "cribado_area_bruta": [
         {
           "id": "ESP-CYL-01",
-          "parcela_catastral_m2": 17584,
+          "parcela_catastral_m2": 27662,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 17584
+          "diferencia_parcela_menos_almacen_m2": 27662
         },
         {
           "id": "ESP-ARA-03",
@@ -927,10 +1611,10 @@
           "diferencia_parcela_menos_almacen_m2": 33773
         },
         {
-          "id": "ESP-GAL-03",
-          "parcela_catastral_m2": 21470,
+          "id": "ESP-CYL-04",
+          "parcela_catastral_m2": 38719,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 21470
+          "diferencia_parcela_menos_almacen_m2": 38719
         }
       ]
     },
@@ -954,9 +1638,9 @@
       "cribado_area_bruta": [
         {
           "id": "ESP-CYL-01",
-          "parcela_catastral_m2": 17584,
+          "parcela_catastral_m2": 27662,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 16487.38
+          "diferencia_parcela_menos_almacen_m2": 26565.38
         },
         {
           "id": "ESP-ARA-03",
@@ -965,10 +1649,10 @@
           "diferencia_parcela_menos_almacen_m2": 32676.38
         },
         {
-          "id": "ESP-GAL-03",
-          "parcela_catastral_m2": 21470,
+          "id": "ESP-CYL-04",
+          "parcela_catastral_m2": 38719,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 20373.38
+          "diferencia_parcela_menos_almacen_m2": 37622.38
         }
       ]
     },
@@ -992,9 +1676,9 @@
       "cribado_area_bruta": [
         {
           "id": "ESP-CYL-01",
-          "parcela_catastral_m2": 17584,
+          "parcela_catastral_m2": 27662,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 16387.66
+          "diferencia_parcela_menos_almacen_m2": 26465.66
         },
         {
           "id": "ESP-ARA-03",
@@ -1003,10 +1687,10 @@
           "diferencia_parcela_menos_almacen_m2": 32576.66
         },
         {
-          "id": "ESP-GAL-03",
-          "parcela_catastral_m2": 21470,
+          "id": "ESP-CYL-04",
+          "parcela_catastral_m2": 38719,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 20273.66
+          "diferencia_parcela_menos_almacen_m2": 37522.66
         }
       ]
     },
@@ -1030,9 +1714,9 @@
       "cribado_area_bruta": [
         {
           "id": "ESP-CYL-01",
-          "parcela_catastral_m2": 17584,
+          "parcela_catastral_m2": 27662,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 16907.8
+          "diferencia_parcela_menos_almacen_m2": 26985.8
         },
         {
           "id": "ESP-ARA-03",
@@ -1041,10 +1725,10 @@
           "diferencia_parcela_menos_almacen_m2": 33096.8
         },
         {
-          "id": "ESP-GAL-03",
-          "parcela_catastral_m2": 21470,
+          "id": "ESP-CYL-04",
+          "parcela_catastral_m2": 38719,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 20793.8
+          "diferencia_parcela_menos_almacen_m2": 38042.8
         }
       ]
     },
@@ -1068,9 +1752,9 @@
       "cribado_area_bruta": [
         {
           "id": "ESP-CYL-01",
-          "parcela_catastral_m2": 17584,
+          "parcela_catastral_m2": 27662,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 16836.68
+          "diferencia_parcela_menos_almacen_m2": 26914.68
         },
         {
           "id": "ESP-ARA-03",
@@ -1079,10 +1763,10 @@
           "diferencia_parcela_menos_almacen_m2": 33025.68
         },
         {
-          "id": "ESP-GAL-03",
-          "parcela_catastral_m2": 21470,
+          "id": "ESP-CYL-04",
+          "parcela_catastral_m2": 38719,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 20722.68
+          "diferencia_parcela_menos_almacen_m2": 37971.68
         }
       ]
     },
@@ -1106,9 +1790,9 @@
       "cribado_area_bruta": [
         {
           "id": "ESP-CYL-01",
-          "parcela_catastral_m2": 17584,
+          "parcela_catastral_m2": 27662,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 17129.16
+          "diferencia_parcela_menos_almacen_m2": 27207.16
         },
         {
           "id": "ESP-ARA-03",
@@ -1117,10 +1801,10 @@
           "diferencia_parcela_menos_almacen_m2": 33318.16
         },
         {
-          "id": "ESP-GAL-03",
-          "parcela_catastral_m2": 21470,
+          "id": "ESP-CYL-04",
+          "parcela_catastral_m2": 38719,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 21015.16
+          "diferencia_parcela_menos_almacen_m2": 38264.16
         }
       ]
     },
@@ -1144,9 +1828,9 @@
       "cribado_area_bruta": [
         {
           "id": "ESP-CYL-01",
-          "parcela_catastral_m2": 17584,
+          "parcela_catastral_m2": 27662,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 17082.04
+          "diferencia_parcela_menos_almacen_m2": 27160.04
         },
         {
           "id": "ESP-ARA-03",
@@ -1155,10 +1839,10 @@
           "diferencia_parcela_menos_almacen_m2": 33271.04
         },
         {
-          "id": "ESP-GAL-03",
-          "parcela_catastral_m2": 21470,
+          "id": "ESP-CYL-04",
+          "parcela_catastral_m2": 38719,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 20968.04
+          "diferencia_parcela_menos_almacen_m2": 38217.04
         }
       ]
     },
@@ -1182,9 +1866,9 @@
       "cribado_area_bruta": [
         {
           "id": "ESP-CYL-01",
-          "parcela_catastral_m2": 17584,
+          "parcela_catastral_m2": 27662,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 15592.16
+          "diferencia_parcela_menos_almacen_m2": 25670.16
         },
         {
           "id": "ESP-ARA-03",
@@ -1193,10 +1877,10 @@
           "diferencia_parcela_menos_almacen_m2": 31781.16
         },
         {
-          "id": "ESP-GAL-03",
-          "parcela_catastral_m2": 21470,
+          "id": "ESP-CYL-04",
+          "parcela_catastral_m2": 38719,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 19478.16
+          "diferencia_parcela_menos_almacen_m2": 36727.16
         }
       ]
     },
@@ -1220,9 +1904,9 @@
       "cribado_area_bruta": [
         {
           "id": "ESP-CYL-01",
-          "parcela_catastral_m2": 17584,
+          "parcela_catastral_m2": 27662,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 15424.0
+          "diferencia_parcela_menos_almacen_m2": 25502.0
         },
         {
           "id": "ESP-ARA-03",
@@ -1231,10 +1915,10 @@
           "diferencia_parcela_menos_almacen_m2": 31613.0
         },
         {
-          "id": "ESP-GAL-03",
-          "parcela_catastral_m2": 21470,
+          "id": "ESP-CYL-04",
+          "parcela_catastral_m2": 38719,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 19310.0
+          "diferencia_parcela_menos_almacen_m2": 36559.0
         }
       ]
     },
@@ -1258,9 +1942,9 @@
       "cribado_area_bruta": [
         {
           "id": "ESP-CYL-01",
-          "parcela_catastral_m2": 17584,
+          "parcela_catastral_m2": 27662,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 16487.38
+          "diferencia_parcela_menos_almacen_m2": 26565.38
         },
         {
           "id": "ESP-ARA-03",
@@ -1269,10 +1953,10 @@
           "diferencia_parcela_menos_almacen_m2": 32676.38
         },
         {
-          "id": "ESP-GAL-03",
-          "parcela_catastral_m2": 21470,
+          "id": "ESP-CYL-04",
+          "parcela_catastral_m2": 38719,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 20373.38
+          "diferencia_parcela_menos_almacen_m2": 37622.38
         }
       ]
     },
@@ -1296,9 +1980,9 @@
       "cribado_area_bruta": [
         {
           "id": "ESP-CYL-01",
-          "parcela_catastral_m2": 17584,
+          "parcela_catastral_m2": 27662,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 16387.66
+          "diferencia_parcela_menos_almacen_m2": 26465.66
         },
         {
           "id": "ESP-ARA-03",
@@ -1307,10 +1991,10 @@
           "diferencia_parcela_menos_almacen_m2": 32576.66
         },
         {
-          "id": "ESP-GAL-03",
-          "parcela_catastral_m2": 21470,
+          "id": "ESP-CYL-04",
+          "parcela_catastral_m2": 38719,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 20273.66
+          "diferencia_parcela_menos_almacen_m2": 37522.66
         }
       ]
     },
@@ -1334,9 +2018,9 @@
       "cribado_area_bruta": [
         {
           "id": "ESP-CYL-01",
-          "parcela_catastral_m2": 17584,
+          "parcela_catastral_m2": 27662,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 16778.44
+          "diferencia_parcela_menos_almacen_m2": 26856.44
         },
         {
           "id": "ESP-ARA-03",
@@ -1345,10 +2029,10 @@
           "diferencia_parcela_menos_almacen_m2": 32967.44
         },
         {
-          "id": "ESP-GAL-03",
-          "parcela_catastral_m2": 21470,
+          "id": "ESP-CYL-04",
+          "parcela_catastral_m2": 38719,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 20664.44
+          "diferencia_parcela_menos_almacen_m2": 37913.44
         }
       ]
     },
@@ -1372,9 +2056,9 @@
       "cribado_area_bruta": [
         {
           "id": "ESP-CYL-01",
-          "parcela_catastral_m2": 17584,
+          "parcela_catastral_m2": 27662,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 16698.52
+          "diferencia_parcela_menos_almacen_m2": 26776.52
         },
         {
           "id": "ESP-ARA-03",
@@ -1383,20 +2067,22 @@
           "diferencia_parcela_menos_almacen_m2": 32887.52
         },
         {
-          "id": "ESP-GAL-03",
-          "parcela_catastral_m2": 21470,
+          "id": "ESP-CYL-04",
+          "parcela_catastral_m2": 38719,
           "almacen_mayor_que_parcela": false,
-          "diferencia_parcela_menos_almacen_m2": 20584.52
+          "diferencia_parcela_menos_almacen_m2": 37833.52
         }
       ]
     }
   ],
   "trazabilidad": {
     "sha256_entradas": {
-      "data/emplazamiento/almacenamiento-preliminar.json": "00d2902f724372a685fb77bedbf3bf48497def31c06b06f9ffcdfbcc9b9ebd72",
-      "results/emplazamiento/reserva-cierre.json": "1a222806c4d64d4a728d79d46412b126c9962f7fdae786e0e69976e89c5a2d14",
-      "data/emplazamiento/identificacion-inmuebles.json": "451eb7c7f1142af8ec2701e65ff105756a9bef27caaa485286bcf8ceecc07c53"
+      "data/emplazamiento/almacenamiento-preliminar.json": "613e9744327ac514163aaca695226b17d6bb526a7317260e9764d9be8ece7201",
+      "results/emplazamiento/reserva-cierre.json": "f1ae32f222263ce853c57191d1bb439890d88f35b1091bda2bfaddbedcac6ac7",
+      "data/emplazamiento/identificacion-inmuebles.json": "cbc6c220cbbbffa94b8b030c1c92780158555373d50d274252e61d73029e0947",
+      "results/emplazamiento/cadencia-objetivo.json": "31a724c3c303b1869b2399526856f25b190a000ba8cd29afb5ca482531fe6180",
+      "data/emplazamiento/fuentes/produccion/jungheinrich-efg-316-320-datos-tecnicos-2024-09.pdf": "d6d59a72ecc8e188649632749d114e432c36a18a768e88543f7d91ab930fd851"
     },
-    "sha256_codigo": "e9cfdbf558130033d5ff1e445efc2c4d6a5e89d2106a3fd96ebbdf52adba1f63"
+    "sha256_codigo": "fd6d8cf2f2b40b0bb76165ae9a6280aaade161696ec189c32a1a59d36d5152a2"
   }
 }

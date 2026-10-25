@@ -26,7 +26,8 @@
     "teruel": "https://www.boa.aragon.es/cgi-bin/EBOA/BRSCGI?CMD=VEROBJ&MLKOB=1360631970707",
     "zaragoza_propuesta": "https://www.zaragoza.es/sede/portal/transparencia/servicio/fehaciente/113364",
     "galicia_locales": "https://www.xunta.gal/dog/Publicados/2024/20241114/AnuncioG0767-071124-0001_es.html",
-    "galicia_locales_correccion": "https://www.xunta.gal/dog/Publicados/2025/20250116/AnuncioG0767-100125-0002_gl.html"
+    "galicia_locales_correccion": "https://www.xunta.gal/dog/Publicados/2025/20250116/AnuncioG0767-100125-0002_gl.html",
+    "soria": "https://bop.dipsoria.es/index.php/mod.documentos/mem.descargar/fichero.documentos_136_3343c301%232E%23pdf"
   },
   "regiones": {
     "Castilla y León": [
@@ -146,6 +147,18 @@
       ],
       "estado": "resolucion_laboral_leida",
       "limite": "Anexo IV, fila 40. La corrección DOG 10 de 16-01-2025 modifica únicamente la fila de Meira; no cambia las fechas de Ponte Caldelas. Calendario nominal; la cobertura de puestos y el calendario empresarial quedan fuera."
+    },
+    "Soria": {
+      "region": "Castilla y León",
+      "fechas": [
+        "2025-06-26",
+        "2025-10-02"
+      ],
+      "fuentes": [
+        "soria"
+      ],
+      "estado": "resolucion_laboral_leida",
+      "limite": "BOPSoria136,25-11-2024,anexo2025,p.4349,Soria. Calendario nominal del caso, no calendario laboral del convenio."
     }
   },
   "espacios": {
@@ -158,9 +171,10 @@
     "ESP-ARA-03": [
       "Zaragoza"
     ],
-    "ESP-GAL-03": [
-      "Ponte Caldelas"
+    "ESP-CYL-04": [
+      "Soria"
     ]
   },
-  "limite_comun": "No son horas productivas ni capacidad demostrada. No calcula jornada personal, descansos, relevos, mantenimiento o pérdidas. As Neves y Vigo se conservan como referencias municipales sin asignación a un espacio candidato."
+  "limite_comun": "No son horas productivas ni capacidad demostrada. No calcula jornada personal, descansos, relevos, mantenimiento o pérdidas. As Neves y Vigo se conservan como referencias municipales sin asignación a un espacio candidato.",
+  "volumen_referencia_por_familia": 300000
 }

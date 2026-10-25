@@ -1,5 +1,6 @@
 {
   "estado": "hipotesis_de_comparacion_aceptada_por_usuario",
+  "escenario_produccion": "V300000",
   "anio": 2025,
   "municipio_cliente_hipotetico": "Valladolid",
   "hipotesis": "Entregas de lunes a viernes salvo festivos oficiales de Valladolid 2025. Reparto uniforme de la misma demanda anual entre los días de cada escenario: cliente sin cierre de agosto o con suspensión 1–21 agosto. Se comparan protecciones equivalentes a una y dos reposiciones diarias. No describe el calendario real de HORSE ni adopta una cobertura óptima.",
@@ -116,9 +117,9 @@
   "trazabilidad": {
     "sha256_entradas": {
       "data/emplazamiento/entregas-cliente-2025.json": "7e1b16e4f39f685e52339476eff40b442487263433845152da8113fddc0435ed",
-      "data/emplazamiento/calendario-2025.json": "f119b9ab0687ff26840b4ab76fdd67b5b249959774e11d9167b624c7463d1ce8"
+      "data/emplazamiento/calendario-2025.json": "93fe1e5893e3fd27dc12b21fc9003ef7826ec9e90b1b39f735f98171c5ee863a"
     },
-    "sha256_codigo": "312fcc6f867061dac20a186e60e36582bf4ec3e5dd3c6a22be653e96220c03b6",
+    "sha256_codigo": "32986722e07f2bdf7ad3d258d4a970594975f1cfd9c4d12c58569014a776af4b",
     "fuentes_festivos": [
       "https://sede.valladolid.es/opencms/system/modules/gsede/elements/contenido/calendario.jsp",
       "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2024-21316"

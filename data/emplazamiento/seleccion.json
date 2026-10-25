@@ -3,8 +3,8 @@
   "espacio_id": null,
   "tipo_decision": "seleccion_reabierta",
   "alcance": "Sin emplazamiento definitivo. Encajes exploratorios con holgura inicial y crecimiento separados, sin elegir por mayor parcela ni por suma de cotas.",
-  "motivo": "Elección abierta entre cuatro candidaturas conceptuales; LI-1.7 condicionado a acreditar objeto de venta y autonomía. No se utiliza su encaje como prueba de una partición realizable ni de disponibilidad.",
-  "condiciones": "Programa de almacén y funciones todavía condicionado; 9101.06m² es escenario holgado de estudio, no límite acreditado. El crecimiento ilustrado no es máximo ni capacidad funcional garantizada.",
+  "motivo": "A Reigosa se retira por decisión del autor. Se incorpora Valcorba 2.6.B12, condicionada a confirmar su adquisición en propiedad. La elección requiere completar el programa y verificar los servicios; no se deduce del AHP.",
+  "condiciones": "El programa inicial se revisó con circulaciones medidas. La distribución de reservas no acredita las dotaciones ni las necesidades totales de servicios. No se ha confirmado una oferta actual de Valcorba en pleno dominio.",
   "evidencia": [
     "data/emplazamiento/configuraciones-magaz.json",
     "results/emplazamiento/encajes-finalistas.json",
@@ -14,7 +14,14 @@
     "ESP-CYL-01",
     "ESP-ARA-01",
     "ESP-ARA-03",
-    "ESP-GAL-03"
+    "ESP-CYL-04"
   ],
-  "candidaturas_retiradas": []
+  "candidaturas_retiradas": [
+    {
+      "espacio_id": "ESP-GAL-03",
+      "causa": "decision_autoral_prioridad_ampliacion",
+      "incompatibilidad_demostrada": false
+    }
+  ],
+  "preferencias_ahp": "33 juicios y rúbricas ratificados por el autor el 2026-10-25."
 }

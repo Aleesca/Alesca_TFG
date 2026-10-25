@@ -9,13 +9,45 @@
   ],
   "reserva": "results/emplazamiento/reserva-cierre.json",
   "inmuebles": "data/emplazamiento/identificacion-inmuebles.json",
+  "cadencia": "results/emplazamiento/cadencia-objetivo.json",
+  "politica_entrada_y_retornables": {
+    "estado": "hipotesis_de_suministro_y_almacenamiento_ratificada_por_autor_2026_10_25",
+    "coberturas_jornadas": [
+      1,
+      2
+    ],
+    "piezas_por_bastidor_final": 12,
+    "preformas": "Doce preformas por bastidor de 1,20 × 1,00 m como requisito de suministro de estudio. Unidad completa de hasta 1 t y 1,50 m de alto, por verificar con preforma y embalaje. La cobertura usa piezas buenas equivalentes; no adopta rendimiento material ni rechazos.",
+    "retornables": "Misma base para los vacíos, almacenados en posiciones selectivas a dos niveles; un nivel como sensibilidad. No se presume apilado directo ni plegado de bastidores. El ciclo real de retorno y las operaciones de inspección permanecen condicionados.",
+    "huella_vacios": "Se calcula huella sin niveles y disposición selectiva de referencia. Los pasillos de preformas y vacíos se comparan separados y compartidos sin contarlos dos veces.",
+    "contabilizacion": "Preformas y vacíos se distinguen del producto terminado. La reserva existente SUP-01-07 de 650–950 m² debe revisarse; no se declara suficiente ni se cambia para aparentar encaje.",
+    "piezas_por_bastidor_preformas": 12,
+    "niveles_referencia_preformas_y_vacios": 2,
+    "niveles_sensibilidad": [
+      1,
+      2
+    ],
+    "limite_masa_unidad_kg": 1000,
+    "limite_altura_unidad_m": 1.5,
+    "base_unidad_m": [
+      1.2,
+      1.0
+    ]
+  },
   "disposicion": {
     "tipo": "selectiva, con acceso a cada posicion desde pasillo; dos filas espalda con espalda",
     "frente_bastidor_m": 1.0,
     "fondo_bastidor_m": 1.2,
     "holgura_por_posicion_m": 0.1,
-    "pasillos_m": [3.8, 4.2],
-    "niveles_incluido_suelo": [1, 2, 3],
+    "pasillos_m": [
+      3.8,
+      4.2
+    ],
+    "niveles_incluido_suelo": [
+      1,
+      2,
+      3
+    ],
     "relacion_maxima_lados": 2.0,
     "columnas_maximas_exploradas": 300,
     "estado": "Hipotesis geometrica del agente para comparar; no seleccion de estanteria ni carretilla. Los niveles superiores requieren estanteria y validacion de carga, altura, incendio y manutencion. Un nivel significa suelo, sin apilar."
@@ -32,9 +64,110 @@
     "fuente_ast": "https://toyota-forklifts.es/guias/guia-ancho-pasillo/",
     "consulta": "2026-10-16"
   },
+  "evidencia_operacion": {
+    "estado": "referencia_geometrica_condicionada; no acredita aptitud ni capacidad residual para la unidad de carga",
+    "fuente": {
+      "fabricante": "Jungheinrich",
+      "modelo": "EFG 320",
+      "documento": "Datos técnicos EFG 316 / EFG 318 / EFG 320, edición 09/2024",
+      "url": "https://media.prod.shop.jungheinrichcloud.com/PCMSS/en/0381d4f6a0d51ceda344dc78f3457f4dd8532ed9.pdf",
+      "archivo_local": "data/emplazamiento/fuentes/produccion/jungheinrich-efg-316-320-datos-tecnicos-2024-09.pdf",
+      "sha256": "d6d59a72ecc8e188649632749d114e432c36a18a768e88543f7d91ab930fd851",
+      "localizadores": [
+        "Página PDF 6, tabla VDI, columna EFG 320: c=500 mm, x=364 mm, Wa=1.985 mm, b13=562 mm, b3=980 mm, h6=2.040 mm y horquillas 40 × 100 × 1.150 mm; carga nominal 2.000 kg a centro de carga de 500 mm.",
+        "Página PDF 4, tablas de mástiles: para el mástil ZZ y elevación h3=4.000 mm, h1=2.522 mm y h4=4.642 mm. Es una configuración distinta del mástil ZT de 4.500 mm, cuyo h2 es 150 mm; no se combinan ambas configuraciones.",
+        "Página PDF 3, gráfico de capacidad según centro de gravedad: las curvas no acreditan capacidad residual para la unidad de carga y altura de elevación de este estudio."
+      ]
+    },
+    "carga_y_geometria": {
+      "masa_bruta_maxima_requerida_conjunto_kg": 1000,
+      "alcance_masa": "Límite de diseño para el conjunto bastidor, embalaje y contenido; no es una masa medida ni atribuida a la preforma.",
+      "base_m": [1.2, 1.0],
+      "orientacion_entrada": "Se supone que los 1.200 mm quedan en la dirección de las horquillas; debe confirmarse con el bastidor y la carga reales.",
+      "centro_carga_nominal_fabricante_mm": 500,
+      "centro_carga_hipotesis_mm": 600,
+      "origen_centro_hipotesis": "Mitad de la longitud de 1.200 mm, suponiendo carga centrada y uniforme. No es el centro real de gravedad de la preforma cargada.",
+      "capacidad_residual_kg": null,
+      "estado_capacidad_residual": "no acreditada para centro de carga de 600 mm, altura, mástil, implementos y unidad real; exigir placa de capacidad de la configuración suministrada",
+      "ast": {
+        "ancho_carga_transversal_mm": 1000,
+        "distancia_eje_motriz_hasta_horquilla_x_mm": 364,
+        "radio_giro_Wa_mm": 1985,
+        "distancia_pivote_b13_mm": 562,
+        "longitud_carga_l6_mm": 1200,
+        "holgura_a_mm": 200,
+        "formula": "Al cumplirse b12 ≤ 2 × b13, Ast = Wa + x + l6 + a.",
+        "valor_derivado_mm": 3749,
+        "pasillo_de_estudio_mm": 4200,
+        "holgura_geometrica_derivada_mm": 451,
+        "limite": "Cálculo geométrico con la carga orientada según la hipótesis; no valida maniobra real, protecciones, voladizos, circulación peatonal ni ancho de pasillo del proveedor."
+      },
+      "altura": {
+        "altura_maxima_unidad_m": 1.5,
+        "altura_libre_nave_m": null,
+        "altura_libre_estado": "no publicada ni acreditada en la envolvente disponible",
+        "mástil_referencia": "ZZ, h3=4.000 mm; h1=2.522 mm y h4=4.642 mm según tabla del fabricante.",
+        "limite": "No se declara compatible con la nave ni con tres niveles: faltan altura libre real, alturas de vigas, carga elevada, márgenes de seguridad, luminarias y rociadores."
+      }
+    },
+    "condiciones_de_suministro_y_estanteria": [
+      "Definir bastidor y orientación de entrada para base 1.200 × 1.000 mm y altura cargada máxima de 1.500 mm; verificar masa bruta real sin atribuir al contenido el límite de 1.000 kg.",
+      "Exigir al suministrador de carretilla placa de capacidad para centro de gravedad medido, altura de elevación y configuración completa de mástil, horquillas e implementos; comprobar compatibilidad de las horquillas 40 × 100 × 1.150 mm con los alojamientos del bastidor.",
+      "Exigir al proveedor de estantería cálculo de cargas por nivel, bastidor, larguero y montante para las posiciones previstas: dos niveles incluidos suelo en preformas y vacíos, y tres niveles incluidos suelo para producto terminado; no apilar bastidores directamente.",
+      "Fijar alturas de vigas, gálibos, protecciones y salientes en el diseño de pasillos; validar altura libre de edificio, instalaciones, iluminación y protección contra incendios antes de afirmar compatibilidad."
+    ]
+  },
+  "contabilidad_stocks": {
+    "regla": "Las posiciones de cada corriente se asignan a una sola zona. La reserva de cierre y la protección se combinan antes de redondear bastidores, sin sumar máximos de hipótesis de entrega distintas. Los pasillos interiores del almacén ya están incluidos en su disposición y no se suman como circulación troncal.",
+    "corrientes": [
+      {
+        "tipo": "Producto terminado: reserva de cierre y protección de reposiciones",
+        "zona_duena": "bloque_almacen_referencia",
+        "estado": "cuantificado_condicionalmente",
+        "fuente_cantidad": "results/emplazamiento/reserva-cierre.json",
+        "incluido_en_disposicion_calculada": true,
+        "limite": "No incluye automáticamente stock de ciclo ni cantidades rechazadas."
+      },
+      {
+        "tipo": "Producto terminado: stock de ciclo",
+        "zona_duena": "SUP-01-07",
+        "estado": "pendiente_de_frecuencia_y_lote_de_expedicion",
+        "incluido_en_disposicion_calculada": false,
+        "limite": "Debe contrastarse el perfil temporal para evitar volver a sumar producto terminado ya incluido en reserva/protección."
+      },
+      {
+        "tipo": "Preformas y materiales de entrada",
+        "zona_duena": "SUP-01-07",
+        "estado": "hipotesis_cuantificada_unidad_carga_y_dos_niveles_por_verificar",
+        "incluido_en_disposicion_calculada": true,
+        "limite": "Se cuantifica en bloque separado del terminado. Rendimiento material, compatibilidad de preformas, pesos/alturas y equipos se comprobarán; no se adopta un rechazo supuesto."
+      },
+      {
+        "tipo": "Material en curso y buffers locales",
+        "zona_duena": "PROD-CUL/PROD-CIG o SUP-02 según posición física",
+        "estado": "pendiente_de_secuencia_y_desacoplamiento",
+        "incluido_en_disposicion_calculada": false,
+        "limite": "Una misma posición no figura a la vez dentro de una célula y en el bloque común de WIP."
+      },
+      {
+        "tipo": "Cuarentena y no conformes",
+        "zona_duena": "SUP-02",
+        "estado": "pendiente_de_cobertura_y_flujo_de_liberacion",
+        "incluido_en_disposicion_calculada": false,
+        "limite": "Se separa físicamente del producto bueno; una tasa de rechazo no se adopta por ausencia de datos."
+      },
+      {
+        "tipo": "Retornables vacíos e inspección/limpieza",
+        "zona_duena": "SUP-01-07",
+        "estado": "vacios_cuantificados_a_dos_niveles_operacion_y_ciclo_pendientes",
+        "incluido_en_disposicion_calculada": true,
+        "limite": "La disposición cuantifica vacíos presentes; no toda la flota ni el espacio de inspección. Dos niveles requieren estantería, sin apilar directamente bastidores."
+      }
+    ]
+  },
   "exclusiones": [
-    "Este calculo cubre solo reserva de cierre y proteccion de producto final, no todo el almacen.",
-    "No incluye stock de ciclo, preformas, WIP, vacios, cuarentena, recepcion, expedicion, peatones segregados ni instalaciones.",
+    "El bloque principal de resultados cubre reserva de cierre y protección de terminado. Preformas y vacíos se calculan aparte bajo la política autorizada.",
+    "Stock de ciclo, WIP, cuarentena y operación de recepción/expedición no se deducen automáticamente de las disposiciones de terminado, preformas o vacíos.",
     "No garantiza acumulacion previa de la reserva ni capacidad productiva.",
     "No es el minimo de superficie entre todas las tecnologias: almacenamiento en bloque o pasillos estrechos requieren otro estudio.",
     "La capacidad nominal de una carretilla a 500 mm no valida este conjunto a otro centro de carga ni altura."

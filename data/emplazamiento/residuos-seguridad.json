@@ -1095,5 +1095,8 @@
         "motivo": "Reproducción de los estatutos de 2005 de la entidad de conservación de PLAZA. El extracto atribuye conservación y servicios comunes, sin identificar las cuatro medidas. No se ha recuperado el PDF oficial del BOA."
       }
     ]
-  }
+  },
+  "seguridad_vigente": "data/emplazamiento/seguridad-provincial.json",
+  "alcance_seguridad_anterior": "Los registros de medidas de proteccion de poligono se conservan como evidencia auxiliar; no alimentan la nueva puntuacion de seguridad.",
+  "regla_reciclaje_y_proximidad": "Registros publicos y autorizaciones bastan para cobertura preliminar; no exige acuerdo o aceptacion contractual. No inferir autorizacion por cercania. Destino o vertido incompatible se registra aparte. Reciclaje metalico requiere distinguir R4 (tratamiento) de R13 (almacenamiento previo); R13 acredita acceso a cadena de gestion, no tratamiento final. Verificar corrientes y operacion de cada centro; proximidad no implica contrato de aceptacion."
 }

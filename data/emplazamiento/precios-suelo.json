@@ -103,9 +103,11 @@
             "localizador": "Registro JSON IAF id=145: campo precio_medio=39.00."
           }
         ],
-        "condicion": "Referencia territorial de precio medio; no es una oferta del lote ni permite inferir el desembolso de adquisición. Su vigencia y aplicabilidad deben distinguirse de las ofertas de parcela."
+        "condicion": "Referencia histórica anterior a2023; no se aplica a la evaluación. Backend consultado en2026 reproduce39/95; las notas generales de2018 no acreditan actualización del precio. No es oferta del lote.",
+        "usar_para_evaluacion": false,
+        "fecha_dato": "2012-04-03"
       },
-      "base_comun_comparacion": "Oferta base sin IVA, sin obras ni bonificación condicionada; los proxies de parque no son ofertas de parcela.",
+      "base_comun_comparacion": "Referencia de muestra provincial industrial desde 2023 sin IVA; oferta individual no publicada. No equivale a desembolso ni coste de formalización acreditados.",
       "estado_candidatura": "conceptual_condicionada_autonomia_y_compra",
       "coste_formalizacion_particion_eur": null,
       "responsable_coste_formalizacion": null,
@@ -118,6 +120,60 @@
           "https://www.aragonplataformalogistica.es/nuestra-oferta/"
         ],
         "detalle": "La ficha no contiene precio y el inventario de seguros solo relaciona superficies; la oferta pública consultada no identifica LI-1.7."
+      },
+      "provincia": "Teruel",
+      "referencia_provincial_industrial": {
+        "usar_para_evaluacion": true,
+        "uso": "industrial",
+        "tipo_media": "muestra",
+        "ambito": "Muestra publica provincial de Teruel: La Puebla de Valverde, Teruel",
+        "precio_medio_eur_m2": 19.527833238797506,
+        "superficie_muestra_m2": 7052,
+        "importe_base_muestra_eur": 137710.28,
+        "parcelas": 4,
+        "municipios": [
+          "La Puebla de Valverde",
+          "Teruel"
+        ],
+        "fecha_dato": "2024-02-20",
+        "periodo_datos": [
+          "2024-02-20",
+          "2024-05-21"
+        ],
+        "media_con_igual_peso_por_municipio_eur_m2": 39.81600067842605,
+        "metodo": "Media ponderada por superficie = suma de importes base de licitacion/tasacion de las parcelas de la muestra / suma de superficies de suelo. Solo suelo industrial no edificado y datos de 2023 en adelante; base sin IVA. Una parcela una vez; conservar importes publicados sin reconstruirlos con unitarios redondeados. No mezclar adjudicaciones ni naves. Contraste: media de referencias agregadas municipales con igual peso por municipio.",
+        "tratamiento_fiscal": "Importes base sin IVA expresos en las fuentes; sin bonificaciones condicionadas ni obras.",
+        "fuentes": [
+          {
+            "url": "https://www.boa.aragon.es/cgi-bin/EBOA/BRSCGI?CMD=VEROBJ&MLKOB=1333295192424&type=pdf",
+            "entidad": "Ayuntamiento de Teruel / BOP de Teruel",
+            "localizador": "BOP TE 96, 21-05-2024, pp.10--11, parcela Area 13.2: 1156 m2, tipo 80920 EUR, sin IVA.",
+            "copia_local": "data/emplazamiento/fuentes/precio-provincial/teruel-licitacion-parcela-area13-2-bop-2024.pdf"
+          },
+          {
+            "url": "https://www.boa.aragon.es/cgi-bin/EBOA/BRSCGI?CMD=VEROBJ&MLKOB=1363158755454&type=pdf",
+            "entidad": "Ayuntamiento de La Puebla de Valverde / BOP de Teruel",
+            "localizador": "BOP TE 229, 27-11-2024, p.4: parcelas industriales, tasacion 9.63 EUR/m2 mas IVA; importe individual de la tasacion municipal de 20-02-2024, p.10, finca 3.",
+            "copia_local": "data/emplazamiento/fuentes/precio-provincial/teruel-ventorrillo-bop-licitacion-nov2024.pdf",
+            "tasacion_local": "data/emplazamiento/fuentes/precio-provincial/teruel-ventorrillo-tasacion-industrial-febrero-2024.pdf"
+          },
+          {
+            "url": "https://www.boa.aragon.es/cgi-bin/EBOA/BRSCGI?CMD=VEROBJ&MLKOB=1363158755454&type=pdf",
+            "entidad": "Ayuntamiento de La Puebla de Valverde / BOP de Teruel",
+            "localizador": "BOP TE 229, 27-11-2024, p.4; importe individual de la tasacion municipal de 20-02-2024, p.10, finca 5.",
+            "copia_local": "data/emplazamiento/fuentes/precio-provincial/teruel-ventorrillo-bop-licitacion-nov2024.pdf",
+            "tasacion_local": "data/emplazamiento/fuentes/precio-provincial/teruel-ventorrillo-tasacion-industrial-febrero-2024.pdf"
+          },
+          {
+            "url": "https://www.boa.aragon.es/cgi-bin/EBOA/BRSCGI?CMD=VEROBJ&MLKOB=1363158755454&type=pdf",
+            "entidad": "Ayuntamiento de La Puebla de Valverde / BOP de Teruel",
+            "localizador": "BOP TE 229, 27-11-2024, p.4; importe individual de la tasacion municipal de 20-02-2024, p.10, finca 7.",
+            "copia_local": "data/emplazamiento/fuentes/precio-provincial/teruel-ventorrillo-bop-licitacion-nov2024.pdf",
+            "tasacion_local": "data/emplazamiento/fuentes/precio-provincial/teruel-ventorrillo-tasacion-industrial-febrero-2024.pdf"
+          }
+        ],
+        "entrada_muestra": "data/emplazamiento/precios-industriales-muestra-provincial.json",
+        "condicion": "Muestra documental corta de oferta/tasacion municipal, dos municipios por provincia, sin censo provincial ni representatividad estadistica acreditada. No es media oficial del mercado provincial ni oferta de LI-1.7 o ALI-30. La ponderacion por superficie hace dominar los lotes mas grandes y municipios con mas suelo. Las fuentes 2023--2025 no son cotizaciones actualizadas automaticamente a 2026. No estiman acometidas, obras ni costes de division/transmision."
       }
     },
     {
@@ -164,44 +220,49 @@
             "localizador": "Registro JSON IAF id=327: campo precio_medio=95.00."
           }
         ],
-        "condicion": "Referencia territorial de precio medio; no es una oferta del lote ni permite inferir el desembolso de adquisición. Su vigencia y aplicabilidad deben distinguirse de las ofertas de parcela."
+        "condicion": "Referencia histórica anterior a2023; no se aplica a la evaluación. Backend consultado en2026 reproduce39/95; las notas generales de2018 no acreditan actualización del precio. No es oferta del lote.",
+        "usar_para_evaluacion": false,
+        "fecha_dato": "2012-03-15"
       },
-      "base_comun_comparacion": "Oferta base sin IVA, sin obras ni bonificación condicionada; los proxies de parque no son ofertas de parcela."
-    },
-    {
-      "espacio_id": "ESP-GAL-03",
-      "parcela": "A Reigosa P-08",
-      "superficie_adoptada_catastro_m2": 21470,
-      "superficie_comercial_base_precio_m2": 21529.23,
-      "precio_base_publicado_eur": 2045276.88,
-      "precio_por_m2_publicado_eur": 95.0,
-      "iva_porcentaje": null,
-      "iva_importe_publicado_eur": null,
-      "condicion_iva": "La lista consultada no indica tratamiento ni importe de IVA.",
-      "precio_bonificado_publicado_eur": 1431693.8,
-      "precio_bonificado_por_m2_publicado_eur": 66.5,
-      "condicion_bonificacion": "La fila del listado marca con asterisco el precio de venta bonificado; el listado define el asterisco como bonificación aprobada por la Xunta. No se adopta el precio bonificado como precio base ni se acredita concesión individual.",
-      "periodo_vigencia_publicado": null,
-      "fecha_oferta": null,
-      "estado_publicado": "P-08 figura en el listado de parcelas disponibles consultado el 2026-10-16.",
-      "condicion_disponibilidad": "La inclusión en el listado no confirma reserva ni disponibilidad contractual individual.",
-      "fuente_precio_y_estado": {
-        "url": "https://www.xesturgalicia.com/index.php?opcion=solo_disponible&seccion=solo_empresarial",
-        "localizador": "Tabla Parcelas Disponibles, fila P.E. A Reigosa, parcela P-08: superficie comercial, precio base, €/m², precio de venta marcado con asterisco y €/m² bonificado; nota inicial define asterisco.",
-        "tipo": "Catálogo oficial Xestur consultado el 2026-10-16"
-      },
-      "fecha_catalogo": "2026-10-16",
-      "condicion_vigencia_precio": "El catálogo indica que los precios de las parcelas ofertadas son válidos salvo error tipográfico o informático. No define una fecha final de vigencia.",
-      "tratamiento_fiscal": "Tarifa oficial de venta del catálogo Xestur de 95,00 EUR/m² (50 puntos) adoptada por decisión operativa (Opción 3A) como precio base antes de impuestos Indirectos (primera transmisión empresarial de suelo urbanizado por sociedad pública).",
-      "base_comun_comparacion": "Oferta base sin IVA, sin obras ni bonificación condicionada; los proxies de parque no son ofertas de parcela.",
-      "contraste_2026_10_21": {
-        "url": "https://www.xesturgalicia.com/index.php?id=308&opcion=solodisp&seccion=imprimir",
-        "superficie_comercial_m2": 21529.23,
-        "precio_unitario_base_eur_m2": 95,
-        "importe_base_publicado_eur": 2045276.88,
-        "precio_unitario_bonificado_eur_m2": 66.5,
-        "importe_bonificado_publicado_eur": 1431693.8,
-        "limite": "Importes publicados; no recomputar la oferta con la superficie catastral ni suponer elegibilidad de la bonificación."
+      "base_comun_comparacion": "Referencia de muestra provincial industrial desde 2023 sin IVA; oferta individual no publicada. No equivale a desembolso ni coste de formalización acreditados.",
+      "provincia": "Zaragoza",
+      "referencia_provincial_industrial": {
+        "usar_para_evaluacion": true,
+        "uso": "industrial",
+        "tipo_media": "muestra",
+        "ambito": "Muestra publica provincial de Zaragoza: Tauste, Zaragoza",
+        "precio_medio_eur_m2": 91.78766570918548,
+        "superficie_muestra_m2": 22071.8,
+        "importe_base_muestra_eur": 2025919,
+        "parcelas": 2,
+        "municipios": [
+          "Tauste",
+          "Zaragoza"
+        ],
+        "fecha_dato": "2023-12-15",
+        "periodo_datos": [
+          "2023-12-15",
+          "2025-03-07"
+        ],
+        "media_con_igual_peso_por_municipio_eur_m2": 62.5,
+        "metodo": "Media ponderada por superficie = suma de importes base de licitacion/tasacion de las parcelas de la muestra / suma de superficies de suelo. Solo suelo industrial no edificado y datos de 2023 en adelante; base sin IVA. Una parcela una vez; conservar importes publicados sin reconstruirlos con unitarios redondeados. No mezclar adjudicaciones ni naves. Contraste: media de referencias agregadas municipales con igual peso por municipio.",
+        "tratamiento_fiscal": "Importes base sin IVA expresos en las fuentes; sin bonificaciones condicionadas ni obras.",
+        "fuentes": [
+          {
+            "url": "https://bop.dpz.es/BOPZ/UploadServlet?ruta=Boletines%5C2023%5C286%5CEdictos%5Cbop_9466_2023.pdf",
+            "entidad": "Ayuntamiento de Zaragoza / BOP de Zaragoza",
+            "localizador": "BOPZ 286, 15-12-2023, anuncio 9466, p.9: 20981 m2, tipo 1993195 EUR sin IVA.",
+            "copia_local": "data/emplazamiento/fuentes/precio-provincial/zaragoza-malpica-licitacion-base-industrial-dic2023.pdf"
+          },
+          {
+            "url": "https://bop.dpz.es/BOPZ/UploadServlet?ruta=Boletines%5C2025%5C53%5Cbop.pdf",
+            "entidad": "Ayuntamiento de Tauste / BOP de Zaragoza",
+            "localizador": "BOPZ 53, 07-03-2025, p.50: lote1, ZI-4.9, manzana4, Las Rozas II; 1090.80 m2, 32724 EUR sin IVA.",
+            "copia_local": "data/emplazamiento/fuentes/precio-provincial/zaragoza-tauste-las-rozas-industrial-mar2025.pdf"
+          }
+        ],
+        "entrada_muestra": "data/emplazamiento/precios-industriales-muestra-provincial.json",
+        "condicion": "Muestra documental corta de oferta/tasacion municipal, dos municipios por provincia, sin censo provincial ni representatividad estadistica acreditada. No es media oficial del mercado provincial ni oferta de LI-1.7 o ALI-30. La ponderacion por superficie hace dominar los lotes mas grandes y municipios con mas suelo. Las fuentes 2023--2025 no son cotizaciones actualizadas automaticamente a 2026. No estiman acometidas, obras ni costes de division/transmision."
       }
     },
     {
@@ -248,6 +309,34 @@
       "fecha_consulta": "2026-10-21",
       "base_comun_comparacion": "Oferta base sin IVA ni obras. Las bonificaciones son sensibilidad sujeta a condiciones, no ingreso garantizado.",
       "limite": "Importe de lotes individualmente ofertados; agrupación y cabida utilizable deben comprobarse."
+    },
+    {
+      "espacio_id": "ESP-CYL-04",
+      "parcela": "Valcorba, parcela 2.6.B12",
+      "provincia": "Soria",
+      "superficie_adoptada_catastro_m2": 38719,
+      "superficie_comercial_publicada_m2": 38792.92,
+      "precio_base_publicado_eur": null,
+      "precio_por_m2_publicado_eur": null,
+      "condicion_disponibilidad": "No consta una oferta actual de venta en pleno dominio ni la adjudicación de la licitación separada.",
+      "base_comun_comparacion": "Compra en pleno dominio, sin IVA ni obras: precio desconocido. La base histórica del derecho de superficie y sus cánones no sustituyen el precio de compra del suelo.",
+      "antecedente_derecho_superficie": {
+        "modalidad": "Derecho de superficie de 30 años, con opción de compra condicionada durante 8 años",
+        "base_licitacion_2024_eur": 1552000,
+        "plazo_ofertas": "2024-12-12",
+        "oferta_adjudicada_eur": null,
+        "precio_compra_actual_eur": null,
+        "opcion_compra": "El precio de compraventa sería el ofertado por el adjudicatario. Se deduciría el 50 % de los cánones pagados si la opción se ejerce en los primeros 4 años, o el 40 % si se ejerce en los 4 años siguientes. Se desconocen la oferta adjudicada y la vía actual de adquisición. No convertir el canon en precio del suelo.",
+        "fuente": "data/emplazamiento/fuentes/valcorba-derecho-superficie-pliego-2024.pdf",
+        "localizador": "Cuadro de características, apartados B y D; bases XIV y XXV; pp. 4, 12 y 16 de 23"
+      },
+      "fuente_precio": {
+        "url": "https://www.sepes.es/documents/36596/75746/PLIEGO%2BVALCORBA%2B2024%2BFIRMADO.pdf/d873d773-f1d4-c745-f187-d135e5bbe6df?t=1748273074514",
+        "localizador": "Licitación de 2024 del derecho de superficie; no es una oferta actual de compraventa en pleno dominio",
+        "tipo": "Pliego oficial historico"
+      }
     }
-  ]
+  ],
+  "regla_precio_evaluacion": "Oferta de lote preferente; si falta, media industrial del polígono con dato desde 2023 y, en su defecto, referencia de muestra provincial industrial desde 2023. Conservar oferta real separada de estimación, con fecha, ámbito y base fiscal explícitos.",
+  "muestra_provincial": "data/emplazamiento/precios-industriales-muestra-provincial.json"
 }

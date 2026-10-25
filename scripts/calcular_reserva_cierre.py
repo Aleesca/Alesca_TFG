@@ -90,6 +90,7 @@ def calcular(config, calendario):
         )
     return {
         "estado": config["estado"],
+        "escenario_produccion": f"V{demanda}",
         "anio": anio,
         "municipio_cliente_hipotetico": config["municipio_cliente"],
         "hipotesis": config["hipotesis"],

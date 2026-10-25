@@ -24,7 +24,7 @@ def test_subconjunto_con_calendario_propio():
         "ESP-CYL-01": ["Magaz de Pisuerga"],
         "ESP-ARA-01": ["Teruel"],
         "ESP-ARA-03": ["Zaragoza"],
-        "ESP-GAL-03": ["Ponte Caldelas"],
+        "ESP-CYL-04": ["Soria"],
     }
     municipios_asignados = {
         municipio
@@ -57,8 +57,9 @@ def test_cuatro_cadencias_base_sin_atribuciones_duplicadas():
         if fila["escenario_calendario"] == "BASE"
     ]
     assert len(filas) == 4
-    assert sum(fila["espacio_id"] == "ESP-GAL-03" for fila in filas) == 1
-    ponte = next(fila for fila in filas if fila["espacio_id"] == "ESP-GAL-03")
-    assert ponte["municipio_posible"] == "Ponte Caldelas"
-    assert ponte["municipio_atribuido"] is True
-    assert {"2025-04-21", "2025-09-03"} <= set(ponte["sin_apertura_laborables"])
+    assert sum(fila["espacio_id"] == "ESP-CYL-04" for fila in filas) == 1
+    assert not any(fila["espacio_id"] == "ESP-GAL-03" for fila in filas)
+    soria = next(fila for fila in filas if fila["espacio_id"] == "ESP-CYL-04")
+    assert soria["municipio_posible"] == "Soria"
+    assert soria["municipio_atribuido"] is True
+    assert {"2025-06-26", "2025-10-02"} <= set(soria["sin_apertura_laborables"])

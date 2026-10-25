@@ -1,0 +1,47 @@
+{
+  "fecha_consulta": "2026-10-24",
+  "periodo": [
+    "2025-01-01",
+    "2025-12-31"
+  ],
+  "variable": "Robos con fuerza en domicilios, establecimientos y otras instalaciones (categoria 7)",
+  "unidad": "hechos por 1000 habitantes de poblacion padronal provincial a 1-1-2025",
+  "tasa_saturacion_rubrica": 5,
+  "regla": "s=100*max(0,1-r/5), r=1000*hechos/poblacion. Anclas 0 hechos/1000=100 puntos; 5 o mas=0. Convencion academica revisable, sin umbral de riesgo acreditado.",
+  "fuentes": {
+    "hechos": "https://www.interior.gob.es/opencms/export/sites/default/.galleries/galeria-de-prensa/documentos-y-multimedia/balances-e-informes/2025/Balance-de-Criminalidad_Cuarto_Trimestre_2025.pdf",
+    "poblacion": "https://boe.es/diario_boe/txt.php?id=BOE-A-2025-25362"
+  },
+  "desglose_poligonos": "No se publica en el balance provincial consultado. No puede aislarse criminalidad industrial.",
+  "limite": "Escala provincial, incluye domicilios y otros establecimientos; datos de Interior pendientes de consolidar. No estima riesgo de robo de cada poligono ni sustituye proteccion interior. La seguridad del proceso y del interior de planta se verifica como condicion excluyente de diseno/operacion, sin puntuacion territorial.",
+  "provincias": [
+    {
+      "espacio_id": "ESP-CYL-01",
+      "provincia": "Palencia",
+      "hechos_2025": 225,
+      "poblacion_2025": 158687,
+      "localizador": "Balance Interior, pagina impresa 187 de 502; PDF pagina 193 (numeracion desde 1), fila 7, columna 2025; BOE anexo provincial."
+    },
+    {
+      "espacio_id": "ESP-ARA-01",
+      "provincia": "Teruel",
+      "hechos_2025": 209,
+      "poblacion_2025": 136197,
+      "localizador": "Balance Interior, pagina impresa 100 de 502; PDF pagina 106 (numeracion desde 1), fila 7, columna 2025; BOE anexo provincial."
+    },
+    {
+      "espacio_id": "ESP-ARA-03",
+      "provincia": "Zaragoza",
+      "hechos_2025": 1546,
+      "poblacion_2025": 991991,
+      "localizador": "Balance Interior, pagina impresa 102 de 502; PDF pagina 108 (numeracion desde 1), fila 7, columna 2025; BOE anexo provincial."
+    },
+    {
+      "espacio_id": "ESP-CYL-04",
+      "provincia": "Soria",
+      "hechos_2025": 166,
+      "poblacion_2025": 90234,
+      "localizador": "Interior: pagina impresa193/502, PDF199/508, fila7 columna2025; BOE RD1117/2025 anexo provincial Soria."
+    }
+  ]
+}

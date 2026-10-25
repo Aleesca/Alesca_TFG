@@ -1,0 +1,252 @@
+{
+  "estado": "ratificado_por_autor_2026_10_25",
+  "fecha": "2026-10-24",
+  "autor_juicios": "Propuesta tecnica de Codex ratificada por el autor del TFG el 2026-10-25; no elicitacion original de pares personales.",
+  "ratificacion": {
+    "fecha": "2026-10-25",
+    "alcance": "Los 33 juicios independientes y las rubricas actuales de criterios-usuario.json.",
+    "decision_autor": "Ratificar los 33 juicios y las rúbricas actuales",
+    "limite": "Ratifica las preferencias y convenciones del estudio; no acredita los datos territoriales ni la aptitud de las parcelas. Los cambios posteriores de juicios o rubricas requieren otra revision."
+  },
+  "escala": "1 igualdad; 3 moderada; 5 fuerte; 7 muy fuerte; 9 extrema; 2,4,6,8 intermedias; reciprocidad inversa.",
+  "regla": "Autovector principal, CI=(lambda_max-n)/(n-1), CR=CI/RI <= 0.10; RI3=0.52, RI5=1.11 (tabla 5 del articulo citado). Fuente metodologica: Saaty (2008), referencia saaty2008measurement en refs.bib. Consistencia no acredita validez de juicios.",
+  "alternativas": "Medicion absoluta por rubricas comunes 0--100: no se crean cocientes de notas, ni pares ficticios a partir de ausencias o ceros. Cada desconocido mantiene su intervalo con todos los pesos.",
+  "grupos": [
+    {
+      "id": "continuidad",
+      "criterios": [
+        "Acceso a distribuidores",
+        "Integración Logística",
+        "Coste de acceso de agua",
+        "Gestión de residuos",
+        "Acceso a instalaciones"
+      ],
+      "juicios": [
+        {
+          "izquierda": "Acceso a distribuidores",
+          "derecha": "Integración Logística",
+          "valor": 1,
+          "justificacion": "La continuidad del suministro y las redes publicadas reciben prioridad sobre la diferenciacion tarifaria del agua y la proximidad de retirada; la suficiencia critica se exige aparte. Comparacion propuesta: Acceso a distribuidores frente a Integración Logística."
+        },
+        {
+          "izquierda": "Acceso a distribuidores",
+          "derecha": "Coste de acceso de agua",
+          "valor": 2,
+          "justificacion": "La continuidad del suministro y las redes publicadas reciben prioridad sobre la diferenciacion tarifaria del agua y la proximidad de retirada; la suficiencia critica se exige aparte. Comparacion propuesta: Acceso a distribuidores frente a Coste de acceso de agua."
+        },
+        {
+          "izquierda": "Acceso a distribuidores",
+          "derecha": "Gestión de residuos",
+          "valor": 3,
+          "justificacion": "La continuidad del suministro y las redes publicadas reciben prioridad sobre la diferenciacion tarifaria del agua y la proximidad de retirada; la suficiencia critica se exige aparte. Comparacion propuesta: Acceso a distribuidores frente a Gestión de residuos."
+        },
+        {
+          "izquierda": "Acceso a distribuidores",
+          "derecha": "Acceso a instalaciones",
+          "valor": 1,
+          "justificacion": "La continuidad del suministro y las redes publicadas reciben prioridad sobre la diferenciacion tarifaria del agua y la proximidad de retirada; la suficiencia critica se exige aparte. Comparacion propuesta: Acceso a distribuidores frente a Acceso a instalaciones."
+        },
+        {
+          "izquierda": "Integración Logística",
+          "derecha": "Coste de acceso de agua",
+          "valor": 2,
+          "justificacion": "La continuidad del suministro y las redes publicadas reciben prioridad sobre la diferenciacion tarifaria del agua y la proximidad de retirada; la suficiencia critica se exige aparte. Comparacion propuesta: Integración Logística frente a Coste de acceso de agua."
+        },
+        {
+          "izquierda": "Integración Logística",
+          "derecha": "Gestión de residuos",
+          "valor": 3,
+          "justificacion": "La continuidad del suministro y las redes publicadas reciben prioridad sobre la diferenciacion tarifaria del agua y la proximidad de retirada; la suficiencia critica se exige aparte. Comparacion propuesta: Integración Logística frente a Gestión de residuos."
+        },
+        {
+          "izquierda": "Integración Logística",
+          "derecha": "Acceso a instalaciones",
+          "valor": 1,
+          "justificacion": "La continuidad del suministro y las redes publicadas reciben prioridad sobre la diferenciacion tarifaria del agua y la proximidad de retirada; la suficiencia critica se exige aparte. Comparacion propuesta: Integración Logística frente a Acceso a instalaciones."
+        },
+        {
+          "izquierda": "Coste de acceso de agua",
+          "derecha": "Gestión de residuos",
+          "valor": 2,
+          "justificacion": "La continuidad del suministro y las redes publicadas reciben prioridad sobre la diferenciacion tarifaria del agua y la proximidad de retirada; la suficiencia critica se exige aparte. Comparacion propuesta: Coste de acceso de agua frente a Gestión de residuos."
+        },
+        {
+          "izquierda": "Coste de acceso de agua",
+          "derecha": "Acceso a instalaciones",
+          "valor": 0.5,
+          "justificacion": "La continuidad del suministro y las redes publicadas reciben prioridad sobre la diferenciacion tarifaria del agua y la proximidad de retirada; la suficiencia critica se exige aparte. Comparacion propuesta: Coste de acceso de agua frente a Acceso a instalaciones."
+        },
+        {
+          "izquierda": "Gestión de residuos",
+          "derecha": "Acceso a instalaciones",
+          "valor": 0.3333333333333333,
+          "justificacion": "La continuidad del suministro y las redes publicadas reciben prioridad sobre la diferenciacion tarifaria del agua y la proximidad de retirada; la suficiencia critica se exige aparte. Comparacion propuesta: Gestión de residuos frente a Acceso a instalaciones."
+        }
+      ]
+    },
+    {
+      "id": "economia_personas",
+      "criterios": [
+        "Precio Suelo",
+        "Carga impositiva",
+        "Coste de mano de obra",
+        "Acceso a mano de obra cualificada",
+        "Facilidad gubernamental para la implantación industrial"
+      ],
+      "juicios": [
+        {
+          "izquierda": "Precio Suelo",
+          "derecha": "Carga impositiva",
+          "valor": 1,
+          "justificacion": "El reclutamiento pertinente precede a costes convencionales, que preceden al apoyo administrativo; no se presupone contratacion ni concesion de ayudas. Comparacion propuesta: Precio Suelo frente a Carga impositiva."
+        },
+        {
+          "izquierda": "Precio Suelo",
+          "derecha": "Coste de mano de obra",
+          "valor": 1,
+          "justificacion": "El reclutamiento pertinente precede a costes convencionales, que preceden al apoyo administrativo; no se presupone contratacion ni concesion de ayudas. Comparacion propuesta: Precio Suelo frente a Coste de mano de obra."
+        },
+        {
+          "izquierda": "Precio Suelo",
+          "derecha": "Acceso a mano de obra cualificada",
+          "valor": 0.5,
+          "justificacion": "El reclutamiento pertinente precede a costes convencionales, que preceden al apoyo administrativo; no se presupone contratacion ni concesion de ayudas. Comparacion propuesta: Precio Suelo frente a Acceso a mano de obra cualificada."
+        },
+        {
+          "izquierda": "Precio Suelo",
+          "derecha": "Facilidad gubernamental para la implantación industrial",
+          "valor": 2,
+          "justificacion": "El reclutamiento pertinente precede a costes convencionales, que preceden al apoyo administrativo; no se presupone contratacion ni concesion de ayudas. Comparacion propuesta: Precio Suelo frente a Facilidad gubernamental para la implantación industrial."
+        },
+        {
+          "izquierda": "Carga impositiva",
+          "derecha": "Coste de mano de obra",
+          "valor": 1,
+          "justificacion": "El reclutamiento pertinente precede a costes convencionales, que preceden al apoyo administrativo; no se presupone contratacion ni concesion de ayudas. Comparacion propuesta: Carga impositiva frente a Coste de mano de obra."
+        },
+        {
+          "izquierda": "Carga impositiva",
+          "derecha": "Acceso a mano de obra cualificada",
+          "valor": 0.5,
+          "justificacion": "El reclutamiento pertinente precede a costes convencionales, que preceden al apoyo administrativo; no se presupone contratacion ni concesion de ayudas. Comparacion propuesta: Carga impositiva frente a Acceso a mano de obra cualificada."
+        },
+        {
+          "izquierda": "Carga impositiva",
+          "derecha": "Facilidad gubernamental para la implantación industrial",
+          "valor": 2,
+          "justificacion": "El reclutamiento pertinente precede a costes convencionales, que preceden al apoyo administrativo; no se presupone contratacion ni concesion de ayudas. Comparacion propuesta: Carga impositiva frente a Facilidad gubernamental para la implantación industrial."
+        },
+        {
+          "izquierda": "Coste de mano de obra",
+          "derecha": "Acceso a mano de obra cualificada",
+          "valor": 0.5,
+          "justificacion": "El reclutamiento pertinente precede a costes convencionales, que preceden al apoyo administrativo; no se presupone contratacion ni concesion de ayudas. Comparacion propuesta: Coste de mano de obra frente a Acceso a mano de obra cualificada."
+        },
+        {
+          "izquierda": "Coste de mano de obra",
+          "derecha": "Facilidad gubernamental para la implantación industrial",
+          "valor": 2,
+          "justificacion": "El reclutamiento pertinente precede a costes convencionales, que preceden al apoyo administrativo; no se presupone contratacion ni concesion de ayudas. Comparacion propuesta: Coste de mano de obra frente a Facilidad gubernamental para la implantación industrial."
+        },
+        {
+          "izquierda": "Acceso a mano de obra cualificada",
+          "derecha": "Facilidad gubernamental para la implantación industrial",
+          "valor": 3,
+          "justificacion": "El reclutamiento pertinente precede a costes convencionales, que preceden al apoyo administrativo; no se presupone contratacion ni concesion de ayudas. Comparacion propuesta: Acceso a mano de obra cualificada frente a Facilidad gubernamental para la implantación industrial."
+        }
+      ]
+    },
+    {
+      "id": "entorno",
+      "criterios": [
+        "Demanda local",
+        "Restricciones medioambientales",
+        "Competencia",
+        "Meteorología",
+        "Seguridad"
+      ],
+      "juicios": [
+        {
+          "izquierda": "Demanda local",
+          "derecha": "Restricciones medioambientales",
+          "valor": 0.5,
+          "justificacion": "La seguridad patrimonial y la cooperacion pesan mas que la prospeccion comercial local y la humedad. La venta puede dirigirse fuera del entorno. Las incompatibilidades ambientales se excluyen aparte. Comparacion propuesta: Demanda local frente a Restricciones medioambientales."
+        },
+        {
+          "izquierda": "Demanda local",
+          "derecha": "Competencia",
+          "valor": 0.3333333333333333,
+          "justificacion": "La seguridad patrimonial y la cooperacion pesan mas que la prospeccion comercial local y la humedad. La venta puede dirigirse fuera del entorno. Las incompatibilidades ambientales se excluyen aparte. Comparacion propuesta: Demanda local frente a Competencia."
+        },
+        {
+          "izquierda": "Demanda local",
+          "derecha": "Meteorología",
+          "valor": 1,
+          "justificacion": "La seguridad patrimonial y la cooperacion pesan mas que la prospeccion comercial local y la humedad. La venta puede dirigirse fuera del entorno. Las incompatibilidades ambientales se excluyen aparte. Comparacion propuesta: Demanda local frente a Meteorología."
+        },
+        {
+          "izquierda": "Demanda local",
+          "derecha": "Seguridad",
+          "valor": 0.25,
+          "justificacion": "La seguridad patrimonial y la cooperacion pesan mas que la prospeccion comercial local y la humedad. La venta puede dirigirse fuera del entorno. Las incompatibilidades ambientales se excluyen aparte. Comparacion propuesta: Demanda local frente a Seguridad."
+        },
+        {
+          "izquierda": "Restricciones medioambientales",
+          "derecha": "Competencia",
+          "valor": 0.5,
+          "justificacion": "La seguridad patrimonial y la cooperacion pesan mas que la prospeccion comercial local y la humedad. La venta puede dirigirse fuera del entorno. Las incompatibilidades ambientales se excluyen aparte. Comparacion propuesta: Restricciones medioambientales frente a Competencia."
+        },
+        {
+          "izquierda": "Restricciones medioambientales",
+          "derecha": "Meteorología",
+          "valor": 2,
+          "justificacion": "La seguridad patrimonial y la cooperacion pesan mas que la prospeccion comercial local y la humedad. La venta puede dirigirse fuera del entorno. Las incompatibilidades ambientales se excluyen aparte. Comparacion propuesta: Restricciones medioambientales frente a Meteorología."
+        },
+        {
+          "izquierda": "Restricciones medioambientales",
+          "derecha": "Seguridad",
+          "valor": 0.5,
+          "justificacion": "La seguridad patrimonial y la cooperacion pesan mas que la prospeccion comercial local y la humedad. La venta puede dirigirse fuera del entorno. Las incompatibilidades ambientales se excluyen aparte. Comparacion propuesta: Restricciones medioambientales frente a Seguridad."
+        },
+        {
+          "izquierda": "Competencia",
+          "derecha": "Meteorología",
+          "valor": 3,
+          "justificacion": "La seguridad patrimonial y la cooperacion pesan mas que la prospeccion comercial local y la humedad. La venta puede dirigirse fuera del entorno. Las incompatibilidades ambientales se excluyen aparte. Comparacion propuesta: Competencia frente a Meteorología."
+        },
+        {
+          "izquierda": "Competencia",
+          "derecha": "Seguridad",
+          "valor": 1,
+          "justificacion": "La seguridad patrimonial y la cooperacion pesan mas que la prospeccion comercial local y la humedad. La venta puede dirigirse fuera del entorno. Las incompatibilidades ambientales se excluyen aparte. Comparacion propuesta: Competencia frente a Seguridad."
+        },
+        {
+          "izquierda": "Meteorología",
+          "derecha": "Seguridad",
+          "valor": 0.25,
+          "justificacion": "La seguridad patrimonial y la cooperacion pesan mas que la prospeccion comercial local y la humedad. La venta puede dirigirse fuera del entorno. Las incompatibilidades ambientales se excluyen aparte. Comparacion propuesta: Meteorología frente a Seguridad."
+        }
+      ]
+    }
+  ],
+  "juicios_grupos": [
+    {
+      "izquierda": "continuidad",
+      "derecha": "economia_personas",
+      "valor": 1,
+      "justificacion": "Continuidad y economia/personas tienen igual prioridad; cada una precede moderadamente al entorno para una industria con mercado no necesariamente local. Comparacion propuesta: continuidad frente a economia_personas."
+    },
+    {
+      "izquierda": "continuidad",
+      "derecha": "entorno",
+      "valor": 3,
+      "justificacion": "Continuidad y economia/personas tienen igual prioridad; cada una precede moderadamente al entorno para una industria con mercado no necesariamente local. Comparacion propuesta: continuidad frente a entorno."
+    },
+    {
+      "izquierda": "economia_personas",
+      "derecha": "entorno",
+      "valor": 3,
+      "justificacion": "Continuidad y economia/personas tienen igual prioridad; cada una precede moderadamente al entorno para una industria con mercado no necesariamente local. Comparacion propuesta: economia_personas frente a entorno."
+    }
+  ]
+}

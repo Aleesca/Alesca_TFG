@@ -1,6 +1,5 @@
 """Indicadores geograficos reproducibles del subconjunto con datos propios."""
 
-import gzip
 import hashlib
 import json
 import math
@@ -10,7 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 REGISTER = "data/emplazamiento/identificacion-inmuebles.json"
 ROADS = "data/emplazamiento/red-logistica.json"
-WEATHER = "data/emplazamiento/clima-era5-1991-2020.json.gz"
+WEATHER = "data/emplazamiento/humedad-era5-1991-2020.json.gz"
 
 
 def road_indicators(data, ids):
@@ -244,17 +243,44 @@ def main():
     register = json.loads((ROOT / REGISTER).read_text(encoding="utf-8"))
     ids = [r["id"] for r in register["inmuebles"]]
     roads = json.loads((ROOT / ROADS).read_text(encoding="utf-8-sig"))
-    with gzip.open(ROOT / WEATHER, "rt", encoding="utf-8") as stream:
-        climate = json.load(stream)
+    from actualizar_indicadores_reunion import (
+        HUMIDITY_SOURCES,
+        humedad_media,
+        humedades_activas,
+    )
+
+    climate = humedades_activas(ids)
+    humidity = {
+        "fuentes": {path: metadata for path, metadata, _ in climate.values()},
+        "variable": "Humedad relativa media a 2 m, %",
+        "periodo": ["1991-01-01", "2020-12-31"],
+        "resolucion_grados": 0.25,
+        "parcelas": [
+            {
+                "espacio_id": identity,
+                "humedad_relativa_media_pct": humedad_media(climate[identity][2]),
+                "punto_solicitado": climate[identity][2]["requested_point"],
+                "punto_rejilla_lat_lon": [
+                    climate[identity][2]["latitude"],
+                    climate[identity][2]["longitude"],
+                ],
+                "archivo_serie_propia": climate[identity][0],
+            }
+            for identity in ids
+        ],
+        "limite": "Reanalisis en celda, no microclima de parcela. Calor, helada y lluvia intensa quedan fuera de la valoracion.",
+    }
     result = {
         "logistica": road_indicators(roads, ids),
-        "meteorologia": climate_indicators(climate, ids),
+        "meteorologia": humidity,
         "huellas_sha256": {
             path: hashlib.sha256((ROOT / path).read_bytes()).hexdigest()
             for path in [
                 REGISTER,
                 ROADS,
-                WEATHER,
+                *HUMIDITY_SOURCES,
+                *roads.get("consultas_valcorba", []),
+                "scripts/actualizar_indicadores_reunion.py",
                 Path(__file__).relative_to(ROOT).as_posix(),
             ]
         },

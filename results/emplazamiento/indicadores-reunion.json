@@ -1,0 +1,301 @@
+{
+  "humedad": [
+    {
+      "espacio_id": "ESP-CYL-01",
+      "humedad_relativa_media_pct": 67.06178134696113,
+      "dias": 10958,
+      "periodo": [
+        "1991-01-01",
+        "2020-12-31"
+      ],
+      "punto_solicitado_lat_lon": [
+        41.9848585288593,
+        -4.45243665566526
+      ],
+      "punto_rejilla_lat_lon": [
+        42.0,
+        -4.5
+      ],
+      "nota": 32.938218653038874
+    },
+    {
+      "espacio_id": "ESP-ARA-01",
+      "humedad_relativa_media_pct": 65.3318123745209,
+      "dias": 10958,
+      "periodo": [
+        "1991-01-01",
+        "2020-12-31"
+      ],
+      "punto_solicitado_lat_lon": [
+        40.367685906363,
+        -1.15931751978033
+      ],
+      "punto_rejilla_lat_lon": [
+        40.25,
+        -1.25
+      ],
+      "nota": 34.668187625479106
+    },
+    {
+      "espacio_id": "ESP-ARA-03",
+      "humedad_relativa_media_pct": 61.158240554845776,
+      "dias": 10958,
+      "periodo": [
+        "1991-01-01",
+        "2020-12-31"
+      ],
+      "punto_solicitado_lat_lon": [
+        41.6428939338008,
+        -0.995720537323667
+      ],
+      "punto_rejilla_lat_lon": [
+        41.75,
+        -1.0
+      ],
+      "nota": 38.841759445154224
+    },
+    {
+      "espacio_id": "ESP-CYL-04",
+      "humedad_relativa_media_pct": 66.59034495345865,
+      "dias": 10958,
+      "periodo": [
+        "1991-01-01",
+        "2020-12-31"
+      ],
+      "punto_solicitado_lat_lon": [
+        41.7566273743405,
+        -2.41527367254887
+      ],
+      "punto_rejilla_lat_lon": [
+        41.75,
+        -2.5
+      ],
+      "nota": 33.409655046541346
+    }
+  ],
+  "seguridad": [
+    {
+      "espacio_id": "ESP-CYL-01",
+      "provincia": "Palencia",
+      "hechos_2025": 225,
+      "poblacion_2025": 158687,
+      "localizador": "Balance Interior, pagina impresa 187 de 502; PDF pagina 193 (numeracion desde 1), fila 7, columna 2025; BOE anexo provincial.",
+      "tasa_por_1000_habitantes": 1.4178855230737237,
+      "nota": 71.64228953852553
+    },
+    {
+      "espacio_id": "ESP-ARA-01",
+      "provincia": "Teruel",
+      "hechos_2025": 209,
+      "poblacion_2025": 136197,
+      "localizador": "Balance Interior, pagina impresa 100 de 502; PDF pagina 106 (numeracion desde 1), fila 7, columna 2025; BOE anexo provincial.",
+      "tasa_por_1000_habitantes": 1.5345418768401653,
+      "nota": 69.3091624631967
+    },
+    {
+      "espacio_id": "ESP-ARA-03",
+      "provincia": "Zaragoza",
+      "hechos_2025": 1546,
+      "poblacion_2025": 991991,
+      "localizador": "Balance Interior, pagina impresa 102 de 502; PDF pagina 108 (numeracion desde 1), fila 7, columna 2025; BOE anexo provincial.",
+      "tasa_por_1000_habitantes": 1.5584818813880368,
+      "nota": 68.83036237223926
+    },
+    {
+      "espacio_id": "ESP-CYL-04",
+      "provincia": "Soria",
+      "hechos_2025": 166,
+      "poblacion_2025": 90234,
+      "localizador": "Interior: pagina impresa193/502, PDF199/508, fila7 columna2025; BOE RD1117/2025 anexo provincial Soria.",
+      "tasa_por_1000_habitantes": 1.8396613249994458,
+      "nota": 63.20677350001108
+    }
+  ],
+  "facilidad_gubernamental": [
+    {
+      "espacio_id": "ESP-CYL-01",
+      "territorio": "Castilla y Leon",
+      "dimensiones": [
+        {
+          "dimension": "Interlocucion publica para proyectos de inversion",
+          "estado": "confirmado",
+          "fuentes": [
+            "https://www.investincastillayleon.com/investors-support/",
+            "https://www.investincastillayleon.com/your-project/"
+          ],
+          "localizador": "Contacto de inversiones; before the investment"
+        },
+        {
+          "dimension": "Acompanamiento individual del proyecto de implantacion",
+          "estado": "confirmado",
+          "fuentes": [
+            "https://www.investincastillayleon.com/investors-support/",
+            "https://www.investincastillayleon.com/your-project/"
+          ],
+          "localizador": "Before: busqueda de localizacion y requisitos"
+        },
+        {
+          "dimension": "Intermediacion o coordinacion entre administraciones para tramites de implantacion ordinarios",
+          "estado": "confirmado",
+          "fuentes": [
+            "https://www.investincastillayleon.com/investors-support/",
+            "https://www.investincastillayleon.com/your-project/"
+          ],
+          "localizador": "Before: intermediating with private and public institutions; during: procedures and permissions"
+        },
+        {
+          "dimension": "Orientacion sobre instrumentos publicos de inversion",
+          "estado": "confirmado",
+          "fuentes": [
+            "https://www.investincastillayleon.com/investors-support/",
+            "https://www.investincastillayleon.com/your-project/"
+          ],
+          "localizador": "Before y during: localizacion y seguimiento de ayudas"
+        }
+      ],
+      "nota": [
+        100,
+        100
+      ]
+    },
+    {
+      "espacio_id": "ESP-ARA-01",
+      "territorio": "Aragon",
+      "dimensiones": [
+        {
+          "dimension": "Interlocucion publica para proyectos de inversion",
+          "estado": "confirmado",
+          "fuentes": [
+            "https://www.iaf.es/transparencia/322"
+          ],
+          "localizador": "II. Identificacion; V.1 espacio de atencion a inversiones"
+        },
+        {
+          "dimension": "Acompanamiento individual del proyecto de implantacion",
+          "estado": "confirmado",
+          "fuentes": [
+            "https://www.iaf.es/transparencia/322"
+          ],
+          "localizador": "V.1 atencion personalizada para proyectos y tramites"
+        },
+        {
+          "dimension": "Intermediacion o coordinacion entre administraciones para tramites de implantacion ordinarios",
+          "estado": "desconocido",
+          "fuentes": [
+            "https://www.iaf.es/transparencia/322"
+          ],
+          "localizador": "La carta ofrece orientacion en tramites; no acredita coordinacion administrativa ordinaria. No extender canalizacion de proyectos estrategicos a todos los casos."
+        },
+        {
+          "dimension": "Orientacion sobre instrumentos publicos de inversion",
+          "estado": "confirmado",
+          "fuentes": [
+            "https://www.iaf.es/transparencia/322"
+          ],
+          "localizador": "IV.2 financiacion; V.1.2 recursos publicos y V.2 programas"
+        }
+      ],
+      "nota": [
+        75,
+        100
+      ]
+    },
+    {
+      "espacio_id": "ESP-ARA-03",
+      "territorio": "Aragon",
+      "dimensiones": [
+        {
+          "dimension": "Interlocucion publica para proyectos de inversion",
+          "estado": "confirmado",
+          "fuentes": [
+            "https://www.iaf.es/transparencia/322"
+          ],
+          "localizador": "II. Identificacion; V.1 espacio de atencion a inversiones"
+        },
+        {
+          "dimension": "Acompanamiento individual del proyecto de implantacion",
+          "estado": "confirmado",
+          "fuentes": [
+            "https://www.iaf.es/transparencia/322"
+          ],
+          "localizador": "V.1 atencion personalizada para proyectos y tramites"
+        },
+        {
+          "dimension": "Intermediacion o coordinacion entre administraciones para tramites de implantacion ordinarios",
+          "estado": "desconocido",
+          "fuentes": [
+            "https://www.iaf.es/transparencia/322"
+          ],
+          "localizador": "La carta ofrece orientacion en tramites; no acredita coordinacion administrativa ordinaria. No extender canalizacion de proyectos estrategicos a todos los casos."
+        },
+        {
+          "dimension": "Orientacion sobre instrumentos publicos de inversion",
+          "estado": "confirmado",
+          "fuentes": [
+            "https://www.iaf.es/transparencia/322"
+          ],
+          "localizador": "IV.2 financiacion; V.1.2 recursos publicos y V.2 programas"
+        }
+      ],
+      "nota": [
+        75,
+        100
+      ]
+    },
+    {
+      "espacio_id": "ESP-CYL-04",
+      "territorio": "Castilla y Leon",
+      "dimensiones": [
+        {
+          "dimension": "Interlocucion publica para proyectos de inversion",
+          "estado": "confirmado",
+          "fuentes": [
+            "https://www.investincastillayleon.com/investors-support/",
+            "https://www.investincastillayleon.com/your-project/"
+          ],
+          "localizador": "Contacto de inversiones; before the investment"
+        },
+        {
+          "dimension": "Acompanamiento individual del proyecto de implantacion",
+          "estado": "confirmado",
+          "fuentes": [
+            "https://www.investincastillayleon.com/investors-support/",
+            "https://www.investincastillayleon.com/your-project/"
+          ],
+          "localizador": "Before: busqueda de localizacion y requisitos"
+        },
+        {
+          "dimension": "Intermediacion o coordinacion entre administraciones para tramites de implantacion ordinarios",
+          "estado": "confirmado",
+          "fuentes": [
+            "https://www.investincastillayleon.com/investors-support/",
+            "https://www.investincastillayleon.com/your-project/"
+          ],
+          "localizador": "Before: intermediating with private and public institutions; during: procedures and permissions"
+        },
+        {
+          "dimension": "Orientacion sobre instrumentos publicos de inversion",
+          "estado": "confirmado",
+          "fuentes": [
+            "https://www.investincastillayleon.com/investors-support/",
+            "https://www.investincastillayleon.com/your-project/"
+          ],
+          "localizador": "Before y during: localizacion y seguimiento de ayudas"
+        }
+      ],
+      "nota": [
+        100,
+        100
+      ]
+    }
+  ],
+  "huellas_sha256": {
+    "data/emplazamiento/humedad-era5-1991-2020.json.gz": "76ddda8e403eedb78fd16920fe4fb79323c3c3b03c8f94788b910b2320e45b26",
+    "data/emplazamiento/humedad-valcorba-era5-1991-2020.json.gz": "7511bacdc68995e13dffe8f16db6119f523634a067908e42231dc0bdc57441a0",
+    "data/emplazamiento/preseleccion.json": "17f00ad59511cd49699f4e29fd45da1b8d3cce04fd705f540bb1e41b5209de79",
+    "data/emplazamiento/seguridad-provincial.json": "286f6ce2daf7091245913fbb51d6ccc6c3b26c523b63e3b92b9f8fe9cbef8447",
+    "data/emplazamiento/facilidad-gubernamental.json": "91c842c9d59dada38ef6e809a16069970e3bb1d83cc5782c7bc9e6876ceab781",
+    "data/emplazamiento/residuos-seguridad.json": "c38338e09293fe9d07f3d7dd8ba1bd5520f4c5dfbdc477ac273459100d1d7e3d",
+    "scripts/actualizar_indicadores_reunion.py": "2c69747c48e917652153c83232271b4fe0ebbef2b4323ebfcd662d045f6efbf0"
+  }
+}

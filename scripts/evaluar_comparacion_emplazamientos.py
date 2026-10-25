@@ -1,4 +1,4 @@
-"""Balance de los quince criterios originales, conservando la incertidumbre."""
+"""Balance de quince criterios con pesos AHP e incertidumbre conservada."""
 
 import hashlib
 import json
@@ -47,9 +47,7 @@ def evaluate(criteria, matrix):
         or len(criteria["criterios"]) != 15
         or not math.isclose(sum(weights.values()), 1, abs_tol=1e-9)
     ):
-        raise ValueError(
-            "Se requieren los quince criterios y pesos originales normalizados"
-        )
+        raise ValueError("Se requieren quince criterios y pesos normalizados")
     if any(not math.isfinite(w) or w <= 0 for w in weights.values()):
         raise ValueError("Pesos positivos finitos requeridos")
     parcels = matrix["parcelas"]
@@ -177,26 +175,114 @@ def evaluate(criteria, matrix):
     }
 
 
+def reference_price(parcel):
+    """Prefiere oferta y admite medias industriales expresamente adoptadas."""
+    current = parcel.get("contraste_2026_10_21", {})
+    unit = current.get("precio_unitario_base_eur_m2")
+    if unit is None:
+        unit = parcel.get("precio_por_m2_publicado_eur")
+    if unit is None and parcel.get("precio_base_publicado_eur") is not None:
+        unit = parcel.get("precio_medio_derivado_eur_m2")
+    if unit is not None:
+        result = {
+            "eur_m2": unit,
+            "tipo": "oferta_publicada_no_adjudicacion",
+            "ambito": parcel.get("parcela"),
+            "fuentes": [
+                current
+                or parcel.get("fuente_precio")
+                or parcel.get("fuente_precio_y_estado")
+                or {}
+            ],
+        }
+    else:
+        result = None
+        for field, kind in (
+            ("referencia_poligono_iaf", "media_poligono_industrial"),
+            ("referencia_provincial_industrial", "media_provincial_industrial"),
+        ):
+            ref = parcel.get(field, {})
+            if not ref.get("usar_para_evaluacion", False):
+                continue
+            if ref.get("uso") != "industrial" or not ref.get("fuentes"):
+                raise ValueError("La media adoptada requiere uso industrial y fuente")
+            year = str(ref.get("fecha_dato", ""))[:4]
+            if not year.isdigit() or int(year) < 2023:
+                raise ValueError(
+                    "La referencia industrial requiere datos de 2023 en adelante"
+                )
+            if ref.get("tipo_media") == "muestra":
+                kind = "media_muestra_provincial_industrial"
+            result = {
+                "eur_m2": ref.get(
+                    "precio_medio_eur_m2", ref.get("precio_medio_venta_poligono_eur_m2")
+                ),
+                "tipo": kind,
+                "ambito": ref["ambito"],
+                "fuentes": ref["fuentes"],
+                "fecha_dato": ref.get("fecha_dato"),
+                "metodo": ref.get("metodo"),
+                "tratamiento_fiscal": ref.get("tratamiento_fiscal"),
+                "limite": ref.get("condicion"),
+            }
+            break
+    if result is not None and (
+        isinstance(result["eur_m2"], bool)
+        or not isinstance(result["eur_m2"], (int, float))
+        or not math.isfinite(result["eur_m2"])
+        or result["eur_m2"] <= 0
+    ):
+        raise ValueError("Precio de suelo positivo finito requerido")
+    return result
+
+
+def price_score(unit):
+    """Aplica las anclas de suelo sin ajustar la escala a las alternativas."""
+    if (
+        isinstance(unit, bool)
+        or not isinstance(unit, (int, float))
+        or not math.isfinite(unit)
+        or unit <= 0
+    ):
+        raise ValueError("Precio de suelo positivo finito requerido")
+    return next(
+        (
+            score
+            for limit, score in ((25, 100), (50, 75), (100, 50), (150, 25))
+            if unit <= limit
+        ),
+        0,
+    )
+
+
 def acquisition_contrast(prices):
-    """Separa ofertas de parcela y medias de parque, sin inventar desembolsos."""
+    """Distingue importe ofertado de referencia calculada con medias industriales."""
     rows = []
     for parcel in prices["inmuebles"]:
         current = parcel.get("contraste_2026_10_21", {})
         total = current.get(
             "importe_base_publicado_eur", parcel.get("precio_base_publicado_eur")
         )
-        proxy = total is None and "referencia_poligono_iaf" in parcel
+        reference = reference_price(parcel)
+        proxy = reference is not None and reference["tipo"].startswith("media_")
+        area = parcel.get("superficie_comercial_publicada_m2")
+        area_basis = "ficha_comercial_del_lote"
+        if area is None:
+            area = parcel.get("superficie_adoptada_catastro_m2")
+            area_basis = "superficie_catastral_adoptada"
         rows.append(
             {
                 "espacio_id": parcel["espacio_id"],
-                "precio_unitario_base_eur_m2": None
-                if proxy
-                else current.get(
-                    "precio_unitario_base_eur_m2",
-                    parcel.get("precio_por_m2_publicado_eur")
-                    or parcel.get("precio_medio_derivado_eur_m2"),
-                ),
+                "precio_unitario_base_eur_m2": reference["eur_m2"]
+                if reference and not proxy
+                else None,
+                "referencia_precio_evaluacion": reference,
                 "desembolso_base_sin_iva_eur": total,
+                "importe_referencia_estimado_eur": round(area * reference["eur_m2"], 2)
+                if proxy and area is not None
+                else None,
+                "superficie_base_estimacion_m2": area if proxy else None,
+                "base_superficie_estimacion": area_basis if proxy else None,
                 "coste_formalizacion_particion_eur": parcel.get(
                     "coste_formalizacion_particion_eur"
                 ),
@@ -204,16 +290,14 @@ def acquisition_contrast(prices):
                     "responsable_coste_formalizacion"
                 ),
                 "condicion_transmision": parcel.get("condicion_transmision"),
-                "tipo_dato": "proxy_medio_de_parque_sin_oferta_de_lote"
-                if proxy
-                else "oferta_publicada_no_adjudicacion"
-                if total is not None
-                else "sin_oferta_de_lote",
+                "tipo_dato": reference["tipo"]
+                if reference
+                else "sin_referencia_de_precio",
                 "ampliacion_util_comprobada_m2": None,
             }
         )
     return {
-        "base": "Oferta publicada sin IVA, sin obras y sin bonificaciones condicionadas. No se multiplica un precio medio de parque por una cabida para simular una oferta. Suelo libre no equivale a ampliación viable.",
+        "base": "Oferta de lote preferente; si falta, media industrial adoptada del poligono o, en su defecto, provincial. La media produce precio de evaluacion e importe de referencia estimado, nunca una oferta ni desembolso acreditado. Fiscalidad y fecha de cada referencia explicitas; no se descuenta IVA no identificado. Sin obras ni bonificaciones condicionadas.",
         "parcelas": rows,
     }
 
@@ -265,8 +349,37 @@ def incorporar_decision(result, decision, concepts):
 def main():
     """Guarda la comparación con el alcance y modo declarados en la entrada."""
     criteria = json.loads((ROOT / CRITERIA).read_text(encoding="utf-8"))
+    from calcular_ahp_criterios import SOURCE, ponderar
+
+    priorities = ponderar(json.loads((ROOT / SOURCE).read_text(encoding="utf-8")))
+    if any(
+        not math.isclose(
+            r["peso"], priorities["pesos"].get(r["nombre"], -1), abs_tol=1e-12
+        )
+        for r in criteria["criterios"]
+    ):
+        raise ValueError("Pesos desfasados respecto de los juicios AHP")
     matrix = json.loads((ROOT / MATRIX).read_text(encoding="utf-8"))
     result = evaluate(criteria, matrix)
+    prices = json.loads((ROOT / PRICES).read_text(encoding="utf-8"))
+    for parcel in matrix["parcelas"]:
+        source = next(
+            r for r in prices["inmuebles"] if r["espacio_id"] == parcel["espacio_id"]
+        )
+        reference = reference_price(source)
+        entry = next(
+            r for r in parcel["evaluaciones"] if r["criterio"] == "Precio Suelo"
+        )
+        if (
+            reference is not None
+            and bounds(entry["nota_o_intervalo"])
+            != [price_score(reference["eur_m2"])] * 2
+        ):
+            raise ValueError(
+                "Nota de suelo desfasada respecto del precio de referencia"
+            )
+    result["ponderacion_ahp"] = priorities
+    result["escenario_produccion"] = matrix["escenario_produccion"]
     result["contraste_adquisicion"] = acquisition_contrast(
         {
             "inmuebles": [
@@ -293,8 +406,12 @@ def main():
         path: hashlib.sha256((ROOT / path).read_bytes()).hexdigest()
         for path in [
             CRITERIA,
+            SOURCE,
+            "src/ponderacion_ahp.py",
             MATRIX,
             PRICES,
+            "data/emplazamiento/precios-industriales-muestra-provincial.json",
+            "scripts/actualizar_precios_emplazamiento.py",
             SELECTION,
             CONCEPTS,
             Path(__file__).relative_to(ROOT).as_posix(),

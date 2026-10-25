@@ -1,0 +1,288 @@
+{
+  "espacio_id": "ESP-CYL-04",
+  "inmueble": "Valcorba 2.6.B12",
+  "municipio": "Soria",
+  "referencia_catastral": "8829101WM4282N",
+  "fecha_informe": "2026-10-25",
+  "alcance": "Evidencia propia de los criterios que en comparacion-criterios.json seguian en sin_evidencia_suficiente_propia_no_heredada o en evidencia parcial. No calcula la nota AHP ni modifica comparacion-criterios.json. No hereda rutas, clima, tarifas, notas ni geometrias de A Reigosa ni de Magaz. No se ha hallado incompatibilidad excluyente de B12.",
+  "metodo_copiado": "Rubricas de data/emplazamiento/criterios-usuario.json, ratificadas el 2026-10-25. El cierre de Magaz, PLATEA y PLAZA se usa solo como metodo: dato desconocido no es cero; un censo incompleto fija solo el extremo inferior; el regimen ordinario de IBI+IAE es el caso base y la exencion de inicio es sensibilidad; la tarifa de agua no incluye saneamiento ni anualiza el enganche; la red publicada no es acometida ni capacidad.",
+  "criterios": [
+    {
+      "criterio": "Demanda local",
+      "intervalo_que_permanece": [0, 100],
+      "basta_para_aplicar_la_rubrica": false,
+      "medidas": [
+        {
+          "descripcion": "En la matriz OSRM de ida ya guardada, perfil driving, las 48 duraciones distintas de cero superan 90 minutos. La menor es 105,503333 min y 122,3111 km, indice de destino 20. La siguiente es 111,52 min y 148,3577 km, indice 43.",
+          "numero": 105.50333333333333,
+          "unidad": "minutos de ida, minimo de la matriz existente",
+          "fecha": "2026-10-25T10:37:13.199417+00:00",
+          "ambito": "Nodos ya incluidos en la matriz de ESP-CYL-04. No es un censo publico comparable de plantas de motores o de trenes de potencia."
+        }
+      ],
+      "cita": {
+        "entidad": "OSRM publico, tabla driving, consulta ya archivada",
+        "url": "https://router.project-osrm.org/table/v1/driving/",
+        "localizador": "data/emplazamiento/fuentes/valcorba-soria/rutas-ida-osrm.json, response.durations[0] y distances[0], origen indice 7."
+      },
+      "copia_local": "data/emplazamiento/fuentes/valcorba-soria/rutas-ida-osrm.json",
+      "inconcluso": "La matriz no es el censo de plantas de motor o tren de potencia exigido por la rubrica. Cero plantas dentro de la matriz no autoriza la nota 0. La vuelta solo puede elevar max(ida, vuelta). El intervalo sigue [0, 100]."
+    },
+    {
+      "criterio": "Precio Suelo",
+      "intervalo_que_permanece": [0, 100],
+      "basta_para_aplicar_la_rubrica": false,
+      "medidas": [
+        {
+          "descripcion": "Precio base de licitacion del derecho de superficie de 2.6.B12: 1.552.000,00 EUR, impuestos indirectos excluidos, para 38.792,92 m2. Es canon de superficie a 30 anos, no precio de compraventa. No se convierte a EUR/m2 de compra.",
+          "numero": 1552000,
+          "unidad": "EUR de base de derecho de superficie, impuestos indirectos excluidos",
+          "fecha": "2024-11-18",
+          "ambito": "Parcela 2.6.B12, pliego SEPES de adjudicacion de derecho de superficie."
+        }
+      ],
+      "cita": {
+        "entidad": "SEPES",
+        "url": "data/emplazamiento/fuentes/valcorba-derecho-superficie-pliego-2024.pdf",
+        "localizador": "PDF pagina 4, cuadro B, fila 2.6.B12: 38.792,92 m2 y 1.552.000,00 EUR. La pagina impresa del pliego es la 4 de 23. CSV MFOM021B1EBDA3DD5AEADE8258C."
+      },
+      "copia_local": "data/emplazamiento/fuentes/valcorba-derecho-superficie-pliego-2024.pdf",
+      "inconcluso": "No hay oferta vigente de compra plena de la parcela, ni media de poligono con dato desde 2023, ni muestra provincial de dos municipios construida con el metodo ya usado. El PDF de precios medios SEPES de enero de 2024 no se descargo: el certificado TLS de sepes.es estaba caducado y no se omitio la comprobacion. Precios de prensa no se usan. El intervalo sigue [0, 100]."
+    },
+    {
+      "criterio": "Acceso a distribuidores",
+      "intervalo_que_permanece": [0, 100],
+      "basta_para_aplicar_la_rubrica": false,
+      "medidas": [],
+      "cita": null,
+      "copia_local": null,
+      "inconcluso": "Ninguna de las cinco categorias tiene una oferta publicada con pagina primaria y ruta de ida y vuelta dentro de 90 minutos. Sin familias cerradas no hay extremo inferior distinto de cero ni nota. El intervalo sigue [0, 100]."
+    },
+    {
+      "criterio": "Restricciones medioambientales",
+      "intervalo_que_permanece": [0, 100],
+      "basta_para_aplicar_la_rubrica": false,
+      "medidas": [],
+      "cita": null,
+      "copia_local": null,
+      "inconcluso": "No se ha contrastado cartografia oficial de espacio protegido ni de inundacion sobre el punto de B12, ni una condicion local de emision o vertido adicional al regimen ordinario del mismo proceso. La franja de 25 m de la N-122/N-234 es afeccion de carreteras del plan y no se cuenta aqui como restriccion ambiental. El regimen ordinario de obra y de vertido municipal no es, por si solo, restriccion adicional de parcela. Cada condicion desconocida mantiene el intervalo [0, 100]. No hay incompatibilidad excluyente."
+    },
+    {
+      "criterio": "Carga impositiva",
+      "intervalo_que_permanece": null,
+      "basta_para_aplicar_la_rubrica": true,
+      "medidas": [
+        {
+          "descripcion": "Soria 42-173, estadistica SGFAL 2026, municipios de mas de 1.000 habitantes. Ultima revision catastral 2009. IBI urbano 0,62100 %. IBI rustico 0,80000 % y de caracteristicas especiales 0,70000 % no se usan. Coeficiente de situacion del IAE: maximo 1,30 y minimo 1,05.",
+          "numero": 0.621,
+          "unidad": "porcentaje de IBI urbano",
+          "fecha": "2026",
+          "ambito": "Municipio de Soria, ejercicio estadistico 2026."
+        },
+        {
+          "descripcion": "Benchmark ordinario, mismo metodo que Magaz. IBI = 1.000.000 EUR x 0,62100 % = 6.210,00 EUR/ano. IAE no exento = 1.000 EUR x ponderacion estatal 1,29 a 1,35 x situacion 1,05 a 1,30. Minimo 1.354,50 EUR/ano. Maximo 1.755,00 EUR/ano. Total ordinario 7.564,50 a 7.965,00 EUR/ano. El intervalo entero cae en el tramo de mas de 7.500 hasta 10.000 EUR/ano, ancla 50 de la rubrica. No es la nota AHP.",
+          "numero": 7564.5,
+          "unidad": "EUR/ano, extremo inferior del benchmark ordinario IBI+IAE",
+          "fecha": "2026",
+          "ambito": "Caso base de regimen ordinario gravado. El recargo provincial del IAE queda fuera y no se trata como cero."
+        },
+        {
+          "descripcion": "Sensibilidad de exencion de inicio de actividad, no atribuida al caso: IAE = 0 y queda solo el IBI de 6.210,00 EUR/ano, tramo de mas de 5.000 hasta 7.500 EUR/ano, ancla 75. No cierra la nota ordinaria.",
+          "numero": 6210,
+          "unidad": "EUR/ano de sensibilidad con IAE exento",
+          "fecha": "2026",
+          "ambito": "Sensibilidad de los dos primeros periodos de inicio. No es el caso base."
+        }
+      ],
+      "cita": {
+        "entidad": "Ministerio de Hacienda, SGFAL",
+        "url": "https://serviciostelematicosext.hacienda.gob.es/SGFAL/ConsultaTipos/aspx/descargaPDF.aspx?URLPDF=2026/CASTILLA-LEON/Soria.pdf",
+        "localizador": "Soria, ano 2026, apartado 1.M, fila 42-173 Soria: revision 2009, urbanos 0,62100, situacion IAE maximo 1,30 y minimo 1,05. PDF pagina 1."
+      },
+      "copia_local": "data/emplazamiento/fuentes/valcorba-soria/sgfal-soria-2026.pdf",
+      "copia_local_ano_anterior": {
+        "ruta": "data/emplazamiento/fuentes/valcorba-soria/sgfal-soria-2025.pdf",
+        "url": "https://serviciostelematicosext.hacienda.gob.es/SGFAL/ConsultaTipos/aspx/descargaPDF.aspx?URLPDF=2025/CASTILLA-LEON/Soria.pdf",
+        "hecho": "En 2025 el mismo municipio tenia IBI urbano 0,60800 % y los mismos coeficientes de situacion 1,30 y 1,05. No es el dato aplicado."
+      },
+      "inconcluso": "La categoria fiscal de la calle Cantera y de la Ronda de la Sierra de Santa Ana no esta identificada. No impide el caso ordinario: el minimo y el maximo publicados por SGFAL ya quedan en el mismo tramo. El texto integro de la ordenanza de IBI del BOP de 29-12-2025 no se ha guardado en esta ronda; la estadistica SGFAL 2026 es la fuente usada. Este informe no escribe la nota en comparacion-criterios.json."
+    },
+    {
+      "criterio": "Competencia",
+      "intervalo_que_permanece": [0, 100],
+      "basta_para_aplicar_la_rubrica": false,
+      "medidas": [],
+      "cita": null,
+      "copia_local": null,
+      "inconcluso": "Ninguna de las cuatro familias tiene una oferta publicada con pagina primaria y ruta de ida y vuelta dentro de 90 minutos. El intervalo sigue [0, 100]."
+    },
+    {
+      "criterio": "Coste de acceso de agua",
+      "intervalo_que_permanece": [0, 100],
+      "basta_para_aplicar_la_rubrica": false,
+      "medidas": [
+        {
+          "descripcion": "Tarifa industrial de 2023, reproducible y no aplicada. Hasta 120 m3 por cuatrimestre a 0,4548 EUR/m3 y exceso a 0,6342 EUR/m3, IVA aparte. Depuracion 0,5060 EUR/m3 excluida. Contador de 25 mm: 1,00 EUR/mes sin telelectura y 2,46 EUR/mes con telelectura. Si se tomaran tres cuatrimestres, 360 m3 a 0,4548 y 9.640 m3 a 0,6342, el suministro mas cuota seria 6.289,416 EUR/ano sin telelectura (0,6289416 EUR/m3) o 6.306,936 EUR/ano con telelectura (0,6306936 EUR/m3). El enganche de llave de 1,00 a 1,25 pulgadas es 202,2368 EUR y no se anualiza. La ordenanza no da una llave en milimetros equivalente a 25 mm.",
+          "numero": 0.4548,
+          "unidad": "EUR/m3 industrial hasta 120 m3 por cuatrimestre, tarifa 2023, sin IVA",
+          "fecha": "2023-03-22",
+          "ambito": "Ordenanza fiscal municipal numero 29 de Soria. No nombra Valcorba."
+        }
+      ],
+      "cita": {
+        "entidad": "Ayuntamiento de Soria, BOP de Soria",
+        "url": "data/emplazamiento/fuentes/valcorba-soria/tarifas-agua-soria-2023.pdf",
+        "localizador": "BOP de Soria num. 33, 22-03-2023, documento 704, paginas 1233 a 1235. Epigrafe 1 industrial, epigrafe 2 depuracion, epigrafe 4 enganche y epigrafe 5 calibre 25 mm."
+      },
+      "copia_local": "data/emplazamiento/fuentes/valcorba-soria/tarifas-agua-soria-2023.pdf",
+      "sustitucion_en_tramite": {
+        "hecho": "El Pleno de 19-06-2026 aprobo inicialmente una ordenanza nueva del ciclo integral del agua. El anuncio no contiene el cuadro de tarifas. Preve 30 dias habiles de reclamaciones y elevacion automatica solo si no hay ninguna. El BOP de 14-09-2026 publica la aprobacion definitiva de una modificacion del reglamento de suministro, articulos 57, 94, 96, 97 y 98, no la tabla de la ordenanza de precios.",
+        "cita": {
+          "entidad": "Ayuntamiento de Soria, BOP de Soria",
+          "url": "http://bop.dipsoria.es/index.php/mod.documentos/mem.descargar/fichero.documentos_1322_48fb30ed%232E%23pdf",
+          "localizador": "BOP num. 74, 29-06-2026, documento 1322, pagina 2268."
+        },
+        "copia_local": "data/emplazamiento/fuentes/valcorba-soria/bop-soria-74-2026-06-29-anuncio-ordenanza-agua.pdf"
+      },
+      "inconcluso": "La tarifa de 2023 no sirve para la rubrica vigente: hay un procedimiento de sustitucion cuyo texto definitivo de precios no esta en el BOP localizado. La prensa posterior no se usa como cuadro de tarifas. Ademas, la ordenanza de 2023 no dice que rija la red de Valcorba; el articulo 6 la refiere al termino municipal y a Aguas de Soria, y la respuesta del Senado acredita agua de parque, no la tarifa. El intervalo sigue [0, 100]. La tarifa no prueba caudal ni calidad."
+    },
+    {
+      "criterio": "Gestión de residuos",
+      "intervalo_que_permanece": [0, 100],
+      "basta_para_aplicar_la_rubrica": false,
+      "medidas": [],
+      "cita": null,
+      "copia_local": null,
+      "inconcluso": "No hay, para ninguna de las cuatro familias, un gestor con codigo LER pertinente y max(ida, vuelta) dentro de 90 minutos. GASER no se consulto en esta ronda y no se guarda una autorizacion parcial sin esa pareja de pruebas. Los gestores usados en Magaz no se heredan. El intervalo sigue [0, 100]."
+    },
+    {
+      "criterio": "Acceso a mano de obra cualificada",
+      "intervalo_que_permanece": null,
+      "basta_para_aplicar_la_rubrica": true,
+      "medidas": [
+        {
+          "descripcion": "Afiliados en Soria, codigo de municipio 42173, septiembre de 2026, todos los regimenes y ambos sexos. Manufactura CNAE 10 a 33: [2259, 2340], 63 filas, 27 enmascaradas. Industria total CNAE 05 a 39: [2514, 2613], 77 filas, 33 enmascaradas. Cada celda <5 cuenta como [1, 4], sin punto medio. Los dos intervalos son mayores o iguales que 1.000, asi en lectura municipal y en la cuenca de opcion 5A. Contribucion de base laboral: 50. No es la nota AHP.",
+          "numero": 2259,
+          "unidad": "afiliados, extremo inferior de manufactura CNAE 10-33",
+          "fecha": "2026-09",
+          "ambito": "Municipio de Soria, codigo 42173. El fichero declara la fecha 202609."
+        },
+        {
+          "descripcion": "Dos familias formativas en el mismo ambito. Mecatronica Industrial, codigo IMA03S, y Automatizacion y Robotica Industrial, curso 2026-2027, ambas en el CIFP Pico Frentes, publico, calle Gervasio Manrique de Lara 2, Soria. El tope de la rubrica es dos familias, 50 puntos. No se ha buscado metrologia porque no cambia ese tope.",
+          "numero": 2,
+          "unidad": "familias formativas pertinentes distintas dentro del tope de la rubrica",
+          "fecha": "curso 2026-2027",
+          "ambito": "Soria capital, centro publico CIFP Pico Frentes."
+        },
+        {
+          "descripcion": "Ruta OSRM driving entre el centroide catastral de B12 y el centroide OSM de la calle Gervasio Manrique de Lara. Ida 9,621667 min y 7.061,2 m. Vuelta 9,038333 min y 6.771,4 m. max(ida, vuelta) = 9,621667 min, dentro de 60. El origen encaja en Calle La Pedriza a 79,08398233 m, el mismo encaje de la matriz logistica. El destino encaja en Calle de Leon a 56,49887795 m. El punto pedido es el centroide de la via, no el portal numero 2. El margen frente a 60 minutos hace el umbral insensible a ese portal.",
+          "numero": 9.621666666666666,
+          "unidad": "minutos, max(ida, vuelta), perfil driving",
+          "fecha": "2026-10-25T12:11:48.038872+00:00",
+          "ambito": "B12 a la calle publicada del CIFP Pico Frentes."
+        }
+      ],
+      "cita": {
+        "entidad": "Seguridad Social y Consejeria de Educacion de Castilla y Leon",
+        "url": "https://www.seg-social.es/descargas/STAT/MUNCNAE0926.xlsx",
+        "localizador": "Hoja MUNCNAE0926, filas con COD MUNICIPIO 42173 y COD CNAE entero. Catalogo de mecatronica, fila Soria, CIFP Pico Frentes, telefono 975 214 764. Catalogo de automatizacion, fila Soria, CIFP Pico Frentes, telefono 975 239 443. Los dos telefonos figuran asi en cada catalogo; el centro y la direccion coinciden."
+      },
+      "copias_locales": [
+        "data/emplazamiento/fuentes/valcorba-soria/MUNCNAE0926.xlsx",
+        "data/emplazamiento/fuentes/valcorba-soria/educa-mecatronica-industrial-2026-2027.html",
+        "data/emplazamiento/fuentes/valcorba-soria/educa-automatizacion-robotica-industrial-2026-2027.html",
+        "data/emplazamiento/fuentes/valcorba-soria/ruta-pico-frentes-osrm.json"
+      ],
+      "urls_catalogo": [
+        "https://www.educa.jcyl.es/fp/es/oferta-modalidad-presencial/titulos-grado-superior/mecatronica-industrial",
+        "https://www.educa.jcyl.es/fp/es/catalogo-titulos-modalidad-presencial/titulos-grado-superior/automatizacion-robotica-industrial"
+      ],
+      "lectura_de_rubrica_no_escrita_en_comparacion": "Base laboral 50 mas formacion 50. La suma de la rubrica es 100. Este archivo no la traslada a comparacion-criterios.json ni calcula el AHP.",
+      "inconcluso": "El empleo es un proxy de afiliacion, no de personas contratables. La oferta formativa no acredita plazas libres ni contratacion. El portal numero 2 no esta geocodificado aparte; el margen de la ruta lo hace irrelevante para el umbral de 60 minutos."
+    },
+    {
+      "criterio": "Acceso a instalaciones",
+      "intervalo_que_permanece": [75, 100],
+      "basta_para_aplicar_la_rubrica": false,
+      "medidas": [
+        {
+          "descripcion": "El Ayuntamiento de Soria recibio la urbanizacion de Valcorba el 10-09-2021. SEPES afirma que la actuacion cuenta con los servicios requeridos para el funcionamiento normal, incluidos el suministro electrico y el de agua. La obra civil de canalizaciones y arquetas de telecomunicaciones esta ejecutada para una instalacion posterior del operador. Participacion de SEPES en la junta de compensacion: 41,6663 %. Inversion declarada de SEPES: 17.880.499,80 EUR. No asigna acometida, potencia, caudal, presion ni calidad a B12.",
+          "numero": 17880499.8,
+          "unidad": "EUR invertidos por SEPES en la urbanizacion, dato declarado",
+          "fecha": "2025-04-14",
+          "ambito": "Poligono Valcorba, Sector S.U.D.-14, Unidad de Actuacion 1 Sur. No es la parcela 2.6.B12."
+        },
+        {
+          "descripcion": "El plan parcial, como prescripcion de proyecto y no como prueba de red construida, preve arqueta de toma de muestras de fecales dentro de la parcela, junto a la alineacion oficial; pluviales al cauce; condiciones minimas de vertido segun la ordenanza municipal de saneamiento o la que la sustituya; dotacion minima de parcelas industriales de 20 W/m2; media tension enterrada con prevision de 13,2 kV ampliable a 45 kV. 20 W/m2 no es potencia contratada.",
+          "numero": 20,
+          "unidad": "W/m2 de dotacion minima de diseno para parcelas industriales",
+          "fecha": "2005-02-18",
+          "ambito": "Plan parcial. Prescripcion de proyecto, no acometida ejecutada de B12."
+        },
+        {
+          "descripcion": "El pliego de 2024 remite la solicitud electrica de cada parcela al superficiario y a la empresa distribuidora. La acometida y el enlace, y cualquier potencia distinta de la asignada en el proyecto de urbanizacion, los paga el superficiario. No publica el kilovoltio ni el kilovatio asignados a B12.",
+          "numero": null,
+          "unidad": "potencia asignada a B12, no publicada en el pliego",
+          "fecha": "2024-11-18",
+          "ambito": "Base decimoctava del pliego de derecho de superficie."
+        }
+      ],
+      "cita": {
+        "entidad": "Gobierno de Espana, respuesta escrita al Senado, y plan parcial de Valcorba",
+        "url": "data/emplazamiento/fuentes/valcorba-soria/respuesta-senado-servicios-valcorba-2025.pdf",
+        "localizador": "Respuesta de 14-04-2025, una pagina, expedientes citados en el membrete 684/13406 a 684/13410. Plan: PDF pagina 16, BOP de Soria num. 21, 18-02-2005. Pliego: PDF pagina 14, base decimoctava."
+      },
+      "copias_locales": [
+        "data/emplazamiento/fuentes/valcorba-soria/respuesta-senado-servicios-valcorba-2025.pdf",
+        "data/emplazamiento/fuentes/valcorba-plan-parcial-ordenanzas-2005-bop-soria.pdf",
+        "data/emplazamiento/fuentes/valcorba-derecho-superficie-pliego-2024.pdf"
+      ],
+      "inconcluso": "Electricidad, agua y canalizacion de telecomunicaciones estan publicadas a escala de parque. El saneamiento industrial o la conexion a depuracion de B12 sigue sin publicacion atribuible a la parcela. La red publicada no es acometida ni capacidad. No se declara suficiencia y no se mueve el intervalo [75, 100]."
+    }
+  ],
+  "regimen_urbanistico_documentado_sin_cierre": {
+    "estado": "inconcluso",
+    "no_cierra": "A-01 sigue inconcluso. Este bloque no puntua restricciones ambientales ni precio de suelo.",
+    "uso": {
+      "hecho": "Uso global industrial. Uso pormenorizado de 2.6.B12: Industrial Productivo Grado 2. Edificabilidad del pliego: 17.456,81 m2 sobre 38.792,92 m2 netos. El producto 0,45 x 38.792,92 m2 coincide con 17.456,81 m2. El plan, para Categoria II Industria Mediana, fija edificabilidad 0,45 m2/m2 y ocupacion maxima 45 %. El pliego no usa la palabra Categoria II; la coincidencia numerica no sustituye el plano de ordenacion ni la modificacion de 2023.",
+      "cita": "Pliego PDF pagina 1, descripcion de la parcela 2.6.B12. Plan PDF pagina 34, apartado 6.1.3.A, y PDF pagina 35, primera linea, ocupacion de Categoria II 45 %. BOP de Soria num. 21, 18-02-2005."
+    },
+    "retranqueos_categoria_II": {
+      "alineacion_oficial_m": 10,
+      "laterales_m": 5,
+      "testero_m": 5,
+      "cita": "Plan PDF pagina 34, apartado C, Categoria II. No se mezclan con los 7,5/3/3 m de la Categoria I ni con los 10/10/10 m de la Categoria III."
+    },
+    "afeccion_carreteras": {
+      "hecho": "Con independencia de los retranqueos, el plan reserva una linea paralela a 25 m de la interseccion del terreno con el talud del arcen de las carreteras N-122 y N-234. No se ha comprobado si esa franja corta la parcela 2.6.B12 ni si la modificacion de 2023 la mantiene.",
+      "cita": "Plan PDF pagina 34, parrafo que sigue a los retranqueos de la Categoria III y se aplica con independencia de la categoria."
+    },
+    "adquisicion": {
+      "hecho": "El procedimiento del pliego constituye un derecho de superficie por 30 anos desde la escritura, por subasta al alza. El precio base de 2.6.B12 es 1.552.000,00 EUR, impuestos indirectos excluidos. El canon es el 1,50 % del precio de adjudicacion en los anos 1 y 2, el 2,50 % en los anos 3 y 4, y el 3,50 % desde el ano 5. Hay opcion de compra gratuita durante 8 anos desde la perfeccion del derecho de superficie. El precio de compraventa es el ofertado por el adjudicatario, al contado. Si la opcion se ejerce en los primeros 4 anos se deduce el 50 % del canon pagado; en los 4 anos siguientes, el 40 %. La venta es a cuerpo cierto y la diferencia de superficie no cambia el precio. El comprador acepta las condiciones urbanisticas y las cargas de conservacion. Las cargas registrales generales del pliego incluyen gastos de urbanizacion y condiciones de reversion de la Ley de Expropiacion Forzosa. Este precio base no es una oferta actual de compra plena.",
+      "cita": "Pliego PDF paginas 1, 3, 4, 12 y 16. Bases decimotercera, decimocuarta y vigesimoquinta. Registro REGAGE24s00087063311, CSV MFOM021B1EBDA3DD5AEADE8258C."
+    },
+    "identificacion": {
+      "calle": "Calle Cantera, numero catorce, con frente tambien a la Ronda de la Sierra de Santa Ana",
+      "superficie_neta_pliego_m2": 38792.92,
+      "catastro_pliego": "8829101WM4282N0001IX",
+      "finca_registral": "52896, Registro de la Propiedad de Soria 1, tomo 2446, libro 821, folio 112, inscripcion 3",
+      "limite": "La superficie del pliego es el techo documental de esta ficha. No es una medicion nueva. El pliego advierte discordancias con el catastro, el registro y los chaflanes."
+    },
+    "inconcluso": [
+      "Plano de alineaciones y comprobacion de si la franja de 25 m de la N-122/N-234 afecta a B12.",
+      "Vigencia consolidada tras la modificacion del plan parcial de 2023.",
+      "Oferta actual de adquisicion en plena propiedad, distinta del pliego de superficie de 2024.",
+      "Encaje del Grado 2 del pliego con la Categoria II del plan mas alla de la coincidencia 0,45 m2/m2."
+    ]
+  },
+  "archivos_creados_en_esta_ronda": [
+    "data/emplazamiento/fuentes/valcorba-soria/sgfal-soria-2025.pdf",
+    "data/emplazamiento/fuentes/valcorba-soria/sgfal-soria-2026.pdf",
+    "data/emplazamiento/fuentes/valcorba-soria/bop-soria-74-2026-06-29-anuncio-ordenanza-agua.pdf",
+    "data/emplazamiento/fuentes/valcorba-soria/MUNCNAE0926.xlsx",
+    "data/emplazamiento/fuentes/valcorba-soria/ruta-pico-frentes-osrm.json",
+    "data/emplazamiento/fuentes/valcorba-soria/educa-mecatronica-industrial-2026-2027.html",
+    "data/emplazamiento/fuentes/valcorba-soria/educa-automatizacion-robotica-industrial-2026-2027.html",
+    "data/emplazamiento/fuentes/valcorba-criterios-pendientes.json"
+  ]
+}

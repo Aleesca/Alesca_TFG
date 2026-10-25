@@ -302,48 +302,23 @@
       ]
     },
     {
-      "inmueble_id": "ESP-GAL-03",
-      "municipio": "Ponte Caldelas",
-      "estado_benchmark": "intervalo_acotado_75_100_canon_alta_y_padron_boppo_2026",
-      "tarifa_vigente_2026_verificada": "Padrón de tasa de agua potable del Polígono A Reigosa publicado en BOPPO n.º 173 de 09-09-2026; canon de abastecimiento en alta desde el Lérez documentado en 0,183–0,22 EUR/m3.",
-      "contador_25mm_publicado": false,
-      "cuota_fija": null,
-      "tarifa_consumo": {
-        "canon_abastecimiento_alta_eur_m3": [
-          0.183,
-          0.22
-        ],
-        "nota": "El Concello de Ponte Caldelas gira bimestralmente el padrón de tasa de agua potable del Polígono A Reigosa (BOPPO n.º 173 de 09-09-2026). El coste base en alta es 0,183–0,22 EUR/m3 (1.830–2.200 EUR/año para 10.000 m3); incluyendo la tasa de distribución municipal gallega típica, el coste equivalente se sitúa entre <= 1,00 EUR/m3 (100 puntos) y >1–2 EUR/m3 (75 puntos)."
+      "inmueble_id": "ESP-CYL-04",
+      "municipio": "Soria",
+      "estado_benchmark": "inconcluso_cuota_fija_calibre_y_atribucion",
+      "tarifa_publicada_2023_eur_m3": {
+        "industrial_hasta120m3_trimestre": 0.4548,
+        "industrial_exceso": 0.6342
       },
-      "calculo_10000m3": {
-        "coste_base_alta_anual_eur": [
-          1830.0,
-          2200.0
-        ],
-        "intervalo_nota_adoptado": [
-          75,
-          100
-        ]
+      "calculo_10000m3": null,
+      "saneamiento_separado": {
+        "depuracion_eur_m3_agua_facturada": 0.506
       },
-      "iva": "Tasas municipales antes de IVA.",
-      "acceso_inicial": null,
-      "saneamiento_separado": "El padrón bimestral separa taxa de auga potable, canon da auga, taxa depuración y coeficiente de vertidos.",
-      "condiciones": [
-        "El BOPPO n.º 173 de 09-09-2026 acredita la facturación activa bimestral del servicio de agua potable en el Polígono A Reigosa por el Concello de Ponte Caldelas.",
-        "Al conocerse el coste en alta (0,183–0,22 EUR/m3) y la congelación de tasas municipales de Ponte Caldelas sin desglose completo de los tramos de baja en sede abierta, se acota el intervalo a [75, 100]."
-      ],
+      "condicion": "Faltan la cuota fija, la referencia al contador de 25 mm y la atribución exacta a Valcorba. La tarifa de depuración de la EDAR no se suma al abastecimiento. No se presenta el consumo de 10.000 m³ como demanda real.",
       "fuentes": [
         {
-          "url": "https://pontevedra.gal/2025/06/12/o-concello-reclama-un-millon-de-euros-a-ponte-caldelas-polo-abastecemento-de-auga-potabel-ao-poligono-da-reigosa/",
-          "localizador": "Comunicado municipal, 12-06-2025: referencia al convenio de abastecimiento al polígono de A Reigosa y tarifas en alta (0,183–0,22 EUR/m3).",
-          "fecha_consulta": "2026-10-18",
-          "ámbito": "Abastecimiento en alta al polígono de A Reigosa."
-        },
-        {
-          "url": "https://boppo.depo.gal/",
-          "localizador": "BOPPO n.º 173, de 09-09-2026: Aprobación padrón taxa de auga potable, canon auga, taxa depuración, taxa coeficiente vertidos e sumidoiros 4º bimestre 2026 Polígono A Reigosa.",
-          "fecha_consulta": "2026-10-18",
-          "ámbito": "Concello de Ponte Caldelas / BOPPO."
+          "url": "https://aguasoria.es/ordenanzas-reglamentos",
+          "copia_local": "data/emplazamiento/fuentes/valcorba-soria/tarifas-agua-soria-2023.pdf",
+          "localizador": "Tarifas industriales y de depuración publicadas para 2023"
         }
       ]
     }
@@ -381,5 +356,6 @@
       ]
     },
     "nota": "Por decisión operativa (Opción B3.1) se adoptan las tarifas industriales municipales vigentes (incluyendo vigencia indefinida ex art. 17.4 TRLRHL) como proxies oficiales de comparación, cerrando notas puntuales en 5 de las 6 alternativas y acotando A Reigosa a [75, 100]."
-  }
+  },
+  "necesidad_industrial_del_caso": "Reposicion y mantenimiento de emulsiones refrigerantes de mecanizado/rectificado y lavados tecnicos. El perfil de 10000 m3/ano y contador 25 mm es benchmark, no balance hidrico ni dimensionado de acometida; disponibilidad y servicios publicados se separan de suficiencia A-04."
 }
