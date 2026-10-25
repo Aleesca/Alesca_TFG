@@ -3,11 +3,11 @@
 
 La selección de un emplazamiento industrial exige integrar magnitudes de naturaleza heterogénea, tales como precios unitarios de suelo, distancias viarias de transporte, cobertura de redes de servicios, indicadores socioeconómicos y características ambientales del entorno, las cuales no admiten una adición directa en sus unidades físicas o monetarias originales. Con el fin de establecer una comparación rigurosa y trazable, se establece una escala común de utilidad de $0$ a $100$ puntos y se asigna a cada criterio de valoración una importancia relativa explícita \cite{fishburn1967additive,saaty2008measurement}. Este planteamiento analítico permite cuantificar tanto la calificación global de cada inmueble candidato como la contribución desglosada de cada factor a las diferencias observadas entre alternativas.
 
-\paragraph{Fundamento jerárquico y alcance de la aplicación}
+\paragraph{Jerarquía y alcance de las comparaciones}
 
-El proceso analítico jerárquico (AHP, \textit{Analytic Hierarchy Process}) estructura los problemas de decisión multicriterio en niveles sucesivos de abstracción \cite{saaty2008measurement}, partiendo de un objetivo general que se descompone en criterios de valoración frente a los cuales se evalúan las alternativas disponibles. En su formulación clásica completa, las ponderaciones se deducen mediante matrices recíprocas de comparación pareada construidas sobre una escala fundamental de intensidad de preferencia, a partir de las cuales se extrae el autovector principal de prioridades y se audita la coherencia interna de los juicios emitidos. En concreto, para una matriz recíproca de orden $n$, dicha verificación emplea el índice de consistencia $CI$, que mide la desviación del autovalor máximo respecto de $n$, y la razón de consistencia $CR$, que contrasta dicho índice frente al índice aleatorio de referencia tabulado para ese mismo orden.
+Las preferencias entre criterios se obtienen mediante el proceso analítico jerárquico (AHP, \textit{Analytic Hierarchy Process})~\cite{saaty2008measurement}. Se comparan tres grupos y, dentro de cada uno, cinco criterios, evitando una única matriz de quince elementos. El autor ha ratificado los 33 juicios independientes y las rúbricas comunes el 25 de octubre de 2026. Los pares proceden de una propuesta técnica revisada y aceptada para este estudio, sin presentarlos como una elicitación original de preferencias personales. La consistencia aritmética permite detectar contradicciones entre pares; la aceptación corresponde a esa revisión y no se deduce del valor de $CR$.
 
-En el presente estudio se adopta del marco jerárquico la descomposición formal de la decisión en tres niveles (un objetivo principal, quince criterios de evaluación y los emplazamientos candidatos), pero se prescinde de la recopilación por matrices de comparación pareada. En su lugar, las prioridades relativas de los criterios se fijan mediante asignación directa conforme a la jerarquía técnica de necesidades de la planta y las evidencias objetivas de cada parcela se transforman en puntuaciones estandarizadas que se agregan mediante una función lineal de utilidad aditiva ponderada. Al no construirse matrices recíprocas pareadas, no procede el cálculo de autovalores ni de los indicadores $CI$ y $CR$ propios del AHP matricial, de manera que los resultados reflejan de forma directa y transparente las ponderaciones explícitas y las rúbricas de evaluación establecidas en el modelo.
+La evidencia de las cuatro alternativas se convierte en notas mediante las mismas rúbricas absolutas de 0 a 100. El AHP determina aquí los pesos de los criterios; las rúbricas conservan sus anclas convencionales, sin obtenerse a su vez por pares de intensidades. Por ello, la aplicación combina ponderación AHP y valoración aditiva por rúbricas. No se fabrican juicios entre parcelas a partir de cocientes de notas, que serían indefinidos con ceros y desconocidos.
 
 El flujo completo de evaluación se sintetiza en la \figref{fig:proceso-emplazamiento}. Primero se recopila la evidencia documental y cartográfica a partir del Catastro oficial \cite{catastroVisor2026} y los catálogos públicos promotores y se delimitan cuatro candidaturas con contorno trazable por GML o ficha acotada. Después se dibuja un encaje conceptual comparable de cada una y se incorpora esa evidencia al contraste de compatibilidad física y legal. El dibujo no requiere haber resuelto previamente todos los requisitos de admisibilidad. Las notas documentadas de las cuatro candidaturas se valoran con las rúbricas y los quince pesos normalizados, conservando las condiciones pendientes; el balance y su sensibilidad fundamentan la elección académica sin compensar una incompatibilidad demostrada con ventajas económicas o logísticas.
 
@@ -31,9 +31,9 @@ El desarrollo por fases permite distinguir la incertidumbre del alcance inicial 
     \node[concepto] (objetivo) at (1.1,0)
       {\textbf{Objetivo}\\Seleccionar el\\emplazamiento};
     \node[concepto] (criterios) at (6.2,0)
-      {\textbf{Quince criterios}\\Asignación directa\\de prioridades};
+      {\textbf{Quince criterios}\\Comparaciones\\por pares};
     \node[concepto] (opciones) at (11.3,0)
-      {\textbf{Tres finalistas}\\Dos parcelas individuales\\y una agrupación};
+      {\textbf{Cuatro finalistas}\\Tres parcelas individuales\\y una agrupación};
     \draw[tfg/flecha] (objetivo) -- (criterios);
     \draw[tfg/flecha] (criterios) -- (opciones);
     \node[anchor=west,font=\small\sffamily\bfseries,text=black] at (-1.3,-1.65)
@@ -57,14 +57,14 @@ El desarrollo por fases permite distinguir la incertidumbre del alcance inicial 
     \node[anchor=west,font=\scriptsize\sffamily] at (9.45,-1.55)
       {Pesos normalizados};
   \end{tikzpicture}
-  \caption[Proceso de evaluación del emplazamiento]{Jerarquía conceptual y procedimiento de comparación de alternativas mediante asignación directa de prioridades y agregación aditiva. La primera fila representa los niveles propios del planteamiento multicriterio, mientras que la segunda recoge la secuencia que debe seguir la evaluación. Fuente: Elaboración propia.}
+  \caption[Proceso de evaluación del emplazamiento]{Jerarquía AHP de criterios y procedimiento de comparación de cuatro alternativas mediante rúbricas comunes y agregación ponderada. La primera fila representa los niveles propios del planteamiento multicriterio, mientras que la segunda recoge la secuencia que debe seguir la evaluación. Fuente: Elaboración propia.}
   \label{fig:proceso-emplazamiento}
 \end{figure}
 % Fin figura fig:proceso-emplazamiento
 
 \paragraph{Identificación y comprobación de admisibilidad}
 
-Las candidaturas se identifican mediante oferta y parcelarios, contrastados con la cartografía catastral oficial cuando existe correspondencia comprobada~\cite{catastroVisor2026}, la información técnica de los organismos promotores públicos y el planeamiento urbanístico aplicable. Las distintas fórmulas jurídicas de acceso a un mismo inmueble no se computan como alternativas espaciales independientes, dado que no alteran su geometría ni sus condiciones territoriales. Se estudia suelo industrial para una nueva implantación, manteniendo explícita la falta de confirmación de disponibilidad cuando corresponda. El alcance excluye el proyecto constructivo y no obliga a agrupar parcelas: tres de las cuatro candidaturas se estudian individualmente, con adquisición independiente pendiente de acreditar en LI-1.7.
+Las candidaturas se identifican mediante oferta y parcelarios, contrastados con la cartografía catastral oficial cuando existe correspondencia comprobada~\cite{catastroVisor2026}, la información técnica de los organismos promotores públicos y el planeamiento urbanístico aplicable. Las distintas fórmulas jurídicas de acceso a un mismo inmueble no se computan como alternativas espaciales independientes, dado que no alteran su geometría ni sus condiciones territoriales. Se estudia suelo industrial para una nueva implantación, manteniendo explícita la falta de confirmación de disponibilidad cuando corresponda. El alcance excluye el proyecto constructivo y no obliga a agrupar parcelas: tres de las cuatro candidaturas se estudian individualmente, con adquisición independiente pendiente de acreditar en LI-1.7 y adquisición en propiedad no confirmada en Valcorba.
 
 De manera independiente a la calificación multicriterio, cada parcela se somete al contraste de los siete requisitos de admisibilidad (A-01 a A-07) definidos en la \tabref{tab:admisibilidad-emplazamiento}, cuyo propósito es detectar restricciones físicas, técnicas o jurídicas que impidan o condicionen la implantación. Se distingue entre cumplimiento acreditado, incompatibilidad probada y condición pendiente. La comparación académica utiliza las notas documentadas y conserva los requisitos inconclusos como condiciones de la elección del TFG, sin declararlos cumplidos. Una incompatibilidad demostrada sí excluye la candidatura; una incertidumbre no recibe una penalización numérica improvisada.
 
@@ -77,7 +77,7 @@ De manera independiente a la calificación multicriterio, cada parcela se somete
     \hline
     Requisito & Objeto de la comprobación \\
     \hline
-    A-01 & Compatibilidad urbanística y ambiental del uso industrial y las operaciones previstas. \\
+    A-01 & Calificación y usos urbanísticos de la parcela que permitan la implantación industrial; compatibilidad urbanística y ambiental de las operaciones previstas. \\
     A-02 & Disponibilidad física, geometría, retranqueos y encaje de superficies interiores y exteriores. \\
     A-03 & Suficiencia del suministro eléctrico y condiciones de conexión. \\
     A-04 & Caudal, calidad, puntas y condiciones del suministro de agua. \\
@@ -90,70 +90,118 @@ De manera independiente a la calificación multicriterio, cada parcela se somete
 
 Esta separación metodológica responde al carácter no compensatorio de la viabilidad física y normativa. En efecto, un lote puede presentar una superficie nominal elevada y, no obstante, carecer de una envolvente edificable continua capaz de inscribir simultáneamente la nave productiva y las playas exteriores de maniobra una vez descontados los retranqueos obligatorios y las alineaciones del perímetro catastral, o bien requerir la agrupación jurídica de parcelas colindantes para extinguir los linderos interiores. Un principio análogo rige para las infraestructuras de servicio, dado que la existencia publicada de redes generales en el polígono documenta una oferta de infraestructura a efectos comparativos, pero no sustituye la confirmación de potencia eléctrica firme en media tensión, caudal instantáneo de agua o permisos de conexión y vertido para la demanda específica de la planta. Por consiguiente, el encaje geométrico y la suficiencia de las acometidas se auditan al margen de la suma ponderada, impidiendo que una puntuación favorable en costes o logística enmascare una limitación excluyente del emplazamiento.
 
-\paragraph{Prioridades directas y normalización}
+\paragraph{Calificación industrial del suelo}
+\label{par:calificacion-industrial}
 
-La asignación de prioridades directas $q_i$ a los quince criterios se estructura en siete escalones jerárquicos que reflejan la incidencia objetiva de cada factor sobre la inversión inicial, los costes operativos recurrentes y la continuidad de suministro de una planta dedicada a fabricar anualmente $300000\text{ culatas}$ y $300000\text{ cigüeñales}$:
+La comprobación del uso industrial se recoge en la \tabref{tab:calificacion-industrial}. Se distinguen la clasificación del suelo, su calificación y usos permitidos, el estado de urbanización y la compatibilidad del proceso propuesto. La existencia de servicios o el uso consignado en Catastro no resuelven por sí solos esas comprobaciones. El nivel preliminar del estudio permite contrastarlas con el planeamiento publicado, sin exigir una licencia concedida.
 
-\begin{enumerate}
-  \item En el primer escalón ($q_i = 0.10$) se sitúan \textit{Demanda local} y \textit{Carga impositiva}, por tratarse de los dos factores estructurales que condicionan de forma permanente la posición competitiva y los costes fijos anuales del centro durante toda su vida útil. La cercanía en un radio viario de hasta $90\text{ minutos}$ a factorías de fabricación y ensamblaje de motores térmicos o híbridos (como HORSE en Valladolid \cite{horseValladolidMotores2024}) determina la capacidad de integración directa en cadenas de suministro de tren motriz con entregas frecuentes, mientras que la presión tributaria municipal recurrente (derivada del Impuesto sobre Bienes Inmuebles y del Impuesto sobre Actividades Económicas en régimen ordinario) grava año tras año la titularidad del inmueble y el desempeño mismo de la actividad industrial con independencia de las fluctuaciones de carga.
-  \item En el segundo escalón ($q_i = 0.09$) se ubican \textit{Integración Logística} y \textit{Acceso a distribuidores}, que gobiernan la eficiencia y fiabilidad cotidiana de los flujos físicos de entrada y salida. El volumen anual de producción exige un movimiento constante de transporte pesado por carretera entre los proveedores de preformas en bruto y la planta receptora del cliente, al tiempo que las líneas de mecanizado CNC multieje, temple por inducción y rectificado cilíndrico requieren acceso inmediato (en menos de $90\text{ minutos}$) a distribuidores de herramientas de corte, muelas abrasivas, fluidos de mecanizado, instrumentación metrológica y repuestos electromecánicos para prevenir paradas no programadas.
-  \item En el tercer escalón ($q_i = 0.08$) se agrupan \textit{Precio Suelo}, \textit{Acceso a mano de obra cualificada} y \textit{Acceso a subvenciones}, factores determinantes para la viabilidad del desembolso de capital (CAPEX) y la puesta en marcha operativa. El precio de venta del terreno define la inmovilización financiera inicial en suelo, que se ve directamente modulada por la elegibilidad territorial en el Mapa de Ayudas Regionales y los programas públicos de subvención a fondo perdido para equipamiento productivo, I+D, eficiencia energética y empleo \cite{rd6132022}. Simultáneamente, la disponibilidad en una cuenca de desplazamiento de $60\text{ minutos}$ de una masa crítica de trabajadores industriales y de centros de Formación Profesional con ciclos de mecanizado, mecatrónica y automatización resulta indispensable para nutrir tres turnos continuados de operación especializada.
-  \item En el cuarto escalón ($q_i = 0.07$) se emplazan \textit{Coste de mano de obra} y \textit{Competencia}. Las tablas salariales de los convenios provinciales del metal determinan el coste unitario recurrente del factor trabajo, si bien su peso relativo se sitúa ligeramente por debajo de la disponibilidad de talento debido a la elevada automatización de las células de mecanizado y lavado y a la moderada dispersión salarial interprovincial. Con idéntica ponderación, la presencia en el entorno de $90\text{ minutos}$ de empresas con capacidades afines en mecanizado de precisión, rectificado, tratamientos térmicos y metrología (\textit{Competencia}) proporciona un tejido auxiliar de apoyo técnico, calibración y subcontratación puntual ante contingencias.
-  \item En el quinto escalón ($q_i = 0.06$) se sitúan \textit{Acceso a instalaciones}, \textit{Seguridad} y \textit{Coste de acceso de agua}. Estos tres criterios valoran la acreditación documental de las redes básicas del polígono (electricidad, agua, saneamiento y telecomunicaciones), la dotación de sistemas colectivos de seguridad patrimonial en el parque empresarial y el coste tarifario del suministro municipal de agua para emulsiones refrigerantes, túneles de lavado y usos higiénicos. Su ponderación intermedia distingue la cobertura de redes y el coste tarifario de la suficiencia técnica de los suministros. Esta última se comprueba separadamente en A-03 y A-04 y permanece como condición de la elección académica mientras no se contraste la demanda de la planta.
-  \item En el sexto escalón ($q_i = 0.05$) figura \textit{Gestión de residuos}, que mide la proximidad en un radio de $90\text{ minutos}$ a gestores autorizados para las cuatro corrientes de residuos del proceso (virutas metálicas, taladrinas agotadas, absorbentes contaminados y lodos de rectificado) según la Lista Europea de Residuos \cite{decisionLer2014}, como aproximación al acceso territorial a su gestión. La aceptación de las corrientes y la compatibilidad de los efluentes se comprueban separadamente en A-05 y permanecen pendientes cuando la documentación no las resuelve.
-  \item Finalmente, en el séptimo escalón ($q_i = 0.02$) se ubican \textit{Restricciones medioambientales} y \textit{Meteorología}. Su reducida ponderación dentro del modelo compensatorio responde a una razón metodológica precisa, puesto que cualquier afección ambiental prohibitoria o riesgo físico severo (como la incompatibilidad de uso o la inundabilidad) actúa como filtro excluyente no compensatorio en los requisitos A-01 y A-07; por consiguiente, el índice aditivo únicamente pondera la exposición climática ordinaria en rejilla y las exigencias administrativas adicionales entre emplazamientos compatibles.
-\end{enumerate}
+\begin{table}[htbp]
+  \centering\small
+  \caption[Contraste del uso industrial del suelo]{Evidencia urbanística disponible y alcance pendiente de la comprobación A-01. Fuente: Elaboración propia a partir de los documentos citados.}
+  \label{tab:calificacion-industrial}
+  \begin{tabularx}{\linewidth}{p{2.7cm}X}
+    \toprule
+    Candidatura & Uso documentado y alcance del contraste \\
+    \midrule
+    Magaz, M2-08 a M2-12 & El plano P.1 de la modificación del Plan Parcial identifica M2 como uso industrial, parcelas grandes (GD). La correspondencia se acredita a nivel de manzana; queda por cerrar el enlace con las cinco subparcelas y el régimen conjunto~\cite{magazPlanParcial2014,magazFichaIcecyl}. \\
+    PLATEA LI-1.7 & Las normas refundidas de 2024 permiten actividades productivas industriales como uso principal de la zona L.I. La ficha identifica LI-1.7 como logístico-industrial; queda por cruzar el lote con el plano aprobado y resolver su identidad y adquisición~\cite{plateaNormas2024,plateaLI17}. \\
+    PLAZA ALI-30 & Las normas incluyen producción industrial con componente logístico y condicionan el uso industrial en ALI a su vinculación y accesoriedad al logístico. La ficha identifica ALI-30, pero falta cerrar el encuadre urbanístico de la planta de mecanizado~\cite{plazaNormas2022,plazaALI30Ficha}. \\
+    Valcorba 2.6.B12 & El pliego vincula B12 con uso Industrial Productivo Grado 2; las ordenanzas regulan la categoría II. Alineaciones, afección a carreteras, condiciones de las operaciones y adquisición actual en propiedad permanecen inconclusas~\cite{valcorbaPliego2024,valcorbaPlan2005}. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
 
-La suma directa de estas quince prioridades iniciales asciende a $\sum_{j=1}^{15} q_j = 1.03$, por lo que no constituye todavía una distribución normalizada sobre la unidad. Para preservar intactas las proporciones de importancia relativa entre criterios y referir su participación a una base unitaria común, cada prioridad inicial se divide por el agregado total conforme a la expresión:
+El contraste separa tres resultados. El cumplimiento documental alcanza el uso publicado en el ámbito identificado: la manzana M2 de Magaz como industrial de parcelas grandes, la zona L.I. de PLATEA con producción industrial como uso principal, la identificación logístico-industrial de ALI-30 y el uso Industrial Productivo Grado 2 de la parcela B12. No hay incompatibilidad probada que excluya el mecanizado en ninguna de las cuatro candidaturas. Permanecen inconclusos el régimen conjunto de M2-08 a M2-12, el objeto de adquisición de LI-1.7, la condición de que el industrial de ALI sea vinculado y accesorio al logístico, y la compra en pleno dominio de Valcorba junto con su plano de alineaciones y la afección de carretera. Esas condiciones pueden acompañar una comparación académica y no se dan por resueltas. Si el régimen conjunto no se formaliza, si LI-1.7 no puede transmitirse como el lote de estudio, si el mecanizado autónomo no cumple la accesoriedad de ALI, o si Valcorba no admite compra plena o la afección viaria recorta el encaje, la candidatura afectada queda excluida o debe reabrirse con independencia de su nota AHP. La revisión de modificaciones posteriores de PLAZA y Valcorba no es exhaustiva. A-01 sigue inconcluso.
 
-\begin{equation}
-  \widehat{w}_i=\frac{q_i}{\displaystyle\sum_{j=1}^{15}q_j}
-  =\frac{q_i}{1.03},
-  \qquad \sum_{i=1}^{15}\widehat{w}_i=1.
-  \label{eq:normalizacion-prioridades}
-\end{equation}
+\paragraph{Juicios, prioridades y consistencia}
 
-La condición de cierre unitario de la ecuación~\ref{eq:normalizacion-prioridades} garantiza que la agregación lineal ponderada opere como una media convexa dentro del propio rango de las rúbricas ($[0, 100]$), de manera que una alternativa ideal calificada con $100$ puntos en los quince criterios alcance exactamente una puntuación global de $100$ en lugar de $103$. En el registro de cálculo del proyecto, las prioridades normalizadas se almacenan en base diez con redondeo a cuatro cifras decimales mediante la transformación $p_i=\operatorname{redondeo}_{4}(10\widehat{w}_i)$, cuya suma verifica exactamente $\sum_{j=1}^{15} p_j = 10.0000$. A partir de dichos valores registrados, el peso operativo $w_i$ aplicado en la matriz comparativa queda definido por:
-
-\begin{equation}
-  w_i=\frac{p_i}{\displaystyle\sum_{j=1}^{15}p_j}=\frac{p_i}{10},
-  \qquad \sum_{i=1}^{15}w_i=1.
-  \label{eq:pesos-directos}
-\end{equation}
-
-En virtud de la ecuación~\ref{eq:pesos-directos}, los siete escalones de prioridad inicial ($q_i \in \{0.10,\allowbreak 0.09,\allowbreak 0.08,\allowbreak 0.07,\allowbreak 0.06,\allowbreak 0.05,\allowbreak 0.02\}$) se traducen en los pesos operativos exactos $w_i \in \{0.09709,\allowbreak 0.08738,\allowbreak 0.07767,\allowbreak 0.06796,\allowbreak 0.05825,\allowbreak 0.04854,\allowbreak 0.01942\}$, equivalentes a participaciones porcentuales del $9.709\,\%$, $8.738\,\%$, $7.767\,\%$, $6.796\,\%$, $5.825\,\%$, $4.854\,\%$ y $1.942\,\%$, respectivamente. Así, para un criterio del primer escalón ($q_i = 0.10$), el cociente normalizado $\widehat{w}_i = 0.097087\ldots$ genera la prioridad registrada $p_i = 0.9709$ y el peso operativo $w_i = 0.09709$, mientras que para el séptimo escalón ($q_i = 0.02$) se obtienen $p_i = 0.1942$ y $w_i = 0.01942$. La presencia de cinco cifras decimales en $w_i$ es, por tanto, una consecuencia aritmética de la normalización sobre $1.03$ y de la conservación fiel del registro numérico, sin pretender atribuir una precisión subporcentual al juicio de preferencia inicial. Estos quince pesos se mantienen invariables para todas las alternativas, sin renormalizarse ni redistribuirse sobre los criterios conocidos cuando algún indicador permanece en intervalo, incluido \textit{Restricciones medioambientales}.
-
-Por su parte, las rúbricas de valoración constituyen funciones de puntuación predefinidas y comunes para las candidaturas, cuyos umbrales se fijan con independencia de los valores extremos observados en la muestra para evitar distorsiones de escala al incorporar o descartar alternativas. Cada rúbrica asigna al criterio $i$ en la alternativa $k$ una calificación $s_{ik} \in [0, 100]$, donde $100$ representa el cumplimiento más favorable. Mientras que los criterios de indicador único generan puntuaciones en escalones discretos ($0, 25, 50, 75, 100$ o múltiplos de $20$ puntos en \textit{Acceso a distribuidores}), los criterios compuestos integran subindicadores con ponderación interna fija antes de aplicar el peso $w_i$. De este modo, en \textit{Integración Logística} se califican primero las distancias por carretera de cada uno de los tres arcos mediante la escala de tramos de $100\text{ km}$ y a continuación se combinan con coeficientes internos de referencia de $0.25$ para el abastecimiento desde Ourense, $0.25$ para el abastecimiento desde Aretxabaleta y $0.50$ para la expedición a Valladolid, reflejando que cada vehículo expedido al cliente transporta el flujo equivalente de las dos familias mecanizadas en planta. Sobre la nota logística resultante se aplica finalmente el peso $w_i = 0.08738$, de modo que una nota logística hipotética de $62.5\text{ puntos}$ aporta $0.08738 \times 62.5 = 5.46125\text{ puntos}$ al índice global, cifra que se presenta redondeada a dos decimales ($5.46$) en la tabla resumen tras haberse computado con toda su precisión interna en la suma total.
-
-\paragraph{Agregación e incertidumbre de las notas}
-
-La calificación global $S_k$ de cada emplazamiento candidato $k$ se obtiene mediante el modelo lineal aditivo ponderado:
+Cada entrada $a_{ij}$ expresa la importancia del elemento $i$ frente al $j$: $1$ indica igualdad, $3$ preferencia moderada, $5$ fuerte, $7$ muy fuerte y $9$ extrema; $2$, $4$, $6$ y $8$ son valores intermedios~\cite{saaty2008measurement}. Se cumple $a_{ji}=1/a_{ij}$ y $a_{ii}=1$. El orden de grupos es continuidad, economía y personas, y entorno. Se propone igual prioridad para los dos primeros y preferencia moderada de cada uno frente al entorno, según la ecuación~\ref{eq:ahp-grupos}.
 
 \begin{equation}
-  S_k=\sum_{i=1}^{15}w_i\,s_{ik},
-  \qquad 0\leq S_k\leq100.
-  \label{eq:ahp-indicadores}
+  A_G=\begin{pmatrix}
+    1 & 1 & 3 \\
+    1 & 1 & 3 \\
+    \tfrac{1}{3} & \tfrac{1}{3} & 1
+  \end{pmatrix}.
+  \label{eq:ahp-grupos}
 \end{equation}
 
-Cada término $w_i s_{ik}$ de la ecuación~\ref{eq:ahp-indicadores} cuantifica la aportación ponderada del criterio $i$ en puntos sobre cien, permitiendo trazabilidad completa sobre qué factores impulsan o penalizan el rendimiento relativo de cada parcela. Cuando la evidencia pública disponible o el alcance preliminar del estudio no permiten reducir la valoración de un criterio a un escalar único, la incertidumbre epistémica u operativa se representa mediante un intervalo cerrado de puntuación $s_{ik}\in[s_{ik}^{-}, s_{ik}^{+}]$. Aplicando por linealidad los pesos constantes $w_i$ a los extremos de cada criterio, la valoración global del inmueble queda acotada por el intervalo exacto:
+El grupo de continuidad compara, por este orden, distribuidores, logística, agua, residuos e instalaciones. La ecuación~\ref{eq:ahp-continuidad} prioriza continuidad de suministros y redes frente a diferencias tarifarias y retirada de residuos. La suficiencia crítica de estos servicios sigue siendo una condición de admisibilidad.
 
 \begin{equation}
-  S_k\in\left[\sum_{i=1}^{15}w_i s_{ik}^{-},\;\sum_{i=1}^{15}w_i s_{ik}^{+}\right].
-  \label{eq:intervalo-emplazamiento}
+  A_C=\begin{pmatrix}
+    1 & 1 & 2 & 3 & 1 \\
+    1 & 1 & 2 & 3 & 1 \\
+    \tfrac{1}{2} & \tfrac{1}{2} & 1 & 2 & \tfrac{1}{2} \\
+    \tfrac{1}{3} & \tfrac{1}{3} & \tfrac{1}{2} & 1 & \tfrac{1}{3} \\
+    1 & 1 & 2 & 3 & 1
+  \end{pmatrix}.
+  \label{eq:ahp-continuidad}
 \end{equation}
 
-Conforme a esta formulación de la ecuación~\ref{eq:intervalo-emplazamiento}, un criterio cuya evaluación específica permanece pendiente de proyecto detallado (como ocurre con \textit{Restricciones medioambientales} entre las candidaturas comparadas) conserva el rango completo admisible $[0, 100]$, aportando $[0, 1.942]\text{ puntos}$ al intervalo global sin introducir sesgos por imputación de ceros, medias o valores arbitrarios. Del mismo modo, cuando parte de los servicios de un parque o de sus medidas de seguridad no constan en documentos primarios verificados, el intervalo $[s_{ik}^{-}, s_{ik}^{+}]$ acota estrictamente el mínimo ya acreditado y el máximo alcanzable según la rúbrica. Estos rangos representan cotas deterministas de posibilidad analítica bajo las reglas declaradas, y no intervalos de confianza probabilísticos ni distribuciones uniformes sobre las que resulte lícito adoptar el punto medio para forzar una ordenación cuando dos alternativas se solapan. En consecuencia, una alternativa domina de manera estricta en la matriz multicriterio únicamente cuando su cota inferior $\sum_{i=1}^{15} w_i s_{ik}^{-}$ supera la cota superior $\sum_{i=1}^{15} w_i s_{im}^{+}$ de las demás candidatas, mientras que cualquier intersección entre intervalos se interpreta analizando las fuentes concretas de incertidumbre que separan sus extremos.
+El grupo de economía y personas ordena precio del suelo, carga impositiva, salario, cualificación y facilidad gubernamental. En la ecuación~\ref{eq:ahp-economia}, la disponibilidad de personal pertinente precede a los costes de referencia y al apoyo público, sin suponer contratación efectiva.
 
-\paragraph{Escenarios y resolución de la decisión}
+\begin{equation}
+  A_E=\begin{pmatrix}
+    1 & 1 & 1 & \tfrac{1}{2} & 2 \\
+    1 & 1 & 1 & \tfrac{1}{2} & 2 \\
+    1 & 1 & 1 & \tfrac{1}{2} & 2 \\
+    2 & 2 & 2 & 1 & 3 \\
+    \tfrac{1}{2} & \tfrac{1}{2} & \tfrac{1}{2} & \tfrac{1}{3} & 1
+  \end{pmatrix}.
+  \label{eq:ahp-economia}
+\end{equation}
 
-La evaluación principal se ejecuta bajo un escenario base común de demanda (300000 piezas buenas anuales por familia) y una red logística de referencia cuyos orígenes se sitúan en Ourense y Aretxabaleta y cuyo destino principal se localiza en Valladolid. Con el fin de auditar la sensibilidad del componente logístico sin alterar el vector de quince pesos $w_i$, el estudio explora la variación del peso interno del arco de expedición entre $0.25$ y $0.75$ (correspondiente a pesos de $0.375$ a $0.125$ para cada origen, en torno al reparto central $0.25, 0.25, 0.50$).
+El grupo de entorno ordena demanda local, restricciones ambientales, cooperación industrial, humedad y seguridad. La ecuación~\ref{eq:ahp-entorno} reduce la prioridad de demanda local porque el mercado de estas piezas puede extenderse fuera del entorno. La seguridad y la cooperación reciben mayor importancia relativa; una incompatibilidad ambiental permanece excluyente.
 
-El contraste previo identifica las incompatibilidades demostradas, que retiran la candidatura de la comparación. Los extremos no resueltos conservan su estado inconcluso y acompañan la evaluación. La elección permanece reabierta: los encajes conceptuales y las notas disponibles preparan un juicio técnico posterior, sin exigir licencias, contratos de suministro o un proyecto de nave ni presentar como acreditada la viabilidad integral de una implantación real.
+\begin{equation}
+  A_T=\begin{pmatrix}
+    1 & \tfrac{1}{2} & \tfrac{1}{3} & 1 & \tfrac{1}{4} \\
+    2 & 1 & \tfrac{1}{2} & 2 & \tfrac{1}{2} \\
+    3 & 2 & 1 & 3 & 1 \\
+    1 & \tfrac{1}{2} & \tfrac{1}{3} & 1 & \tfrac{1}{4} \\
+    4 & 2 & 1 & 4 & 1
+  \end{pmatrix}.
+  \label{eq:ahp-entorno}
+\end{equation}
 
-Magaz se estudia con cinco parcelas, M2-08 a M2-12, bajo el mismo programa que PLAZA ALI-30 y A Reigosa P-08, que son parcelas individuales. El estudio del conjunto de Magaz no presupone su compra ni un régimen de agrupación autorizado. Se adopta una banda conservadora de 10 m en todo su perímetro para los edificios, sin afirmar que cada borde sea un frente viario. Los esquemas mantienen contenido comparable; la distribución definitiva podrá desarrollarse después.
+Para cada matriz $A$ de orden $n$, el vector positivo $v$ se obtiene de la ecuación~\ref{eq:ahp-perron}; la prioridad global del criterio $i$ perteneciente al grupo $g$ es el producto de la prioridad del grupo y la prioridad local.
 
-El programa inicial se contrasta con su escenario holgado antes de medir crecimiento. La diferencia de 1650 m\textsuperscript{2} respecto al extremo compacto corresponde a incertidumbre actual y no se cuenta como ampliación. Los ensayos de 1000, 2000 y 4000 m\textsuperscript{2} adicionales comparan cada umbral con la superficie conjunta de las piezas ilustradas, sin comprobar una distribución funcional de cada incremento. Son parámetros de comparación, sin porcentaje normativo ni obligación de alcanzarlos. El encaje conserva su función de contraste espacial y no añade un criterio a los quince existentes.
+\begin{equation}
+ A v=\lambda_{\max}v,\qquad \sum_i v_i=1,\qquad w_i=v_g^{(G)}v_i^{(g)}.
+ \label{eq:ahp-perron}
+\end{equation}
 
-La sensibilidad modifica por separado cada uno de los quince pesos en $\pm10\,\%$ y $\pm20\,\%$, reescalando proporcionalmente los restantes para conservar su suma. Los cambios de destino y de reparto de los arcos logísticos se estudian aparte de la nota BASE, sin confundirlos con incertidumbre documental. La elección académica combina las notas con la interpretación de los encajes y del desembolso; no exige una ordenación total cuando los intervalos se solapan ni atribuye a la sensibilidad una validación de la implantación real.
+La consistencia se comprueba con la ecuación~\ref{eq:ahp-consistencia}. Se adoptan los índices aleatorios $RI_3=0.52$ y $RI_5=1.11$ de la tabla 5 de Saaty~\cite{saaty2008measurement}. Una razón de consistencia $CR$ superior a $0.10$ requiere revisar los juicios antes de usar sus prioridades.
 
-% Procedencia: data/emplazamiento/criterios-usuario.json; data/emplazamiento/comparacion-criterios.json; results/emplazamiento/balance-criterios.json; SPEC-001-evaluacion-emplazamientos-ahp.md.
+\begin{equation}
+ CI=\frac{\lambda_{\max}-n}{n-1},\qquad CR=\frac{CI}{RI_n}\leq0.10.
+ \label{eq:ahp-consistencia}
+\end{equation}
+
+Las matrices de grupos, continuidad, economía y personas, y entorno presentan valores de $CR$ de 0.0000, 0.0022, 0.0022, 0.0030, respectivamente. La demanda local pasa del 9.709\,\% del esquema directo anterior al 1.294\,\% de la propuesta AHP. Esta reducción procede de los pares declarados, sin introducir un porcentaje objetivo. La \tabref{tab:notas-finalistas} presenta los quince pesos resultantes.
+
+\paragraph{Agregación e incertidumbre}
+
+Para una alternativa $k$, cada rúbrica transforma la evidencia en una nota $s_{ik}$ o en un intervalo $[s_{ik}^{-},s_{ik}^{+}]$. La calificación global se obtiene con la ecuación~\ref{eq:ahp-indicadores}; si existe incertidumbre se conservan las cotas de la ecuación~\ref{eq:intervalo-emplazamiento}.
+
+\begin{equation}
+ S_k=\sum_{i=1}^{15}w_i s_{ik},\qquad \sum_{i=1}^{15}w_i=1.
+ \label{eq:ahp-indicadores}
+\end{equation}
+\begin{equation}
+ S_k\in\left[\sum_{i=1}^{15}w_i s_{ik}^{-},\;\sum_{i=1}^{15}w_i s_{ik}^{+}\right].
+ \label{eq:intervalo-emplazamiento}
+\end{equation}
+
+Una nota desconocida conserva $[0,100]$, con todos los pesos vigentes. Las cotas son posibilidades analíticas, sin imputación de medias ni interpretación probabilística. Solo existe separación estricta cuando la cota inferior de una alternativa supera las superiores de todas las demás. Las rúbricas logísticas califican primero cada arco y agregan las notas con coeficientes 0.25, 0.25 y 0.50; ese reparto de piezas equivalentes no representa frecuencias reales de camiones ni acredita contratos.
+
+\paragraph{Escenarios y sensibilidad}
+
+V240000, V300000 y V360000 distinguen volúmenes de 240000, 300000 y 360000 piezas buenas anuales por familia. Dentro de cada escenario se aplican las mismas hipótesis a las cuatro candidaturas. V300000 es la referencia de los encajes actuales; las otras variantes recalculan recursos condicionales y superficies sin heredar la validación geométrica. Magaz sigue siendo la única agrupación; PLATEA LI-1.7, PLAZA ALI-30 y Valcorba 2.6.B12 son parcelas individuales.
+
+Los 2228.06 m\textsuperscript{2} entre los extremos compacto y holgado corresponden a incertidumbre del programa inicial. El crecimiento se comprueba aparte mediante superficies adicionales de 1000, 2000 y 4000 m\textsuperscript{2}, sin que una pieza ilustrada acredite aumento de producción.
+
+La sensibilidad varía cada peso en $\pm10\,\%$ y $\pm20\,\%$, reescalando los restantes. También modifica cada juicio por separado hacia el valor vecino de la escala y comprueba de nuevo su consistencia. Los cambios de destino a Steyr y de reparto de arcos se estudian aparte. Ninguna perturbación elige por mayor cota inferior; el balance conserva las condiciones pendientes y la elección abierta.
+
+% Procedencia: juicios-ahp.json, ponderaciones-ahp.json, balance-criterios.json y sensibilidad-ahp.json.

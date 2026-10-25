@@ -15,30 +15,37 @@ general del estudio del alcance específico del emplazamiento.
 
 La elección del emplazamiento está **reabierta**, sin ubicación definitiva.
 El [balance](TFG_Memoria/sections/emplazamiento/balance_decision.tex)
-distingue cuatro finalistas —tres parcelas individuales y Magaz como caso de
-agrupación—, el programa conceptual y las comprobaciones
-pendientes. Se mantienen quince criterios con ponderación directa y se comparan
-las notas documentadas bajo un alcance académico condicionado. El estado
-figura en [seleccion.json](data/emplazamiento/seleccion.json); no declara cerrada
-la admisibilidad de una implantación real. El auxiliar AHP de diez indicadores no
-representa la selección vigente.
+compara cuatro candidaturas conceptuales: Magaz como agrupación y tres parcelas
+individuales (PLATEA LI-1.7, PLAZA ALI-30 y Valcorba 2.6.B12). A Reigosa P-08
+se retiró por decisión autoral para priorizar margen de ampliación; no se ha
+declarado incompatible. La valoración vigente usa quince criterios con pesos
+AHP y conserva condiciones pendientes bajo el alcance académico condicionado.
+El estado figura en [seleccion.json](data/emplazamiento/seleccion.json); no
+declara cerrada la admisibilidad de una implantación real. El auxiliar AHP de
+diez indicadores no representa la selección vigente.
 
 La exploración de siete candidaturas queda en el registro interno. Los cuatro
 encajes comparados representan hipótesis de ocupación, accesos y ampliación,
 sin convertirlas en una distribución definitiva ni en un criterio adicional.
-Magaz se contrasta con cuatro parcelas, M2-09 a M2-12, y una variante con cinco,
-M2-08 a M2-12, frente a las tres parcelas individuales. Las configuraciones
-están en [configuraciones-magaz.json](data/emplazamiento/configuraciones-magaz.json).
-El escenario holgado del programa inicial se cubre antes de estudiar crecimiento:
-los 1.650 m² de diferencia entre extremos del predimensionado son incertidumbre
-inicial, no ampliación. Los ensayos de crecimiento de 1.000, 2.000 y 4.000 m²
-son parámetros comparativos, sin objetivo obligatorio ni porcentaje normativo.
+Magaz se contrasta con cinco parcelas, M2-08 a M2-12, y una variante auxiliar
+con cuatro, M2-09 a M2-12, frente a las tres parcelas individuales. La nave
+rectangular común de estudio mide 110,3 × 98,2 m (10.831,46 m²); cubre las
+ocho reservas funcionales con pasillos. La reserva inicial cubierta es
+7.451,06–9.679,12 m² y la incertidumbre entre extremos, 2.228,06 m², no es
+crecimiento. El área exterior de estudio es 3.200–4.800 m². Se reservan
+crecimientos separados de 1.400 m² en Magaz, 4.556,29 m² en PLATEA,
+2.444 m² en PLAZA y 2.651 m² en Valcorba. Son encajes conceptuales, no máximos
+ni capacidad productiva acreditada. Las configuraciones están en
+[configuraciones-magaz.json](data/emplazamiento/configuraciones-magaz.json).
 
 Hay cálculos y pruebas automatizadas de comparación, indicadores,
 calendarios, producción, almacenamiento y encaje preliminares. Sus resultados
 no acreditan por sí solos la viabilidad industrial o el cumplimiento integral.
-El diseño detallado de procesos, el modelo dinámico y la evaluación económica
-siguen abiertos conforme al [criterio de modelado y evaluación](docs/criterio-inicial-modelado-evaluacion.md).
+No hay elección cerrada: faltan comprobaciones completas de recursos y
+servicios, maniobras y emergencias, además de condiciones jurídicas y
+urbanísticas. El diseño detallado de procesos, el modelo dinámico y la
+evaluación económica siguen abiertos conforme al
+[criterio de modelado y evaluación](docs/criterio-inicial-modelado-evaluacion.md).
 
 ## Organización del repositorio
 

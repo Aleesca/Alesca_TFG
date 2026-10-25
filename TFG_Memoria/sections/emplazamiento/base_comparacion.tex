@@ -5,7 +5,7 @@ Todas las alternativas territoriales se evalúan bajo el mismo programa producti
 
 \paragraph{Alcance productivo y calendario}
 
-El volumen productivo de referencia asciende a 300000 piezas buenas por familia y año, a razón de una culata y un cigüeñal por motor equivalente. Ambas familias recorren secuencias completas de mecanizado, lavado técnico, operaciones de acabado y verificación dimensional junto con sus servicios auxiliares asociados. La \tabref{tab:escenarios-emplazamiento} recoge el escenario central junto con las dos variantes de volumen de 240000 y 360000 piezas anuales empleadas en el análisis de sensibilidad, las cuales acotan la respuesta del almacén sin representar pedidos en firme ni compromisos comerciales contratados.
+El volumen es una variable de escenario. La referencia V300000 asciende a 300000 piezas buenas por familia y año, a razón de una culata y un cigüeñal por motor equivalente. Ambas familias recorren secuencias completas de mecanizado, lavado técnico, operaciones de acabado y verificación dimensional junto con sus servicios auxiliares asociados. La \tabref{tab:escenarios-emplazamiento} recoge el escenario central junto con las dos variantes de volumen de 240000 y 360000 piezas anuales empleadas en el análisis de sensibilidad, las cuales acotan la respuesta del almacén sin representar pedidos en firme ni compromisos comerciales contratados.
 
 \begin{table}[htbp]
   \centering
@@ -16,9 +16,9 @@ El volumen productivo de referencia asciende a 300000 piezas buenas por familia 
     \hline
     Escenario & Culatas/año & Cigüeñales/año \\
     \hline
-    Volumen menor & 240000 & 240000 \\
-    BASE & 300000 & 300000 \\
-    Volumen mayor & 360000 & 360000 \\
+    V240000 & 240000 & 240000 \\
+    V300000 & 300000 & 300000 \\
+    V360000 & 360000 & 360000 \\
     \hline
   \end{tabular}
 \end{table}
@@ -56,7 +56,38 @@ El valor nulo del escenario con entregas suspendidas concierne exclusivamente al
 
 El diseño preliminar del almacén se apoya en un sistema selectivo de estanterías convencionales con acceso individual a cada contenedor y tres niveles de carga que incluyen el apoyo en solera, dispuestos en alineaciones dobles espalda con espalda con holguras operativas y pasillos transversales de conexión. El estudio paramétrico evalúa anchos libres de calle de trabajo de 3.8 y 4.2 m en correspondencia con las especificaciones de giro de carretillas contrapesadas eléctricas de cuatro ruedas, adoptándose 4.2 m como hipótesis común de calle, pendiente de contrastar con la carretilla y la carga~\cite{jungheinrichEfg2024,toyotaAnchoPasillo}. El cierre constructivo de esta instalación requerirá verificar en fases posteriores el modelo exacto de carretilla y su curva de capacidad residual para el peso bruto del bastidor y la cota del tercer nivel.
 
+Como contraste de esa calle, la Jungheinrich EFG 320 publica un radio de giro de 1985 mm y una distancia de carga de 364 mm. Para una unidad de 1200 mm en la dirección de las horquillas y 1000 mm transversalmente, la expresión de giro aplicable da 3749 mm, incluidos 200 mm de holgura, y deja 451 mm respecto al pasillo supuesto~\cite{jungheinrichEfg2024,toyotaAnchoPasillo}. Ese margen debe absorber los salientes y las protecciones que afecten al ancho útil. La capacidad nominal de 2000 kg corresponde a un centro de carga de 500 mm; una unidad centrada de 1200 mm situaría su centro a unos 600 mm. Por ello se exige comprobar la placa de capacidad de la configuración real a ese centro y altura, además del gálibo del mástil y de la estantería bajo las instalaciones de la nave.
+
 Bajo la configuración de tres niveles de estiba, pasillos de trabajo de 4.2 m y simultaneidad de la reserva de cierre estival con dos jornadas de reposición, la huella del bloque de almacenamiento asciende a 4811.06 m\textsuperscript{2}, materializada en un rectángulo envolvente de 58.6 por 82.1 m. Se utiliza como referencia común condicionada por los bastidores, niveles y operación supuestos, sin fijar un límite real e invariable de almacenamiento. Su implantación definitiva exigirá comprobar el cálculo estructural de las estanterías, la altura libre bajo cercha, la sectorización contra incendios y los recorridos de evacuación~\cite{rd486LugaresTrabajo1997}.
+
+La sensibilidad a dos niveles aumenta el almacén a 7039.50 m\textsuperscript{2}, con dimensiones de 97.5 por 72.2 m. Al volver a distribuir las funciones y sus pasillos, la caja conservadora alcanza 125.7 por 110.4 m y 13877.28 m\textsuperscript{2}. No se mantiene la nave de tres niveles ni se conserva automáticamente su ampliación. La carga residual de la carretilla, la altura y la estructura de la estantería siguen condicionadas.
+
+Para las preformas y los retornables vacíos, el autor admite una o dos jornadas y adopta dos niveles de referencia, con sensibilidad a uno. La unidad de estudio contiene doce preformas sobre una base de 1.20 por 1.00 m; el conjunto cargado debe respetar 1000 kg y 1.50 m de altura, como condiciones de suministro que todavía deben verificarse. Las dos jornadas representan 2554 piezas buenas equivalentes y 213 bastidores de preformas por familia, además de 201 vacíos por familia. No se atribuye a las preformas una masa medida ni se adopta un rendimiento material para convertir piezas buenas en entradas reales.
+
+Las cuatro corrientes suman 828 posiciones. Compartir estructura y pasillos, conservando posiciones exclusivas identificadas para cada corriente, requiere 2085.72 m\textsuperscript{2} a dos niveles, en una caja de 54.6 por 38.2 m. A un nivel la caja aumenta a 84.3 por 45 m y 3793.50 m\textsuperscript{2}. Estos bloques incluyen sus pasillos interiores, pero dejan fuera la descarga, inspección y expedición. Superan la antigua reserva conjunta de recepción de 650 a 950 m\textsuperscript{2}, por lo que deben incorporarse al programa y a las implantaciones sin sumar dos veces los stocks que aquella reserva pretendía alojar. El WIP y la cuarentena mantienen su atribución específica.
+
+\paragraph{Volumen, recursos y superficie}
+
+La \tabref{tab:volumen-recursos-superficie} separa el efecto del volumen manteniendo el mismo calendario, política de entregas, bastidores, niveles y pasillos para las cuatro candidaturas. El intervalo objetivo común $T$ se obtiene con la apertura municipal más exigente, de 5640 horas anuales. Para cada función se exploran uno, dos y tres recursos paralelos equivalentes; sin ciclos y pérdidas contrastados, estas cantidades son sensibilidades y no dotaciones suficientes de planta.
+
+\begin{table}[htbp]
+ \centering\small
+ \caption[Escenarios de volumen y superficie]{Intervalo objetivo común y áreas conceptuales con reservas productivas y auxiliares constantes. Fuente: Elaboración propia.}
+ \label{tab:volumen-recursos-superficie}
+ \begin{tabular}{lrrrr}
+  \toprule
+  Escenario & $T$, s & Almacén, m\textsuperscript{2} & Interior compacto & Interior holgado \\
+  \midrule
+  V240000 & 84.60 & 3942.00 & 6582.00 & 8810.06 \\
+  V300000 & 67.68 & 4811.06 & 7451.06 & 9679.12 \\
+  V360000 & 56.40 & 5713.50 & 8353.50 & 10581.56 \\
+  \bottomrule
+ \end{tabular}
+\end{table}
+
+Las áreas interiores suman el almacén recalculado y las reservas conceptuales de producción y auxiliares de 2640 a 4868.06 m\textsuperscript{2}. Estas reservas se mantienen como hipótesis para aislar la variación del almacén; falta derivar la superficie productiva de recursos definidos. Como contraste de capacidad, la hipótesis de una línea de lavado de cigüeñal con seis piezas cada 240 s exige fracciones efectivas mínimas de 0.473, 0.591 y 0.709 para V240000, V300000 y V360000. No se interpretan como OEE medido ni acreditan la capacidad de todas las operaciones.
+
+Los encajes dibujados corresponden a V300000. V360000 alcanza 10581.56 m\textsuperscript{2} netos bajo las mismas reservas; que esa suma resulte inferior a una nave dibujada no demuestra que quepa su almacén de mayores dimensiones ni que basten los recursos productivos. V240000 tampoco hereda la comprobación geométrica.
 
 \paragraph{Envolvente funcional de nave y exteriores}
 
@@ -74,30 +105,55 @@ Para conformar la envolvente completa de la edificación se agregan al módulo d
     Mecanizado y control de culata & 420 & 720 \\
     Mecanizado y control de cigüeñal & 650 & 1100 \\
     Recepción, expedición, preformas y retornables & 650 & 950 \\
-    Material en proceso, cuarentena y circulación troncal & 220 & 380 \\
+    Material en proceso, cuarentena y circulación troncal & 220 & 958.06 \\
     Metrología y atemperamiento & 110 & 180 \\
     Herramientas y mantenimiento & 150 & 260 \\
     Fluidos, filtración, virutas y servicios técnicos & 260 & 420 \\
     Vestuarios y oficinas técnicas & 180 & 280 \\
     \hline
-    Superficie cubierta adicional al almacén, $A$ & 2640 & 4290 \\
+    Superficie cubierta adicional al almacén, $A$ & 2640 & 4868.06 \\
     Almacén de referencia & 4811.06 & 4811.06 \\
-    \textbf{Nave completa de estudio} & \textbf{7451.06} & \textbf{9101.06} \\
+    \textbf{Nave completa de estudio} & \textbf{7451.06} & \textbf{9679.12} \\
     Exteriores de mercancías & 3200 & 4800 \\
-    \textbf{Suma de reservas de estudio} & \textbf{10651.06} & \textbf{13901.06} \\
+    \textbf{Suma de reservas de estudio} & \textbf{10651.06} & \textbf{14479.12} \\
     \hline
   \end{tabularx}
 \end{table}
 
-El término $A$ agrupa reservas conceptuales de 2640 a 4290 m\textsuperscript{2}, adicionales al almacén calculado por bastidores. Esas cifras no constituyen un mínimo industrial acreditado: todavía deben relacionarse con una dotación preliminar de recursos, sus huellas instaladas y espacios de servicio, las coberturas de preformas y retornables, los buffers, el equipo metrológico y la plantilla por turno. Las huellas de máquinas de referencia no demuestran por sí solas la superficie de una línea ni permiten deducir su número sin una hipótesis de capacidad.
+El término $A$ agrupa reservas conceptuales de 2640 a 4868.06 m\textsuperscript{2}, adicionales al almacén calculado por bastidores. Esas cifras no constituyen un mínimo industrial acreditado: todavía deben relacionarse con una dotación preliminar de recursos, sus huellas instaladas y espacios de servicio, las coberturas de preformas y retornables, los buffers, el equipo metrológico y la plantilla por turno. Las huellas de máquinas de referencia no demuestran por sí solas la superficie de una línea ni permiten deducir su número sin una hipótesis de capacidad.
 
 Se consideran tres escenarios de vehículo: articulado convencional de 16.50 m, EMS de 25.25 m y dúo-tráiler de hasta 32 m. Los 3200 a 4800 m\textsuperscript{2} exteriores son una reserva conceptual que deberá contrastarse mediante trazados preliminares de acceso, giro, atraque, espera y eventual desacople. Las dimensiones reglamentarias de los vehículos no justifican por sí solas esa superficie ni los 23 a 29 m de playa supuestos~\cite{rgvAnexoIx1999,dgtEuromodulares}. No se exige un proyecto constructivo para comparar, pero tampoco se presenta un círculo de giro o una silueta de semirremolque como comprobación del barrido del conjunto articulado.
 
-La suma cubierta de 7451.06 a 9101.06 m\textsuperscript{2} y la suma de reservas cubiertas y exteriores de 10651.06 a 13901.06 m\textsuperscript{2} describen esos escenarios. No fijan una horquilla admisible de parcela ni una superficie óptima. En cada candidatura se comprobarán la forma, la envolvente retranqueada, la ocupación, la edificabilidad y la ubicación simultánea de las funciones. Los viales compartidos se medirán una sola vez; un retranqueo ocupado por un uso exterior permitido no se sumará otra vez como reserva independiente. El aparcamiento, las instalaciones exteriores y las holguras se justificarán por su función. El suelo libre solo se considerará ampliación si se puede identificar una implantación futura aprovechable con acceso y condiciones urbanísticas compatibles.
+La suma cubierta de 7451.06 a 9679.12 m\textsuperscript{2} y la suma de reservas cubiertas y exteriores de 10651.06 a 14479.12 m\textsuperscript{2} describen esos escenarios. No fijan una horquilla admisible de parcela ni una superficie óptima. En cada candidatura se comprobarán la forma, la envolvente retranqueada, la ocupación, la edificabilidad y la ubicación simultánea de las funciones. Los viales compartidos se medirán una sola vez; un retranqueo ocupado por un uso exterior permitido no se sumará otra vez como reserva independiente. El aparcamiento, las instalaciones exteriores y las holguras se justificarán por su función. El suelo libre solo se considerará ampliación si se puede identificar una implantación futura aprovechable con acceso y condiciones urbanísticas compatibles.
 
-La diferencia de 1650 m\textsuperscript{2} entre los extremos cubiertos representa incertidumbre del programa inicial, no una reserva de crecimiento. Para no consumir una supuesta ampliación al concretar ese programa, las implantaciones se dibujan cubriendo primero el extremo holgado de 9101.06 m\textsuperscript{2}. Las huellas de 9200 o 9350 m\textsuperscript{2} responden a la geometría de cada propuesta y no convierten ese extremo en un techo industrial acreditado. También la referencia de almacén puede cambiar al revisar sus hipótesis.
+La diferencia de 2228.06 m\textsuperscript{2} entre los extremos cubiertos representa incertidumbre del programa inicial, no una reserva de crecimiento. Para no consumir una supuesta ampliación al concretar ese programa, las implantaciones se dibujan cubriendo primero el extremo holgado de 9679.12 m\textsuperscript{2}. Las naves revisadas de 10831.46 y 11920 m\textsuperscript{2} permiten distribuir las reservas por dimensiones y conexiones, sin convertirlas en dotaciones verificadas. También la referencia de almacén puede cambiar al revisar sus hipótesis.
 
 Una vez alojado el programa inicial holgado, se estudia el crecimiento como superficie adicional separada. Se comparan incrementos absolutos de 1000, 2000 y 4000 m\textsuperscript{2} con la superficie conjunta de las piezas ilustradas, bajo las mismas reglas en todas las candidaturas y sin imponer un porcentaje universal ni un objetivo obligatorio. Las piezas deben conectar con la nave, respetar envolvente, ocupación y techo supuestos y conservar los exteriores o identificar su reorganización. El ensayo superficial no comprueba una distribución funcional específica de cada incremento, una ampliación máxima ni un aumento de capacidad productiva.
+
+El desglose acotado exige 858.06 m\textsuperscript{2} de corredores y 100 m\textsuperscript{2} de WIP de estudio en la plantilla común. Sustituye la antigua reserva troncal de 380 m\textsuperscript{2}; el área de circulación se obtiene de sus rectángulos y no de comprimir el proceso para mantener una nave anterior. Las demás funciones siguen siendo reservas pendientes de dotación.
+
+La revisión de producción compara dos y tres recursos por función homogénea, con una línea de lavado por familia. En cigüeñal se distinguen referencias y extremos, fresado interno, taladrado de aceite, inducción, rectificado, equilibrado y corrección, lavado y liberación. La referencia JUCRANK permite rectificar apoyos principales y muñequillas en un amarre, por lo que esas superficies no justifican duplicar automáticamente los grupos de rectificado~\cite{junkerJucrank}. El desbarbado solo requiere un recurso independiente cuando no se integra en mecanizado o lavado.
+
+Los cuerpos de referencia se amplían con bandas de proyecto de 1.5 m a los lados y 2 m delante y detrás. Dentro de un banco homogéneo se ensaya compartir una banda lateral entre máquinas consecutivas, sin repetir el pasillo troncal. El uso común de esa banda sigue condicionado a mantenimiento y acceso; entre funciones distintas se conservan las bandas completas. La \tabref{tab:revision-modulos-produccion} resume la superficie así obtenida con las referencias de mecanizado, taladrado, inducción, rectificado y equilibrado~\cite{magSpechtFicha,haasSt30lDimensiones,mollartDrillsprint,komatsuCrankshaft,alfingFlex15,junkerJucrank,cembZbk200}.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption[Revisión de módulos de producción]{Suma de bancos con huella de referencia y diferencia aritmética respecto a las reservas de estudio, en m\textsuperscript{2}. La diferencia todavía debe alojar las funciones sin huella; no es espacio disponible comprobado. Fuente: Elaboración propia.}
+  \label{tab:revision-modulos-produccion}
+  \begin{tabular}{lrrrr}
+    \hline
+    & \multicolumn{2}{c}{Dos recursos} & \multicolumn{2}{c}{Tres recursos} \\
+    Familia & Bancos & Diferencia & Bancos & Diferencia \\
+    \hline
+    Culata, reserva 720 & 87.21 & 632.80 & 124.70 & 595.31 \\
+    Cigüeñal, reserva 1100 & 595.19 & 504.81 & 847.45 & 252.55 \\
+    \hline
+  \end{tabular}
+\end{table}
+
+El cuerpo del ZBK200-TA usado en esa suma es el aproximado de 2.90 por 1.80 m de la captura métrica del 11 de septiembre de 2024. La ficha en pulgadas permanece sin convertir. La diferencia respecto de la conversión anterior es de unas milésimas de metro cuadrado en el banco y no acredita la reserva de 1100 m\textsuperscript{2}. La ficha HTML de la ST-30L no está archivada: su husillo, su depósito y su aire publicados quedan fuera de la carga conectada y del agua de proceso. El intervalo MF de la FLEX 1.5 y los 75 kW de la opción de alta presión de la EcoCflex 3L tampoco son carga conectada~\cite{alfingFlex15}, \cite{ecoclean2024EcoCflex}.
+
+En culata solo se contabiliza el banco CNC de referencia; sus posicionados y operaciones deben descomponerse antes de balancear. La EcoCflex 3L publica una pieza máxima de 500 por 400 por 300 mm, mientras la envolvente axial de la culata alcanza 566.9 mm en su mayor dimensión~\cite{ecoclean2024EcoCflex}. Esa comparación no acredita su compatibilidad y su huella queda fuera de la suma, a la espera de confirmar orientación y útil o estudiar otra máquina. En cigüeñal se mantienen las seis piezas por lote y 240 s entre salidas de la hipótesis aceptada de lavado, pero faltan la huella global y los servicios de la PowerJet 960 T3 Triple~\cite{lpwMoreThanCleaning}. También quedan por ubicar el control, las transferencias y los periféricos no incluidos en las bandas. Por ello la revisión conserva las reservas de 720 y 1100 m\textsuperscript{2} como hipótesis pendientes, sin derivar de estas sumas una ampliación obligatoria ni su suficiencia. Electricidad, agua, efluentes y residuos requieren completar las configuraciones y sus balances físicos.
 
 \paragraph{Red geográfica de referencia}
 

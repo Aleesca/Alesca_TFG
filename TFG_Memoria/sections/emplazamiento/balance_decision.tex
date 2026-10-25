@@ -1,96 +1,101 @@
-% Datos: balance-criterios.json, sensibilidad-pesos-directos.json y encajes-finalistas.json.
-% Juicio académico explícito: data/emplazamiento/seleccion.json.
+% Datos: balance-criterios.json, sensibilidad-ahp.json y encajes-finalistas.json.
 \newcommand{\MatrizComparativaEmplazamiento}{%
   \subsubsection{Comparación multicriterio}
   \label{subsubsec:matriz-emplazamiento}
 
-  La \tabref{tab:notas-finalistas} reúne las notas de las cuatro candidaturas bajo los quince criterios y pesos comunes. Las magnitudes territoriales y las rúbricas se interpretan con los límites descritos en los apartados anteriores: las redes publicadas no acreditan su capacidad para la planta y las ayudas representan acceso potencial, sin concesión garantizada. Las condiciones A-01 a A-07 no resueltas acompañan esta comparación académica y la elección aún abierta; no se convierten en cumplimientos por asignar una nota.
+  La \tabref{tab:notas-finalistas} compara las cuatro candidaturas con los quince pesos derivados de los juicios ratificados por el autor. Las notas de Valcorba utilizan su propio punto catastral, rutas, serie ERA5, datos provinciales de Soria, convenio salarial, estadística tributaria de 2026 y afiliación y formación del municipio. Las ausencias que permanecen mantienen su intervalo. La infraestructura publicada no acredita potencia, caudal ni aceptación de vertidos, y las condiciones A-01 a A-07 conservan su estado inconcluso.
 
   \begin{table}[htbp]
     \centering\small
-    \caption[Notas de las cuatro candidaturas]{Notas sobre 100 e intervalos de posibilidades con los quince pesos originales. Fuente: Elaboración propia.}
+    \caption[Notas de las cuatro candidaturas]{Notas sobre 100 e intervalos de posibilidades con los pesos AHP ratificados. Fuente: Elaboración propia.}
     \label{tab:notas-finalistas}
     \begin{tabularx}{\linewidth}{Xrrrrr}
       \toprule
-      Criterio & Peso, \% & Magaz & PLATEA & PLAZA & Reigosa \\
+      Criterio & Peso, \% & Magaz & PLATEA & PLAZA & Valcorba \\
       \midrule
-      Demanda local & 9.709 & 25 & 0 & 0 & 0 \\
-      Precio del suelo & 7.767 & 100 & [0,100] & [0,100] & 50 \\
-      Acceso a distribuidores & 8.738 & [80,100] & 100 & 100 & 100 \\
-      Restricciones ambientales & 1.942 & [0,100] & [0,100] & [0,100] & [0,100] \\
-      Integración logística BASE & 8.738 & 75 & 18.75 & 37.5 & 37.5 \\
-      Carga impositiva & 9.709 & 75 & 75 & 75 & 75 \\
-      Competencia & 6.796 & 100 & [25,100] & 100 & 100 \\
-      Meteorología & 1.942 & 25 & 25 & 25 & 75 \\
-      Coste de acceso de agua & 5.825 & 100 & 100 & 75 & [75,100] \\
-      Gestión de residuos & 4.854 & 100 & [25,100] & 100 & 100 \\
-      Coste de mano de obra & 6.796 & 75 & 75 & 75 & 50 \\
-      Mano de obra cualificada & 7.767 & 100 & 100 & 100 & 100 \\
-      Acceso a subvenciones & 7.767 & 100 & 100 & 75 & 100 \\
-      Seguridad & 5.825 & [0,100] & [25,100] & [25,100] & [0,100] \\
-      Acceso a instalaciones & 5.825 & 100 & [75,100] & 100 & 100 \\
+      Demanda local & 1.294 & 25 & 0 & 0 & [0,100] \\
+      Precio del suelo & 7.899 & 100 & 100 & 50 & [0,100] \\
+      Acceso a distribuidores & 11.140 & [80,100] & 100 & 100 & [0,100] \\
+      Restricciones ambientales & 2.443 & [0,100] & [0,100] & [0,100] & [0,100] \\
+      Integración logística BASE & 11.140 & 75 & 18.75 & 37.5 & 43.75 \\
+      Carga impositiva & 7.899 & 75 & 75 & 75 & 50 \\
+      Competencia & 4.369 & 100 & [25,100] & 100 & [0,100] \\
+      Humedad media & 1.294 & 32.94 & 34.67 & 38.84 & 33.41 \\
+      Coste de acceso de agua & 5.921 & 100 & 100 & 75 & [0,100] \\
+      Gestión de residuos & 3.516 & 100 & [25,100] & 100 & [0,100] \\
+      Coste de mano de obra & 7.899 & 75 & 75 & 75 & 75 \\
+      Mano de obra cualificada & 14.961 & 100 & 100 & 100 & 100 \\
+      Facilidad gubernamental & 4.199 & 100 & [75,100] & [75,100] & 100 \\
+      Seguridad provincial & 4.886 & 71.64 & 69.31 & 68.83 & 63.21 \\
+      Acceso a instalaciones & 11.140 & 100 & [75,100] & 100 & [75,100] \\
       \bottomrule
     \end{tabularx}
   \end{table}
   \FloatBarrier
 
-  Los precios de PLATEA LI-1.7 y PLAZA ALI-30 permanecen en [0,100] porque las medias de polígono no son ofertas individuales de esos lotes. Las restricciones ambientales y las medidas de seguridad desconocidas conservan igualmente sus intervalos. No se imputa una nota media ni se redistribuyen sus pesos entre los criterios conocidos. La logística BASE utiliza el reparto de referencia 0.25, 0.25 y 0.50 para los dos orígenes y el destino, respectivamente; sus variantes se analizan por separado.
+  En Valcorba, la logística BASE alcanza 43.75 puntos con los arcos propios desde Ourense y Aretxabaleta y hacia Valladolid. La humedad media es del 66.590\,\%; la seguridad utiliza 166 hechos provinciales y 90234 habitantes, con 63.21 puntos según la rúbrica~\cite{openMeteoEra5,interiorCriminalidad2025,padronProvincial2025}. El salario de Oficial Primera del metal de Soria es de 21555.71 EUR brutos anuales en 2026, correspondiente a 75 puntos del benchmark; no representa el coste empresarial ni asigna por sí solo categoría laboral a los puestos CNC~\cite{metalSoria2026}.
 
-  Las notas territoriales se conservan con su alcance de referencia; no acreditan acceso ni capacidad de acometida en las parcelas añadidas de Magaz. El precio conjunto de las cinco parcelas mantiene 100 puntos según la rúbrica. La suma ponderada produce los intervalos de la \tabref{tab:balance-finalistas}. En BASE, la cota inferior de Magaz supera la superior de A Reigosa, pero su intervalo se solapa con los de PLATEA y PLAZA. Por tanto, las notas no generan una clasificación completa ni identifican un ganador inequívoco frente a toda información aún desconocida. La decisión requiere interpretar también el encaje, el desembolso y las condiciones de cada candidatura.
+  El Senado de 14-04-2025 acredita electricidad, agua y canalizaciones de telecomunicaciones del parque recibido el 10-09-2021~\cite{valcorbaServicios2025}. Esa evidencia mantiene el acceso a instalaciones en $[75,100]$. Los 20 W/m\textsuperscript{2} del plan son dotación de diseño, no potencia contratada. El saneamiento de parcela y la acometida de B12 siguen sin publicación, y no se declara suficiencia.
+
+  El benchmark ordinario del municipio 42-173 aplica el IBI urbano del 0.62100\,\% a una base convencional de 1000000 EUR y el IAE municipal no exento, con coeficiente de situación entre 1.05 y 1.30~\cite{sgfalSoria2026}. La suma, de 7564.50 a 7965.00 EUR/año, cae entera en el tramo de más de 7500 hasta 10000 EUR/año y recibe 50 puntos. La exención de inicio dejaría 6210 EUR/año y el ancla 75, y no se atribuye al caso. La calle no está clasificada; el mínimo y el máximo oficiales ya comparten el tramo ordinario.
+
+  En septiembre de 2026, Soria 42173 registra $[2259,2340]$ afiliados de manufactura y $[2514,2613]$ de industria total~\cite{segSocialMuncnae2026}. Ambos intervalos superan 1000 afiliados y la base laboral aporta 50 puntos. El CIFP Pico Frentes oferta en 2026--2027 Mecatrónica Industrial y Automatización y Robótica Industrial~\cite{jcylFpMecatronicaIndustrial2026}, \cite{jcylFpAutomatizacionRobotica2026}. La ruta máxima de ida y vuelta es de 9.62 minutos, dentro de los 60. Son dos familias distintas de la rúbrica, 25 puntos cada una, y la suma es 100. La afiliación y la oferta no acreditan personas contratables.
+
+  Los 48 destinos de la matriz de ida superan 90 minutos y el más cercano está a 105.50 minutos. Esa matriz no es un censo de plantas de motor, así que la demanda local permanece en $[0,100]$. El importe de 1552000 EUR es la base del derecho de superficie de 2024, así que el precio del suelo permanece en $[0,100]$: no hay oferta actual, media de polígono ni muestra provincial desde 2023. Acceso a distribuidores, competencia y restricciones medioambientales permanecen en $[0,100]$ porque no hay oferta o afección cerrada. La franja de 25 m de la N-122/N-234 es afección de carreteras y no cuenta como restricción ambiental. El coste de acceso de agua permanece en $[0,100]$: la tarifa industrial de 2023 no se aplica, porque el Pleno de 19-06-2026 inició una ordenanza nueva y el anuncio del BOP 74 no trae el cuadro de precios. La gestión de residuos permanece en $[0,100]$: no hay gestor con código LER y ruta de ida y vuelta dentro de 90 minutos.
+
+  Los precios provinciales de 19.53 y 91.79 EUR/m\textsuperscript{2} para PLATEA y PLAZA conservan su carácter orientativo, sin convertirse en ofertas de esos lotes. Las ausencias que Valcorba conserva en los criterios anteriores mantienen abierto su intervalo global.
 
   \begin{table}[htbp]
     \centering\small
-    \caption[Balance ponderado de las cuatro candidaturas]{Intervalos globales BASE sobre 100, sin imputar puntos medios y con extremos redondeados a dos decimales. Fuente: Elaboración propia.}
+    \caption[Balance ponderado de las cuatro candidaturas]{Intervalos globales BASE sobre 100, sin imputar puntos medios. Fuente: Elaboración propia.}
     \label{tab:balance-finalistas}
     \begin{tabularx}{\linewidth}{Xr}
       \toprule
       Candidatura & Intervalo global \\
       \midrule
-      Magaz, M2-08 a M2-12 & [75.44,84.95] \\
-      PLATEA LI-1.7 & [53.34,77.61] \\
-      PLAZA ALI-30 & [61.77,75.85] \\
-      A Reigosa P-08 & [65.41,74.64] \\
+      Magaz, M2-08 a M2-12 & [85.37,90.04] \\
+      PLATEA LI-1.7 & [71.17,83.36] \\
+      PLAZA ALI-30 & [76.56,80.05] \\
+      Valcorba 2.6.B12 & [45.78,85.15] \\
       \bottomrule
     \end{tabularx}
   \end{table}
   \FloatBarrier
+
+  La cota inferior de Magaz supera las superiores de PLATEA, PLAZA y Valcorba en el reparto BASE de referencia. Los intervalos son posibilidades analíticas; su anchura no se interpreta como probabilidad ni se sustituye por una nota media. Esa separación describe el balance ponderado y deja la elección abierta.
 }
 
 \newcommand{\DecisionEmplazamiento}{%
-  \subsubsection{Balance y elección reabierta}
+  \subsubsection{Balance y elección pendiente}
   \label{subsubsec:decision-emplazamiento}
 
-  La elección del emplazamiento permanece abierta, sin ubicación definitiva para el TFG. Se comparan Magaz, PLATEA LI-1.7, PLAZA ALI-30 y A Reigosa P-08. Magaz reúne las cinco parcelas M2-08 a M2-12, mientras que las otras tres candidaturas son parcelas individuales. Las cuatro se estudian bajo el mismo programa, sin convertir una mayor extensión en ventaja automática ni presuponer una compra o agrupación autorizada. PLATEA LI-1.7 se incorpora como candidatura conceptual condicionada a acreditar el objeto de venta y su adquisición individual respecto de la unidad catastral mayor, conforme al apartado~\ref{par:platea-condicionada}. La reconstrucción propia permite estudiar el concepto, sin acreditar autonomía jurídica, disponibilidad ni precio.
+  La elección académica permanece abierta. La retirada autoral de A Reigosa y la incorporación de Valcorba actualizan el conjunto de comparación, mientras que la ratificación de los 33 juicios y las rúbricas cierra la revisión de preferencias. Ninguno de esos acuerdos acredita una configuración productiva completa ni permite trasladar las condiciones jurídicas o de suministro a comprobaciones posteriores sin exponer su efecto.
 
-  La comparación espacial cubre primero el escenario holgado de 9101.06 m\textsuperscript{2} del programa inicial, todavía condicionado por sus hipótesis. Magaz reserva una nave de 9350 m\textsuperscript{2}; las demás propuestas utilizan 9200 o 9350 m\textsuperscript{2} según su geometría. Los 1650 m\textsuperscript{2} entre los extremos del programa corresponden a incertidumbre inicial, no a crecimiento. Solo después se ensayan superficies adicionales de 1000, 2000 y 4000 m\textsuperscript{2}, sin adoptar un porcentaje universal ni una ampliación obligatoria. El área libre de una parcela no sustituye la comprobación de piezas conectadas, accesos, patios y límites urbanísticos supuestos.
+  El programa distribuido consume más espacio que los esquemas anteriores. Magaz utiliza 11920 m\textsuperscript{2} y conserva 1400 m\textsuperscript{2} de ampliación ilustrada; PLATEA, PLAZA y Valcorba utilizan 10831.46 m\textsuperscript{2} y conservan 4556.29, 2444 y 2651 m\textsuperscript{2}, respectivamente. La circulación y el resto del programa inicial se descuentan antes de comparar estas piezas. La variante a dos niveles exige revisar otra vez nave, exteriores y crecimiento; V360000 no hereda la distribución del almacén de V300000.
 
-  En Magaz, las tres piezas adicionales suman 3930 m\textsuperscript{2} de crecimiento ilustrado y la superficie cubierta futura alcanzaría 13280 m\textsuperscript{2}. Estas piezas mantienen el patio rectangular junto a la nave, fuera de la punta estrecha. La implantación inicial conserva 248.94 m\textsuperscript{2} sobre el extremo holgado por su geometría; esa diferencia no vuelve a contarse como crecimiento. La superficie adicional supera los ensayos de 1000 y 2000 m\textsuperscript{2}, pero no alcanza el de 4000 m\textsuperscript{2}. Esta lectura expresa superficie en los polígonos comprobados, sin demostrar una extensión funcional de cada tamaño ni un máximo de ampliación.
-
-  La logística BASE mantiene 75 puntos de referencia para Magaz, frente a 18.75 de PLATEA y 37.5 de PLAZA y A Reigosa. La proximidad al destino de Valladolid y las capacidades industriales del entorno son argumentos territoriales favorables; no acreditan el acceso de los conjuntos articulados a la parcela ni contratos comerciales. El cambio de perímetro requiere revisar la atribución de rutas y parámetros de parcela antes de interpretar esas notas como prestaciones de la nueva implantación.
-
-  La \tabref{tab:adquisicion-candidaturas} compara el desembolso de las cuatro candidaturas. La oferta de las cinco parcelas de Magaz suma 486227.44 EUR sin IVA sobre 27663.39 m\textsuperscript{2} comerciales y 27662 m\textsuperscript{2} catastrales~\cite{magaz2026precios}. El precio medio se calcula dividiendo la suma de importes directos por la cabida comercial conjunta; la tarifa publicada redondeada de 17.33 EUR/m\textsuperscript{2} no se utiliza para reconstruir los importes de los lotes.
+  La \tabref{tab:adquisicion-candidaturas} mantiene una base económica de compra sin IVA, obras ni bonificaciones condicionadas. La oferta conjunta de Magaz suma los importes publicados, sin reconstruirlos con tarifas unitarias redondeadas~\cite{magaz2026precios}. Las referencias provinciales de PLATEA y PLAZA son estimaciones y sus costes de formalización o eventual división siguen desconocidos.
 
   \begin{table}[htbp]
     \centering\small
-    \caption[Desembolso de adquisición de las candidaturas]{Ofertas base sin IVA, obras ni bonificaciones condicionadas. El precio medio de Magaz se deriva del importe y la superficie comercial conjuntos, redondeado a dos decimales. Fuente: Elaboración propia.}
+    \caption[Desembolso de adquisición de las candidaturas]{Ofertas y referencias orientativas sin IVA ni obras. El asterisco identifica estimaciones provinciales, no ofertas de lote. ND significa no determinado. Fuente: Elaboración propia.}
     \label{tab:adquisicion-candidaturas}
     \begin{tabularx}{\linewidth}{Xrr}
       \toprule
-      Candidatura & EUR/m\textsuperscript{2} & Importe base, EUR \\
+      Candidatura & EUR/m\textsuperscript{2} & Importe, EUR \\
       \midrule
-      Magaz, M2-08 a M2-12 & 17.58 (media) & 486227.44 \\
-      PLATEA, LI-1.7 & Pendiente & Pendiente \\
-      PLAZA, ALI-30 & Pendiente & Pendiente \\
-      A Reigosa, P-08 & 95.00 & 2045276.88 \\
+      Magaz, M2-08 a M2-12 & 17.58 & 486227.44 \\
+      PLATEA LI-1.7 & 19.53* & 687386.76* \\
+      PLAZA ALI-30 & 91.79* & 3099944.83* \\
+      Valcorba 2.6.B12 & ND & ND \\
       \bottomrule
     \end{tabularx}
   \end{table}
   \FloatBarrier
 
-  El precio y la disponibilidad de LI-1.7 siguen desconocidos; ni su ficha ni la referencia media de PLATEA permiten calcular un desembolso individual. También quedan sin cuantificar los costes de formalización de la eventual división o regularización y qué parte asumiría cada interviniente. No se imputan como cero ni se supone que el precio de suelo los incluya: falta una oferta que precise el objeto de transmisión y esas condiciones. Su pieza adicional de 4500 m\textsuperscript{2} ilustra más superficie que los umbrales ensayados, pero no compensa la condición pendiente de adquisición ni acredita crecimiento funcional. La oferta de A Reigosa~\cite{xesturReigosaDisponibles} permite contrastar un desembolso conocido y una parcela individual, con mejor nota meteorológica. PLAZA combina configuración individual y entorno industrial favorable; la falta de un precio aplicable a ALI-30 impide afirmar que Magaz resulte más barato que ese lote. El desembolso y la reserva de crecimiento del conjunto de Magaz deberán valorarse junto a las alternativas individuales antes de elegir el emplazamiento.
+  La base histórica de 1552000 EUR de Valcorba es la base de 2024 del derecho de superficie a 30 años, con opción de compra de 8 años. No es una oferta vigente de compra plena ni se convierte el canon en valor de suelo. La línea de carreteras de 25 m no está comprobada sobre B12. El uso industrial productivo grado 2, el techo de pliego de 17456.81 m\textsuperscript{2}, los retranqueos de categoría II de 10, 5 y 5 m, la ocupación del 45\,\% y la edificabilidad de 0.45 siguen en lectura inconclusa, sin incompatibilidad excluyente~\cite{valcorbaPliego2024}, \cite{valcorbaPlan2005}. PLATEA conserva su condición propia sobre autonomía y adquisición individual; PLAZA requiere justificar el uso industrial principal bajo la vinculación y accesoriedad al logístico; Magaz requiere acreditar el régimen conjunto de los cinco lotes.
 
-  La sensibilidad comprende 60 variaciones individuales de pesos, de $\pm10\,\%$ y $\pm20\,\%$, y seis casos logísticos al combinar Valladolid o Steyr con pesos del destino de 0.25, 0.50 y 0.75. Al considerar las cuatro candidaturas, ninguna de las 60 variaciones de pesos ni de los seis casos logísticos sitúa la cota inferior de una candidatura por encima de las cotas superiores de todas las demás. El intervalo de PLATEA amplía el solapamiento por los datos todavía desconocidos; no se interpreta como ventaja ni desventaja cierta. En BASE, Magaz se solapa con PLATEA y PLAZA. Con destino Steyr y reparto de referencia, Magaz y A Reigosa igualan su nota logística en 25 puntos; la ventaja de expedición de BASE no se extrapola a cualquier mercado. La sensibilidad no cierra la elección por algoritmo.
+  De las 60 perturbaciones de un peso, 53 separan a Magaz por cotas disjuntas y 7 se solapan: las subidas del 10\,\% y del 20\,\% de Acceso a distribuidores y de Restricciones medioambientales, las bajadas del 10\,\% y del 20\,\% de Integración logística y la bajada del 20\,\% de Carga impositiva. De los 66 cambios de un paso en los juicios, 53 separan y 13 se solapan. De las seis variantes logísticas, separan el reparto BASE con peso de destino 0.50 y el de 0.75; las otras cuatro se solapan. Esta lectura conserva las preferencias aceptadas y no convierte la separación del balance ni la mayor reserva de una parcela en elección.
 
-  El balance debe completarse contrastando el conjunto de cinco parcelas de Magaz y las tres parcelas individuales con las reservas iniciales y de crecimiento separadas. En PLATEA debe aclararse además el lote que realmente podría transmitirse y el título o procedimiento aplicable; no se sustituye por la compra supuesta de toda la unidad catastral. Permanecen pendientes la definición funcional, el régimen conjunto de las parcelas, la aplicabilidad del planeamiento, las capacidades de suministro y gestión de efluentes, los barridos e itinerarios y los recorridos de emergencia. Ni las notas favorables ni la contención de un polígono acreditan admisibilidad integral. La decisión definitiva se formulará tras interpretar esos resultados y límites bajo el mismo programa.
+  Para cerrar el emplazamiento faltan una configuración preliminar completa de recursos y sus huellas instaladas. Las necesidades de electricidad, agua, efluentes y residuos siguen sin determinar: no se sustituyen por cero ni por la presencia de la red del parque, que no acredita la capacidad de la parcela. Las cajas funcionales y los módulos parciales de tres procesos de cigüeñal detectan consumos de espacio y no completan la dotación. Las trazas hipotéticas de maniobra tampoco cierran el acceso: la cola del conjunto convencional no alcanza el muelle y el barrido sale de la parcela al no estar modelado el viario público. Siguen sin comprobarse la espera, el desacople, la operación simultánea y las emergencias. El régimen conjunto de Magaz, el objeto de adquisición de LI-1.7, la accesoriedad industrial de ALI-30 y la compra plena de Valcorba permanecen inconclusos, sin incompatibilidad probada y sin compensación mediante el AHP. Hasta disponer de esa base, no se registra una ubicación elegida para el TFG.
   \FloatBarrier
 }
