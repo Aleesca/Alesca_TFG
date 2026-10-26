@@ -16,7 +16,7 @@ El agente principal resuelve el trabajo habitual y formula las preguntas al usua
 
 En el caso de que haya que analizar la geometría de la culata y el cigüeñal, activa el MCP de Fusion para realizar esa tarea.
 
-Activar la skill `redactar-latex-academico` al redactar o editar archivos `.tex` dentro de `TFG_Memoria/`.
+No desarrolles la memoria como parte de otra tarea. No crees ni edites `.tex` de `TFG_Memoria/` salvo que el usuario lo pida en esa petición, o que el `.md` que se está ejecutando lo encargue de forma expresa. Una decisión, un cálculo o un dato nuevo no autorizan por sí solos a redactar el capítulo. Si toca editar esos `.tex`, activa antes la skill `redactar-latex-academico`.
 
 ## Consultas y trazas grandes
 
