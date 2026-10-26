@@ -39,3 +39,8 @@ es de 14,20 kg, calculada con ese volumen y la densidad de referencia de
 2.660 kg/m³ aceptada por el usuario. La ficha de densidad no acredita la
 identidad exacta del grado BMW en condición T5. Las masas de los brutos
 siguen pendientes.
+
+La [definición técnica de piezas](../../docs/definicion-tecnica-piezas.md)
+amplía la identificación de superficies mediante el MCP de Fusion y propone
+referencias y requisitos por función. Sus cotas nominales no añaden
+tolerancias de aceptación ni acreditan la conformidad UNE de un lote.

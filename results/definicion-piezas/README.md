@@ -1,0 +1,46 @@
+# Características de los cuerpos finales
+
+Las fichas están en [definicion-tecnica-piezas.md](../../docs/definicion-tecnica-piezas.md). Estos archivos conservan su evidencia, no sustituyen un plano de fabricación liberado.
+
+- `culata-fusion.json`: cuerpo «Cuerpo1» del componente «Culata», documento «Culata v2», revisión 2.
+- `ciguenal-fusion.json`: cuerpo «Cuerpo1», documento «Ciguenal v1», revisión 1.
+- `caracteristicas.json`: magnitudes derivadas, caras seleccionadas y huellas.
+- `interfaces-fusion.json`: adyacencia de paredes y bocas de los cuatro conjuntos de conductos del cigüeñal; comparación entre ejes de culata y ocho vástagos del ensamblaje, incluidos los cilindros colineales. Amplía la caracterización original sin sustituir sus mediciones.
+- `fabricabilidad-fusion.json`: nueva comprobación de todas las caras, límites muestreados de los cilindros de válvula y cribado de conductos: cuatro cilindros directos A rechazados y cuatro propuestas B de tres tramos sobre prolongaciones de ejes. Conserva revisión interna de cuerpo y última revisión de nube.
+- `preformas.json`: referencias condicionadas PF-CUL-01 y PF-CIG-01 por zonas y alternativas P-CIG-5-A/B con sus estados. No contiene sólidos de preforma ni sobremateriales numéricos adoptados. La interpretación está en [preformas-fabricabilidad.md](../../docs/preformas-fabricabilidad.md).
+
+Las mediciones proceden del MCP de Fusion 2706.1.14. `F000` identifica la primera cara del recorrido, con índice cero; estos identificadores solo son válidos para la revisión medida. Cada cara conserva un token y su geometría analítica. El recuento de caras cilíndricas no es un recuento de taladros. Las coordenadas pertenecen a la definición del componente, no al ensamblaje.
+
+Para repetir la lectura, abrir los dos documentos identificados y enviar el contenido de [fusion_definicion_piezas.py](../../scripts/fusion_definicion_piezas.py) al MCP de Fusion como `script`, con `readOnly=true`. No modifica el CAD. Las revisiones nuevas requieren revisar las asociaciones funcionales de las caras antes de derivar.
+
+La derivación local se ejecuta desde la raíz:
+
+```powershell
+& scripts/uv.ps1 run --locked python scripts/derivar_definicion_piezas.py
+& scripts/uv.ps1 run --locked python scripts/consultar_json.py vigencia results/definicion-piezas/caracteristicas.json
+```
+
+Las densidades son referencias preliminares ya aceptadas en el caso, leídas de los registros de masa históricos. Se utilizan los volúmenes recién medidos sin cambiar aquellos resultados. La comprobación de huellas no certifica un lote ni la validez topológica o funcional del CAD.
+
+Las vistas se obtienen con [fusion_vistas_piezas.py](../../scripts/fusion_vistas_piezas.py), también en el MCP. Aísla visualmente el cuerpo, toma vistas ortográficas y restaura cámara y visibilidad; no guarda documentos. Fusion puede marcar el documento como modificado por los cambios de visibilidad, aunque se restauren. Las capturas no incluyen válvulas, tapa, levas ni colectores.
+
+Las fuentes de la revisión de preformas están en [preformas-fabricabilidad](../../data/emplazamiento/fuentes/preformas-fabricabilidad/). Las observaciones de CoroPlus de las fichas siguen en [definicion-piezas](../../data/emplazamiento/fuentes/definicion-piezas/). No se han localizado geometrías de preforma. Los requisitos propuestos y los pendientes de las fichas no son valores aprobados de fabricación.
+
+Para repetir la comprobación de interfaces, enviar [fusion_interfaces_piezas.py](../../scripts/fusion_interfaces_piezas.py) al MCP con `readOnly=true` y ambos documentos abiertos. Comprueba revisión y correspondencia numérica de caras antes de reutilizar los índices, sin editar o guardar CAD. Los umbrales y sondeos son computacionales; no certifican holguras, caudal o capacidad de fabricación. Su vigencia se consulta con:
+
+```powershell
+& scripts/uv.ps1 run --locked python scripts/consultar_json.py vigencia results/definicion-piezas/interfaces-fusion.json
+```
+
+Para repetir la revisión de preformas, enviar [fusion_preformas_fabricabilidad.py](../../scripts/fusion_preformas_fabricabilidad.py) al MCP con `readOnly=true` y ambos documentos abiertos. La derivación local no crea sólidos ni asigna sobremateriales:
+
+```powershell
+& scripts/uv.ps1 run --locked python scripts/derivar_preformas_fabricabilidad.py
+& scripts/uv.ps1 run --locked python scripts/consultar_json.py vigencia results/definicion-piezas/preformas.json
+```
+
+Los diagramas anotados se generan con [representar_caracteristicas_piezas.py](../../scripts/representar_caracteristicas_piezas.py), mediante uv con --locked. Los SVG conservan las capturas sin alterarlas y añaden rótulos vectoriales; los PNG son su rasterización con sharp del runtime de Codex. Los datos y scripts de origen se contrastan con:
+
+```powershell
+& scripts/uv.ps1 run --locked python scripts/consultar_json.py vigencia results/definicion-piezas/vistas/procedencia.json
+```
