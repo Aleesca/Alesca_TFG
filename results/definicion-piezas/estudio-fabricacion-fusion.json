@@ -1,0 +1,3373 @@
+{
+  "fecha_utc": "2026-10-26T23:27:04.947543+00:00",
+  "nivel": "Diseño nominal de estudio TFG, no plano de moldeo o forja ni liberación industrial",
+  "culata": {
+    "entrega_menos_preforma_vacia": true,
+    "volumen_preforma_cm3": 5882.169180226986,
+    "volumen_entrega_cm3": 5336.029212892008,
+    "volumen_retirado_cm3": 546.1378134981494,
+    "precision_propiedades": "VeryHigh; margen de API 0,01%, no incertidumbre de pieza física",
+    "centro_masa_preforma_mm": [
+      -329.6243380639622,
+      0.8208583815716775,
+      35.594497579377645
+    ],
+    "centro_masa_entrega_mm": [
+      -330.679856408832,
+      0.7840285606951498,
+      36.277452342185285
+    ],
+    "balance_volumen_cm3": 0.0021538368284836906,
+    "caras": 791,
+    "solido": true,
+    "lumps": 1,
+    "envolvente_mm": [
+      [
+        -611.418878305483,
+        -125.0,
+        -3.0000000000000004
+      ],
+      [
+        -44.5188783054833,
+        145.0,
+        83.55914617237852
+      ]
+    ],
+    "archivos": [
+      "data/cad/estudio/preforma-culata-estudio.f3d",
+      "data/cad/estudio/preforma-culata-estudio.step"
+    ],
+    "reimportacion_step_diferencia_bidireccional_vacia": true,
+    "documento": "Estudio PF-CUL-02"
+  },
+  "ciguenal": {
+    "entrega_menos_preforma_vacia": true,
+    "volumen_preforma_cm3": 3886.230722317953,
+    "volumen_entrega_cm3": 3552.0310938735333,
+    "volumen_retirado_cm3": 334.1999916686051,
+    "precision_propiedades": "VeryHigh; margen de API 0,01%, no incertidumbre de pieza física",
+    "centro_masa_preforma_mm": [
+      -371.5934973649291,
+      -2.3205692143066287e-06,
+      -0.0020305511422614654
+    ],
+    "centro_masa_entrega_mm": [
+      -369.08817404212954,
+      -0.012328786149062677,
+      -0.0034673475356880442
+    ],
+    "balance_volumen_cm3": -0.0003632241852074003,
+    "caras": 133,
+    "solido": true,
+    "lumps": 1,
+    "envolvente_mm": [
+      [
+        -659.7,
+        -78.00000000000001,
+        -80.0
+      ],
+      [
+        72.99999999999997,
+        78.00000000000001,
+        80.0
+      ]
+    ],
+    "archivos": [
+      "data/cad/estudio/preforma-ciguenal-estudio.f3d",
+      "data/cad/estudio/preforma-ciguenal-estudio.step"
+    ],
+    "reimportacion_step_diferencia_bidireccional_vacia": true,
+    "documento": "Estudio PF-CIG-02",
+    "balance_contra_entrega_v3": {
+      "entrega_menos_preforma_vacia": true,
+      "volumen_preforma_cm3": 3886.230722317953,
+      "volumen_entrega_cm3": 3552.281268788304,
+      "volumen_retirado_cm3": 333.94765290739906,
+      "centro_masa_preforma_mm": [
+        -371.5934973649291,
+        -2.3205692143066287e-06,
+        -0.0020305511422614654
+      ],
+      "centro_masa_entrega_mm": [
+        -369.08383454046236,
+        -0.011629758862707403,
+        -0.004115921346624405
+      ],
+      "balance_volumen_cm3": 0.0018006222503572644
+    },
+    "pieza_comparada": "P-CIG-5-C",
+    "entrega_estudio": "P-CIG-5-C, revision 1 de estudio"
+  },
+  "amarres_culata": [
+    {
+      "montaje": "CUL inferior",
+      "contactos": [
+        {
+          "punto_mm": [
+            -550,
+            -80,
+            83.55914617237852
+          ],
+          "normal_exterior": [
+            0,
+            0,
+            1
+          ],
+          "diametro_contacto_mm": 12,
+          "area_contacto_mm2": 113.09733552923255,
+          "apoyo_exterior_sin_interferencia": true
+        },
+        {
+          "punto_mm": [
+            -80,
+            -80,
+            83.55914617237852
+          ],
+          "normal_exterior": [
+            0,
+            0,
+            1
+          ],
+          "diametro_contacto_mm": 12,
+          "area_contacto_mm2": 113.09733552923255,
+          "apoyo_exterior_sin_interferencia": true
+        },
+        {
+          "punto_mm": [
+            -350,
+            80,
+            83.55914617237852
+          ],
+          "normal_exterior": [
+            0,
+            0,
+            1
+          ],
+          "diametro_contacto_mm": 12,
+          "area_contacto_mm2": 113.09733552923255,
+          "apoyo_exterior_sin_interferencia": true
+        },
+        {
+          "punto_mm": [
+            -550,
+            -92,
+            30
+          ],
+          "normal_exterior": [
+            0,
+            -1,
+            0
+          ],
+          "diametro_contacto_mm": 12,
+          "area_contacto_mm2": 113.09733552923255,
+          "apoyo_exterior_sin_interferencia": true
+        },
+        {
+          "punto_mm": [
+            -320,
+            -92,
+            30
+          ],
+          "normal_exterior": [
+            0,
+            -1,
+            0
+          ],
+          "diametro_contacto_mm": 12,
+          "area_contacto_mm2": 113.09733552923255,
+          "apoyo_exterior_sin_interferencia": true
+        },
+        {
+          "punto_mm": [
+            -591.418878305483,
+            0,
+            25
+          ],
+          "normal_exterior": [
+            -1,
+            0,
+            0
+          ],
+          "diametro_contacto_mm": 12,
+          "area_contacto_mm2": 113.09733552923255,
+          "apoyo_exterior_sin_interferencia": true
+        }
+      ],
+      "contrapuntos_apriete": [
+        {
+          "punto_mm": [
+            -550,
+            92,
+            30
+          ],
+          "normal_exterior": [
+            0,
+            1,
+            0
+          ],
+          "diametro_contacto_mm": 12,
+          "area_contacto_mm2": 113.09733552923255,
+          "apoyo_exterior_sin_interferencia": true,
+          "tipo": "lateral"
+        },
+        {
+          "punto_mm": [
+            -320,
+            92,
+            30
+          ],
+          "normal_exterior": [
+            0,
+            1,
+            0
+          ],
+          "diametro_contacto_mm": 12,
+          "area_contacto_mm2": 113.09733552923255,
+          "apoyo_exterior_sin_interferencia": true,
+          "tipo": "lateral"
+        },
+        {
+          "punto_mm": [
+            -59.5188783054833,
+            0,
+            25
+          ],
+          "normal_exterior": [
+            1,
+            0,
+            0
+          ],
+          "diametro_contacto_mm": 12,
+          "area_contacto_mm2": 113.09733552923255,
+          "apoyo_exterior_sin_interferencia": true,
+          "tipo": "axial"
+        },
+        {
+          "punto_mm": [
+            -319.2944203745506,
+            0.6621569852436936,
+            -3.0000000000000004
+          ],
+          "normal_exterior": [
+            0,
+            0,
+            -1
+          ],
+          "diametro_contacto_mm": 12,
+          "area_contacto_mm2": 113.09733552923255,
+          "apoyo_exterior_sin_interferencia": true,
+          "normal_medida": [
+            -0.0,
+            -0.0,
+            -1.0
+          ],
+          "tipo": "opuesto_primario"
+        }
+      ],
+      "primarios": 3,
+      "secundarios": 2,
+      "terciarios": 1
+    },
+    {
+      "montaje": "CUL cierres",
+      "contactos": [
+        {
+          "punto_mm": [
+            -550,
+            -80,
+            0
+          ],
+          "normal_exterior": [
+            0,
+            0,
+            -1
+          ],
+          "diametro_contacto_mm": 12,
+          "area_contacto_mm2": 113.09733552923255,
+          "apoyo_exterior_sin_interferencia": true
+        },
+        {
+          "punto_mm": [
+            -80,
+            -80,
+            0
+          ],
+          "normal_exterior": [
+            0,
+            0,
+            -1
+          ],
+          "diametro_contacto_mm": 12,
+          "area_contacto_mm2": 113.09733552923255,
+          "apoyo_exterior_sin_interferencia": true
+        },
+        {
+          "punto_mm": [
+            -350,
+            80,
+            0
+          ],
+          "normal_exterior": [
+            0,
+            0,
+            -1
+          ],
+          "diametro_contacto_mm": 12,
+          "area_contacto_mm2": 113.09733552923255,
+          "apoyo_exterior_sin_interferencia": true
+        },
+        {
+          "punto_mm": [
+            -550,
+            -92,
+            30
+          ],
+          "normal_exterior": [
+            0,
+            -1,
+            0
+          ],
+          "diametro_contacto_mm": 12,
+          "area_contacto_mm2": 113.09733552923255,
+          "apoyo_exterior_sin_interferencia": true
+        },
+        {
+          "punto_mm": [
+            -320,
+            -92,
+            30
+          ],
+          "normal_exterior": [
+            0,
+            -1,
+            0
+          ],
+          "diametro_contacto_mm": 12,
+          "area_contacto_mm2": 113.09733552923255,
+          "apoyo_exterior_sin_interferencia": true
+        },
+        {
+          "punto_mm": [
+            -591.418878305483,
+            0,
+            25
+          ],
+          "normal_exterior": [
+            -1,
+            0,
+            0
+          ],
+          "diametro_contacto_mm": 12,
+          "area_contacto_mm2": 113.09733552923255,
+          "apoyo_exterior_sin_interferencia": true
+        }
+      ],
+      "contrapuntos_apriete": [
+        {
+          "punto_mm": [
+            -550,
+            92,
+            30
+          ],
+          "normal_exterior": [
+            0,
+            1,
+            0
+          ],
+          "diametro_contacto_mm": 12,
+          "area_contacto_mm2": 113.09733552923255,
+          "apoyo_exterior_sin_interferencia": true,
+          "tipo": "lateral"
+        },
+        {
+          "punto_mm": [
+            -320,
+            92,
+            30
+          ],
+          "normal_exterior": [
+            0,
+            1,
+            0
+          ],
+          "diametro_contacto_mm": 12,
+          "area_contacto_mm2": 113.09733552923255,
+          "apoyo_exterior_sin_interferencia": true,
+          "tipo": "lateral"
+        },
+        {
+          "punto_mm": [
+            -59.5188783054833,
+            0,
+            25
+          ],
+          "normal_exterior": [
+            1,
+            0,
+            0
+          ],
+          "diametro_contacto_mm": 12,
+          "area_contacto_mm2": 113.09733552923255,
+          "apoyo_exterior_sin_interferencia": true,
+          "tipo": "axial"
+        },
+        {
+          "punto_mm": [
+            -332.47413782573886,
+            79.6011748434344,
+            83.55914617237852
+          ],
+          "normal_exterior": [
+            0,
+            0,
+            1
+          ],
+          "diametro_contacto_mm": 12,
+          "area_contacto_mm2": 113.09733552923255,
+          "apoyo_exterior_sin_interferencia": true,
+          "normal_medida": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "tipo": "opuesto_primario"
+        }
+      ],
+      "primarios": 3,
+      "secundarios": 2,
+      "terciarios": 1
+    },
+    {
+      "montaje": "CUL primer lateral +Y",
+      "contactos": [
+        {
+          "punto_mm": [
+            -550,
+            -80,
+            0
+          ],
+          "normal_exterior": [
+            0,
+            0,
+            -1
+          ],
+          "diametro_contacto_mm": 12,
+          "area_contacto_mm2": 113.09733552923255,
+          "apoyo_exterior_sin_interferencia": true
+        },
+        {
+          "punto_mm": [
+            -80,
+            -80,
+            0
+          ],
+          "normal_exterior": [
+            0,
+            0,
+            -1
+          ],
+          "diametro_contacto_mm": 12,
+          "area_contacto_mm2": 113.09733552923255,
+          "apoyo_exterior_sin_interferencia": true
+        },
+        {
+          "punto_mm": [
+            -350,
+            80,
+            0
+          ],
+          "normal_exterior": [
+            0,
+            0,
+            -1
+          ],
+          "diametro_contacto_mm": 12,
+          "area_contacto_mm2": 113.09733552923255,
+          "apoyo_exterior_sin_interferencia": true
+        },
+        {
+          "punto_mm": [
+            -550,
+            -92,
+            30
+          ],
+          "normal_exterior": [
+            0,
+            -1,
+            0
+          ],
+          "diametro_contacto_mm": 12,
+          "area_contacto_mm2": 113.09733552923255,
+          "apoyo_exterior_sin_interferencia": true
+        },
+        {
+          "punto_mm": [
+            -320,
+            -92,
+            30
+          ],
+          "normal_exterior": [
+            0,
+            -1,
+            0
+          ],
+          "diametro_contacto_mm": 12,
+          "area_contacto_mm2": 113.09733552923255,
+          "apoyo_exterior_sin_interferencia": true
+        },
+        {
+          "punto_mm": [
+            -591.418878305483,
+            0,
+            25
+          ],
+          "normal_exterior": [
+            -1,
+            0,
+            0
+          ],
+          "diametro_contacto_mm": 12,
+          "area_contacto_mm2": 113.09733552923255,
+          "apoyo_exterior_sin_interferencia": true
+        }
+      ],
+      "contrapuntos_apriete": [
+        {
+          "punto_mm": [
+            -550,
+            92,
+            30
+          ],
+          "normal_exterior": [
+            0,
+            1,
+            0
+          ],
+          "diametro_contacto_mm": 12,
+          "area_contacto_mm2": 113.09733552923255,
+          "apoyo_exterior_sin_interferencia": true,
+          "tipo": "lateral"
+        },
+        {
+          "punto_mm": [
+            -320,
+            92,
+            30
+          ],
+          "normal_exterior": [
+            0,
+            1,
+            0
+          ],
+          "diametro_contacto_mm": 12,
+          "area_contacto_mm2": 113.09733552923255,
+          "apoyo_exterior_sin_interferencia": true,
+          "tipo": "lateral"
+        },
+        {
+          "punto_mm": [
+            -59.5188783054833,
+            0,
+            25
+          ],
+          "normal_exterior": [
+            1,
+            0,
+            0
+          ],
+          "diametro_contacto_mm": 12,
+          "area_contacto_mm2": 113.09733552923255,
+          "apoyo_exterior_sin_interferencia": true,
+          "tipo": "axial"
+        },
+        {
+          "punto_mm": [
+            -334.8308411387329,
+            79.65236915257839,
+            80.55914617237852
+          ],
+          "normal_exterior": [
+            0,
+            0,
+            1
+          ],
+          "diametro_contacto_mm": 12,
+          "area_contacto_mm2": 113.09733552923255,
+          "apoyo_exterior_sin_interferencia": true,
+          "normal_medida": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "tipo": "opuesto_primario"
+        }
+      ],
+      "primarios": 3,
+      "secundarios": 2,
+      "terciarios": 1
+    },
+    {
+      "montaje": "CUL segundo lateral -Y",
+      "contactos": [
+        {
+          "punto_mm": [
+            -550,
+            -80,
+            0
+          ],
+          "normal_exterior": [
+            0,
+            0,
+            -1
+          ],
+          "diametro_contacto_mm": 12,
+          "area_contacto_mm2": 113.09733552923255,
+          "apoyo_exterior_sin_interferencia": true
+        },
+        {
+          "punto_mm": [
+            -80,
+            -80,
+            0
+          ],
+          "normal_exterior": [
+            0,
+            0,
+            -1
+          ],
+          "diametro_contacto_mm": 12,
+          "area_contacto_mm2": 113.09733552923255,
+          "apoyo_exterior_sin_interferencia": true
+        },
+        {
+          "punto_mm": [
+            -350,
+            80,
+            0
+          ],
+          "normal_exterior": [
+            0,
+            0,
+            -1
+          ],
+          "diametro_contacto_mm": 12,
+          "area_contacto_mm2": 113.09733552923255,
+          "apoyo_exterior_sin_interferencia": true
+        },
+        {
+          "punto_mm": [
+            -550,
+            90,
+            30
+          ],
+          "normal_exterior": [
+            0,
+            1,
+            0
+          ],
+          "diametro_contacto_mm": 12,
+          "area_contacto_mm2": 113.09733552923255,
+          "apoyo_exterior_sin_interferencia": true
+        },
+        {
+          "punto_mm": [
+            -320,
+            90,
+            30
+          ],
+          "normal_exterior": [
+            0,
+            1,
+            0
+          ],
+          "diametro_contacto_mm": 12,
+          "area_contacto_mm2": 113.09733552923255,
+          "apoyo_exterior_sin_interferencia": true
+        },
+        {
+          "punto_mm": [
+            -591.418878305483,
+            0,
+            25
+          ],
+          "normal_exterior": [
+            -1,
+            0,
+            0
+          ],
+          "diametro_contacto_mm": 12,
+          "area_contacto_mm2": 113.09733552923255,
+          "apoyo_exterior_sin_interferencia": true
+        }
+      ],
+      "contrapuntos_apriete": [
+        {
+          "punto_mm": [
+            -550,
+            -92,
+            30
+          ],
+          "normal_exterior": [
+            0,
+            -1,
+            0
+          ],
+          "diametro_contacto_mm": 12,
+          "area_contacto_mm2": 113.09733552923255,
+          "apoyo_exterior_sin_interferencia": true,
+          "tipo": "lateral"
+        },
+        {
+          "punto_mm": [
+            -320,
+            -92,
+            30
+          ],
+          "normal_exterior": [
+            0,
+            -1,
+            0
+          ],
+          "diametro_contacto_mm": 12,
+          "area_contacto_mm2": 113.09733552923255,
+          "apoyo_exterior_sin_interferencia": true,
+          "tipo": "lateral"
+        },
+        {
+          "punto_mm": [
+            -59.5188783054833,
+            0,
+            25
+          ],
+          "normal_exterior": [
+            1,
+            0,
+            0
+          ],
+          "diametro_contacto_mm": 12,
+          "area_contacto_mm2": 113.09733552923255,
+          "apoyo_exterior_sin_interferencia": true,
+          "tipo": "axial"
+        },
+        {
+          "punto_mm": [
+            -324.8479432126999,
+            -76.92118537089613,
+            80.55914617237852
+          ],
+          "normal_exterior": [
+            0,
+            0,
+            1
+          ],
+          "diametro_contacto_mm": 12,
+          "area_contacto_mm2": 113.09733552923255,
+          "apoyo_exterior_sin_interferencia": true,
+          "normal_medida": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "tipo": "opuesto_primario"
+        }
+      ],
+      "primarios": 3,
+      "secundarios": 2,
+      "terciarios": 1
+    },
+    {
+      "montaje": "CUL distribucion",
+      "contactos": [
+        {
+          "punto_mm": [
+            -550,
+            -80,
+            0
+          ],
+          "normal_exterior": [
+            0,
+            0,
+            -1
+          ],
+          "diametro_contacto_mm": 12,
+          "area_contacto_mm2": 113.09733552923255,
+          "apoyo_exterior_sin_interferencia": true
+        },
+        {
+          "punto_mm": [
+            -80,
+            -80,
+            0
+          ],
+          "normal_exterior": [
+            0,
+            0,
+            -1
+          ],
+          "diametro_contacto_mm": 12,
+          "area_contacto_mm2": 113.09733552923255,
+          "apoyo_exterior_sin_interferencia": true
+        },
+        {
+          "punto_mm": [
+            -350,
+            80,
+            0
+          ],
+          "normal_exterior": [
+            0,
+            0,
+            -1
+          ],
+          "diametro_contacto_mm": 12,
+          "area_contacto_mm2": 113.09733552923255,
+          "apoyo_exterior_sin_interferencia": true
+        },
+        {
+          "punto_mm": [
+            -550,
+            90,
+            30
+          ],
+          "normal_exterior": [
+            0,
+            1,
+            0
+          ],
+          "diametro_contacto_mm": 12,
+          "area_contacto_mm2": 113.09733552923255,
+          "apoyo_exterior_sin_interferencia": true
+        },
+        {
+          "punto_mm": [
+            -320,
+            90,
+            30
+          ],
+          "normal_exterior": [
+            0,
+            1,
+            0
+          ],
+          "diametro_contacto_mm": 12,
+          "area_contacto_mm2": 113.09733552923255,
+          "apoyo_exterior_sin_interferencia": true
+        },
+        {
+          "punto_mm": [
+            -591.418878305483,
+            0,
+            25
+          ],
+          "normal_exterior": [
+            -1,
+            0,
+            0
+          ],
+          "diametro_contacto_mm": 12,
+          "area_contacto_mm2": 113.09733552923255,
+          "apoyo_exterior_sin_interferencia": true
+        }
+      ],
+      "contrapuntos_apriete": [
+        {
+          "punto_mm": [
+            -550,
+            -90,
+            30
+          ],
+          "normal_exterior": [
+            0,
+            -1,
+            0
+          ],
+          "diametro_contacto_mm": 12,
+          "area_contacto_mm2": 113.09733552923255,
+          "apoyo_exterior_sin_interferencia": true,
+          "tipo": "lateral"
+        },
+        {
+          "punto_mm": [
+            -320,
+            -90,
+            30
+          ],
+          "normal_exterior": [
+            0,
+            -1,
+            0
+          ],
+          "diametro_contacto_mm": 12,
+          "area_contacto_mm2": 113.09733552923255,
+          "apoyo_exterior_sin_interferencia": true,
+          "tipo": "lateral"
+        },
+        {
+          "punto_mm": [
+            -59.5188783054833,
+            0,
+            25
+          ],
+          "normal_exterior": [
+            1,
+            0,
+            0
+          ],
+          "diametro_contacto_mm": 12,
+          "area_contacto_mm2": 113.09733552923255,
+          "apoyo_exterior_sin_interferencia": true,
+          "tipo": "axial"
+        },
+        {
+          "punto_mm": [
+            -316.9840618032728,
+            -72.45390915714837,
+            80.55914617237852
+          ],
+          "normal_exterior": [
+            0,
+            0,
+            1
+          ],
+          "diametro_contacto_mm": 12,
+          "area_contacto_mm2": 113.09733552923255,
+          "apoyo_exterior_sin_interferencia": true,
+          "normal_medida": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "tipo": "opuesto_primario"
+        }
+      ],
+      "primarios": 3,
+      "secundarios": 2,
+      "terciarios": 1
+    },
+    {
+      "montaje": "CUL guias y cajas",
+      "contactos": [
+        {
+          "punto_mm": [
+            -550,
+            -80,
+            80.55914617237852
+          ],
+          "normal_exterior": [
+            0,
+            0,
+            1
+          ],
+          "diametro_contacto_mm": 12,
+          "area_contacto_mm2": 113.09733552923255,
+          "apoyo_exterior_sin_interferencia": true
+        },
+        {
+          "punto_mm": [
+            -80,
+            -80,
+            80.55914617237852
+          ],
+          "normal_exterior": [
+            0,
+            0,
+            1
+          ],
+          "diametro_contacto_mm": 12,
+          "area_contacto_mm2": 113.09733552923255,
+          "apoyo_exterior_sin_interferencia": true
+        },
+        {
+          "punto_mm": [
+            -350,
+            80,
+            80.55914617237852
+          ],
+          "normal_exterior": [
+            0,
+            0,
+            1
+          ],
+          "diametro_contacto_mm": 12,
+          "area_contacto_mm2": 113.09733552923255,
+          "apoyo_exterior_sin_interferencia": true
+        },
+        {
+          "punto_mm": [
+            -550,
+            90,
+            30
+          ],
+          "normal_exterior": [
+            0,
+            1,
+            0
+          ],
+          "diametro_contacto_mm": 12,
+          "area_contacto_mm2": 113.09733552923255,
+          "apoyo_exterior_sin_interferencia": true
+        },
+        {
+          "punto_mm": [
+            -320,
+            90,
+            30
+          ],
+          "normal_exterior": [
+            0,
+            1,
+            0
+          ],
+          "diametro_contacto_mm": 12,
+          "area_contacto_mm2": 113.09733552923255,
+          "apoyo_exterior_sin_interferencia": true
+        },
+        {
+          "punto_mm": [
+            -591.418878305483,
+            0,
+            25
+          ],
+          "normal_exterior": [
+            -1,
+            0,
+            0
+          ],
+          "diametro_contacto_mm": 12,
+          "area_contacto_mm2": 113.09733552923255,
+          "apoyo_exterior_sin_interferencia": true
+        }
+      ],
+      "contrapuntos_apriete": [
+        {
+          "punto_mm": [
+            -550,
+            -90,
+            30
+          ],
+          "normal_exterior": [
+            0,
+            -1,
+            0
+          ],
+          "diametro_contacto_mm": 12,
+          "area_contacto_mm2": 113.09733552923255,
+          "apoyo_exterior_sin_interferencia": true,
+          "tipo": "lateral"
+        },
+        {
+          "punto_mm": [
+            -320,
+            -90,
+            30
+          ],
+          "normal_exterior": [
+            0,
+            -1,
+            0
+          ],
+          "diametro_contacto_mm": 12,
+          "area_contacto_mm2": 113.09733552923255,
+          "apoyo_exterior_sin_interferencia": true,
+          "tipo": "lateral"
+        },
+        {
+          "punto_mm": [
+            -59.5188783054833,
+            0,
+            25
+          ],
+          "normal_exterior": [
+            1,
+            0,
+            0
+          ],
+          "diametro_contacto_mm": 12,
+          "area_contacto_mm2": 113.09733552923255,
+          "apoyo_exterior_sin_interferencia": true,
+          "tipo": "axial"
+        },
+        {
+          "punto_mm": [
+            -319.2822316112568,
+            0.6750815945034527,
+            0.0
+          ],
+          "normal_exterior": [
+            0,
+            0,
+            -1
+          ],
+          "diametro_contacto_mm": 12,
+          "area_contacto_mm2": 113.09733552923255,
+          "apoyo_exterior_sin_interferencia": true,
+          "normal_medida": [
+            -0.0,
+            -0.0,
+            -1.0
+          ],
+          "tipo": "opuesto_primario"
+        }
+      ],
+      "primarios": 3,
+      "secundarios": 2,
+      "terciarios": 1
+    }
+  ],
+  "aproximaciones_ciguenal": {
+    "revision": "P-CIG-5-C, revision 1 de estudio",
+    "redes": [
+      {
+        "red": 1,
+        "nudo_mm": [
+          -134,
+          0,
+          16
+        ],
+        "taladros": [
+          {
+            "boca_mm": [
+              -112.6,
+              22.627416997969522,
+              22.627416997969522
+            ],
+            "direccion_entrada": [
+              -0.6720783823907036,
+              -0.7106260660595918,
+              -0.208137555860935
+            ],
+            "fin_cilindrico_mm": [
+              -137.3603919119535,
+              -3.553130330297959,
+              14.959312220695326
+            ],
+            "longitud_desde_boca_entrega_mm": 36.841524085146666,
+            "error_lateral_max_mm": 0.1343006549642054,
+            "margen_adicional_recentrado_mm": 0.1,
+            "punta_envolvente_140_grados_mm": 1.0043033057982078,
+            "punta_nominal_140_grados_mm": 0.9099255856655061,
+            "diametro_portaherramientas_mm": 16,
+            "radio_envolvente_mm": 2.7593006549642056,
+            "alargue_extremo_ciego_envolvente_mm": 0.3,
+            "holgura_cuello_y_portaherramientas_mm": {
+              "cuerpo_saneado": {
+                "portaherramientas_libre_desde_mm": 8.78170471191406,
+                "vastago_libre_desde_mm": 2.883685302734375,
+                "estacion_adoptada_mm": 8.78170471191406
+              },
+              "preforma": {
+                "portaherramientas_libre_desde_mm": 12.384219360351562,
+                "vastago_libre_desde_mm": 6.607015991210937,
+                "estacion_adoptada_mm": 12.384219360351562
+              },
+              "entrega_v3": {
+                "portaherramientas_libre_desde_mm": 8.78170471191406,
+                "vastago_libre_desde_mm": 2.2027221679687496,
+                "estacion_adoptada_mm": 8.78170471191406
+              },
+              "distancia_adoptada_mm": 12.384219360351562
+            },
+            "caras_exteriores_cruzadas_por_envolvente": [
+              "F095"
+            ]
+          },
+          {
+            "boca_mm": [
+              -184.00000000000003,
+              21.213203435596427,
+              65.21320343559643
+            ],
+            "direccion_entrada": [
+              0.6821885914610831,
+              -0.28942810744213854,
+              -0.6714537186603449
+            ],
+            "fin_cilindrico_mm": [
+              -130.58905704269458,
+              -1.4471405372106927,
+              12.642731406698275
+            ],
+            "longitud_desde_boca_entrega_mm": 78.2935153502232,
+            "error_lateral_max_mm": 0.20664810133354664,
+            "margen_adicional_recentrado_mm": 0.1,
+            "punta_envolvente_140_grados_mm": 1.0306356228018183,
+            "punta_nominal_140_grados_mm": 0.9099255856655061,
+            "diametro_portaherramientas_mm": 16,
+            "radio_envolvente_mm": 2.831648101333547,
+            "alargue_extremo_ciego_envolvente_mm": 0.3,
+            "holgura_cuello_y_portaherramientas_mm": {
+              "cuerpo_saneado": {
+                "portaherramientas_libre_desde_mm": 8.309423828124999,
+                "vastago_libre_desde_mm": 2.685986328125,
+                "estacion_adoptada_mm": 8.309423828124999
+              },
+              "preforma": {
+                "portaherramientas_libre_desde_mm": 11.85702209472656,
+                "vastago_libre_desde_mm": 6.299484252929687,
+                "estacion_adoptada_mm": 11.85702209472656
+              },
+              "entrega_v3": {
+                "portaherramientas_libre_desde_mm": 8.309423828124999,
+                "vastago_libre_desde_mm": 2.576153564453125,
+                "estacion_adoptada_mm": 8.309423828124999
+              },
+              "distancia_adoptada_mm": 11.85702209472656
+            },
+            "caras_exteriores_cruzadas_por_envolvente": [
+              "F103"
+            ]
+          }
+        ],
+        "nudo_dentro_del_solido_saneado": true,
+        "final_cilindrico_dentro_del_solido": true,
+        "tramo_exterior_fuera_del_solido": true,
+        "volumen_exterior_de_envolvente_cm3": 0.2484070596275585,
+        "volumen_max_dos_tramos_de_5_mm_cm3": 0.2455464274403018,
+        "distancia_minima_del_nudo_a_una_cara_mm": 10.0,
+        "radio_esfera_comun_min_mm": 2.168351898666453,
+        "area_paso_inscrita_min_mm2": 14.770983122200747,
+        "envolvente_con_punta_y_error_conexa": true,
+        "separada_de_redes_anteriores": true,
+        "candidatos_descartados": [
+          {
+            "nudo_mm": [
+              -134,
+              0,
+              20
+            ],
+            "boca": "F103",
+            "caras_cruzadas": [
+              "F096",
+              "F103"
+            ]
+          }
+        ]
+      },
+      {
+        "red": 2,
+        "nudo_mm": [
+          -248,
+          0,
+          -16
+        ],
+        "taladros": [
+          {
+            "boca_mm": [
+              -241.0,
+              22.627416997969522,
+              -22.62741699796952
+            ],
+            "direccion_entrada": [
+              -0.2846086628036944,
+              -0.919994127784813,
+              0.2694600413763685
+            ],
+            "fin_cilindrico_mm": [
+              -249.42304331401849,
+              -4.5999706389240655,
+              -14.652699793118158
+            ],
+            "longitud_desde_boca_entrega_mm": 29.595175463187402,
+            "error_lateral_max_mm": 0.12165337790221213,
+            "margen_adicional_recentrado_mm": 0.1,
+            "punta_envolvente_140_grados_mm": 0.9997000734031244,
+            "punta_nominal_140_grados_mm": 0.9099255856655061,
+            "diametro_portaherramientas_mm": 16,
+            "radio_envolvente_mm": 2.746653377902212,
+            "alargue_extremo_ciego_envolvente_mm": 0.3,
+            "holgura_cuello_y_portaherramientas_mm": {
+              "cuerpo_saneado": {
+                "portaherramientas_libre_desde_mm": 46.59712524414062,
+                "vastago_libre_desde_mm": 1.521759033203125,
+                "estacion_adoptada_mm": 46.59712524414062
+              },
+              "preforma": {
+                "portaherramientas_libre_desde_mm": 46.59712524414062,
+                "vastago_libre_desde_mm": 4.366427612304688,
+                "estacion_adoptada_mm": 46.59712524414062
+              },
+              "entrega_v3": {
+                "portaherramientas_libre_desde_mm": 46.59712524414062,
+                "vastago_libre_desde_mm": 0.9066955566406251,
+                "estacion_adoptada_mm": 46.59712524414062
+              },
+              "distancia_adoptada_mm": 46.59712524414062
+            },
+            "caras_exteriores_cruzadas_por_envolvente": [
+              "F111"
+            ]
+          },
+          {
+            "boca_mm": [
+              -298.0,
+              21.213203435596427,
+              -65.21320343559643
+            ],
+            "direccion_entrada": [
+              0.6821885914610828,
+              -0.2894281074421386,
+              0.671453718660345
+            ],
+            "fin_cilindrico_mm": [
+              -244.58905704269458,
+              -1.447140537210693,
+              -12.642731406698275
+            ],
+            "longitud_desde_boca_entrega_mm": 78.29351535022317,
+            "error_lateral_max_mm": 0.20664810133354658,
+            "margen_adicional_recentrado_mm": 0.1,
+            "punta_envolvente_140_grados_mm": 1.0306356228018183,
+            "punta_nominal_140_grados_mm": 0.9099255856655061,
+            "diametro_portaherramientas_mm": 16,
+            "radio_envolvente_mm": 2.8316481013335464,
+            "alargue_extremo_ciego_envolvente_mm": 0.3,
+            "holgura_cuello_y_portaherramientas_mm": {
+              "cuerpo_saneado": {
+                "portaherramientas_libre_desde_mm": 8.309423828124999,
+                "vastago_libre_desde_mm": 2.685986328125,
+                "estacion_adoptada_mm": 8.309423828124999
+              },
+              "preforma": {
+                "portaherramientas_libre_desde_mm": 11.85702209472656,
+                "vastago_libre_desde_mm": 6.299484252929687,
+                "estacion_adoptada_mm": 11.85702209472656
+              },
+              "entrega_v3": {
+                "portaherramientas_libre_desde_mm": 8.309423828124999,
+                "vastago_libre_desde_mm": 2.576153564453125,
+                "estacion_adoptada_mm": 8.309423828124999
+              },
+              "distancia_adoptada_mm": 11.85702209472656
+            },
+            "caras_exteriores_cruzadas_por_envolvente": [
+              "F125"
+            ]
+          }
+        ],
+        "nudo_dentro_del_solido_saneado": true,
+        "final_cilindrico_dentro_del_solido": true,
+        "tramo_exterior_fuera_del_solido": true,
+        "volumen_exterior_de_envolvente_cm3": 0.24695868074413518,
+        "volumen_max_dos_tramos_de_5_mm_cm3": 0.24445259829507598,
+        "distancia_minima_del_nudo_a_una_cara_mm": 10.0,
+        "radio_esfera_comun_min_mm": 2.1683518986664536,
+        "area_paso_inscrita_min_mm2": 14.770983122200752,
+        "envolvente_con_punta_y_error_conexa": true,
+        "separada_de_redes_anteriores": true,
+        "candidatos_descartados": [
+          {
+            "nudo_mm": [
+              -248,
+              0,
+              -20
+            ],
+            "boca": "F125",
+            "caras_cruzadas": [
+              "F112",
+              "F125"
+            ]
+          }
+        ]
+      },
+      {
+        "red": 3,
+        "nudo_mm": [
+          -372,
+          0,
+          -20
+        ],
+        "taladros": [
+          {
+            "boca_mm": [
+              -355.0,
+              -22.62741699796952,
+              -22.627416997969526
+            ],
+            "direccion_entrada": [
+              -0.5980936960527776,
+              0.7960773802613551,
+              0.09243773784632277
+            ],
+            "fin_cilindrico_mm": [
+              -374.99046848026387,
+              3.9803869013067756,
+              -19.537811310768387
+            ],
+            "longitud_desde_boca_entrega_mm": 33.42364016239332,
+            "error_lateral_max_mm": 0.12833531611674784,
+            "margen_adicional_recentrado_mm": 0.1,
+            "punta_envolvente_140_grados_mm": 1.0021321000204213,
+            "punta_nominal_140_grados_mm": 0.9099255856655061,
+            "diametro_portaherramientas_mm": 16,
+            "radio_envolvente_mm": 2.7533353161167478,
+            "alargue_extremo_ciego_envolvente_mm": 0.3,
+            "holgura_cuello_y_portaherramientas_mm": {
+              "cuerpo_saneado": {
+                "portaherramientas_libre_desde_mm": 32.03330078125,
+                "vastago_libre_desde_mm": 2.982534790039063,
+                "estacion_adoptada_mm": 32.03330078125
+              },
+              "preforma": {
+                "portaherramientas_libre_desde_mm": 32.03330078125,
+                "vastago_libre_desde_mm": 6.694882202148436,
+                "estacion_adoptada_mm": 32.03330078125
+              },
+              "entrega_v3": {
+                "portaherramientas_libre_desde_mm": 32.03330078125,
+                "vastago_libre_desde_mm": 2.982534790039063,
+                "estacion_adoptada_mm": 32.03330078125
+              },
+              "distancia_adoptada_mm": 32.03330078125
+            },
+            "caras_exteriores_cruzadas_por_envolvente": [
+              "F139"
+            ]
+          },
+          {
+            "boca_mm": [
+              -412.0,
+              -21.213203435596423,
+              -65.21320343559643
+            ],
+            "direccion_entrada": [
+              0.6251347966392548,
+              0.3315277903944677,
+              0.7066086683780206
+            ],
+            "fin_cilindrico_mm": [
+              -368.8743260168037,
+              1.6576389519723387,
+              -16.466956658109897
+            ],
+            "longitud_desde_boca_entrega_mm": 68.98619980049315,
+            "error_lateral_max_mm": 0.19040375475268792,
+            "margen_adicional_recentrado_mm": 0.1,
+            "punta_envolvente_140_grados_mm": 1.0247231641712817,
+            "punta_nominal_140_grados_mm": 0.9099255856655061,
+            "diametro_portaherramientas_mm": 16,
+            "radio_envolvente_mm": 2.815403754752688,
+            "alargue_extremo_ciego_envolvente_mm": 0.3,
+            "holgura_cuello_y_portaherramientas_mm": {
+              "cuerpo_saneado": {
+                "portaherramientas_libre_desde_mm": 7.112246704101563,
+                "vastago_libre_desde_mm": 2.3015716552734373,
+                "estacion_adoptada_mm": 7.112246704101563
+              },
+              "preforma": {
+                "portaherramientas_libre_desde_mm": 10.407229614257812,
+                "vastago_libre_desde_mm": 5.651470947265626,
+                "estacion_adoptada_mm": 10.407229614257812
+              },
+              "entrega_v3": {
+                "portaherramientas_libre_desde_mm": 7.112246704101563,
+                "vastago_libre_desde_mm": 2.3015716552734373,
+                "estacion_adoptada_mm": 7.112246704101563
+              },
+              "distancia_adoptada_mm": 10.407229614257812
+            },
+            "caras_exteriores_cruzadas_por_envolvente": [
+              "F147"
+            ]
+          }
+        ],
+        "nudo_dentro_del_solido_saneado": true,
+        "final_cilindrico_dentro_del_solido": true,
+        "tramo_exterior_fuera_del_solido": true,
+        "volumen_exterior_de_envolvente_cm3": 0.24670715243194594,
+        "volumen_max_dos_tramos_de_5_mm_cm3": 0.2435889417568603,
+        "distancia_minima_del_nudo_a_una_cara_mm": 1.9999999999999574,
+        "radio_esfera_comun_min_mm": 2.184596245247312,
+        "area_paso_inscrita_min_mm2": 14.993127646663972,
+        "envolvente_con_punta_y_error_conexa": true,
+        "separada_de_redes_anteriores": true,
+        "candidatos_descartados": []
+      },
+      {
+        "red": 4,
+        "nudo_mm": [
+          -476,
+          0,
+          16
+        ],
+        "taladros": [
+          {
+            "boca_mm": [
+              -469.00000000000006,
+              22.627416997969522,
+              22.627416997969522
+            ],
+            "direccion_entrada": [
+              -0.2846086628036923,
+              -0.9199941277848136,
+              -0.2694600413763688
+            ],
+            "fin_cilindrico_mm": [
+              -477.42304331401846,
+              -4.599970638924068,
+              14.652699793118156
+            ],
+            "longitud_desde_boca_entrega_mm": 29.595175463187378,
+            "error_lateral_max_mm": 0.12165337790221209,
+            "margen_adicional_recentrado_mm": 0.1,
+            "punta_envolvente_140_grados_mm": 0.9997000734031244,
+            "punta_nominal_140_grados_mm": 0.9099255856655061,
+            "diametro_portaherramientas_mm": 16,
+            "radio_envolvente_mm": 2.746653377902212,
+            "alargue_extremo_ciego_envolvente_mm": 0.3,
+            "holgura_cuello_y_portaherramientas_mm": {
+              "cuerpo_saneado": {
+                "portaherramientas_libre_desde_mm": 46.59712524414062,
+                "vastago_libre_desde_mm": 1.521759033203125,
+                "estacion_adoptada_mm": 46.59712524414062
+              },
+              "preforma": {
+                "portaherramientas_libre_desde_mm": 46.59712524414062,
+                "vastago_libre_desde_mm": 4.366427612304688,
+                "estacion_adoptada_mm": 46.59712524414062
+              },
+              "entrega_v3": {
+                "portaherramientas_libre_desde_mm": 46.59712524414062,
+                "vastago_libre_desde_mm": 0.9066955566406251,
+                "estacion_adoptada_mm": 46.59712524414062
+              },
+              "distancia_adoptada_mm": 46.59712524414062
+            },
+            "caras_exteriores_cruzadas_por_envolvente": [
+              "F155"
+            ]
+          },
+          {
+            "boca_mm": [
+              -526.0,
+              21.213203435596427,
+              65.21320343559643
+            ],
+            "direccion_entrada": [
+              0.6821885914610828,
+              -0.2894281074421386,
+              -0.671453718660345
+            ],
+            "fin_cilindrico_mm": [
+              -472.5890570426946,
+              -1.447140537210693,
+              12.642731406698275
+            ],
+            "longitud_desde_boca_entrega_mm": 78.29351535022316,
+            "error_lateral_max_mm": 0.20664810133354652,
+            "margen_adicional_recentrado_mm": 0.1,
+            "punta_envolvente_140_grados_mm": 1.0306356228018183,
+            "punta_nominal_140_grados_mm": 0.9099255856655061,
+            "diametro_portaherramientas_mm": 16,
+            "radio_envolvente_mm": 2.8316481013335464,
+            "alargue_extremo_ciego_envolvente_mm": 0.3,
+            "holgura_cuello_y_portaherramientas_mm": {
+              "cuerpo_saneado": {
+                "portaherramientas_libre_desde_mm": 8.309423828124999,
+                "vastago_libre_desde_mm": 2.685986328125,
+                "estacion_adoptada_mm": 8.309423828124999
+              },
+              "preforma": {
+                "portaherramientas_libre_desde_mm": 11.85702209472656,
+                "vastago_libre_desde_mm": 6.299484252929687,
+                "estacion_adoptada_mm": 11.85702209472656
+              },
+              "entrega_v3": {
+                "portaherramientas_libre_desde_mm": 8.309423828124999,
+                "vastago_libre_desde_mm": 2.576153564453125,
+                "estacion_adoptada_mm": 8.309423828124999
+              },
+              "distancia_adoptada_mm": 11.85702209472656
+            },
+            "caras_exteriores_cruzadas_por_envolvente": [
+              "F163"
+            ]
+          }
+        ],
+        "nudo_dentro_del_solido_saneado": true,
+        "final_cilindrico_dentro_del_solido": true,
+        "tramo_exterior_fuera_del_solido": true,
+        "volumen_exterior_de_envolvente_cm3": 0.2469624774277457,
+        "volumen_max_dos_tramos_de_5_mm_cm3": 0.24445259829507598,
+        "distancia_minima_del_nudo_a_una_cara_mm": 10.0,
+        "radio_esfera_comun_min_mm": 2.1683518986664536,
+        "area_paso_inscrita_min_mm2": 14.770983122200752,
+        "envolvente_con_punta_y_error_conexa": true,
+        "separada_de_redes_anteriores": true,
+        "candidatos_descartados": [
+          {
+            "nudo_mm": [
+              -476,
+              0,
+              20
+            ],
+            "boca": "F163",
+            "caras_cruzadas": [
+              "F156",
+              "F163"
+            ]
+          }
+        ]
+      }
+    ],
+    "zonas_correccion_equilibrado": [
+      {
+        "plano_x_mm": -556.25,
+        "bolsillos_candidatos": [
+          {
+            "angulo_desde_Z_hacia_Y_grados": 0,
+            "boca_nominal_mm": [
+              -556.25,
+              0.0,
+              79.99999000167008
+            ],
+            "fin_max_mm": [
+              -556.25,
+              0.0,
+              75.99999000167008
+            ],
+            "diametro_max_mm": 8,
+            "profundidad_max_mm": 4,
+            "volumen_max_cm3": 0.19826545758697658,
+            "centro_volumen_mm": [
+              -556.2500000000001,
+              0.0,
+              77.972567255911
+            ],
+            "masa_max_hipotetica_g": 1.5464705691784173,
+            "correccion_max_g_mm": 120.5822804645511,
+            "no_corta_envolvente_conductos": true,
+            "pieza_restante_un_solido": true
+          },
+          {
+            "angulo_desde_Z_hacia_Y_grados": 15,
+            "boca_nominal_mm": [
+              -556.25,
+              19.839009023341614,
+              74.04018964692833
+            ],
+            "fin_max_mm": [
+              -556.25,
+              18.80373284293153,
+              70.17648634177205
+            ],
+            "diametro_max_mm": 8,
+            "profundidad_max_mm": 4,
+            "volumen_max_cm3": 0.19778226970616597,
+            "centro_volumen_mm": [
+              -556.2500088163049,
+              18.999109005721,
+              72.220443305148
+            ],
+            "masa_max_hipotetica_g": 1.5427017037080946,
+            "correccion_max_g_mm": 115.20541188840022,
+            "no_corta_envolvente_conductos": true,
+            "pieza_restante_un_solido": true
+          },
+          {
+            "angulo_desde_Z_hacia_Y_grados": 30,
+            "boca_nominal_mm": [
+              -556.25,
+              33.300359353597734,
+              57.67791431073279
+            ],
+            "fin_max_mm": [
+              -556.25,
+              31.300359353597738,
+              54.21381269559503
+            ],
+            "diametro_max_mm": 8,
+            "profundidad_max_mm": 4,
+            "volumen_max_cm3": 0.1942195979866425,
+            "centro_volumen_mm": [
+              -556.2499999998095,
+              31.738523808742883,
+              56.5375952178328
+            ],
+            "masa_max_hipotetica_g": 1.5149128642958116,
+            "correccion_max_g_mm": 98.22237030657973,
+            "no_corta_envolvente_conductos": true,
+            "pieza_restante_un_solido": true
+          },
+          {
+            "angulo_desde_Z_hacia_Y_grados": 45,
+            "boca_nominal_mm": [
+              -556.25,
+              39.02099801195607,
+              39.02099801195607
+            ],
+            "fin_max_mm": [
+              -556.25,
+              36.192570887209875,
+              36.192570887209875
+            ],
+            "diametro_max_mm": 8,
+            "profundidad_max_mm": 4,
+            "volumen_max_cm3": 0.20101674514379583,
+            "centro_volumen_mm": [
+              -556.2499999997879,
+              37.3269961409883,
+              38.09377985791093
+            ],
+            "masa_max_hipotetica_g": 1.5679306121216074,
+            "correccion_max_g_mm": 83.6229110090537,
+            "no_corta_envolvente_conductos": true,
+            "pieza_restante_un_solido": true
+          },
+          {
+            "angulo_desde_Z_hacia_Y_grados": 60,
+            "boca_nominal_mm": [
+              -556.25,
+              43.192763531677635,
+              24.937353652057944
+            ],
+            "fin_max_mm": [
+              -556.25,
+              39.728661916539885,
+              22.93735365205794
+            ],
+            "diametro_max_mm": 8,
+            "profundidad_max_mm": 4,
+            "volumen_max_cm3": 0.20106244655110472,
+            "centro_volumen_mm": [
+              -556.249999999729,
+              41.36563596528053,
+              24.159679334924892
+            ],
+            "masa_max_hipotetica_g": 1.5682870830986169,
+            "correccion_max_g_mm": 75.12743278008297,
+            "no_corta_envolvente_conductos": true,
+            "pieza_restante_un_solido": true
+          },
+          {
+            "angulo_desde_Z_hacia_Y_grados": 75,
+            "boca_nominal_mm": [
+              -556.25,
+              46.86023921139995,
+              12.556163253823845
+            ],
+            "fin_max_mm": [
+              -556.25,
+              42.99653590624367,
+              11.520887073413762
+            ],
+            "diametro_max_mm": 8,
+            "profundidad_max_mm": 4,
+            "volumen_max_cm3": 0.20106243244281882,
+            "centro_volumen_mm": [
+              -556.2499999998669,
+              44.935500960679036,
+              12.013321552026264
+            ],
+            "masa_max_hipotetica_g": 1.5682869730539868,
+            "correccion_max_g_mm": 72.94674301892118,
+            "no_corta_envolvente_conductos": true,
+            "pieza_restante_un_solido": true
+          },
+          {
+            "angulo_desde_Z_hacia_Y_grados": 90,
+            "boca_nominal_mm": [
+              -556.25,
+              50.579544209176674,
+              3.097103845905013e-15
+            ],
+            "fin_max_mm": [
+              -556.25,
+              46.579544209176674,
+              2.8521744860755424e-15
+            ],
+            "diametro_max_mm": 8,
+            "profundidad_max_mm": 4,
+            "volumen_max_cm3": 0.2010624539983823,
+            "centro_volumen_mm": [
+              -556.2499999999987,
+              48.623420526105356,
+              -0.29621272273523286
+            ],
+            "masa_max_hipotetica_g": 1.5682871411873818,
+            "correccion_max_g_mm": 76.25690016194763,
+            "no_corta_envolvente_conductos": true,
+            "pieza_restante_un_solido": true
+          },
+          {
+            "angulo_desde_Z_hacia_Y_grados": 105,
+            "boca_nominal_mm": [
+              -556.25,
+              54.94015334213558,
+              -14.721169720067282
+            ],
+            "fin_max_mm": [
+              -556.25,
+              51.07645003697931,
+              -13.685893539657199
+            ],
+            "diametro_max_mm": 8,
+            "profundidad_max_mm": 4,
+            "volumen_max_cm3": 0.20064105855865416,
+            "centro_volumen_mm": [
+              -556.2499999998641,
+              53.024740554988334,
+              -14.83566858136351
+            ],
+            "masa_max_hipotetica_g": 1.5650002567575023,
+            "correccion_max_g_mm": 86.17057083251561,
+            "no_corta_envolvente_conductos": true,
+            "pieza_restante_un_solido": true
+          },
+          {
+            "angulo_desde_Z_hacia_Y_grados": 120,
+            "boca_nominal_mm": [
+              -556.25,
+              61.014113244885245,
+              -35.22651470630079
+            ],
+            "fin_max_mm": [
+              -556.25,
+              57.55001162974749,
+              -33.22651470630079
+            ],
+            "diametro_max_mm": 8,
+            "profundidad_max_mm": 4,
+            "volumen_max_cm3": 0.19150472887859354,
+            "centro_volumen_mm": [
+              -556.2499999999978,
+              59.11049192847283,
+              -35.224137640700924
+            ],
+            "masa_max_hipotetica_g": 1.4937368852530295,
+            "correccion_max_g_mm": 102.78375317805818,
+            "no_corta_envolvente_conductos": true,
+            "pieza_restante_un_solido": true
+          },
+          {
+            "angulo_desde_Z_hacia_Y_grados": 135,
+            "boca_nominal_mm": [
+              -556.25,
+              56.56853535403759,
+              -56.568535354037586
+            ],
+            "fin_max_mm": [
+              -556.25,
+              53.7401082292914,
+              -53.740108229291394
+            ],
+            "diametro_max_mm": 8,
+            "profundidad_max_mm": 4,
+            "volumen_max_cm3": 0.19981110359428786,
+            "centro_volumen_mm": [
+              -556.2500315447974,
+              55.145590241211565,
+              -55.14551531650241
+            ],
+            "masa_max_hipotetica_g": 1.5585266080354452,
+            "correccion_max_g_mm": 121.54573199888092,
+            "no_corta_envolvente_conductos": true,
+            "pieza_restante_un_solido": true
+          },
+          {
+            "angulo_desde_Z_hacia_Y_grados": 150,
+            "boca_nominal_mm": [
+              -556.25,
+              39.99999495063093,
+              -69.28202355699133
+            ],
+            "fin_max_mm": [
+              -556.25,
+              37.99999495063093,
+              -65.81792194185357
+            ],
+            "diametro_max_mm": 8,
+            "profundidad_max_mm": 4,
+            "volumen_max_cm3": 0.19980544341078468,
+            "centro_volumen_mm": [
+              -556.2500000003876,
+              38.99378486294249,
+              -67.53921714981381
+            ],
+            "masa_max_hipotetica_g": 1.5584824586041206,
+            "correccion_max_g_mm": 121.54226020028533,
+            "no_corta_envolvente_conductos": true,
+            "pieza_restante_un_solido": true
+          },
+          {
+            "angulo_desde_Z_hacia_Y_grados": 165,
+            "boca_nominal_mm": [
+              -556.25,
+              20.70552099445592,
+              -77.27405634849349
+            ],
+            "fin_max_mm": [
+              -556.25,
+              19.670244814045837,
+              -73.41035304333721
+            ],
+            "diametro_max_mm": 8,
+            "profundidad_max_mm": 4,
+            "volumen_max_cm3": 0.1998082658623798,
+            "centro_volumen_mm": [
+              -556.2499804436293,
+              20.18463562748405,
+              -75.33024727185521
+            ],
+            "masa_max_hipotetica_g": 1.5585044737265623,
+            "correccion_max_g_mm": 121.54402265280345,
+            "no_corta_envolvente_conductos": true,
+            "pieza_restante_un_solido": true
+          },
+          {
+            "angulo_desde_Z_hacia_Y_grados": 180,
+            "boca_nominal_mm": [
+              -556.25,
+              9.797173168736553e-15,
+              -79.99999000167008
+            ],
+            "fin_max_mm": [
+              -556.25,
+              9.307314449077611e-15,
+              -75.99999000167008
+            ],
+            "diametro_max_mm": 8,
+            "profundidad_max_mm": 4,
+            "volumen_max_cm3": 0.19980329981816747,
+            "centro_volumen_mm": [
+              -556.2500150416693,
+              9.029442540026745e-15,
+              -77.98754885936164
+            ],
+            "masa_max_hipotetica_g": 1.5584657385817062,
+            "correccion_max_g_mm": 121.54092293328193,
+            "no_corta_envolvente_conductos": true,
+            "pieza_restante_un_solido": true
+          },
+          {
+            "angulo_desde_Z_hacia_Y_grados": 195,
+            "boca_nominal_mm": [
+              -556.25,
+              -20.705520994455902,
+              -77.27405634849349
+            ],
+            "fin_max_mm": [
+              -556.25,
+              -19.67024481404582,
+              -73.41035304333722
+            ],
+            "diametro_max_mm": 8,
+            "profundidad_max_mm": 4,
+            "volumen_max_cm3": 0.19980826586237913,
+            "centro_volumen_mm": [
+              -556.2499804436293,
+              -20.184635627484028,
+              -75.33024727185521
+            ],
+            "masa_max_hipotetica_g": 1.5585044737265572,
+            "correccion_max_g_mm": 121.54402265280302,
+            "no_corta_envolvente_conductos": true,
+            "pieza_restante_un_solido": true
+          },
+          {
+            "angulo_desde_Z_hacia_Y_grados": 210,
+            "boca_nominal_mm": [
+              -556.25,
+              -39.99999495063094,
+              -69.28202355699132
+            ],
+            "fin_max_mm": [
+              -556.25,
+              -37.99999495063094,
+              -65.81792194185357
+            ],
+            "diametro_max_mm": 8,
+            "profundidad_max_mm": 4,
+            "volumen_max_cm3": 0.19980544341078432,
+            "centro_volumen_mm": [
+              -556.2500000003876,
+              -38.993784862942505,
+              -67.53921714981381
+            ],
+            "masa_max_hipotetica_g": 1.5584824586041177,
+            "correccion_max_g_mm": 121.5422602002851,
+            "no_corta_envolvente_conductos": true,
+            "pieza_restante_un_solido": true
+          },
+          {
+            "angulo_desde_Z_hacia_Y_grados": 225,
+            "boca_nominal_mm": [
+              -556.25,
+              -56.568535354037586,
+              -56.5685353540376
+            ],
+            "fin_max_mm": [
+              -556.25,
+              -53.740108229291394,
+              -53.74010822929141
+            ],
+            "diametro_max_mm": 8,
+            "profundidad_max_mm": 4,
+            "volumen_max_cm3": 0.1998111035942721,
+            "centro_volumen_mm": [
+              -556.2500315447974,
+              -55.14559024121125,
+              -55.14551531650263
+            ],
+            "masa_max_hipotetica_g": 1.5585266080353224,
+            "correccion_max_g_mm": 121.54573199887123,
+            "no_corta_envolvente_conductos": true,
+            "pieza_restante_un_solido": true
+          },
+          {
+            "angulo_desde_Z_hacia_Y_grados": 240,
+            "boca_nominal_mm": [
+              -556.25,
+              -61.01411324488522,
+              -35.22651470630083
+            ],
+            "fin_max_mm": [
+              -556.25,
+              -57.550011629747466,
+              -33.22651470630083
+            ],
+            "diametro_max_mm": 8,
+            "profundidad_max_mm": 4,
+            "volumen_max_cm3": 0.19150472887859676,
+            "centro_volumen_mm": [
+              -556.2499999999994,
+              -59.11049192847278,
+              -35.22413764070094
+            ],
+            "masa_max_hipotetica_g": 1.4937368852530548,
+            "correccion_max_g_mm": 102.78375317805985,
+            "no_corta_envolvente_conductos": true,
+            "pieza_restante_un_solido": true
+          },
+          {
+            "angulo_desde_Z_hacia_Y_grados": 255,
+            "boca_nominal_mm": [
+              -556.25,
+              -54.94015334213558,
+              -14.72116972006727
+            ],
+            "fin_max_mm": [
+              -556.25,
+              -51.07645003697931,
+              -13.685893539657187
+            ],
+            "diametro_max_mm": 8,
+            "profundidad_max_mm": 4,
+            "volumen_max_cm3": 0.20064105855866482,
+            "centro_volumen_mm": [
+              -556.2500000004711,
+              -53.02474055498831,
+              -14.83566858136216
+            ],
+            "masa_max_hipotetica_g": 1.5650002567575856,
+            "correccion_max_g_mm": 86.17057083251959,
+            "no_corta_envolvente_conductos": true,
+            "pieza_restante_un_solido": true
+          },
+          {
+            "angulo_desde_Z_hacia_Y_grados": 270,
+            "boca_nominal_mm": [
+              -556.25,
+              -50.579544209176674,
+              -9.291311537715039e-15
+            ],
+            "fin_max_mm": [
+              -556.25,
+              -46.579544209176674,
+              -8.556523458226626e-15
+            ],
+            "diametro_max_mm": 8,
+            "profundidad_max_mm": 4,
+            "volumen_max_cm3": 0.20106245399838446,
+            "centro_volumen_mm": [
+              -556.2500000000001,
+              -48.623420526105335,
+              -0.2962127227352145
+            ],
+            "masa_max_hipotetica_g": 1.5682871411873986,
+            "correccion_max_g_mm": 76.25690016194841,
+            "no_corta_envolvente_conductos": true,
+            "pieza_restante_un_solido": true
+          },
+          {
+            "angulo_desde_Z_hacia_Y_grados": 285,
+            "boca_nominal_mm": [
+              -556.25,
+              -46.86023921139995,
+              12.556163253823822
+            ],
+            "fin_max_mm": [
+              -556.25,
+              -42.99653590624368,
+              11.520887073413741
+            ],
+            "diametro_max_mm": 8,
+            "profundidad_max_mm": 4,
+            "volumen_max_cm3": 0.2010624324429835,
+            "centro_volumen_mm": [
+              -556.2500000004767,
+              -44.93550096068766,
+              12.01332155196875
+            ],
+            "masa_max_hipotetica_g": 1.5682869730552713,
+            "correccion_max_g_mm": 72.94674301897072,
+            "no_corta_envolvente_conductos": true,
+            "pieza_restante_un_solido": true
+          },
+          {
+            "angulo_desde_Z_hacia_Y_grados": 300,
+            "boca_nominal_mm": [
+              -556.25,
+              -43.192763531677635,
+              24.937353652057944
+            ],
+            "fin_max_mm": [
+              -556.25,
+              -39.728661916539885,
+              22.93735365205794
+            ],
+            "diametro_max_mm": 8,
+            "profundidad_max_mm": 4,
+            "volumen_max_cm3": 0.2010624465511181,
+            "centro_volumen_mm": [
+              -556.2500000003265,
+              -41.365635965280475,
+              24.159679334924697
+            ],
+            "masa_max_hipotetica_g": 1.5682870830987212,
+            "correccion_max_g_mm": 75.12743278008774,
+            "no_corta_envolvente_conductos": true,
+            "pieza_restante_un_solido": true
+          },
+          {
+            "angulo_desde_Z_hacia_Y_grados": 315,
+            "boca_nominal_mm": [
+              -556.25,
+              -39.02099801195607,
+              39.02099801195605
+            ],
+            "fin_max_mm": [
+              -556.25,
+              -36.19257088720988,
+              36.19257088720986
+            ],
+            "diametro_max_mm": 8,
+            "profundidad_max_mm": 4,
+            "volumen_max_cm3": 0.2010167451438033,
+            "centro_volumen_mm": [
+              -556.2500000001007,
+              -37.32699614098825,
+              38.09377985791072
+            ],
+            "masa_max_hipotetica_g": 1.5679306121216656,
+            "correccion_max_g_mm": 83.62291100905651,
+            "no_corta_envolvente_conductos": true,
+            "pieza_restante_un_solido": true
+          },
+          {
+            "angulo_desde_Z_hacia_Y_grados": 330,
+            "boca_nominal_mm": [
+              -556.25,
+              -33.30035935359777,
+              57.67791431073277
+            ],
+            "fin_max_mm": [
+              -556.25,
+              -31.30035935359777,
+              54.21381269559501
+            ],
+            "diametro_max_mm": 8,
+            "profundidad_max_mm": 4,
+            "volumen_max_cm3": 0.19421902170978217,
+            "centro_volumen_mm": [
+              -556.2499999998253,
+              -31.738541703907718,
+              56.53759083668879
+            ],
+            "masa_max_hipotetica_g": 1.5149083693363008,
+            "correccion_max_g_mm": 98.22208634999322,
+            "no_corta_envolvente_conductos": true,
+            "pieza_restante_un_solido": true
+          },
+          {
+            "angulo_desde_Z_hacia_Y_grados": 345,
+            "boca_nominal_mm": [
+              -556.25,
+              -19.83900902334161,
+              74.04018964692833
+            ],
+            "fin_max_mm": [
+              -556.25,
+              -18.803732842931527,
+              70.17648634177205
+            ],
+            "diametro_max_mm": 8,
+            "profundidad_max_mm": 4,
+            "volumen_max_cm3": 0.1977822697061662,
+            "centro_volumen_mm": [
+              -556.2500088163049,
+              -18.999109005720992,
+              72.220443305148
+            ],
+            "masa_max_hipotetica_g": 1.5427017037080963,
+            "correccion_max_g_mm": 115.20541188840036,
+            "no_corta_envolvente_conductos": true,
+            "pieza_restante_un_solido": true
+          }
+        ],
+        "regla": "Elegir volúmenes según vector medido, máximo dos bolsillos no solapados por plano. No sumar capacidades de bolsillos que se corten. Retener si la corrección excede la zona o el límite de entrega."
+      },
+      {
+        "plano_x_mm": -153.75,
+        "bolsillos_candidatos": [
+          {
+            "angulo_desde_Z_hacia_Y_grados": 0,
+            "boca_nominal_mm": [
+              -153.75,
+              0.0,
+              79.99999000167008
+            ],
+            "fin_max_mm": [
+              -153.75,
+              0.0,
+              75.99999000167008
+            ],
+            "diametro_max_mm": 8,
+            "profundidad_max_mm": 4,
+            "volumen_max_cm3": 0.19826545758697667,
+            "centro_volumen_mm": [
+              -153.75,
+              0.0,
+              77.97256725591099
+            ],
+            "masa_max_hipotetica_g": 1.546470569178418,
+            "correccion_max_g_mm": 120.58228046455115,
+            "no_corta_envolvente_conductos": true,
+            "pieza_restante_un_solido": true
+          },
+          {
+            "angulo_desde_Z_hacia_Y_grados": 15,
+            "boca_nominal_mm": [
+              -153.75,
+              19.839009023341614,
+              74.04018964692833
+            ],
+            "fin_max_mm": [
+              -153.75,
+              18.80373284293153,
+              70.17648634177205
+            ],
+            "diametro_max_mm": 8,
+            "profundidad_max_mm": 4,
+            "volumen_max_cm3": 0.1977822697061658,
+            "centro_volumen_mm": [
+              -153.74999118341262,
+              18.999109005721,
+              72.220443305148
+            ],
+            "masa_max_hipotetica_g": 1.5427017037080932,
+            "correccion_max_g_mm": 115.20541188840012,
+            "no_corta_envolvente_conductos": true,
+            "pieza_restante_un_solido": true
+          },
+          {
+            "angulo_desde_Z_hacia_Y_grados": 30,
+            "boca_nominal_mm": [
+              -153.75,
+              33.300359353597734,
+              57.67791431073279
+            ],
+            "fin_max_mm": [
+              -153.75,
+              31.300359353597738,
+              54.21381269559503
+            ],
+            "diametro_max_mm": 8,
+            "profundidad_max_mm": 4,
+            "volumen_max_cm3": 0.1942195979866387,
+            "centro_volumen_mm": [
+              -153.74999999981247,
+              31.7385238087429,
+              56.537595217832845
+            ],
+            "masa_max_hipotetica_g": 1.5149128642957819,
+            "correccion_max_g_mm": 98.22237030657787,
+            "no_corta_envolvente_conductos": true,
+            "pieza_restante_un_solido": true
+          },
+          {
+            "angulo_desde_Z_hacia_Y_grados": 45,
+            "boca_nominal_mm": [
+              -153.75,
+              39.02099801195607,
+              39.02099801195607
+            ],
+            "fin_max_mm": [
+              -153.75,
+              36.192570887209875,
+              36.192570887209875
+            ],
+            "diametro_max_mm": 8,
+            "profundidad_max_mm": 4,
+            "volumen_max_cm3": 0.2010167451437948,
+            "centro_volumen_mm": [
+              -153.7499999997908,
+              37.326996140988264,
+              38.09377985791089
+            ],
+            "masa_max_hipotetica_g": 1.5679306121215995,
+            "correccion_max_g_mm": 83.62291100905318,
+            "no_corta_envolvente_conductos": true,
+            "pieza_restante_un_solido": true
+          },
+          {
+            "angulo_desde_Z_hacia_Y_grados": 60,
+            "boca_nominal_mm": [
+              -153.75,
+              43.192763531677635,
+              24.937353652057944
+            ],
+            "fin_max_mm": [
+              -153.75,
+              39.728661916539885,
+              22.93735365205794
+            ],
+            "diametro_max_mm": 8,
+            "profundidad_max_mm": 4,
+            "volumen_max_cm3": 0.20106244655110694,
+            "centro_volumen_mm": [
+              -153.7499999997269,
+              41.36563596528049,
+              24.15967933492482
+            ],
+            "masa_max_hipotetica_g": 1.5682870830986342,
+            "correccion_max_g_mm": 75.1274327800837,
+            "no_corta_envolvente_conductos": true,
+            "pieza_restante_un_solido": true
+          },
+          {
+            "angulo_desde_Z_hacia_Y_grados": 75,
+            "boca_nominal_mm": [
+              -153.75,
+              46.86023921139995,
+              12.556163253823845
+            ],
+            "fin_max_mm": [
+              -153.75,
+              42.99653590624367,
+              11.520887073413762
+            ],
+            "diametro_max_mm": 8,
+            "profundidad_max_mm": 4,
+            "volumen_max_cm3": 0.2010624324428183,
+            "centro_volumen_mm": [
+              -153.7499999998668,
+              44.93550096067909,
+              12.013321552026392
+            ],
+            "masa_max_hipotetica_g": 1.5682869730539826,
+            "correccion_max_g_mm": 72.94674301892114,
+            "no_corta_envolvente_conductos": true,
+            "pieza_restante_un_solido": true
+          },
+          {
+            "angulo_desde_Z_hacia_Y_grados": 90,
+            "boca_nominal_mm": [
+              -153.75,
+              50.579544209176674,
+              3.097103845905013e-15
+            ],
+            "fin_max_mm": [
+              -153.75,
+              46.579544209176674,
+              2.8521744860755424e-15
+            ],
+            "diametro_max_mm": 8,
+            "profundidad_max_mm": 4,
+            "volumen_max_cm3": 0.20106245399838407,
+            "centro_volumen_mm": [
+              -153.75000000000003,
+              48.623420526105335,
+              -0.29621272273522337
+            ],
+            "masa_max_hipotetica_g": 1.5682871411873958,
+            "correccion_max_g_mm": 76.25690016194827,
+            "no_corta_envolvente_conductos": true,
+            "pieza_restante_un_solido": true
+          },
+          {
+            "angulo_desde_Z_hacia_Y_grados": 105,
+            "boca_nominal_mm": [
+              -153.75,
+              54.94015334213558,
+              -14.721169720067282
+            ],
+            "fin_max_mm": [
+              -153.75,
+              51.07645003697931,
+              -13.685893539657199
+            ],
+            "diametro_max_mm": 8,
+            "profundidad_max_mm": 4,
+            "volumen_max_cm3": 0.20064105855865452,
+            "centro_volumen_mm": [
+              -153.74999999986585,
+              53.024740554988334,
+              -14.835668581363572
+            ],
+            "masa_max_hipotetica_g": 1.5650002567575052,
+            "correccion_max_g_mm": 86.17057083251579,
+            "no_corta_envolvente_conductos": true,
+            "pieza_restante_un_solido": true
+          },
+          {
+            "angulo_desde_Z_hacia_Y_grados": 120,
+            "boca_nominal_mm": [
+              -153.75,
+              61.014113244885245,
+              -35.22651470630079
+            ],
+            "fin_max_mm": [
+              -153.75,
+              57.55001162974749,
+              -33.22651470630079
+            ],
+            "diametro_max_mm": 8,
+            "profundidad_max_mm": 4,
+            "volumen_max_cm3": 0.1915047288785951,
+            "centro_volumen_mm": [
+              -153.75,
+              59.11049192847279,
+              -35.2241376407009
+            ],
+            "masa_max_hipotetica_g": 1.4937368852530417,
+            "correccion_max_g_mm": 102.78375317805893,
+            "no_corta_envolvente_conductos": true,
+            "pieza_restante_un_solido": true
+          },
+          {
+            "angulo_desde_Z_hacia_Y_grados": 135,
+            "boca_nominal_mm": [
+              -153.75,
+              56.56853535403759,
+              -56.568535354037586
+            ],
+            "fin_max_mm": [
+              -153.75,
+              53.7401082292914,
+              -53.740108229291394
+            ],
+            "diametro_max_mm": 8,
+            "profundidad_max_mm": 4,
+            "volumen_max_cm3": 0.19981110359428778,
+            "centro_volumen_mm": [
+              -153.75003154479745,
+              55.145590241211565,
+              -55.14551531650241
+            ],
+            "masa_max_hipotetica_g": 1.5585266080354445,
+            "correccion_max_g_mm": 121.54573199888087,
+            "no_corta_envolvente_conductos": true,
+            "pieza_restante_un_solido": true
+          },
+          {
+            "angulo_desde_Z_hacia_Y_grados": 150,
+            "boca_nominal_mm": [
+              -153.75,
+              39.99999495063093,
+              -69.28202355699133
+            ],
+            "fin_max_mm": [
+              -153.75,
+              37.99999495063093,
+              -65.81792194185357
+            ],
+            "diametro_max_mm": 8,
+            "profundidad_max_mm": 4,
+            "volumen_max_cm3": 0.19980544341078527,
+            "centro_volumen_mm": [
+              -153.75000000038756,
+              38.99378486294249,
+              -67.5392171498138
+            ],
+            "masa_max_hipotetica_g": 1.558482458604125,
+            "correccion_max_g_mm": 121.54226020028565,
+            "no_corta_envolvente_conductos": true,
+            "pieza_restante_un_solido": true
+          },
+          {
+            "angulo_desde_Z_hacia_Y_grados": 165,
+            "boca_nominal_mm": [
+              -153.75,
+              20.70552099445592,
+              -77.27405634849349
+            ],
+            "fin_max_mm": [
+              -153.75,
+              19.670244814045837,
+              -73.41035304333721
+            ],
+            "diametro_max_mm": 8,
+            "profundidad_max_mm": 4,
+            "volumen_max_cm3": 0.199808265862379,
+            "centro_volumen_mm": [
+              -153.7499804436293,
+              20.18463562748405,
+              -75.33024727185521
+            ],
+            "masa_max_hipotetica_g": 1.558504473726556,
+            "correccion_max_g_mm": 121.54402265280295,
+            "no_corta_envolvente_conductos": true,
+            "pieza_restante_un_solido": true
+          },
+          {
+            "angulo_desde_Z_hacia_Y_grados": 180,
+            "boca_nominal_mm": [
+              -153.75,
+              9.797173168736553e-15,
+              -79.99999000167008
+            ],
+            "fin_max_mm": [
+              -153.75,
+              9.307314449077611e-15,
+              -75.99999000167008
+            ],
+            "diametro_max_mm": 8,
+            "profundidad_max_mm": 4,
+            "volumen_max_cm3": 0.19980329981816802,
+            "centro_volumen_mm": [
+              -153.7500150416692,
+              1.0418587546184677e-14,
+              -77.98754885936164
+            ],
+            "masa_max_hipotetica_g": 1.5584657385817104,
+            "correccion_max_g_mm": 121.54092293328226,
+            "no_corta_envolvente_conductos": true,
+            "pieza_restante_un_solido": true
+          },
+          {
+            "angulo_desde_Z_hacia_Y_grados": 195,
+            "boca_nominal_mm": [
+              -153.75,
+              -20.705520994455902,
+              -77.27405634849349
+            ],
+            "fin_max_mm": [
+              -153.75,
+              -19.67024481404582,
+              -73.41035304333722
+            ],
+            "diametro_max_mm": 8,
+            "profundidad_max_mm": 4,
+            "volumen_max_cm3": 0.19980826586237835,
+            "centro_volumen_mm": [
+              -153.75001955631566,
+              -20.18463562748403,
+              -75.33024727185521
+            ],
+            "masa_max_hipotetica_g": 1.558504473726551,
+            "correccion_max_g_mm": 121.54402265280254,
+            "no_corta_envolvente_conductos": true,
+            "pieza_restante_un_solido": true
+          },
+          {
+            "angulo_desde_Z_hacia_Y_grados": 210,
+            "boca_nominal_mm": [
+              -153.75,
+              -39.99999495063094,
+              -69.28202355699132
+            ],
+            "fin_max_mm": [
+              -153.75,
+              -37.99999495063094,
+              -65.81792194185357
+            ],
+            "diametro_max_mm": 8,
+            "profundidad_max_mm": 4,
+            "volumen_max_cm3": 0.199805443410785,
+            "centro_volumen_mm": [
+              -153.75000000038756,
+              -38.993784862942505,
+              -67.53921714981381
+            ],
+            "masa_max_hipotetica_g": 1.5584824586041228,
+            "correccion_max_g_mm": 121.5422602002855,
+            "no_corta_envolvente_conductos": true,
+            "pieza_restante_un_solido": true
+          },
+          {
+            "angulo_desde_Z_hacia_Y_grados": 225,
+            "boca_nominal_mm": [
+              -153.75,
+              -56.568535354037586,
+              -56.5685353540376
+            ],
+            "fin_max_mm": [
+              -153.75,
+              -53.740108229291394,
+              -53.74010822929141
+            ],
+            "diametro_max_mm": 8,
+            "profundidad_max_mm": 4,
+            "volumen_max_cm3": 0.19981110359427207,
+            "centro_volumen_mm": [
+              -153.7500315447974,
+              -55.14559024121125,
+              -55.14551531650264
+            ],
+            "masa_max_hipotetica_g": 1.5585266080353222,
+            "correccion_max_g_mm": 121.54573199887122,
+            "no_corta_envolvente_conductos": true,
+            "pieza_restante_un_solido": true
+          },
+          {
+            "angulo_desde_Z_hacia_Y_grados": 240,
+            "boca_nominal_mm": [
+              -153.75,
+              -61.01411324488522,
+              -35.22651470630083
+            ],
+            "fin_max_mm": [
+              -153.75,
+              -57.550011629747466,
+              -33.22651470630083
+            ],
+            "diametro_max_mm": 8,
+            "profundidad_max_mm": 4,
+            "volumen_max_cm3": 0.19150472887859699,
+            "centro_volumen_mm": [
+              -153.75,
+              -59.11049192847278,
+              -35.224137640700945
+            ],
+            "masa_max_hipotetica_g": 1.4937368852530564,
+            "correccion_max_g_mm": 102.78375317805995,
+            "no_corta_envolvente_conductos": true,
+            "pieza_restante_un_solido": true
+          },
+          {
+            "angulo_desde_Z_hacia_Y_grados": 255,
+            "boca_nominal_mm": [
+              -153.75,
+              -54.94015334213558,
+              -14.72116972006727
+            ],
+            "fin_max_mm": [
+              -153.75,
+              -51.07645003697931,
+              -13.685893539657187
+            ],
+            "diametro_max_mm": 8,
+            "profundidad_max_mm": 4,
+            "volumen_max_cm3": 0.20064105855866685,
+            "centro_volumen_mm": [
+              -153.75000000047174,
+              -53.02474055498834,
+              -14.835668581362198
+            ],
+            "masa_max_hipotetica_g": 1.5650002567576013,
+            "correccion_max_g_mm": 86.17057083252051,
+            "no_corta_envolvente_conductos": true,
+            "pieza_restante_un_solido": true
+          },
+          {
+            "angulo_desde_Z_hacia_Y_grados": 270,
+            "boca_nominal_mm": [
+              -153.75,
+              -50.579544209176674,
+              -9.291311537715039e-15
+            ],
+            "fin_max_mm": [
+              -153.75,
+              -46.579544209176674,
+              -8.556523458226626e-15
+            ],
+            "diametro_max_mm": 8,
+            "profundidad_max_mm": 4,
+            "volumen_max_cm3": 0.20106245399838366,
+            "centro_volumen_mm": [
+              -153.75,
+              -48.623420526105335,
+              -0.2962127227352357
+            ],
+            "masa_max_hipotetica_g": 1.5682871411873924,
+            "correccion_max_g_mm": 76.25690016194811,
+            "no_corta_envolvente_conductos": true,
+            "pieza_restante_un_solido": true
+          },
+          {
+            "angulo_desde_Z_hacia_Y_grados": 285,
+            "boca_nominal_mm": [
+              -153.75,
+              -46.86023921139995,
+              12.556163253823822
+            ],
+            "fin_max_mm": [
+              -153.75,
+              -42.99653590624368,
+              11.520887073413741
+            ],
+            "diametro_max_mm": 8,
+            "profundidad_max_mm": 4,
+            "volumen_max_cm3": 0.20106243244298472,
+            "centro_volumen_mm": [
+              -153.7500000004764,
+              -44.93550096068767,
+              12.01332155196872
+            ],
+            "masa_max_hipotetica_g": 1.5682869730552809,
+            "correccion_max_g_mm": 72.94674301897116,
+            "no_corta_envolvente_conductos": true,
+            "pieza_restante_un_solido": true
+          },
+          {
+            "angulo_desde_Z_hacia_Y_grados": 300,
+            "boca_nominal_mm": [
+              -153.75,
+              -43.192763531677635,
+              24.937353652057944
+            ],
+            "fin_max_mm": [
+              -153.75,
+              -39.728661916539885,
+              22.93735365205794
+            ],
+            "diametro_max_mm": 8,
+            "profundidad_max_mm": 4,
+            "volumen_max_cm3": 0.2010624465511185,
+            "centro_volumen_mm": [
+              -153.75000000032747,
+              -41.365635965280475,
+              24.159679334924693
+            ],
+            "masa_max_hipotetica_g": 1.568287083098724,
+            "correccion_max_g_mm": 75.12743278008789,
+            "no_corta_envolvente_conductos": true,
+            "pieza_restante_un_solido": true
+          },
+          {
+            "angulo_desde_Z_hacia_Y_grados": 315,
+            "boca_nominal_mm": [
+              -153.75,
+              -39.02099801195607,
+              39.02099801195605
+            ],
+            "fin_max_mm": [
+              -153.75,
+              -36.19257088720988,
+              36.19257088720986
+            ],
+            "diametro_max_mm": 8,
+            "profundidad_max_mm": 4,
+            "volumen_max_cm3": 0.2010167451438035,
+            "centro_volumen_mm": [
+              -153.7500000001001,
+              -37.32699614098824,
+              38.09377985791075
+            ],
+            "masa_max_hipotetica_g": 1.5679306121216672,
+            "correccion_max_g_mm": 83.62291100905662,
+            "no_corta_envolvente_conductos": true,
+            "pieza_restante_un_solido": true
+          },
+          {
+            "angulo_desde_Z_hacia_Y_grados": 330,
+            "boca_nominal_mm": [
+              -153.75,
+              -33.30035935359777,
+              57.67791431073277
+            ],
+            "fin_max_mm": [
+              -153.75,
+              -31.30035935359777,
+              54.21381269559501
+            ],
+            "diametro_max_mm": 8,
+            "profundidad_max_mm": 4,
+            "volumen_max_cm3": 0.19421902170978247,
+            "centro_volumen_mm": [
+              -153.74999999982523,
+              -31.73854170390772,
+              56.53759083668878
+            ],
+            "masa_max_hipotetica_g": 1.5149083693363032,
+            "correccion_max_g_mm": 98.22208634999336,
+            "no_corta_envolvente_conductos": true,
+            "pieza_restante_un_solido": true
+          },
+          {
+            "angulo_desde_Z_hacia_Y_grados": 345,
+            "boca_nominal_mm": [
+              -153.75,
+              -19.83900902334161,
+              74.04018964692833
+            ],
+            "fin_max_mm": [
+              -153.75,
+              -18.803732842931527,
+              70.17648634177205
+            ],
+            "diametro_max_mm": 8,
+            "profundidad_max_mm": 4,
+            "volumen_max_cm3": 0.19778226970616616,
+            "centro_volumen_mm": [
+              -153.74999118341262,
+              -18.999109005720992,
+              72.220443305148
+            ],
+            "masa_max_hipotetica_g": 1.5427017037080961,
+            "correccion_max_g_mm": 115.20541188840035,
+            "no_corta_envolvente_conductos": true,
+            "pieza_restante_un_solido": true
+          }
+        ],
+        "regla": "Elegir volúmenes según vector medido, máximo dos bolsillos no solapados por plano. No sumar capacidades de bolsillos que se corten. Retener si la corrección excede la zona o el límite de entrega."
+      }
+    ],
+    "solido": true,
+    "caras": 176,
+    "archivos": [
+      "data/cad/estudio/ciguenal-estudio.f3d",
+      "data/cad/estudio/ciguenal-estudio.step"
+    ],
+    "reimportacion_step_diferencia_bidireccional_vacia": true
+  },
+  "amarres_ciguenal": [
+    {
+      "montaje": "CIG primer amarre sobre forja nominal",
+      "contactos": [
+        {
+          "punto_mm": [
+            -610,
+            -24.395183950935888,
+            -24.395183950935888
+          ],
+          "normal_exterior": [
+            0,
+            -0.7071067811865475,
+            -0.7071067811865475
+          ],
+          "normal_medida": [
+            -0.0,
+            -0.7071067811865476,
+            -0.7071067811865476
+          ],
+          "generatriz_en_la_cara_mm": 35.99945068359375,
+          "zapata_exterior_sin_interferencia": true,
+          "tipo": "flanco_v"
+        },
+        {
+          "punto_mm": [
+            -610,
+            24.395183950935888,
+            -24.395183950935888
+          ],
+          "normal_exterior": [
+            0,
+            0.7071067811865475,
+            -0.7071067811865475
+          ],
+          "normal_medida": [
+            -0.0,
+            0.7071067811865476,
+            -0.7071067811865476
+          ],
+          "generatriz_en_la_cara_mm": 35.99945068359375,
+          "zapata_exterior_sin_interferencia": true,
+          "tipo": "flanco_v"
+        },
+        {
+          "punto_mm": [
+            -110,
+            -24.395183950935888,
+            -24.395183950935888
+          ],
+          "normal_exterior": [
+            0,
+            -0.7071067811865475,
+            -0.7071067811865475
+          ],
+          "normal_medida": [
+            -0.0,
+            -0.7071067811865476,
+            -0.7071067811865476
+          ],
+          "generatriz_en_la_cara_mm": 35.99945068359375,
+          "zapata_exterior_sin_interferencia": true,
+          "tipo": "flanco_v"
+        },
+        {
+          "punto_mm": [
+            -110,
+            24.395183950935888,
+            -24.395183950935888
+          ],
+          "normal_exterior": [
+            0,
+            0.7071067811865475,
+            -0.7071067811865475
+          ],
+          "normal_medida": [
+            -0.0,
+            0.7071067811865476,
+            -0.7071067811865476
+          ],
+          "generatriz_en_la_cara_mm": 35.99945068359375,
+          "zapata_exterior_sin_interferencia": true,
+          "tipo": "flanco_v"
+        },
+        {
+          "punto_mm": [
+            -659.7,
+            0,
+            0
+          ],
+          "normal_exterior": [
+            -1,
+            0,
+            0
+          ],
+          "diametro_contacto_mm": 12,
+          "area_contacto_mm2": 113.09733552923255,
+          "apoyo_exterior_sin_interferencia": true,
+          "tipo": "tope_axial"
+        },
+        {
+          "punto_mm": [
+            -526,
+            32.5,
+            44
+          ],
+          "normal_exterior": [
+            0,
+            1,
+            0
+          ],
+          "normal_medida": [
+            -0.0,
+            1.0,
+            -1.2246467991473532e-16
+          ],
+          "generatriz_en_la_cara_mm": 29.999542236328125,
+          "zapata_exterior_sin_interferencia": true,
+          "tipo": "fase"
+        }
+      ],
+      "cierres_opuestos": [
+        {
+          "punto_mm": [
+            -610,
+            0,
+            34.5
+          ],
+          "normal_exterior": [
+            0,
+            0,
+            1
+          ],
+          "normal_medida": [
+            -0.0,
+            -6.123233995736766e-17,
+            1.0
+          ],
+          "generatriz_en_la_cara_mm": 35.99945068359375,
+          "zapata_exterior_sin_interferencia": true,
+          "tipo": "superior_v"
+        },
+        {
+          "punto_mm": [
+            -110,
+            0,
+            34.5
+          ],
+          "normal_exterior": [
+            0,
+            0,
+            1
+          ],
+          "normal_medida": [
+            -0.0,
+            -6.123233995736766e-17,
+            1.0
+          ],
+          "generatriz_en_la_cara_mm": 35.99945068359375,
+          "zapata_exterior_sin_interferencia": true,
+          "tipo": "superior_v"
+        },
+        {
+          "punto_mm": [
+            -548.5,
+            6.139287144316985e-15,
+            -27.461819153433886
+          ],
+          "normal_exterior": [
+            1,
+            0,
+            0
+          ],
+          "diametro_contacto_mm": 12,
+          "area_contacto_mm2": 113.09733552923255,
+          "apoyo_exterior_sin_interferencia": true,
+          "normal_medida": [
+            1.0,
+            -0.0,
+            -0.0
+          ],
+          "tipo": "axial_opuesto"
+        },
+        {
+          "punto_mm": [
+            -526,
+            -32.5,
+            44
+          ],
+          "normal_exterior": [
+            0,
+            -1,
+            0
+          ],
+          "normal_medida": [
+            -0.0,
+            -1.0,
+            0.0
+          ],
+          "generatriz_en_la_cara_mm": 29.999542236328125,
+          "zapata_exterior_sin_interferencia": true,
+          "tipo": "fase_opuesta"
+        }
+      ],
+      "generatriz_min_v_mm": 35.99945068359375
+    },
+    {
+      "montaje": "CIG amarre sobre apoyos de entrega",
+      "contactos": [
+        {
+          "punto_mm": [
+            -610,
+            -22.62741699796952,
+            -22.62741699796952
+          ],
+          "normal_exterior": [
+            0,
+            -0.7071067811865475,
+            -0.7071067811865475
+          ],
+          "normal_medida": [
+            -0.0,
+            -0.7071067811865476,
+            -0.7071067811865476
+          ],
+          "generatriz_en_la_cara_mm": 35.99945068359375,
+          "zapata_exterior_sin_interferencia": true,
+          "tipo": "flanco_v"
+        },
+        {
+          "punto_mm": [
+            -610,
+            22.62741699796952,
+            -22.62741699796952
+          ],
+          "normal_exterior": [
+            0,
+            0.7071067811865475,
+            -0.7071067811865475
+          ],
+          "normal_medida": [
+            -0.0,
+            0.7071067811865476,
+            -0.7071067811865477
+          ],
+          "generatriz_en_la_cara_mm": 35.99945068359375,
+          "zapata_exterior_sin_interferencia": true,
+          "tipo": "flanco_v"
+        },
+        {
+          "punto_mm": [
+            -110,
+            -22.62741699796952,
+            -22.62741699796952
+          ],
+          "normal_exterior": [
+            0,
+            -0.7071067811865475,
+            -0.7071067811865475
+          ],
+          "normal_medida": [
+            -0.0,
+            -0.7071067811865476,
+            -0.7071067811865476
+          ],
+          "generatriz_en_la_cara_mm": 35.99945068359375,
+          "zapata_exterior_sin_interferencia": true,
+          "tipo": "flanco_v"
+        },
+        {
+          "punto_mm": [
+            -110,
+            22.62741699796952,
+            -22.62741699796952
+          ],
+          "normal_exterior": [
+            0,
+            0.7071067811865475,
+            -0.7071067811865475
+          ],
+          "normal_medida": [
+            -0.0,
+            0.7071067811865476,
+            -0.7071067811865477
+          ],
+          "generatriz_en_la_cara_mm": 35.99945068359375,
+          "zapata_exterior_sin_interferencia": true,
+          "tipo": "flanco_v"
+        },
+        {
+          "punto_mm": [
+            -656.7,
+            0,
+            0
+          ],
+          "normal_exterior": [
+            -1,
+            0,
+            0
+          ],
+          "diametro_contacto_mm": 12,
+          "area_contacto_mm2": 113.09733552923255,
+          "apoyo_exterior_sin_interferencia": true,
+          "tipo": "tope_axial"
+        },
+        {
+          "punto_mm": [
+            -526,
+            30,
+            44
+          ],
+          "normal_exterior": [
+            0,
+            1,
+            0
+          ],
+          "normal_medida": [
+            -0.0,
+            1.0,
+            -1.2246467991473532e-16
+          ],
+          "generatriz_en_la_cara_mm": 29.999542236328125,
+          "zapata_exterior_sin_interferencia": true,
+          "tipo": "fase"
+        }
+      ],
+      "cierres_opuestos": [
+        {
+          "punto_mm": [
+            -610,
+            0,
+            32
+          ],
+          "normal_exterior": [
+            0,
+            0,
+            1
+          ],
+          "normal_medida": [
+            -0.0,
+            -6.123233995736766e-17,
+            1.0
+          ],
+          "generatriz_en_la_cara_mm": 35.99945068359375,
+          "zapata_exterior_sin_interferencia": true,
+          "tipo": "superior_v"
+        },
+        {
+          "punto_mm": [
+            -110,
+            0,
+            32
+          ],
+          "normal_exterior": [
+            0,
+            0,
+            1
+          ],
+          "normal_medida": [
+            -0.0,
+            -6.123233995736766e-17,
+            1.0
+          ],
+          "generatriz_en_la_cara_mm": 35.99945068359375,
+          "zapata_exterior_sin_interferencia": true,
+          "tipo": "superior_v"
+        },
+        {
+          "punto_mm": [
+            -548.5,
+            6.139287144316985e-15,
+            -27.461819153433886
+          ],
+          "normal_exterior": [
+            1,
+            0,
+            0
+          ],
+          "diametro_contacto_mm": 12,
+          "area_contacto_mm2": 113.09733552923255,
+          "apoyo_exterior_sin_interferencia": true,
+          "normal_medida": [
+            1.0,
+            -0.0,
+            -0.0
+          ],
+          "tipo": "axial_opuesto"
+        },
+        {
+          "punto_mm": [
+            -526,
+            -30,
+            44
+          ],
+          "normal_exterior": [
+            0,
+            -1,
+            0
+          ],
+          "normal_medida": [
+            -0.0,
+            -1.0,
+            0.0
+          ],
+          "generatriz_en_la_cara_mm": 29.999542236328125,
+          "zapata_exterior_sin_interferencia": true,
+          "tipo": "fase_opuesta"
+        }
+      ],
+      "generatriz_min_v_mm": 35.99945068359375
+    }
+  ],
+  "aproximaciones_culata": [
+    {
+      "eje": 1,
+      "acceso_guia_camara_eje_inclinado_libre": true,
+      "vastago_comprobado_mm": 5.8,
+      "portaherramientas_mm": 20,
+      "portaherramientas_intervalo_z_mm": [
+        -75,
+        -20
+      ],
+      "envolvente_caja_sin_interferencia": true,
+      "sin_choque_con_apoyos_y_cierres": true,
+      "hipotesis_radio_esquina_max_mm": 0.1,
+      "hipotesis_llano_tras_radio_mm": 0.4
+    },
+    {
+      "eje": 2,
+      "acceso_guia_camara_eje_inclinado_libre": true,
+      "vastago_comprobado_mm": 5.8,
+      "portaherramientas_mm": 20,
+      "portaherramientas_intervalo_z_mm": [
+        -75,
+        -20
+      ],
+      "envolvente_caja_sin_interferencia": true,
+      "sin_choque_con_apoyos_y_cierres": true,
+      "hipotesis_radio_esquina_max_mm": 0.1,
+      "hipotesis_llano_tras_radio_mm": 0.4
+    },
+    {
+      "eje": 3,
+      "acceso_guia_camara_eje_inclinado_libre": true,
+      "vastago_comprobado_mm": 5.8,
+      "portaherramientas_mm": 20,
+      "portaherramientas_intervalo_z_mm": [
+        -75,
+        -20
+      ],
+      "envolvente_caja_sin_interferencia": true,
+      "sin_choque_con_apoyos_y_cierres": true,
+      "hipotesis_radio_esquina_max_mm": 0.1,
+      "hipotesis_llano_tras_radio_mm": 0.4
+    },
+    {
+      "eje": 4,
+      "acceso_guia_camara_eje_inclinado_libre": true,
+      "vastago_comprobado_mm": 5.8,
+      "portaherramientas_mm": 20,
+      "portaherramientas_intervalo_z_mm": [
+        -75,
+        -20
+      ],
+      "envolvente_caja_sin_interferencia": true,
+      "sin_choque_con_apoyos_y_cierres": true,
+      "hipotesis_radio_esquina_max_mm": 0.1,
+      "hipotesis_llano_tras_radio_mm": 0.4
+    },
+    {
+      "eje": 5,
+      "acceso_guia_camara_eje_inclinado_libre": true,
+      "vastago_comprobado_mm": 5.8,
+      "portaherramientas_mm": 20,
+      "portaherramientas_intervalo_z_mm": [
+        -75,
+        -20
+      ],
+      "envolvente_caja_sin_interferencia": true,
+      "sin_choque_con_apoyos_y_cierres": true,
+      "hipotesis_radio_esquina_max_mm": 0.1,
+      "hipotesis_llano_tras_radio_mm": 0.4
+    },
+    {
+      "eje": 6,
+      "acceso_guia_camara_eje_inclinado_libre": true,
+      "vastago_comprobado_mm": 5.8,
+      "portaherramientas_mm": 20,
+      "portaherramientas_intervalo_z_mm": [
+        -75,
+        -20
+      ],
+      "envolvente_caja_sin_interferencia": true,
+      "sin_choque_con_apoyos_y_cierres": true,
+      "hipotesis_radio_esquina_max_mm": 0.1,
+      "hipotesis_llano_tras_radio_mm": 0.4
+    },
+    {
+      "eje": 7,
+      "acceso_guia_camara_eje_inclinado_libre": true,
+      "vastago_comprobado_mm": 5.8,
+      "portaherramientas_mm": 20,
+      "portaherramientas_intervalo_z_mm": [
+        -75,
+        -20
+      ],
+      "envolvente_caja_sin_interferencia": true,
+      "sin_choque_con_apoyos_y_cierres": true,
+      "hipotesis_radio_esquina_max_mm": 0.1,
+      "hipotesis_llano_tras_radio_mm": 0.4
+    },
+    {
+      "eje": 8,
+      "acceso_guia_camara_eje_inclinado_libre": true,
+      "vastago_comprobado_mm": 5.8,
+      "portaherramientas_mm": 20,
+      "portaherramientas_intervalo_z_mm": [
+        -75,
+        -20
+      ],
+      "envolvente_caja_sin_interferencia": true,
+      "sin_choque_con_apoyos_y_cierres": true,
+      "hipotesis_radio_esquina_max_mm": 0.1,
+      "hipotesis_llano_tras_radio_mm": 0.4
+    }
+  ],
+  "huellas_sha256": {
+    "scripts/fusion_estudio_fabricacion.py": "fdf2afa83940bcfb3027d86f2cf03e79fa556d0fbab5532f51ba6589b843eaa1",
+    "data/cad/entrega/culata-entrega.f3d": "ce77af1787784af990eb97103cf7007019359938f74bafbcd5ae7bffa05ec48a",
+    "data/cad/entrega/ciguenal-entrega.f3d": "7bb76b9780cb6c7f23a27002708d58917dd7dc51997e8335df047d17e5bbaa57",
+    "results/definicion-piezas/revision-entrega-fusion.json": "da0fdedc63310c10dd6e0ea36489d3283f82172273eb691b7b46b72c8606805b",
+    "results/definicion-piezas/revision-ciguenal-diseno.json": "1532e05c6fc63bbf05043296781f57fee1faba5b039feca6b3216f55523c9f13",
+    "data/cad/estudio/preforma-culata-estudio.f3d": "5808f4387d98d696856ec83776472fa871c7a73da5772229bdcdf9362ab0be0f",
+    "data/cad/estudio/preforma-culata-estudio.step": "51d38172a559a0d8f552e307b3961e0e530cecf1ea1db2dc108db802e38258b9",
+    "data/cad/estudio/preforma-ciguenal-estudio.f3d": "29826255c14387203ca063c0939e7a353c38e2d8bfcbeec84ce7be72e74dd2ad",
+    "data/cad/estudio/preforma-ciguenal-estudio.step": "8611580e6d62d60552f792022b024f654978735b7123559751e0e0413cd5bd40",
+    "data/cad/estudio/ciguenal-estudio.f3d": "65f218f8c021fa3fd5007036ee61768d31c059fa3b9a80285312c5e5a4ebcc0c",
+    "data/cad/estudio/ciguenal-estudio.step": "ce74995434d7b111fb24bddace6e8ac4be44984560e83a24ed0d108d7399ba44"
+  }
+}

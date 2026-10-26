@@ -2,6 +2,11 @@
 
 Estas fichas caracterizan las piezas del caso y separan lo medido, las decisiones de material y las propuestas de requisitos. No constituyen planos de fabricación liberados. Se mantienen piezas genéricas, sin asignar marca, modelo de motor o prestaciones.
 
+El [diseño de fabricación de estudio](diseno-fabricacion-estudio.md) modela
+las preformas nominales y adopta P-CIG-5-C, con puntas de 140° y tres nudos
+desplazados frente a P-CIG-5-B. Las mediciones de cuerpos originales y la
+revisión geométrica 2 conservan su alcance; no acreditan un suministro.
+
 Las [revisiones geométricas de entrega](../results/definicion-piezas/revision-entrega-fusion.json) están modeladas y guardadas aparte en Fusion y en [data/cad/entrega](../data/cad/entrega/). CUL-E-01, revisión geométrica 2, y P-CIG-5-B, revisión geométrica 2, definen la propuesta de entrega. Los volúmenes y masas de las tablas siguientes corresponden a los cuerpos originales medidos; no se trasladan a las revisiones.
 
 ## Base geométrica y procedencia
@@ -21,7 +26,7 @@ La [comprobación de interfaces](../results/definicion-piezas/interfaces-fusion.
 | Característica | Estado y fundamento |
 |---|---|
 | Material elegido | **AlSi7MgCu0.5 T5**, fundición por gravedad, recibida del proveedor en esa condición. Decisión del caso; correspondencia UNE-EN exacta pendiente de cerrar. |
-| Preforma recibida | No se ha localizado un sólido de entrada. [PF-CUL-01, rev. 1](preformas-fabricabilidad.md#preformas-de-referencia-y-superficies) define zonas y parámetros pendientes para el suministro; no es una preforma dimensionada. No se calculan masa de entrada, sobrematerial numérico ni volumen retirado. |
+| Preforma de estudio | [PF-CUL-02](diseno-fabricacion-estudio.md#preformas-nominales), sólido nominal con reservas locales y masa de estudio 15,65 kg. PF-CUL-01 queda como antecedente por zonas. No hay suministro real caracterizado. |
 | Pieza final | Cuerpo con ocho alojamientos de guía y ocho cajas de asiento en la revisión geométrica de entrega, sin instalar guías, asientos, válvulas, levas, tapa ni colector. Se conservan los ocho ejes a 8° de Z. Las cotas de estudio no fijan los ajustes ni la retención. |
 | Envolvente XYZ medida | **566,90 × 270,00 × 80,56 mm**. No incluye útiles, apoyos o preforma. |
 | Volumen de Fusion | **5.338,608 cm³**, precisión solicitada y devuelta VeryHigh. No es una medida de pieza física. |
@@ -85,7 +90,7 @@ El [alcance de entrega](../results/definicion-piezas/alcance-culata-entrega.json
 | Característica | Estado y fundamento |
 |---|---|
 | Material elegido | **42CrMo4 (1.7225), forjado, recibido +QT**. Se conserva la condición de suministro; no se asigna el «Acero» genérico de Fusion. |
-| Preforma recibida | No se ha localizado un sólido de entrada. [PF-CIG-01, rev. 1](preformas-fabricabilidad.md#preformas-de-referencia-y-superficies) define zonas y parámetros pendientes; modalidad de forja, sección efectiva, masa, defectos admisibles y sobrematerial numérico siguen abiertos. |
+| Preforma de estudio | [PF-CIG-02](diseno-fabricacion-estudio.md#preformas-nominales), sólido nominal con reservas locales y masa de estudio 30,31 kg. PF-CIG-01 queda como antecedente por zonas. Matriz y propiedades de suministro no quedan validadas. |
 | Pieza final | Cuerpo mecanizado con inducción localizada en planta y acabado posterior. No se añaden nitrocarburizado, rolado ni tratamiento general para conseguir el +QT de entrada. |
 | Envolvente XYZ medida | **726,70 × 152,00 × 160,00 mm**. |
 | Volumen de Fusion | **3.549,812 cm³**, precisión solicitada y devuelta VeryHigh. |
@@ -186,7 +191,7 @@ La dureza de catálogo no se convierte en requisito ni acredita conformidad con 
 
 Las masas se calculan como m = V × ρ / 10⁹ con V en mm³, ρ en kg/m³ y m en kg. La [derivación](../scripts/derivar_definicion_piezas.py) comprueba coherencia de los ejes y pasos; la comprobación de vigencia contrasta las huellas de sus entradas. No se actualizan resultados históricos de emplazamiento.
 
-Las copias de entrega representan los alojamientos y fondos de la culata y las cuatro redes rectas del cigüeñal. Permanecen abiertos los planos y ajustes de los componentes conjugados, las preformas, la equivalencia normalizada exacta de culata y T5, el suministro de ambos materiales y la validación hidráulica, estructural y de aceptación. Las cotas de estudio permiten revisar la forma; no sustituyen esos datos.
+Las copias de entrega representan los alojamientos y fondos de la culata y las cuatro redes rectas del cigüeñal. Permanecen abiertos los planos y ajustes de los componentes conjugados, los planos de suministro de las preformas, la equivalencia normalizada exacta de culata y T5, el suministro de ambos materiales y la validación hidráulica, estructural y de aceptación. Las cotas de estudio permiten revisar la forma; no sustituyen esos datos.
 
 ## Fuentes técnicas
 

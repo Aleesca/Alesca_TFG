@@ -11,7 +11,9 @@ cigüeñal, generadas desde Autodesk Fusion según sus cabeceras:
 Se conservan como material inicial para el caso base. Su incorporación inicial no
 supone que las geometrías estén validadas. El uso como cuerpos finales y las
 medidas disponibles se detallan a continuación. Las revisiones editables de
-entrega están en [entrega/](entrega/README.md). Las preformas siguen pendientes.
+entrega están en [entrega/](entrega/README.md). Las preformas nominales y
+P-CIG-5-C del [diseño de estudio](../../docs/diseno-fabricacion-estudio.md)
+se guardan aparte en [estudio/](estudio/).
 
 El [criterio metodológico confirmado](../../docs/criterio-inicial-modelado-evaluacion.md#modelos-cad-de-culata-y-cigüeñal)
 define su función en el estudio.
@@ -38,7 +40,8 @@ de Fusion. La [masa preliminar de culata](../../results/emplazamiento/componente
 es de 14,20 kg, calculada con ese volumen y la densidad de referencia de
 2.660 kg/m³ aceptada por el usuario. La ficha de densidad no acredita la
 identidad exacta del grado BMW en condición T5. Las masas de los brutos
-siguen pendientes.
+de estudio se calculan sobre los sólidos de [estudio/](estudio/), sin
+atribuirlas a un lote industrial.
 
 La [definición técnica de piezas](../../docs/definicion-tecnica-piezas.md)
 amplía la identificación de superficies mediante el MCP de Fusion y propone

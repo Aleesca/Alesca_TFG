@@ -1,18 +1,18 @@
 # Preformas y fabricabilidad de culata y cigüeñal
 
-La revisión define dos **referencias condicionadas**, PF-CUL-01 y PF-CIG-01,
-revisión 1, y alternativas geométricas para las comunicaciones de aceite.
-Sus zonas de entrada y entrega están identificadas; sus sólidos de preforma
-no están definidos. No hay fundamento para liberar cotas de bruto,
-sobremateriales, masas de entrada o volúmenes retirados.
+El [diseño de estudio](diseno-fabricacion-estudio.md) modela las preformas
+nominales PF-CUL-02 y PF-CIG-02, sus reservas y los lugares de contacto
+comprobados. Las referencias por zonas PF-CUL-01 y PF-CIG-01, revisión 1,
+se conservan abajo como antecedente. Los sólidos de estudio no son planos
+liberados de fundición o forja.
 
 Los materiales y el alcance siguen los de la
 [definición técnica de piezas](definicion-tecnica-piezas.md): culata
 AlSi7MgCu0.5 T5 por gravedad y cigüeñal 42CrMo4 recibido +QT, con inducción
 localizada en planta. La alternativa T6 continúa sin aprobar. La planta
 entrega la culata mecanizada y lavada antes del montaje externo de guías y
-asientos. No se seleccionan máquinas, herramientas, amarres, secuencias
-detalladas, tiempos ni dotaciones.
+asientos. El diseño de estudio no acredita un útil industrial ni selecciona
+máquinas, herramientas comerciales, tiempos o dotaciones.
 
 ## Geometría de origen y comprobaciones
 
@@ -219,9 +219,15 @@ ni tiempo de fabricación. El cigüeñal de referencia no se ha modificado.
 
 ## Preformas de referencia y superficies
 
+Esta sección conserva las referencias por zonas de revisión 1. Para las
+entradas, reservas, sólidos y masas adoptados en el estudio, usar
+[PF-CUL-02 y PF-CIG-02](diseno-fabricacion-estudio.md#preformas-nominales).
+Para el cigüeñal se adopta P-CIG-5-C de estudio, con puntas y envolventes
+de error comprobadas; P-CIG-5-B, revisión geométrica 2, queda como antecedente.
+
 Las referencias siguientes son definiciones por zonas para preparar el
-plano de suministro. Las caras finales sitúan las zonas, pero no son
-superficies de una preforma ya existente.
+plano de suministro. No son los sólidos de estudio PF-CUL-02 y PF-CIG-02.
+Las caras finales sitúan las zonas del acuerdo con el proveedor.
 
 | Referencia | Entrada vigente | Definición geométrica propuesta | Pendientes que impiden construir el sólido |
 |---|---|---|---|
@@ -242,7 +248,7 @@ superficies permanecen de forja y su integridad aceptable.
 | Culata CUL-5, fijaciones | Zonas macizas o prenucleadas según suministro pendiente. | Fijaciones, centradores y conexiones con función definida. | Tipo de unión, tamaños, posición y eventual prenúcleo; las caras lisas no definen roscas. |
 | Cigüeñal CIG-1/CIG-2 | Reservas radiales y axiales distintas por apoyo/muñequilla. | Mecanizado, inducción localizada y acabado posterior. | Variación de forja/+QT, superficie a sanear, deformación y reserva de acabado tras inducción. La capa endurecida debe verificarse después del acabado. |
 | Cigüeñal CIG-3/CIG-4 | Reservas por cara y diámetro de brida/extremo. | Interfaces de unión y fijaciones. | Centrados, transmisión de par y cotas útiles, además de variación de forja/+QT. |
-| Cigüeñal CIG-5 | Propuesta de zonas macizas. | Cuatro redes de dos taladros intersectantes según P-CIG-5-B, revisión geométrica 2. | Dimensionado hidráulico, fatiga, fondos, desbarbado, limpieza y aceptación. Ø5 de comparación, sin sobrematerial asignado. |
+| Cigüeñal CIG-5 | Propuesta de zonas macizas. | Cuatro redes de dos taladros según P-CIG-5-C de estudio. P-CIG-5-B, revisión geométrica 2, queda como antecedente de la copia de entrega. | Dimensionado hidráulico, fatiga, fondos, desbarbado, limpieza y aceptación. Ø5 de comparación, sin sobrematerial asignado. |
 | Cigüeñal CIG-6 | Contorno de forja por definir en brazos y contrapesos. | Mantener superficies autorizadas; correcciones de equilibrio pendientes. | Flujo de fibra, radios de matriz, salidas, +QT, fatiga y zonas admisibles de corrección. |
 
 ### Criterio para dimensionar las reservas
@@ -266,12 +272,13 @@ tratamientos. Debe comprobarse que no se cuentan dos veces las mismas
 desviaciones. Para un diámetro exterior, la relación nominal es
 `D_preforma = D_entrega + 2·s_radial`; para un alojamiento prenucleado,
 `D_prenúcleo = D_alojamiento − 2·s_radial`. Cada reserva axial se define
-por su cara. Son relaciones geométricas, no valores de `s` ni cadenas de
-tolerancias completas. La contracción del molde o la matriz y los ángulos
+por su cara. Son relaciones geométricas. Los valores de `s` elegidos para
+el estudio están en el diseño nominal; no son cadenas de tolerancia de un
+suministro ni una capacidad demostrada del proveedor. La contracción del molde o la matriz y los ángulos
 de salida pertenecen al diseño del proveedor; no se obtienen escalando el
 cuerpo final para simular una preforma recibida.
 
-## Requisitos y cuestiones abiertas
+## Condiciones para una validación industrial
 
 Se conserva T5 como decisión de culata. La equivalencia exacta con un grado
 EN, el ciclo y las propiedades garantizadas siguen sin acuerdo de
@@ -294,10 +301,9 @@ presión de ensayo, Ra, interferencia, dureza o profundidad endurecida. Las
 referencias descriptivas A/B/C de las fichas no se convierten en datums de
 aceptación por esta revisión.
 
-No se calculan masas de entrada ni volúmenes retirados: faltan sólidos
-coherentes de entrada y entrega, y CUL-E-01 y P-CIG-5 pueden cambiar la
-geometría final. Las masas nominales de los cuerpos de referencia conservan
-su alcance original y no pasan a ser masas de las propuestas.
+Las masas y volúmenes de entrada del estudio se calculan sobre sus sólidos
+nominales separados. No se atribuyen a un suministro real. Las masas
+nominales de los cuerpos originales conservan su alcance.
 
 ## Consulta de CoroPlus
 
