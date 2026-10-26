@@ -1,0 +1,5551 @@
+{
+  "date": "2026-10-26",
+  "fusion_version": "2706.1.14",
+  "document": "Ciguenal v1",
+  "datafile_id": "urn:adsk.wipprod:dm.lineage:wo3mBgbiQXysgOOH9b_2Dw",
+  "version": 1,
+  "latest_version": 1,
+  "document_modified": false,
+  "component": "Ciguenal v1",
+  "body": "Cuerpo1",
+  "is_solid": true,
+  "faces_count": 176,
+  "material_attribute_not_adopted": "Acero",
+  "coordinate_system": "Definición del componente, no ensamblaje; longitudes mm, áreas mm2 y volúmenes mm3.",
+  "bbox_mm": [
+    [
+      -656.7,
+      -76.0,
+      -80.0
+    ],
+    [
+      70.0,
+      76.0,
+      80.0
+    ]
+  ],
+  "envelope_mm": [
+    726.7,
+    152.0,
+    160.0
+  ],
+  "volumes": [
+    {
+      "requested": "High",
+      "returned": "2",
+      "volume_mm3": 3549813.214522714
+    },
+    {
+      "requested": "VeryHigh",
+      "returned": "3",
+      "volume_mm3": 3549812.3059890135
+    }
+  ],
+  "step_reference": {
+    "path": "data/cad/Ciguenal.step",
+    "sha256": "e9eb888a9c65774c80baf6cd9ce2c836f8f3cb75e2c498be157e1a37f189d2ae",
+    "relation": "Referencia local del mismo caso; no se afirma identidad BRep por la huella del STEP."
+  },
+  "script_sha256": "7ce4413dc8b9a88f877c8ce8ea61e4e74eb4e226c3c28a3830552d5f4eed612f",
+  "surface_counts": {
+    "Plane": 53,
+    "Cylinder": 82,
+    "Cone": 1,
+    "Torus": 32,
+    "NurbsSurface": 8
+  },
+  "faces": [
+    {
+      "id": "F000",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/12PvUoFMRCFrRR8ilMLgUkym59W8Ha31XLJTrJgcxVR8CUs7MQXFTsnG7xXTAJzOPmYOUNwsPAB4qe0JLLGl8UaXlYxaVqbSRIaSxbmlEDKdp66ckmVBXcn4Ov1/ePte18+7y5xtT+/UML1vjUJS8nZSIzN8BS1b83ROPElUhHOE22s9jj7d7Z5hG0cwysSoKUn+A0B42kItQPyX4+wPLwcaqvzWqTNT03uH9tcy3PB9Q7YoS9k+g43KlWM504/XdiB3A7EnbwjNVK641XqB5QmIu5XAQAA",
+      "type": "Plane",
+      "area_mm2": 804.2477193189872,
+      "point_mm": [
+        70.0,
+        0.0,
+        0.0
+      ],
+      "bbox_mm": [
+        [
+          70.0,
+          -16.0,
+          -16.0
+        ],
+        [
+          70.0,
+          16.0,
+          16.0
+        ]
+      ],
+      "origin_mm": [
+        70.0,
+        0.0,
+        0.0
+      ],
+      "normal": [
+        1.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "F001",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/31PsUpEMRC0UvArphYCm03eS9IKXnetlo+8TR7YnCIK/oSFnfijYucmT+4OOUwCO5mdzE4IDAs3QtwQ50jWuDxb4+dFTByWaqKM1UsS72MEqbbpqSGOiix8Y0Z8vb5/vH1v8+fdJa625xeq4OZbonjJKRkJoRo/BPUtKRgWlwNl8WmgrlWPsz+rzyP0cR4OPEZoccr20a1tHPU06HRYox2xLfARQ5gfXnallmnJUqenKvePdSr5OeN6A2zQPmnaoxuFCtbDh04DnbO4XSV84PYq6gH5d6/3/xz5hCOfdLT7yj+JGHp8vQEAAA==",
+      "type": "Cylinder",
+      "area_mm2": 524.6459731494961,
+      "point_mm": [
+        -648.3500000000001,
+        3.061616997868383e-16,
+        -54.5
+      ],
+      "bbox_mm": [
+        [
+          -656.7,
+          -5.0,
+          -64.5
+        ],
+        [
+          -640.0,
+          5.0,
+          -54.5
+        ]
+      ],
+      "origin_mm": [
+        -656.6000000000001,
+        0.0,
+        -59.5
+      ],
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "diameter_mm": 10.0
+    },
+    {
+      "id": "F002",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/6WTv0rFMBSHnRR8ijMLgZz8zyp4t7vqWNI0F1yuIgq+hIOb+KLiZpJiriZRwTSFHr7+8uU0NBQYIHAFnkszG4qEuxmJmHeeGLkLxHgVhLdeCGOAxmzK01QxEysEkYiCt8fnl6f3rXu9OoWz7fFJTLDkXYwX3llLvNaBCKmjd7GaMM+dps4LK2nORsdRdeX1KOTlBHBA1ArSM/WQW0kBwmnuJxHeENEQbIhsiGqIbohpiK1I2aqK1R2w+lsozDcP+yUs0875MN0Ff30bpsXdOzjfAGzy2iSKEC5iHav1ZodXqcgM4XKNsAMrqXWDWRkp9ZuRdYysa8Q8fjTyb5MqY1mOfxrxb2OZJDpG8Z8ei1F2jHLIqDpGNWTUHaMeMpqO0QwZbcdoh4zY+32Qjjm7x6Z/br44PwBZ63zMSgUAAA==",
+      "type": "Plane",
+      "area_mm2": 17360.441003737204,
+      "point_mm": [
+        -656.7,
+        0.0,
+        0.0
+      ],
+      "bbox_mm": [
+        [
+          -656.7,
+          -76.0,
+          -76.0
+        ],
+        [
+          -656.7,
+          76.0,
+          76.0
+        ]
+      ],
+      "origin_mm": [
+        -656.7,
+        0.0,
+        0.0
+      ],
+      "normal": [
+        -1.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "F003",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/21Qu0oFMRC1UvArTi0EJo/dJK3g7W6r5ZKdZMFGRRT8CQs78UfFzpks9+HFJCQnZ07OTIbgYOFHsB/SnMgaX2ZrwrywScPSTOKxBc4cQkog0aqeFLkkyCIoM+L77ePz/Wdbvu4ucbU9vxCFU9+aOHDJ2XCMzYQhim/N0Tj2JVLhkAfqWvE4Oxk9H6GnC/BwY4IcXlgtuoeNp14NOh3X0o5YLfiIIcyPrw+11Wkp3KbnxvdPbarlpeB6A2ygnzT66EaggHW5Q0RB5yxuV4k7cHsV9d64vlus938c3Z9HJ477dG7nqH3aTVH9ApbounG9AQAA",
+      "type": "Cylinder",
+      "area_mm2": 7974.618791872339,
+      "point_mm": [
+        -648.3500000000001,
+        -4.653657836759943e-15,
+        76.0
+      ],
+      "bbox_mm": [
+        [
+          -656.7,
+          -76.0,
+          -76.0
+        ],
+        [
+          -640.0,
+          76.0,
+          76.0
+        ]
+      ],
+      "origin_mm": [
+        -648.3500000000001,
+        0.0,
+        0.0
+      ],
+      "axis": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "diameter_mm": 152.0
+    },
+    {
+      "id": "F004",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/21Qu04DMRCkAomvmBrJ0nrtO9ttJNKlhfLk2/NJNAEhIvETFHSIH0V0rH0hCRF+yOPZ8ex6CQwL10NcF8dI1rg8WuPHWUzs5mKi9MVLEu9jBKm26qkijoosfGV6fL2+f7x9b/Ln/TVuNpdXquDqO0XxklMyEkIxvgvqO6VgWFwOlMWnjppWPS7ORstHaOk8HLiP0MMp2xLXsHHUqkGjw1LaCVsLPmEI4+NuO5VpmLOU4bnIw1MZpvySsVoDa9RPmvroVqGCZfExUkHjLO4WCR+5g4pab3g/l/s/jvzn0ZnjIR3/OrY+7Z11/wDHDZYIvQEAAA==",
+      "type": "Cylinder",
+      "area_mm2": 524.6459731494961,
+      "point_mm": [
+        -648.3500000000001,
+        -32.034296249939736,
+        -44.09142619343467
+      ],
+      "bbox_mm": [
+        [
+          -656.7,
+          -39.9732225114021,
+          -53.13651116530941
+        ],
+        [
+          -640.0,
+          -29.9732225114021,
+          -43.13651116530941
+        ]
+      ],
+      "origin_mm": [
+        -656.6000000000001,
+        -34.9732225114021,
+        -48.13651116530941
+      ],
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "diameter_mm": 10.0
+    },
+    {
+      "id": "F005",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/21QsU4DMQxlAomv8IwUyXGSS7JWoltXGE85JyexFISoxE8wsCF+FLHh+EpbKhJHeXl5fnaCQGDBDcAupCmhNa5M1vhpZpPC3EzioXnO7H1KgKLteuyIkiALvjMDfL2+f7x9b8rn/TXcbC6vREHdtyb2XHI2HGMzPkTxrTkaYlciFvY5oGrF4+JsaD0ELefBAQ0JZHPCSgS9Ng61G1A6Lq2dsL3hEwZhetxta6vjXLiNz40fntpYy0uB1RpgDf2RpifdChSwBB1vOlDOwt0ioSN3UKH+De3ncv7Hkf4knTkeytGvo/7T3lnWD9uMmge9AQAA",
+      "type": "Cylinder",
+      "area_mm2": 524.6459731494961,
+      "point_mm": [
+        -648.3500000000001,
+        -32.034296249939835,
+        44.09142619343467
+      ],
+      "bbox_mm": [
+        [
+          -656.7,
+          -39.9732225114022,
+          43.13651116530941
+        ],
+        [
+          -640.0,
+          -29.973222511402202,
+          53.13651116530941
+        ]
+      ],
+      "origin_mm": [
+        -656.6000000000001,
+        -34.9732225114022,
+        48.13651116530941
+      ],
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "diameter_mm": 10.0
+    },
+    {
+      "id": "F006",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/21QPU8DMQxlAolf4RkpkuPk8rFWoltXGE85JyexFISoxJ9gYEP8UcSG4yttqUgc5eXl+dkJAoEFF4DdkKaE1rgyWeOnmU0a5mYSh+Y5s/cpAYq267EjSoIs+M4E+Hp9/3j73pTP+2u42VxeiYK6b03sueRsOMZm/BDFt+ZoiF2JWNjnAVUrHhdnQ+shaDkPDigkkM0JKxH02jjUbkDpuLR2wvaGTxiE6XG3ra2Oc+E2Pjd+eGpjLS8FVmuANfRHmp50K1DAEnS86UA5C3eLhI7cQYX6N7Sfy/kfR/qTdOZ4KEe/jvpPe2dZP/8Pjxa9AQAA",
+      "type": "Cylinder",
+      "area_mm2": 524.6459731494961,
+      "point_mm": [
+        -648.3500000000001,
+        32.034296249939736,
+        44.09142619343467
+      ],
+      "bbox_mm": [
+        [
+          -656.7,
+          29.9732225114021,
+          43.13651116530941
+        ],
+        [
+          -640.0,
+          39.9732225114021,
+          53.13651116530941
+        ]
+      ],
+      "origin_mm": [
+        -656.6000000000001,
+        34.9732225114021,
+        48.13651116530941
+      ],
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "diameter_mm": 10.0
+    },
+    {
+      "id": "F007",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/21QsU4EIRC10sSveLUJyTCwC7SXeN21Wm7YWTaxOY3xEn/Cws74o8bOgT3vzoswhMfjzZsBAsPC9RDXxTGSNS6P1vhxFhO7uZgoffGSxPsYQaqteqqIoyILX5keX6/vH2/fm/x5f42bzeWVKrj6TlG85JSMhFCM74L6TikYFpcDZfGpo6ZVj4uz0eoRWjkPB+4jdHPKaoR2bRy1btDosLR2wtaGTxjC+LjbTmUa5ixleC7y8FSGKb9krNbAGvWRpibdKlSwBB9vKmicxd0i4SN3UFH7G97P5fyPI/9JOnM8lONfx/ZPe2ddP+OOgxm9AQAA",
+      "type": "Cylinder",
+      "area_mm2": 524.6459731494961,
+      "point_mm": [
+        -648.3500000000001,
+        -51.83258013808583,
+        -16.841426193434664
+      ],
+      "bbox_mm": [
+        [
+          -656.7,
+          -61.5878627195616,
+          -23.3865111653094
+        ],
+        [
+          -640.0,
+          -51.5878627195616,
+          -13.3865111653094
+        ]
+      ],
+      "origin_mm": [
+        -656.6000000000001,
+        -56.5878627195616,
+        -18.3865111653094
+      ],
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "diameter_mm": 10.0
+    },
+    {
+      "id": "F008",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/21QsU4DMQxlAomv8IwUyXFyl2StRLeuMJ5yTk5iKQhRiZ9gYEP8KGLDcUpbKhJHeXl5fraMQGDBjcBuiHNEa1yerfHzwiYOSzWRx+o5sfcxAoq26bEhioIs+MaM8PX6/vH2vcmf99dws7m8EgU13xLZc07JcAjV+CGIb0nBELscMLNPA6pWPC7OltZD0HIeHNAYQS4nrERvxzjUbkDp0Fs7YVvDJwzC/LjbllqmJXOdnis/PNWp5JcMqzXAWl1NS7oVKKAHHX8aUM7CXZfQkTuoUGdD+93f/zjSn6Qzx0M5+nXUOe2d5fwAVwHATL0BAAA=",
+      "type": "Cylinder",
+      "area_mm2": 524.645973149496,
+      "point_mm": [
+        -648.3500000000001,
+        -51.83258013808583,
+        16.841426193434664
+      ],
+      "bbox_mm": [
+        [
+          -656.7,
+          -61.5878627195616,
+          13.3865111653094
+        ],
+        [
+          -640.0,
+          -51.5878627195616,
+          23.3865111653094
+        ]
+      ],
+      "origin_mm": [
+        -656.6000000000001,
+        -56.5878627195616,
+        18.3865111653094
+      ],
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "diameter_mm": 10.0
+    },
+    {
+      "id": "F009",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/21QsU4EIRC10sSveLUJyTCwC7SXeN21Wm7YWTaxOY3xEn/Cws74o8bOgT3vzoswhMfjzZsBAsPC9RDXxTGSNS6P1vhxFhO7uZgoffGSxPsYQaqteqqIoyILX5keX6/vH2/fm/x5f42bzeWVKrj6TlG85JSMhFCM74L6TikYFpcDZfGpo6ZVj4uz0eoRWjkPB+4jdHPKaqR2bRy1btDosLR2wtaGTxjC+LjbTmUa5ixleC7y8FSGKb9krNbAGvWRpibdKlSwBB9vKmicxd0i4SN3UFH7G97P5fyPI/9JOnM8lONfx/ZPe2ddP0uAzEO9AQAA",
+      "type": "Cylinder",
+      "area_mm2": 524.6459731494961,
+      "point_mm": [
+        -648.3500000000001,
+        -1.1453548226567658e-14,
+        54.5
+      ],
+      "bbox_mm": [
+        [
+          -656.7,
+          -5.000000000000012,
+          54.5
+        ],
+        [
+          -640.0,
+          4.99999999999999,
+          64.5
+        ]
+      ],
+      "origin_mm": [
+        -656.6000000000001,
+        -1.1702498039093402e-14,
+        59.5
+      ],
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "diameter_mm": 10.0
+    },
+    {
+      "id": "F010",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/21QsUoEMRC1UvArXi0EJpPsJmkFr7tWyyU7mwWbU0TBn7CwE39U7Jxkz1s9zSTw8ubNm0kIDAvXQ1wXx0jWuDxa48dZTOzmYqL0xUsS72MEqbbqqSKOiix8ZXp8PL++vXxu8/vNOS62p2eq4Oo7RfGSUzISQjG+C+o7pWBYXA6UxaeOmlY9To5W60do7TwcOOjFaVisY8A4WkBLhD9sHfkHQxjvnnZTmYY5Sxkeitzel2HKjxmXG2CD+kxTi64UKlg2r5kKGmdxvUh45Q4qar/D+1ju/zjyr6Ijx0M7/nZsP7V31vMFDLMGjb8BAAA=",
+      "type": "Cylinder",
+      "area_mm2": 524.6459731494961,
+      "point_mm": [
+        -648.3500000000001,
+        51.83258013808583,
+        16.84142619343466
+      ],
+      "bbox_mm": [
+        [
+          -656.7,
+          51.5878627195616,
+          13.3865111653094
+        ],
+        [
+          -640.0,
+          61.5878627195616,
+          23.3865111653094
+        ]
+      ],
+      "origin_mm": [
+        -656.6000000000001,
+        56.5878627195616,
+        18.3865111653094
+      ],
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "diameter_mm": 10.0
+    },
+    {
+      "id": "F011",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/21Ru04DMRCkAomvmBrJ0nrtO9ttJNKlhfLkW/skmoAQkfgJCjrEjyI6/AhJiPC6GI/Hs7MygaFhRogZ/OxJKxNnrey8iPLDkpWXMVsJYq33oKKteqqIfUEatjIjvl7fP96+N/Hz/ho3m8urouDqm7xYiSEocS4rO7jim4JTLCY6imLDQE1bPC7OVutHaO0sDNiVgyml0WLoJlCGWh60C9fDnbA18glDmB9325TTtETJ03OWh6c8pfgSsVoDa9QxVX10W2ABffPxpoLGadx1CR+5g4paQN5XP//jyH8enTke2vGvI+0H7//APxAyCoK/AQAA",
+      "type": "Cylinder",
+      "area_mm2": 524.6459731494961,
+      "point_mm": [
+        -648.3500000000001,
+        51.83258013808583,
+        -16.841426193434664
+      ],
+      "bbox_mm": [
+        [
+          -656.7,
+          51.5878627195616,
+          -23.3865111653094
+        ],
+        [
+          -640.0,
+          61.5878627195616,
+          -13.3865111653094
+        ]
+      ],
+      "origin_mm": [
+        -656.6000000000001,
+        56.5878627195616,
+        -18.3865111653094
+      ],
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "diameter_mm": 10.0
+    },
+    {
+      "id": "F012",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/21QsU4DMQxlAomv8IwUyXFyl2RFareuMJ5yTk5iAYRaiZ/owFb1RxEbjq+0cCJOpGf7+dkxAoEF1wO7Lo4RrXF5tMaPE5vYTdVE7qvnxN7HCCjcxseGKAqy4Fukh8/3j8P+a5OPj7dwt7m+EQY13RLZc07JcAjV+C6IbknBELscMLNPHSpXNK4WR/shaDsPDiiI48Qs6BikBONQ5wFNhHm4X9EFD2F82T2XWoYpcx3eKj+91qHkbYb7NcAa2jdNK1oJFDBfumQa0JiFh5lCl9iZhbodOtns/6NIf4oWiud29KOomzopy/sGNLEfk78BAAA=",
+      "type": "Cylinder",
+      "area_mm2": 524.6459731494961,
+      "point_mm": [
+        -648.3500000000001,
+        32.034296249939835,
+        -44.09142619343467
+      ],
+      "bbox_mm": [
+        [
+          -656.7,
+          29.973222511402202,
+          -53.13651116530941
+        ],
+        [
+          -640.0,
+          39.9732225114022,
+          -43.13651116530941
+        ]
+      ],
+      "origin_mm": [
+        -656.6000000000001,
+        34.9732225114022,
+        -48.13651116530941
+      ],
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "diameter_mm": 10.0
+    },
+    {
+      "id": "F013",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/7WRzUrEMBSFXSn4FHctBJKbmybZCs5utros6U0KblRkBnwJF+7EFxV35md0/koR1FLa05OTky+NBAQFugPWxg1OKqHDoAQNIwtnxiQcd4nYM5FzIHO25GVR6LJSQMXp4P3p5fX5Yxnebs7hYnl6lhNYeqNj4uC9YGuTIGNzb/RWIOtgZWDyRtZs7jg5uOp6EupyBBps7ssvk92GXQNCy8pThhR04A5crJDH3lTO73oShvv1XUyxHwOn/jHx7UPqY1gFuFwALGqDKOVXWWbRbtyOFLHxrltEb729FBbRfm/ZKda9lO/peXqvQG4Oos1rzzkkPYFER0h6Fwm/0ehfkGgOCServ+B+s5U5JPxDpJ8f+CcjDyyakQMAAA==",
+      "type": "Plane",
+      "area_mm2": 1517.3322259368238,
+      "point_mm": [
+        -556.25,
+        -48.41898255782964,
+        7.293969100318396
+      ],
+      "bbox_mm": [
+        [
+          -564.0,
+          -62.3204546604044,
+          -39.6366142087044
+        ],
+        [
+          -548.5,
+          -34.5175104552549,
+          54.2245524093412
+        ]
+      ],
+      "origin_mm": [
+        -146.0,
+        -34.5175104552549,
+        54.2245524093412
+      ],
+      "normal": [
+        0.0,
+        0.958819734868193,
+        -0.284015344703923
+      ]
+    },
+    {
+      "id": "F014",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/62RzUrFMBCFXSn4FLMWAmlm0iRbwbu7W12WdJqCGxVR8CVcuBNfVNyZH2+wJVQUS0mnJycnXyYSFHSAPTBqO1rZCfRjJ2icWVg9B2G5D8SOiawFGb3JL1OlbKw6oKT08P708vr8sfdvV6dwtj8+iQ6VcifLxN45wcYEQdrE3MkZoRi9kZ7JaZm9MeNo9eT9JOTtCBBMzIsfHdWMQdkgUGaeomFDcysN49CDbTj1d03CePt4M4VpmD2H4T7w9V0YJv/g4XwHsMsJImFcxDIW5VV5JpfVouCyWDBrajFZ7fKroV1t9GodLuw1oLhTh1Q+W/pvINXN1D8i1XXURCorCtgWEm0h/Rzd7tIy/XCU1KfDuIWEDaRfXMAfkT4BUyV3wZEDAAA=",
+      "type": "Cylinder",
+      "area_mm2": 1431.623772240873,
+      "point_mm": [
+        -556.25,
+        0.0,
+        80.0
+      ],
+      "bbox_mm": [
+        [
+          -564.0,
+          -34.5175104552549,
+          54.2245524093412
+        ],
+        [
+          -548.5,
+          34.5175104552549,
+          80.0
+        ]
+      ],
+      "origin_mm": [
+        -153.75,
+        0.0,
+        44.0
+      ],
+      "axis": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "diameter_mm": 72.0
+    },
+    {
+      "id": "F015",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/61RTUvEMBD1pOCvmLMQyMekSa6Ce9urHks6ScGLiij4Jzx4E/+oeHOSbl23rbuwWNr08fLmzctEggYFpgEy1ndeKmFipwR2PQlv+yw8NRkpEKL3IFlb9LIg7RkpwMI08Pny9v76tY4fN+dwsT49Y4UuvskTUgxBkHNZoHXsm4ITmkx0MhIGK6uWPU4mT+0nobZDMODYj3+W2RrDVoEwsuYpWwoa8BNW15Bzrlngwm9OQnf/fJdyavtIuX3MdPuQ2xSfIlyuAFa1kyjmVwwZDK/e7hSw4a4HidlyBegRVLncDLScdVyX637czVinh4soQ6/fQqTdZpNIOLPWf1kfe5R9U8J/jIQ7w5lFGioORzL7Lu7wBRwZ6RsVgifEkQMAAA==",
+      "type": "Plane",
+      "area_mm2": 1517.3322259368222,
+      "point_mm": [
+        -556.25,
+        48.41898255782962,
+        7.2939691003184395
+      ],
+      "bbox_mm": [
+        [
+          -564.0,
+          34.5175104552549,
+          -39.6366142087043
+        ],
+        [
+          -548.5,
+          62.3204546604044,
+          54.2245524093412
+        ]
+      ],
+      "origin_mm": [
+        -146.0,
+        34.5175104552549,
+        54.2245524093412
+      ],
+      "normal": [
+        0.0,
+        0.958819734868193,
+        0.284015344703923
+      ]
+    },
+    {
+      "id": "F016",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/61RwUrEMBD1pOBXzFkIpJmkTa6Ce9urHks6zYKXVUTBn/DgTfxR8WZmYu1aw8rClhReXt7MvLxoMNAAtkDo/OB1ozAOjbLDhpR3m6Q8tclSIGu9B521rNeMjM+oActMCx/Pr28vn+v4fnMOF+vTs6ww3Hf0ZCmGoKjrkrKuy33H0ClDGDsdyQanRZt7nCw+madBxllA8DpvEFxmxUYrAoVa/PARc37BstJVuK7ChV1Ow3D3tB3T2G8ipf4h0e196sf4GOFyBbCSSYoTuMowg7LMfMLgm7suEpw5BmYCIi/xSqAcnvz1up/uWOqMPETpMPfhzCa2YvH38CNZtH8smqmuEUNGTOE/qdmKpQNa1+twcZXd1MqF5tTKfp9F3Jfa4Q90JMtf3Fa2DdEDAAA=",
+      "type": "Cylinder",
+      "area_mm2": 239.3354098089924,
+      "point_mm": [
+        -556.25,
+        62.57161756937131,
+        -47.19258097155443
+      ],
+      "bbox_mm": [
+        [
+          -564.0,
+          59.000810630623405,
+          -54.0268853898623
+        ],
+        [
+          -548.5,
+          62.9381586373815,
+          -39.6366142087043
+        ]
+      ],
+      "origin_mm": [
+        -556.25,
+        47.9381586373815,
+        -43.8968443792632
+      ],
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "diameter_mm": 30.0
+    },
+    {
+      "id": "F017",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/7VSwUrFMBD0pOBX7FkIJNltk14F3+1d9VjSbQpeniIK/oQHb+KPijeTbZ99tqUiaknbyWSYnWyiwYIBLIGx8I3XRmFojKKmY+WLLirPZSSumMh70Emb9Toj6xMyQJkp4e3x+eXpfRter07hbHt8khQ2+7aeiUNVKXYuKipc8m0rpyxjcDowVYUWbfI4mjxST4OUI0DwJUH6FYmVGE4ECrXkyUsGSvAT1go755Z01SGnobl52LWxrbvAsb6LfH0b6zbcBzjfAGzEQeUOXCSYQD/suJLBwF32Ehy5DOweiFzakOyMpDBDu0n2vmeXfT6r4aEP5iMYvlOfhchfw/xTZJpFtnMfK+/o08/XukwLkX9RatkHV7Y++tihBfjNxcC1yD8v9UcX4wPiYBX0EQQAAA==",
+      "type": "Cylinder",
+      "area_mm2": 2056.8525824048456,
+      "point_mm": [
+        -556.25,
+        6.361792862916251e-14,
+        -80.0
+      ],
+      "bbox_mm": [
+        [
+          -564.0,
+          -59.000810630623306,
+          -80.0
+        ],
+        [
+          -548.5,
+          59.00081063062341,
+          -54.0268853898623
+        ]
+      ],
+      "origin_mm": [
+        -153.75,
+        0.0,
+        0.0
+      ],
+      "axis": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "diameter_mm": 160.0
+    },
+    {
+      "id": "F018",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/7VSTUvFMBD0pOCv2LMQSLLbJrkKvtu76rGk2xS8qIiCf8KDN/GPijc3yfN9tX4gWkqZTKazk2k1WDCALTA2vvfaKIy9UdSPrHwzJuW5TcSBibwHLdqs1xlZL8gAZaaF14en58e3ZXy5OIaT5eGRKGz2HTwTxxAUO5cUNU58h+CUZYxOR6bQ6KIVj4O9q8zTUMYRIHgtC4RG2BKjBlKoS568ZaCdsFnpZjic4cI2p6G/vr8a0tCNkVN3m/jyJnVDvItwugBYlEkqN3AmUEC97WYngxV3XiW44TKwH6DISw3lpFLd6mllnRkqVZhPfNbTsPqYic9MxN3hexFpYm23I5r1v2BLxIpq0L866let0j9Gpp0ytyKbyXszEfFHrX5v/csP/Q6nvDeC0QMAAA==",
+      "type": "Cylinder",
+      "area_mm2": 239.33540980899312,
+      "point_mm": [
+        -556.25,
+        -62.571617569371305,
+        -47.19258097155448
+      ],
+      "bbox_mm": [
+        [
+          -564.0,
+          -62.9381586373815,
+          -54.0268853898624
+        ],
+        [
+          -548.5,
+          -59.000810630623306,
+          -39.6366142087044
+        ]
+      ],
+      "origin_mm": [
+        -556.25,
+        -47.9381586373815,
+        -43.8968443792632
+      ],
+      "axis": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "diameter_mm": 30.000000000000004
+    },
+    {
+      "id": "F019",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/61UTUvEMBD1pOCvmLMQSGcmTXoV3Nte9VjSNAteVhEF/4QHb+IfFW/mw2ZlN67dxX6Qx+vLvJcMqQSEBqgFR8oMRjaC7NAIHlZOGLXywrjWs+scszEggzbqZURoAmqAI9PCx/Pr28vn0r7fnMPF8vQsKDDWHY1jZ7tOOK29YKVD3bHTAh1ZLa3jTsmkDTVOtq7kJyHZMVCwJIYwRuOUo0sKQTIFyhxVOK5wpsLpCtdWOLXDYd6TiZMw3D2tRz/2K+t8/+Dd7b3vR/to4XIBsEjuIhpeBRhAfjB9SbBIEK6zhDZcBDiBJJffvWhKj36bV6rTNA9zD9NI4a1EolmRiopzadyJtG31jxF5VsSiUvsiZpN9u3j4UiuR1azIRdX+bDTF47V3Fw9faiViOytiUeFuw3LQY5dWiYSzIh17PP5eSiVSma0jaKbSuOGKKv/SsNxB9QWkDJSYhAUAAA==",
+      "type": "Plane",
+      "area_mm2": 10344.7517329674,
+      "point_mm": [
+        -548.5,
+        0.0,
+        -1.7763568394002505e-14
+      ],
+      "bbox_mm": [
+        [
+          -548.5,
+          -62.9381586373815,
+          -80.0
+        ],
+        [
+          -548.5,
+          62.9381586373815,
+          80.0
+        ]
+      ],
+      "origin_mm": [
+        -548.5,
+        0.0,
+        0.0
+      ],
+      "normal": [
+        -1.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "F020",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/21QsU4EIRC10sSveLUJyTCwC7QmXnetlht2lk1sTmM08Scs7Iw/auwcIN6dF4HA482bNwwEhoUbIW6IcyRrXJ6t8fMqJg5rMVHG4iWJ9zGCVFv1VBFHRRa+MiO+Xt8/3r63+fPuElfb8wtVcPVdonjJKRkJoRg/BPVdUjAsLgfK4tNATaseZyej1SO0ch4OHBh6OGU1gfszYBx10AJj44/Z+uB0zBHmh5fdUpZpzVKmpyL3j2Va8nPG9QbYoDZqaqc3ChX0xYdIBY2zuO0SPnB7FbX/4bZb9Ps/jvwn6cRxX45/Ham13qeqfgCWHTpXwQEAAA==",
+      "type": "Cylinder",
+      "area_mm2": 446.1061568097411,
+      "point_mm": [
+        -547.5,
+        -2.173748068486552e-15,
+        79.50000000000001
+      ],
+      "bbox_mm": [
+        [
+          -548.5,
+          -35.5,
+          8.5
+        ],
+        [
+          -546.5,
+          35.5,
+          79.50000000000001
+        ]
+      ],
+      "origin_mm": [
+        -162.5,
+        0.0,
+        44.0
+      ],
+      "axis": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "diameter_mm": 71.0
+    },
+    {
+      "id": "F021",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/31QsUoEMRS0UvArphYCLy/ZTdIKXnetlkv2bRZsThEFf8LCTvxRsfMl8Tw4DpOQDJPJvHkhMCzcCHFDnCNZ4/JsjZ9XMXFYi4kyFi9JvI8RpNqqp4o4KrLwlRnx9fr+8fa9zZ93l7janl+ogqvvEsVLTslICMX4IajvkoJhcTlQFp8Galr1ODsarR6hlfNw4MDQwymrD3oQC+Oo5ekcH3FVPPbAe5YwP7zslrJMa5YyPRW5fyzTkp8zrjfABrVRUzu9UaigLz7cVNA4i9su4QP3p6L2P9x2+xv2P0c+4cgnHfdT8Q/yH58RwQEAAA==",
+      "type": "Cylinder",
+      "area_mm2": 446.10615680975695,
+      "point_mm": [
+        -504.5,
+        -2.173748068486552e-15,
+        79.50000000000001
+      ],
+      "bbox_mm": [
+        [
+          -505.50000000000006,
+          -35.5,
+          8.5
+        ],
+        [
+          -503.5,
+          35.5,
+          79.50000000000001
+        ]
+      ],
+      "origin_mm": [
+        -162.5,
+        0.0,
+        44.0
+      ],
+      "axis": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "diameter_mm": 71.0
+    },
+    {
+      "id": "F022",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/6VUu07EMBCkAomv2BrJkh/rR1ok0l0LZeQ4PonmQAgkfoKCDvGjiA4/LuF8MUGBbOQ4k53ZWScOBQ4MhAInpOkNZUTYnhHst44YufXEOOXRNQ7RGKAhN+bTOOMmzBhgRBR8PL++vXxu7PvNOVxsTs9CBo+6g3HobNMQp7UnKHXQHRpNuBNWU+uwkTTlBo2ToyPVo5DKIYhQUiCEaywcGDFiBhE0GcqYqGCmgmEFkxVMVTBdwdghRqG/e9oNfui21vnuwbvbe98N9tHCZQvQJkeEBaGrMA2TfPLvJ23qMmHXOUUkjBcPp/S8UnGR4grkseCJIn0SKHksxZIlUbG0Qrrg4YwnRl58PZE5jkuWsGJphXTBkzMeHrbCEz83tGRJViytkC54asaTmccTLzfB94H7z/D3F6kqFv9Rqv6NltV+0slNY4oly3xpO6wv9ddtVbGoC9K0Gkf+9aiYf6I5wv0XdRUTZIQFAAA=",
+      "type": "Plane",
+      "area_mm2": 10344.751732967401,
+      "point_mm": [
+        -503.5,
+        2.6645352591003757e-14,
+        -8.881784197001252e-15
+      ],
+      "bbox_mm": [
+        [
+          -503.5,
+          -62.9381586373815,
+          -80.0
+        ],
+        [
+          -503.5,
+          62.9381586373815,
+          80.0
+        ]
+      ],
+      "origin_mm": [
+        -503.5,
+        0.0,
+        0.0
+      ],
+      "normal": [
+        -1.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "F023",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/61RwUrEMBD1pOBXzFkIpJlJk1wF97ZXPZZ0moKXVUTBn/DgTfxR8eYkYYvdLRUWmyYZXt68eZNoMNAAtsBofe91ozD2jaJ+ZOXtmJTnNhEHJvIetHAzX+fIeIkaoIy08PX6/vH2vY2fd5dwtT2/EIbJuoNn4hiCYueSIutEdwhOGcbodGQKVheuaJwdfKWehlKOAMGJnmxWUEkQ+UJQqIufipkFzC9gdIChLBbcb1RD//CyG9LQjZFT95T4/jF1Q3yOcL0B2BRdlW/gRkIJ6m/KSQknioHbSsGCmdnhRK/t5k5zb3Wd5eGMPgnM85oyFixNxcyCJTqyZPbSpr5x2VHmqa2sWaJ/tDTl4dEt5cfaK+SxZgnXLP0tfeLD/QCEZ5LTkQMAAA==",
+      "type": "Plane",
+      "area_mm2": 1517.3322259368178,
+      "point_mm": [
+        -495.75,
+        -48.418982557829615,
+        7.293969100318446
+      ],
+      "bbox_mm": [
+        [
+          -503.5,
+          -62.3204546604044,
+          -39.6366142087044
+        ],
+        [
+          -488.00000000000006,
+          -34.5175104552549,
+          54.22455240934131
+        ]
+      ],
+      "origin_mm": [
+        -146.0,
+        -34.5175104552549,
+        54.2245524093412
+      ],
+      "normal": [
+        0.0,
+        0.958819734868193,
+        -0.284015344703923
+      ]
+    },
+    {
+      "id": "F024",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/61STUvEMBD1pOCvmLMQSCaTJr0K7m2veizpNAUvKqLgn/DgTfyj4s1JuhbTLSss9iMZXt6bvLxWA4IB2wBbF/qgjbKxN4r6kVVwY1KBm0TcMlEIoIWb+TpXGKQyQBlp4PPl7f31axs/bs7hYnt6JgzMfYfAxLFtFXufFDkvfYfWK2QbvY5MrdOFKz1OFlfZT0PZjsCCl34yOUFFgIJlgrK6+Jkwu8CsDA78ChNXMPcb09DfP98NaejGyKl7THz7kLohPkW43ABsIAeicgJXUkoxPVhWSjlTEK4nii0YVoszXe8CNbugcamb6XZPNyWE5bz5XrE0q/EfLc06qhpM7PJvFFP5PWSJDln6u3Wlo72UKl3O6WdcsVSLjv8AR1r6BgxosdSRAwAA",
+      "type": "Cylinder",
+      "area_mm2": 1431.6237722408662,
+      "point_mm": [
+        -495.75,
+        6.9171947466478956e-15,
+        80.0
+      ],
+      "bbox_mm": [
+        [
+          -503.5,
+          -34.5175104552549,
+          54.22455240934131
+        ],
+        [
+          -488.00000000000006,
+          34.517510455255,
+          80.0
+        ]
+      ],
+      "origin_mm": [
+        -153.75,
+        0.0,
+        44.0
+      ],
+      "axis": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "diameter_mm": 72.0
+    },
+    {
+      "id": "F025",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/61RwUrEMBD1pOBXzFkITCeTJr0K7m2veizpNAteVhEFf8KDN/FHxZuTlK3bbVFcDE36eHlv8jJBIKjA1iDWhS5gZWzsKsPdRkxwm2SC1ImlEeYQAFWb9ZgRBUUVcGZq+Hh+fXv5XMf3m3O4WJ+eqYJy3T4IS2waI94nw85r3b7xhsRGj1G4cVi0WuPkYJTzEMpxDBa81tOfU1YNpCALjMWSZ+BogeMFrj7grC4O/D6L0N09bfvUt5soqX1Icnuf2j4+RrhcAawgN8TkDlwpVDB8VHYKHCUE14PEfnMTFWUwtJfLXXfrxGdnPtz5cHiI3PQyFyLRT5F4sjmLtF/62KssRBrd/I+RRp+ddakqUajE+S2SXYj0hwc4MtIXjFkX5JEDAAA=",
+      "type": "Plane",
+      "area_mm2": 1517.332225936815,
+      "point_mm": [
+        -495.75,
+        48.41898255782962,
+        7.2939691003184395
+      ],
+      "bbox_mm": [
+        [
+          -503.5,
+          34.517510455255,
+          -39.6366142087043
+        ],
+        [
+          -488.00000000000006,
+          62.3204546604044,
+          54.2245524093412
+        ]
+      ],
+      "origin_mm": [
+        -146.0,
+        34.5175104552549,
+        54.2245524093412
+      ],
+      "normal": [
+        0.0,
+        0.958819734868193,
+        0.284015344703923
+      ]
+    },
+    {
+      "id": "F026",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/7VRTUvFMBD0pOCv2LMQSHaTJr0Kvtu76rGk2xS8PEUU/BMevIl/VLy5SeRJ+4Igar+YTmc204kGBAPUAZMLY9BGURyNsuPMKrg5qcBdstyztSGAFm3W64wwCDJgM9PB2+Pzy9P7Nr5encLZ9vhEFJjnToEtx75X7H1S1nmZO/VeIVP0OrLtnS5amXG0Osp6GspyFgiClhcCJ6wYELoiUKRLnsphg3MNzq84kodbshrGm4fdlKZhjpyGu8TXt2mY4n2E8w3ABnIhKjdwIVBAvbB8KXAvQbisEvriFirMoP5uKTSXV+6Fjw58uvqw+HJH9rMFFFQn1rMREf8jol0MXfhMCYglJLVb25tsI9IPRrd9dNCaWbWEqxa/i0iNiL/YoD+K/AGJxXEA0QMAAA==",
+      "type": "Cylinder",
+      "area_mm2": 239.33540980899232,
+      "point_mm": [
+        -495.75,
+        62.57161756937131,
+        -47.19258097155443
+      ],
+      "bbox_mm": [
+        [
+          -503.5,
+          59.000810630623306,
+          -54.0268853898624
+        ],
+        [
+          -488.00000000000006,
+          62.9381586373815,
+          -39.6366142087043
+        ]
+      ],
+      "origin_mm": [
+        -495.75,
+        47.9381586373815,
+        -43.8968443792632
+      ],
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "diameter_mm": 30.0
+    },
+    {
+      "id": "F027",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/72SwUrEMBCGPSn4FHMWAsnMpE2vgnvbqx5LmmbBi4oo+BIevIkvKt6cTGWl3VAQxaY0w98/3/xJawHBATWQyIchWGcoDs7wsEsm+F02ITWZU5eYQwAr3uK3pcIglQMuSgPvTy+vzx/b+HZ1Cmfb4xNxYOGOIXGKXWdS22bDvhXu2LUGE8XWxsSdt+oVxtHi0n4WtB0DQWgYZPKiygKEVg2GrOaZNKxoTUULC43k4edEC8Pt482Yx34XU+7vc7q+y/0YHyKcbwA2yjDlBC6klGK6Ud9oubcgXE4W+tZmLiyF1fSse+Wv3aBUTlNNY8ahA45d41D5JKpXI+N/ROZZkxnHLdbhgluJvIdwJfIvWtU5dHDKNQ7qTDrWItNa5J+3+qMf4xNiy/VHEQQAAA==",
+      "type": "Cylinder",
+      "area_mm2": 2056.852582404836,
+      "point_mm": [
+        -495.75,
+        5.3014940524302084e-15,
+        -80.0
+      ],
+      "bbox_mm": [
+        [
+          -503.5,
+          -59.000810630623306,
+          -80.0
+        ],
+        [
+          -488.00000000000006,
+          59.000810630623306,
+          -54.0268853898624
+        ]
+      ],
+      "origin_mm": [
+        -153.75,
+        0.0,
+        0.0
+      ],
+      "axis": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "diameter_mm": 160.0
+    },
+    {
+      "id": "F028",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/7VSTUvEMBD1pOCvmLMQmM5M2vQquLe96rGk0yx4WUUU/BMevIl/VLyZj/2ga1ARbUqYvLx582ZaBIIGuAVl60aHjWE/NkbGlRpnV8E4bYNoryLOAUZu4mOKyMWoAUlIC2+Pzy9P70v/enUKZ8vjk8igpDs5FfV9b7TrghHbRd2p7wwp+w69Sm8xc6PG0cGT6yHkcgIMDuOBwUY0JhAUQ4Yx+ykYVbCugvEBxnGzcybCePOwnsI0rLyG4S7o9W0YJn/v4XwBsMj1TZrARQxjUF7KNzncUQguC4X32IxFKcDsXnKvsumG8okyklZdh2eCZWzbvLJXLNJXFmV2ObOYOi5FyqLyD2yK8Z+1WrG8U5N/tCyfporbqe7zivGKRf7RVL+X/uWH/gA+Hnr50QMAAA==",
+      "type": "Cylinder",
+      "area_mm2": 239.3354098089909,
+      "point_mm": [
+        -495.75,
+        -62.571617569371305,
+        -47.19258097155448
+      ],
+      "bbox_mm": [
+        [
+          -503.5,
+          -62.9381586373815,
+          -54.0268853898624
+        ],
+        [
+          -488.00000000000006,
+          -59.000810630623306,
+          -39.6366142087044
+        ]
+      ],
+      "origin_mm": [
+        -495.75,
+        -47.9381586373815,
+        -43.8968443792632
+      ],
+      "axis": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "diameter_mm": 30.000000000000004
+    },
+    {
+      "id": "F029",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/71SwUrEMBT0pOBXvLMQSPJe2uQquLe96rGkryl4WUUU/AkP3sQfFW++pF2W7tayKFpKM0wm8yZDNVgwgBUwOt96bRTG1ihqe1be9Ul5rhJxYCLvQYs263VG1gsyQJmp4OP59e3lcx3fb87hYn16JgqbfTvPxDEExXWdFLlafLtQK8sYax2ZgtNFKx4ne0+Zp6GMI0DwFYEsTlg5YCEUgUJd8mQubx5yNMPpPQ7l46ashvbuadOlrukjp+Yh8e19arr4GOFyBbCCXIjKDVwJFDC8dreTwchdDxLccROVzaDUIHampDBj3VTuXmr+1gcnhlsfHG8/nN46DOxSZJyJTAeR8dhR/xGZliLb2VFHt/yLqy9Ftn8Y+ec/2BcpTiNuEQQAAA==",
+      "type": "Cylinder",
+      "area_mm2": 2056.852582404836,
+      "point_mm": [
+        -442.25,
+        -5.301494052430209e-14,
+        80.0
+      ],
+      "bbox_mm": [
+        [
+          -450.0,
+          -59.000810630623405,
+          54.0268853898624
+        ],
+        [
+          -434.5,
+          59.00081063062331,
+          80.0
+        ]
+      ],
+      "origin_mm": [
+        -267.75,
+        0.0,
+        0.0
+      ],
+      "axis": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "diameter_mm": 160.0
+    },
+    {
+      "id": "F030",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/7VRwUrEMBD1pOBXzFkIJJlJm1wF97ZXPZY0TcHLKqLgT3jwJv6oeHMmsa52yyqKbVNeXl7evEw0WDCADSR0vvfaKIy9UdSPSXk3ZuVTkymFROQ9aNaKXguynpEBEqaBl/vHp4fXdXy+OIaT9eERK6z4Dj5RiiGo1LZZkWvZdwitsgljq2Oi4HTRssfB7Cn1NJRyBAhe8wTBMSvmNQYo1BUwY3hxzlp+ww6HxXrOuc+chv7qbjPkoRtjyt1NTpfXuRvibYTTFcAKpCFKOnDGkEH97HZFwDt3XiW45QTYCRR5aUM5qWShMmxtcGFkLPt8VMPqUy9mQvJfiPi1+D9FpJ2I9qc++7pKC5H/UGrZB2dHN2Xf5CCzfRFxX1e/v7BfRnoD/JFJ8dEDAAA=",
+      "type": "Cylinder",
+      "area_mm2": 239.33540980899198,
+      "point_mm": [
+        -442.25,
+        62.571617569371305,
+        47.19258097155448
+      ],
+      "bbox_mm": [
+        [
+          -450.0,
+          59.000810630623306,
+          39.6366142087044
+        ],
+        [
+          -434.5,
+          62.9381586373815,
+          54.0268853898624
+        ]
+      ],
+      "origin_mm": [
+        -442.25,
+        47.9381586373815,
+        43.8968443792632
+      ],
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "diameter_mm": 30.000000000000004
+    },
+    {
+      "id": "F031",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/61RwUrEMBD1pOBXzFkITDKTJr0K7m2veizpNAUvKqLgT3jwJv6oeDNJF3ezdquHLaV9vLy8eTODYEADNSBkfe9RKwq9VtyPorwdo/LSRJZWmL0HTNqsx4yMT0gDZ6aBz5e399evdfi4OYeL9elZUpjsO3hhCW2rxLmo2LrkO7ROGaHgMAi3Fos2eZzsPaUeQinHQOCSX/rZxGbzcqhBEZY8E2dnOJzhzB6X3WytROjvn++GOHRjkNg9Rrl9iN0QngJcrgBWkAei8gSuEkxges32JIMNdz1JaMtVKpPBNF4uvZaxHrxHlQFuFqF/FmQWI9FSpL+tq3v8qxXabYV2FrUUiWcicTWcA5Gm7xEj1cWOFOn/C/8GdSff6JEDAAA=",
+      "type": "Plane",
+      "area_mm2": 1517.3322259368165,
+      "point_mm": [
+        -442.25,
+        48.41898255782965,
+        -7.2939691003184
+      ],
+      "bbox_mm": [
+        [
+          -450.0,
+          34.5175104552549,
+          -54.2245524093412
+        ],
+        [
+          -434.5,
+          62.3204546604044,
+          39.63661420870441
+        ]
+      ],
+      "origin_mm": [
+        -260.0,
+        64.5698934752721,
+        47.2305923802785
+      ],
+      "normal": [
+        0.0,
+        0.958819734868193,
+        -0.284015344703923
+      ]
+    },
+    {
+      "id": "F032",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/61RTUvFMBD0pOCv2LMQyMemSa+C7/aueizpNgUvKvIe+Cc8eBP/qHhzk9hgS6kolrRZJrOzk6kEDQpMA2Ss771UwoReCexHEt6OUXhqIlJLiN6DZG7iy1Rpz5UCTEgD708vr88f+/B2cw4X+9MzZuikO3hCCm0ryLko0DrWHVonNJngZCBsrcxc1jhZPHmehDwOwYBjPd4so0mc30QQRmY/BVMrmF1giWXLJRZM8x2T0N8f74Y4dGOg2D1Gun2I3RAOAS53ADtIgYiUwBWXXJSl80kuK0XDdaGYjOnZYaXLr0BVDXrRZ2b0KlDYmBOZElixVIfpf7RU+3DVUukoxrYs4Zaln6XXU5qrT1dJOU3fLUtmxdIvfsAfLX0CENLFX5EDAAA=",
+      "type": "Cylinder",
+      "area_mm2": 1431.6237722408669,
+      "point_mm": [
+        -442.25,
+        -3.004671718168806e-15,
+        -80.0
+      ],
+      "bbox_mm": [
+        [
+          -450.0,
+          -34.517510455255,
+          -80.0
+        ],
+        [
+          -434.5,
+          34.5175104552549,
+          -54.2245524093412
+        ]
+      ],
+      "origin_mm": [
+        -267.75,
+        5.38844591624836e-15,
+        -44.0
+      ],
+      "axis": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "diameter_mm": 72.0
+    },
+    {
+      "id": "F033",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/61RwUrEMBD1pOBXzFkITJPJJr0K7m2veizpNAUvKqLgT3jwJv6oeHMm7bput+7CYlvSx5uXl5cZBAsVuAWw87GNWBmX2spQ27OJvs8m8iIT10wUI6BoVY+KbBRUASmzgM+Xt/fXr1X6uDmHi9XpmSis+naRiVNdGw4hG/JBfLs6GMsuBUxMtceiFY+TyVPOQyjHETgI4ic/L6yay6sC47Dk0VIlRZywqrQzHM1w/jeH0N4/33W5a/rEuXnMfPuQmy49JbhcAixBG2K0A1cCBQyf3VQUjNz1IHEbToFdgyLHsaFU0g3r/L4fd7feZ4dBjLd1c5G2D5tEoh1r+5f1sVfZ1yX6x0i01ZydSG6c/qFIbt/gDg/gyEjfEElHvZEDAAA=",
+      "type": "Plane",
+      "area_mm2": 1517.332225936815,
+      "point_mm": [
+        -442.25,
+        -48.41898255782962,
+        -7.2939691003184315
+      ],
+      "bbox_mm": [
+        [
+          -450.0,
+          -62.3204546604044,
+          -54.2245524093412
+        ],
+        [
+          -434.5,
+          -34.517510455255,
+          39.6366142087043
+        ]
+      ],
+      "origin_mm": [
+        -260.0,
+        -34.5175104552549,
+        -54.2245524093412
+      ],
+      "normal": [
+        0.0,
+        -0.958819734868193,
+        -0.284015344703923
+      ]
+    },
+    {
+      "id": "F034",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/61RwUrEMBT0pOBXvLMQSPJe2uQquLe96rGkryl4WUUU/AkP3sQfFW/mJa7VbkFXtrQwmcybTCcaLBjABhid7702CmNvFPUjK+/GpDw3iTgwkfegs1b0WpD1GRkgYRp4e3x+eXpfx9erUzhbH59khRXfwTNxDEFx2yZFrs2+Q2iVZYytjkzB6aLNHkezp5ynoRxHgOB1XiC4zIp55kSgUJc8smXypp6xosQdzkJY0LnvnIb+5mEzpKEbI6fuLvH1beqGeB/hfAWwAilESQMXGWZQXzvtCPjkLqsEJ06A3YIir/WWQksa+ZbnvtyxztlyEdVh8qHSUXVbiPjz8ANFpJ2IdjtnSqB6cfhLa7QQaQ/r5Tmc/cq/WsM/tbb/BR0o8gfqoQTG0QMAAA==",
+      "type": "Cylinder",
+      "area_mm2": 239.3354098089913,
+      "point_mm": [
+        -442.25,
+        -62.571617569371334,
+        47.19258097155436
+      ],
+      "bbox_mm": [
+        [
+          -450.0,
+          -62.9381586373815,
+          39.6366142087043
+        ],
+        [
+          -434.5,
+          -59.000810630623405,
+          54.0268853898623
+        ]
+      ],
+      "origin_mm": [
+        -442.25,
+        -47.9381586373815,
+        43.8968443792632
+      ],
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "diameter_mm": 30.0
+    },
+    {
+      "id": "F035",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/61UTUvEMBD1pOCvmLMQSDKTJr0K7m2veixpmgUvKqLgn/DgTfyj4s18bLMfjWxdbQsdXl/evDcJ5SBBADbgUJnecMHQ9oJRv3LMqJVnxjWeXOuIjAEeuJHPYyVNqARQRBr4fHl7f/1a2o+bc7hYnp4Fhoy6g3HkbNsyp7VnpHTQHVrNpEOruXXUKp64QeNk70r9OKR2BBhaIkF4x8ZRHVRiMOTJUMQktBMMw+IpxisYVjBZwUQFa7YxDv39893gh25lne8evbt98N1gnyxcLgAWEGfJBGi4CmUo8iPTl1QWioTrTMENtsOSsUgTDDmzM7HeKUpjSzv0ow7uCI46uJ5bXj0qZLRiWc6yXFiUW4lJq/+KWrFIsywWlhot7qc/NlrFkpplqbCabenR3F+iVCw1sywVFm5LHz5rh6NULOEsS78/xsdGq1gsq3UsxCgtN1hh5V+aLHdgfQNode/chAUAAA==",
+      "type": "Plane",
+      "area_mm2": 10344.7517329674,
+      "point_mm": [
+        -434.5,
+        0.0,
+        0.0
+      ],
+      "bbox_mm": [
+        [
+          -434.5,
+          -62.9381586373815,
+          -80.0
+        ],
+        [
+          -434.5,
+          62.9381586373815,
+          80.0
+        ]
+      ],
+      "origin_mm": [
+        -434.5,
+        0.0,
+        0.0
+      ],
+      "normal": [
+        -1.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "F036",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/22QMU8EIRCFrTTxV7zahASGYYHWxOuu1XLDzrKJjRqjiX/Cws74R42dA5u701Mgy+Px7RvAguDgB4gPaUrWGV8mZ3haxKSwVJNkqCxZmFOCVbbxtilKqhy4OQM+X97eX7+25ePmHBfb0zMlqOXOSVhKzkZirIZD1Nw5R0PiS7RFOAfbWc04OWq9nkUvx/CgSNDJq9vCMXTAeNvPg77Bf9xGhp+exXT/fDfXeVyK1PGxyu1DHefyVHC5ATZoFzXtplcqVayDDjtNdM/hekXo4O0p29+H+tdhXf+TSL9+Okrcl6NdYnurXVfqG1C5lgTBAQAA",
+      "type": "Cylinder",
+      "area_mm2": 446.10615680975695,
+      "point_mm": [
+        -433.5,
+        3.2146978477618075e-15,
+        -8.5
+      ],
+      "bbox_mm": [
+        [
+          -434.5,
+          -35.5,
+          -79.50000000000001
+        ],
+        [
+          -432.5,
+          35.5,
+          -8.499999999999996
+        ]
+      ],
+      "origin_mm": [
+        -276.5,
+        5.38844591624836e-15,
+        -44.0
+      ],
+      "axis": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "diameter_mm": 71.0
+    },
+    {
+      "id": "F037",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/32QsUoEMRCGrRR8iqmFwGQyu0laweuu1XLJTrJgoyJ34EtY2IkvKnZOZtGT4zAJyZ8/P98kQSDwEEaQMKQ5oXehzN7xvIhLw9JckrGxZGFOCVCzPY9dUVLlgbszwufL2/vr17Z83F3C1fb8QhPUuTUJS8nZSYzN8RCVW3N0JKFELMJ5QMsq4+yoWT0EK8cQgCKBLkHdDodoARfQ7rN66cgLdkX+6yLMj/uH2uq0FGnTc5P7pzbVsitwvQHYGMP1l96oVLEOOpx0YZ6H2zVCB+83hfY/ZLOHdf8fkU4Q6STxp6v+BnLASU3BAQAA",
+      "type": "Cylinder",
+      "area_mm2": 446.10615680975695,
+      "point_mm": [
+        -390.50000000000006,
+        3.2146978477618075e-15,
+        -8.5
+      ],
+      "bbox_mm": [
+        [
+          -391.50000000000006,
+          -35.5,
+          -79.50000000000001
+        ],
+        [
+          -389.5,
+          35.5,
+          -8.499999999999996
+        ]
+      ],
+      "origin_mm": [
+        -276.5,
+        5.38844591624836e-15,
+        -44.0
+      ],
+      "axis": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "diameter_mm": 71.0
+    },
+    {
+      "id": "F038",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/62UTUvEMBCGPSn4K+YsBJLMpEmvgnvbqx6XNM2CFxVR8E948Cb+UfFmPkzdbEOXRZt+hLczz7zTtOUgQQB24FCZwXDB0A6C0bB1zKitZ8Z1nlzviIwBHmJjPI8zacJMAEWlg8+Xt/fXr7X9uDmHi/XpWYiQkTsaR872PXNae0ZKB+7YayYdWs2to17xFBsYJ3tbqschlSPAUBIJwjUWjnTIjhjyZChr/UyjMOYab2iiocmGho26elfjMNw/341+3Gyt85tH724f/Ga0TxYuVwCr5JyJkHQVpmGSd/l7Z5W6TNp1DsGkyermFM6Tz9JBOVPymlZon4NV+gQsnJyBaeSOZSLFsWQZG5b/UKri0IyDmSN2Fi+flyxSw+IR6CpPzfKo5PGplcOWVMPSEegqr5vlqd1W6OfZ4oGF7BqWjkC339maXlopL0A8lizJpc/hMPq/PqOGRV1BpgXZ86+Ls/wTFaXCNxa2N52EBQAA",
+      "type": "Plane",
+      "area_mm2": 10344.7517329674,
+      "point_mm": [
+        -389.5,
+        -2.220446049250313e-14,
+        0.0
+      ],
+      "bbox_mm": [
+        [
+          -389.5,
+          -62.9381586373815,
+          -80.0
+        ],
+        [
+          -389.5,
+          62.9381586373815,
+          80.0
+        ]
+      ],
+      "origin_mm": [
+        -389.5,
+        0.0,
+        0.0
+      ],
+      "normal": [
+        -1.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "F039",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/7VSTUvEMBD1pOCvmLMQSDLTNrkK7m2veizpNAUvKrIL/gkP3sQ/Kt5MZtduP9YelG0KHV4e7715VIMFA1gCY+Eap43C0BhFTcfKFV1UjstI7JnIOdCJm/k6T9alyQBlpITPl7f31691+Li7hKv1+UVi2KzbOiYO3iuuqqioqJJu6ytlGUOlA5MvtHCTxtnkET8NYkeA4EqC9CkSmsXBC0Ghljz5KscxE9QmjI5geoYlhyGmoXncPrSxrbvAsX6OfP8U6zZsAlyvAFbCVtnyJo1p2L32cJOHPXa7o+ABG7FsHqSGfgOzr5tkd6n5Vx0cCf7ooOxEcmyvgHKWIuORyL0Dzaz0RNpOrE8YeRxmEtnOWqZh5GHLZqnlf6y+1LI9YeS//2DfzG+uhxEEAAA=",
+      "type": "Cylinder",
+      "area_mm2": 2056.852582404847,
+      "point_mm": [
+        -381.75,
+        2.1205976209720843e-14,
+        80.00000000000001
+      ],
+      "bbox_mm": [
+        [
+          -389.5,
+          -59.000810630623405,
+          54.0268853898623
+        ],
+        [
+          -374.0,
+          59.00081063062349,
+          80.0
+        ]
+      ],
+      "origin_mm": [
+        -267.75,
+        0.0,
+        0.0
+      ],
+      "axis": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "diameter_mm": 160.0
+    },
+    {
+      "id": "F040",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/71RwUrFMBD0pOBX7FkIbLPbNrkKvtu76rGk2xS8qIiCP+HBm/ij4s1kA8/XviCoYFPKZDo7O5sgWGiAOhBq3eiwMRTGxvA4i3HtHI2TLrJ4YXYOMGmzHjOyLqEGODMdvD+9vD5/bMPb1SmcbY9PksJm38kJS/DeSN9Hw22ffCffGysUegzCvkXVJo+j1aP9ELQdA4HDtCFoE5sKuMQAQ1hAbgiuwvkDjtV4nyMdZcEijLePN1OchjlIHO6jXN/FYQoPAc43ABvtZXLZRYIJlNfqH4U7iYXLIqEvbqGyGeRjwHKgmjsvq5PnHeta+NCBDxafZm/G8q1EtP8RkRdNFj7Nqs6ufCuRdyZcifyHVnUfqp4qq0up/i4iVSL+4MJ+GekTIQhZodEDAAA=",
+      "type": "Cylinder",
+      "area_mm2": 239.33540980899147,
+      "point_mm": [
+        -381.75,
+        62.571617569371305,
+        47.19258097155448
+      ],
+      "bbox_mm": [
+        [
+          -389.5,
+          59.000810630623505,
+          39.6366142087044
+        ],
+        [
+          -374.0,
+          62.9381586373815,
+          54.0268853898623
+        ]
+      ],
+      "origin_mm": [
+        -381.75000000000006,
+        47.9381586373815,
+        43.8968443792632
+      ],
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "diameter_mm": 30.000000000000004
+    },
+    {
+      "id": "F041",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/7VRsU7EMAxlAomv8IwUyUncS7oicdutMFapm0osB0Ig8RMMbIgfRWzY6XFHr+VggKpqX5+fn19jBAcW/ALYV7GNaI1PrTXU9mxi1WcTeZGJayaKEVC0qkdFLgqyQMos4O3x+eXpfZVer07hbHV8Igqnvl1k4lTXhkPIhqogvl0djGOfAiamusKiFY+jvavMQyjjCDwE8ZNXJaw0UClaMB5LHi3ZGVaVOMO5CechfuUQ2puHdZe7pk+cm7vM17e56dJ9gvMlwLKojY68EChguN2uomDDXQ4Sv+NGKqdgOF4q/1qO9ds+PzLAzSLsdkHuYCR/KNLP1qO+rZwmfcPSXFmLfs9EGjftWePEenRKn+H0+YeR3H9E+v3CPwATwjp1kQMAAA==",
+      "type": "Plane",
+      "area_mm2": 1517.3322259368238,
+      "point_mm": [
+        -381.75,
+        48.41898255782965,
+        -7.2939691003184
+      ],
+      "bbox_mm": [
+        [
+          -389.5,
+          34.5175104552549,
+          -54.2245524093412
+        ],
+        [
+          -374.0,
+          62.3204546604044,
+          39.63661420870441
+        ]
+      ],
+      "origin_mm": [
+        -260.0,
+        64.5698934752721,
+        47.2305923802785
+      ],
+      "normal": [
+        0.0,
+        0.958819734868193,
+        -0.284015344703923
+      ]
+    },
+    {
+      "id": "F042",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/61RTUvEMBD1pOCvmLMQyMe0Sa+Ce9urHks6ScGLiij4Jzx4E/+oeHOSrMF0ywqLpbSTl/fevEwkaFBgeiDTuclJJYyflMBpJuG6OQpHfUQaCNE5kMxNfJkq7bhSgAnp4fPl7f31a+s/bs7hYnt6xgydfIMjJD8MgqyNAjvLvmGwQpPxVnrCoZOZyx4niyf3k5DbIRiw7Me/jlEWpMaJIIzMeQqmFpjJEZcoRwO3oja/MQnT/fNdiGGcPcXxMdLtQxyDf/JwuQHYZAeR7K+45KK8Ou/kslI0XBeKyZhuNitd7gaq6qAXuko3e7oyIZ3Pm9Yrkapa/2OkqsPGoLBxpyjBDkXCQ5H+tm50uDelRpfm9PNdidSKjr+AIyN9A2UYaPeRAwAA",
+      "type": "Cylinder",
+      "area_mm2": 1431.6237722408734,
+      "point_mm": [
+        -381.75,
+        -3.004671718168806e-15,
+        -80.0
+      ],
+      "bbox_mm": [
+        [
+          -389.5,
+          -34.517510455255,
+          -80.0
+        ],
+        [
+          -374.0,
+          34.5175104552549,
+          -54.2245524093412
+        ]
+      ],
+      "origin_mm": [
+        -267.75,
+        5.38844591624836e-15,
+        -44.0
+      ],
+      "axis": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "diameter_mm": 72.0
+    },
+    {
+      "id": "F043",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/61RwUrEMBD1pOBXzFkIJJlpk14F97ZXPZZ0mgUvq4iCP+HBm/ij4s3MlK3bbVFcLG36eHlv5mViwYMDrIGxil20zmDqnKFuwyZWm2wi15m4YaIYwRat6K0gHwtyQMLU8PH8+vbyuU7vN+dwsT49KwovdfvIxKlpDIeQDVWh1O2bYDxjCjYxNZVVbalxcvBoPwvajgAhlHrlVxW2GIQRgUGreYRDiDNOAs45OuBQj+L2WQvd3dO2z327SZzbh8y397nt02OCyxXASnsZsV0VWMDwet1ROEo8XA8S/OYmKi9gGC/pyXbrxIczn9357HAROgP5FiL5nyLRZHMWab/0sUdZiDS66R8jjT6cTclpFK9xfouEC5H+cAFHRvoCQVijM5EDAAA=",
+      "type": "Plane",
+      "area_mm2": 1517.3322259368217,
+      "point_mm": [
+        -381.75,
+        -48.41898255782962,
+        -7.2939691003184315
+      ],
+      "bbox_mm": [
+        [
+          -389.5,
+          -62.3204546604044,
+          -54.2245524093412
+        ],
+        [
+          -374.0,
+          -34.517510455255,
+          39.6366142087043
+        ]
+      ],
+      "origin_mm": [
+        -260.0,
+        -34.5175104552549,
+        -54.2245524093412
+      ],
+      "normal": [
+        0.0,
+        -0.958819734868193,
+        -0.284015344703923
+      ]
+    },
+    {
+      "id": "F044",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/7VSTUvFMBD0pOCv2LMQSLLbNrkKvtu76rGk2xS8qIiCf8KDN/GPijc3W161fQV9oP1iO52ZnWxqwYMDrIGxCl2wzmDqnKFuYBOqIZvAdSaOTBQCWOEWvi2VD1I5oILU8P708vr8sU1vV6dwtj0+EYYvvn1g4hSj4abJhqpGfPvYGM+YGpuYYmWVKx5Hi0P7WdB2BAjBygtCJagISM5CMGg1T8GEs4cV5T4vLjDUpbjvqIXu9vGmz307JM7tfebru9z26SHB+QZgo71MkV1IKcV4ef2i5UTxcDlS8AubsXwpxuXqQDVjudd1ODMo47NT+t2TdOU7t5WI/j8i0sx0pnMayGsoXJ/aJKKVSAdYr+twZqA/3WJq/uep4a+mdvgG/VHkT1mTpc3RAwAA",
+      "type": "Cylinder",
+      "area_mm2": 239.3354098089924,
+      "point_mm": [
+        -381.75,
+        -62.571617569371334,
+        47.19258097155436
+      ],
+      "bbox_mm": [
+        [
+          -389.5,
+          -62.9381586373815,
+          39.6366142087043
+        ],
+        [
+          -374.0,
+          -59.000810630623405,
+          54.0268853898623
+        ]
+      ],
+      "origin_mm": [
+        -381.75000000000006,
+        -47.9381586373815,
+        43.8968443792632
+      ],
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "diameter_mm": 30.0
+    },
+    {
+      "id": "F045",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/71Sy0rEQBD0pOBX9FkYmEdnHlfBve1Vj2HSmYAXFVHwJzx4E39UvNk92XXdNYZF0TCQoqamuqYSDRYMOA/kmthFbZTLnVHYDaRiMxQVyRekRIgxgmat6LUgGxkZQGE8vD48PT++LfPLxTGcLA+PWGHFt4+ElFNSFEJR2AT27VNQllwOOhOmRlctexzsPHWehjoOwUH0HvjVMMsHkIEIlNM1j2xJvLTDijJMcH7itGP+E6uhu76/6kvfDplKe1vo8qa0fb7LcLoAWIBUoqSDM4YMxmU3OwJW3PkocRtuS2UF1CLYztQUZlU41tvXor/1cVuGax8nH+Hj9NphZOciu4nI+CWy23fUf0TGuch2ctTeLf/i6nOR7R9G/vkP9g5Rlw6FEwQAAA==",
+      "type": "Cylinder",
+      "area_mm2": 2056.852582404836,
+      "point_mm": [
+        -328.25,
+        -5.301494052430209e-14,
+        80.0
+      ],
+      "bbox_mm": [
+        [
+          -336.0,
+          -59.000810630623405,
+          54.0268853898624
+        ],
+        [
+          -320.50000000000006,
+          59.00081063062331,
+          80.0
+        ]
+      ],
+      "origin_mm": [
+        -267.75,
+        0.0,
+        0.0
+      ],
+      "axis": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "diameter_mm": 160.0
+    },
+    {
+      "id": "F046",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/7VRTUvEMBD1pOCvmLMQSJNJk1wF97ZXPZZ0moKXVUTBP+HBm/hHxZuZqXXdNVRRLP14fXl582aiwUADtgWyLvRBN8qmvlHYj6SCG7MK1GakSIghgC5a1mtGJhTUADLTwsv949PD6zo9XxzDyfrwqCgM+w6BkFKMirzPCp0vvkP0ypBNXifC6LRoi8fB3iX1NEg5BAtBI5SPK2zZgNCKQFkteXiptFL4XZaVrqI04Kts/Mxq6K/uNkMeujFR7m4yXV7nbki3CU5XACvgoSiewlmBBUy32a4weOfOJ4ndcgzMDEQuo5BujfRiZcAyZGH4qft8VLOTz3Q4M+J3JeJu8X+KiF8imp/6LE0VK5H/UKruY/dab2Tf7MB/SxHt0lS/P7BfRnoDzZ1KHdUDAAA=",
+      "type": "Cylinder",
+      "area_mm2": 239.33540980899198,
+      "point_mm": [
+        -328.25,
+        62.571617569371305,
+        47.19258097155448
+      ],
+      "bbox_mm": [
+        [
+          -336.0,
+          59.000810630623306,
+          39.6366142087044
+        ],
+        [
+          -320.50000000000006,
+          62.9381586373815,
+          54.0268853898624
+        ]
+      ],
+      "origin_mm": [
+        -328.25,
+        47.9381586373815,
+        43.8968443792632
+      ],
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "diameter_mm": 30.000000000000004
+    },
+    {
+      "id": "F047",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/61RwUrEMBT0pOBXvLMQSJOXJrkK7m2veizpawpeVETBn/DgTfxR8ebLi2u1W5WVLS0dJvMmk4kGAw3YFsi60AfdKJv6RmE/kgpuzCpQm5EiIYYAmrVFrwsygVEDWJgWXh+enh/f1unl4hhO1odHrDDFdwiElGJU5H1W6Dz7DtErQzZ5nQij06Jlj4PZI/tpkO0QLASNwD/HLA8geBEoqyVPWeKjML/NGggztsy7RWX8ymror++vhjx0Y6Lc3Wa6vMndkO4SnK4AVuKrSgtnDBnU10wrBXxw51ViJ64AswEirxVLqaVA+ZbnPt1tnTNyGdVh8kFppLr9FtHsMSJuRTSbuUYCGQll/2gNFyLtYL08Z2dH+Vdr301+am33C9pT5HcsVdua1QMAAA==",
+      "type": "Cylinder",
+      "area_mm2": 239.3354098089913,
+      "point_mm": [
+        -328.25,
+        -62.571617569371334,
+        47.19258097155436
+      ],
+      "bbox_mm": [
+        [
+          -336.0,
+          -62.9381586373815,
+          39.6366142087043
+        ],
+        [
+          -320.50000000000006,
+          -59.000810630623405,
+          54.0268853898623
+        ]
+      ],
+      "origin_mm": [
+        -328.25,
+        -47.9381586373815,
+        43.8968443792632
+      ],
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "diameter_mm": 30.0
+    },
+    {
+      "id": "F048",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/72SwUrEMBCGPSn4FHMWAklm0iZXwb3tVY8lnabgRUV2wZfw4E18UfHmJN116W4ti6Kl0J+/M/98mVaDBQNYAaPzrddGYWyNorZn5V2flOcqEQcm8h601OZ6nZX1ogxQdip4f3p5ff5Yxrebc7hYnp5Jhc25nWfiGILiuk6KXC25XaiVZYy1jkzB6VIrGSd7V5mnoYwjQPBVBfJw4koDwQCkUBee/CoD4Z5rpUEfeARhsnvkamjv13dd6po+cmoeE98+pKaLqwiXC4BFIVB5B1ciRQy33b3JYuNdDyW480ZVNouyCIkzhcJsFk7l9GXR3+bgKHCbg/kjfHVvEwZ3DhknkOkAGY8d9R/INIdsJ0cdveVfHH0O2f4h8s9/sE92uoOBEwQAAA==",
+      "type": "Cylinder",
+      "area_mm2": 2056.8525824048406,
+      "point_mm": [
+        -267.75,
+        -5.301494052430209e-14,
+        80.0
+      ],
+      "bbox_mm": [
+        [
+          -275.5,
+          -59.000810630623405,
+          54.0268853898624
+        ],
+        [
+          -260.0,
+          59.00081063062331,
+          80.0
+        ]
+      ],
+      "origin_mm": [
+        -267.75,
+        0.0,
+        0.0
+      ],
+      "axis": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "diameter_mm": 160.0
+    },
+    {
+      "id": "F049",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/7VRTUvFMBD0pOCv2LMQSJNtk1wF3+1d9VjSbQpeniIK/gkP3sQ/Kt7c3VrfV3mKYinNMJnMTqYWHFTgGyBfxy7ayvjcVQa7gUysh2IiNQUpEWKMYFkreivIRUYVoDANvD0+vzy9L/Pr1SmcLY9PWOHEt4+ElFMyFEIxWAf27VMwjnwONhOm2qqWPY52Hp1nQccheIgWgZeaWT6AkFRgvNU8siWBdllRxlllmGX9Jmuhu3lY9aVvh0ylvSt0fVvaPt9nOF8ALNTZSAsXDBmMr1vvCPjkLkeJX3MC3ARUrlXobbk+XVFv4LT6kZ33+ZrmR5/x50xIvjMRt4f/U0Tci+h+6nOoVZyJ/IdRWz5+zwc3W50c5PShiP5Qq9//sF9G+gDkOT3b1QMAAA==",
+      "type": "Cylinder",
+      "area_mm2": 239.3354098089925,
+      "point_mm": [
+        -267.75,
+        62.571617569371305,
+        47.19258097155448
+      ],
+      "bbox_mm": [
+        [
+          -275.5,
+          59.000810630623306,
+          39.6366142087044
+        ],
+        [
+          -260.0,
+          62.9381586373815,
+          54.0268853898624
+        ]
+      ],
+      "origin_mm": [
+        -267.75,
+        47.9381586373815,
+        43.8968443792632
+      ],
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "diameter_mm": 30.000000000000004
+    },
+    {
+      "id": "F050",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/61RwUrEMBT0pOBXvLMQSJOXNrkuuLe96rGkLyl4WUVc8Cc8eBN/VLz5krjb7RIXVra0dJjOTIapBAUN6BZIGztY2Qjth0bgMJKwZozCUhuRHCFaC5K1SS8TUpZRA5iYFr5e3z/evlf+8/4ablaXV6xQKTdYQvLOCeq6KNB0nBtcJxRp30lP6IzMWs64OLjyeRLycQgarETgl2GWDabUAKFlAfwpFXJVtj1gFSfaqlLvsxKGx806xNCPnmL/HOnhKfbBv3hYLAGWOUOkFW4ZMii3mr4k8MvdFYmeuATUFmR5mTiPmgbMT923S9fFp/LPKAlTTtptm3asojpjxZ0cq77iKMWOVcJKpROiZz6cjbXn+9dq85C/Vjv9B52p8g+S1Sq21QMAAA==",
+      "type": "Cylinder",
+      "area_mm2": 239.33540980899184,
+      "point_mm": [
+        -267.75,
+        -62.571617569371334,
+        47.19258097155436
+      ],
+      "bbox_mm": [
+        [
+          -275.5,
+          -62.9381586373815,
+          39.6366142087043
+        ],
+        [
+          -260.0,
+          -59.000810630623405,
+          54.0268853898623
+        ]
+      ],
+      "origin_mm": [
+        -267.75,
+        -47.9381586373815,
+        43.8968443792632
+      ],
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "diameter_mm": 30.0
+    },
+    {
+      "id": "F051",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/61Ry0rEQBD0pOBX9FkYmMz0ZCbXBfe2Vz2GSWcCXlYRF/wJD97EHxVvdk8eu+6GCIshj0p1dXWlo8FAAbYEsi40QRfKxqZQ2HSkguuSClQmpIoQQwDNWtFrQSYwKgCFKeHr9f3j7XsTP++v4WZzecUKI75tIKRYVYq8TwqdZ9+28sqQjV5HwsrprGWPi6Mjz9OQxyFY8OzHD8csN7hcLEBZnfNISZjyiBXlHGdmOH/IaWged9s2tXUXKdXPiR6eUt3GlwirNcAaZCFKNnDLkEF/mn1FwMDd9RK75wSYEWS5HhZqZXXDfb5vcrdjn5n6+velSGYmEp5Ym0NrM43Asz9lKRL+YyT8tZyTSKODXEuR7FKkv63P/HE/dSlTO5EDAAA=",
+      "type": "Plane",
+      "area_mm2": 1517.3322259368224,
+      "point_mm": [
+        -214.25,
+        -48.418982557829615,
+        7.293969100318446
+      ],
+      "bbox_mm": [
+        [
+          -222.00000000000003,
+          -62.3204546604044,
+          -39.6366142087044
+        ],
+        [
+          -206.50000000000003,
+          -34.5175104552549,
+          54.22455240934131
+        ]
+      ],
+      "origin_mm": [
+        -146.0,
+        -34.5175104552549,
+        54.2245524093412
+      ],
+      "normal": [
+        0.0,
+        0.958819734868193,
+        -0.284015344703923
+      ]
+    },
+    {
+      "id": "F052",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/61RTUvFMBD0pOCv2LMQ2Hw1yVXw3d5VjyXdpuDlKaLgn/DgTfyj4s1NWoMtQfBh25BlMjs7mSIokKA7IG394FEKHQcpzDCR8HZKwlOXDAUyxntA5mY+5kp5riSYjHTw8fz69vK5j+8353CxPz1jhsq6oydDMQRBziVhrGPdMTihSEeHkUywWLiscbJ5yjyEMs6ABsd6vFlGucHyygShsfiZMdnA3AbThdU1mPonhjDcPR3GNPZTpNQ/JLq9T/0YHyNc7gB2kAMROYErLrmYP1VOSlkpCq5nii6YWh1WOi6Byhr0pk+v6FVgZueE1HI32bJUh6l/tFT7TNOSWnbTTglX3cdLt1Naq39fJeeUV35/s6Qblv7wA4609AWPW8n5kQMAAA==",
+      "type": "Cylinder",
+      "area_mm2": 1431.6237722408682,
+      "point_mm": [
+        -214.25000000000006,
+        3.112737635991553e-14,
+        80.0
+      ],
+      "bbox_mm": [
+        [
+          -222.00000000000003,
+          -34.5175104552549,
+          54.22455240934131
+        ],
+        [
+          -206.50000000000003,
+          34.517510455255,
+          80.0
+        ]
+      ],
+      "origin_mm": [
+        -153.75,
+        0.0,
+        44.0
+      ],
+      "axis": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "diameter_mm": 72.0
+    },
+    {
+      "id": "F053",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/61RwUrEMBT0pOBXvLMQSJOXJrkK7m2veizpawpeVGQX/AkP3sQfFW++l+66blsqLDYNHSaTyXSiwUAFtgayLrRBV8qmtlLY9qSC67MKVGekSIghgGat6LUgExhVgMLU8Pny9v76tU4fd5dwtT6/YIUR3y4QUopRkfdZofPs20WvDNnkdSKMThcte5yNnnKehnIcggXPfvxxzPIGx1AEyuqSR5ZEXo9YUZoZDmc4/5vT0D5uH7rcNX2i3Dxnun/KTZc2Ca5XACuQQpQ0cMOQwfCaw4qAHXc7SOyBE2D2oMj1rlD5V5ky5vf9uNv9PjNchJRe5kyk48NGkXBibabWWMapv7LUEv5jJDwqZxJp6GcIthTJLl3c3xdwYqRvvGIGbpEDAAA=",
+      "type": "Plane",
+      "area_mm2": 1517.3322259368185,
+      "point_mm": [
+        -214.25,
+        48.41898255782962,
+        7.2939691003184395
+      ],
+      "bbox_mm": [
+        [
+          -222.00000000000003,
+          34.517510455255,
+          -39.6366142087043
+        ],
+        [
+          -206.50000000000003,
+          62.3204546604044,
+          54.2245524093412
+        ]
+      ],
+      "origin_mm": [
+        -146.0,
+        34.5175104552549,
+        54.2245524093412
+      ],
+      "normal": [
+        0.0,
+        0.958819734868193,
+        0.284015344703923
+      ]
+    },
+    {
+      "id": "F054",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/61RwUrEMBT0pOBXvLMQSPNemvQquLe96rGkr1nwsooo+BMevIk/Kt7MS6xda1hZ2NLCZDJvMplqMNAAtsBo/eB1ozAMjaJhw8rbTVSe20jcMZH3oJNW9FqQ8Qk1QMK08PH8+vbyuQ7vN+dwsT49SwojvqNn4tB1ip2LiqxLvmPnlGEMTgemzuqsTR4niyefpyEfR4DgdVog2MSmAZs4ESjUOY9sibxdsKLECmcrnNvlNAx3T9sxjv0mcOwfIt/ex34MjwEuVwArkEKUNHCVYALlNfOOgG/uukhw5gSYCWR5qTcXKuXlrz73445lzuQfURxmH+lsYisRfx9+pIj0J6KZ5pocyORQ+E9rVIl0gHV9DhdX2W2tXGhuraz3RcR9rR3+g44U+Qv/joGy0QMAAA==",
+      "type": "Cylinder",
+      "area_mm2": 239.33540980899184,
+      "point_mm": [
+        -214.25000000000006,
+        62.57161756937131,
+        -47.19258097155443
+      ],
+      "bbox_mm": [
+        [
+          -222.00000000000003,
+          59.000810630623405,
+          -54.0268853898623
+        ],
+        [
+          -206.50000000000003,
+          62.9381586373815,
+          -39.6366142087043
+        ]
+      ],
+      "origin_mm": [
+        -214.25,
+        47.9381586373815,
+        -43.8968443792632
+      ],
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "diameter_mm": 30.0
+    },
+    {
+      "id": "F055",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/7VSu07EMBCkAomv2BrJkh/rxGmRuO5aKCNn40g0B0Ig8RMUdIgfRXTsOjly5KxDCMhzPJ7MjjfWYMGAq4CcD13QRrnYGYXdQCr4IalAVUJqCDEE0KwVvRZkAyMDKEwFb4/PL0/v6/h6dQpn6+MTVljx7QMhxaZRVNdJoa/Zt29qZcnFWkfCxuusZY+jxZHracjlEByECoFfnln+wPMpAuV0ziNTIq8WrCixwJV09S6nobt52PSpb4dIqb1LdH2b2j7eRzhfAaxAGqKkAxcMGYyXnWcETNzlKHEzJ8BuQZbnNrCdySnM1G7Ma9+yZZ/Pam7Xx8kvmJ5Ln0Lkr2H+KTLuRbb7Pjbfs884PtRlLET+Ramyjzuw9NnHTi1w32wMdyjyz0v90cb4ACI+uykRBAAA",
+      "type": "Cylinder",
+      "area_mm2": 2056.8525824048406,
+      "point_mm": [
+        -214.25000000000006,
+        6.361792862916251e-14,
+        -80.0
+      ],
+      "bbox_mm": [
+        [
+          -222.00000000000003,
+          -59.000810630623306,
+          -80.0
+        ],
+        [
+          -206.50000000000003,
+          59.00081063062341,
+          -54.0268853898623
+        ]
+      ],
+      "origin_mm": [
+        -153.75,
+        0.0,
+        0.0
+      ],
+      "axis": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "diameter_mm": 160.0
+    },
+    {
+      "id": "F056",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/7VSTUvEMBT0pOCveGchkI+XJr0K7m2veizpaxa8rCIK/gkP3sQ/Kt58L6273baoiJZSJtPJvMm0GiwYcBWQ87GN2iiXWqOw3ZCKfpNVpCoj1YQYI2jWil4LspGRARSmgrfH55en93V6vTqFs/XxCSus+HaRkFJdKwohK/SBfbs6KEsuBZ0Ia6+Llj2OJleZp6GMQ3AQNS8ceGZ5g4eqCJTTJY+8EvmUFaVf4MwCF8achvbmYdvlrtkkys1dpuvb3HTpPsH5CmAFUoiSBi4YMuhvu38jYOAue4nbcwLsJyjyUkM5KVc3PC2vhcEh77LPbprrfczMZyHi4fBJRJxZ23FEs/sXbInYoz7oXx31q1bxHyPjQZmjyGa2byGi+1Gr31v/8kN/AGwr/FLRAwAA",
+      "type": "Cylinder",
+      "area_mm2": 239.33540980899255,
+      "point_mm": [
+        -214.25000000000006,
+        -62.571617569371305,
+        -47.19258097155448
+      ],
+      "bbox_mm": [
+        [
+          -222.00000000000003,
+          -62.9381586373815,
+          -54.0268853898624
+        ],
+        [
+          -206.50000000000003,
+          -59.000810630623306,
+          -39.6366142087044
+        ]
+      ],
+      "origin_mm": [
+        -214.25,
+        -47.9381586373815,
+        -43.8968443792632
+      ],
+      "axis": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "diameter_mm": 30.000000000000004
+    },
+    {
+      "id": "F057",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/62Uv07DMBDGmUDiKW5GsmT7zrGzItGtK4yR47gSCyAEEi/BwIZ4UcSG/4DbwtEGRJrKly+f736XaypBgwLsIKBxo5NKoB+VoHEVhDOrKFzoIoU+EDkHMnmzX+ZIuxQpoKx08Prw9Pz4tvQvF8dwsjw8Sg6d804uUPB9L4K1UZCxKe/UW6EDeit9oN7I4k05Dr4cpZ6EUo4AU0kkSGsunHYYsMUhUBagqilG6xhNM5phNGI0ZDS3qUkYr++vpjgNKx/icBvD5U0cJn/n4XQBsChuoVIDZylMQT11uVPCZtFwXi241rZcOgd1MmUWZcX05ffhVgL5MUPVZqs5JD0LqbmoptbfUs9D3N8ag0izEJvL7EKsRer1f7XKIJtZyM3VbQ4M8+u18yn+vlUGsZuF2FzIDYx+RNzfGoOEs5D2/8z/2gqD1HbbHKjP1HqtNVf9S9Ptk1zvyMjXEoQFAAA=",
+      "type": "Plane",
+      "area_mm2": 10344.7517329674,
+      "point_mm": [
+        -206.50000000000003,
+        0.0,
+        0.0
+      ],
+      "bbox_mm": [
+        [
+          -206.50000000000003,
+          -62.9381586373815,
+          -80.0
+        ],
+        [
+          -206.50000000000003,
+          62.9381586373815,
+          80.0
+        ]
+      ],
+      "origin_mm": [
+        -206.50000000000003,
+        0.0,
+        0.0
+      ],
+      "normal": [
+        -1.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "F058",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/21QsU4EIRC10sSveLUJyTDAAq2J112r5YadZRMbNUYTf8LCzvijxs6Bzd15F4HA482bNwMEhoUbIC6kKZE1rkzW+GkRk8JSTZKhesnifUog1TY9NcRJkYVvzIDvt4/P959t+bq7xNX2/EIV3HznJF5KzkZirMaHqL5zjobFlUhFfA7UtepxdjJ6PUIv5+HAkaGHU1YTAtaGjKPeD3qgWR2zTRn/coTp8fVhrvO4FKnjc5X7pzrO5aXgegNsuq9pL71RqGBdfIg00DmL21XCB26vov4/3HeL9f6PIx8lnTjuy/HOsT1wN1X1C3IqAHjBAQAA",
+      "type": "Cylinder",
+      "area_mm2": 446.106156809749,
+      "point_mm": [
+        -205.50000000000006,
+        -2.173748068486552e-15,
+        79.50000000000001
+      ],
+      "bbox_mm": [
+        [
+          -206.50000000000003,
+          -35.5,
+          8.5
+        ],
+        [
+          -204.50000000000003,
+          35.5,
+          79.50000000000001
+        ]
+      ],
+      "origin_mm": [
+        -162.5,
+        0.0,
+        44.0
+      ],
+      "axis": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "diameter_mm": 71.0
+    },
+    {
+      "id": "F059",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/31QPUsEMRS0UvBXTC0EXl6ym6QVvO5aLZfsSxZsThEF/4SFnfhHxc6XrHqHHCYhmUwm8z4IDAs3QtwQ50jWuDxb4+dFTByWaqKM1UsS72MEqbbpqSGOiix8Y0Z8PL++vXxu8/vNOS62p2eq4OZbonjJKRkJoRo/BPUtKRgWlwNl8WmgrlWPkz+jxyP0cB4OHBh6OGX1w4DUBcZRz6dx45raAee+0z1gCfPd067UMi1Z6vRQ5fa+TiU/ZlxugA1aoaZVeqVQwbp4/9JA5yyuVwnvuV8V9f5w3y3W+3+OfMSRjzr+TMVfPUqax8EBAAA=",
+      "type": "Cylinder",
+      "area_mm2": 446.106156809749,
+      "point_mm": [
+        -162.5,
+        -2.173748068486552e-15,
+        79.50000000000001
+      ],
+      "bbox_mm": [
+        [
+          -163.5,
+          -35.5,
+          8.5
+        ],
+        [
+          -161.50000000000003,
+          35.5,
+          79.50000000000001
+        ]
+      ],
+      "origin_mm": [
+        -162.5,
+        0.0,
+        44.0
+      ],
+      "axis": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "diameter_mm": 71.0
+    },
+    {
+      "id": "F060",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/61UPU/DMBBlAolfcTOSJed8/siKRLauMFaO40osBSGQ+BMMbIg/itjwR1PqxgRVbS5yzs/37t6dknBAaEAocEKa3vCGCds3jPqVY0auPDNOeXKtIzIGeIiN8Tx6aILXAEVEwdfr+8fb98J+3l3C1eL8IkRgzDsYR862LXNae0ZSh7xDqxk6YTW3jlrJU2zIcbZ3pXocUjkCEUoKgvCMhQNDZR3ABM9OwpoKhhVMVTBRwaiCyQkmod3FOPQPL+vBD8uVdX755N39o18O9tnCdQfQQZwla0DDTXCDk2/8PelSlwm7zSEiYTgellF5UnFIGAeV9gVPFOHbBCUvr3OS8ISSaMLDkYfhMDLHdU4SVSQdkLrgyQmPdlvBxP9/SrIi6YDUBU9NeDLzMPFyE7gx2sw525xEVZF4RKn6u1ZW+ytPbpqSzUkWFclHlDrh56EL0nYae/r1mDH/RLOF/Q+GcX+ChAUAAA==",
+      "type": "Plane",
+      "area_mm2": 10344.751732967401,
+      "point_mm": [
+        -161.50000000000003,
+        2.6645352591003757e-14,
+        -8.881784197001252e-15
+      ],
+      "bbox_mm": [
+        [
+          -161.50000000000003,
+          -62.9381586373815,
+          -80.0
+        ],
+        [
+          -161.50000000000003,
+          62.9381586373815,
+          80.0
+        ]
+      ],
+      "origin_mm": [
+        -161.50000000000003,
+        0.0,
+        0.0
+      ],
+      "normal": [
+        -1.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "F061",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/7VRwUrEMBD1pOBXzFkIpJlpk1wX3Nte9VjSaQpeVhEX/AkP3sQfFW9OElusLYughqYZ3rx5eTPRYKACbICxdp3TlcLQVYq6gZWrh6gcN5HYM5FzoIWb+DpFxklUASWkgbfH55en9114vT6Hi93pmTBM0u0dEwfvFVsbFdVWdHtvlWEMVgcmX+vMFY2TbyvfpyFfR4BgkUCOWlApaHKyAoU6+ymYXsHMCtYsMA/2K6ahuz3s+9i3Q+DY3ke+uYttHx4CbLYAW0jjUKn/SwklKJ/JmRxOFANXhYIZM2NyzirNpj5lcJ+9zepwRp8E5nXlv2JpKsIVS7SQxlHalBfOJ8r+D0t0zJJZTCkNfTT3m1aOWTJ/aOnnD/4Bhv2LsI8DAAA=",
+      "type": "Plane",
+      "area_mm2": 1517.3322259368206,
+      "point_mm": [
+        -153.75000000000003,
+        -48.41898255782964,
+        7.293969100318396
+      ],
+      "bbox_mm": [
+        [
+          -161.50000000000003,
+          -62.3204546604044,
+          -39.6366142087044
+        ],
+        [
+          -146.0,
+          -34.5175104552549,
+          54.2245524093412
+        ]
+      ],
+      "origin_mm": [
+        -146.0,
+        -34.5175104552549,
+        54.2245524093412
+      ],
+      "normal": [
+        0.0,
+        0.958819734868193,
+        -0.284015344703923
+      ]
+    },
+    {
+      "id": "F062",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/61RTUvEMBT0pOCveGchkI/XJrkK7m2veizpawpeVGQX/BMevIl/VLz5ktRgt2WFxdKPx2RmMp1I0KDAtECmcb2TSpjQK4H9SMI1YxSO2ojkCdE5kMxNfJkm7XhSgAlp4fPl7f31axs+7i7hant+wQydfAdHSMF7QdZGgY1l38FbockEKwOhb2TmssfZwZX3k5C3QzBgDQJ/GkZZ0PKTCMLInKdgaoF5sCs8uYKZ35iE/nH/MMShGwPF7jnS/VPshrALcL0B2ECqQ6T/v+GRh3LrvJLHStFwWygmY3q2WOlyqlPVmg90lW4WutIPFz6pVyJVtf7HSFWHM4PCxklRgh2LhMci/W090+GipZku9fTzXok0F51+ACdG+gZQIqcpjwMAAA==",
+      "type": "Cylinder",
+      "area_mm2": 1431.6237722408696,
+      "point_mm": [
+        -153.75000000000003,
+        0.0,
+        80.0
+      ],
+      "bbox_mm": [
+        [
+          -161.50000000000003,
+          -34.5175104552549,
+          54.2245524093412
+        ],
+        [
+          -146.0,
+          34.5175104552549,
+          80.0
+        ]
+      ],
+      "origin_mm": [
+        -153.75,
+        0.0,
+        44.0
+      ],
+      "axis": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "diameter_mm": 72.0
+    },
+    {
+      "id": "F063",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/61RwUrFMBD0pOBX7FkIbLPbJrkKvtu76rGk2xS8qIiCP+HBm/ij4s1Nyquvtig+LG06TGY2sxsECxVQA0K17zxWhmJXGe4GMb4ekvHSJJYgzN4DqjbrMSPrFVXAmWng/enl9fljG9+uTuFse3yiCpvr9l5YYghGnEuGa6d1++CMFYoOo3CosWi1xtG3p5yHUI5jIHDEoL9aWTU0CrPAEJY8I4crnF3heMEFcPscQnf7eNOnvh2ipPY+yfVdavv4EOF8A7CBPA6T+79QqGB8bdkpcJJYuBwl9MXNVDaDcbhcOt2tMx8tfLjz4XgNeeTlW4lkf4rEs81FpP3Sh7ayEmly8z9Gmny0mFJVotgS57dItBLpDxdwYKRPf97mp48DAAA=",
+      "type": "Plane",
+      "area_mm2": 1517.3322259368185,
+      "point_mm": [
+        -153.75000000000003,
+        48.41898255782962,
+        7.2939691003184395
+      ],
+      "bbox_mm": [
+        [
+          -161.50000000000003,
+          34.5175104552549,
+          -39.6366142087043
+        ],
+        [
+          -146.0,
+          62.3204546604044,
+          54.2245524093412
+        ]
+      ],
+      "origin_mm": [
+        -146.0,
+        34.5175104552549,
+        54.2245524093412
+      ],
+      "normal": [
+        0.0,
+        0.958819734868193,
+        0.284015344703923
+      ]
+    },
+    {
+      "id": "F064",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/7VRTUvEMBT0pOCveGchkOS9NMl1wb3tVY8lfU3Byyrign/Cgzfxj4o38wGrbYMgatPSx3RmMplK0KAAO2A0bnBSCQyDEjRMLJyZonDcRWLPRM6BTNzMl3nSLk0KKCMdvD0+vzy978Lr9Tlc7E7PEkNn39ExcfBesLVRkLHJd/RWaMZgZWDyRhZu8jhZXGU/CWU7AgTrHaSXSWgSdAnLBIGy5KmYbGDYwMwK82C/YhKG28N+jGM/BY79feSbu9iP4SHAZguwhVyHyOe/TGMa6q3LlzIeKRquKgU/sRlL56EettSZqyvPTIcrnaw6XXS5oayui6A61tWIqP8jIs1MZzpVAuoSEtutHUXUiPQD67YOV62pRUt60eJ3EbER8Rc/6I8ifwAzyP/LzwMAAA==",
+      "type": "Cylinder",
+      "area_mm2": 239.3354098089929,
+      "point_mm": [
+        -153.75000000000003,
+        62.57161756937131,
+        -47.19258097155443
+      ],
+      "bbox_mm": [
+        [
+          -161.50000000000003,
+          59.000810630623306,
+          -54.0268853898624
+        ],
+        [
+          -146.0,
+          62.9381586373815,
+          -39.6366142087043
+        ]
+      ],
+      "origin_mm": [
+        -153.75,
+        47.9381586373815,
+        -43.8968443792632
+      ],
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "diameter_mm": 30.0
+    },
+    {
+      "id": "F065",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/71SwUrFMBD0pOBX7FkIJNltmlwF3+1d9VjSbR54eYoo+BMevIk/Kt7MpvK0bSiIYreQYTqZnWyjwYIBdMDY+N5rozD2RlG/Y+WbXVKeXSIOTOQ96KwVvRZkfUYGSBgHb4/PL0/v2/h6dQpn2+OTrLDiO3gmjiEobtukqGmz7xBaZRljqyNTaHTRZo+j2VP6aSjtCBC8s5CXJrN5g8tABAp1yTNyusJRhXMLLkD7ndPQ3zzshzR0u8ipu0t8fZu6Id5HON8AbEDGoeT8FxlmML62fCnwILFwOUrwi5uorAAZgpxTTipDHYvKCMxnTXxw4aPXfFB+SOGrke1/RKZJk4mPme2zM99K5IMJVSL/olXdBxdTrvnYsmKptci4Fvnnrf7oYnwArVeQEA8EAAA=",
+      "type": "Cylinder",
+      "area_mm2": 2056.8525824048406,
+      "point_mm": [
+        -153.75000000000003,
+        5.3014940524302084e-15,
+        -80.0
+      ],
+      "bbox_mm": [
+        [
+          -161.50000000000003,
+          -59.000810630623306,
+          -80.0
+        ],
+        [
+          -146.0,
+          59.000810630623306,
+          -54.0268853898624
+        ]
+      ],
+      "origin_mm": [
+        -153.75,
+        0.0,
+        0.0
+      ],
+      "axis": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "diameter_mm": 160.0
+    },
+    {
+      "id": "F066",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/7VSwUrEMBD1pOBXzFkIpMmkSa6Ce9urHpd0moKXVUTBn/DgTfxR8eZM4u5aN6iIdko7fXmZefNSDQY6sD2QdWEIulM2DZ3CYSIV3JRVoD4jRUIMATRzha8lM4GzDlCQHl7uH58eXpfp+eIYTpaHR8wwUncMhJRiVOR9Vug81x2jV4Zs8joRRqcLl2scfLpKPw2lHYIFHwPwyzHKG3oOISiri56K6QbmGli3h0XwHzENw9XdeszjakqUVzeZLq/zaky3CU4XAAsQO5TMf8YpJ/U2ZaWkW4qB80qxO2zGMpKICTKnTCqm1pAvUxCJdh07K1hN2+yrz4ZE85VEnC3OJMrEtUkNU/+A92b2z0ZtSN5Ww3+UjHuu6o2ru31VeEOi/ZGr35f+5UG/AbpM+eXPAwAA",
+      "type": "Cylinder",
+      "area_mm2": 239.33540980899144,
+      "point_mm": [
+        -153.75000000000003,
+        -62.571617569371305,
+        -47.19258097155448
+      ],
+      "bbox_mm": [
+        [
+          -161.50000000000003,
+          -62.9381586373815,
+          -54.0268853898624
+        ],
+        [
+          -146.0,
+          -59.000810630623306,
+          -39.6366142087044
+        ]
+      ],
+      "origin_mm": [
+        -153.75,
+        -47.9381586373815,
+        -43.8968443792632
+      ],
+      "axis": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "diameter_mm": 30.000000000000004
+    },
+    {
+      "id": "F067",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/32Qv0oEMRDGrRR8iqmFwGTyb9IKXnetlkt2kgUbFVHwJSzsxBcVOyfZ405OMZvsfvny7W+SIBBYcBHEBZ4ZrXFltsbPixgOSzMssXnJ4j0zoGZ7HrsiVmXBdyfC58vb++vXtnzcnMPF9vRME9S5lcVLydlISs34kJRbczIkriQs4nPAkVXGyVEb9RBGOQ8OiCPox6mrP0RII2Acjv2sHv/yMoSfHsJ8/3xXW52WIm16bHL70KZangpcbgA2g2D6Oa9Uqlg7HVa6GJ6F6zVCB2+fwnE7NN4W1vl/RPqDSEdE0uF2PLe7Cdo/qr8BZlWlWc8BAAA=",
+      "type": "Cone",
+      "area_mm2": 550.9174843316355,
+      "point_mm": [
+        -77.00000000000159,
+        -30.99999999999838,
+        -6.248846248671795e-07
+      ],
+      "bbox_mm": [
+        [
+          -77.9999999999997,
+          -32.0,
+          -31.999999999999993
+        ],
+        [
+          -75.9999999999998,
+          32.0,
+          32.000000000000014
+        ]
+      ],
+      "origin_mm": [
+        -1046.0,
+        3.44613226843648e-12,
+        3.45146133895468e-12
+      ],
+      "axis": [
+        -1.0,
+        3.5527136788005e-15,
+        3.5527136788005e-15
+      ],
+      "radius_mm": 1000.0,
+      "half_angle_rad": 0.78539816339745
+    },
+    {
+      "id": "F068",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/21QwUoEMQz1pOBX5CwE0rQzba8L7m2vehw6aQe8rCIu+BMevIk/Kt5MWxhdmbaUl9eXlzQEDAbsCGKHMAcyaNNs0M2LYBiWgkHG4iSKcyEAqbbqqSIOigy4yozw9fr+8fZ9SJ/313BzuLxSBVffHMRJihHF+4Ju8Oqbo0cWmzwlcXGgplWPi3+r1SNo5RxYYK+B1W1AE0boDaGl1k/n/AYX/3IE8+PpmEueliRlei7y8FSmnF4S7PYA++aK9Z+3ChX0w+2lwVVi4K5L+JdbVdSmw+020OMNxzWJNxz5rFyfxpnjD4b+gZ6/AQAA",
+      "type": "Plane",
+      "area_mm2": 2023.1856689118267,
+      "point_mm": [
+        -76.0,
+        23.0,
+        2.86357131299365e-14
+      ],
+      "bbox_mm": [
+        [
+          -75.9999999999998,
+          -30.0,
+          -29.999999999999996
+        ],
+        [
+          -75.9999999999998,
+          30.0,
+          30.000000000000004
+        ]
+      ],
+      "origin_mm": [
+        -76.0,
+        0.0,
+        0.0
+      ],
+      "normal": [
+        -1.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "F069",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/42QsU5EIRBFrTTxK6Y2IYGBB0Nr4nbbavnCG3iJzWqMJv6EhZ3xR42dw+CuZmMhkHC5HC4DFhAc+AjsJ1rIOuPL4kxYVjY0rc0QxxY4cwhEYIXtvO0KSZSD0J0IH8+vby+f2/J+cw4X29MzIbDnVuLAJWfDKTUTpiS5NSeD7EuyhUOerLKScXLU9D4Lel0ADxgJZPLiyoEIWQHjrdYzPDryvovdOxaWu6ddbXVeC7f5ofHtfZtreSxwuQHY6HnTX3klUsQYqDsqD4iD64Hgj3egRuWoP+RgrP9IxH8l4u/EfRfqC/f3z/29AQAA",
+      "type": "Cylinder",
+      "area_mm2": 14677.520877571516,
+      "point_mm": [
+        -3.000000000000007,
+        9.797174393178826e-16,
+        16.0
+      ],
+      "bbox_mm": [
+        [
+          -76.0,
+          -16.0,
+          -15.999999999999995
+        ],
+        [
+          70.00000000000001,
+          16.0,
+          16.000000000000007
+        ]
+      ],
+      "origin_mm": [
+        35.0,
+        0.0,
+        0.0
+      ],
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "diameter_mm": 32.0
+    },
+    {
+      "id": "F070",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/32PvUoFMRSErRR8iqmFwMlJdpO0gre7rZZL9iQLNiqi4EtY2IkvKnbm57pXZDEJ7PBlduaEwNAwI8QMfvaklYmzVnZeRPlhycrLmK0EsdZ7UPFWP1XFvigNW8mIz5e399evffy4OcfF/vSsOLjmJi9WYghKnMvKDq7kpuAUi4mOotgwUPOWjJM/q/URWp2FgSFG/RRafnB9DChDXTTGG0z/ZoT5/vku5TQtUfL0mOX2IU8pPkVc7oAd6jNVfedVkUX0w8ebKhrTuO4WPrLVRW0UPuw+gl5Vp/818EYDbzboNZkPyfqHfgP9RPvE3wEAAA==",
+      "type": "Torus",
+      "area_mm2": 463.2496840016875,
+      "point_mm": [
+        -122.48954040543865,
+        0.0,
+        2.7516115553270293
+      ],
+      "bbox_mm": [
+        [
+          -135.83041260648642,
+          -2.49999999999998,
+          -2.4999999999999902
+        ],
+        [
+          -110.1,
+          2.4999999999999805,
+          12.069515906997598
+        ]
+      ]
+    },
+    {
+      "id": "F071",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/21PsU7FMAxkAomv8IwUyXGSJlmReNtbYaxSN5VYAKH3JH6CgQ3xo4gNO6WteBCn6vV8vbMRCCy4DtiFNCS0xpXBGj9MbFKYqkncVc+ZvU8JULSqR0WUBFnwynTw+fL2/vq1Lx93l3C1P78QBanvmNhzydlwjNX4EMV3zNEQuxKxsM8Bm1Y8zk5Oy0NocR4cOCTQl7DyQ2xNC8Zhm0e5DOEPF+dxFw5heDw+jHXsp8K1f658/1T7sRwKXO8AdqBrGt3zRqCA+dLWUdA4C7ezhDZuVelOKLNSK/tTtH7rSP8k0C+Tk4Q1nrYEWp2XZ0FS38r2mBPfAQAA",
+      "type": "Cylinder",
+      "area_mm2": 312.15346220754424,
+      "point_mm": [
+        -112.6,
+        2.4999999999999902,
+        22.034757953498804
+      ],
+      "bbox_mm": [
+        [
+          -115.1,
+          -2.4999999999999902,
+          12.069515906997601
+        ],
+        [
+          -110.10000000000002,
+          2.49999999999999,
+          32.0
+        ]
+      ],
+      "origin_mm": [
+        -112.6,
+        0.0,
+        22.1129790932901
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "diameter_mm": 4.9999999999999805
+    },
+    {
+      "id": "F072",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/21PsUoEMRC1UvArphYCk8nsJmkFr7tWyyU7yYKNHoeCP2Fhd9yPip2TrK53spmEeby8vDdBILDgehDXhTGgNS6N1vA4iQndVEyQvrBEYQ4BULVVjxVRUGSBK9PD59vH4f1rm44P13CzvbxSBVXfHIQlxWjE+2K48+qbozckLnlMwrHDplWPi3+r5SG0OAYHDglqU1YfeD1VYBy2eWYOVzh3yiGMz69PueRhSlKGfZHHXRlyeklwuwHYQP2mqf+8U6hg3tRuGlwkFu5nCf1xiwrbePRTto1gFzSzKwmLCa0k0Fn8b4I9Kzrp9A2R1+Ag3wEAAA==",
+      "type": "Cylinder",
+      "area_mm2": 1138.1739689947767,
+      "point_mm": [
+        -157.20298407273702,
+        2.4999999999999902,
+        32.064559997879925
+      ],
+      "bbox_mm": [
+        [
+          -182.40577775458246,
+          -2.49999999999998,
+          2.704411602848593
+        ],
+        [
+          -132.000190390892,
+          2.4999999999999805,
+          61.42470839291121
+        ]
+      ],
+      "origin_mm": [
+        -157.202984072737,
+        0.0,
+        32.0645599978799
+      ],
+      "axis": [
+        0.6427876096865391,
+        0.0,
+        -0.7660444431189782
+      ],
+      "diameter_mm": 4.9999999999999805
+    },
+    {
+      "id": "F073",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/21PsUoEMRC1UvArphYCk8nsJmkFr7tWyyU7yYKNityBP2FhJ/6o2DnJwt3ucpnAvLy8vJdBILDgehDXhTGgNS6N1vA4iQndVEyQvrBEYQ4BULVVjxVRUGSBK9PD78fX9+ffPv083cLd/vpGFVR9cxCWFKMR74vhzqtvjt6QuOQxCccOm1Y9rjar5SG0OAYHDglqU1YfeAVVYBy2/8wcX+BoySGMr8eXXPIwJSnDe5HntzLkdEhwvwPYQR3T1DkfFCqYN51vKmichcdZQmfupMIWS6uym/OFBFqZbBJO8bRMsKuiRad/aA//md8BAAA=",
+      "type": "Torus",
+      "area_mm2": 164.4934066848179,
+      "point_mm": [
+        -180.54340475341618,
+        0.0,
+        64.66374214376486
+      ],
+      "bbox_mm": [
+        [
+          -186.5,
+          -2.49999999999997,
+          58.21077034447857
+        ],
+        [
+          -178.57555553898703,
+          2.4999999999999702,
+          69.4595535139929
+        ]
+      ]
+    },
+    {
+      "id": "F074",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/21PsUoFMRC0UvArthYCm+zeJWkFX/daLY/cXg5sVETBn7CwE39U7NzNwT3f+bIJmUwmM1mEAB6oB6EujQm9ozJ6x+MsLnVzdUn6ypKFOSVA1ZoeDYWkyAMb08P328fn+8++fN1dwtX+/EIVwXynJCwlZycxVsddVN8pRxeESsQinDtsWvU424yWh9DiGAgIGWxTVh9E5UzgCNt/Fo42HDWLIxZhfHx9mOo0zEXq8Fzl/qkOU3kpcL0D2IE16qzTG4UKlhnaTYOrxMPtIgkHblVZV7b+lt+cTySsJuFEQjiKXxLoX4I/1C8nh9YG4QEAAA==",
+      "type": "Cylinder",
+      "area_mm2": 70.46932678293356,
+      "point_mm": [
+        -184.00000000000003,
+        2.4999999999999902,
+        71.72977675699644
+      ],
+      "bbox_mm": [
+        [
+          -186.5,
+          -2.49999999999997,
+          69.4595535139929
+        ],
+        [
+          -181.50000000000003,
+          2.4999999999999702,
+          74.0
+        ]
+      ],
+      "origin_mm": [
+        -184.00000000000003,
+        0.0,
+        71.7297767569965
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "diameter_mm": 4.9999999999999805
+    },
+    {
+      "id": "F075",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/8VUTUvEMBD1pOCvmLMQyHfSq+De9qrHkqZZ8KIiCv4JD97EPyrenEzS7e4SFtkV7RQ6fXl9M5OZlIMEAcpCVMYPngumwiCYHlaRebNKzEebdOyi1t4DR27m8+xJj54AnRELny9v769fy/Bxcw4Xy9MzZMisO/qoY+g6Fp1LTBuHumPnmIwqOB6i7gwnLmqc7FwUjwOF06AwZCcBnxph/MKBIQZTnBIqmG1groH5TYzDcP98N6axX4WY+scUbx9SP4anAJcLgAWxmUDxK3TRKbecV7JTsetCUYTJaXGbxXGZY/56w7K8JBN1py0xDCE7umpLbh2g6PpqhizrZiVb37OuICvv+0qSf1KSbOjmmeCU/ZxpllMb9vPMD43QLry151NJsp4RW72is1v4wWN0fOj2GLV66enouLpB8xiV3pYx4vQLyLavJNVohmo0YxrZMr5iHcuS/X/mv372jtuRb3amQUC+BQAA",
+      "type": "NurbsSurface",
+      "area_mm2": 82.30247576717997,
+      "point_mm": [
+        -242.29405214611373,
+        2.453992226111609,
+        3.556606683862203
+      ],
+      "bbox_mm": [
+        [
+          -245.92741960329303,
+          0.0,
+          -2.23667275131097
+        ],
+        [
+          -238.4829257605028,
+          2.5,
+          9.193012672103812
+        ]
+      ]
+    },
+    {
+      "id": "F076",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/8VTvUoEMRC2UvApphYCyeR3W8HrrtXyyGZzYHOKKPgSFnbii4qdk8m63moQuRPdWdiZybff/EYCggLtIGkb+iCV0LFXwvTrJIJdZxGSyyZ1yZgQQBK24GXRMJCmwBSPg5f7x6eH12V8vjiGk+XhESGw8A4hmRS7TiTvszDWE+/QeYFJRy9jMp2VjCWOg08Px5PA4QxoCtkh0NeQm/7w4BghtOSEqs82fL7hC9s+Cf3V3WbIw2odU17d5HR5nVdDvI1wugBYMFooCnhGKin1RT5hdYIgnFeIZh/ODie4pGNJuSJ3FMe+ulHTLEi2pWLfUTNePaObAlTewDV7no9i3sLkiMvwvBz3VY12o6QpWfyTkrDBW3ai0OnpZ8101a75/zzzXSO0C2/13I7drFILx/G2qC+F77xG+4dur1FrlmEUy/KxRtWua1Sk2t8NQzeGoRvDCBzDbQ3D8H2v3v/P/Nfv3n4deQO+1J/wvgUAAA==",
+      "type": "NurbsSurface",
+      "area_mm2": 82.30247576717993,
+      "point_mm": [
+        -242.29405214611378,
+        -2.453992226111589,
+        3.556606683862209
+      ],
+      "bbox_mm": [
+        [
+          -245.92741960329303,
+          -2.5,
+          -2.23667275131097
+        ],
+        [
+          -238.4829257605028,
+          5.551115123125783e-16,
+          9.193012672103801
+        ]
+      ]
+    },
+    {
+      "id": "F077",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/61SPU/EMAxlAolf4RkpUmInTboicdutMFZpmkosB0Ig8ScY2BB/FLHhpN9Hh0p3dYcX5+U9x44EBAVUQCDjaieVIF8roes2CGfaKFwoog5l0No5kMxNfJkQOkYKdMoU8PP++fXxu/ffD9dws7+8YgYm3cYFHXxZimBtFNpY1m1KKzCQt9IHXRqZuaxxcfRlPwnZTgNBaXlBDBXwAcuRCIJkridtqRzLbGKalVwxz0mon94OTWyq1odYvcTw+Byrxr96uN0B7CBdXigWumPIoPtx2kkg5xTcdxScciMr3VRyoTiLpNpFV/qKAy5EcOkw2uPkYPpWDLoFe07RH6flcTrSoayDeebYT77oUaeDvDY8j4G1vXJaqXysYbDWs+issX9+6p/1iR1ZqZw29ZzmDjR2hnoHzEhOj+LsF99e+dnHfVpH/gBc8R8TewQAAA==",
+      "type": "Cylinder",
+      "area_mm2": 357.3580561412641,
+      "point_mm": [
+        -241.0,
+        2.5,
+        20.596506336051892
+      ],
+      "bbox_mm": [
+        [
+          -243.5,
+          -2.4999999999999996,
+          9.19301267210379
+        ],
+        [
+          -238.5,
+          2.4999999999999996,
+          32.0
+        ]
+      ],
+      "origin_mm": [
+        -241.0,
+        0.0,
+        20.596506336051903
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "diameter_mm": 5.0
+    },
+    {
+      "id": "F078",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/7VUsU7DMBBlAomvuBnJkn22E2dFoltXGCvHSSUWQAgkfoKBDfGjiI3LXZI2xUURLX2Ncr48v3t3saIBwYAtIFkf6qCNsrE2ytXrpIJftyqkonWpSs6FAJq4HV93EQaKDLguU8Dny9v769cyftycw8Xy9IwY2Ok2IbkUq0qlsmyV8yXpNlWpMNlY6phc5TVzSeNk58f1NHA5B5Yo1gHdPaVpRwniSFnNhiRXZHI+k6t+5IL0NeQ01PfPd03brNYxtavHNt0+tKsmPkW4XAAsmK8M3a7ookD+yE84HCkI10Kxm1wX4BAwXdNjTYuSYXoUBE+XYyBFhl3KutfFqW4vhyxXMCzDsJClS7Lznf+1Qr5xM5nA0LjAMzaNy1oa7yDrjHOcNfPDS+cngtsTEaKImvHl7Z35Hud/rfBfhy3jfFS3Ged20pY4H87JcFpCX0F8TJy7ifaWjmUdZMhu03c+vCjkXR2ENd/5TukpayjtieC5OHIL28PH0ZrgwIn85txlZu6yFcTgpoJYn3xCjt74fOdHf92HTeQb1IOinRQHAAA=",
+      "type": "Cylinder",
+      "area_mm2": 789.2776467926384,
+      "point_mm": [
+        -260.16137516017415,
+        2.5000000000000004,
+        -19.875411941768828
+      ],
+      "bbox_mm": [
+        [
+          -278.22555293265,
+          -2.5000000000000107,
+          -40.7280891806589
+        ],
+        [
+          -242.09719738769803,
+          2.5000000000000004,
+          0.9772652971217255
+        ]
+      ],
+      "origin_mm": [
+        -260.161375160174,
+        0.0,
+        -19.8754119417686
+      ],
+      "axis": [
+        0.6427876096865391,
+        0.0,
+        0.7660444431189782
+      ],
+      "diameter_mm": 5.000000000000001
+    },
+    {
+      "id": "F079",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/8VTy0rFMBB1peBXzFoI5NkkW8Hu7laXJU1TcKMiCv6EC3fij4o7J5PWPigi9yreuaGT6ek5M5kJBwkCVAVRGdc6LpgKrWC67SNzpk/MxSrp6KPWzgFHbMbz7EmHngCdIxW8P728Pn/swtvVKZztjk8QITNv56KOwXsWrU1MG4u8nbdMRhUsD1F7wwmLHEerH+lxIDkNCiW9BHxqDOMXFjwhmOKUUI65ktsiZsFt4MQ8xqG9fbzpUtf0IabmPsXru9R04SHAeQ1QEwMTUMEFuuiUv5ze1ERJscsCUVMsO3J0CM7xNUc6g8UYOtO8HO6yVWSS1mQLXrUQXfGagbewCWIztAypVdQ5Mew3Slom++clrc5RFjpJdGpm4qtvluznme+rsF34mqcUXkoqX4uh4PGkJbUsW0HtPUaHS2+P0VJ9HCM93LaR1wyjpenajwpl/11JaqMZS+nSDENZqkEnK86n5/8z//W7d9iJfAKytZJPvgUAAA==",
+      "type": "NurbsSurface",
+      "area_mm2": 230.53765581697957,
+      "point_mm": [
+        -287.383154430241,
+        1.6790328784170405,
+        -42.082732877272385
+      ],
+      "bbox_mm": [
+        [
+          -300.5,
+          1.42108547152019e-14,
+          -46.52060225720881
+        ],
+        [
+          -274.395330717055,
+          2.4999999999999902,
+          -32.7732334136963
+        ]
+      ]
+    },
+    {
+      "id": "F080",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/8WTvU7DMBDHmUDiKW5GsmSf7cRekejWFcbKcVKJBRACiZdgYEO8KGLjfJemhHqhRZCL1Mv579992NWAYMA2kK0PXdBG2dQZ5bp1VsGvBxVyM7gcs3MhgCZt0eviYSDPgCuRBt6fXl6fP5bp7eoUzpbHJ6TAwu1DdjnFqHLbDsr5lrh9bBVmm1qdsotes5YYR98ezqeB0zmwlDIi0K+jMO0IUgcoq8WhWAuxEgs7scDkKaahu3286Yd+tU55WN0P+fpuWPXpIcH5AmDBBGWggQtyyZEXeYXdSYJwKRK7jc1UWBxNy5pwyCa1FLyYYStVWjZRzbh2h6u3XM/jcl+4ns2x4ZRBvist4d+2hHPuiEPGSY2yyfBi0f+08n0z1BvH2QQ2jZf5+nF34QhB2sdpMGJ7X6PDU9evka5w/cgVmpylny7T9hrJd6WlCWorhzFPLYex6WFzGM3oSSf/X/mv//cOm8gnuT7vIr4FAAA=",
+      "type": "NurbsSurface",
+      "area_mm2": 230.53765581697957,
+      "point_mm": [
+        -287.38315443024095,
+        -1.6790328784170772,
+        -42.08273287727242
+      ],
+      "bbox_mm": [
+        [
+          -300.5,
+          -2.49999999999998,
+          -46.52060225720881
+        ],
+        [
+          -274.395330717055,
+          -1.4155343563970746e-14,
+          -32.7732334136963
+        ]
+      ]
+    },
+    {
+      "id": "F081",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/7VUwUrEMBD1pOBXzFkIJJOkSa6Ce9urHpc0zYKXVUTBn/DgTfxR8eZk0m63axeWFZseXl4mb94bSiUgKNANJG1966USOrZKmHadhLfrLHxqskkhGeM9SKot9bIg9IQUmMI08PX6/vH2vYyfd5dwtTy/oAosup1PJsUQRHIuC2Md6XbBCUw6OhmTCVZyLWmc7T3cTwK3M6AhONpoggrogudDBUJL9lM5+YtzEPY4zTHsLiuhfXjZdLlbrWPKq6ec7h/zqovPEa4XAAtWFoou3RAkUF/kE4bbEoTbWqJHrgAcAJdLOpYkZ/pAkofZEGOZNTzYhlnV73tdnOr2cshyyNE0ryJXUcPreOendpgPriYTGIKXkENQxbftNv4YvO5nnONRM/976/mJ4O5ENM+jlhe5Knxw5gecn9rhvz62GedbdV2AmjrXk1jVefE9LsXuVf8PwR/wic3DewQAAA==",
+      "type": "Cylinder",
+      "area_mm2": 293.93263466974867,
+      "point_mm": [
+        -298.0,
+        2.5,
+        -23.38661670684816
+      ],
+      "bbox_mm": [
+        [
+          -300.5,
+          -2.50000000000002,
+          -32.7732334136964
+        ],
+        [
+          -295.5,
+          2.5,
+          -14.000000000000002
+        ]
+      ],
+      "origin_mm": [
+        -298.0,
+        0.0,
+        -22.1450581550598
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "diameter_mm": 5.0
+    },
+    {
+      "id": "F082",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/8VTTUvEMBD1pOCvmLMQyMekTa+Ce9urHpc0zYKXVUTBP+HBm/hHxZszk67blSjLrmjT0snL9L35qgYLBlwDyfnQB22Ui71R2C+TCn6ZVUhNxtQlxBBAky/7a7ZsIMsAMtLA2+Pzy9P7PL5encLZ/PiEPCzzDiFhil2nUttmhb4l3qFrlU0utjom7LwWX+I4+nKJngaRQ3Ak2SHQGwmmLwI97KGcloAK5ioYVrAwxTT0Nw+rIQ+LZUx5cZfT9W1eDPE+wvkMYCbeykADF2SSUW67OWFjxC6LixPMrg+3vbTEyZGhpFNWI9W1487S3tOpH/dbvG6L7lOg8PoiayfETLWmY2Ij6aNU86ec7J/kZCu8WtrLKC8ni+kKfdnvHvm+CvXEa0UPk1o3Y+IbXjupPq+95+hw6foc1XrppY8oHO6bMTI7jZGrNMNVmuFF142RsmLJoWT2/5H//s93WEk+AHuVqejABQAA",
+      "type": "NurbsSurface",
+      "area_mm2": 230.53765581697814,
+      "point_mm": [
+        -401.3831544302409,
+        -1.679032878417074,
+        -42.08273287727236
+      ],
+      "bbox_mm": [
+        [
+          -414.5,
+          -2.5,
+          -46.52060225720881
+        ],
+        [
+          -388.395330717056,
+          5.551115123125783e-16,
+          -32.7732334136963
+        ]
+      ]
+    },
+    {
+      "id": "F083",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/81TvU7EMAxmAomn8IwUKT9Om65I3HYrjFWaphILIAQSL8HAhnhRxIbj5MoVMpzuEKKuFMf5/NmxHQkaFJgGgrFucFIJ4wclcJiCcHaKwoUmYugConMgCZvwMmnakaYAk6WB96eX1+ePtX+7OoWz9fEJIXTiHV3A4LtOhLaNAm1LvGPXCh2Mb6UP2FnJWOI4+vZxPAkcDsFQyA6BViQzeThSE0IYyQllm67YsGJz2zYJw+3jzRjHfvIh9vcxXN/FfvQPHs5XACtGCwUNXJBKSv41n7A6QzRcZohhm14cznDJuecKJtokadUshkXT3lLutlgXvGZBNwfIvJZLhMxhCr/dYmtKXORiVq40J6v/5Eq6wiu5k644OpZEhyzZfffM941Qv3it5q74qbkAurwWxevm4nm/9xgdHro+RrVe2k0Rv4h/zpHcaY5MpRum0g3LvLZIipi7k8fpH6T+66/vsJJ8AmJtkBbABQAA",
+      "type": "NurbsSurface",
+      "area_mm2": 230.53765581697832,
+      "point_mm": [
+        -401.383154430241,
+        1.679032878417043,
+        -42.08273287727232
+      ],
+      "bbox_mm": [
+        [
+          -414.5,
+          1.2989609388114302e-14,
+          -46.52060225720881
+        ],
+        [
+          -388.395330717056,
+          2.5,
+          -32.7732334136963
+        ]
+      ]
+    },
+    {
+      "id": "F084",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/7VUPU/DMBBlAolfcTOSJX+cE2dFoltXGCPHSSUWQAgk/gQDG+KPIjbO53w0lVWFlvZqxX4533v3nESCBgWmgGCsa5xUwvhGCWw2QTi76YQLRYehCojOgaTcmC/jTDuaKcCIFPD99vH5/rP2X3eXcLU+v6AMHeu2LmDwVSVCWXYCbUl126oUOhhfSh+wspJzqcbZzo/5JDAdgqEUg0BXSzDtcATGDGEkC0qYzWBFBjMZTG9jEprH14e2a+uND1393IX7p65u/YuH6xXACqIfQtHlhgZN0l9Pd+Kkx25TimFMz26O6ZI1FRSWBnIommmOtI4qS46E9nV1tpzmctE55LIFKDYIecRYrvxQhnzjc5KhccX2W45YJ0Va69GYtN6nXO/z/HjqmSM664jhmBxJ29PBLVd+KMOpHraMcjMruqN8bMtMyl2vPBmsRu7Z42zm23GnjuE6g+YUBX+YdL/S3BfyYcZYrtxklI8aBuqBMpk/mJYam6gzb+jfHckox0We4zbDtsCJIa1P1fhy5f9+3Mc58gt85CvaFAcAAA==",
+      "type": "Cylinder",
+      "area_mm2": 789.2776467926366,
+      "point_mm": [
+        -374.1613751601743,
+        2.5000000000000004,
+        -19.875411941768913
+      ],
+      "bbox_mm": [
+        [
+          -392.22555293265003,
+          -2.4999999999999902,
+          -40.7280891806589
+        ],
+        [
+          -356.097197387698,
+          2.49999999999998,
+          0.9772652971217344
+        ]
+      ],
+      "origin_mm": [
+        -374.161375160174,
+        0.0,
+        -19.8754119417686
+      ],
+      "axis": [
+        0.6427876096865391,
+        0.0,
+        0.7660444431189782
+      ],
+      "diameter_mm": 5.000000000000001
+    },
+    {
+      "id": "F085",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/8VTTUsEMQz1pOCvyFko9CPT6VwF97ZXPS6dThe8rCIK/gkP3sQ/Kt5M0v2cLYK7opMpm76kL33ZjAYLBpyH5JrQB22Ui71R2M+TCs08q5B8xtQlxBBAUy7na/ZsIM8AMuLh4/n17eVzGt9vzuFienpGGZZ5h5Awxa5TqW2zwqYl3qFrlU0utjom7BotucRxMnqkngYph+CoZGeBfpFgOhGgkQzltFyoYL6CtRUMtzEN/d3TYsjDbB5Tnj3kdHufZ0N8jHA5AZgAa1eGyK/IJae8dhNhZ4ldlxQnmF0Fd7M0hTXd33GXpKe8vHTUiGpGPGUgrRLf4TV7vG7D6+Wkp7MozfJ0mq3sS0fYCvqdJPsnkmyFl2dCrxOdGNO59c794OaHVqgLNyOeIhxlNLd7vvpa9oUfPEbHl66Pkavw+iVDI2YoWKzs7XrMyr4iaZd09GeMB9dKxaLEixmphbLY/v/mv/7tHdeRL6ZK08a+BQAA",
+      "type": "NurbsSurface",
+      "area_mm2": 82.30247576717942,
+      "point_mm": [
+        -356.2940521461137,
+        -2.4539922261116063,
+        3.5566066838621797
+      ],
+      "bbox_mm": [
+        [
+          -359.92741960329306,
+          -2.5,
+          -2.23667275131096
+        ],
+        [
+          -352.48292576050284,
+          5.551115123125783e-16,
+          9.193012672103752
+        ]
+      ]
+    },
+    {
+      "id": "F086",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/8VTPUsEMRC1UvBXTC0E8r3ZVvC6a7Vcstkc2JwiCv4JCzvxj4qdM5Ml7B0R5E705mAnL2/fzMtOJGhQYDwk48IYpBImjkrYcZNEcJssQvLZpj5ZGwJI5BJfUqYDZgosIR4+nl/fXj7X8f3mHC7Wp2fI0KQ7hWRT7HuRui4L6zrUnfpO6GRiJ2OyvZPMRY2TvR/Xk8DlLBgs2WvAp0UY3wjgmSGM5IYK5hpY18DsEpMw3j1tpzwNm5jy8JDT7X0epvgY4XIFsALyLhQWvMIUk/LXvMNppWi4LhTDmN7ZrHSJ2xJ7tWynBMnresL09MxwM7qjW+VMQ9fPCo5D4WaJsiZdUvbzumGpqus/saQbujQTkrtfOvGzsOH4eeeHVmgbV3s6xbihia92Pd8O9Y3xg8fo+NLtMaq6ZjlGZUyW35KirMvFoihow5JpW9KNCS4fw8/H7jkUX3HqoNT5/85//e4ddyJfonSQdr4FAAA=",
+      "type": "NurbsSurface",
+      "area_mm2": 82.30247576717933,
+      "point_mm": [
+        -356.2940521461138,
+        2.453992226111585,
+        3.5566066838622143
+      ],
+      "bbox_mm": [
+        [
+          -359.92741960329306,
+          -4.44089209850063e-16,
+          -2.23667275131096
+        ],
+        [
+          -352.48292576050284,
+          2.5,
+          9.193012672103752
+        ]
+      ]
+    },
+    {
+      "id": "F087",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/61STUvEMBD1pOCvmLMQSDJpk14F97ZXPZY0zYKXVUTBP+HBm/hHxZszyfbTCoXaaWE6efPeyyQSNCjAEgIWrnFSCfSNEqY5BOGKQxQulNGEKhjjHEjCMl5yph1lCgxXSvh6ff94+977z7tLuNqfXxBCM2/rggm+qkSwNgpTWOJtKyt0QG+lD6YqZMISx9nsSXoSkpwBhMrSD1KqgBoc2AQQKJMfXlKMmlUZWS7UinFNQvPwcmxjWx98iPVTDPePsW79s4frHcAOePNCUdMNpZTkVw8rnKSagtsM0UOtR/FOJZnUo2DWHCpZWlDQExI9Vejl9aDQcXW8JU3NpCFynNpx2o4zHkw87BWTS5141CnyXSgJYejL6+ud44Lz3kMnbdJh52Bp3V+/39IbJ7LgHFfNHMcK2UpmZAXs//6a+faNr3f+78e9bSI/2VO5sHsEAAA=",
+      "type": "Cylinder",
+      "area_mm2": 357.3580561412658,
+      "point_mm": [
+        -355.0,
+        2.5,
+        20.596506336051874
+      ],
+      "bbox_mm": [
+        [
+          -357.5,
+          -2.5000000000000027,
+          9.19301267210374
+        ],
+        [
+          -352.5,
+          2.4999999999999964,
+          32.0
+        ]
+      ],
+      "origin_mm": [
+        -355.0,
+        0.0,
+        20.596506336051903
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "diameter_mm": 5.0
+    },
+    {
+      "id": "F088",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/7VSwUrEMBD1pOBXzFkIJDOTJr0K9rZXPS5pmgUvKqLgT3jwJv6oeDOZdOt2qbCs2Gnp8DJ58+YlGhAMUAORrO+9NopCbxT3m6i83STlY5M4tpHZe9C5ttTrkqHPmQEuSAOfL2/vr1+r8HFzDher07NcgYV38JFjaFsVnUuKrcu8Q+sURgpOh8it1VKbOU72HumnQdoxELQOIf84o3mDhypIkRY9FcMFjPYwEtluF9XQ3z/fDWlYb0JM68cUbx/SeghPAS47gE56KQMWrnKak/qirEg6lSBc1xL6wTpRNiZSrkWVrSiKkyWaHFY+lsVGHDAyPm+JcU488qHwkTCjRKEjiUbicOnHdlie3Mws2E7O41go57E0uJkGX1COB5n+99bLjuCuI2WTHeMAz39RfmyHf7ttC9IneiqJmUun2VxV+vaiVMFG5E/efgPiCRhmfQQAAA==",
+      "type": "Cylinder",
+      "area_mm2": 293.93263466974673,
+      "point_mm": [
+        -412.0,
+        2.5,
+        -23.38661670684816
+      ],
+      "bbox_mm": [
+        [
+          -414.5,
+          -2.5,
+          -32.7732334136963
+        ],
+        [
+          -409.5,
+          2.50000000000004,
+          -14.000000000000002
+        ]
+      ],
+      "origin_mm": [
+        -412.0,
+        0.0,
+        -22.1450581550598
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "diameter_mm": 5.0
+    },
+    {
+      "id": "F089",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/32PMUsEMRCFrRT8FVMLgckku0laweuu1XLJTrJgoyJ34J+wsBP/qNg5k+ieHIebXfL49uW9DAKBBTcCuyHOEa1xebbGzwubOCzVRB6r58TexwgoXvWjKoqiLHglI3y+vL2/fm3zx90lXG3PL8RBmlsie84pGQ6hGj8EyS0pGGKXA2b2acDmlYyzo6f1IbQ6Dw4cEugmVA5ESM1gHLb7KEvtwDHDvwxhftw/lFqmJXOdnivfP9Wp5F2G6w3ABnRMo3PeiBTRXzr8UdGYhdtuoQNbXTqTfn31a9lVdfpfA51ooJMNdk2mn2T7S78B5+D7aN8BAAA=",
+      "type": "Torus",
+      "area_mm2": 460.58153871750756,
+      "point_mm": [
+        -478.8358605110141,
+        0.0,
+        2.749783771596813
+      ],
+      "bbox_mm": [
+        [
+          -492.10764442522554,
+          -2.50000000000006,
+          -2.5000000000000977
+        ],
+        [
+          -466.50000000000006,
+          2.50000000000006,
+          12.000000000000002
+        ]
+      ]
+    },
+    {
+      "id": "F090",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/21RwUoEMQz1pOBX5CwU0rSdtlfBve1Vj0Mn7YAXFdkFf8KDN/FHxZtpO86wi02hj5fXvIQgEGgwA7BxYQqolUmTVnaaWQU3FxV4KJYjWxsCoGirHiuiIEiDrcwA328fn+8/+/T1cA03+8srUVCtmwNbTjEq9r4o67zUzdErYpM8JrbRYdNKjYuz0/wQmp0FAwYt1EdY+RB7G6AMdtASTuKUJQhNu3II0/PxKZc8zonL+Fr48aWMOR0S3O4AdlAHVXXSO4EC+qUtU0HjNNx3CW3cqqpToTRFLczSOS2hW0v/ONBJkTOH1Z42B2p76JuhxUH/sb/uiZI94QEAAA==",
+      "type": "Cylinder",
+      "area_mm2": 313.2449038047469,
+      "point_mm": [
+        -469.00000000000006,
+        2.5,
+        22.0
+      ],
+      "bbox_mm": [
+        [
+          -471.50000000000006,
+          -2.5,
+          12.000000000000002
+        ],
+        [
+          -466.50000000000006,
+          2.5,
+          32.0
+        ]
+      ],
+      "origin_mm": [
+        -469.00000000000006,
+        0.0,
+        22.041027069091804
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "diameter_mm": 5.0
+    },
+    {
+      "id": "F091",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/21PsUoEMRC1UvArXi0EJpPsbtIKXnetlkt2kgWbU0TBn7CwE39U7Jxkdb07LpMwjzcv82YIDAvXQ1wXpkDWuDRZ46dZTOjmYoL0xUsU70MAqbbqqSIOiix8ZXp8vb5/vH1v0+fdJa625xeq4No3B/GSYjQyDMX4btC+OQ6GxaWBkvjYUdNqj7Oj0/wIzc7DwRGjJmX1Q2xFC+OozVO5oOwxF/XtcYTp4WWXSx7nJGV8KnL/WMacnhOuN8AGdU1T97xRqGC53CoNrhKL20XC/9yqombLv7GMale0sCcc1iZ8woEP7P8c7EHwXuYf+vTuMt8BAAA=",
+      "type": "Cylinder",
+      "area_mm2": 789.2776467926493,
+      "point_mm": [
+        -506.34159998210623,
+        2.5000000000000107,
+        23.532256898435687
+      ],
+      "bbox_mm": [
+        [
+          -524.4057777545825,
+          -2.50000000000006,
+          2.679579659544933
+        ],
+        [
+          -488.27742220963,
+          2.50000000000006,
+          44.3849341373258
+        ]
+      ],
+      "origin_mm": [
+        -506.34159998210606,
+        0.0,
+        23.5322568984355
+      ],
+      "axis": [
+        0.6427876096865391,
+        0.0,
+        -0.7660444431189782
+      ],
+      "diameter_mm": 5.000000000000021
+    },
+    {
+      "id": "F092",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/21PwUoEMQz1pOBX5CwU0jQzba+Ce9urHodO2gEvKrIL/oQHb+KPijfTDuzODNu05PX1NS9BILDgehDXhTGgNS6N1vA4iQndVEyQvrBEYQ4BULVVjxVRUGSBK9PD78fX9+ffPv083cLd/vpGFVTr5iAsKUYj3hfDnde6OXpD4pLHJBw7bFqtcbVZzQ+h2TE4cEhQk7L6IeqpAuOw9TNz7gJnlxzC+Hp8ySUPU5IyvBd5fitDTocE9zuAHdQxTZ3zQaGCedP5pYLGWXicJXTmTips7dEq7OZ+wYFWRTYOJ3taOthV0CLTP00SDMzfAQAA",
+      "type": "Torus",
+      "area_mm2": 164.493406684824,
+      "point_mm": [
+        -522.5434047534166,
+        0.0,
+        47.62396788817942
+      ],
+      "bbox_mm": [
+        [
+          -528.5,
+          -2.4999999999999996,
+          41.170996088893176
+        ],
+        [
+          -520.5755555389871,
+          2.5,
+          52.41977925840771
+        ]
+      ]
+    },
+    {
+      "id": "F093",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/22PsUoEMRCGrRR8iqmFwGQyu0naA6+7VsslO8mCzSnigS9hYSe+qNg5ycIeu14mkD9/vsyfIBBYcD2I68IY0BqXRmt4nMSEbiomSF9YojCHAKhs5bEqCqoscHV6+Hn//Pr4PaTvx1u4O1zfKEG1bw7CkmI04n0x3Hntm6M3JC55TMKxw8Zqj6vNaHkILY7BgUOGuqirF6KKChiH7T2zRxuvwv2aRBifT8dc8jAlKcNrkaeXMuT0lmC3B9hD/aipP71XqWKe1E6aXBALDzNCZ2+hsD2GVmU3+wsJSxO6kECr+DnB/Uuw5/oDpzRV0eEBAAA=",
+      "type": "Cylinder",
+      "area_mm2": 338.0435218934,
+      "point_mm": [
+        -526.0,
+        2.5,
+        63.20988962920385
+      ],
+      "bbox_mm": [
+        [
+          -528.5,
+          -2.4999999999999996,
+          52.41977925840771
+        ],
+        [
+          -523.5,
+          2.5,
+          74.0
+        ]
+      ],
+      "origin_mm": [
+        -526.0,
+        0.0,
+        64.6437122610398
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "diameter_mm": 5.0
+    },
+    {
+      "id": "F094",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/32QsUoFMRBFrRT8iqmFwGQyu5m0gq97rZZLdpIFGxVR8Ccs7MQfFTsnWZ5PZDGT4ubm5E4SBAIPYQQNg8yC3oU8e8fzok6GpTrRsbImZRYBNLbx2BSJKQ/cnBE+X97eX7/2+ePmHC72p2dGUMstoqw5JacxVsdDtNySoiMNOWJWTgN21jJO/ozeD6G3YwhA0RbByoMdSOY1wAXs91k92fDG3x7CfP98V2qZlqx1eqx6+1Cnkp8yXO4Adj3BtXdemTSxTjruNNE9D9crQkfvh1rvTv2PDvVfIm0k0mbioYz6BrWDLPm/AQAA",
+      "type": "Plane",
+      "area_mm2": 433.5397861953922,
+      "point_mm": [
+        -144.0,
+        -29.87787643056314,
+        -17.249999999999993
+      ],
+      "bbox_mm": [
+        [
+          -144.0,
+          -35.5,
+          -35.5
+        ],
+        [
+          -144.0,
+          35.5,
+          35.5
+        ]
+      ],
+      "origin_mm": [
+        -144.0,
+        0.0,
+        0.0
+      ],
+      "normal": [
+        -1.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "F095",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/41QMU7EMBCkAolXbI1kyd51YrtF4rproYyctSPRAEJ3Ep+goEN8FNGxti85OFKQjZTxeDLjsQYEA9QDU+dHr42iOBplx4mV76asPPfZcmBrvQct2qLXBaEXZMAWpofPl7f3169t/Li7hKvt+YUosPgmz5ZjCIqdy8p2TnxTcAqZotORbeh01YrH2clT8zTUOAsEFmUhH2HlhwBdFSjS9TyF68H94YKwp5yrxgunYXzcP6SchilyHp4z3z/lIcVdhOsNwAZKdSX3BDcCBbQX606Fi8TAbZPgkVtUpacWF1OH6hTlPAWvJCwmuJKAv+JbAh4SWsk5iQ4pKwn0rw70s8N84jbHBpL4DQL2FkdVAgAA",
+      "type": "Cylinder",
+      "area_mm2": 12948.98803972128,
+      "point_mm": [
+        -94.12499999999994,
+        6.790434226894934,
+        31.271232834831025
+      ],
+      "bbox_mm": [
+        [
+          -142.5,
+          -32.0,
+          -31.999999999999993
+        ],
+        [
+          -77.9999999999997,
+          32.0,
+          32.000000000000014
+        ]
+      ],
+      "origin_mm": [
+        -110.0,
+        0.0,
+        0.0
+      ],
+      "axis": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "diameter_mm": 64.0
+    },
+    {
+      "id": "F096",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/42PsUoEMRCGrRR8iqmFwGQyySat4HXXarlkJ1mwOUUUfAkLO/FFxc5Jcp4iV7izJD9/vsyfQSCw4AKI83GJaI3LizW8rGKiX6uJEipLEuYYAZVtPDZFUZUFbk6Aj+fXt5fPbX6/OYeL7emZEtT6ligsOSUj01QN+0n7ljQZEpcnzMLJY2e1x8mfr+ch9DgGBxQD6ObU1QsJQgeMw/6e4fkjHv/2EJa7p12pZV6z1Pmhyu19nUt+zHC5AdhAG9O0Oa9Uqhg/9ZMuD4iF64HQj3eg2kx9rn1hX92+qNeRBPpXAo2EkfJdSn0BwBq6cc8BAAA=",
+      "type": "Torus",
+      "area_mm2": 481.81045421358704,
+      "point_mm": [
+        -142.53357367661962,
+        -27.713138354099065,
+        -16.000187888828425
+      ],
+      "bbox_mm": [
+        [
+          -144.0,
+          -33.5,
+          -33.5
+        ],
+        [
+          -142.5,
+          33.5,
+          33.5
+        ]
+      ]
+    },
+    {
+      "id": "F097",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/61UTUvEMBD1pOCvmLMQSGbyeRXc2171WNI0C15URME/4cGb+EfFm/lws8tu1LJsp6WP1zczbzq0HBAEkIZAyo6WC0Z+FEyOq8CsWkVmg44yuCCltcCTNut5RmgTEiAzo+Hz5e399WvpP27O4WJ5epYUmOtONsjgnWPBmMikMqnu5AzDQN5wH6RTvGhTjZOdo/TjUNpJoNSSJKR7bpwyHJiiYMSLoczpkrHLYYfTHU51ONnhaI9zKbY4DuP9890Up2HlQxweY7h9iMPknzxcLgAWkN8lE2mAqwQTqCeWJwU2CcJ1ldCGywDXoMj5zy5E29Fvea06rfOw7rDcKV0dSzTLUlPJWhq3LNXYtKISR7QoZ1lsKvWXxdoESxxr1I5lNctyU+ntRVMpXI0ea9SORT3LYlPh/sKq0UNH61jCWZYO/Tz+H6VjqWWbDMS6NG64pqq/NGyRVN898k/zhAUAAA==",
+      "type": "Plane",
+      "area_mm2": 10003.103531889508,
+      "point_mm": [
+        -146.0,
+        -46.528532882575306,
+        -26.863260984753175
+      ],
+      "bbox_mm": [
+        [
+          -146.0,
+          -62.9381586373815,
+          -80.0
+        ],
+        [
+          -146.0,
+          62.9381586373815,
+          80.0
+        ]
+      ],
+      "origin_mm": [
+        -146.0,
+        0.0,
+        0.0
+      ],
+      "normal": [
+        -1.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "F098",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/22QMUvGMBCGnRT8FTcLgcvl2iSr4Ld9q44lvaTgoiIK/gkHN/GPipuXBGuVJqF9efPec9ciEFhwI4gbwhzQGpdma3hexIRhKSbIWFiiMIcAqNmax6ooqLLA1Rnh8+Xt/fXrmD5uzuHieHqmCarcHIQlxWjE+2J48MrN0RsSlzwm4Thgyyrj5N9q/RBaOwYHFEbQl1NXCyL0gYzDNk/3eMeLWw9hvn++yyVPS5IyPRa5fShTTk8JLg8Ah0Y19TuvVKroh9pNk2vEwnWP0K+3pvrs1P7Rz94hrkW0Q6Q/7SptS8T2pO3+BpiB/m/PAQAA",
+      "type": "Cylinder",
+      "area_mm2": 111.52653920243924,
+      "point_mm": [
+        -144.25,
+        -2.173748068486552e-15,
+        35.5
+      ],
+      "bbox_mm": [
+        [
+          -144.5,
+          -35.5,
+          -35.5
+        ],
+        [
+          -144.0,
+          35.5,
+          35.5
+        ]
+      ],
+      "origin_mm": [
+        -145.0,
+        0.0,
+        0.0
+      ],
+      "axis": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "diameter_mm": 71.0
+    },
+    {
+      "id": "F099",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/42Pv0oEMRDGrRR8iqmFwGSS3Uxaweuu1XLJTrJgc4oo3EtcYSf3ooedk0TPP1zhzpJ8fPllvgwCgQU3griBZ0ZrXJqt8fMihoelGJaxeIniPTOgspXHqohVWfDVGeGwfX3bva/T/u4SrtbnF0pQ7ZtZvKQYjYRQjB+C9s0xGBKXAibxccDGao+zP1/LQ2hxHhwQj6CbU1cvRK0KGIftPd3jE1746SHMDy+bXPK0JCnTU5H7xzLl9JzgegWwah1MnfNGpYr+Uztp8ohYuO0IfXtHqs7U5vosbCv9qhMJ9K8E6gk95auU+gA/gP2fzwEAAA==",
+      "type": "Torus",
+      "area_mm2": 533.6258773193018,
+      "point_mm": [
+        -144.5303991607846,
+        -30.744168629027694,
+        -17.750154033980387
+      ],
+      "bbox_mm": [
+        [
+          -146.0,
+          -37.0,
+          -37.0
+        ],
+        [
+          -144.5,
+          37.0,
+          37.0
+        ]
+      ]
+    },
+    {
+      "id": "F100",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/3WQsUoFMRBFrRT8iqmFwGQy2SSt4Oteq+WSnWTBRkUU/AkLO/FHxc5JAvv0oZmwudw9ubOzCAQW3ATifFwiWuPyYg0vq5jo12qiTJUlCXOMgMo2HpuiqMoCN2eCz5e399evff64OYeL/emZEtRySxSWnJKREKphHzS3pGBIXA6YhZPHzmrGydHq/RB6OwYHFBj0cOr2B44PAeNwCI3xkI68QdqfLsJy/3xXapnXLHV+rHL7UOeSnzJc7gB20EY1bdYrlSrGpv6myw2xcD0QOngbhf0P0Vb/JG6X6I9E+tVuDHLI0/oGw0q6+MMBAAA=",
+      "type": "Plane",
+      "area_mm2": 841.9468311620641,
+      "point_mm": [
+        -163.5,
+        -29.011851026778707,
+        27.250000000000014
+      ],
+      "bbox_mm": [
+        [
+          -163.5,
+          -35.5,
+          8.5
+        ],
+        [
+          -163.5,
+          35.5,
+          79.50000000000001
+        ]
+      ],
+      "origin_mm": [
+        -163.5,
+        0.0,
+        0.0
+      ],
+      "normal": [
+        -1.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "F101",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/21PwUoEMQz1pOBX5CwU0rQzba+Ce9urHodO2gEvuiwK/oQHb8v+qHgzzazjKtO0zeP19SVBILDgemDXxTGiNS6P1vhxYhO7qZrIffWc2PsYAUXb9NgQRUEWfGN6+Hz7OLx/bfPx4RputpdXoqDmWyJ7zikZDqEa3wXxLSkYYpcDZvapQ9WKx8W/pfUQtJwHB5QIJDlh9cLTMQ61ox8WV1l3ziKMz69PpZZhylyHfeXHXR1KfslwuwHYQBvWtGnvBAqYN+mLwkVi4X6W0C+3qOYW6RRWY8Vx+UQrjvSnXHNDHek8aMkS3+3JKJnVAQAA",
+      "type": "Torus",
+      "area_mm2": 452.20164101031804,
+      "point_mm": [
+        -164.96429583308057,
+        -25.98113016513587,
+        28.999787505308106
+      ],
+      "bbox_mm": [
+        [
+          -165.0,
+          -31.500000000000004,
+          12.5
+        ],
+        [
+          -163.5,
+          31.500000000000004,
+          75.5
+        ]
+      ]
+    },
+    {
+      "id": "F102",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/22QsUoFMRBFrRT8iqmFwCSZbJJW8HWv1XLJTrJgoyIK/oSFnfijYudkIqs+3u4yubk5ubMJggMLfgL2IS0JrfFlsYaWlU0KazOJp0acmSglQGE7j125JMoCdWeCz5e399evffm4OYeL/emZEK7n1sTEJWfDMTZDIUpuzdE49iViYcoBlZWMk4NH+yFoOwIPLhLI4MXV0rd1xHjUPwKZB0gH3iDpr4uw3D/f1VbntXCbHxvfPrS5lqcClzuAnWaYftYrkSLG53RF5YZYuB6I+/U2CvWGnFYLY34kcdvkjiS6f+3w59jj1dRvBC96ScMBAAA=",
+      "type": "Plane",
+      "area_mm2": 841.9468311620641,
+      "point_mm": [
+        -204.50000000000003,
+        -29.011851026778707,
+        27.250000000000014
+      ],
+      "bbox_mm": [
+        [
+          -204.50000000000003,
+          -35.5,
+          8.5
+        ],
+        [
+          -204.50000000000003,
+          35.5,
+          79.50000000000001
+        ]
+      ],
+      "origin_mm": [
+        -204.50000000000003,
+        0.0,
+        0.0
+      ],
+      "normal": [
+        -1.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "F103",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/41QsUoEMRC1UvArphYCk8nsJmkFr7tWyyU7mwUbFbkDf8LCTvxRsTOTxb3dYwvzAvN4ecybCQKBBdeCuCb0Aa1xqbeG+1FMaMZsgrSZJQpzCIDFq35URqEwC6xKC99vH5/vP/v09XANN/vLq+Ig7TsEYUkxGvE+G2586TtEb0hc8piEY4PVW3pcnJ2ah1DjGBwwtaClqKXok6sW47BO9KfaTZXPVAK/1hD65+PTkIduTJK71yyPL7kb0iHB7Q5gB/oBpvwW3BVayHSpvlQ6WyzcTxY6abNLt8U61BI0V8VGwtyENhJoFT8lrDvq3EtsJLh/7eCWO9ACpx0qfgG9Fzs2WwIAAA==",
+      "type": "Cylinder",
+      "area_mm2": 7143.440192005583,
+      "point_mm": [
+        -184.00000000000003,
+        -2.4999999999999902,
+        73.8956518577535
+      ],
+      "bbox_mm": [
+        [
+          -203.0,
+          -30.000000000000004,
+          14.0
+        ],
+        [
+          -165.0,
+          29.999999999999996,
+          74.0
+        ]
+      ],
+      "origin_mm": [
+        -183.0,
+        0.0,
+        44.0
+      ],
+      "axis": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "diameter_mm": 60.0
+    },
+    {
+      "id": "F104",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/42QvUpEMRCFrRR8iqmFgWSSe5O0gtttq+Uld5ILNquIwr7EFnayL7rYOZOw6w9bmAnJ4eRjThIDBBbcCOyGOEdj0eXZop8XxjgsFSOP1XNi72MEI6zyRhVFURa8OiMctu8fu8913j9cw8368koI0r4lsuecEnIIFf0QpG9JAYldDiazT4NprPS4+DNanoEW58EBJQLZnLhtUVcRdKbd6Oi6sy79dA3MT2+bUsu0ZK7TS+XH5zqV/JrhdgWwAn0s6mvvRIrok9pJkyfEwn1H6Ns7UT2W2k8pQf2/f9WZBPpXAvWEnnLsLfUFuQoL19UBAAA=",
+      "type": "Torus",
+      "area_mm2": 452.20164101031804,
+      "point_mm": [
+        -203.03570416691943,
+        -25.98113016513587,
+        28.999787505308106
+      ],
+      "bbox_mm": [
+        [
+          -204.50000000000003,
+          -31.500000000000004,
+          12.5
+        ],
+        [
+          -203.0,
+          31.500000000000004,
+          75.5
+        ]
+      ]
+    },
+    {
+      "id": "F105",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/4WPQUvEMBCFPSn4K+YsBCaTpJlcBfe2Vz2WdJKCFxXZBf+EB2/iHxVvJlO1y7Jg06Yvrx/vdRAILLgBxAWeGK1xebLGT7MYDnM1LEP1ksR7ZsDGdh67Im7Kgu/OAJ8vb++vX9v8cXcJV9vzi0ZQzy0sXnJKRmKsxofYckuKhsTliFl8Cqhsyzg7urQPQes8OKBE0F6uubohBEWMQ/2jXzeedPnQRZge9w+llnHOUsfnKvdPdSx5l+F6A7BR2vRpb5psYrlp/dKFehZuF4RW74/qk+l0uujgWc70TwOdaKCjhjXpJ/cbUJ4kt9UBAAA=",
+      "type": "Cylinder",
+      "area_mm2": 111.52653920243924,
+      "point_mm": [
+        -223.75,
+        -2.173748068486552e-15,
+        35.5
+      ],
+      "bbox_mm": [
+        [
+          -224.00000000000003,
+          -35.5,
+          -35.5
+        ],
+        [
+          -223.5,
+          35.5,
+          35.5
+        ]
+      ],
+      "origin_mm": [
+        -145.0,
+        0.0,
+        0.0
+      ],
+      "axis": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "diameter_mm": 71.0
+    },
+    {
+      "id": "F106",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/51UPU/DMBBlAolfcTOSJefOjp0ViW5dYawcx5VYACGQ+BMMbIg/itjwR+NG0aGkpFFzfnnv3TsnrQSEBqgFT9r2VjaCXN8I1e+9sHofhPVtUL7zSlkLMnITX6YKbawaUAlp4fvt4/P9Z+u+7i7hant+ERmYfAfrlXddJ7wxQShtou/QGYGenJHOq07LzI0eZ7Mj95OQ2ymg2JIsxGtqnJYRbjNHkMyRIProjM8xjocMRgymGEzPsJLGTFEJ/ePrwxCG3d75sHsO/v4p7Ab34uB6A7CBtJ+iiaKbWMainJjv5LJSEG4LhY5YKnAsMl0engelnT9887rqTqMOq66smUi0KtKyNa+r7mo6SlKqPAxxkdSqSMvWvK666+komK9lICaSXhVp2ZrXVfe26DCPMg41+pTR/nyQ7aqIp7fifWo3nPpM39EVkXFV5NNb/fdnxUSsapOKao1HrLLK3xoePnn9C1r5vS2IBQAA",
+      "type": "Plane",
+      "area_mm2": 10003.103531889508,
+      "point_mm": [
+        -222.00000000000003,
+        -46.52853288257532,
+        -26.863260984753193
+      ],
+      "bbox_mm": [
+        [
+          -222.00000000000003,
+          -62.9381586373815,
+          -80.0
+        ],
+        [
+          -222.00000000000003,
+          62.9381586373815,
+          80.0
+        ]
+      ],
+      "origin_mm": [
+        -222.00000000000003,
+        0.0,
+        0.0
+      ],
+      "normal": [
+        -1.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "F107",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/41Qu0pEMRC1UvArphYCk0lyk7SC222r5SV3kgs2q4iCP2FhJ/6o2DmZ6LrIFmbyOHNyOJMJAoEFNwG7kJaE1riyWOOXlU0KazOJp+Y5s/cpAYq267EjSoIs+M5M8PH8+vbyuS3vN+dwsT09EwV135rYc8nZcIzN+BDFt+ZoiF2JWNjngKoVj5M/Q+shaDkPDigTyOGE1Q0hqsQ41Bf9sNNRNhyyCMvd0662Oq+F2/zQ+Pa+zbU8FrjcAGygN2t6t1cCBYxJeqNwL7FwPST0y+1VowP6jpEfcaR/OdJwpPFfGnSwRi7xBaieev7VAQAA",
+      "type": "Torus",
+      "area_mm2": 533.6258773193018,
+      "point_mm": [
+        -223.46960083921545,
+        -30.744168629027694,
+        -17.750154033980387
+      ],
+      "bbox_mm": [
+        [
+          -223.5,
+          -37.0,
+          -37.0
+        ],
+        [
+          -222.00000000000003,
+          37.0,
+          37.0
+        ]
+      ]
+    },
+    {
+      "id": "F108",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/21QwUoFMQz0pOBX5CwU0jTdtlfBd3tXPS7dtAteniIK/oQHb+KPijfbrK4+2aa0w2Q6SYNAYMENIM7HKaI1Lk/W8DSLiX6uJspQWZIwxwjYtF2PHVFsyAJ3ZoCP59e3l899fr85h4v96VlTUPctUVhySkZCqIZ9aL4lBUPicsAsnDyqtnmc/FtaD0HLMTigMEC7XGP1QFhaMg61ox/Wb7LpL4sw3T0dSi3jnKWOD1Vu7+tY8mOGyx3ATp1N/+1Vgw0smzSjcJVYuF4k9MutKtQZ0XdYjQ3H9RFtONJRuWUmR45fXmRZ0MUBAAA=",
+      "type": "Plane",
+      "area_mm2": 433.5397861953922,
+      "point_mm": [
+        -224.00000000000003,
+        -29.87787643056314,
+        -17.249999999999993
+      ],
+      "bbox_mm": [
+        [
+          -224.00000000000003,
+          -35.5,
+          -35.5
+        ],
+        [
+          -224.00000000000003,
+          35.5,
+          35.5
+        ]
+      ],
+      "origin_mm": [
+        -224.00000000000003,
+        0.0,
+        0.0
+      ],
+      "normal": [
+        -1.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "F109",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/21PwUoEMQz1pOBX5CwU0rQzba+Ce9urHodO2gEvKrIL/oQHb+KPijfTjFtRpinN4+X1JUEgsOBGYDfEOaI1Ls/W+HlhE4elmshj9ZzY+xgBRdv02BBFQRZ8Y0b4fHl7f/3a54+7S7jan1+Igppview5p2Q4hGr8EMS3pGCIXQ6Y2acBVSseZ/+O9kPQdh4cUCKQ5ITVByGpxDjUiU5s3GCtVjqLMD8eH0ot05K5Ts+V75/qVPIhw/UOYKcepm17I1DAekkrCrvEwu0qoV+uq9YN6CfWMTYc+yfacKQ/7Zob9pVOQT1LfAO8Zty11QEAAA==",
+      "type": "Torus",
+      "area_mm2": 481.81045421358704,
+      "point_mm": [
+        -225.46642632338038,
+        -27.713138354099065,
+        -16.000187888828425
+      ],
+      "bbox_mm": [
+        [
+          -225.5,
+          -33.5,
+          -33.5
+        ],
+        [
+          -224.00000000000003,
+          33.5,
+          33.5
+        ]
+      ]
+    },
+    {
+      "id": "F110",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/32PMUsEMRCFrRT8Fa8WAslkdpO0gtddq+WSnc2CjYrcgX/Cwk78o2LnJHvniSwmIXl8eXmZsSA4+B7iuzhG64zPozM8zmJiNxcTpS8sSZhjhFVv9duqKKpy4Ep6fL68vb9+bfPH3SWutucX6qCaO0VhySkZCaEY7oLmTikYEp+DzcKps82rGWd/RvvPon3H8KDQQw+vtG2HQmC8XcSB8iql39RifNw/TGUa5ixleC5y/1SGKe8yrjfABrVZUx/dqFSxLDrdVNGYw+1ioRP7cS0dUCvgOP9LpJVEWk08TnV9A2eu4LHFAQAA",
+      "type": "Plane",
+      "area_mm2": 433.5397861953922,
+      "point_mm": [
+        -258.0,
+        -29.87787643056314,
+        -17.249999999999993
+      ],
+      "bbox_mm": [
+        [
+          -258.0,
+          -35.5,
+          -35.5
+        ],
+        [
+          -258.0,
+          35.5,
+          35.5
+        ]
+      ],
+      "origin_mm": [
+        -258.0,
+        0.0,
+        0.0
+      ],
+      "normal": [
+        -1.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "F111",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/41QwUrFMBD0pOBXzFkIbDZpk1wF3+1d9VjSbQpeVOQ98Cc8eBN/VLyZpL7aSg9mQneYDju7ITA0TAsxje89aWVir5XtR1G+GZPy0iYrQaz1HpS9xU+Fsc9MwxalxefL2/vr1z5+3F3ian9+kR1c+g5erMQQlDiXlG1c7jsEp1hMdBTFhoaqN/c4+3NqHqHGWRhYblFKVnPRFcWiDNWJJpUQNtQy+FpluIyFRugfjw9DGroxSuqek9w/pW6Ih4jrHbBDeQCVXws3mWYyXa5/Kp0tGreThX+12UV1lNMCJ/BcCzYS5ia8kcCr+CmB595Uv2aFjQTzrx3McgdeQKP5QU38BgnN5sxbAgAA",
+      "type": "Cylinder",
+      "area_mm2": 6213.530897300009,
+      "point_mm": [
+        -241.0,
+        2.5,
+        31.902194281898545
+      ],
+      "bbox_mm": [
+        [
+          -256.5,
+          -32.00000000000001,
+          -32.0
+        ],
+        [
+          -225.5,
+          31.999999999999996,
+          32.000000000000014
+        ]
+      ],
+      "origin_mm": [
+        -110.0,
+        0.0,
+        0.0
+      ],
+      "axis": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "diameter_mm": 64.0
+    },
+    {
+      "id": "F112",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/42PMUsEMRCFrRT8FVMLgckku0laweuuPcslO8mCjR6Hgn/Cwk78o2J3k4l3J3KFSdh9vHzMe0EgsOBGYDfEOaI1Ls/W+HlhE4elmshj9ZzY+xgBhW08NkVRlAXfnBG+Xt8/3r7X+fP+Gm7Wl1dCUJtbInvOKRkOoRo/BJlbUjDELgfM7NOAysqMiz9L8xA0zoMDSgTyc+Lqp5VpiHGojQ6uPevibxdhfnp5LLVMS+Y67So/bOtU8nOG2xXACtpjTQu4EymiH9IblUfEwqYjdPKOFGpF+qnVi1l9w2mfSaB/JVBP6CmHLdQes4qBjNUBAAA=",
+      "type": "Torus",
+      "area_mm2": 481.81045421358704,
+      "point_mm": [
+        -256.53357367661965,
+        -27.713138354099065,
+        -16.000187888828425
+      ],
+      "bbox_mm": [
+        [
+          -258.0,
+          -33.5,
+          -33.5
+        ],
+        [
+          -256.5,
+          33.5,
+          33.5
+        ]
+      ]
+    },
+    {
+      "id": "F113",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/62Sy0rEMBSGXSn4FGctBHI5adKt4Oxmq8uSphlwoyIKvoQLd+KLijtzMZ1eYsBx2kJP//79z3eSUuDAQDRghdS9powI0zOC/c4SLXeOaNs4tK1F1Bqo9wY/DRXXvmKAQWng8+Xt/fVraz5uzuFie3rmHTzkDtqiNW1LrFKOoFQ+d2gV4VYYRY3FVtLo9RkniyP2oxDbIQjfEhH8PTQOj4E8eoigEQl8DoJeaTIRL3ztQkuJTUFNM6+9qqjKqUqhv3++G9zQ7Yx13aOztw+uG8yTgcsNwCbSkhB15UtfpIvHN7EcLRyuk0XstZmLhyKupZ8uEbOfPcO4gHGvfs0Rs8CcI8I+jl/nhKQWkHkNGWcvJ8gJcdrqWKMWEMc0LCDKFSJmRDqGYjwPHa2GJGtIzaxHRspN/jNKDakpII0kYoXEav/aH0YpIM2bHe83PnS02qqpULAczffaYmg+nt71DZ/9LnSOBQAA",
+      "type": "Plane",
+      "area_mm2": 10003.103531889508,
+      "point_mm": [
+        -260.0,
+        -37.61785618715437,
+        -21.718679395990186
+      ],
+      "bbox_mm": [
+        [
+          -260.0,
+          -62.9381586373815,
+          -80.0
+        ],
+        [
+          -260.0,
+          62.9381586373815,
+          80.0
+        ]
+      ],
+      "origin_mm": [
+        -260.0,
+        0.0,
+        0.0
+      ],
+      "normal": [
+        -1.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "F114",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/21PsUoEMRC1UvArphYCk8lkk7QHXnetlkt2kgWbU8SD+4krrjv8UbEzyXLrKpsJk8fLy3sZBAINpgMx1g8etTJx0IqHUZS3Y1ZeuswShNl7wKKteqyIfEEauDIdfB3Pl9P3Ln4+38PD7vauKKj6Ji8sMQQlzmXF1hXfFJwiMdFhFA4Wm7Z43PxbLQ+hxTEYoEBQDlPY1mp4lSiD7UdXFldZu2QRhtfDPuXUj1Fy/57l5S33KX5E2GwBtlCHVXXaxwILmDa1mwZniYanSUK/3KyaJqD2gWutOM6PaMWR/sRVt6Ujtk7L+gFHR56t1QEAAA==",
+      "type": "Cylinder",
+      "area_mm2": 111.52653920243924,
+      "point_mm": [
+        -258.25,
+        -2.173748068486552e-15,
+        35.5
+      ],
+      "bbox_mm": [
+        [
+          -258.5,
+          -35.5,
+          -35.5
+        ],
+        [
+          -258.0,
+          35.5,
+          35.5
+        ]
+      ],
+      "origin_mm": [
+        -145.0,
+        0.0,
+        0.0
+      ],
+      "axis": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "diameter_mm": 71.0
+    },
+    {
+      "id": "F115",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/42PvUoFMRCFrRR8iqmFwGQy2U1awdvdVsslO8mCjYoo+BIWduKLip2TWe/1h1uYCcnh5GNOBoHAQxhAQkxzQu9Cmb3jeRGX4tJckqGxZGFOCVDZzmNXlFR54O4M8P708vr8sS1vV6dwtj0+UYJ635qEpeTsZByb4zhq35pHRxLKiEU4RzRWexz9WZaHYHEMASgT6BXUtcNDNMQFtB/tXD7ohp8uwnz7eFNbnZYibbpvcn3XploeCpxvADbQh3V92guVKtZN9mJyj3i4XBH69vZUn8ym+yq0k37VgQT6VwKtCWvKrpT6BHDQDT7VAQAA",
+      "type": "Torus",
+      "area_mm2": 533.6258773193018,
+      "point_mm": [
+        -258.53039916078455,
+        -30.744168629027694,
+        -17.750154033980387
+      ],
+      "bbox_mm": [
+        [
+          -260.0,
+          -37.0,
+          -37.0
+        ],
+        [
+          -258.5,
+          37.0,
+          37.0
+        ]
+      ]
+    },
+    {
+      "id": "F116",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/7VSwUrFMBD0pOBX7FkIJNlNm1wF3+1d9VjSNAUvKqLgT3jwJv6oeHOTPC1py8ND7bZkmM7uTEIkaFCADQQ0trdSCfS9EtSPQVgzRmFDEym4QGQtSNYmvUxIW0YKKDENfL68vb9+7f3HzTlc7E/PWKHT3MEGCt45Edo2CjItzx1cK3RA30ofyBmZtTzjZPZkPwnZjgDBEQIvDbO8JPMmSwTKnKiwusSbsQrcqlatanHGajD1VAn9/fPdEIdu9CF2jzHcPsRu8E8eLncAO0iHJRS3XTFkUF49/UngwF0XCU5cpdIJlKMwVVV9uOhTpU8fTm+qtJuCKNexiLgS8deKKs8SMd8H/srof4xYm28UUS76zE+fzhF1joTrkcyxSHqx+2p0iVQMNoxU36KN7trft/IN0hzMY2AEAAA=",
+      "type": "Plane",
+      "area_mm2": 1519.0197093726845,
+      "point_mm": [
+        -267.94098300562507,
+        -48.418982557829615,
+        -7.29396910031845
+      ],
+      "bbox_mm": [
+        [
+          -275.88196598773305,
+          -62.3204546604044,
+          -54.2245524093412
+        ],
+        [
+          -260.0,
+          -34.517510455255,
+          39.6366142087043
+        ]
+      ],
+      "origin_mm": [
+        -260.0,
+        -34.5175104552549,
+        -54.2245524093412
+      ],
+      "normal": [
+        0.0,
+        -0.958819734868193,
+        -0.284015344703923
+      ]
+    },
+    {
+      "id": "F117",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/61TTUvEMBD1pOCvmLMQyMekSa6Ce9urHks6zYIXFVHwT3jwJv5R8WYmKbvbbi2sbKdthtc3b96EVIIGBaYBMtZ3XiphYqcEdhsS3m6S8NQkpECI3oPMXOZLzrTPmQJkpIHvt4/P9591/Lq7hKv1+UVmaNbtPSHFEAQ5lwRal3X74IQmE52MhMHKws0aZ5Or9JNQ2iEYCGggL01G88LNXaEII4ujilaDUzQPOcuVs9wwQXXuP8IkdI+vD33q202k1D4nun9KbR9fIlyvAFbAmyUUWLjJaU7qrXdfOBmw20oxO2zE0pzUrcBhNg1/15mRgCwz4hC1mm3pEqbEkkWzZPH4ViOdbTlOdPixg06tXrKIMxa3ivZAWu2Z4/cJLY2bnciSPKjT+3X8Y+BwIGYs6SVLR0j/84z+AsDjZvBgBAAA",
+      "type": "Plane",
+      "area_mm2": 1519.0051722324174,
+      "point_mm": [
+        -267.94098300532454,
+        48.41898255782965,
+        -7.2939691003184
+      ],
+      "bbox_mm": [
+        [
+          -275.881966010644,
+          34.5175104552549,
+          -54.2245524093412
+        ],
+        [
+          -260.0,
+          62.3204546604044,
+          39.63661420870441
+        ]
+      ],
+      "origin_mm": [
+        -260.0,
+        64.5698934752721,
+        47.2305923802785
+      ],
+      "normal": [
+        0.0,
+        0.958819734868193,
+        -0.284015344703923
+      ]
+    },
+    {
+      "id": "F118",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/4VOTUtDMRD0pOCv2LOwsNkkL8m1YG+96vGRt8kDL1XEQv9ED70V/6h4Mx/SJ1UwCdlhMpkZAgYFegDR1k+eFOo4KTTTLOjtnNHLkI0EMcZ7oKKteqqIfUEKTGUG+NgfT4fPTXx/vIW7zfVNUXD1TV6MxBBQnMtorCu+KThk0dFRFBMsNW3xuLpYLY+gxRnQwIGhDF3YdinolVBTa9RZ7vV+sfyTJZied9uU0zhHyeNrlqeXPKb4FmG1Blg3Z6zf7gssoB9eXiponIKHLuGFO6uoxdpWdtl8nvxPAv+RwBcJi9O37xcBiyJC1QEAAA==",
+      "type": "Cylinder",
+      "area_mm2": 111.5265392024313,
+      "point_mm": [
+        -277.25,
+        3.2146978477618075e-15,
+        -8.5
+      ],
+      "bbox_mm": [
+        [
+          -277.5,
+          -35.5,
+          -79.50000000000001
+        ],
+        [
+          -277.0,
+          35.50000000000001,
+          -8.499999999999996
+        ]
+      ],
+      "origin_mm": [
+        -276.5,
+        5.38844591624836e-15,
+        -44.0
+      ],
+      "axis": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "diameter_mm": 71.0
+    },
+    {
+      "id": "F119",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/61TTUvEMBD1pOCvmLMQSCeTJr0K7m2veixpmgUvq4iCf8KDN/GPijeTCa3tbnBbsNPC5OXNm5ePSkCoQNXglbadlZVQrqsEdTsvrN4FYX0dyDeeyFqQkZv4MmVoY1YBJaSGr9f3j7fvrfu8u4Sr7flFZGDS7a0n75pGeGOCIG2ibt8YgV45I52nRkvmRo2zg4f7SeB2BAqqiuJIgYlwGsZomCOUZEsDWhdQzK4nKIIuYAS2gJX7mCkqoXt42fehb3fOh/Yp+PvH0Pbu2cH1BmDDuiKZu4lpTPKLPMPpSEG4zRTFGA6Tc1beHT2LWZ08qlNDHeZzS2fEX8GS+svSCuly3ahOuQ75KmWFX5106oNawSItsri+VVln7KanOnmRQ/XJXdWLLK9vVdYZu9XD6RwuvWCxXmTxtHT5DsujunSHiQM5CpbGIvzH32O5pR/fCuPTJgUAAA==",
+      "type": "Plane",
+      "area_mm2": 10108.172328070557,
+      "point_mm": [
+        -275.5,
+        0.0,
+        16.98380349822851
+      ],
+      "bbox_mm": [
+        [
+          -275.5,
+          -62.9381586373815,
+          -46.032393003543
+        ],
+        [
+          -275.5,
+          62.9381586373815,
+          80.0
+        ]
+      ],
+      "origin_mm": [
+        -275.5,
+        0.0,
+        0.0
+      ],
+      "normal": [
+        -1.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "F120",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/61RwUrEMBD1pOBXzFkIJJOkTa6Ce9urHkuapuBlFVHwJzx4E39UvDmZsN12DT3o9hXymLzMe5NIQFCgG4jaut5JJXTolTD9GIWzYxIuNslEH41xDiRps15mho6YApMrDXy9vn+8fW/D590lXG3PL0iBue/goonBexHbNgljW+o7+FZg1KGVIRpvJWupx9nRx34S2M6ABk+WtDRUpSVH4SAgtCyEqwp8tdpUq22lWkb8rXXzqoT+4WU3pKEbQ0zdU4r3j6kbwnOA6w3AhtVCgYUbokTKj7zDdJIg3BaJPtQywT1hebkMu0D93NRdz88ZBjIqkfRaJLPYnLVGfpqCYpUnLiaaccKI02mzFhEXWfcR9QxIVoUVw1ONWomMa7f614f+x6iViHbRRO2tjq7cHhwsj34ATivhB3HORqpRBAAA",
+      "type": "Torus",
+      "area_mm2": 419.0610101041697,
+      "point_mm": [
+        -276.96960083921545,
+        -30.744168629027683,
+        -61.75015403398038
+      ],
+      "bbox_mm": [
+        [
+          -277.0,
+          -37.0,
+          -80.0
+        ],
+        [
+          -275.5,
+          37.0,
+          -7.000000000000002
+        ]
+      ]
+    },
+    {
+      "id": "F121",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/7VRwUrEMBD1pOBXzFkIJDPTNr0K7m2veizpNAUvq4iCP+HBm/ij4s1Jsrt2tYsraKeQx+ublzdTCwgOqAahyvfeOkOhd4b7UYyvxmi81JGlFWbvwao26W1C6BU54MTU8Pb4/PL0vgyvV6dwtjw+UQUm38ELS2hbI00TDVeN+g5tY1AoNDYIt5XNWvU4+vLk+yzk6xgIvPWgR6WsHpsoDgzZnKiwDppZlmZYLKN809ZT1kJ/87Aa4tCNQWJ3F+X6NnZDuA9wvgBYQFqMSZu4UKigvJi/ZLiVIFwWCX1yOypMoIzN6+kQ9vfRjoHN8/C6SrfTdWEuyjUTEf814tadp32lowSdicQHRfrZer6Pd9a32RpNCnVrBe2NSAdF/P1Vf/SjPwDhY/sw2QMAAA==",
+      "type": "Cylinder",
+      "area_mm2": 1466.9032295187183,
+      "point_mm": [
+        -267.940983005499,
+        -3.004671718168806e-15,
+        -80.0
+      ],
+      "bbox_mm": [
+        [
+          -275.881966010644,
+          -34.517510455255,
+          -80.0
+        ],
+        [
+          -260.0,
+          34.5175104552549,
+          -54.2245524093412
+        ]
+      ],
+      "origin_mm": [
+        -267.75,
+        5.38844591624836e-15,
+        -44.0
+      ],
+      "axis": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "diameter_mm": 72.0
+    },
+    {
+      "id": "F122",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/22QwUrEMBCGPSn4FHMWApNJ2iRXYfe2Vz2WdJKCFxXZBV9iD96WfVHx5mQq1ZVmQvvz95t/hiIQWHA9sOviGNEal0dr/Dixid1UTeS+ek7sfYyAwjYem6IoyoJvTg+f7x+n49cunx9v4W53fSMEtdwS2XNOyXAI1fguSG5JwRC7HDCzTx0qKxlX/47OQ9BxHhxQ6EFeTlx9kFRDjEPdaHYtxBVXlvnrIowvh+dSyzBlrsNb5afXOpS8z3C/BdhqhmltG5Ei5kv6ReWCWHiYEfr1Fgp1Ifopq7WSuDTRSiJdjJv/yUXiN9BM5UzFAQAA",
+      "type": "Plane",
+      "area_mm2": 841.9468311620641,
+      "point_mm": [
+        -277.5,
+        -29.0118510267787,
+        -60.74999999999999
+      ],
+      "bbox_mm": [
+        [
+          -277.5,
+          -35.5,
+          -79.50000000000001
+        ],
+        [
+          -277.5,
+          35.5,
+          -8.499999999999996
+        ]
+      ],
+      "origin_mm": [
+        -277.5,
+        0.0,
+        0.0
+      ],
+      "normal": [
+        -1.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "F123",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/21PPUsFMRC0UvBXbC0ENpvkkrSCr3utlkdukwMbFVHwT1jYiX9U7NzsvXd+cJmQDJPZ2SwCgQU3ALuQpoTWuDJZ46eZTQpzM4mH5jmz9ykBirf7sTNKwiz4rgzw+fL2/vq1Lx8353CxPz0TB/XcmthzydlwjM34ECW35miIXYlY2OeA6pWMk39L+yFoOw8OKBPI5UTVQxqoxTjUHx1V2lTDbxVhun++q62Oc+E2Pja+fWhjLU8FLncAO+jDml52JVTIsklflK4WC9eLhX601bVMQAdYxUbiWkQbifSnHep47pB1BK234Bt+OXL31QEAAA==",
+      "type": "Torus",
+      "area_mm2": 452.20164101031804,
+      "point_mm": [
+        -278.9642958330806,
+        -25.98113016513587,
+        -59.000212494691894
+      ],
+      "bbox_mm": [
+        [
+          -279.0,
+          -31.500000000000004,
+          -75.5
+        ],
+        [
+          -277.5,
+          31.500000000000004,
+          -12.5
+        ]
+      ]
+    },
+    {
+      "id": "F124",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/32QvUpEMRCFrRR8ilMLgWSSm59WcLtttbzkTnLBRkV2wZewsBNfVOycJOjKspgJyeHLycmPBsHAerCd4hK1UTYvRrllZRWntarIvjpO7FyM0OJtft0URVEGrhGPz5e399evbf64u8TV9vxCHNRyS2THOSXFIVTlpiC5JQVFbHPQmV2adPdKxtlR6+dp9OMcLCh4yGSF9oGENouyut9oUDuud0QJ/i/VWB73D6WWec1c5+fK9091LnmXcb0BNmiPVW3bjUgRo9NhpYnODG6HhQ7s1zVeQP2nfuq/RDqRSCcTR/XEbydynlbFAQAA",
+      "type": "Plane",
+      "area_mm2": 841.9468311620641,
+      "point_mm": [
+        -318.5,
+        -29.0118510267787,
+        -60.74999999999999
+      ],
+      "bbox_mm": [
+        [
+          -318.5,
+          -35.5,
+          -79.50000000000001
+        ],
+        [
+          -318.5,
+          35.5,
+          -8.499999999999996
+        ]
+      ],
+      "origin_mm": [
+        -318.5,
+        0.0,
+        0.0
+      ],
+      "normal": [
+        -1.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "F125",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/41RsUoFMRC0UvArthYCyWaTS1rB171WyyO3yYGNiij4ExZ24o+KnZsc5t17XGH2YIe5YWY30YBgwHpg68IUtFE2TUbRNLMKbi4qsC/EkYlCAC3aqtcVYRBkgCrj4fvt4/P9Z5++7i7han9+IQqsvjkwcYpR8TAURW4Q3xwHhWzToBNTdLppxePs5LQ8DS2OwAKhh9qElVZHcU2irG4T/bF2k/UnLEJo9p3TMD2+PuSSxzlxGZ8L3z+VMaeXBNc7gB3UC1ByW3AjUMDyYfvTYJcYuF0keOC6qm6r21Drwt5rbSR0E9xIwKP4JeHYsc69ro0E+68d7HoHXJWR5zjsgr9JeeOJWwIAAA==",
+      "type": "Cylinder",
+      "area_mm2": 7143.440192005584,
+      "point_mm": [
+        -298.0,
+        -2.5,
+        -14.104348142246508
+      ],
+      "bbox_mm": [
+        [
+          -317.0,
+          -30.000000000000004,
+          -74.0
+        ],
+        [
+          -279.0,
+          29.999999999999996,
+          -14.000000000000004
+        ]
+      ],
+      "origin_mm": [
+        -298.0,
+        0.0,
+        -44.0
+      ],
+      "axis": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "diameter_mm": 60.0
+    },
+    {
+      "id": "F126",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/41PsUoEMRC1UvArphYCyWSySVrB667VcslOsmBziijcT1xhJ/ejh52TWe5O5Ar3Lcnj5eW9jAUEB34A9iFNyTrjy+QMTTObFOZmEg+NODNRSmDF2/22M0zCHFBXBjhsP7923+uyf7qFu/X1jTiw59bExCVnwzE2QyFKbs3RIPsSbWHKwapXMq7+fNpnQesIPGBGkM2LqgvCoBbjrb7oqIaLKv1WLUwvH5va6jgXbuNb4+fXNtbyXuB+BbCCPqzp1x6ECll+1BOlJ4uDx8WCZ+3k6pPpdApUOJ3hjAsN+K8GXBqWlmO24AeEMX431QEAAA==",
+      "type": "Torus",
+      "area_mm2": 452.20164101031804,
+      "point_mm": [
+        -317.03570416691946,
+        -25.98113016513587,
+        -59.000212494691894
+      ],
+      "bbox_mm": [
+        [
+          -318.5,
+          -31.500000000000004,
+          -75.5
+        ],
+        [
+          -317.0,
+          31.500000000000004,
+          -12.5
+        ]
+      ]
+    },
+    {
+      "id": "F127",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/7VSTUvEMBD1pOCvmLMQSGYmTXIV3Nte9VjSNAUvKqLgn/DgTfyj4s0k/XC7LQvK2mma4eX1zWMyEhAUUAWBtG2sVIJ8owQ3XRBWd1HYUEUOLjBbCzJxM1/mDG3KFHBGKvh8eXt//dr6j5tzuNieniUGZt3WBg7eORGMiYK1SbqtMwIDeSN9YKdl4SaNk72n1JNQyjEQOCZIW5XQtGUrplAEyeKoR6n8tERxBUVwq1zeQzEh1S4mobl/vmtjW3c+xPoxhtuHWLf+ycPlBmADuVlCgYarlKakf/HnJCcDdt1TqGA4Hs5Zsvjn0vL+EjCFHoJKzHTUQod6nbz0pJDjkEX8R4u80MHRIpYLx+kyD1nkFYuTtJ7VkMPIjln+HtHSvNiRLNHCkt61xGVc+24f6hKtWPqF9B9n6xvvJOfAYAQAAA==",
+      "type": "Plane",
+      "area_mm2": 1519.0051722320966,
+      "point_mm": [
+        -328.0590169946845,
+        48.41898255782965,
+        -7.2939691003184
+      ],
+      "bbox_mm": [
+        [
+          -336.0,
+          34.5175104552549,
+          -54.2245524093412
+        ],
+        [
+          -320.118033989375,
+          62.3204546604044,
+          39.63661420870441
+        ]
+      ],
+      "origin_mm": [
+        -260.0,
+        64.5698934752721,
+        47.2305923802785
+      ],
+      "normal": [
+        0.0,
+        0.958819734868193,
+        -0.284015344703923
+      ]
+    },
+    {
+      "id": "F128",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/61TTUvEMBD1pOCvmLMQSDOTNrkK7m2veixpmoIXFVHwT3jwJv5R8eZkot12rRVkOy0ZXl/evMmHBgMVYA0RreucrhSGrlLUDVE5OyTlYp0o+kjkHGjmZr7OmXGcVUAZqeH96eX1+WMb3q5O4Wx7fMIMk3V7FykG71VsmqTINqzb+0aZiKHRIZK3WriscbT3SD0NUo4AwRMCDzWjPGQrxZJCLY4KiowvodUiSguoAb+HGuY1U0xDd/t406e+HUJM7X2K13ep7cNDgPMNwEacqQosXHDKSXnN7k9OvrDLQsEdlhPznQhdS1d5sXOgRJanScx0cFZkolM2jaT3EmsWzYLF0Rn9kNZsCcWglThUa2sW6YAWR7pdXLUyr6zdgqX5JPPLhuhZjXKn5BaJeP4OaGkshmuW/j4j/2zlE6BDKlxgBAAA",
+      "type": "Plane",
+      "area_mm2": 1519.0197093726806,
+      "point_mm": [
+        -328.059016994375,
+        -48.418982557829615,
+        -7.29396910031845
+      ],
+      "bbox_mm": [
+        [
+          -336.0,
+          -62.3204546604044,
+          -54.22455240934121
+        ],
+        [
+          -320.1180340122673,
+          -34.51751045525491,
+          39.636614208704295
+        ]
+      ],
+      "origin_mm": [
+        -260.0,
+        -34.5175104552549,
+        -54.2245524093412
+      ],
+      "normal": [
+        0.0,
+        -0.958819734868193,
+        -0.284015344703923
+      ]
+    },
+    {
+      "id": "F129",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/61STUsDMRD1pOCvmLMQyMdkk70K9tarHks2m4KXKqLgn/DgTfyj4s3JhA3bNtii3eyyk5c3L28mkaBBgekgGusHL5UwYVACh3UU3q6T8LFLGPuI6D1I4ma+zJH2FCnAjHTw9fr+8fa9DJ93l3C1PL8ghs66o48YQ9+L6FwSaB3pjr0TOprgZIjYW8lc0jjbeXg/CbwdggGlkGYGHMF5Slk9c4SRbGlCfQM1rDVHNYm6Zv4umpldA7NzTMLw8LIZ07hah5hWTyneP6bVGJ4DXC8AFuxKKBK6oZCC8mpe4bBSNNwWimFMby1WeumOJRJ1mv55bOVVutnLU9zQnIf8NSzVbH1CSzUPtwSmPM3tL6NhCX/rktyTtpN0PqtSZ9nghJbsUZYqqyvSeu8AdDVX0L+W1rDYHWWxsszc4nRbDnbxH6U2LJujLB++1icq9QdpnTqfJgUAAA==",
+      "type": "Plane",
+      "area_mm2": 10108.172328070556,
+      "point_mm": [
+        -320.50000000000006,
+        0.0,
+        16.98380349822846
+      ],
+      "bbox_mm": [
+        [
+          -320.50000000000006,
+          -62.9381586373815,
+          -46.032393003543
+        ],
+        [
+          -320.50000000000006,
+          62.9381586373815,
+          80.0
+        ]
+      ],
+      "origin_mm": [
+        -320.50000000000006,
+        0.0,
+        0.0
+      ],
+      "normal": [
+        -1.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "F130",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/22QwUrEMBRFXSn4FXctBJKXpE22A85utros6UsKbkYRB/wJF+7EHxV3viRYHZ2mtJfb0/OaahAM7AC2PsxBG2XTbJSbF1bBL0UFHorjyM6FAC1s5XVNFCQZuNoM+Hh+fXv53KX320tc7c4vhKDqzYEdpxgVj2NRzo/izXFUxDaNOrGLXjdWHGd/jjZPo41zsKBIkJuVtl1s/xAoq3toLQn7v7VNtbYa8/1hn0uelsRleix891CmnJ4SNltgi7pZVWXXEiX0k9qTFlfE4KYj9NOtVN8BtT/1vU4Y15fohJGOxlWbhj8yVvLX+gL6FBhD1QEAAA==",
+      "type": "Cylinder",
+      "area_mm2": 111.52653920243924,
+      "point_mm": [
+        -318.75,
+        3.2146978477618075e-15,
+        -8.5
+      ],
+      "bbox_mm": [
+        [
+          -319.0,
+          -35.5,
+          -79.50000000000001
+        ],
+        [
+          -318.5,
+          35.5,
+          -8.499999999999996
+        ]
+      ],
+      "origin_mm": [
+        -276.5,
+        5.38844591624836e-15,
+        -44.0
+      ],
+      "axis": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "diameter_mm": 71.0
+    },
+    {
+      "id": "F131",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/7VSwUrEMBD1pOBXzFkIJJNJm1wF97ZXPZY0zYKXVUTBn/DgTfxR8WYysd1GggcXOy0ZXl/ee81UAoIC3UHQxo5WKqH9qASNuyCs2UVhQxcpuEBkLcjEzXyZO7SpU0AZ6eDj+fXt5XPr32/O4WJ7epYYmHUnGyh450To+yjI9El3cr3AoH0vfSBnJHOTxsmPi/0ksB2BBpcs09IlNC2Kn0wRWnKiGZUNFME1UdtE+6YurlEJ493TforTsPMhDg8x3N7HYfKPHi43ABtWFgoMXKU2NeVGfsPtQlFwXSh4wBaWZFvDZ30orKrhgJUDzg66dlhYulgptspfqtOaq72PKoF5H66CNSLp/4hkKtHVPuSfpoTRXHkWtKpGxEXENCIeYdXWoUpw1pkHXM7SfFfRbUSm3071CKs/Dv4Ls+CjwFEEAAA=",
+      "type": "Torus",
+      "area_mm2": 419.0610101044939,
+      "point_mm": [
+        -319.0303991607846,
+        -30.744168629027683,
+        -61.75015403398038
+      ],
+      "bbox_mm": [
+        [
+          -320.50000000000006,
+          -37.0,
+          -80.0
+        ],
+        [
+          -319.0,
+          37.0,
+          -7.000000000000002
+        ]
+      ]
+    },
+    {
+      "id": "F132",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/71SsU7FMAxkAomv8IwUKU2cJl2ReNtbYaxSN5VYHgiBxE8wsCF+FLHhOFBaXgZAiLpSrOv5fHajwUADtgWyLgxBN8rGoVE4TKSCm5IK1CakjhBDAM3czNc5M4GzBjAjLbzcPz49vG7j88UxnGwPj5hhsu4YCCl2nSLvk0LnWXfsvDJko9eRsHNauKxx8OWRfhqkHYKFoAPw4Rjlg21zWaYoq8VRQQ34CmpFah/FqkJYohqGq7vdmMZ+ipT6m0SX16kf422E0w3ARtgqb+KMU07Ka+SLpDPFwHmh2E9sxTI50TIXynrLwg2Hew8rsdKxezq66ORKlD19zF+xaL5lcWbh0qKRKJYaNoeL+KtRK5bxPyzbVZOFTrn2KLenRMXiXGQrFn/ww35p6Q0PzZ5K2QMAAA==",
+      "type": "Cylinder",
+      "area_mm2": 1466.9032295177913,
+      "point_mm": [
+        -328.0590169945108,
+        7.371120401803036e-15,
+        -80.0
+      ],
+      "bbox_mm": [
+        [
+          -336.0,
+          -34.51751045525491,
+          -80.0
+        ],
+        [
+          -320.118033989375,
+          34.51751045525491,
+          -54.2245524093412
+        ]
+      ],
+      "origin_mm": [
+        -267.75,
+        5.38844591624836e-15,
+        -44.0
+      ],
+      "axis": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "diameter_mm": 72.0
+    },
+    {
+      "id": "F133",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/4VPsUoEMRS0UvArXi0EkpeXTdIKXnetlkv2JQs2KnIH/oSFnfijYud7WXWP48DNJplMhpmMBQQHfgD2IU3JOuPL5AxNM5sU5mYSD404M1FKYEWreqsIkyAHpMwAny9v769f2/JxdwlX2/MLUaD61sTEJWfDMTZDIYpvzdEg+xJtYcrBdq14nB19Pc9CjyPwgBlBNi9sXxSqxHjbX/TLhpPscMhamB73D7XVcS7cxufG909trGVX4HoDsAEta7TtjUABy4/rjYLOObhdJLhyfypt1tv1gQdzOeM/CXgiAY8SVqcf32/wZnSt1QEAAA==",
+      "type": "Cylinder",
+      "area_mm2": 111.52653920244715,
+      "point_mm": [
+        -337.75000000000006,
+        -2.173748068486552e-15,
+        35.5
+      ],
+      "bbox_mm": [
+        [
+          -338.00000000000006,
+          -35.5,
+          -35.5
+        ],
+        [
+          -337.5,
+          35.5,
+          35.5
+        ]
+      ],
+      "origin_mm": [
+        -145.0,
+        0.0,
+        0.0
+      ],
+      "axis": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "diameter_mm": 71.0
+    },
+    {
+      "id": "F134",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/62UwUoDMRCGPSn4FHMWAslkssleBXvrVY8lm03Bi4oo+BIevIkvKt5MJm1aa8quYLels9M/3/9P0lYCggLdQdDGDU4qof2gBA3rIJxZR+FCFyn0gcg5kEmb9TJX6FKlgHKng8+Xt/fXr6X/uDmHi+XpWVJg5o4uUPB9L4K1UZCxiTv2VmDQ3kofqDeStYlxcvBgPwlsR6CTJRGk92ycb9OLWCO05EiQOASm0bONXnfQ0zzdobL4YFPrmtof/hKG++e7MY6rtQ9x9RjD7UNcjf7Jw+UCYMEMoZLtVSpTUZ7In3BZJQjXRaJ3vVzgtmA572WaTnEKtTkz4g3kszrKqW56n5Nn13X1llC6jch6VuS/W7U51Y0KR/0avRGRZkWcRrfXVbrZrsM62tFIZlakaXR7XaV3+6OUfS5XI1I3K9I0ur2u0nF/lInvFs6KNI3+r59RI2Kl2VzUA8Fdr6rKnxtuLr7/BmdAAlqOBQAA",
+      "type": "Plane",
+      "area_mm2": 10003.103531889508,
+      "point_mm": [
+        -336.0,
+        -37.617856187154366,
+        -21.71867939599018
+      ],
+      "bbox_mm": [
+        [
+          -336.0,
+          -62.9381586373815,
+          -80.0
+        ],
+        [
+          -336.0,
+          62.9381586373815,
+          80.0
+        ]
+      ],
+      "origin_mm": [
+        -336.0,
+        0.0,
+        0.0
+      ],
+      "normal": [
+        -1.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "F135",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/41Qu0pEMRC1UvArphYCyczkJmkFt9tWy0vuJBdsVhEFf8LCTvxRsXOS6LrIFmbyOHNyOJOJBQQHNIGQj0u0zlBenOFlFRP9Wk2UqbIkYY4RrGqb3jaEUZEDbswEH8+vby+f2/x+cw4X29MzVWDzLVFYckpGQqiGfVDfkoJBoRxsFk7edq16nPwZvZ6FXo6BABOCHqRs3wh8lxiy/UU/LB9l6ZC1sNw97Uot85qlzg9Vbu/rXPJjhssNwAZas6Z1e6VQwZjYbzrcSxxcDwn+cnvV6AC/Y+RHHPFfjjgccfxXDzxYI9f4Akc5LSrVAQAA",
+      "type": "Torus",
+      "area_mm2": 533.6258773193018,
+      "point_mm": [
+        -337.46960083921545,
+        -30.744168629027694,
+        -17.750154033980387
+      ],
+      "bbox_mm": [
+        [
+          -337.5,
+          -37.0,
+          -37.0
+        ],
+        [
+          -336.0,
+          37.0,
+          37.0
+        ]
+      ]
+    },
+    {
+      "id": "F136",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/22QvUoFMRCFrRR8iqmFwGQmm59W8Ha31XLJTrJgcxVR8CUs7MQXFTuTWV29sklIDidfziRBILDAHoSHOEW0hvNkjZtmMXGYq4niq5MkzsUI2NjOY1cUm7LguuPh4/n17eVzn99vzuFif3rWCOq5JYqTnJKREKpxQ2i5JQVDwjlgFpcGVLZlnPxrWg9ByzlgoOChLdxcnRi8IoZRb/Tj8qYb/roI093TodQyzlnq+FDl9r6OJT9muNwB7KA/1vTXXjXZxDJId1SuiIXrBaFfb6VQ/4i+u9W+kbgeoo1EOiq3/MlR4hdzAI+pxQEAAA==",
+      "type": "Plane",
+      "area_mm2": 433.5397861953922,
+      "point_mm": [
+        -338.00000000000006,
+        -29.87787643056314,
+        -17.249999999999993
+      ],
+      "bbox_mm": [
+        [
+          -338.00000000000006,
+          -35.5,
+          -35.5
+        ],
+        [
+          -338.00000000000006,
+          35.5,
+          35.5
+        ]
+      ],
+      "origin_mm": [
+        -338.00000000000006,
+        0.0,
+        0.0
+      ],
+      "normal": [
+        -1.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "F137",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/21PsUoEMRC1UvArphYCk0l2k7SC112r5ZKdZMHmFFG4n7jCTu5HDzsns7qesnkh83h5eZNBILDgemDXxTGiNS6P1vhxYhO7qZrIffWc2PsYAcXb/NgYRWEWfFN6OO3fPw6f23x8uIab7eWVOKjllsiec0qGQ6jGd0FySwqG2OWAmX3qUL2ScfFvaT8EbefBASUCKU5UPRwEtRiH+qMftV9V07mKMD697Uotw5S5Di+VH5/rUPJrhtsNwAbasKZNeydUyLxJb5QuFgv3s4V+tcU1T0DfsIqVxOURrSTSn3YtDXWkc9BSBV8X2GwU1QEAAA==",
+      "type": "Torus",
+      "area_mm2": 481.81045421358704,
+      "point_mm": [
+        -339.4664263233804,
+        -27.713138354099065,
+        -16.000187888828425
+      ],
+      "bbox_mm": [
+        [
+          -339.5,
+          -33.5,
+          -33.5
+        ],
+        [
+          -338.00000000000006,
+          33.5,
+          33.5
+        ]
+      ]
+    },
+    {
+      "id": "F138",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/31QsUoEMRC1UvArphYGJpPsJmkFr7v2LJfsJAs2ehwK/oSFnfijYneThPNEFjMhebw83rwJAYMBO4LYIcyBDNo0G3TzIhiGpWCQsTiJ4lwIQKqteqqIgyIDrjIjfL2+f7x9b9Pn/TXcbC+vVMHVNwdxkmJE8b6gG7z65uiRxSZPSVwcqGnV4+LPav0IWjsHFtiPoJdVth0WeiS01BJ1tgZaY+k3SzA/vTzmkqclSZkORR72ZcrpOcHtBmDTnLFOe6dQQd98fqmgcQZ2XcJn7kfVJ+D2U6f6z5FXHHnV8VSqOgJqPtd4xQEAAA==",
+      "type": "Plane",
+      "area_mm2": 433.5397861953922,
+      "point_mm": [
+        -372.0,
+        -29.87787643056314,
+        -17.249999999999993
+      ],
+      "bbox_mm": [
+        [
+          -372.0,
+          -35.5,
+          -35.5
+        ],
+        [
+          -372.0,
+          35.5,
+          35.5
+        ]
+      ],
+      "origin_mm": [
+        -372.0,
+        0.0,
+        0.0
+      ],
+      "normal": [
+        -1.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "F139",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/41QsUoFMRC0UvArthYCm83mkrQPfN1rtTxyezmweYr4wJ+wsBN/VOxMchrv5ApvjuwwGXZ2g0CgwXQgxvrBo1YmDlrxMInydkrKS5dYgjB7D5i9xY+Fkc9MAxelg4/n17eXz0N8v72Eq8P5RXZQ6Tt6YYkhKHEuKbYu9x2DUyQmOozCwWL15h5nf76ah1DjGAwwdVBKVnPJY0OoFmWwTvSjug2V56EXKoFfOxGG+9NxTGM/RUn9Y5K7h9SP8SnCbg+wh/IAqgRcZ5rJ/FO9qbRZNNzMFvrVmqtsi3WoJajVgo2E1oQ2EmgVPydQ6431NCtsJJh/7WCWO9ACGuw3auIXeL+eclsCAAA=",
+      "type": "Cylinder",
+      "area_mm2": 6213.530897300009,
+      "point_mm": [
+        -355.0,
+        2.5,
+        31.902194281898545
+      ],
+      "bbox_mm": [
+        [
+          -370.50000000000006,
+          -32.00000000000001,
+          -32.0
+        ],
+        [
+          -339.5,
+          31.999999999999996,
+          32.000000000000014
+        ]
+      ],
+      "origin_mm": [
+        -110.0,
+        0.0,
+        0.0
+      ],
+      "axis": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "diameter_mm": 64.0
+    },
+    {
+      "id": "F140",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/42PvUoFMRCFrRR8iqmFwGQyu5u0gre7rZZLdpIFm6uIgi9hYSe+qNg5mej1h1uYCcnh5GNOBoHAQxhBwhCXiN6FvHjHyyouDmt1UcbKkoQ5RkBlG49NUVTlgZszwtvj88vT+za/Xp3C2fb4RAlqfUsUlpySk2mqjodJ+5Y0OZKQJ8zCaUBjtcfRn2V5CBbHEIASgV5BXTu4fwRcwC7MDZAOuvGni7DcPOxKLfOapc53Va5v61zyfYbzDcDGaNemvVCpom+yF5N7xMNlR+jb21NtMpvus9DO8KsOJNC/Eqgn9JSvUuoDQglpy9UBAAA=",
+      "type": "Torus",
+      "area_mm2": 481.81045421358704,
+      "point_mm": [
+        -370.53357367661965,
+        -27.713138354099065,
+        -16.000187888828425
+      ],
+      "bbox_mm": [
+        [
+          -372.0,
+          -33.5,
+          -33.5
+        ],
+        [
+          -370.50000000000006,
+          33.5,
+          33.5
+        ]
+      ]
+    },
+    {
+      "id": "F141",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/62UsU7DMBCGmUDiKW5GsmT7LrGzItGtK4yR47gSS0EIJF6CgQ3xoogN+0LcpjVqKNSNcvn757/vnKgSNCjAGjxWtrNSCXSdEtStvLDVKgjr60C+8UTWgoze5Jep0jZWCigpNXw8v769fC7d+805XCxPz6JDp9zeevKuaYQ3JgiqTMztGyO0R2ek89RUkr0x42Tnw/0kcDsCjC3RQjynxukyioo9AiUjQeoJzZ5Gce1rsqBhQdMFbbfvQDO5W0J397TuQ9+unA/tQ/C396Ht3aODywXAAtJ+CgUGrmIZi+Gr+Rcus0XD9WDBjTZx6VTwLmY29f20iLn4Kf2Yg5PAMQd5N4mXzgnIq4CsZyFnFw2t1KRVOv5r1AIizULMrmpE3J4+HceOVkCqZiFlV70dPcL9ZZQCUj0LKbtwO/rwu3Z4lAISzkL6/Wt87GgFxHy3SYUao/VGy67hb03nFV1fKrLg+IgFAAA=",
+      "type": "Plane",
+      "area_mm2": 10003.103531889508,
+      "point_mm": [
+        -374.0,
+        -37.617856187154366,
+        -21.71867939599018
+      ],
+      "bbox_mm": [
+        [
+          -374.0,
+          -62.9381586373815,
+          -80.0
+        ],
+        [
+          -374.0,
+          62.9381586373815,
+          80.0
+        ]
+      ],
+      "origin_mm": [
+        -374.0,
+        0.0,
+        0.0
+      ],
+      "normal": [
+        -1.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "F142",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/21QwUoEMQz1pOBX5CwE0rQzba+Ce9urHodO2gEvq4jC/sQevMn+6OLNNoOzq0xT0sfry0tTAgYDtgexXRgDGbRpNOjGSTB0U8EgfXESxbkQgKq26akhDhUZcI3p4bT//Dp8b9Px6Rbuttc3VcHNNwdxkmJE8b6g63z1zdEji02ekrjYkWqrx9W/pf0ItJ0DCxwZ6mErq6m1bhK0pC+aWQthhW31FyzB+PKxyyUPU5IyvBV5fi1DTu8J7jcAG/XANu1DhRXMm/VG4SIx8DhL+MwtqnkC1p/6jRXHpYhXHPlPO9Khz46kmS/jBxv2awLVAQAA",
+      "type": "Cylinder",
+      "area_mm2": 111.5265392024313,
+      "point_mm": [
+        -372.25,
+        -2.173748068486552e-15,
+        35.5
+      ],
+      "bbox_mm": [
+        [
+          -372.5,
+          -35.5,
+          -35.5
+        ],
+        [
+          -372.0,
+          35.5,
+          35.5
+        ]
+      ],
+      "origin_mm": [
+        -145.0,
+        0.0,
+        0.0
+      ],
+      "axis": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "diameter_mm": 71.0
+    },
+    {
+      "id": "F143",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/42QsUoEMRCGrRR8iqmFgckku0laweuu1XLJTrJgoyIKvoSFnfiiYudM1jsPucIkJD9/PuafhIDBgR9B/JDmRA59mR2GeRFMw9IwydiCZAkhJSBljSdTnFQ5COaM8Pny9v76tS0fN+dwsT09U4Ktbk0SpOSMEmPDMEStW3NEFl8iFQl5oM5qjZM/o+cR9LgAHjgz6OHV7Zt5hqCn3tHO5aOuO3QJ5vvnu9rqtBRp02OT24c21fJU4HIDsAF7LNprr1SqWBf3my73iIPrFeFfb09Rb4b7T7mfFow8nEcS+F8JvCasKbup1Dfoe/Kr1QEAAA==",
+      "type": "Torus",
+      "area_mm2": 533.6258773193018,
+      "point_mm": [
+        -372.53039916078455,
+        -30.744168629027694,
+        -17.750154033980387
+      ],
+      "bbox_mm": [
+        [
+          -374.0,
+          -37.0,
+          -37.0
+        ],
+        [
+          -372.5,
+          37.0,
+          37.0
+        ]
+      ]
+    },
+    {
+      "id": "F144",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/3WQwUrFMBBFXSn4FXctBJLJpEm2gm/3tros6TQFNyqi4E+4cCf+qLhzkkKfPrRT0svNyZ1OLAgOfoD4kKZknfFlcoanRUwKSzVJhsqShTklWGUbb5uipMqBmzPg8+Xt/fVrXz5uznGxPz1TglrunISl5Gwkxmo4RM2dczQkvkRbhHOwndWMk6On97Po7RgeFBn68er2hbUaYrztf4TWEvHIW8nw07WY7p/v5jqPS5E6Pla5fajjXJ4KLnfADm1U02a9UqlifanvdLkhDtcrQgdvo2y/Idrqn8TtEP2RSL/arTdyyNP6BuckTZXDAQAA",
+      "type": "Plane",
+      "area_mm2": 841.9468311620641,
+      "point_mm": [
+        -391.50000000000006,
+        -29.0118510267787,
+        -60.74999999999999
+      ],
+      "bbox_mm": [
+        [
+          -391.50000000000006,
+          -35.5,
+          -79.50000000000001
+        ],
+        [
+          -391.50000000000006,
+          35.5,
+          -8.499999999999996
+        ]
+      ],
+      "origin_mm": [
+        -391.50000000000006,
+        0.0,
+        0.0
+      ],
+      "normal": [
+        -1.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "F145",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/21PsUoFMRC0UvArthYCm83mkrSCr3utlkdukwObp4iCP2FhJ/6o2LnJ6fmUy4TsMJnMZhEILLgBxPk4RbTG5ckanmYx0c/VRBkqSxLmGAHV2/zYGEVlFrgpA3w8v769fO7z+805XOxPz9RBLbdEYckpGQmhGvZBc0sKhsTlgFk4eexezTj5t3o/hN6OwQElAi1O1X4w+G4xDvuPflTeVMOxijDdPR1KLeOcpY4PVW7v61jyY4bLHcAO2rCmTXulVMmyqd90ulosXC8W+tVW1zIBfcN2bCSuj2gjkf60a2nYRzoGrVXxBSNt63fVAQAA",
+      "type": "Torus",
+      "area_mm2": 452.20164101031804,
+      "point_mm": [
+        -392.9642958330806,
+        -25.98113016513587,
+        -59.000212494691894
+      ],
+      "bbox_mm": [
+        [
+          -393.00000000000006,
+          -31.500000000000004,
+          -75.5
+        ],
+        [
+          -391.50000000000006,
+          31.500000000000004,
+          -12.5
+        ]
+      ]
+    },
+    {
+      "id": "F146",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/22QvU4FIRCFrTTxKU5tQgLD7AKtibe7rZYbdmATGzVGE1/Cws74osZOmDXr3wUCZw8fZ1gsCA5+hPghztE64/PsDM+LmDgs1UQZK0sS5hhhG9t52xXFphy4OyPen15enz/2+e3qFGf745NGUM8tUVhySkZCqIaH0HJLCobE52CzcBqssi3j6E/TehZajuFBgdEW31ydGKMixlu9EXrJf95Kxp+uxXz7eFNqmZYsdbqvcn1Xp5IfMs53wE5p0//1oskm1kG6o3JDHC5XhL69jbL6QqSzw/p9IHE7RAcS6Ve59UXoq2vqJ65iT0rDAQAA",
+      "type": "Plane",
+      "area_mm2": 841.9468311620644,
+      "point_mm": [
+        -432.5,
+        16.75000000000001,
+        -14.988148973221307
+      ],
+      "bbox_mm": [
+        [
+          -432.5,
+          -35.5,
+          -79.50000000000001
+        ],
+        [
+          -432.5,
+          35.5,
+          -8.499999999999996
+        ]
+      ],
+      "origin_mm": [
+        -432.5,
+        0.0,
+        0.0
+      ],
+      "normal": [
+        -1.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "F147",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/41SwUrEMBD1pOBXzFkIJJNJk1wX3Nte9VjSaQpeVhEX/AkP3sQfFW9OEq3bpYKdwjxeH+/NJNWAYMB2wNaFIWijbBqMomFiFdyUVeAuE0cmCgG0aIteF4RBkAEqTAcfz69vL5+79H57CVe78wtRYPEdAxOnGBV7nxU5L75j9ArZJq8TU3S6asXj7OSpeRpqHIEFwg5KE1ZaifZVoqyuE/2wbpUNJywKs+A0DPeH/ZjHfkqc+8fMdw+5H9NTgs0WYFvVSk4LrgUKaC/WLxXOEgM3TYK/3Kwq2+o61HHh3EutJMwmuJKAi/iWsHQsc7f6M8H+awd7vEPzar5GDt58/xNyS1/Ev+3TWwIAAA==",
+      "type": "Cylinder",
+      "area_mm2": 7143.440192005578,
+      "point_mm": [
+        -412.0,
+        -2.5,
+        -14.104348142246508
+      ],
+      "bbox_mm": [
+        [
+          -431.0,
+          -30.000000000000004,
+          -74.0
+        ],
+        [
+          -393.00000000000006,
+          29.999999999999996,
+          -14.000000000000004
+        ]
+      ],
+      "origin_mm": [
+        -298.0,
+        0.0,
+        -44.0
+      ],
+      "axis": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "diameter_mm": 60.0
+    },
+    {
+      "id": "F148",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/41PsUpEMRC0UvArthYCyWbfS9IKXnetlo+8TR7Y6HHcgT9hYXfcj4qdmw13ilxhNiSTyTCzawHBgR+B/RDnaJ3xeXaG5oVNHJZqIo+VODFRjGBF2/S2IYyCHFBjRvh8+zi8f63z8ekW7tbXN6LA5lsiE+eUDIdQDQ1BfEsKBtnnYDNTGqxqxePqz9I8CxpH4AETglxeWD0IekvGW+3oxIaL7PibtTC/7l9KLdOSuU7bys+bOpW8y3C/Alips2nTPggU0Dfqj8KzxMFjl+APd1a1yXQ6LdRyOkOr/r6QgP9KwJ7QU07eUt9zqVi61QEAAA==",
+      "type": "Torus",
+      "area_mm2": 452.20164101031804,
+      "point_mm": [
+        -431.03570416691946,
+        15.000212494691914,
+        -18.01886983486414
+      ],
+      "bbox_mm": [
+        [
+          -432.5,
+          -31.500000000000004,
+          -75.5
+        ],
+        [
+          -431.0,
+          31.500000000000004,
+          -12.5
+        ]
+      ]
+    },
+    {
+      "id": "F149",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/4VQPUsEMRC1UvBXTC0EJpPJbtIeeN21Wi7ZSRZsThEP/BMWduIfFTuTibpyCoZ8vLy8vJcMAoEFN4A4H+aA1rg0W8PzIib4pZggQ2GJwhwCYNU2PTZEoSIL3JgB3h6fX57ed+n1+hwudqdnVUHNNwdhSTEaGcdi2I/VN8fRkLg0YhKOHlVbPU6OmuYhaByDA4oEdXGV1YkhqsQ41Bd11uul3yz9ZBHm28M+lzwtScp0X+Tmrkw5PSTYbAG20D5r2m8vK6ygd1pPGlDOwlWX0Mp9q1BjSSvVa/c1+p7+SaA/EugoYXX69P0ABQdr0dUBAAA=",
+      "type": "Cylinder",
+      "area_mm2": 111.5265392024313,
+      "point_mm": [
+        -451.75000000000006,
+        -2.173748068486552e-15,
+        35.5
+      ],
+      "bbox_mm": [
+        [
+          -452.0,
+          -35.5,
+          -35.5
+        ],
+        [
+          -451.50000000000006,
+          35.5,
+          35.5
+        ]
+      ],
+      "origin_mm": [
+        -145.0,
+        0.0,
+        0.0
+      ],
+      "axis": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "diameter_mm": 71.0
+    },
+    {
+      "id": "F150",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/61UTUvEMBD1pOCvmLMQSGaSJr0K7m2velzSNAUvq4iCf8KDN/GPijfzsZtd2yytYFva19eZN28mbTkgCKAGHCnTGS4Y2U4w2Q2OGTV4ZlzjpWudlMYAD7ExnkeEJiABMjINfL2+f7x9r+3n3SVcrc8vQgRG3d446WzbMqe1Z1LpoNu3mqEjq7l1slU8xQaNs9GW6nFI5SRQKEkGwjUWjregshNgxDMIOgjthKOQPuWmuZTqjTmscDTisptf2Ry6h5dt7/vNYJ3fPHl3/+g3vX22cL0CWEGcJxOg4SbAAPKB6UmCJQThNofQgYsA9yCFpymGTrMLsVstmUaXVumkTqlGxzq0m1zO3itktmKZFln+e6m6Tqkms46YtF6xKBdZnJeu5xV1tc/D0tpJS2qRpXnpel5Rb45byXPO54qlZpGleel6XlHH41Zm3i1cZGle+r8+o4rFoqYjKAuCB65E5d8a7vZ0/wMIAs1xiAUAAA==",
+      "type": "Plane",
+      "area_mm2": 10003.10353188951,
+      "point_mm": [
+        -450.0,
+        -37.617856187154366,
+        -21.71867939599018
+      ],
+      "bbox_mm": [
+        [
+          -450.0,
+          -62.9381586373815,
+          -80.0
+        ],
+        [
+          -450.0,
+          62.9381586373815,
+          80.0
+        ]
+      ],
+      "origin_mm": [
+        -450.0,
+        0.0,
+        0.0
+      ],
+      "normal": [
+        -1.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "F151",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/41Qu0pEMRC1UvArphYCk8nkJmkFt9tWy0vuJBdsVhEFf8LCTvxRsXOS6LrIFmbyODlzOJMJAoEFN4E4H5eI1ri8WMPLKib6tZooU2VJwhwjoGqbHhuiqMgCN2aCj+fXt5fPbX6/OYeL7emZKqj5ligsOSUjIVTDPqhvScGQuBwwCyePXaseJ39Gr4fQyzE4oESgh1O2b76nLRiH/UU/LB5hGdIhi7DcPe1KLfOapc4PVW7v61zyY4bLDcAGWrOmdXulUMGY1DMd7iUWroeEfrm9anRA3zHuRxzpX440HGn8Vw86WOOu8QVvX4GI1QEAAA==",
+      "type": "Torus",
+      "area_mm2": 533.6258773193018,
+      "point_mm": [
+        -451.4696008392155,
+        -30.744168629027694,
+        -17.750154033980387
+      ],
+      "bbox_mm": [
+        [
+          -451.50000000000006,
+          -37.0,
+          -37.0
+        ],
+        [
+          -450.0,
+          37.0,
+          37.0
+        ]
+      ]
+    },
+    {
+      "id": "F152",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/21QwUoEMQz1pOBX5CwU0jSdtlfBve1Vj0Mn7YAXFdkFf8KDN/FHxZtpR0ZXpinp4/XlpSkCgQU3gDgfp4jWuDxZw9MsJvq5mihDZUnCHCOgapseG6KoyAI3ZoDPl7f31699/ri7hKv9+YUqqPmWKCw5JSMhVMM+qG9JwZC4HDALJ49dqx5n/1bvh9DbMTigMIAeTtmevJY1iXHYX7SwDGmD9Zr/sAjT4/Gh1DLOWer4XOX+qY4lHzJc7wB20IY1bdobhQqWTf2mw1Vi4XaR0C+3qrD/Ef2E7bHhuBbRhiOdtFv+5MTxG4XPUrLFAQAA",
+      "type": "Plane",
+      "area_mm2": 433.5397861953922,
+      "point_mm": [
+        -452.0,
+        -29.87787643056314,
+        -17.249999999999993
+      ],
+      "bbox_mm": [
+        [
+          -452.0,
+          -35.5,
+          -35.5
+        ],
+        [
+          -452.0,
+          35.5,
+          35.5
+        ]
+      ],
+      "origin_mm": [
+        -452.0,
+        0.0,
+        0.0
+      ],
+      "normal": [
+        -1.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "F153",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/21PPUsFMRC0UvBXbC0ENpvNJWkFX/daLY/cJgc2KqLgn7CwE/+o2LnJvXd+cJmwGSaT2SwCgQU3gDgfp4jWuDxZw9MsJvq5mihDZUnCHCOgepsfG6OozAI3ZYDPl7f31699/rg5h4v96Zk6qOWWKCw5JSMhVMM+aG5JwZC4HDALJ4/dqxkn/1bvh9DbMTigRKCHU7UXr7VZjMP+o6NKm6r/rSJM9893pZZxzlLHxyq3D3Us+SnD5Q5gB21Y06a9Uqpk2dRvOl0tFq4XC/1oq2uZgA6wHRuJ6yPaSKQ/7bCP5w5ZR9B6Kr4BiJGyZ9UBAAA=",
+      "type": "Torus",
+      "area_mm2": 481.81045421358704,
+      "point_mm": [
+        -453.4664263233804,
+        -27.713138354099065,
+        -16.000187888828425
+      ],
+      "bbox_mm": [
+        [
+          -453.5,
+          -33.5,
+          -33.5
+        ],
+        [
+          -452.0,
+          33.5,
+          33.5
+        ]
+      ]
+    },
+    {
+      "id": "F154",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/32QvUoFMRCFrRR8iqmFwGQy+WsFb3dbLZfsJAs2KqLgS1jYiS8qdk6yXK/IYiYkhy+HM0kQCCy4AOJ8mhNa48psDc+LmOSXZpKExpKFOSVA9XY/dkVJlQXuJMDny9v769e+fNycw8X+9Ewd1HNrEpaSs5EYm2EfNbfmaEhciViEs8fh1YyTP2P0QxjtGBxQDKCbUzoWr7RbjMNxowNNmzT8pgjz/fNdbXVairTpscntQ5tqeSpwuQPYjQzTX3ulUsU66XjSxWAWrlcLHdmPa30BjZ861H+JtJFIm4lrjcRvfRXVs8UBAAA=",
+      "type": "Plane",
+      "area_mm2": 433.5397861953922,
+      "point_mm": [
+        -486.0,
+        17.24999999999998,
+        29.87787643056315
+      ],
+      "bbox_mm": [
+        [
+          -486.0,
+          -35.5,
+          -35.5
+        ],
+        [
+          -486.0,
+          35.5,
+          35.5
+        ]
+      ],
+      "origin_mm": [
+        -486.0,
+        0.0,
+        0.0
+      ],
+      "normal": [
+        -1.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "F155",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/41SwUrEMBD1pOBXvLMQSCZpm1wX3Nte9VjSaQpeVhEX/AkP3sQfFW9OElp3lwpmCvN4fbw3E6JBMLAt2DZ+8NooGwej3DCx8s2UlOc2OQ7snPfQos16nRF5QQYuMy2+Xt8/3r538fP+Gje7yytRUPYdPTuOISjuuqRc04nvGDpFbGOnI7vQ6KIVj4uzU/I0SpyDhaMWuQkrzaCRyhJldZloZu0q256xhFAXmTmN4fGwH9PYT5FT/5z44Sn1Y3yJ2GyBLfIFKLkt3AoUUD8qfwpcJAZ3VUK/3KLK2+oy1HHR0nOtJCwmtJJAJ/E14dQxz13rzwT7rx3s8Q7Vq/rOSfWFmB8u9BceWwIAAA==",
+      "type": "Cylinder",
+      "area_mm2": 6213.530897300008,
+      "point_mm": [
+        -469.00000000000006,
+        2.5,
+        31.902194281898545
+      ],
+      "bbox_mm": [
+        [
+          -484.5,
+          -32.00000000000001,
+          -32.0
+        ],
+        [
+          -453.5,
+          31.999999999999996,
+          32.000000000000014
+        ]
+      ],
+      "origin_mm": [
+        -110.0,
+        0.0,
+        0.0
+      ],
+      "axis": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "diameter_mm": 64.0
+    },
+    {
+      "id": "F156",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/41PsUpEMRC0UvArthYCyWbzkrSC112r5SNvkwc2KnIH/oSFnfijYudmw50iV/jmkUwmw07GAoIDPwH7kJZknfFlcYaWlU0KazOJp0acmSglsOLtftsZJmEOqCsTfL68vb9+bcvH3SVcbc8vxIF9bk1MXHI2HGMzFKLMrTkaZF+iLUw5WPXKjLM/n+ZZ0DgCD5gRZPOi6hJgUovxVl90UMNJlX6rFpbH/UNtdV4Lt/m58f1Tm2vZFbjeAGyglzW97Y1QIeNHvVF6tDi4HRb80Y6u3kzbKVDhtEPHOJ9IwH8l4EgYKYfZgm95rb0H1QEAAA==",
+      "type": "Torus",
+      "area_mm2": 481.8104542135839,
+      "point_mm": [
+        -484.53357367661965,
+        16.000187888828435,
+        27.713138354099076
+      ],
+      "bbox_mm": [
+        [
+          -486.0,
+          -33.5,
+          -33.5
+        ],
+        [
+          -484.5,
+          33.5,
+          33.5
+        ]
+      ]
+    },
+    {
+      "id": "F157",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/62UsU7DMBCGmUDiKW5GsuT47NhekejWFcbIcRyJpSAEEi/BwIZ4UcTG2aZOWqwSKupWuf798993vaocBDSALXhUpje8Yej6hsl+9MyoMTDj2yC99VIaA5y80c9jJQxVDciotPDx/Pr28rl27zfncLE+PSOHiLmD8dI7a5nXOjCpNOUOVjPh0WnuvLSKJy9lnOw9Uj8OqZ0EpJZogK6xcXwLCnTyMOQJCSiHulY0U9FkRavltRVN7WmZxs5VDv3d02YIQzc6H7qH4G/vQze4RweXK4BVYmINtbyikor8FOmTVBaLgOtswUnbcYlY5O2kfaQr0qt+H+4E8O89bhPiqSCJRUjFJXO0mEXnMyFiOseOVkGUixCLSx1CzE3yt/Ffo1aQ1SLk4mrnC8MUfGjRfx+1gtguQiwu/LmwDHrsaBUkXIT0+8/82FEqSOVuHYtmGy0mrbjy35ooh1xfhQXtf4gFAAA=",
+      "type": "Plane",
+      "area_mm2": 10003.103531889508,
+      "point_mm": [
+        -488.00000000000006,
+        -46.52853288257532,
+        -26.863260984753193
+      ],
+      "bbox_mm": [
+        [
+          -488.00000000000006,
+          -62.9381586373815,
+          -80.0
+        ],
+        [
+          -488.00000000000006,
+          62.9381586373815,
+          80.0
+        ]
+      ],
+      "origin_mm": [
+        -488.00000000000006,
+        0.0,
+        0.0
+      ],
+      "normal": [
+        -1.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "F158",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/21QwUoEMQz1pOBX5CwU0jSdttcF97ZXPQ6dTAe8rCIu+BMevIk/Kt5sM+w4yjQlfby+viRFILDgOhDn4xDRGpcHa3iYxEQ/FROlKyxJmGMErNqmx4YoVmSBG9PB1+v7x9v3IX/eX8PN4fKqKqj5jlFYckpGQiiGfai+YwqGxOWAWTh5VG31uPi3tB6ClmNwQImgHq6ymjzMLRmH2tGZ5U02rVmE4fF0HMvYT1lK/1zk4an0Y37JsNsD7NXZtGlvK6xg3qQ3CheJhbtZQr/coponIP2pc2w4Lo9ow5H+lGtua0fUTOv4AW6VuFLVAQAA",
+      "type": "Cylinder",
+      "area_mm2": 111.52653920244715,
+      "point_mm": [
+        -486.25,
+        -2.173748068486552e-15,
+        35.5
+      ],
+      "bbox_mm": [
+        [
+          -486.50000000000006,
+          -35.5,
+          -35.5
+        ],
+        [
+          -486.0,
+          35.5,
+          35.5
+        ]
+      ],
+      "origin_mm": [
+        -145.0,
+        0.0,
+        0.0
+      ],
+      "axis": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "diameter_mm": 71.0
+    },
+    {
+      "id": "F159",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/42PvUpEMRCFrRR8iqmFwGSS3CSt4HbbruUld5ILNrosCr6EhZ34omK3k7nu+sMWZkJyOPmYk0EgsOAGYBfSlNAaVyZr/DSzSWFuJvHQPGf2PiVAYTuPXVESZcF3Z4CP59e3l891eb+9hKv1+YUQ1PvWxJ5LzoZjbMaHKH1rjobYlYiFfQ6orPQ4+7M0D0HjPDigTCCXE1ePAFkR41B/dHDTSTf+dBGmh6f72uo4F27jrvHdto21PBa4XgGstIfp096IFLFs0heVR8TCZkHo2ztSfTKd7qtQT/pVJxLoXwm0JCwphxJqD6zWczTVAQAA",
+      "type": "Torus",
+      "area_mm2": 533.6258773193018,
+      "point_mm": [
+        -486.5303991607846,
+        -30.744168629027694,
+        -17.750154033980387
+      ],
+      "bbox_mm": [
+        [
+          -488.00000000000006,
+          -37.0,
+          -37.0
+        ],
+        [
+          -486.50000000000006,
+          37.0,
+          37.0
+        ]
+      ]
+    },
+    {
+      "id": "F160",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/3VQPUsEMRC1UvBXTC0EJpPZTdIKXnftWS7ZSRZs9DgU/BMWduIfFbubJLDniWZC8nh5efOBQGDBjSBuCHNAa1yareF5EROGpZggY2GJwhwCoGqrHiuioMgCV2aEr9f3j7fvbfq8v4ab7eWVKqj65iAsKUYj3hfDg1ffHL0hccljEo4DNq16XPxaLR9CS8fggDyDXk7Zdoy9EDAOO1CbXt5PrivPWIT56eUxlzwtScp0KPKwL1NOzwluNwAbqK2a2uudQgV9U3tpcJVY2HUJnbhVhW1CtMY/jusn+sORztL1iZz8NI6jI0yjwwEAAA==",
+      "type": "Plane",
+      "area_mm2": 841.9468311620641,
+      "point_mm": [
+        -505.50000000000006,
+        -29.011851026778707,
+        27.250000000000014
+      ],
+      "bbox_mm": [
+        [
+          -505.50000000000006,
+          -35.5,
+          8.5
+        ],
+        [
+          -505.50000000000006,
+          35.5,
+          79.50000000000001
+        ]
+      ],
+      "origin_mm": [
+        -505.50000000000006,
+        0.0,
+        0.0
+      ],
+      "normal": [
+        -1.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "F161",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/21PsUoEMRC1UvArphYCk0l2k7SC112r5ZKdZMHmFFG4n7jCTu5HDzsns7qesnkhebx5eZNBILDgemDXxTGiNS6P1vhxYhO7qZrIffWc2PsYAcXb/NgYRWEWfFN6OO3fPw6f23x8uIab7eWVOKjllsiec0qGQ6jGd0FySwqG2OWAmX3qUL2ScfFvaT8EbefBASUCuZyoevRatmAc6o9+VFxV3bmKMD697Uotw5S5Di+VH5/rUPJrhtsNwAbasKZNeydUyLxJK0oXi4X72UK/2uKaJ6BvWMVK4vKIVhLpT7uWhjrSOWi5BV9nNuWz1QEAAA==",
+      "type": "Torus",
+      "area_mm2": 452.20164101031804,
+      "point_mm": [
+        -506.9642958330806,
+        -25.98113016513587,
+        28.999787505308106
+      ],
+      "bbox_mm": [
+        [
+          -507.0,
+          -31.500000000000004,
+          12.5
+        ],
+        [
+          -505.50000000000006,
+          31.500000000000004,
+          75.5
+        ]
+      ]
+    },
+    {
+      "id": "F162",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/22QsUoFMRBFrRT8iqmFwGQyu0lawde9VsslO5sFGxVR8Ccs7MQfFTsnE1mf8rIhe3NzcicJAoGHMIKEIc0JvQtl9o7nVVwa1uqSjJUlC3NKgMo2HpuipMoDN2eEz5e399evffm4OYeL/emZEtRylyQsJWcnMVbHQ9TcJUdHEkrEIpwHNFYzTv41q4dg5RgCUGTQX1DXhlG3NcQFtBOBzqkf7sDrJB+6CPP9891Sl2ktUqfHKrcPdVrKU4HLHcAO2lVdu+uVShW9k62Y3BAP1x2hX2+j0F6IbPTQ50cSt010JJH+lOsvQj+fpX4DZEaMEsMBAAA=",
+      "type": "Plane",
+      "area_mm2": 841.9468311620641,
+      "point_mm": [
+        -546.5,
+        -29.011851026778707,
+        27.250000000000014
+      ],
+      "bbox_mm": [
+        [
+          -546.5,
+          -35.5,
+          8.5
+        ],
+        [
+          -546.5,
+          35.5,
+          79.50000000000001
+        ]
+      ],
+      "origin_mm": [
+        -546.5,
+        0.0,
+        0.0
+      ],
+      "normal": [
+        -1.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "F163",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/41QwUrFMBD0pOBXzFkIJJttm1wF3+1d9VjSbR54UREFf8KDN/FHxZubFPvaRw92SneZTGd2Y0Fw8C3EN2EI1hmfBmd4OIgJzSGbIG1micIcAqxqi96WjoJ2DlyYFt9vH5/vP/v0dXeJq/35hSqo+I5BWFKMRrouG2469R1jZ0h86mwSjo2tWvU4O3lqnkWNY3gwtShFWS0OrX6LxHhbJ/pj3SbLJywhrv+3GB5fH8Y89ockuX/Ocv+U+zG9JFzvgB3KBRi9Ldxoq830Uj2p7SxxuJ0kdORmVdnW1qGWoLkWbCTMJrSRQKv4KWHtWOZeYiPB/2sHv9yBFjjuUPELh4vnRFsCAAA=",
+      "type": "Cylinder",
+      "area_mm2": 7143.440192005579,
+      "point_mm": [
+        -526.0,
+        -2.5,
+        73.8956518577535
+      ],
+      "bbox_mm": [
+        [
+          -545.0,
+          -30.000000000000004,
+          14.0
+        ],
+        [
+          -507.0,
+          29.999999999999996,
+          74.0
+        ]
+      ],
+      "origin_mm": [
+        -183.0,
+        0.0,
+        44.0
+      ],
+      "axis": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "diameter_mm": 60.0
+    },
+    {
+      "id": "F164",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/42QvUpEMRCFrRR8iqmFwGQy9yZpBbfbVstL7iQXbFYRhX2JLexkX3Sxc5Kw6w9bmAnJ4eRjThIEAgtuBHFDmANa49JsDc+LmDAsxQQZC0sU5hAAla08VkVBlQWuzgiH7fvH7nOd9g/XcLO+vFKCat8chCXFaMT7Ynjw2jdHb0hc8piE44CN1R4Xf0bLQ2hxDA4oEujm1G3LqG5FjMN2o6Przrr000WYn942ueRpSVKmlyKPz2XK6TXB7QpgBfWxpr72TqWKPqmdNHlCLNx3hL69E4UtltpPVYL6f/+qMwn0rwTqCT3l2FvrCzP1xv3VAQAA",
+      "type": "Torus",
+      "area_mm2": 452.20164101031804,
+      "point_mm": [
+        -545.0357041669195,
+        -25.98113016513587,
+        28.999787505308106
+      ],
+      "bbox_mm": [
+        [
+          -546.5,
+          -31.500000000000004,
+          12.5
+        ],
+        [
+          -545.0,
+          31.500000000000004,
+          75.5
+        ]
+      ]
+    },
+    {
+      "id": "F165",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/4WPvUpEMRCFrRR8ilMLgcnkvxXcblstL7mTXLBZRRR8CQs78UXFziRXXZFFMyE5fDmcyRAYGsZDjItzJK1MnrWy8yIquqWqKL5aSWJtjKDm7X7qimNTGrYTj7fH55en921+vTrF2fb4pDm455YoVnJKSkKoyrrQcksKisXkQFlscjS8LePo1xr9CKOdhQEHj3aZRsfh4YZFGRo/+qLhIPU/KWG+ediVWqYlS53uqlzf1qnk+4zzDbBBH1b1aS+abGLdvH/pYjCNy9XCe/btWifgz9Kj/krkA4n8X+IHLibAG8UBAAA=",
+      "type": "Plane",
+      "area_mm2": 433.5397861953922,
+      "point_mm": [
+        -566.0,
+        -29.87787643056314,
+        -17.249999999999993
+      ],
+      "bbox_mm": [
+        [
+          -566.0,
+          -35.5,
+          -35.5
+        ],
+        [
+          -566.0,
+          35.5,
+          35.5
+        ]
+      ],
+      "origin_mm": [
+        -566.0,
+        0.0,
+        0.0
+      ],
+      "normal": [
+        -1.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "F166",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/21PPUsEMRC1UvBXTC0EJpNkk7SC112r5ZKdZMHmFFG4P3GFndwfPeycZL34weaFzOPl5U0GgUCDGYCNC1NArUyatLLTzCq4uajAQ7Ec2doQAMVb/VgZBWEabFUGOO3fPw6f23R8uIab7eWVOKjm5sCWU4yKvS/KOi+5OXpFbJLHxDY6bF7JuPi3Wj+E1s6CAYoEUoyo7RgE1aIMth+dVbeiekn4pSJMT2+7XPI4Jy7jS+HH5zLm9JrgdgOwgTqsqtPeCRWybGo3jXaLhvvFQj9ady0T0Dd0w0pif0QrifSnXU3DnnUG9Sr4AuEiS4zVAQAA",
+      "type": "Torus",
+      "area_mm2": 481.81045421358704,
+      "point_mm": [
+        -567.4664263233803,
+        -27.713138354099065,
+        -16.000187888828425
+      ],
+      "bbox_mm": [
+        [
+          -567.5,
+          -33.5,
+          -33.5
+        ],
+        [
+          -566.0,
+          33.5,
+          33.5
+        ]
+      ]
+    },
+    {
+      "id": "F167",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/21PPU9EIRC00sRfMbUJCSzwgNbE667V8oW38BIbNUYT/4SFnfGPGjthiXfn5Vg+hmEyw2oQDOwEtj4uURtl82KUW1ZW0a9VRZ6q48TOxQjdtF2vO6LYkIHrzITvt4/P959t/rq7xNX2/KIpqPuWyI5zSopDqMr50HxLCorY5qAzu+S1aJvH2dGQPA2Jc7CgRGiHbaxsE4JIlNXyoz82nWT9IauxPL4+lFrmNXOdnyvfP9W55JeM6w2wQW9W9W5vGmxgTNq/dCCcwe2Q0J7bqXpn0p0UHaxxp9MJ9M/kKGEXTyNhpIwS319O765q1QEAAA==",
+      "type": "Cylinder",
+      "area_mm2": 111.5265392024313,
+      "point_mm": [
+        -565.75,
+        -2.173748068486552e-15,
+        35.5
+      ],
+      "bbox_mm": [
+        [
+          -566.0,
+          -35.5,
+          -35.5
+        ],
+        [
+          -565.5,
+          35.5,
+          35.5
+        ]
+      ],
+      "origin_mm": [
+        -145.0,
+        0.0,
+        0.0
+      ],
+      "axis": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "diameter_mm": 71.0
+    },
+    {
+      "id": "F168",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/7VUTUvEMBD1pOCvmLMQSCefvQruba96LGmagpdVRME/4cGb+EfFm0lmm+0uke2CtiWZeZ158yZJywGhAaHBC2V7yxsmXN8w2Y+eWTUGZr0O0rdeSmuBx9gUz5OFNloNyIRo+Hp9/3j7XrvPu0u4Wp9fxAhMvIP10ru2Zd6YwKQykXdoDUMvnOHOy1bxHBs5zg6uXI9DLidBxJLCQpxT4eSCBtLEBM+SgLqpYLKC1XJVBdMVzBxgpKadoxz6h5fNEIZudD50T8HfP4ZucM8OrlcAq1yfJaqbaEaDHsxvsllCEG4pROywvShMBu1OWijMepJfzxN7BHy7j5RHY0US/qukwi7nklLmNFYkyUWSjlPX8wq7mreCef51ldQiScep63mFXVMeHe2pqYmHmiK/IlEvknh6qTpPqSbmPPOztkCyWCT59FJ/+HmUbJOMQo07rETRbw23d/Z/AHhqWZyIBQAA",
+      "type": "Plane",
+      "area_mm2": 10003.103531889508,
+      "point_mm": [
+        -564.0,
+        -46.528532882575306,
+        -26.863260984753175
+      ],
+      "bbox_mm": [
+        [
+          -564.0,
+          -62.9381586373815,
+          -80.0
+        ],
+        [
+          -564.0,
+          62.9381586373815,
+          80.0
+        ]
+      ],
+      "origin_mm": [
+        -564.0,
+        0.0,
+        0.0
+      ],
+      "normal": [
+        -1.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "F169",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/41QPU8DMQxlAolf4RkpUuLkLs6KRLeuMJ5yTk5iKQiB1D/RgQ31j1ZsOA6UCnUgzsfzy9NzHAsIDvwI7AeayTrj8+xMmBc2NCzVEI81cOIQiMCKtultQ0iCHITGjHDYvn/sPtd5/3ANN+vLK1Fg8y3EgXNKhmOsJgxRfEuKBtnnaDOHNFjVisfFn6H1LGi5AB4wIcjhhdVthKQS462+6Iels2w8ZS3MT2+bUsu0ZK7TS+XH5zqV/JrhdgWwUg/Tur0TKKBP1BuFR4mD+y7BX+6o6h3gd/T8jCP+yxG7I/b/0sCT1XOJL+doXprVAQAA",
+      "type": "Torus",
+      "area_mm2": 533.6258773193018,
+      "point_mm": [
+        -565.4696008392154,
+        -30.744168629027694,
+        -17.750154033980387
+      ],
+      "bbox_mm": [
+        [
+          -565.5,
+          -37.0,
+          -37.0
+        ],
+        [
+          -564.0,
+          37.0,
+          37.0
+        ]
+      ]
+    },
+    {
+      "id": "F170",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/5WTzUrEMBSFXSn4FHctBJKb/63g7Gary5KmGXAziij4Ei7ciS8q7swP0xmbDiRtIYfT0++eppQCAgOuwHNpRkMZ4W5kRIw7T4zcBWK8CsJbL4QxQGM25WlSaKJiIJKj4Of98+vjd+u+H67hZnt5FROYuJPxwjtridc6ECF15E5WE/Tcaeq8sJLmbGRcLI48j0IeJ4CnkQrSGq+8gi5VgHBaRHqZhVNyWOVE5bDKkZWjKkdXjqkcu3DmTVx4ywaYN/zEozA+ve2nMA0758PwEvzjcxgm9+rgdgOwybNJBCHcRR1VuTDfyvKYgfsSwaM3p2huUzodeq0Q54dwhYj/xpWPifOZUitE3tSRn3Y88M50FE1E0UGUTUTZQVRNRNVB1E1E3UE0TUTTQbRNRNtBZLQJyWgPs/G3YT1MbGPiGeYf38iz3rgFAAA=",
+      "type": "Plane",
+      "area_mm2": 13059.600660972774,
+      "point_mm": [
+        -640.0,
+        -48.930435313820794,
+        -28.249999999999986
+      ],
+      "bbox_mm": [
+        [
+          -640.0,
+          -76.0,
+          -76.0
+        ],
+        [
+          -640.0,
+          76.0,
+          76.0
+        ]
+      ],
+      "origin_mm": [
+        -640.0,
+        0.0,
+        0.0
+      ],
+      "normal": [
+        -1.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "F171",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/31QwUoDMRD1pOBXvLMQmEyym+Qq2Fuvelyykyx4qSIK/YkevEl/tHgzybq2lGImTB5vHm8yQ2BomB5iOj960srEUSs7TqJ8N2Xlpc9WgljrPahoq54qYl+Qhq1Mj8P282v3vY77p1vcra9vioKrb/JiJYagxLmsbOeKbwpOsZjoKIoNHTVt8bg6O60fobWzMODAKI8pbEuulTWUofajhTUXWT5lCePLxyblNExR8vCW5fk1Dym+R9yvgBXqsKpO+1BgAfPlY6WCxmk8zhI+cn8qajvilpf4z5EvOPKZI8/7+o2lw0n8AE8e6n7VAQAA",
+      "type": "Cylinder",
+      "area_mm2": 111.5265392024313,
+      "point_mm": [
+        -638.25,
+        -2.173748068486552e-15,
+        35.5
+      ],
+      "bbox_mm": [
+        [
+          -638.5,
+          -35.5,
+          -35.5
+        ],
+        [
+          -638.0,
+          35.5,
+          35.5
+        ]
+      ],
+      "origin_mm": [
+        -145.0,
+        0.0,
+        0.0
+      ],
+      "axis": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "diameter_mm": 71.0
+    },
+    {
+      "id": "F172",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/42QsUoEMRCGrRR8iqmFwGQyu0laweuu1XLJTrJgoyIKvoSFnfiiYudk1jsPucJM2P358+38k0Ug8BBGkDCkOaF3ocze8byIS8PSXJKxsWRhTglQ2c5jV5RUeeDujPD58vb++rUtHzfncLE9PVOCet+ahKXk7CTG5niI2rfm6EhCiViE84DGao+TP8vyECyOIQBlAn0Fde0R9bOOuIA20c71R108dBHm++e72uq0FGnTY5PbhzbV8lTgcgOwgX5Z1297pVLFuslOTO4RD9crQr/enkIbkexP+Z/BOnlYRxLoXwm0Jqwpu1LqG5VchpXVAQAA",
+      "type": "Torus",
+      "area_mm2": 533.6258773193018,
+      "point_mm": [
+        -638.5303991607846,
+        -30.744168629027694,
+        -17.750154033980387
+      ],
+      "bbox_mm": [
+        [
+          -640.0,
+          -37.0,
+          -37.0
+        ],
+        [
+          -638.5,
+          37.0,
+          37.0
+        ]
+      ]
+    },
+    {
+      "id": "F173",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/22QzUrFMBCFXSn4FLMWBiaTpEm2gnd3t7os6SQFNypyL/gSLtyJLyrunKTc+kM7ZXo4+XKmCQGDATuAWB+nSAZtngy6aRaMfq4YZahOkjgXI5CyjaemOKoy4JozwOfL2/vr1z5/3F3C1f78QgluuSWKk5wSSggVnQ+aW1JAFpsDZXHJU2c14+zf0+cR9HEOLHAYQD9W3d6C9oagpf5HJ9dsuv63SzA9Hh9KLeOcpY7PVe6f6ljyIcP1DmAH7bDYTnujUsXycl/pckUM3C4I/3grRf2OuPdTbSSum3gjkf+MW+6E11LqG3ro4mvFAQAA",
+      "type": "Plane",
+      "area_mm2": 433.5397861953922,
+      "point_mm": [
+        -638.0,
+        -29.87787643056314,
+        -17.249999999999993
+      ],
+      "bbox_mm": [
+        [
+          -638.0,
+          -35.5,
+          -35.5
+        ],
+        [
+          -638.0,
+          35.5,
+          35.5
+        ]
+      ],
+      "origin_mm": [
+        -638.0,
+        0.0,
+        0.0
+      ],
+      "normal": [
+        -1.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "F174",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/21PsUpEMRC0UvArthYCm03ysmkFr7tWy0feJg9sThEFf8LCTvxRsXOTJ8+787IhGSbDTAaBwIIbQFzgidEalydr/DSL4TBXwzJUL0m8ZwZUbdNjQ8SKLPjGDPD1+v7x9r3Nn3eXcLU9v1AFNd/C4iWnZCTGanyI6ltSNCQuR8ziU8CuVY+zo9XzEHqcBwcOGdqlbD+isk1iHPYfLeyg85+NEPZZhOnhZVdqGecsdXyqcv9Yx5KfM1xvADbQyprW9kahgmVTf+lwlVi4XST0x62q1qy3OxhabzqdsJrQiQQ6iD9OwD3n3/kBdh6HOOUBAAA=",
+      "type": "Cylinder",
+      "area_mm2": 13873.27315825254,
+      "point_mm": [
+        -602.0,
+        -1.959434878635765e-15,
+        32.0
+      ],
+      "bbox_mm": [
+        [
+          -636.5,
+          -32.00000000000001,
+          -32.0
+        ],
+        [
+          -567.5,
+          31.999999999999996,
+          32.000000000000014
+        ]
+      ],
+      "origin_mm": [
+        -110.0,
+        0.0,
+        0.0
+      ],
+      "axis": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "diameter_mm": 64.0
+    },
+    {
+      "id": "F175",
+      "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/42PvUoFMRCFrRR8iqmFwOxksklawdvdVsslO8mCjYoo+BIWduKLip2TWe/1h1uYCcnh5GNOBoFgAD+C+JDmhIPzZR4cz4u4FJbmkoyNJQtzSoDKdh67oqRqAO7OCO9PL6/PH9vydnUKZ9vjEyWo961JWErOTmJsjkPUvjVHR+JLxCKcAxqrPY7+LMtDsDgGD5QJ9PLq2hEhGOI82o92Lh90/U8XYb59vKmtTkuRNt03ub5rUy0PBc43ABvow7o+7YVKFesmezG5Rwa4XBH69vZUn8ym+yq0k37VgQT6VwKtCWvKrpT6BPovwBTVAQAA",
+      "type": "Torus",
+      "area_mm2": 481.81045421358704,
+      "point_mm": [
+        -636.5335736766197,
+        -27.713138354099065,
+        -16.000187888828425
+      ],
+      "bbox_mm": [
+        [
+          -638.0,
+          -33.5,
+          -33.5
+        ],
+        [
+          -636.5,
+          33.5,
+          33.5
+        ]
+      ]
+    }
+  ]
+}
