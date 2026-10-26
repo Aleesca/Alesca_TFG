@@ -1,0 +1,301 @@
+# Preformas y fabricabilidad de culata y cigüeñal
+
+La revisión define dos **referencias condicionadas**, PF-CUL-01 y PF-CIG-01,
+revisión 1, y alternativas geométricas para las comunicaciones de aceite.
+Sus zonas de entrada y entrega están identificadas; sus sólidos de preforma
+no están definidos. No hay fundamento para liberar cotas de bruto,
+sobremateriales, masas de entrada o volúmenes retirados.
+
+Los materiales y el alcance siguen los de la
+[definición técnica de piezas](definicion-tecnica-piezas.md): culata
+AlSi7MgCu0.5 T5 por gravedad y cigüeñal 42CrMo4 recibido +QT, con inducción
+localizada en planta. La alternativa T6 continúa sin aprobar. La planta
+entrega la culata mecanizada y lavada antes del montaje externo de guías y
+asientos. No se seleccionan máquinas, herramientas, amarres, secuencias
+detalladas, tiempos ni dotaciones.
+
+## Geometría de origen y comprobaciones
+
+El MCP de Fusion se utilizó el 2026-10-26 sobre estos documentos:
+
+| Documento | Revisión abierta / última de nube | Componente | Cuerpo |
+|---|---|---|---|
+| Culata v2 | 2 / 2 | Culata | Cuerpo1 |
+| Ciguenal v1 | 1 / 1 | Ciguenal v1 | Cuerpo1 |
+
+«Culata» nombra el componente; el cuerpo nativo se llama «Cuerpo1». Se
+contrastaron todas las caras con la medición previa mediante tipos,
+envolventes, áreas y diámetros. Esta correspondencia numérica permite
+reutilizar Fxxx en esta revisión, sin certificar identidad BRep, integridad
+industrial o aptitud funcional. La culata ya estaba marcada como modificada;
+la inspección conservó ese estado y el del cigüeñal, sin editar ni guardar
+los diseños. Las revisiones internas de cuerpo y los identificadores de
+nube quedan en la [medición](../results/definicion-piezas/fabricabilidad-fusion.json).
+
+El [script de inspección](../scripts/fusion_preformas_fabricabilidad.py)
+conserva la geometría y el cribado de conductos. La
+[derivación](../scripts/derivar_preformas_fabricabilidad.py) produce
+[preformas.json](../results/definicion-piezas/preformas.json), con las zonas,
+parámetros sin valor, coordenadas de candidatos y huellas de sus entradas.
+La ausencia de un valor se representa con `null`, no con cero.
+
+## Entrega de culata antes de guías y asientos
+
+Los ocho ejes de válvula conservan una inclinación nominal de 8° respecto
+de Z. En cada uno, el Ø3,5 es una pared interior que coincide nominalmente
+con el vástago del ensamblaje; el Ø12 es el exterior de un saliente. Los
+Ø30 de escape y Ø34 de admisión son superficies interiores diferentes de
+las bocas laterales de gases. Ninguno de esos diámetros define por sí solo
+el alojamiento de un componente externo.
+
+El muestreo de bordes aporta estas extensiones axiales aproximadas. Son
+extensiones de caras existentes, **no longitudes útiles de inserción**:
+
+| Familia de cuatro ejes | Pared Ø3,5 | Exterior Ø12 | Pared Ø30/34 |
+|---|---|---|---|
+| Escape, F693–F696 | 10,384 mm | 10,262 mm | 7,828 mm, Ø30 |
+| Admisión, F697–F700 | 10,703 mm | 11,237 mm | 1,397 mm, Ø34 |
+
+Se tomaron 129 puntos interiores por arista y sus vértices. No se calculó
+una cota límite certificada por este muestreo. En los ocho ejes, la cara
+plana perpendicular compartida por Ø3,5 y Ø12 pertenece al extremo del
+saliente: F722, F655, F641 y F725 en escape; F715, F714, F707 y F731 en
+admisión. No se encontraron caras planas directamente adyacentes a las
+ocho paredes Ø30/34. Esto impide adoptar aquellos planos como fondos de
+cajas de asiento; no prueba que no existan otras superficies de apoyo
+cónicas o de otra forma.
+
+**Propuesta de entrega CUL-E-01, sin plano liberado:** representar el cuerpo
+antes del montaje mediante ocho alojamientos de guía y ocho cajas de
+asiento cuyos parámetros procedan de los componentes conjugados. Se
+conservan como referencias geométricas los ejes del caso; su aceptación
+requiere relacionarlos con referencias físicas del cuerpo y las interfaces
+de bloque/cierres. No se mecaniza el interior final de una guía inexistente
+en planta ni la banda de contacto de un asiento todavía no instalado.
+
+| Interfaz | Parámetros que debe contener la revisión del cuerpo | Dato que falta y responsable de aportarlo |
+|---|---|---|
+| Guía–cuerpo | Diámetro de alojamiento, tramo de inserción, entrada, eventual apoyo, forma, posición, orientación y textura. | Autor y responsable del montaje externo: plano de guía, diámetro exterior, material, retención y condición de instalación. |
+| Asiento–cuerpo | Diámetro exterior conjugado, profundidad de caja, apoyo axial, aristas y relación con el eje de guía. | Autor y responsable del montaje externo: plano/material del inserto, retención y acabado posterior. |
+| Saliente de guía | Pared residual y transición al cuerpo después de abrir el alojamiento. | Autor: espesor mínimo y comprobación de resistencia/temperatura; fundición: variación local de geometría. |
+| Referencias y entrega | Elementos físicos de referencia, identificación de revisión/lote, controles dimensionales y criterio de limpieza. | Autor y receptor externo: plano de interfaces y acuerdo de aceptación. |
+
+En una sección ideal coaxial que conserve el exterior Ø12, la pared radial
+sería `(12 − D_alojamiento)/2`. La relación sirve para comprobar una guía
+propuesta; no dimensiona la pared ni autoriza abrir Ø12. La coincidencia
+Ø3,5 con el vástago tampoco acredita holgura. No se eligen insertos
+comerciales ni se asignan ajustes sin esas interfaces.
+
+El boletín AERA *Valve Seat Press Fit Installation Guidelines*, p. 1,
+relaciona la caja del asiento con la guía y exige limpieza antes del
+montaje. Es una orientación de reparación/instalación, con límites
+declarados, no una prescripción OEM para este cuerpo. Se usa para
+identificar características de interfaz; no se trasladan sus interferencias.
+La procedencia está en el [registro de fuentes](../data/emplazamiento/fuentes/preformas-fabricabilidad/fuentes.json).
+
+## Conductos del cigüeñal
+
+Las cuatro comunicaciones conservan las parejas de apoyo y muñequilla
+identificadas en la ficha. En cada conjunto hay dos ejes terminales
+paralelos y otro inclinado 40° respecto de ellos. Los ejes inclinados
+cortan las prolongaciones de los terminales dentro de la precisión
+computacional; esa intersección no proporciona por sí sola accesos de
+taladrado. El CAD contiene transiciones tóricas o NURBS, que un cilindro
+recto no reproduce.
+
+Se comprueba **P-CIG-5-A**: sustituir cada recorrido curvo por un cilindro recto
+entre dos puntos calculados sobre las bocas actuales. Cada punto es la
+intersección del eje cilíndrico terminal con el cilindro del muñón,
+escogiendo la raíz próxima a la arista de boca; no es un centroide de área.
+Las coordenadas están en mm, en el componente nativo del cigüeñal:
+
+| Candidato A | Apoyo → muñequilla | Punto de apoyo XYZ | Punto de muñequilla XYZ | Longitud entre puntos | Cara incidental |
+|---|---|---|---|---|---|
+| 1 | F095 → F103 | (−112,60; 0; 32) | (−184; 0; 74) | 82,837 mm | F097 |
+| 2 | F111 → F125 | (−241; 0; 32) | (−298; 0; −14) | 73,246 mm | F119 |
+| 3 | F139 → F147 | (−355; 0; 32) | (−412; 0; −14) | 73,246 mm | F038 |
+| 4 | F155 → F163 | (−469; 0; 32) | (−526; 0; 74) | 70,803 mm | F157 |
+
+El diámetro de comparación es Ø5, heredado del modelo y sin dimensionado
+hidráulico. Cambia la dirección de entrada y salida y, por tanto, la huella
+de la boca sobre cada muñón. Se conserva la intención de comunicar cada
+pareja, **no una interfaz de boca completa validada**. No se conecta F174
+ni se unen entre sí los cuatro conjuntos. La propuesta sustituiría los
+recorridos originales; no consiste en añadir estos cilindros conservando
+las galerías curvas.
+
+El cribado utiliza 17 rayos paralelos por candidato: uno central y 16
+repartidos sobre r = 2,5 mm. Se repite con tolerancias de consulta de
+0,0001 y 0,001 mm, exige impactos en el rayo central y conserva la unión de
+caras detectadas. Estos umbrales no son tolerancias de fabricación. **Los
+cuatro candidatos A se rechazan:** cruzan las caras incidentales indicadas
+entre los extremos, ajenas a las galerías y a los dos muñones de cada pareja.
+No se puede sustituir cada recorrido por ese único cilindro manteniendo
+solo las dos bocas previstas.
+
+La API devuelve solo el primer impacto por cara. El cribado discreto no
+certifica contención continua o espesor mínimo. No se usa la clasificación
+«fuera del material» dentro de una galería actual como prueba de una salida
+libre al exterior.
+
+**Propuesta P-CIG-5-B, condicionada:** tres cilindros rectos Ø5 de comparación
+sobre las prolongaciones de los ejes terminales e intermedio ya medidos,
+unidos en las intersecciones de sus ejes. Los nudos pueden quedar fuera de
+las caras cilíndricas finitas originales: en B-1, el primero queda en
+z = −21,091 mm. Se está proponiendo retirar material adicional, no leyendo
+una unión ya representada. Es una sustitución de las curvas, no su
+reproducción ni la adición de perforaciones a las galerías originales. Los
+tramos entre boca–intersección–intersección–boca tienen estas longitudes:
+
+| Conjunto B | Tramo desde apoyo | Tramo intermedio | Tramo hasta muñequilla | Primeras caras ajenas al propio conducto al prolongar el eje intermedio por cada extremo |
+|---|---|---|---|---|
+| 1 | 53,091 mm | 111,079 mm | 10,000 mm | F095 / F103 |
+| 2 | 29,040 mm | 88,676 mm | 50,970 mm | F073 (otra galería) / F125 |
+| 3 | 29,040 mm | 88,676 mm | 50,970 mm | F129 / F147 |
+| 4 | 52,970 mm | 88,676 mm | 27,040 mm | F155 / F014 |
+
+Los segmentos B no presentan caras incidentales en el cribado. En los
+conjuntos 2 y 3 hay discrepancias entre listas de caras con las dos
+tolerancias, registradas por rayo; se conserva su unión y no se declara
+robustez completa del cribado. La prolongación del eje intermedio se ha
+consultado desde cada intersección hacia fuera para localizar la primera
+cara ajena a las galerías. Las coordenadas y extensiones están en la traza.
+Son impactos **solo sobre el eje**, no accesos acreditados desde el
+exterior: no se comprueban el volumen de entrada, la trayectoria completa
+o el cierre. Solo se exceptúan del cribado las paredes del propio conjunto;
+las de una galería vecina se consideran incidentales.
+
+Esta alternativa pone de manifiesto un requisito nuevo: acceder al tramo
+intermedio y cerrar la perforación auxiliar que quede. La mayoría de las
+salidas calculadas afectan a apoyos o muñequillas. En B-2 la prolongación
+por el primer extremo alcanza antes F073, pared de otra galería; esa
+dirección se descarta como acceso para mantener independientes los conjuntos.
+No se
+autoriza un cierre sobre una pista de cojinete. Antes de continuar hay que
+revisar el trazado o situar un acceso y un cierre en una zona autorizada,
+manteniendo explícitas las cuatro parejas de lubricación. El tipo de cierre,
+su alojamiento, retención, integridad y compatibilidad con inducción/acabado
+siguen sin definir. Se propone estudiar B bajo estas condiciones; **no hay
+una solución de conductos liberada**.
+
+FEUER powertrain documenta el taladrado de galerías de aceite en cigüeñales
+en *Production → Drilling*. Respalda estudiar una geometría recta producible
+por taladrado; no demuestra que lo sean los candidatos del caso en 42CrMo4 +QT.
+El estudio experimental de J-STAGE, pp. 155–160, respalda atender a las
+rebabas de intersección sin transferir resultados de sus probetas al caso.
+Ambos originales y pasajes están en el registro de fuentes.
+
+Para liberar una revisión basada en P-CIG-5-B faltan: comprobar en un sólido revisado la contención
+continua, la pared mínima y las bocas completas; comprobar el acceso desde
+el exterior; definir caudal y alimentación, pérdidas y función de cada
+comunicación; evaluar tensiones/fatiga y efecto de las bocas tras inducción;
+definir desbarbado, limpieza e inspección interior. La longitud tabulada no
+es profundidad de trabajo, longitud de herramienta ni tiempo de fabricación.
+La necesidad de acceso se ha identificado geométricamente en B, pero no
+se añaden accesos auxiliares, tapones o cierres al CAD sin resolver su
+especificación y ubicación. El cigüeñal de referencia
+no se ha modificado.
+
+## Preformas de referencia y superficies
+
+Las referencias siguientes son definiciones por zonas para preparar el
+plano de suministro. Las caras finales sitúan las zonas, pero no son
+superficies de una preforma ya existente.
+
+| Referencia | Entrada vigente | Definición geométrica propuesta | Pendientes que impiden construir el sólido |
+|---|---|---|---|
+| PF-CUL-01, rev. 1 | Fundición por gravedad AlSi7MgCu0.5 T5 del proveedor. | Contorno colado con reservas locales en caras e interfaces mecanizadas; cavidades que se reciban de fundición expresamente identificadas; alojamientos de guías/asientos según CUL-E-01. | Conjugados, aleación EN y propiedades T5 acordadas, proceso/molde/machos, partición y salidas, variación local y cotas/tolerancias de recepción. |
+| PF-CIG-01, rev. 1 | Forjado 42CrMo4 +QT del proveedor. | Contorno de brazos/contrapesos y reservas diferenciadas en muñones, brida y extremo. Se propone recibir macizas las zonas de conductos y fijaciones que se crearán en planta. | Modalidad de forja, partición/salidas/radios, sección efectiva y propiedades +QT, interfaz final de muñones/extremos y geometría de conductos aprobada. |
+
+La forja en matriz es una posibilidad por estudiar, no una modalidad
+adoptada. UNE-EN 10250-3 es de forja libre y no se convierte en norma de
+suministro de matriz. El plano de recepción debe identificar también qué
+superficies permanecen de forja y su integridad aceptable.
+
+| Pieza y zona | Superficie recibida propuesta | Transformación y entrega | Fundamento necesario para el sobrematerial local |
+|---|---|---|---|
+| Culata CUL-1, caras | Caras coladas con reserva individual. | Planos de unión inferior y cierres superiores. | Variación de moldeo, referencias, estabilidad de T5 y requisitos de sellado de los conjugados. |
+| Culata CUL-2, guías/asientos | Salientes y material alrededor de las futuras cajas; macizo o prenúcleo sin decidir. | Alojamientos previos al montaje externo. | Diámetros exteriores de insertos, apoyos, retención, pared residual y desplazamiento de machos si existen. |
+| Culata CUL-3/CUL-6, cavidades | Paredes coladas solo donde lo especifique el plano de fundición. | Conservar esas paredes; definir aparte qué bocas se mecanizan y la aceptación de circuitos. | Plano de machos, identificación de circuitos, espesores y posición. No imponer stock en todas las paredes internas. |
+| Culata CUL-4, distribución | Reserva local en futuros apoyos. | Alojamiento completo condicionado a sus cierres. | Conjugados y geometría completa; Ø11 parcial no es un apoyo completo aceptado. |
+| Culata CUL-5, fijaciones | Zonas macizas o prenucleadas según suministro pendiente. | Fijaciones, centradores y conexiones con función definida. | Tipo de unión, tamaños, posición y eventual prenúcleo; las caras lisas no definen roscas. |
+| Cigüeñal CIG-1/CIG-2 | Reservas radiales y axiales distintas por apoyo/muñequilla. | Mecanizado, inducción localizada y acabado posterior. | Variación de forja/+QT, superficie a sanear, deformación y reserva de acabado tras inducción. La capa endurecida debe verificarse después del acabado. |
+| Cigüeñal CIG-3/CIG-4 | Reservas por cara y diámetro de brida/extremo. | Interfaces de unión y fijaciones. | Centrados, transmisión de par y cotas útiles, además de variación de forja/+QT. |
+| Cigüeñal CIG-5 | Propuesta de zonas macizas. | Crear las comunicaciones aprobadas y entregar limpias. | Contorno de conductos, paredes y accesos; es volumen por crear, no stock uniforme alrededor del agujero final. |
+| Cigüeñal CIG-6 | Contorno de forja por definir en brazos y contrapesos. | Mantener superficies autorizadas; correcciones de equilibrio pendientes. | Flujo de fibra, radios de matriz, salidas, +QT, fatiga y zonas admisibles de corrección. |
+
+### Criterio para dimensionar las reservas
+
+ISO 8062-3:2023, §1, exige dimensiones indicadas y declara que no se aplica
+a modelos CAD 3D sin ellas. Sus grados de tolerancia y sobrematerial,
+incluida la orientación del anexo B, no eligen automáticamente el grado de
+esta culata. ISO 8062-4 ofrece un marco de perfil y referencias generales;
+su alcance excluye mecanizar las superficies datum de fundición. No se
+declara aplicable ese marco a las referencias mecanizadas propuestas.
+
+La guía FIA distingue modalidad de forja y trata las reservas de acabado,
+las salidas y el desarrollo de dimensiones para mecanizado. Sirve para
+preparar el acuerdo comprador–forjador. No proporciona una reserva
+transferible a este cigüeñal sin modalidad, sección y plano de recepción.
+
+En cada zona se deben enfrentar la envolvente extrema de recepción y la
+envolvente necesaria para obtener la entrega, incluyendo variación de
+forma/posición, material superficial que deba eliminarse y efectos de
+tratamientos. Debe comprobarse que no se cuentan dos veces las mismas
+desviaciones. Para un diámetro exterior, la relación nominal es
+`D_preforma = D_entrega + 2·s_radial`; para un alojamiento prenucleado,
+`D_prenúcleo = D_alojamiento − 2·s_radial`. Cada reserva axial se define
+por su cara. Son relaciones geométricas, no valores de `s` ni cadenas de
+tolerancias completas. La contracción del molde o la matriz y los ángulos
+de salida pertenecen al diseño del proveedor; no se obtienen escalando el
+cuerpo final para simular una preforma recibida.
+
+## Requisitos y cuestiones abiertas
+
+Se conserva T5 como decisión de culata. La equivalencia exacta con un grado
+EN, el ciclo y las propiedades garantizadas siguen sin acuerdo de
+suministro; los mínimos T6 no se asignan a T5. La reproducción secundaria
+de un manual BMW archivada durante la búsqueda no se usa como justificación
+nueva de propiedades o dimensiones. Para el cigüeñal faltan propiedades por
+sección efectiva, modalidad de forja y aceptación del lote +QT.
+
+| Cierre pendiente | Resultado que se necesita para avanzar | Responsable |
+|---|---|---|
+| Componentes conjugados de culata | Planos de guía, asiento, bloque/junta y cierres; referencias y retención. | Autor y responsable del montaje externo. |
+| Suministro de culata | Correspondencia de aleación, garantías T5, plano de fundición y variación por zona. | Autor y fundición. |
+| Suministro de cigüeñal | Modalidad, sección efectiva, norma aplicable, propiedades +QT y plano de forja. | Autor y forjador. |
+| Conductos P-CIG-5-B | Resolver acceso y cierre en zona autorizada; sólido revisado y validación de lubricación, fatiga y limpieza. La alternativa directa A queda rechazada. | Autor y especialistas de diseño/proceso. |
+| Aceptación de entrega | Tolerancias, textura, inducción residual, integridad, limpieza y protección. | Autor, proveedor y receptor de cada etapa. |
+
+La condición de suministro debe acordar identificación y documentos de lote,
+defectos admisibles y controles. No se impone por defecto certificado 3.1,
+presión de ensayo, Ra, interferencia, dureza o profundidad endurecida. Las
+referencias descriptivas A/B/C de las fichas no se convierten en datums de
+aceptación por esta revisión.
+
+No se calculan masas de entrada ni volúmenes retirados: faltan sólidos
+coherentes de entrada y entrega, y CUL-E-01 y P-CIG-5 pueden cambiar la
+geometría final. Las masas nominales de los cuerpos de referencia conservan
+su alcance original y no pasan a ser masas de las propuestas.
+
+## Consulta de CoroPlus
+
+Se abrió desde Fusion el comando **Configuración de integración de
+CoroPlus®**, con Tool Library habilitada. El usuario completó el inicio de
+sesión; el acceso a Tool Library se comprobó también en el navegador
+integrado. La inspección del catálogo y de ToolGuide se limita a su
+información y alcance: no libera la preforma ni valida los conductos.
+
+En ToolGuide, con **Nacional → UNE**, la búsqueda `42CrMo4` devuelve
+F.8232-42CrMo4 en variantes nominales de **311 HB y 230 HB**, además de
+F.8332-AM42CrMo4. La existencia de dos durezas confirma que el nombre de
+material no basta para elegir la condición del lote. Ninguna se adopta
+como dureza del suministro +QT. Con la cadena `AlSi7`, los filtros UNE y
+EU no mostraron filas en las vistas consultadas; esto no acredita ausencia
+exhaustiva del material ni una equivalencia metalúrgica.
+
+Las observaciones y su evidencia se conservan en
+[coroplus-preformas.json](../data/emplazamiento/fuentes/preformas-fabricabilidad/coroplus-preformas.json).
+Tool Library ofrece catálogo y montajes para CAM; estos datos no sustituyen
+los planos de insertos, los grados de sobrematerial o las propiedades
+garantizadas. No se han creado montajes ni seleccionado herramientas.
