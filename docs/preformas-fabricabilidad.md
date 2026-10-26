@@ -65,6 +65,8 @@ ocho paredes Ø30/34. Esto impide adoptar aquellos planos como fondos de
 cajas de asiento; no prueba que no existan otras superficies de apoyo
 cónicas o de otra forma.
 
+La [adyacencia de las ocho paredes de cámara](../results/definicion-piezas/entrega-culata-fusion.json) identifica en cada una una transición tórica y una superficie cónica de cámara. El contacto topológico con el cono no lo convierte en fondo de caja ni acredita una interfaz con el inserto.
+
 **Propuesta de entrega CUL-E-01, sin plano liberado:** representar el cuerpo
 antes del montaje mediante ocho alojamientos de guía y ocho cajas de
 asiento cuyos parámetros procedan de los componentes conjugados. Se

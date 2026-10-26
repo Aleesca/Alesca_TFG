@@ -1,0 +1,731 @@
+{
+  "documento": "Culata v2",
+  "version": 2,
+  "cuerpo": "Cuerpo1",
+  "filas": [
+    {
+      "pared_vastago": "F693",
+      "transicion": "F577",
+      "boca_lateral": "F279",
+      "pared_coaxial_camara": "F592",
+      "adyacentes_pared_camara": [
+        {
+          "cara": "F342",
+          "tipo": "Cone"
+        },
+        {
+          "cara": "F577",
+          "tipo": "Torus"
+        }
+      ]
+    },
+    {
+      "pared_vastago": "F694",
+      "transicion": "F578",
+      "boca_lateral": "F280",
+      "pared_coaxial_camara": "F598",
+      "adyacentes_pared_camara": [
+        {
+          "cara": "F354",
+          "tipo": "Cone"
+        },
+        {
+          "cara": "F578",
+          "tipo": "Torus"
+        }
+      ]
+    },
+    {
+      "pared_vastago": "F695",
+      "transicion": "F579",
+      "boca_lateral": "F281",
+      "pared_coaxial_camara": "F596",
+      "adyacentes_pared_camara": [
+        {
+          "cara": "F353",
+          "tipo": "Cone"
+        },
+        {
+          "cara": "F579",
+          "tipo": "Torus"
+        }
+      ]
+    },
+    {
+      "pared_vastago": "F696",
+      "transicion": "F580",
+      "boca_lateral": "F282",
+      "pared_coaxial_camara": "F594",
+      "adyacentes_pared_camara": [
+        {
+          "cara": "F343",
+          "tipo": "Cone"
+        },
+        {
+          "cara": "F580",
+          "tipo": "Torus"
+        }
+      ]
+    },
+    {
+      "pared_vastago": "F697",
+      "transicion": "F625",
+      "boca_lateral": "F494",
+      "pared_coaxial_camara": "F593",
+      "adyacentes_pared_camara": [
+        {
+          "cara": "F342",
+          "tipo": "Cone"
+        },
+        {
+          "cara": "F625",
+          "tipo": "Torus"
+        }
+      ]
+    },
+    {
+      "pared_vastago": "F698",
+      "transicion": "F626",
+      "boca_lateral": "F495",
+      "pared_coaxial_camara": "F599",
+      "adyacentes_pared_camara": [
+        {
+          "cara": "F354",
+          "tipo": "Cone"
+        },
+        {
+          "cara": "F626",
+          "tipo": "Torus"
+        }
+      ]
+    },
+    {
+      "pared_vastago": "F699",
+      "transicion": "F627",
+      "boca_lateral": "F496",
+      "pared_coaxial_camara": "F597",
+      "adyacentes_pared_camara": [
+        {
+          "cara": "F353",
+          "tipo": "Cone"
+        },
+        {
+          "cara": "F627",
+          "tipo": "Torus"
+        }
+      ]
+    },
+    {
+      "pared_vastago": "F700",
+      "transicion": "F628",
+      "boca_lateral": "F497",
+      "pared_coaxial_camara": "F595",
+      "adyacentes_pared_camara": [
+        {
+          "cara": "F343",
+          "tipo": "Cone"
+        },
+        {
+          "cara": "F628",
+          "tipo": "Torus"
+        }
+      ]
+    }
+  ],
+  "cilindros_distribucion_diametro_11_mm": [
+    {
+      "cara": "F257",
+      "origen_eje_mm": [
+        -318.628878308901,
+        35.6824744905947,
+        80.5550111999697
+      ],
+      "envolvente_mm": [
+        [
+          -55.5568783054833,
+          30.1824760449583,
+          75.0550111999697
+        ],
+        [
+          -44.5188783054833,
+          41.1824729362312,
+          80.55914617237852
+        ]
+      ],
+      "adyacentes": [
+        {
+          "cara": "F003",
+          "tipo": "Plane"
+        },
+        {
+          "cara": "F256",
+          "tipo": "Plane"
+        },
+        {
+          "cara": "F258",
+          "tipo": "Plane"
+        },
+        {
+          "cara": "F538",
+          "tipo": "Plane"
+        },
+        {
+          "cara": "F744",
+          "tipo": "Cylinder"
+        }
+      ]
+    },
+    {
+      "cara": "F329",
+      "origen_eje_mm": [
+        -318.628878308901,
+        35.6824744905947,
+        80.5550111999697
+      ],
+      "envolvente_mm": [
+        [
+          -591.418878305483,
+          30.1824760449583,
+          75.0550111999697
+        ],
+        [
+          -582.330878305483,
+          41.1824729362312,
+          80.55914617237852
+        ]
+      ],
+      "adyacentes": [
+        {
+          "cara": "F011",
+          "tipo": "Plane"
+        },
+        {
+          "cara": "F258",
+          "tipo": "Plane"
+        },
+        {
+          "cara": "F330",
+          "tipo": "Plane"
+        },
+        {
+          "cara": "F555",
+          "tipo": "Plane"
+        },
+        {
+          "cara": "F770",
+          "tipo": "Cylinder"
+        }
+      ]
+    },
+    {
+      "cara": "F638",
+      "origen_eje_mm": [
+        -318.628878308901,
+        35.6824744905947,
+        80.5550111999697
+      ],
+      "envolvente_mm": [
+        [
+          -116.59526393518502,
+          30.1824760449583,
+          75.0550111999697
+        ],
+        [
+          -105.55687830548301,
+          41.1824729362312,
+          80.55914617237852
+        ]
+      ],
+      "adyacentes": [
+        {
+          "cara": "F258",
+          "tipo": "Plane"
+        },
+        {
+          "cara": "F540",
+          "tipo": "Plane"
+        },
+        {
+          "cara": "F541",
+          "tipo": "Plane"
+        },
+        {
+          "cara": "F637",
+          "tipo": "Plane"
+        },
+        {
+          "cara": "F773",
+          "tipo": "Cylinder"
+        }
+      ]
+    },
+    {
+      "cara": "F649",
+      "origen_eje_mm": [
+        -318.628878308901,
+        35.6824744905947,
+        80.5550111999697
+      ],
+      "envolvente_mm": [
+        [
+          -215.4755859375,
+          30.1824760449583,
+          75.05501119996921
+        ],
+        [
+          -196.36217067346703,
+          41.1824729362312,
+          80.55914617237852
+        ]
+      ],
+      "adyacentes": [
+        {
+          "cara": "F258",
+          "tipo": "Plane"
+        },
+        {
+          "cara": "F543",
+          "tipo": "Plane"
+        },
+        {
+          "cara": "F544",
+          "tipo": "Plane"
+        },
+        {
+          "cara": "F650",
+          "tipo": "Plane"
+        },
+        {
+          "cara": "F776",
+          "tipo": "Cylinder"
+        }
+      ]
+    },
+    {
+      "cara": "F666",
+      "origen_eje_mm": [
+        -318.628878308901,
+        35.6824744905947,
+        80.5550111999697
+      ],
+      "envolvente_mm": [
+        [
+          -329.4755859375,
+          30.1824760449583,
+          75.05501119996923
+        ],
+        [
+          -310.362170673467,
+          41.1824729362312,
+          80.55914617237852
+        ]
+      ],
+      "adyacentes": [
+        {
+          "cara": "F258",
+          "tipo": "Plane"
+        },
+        {
+          "cara": "F546",
+          "tipo": "Plane"
+        },
+        {
+          "cara": "F547",
+          "tipo": "Plane"
+        },
+        {
+          "cara": "F665",
+          "tipo": "Plane"
+        },
+        {
+          "cara": "F779",
+          "tipo": "Cylinder"
+        }
+      ]
+    },
+    {
+      "cara": "F675",
+      "origen_eje_mm": [
+        -318.628878308901,
+        35.6824744905947,
+        80.5550111999697
+      ],
+      "envolvente_mm": [
+        [
+          -443.4755859375,
+          30.1824760449583,
+          75.05501119996921
+        ],
+        [
+          -424.36217067346706,
+          41.1824729362312,
+          80.55914617237852
+        ]
+      ],
+      "adyacentes": [
+        {
+          "cara": "F258",
+          "tipo": "Plane"
+        },
+        {
+          "cara": "F549",
+          "tipo": "Plane"
+        },
+        {
+          "cara": "F550",
+          "tipo": "Plane"
+        },
+        {
+          "cara": "F676",
+          "tipo": "Plane"
+        },
+        {
+          "cara": "F743",
+          "tipo": "Cylinder"
+        }
+      ]
+    },
+    {
+      "cara": "F686",
+      "origen_eje_mm": [
+        -318.628878308901,
+        35.6824744905947,
+        80.5550111999697
+      ],
+      "envolvente_mm": [
+        [
+          -532.330878305483,
+          30.1824760449583,
+          75.0550111999697
+        ],
+        [
+          -523.242492675781,
+          41.1824729362312,
+          80.55914617237852
+        ]
+      ],
+      "adyacentes": [
+        {
+          "cara": "F258",
+          "tipo": "Plane"
+        },
+        {
+          "cara": "F552",
+          "tipo": "Plane"
+        },
+        {
+          "cara": "F553",
+          "tipo": "Plane"
+        },
+        {
+          "cara": "F687",
+          "tipo": "Plane"
+        },
+        {
+          "cara": "F769",
+          "tipo": "Cylinder"
+        }
+      ]
+    },
+    {
+      "cara": "F736",
+      "origen_eje_mm": [
+        -318.628878308901,
+        -34.1683154978128,
+        80.55914617237852
+      ],
+      "envolvente_mm": [
+        [
+          -532.330878305483,
+          -39.6683154978128,
+          75.05914617237852
+        ],
+        [
+          -523.242492675781,
+          -28.6683154978128,
+          80.55914617237852
+        ]
+      ],
+      "adyacentes": [
+        {
+          "cara": "F255",
+          "tipo": "Plane"
+        },
+        {
+          "cara": "F552",
+          "tipo": "Plane"
+        },
+        {
+          "cara": "F553",
+          "tipo": "Plane"
+        },
+        {
+          "cara": "F687",
+          "tipo": "Plane"
+        },
+        {
+          "cara": "F768",
+          "tipo": "Cylinder"
+        }
+      ]
+    },
+    {
+      "cara": "F737",
+      "origen_eje_mm": [
+        -318.628878308901,
+        -34.1683154978128,
+        80.55914617237852
+      ],
+      "envolvente_mm": [
+        [
+          -443.4755859375,
+          -39.6683154978128,
+          75.05914617237852
+        ],
+        [
+          -424.36217067346706,
+          -28.6683154978128,
+          80.55914617237852
+        ]
+      ],
+      "adyacentes": [
+        {
+          "cara": "F255",
+          "tipo": "Plane"
+        },
+        {
+          "cara": "F549",
+          "tipo": "Plane"
+        },
+        {
+          "cara": "F550",
+          "tipo": "Plane"
+        },
+        {
+          "cara": "F676",
+          "tipo": "Plane"
+        },
+        {
+          "cara": "F746",
+          "tipo": "Cylinder"
+        }
+      ]
+    },
+    {
+      "cara": "F738",
+      "origen_eje_mm": [
+        -318.628878308901,
+        -34.1683154978128,
+        80.55914617237852
+      ],
+      "envolvente_mm": [
+        [
+          -329.4755859375,
+          -39.6683154978128,
+          75.05914617237852
+        ],
+        [
+          -310.362170673467,
+          -28.6683154978128,
+          80.55914617237852
+        ]
+      ],
+      "adyacentes": [
+        {
+          "cara": "F255",
+          "tipo": "Plane"
+        },
+        {
+          "cara": "F546",
+          "tipo": "Plane"
+        },
+        {
+          "cara": "F547",
+          "tipo": "Plane"
+        },
+        {
+          "cara": "F665",
+          "tipo": "Plane"
+        },
+        {
+          "cara": "F772",
+          "tipo": "Cylinder"
+        }
+      ]
+    },
+    {
+      "cara": "F739",
+      "origen_eje_mm": [
+        -318.628878308901,
+        -34.1683154978128,
+        80.55914617237852
+      ],
+      "envolvente_mm": [
+        [
+          -215.4755859375,
+          -39.6683154978128,
+          75.05914617237852
+        ],
+        [
+          -196.36217067346703,
+          -28.6683154978128,
+          80.55914617237852
+        ]
+      ],
+      "adyacentes": [
+        {
+          "cara": "F255",
+          "tipo": "Plane"
+        },
+        {
+          "cara": "F543",
+          "tipo": "Plane"
+        },
+        {
+          "cara": "F544",
+          "tipo": "Plane"
+        },
+        {
+          "cara": "F650",
+          "tipo": "Plane"
+        },
+        {
+          "cara": "F775",
+          "tipo": "Cylinder"
+        }
+      ]
+    },
+    {
+      "cara": "F740",
+      "origen_eje_mm": [
+        -318.628878308901,
+        -34.1683154978128,
+        80.55914617237852
+      ],
+      "envolvente_mm": [
+        [
+          -116.59526393518502,
+          -39.6683154978128,
+          75.05914617237852
+        ],
+        [
+          -105.55687830548301,
+          -28.6683154978128,
+          80.55914617237852
+        ]
+      ],
+      "adyacentes": [
+        {
+          "cara": "F255",
+          "tipo": "Plane"
+        },
+        {
+          "cara": "F540",
+          "tipo": "Plane"
+        },
+        {
+          "cara": "F541",
+          "tipo": "Plane"
+        },
+        {
+          "cara": "F637",
+          "tipo": "Plane"
+        },
+        {
+          "cara": "F781",
+          "tipo": "Cylinder"
+        }
+      ]
+    },
+    {
+      "cara": "F741",
+      "origen_eje_mm": [
+        -318.628878308901,
+        -34.1683154978128,
+        80.55914617237852
+      ],
+      "envolvente_mm": [
+        [
+          -591.418878305483,
+          -39.6683154978128,
+          75.05914617237852
+        ],
+        [
+          -582.330878305483,
+          -28.6683154978128,
+          80.55914617237852
+        ]
+      ],
+      "adyacentes": [
+        {
+          "cara": "F011",
+          "tipo": "Plane"
+        },
+        {
+          "cara": "F255",
+          "tipo": "Plane"
+        },
+        {
+          "cara": "F330",
+          "tipo": "Plane"
+        },
+        {
+          "cara": "F555",
+          "tipo": "Plane"
+        },
+        {
+          "cara": "F778",
+          "tipo": "Cylinder"
+        }
+      ]
+    },
+    {
+      "cara": "F742",
+      "origen_eje_mm": [
+        -318.628878308901,
+        -34.1683154978128,
+        80.55914617237852
+      ],
+      "envolvente_mm": [
+        [
+          -55.55687830548321,
+          -39.6683154978128,
+          75.05914617237852
+        ],
+        [
+          -44.5188783054833,
+          -28.6683154978128,
+          80.55914617237852
+        ]
+      ],
+      "adyacentes": [
+        {
+          "cara": "F003",
+          "tipo": "Plane"
+        },
+        {
+          "cara": "F255",
+          "tipo": "Plane"
+        },
+        {
+          "cara": "F256",
+          "tipo": "Plane"
+        },
+        {
+          "cara": "F538",
+          "tipo": "Plane"
+        },
+        {
+          "cara": "F766",
+          "tipo": "Cylinder"
+        }
+      ]
+    }
+  ],
+  "limite": "Adyacencia por aristas de la revisión original; no demuestra apoyo de asiento, continuidad hidráulica, mecanizado ni aceptación.",
+  "huellas_sha256": {
+    "scripts/fusion_entrega_culata.py": "a27ca0b27647724198c99e80dd7addf4895b72906544194306f31c1626ae5d5d",
+    "scripts/fusion_interfaces_piezas.py": "d72ebf2e8799be681c2926742718db94d7836c9437049d12ecda98c59256e5a5",
+    "results/definicion-piezas/culata-fusion.json": "fa82f97c1b9c6dff3844e57e8e075b0d777e61047edf7ba71e2cab3f0d3df453"
+  }
+}

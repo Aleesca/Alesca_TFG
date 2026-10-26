@@ -50,6 +50,10 @@ La comparación se realiza en un mismo contexto de ensamblaje, sin mezclar coord
 
 En cada eje existen además superficies Ø12 y Ø30/Ø34: por ejemplo, F696/F734/F594 en escape y F700/F735/F595 en admisión. La normal de las ocho caras Ø12 apunta radialmente hacia fuera del cilindro: **son superficies exteriores de salientes, no agujeros Ø12 para guías**. En las caras Ø3,5 y Ø30/Ø34 la orientación es interior. La colinealidad no acredita por sí sola un alojamiento de asiento o su ajuste. La definición previa al montaje requiere guía e inserto concretos y revisión del cuerpo. Las bocas laterales de CUL-3 tienen ejes a 90° de Z y son superficies distintas.
 
+La [comprobación de adyacencia](../results/definicion-piezas/entrega-culata-fusion.json) relaciona cada una de las ocho paredes Ø3,5 con una transición tórica que también limita una boca lateral CUL-3 y la pared Ø30/Ø34 coaxial con la válvula. Cada una de estas últimas paredes linda con la transición y con una superficie cónica de cámara. Esta conexión por aristas identifica las superficies del modelo; no demuestra que la superficie cónica sea un apoyo de inserto ni define el mecanizado de la boca.
+
+El mismo examen registra siete caras cilíndricas Ø11 en cada eje longitudinal CUL-4. En el eje de y = −34,168 mm son F736–F742; sus envolventes y caras adyacentes están en la traza. El recuento identifica caras parciales, no apoyos completos ni cierres.
+
 | Característica a especificar | Aceptación que debe definir la planta | Interfaz externa necesaria |
 |---|---|---|
 | Alojamiento de guía en el cuerpo | Diámetro y longitud de inserción, forma, posición y orientación respecto de las referencias aprobadas, textura y aristas. | Diámetro exterior, material, longitud, ajuste y método de instalación de la guía. El diámetro interior final y la holgura con el vástago pertenecen al estado posterior al montaje. |
