@@ -21,8 +21,9 @@ esquema de relaciones no determina sus dimensiones.
 Se propone una **distribución por familias de producto**, con un flujo para
 culatas y otro para cigüeñales, y servicios de apoyo compartidos donde resulte
 conveniente. Dentro de cada familia, los puestos seguirán la secuencia de sus
-operaciones. Las rutas identifican bloques funcionales candidatos; su desglose
-en operaciones, amarres y equipos concretos sigue pendiente.
+operaciones. Las rutas fijan el orden de estudio, las transferencias de
+amarre y los controles de parada. Siguen abiertos los equipos, los tiempos
+y la implantación.
 
 La búsqueda con Exa encontró precedentes que apoyan estudiar esta arquitectura:
 
@@ -157,6 +158,7 @@ convierte máquinas de funciones distintas en recursos intercambiables.
 | Metrología, auditorías y gestión de calidad | Apoyo común protegido; controles de proceso junto a su operación | El transporte de muestras no obliga a llevar cada pieza al laboratorio; los controles integrados se contabilizan una sola vez |
 | Herramientas, útiles, repuestos y mantenimiento | Organización común, con preparación específica por familia | Comprobar demanda de atención y acceso de intervención; no se fija plantilla ni se presupone que todos los útiles sean comunes |
 | Lavado final | Conservar las líneas dedicadas ya aceptadas: individual para culata y por lotes para cigüeñal | No fusionarlas por proximidad. El lavado por lotes introduce una espera candidata de formación de lote y una descarga agrupada antes del control |
+| Limpieza de conductos | Incluir la limpieza interior en la función de lavado y su comprobación antes de liberar | Resolver accesos y método para los conductos aprobados; no dar por limpia la pieza solo por lavar su exterior ni asignar una estación nueva |
 | Inducción y rectificado del cigüeñal | Permanecen en su ruta, con refrigeración y controles asociados | La inducción precede al rectificado final; se necesita relación con el borde técnico, sin enviar la pieza a la familia de culata |
 | Electricidad, aire, refrigeración, fluidos y filtración | Estudiar redes comunes y auxiliares locales por separado | La compatibilidad de fluidos, contaminación, cargas y mantenimiento decide qué se centraliza; todavía no se selecciona una central de fluidos común |
 | Virutas, residuos, retornables y cuarentena | Gestión común, con segregación física e identificación | Aluminio, acero, corrientes de fluidos y estados de calidad conservan su separación; la cuarentena puede estar distribuida junto a los puntos de detección |
@@ -244,8 +246,9 @@ las tareas y del grado de automatización; no se equiparará automáticamente
 una máquina con un operario. Los gastos compartidos se asignarán mediante
 criterios relacionados con su uso, no por un reparto fijo a partes iguales.
 
-Las rutas preliminares concretan ahora esos bloques y sus relaciones con los
-apoyos. Falta descomponerlos en operaciones y recursos verificables. El detalle económico servirá para
+Las rutas preliminares desglosan esos bloques en operaciones candidatas y
+relaciones con los apoyos. Quedan por concretar sus condiciones, controles y
+recursos. El detalle económico servirá para
 comparar las soluciones que se obtengan, sin bloquear la organización
 espacial conceptual.
 
@@ -262,7 +265,7 @@ sin superficie asignada por área ni comprobación de suficiencia.
 
 | Pendiente | Qué debe resolver | Qué puede cambiar |
 | --- | --- | --- |
-| Operaciones, amarres y plan de control | Referencias, superficies, tolerancias, limpieza, controles integrados o separados y tratamiento de no conformes | Secuencia, retornos autorizados y cantidad de puestos de cada familia |
+| Operaciones condicionadas, amarres y plan de control | Conjugados y conductos aprobados, referencias, superficies, tolerancias, limpieza, controles integrados o separados y tratamiento de no conformes | Secuencia, retornos autorizados y cantidad de puestos de cada familia |
 | Condiciones de inducción y acabado | Zonas, receta, capa residual, deformación y eventual revenido; prelavado si procede | Orden detallado, auxiliares y puntos de espera del cigüeñal |
 | Unidades de carga y política de esperas | Preformas, lotes de lavado, retornables, WIP y cuarentena; distinguir posición de operación y de almacén | Transferencias, zonas de retención y forma del retorno en U |
 | Compatibilidad de apoyos | Fluidos, herramientas, metrología, limpieza y necesidades de atención simultánea | Centralización o apoyos locales y separación entre áreas |

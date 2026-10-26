@@ -11,7 +11,8 @@ Los materiales y el alcance siguen los de la
 AlSi7MgCu0.5 T5 por gravedad y cigüeñal 42CrMo4 recibido +QT, con inducción
 localizada en planta. La alternativa T6 continúa sin aprobar. La planta
 entrega la culata mecanizada y lavada antes del montaje externo de guías y
-asientos. El diseño de estudio comprueba contactos nominales y cargas
+asientos. Las [rutas](rutas-fabricacion.md) concretan el orden y los controles
+de parada. El diseño de estudio comprueba contactos nominales y cargas
 idealizadas; no acredita un útil industrial ni selecciona máquinas,
 herramientas comerciales, tiempos o dotaciones.
 
