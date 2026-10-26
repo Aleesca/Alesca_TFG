@@ -1,0 +1,59 @@
+﻿{
+    "consulta":  "2026-10-26",
+    "motor_busqueda":  "Exa exclusivamente",
+    "workstreams":  3,
+    "numResults_acumulado":  105,
+    "fuentes":  [
+                    {
+                        "url":  "https://www.grobgroup.com/en/news-media/detail/article/inauguration-of-the-new-grob-cylinder-head-machining-line-for-hgv-engine-platforms/",
+                        "entidad":  "GROB",
+                        "titulo":  "Inauguration of the new GROB cylinder head machining line for HGV engine platforms",
+                        "fecha_consulta":  "2026-10-26",
+                        "ruta":  "grob-linea-culatas.html",
+                        "localizador":  "cuerpo de noticia, párrafo sobre sistema Mannheim",
+                        "cita":  "composed of 27 type G700/G720 G-modules, five special machines and two transfer lines",
+                        "hecho":  "Ejemplo OEM/proveedor de arquitectura híbrida: módulos CNC flexibles más máquinas especiales y transfer en línea de culata, no plantilla dimensional transferible."
+                    },
+                    {
+                        "url":  "https://ffg-ea.com/en/companies/press/releases/digital-factory/",
+                        "entidad":  "FFG/MAG IAS",
+                        "titulo":  "Digital Factory",
+                        "fecha_consulta":  "2026-10-26",
+                        "ruta":  "ffg-digital-factory.html",
+                        "localizador":  "Plant simulation to avoid bottle neck",
+                        "cita":  "layout is optimized, examined for congestion or lack (bottle necks) in the material flow",
+                        "hecho":  "El proveedor describe planificación secuenciada de proceso/máquina, periféricos (automatización, lavado, medida) y después layout/material flow simulation para contrastar productividad y congestión."
+                    },
+                    {
+                        "url":  "https://media.jaguarlandrover.com/news/2014/10/jaguar-land-rover-opens-its-state-art-engine-manufacturing-centre",
+                        "entidad":  "Jaguar Land Rover",
+                        "titulo":  "Opens its State-of-the-art Engine Manufacturing Centre",
+                        "fecha_consulta":  "2026-10-26",
+                        "ruta":  "jlr-engine-manufacturing-centre.html",
+                        "localizador":  "Precise Engineering – The Machining Hall; Logistics",
+                        "cita":  "The second line contains the cylinder head ... The crankshaft line differs as it is machining forged steel",
+                        "hecho":  "Caso real distingue líneas por pieza/material y relata lavado de alta presión intercalado y ensayos en línea; recepción separada para Assembly y Raw Materials. Sirve como principio de zonificación, no como layout dimensionado."
+                    },
+                    {
+                        "url":  "https://www.hse.gov.uk/workplacetransport/",
+                        "entidad":  "UK Health and Safety Executive",
+                        "titulo":  "Workplace transport",
+                        "fecha_consulta":  "2026-10-26",
+                        "ruta":  "hse-workplace-transport.html",
+                        "localizador":  "Site safety; Safety signs",
+                        "cita":  "Keeping traffic routes safe and separating people from vehicles in the workplace",
+                        "hecho":  "Guía preventiva extranjera, no normativa española: respalda segregación física, rutas claras y gestión de cruces como buenas prácticas de diseño."
+                    },
+                    {
+                        "url":  "https://www.idae.es/sites/default/files/documentos/publicaciones_idae/documentos_10055_gt_aprovechamiento_luz_natural_05_c7e314e8.pdf",
+                        "entidad":  "IDAE",
+                        "titulo":  "Guía técnica: Aprovechamiento de la luz natural en la iluminación de edificios",
+                        "fecha_consulta":  "2026-10-26",
+                        "ruta":  "orientacion-luz-natural-idae.pdf",
+                        "localizador":  "Apartado 4.2.4, Orientación del edificio, pp. 40–41",
+                        "cita":  "este y oeste [...] elevada ganancia de energía en verano",
+                        "hecho":  "La orientación de huecos condiciona la constancia de luz y la ganancia solar. Norte ofrece luz más constante y menor ganancia; este y oeste pueden tener ganancias estivales elevadas. No prescribe un eje universal para una nave industrial."
+                    }
+                ],
+    "alcance":  "Organización espacial conceptual de culata y cigüeñal, orientación y relaciones funcionales; sin dimensionado, gimnasio ni detalle de instalaciones contra incendios."
+}

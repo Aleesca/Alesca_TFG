@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Relaciones espaciales de la planta</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:var(--foreground,#20262e);font:14px/1.45 var(--font-sans,system-ui,sans-serif)}
+.scope{margin:0 0 12px;color:var(--muted-foreground,#5c6670);font-size:12px}
+.controls{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:16px}
+.filter{padding:7px 12px;border:1px solid var(--border,#ccd2d9);border-radius:20px;background:transparent;color:inherit;font:inherit;cursor:pointer;font-size:12px}
+.filter[aria-pressed="true"]{background:var(--foreground,#20262e);color:var(--background,#fff)}
+.label{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted-foreground,#5c6670);margin:9px 0 7px}
+.services{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.block{display:flex;flex-direction:column;justify-content:center;text-align:left;padding:13px 12px;border:1px solid var(--border,#c8d0d8);border-left:4px solid var(--tone,#577d99);border-radius:7px;color:inherit;background:var(--card,#f9fafb);font:inherit;cursor:pointer;transition:opacity .15s,box-shadow .15s;min-width:0}
+.block strong{font-size:13px;line-height:1.3;font-weight:650}.block small{font-size:11px;line-height:1.4;color:var(--muted-foreground,#586775);margin-top:6px}
+.block[aria-pressed="true"]{box-shadow:0 0 0 2px var(--tone,#577d99)}
+.block:focus-visible,.filter:focus-visible{outline:3px solid var(--ring,#3d8fbb);outline-offset:3px}
+[data-group="material"]{--tone:#3387a2}[data-group="people"]{--tone:#a5783a}[data-group="support"]{--tone:#7880b7}
+.flow{display:grid;grid-template-columns:minmax(87px,1fr) 24px minmax(122px,1.5fr) 24px minmax(87px,1fr);grid-template-rows:112px 112px;gap:9px 0;margin-top:11px}
+.in{grid-column:1;grid-row:1/3}.cul{grid-column:3;grid-row:1}.cig{grid-column:3;grid-row:2}.out{grid-column:5;grid-row:1/3}
+.a{display:flex;justify-content:center;align-items:center;color:#3387a2;font-size:21px}.a1{grid-area:1/2}.a2{grid-area:2/2}.a3{grid-area:1/4}.a4{grid-area:2/4}
+.strip{margin:12px 0;display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px dashed #a5783a;border-bottom:1px dashed #a5783a;color:var(--muted-foreground,#586775);font-size:11px}
+.people{display:grid;grid-template-columns:1.15fr 1.15fr 1fr;gap:8px}.people .block{min-height:85px}
+.future{display:flex;justify-content:flex-end;margin-top:12px}.future .block{padding:8px 12px;border-style:dashed;max-width:68%;--tone:#3387a2}
+.detail{margin-top:16px;padding:15px 16px;background:var(--secondary,#f1f4f6);border-radius:var(--radius,8px);min-height:95px;font-size:13px}
+.detail strong{display:block;margin-bottom:5px}.detail p{margin:0;color:var(--muted-foreground,#52616b)}
+.note{font-size:11px;color:var(--muted-foreground,#65707a);margin:12px 0 0}.dim{opacity:.3}
+body{background:var(--background,#fff);padding:28px 20px}main{max-width:1040px;margin:auto}
+h1{font-size:25px;margin:0 0 8px}h2{font-size:21px;margin:0 0 12px}h3{font-size:16px}
+.page-nav{display:flex;gap:18px;flex-wrap:wrap;margin:18px 0 24px}.page-nav a,a{color:var(--foreground,#24566d)}
+.chapter{margin-top:36px;padding-top:24px;border-top:1px solid var(--border,#ccd2d9);scroll-margin-top:20px}
+.route-key{font-size:12px;color:var(--muted-foreground,#5c6670)}
+.stream-list{padding:0;list-style:none;display:grid;gap:8px}.stream-list li{padding:10px 12px;border-left:3px solid #3387a2;background:var(--card,#f5f7f9)}
+.stream-list strong{display:block}.stream-list small{display:block;margin-top:4px}
+.route{list-style:none;padding:0;max-width:770px;margin:24px auto;display:grid;gap:26px}
+.route li{position:relative;padding:12px 16px;border:1px solid var(--border,#c8d0d8);border-left:4px solid #3387a2;border-radius:7px;background:var(--card,#f9fafb)}
+.route li:not(:last-child)::after{content:'↓';position:absolute;bottom:-26px;left:50%;height:25px;font-size:20px;color:#3387a2}
+.route strong{display:block}.route small{display:block;margin-top:5px;color:var(--muted-foreground,#52616b);font-size:12px}
+.route .decision{border-left-color:#a5783a}.route .wait{border-style:dashed}
+.branch{display:block;margin-top:8px;padding-top:8px;border-top:1px dashed var(--border,#ccd2d9);color:var(--foreground,#79571e);font-size:12px}
+.policy{padding:16px;background:var(--secondary,#f1f4f6);border-radius:8px}.policy p{margin:6px 0}
+.variants{display:grid;grid-template-columns:1fr 1fr;gap:22px}.variant svg{width:100%;height:auto;color:var(--foreground,#20262e)}
+.variant{min-width:0}.variant p{margin:8px 0}.variant svg text{font:14px system-ui,sans-serif;fill:currentColor}
+.variant svg .box{fill:var(--card,#f5f7f9);stroke:var(--border,#9daeb9)}.variant svg .path{fill:none;stroke:#3387a2;stroke-width:2}
+.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;margin-top:18px}th,td{padding:10px;text-align:left;border-bottom:1px solid var(--border,#ccd2d9);vertical-align:top}
+@media(max-width:650px){body{padding:18px 12px}.variants{grid-template-columns:1fr}.stream-list{font-size:13px}}
+@media print{.controls,.detail,.page-nav{display:none}.dim{opacity:1}.chapter{break-before:page}.route li{break-inside:avoid}body{padding:0}}
+@media(max-width:440px){body{font-size:12px}.flow{grid-template-columns:minmax(77px,1fr) 16px minmax(110px,1.4fr) 16px minmax(77px,1fr);grid-template-rows:118px 118px}.block{padding:10px 8px}.block strong{font-size:11px}.block small{font-size:10px}.services{gap:6px}.people{grid-template-columns:1fr 1fr}.people .last{grid-column:1/3;min-height:60px}.future .block{max-width:90%}.detail{min-height:125px}}
+</style>
+</head>
+<body>
+<main id="plant-layout">
+<h1>Distribución general y rutas preliminares</h1>
+<p class="scope">Culata y cigüeñal · Esquema de relaciones, sin escala ni orientación geográfica</p>
+<nav class="page-nav" aria-label="Contenido"><a href="#general">Bloques y flujos</a><a href="#culata">Culata</a><a href="#ciguenal">Cigüeñal</a><a href="#formas">I y U</a></nav>
+<section id="general" aria-label="Esquema general de bloques">
+<nav class="controls" aria-label="Destacar recorridos">
+<button class="filter" data-layer="all" aria-pressed="true">Conjunto</button>
+<button class="filter" data-layer="material" aria-pressed="false">Materiales</button>
+<button class="filter" data-layer="people" aria-pressed="false">Personas</button>
+<button class="filter" data-layer="support" aria-pressed="false">Apoyos</button>
+</nav>
+<div class="label">Borde de servicio · acceso técnico</div>
+<div class="services">
+<button class="block" data-key="waste" data-group="support" aria-pressed="false"><strong>Fluidos y residuos</strong><small>Virutas y corrientes segregadas</small></button>
+<button class="block" data-key="tools" data-group="support" aria-pressed="false"><strong>Herramientas y mantenimiento</strong><small>Acceso a ambas familias</small></button>
+<button class="block" data-key="quality" data-group="support" aria-pressed="false"><strong>Metrología y calidad</strong><small>Recinto protegido</small></button>
+</div>
+<div class="label">Materiales · alternativa inicial de avance en I</div>
+<div class="flow" aria-label="Recepción, dos familias productivas paralelas y expedición">
+<button class="block in" data-key="incoming" data-group="material" aria-pressed="true"><strong>Recepción y almacén de entrada</strong><small>Comprobación · preformas · retornables</small></button>
+<span class="a a1" aria-hidden="true">→</span><span class="a a2" aria-hidden="true">→</span>
+<button class="block cul" data-key="head" data-group="material" aria-pressed="false"><strong>Culatas</strong><small>Cuerpo mecanizado → desbarbado → lavado individual → control</small></button>
+<button class="block cig" data-key="crank" data-group="material" aria-pressed="false"><strong>Cigüeñales</strong><small>Mecanizado → inducción → rectificado → equilibrado → lavado y control</small></button>
+<span class="a a3" aria-hidden="true">→</span><span class="a a4" aria-hidden="true">→</span>
+<button class="block out" data-key="outgoing" data-group="material" aria-pressed="false"><strong>Producto terminado y expedición</strong><small>Protección · pedidos · carga</small></button>
+</div>
+<div class="strip"><span>Circulación peatonal protegida</span><span>Accesos controlados a producción</span></div>
+<div class="people">
+<button class="block" data-key="admin" data-group="people" aria-pressed="false"><strong>Recepción de visitas y administración</strong><small>Oficinas · despachos · reuniones</small></button>
+<button class="block" data-key="social" data-group="people" aria-pressed="false"><strong>Servicios al personal</strong><small>Vestuarios · aseos · comedor · descanso</small></button>
+<button class="block last" data-key="access" data-group="people" aria-pressed="false"><strong>Acceso peatonal y atención</strong><small>Personal · visitas · primeros auxilios</small></button>
+</div>
+<div class="future"><button class="block" data-key="future" data-group="material" aria-pressed="false"><strong>Salida de productos liberados → conexión futura</strong><small>Montaje y ensayo: fuera del desarrollo actual</small></button></div>
+<section class="detail" aria-live="polite"><strong id="detail-title">Recepción y almacén de entrada</strong><p id="detail-text">Junto al acceso de mercancías. Identificar y comprobar las entradas antes de liberar las preformas a cada familia. Retornables y cuarentena mantienen posiciones diferenciadas.</p></section>
+<p class="note">Selecciona un área para ver su relación con las demás. Los bloques expresan proximidad funcional; su tamaño no representa superficies.</p>
+<h3>Seis recorridos diferenciados</h3>
+<ul class="stream-list" aria-label="Origen, destino y condición de cada flujo">
+<li><strong>Entrada · Descarga → recepción → preformas liberadas → familia correspondiente</strong><small>Lo pendiente de comprobación queda retenido y separado del disponible.</small></li>
+<li><strong>En proceso · Operación → espera o control → operación siguiente de la misma familia</strong><small>Identificación de pieza y estado. Las retenciones de calidad bloquean la continuidad.</small></li>
+<li><strong>Producto liberado · Control conforme → protección → terminado → expedición</strong><small>Interfaz futura de montaje y ensayo desde la salida liberada; sin desarrollar esas actividades.</small></li>
+<li><strong>Retornables · Descarga o consumo → inspección/acondicionamiento → vacíos disponibles → uso o devolución</strong><small>Vacíos, dañados y unidades con piezas mantienen posiciones diferenciadas.</small></li>
+<li><strong>Residuos · Punto generador → recogida segregada → borde de servicio → retirada</strong><small>Separar aluminio, acero y corrientes de fluidos. Evitar producto limpio, metrología y zonas sociales.</small></li>
+<li><strong>Personas · Acceso público → oficinas; acceso de personal → vestuarios → circulación protegida → puesto</strong><small>Comedor y primeros auxilios conectados al recorrido peatonal. Visitas a producción por acceso controlado.</small></li>
+</ul>
+<p>Se pretende evitar los cruces de descarga con peatones, entrada con expedición y residuos con producto limpio. Los cruces que resulten inevitables deben localizarse y resolverse en el plano posterior.</p>
+</section>
+
+<section id="culata" class="chapter" aria-labelledby="title-culata">
+<h2 id="title-culata">Recorrido de culata</h2>
+<p>Preforma de AlSi7MgCu0.5 T5 recibida del proveedor. Se entrega el cuerpo sin instalar asientos, guías, válvulas, levas, tapa ni colector.</p>
+<p class="route-key">Bloques funcionales candidatos · Flechas: avance si está habilitado · Borde discontinuo: espera candidata, sin capacidad asignada</p>
+<ol class="route" aria-label="Secuencia funcional preliminar de culata">
+<li class="decision"><strong>Recepción e identificación · ¿Entrada liberada?</strong><small>Material, condición de entrega, documentación y comprobaciones de recepción.</small><span class="branch">No o pendiente → retención de recepción. Solo la aceptación habilita el almacén de disponible.</span></li>
+<li><strong>Almacén de preformas de culata → abastecimiento</strong><small>Posiciones por familia y estado, conectadas al inicio de la ruta.</small></li>
+<li><strong>CUL-01 · Referencias, amarres y mecanizado del cuerpo</strong><small>Caras, alojamientos, taladros y pasos; orden interno y posicionados por definir. Controles intermedios donde los exija el plan.</small></li>
+<li><strong>CUL-02 · Desbarbado</strong><small>Integrado en mecanizado o lavado si el proceso lo permite; una función integrada no crea otra estación.</small></li>
+<li class="wait"><strong>Espera candidata antes del lavado</strong><small>Desacoplamiento por comprobar; sin imponer una espera tras cada operación.</small></li>
+<li><strong>CUL-03 · Lavado individual, aclarado y secado</strong><small>Línea dedicada aceptada. Equipo, útil, limpieza exigida y capacidad de liberación pendientes.</small></li>
+<li class="decision"><strong>CUL-04 · Control e identificación · ¿Conforme y liberada?</strong><small>Requisitos del cuerpo y limpieza; no duplicar comprobaciones integradas.</small><span class="branch">No o pendiente → retención y decisión de calidad. Conforme y liberada → protección.</span></li>
+<li><strong>Protección y bastidor → almacén de terminado → expedición</strong><small>Conservar identificación y condición de entrega a las etapas externas posteriores.</small></li>
+</ol>
+<aside class="policy"><strong>Calidad y retornos</strong><p>Una desviación en cualquier control puede detener el avance y derivar a retención. Calidad decide aceptación documentada, recuperación autorizada o rechazo con destino autorizado.</p><p>Si se autoriza recuperación, se define su punto de reincorporación y las comprobaciones que se repiten. No se presupone un retorno al inicio ni una tasa de recuperación.</p></aside>
+</section>
+
+<section id="ciguenal" class="chapter" aria-labelledby="title-ciguenal">
+<h2 id="title-ciguenal">Recorrido de cigüeñal</h2>
+<p>Forjado de 42CrMo4 recibido en condición +QT. La inducción localizada interior precede al rectificado final. Rolado y nitrocarburizado quedan fuera del BASE.</p>
+<p class="route-key">Orden preliminar revisable · Sin ciclos, número de máquinas ni superficies asignadas</p>
+<ol class="route" aria-label="Secuencia funcional preliminar de cigüeñal">
+<li class="decision"><strong>Recepción e identificación · ¿Entrada liberada?</strong><small>Comprobar condición de entrega, documentación y estado del forjado.</small><span class="branch">No o pendiente → retención de recepción. Solo la aceptación habilita el almacén de disponible.</span></li>
+<li><strong>Almacén de preformas de cigüeñal → abastecimiento</strong><small>Identificación y separación por estado.</small></li>
+<li><strong>CIG-01 · Referencias, centrado y extremos</strong><small>Preparar los amarres necesarios para el mecanizado posterior.</small></li>
+<li><strong>CIG-02 · Torneado o fresado, taladrado de aceite y desbarbado local</strong><small>Funciones distintas; secuencia interna, trayectorias y controles pendientes. Limpieza previa a inducción si procede.</small></li>
+<li class="decision"><strong>CIG-03 · Inducción, temple, refrigeración y controles · ¿Apto para acabado?</strong><small>Zonas, receta, eventual revenido, capa, fisuras y deformación por especificar; no se fija una espera térmica arbitraria.</small><span class="branch">No o pendiente → retención y decisión de calidad. Apto → rectificado final.</span></li>
+<li><strong>CIG-04 · Rectificado final y control pertinente</strong><small>Conservar la capa residual requerida. Superficies, tolerancias y amarres pendientes.</small></li>
+<li><strong>CIG-05 · Medida de desequilibrio y corrección autorizada</strong><small>Verificación tras corregir. Zonas y límites de retirada de material por definir; medida y corrección pueden estar integradas.</small></li>
+<li class="wait"><strong>Espera candidata de formación de lote</strong><small>Identificar piezas aptas y completar la unidad de lavado. Capacidad y regla de despacho pendientes.</small></li>
+<li><strong>CIG-06 · Lavado final por lotes, aclarado y secado</strong><small>Línea dedicada aceptada. La espera de lote se distingue de la duración del proceso.</small></li>
+<li class="decision"><strong>CIG-07 · Control e identificación · ¿Conforme y liberado?</strong><small>No duplicar controles ya integrados en inducción o rectificado.</small><span class="branch">No o pendiente → retención y decisión de calidad. Conforme y liberado → protección.</span></li>
+<li><strong>Protección y bastidor → almacén de terminado → expedición</strong><small>Salida diferenciada del material sucio y de las piezas pendientes.</small></li>
+</ol>
+<aside class="policy"><strong>Calidad y retornos</strong><p>Cualquier control intermedio puede detener la ruta. La reincorporación tras aceptación o recuperación la determina calidad según el defecto, la capa residual y las comprobaciones exigibles.</p><p>La corrección prevista dentro del equilibrado se distingue de recuperar una pieza retenida. Si hace falta limpieza intermedia para medir o tratar, debe definirse; no sustituye automáticamente el lavado final.</p></aside>
+</section>
+
+<section id="formas" class="chapter" aria-labelledby="title-formas">
+<h2 id="title-formas">Contraste cualitativo de I y U</h2>
+<p>Las flechas representan la forma de un recorrido. Ambas alternativas conservan dos familias; los dibujos no asignan áreas ni demuestran un encaje en la envolvente provisional.</p>
+<div class="variants">
+<article class="variant"><h3>I · Entrada y salida en extremos distintos</h3>
+<svg viewBox="0 0 460 220" role="img" aria-label="Forma I: recepción a la izquierda, dos familias en paralelo y expedición a la derecha">
+<defs><marker id="arrow-i" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8" fill="#3387a2"/></marker></defs>
+<rect class="box" x="5" y="50" width="105" height="120" rx="5"/><text x="57" y="110" text-anchor="middle">Recepción</text>
+<rect class="box" x="345" y="50" width="110" height="120" rx="5"/><text x="400" y="110" text-anchor="middle">Expedición</text>
+<path class="path" d="M110 80 H340 M110 145 H340" marker-end="url(#arrow-i)"/>
+<text x="225" y="69" text-anchor="middle">Culata</text><text x="225" y="134" text-anchor="middle">Cigüeñal</text>
+<text x="230" y="207" text-anchor="middle">Apoyos accesibles desde ambas rutas</text>
+</svg><p>Hace legible el avance hacia producto liberado. Requiere resolver el acceso logístico de ambos extremos y el servicio a operaciones alejadas.</p></article>
+<article class="variant"><h3>U · Entrada y salida en un mismo frente</h3>
+<svg viewBox="0 0 460 220" role="img" aria-label="Forma U por familia: recepción y expedición en el mismo frente, con retorno propio de la ruta">
+<defs><marker id="arrow-u" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8" fill="#3387a2"/></marker></defs>
+<rect class="box" x="5" y="35" width="110" height="48" rx="5"/><text x="60" y="64" text-anchor="middle">Recepción</text>
+<rect class="box" x="5" y="133" width="110" height="48" rx="5"/><text x="60" y="163" text-anchor="middle">Expedición</text>
+<path class="path" d="M115 59 H375 Q420 59 420 105 V115 Q420 157 375 157 H120" marker-end="url(#arrow-u)"/>
+<text x="260" y="106" text-anchor="middle">Retorno propio</text><text x="260" y="125" text-anchor="middle">de cada familia</text>
+<text x="230" y="207" text-anchor="middle">Separar entrada, salida y retornables</text>
+</svg><p>Permite estudiar un frente logístico concentrado. Exige separar carga y descarga y mantener accesibles apoyos, retenciones y retirada de equipos.</p></article>
+</div>
+<div class="table-wrap"><table><thead><tr><th>Función</th><th>Propuesta de relación</th><th>Condición pendiente</th></tr></thead><tbody>
+<tr><td>Recepción y expedición</td><td>Servicios comunes con zonas distinguibles</td><td>Parcela, accesos, maniobras y cruces</td></tr>
+<tr><td>Metrología, herramientas y mantenimiento</td><td>Apoyo a ambas familias</td><td>Protección ambiental, atención y acceso a cada equipo</td></tr>
+<tr><td>Lavado final</td><td>Dedicado por familia</td><td>Compatibilidad, proceso y transferencias; no se fusionan las líneas</td></tr>
+<tr><td>Fluidos y residuos</td><td>Borde técnico común, corrientes segregadas</td><td>Compatibilidad, contaminación y separación de auxiliares locales</td></tr>
+</tbody></table></div>
+<p class="policy">Se conserva I como primera alternativa y U como contraste. Faltan distancias, frecuencias, unidades de carga y geometría de accesos para compararlas. La orientación cardinal sigue abierta; los frentes logístico, público y técnico se ajustarán a la parcela, el soleamiento y las condiciones del lugar.</p>
+</section>
+<footer class="chapter"><p>Propuesta conceptual · Sin dimensionado de espacios o recursos ni desarrollo de montaje y ensayo.</p><p><a href="../../docs/distribucion-planta.md">Organización espacial y pendientes</a> · <a href="../../docs/rutas-fabricacion.md">Rutas, decisiones del caso y fuentes</a> · <a href="../../docs/envolvente-nave.md">Envolvente provisional</a></p></footer>
+</main>
+<script>
+const root=document.getElementById('plant-layout');
+const details={
+waste:['Fluidos, residuos y salas técnicas','En el perímetro de servicio, próximos a los puntos generadores. Recogida separada de las piezas limpias y del comedor; salas técnicas accesibles desde el exterior de servicio.'],
+tools:['Herramientas y mantenimiento','Conexión práctica con culatas y cigüeñales, espacio funcional para útiles y repuestos y acceso de servicio para retirar componentes o equipos. Su posición exacta se ajustará a las rutas.'],
+quality:['Metrología y calidad','Accesible desde las dos familias y protegida frente a suciedad, vibración y perturbaciones térmicas. Los controles de proceso y liberación que lo requieran permanecen junto a su operación.'],
+incoming:['Recepción y almacén de entrada','Junto al acceso de mercancías. Identificar y comprobar las entradas antes de liberar las preformas a cada familia. Retornables y cuarentena mantienen posiciones diferenciadas.'],
+head:['Flujo propio de culatas','Mecanizado del cuerpo y alojamientos, desbarbado, lavado individual dedicado y control. No se instalan asientos, guías ni los restantes componentes excluidos. Las desviaciones se retienen antes de liberar.'],
+crank:['Flujo propio de cigüeñales','Mecanizado previo, inducción localizada y controles, rectificado final, equilibrado con corrección autorizada, lavado dedicado por lotes y control de liberación. Formación de lote y retenciones son puntos candidatos de espera.'],
+outgoing:['Producto terminado y expedición','Después de la liberación de calidad. Separar las piezas disponibles, la protección y preparación de pedidos y la carga. Evitar retornos a través de mecanizado.'],
+admin:['Recepción, oficinas y despachos','En el frente público. Las visitas llegan desde el acceso peatonal sin atravesar producción. Oficinas técnicas conectadas con calidad y fabricación mediante acceso controlado.'],
+social:['Vestuarios, aseos, comedor y descanso','Vestuarios en la transición hacia producción; comedor protegido del ambiente industrial. Acceso por recorrido peatonal, separado de descarga y residuos. Aseos para personal y visitas según sus zonas.'],
+access:['Acceso de personas y primeros auxilios','Entrada diferenciada del movimiento de camiones. Conectar recepción de visitas y vestuarios con sus destinos; primeros auxilios localizables desde producción y accesibles desde el exterior.'],
+future:['Conexión futura a montaje y ensayo','Conservar una interfaz en el lado de salida de productos liberados. Esta relación no asigna espacio ni desarrolla la futura instalación.']
+};
+root.querySelectorAll('[data-key]').forEach(button=>button.addEventListener('click',()=>{root.querySelectorAll('[data-key]').forEach(b=>b.setAttribute('aria-pressed','false'));button.setAttribute('aria-pressed','true');const d=details[button.dataset.key];document.getElementById('detail-title').textContent=d[0];document.getElementById('detail-text').textContent=d[1];}));
+root.querySelectorAll('[data-layer]').forEach(button=>button.addEventListener('click',()=>{root.querySelectorAll('[data-layer]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));const layer=button.dataset.layer;root.querySelectorAll('[data-group]').forEach(b=>b.classList.toggle('dim',layer!=='all'&&b.dataset.group!==layer));root.querySelectorAll('.a').forEach(a=>a.classList.toggle('dim',layer!=='all'&&layer!=='material'));}));
+console.log('Layout: '+root.querySelectorAll('[data-key]').length+' áreas; '+Object.keys(details).length+' descripciones.');
+</script>
+</body>
+</html>
