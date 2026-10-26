@@ -1,0 +1,2080 @@
+{
+  "fecha_utc": "2026-10-26T16:20:26.546193+00:00",
+  "fusion_version": "2706.1.14",
+  "estado": "Inspección geométrica de interfaces; no modifica ni guarda documentos.",
+  "documents": [
+    {
+      "name": "Ciguenal v1",
+      "datafile_id": "urn:adsk.wipprod:dm.lineage:wo3mBgbiQXysgOOH9b_2Dw",
+      "version": 1
+    },
+    {
+      "name": "Culata v2",
+      "datafile_id": "urn:adsk.wipprod:dm.lineage:IVgY6Mb0SyGDUrfKedxalA",
+      "version": 2
+    }
+  ],
+  "numerical_comparison_mm": 1e-06,
+  "axis_comparison_mm": 1e-05,
+  "numerical_limit": "Umbral de comparación computacional, no tolerancia de fabricación ni certificado de identidad topológica.",
+  "ciguenal": {
+    "wall_faces": {
+      "F070": {
+        "type": "Torus",
+        "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/32PvUoFMRSErRR8iqmFwMlJdpO0gre7rZZL9iQLNiqi4EtY2IkvKnbm57pXZDEJ7PBlduaEwNAwI8QMfvaklYmzVnZeRPlhycrLmK0EsdZ7UPFWP1XFvigNW8mIz5e399evffy4OcfF/vSsOLjmJi9WYghKnMvKDq7kpuAUi4mOotgwUPOWjJM/q/URWp2FgSFG/RRafnB9DChDXTTGG0z/ZoT5/vku5TQtUfL0mOX2IU8pPkVc7oAd6jNVfedVkUX0w8ebKhrTuO4WPrLVRW0UPuw+gl5Vp/818EYDbzboNZkPyfqHfgP9RPvE3wEAAA==",
+        "neighbors": [
+          "F071",
+          "F072"
+        ],
+        "bbox_mm": [
+          [
+            -135.83041260648642,
+            -2.49999999999998,
+            -2.4999999999999902
+          ],
+          [
+            -110.1,
+            2.4999999999999805,
+            12.069515906997598
+          ]
+        ],
+        "local_probes": [
+          {
+            "point_mm": [
+              -122.46675998976511,
+              1.2246467991473533e-17,
+              2.6542408581859442
+            ],
+            "normal_offset_mm": 0.1,
+            "classification": "fuera_del_material"
+          },
+          {
+            "point_mm": [
+              -122.51232082111218,
+              -1.2246467991473533e-17,
+              2.8489822524681143
+            ],
+            "normal_offset_mm": -0.1,
+            "classification": "material"
+          }
+        ],
+        "major_radius_mm": 12.069515906997601,
+        "minor_radius_mm": 2.4999999999999902,
+        "origin_mm": [
+          -124.669515906998,
+          0.0,
+          12.069515906997601
+        ],
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ]
+      },
+      "F071": {
+        "type": "Cylinder",
+        "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/21PsU7FMAxkAomv8IwUyXGSJlmReNtbYaxSN5VYAKH3JH6CgQ3xo4gNO6WteBCn6vV8vbMRCCy4DtiFNCS0xpXBGj9MbFKYqkncVc+ZvU8JULSqR0WUBFnwynTw+fL2/vq1Lx93l3C1P78QBanvmNhzydlwjNX4EMV3zNEQuxKxsM8Bm1Y8zk5Oy0NocR4cOCTQl7DyQ2xNC8Zhm0e5DOEPF+dxFw5heDw+jHXsp8K1f658/1T7sRwKXO8AdqBrGt3zRqCA+dLWUdA4C7ezhDZuVelOKLNSK/tTtH7rSP8k0C+Tk4Q1nrYEWp2XZ0FS38r2mBPfAQAA",
+        "neighbors": [
+          "F070",
+          "F095"
+        ],
+        "bbox_mm": [
+          [
+            -115.1,
+            -2.4999999999999902,
+            12.069515906997601
+          ],
+          [
+            -110.10000000000002,
+            2.49999999999999,
+            32.0
+          ]
+        ],
+        "local_probes": [
+          {
+            "point_mm": [
+              -112.6,
+              2.3999999999999897,
+              22.034757953498804
+            ],
+            "normal_offset_mm": 0.1,
+            "classification": "fuera_del_material"
+          },
+          {
+            "point_mm": [
+              -112.6,
+              2.59999999999999,
+              22.034757953498804
+            ],
+            "normal_offset_mm": -0.1,
+            "classification": "material"
+          }
+        ],
+        "diameter_mm": 4.9999999999999805,
+        "origin_mm": [
+          -112.6,
+          0.0,
+          22.1129790932901
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      "F072": {
+        "type": "Cylinder",
+        "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/21PsUoEMRC1UvArphYCk8nsJmkFr7tWyyU7yYKNHoeCP2Fhd9yPip2TrK53spmEeby8vDdBILDgehDXhTGgNS6N1vA4iQndVEyQvrBEYQ4BULVVjxVRUGSBK9PD59vH4f1rm44P13CzvbxSBVXfHIQlxWjE+2K48+qbozckLnlMwrHDplWPi3+r5SG0OAYHDglqU1YfeD1VYBy2eWYOVzh3yiGMz69PueRhSlKGfZHHXRlyeklwuwHYQP2mqf+8U6hg3tRuGlwkFu5nCf1xiwrbePRTto1gFzSzKwmLCa0k0Fn8b4I9Kzrp9A2R1+Ag3wEAAA==",
+        "neighbors": [
+          "F070",
+          "F073"
+        ],
+        "bbox_mm": [
+          [
+            -182.40577775458246,
+            -2.49999999999998,
+            2.704411602848593
+          ],
+          [
+            -132.000190390892,
+            2.4999999999999805,
+            61.42470839291121
+          ]
+        ],
+        "local_probes": [
+          {
+            "point_mm": [
+              -157.20298407273702,
+              2.39999999999999,
+              32.064559997879925
+            ],
+            "normal_offset_mm": 0.1,
+            "classification": "fuera_del_material"
+          },
+          {
+            "point_mm": [
+              -157.20298407273702,
+              2.59999999999999,
+              32.064559997879925
+            ],
+            "normal_offset_mm": -0.1,
+            "classification": "material"
+          }
+        ],
+        "diameter_mm": 4.9999999999999805,
+        "origin_mm": [
+          -157.202984072737,
+          0.0,
+          32.0645599978799
+        ],
+        "axis": [
+          0.6427876096865391,
+          0.0,
+          -0.7660444431189782
+        ]
+      },
+      "F073": {
+        "type": "Torus",
+        "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/21PsUoEMRC1UvArphYCk8nsJmkFr7tWyyU7yYKNityBP2FhJ/6o2DnJwt3ucpnAvLy8vJdBILDgehDXhTGgNS6N1vA4iQndVEyQvrBEYQ4BULVVjxVRUGSBK9PD78fX9+ffPv083cLd/vpGFVR9cxCWFKMR74vhzqtvjt6QuOQxCccOm1Y9rjar5SG0OAYHDglqU1YfeAVVYBy2/8wcX+BoySGMr8eXXPIwJSnDe5HntzLkdEhwvwPYQR3T1DkfFCqYN51vKmichcdZQmfupMIWS6uym/OFBFqZbBJO8bRMsKuiRad/aA//md8BAAA=",
+        "neighbors": [
+          "F072",
+          "F074"
+        ],
+        "bbox_mm": [
+          [
+            -186.5,
+            -2.49999999999997,
+            58.21077034447857
+          ],
+          [
+            -178.57555553898703,
+            2.4999999999999702,
+            69.4595535139929
+          ]
+        ],
+        "local_probes": [
+          {
+            "point_mm": [
+              -180.63575199144353,
+              1.2246467991473537e-17,
+              64.62537565280303
+            ],
+            "normal_offset_mm": 0.1,
+            "classification": "fuera_del_material"
+          },
+          {
+            "point_mm": [
+              -180.45105751538884,
+              -1.2246467991473537e-17,
+              64.7021086347267
+            ],
+            "normal_offset_mm": -0.1,
+            "classification": "material"
+          }
+        ],
+        "major_radius_mm": 15.0,
+        "minor_radius_mm": 2.4999999999999902,
+        "origin_mm": [
+          -169.00000000000003,
+          0.0,
+          69.459553513993
+        ],
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ]
+      },
+      "F074": {
+        "type": "Cylinder",
+        "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/21PsUoFMRC0UvArthYCm+zeJWkFX/daLY/cXg5sVETBn7CwE39U7NzNwT3f+bIJmUwmM1mEAB6oB6EujQm9ozJ6x+MsLnVzdUn6ypKFOSVA1ZoeDYWkyAMb08P328fn+8++fN1dwtX+/EIVwXynJCwlZycxVsddVN8pRxeESsQinDtsWvU424yWh9DiGAgIGWxTVh9E5UzgCNt/Fo42HDWLIxZhfHx9mOo0zEXq8Fzl/qkOU3kpcL0D2IE16qzTG4UKlhnaTYOrxMPtIgkHblVZV7b+lt+cTySsJuFEQjiKXxLoX4I/1C8nh9YG4QEAAA==",
+        "neighbors": [
+          "F073",
+          "F103"
+        ],
+        "bbox_mm": [
+          [
+            -186.5,
+            -2.49999999999997,
+            69.4595535139929
+          ],
+          [
+            -181.50000000000003,
+            2.4999999999999702,
+            74.0
+          ]
+        ],
+        "local_probes": [
+          {
+            "point_mm": [
+              -184.00000000000003,
+              2.3999999999999897,
+              71.72977675699644
+            ],
+            "normal_offset_mm": 0.1,
+            "classification": "fuera_del_material"
+          },
+          {
+            "point_mm": [
+              -184.00000000000003,
+              2.59999999999999,
+              71.72977675699644
+            ],
+            "normal_offset_mm": -0.1,
+            "classification": "material"
+          }
+        ],
+        "diameter_mm": 4.9999999999999805,
+        "origin_mm": [
+          -184.00000000000003,
+          0.0,
+          71.7297767569965
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      },
+      "F075": {
+        "type": "NurbsSurface",
+        "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/8VUTUvEMBD1pOCvmLMQyHfSq+De9qrHkqZZ8KIiCv4JD97EPyrenEzS7e4SFtkV7RQ6fXl9M5OZlIMEAcpCVMYPngumwiCYHlaRebNKzEebdOyi1t4DR27m8+xJj54AnRELny9v769fy/Bxcw4Xy9MzZMisO/qoY+g6Fp1LTBuHumPnmIwqOB6i7gwnLmqc7FwUjwOF06AwZCcBnxph/MKBIQZTnBIqmG1groH5TYzDcP98N6axX4WY+scUbx9SP4anAJcLgAWxmUDxK3TRKbecV7JTsetCUYTJaXGbxXGZY/56w7K8JBN1py0xDCE7umpLbh2g6PpqhizrZiVb37OuICvv+0qSf1KSbOjmmeCU/ZxpllMb9vPMD43QLry151NJsp4RW72is1v4wWN0fOj2GLV66enouLpB8xiV3pYx4vQLyLavJNVohmo0YxrZMr5iHcuS/X/mv372jtuRb3amQUC+BQAA",
+        "neighbors": [
+          "F076",
+          "F077",
+          "F078"
+        ],
+        "bbox_mm": [
+          [
+            -245.92741960329303,
+            0.0,
+            -2.23667275131097
+          ],
+          [
+            -238.4829257605028,
+            2.5,
+            9.193012672103812
+          ]
+        ],
+        "local_probes": [
+          {
+            "point_mm": [
+              -242.27603044135773,
+              2.355837610585296,
+              3.550212185557502
+            ],
+            "normal_offset_mm": 0.1,
+            "classification": "fuera_del_material"
+          },
+          {
+            "point_mm": [
+              -242.31207385086972,
+              2.5521468416379216,
+              3.5630011821669036
+            ],
+            "normal_offset_mm": -0.1,
+            "classification": "material"
+          }
+        ]
+      },
+      "F076": {
+        "type": "NurbsSurface",
+        "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/8VTvUoEMRC2UvApphYCyeR3W8HrrtXyyGZzYHOKKPgSFnbii4qdk8m63moQuRPdWdiZybff/EYCggLtIGkb+iCV0LFXwvTrJIJdZxGSyyZ1yZgQQBK24GXRMJCmwBSPg5f7x6eH12V8vjiGk+XhESGw8A4hmRS7TiTvszDWE+/QeYFJRy9jMp2VjCWOg08Px5PA4QxoCtkh0NeQm/7w4BghtOSEqs82fL7hC9s+Cf3V3WbIw2odU17d5HR5nVdDvI1wugBYMFooCnhGKin1RT5hdYIgnFeIZh/ODie4pGNJuSJ3FMe+ulHTLEi2pWLfUTNePaObAlTewDV7no9i3sLkiMvwvBz3VY12o6QpWfyTkrDBW3ai0OnpZ8101a75/zzzXSO0C2/13I7drFILx/G2qC+F77xG+4dur1FrlmEUy/KxRtWua1Sk2t8NQzeGoRvDCBzDbQ3D8H2v3v/P/Nfv3n4deQO+1J/wvgUAAA==",
+        "neighbors": [
+          "F075",
+          "F077",
+          "F078"
+        ],
+        "bbox_mm": [
+          [
+            -245.92741960329303,
+            -2.5,
+            -2.23667275131097
+          ],
+          [
+            -238.4829257605028,
+            5.551115123125783e-16,
+            9.193012672103801
+          ]
+        ],
+        "local_probes": [
+          {
+            "point_mm": [
+              -242.27603044135776,
+              -2.355837610585277,
+              3.550212185557506
+            ],
+            "normal_offset_mm": 0.1,
+            "classification": "fuera_del_material"
+          },
+          {
+            "point_mm": [
+              -242.3120738508698,
+              -2.5521468416379007,
+              3.563001182166912
+            ],
+            "normal_offset_mm": -0.1,
+            "classification": "material"
+          }
+        ]
+      },
+      "F077": {
+        "type": "Cylinder",
+        "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/61SPU/EMAxlAolf4RkpUmInTboicdutMFZpmkosB0Ig8ScY2BB/FLHhpN9Hh0p3dYcX5+U9x44EBAVUQCDjaieVIF8roes2CGfaKFwoog5l0No5kMxNfJkQOkYKdMoU8PP++fXxu/ffD9dws7+8YgYm3cYFHXxZimBtFNpY1m1KKzCQt9IHXRqZuaxxcfRlPwnZTgNBaXlBDBXwAcuRCIJkridtqRzLbGKalVwxz0mon94OTWyq1odYvcTw+Byrxr96uN0B7CBdXigWumPIoPtx2kkg5xTcdxScciMr3VRyoTiLpNpFV/qKAy5EcOkw2uPkYPpWDLoFe07RH6flcTrSoayDeebYT77oUaeDvDY8j4G1vXJaqXysYbDWs+issX9+6p/1iR1ZqZw29ZzmDjR2hnoHzEhOj+LsF99e+dnHfVpH/gBc8R8TewQAAA==",
+        "neighbors": [
+          "F075",
+          "F076",
+          "F111"
+        ],
+        "bbox_mm": [
+          [
+            -243.5,
+            -2.4999999999999996,
+            9.19301267210379
+          ],
+          [
+            -238.5,
+            2.4999999999999996,
+            32.0
+          ]
+        ],
+        "local_probes": [
+          {
+            "point_mm": [
+              -241.0,
+              2.4,
+              20.596506336051892
+            ],
+            "normal_offset_mm": 0.1,
+            "classification": "fuera_del_material"
+          },
+          {
+            "point_mm": [
+              -241.0,
+              2.6,
+              20.596506336051892
+            ],
+            "normal_offset_mm": -0.1,
+            "classification": "material"
+          }
+        ],
+        "diameter_mm": 5.0,
+        "origin_mm": [
+          -241.0,
+          0.0,
+          20.596506336051903
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      "F078": {
+        "type": "Cylinder",
+        "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/7VUsU7DMBBlAomvuBnJkn22E2dFoltXGCvHSSUWQAgkfoKBDfGjiI3LXZI2xUURLX2Ncr48v3t3saIBwYAtIFkf6qCNsrE2ytXrpIJftyqkonWpSs6FAJq4HV93EQaKDLguU8Dny9v769cyftycw8Xy9IwY2Ok2IbkUq0qlsmyV8yXpNlWpMNlY6phc5TVzSeNk58f1NHA5B5Yo1gHdPaVpRwniSFnNhiRXZHI+k6t+5IL0NeQ01PfPd03brNYxtavHNt0+tKsmPkW4XAAsmK8M3a7ookD+yE84HCkI10Kxm1wX4BAwXdNjTYuSYXoUBE+XYyBFhl3KutfFqW4vhyxXMCzDsJClS7Lznf+1Qr5xM5nA0LjAMzaNy1oa7yDrjHOcNfPDS+cngtsTEaKImvHl7Z35Hud/rfBfhy3jfFS3Ged20pY4H87JcFpCX0F8TJy7ifaWjmUdZMhu03c+vCjkXR2ENd/5TukpayjtieC5OHIL28PH0ZrgwIn85txlZu6yFcTgpoJYn3xCjt74fOdHf92HTeQb1IOinRQHAAA=",
+        "neighbors": [
+          "F075",
+          "F076",
+          "F079",
+          "F080"
+        ],
+        "bbox_mm": [
+          [
+            -278.22555293265,
+            -2.5000000000000107,
+            -40.7280891806589
+          ],
+          [
+            -242.09719738769803,
+            2.5000000000000004,
+            0.9772652971217255
+          ]
+        ],
+        "local_probes": [
+          {
+            "point_mm": [
+              -260.16137516017415,
+              2.4000000000000004,
+              -19.875411941768828
+            ],
+            "normal_offset_mm": 0.1,
+            "classification": "fuera_del_material"
+          },
+          {
+            "point_mm": [
+              -260.16137516017415,
+              2.6000000000000005,
+              -19.875411941768828
+            ],
+            "normal_offset_mm": -0.1,
+            "classification": "material"
+          }
+        ],
+        "diameter_mm": 5.000000000000001,
+        "origin_mm": [
+          -260.161375160174,
+          0.0,
+          -19.8754119417686
+        ],
+        "axis": [
+          0.6427876096865391,
+          0.0,
+          0.7660444431189782
+        ]
+      },
+      "F079": {
+        "type": "NurbsSurface",
+        "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/8VTy0rFMBB1peBXzFoI5NkkW8Hu7laXJU1TcKMiCv6EC3fij4o7J5PWPigi9yreuaGT6ek5M5kJBwkCVAVRGdc6LpgKrWC67SNzpk/MxSrp6KPWzgFHbMbz7EmHngCdIxW8P728Pn/swtvVKZztjk8QITNv56KOwXsWrU1MG4u8nbdMRhUsD1F7wwmLHEerH+lxIDkNCiW9BHxqDOMXFjwhmOKUUI65ktsiZsFt4MQ8xqG9fbzpUtf0IabmPsXru9R04SHAeQ1QEwMTUMEFuuiUv5ze1ERJscsCUVMsO3J0CM7xNUc6g8UYOtO8HO6yVWSS1mQLXrUQXfGagbewCWIztAypVdQ5Mew3Slom++clrc5RFjpJdGpm4qtvluznme+rsF34mqcUXkoqX4uh4PGkJbUsW0HtPUaHS2+P0VJ9HCM93LaR1wyjpenajwpl/11JaqMZS+nSDENZqkEnK86n5/8z//W7d9iJfAKytZJPvgUAAA==",
+        "neighbors": [
+          "F078",
+          "F080",
+          "F081"
+        ],
+        "bbox_mm": [
+          [
+            -300.5,
+            1.42108547152019e-14,
+            -46.52060225720881
+          ],
+          [
+            -274.395330717055,
+            2.4999999999999902,
+            -32.7732334136963
+          ]
+        ],
+        "local_probes": [
+          {
+            "point_mm": [
+              -287.39323699249735,
+              1.6119783350045556,
+              -42.15623138165234
+            ],
+            "normal_offset_mm": 0.1,
+            "classification": "fuera_del_material"
+          },
+          {
+            "point_mm": [
+              -287.37307186798466,
+              1.7460874218295255,
+              -42.009234372892436
+            ],
+            "normal_offset_mm": -0.1,
+            "classification": "material"
+          }
+        ]
+      },
+      "F080": {
+        "type": "NurbsSurface",
+        "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/8WTvU7DMBDHmUDiKW5GsmSf7cRekejWFcbKcVKJBRACiZdgYEO8KGLjfJemhHqhRZCL1Mv579992NWAYMA2kK0PXdBG2dQZ5bp1VsGvBxVyM7gcs3MhgCZt0eviYSDPgCuRBt6fXl6fP5bp7eoUzpbHJ6TAwu1DdjnFqHLbDsr5lrh9bBVmm1qdsotes5YYR98ezqeB0zmwlDIi0K+jMO0IUgcoq8WhWAuxEgs7scDkKaahu3286Yd+tU55WN0P+fpuWPXpIcH5AmDBBGWggQtyyZEXeYXdSYJwKRK7jc1UWBxNy5pwyCa1FLyYYStVWjZRzbh2h6u3XM/jcl+4ns2x4ZRBvist4d+2hHPuiEPGSY2yyfBi0f+08n0z1BvH2QQ2jZf5+nF34QhB2sdpMGJ7X6PDU9evka5w/cgVmpylny7T9hrJd6WlCWorhzFPLYex6WFzGM3oSSf/X/mv//cOm8gnuT7vIr4FAAA=",
+        "neighbors": [
+          "F078",
+          "F079",
+          "F081"
+        ],
+        "bbox_mm": [
+          [
+            -300.5,
+            -2.49999999999998,
+            -46.52060225720881
+          ],
+          [
+            -274.395330717055,
+            -1.4155343563970746e-14,
+            -32.7732334136963
+          ]
+        ],
+        "local_probes": [
+          {
+            "point_mm": [
+              -287.3932369924973,
+              -1.611978335004591,
+              -42.156231381652375
+            ],
+            "normal_offset_mm": 0.1,
+            "classification": "fuera_del_material"
+          },
+          {
+            "point_mm": [
+              -287.3730718679846,
+              -1.7460874218295632,
+              -42.00923437289247
+            ],
+            "normal_offset_mm": -0.1,
+            "classification": "material"
+          }
+        ]
+      },
+      "F081": {
+        "type": "Cylinder",
+        "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/7VUwUrEMBD1pOBXzFkIJJOkSa6Ce9urHpc0zYKXVUTBn/DgTfxR8eZk0m63axeWFZseXl4mb94bSiUgKNANJG1966USOrZKmHadhLfrLHxqskkhGeM9SKot9bIg9IQUmMI08PX6/vH2vYyfd5dwtTy/oAosup1PJsUQRHIuC2Md6XbBCUw6OhmTCVZyLWmc7T3cTwK3M6AhONpoggrogudDBUJL9lM5+YtzEPY4zTHsLiuhfXjZdLlbrWPKq6ec7h/zqovPEa4XAAtWFoou3RAkUF/kE4bbEoTbWqJHrgAcAJdLOpYkZ/pAkofZEGOZNTzYhlnV73tdnOr2cshyyNE0ryJXUcPreOendpgPriYTGIKXkENQxbftNv4YvO5nnONRM/976/mJ4O5ENM+jlhe5Knxw5gecn9rhvz62GedbdV2AmjrXk1jVefE9LsXuVf8PwR/wic3DewQAAA==",
+        "neighbors": [
+          "F079",
+          "F080",
+          "F125"
+        ],
+        "bbox_mm": [
+          [
+            -300.5,
+            -2.50000000000002,
+            -32.7732334136964
+          ],
+          [
+            -295.5,
+            2.5,
+            -14.000000000000002
+          ]
+        ],
+        "local_probes": [
+          {
+            "point_mm": [
+              -298.0,
+              2.4,
+              -23.38661670684816
+            ],
+            "normal_offset_mm": 0.1,
+            "classification": "fuera_del_material"
+          },
+          {
+            "point_mm": [
+              -298.0,
+              2.6,
+              -23.38661670684816
+            ],
+            "normal_offset_mm": -0.1,
+            "classification": "material"
+          }
+        ],
+        "diameter_mm": 5.0,
+        "origin_mm": [
+          -298.0,
+          0.0,
+          -22.1450581550598
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      },
+      "F082": {
+        "type": "NurbsSurface",
+        "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/8VTTUvEMBD1pOCvmLMQyMekTa+Ce9urHpc0zYKXVUTBP+HBm/hHxZszk67blSjLrmjT0snL9L35qgYLBlwDyfnQB22Ui71R2C+TCn6ZVUhNxtQlxBBAky/7a7ZsIMsAMtLA2+Pzy9P7PL5encLZ/PiEPCzzDiFhil2nUttmhb4l3qFrlU0utjom7LwWX+I4+nKJngaRQ3Ak2SHQGwmmLwI97KGcloAK5ioYVrAwxTT0Nw+rIQ+LZUx5cZfT9W1eDPE+wvkMYCbeykADF2SSUW67OWFjxC6LixPMrg+3vbTEyZGhpFNWI9W1487S3tOpH/dbvG6L7lOg8PoiayfETLWmY2Ij6aNU86ec7J/kZCu8WtrLKC8ni+kKfdnvHvm+CvXEa0UPk1o3Y+IbXjupPq+95+hw6foc1XrppY8oHO6bMTI7jZGrNMNVmuFF142RsmLJoWT2/5H//s93WEk+AHuVqejABQAA",
+        "neighbors": [
+          "F083",
+          "F084",
+          "F088"
+        ],
+        "bbox_mm": [
+          [
+            -414.5,
+            -2.5,
+            -46.52060225720881
+          ],
+          [
+            -388.395330717056,
+            5.551115123125783e-16,
+            -32.7732334136963
+          ]
+        ],
+        "local_probes": [
+          {
+            "point_mm": [
+              -401.39323699249724,
+              -1.6119783350045882,
+              -42.15623138165231
+            ],
+            "normal_offset_mm": 0.1,
+            "classification": "fuera_del_material"
+          },
+          {
+            "point_mm": [
+              -401.3730718679846,
+              -1.74608742182956,
+              -42.00923437289241
+            ],
+            "normal_offset_mm": -0.1,
+            "classification": "material"
+          }
+        ]
+      },
+      "F083": {
+        "type": "NurbsSurface",
+        "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/81TvU7EMAxmAomn8IwUKT9Om65I3HYrjFWaphILIAQSL8HAhnhRxIbj5MoVMpzuEKKuFMf5/NmxHQkaFJgGgrFucFIJ4wclcJiCcHaKwoUmYugConMgCZvwMmnakaYAk6WB96eX1+ePtX+7OoWz9fEJIXTiHV3A4LtOhLaNAm1LvGPXCh2Mb6UP2FnJWOI4+vZxPAkcDsFQyA6BViQzeThSE0IYyQllm67YsGJz2zYJw+3jzRjHfvIh9vcxXN/FfvQPHs5XACtGCwUNXJBKSv41n7A6QzRcZohhm14cznDJuecKJtokadUshkXT3lLutlgXvGZBNwfIvJZLhMxhCr/dYmtKXORiVq40J6v/5Eq6wiu5k644OpZEhyzZfffM941Qv3it5q74qbkAurwWxevm4nm/9xgdHro+RrVe2k0Rv4h/zpHcaY5MpRum0g3LvLZIipi7k8fpH6T+66/vsJJ8AmJtkBbABQAA",
+        "neighbors": [
+          "F082",
+          "F084",
+          "F088"
+        ],
+        "bbox_mm": [
+          [
+            -414.5,
+            1.2989609388114302e-14,
+            -46.52060225720881
+          ],
+          [
+            -388.395330717056,
+            2.5,
+            -32.7732334136963
+          ]
+        ],
+        "local_probes": [
+          {
+            "point_mm": [
+              -401.3932369924973,
+              1.6119783350045584,
+              -42.156231381652276
+            ],
+            "normal_offset_mm": 0.1,
+            "classification": "fuera_del_material"
+          },
+          {
+            "point_mm": [
+              -401.37307186798466,
+              1.7460874218295275,
+              -42.00923437289237
+            ],
+            "normal_offset_mm": -0.1,
+            "classification": "material"
+          }
+        ]
+      },
+      "F084": {
+        "type": "Cylinder",
+        "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/7VUPU/DMBBlAolfcTOSJX+cE2dFoltXGCPHSSUWQAgk/gQDG+KPIjbO53w0lVWFlvZqxX4533v3nESCBgWmgGCsa5xUwvhGCWw2QTi76YQLRYehCojOgaTcmC/jTDuaKcCIFPD99vH5/rP2X3eXcLU+v6AMHeu2LmDwVSVCWXYCbUl126oUOhhfSh+wspJzqcbZzo/5JDAdgqEUg0BXSzDtcATGDGEkC0qYzWBFBjMZTG9jEprH14e2a+uND1393IX7p65u/YuH6xXACqIfQtHlhgZN0l9Pd+Kkx25TimFMz26O6ZI1FRSWBnIommmOtI4qS46E9nV1tpzmctE55LIFKDYIecRYrvxQhnzjc5KhccX2W45YJ0Va69GYtN6nXO/z/HjqmSM664jhmBxJ29PBLVd+KMOpHraMcjMruqN8bMtMyl2vPBmsRu7Z42zm23GnjuE6g+YUBX+YdL/S3BfyYcZYrtxklI8aBuqBMpk/mJYam6gzb+jfHckox0We4zbDtsCJIa1P1fhy5f9+3Mc58gt85CvaFAcAAA==",
+        "neighbors": [
+          "F082",
+          "F083",
+          "F085",
+          "F086"
+        ],
+        "bbox_mm": [
+          [
+            -392.22555293265003,
+            -2.4999999999999902,
+            -40.7280891806589
+          ],
+          [
+            -356.097197387698,
+            2.49999999999998,
+            0.9772652971217344
+          ]
+        ],
+        "local_probes": [
+          {
+            "point_mm": [
+              -374.1613751601743,
+              2.4000000000000004,
+              -19.875411941768913
+            ],
+            "normal_offset_mm": 0.1,
+            "classification": "fuera_del_material"
+          },
+          {
+            "point_mm": [
+              -374.1613751601743,
+              2.6000000000000005,
+              -19.875411941768913
+            ],
+            "normal_offset_mm": -0.1,
+            "classification": "material"
+          }
+        ],
+        "diameter_mm": 5.000000000000001,
+        "origin_mm": [
+          -374.161375160174,
+          0.0,
+          -19.8754119417686
+        ],
+        "axis": [
+          0.6427876096865391,
+          0.0,
+          0.7660444431189782
+        ]
+      },
+      "F085": {
+        "type": "NurbsSurface",
+        "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/8VTTUsEMQz1pOCvyFko9CPT6VwF97ZXPS6dThe8rCIK/gkP3sQ/Kt5M0v2cLYK7opMpm76kL33ZjAYLBpyH5JrQB22Ui71R2M+TCs08q5B8xtQlxBBAUy7na/ZsIM8AMuLh4/n17eVzGt9vzuFienpGGZZ5h5Awxa5TqW2zwqYl3qFrlU0utjom7BotucRxMnqkngYph+CoZGeBfpFgOhGgkQzltFyoYL6CtRUMtzEN/d3TYsjDbB5Tnj3kdHufZ0N8jHA5AZgAa1eGyK/IJae8dhNhZ4ldlxQnmF0Fd7M0hTXd33GXpKe8vHTUiGpGPGUgrRLf4TV7vG7D6+Wkp7MozfJ0mq3sS0fYCvqdJPsnkmyFl2dCrxOdGNO59c794OaHVqgLNyOeIhxlNLd7vvpa9oUfPEbHl66Pkavw+iVDI2YoWKzs7XrMyr4iaZd09GeMB9dKxaLEixmphbLY/v/mv/7tHdeRL6ZK08a+BQAA",
+        "neighbors": [
+          "F084",
+          "F086",
+          "F087"
+        ],
+        "bbox_mm": [
+          [
+            -359.92741960329306,
+            -2.5,
+            -2.23667275131096
+          ],
+          [
+            -352.48292576050284,
+            5.551115123125783e-16,
+            9.193012672103752
+          ]
+        ],
+        "local_probes": [
+          {
+            "point_mm": [
+              -356.27603044135765,
+              -2.355837610585293,
+              3.550212185557479
+            ],
+            "normal_offset_mm": 0.1,
+            "classification": "fuera_del_material"
+          },
+          {
+            "point_mm": [
+              -356.31207385086964,
+              -2.552146841637919,
+              3.5630011821668806
+            ],
+            "normal_offset_mm": -0.1,
+            "classification": "material"
+          }
+        ]
+      },
+      "F086": {
+        "type": "NurbsSurface",
+        "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/8VTPUsEMRC1UvBXTC0E8r3ZVvC6a7Vcstkc2JwiCv4JCzvxj4qdM5Ml7B0R5E705mAnL2/fzMtOJGhQYDwk48IYpBImjkrYcZNEcJssQvLZpj5ZGwJI5BJfUqYDZgosIR4+nl/fXj7X8f3mHC7Wp2fI0KQ7hWRT7HuRui4L6zrUnfpO6GRiJ2OyvZPMRY2TvR/Xk8DlLBgs2WvAp0UY3wjgmSGM5IYK5hpY18DsEpMw3j1tpzwNm5jy8JDT7X0epvgY4XIFsALyLhQWvMIUk/LXvMNppWi4LhTDmN7ZrHSJ2xJ7tWynBMnresL09MxwM7qjW+VMQ9fPCo5D4WaJsiZdUvbzumGpqus/saQbujQTkrtfOvGzsOH4eeeHVmgbV3s6xbihia92Pd8O9Y3xg8fo+NLtMaq6ZjlGZUyW35KirMvFoihow5JpW9KNCS4fw8/H7jkUX3HqoNT5/85//e4ddyJfonSQdr4FAAA=",
+        "neighbors": [
+          "F084",
+          "F085",
+          "F087"
+        ],
+        "bbox_mm": [
+          [
+            -359.92741960329306,
+            -4.44089209850063e-16,
+            -2.23667275131096
+          ],
+          [
+            -352.48292576050284,
+            2.5,
+            9.193012672103752
+          ]
+        ],
+        "local_probes": [
+          {
+            "point_mm": [
+              -356.2760304413578,
+              2.3558376105852736,
+              3.550212185557511
+            ],
+            "normal_offset_mm": 0.1,
+            "classification": "fuera_del_material"
+          },
+          {
+            "point_mm": [
+              -356.3120738508698,
+              2.5521468416378963,
+              3.5630011821669183
+            ],
+            "normal_offset_mm": -0.1,
+            "classification": "material"
+          }
+        ]
+      },
+      "F087": {
+        "type": "Cylinder",
+        "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/61STUvEMBD1pOCvmLMQSDJpk14F97ZXPZY0zYKXVUTBP+HBm/hHxZszyfbTCoXaaWE6efPeyyQSNCjAEgIWrnFSCfSNEqY5BOGKQxQulNGEKhjjHEjCMl5yph1lCgxXSvh6ff94+977z7tLuNqfXxBCM2/rggm+qkSwNgpTWOJtKyt0QG+lD6YqZMISx9nsSXoSkpwBhMrSD1KqgBoc2AQQKJMfXlKMmlUZWS7UinFNQvPwcmxjWx98iPVTDPePsW79s4frHcAOePNCUdMNpZTkVw8rnKSagtsM0UOtR/FOJZnUo2DWHCpZWlDQExI9Vejl9aDQcXW8JU3NpCFynNpx2o4zHkw87BWTS5141CnyXSgJYejL6+ud44Lz3kMnbdJh52Bp3V+/39IbJ7LgHFfNHMcK2UpmZAXs//6a+faNr3f+78e9bSI/2VO5sHsEAAA=",
+        "neighbors": [
+          "F085",
+          "F086",
+          "F139"
+        ],
+        "bbox_mm": [
+          [
+            -357.5,
+            -2.5000000000000027,
+            9.19301267210374
+          ],
+          [
+            -352.5,
+            2.4999999999999964,
+            32.0
+          ]
+        ],
+        "local_probes": [
+          {
+            "point_mm": [
+              -355.0,
+              2.4,
+              20.596506336051874
+            ],
+            "normal_offset_mm": 0.1,
+            "classification": "fuera_del_material"
+          },
+          {
+            "point_mm": [
+              -355.0,
+              2.6,
+              20.596506336051874
+            ],
+            "normal_offset_mm": -0.1,
+            "classification": "material"
+          }
+        ],
+        "diameter_mm": 5.0,
+        "origin_mm": [
+          -355.0,
+          0.0,
+          20.596506336051903
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      "F088": {
+        "type": "Cylinder",
+        "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/7VSwUrEMBD1pOBXzFkIJDOTJr0K9rZXPS5pmgUvKqLgT3jwJv6oeDOZdOt2qbCs2Gnp8DJ58+YlGhAMUAORrO+9NopCbxT3m6i83STlY5M4tpHZe9C5ttTrkqHPmQEuSAOfL2/vr1+r8HFzDher07NcgYV38JFjaFsVnUuKrcu8Q+sURgpOh8it1VKbOU72HumnQdoxELQOIf84o3mDhypIkRY9FcMFjPYwEtluF9XQ3z/fDWlYb0JM68cUbx/SeghPAS47gE56KQMWrnKak/qirEg6lSBc1xL6wTpRNiZSrkWVrSiKkyWaHFY+lsVGHDAyPm+JcU488qHwkTCjRKEjiUbicOnHdlie3Mws2E7O41go57E0uJkGX1COB5n+99bLjuCuI2WTHeMAz39RfmyHf7ttC9IneiqJmUun2VxV+vaiVMFG5E/efgPiCRhmfQQAAA==",
+        "neighbors": [
+          "F082",
+          "F083",
+          "F147"
+        ],
+        "bbox_mm": [
+          [
+            -414.5,
+            -2.5,
+            -32.7732334136963
+          ],
+          [
+            -409.5,
+            2.50000000000004,
+            -14.000000000000002
+          ]
+        ],
+        "local_probes": [
+          {
+            "point_mm": [
+              -412.0,
+              2.4,
+              -23.38661670684816
+            ],
+            "normal_offset_mm": 0.1,
+            "classification": "fuera_del_material"
+          },
+          {
+            "point_mm": [
+              -412.0,
+              2.6,
+              -23.38661670684816
+            ],
+            "normal_offset_mm": -0.1,
+            "classification": "material"
+          }
+        ],
+        "diameter_mm": 5.0,
+        "origin_mm": [
+          -412.0,
+          0.0,
+          -22.1450581550598
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      },
+      "F089": {
+        "type": "Torus",
+        "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/32PMUsEMRCFrRT8FVMLgckku0laweuu1XLJTrJgoyJ34J+wsBP/qNg5k+ieHIebXfL49uW9DAKBBTcCuyHOEa1xebbGzwubOCzVRB6r58TexwgoXvWjKoqiLHglI3y+vL2/fm3zx90lXG3PL8RBmlsie84pGQ6hGj8EyS0pGGKXA2b2acDmlYyzo6f1IbQ6Dw4cEugmVA5ESM1gHLb7KEvtwDHDvwxhftw/lFqmJXOdnivfP9Wp5F2G6w3ABnRMo3PeiBTRXzr8UdGYhdtuoQNbXTqTfn31a9lVdfpfA51ooJMNdk2mn2T7S78B5+D7aN8BAAA=",
+        "neighbors": [
+          "F090",
+          "F091"
+        ],
+        "bbox_mm": [
+          [
+            -492.10764442522554,
+            -2.50000000000006,
+            -2.5000000000000977
+          ],
+          [
+            -466.50000000000006,
+            2.50000000000006,
+            12.000000000000002
+          ]
+        ],
+        "local_probes": [
+          {
+            "point_mm": [
+              -478.8130800953406,
+              1.2246467991473537e-17,
+              2.652413074455728
+            ],
+            "normal_offset_mm": 0.1,
+            "classification": "fuera_del_material"
+          },
+          {
+            "point_mm": [
+              -478.8586409266876,
+              -1.2246467991473537e-17,
+              2.8471544687378985
+            ],
+            "normal_offset_mm": -0.1,
+            "classification": "material"
+          }
+        ],
+        "major_radius_mm": 12.0000000000001,
+        "minor_radius_mm": 2.5,
+        "origin_mm": [
+          -481.0,
+          0.0,
+          12.000000000000002
+        ],
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ]
+      },
+      "F090": {
+        "type": "Cylinder",
+        "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/21RwUoEMQz1pOBX5CwU0rSdtlfBve1Vj0Mn7YAXFdkFf8KDN/FHxZtpO86wi02hj5fXvIQgEGgwA7BxYQqolUmTVnaaWQU3FxV4KJYjWxsCoGirHiuiIEiDrcwA328fn+8/+/T1cA03+8srUVCtmwNbTjEq9r4o67zUzdErYpM8JrbRYdNKjYuz0/wQmp0FAwYt1EdY+RB7G6AMdtASTuKUJQhNu3II0/PxKZc8zonL+Fr48aWMOR0S3O4AdlAHVXXSO4EC+qUtU0HjNNx3CW3cqqpToTRFLczSOS2hW0v/ONBJkTOH1Z42B2p76JuhxUH/sb/uiZI94QEAAA==",
+        "neighbors": [
+          "F089",
+          "F155"
+        ],
+        "bbox_mm": [
+          [
+            -471.50000000000006,
+            -2.5,
+            12.000000000000002
+          ],
+          [
+            -466.50000000000006,
+            2.5,
+            32.0
+          ]
+        ],
+        "local_probes": [
+          {
+            "point_mm": [
+              -469.00000000000006,
+              2.4,
+              22.0
+            ],
+            "normal_offset_mm": 0.1,
+            "classification": "fuera_del_material"
+          },
+          {
+            "point_mm": [
+              -469.00000000000006,
+              2.6,
+              22.0
+            ],
+            "normal_offset_mm": -0.1,
+            "classification": "material"
+          }
+        ],
+        "diameter_mm": 5.0,
+        "origin_mm": [
+          -469.00000000000006,
+          0.0,
+          22.041027069091804
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      "F091": {
+        "type": "Cylinder",
+        "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/21PsUoEMRC1UvArXi0EJpPsbtIKXnetlkt2kgWbU0TBn7CwE39U7Jxkdb07LpMwjzcv82YIDAvXQ1wXpkDWuDRZ46dZTOjmYoL0xUsU70MAqbbqqSIOiix8ZXp8vb5/vH1v0+fdJa625xeq4No3B/GSYjQyDMX4btC+OQ6GxaWBkvjYUdNqj7Oj0/wIzc7DwRGjJmX1Q2xFC+OozVO5oOwxF/XtcYTp4WWXSx7nJGV8KnL/WMacnhOuN8AGdU1T97xRqGC53CoNrhKL20XC/9yqombLv7GMale0sCcc1iZ8woEP7P8c7EHwXuYf+vTuMt8BAAA=",
+        "neighbors": [
+          "F089",
+          "F092"
+        ],
+        "bbox_mm": [
+          [
+            -524.4057777545825,
+            -2.50000000000006,
+            2.679579659544933
+          ],
+          [
+            -488.27742220963,
+            2.50000000000006,
+            44.3849341373258
+          ]
+        ],
+        "local_probes": [
+          {
+            "point_mm": [
+              -506.34159998210623,
+              2.4000000000000106,
+              23.532256898435687
+            ],
+            "normal_offset_mm": 0.1,
+            "classification": "fuera_del_material"
+          },
+          {
+            "point_mm": [
+              -506.34159998210623,
+              2.6000000000000107,
+              23.532256898435687
+            ],
+            "normal_offset_mm": -0.1,
+            "classification": "material"
+          }
+        ],
+        "diameter_mm": 5.000000000000021,
+        "origin_mm": [
+          -506.34159998210606,
+          0.0,
+          23.5322568984355
+        ],
+        "axis": [
+          0.6427876096865391,
+          0.0,
+          -0.7660444431189782
+        ]
+      },
+      "F092": {
+        "type": "Torus",
+        "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/21PwUoEMQz1pOBX5CwU0jQzba+Ce9urHodO2gEvKrIL/oQHb+KPijfTDuzODNu05PX1NS9BILDgehDXhTGgNS6N1vA4iQndVEyQvrBEYQ4BULVVjxVRUGSBK9PD78fX9+ffPv083cLd/vpGFVTr5iAsKUYj3hfDnde6OXpD4pLHJBw7bFqtcbVZzQ+h2TE4cEhQk7L6IeqpAuOw9TNz7gJnlxzC+Hp8ySUPU5IyvBd5fitDTocE9zuAHdQxTZ3zQaGCedP5pYLGWXicJXTmTips7dEq7OZ+wYFWRTYOJ3taOthV0CLTP00SDMzfAQAA",
+        "neighbors": [
+          "F091",
+          "F093"
+        ],
+        "bbox_mm": [
+          [
+            -528.5,
+            -2.4999999999999996,
+            41.170996088893176
+          ],
+          [
+            -520.5755555389871,
+            2.5,
+            52.41977925840771
+          ]
+        ],
+        "local_probes": [
+          {
+            "point_mm": [
+              -522.6357519914438,
+              1.2246467991473537e-17,
+              47.585601397217594
+            ],
+            "normal_offset_mm": 0.1,
+            "classification": "fuera_del_material"
+          },
+          {
+            "point_mm": [
+              -522.4510575153892,
+              -1.2246467991473537e-17,
+              47.66233437914125
+            ],
+            "normal_offset_mm": -0.1,
+            "classification": "material"
+          }
+        ],
+        "major_radius_mm": 15.000000000000302,
+        "minor_radius_mm": 2.5,
+        "origin_mm": [
+          -511.0,
+          0.0,
+          52.41977925840761
+        ],
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ]
+      },
+      "F093": {
+        "type": "Cylinder",
+        "token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/22PsUoEMRCGrRR8iqmFwGQyu0naA6+7VsslO8mCzSnigS9hYSe+qNg5ycIeu14mkD9/vsyfIBBYcD2I68IY0BqXRmt4nMSEbiomSF9YojCHAKhs5bEqCqoscHV6+Hn//Pr4PaTvx1u4O1zfKEG1bw7CkmI04n0x3Hntm6M3JC55TMKxw8Zqj6vNaHkILY7BgUOGuqirF6KKChiH7T2zRxuvwv2aRBifT8dc8jAlKcNrkaeXMuT0lmC3B9hD/aipP71XqWKe1E6aXBALDzNCZ2+hsD2GVmU3+wsJSxO6kECr+DnB/Uuw5/oDpzRV0eEBAAA=",
+        "neighbors": [
+          "F092",
+          "F163"
+        ],
+        "bbox_mm": [
+          [
+            -528.5,
+            -2.4999999999999996,
+            52.41977925840771
+          ],
+          [
+            -523.5,
+            2.5,
+            74.0
+          ]
+        ],
+        "local_probes": [
+          {
+            "point_mm": [
+              -526.0,
+              2.4,
+              63.20988962920385
+            ],
+            "normal_offset_mm": 0.1,
+            "classification": "fuera_del_material"
+          },
+          {
+            "point_mm": [
+              -526.0,
+              2.6,
+              63.20988962920385
+            ],
+            "normal_offset_mm": -0.1,
+            "classification": "material"
+          }
+        ],
+        "diameter_mm": 5.0,
+        "origin_mm": [
+          -526.0,
+          0.0,
+          64.6437122610398
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      }
+    },
+    "connected_wall_groups": [
+      {
+        "id": "CIG-5-1",
+        "wall_faces": [
+          "F070",
+          "F071",
+          "F072",
+          "F073",
+          "F074"
+        ],
+        "mouth_journal_faces": [
+          "F095",
+          "F103"
+        ],
+        "cylindrical_faces": [
+          "F071",
+          "F072",
+          "F074"
+        ],
+        "transition_faces": [
+          "F070",
+          "F073"
+        ]
+      },
+      {
+        "id": "CIG-5-2",
+        "wall_faces": [
+          "F075",
+          "F076",
+          "F077",
+          "F078",
+          "F079",
+          "F080",
+          "F081"
+        ],
+        "mouth_journal_faces": [
+          "F111",
+          "F125"
+        ],
+        "cylindrical_faces": [
+          "F077",
+          "F078",
+          "F081"
+        ],
+        "transition_faces": [
+          "F075",
+          "F076",
+          "F079",
+          "F080"
+        ]
+      },
+      {
+        "id": "CIG-5-3",
+        "wall_faces": [
+          "F082",
+          "F083",
+          "F084",
+          "F085",
+          "F086",
+          "F087",
+          "F088"
+        ],
+        "mouth_journal_faces": [
+          "F139",
+          "F147"
+        ],
+        "cylindrical_faces": [
+          "F084",
+          "F087",
+          "F088"
+        ],
+        "transition_faces": [
+          "F082",
+          "F083",
+          "F085",
+          "F086"
+        ]
+      },
+      {
+        "id": "CIG-5-4",
+        "wall_faces": [
+          "F089",
+          "F090",
+          "F091",
+          "F092",
+          "F093"
+        ],
+        "mouth_journal_faces": [
+          "F155",
+          "F163"
+        ],
+        "cylindrical_faces": [
+          "F090",
+          "F091",
+          "F093"
+        ],
+        "transition_faces": [
+          "F089",
+          "F092"
+        ]
+      }
+    ],
+    "cylindrical_face_count": 12,
+    "transition_types": [
+      "NurbsSurface",
+      "Torus"
+    ],
+    "interpretation": "Cuatro conjuntos conexos de paredes de conducto, con dos bocas por conjunto sobre los apoyos y muñequillas indicados.",
+    "limits": [
+      "La adyacencia BRep y los sondeos locales no son un cálculo de caudal, pérdida de carga o sección mínima.",
+      "No acredita limpieza, estanqueidad o fabricación física. Los tramos curvos no definen una ruta de taladrado recto.",
+      "No se ha acreditado una comunicación interior entre los cuatro conjuntos ni una alimentación desde el quinto apoyo F174."
+    ]
+  },
+  "culata": {
+    "coordinate_system": "Comparación mediante proxies en el mismo contexto de ensamblaje; los índices Fxxx pertenecen al cuerpo nativo de culata.",
+    "matches": [
+      {
+        "body_face": "F693",
+        "body_face_token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/22PPU4DMRCFuQjSXGCk8djxT4uUVNSkXHk9tqABhKDNdXIaDkBBwQUQR2DshAWi7Ky8z28/vWcTMBiwHlJ1OXFo6GUmdDkmTM0RmplWJbH4lguQsp2nrjiqMuC642G9e2f5vL7dX369bbcfr0pwz5Xiq4hYjCFldNwEY2wBjVCejS3OJjNYzbg4eUYfwahzYIETg36surromXXtCFriIXS/gqBz6gYt4L8uwfzwci9VJr1XnZ5quXusk+TnDFcbgA1ERbDfdq1SxeHl8WfIBTFwc0D411soGrV8HHMcuzh8vmEJ4TMN/K+eRuJP9kj8BtBkZwnVAQAA",
+        "body_diameter_mm": 3.5000000000000004,
+        "body_axis_assembly": [
+          -5.06320885926446e-17,
+          -0.27563735581699933,
+          -0.9612616959383189
+        ],
+        "body_origin_assembly_mm": [
+          -140.524611769788,
+          57.650060085007894,
+          33.0466723569196
+        ],
+        "coaxial_body_cylinders": [
+          {
+            "face": "F592",
+            "diameter_mm": 30.0,
+            "bbox_component_mm": [
+              [
+                -391.9188783054829,
+                10.301051420941308,
+                3.5609068455732915
+              ],
+              [
+                -361.918878305483,
+                41.01182723997826,
+                14.871058533602275
+              ]
+            ],
+            "normal_dot_radial": -0.9999999999999999,
+            "cylindrical_material_side": "exterior_radial",
+            "axis_distance_mm": 3.3425280478699354e-06
+          },
+          {
+            "face": "F693",
+            "diameter_mm": 3.5000000000000004,
+            "bbox_component_mm": [
+              [
+                -378.668881127307,
+                28.241167355204535,
+                40.181628648926065
+              ],
+              [
+                -375.168881127307,
+                33.152311815426934,
+                50.46480522669004
+              ]
+            ],
+            "normal_dot_radial": -1.0000000000000002,
+            "cylindrical_material_side": "exterior_radial",
+            "axis_distance_mm": 0.0
+          },
+          {
+            "face": "F720",
+            "diameter_mm": 12.000000000000002,
+            "bbox_component_mm": [
+              [
+                -382.918881127307,
+                24.04947370800336,
+                40.893685729214255
+              ],
+              [
+                -370.91887758189,
+                31.419342695132613,
+                51.05629090577099
+              ]
+            ],
+            "normal_dot_radial": 1.0000000000000002,
+            "cylindrical_material_side": "interior_radial",
+            "axis_distance_mm": 7.679967835447684e-13
+          }
+        ],
+        "valve": {
+          "occurrence": "Valvula escape:4",
+          "component": "Valvula escape",
+          "stem_native_face_index": 2,
+          "stem_face_token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/3VOMU4DMRDkI5H2Ayut1z7HbpGSijopT/bZFjSAELR8h9fwgBQUfADxhKw3uiNEYFvy7OxoZggYDFgPwcUpsnW49s6go0SYUktYW6Rmai45EpBou14RB0EGXGc8bF4/uHzd3L6tvg/7/ee7KLj71nVwbbANTa4OnWXGOHiDMWQ/eJZtaKoVj6uLo3kEGufAAkcP8llhtUhfo6VBgZa5ZOw5Q5AfXu5LLWNLUx2f6nT3WMeSnhNcbwG2EESC3XgjUMDpsW4ULhIDu5OEf7hFRVqNtdBcyiwzwz8Jiwn/kcC/4ueE+c6uZ/MR566BWNkBAAA=",
+          "stem_diameter_mm": 3.5000000000000204,
+          "axis_distance_mm": 2.546581366657718e-14,
+          "axis_angle_deg": 0.0,
+          "stem_axis_assembly": [
+            5.0632088592644543e-17,
+            0.2756373558169994,
+            0.9612616959383189
+          ],
+          "stem_origin_assembly_mm": [
+            -140.524611769788,
+            57.31802512482978,
+            31.888728840934412
+          ]
+        },
+        "nominal_diametral_difference_mm": -1.9984014443252818e-14
+      },
+      {
+        "body_face": "F694",
+        "body_face_token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/42QQU7EMAxFuchIvoAlx0nTZIs0s2I9s6zSOBFsACHYch1OwwFmwYILII4wTjoqCFgQp+nX65d/XAIGA9ZDLC5FHit6mQldChFjdYRmpiFHFl9TBlJv81NTHFQZcI142D6/sXxcXb9sPo+Hw/urOrj1leyLiFgMY0zouAqGUEc0Qmk2NjsbTfdqj4sfq+cR9DgHFjgy6Msq1UPvrLRZ0BJ3oXSAEcIv6pUP3ynBfPd0K0UmnatMDyXf3JdJ0mOCyx3ArvfANu1WpYplc//S5WoxsF8s/MVWV5usPUuZc9mV8N8J/K8EXhLO/69X73gCzplwktUBAAA=",
+        "body_diameter_mm": 3.5000000000000004,
+        "body_axis_assembly": [
+          -5.06320885926446e-17,
+          -0.27563735581699933,
+          -0.9612616959383189
+        ],
+        "body_origin_assembly_mm": [
+          -26.524611769788002,
+          57.650060085007894,
+          33.0466723569196
+        ],
+        "coaxial_body_cylinders": [
+          {
+            "face": "F598",
+            "diameter_mm": 30.0,
+            "bbox_component_mm": [
+              [
+                -277.9188783054831,
+                10.301051420942004,
+                3.5609068455670148
+              ],
+              [
+                -247.91887830548305,
+                41.01182723997826,
+                14.87105853360228
+              ]
+            ],
+            "normal_dot_radial": -0.9999999999999999,
+            "cylindrical_material_side": "exterior_radial",
+            "axis_distance_mm": 3.3425280178772695e-06
+          },
+          {
+            "face": "F694",
+            "diameter_mm": 3.5000000000000004,
+            "bbox_component_mm": [
+              [
+                -264.66888112730703,
+                28.24116735520453,
+                40.18162864892606
+              ],
+              [
+                -261.168881127307,
+                33.152311815426934,
+                50.46480522669004
+              ]
+            ],
+            "normal_dot_radial": -1.0000000000000002,
+            "cylindrical_material_side": "exterior_radial",
+            "axis_distance_mm": 0.0
+          },
+          {
+            "face": "F709",
+            "diameter_mm": 12.000000000000002,
+            "bbox_component_mm": [
+              [
+                -268.91888112730686,
+                24.049473708003426,
+                40.89368572921428
+              ],
+              [
+                -256.918881127307,
+                31.419342695132602,
+                51.05629090577099
+              ]
+            ],
+            "normal_dot_radial": 1.0000000000000002,
+            "cylindrical_material_side": "interior_radial",
+            "axis_distance_mm": 7.679967835447684e-13
+          }
+        ],
+        "valve": {
+          "occurrence": "Valvula escape:2",
+          "component": "Valvula escape",
+          "stem_native_face_index": 2,
+          "stem_face_token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/3VOMU4DMRDkI5H2Ayut1z7HbpGSijopT/bZFjSAELR8h9fwgBQUfADxhKw3uiNEYFvy7OxoZggYDFgPwcUpsnW49s6go0SYUktYW6Rmai45EpBou14RB0EGXGc8bF4/uHzd3L6tvg/7/ee7KLj71nVwbbANTa4OnWXGOHiDMWQ/eJZtaKoVj6uLo3kEGufAAkcP8llhtUhfo6VBgZa5ZOw5Q5AfXu5LLWNLUx2f6nT3WMeSnhNcbwG2EESC3XgjUMDpsW4ULhIDu5OEf7hFRVqNtdBcyiwzwz8Jiwn/kcC/4ueE+c6uZ/MR566BWNkBAAA=",
+          "stem_diameter_mm": 3.5000000000000204,
+          "axis_distance_mm": 1.0002502933910193e-13,
+          "axis_angle_deg": 0.0,
+          "stem_axis_assembly": [
+            5.0632088592644494e-17,
+            0.275637355816999,
+            0.961261695938319
+          ],
+          "stem_origin_assembly_mm": [
+            -26.524611769788102,
+            57.318025124829774,
+            31.888728840934366
+          ]
+        },
+        "nominal_diametral_difference_mm": -1.9984014443252818e-14
+      },
+      {
+        "body_face": "F695",
+        "body_face_token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/42QQU7EMAxFuchIvoAlx0nTZIs0s2I9s6zSOBFsACHYch1OwwFmwYILII4wTjoqaMSCuk2/fl/86xAwGLAeYnEp8ljRy0zoUogYqyM0Mw05sviaMpCyjaemOKgy4JrjYfv6wfJ1c/u2+T4eDp/vSnDrK9kXEbEYxpjQcRUMoY5ohNJsbHY2ms5qj6uLq+cR9DgHFjgy6Muqq4v+MwwdQUvchboDjOpful73m98uwfzwci9FJp2rTE8l3z2WSdJzgusdwA6CItim3apUsdzcv3S5Igb2C8I/3kq1ydqzlDmXXR3+O4H/lcBLwvn8evWOJ9HS1CXVAQAA",
+        "body_diameter_mm": 3.5000000000000004,
+        "body_axis_assembly": [
+          -5.06320885926446e-17,
+          -0.27563735581699933,
+          -0.9612616959383189
+        ],
+        "body_origin_assembly_mm": [
+          87.47538823021199,
+          57.650060085007894,
+          33.0466723569196
+        ],
+        "coaxial_body_cylinders": [
+          {
+            "face": "F596",
+            "diameter_mm": 30.0,
+            "bbox_component_mm": [
+              [
+                -163.91887830548285,
+                10.301051420942418,
+                3.560906845569459
+              ],
+              [
+                -133.918878305483,
+                41.01182723997826,
+                14.871058533602275
+              ]
+            ],
+            "normal_dot_radial": -1.0,
+            "cylindrical_material_side": "exterior_radial",
+            "axis_distance_mm": 3.3425280778626017e-06
+          },
+          {
+            "face": "F695",
+            "diameter_mm": 3.5000000000000004,
+            "bbox_component_mm": [
+              [
+                -150.66888112730703,
+                28.24116735520453,
+                40.18162864892606
+              ],
+              [
+                -147.168881127307,
+                33.152311815426934,
+                50.46480522669004
+              ]
+            ],
+            "normal_dot_radial": -1.0000000000000002,
+            "cylindrical_material_side": "exterior_radial",
+            "axis_distance_mm": 0.0
+          },
+          {
+            "face": "F702",
+            "diameter_mm": 12.000000000000002,
+            "bbox_component_mm": [
+              [
+                -154.918881127307,
+                24.049473708003426,
+                40.893685729214326
+              ],
+              [
+                -142.918881127307,
+                31.4193426951326,
+                51.05629090577099
+              ]
+            ],
+            "normal_dot_radial": 1.0,
+            "cylindrical_material_side": "interior_radial",
+            "axis_distance_mm": 7.679967835447684e-13
+          }
+        ],
+        "valve": {
+          "occurrence": "Valvula escape:1",
+          "component": "Valvula escape",
+          "stem_native_face_index": 2,
+          "stem_face_token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/3VOMU4DMRDkI5H2Ayut1z7HbpGSijopT/bZFjSAELR8h9fwgBQUfADxhKw3uiNEYFvy7OxoZggYDFgPwcUpsnW49s6go0SYUktYW6Rmai45EpBou14RB0EGXGc8bF4/uHzd3L6tvg/7/ee7KLj71nVwbbANTa4OnWXGOHiDMWQ/eJZtaKoVj6uLo3kEGufAAkcP8llhtUhfo6VBgZa5ZOw5Q5AfXu5LLWNLUx2f6nT3WMeSnhNcbwG2EESC3XgjUMDpsW4ULhIDu5OEf7hFRVqNtdBcyiwzwz8Jiwn/kcC/4ueE+c6uZ/MR566BWNkBAAA=",
+          "stem_diameter_mm": 3.5000000000000204,
+          "axis_distance_mm": 7.42411586085197e-14,
+          "axis_angle_deg": 0.0,
+          "stem_axis_assembly": [
+            5.0632088592644494e-17,
+            0.275637355816999,
+            0.961261695938319
+          ],
+          "stem_origin_assembly_mm": [
+            87.4753882302119,
+            57.318025124829774,
+            31.888728840934363
+          ]
+        },
+        "nominal_diametral_difference_mm": -1.9984014443252818e-14
+      },
+      {
+        "body_face": "F696",
+        "body_face_token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/21PQU4EIRD0Iyb9gU6ahmHgarJ72rN7nDA0RC+6MXr1O/saH+DBgx8wPsGG0dE1S9NQKSpVNAGDAeshFpcijxW9zIQuhYixOkIz05Aji68pA6m26akhDooMuMZ42Dy/sXzsbo6Xn6/7/fuLKrj5SvZFRCyGMSZ0XAVDqCMaoTQbm52NpmvV4+Lf6nkEPc6BBY4Melll9dA/azcJWuIOlB0gLN87YUcNGP6yBPP9050UmXSuMj2UfHsok6THBFdbgG13wTbtRqGCZXN/6XCVGLheJPzLrao2WeulzHfZleHzCasJn0ngk3jqjj/e3fELW1HOENUBAAA=",
+        "body_diameter_mm": 3.5000000000000004,
+        "body_axis_assembly": [
+          -5.06320885926446e-17,
+          -0.27563735581699933,
+          -0.9612616959383189
+        ],
+        "body_origin_assembly_mm": [
+          -254.524611769788,
+          57.650060085007894,
+          33.04667235691961
+        ],
+        "coaxial_body_cylinders": [
+          {
+            "face": "F594",
+            "diameter_mm": 30.0,
+            "bbox_component_mm": [
+              [
+                -505.918878305483,
+                10.301051420941308,
+                3.5609068455732986
+              ],
+              [
+                -475.918878305483,
+                41.01182723997826,
+                14.87105853360228
+              ]
+            ],
+            "normal_dot_radial": -0.9999999999999999,
+            "cylindrical_material_side": "exterior_radial",
+            "axis_distance_mm": 3.3425280478699354e-06
+          },
+          {
+            "face": "F696",
+            "diameter_mm": 3.5000000000000004,
+            "bbox_component_mm": [
+              [
+                -492.668881127307,
+                28.241167355204535,
+                40.181628648926065
+              ],
+              [
+                -489.168881127307,
+                33.152311815426934,
+                50.46480522669004
+              ]
+            ],
+            "normal_dot_radial": -1.0000000000000002,
+            "cylindrical_material_side": "exterior_radial",
+            "axis_distance_mm": 0.0
+          },
+          {
+            "face": "F734",
+            "diameter_mm": 12.000000000000002,
+            "bbox_component_mm": [
+              [
+                -496.91888112730726,
+                24.04947370800336,
+                40.89368572921431
+              ],
+              [
+                -484.91887758189,
+                31.41934269513262,
+                51.05629090577099
+              ]
+            ],
+            "normal_dot_radial": 1.0000000000000002,
+            "cylindrical_material_side": "interior_radial",
+            "axis_distance_mm": 7.679967835447684e-13
+          }
+        ],
+        "valve": {
+          "occurrence": "Valvula escape:3",
+          "component": "Valvula escape",
+          "stem_native_face_index": 2,
+          "stem_face_token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/3VOMU4DMRDkI5H2Ayut1z7HbpGSijopT/bZFjSAELR8h9fwgBQUfADxhKw3uiNEYFvy7OxoZggYDFgPwcUpsnW49s6go0SYUktYW6Rmai45EpBou14RB0EGXGc8bF4/uHzd3L6tvg/7/ee7KLj71nVwbbANTa4OnWXGOHiDMWQ/eJZtaKoVj6uLo3kEGufAAkcP8llhtUhfo6VBgZa5ZOw5Q5AfXu5LLWNLUx2f6nT3WMeSnhNcbwG2EESC3XgjUMDpsW4ULhIDu5OEf7hFRVqNtdBcyiwzwz8Jiwn/kcC/4ueE+c6uZ/MR566BWNkBAAA=",
+          "stem_diameter_mm": 3.5000000000000204,
+          "axis_distance_mm": 2.664542239674216e-14,
+          "axis_angle_deg": 0.0,
+          "stem_axis_assembly": [
+            5.0632088592644494e-17,
+            0.275637355816999,
+            0.961261695938319
+          ],
+          "stem_origin_assembly_mm": [
+            -254.524611769788,
+            57.318025124829774,
+            31.888728840934387
+          ]
+        },
+        "nominal_diametral_difference_mm": -1.9984014443252818e-14
+      },
+      {
+        "body_face": "F697",
+        "body_face_token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/21QS05DMQzkIki+QCTHSfPZIrUr1nT5lBcngg0gBNtep6fhACxYcAHEEXD8UEsLcRRPJpNxYgQCCy5Abr5kit0EntH4krLJ3aOxM65qJg69VEDRDj0OREmQBT+YAOvdO/Hn9e3+8uttu/14FQUNX66hMbMzKeZiPHU2KfVoLGOZraveZata8bg4G1oPQct5cECZQJITVhZ5M0SVGIekQNgoafWHDVLghEWYH17uufEk/2rTU6t3j23i8lzgagOwgSQSM367FihgmXQ8GUA5CzeLhI7cQYXaI/oJq/GPI51cOnM8lKPFkZZ+/XK22pURuv8GhnibxtUBAAA=",
+        "body_diameter_mm": 3.5000000000000004,
+        "body_axis_assembly": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "body_origin_assembly_mm": [
+          -140.52460822437104,
+          -2.6645352591003757e-14,
+          39.97747468780608
+        ],
+        "coaxial_body_cylinders": [
+          {
+            "face": "F593",
+            "diameter_mm": 34.0,
+            "bbox_component_mm": [
+              [
+                -393.9188783054831,
+                -40.5800417886319,
+                3.4913180076419783
+              ],
+              [
+                -359.918878305483,
+                -6.835115430704644,
+                8.762789543202935
+              ]
+            ],
+            "normal_dot_radial": -1.0000000000000002,
+            "cylindrical_material_side": "exterior_radial",
+            "axis_distance_mm": 9.211796275854601e-07
+          },
+          {
+            "face": "F697",
+            "diameter_mm": 3.5000000000000004,
+            "bbox_component_mm": [
+              [
+                -378.668877581886,
+                -31.666917832565133,
+                40.0747809995144
+              ],
+              [
+                -375.1688775818942,
+                -26.711410772114434,
+                50.67361387974764
+              ]
+            ],
+            "normal_dot_radial": -1.0,
+            "cylindrical_material_side": "exterior_radial",
+            "axis_distance_mm": 0.0
+          },
+          {
+            "face": "F717",
+            "diameter_mm": 12.000000000000002,
+            "bbox_component_mm": [
+              [
+                -382.91887758189,
+                -29.9339487122713,
+                40.137814591481835
+              ],
+              [
+                -370.91887758189,
+                -22.428502822122653,
+                51.265099558828496
+              ]
+            ],
+            "normal_dot_radial": 1.0,
+            "cylindrical_material_side": "interior_radial",
+            "axis_distance_mm": 1.1657546358325728e-13
+          }
+        ],
+        "valve": {
+          "occurrence": "Valvula admision:2",
+          "component": "Valvula admision",
+          "stem_native_face_index": 2,
+          "stem_face_token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/3VOO05EMQzkIki+gCXb+WzSIu1W1Gz5lPfiJ2gAIWi5DqfhABQUXABxBBKv3mNZQRIp4/FoZggEGFwE5VpZSHEsyuinlDH5MKKSC3maZw6hAjVt11NHkhpi8J2JsH1+l/p5ef1y/vW233+8NoV037IJSXPJKJuU0AsVHOcUkTNFaq8kiqZtHmcnx/IILM6DA8kR2ucaa0X6Gh0lA1bmlHHHDMF493RbtQ5zmXR40OnmXodaHgtc7AB20EXYjbcNNnB4YhuDq4Th6iCRH25VkVUTK7SU4nUW+CdhNZE/EuRX/JKw3MX1aP4GKB+7lNkBAAA=",
+          "stem_diameter_mm": 3.5000000000000204,
+          "axis_distance_mm": 1.1741436530357944e-13,
+          "axis_angle_deg": 0.0,
+          "stem_axis_assembly": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "stem_origin_assembly_mm": [
+            -140.524608224371,
+            8.5265128291212e-14,
+            39.94842754462063
+          ]
+        },
+        "nominal_diametral_difference_mm": -1.9984014443252818e-14
+      },
+      {
+        "body_face": "F698",
+        "body_face_token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/21QMU4EMQzkI0j+gCXHCdmkRbqrqLlylY2zggYQgva+c6/hARQUfADxBBwvujtWxFEymUzGjgkYHPgIuYWSeZgxykQYSsqY50DoJrqqmSXOpQKptuupI06KHITORNjsP1i+bu4Ol9/vu93nmyq4+0qNTUQ8piEXDDwLpjQP6ITK5HwNPjvTqsfFalg+AksXwANnBt28srpozZBMgp7YgLKDlbRmoyaI5yzB9Pj6IE1G/Vcbn1u9f2qjlJcC11uArTlj/+1GoYJl8ummA+Mc3C4SPnFHFVmP+DecxT+O/OfRyvGYjhdHXvp15uysKz3s/ANI82Hq1QEAAA==",
+        "body_diameter_mm": 3.5000000000000004,
+        "body_axis_assembly": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "body_origin_assembly_mm": [
+          -26.52460822437103,
+          -2.6645352591003757e-14,
+          39.97747468780608
+        ],
+        "coaxial_body_cylinders": [
+          {
+            "face": "F599",
+            "diameter_mm": 34.0,
+            "bbox_component_mm": [
+              [
+                -279.918878305483,
+                -40.5800417886319,
+                3.491318007672433
+              ],
+              [
+                -245.91887830548305,
+                -6.8351154306990525,
+                8.762789543202935
+              ]
+            ],
+            "normal_dot_radial": -1.0,
+            "cylindrical_material_side": "exterior_radial",
+            "axis_distance_mm": 9.211796554922729e-07
+          },
+          {
+            "face": "F698",
+            "diameter_mm": 3.5000000000000004,
+            "bbox_component_mm": [
+              [
+                -264.668877581886,
+                -31.666917832565133,
+                40.07478099951439
+              ],
+              [
+                -261.16887758189415,
+                -26.71141077211444,
+                50.67361387974764
+              ]
+            ],
+            "normal_dot_radial": -1.0,
+            "cylindrical_material_side": "exterior_radial",
+            "axis_distance_mm": 0.0
+          },
+          {
+            "face": "F712",
+            "diameter_mm": 12.000000000000002,
+            "bbox_component_mm": [
+              [
+                -268.91887758189,
+                -29.9339487122713,
+                40.13781459148187
+              ],
+              [
+                -256.91887758189,
+                -22.4285028221227,
+                51.265099558828595
+              ]
+            ],
+            "normal_dot_radial": 1.0000000000000002,
+            "cylindrical_material_side": "interior_radial",
+            "axis_distance_mm": 1.1657546358325728e-13
+          }
+        ],
+        "valve": {
+          "occurrence": "Valvula admision:4",
+          "component": "Valvula admision",
+          "stem_native_face_index": 2,
+          "stem_face_token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/3VOO05EMQzkIki+gCXb+WzSIu1W1Gz5lPfiJ2gAIWi5DqfhABQUXABxBBKv3mNZQRIp4/FoZggEGFwE5VpZSHEsyuinlDH5MKKSC3maZw6hAjVt11NHkhpi8J2JsH1+l/p5ef1y/vW233+8NoV037IJSXPJKJuU0AsVHOcUkTNFaq8kiqZtHmcnx/IILM6DA8kR2ucaa0X6Gh0lA1bmlHHHDMF493RbtQ5zmXR40OnmXodaHgtc7AB20EXYjbcNNnB4YhuDq4Th6iCRH25VkVUTK7SU4nUW+CdhNZE/EuRX/JKw3MX1aP4GKB+7lNkBAAA=",
+          "stem_diameter_mm": 3.5000000000000204,
+          "axis_distance_mm": 1.8284614850789635e-13,
+          "axis_angle_deg": 0.0,
+          "stem_axis_assembly": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "stem_origin_assembly_mm": [
+            -26.524608224371203,
+            -8.5265128291212e-14,
+            39.94842754462063
+          ]
+        },
+        "nominal_diametral_difference_mm": -1.9984014443252818e-14
+      },
+      {
+        "body_face": "F699",
+        "body_face_token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/21QS05DMQzkIki+gCXHCflskdpV13T5lBcngg1UCLZcp6fhACxYcAHEEXDyUEsLcZRMJpNxbAIGA9ZDqi4nDg29zIQux4SpOUIz01VJLL7lAqTarqeOOCoy4DrjYfXyzvK5ud1ffr1ttx+vquDuK8VXEbEYQ8rouAnG2AIaoTwbW5xNZmjV4+JsjHwEI50DC5wYdLPK6qJ/1ugStMQDKBsUhD+s1wQnLMH88HwvVSatq06Ptdzt6iT5KcP1GmANUSXYq10pVLBMPt50MDgDN4uEj9xBRaNH/BNmxD+OfPLozPGQjhdHXvr1y9mMrvQY52/sqn/O1QEAAA==",
+        "body_diameter_mm": 3.5000000000000004,
+        "body_axis_assembly": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "body_origin_assembly_mm": [
+          87.47539177562899,
+          -2.6645352591003757e-14,
+          39.97747468780607
+        ],
+        "coaxial_body_cylinders": [
+          {
+            "face": "F597",
+            "diameter_mm": 34.0,
+            "bbox_component_mm": [
+              [
+                -165.918878305483,
+                -40.5800417886319,
+                3.491318007681146
+              ],
+              [
+                -131.918878305483,
+                -6.835115430699248,
+                8.762789543202935
+              ]
+            ],
+            "normal_dot_radial": -1.0,
+            "cylindrical_material_side": "exterior_radial",
+            "axis_distance_mm": 9.211796275854601e-07
+          },
+          {
+            "face": "F699",
+            "diameter_mm": 3.5000000000000004,
+            "bbox_component_mm": [
+              [
+                -150.66887758189,
+                -31.666917832565133,
+                40.0747809995144
+              ],
+              [
+                -147.16887758189418,
+                -26.71141077211444,
+                50.67361387974764
+              ]
+            ],
+            "normal_dot_radial": -1.0,
+            "cylindrical_material_side": "exterior_radial",
+            "axis_distance_mm": 0.0
+          },
+          {
+            "face": "F705",
+            "diameter_mm": 12.000000000000002,
+            "bbox_component_mm": [
+              [
+                -154.91887758189,
+                -29.933948712271402,
+                40.137814591481785
+              ],
+              [
+                -142.91887758189,
+                -22.428502822122667,
+                51.265099558828595
+              ]
+            ],
+            "normal_dot_radial": 1.0,
+            "cylindrical_material_side": "interior_radial",
+            "axis_distance_mm": 1.1657546358325728e-13
+          }
+        ],
+        "valve": {
+          "occurrence": "Valvula admision:1",
+          "component": "Valvula admision",
+          "stem_native_face_index": 2,
+          "stem_face_token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/3VOO05EMQzkIki+gCXb+WzSIu1W1Gz5lPfiJ2gAIWi5DqfhABQUXABxBBKv3mNZQRIp4/FoZggEGFwE5VpZSHEsyuinlDH5MKKSC3maZw6hAjVt11NHkhpi8J2JsH1+l/p5ef1y/vW233+8NoV037IJSXPJKJuU0AsVHOcUkTNFaq8kiqZtHmcnx/IILM6DA8kR2ucaa0X6Gh0lA1bmlHHHDMF493RbtQ5zmXR40OnmXodaHgtc7AB20EXYjbcNNnB4YhuDq4Th6iCRH25VkVUTK7SU4nUW+CdhNZE/EuRX/JKw3MX1aP4GKB+7lNkBAAA=",
+          "stem_diameter_mm": 3.5000000000000204,
+          "axis_distance_mm": 9.272854936269105e-14,
+          "axis_angle_deg": 0.0,
+          "stem_axis_assembly": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "stem_origin_assembly_mm": [
+            87.4753917756289,
+            0.0,
+            39.94842754462063
+          ]
+        },
+        "nominal_diametral_difference_mm": -1.9984014443252818e-14
+      },
+      {
+        "body_face": "F700",
+        "body_face_token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/21QO04EMQzlIki+gCXHCZmkRdqttmbLUSbOCBpYIWi5zp6GA1BQcAHEEXA8aH8ijpKXl+dn2QQMDnyE3ELJPMwYZSIMJWXMcyB0E93UzBLnUoFU2/XUESdFDkJnIqzePlm+N/f765+P7fbrXRXcfaXGJiIe05ALBp4FU5oHdEJlcr4Gn51p1ePqYlk9AisXwANnBr28snoMxncJemIDxnpLOmejFkinLMH09PooTUbtq43PrT7s2ijlpcDtGmBtauzdrhQqWDYffzowzsHdIuEjd1CRzYj/wln848hnSReOh3K8OPIyrxNnZ1PpYe9fKaXKBNUBAAA=",
+        "body_diameter_mm": 3.5000000000000004,
+        "body_axis_assembly": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "body_origin_assembly_mm": [
+          -254.52460822437104,
+          -2.6645352591003757e-14,
+          39.97747468780608
+        ],
+        "coaxial_body_cylinders": [
+          {
+            "face": "F595",
+            "diameter_mm": 34.0,
+            "bbox_component_mm": [
+              [
+                -507.9188783054831,
+                -40.5800417886319,
+                3.4913180076424375
+              ],
+              [
+                -473.91887830548296,
+                -6.835115430704644,
+                8.762789543202935
+              ]
+            ],
+            "normal_dot_radial": -1.0,
+            "cylindrical_material_side": "exterior_radial",
+            "axis_distance_mm": 9.211796275854601e-07
+          },
+          {
+            "face": "F700",
+            "diameter_mm": 3.5000000000000004,
+            "bbox_component_mm": [
+              [
+                -492.668877581886,
+                -31.666917832565133,
+                40.0747809995144
+              ],
+              [
+                -489.1688775818942,
+                -26.711410772114444,
+                50.67361387974764
+              ]
+            ],
+            "normal_dot_radial": -1.0,
+            "cylindrical_material_side": "exterior_radial",
+            "axis_distance_mm": 0.0
+          },
+          {
+            "face": "F735",
+            "diameter_mm": 12.000000000000002,
+            "bbox_component_mm": [
+              [
+                -496.91887758189006,
+                -29.9339487122713,
+                40.1378145914818
+              ],
+              [
+                -484.91887758189,
+                -22.428502822122653,
+                51.265099558828496
+              ]
+            ],
+            "normal_dot_radial": 1.0000000000000002,
+            "cylindrical_material_side": "interior_radial",
+            "axis_distance_mm": 1.1657546358325728e-13
+          }
+        ],
+        "valve": {
+          "occurrence": "Valvula admision:3",
+          "component": "Valvula admision",
+          "stem_native_face_index": 2,
+          "stem_face_token": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/3VOO05EMQzkIki+gCXb+WzSIu1W1Gz5lPfiJ2gAIWi5DqfhABQUXABxBBKv3mNZQRIp4/FoZggEGFwE5VpZSHEsyuinlDH5MKKSC3maZw6hAjVt11NHkhpi8J2JsH1+l/p5ef1y/vW233+8NoV037IJSXPJKJuU0AsVHOcUkTNFaq8kiqZtHmcnx/IILM6DA8kR2ucaa0X6Gh0lA1bmlHHHDMF493RbtQ5zmXR40OnmXodaHgtc7AB20EXYjbcNNnB4YhuDq4Th6iCRH25VkVUTK7SU4nUW+CdhNZE/EuRX/JKw3MX1aP4GKB+7lNkBAAA=",
+          "stem_diameter_mm": 3.5000000000000204,
+          "axis_distance_mm": 3.3750779948604746e-14,
+          "axis_angle_deg": 0.0,
+          "stem_axis_assembly": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "stem_origin_assembly_mm": [
+            -254.52460822437104,
+            -6.03961325396085e-14,
+            39.94842754462063
+          ]
+        },
+        "nominal_diametral_difference_mm": -1.9984014443252818e-14
+      }
+    ],
+    "assembly_component_names": [
+      "Colector Escape",
+      "Culata",
+      "Junta Colector",
+      "Levas AD",
+      "Muelle Valv",
+      "Platillo Valv",
+      "Tapa Culata",
+      "Valvula admision",
+      "Valvula escape"
+    ],
+    "interpretation": "Los ocho tramos interiores Ø3,5 coinciden nominalmente con los ejes y diámetros de ocho vástagos del ensamblaje. Cada eje tiene además una superficie exterior Ø12 y una interior Ø30 (escape) o Ø34 (admisión). El Ø12 es exterior de saliente, no agujero de guía; no se acreditan alojamientos de entrega para insertos concretos.",
+    "limits": [
+      "La coincidencia de ejes y diámetros no es una comprobación de holgura física ni de interferencias en todo el conjunto.",
+      "No se han dimensionado guías ni asientos; la ausencia de un componente nombrado no prueba por sí sola su ausencia geométrica.",
+      "No se valida la compatibilidad del conjunto ni se asignan funciones a todos los circuitos de culata."
+    ]
+  },
+  "document_modified_before": {
+    "Ciguenal v1": false,
+    "Culata v2": true
+  },
+  "document_modified_after": {
+    "Ciguenal v1": false,
+    "Culata v2": true
+  },
+  "huellas_sha256": {
+    "results/definicion-piezas/ciguenal-fusion.json": "40a62bbeccadac71e83d93be7aba622f1a576c43ff46117554442324e7bfbc7f",
+    "results/definicion-piezas/culata-fusion.json": "fa82f97c1b9c6dff3844e57e8e075b0d777e61047edf7ba71e2cab3f0d3df453",
+    "scripts/fusion_interfaces_piezas.py": "d72ebf2e8799be681c2926742718db94d7836c9437049d12ecda98c59256e5a5"
+  }
+}
