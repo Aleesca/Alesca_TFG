@@ -10,6 +10,8 @@ Las fichas están en [definicion-tecnica-piezas.md](../../docs/definicion-tecnic
 - `entrega-culata-fusion.json`: adyacencias de las ocho paredes de cámara y censo de las caras Ø11 de distribución en la culata original. Se obtiene con [fusion_entrega_culata.py](../../scripts/fusion_entrega_culata.py), enviado al MCP con `readOnly=true`.
 - `accesos-ciguenal-fusion.json`: sondeo discreto desde el exterior de dos prolongaciones de P-CIG-5-B sobre el cigüeñal original. Se obtiene con [fusion_accesos_ciguenal.py](../../scripts/fusion_accesos_ciguenal.py), enviado al MCP con `readOnly=true`; no demuestra contención ni un cierre fabricable.
 - `preformas.json`: referencias condicionadas PF-CUL-01 y PF-CIG-01 por zonas y alternativas P-CIG-5-A/B con sus estados. No contiene sólidos de preforma ni sobremateriales numéricos adoptados. La interpretación está en [preformas-fabricabilidad.md](../../docs/preformas-fabricabilidad.md).
+- `revision-entrega-fusion.json`: manifiesto de las copias de entrega guardadas, con archivos Fusion/STEP, huellas y comprobación de equivalencia por reimportación. Las revisiones geométricas posteriores al cribado inicial están en `revision-culata-diseno.json` y `revision-ciguenal-diseno.json`; `preformas.json` conserva el alcance de aquel cribado, no valida las copias nuevas.
+- `alcance-culata-entrega.json`: superficies propuestas para mecanizado y censo de contornos y paredes sin función acreditada, excluidos del mecanizado de entrega.
 
 Las mediciones proceden del MCP de Fusion 2706.1.14. `F000` identifica la primera cara del recorrido, con índice cero; estos identificadores solo son válidos para la revisión medida. Cada cara conserva un token y su geometría analítica. El recuento de caras cilíndricas no es un recuento de taladros. Las coordenadas pertenecen a la definición del componente, no al ensamblaje.
 
@@ -45,4 +47,10 @@ Los diagramas anotados se generan con [representar_caracteristicas_piezas.py](..
 
 ```powershell
 & scripts/uv.ps1 run --locked python scripts/consultar_json.py vigencia results/definicion-piezas/vistas/procedencia.json
+```
+
+Las copias de entrega se reconstruyen con [fusion_diseno_entrega.py](../../scripts/fusion_diseno_entrega.py), mediante el MCP de Fusion con escritura. El script cura las galerías originales en la copia de cigüeñal, construye las redes nuevas y los alojamientos de culata, comprueba los sólidos y guarda/exporta las copias. La vigencia de esta evidencia se consulta con:
+
+```powershell
+& scripts/uv.ps1 run --locked python scripts/consultar_json.py vigencia results/definicion-piezas/revision-entrega-fusion.json
 ```

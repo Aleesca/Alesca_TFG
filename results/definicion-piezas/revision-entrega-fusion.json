@@ -1,0 +1,84 @@
+{
+  "fecha_utc": "2026-10-26T21:57:57.284630+00:00",
+  "documentos": [
+    {
+      "documento": "Ciguenal entrega v3",
+      "datafile_id": "urn:adsk.wipprod:dm.lineage:rBlrOoNkT6SXcBrji66BJw",
+      "version": 3,
+      "cuerpo": "Ciguenal entrega - 4 redes de 2 taladros - diametro comparacion 5 mm",
+      "solido": true,
+      "caras": 176,
+      "lumps": 1,
+      "archivo_fusion": "data/cad/entrega/ciguenal-entrega.f3d",
+      "archivo_step": "data/cad/entrega/ciguenal-entrega.step",
+      "traza": "results/definicion-piezas/revision-ciguenal-diseno.json",
+      "reimportacion": [
+        {
+          "archivo": "data/cad/entrega/ciguenal-entrega.f3d",
+          "cuerpos": 1,
+          "solido": true,
+          "caras": 176,
+          "diferencia_booleana_en_ambos_sentidos_vacia": true,
+          "limite": "Comparación de ida y vuelta con el núcleo BRep; no tolerancia de fabricación."
+        },
+        {
+          "archivo": "data/cad/entrega/ciguenal-entrega.step",
+          "cuerpos": 1,
+          "solido": true,
+          "caras": 176,
+          "diferencia_booleana_en_ambos_sentidos_vacia": true,
+          "limite": "Comparación de ida y vuelta con el núcleo BRep; no tolerancia de fabricación."
+        }
+      ],
+      "imagen": "results/definicion-piezas/vistas/ciguenal-entrega.png"
+    },
+    {
+      "documento": "Culata entrega v1",
+      "datafile_id": "urn:adsk.wipprod:dm.lineage:DHgOlN5IQMa4eZY5M9h4HA",
+      "version": 1,
+      "cuerpo": "Culata entrega - alojamientos y fondos - cotas de estudio",
+      "solido": true,
+      "caras": 801,
+      "lumps": 1,
+      "archivo_fusion": "data/cad/entrega/culata-entrega.f3d",
+      "archivo_step": "data/cad/entrega/culata-entrega.step",
+      "traza": "results/definicion-piezas/revision-culata-diseno.json",
+      "reimportacion": [
+        {
+          "archivo": "data/cad/entrega/culata-entrega.f3d",
+          "cuerpos": 1,
+          "solido": true,
+          "caras": 801,
+          "diferencia_booleana_en_ambos_sentidos_vacia": true,
+          "limite": "Comparación de ida y vuelta con el núcleo BRep; no tolerancia de fabricación."
+        },
+        {
+          "archivo": "data/cad/entrega/culata-entrega.step",
+          "cuerpos": 1,
+          "solido": true,
+          "caras": 801,
+          "diferencia_booleana_en_ambos_sentidos_vacia": true,
+          "limite": "Comparación de ida y vuelta con el núcleo BRep; no tolerancia de fabricación."
+        }
+      ],
+      "imagen": "results/definicion-piezas/vistas/culata-entrega.png"
+    }
+  ],
+  "estado": "Revisiones geométricas modeladas; pendientes de aceptación del autor y de las cotas/requisitos externos declarados.",
+  "huellas_sha256": {
+    "scripts/fusion_diseno_entrega.py": "77805fe6800e8dafda167b8dad6e933302fdbf109e2e8f7adcbbc8380dca8d47",
+    "scripts/fusion_interfaces_piezas.py": "d72ebf2e8799be681c2926742718db94d7836c9437049d12ecda98c59256e5a5",
+    "results/definicion-piezas/culata-fusion.json": "fa82f97c1b9c6dff3844e57e8e075b0d777e61047edf7ba71e2cab3f0d3df453",
+    "results/definicion-piezas/ciguenal-fusion.json": "40a62bbeccadac71e83d93be7aba622f1a576c43ff46117554442324e7bfbc7f",
+    "results/definicion-piezas/fabricabilidad-fusion.json": "ec9a9e5fabe214dc0b0026a3048a7142249e2c94a5f7d253b7910c7b99a0f5aa",
+    "results/definicion-piezas/alcance-culata-entrega.json": "7122e2724583b0e91a5c3550240c7b2a8fb190476207e46b20bd222a1f352895",
+    "data/cad/entrega/ciguenal-entrega.f3d": "7bb76b9780cb6c7f23a27002708d58917dd7dc51997e8335df047d17e5bbaa57",
+    "data/cad/entrega/ciguenal-entrega.step": "785235e5d5c62f437f3e2f42e9a093806b13e1146872df8205d385eea247ce11",
+    "results/definicion-piezas/revision-ciguenal-diseno.json": "1532e05c6fc63bbf05043296781f57fee1faba5b039feca6b3216f55523c9f13",
+    "results/definicion-piezas/vistas/ciguenal-entrega.png": "29d85df52ecf0846b59f73c2d8ffeb10488fd25ddb0e84bdc7852046a0c8549d",
+    "data/cad/entrega/culata-entrega.f3d": "ce77af1787784af990eb97103cf7007019359938f74bafbcd5ae7bffa05ec48a",
+    "data/cad/entrega/culata-entrega.step": "cd6e6f248249a9cfacb9287cdf86386c09533cfbaabe9b075b5a4d1eb9356aa4",
+    "results/definicion-piezas/revision-culata-diseno.json": "9a92c0819e1653ba354206708dba94283b17e2aa6cd5b0bcff1f4aa38f3a834e",
+    "results/definicion-piezas/vistas/culata-entrega.png": "811aa60817c6659882b3b222bfcba052b1050c8dff3a62458d42a1e4bccea8a2"
+  }
+}

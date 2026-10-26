@@ -67,13 +67,22 @@ cónicas o de otra forma.
 
 La [adyacencia de las ocho paredes de cámara](../results/definicion-piezas/entrega-culata-fusion.json) identifica en cada una una transición tórica y una superficie cónica de cámara. El contacto topológico con el cono no lo convierte en fondo de caja ni acredita una interfaz con el inserto.
 
-**Propuesta de entrega CUL-E-01, sin plano liberado:** representar el cuerpo
-antes del montaje mediante ocho alojamientos de guía y ocho cajas de
-asiento cuyos parámetros procedan de los componentes conjugados. Se
-conservan como referencias geométricas los ejes del caso; su aceptación
-requiere relacionarlos con referencias físicas del cuerpo y las interfaces
-de bloque/cierres. No se mecaniza el interior final de una guía inexistente
-en planta ni la banda de contacto de un asiento todavía no instalado.
+**CUL-E-01, revisión geométrica 2:** la [copia de entrega](../data/cad/entrega/culata-entrega.f3d) contiene ocho alojamientos nuevos de guía y ocho cajas de asiento con fondo plano anular. Los ejes conservan su posición e inclinación. El exterior Ø12 permanece y los ocho tramos Ø3,5 se sustituyen por paredes nuevas del alojamiento.
+
+La [comprobación en Fusion](../results/definicion-piezas/revision-culata-diseno.json) verifica un único sólido cerrado, ocho paredes nuevas coaxiales y ocho fondos con dos lazos. Antes del corte, el anillo completo de cada fondo se intersecta con el cuerpo: Fusion devuelve toda su área. Después del corte se comprueba que la cara de fondo existe en el sólido revisado. Los cilindros de guía solo cruzan su pared original, el extremo del saliente y la transición al conducto; las cajas solo afectan a su pared de cámara y sus superficies adyacentes.
+
+| Geometría de estudio | Escape, cuatro ejes | Admisión, cuatro ejes |
+|---|---|---|
+| Diámetro de alojamiento de guía | Ø6 mm | Ø6 mm |
+| Diámetro de caja de asiento | Ø31 mm | Ø35 mm |
+| Plano de fondo: punto YZ en coordenadas nativas | (25,859; 10,655) mm | (−23,701; 6,080) mm |
+| Ancho radial del anillo comprobado | 0,5 mm | 0,5 mm |
+
+Estos valores materializan las superficies como **cotas de estudio**, sin selección de guía o inserto comercial, ajuste, retención ni aprobación de pared. La coordenada X de cada fondo es la de su eje. Los planos son perpendiculares a los ejes correspondientes; las coordenadas no son referencias de inspección aprobadas. No se asigna una longitud útil de inserción a partir de las extensiones antiguas de cara.
+
+El alojamiento Ø6 está en el saliente de guía, separado axialmente del fondo de asiento. El anillo de apoyo pertenece a la caja, alrededor de la abertura hacia la cámara; ambos elementos conservan el eje de válvula.
+
+El [alcance por superficies y contornos](../results/definicion-piezas/alcance-culata-entrega.json) propone terminar los planos laterales F004/F251 de las bocas de gases y las catorce caras parciales Ø11 de distribución. Los contornos y paredes sin función demostrada quedan excluidos del mecanizado de entrega; las cavidades conservan su geometría sin atribuirles un circuito. Ningún cilindro liso se convierte en rosca. La instalación de guías/asientos y sus acabados funcionales continúa fuera de planta.
 
 | Interfaz | Parámetros que debe contener la revisión del cuerpo | Dato que falta y responsable de aportarlo |
 |---|---|---|
@@ -173,7 +182,30 @@ por F095 y F103. En B-2 un sentido alcanza F073, toro de otra galería del
 sólido sin rellenar, y el otro alcanza la muñequilla F125. En B-4 el centro
 del haz llega a F014 y tres rayos a F164, toro de acuerdo de F163, así que
 esa boca no es única. El impacto de B-3 en F129 no acredita el disco Ø5 ni
-la contención. Estos límites corresponden al sólido original con galerías curvas.
+la contención. Estos límites corresponden al sólido original con galerías curvas. La revisión siguiente cambia los ejes de taladrado y se comprueba sobre una copia con las galerías rellenadas.
+
+### Revisión geométrica 2 del cigüeñal
+
+La [copia de entrega](../data/cad/entrega/ciguenal-entrega.f3d) sustituye las cuatro galerías curvas por **cuatro redes separadas de dos taladros ciegos intersectantes**, Ø5 de comparación. Cada taladro se realiza desde una boca funcional de su pareja. La unión se sitúa dentro del brazo y se sobrepasa 5 mm sobre cada eje para producir un solape finito. Esta disposición elimina el tramo intermedio independiente, la perforación auxiliar y su cierre.
+
+| Red | Pareja, caras de la referencia original | Nudo XYZ, mm | Ángulo circunferencial de las bocas |
+|---|---|---|---|
+| 1 | F095 → F103 | (−134; 0; 20) | 45° |
+| 2 | F111 → F125 | (−248; 0; −20) | 135° |
+| 3 | F139 → F147 | (−372; 0; −20) | 225° |
+| 4 | F155 → F163 | (−476; 0; 20) | 45° |
+
+El ángulo se mide en YZ desde +Z hacia +Y, alrededor del eje X de cada muñón. Los puntos exactos de boca, direcciones y extremos cilíndricos están en la [traza de diseño](../results/definicion-piezas/revision-ciguenal-diseno.json). Se conservan las parejas, pero cambian la posición circunferencial y la huella de las bocas; su interacción con el cojinete y la alimentación exige validación funcional.
+
+La comprobación utiliza el sólido curado, con F070–F093 eliminadas y rellenadas mediante curación de caras. Esa base tiene 152 caras, un único volumen sólido y ningún cilindro Ø5 de las galerías antiguas. Se contrastan tipos y envolventes de las caras exteriores con la referencia. F164 y los restantes acuerdos exteriores se conservan.
+
+Para cada cilindro completo, la intersección booleana con cada cara del cuerpo detecta únicamente la boca de su muñón. La porción exterior es única y se limita a la entrada. Los dos cilindros de cada red tienen intersección sólida de volumen positivo; las redes tienen intersección vacía entre sí. La sustracción de las cuatro redes deja un sólido cerrado de 176 caras. Los ocho ejes de taladrado generan dieciséis caras cilíndricas por las particiones de las intersecciones; no son dieciséis taladros.
+
+En el sólido revisado, cada uno de los ocho muñones de esas parejas tiene un solo lazo interior de boca, cerrado por una arista. F174 no tiene lazo interior nuevo. Esta comprobación topológica se conserva en la traza junto con las comprobaciones de los cilindros.
+
+También se comprueba una aproximación cilíndrica libre de 95 mm, entre 100 y 5 mm antes del punto de boca, con el mismo Ø5. Esta comprobación no incluye portaherramientas, dimensiones de máquina ni una longitud de herramienta seleccionada. La búsqueda usa puntos para cribar candidatos; la aceptación geométrica descrita se realiza con booleanos de los cilindros completos.
+
+El Ø5 conserva su condición de comparación. Los fondos planos representados son los del modelo de estudio; la forma real de fondo y la profundidad de trabajo dependen del proceso y deben comprobarse de nuevo si cambian. Siguen pendientes el dimensionado hidráulico, la alimentación, pérdidas, pared mínima admisible, fatiga, efecto de bocas tras inducción, desbarbado, limpieza e inspección. Esta revisión aporta una geometría de comunicaciones y acceso; no libera el cigüeñal para fabricación.
 
 FEUER powertrain documenta el taladrado de galerías de aceite en cigüeñales
 en *Production → Drilling*. Respalda estudiar una geometría recta producible
@@ -182,16 +214,8 @@ El estudio experimental de J-STAGE, pp. 155–160, respalda atender a las
 rebabas de intersección sin transferir resultados de sus probetas al caso.
 Ambos originales y pasajes están en el registro de fuentes.
 
-Para liberar una revisión basada en P-CIG-5-B faltan: comprobar en un sólido revisado la contención
-continua, la pared mínima y las bocas completas; comprobar el acceso desde
-el exterior; definir caudal y alimentación, pérdidas y función de cada
-comunicación; evaluar tensiones/fatiga y efecto de las bocas tras inducción;
-definir desbarbado, limpieza e inspección interior. La longitud tabulada no
-es profundidad de trabajo, longitud de herramienta ni tiempo de fabricación.
-La necesidad de acceso se ha identificado geométricamente en B, pero no
-se añaden accesos auxiliares, tapones o cierres al CAD sin resolver su
-especificación y ubicación. El cigüeñal de referencia
-no se ha modificado.
+La longitud tabulada no es profundidad de trabajo, longitud de herramienta
+ni tiempo de fabricación. El cigüeñal de referencia no se ha modificado.
 
 ## Preformas de referencia y superficies
 
@@ -201,7 +225,7 @@ superficies de una preforma ya existente.
 
 | Referencia | Entrada vigente | Definición geométrica propuesta | Pendientes que impiden construir el sólido |
 |---|---|---|---|
-| PF-CUL-01, rev. 1 | Fundición por gravedad AlSi7MgCu0.5 T5 del proveedor. | Contorno colado con reservas locales en caras e interfaces mecanizadas; cavidades que se reciban de fundición expresamente identificadas; alojamientos de guías/asientos según CUL-E-01. | Conjugados, aleación EN y propiedades T5 acordadas, proceso/molde/machos, partición y salidas, variación local y cotas/tolerancias de recepción. |
+| PF-CUL-01, rev. 1 | Fundición por gravedad AlSi7MgCu0.5 T5 del proveedor. | Contorno colado con reservas locales en caras e interfaces mecanizadas; cavidades de fundición identificadas y alojamientos según CUL-E-01, revisión geométrica 2. | Conjugados, aleación EN y propiedades T5 acordadas, proceso/molde/machos, partición y salidas, variación local y cotas/tolerancias de recepción. |
 | PF-CIG-01, rev. 1 | Forjado 42CrMo4 +QT del proveedor. | Contorno de brazos/contrapesos y reservas diferenciadas en muñones, brida y extremo. Se propone recibir macizas las zonas de conductos y fijaciones que se crearán en planta. | Modalidad de forja, partición/salidas/radios, sección efectiva y propiedades +QT, interfaz final de muñones/extremos y geometría de conductos aprobada. |
 
 La forja en matriz es una posibilidad por estudiar, no una modalidad
@@ -212,13 +236,13 @@ superficies permanecen de forja y su integridad aceptable.
 | Pieza y zona | Superficie recibida propuesta | Transformación y entrega | Fundamento necesario para el sobrematerial local |
 |---|---|---|---|
 | Culata CUL-1, caras | Caras coladas con reserva individual. | Planos de unión inferior y cierres superiores. | Variación de moldeo, referencias, estabilidad de T5 y requisitos de sellado de los conjugados. |
-| Culata CUL-2, guías/asientos | Salientes y material alrededor de las futuras cajas; macizo o prenúcleo sin decidir. | Alojamientos previos al montaje externo. | Diámetros exteriores de insertos, apoyos, retención, pared residual y desplazamiento de machos si existen. |
+| Culata CUL-2, guías/asientos | Salientes y material alrededor de los ejes ya fijados; macizo o prenúcleo sin decidir. | Ocho alojamientos nuevos y ocho cajas con fondos modelados. El Ø12 exterior se conserva; ajustes y dimensiones conjugadas pendientes. | Diámetros exteriores de insertos, retención, pared residual y desplazamiento de machos si existen. |
 | Culata CUL-3/CUL-6, cavidades | Paredes coladas solo donde lo especifique el plano de fundición. | Conservar esas paredes; definir aparte qué bocas se mecanizan y la aceptación de circuitos. | Plano de machos, identificación de circuitos, espesores y posición. No imponer stock en todas las paredes internas. |
-| Culata CUL-4, distribución | Reserva local en futuros apoyos. | Alojamiento completo condicionado a sus cierres. | Conjugados y geometría completa; Ø11 parcial no es un apoyo completo aceptado. |
+| Culata CUL-4, distribución | Reserva local en futuros apoyos. | Catorce superficies parciales identificadas; alojamiento completo condicionado a sus cierres. | Conjugados y geometría completa; Ø11 parcial no es un apoyo completo aceptado. |
 | Culata CUL-5, fijaciones | Zonas macizas o prenucleadas según suministro pendiente. | Fijaciones, centradores y conexiones con función definida. | Tipo de unión, tamaños, posición y eventual prenúcleo; las caras lisas no definen roscas. |
 | Cigüeñal CIG-1/CIG-2 | Reservas radiales y axiales distintas por apoyo/muñequilla. | Mecanizado, inducción localizada y acabado posterior. | Variación de forja/+QT, superficie a sanear, deformación y reserva de acabado tras inducción. La capa endurecida debe verificarse después del acabado. |
 | Cigüeñal CIG-3/CIG-4 | Reservas por cara y diámetro de brida/extremo. | Interfaces de unión y fijaciones. | Centrados, transmisión de par y cotas útiles, además de variación de forja/+QT. |
-| Cigüeñal CIG-5 | Propuesta de zonas macizas. | Crear las comunicaciones aprobadas y entregar limpias. | Contorno de conductos, paredes y accesos; es volumen por crear, no stock uniforme alrededor del agujero final. |
+| Cigüeñal CIG-5 | Propuesta de zonas macizas. | Cuatro redes de dos taladros intersectantes según P-CIG-5-B, revisión geométrica 2. | Dimensionado hidráulico, fatiga, fondos, desbarbado, limpieza y aceptación. Ø5 de comparación, sin sobrematerial asignado. |
 | Cigüeñal CIG-6 | Contorno de forja por definir en brazos y contrapesos. | Mantener superficies autorizadas; correcciones de equilibrio pendientes. | Flujo de fibra, radios de matriz, salidas, +QT, fatiga y zonas admisibles de corrección. |
 
 ### Criterio para dimensionar las reservas
@@ -261,7 +285,7 @@ sección efectiva, modalidad de forja y aceptación del lote +QT.
 | Componentes conjugados de culata | Planos de guía, asiento, bloque/junta y cierres; referencias y retención. | Autor y responsable del montaje externo. |
 | Suministro de culata | Correspondencia de aleación, garantías T5, plano de fundición y variación por zona. | Autor y fundición. |
 | Suministro de cigüeñal | Modalidad, sección efectiva, norma aplicable, propiedades +QT y plano de forja. | Autor y forjador. |
-| Conductos P-CIG-5-B | Resolver acceso y cierre en zona autorizada; sólido revisado y validación de lubricación, fatiga y limpieza. La alternativa directa A queda rechazada. | Autor y especialistas de diseño/proceso. |
+| Conductos de sustitución | Geometría de cuatro redes modelada y comprobada mediante booleanos. Dimensionar hidráulica, pared admisible, fatiga y acabados; validar desbarbado y limpieza. | Autor y especialistas de diseño/proceso. |
 | Aceptación de entrega | Tolerancias, textura, inducción residual, integridad, limpieza y protección. | Autor, proveedor y receptor de cada etapa. |
 
 La condición de suministro debe acordar identificación y documentos de lote,

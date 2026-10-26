@@ -1,0 +1,371 @@
+{
+  "revision": "P-CIG-5-B revision geometrica 2",
+  "conjuntos": [
+    {
+      "conjunto": 1,
+      "pareja": [
+        "F095",
+        "F103"
+      ],
+      "diametro_comparacion_mm": 5,
+      "nudo_mm": [
+        -134,
+        0,
+        20
+      ],
+      "bocas_eje_superficie_mm": [
+        [
+          -112.6,
+          22.627416997969522,
+          22.627416997969522
+        ],
+        [
+          -184.00000000000003,
+          21.213203435596427,
+          65.21320343559643
+        ]
+      ],
+      "direcciones_entrada": [
+        [
+          -0.6846945515462035,
+          -0.7239658473866206,
+          -0.0840643973434399
+        ],
+        [
+          0.7075148685831716,
+          -0.3001731368192816,
+          -0.6397802737392038
+        ]
+      ],
+      "finales_cilindricos_mm": [
+        [
+          -137.42347275773102,
+          -3.619829236933103,
+          19.579678013282802
+        ],
+        [
+          -130.46242565708414,
+          -1.500865684096408,
+          16.80109863130398
+        ]
+      ],
+      "solape_finito_verificado": true,
+      "comprobaciones": [
+        {
+          "caras_exteriores_cruzadas": [
+            "F095"
+          ],
+          "porciones_exteriores": 1,
+          "aproximacion_cilindrica_libre_mm": 95
+        },
+        {
+          "caras_exteriores_cruzadas": [
+            "F103"
+          ],
+          "porciones_exteriores": 1,
+          "aproximacion_cilindrica_libre_mm": 95
+        }
+      ],
+      "acceso_auxiliar": false,
+      "cierre_auxiliar": "No requerido: dos entradas en bocas funcionales",
+      "caras_cilindricas_por_taladro": [
+        2,
+        2
+      ]
+    },
+    {
+      "conjunto": 2,
+      "pareja": [
+        "F111",
+        "F125"
+      ],
+      "diametro_comparacion_mm": 5,
+      "nudo_mm": [
+        -248,
+        0,
+        -20
+      ],
+      "bocas_eje_superficie_mm": [
+        [
+          -241.0,
+          22.627416997969522,
+          -22.62741699796952
+        ],
+        [
+          -298.0,
+          21.213203435596427,
+          -65.21320343559643
+        ]
+      ],
+      "direcciones_entrada": [
+        [
+          -0.29373847524580626,
+          -0.9495061382478008,
+          0.11025335183121143
+        ],
+        [
+          0.7075148685831714,
+          -0.3001731368192817,
+          0.6397802737392039
+        ]
+      ],
+      "finales_cilindricos_mm": [
+        [
+          -249.46869237622903,
+          -4.747530691239004,
+          -19.448733240843943
+        ],
+        [
+          -244.46242565708414,
+          -1.5008656840964085,
+          -16.80109863130398
+        ]
+      ],
+      "solape_finito_verificado": true,
+      "comprobaciones": [
+        {
+          "caras_exteriores_cruzadas": [
+            "F111"
+          ],
+          "porciones_exteriores": 1,
+          "aproximacion_cilindrica_libre_mm": 95
+        },
+        {
+          "caras_exteriores_cruzadas": [
+            "F125"
+          ],
+          "porciones_exteriores": 1,
+          "aproximacion_cilindrica_libre_mm": 95
+        }
+      ],
+      "acceso_auxiliar": false,
+      "cierre_auxiliar": "No requerido: dos entradas en bocas funcionales",
+      "caras_cilindricas_por_taladro": [
+        2,
+        2
+      ]
+    },
+    {
+      "conjunto": 3,
+      "pareja": [
+        "F139",
+        "F147"
+      ],
+      "diametro_comparacion_mm": 5,
+      "nudo_mm": [
+        -372,
+        0,
+        -20
+      ],
+      "bocas_eje_superficie_mm": [
+        [
+          -355.0,
+          -22.62741699796952,
+          -22.627416997969526
+        ],
+        [
+          -412.0,
+          -21.213203435596423,
+          -65.21320343559643
+        ]
+      ],
+      "direcciones_entrada": [
+        [
+          -0.5980936960527776,
+          0.796077380261355,
+          0.09243773784632277
+        ],
+        [
+          0.6251347966392546,
+          0.3315277903944677,
+          0.7066086683780206
+        ]
+      ],
+      "finales_cilindricos_mm": [
+        [
+          -374.99046848026387,
+          3.980386901306775,
+          -19.537811310768387
+        ],
+        [
+          -368.8743260168037,
+          1.6576389519723387,
+          -16.466956658109897
+        ]
+      ],
+      "solape_finito_verificado": true,
+      "comprobaciones": [
+        {
+          "caras_exteriores_cruzadas": [
+            "F139"
+          ],
+          "porciones_exteriores": 1,
+          "aproximacion_cilindrica_libre_mm": 95
+        },
+        {
+          "caras_exteriores_cruzadas": [
+            "F147"
+          ],
+          "porciones_exteriores": 1,
+          "aproximacion_cilindrica_libre_mm": 95
+        }
+      ],
+      "acceso_auxiliar": false,
+      "cierre_auxiliar": "No requerido: dos entradas en bocas funcionales",
+      "caras_cilindricas_por_taladro": [
+        2,
+        2
+      ]
+    },
+    {
+      "conjunto": 4,
+      "pareja": [
+        "F155",
+        "F163"
+      ],
+      "diametro_comparacion_mm": 5,
+      "nudo_mm": [
+        -476,
+        0,
+        20
+      ],
+      "bocas_eje_superficie_mm": [
+        [
+          -469.00000000000006,
+          22.627416997969522,
+          22.627416997969522
+        ],
+        [
+          -526.0,
+          21.213203435596427,
+          65.21320343559643
+        ]
+      ],
+      "direcciones_entrada": [
+        [
+          -0.29373847524580404,
+          -0.9495061382478015,
+          -0.11025335183121165
+        ],
+        [
+          0.7075148685831714,
+          -0.3001731368192817,
+          -0.6397802737392039
+        ]
+      ],
+      "finales_cilindricos_mm": [
+        [
+          -477.468692376229,
+          -4.747530691239008,
+          19.448733240843943
+        ],
+        [
+          -472.46242565708417,
+          -1.5008656840964085,
+          16.80109863130398
+        ]
+      ],
+      "solape_finito_verificado": true,
+      "comprobaciones": [
+        {
+          "caras_exteriores_cruzadas": [
+            "F155"
+          ],
+          "porciones_exteriores": 1,
+          "aproximacion_cilindrica_libre_mm": 95
+        },
+        {
+          "caras_exteriores_cruzadas": [
+            "F163"
+          ],
+          "porciones_exteriores": 1,
+          "aproximacion_cilindrica_libre_mm": 95
+        }
+      ],
+      "acceso_auxiliar": false,
+      "cierre_auxiliar": "No requerido: dos entradas en bocas funcionales",
+      "caras_cilindricas_por_taladro": [
+        2,
+        2
+      ]
+    }
+  ],
+  "galerias_originales_sustituidas": true,
+  "solido_entrega": {
+    "cuerpo": "Ciguenal entrega - 4 redes de 2 taladros - diametro comparacion 5 mm",
+    "es_solido": true,
+    "lumps": 1,
+    "caras": 176,
+    "caras_cilindricas_diametro_5": 16
+  },
+  "verificacion": "Booleanos cilindro/caras del cuerpo curado: solo las bocas de cada pareja. Solape sólido positivo y redes disjuntas. Aproximación cilíndrica comprobada; no incluye portaherramientas.",
+  "pendientes": [
+    "Dimensionado hidráulico y alimentación",
+    "Fatiga y efecto de bocas tras inducción",
+    "Geometría de fondo según proceso",
+    "Desbarbado, limpieza, inspección y aceptación"
+  ],
+  "bocas_en_solido_revisado": [
+    {
+      "cara_referencia": "F095",
+      "lazos_interiores": 1,
+      "aristas_por_boca": [
+        1
+      ]
+    },
+    {
+      "cara_referencia": "F103",
+      "lazos_interiores": 1,
+      "aristas_por_boca": [
+        1
+      ]
+    },
+    {
+      "cara_referencia": "F111",
+      "lazos_interiores": 1,
+      "aristas_por_boca": [
+        1
+      ]
+    },
+    {
+      "cara_referencia": "F125",
+      "lazos_interiores": 1,
+      "aristas_por_boca": [
+        1
+      ]
+    },
+    {
+      "cara_referencia": "F139",
+      "lazos_interiores": 1,
+      "aristas_por_boca": [
+        1
+      ]
+    },
+    {
+      "cara_referencia": "F147",
+      "lazos_interiores": 1,
+      "aristas_por_boca": [
+        1
+      ]
+    },
+    {
+      "cara_referencia": "F155",
+      "lazos_interiores": 1,
+      "aristas_por_boca": [
+        1
+      ]
+    },
+    {
+      "cara_referencia": "F163",
+      "lazos_interiores": 1,
+      "aristas_por_boca": [
+        1
+      ]
+    },
+    {
+      "cara_referencia": "F174",
+      "lazos_interiores": 0,
+      "aristas_por_boca": []
+    }
+  ]
+}

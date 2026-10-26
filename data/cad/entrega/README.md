@@ -1,0 +1,25 @@
+# Modelos de entrega
+
+Copias de diseño creadas mediante el MCP de Fusion a partir de Culata v2,
+revisión 2, y Ciguenal v1, revisión 1. Cada archivo contiene un solo cuerpo
+sólido. La geometría y las condiciones están en los documentos dueños:
+[definición técnica](../../../docs/definicion-tecnica-piezas.md) y
+[fabricabilidad](../../../docs/preformas-fabricabilidad.md).
+
+| Pieza | Fusion editable | STEP | Geometría de estudio |
+|---|---|---|---|
+| Culata | [culata-entrega.f3d](culata-entrega.f3d) | [culata-entrega.step](culata-entrega.step) | Ocho alojamientos Ø6 y ocho cajas Ø31/Ø35 con fondos anulares; ajustes y conjugados pendientes. |
+| Cigüeñal | [ciguenal-entrega.f3d](ciguenal-entrega.f3d) | [ciguenal-entrega.step](ciguenal-entrega.step) | Cuatro redes separadas de dos taladros ciegos intersectantes Ø5 de comparación. |
+
+Los documentos de nube se llaman «Culata entrega» y «Ciguenal entrega».
+Sus identificadores y versiones, las huellas de los archivos y la comprobación
+por reimportación están en el [manifiesto](../../../results/definicion-piezas/revision-entrega-fusion.json).
+Fusion y STEP se han reimportado: en ambos sentidos, la diferencia booleana
+respecto al cuerpo de trabajo es vacía. Esta equivalencia geométrica no
+acredita una tolerancia ni la aptitud industrial de las piezas.
+
+El [script de diseño](../../../scripts/fusion_diseno_entrega.py) reconstruye
+las copias mediante el MCP con escritura, usando los documentos originales
+indicados abiertos. Sustituye el contenido de las copias «… entrega», las
+guarda y vuelve a exportarlas. Los valores de estudio no son dimensiones
+comerciales ni ajustes; cualquier cambio requiere repetir las comprobaciones.

@@ -2,6 +2,8 @@
 
 Estas fichas caracterizan las piezas del caso y separan lo medido, las decisiones de material y las propuestas de requisitos. No constituyen planos de fabricación liberados. Se mantienen piezas genéricas, sin asignar marca, modelo de motor o prestaciones.
 
+Las [revisiones geométricas de entrega](../results/definicion-piezas/revision-entrega-fusion.json) están modeladas y guardadas aparte en Fusion y en [data/cad/entrega](../data/cad/entrega/). CUL-E-01, revisión geométrica 2, y P-CIG-5-B, revisión geométrica 2, definen la propuesta de entrega. Los volúmenes y masas de las tablas siguientes corresponden a los cuerpos originales medidos; no se trasladan a las revisiones.
+
 ## Base geométrica y procedencia
 
 La inspección se ha realizado mediante el MCP de Autodesk Fusion 2706.1.14 el 2026-10-26. Se seleccionan exclusivamente el cuerpo «Cuerpo1» del componente «Culata» de «Culata v2», revisión 2, y el cuerpo «Cuerpo1» del componente «Ciguenal v1» de «Ciguenal v1», revisión 1. El ensamblaje de culata contiene otros componentes que no se agregan al alcance ni a su masa.
@@ -20,7 +22,7 @@ La [comprobación de interfaces](../results/definicion-piezas/interfaces-fusion.
 |---|---|
 | Material elegido | **AlSi7MgCu0.5 T5**, fundición por gravedad, recibida del proveedor en esa condición. Decisión del caso; correspondencia UNE-EN exacta pendiente de cerrar. |
 | Preforma recibida | No se ha localizado un sólido de entrada. [PF-CUL-01, rev. 1](preformas-fabricabilidad.md#preformas-de-referencia-y-superficies) define zonas y parámetros pendientes para el suministro; no es una preforma dimensionada. No se calculan masa de entrada, sobrematerial numérico ni volumen retirado. |
-| Pieza final | Cuerpo mecanizado con sus alojamientos. No se instalan asientos, guías, válvulas, levas, tapa ni colector. La instalación externa requiere definir una interfaz de entrega. |
+| Pieza final | Cuerpo con ocho alojamientos de guía y ocho cajas de asiento en la revisión geométrica de entrega, sin instalar guías, asientos, válvulas, levas, tapa ni colector. Se conservan los ocho ejes a 8° de Z. Las cotas de estudio no fijan los ajustes ni la retención. |
 | Envolvente XYZ medida | **566,90 × 270,00 × 80,56 mm**. No incluye útiles, apoyos o preforma. |
 | Volumen de Fusion | **5.338,608 cm³**, precisión solicitada y devuelta VeryHigh. No es una medida de pieza física. |
 | Masa nominal derivada | **14,20 kg**, usando 2.660 kg/m³ como referencia preliminar ya aceptada. La ficha Raffmetal publica 2,66 kg/dm³ aproximados para EN AC-45500, AlSi7Cu0,5Mg; no acredita equivalencia exacta con la denominación elegida ni propiedades T5. |
@@ -35,7 +37,7 @@ Las [vistas originales de Fusion](../results/definicion-piezas/vistas/culata-inf
 |---|---|---|
 | CUL-1 | Cara inferior plana F784, z = 0. Caras superiores F255 y F258, z = 80,559 mm. | Plano de unión inferior alrededor de cámaras y caras de cierre superior. Falta el plano de bloque, junta y tapa conjugados para definir sellado y tolerancias. |
 | CUL-2 | Cuatro cámaras, superficies cónicas F343, F342, F354 y F353. Ejes en x = −490,919; −376,919; −262,919; −148,919 mm, y = 0. Paso **114,00 mm**. Dos ejes de válvula por cámara, a **8° de Z**, cada uno con tramos cilíndricos colineales Ø3,5, Ø12 y Ø30 o Ø34 mm. | Los ocho tramos Ø3,5 F693–F700 coinciden con ejes y diámetros nominales de los vástagos del ensamblaje. No se denominan alojamientos de guía ni se confunden con los conductos de gases. La geometría no determina cilindrada ni una interfaz de entrega válida antes de instalar guías/asientos. |
-| CUL-3 | Cuatro tramos cilíndricos laterales Ø30 mm, F279–F282, y cuatro Ø34 mm, F494–F497. | Bocas de conductos de intercambio de gases. La asignación admisión/escape y la continuidad completa requieren contraste del conjunto. |
+| CUL-3 | Cuatro tramos cilíndricos laterales Ø30 mm, F279–F282, y cuatro Ø34 mm, F494–F497. | Bocas de escape y admisión, respectivamente, relacionadas por las transiciones tóricas con los ejes de válvula identificados. La entrega propuesta incluye los planos laterales F004/F251; las paredes de los conductos se conservan. No se certifica el comportamiento del flujo. |
 | CUL-4 | Superficies cilíndricas parciales longitudinales Ø11 mm sobre dos ejes, y = 35,68 y −34,17 mm, z = 80,56 mm. F257, F329 y F638 pertenecen al primero. | Candidatas a apoyos de distribución. Tres caras no equivalen a tres apoyos. No acreditan ajuste ni alineación del alojamiento completo sin sus cierres conjugados. |
 | CUL-5 | Taladros y fijaciones; ejemplos F000/F006 Ø10 mm y F015 Ø13 mm. | Falta distinguir tornillos, centradores y conexiones. Un cilindro liso no acredita una rosca o ajuste. |
 | CUL-6 | Cavidades y ventanas entre cámaras y caras exteriores. | Deben identificarse refrigeración, lubricación y comunicaciones. La forma visible no acredita estanqueidad ni ausencia de rebabas internas. |
@@ -44,7 +46,7 @@ Las [vistas originales de Fusion](../results/definicion-piezas/vistas/culata-inf
 
 ### Entrega del cuerpo antes del montaje externo
 
-La frontera ya está decidida en el [documento del caso](../TFG_Memoria/docs/emplazamiento-ahp-caso-datos.md): la planta mecaniza los alojamientos y entrega el cuerpo lavado; guías y asientos se instalan fuera. Lo pendiente es la definición dimensional de esa entrega.
+La frontera ya está decidida en el [documento del caso](../TFG_Memoria/docs/emplazamiento-ahp-caso-datos.md): la planta mecaniza los alojamientos y entrega el cuerpo lavado; guías y asientos se instalan fuera. La revisión modela las superficies nuevas sobre los ocho ejes medidos. Los diámetros de ajuste, la retención y la pared mínima admisible siguen sin valor.
 
 La comparación se realiza en un mismo contexto de ensamblaje, sin mezclar coordenadas nativas y posiciones de los componentes. F693–F696 se corresponden con los cuatro vástagos de escape y F697–F700 con los de admisión. La diferencia nominal entre diámetro del tramo Ø3,5 y diámetro del vástago es nula dentro del cálculo; ello no acredita una holgura de funcionamiento. Esas superficies Ø3,5 no pueden asumirse como alojamientos para insertar guías de espesor positivo.
 
@@ -60,7 +62,11 @@ El mismo examen registra siete caras cilíndricas Ø11 en cada eje longitudinal 
 | Alojamiento de asiento en el cuerpo | Diámetro, profundidad, apoyo axial, forma y relación con el eje correspondiente, textura y aristas. | Dimensiones y material del inserto, retención y operaciones posteriores. La banda de contacto con la válvula no se acepta como superficie del cuerpo de aluminio sin inserto. |
 | Cuerpo entregado | Identificación de revisión y lote, conformidad de las superficies mecanizadas, limpieza, secado y protección según criterios acordados. | Responsabilidad de instalación y acabado, controles posteriores y tratamiento de una no conformidad atribuible al alojamiento. |
 
-La tabla identifica características a cerrar, sin imponer ajustes o valores. El CAD se conserva como referencia geométrica: no se ha revisado para representar los alojamientos de entrega ni se ha demostrado su compatibilidad con guías y asientos concretos. Esa revisión debe preceder a la definición de sobremateriales y operaciones sobre estas zonas.
+La [revisión CUL-E-01, geométrica 2](../results/definicion-piezas/revision-culata-diseno.json) representa ocho alojamientos nuevos de guía y ocho cajas con fondo anular plano. Fusion devuelve un único sólido cerrado y, en cada fondo, una cara plana con dos lazos. Los fondos se han creado por mecanizado en la revisión; no se reutilizan los extremos de los salientes como apoyos de asiento.
+
+El modelo utiliza Ø6 para las guías y Ø31/Ø35 para las cajas de escape/admisión como **cotas de estudio geométrico**, con anillos de 0,5 mm de ancho radial. No son dimensiones comerciales ni ajustes elegidos. Los diámetros conjugados, las longitudes útiles, la retención y los mínimos estructurales siguen sin valor. La adaptación a los componentes externos exige volver a comprobar la geometría.
+
+El [alcance de entrega](../results/definicion-piezas/alcance-culata-entrega.json) identifica las ocho bocas de gases, los planos F004/F251 y las catorce superficies parciales de distribución. Conserva un censo de paredes cilíndricas interiores y contornos planos sin función acreditada: quedan excluidos del mecanizado de entrega. Las cavidades CUL-6 conservan su forma; no se les atribuye refrigeración o lubricación ni se añade ensayo de un circuito no identificado.
 
 ### Requisitos propuestos y pendientes
 
@@ -115,7 +121,7 @@ La adyacencia por aristas de las caras F070–F093 permite separar los siguiente
 
 En un punto de cada una de las 24 caras de pared se ha sondeado a ±0,1 mm de su normal: Fusion clasifica un lado como material y el otro como exterior al material. Es una comprobación local que complementa la adyacencia; no certifica sección mínima, caudal, pérdidas, limpieza o estanqueidad. No se ha acreditado una comunicación interior entre los cuatro conjuntos ni una alimentación desde F174.
 
-Las transiciones curvas del modelo requieren revisar cómo se producirían los conductos: no se deducen accesos, taladros de construcción, tapones ni una secuencia industrial a partir del número de caras. La [revisión de fabricabilidad](preformas-fabricabilidad.md#conductos-del-cigüeñal) calcula cuatro candidatos rectos y conserva las comprobaciones y límites pendientes. No son conductos aprobados. No se altera el cigüeñal de referencia ni se añaden operaciones a la ruta por esta observación.
+La [revisión P-CIG-5-B, geométrica 2](../results/definicion-piezas/revision-ciguenal-diseno.json) sustituye las galerías curvas en una copia mediante cuatro redes independientes de dos taladros ciegos intersectantes, Ø5 de comparación. Cada taladro entra por una boca funcional de su pareja; la disposición elimina el acceso auxiliar y el tapón. Cambian la posición circunferencial y la huella de las bocas. La [comprobación de fabricabilidad](preformas-fabricabilidad.md#revisión-geométrica-2-del-cigüeñal) contrasta los cilindros completos con el cuerpo curado, el solape y la independencia de las redes. La alimentación hidráulica, la fatiga y la aceptación industrial siguen pendientes; la [ruta](rutas-fabricacion.md#cigüeñal) conserva esas condiciones.
 
 ### Requisitos propuestos y pendientes
 
@@ -180,7 +186,7 @@ La dureza de catálogo no se convierte en requisito ni acredita conformidad con 
 
 Las masas se calculan como m = V × ρ / 10⁹ con V en mm³, ρ en kg/m³ y m en kg. La [derivación](../scripts/derivar_definicion_piezas.py) comprueba coherencia de los ejes y pasos; la comprobación de vigencia contrasta las huellas de sus entradas. No se actualizan resultados históricos de emplazamiento.
 
-El trabajo identifica los cuerpos de referencia, relaciona los tramos de válvula con el ensamblaje y localiza cuatro comunicaciones internas del cigüeñal. La frontera de entrega de culata está fijada; sus alojamientos antes del montaje externo siguen sin definición aprobada. Permanecen abiertos los planos de preforma, la equivalencia normalizada exacta de culata y T5, el suministro de ambos materiales, la fabricación de los conductos curvos y los valores funcionales de aceptación. Las tablas no los sustituyen por valores arbitrarios.
+Las copias de entrega representan los alojamientos y fondos de la culata y las cuatro redes rectas del cigüeñal. Permanecen abiertos los planos y ajustes de los componentes conjugados, las preformas, la equivalencia normalizada exacta de culata y T5, el suministro de ambos materiales y la validación hidráulica, estructural y de aceptación. Las cotas de estudio permiten revisar la forma; no sustituyen esos datos.
 
 ## Fuentes técnicas
 

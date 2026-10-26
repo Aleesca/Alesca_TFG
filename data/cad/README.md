@@ -10,8 +10,8 @@ cigüeñal, generadas desde Autodesk Fusion según sus cabeceras:
 
 Se conservan como material inicial para el caso base. Su incorporación inicial no
 supone que las geometrías estén validadas. El uso como cuerpos finales y las
-medidas disponibles se detallan a continuación; las preformas y los archivos
-editables siguen pendientes.
+medidas disponibles se detallan a continuación. Las revisiones editables de
+entrega están en [entrega/](entrega/README.md). Las preformas siguen pendientes.
 
 El [criterio metodológico confirmado](../../docs/criterio-inicial-modelado-evaluacion.md#modelos-cad-de-culata-y-cigüeñal)
 define su función en el estudio.
