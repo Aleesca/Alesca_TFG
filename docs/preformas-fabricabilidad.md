@@ -140,13 +140,12 @@ certifica contención continua o espesor mínimo. No se usa la clasificación
 «fuera del material» dentro de una galería actual como prueba de una salida
 libre al exterior.
 
-**Propuesta P-CIG-5-B, condicionada:** tres cilindros rectos Ø5 de comparación
+**P-CIG-5-B, estudio inicial no adoptado como entrega:** tres cilindros rectos Ø5 de comparación
 sobre las prolongaciones de los ejes terminales e intermedio ya medidos,
 unidos en las intersecciones de sus ejes. Los nudos pueden quedar fuera de
 las caras cilíndricas finitas originales: en B-1, el primero queda en
-z = −21,091 mm. Se está proponiendo retirar material adicional, no leyendo
-una unión ya representada. Es una sustitución de las curvas, no su
-reproducción ni la adición de perforaciones a las galerías originales. Los
+z = −21,091 mm. Ese trazado retiraría material adicional; no lee una unión
+ya representada. Sustituiría las curvas, sin conservar las galerías originales. Los
 tramos entre boca–intersección–intersección–boca tienen estas longitudes:
 
 | Conjunto B | Tramo desde apoyo | Tramo intermedio | Tramo hasta muñequilla | Primeras caras ajenas al propio conducto al prolongar el eje intermedio por cada extremo |
@@ -167,18 +166,14 @@ exterior: no se comprueban el volumen de entrada, la trayectoria completa
 o el cierre. Solo se exceptúan del cribado las paredes del propio conjunto;
 las de una galería vecina se consideran incidentales.
 
-Esta alternativa pone de manifiesto un requisito nuevo: acceder al tramo
-intermedio y cerrar la perforación auxiliar que quede. La mayoría de las
-salidas calculadas afectan a apoyos o muñequillas. En B-2 la prolongación
-por el primer extremo alcanza antes F073, pared de otra galería; esa
-dirección se descarta como acceso para mantener independientes los conjuntos.
-No se
-autoriza un cierre sobre una pista de cojinete. Antes de continuar hay que
-revisar el trazado o situar un acceso y un cierre en una zona autorizada,
-manteniendo explícitas las cuatro parejas de lubricación. El tipo de cierre,
-su alojamiento, retención, integridad y compatibilidad con inducción/acabado
-siguen sin definir. Se propone estudiar B bajo estas condiciones; **no hay
-una solución de conductos liberada**.
+Un [sondeo adicional desde fuera](../results/definicion-piezas/accesos-ciguenal-fusion.json) examina las prolongaciones hacia F129 en B-3 y hacia F014 en B-4, con un rayo central y 16 en un radio de 2,5 mm, a dos tolerancias de consulta. Los 17 primeros impactos corresponden a F129 en B-3 y a F014 en B-4. En B-4, tres rayos alcanzan además F164 entre F014 y el nudo: es una transición tórica adyacente a la muñequilla F163. Por ello no se admite esa prolongación como acceso resuelto. En B-3, los impactos adicionales registrados pertenecen a paredes de su propia galería original; esto tampoco demuestra contención continua, acceso de herramienta ni posibilidad de cierre. El sondeo se ha hecho sobre el sólido original con sus galerías curvas, no sobre un sólido con los recorridos sustituidos.
+
+P-CIG-5-B sobre los ejes medidos no se adopta. En B-1 la prolongación sale
+por F095 y F103. En B-2 un sentido alcanza F073, toro de otra galería del
+sólido sin rellenar, y el otro alcanza la muñequilla F125. En B-4 el centro
+del haz llega a F014 y tres rayos a F164, toro de acuerdo de F163, así que
+esa boca no es única. El impacto de B-3 en F129 no acredita el disco Ø5 ni
+la contención. Estos límites corresponden al sólido original con galerías curvas.
 
 FEUER powertrain documenta el taladrado de galerías de aceite en cigüeñales
 en *Production → Drilling*. Respalda estudiar una geometría recta producible
