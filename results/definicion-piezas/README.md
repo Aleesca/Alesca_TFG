@@ -4,8 +4,11 @@ Las fichas están en [definicion-tecnica-piezas.md](../../docs/definicion-tecnic
 
 El [diseño de estudio](../../docs/diseno-fabricacion-estudio.md) añade
 `estudio-fabricacion-fusion.json`, con sólidos, contactos, accesos y zonas
-de corrección. Se reconstruye con `fusion_estudio_fabricacion.py` mediante
-el MCP de Fusion. Sus huellas se comprueban con `consultar_json.py vigencia`.
+de corrección, y `estudio-fabricacion-calculos.json`, con reservas,
+equilibrio de contactos, masas y bandas de aceptación. Se reconstruyen
+con `fusion_estudio_fabricacion.py` mediante MCP Fusion y después con
+`scripts/uv.ps1 run --locked python scripts/calcular_estudio_fabricacion.py`.
+Sus huellas se comprueban con `consultar_json.py vigencia`.
 
 - `culata-fusion.json`: cuerpo «Cuerpo1» del componente «Culata», documento «Culata v2», revisión 2.
 - `ciguenal-fusion.json`: cuerpo «Cuerpo1», documento «Ciguenal v1», revisión 1.

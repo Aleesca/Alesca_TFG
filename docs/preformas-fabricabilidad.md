@@ -1,18 +1,19 @@
 # Preformas y fabricabilidad de culata y cigüeñal
 
-El [diseño de estudio](diseno-fabricacion-estudio.md) modela las preformas
-nominales PF-CUL-02 y PF-CIG-02, sus reservas y los lugares de contacto
-comprobados. Las referencias por zonas PF-CUL-01 y PF-CIG-01, revisión 1,
-se conservan abajo como antecedente. Los sólidos de estudio no son planos
-liberados de fundición o forja.
+El [diseño de estudio](diseno-fabricacion-estudio.md) concreta las preformas
+nominales PF-CUL-02 y PF-CIG-02, sus reservas y masas, los contactos de
+amarre y los objetivos de aceptación. Las referencias por zonas PF-CUL-01
+y PF-CIG-01, revisión 1, se conservan abajo como antecedente. Los sólidos
+de estudio no son planos liberados de fundición o forja.
 
 Los materiales y el alcance siguen los de la
 [definición técnica de piezas](definicion-tecnica-piezas.md): culata
 AlSi7MgCu0.5 T5 por gravedad y cigüeñal 42CrMo4 recibido +QT, con inducción
 localizada en planta. La alternativa T6 continúa sin aprobar. La planta
 entrega la culata mecanizada y lavada antes del montaje externo de guías y
-asientos. El diseño de estudio no acredita un útil industrial ni selecciona
-máquinas, herramientas comerciales, tiempos o dotaciones.
+asientos. El diseño de estudio comprueba contactos nominales y cargas
+idealizadas; no acredita un útil industrial ni selecciona máquinas,
+herramientas comerciales, tiempos o dotaciones.
 
 ## Geometría de origen y comprobaciones
 

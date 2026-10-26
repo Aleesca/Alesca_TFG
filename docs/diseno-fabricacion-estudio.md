@@ -1,15 +1,18 @@
-# Diseño de estudio de preformas y accesos
+# Diseño de estudio de preformas, amarres y aceptación
 
 El caso se concreta como **diseño nominal de estudio para el TFG**, por
-decisión del usuario. Las reservas de esta nota son hipótesis elegidas para
-modelar la entrada y comprobar el acceso. No son datos de un proveedor,
-resultados de ensayos ni una liberación industrial. Se mantienen la culata
-AlSi7MgCu0.5 T5, el cigüeñal 42CrMo4 recibido +QT, la inducción en planta y
-el montaje externo de guías y asientos.
+decisión del usuario. Las reservas, cargas, tolerancias y límites de este
+documento son hipótesis elegidas para calcular y comparar el proceso. No son
+datos de un proveedor, resultados de ensayos ni una liberación industrial.
+Se mantienen la culata AlSi7MgCu0.5 T5, el cigüeñal 42CrMo4 recibido +QT,
+la inducción en planta y el montaje externo de guías y asientos.
 
-Los [resultados geométricos](../results/definicion-piezas/estudio-fabricacion-fusion.json)
-conservan las comprobaciones y huellas. Esta nota no calcula reacciones ni
-bandas de aceptación.
+Los [datos de cálculo](../data/fabricacion/estudio-fabricacion.json) son la
+definición numérica del estudio; los
+[resultados geométricos](../results/definicion-piezas/estudio-fabricacion-fusion.json)
+y [cálculos](../results/definicion-piezas/estudio-fabricacion-calculos.json)
+conservan las comprobaciones y huellas. Las [rutas](rutas-fabricacion.md)
+mantienen la secuencia y los puntos de parada.
 
 ## Preformas nominales
 
@@ -51,10 +54,17 @@ retirados, también con la preforma conteniendo la entrega. La precisión
 de propiedades solicitada y devuelta por Fusion es VeryHigh; el pequeño
 residuo del balance está dentro del margen numérico documentado de la API.
 No se actualizan las masas históricas de los cuerpos originales ni se usan
-estos valores para dimensionar manutención. La contención booleana acredita
-el nominal; no acredita todos los brutos de una población variable.
+estos valores para dimensionar manutención.
 
-## Lugares de contacto
+Para cada reserva se exige `s − variaciones − saneado − acabado ≥ 0`.
+Las partidas son distintas y se suman en peor caso. Por ejemplo, la caja
+dispone de 0,5 mm radiales: 0,10 de variación del prenúcleo, 0,10 de
+descentrado, 0,05 de localización, 0,10 de saneado y 0,05 de acabado dejan
+0,10 mm de margen. Son presupuestos impuestos al estudio, no capacidad
+probada del suministro. La contención booleana acredita el nominal; no
+acredita automáticamente todos los brutos de una población variable.
+
+## Referencias y amarres de estudio
 
 En culata, A es el plano inferior en tres contactos, B el lateral terminado
 +Y en dos y C un contacto longitudinal del extremo existente. Antes de
@@ -72,29 +82,69 @@ cara y cada apoyo de 20 mm queda fuera de la pieza. Se verifican los seis
 estados de la secuencia, con las capas de los planos ya retiradas donde
 corresponde. No se apoyan bocas, fondos ni caras parciales de distribución.
 
-Fusion acepta cada disco Ø12 solo si la normal exterior medida en el
-centroide coincide con el cierre y la zapata de 20 mm no corta el sólido.
-`Plane.normal` puede apuntar al material: el fondo de la preforma, en
-z = −3 mm, tiene normal de plano +Z y normal de cara −Z. En el primer
-amarre el contrapunto queda en (−319,294; 0,662; −3) mm. En guías y cajas
-queda en (−319,282; 0,675; 0) mm, también con normal −Z. En los otros
-cuatro montajes la normal medida es +Z.
+Se eligen tres precargas de 2.500 N sobre los apoyos primarios, dos
+laterales de 3.000 N, una longitudinal de 2.000 N y 2.500 N en el
+contrapunto opuesto al plano primario. Fusion acepta cada disco Ø12 solo
+si la normal exterior medida en el centroide coincide con el cierre y la
+zapata de 20 mm no corta el sólido. `Plane.normal` puede apuntar al
+material: el fondo de la preforma, en z = −3 mm, tiene normal de plano +Z
+y normal de cara −Z. En el primer amarre el contrapunto queda en
+(−319,294; 0,662; −3) mm. En guías y cajas queda en
+(−319,282; 0,675; 0) mm, también con normal −Z. En los otros cuatro
+montajes la normal medida es +Z.
+
+El cálculo resuelve solo las seis reacciones de los localizadores,
+`A = [n; r × n]`. Los contrapuntos entran como llaves conocidas, no como
+incógnitas. Con esas normales el modelo unilateral no deja una traslación
+que se separe de todos los apoyos. Las cargas de estudio son 500 N en el
+plano, 300 N normales y 25 N·m de momento libre, simultáneas y mayoradas
+por 2. Con las precargas aplicadas no se pierde contacto. La presión media
+máxima es 57,34 MPa en el primer lateral +Y, frente al límite elegido de
+80 MPa. El rango de la matriz es seis en cada estado. El equilibrio supone
+que las precargas siguen aplicadas y no mide anclaje ni elasticidad.
+
+Los contactos y actuadores son una interfaz funcional de útil. Las zonas
+ocupadas por un apriete durante el planeado se terminan mediante su
+reubicación controlada y nueva comprobación de referencia; no se considera
+que un cortador pueda atravesar una brida. Las aproximaciones comprobadas
+en CAD son las de guía, caja y taladro, no una trayectoria CAM completa
+de planeado ni un diseño constructivo del bastidor.
 
 En cigüeñal se fijan dos V de 90° sobre los apoyos exteriores, en
 x = −610 y −110 mm; la cara de brida fija X y la muñequilla próxima a ella,
 F163 en la referencia original, fija la fase. Su contacto está en
-(−526; 30; 44) mm. El primer amarre usa las superficies correspondientes
-de la preforma nominal; los extremos preparados permiten mecanizar los
-apoyos antes de transferir a los V. Los diez taladros de brida no se usan
-como centradores.
+(−526; 30; 44) mm y se precarga desde el lado opuesto. El primer amarre
+usa las superficies correspondientes de la preforma nominal; los extremos
+preparados permiten mecanizar los apoyos antes de transferir a los V.
+Los diez taladros de brida no se usan como centradores.
+
+Se adoptan 4.800 N de apriete por V, 2.300 N en fase y 2.500 N axiales.
+Para fuerzas transversales de 1.000 N, axiales de 500 N y par de 44 N·m,
+con factor 2 y ambos sentidos de par, las seis reacciones se mantienen
+positivas mientras esas precargas siguen aplicadas. El par y la fuerza se
+expresan como un sistema equivalente sobre el eje, sin contar dos veces
+el momento de la fuerza excéntrica. Los extremos se mecanizan en sus
+amarres propios; el caso de carga entre V no se extiende a cortes en
+voladizo.
 
 Cada flanco guarda la normal medida, una generatriz útil de 36,00 mm y
 una zapata exterior que no corta el sólido. La normal medida coincide con
 la hipótesis de la V, el tope axial es −X y la fase es +Y. El cierre
 añade dos zapatas en la corona, normal medida +Z y la misma generatriz;
 un disco Ø12 en (−548,500; 0; −27,462) mm, normal medida +X; y la fase
-opuesta, normal medida −Y y generatriz de 30,00 mm. Esta comprobación no
-calcula reacciones ni acredita la rigidez del útil.
+opuesta, normal medida −Y y generatriz de 30,00 mm. Los 4.800 N de cada
+V, los 2.300 N de fase y los 2.500 N axiales se aplican en esos puntos,
+hacia los localizadores. Con esas normales no queda una traslación de
+separación. Las reacciones mínimas del modelo siguen siendo positivas; en
+los flancos de x = −610 mm bajan hasta 120,39 N. Hertz usa el ancho de
+generatriz medido y da 454,31 MPa en el amarre de entrega, frente a
+500 MPa elegidos.
+
+La comparación de una barra maciza Ø60, E = 210 GPa, carga central de
+1.000 N y vano de 200 mm da 0,00125 mm de flecha. Justifica estudiar
+un apoyo ajustable próximo al corte; **no prueba la rigidez real del
+cigüeñal**. Tampoco la presión media prueba deformación global de culata.
+No se atribuyen ensayos de repetibilidad o rigidez a útiles inexistentes.
 
 ## Comunicaciones y acceso de herramientas
 
@@ -117,7 +167,9 @@ en coordenadas absolutas, no como carrera desde la superficie que aún
 tiene reserva. Se modela la punta nominal de 140°, de 0,910 mm de longitud
 para Ø5. La envolvente modelada usa radio 2,525 mm más el error lateral
 guardado y 0,10 mm de recentrado, y alarga el extremo ciego 0,30 mm.
-Ese alargue es del modelo de la envolvente.
+Ese alargue es del modelo de la envolvente. La tolerancia de profundidad
+del cálculo de aceptación sigue siendo ±0,20 mm, y la reserva de
+rectificado es otra partida.
 
 El booleano de cada envolvente contra las caras exteriores del cuerpo
 saneado solo encuentra la boca prevista; las redes se mantienen separadas.
@@ -134,6 +186,14 @@ a la región de cara más próxima es 10,00 mm en las redes 1, 2 y 4 y
 el punto está en el plano infinito de una cara sin caer en su región; la
 traza usa entonces la distancia a las aristas. Esas cotas no imponen una
 pared mínima ni describen el taladro ya abierto.
+
+La esfera guardada en la traza, 2,475 mm menos el error lateral, queda
+entre 2,268 y 2,285 mm y no resta el recentrado de 0,10 mm incluido en la
+envolvente. El cálculo lo corrige a Ømín/2 − error − 0,10 mm: 2,168 mm
+en las redes 1, 2 y 4 y 2,185 mm en la red 3, con secciones de 14,77 y
+14,99 mm². Sigue siendo positivo. La sección de 16,1 mm² y el umbral de
+15,7 mm² se retiran: salían de la esfera sin ese recentrado. Es una cota
+geométrica de conexión, no un cálculo de caudal, fatiga o pared mínima.
 
 Los portaherramientas de estudio son cilindros Ø16 de 60 mm. La estación
 es la primera posición, desde 0,05 mm y por bisección, en la que ese
@@ -159,21 +219,82 @@ En culata se comprueban desde la cámara el paso del vástago no cortante
 Ø5,8 hasta la guía, el portaherramientas Ø20 y el acceso de la caja, sin
 choque con los seis apoyos ni con los contrapuntos del último montaje.
 Se usan las dos orientaciones de 8°. El radio de esquina de 0,10 mm y el
-llano de 0,40 mm siguen siendo hipótesis de inspección; Fusion no los mide.
+llano de 0,40 mm siguen siendo hipótesis de inspección; Fusion no los
+mide. El criterio de inspección pide al menos 0,35 mm continuos de llano
+útil, y el montaje externo tendrá que comprobar el inserto real.
 
-La traza enumera bolsillos radiales de corrección que no cortan las
-envolventes. No se retira material del CAD de entrega por una corrección
-que no se ha medido.
+## Objetivos de aceptación y controles
 
-## Alcance de esta comprobación
+Los límites completos y las cuotas de incertidumbre U están en los datos.
+Se mide a referencia de 20 °C y se aplica banda de guarda: un intervalo
+`[L; H]` acepta `L + U ≤ medida ≤ H − U`; un máximo acepta
+`medida + U ≤ límite`. Sin medida física y U verificada no hay veredicto
+de pieza conforme. La geometría CAD nominal no sustituye la metrología.
 
-Quedan definidos los nominales de entrada, la contención, los lugares de
-contacto y las estaciones de portaherramientas. No se calculan reacciones,
-presupuestos de reserva ni bandas de aceptación. El diseño constructivo de
-matrices y útiles queda fuera.
+| Zona | Objetivo elegido | Control y parada |
+| --- | --- | --- |
+| Culata, inferior | Planitud global 0,05 mm y 0,02/100 mm; Ra ≤0,8 µm | Medición de plano y textura antes de reutilizarlo como referencia |
+| Cierres y laterales | Cierres: planitud 0,03 y perfil respecto de A 0,05 mm; laterales: planitud 0,05 y error de posición ±0,10 mm | Comprobar relación entre referencias antes de invertir o terminar el lateral opuesto |
+| Distribución | Perfil total 0,03 mm de las catorce caras parciales | Medir cada superficie respecto del sistema; no aceptar un alojamiento completo sin cierres |
+| Guías y cajas | Ø6,000–6,010; Ø31,000–31,020; Ø35,000–35,020 mm; coaxialidad diametral 0,030; fondo ±0,03 mm; Ra ≤0,8 µm | Medición dimensional, eje y fondo anular antes de desbarbado y lavado |
+| Apoyos y muñequillas | Ø63,990–64,000 y Ø59,990–60,000; redondez 0,003; cilindricidad 0,005 mm; excentricidad 44±0,02; fase ±0,05°; Ra ≤0,20 µm | Comprobar referencias antes de transferir; después de inducción y rectificado, repetir las relaciones que el tratamiento pueda alterar |
+| Taladros | Ø4,95–5,05 mm, errores de entrada/dirección/profundidad anteriores y comunicación de cada pareja | Medir desde referencias terminadas y comprobar cada red; desbarbar intersecciones después del segundo taladro; retener si no puede verificarse el interior |
+| Inducción y rectificado | 54–58 HRC; d450 final ≥2,0 mm | d450 se define para este estudio hasta el cruce de 450 HV del perfil; no se deduce de HRC. Verificar capa e integridad tras rectificar, con procedimientos de ensayo cualificados |
+| Limpieza final | Residuo extraíble ≤5 mg/culata y ≤1 mg/cigüeñal; ninguna partícula metálica ≥100 µm ni otra ≥200 µm | Extracción y medida, blanco ≤10 %, recuperación ≥90 % y decaimiento ≤10 %, elegidos como criterios de estudio. Secado y películas requieren comprobación separada |
+| Equilibrado | Rotor rígido desnudo, sin accesorios ni masas bob, G = 2,5 mm/s a 6.000 min⁻¹ como hipótesis | Medir desequilibrio residual en ambos planos; corregir solo dentro de las zonas autorizadas y volver a medir antes del lavado |
+
+La reserva de rectificado es 0,30±0,05 mm radial y el recentrado máximo
+0,10 mm: retirada local extrema de 0,15–0,45 mm. Una capa previa hipotética
+d450 = 2,60–3,50 mm deja un presupuesto residual de 2,15–3,35 mm.
+La resta es geométrica; la receta de inducción y la integridad se cualifican
+con ensayos, que no se presentan como realizados.
+
+Con la masa nominal de P-CIG-5-C, `Utotal = m·G/ω` resulta 110,24 g·mm.
+El reparto por distancia del centro de masa a los planos x = −556,25 y
+−153,75 mm da 58,98 y 51,26 g·mm. Con U de medida asignada del 10 %,
+los máximos medidos son 53,08 y 46,13 g·mm. Esta asignación de tolerancias
+no simula el desequilibrio inicial ni demuestra comportamiento rígido.
+
+Las zonas geométricas de corrección se enumeran en la traza de Fusion:
+bolsillos radiales Ø8, profundidad máxima 4 mm, en esos dos planos y
+direcciones cribadas cada 15°. Se comprueba que la sustracción deja un
+sólido y no corta las envolventes de comunicaciones. Elegir como máximo
+dos bolsillos no solapados por plano según el vector medido; si la retirada
+requerida rebasa las zonas, retener y decidir calidad. Sus capacidades no
+se suman si se solapan. No se retira material del CAD de entrega por una
+corrección que no se ha medido.
+
+## Alcance del cierre y reproducción
+
+Quedan definidos para el estudio los nominales de entrada, las referencias,
+los contactos y contrapuntos medidos, las envolventes, las estaciones de
+portaherramientas, las cargas y los objetivos de control. El equilibrio
+rígido usa seis reacciones y cierra las tres traslaciones con las normales
+de esos contrapuntos. La contención del nudo está comprobada en el sólido
+saneado; la distancia a la cara más próxima queda registrada y no se adopta
+un espesor mínimo. El diseño constructivo de matrices y útiles, su
+elasticidad, la capacidad de las herramientas, las propiedades garantizadas
+de suministro y la cualificación física del proceso pertenecen a una
+validación industrial posterior.
+El motor, la retención funcional de insertos, el sellado, la hidráulica y
+la fatiga no se presentan como resueltos por este diseño de mecanizado.
 
 Para reconstruir el CAD, ejecutar
 [fusion_estudio_fabricacion.py](../scripts/fusion_estudio_fabricacion.py)
 mediante el MCP de Fusion con escritura y los documentos originales y de
 entrega abiertos. Solo se sustituyen sus documentos de estudio sin guardar;
-los documentos fuente conservan su estado.
+los documentos fuente conservan su estado. Después:
+
+```powershell
+& scripts/uv.ps1 run --locked python scripts/calcular_estudio_fabricacion.py
+& scripts/uv.ps1 run --locked python scripts/consultar_json.py vigencia results/definicion-piezas/estudio-fabricacion-calculos.json
+```
+
+El [registro de fuentes](../data/emplazamiento/fuentes/estudio-fabricacion/fuentes.json)
+conserva páginas y pasajes. [Enerpac](https://www.enerpac.com/en-US/resources/education/the-321-locating-principle)
+fundamenta localizar, apoyar y sujetar como funciones distintas;
+la [guía FIA](https://www.forging.org/Common/Uploaded%20files/Design%20Engineering%20Center/Product%20Design%20Guide%20for%20Forging.pdf)
+respalda estudiar reservas según geometría y proceso.
+[ISO 16232](https://www.iso.org/standard/70267.html) describe inspección de
+partículas, pero no fija los límites de limpieza de estas piezas. Ninguna
+de esas fuentes prescribe las hipótesis numéricas elegidas aquí.

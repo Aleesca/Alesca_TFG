@@ -2,10 +2,12 @@
 
 Estas fichas caracterizan las piezas del caso y separan lo medido, las decisiones de material y las propuestas de requisitos. No constituyen planos de fabricación liberados. Se mantienen piezas genéricas, sin asignar marca, modelo de motor o prestaciones.
 
-El [diseño de fabricación de estudio](diseno-fabricacion-estudio.md) modela
-las preformas nominales y adopta P-CIG-5-C, con puntas de 140° y tres nudos
-desplazados frente a P-CIG-5-B. Las mediciones de cuerpos originales y la
-revisión geométrica 2 conservan su alcance; no acreditan un suministro.
+El [diseño de fabricación de estudio](diseno-fabricacion-estudio.md) fija
+preformas nominales, referencias físicas de proceso, cargas y objetivos
+numéricos de aceptación. En cigüeñal adopta P-CIG-5-C de estudio, con
+puntas de 140° y tres nudos desplazados frente a P-CIG-5-B. Las mediciones
+de cuerpos originales y revisiones geométricas 2 que siguen conservan su
+alcance histórico; no acreditan ensayos ni tolerancias de un lote industrial.
 
 Las [revisiones geométricas de entrega](../results/definicion-piezas/revision-entrega-fusion.json) están modeladas y guardadas aparte en Fusion y en [data/cad/entrega](../data/cad/entrega/). CUL-E-01, revisión geométrica 2, y P-CIG-5-B, revisión geométrica 2, definen la propuesta de entrega. Los volúmenes y masas de las tablas siguientes corresponden a los cuerpos originales medidos; no se trasladan a las revisiones.
 
