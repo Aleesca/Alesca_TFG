@@ -218,10 +218,92 @@ portaherramientas contra la entrega, queda sustituido por esta estación.
 En culata se comprueban desde la cámara el paso del vástago no cortante
 Ø5,8 hasta la guía, el portaherramientas Ø20 y el acceso de la caja, sin
 choque con los seis apoyos ni con los contrapuntos del último montaje.
-Se usan las dos orientaciones de 8°. El radio de esquina de 0,10 mm y el
-llano de 0,40 mm siguen siendo hipótesis de inspección; Fusion no los
-mide. El criterio de inspección pide al menos 0,35 mm continuos de llano
-útil, y el montaje externo tendrá que comprobar el inserto real.
+Se usan las dos orientaciones de 8°. Ese acceso se calculó sobre CUL-E-01;
+la revisión de radios siguiente tiene su comprobación propia. El montaje
+externo tendrá que comprobar el inserto real.
+
+## Radios y llano de las cajas de culata
+
+Se define **CUL-E-02, revisión 1 de estudio**, en
+[culata-radios-estudio.f3d](../data/cad/estudio/culata-radios-estudio.f3d) y
+[STEP](../data/cad/estudio/culata-radios-estudio.step). Conserva los ocho
+ejes, cajas Ø31/35 y planos de fondo de CUL-E-01. Añade R0,08 mm en la
+unión pared exterior–fondo y R0,02 mm en la transición interior hacia la
+cámara Ø30/34. La [sección acotada](../results/definicion-piezas/vistas/radios-culata-seccion.svg)
+y las vistas de [escape](../results/definicion-piezas/vistas/radios-escape.png)
+y [admisión](../results/definicion-piezas/vistas/radios-admision.png)
+permiten situar ambas transiciones; la traza identifica las caras y tokens.
+
+Fusion comprueba cada una de las ocho cajas, sin extrapolar entre cámaras:
+
+| Familia | Cajas comprobadas | Radios límite del plano, mm | Llano nominal continuo, mm | Área del llano, mm² |
+| --- | --- | --- | --- | --- |
+| Escape Ø31 | 4 | 15,020–15,420 | 0,400 | 38,252 |
+| Admisión Ø35 | 4 | 17,020–17,420 | 0,400 | 43,279 |
+
+Cada fondo tiene dos círculos completos, dos lazos y el área anular
+correspondiente; sus vecinos son toros con radios menores 0,02 y 0,08 mm.
+En las ocho cajas se comprueba además la coaxialidad de los círculos del
+fondo, los toros y las paredes cilíndricas contiguas. Cada transición se
+verifica hacia el fondo y hacia su pared mediante geometría analítica y
+comparación de normales en 16 puntos de cada círculo completo. La traza
+identifica las caras y tokens de esas paredes. El llano nominal ocupa
+r=15,020–15,420 mm en escape y r=17,020–17,420 mm en admisión; esos
+intervalos describen el plano disponible del cuerpo. La compatibilidad del
+borde y la zona de contacto del inserto conjugado sigue sin verificarse y
+no se demuestra su retención.
+
+La longitud axial de la cara cilíndrica, leída en el mismo cuerpo el
+2026-10-27, está en
+[longitudes-cule02.json](../results/definicion-piezas/longitudes-cule02.json).
+Los cuatro ejes de cada familia coinciden por debajo de 0,001 mm. Redondeadas
+a esa cifra:
+
+| Familia | Longitud del alojamiento Ø6, mm | Longitud de la pared cilíndrica de la caja, mm |
+| --- | --- | --- |
+| Escape | 11,424 | 5,641 |
+| Admisión | 11,847 | 1,048 |
+
+Son medidas del sólido. No son longitud útil de inserción, profundidad de
+inserto ni espesor mínimo. Los índices de cara valen solo para esta revisión.
+
+El cuerpo conserva un único sólido de 817 caras. Las reimportaciones F3D
+y STEP dan diferencia bidireccional vacía y PF-CUL-02 contiene el nuevo
+nominal. No se alteran los archivos de entrega de CUL-E-01 ni sus huellas.
+
+Se repite el acceso en los ocho ejes: vástago Ø5,8 y portaherramientas Ø20
+libres, envolvente ideal de cortador de caja con esquina R0,08 libre y sin
+choque con los diez localizadores/contrapuntos del montaje de guías/cajas.
+Cada disco Ø12 de ese montaje se vuelve a comprobar sobre el nuevo cuerpo.
+La separación de 0,001 mm usada en el booleano es numérica; no se declara
+holgura de proceso, herramienta comercial elegida ni programa CAM completo.
+
+Los radios son decisiones geométricas del estudio: AERA fundamenta el
+fondo plano y la pared recta, pero no prescribe estos valores. El nominal
+de 0,400 mm supera en 0,050 mm el criterio vigente de llano ≥0,350 mm.
+Se eligen máximos R exterior 0,100 e interior 0,050 mm; esa cuenta presupone
+el anillo de 0,500 mm y no sustituye medir el llano efectivo con sus
+errores de forma, diámetro y desbarbado. Para recepción de la interfaz se
+asigna U de estudio ≤0,010 mm al ancho: exigir `ancho medido − U ≥0,350 mm`
+en toda la circunferencia. Los radios se comprueban por perfil con la
+misma regla de banda de guarda aplicada a sus máximos. La capacidad real
+de mecanizado y de esa medición aún no está demostrada.
+El nominal exterior de 0,080 mm reserva 0,020 mm frente a su máximo de
+0,100 mm, en lugar de situar el nominal en el límite de aceptación. Los
+[parámetros de radios](../data/fabricacion/radios-culata.json) guardan estos
+valores y las cuotas U de radio y ancho.
+
+Faltan el radio/chaflán del inserto conjugado, su zona de contacto, ajuste,
+material y condiciones de montaje. Por ello el llano del cuerpo queda
+definido, pero no se acredita que el inserto apoye sobre él ni su retención.
+No se convierte el nominal CAD en una medida de pieza física.
+
+Al revisar la nube el 2026-10-27, el original es Culata v3, última v3,
+frente a v2 de la traza histórica. Su cuerpo conserva el mismo revisionId
+y las 785 caras coinciden exactamente en tipo, envolvente, área y diámetro.
+Ciguenal v1 sigue en v1 y coincide del mismo modo. La nueva traza registra
+esa correspondencia sin sustituir la revisión histórica ni afirmar que se
+haya comprobado el ensamblaje completo.
 
 ## Objetivos de aceptación y controles
 

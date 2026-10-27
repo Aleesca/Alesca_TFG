@@ -1,0 +1,16 @@
+{
+  "revision": "CUL-E-02 revisión 1 de estudio",
+  "radio_exterior_nominal_mm": 0.08,
+  "radio_interior_nominal_mm": 0.02,
+  "anillo_antes_de_radios_mm": 0.5,
+  "aceptacion": {
+    "radio_exterior_max_mm": 0.1,
+    "radio_interior_max_mm": 0.05,
+    "llano_continuo_min_mm": 0.35,
+    "U_radio_max_mm": 0.01,
+    "U_ancho_max_mm": 0.01,
+    "regla": "Máximo: medida+U<=límite; mínimo: medida-U>=límite. Medir llano efectivo continuo; no deducirlo solo de los radios nominales."
+  },
+  "fundamento": "Decisión de diseño del estudio. Anillo .5 menos radios .08/.02 deja .4 nominal y reserva .02 frente a máximo exterior .1; evita poner el nominal en el límite guardado. AERA justifica fondo plano y pared recta, sin prescribir estos radios.",
+  "dependencias": "Geometría del borde y área efectiva del inserto externo, ajuste y retención sin definir. No se declara capacidad de herramienta ni metrología física."
+}

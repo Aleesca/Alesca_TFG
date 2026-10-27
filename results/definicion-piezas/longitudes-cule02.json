@@ -1,0 +1,293 @@
+{
+  "fecha_utc": "2026-10-27T20:35:32.964688+00:00",
+  "fusion_version": "2706.1.14",
+  "documento": "CUL-E-02 radios de estudio",
+  "archivo_estudio": "data/cad/estudio/culata-radios-estudio.f3d",
+  "cuerpo": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+  "revision_cuerpo": "40ad9cb6-7417-450e-9d9a-dccd6bd3460b",
+  "caras": 817,
+  "unidades": "mm",
+  "metodo": "fusion_mcp_execute (featureType=script, readOnly=true); extensión axial de cada cara cilíndrica coaxial medida sobre su eje mediante MeasureManager.getOrientedBoundingBox y verificada con muestreo de 1024 puntos por arista.",
+  "alcance": "Medida geométrica del sólido modelado CUL-E-02; no acredita longitud útil de inserción, ni guía comercial, ni ajuste o retención, ni espesor mínimo de pared aprobado.",
+  "ejes": [
+    {
+      "eje": 1,
+      "familia": "escape",
+      "punto_fondo_mm": [
+        -376.918878305483,
+        25.8586176346989,
+        10.654624697369723
+      ],
+      "direccion_eje": [
+        2.5564839557529006e-17,
+        0.13917310096006602,
+        0.9902680687415703
+      ],
+      "diametro_alojamiento_mm": 6.0,
+      "longitud_alojamiento_mm": 11.42390227332654,
+      "cara_alojamiento": 47,
+      "identificador_cara_alojamiento": "F047",
+      "temp_id_alojamiento": 23,
+      "token_alojamiento": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/32RMUpEMRCGvYAXsJABK4uByUySebaK29lu+8h7SWAbFdEzeAEP4U28gK2teAwnee6iy2ImkD9/fuZLCAGDA4kQpcasGjCHXNGHopiqzjjVLMUnmqsTIMu2PDXFgykHvjkRXt6vTo/fbtbPH1+v52cnn5bg1texlshRMUyO0HtlHFKsGLRceKU4uyo9az2O9kbnEXScBwEeBGwRczualos0L4BatQ0K8dZV68u/XYLp7uk2lzzWNJfxocyb+zLm9JjgcgWwgsEi2B55bdLEMrmfdLmLOFgvkUOH1LHS8dtyf3YHCfwfgfcI7uczdvUNyUkQo8wBAAA=",
+      "cota_axial_alojamiento_desde_fondo_mm": [
+        28.53156929709507,
+        39.95547125293096
+      ],
+      "diametro_caja_mm": 31.0,
+      "longitud_caja_mm": 5.641080980144036,
+      "cara_caja": 39,
+      "identificador_cara_caja": "F039",
+      "temp_id_caja": 839,
+      "token_caja": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/12NMQqCMQyFvYAXcJCAk0MgbdOmzoKbq+tPbRtwE/EOXsBDeBMv4OoqHsO2oxkej5eP9wgsGHABgtNQRDwWXxTZV8GkkvGoxVVOlNU4oMZ2nrqzsTkD3JMA99d2OX/uD7f397FeLT6NsL3XWKnBBkF/NITMYjGmoOilblgoZKNusK1j9ndjj2DMMTjgCE376BBHXsaPQFOu06Xm07lOJV0T7CC2GM0PS/k2luAAAAA=",
+      "cota_axial_caja_desde_fondo_mm": [
+        -5.721079928704621,
+        -0.07999999999999285
+      ]
+    },
+    {
+      "eje": 2,
+      "familia": "escape",
+      "punto_fondo_mm": [
+        -262.9188783054831,
+        25.8586176346989,
+        10.654624697369723
+      ],
+      "direccion_eje": [
+        2.5564839557529006e-17,
+        0.13917310096006602,
+        0.9902680687415703
+      ],
+      "diametro_alojamiento_mm": 6.0,
+      "longitud_alojamiento_mm": 11.42390227332653,
+      "cara_alojamiento": 46,
+      "identificador_cara_alojamiento": "F046",
+      "temp_id_alojamiento": 20,
+      "token_alojamiento": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/31RPU6DMQzlAlyAAVliYrDkOIn9sYLajbXrp3z5kboAQvQMvQCH4CZcoCsr4hgk+aAqVUUcKc/PT362QsBgwAqILZJUPSafCjqfFUPRiFNJNrtAsRgLVLVNTw3xUJEB1xiB193d5fn7/Wr78fV2fXXxWRXc+hrWLCyKfjKEzinjEKSg13zjlCSaYru29jg7Ot2PoNs5sMCDhfrYynZrmgdpnAeFoSdoiX9Zqbw/ZAmmx81DymksIebxOcf1Ux5TeAlwuwRY9h7YllxUWMF8uVc63EsMrGbJqWJbiNrEB2H+ZCcd+D8HPnIwP5+xj284tFy0zAEAAA==",
+      "cota_axial_alojamiento_desde_fondo_mm": [
+        28.53156929709508,
+        39.95547125293096
+      ],
+      "diametro_caja_mm": 31.0,
+      "longitud_caja_mm": 5.641080982723197,
+      "cara_caja": 37,
+      "identificador_cara_caja": "F037",
+      "temp_id_caja": 836,
+      "token_caja": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/12NPQpCQQyEvYAXsJCAlUUg2b+8Vwt2traPdXcDdiLewQt4CG/iBWxtxWO4u3YmMAzDxwyBAQYbIFgNWcRj9lnR+SIYVRIeNNviIiVlC1TZxlNzZqiOwbUkwO25Wc4fu/319bmvV4t3JUzrZSMlmCDoD0zonBgcYlD0UkYnFBKr7WztmP1d3yPocw4suBGqttEuzF4Ifq8xlelc0vFUphwvEbYw1Bj5Cwq/6abhAAAA",
+      "cota_axial_caja_desde_fondo_mm": [
+        -5.721079930853465,
+        -0.07999999999999285
+      ]
+    },
+    {
+      "eje": 3,
+      "familia": "escape",
+      "punto_fondo_mm": [
+        -148.918878305483,
+        25.8586176346989,
+        10.654624697369723
+      ],
+      "direccion_eje": [
+        2.5564839557529006e-17,
+        0.13917310096006602,
+        0.9902680687415703
+      ],
+      "diametro_alojamiento_mm": 6.0,
+      "longitud_alojamiento_mm": 11.42390227332653,
+      "cara_alojamiento": 45,
+      "identificador_cara_alojamiento": "F045",
+      "temp_id_alojamiento": 17,
+      "token_alojamiento": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/31RO04EMQzlAlyAAlmiorBkOx/PtiC2o912lJkkEg0gBGfgAhyCm3ABWlrEMXAysFpWK+JIeX5+8YsVAgEGFyG6GrNqwBxyRR+KYqo641SzKz7RXNkBmbbpqSEZDDH4xkR4eb88PX673jx/fL2en518mkJaXxYtUaJimJjQexUcUqwYtKy8Upy5uq61Hkd7q/sRdDsPDmRwYIcztlvT8pDGBVBY9QQdyS8b7RrvsgTT3dNtLnmsaS7jQ5lv7suY02OCizXAGgaTYBvyyqCBZUuvdLiVMGwWyaFiG4jai3eC/2QHHeQ/B9lz4J/P2MY3PnuAp8wBAAA=",
+      "cota_axial_alojamiento_desde_fondo_mm": [
+        28.53156929709508,
+        39.95547125293096
+      ],
+      "diametro_caja_mm": 31.0,
+      "longitud_caja_mm": 5.641080982723191,
+      "cara_caja": 35,
+      "identificador_cara_caja": "F035",
+      "temp_id_caja": 833,
+      "token_caja": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/12OOwpCQQxF3YAbsJCAlUUg80vGWrCztX3Mm5mAnYh7cAMuwp24AVtbcRnOPDtThHA53BMCCwYcAzvlIhKwhKLoQxVMKhlHLa76RFmNA2ps56lfNrbLgO8Jw+25Xc4f+8P19bmvV4t3I2zvNVYqWxYMoyH0XizGxIpB6sYLcTbqJrZ1zP5m8hFMOg8OfIS2u/RnZvd7hUBTrsO55uOpDiVdEuwgthjNF88kc2vgAAAA",
+      "cota_axial_caja_desde_fondo_mm": [
+        -5.721079929921201,
+        -0.07999999999999285
+      ]
+    },
+    {
+      "eje": 4,
+      "familia": "escape",
+      "punto_fondo_mm": [
+        -490.918878305483,
+        25.8586176346989,
+        10.654624697369723
+      ],
+      "direccion_eje": [
+        2.5564839557529006e-17,
+        0.13917310096006602,
+        0.9902680687415703
+      ],
+      "diametro_alojamiento_mm": 6.0,
+      "longitud_alojamiento_mm": 11.423902273326537,
+      "cara_alojamiento": 44,
+      "identificador_cara_alojamiento": "F044",
+      "temp_id_alojamiento": 14,
+      "token_alojamiento": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/31RPU6DMQzlAlyAAVliYrDk2En8sYLajbXrp3z5kVhoheAMXIBDcBMuwNoVcQySfKUqVUUcKc/PT362QsBgQDx4KT6pOkwuFbQuK4aiEaeSJNtAsRgBqtqmp4Z4qMiAbYyHt8+7y/OP+9Xr9vv9+uriqyq49TWs2bNXdJMhtFYZh+ALOs03VslHU6Rra4+zo9P9CLqdBQEeBOojle3WNA/SOAfDLkEh/mW19nWHLMG0fnlMOY0lxDw+5fiwyWMKzwFulwDL3gXbkosKK5gv90qHe4mB1Sw5VWwLUZv4IMyf7KQD/+fARw5m9xn7+AH84rDizAEAAA==",
+      "cota_axial_alojamiento_desde_fondo_mm": [
+        28.531569297095068,
+        39.95547125293096
+      ],
+      "diametro_caja_mm": 31.0,
+      "longitud_caja_mm": 5.641080980139286,
+      "cara_caja": 33,
+      "identificador_cara_caja": "F033",
+      "temp_id_caja": 830,
+      "token_caja": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/12NvQ1CMQyEWYAFKJAlKgpLcX7s92okOlrap7wklugQYgcWYAg2YQFaWsQYJClxcTqdP90ZsEDgGNgpZ5GAOWRFH4pgVEk4a3bFR5OUHJjKNt40Z4fqCHxLGO6v3Xr5PBxv7+9ju1l9KmFbL1kpbFkwzGTQe7E4RFYMUkYvhhOp62ztWPxd3zPQ5zw48CNUbaNdiMIo/WlAYyrTpaTTuUw5XiPsYagx0g+WJFoC4QAAAA==",
+      "cota_axial_caja_desde_fondo_mm": [
+        -5.721079928430456,
+        -0.07999999999999285
+      ]
+    },
+    {
+      "eje": 5,
+      "familia": "admision",
+      "punto_fondo_mm": [
+        -376.918878305483,
+        -23.70099613728779,
+        6.0802948238176775
+      ],
+      "direccion_eje": [
+        -2.556483955752891e-17,
+        -0.13917310096006505,
+        0.9902680687415704
+      ],
+      "diametro_alojamiento_mm": 6.0,
+      "longitud_alojamiento_mm": 11.846941332299892,
+      "cara_alojamiento": 43,
+      "identificador_cara_alojamiento": "F043",
+      "temp_id_alojamiento": 11,
+      "token_alojamiento": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/31QO05EMQzkAlyAAlmiorDkOB+/bUFsR7vtU95LIm0DCC1n4AIcgptwAVpaxDFw/PiI1YokkieT0YwdAgYHPkHyLRWRiCWWhiFWwdxkxqkVX0OmuTkPpNqup454UOQgdCbB0+vl6fHL9ebx7eP5/OzkXRXcfR1LTZwE4+QIQxDGIaeGUeoqCKXZNW9a9TjaW5ZHYHEBPPDgQYtX1qJpaaRzSR2iXdATf7Oi5Q9LMN0+3JRaxpbnOt7XeXtXx5J3GS7WAGsYVIJ9yCuFCpbD9mLwR+Jgs0gOPfaByFrtm20vX+es8uEE/i+B9xJ+nb58PwEm613ezAEAAA==",
+      "cota_axial_alojamiento_desde_fondo_mm": [
+        32.93867611719923,
+        44.7856165919507
+      ],
+      "diametro_caja_mm": 35.0,
+      "longitud_caja_mm": 1.0478891252743867,
+      "cara_caja": 31,
+      "identificador_cara_caja": "F031",
+      "temp_id_caja": 827,
+      "token_caja": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/12NsQ1CMQxEWYAFKJAlKgpLTuLE/9dIdLS0X/lJLNEhxA4swBBswgK0tIgxSFLi4nQ6P90RWDDgAgSnIYt4zD4rsi+CUSXhrNkVjpTUOKDKNp6as0N1BrglAe6v3Xr5PBxv7+9ju1l9KmFbr7FSgg2CfjaEzGJxiEHRSxlZKCSjrrO1Y/F3fY+gzzE44BGqttEujgbv+5NAYyrTpaTTuUw5XiPsYagxmh/c13XA4QAAAA==",
+      "cota_axial_caja_desde_fondo_mm": [
+        -1.1278841950058722,
+        -0.08000000000000125
+      ]
+    },
+    {
+      "eje": 6,
+      "familia": "admision",
+      "punto_fondo_mm": [
+        -262.9188783054831,
+        -23.70099613728779,
+        6.0802948238176775
+      ],
+      "direccion_eje": [
+        -2.556483955752891e-17,
+        -0.13917310096006505,
+        0.9902680687415704
+      ],
+      "diametro_alojamiento_mm": 6.0,
+      "longitud_alojamiento_mm": 11.846941332299888,
+      "cara_alojamiento": 42,
+      "identificador_cara_alojamiento": "F042",
+      "temp_id_alojamiento": 8,
+      "token_alojamiento": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/31QO05EMQzkAlyAAlmiorDkOB+/bUFsR7vtU95LIm0DCC1n4AIcgptwAVpaxDFw/PhptSKOlMlkNGOHgMGBT5B8S0UkYomlYYhVMDeZcWrF15Bpbs4DqbbrqSMeFDkInUnw9Hp5evxyvXl8+3g+Pzt5VwV3X8dSEyfBODnCEIRxyKlhlLoKQml2zZtWPY72luURWFwADzx40MMra9G0NNK5pA7JLuiJv1mx/v6wBNPtw02pZWx5ruN9nbd3dSx5l+FiDbCGQSXYh7xSqGDZbC8GfyQONovk0GMfiKzVXmy1fJ2zkw8n8H8JvJfw6/Tl+wmHtzdRzAEAAA==",
+      "cota_axial_alojamiento_desde_fondo_mm": [
+        32.93867611730584,
+        44.7856165919507
+      ],
+      "diametro_caja_mm": 35.0,
+      "longitud_caja_mm": 1.0478891281287104,
+      "cara_caja": 29,
+      "identificador_cara_caja": "F029",
+      "temp_id_caja": 824,
+      "token_caja": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/12NPQpCMRCEvYAXsJAFK4uF3WSTfa8W7GxtH3n5ATsR7+AFPIQ38QK2tuIxTFK6C8MwfMwQGGCwHrwtPqk6TC4VFJcVQ9GIc0k2S6BY2AJVtvHUnBmqY5CWeLi/duvl83C8vb+P7Wb1qYRpvWw0e+MV3cyEImpwCL6g0zyKko9cbGdrx+Lv+h5BnxOwICNUbaNdDHMdoP4lxDxdcjyd85TCNcAehhoj/wA69TRQ4QAAAA==",
+      "cota_axial_caja_desde_fondo_mm": [
+        -1.1278841951253868,
+        -0.08000000000000125
+      ]
+    },
+    {
+      "eje": 7,
+      "familia": "admision",
+      "punto_fondo_mm": [
+        -148.918878305483,
+        -23.70099613728779,
+        6.0802948238176775
+      ],
+      "direccion_eje": [
+        -2.556483955752891e-17,
+        -0.13917310096006505,
+        0.9902680687415704
+      ],
+      "diametro_alojamiento_mm": 6.0,
+      "longitud_alojamiento_mm": 11.846941332299892,
+      "cara_alojamiento": 41,
+      "identificador_cara_alojamiento": "F041",
+      "temp_id_alojamiento": 5,
+      "token_alojamiento": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/31QO05EMQzkAlyAAlmiorDkOB+/bUFsR7vtU95LIm0DCC1n4AIcgptwAVpaxDFw/PiI1YokUibj0YwdAgYHPkHyLRWRiCWWhiFWwdxkxqkVX0OmuTkPpNqup454UOQgdCbB0+vl6fHL9ebx7eP5/OzkXRXcfR1LTZwE4+QIQxDGIaeGUeoqCKXZNW9a9TjaW5ZHYHEBPPDgQS+vrEXT0kjnkjqIPdATf7Od+cMSTLcPN6WWseW5jvd13t7VseRdhos1wBoGlWAf8kqhguWwVQz+SBxsFsmhYh+IrNW+2fbydc5uPpzA/yXwXsKv05fvJ7IDA1HMAQAA",
+      "cota_axial_alojamiento_desde_fondo_mm": [
+        32.93867611730361,
+        44.7856165919507
+      ],
+      "diametro_caja_mm": 35.0,
+      "longitud_caja_mm": 1.047889128127264,
+      "cara_caja": 27,
+      "identificador_cara_caja": "F027",
+      "temp_id_caja": 821,
+      "token_caja": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/12OMQpCMRBEvYAXsJAFK4uFbLLJ5teCna3tJyZZsBPxDl7AQ3gTL2BrKx7D5Nu5xTAMj5k1YIHABQhOQxHxWHxRZF8Fk0rGgxZXOZms5MA0tvOmOxubI+CeBLg9N8v5Y7e/vj739WrxboTtvWSlBhsE/YEMMovFmIKilzqwmJBJ3cS2jtnfTXsGpjkGBzxA0z46CVHk3y8GNOU6nms+nupY0iXBFmKLkb7MOdxw4QAAAA==",
+      "cota_axial_caja_desde_fondo_mm": [
+        -1.1278841954692795,
+        -0.08000000000000125
+      ]
+    },
+    {
+      "eje": 8,
+      "familia": "admision",
+      "punto_fondo_mm": [
+        -490.918878305483,
+        -23.70099613728779,
+        6.0802948238176775
+      ],
+      "direccion_eje": [
+        -2.556483955752891e-17,
+        -0.13917310096006505,
+        0.9902680687415704
+      ],
+      "diametro_alojamiento_mm": 6.0,
+      "longitud_alojamiento_mm": 11.846941332299888,
+      "cara_alojamiento": 40,
+      "identificador_cara_alojamiento": "F040",
+      "temp_id_alojamiento": 2,
+      "token_alojamiento": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/31QO05DMRDkAlyAAq1ERbHSev3ZlxZEOtq0T37+SGkAoeQMuUAOkZtwAVpaxDGw9/FTFGFb8nh2NLNrAgYDNkCwNWQRj9nnis4XwVgl4VSzLS5SqsYCNW3XU0c8NGTAdSbA/vX28vzlfrV7+zhcX128NwV3X8NSAgdBPxlC54RxiKGil7JwQiGZalXbPM6OluYRaJwDCzxYaJdtrEbT3EjnQnMY9IGW+JsV1f5hCabH7UMueawxlfG5pPVTGXPcRLhZAizVA/uQdw02MB/WisIfiYHVLDlV7AORtto3656/zujNpxP4vwQ+Svh1+vL9BJncjBLMAQAA",
+      "cota_axial_alojamiento_desde_fondo_mm": [
+        32.938676117199904,
+        44.7856165919507
+      ],
+      "diametro_caja_mm": 35.0,
+      "longitud_caja_mm": 1.047889125274396,
+      "cara_caja": 25,
+      "identificador_cara_caja": "F025",
+      "temp_id_caja": 818,
+      "token_caja": "/v4BAAAARlJLZXkAH4sIAAAAAAAA/12NsQ1CMQxEWYAFKJAlKgpLTuLE/9dIdLS0X/lJLNEhxA4swBBswgK0tIgxSFLi4nQ6P90RWDDgAgSnIYt4zD4rsi+CUSXhrNkVjpTUOKDKNp6as0N1BrglAe6v3Xr5PBxv7+9ju1l9KmFbr7FSgg2CfjaEzGJxiEHRSxlZKCSjrrO1Y/F3fY+gzzE44BGqttEu1o5G+pNAYyrTpaTTuUw5XiPsYagxmh9eHWeB4QAAAA==",
+      "cota_axial_caja_desde_fondo_mm": [
+        -1.1278841947910339,
+        -0.08000000000000125
+      ]
+    }
+  ],
+  "huella_sha256_script_enviado": "74d0eaffaf80aa6e41490489498c78bedf365bdedcaaecdcf031deea76802486",
+  "huellas_sha256": {
+    "script_enviado_mcp": "74d0eaffaf80aa6e41490489498c78bedf365bdedcaaecdcf031deea76802486",
+    "data/cad/estudio/culata-radios-estudio.f3d": "68caa5d6f3058122ef2d5806cda5477b77caeefb45a4429e8ae5cc3ffbe6517e",
+    "results/definicion-piezas/radios-culata-fusion.json": "798842f7dc91f31e315efd9ec831ff7c318b712db4a488ee7311b2e59d152699",
+    "results/definicion-piezas/revision-culata-diseno.json": "9a92c0819e1653ba354206708dba94283b17e2aa6cd5b0bcff1f4aa38f3a834e"
+  }
+}
