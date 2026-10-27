@@ -1,0 +1,63 @@
+{
+  "fecha_utc": "2026-10-27T19:21:51.054563+00:00",
+  "estado": "conforme_sin_tetraedros_e_independiente_interrumpido",
+  "lectura": "PatchConforming termino con cero tetraedros. PatchIndependent se interrumpio y no acredita que el solido no se pueda mallar.",
+  "mallabilidad_demostrada": false,
+  "geometria_sat_equivalente_en_fusion": true,
+  "fusion_caras": 801,
+  "fusion_contactos": 18,
+  "ensayos": {
+    "conforme": {
+      "tipos": {
+        "kTri6": 26516
+      },
+      "solido": "G:/Mi unidad/00_Mecanica/00_TFG/data/cad/estudio/culata-mallado.sat",
+      "unidad": "mm",
+      "estado": "malla_fallida",
+      "caras_importadas": 799,
+      "num_tetraedros": 0,
+      "h_mm": 10.0,
+      "minimo_independiente_mm": null,
+      "sha256_step": "58b88e399a7b4cc4b256401fe41db12669556e848667b3f1e392006f81782ab9",
+      "algoritmo": "PatchConforming",
+      "limite": "Solo mallado. Sin cargas, materiales asignados ni deformacion calculada.",
+      "sha256_script": "186ba6b4c7e6d1244d67aa0f2bb4ef0d744c3619cd117443fdddbd357949ada2",
+      "programa": "2026 R1",
+      "tiempo_s": 10.49908447265625,
+      "num_nodos": 52846
+    },
+    "independiente": {
+      "estado": "malla_fallida_timeout",
+      "eliminacion_detalles": false,
+      "sha256_script": "331eb171efb075adb7e6faf8ba61ae67d63912d66946cd833b676705c2b5562d",
+      "h_mm": 10.0,
+      "geometria": "G:/Mi unidad/00_Mecanica/00_TFG/data/cad/estudio/culata-mallado.sat",
+      "minimo_independiente_mm": 0.5,
+      "algoritmo": "PatchIndependent",
+      "caras_importadas": 799,
+      "sha256_geometria": "58b88e399a7b4cc4b256401fe41db12669556e848667b3f1e392006f81782ab9",
+      "limite_s": 300.0,
+      "timeout_herramienta_mcp_s": 180,
+      "resultado_volumetrico": "no_disponible",
+      "limite": "Interrumpido al limite; no acredita ausencia ni existencia de tetraedros en memoria. No hay malla exportada utilizable."
+    }
+  },
+  "procesos_propios_activos": {
+    "38500": false,
+    "36216": false
+  },
+  "objeciones": [
+    "ANSYS importa 799 caras frente a las 801 en Fusion; no se acredita la equivalencia de esa traduccion por el mero recuento.",
+    "La equivalencia del SAT comprobada en Fusion no acredita calidad de malla ni convergencia.",
+    "Sin cargas, solucion estructural ni resultado de deformacion."
+  ],
+  "huellas_sha256": {
+    "results/definicion-piezas/culata-sat-fusion.json": "34cd5337526d6c3b3819a555f29118fefe8624421278d9f40f3ca67fbace89f8",
+    "scripts/mallar_culata_ansys.py": "331eb171efb075adb7e6faf8ba61ae67d63912d66946cd833b676705c2b5562d",
+    "scripts/resumir_mallado_culata_ansys.py": "67ea4eabf96d23e6a5adbe8de0a822d0a4fcb14e7e6f0c334925a9145876bd8e",
+    "data/cad/entrega/culata-entrega.step": "cd6e6f248249a9cfacb9287cdf86386c09533cfbaabe9b075b5a4d1eb9356aa4",
+    "data/cad/estudio/culata-mallado.sat": "58b88e399a7b4cc4b256401fe41db12669556e848667b3f1e392006f81782ab9",
+    "results/definicion-piezas/mallas/culata-ansys-sat-conforme.json.gz": "4ffe2e8454529b90f242c433b07924df8035b02a2b83d99d4970da391c5f7695",
+    "results/definicion-piezas/mallas/culata-ansys-sat-independiente.resumen.json": "00db7f97205933df8ddf492c51a7876f86e23188ef0421a341176ff4872ec5fa"
+  }
+}
