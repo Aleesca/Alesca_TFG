@@ -1,0 +1,564 @@
+
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="shortcut icon" href="https://www.fujipress.jp/main/wp-content/themes/Fujipress/images/favicon.ico" type="image/vnd.microsoft.icon">
+<meta name='robots' content='max-image-preview:large' />
+<script>
+window.MathJax = {
+  tex: {
+    tags: 'ams', // align などに自動番号が付き、\tag{} はその番号を上書き
+    inlineMath: [['\\(','\\)']], //inline数式\(...\)のみ
+    displayMath: [['\\[','\\]'], ['$$','$$']],
+    processEscapes: true,
+    packages: {'[+]': ['ams']}
+  }
+};
+</script>
+    <link rel='dns-prefetch' href='//challenges.cloudflare.com' />
+<link rel="alternate" title="oEmbed (JSON)" type="application/json+oembed" href="https://www.fujipress.jp/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fwww.fujipress.jp%2Fijat%2Fau%2Fijate001900010015%2F" />
+<link rel="alternate" title="oEmbed (XML)" type="text/xml+oembed" href="https://www.fujipress.jp/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fwww.fujipress.jp%2Fijat%2Fau%2Fijate001900010015%2F&#038;format=xml" />
+		<!-- This site uses the Google Analytics by MonsterInsights plugin v11.3.0 - Using Analytics tracking - https://www.monsterinsights.com/ -->
+							<script src="//www.googletagmanager.com/gtag/js?id=G-FMB6RBVXQX"  data-cfasync="false" data-wpfc-render="false" type="text/javascript" async></script>
+			<script data-cfasync="false" data-wpfc-render="false" type="text/javascript">
+				var mi_version = '11.3.0';
+				var mi_track_user = true;
+				var mi_no_track_reason = '';
+								var MonsterInsightsDefaultLocations = {"page_location":"https:\/\/www.fujipress.jp\/ijat\/au\/ijate001900010015\/"};
+								if ( typeof MonsterInsightsPrivacyGuardFilter === 'function' ) {
+					var MonsterInsightsLocations = (typeof MonsterInsightsExcludeQuery === 'object') ? MonsterInsightsPrivacyGuardFilter( MonsterInsightsExcludeQuery ) : MonsterInsightsPrivacyGuardFilter( MonsterInsightsDefaultLocations );
+				} else {
+					var MonsterInsightsLocations = (typeof MonsterInsightsExcludeQuery === 'object') ? MonsterInsightsExcludeQuery : MonsterInsightsDefaultLocations;
+				}
+
+								var disableStrs = [
+										'ga-disable-G-FMB6RBVXQX',
+									];
+
+				/* Function to detect opted out users */
+				function __gtagTrackerIsOptedOut() {
+					for (var index = 0; index < disableStrs.length; index++) {
+						if (document.cookie.indexOf(disableStrs[index] + '=true') > -1) {
+							return true;
+						}
+					}
+
+					return false;
+				}
+
+				/* Disable tracking if the opt-out cookie exists. */
+				if (__gtagTrackerIsOptedOut()) {
+					for (var index = 0; index < disableStrs.length; index++) {
+						window[disableStrs[index]] = true;
+					}
+				}
+
+				/* Opt-out function */
+				function __gtagTrackerOptout() {
+					for (var index = 0; index < disableStrs.length; index++) {
+						document.cookie = disableStrs[index] + '=true; expires=Thu, 31 Dec 2099 23:59:59 UTC; path=/';
+						window[disableStrs[index]] = true;
+					}
+				}
+
+				if ('undefined' === typeof gaOptout) {
+					function gaOptout() {
+						__gtagTrackerOptout();
+					}
+				}
+								window.dataLayer = window.dataLayer || [];
+
+				window.MonsterInsightsDualTracker = {
+					helpers: {},
+					trackers: {},
+				};
+				if (mi_track_user) {
+					function __gtagDataLayer() {
+						dataLayer.push(arguments);
+					}
+
+					function __gtagTracker(type, name, parameters) {
+						if (!parameters) {
+							parameters = {};
+						}
+
+						if (parameters.send_to) {
+							__gtagDataLayer.apply(null, arguments);
+							return;
+						}
+
+						if (type === 'event') {
+														parameters.send_to = monsterinsights_frontend.v4_id;
+							var hookName = name;
+							if (typeof parameters['event_category'] !== 'undefined') {
+								hookName = parameters['event_category'] + ':' + name;
+							}
+
+							if (typeof MonsterInsightsDualTracker.trackers[hookName] !== 'undefined') {
+								MonsterInsightsDualTracker.trackers[hookName](parameters);
+							} else {
+								__gtagDataLayer('event', name, parameters);
+							}
+							
+						} else {
+							__gtagDataLayer.apply(null, arguments);
+						}
+					}
+
+					__gtagTracker('js', new Date());
+					__gtagTracker('set', {
+						'developer_id.dZGIzZG': true,
+											});
+					if ( MonsterInsightsLocations.page_location ) {
+						__gtagTracker('set', MonsterInsightsLocations);
+					}
+										__gtagTracker('config', 'G-FMB6RBVXQX', {"forceSSL":"true","link_attribution":"true"} );
+										window.gtag = __gtagTracker;										(function () {
+						/* https://developers.google.com/analytics/devguides/collection/analyticsjs/ */
+						/* ga and __gaTracker compatibility shim. */
+						var noopfn = function () {
+							return null;
+						};
+						var newtracker = function () {
+							return new Tracker();
+						};
+						var Tracker = function () {
+							return null;
+						};
+						var p = Tracker.prototype;
+						p.get = noopfn;
+						p.set = noopfn;
+						p.send = function () {
+							var args = Array.prototype.slice.call(arguments);
+							args.unshift('send');
+							__gaTracker.apply(null, args);
+						};
+						var __gaTracker = function () {
+							var len = arguments.length;
+							if (len === 0) {
+								return;
+							}
+							var f = arguments[len - 1];
+							if (typeof f !== 'object' || f === null || typeof f.hitCallback !== 'function') {
+								if ('send' === arguments[0]) {
+									var hitConverted, hitObject = false, action;
+									if ('event' === arguments[1]) {
+										if ('undefined' !== typeof arguments[3]) {
+											hitObject = {
+												'eventAction': arguments[3],
+												'eventCategory': arguments[2],
+												'eventLabel': arguments[4],
+												'value': arguments[5] ? arguments[5] : 1,
+											}
+										}
+									}
+									if ('pageview' === arguments[1]) {
+										if ('undefined' !== typeof arguments[2]) {
+											hitObject = {
+												'eventAction': 'page_view',
+												'page_path': arguments[2],
+											}
+										}
+									}
+									if (typeof arguments[2] === 'object') {
+										hitObject = arguments[2];
+									}
+									if (typeof arguments[5] === 'object') {
+										Object.assign(hitObject, arguments[5]);
+									}
+									if ('undefined' !== typeof arguments[1].hitType) {
+										hitObject = arguments[1];
+										if ('pageview' === hitObject.hitType) {
+											hitObject.eventAction = 'page_view';
+										}
+									}
+									if (hitObject) {
+										action = 'timing' === arguments[1].hitType ? 'timing_complete' : hitObject.eventAction;
+										hitConverted = mapArgs(hitObject);
+										__gtagTracker('event', action, hitConverted);
+									}
+								}
+								return;
+							}
+
+							function mapArgs(args) {
+								var arg, hit = {};
+								var gaMap = {
+									'eventCategory': 'event_category',
+									'eventAction': 'event_action',
+									'eventLabel': 'event_label',
+									'eventValue': 'event_value',
+									'nonInteraction': 'non_interaction',
+									'timingCategory': 'event_category',
+									'timingVar': 'name',
+									'timingValue': 'value',
+									'timingLabel': 'event_label',
+									'page': 'page_path',
+									'location': 'page_location',
+									'title': 'page_title',
+									'referrer' : 'page_referrer',
+								};
+								for (arg in args) {
+																		if (!(!args.hasOwnProperty(arg) || !gaMap.hasOwnProperty(arg))) {
+										hit[gaMap[arg]] = args[arg];
+									} else {
+										hit[arg] = args[arg];
+									}
+								}
+								return hit;
+							}
+
+							try {
+								f.hitCallback();
+							} catch (ex) {
+							}
+						};
+						__gaTracker.create = newtracker;
+						__gaTracker.getByName = newtracker;
+						__gaTracker.getAll = function () {
+							return [];
+						};
+						__gaTracker.remove = noopfn;
+						__gaTracker.loaded = true;
+						window['__gaTracker'] = __gaTracker;
+					})();
+									} else {
+										console.log("");
+					(function () {
+						function __gtagTracker() {
+							return null;
+						}
+
+						window['__gtagTracker'] = __gtagTracker;
+						window['gtag'] = __gtagTracker;
+					})();
+									}
+			</script>
+							<!-- / Google Analytics by MonsterInsights -->
+		<style id="wp-img-auto-sizes-contain-inline-css">
+img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
+/*# sourceURL=wp-img-auto-sizes-contain-inline-css */
+</style>
+<link rel='stylesheet' id='post-views-counter-frontend-css' href='https://www.fujipress.jp/main/wp-content/plugins/post-views-counter/css/frontend.css?ver=1.8.1' media='all' />
+<style id="wp-block-library-inline-css">
+:root{--wp-block-synced-color:#7a00df;--wp-block-synced-color--rgb:122,0,223;--wp-bound-block-color:var(--wp-block-synced-color);--wp-editor-canvas-background:#ddd;--wp-admin-theme-color:#007cba;--wp-admin-theme-color--rgb:0,124,186;--wp-admin-theme-color-darker-10:#006ba1;--wp-admin-theme-color-darker-10--rgb:0,107,160.5;--wp-admin-theme-color-darker-20:#005a87;--wp-admin-theme-color-darker-20--rgb:0,90,135;--wp-admin-border-width-focus:2px}@media (min-resolution:192dpi){:root{--wp-admin-border-width-focus:1.5px}}.wp-element-button{cursor:pointer}:root .has-very-light-gray-background-color{background-color:#eee}:root .has-very-dark-gray-background-color{background-color:#313131}:root .has-very-light-gray-color{color:#eee}:root .has-very-dark-gray-color{color:#313131}:root .has-vivid-green-cyan-to-vivid-cyan-blue-gradient-background{background:linear-gradient(135deg,#00d084,#0693e3)}:root .has-purple-crush-gradient-background{background:linear-gradient(135deg,#34e2e4,#4721fb 50%,#ab1dfe)}:root .has-hazy-dawn-gradient-background{background:linear-gradient(135deg,#faaca8,#dad0ec)}:root .has-subdued-olive-gradient-background{background:linear-gradient(135deg,#fafae1,#67a671)}:root .has-atomic-cream-gradient-background{background:linear-gradient(135deg,#fdd79a,#004a59)}:root .has-nightshade-gradient-background{background:linear-gradient(135deg,#330968,#31cdcf)}:root .has-midnight-gradient-background{background:linear-gradient(135deg,#020381,#2874fc)}:root{--wp--preset--font-size--normal:16px;--wp--preset--font-size--huge:42px}.has-regular-font-size{font-size:1em}.has-larger-font-size{font-size:2.625em}.has-normal-font-size{font-size:var(--wp--preset--font-size--normal)}.has-huge-font-size{font-size:var(--wp--preset--font-size--huge)}:root .has-text-align-center{text-align:center}:root .has-text-align-left{text-align:left}:root .has-text-align-right{text-align:right}.has-fit-text{white-space:nowrap!important}#end-resizable-editor-section{display:none}.aligncenter{clear:both}.items-justified-left{justify-content:flex-start}.items-justified-center{justify-content:center}.items-justified-right{justify-content:flex-end}.items-justified-space-between{justify-content:space-between}.screen-reader-text{word-wrap:normal!important;border:0;clip-path:inset(50%);height:1px;margin:-1px;overflow:hidden;padding:0;position:absolute;width:1px;word-break:normal!important}.screen-reader-text:focus{background-color:#ddd;clip-path:none;color:#444;display:block;font-size:1em;height:auto;left:5px;line-height:normal;padding:15px 23px 14px;text-decoration:none;top:5px;width:auto;z-index:100000}html :where(.has-border-color){border-style:solid}html :where([style^=border-color],[style*=";border-color"],[style*="; border-color"]){border-style:solid}html :where([style^=border-top-color],[style*=";border-top-color"],[style*="; border-top-color"]){border-top-style:solid}html :where([style^=border-right-color],[style*=";border-right-color"],[style*="; border-right-color"]){border-right-style:solid}html :where([style^=border-bottom-color],[style*=";border-bottom-color"],[style*="; border-bottom-color"]){border-bottom-style:solid}html :where([style^=border-left-color],[style*=";border-left-color"],[style*="; border-left-color"]){border-left-style:solid}html :where([style^=border-width],[style*=";border-width"],[style*="; border-width"]){border-style:solid}html :where([style^=border-top-width],[style*=";border-top-width"],[style*="; border-top-width"]){border-top-style:solid}html :where([style^=border-right-width],[style*=";border-right-width"],[style*="; border-right-width"]){border-right-style:solid}html :where([style^=border-bottom-width],[style*=";border-bottom-width"],[style*="; border-bottom-width"]){border-bottom-style:solid}html :where([style^=border-left-width],[style*=";border-left-width"],[style*="; border-left-width"]){border-left-style:solid}html :where(img[class*=wp-image-]){height:auto;max-width:100%}:where(figure){margin:0 0 1em}html :where(.is-position-sticky){--wp-admin--admin-bar--position-offset:var(--wp-admin--admin-bar--height,0px)}@media screen and (max-width:600px){html :where(.is-position-sticky){--wp-admin--admin-bar--position-offset:0px}}
+
+/*# sourceURL=/wp-includes/css/dist/block-library/common.min.css */
+</style>
+<style id="classic-theme-styles-inline-css">
+/*! This file is auto-generated */
+.wp-block-button__link{color:#fff;background-color:#32373c;border-radius:9999px;box-shadow:none;text-decoration:none;padding:calc(.667em + 2px) calc(1.333em + 2px);font-size:1.125em}.wp-block-file__button{background:#32373c;color:#fff;text-decoration:none}
+/*# sourceURL=/wp-includes/css/classic-themes.min.css */
+</style>
+
+<style id="global-styles-inline-css">
+:root{--wp--preset--aspect-ratio--square: 1;--wp--preset--aspect-ratio--4-3: 4/3;--wp--preset--aspect-ratio--3-4: 3/4;--wp--preset--aspect-ratio--3-2: 3/2;--wp--preset--aspect-ratio--2-3: 2/3;--wp--preset--aspect-ratio--16-9: 16/9;--wp--preset--aspect-ratio--9-16: 9/16;--wp--preset--color--black: #000000;--wp--preset--color--cyan-bluish-gray: #abb8c3;--wp--preset--color--white: #ffffff;--wp--preset--color--pale-pink: #f78da7;--wp--preset--color--vivid-red: #cf2e2e;--wp--preset--color--luminous-vivid-orange: #ff6900;--wp--preset--color--luminous-vivid-amber: #fcb900;--wp--preset--color--light-green-cyan: #7bdcb5;--wp--preset--color--vivid-green-cyan: #00d084;--wp--preset--color--pale-cyan-blue: #8ed1fc;--wp--preset--color--vivid-cyan-blue: #0693e3;--wp--preset--color--vivid-purple: #9b51e0;--wp--preset--gradient--vivid-cyan-blue-to-vivid-purple: linear-gradient(135deg,rgb(6,147,227) 0%,rgb(155,81,224) 100%);--wp--preset--gradient--light-green-cyan-to-vivid-green-cyan: linear-gradient(135deg,rgb(122,220,180) 0%,rgb(0,208,130) 100%);--wp--preset--gradient--luminous-vivid-amber-to-luminous-vivid-orange: linear-gradient(135deg,rgb(252,185,0) 0%,rgb(255,105,0) 100%);--wp--preset--gradient--luminous-vivid-orange-to-vivid-red: linear-gradient(135deg,rgb(255,105,0) 0%,rgb(207,46,46) 100%);--wp--preset--gradient--very-light-gray-to-cyan-bluish-gray: linear-gradient(135deg,rgb(238,238,238) 0%,rgb(169,184,195) 100%);--wp--preset--gradient--cool-to-warm-spectrum: linear-gradient(135deg,rgb(74,234,220) 0%,rgb(151,120,209) 20%,rgb(207,42,186) 40%,rgb(238,44,130) 60%,rgb(251,105,98) 80%,rgb(254,248,76) 100%);--wp--preset--gradient--blush-light-purple: linear-gradient(135deg,rgb(255,206,236) 0%,rgb(152,150,240) 100%);--wp--preset--gradient--blush-bordeaux: linear-gradient(135deg,rgb(254,205,165) 0%,rgb(254,45,45) 50%,rgb(107,0,62) 100%);--wp--preset--gradient--luminous-dusk: linear-gradient(135deg,rgb(255,203,112) 0%,rgb(199,81,192) 50%,rgb(65,88,208) 100%);--wp--preset--gradient--pale-ocean: linear-gradient(135deg,rgb(255,245,203) 0%,rgb(182,227,212) 50%,rgb(51,167,181) 100%);--wp--preset--gradient--electric-grass: linear-gradient(135deg,rgb(202,248,128) 0%,rgb(113,206,126) 100%);--wp--preset--gradient--midnight: linear-gradient(135deg,rgb(2,3,129) 0%,rgb(40,116,252) 100%);--wp--preset--font-size--small: 13px;--wp--preset--font-size--medium: 20px;--wp--preset--font-size--large: 36px;--wp--preset--font-size--x-large: 42px;--wp--preset--spacing--20: 0.44rem;--wp--preset--spacing--30: 0.67rem;--wp--preset--spacing--40: 1rem;--wp--preset--spacing--50: 1.5rem;--wp--preset--spacing--60: 2.25rem;--wp--preset--spacing--70: 3.38rem;--wp--preset--spacing--80: 5.06rem;--wp--preset--shadow--natural: 6px 6px 9px rgba(0, 0, 0, 0.2);--wp--preset--shadow--deep: 12px 12px 50px rgba(0, 0, 0, 0.4);--wp--preset--shadow--sharp: 6px 6px 0px rgba(0, 0, 0, 0.2);--wp--preset--shadow--outlined: 6px 6px 0px -3px rgb(255, 255, 255), 6px 6px rgb(0, 0, 0);--wp--preset--shadow--crisp: 6px 6px 0px rgb(0, 0, 0);}.wp-block-button{--wp--preset--dimension--25: 25%;--wp--preset--dimension--50: 50%;--wp--preset--dimension--75: 75%;--wp--preset--dimension--100: 100%;}:where(body) { margin: 0; }:where(.is-layout-flex){gap: 0.5em;}:where(.is-layout-grid){gap: 0.5em;}body .is-layout-flex{display: flex;}.is-layout-flex{flex-wrap: wrap;align-items: center;}.is-layout-flex > :is(*, div){margin: 0;}body .is-layout-grid{display: grid;}.is-layout-grid > :is(*, div){margin: 0;}body{padding-top: 0px;padding-right: 0px;padding-bottom: 0px;padding-left: 0px;}:root :where(.wp-element-button, .wp-block-button__link){background-color: #32373c;border-width: 0;color: #fff;font-family: inherit;font-size: inherit;font-style: inherit;font-weight: inherit;letter-spacing: inherit;line-height: inherit;padding-top: calc(0.667em + 2px);padding-right: calc(1.333em + 2px);padding-bottom: calc(0.667em + 2px);padding-left: calc(1.333em + 2px);text-decoration: none;text-transform: inherit;}.has-black-color{color: var(--wp--preset--color--black) !important;}.has-cyan-bluish-gray-color{color: var(--wp--preset--color--cyan-bluish-gray) !important;}.has-white-color{color: var(--wp--preset--color--white) !important;}.has-pale-pink-color{color: var(--wp--preset--color--pale-pink) !important;}.has-vivid-red-color{color: var(--wp--preset--color--vivid-red) !important;}.has-luminous-vivid-orange-color{color: var(--wp--preset--color--luminous-vivid-orange) !important;}.has-luminous-vivid-amber-color{color: var(--wp--preset--color--luminous-vivid-amber) !important;}.has-light-green-cyan-color{color: var(--wp--preset--color--light-green-cyan) !important;}.has-vivid-green-cyan-color{color: var(--wp--preset--color--vivid-green-cyan) !important;}.has-pale-cyan-blue-color{color: var(--wp--preset--color--pale-cyan-blue) !important;}.has-vivid-cyan-blue-color{color: var(--wp--preset--color--vivid-cyan-blue) !important;}.has-vivid-purple-color{color: var(--wp--preset--color--vivid-purple) !important;}.has-black-background-color{background-color: var(--wp--preset--color--black) !important;}.has-cyan-bluish-gray-background-color{background-color: var(--wp--preset--color--cyan-bluish-gray) !important;}.has-white-background-color{background-color: var(--wp--preset--color--white) !important;}.has-pale-pink-background-color{background-color: var(--wp--preset--color--pale-pink) !important;}.has-vivid-red-background-color{background-color: var(--wp--preset--color--vivid-red) !important;}.has-luminous-vivid-orange-background-color{background-color: var(--wp--preset--color--luminous-vivid-orange) !important;}.has-luminous-vivid-amber-background-color{background-color: var(--wp--preset--color--luminous-vivid-amber) !important;}.has-light-green-cyan-background-color{background-color: var(--wp--preset--color--light-green-cyan) !important;}.has-vivid-green-cyan-background-color{background-color: var(--wp--preset--color--vivid-green-cyan) !important;}.has-pale-cyan-blue-background-color{background-color: var(--wp--preset--color--pale-cyan-blue) !important;}.has-vivid-cyan-blue-background-color{background-color: var(--wp--preset--color--vivid-cyan-blue) !important;}.has-vivid-purple-background-color{background-color: var(--wp--preset--color--vivid-purple) !important;}.has-black-border-color{border-color: var(--wp--preset--color--black) !important;}.has-cyan-bluish-gray-border-color{border-color: var(--wp--preset--color--cyan-bluish-gray) !important;}.has-white-border-color{border-color: var(--wp--preset--color--white) !important;}.has-pale-pink-border-color{border-color: var(--wp--preset--color--pale-pink) !important;}.has-vivid-red-border-color{border-color: var(--wp--preset--color--vivid-red) !important;}.has-luminous-vivid-orange-border-color{border-color: var(--wp--preset--color--luminous-vivid-orange) !important;}.has-luminous-vivid-amber-border-color{border-color: var(--wp--preset--color--luminous-vivid-amber) !important;}.has-light-green-cyan-border-color{border-color: var(--wp--preset--color--light-green-cyan) !important;}.has-vivid-green-cyan-border-color{border-color: var(--wp--preset--color--vivid-green-cyan) !important;}.has-pale-cyan-blue-border-color{border-color: var(--wp--preset--color--pale-cyan-blue) !important;}.has-vivid-cyan-blue-border-color{border-color: var(--wp--preset--color--vivid-cyan-blue) !important;}.has-vivid-purple-border-color{border-color: var(--wp--preset--color--vivid-purple) !important;}.has-vivid-cyan-blue-to-vivid-purple-gradient-background{background: var(--wp--preset--gradient--vivid-cyan-blue-to-vivid-purple) !important;}.has-light-green-cyan-to-vivid-green-cyan-gradient-background{background: var(--wp--preset--gradient--light-green-cyan-to-vivid-green-cyan) !important;}.has-luminous-vivid-amber-to-luminous-vivid-orange-gradient-background{background: var(--wp--preset--gradient--luminous-vivid-amber-to-luminous-vivid-orange) !important;}.has-luminous-vivid-orange-to-vivid-red-gradient-background{background: var(--wp--preset--gradient--luminous-vivid-orange-to-vivid-red) !important;}.has-very-light-gray-to-cyan-bluish-gray-gradient-background{background: var(--wp--preset--gradient--very-light-gray-to-cyan-bluish-gray) !important;}.has-cool-to-warm-spectrum-gradient-background{background: var(--wp--preset--gradient--cool-to-warm-spectrum) !important;}.has-blush-light-purple-gradient-background{background: var(--wp--preset--gradient--blush-light-purple) !important;}.has-blush-bordeaux-gradient-background{background: var(--wp--preset--gradient--blush-bordeaux) !important;}.has-luminous-dusk-gradient-background{background: var(--wp--preset--gradient--luminous-dusk) !important;}.has-pale-ocean-gradient-background{background: var(--wp--preset--gradient--pale-ocean) !important;}.has-electric-grass-gradient-background{background: var(--wp--preset--gradient--electric-grass) !important;}.has-midnight-gradient-background{background: var(--wp--preset--gradient--midnight) !important;}.has-small-font-size{font-size: var(--wp--preset--font-size--small) !important;}.has-medium-font-size{font-size: var(--wp--preset--font-size--medium) !important;}.has-large-font-size{font-size: var(--wp--preset--font-size--large) !important;}.has-x-large-font-size{font-size: var(--wp--preset--font-size--x-large) !important;}
+/*# sourceURL=global-styles-inline-css */
+</style>
+
+<link rel='stylesheet' id='contact-form-7-css' href='https://www.fujipress.jp/main/wp-content/plugins/contact-form-7/includes/css/styles.css?ver=6.2.3' media='all' />
+<link rel='stylesheet' id='dashicons-css' href='https://www.fujipress.jp/main/wp-includes/css/dashicons.min.css?ver=7.1.3' media='all' />
+<link rel='stylesheet' id='to-top-css' href='https://www.fujipress.jp/main/wp-content/plugins/to-top/public/css/to-top-public.css?ver=3.2' media='all' />
+<link rel='stylesheet' id='spam-protect-for-contact-form7-css' href='https://www.fujipress.jp/main/wp-content/plugins/wp-contact-form-7-spam-blocker/frontend/css/spam-protect-for-contact-form7.css?ver=1.0.0' media='all' />
+<link rel='stylesheet' id='reset-css' href='https://www.fujipress.jp/main/wp-content/themes/Fujipress/css/reset.css?ver=171217' media='all' />
+<link rel='stylesheet' id='style-css' href='https://www.fujipress.jp/main/wp-content/themes/Fujipress/style.css?ver=260910' media='all' />
+<script async data-wp-strategy="async" id="monsterinsights-frontend-script-js" src="https://www.fujipress.jp/main/wp-content/plugins/google-analytics-for-wordpress/assets/js/frontend-gtag.min.js?ver=11.3.0"></script>
+<script data-cfasync="false" data-wpfc-render="false" type="text/javascript" id='monsterinsights-frontend-script-js-extra'>/* <![CDATA[ */
+var monsterinsights_frontend = {"js_events_tracking":"true","download_extensions":"doc,pdf,ppt,zip,xls,docx,pptx,xlsx","inbound_paths":"[{\"path\":\"\\\/go\\\/\",\"label\":\"affiliate\"},{\"path\":\"\\\/recommend\\\/\",\"label\":\"affiliate\"}]","home_url":"https:\/\/www.fujipress.jp","hash_tracking":"false","v4_id":"G-FMB6RBVXQX"};/* ]]> */
+</script>
+<script id="jquery-core-js" src="https://www.fujipress.jp/main/wp-includes/js/jquery/jquery.min.js?ver=3.7.1"></script>
+<script id="jquery-migrate-js" src="https://www.fujipress.jp/main/wp-includes/js/jquery/jquery-migrate.min.js?ver=3.4.1"></script>
+<script id="to-top-js-extra">
+var to_top_options = {"scroll_offset":"100","icon_opacity":"65","style":"icon","icon_type":"dashicons-arrow-up-alt2","icon_color":"#ffffff","icon_bg_color":"#000000","icon_size":"32","border_radius":"50","image":"http://61.194.35.66/main/wp-content/plugins/to-top/admin/images/default.png","image_width":"65","image_alt":"","location":"bottom-right","margin_x":"20","margin_y":"86","show_on_admin":"0","enable_autohide":"0","autohide_time":"2","enable_hide_small_device":"0","small_device_max_width":"640","reset":"0"};
+//# sourceURL=to-top-js-extra
+</script>
+<script async id="to-top-js" src="https://www.fujipress.jp/main/wp-content/plugins/to-top/public/js/to-top-public.js?ver=3.2"></script>
+<script id="spam-protect-for-contact-form7-js" src="https://www.fujipress.jp/main/wp-content/plugins/wp-contact-form-7-spam-blocker/frontend/js/spam-protect-for-contact-form7.js?ver=1.0.0"></script>
+<script id="accordion.js-js" src="https://www.fujipress.jp/main/wp-content/themes/Fujipress/js/accordion.js?ver=1712174"></script>
+<link rel="EditURI" type="application/rsd+xml" title="RSD" href="https://www.fujipress.jp/main/xmlrpc.php?rsd" />
+<link rel="canonical" href="https://www.fujipress.jp/ijat/au/ijate001900010015/" />
+<link rel='shortlink' href='https://www.fujipress.jp/?p=15460' />
+<meta name="citation_title" content="Experimental Characterization of Contact Stiffness for Fixture Design">
+<meta name="citation_author" content="Kaho Hirano">
+<meta name="citation_author" content="Kotaro Mori">
+<meta name="citation_author" content="Atsushi Matsubara">
+<meta name="citation_organization" content="Kawasaki Heavy Industries, Ltd., 1-1 Kawasaki-cho, Akashi City, Hyogo  673-8666, Japan,">
+<meta name="citation_organization" content="Kyoto University, Kyoto, Japan,">
+<meta name="citation_publication_date" content="2025/01/05">
+<meta name="citation_journal_title" content="International Journal of Automation Technology">
+<meta name="citation_publisher" content="Fuji Technology Press Ltd.">
+<meta name="citation_volume"    content="19">
+<meta name="citation_issue"     content="1">
+<meta name="citation_firstpage" content="15">
+<meta name="citation_lastpage"  content="23">
+<meta name="citation_doi"  content="10.20965/ijat.2025.p0015">
+<meta name="keywords" content="contact stiffness, on-machine measurement, jig, machining, vibration">
+<meta name="description" content="Title: Experimental Characterization of Contact Stiffness for Fixture Design | Keywords: contact stiffness, on-machine measurement, jig, machining, vibration | Author: Kaho Hirano, Kotaro Mori, and Atsushi Matsubara" />
+<title>IJAT Vol.19 p.15 (2025) | Fuji Technology Press: academic journal publisher</title>
+</head>
+
+<body>
+
+<div id="headerBg">
+	<header class="cf">
+		 <div id="logo">
+			<h1><a href="https://www.fujipress.jp"><img src="https://www.fujipress.jp/main/wp-content/themes/Fujipress/images/logo52.png" width="370" height="49" alt="Fuji Technology Press" /></a></h1>
+		<!--#logo--></div>
+    <div class="headerTopRight">
+
+        <div class="searchTop">
+          <form role="search" method="get" action="https://www.fujipress.jp/">
+            <input type="hidden" name="post_type" value= "page" />
+            <input type="hidden" name="cat" value=-2  />	
+            <input type="hidden" name="search_type" value="site">
+
+				<input type="text" value="" name="s" class="searchWindow" placeholder=" Site search" />		
+        
+            <input type="submit" class="submitBtn" name="siteBtn" value="" />
+          </form>
+        <!--searchTop--></div>     
+
+<nav class="nav_menu language-navi-container"><ul class="nav_menu"><li class="nav_menu is_active">English</li>
+		  <li class="nav_menu"><a href="https://www.fujipress.jp/ijat/au/ijate001900010015/?lang=ja">Japanese</a></li></ul> </nav>
+    <!--headerTopRight--></div>
+
+<div class="menu-header-navi-container"><ul id="menu-header-navi" class="menu"><li id="menu-item-891" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-home menu-item-891"><a href="https://www.fujipress.jp/">Top</a></li>
+<li id="menu-item-892" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-892"><a href="https://www.fujipress.jp/submission/">Submission</a></li>
+<li id="menu-item-893" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-893"><a href="https://www.fujipress.jp/subscription/">Subscription</a></li>
+<li id="menu-item-894" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-894"><a href="https://www.fujipress.jp/contact/">Contact</a></li>
+</ul></div>
+	</header>
+<!--#headerBg--></div>
+
+<div id="wrapper" class="cf">
+<div id="wrap" class="cf">
+<div class="breadcrumb"><a href="https://www.fujipress.jp" rel="nofollow">Top</a> > <a href='https://www.fujipress.jp/ijat/au'>IJAT</a>  >  Experimental Characterization of Contact Stiffness for Fixture ...</div>
+<section id="main" class="cf">
+
+	
+		<p class='show-template'>single-au.php</p>
+					<div class="single-paging cf">
+	<div class='prev'><a href='https://www.fujipress.jp/ijat/au/ijate001900010004/' rel='prev'>&#171; previous</a></div>
+	<div class='next'><a href='https://www.fujipress.jp/ijat/au/ijate001900010024/' rel='next'>next &#187;</a></div>
+</div>
+		
+		
+		<div class="IJAT">
+			<div>
+				<div class="single-head">
+					IJAT&emsp;Vol.19 No.1&emsp;pp. 15-23				</div>
+				<div class="issue_year">
+					(2025)				</div>
+				<div class="single-doi">
+					<a href="https://doi.org/10.20965/ijat.2025.p0015">doi: 10.20965/ijat.2025.p0015</a>				</div>
+			</div>
+		</div>
+
+		<section class="article cf">
+			    <div class="single_topinfo cf">
+	<p>Research Paper:</p>    
+    <div class="post-views content-post post-15460 entry-meta pvc-container pvc-views load-static" data-pvc-metric="views" data-pvc-type="post" data-pvc-id="15460" data-pvc-period="total" data-pvc-server-formatted="true"><span class="post-views-label pvc-label">Views over last 60 days:</span> <span class="post-views-count pvc-count">6,217</span></div>	</div>
+	<h1 class="single_title"> Experimental Characterization of Contact Stiffness for Fixture Design</h1>
+    <h2 class="single_author">Kaho Hirano<sup>*,**,&#134;</sup>, Kotaro Mori<sup>**</sup>
+				<a class="orcid-author" href="https://orcid.org/0000-0003-4751-9435" target="_blank"><img src="https://www.fujipress.jp/main/wp-content/themes/Fujipress/images/orcid_icon.png" loading="lazy" height="16" width="16" alt="ORCID Icon" /></a>, and Atsushi Matsubara<sup>**</sup>
+				<a class="orcid-author" href="https://orcid.org/0000-0003-0715-9543" target="_blank"><img src="https://www.fujipress.jp/main/wp-content/themes/Fujipress/images/orcid_icon.png" loading="lazy" height="16" width="16" alt="ORCID Icon" /></a></h2>
+
+ <p class="single_affiliate"><sup>*</sup>Kawasaki Heavy Industries, Ltd.<br />1-1 Kawasaki-cho, Akashi City, Hyogo  673-8666, Japan<br /></p><p class="single_affiliate"><sup>**</sup>Kyoto University<br />Kyoto, Japan<br /></p><p class="single_affiliate"><sup>&#134;</sup>Corresponding author</p>    <div class="single_dates cf">
+    <dt>Received:</dt><dd>July 19, 2024</dd><dt>Accepted:</dt><dd>November 28, 2024</dd><dt>Published:</dt><dd>January 5, 2025</dd>    </div>
+
+	<div class="single_copyright cf">
+ 		<a rel="license" href="https://creativecommons.org/licenses/by-nd/4.0/" target="_blank"><img alt="Creative Commons License" style="border-width:0" src="https://i.creativecommons.org/l/by-nd/4.0/88x31.png" /></a>	</div>
+
+    <div class="single_keyword cf">
+    <dt>Keywords:</dt><dd>contact stiffness, on-machine measurement, jig, machining, vibration</dd>	</div>
+	<div id='abs'><dt>Abstract</dt>	<dd>
+    <p>When cutting flexible metal workpieces, the mechanical characteristics of the fixture play a crucial role in suppressing deformation and vibration. Previously, the influence of fixture design elements on workpiece vibration has been studied with the aim of gaining a fundamental understanding of the phenomenon. Meanwhile, there has been limited research on the contact area between the fixture and workpiece, and there is a need for further research to understand the phenomenon and establish design guidelines for fixtures. In this paper, an experimental approach is proposed to characterize the relationship between stress on the contact surface and the resulting displacement. The main goal is to analyze the influence of contact surface shape and material on the deformation (or vibration) of the fixture and the workpiece. To this end, an on-machine measurement device was introduced. This device was used to obtain displacement-load curves without setup errors for materials such as PTFE, MC nylon, and aluminum alloy, as well as contact surface shapes such as flat or conical. From the obtained curves, the repeatability stability of the fixture was qualitatively evaluated. When using MC nylon, the plastic deformation was minimal even when loads were applied multiple times under flat conditions or conical conditions with a tip angle of 170° or more. This indicates that these contact conditions are stable as fixtures. On the other hand, when using PTFE, buckling occurred due to its low Young’s modulus, and the workpiece was damaged when using aluminum alloy. This suggests that these materials are not suitable for use as fixtures in this paper. For a more quantitative evaluation, an assessment based on contact stiffness was conducted. The displacement-load curves were modeled using a power-law function, following existing elastoplastic models. The contact stiffness was calculated from the slope of the tangent line to the displacement-load curve at maximum load. When using MC nylon as the material, the contact stiffness was found to be a maximum of 6×10<sup>6</sup> N/m. Furthermore, the rate of change of contact stiffness during loading and unloading was used to quantitatively evaluate the fixture stability.</p>		
+	</dd>
+	</div><!--abs-->
+
+		
+    <div class="box-dl cf">
+      <div class="box_dl_left">
+            </div><!--box_dl_left-->
+      <div class="box_dl_right">
+     
+	  <div class='link link-full link-full-subscrb'><div class="full_dl"><form class="pdfdl_class" action="https://www.fujipress.jp/main/wp-content/themes/Fujipress/pdf_subscribed.php" method="post">
+		<input type="hidden" name="xid" value="IJATE001900010002" /><input type="hidden" name="doi" value="10.20965/ijat.2025.p0015" />
+		<button type="submit" value="PDF" onClick="__gaTracker('send', 'event', 'Full_pdf_DL', 'IJAT', 'IJATE001900010002');">PDF <span class="sml80">(4.8MB)</span></button>
+		</form></div></div>      
+      </div><!--box_dl_right-->
+    </div><!--box_dl-->
+
+    <dt class='citeas citeas_dt'>Cite this article as:</dt><dd class='citeas_dd'><span class='citeas'>K.  Hirano, K.  Mori, and A.  Matsubara, “Experimental Characterization of Contact Stiffness for Fixture Design,” <i>Int. J. Automation Technol.</i>, Vol.19 No.1, pp. 15-23, 2025.</span></dd><dd class='citeas_dd'><span class='citedl'>Data files:</span><form class="citedl citedl_fm" action="https://www.fujipress.jp/citeinfo/" method="post" target="_blank">
+			<input type="hidden" name="xid" value="IJATE001900010002"><input type="hidden" name="fname" value="ijat19_15.bib" />
+			<input type="hidden" name="citedata" value="@article{ Hirano_2025ijat,
+title={Experimental Characterization of Contact Stiffness for Fixture Design},
+author={Kaho Hirano and Kotaro Mori and Atsushi Matsubara},
+journal={International Journal of Automation Technology},
+volume={19},
+number={1},
+pages={15-23},
+year={2025},
+doi={10.20965/ijat.2025.p0015},
+keywords={contact stiffness, on-machine measurement, jig, machining, vibration}
+	}
+	" />
+			<button class="citedl_btn" type="submit" onClick="__gaTracker('send', 'event', 'cite_DL', 'IJAT', 'IJATE001900010002.bib');">BIB TEX <span class="sml80">(BibDesk, LaTeX)</span></button>
+		</form>
+		<form class="citedl citedl_fm" action="https://www.fujipress.jp/citeinfo/" method="post" target="_blank">
+			<input type="hidden" name="xid" value="IJATE001900010002"><input type="hidden" name="fname" value="ijat19_15.ris" />
+			<input type="hidden" name="citedata" value="Provider: Fuji Technology Press
+Database: fujipress
+Content:text/plain; charset=&#039;utf-8&#039;
+TY  - JOUR
+TI  - Experimental Characterization of Contact Stiffness for Fixture Design
+TI  -  
+AU  -  Hirano, Kaho
+AU  -  Mori, Kotaro
+AU  -  Matsubara, Atsushi
+JO  - International Journal of Automation Technology
+VL  - 19
+IS  - 1
+SP  - 15
+EP  - 23
+PY  - 2025
+DO  - 10.20965/ijat.2025.p0015
+KW  - contact stiffness
+KW  - on-machine measurement
+KW  - jig
+KW  - machining
+KW  - vibration
+ER  - 
+	" />
+			<button class="citedl_btn" type="submit" onClick="__gaTracker('send', 'event', 'cite_DL', 'IJAT', 'IJATE001900010002.ris');">RIS <span class="sml80">(EndNote, Reference Manager, etc)</span></button>
+		</form>
+		<form class="citedl citedl_fm" action="https://www.fujipress.jp/citeinfo/" method="post" target="_blank">
+			<input type="hidden" name="xid" value="IJATE001900010002"><input type="hidden" name="fname" value="ijat19_15.txt" />
+			<input type="hidden" name="citedata" value="K.  Hirano, K.  Mori, and A.  Matsubara, “Experimental Characterization of Contact Stiffness for Fixture Design,” Int. J. Automation Technol., Vol.19 No.1, pp. 15-23, 2025
+DOI: 10.20965/ijat.2025.p0015
+KEYWORDS: contact stiffness, on-machine measurement, jig, machining, vibration
+ABSTRACT:
+When cutting flexible metal workpieces, the mechanical characteristics of the fixture play a crucial role in suppressing deformation and vibration. Previously, the influence of fixture design elements on workpiece vibration has been studied with the aim of gaining a fundamental understanding of the phenomenon. Meanwhile, there has been limited research on the contact area between the fixture and workpiece, and there is a need for further research to understand the phenomenon and establish design guidelines for fixtures. In this paper, an experimental approach is proposed to characterize the relationship between stress on the contact surface and the resulting displacement. The main goal is to analyze the influence of contact surface shape and material on the deformation (or vibration) of the fixture and the workpiece. To this end, an on-machine measurement device was introduced. This device was used to obtain displacement-load curves without setup errors for materials such as PTFE, MC nylon, and aluminum alloy, as well as contact surface shapes such as flat or conical. From the obtained curves, the repeatability stability of the fixture was qualitatively evaluated. When using MC nylon, the plastic deformation was minimal even when loads were applied multiple times under flat conditions or conical conditions with a tip angle of 170° or more. This indicates that these contact conditions are stable as fixtures. On the other hand, when using PTFE, buckling occurred due to its low Young’s modulus, and the workpiece was damaged when using aluminum alloy. This suggests that these materials are not suitable for use as fixtures in this paper. For a more quantitative evaluation, an assessment based on contact stiffness was conducted. The displacement-load curves were modeled using a power-law function, following existing elastoplastic models. The contact stiffness was calculated from the slope of the tangent line to the displacement-load curve at maximum load. When using MC nylon as the material, the contact stiffness was found to be a maximum of 6×106 N/m. Furthermore, the rate of change of contact stiffness during loading and unloading was used to quantitatively evaluate the fixture stability.
+	" />
+			<button class="citedl_btn" type="submit" onClick="__gaTracker('send', 'event', 'cite_DL', 'IJAT', 'IJATE001900010002.txt');">&emsp;&emsp; TEXT &emsp;&emsp;</button>
+		</form></dd>
+<div id="ref"><dt>References</dt><dd><ol class="references"><li id='B1'>[1] H.-C. Möhring and P. Wiederkehr, “Intelligent fixtures for high performance machining,” Procedia CIRP, Vol.46, pp. 383-390, 2016. https://doi.org/10.1016/j.procir.2016.04.042</li><li id='B2'>[2] T. Aoyama and Y. Kakinuma, “Development of fixture devices for thin and compliant workpieces,” CIRP Annals, Vol.54, Issue 1, pp. 325-328, 2005. https://doi.org/10.1016/S0007-8506(07)60114-0</li><li id='B3'>[3] Z. Zhang, D. Zhang, M. Luo, and B. Wu, “ Research of machining vibration restraint method for compressor blade,” Procedia CIRP, Vol.56, pp. 133-136, 2016. https://doi.org/10.1016/j.procir.2016.10.042</li><li id='B4'>[4] K. Kolluru, D. Axinte, and A. Becker, “A solution for minimising vibrations in milling of thin walled casings by applying dampers to workpiece surface,” CIRP Annals, Vol.62, Issue 1, pp. 415-418, 2013. https://doi.org/10.1016/j.cirp.2013.03.136</li><li id='B5'>[5] S. Chai, L. Ouyang, Q. Bi, J. Yu, and Y. Zhang, “An adaptive fixture for suppress vibrations and measuring workpiece deformation of thin-walled casings,” Procedia CIRP, Vol.101, pp. 322-325, 2021. https://doi.org/10.1016/j.procir.2020.05.269</li><li id='B6'>[6] J. Munoa, M. Sanz-Calle, Z. Dombovari, A. Iglesias, J. Pena-Barrio, and G. Stepan, “Tuneable clamping table for chatter avoidance in thin-walled part milling,” CIRP Annals, Vol.69, Issue 1, pp. 313-316, 2020. https://doi.org/10.1016/j.cirp.2020.04.081</li><li id='B7'>[7] Y. Kashimura and K. Masuda, “Jig design considered rigidity and direction characteristics of workpiece,” The Japan Society of Mechanical Engineers, Vol.40, No.025-1, pp. 459-460, 2002 (in Japanese). https://doi.org/10.1299/jsmecs.2002.40.459</li><li id='B8'>[8] J. Jia, J. Niu, and Y. Sun, “Dynamics modeling and stability improvement in the machining of thin-walled workpiece with force-tunable pneumatic fixture,” The Int. J. of Advanced Manufacturing Technology, Vol.117, pp. 1029-1043, 2021. https://doi.org/10.1007/s00170-021-07686-z</li><li id='B9'>[9] J. Munoa, X. Beudaert, Z. Dombovari, Y. Altintas, E. Budak, C. Brecher, and G. Stepan, “Chatter suppression techniques in metal cutting,” CIRP Annals, Vol.65, Issue 2, pp. 785-808, 2016. https://doi.org/10.1016/j.cirp.2016.06.004</li><li id='B10'>[10] B. Fang, R. E. DeVor, and S. G. Kapoor, “Influence of friction damping on workpiece-fixture system dynamics and machining stability,” J. of Manufacturing Science and Engineering, Vol.124, Issue 2, pp. 226-233, 2002. https://doi.org/10.1115/1.1459086</li><li id='B11'>[11] K. Mori and A. Matsubara, “Estimation of supporting fixture receptance for thin-walled milling,” CIRP Annals, Vol.71, Issue 1, pp. 333-336, 2022. https://doi.org/10.1016/j.cirp.2022.04.038</li><li id='B12'>[12] S. Shimizu, Y. Kabaya, H. Sakamoto, and K. Yamashita, “Identification method of dynamic characteristics of joints in jointed structure,” Proc. of Int. Conf. on Leading Edge Manufacturing in 21st century, Article No.3264, 2011.</li><li id='B13'>[13] K. Yamashita, H. Ozawa, S. Yamagishi, and S. Shimizu, “The modeling method of joint part between components by focusing on dynamic damping property,” Trans. of the Society of Automotive Engineers of Japan, Vol.51, No.3, pp. 441-446, 2020.</li><li id='B14'>[14] H. Yamamoto, Y. Zheng, and T. Numazaki, “Equivalent Stiffness of Bolted Joint Layer of a Spindle Rotor,” The Japan Society of Mechanical Engineers, Vol.74, Issue 743, pp. 1702-1709, 2008 (in Japanese). https://doi.org/10.1299/kikaic.74.1702</li><li id='B15'>[15] A. Yamada, T. Kakubari, and M. Furukawa, “Stiffness and Energy Loss in a Junction,” The Japan Society of Mechanical Engineers, Vol.53, Issue 487, pp. 656-663, 1987 (in Japanese). https://doi.org/10.1299/kikaic.53.656</li><li id='B16'>[16] T. Inoue, R. Kadowaki, and N. Sowa, “Modelling of bolt tightening by contact stiffness and its quantitative evaluation using transmitted ultrasonic pulse,” The Japan Society of Mechanical Engineers, Vol.89, No.924, pp. 1-15, 2023 (in Japanese). https://doi.org/10.1299/transjsme.22-00300</li><li id='B17'>[17] S. Shimizu, K. Nakamura, and H. Sakamoto, “Quantitative measurement method of contact stiffness of the joint with different material combination,” J. of Advanced Mechanical Design, Systems, and Manufacturing, Vol.4, No.5, pp. 1044-1053, 2010. https://doi.org/10.1299/jamdsm.4.1044</li><li id='B18'>[18] K. Sasajima and T. Tsukada, “On the approach between a sphere and a rough surface (2nd report) – Critical condition to yield plastic deformation in contacting bodies –,” J. of the Japan Society of Precision Engineering, Vol.47, Issue 6, pp. 694-699, 1980 (in Japanese). https://doi.org/10.2493/jjspe1933.47.694</li><li id='B19'>[19] A. Beheshti and M. M. Khonsari, “Asperity micro-contact models as applied to the deformation of rough line contact,” Tribology Int., Vol.52, pp. 61-74, 2012. https://doi.org/10.1016/j.triboint.2012.02.026</li><li id='B20'>[20] C. Pecorari and S. I. Rokhlin, “Elasto-plastic micromechanical model for determination of dynamic stiffness and real contact area from ultrasonic measurements,” Wear, Vol.262, Issues 7-8, pp. 905-913, 2007. https://doi.org/10.1016/j.wear.2006.08.018</li><li id='B21'>[21] J.-Y. Kim, A. Baltazar, and S. I. Rokhlin, “Ultrasonic assessment of rough surface contact between solids from elastoplastic loading-unloading hysteresis cycle,” J. of the Mechanics and Physics of Solids, Vol.52, Issue 8, pp. 1911-1934, 2004. https://doi.org/10.1016/j.jmps.2004.01.006</li><li id='B22'>[22] L. Kogut and I. Etsion, “Elastic-plastic contact analysis of a sphere and a rigid flat,” J. of Applied Mechanics, Vol.69, Issue 5, pp. 657-662, 2002. https://doi.org/10.1115/1.1490373</li><li id='B23'>[23] I. Etsion, Y. Kligerman, and Y. Kadin, “Unloading of an elastic-plastic loaded spherical contact,” Int. J. of Solids and Structures, Vol.42, Issue 13, pp. 3716-3729, 2005. https://doi.org/10.1016/j.ijsolstr.2004.12.006</li><li id='B24'>[24] W. C. Oliver and G. M. Pharr, “An Improved technique for determining hardness and elastic modulus using load and displacement sensing indentation experiments,” J. Mater. Res., Vol.7, No.6, pp. 1564-1583, 1992. https://doi.org/10.1557/JMR.1992.1564</li><li id='B25'>[25] Q. Li and V. L. Popov, “Indentation of flat-ended and tapered indenters with polygonal cross-sections,” Mechanical Engineering, Vol.14, No.3, pp. 241-249, 2016. https://doi.org/10.22190/FUME1603241L</li></ol></dd></div><br>
+		<div class="single_copy_remark cf">
+			<p>
+				<a rel="license" href="https://creativecommons.org/licenses/by-nd/4.0/" target="_blank"><img alt="Creative Commons License" style="border-width:0" src="https://i.creativecommons.org/l/by-nd/4.0/88x31.png" /></a>
+				&nbsp;<span class="sml80">This article is published under a <a rel="license" href="https://creativecommons.org/licenses/by-nd/4.0/">Creative Commons Attribution-NoDerivatives 4.0 Internationa License.</a></span> 
+			</p>
+		</div>
+			<!--.article--></section>
+
+	
+<!--#main--></section>
+<aside id="side">
+<ul>
+
+	<li class="widget widget_search">
+	<form role="search" method="get" class="searchform cf" action="https://www.fujipress.jp/advanced_search/">
+	<h3>Search articles</h3>
+		<label><input type="checkbox" name="s-type[]" value="rb" checked>JRM</label>
+		<label><input type="checkbox" name="s-type[]" value="au" checked>IJAT</label>
+		<label><input type="checkbox" name="s-type[]" value="jc" checked>JACIII</label>
+		<label><input type="checkbox" name="s-type[]" value="dr" checked>JDR</label>
+	
+		<div id="search1">
+			<input type="text" name="s[]"  placeholder=" term1 term2 term3 ..." /> <!-- value="" -->
+			<input type="hidden" name="search_type" value="article">
+		</div>
+		 
+		<div id="search2"><p><a href="https://www.fujipress.jp/search/">Advanced Search</a></p>  </div>
+		<div id="search3"><input type="submit" value="検索" /></div>
+	</form>
+	</li>
+	
+	<li class="widget widget_guide">
+	<h3>Search Hints</h3>
+		
+		<div id="guide1">
+			<p>For more detail -><a href="https://www.fujipress.jp/search-guide/" target="_blank">"Search Guide"</a></p>
+			<ol>
+				<li type="disc">Title/Abstract</li>
+					<p>split by blank space or enclose in double quotation marks</p>
+	
+				<li type="disc">Keyword/Author/Affiliation<br>/Reference</li>
+					<p>no split by blank space</p>
+					<p>one search term per fields</p>
+			</ol>
+			<p>Search will perform partial matching.</p> 
+		</div>
+	</li>
+	<li id="text-2" class="widget widget_text"><h2 class="widgettitle">Most Viewed Abstracts</h2>
+			<div class="textwidget"><p>are now shown on <br />&#8220;<a title="Most Viewed Abstracts page" href="https://www.fujipress.jp/most-viewed/">Most Viewed Abstracts&#8221; page</a></p>
+</div>
+		</li>
+</ul>
+
+<!--#side--></aside>
+
+<!--この前に #main の閉じタグとサイドバー読み込みが必要-->
+<div id="browser"><p><small>*This site is desgined based on HTML5 and CSS3 for modern browsers, e.g. Chrome, Firefox, Safari, Edge, Opera.</small></p></div>
+<div id="update"><p>Last updated on Oct. 26, 2026</p></div>
+
+<!--#wrap--></div>
+<!--#wrapper--></div>
+
+<div id="footerBg">
+<footer id="footer">
+
+<nav>
+<div class="menu-footer-navi-container"><ul id="menu-footer-navi" class="menu"><li id="menu-item-889" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-889"><a href="https://www.fujipress.jp/sitemap/">Sitemap</a></li>
+<li id="menu-item-886" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-886"><a href="https://www.fujipress.jp/terms_and_conditions/">Terms and Conditions</a></li>
+<li id="menu-item-887" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-887"><a href="https://www.fujipress.jp/privacy-policy/">Privacy Policy</a></li>
+<li id="menu-item-888" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-888"><a href="https://www.fujipress.jp/ad_info/">Advertising Information</a></li>
+<li id="menu-item-890" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-890"><a href="https://www.fujipress.jp/about/">About Us</a></li>
+<li id="menu-item-885" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-885"><a href="https://www.fujipress.jp/contact/">Contact</a></li>
+</ul></div></nav>
+
+<p class="footer_copyright"><small>Journal articles on this site, except where otherwise noted, are published under a Creative Commons License CC-BY-ND 4.0.
+<br><p class="footer_copyright">Copyright &copy; <time>2026</time> Fuji Technology Press Ltd.</small></p>
+<p>&nbsp;</p>
+<!--#footer--></footer>
+<!--#footerBg--></div>
+
+
+	<script type="speculationrules">
+{"prefetch":[{"source":"document","where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/main/wp-*.php","/main/wp-admin/*","/main/wp-content/uploads/*","/main/wp-content/*","/main/wp-content/plugins/*","/main/wp-content/themes/Fujipress/*","/*\\?(.+)"]}},{"not":{"selector_matches":"a[rel~=\"nofollow\"]"}},{"not":{"selector_matches":".no-prefetch, .no-prefetch a"}}]},"eagerness":"conservative"}]}
+</script>
+<span aria-hidden="true" id="to_top_scrollup" class="dashicons dashicons-arrow-up-alt2" style="-webkit-border-radius: 50%; -moz-border-radius: 50%; border-radius: 50%;opacity: 0.65;right:20px;bottom:86px;"><span class="screen-reader-text">上にスクロール</span></span><script id="wp-hooks-js" src="https://www.fujipress.jp/main/wp-includes/js/dist/hooks.min.js?ver=f0f188028580e8dc1255"></script>
+<script id="wp-i18n-js" src="https://www.fujipress.jp/main/wp-includes/js/dist/i18n.min.js?ver=1dfe7db3940c23ea9216"></script>
+<script id="wp-i18n-js-after">
+wp.i18n.setLocaleData( { 'text direction\u0004ltr': [ 'ltr' ] } );
+//# sourceURL=wp-i18n-js-after
+</script>
+<script id="swv-js" src="https://www.fujipress.jp/main/wp-content/plugins/contact-form-7/includes/swv/js/index.js?ver=6.2.3"></script>
+<script id="contact-form-7-js-translations">
+( function( domain, translations ) {
+	var localeData = translations.locale_data[ domain ] || translations.locale_data.messages;
+	localeData[""].domain = domain;
+	wp.i18n.setLocaleData( localeData, domain );
+} )( "contact-form-7", {"translation-revision-date":"2026-10-06 03:34:05+0000","generator":"GlotPress\/4.1.0","domain":"messages","locale_data":{"messages":{"":{"domain":"messages","plural-forms":"nplurals=1; plural=0;","lang":"ja_JP"},"This contact form is placed in the wrong place.":["\u3053\u306e\u30b3\u30f3\u30bf\u30af\u30c8\u30d5\u30a9\u30fc\u30e0\u306f\u9593\u9055\u3063\u305f\u4f4d\u7f6e\u306b\u7f6e\u304b\u308c\u3066\u3044\u307e\u3059\u3002"],"Error:":["\u30a8\u30e9\u30fc:"]}},"comment":{"reference":"includes\/js\/index.js"}} );
+//# sourceURL=contact-form-7-js-translations
+</script>
+<script id="contact-form-7-js-before">
+var wpcf7 = {
+    "api": {
+        "root": "https:\/\/www.fujipress.jp\/wp-json\/",
+        "namespace": "contact-form-7\/v1"
+    }
+};
+//# sourceURL=contact-form-7-js-before
+</script>
+<script id="contact-form-7-js" src="https://www.fujipress.jp/main/wp-content/plugins/contact-form-7/includes/js/index.js?ver=6.2.3"></script>
+<script data-wp-strategy="async" id="cloudflare-turnstile-js" src="https://challenges.cloudflare.com/turnstile/v0/api.js"></script>
+<script id="cloudflare-turnstile-js-after">
+document.addEventListener( 'wpcf7submit', e => turnstile.reset() );
+//# sourceURL=cloudflare-turnstile-js-after
+</script>
+<script id="mathjax-js" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js?config=default&#038;ver=1.3.13"></script>
+</body>
+</html>
