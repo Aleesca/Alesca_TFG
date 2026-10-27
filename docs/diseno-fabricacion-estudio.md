@@ -14,6 +14,12 @@ y [cálculos](../results/definicion-piezas/estudio-fabricacion-calculos.json)
 conservan las comprobaciones y huellas. Las [rutas](rutas-fabricacion.md)
 mantienen la secuencia y los puntos de parada.
 
+La ampliación de radios está en
+[CUL-E-02](../results/definicion-piezas/radios-culata-fusion.json), y los
+requisitos de entrada y controles de lote en la
+[especificación de suministro](suministro-preformas.md). Son resultados
+propios que conservan las trazas anteriores y sus revisiones de aplicación.
+
 ## Preformas nominales
 
 Se adoptan PF-CUL-02 y PF-CIG-02. Son sólidos de entrada para el estudio del
@@ -325,6 +331,8 @@ de pieza conforme. La geometría CAD nominal no sustituye la metrología.
 | Limpieza final | Residuo extraíble ≤5 mg/culata y ≤1 mg/cigüeñal; ninguna partícula metálica ≥100 µm ni otra ≥200 µm | Extracción y medida, blanco ≤10 %, recuperación ≥90 % y decaimiento ≤10 %, elegidos como criterios de estudio. Secado y películas requieren comprobación separada |
 | Equilibrado | Rotor rígido desnudo, sin accesorios ni masas bob, G = 2,5 mm/s a 6.000 min⁻¹ como hipótesis | Medir desequilibrio residual en ambos planos; corregir solo dentro de las zonas autorizadas y volver a medir antes del lavado |
 
+El Ra ≤0,8 µm queda en el plano inferior y en guías y cajas. El Ra ≤0,20 µm queda en apoyos y muñequillas. Cierres, laterales, distribución, extremos y taladros no reciben un Ra de familia: la tabla no se lo asigna, y copiar el de otra zona lo convertiría en objetivo.
+
 La reserva de rectificado es 0,30±0,05 mm radial y el recentrado máximo
 0,10 mm: retirada local extrema de 0,15–0,45 mm. Una capa previa hipotética
 d450 = 2,60–3,50 mm deja un presupuesto residual de 2,15–3,35 mm.
@@ -354,10 +362,15 @@ portaherramientas, las cargas y los objetivos de control. El equilibrio
 rígido usa seis reacciones y cierra las tres traslaciones con las normales
 de esos contrapuntos. La contención del nudo está comprobada en el sólido
 saneado; la distancia a la cara más próxima queda registrada y no se adopta
-un espesor mínimo. El diseño constructivo de matrices y útiles, su
-elasticidad, la capacidad de las herramientas, las propiedades garantizadas
-de suministro y la cualificación física del proceso pertenecen a una
-validación industrial posterior.
+un espesor mínimo. Los radios, los llanos y las longitudes axiales de las
+caras cilíndricas de CUL-E-02 tienen su medición propia. La ruta de estudio
+usa ese cuerpo para los alojamientos y las cajas;
+los archivos de entrega de CUL-E-01 no se sustituyen. El contacto de fase de
+F163 es un contacto de estudio, no un útil adoptado. La especificación de
+recepción fija objetivos de suministro,
+muestras y criterios, cuya viabilidad y demostración física siguen sin
+acreditarse. El diseño de matrices, la capacidad de las herramientas y la
+cualificación física del proceso pertenecen a una validación posterior.
 El motor, la retención funcional de insertos, el sellado, la hidráulica y
 la fatiga no se presentan como resueltos por este diseño de mecanizado.
 
@@ -371,6 +384,17 @@ los documentos fuente conservan su estado. Después:
 & scripts/uv.ps1 run --locked python scripts/calcular_estudio_fabricacion.py
 & scripts/uv.ps1 run --locked python scripts/consultar_json.py vigencia results/definicion-piezas/estudio-fabricacion-calculos.json
 ```
+
+Para CUL-E-02 ejecutar [fusion_radios_culata.py](../scripts/fusion_radios_culata.py)
+mediante el MCP de Fusion con escritura en una copia importada. Requiere
+los originales de nube Culata v3 y Ciguenal v1 abiertos e importa
+directamente `data/cad/estudio/preforma-culata-estudio.f3d` para comprobar
+la contención. Crea una copia nueva y exporta solo los archivos de estudio,
+sin guardar la nube.
+Después ejecutar `scripts/representar_radios_culata.py` y
+`scripts/verificar_suministro_preformas.py` mediante `scripts/uv.ps1 run --locked python`.
+Comprobar `vigencia` de `radios-culata-fusion.json` y
+`suministro-preformas.json` antes de reutilizarlos.
 
 El [registro de fuentes](../data/emplazamiento/fuentes/estudio-fabricacion/fuentes.json)
 conserva páginas y pasajes. [Enerpac](https://www.enerpac.com/en-US/resources/education/the-321-locating-principle)

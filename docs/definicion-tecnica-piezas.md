@@ -11,6 +11,13 @@ alcance histórico; no acreditan ensayos ni tolerancias de un lote industrial.
 
 Las [revisiones geométricas de entrega](../results/definicion-piezas/revision-entrega-fusion.json) están modeladas y guardadas aparte en Fusion y en [data/cad/entrega](../data/cad/entrega/). CUL-E-01, revisión geométrica 2, y P-CIG-5-B, revisión geométrica 2, definen la propuesta de entrega. Los volúmenes y masas de las tablas siguientes corresponden a los cuerpos originales medidos; no se trasladan a las revisiones.
 
+El [diseño de estudio](diseno-fabricacion-estudio.md) conserva sus revisiones
+posteriores P-CIG-5-C y CUL-E-02, esta última con radios y llano de las ocho
+cajas medidos. La [especificación de preformas](suministro-preformas.md)
+define los requisitos nominales y el procedimiento de recepción. Sus
+objetivos propios no convierten las propiedades de suministro en garantías
+demostradas ni modifican las decisiones de material de esta ficha.
+
 ## Base geométrica y procedencia
 
 La inspección se ha realizado mediante el MCP de Autodesk Fusion 2706.1.14 el 2026-10-26. Se seleccionan exclusivamente el cuerpo «Cuerpo1» del componente «Culata» de «Culata v2», revisión 2, y el cuerpo «Cuerpo1» del componente «Ciguenal v1» de «Ciguenal v1», revisión 1. El ensamblaje de culata contiene otros componentes que no se agregan al alcance ni a su masa.

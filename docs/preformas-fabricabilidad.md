@@ -6,6 +6,13 @@ amarre y los objetivos de aceptación. Las referencias por zonas PF-CUL-01
 y PF-CIG-01, revisión 1, se conservan abajo como antecedente. Los sólidos
 de estudio no son planos liberados de fundición o forja.
 
+La [especificación de suministro y recepción](suministro-preformas.md)
+concreta material, estado, modalidad elegida, variaciones, muestras y
+criterios propios del caso. No existe suministro físico cualificado.
+La [revisión de radios CUL-E-02](diseno-fabricacion-estudio.md#radios-y-llano-de-las-cajas-de-culata)
+añade las transiciones y comprueba el llano de las ocho cajas sobre una
+copia independiente; las mediciones de CUL-E-01 que siguen son su antecedente.
+
 Los materiales y el alcance siguen los de la
 [definición técnica de piezas](definicion-tecnica-piezas.md): culata
 AlSi7MgCu0.5 T5 por gravedad y cigüeñal 42CrMo4 recibido +QT, con inducción
@@ -82,15 +89,15 @@ La [comprobación en Fusion](../results/definicion-piezas/revision-culata-diseno
 
 Estos valores materializan las superficies como **cotas de estudio**, sin selección de guía o inserto comercial, ajuste, retención ni aprobación de pared. La coordenada X de cada fondo es la de su eje. Los planos son perpendiculares a los ejes correspondientes; las coordenadas no son referencias de inspección aprobadas. No se asigna una longitud útil de inserción a partir de las extensiones antiguas de cara.
 
-El alojamiento Ø6 está en el saliente de guía, separado axialmente del fondo de asiento. El anillo de apoyo pertenece a la caja, alrededor de la abertura hacia la cámara; ambos elementos conservan el eje de válvula.
+El alojamiento Ø6 está en el saliente de guía, separado axialmente del fondo de asiento. El anillo de apoyo pertenece a la caja, alrededor de la abertura hacia la cámara; ambos elementos conservan el eje de válvula. En CUL-E-02, la cara cilíndrica del alojamiento mide 11,424 mm en escape y 11,847 mm en admisión, y la de la caja 5,641 mm y 1,048 mm. Esas cifras están en el diseño de estudio. No son longitud de guía ni profundidad de inserto.
 
 El [alcance por superficies y contornos](../results/definicion-piezas/alcance-culata-entrega.json) propone terminar los planos laterales F004/F251 de las bocas de gases y las catorce caras parciales Ø11 de distribución. Los contornos y paredes sin función demostrada quedan excluidos del mecanizado de entrega; las cavidades conservan su geometría sin atribuirles un circuito. Ningún cilindro liso se convierte en rosca. La instalación de guías/asientos y sus acabados funcionales continúa fuera de planta.
 
 | Interfaz | Parámetros que debe contener la revisión del cuerpo | Dato que falta y responsable de aportarlo |
 |---|---|---|
-| Guía–cuerpo | Diámetro de alojamiento, tramo de inserción, entrada, eventual apoyo, forma, posición, orientación y textura. | Autor y responsable del montaje externo: plano de guía, diámetro exterior, material, retención y condición de instalación. |
-| Asiento–cuerpo | Diámetro exterior conjugado, profundidad de caja, apoyo axial, aristas y relación con el eje de guía. | Autor y responsable del montaje externo: plano/material del inserto, retención y acabado posterior. |
-| Saliente de guía | Pared residual y transición al cuerpo después de abrir el alojamiento. | Autor: espesor mínimo y comprobación de resistencia/temperatura; fundición: variación local de geometría. |
+| Guía–cuerpo | Diámetro, forma, posición, orientación y Ra ≤0,8 µm del estudio. La cara cilíndrica mide 11,424 mm en escape y 11,847 mm en admisión. No se asigna longitud útil de inserción. | Autor y responsable del montaje externo: plano de guía, diámetro exterior, material, retención y condición de instalación. |
+| Asiento–cuerpo | Diámetros de caja, fondo y Ra ≤0,8 µm del estudio. La cara cilíndrica mide 5,641 mm en escape y 1,048 mm en admisión. No se asigna la profundidad del inserto. | Autor y responsable del montaje externo: plano/material del inserto, retención y acabado posterior. |
+| Saliente de guía | No se adopta espesor mínimo. La relación `(12 − D)/2` no dimensiona la pared. | Autor: comprobación de resistencia y temperatura, si se emprende; fundición: variación local de geometría. |
 | Referencias y entrega | Elementos físicos de referencia, identificación de revisión/lote, controles dimensionales y criterio de limpieza. | Autor y receptor externo: plano de interfaces y acuerdo de aceptación. |
 
 En una sección ideal coaxial que conserve el exterior Ø12, la pared radial
@@ -207,7 +214,7 @@ En el sólido revisado, cada uno de los ocho muñones de esas parejas tiene un s
 
 También se comprueba una aproximación cilíndrica libre de 95 mm, entre 100 y 5 mm antes del punto de boca, con el mismo Ø5. Esta comprobación no incluye portaherramientas, dimensiones de máquina ni una longitud de herramienta seleccionada. La búsqueda usa puntos para cribar candidatos; la aceptación geométrica descrita se realiza con booleanos de los cilindros completos.
 
-El Ø5 conserva su condición de comparación. Los fondos planos representados son los del modelo de estudio; la forma real de fondo y la profundidad de trabajo dependen del proceso y deben comprobarse de nuevo si cambian. Siguen pendientes el dimensionado hidráulico, la alimentación, pérdidas, pared mínima admisible, fatiga, efecto de bocas tras inducción, desbarbado, limpieza e inspección. Esta revisión aporta una geometría de comunicaciones y acceso; no libera el cigüeñal para fabricación.
+El Ø5 conserva su condición de comparación. Los fondos planos representados son los del modelo de estudio; la forma real de fondo y la profundidad de trabajo dependen del proceso y deben comprobarse de nuevo si cambian. En el sólido saneado, la distancia del nudo a la cara más próxima es 10,00 mm en las redes 1, 2 y 4 y 2,00 mm en la red 3. Es una medida del sólido, no un espesor mínimo aprobado. Siguen fuera el dimensionado hidráulico, la alimentación, las pérdidas, la fatiga y el efecto de las bocas tras inducción. El desbarbado, la limpieza y la inspección de una pieza física tampoco están acreditados. Esta revisión aporta una geometría de comunicaciones y acceso; no libera el cigüeñal para fabricación.
 
 FEUER powertrain documenta el taladrado de galerías de aceite en cigüeñales
 en *Production → Drilling*. Respalda estudiar una geometría recta producible
@@ -226,15 +233,18 @@ entradas, reservas, sólidos y masas adoptados en el estudio, usar
 [PF-CUL-02 y PF-CIG-02](diseno-fabricacion-estudio.md#preformas-nominales).
 Para el cigüeñal se adopta P-CIG-5-C de estudio, con puntas y envolventes
 de error comprobadas; P-CIG-5-B, revisión geométrica 2, queda como antecedente.
+En culata, CUL-E-01, revisión geométrica 2, sigue siendo la copia de entrega.
+CUL-E-02 es el cuerpo de estudio de los alojamientos y las cajas. El inserto
+conjugado no forma parte de ese sólido.
 
 Las referencias siguientes son definiciones por zonas para preparar el
 plano de suministro. No son los sólidos de estudio PF-CUL-02 y PF-CIG-02.
 Las caras finales sitúan las zonas del acuerdo con el proveedor.
 
-| Referencia | Entrada vigente | Definición geométrica propuesta | Pendientes que impiden construir el sólido |
+| Referencia | Entrada vigente | Definición geométrica propuesta | Evidencia que el nominal de estudio no contiene |
 |---|---|---|---|
-| PF-CUL-01, rev. 1 | Fundición por gravedad AlSi7MgCu0.5 T5 del proveedor. | Contorno colado con reservas locales en caras e interfaces mecanizadas; cavidades de fundición identificadas y alojamientos según CUL-E-01, revisión geométrica 2. | Conjugados, aleación EN y propiedades T5 acordadas, proceso/molde/machos, partición y salidas, variación local y cotas/tolerancias de recepción. |
-| PF-CIG-01, rev. 1 | Forjado 42CrMo4 +QT del proveedor. | Contorno de brazos/contrapesos y reservas diferenciadas en muñones, brida y extremo. Se propone recibir macizas las zonas de conductos y fijaciones que se crearán en planta. | Modalidad de forja, partición/salidas/radios, sección efectiva y propiedades +QT, interfaz final de muñones/extremos y geometría de conductos aprobada. |
+| PF-CUL-01, rev. 1 | Fundición por gravedad AlSi7MgCu0.5 T5 del proveedor. | Contorno colado con reservas locales en caras e interfaces mecanizadas; cavidades de fundición identificadas y alojamientos según CUL-E-01, revisión geométrica 2. | El sólido de estudio es PF-CUL-02. Siguen fuera el acuerdo de propiedades T5, los certificados, las piezas y los END. El conjugado y el molde no se diseñan aquí. |
+| PF-CIG-01, rev. 1 | Forjado 42CrMo4 +QT del proveedor. | Contorno de brazos/contrapesos y reservas diferenciadas en muñones, brida y extremo. Se propone recibir macizas las zonas de conductos y fijaciones que se crearán en planta. | El sólido de estudio es PF-CIG-02. Siguen fuera el acuerdo de propiedades de núcleo, los certificados, las piezas y los END. La matriz no se diseña aquí. |
 
 La forja en matriz es una posibilidad por estudiar, no una modalidad
 adoptada. UNE-EN 10250-3 es de forja libre y no se convierte en norma de
@@ -244,14 +254,14 @@ superficies permanecen de forja y su integridad aceptable.
 | Pieza y zona | Superficie recibida propuesta | Transformación y entrega | Fundamento necesario para el sobrematerial local |
 |---|---|---|---|
 | Culata CUL-1, caras | Caras coladas con reserva individual. | Planos de unión inferior y cierres superiores. | Variación de moldeo, referencias, estabilidad de T5 y requisitos de sellado de los conjugados. |
-| Culata CUL-2, guías/asientos | Salientes y material alrededor de los ejes ya fijados; macizo o prenúcleo sin decidir. | Ocho alojamientos nuevos y ocho cajas con fondos modelados. El Ø12 exterior se conserva; ajustes y dimensiones conjugadas pendientes. | Diámetros exteriores de insertos, retención, pared residual y desplazamiento de machos si existen. |
+| Culata CUL-2, guías/asientos | Salientes y material alrededor de los ejes ya fijados; macizo o prenúcleo sin decidir. | Ocho alojamientos y ocho cajas de CUL-E-02, con sus radios, su llano y la longitud axial de la cara cilíndrica. El Ø12 exterior se conserva. El inserto no entra en este sólido. | La pared residual no tiene mínimo adoptado. La retención del inserto y el desplazamiento de machos, si existen, quedan fuera del mecanizado del cuerpo. |
 | Culata CUL-3/CUL-6, cavidades | Paredes coladas solo donde lo especifique el plano de fundición. | Conservar esas paredes; definir aparte qué bocas se mecanizan y la aceptación de circuitos. | Plano de machos, identificación de circuitos, espesores y posición. No imponer stock en todas las paredes internas. |
 | Culata CUL-4, distribución | Reserva local en futuros apoyos. | Catorce superficies parciales identificadas; alojamiento completo condicionado a sus cierres. | Conjugados y geometría completa; Ø11 parcial no es un apoyo completo aceptado. |
 | Culata CUL-5, fijaciones | Zonas macizas o prenucleadas según suministro pendiente. | Fijaciones, centradores y conexiones con función definida. | Tipo de unión, tamaños, posición y eventual prenúcleo; las caras lisas no definen roscas. |
-| Cigüeñal CIG-1/CIG-2 | Reservas radiales y axiales distintas por apoyo/muñequilla. | Mecanizado, inducción localizada y acabado posterior. | Variación de forja/+QT, superficie a sanear, deformación y reserva de acabado tras inducción. La capa endurecida debe verificarse después del acabado. |
+| Cigüeñal CIG-1/CIG-2 | Reservas radiales y axiales distintas por apoyo/muñequilla. | Mecanizado, inducción localizada y acabado posterior. | La reserva de rectificado del estudio es 0,30±0,05 mm y el objetivo de capa es d450 final ≥2,0 mm con 54–58 HRC. La variación real de forja y la capa medida de una pieza siguen fuera. La receta no forma parte de este diseño. |
 | Cigüeñal CIG-3/CIG-4 | Reservas por cara y diámetro de brida/extremo. | Interfaces de unión y fijaciones. | Centrados, transmisión de par y cotas útiles, además de variación de forja/+QT. |
-| Cigüeñal CIG-5 | Propuesta de zonas macizas. | Cuatro redes de dos taladros según P-CIG-5-C de estudio. P-CIG-5-B, revisión geométrica 2, queda como antecedente de la copia de entrega. | Dimensionado hidráulico, fatiga, fondos, desbarbado, limpieza y aceptación. Ø5 de comparación, sin sobrematerial asignado. |
-| Cigüeñal CIG-6 | Contorno de forja por definir en brazos y contrapesos. | Mantener superficies autorizadas; correcciones de equilibrio pendientes. | Flujo de fibra, radios de matriz, salidas, +QT, fatiga y zonas admisibles de corrección. |
+| Cigüeñal CIG-5 | Propuesta de zonas macizas. | Cuatro redes de dos taladros según P-CIG-5-C de estudio. P-CIG-5-B, revisión geométrica 2, queda como antecedente de la copia de entrega. | La distancia del nudo a la cara más próxima está medida: 10,00 mm y 2,00 mm. No se adopta espesor mínimo. Hidráulica y fatiga siguen fuera. Ø5 de comparación, sin sobrematerial asignado. |
+| Cigüeñal CIG-6 | El nominal de estudio conserva el contorno de brazos y contrapesos. El plano de matriz no existe. | Mantener las superficies autorizadas. La corrección de desequilibrio es de proceso y no es una recuperación de calidad. | Flujo de fibra, radios de matriz y fatiga siguen fuera. No se adopta un catálogo de zonas de defecto. |
 
 ### Criterio para dimensionar las reservas
 
@@ -282,26 +292,17 @@ cuerpo final para simular una preforma recibida.
 
 ## Condiciones para una validación industrial
 
-Se conserva T5 como decisión de culata. La equivalencia exacta con un grado
-EN, el ciclo y las propiedades garantizadas siguen sin acuerdo de
-suministro; los mínimos T6 no se asignan a T5. La reproducción secundaria
-de un manual BMW archivada durante la búsqueda no se usa como justificación
-nueva de propiedades o dimensiones. Para el cigüeñal faltan propiedades por
-sección efectiva, modalidad de forja y aceptación del lote +QT.
+Se conserva T5 como decisión de culata. Los objetivos de compra del estudio están en el suministro de preformas. La equivalencia exacta con un grado EN, el ciclo y las propiedades de una pieza real siguen sin acuerdo de suministro; los mínimos T6 no se asignan a T5. La reproducción secundaria de un manual BMW archivada durante la búsqueda no se usa como justificación nueva de propiedades o dimensiones. En el cigüeñal, la modalidad de forja y el lote +QT tampoco están cualificados. Eso no deja el nominal sin definir.
 
-| Cierre pendiente | Resultado que se necesita para avanzar | Responsable |
+| Qué queda fuera del nominal | Situación | Responsable |
 |---|---|---|
 | Componentes conjugados de culata | Planos de guía, asiento, bloque/junta y cierres; referencias y retención. | Autor y responsable del montaje externo. |
-| Suministro de culata | Correspondencia de aleación, garantías T5, plano de fundición y variación por zona. | Autor y fundición. |
-| Suministro de cigüeñal | Modalidad, sección efectiva, norma aplicable, propiedades +QT y plano de forja. | Autor y forjador. |
-| Conductos de sustitución | Geometría de cuatro redes modelada y comprobada mediante booleanos. Dimensionar hidráulica, pared admisible, fatiga y acabados; validar desbarbado y limpieza. | Autor y especialistas de diseño/proceso. |
-| Aceptación de entrega | Tolerancias, textura, inducción residual, integridad, limpieza y protección. | Autor, proveedor y receptor de cada etapa. |
+| Suministro de culata | El objetivo de compra está definido. Faltan el acuerdo, los certificados, las piezas y los END. | Autor y fundición. |
+| Suministro de cigüeñal | El objetivo de compra está definido. Faltan el acuerdo de núcleo, los certificados, las piezas y los END. | Autor y forjador. |
+| Conductos de sustitución | Geometría de cuatro redes modelada. La distancia a la cara más próxima es medida del sólido y no es espesor mínimo. Hidráulica, fatiga y limpieza de una pieza siguen fuera. | Autor y especialistas de diseño/proceso. |
+| Aceptación de entrega | Los objetivos de textura, inducción, limpieza y equilibrado ya están en el diseño de estudio. Falta la evidencia física y el acuerdo de protección. | Autor, proveedor y receptor de cada etapa. |
 
-La condición de suministro debe acordar identificación y documentos de lote,
-defectos admisibles y controles. No se impone por defecto certificado 3.1,
-presión de ensayo, Ra, interferencia, dureza o profundidad endurecida. Las
-referencias descriptivas A/B/C de las fichas no se convierten en datums de
-aceptación por esta revisión.
+La condición de suministro debe acordar identificación y documentos de lote. No se adopta un catálogo de defectos. Los objetivos de Ra, dureza y capa del estudio están en su documento dueño; esta sección no los convierte en normas de suministro ni en resultados de un lote. No se impone certificado 3.1, presión de ensayo ni interferencia. Las referencias descriptivas A/B/C de las fichas no se convierten en datums de aceptación por esta revisión.
 
 Las masas y volúmenes de entrada del estudio se calculan sobre sus sólidos
 nominales separados. No se atribuyen a un suministro real. Las masas
