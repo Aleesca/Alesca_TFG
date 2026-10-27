@@ -132,3 +132,76 @@ de fase cupiera en la cuota. La tracción de la V a 4 800 N sobre la
 generatriz da 0,002284 mm de redondez local y 0,000584 mm de cambio de
 diámetro. Es la ovalización bajo esa precarga, no la redondez libre de una
 superficie que no se está cortando.
+
+## Elasticidad 3D
+
+El contraste del elemento y la culata de entrega están en
+[elasticidad-solida.json](../results/definicion-piezas/elasticidad-solida.json),
+estado `culata_calculada`. La comparación de las dos mallas está en
+[elasticidad-solida-resumen.json](../results/definicion-piezas/elasticidad-solida-resumen.json),
+estado `comparacion_de_estudio_sin_adoptar_util`.
+
+El bloque de 10 mm reproduce el acortamiento analítico con error de uz del
+orden de 10⁻¹¹. La viga empotrada, con cortante, queda a 0,99 % en la malla
+de 5 mm y a 0,87 % en la de 2,5 mm. Esas cifras no se trasladan a la culata.
+
+La entrega usa tetraedros de orden 2 con aristas rectas
+(`Mesh.SecondOrderLinear`). Las dos mallas tienen jacobiano positivo, seis
+islas en guía y en caja, y residuos del orden de 10⁻¹¹. La gruesa tiene
+145 239 nodos y un error relativo de volumen de 1,91 %; la fina, 300 163
+nodos y 1,22 %. El caso documentado es UTIL-CUL-02. La hipótesis de 1 000 N
+solo cambia las cuatro bridas coaxiales nuevas y queda resuelta aparte.
+
+En la estación elegida, la guía y la caja Ø31, el ajuste de la pared
+cilíndrica separa diámetro, centro y ovalización. La precarga sola deja la
+envolvente diametral de la guía en 0,00015 mm. Con el corte, el cambio medio
+de diámetro es 0,00072 mm en la gruesa y 0,00116 mm en la fina, frente a la
+cuota de 0,00060 mm. La envolvente, que suma ese ajuste, la ovalización y el
+residuo radial, queda en 0,105 mm y 0,104 mm. Las dos mallas difieren
+0,00026 mm en esa envolvente. La caja Ø31 da 0,0166 mm y 0,0115 mm, y las
+mallas difieren 0,0051 mm, por encima de su cuota de 0,0014 mm. La
+componente de coaxialidad, al prolongar el eje de la guía hasta la caja, da
+0,144 mm y 0,062 mm; la diferencia de 0,082 mm supera la cuota de 0,0052 mm.
+Esas dos magnitudes no quedan resueltas a la escala de la cuota.
+
+La forma de la cara primaria tras la precarga, fuera de los discos, es
+0,00528 mm y 0,00450 mm. La diferencia, 0,00078 mm, cabe en la cuota de
+0,0052 mm; la malla gruesa la supera por 0,00008 mm. Con 1 000 N las dos
+quedan en 0,00536 mm y 0,00524 mm.
+
+## Qué queda
+
+No se adopta UTIL-CUL-02. La comparación 3D no cierra la cuota de la guía
+en la estación calculada, y la caja y la coaxialidad no convergen entre
+mallas. No se adopta tampoco UTIL-CIG-03, ni la mordaza cóncava, ni la ruta
+de par por la brida. La propuesta dimensionada de lunetas y zapatas de alma
+está en
+[revision-amarre-ciguenal.json](../results/definicion-piezas/revision-amarre-ciguenal.json),
+estado `propuesta_no_adoptada`: en preforma y en entrega siguen fuera de
+cuota la excentricidad, la fase, el diámetro y la redondez. La cilindricidad
+sí entra. No es un ensamblaje comprobado en CAD.
+
+La comparación con la cuota de diámetro de la guía usa la envolvente de la
+pared, no solo el cambio medio. El cambio medio ya queda en 0,00072 mm y
+0,00116 mm, por encima de 0,00060 mm, y la envolvente, estable entre mallas,
+queda en 0,105 mm.
+
+En el cigüeñal, subir la precarga de luneta a 2 300 N en la preforma y
+2 200 N en la entrega cierra el contacto y sigue fuera de excentricidad,
+fase, diámetro y redondez. El contraste con rigidez de contacto de 10⁸ N/mm
+baja la excentricidad y la fase por debajo de su cuota, y deja el diámetro
+en 0,00259 mm en la preforma y 0,00339 mm en la entrega, frente a 0,00060 mm.
+La redondez de ese límite es 0,000439 mm en la preforma y 0,000520 mm en la
+entrega. La precarga de las V, sola, ya ocupa 0,00273 mm y 0,00282 mm de los
+0,0032 mm de excentricidad. Engrosar la bancada dentro de este modelo de
+viga no cierra el diámetro. El disco local del apoyo de entrega, con cuatro
+zapatas a 2 200 N, da 0,00170 mm de redondez.
+
+Cerrar esas cuotas depende de la elasticidad de la propia pieza bajo las
+cargas de estudio y de un sólido 3D del cigüeñal con el útil comprobado en
+CAD. Este cálculo no los tiene. No se baja la fuerza de corte para hacer
+entrar la cifra.
+
+La mesa, las uniones reales, el contacto rugoso y el módulo del suministro
+siguen sin medirse. No hay repetibilidad. La estación de culata calculada
+no se extiende al resto de guías ni a las cajas Ø35.
