@@ -1,0 +1,95 @@
+{
+  "util": "UTIL-CUL-02",
+  "estado": "hipotesis_de_estudio_para_calculo_no_adopcion",
+  "alcance": "Culata de entrega entera en las dos mallas exportadas. No se cambia la cuota, el util, la pieza ni las magnitudes de carga.",
+  "autorizacion_hipotesis": "El 2026-10-28 el usuario indica que no tiene definido el reparto de corte y encarga prepararlo.",
+  "definicion_cargas": "data/fabricacion/rigidez-amarres.json",
+  "definicion_resultantes": "data/fabricacion/estudio-fabricacion.json#/culata_util",
+  "material": {
+    "E_N_mm2": 70000,
+    "nu": 0.33,
+    "caracter": "Hipotesis de aluminio del caso; no propiedad garantizada del suministro."
+  },
+  "precarga": {
+    "brida_primaria_N": 2500,
+    "brida_coaxial_adicional_N": 2500,
+    "contrapunto_primario_N": 500,
+    "contrapunto_lateral_N": 3000,
+    "contrapunto_axial_N": 2000,
+    "orden": "Precarga con diez resortes normales de apoyo; despues bloqueo de los cuatro contrapuntos para los incrementos de corte.",
+    "discos": "results/definicion-piezas/contactos-util-cul-02-step.json",
+    "reparto": "Traccion uniforme integrada con funciones cuadraticas T6 sobre caras planas afines del Tet10, recortadas por un poligono inscrito de 180 lados. Se verifican area, centro y reproduccion del campo cuadratico r^2; los pesos consistentes pueden tener signo negativo.",
+    "acoplamiento": "Solo desplazamiento normal medio por area; no se igualan todos los desplazamientos del disco.",
+    "resortes_externos": "Rigidez de fixture_compliance, retirando solo C_Al=(1-nu_Al^2)/(2*a*E_Al). Conserva poste, boton, banda de base, union e indentacion del util de acero.",
+    "contacto": "La superposicion lineal se acredita solo mientras las reacciones totales mantienen compresion. No se impone una reaccion de la viga al solido."
+  },
+  "corte": {
+    "estado": "hipotesis_preparada_pendiente_de_respuestas_incrementales",
+    "marco": "Global del STEP, milimetros y newtons; la normal del montaje permanece [0,0,-1].",
+    "normal_montaje": [
+      0,
+      0,
+      -1
+    ],
+    "fuerza_normal_limite_N": 600,
+    "fuerza_tangencial_disco_limite_N": 1000,
+    "momento_libre_bola_limite_Nmm": 50000,
+    "magnitudes": "FS=2 aplicado a 300 N, 500 N y 25 Nm del caso. No son cargas nuevas ni medidas.",
+    "localizaciones": "Cada pared cilindrica funcional de guia o caja por separado, comprobada por su eje y radio. No se suman herramientas simultaneas.",
+    "centro_reduccion": "Punto del eje a mitad del intervalo axial completo de la pared; es el mismo para ambos repartos.",
+    "repartos": [
+      {
+        "id": "pared_completa",
+        "superficie": "Pared cilindrica funcional completa."
+      },
+      {
+        "id": "franja_entrada",
+        "superficie": "Franja geometrica desde la menor coordenada axial de los nodos exportados de la pared, con el eje orientado hacia Z positivo. Es sensibilidad de reparto; esta eleccion no acredita acceso fisico de herramienta.",
+        "ancho_guia_mm": 2,
+        "ancho_caja_mm": 0.5,
+        "regla": "Ancho fisico fijo entre mallas; si la pared es mas corta se conserva completa y se declara que no hay contraste distinto."
+      }
+    ],
+    "ley_reparto": "Minimo cuadratico de tracciones ponderado por area, sujeto a las seis ecuaciones exactas de resultante y momento en el modelo discreto. El momento se traslada con el brazo de la fuerza sin duplicarlo.",
+    "envolvente": "Precarga mas seis respuestas unitarias. Para cada observable lineal q la amplitud es 600*abs(a.n)+1000*norm((I-nnT)*a)+50000*norm(b).",
+    "limites": "Comparacion de dos repartos de estudio. No identifica el contacto real de la herramienta ni envuelve todos los campos autoequilibrados posibles con esas resultantes. La planitud bajo mecanizado de cierres requiere tambien su propio caso de corte superficial."
+  },
+  "solver": {
+    "version": "CalculiX 2.22",
+    "primer_intento": "ITERATIVE SCALING",
+    "alternativa_por_memoria_o_no_convergencia": "PASTIX",
+    "GPU": false,
+    "static_segunda_linea": false,
+    "resultados_requeridos": "Fichero con desplazamientos y comprobacion de terminacion y equilibrio; existir un INP no es una solucion.",
+    "precision_entrada": "Coordenadas y demas campos reales escritos con .12e, de longitud no mayor de 20 caracteres; nodes.f de CCX 2.22 lee solo los primeros 20 caracteres mediante F20.0.",
+    "memoria": "Se registran memoria privada, residente y compromiso de sistema por separado. El intento final de PaStiX permite la paginacion automatica existente de Windows sin modificar sus ajustes y sin imponer 32 GiB a la memoria privada; los limites configurados de cada ensayo quedan en su resultado."
+  },
+  "fuentes_solver": [
+    {
+      "url": "http://www.dhondt.de/ccx_2.22.pdf",
+      "ruta": "data/emplazamiento/fuentes/definicion-piezas/calculix-2.22-manual.pdf",
+      "fecha_lectura": "2026-10-28",
+      "paginas": [
+        100,
+        128,
+        499,
+        500,
+        561,
+        562,
+        592,
+        593,
+        594,
+        595,
+        596
+      ],
+      "hechos": "Orden C3D10; SPRING1; EQUATION; salida de desplazamientos; STATIC y solvers. El millon de ecuaciones con 32GB se cita para SPOOLES; no es un limite de PaStiX.",
+      "cita_corta": "The first variable is considered to be the dependent one"
+    },
+    {
+      "url": "http://www.dhondt.de/calculix_2.22_4win.zip",
+      "ruta": "data/emplazamiento/fuentes/definicion-piezas/calculix-2.22-readme-windows.txt",
+      "fecha_lectura": "2026-10-28",
+      "hecho": "ccx_static enlaza SPOOLES y PaStiX; ccx_dynamic requiere MKL externa."
+    }
+  ]
+}
