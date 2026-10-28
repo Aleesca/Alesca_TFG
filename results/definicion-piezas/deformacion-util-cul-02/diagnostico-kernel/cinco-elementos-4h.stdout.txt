@@ -1,0 +1,63 @@
+
+************************************************************
+
+CalculiX Version 2.22, Copyright(C) 1998-2024 Guido Dhondt
+CalculiX comes with ABSOLUTELY NO WARRANTY. This is free
+software, and you are welcome to redistribute it under
+certain conditions, see gpl.htm
+
+************************************************************
+
+You are using an executable made on Sun Aug  4 19:39:24     2024
+
+  The numbers below are estimated upper bounds
+
+  number of:
+
+   nodes:       768502
+   elements:       982388
+   one-dimensional elements:            0
+   two-dimensional elements:            0
+   integration points per element:            4
+   degrees of freedom per node:            3
+   layers per element:            1
+
+   distributed facial loads:            0
+   distributed volumetric loads:            0
+   concentrated loads:            5
+   single point constraints:           39
+   multiple point constraints:            1
+   terms in all multiple point constraints:            1
+   tie constraints:            0
+   dependent nodes tied by cyclic constraints:            0
+   dependent nodes in pre-tension constraints:            0
+
+   sets:            2
+   terms in all sets:           99
+
+   materials:            1
+   constants per material and temperature:            2
+   temperature points per material:            1
+   plastic data points per material:            0
+
+   orientations:            0
+   amplitudes:            2
+   data points in all amplitudes:            2
+   print requests:            1
+   transformations:            0
+   property cards:            0
+
+ *ERROR reading *NODE. Card image:
+        2934,-420.70032774340001,-5.3616811916199193E-15,1.20860442708034
+
+ *ERROR reading *BOUNDARY:
+        node         2934  is not defined
+
+ STEP            1
+
+ *ERROR reading *CLOAD: node       143077
+        is not defined
+ *ERROR in calinput: at least one fatal
+        error message while reading the
+        input deck: CalculiX stops.
+

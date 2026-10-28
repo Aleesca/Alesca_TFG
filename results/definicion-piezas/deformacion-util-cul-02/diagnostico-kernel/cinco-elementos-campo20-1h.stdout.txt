@@ -1,0 +1,171 @@
+
+************************************************************
+
+CalculiX Version 2.22, Copyright(C) 1998-2024 Guido Dhondt
+CalculiX comes with ABSOLUTELY NO WARRANTY. This is free
+software, and you are welcome to redistribute it under
+certain conditions, see gpl.htm
+
+************************************************************
+
+You are using an executable made on Sun Aug  4 19:39:24     2024
+ Decascading the MPC's
+
+ Determining the structure of the matrix:
+ Using up to 1 cpu(s) for setting up the structure of the matrix.
+ number of equations
+ 102
+ number of nonzero lower triangular matrix elements
+ 1047
+
+ Using up to 1 cpu(s) for the stress calculation.
+
+ Using up to 1 cpu(s) for the symmetric stiffness/mass contributions.
+
+Solving the system of equations using the iterative solver
+
+iteration= 0, error= 0.000000e+00, limit=2.746797e-06
+iteration= 1, error= 9.278755e-03, limit=2.746797e-06
+iteration= 2, error= 6.332254e-03, limit=2.746797e-06
+iteration= 3, error= 1.054790e-02, limit=2.746797e-06
+iteration= 4, error= 7.516272e-03, limit=2.746797e-06
+iteration= 5, error= 7.978458e-03, limit=2.746797e-06
+iteration= 6, error= 5.697794e-03, limit=2.746797e-06
+iteration= 7, error= 4.667508e-03, limit=2.746797e-06
+iteration= 8, error= 4.241076e-03, limit=2.746797e-06
+iteration= 9, error= 5.480512e-03, limit=2.746797e-06
+iteration= 10, error= 5.107231e-03, limit=2.746797e-06
+iteration= 11, error= 7.036151e-03, limit=2.746797e-06
+iteration= 12, error= 5.343445e-03, limit=2.746797e-06
+iteration= 13, error= 4.068377e-03, limit=2.746797e-06
+iteration= 14, error= 4.465489e-03, limit=2.746797e-06
+iteration= 15, error= 4.097519e-03, limit=2.746797e-06
+iteration= 16, error= 4.862278e-03, limit=2.746797e-06
+iteration= 17, error= 3.710733e-03, limit=2.746797e-06
+iteration= 18, error= 4.934906e-03, limit=2.746797e-06
+iteration= 19, error= 4.723749e-03, limit=2.746797e-06
+iteration= 20, error= 3.868164e-03, limit=2.746797e-06
+iteration= 21, error= 3.491396e-03, limit=2.746797e-06
+iteration= 22, error= 3.023104e-03, limit=2.746797e-06
+iteration= 23, error= 2.334605e-03, limit=2.746797e-06
+iteration= 24, error= 3.416787e-03, limit=2.746797e-06
+iteration= 25, error= 2.314698e-03, limit=2.746797e-06
+iteration= 26, error= 2.431961e-03, limit=2.746797e-06
+iteration= 27, error= 1.740075e-03, limit=2.746797e-06
+iteration= 28, error= 1.787071e-03, limit=2.746797e-06
+iteration= 29, error= 2.164832e-03, limit=2.746797e-06
+iteration= 30, error= 2.255629e-03, limit=2.746797e-06
+iteration= 31, error= 2.081741e-03, limit=2.746797e-06
+iteration= 32, error= 2.148914e-03, limit=2.746797e-06
+iteration= 33, error= 1.680104e-03, limit=2.746797e-06
+iteration= 34, error= 1.387439e-03, limit=2.746797e-06
+iteration= 35, error= 1.436811e-03, limit=2.746797e-06
+iteration= 36, error= 1.494015e-03, limit=2.746797e-06
+iteration= 37, error= 1.257813e-03, limit=2.746797e-06
+iteration= 38, error= 1.754339e-03, limit=2.746797e-06
+iteration= 39, error= 1.020623e-03, limit=2.746797e-06
+iteration= 40, error= 9.587863e-04, limit=2.746797e-06
+iteration= 41, error= 9.861322e-04, limit=2.746797e-06
+iteration= 42, error= 1.278908e-03, limit=2.746797e-06
+iteration= 43, error= 9.152720e-04, limit=2.746797e-06
+iteration= 44, error= 7.552699e-04, limit=2.746797e-06
+iteration= 45, error= 7.229161e-04, limit=2.746797e-06
+iteration= 46, error= 4.115797e-04, limit=2.746797e-06
+iteration= 47, error= 6.982073e-04, limit=2.746797e-06
+iteration= 48, error= 4.217084e-04, limit=2.746797e-06
+iteration= 49, error= 3.622568e-04, limit=2.746797e-06
+iteration= 50, error= 4.821002e-04, limit=2.746797e-06
+iteration= 51, error= 4.332635e-04, limit=2.746797e-06
+iteration= 52, error= 3.759823e-04, limit=2.746797e-06
+iteration= 53, error= 3.596652e-04, limit=2.746797e-06
+iteration= 54, error= 2.556460e-04, limit=2.746797e-06
+iteration= 55, error= 2.054290e-04, limit=2.746797e-06
+iteration= 56, error= 3.012600e-04, limit=2.746797e-06
+iteration= 57, error= 3.119482e-04, limit=2.746797e-06
+iteration= 58, error= 2.056272e-04, limit=2.746797e-06
+iteration= 59, error= 1.542016e-04, limit=2.746797e-06
+iteration= 60, error= 1.670385e-04, limit=2.746797e-06
+iteration= 61, error= 1.016183e-04, limit=2.746797e-06
+iteration= 62, error= 1.164746e-04, limit=2.746797e-06
+iteration= 63, error= 1.409987e-04, limit=2.746797e-06
+iteration= 64, error= 1.303807e-04, limit=2.746797e-06
+iteration= 65, error= 7.837028e-05, limit=2.746797e-06
+iteration= 66, error= 1.058928e-04, limit=2.746797e-06
+iteration= 67, error= 1.474338e-04, limit=2.746797e-06
+iteration= 68, error= 6.460413e-05, limit=2.746797e-06
+iteration= 69, error= 6.463015e-05, limit=2.746797e-06
+iteration= 70, error= 8.437622e-05, limit=2.746797e-06
+iteration= 71, error= 4.978392e-05, limit=2.746797e-06
+iteration= 72, error= 3.035942e-05, limit=2.746797e-06
+iteration= 73, error= 4.650972e-05, limit=2.746797e-06
+iteration= 74, error= 3.742098e-05, limit=2.746797e-06
+iteration= 75, error= 3.526616e-05, limit=2.746797e-06
+iteration= 76, error= 9.252944e-06, limit=2.746797e-06
+iteration= 77, error= 9.994202e-06, limit=2.746797e-06
+iteration= 78, error= 1.209380e-05, limit=2.746797e-06
+iteration= 79, error= 8.839538e-06, limit=2.746797e-06
+iteration= 80, error= 9.660103e-06, limit=2.746797e-06
+iteration= 81, error= 1.441441e-05, limit=2.746797e-06
+iteration= 82, error= 1.260097e-05, limit=2.746797e-06
+iteration= 83, error= 4.842262e-06, limit=2.746797e-06
+iteration= 84, error= 5.011921e-06, limit=2.746797e-06
+iteration= 85, error= 6.177536e-06, limit=2.746797e-06
+iteration= 86, error= 4.983925e-06, limit=2.746797e-06
+iteration= 87, error= 7.669400e-06, limit=2.746797e-06
+iteration= 88, error= 5.008297e-06, limit=2.746797e-06
+iteration= 89, error= 7.982564e-06, limit=2.746797e-06
+iteration= 90, error= 2.355868e-06, limit=2.746797e-06
+error condition (0=good, 1=bad) = 0
+# of iterations = 90
+ Using up to 1 cpu(s) for the stress calculation.
+
+
+  The numbers below are estimated upper bounds
+
+  number of:
+
+   nodes:       768502
+   elements:       982388
+   one-dimensional elements:            0
+   two-dimensional elements:            0
+   integration points per element:            4
+   degrees of freedom per node:            3
+   layers per element:            1
+
+   distributed facial loads:            0
+   distributed volumetric loads:            0
+   concentrated loads:            5
+   single point constraints:           39
+   multiple point constraints:            1
+   terms in all multiple point constraints:            1
+   tie constraints:            0
+   dependent nodes tied by cyclic constraints:            0
+   dependent nodes in pre-tension constraints:            0
+
+   sets:            2
+   terms in all sets:           99
+
+   materials:            1
+   constants per material and temperature:            2
+   temperature points per material:            1
+   plastic data points per material:            0
+
+   orientations:            0
+   amplitudes:            2
+   data points in all amplitudes:            2
+   print requests:            1
+   transformations:            0
+   property cards:            0
+
+
+ STEP            1
+
+ Static analysis was selected
+
+
+ Job finished
+
+________________________________________
+
+Total CalculiX Time: 0.549261
+________________________________________
