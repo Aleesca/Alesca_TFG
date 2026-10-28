@@ -1,0 +1,717 @@
+{
+  "metodo": "C3D10 isoparamétrico; coordenadas baricéntricas L1..L4, con (r,s,t)=(L2,L3,L4). Retícula cerrada de paso 1/50; no demuestra el mínimo continuo.",
+  "huellas_sha256": {
+    "results/definicion-piezas/mallas/export-calculix/malla4-10mm-calculix.npz": "f16ed1340454ebe2205de581bd7413b1097916a281e088d162c566377cba35fa",
+    "results/definicion-piezas/mallas/export-calculix/malla4-10mm-nodos.csv.gz": "8a2a45ce429277e529d9e8f8cd240f5a5a8f4ae88ed158c149b846a8428c91a3",
+    "results/definicion-piezas/mallas/export-calculix/malla4-10mm-tet10.csv.gz": "9ae83a6340ef407e11c1053ea79114b4d52879ceac42a4368f7dd91b462feeea",
+    "results/definicion-piezas/deformacion-util-cul-02/malla4-10mm/geometria.inp": "9dde13cb763d9c4d447c78186d3410264b2e5915becb0eacda732408c7948371",
+    "scripts/diagnosticar_jacobianos_cul_02.py": "7fdcfea67e64ec5ef0a5ccb7d352839e387a7ba903d711380a6bd538b693e974",
+    "data/emplazamiento/fuentes/definicion-piezas/calculix-2.22/nodes.f": "d16c464a1bec87a2978e7dca669dc6d394993f83fa2d16d224ab8bb6c82b1325"
+  },
+  "elementos": [
+    {
+      "elemento": 982388,
+      "nodos": [
+        4119,
+        4122,
+        66769,
+        143077,
+        300313,
+        300345,
+        300319,
+        300321,
+        300347,
+        753594
+      ],
+      "conectividad_original_igual_npz": true,
+      "conectividad_inp_igual_original": true,
+      "coordenadas_npz_iguales_original": true,
+      "coordenadas_inp_igual_formato_15g": true,
+      "error_inp_max_absoluto_mm": 4.996003610813204e-16,
+      "error_lectura_F20_max_absoluto_mm": 0.5167473336911867,
+      "gauss_entrada_anterior_leida_F20": {
+        "min_mm3": -0.021766536097232548,
+        "barycentrica": [
+          0.1381966011250105,
+          0.5854101966249685,
+          0.1381966011250105,
+          0.1381966011250105
+        ],
+        "posicion_mm": [
+          -190.91705053020823,
+          -0.38543408143835056,
+          3.243039715670425
+        ],
+        "negativos": 2,
+        "ceros": 0,
+        "puntos": 4
+      },
+      "gauss_formato_12e_leido_F20": {
+        "min_mm3": 0.8539154786587428,
+        "barycentrica": [
+          0.5854101966249685,
+          0.1381966011250105,
+          0.1381966011250105,
+          0.1381966011250105
+        ],
+        "posicion_mm": [
+          -190.39905466775957,
+          -0.2190673164924106,
+          3.4266728429813567
+        ],
+        "negativos": 0,
+        "ceros": 0,
+        "puntos": 4
+      },
+      "campos_mayores_20_caracteres": [
+        {
+          "nodo": 4119,
+          "coordenada": 1,
+          "texto_inp": "-5.02462756626655e-15",
+          "primeros_20_caracteres": "-5.02462756626655e-1"
+        },
+        {
+          "nodo": 4122,
+          "coordenada": 1,
+          "texto_inp": "-5.16747333691192e-15",
+          "primeros_20_caracteres": "-5.16747333691192e-1"
+        },
+        {
+          "nodo": 300313,
+          "coordenada": 1,
+          "texto_inp": "-5.09816276848137e-15",
+          "primeros_20_caracteres": "-5.09816276848137e-1"
+        }
+      ],
+      "gauss": {
+        "min_mm3": 0.8539154786944382,
+        "barycentrica": [
+          0.5854101966249685,
+          0.1381966011250105,
+          0.1381966011250105,
+          0.1381966011250105
+        ],
+        "posicion_mm": [
+          -190.39905466775605,
+          -0.21906731649239244,
+          3.4266728429812887
+        ],
+        "negativos": 0,
+        "ceros": 0,
+        "puntos": 4
+      },
+      "vertices": {
+        "min_mm3": 0.8228829700523536,
+        "barycentrica": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "posicion_mm": [
+          -189.948076028165,
+          -5.02462756626655e-15,
+          3.4175330275294
+        ],
+        "negativos": 0,
+        "ceros": 0,
+        "puntos": 4
+      },
+      "aristas": {
+        "min_mm3": 0.8228829700523536,
+        "barycentrica": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "posicion_mm": [
+          -189.948076028165,
+          -5.02462756626655e-15,
+          3.4175330275294
+        ],
+        "negativos": 0,
+        "ceros": 0,
+        "puntos": 298
+      },
+      "malla_barycentrica": {
+        "min_mm3": 0.8228829700523536,
+        "barycentrica": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "posicion_mm": [
+          -189.948076028165,
+          -5.02462756626655e-15,
+          3.4175330275294
+        ],
+        "negativos": 0,
+        "ceros": 0,
+        "puntos": 23426
+      }
+    },
+    {
+      "elemento": 366307,
+      "nodos": [
+        4121,
+        66769,
+        4122,
+        243689,
+        300334,
+        300345,
+        300332,
+        300343,
+        753596,
+        300349
+      ],
+      "conectividad_original_igual_npz": true,
+      "conectividad_inp_igual_original": true,
+      "coordenadas_npz_iguales_original": true,
+      "coordenadas_inp_igual_formato_15g": true,
+      "error_inp_max_absoluto_mm": 4.440892098500626e-16,
+      "error_lectura_F20_max_absoluto_mm": 0.5284776898915396,
+      "gauss_entrada_anterior_leida_F20": {
+        "min_mm3": -0.030247187412607235,
+        "barycentrica": [
+          0.5854101966249685,
+          0.1381966011250105,
+          0.1381966011250105,
+          0.1381966011250105
+        ],
+        "posicion_mm": [
+          -191.78171179795785,
+          -0.45897492482283,
+          2.6717598040117427
+        ],
+        "negativos": 2,
+        "ceros": 0,
+        "puntos": 4
+      },
+      "gauss_formato_12e_leido_F20": {
+        "min_mm3": 0.7208228244891765,
+        "barycentrica": [
+          0.5854101966249685,
+          0.1381966011250105,
+          0.1381966011250105,
+          0.1381966011250105
+        ],
+        "posicion_mm": [
+          -191.78171179795825,
+          -0.2885443051742113,
+          2.671759804011967
+        ],
+        "negativos": 0,
+        "ceros": 0,
+        "puntos": 4
+      },
+      "campos_mayores_20_caracteres": [
+        {
+          "nodo": 4121,
+          "coordenada": 1,
+          "texto_inp": "-5.28477689891545e-15",
+          "primeros_20_caracteres": "-5.28477689891545e-1"
+        },
+        {
+          "nodo": 4122,
+          "coordenada": 1,
+          "texto_inp": "-5.16747333691192e-15",
+          "primeros_20_caracteres": "-5.16747333691192e-1"
+        },
+        {
+          "nodo": 300332,
+          "coordenada": 1,
+          "texto_inp": "-5.23034698916701e-15",
+          "primeros_20_caracteres": "-5.23034698916701e-1"
+        }
+      ],
+      "gauss": {
+        "min_mm3": 0.720822824488195,
+        "barycentrica": [
+          0.5854101966249685,
+          0.1381966011250105,
+          0.1381966011250105,
+          0.1381966011250105
+        ],
+        "posicion_mm": [
+          -191.78171179795785,
+          -0.28854430517423824,
+          2.6717598040117427
+        ],
+        "negativos": 0,
+        "ceros": 0,
+        "puntos": 4
+      },
+      "vertices": {
+        "min_mm3": 0.6508985066033393,
+        "barycentrica": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "posicion_mm": [
+          -192.072356537696,
+          -5.284776898915452e-15,
+          2.26413328699815
+        ],
+        "negativos": 0,
+        "ceros": 0,
+        "puntos": 4
+      },
+      "aristas": {
+        "min_mm3": 0.6508985066033393,
+        "barycentrica": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "posicion_mm": [
+          -192.072356537696,
+          -5.284776898915452e-15,
+          2.26413328699815
+        ],
+        "negativos": 0,
+        "ceros": 0,
+        "puntos": 298
+      },
+      "malla_barycentrica": {
+        "min_mm3": 0.6508985066033393,
+        "barycentrica": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "posicion_mm": [
+          -192.072356537696,
+          -5.284776898915452e-15,
+          2.26413328699815
+        ],
+        "negativos": 0,
+        "ceros": 0,
+        "puntos": 23426
+      }
+    },
+    {
+      "elemento": 727664,
+      "nodos": [
+        15084,
+        15085,
+        40715,
+        202289,
+        391290,
+        391301,
+        391292,
+        391296,
+        391304,
+        576053
+      ],
+      "conectividad_original_igual_npz": true,
+      "conectividad_inp_igual_original": true,
+      "coordenadas_npz_iguales_original": true,
+      "coordenadas_inp_igual_formato_15g": true,
+      "error_inp_max_absoluto_mm": 2.220446049250313e-16,
+      "error_lectura_F20_max_absoluto_mm": 0.9076474489181019,
+      "gauss_entrada_anterior_leida_F20": {
+        "min_mm3": -0.6756817000758387,
+        "barycentrica": [
+          0.1381966011250105,
+          0.5854101966249685,
+          0.1381966011250105,
+          0.1381966011250105
+        ],
+        "posicion_mm": [
+          -263.9883689694744,
+          -0.6774382809032072,
+          9.234056224046077
+        ],
+        "negativos": 1,
+        "ceros": 0,
+        "puntos": 4
+      },
+      "gauss_formato_12e_leido_F20": {
+        "min_mm3": 3.7489964469235444,
+        "barycentrica": [
+          0.1381966011250105,
+          0.1381966011250105,
+          0.5854101966249685,
+          0.1381966011250105
+        ],
+        "posicion_mm": [
+          -263.3847217341261,
+          -1.1108879789964115,
+          9.224685206868728
+        ],
+        "negativos": 0,
+        "ceros": 0,
+        "puntos": 4
+      },
+      "campos_mayores_20_caracteres": [
+        {
+          "nodo": 391290,
+          "coordenada": 1,
+          "texto_inp": "-9.07647448918102e-17",
+          "primeros_20_caracteres": "-9.07647448918102e-1"
+        }
+      ],
+      "gauss": {
+        "min_mm3": 3.748996446903259,
+        "barycentrica": [
+          0.1381966011250105,
+          0.1381966011250105,
+          0.5854101966249685,
+          0.1381966011250105
+        ],
+        "posicion_mm": [
+          -263.38472173412885,
+          -1.110887978996258,
+          9.224685206868465
+        ],
+        "negativos": 0,
+        "ceros": 0,
+        "puntos": 4
+      },
+      "vertices": {
+        "min_mm3": 3.6271063137924626,
+        "barycentrica": [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        "posicion_mm": [
+          -263.0513828265,
+          -1.6260028537611,
+          8.95471901249905
+        ],
+        "negativos": 0,
+        "ceros": 0,
+        "puntos": 4
+      },
+      "aristas": {
+        "min_mm3": 3.6271063137924626,
+        "barycentrica": [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        "posicion_mm": [
+          -263.0513828265,
+          -1.6260028537611,
+          8.95471901249905
+        ],
+        "negativos": 0,
+        "ceros": 0,
+        "puntos": 298
+      },
+      "malla_barycentrica": {
+        "min_mm3": 3.6271063137924626,
+        "barycentrica": [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        "posicion_mm": [
+          -263.0513828265,
+          -1.6260028537611,
+          8.95471901249905
+        ],
+        "negativos": 0,
+        "ceros": 0,
+        "puntos": 23426
+      }
+    },
+    {
+      "elemento": 903314,
+      "nodos": [
+        2934,
+        69096,
+        2935,
+        121139,
+        291567,
+        291577,
+        291564,
+        291569,
+        768502,
+        291578
+      ],
+      "conectividad_original_igual_npz": true,
+      "conectividad_inp_igual_original": true,
+      "coordenadas_npz_iguales_original": true,
+      "coordenadas_inp_igual_formato_15g": true,
+      "error_inp_max_absoluto_mm": 4.440892098500626e-16,
+      "error_lectura_F20_max_absoluto_mm": 0.5361681191619867,
+      "gauss_entrada_anterior_leida_F20": {
+        "min_mm3": -0.12333754670445374,
+        "barycentrica": [
+          0.1381966011250105,
+          0.1381966011250105,
+          0.5854101966249685,
+          0.1381966011250105
+        ],
+        "posicion_mm": [
+          -420.32636184415514,
+          -0.3769166676673694,
+          2.1048715917463596
+        ],
+        "negativos": 2,
+        "ceros": 0,
+        "puntos": 4
+      },
+      "gauss_formato_12e_leido_F20": {
+        "min_mm3": 0.6708157708060377,
+        "barycentrica": [
+          0.5854101966249685,
+          0.1381966011250105,
+          0.1381966011250105,
+          0.1381966011250105
+        ],
+        "posicion_mm": [
+          -420.60711157403364,
+          -0.20523370805489133,
+          1.631969518546987
+        ],
+        "negativos": 0,
+        "ceros": 0,
+        "puntos": 4
+      },
+      "campos_mayores_20_caracteres": [
+        {
+          "nodo": 2934,
+          "coordenada": 1,
+          "texto_inp": "-5.36168119161992e-15",
+          "primeros_20_caracteres": "-5.36168119161992e-1"
+        },
+        {
+          "nodo": 2935,
+          "coordenada": 1,
+          "texto_inp": "-5.28477689891542e-15",
+          "primeros_20_caracteres": "-5.28477689891542e-1"
+        },
+        {
+          "nodo": 291564,
+          "coordenada": 1,
+          "texto_inp": "-5.32902575057001e-15",
+          "primeros_20_caracteres": "-5.32902575057001e-1"
+        }
+      ],
+      "gauss": {
+        "min_mm3": 0.6708157708060664,
+        "barycentrica": [
+          0.5854101966249685,
+          0.1381966011250105,
+          0.1381966011250105,
+          0.1381966011250105
+        ],
+        "posicion_mm": [
+          -420.60711157403364,
+          -0.20523370805486968,
+          1.6319695185469245
+        ],
+        "negativos": 0,
+        "ceros": 0,
+        "puntos": 4
+      },
+      "vertices": {
+        "min_mm3": 0.5931480615705981,
+        "barycentrica": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "posicion_mm": [
+          -420.7003277434,
+          -5.361681191619919e-15,
+          1.20860442708034
+        ],
+        "negativos": 0,
+        "ceros": 0,
+        "puntos": 4
+      },
+      "aristas": {
+        "min_mm3": 0.5931480615705981,
+        "barycentrica": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "posicion_mm": [
+          -420.7003277434,
+          -5.361681191619919e-15,
+          1.20860442708034
+        ],
+        "negativos": 0,
+        "ceros": 0,
+        "puntos": 298
+      },
+      "malla_barycentrica": {
+        "min_mm3": 0.5931480615705981,
+        "barycentrica": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "posicion_mm": [
+          -420.7003277434,
+          -5.361681191619919e-15,
+          1.20860442708034
+        ],
+        "negativos": 0,
+        "ceros": 0,
+        "puntos": 23426
+      }
+    },
+    {
+      "elemento": 911295,
+      "nodos": [
+        4558,
+        123399,
+        65938,
+        4559,
+        303562,
+        748239,
+        303559,
+        303558,
+        303571,
+        303569
+      ],
+      "conectividad_original_igual_npz": true,
+      "conectividad_inp_igual_original": true,
+      "coordenadas_npz_iguales_original": true,
+      "coordenadas_inp_igual_formato_15g": true,
+      "error_inp_max_absoluto_mm": 4.440892098500626e-16,
+      "error_lectura_F20_max_absoluto_mm": 0.5361681191619867,
+      "gauss_entrada_anterior_leida_F20": {
+        "min_mm3": -0.2673790964536537,
+        "barycentrica": [
+          0.5854101966249685,
+          0.1381966011250105,
+          0.1381966011250105,
+          0.1381966011250105
+        ],
+        "posicion_mm": [
+          -306.7000850699901,
+          -0.27095518602839186,
+          1.4924794417992118
+        ],
+        "negativos": 2,
+        "ceros": 0,
+        "puntos": 4
+      },
+      "gauss_formato_12e_leido_F20": {
+        "min_mm3": 0.7265672774662453,
+        "barycentrica": [
+          0.1381966011250105,
+          0.1381966011250105,
+          0.1381966011250105,
+          0.5854101966249685
+        ],
+        "posicion_mm": [
+          -306.4310582216686,
+          -0.09783662834035714,
+          1.9716136451901831
+        ],
+        "negativos": 0,
+        "ceros": 0,
+        "puntos": 4
+      },
+      "campos_mayores_20_caracteres": [
+        {
+          "nodo": 4558,
+          "coordenada": 1,
+          "texto_inp": "-5.36168119161992e-15",
+          "primeros_20_caracteres": "-5.36168119161992e-1"
+        },
+        {
+          "nodo": 4559,
+          "coordenada": 1,
+          "texto_inp": "-5.28477689891542e-15",
+          "primeros_20_caracteres": "-5.28477689891542e-1"
+        },
+        {
+          "nodo": 303558,
+          "coordenada": 1,
+          "texto_inp": "-5.32902575057001e-15",
+          "primeros_20_caracteres": "-5.32902575057001e-1"
+        }
+      ],
+      "gauss": {
+        "min_mm3": 0.7265672774658734,
+        "barycentrica": [
+          0.1381966011250105,
+          0.1381966011250105,
+          0.1381966011250105,
+          0.5854101966249685
+        ],
+        "posicion_mm": [
+          -306.4310582216653,
+          -0.09783662834035475,
+          1.9716136451896413
+        ],
+        "negativos": 0,
+        "ceros": 0,
+        "puntos": 4
+      },
+      "vertices": {
+        "min_mm3": 0.706205035071053,
+        "barycentrica": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "posicion_mm": [
+          -306.0723565377,
+          -5.284776898915416e-15,
+          2.26413328699852
+        ],
+        "negativos": 0,
+        "ceros": 0,
+        "puntos": 4
+      },
+      "aristas": {
+        "min_mm3": 0.706205035071053,
+        "barycentrica": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "posicion_mm": [
+          -306.0723565377,
+          -5.284776898915416e-15,
+          2.26413328699852
+        ],
+        "negativos": 0,
+        "ceros": 0,
+        "puntos": 298
+      },
+      "malla_barycentrica": {
+        "min_mm3": 0.706205035071053,
+        "barycentrica": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "posicion_mm": [
+          -306.0723565377,
+          -5.284776898915416e-15,
+          2.26413328699852
+        ],
+        "negativos": 0,
+        "ceros": 0,
+        "puntos": 23426
+      }
+    }
+  ],
+  "truncamiento_F20_reproduce_rechazo_en_los_cinco": true
+}
