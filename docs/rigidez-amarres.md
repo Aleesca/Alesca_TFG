@@ -10,6 +10,10 @@ entrada en
 [rigidez-amarres.json](../results/definicion-piezas/rigidez-amarres.json).
 No es un ensayo ni un útil validado.
 
+Este documento conserva el cálculo y sus límites. La definición de nuevas
+operaciones y casos sigue el [contexto de fabricación](contexto-fabricacion.md);
+las acciones guardadas en resultados anteriores no encargan reanudar solvers.
+
 ## Materiales y cuota
 
 Los módulos salen de `materiales_hipotesis` de
@@ -152,7 +156,9 @@ rechazado por una deformación de volumen que aún no se ha obtenido.
 
 ## Qué queda
 
-UTIL-CUL-02 sigue sin adoptarse. Las mallas existentes no
+UTIL-CUL-02 sigue sin adoptarse. Si se mantiene como candidato, su comprobación
+debe responder a la operación y al criterio definidos según el
+[contexto de fabricación](contexto-fabricacion.md). Las mallas existentes no
 cierran esa comprobación ni prescriben el siguiente cálculo.
 No se adopta tampoco UTIL-CIG-03, ni la mordaza cóncava, ni la ruta
 de par por la brida. La propuesta dimensionada de lunetas y zapatas de alma

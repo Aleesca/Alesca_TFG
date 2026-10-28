@@ -77,6 +77,10 @@ mecanizado. Simio podrá utilizar los modelos para visualización o contraste si
 hay licencia disponible y esa integración aporta valor. El trazador sintético
 previo no depende de estos modelos.
 
+La definición de operaciones, el uso de Fusion y CoroPlus y el alcance de las
+comprobaciones mecánicas se concretan en el
+[contexto de la fase de fabricación](contexto-fabricacion.md).
+
 ## Simulación, averías y buffers
 
 La dinámica se estudiará mediante simulación de eventos discretos. Montecarlo

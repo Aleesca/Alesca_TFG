@@ -1,0 +1,518 @@
+
+
+
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+
+    <title>
+     CoroPlus® Tool Library add-in | Fusion | Autodesk App Store
+</title>
+    <meta name="description" content='Autodesk App Store'>
+    <meta name="keywords" content='Autodesk App Store'>
+
+    <meta name="author" content="">
+    <meta name="viewport" content="width=1032, minimum-scale=0.65, maximum-scale=1.0">
+
+
+
+<script>
+    var analytics_id;
+    var subscription_category;
+
+    var bannedCountry = false;
+
+
+
+    var getUrl = window.location;
+    var baseUrl = getUrl.protocol + "//" + getUrl.host;
+
+
+    fetch(baseUrl + '/api/Utils/ValidateCountry', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'text/plain',
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+        .then(response => response.text())
+        .then(data => {
+            bannedCountry = data;
+
+            if (bannedCountry === 'False') {
+
+                fetch(baseUrl + '/api/Utils/GetAnalyticsId', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'text/plain',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                })
+                    .then(response => response.text())
+                    .then(data => {
+                        analytics_id = data;
+                    })
+                    .catch(error => {
+                        console.error('An error occurred:', error);
+                    });
+
+
+
+
+                fetch(baseUrl + '/api/Utils/GetSubscriptionCategory', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'text/plain',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                })
+                    .then(response => response.text())
+                    .then(data => {
+                        subscription_category = data;
+
+                        if (!('pendo' in window)) {
+                            window.pendo = { _q: [] };
+                            for (const func_name of ['initialize', 'identify', 'updateOptions', 'pageLoad', 'track']) {
+                                pendo[func_name] = function () {
+                                    if (func_name === 'initialize') {
+                                        pendo._q.unshift([func_name, ...arguments])
+                                    } else {
+                                        pendo._q.push([func_name, ...arguments])
+                                    }
+                                }
+                            }
+                        }
+
+                        const language = document.cookie.split("; ").find((row) => row.startsWith("appLanguage="))?.split("=")[1];
+
+                        pendo.initialize({
+                            visitor: {
+                                id: analytics_id,
+                                role: (subscription_category === null || subscription_category.trim() === "") ? 'anonymous' : subscription_category,
+                                appLanguage: language || 'en'
+                            },
+                            excludeAllText: true,
+                        })
+
+                    })
+                    .catch(error => {
+                        console.error('An error occurred:', error);
+                    });
+            }
+
+        })
+        .catch(error => {
+            console.error('An error occurred:', error);
+        });
+
+
+    
+
+</script>
+<script async type="text/javascript" src="//tags.tiqcdn.com/utag/autodesk/apps/prod/utag.js"></script>
+
+
+                <link rel="alternate" hreflang="cs" href="http://apps.autodesk.com/FUSION/cs/Detail/HelpDoc?id=5686383698852266117&amp;ln=en&amp;os=Win64live" />
+                <link rel="alternate" hreflang="de" href="http://apps.autodesk.com/FUSION/de/Detail/HelpDoc?id=5686383698852266117&amp;ln=en&amp;os=Win64live" />
+                <link rel="alternate" hreflang="es" href="http://apps.autodesk.com/FUSION/es/Detail/HelpDoc?id=5686383698852266117&amp;ln=en&amp;os=Win64live" />
+                <link rel="alternate" hreflang="fr" href="http://apps.autodesk.com/FUSION/fr/Detail/HelpDoc?id=5686383698852266117&amp;ln=en&amp;os=Win64live" />
+                <link rel="alternate" hreflang="hu" href="http://apps.autodesk.com/FUSION/hu/Detail/HelpDoc?id=5686383698852266117&amp;ln=en&amp;os=Win64live" />
+                <link rel="alternate" hreflang="it" href="http://apps.autodesk.com/FUSION/it/Detail/HelpDoc?id=5686383698852266117&amp;ln=en&amp;os=Win64live" />
+                <link rel="alternate" hreflang="ja" href="http://apps.autodesk.com/FUSION/ja/Detail/HelpDoc?id=5686383698852266117&amp;ln=en&amp;os=Win64live" />
+                <link rel="alternate" hreflang="ko" href="http://apps.autodesk.com/FUSION/ko/Detail/HelpDoc?id=5686383698852266117&amp;ln=en&amp;os=Win64live" />
+                <link rel="alternate" hreflang="pl" href="http://apps.autodesk.com/FUSION/pl/Detail/HelpDoc?id=5686383698852266117&amp;ln=en&amp;os=Win64live" />
+                <link rel="alternate" hreflang="pt" href="http://apps.autodesk.com/FUSION/pt/Detail/HelpDoc?id=5686383698852266117&amp;ln=en&amp;os=Win64live" />
+                <link rel="alternate" hreflang="ru" href="http://apps.autodesk.com/FUSION/ru/Detail/HelpDoc?id=5686383698852266117&amp;ln=en&amp;os=Win64live" />
+                <link rel="alternate" hreflang="zh-CN" href="http://apps.autodesk.com/FUSION/zh-CN/Detail/HelpDoc?id=5686383698852266117&amp;ln=en&amp;os=Win64live" />
+                <link rel="alternate" hreflang="zh-TW" href="http://apps.autodesk.com/FUSION/zh-TW/Detail/HelpDoc?id=5686383698852266117&amp;ln=en&amp;os=Win64live" />
+
+    <link rel="shortcut icon" href='https://s3.amazonaws.com/apps-build-content/appstore/1.0.0.181-PRODUCTION/Content/images/favicon.ico'>
+        <link rel="stylesheet" href='https://s3.amazonaws.com/apps-build-content/appstore/1.0.0.181-PRODUCTION/Content/css/appstore-combined.min.css' />
+    
+    
+    
+
+</head>
+<body>
+    
+    <div id="wrap" class="">
+            <header id="header" class="header" role="navigation">
+                <div class="header__navbar-container">
+                    <div class="header__left-side --hide-from-pdf">
+                        <div class="header__logo-wrapper">
+                            <a class="header__logo-link" href="/en" aria-label="Autodesk App Store" title="Autodesk App Store"></a>
+                        </div>
+                        <div class="header__language-wrapper --hide-from-pdf">
+
+<div class="btn-group language-changer">
+    <button type="button" class="btn btn-default dropdown-toggle" data-toggle="dropdown">
+        English
+        <span class="caret"></span>
+    </button>
+    <ul class="dropdown-menu" role="menu">
+            <li data-language="cs" class="lang-selectable">
+                <a>Čeština</a>
+            </li>
+            <li data-language="de" class="lang-selectable">
+                <a>Deutsch</a>
+            </li>
+            <li data-language="fr" class="lang-selectable">
+                <a>Fran&#231;ais</a>
+            </li>
+            <li data-language="en" class="hover">
+                <a>English</a>
+            </li>
+            <li data-language="es" class="lang-selectable">
+                <a>Espa&#241;ol</a>
+            </li>
+            <li data-language="hu" class="lang-selectable">
+                <a>Magyar</a>
+            </li>
+            <li data-language="it" class="lang-selectable">
+                <a>Italiano</a>
+            </li>
+            <li data-language="ja" class="lang-selectable">
+                <a>日本語</a>
+            </li>
+            <li data-language="ko" class="lang-selectable">
+                <a>한국어</a>
+            </li>
+            <li data-language="pl" class="lang-selectable">
+                <a>Polski</a>
+            </li>
+            <li data-language="pt" class="lang-selectable">
+                <a>Portugu&#234;s</a>
+            </li>
+            <li data-language="ru" class="lang-selectable">
+                <a>Русский</a>
+            </li>
+            <li data-language="zh-CN" class="lang-selectable">
+                <a>简体中文</a>
+            </li>
+            <li data-language="zh-TW" class="lang-selectable">
+                <a>繁體中文</a>
+            </li>
+    </ul>
+    
+</div>                        </div>
+                    </div>
+
+                    <div class="header__right-side --hide-from-pdf">
+
+
+<div class="collapse navbar-collapse pull-right login-panel" id="bs-example-navbar-collapse-l">
+    <ul class="nav navbar-nav navbar-right">
+        <li>
+            <a href="https://damassets.autodesk.net/content/dam/autodesk/www/pdfs/app-store-getting-started-guide.pdf" target="_blank">Publisher Guide</a>
+        </li>
+
+            <!--<li>
+                <nav class="user-panel">-->
+                        <!--<a id="get_started_button" data-autostart="false" tabindex="0" role="button"
+                              data-href='/Authentication/AuthenticationOauth2?returnUrl=%2Fiframe_return.htm%3Fgoto%3Dhttps%253a%252f%252fapps.autodesk.com%253a443%252fFUSION%252fen%252fDetail%252fHelpDoc%253fappId%253d5686383698852266117%2526appLang%253den%2526os%253dWin64&amp;isImmediate=false&amp;response_type=id_token&amp;response_mode=form_post&amp;client_id=bVmKFjCVzGk3Gp0A0c4VQd3TBNAbAYj2&amp;redirect_uri=http%3A%2F%2Fappstore-local.autodesk.com%3A1820%2FAuthentication%2FAuthenticationOauth2&amp;scope=openid&amp;nonce=12321321&amp;state=12321321&amp;prompt=login'>
+                            Sign In
+                        </a>-->
+                <!--</nav>
+            </li>-->
+            <li>
+                <nav class="user-panel">
+                    <ul>
+
+
+                        <a href="/Authentication/AuthenticationOauth2?returnUrl=%2Fiframe_return.htm%3Fgoto%3Dhttps%253a%252f%252fapps.autodesk.com%253a443%252fFUSION%252fen%252fDetail%252fHelpDoc%253fappId%253d5686383698852266117%2526appLang%253den%2526os%253dWin64&amp;isImmediate=false">
+                            Sign In
+                        </a>
+
+                    </ul>
+                </nav>
+            </li>
+    </ul>
+</div>                    </div>
+                </div>
+            </header>
+
+        
+
+    <!-- neck -->
+    <div id="neck">
+        <div class="neck-content">
+            <div class="breadcrumb">
+                                <a href="/FUSION/en/Home/Index">Fusion</a>
+                            <span class="breadcrumb-divider">/</span>
+                            <span class="last">Help Document</span>
+            </div>
+        </div>
+    </div>
+    <!-- end neck -->
+
+
+
+        
+
+
+
+
+
+
+<!-- main -->
+<div id="main" class="detail-page helpdoc-page clearfix">
+    <div id="content">
+        <div id="helpdoc-head">
+            <img id="helpdoc-head-icon" src="https://autodesk-exchange-apps-v-1-5-staging.s3.amazonaws.com/data/content/files/images/DLE4PH4QFNZK/5686383698852266117/resized_497d4c11-9081-4d9a-bea7-75aac0e0f1a5_.png?AWSAccessKeyId=AKIAWQAA5ADROJBNX5E4&amp;Expires=1793351118&amp;response-content-disposition=inline&amp;response-content-type=image%2Fpng&amp;Signature=v33PY3wUdfsbC3%2FJYcnLAFJsVlc%3D" alt="CoroPlus&#174; Tool Library add-in"/>
+            <div id="helpdoc-head-description" >
+                <h1 id="helpdoc-product-title">CoroPlus&#174; Tool Library add-in</h1>
+                <span id="helpdoc-product-os">Win64, English</span>
+                <div class="clear"></div>
+                <hr>
+                <div class="seller">Sandvik Coromant</div>
+                <div class="description">Users of CoroPlus® Tool Library can get the tool and cutting data recommendations, build tool assemblies and bring their work into Autodesk® Fusion® in an integrated and intuitive workflow.</div>
+            </div>
+            <div class="clear"></div>
+        </div>
+        <div class="clear"></div>
+        <div id="helpdoc-tag">
+                <a href="#generalinfo" class="helpdoc-breadcrumb">General Usage Instructions</a>
+                <a href="#screensinfo" class="helpdoc-breadcrumb">Screenshots</a>
+                <a href="#inunininfo" class="helpdoc-breadcrumb">Installation/Uninstallation</a>
+                <a href="#addinfo" class="helpdoc-breadcrumb">Additional Information</a>
+                <a href="#knownissueinfo" class="helpdoc-breadcrumb">Known Issues</a>
+                <a href="#contactinfo" class="helpdoc-breadcrumb">Contact</a>
+                <a href="#versionhistoryinfo" class="">Version History</a>
+            <div class="clear"></div>
+        </div>
+        
+        
+        <div class="helpdoc-element ">
+            <div class="clear"></div>
+            <h1 id="generalinfo">General Usage Instructions</h1>
+            <div class="helpdoc-text"><p>&nbsp;General settings for the CoroPlus&reg; Tool Library plugin are available in the&nbsp;<strong>MANUFACTURE&nbsp;</strong>workspace.&nbsp;</p>
+<ol>
+<li>Switch to the&nbsp;<strong>MANUFACTURE&nbsp;</strong>workspace and select the&nbsp;<strong>UTILITIES&nbsp;</strong>tab.&nbsp;</li>
+<li>Click the COROPLUS&reg;&nbsp;icon to change the general settings. The CoroPlus&reg; widget will appear on the top-right corner of the canvas&nbsp;</li>
+</ol>
+<p>&nbsp;</p>
+<p>The CoroPlus&reg; Tool Library settings allow you to:</p>
+<ul>
+<li>Turn ON or OFF the connection to CoroPlus&reg; Tool Library.</li>
+<li>Login and Logout from your CoroPlus&reg; Tool Library account.</li>
+<li>Map your Fusion machines with machines created in CoroPlus&reg; Tool Library.</li>
+</ul>
+<p>&nbsp;</p>
+<p>For general usage and installation instructions please visit <a href="https://www.sandvik.coromant.com/en-us/support/coroplus-tool-library/pages/fusion-360-plugin.aspx" target="_blank">CoroPlus&reg;&nbsp;Tool Library Support</a>.</p></div>
+        </div>
+
+        
+        <div id="helpdoc-element-screenshot" class="helpdoc-element ">
+            <div class="clear"></div>
+            <h1 id="screensinfo">Screenshots</h1>
+            <div>
+                            <div class="helpdoc-screenshot">
+                                <a href="https://www.youtube.com/embed/yXykNzq0LdA" title= data-mime="Video">
+                                    <div class="helpdoc-img-container">
+                                        <span class="helper"></span>
+                                        <img class="helpdoc-screenshot-img" src="https://img.youtube.com/vi/yXykNzq0LdA/mqdefault.jpg" />
+                                        <span class="helper"></span>
+                                    </div>
+                                </a>
+
+                            </div>
+                            <div class="helpdoc-screenshot">
+                                <a href="https://autodesk-exchange-apps-v-1-5-staging.s3.amazonaws.com/data/content/files/images/DLE4PH4QFNZK/5686383698852266117/original_d9e72759-1903-4b6e-bd56-1a5810573a53_.png?AWSAccessKeyId=AKIAWQAA5ADROJBNX5E4&amp;Expires=1793351118&amp;response-content-disposition=inline&amp;response-content-type=image%2Fpng&amp;Signature=BK8gxlvpaa89mkrSDk1xDnRTigU%3D" title= data-mime="Image">
+                                    <div class="helpdoc-img-container">
+                                        <span class="helper"></span>
+                                        <img class="helpdoc-screenshot-img" src="https://autodesk-exchange-apps-v-1-5-staging.s3.amazonaws.com/data/content/files/images/DLE4PH4QFNZK/5686383698852266117/original_d9e72759-1903-4b6e-bd56-1a5810573a53_.png?AWSAccessKeyId=AKIAWQAA5ADROJBNX5E4&amp;Expires=1793351118&amp;response-content-disposition=inline&amp;response-content-type=image%2Fpng&amp;Signature=BK8gxlvpaa89mkrSDk1xDnRTigU%3D" />
+                                        <span class="helper"></span>
+                                    </div>
+                                </a>
+
+                            </div>
+                            <div class="helpdoc-screenshot">
+                                <a href="https://autodesk-exchange-apps-v-1-5-staging.s3.amazonaws.com/data/content/files/images/DLE4PH4QFNZK/5686383698852266117/original_705a7c5c-ad5e-4554-b050-d8664f7bd0b6_.png?AWSAccessKeyId=AKIAWQAA5ADROJBNX5E4&amp;Expires=1793351118&amp;response-content-disposition=inline&amp;response-content-type=image%2Fpng&amp;Signature=kemznatQt6w%2BKCQtGWmp4UQfE1U%3D" title= data-mime="Image">
+                                    <div class="helpdoc-img-container">
+                                        <span class="helper"></span>
+                                        <img class="helpdoc-screenshot-img" src="https://autodesk-exchange-apps-v-1-5-staging.s3.amazonaws.com/data/content/files/images/DLE4PH4QFNZK/5686383698852266117/original_705a7c5c-ad5e-4554-b050-d8664f7bd0b6_.png?AWSAccessKeyId=AKIAWQAA5ADROJBNX5E4&amp;Expires=1793351118&amp;response-content-disposition=inline&amp;response-content-type=image%2Fpng&amp;Signature=kemznatQt6w%2BKCQtGWmp4UQfE1U%3D" />
+                                        <span class="helper"></span>
+                                    </div>
+                                </a>
+
+                            </div>
+                            <div class="helpdoc-screenshot">
+                                <a href="https://autodesk-exchange-apps-v-1-5-staging.s3.amazonaws.com/data/content/files/images/DLE4PH4QFNZK/5686383698852266117/original_e51746c7-e0c9-4802-b074-3fac49df69e7_.png?AWSAccessKeyId=AKIAWQAA5ADROJBNX5E4&amp;Expires=1793351118&amp;response-content-disposition=inline&amp;response-content-type=image%2Fpng&amp;Signature=lDPv3tGyM72TJsD%2BQJOwgYCVuh0%3D" title= data-mime="Image">
+                                    <div class="helpdoc-img-container">
+                                        <span class="helper"></span>
+                                        <img class="helpdoc-screenshot-img" src="https://autodesk-exchange-apps-v-1-5-staging.s3.amazonaws.com/data/content/files/images/DLE4PH4QFNZK/5686383698852266117/original_e51746c7-e0c9-4802-b074-3fac49df69e7_.png?AWSAccessKeyId=AKIAWQAA5ADROJBNX5E4&amp;Expires=1793351118&amp;response-content-disposition=inline&amp;response-content-type=image%2Fpng&amp;Signature=lDPv3tGyM72TJsD%2BQJOwgYCVuh0%3D" />
+                                        <span class="helper"></span>
+                                    </div>
+                                </a>
+
+                            </div>
+                <div class="clear"></div>
+            </div>
+        </div>
+
+        
+        <div class="helpdoc-command helpdoc-element helpdoc-element-hidden">
+            <div class="clear"></div>
+            <h1 id="commandinfo">Commands</h1>
+            <div>
+            </div>
+        </div>
+
+        
+        <div class="helpdoc-element ">
+            <div class="clear"></div>
+            <h1 id="inunininfo">Installation/Uninstallation</h1>
+            <div class="helpdoc-text"><p>Install:<br />The installer that ran when you downloaded this app/plug-in from Autodesk App Store will start installing the app/plug-in. Or, simply double-click the downloaded installer to install the app/plugin.<br /><br />Uninstall:<br />You can unload the add-in without uninstalling it by clicking the "Stop" button when the add-in is selected in the list box on the "Add-Ins" tab of the "Scripts and Add-Ins" dialog.<br />Unchecking "Run on Startup" causes the add-in not to be loaded in future sessions of Fusion.<br />To uninstall this plug-in, exit the Autodesk product if you are currently running it, simply rerun the installer, and select the "Uninstall" button.<br />Or, you can uninstall it from 'Control Panel/Programs and Features' (Windows 10/11), just as you would uninstall any other application from your system.</p></div>
+        </div>
+
+        
+        <div class="helpdoc-element ">
+            <div class="clear"></div>
+            <h1 id="addinfo">Additional Information</h1>
+            <div class="helpdoc-text"><p>CoroPlus&reg; Tool Library add-in only facilitates communication between Fusion and CoroPlus&reg;&nbsp;Tool Library. All activities like data mapping, conversions or assembly building take place on CoroPlus servers and don't use resources of your local computer.</p></div>
+        </div>
+
+        
+        <div class="helpdoc-element ">
+            <div class="clear"></div>
+            <h1 id="knownissueinfo">Known Issues</h1>
+            <div class="helpdoc-text"><p>Turning tools not supported yet.</p></div>
+        </div>
+
+        
+        <div class="helpdoc-element ">
+            <div class="clear"></div>
+            <h1 id="contactinfo">Contact</h1>
+            <div>
+                
+                <div>
+                    <div class="">Company Name: Sandvik Coromant</div>
+                    <div class="">Company URL: <a href="https://www.sandvik.coromant.com/" target="_blank">https://www.sandvik.coromant.com/</a></div>
+                    <div class="">Support Contact: <a href="mailto:coroplus.support@sandvik.com">coroplus.support@sandvik.com</a></div>
+                </div>
+                
+                <div class="helpdoc-block ">
+                    <div class="clear"></div>
+                    <h4 id="authorinfo">Author/Company Information</h4>
+                    <div class="helpdoc-text">Sandvik Coromant</div>
+                </div>
+                
+                <div class="helpdoc-block ">
+                    <div class="clear"></div>
+                    <h4 id="supportinfo">Support Information</h4>
+                    <div class="helpdoc-text"><p>Any issues or questions can be reported via email to <a href="mailto:coroplus.support@sandvik.com">coroplus.support@sandvik.com</a>.&nbsp;</p>
+<p>You can also visit&nbsp;<a href="https://www.sandvik.coromant.com/en-us/support/coroplus-tool-library/pages/default.aspx" target="_blank">CoroPlus<sup>&reg;</sup> Tool Library Support</a></p></div>
+                </div>
+            </div>
+        </div>
+
+        
+
+            <div class="helpdoc-version helpdoc-element">
+                <div class="clear"></div>
+                <h1 id="versionhistoryinfo">Version History</h1>
+                <div>
+                    <table class="helpdoc-table" id="helpdoc-table-version">
+                        <colgroup>
+                            <col style="width:150px" />
+                            <col style="width:680px" />
+                        </colgroup>
+                        <tr>
+                            <th>Version Number</th>
+                            <th>Version Description</th>
+                        </tr>
+                            <tr>
+                                <td>
+                                    <p>
+                                        1.2.2
+                                    </p>
+                                </td>
+                                <td style="white-space: pre-wrap;">•  Includes a fix for selecting imported tool</td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <p>
+                                        1.2.1
+                                    </p>
+                                </td>
+                                <td style="white-space: pre-wrap;">• Adjusted machine info harvesting to new schemas. Fixes missing machines in machine mapping</td>
+                            </tr>
+                    </table>
+                </div>
+            </div>
+
+
+    </div>
+</div>
+<!-- end main -->
+
+
+            <div style="display:none;" id="flash-message-notification"></div>
+
+
+<script>
+
+
+</script>
+<div class="clear"></div>
+
+<footer id="footer" class="">
+    
+    <div class="footer__left">
+        <div class="footer__copy-wrapper">
+            <p class="footer__copy">&#169; Copyright 2011-2026 Autodesk, Inc. All rights reserved.</p>
+        </div>
+        <ul class="footer__items">
+            <li class="footer__item"><a target="_blank" href="https://usa.autodesk.com/privacy/">Privacy Policy</a></li>
+            <li class="footer__item"><a target="_blank" href="https://www.autodesk.com/trademark">Legal Notices &amp; Trademarks</a></li>
+            <li class="footer__item"><a target="_blank" href="/en/public/TermsOfUse">Terms of Use</a></li>
+            <li class="footer__item about">About</li>
+            <li class="footer__item"><a target="_blank" href="/en/Public/FAQ">FAQ</a></li>
+            <li class="footer__item"><a href="mailto:appsinfo@autodesk.com">Contact Us</a></li>
+            <li class="footer__item footer__item--privacy">
+                <a data-opt-in-preferences="" href="#">Privacy Settings</a>
+            </li>
+        </ul>
+    </div>
+    <div class="footer__right">
+        <a class="footer__logo-link" href="https://www.autodesk.com/" target="_blank"></a>
+    </div>
+</footer>
+
+        <div id="goTop">
+            <img src="https://s3.amazonaws.com/apps-build-content/appstore/1.0.0.181-PRODUCTION/Content/images/buttons/totop50.png" alt="Go top">
+        </div>
+    </div>
+
+    <!--[if lte IE 7 ]><script src="https://s3.amazonaws.com/apps-build-content/appstore/1.0.0.181-PRODUCTION/Scripts/lib/json2.min.js"></script><![endif]-->
+    <script src="/en/Resource/ClientResources?v=55875103%3Aen"></script>
+        <script src="https://s3.amazonaws.com/apps-build-content/appstore/1.0.0.181-PRODUCTION/Scripts/appstore-3rdlibs.min.js"></script>
+        <script src="https://s3.amazonaws.com/apps-build-content/appstore/1.0.0.181-PRODUCTION/Scripts/lib/bootstrap.min.js"></script>
+        <script src="https://s3.amazonaws.com/apps-build-content/appstore/1.0.0.181-PRODUCTION/Scripts/appstore-combined.min.js"></script>
+
+    <script>
+        jQuery(document).ready(Appstore.init);
+    </script>
+
+    
+    
+  <script src="https://s3.amazonaws.com/apps-build-content/appstore/1.0.0.181-PRODUCTION/Scripts/lib/jquery.raty.js"></script>
+    <script src="https://s3.amazonaws.com/apps-build-content/appstore/1.0.0.181-PRODUCTION/Scripts/modules/helpDoc.js"></script>
+    <script>
+        $("#content").css("height", $("#content").css("height") + 500);
+    </script>
+    <style type="text/css">
+        #video-overlay {
+            background: url(https://s3.amazonaws.com/apps-build-content/appstore/1.0.0.181-PRODUCTION/Content/images/buttons/play.png) no-repeat center;
+            position: absolute;
+            z-index: 1;
+            height: 136px;
+            width: 186px;
+        }
+    </style>
+
+</body>
+</html>

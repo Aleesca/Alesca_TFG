@@ -7,6 +7,10 @@ datos de un proveedor, resultados de ensayos ni una liberación industrial.
 Se mantienen la culata AlSi7MgCu0.5 T5, el cigüeñal 42CrMo4 recibido +QT,
 la inducción en planta y el montaje externo de guías y asientos.
 
+La revisión de operaciones y amarres sigue el
+[contexto de fabricación](contexto-fabricacion.md). Los nominales de este
+documento no son una adopción de herramientas ni de condiciones de corte.
+
 Los [datos de cálculo](../data/fabricacion/estudio-fabricacion.json) son la
 definición numérica del estudio; los
 [resultados geométricos](../results/definicion-piezas/estudio-fabricacion-fusion.json)

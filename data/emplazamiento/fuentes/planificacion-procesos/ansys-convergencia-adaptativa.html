@@ -1,0 +1,193 @@
+<!DOCTYPE html><html><head>
+      <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+   
+<meta name="date" content="2024-12-16T01:37:00-05:00">
+<title>18.10. Using Adaptive Convergence</title>
+<meta name="generator" content="DocBook XSL Stylesheets V1.76.1">
+<meta name="vcmSys-typeName" content="ANSYS Online HTML Documentation">
+<meta name="language" content="en">
+<meta name="external" content="Y">
+<meta name="status" content="Final">
+<meta name="book_id" content="ds_Home">
+<meta name="build_type" content="internet">
+<meta name="documentTitle" content="18.10. Using Adaptive Convergence">
+<meta name="fam_icon" content="fam_structural">
+<meta name="help_format" content="documentation">
+<meta name="internal_version" content="24.2">
+<meta name="item_order" content="10">
+<meta name="manualTitle" content="Mechanical User's Guide">
+<meta name="manualtitleabbrev" content="Mechanical User's Guide">
+<meta name="physicstype" content="Structural">
+<meta name="prodnamefull" content="Mechanical Application">
+<meta name="product_id" content="MechanicalApplication">
+<meta name="productVersion" content="2024 R2">
+<meta name="pub_desc" content="Describes the use of the features and functions of the Ansys Mechanical application needed to perform and solve the various engineering simulations."><link rel="home" href="ds_Home.html" title="Mechanical User's Guide">
+<link rel="up" href="ds_Solving.html" title="Chapter 18: Solving">
+<link rel="prev" href="ds_Result_Tracker_thermal.html" title="18.9.2. Thermal Result Trackers">
+<link rel="next" href="ds_SolvRes_Saving.html" title="18.11. Saving and Managing Results">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<link href="../css/ansys_doc.css" rel="stylesheet" type="text/css" media="all">
+<script type="text/javascript"><!--
+	function toggleElementDisplay (id) {
+	var elem = document.getElementById(id);
+	if (elem.style.display != "block") {
+		elem.style.display = "block";
+	} else {
+		elem.style.display = "none";
+	}
+	}
+	//--></script>
+	
+<script>(window.BOOMR_mq=window.BOOMR_mq||[]).push(["addVar",{"rua.upush":"false","rua.cpush":"false","rua.upre":"false","rua.cpre":"false","rua.uprl":"false","rua.cprl":"false","rua.cprf":"false","rua.trans":"","rua.cook":"false","rua.ims":"false","rua.ufprl":"false","rua.cfprl":"false","rua.isuxp":"false","rua.texp":"norulematch","rua.ceh":"false","rua.ueh":"false","rua.ieh.st":"0"}]);</script>
+                                <script>!function(e){var n="https://s.go-mpulse.net/boomerang/";if("False"=="True")e.BOOMR_config=e.BOOMR_config||{},e.BOOMR_config.PageParams=e.BOOMR_config.PageParams||{},e.BOOMR_config.PageParams.pci=!0,n="https://s2.go-mpulse.net/boomerang/";if(window.BOOMR_API_key="SWJYL-98T6H-7NTD3-KDQUB-SZE82",function(){function e(){if(!i){var e=document.createElement("script");e.id="boomr-scr-as",e.src=window.BOOMR.url,e.async=!0,o.parentNode.appendChild(e),i=!0}}function t(e){i=!0;var n,t,a,r,d=document,O=window;if(window.BOOMR.snippetMethod=e?"if":"i",t=function(e,n){var t=d.createElement("script");t.id=n||"boomr-if-as",t.src=window.BOOMR.url,BOOMR_lstart=(new Date).getTime(),e=e||d.body,e.appendChild(t)},!window.addEventListener&&window.attachEvent&&navigator.userAgent.match(/MSIE [67]\./))return window.BOOMR.snippetMethod="s",void t(o.parentNode,"boomr-async");a=document.createElement("IFRAME"),a.src="about:blank",a.title="",a.role="presentation",a.loading="eager",r=(a.frameElement||a).style,r.width=0,r.height=0,r.border=0,r.display="none",o.parentNode.appendChild(a);try{O=a.contentWindow,d=O.document.open()}catch(_){n=document.domain,a.src="javascript:var d=document.open();d.domain='"+n+"';void(0);",O=a.contentWindow,d=O.document.open()}if(n)d._boomrl=function(){this.domain=n,t()},d.write("<bo"+"dy onload='document._boomrl();'>");else if(O._boomrl=function(){t()},O.addEventListener)O.addEventListener("load",O._boomrl,!1);else if(O.attachEvent)O.attachEvent("onload",O._boomrl);d.close()}function a(e){window.BOOMR_onload=e&&e.timeStamp||(new Date).getTime()}if(!window.BOOMR||!window.BOOMR.version&&!window.BOOMR.snippetExecuted){window.BOOMR=window.BOOMR||{},window.BOOMR.snippetStart=(new Date).getTime(),window.BOOMR.snippetExecuted=!0,window.BOOMR.snippetVersion=12,window.BOOMR.url=n+"SWJYL-98T6H-7NTD3-KDQUB-SZE82";var o=document.currentScript||document.getElementsByTagName("script")[0],i=!1,r=document.createElement("link");if(r.relList&&"function"==typeof r.relList.supports&&r.relList.supports("preload")&&"as"in r)window.BOOMR.snippetMethod="p",r.href=window.BOOMR.url,r.rel="preload",r.as="script",r.addEventListener("load",e),r.addEventListener("error",function(){t(!0)}),setTimeout(function(){if(!i)t(!0)},3e3),BOOMR_lstart=(new Date).getTime(),o.parentNode.appendChild(r);else t(!1);if(window.addEventListener)window.addEventListener("load",a,!1);else if(window.attachEvent)window.attachEvent("onload",a)}}(),"".length>0)if(e&&"performance"in e&&e.performance&&"function"==typeof e.performance.setResourceTimingBufferSize)e.performance.setResourceTimingBufferSize();!function(){if(BOOMR=e.BOOMR||{},BOOMR.plugins=BOOMR.plugins||{},!BOOMR.plugins.AK){var n=""=="true"?1:0,t="",a="km2a7rtacbmje2xcc3uq-f-0187d735a-clientnsv4-s.akamaihd.net",o="false"=="true"?2:1,i={"ak.v":"41","ak.cp":"738343","ak.ai":parseInt("613886",10),"ak.ol":"0","ak.cr":13,"ak.ipv":4,"ak.proto":"http/1.1","ak.rid":"320a0cf","ak.r":46318,"ak.a2":n,"ak.m":"a","ak.n":"essl","ak.cport":54435,"ak.gh":"96.16.87.18","ak.quicv":"","ak.tlsv":"tls1.3","ak.0rtt":"","ak.0rtt.ed":"","ak.csrc":"-","ak.acc":"bbr","ak.t":"1793201897","ak.ak":"hOBiQwZUYzCg5VSAfCLimQ==mbNRWBVCztasZB6lTMpEnjQV6hHnHpa9j3iSuDvc+qDuGivHfWXi6Hq2PJpFJpL/WizNsad7qp0jc9+xyfvibpZz1qTS80HsYDosG7sd63w8s+Vo0OvxXM6KpFwg5jPJ1zyLqsfqKrepYLEP4jwrgNHPyK8IUkNz1sD9hBfemiv1Knzk+cydUuLfXuovipHfC9J2GMCHsXxu7IU4uy5usTieQtLBD81RPQU7o3N/5djQHbEKFdg1wmFLME+pHZAXJcChjw7o8M6XKfDILxdrxiYRTcJ3ochyp/fVHfDVmp5JvzzRP+jD05jy+BYAtLfIldqm+o8vNQUNZZuEhf1twbAKn/jsqHteK+4exbbyjTaqXMtFcXQuZqywAsX/+Y1ivbqSj14Eh7APareut+ZXwzBwWcp0F2UbUNviNiROeTw=","ak.pv":"59","ak.dpoabenc":"","ak.tf":o};if(""!==t)i["ak.ruds"]=t;var r={i:!1,av:function(n){var t="http.initiator";if(n&&(!n[t]||"spa_hard"===n[t]))i["ak.feo"]=void 0!==e.aFeoApplied?1:0,BOOMR.addVar(i)},rv:function(){var e=["ak.cport","ak.cr","ak.csrc","ak.gh","ak.ipv","ak.m","ak.n","ak.ol","ak.proto","ak.quicv","ak.tlsv","ak.0rtt","ak.0rtt.ed","ak.r","ak.acc","ak.t","ak.tf"];BOOMR.removeVar(e)}};BOOMR.plugins.AK={akVars:i,akDNSPreFetchDomain:a,init:function(){if(!r.i){var e=BOOMR.subscribe;e("before_beacon",r.av,null,null),e("onbeacon",r.rv,null,null),r.i=!0}return this},is_complete:function(){return!0}}}}()}(window);</script></head><body class="mainbody"><div><div class="top-bar"><div class="left"><ul class="menu" style="height:3rem"><li class="left"><img id="toc_toggle" class="fileicon" alt="icon" height="40" width="44" src="../../../media/f6_file_icon.svg"></li><li class="left show-for-medium product_nav"></li><li class="left show-for-large book_nav"><a class="book_link" href="ds_Home.html"><u>Mechanical User's Guide</u></a></li><li id="page_language" class="show-for-large"></li></ul></div><div class="right"><ul class="menu" style="height:3rem"><li><form action="../../../search.html" id="search"><ul class="menu" style="height:3rem"><li><div class="search-small"><div class="cell searchBarItems search-input"><input id="user_query" type="text" name="query" placeholder="search ANSYS help"><input id="version" type="hidden" name="v" value="24.2"></div></div></li><li><a class="search_button"><input type="image" class="small-input" alt="search" src="../../../media/f6_search_icon.svg"></a></li></ul></form></li><li class="hide-for-small-only"><a accesskey="p" class="back_button" href="ds_Result_Tracker_thermal.html"><img type="image" class="small-input" alt="back" src="../../../media/f6_back.svg"></a></li><li class="hide-for-small-only"><a accesskey="n" class="fwd_button" href="ds_SolvRes_Saving.html"><img type="image" class="small-input" alt="forward" src="../../../media/f6_fwd.svg"></a></li></ul></div></div><article class="main-content"><div class="grid-x"><div id="big_toc" class="medium-3 medium-pull-9 large-2 large-pull-10 cell" data-sticky-container=""><div class="docs-nav-container" data-sticky-on="small" data-sticky="" data-margin-top="3" style="max-width:100%"><div class="docs-nav" id="docs-menu"><div class="big_toc_container"><div class="grid-x" style="border-bottom:1px solid #b8b8b8"><div class="cell left small-6 left" style="margin-top:.4rem"><span><a href="ds_Home.html"> Contents </a></span></div><div class="cell small-6 text-right"><img id="killtoc" type="image" class="button small" alt="close" src="../../../media/killtoc.svg"><img id="extoc" type="image" class="button small hide-for-small-only" alt="expand"></div></div><div id="call_big_toc"></div></div></div></div></div><div id="doc_page" class="cell small-12 medium-9 large-10" style="padding:0 1rem 0 1rem"><nav class="small-12 grid-x hide-for-small-only"><div class="small-10 cell usernavheader text-left" style="padding-left:0rem"><nav><span><a class="usernavheader" href="ds_Solving.html">Chapter 18:  Solving</a></span><span class="gray-title"> | </span></nav></div><div class="small-2 cell usernavheader text-right"><span><a class="print_page">Print page</a></span></div></nav><div class="small-12 cell"><div class="section" title="18.10. Using Adaptive Convergence"><div class="titlepage"><div><div><div class="helpanchor"><a name="ds_Convergence">&nbsp;</a></div><h2 class="title" style="clear: both">18.10. Using Adaptive Convergence</h2></div></div></div><p>You can control the relative accuracy of a solution in two ways. You can use the <a href="../wb_msh/ds_Meshing_Overview.html" title="meshing" class="olink">meshing</a> tools to refine the mesh
+      before solving, or you can use convergence tools as part of the solution process to refine
+      solution results on a particular area of the model. This section discusses the latter.</p><p>Through its convergence capabilities, the application can fully automate the solution
+      process, internally controlling the level of accuracy for selected results. You can seek
+      approximate results or adapted/converged results. This section explains how to interpret
+      accuracy controls.</p><p>Go to a section topic:</p><div class="itemizedlist"><ul class="itemizedlist" type="disc"><li class="listitem"><p><a class="link" href="ds_Convergence.html#ds_Convergence_result_control" title="18.10. Converged Results Control">Converged Results Control</a></p></li><li class="listitem"><p><a class="link" href="ds_Convergence.html#ds_adaptivity" title="18.10. Adaptivity (Refinement of Meshes Based on Solutions)">Adaptivity (Refinement of Meshes Based on
+          Solutions)</a></p></li><li class="listitem"><p><a class="link" href="ds_Convergence.html#ds_Convergence_multiple_sets" title="18.10. Adaptive Convergence in Multiple Result Sets">Adaptive Convergence in Multiple Result
+          Sets</a></p></li><li class="listitem"><p><a class="link" href="ds_Convergence.html#ds_Convergence_adaptive_solutions" title="18.10. Ansys Workbench Product Adaptive Solutions">Ansys Workbench Product Adaptive
+          Solutions</a></p></li><li class="listitem"><p><a class="link" href="ds_Convergence.html#ds_convergence_requirements" title="18.10. Requirements and Limitations">Requirements and Limitations</a></p></li><li class="listitem"><p><a class="link" href="ds_Convergence.html#ds_Convergence_notes" title="18.10. Notes About Accuracy">Notes About Accuracy</a></p></li></ul></div><h3 class="bridgehead "><a name="ds_Convergence_result_control"></a>Converged Results Control</h3><p>You can control convergence to a predefined level of error for selected results. In the
+      calculation of stresses, displacements, mode shapes, temperatures, and heat fluxes, the
+      application employs an adaptive solver engine to identify and refine the model in areas that
+      benefit from adaptive refinement. The criteria for convergence is a prescribed percent change
+      in results. The default is 20%. You can change this default using the <a class="link" href="ds_convergence_ctrlpanel.html" title="3.3.2. Convergence"><span class="guilabel"><strong>Convergence</strong></span></a> setting in the
+      <a class="link" href="ds_Control_Panel.html" title="3.3. Mechanical Options"><span class="guilabel"><strong>Options</strong></span> dialog box</a>.</p><h3 class="bridgehead "><a name="ds_adaptivity"></a>Adaptivity (Refinement of Meshes Based on Solutions)</h3><p>You can continue to refine the mesh based on a specific solution result. When you pick a
+      result (<span class="guilabel"><strong>Equivalent Stress</strong></span>, <span class="guilabel"><strong>Total Deformation</strong></span>,
+      <span class="guilabel"><strong>Total Flux Density</strong></span>, etc.), indicate that you want to converge on this
+      solution. You pick a value and the solution is refined such that the solution value does not
+      change by more than that value.</p><p>To add convergence, click the result you added to your solution; for example,
+      <span class="guilabel"><strong>Equivalent Stress</strong></span>, <span class="guilabel"><strong>Total Deformation</strong></span>, or
+      <span class="guilabel"><strong>Total Flux Density</strong></span>. If you want to converge on deformation, right-click
+      <span class="guilabel"><strong>Total Deformation</strong></span> and select <span class="guimenu"><strong>Insert</strong></span> &gt;
+      <span class="guimenu"><strong>Convergence</strong></span>. In the <span class="guilabel"><strong>Details</strong></span>, you can specify
+      convergence on either the <span class="guilabel"><strong>Minimum</strong></span> or <span class="guilabel"><strong>Maximum</strong></span> value.
+      Additionally, you can specify the <span class="guilabel"><strong>Allowable Change</strong></span> between convergence
+      iterations.</p><p>For an adaptive solution, a solution is first performed on the base mesh, and then the
+      elements are queried for their solution information (such as deflection, X-stress, Y-stress,
+      etc.). If the element's results have a high Zienkiewicz-Zhu, or ZZ error (see the <em class="citetitle"><a href="../ans_thry/ans_thry.html" title="Mechanical APDL Theory Reference" class="olink"><em class="citetitle">Mechanical APDL Theory Reference</em></a></em> for more information on adaptivity theory), the element
+      is placed in the queue to be refined. The application then continues to refine the mesh and
+      perform additional solutions. Adaptivity will be more robust if your initial mesh is with
+      tetrahedrons. Adaptive refinement starting from a hex-dominant mesh will automatically result
+      in a re-meshing of the structure with tetrahedrons. The face mesh given to the tet mesher is
+      the initial quad mesh split into triangles. That face mesh is then filled with tetrahedrons so
+      it is recommended that you insert an all tetrahedron mesh method before you start an adaptive
+      solution.</p><p>You can control the aggressiveness of the adaptive refinement by adjusting the
+      <span class="guilabel"><strong>Refinement Depth</strong></span> setting under <span class="guilabel"><strong>Adaptive Mesh
+      Refinement</strong></span> in the Details view of a <span class="guilabel"><strong>Solution</strong></span> object. The
+      default value is 2 for structural analyses, and 0 for magnetostatic analyses. The range is
+      from 0 to 3. By default, when adaptive convergence occurs, the program will refine to a depth
+      of 2 elements to help ensure smooth transitions and avoid excessive element distortion for
+      repeated refinement. However, you can adjust this refinement depth to a value of 0 or 1 if for
+      a particular problem, the deep refinement is not required and problem size is a major concern.
+      In general, for mechanical analyses, the default value of 2 is highly recommended. However,
+      you can lower the value if too much refinement is occurring and is overwhelming the solution
+      in terms of size of solution time. If you use a value less than 2, be aware of the
+      following:</p><div class="itemizedlist"><ul class="itemizedlist" type="disc"><li class="listitem"><p>Verify that false convergence is not occurring because of too little
+          refinement.</p></li><li class="listitem"><p>More refinements may be required to achieve the desired tolerance, which may increase
+          the total solution time.</p></li></ul></div><p>The following pictures show the effects of various settings of <span class="guilabel"><strong>Refinement
+      Depth</strong></span> on plots of Total Deformation.</p><div class="informaltable"><table border="0" style="width:95%"><colgroup><col class="col1" width="50%"><col class="col2" width="50%"></colgroup><tbody><tr><td>
+              <div class="mediaobject"><span class="imagedata"><img src="graphics/gds_refine_depth_base.gif"></span></div>
+            </td><td>
+              <div class="mediaobject"><span class="imagedata"><img src="graphics/gds_refine_depth_0.gif"></span></div>
+            </td></tr><tr><td><span class="guilabel"><strong>Base Mesh</strong></span>: No
+              Refinement</td><td><span class="guilabel"><strong>Refinement Depth</strong></span> =
+              0</td></tr></tbody></table></div><div class="informaltable"><table border="0" style="width:95%"><colgroup><col class="col1" width="50%"><col class="col2" width="50%"></colgroup><tbody><tr><td>
+              <div class="mediaobject"><span class="imagedata"><img src="graphics/gds_refine_depth_1.gif"></span></div>
+            </td><td>
+              <div class="mediaobject"><span class="imagedata"><img src="graphics/gds_refine_depth_2.gif"></span></div>
+            </td></tr><tr><td><span class="guilabel"><strong>Refinement Depth</strong></span> =
+              1</td><td><span class="guilabel"><strong>Refinement Depth</strong></span> =
+              2</td></tr></tbody></table></div><p>For magnetostatic analyses, there are additional settings that allow you to change the
+      percentage of the element selected for adaptive refinement during solution. These settings use
+      an <span class="guilabel"><strong>Energy Based</strong></span> percentage and an <span class="guilabel"><strong>Error Based</strong></span>
+      percentage. The internal selection process first uses the <span class="guilabel"><strong>Energy Based</strong></span>
+      percentage to select the number of elements in the full model that have the highest values of
+      magnetic energy. From this number, it uses the <span class="guilabel"><strong>Error Based</strong></span> percentage to
+      select the number of elements with the highest error in the particular body.
+      <span class="guilabel"><strong>Magnetic Error</strong></span> results are also available to display on the geometry for
+      verification.</p><p>These adaptive refinement settings for magnetostatic analyses are in the
+      <span class="guilabel"><strong>Refinement Controls</strong></span> group, located in the Details view of the
+      <span class="guilabel"><strong>Solution</strong></span> object, provided you have a <span class="guilabel"><strong>Convergence</strong></span>
+      object inserted under any <a class="link" href="ds_emag_results.html" title="19.9. Magnetostatic Results">magnetostatic result</a>. An
+      <span class="guilabel"><strong>Element Selection</strong></span> setting in this group has the following options:</p><div class="itemizedlist"><ul class="itemizedlist" type="disc"><li class="listitem"><p> <span class="guilabel"><strong>Program Controlled</strong></span> (default): The percentage of elements
+          selected for adaptive refinement equals the default values of 10% for the <span class="guilabel"><strong>Energy
+          Based</strong></span> percentage and 20% for the <span class="guilabel"><strong>Error Based</strong></span>
+          percentage.</p></li><li class="listitem"><p> <span class="guilabel"><strong>Manual</strong></span>: The percentage of elements selected for adaptive
+          refinement equals the values you enter in the <span class="guilabel"><strong>Energy Based</strong></span> and
+          <span class="guilabel"><strong>Error Based</strong></span> fields that appear only when you choose
+          <span class="guilabel"><strong>Manual</strong></span>.</p></li></ul></div><p>For magnetostatic analyses, <span class="guilabel"><strong>Directional Force</strong></span> results allow seeking
+      convergence based on <span class="guilabel"><strong>Force Summation</strong></span> or <span class="guilabel"><strong>Torque</strong></span> as
+      opposed to other results converging on <span class="guilabel"><strong>Maximum</strong></span> or
+      <span class="guilabel"><strong>Minimum</strong></span> values.</p><h3 class="bridgehead "><a name="ds_Convergence_multiple_sets"></a>Adaptive Convergence in Multiple Result
+      Sets</h3><p>You can apply adaptive convergence on multiple result sets that may include different
+      loadings or time points. To do so, create a result for each loading or time point and insert a
+      <span class="guilabel"><strong>Convergence</strong></span> object under each result.</p><p>The following example shows <span class="guilabel"><strong>Total Deformation</strong></span> results at two time
+      points where a <span class="guilabel"><strong>Convergence</strong></span> object was inserted under each result.</p><div class="mediaobject"><span class="imagedata"><img src="graphics/gds_convergence_result_1_graphic.gif"></span></div><div class="mediaobject"><span class="imagedata"><img src="graphics/gds_convergence_result_2_graphic.gif"></span></div><h3 class="bridgehead "><a name="ds_Convergence_adaptive_solutions"></a>Ansys Workbench Product Adaptive
+      Solutions</h3><p>Nearly every Ansys Workbench product result can be calculated to a user-specified accuracy. The
+      specified accuracy is achieved by means of adaptive and iterative analysis, whereby h-adaptive
+      methodology is employed. The h-adaptive method begins with an initial finite element model
+      that is refined over various iterations by replacing coarse elements with finer elements in
+      selected regions of the model. This is effectively a selective remeshing procedure. The
+      criterion for which elements are selected for adaptive refinement depends on geometry and on
+      what Ansys Workbench product results quantities are requested. The result quantity &#966;, the
+      expected accuracy E (expressed as a percentage), and the region R on the geometry that is
+      being subjected to adaptive analysis may be selected. The user-specified accuracy is achieved
+      when convergence is satisfied as follows: </p><div class="mediaobject"><span class="imagedata"><img src="graphics/gthy15-469.png"></span></div><p>where <span class="bold"><strong>i</strong></span> denotes the iteration number. It should be clear
+      that results are compared from iteration <span class="bold"><strong>i</strong></span> to iteration
+      <span class="bold"><strong>i+1</strong></span>. Iteration in this context includes a full analysis in
+      which h-adaptive meshing and solving are performed.</p><p>The Ansys Workbench product uses two different criteria for its adaptive procedures. The first
+      criterion merely identifies the largest elements (LE), which are deleted and replaced with a
+      finer finite element representation. The second employs a <a href="../ans_thry/thy_post7.html" title="Zienkiewicz-Zhu (ZZ) norm" class="olink">Zienkiewicz-Zhu (ZZ) norm</a> for stress in structural analysis and heat flux in thermal
+      analysis.</p><div class="table"><a name="d0e176453"></a><p class="title"><b>Table 18.1:  Ansys Workbench Product Adaptivity Methods</b></p><div class="table-contents"><table summary="Ansys Workbench Product Adaptivity Methods" border="1" style="width:auto"><colgroup><col width="50%" class="col1"><col width="50%" class="col2"></colgroup><thead><tr><th align="left" valign="middle">Result</th><th align="left" valign="top">Adaptive Criterion</th></tr></thead><tbody><tr><td>Stresses and strains</td><td>ZZ norm</td></tr><tr><td>Structural margins and factors of safety</td><td>ZZ norm</td></tr><tr><td>Fatigue damage and life</td><td>ZZ norm</td></tr><tr><td>Heat flows</td><td>ZZ norm</td></tr><tr><td>Temperatures</td><td>ZZ norm</td></tr><tr><td>Deformations</td><td>ZZ norm</td></tr><tr><td>Mode frequencies</td><td>LE</td></tr></tbody></table></div></div><br class="table-break"><p>As mentioned above, geometry plays a role in the Ansys Workbench product adaptive method. In
+      general, accurate results and solutions can be devised for the entire assembly, a part or a
+      collection of parts, or a surface or a collection of surfaces. The user makes the decision as
+      to which region of the geometry applies. If accurate results on a certain surface are desired,
+      the Ansys Workbench product ignores the aforementioned criterion and simply refines all elements on
+      the surfaces that make up the defined region. The reasoning here is that the user restricts
+      the region where accurate results are desired. In addition, there is nothing limiting the user
+      from having multiple accuracy specification. In other words, specified accuracy in a selected
+      region and results with specified accuracy over the entire model can be achieved.</p><h3 class="bridgehead "><a name="ds_convergence_requirements"></a>Requirements and Limitations</h3><p>To use <span class="guilabel"><strong>Convergence</strong></span> feature:</p><div class="itemizedlist"><ul class="itemizedlist" type="disc"><li class="listitem"><p>To use Convergence, you must set <span class="guilabel"><strong>Calculate Stress</strong></span> to
+          <span class="guilabel"><strong>Yes</strong></span> under <span class="guilabel"><strong>Output Controls</strong></span> in the
+          <span class="guilabel"><strong>Analysis Settings</strong></span> details panel. However, you can perform Modal and
+          Buckling Analysis without specifying this option.</p></li><li class="listitem"><p> <a href="../mech_obj/ds_Convergence_o_r.html" title="Convergence" class="olink"> Convergence </a>
+          objects inserted under an environment that is referenced by an <a href="../mech_obj/ds_Initial_Conditions_o_r.html" title="Initial Condition" class="olink">Initial Condition</a>
+          object or a <a class="link" href="ds_Uniform_Temperature.html" title="17.6.7.2.2. Imported Body Temperature"><span class="guilabel"><strong>Thermal
+          Condition</strong></span></a> load <a href="../mech_obj/ds_Loads_and_Supports_o_r.html" title="object" class="olink">object</a>, will invalidate either of these objects, and not allow a solution to
+          progress.</p></li><li class="listitem"><p>The <a class="link" href="ds_Error_Structural.html" title="19.5.2.6. Error (Structural)"><span class="guilabel"><strong>Error</strong></span></a> result that
+          is used for convergence is based on linear stresses and as such may be inaccurate in
+          certain nonlinear analyses, such as when plasticity is active.</p></li><li class="listitem"><p>When performing an <a class="link" href="ds_synch_asynch_solving.html" title="18.3. Selecting Solve Modes for an Analysis">out of process</a>
+          solution asynchronously, wherein the solve may finalize during another Workbench session,
+          the application performs only one maximum refinement loop. As necessary, you must manually
+          perform additional loops. To solve with a single user action, solve synchronously.</p></li><li class="listitem"><p>Results cannot be converged when you have a <span class="guilabel"><strong>Mesh Connection</strong></span>
+          object.</p></li><li class="listitem"><p>You cannot use Convergence if your system is linked to an upstream or a downstream
+          analysis.</p></li><li class="listitem"><p>Convergence is not available when you activate either of the following conditions:</p><div class="itemizedlist"><ul class="itemizedlist" type="circle"><li class="listitem"><p><a class="link" href="ds_nonlinear_adaptive_region.html" title="17.6.4.5. Nonlinear Adaptive Region">Nonlinear Adaptive
+              Region</a></p></li><li class="listitem"><p><a class="link" href="ds_contact_step_control.html" title="17.6.4.8. Contact Step Control">Contact Step Control</a></p></li></ul></div></li><li class="listitem"><p>Convergence is not supported for:</p><div class="itemizedlist"><ul class="itemizedlist" type="circle"><li class="listitem"><p>A model with Layered Sections.</p></li><li class="listitem"><p>Meshes generated using the MultiZone Quad/Tri, MultiZone Quad, or Patch
+              Independent mesh methods.</p></li><li class="listitem"><p> <a href="../wb_msh/msh_mixedorderspec.html" title="Mixed Order Meshing" class="olink">Mixed Order Meshing</a> </p></li><li class="listitem"><p>Orthotropic materials.</p></li><li class="listitem"><p>Hyperelastic materials.</p></li><li class="listitem"><p>Solid shell elements (the <span class="structname"><a href="../ans_elem/Hlp_E_SOLSH190.html" title="SOLSH190" class="olink">SOLSH190</a></span> series
+              elements).</p></li><li class="listitem"><p>If a <span class="guilabel"><strong>Periodic Region</strong></span> or <span class="guilabel"><strong>Cyclic Region</strong></span>
+              symmetry object is defined.</p></li><li class="listitem"><p> <a class="link" href="ds_Solution_Combinations.html" title="19.17.12. Solution Combination">Solution Combinations</a>.</p></li></ul></div></li></ul></div><h3 class="bridgehead "><a name="ds_Convergence_notes"></a>Notes About Accuracy</h3><p>Accuracy acceptance:</p><div class="itemizedlist"><ul class="itemizedlist" type="disc"><li class="listitem"><p>Low levels of accuracy are acceptable for demonstrations, training, and test runs.
+          Allow for a significant level of uncertainty in interpreting answers. Very low accuracy is
+          never recommended for use in the final validation of any critical design.</p></li><li class="listitem"><p>Moderate levels of accuracy are acceptable for many noncritical design applications.
+          Moderate levels of accuracy should not be used in a final validation of any critical
+          part.</p></li><li class="listitem"><p>High levels of accuracy are appropriate for solutions contributing to critical design
+          decisions.</p></li></ul></div><p>At maximum accuracy, when convergence is <span class="emphasis"><em>not</em></span> sought, studies of
+      problems with known answers yield the following behaviors and approximated errors:</p><div class="itemizedlist"><ul class="itemizedlist" type="disc"><li class="listitem"><p>Less than 20% error for peak stresses and strains, and minimum margins and factors of
+          safety.</p></li><li class="listitem"><p>Between 5% and 10% error for average (nominal) stresses and elastic strains, and
+          average heat flows.</p></li><li class="listitem"><p>Between 1% and 5% error for average stress-related displacements and average
+          calculated temperatures.</p></li><li class="listitem"><p>5% or less error for mode frequencies for a wide range of parts.</p></li></ul></div><p>When seeking highly accurate, converged Results, more computer time and resources will be
+      required than manual control, except in some cases where the manual preference approaches
+      highest accuracy.</p><p>Given the flexible nature of the solver engine, it is impossible to explicitly quantify
+      the effect of a particular accuracy selection on the calculation of results for an arbitrary
+      problem. Accuracy is related only to the representation of geometry. Increasing the accuracy
+      preference will not make the material definition or environmental conditions more accurate.
+      However, specified converged results are nearly as accurate as the percentage criteria.</p><p>Critical components should always be analyzed by an experienced engineer or analyst prior
+      to final acceptance.</p></div></div><nav class="small-12 grid-x"><div class="small-6 cell usernavheader text-left"><a accesskey="p" class="usernavheader" href="ds_Result_Tracker_thermal.html"> &laquo; 18.9.2. Thermal Result Trackers</a>&nbsp;</div><div class="small-6 cell usernavheader text-right">&nbsp;<a accesskey="n" class="usernavheader" href="ds_SolvRes_Saving.html">18.11. Saving and Managing Results &raquo; </a></div></nav><footer class="corp_foot"><p class="legalfooter" align="center"><small><i>Contains proprietary and confidential information of ANSYS, Inc. and its subsidiaries and affiliates.</i></small></p><p class="legalfooter"><small><i>Release 2024 R2 - &copy; ANSYS, Inc. All rights reserved.</i></small></p></footer></div></div></article></div><footer>
+<script src="../css/js/vendor/jquery.js"></script>
+<script src="../css/js/foundation.min.js"></script>
+<script src="../css/ansys_doc_manuals.js"></script>
+<script src="../css/ansys_doc_global.js"></script>
+<script>
+				$(document).foundation();
+				build_toc();
+				</script>
+</footer></body></html>

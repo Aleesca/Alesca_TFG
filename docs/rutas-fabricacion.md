@@ -5,6 +5,9 @@ Son recorridos funcionales candidatos, sin tiempos, dotación de equipos,
 capacidades de espera ni dimensiones de puestos. Cada bloque puede contener
 varias operaciones y amarres; una flecha no representa un transportador elegido.
 
+Su desarrollo en fichas y la comprobación de los amarres siguen el
+[contexto de fabricación](contexto-fabricacion.md).
+
 ## Base del caso
 
 La [frontera de trabajo](frontera-de-trabajo.md) mantiene el mecanizado y el
@@ -120,7 +123,9 @@ No se presupone que toda la envolvente del plano inferior sea apoyable:
 los contactos deben evitar cavidades, bocas y fondos de asiento. La
 deformación del amarre candidato está en
 [rigidez-amarres.md](rigidez-amarres.md): UTIL-CUL-02 no se adopta. Las mallas
-existentes no acreditan su deformación. El paso del vástago, del portaherramientas y de
+existentes no acreditan su deformación. Antes de ejecutar otra comprobación
+se definirán operación, cargas y criterio conforme al contexto de esta fase.
+El paso del vástago, del portaherramientas y de
 la caja en ese montaje de CUL-E-02 está comprobado en el
 [diseño de estudio](diseno-fabricacion-estudio.md); no cubre una herramienta
 comercial ni el resto de amarres de la ruta. Los controles de la tabla
