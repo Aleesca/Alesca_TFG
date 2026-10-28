@@ -1,0 +1,2248 @@
+{
+  "convencion_npz": {
+    "node_ids": "ID originales ordenados; xyz[i] corresponde a node_ids[i]",
+    "xyz": "coordenadas mm float64",
+    "element_ids": "ID originales, orden de exportación",
+    "tet10": "IDs de nodos originales, no índices; orden exportado C3D10"
+  },
+  "fuentes_sha256": {
+    "data/fabricacion/rigidez-amarres.json": "4c82b941b5fffe815e1280db360ea262157203d0a709b35ed866ff47c2d4873b",
+    "data/cad/entrega/culata-entrega.step": "cd6e6f248249a9cfacb9287cdf86386c09533cfbaabe9b075b5a4d1eb9356aa4",
+    "results/definicion-piezas/contactos-util-cul-02-step.json": "53e8a0378f8cda091a1819d8adf586a61d24b1aa434d5dbb172f96e3f6198946",
+    "results/definicion-piezas/mallas/malla-culata-entrega.json": "f2ec9502a20f1320d4590b4dec2abfc3c3929976808e119193342353c7c3a988",
+    "scripts/preparar_mallas_calculix.py": "04441f751d9858ffb0b5c75f1a49623eb84cfdb15f346eb5fe32f34398fcdb63"
+  },
+  "num_cilindros_fuente": 34,
+  "comparacion_volumen": {
+    "fusion": {
+      "caras": 801,
+      "volumen_mm3": 5335834.680255587
+    },
+    "mechanical": {
+      "caras": 799,
+      "volumen_mm3": 5347359.586956718
+    },
+    "mechanical_menos_fusion_mm3": 11524.906701130792,
+    "mechanical_menos_fusion_porcentaje": 0.21599070045736027,
+    "malla4-10mm": {
+      "menos_fusion_mm3": 205.33095925487578,
+      "menos_fusion_porcentaje": 0.003848150693548856,
+      "menos_mechanical_mm3": -11319.575741875917,
+      "menos_mechanical_porcentaje": -0.2116853291386394
+    },
+    "malla6-4mm": {
+      "menos_fusion_mm3": 206.3607092415914,
+      "menos_fusion_porcentaje": 0.0038674494546316546,
+      "menos_mechanical_mm3": -11318.545991889201,
+      "menos_mechanical_porcentaje": -0.21166607197124734
+    }
+  },
+  "mallas": {
+    "malla4-10mm": {
+      "nodos": 1914096,
+      "elementos": 1253529,
+      "ids_nodos_unicos": true,
+      "ids_elementos_unicos": true,
+      "referencias_integros": true,
+      "integracion": {
+        "puntos_gauss_por_elemento": 4,
+        "volumen_firmado_mm3": 5336040.011214842,
+        "min_determinante_jacobiano_mm3": 0.059845263801020065,
+        "puntos_negativos": 0,
+        "elementos_con_puntos_negativos": 0,
+        "puntos_cero": 0
+      },
+      "archivos": {
+        "npz": "results/definicion-piezas/mallas/export-calculix/malla4-10mm-calculix.npz",
+        "include": "results/definicion-piezas/mallas/export-calculix/malla4-10mm-geometria.inp"
+      },
+      "entrada_sha256": {
+        "results/definicion-piezas/mallas/export-calculix/malla4-10mm-nodos.csv.gz": "8a2a45ce429277e529d9e8f8cd240f5a5a8f4ae88ed158c149b846a8428c91a3",
+        "results/definicion-piezas/mallas/export-calculix/malla4-10mm-tet10.csv.gz": "9ae83a6340ef407e11c1053ea79114b4d52879ceac42a4368f7dd91b462feeea",
+        "results/definicion-piezas/mallas/export-calculix/malla4-caras-estaciones.json": "6a8c3ec22ee1cb289f940e0edb691b12ac6b444c5c25b61cadb0c096c64b72bb"
+      },
+      "inventario_caras": {
+        "guias_d6": {
+          "num_caras_exportadas": 26,
+          "caras": [
+            {
+              "face_id_mechanical": 3802,
+              "area_mm2": 178.151752948761,
+              "nodos": 618,
+              "bbox_mm": {
+                "ymax": -28.6007290964617,
+                "ymin": -29.9339487122714,
+                "xmax": -487.91887758189,
+                "xmin": -493.91887758189,
+                "zmax": 50.4300609530682,
+                "zmin": 40.9437104654474
+              },
+              "excluida_de_guias": false,
+              "comparacion_ejes_mejores_candidatos": [
+                {
+                  "cara_indice_0_fuente": 2,
+                  "error_radial_medio_absoluto_mm": 4.883745002557243e-07,
+                  "error_radial_maximo_absoluto_mm": 3.376837949620182e-05
+                },
+                {
+                  "cara_indice_0_fuente": 261,
+                  "error_radial_medio_absoluto_mm": 25.457839675708062,
+                  "error_radial_maximo_absoluto_mm": 28.899391833643147
+                },
+                {
+                  "cara_indice_0_fuente": 263,
+                  "error_radial_medio_absoluto_mm": 25.461121681302682,
+                  "error_radial_maximo_absoluto_mm": 28.892472024568224
+                }
+              ]
+            },
+            {
+              "face_id_mechanical": 3805,
+              "area_mm2": 178.15182757377625,
+              "nodos": 622,
+              "bbox_mm": {
+                "ymax": -28.6007290964617,
+                "ymin": -29.9339487122714,
+                "xmax": -145.91887758189,
+                "xmin": -151.91887758189,
+                "zmax": 50.4300609530682,
+                "zmin": 40.9437104654474
+              },
+              "excluida_de_guias": false,
+              "comparacion_ejes_mejores_candidatos": [
+                {
+                  "cara_indice_0_fuente": 5,
+                  "error_radial_medio_absoluto_mm": 4.859152178847375e-07,
+                  "error_radial_maximo_absoluto_mm": 3.37684189704035e-05
+                },
+                {
+                  "cara_indice_0_fuente": 255,
+                  "error_radial_medio_absoluto_mm": 25.47996358670918,
+                  "error_radial_maximo_absoluto_mm": 28.899391836769993
+                },
+                {
+                  "cara_indice_0_fuente": 253,
+                  "error_radial_medio_absoluto_mm": 25.48337648525741,
+                  "error_radial_maximo_absoluto_mm": 28.892472029229978
+                }
+              ]
+            },
+            {
+              "face_id_mechanical": 3808,
+              "area_mm2": 178.151752948761,
+              "nodos": 610,
+              "bbox_mm": {
+                "ymax": -28.6007290964617,
+                "ymin": -29.9339487122714,
+                "xmax": -259.91887758189,
+                "xmin": -265.91887758189,
+                "zmax": 50.4300609530682,
+                "zmin": 40.9437104654474
+              },
+              "excluida_de_guias": false,
+              "comparacion_ejes_mejores_candidatos": [
+                {
+                  "cara_indice_0_fuente": 8,
+                  "error_radial_medio_absoluto_mm": 4.960059561138472e-07,
+                  "error_radial_maximo_absoluto_mm": 3.3768437751380276e-05
+                },
+                {
+                  "cara_indice_0_fuente": 259,
+                  "error_radial_medio_absoluto_mm": 25.40687240533143,
+                  "error_radial_maximo_absoluto_mm": 28.899391836844675
+                },
+                {
+                  "cara_indice_0_fuente": 257,
+                  "error_radial_medio_absoluto_mm": 25.410983438278087,
+                  "error_radial_maximo_absoluto_mm": 28.89247202932031
+                }
+              ]
+            },
+            {
+              "face_id_mechanical": 3811,
+              "area_mm2": 178.15175247192383,
+              "nodos": 610,
+              "bbox_mm": {
+                "ymax": -28.6007290964617,
+                "ymin": -29.9339487122714,
+                "xmax": -373.91887758189,
+                "xmin": -379.91887758189,
+                "zmax": 50.4300609530682,
+                "zmin": 40.9437104654474
+              },
+              "excluida_de_guias": false,
+              "comparacion_ejes_mejores_candidatos": [
+                {
+                  "cara_indice_0_fuente": 11,
+                  "error_radial_medio_absoluto_mm": 4.960587955363022e-07,
+                  "error_radial_maximo_absoluto_mm": 3.37684386724213e-05
+                },
+                {
+                  "cara_indice_0_fuente": 265,
+                  "error_radial_medio_absoluto_mm": 25.40762038223535,
+                  "error_radial_maximo_absoluto_mm": 28.899391833620967
+                },
+                {
+                  "cara_indice_0_fuente": 267,
+                  "error_radial_medio_absoluto_mm": 25.41143366264575,
+                  "error_radial_maximo_absoluto_mm": 28.892472024529845
+                }
+              ]
+            },
+            {
+              "face_id_mechanical": 3814,
+              "area_mm2": 175.75804805755615,
+              "nodos": 618,
+              "bbox_mm": {
+                "ymax": 31.4193426951334,
+                "ymin": 30.1037421040764,
+                "xmax": -487.918881127307,
+                "xmin": -493.918881127307,
+                "zmax": 50.2212523000104,
+                "zmin": 40.8602676876532
+              },
+              "excluida_de_guias": false,
+              "comparacion_ejes_mejores_candidatos": [
+                {
+                  "cara_indice_0_fuente": 14,
+                  "error_radial_medio_absoluto_mm": 4.4201433757894314e-07,
+                  "error_radial_maximo_absoluto_mm": 3.5154259367065066e-05
+                },
+                {
+                  "cara_indice_0_fuente": 239,
+                  "error_radial_medio_absoluto_mm": 23.89095878534074,
+                  "error_radial_maximo_absoluto_mm": 27.365467349057205
+                },
+                {
+                  "cara_indice_0_fuente": 237,
+                  "error_radial_medio_absoluto_mm": 23.896291105996255,
+                  "error_radial_maximo_absoluto_mm": 27.365486596011667
+                }
+              ]
+            },
+            {
+              "face_id_mechanical": 3817,
+              "area_mm2": 175.7579848766327,
+              "nodos": 614,
+              "bbox_mm": {
+                "ymax": 31.4193426951334,
+                "ymin": 30.1037421040764,
+                "xmax": -145.918881127307,
+                "xmin": -151.918881127307,
+                "zmax": 50.2212523000104,
+                "zmin": 40.8602676876532
+              },
+              "excluida_de_guias": false,
+              "comparacion_ejes_mejores_candidatos": [
+                {
+                  "cara_indice_0_fuente": 17,
+                  "error_radial_medio_absoluto_mm": 4.4489419638568987e-07,
+                  "error_radial_maximo_absoluto_mm": 3.515426071531991e-05
+                },
+                {
+                  "cara_indice_0_fuente": 249,
+                  "error_radial_medio_absoluto_mm": 23.918120424722353,
+                  "error_radial_maximo_absoluto_mm": 27.36548659601017
+                },
+                {
+                  "cara_indice_0_fuente": 251,
+                  "error_radial_medio_absoluto_mm": 23.918714447952144,
+                  "error_radial_maximo_absoluto_mm": 27.36546734905252
+                }
+              ]
+            },
+            {
+              "face_id_mechanical": 3820,
+              "area_mm2": 175.75804805755615,
+              "nodos": 642,
+              "bbox_mm": {
+                "ymax": 31.4193426951334,
+                "ymin": 30.1037421040764,
+                "xmax": -259.918881127307,
+                "xmin": -265.918881127307,
+                "zmax": 50.2212523000104,
+                "zmin": 40.8602676876532
+              },
+              "excluida_de_guias": false,
+              "comparacion_ejes_mejores_candidatos": [
+                {
+                  "cara_indice_0_fuente": 20,
+                  "error_radial_medio_absoluto_mm": 4.2549007863463493e-07,
+                  "error_radial_maximo_absoluto_mm": 3.51542613823419e-05
+                },
+                {
+                  "cara_indice_0_fuente": 245,
+                  "error_radial_medio_absoluto_mm": 23.924028516873403,
+                  "error_radial_maximo_absoluto_mm": 27.365486596010445
+                },
+                {
+                  "cara_indice_0_fuente": 247,
+                  "error_radial_medio_absoluto_mm": 23.931475994386606,
+                  "error_radial_maximo_absoluto_mm": 27.365467349057738
+                }
+              ]
+            },
+            {
+              "face_id_mechanical": 3823,
+              "area_mm2": 175.75804710388184,
+              "nodos": 630,
+              "bbox_mm": {
+                "ymax": 31.4193426951334,
+                "ymin": 30.1037421040764,
+                "xmax": -373.918881127307,
+                "xmin": -379.918881127307,
+                "zmax": 50.2212523000104,
+                "zmin": 40.8602676876532
+              },
+              "excluida_de_guias": false,
+              "comparacion_ejes_mejores_candidatos": [
+                {
+                  "cara_indice_0_fuente": 23,
+                  "error_radial_medio_absoluto_mm": 4.335947210362987e-07,
+                  "error_radial_maximo_absoluto_mm": 3.515428888789529e-05
+                },
+                {
+                  "cara_indice_0_fuente": 243,
+                  "error_radial_medio_absoluto_mm": 23.925255936024158,
+                  "error_radial_maximo_absoluto_mm": 27.36548659601071
+                },
+                {
+                  "cara_indice_0_fuente": 241,
+                  "error_radial_medio_absoluto_mm": 23.93991381289407,
+                  "error_radial_maximo_absoluto_mm": 27.36546734905748
+                }
+              ]
+            },
+            {
+              "face_id_mechanical": 4037,
+              "area_mm2": 65.55541096627712,
+              "nodos": 233,
+              "bbox_mm": {
+                "ymax": 60.0087712549653,
+                "ymin": 54.0087712549653,
+                "xmax": -487.381832146659,
+                "xmin": -487.418878305485,
+                "zmax": 7.0,
+                "zmin": 0.0
+              },
+              "excluida_de_guias": false,
+              "comparacion_ejes_mejores_candidatos": [
+                {
+                  "cara_indice_0_fuente": 237,
+                  "error_radial_medio_absoluto_mm": 0.0017312326714023064,
+                  "error_radial_maximo_absoluto_mm": 0.18225594689701108
+                },
+                {
+                  "cara_indice_0_fuente": 239,
+                  "error_radial_medio_absoluto_mm": 6.08265507601126,
+                  "error_radial_maximo_absoluto_mm": 7.0
+                },
+                {
+                  "cara_indice_0_fuente": 14,
+                  "error_radial_medio_absoluto_mm": 29.28515312160031,
+                  "error_radial_maximo_absoluto_mm": 32.47954560474307
+                }
+              ]
+            },
+            {
+              "face_id_mechanical": 4039,
+              "area_mm2": 65.55520401895046,
+              "nodos": 237,
+              "bbox_mm": {
+                "ymax": 60.0087712549653,
+                "ymin": 54.0087712549653,
+                "xmax": -494.418878305485,
+                "xmin": -494.455924464311,
+                "zmax": 7.0,
+                "zmin": 0.0
+              },
+              "excluida_de_guias": false,
+              "comparacion_ejes_mejores_candidatos": [
+                {
+                  "cara_indice_0_fuente": 239,
+                  "error_radial_medio_absoluto_mm": 0.0015540829230888072,
+                  "error_radial_maximo_absoluto_mm": 0.24637288616095754
+                },
+                {
+                  "cara_indice_0_fuente": 237,
+                  "error_radial_medio_absoluto_mm": 6.11804379094667,
+                  "error_radial_maximo_absoluto_mm": 6.999999999999943
+                },
+                {
+                  "cara_indice_0_fuente": 14,
+                  "error_radial_medio_absoluto_mm": 29.307494749185327,
+                  "error_radial_maximo_absoluto_mm": 32.479544954901
+                }
+              ]
+            },
+            {
+              "face_id_mechanical": 4041,
+              "area_mm2": 65.55520401895046,
+              "nodos": 233,
+              "bbox_mm": {
+                "ymax": 60.0087712549653,
+                "ymin": 54.0087712549653,
+                "xmax": -380.418878305487,
+                "xmin": -380.455924464313,
+                "zmax": 7.0,
+                "zmin": 0.0
+              },
+              "excluida_de_guias": false,
+              "comparacion_ejes_mejores_candidatos": [
+                {
+                  "cara_indice_0_fuente": 241,
+                  "error_radial_medio_absoluto_mm": 0.0015818356746484926,
+                  "error_radial_maximo_absoluto_mm": 0.2465705712939119
+                },
+                {
+                  "cara_indice_0_fuente": 243,
+                  "error_radial_medio_absoluto_mm": 6.109649467547954,
+                  "error_radial_maximo_absoluto_mm": 7.0
+                },
+                {
+                  "cara_indice_0_fuente": 23,
+                  "error_radial_medio_absoluto_mm": 29.281291106912718,
+                  "error_radial_maximo_absoluto_mm": 32.47954495490101
+                }
+              ]
+            },
+            {
+              "face_id_mechanical": 4043,
+              "area_mm2": 65.55541096627712,
+              "nodos": 229,
+              "bbox_mm": {
+                "ymax": 60.0087712549653,
+                "ymin": 54.0087712549653,
+                "xmax": -373.381832146661,
+                "xmin": -373.418878305487,
+                "zmax": 7.0,
+                "zmin": 0.0
+              },
+              "excluida_de_guias": false,
+              "comparacion_ejes_mejores_candidatos": [
+                {
+                  "cara_indice_0_fuente": 243,
+                  "error_radial_medio_absoluto_mm": 0.0022457031110683866,
+                  "error_radial_maximo_absoluto_mm": 0.23160799706305824
+                },
+                {
+                  "cara_indice_0_fuente": 241,
+                  "error_radial_medio_absoluto_mm": 6.0731843547792685,
+                  "error_radial_maximo_absoluto_mm": 7.000000000000057
+                },
+                {
+                  "cara_indice_0_fuente": 23,
+                  "error_radial_medio_absoluto_mm": 29.28528123067007,
+                  "error_radial_maximo_absoluto_mm": 32.47954560474308
+                }
+              ]
+            },
+            {
+              "face_id_mechanical": 4045,
+              "area_mm2": 65.55541096627712,
+              "nodos": 233,
+              "bbox_mm": {
+                "ymax": 60.0087712549653,
+                "ymin": 54.0087712549653,
+                "xmax": -259.381832146663,
+                "xmin": -259.418878305489,
+                "zmax": 7.0,
+                "zmin": 0.0
+              },
+              "excluida_de_guias": false,
+              "comparacion_ejes_mejores_candidatos": [
+                {
+                  "cara_indice_0_fuente": 245,
+                  "error_radial_medio_absoluto_mm": 0.0011522001014850174,
+                  "error_radial_maximo_absoluto_mm": 0.1658200245167225
+                },
+                {
+                  "cara_indice_0_fuente": 247,
+                  "error_radial_medio_absoluto_mm": 6.0911399154921835,
+                  "error_radial_maximo_absoluto_mm": 7.0
+                },
+                {
+                  "cara_indice_0_fuente": 20,
+                  "error_radial_medio_absoluto_mm": 29.297927867029863,
+                  "error_radial_maximo_absoluto_mm": 32.47954560474307
+                }
+              ]
+            },
+            {
+              "face_id_mechanical": 4047,
+              "area_mm2": 65.55520401895046,
+              "nodos": 233,
+              "bbox_mm": {
+                "ymax": 60.0087712549653,
+                "ymin": 54.0087712549653,
+                "xmax": -266.418878305489,
+                "xmin": -266.455924464315,
+                "zmax": 7.0,
+                "zmin": 0.0
+              },
+              "excluida_de_guias": false,
+              "comparacion_ejes_mejores_candidatos": [
+                {
+                  "cara_indice_0_fuente": 247,
+                  "error_radial_medio_absoluto_mm": 0.0015822121282811524,
+                  "error_radial_maximo_absoluto_mm": 0.24663991337128088
+                },
+                {
+                  "cara_indice_0_fuente": 245,
+                  "error_radial_medio_absoluto_mm": 6.109998821689483,
+                  "error_radial_maximo_absoluto_mm": 7.0
+                },
+                {
+                  "cara_indice_0_fuente": 20,
+                  "error_radial_medio_absoluto_mm": 29.283151130670852,
+                  "error_radial_maximo_absoluto_mm": 32.479544954901016
+                }
+              ]
+            },
+            {
+              "face_id_mechanical": 4049,
+              "area_mm2": 65.55532990396023,
+              "nodos": 245,
+              "bbox_mm": {
+                "ymax": 60.0087712549653,
+                "ymin": 54.0087712549653,
+                "xmax": -145.381832146665,
+                "xmin": -145.418878305491,
+                "zmax": 7.0,
+                "zmin": 0.0
+              },
+              "excluida_de_guias": false,
+              "comparacion_ejes_mejores_candidatos": [
+                {
+                  "cara_indice_0_fuente": 249,
+                  "error_radial_medio_absoluto_mm": 0.001070105686118948,
+                  "error_radial_maximo_absoluto_mm": 0.16229054047242997
+                },
+                {
+                  "cara_indice_0_fuente": 251,
+                  "error_radial_medio_absoluto_mm": 6.129102383477983,
+                  "error_radial_maximo_absoluto_mm": 7.0
+                },
+                {
+                  "cara_indice_0_fuente": 17,
+                  "error_radial_medio_absoluto_mm": 29.285751147534835,
+                  "error_radial_maximo_absoluto_mm": 32.47954560474307
+                }
+              ]
+            },
+            {
+              "face_id_mechanical": 4051,
+              "area_mm2": 65.55524025857449,
+              "nodos": 245,
+              "bbox_mm": {
+                "ymax": 60.0087712549653,
+                "ymin": 54.0087712549653,
+                "xmax": -152.418878305491,
+                "xmin": -152.455924464317,
+                "zmax": 7.0,
+                "zmin": 0.0
+              },
+              "excluida_de_guias": false,
+              "comparacion_ejes_mejores_candidatos": [
+                {
+                  "cara_indice_0_fuente": 251,
+                  "error_radial_medio_absoluto_mm": 0.0015044100958258111,
+                  "error_radial_maximo_absoluto_mm": 0.24658065957709985
+                },
+                {
+                  "cara_indice_0_fuente": 249,
+                  "error_radial_medio_absoluto_mm": 6.135446360762866,
+                  "error_radial_maximo_absoluto_mm": 7.0
+                },
+                {
+                  "cara_indice_0_fuente": 17,
+                  "error_radial_medio_absoluto_mm": 29.352861003852695,
+                  "error_radial_maximo_absoluto_mm": 32.479544954901016
+                }
+              ]
+            },
+            {
+              "face_id_mechanical": 4053,
+              "area_mm2": 65.55272921919823,
+              "nodos": 245,
+              "bbox_mm": {
+                "ymax": -54.0087712549653,
+                "ymin": -60.0087712549653,
+                "xmax": -152.418878305491,
+                "xmin": -152.455924464317,
+                "zmax": 7.0,
+                "zmin": 0.0
+              },
+              "excluida_de_guias": false,
+              "comparacion_ejes_mejores_candidatos": [
+                {
+                  "cara_indice_0_fuente": 253,
+                  "error_radial_medio_absoluto_mm": 0.0014445333162772264,
+                  "error_radial_maximo_absoluto_mm": 0.23311212561034012
+                },
+                {
+                  "cara_indice_0_fuente": 255,
+                  "error_radial_medio_absoluto_mm": 6.135671157831954,
+                  "error_radial_maximo_absoluto_mm": 7.0
+                },
+                {
+                  "cara_indice_0_fuente": 5,
+                  "error_radial_medio_absoluto_mm": 30.761527446066353,
+                  "error_radial_maximo_absoluto_mm": 33.969970743412524
+                }
+              ]
+            },
+            {
+              "face_id_mechanical": 4055,
+              "area_mm2": 65.55283746123314,
+              "nodos": 245,
+              "bbox_mm": {
+                "ymax": -54.0087712549654,
+                "ymin": -60.0087712549653,
+                "xmax": -145.381832146665,
+                "xmin": -145.418878305491,
+                "zmax": 7.0,
+                "zmin": 0.0
+              },
+              "excluida_de_guias": false,
+              "comparacion_ejes_mejores_candidatos": [
+                {
+                  "cara_indice_0_fuente": 255,
+                  "error_radial_medio_absoluto_mm": 0.0016411465278408748,
+                  "error_radial_maximo_absoluto_mm": 0.17427383081661274
+                },
+                {
+                  "cara_indice_0_fuente": 253,
+                  "error_radial_medio_absoluto_mm": 6.123245799159011,
+                  "error_radial_maximo_absoluto_mm": 7.0
+                },
+                {
+                  "cara_indice_0_fuente": 5,
+                  "error_radial_medio_absoluto_mm": 30.828539966311357,
+                  "error_radial_maximo_absoluto_mm": 33.969970583502274
+                }
+              ]
+            },
+            {
+              "face_id_mechanical": 4057,
+              "area_mm2": 65.55274590849876,
+              "nodos": 241,
+              "bbox_mm": {
+                "ymax": -54.0087712549653,
+                "ymin": -60.0087712549653,
+                "xmax": -266.418878305489,
+                "xmin": -266.455924464317,
+                "zmax": 7.0,
+                "zmin": 0.0
+              },
+              "excluida_de_guias": false,
+              "comparacion_ejes_mejores_candidatos": [
+                {
+                  "cara_indice_0_fuente": 257,
+                  "error_radial_medio_absoluto_mm": 0.0014611987500423261,
+                  "error_radial_maximo_absoluto_mm": 0.23317553505231148
+                },
+                {
+                  "cara_indice_0_fuente": 259,
+                  "error_radial_medio_absoluto_mm": 6.11592971838256,
+                  "error_radial_maximo_absoluto_mm": 7.0
+                },
+                {
+                  "cara_indice_0_fuente": 8,
+                  "error_radial_medio_absoluto_mm": 30.755863761115403,
+                  "error_radial_maximo_absoluto_mm": 33.969970743412524
+                }
+              ]
+            },
+            {
+              "face_id_mechanical": 4059,
+              "area_mm2": 65.55288276076317,
+              "nodos": 233,
+              "bbox_mm": {
+                "ymax": -54.0087712549654,
+                "ymin": -60.0087712549653,
+                "xmax": -259.381832146663,
+                "xmin": -259.418878305489,
+                "zmax": 7.0,
+                "zmin": 0.0
+              },
+              "excluida_de_guias": false,
+              "comparacion_ejes_mejores_candidatos": [
+                {
+                  "cara_indice_0_fuente": 259,
+                  "error_radial_medio_absoluto_mm": 0.0017546552803734657,
+                  "error_radial_maximo_absoluto_mm": 0.1723281623025512
+                },
+                {
+                  "cara_indice_0_fuente": 257,
+                  "error_radial_medio_absoluto_mm": 6.086663070290417,
+                  "error_radial_maximo_absoluto_mm": 7.0
+                },
+                {
+                  "cara_indice_0_fuente": 8,
+                  "error_radial_medio_absoluto_mm": 30.77353746520502,
+                  "error_radial_maximo_absoluto_mm": 33.969970583502274
+                }
+              ]
+            },
+            {
+              "face_id_mechanical": 4061,
+              "area_mm2": 65.55288276076317,
+              "nodos": 241,
+              "bbox_mm": {
+                "ymax": -54.0087712549654,
+                "ymin": -60.0087712549653,
+                "xmax": -487.381832146659,
+                "xmin": -487.418878305485,
+                "zmax": 7.0,
+                "zmin": 0.0
+              },
+              "excluida_de_guias": false,
+              "comparacion_ejes_mejores_candidatos": [
+                {
+                  "cara_indice_0_fuente": 261,
+                  "error_radial_medio_absoluto_mm": 0.0017626367204145173,
+                  "error_radial_maximo_absoluto_mm": 0.18281128715450023
+                },
+                {
+                  "cara_indice_0_fuente": 263,
+                  "error_radial_medio_absoluto_mm": 6.116980618039454,
+                  "error_radial_maximo_absoluto_mm": 7.0
+                },
+                {
+                  "cara_indice_0_fuente": 2,
+                  "error_radial_medio_absoluto_mm": 30.806212707678814,
+                  "error_radial_maximo_absoluto_mm": 33.969970583502274
+                }
+              ]
+            },
+            {
+              "face_id_mechanical": 4063,
+              "area_mm2": 65.55274590849876,
+              "nodos": 229,
+              "bbox_mm": {
+                "ymax": -54.0087712549654,
+                "ymin": -60.0087712549653,
+                "xmax": -494.418878305485,
+                "xmin": -494.455924464317,
+                "zmax": 7.0,
+                "zmin": 0.0
+              },
+              "excluida_de_guias": false,
+              "comparacion_ejes_mejores_candidatos": [
+                {
+                  "cara_indice_0_fuente": 263,
+                  "error_radial_medio_absoluto_mm": 0.0015425659039169973,
+                  "error_radial_maximo_absoluto_mm": 0.23258914543510922
+                },
+                {
+                  "cara_indice_0_fuente": 261,
+                  "error_radial_medio_absoluto_mm": 6.083186742027829,
+                  "error_radial_maximo_absoluto_mm": 6.999999999999943
+                },
+                {
+                  "cara_indice_0_fuente": 2,
+                  "error_radial_medio_absoluto_mm": 30.806062546395513,
+                  "error_radial_maximo_absoluto_mm": 33.969970743412524
+                }
+              ]
+            },
+            {
+              "face_id_mechanical": 4065,
+              "area_mm2": 65.55288276076317,
+              "nodos": 245,
+              "bbox_mm": {
+                "ymax": -54.0087712549654,
+                "ymin": -60.0087712549653,
+                "xmax": -373.381832146661,
+                "xmin": -373.418878305488,
+                "zmax": 7.0,
+                "zmin": 0.0
+              },
+              "excluida_de_guias": false,
+              "comparacion_ejes_mejores_candidatos": [
+                {
+                  "cara_indice_0_fuente": 265,
+                  "error_radial_medio_absoluto_mm": 0.001075421910521268,
+                  "error_radial_maximo_absoluto_mm": 0.16440664453080078
+                },
+                {
+                  "cara_indice_0_fuente": 267,
+                  "error_radial_medio_absoluto_mm": 6.112011876842248,
+                  "error_radial_maximo_absoluto_mm": 7.000000000000057
+                },
+                {
+                  "cara_indice_0_fuente": 11,
+                  "error_radial_medio_absoluto_mm": 30.75635803160301,
+                  "error_radial_maximo_absoluto_mm": 33.96997058350228
+                }
+              ]
+            },
+            {
+              "face_id_mechanical": 4067,
+              "area_mm2": 65.55274590849876,
+              "nodos": 241,
+              "bbox_mm": {
+                "ymax": -54.0087712549654,
+                "ymin": -60.0087712549653,
+                "xmax": -380.418878305487,
+                "xmin": -380.455924464317,
+                "zmax": 7.0,
+                "zmin": 0.0
+              },
+              "excluida_de_guias": false,
+              "comparacion_ejes_mejores_candidatos": [
+                {
+                  "cara_indice_0_fuente": 267,
+                  "error_radial_medio_absoluto_mm": 0.0015073308124247046,
+                  "error_radial_maximo_absoluto_mm": 0.2419683399625039
+                },
+                {
+                  "cara_indice_0_fuente": 265,
+                  "error_radial_medio_absoluto_mm": 6.131600963038129,
+                  "error_radial_maximo_absoluto_mm": 7.0
+                },
+                {
+                  "cara_indice_0_fuente": 11,
+                  "error_radial_medio_absoluto_mm": 30.749771923310778,
+                  "error_radial_maximo_absoluto_mm": 33.96997074341252
+                }
+              ]
+            },
+            {
+              "face_id_mechanical": 4596,
+              "area_mm2": 9984.923848561943,
+              "nodos": 32737,
+              "bbox_mm": {
+                "ymax": 76.4448097694911,
+                "ymin": 70.4448097694911,
+                "xmax": -48.5188783054833,
+                "xmin": -587.918878305483,
+                "zmax": 74.2644247419969,
+                "zmin": 69.5591461723785
+              },
+              "excluida_de_guias": true,
+              "comparacion_ejes_mejores_candidatos": [
+                {
+                  "cara_indice_0_fuente": 798,
+                  "error_radial_medio_absoluto_mm": 7.908603884314095e-07,
+                  "error_radial_maximo_absoluto_mm": 0.0005120677891365943
+                },
+                {
+                  "cara_indice_0_fuente": 799,
+                  "error_radial_medio_absoluto_mm": 132.65252243411723,
+                  "error_radial_maximo_absoluto_mm": 268.416580186235
+                },
+                {
+                  "cara_indice_0_fuente": 247,
+                  "error_radial_medio_absoluto_mm": 139.36641723766826,
+                  "error_radial_maximo_absoluto_mm": 319.0869596756973
+                }
+              ]
+            },
+            {
+              "face_id_mechanical": 4597,
+              "area_mm2": 1321.4750671386719,
+              "nodos": 4385,
+              "bbox_mm": {
+                "ymax": 76.4448097694911,
+                "ymin": 70.7989248312039,
+                "xmax": -318.504414765818,
+                "xmin": -322.918878305496,
+                "zmax": 72.5591461723785,
+                "zmin": 0.0
+              },
+              "excluida_de_guias": true,
+              "comparacion_ejes_mejores_candidatos": [
+                {
+                  "cara_indice_0_fuente": 799,
+                  "error_radial_medio_absoluto_mm": 4.027616931990302e-07,
+                  "error_radial_maximo_absoluto_mm": 0.00041742070865868897
+                },
+                {
+                  "cara_indice_0_fuente": 798,
+                  "error_radial_medio_absoluto_mm": 34.29055207583289,
+                  "error_radial_maximo_absoluto_mm": 69.62113806093075
+                },
+                {
+                  "cara_indice_0_fuente": 243,
+                  "error_radial_medio_absoluto_mm": 52.98857692194473,
+                  "error_radial_maximo_absoluto_mm": 55.967788609980595
+                }
+              ]
+            }
+          ]
+        },
+        "cajas_escape_d31": {
+          "num_caras_exportadas": 4,
+          "caras": [
+            {
+              "face_id_mechanical": 3812,
+              "area_mm2": 524.7027781009674,
+              "nodos": 344,
+              "bbox_mm": {
+                "ymax": 25.8586176346989,
+                "ymin": 15.7073585895248,
+                "xmax": -478.638818380587,
+                "xmin": -506.418878305483,
+                "zmax": 10.6546246973697,
+                "zmin": 5.04150395191128
+              },
+              "excluida_de_guias": false,
+              "comparacion_ejes_mejores_candidatos": [
+                {
+                  "cara_indice_0_fuente": 12,
+                  "error_radial_medio_absoluto_mm": 0.006886179557085473,
+                  "error_radial_maximo_absoluto_mm": 0.07018520015909857
+                },
+                {
+                  "cara_indice_0_fuente": 21,
+                  "error_radial_medio_absoluto_mm": 99.2649717267647,
+                  "error_radial_maximo_absoluto_mm": 114.0
+                },
+                {
+                  "cara_indice_0_fuente": 18,
+                  "error_radial_medio_absoluto_mm": 212.97994720733115,
+                  "error_radial_maximo_absoluto_mm": 227.99999999999994
+                }
+              ]
+            },
+            {
+              "face_id_mechanical": 3815,
+              "area_mm2": 524.7027654647827,
+              "nodos": 388,
+              "bbox_mm": {
+                "ymax": 25.8586176346989,
+                "ymin": 15.7073585895684,
+                "xmax": -136.638818380565,
+                "xmin": -164.418878305483,
+                "zmax": 10.6546246973697,
+                "zmin": 5.04150395240302
+              },
+              "excluida_de_guias": false,
+              "comparacion_ejes_mejores_candidatos": [
+                {
+                  "cara_indice_0_fuente": 15,
+                  "error_radial_medio_absoluto_mm": 0.0012740629629352615,
+                  "error_radial_maximo_absoluto_mm": 0.048662697876871164
+                },
+                {
+                  "cara_indice_0_fuente": 18,
+                  "error_radial_medio_absoluto_mm": 99.65502270805413,
+                  "error_radial_maximo_absoluto_mm": 114.00000000000009
+                },
+                {
+                  "cara_indice_0_fuente": 21,
+                  "error_radial_medio_absoluto_mm": 213.37411897216663,
+                  "error_radial_maximo_absoluto_mm": 228.00000000000003
+                }
+              ]
+            },
+            {
+              "face_id_mechanical": 3818,
+              "area_mm2": 524.7027835845947,
+              "nodos": 388,
+              "bbox_mm": {
+                "ymax": 25.8586176346989,
+                "ymin": 15.7073585895363,
+                "xmax": -250.638818380578,
+                "xmin": -278.418878305483,
+                "zmax": 10.6546246973697,
+                "zmin": 5.04150395191131
+              },
+              "excluida_de_guias": false,
+              "comparacion_ejes_mejores_candidatos": [
+                {
+                  "cara_indice_0_fuente": 18,
+                  "error_radial_medio_absoluto_mm": 0.0012133584511445558,
+                  "error_radial_maximo_absoluto_mm": 0.07018520011680884
+                },
+                {
+                  "cara_indice_0_fuente": 15,
+                  "error_radial_medio_absoluto_mm": 98.90039915799173,
+                  "error_radial_maximo_absoluto_mm": 114.00000000000003
+                },
+                {
+                  "cara_indice_0_fuente": 21,
+                  "error_radial_medio_absoluto_mm": 99.2357046785102,
+                  "error_radial_maximo_absoluto_mm": 113.99993890732156
+                }
+              ]
+            },
+            {
+              "face_id_mechanical": 3821,
+              "area_mm2": 524.7027781009674,
+              "nodos": 393,
+              "bbox_mm": {
+                "ymax": 25.8586176346989,
+                "ymin": 15.7073585895248,
+                "xmax": -364.638818380587,
+                "xmin": -392.418878305483,
+                "zmax": 10.6546246973697,
+                "zmin": 5.04150395191131
+              },
+              "excluida_de_guias": false,
+              "comparacion_ejes_mejores_candidatos": [
+                {
+                  "cara_indice_0_fuente": 21,
+                  "error_radial_medio_absoluto_mm": 0.0014890629724585822,
+                  "error_radial_maximo_absoluto_mm": 0.07018520015840402
+                },
+                {
+                  "cara_indice_0_fuente": 18,
+                  "error_radial_medio_absoluto_mm": 98.93436105743379,
+                  "error_radial_maximo_absoluto_mm": 113.99999999999994
+                },
+                {
+                  "cara_indice_0_fuente": 12,
+                  "error_radial_medio_absoluto_mm": 99.22923482665733,
+                  "error_radial_maximo_absoluto_mm": 113.99995109045321
+                }
+              ]
+            }
+          ]
+        },
+        "cajas_admision_d35": {
+          "num_caras_exportadas": 4,
+          "caras": [
+            {
+              "face_id_mechanical": 3800,
+              "area_mm2": 76.5142271220684,
+              "nodos": 333,
+              "bbox_mm": {
+                "ymax": -10.87991932676,
+                "ymin": -23.7009961372878,
+                "xmax": -502.838938337145,
+                "xmin": -508.418878305483,
+                "zmax": 6.91576925650026,
+                "zmin": 5.05950729208394
+              },
+              "excluida_de_guias": false,
+              "comparacion_ejes_mejores_candidatos": [
+                {
+                  "cara_indice_0_fuente": 0,
+                  "error_radial_medio_absoluto_mm": 0.1350231983364454,
+                  "error_radial_maximo_absoluto_mm": 0.5455058467117482
+                },
+                {
+                  "cara_indice_0_fuente": 9,
+                  "error_radial_medio_absoluto_mm": 98.19974826227089,
+                  "error_radial_maximo_absoluto_mm": 114.0
+                },
+                {
+                  "cara_indice_0_fuente": 6,
+                  "error_radial_medio_absoluto_mm": 211.8198336972695,
+                  "error_radial_maximo_absoluto_mm": 227.99999999999994
+                }
+              ]
+            },
+            {
+              "face_id_mechanical": 3803,
+              "area_mm2": 76.51421901583672,
+              "nodos": 283,
+              "bbox_mm": {
+                "ymax": -10.8799193269519,
+                "ymin": -23.7009961372878,
+                "xmax": -160.838938337197,
+                "xmin": -166.418878305483,
+                "zmax": 6.9157692575206,
+                "zmin": 5.05950729512088
+              },
+              "excluida_de_guias": false,
+              "comparacion_ejes_mejores_candidatos": [
+                {
+                  "cara_indice_0_fuente": 3,
+                  "error_radial_medio_absoluto_mm": 0.0931570820196013,
+                  "error_radial_maximo_absoluto_mm": 0.6108104990709151
+                },
+                {
+                  "cara_indice_0_fuente": 6,
+                  "error_radial_medio_absoluto_mm": 97.61268131408082,
+                  "error_radial_maximo_absoluto_mm": 113.99471089143489
+                },
+                {
+                  "cara_indice_0_fuente": 9,
+                  "error_radial_medio_absoluto_mm": 211.2312450915386,
+                  "error_radial_maximo_absoluto_mm": 227.9943972244812
+                }
+              ]
+            },
+            {
+              "face_id_mechanical": 3806,
+              "area_mm2": 76.51421803236008,
+              "nodos": 320,
+              "bbox_mm": {
+                "ymax": -10.8799193271675,
+                "ymin": -23.7009961372878,
+                "xmax": -274.838938337274,
+                "xmin": -280.418878305483,
+                "zmax": 6.91576925854039,
+                "zmin": 5.05950729511176
+              },
+              "excluida_de_guias": false,
+              "comparacion_ejes_mejores_candidatos": [
+                {
+                  "cara_indice_0_fuente": 6,
+                  "error_radial_medio_absoluto_mm": 0.12204240703680243,
+                  "error_radial_maximo_absoluto_mm": 0.5972638892758759
+                },
+                {
+                  "cara_indice_0_fuente": 9,
+                  "error_radial_medio_absoluto_mm": 96.86619452072091,
+                  "error_radial_maximo_absoluto_mm": 113.99964618997583
+                },
+                {
+                  "cara_indice_0_fuente": 3,
+                  "error_radial_medio_absoluto_mm": 97.67931742126298,
+                  "error_radial_maximo_absoluto_mm": 114.00000000000003
+                }
+              ]
+            },
+            {
+              "face_id_mechanical": 3809,
+              "area_mm2": 76.5142271220684,
+              "nodos": 333,
+              "bbox_mm": {
+                "ymax": -10.87991932676,
+                "ymin": -23.7009961372878,
+                "xmax": -388.838938337145,
+                "xmin": -394.418878305483,
+                "zmax": 6.91576925650026,
+                "zmin": 5.05950729208394
+              },
+              "excluida_de_guias": false,
+              "comparacion_ejes_mejores_candidatos": [
+                {
+                  "cara_indice_0_fuente": 9,
+                  "error_radial_medio_absoluto_mm": 0.12859010073793783,
+                  "error_radial_maximo_absoluto_mm": 0.5344310600935245
+                },
+                {
+                  "cara_indice_0_fuente": 0,
+                  "error_radial_medio_absoluto_mm": 96.81457148585383,
+                  "error_radial_maximo_absoluto_mm": 113.99997645069882
+                },
+                {
+                  "cara_indice_0_fuente": 6,
+                  "error_radial_medio_absoluto_mm": 97.7034641491995,
+                  "error_radial_maximo_absoluto_mm": 113.99999999999994
+                }
+              ]
+            }
+          ]
+        },
+        "nota": "Las caras 4596 y 4597 se excluyen por sus áreas grandes; las demás R3 son candidatas, no una selección automática de guías. Ocho caras largas y 16 de área aproximada 65,55 mm² pertenecen a geometrías distintas. Las distancias radiales comparan nodos con cilindros guardados, sin umbral de clasificación; índices de cara de Fusion y Mechanical son independientes."
+      }
+    },
+    "malla6-4mm": {
+      "nodos": 2295167,
+      "elementos": 1506666,
+      "ids_nodos_unicos": true,
+      "ids_elementos_unicos": true,
+      "referencias_integros": true,
+      "integracion": {
+        "puntos_gauss_por_elemento": 4,
+        "volumen_firmado_mm3": 5336041.040964829,
+        "min_determinante_jacobiano_mm3": 0.04519057114414229,
+        "puntos_negativos": 0,
+        "elementos_con_puntos_negativos": 0,
+        "puntos_cero": 0
+      },
+      "archivos": {
+        "npz": "results/definicion-piezas/mallas/export-calculix/malla6-4mm-calculix.npz",
+        "include": "results/definicion-piezas/mallas/export-calculix/malla6-4mm-geometria.inp"
+      },
+      "entrada_sha256": {
+        "results/definicion-piezas/mallas/export-calculix/malla6-4mm-nodos.csv.gz": "6919c3f9165d48b367383d5e028dcc5d714aa4852d1c3d1bc129bbc7c6fffeff",
+        "results/definicion-piezas/mallas/export-calculix/malla6-4mm-tet10.csv.gz": "81828101251ba02e778e9bb3bf29a355801e2bca118f3eb21a87111daab0c279",
+        "results/definicion-piezas/mallas/export-calculix/malla6-caras-estaciones.json": "12352790cefc2afa40b292ac0e54d7b2abc6b612ed68eaf80ee32c0c2ec8994a"
+      },
+      "inventario_caras": {
+        "guias_d6": {
+          "num_caras_exportadas": 26,
+          "caras": [
+            {
+              "face_id_mechanical": 3802,
+              "area_mm2": 178.151752948761,
+              "nodos": 618,
+              "bbox_mm": {
+                "ymax": -28.6007290964617,
+                "ymin": -29.9339487122714,
+                "xmax": -487.91887758189,
+                "xmin": -493.91887758189,
+                "zmax": 50.4300609530682,
+                "zmin": 40.9437104654474
+              },
+              "excluida_de_guias": false,
+              "comparacion_ejes_mejores_candidatos": [
+                {
+                  "cara_indice_0_fuente": 2,
+                  "error_radial_medio_absoluto_mm": 4.883746063872967e-07,
+                  "error_radial_maximo_absoluto_mm": 3.376837949620182e-05
+                },
+                {
+                  "cara_indice_0_fuente": 261,
+                  "error_radial_medio_absoluto_mm": 25.45783947657287,
+                  "error_radial_maximo_absoluto_mm": 28.899391833643147
+                },
+                {
+                  "cara_indice_0_fuente": 263,
+                  "error_radial_medio_absoluto_mm": 25.46112151308848,
+                  "error_radial_maximo_absoluto_mm": 28.892472024568224
+                }
+              ]
+            },
+            {
+              "face_id_mechanical": 3805,
+              "area_mm2": 178.15182757377625,
+              "nodos": 622,
+              "bbox_mm": {
+                "ymax": -28.6007290964617,
+                "ymin": -29.9339487122714,
+                "xmax": -145.91887758189,
+                "xmin": -151.91887758189,
+                "zmax": 50.4300609530682,
+                "zmin": 40.9437104654474
+              },
+              "excluida_de_guias": false,
+              "comparacion_ejes_mejores_candidatos": [
+                {
+                  "cara_indice_0_fuente": 5,
+                  "error_radial_medio_absoluto_mm": 4.859152178847375e-07,
+                  "error_radial_maximo_absoluto_mm": 3.37684189704035e-05
+                },
+                {
+                  "cara_indice_0_fuente": 255,
+                  "error_radial_medio_absoluto_mm": 25.47996358670918,
+                  "error_radial_maximo_absoluto_mm": 28.899391836769993
+                },
+                {
+                  "cara_indice_0_fuente": 253,
+                  "error_radial_medio_absoluto_mm": 25.48337648525741,
+                  "error_radial_maximo_absoluto_mm": 28.892472029229978
+                }
+              ]
+            },
+            {
+              "face_id_mechanical": 3808,
+              "area_mm2": 178.151752948761,
+              "nodos": 610,
+              "bbox_mm": {
+                "ymax": -28.6007290964617,
+                "ymin": -29.9339487122714,
+                "xmax": -259.91887758189,
+                "xmin": -265.91887758189,
+                "zmax": 50.4300609530682,
+                "zmin": 40.9437104654474
+              },
+              "excluida_de_guias": false,
+              "comparacion_ejes_mejores_candidatos": [
+                {
+                  "cara_indice_0_fuente": 8,
+                  "error_radial_medio_absoluto_mm": 4.960059561138472e-07,
+                  "error_radial_maximo_absoluto_mm": 3.3768437751380276e-05
+                },
+                {
+                  "cara_indice_0_fuente": 259,
+                  "error_radial_medio_absoluto_mm": 25.40687240533143,
+                  "error_radial_maximo_absoluto_mm": 28.899391836844675
+                },
+                {
+                  "cara_indice_0_fuente": 257,
+                  "error_radial_medio_absoluto_mm": 25.410983438278087,
+                  "error_radial_maximo_absoluto_mm": 28.89247202932031
+                }
+              ]
+            },
+            {
+              "face_id_mechanical": 3811,
+              "area_mm2": 178.15175247192383,
+              "nodos": 610,
+              "bbox_mm": {
+                "ymax": -28.6007290964617,
+                "ymin": -29.9339487122714,
+                "xmax": -373.91887758189,
+                "xmin": -379.91887758189,
+                "zmax": 50.4300609530682,
+                "zmin": 40.9437104654474
+              },
+              "excluida_de_guias": false,
+              "comparacion_ejes_mejores_candidatos": [
+                {
+                  "cara_indice_0_fuente": 11,
+                  "error_radial_medio_absoluto_mm": 4.960587939878141e-07,
+                  "error_radial_maximo_absoluto_mm": 3.37684386724213e-05
+                },
+                {
+                  "cara_indice_0_fuente": 265,
+                  "error_radial_medio_absoluto_mm": 25.407620382235354,
+                  "error_radial_maximo_absoluto_mm": 28.899391833620967
+                },
+                {
+                  "cara_indice_0_fuente": 267,
+                  "error_radial_medio_absoluto_mm": 25.411433662645752,
+                  "error_radial_maximo_absoluto_mm": 28.892472024529845
+                }
+              ]
+            },
+            {
+              "face_id_mechanical": 3814,
+              "area_mm2": 175.75804805755615,
+              "nodos": 618,
+              "bbox_mm": {
+                "ymax": 31.4193426951334,
+                "ymin": 30.1037421040764,
+                "xmax": -487.918881127307,
+                "xmin": -493.918881127307,
+                "zmax": 50.2212523000104,
+                "zmin": 40.8602676876532
+              },
+              "excluida_de_guias": false,
+              "comparacion_ejes_mejores_candidatos": [
+                {
+                  "cara_indice_0_fuente": 14,
+                  "error_radial_medio_absoluto_mm": 4.4201433757894314e-07,
+                  "error_radial_maximo_absoluto_mm": 3.5154259367065066e-05
+                },
+                {
+                  "cara_indice_0_fuente": 239,
+                  "error_radial_medio_absoluto_mm": 23.89095878534074,
+                  "error_radial_maximo_absoluto_mm": 27.365467349057205
+                },
+                {
+                  "cara_indice_0_fuente": 237,
+                  "error_radial_medio_absoluto_mm": 23.896291105996255,
+                  "error_radial_maximo_absoluto_mm": 27.365486596011667
+                }
+              ]
+            },
+            {
+              "face_id_mechanical": 3817,
+              "area_mm2": 175.7579848766327,
+              "nodos": 614,
+              "bbox_mm": {
+                "ymax": 31.4193426951334,
+                "ymin": 30.1037421040764,
+                "xmax": -145.918881127307,
+                "xmin": -151.918881127307,
+                "zmax": 50.2212523000104,
+                "zmin": 40.8602676876532
+              },
+              "excluida_de_guias": false,
+              "comparacion_ejes_mejores_candidatos": [
+                {
+                  "cara_indice_0_fuente": 17,
+                  "error_radial_medio_absoluto_mm": 4.4489387803014166e-07,
+                  "error_radial_maximo_absoluto_mm": 3.515426071531991e-05
+                },
+                {
+                  "cara_indice_0_fuente": 249,
+                  "error_radial_medio_absoluto_mm": 23.918120425494497,
+                  "error_radial_maximo_absoluto_mm": 27.36548659601017
+                },
+                {
+                  "cara_indice_0_fuente": 251,
+                  "error_radial_medio_absoluto_mm": 23.91871445086706,
+                  "error_radial_maximo_absoluto_mm": 27.36546734905252
+                }
+              ]
+            },
+            {
+              "face_id_mechanical": 3820,
+              "area_mm2": 175.75804805755615,
+              "nodos": 642,
+              "bbox_mm": {
+                "ymax": 31.4193426951334,
+                "ymin": 30.1037421040764,
+                "xmax": -259.918881127307,
+                "xmin": -265.918881127307,
+                "zmax": 50.2212523000104,
+                "zmin": 40.8602676876532
+              },
+              "excluida_de_guias": false,
+              "comparacion_ejes_mejores_candidatos": [
+                {
+                  "cara_indice_0_fuente": 20,
+                  "error_radial_medio_absoluto_mm": 4.254900957057839e-07,
+                  "error_radial_maximo_absoluto_mm": 3.51542613823419e-05
+                },
+                {
+                  "cara_indice_0_fuente": 245,
+                  "error_radial_medio_absoluto_mm": 23.924028516873413,
+                  "error_radial_maximo_absoluto_mm": 27.365486596010445
+                },
+                {
+                  "cara_indice_0_fuente": 247,
+                  "error_radial_medio_absoluto_mm": 23.9314759943866,
+                  "error_radial_maximo_absoluto_mm": 27.365467349057738
+                }
+              ]
+            },
+            {
+              "face_id_mechanical": 3823,
+              "area_mm2": 175.75804710388184,
+              "nodos": 630,
+              "bbox_mm": {
+                "ymax": 31.4193426951334,
+                "ymin": 30.1037421040764,
+                "xmax": -373.918881127307,
+                "xmin": -379.918881127307,
+                "zmax": 50.2212523000104,
+                "zmin": 40.8602676876532
+              },
+              "excluida_de_guias": false,
+              "comparacion_ejes_mejores_candidatos": [
+                {
+                  "cara_indice_0_fuente": 23,
+                  "error_radial_medio_absoluto_mm": 4.3359536542947947e-07,
+                  "error_radial_maximo_absoluto_mm": 3.515428888789529e-05
+                },
+                {
+                  "cara_indice_0_fuente": 243,
+                  "error_radial_medio_absoluto_mm": 23.925257788060794,
+                  "error_radial_maximo_absoluto_mm": 27.36548659601071
+                },
+                {
+                  "cara_indice_0_fuente": 241,
+                  "error_radial_medio_absoluto_mm": 23.93991623548023,
+                  "error_radial_maximo_absoluto_mm": 27.36546734905748
+                }
+              ]
+            },
+            {
+              "face_id_mechanical": 4037,
+              "area_mm2": 65.55541096627712,
+              "nodos": 233,
+              "bbox_mm": {
+                "ymax": 60.0087712549653,
+                "ymin": 54.0087712549653,
+                "xmax": -487.381832146659,
+                "xmin": -487.418878305485,
+                "zmax": 7.0,
+                "zmin": 0.0
+              },
+              "excluida_de_guias": false,
+              "comparacion_ejes_mejores_candidatos": [
+                {
+                  "cara_indice_0_fuente": 237,
+                  "error_radial_medio_absoluto_mm": 0.0018236144380759567,
+                  "error_radial_maximo_absoluto_mm": 0.18934694756685833
+                },
+                {
+                  "cara_indice_0_fuente": 239,
+                  "error_radial_medio_absoluto_mm": 6.083671769615193,
+                  "error_radial_maximo_absoluto_mm": 7.0
+                },
+                {
+                  "cara_indice_0_fuente": 14,
+                  "error_radial_medio_absoluto_mm": 29.28317410540239,
+                  "error_radial_maximo_absoluto_mm": 32.47954560474307
+                }
+              ]
+            },
+            {
+              "face_id_mechanical": 4039,
+              "area_mm2": 65.55520401895046,
+              "nodos": 237,
+              "bbox_mm": {
+                "ymax": 60.0087712549653,
+                "ymin": 54.0087712549653,
+                "xmax": -494.418878305485,
+                "xmin": -494.455924464311,
+                "zmax": 7.0,
+                "zmin": 0.0
+              },
+              "excluida_de_guias": false,
+              "comparacion_ejes_mejores_candidatos": [
+                {
+                  "cara_indice_0_fuente": 239,
+                  "error_radial_medio_absoluto_mm": 0.0015540829232255173,
+                  "error_radial_maximo_absoluto_mm": 0.24637288616095754
+                },
+                {
+                  "cara_indice_0_fuente": 237,
+                  "error_radial_medio_absoluto_mm": 6.11806916101144,
+                  "error_radial_maximo_absoluto_mm": 6.999999999999943
+                },
+                {
+                  "cara_indice_0_fuente": 14,
+                  "error_radial_medio_absoluto_mm": 29.30747103524528,
+                  "error_radial_maximo_absoluto_mm": 32.479544954901
+                }
+              ]
+            },
+            {
+              "face_id_mechanical": 4041,
+              "area_mm2": 65.55520401895046,
+              "nodos": 233,
+              "bbox_mm": {
+                "ymax": 60.0087712549653,
+                "ymin": 54.0087712549653,
+                "xmax": -380.418878305487,
+                "xmin": -380.455924464313,
+                "zmax": 7.0,
+                "zmin": 0.0
+              },
+              "excluida_de_guias": false,
+              "comparacion_ejes_mejores_candidatos": [
+                {
+                  "cara_indice_0_fuente": 241,
+                  "error_radial_medio_absoluto_mm": 0.0015818356746484926,
+                  "error_radial_maximo_absoluto_mm": 0.2465705712939119
+                },
+                {
+                  "cara_indice_0_fuente": 243,
+                  "error_radial_medio_absoluto_mm": 6.109649467547954,
+                  "error_radial_maximo_absoluto_mm": 7.0
+                },
+                {
+                  "cara_indice_0_fuente": 23,
+                  "error_radial_medio_absoluto_mm": 29.281291106912718,
+                  "error_radial_maximo_absoluto_mm": 32.47954495490101
+                }
+              ]
+            },
+            {
+              "face_id_mechanical": 4043,
+              "area_mm2": 65.55541096627712,
+              "nodos": 229,
+              "bbox_mm": {
+                "ymax": 60.0087712549653,
+                "ymin": 54.0087712549653,
+                "xmax": -373.381832146661,
+                "xmin": -373.418878305487,
+                "zmax": 7.0,
+                "zmin": 0.0
+              },
+              "excluida_de_guias": false,
+              "comparacion_ejes_mejores_candidatos": [
+                {
+                  "cara_indice_0_fuente": 243,
+                  "error_radial_medio_absoluto_mm": 0.002387659896716643,
+                  "error_radial_maximo_absoluto_mm": 0.2828516173798725
+                },
+                {
+                  "cara_indice_0_fuente": 241,
+                  "error_radial_medio_absoluto_mm": 6.0739737451761355,
+                  "error_radial_maximo_absoluto_mm": 7.000000000000057
+                },
+                {
+                  "cara_indice_0_fuente": 23,
+                  "error_radial_medio_absoluto_mm": 29.28332681267089,
+                  "error_radial_maximo_absoluto_mm": 32.47954560474308
+                }
+              ]
+            },
+            {
+              "face_id_mechanical": 4045,
+              "area_mm2": 65.55541096627712,
+              "nodos": 233,
+              "bbox_mm": {
+                "ymax": 60.0087712549653,
+                "ymin": 54.0087712549653,
+                "xmax": -259.381832146663,
+                "xmin": -259.418878305489,
+                "zmax": 7.0,
+                "zmin": 0.0
+              },
+              "excluida_de_guias": false,
+              "comparacion_ejes_mejores_candidatos": [
+                {
+                  "cara_indice_0_fuente": 245,
+                  "error_radial_medio_absoluto_mm": 0.0019015142767770075,
+                  "error_radial_maximo_absoluto_mm": 0.21062652636363044
+                },
+                {
+                  "cara_indice_0_fuente": 247,
+                  "error_radial_medio_absoluto_mm": 6.087831564984402,
+                  "error_radial_maximo_absoluto_mm": 7.0
+                },
+                {
+                  "cara_indice_0_fuente": 20,
+                  "error_radial_medio_absoluto_mm": 29.28724641186598,
+                  "error_radial_maximo_absoluto_mm": 32.47954560474307
+                }
+              ]
+            },
+            {
+              "face_id_mechanical": 4047,
+              "area_mm2": 65.55520401895046,
+              "nodos": 233,
+              "bbox_mm": {
+                "ymax": 60.0087712549653,
+                "ymin": 54.0087712549653,
+                "xmax": -266.418878305489,
+                "xmin": -266.455924464315,
+                "zmax": 7.0,
+                "zmin": 0.0
+              },
+              "excluida_de_guias": false,
+              "comparacion_ejes_mejores_candidatos": [
+                {
+                  "cara_indice_0_fuente": 247,
+                  "error_radial_medio_absoluto_mm": 0.0015822121283511983,
+                  "error_radial_maximo_absoluto_mm": 0.24663991337128088
+                },
+                {
+                  "cara_indice_0_fuente": 245,
+                  "error_radial_medio_absoluto_mm": 6.1100896877843835,
+                  "error_radial_maximo_absoluto_mm": 7.0
+                },
+                {
+                  "cara_indice_0_fuente": 20,
+                  "error_radial_medio_absoluto_mm": 29.28299224404498,
+                  "error_radial_maximo_absoluto_mm": 32.479544954901016
+                }
+              ]
+            },
+            {
+              "face_id_mechanical": 4049,
+              "area_mm2": 65.55532990396023,
+              "nodos": 245,
+              "bbox_mm": {
+                "ymax": 60.0087712549653,
+                "ymin": 54.0087712549653,
+                "xmax": -145.381832146665,
+                "xmin": -145.418878305491,
+                "zmax": 7.0,
+                "zmin": 0.0
+              },
+              "excluida_de_guias": false,
+              "comparacion_ejes_mejores_candidatos": [
+                {
+                  "cara_indice_0_fuente": 249,
+                  "error_radial_medio_absoluto_mm": 0.0016046777359110932,
+                  "error_radial_maximo_absoluto_mm": 0.17930470427491896
+                },
+                {
+                  "cara_indice_0_fuente": 251,
+                  "error_radial_medio_absoluto_mm": 6.1233541257358395,
+                  "error_radial_maximo_absoluto_mm": 7.0
+                },
+                {
+                  "cara_indice_0_fuente": 17,
+                  "error_radial_medio_absoluto_mm": 29.274676862570164,
+                  "error_radial_maximo_absoluto_mm": 32.47954560474307
+                }
+              ]
+            },
+            {
+              "face_id_mechanical": 4051,
+              "area_mm2": 65.55524025857449,
+              "nodos": 245,
+              "bbox_mm": {
+                "ymax": 60.0087712549653,
+                "ymin": 54.0087712549653,
+                "xmax": -152.418878305491,
+                "xmin": -152.455924464317,
+                "zmax": 7.0,
+                "zmin": 0.0
+              },
+              "excluida_de_guias": false,
+              "comparacion_ejes_mejores_candidatos": [
+                {
+                  "cara_indice_0_fuente": 251,
+                  "error_radial_medio_absoluto_mm": 0.0015044100958258111,
+                  "error_radial_maximo_absoluto_mm": 0.24658065957709985
+                },
+                {
+                  "cara_indice_0_fuente": 249,
+                  "error_radial_medio_absoluto_mm": 6.135446360762866,
+                  "error_radial_maximo_absoluto_mm": 7.0
+                },
+                {
+                  "cara_indice_0_fuente": 17,
+                  "error_radial_medio_absoluto_mm": 29.352861003852695,
+                  "error_radial_maximo_absoluto_mm": 32.479544954901016
+                }
+              ]
+            },
+            {
+              "face_id_mechanical": 4053,
+              "area_mm2": 65.55272921919823,
+              "nodos": 245,
+              "bbox_mm": {
+                "ymax": -54.0087712549653,
+                "ymin": -60.0087712549653,
+                "xmax": -152.418878305491,
+                "xmin": -152.455924464317,
+                "zmax": 7.0,
+                "zmin": 0.0
+              },
+              "excluida_de_guias": false,
+              "comparacion_ejes_mejores_candidatos": [
+                {
+                  "cara_indice_0_fuente": 253,
+                  "error_radial_medio_absoluto_mm": 0.0014445333162772264,
+                  "error_radial_maximo_absoluto_mm": 0.23311212561034012
+                },
+                {
+                  "cara_indice_0_fuente": 255,
+                  "error_radial_medio_absoluto_mm": 6.135671157831954,
+                  "error_radial_maximo_absoluto_mm": 7.0
+                },
+                {
+                  "cara_indice_0_fuente": 5,
+                  "error_radial_medio_absoluto_mm": 30.761527446066353,
+                  "error_radial_maximo_absoluto_mm": 33.969970743412524
+                }
+              ]
+            },
+            {
+              "face_id_mechanical": 4055,
+              "area_mm2": 65.55283746123314,
+              "nodos": 245,
+              "bbox_mm": {
+                "ymax": -54.0087712549654,
+                "ymin": -60.0087712549653,
+                "xmax": -145.381832146665,
+                "xmin": -145.418878305491,
+                "zmax": 7.0,
+                "zmin": 0.0
+              },
+              "excluida_de_guias": false,
+              "comparacion_ejes_mejores_candidatos": [
+                {
+                  "cara_indice_0_fuente": 255,
+                  "error_radial_medio_absoluto_mm": 0.0016646335558136041,
+                  "error_radial_maximo_absoluto_mm": 0.16370538850298244
+                },
+                {
+                  "cara_indice_0_fuente": 253,
+                  "error_radial_medio_absoluto_mm": 6.1251916948347125,
+                  "error_radial_maximo_absoluto_mm": 7.0
+                },
+                {
+                  "cara_indice_0_fuente": 5,
+                  "error_radial_medio_absoluto_mm": 30.826905007999827,
+                  "error_radial_maximo_absoluto_mm": 33.969970583502274
+                }
+              ]
+            },
+            {
+              "face_id_mechanical": 4057,
+              "area_mm2": 65.55274590849876,
+              "nodos": 241,
+              "bbox_mm": {
+                "ymax": -54.0087712549653,
+                "ymin": -60.0087712549653,
+                "xmax": -266.418878305489,
+                "xmin": -266.455924464317,
+                "zmax": 7.0,
+                "zmin": 0.0
+              },
+              "excluida_de_guias": false,
+              "comparacion_ejes_mejores_candidatos": [
+                {
+                  "cara_indice_0_fuente": 257,
+                  "error_radial_medio_absoluto_mm": 0.0014611987510856834,
+                  "error_radial_maximo_absoluto_mm": 0.23317553505231148
+                },
+                {
+                  "cara_indice_0_fuente": 259,
+                  "error_radial_medio_absoluto_mm": 6.115942610786044,
+                  "error_radial_maximo_absoluto_mm": 7.0
+                },
+                {
+                  "cara_indice_0_fuente": 8,
+                  "error_radial_medio_absoluto_mm": 30.755952124339835,
+                  "error_radial_maximo_absoluto_mm": 33.969970743412524
+                }
+              ]
+            },
+            {
+              "face_id_mechanical": 4059,
+              "area_mm2": 65.55288276076317,
+              "nodos": 233,
+              "bbox_mm": {
+                "ymax": -54.0087712549654,
+                "ymin": -60.0087712549653,
+                "xmax": -259.381832146663,
+                "xmin": -259.418878305489,
+                "zmax": 7.0,
+                "zmin": 0.0
+              },
+              "excluida_de_guias": false,
+              "comparacion_ejes_mejores_candidatos": [
+                {
+                  "cara_indice_0_fuente": 259,
+                  "error_radial_medio_absoluto_mm": 0.00183186312322435,
+                  "error_radial_maximo_absoluto_mm": 0.17575489271789735
+                },
+                {
+                  "cara_indice_0_fuente": 257,
+                  "error_radial_medio_absoluto_mm": 6.087410103673944,
+                  "error_radial_maximo_absoluto_mm": 7.0
+                },
+                {
+                  "cara_indice_0_fuente": 8,
+                  "error_radial_medio_absoluto_mm": 30.77340188507055,
+                  "error_radial_maximo_absoluto_mm": 33.969970583502274
+                }
+              ]
+            },
+            {
+              "face_id_mechanical": 4061,
+              "area_mm2": 65.55288276076317,
+              "nodos": 241,
+              "bbox_mm": {
+                "ymax": -54.0087712549654,
+                "ymin": -60.0087712549653,
+                "xmax": -487.381832146659,
+                "xmin": -487.418878305485,
+                "zmax": 7.0,
+                "zmin": 0.0
+              },
+              "excluida_de_guias": false,
+              "comparacion_ejes_mejores_candidatos": [
+                {
+                  "cara_indice_0_fuente": 261,
+                  "error_radial_medio_absoluto_mm": 0.0019095468203861878,
+                  "error_radial_maximo_absoluto_mm": 0.19006213376289383
+                },
+                {
+                  "cara_indice_0_fuente": 263,
+                  "error_radial_medio_absoluto_mm": 6.119034935447511,
+                  "error_radial_maximo_absoluto_mm": 7.0
+                },
+                {
+                  "cara_indice_0_fuente": 2,
+                  "error_radial_medio_absoluto_mm": 30.807360868523304,
+                  "error_radial_maximo_absoluto_mm": 33.969970583502274
+                }
+              ]
+            },
+            {
+              "face_id_mechanical": 4063,
+              "area_mm2": 65.55274590849876,
+              "nodos": 229,
+              "bbox_mm": {
+                "ymax": -54.0087712549654,
+                "ymin": -60.0087712549653,
+                "xmax": -494.418878305485,
+                "xmin": -494.455924464317,
+                "zmax": 7.0,
+                "zmin": 0.0
+              },
+              "excluida_de_guias": false,
+              "comparacion_ejes_mejores_candidatos": [
+                {
+                  "cara_indice_0_fuente": 263,
+                  "error_radial_medio_absoluto_mm": 0.001585885434949911,
+                  "error_radial_maximo_absoluto_mm": 0.2418916601076755
+                },
+                {
+                  "cara_indice_0_fuente": 261,
+                  "error_radial_medio_absoluto_mm": 6.08358050959711,
+                  "error_radial_maximo_absoluto_mm": 6.999999999999943
+                },
+                {
+                  "cara_indice_0_fuente": 2,
+                  "error_radial_medio_absoluto_mm": 30.805478564059193,
+                  "error_radial_maximo_absoluto_mm": 33.969970743412524
+                }
+              ]
+            },
+            {
+              "face_id_mechanical": 4065,
+              "area_mm2": 65.55288276076317,
+              "nodos": 245,
+              "bbox_mm": {
+                "ymax": -54.0087712549654,
+                "ymin": -60.0087712549653,
+                "xmax": -373.381832146661,
+                "xmin": -373.418878305488,
+                "zmax": 7.0,
+                "zmin": 0.0
+              },
+              "excluida_de_guias": false,
+              "comparacion_ejes_mejores_candidatos": [
+                {
+                  "cara_indice_0_fuente": 265,
+                  "error_radial_medio_absoluto_mm": 0.0009931164895300808,
+                  "error_radial_maximo_absoluto_mm": 0.1483975979177301
+                },
+                {
+                  "cara_indice_0_fuente": 267,
+                  "error_radial_medio_absoluto_mm": 6.111015383988196,
+                  "error_radial_maximo_absoluto_mm": 7.000000000000057
+                },
+                {
+                  "cara_indice_0_fuente": 11,
+                  "error_radial_medio_absoluto_mm": 30.755723216003144,
+                  "error_radial_maximo_absoluto_mm": 33.96997058350228
+                }
+              ]
+            },
+            {
+              "face_id_mechanical": 4067,
+              "area_mm2": 65.55274590849876,
+              "nodos": 241,
+              "bbox_mm": {
+                "ymax": -54.0087712549654,
+                "ymin": -60.0087712549653,
+                "xmax": -380.418878305487,
+                "xmin": -380.455924464317,
+                "zmax": 7.0,
+                "zmin": 0.0
+              },
+              "excluida_de_guias": false,
+              "comparacion_ejes_mejores_candidatos": [
+                {
+                  "cara_indice_0_fuente": 267,
+                  "error_radial_medio_absoluto_mm": 0.0015073308128007155,
+                  "error_radial_maximo_absoluto_mm": 0.2419683399625039
+                },
+                {
+                  "cara_indice_0_fuente": 265,
+                  "error_radial_medio_absoluto_mm": 6.13160061944769,
+                  "error_radial_maximo_absoluto_mm": 7.0
+                },
+                {
+                  "cara_indice_0_fuente": 11,
+                  "error_radial_medio_absoluto_mm": 30.74977023864347,
+                  "error_radial_maximo_absoluto_mm": 33.96997074341252
+                }
+              ]
+            },
+            {
+              "face_id_mechanical": 4596,
+              "area_mm2": 9984.923848561943,
+              "nodos": 32801,
+              "bbox_mm": {
+                "ymax": 76.4448097694911,
+                "ymin": 70.4448097694911,
+                "xmax": -48.5188783054833,
+                "xmin": -587.918878305483,
+                "zmax": 74.2644247419969,
+                "zmin": 69.5591461723785
+              },
+              "excluida_de_guias": true,
+              "comparacion_ejes_mejores_candidatos": [
+                {
+                  "cara_indice_0_fuente": 798,
+                  "error_radial_medio_absoluto_mm": 7.931036467208578e-07,
+                  "error_radial_maximo_absoluto_mm": 0.0005120677891365943
+                },
+                {
+                  "cara_indice_0_fuente": 799,
+                  "error_radial_medio_absoluto_mm": 132.6045425207172,
+                  "error_radial_maximo_absoluto_mm": 268.416580186235
+                },
+                {
+                  "cara_indice_0_fuente": 247,
+                  "error_radial_medio_absoluto_mm": 139.53980948032793,
+                  "error_radial_maximo_absoluto_mm": 319.0869596756973
+                }
+              ]
+            },
+            {
+              "face_id_mechanical": 4597,
+              "area_mm2": 1321.4750671386719,
+              "nodos": 4405,
+              "bbox_mm": {
+                "ymax": 76.4448097694911,
+                "ymin": 70.7989248312039,
+                "xmax": -318.504414765818,
+                "xmin": -322.918878305496,
+                "zmax": 72.5591461723785,
+                "zmin": 0.0
+              },
+              "excluida_de_guias": true,
+              "comparacion_ejes_mejores_candidatos": [
+                {
+                  "cara_indice_0_fuente": 799,
+                  "error_radial_medio_absoluto_mm": 4.0312870948254653e-07,
+                  "error_radial_maximo_absoluto_mm": 0.00041742070865868897
+                },
+                {
+                  "cara_indice_0_fuente": 798,
+                  "error_radial_medio_absoluto_mm": 34.51862077205814,
+                  "error_radial_maximo_absoluto_mm": 69.62113806093075
+                },
+                {
+                  "cara_indice_0_fuente": 247,
+                  "error_radial_medio_absoluto_mm": 52.980458228071335,
+                  "error_radial_maximo_absoluto_mm": 55.96778142318863
+                }
+              ]
+            }
+          ]
+        },
+        "cajas_escape_d31": {
+          "num_caras_exportadas": 4,
+          "caras": [
+            {
+              "face_id_mechanical": 3812,
+              "area_mm2": 524.7027781009674,
+              "nodos": 377,
+              "bbox_mm": {
+                "ymax": 25.8586176346989,
+                "ymin": 15.7073585895248,
+                "xmax": -478.638818380587,
+                "xmin": -506.418878305483,
+                "zmax": 10.6546246973697,
+                "zmin": 5.04150395191128
+              },
+              "excluida_de_guias": false,
+              "comparacion_ejes_mejores_candidatos": [
+                {
+                  "cara_indice_0_fuente": 12,
+                  "error_radial_medio_absoluto_mm": 0.0062996901040820305,
+                  "error_radial_maximo_absoluto_mm": 0.07018520015909857
+                },
+                {
+                  "cara_indice_0_fuente": 21,
+                  "error_radial_medio_absoluto_mm": 99.2357333067692,
+                  "error_radial_maximo_absoluto_mm": 114.0
+                },
+                {
+                  "cara_indice_0_fuente": 18,
+                  "error_radial_medio_absoluto_mm": 212.93342457064327,
+                  "error_radial_maximo_absoluto_mm": 227.99999999999994
+                }
+              ]
+            },
+            {
+              "face_id_mechanical": 3815,
+              "area_mm2": 524.7027654647827,
+              "nodos": 437,
+              "bbox_mm": {
+                "ymax": 25.8586176346989,
+                "ymin": 15.7073585895684,
+                "xmax": -136.638818380565,
+                "xmin": -164.418878305483,
+                "zmax": 10.6546246973697,
+                "zmin": 5.04150395240302
+              },
+              "excluida_de_guias": false,
+              "comparacion_ejes_mejores_candidatos": [
+                {
+                  "cara_indice_0_fuente": 15,
+                  "error_radial_medio_absoluto_mm": 0.0024137873214278996,
+                  "error_radial_maximo_absoluto_mm": 0.5000000000001226
+                },
+                {
+                  "cara_indice_0_fuente": 18,
+                  "error_radial_medio_absoluto_mm": 99.1731617814082,
+                  "error_radial_maximo_absoluto_mm": 113.99992506665777
+                },
+                {
+                  "cara_indice_0_fuente": 21,
+                  "error_radial_medio_absoluto_mm": 212.87762838001018,
+                  "error_radial_maximo_absoluto_mm": 227.99992029678634
+                }
+              ]
+            },
+            {
+              "face_id_mechanical": 3818,
+              "area_mm2": 524.7027835845947,
+              "nodos": 448,
+              "bbox_mm": {
+                "ymax": 25.8586176346989,
+                "ymin": 15.7073585895363,
+                "xmax": -250.638818380578,
+                "xmin": -278.418878305483,
+                "zmax": 10.6546246973697,
+                "zmin": 5.04150395191131
+              },
+              "excluida_de_guias": false,
+              "comparacion_ejes_mejores_candidatos": [
+                {
+                  "cara_indice_0_fuente": 18,
+                  "error_radial_medio_absoluto_mm": 0.0010027774523893188,
+                  "error_radial_maximo_absoluto_mm": 0.12426491523449279
+                },
+                {
+                  "cara_indice_0_fuente": 21,
+                  "error_radial_medio_absoluto_mm": 98.6567650433363,
+                  "error_radial_maximo_absoluto_mm": 113.99993008362915
+                },
+                {
+                  "cara_indice_0_fuente": 15,
+                  "error_radial_medio_absoluto_mm": 99.54666901304758,
+                  "error_radial_maximo_absoluto_mm": 114.00000000000003
+                }
+              ]
+            },
+            {
+              "face_id_mechanical": 3821,
+              "area_mm2": 524.7027781009674,
+              "nodos": 422,
+              "bbox_mm": {
+                "ymax": 25.8586176346989,
+                "ymin": 15.7073585895248,
+                "xmax": -364.638818380587,
+                "xmin": -392.418878305483,
+                "zmax": 10.6546246973697,
+                "zmin": 5.04150395191131
+              },
+              "excluida_de_guias": false,
+              "comparacion_ejes_mejores_candidatos": [
+                {
+                  "cara_indice_0_fuente": 21,
+                  "error_radial_medio_absoluto_mm": 0.0024308260438661825,
+                  "error_radial_maximo_absoluto_mm": 0.5000000000042313
+                },
+                {
+                  "cara_indice_0_fuente": 18,
+                  "error_radial_medio_absoluto_mm": 98.64028303958818,
+                  "error_radial_maximo_absoluto_mm": 113.99999999999994
+                },
+                {
+                  "cara_indice_0_fuente": 12,
+                  "error_radial_medio_absoluto_mm": 99.54170139179041,
+                  "error_radial_maximo_absoluto_mm": 113.99954055795203
+                }
+              ]
+            }
+          ]
+        },
+        "cajas_admision_d35": {
+          "num_caras_exportadas": 4,
+          "caras": [
+            {
+              "face_id_mechanical": 3800,
+              "area_mm2": 76.5142271220684,
+              "nodos": 339,
+              "bbox_mm": {
+                "ymax": -10.87991932676,
+                "ymin": -23.7009961372878,
+                "xmax": -502.838938337145,
+                "xmin": -508.418878305483,
+                "zmax": 6.91576925650026,
+                "zmin": 5.05950729208394
+              },
+              "excluida_de_guias": false,
+              "comparacion_ejes_mejores_candidatos": [
+                {
+                  "cara_indice_0_fuente": 0,
+                  "error_radial_medio_absoluto_mm": 0.15083179770166383,
+                  "error_radial_maximo_absoluto_mm": 0.5562671338389293
+                },
+                {
+                  "cara_indice_0_fuente": 9,
+                  "error_radial_medio_absoluto_mm": 97.74397749586791,
+                  "error_radial_maximo_absoluto_mm": 114.0
+                },
+                {
+                  "cara_indice_0_fuente": 6,
+                  "error_radial_medio_absoluto_mm": 211.36453968537415,
+                  "error_radial_maximo_absoluto_mm": 227.99999999999994
+                }
+              ]
+            },
+            {
+              "face_id_mechanical": 3803,
+              "area_mm2": 76.51421901583672,
+              "nodos": 356,
+              "bbox_mm": {
+                "ymax": -10.8799193269519,
+                "ymin": -23.7009961372878,
+                "xmax": -160.838938337197,
+                "xmin": -166.418878305483,
+                "zmax": 6.9157692575206,
+                "zmin": 5.05950729512088
+              },
+              "excluida_de_guias": false,
+              "comparacion_ejes_mejores_candidatos": [
+                {
+                  "cara_indice_0_fuente": 3,
+                  "error_radial_medio_absoluto_mm": 0.12431811692080358,
+                  "error_radial_maximo_absoluto_mm": 0.5773144373349126
+                },
+                {
+                  "cara_indice_0_fuente": 6,
+                  "error_radial_medio_absoluto_mm": 97.77570530075484,
+                  "error_radial_maximo_absoluto_mm": 113.98699483623852
+                },
+                {
+                  "cara_indice_0_fuente": 9,
+                  "error_radial_medio_absoluto_mm": 211.4186891557742,
+                  "error_radial_maximo_absoluto_mm": 227.98624452398454
+                }
+              ]
+            },
+            {
+              "face_id_mechanical": 3806,
+              "area_mm2": 76.51421803236008,
+              "nodos": 330,
+              "bbox_mm": {
+                "ymax": -10.8799193271675,
+                "ymin": -23.7009961372878,
+                "xmax": -274.838938337274,
+                "xmin": -280.418878305483,
+                "zmax": 6.91576925854039,
+                "zmin": 5.05950729511176
+              },
+              "excluida_de_guias": false,
+              "comparacion_ejes_mejores_candidatos": [
+                {
+                  "cara_indice_0_fuente": 6,
+                  "error_radial_medio_absoluto_mm": 0.1411879013366384,
+                  "error_radial_maximo_absoluto_mm": 0.5931277787256164
+                },
+                {
+                  "cara_indice_0_fuente": 3,
+                  "error_radial_medio_absoluto_mm": 96.60394596081005,
+                  "error_radial_maximo_absoluto_mm": 114.00000000000003
+                },
+                {
+                  "cara_indice_0_fuente": 9,
+                  "error_radial_medio_absoluto_mm": 97.94250910412846,
+                  "error_radial_maximo_absoluto_mm": 113.99929537952644
+                }
+              ]
+            },
+            {
+              "face_id_mechanical": 3809,
+              "area_mm2": 76.5142271220684,
+              "nodos": 297,
+              "bbox_mm": {
+                "ymax": -10.87991932676,
+                "ymin": -23.7009961372878,
+                "xmax": -388.838938337145,
+                "xmin": -394.418878305483,
+                "zmax": 6.91576925650026,
+                "zmin": 5.05950729208394
+              },
+              "excluida_de_guias": false,
+              "comparacion_ejes_mejores_candidatos": [
+                {
+                  "cara_indice_0_fuente": 9,
+                  "error_radial_medio_absoluto_mm": 0.1313250426712624,
+                  "error_radial_maximo_absoluto_mm": 0.5983683375157725
+                },
+                {
+                  "cara_indice_0_fuente": 6,
+                  "error_radial_medio_absoluto_mm": 97.00633440710592,
+                  "error_radial_maximo_absoluto_mm": 113.99999999999994
+                },
+                {
+                  "cara_indice_0_fuente": 0,
+                  "error_radial_medio_absoluto_mm": 97.52553209301894,
+                  "error_radial_maximo_absoluto_mm": 113.99670762862402
+                }
+              ]
+            }
+          ]
+        },
+        "nota": "Las caras 4596 y 4597 se excluyen por sus áreas grandes; las demás R3 son candidatas, no una selección automática de guías. Ocho caras largas y 16 de área aproximada 65,55 mm² pertenecen a geometrías distintas. Las distancias radiales comparan nodos con cilindros guardados, sin umbral de clasificación; índices de cara de Fusion y Mechanical son independientes."
+      }
+    }
+  },
+  "limitacion": "Jacobianos evaluados solo en cuatro puntos de Gauss; no se demuestra positividad en todo el elemento. Volumen firmado; no se atribuye causa a las discrepancias.",
+  "huellas_sha256": {
+    "data/fabricacion/rigidez-amarres.json": "4c82b941b5fffe815e1280db360ea262157203d0a709b35ed866ff47c2d4873b",
+    "data/cad/entrega/culata-entrega.step": "cd6e6f248249a9cfacb9287cdf86386c09533cfbaabe9b075b5a4d1eb9356aa4",
+    "results/definicion-piezas/contactos-util-cul-02-step.json": "53e8a0378f8cda091a1819d8adf586a61d24b1aa434d5dbb172f96e3f6198946",
+    "results/definicion-piezas/mallas/malla-culata-entrega.json": "f2ec9502a20f1320d4590b4dec2abfc3c3929976808e119193342353c7c3a988",
+    "scripts/preparar_mallas_calculix.py": "04441f751d9858ffb0b5c75f1a49623eb84cfdb15f346eb5fe32f34398fcdb63",
+    "results/definicion-piezas/mallas/export-calculix/malla4-10mm-nodos.csv.gz": "8a2a45ce429277e529d9e8f8cd240f5a5a8f4ae88ed158c149b846a8428c91a3",
+    "results/definicion-piezas/mallas/export-calculix/malla4-10mm-tet10.csv.gz": "9ae83a6340ef407e11c1053ea79114b4d52879ceac42a4368f7dd91b462feeea",
+    "results/definicion-piezas/mallas/export-calculix/malla4-caras-estaciones.json": "6a8c3ec22ee1cb289f940e0edb691b12ac6b444c5c25b61cadb0c096c64b72bb",
+    "results/definicion-piezas/mallas/export-calculix/malla6-4mm-nodos.csv.gz": "6919c3f9165d48b367383d5e028dcc5d714aa4852d1c3d1bc129bbc7c6fffeff",
+    "results/definicion-piezas/mallas/export-calculix/malla6-4mm-tet10.csv.gz": "81828101251ba02e778e9bb3bf29a355801e2bca118f3eb21a87111daab0c279",
+    "results/definicion-piezas/mallas/export-calculix/malla6-caras-estaciones.json": "12352790cefc2afa40b292ac0e54d7b2abc6b612ed68eaf80ee32c0c2ec8994a"
+  }
+}

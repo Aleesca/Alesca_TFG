@@ -20,5 +20,11 @@ dist/
 # Resultado local del diagnóstico de maniobras: supera el límite de 100 MB de GitHub
 /results/emplazamiento/diagnostico-maniobras-implantaciones.json
 
+
+# Geometrías y matrices de CalculiX regenerables desde los CSV.gz exportados
+/results/definicion-piezas/mallas/export-calculix/*-geometria.inp
+/results/definicion-piezas/mallas/export-calculix/*-calculix.npz
+/results/definicion-piezas/deformacion-util-cul-02/*/geometria*.inp
+
 # Se conserva el archivo fuente oficial y los pasajes usados, no su árbol extraído
 /data/emplazamiento/fuentes/definicion-piezas/calculix-2.22/CalculiX/
