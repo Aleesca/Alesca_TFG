@@ -1,0 +1,136 @@
+
+************************************************************
+
+CalculiX Version 2.22, Copyright(C) 1998-2024 Guido Dhondt
+CalculiX comes with ABSOLUTELY NO WARRANTY. This is free
+software, and you are welcome to redistribute it under
+certain conditions, see gpl.htm
+
+************************************************************
+
+You are using an executable made on Sun Aug  4 19:39:24     2024
+ Decascading the MPC's
+
+ Determining the structure of the matrix:
+ Using up to 4 cpu(s) for setting up the structure of the matrix.
+ number of equations
+ 6885521
+ number of nonzero lower triangular matrix elements
+ 271168590
+
+ Using up to 4 cpu(s) for the stress calculation.
+
+ Using up to 4 cpu(s) for the symmetric stiffness/mass contributions.
+
+
+  The numbers below are estimated upper bounds
+
+  number of:
+
+   nodes:      2295187
+   elements:      1506686
+   one-dimensional elements:            0
+   two-dimensional elements:            0
+   integration points per element:            4
+   degrees of freedom per node:            3
+   layers per element:            1
+
+   distributed facial loads:            0
+   distributed volumetric loads:            0
+   concentrated loads:          548
+   single point constraints:            0
+   multiple point constraints:           11
+   terms in all multiple point constraints:          539
+   tie constraints:            0
+   dependent nodes tied by cyclic constraints:            0
+   dependent nodes in pre-tension constraints:            0
+
+   sets:           12
+   terms in all sets:      6097010
+
+   materials:           11
+   constants per material and temperature:            3
+   temperature points per material:            2
+   plastic data points per material:            0
+
+   orientations:            0
+   amplitudes:            1
+   data points in all amplitudes:            1
+   print requests:            1
+   transformations:            0
+   property cards:            0
+
+
+ STEP            1
+
+ Static analysis was selected
+
+ *ERROR in e_c3d: nonpositive jacobian
+        determinant in element     1134700
+
+ *ERROR in e_c3d: nonpositive jacobian
+        determinant in element     1134700
+
+ *ERROR in e_c3d: nonpositive jacobian
+        determinant in element     1162158
+
+ *ERROR in e_c3d: nonpositive jacobian
+        determinant in element     1162158
+
+ *ERROR in e_c3d: nonpositive jacobian
+        determinant in element     1221101
+
+ *ERROR in e_c3d: nonpositive jacobian
+        determinant in element     1221101
+
+ *ERROR in e_c3d: nonpositive jacobian
+        determinant in element      845339
+
+ *ERROR in e_c3d: nonpositive jacobian
+        determinant in element     1232396
+
+ *ERROR in e_c3d: nonpositive jacobian
+        determinant in element     1232396
+
+ *ERROR in e_c3d: nonpositive jacobian
+        determinant in element      483330
+
+ *ERROR in e_c3d: nonpositive jacobian
+        determinant in element      483330
+
+ *ERROR in e_c3d: nonpositive jacobian
+        determinant in element      118247
+
+ *ERROR in e_c3d: nonpositive jacobian
+        determinant in element     1255749
+
+ *ERROR in e_c3d: nonpositive jacobian
+        determinant in element      565974
+
+ *ERROR in e_c3d: nonpositive jacobian
+        determinant in element      565974
+
+ *ERROR in e_c3d: nonpositive jacobian
+        determinant in element      574610
+
+ *ERROR in e_c3d: nonpositive jacobian
+        determinant in element      629027
+
+ *ERROR in e_c3d: nonpositive jacobian
+        determinant in element      284357
+
+ *ERROR in e_c3d: nonpositive jacobian
+        determinant in element     1035207
+
+ *ERROR in e_c3d: nonpositive jacobian
+        determinant in element     1035207
+
+ *ERROR in e_c3d: nonpositive jacobian
+        determinant in element      311830
+
+ *ERROR in e_c3d: nonpositive jacobian
+        determinant in element     1087395
+
+ *ERROR in e_c3d: nonpositive jacobian
+        determinant in element     1087395
+
