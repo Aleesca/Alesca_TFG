@@ -19,3 +19,6 @@ dist/
 
 # Resultado local del diagnóstico de maniobras: supera el límite de 100 MB de GitHub
 /results/emplazamiento/diagnostico-maniobras-implantaciones.json
+
+# Se conserva el archivo fuente oficial y los pasajes usados, no su árbol extraído
+/data/emplazamiento/fuentes/definicion-piezas/calculix-2.22/CalculiX/

@@ -1,0 +1,44 @@
+{
+  "fecha_lectura": "2026-10-28",
+  "version": "CalculiX 2.22",
+  "codigo_fuente": {
+    "url": "http://www.dhondt.de/ccx_2.22.src.tar.bz2",
+    "ruta": "data/emplazamiento/fuentes/definicion-piezas/calculix-2.22/ccx_2.22.src.tar.bz2",
+    "miembros": "CalculiX/ccx_2.22/src/"
+  },
+  "hechos": [
+    {
+      "concepto": "Anchura leida para cada coordenada en NODE",
+      "valor": 20,
+      "unidad": "caracteres",
+      "ruta": "data/emplazamiento/fuentes/definicion-piezas/calculix-2.22/nodes.f",
+      "lineas": [140, 150, 160],
+      "cita_corta": "read(textpart(2)(1:20),'(f20.0)',iostat=istat) co(1,i)",
+      "uso": "Los campos .15g o .17g pueden superar esta anchura. Se escribe .12e, que conserva exponentes completos dentro del campo."
+    },
+    {
+      "concepto": "Numero de puntos de integracion C3D10 en e_c3d",
+      "valor": 4,
+      "unidad": "puntos por tetraedro",
+      "ruta": "data/emplazamiento/fuentes/definicion-piezas/calculix-2.22/e_c3d.f",
+      "lineas": [308, 310, 576, 580, 666, 667, 716, 717],
+      "cita_corta": "mint3d=4",
+      "uso": "La auditoria usa gauss3d5 y las derivadas de shape10tet; no se atribuye el error inicial a un esquema con mas puntos."
+    },
+    {
+      "concepto": "Maximo de iteraciones predeterminado en preiter",
+      "valor": 5000000,
+      "unidad": "iteraciones",
+      "ruta": "data/emplazamiento/fuentes/definicion-piezas/calculix-2.22/preiter.c",
+      "linea": 26,
+      "cita_corta": "niter=5000000",
+      "uso": "Un ensayo interrumpido alrededor de 1000 iteraciones no agota ese maximo y se registra sin convergencia acreditada."
+    }
+  ],
+  "manual": {
+    "url": "http://www.dhondt.de/ccx_2.22.pdf",
+    "ruta": "data/emplazamiento/fuentes/definicion-piezas/calculix-2.22-manual.pdf",
+    "paginas": [100, 128, 499, 500, 592, 593, 594, 595, 596],
+    "uso": "Orden C3D10, SPRING1, EQUATION, solvers y STATIC lineal. Los datos del manual no garantizan memoria ni convergencia para estas mallas."
+  }
+}
