@@ -119,8 +119,8 @@ orientación completa sin basarse en contornos CUL-5/CUL-6 sin función.
 No se presupone que toda la envolvente del plano inferior sea apoyable:
 los contactos deben evitar cavidades, bocas y fondos de asiento. La
 deformación del amarre candidato está en
-[rigidez-amarres.md](rigidez-amarres.md): UTIL-CUL-02 no se adopta y no
-cumple la cuota de la guía. El paso del vástago, del portaherramientas y de
+[rigidez-amarres.md](rigidez-amarres.md): UTIL-CUL-02 no se adopta. Las mallas
+existentes no acreditan su deformación. El paso del vástago, del portaherramientas y de
 la caja en ese montaje de CUL-E-02 está comprobado en el
 [diseño de estudio](diseno-fabricacion-estudio.md); no cubre una herramienta
 comercial ni el resto de amarres de la ruta. Los controles de la tabla
