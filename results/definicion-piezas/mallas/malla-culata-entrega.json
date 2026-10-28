@@ -1,0 +1,1469 @@
+{
+  "fecha_sesion_utc": "2026-10-27T23:12:02.921320+00:00",
+  "estado": "malla_volumen_obtenida",
+  "hay_tetraedros": true,
+  "programa": {
+    "producto": "ANSYS Mechanical Student 2026 R1 (v261)",
+    "version_leida": "2026 R1",
+    "ejecutable": "C:\\Program Files\\ANSYS Inc\\ANSYS Student\\v261\\aisol\\bin\\winx64\\AnsysWBU.exe",
+    "modo": "batch",
+    "cliente": "ansys.mechanical.core (PyMechanical)"
+  },
+  "solido": {
+    "ruta_relativa": "data/cad/entrega/culata-entrega.step",
+    "ruta_absoluta": "G:\\Mi unidad\\00_Mecanica\\00_TFG\\data\\cad\\entrega\\culata-entrega.step",
+    "sha256": "cd6e6f248249a9cfacb9287cdf86386c09533cfbaabe9b075b5a4d1eb9356aa4",
+    "sha256_esperado_revision_entrega_fusion": "cd6e6f248249a9cfacb9287cdf86386c09533cfbaabe9b075b5a4d1eb9356aa4",
+    "sha256_coincide": true,
+    "tiempo_importacion_s": 3.778289794921875,
+    "mensajes_importacion": []
+  },
+  "cuerpo": {
+    "nombre_arbol": "Culata entrega|Culata entrega - alojamientos y fondos - cotas de estudio",
+    "tipo_geobody": "GeoBodySolid",
+    "clase_wrapper": "GeoBodyWrapper",
+    "sigue_siendo_solido": true,
+    "comportamiento_rigidez": "Flexible",
+    "suprimido": false,
+    "estado_objeto_tras_mallar": "Meshed",
+    "num_caras": 799,
+    "num_aristas": 2376,
+    "num_vertices": 1554,
+    "volumen_mm3": 5347359.586956718,
+    "volumen_arbol": "0.0053473595869567179 [m m m]",
+    "area_superficial_mm2": 699898.3281530546,
+    "area_superficial_arbol": "5.3473595869567179 [m m]",
+    "arista_minima_propiedad_mesh": "1.0393147112928983E-07 [m]",
+    "arista_minima_medida_mm": 0.00010393147112928983,
+    "area_cara_minima_mm2": 0.4357251524925232,
+    "num_aristas_menores_0_5mm": 35,
+    "aristas_menores_0_5mm_mm": [
+      0.00010393147112928983,
+      0.000103931856366728,
+      0.00010393185636675556,
+      0.00010393185636675556,
+      0.00010393185636675556,
+      0.00010393185636675556,
+      0.00010393185636675556,
+      0.03700102073946615,
+      0.037001020741455524,
+      0.03700102074344613,
+      0.03700102074543549,
+      0.03700102117546019,
+      0.03700102117747798,
+      0.03700102117946735,
+      0.03700102118145795,
+      0.03704710042415152,
+      0.03704710042415152,
+      0.03704710042415152,
+      0.03704710042415152,
+      0.03704710042415152,
+      0.03704710042415152,
+      0.03704710042415152,
+      0.03704710042415152,
+      0.03704710042415152,
+      0.03704710042415152,
+      0.03704710042415152,
+      0.03704710042415152,
+      0.03704710042415152,
+      0.037047100426140886,
+      0.03704710042813025,
+      0.03704710043012085,
+      0.31966294083018,
+      0.31966294083018,
+      0.31966294083018,
+      0.31966294083018
+    ],
+    "num_aristas_entre_0_5_y_1_0mm": 51,
+    "aristas_menores_1_0mm_mm": [
+      0.00010393147112928983,
+      0.000103931856366728,
+      0.00010393185636675556,
+      0.00010393185636675556,
+      0.00010393185636675556,
+      0.00010393185636675556,
+      0.00010393185636675556,
+      0.03700102073946615,
+      0.037001020741455524,
+      0.03700102074344613,
+      0.03700102074543549,
+      0.03700102117546019,
+      0.03700102117747798,
+      0.03700102117946735,
+      0.03700102118145795,
+      0.03704710042415152,
+      0.03704710042415152,
+      0.03704710042415152,
+      0.03704710042415152,
+      0.03704710042415152,
+      0.03704710042415152,
+      0.03704710042415152,
+      0.03704710042415152,
+      0.03704710042415152,
+      0.03704710042415152,
+      0.03704710042415152,
+      0.03704710042415152,
+      0.03704710042415152,
+      0.037047100426140886,
+      0.03704710042813025,
+      0.03704710043012085,
+      0.31966294083018,
+      0.31966294083018,
+      0.31966294083018,
+      0.31966294083018,
+      0.6298898894632998,
+      0.6298898894632998,
+      0.6298898894632998,
+      0.6298898894632998,
+      0.6418154058174963,
+      0.6418154058174963,
+      0.6419337013157929,
+      0.6419337013158923,
+      0.6421018142247021,
+      0.6422202396127972,
+      0.6422202396128966,
+      0.7615356702509644,
+      0.7615356702509644,
+      0.7615356702529539,
+      0.7615356702539771,
+      0.7615356702580129,
+      0.7615356702590077,
+      0.7618831861939839,
+      0.7618831861949786,
+      0.7618831861969966,
+      0.7618831861980198,
+      0.761883186203022,
+      0.7618831862040452,
+      0.7824013338399709,
+      0.7824013338399709,
+      0.7824013338399709,
+      0.7824013338399709,
+      0.7824013338399993,
+      0.7824013338399993,
+      0.7824013338399993,
+      0.7824013338399993,
+      0.7824013338400277,
+      0.7824013338400277,
+      0.7824013338400277,
+      0.7824013338400277,
+      0.7987933520293993,
+      0.7987933520293993,
+      0.7987933520293993,
+      0.7987933520294987,
+      0.7987933520294987,
+      0.7987933520294987,
+      0.798793352030799,
+      0.7987933520308985,
+      0.7987933520308985,
+      0.7987933520308985,
+      0.7987933520308985,
+      0.7987933520308985,
+      0.8026666931400741,
+      0.8026666931400843,
+      0.8032664137395598,
+      0.8032664137395729
+    ],
+    "area_superficial_arbol_nota": "Cadena devuelta por el árbol de Mechanical. Repite la magnitud del volumen en metros cúbicos: 0,005347 m³ aparece como 5,347 [m m]. El área medida es area_superficial_mm2."
+  },
+  "caja_envolvente": {
+    "zmax_mm": 80.5591461724272,
+    "tree_length_x": "0.56690000534057616 [m]",
+    "tree_length_y": "0.27 [m]",
+    "tree_length_z": "0.080559143066406255 [m]",
+    "xmin_mm": -611.418878305483,
+    "unit": "mm",
+    "length_z_mm": 80.5591461724272,
+    "diagonal_mm": 633.0603336428765,
+    "zmin_mm": -5.32907051820075e-15,
+    "length_y_mm": 270.0,
+    "ymax_mm": 145.0,
+    "length_x_mm": 566.8999999999996,
+    "xmax_mm": -44.5188783054833,
+    "ymin_mm": -125.0,
+    "diagonal_mm_origen": "Calculada como la raíz de la suma de cuadrados de length_x_mm, length_y_mm y length_z_mm. Mechanical no devolvió una diagonal."
+  },
+  "explicacion_fallo_superficial_anterior": {
+    "resumen": "Con AllTriAllTet (PatchConforming), orden cuadrático y las opciones globales por defecto (UseAdaptiveSizing = True, CaptureCurvature = False, DefeatureTolerance = 0 [m]), la repetición de esta sesión a 14 mm dejó 21550 kTri6, cero tetraedros, ObjectState = NotSolved y tres errores de Mechanical: Surface meshing was successful, but tetrahedron meshing failed; Patch-conforming tetrahedron mesh failed possibly because of bad boundary mesh; The current meshing options and settings cannot generate a mesh. La repetición a 10 mm, tras limpiar mensajes, dejó 20791 kTri6 y 87 kBeam4, cero tetraedros y NotSolved. El cuerpo tiene 35 aristas medidas por debajo de 0,5 mm: 7 de unos 0,000104 mm, 24 de unos 0,037 mm y 4 de unos 0,320 mm. Mechanical no dijo que esas aristas fueran la causa. Dijo que el mallado superficial había tenido éxito y que el llenado tetraédrico falló por una mala malla de contorno. El recuento histórico de 26124 triángulos a 10 mm no es una lectura de esta sesión.",
+    "que_cambio_para_obtener_tetraedros": "En las mallas con tetraedros se puso UseAdaptiveSizing = False, CaptureCurvature = True, AutomaticMeshBasedDefeaturing = 1, DefeatureTolerance = 0,5 mm y un MinimumSize explícito (2,0 mm en las mallas de 14 mm y de 10 mm; 1,2 mm y CurvatureNormalAngle = 12° en la tercera). Esas tres mallas quedaron en ObjectState = Solved, solo kTet10 y sin mensajes. No hay una lectura de que el defeature suprimiera las 35 aristas.",
+    "reproducciones_fallo_por_defecto_leidas": {
+      "ensayo_inicial_14mm_sin_defeature": {
+        "time_s": 5.3692169189453125,
+        "meshdata_elements": 21550,
+        "tree_nodes": 42914,
+        "types": {
+          "kTri6": 21550
+        },
+        "tree_elements": 21550,
+        "mesh_object_state": "NotSolved",
+        "messages": [
+          {
+            "summary": "",
+            "severity": "Error",
+            "display_string": "Surface meshing was successful, but tetrahedron meshing failed.",
+            "string_id": "None",
+            "source": "<Ansys.ACT.Automation.Mechanical.Body object at 0x000000000000002B [Ansys.ACT.Automation.Mechanical.Body]>"
+          },
+          {
+            "summary": "",
+            "severity": "Error",
+            "display_string": "Patch-conforming tetrahedron mesh failed possibly because of bad boundary mesh.",
+            "string_id": "None",
+            "source": "<Ansys.ACT.Automation.Mechanical.Body object at 0x000000000000002B [Ansys.ACT.Automation.Mechanical.Body]>"
+          },
+          {
+            "summary": "",
+            "severity": "Error",
+            "display_string": "The current meshing options and settings cannot generate a mesh.",
+            "string_id": "None",
+            "source": "<Ansys.ACT.Automation.Mechanical.MeshControls.Mesh object at 0x000000000000002C [Ansys.ACT.Automation.Mechanical.MeshControls.Mesh]>"
+          }
+        ],
+        "meshdata_nodes": 42914
+      },
+      "ensayos_tras_clear_14mm_y_10mm_sin_defeature": [
+        {
+          "tri3": 0,
+          "tet4": 0,
+          "shell_elements": 0,
+          "tri6": 0,
+          "tree_elements": 13504,
+          "corner_nodes": 6615,
+          "mesh_object_state": "NotSolved",
+          "messages": [
+            {
+              "severity": "Error",
+              "display_string": "One or more entities failed to mesh. The mesh of the bodies containing these entities may not be up-to-date.  However, meshing might be successful on the other entities.",
+              "string_id": "None",
+              "source": "<Ansys.ACT.Automation.Mechanical.Body object at 0x000000000000002B [Ansys.ACT.Automation.Mechanical.Body]>"
+            },
+            {
+              "severity": "Error",
+              "display_string": "One or more surfaces cannot be meshed with acceptable quality. Try using a different element size or virtual topology.",
+              "string_id": "None",
+              "source": "<Ansys.ACT.Automation.Mechanical.Body object at 0x000000000000002B [Ansys.ACT.Automation.Mechanical.Body]>"
+            },
+            {
+              "severity": "Error",
+              "display_string": "The current meshing options and settings cannot generate a mesh.",
+              "string_id": "None",
+              "source": "<Ansys.ACT.Automation.Mechanical.MeshControls.Mesh object at 0x000000000000002C [Ansys.ACT.Automation.Mechanical.MeshControls.Mesh]>"
+            }
+          ],
+          "meshdata_elements": 13504,
+          "minimum_size": "0 [m]",
+          "requested_size_mm": 14.0,
+          "use_adaptive_sizing": true,
+          "tet10": 0,
+          "method": "AllTriAllTet (PatchConforming)",
+          "tree_nodes": 26875,
+          "defeature_tolerance": "0 [m]",
+          "stations": null,
+          "mid_nodes": 20063,
+          "element_order": "Quadratic",
+          "time_s": 2.889862060546875,
+          "capture_curvature": false,
+          "meshdata_types": {
+            "kTri6": 13307,
+            "kBeam4": 197
+          },
+          "quality_metrics": {
+            "element_quality": {
+              "std_dev": "0.10145897943362198",
+              "min": "0.63355055839284535",
+              "max": "1",
+              "average": "0.87426392756990845"
+            },
+            "skewness": {
+              "std_dev": "0",
+              "min": "0",
+              "max": "0",
+              "average": "0"
+            },
+            "aspect_ratio": {
+              "std_dev": "0",
+              "min": "0",
+              "max": "0",
+              "average": "0"
+            },
+            "jacobian_ratio": {
+              "std_dev": "0",
+              "min": "0",
+              "max": "0",
+              "average": "0"
+            }
+          },
+          "solid_elements": 0,
+          "meshdata_nodes": 26875,
+          "tri6_nota": "La propiedad tri6 devolvió 0. El recuento leído en MeshData está en meshdata_types."
+        },
+        {
+          "tri3": 0,
+          "tet4": 0,
+          "shell_elements": 0,
+          "tri6": 0,
+          "tree_elements": 20878,
+          "corner_nodes": 10301,
+          "mesh_object_state": "NotSolved",
+          "messages": [
+            {
+              "severity": "Warning",
+              "display_string": "One or more surfaces or surface boundaries might not be oriented correctly.",
+              "string_id": "None",
+              "source": "<Ansys.ACT.Automation.Mechanical.Body object at 0x000000000000002B [Ansys.ACT.Automation.Mechanical.Body]>"
+            },
+            {
+              "severity": "Error",
+              "display_string": "One or more entities failed to mesh. The mesh of the bodies containing these entities may not be up-to-date.  However, meshing might be successful on the other entities.",
+              "string_id": "None",
+              "source": "<Ansys.ACT.Automation.Mechanical.Body object at 0x000000000000002B [Ansys.ACT.Automation.Mechanical.Body]>"
+            },
+            {
+              "severity": "Error",
+              "display_string": "One or more surfaces cannot be meshed with acceptable quality. Try using a different element size or virtual topology.",
+              "string_id": "None",
+              "source": "<Ansys.ACT.Automation.Mechanical.Body object at 0x000000000000002B [Ansys.ACT.Automation.Mechanical.Body]>"
+            },
+            {
+              "severity": "Error",
+              "display_string": "The current meshing options and settings cannot generate a mesh.",
+              "string_id": "None",
+              "source": "<Ansys.ACT.Automation.Mechanical.MeshControls.Mesh object at 0x000000000000002C [Ansys.ACT.Automation.Mechanical.MeshControls.Mesh]>"
+            }
+          ],
+          "meshdata_elements": 20878,
+          "minimum_size": "0 [m]",
+          "requested_size_mm": 10.0,
+          "use_adaptive_sizing": true,
+          "tet10": 0,
+          "method": "AllTriAllTet (PatchConforming)",
+          "tree_nodes": 41621,
+          "defeature_tolerance": "0 [m]",
+          "stations": null,
+          "mid_nodes": 31233,
+          "element_order": "Quadratic",
+          "time_s": 3.0077362060546875,
+          "capture_curvature": false,
+          "meshdata_types": {
+            "kTri6": 20791,
+            "kBeam4": 87
+          },
+          "quality_metrics": {
+            "element_quality": {
+              "std_dev": "0.078012242228534076",
+              "min": "0.67357218459998758",
+              "max": "1",
+              "average": "0.85766238921925275"
+            },
+            "skewness": {
+              "std_dev": "0",
+              "min": "0",
+              "max": "0",
+              "average": "0"
+            },
+            "aspect_ratio": {
+              "std_dev": "0",
+              "min": "0",
+              "max": "0",
+              "average": "0"
+            },
+            "jacobian_ratio": {
+              "std_dev": "0",
+              "min": "0",
+              "max": "0",
+              "average": "0"
+            }
+          },
+          "solid_elements": 0,
+          "meshdata_nodes": 41621,
+          "tri6_nota": "La propiedad tri6 devolvió 0. El recuento leído en MeshData está en meshdata_types."
+        }
+      ],
+      "ensayo_defeature_excesivo_1_2mm": {
+        "tet10_prop": 0,
+        "meshdata_elements": 18490,
+        "mesh_object_state": "NotSolved",
+        "tet4_prop": 0,
+        "meshdata_nodes": 36790,
+        "time_s": 7.6423187255859375,
+        "types": {
+          "kTri6": 18427,
+          "kBeam4": 63
+        },
+        "messages": [
+          {
+            "severity": "Error",
+            "display_string": "Fallback meshing with adaptive sizing failed on some bodies. To view these bodies, right-click and Show Problematic Geometry."
+          },
+          {
+            "severity": "Error",
+            "display_string": "One or more entities failed to mesh. The mesh of the bodies containing these entities may not be up-to-date.  However, meshing might be successful on the other entities."
+          },
+          {
+            "severity": "Error",
+            "display_string": "One or more surfaces cannot be meshed with acceptable quality. Try using a different element size or virtual topology."
+          },
+          {
+            "severity": "Warning",
+            "display_string": "One or more surfaces or surface boundaries might not be oriented correctly."
+          },
+          {
+            "severity": "Warning",
+            "display_string": "The specified defeaturing tolerance was found to be larger than a specified size.  The elements on one or more edges may be defeatured out."
+          },
+          {
+            "severity": "Error",
+            "display_string": "The current meshing options and settings cannot generate a mesh."
+          }
+        ],
+        "name": "TrialB_PatchConforming_Curvature_Min3mm_Def1.2mm_14mm",
+        "tree_elements": 18490,
+        "solid_elements_prop": 0,
+        "tree_nodes": 36790,
+        "tri6_prop": 0
+      }
+    }
+  },
+  "mallas": [
+    {
+      "id": "malla_4_10mm_min1_2mm_curv12deg_check_errors_warnings",
+      "descripcion": "Malla volumétrica fina con preferencia Mechanical, Check Mesh Quality en Yes, Errors and Warnings (CheckMeshQuality = 1, propiedad interna UseCustomQualityLimit) y Error Limits por defecto en Aggressive Mechanical (ShapeChecking = 1); tamaño global 10 mm, mínimo 1.2 mm, ángulo de curvatura 12°, defeature 0.5 mm, UseAdaptiveSizing = False, CaptureCurvature = True",
+      "tamano_pedido_mm": 10.0,
+      "tamano_minimo_mm": 1.2,
+      "angulo_normal_curvatura_deg": 12.0,
+      "defeature_tolerance_mm": 0.5,
+      "use_adaptive_sizing": false,
+      "capture_curvature": true,
+      "metodo": "AllTriAllTet (PatchConforming)",
+      "orden_elemento": "Quadratic",
+      "physics_preference": "Mechanical",
+      "check_mesh_quality": {
+        "caption_ui": "Check Mesh Quality",
+        "propiedad_api": "CheckMeshQuality",
+        "propiedad_interna": "UseCustomQualityLimit",
+        "valor_por_defecto_entero": 2,
+        "valor_por_defecto_texto": "Yes, Errors",
+        "valor_configurado_entero": 1,
+        "valor_configurado_texto": "Yes, Errors and Warnings"
+      },
+      "error_limits": {
+        "caption_ui": "Error Limits",
+        "propiedad_api": "ShapeChecking",
+        "propiedad_interna": "ShapeChecking",
+        "valor_por_defecto_entero": 1,
+        "valor_por_defecto_texto": "Aggressive Mechanical",
+        "se_dejo_por_defecto": true
+      },
+      "target_quality_propiedad": {
+        "propiedad_api": "TargetQuality",
+        "valor_por_defecto_numerico": 0.0,
+        "valor_por_defecto_texto": "Default (0,1)"
+      },
+      "estado_malla": "NotSolved",
+      "estado_cuerpo": "FullyDefined",
+      "estado_malla_nota": "Lo leído es ObjectState = NotSolved, el cuerpo en FullyDefined y un Warning: algunos elementos no alcanzan las métricas objetivo. El archivo no atribuye el estado a ese aviso.",
+      "num_tetraedros_tet10": 1253529,
+      "num_tetraedros_tet4": 0,
+      "num_triangulos_tri6": 0,
+      "num_triangulos_tri3": 0,
+      "num_elementos_solidos": 1253529,
+      "num_elementos_lamina": 0,
+      "num_elementos_totales": 1253529,
+      "num_nodos_totales": 1914096,
+      "num_nodos_esquina": 270672,
+      "num_nodos_intermedios": 1643424,
+      "tipos_meshdata_global": {
+        "kTet10": 1253529
+      },
+      "metricas_calidad": {
+        "element_quality": {
+          "std_dev": "0.12279684520586982",
+          "min": "0.074431531745090984",
+          "max": "0.99995586762699329",
+          "average": "0.7476470142641074"
+        },
+        "skewness": {
+          "std_dev": "0.17865169692782179",
+          "min": "9.2948124450487057E-06",
+          "max": "0.99961646984845587",
+          "average": "0.35745924956808167"
+        },
+        "aspect_ratio": {
+          "std_dev": "0.63196351385633864",
+          "min": "1.1584",
+          "max": "37.982",
+          "average": "2.1203740798976338"
+        },
+        "jacobian_ratio": {
+          "variante_por_defecto_enum": "JacobianRatio (Jacobian Ratio (MAPDL))",
+          "std_dev": "0.19208940866934998",
+          "min": "1",
+          "max": "39.96",
+          "average": "1.0407586232947137",
+          "variantes_leidas": {
+            "MAPDL_JacobianRatio": {
+              "caption": "Jacobian Ratio (MAPDL)",
+              "std_dev": "0.19208940866934998",
+              "min": "1",
+              "enum": "JacobianRatio",
+              "max": "39.96",
+              "average": "1.0407586232947137"
+            },
+            "GaussPoints_JacobianRatioGaussPoints": {
+              "caption": "Jacobian Ratio (Gauss Points)",
+              "std_dev": "0.033548831736109494",
+              "min": "0.31848",
+              "enum": "JacobianRatioGaussPoints",
+              "max": "1",
+              "average": "0.98561433244065388"
+            },
+            "CornerNodes_JacobianRatioCornerNodes": {
+              "caption": "Jacobian Ratio (Corner Nodes)",
+              "std_dev": "0.069791408789994028",
+              "min": "0.025025",
+              "enum": "JacobianRatioCornerNodes",
+              "max": "1",
+              "average": "0.969221620441171"
+            }
+          }
+        }
+      },
+      "recuentos_umbrales_calidad_volumen": {
+        "metodo_recuento": "Leídos directamente en la sesión de Mechanical tras ComputeMeshQualityMetrics() mediante GetVolumeMeshQualityWarningCountFailed y GetVolumeMeshQualityCountFailed sobre MeshMetricType.ElementQuality y MeshMetricType.Skewness.",
+        "element_quality_menor_0_05": {
+          "limite_aviso_worksheet": "0.05",
+          "num_elementos_menor_0_05": 0,
+          "porcentaje_elementos_menor_0_05": 0.0,
+          "limite_error_worksheet": "0.0005",
+          "num_elementos_menor_5e_4": 0,
+          "peor_valor_leido": "0.074431531745090984",
+          "warning_count_failed": 0,
+          "count_failed": 0
+        },
+        "skewness_mayor_igual_0_9": {
+          "limite_aviso_worksheet": "0.9",
+          "warning_count_failed": 759,
+          "warning_percentage_failed": 0.0605490578997,
+          "limite_error_worksheet": "0.999",
+          "count_failed": 5,
+          "percentage_failed": 0.000398873899208,
+          "nota": "GetVolumeMeshQualityWarningLimit devolvió 0.9 y GetVolumeMeshQualityErrorLimit devolvió 0.999. GetActiveVolumeMeshQuality es False. WarningCountFailed es 759 y CountFailed es 5. Esos recuentos son los de la hoja, no una comparación escrita elemento a elemento."
+        },
+        "worksheet_volumen_completo": {
+          "WarpingAngle": {
+            "GetVolumeMeshQualityName": "Max Warping Angle",
+            "GetVolumeMeshQualityPercentageFailed": "0.0",
+            "GetVolumeMeshQualityWarningPercentageFailed": "0.0",
+            "GetVolumeMeshQualityErrorLimitIsDefault": "True",
+            "index": 9,
+            "GetVolumeMeshQualityErrorLimit": "30 [deg]",
+            "GetVolumeMeshQualityWarningLimit": "20 [deg]",
+            "GetVolumeMeshQualityAverageMetricValue": "0 [deg]",
+            "GetVolumeMeshQualityCountFailed": "0",
+            "GetVolumeMeshQualityWarningCountFailed": "0",
+            "GetVolumeMeshQualityWarningLimitIsDefault": "True",
+            "GetVolumeMeshQualityWorstMetricValue": "0 [deg]",
+            "metric_enum": "WarpingAngle",
+            "GetActiveVolumeMeshQuality": "False"
+          },
+          "JacobianRatioCornerNodes": {
+            "GetVolumeMeshQualityName": "Min Jacobian Ratio (Corner Nodes)",
+            "GetVolumeMeshQualityPercentageFailed": "0.0",
+            "GetVolumeMeshQualityWarningPercentageFailed": "0.00183481993636",
+            "GetVolumeMeshQualityErrorLimitIsDefault": "True",
+            "index": 2,
+            "GetVolumeMeshQualityErrorLimit": "0.025",
+            "GetVolumeMeshQualityWarningLimit": "0.05",
+            "GetVolumeMeshQualityAverageMetricValue": "0.96922162044117111",
+            "GetVolumeMeshQualityCountFailed": "0",
+            "GetVolumeMeshQualityWarningCountFailed": "23",
+            "GetVolumeMeshQualityWarningLimitIsDefault": "True",
+            "GetVolumeMeshQualityWorstMetricValue": "0.025025",
+            "metric_enum": "JacobianRatioCornerNodes",
+            "GetActiveVolumeMeshQuality": "False"
+          },
+          "MaxEdgeLength": {
+            "GetVolumeMeshQualityName": "Max Element Edge Length",
+            "GetVolumeMeshQualityPercentageFailed": "99.9954528375",
+            "GetVolumeMeshQualityWarningPercentageFailed": "0.00454716245097",
+            "GetVolumeMeshQualityErrorLimitIsDefault": "True",
+            "index": 4,
+            "GetVolumeMeshQualityErrorLimit": "0.633060338030064 [m]",
+            "GetVolumeMeshQualityWarningLimit": "0.316530169015032 [m]",
+            "GetVolumeMeshQualityAverageMetricValue": "0.0030719315505977124 [m]",
+            "GetVolumeMeshQualityCountFailed": "1253472",
+            "GetVolumeMeshQualityWarningCountFailed": "57",
+            "GetVolumeMeshQualityWarningLimitIsDefault": "True",
+            "GetVolumeMeshQualityWorstMetricValue": "0.023551132670974476 [m]",
+            "metric_enum": "MaxEdgeLength",
+            "GetActiveVolumeMeshQuality": "False"
+          },
+          "MaximumCornerAngle": {
+            "GetVolumeMeshQualityName": "Max Corner Angle",
+            "GetVolumeMeshQualityPercentageFailed": "0.000239324339525",
+            "GetVolumeMeshQualityWarningPercentageFailed": "0.029197569422",
+            "GetVolumeMeshQualityErrorLimitIsDefault": "True",
+            "index": 5,
+            "GetVolumeMeshQualityErrorLimit": "170 [deg]",
+            "GetVolumeMeshQualityWarningLimit": "150 [deg]",
+            "GetVolumeMeshQualityAverageMetricValue": "100.96693579326856 [deg]",
+            "GetVolumeMeshQualityCountFailed": "3",
+            "GetVolumeMeshQualityWarningCountFailed": "366",
+            "GetVolumeMeshQualityWarningLimitIsDefault": "True",
+            "GetVolumeMeshQualityWorstMetricValue": "171.39000000000001 [deg]",
+            "metric_enum": "MaximumCornerAngle",
+            "GetActiveVolumeMeshQuality": "False"
+          },
+          "MinEdgeLength": {
+            "GetVolumeMeshQualityName": "Min Element Edge Length",
+            "GetVolumeMeshQualityPercentageFailed": "0.0",
+            "GetVolumeMeshQualityWarningPercentageFailed": "0.0",
+            "GetVolumeMeshQualityErrorLimitIsDefault": "True",
+            "index": 6,
+            "GetVolumeMeshQualityErrorLimit": "0.00031653016901503204 [m]",
+            "GetVolumeMeshQualityWarningLimit": "0.0031653016901503203 [m]",
+            "GetVolumeMeshQualityAverageMetricValue": "0.0018368430468933515 [m]",
+            "GetVolumeMeshQualityCountFailed": "0",
+            "GetVolumeMeshQualityWarningCountFailed": "0",
+            "GetVolumeMeshQualityWarningLimitIsDefault": "True",
+            "GetVolumeMeshQualityWorstMetricValue": "0.00022765065720803539 [m]",
+            "metric_enum": "MinEdgeLength",
+            "GetActiveVolumeMeshQuality": "False"
+          },
+          "TetCollapse": {
+            "GetVolumeMeshQualityName": "Min Tet Collapse",
+            "GetVolumeMeshQualityPercentageFailed": "0.0",
+            "GetVolumeMeshQualityWarningPercentageFailed": "0.00311121641382",
+            "GetVolumeMeshQualityErrorLimitIsDefault": "True",
+            "index": 8,
+            "GetVolumeMeshQualityErrorLimit": "0.001",
+            "GetVolumeMeshQualityWarningLimit": "0.1",
+            "GetVolumeMeshQualityAverageMetricValue": "0.65867924028233138",
+            "GetVolumeMeshQualityCountFailed": "0",
+            "GetVolumeMeshQualityWarningCountFailed": "39",
+            "GetVolumeMeshQualityWarningLimitIsDefault": "True",
+            "GetVolumeMeshQualityWorstMetricValue": "0.06997153720668102",
+            "metric_enum": "TetCollapse",
+            "GetActiveVolumeMeshQuality": "False"
+          },
+          "ElementQuality": {
+            "GetVolumeMeshQualityName": "Min Element Quality",
+            "GetVolumeMeshQualityPercentageFailed": "0.0",
+            "GetVolumeMeshQualityWarningPercentageFailed": "0.0",
+            "GetVolumeMeshQualityErrorLimitIsDefault": "True",
+            "index": 1,
+            "GetVolumeMeshQualityErrorLimit": "0.0005",
+            "GetVolumeMeshQualityWarningLimit": "0.05",
+            "GetVolumeMeshQualityAverageMetricValue": "0.7476470142641084",
+            "GetVolumeMeshQualityCountFailed": "0",
+            "GetVolumeMeshQualityWarningCountFailed": "0",
+            "GetVolumeMeshQualityWarningLimitIsDefault": "True",
+            "GetVolumeMeshQualityWorstMetricValue": "0.074431531745090984",
+            "metric_enum": "ElementQuality",
+            "GetActiveVolumeMeshQuality": "False"
+          },
+          "JacobianRatioGaussPoints": {
+            "GetVolumeMeshQualityName": "Min Jacobian Ratio (Gauss Points)",
+            "GetVolumeMeshQualityPercentageFailed": "0.0",
+            "GetVolumeMeshQualityWarningPercentageFailed": "0.0",
+            "GetVolumeMeshQualityErrorLimitIsDefault": "True",
+            "index": 3,
+            "GetVolumeMeshQualityErrorLimit": "0.025",
+            "GetVolumeMeshQualityWarningLimit": "0.05",
+            "GetVolumeMeshQualityAverageMetricValue": "0.98561433244065444",
+            "GetVolumeMeshQualityCountFailed": "0",
+            "GetVolumeMeshQualityWarningCountFailed": "0",
+            "GetVolumeMeshQualityWarningLimitIsDefault": "True",
+            "GetVolumeMeshQualityWorstMetricValue": "0.31848",
+            "metric_enum": "JacobianRatioGaussPoints",
+            "GetActiveVolumeMeshQuality": "False"
+          },
+          "Skewness": {
+            "GetVolumeMeshQualityName": "Max Skewness",
+            "GetVolumeMeshQualityPercentageFailed": "0.000398873899208",
+            "GetVolumeMeshQualityWarningPercentageFailed": "0.0605490578997",
+            "GetVolumeMeshQualityErrorLimitIsDefault": "True",
+            "index": 7,
+            "GetVolumeMeshQualityErrorLimit": "0.999",
+            "GetVolumeMeshQualityWarningLimit": "0.9",
+            "GetVolumeMeshQualityAverageMetricValue": "0.35745924956808156",
+            "GetVolumeMeshQualityCountFailed": "5",
+            "GetVolumeMeshQualityWarningCountFailed": "759",
+            "GetVolumeMeshQualityWarningLimitIsDefault": "True",
+            "GetVolumeMeshQualityWorstMetricValue": "0.99961646984845587",
+            "metric_enum": "Skewness",
+            "GetActiveVolumeMeshQuality": "False"
+          },
+          "AspectRatio": {
+            "GetVolumeMeshQualityName": "Max Aspect Ratio",
+            "GetVolumeMeshQualityPercentageFailed": "0.0",
+            "GetVolumeMeshQualityWarningPercentageFailed": "0.284237540575",
+            "GetVolumeMeshQualityErrorLimitIsDefault": "True",
+            "index": 0,
+            "GetVolumeMeshQualityErrorLimit": "1000",
+            "GetVolumeMeshQualityWarningLimit": "5",
+            "GetVolumeMeshQualityAverageMetricValue": "2.1203740798976334",
+            "GetVolumeMeshQualityCountFailed": "0",
+            "GetVolumeMeshQualityWarningCountFailed": "3563",
+            "GetVolumeMeshQualityWarningLimitIsDefault": "True",
+            "GetVolumeMeshQualityWorstMetricValue": "37.982",
+            "metric_enum": "AspectRatio",
+            "GetActiveVolumeMeshQuality": "False"
+          }
+        }
+      },
+      "segundo_intento_curvatura_8deg": {
+        "ejecutado": false,
+        "motivo": "El mínimo de Element Quality en el primer intento (12°) fue 0.074431531745090984, ya por encima de 0.05 (0 elementos con calidad < 0.05)."
+      },
+      "tiempo_s": 79.3599853515625,
+      "mensajes_mechanical": [
+        {
+          "summary": "",
+          "severity": "Warning",
+          "display_string": "Some of the elements on the problematic bodies can't meet the specified target metrics. Please check the elements and try changing the mesh size settings to achieve the needed mesh quality.",
+          "string_id": "None",
+          "source": "<Ansys.ACT.Automation.Mechanical.MeshControls.Mesh object at 0x000000000000002B [Ansys.ACT.Automation.Mechanical.MeshControls.Mesh]>"
+        }
+      ],
+      "estaciones": {
+        "totales_estaciones": {
+          "guias_valvula_d6_nodos_suma_caras": 4964,
+          "cajas_admision_d35_element_count": 422,
+          "cajas_escape_d31_element_count": 605,
+          "guias_valvula_d6_element_count": 2346,
+          "tipos_por_cara": "No leídos. Los tres recuentos son ElementCount de la región, no un tipo kTet10 por cara.",
+          "cajas_admision_d35_nodos_suma_caras": 1269,
+          "cajas_escape_d31_nodos_suma_caras": 1513
+        }
+      }
+    },
+    {
+      "id": "malla_5_10mm_min1_2mm_curv12deg_target_skewness_0_8",
+      "resultado_frente_a_malla_4": "El sesgo máximo 0.99961646984845587, el mínimo de calidad de elemento 0.074431531745090984, los 1253529 kTet10 y los 1914096 nodos coinciden con la malla 4. TargetSkewness quedó en InternalValue 0.8 y Visible False. La unidad leída de la cantidad fue el metro.",
+      "descripcion": "Malla volumétrica con los controles de partida de la malla 4 (AllTriAllTet / PatchConforming, orden cuadrático, preferencia Mechanical, CheckMeshQuality = 1 Yes, Errors and Warnings, ShapeChecking = 1 Aggressive Mechanical por defecto, tamaño 10 mm, mínimo 1,2 mm, curvatura 12°, DefeatureTolerance 0,5 mm, UseAdaptiveSizing = False, CaptureCurvature = True) y TargetSkewness fijado en 0,8.",
+      "tamano_pedido_mm": 10.0,
+      "tamano_minimo_mm": 1.2,
+      "angulo_normal_curvatura_deg": 12.0,
+      "defeature_tolerance_mm": 0.5,
+      "use_adaptive_sizing": false,
+      "capture_curvature": true,
+      "metodo": "AllTriAllTet (PatchConforming)",
+      "orden_elemento": "Quadratic",
+      "physics_preference": "Mechanical",
+      "check_mesh_quality": {
+        "caption_ui": "Check Mesh Quality",
+        "propiedad_api": "CheckMeshQuality",
+        "propiedad_interna": "UseCustomQualityLimit",
+        "valor_por_defecto_entero": 2,
+        "valor_por_defecto_texto": "Yes, Errors",
+        "valor_configurado_entero": 1,
+        "valor_configurado_texto": "Yes, Errors and Warnings"
+      },
+      "error_limits": {
+        "caption_ui": "Error Limits",
+        "propiedad_api": "ShapeChecking",
+        "propiedad_interna": "ShapeChecking",
+        "valor_por_defecto_entero": 1,
+        "valor_por_defecto_texto": "Aggressive Mechanical",
+        "se_dejo_por_defecto": true
+      },
+      "target_quality_propiedad": {
+        "propiedad_api": "TargetQuality",
+        "valor_por_defecto_numerico": 0.0,
+        "valor_por_defecto_texto": "Default (0,1)"
+      },
+      "target_skewness_propiedad": {
+        "referencia_ayuda": "https://ansyshelp.ansys.com/public/Views/Secured/corp/v261/en/wb_msh/wb_msh_def_target_skew.html",
+        "antes_de_configurar": {
+          "attr_unit": "m",
+          "attr_value": 0.0,
+          "attr_type": "<type 'Quantity'>",
+          "Name": "TargetSkewness",
+          "InternalValue": "0.0",
+          "StringValue": "Default (0,9)",
+          "Visible": "False",
+          "Caption": "Target Skewness",
+          "APIName": "TargetSkewness",
+          "attr_str": "0 [m]",
+          "ReadOnly": "False"
+        },
+        "asignacion": [
+          {
+            "InternalValue": "0.8",
+            "StringValue": "0,8",
+            "way": "Quantity(0.8, mesh.TargetSkewness.Unit)",
+            "ok": true,
+            "attr_str": "0.8 [m]"
+          }
+        ],
+        "despues_de_configurar": {
+          "attr_value": 0.8,
+          "Name": "TargetSkewness",
+          "InternalValue": "0.8",
+          "StringValue": "0,8",
+          "Visible": "False",
+          "Caption": "Target Skewness",
+          "APIName": "TargetSkewness",
+          "attr_str": "0.8 [m]",
+          "ReadOnly": "False"
+        }
+      },
+      "estado_malla": "Solved",
+      "estado_cuerpo": "Meshed",
+      "num_tetraedros_tet10": 1253529,
+      "num_tetraedros_tet4": 0,
+      "num_triangulos_tri6": 0,
+      "num_triangulos_tri3": 0,
+      "num_elementos_solidos": 1253529,
+      "num_elementos_lamina": 0,
+      "num_elementos_totales": 1253529,
+      "num_nodos_totales": 1914096,
+      "num_nodos_esquina": 270672,
+      "num_nodos_intermedios": 1643424,
+      "tipos_meshdata_global": {
+        "kTet10": 1253529
+      },
+      "metricas_calidad": {
+        "element_quality": {
+          "std_dev": "0.1227968452058711",
+          "min": "0.074431531745090984",
+          "max": "0.99995586762699329",
+          "average": "0.74764701426410718"
+        },
+        "skewness": {
+          "std_dev": "0.17865169692782212",
+          "min": "9.2948124450487057E-06",
+          "max": "0.99961646984845587",
+          "average": "0.35745924956808145"
+        },
+        "aspect_ratio": {
+          "std_dev": "0.63196351385633776",
+          "min": "1.1584",
+          "max": "37.982",
+          "average": "2.1203740798976338"
+        },
+        "jacobian_ratio": {
+          "variante_por_defecto_enum": "JacobianRatio (Jacobian Ratio (MAPDL))",
+          "std_dev": "0.19208940866934998",
+          "min": "1",
+          "max": "39.96",
+          "average": "1.0407586232947135",
+          "variantes_leidas": {
+            "MAPDL_JacobianRatio": {
+              "caption": "Jacobian Ratio (MAPDL)",
+              "std_dev": "0.19208940866934998",
+              "min": "1",
+              "enum": "JacobianRatio",
+              "max": "39.96",
+              "average": "1.0407586232947135"
+            },
+            "GaussPoints_JacobianRatioGaussPoints": {
+              "caption": "Jacobian Ratio (Gauss Points)",
+              "std_dev": "0.033548831736090967",
+              "min": "0.31848",
+              "enum": "JacobianRatioGaussPoints",
+              "max": "1",
+              "average": "0.98561433244065444"
+            },
+            "CornerNodes_JacobianRatioCornerNodes": {
+              "caption": "Jacobian Ratio (Corner Nodes)",
+              "std_dev": "0.069791408789994028",
+              "min": "0.025025",
+              "enum": "JacobianRatioCornerNodes",
+              "max": "1",
+              "average": "0.96922162044117111"
+            }
+          }
+        }
+      },
+      "recuentos_umbrales_calidad_volumen": {
+        "metodo_recuento": "Leídos en la sesión de Mechanical tras ComputeMeshQualityMetrics() mediante los métodos de la hoja de calidad del volumen (GetVolumeMeshQualityWarningLimit, GetVolumeMeshQualityErrorLimit, GetVolumeMeshQualityWarningCountFailed, GetVolumeMeshQualityCountFailed, GetVolumeMeshQualityWorstMetricValue).",
+        "element_quality_hoja": {
+          "limite_aviso_worksheet": "0.05",
+          "warning_count_failed": 0,
+          "warning_percentage_failed": 0.0,
+          "limite_error_worksheet": "0.0005",
+          "count_failed": 0,
+          "percentage_failed": 0.0,
+          "peor_valor_leido": "0.074431531745090984"
+        },
+        "skewness_hoja": {
+          "limite_aviso_worksheet": "0.9",
+          "warning_count_failed": 759,
+          "warning_percentage_failed": 0.0605490578997,
+          "limite_error_worksheet": "0.999",
+          "count_failed": 5,
+          "percentage_failed": 0.000398873899208,
+          "peor_valor_leido": "0.99961646984845587",
+          "active_volume_mesh_quality": "False",
+          "nota": "GetVolumeMeshQualityWarningLimit devolvió 0.9 y GetVolumeMeshQualityErrorLimit devolvió 0.999. WarningCountFailed es 759 y CountFailed es 5. Son los recuentos devueltos por la hoja de calidad, no una comparación elemento a elemento."
+        },
+        "jacobian_ratio_corner_nodes_hoja": {
+          "limite_aviso_worksheet": "0.05",
+          "warning_count_failed": 23,
+          "warning_percentage_failed": 0.00183481993636,
+          "limite_error_worksheet": "0.025",
+          "count_failed": 0,
+          "percentage_failed": 0.0,
+          "peor_valor_leido": "0.025025"
+        },
+        "worksheet_volumen_completo": {
+          "WarpingAngle": {
+            "GetVolumeMeshQualityName": "Max Warping Angle",
+            "GetVolumeMeshQualityPercentageFailed": "0.0",
+            "GetVolumeMeshQualityWarningPercentageFailed": "0.0",
+            "GetVolumeMeshQualityErrorLimitIsDefault": "True",
+            "index": 9,
+            "GetVolumeMeshQualityErrorLimit": "30 [deg]",
+            "GetVolumeMeshQualityWarningLimit": "20 [deg]",
+            "GetVolumeMeshQualityAverageMetricValue": "0 [deg]",
+            "GetVolumeMeshQualityCountFailed": "0",
+            "GetVolumeMeshQualityWarningCountFailed": "0",
+            "GetVolumeMeshQualityWarningLimitIsDefault": "True",
+            "GetVolumeMeshQualityWorstMetricValue": "0 [deg]",
+            "metric_enum": "WarpingAngle",
+            "GetActiveVolumeMeshQuality": "False"
+          },
+          "JacobianRatioCornerNodes": {
+            "GetVolumeMeshQualityName": "Min Jacobian Ratio (Corner Nodes)",
+            "GetVolumeMeshQualityPercentageFailed": "0.0",
+            "GetVolumeMeshQualityWarningPercentageFailed": "0.00183481993636",
+            "GetVolumeMeshQualityErrorLimitIsDefault": "True",
+            "index": 2,
+            "GetVolumeMeshQualityErrorLimit": "0.025",
+            "GetVolumeMeshQualityWarningLimit": "0.05",
+            "GetVolumeMeshQualityAverageMetricValue": "0.969221620441171",
+            "GetVolumeMeshQualityCountFailed": "0",
+            "GetVolumeMeshQualityWarningCountFailed": "23",
+            "GetVolumeMeshQualityWarningLimitIsDefault": "True",
+            "GetVolumeMeshQualityWorstMetricValue": "0.025025",
+            "metric_enum": "JacobianRatioCornerNodes",
+            "GetActiveVolumeMeshQuality": "False"
+          },
+          "MaxEdgeLength": {
+            "GetVolumeMeshQualityName": "Max Element Edge Length",
+            "GetVolumeMeshQualityPercentageFailed": "99.9954528375",
+            "GetVolumeMeshQualityWarningPercentageFailed": "0.00454716245097",
+            "GetVolumeMeshQualityErrorLimitIsDefault": "True",
+            "index": 4,
+            "GetVolumeMeshQualityErrorLimit": "0.633060338030064 [m]",
+            "GetVolumeMeshQualityWarningLimit": "0.316530169015032 [m]",
+            "GetVolumeMeshQualityAverageMetricValue": "0.0030719315505977167 [m]",
+            "GetVolumeMeshQualityCountFailed": "1253472",
+            "GetVolumeMeshQualityWarningCountFailed": "57",
+            "GetVolumeMeshQualityWarningLimitIsDefault": "True",
+            "GetVolumeMeshQualityWorstMetricValue": "0.023551132670974476 [m]",
+            "metric_enum": "MaxEdgeLength",
+            "GetActiveVolumeMeshQuality": "False"
+          },
+          "MaximumCornerAngle": {
+            "GetVolumeMeshQualityName": "Max Corner Angle",
+            "GetVolumeMeshQualityPercentageFailed": "0.000239324339525",
+            "GetVolumeMeshQualityWarningPercentageFailed": "0.029197569422",
+            "GetVolumeMeshQualityErrorLimitIsDefault": "True",
+            "index": 5,
+            "GetVolumeMeshQualityErrorLimit": "170 [deg]",
+            "GetVolumeMeshQualityWarningLimit": "150 [deg]",
+            "GetVolumeMeshQualityAverageMetricValue": "100.96693579326845 [deg]",
+            "GetVolumeMeshQualityCountFailed": "3",
+            "GetVolumeMeshQualityWarningCountFailed": "366",
+            "GetVolumeMeshQualityWarningLimitIsDefault": "True",
+            "GetVolumeMeshQualityWorstMetricValue": "171.39000000000001 [deg]",
+            "metric_enum": "MaximumCornerAngle",
+            "GetActiveVolumeMeshQuality": "False"
+          },
+          "MinEdgeLength": {
+            "GetVolumeMeshQualityName": "Min Element Edge Length",
+            "GetVolumeMeshQualityPercentageFailed": "0.0",
+            "GetVolumeMeshQualityWarningPercentageFailed": "0.0",
+            "GetVolumeMeshQualityErrorLimitIsDefault": "True",
+            "index": 6,
+            "GetVolumeMeshQualityErrorLimit": "0.00031653016901503204 [m]",
+            "GetVolumeMeshQualityWarningLimit": "0.0031653016901503203 [m]",
+            "GetVolumeMeshQualityAverageMetricValue": "0.0018368430468933465 [m]",
+            "GetVolumeMeshQualityCountFailed": "0",
+            "GetVolumeMeshQualityWarningCountFailed": "0",
+            "GetVolumeMeshQualityWarningLimitIsDefault": "True",
+            "GetVolumeMeshQualityWorstMetricValue": "0.00022765065720803539 [m]",
+            "metric_enum": "MinEdgeLength",
+            "GetActiveVolumeMeshQuality": "False"
+          },
+          "TetCollapse": {
+            "GetVolumeMeshQualityName": "Min Tet Collapse",
+            "GetVolumeMeshQualityPercentageFailed": "0.0",
+            "GetVolumeMeshQualityWarningPercentageFailed": "0.00311121641382",
+            "GetVolumeMeshQualityErrorLimitIsDefault": "True",
+            "index": 8,
+            "GetVolumeMeshQualityErrorLimit": "0.001",
+            "GetVolumeMeshQualityWarningLimit": "0.1",
+            "GetVolumeMeshQualityAverageMetricValue": "0.658679240282331",
+            "GetVolumeMeshQualityCountFailed": "0",
+            "GetVolumeMeshQualityWarningCountFailed": "39",
+            "GetVolumeMeshQualityWarningLimitIsDefault": "True",
+            "GetVolumeMeshQualityWorstMetricValue": "0.06997153720668102",
+            "metric_enum": "TetCollapse",
+            "GetActiveVolumeMeshQuality": "False"
+          },
+          "ElementQuality": {
+            "GetVolumeMeshQualityName": "Min Element Quality",
+            "GetVolumeMeshQualityPercentageFailed": "0.0",
+            "GetVolumeMeshQualityWarningPercentageFailed": "0.0",
+            "GetVolumeMeshQualityErrorLimitIsDefault": "True",
+            "index": 1,
+            "GetVolumeMeshQualityErrorLimit": "0.0005",
+            "GetVolumeMeshQualityWarningLimit": "0.05",
+            "GetVolumeMeshQualityAverageMetricValue": "0.74764701426410818",
+            "GetVolumeMeshQualityCountFailed": "0",
+            "GetVolumeMeshQualityWarningCountFailed": "0",
+            "GetVolumeMeshQualityWarningLimitIsDefault": "True",
+            "GetVolumeMeshQualityWorstMetricValue": "0.074431531745090984",
+            "metric_enum": "ElementQuality",
+            "GetActiveVolumeMeshQuality": "False"
+          },
+          "JacobianRatioGaussPoints": {
+            "GetVolumeMeshQualityName": "Min Jacobian Ratio (Gauss Points)",
+            "GetVolumeMeshQualityPercentageFailed": "0.0",
+            "GetVolumeMeshQualityWarningPercentageFailed": "0.0",
+            "GetVolumeMeshQualityErrorLimitIsDefault": "True",
+            "index": 3,
+            "GetVolumeMeshQualityErrorLimit": "0.025",
+            "GetVolumeMeshQualityWarningLimit": "0.05",
+            "GetVolumeMeshQualityAverageMetricValue": "0.98561433244065422",
+            "GetVolumeMeshQualityCountFailed": "0",
+            "GetVolumeMeshQualityWarningCountFailed": "0",
+            "GetVolumeMeshQualityWarningLimitIsDefault": "True",
+            "GetVolumeMeshQualityWorstMetricValue": "0.31848",
+            "metric_enum": "JacobianRatioGaussPoints",
+            "GetActiveVolumeMeshQuality": "False"
+          },
+          "Skewness": {
+            "GetVolumeMeshQualityName": "Max Skewness",
+            "GetVolumeMeshQualityPercentageFailed": "0.000398873899208",
+            "GetVolumeMeshQualityWarningPercentageFailed": "0.0605490578997",
+            "GetVolumeMeshQualityErrorLimitIsDefault": "True",
+            "index": 7,
+            "GetVolumeMeshQualityErrorLimit": "0.999",
+            "GetVolumeMeshQualityWarningLimit": "0.9",
+            "GetVolumeMeshQualityAverageMetricValue": "0.35745924956808212",
+            "GetVolumeMeshQualityCountFailed": "5",
+            "GetVolumeMeshQualityWarningCountFailed": "759",
+            "GetVolumeMeshQualityWarningLimitIsDefault": "True",
+            "GetVolumeMeshQualityWorstMetricValue": "0.99961646984845587",
+            "metric_enum": "Skewness",
+            "GetActiveVolumeMeshQuality": "False"
+          },
+          "AspectRatio": {
+            "GetVolumeMeshQualityName": "Max Aspect Ratio",
+            "GetVolumeMeshQualityPercentageFailed": "0.0",
+            "GetVolumeMeshQualityWarningPercentageFailed": "0.284237540575",
+            "GetVolumeMeshQualityErrorLimitIsDefault": "True",
+            "index": 0,
+            "GetVolumeMeshQualityErrorLimit": "1000",
+            "GetVolumeMeshQualityWarningLimit": "5",
+            "GetVolumeMeshQualityAverageMetricValue": "2.1203740798976334",
+            "GetVolumeMeshQualityCountFailed": "0",
+            "GetVolumeMeshQualityWarningCountFailed": "3563",
+            "GetVolumeMeshQualityWarningLimitIsDefault": "True",
+            "GetVolumeMeshQualityWorstMetricValue": "37.982",
+            "metric_enum": "AspectRatio",
+            "GetActiveVolumeMeshQuality": "False"
+          }
+        }
+      },
+      "tiempo_s": 78.29535675048828,
+      "mensajes_mechanical": [
+        {
+          "summary": "",
+          "severity": "Warning",
+          "display_string": "Some of the elements on the problematic bodies can't meet the specified target metrics. Please check the elements and try changing the mesh size settings to achieve the needed mesh quality.",
+          "string_id": "None",
+          "source": "<Ansys.ACT.Automation.Mechanical.MeshControls.Mesh object at 0x000000000000002B [Ansys.ACT.Automation.Mechanical.MeshControls.Mesh]>"
+        }
+      ],
+      "estaciones": {
+        "totales_estaciones": {
+          "cajas_escape_d31_tipos_leidos": {
+            "kTet10": 605
+          },
+          "cajas_admision_d35_nodos_suma_caras": 1269,
+          "cajas_escape_d31_element_count": 605,
+          "guias_valvula_d6_nodos_suma_caras": 4964,
+          "guias_valvula_d6_element_count": 2346,
+          "cajas_escape_d31_nodos_suma_caras": 1513,
+          "cajas_admision_d35_element_count": 422,
+          "cajas_admision_d35_tipos_leidos": {
+            "kTet10": 422
+          },
+          "guias_valvula_d6_tipos_leidos": {
+            "kTet10": 2346
+          }
+        }
+      }
+    },
+    {
+      "id": "malla_6_4mm_min1_2mm_curv12deg_check_errors_warnings",
+      "descripcion": "Malla volumétrica con AllTriAllTet (PatchConforming), orden cuadrático, preferencia de física Mechanical, Check Mesh Quality en Yes, Errors and Warnings (UseCustomQualityLimit = 1), Error Limits dejado por defecto en Aggressive Mechanical (ShapeChecking = 1), tamaño global 4 mm (dentro del intervalo de 3–6 mm publicado por Giannella, Sepe, Citarella y Armentani en Applied Sciences, 2021, https://www.mdpi.com/2076-3417/11/10/4343), mínimo 1,2 mm, curvatura 12°, DefeatureTolerance 0,5 mm, UseAdaptiveSizing = False, CaptureCurvature = True y sin asignar TargetSkewness.",
+      "referencia_tamano_global": {
+        "autores": "Giannella, Sepe, Citarella y Armentani",
+        "revista": "Applied Sciences",
+        "anio": 2021,
+        "intervalo_publicado_mm": "3-6",
+        "tamano_elegido_mm": 4.0,
+        "url": "https://www.mdpi.com/2076-3417/11/10/4343"
+      },
+      "tamano_pedido_mm": 4.0,
+      "tamano_minimo_mm": 1.2,
+      "angulo_normal_curvatura_deg": 12.0,
+      "defeature_tolerance_mm": 0.5,
+      "automatic_mesh_based_defeaturing": 1,
+      "use_adaptive_sizing": false,
+      "capture_curvature": true,
+      "metodo": "AllTriAllTet (PatchConforming)",
+      "orden_elemento": "Quadratic",
+      "physics_preference": "Mechanical",
+      "check_mesh_quality": {
+        "caption_ui": "Check Mesh Quality",
+        "propiedad_api": "CheckMeshQuality",
+        "propiedad_api_leida": "GlobalUseCustomTargetLimit",
+        "propiedad_interna": "UseCustomQualityLimit",
+        "valor_por_defecto_entero": 2,
+        "valor_por_defecto_texto": "Yes, Errors",
+        "valor_configurado_entero": 1,
+        "valor_configurado_texto": "Yes, Errors and Warnings"
+      },
+      "error_limits": {
+        "caption_ui": "Error Limits",
+        "propiedad_api": "ShapeChecking",
+        "propiedad_interna": "ShapeChecking",
+        "valor_por_defecto_entero": 1,
+        "valor_por_defecto_texto": "Aggressive Mechanical",
+        "se_dejo_por_defecto": true
+      },
+      "target_quality_propiedad": {
+        "propiedad_api": "TargetQuality",
+        "valor_por_defecto_numerico": 0.0,
+        "valor_por_defecto_texto": "Default (0,1)"
+      },
+      "target_skewness_propiedad": {
+        "se_asigno": false,
+        "motivo_no_asignar": "En la malla 5 la propiedad quedó con Visible en falso y unidad en metros, y el sesgo no cambió.",
+        "lectura_por_defecto": {
+          "InternalValue": "0.0",
+          "StringValue": "Default (0,9)",
+          "Visible": "False",
+          "Name": "TargetSkewness",
+          "ReadOnly": "False",
+          "Caption": "Target Skewness",
+          "APIName": "TargetSkewness"
+        }
+      },
+      "estado_malla": "Solved",
+      "estado_cuerpo": "Meshed",
+      "num_tetraedros_tet10": 1506666,
+      "num_tetraedros_tet4": 0,
+      "num_triangulos_tri6": 0,
+      "num_triangulos_tri3": 0,
+      "num_elementos_solidos": 1506666,
+      "num_elementos_lamina": 0,
+      "num_elementos_totales": 1506666,
+      "num_nodos_totales": 2295167,
+      "num_nodos_esquina": 323503,
+      "num_nodos_intermedios": 1971664,
+      "tipos_meshdata_global": {
+        "kTet10": 1506666
+      },
+      "metricas_calidad": {
+        "element_quality": {
+          "std_dev": "0.117643449788",
+          "min": "0.12286464221054105",
+          "min_propiedad_mesh": "0.122864642211",
+          "max": "0.999960095268",
+          "average": "0.76597031620450207"
+        },
+        "skewness": {
+          "std_dev": "0.16795316568",
+          "min": "3.59373785308e-06",
+          "max": "0.9951942347903372",
+          "max_propiedad_mesh": "0.99519423479",
+          "average": "0.33036172300409838"
+        },
+        "aspect_ratio": {
+          "std_dev": "0.584838198365",
+          "min": "1.1582",
+          "max": "13.126",
+          "average": "2.05908008065"
+        },
+        "jacobian_ratio": {
+          "std_dev": "0.173464981501",
+          "variante_por_defecto_enum": "JacobianRatio (Jacobian Ratio (MAPDL))",
+          "min": "1.0",
+          "max": "39.735",
+          "variantes_leidas": {
+            "GaussPoints_JacobianRatioGaussPoints": {
+              "caption": "Jacobian Ratio (Gauss Points)",
+              "std_dev": "0.0308043228123",
+              "min": "0.38138",
+              "enum": "JacobianRatioGaussPoints",
+              "max": "1.0",
+              "average": "0.988110160772"
+            },
+            "MAPDL_JacobianRatio": {
+              "caption": "Jacobian Ratio (MAPDL)",
+              "std_dev": "0.173464981501",
+              "min": "1.0",
+              "enum": "JacobianRatio",
+              "max": "39.735",
+              "average": "1.03356962359"
+            },
+            "CornerNodes_JacobianRatioCornerNodes": {
+              "caption": "Jacobian Ratio (Corner Nodes)",
+              "std_dev": "0.0642072989339",
+              "min": "0.025167",
+              "enum": "JacobianRatioCornerNodes",
+              "max": "1.0",
+              "average": "0.974549391839"
+            }
+          },
+          "average": "1.03356962359"
+        }
+      },
+      "recuentos_umbrales_calidad_volumen": {
+        "metodo_recuento": "Leídos en la sesión de Mechanical tras ComputeMeshQualityMetrics() mediante los métodos de la hoja de calidad del volumen (GetVolumeMeshQualityWarningLimit, GetVolumeMeshQualityErrorLimit, GetVolumeMeshQualityWarningCountFailed, GetVolumeMeshQualityCountFailed, GetVolumeMeshQualityWorstMetricValue). Son los recuentos devueltos por la hoja de calidad, no una comparación elemento a elemento.",
+        "element_quality_hoja": {
+          "limite_aviso_worksheet": "0.05",
+          "warning_count_failed": 0,
+          "warning_percentage_failed": 0.0,
+          "limite_error_worksheet": "0.0005",
+          "count_failed": 0,
+          "percentage_failed": 0.0,
+          "peor_valor_leido": "0.12286464221054105",
+          "active_volume_mesh_quality": "False",
+          "nota": "GetVolumeMeshQualityWarningLimit devolvió 0.05 y GetVolumeMeshQualityErrorLimit devolvió 0.0005. WarningCountFailed es 0 y CountFailed es 0. Son los recuentos devueltos por la hoja de calidad, no una comparación elemento a elemento."
+        },
+        "skewness_hoja": {
+          "limite_aviso_worksheet": "0.9",
+          "warning_count_failed": 602,
+          "warning_percentage_failed": 0.0399557698919,
+          "limite_error_worksheet": "0.999",
+          "count_failed": 0,
+          "percentage_failed": 0.0,
+          "peor_valor_leido": "0.9951942347903372",
+          "active_volume_mesh_quality": "False",
+          "nota": "GetVolumeMeshQualityWarningLimit devolvió 0.9 y GetVolumeMeshQualityErrorLimit devolvió 0.999. WarningCountFailed es 602 y CountFailed es 0. Son los recuentos devueltos por la hoja de calidad, no una comparación elemento a elemento."
+        },
+        "jacobian_ratio_corner_nodes_hoja": {
+          "limite_aviso_worksheet": "0.05",
+          "warning_count_failed": 20,
+          "warning_percentage_failed": 0.00132743421568,
+          "limite_error_worksheet": "0.025",
+          "count_failed": 0,
+          "percentage_failed": 0.0,
+          "peor_valor_leido": "0.025167"
+        },
+        "worksheet_volumen_completo": {
+          "WarpingAngle": {
+            "GetVolumeMeshQualityErrorLimit": "30 [deg]",
+            "GetVolumeMeshQualityWarningCountFailed": "0",
+            "GetVolumeMeshQualityErrorLimitIsDefault": "True",
+            "GetVolumeMeshQualityCountFailed": "0",
+            "GetVolumeMeshQualityPercentageFailed": "0.0",
+            "GetVolumeMeshQualityAverageMetricValue": "0 [deg]",
+            "GetVolumeMeshQualityName": "Max Warping Angle",
+            "GetVolumeMeshQualityWarningLimitIsDefault": "True",
+            "GetVolumeMeshQualityWarningPercentageFailed": "0.0",
+            "index": 9,
+            "GetActiveVolumeMeshQuality": "False",
+            "GetVolumeMeshQualityWorstMetricValue": "0 [deg]",
+            "metric_enum": "WarpingAngle",
+            "GetVolumeMeshQualityWarningLimit": "20 [deg]"
+          },
+          "JacobianRatioCornerNodes": {
+            "GetVolumeMeshQualityErrorLimit": "0.025",
+            "GetVolumeMeshQualityWarningCountFailed": "20",
+            "GetVolumeMeshQualityErrorLimitIsDefault": "True",
+            "GetVolumeMeshQualityCountFailed": "0",
+            "GetVolumeMeshQualityPercentageFailed": "0.0",
+            "GetVolumeMeshQualityAverageMetricValue": "0.97454939183933342",
+            "GetVolumeMeshQualityName": "Min Jacobian Ratio (Corner Nodes)",
+            "GetVolumeMeshQualityWarningLimitIsDefault": "True",
+            "GetVolumeMeshQualityWarningPercentageFailed": "0.00132743421568",
+            "index": 2,
+            "GetActiveVolumeMeshQuality": "False",
+            "GetVolumeMeshQualityWorstMetricValue": "0.025167",
+            "metric_enum": "JacobianRatioCornerNodes",
+            "GetVolumeMeshQualityWarningLimit": "0.05"
+          },
+          "MaxEdgeLength": {
+            "GetVolumeMeshQualityErrorLimit": "0.633060338030064 [m]",
+            "GetVolumeMeshQualityWarningCountFailed": "57",
+            "GetVolumeMeshQualityErrorLimitIsDefault": "True",
+            "GetVolumeMeshQualityCountFailed": "1506609",
+            "GetVolumeMeshQualityPercentageFailed": "99.9962168125",
+            "GetVolumeMeshQualityAverageMetricValue": "0.0032339309584457029 [m]",
+            "GetVolumeMeshQualityName": "Max Element Edge Length",
+            "GetVolumeMeshQualityWarningLimitIsDefault": "True",
+            "GetVolumeMeshQualityWarningPercentageFailed": "0.00378318751468",
+            "index": 4,
+            "GetActiveVolumeMeshQuality": "False",
+            "GetVolumeMeshQualityWorstMetricValue": "0.012686442673983278 [m]",
+            "metric_enum": "MaxEdgeLength",
+            "GetVolumeMeshQualityWarningLimit": "0.316530169015032 [m]"
+          },
+          "MaximumCornerAngle": {
+            "GetVolumeMeshQualityErrorLimit": "170 [deg]",
+            "GetVolumeMeshQualityWarningCountFailed": "315",
+            "GetVolumeMeshQualityErrorLimitIsDefault": "True",
+            "GetVolumeMeshQualityCountFailed": "0",
+            "GetVolumeMeshQualityPercentageFailed": "0.0",
+            "GetVolumeMeshQualityAverageMetricValue": "100.00358682747206 [deg]",
+            "GetVolumeMeshQualityName": "Max Corner Angle",
+            "GetVolumeMeshQualityWarningLimitIsDefault": "True",
+            "GetVolumeMeshQualityWarningPercentageFailed": "0.0209070888969",
+            "index": 5,
+            "GetActiveVolumeMeshQuality": "False",
+            "GetVolumeMeshQualityWorstMetricValue": "163.44 [deg]",
+            "metric_enum": "MaximumCornerAngle",
+            "GetVolumeMeshQualityWarningLimit": "150 [deg]"
+          },
+          "MinEdgeLength": {
+            "GetVolumeMeshQualityErrorLimit": "0.00031653016901503204 [m]",
+            "GetVolumeMeshQualityWarningCountFailed": "0",
+            "GetVolumeMeshQualityErrorLimitIsDefault": "True",
+            "GetVolumeMeshQualityCountFailed": "0",
+            "GetVolumeMeshQualityPercentageFailed": "0.0",
+            "GetVolumeMeshQualityAverageMetricValue": "0.0020145341536316587 [m]",
+            "GetVolumeMeshQualityName": "Min Element Edge Length",
+            "GetVolumeMeshQualityWarningLimitIsDefault": "True",
+            "GetVolumeMeshQualityWarningPercentageFailed": "0.0",
+            "index": 6,
+            "GetActiveVolumeMeshQuality": "False",
+            "GetVolumeMeshQualityWorstMetricValue": "0.00022870028206908226 [m]",
+            "metric_enum": "MinEdgeLength",
+            "GetVolumeMeshQualityWarningLimit": "0.0031653016901503203 [m]"
+          },
+          "TetCollapse": {
+            "GetVolumeMeshQualityErrorLimit": "0.001",
+            "GetVolumeMeshQualityWarningCountFailed": "0",
+            "GetVolumeMeshQualityErrorLimitIsDefault": "True",
+            "GetVolumeMeshQualityCountFailed": "0",
+            "GetVolumeMeshQualityPercentageFailed": "0.0",
+            "GetVolumeMeshQualityAverageMetricValue": "0.67602363273031019",
+            "GetVolumeMeshQualityName": "Min Tet Collapse",
+            "GetVolumeMeshQualityWarningLimitIsDefault": "True",
+            "GetVolumeMeshQualityWarningPercentageFailed": "0.0",
+            "index": 8,
+            "GetActiveVolumeMeshQuality": "False",
+            "GetVolumeMeshQualityWorstMetricValue": "0.10142933652959972",
+            "metric_enum": "TetCollapse",
+            "GetVolumeMeshQualityWarningLimit": "0.1"
+          },
+          "ElementQuality": {
+            "GetVolumeMeshQualityErrorLimit": "0.0005",
+            "GetVolumeMeshQualityWarningCountFailed": "0",
+            "GetVolumeMeshQualityErrorLimitIsDefault": "True",
+            "GetVolumeMeshQualityCountFailed": "0",
+            "GetVolumeMeshQualityPercentageFailed": "0.0",
+            "GetVolumeMeshQualityAverageMetricValue": "0.76597031620450207",
+            "GetVolumeMeshQualityName": "Min Element Quality",
+            "GetVolumeMeshQualityWarningLimitIsDefault": "True",
+            "GetVolumeMeshQualityWarningPercentageFailed": "0.0",
+            "index": 1,
+            "GetActiveVolumeMeshQuality": "False",
+            "GetVolumeMeshQualityWorstMetricValue": "0.12286464221054105",
+            "metric_enum": "ElementQuality",
+            "GetVolumeMeshQualityWarningLimit": "0.05"
+          },
+          "JacobianRatioGaussPoints": {
+            "GetVolumeMeshQualityErrorLimit": "0.025",
+            "GetVolumeMeshQualityWarningCountFailed": "0",
+            "GetVolumeMeshQualityErrorLimitIsDefault": "True",
+            "GetVolumeMeshQualityCountFailed": "0",
+            "GetVolumeMeshQualityPercentageFailed": "0.0",
+            "GetVolumeMeshQualityAverageMetricValue": "0.98811016077219538",
+            "GetVolumeMeshQualityName": "Min Jacobian Ratio (Gauss Points)",
+            "GetVolumeMeshQualityWarningLimitIsDefault": "True",
+            "GetVolumeMeshQualityWarningPercentageFailed": "0.0",
+            "index": 3,
+            "GetActiveVolumeMeshQuality": "False",
+            "GetVolumeMeshQualityWorstMetricValue": "0.38138",
+            "metric_enum": "JacobianRatioGaussPoints",
+            "GetVolumeMeshQualityWarningLimit": "0.05"
+          },
+          "Skewness": {
+            "GetVolumeMeshQualityErrorLimit": "0.999",
+            "GetVolumeMeshQualityWarningCountFailed": "602",
+            "GetVolumeMeshQualityErrorLimitIsDefault": "True",
+            "GetVolumeMeshQualityCountFailed": "0",
+            "GetVolumeMeshQualityPercentageFailed": "0.0",
+            "GetVolumeMeshQualityAverageMetricValue": "0.33036172300409838",
+            "GetVolumeMeshQualityName": "Max Skewness",
+            "GetVolumeMeshQualityWarningLimitIsDefault": "True",
+            "GetVolumeMeshQualityWarningPercentageFailed": "0.0399557698919",
+            "index": 7,
+            "GetActiveVolumeMeshQuality": "False",
+            "GetVolumeMeshQualityWorstMetricValue": "0.9951942347903372",
+            "metric_enum": "Skewness",
+            "GetVolumeMeshQualityWarningLimit": "0.9"
+          },
+          "AspectRatio": {
+            "GetVolumeMeshQualityErrorLimit": "1000",
+            "GetVolumeMeshQualityWarningCountFailed": "3364",
+            "GetVolumeMeshQualityErrorLimitIsDefault": "True",
+            "GetVolumeMeshQualityCountFailed": "0",
+            "GetVolumeMeshQualityPercentageFailed": "0.0",
+            "GetVolumeMeshQualityAverageMetricValue": "2.0590800806549043",
+            "GetVolumeMeshQualityName": "Max Aspect Ratio",
+            "GetVolumeMeshQualityWarningLimitIsDefault": "True",
+            "GetVolumeMeshQualityWarningPercentageFailed": "0.223274435077",
+            "index": 0,
+            "GetActiveVolumeMeshQuality": "False",
+            "GetVolumeMeshQualityWorstMetricValue": "13.126",
+            "metric_enum": "AspectRatio",
+            "GetVolumeMeshQualityWarningLimit": "5"
+          }
+        }
+      },
+      "tiempo_s": 91.1591567993164,
+      "tiempo_origen": "Cronómetro de Python (time.time()) alrededor de la única llamada a mesh.GenerateMesh().",
+      "mensajes_mechanical": []
+    }
+  ],
+  "alcance": "Solo mallado volumétrico en ANSYS Mechanical. Sin materiales asignados, sin cargas, sin resolución estructural, sin cálculo de deformación de UTIL-CUL-02 y sin escribir cuota.",
+  "criterio_calidad": {
+    "fecha_lectura": "2026-10-28",
+    "paginas_abiertas": [
+      {
+        "titulo": "Error and Warning Limits",
+        "url": "https://ansyshelp.ansys.com/public/Views/Secured/corp/v261/en/wb_msh/ds_Shape_Checking.html",
+        "release": "2026 R1"
+      },
+      {
+        "titulo": "Skewness",
+        "url": "https://ansyshelp.ansys.com/public/Views/Secured/corp/v252/en/wb_msh/msh_skewness.html",
+        "release": "2025 R2"
+      }
+    ],
+    "mechanical": {
+      "calidad_elemento_limite_error_3d": "menor que 5e-4, tanto en Standard Mechanical como en Aggressive Mechanical",
+      "calidad_elemento_limite_aviso": "menor que 0.05",
+      "sesgo_en_la_tabla_de_limites_mechanical": "N/A en error y en aviso",
+      "jacobiano_gauss_error_standard": "menor que 0.025",
+      "jacobiano_nodos_esquina_error_aggressive": "menor que 0.025"
+    },
+    "sesgo_guia_de_mallado": {
+      "1": "degenerada",
+      "0.9_a_menos_de_1": "mala (astilla)",
+      "0.75_a_0.9": "pobre",
+      "nota": "La página dice que las celdas muy sesgadas son inaceptables porque las ecuaciones suponen celdas relativamente equiláteras. En 3D admite algunas celdas pobres."
+    },
+    "comparacion_mallas_ya_guardadas": {
+      "malla_1_calidad_elemento_min": 0.018275488358561135,
+      "malla_2_calidad_elemento_min": 0.013295544000714225,
+      "malla_3_calidad_elemento_min": 0.07416468339170483,
+      "sesgo_maximo_de_las_tres": "0.9997 a 0.9998, dentro de 0.9 a 1",
+      "lectura": "Las mallas 1 y 2 se retiraron del archivo. La malla 3 tambien. La malla 4 permanece."
+    }
+  },
+  "malla_conservada": "malla_4_10mm_min1_2mm_curv12deg_check_errors_warnings",
+  "mallas_retiradas": "El 2026-10-28 se retiraron del archivo las mallas 1, 2 y 3 y el ensayo Patch Independent. La malla 4 es la que se conserva y la que se va a mejorar."
+}

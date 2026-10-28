@@ -1,0 +1,1194 @@
+{
+  "ok": true, 
+  "import_time_s": 5.219451904296875, 
+  "updated_utc": "2026-10-28T08:56:16Z", 
+  "malla4": {
+    "recuentos_elementos_arbol": {
+      "Tri3": 0, 
+      "SolidElements": 1253529, 
+      "Tet4": 0, 
+      "Tet10": 1253529, 
+      "Tri6": 0, 
+      "tet10_escritos_csv": 1253529, 
+      "ShellElements": 0, 
+      "MeshData_ElementCount": 1253529, 
+      "Elements": 1253529
+    }, 
+    "controles_configurados": {
+      "ElementSize": "0.01 [m]", 
+      "UseAdaptiveSizing": false, 
+      "Method_ElementOrder": "Quadratic", 
+      "CheckMeshQuality": {
+        "InternalValue": "1", 
+        "StringValue": "Yes, Errors and Warnings", 
+        "Visible": "True", 
+        "Name": "UseCustomQualityLimit", 
+        "ReadOnly": "False", 
+        "Caption": "Check Mesh Quality", 
+        "APIName": "CheckMeshQuality"
+      }, 
+      "ShapeChecking": {
+        "InternalValue": "1", 
+        "StringValue": "Aggressive Mechanical", 
+        "Visible": "True", 
+        "Name": "ShapeChecking", 
+        "ReadOnly": "False", 
+        "Caption": "Error Limits", 
+        "APIName": "ShapeChecking"
+      }, 
+      "AutomaticMeshBasedDefeaturing": 1, 
+      "Method": "AllTriAllTet", 
+      "Algorithm": "PatchConforming", 
+      "PhysicsPreference": {
+        "InternalValue": "0", 
+        "StringValue": "Mechanical", 
+        "Visible": "True", 
+        "Name": "PhysicsPreference", 
+        "ReadOnly": "False", 
+        "Caption": "Physics Preference", 
+        "APIName": "PhysicsPreference"
+      }, 
+      "MinimumSize": "0.0012 [m]", 
+      "TargetSkewness_untouched": {
+        "InternalValue": "0.0", 
+        "StringValue": "Default (0,9)", 
+        "Visible": "False", 
+        "Name": "TargetSkewness", 
+        "ReadOnly": "False", 
+        "Caption": "Target Skewness", 
+        "APIName": "TargetSkewness"
+      }, 
+      "CaptureCurvature": true, 
+      "CurvatureNormalAngle": "12.000000000000002 [deg]", 
+      "DefeatureTolerance": "0.0005 [m]", 
+      "ElementOrder": "Quadratic"
+    }, 
+    "mensajes_mechanical": [
+      {
+        "summary": "", 
+        "severity": "Warning", 
+        "display_string": "Some of the elements on the problematic bodies can't meet the specified target metrics. Please check the elements and try changing the mesh size settings to achieve the needed mesh quality.", 
+        "string_id": "None", 
+        "source": "<Ansys.ACT.Automation.Mechanical.MeshControls.Mesh object at 0x000000000000002C [Ansys.ACT.Automation.Mechanical.MeshControls.Mesh]>"
+      }
+    ], 
+    "recuentos_nodos": {
+      "totales_MeshData_NodeCount": 1914096, 
+      "esquina_unicos_CornerNodeIds": 270672, 
+      "intermedios_Mesh_MidNodes": 1643424, 
+      "intermedios_calculados_totales_menos_esquina": 1643424, 
+      "nodos_escritos_csv": 1914096, 
+      "totales_Mesh_Nodes": 1914096, 
+      "esquina_Mesh_CornerNodes": 270672
+    }, 
+    "tamano_global_mm": 10.0, 
+    "unidad_coordenadas": {
+      "cabecera_csv_nodos": "id,x,y,z # unit=mm", 
+      "unidad_real_verificada_por_rango": "mm", 
+      "MeshData_Unit": "mm", 
+      "rango_nodos_leido": {
+        "zmin": -5.3290705182007498e-15, 
+        "zmax": 80.5591461724272, 
+        "xmin": -611.418878305483, 
+        "xmax": -44.5188783054833, 
+        "dx": 566.89999999999964, 
+        "dz": 80.5591461724272, 
+        "ymin": -125.0, 
+        "ymax": 145.0, 
+        "dy": 270.0
+      }, 
+      "GeoData_Unit": "mm", 
+      "tree_body_LengthY": "0.27 [m]", 
+      "tree_body_LengthX": "0.56690000534057616 [m]", 
+      "tree_body_LengthZ": "0.080559143066406255 [m]"
+    }, 
+    "archivos_exportados": {
+      "caras_estaciones_json": "G:\\Mi unidad\\00_Mecanica\\00_TFG\\results\\definicion-piezas\\mallas\\export-calculix\\malla4-caras-estaciones.json", 
+      "tet10_csv_gz": "G:\\Mi unidad\\00_Mecanica\\00_TFG\\results\\definicion-piezas\\mallas\\export-calculix\\malla4-10mm-tet10.csv.gz", 
+      "nodos_csv_gz": "G:\\Mi unidad\\00_Mecanica\\00_TFG\\results\\definicion-piezas\\mallas\\export-calculix\\malla4-10mm-nodos.csv.gz"
+    }, 
+    "malla_id": "malla4", 
+    "estado_objeto": {
+      "Body_ObjectState_tras_GenerateMesh": "Meshed", 
+      "Body_ObjectState_tras_ComputeMeshQualityMetrics": "Meshed", 
+      "Mesh_ObjectState_tras_ComputeMeshQualityMetrics": "Solved", 
+      "Mesh_ObjectState_tras_GenerateMesh": "Solved"
+    }, 
+    "recuentos_por_tipo_Element_Type": {
+      "kTet10": 1253529
+    }, 
+    "calidad": {
+      "ComputeMeshQualityMetrics_called": true, 
+      "ComputeMeshQualityMetrics_error": null, 
+      "worksheet": {
+        "ElementQuality": {
+          "metric_enum": "MeshMetricType.ElementQuality", 
+          "GetVolumeMeshQualityCountFailed": 0, 
+          "GetVolumeMeshQualityName": "Min Element Quality", 
+          "GetVolumeMeshQualityAverageMetricValue": "0.74764701426410818", 
+          "GetVolumeMeshQualityErrorLimit": "0.0005", 
+          "GetVolumeMeshQualityWarningCountFailed": 0, 
+          "GetVolumeMeshQualityWarningLimit": "0.05", 
+          "worst_value_function_name": "mesh.GetVolumeMeshQualityWorstMetricValue(MeshMetricType.ElementQuality)", 
+          "GetVolumeMeshQualityWorstMetricValue": "0.074431531745090984"
+        }, 
+        "Skewness": {
+          "metric_enum": "MeshMetricType.Skewness", 
+          "GetVolumeMeshQualityCountFailed": 5, 
+          "GetVolumeMeshQualityName": "Max Skewness", 
+          "GetVolumeMeshQualityAverageMetricValue": "0.35745924956808173", 
+          "GetVolumeMeshQualityErrorLimit": "0.999", 
+          "GetVolumeMeshQualityWarningCountFailed": 759, 
+          "GetVolumeMeshQualityWarningLimit": "0.9", 
+          "worst_value_function_name": "mesh.GetVolumeMeshQualityWorstMetricValue(MeshMetricType.Skewness)", 
+          "GetVolumeMeshQualityWorstMetricValue": "0.99961646984845587"
+        }
+      }, 
+      "mesh_property_read": {
+        "ElementQuality": {
+          "function_names": "mesh.MeshMetric = MeshMetricType.ElementQuality -> mesh.Minimum / mesh.Maximum (y PropertyByName('MeshMetricMin'/'MeshMetricMax').InternalValue)", 
+          "mesh.StandardDeviation": "0.12279684520586603", 
+          "mesh.Minimum": "0.074431531745090984", 
+          "mesh.Maximum": "0.99995586762699329", 
+          "MeshMetricMax_InternalValue": "0.999955867627", 
+          "MeshMetricAverage_InternalValue": "0.747647014264", 
+          "MeshMetricMin_InternalValue": "0.0744315317451", 
+          "MeshMetricSTDV_InternalValue": "0.122796845206", 
+          "metric_enum": "MeshMetricType.ElementQuality", 
+          "mesh.Average": "0.74764701426410773"
+        }, 
+        "Skewness": {
+          "function_names": "mesh.MeshMetric = MeshMetricType.Skewness -> mesh.Minimum / mesh.Maximum (y PropertyByName('MeshMetricMin'/'MeshMetricMax').InternalValue)", 
+          "mesh.StandardDeviation": "0.17865169692782115", 
+          "mesh.Minimum": "9.2948124450487057E-06", 
+          "mesh.Maximum": "0.99961646984845587", 
+          "MeshMetricMax_InternalValue": "0.999616469848", 
+          "MeshMetricAverage_InternalValue": "0.357459249568", 
+          "MeshMetricMin_InternalValue": "9.29481244505e-06", 
+          "MeshMetricSTDV_InternalValue": "0.178651696928", 
+          "metric_enum": "MeshMetricType.Skewness", 
+          "mesh.Average": "0.35745924956808189"
+        }
+      }
+    }, 
+    "tiempo_mallado_s": 170.78829956054688, 
+    "resumen_caras_estaciones": {
+      "guias_d6": {
+        "radios_leidos": [
+          3.0, 
+          3.0, 
+          3.0, 
+          3.0, 
+          3.0, 
+          3.0, 
+          3.0, 
+          3.0, 
+          3.0, 
+          3.0, 
+          3.0, 
+          3.0, 
+          3.0, 
+          3.0, 
+          3.0, 
+          3.0, 
+          3.0, 
+          3.0, 
+          3.0, 
+          3.0, 
+          3.0, 
+          3.0, 
+          3.0, 
+          3.0, 
+          3.0, 
+          3.00000000001455
+        ], 
+        "unidad_radios_leidos": "mm", 
+        "num_caras": 26, 
+        "element_count": 22509, 
+        "node_count_suma_caras": 45894, 
+        "radios_mm": [
+          3.0, 
+          3.0, 
+          3.0, 
+          3.0, 
+          3.0, 
+          3.0, 
+          3.0, 
+          3.0, 
+          3.0, 
+          3.0, 
+          3.0, 
+          3.0, 
+          3.0, 
+          3.0, 
+          3.0, 
+          3.0, 
+          3.0, 
+          3.0, 
+          3.0, 
+          3.0, 
+          3.0, 
+          3.0, 
+          3.0, 
+          3.0, 
+          3.0, 
+          3.00000000001455
+        ], 
+        "edges_counts": [
+          4, 
+          4, 
+          4, 
+          4, 
+          4, 
+          4, 
+          4, 
+          4, 
+          6, 
+          6, 
+          6, 
+          6, 
+          6, 
+          6, 
+          6, 
+          6, 
+          5, 
+          5, 
+          5, 
+          5, 
+          5, 
+          5, 
+          5, 
+          5, 
+          18, 
+          6
+        ], 
+        "element_types": {
+          "kTet10": 22509
+        }, 
+        "face_ids": [
+          3802, 
+          3805, 
+          3808, 
+          3811, 
+          3814, 
+          3817, 
+          3820, 
+          3823, 
+          4037, 
+          4039, 
+          4041, 
+          4043, 
+          4045, 
+          4047, 
+          4049, 
+          4051, 
+          4053, 
+          4055, 
+          4057, 
+          4059, 
+          4061, 
+          4063, 
+          4065, 
+          4067, 
+          4596, 
+          4597
+        ], 
+        "node_count_unicos_grupo": 45861, 
+        "areas_mm2": [
+          178.151752948761, 
+          178.15182757377625, 
+          178.151752948761, 
+          178.15175247192383, 
+          175.75804805755615, 
+          175.75798487663269, 
+          175.75804805755615, 
+          175.75804710388184, 
+          65.555410966277122, 
+          65.555204018950462, 
+          65.555204018950462, 
+          65.555410966277122, 
+          65.555410966277122, 
+          65.555204018950462, 
+          65.555329903960228, 
+          65.555240258574486, 
+          65.552729219198227, 
+          65.552837461233139, 
+          65.552745908498764, 
+          65.552882760763168, 
+          65.552882760763168, 
+          65.552745908498764, 
+          65.552882760763168, 
+          65.552745908498764, 
+          9984.9238485619426, 
+          1321.4750671386719
+        ]
+      }, 
+      "cajas_admision_d35": {
+        "radios_leidos": [
+          17.5, 
+          17.5, 
+          17.5, 
+          17.5
+        ], 
+        "unidad_radios_leidos": "mm", 
+        "num_caras": 4, 
+        "element_count": 422, 
+        "node_count_suma_caras": 1269, 
+        "radios_mm": [
+          17.5, 
+          17.5, 
+          17.5, 
+          17.5
+        ], 
+        "edges_counts": [
+          4, 
+          4, 
+          4, 
+          4
+        ], 
+        "element_types": {
+          "kTet10": 422
+        }, 
+        "face_ids": [
+          3800, 
+          3803, 
+          3806, 
+          3809
+        ], 
+        "node_count_unicos_grupo": 1269, 
+        "areas_mm2": [
+          76.5142271220684, 
+          76.514219015836716, 
+          76.514218032360077, 
+          76.5142271220684
+        ]
+      }, 
+      "cajas_escape_d31": {
+        "radios_leidos": [
+          15.5, 
+          15.5, 
+          15.5, 
+          15.5
+        ], 
+        "unidad_radios_leidos": "mm", 
+        "num_caras": 4, 
+        "element_count": 605, 
+        "node_count_suma_caras": 1513, 
+        "radios_mm": [
+          15.5, 
+          15.5, 
+          15.5, 
+          15.5
+        ], 
+        "edges_counts": [
+          4, 
+          4, 
+          4, 
+          4
+        ], 
+        "element_types": {
+          "kTet10": 605
+        }, 
+        "face_ids": [
+          3812, 
+          3815, 
+          3818, 
+          3821
+        ], 
+        "node_count_unicos_grupo": 1513, 
+        "areas_mm2": [
+          524.70277810096741, 
+          524.70276546478271, 
+          524.70278358459473, 
+          524.70277810096741
+        ]
+      }, 
+      "archivo_json": "G:\\Mi unidad\\00_Mecanica\\00_TFG\\results\\definicion-piezas\\mallas\\export-calculix\\malla4-caras-estaciones.json"
+    }, 
+    "tiempo_exportacion_elementos_s": 64.148483276367188, 
+    "tiempo_exportacion_nodos_s": 63.043357849121094, 
+    "orden_nodos_tet10": {
+      "descripcion_orden": "n1,n2,n3,n4 son los 4 nodos de esquina en el orden de Element.CornerNodeIds; n5..n10 son los 6 nodos intermedios de arista en el orden devuelto por Element.NodeIds: n5=(1-2), n6=(2-3), n7=(1-3), n8=(1-4), n9=(2-4), n10=(3-4).", 
+      "esquinas_coinciden_con_primeros_4_de_NodeIds": true, 
+      "propiedad_leida": "Element.NodeIds (10 nodos) y Element.CornerNodeIds (4 nodos de esquina)", 
+      "muestra_verificacion_geometrica": [
+        {
+          "midside_mapping": [
+            {
+              "pos_1based": 5, 
+              "midpoint_offset": 0.0, 
+              "edge": "c1-c2"
+            }, 
+            {
+              "pos_1based": 6, 
+              "midpoint_offset": 0.0, 
+              "edge": "c2-c3"
+            }, 
+            {
+              "pos_1based": 7, 
+              "midpoint_offset": 0.0, 
+              "edge": "c1-c3"
+            }, 
+            {
+              "pos_1based": 8, 
+              "midpoint_offset": 0.0, 
+              "edge": "c1-c4"
+            }, 
+            {
+              "pos_1based": 9, 
+              "midpoint_offset": 0.0, 
+              "edge": "c2-c4"
+            }, 
+            {
+              "pos_1based": 10, 
+              "midpoint_offset": 0.0, 
+              "edge": "c3-c4"
+            }
+          ], 
+          "corner_nodes_match_first_4_node_ids": true, 
+          "element_id": 1
+        }, 
+        {
+          "midside_mapping": [
+            {
+              "pos_1based": 5, 
+              "midpoint_offset": 0.0, 
+              "edge": "c1-c2"
+            }, 
+            {
+              "pos_1based": 6, 
+              "midpoint_offset": 0.0, 
+              "edge": "c2-c3"
+            }, 
+            {
+              "pos_1based": 7, 
+              "midpoint_offset": 0.0, 
+              "edge": "c1-c3"
+            }, 
+            {
+              "pos_1based": 8, 
+              "midpoint_offset": 0.0, 
+              "edge": "c1-c4"
+            }, 
+            {
+              "pos_1based": 9, 
+              "midpoint_offset": 0.0, 
+              "edge": "c2-c4"
+            }, 
+            {
+              "pos_1based": 10, 
+              "midpoint_offset": 0.0, 
+              "edge": "c3-c4"
+            }
+          ], 
+          "corner_nodes_match_first_4_node_ids": true, 
+          "element_id": 2
+        }, 
+        {
+          "midside_mapping": [
+            {
+              "pos_1based": 5, 
+              "midpoint_offset": 0.0, 
+              "edge": "c1-c2"
+            }, 
+            {
+              "pos_1based": 6, 
+              "midpoint_offset": 0.0, 
+              "edge": "c2-c3"
+            }, 
+            {
+              "pos_1based": 7, 
+              "midpoint_offset": 0.0, 
+              "edge": "c1-c3"
+            }, 
+            {
+              "pos_1based": 8, 
+              "midpoint_offset": 0.0, 
+              "edge": "c1-c4"
+            }, 
+            {
+              "pos_1based": 9, 
+              "midpoint_offset": 0.0, 
+              "edge": "c2-c4"
+            }, 
+            {
+              "pos_1based": 10, 
+              "midpoint_offset": 0.0, 
+              "edge": "c3-c4"
+            }
+          ], 
+          "corner_nodes_match_first_4_node_ids": true, 
+          "element_id": 3
+        }, 
+        {
+          "midside_mapping": [
+            {
+              "pos_1based": 5, 
+              "midpoint_offset": 0.0, 
+              "edge": "c1-c2"
+            }, 
+            {
+              "pos_1based": 6, 
+              "midpoint_offset": 0.0, 
+              "edge": "c2-c3"
+            }, 
+            {
+              "pos_1based": 7, 
+              "midpoint_offset": 0.0, 
+              "edge": "c1-c3"
+            }, 
+            {
+              "pos_1based": 8, 
+              "midpoint_offset": 0.0, 
+              "edge": "c1-c4"
+            }, 
+            {
+              "pos_1based": 9, 
+              "midpoint_offset": 0.0, 
+              "edge": "c2-c4"
+            }, 
+            {
+              "pos_1based": 10, 
+              "midpoint_offset": 0.0, 
+              "edge": "c3-c4"
+            }
+          ], 
+          "corner_nodes_match_first_4_node_ids": true, 
+          "element_id": 4
+        }, 
+        {
+          "midside_mapping": [
+            {
+              "pos_1based": 5, 
+              "midpoint_offset": 0.0, 
+              "edge": "c1-c2"
+            }, 
+            {
+              "pos_1based": 6, 
+              "midpoint_offset": 0.0, 
+              "edge": "c2-c3"
+            }, 
+            {
+              "pos_1based": 7, 
+              "midpoint_offset": 0.0, 
+              "edge": "c1-c3"
+            }, 
+            {
+              "pos_1based": 8, 
+              "midpoint_offset": 0.0, 
+              "edge": "c1-c4"
+            }, 
+            {
+              "pos_1based": 9, 
+              "midpoint_offset": 0.0, 
+              "edge": "c2-c4"
+            }, 
+            {
+              "pos_1based": 10, 
+              "midpoint_offset": 0.0, 
+              "edge": "c3-c4"
+            }
+          ], 
+          "corner_nodes_match_first_4_node_ids": true, 
+          "element_id": 5
+        }
+      ]
+    }
+  }, 
+  "malla6": {
+    "recuentos_elementos_arbol": {
+      "Tri3": 0, 
+      "SolidElements": 1506666, 
+      "Tet4": 0, 
+      "Tet10": 1506666, 
+      "Tri6": 0, 
+      "tet10_escritos_csv": 1506666, 
+      "ShellElements": 0, 
+      "MeshData_ElementCount": 1506666, 
+      "Elements": 1506666
+    }, 
+    "controles_configurados": {
+      "ElementSize": "0.004 [m]", 
+      "UseAdaptiveSizing": false, 
+      "Method_ElementOrder": "Quadratic", 
+      "CheckMeshQuality": {
+        "InternalValue": "1", 
+        "StringValue": "Yes, Errors and Warnings", 
+        "Visible": "True", 
+        "Name": "UseCustomQualityLimit", 
+        "ReadOnly": "False", 
+        "Caption": "Check Mesh Quality", 
+        "APIName": "CheckMeshQuality"
+      }, 
+      "ShapeChecking": {
+        "InternalValue": "1", 
+        "StringValue": "Aggressive Mechanical", 
+        "Visible": "True", 
+        "Name": "ShapeChecking", 
+        "ReadOnly": "False", 
+        "Caption": "Error Limits", 
+        "APIName": "ShapeChecking"
+      }, 
+      "AutomaticMeshBasedDefeaturing": 1, 
+      "Method": "AllTriAllTet", 
+      "Algorithm": "PatchConforming", 
+      "PhysicsPreference": {
+        "InternalValue": "0", 
+        "StringValue": "Mechanical", 
+        "Visible": "True", 
+        "Name": "PhysicsPreference", 
+        "ReadOnly": "False", 
+        "Caption": "Physics Preference", 
+        "APIName": "PhysicsPreference"
+      }, 
+      "MinimumSize": "0.0012 [m]", 
+      "TargetSkewness_untouched": {
+        "InternalValue": "0.0", 
+        "StringValue": "Default (0,9)", 
+        "Visible": "False", 
+        "Name": "TargetSkewness", 
+        "ReadOnly": "False", 
+        "Caption": "Target Skewness", 
+        "APIName": "TargetSkewness"
+      }, 
+      "CaptureCurvature": true, 
+      "CurvatureNormalAngle": "12.000000000000002 [deg]", 
+      "DefeatureTolerance": "0.0005 [m]", 
+      "ElementOrder": "Quadratic"
+    }, 
+    "mensajes_mechanical": [], 
+    "recuentos_nodos": {
+      "totales_MeshData_NodeCount": 2295167, 
+      "esquina_unicos_CornerNodeIds": 323503, 
+      "intermedios_Mesh_MidNodes": 1971664, 
+      "intermedios_calculados_totales_menos_esquina": 1971664, 
+      "nodos_escritos_csv": 2295167, 
+      "totales_Mesh_Nodes": 2295167, 
+      "esquina_Mesh_CornerNodes": 323503
+    }, 
+    "tamano_global_mm": 4.0, 
+    "unidad_coordenadas": {
+      "cabecera_csv_nodos": "id,x,y,z # unit=mm", 
+      "unidad_real_verificada_por_rango": "mm", 
+      "MeshData_Unit": "mm", 
+      "rango_nodos_leido": {
+        "zmin": -5.3290705182007498e-15, 
+        "zmax": 80.5591461724272, 
+        "xmin": -611.418878305483, 
+        "xmax": -44.5188783054833, 
+        "dx": 566.89999999999964, 
+        "dz": 80.5591461724272, 
+        "ymin": -125.0, 
+        "ymax": 145.0, 
+        "dy": 270.0
+      }, 
+      "GeoData_Unit": "mm", 
+      "tree_body_LengthY": "0.27 [m]", 
+      "tree_body_LengthX": "0.56690000534057616 [m]", 
+      "tree_body_LengthZ": "0.080559143066406255 [m]"
+    }, 
+    "archivos_exportados": {
+      "caras_estaciones_json": "G:\\Mi unidad\\00_Mecanica\\00_TFG\\results\\definicion-piezas\\mallas\\export-calculix\\malla6-caras-estaciones.json", 
+      "tet10_csv_gz": "G:\\Mi unidad\\00_Mecanica\\00_TFG\\results\\definicion-piezas\\mallas\\export-calculix\\malla6-4mm-tet10.csv.gz", 
+      "nodos_csv_gz": "G:\\Mi unidad\\00_Mecanica\\00_TFG\\results\\definicion-piezas\\mallas\\export-calculix\\malla6-4mm-nodos.csv.gz"
+    }, 
+    "malla_id": "malla6", 
+    "estado_objeto": {
+      "Body_ObjectState_tras_GenerateMesh": "Meshed", 
+      "Body_ObjectState_tras_ComputeMeshQualityMetrics": "Meshed", 
+      "Mesh_ObjectState_tras_ComputeMeshQualityMetrics": "Solved", 
+      "Mesh_ObjectState_tras_GenerateMesh": "Solved"
+    }, 
+    "recuentos_por_tipo_Element_Type": {
+      "kTet10": 1506666
+    }, 
+    "calidad": {
+      "ComputeMeshQualityMetrics_called": true, 
+      "ComputeMeshQualityMetrics_error": null, 
+      "worksheet": {
+        "ElementQuality": {
+          "metric_enum": "MeshMetricType.ElementQuality", 
+          "GetVolumeMeshQualityCountFailed": 0, 
+          "GetVolumeMeshQualityName": "Min Element Quality", 
+          "GetVolumeMeshQualityAverageMetricValue": "0.7659703162045024", 
+          "GetVolumeMeshQualityErrorLimit": "0.0005", 
+          "GetVolumeMeshQualityWarningCountFailed": 0, 
+          "GetVolumeMeshQualityWarningLimit": "0.05", 
+          "worst_value_function_name": "mesh.GetVolumeMeshQualityWorstMetricValue(MeshMetricType.ElementQuality)", 
+          "GetVolumeMeshQualityWorstMetricValue": "0.12286464221054105"
+        }, 
+        "Skewness": {
+          "metric_enum": "MeshMetricType.Skewness", 
+          "GetVolumeMeshQualityCountFailed": 0, 
+          "GetVolumeMeshQualityName": "Max Skewness", 
+          "GetVolumeMeshQualityAverageMetricValue": "0.33036172300409872", 
+          "GetVolumeMeshQualityErrorLimit": "0.999", 
+          "GetVolumeMeshQualityWarningCountFailed": 602, 
+          "GetVolumeMeshQualityWarningLimit": "0.9", 
+          "worst_value_function_name": "mesh.GetVolumeMeshQualityWorstMetricValue(MeshMetricType.Skewness)", 
+          "GetVolumeMeshQualityWorstMetricValue": "0.9951942347903372"
+        }
+      }, 
+      "mesh_property_read": {
+        "ElementQuality": {
+          "function_names": "mesh.MeshMetric = MeshMetricType.ElementQuality -> mesh.Minimum / mesh.Maximum (y PropertyByName('MeshMetricMin'/'MeshMetricMax').InternalValue)", 
+          "mesh.StandardDeviation": "0.1176434497875052", 
+          "mesh.Minimum": "0.12286464221054105", 
+          "mesh.Maximum": "0.99996009526786112", 
+          "MeshMetricMax_InternalValue": "0.999960095268", 
+          "MeshMetricAverage_InternalValue": "0.765970316205", 
+          "MeshMetricMin_InternalValue": "0.122864642211", 
+          "MeshMetricSTDV_InternalValue": "0.117643449788", 
+          "metric_enum": "MeshMetricType.ElementQuality", 
+          "mesh.Average": "0.76597031620450207"
+        }, 
+        "Skewness": {
+          "function_names": "mesh.MeshMetric = MeshMetricType.Skewness -> mesh.Minimum / mesh.Maximum (y PropertyByName('MeshMetricMin'/'MeshMetricMax').InternalValue)", 
+          "mesh.StandardDeviation": "0.16795316567966359", 
+          "mesh.Minimum": "3.59373785308037E-06", 
+          "mesh.Maximum": "0.9951942347903372", 
+          "MeshMetricMax_InternalValue": "0.99519423479", 
+          "MeshMetricAverage_InternalValue": "0.330361723004", 
+          "MeshMetricMin_InternalValue": "3.59373785308e-06", 
+          "MeshMetricSTDV_InternalValue": "0.16795316568", 
+          "metric_enum": "MeshMetricType.Skewness", 
+          "mesh.Average": "0.33036172300409861"
+        }
+      }
+    }, 
+    "tiempo_mallado_s": 201.58248138427734, 
+    "resumen_caras_estaciones": {
+      "guias_d6": {
+        "radios_leidos": [
+          3.0, 
+          3.0, 
+          3.0, 
+          3.0, 
+          3.0, 
+          3.0, 
+          3.0, 
+          3.0, 
+          3.0, 
+          3.0, 
+          3.0, 
+          3.0, 
+          3.0, 
+          3.0, 
+          3.0, 
+          3.0, 
+          3.0, 
+          3.0, 
+          3.0, 
+          3.0, 
+          3.0, 
+          3.0, 
+          3.0, 
+          3.0, 
+          3.0, 
+          3.00000000001455
+        ], 
+        "unidad_radios_leidos": "mm", 
+        "num_caras": 26, 
+        "element_count": 22551, 
+        "node_count_suma_caras": 45978, 
+        "radios_mm": [
+          3.0, 
+          3.0, 
+          3.0, 
+          3.0, 
+          3.0, 
+          3.0, 
+          3.0, 
+          3.0, 
+          3.0, 
+          3.0, 
+          3.0, 
+          3.0, 
+          3.0, 
+          3.0, 
+          3.0, 
+          3.0, 
+          3.0, 
+          3.0, 
+          3.0, 
+          3.0, 
+          3.0, 
+          3.0, 
+          3.0, 
+          3.0, 
+          3.0, 
+          3.00000000001455
+        ], 
+        "edges_counts": [
+          4, 
+          4, 
+          4, 
+          4, 
+          4, 
+          4, 
+          4, 
+          4, 
+          6, 
+          6, 
+          6, 
+          6, 
+          6, 
+          6, 
+          6, 
+          6, 
+          5, 
+          5, 
+          5, 
+          5, 
+          5, 
+          5, 
+          5, 
+          5, 
+          18, 
+          6
+        ], 
+        "element_types": {
+          "kTet10": 22551
+        }, 
+        "face_ids": [
+          3802, 
+          3805, 
+          3808, 
+          3811, 
+          3814, 
+          3817, 
+          3820, 
+          3823, 
+          4037, 
+          4039, 
+          4041, 
+          4043, 
+          4045, 
+          4047, 
+          4049, 
+          4051, 
+          4053, 
+          4055, 
+          4057, 
+          4059, 
+          4061, 
+          4063, 
+          4065, 
+          4067, 
+          4596, 
+          4597
+        ], 
+        "node_count_unicos_grupo": 45945, 
+        "areas_mm2": [
+          178.151752948761, 
+          178.15182757377625, 
+          178.151752948761, 
+          178.15175247192383, 
+          175.75804805755615, 
+          175.75798487663269, 
+          175.75804805755615, 
+          175.75804710388184, 
+          65.555410966277122, 
+          65.555204018950462, 
+          65.555204018950462, 
+          65.555410966277122, 
+          65.555410966277122, 
+          65.555204018950462, 
+          65.555329903960228, 
+          65.555240258574486, 
+          65.552729219198227, 
+          65.552837461233139, 
+          65.552745908498764, 
+          65.552882760763168, 
+          65.552882760763168, 
+          65.552745908498764, 
+          65.552882760763168, 
+          65.552745908498764, 
+          9984.9238485619426, 
+          1321.4750671386719
+        ]
+      }, 
+      "cajas_admision_d35": {
+        "radios_leidos": [
+          17.5, 
+          17.5, 
+          17.5, 
+          17.5
+        ], 
+        "unidad_radios_leidos": "mm", 
+        "num_caras": 4, 
+        "element_count": 441, 
+        "node_count_suma_caras": 1322, 
+        "radios_mm": [
+          17.5, 
+          17.5, 
+          17.5, 
+          17.5
+        ], 
+        "edges_counts": [
+          4, 
+          4, 
+          4, 
+          4
+        ], 
+        "element_types": {
+          "kTet10": 441
+        }, 
+        "face_ids": [
+          3800, 
+          3803, 
+          3806, 
+          3809
+        ], 
+        "node_count_unicos_grupo": 1322, 
+        "areas_mm2": [
+          76.5142271220684, 
+          76.514219015836716, 
+          76.514218032360077, 
+          76.5142271220684
+        ]
+      }, 
+      "cajas_escape_d31": {
+        "radios_leidos": [
+          15.5, 
+          15.5, 
+          15.5, 
+          15.5
+        ], 
+        "unidad_radios_leidos": "mm", 
+        "num_caras": 4, 
+        "element_count": 674, 
+        "node_count_suma_caras": 1684, 
+        "radios_mm": [
+          15.5, 
+          15.5, 
+          15.5, 
+          15.5
+        ], 
+        "edges_counts": [
+          4, 
+          4, 
+          4, 
+          4
+        ], 
+        "element_types": {
+          "kTet10": 674
+        }, 
+        "face_ids": [
+          3812, 
+          3815, 
+          3818, 
+          3821
+        ], 
+        "node_count_unicos_grupo": 1684, 
+        "areas_mm2": [
+          524.70277810096741, 
+          524.70276546478271, 
+          524.70278358459473, 
+          524.70277810096741
+        ]
+      }, 
+      "archivo_json": "G:\\Mi unidad\\00_Mecanica\\00_TFG\\results\\definicion-piezas\\mallas\\export-calculix\\malla6-caras-estaciones.json"
+    }, 
+    "tiempo_exportacion_elementos_s": 57.3927001953125, 
+    "tiempo_exportacion_nodos_s": 57.216560363769531, 
+    "orden_nodos_tet10": {
+      "descripcion_orden": "n1,n2,n3,n4 son los 4 nodos de esquina en el orden de Element.CornerNodeIds; n5..n10 son los 6 nodos intermedios de arista en el orden devuelto por Element.NodeIds: n5=(1-2), n6=(2-3), n7=(1-3), n8=(1-4), n9=(2-4), n10=(3-4).", 
+      "esquinas_coinciden_con_primeros_4_de_NodeIds": true, 
+      "propiedad_leida": "Element.NodeIds (10 nodos) y Element.CornerNodeIds (4 nodos de esquina)", 
+      "muestra_verificacion_geometrica": [
+        {
+          "midside_mapping": [
+            {
+              "pos_1based": 5, 
+              "midpoint_offset": 0.0, 
+              "edge": "c1-c2"
+            }, 
+            {
+              "pos_1based": 6, 
+              "midpoint_offset": 0.0, 
+              "edge": "c2-c3"
+            }, 
+            {
+              "pos_1based": 7, 
+              "midpoint_offset": 0.0, 
+              "edge": "c1-c3"
+            }, 
+            {
+              "pos_1based": 8, 
+              "midpoint_offset": 0.0, 
+              "edge": "c1-c4"
+            }, 
+            {
+              "pos_1based": 9, 
+              "midpoint_offset": 0.0, 
+              "edge": "c2-c4"
+            }, 
+            {
+              "pos_1based": 10, 
+              "midpoint_offset": 0.0, 
+              "edge": "c3-c4"
+            }
+          ], 
+          "corner_nodes_match_first_4_node_ids": true, 
+          "element_id": 1
+        }, 
+        {
+          "midside_mapping": [
+            {
+              "pos_1based": 5, 
+              "midpoint_offset": 0.0, 
+              "edge": "c1-c2"
+            }, 
+            {
+              "pos_1based": 6, 
+              "midpoint_offset": 0.0, 
+              "edge": "c2-c3"
+            }, 
+            {
+              "pos_1based": 7, 
+              "midpoint_offset": 0.012471419320474889, 
+              "edge": "c1-c3"
+            }, 
+            {
+              "pos_1based": 8, 
+              "midpoint_offset": 0.0, 
+              "edge": "c1-c4"
+            }, 
+            {
+              "pos_1based": 9, 
+              "midpoint_offset": 0.0, 
+              "edge": "c2-c4"
+            }, 
+            {
+              "pos_1based": 10, 
+              "midpoint_offset": 0.0, 
+              "edge": "c3-c4"
+            }
+          ], 
+          "corner_nodes_match_first_4_node_ids": true, 
+          "element_id": 2
+        }, 
+        {
+          "midside_mapping": [
+            {
+              "pos_1based": 5, 
+              "midpoint_offset": 0.0, 
+              "edge": "c1-c2"
+            }, 
+            {
+              "pos_1based": 6, 
+              "midpoint_offset": 0.0, 
+              "edge": "c2-c3"
+            }, 
+            {
+              "pos_1based": 7, 
+              "midpoint_offset": 0.0, 
+              "edge": "c1-c3"
+            }, 
+            {
+              "pos_1based": 8, 
+              "midpoint_offset": 0.0, 
+              "edge": "c1-c4"
+            }, 
+            {
+              "pos_1based": 9, 
+              "midpoint_offset": 0.0, 
+              "edge": "c2-c4"
+            }, 
+            {
+              "pos_1based": 10, 
+              "midpoint_offset": 0.0, 
+              "edge": "c3-c4"
+            }
+          ], 
+          "corner_nodes_match_first_4_node_ids": true, 
+          "element_id": 3
+        }, 
+        {
+          "midside_mapping": [
+            {
+              "pos_1based": 5, 
+              "midpoint_offset": 0.0, 
+              "edge": "c1-c2"
+            }, 
+            {
+              "pos_1based": 6, 
+              "midpoint_offset": 0.0, 
+              "edge": "c2-c3"
+            }, 
+            {
+              "pos_1based": 7, 
+              "midpoint_offset": 0.0, 
+              "edge": "c1-c3"
+            }, 
+            {
+              "pos_1based": 8, 
+              "midpoint_offset": 0.0, 
+              "edge": "c1-c4"
+            }, 
+            {
+              "pos_1based": 9, 
+              "midpoint_offset": 0.0, 
+              "edge": "c2-c4"
+            }, 
+            {
+              "pos_1based": 10, 
+              "midpoint_offset": 0.0, 
+              "edge": "c3-c4"
+            }
+          ], 
+          "corner_nodes_match_first_4_node_ids": true, 
+          "element_id": 4
+        }, 
+        {
+          "midside_mapping": [
+            {
+              "pos_1based": 5, 
+              "midpoint_offset": 0.0, 
+              "edge": "c1-c2"
+            }, 
+            {
+              "pos_1based": 6, 
+              "midpoint_offset": 0.0, 
+              "edge": "c2-c3"
+            }, 
+            {
+              "pos_1based": 7, 
+              "midpoint_offset": 0.0, 
+              "edge": "c1-c3"
+            }, 
+            {
+              "pos_1based": 8, 
+              "midpoint_offset": 0.0, 
+              "edge": "c1-c4"
+            }, 
+            {
+              "pos_1based": 9, 
+              "midpoint_offset": 0.0, 
+              "edge": "c2-c4"
+            }, 
+            {
+              "pos_1based": 10, 
+              "midpoint_offset": 0.0, 
+              "edge": "c3-c4"
+            }
+          ], 
+          "corner_nodes_match_first_4_node_ids": true, 
+          "element_id": 5
+        }
+      ]
+    }
+  }, 
+  "stage": "done", 
+  "messages_import": [], 
+  "product_version": "2026 R1", 
+  "tree_units_info": {
+    "tree_body_Volume": "0.0053473595869567179 [m m m]", 
+    "mesh_ElementSize_initial": "0 [m]", 
+    "tree_body_LengthZ": "0.080559143066406255 [m]", 
+    "tree_body_LengthY": "0.27 [m]", 
+    "tree_body_LengthX": "0.56690000534057616 [m]", 
+    "GeoData_Unit": "mm"
+  }
+}
