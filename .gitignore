@@ -25,6 +25,11 @@ dist/
 /results/definicion-piezas/mallas/export-calculix/*-geometria.inp
 /results/definicion-piezas/mallas/export-calculix/*-calculix.npz
 /results/definicion-piezas/deformacion-util-cul-02/*/geometria*.inp
+/results/definicion-piezas/deformacion-util-cul-02/*/*.dat
+/results/definicion-piezas/deformacion-util-cul-02/*/*.frd
+/results/definicion-piezas/deformacion-util-cul-02/*/*.12d
+/results/definicion-piezas/deformacion-util-cul-02/*/*.sta
+/results/definicion-piezas/deformacion-util-cul-02/*/*.cvg
 
 # Se conserva el archivo fuente oficial y los pasajes usados, no su árbol extraído
 /data/emplazamiento/fuentes/definicion-piezas/calculix-2.22/CalculiX/
