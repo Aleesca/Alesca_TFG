@@ -1,0 +1,26 @@
+{
+  "fecha_consulta": "2026-10-29",
+  "fuentes": [
+    {
+      "fabricante": "Schenck",
+      "url": "https://www.schenck-id.com/products/product-catalog/product-details/en-320-sbrk-c-520-sbrk-c-720-sbrk-c.html",
+      "archivo": "data/emplazamiento/fuentes/planificacion-procesos/equilibrado/schenck.html",
+      "sha256": "0EB382719AA8176132FBB8D2C39E895973D2E07AB871FD18269FF49D39262A13",
+      "seccion": "Range of application",
+      "pasaje_corto": "Unbalance correction by drilling into the counterweights in one or more correction steps.",
+      "hecho": "La máquina corrige por taladrado de contrapesos en uno o más pasos; esta fuente no prescribe un máximo universal de bolsillos."
+    },
+    {
+      "fabricante": "Cummins Engine Company",
+      "url": "https://storage.ua.prom.st/994512_21_instruktsiy__air_manual.pdf",
+      "archivo": "data/emplazamiento/fuentes/planificacion-procesos/equilibrado/cummins-l10-m11.pdf",
+      "sha256": "2E81A7CD4AE37906CEF39A3E841512B84832CE69C47050213D8A9F96259129B8",
+      "pagina_pdf": 288,
+      "pagina_impresa": "1-220",
+      "pasaje_corto": "minimum of 3.2 mm [0.125 inch] wall thickness",
+      "hecho": "El manual L10/M11 exige 3,2 mm de pared entre taladro de equilibrado y lateral del contrapeso de esos motores.",
+      "limite": "Ejemplo específico: no es una norma general ni una comprobación de fatiga de este diseño."
+    }
+  ],
+  "decision_estudio": "Para este CAD se eligen bolsillos Ø7,4×4 mm y un margen geométrico de 4 mm, comprobados en data/fabricacion/equilibrado-estudio.json. Las fuentes ilustran el procedimiento; no califican esta geometría concreta."
+}

@@ -47,6 +47,9 @@ utilizan y resolver esas dependencias sin reescribir las trazas de cálculo.
 
 ## Corrección y herramientas de estudio
 
+[ciguenal-equilibrado.step](estudio/ciguenal-equilibrado.step) es la copia
+corregida elegida para el CAD nominal; su geometría y límites están en
+[equilibrado-estudio.json](../fabricacion/equilibrado-estudio.json).
 [ciguenal-equilibrado-propuesta.step](estudio/ciguenal-equilibrado-propuesta.step)
 es una alternativa superada de Ø8 × 4 mm. Se conserva como entrada de
 [ligamentos-equilibrado.json](../fabricacion/ligamentos-equilibrado.json),

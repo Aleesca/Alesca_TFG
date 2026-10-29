@@ -349,14 +349,17 @@ El reparto por distancia del centro de masa a los planos x = −556,25 y
 los máximos medidos son 53,08 y 46,13 g·mm. Esta asignación de tolerancias
 no simula el desequilibrio inicial ni demuestra comportamiento rígido.
 
-Las zonas geométricas de corrección se enumeran en la traza de Fusion:
-bolsillos radiales Ø8, profundidad máxima 4 mm, en esos dos planos y
-direcciones cribadas cada 15°. Se comprueba que la sustracción deja un
-sólido y no corta las envolventes de comunicaciones. Elegir como máximo
-dos bolsillos no solapados por plano según el vector medido; si la retirada
-requerida rebasa las zonas, retener y decidir calidad. Sus capacidades no
-se suman si se solapan. No se retira material del CAD de entrega por una
-corrección que no se ha medido.
+Para el CAD nominal se adopta la corrección de estudio de
+[equilibrado-estudio.json](../data/fabricacion/equilibrado-estudio.json):
+un fresado radial de fondo plano Ø7,4 × 4 mm en el primer plano y tres en el
+segundo, con ángulos y centros registrados en ese archivo. El límite previo
+de dos era una elección de cribado, no una regla universal. Los cuatro
+fresados conservan un sólido, un margen elegido de 4 mm a las otras caras,
+entre bolsillos y a las envolventes de aceite, y 4 mm de material continuo
+bajo cada fondo. El STEP corregido es una copia de estudio; el CAD de entrega
+se mantiene. La elección no demuestra fatiga ni el equilibrado físico.
+Para una pieza física se mide el vector, se comprueba la geometría concreta
+de cualquier variación y se vuelve a medir después de corregir.
 
 ## Alcance del cierre y reproducción
 

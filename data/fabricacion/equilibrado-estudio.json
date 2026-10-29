@@ -1,0 +1,1278 @@
+{
+  "estado": "geometria_y_equilibrado_nominal_comprobados_para_estudio",
+  "fecha_utc": "2026-10-29T21:24:42.674039+00:00",
+  "criterio_elegido": "Máximo uno en primer plano y tres en segundo, Ø7,4×4 mm a los ángulos registrados. Margen geométrico mínimo elegido 4 mm a todas las caras originales excepto entrada, a otros bolsillos y a envolventes de aceite; espesor dirigido bajo TODO el fondo >=4 mm. Es una elección geométrica de estudio, no límite normativo de fatiga.",
+  "antes": {
+    "masa_g": 27705.84253221356,
+    "centro_masa_mm": [
+      -369.08817404212954,
+      -0.012328786149062677,
+      -0.0034673475356880442
+    ],
+    "planos": [
+      {
+        "x_mm": -556.25,
+        "U_YZ_g_mm": [
+          -96.92810395702699,
+          -23.76781438384107
+        ],
+        "modulo_g_mm": 99.7996309476591
+      },
+      {
+        "x_mm": -153.75,
+        "U_YZ_g_mm": [
+          -244.65130370223912,
+          -72.29797044439061
+        ],
+        "modulo_g_mm": 255.1102838648086
+      }
+    ]
+  },
+  "despues": {
+    "masa_g": 27700.504883709167,
+    "centro_masa_mm": [
+      -369.1101825375348,
+      -0.0021269431601195574,
+      -0.0006646720660599357
+    ],
+    "planos": [
+      {
+        "x_mm": -556.25,
+        "U_YZ_g_mm": [
+          -25.82035932991824,
+          -3.9892881119611108
+        ],
+        "modulo_g_mm": 26.126717657722146,
+        "limite_guardado_g_mm": 53.08
+      },
+      {
+        "x_mm": -153.75,
+        "U_YZ_g_mm": [
+          -33.09704006434537,
+          -14.4224636999972
+        ],
+        "modulo_g_mm": 36.10292952377438,
+        "limite_guardado_g_mm": 46.134
+      }
+    ]
+  },
+  "bolsillos": [
+    {
+      "plano_x_mm": -556.25,
+      "angulo_grados": 255,
+      "diametro_mm": 7.4,
+      "profundidad_mm": 4,
+      "boca_mm": [
+        -556.25,
+        -54.94016466889851,
+        -14.721172755064249
+      ],
+      "fin_mm": [
+        -556.25,
+        -51.07646136374224,
+        -13.685896574654166
+      ],
+      "entrada": {
+        "indice": 37,
+        "tipo": "Plane",
+        "area_mm2": 1517.3322259368238,
+        "caja_mm": [
+          [
+            -564.0,
+            -62.3204546604044,
+            -39.6366142087044
+          ],
+          [
+            -548.5,
+            -34.5175104552549,
+            54.2245524093412
+          ]
+        ],
+        "origin": [
+          -146.0,
+          -34.5175104552549,
+          54.2245524093412
+        ],
+        "normal": [
+          0.0,
+          0.958819734868193,
+          -0.284015344703923
+        ]
+      },
+      "clase_entrada": "cara plana periférica del contrapeso, normal sin componente axial",
+      "caras_proximas": [
+        {
+          "cara": {
+            "indice": 43,
+            "tipo": "Plane",
+            "area_mm2": 10344.7517329674,
+            "caja_mm": [
+              [
+                -548.5,
+                -62.9381586373815,
+                -80.0
+              ],
+              [
+                -548.5,
+                62.9381586373815,
+                80.0
+              ]
+            ],
+            "origin": [
+              -548.5,
+              0.0,
+              0.0
+            ],
+            "normal": [
+              -1.0,
+              0.0,
+              0.0
+            ]
+          },
+          "clase": "cara lateral axial del brazo/contrapeso",
+          "distancia_mm": 4.050000000000011
+        },
+        {
+          "cara": {
+            "indice": 168,
+            "tipo": "Plane",
+            "area_mm2": 10003.103531889508,
+            "caja_mm": [
+              [
+                -564.0,
+                -62.9381586373815,
+                -80.0
+              ],
+              [
+                -564.0,
+                62.9381586373815,
+                80.0
+              ]
+            ],
+            "origin": [
+              -564.0,
+              0.0,
+              0.0
+            ],
+            "normal": [
+              -1.0,
+              0.0,
+              0.0
+            ]
+          },
+          "clase": "cara lateral axial del brazo/contrapeso",
+          "distancia_mm": 4.050000000000082
+        },
+        {
+          "cara": {
+            "indice": 169,
+            "tipo": "Torus",
+            "area_mm2": 533.6258773193018,
+            "caja_mm": [
+              [
+                -565.5,
+                -37.0,
+                -37.0
+              ],
+              [
+                -564.0,
+                37.0,
+                37.0
+              ]
+            ],
+            "origin": [
+              -565.5,
+              -8.88178419700125e-15,
+              -1.06581410364015e-14
+            ],
+            "axis": [
+              -1.0,
+              0.0,
+              0.0
+            ]
+          },
+          "clase": "acuerdo toroidal, protegido sin retirada",
+          "distancia_mm": 16.38661426621237
+        },
+        {
+          "cara": {
+            "indice": 167,
+            "tipo": "Cylinder",
+            "area_mm2": 111.5265392024313,
+            "caja_mm": [
+              [
+                -566.0,
+                -35.5,
+                -35.5
+              ],
+              [
+                -565.5,
+                35.5,
+                35.5
+              ]
+            ],
+            "origin": [
+              -145.0,
+              0.0,
+              0.0
+            ],
+            "axis": [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            "radius": 35.5
+          },
+          "clase": "contorno cilíndrico original, protegido sin atribuirle función",
+          "distancia_mm": 18.24296737370841
+        },
+        {
+          "cara": {
+            "indice": 165,
+            "tipo": "Plane",
+            "area_mm2": 433.5397861953922,
+            "caja_mm": [
+              [
+                -566.0,
+                -35.5,
+                -35.5
+              ],
+              [
+                -566.0,
+                35.5,
+                35.5
+              ]
+            ],
+            "origin": [
+              -566.0,
+              0.0,
+              0.0
+            ],
+            "normal": [
+              -1.0,
+              0.0,
+              0.0
+            ]
+          },
+          "clase": "cara lateral axial del brazo/contrapeso",
+          "distancia_mm": 18.401246115363744
+        },
+        {
+          "cara": {
+            "indice": 166,
+            "tipo": "Torus",
+            "area_mm2": 481.81045421358704,
+            "caja_mm": [
+              [
+                -567.5,
+                -33.5,
+                -33.5
+              ],
+              [
+                -566.0,
+                33.5,
+                33.5
+              ]
+            ],
+            "origin": [
+              -567.5,
+              0.0,
+              3.5527136788005e-15
+            ],
+            "axis": [
+              -1.0,
+              0.0,
+              0.0
+            ]
+          },
+          "clase": "acuerdo toroidal, protegido sin retirada",
+          "distancia_mm": 20.300710182559193
+        },
+        {
+          "cara": {
+            "indice": 42,
+            "tipo": "Cylinder",
+            "area_mm2": 239.33540980899312,
+            "caja_mm": [
+              [
+                -564.0,
+                -62.9381586373815,
+                -54.0268853898624
+              ],
+              [
+                -548.5,
+                -59.000810630623306,
+                -39.6366142087044
+              ]
+            ],
+            "origin": [
+              -556.25,
+              -47.9381586373815,
+              -43.8968443792632
+            ],
+            "axis": [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            "radius": 15.000000000000002
+          },
+          "clase": "contorno cilíndrico original, protegido sin atribuirle función",
+          "distancia_mm": 21.786959504043907
+        },
+        {
+          "cara": {
+            "indice": 174,
+            "tipo": "Cylinder",
+            "area_mm2": 13873.27315825254,
+            "caja_mm": [
+              [
+                -636.5,
+                -32.00000000000001,
+                -32.0
+              ],
+              [
+                -567.5,
+                31.999999999999996,
+                32.000000000000014
+              ]
+            ],
+            "origin": [
+              -110.0,
+              0.0,
+              0.0
+            ],
+            "axis": [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            "radius": 32.0
+          },
+          "clase": "diámetro de apoyo o muñequilla, protegido",
+          "distancia_mm": 22.201431607101757
+        }
+      ],
+      "minimo_a_todas_otras_caras_mm": 4.050000000000011,
+      "fondo_cilindro_macizo_incluido_mm": 4,
+      "volumen_retirado_cm3": 0.1719232515257526
+    },
+    {
+      "plano_x_mm": -153.75,
+      "angulo_grados": 244,
+      "diametro_mm": 7.4,
+      "profundidad_mm": 4,
+      "boca_mm": [
+        -153.75,
+        -59.120931471958784,
+        -28.83520494524339
+      ],
+      "fin_mm": [
+        -153.75,
+        -55.52575528676212,
+        -27.08172035808708
+      ],
+      "entrada": {
+        "indice": 85,
+        "tipo": "Plane",
+        "area_mm2": 1517.3322259368206,
+        "caja_mm": [
+          [
+            -161.50000000000003,
+            -62.3204546604044,
+            -39.6366142087044
+          ],
+          [
+            -146.0,
+            -34.5175104552549,
+            54.2245524093412
+          ]
+        ],
+        "origin": [
+          -146.0,
+          -34.5175104552549,
+          54.2245524093412
+        ],
+        "normal": [
+          0.0,
+          0.958819734868193,
+          -0.284015344703923
+        ]
+      },
+      "clase_entrada": "cara plana periférica del contrapeso, normal sin componente axial",
+      "caras_proximas": [
+        {
+          "cara": {
+            "indice": 97,
+            "tipo": "Plane",
+            "area_mm2": 10003.103531889508,
+            "caja_mm": [
+              [
+                -146.0,
+                -62.9381586373815,
+                -80.0
+              ],
+              [
+                -146.0,
+                62.9381586373815,
+                80.0
+              ]
+            ],
+            "origin": [
+              -146.0,
+              0.0,
+              0.0
+            ],
+            "normal": [
+              -1.0,
+              0.0,
+              0.0
+            ]
+          },
+          "clase": "cara lateral axial del brazo/contrapeso",
+          "distancia_mm": 4.049999999999994
+        },
+        {
+          "cara": {
+            "indice": 84,
+            "tipo": "Plane",
+            "area_mm2": 10344.751732967401,
+            "caja_mm": [
+              [
+                -161.50000000000003,
+                -62.9381586373815,
+                -80.0
+              ],
+              [
+                -161.50000000000003,
+                62.9381586373815,
+                80.0
+              ]
+            ],
+            "origin": [
+              -161.50000000000003,
+              0.0,
+              0.0
+            ],
+            "normal": [
+              -1.0,
+              0.0,
+              0.0
+            ]
+          },
+          "clase": "cara lateral axial del brazo/contrapeso",
+          "distancia_mm": 4.050000000000029
+        },
+        {
+          "cara": {
+            "indice": 90,
+            "tipo": "Cylinder",
+            "area_mm2": 239.33540980899144,
+            "caja_mm": [
+              [
+                -161.50000000000003,
+                -62.9381586373815,
+                -54.0268853898624
+              ],
+              [
+                -146.0,
+                -59.000810630623306,
+                -39.6366142087044
+              ]
+            ],
+            "origin": [
+              -153.75,
+              -47.9381586373815,
+              -43.8968443792632
+            ],
+            "axis": [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            "radius": 15.000000000000002
+          },
+          "clase": "contorno cilíndrico original, protegido sin atribuirle función",
+          "distancia_mm": 7.258961715171074
+        },
+        {
+          "cara": {
+            "indice": 89,
+            "tipo": "Cylinder",
+            "area_mm2": 2056.8525824048406,
+            "caja_mm": [
+              [
+                -161.50000000000003,
+                -59.000810630623306,
+                -80.0
+              ],
+              [
+                -146.0,
+                59.000810630623306,
+                -54.0268853898624
+              ]
+            ],
+            "origin": [
+              -153.75,
+              0.0,
+              0.0
+            ],
+            "axis": [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            "radius": 80.0
+          },
+          "clase": "contorno cilíndrico original, protegido sin atribuirle función",
+          "distancia_mm": 20.991483499358417
+        },
+        {
+          "cara": {
+            "indice": 99,
+            "tipo": "Torus",
+            "area_mm2": 533.6258773193018,
+            "caja_mm": [
+              [
+                -146.0,
+                -37.0,
+                -37.0
+              ],
+              [
+                -144.5,
+                37.0,
+                37.0
+              ]
+            ],
+            "origin": [
+              -144.5,
+              -8.88178419700125e-15,
+              -1.06581410364015e-14
+            ],
+            "axis": [
+              -1.0,
+              0.0,
+              0.0
+            ]
+          },
+          "clase": "acuerdo toroidal, protegido sin retirada",
+          "distancia_mm": 25.106869775367656
+        },
+        {
+          "cara": {
+            "indice": 98,
+            "tipo": "Cylinder",
+            "area_mm2": 111.52653920243924,
+            "caja_mm": [
+              [
+                -144.5,
+                -35.5,
+                -35.5
+              ],
+              [
+                -144.0,
+                35.5,
+                35.5
+              ]
+            ],
+            "origin": [
+              -145.0,
+              0.0,
+              0.0
+            ],
+            "axis": [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            "radius": 35.5
+          },
+          "clase": "contorno cilíndrico original, protegido sin atribuirle función",
+          "distancia_mm": 26.857756778116748
+        },
+        {
+          "cara": {
+            "indice": 94,
+            "tipo": "Plane",
+            "area_mm2": 433.5397861953922,
+            "caja_mm": [
+              [
+                -144.0,
+                -35.5,
+                -35.5
+              ],
+              [
+                -144.0,
+                35.5,
+                35.5
+              ]
+            ],
+            "origin": [
+              -144.0,
+              0.0,
+              0.0
+            ],
+            "normal": [
+              -1.0,
+              0.0,
+              0.0
+            ]
+          },
+          "clase": "cara lateral axial del brazo/contrapeso",
+          "distancia_mm": 26.96551685305654
+        },
+        {
+          "cara": {
+            "indice": 96,
+            "tipo": "Torus",
+            "area_mm2": 481.81045421358704,
+            "caja_mm": [
+              [
+                -144.0,
+                -33.5,
+                -33.5
+              ],
+              [
+                -142.5,
+                33.5,
+                33.5
+              ]
+            ],
+            "origin": [
+              -142.5,
+              0.0,
+              3.5527136788005e-15
+            ],
+            "axis": [
+              -1.0,
+              0.0,
+              0.0
+            ]
+          },
+          "clase": "acuerdo toroidal, protegido sin retirada",
+          "distancia_mm": 28.91801084905537
+        }
+      ],
+      "minimo_a_todas_otras_caras_mm": 4.049999999999994,
+      "fondo_cilindro_macizo_incluido_mm": 4,
+      "volumen_retirado_cm3": 0.1684337940560195
+    },
+    {
+      "plano_x_mm": -153.75,
+      "angulo_grados": 255,
+      "diametro_mm": 7.4,
+      "profundidad_mm": 4,
+      "boca_mm": [
+        -153.75,
+        -54.94016466889851,
+        -14.721172755064249
+      ],
+      "fin_mm": [
+        -153.75,
+        -51.07646136374224,
+        -13.685896574654166
+      ],
+      "entrada": {
+        "indice": 85,
+        "tipo": "Plane",
+        "area_mm2": 1517.3322259368206,
+        "caja_mm": [
+          [
+            -161.50000000000003,
+            -62.3204546604044,
+            -39.6366142087044
+          ],
+          [
+            -146.0,
+            -34.5175104552549,
+            54.2245524093412
+          ]
+        ],
+        "origin": [
+          -146.0,
+          -34.5175104552549,
+          54.2245524093412
+        ],
+        "normal": [
+          0.0,
+          0.958819734868193,
+          -0.284015344703923
+        ]
+      },
+      "clase_entrada": "cara plana periférica del contrapeso, normal sin componente axial",
+      "caras_proximas": [
+        {
+          "cara": {
+            "indice": 97,
+            "tipo": "Plane",
+            "area_mm2": 10003.103531889508,
+            "caja_mm": [
+              [
+                -146.0,
+                -62.9381586373815,
+                -80.0
+              ],
+              [
+                -146.0,
+                62.9381586373815,
+                80.0
+              ]
+            ],
+            "origin": [
+              -146.0,
+              0.0,
+              0.0
+            ],
+            "normal": [
+              -1.0,
+              0.0,
+              0.0
+            ]
+          },
+          "clase": "cara lateral axial del brazo/contrapeso",
+          "distancia_mm": 4.049999999999994
+        },
+        {
+          "cara": {
+            "indice": 84,
+            "tipo": "Plane",
+            "area_mm2": 10344.751732967401,
+            "caja_mm": [
+              [
+                -161.50000000000003,
+                -62.9381586373815,
+                -80.0
+              ],
+              [
+                -161.50000000000003,
+                62.9381586373815,
+                80.0
+              ]
+            ],
+            "origin": [
+              -161.50000000000003,
+              0.0,
+              0.0
+            ],
+            "normal": [
+              -1.0,
+              0.0,
+              0.0
+            ]
+          },
+          "clase": "cara lateral axial del brazo/contrapeso",
+          "distancia_mm": 4.050000000000029
+        },
+        {
+          "cara": {
+            "indice": 99,
+            "tipo": "Torus",
+            "area_mm2": 533.6258773193018,
+            "caja_mm": [
+              [
+                -146.0,
+                -37.0,
+                -37.0
+              ],
+              [
+                -144.5,
+                37.0,
+                37.0
+              ]
+            ],
+            "origin": [
+              -144.5,
+              -8.88178419700125e-15,
+              -1.06581410364015e-14
+            ],
+            "axis": [
+              -1.0,
+              0.0,
+              0.0
+            ]
+          },
+          "clase": "acuerdo toroidal, protegido sin retirada",
+          "distancia_mm": 16.386614266212348
+        },
+        {
+          "cara": {
+            "indice": 98,
+            "tipo": "Cylinder",
+            "area_mm2": 111.52653920243924,
+            "caja_mm": [
+              [
+                -144.5,
+                -35.5,
+                -35.5
+              ],
+              [
+                -144.0,
+                35.5,
+                35.5
+              ]
+            ],
+            "origin": [
+              -145.0,
+              0.0,
+              0.0
+            ],
+            "axis": [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            "radius": 35.5
+          },
+          "clase": "contorno cilíndrico original, protegido sin atribuirle función",
+          "distancia_mm": 18.24296737370839
+        },
+        {
+          "cara": {
+            "indice": 94,
+            "tipo": "Plane",
+            "area_mm2": 433.5397861953922,
+            "caja_mm": [
+              [
+                -144.0,
+                -35.5,
+                -35.5
+              ],
+              [
+                -144.0,
+                35.5,
+                35.5
+              ]
+            ],
+            "origin": [
+              -144.0,
+              0.0,
+              0.0
+            ],
+            "normal": [
+              -1.0,
+              0.0,
+              0.0
+            ]
+          },
+          "clase": "cara lateral axial del brazo/contrapeso",
+          "distancia_mm": 18.401246115363733
+        },
+        {
+          "cara": {
+            "indice": 96,
+            "tipo": "Torus",
+            "area_mm2": 481.81045421358704,
+            "caja_mm": [
+              [
+                -144.0,
+                -33.5,
+                -33.5
+              ],
+              [
+                -142.5,
+                33.5,
+                33.5
+              ]
+            ],
+            "origin": [
+              -142.5,
+              0.0,
+              3.5527136788005e-15
+            ],
+            "axis": [
+              -1.0,
+              0.0,
+              0.0
+            ]
+          },
+          "clase": "acuerdo toroidal, protegido sin retirada",
+          "distancia_mm": 20.30071018255918
+        },
+        {
+          "cara": {
+            "indice": 90,
+            "tipo": "Cylinder",
+            "area_mm2": 239.33540980899144,
+            "caja_mm": [
+              [
+                -161.50000000000003,
+                -62.9381586373815,
+                -54.0268853898624
+              ],
+              [
+                -146.0,
+                -59.000810630623306,
+                -39.6366142087044
+              ]
+            ],
+            "origin": [
+              -153.75,
+              -47.9381586373815,
+              -43.8968443792632
+            ],
+            "axis": [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            "radius": 15.000000000000002
+          },
+          "clase": "contorno cilíndrico original, protegido sin atribuirle función",
+          "distancia_mm": 21.786959504043907
+        },
+        {
+          "cara": {
+            "indice": 95,
+            "tipo": "Cylinder",
+            "area_mm2": 12938.237174556087,
+            "caja_mm": [
+              [
+                -142.5,
+                -32.0,
+                -31.999999999999993
+              ],
+              [
+                -77.9999999999997,
+                32.0,
+                32.000000000000014
+              ]
+            ],
+            "origin": [
+              -110.0,
+              0.0,
+              0.0
+            ],
+            "axis": [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            "radius": 32.0
+          },
+          "clase": "diámetro de apoyo o muñequilla, protegido",
+          "distancia_mm": 22.201431607101757
+        }
+      ],
+      "minimo_a_todas_otras_caras_mm": 4.049999999999994,
+      "fondo_cilindro_macizo_incluido_mm": 4,
+      "volumen_retirado_cm3": 0.1719232515257538
+    },
+    {
+      "plano_x_mm": -153.75,
+      "angulo_grados": 270,
+      "diametro_mm": 7.4,
+      "profundidad_mm": 4,
+      "boca_mm": [
+        -153.75,
+        -50.579554637180365,
+        -9.291313453308239e-15
+      ],
+      "fin_mm": [
+        -153.75,
+        -46.579554637180365,
+        -8.556525373819826e-15
+      ],
+      "entrada": {
+        "indice": 85,
+        "tipo": "Plane",
+        "area_mm2": 1517.3322259368206,
+        "caja_mm": [
+          [
+            -161.50000000000003,
+            -62.3204546604044,
+            -39.6366142087044
+          ],
+          [
+            -146.0,
+            -34.5175104552549,
+            54.2245524093412
+          ]
+        ],
+        "origin": [
+          -146.0,
+          -34.5175104552549,
+          54.2245524093412
+        ],
+        "normal": [
+          0.0,
+          0.958819734868193,
+          -0.284015344703923
+        ]
+      },
+      "clase_entrada": "cara plana periférica del contrapeso, normal sin componente axial",
+      "caras_proximas": [
+        {
+          "cara": {
+            "indice": 97,
+            "tipo": "Plane",
+            "area_mm2": 10003.103531889508,
+            "caja_mm": [
+              [
+                -146.0,
+                -62.9381586373815,
+                -80.0
+              ],
+              [
+                -146.0,
+                62.9381586373815,
+                80.0
+              ]
+            ],
+            "origin": [
+              -146.0,
+              0.0,
+              0.0
+            ],
+            "normal": [
+              -1.0,
+              0.0,
+              0.0
+            ]
+          },
+          "clase": "cara lateral axial del brazo/contrapeso",
+          "distancia_mm": 4.049999999999994
+        },
+        {
+          "cara": {
+            "indice": 84,
+            "tipo": "Plane",
+            "area_mm2": 10344.751732967401,
+            "caja_mm": [
+              [
+                -161.50000000000003,
+                -62.9381586373815,
+                -80.0
+              ],
+              [
+                -161.50000000000003,
+                62.9381586373815,
+                80.0
+              ]
+            ],
+            "origin": [
+              -161.50000000000003,
+              0.0,
+              0.0
+            ],
+            "normal": [
+              -1.0,
+              0.0,
+              0.0
+            ]
+          },
+          "clase": "cara lateral axial del brazo/contrapeso",
+          "distancia_mm": 4.050000000000029
+        },
+        {
+          "cara": {
+            "indice": 99,
+            "tipo": "Torus",
+            "area_mm2": 533.6258773193018,
+            "caja_mm": [
+              [
+                -146.0,
+                -37.0,
+                -37.0
+              ],
+              [
+                -144.5,
+                37.0,
+                37.0
+              ]
+            ],
+            "origin": [
+              -144.5,
+              -8.88178419700125e-15,
+              -1.06581410364015e-14
+            ],
+            "axis": [
+              -1.0,
+              0.0,
+              0.0
+            ]
+          },
+          "clase": "acuerdo toroidal, protegido sin retirada",
+          "distancia_mm": 10.400498403765264
+        },
+        {
+          "cara": {
+            "indice": 98,
+            "tipo": "Cylinder",
+            "area_mm2": 111.52653920243924,
+            "caja_mm": [
+              [
+                -144.5,
+                -35.5,
+                -35.5
+              ],
+              [
+                -144.0,
+                35.5,
+                35.5
+              ]
+            ],
+            "origin": [
+              -145.0,
+              0.0,
+              0.0
+            ],
+            "axis": [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            "radius": 35.5
+          },
+          "clase": "contorno cilíndrico original, protegido sin atribuirle función",
+          "distancia_mm": 12.391893759965214
+        },
+        {
+          "cara": {
+            "indice": 94,
+            "tipo": "Plane",
+            "area_mm2": 433.5397861953922,
+            "caja_mm": [
+              [
+                -144.0,
+                -35.5,
+                -35.5
+              ],
+              [
+                -144.0,
+                35.5,
+                35.5
+              ]
+            ],
+            "origin": [
+              -144.0,
+              0.0,
+              0.0
+            ],
+            "normal": [
+              -1.0,
+              0.0,
+              0.0
+            ]
+          },
+          "clase": "cara lateral axial del brazo/contrapeso",
+          "distancia_mm": 12.623748688811293
+        },
+        {
+          "cara": {
+            "indice": 96,
+            "tipo": "Torus",
+            "area_mm2": 481.81045421358704,
+            "caja_mm": [
+              [
+                -144.0,
+                -33.5,
+                -33.5
+              ],
+              [
+                -142.5,
+                33.5,
+                33.5
+              ]
+            ],
+            "origin": [
+              -142.5,
+              0.0,
+              3.5527136788005e-15
+            ],
+            "axis": [
+              -1.0,
+              0.0,
+              0.0
+            ]
+          },
+          "clase": "acuerdo toroidal, protegido sin retirada",
+          "distancia_mm": 14.411011397781433
+        },
+        {
+          "cara": {
+            "indice": 95,
+            "tipo": "Cylinder",
+            "area_mm2": 12938.237174556087,
+            "caja_mm": [
+              [
+                -142.5,
+                -32.0,
+                -31.999999999999993
+              ],
+              [
+                -77.9999999999997,
+                32.0,
+                32.000000000000014
+              ]
+            ],
+            "origin": [
+              -110.0,
+              0.0,
+              0.0
+            ],
+            "axis": [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            "radius": 32.0
+          },
+          "clase": "diámetro de apoyo o muñequilla, protegido",
+          "distancia_mm": 16.418462577797218
+        },
+        {
+          "cara": {
+            "indice": 83,
+            "tipo": "Cylinder",
+            "area_mm2": 446.106156809749,
+            "caja_mm": [
+              [
+                -163.5,
+                -35.5,
+                8.5
+              ],
+              [
+                -161.50000000000003,
+                35.5,
+                79.50000000000001
+              ]
+            ],
+            "origin": [
+              -162.5,
+              0.0,
+              44.0
+            ],
+            "axis": [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            "radius": 35.5
+          },
+          "clase": "contorno cilíndrico original, protegido sin atribuirle función",
+          "distancia_mm": 27.02886070723276
+        }
+      ],
+      "minimo_a_todas_otras_caras_mm": 4.049999999999994,
+      "fondo_cilindro_macizo_incluido_mm": 4,
+      "volumen_retirado_cm3": 0.17203361371058679
+    }
+  ],
+  "minimo_entre_bolsillos_mm": 5.094977169113645,
+  "minimo_a_envolventes_toleradas_aceite_mm": 44.543457481722506,
+  "masa_retirada_g": 5.3376485043918365,
+  "un_solido": true,
+  "original_modificado": false,
+  "metodo": "Distancias mínimas de BRep finitas; exclusión únicamente de la cara plana que contiene la boca. Inclusión de cilindro Ø7,4 de 4 mm de longitud bajo cada fondo mediante diferencia vacía con el sólido corregido conjunto. No muestrea rayos ni confunde distancia euclídea con espesor dirigido.",
+  "limites": "Geometría nominal, densidad homogénea 7800 kg/m3 y rotor desnudo rígido como hipótesis. No demuestra fatiga, tensiones de servicio ni residual físico; el fresado se gobierna por el vector medido y la entrega por una segunda medición. No se adopta el límite de pared del motor Cummins como requisito de este cigüeñal.",
+  "modelo": "data/cad/estudio/ciguenal-equilibrado.step",
+  "sha256_modelo": "a87ccb6f7742eb9d5a0bf444c007e521291528b48f614a72c86e09bccaaffbcc",
+  "huellas_sha256": {
+    "data/cad/estudio/ciguenal-estudio.f3d": "65f218f8c021fa3fd5007036ee61768d31c059fa3b9a80285312c5e5a4ebcc0c",
+    "data/fabricacion/conductos-y-equilibrado-nominal.json": "1eff74914fbbf267c0ca1abe267a971b13706708044d346f319f43c073e977ea",
+    "scripts/fusion_cerrar_equilibrado.py": "af9b655e977adbc3532b7fbb1c3998291f3acccff1e9b8179b10902e8382f9b2",
+    "scripts/fusion_estudio_fabricacion.py": "fdf2afa83940bcfb3027d86f2cf03e79fa556d0fbab5532f51ba6589b843eaa1",
+    "scripts/fusion_corregir_equilibrado_nominal.py": "64ba9f646da02384c6ad2f7b708f7fb3ed52447cac218fe675166e6c554f7d86",
+    "scripts/fusion_ligamentos_equilibrado.py": "e60d8ec7ba9c80072edc0a846b346c1899fbf20c78cd8ce1808b39671628f9bc"
+  }
+}
