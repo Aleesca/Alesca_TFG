@@ -78,15 +78,15 @@ solape axial por sí solo no demuestra la boca física completa. El muestreo de
 257 puntos de cada lazo interior NURBS sitúa sus distancias al eje en 2,5 mm
 y verifica el criterio de borde del cilindro Ø5 sobre el muñón en los ocho ejes.
 Las caras cónicas medidas
-coinciden con 140° y 0,910 mm nominales. Las envolventes toleradas siguen sin
-demostrarse. Las mediciones no acreditan contacto efectivo
+coinciden con 140° y 0,910 mm nominales. La comprobación de las caras
+finitas está en la sección de las cuatro redes. Las mediciones no acreditan contacto efectivo
 ni capacidad del amarre. Los índices de caras corresponden a cada importación y no son
 persistentes.
 
 La [decisión de cierre](../data/fabricacion/decisiones-cierre-operaciones-2026-10-28.json)
 deja escrito el método para cubrir los extremos de diámetro, entrada, dirección
 y profundidad, y cinco combinaciones críticas, con la punta en el nominal de
-140°. El núcleo y la comunicación de las cuatro redes ya pasan: con los ejes separados, la intersección de los cilindros de Ø4,95 mm sigue siendo positiva y el sobrepaso con errores queda en 4,75 mm, por encima de cero. Las ocho bocas, con Ø5,05 mm, entrada de 0,05 mm y con el recentrado de 0,10 mm, dejan un solo lump dentro del intervalo axial de la cara del muñón. En tres bocas hay otro lump fuera de ese intervalo. Ese lump no corta el cuerpo y una parte, entre 39,45 y 44,94 mm³, es cilíndrica: no cabe en la punta de 140°. Engordado 0,2 mm, ese lump corta otras caras junto al nudo en las redes 1, 2 y 4. En cada una, dos caras reúnen casi toda la intersección: 33,2 mm² y 20,5 mm² en la red 1, y 31,4 mm² y 20,5 mm² en las redes 2 y 4. El resto queda por debajo de 3,5 mm². En la red 3 ninguna cara contiene el nudo y la intersección con el plano X = −372 mm es nula. El solape axial no demuestra que el lazo completo permanezca en la cara finita. Las distancias de la envolvente a las caras próximas no se usan: en la red 3 el nudo está dentro de la herramienta y Fusion devolvió una distancia positiva. El desbarbado sigue sin método adoptado:
+140°. El núcleo y la comunicación de las cuatro redes ya pasan: con los ejes separados, la intersección de los cilindros de Ø4,95 mm sigue siendo positiva y el sobrepaso con errores queda en 4,75 mm, por encima de cero. Las ocho bocas, con Ø5,05 mm, entrada de 0,05 mm y con el recentrado de 0,10 mm, dejan un solo lump dentro del intervalo axial de la cara del muñón. En tres bocas hay otro lump fuera de ese intervalo. Ese lump no corta el cuerpo y una parte, entre 39,45 y 44,94 mm³, es cilíndrica: no cabe en la punta de 140°. Engordado 0,2 mm, ese lump corta otras caras junto al nudo en las redes 1, 2 y 4. En cada una, dos caras reúnen casi toda la intersección: 33,2 mm² y 20,5 mm² en la red 1, y 31,4 mm² y 20,5 mm² en las redes 2 y 4. El resto queda por debajo de 3,5 mm². En la red 3 ninguna cara contiene el nudo y la intersección con el plano X = −372 mm es nula. El solape axial no basta; la sección de las cuatro redes registra la comprobación sobre la cara finita. Las distancias de la envolvente a las caras próximas no se usan: en la red 3 el nudo está dentro de la herramienta y Fusion devolvió una distancia positiva. El desbarbado sigue sin método adoptado:
 tras el segundo taladro se exige la intersección y las dos bocas, y la pieza
 se retiene antes de inducción. La dureza de lote no existe; la estimación
 preliminar puede usar las ventanas de compra ya escritas, 65–100 HBW y
@@ -309,6 +309,31 @@ se conserva, salvo las correcciones de equilibrio que lleguen a aprobarse.
 Estos controles son puntos de parada dentro de los bloques existentes.
 No añaden una espera física ni un retorno distinto de los ya previstos en
 la distribución; su ubicación y capacidad siguen pendientes.
+
+### Comprobación continua de las cuatro redes
+
+La [comprobación de caras finitas y comunicación](../data/fabricacion/conductos-y-equilibrado-nominal.json)
+completa los treinta casos discretos anteriores sobre una copia identificada
+de P-CIG-5-C en F3D. Incluye Ø4,95–5,05 mm, entrada 0,05 mm, recentrado
+adicional 0,10 mm, dirección 0,1°, profundidad 0,20 mm y punta de 140°.
+El cilindro que contiene todas esas perturbaciones amplía también sus
+tapas en 0,155407 mm; no se limita a aumentar su radio.
+
+En cada una de las ocho bocas, la envolvente intersecta exclusivamente la
+entrada exterior prevista y paredes o conos de la misma red. La
+clasificación compara ejes, radios, semiángulos y tramo exterior de las
+caras BRep; no traslada índices desde otra importación. Cada pareja
+contiene además una esfera común positiva bajo las tolerancias, con radio
+mínimo de aproximadamente 2,193 mm, o 2,209 mm en la red 3. Quedan
+comprobadas la comunicación y la ausencia de otras salidas en ese CAD
+final nominal para el intervalo considerado.
+
+Esta conclusión no calcula pared mínima, caudal o fatiga, ni reconstruye
+el estado previo real de taladrado. La cualificación del proceso conserva
+la comprobación de entradas y fondos desde las referencias mecanizadas y
+el control interior posterior. El desbarbado, la inspección y la evacuación
+se especifican a continuación; no se pide al usuario una geometría nueva
+para definirlos.
 
 ### Desarrollo preliminar de desbarbado y CIG-03 a CIG-06
 

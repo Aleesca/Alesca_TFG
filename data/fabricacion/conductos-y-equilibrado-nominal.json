@@ -1,0 +1,817 @@
+{
+  "fecha_utc": "2026-10-29T16:49:15.361478+00:00",
+  "fuente": {
+    "archivo": "data/cad/estudio/ciguenal-estudio.f3d",
+    "caras": 176,
+    "revision_cuerpo_importado": "0f7dc45e-4ee9-4ba6-ac10-f4fabcd04c01",
+    "precision": "VeryHigh; propiedades nominales del CAD, no medida de lote"
+  },
+  "conductos": {
+    "parametros": {
+      "diametro_mm": [
+        4.95,
+        5.05
+      ],
+      "traslacion_entrada_mm": 0.05,
+      "recentrado_adicional_mm": 0.1,
+      "direccion_grados": 0.1,
+      "profundidad_mm": 0.2,
+      "punta_grados": 140
+    },
+    "metodo": "Cilindro exterior con radio y tapas ampliados para contener todas las perturbaciones; intersección de cada cara BRep finita. Clasificación por eje, radio, semiángulo y tramo exterior, sin trasladar índices STEP a F3D.",
+    "resultado": "Ocho entradas previstas, paredes y conos de su propia red; ninguna cara ajena intersectada por las envolventes. Esferas interiores positivas prueban comunicación del intervalo.",
+    "limite": "Sobre el CAD final nominal identificado, sin margen de pared mínima ni hidráulica/fatiga; la preforma y el estado previo real de taladrado no se reconstruyen aquí. No sustituye inspección/desbarbado ni aceptación física.",
+    "bocas": [
+      {
+        "red": 1,
+        "boca": 1,
+        "punto_mm": [
+          -184,
+          21.213203435596427,
+          65.21320343559643
+        ],
+        "direccion": [
+          0.6821885914610828,
+          -0.2894281074421386,
+          -0.671453718660345
+        ],
+        "distancia_nudo_mm": 73.29351535022317,
+        "intervalo_axial_envolvente_mm": [
+          -5.155406954123893,
+          79.56794714586923
+        ],
+        "radio_envolvente_mm": 2.822598893200963,
+        "margen_axial_anadido_mm": 0.15540695412389322,
+        "radio_esfera_comun_interior_mm": 2.192759060917254,
+        "caras_intersectadas": [
+          {
+            "cara_indice_importacion": 18,
+            "tipo": "Cylinder",
+            "clasificacion": "conducto de la misma red",
+            "ejes_de_taladro_coincidentes": [
+              [
+                1,
+                1
+              ]
+            ],
+            "area_interseccion_mm2": 1124.7040341967672
+          },
+          {
+            "cara_indice_importacion": 19,
+            "tipo": "Cylinder",
+            "clasificacion": "conducto de la misma red",
+            "ejes_de_taladro_coincidentes": [
+              [
+                1,
+                1
+              ]
+            ],
+            "area_interseccion_mm2": 53.37850236552282
+          },
+          {
+            "cara_indice_importacion": 20,
+            "tipo": "Cone",
+            "clasificacion": "conducto de la misma red",
+            "ejes_de_taladro_coincidentes": [
+              [
+                1,
+                1
+              ]
+            ],
+            "area_interseccion_mm2": 20.89508170077427
+          },
+          {
+            "cara_indice_importacion": 21,
+            "tipo": "Cylinder",
+            "clasificacion": "conducto de la misma red",
+            "ejes_de_taladro_coincidentes": [
+              [
+                1,
+                2
+              ]
+            ],
+            "area_interseccion_mm2": 8.611141533045204
+          },
+          {
+            "cara_indice_importacion": 23,
+            "tipo": "Cylinder",
+            "clasificacion": "conducto de la misma red",
+            "ejes_de_taladro_coincidentes": [
+              [
+                1,
+                2
+              ]
+            ],
+            "area_interseccion_mm2": 8.6108689410245
+          },
+          {
+            "cara_indice_importacion": 103,
+            "tipo": "Cylinder",
+            "clasificacion": "entrada exterior prevista",
+            "ejes_de_taladro_coincidentes": [],
+            "area_interseccion_mm2": 7.966882195680617
+          }
+        ],
+        "caras_ajenas": 0
+      },
+      {
+        "red": 1,
+        "boca": 2,
+        "punto_mm": [
+          -112.6,
+          22.62741699796952,
+          22.627416997969522
+        ],
+        "direccion": [
+          -0.6720783823907037,
+          -0.7106260660595918,
+          -0.208137555860935
+        ],
+        "distancia_nudo_mm": 31.84152408514667,
+        "intervalo_axial_envolvente_mm": [
+          -5.155406954123893,
+          38.115955880792725
+        ],
+        "radio_envolvente_mm": 2.750251529475224,
+        "margen_axial_anadido_mm": 0.15540695412389322,
+        "radio_esfera_comun_interior_mm": 2.265106397095161,
+        "caras_intersectadas": [
+          {
+            "cara_indice_importacion": 18,
+            "tipo": "Cylinder",
+            "clasificacion": "conducto de la misma red",
+            "ejes_de_taladro_coincidentes": [
+              [
+                1,
+                1
+              ]
+            ],
+            "area_interseccion_mm2": 6.956860442448237
+          },
+          {
+            "cara_indice_importacion": 19,
+            "tipo": "Cylinder",
+            "clasificacion": "conducto de la misma red",
+            "ejes_de_taladro_coincidentes": [
+              [
+                1,
+                1
+              ]
+            ],
+            "area_interseccion_mm2": 6.958544064566579
+          },
+          {
+            "cara_indice_importacion": 21,
+            "tipo": "Cylinder",
+            "clasificacion": "conducto de la misma red",
+            "ejes_de_taladro_coincidentes": [
+              [
+                1,
+                2
+              ]
+            ],
+            "area_interseccion_mm2": 473.3850987584405
+          },
+          {
+            "cara_indice_importacion": 22,
+            "tipo": "Cone",
+            "clasificacion": "conducto de la misma red",
+            "ejes_de_taladro_coincidentes": [
+              [
+                1,
+                2
+              ]
+            ],
+            "area_interseccion_mm2": 20.895081700774245
+          },
+          {
+            "cara_indice_importacion": 23,
+            "tipo": "Cylinder",
+            "clasificacion": "conducto de la misma red",
+            "ejes_de_taladro_coincidentes": [
+              [
+                1,
+                2
+              ]
+            ],
+            "area_interseccion_mm2": 53.378502365522664
+          },
+          {
+            "cara_indice_importacion": 95,
+            "tipo": "Cylinder",
+            "clasificacion": "entrada exterior prevista",
+            "ejes_de_taladro_coincidentes": [],
+            "area_interseccion_mm2": 6.379117714442686
+          }
+        ],
+        "caras_ajenas": 0
+      },
+      {
+        "red": 2,
+        "boca": 1,
+        "punto_mm": [
+          -298,
+          21.213203435596427,
+          -65.21320343559643
+        ],
+        "direccion": [
+          0.6821885914610828,
+          -0.2894281074421386,
+          0.671453718660345
+        ],
+        "distancia_nudo_mm": 73.29351535022317,
+        "intervalo_axial_envolvente_mm": [
+          -5.155406954123893,
+          79.56794714586923
+        ],
+        "radio_envolvente_mm": 2.822598893200963,
+        "margen_axial_anadido_mm": 0.15540695412389322,
+        "radio_esfera_comun_interior_mm": 2.192759060917254,
+        "caras_intersectadas": [
+          {
+            "cara_indice_importacion": 12,
+            "tipo": "Cylinder",
+            "clasificacion": "conducto de la misma red",
+            "ejes_de_taladro_coincidentes": [
+              [
+                2,
+                1
+              ]
+            ],
+            "area_interseccion_mm2": 1125.8865140349749
+          },
+          {
+            "cara_indice_importacion": 13,
+            "tipo": "Cylinder",
+            "clasificacion": "conducto de la misma red",
+            "ejes_de_taladro_coincidentes": [
+              [
+                2,
+                1
+              ]
+            ],
+            "area_interseccion_mm2": 52.69880579173522
+          },
+          {
+            "cara_indice_importacion": 14,
+            "tipo": "Cone",
+            "clasificacion": "conducto de la misma red",
+            "ejes_de_taladro_coincidentes": [
+              [
+                2,
+                1
+              ]
+            ],
+            "area_interseccion_mm2": 20.89508170077415
+          },
+          {
+            "cara_indice_importacion": 15,
+            "tipo": "Cylinder",
+            "clasificacion": "conducto de la misma red",
+            "ejes_de_taladro_coincidentes": [
+              [
+                2,
+                2
+              ]
+            ],
+            "area_interseccion_mm2": 8.839291003089155
+          },
+          {
+            "cara_indice_importacion": 17,
+            "tipo": "Cylinder",
+            "clasificacion": "conducto de la misma red",
+            "ejes_de_taladro_coincidentes": [
+              [
+                2,
+                2
+              ]
+            ],
+            "area_interseccion_mm2": 8.83574316204165
+          },
+          {
+            "cara_indice_importacion": 125,
+            "tipo": "Cylinder",
+            "clasificacion": "entrada exterior prevista",
+            "ejes_de_taladro_coincidentes": [],
+            "area_interseccion_mm2": 7.9701272082139045
+          }
+        ],
+        "caras_ajenas": 0
+      },
+      {
+        "red": 2,
+        "boca": 2,
+        "punto_mm": [
+          -240.99999999999997,
+          22.627416997969522,
+          -22.62741699796952
+        ],
+        "direccion": [
+          -0.28460866280369546,
+          -0.9199941277848126,
+          0.26946004137636836
+        ],
+        "distancia_nudo_mm": 24.595175463187406,
+        "intervalo_axial_envolvente_mm": [
+          -5.155406954123893,
+          30.86960725883346
+        ],
+        "radio_envolvente_mm": 2.73760426686041,
+        "margen_axial_anadido_mm": 0.15540695412389322,
+        "radio_esfera_comun_interior_mm": 2.2777536548942545,
+        "caras_intersectadas": [
+          {
+            "cara_indice_importacion": 12,
+            "tipo": "Cylinder",
+            "clasificacion": "conducto de la misma red",
+            "ejes_de_taladro_coincidentes": [
+              [
+                2,
+                1
+              ]
+            ],
+            "area_interseccion_mm2": 6.8338245175884635
+          },
+          {
+            "cara_indice_importacion": 13,
+            "tipo": "Cylinder",
+            "clasificacion": "conducto de la misma red",
+            "ejes_de_taladro_coincidentes": [
+              [
+                2,
+                1
+              ]
+            ],
+            "area_interseccion_mm2": 6.829607941370829
+          },
+          {
+            "cara_indice_importacion": 15,
+            "tipo": "Cylinder",
+            "clasificacion": "conducto de la misma red",
+            "ejes_de_taladro_coincidentes": [
+              [
+                2,
+                2
+              ]
+            ],
+            "area_interseccion_mm2": 359.3512432383399
+          },
+          {
+            "cara_indice_importacion": 16,
+            "tipo": "Cone",
+            "clasificacion": "conducto de la misma red",
+            "ejes_de_taladro_coincidentes": [
+              [
+                2,
+                2
+              ]
+            ],
+            "area_interseccion_mm2": 20.89508170077423
+          },
+          {
+            "cara_indice_importacion": 17,
+            "tipo": "Cylinder",
+            "clasificacion": "conducto de la misma red",
+            "ejes_de_taladro_coincidentes": [
+              [
+                2,
+                2
+              ]
+            ],
+            "area_interseccion_mm2": 52.69880579173449
+          },
+          {
+            "cara_indice_importacion": 111,
+            "tipo": "Cylinder",
+            "clasificacion": "entrada exterior prevista",
+            "ejes_de_taladro_coincidentes": [],
+            "area_interseccion_mm2": 4.667668459571143
+          }
+        ],
+        "caras_ajenas": 0
+      },
+      {
+        "red": 3,
+        "boca": 1,
+        "punto_mm": [
+          -412.00000000000006,
+          -21.213203435596423,
+          -65.21320343559643
+        ],
+        "direccion": [
+          0.6251347966392553,
+          0.33152779039446756,
+          0.7066086683780203
+        ],
+        "distancia_nudo_mm": 63.986199800493175,
+        "intervalo_axial_envolvente_mm": [
+          -5.155406954123893,
+          70.26063159613923
+        ],
+        "radio_envolvente_mm": 2.806354565176272,
+        "margen_axial_anadido_mm": 0.15540695412389322,
+        "radio_esfera_comun_interior_mm": 2.2090033827565643,
+        "caras_intersectadas": [
+          {
+            "cara_indice_importacion": 6,
+            "tipo": "Cylinder",
+            "clasificacion": "conducto de la misma red",
+            "ejes_de_taladro_coincidentes": [
+              [
+                3,
+                1
+              ]
+            ],
+            "area_interseccion_mm2": 978.831635134373
+          },
+          {
+            "cara_indice_importacion": 7,
+            "tipo": "Cylinder",
+            "clasificacion": "conducto de la misma red",
+            "ejes_de_taladro_coincidentes": [
+              [
+                3,
+                1
+              ]
+            ],
+            "area_interseccion_mm2": 53.51485862403202
+          },
+          {
+            "cara_indice_importacion": 8,
+            "tipo": "Cone",
+            "clasificacion": "conducto de la misma red",
+            "ejes_de_taladro_coincidentes": [
+              [
+                3,
+                1
+              ]
+            ],
+            "area_interseccion_mm2": 20.895081700774448
+          },
+          {
+            "cara_indice_importacion": 9,
+            "tipo": "Cylinder",
+            "clasificacion": "conducto de la misma red",
+            "ejes_de_taladro_coincidentes": [
+              [
+                3,
+                2
+              ]
+            ],
+            "area_interseccion_mm2": 8.199236398243132
+          },
+          {
+            "cara_indice_importacion": 11,
+            "tipo": "Cylinder",
+            "clasificacion": "conducto de la misma red",
+            "ejes_de_taladro_coincidentes": [
+              [
+                3,
+                2
+              ]
+            ],
+            "area_interseccion_mm2": 8.19894782113045
+          },
+          {
+            "cara_indice_importacion": 147,
+            "tipo": "Cylinder",
+            "clasificacion": "entrada exterior prevista",
+            "ejes_de_taladro_coincidentes": [],
+            "area_interseccion_mm2": 6.9784161066647
+          }
+        ],
+        "caras_ajenas": 0
+      },
+      {
+        "red": 3,
+        "boca": 2,
+        "punto_mm": [
+          -355,
+          -22.627416997969515,
+          -22.627416997969526
+        ],
+        "direccion": [
+          -0.5980936960527776,
+          0.796077380261355,
+          0.09243773784632277
+        ],
+        "distancia_nudo_mm": 28.423640162393326,
+        "intervalo_axial_envolvente_mm": [
+          -5.155406954123893,
+          34.69807195803938
+        ],
+        "radio_envolvente_mm": 2.7442861974420647,
+        "margen_axial_anadido_mm": 0.15540695412389322,
+        "radio_esfera_comun_interior_mm": 2.2710717268568903,
+        "caras_intersectadas": [
+          {
+            "cara_indice_importacion": 6,
+            "tipo": "Cylinder",
+            "clasificacion": "conducto de la misma red",
+            "ejes_de_taladro_coincidentes": [
+              [
+                3,
+                1
+              ]
+            ],
+            "area_interseccion_mm2": 6.782185504276529
+          },
+          {
+            "cara_indice_importacion": 7,
+            "tipo": "Cylinder",
+            "clasificacion": "conducto de la misma red",
+            "ejes_de_taladro_coincidentes": [
+              [
+                3,
+                1
+              ]
+            ],
+            "area_interseccion_mm2": 6.781907618593418
+          },
+          {
+            "cara_indice_importacion": 9,
+            "tipo": "Cylinder",
+            "clasificacion": "conducto de la misma red",
+            "ejes_de_taladro_coincidentes": [
+              [
+                3,
+                2
+              ]
+            ],
+            "area_interseccion_mm2": 419.3740531886598
+          },
+          {
+            "cara_indice_importacion": 10,
+            "tipo": "Cone",
+            "clasificacion": "conducto de la misma red",
+            "ejes_de_taladro_coincidentes": [
+              [
+                3,
+                2
+              ]
+            ],
+            "area_interseccion_mm2": 20.895081700774256
+          },
+          {
+            "cara_indice_importacion": 11,
+            "tipo": "Cylinder",
+            "clasificacion": "conducto de la misma red",
+            "ejes_de_taladro_coincidentes": [
+              [
+                3,
+                2
+              ]
+            ],
+            "area_interseccion_mm2": 53.51485862403109
+          },
+          {
+            "cara_indice_importacion": 139,
+            "tipo": "Cylinder",
+            "clasificacion": "entrada exterior prevista",
+            "ejes_de_taladro_coincidentes": [],
+            "area_interseccion_mm2": 6.462334035993095
+          }
+        ],
+        "caras_ajenas": 0
+      },
+      {
+        "red": 4,
+        "boca": 1,
+        "punto_mm": [
+          -526,
+          21.213203435596427,
+          65.21320343559643
+        ],
+        "direccion": [
+          0.6821885914610828,
+          -0.2894281074421386,
+          -0.671453718660345
+        ],
+        "distancia_nudo_mm": 73.29351535022317,
+        "intervalo_axial_envolvente_mm": [
+          -5.155406954123893,
+          79.56794714586923
+        ],
+        "radio_envolvente_mm": 2.822598893200963,
+        "margen_axial_anadido_mm": 0.15540695412389322,
+        "radio_esfera_comun_interior_mm": 2.192759060917254,
+        "caras_intersectadas": [
+          {
+            "cara_indice_importacion": 0,
+            "tipo": "Cylinder",
+            "clasificacion": "conducto de la misma red",
+            "ejes_de_taladro_coincidentes": [
+              [
+                4,
+                1
+              ]
+            ],
+            "area_interseccion_mm2": 1124.0241957241922
+          },
+          {
+            "cara_indice_importacion": 1,
+            "tipo": "Cylinder",
+            "clasificacion": "conducto de la misma red",
+            "ejes_de_taladro_coincidentes": [
+              [
+                4,
+                1
+              ]
+            ],
+            "area_interseccion_mm2": 52.698805791734074
+          },
+          {
+            "cara_indice_importacion": 2,
+            "tipo": "Cone",
+            "clasificacion": "conducto de la misma red",
+            "ejes_de_taladro_coincidentes": [
+              [
+                4,
+                1
+              ]
+            ],
+            "area_interseccion_mm2": 20.895081700774305
+          },
+          {
+            "cara_indice_importacion": 3,
+            "tipo": "Cylinder",
+            "clasificacion": "conducto de la misma red",
+            "ejes_de_taladro_coincidentes": [
+              [
+                4,
+                2
+              ]
+            ],
+            "area_interseccion_mm2": 8.839291003089885
+          },
+          {
+            "cara_indice_importacion": 5,
+            "tipo": "Cylinder",
+            "clasificacion": "conducto de la misma red",
+            "ejes_de_taladro_coincidentes": [
+              [
+                4,
+                2
+              ]
+            ],
+            "area_interseccion_mm2": 8.835743162040586
+          },
+          {
+            "cara_indice_importacion": 163,
+            "tipo": "Cylinder",
+            "clasificacion": "entrada exterior prevista",
+            "ejes_de_taladro_coincidentes": [],
+            "area_interseccion_mm2": 7.962688402167957
+          }
+        ],
+        "caras_ajenas": 0
+      },
+      {
+        "red": 4,
+        "boca": 2,
+        "punto_mm": [
+          -469.00000000000006,
+          22.627416997969515,
+          22.627416997969522
+        ],
+        "direccion": [
+          -0.2846086628036923,
+          -0.9199941277848134,
+          -0.26946004137636886
+        ],
+        "distancia_nudo_mm": 24.595175463187374,
+        "intervalo_axial_envolvente_mm": [
+          -5.155406954123893,
+          30.86960725883343
+        ],
+        "radio_envolvente_mm": 2.73760426686041,
+        "margen_axial_anadido_mm": 0.15540695412389322,
+        "radio_esfera_comun_interior_mm": 2.277753654894255,
+        "caras_intersectadas": [
+          {
+            "cara_indice_importacion": 0,
+            "tipo": "Cylinder",
+            "clasificacion": "conducto de la misma red",
+            "ejes_de_taladro_coincidentes": [
+              [
+                4,
+                1
+              ]
+            ],
+            "area_interseccion_mm2": 6.838212134711305
+          },
+          {
+            "cara_indice_importacion": 1,
+            "tipo": "Cylinder",
+            "clasificacion": "conducto de la misma red",
+            "ejes_de_taladro_coincidentes": [
+              [
+                4,
+                1
+              ]
+            ],
+            "area_interseccion_mm2": 6.834473214004368
+          },
+          {
+            "cara_indice_importacion": 3,
+            "tipo": "Cylinder",
+            "clasificacion": "conducto de la misma red",
+            "ejes_de_taladro_coincidentes": [
+              [
+                4,
+                2
+              ]
+            ],
+            "area_interseccion_mm2": 359.3915393393381
+          },
+          {
+            "cara_indice_importacion": 4,
+            "tipo": "Cone",
+            "clasificacion": "conducto de la misma red",
+            "ejes_de_taladro_coincidentes": [
+              [
+                4,
+                2
+              ]
+            ],
+            "area_interseccion_mm2": 20.895081700774256
+          },
+          {
+            "cara_indice_importacion": 5,
+            "tipo": "Cylinder",
+            "clasificacion": "conducto de la misma red",
+            "ejes_de_taladro_coincidentes": [
+              [
+                4,
+                2
+              ]
+            ],
+            "area_interseccion_mm2": 52.698805791733896
+          },
+          {
+            "cara_indice_importacion": 155,
+            "tipo": "Cylinder",
+            "clasificacion": "entrada exterior prevista",
+            "ejes_de_taladro_coincidentes": [],
+            "area_interseccion_mm2": 4.669479711904823
+          }
+        ],
+        "caras_ajenas": 0
+      }
+    ]
+  },
+  "equilibrado_nominal": {
+    "densidad_elegida_g_cm3": 7.8,
+    "masa_g": 27705.84253221356,
+    "centro_masa_mm": [
+      -369.08817404212954,
+      -0.012328786149062677,
+      -0.0034673475356880442
+    ],
+    "inercia_bruta_API_kg_cm2": {
+      "xx": 559.1354473518104,
+      "yy": 47010.30187569153,
+      "zz": 46802.92726665553,
+      "xy": -0.921181354867919,
+      "yz": 0.1314128460612785,
+      "xz": -0.2449266393572663
+    },
+    "masa_API_kg": 27.883444086907236,
+    "factor_para_densidad_elegida": 0.9936305732484076,
+    "primer_momento_YZ_g_mm": [
+      -341.5794076592661,
+      -96.06578482823168
+    ],
+    "modulo_estatico_g_mm": 354.8311242711372,
+    "productos_xy_xz_integrales_g_mm2": [
+      91531.39577031552,
+      24336.659706836654
+    ],
+    "convencion": "Vector(Y,Z), ángulo atan2(Y,Z) desde+Z hacia+Y. Retirar masa del lado del vector positivo de cada plano.",
+    "planos": [
+      {
+        "x_mm": -556.25,
+        "U_YZ_g_mm": [
+          -96.92810395702699,
+          -23.76781438384107
+        ],
+        "modulo_g_mm": 99.79963094765908
+      },
+      {
+        "x_mm": -153.75,
+        "U_YZ_g_mm": [
+          -244.65130370223912,
+          -72.29797044439061
+        ],
+        "modulo_g_mm": 255.1102838648086
+      }
+    ],
+    "limite": "Rotación sobre X del rotor desnudo, densidad homogénea; no desequilibrio real ni cálculo del motor montado."
+  },
+  "huellas_sha256": {
+    "data/cad/estudio/ciguenal-estudio.f3d": "65f218f8c021fa3fd5007036ee61768d31c059fa3b9a80285312c5e5a4ebcc0c",
+    "data/fabricacion/comprobacion-conductos-2026-10-29.json": "af5d8f0ed9955660617fec4b24fb6551442551c2f283e19cec59e02ebc6737bc",
+    "scripts/fusion_comprobar_conductos_y_equilibrado.py": "51cf0f38341cc3c4de38e2a12f130efe5f416b85099b29c329d7d42afef62f57",
+    "scripts/fusion_estudio_fabricacion.py": "fdf2afa83940bcfb3027d86f2cf03e79fa556d0fbab5532f51ba6589b843eaa1"
+  }
+}
