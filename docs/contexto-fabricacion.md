@@ -92,6 +92,8 @@ los originales y las revisiones anteriores de entrega no la sustituyen. CoroPlus
 ToolGuide aportará candidatos y recomendaciones de corte; Tool Library,
 referencias y conjuntos para contrastar su acceso en Fusion.
 
+La selección de condiciones de corte sigue aplazada. Las únicas durezas de catálogo que pueden citarse junto a los materiales, y solo con su frase de límite, están en la [cita permitida del 2026-10-28](../data/emplazamiento/fuentes/planificacion-procesos/corte-recomendaciones/cita-permitida-2026-10-28.json): 330 HB es la nominal de P2.5.Z.HT y no es la del 42CrMo4 recibido +QT; 90 HB es la nominal de N1.3.C.AG y no es la de la culata T5. La página no nombra esas aleaciones ni el temple T5. El ensayo de fresa de roscar a 310 HB no entra en las fichas. Los valores kc1 de catálogo no son la fuerza de corte del caso. 311 HB no es la dureza de suministro.
+
 El complemento CoroPlus Tool Library 1.2.2 está instalado y existe una
 [consulta anterior](preformas-fabricabilidad.md#consulta-de-coroplus).
 La sesión, conexión y funciones necesarias se comprobarán al ejecutar. La

@@ -91,7 +91,25 @@ tras el segundo taladro se exige la intersección y las dos bocas, y la pieza
 se retiene antes de inducción. La dureza de lote no existe; la estimación
 preliminar puede usar las ventanas de compra ya escritas, 65–100 HBW y
 270–320 HBW, sin convertir en dureza medida los 90 HB ni los 330 HB de
-catálogo.
+catálogo. CoroPlus ToolGuide tiene una consulta de torneado exterior de un apoyo, en
+[toolguide-2026-10-28.json](../data/emplazamiento/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-2026-10-28.json):
+149 m/min y 0,15 mm/rev en desbaste, 171 m/min y 0,0836 mm/rev en acabado,
+con PrimeTurning incluido. Otra consulta, de taladro cilíndrico en macizo,
+usa Machining Center 01, 18,5 kW y 12 000 r/min, broca CoroDrill 861 de
+Ø5 mm, 76,8 m/min y 0,136 mm/rev, para 80 mm de una boca larga. Ninguna de
+las dos es la máquina de la planta. El mecanizado previo de un apoyo, de
+Ø69 a Ø64,60 mm, y el de una muñequilla, de Ø65 a Ø60,60 mm, usan el torno
+medio, el mango DSDNN 2020K 12 y la plaquita SNMG 12 04 16-PR 4425. La
+consulta de la muñequilla no modela la excentricidad de 44 mm. El plano
+inferior de culata, en G-AlSi7Mg a 86 HB nominal de catálogo, usa el mismo
+centro de mecanizado y la fresa sólida CoroMill Dura 1K233-2500-200-NB H10F:
+942 m/min y 0,294 mm/diente en desbaste, 891 m/min y 0,112 mm/diente en
+acabado. El rectángulo de esa consulta es la caja del sólido, 270 mm por
+567 mm, y el 30 % de interrupción es el valor inicial del formulario. Un
+lateral de gases, con 2 mm y sin Ra de familia, usa CoroMill 200
+RA200-140R38-13M y la plaquita RCKT 13 04 00-WM H10F, a 844 m/min y
+0,234 mm/diente. La guía de escape, de Ø3 a Ø6 y 11,424 mm, quedó escrita en el formulario de ensanche y no devolvió herramienta: el grado más cerrado de la lista es H9, que escribe 0,03 mm de tolerancia superior frente a la ventana de estudio 6,000–6,010 mm. En el primer intento Get results no abandonó la página. Al repetirlo, con las dos profundidades en 11,42 mm, el botón queda desactivado porque el formulario exige que la profundidad de mecanizado sea menor que la de la característica. El prenúcleo Ø3 de un eje de escape mide 10,188 mm, menos que esos 11,424 mm, y no se usa como profundidad de la característica. El caso macizo, Ø6 y 11,42 mm, sin grado de tolerancia, devuelve la broca sólida CoroDrill 860 860.1-0600-018A1-NM H10F, a 226 m/min y 0,537 mm/rev. Con H7 el mismo formulario no devuelve producto, y la tarea no tiene campo de Ra. La guía de admisión, en la misma tarea de agujero en macizo, con Ø6 y 11,85 mm al escribir 11,847, devuelve la misma broca, a 226 m/min y 0,537 mm/rev, y tiempo 00:00.133. El prenúcleo Ø3 de la primera admisión, eje 5 de la referencia, mide 10,484 mm, menos que 11,847 mm, y no se usa como profundidad de la característica. No se adopta la broca. El asiento de escape, de Ø30 a Ø31, quedó en la tarea de ensanche con hombro, con piel ligera y el centro 01. La pared Ø30 del eje de escape 1 mide 7,829 mm; el formulario guardó 7,83 mm frente a 5,64 mm de la caja. Sin grado y con H9, con Ra 0,8 µm y con el Ra vacío, no hay producto de catálogo. H9 escribe 0,062 mm, más ancho que la ventana 31,000–31,020 mm. El asiento de admisión, de Ø34 a Ø35, usa la misma tarea y la misma máquina. La pared Ø34 del eje 5 mide 1,397 mm; el formulario guardó 1,4 mm frente a 1,05 mm de la caja, con H9 y Ra 0,8 µm, y tampoco hay producto. Los cierres superiores medidos son dos caras interrumpidas. La que contiene las huellas (−550; −80) y (−80; −80) mm, caja 546,9 mm por 85,33 mm, usa CoroMill 245 R245-125Q40-12H y la plaquita R245-12 T3 E-AL H10, a 837 m/min y 0,241 mm/diente. La que contiene (−350; 80) mm, caja medida 560,127 mm por 103,818 mm y escrita 560,13 mm por 103,82 mm, usa CoroMill 245 RA245-076R25-12H y la misma plaquita, a 883 m/min y 0,241 mm/diente. En las dos el 30 % de interrupción es el valor inicial del formulario y no hay Ra de familia. Las caras parciales Ø11 de distribución medidas no comparten longitud: 9,088 mm, 11,038 mm y 19,113 mm. En el cigüeñal de estudio no aparecen cilindros Ø156 ni Ø36; las caras extremas halladas son Ø152 y Ø32, y no se han usado como sustitutas. El árbol de tareas no tiene rectificado, desbarbado, lavado, inducción ni
+equilibrado. Sin el resto de condiciones no hay tiempos de la ruta.
 
 ## Culata
 

@@ -1,0 +1,79 @@
+{
+  "fecha_consulta": "2026-10-28",
+  "alcance": "Búsqueda acotada de pasajes de fabricante sobre recomendaciones de corte y clasificación de materiales, con registro de dureza declarada por el fabricante.",
+  "advertencia_metodologica": "Las durezas registradas son valores nominales de catálogo o valores de probeta declarados por el fabricante. No se asignan al lote de preforma del caso, no se trata 311 HB como dureza de suministro y no se eligen herramientas, plaquitas, portaherramientas, operaciones ni condiciones de mecanizado para la culata ni el cigüeñal.",
+  "fuentes_consultadas_no_utilizadas": [
+    {
+      "fabricante": "Ceratizit",
+      "url": "https://cuttingtools.ceratizit.com/",
+      "motivo": "Error HTTP 403 Forbidden al intentar acceder al documento técnico; conforme a la regla, no se utiliza el dato si la página no abre."
+    },
+    {
+      "fabricante": "Walter Tools",
+      "url": "https://www.walter-tools.com/.../handbook-prototyp-threading-2012-de.pdf",
+      "motivo": "Error HTTP 404 Not Found en el enlace indexado de producto; no se utiliza."
+    },
+    {
+      "fabricante": "Seco Tools",
+      "url": "https://www.secotools.com/article/steel___iso_p",
+      "motivo": "Página abierta correctamente en navegador; clasifica 42CrMo4 como material de referencia del grupo SMG P5, pero el texto del artículo no declara una cifra numérica de dureza en escala HB/HRC."
+    },
+    {
+      "fabricante": "Seco Tools",
+      "url": "https://www.secotools.com/article/non_ferrous___iso_n",
+      "motivo": "Página abierta correctamente en navegador; clasifica aleaciones AlSi en SMG N1 (Si < 9%), SMG N2 (9% < Si < 16%, ref. AC-44200) y SMG N3 (Si > 16%), pero el texto del artículo no declara una cifra numérica de dureza en escala HB/HRC."
+    }
+  ],
+  "pasajes_acero": [
+    {
+      "fabricante": "Sandvik Coromant",
+      "url": "https://www.sandvik.coromant.com/es-es/knowledge/materials/workpiece-materials",
+      "archivo_guardado": "sandvik-materiales-mecanizado.html",
+      "material_que_nombra_el_pasaje": "P2.5.Z.HT (Acero de baja aleación; todo el contenido de carbono; forjado/laminado/estirado en frío; endurecido+revenido)",
+      "dureza_declarada": {
+        "valor": 330,
+        "escala": "Brinell",
+        "unidad": "HB",
+        "mencion_adicional_texto": "hasta 50 HRc para aceros templados del grupo"
+      },
+      "cita_corta_literal": "P2.5.Z.HT | 2 | 5 | Todo el contenido de carbono (acabado duro y revenido) | Z | Forjado/laminado/estirado en frío | HT | Endurecido+Revenido | 330 HB | 2000 | 0.25",
+      "cita_maquinabilidad": "La maquinabilidad de los aceros de baja aleación depende del contenido aleado y del tratamiento térmico (dureza). Para todos los materiales de este grupo, los mecanismos de desgaste más comunes son el desgaste en incidencia y en cráter."
+    },
+    {
+      "fabricante": "Sandvik Coromant",
+      "url": "https://www.sandvik.coromant.com/es-es/tools/milling-tools/thread-milling-tools/corothread-mill-500",
+      "archivo_guardado": "sandvik-corothread-42crmo4.html",
+      "material_que_nombra_el_pasaje": "42CrMo4–310 HB",
+      "dureza_declarada": {
+        "valor": 310,
+        "escala": "Brinell",
+        "unidad": "HB"
+      },
+      "cita_corta_literal": "Material: 42CrMo4–310 HB | Rosca: M5–10 mm de profundidad | Voladizo: 3×D | vc, m/min (pies/min): 60 (197) | fz, mm (pulg.): 0,128 (2,36) | Estrategia: Fresado a favor | Adaptación: Portapinzas hidráulico AK182"
+    }
+  ],
+  "pasajes_aluminio": [
+    {
+      "fabricante": "Sandvik Coromant",
+      "url": "https://www.sandvik.coromant.com/es-es/knowledge/materials/workpiece-materials",
+      "archivo_guardado": "sandvik-materiales-mecanizado.html",
+      "material_que_nombra_el_pasaje": "N1.3.C.UT y N1.3.C.AG (Aleaciones de fundición AlSi, Si>=1% y <13%; fundido; sin tratar y envejecido)",
+      "dureza_declarada": {
+        "sin_tratar_UT": {
+          "valor": 75,
+          "escala": "Brinell",
+          "unidad": "HB"
+        },
+        "envejecido_AG": {
+          "valor": 90,
+          "escala": "Brinell",
+          "unidad": "HB"
+        },
+        "limite_grupo_ISO_N": "< 130 HB (excepto bronces de gran resistencia)",
+        "variante_hipereutectica_N1_4_C_NS": "130 HB (AlSi con Si >= 13%)"
+      },
+      "cita_corta_literal": "N1.3.C.UT | 1 | 3 | Aleaciones de fundición AlSi, Si<=1% y <13% | C | UT | sin tratar | 75 HB | 600 | 0.25 // N1.3.C.AG | 1 | 3 | C | AG | envejecido | 90 HB | 700 | 0.25",
+      "cita_maquinabilidad": "El material se puede mecanizar con calidades de metal duro sin recubrimiento y grano fino si el contenido de Si es inferior al 7-8 %, y con calidades de punta PCD para aluminio con mayor contenido de Si. El Al hipereutéctico con contenido de Si > 12 % es muy abrasivo."
+    }
+  ]
+}
