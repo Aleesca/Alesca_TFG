@@ -774,6 +774,13 @@ def main():
                 "fuerza_de_corte_N": r3(force_n),
                 "tension_de_flexion_MPa": r3(stress),
                 "muelle_en_el_tope_libre_N": FUERZA_MUELLE_LIBRE_N,
+                "comprobacion_pendiente_del_talon": (
+                    "Definir el área efectiva del talón y la fuerza que transmite "
+                    "al apoyar; comprobar su presión frente al límite admisible "
+                    "justificado para el material y estado de la pieza. Los 40 N "
+                    "registrados son la fuerza en el tope libre y no cierran "
+                    "esa comprobación."
+                ),
                 "helice_mm_por_vuelta": AVANCE_HELICE_MM_REV,
                 "rpm": RPM_DESBARBADO,
                 "banda_axial_mm": r3(band_mm),
@@ -942,9 +949,11 @@ def main():
             },
             "envolvente_publicada_de_referencia": (
                 "La ficha FLEX 1.5 publica 1500 mm, giro 340 mm y 250 kg. "
-                "Esta pieza mide unos 733 mm, orbita a menos de 250 mm en el "
-                "eje de muñequilla y su masa nominal es 27,71 kg. Cabe en esa "
-                "envolvente publicada. No selecciona la máquina ni su ciclo."
+                "La longitud de unos 733 mm y la masa nominal de 27,71 kg "
+                "quedan dentro de esos dos límites. Falta comprobar en CAD "
+                "la envolvente de giro alrededor del eje de muñequilla frente "
+                "al diámetro de giro publicado; no se declara el encaje "
+                "completo. No selecciona la máquina ni su ciclo."
             ),
         },
         "rectificado": {

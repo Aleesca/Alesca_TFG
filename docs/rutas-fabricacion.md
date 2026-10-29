@@ -391,6 +391,10 @@ físicos, la capacidad de proceso y los tiempos de producción no son medidas.
 
 Las referencias de equipo y sus límites están en
 [producción preliminar](../data/emplazamiento/produccion-preliminar.json).
+En las [soluciones de procesos posteriores](../data/fabricacion/soluciones-procesos-posteriores.json)
+quedan pendientes la presión de contacto del talón de UT-CIG-DEB-01 y la
+envolvente de giro alrededor del eje de muñequilla para contrastar el encaje
+en la FLEX 1.5.
 Estas estimaciones no habilitan por sí solas la producción ni garantizan una
 pieza conforme.
 ## Esperas, calidad y retornos comunes

@@ -277,6 +277,7 @@
       "fuerza_de_corte_N": 27.0,
       "tension_de_flexion_MPa": 400.0,
       "muelle_en_el_tope_libre_N": 40.0,
+      "comprobacion_pendiente_del_talon": "Definir el área efectiva del talón y la fuerza que transmite al apoyar; comprobar su presión frente al límite admisible justificado para el material y estado de la pieza. Los 40 N registrados son la fuerza en el tope libre y no cierran esa comprobación.",
       "helice_mm_por_vuelta": 0.3,
       "rpm": 30.0,
       "banda_axial_mm": 7.54,
@@ -645,7 +646,7 @@
       "total_sin_revenido_ni_manipulacion": 297.914,
       "limite": "No usa los 60 s mínimos de la FLEX."
     },
-    "envolvente_publicada_de_referencia": "La ficha FLEX 1.5 publica 1500 mm, giro 340 mm y 250 kg. Esta pieza mide unos 733 mm, orbita a menos de 250 mm en el eje de muñequilla y su masa nominal es 27,71 kg. Cabe en esa envolvente publicada. No selecciona la máquina ni su ciclo."
+    "envolvente_publicada_de_referencia": "La ficha FLEX 1.5 publica 1500 mm, giro 340 mm y 250 kg. La longitud de unos 733 mm y la masa nominal de 27,71 kg quedan dentro de esos dos límites. Falta comprobar en CAD la envolvente de giro alrededor del eje de muñequilla frente al diámetro de giro publicado; no se declara el encaje completo. No selecciona la máquina ni su ciclo."
   },
   "rectificado": {
     "estado": "receta_inicial_de_estudio",
@@ -852,6 +853,6 @@
     "results/definicion-piezas/estudio-fabricacion-calculos.json": "8cb0c880ea93b90b3e51c17efb9dc85fe60891ae985b334722499f74b33c3298",
     "results/definicion-piezas/longitudes-cule02.json": "b4933764dc02ee984db2ad8512b7e7ac109d358a13cc949f01e3de167c588314",
     "data/emplazamiento/produccion-preliminar.json": "e282da91f8856e94e0de6b2928b9f69c3214f5bf143045e1f9a1b7820388d102",
-    "scripts/calcular_soluciones_procesos_posteriores.py": "7ec284203978d679db69d1036ab1931386fd4277e8508a98097dc86b879c2497"
+    "scripts/calcular_soluciones_procesos_posteriores.py": "57431d5844b8b0f4d3cd64b026bfc0d20bab4b673df94b10cc967e34339bce53"
   }
 }
