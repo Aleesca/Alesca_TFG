@@ -49,6 +49,8 @@ de datos pendientes describen la validación industrial de cada función:
 los objetivos del estudio están en su documento dueño. Una operación
 situada y calculada no acredita una pieza fabricada conforme.
 
+`Culata.step` comparte la caja del sólido de estudio, pero tiene 785 caras y 5338,587 cm³, no las 817 caras ni los 5335,772 cm³ de CUL-E-02. Es un solo cuerpo, sin tornillos separados. `JUNTA CULATA.step` está en ese mismo marco, de z = 0 a 2 mm, y empieza 20 mm más adentro en X. `Tapa Culata.step` se apoyó con un giro de 8° alrededor de X y una traslación de (−236,394; −22,624; −1,582) mm. Los tres discos de Ø12 mm quedan cubiertos por tapa y culata, y la intersección de los sólidos es nula. Un giro adicional de 180° deja dos discos sin cubrir. No se recorrieron todas las posiciones dentro del plano, ni hay tolerancia, apriete ni estanqueidad.
+
 ## Culata
 
 ```mermaid

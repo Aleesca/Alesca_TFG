@@ -1,0 +1,45 @@
+{
+  "fecha": "2026-10-28",
+  "metodo": "Importación individual en documentos nuevos de Fusion; lectura de cuerpos raíz y de ocurrencias, en el sistema de cada documento. Cierre de cada importación con close(False), sin guardar ni exportar. Longitudes internas de Fusion convertidas de cm a mm; volúmenes en cm³. Cajas alineadas con los ejes, sin transformación.",
+  "lecturas": [
+    {
+      "archivo": "data/cad/CAD - Piezas/Tapa Culata.step",
+      "unidad_longitud_documento": "mm",
+      "numero_cuerpos": 1,
+      "cuerpos": [{"nombre": "Cuerpo1", "solido": true, "caras": 143, "volumen_cm3": 2029.334423997413, "caja_mm": {"min": [-375.024608947964, -89.9477167925245, 58.013017482998706], "max": [191.87539105203598, 178.81639277729994, 141.8924427346618]}}]
+    },
+    {
+      "archivo": "data/cad/CAD - Piezas/Culata.step",
+      "unidad_longitud_documento": "mm",
+      "numero_cuerpos": 1,
+      "cuerpos": [{"nombre": "Cuerpo1", "solido": true, "caras": 785, "volumen_cm3": 5338.587016511302, "caja_mm": {"min": [-611.418878305483, -125.0, 0.0], "max": [-44.5188783054833, 145.0, 80.55914617237852]}}],
+      "examen": {
+        "caras_cilindricas": 327,
+        "ejemplos_sin_asignacion_funcional": [
+          {"cara_id_temporal": 693, "diametro_mm": 3.5, "origen_eje_mm": [-376.918881127307, 29.8656801782259, 39.1663690684038], "direccion_eje": [0.0, -0.139173100960066, -0.9902680687415703], "caja_cara_mm": {"min": [-378.668881127307, 28.241167355204535, 40.181628648926065], "max": [-375.168881127307, 33.152311815426934, 50.46480522669004]}},
+          {"cara_id_temporal": 720, "diametro_mm": 12.0, "origen_eje_mm": [-376.918881127307, 30.3995127503552, 42.9647851889606], "direccion_eje": [0.0, 0.139173100960066, 0.9902680687415703], "caja_cara_mm": {"min": [-382.918881127307, 24.04947370800336, 40.893685729214255], "max": [-370.91887758189, 31.419342695132613, 51.05629090577099]}}
+        ],
+        "guias_y_cajas_de_asiento": "No identificadas con certeza. Hay superficies cilíndricas en la zona de las cámaras, pero no se ha separado de forma inequívoca diámetro, eje y fondo de una guía o caja de asiento; no se asigna esa función a los taladros.",
+        "tornillos": "No hay cuerpos separados de tornillo: la importación contiene un único cuerpo sólido. La presencia de taladros no demuestra tornillos."
+      }
+    },
+    {
+      "archivo": "data/cad/CAD - Piezas/JUNTA CULATA.step",
+      "unidad_longitud_documento": "mm",
+      "numero_cuerpos": 1,
+      "cuerpos": [{"nombre": "Cuerpo1", "solido": true, "caras": 243, "volumen_cm3": 132.76646878161793, "caja_mm": {"min": [-591.418878305483, -125.0, 0.0], "max": [-44.5188783054833, 145.0, 2.0]}}]
+    },
+    {
+      "archivo": "data/cad/estudio/culata-radios-estudio.f3d",
+      "unidad_longitud_documento": "mm",
+      "numero_cuerpos": 1,
+      "cuerpos": [{"nombre": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal", "solido": true, "caras": 817, "volumen_cm3": 5335.771687254946, "caja_mm": {"min": [-611.418878305483, -125.0, 0.0], "max": [-44.5188783054833, 145.0, 80.55914617237852]}}],
+      "contraste": "Coinciden las 817 caras y la caja z indicada; el volumen es 5335,772 cm³ redondeado. El STEP de culata tiene 785 caras y 5338,587 cm³."
+    }
+  ],
+  "apoyo_tapa": {
+    "comprobado": false,
+    "plano_culata_estudio_z_mm": 80.55914617237852,
+    "motivo": "No se ha reconocido un plano común en el posicionamiento original de tapa y culata de estudio. Sus cajas figuran por separado; no se ha trasladado ni girado la tapa y no se infiere el apoyo a partir de la superposición de cajas."
+  }
+}

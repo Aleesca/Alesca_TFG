@@ -1,0 +1,9 @@
+﻿{
+  "fecha": "2026-10-28",
+  "estado": "incompleto",
+  "culata_estudio": {"archivo": "data/cad/estudio/culata-radios-estudio.f3d", "cuerpo": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal", "caras": 817, "volumen_cm3": 5335.771687254946, "limites_mm": [[-611.418878305483, -125.0, 0.0], [-44.5188783054833, 145.0, 80.55914617237852]], "caras_planas_horizontales_en_z_mm": 80.55914617237852},
+  "tapa_catpart": "No medida: Fusion ImportManager no ofrece importador CATPart; createSTEPImportOptions rechazo el archivo CATPart con InternalValidationError.",
+  "culata_catpart": "No medida; mismo limite de importacion de CATPart.",
+  "apoyo": "No comprobado; no se han comparado sistemas de coordenadas ni forzado el encaje.",
+  "guias_asientos_tornillos": "No examinados en los CATPart; no se afirma su ausencia."
+}
