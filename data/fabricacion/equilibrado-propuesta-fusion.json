@@ -1,0 +1,153 @@
+{
+  "fecha_utc": "2026-10-29T17:04:56.534043+00:00",
+  "estado": "opcion_geometrica_CAD_comprobada_pendiente_decision",
+  "cambio_propuesto": "En el segundo plano, tres bolsillos Ø8×4 en vez del máximo vigente de dos. Primer plano: uno. Se mantienen planos, zonas cribadas y envolventes de los conductos.",
+  "antes": {
+    "masa_g": 27705.84253221356,
+    "centro_masa_mm": [
+      -369.08817404212954,
+      -0.012328786149062677,
+      -0.0034673475356880442
+    ],
+    "planos": [
+      {
+        "x_mm": -556.25,
+        "U_YZ_g_mm": [
+          -96.92810395702699,
+          -23.76781438384107
+        ],
+        "modulo_g_mm": 99.7996309476591
+      },
+      {
+        "x_mm": -153.75,
+        "U_YZ_g_mm": [
+          -244.65130370223912,
+          -72.29797044439061
+        ],
+        "modulo_g_mm": 255.1102838648086
+      }
+    ]
+  },
+  "despues": {
+    "masa_g": 27699.650507673592,
+    "centro_masa_mm": [
+      -369.1135702706679,
+      -0.0003993167794942873,
+      0.0001245505191237829
+    ],
+    "planos": [
+      {
+        "x_mm": -556.25,
+        "U_YZ_g_mm": [
+          -13.944371387307836,
+          -0.5499891719781833
+        ],
+        "modulo_g_mm": 13.955213415654477,
+        "limite_guardado_g_mm": 53.08
+      },
+      {
+        "x_mm": -153.75,
+        "U_YZ_g_mm": [
+          2.8834361534663167,
+          3.999995022256286
+        ],
+        "modulo_g_mm": 4.93093948748022,
+        "limite_guardado_g_mm": 46.134
+      }
+    ]
+  },
+  "bolsillos": [
+    {
+      "plano_x_mm": -556.25,
+      "angulo_grados": 255,
+      "diametro_mm": 8,
+      "profundidad_mm": 4,
+      "boca_mm": [
+        -556.25,
+        -54.94015334213558,
+        -14.72116972006727
+      ],
+      "fin_mm": [
+        -556.25,
+        -51.07645003697931,
+        -13.685893539657187
+      ],
+      "volumen_retirado_cm3": 0.20064105855866482,
+      "sin_solape": true,
+      "no_corta_8_envolventes_toleradas": true
+    },
+    {
+      "plano_x_mm": -153.75,
+      "angulo_grados": 240,
+      "diametro_mm": 8,
+      "profundidad_mm": 4,
+      "boca_mm": [
+        -153.75,
+        -61.01411324488522,
+        -35.22651470630083
+      ],
+      "fin_mm": [
+        -153.75,
+        -57.550011629747466,
+        -33.22651470630083
+      ],
+      "volumen_retirado_cm3": 0.1915047288785968,
+      "sin_solape": true,
+      "no_corta_8_envolventes_toleradas": true
+    },
+    {
+      "plano_x_mm": -153.75,
+      "angulo_grados": 255,
+      "diametro_mm": 8,
+      "profundidad_mm": 4,
+      "boca_mm": [
+        -153.75,
+        -54.94015334213558,
+        -14.72116972006727
+      ],
+      "fin_mm": [
+        -153.75,
+        -51.07645003697931,
+        -13.685893539657187
+      ],
+      "volumen_retirado_cm3": 0.20064105855866685,
+      "sin_solape": true,
+      "no_corta_8_envolventes_toleradas": true
+    },
+    {
+      "plano_x_mm": -153.75,
+      "angulo_grados": 270,
+      "diametro_mm": 8,
+      "profundidad_mm": 4,
+      "boca_mm": [
+        -153.75,
+        -50.579544209176674,
+        -9.291311537715039e-15
+      ],
+      "fin_mm": [
+        -153.75,
+        -46.579544209176674,
+        -8.556523458226626e-15
+      ],
+      "volumen_retirado_cm3": 0.20106245399838366,
+      "sin_solape": true,
+      "no_corta_8_envolventes_toleradas": true
+    }
+  ],
+  "geometria": {
+    "un_solido": true,
+    "lumps": 1,
+    "caras": 187,
+    "original_modificado": false
+  },
+  "modelo": "data/cad/estudio/ciguenal-equilibrado-propuesta.step",
+  "sha256_modelo": "d223fc96e8ce6d81f89e2765dac8c9218aec8e1428cee9086efb3c329abed29e",
+  "limites": "Densidad homogénea7800kg/m3, rotor desnudo sobreX. No mide residual físico ni demuestra fatiga, rigidez dinámica, ensayo de balanceadora o comportamiento del motor montado. Una fresa planaØ8 reproduce el fondo modelado; una broca con punta sin compensación no reproduce este bolsillo.",
+  "huellas_sha256": {
+    "data/cad/estudio/ciguenal-estudio.f3d": "65f218f8c021fa3fd5007036ee61768d31c059fa3b9a80285312c5e5a4ebcc0c",
+    "data/fabricacion/correccion-equilibrado-nominal.json": "e0e48f6e10cd198f6a4f9e168d85b79a0f66793030e34e02634e77e39d082b51",
+    "data/fabricacion/conductos-y-equilibrado-nominal.json": "1eff74914fbbf267c0ca1abe267a971b13706708044d346f319f43c073e977ea",
+    "scripts/fusion_corregir_equilibrado_nominal.py": "64ba9f646da02384c6ad2f7b708f7fb3ed52447cac218fe675166e6c554f7d86",
+    "scripts/fusion_estudio_fabricacion.py": "fdf2afa83940bcfb3027d86f2cf03e79fa556d0fbab5532f51ba6589b843eaa1"
+  }
+}
