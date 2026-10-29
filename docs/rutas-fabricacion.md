@@ -83,7 +83,15 @@ demostrarse. Las mediciones no acreditan contacto efectivo
 ni capacidad del amarre. Los índices de caras corresponden a cada importación y no son
 persistentes.
 
-El núcleo y la comunicación de las cuatro redes ya pasan: con los ejes separados, la intersección de los cilindros de Ø4,95 mm sigue siendo positiva y el sobrepaso con errores queda en 4,75 mm, por encima de cero. Las ocho bocas, con Ø5,05 mm, entrada de 0,05 mm y con el recentrado de 0,10 mm, dejan un solo lump dentro del intervalo axial de la cara del muñón. En tres bocas hay otro lump fuera de ese intervalo. Ese lump no corta el cuerpo y una parte, entre 39,45 y 44,94 mm³, es cilíndrica: no cabe en la punta de 140°. Engordado 0,2 mm, ese lump corta otras caras junto al nudo en las redes 1, 2 y 4. En cada una, dos caras reúnen casi toda la intersección: 33,2 mm² y 20,5 mm² en la red 1, y 31,4 mm² y 20,5 mm² en las redes 2 y 4. El resto queda por debajo de 3,5 mm². En la red 3 ninguna cara contiene el nudo y la intersección con el plano X = −372 mm es nula. El solape axial no demuestra que el lazo completo permanezca en la cara finita. Las distancias de la envolvente a las caras próximas no se usan: en la red 3 el nudo está dentro de la herramienta y Fusion devolvió una distancia positiva.
+La [decisión de cierre](../data/fabricacion/decisiones-cierre-operaciones-2026-10-28.json)
+deja escrito el método para cubrir los extremos de diámetro, entrada, dirección
+y profundidad, y cinco combinaciones críticas, con la punta en el nominal de
+140°. El núcleo y la comunicación de las cuatro redes ya pasan: con los ejes separados, la intersección de los cilindros de Ø4,95 mm sigue siendo positiva y el sobrepaso con errores queda en 4,75 mm, por encima de cero. Las ocho bocas, con Ø5,05 mm, entrada de 0,05 mm y con el recentrado de 0,10 mm, dejan un solo lump dentro del intervalo axial de la cara del muñón. En tres bocas hay otro lump fuera de ese intervalo. Ese lump no corta el cuerpo y una parte, entre 39,45 y 44,94 mm³, es cilíndrica: no cabe en la punta de 140°. Engordado 0,2 mm, ese lump corta otras caras junto al nudo en las redes 1, 2 y 4. En cada una, dos caras reúnen casi toda la intersección: 33,2 mm² y 20,5 mm² en la red 1, y 31,4 mm² y 20,5 mm² en las redes 2 y 4. El resto queda por debajo de 3,5 mm². En la red 3 ninguna cara contiene el nudo y la intersección con el plano X = −372 mm es nula. El solape axial no demuestra que el lazo completo permanezca en la cara finita. Las distancias de la envolvente a las caras próximas no se usan: en la red 3 el nudo está dentro de la herramienta y Fusion devolvió una distancia positiva. El desbarbado sigue sin método adoptado:
+tras el segundo taladro se exige la intersección y las dos bocas, y la pieza
+se retiene antes de inducción. La dureza de lote no existe; la estimación
+preliminar puede usar las ventanas de compra ya escritas, 65–100 HBW y
+270–320 HBW, sin convertir en dureza medida los 90 HB ni los 330 HB de
+catálogo.
 
 ## Culata
 
