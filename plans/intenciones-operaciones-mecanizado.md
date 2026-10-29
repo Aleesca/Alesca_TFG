@@ -28,10 +28,6 @@ preforma y objetivo final de cada pieza. No seleccionar una revisión por su
 nombre de archivo o por el documento activo en Fusion. Las mallas de la
 culata anterior no se atribuyen al objetivo de estudio con radios.
 
-Antes de usar resultados derivados se comprueban sus huellas con
-`scripts/consultar_json.py vigencia ARCHIVO`. Una discrepancia se revisa antes
-de reutilizar la cifra; no se actualiza una huella sin ejecutar su cálculo.
-
 ## Intenciones para resolver lo que falta
 
 El punto de partida está en las
@@ -128,32 +124,6 @@ qué dato impide obtener; no se inventa una consulta ni se da por terminado el
 trabajo dependiente. Las fuentes públicas pueden completar una ficha cuando
 proporcionen la evidencia necesaria y su procedencia quede registrada.
 
-## Orden del trabajo
-
-1. **Relacionar operaciones y CAD.** Recorrer las dos rutas completas,
-   distinguir operación, amarre y bloque de proceso, e identificar superficies,
-   precedencias, referencias, material inicial y requisito de salida. Registrar
-   mediciones nuevas con documento, cuerpo y revisión de Fusion.
-2. **Elegir candidatos de proceso.** Proponer clase de máquina, herramienta,
-   plaquita cuando corresponda, portaherramientas y condiciones de corte.
-   Comprobar material, dureza usada, dimensiones, recorridos, velocidades,
-   potencia y acceso. Una variante de catálogo no acredita la dureza del
-   suministro. Sin equivalencia exacta, justificar el intervalo de mecanizado
-   o identificar el dato que impide seleccionar.
-3. **Definir sujeción y cargas.** Vincular apoyos y aprietes con el estado
-   de la pieza y el corte. Estimar fuerzas y momentos a partir de los candidatos
-   de proceso, conservando incertidumbre y procedencia. Contrastar hipótesis
-   anteriores, sin cambiarlas silenciosamente ni reducir cargas para cumplir.
-4. **Cerrar los casos de comprobación.** Para cada amarre definir estado de
-   pieza, contactos, precarga y corte, posiciones y sentidos críticos, magnitudes
-   de salida, presupuesto de error y criterio de aceptación. Separar lo que
-   resuelve un modelo sencillo de lo que necesita FEM. Justificar cualquier
-   agrupación de operaciones o estaciones; no extender un caso por semejanza.
-5. **Preparar la estimación de tiempos.** Desglosar corte, auxiliares, cambios
-   de herramienta, carga, descarga, control y preparación por lote. Identificar
-   condiciones sujetas al resultado de las comprobaciones e incertidumbres
-   que puedan cambiar el ciclo o el recurso necesario.
-
 Las fichas recogerán ambas piezas. En culata, los casos cubrirán planos y
 referencias, guías y cajas, deformación local y contacto. En cigüeñal, flexión,
 torsión, posición de ejes y fase, ovalización y configuración de apoyos. Deben
@@ -166,7 +136,7 @@ Las fichas se incorporan a [rutas-fabricacion.md](../docs/rutas-fabricacion.md),
 sin crear un segundo relato de la secuencia. Requisitos y nominales siguen
 en su documento dueño. Los nuevos datos numéricos y fuentes se guardan una
 sola vez en `data/fabricacion/` y `data/emplazamiento/fuentes/`; las fichas los
-enlazan. Las salidas derivadas conservan entradas y huellas del cálculo.
+enlazan.
 
 La revisión final comprobará lo siguiente:
 
@@ -191,8 +161,7 @@ La revisión final comprobará lo siguiente:
   Los totales respetan precedencias, simultaneidad y ocupación de recursos,
   y permiten identificar qué comprobación condiciona cada cifra.
 - Las fichas, mediciones, casos y cálculos se enlazan sin duplicar valores ni
-  contradecir requisitos. Las salidas recalculadas conservan entradas y
-  huellas. Se distingue en cada conclusión lo verificado, lo propuesto y lo
+  contradecir requisitos. Se distingue en cada conclusión lo verificado, lo propuesto y lo
   pendiente de comprobación antes de adoptar condiciones para la planta.
 
 La definición queda cerrada cuando se cumplen esos puntos. Una lista de

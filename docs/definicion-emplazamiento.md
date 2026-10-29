@@ -171,7 +171,7 @@ de admisión previa está en la [SPEC-001](../specs/SPEC-001-evaluacion-emplazam
 El registro interno conserva las candidaturas activas y sus antecedentes. La
 [preselección documental](../data/emplazamiento/preseleccion.json) delimita los
 cuatro casos que se desarrollan en la memoria, priorizando parcelas
-individuales y contornos trazables mediante GML o plano oficial acotado.
+individuales y contornos definidos mediante GML o plano oficial acotado.
 Magaz se conserva como único caso puntual de agrupación. Sus configuraciones
 de tres, cuatro y cinco parcelas se distinguen en
 [configuraciones-magaz.json](../data/emplazamiento/configuraciones-magaz.json).

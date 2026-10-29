@@ -27,7 +27,7 @@ El caso representará una planta hipotética para un motor genérico, sin asigna
 una marca ni un modelo comercial, reales o inventados. Las piezas, dimensiones,
 procesos y parámetros serán representativos y deberán identificarse como
 procedentes de una fuente, derivados o supuestos; no se presentarán como datos
-de un fabricante concreto. La demanda se definirá como un escenario trazable y
+de un fabricante concreto. La demanda se definirá como un escenario
 explícito, con la base y los supuestos pendientes de concretar. Está previsto
 consultar JATO como referencia sobre fabricantes y contexto del sector. Esa
 consulta no asignará una marca o modelo al motor genérico. El acceso, las
@@ -43,7 +43,7 @@ la evaluación dinámica de la planta.
 El futuro modelo abarcará el flujo completo con detalle selectivo. Representará
 de forma individual las entidades y reglas que condicionen decisiones de
 capacidad, layout, averías, mantenimiento, buffers o transporte, y agregará los
-procesos secundarios mediante supuestos trazables.
+procesos secundarios mediante supuestos explícitos.
 
 El flujo se representará como una red con rutas parcialmente secuenciales,
 ramas paralelas y sincronización de componentes en montaje. Los controles de
@@ -53,7 +53,7 @@ intralogística se vinculará con distancias, tiempos y capacidades coherentes c
 el layout, detallando colas, lotes y recursos solo cuando cambien las decisiones.
 
 El número nominal de recursos paralelos se obtendrá primero mediante demanda,
-calendarios, takt, cargas y tiempos trazables. La simulación comprobará y
+calendarios, takt, cargas y tiempos. La simulación comprobará y
 ajustará después esa referencia al incorporar variabilidad, bloqueos, averías y
 transporte. Los layouts se tratarán como alternativas físicamente viables que
 se comparan bajo métricas comunes; no se promete ahora una optimización global

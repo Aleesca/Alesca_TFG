@@ -417,7 +417,7 @@ La lectura sin modificación mediante el MCP de Fusion del 2026-10-26
 se realizó sobre «Culata entrega v1» y «Ciguenal entrega v3», versiones de
 los documentos de entrega asociadas a las
 [copias locales verificadas](../results/definicion-piezas/revision-entrega-fusion.json).
-Las huellas declaradas de esa verificación coinciden. En la culata se
+En la culata se
 comprueban el plano inferior en z = 0, los dos cierres superiores en
 z = 80,559 mm, los planos laterales en y = ±90 mm y la cara exterior de
 extremo en x = −591,419 mm. En esta copia sus índices son 800, 279/282,

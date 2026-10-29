@@ -43,7 +43,7 @@ def derivar(configuracion):
 
 
 def main():
-    """Lee el calendario y guarda las cadencias junto con sus huellas de origen."""
+    """Lee el calendario y guarda las cadencias."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("entrada", type=Path)
     parser.add_argument("--salida", type=Path, required=True)

@@ -28,7 +28,7 @@ un contorno y un aprovechamiento preliminar comprobables.
 El inventario `data/emplazamiento/identificacion-inmuebles.json` conserva las candidaturas activas y sus antecedentes como análisis interno. `preseleccion.json` recoge
 la regla documental y delimita las cuatro candidaturas activas de la memoria y de
 `comparacion-criterios.json`. La preselección prioriza parcelas individuales y
-contornos trazables mediante GML o plano oficial acotado, con Magaz como único
+contornos definidos mediante GML o plano oficial acotado, con Magaz como único
 caso puntual de agrupación. No clasifica prestaciones ni acredita admisibilidad.
 La memoria desarrolla las cuatro candidaturas activas sin narrar la exploración interna. Los auxiliares no extrapolan rutas, series ni cadencias entre
 lotes.
@@ -328,8 +328,7 @@ ampliaciones máximas ni aumentos de capacidad productiva acreditados.
 
 Los auxiliares de reserva, almacenamiento, producción, cotas rectangulares y
 calendario conservan sus límites: capacidad, dotación, alturas/cargas y
-maniobras no pasan a acreditadas por reproducir un cálculo. Los resultados
-guardan las huellas de sus entradas. Las pruebas cubren la puerta previa,
+maniobras no pasan a acreditadas por reproducir un cálculo. Las pruebas cubren la puerta previa,
 la derivación y consistencia de los pesos y la conservación de lo desconocido, la economía sin
 ofertas ficticias y la sensibilidad sin selección forzada.
 
@@ -345,4 +344,4 @@ no se infieren máquinas ni superficies desde un porcentaje de volumen. Cada
 candidatura recibe idénticas hipótesis dentro de cada escenario. Solo V300000
 tiene encajes conceptuales actuales; los demás conservan encaje pendiente.
 Un déficit escalar de la nave dibujada exige revisarla, sin declarar incompatible
-toda la parcela. Los resultados de escenarios conservan huellas de sus entradas.
+toda la parcela.

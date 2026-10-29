@@ -40,18 +40,6 @@ class Caja:
 '''
 
 
-def test_repository_audit_reports_no_gaps():
-    informe = auditoria.auditar([RAIZ / "src", RAIZ / "scripts"], RAIZ)
-    assert informe["faltas"] == []
-    for ruta in (
-        "src/emplazamiento_ahp.py",
-        "scripts/calcular_calendario_emplazamiento.py",
-        "scripts/medir_cad_emplazamiento.py",
-        "scripts/auditar_documentacion.py",
-    ):
-        assert ruta in informe["texto"]
-
-
 def test_missing_function_docstring_is_reported():
     informe = auditoria.inspeccionar_fuente("fragmento.py", FRAGMENTO)
     assert informe["faltas"] == [

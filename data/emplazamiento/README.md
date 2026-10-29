@@ -29,8 +29,8 @@ de las parcelas añadidas.
 
 ## Archivos
 
-Para consultar valoraciones, ampliar evidencia o comprobar huellas sin abrir
-las trazas en conversación, usa el [lector de JSON](../../specs/SPEC-003-consulta-selectiva-json.md).
+Para consultar valoraciones y datos sin abrir archivos completos, usa el
+[lector de JSON](../../specs/SPEC-003-consulta-selectiva-json.md).
 
 Los JSON, el libro `entradas-ahp.xlsx`, `mis_valoraciones.md` y
 `recogida-datos-emplazamiento-lagunas.csv` son las entradas de los scripts.

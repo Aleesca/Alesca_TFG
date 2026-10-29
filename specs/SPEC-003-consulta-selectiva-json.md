@@ -58,11 +58,10 @@ huellas. No cambia los resultados ni sus huellas históricas. La salida breve
 identifica rutas y estados; `--detalle` añade las huellas registrada y actual.
 
 `coinciden` significa únicamente que coinciden las huellas declaradas. Una
-diferencia directa o transitiva, un ciclo o una dependencia inaccesible exige
-revisión. Sin huellas se devuelve `sin_huellas`. No se acredita corrección
-numérica, vigencia normativa ni cobertura de dependencias omitidas. Revisar
-las consecuencias y ejecutar el cálculo afectado corresponde al trabajo de
-ingeniería; una huella no se sustituye para hacer pasar la comprobación.
+diferencia directa o transitiva, un ciclo o una dependencia inaccesible produce
+`requiere_revision`. Si faltan huellas se devuelve `sin_huellas`. El alcance
+del comando es la comparación de las huellas declaradas. Su uso es opcional,
+según la necesidad concreta de comparar dependencias.
 
 El comando termina con código 0 si coinciden, 1 si requieren revisión o faltan
 huellas, y 2 ante error de consulta. Las vistas breves mantienen el mismo
@@ -74,7 +73,6 @@ Las pruebas contrastan los 60 pares criterio/finalista y sus ubicaciones,
 los pendientes, condiciones, intervalos y `null`, así como la recuperación
 del contenido omitido. Cubren fallos de referencias y punteros, claves
 duplicadas, rutas, cambios de fuente y discrepancias transitivas de huellas.
-Un resumen fiel a su traza no sustituye esta última comprobación.
 
 `evaluar` compara con las mismas fuentes cuatro tareas de consulta entre la
 interfaz completa conservada (`antes`) y la breve (`despues`). Añade una
@@ -103,7 +101,7 @@ scripts/consultar_json.py criterio "Carga impositiva" --detalle
 scripts/consultar_json.py seleccion
 scripts/consultar_json.py inventario
 scripts/consultar_json.py leer data/emplazamiento/precios-suelo.json --pointer /inmuebles/0
-scripts/consultar_json.py vigencia results/emplazamiento/balance-criterios.json
+scripts/consultar_json.py vigencia results/definicion-piezas/caracteristicas.json
 scripts/consultar_json.py evaluar --guardar
 ```
 

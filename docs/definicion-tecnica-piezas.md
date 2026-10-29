@@ -198,7 +198,7 @@ Se comprobó en Fusion el comando integrado «Configuración de integración de 
 
 La dureza de catálogo no se convierte en requisito ni acredita conformidad con UNE-EN ISO 683-2 del forjado. El prefijo F del catálogo tampoco reemplaza la especificación europea de suministro. Las capturas de aluminio muestran la cadena buscada con los filtros UNE y EU y un área de resultados sin filas visibles; la captura UNE conserva la cabecera del acero previamente seleccionado. Acreditan la consulta archivada, no una selección de aluminio ni una búsqueda exhaustiva del catálogo. Se conserva el material elegido y el pendiente normativo. Las observaciones se recogen en [coroplus-materiales.json](../data/emplazamiento/fuentes/definicion-piezas/coroplus-materiales.json). No se seleccionan herramientas, máquinas, amarres, parámetros de corte ni tiempos.
 
-Las masas se calculan como m = V × ρ / 10⁹ con V en mm³, ρ en kg/m³ y m en kg. La [derivación](../scripts/derivar_definicion_piezas.py) comprueba coherencia de los ejes y pasos; la comprobación de vigencia contrasta las huellas de sus entradas. No se actualizan resultados históricos de emplazamiento.
+Las masas se calculan como m = V × ρ / 10⁹ con V en mm³, ρ en kg/m³ y m en kg. La [derivación](../scripts/derivar_definicion_piezas.py) comprueba coherencia de los ejes y pasos.
 
 Las copias de entrega representan los alojamientos y fondos de la culata y las cuatro redes rectas del cigüeñal. Permanecen abiertos los planos y ajustes de los componentes conjugados, los planos de suministro de las preformas, la equivalencia normalizada exacta de culata y T5, el suministro de ambos materiales y la validación hidráulica, estructural y de aceptación. Las cotas de estudio permiten revisar la forma; no sustituyen esos datos.
 

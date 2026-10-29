@@ -428,7 +428,7 @@ def calcular(config, almacenamiento):
 
 
 def main():
-    """Guarda escenarios y huellas de los datos realmente consumidos."""
+    """Guarda los escenarios de envolvente de planta."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("entrada", type=Path)
     parser.add_argument("--salida", type=Path, required=True)

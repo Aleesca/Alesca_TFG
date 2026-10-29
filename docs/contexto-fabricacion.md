@@ -99,7 +99,7 @@ El complemento CoroPlus Tool Library 1.2.2 está instalado y existe una
 La sesión, conexión y funciones necesarias se comprobarán al ejecutar. La
 documentación del complemento indica que las herramientas de torneado no
 están soportadas en esa integración: no se presupone su transferencia
-automática. La consulta de catálogo y una definición manual trazable del
+automática. La consulta de catálogo y una definición manual del
 conjunto siguen siendo vías que comprobar.
 
 Para un FEM justificado se comprobarán licencia, memoria y funciones del
@@ -107,7 +107,7 @@ solver antes de construir un modelo grande. CalculiX ya está instalado;
 su disponibilidad no garantiza que cualquier modelo sea resoluble. No se
 presupone aceleración por GPU ni acceso a módulos, software o datos de pago.
 
-## Documentos y evidencia que se conservan
+## Documentos de trabajo
 
 - [Diseño de estudio](diseno-fabricacion-estudio.md): nominales, materiales,
   reservas, requisitos y contactos; no se copian aquí sus cifras.
@@ -116,19 +116,13 @@ presupone aceleración por GPU ni acceso a módulos, software o datos de pago.
 - [Rigidez de amarres](rigidez-amarres.md): modelos, resultados y límites de
   las comprobaciones existentes; no acredita útiles adoptados.
 
-Las mallas y ensayos existentes se conservan como evidencia de lo realizado.
 No hay una solución elástica acreditada de culata que cierre las cuotas del
 caso sólido. Las advertencias de los modelos simplificados no se ocultan ni
-se convierten en prueba de imposibilidad de fabricación. Antes de reutilizar
-cifras derivadas se comprobará su vigencia con
-`scripts/consultar_json.py vigencia ARCHIVO`.
+se convierten en prueba de imposibilidad de fabricación.
 
 Las acciones escritas en resultados anteriores pertenecen al cálculo que las
-generó; no son el encargo vigente. No se reescriben sus huellas ni resultados
-al cambiar la planificación. Este contexto sustituye la obligación de
-continuar una campaña de mallado por el orden de definición y comprobación
-anterior. El siguiente trabajo es definir operaciones y casos, según las
-intenciones enlazadas al inicio.
+generó; no son el encargo vigente. El siguiente trabajo es definir operaciones
+y casos, según las intenciones enlazadas al inicio.
 
 ## Fundamento consultado
 

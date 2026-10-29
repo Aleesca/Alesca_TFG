@@ -257,7 +257,7 @@ def calcular(config, reserva, inmuebles, cadencia=None):
 
 
 def main():
-    """Carga las entradas y guarda las disposiciones con su trazabilidad."""
+    """Carga las entradas y guarda las disposiciones de almacenamiento."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("entrada", type=Path)
     parser.add_argument("--salida", type=Path, required=True)

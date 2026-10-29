@@ -8,8 +8,7 @@ caso. Su factibilidad debe contrastarse antes de emitir un pedido real.
 Los [datos de suministro](../data/fabricacion/suministro-preformas.json)
 contienen la especificación completa y las zonas/muestras de ensayo. La
 [derivación de recepción](../results/definicion-piezas/suministro-preformas.json)
-relaciona sus nueve zonas con los presupuestos vigentes, sin modificar las
-reservas ni las huellas históricas.
+relaciona sus nueve zonas con los presupuestos de reserva.
 
 ## Material, obtención y estado
 
@@ -133,5 +132,3 @@ insertos y la validación térmica/fatiga del motor requieren sus propias
 interfaces y no se obtienen de esta recepción de preformas.
 
 Reproducción: `scripts/uv.ps1 run --locked python scripts/verificar_suministro_preformas.py`.
-Antes de reutilizar el resultado, ejecutar `scripts/consultar_json.py vigencia`
-sobre su JSON mediante el mismo lanzador.

@@ -300,7 +300,7 @@ def sensibilidad_juicios(config, notas):
 
 
 def main():
-    """Guarda la sensibilidad con huellas de sus entradas efectivas."""
+    """Calcula y guarda la sensibilidad del balance."""
     balance = json.loads((ROOT / BALANCE).read_text(encoding="utf-8"))
     resultado = calcular(
         balance,

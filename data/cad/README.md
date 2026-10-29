@@ -24,8 +24,6 @@ Los archivos y sus comprobaciones están identificados en
 [estudio-fabricacion-fusion.json](../../results/definicion-piezas/estudio-fabricacion-fusion.json)
 y, para CUL-E-02, en
 [radios-culata-fusion.json](../../results/definicion-piezas/radios-culata-fusion.json).
-Antes de reutilizar sus resultados se comprueba su vigencia según el
-[contexto de fabricación](../../docs/contexto-fabricacion.md).
 
 ## Originales y revisiones anteriores
 
@@ -40,10 +38,6 @@ Las mallas de culata existentes se generaron sobre
 sí mismas un resultado sobre CUL-E-02. Cambiar el archivo de referencia no
 traslada las comprobaciones, identificadores de caras ni resultados entre
 revisiones.
-
-No se retira un antecedente solo porque exista una revisión posterior: antes
-de eliminarlo hay que comprobar qué scripts, huellas, medidas y resultados lo
-utilizan y resolver esas dependencias sin reescribir las trazas de cálculo.
 
 ## Corrección y herramientas de estudio
 

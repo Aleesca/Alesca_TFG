@@ -101,15 +101,12 @@ las comprobaciones pendientes están en la
 En Bash, sustituye `.\scripts\uv.ps1` por `bash scripts/uv.sh` y conserva los
 argumentos de todos los comandos anteriores.
 
-Ruff excluye `results/`. El formateador excluye además tres fuentes indicadas
-en `pyproject.toml` para conservar los bytes de ejecuciones históricas. Las
-huellas y revisiones guardadas identifican las entradas y el código de cada
-ejecución; cambiar una fuente no actualiza las huellas de resultados anteriores.
+Las exclusiones de Ruff están en `pyproject.toml`.
 
 Para compilar la memoria necesitas LaTeX y `latexmk`. El comando está en las
 [instrucciones de compilación](TFG_Memoria/README.md#compilación).
 
-Para consultar datos sin abrir las trazas completas, usa la
+Para consultar datos sin abrir los archivos completos, usa la
 [consulta selectiva de JSON](specs/SPEC-003-consulta-selectiva-json.md). Su
 [evaluación](results/consulta-json/evaluacion.json) compara las consultas breves
 y completas. Los criterios sobre las entradas están en

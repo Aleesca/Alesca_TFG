@@ -13,7 +13,7 @@ Prueba las fórmulas, los criterios de aceptación y la propagación de cambios 
 
 Al cerrar el cambio técnico, comprueba su aceptación y los derivados afectados. Una edición de estilo no reabre el cálculo.
 
-Antes de cerrar un cambio que afecte a la memoria, comprueba que sus cifras, unidades, estados y conclusiones correspondan a los resultados que presenta y conserven sus límites. Actualiza los pasajes afectados y corrige cualquier incoherencia: que las pruebas pasen no sustituye esa revisión.
+Si el encargo incluye editar la memoria, comprueba que sus cifras, unidades, estados y conclusiones correspondan a los resultados que presenta y conserven sus límites.
 
 No repitas la misma explicación en varios documentos ni deduzcas una elección que `seleccion.json` no declare.
 

@@ -102,7 +102,7 @@ def calcular(config, calendario):
 
 
 def main():
-    """Carga las entradas y guarda los escenarios de reserva con su trazabilidad."""
+    """Carga las entradas y guarda los escenarios de reserva."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("entrada", type=Path)
     parser.add_argument("--salida", type=Path, required=True)

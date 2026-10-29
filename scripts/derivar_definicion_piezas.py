@@ -1,7 +1,6 @@
 """Deriva las magnitudes de las fichas a partir de la inspección MCP de Fusion.
 
 Uso: scripts/uv.ps1 run --locked python scripts/derivar_definicion_piezas.py
-No modifica resultados históricos de emplazamiento ni los modelos CAD.
 """
 import hashlib
 import json

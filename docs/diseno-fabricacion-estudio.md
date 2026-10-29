@@ -15,14 +15,13 @@ Los [datos de cálculo](../data/fabricacion/estudio-fabricacion.json) son la
 definición numérica del estudio; los
 [resultados geométricos](../results/definicion-piezas/estudio-fabricacion-fusion.json)
 y [cálculos](../results/definicion-piezas/estudio-fabricacion-calculos.json)
-conservan las comprobaciones y huellas. Las [rutas](rutas-fabricacion.md)
+recogen las comprobaciones. Las [rutas](rutas-fabricacion.md)
 mantienen la secuencia y los puntos de parada.
 
 La ampliación de radios está en
 [CUL-E-02](../results/definicion-piezas/radios-culata-fusion.json), y los
 requisitos de entrada y controles de lote en la
-[especificación de suministro](suministro-preformas.md). Son resultados
-propios que conservan las trazas anteriores y sus revisiones de aplicación.
+[especificación de suministro](suministro-preformas.md).
 
 ## Preformas nominales
 
@@ -389,7 +388,6 @@ los documentos fuente conservan su estado. Después:
 
 ```powershell
 & scripts/uv.ps1 run --locked python scripts/calcular_estudio_fabricacion.py
-& scripts/uv.ps1 run --locked python scripts/consultar_json.py vigencia results/definicion-piezas/estudio-fabricacion-calculos.json
 ```
 
 Para CUL-E-02 ejecutar [fusion_radios_culata.py](../scripts/fusion_radios_culata.py)
@@ -400,8 +398,6 @@ la contención. Crea una copia nueva y exporta solo los archivos de estudio,
 sin guardar la nube.
 Después ejecutar `scripts/representar_radios_culata.py` y
 `scripts/verificar_suministro_preformas.py` mediante `scripts/uv.ps1 run --locked python`.
-Comprobar `vigencia` de `radios-culata-fusion.json` y
-`suministro-preformas.json` antes de reutilizarlos.
 
 El [registro de fuentes](../data/emplazamiento/fuentes/estudio-fabricacion/fuentes.json)
 conserva páginas y pasajes. [Enerpac](https://www.enerpac.com/en-US/resources/education/the-321-locating-principle)

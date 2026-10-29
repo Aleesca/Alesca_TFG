@@ -8,7 +8,6 @@ de corrección, y `estudio-fabricacion-calculos.json`, con reservas,
 equilibrio de contactos, masas y bandas de aceptación. Se reconstruyen
 con `fusion_estudio_fabricacion.py` mediante MCP Fusion y después con
 `scripts/uv.ps1 run --locked python scripts/calcular_estudio_fabricacion.py`.
-Sus huellas se comprueban con `consultar_json.py vigencia`.
 
 - `culata-fusion.json`: cuerpo «Cuerpo1» del componente «Culata», documento «Culata v2», revisión 2.
 - `ciguenal-fusion.json`: cuerpo «Cuerpo1», documento «Ciguenal v1», revisión 1.
@@ -29,36 +28,22 @@ La derivación local se ejecuta desde la raíz:
 
 ```powershell
 & scripts/uv.ps1 run --locked python scripts/derivar_definicion_piezas.py
-& scripts/uv.ps1 run --locked python scripts/consultar_json.py vigencia results/definicion-piezas/caracteristicas.json
 ```
 
-Las densidades son referencias preliminares ya aceptadas en el caso, leídas de los registros de masa históricos. Se utilizan los volúmenes recién medidos sin cambiar aquellos resultados. La comprobación de huellas no certifica un lote ni la validez topológica o funcional del CAD.
+Las densidades son referencias preliminares ya aceptadas en el caso, leídas de los registros de masa históricos. Se utilizan los volúmenes medidos sin cambiar aquellos resultados.
 
 Las vistas se obtienen con [fusion_vistas_piezas.py](../../scripts/fusion_vistas_piezas.py), también en el MCP. Aísla visualmente el cuerpo, toma vistas ortográficas y restaura cámara y visibilidad; no guarda documentos. Fusion puede marcar el documento como modificado por los cambios de visibilidad, aunque se restauren. Las capturas no incluyen válvulas, tapa, levas ni colectores.
 
 Las fuentes de la revisión de preformas están en [preformas-fabricabilidad](../../data/emplazamiento/fuentes/preformas-fabricabilidad/). Las observaciones de CoroPlus de las fichas siguen en [definicion-piezas](../../data/emplazamiento/fuentes/definicion-piezas/). Las preformas nominales de estudio están en [data/cad/estudio](../../data/cad/estudio/); no son geometrías de suministro. Los requisitos propuestos y los pendientes de las fichas no son valores aprobados de fabricación.
 
-Para repetir la comprobación de interfaces, enviar [fusion_interfaces_piezas.py](../../scripts/fusion_interfaces_piezas.py) al MCP con `readOnly=true` y ambos documentos abiertos. Comprueba revisión y correspondencia numérica de caras antes de reutilizar los índices, sin editar o guardar CAD. Los umbrales y sondeos son computacionales; no certifican holguras, caudal o capacidad de fabricación. Su vigencia se consulta con:
-
-```powershell
-& scripts/uv.ps1 run --locked python scripts/consultar_json.py vigencia results/definicion-piezas/interfaces-fusion.json
-```
+Para repetir la comprobación de interfaces, enviar [fusion_interfaces_piezas.py](../../scripts/fusion_interfaces_piezas.py) al MCP con `readOnly=true` y ambos documentos abiertos. Comprueba revisión y correspondencia numérica de caras antes de reutilizar los índices, sin editar o guardar CAD. Los umbrales y sondeos son computacionales; no certifican holguras, caudal o capacidad de fabricación.
 
 Para repetir la revisión de preformas, enviar [fusion_preformas_fabricabilidad.py](../../scripts/fusion_preformas_fabricabilidad.py) al MCP con `readOnly=true` y ambos documentos abiertos. La derivación local no crea sólidos ni asigna sobremateriales:
 
 ```powershell
 & scripts/uv.ps1 run --locked python scripts/derivar_preformas_fabricabilidad.py
-& scripts/uv.ps1 run --locked python scripts/consultar_json.py vigencia results/definicion-piezas/preformas.json
 ```
 
-Los diagramas anotados se generan con [representar_caracteristicas_piezas.py](../../scripts/representar_caracteristicas_piezas.py), mediante uv con --locked. Los SVG conservan las capturas sin alterarlas y añaden rótulos vectoriales; los PNG son su rasterización con sharp del runtime de Codex. Los datos y scripts de origen se contrastan con:
+Los diagramas anotados se generan con [representar_caracteristicas_piezas.py](../../scripts/representar_caracteristicas_piezas.py), mediante uv con --locked. Los SVG conservan las capturas sin alterarlas y añaden rótulos vectoriales; los PNG son su rasterización con sharp del runtime de Codex.
 
-```powershell
-& scripts/uv.ps1 run --locked python scripts/consultar_json.py vigencia results/definicion-piezas/vistas/procedencia.json
-```
-
-Las copias de entrega se reconstruyen con [fusion_diseno_entrega.py](../../scripts/fusion_diseno_entrega.py), mediante el MCP de Fusion con escritura. El script cura las galerías originales en la copia de cigüeñal, construye las redes nuevas y los alojamientos de culata, comprueba los sólidos y guarda/exporta las copias. La vigencia de esta evidencia se consulta con:
-
-```powershell
-& scripts/uv.ps1 run --locked python scripts/consultar_json.py vigencia results/definicion-piezas/revision-entrega-fusion.json
-```
+Las copias de entrega se reconstruyen con [fusion_diseno_entrega.py](../../scripts/fusion_diseno_entrega.py), mediante el MCP de Fusion con escritura. El script cura las galerías originales en la copia de cigüeñal, construye las redes nuevas y los alojamientos de culata, comprueba los sólidos y guarda/exporta las copias.

@@ -337,9 +337,8 @@ def fusion_calculations(data, confirmed_hash, hashes):
         "Fusion cambió respecto de la huella confirmada",
     )
     fusion = read_source(path, hashes)
-    # El CAD exportado tiene que coincidir con la traza. El script puede haber
-    # cambiado después de esa ejecución; en ese caso el cálculo sigue leyendo
-    # la traza y lo declara, sin renovar su huella histórica.
+    # El CAD exportado tiene que coincidir con la traza. Los cambios posteriores
+    # en los scripts se notifican sin impedir el cálculo con ese CAD.
     scripts_posteriores = []
     for name, expected in fusion["huellas_sha256"].items():
         actual = digest(ROOT / name)
