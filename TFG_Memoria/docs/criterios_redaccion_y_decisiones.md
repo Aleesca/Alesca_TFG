@@ -9,12 +9,6 @@ justificarán con evidencia o bibliografía.
 
 ## Continuidad y claridad de la exposición
 
-La revisión estilística del capítulo 2, solicitada el 2026-10-02, detecta
-que algunas precisiones rigurosas quedan como advertencias aisladas. Al
-acumularse, interrumpen la explicación y dan al texto un tono contractual.
-El problema afecta a la relación entre las ideas, no a una lista de términos
-ni a la longitud de las frases.
-
 Cada párrafo desarrollará una idea que el lector necesite entender y explicará
 su relación con el proceso, el método o la evidencia examinados. Las condiciones
 y limitaciones se integrarán junto a la afirmación que delimitan, explicando
@@ -36,8 +30,7 @@ implícitas. La tabla conservará su función de síntesis y los rótulos breves
 las figuras, su función de identificación; no se les exigirá la extensión de
 la prosa. Los pies mantendrán atribuciones, créditos y límites necesarios.
 
-La revisión V2 (2026-10-02) profundiza en este principio centrando la exposición
-en el contenido técnico y la progresión explicativa:
+La exposición se centra en el contenido técnico y la progresión explicativa:
 - Cada párrafo debe tener una idea central reconocible y desarrollarla antes de
   introducir otra.
 - La relación entre afirmaciones debe quedar explicada, no depender de que el
@@ -45,12 +38,11 @@ en el contenido técnico y la progresión explicativa:
 - Los términos abstractos deben conectarse con el mecanismo o efecto que
   representan en el pasaje.
 - Las introducciones deben presentar el tema y su progresión narrativa
-  directamente; los registros documentales conservan el protocolo de selección
-  y las condiciones de consulta de las fuentes.
+  directamente.
 - La revisión final debe comprobar la progresión del apartado y del capítulo
   completo, además de la corrección de cada frase considerada por separado.
 
-Dos ejemplos de la revisión explican el criterio:
+Dos ejemplos explican el criterio:
 
 | Antes | Después | Información conservada y mejora |
 |---|---|---|
@@ -60,8 +52,7 @@ Dos ejemplos de la revisión explican el criterio:
 Estos ejemplos orientan la revisión contextual; no establecen sustituciones
 automáticas ni una regla general de palabras prohibidas.
 
-La revisión V3 (2026-10-03) establece los siguientes criterios editoriales
-complementarios:
+Se aplican también los siguientes criterios editoriales:
 
 - **Convenio de puntuación e incisos:**
   - *Paréntesis:* reservados para siglas, denominaciones en otros idiomas
@@ -116,9 +107,6 @@ mediante pasiva refleja: «se asignan los pesos», «se adopta la configuración
 operaciones del estudio, sin recurrir a la primera persona ni atribuirlas a
 «el autor». Este criterio se aplica también a los rótulos de figuras y tablas.
 
-La integración de las directrices, solicitada por el autor el 2026-10-02,
-incorpora el siguiente bloque literal al registro editorial propietario.
-
 ### Rasgos descriptivos del corpus de referencia
 
 La voz no es uniforme; oscila de forma deliberada según la sección del trabajo y el autor:
@@ -131,22 +119,6 @@ Los porcentajes del bloque anterior describen el corpus de referencia; no son
 cuotas ni instrucciones para combinar personas en la memoria. El bloque conserva
 su carácter descriptivo y no modifica el criterio de redacción impersonal del
 cuerpo técnico.
-
-### Destinos de las directrices integradas
-
-El contenido de `directrices_redaccion.md` se distribuye entre los siguientes
-documentos propietarios. Cada bloque conserva su redacción original en un
-único destino; la metodología y las instrucciones de consulta remiten a ellos.
-
-| Bloque original | Destino propietario |
-|---|---|
-| 1. Matriz de Tono y Registro: presentación y tono predominante. | [Skill académica](../../.agents/skills/redactar-latex-academico/SKILL.md#1-matriz-de-tono-y-registro). |
-| 1. Voz gramatical y persona. | [Este registro editorial](#voz-gramatical-y-persona-de-la-memoria). |
-| 1. Nivel de densidad léxica y complejidad oracional. | [Guía de redacción](../../.agents/skills/redactar-latex-academico/references/guia-redaccion.md#nivel-de-densidad-léxica-y-complejidad-oracional). |
-| 2. Repertorio de Conectores y Marcadores del Discurso (Fieles al texto). | [Guía de redacción](../../.agents/skills/redactar-latex-academico/references/guia-redaccion.md#2-repertorio-de-conectores-y-marcadores-del-discurso-fieles-al-texto). |
-| 3. Ritmo, Sintaxis y Métricas de "Humanización". | [Guía de redacción](../../.agents/skills/redactar-latex-academico/references/guia-redaccion.md#3-ritmo-sintaxis-y-métricas-de-humanización). |
-| 4. Patrones Transversales y Muletillas Académicas. | [Guía de redacción](../../.agents/skills/redactar-latex-academico/references/guia-redaccion.md#4-patrones-transversales-y-muletillas-académicas). |
-| 5. Ejemplos Representativos (Citas Textuales), incluidos los cuatro ejemplos y sus explicaciones. | [Guía de redacción](../../.agents/skills/redactar-latex-academico/references/guia-redaccion.md#5-ejemplos-representativos-citas-textuales). |
 
 ## Separación de contenidos
 
@@ -167,11 +139,8 @@ decisiones del caso ni desarrollar la metodología.
 
 ## Atribución de figuras y tablas
 
-Convención acordada el 2026-10-02.
-El 2026-10-03 el autor pide simplificar el código LaTeX: la atribución se
-escribe directamente en la leyenda con texto y `\cite`, sin comandos propios
-para componerla. La gestión de las fuentes permanece en `refs.bib` y en los
-registros editoriales.
+La atribución se escribe directamente en la leyenda con texto y `\cite`, sin
+comandos propios para componerla. Las fuentes se incluyen en `refs.bib`.
 
 En las tablas, el título y cualquier explicación se colocan encima del
 cuerpo. En las figuras, la leyenda se coloca debajo. La atribución es siempre
@@ -192,8 +161,7 @@ texto. No se añade «a partir de», «con» ni otra explicación después de
 «Adaptado de». Ejemplo: `Anotaciones de elaboración propia. Fuente: Adaptado de~\cite{clave}.`
 El comentario conserva los créditos por panel, las transformaciones, la
 licencia enlazada o los límites que requiera el recurso. La atribución no
-modifica las condiciones de reutilización de la fuente; para las figuras
-existentes se conservan las documentadas en sus fichas.
+modifica las condiciones de reutilización de la fuente.
 
 Los índices usan el título breve de `\caption[título breve]{...}`, sin la
 atribución. Las nueve figuras del estado del arte emplean adaptación en
@@ -205,25 +173,18 @@ Este criterio se aplica también a futuros recursos.
 
 ## Flujo ligero para nuevas figuras
 
-Criterio autorizado por el autor el 2026-10-03.
-Rige para las figuras añadidas desde entonces. Los diagramas,
-fichas y registros anteriores se consultan
-solo cuando sean pertinentes para el recurso tratado.
-
 ### Preparación del lote
 
 Antes de producir las figuras, acordar en el chat el alcance y los criterios
-de aceptación del lote. La orden de implementar cierra ese acuerdo, que se
-conserva en el chat conforme a la separación global de fases.
+de aceptación del lote. La orden de implementar cierra ese acuerdo.
 
 Se puede usar como máximo un borrador auxiliar por capítulo/lote en
 `TFG_Memoria/docs/figuras_pendientes.md`, ruta exacta excluida de Git en
 `TFG_Memoria/.gitignore`. El borrador no es fuente de verdad ni plan
 autorizado. Por figura contiene únicamente etiqueta prevista, ubicación,
 pregunta o mensaje, contenido, procedencia prevista y criterio de aceptación;
-las convenciones comunes se enlazan. Al cerrar el lote, trasladar solo los
-pendientes reales a sus registros propietarios y borrar el borrador. El
-acuerdo autorizado y el seguimiento se conservan.
+las convenciones comunes se enlazan. Al cerrar el lote, resolver o comunicar
+los pendientes reales y borrar el borrador.
 
 ### Integración y procedencia
 
@@ -240,35 +201,30 @@ Mantener los rótulos en español, legibles al tamaño de inclusión y comprensi
 sin depender solo del color.
 
 Conservar las imágenes necesarias para compilar. Las gráficas derivadas de
-datos mantienen sus datos y fuente reproducible comunes al lote o conjunto
-relacionado, con los comandos y la revisión necesarios para reproducirlas;
-no requieren una ficha individual.
+datos usan los datos y el código del cálculo correspondiente.
 
 La atribución se registra en el pie según la
 [convención de atribución](#atribución-de-figuras-y-tablas) y las fuentes
 bibliográficas en `refs.bib`. Añadir un comentario local solo cuando hagan
-falta datos singulares para reproducir o interpretar el recurso: URL y
+falta datos singulares para interpretar el recurso: URL y
 licencia de una imagen, transformación aplicada o enlace a los datos/código
-propietarios. Conservar procedencia, condiciones de reutilización y límites
-necesarios sin duplicarlos en otros registros. No copiar llamadas, pies,
-versiones anteriores, paginación, explicaciones del diagrama ni verificaciones
-rutinarias a un inventario paralelo.
+correspondientes. Conservar las condiciones de reutilización y los límites
+necesarios. Concentrar esa información en la fuente de cada figura y en el
+texto que la presenta.
 
 ### Consulta, verificación y cierre
 
 Para redactar, leer el pasaje y sus vecinos relevantes sin cargar el bloque
 TikZ completo. Para editar un diagrama, localizar su etiqueta y leer su bloque
 y el texto que lo explica, sin consultar fichas de otras figuras. Ampliar la
-consulta a fuentes, datos o antecedentes cuando el contenido lo requiera y
-registrar únicamente la procedencia o limitación necesaria para mantenerlo.
+consulta a fuentes o datos cuando el contenido lo requiera.
 
 Tras integrar un lote, compilar con el
-[procedimiento canónico de la memoria](../AGENTS.md#verificación) e
+[procedimiento de compilación de la memoria](../README.md#compilación) e
 inspeccionar cada figura en el PDF: contenido, legibilidad, ubicación,
 llamada, pie, atribución, etiqueta y referencias.
 
-No se abre un registro de ejecución por lote. El pie y la procedencia quedan
-en la figura.
+El lote se entrega con sus figuras integradas y revisadas en el PDF.
 
 ## Decisiones que deben justificarse
 
@@ -281,7 +237,6 @@ en la figura.
 - escenario base, factores y alternativas comparadas;
 - indicadores y criterios usados para valorar capacidad y layout;
 - tratamiento de incertidumbre, sensibilidad y limitaciones;
-- procedencia de cada tabla, figura y resultado.
 
 ## Decisiones autorales pendientes
 
@@ -293,7 +248,7 @@ en la figura.
 | DEC-004 | Alternativas de capacidad y layout que se compararán. | Diseño experimental y resultados. | Parcialmente orientada: cálculo nominal con validación mediante simulación de eventos discretos y comparación de alternativas físicamente viables; alternativas y método concreto pendientes ([criterio inicial](../../docs/criterio-inicial-modelado-evaluacion.md)). |
 | DEC-005 | Herramienta y versión del simulador. | Metodología y reproducción. | Parcialmente orientada: Python será principal y Simio opcional; biblioteca y versiones pendientes ([criterio inicial](../../docs/criterio-inicial-modelado-evaluacion.md)). |
 | DEC-006 | Protocolo experimental y métricas definitivas. | Validez de resultados. | Parcialmente orientada: requisitos antes de compromisos, recuperación por ritmo y cola y verificación determinista, extrema y visual; KPI definitivos, umbrales, réplicas, semillas y presupuesto pendientes ([criterio inicial](../../docs/criterio-inicial-modelado-evaluacion.md)). |
-| DEC-007 | Incluir un anejo de código en la entrega final. | Trazabilidad de la implementación y reproducibilidad. | Confirmada por el usuario el 2026-09-25. El anejo incorporará el código fuente que construya y ejecute el modelo, defina escenarios y calcule indicadores, identificado con sus rutas y revisión Git. |
+| DEC-007 | Incluir un anejo de código en la entrega final. | Explicación de la implementación. | Confirmada por el usuario. El anejo incorporará el código fuente que construya y ejecute el modelo, defina escenarios y calcule indicadores. |
 
 ## Formato y terminología
 
@@ -334,9 +289,8 @@ en la figura.
 - Los fragmentos de código se limitarán a los que expliquen una decisión técnica
   relevante; el detalle reproducible se desplazará a los anejos.
 - El anejo de código es obligatorio en la entrega final. Los listados se
-  incorporarán desde los archivos fuente versionados e identificarán la revisión
-  que produjo los resultados, evitando copias que puedan desalinearse del código
-  ejecutable.
+  incorporarán desde los archivos fuente, evitando copias que puedan
+  desalinearse del código ejecutable.
 - La declaración de uso de IA generativa será un apartado no numerado antes de
   la introducción, dentro de la paginación arábiga del cuerpo; su contenido se
   regirá por

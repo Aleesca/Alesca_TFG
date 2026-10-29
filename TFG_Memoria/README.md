@@ -7,10 +7,6 @@ modular. La división permite redactar y revisar de forma incremental sin perder
 la relación entre el problema industrial, el modelo de simulación, el diseño
 experimental, los resultados y las conclusiones.
 
-La carpeta no contiene una segunda gobernanza independiente. Sus instrucciones
-locales especializan el gobierno del repositorio y coordinan la memoria con la
-implementación, los datos, las pruebas y las especificaciones funcionales.
-
 ## Vista general
 
 ```text
@@ -22,7 +18,7 @@ TFG_Memoria/
 ├── appendices/              # Esqueletos de evidencia de apoyo
 ├── docs/                    # Planificación y control editorial
 ├── Figuras/
-│   ├── diagramas/          # Fichas y fuentes de figuras existentes
+│   ├── diagramas/          # Fuentes de figuras existentes
 │   └── resultados/         # Gráficas derivadas de datos
 ├── AGENTS.md               # Reglas específicas de la memoria
 └── .gitignore              # Exclusión de artefactos generados
@@ -41,24 +37,10 @@ TFG_Memoria/
 | 5. Conclusiones | `08_conclusiones.tex` | Respuesta a los objetivos y trabajo futuro. |
 | Anejos | `appendices/*.tex` | Datos, reproducción, layouts, código del modelo y evidencia extensa. |
 
-`main.tex` conserva el orden de lectura y activa solo los módulos que tienen
-contenido real. Los anejos, la lista de símbolos y la bibliografía permanecen
-inactivos mientras estén vacíos. El anejo `d_codigo_modelo.tex` será obligatorio
-en la entrega final e incluirá los archivos fuente versionados que produzcan el
-modelo y sus resultados.
-
-## Capas de trabajo
-
-1. **Normativa:** registra requisitos formales confirmados y su fuente.
-2. **Argumental:** relaciona motivación, objetivos, método, evidencia y cierre.
-3. **Documental:** reparte el texto compilable entre módulos con responsabilidad
-   reconocible.
-4. **Editorial:** conserva decisiones, fuentes, citas, figuras y referencias
-   pendientes en registros especializados.
-5. **Evidencia:** conecta tablas y gráficas con datos, escenarios y ejecuciones
-   reproducibles.
-6. **Mantenimiento:** centraliza metadatos, estilo, macros y exclusiones de
-   artefactos generados.
+`main.tex` fija el orden de lectura y activa la bibliografía con `refs.bib`.
+Los anejos permanecen inactivos hasta que tengan contenido revisado. El anejo
+`d_codigo_modelo.tex` será obligatorio en la entrega final e incluirá los
+archivos fuente que produzcan el modelo y sus resultados.
 
 ## Unidad y ciclo de redacción
 
@@ -67,33 +49,11 @@ su propósito narrativo, las decisiones del autor, la evidencia disponible, las
 fuentes necesarias, los recursos visuales y su relación con los apartados
 vecinos.
 
-El ciclo obligatorio es:
-
-1. recoger la voz y las decisiones del autor;
-2. contrastar código, datos, pruebas y especificaciones;
-3. localizar y verificar las fuentes externas necesarias;
-4. redactar distinguiendo hechos, decisiones, resultados e interpretaciones;
-5. actualizar citas, figuras y referencias pendientes;
-6. compilar y revisar localmente;
-7. releer el bloque completo al cerrar una sección.
-
-Los pasos 1–3 y el diseño de los recursos visuales preparan el acuerdo durante
-la planificación. La orden del usuario de implementar lo cierra y permite
-comenzar la redacción y verificación sin otra confirmación. El acuerdo puede
-ser un mensaje en el chat o un plan intermedio; no hace falta crear un
-documento para cada retoque. No se amplían registros de ejecución. El texto
-guardado tiene que seguir siendo cierto.
-
-Un hallazgo que exija cambiar el acuerdo detiene la implementación y se
-comunica, conservando el trabajo. Solo una instrucción explícita del usuario
-cambia ese acuerdo.
-
 El procedimiento detallado está en
 [`docs/metodologia_redaccion.md`](docs/metodologia_redaccion.md).
 
-El
-[registro editorial](docs/criterios_redaccion_y_decisiones.md#voz-gramatical-y-persona-de-la-memoria)
-conserva la voz gramatical.
+La [voz gramatical](docs/criterios_redaccion_y_decisiones.md#voz-gramatical-y-persona-de-la-memoria)
+y los demás criterios de estilo se definen en los criterios de redacción.
 
 La secuencia del estado del arte está en el capítulo y en los
 [criterios editoriales](docs/criterios_redaccion_y_decisiones.md).
@@ -111,17 +71,13 @@ La secuencia del estado del arte está en el capítulo y en los
 | `plan_figuras_diagramas.md` | Criterios de figuras y de las gráficas de resultados. |
 | `emplazamiento-ahp-caso-datos.md` | STEP, masas y materiales de culata y cigüeñal. |
 
-Los registros especializados evitan mezclar en una lista genérica problemas
-que tienen ciclos de resolución diferentes. Se actualizan dentro de lo acordado.
-
-## Figuras reproducibles
+## Figuras
 
 Las nuevas figuras siguen el
 [flujo ligero propietario](docs/criterios_redaccion_y_decisiones.md#flujo-ligero-para-nuevas-figuras),
-que regula la preparación por lote, la integración por etiqueta, la
-procedencia y el cierre. Las fichas y fuentes separadas ya existentes se
-conservan como antecedentes; no son una plantilla obligatoria para nuevas
-incorporaciones.
+que regula la preparación por lote, la integración por etiqueta y la revisión
+en el PDF. Las fuentes de los diagramas existentes están en
+`Figuras/diagramas/`.
 
 ## Incorporar contenido nuevo
 
@@ -132,10 +88,9 @@ solo lo acordado. Una necesidad de cambiarlo se trata como desvío del plan.
 1. localizar su función en el índice detallado;
 2. decidir si amplía una subsección o necesita una responsabilidad nueva;
 3. contrastar afirmaciones con implementación, evidencia o bibliografía;
-4. registrar las citas, figuras o referencias todavía pendientes;
-5. redactar en el módulo temático correspondiente;
-6. actualizar los registros afectados;
-7. compilar y revisar el resultado visual y argumental.
+4. redactar en el módulo temático correspondiente;
+5. resolver o comunicar las citas y referencias todavía pendientes;
+6. compilar y revisar el resultado visual y argumental.
 
 No se creará un archivo por cada cambio menor. Un módulo nuevo requiere una
 responsabilidad propia o un ciclo de revisión independiente.

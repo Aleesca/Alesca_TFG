@@ -18,19 +18,15 @@
   resultado.
 
 Las figuras del estado del arte, FIG-001 a FIG-009, ya están en el capítulo.
-Sus fichas siguen en `Figuras/diagramas/`. Las figuras nuevas siguen el
+Las fuentes TikZ de FIG-001 a FIG-008 están en `Figuras/diagramas/`. Las figuras nuevas siguen el
 [flujo ligero](criterios_redaccion_y_decisiones.md#flujo-ligero-para-nuevas-figuras)
 y no añaden un identificador `FIG-xxx`.
 
 ## Gráficas y tablas de resultados
 
-Cada recurso derivado de una ejecución registra:
-
-1. escenario, configuración, réplicas y semillas;
-2. datos de entrada y revisión Git de procedencia;
-3. script y comando de generación;
-4. transformaciones o agregaciones aplicadas;
-5. mensaje que puede sostener y limitaciones;
-6. inspección visual al tamaño final del PDF.
+Cada recurso derivado de una ejecución debe mostrar las condiciones necesarias
+para interpretar sus resultados: escenario, configuración, réplicas, agregaciones
+y limitaciones. Se comprueba frente al cálculo correspondiente y se inspecciona
+al tamaño final del PDF.
 
 Los atlas o tablas extensas pasan a anejos si interrumpen la narración.

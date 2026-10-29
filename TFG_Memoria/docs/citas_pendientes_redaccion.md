@@ -12,23 +12,13 @@ citada en el apartado correspondiente.
 | CIT-001 | 2.4 | Calidad de validación, convergencia o superioridad del método de buffers con aprendizaje por refuerzo. | Choi et al., DOI 10.1007/s10845-024-02525-w; resumen editorial consultado. | Ampliación pendiente de texto completo. El capítulo solo describe la propuesta del resumen; no afirma esas ventajas. |
 | CIT-002 | 2.4.4; solo si se amplía su taxonomía | Requisitos detallados de intercambio de datos de cada categoría de modelo, sombra y gemelo digital. | Kritzinger et al., DOI 10.1016/j.ifacol.2018.08.474; resumen institucional consultado. | Ampliación pendiente de texto completo. La redacción actual se limita a distinguir categorías según integración. |
 
-La redacción incorporada el 2026-10-01 tiene respaldo para las afirmaciones
-que efectivamente formula. Estas filas registran ampliaciones concretas que
-no deben darse por verificadas a partir de los resúmenes. No impiden revisar
-2.1–2.5 conjuntamente en su alcance actual. El refinamiento del 2026-10-01
-conserva ambos límites y no utiliza esos resúmenes para ampliar la valoración
-de 2.5. La sustitución de Little está resuelta con el capítulo 27 de
-Harchol-Balter, consultado y citado en la memoria.
-
-La revisión estilística del 2026-10-02 conserva CIT-001 y CIT-002 con el mismo
-alcance. Se enlazan mejor sus límites con la aportación de cada trabajo,
-sin añadir resultados ni desarrollar procedimientos de los textos no
-disponibles. Las referencias incorporadas siguen citadas en la memoria.
+Estas dos filas describen ampliaciones opcionales. La redacción actual no
+formula las afirmaciones que necesitarían los textos completos.
 
 ## Reglas
 
 - No registrar una referencia que no se haya consultado.
 - No cerrar una fila solo porque exista una URL; debe comprobarse que la fuente
   sostiene realmente la afirmación.
-- Si una afirmación procede de datos o resultados propios, registrar su artefacto
-  de evidencia en lugar de forzar una cita bibliográfica.
+- Si una afirmación procede de datos o resultados propios, comprobar el cálculo
+  correspondiente en lugar de forzar una cita bibliográfica.
