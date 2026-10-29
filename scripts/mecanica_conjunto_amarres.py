@@ -2293,7 +2293,7 @@ def calculate(definition, study, sampling, allowances):
             {
                 "tema": "transferencia_entre_islas_y_almas",
                 "conclusion_impedida": "Planitud/alabeo3D y tensiones locales en cambios de sección; la viga no resuelve la unión entre islas.",
-                "accion": "Resolver sólido3D real, con refinamiento y equilibrio; integrar solo resultados verificables de elasticidad-solida.json.",
+                "accion": "Definir la operación, el caso y el criterio de comprobación según docs/contexto-fabricacion.md antes de elegir o resolver el modelo 3D.",
             },
             {
                 "tema": "guias_cajas_distribucion",
