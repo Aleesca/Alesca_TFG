@@ -197,6 +197,26 @@ comercial ni el resto de amarres de la ruta. Los controles de la tabla
 pueden bloquear la transferencia al amarre siguiente; no esperan a CUL-04
 para detectar una desviación.
 
+### Desarrollo preliminar de CUL-02 y CUL-03
+
+En CUL-02 se identifican y eliminan las rebabas de las superficies
+mecanizadas, las bocas y los fondos accesibles, protegiendo las referencias y
+los alojamientos terminados. Se inspeccionan las aristas y se retira el
+residuo generado antes de entregar la pieza a lavado. La elección de una
+herramienta y la cobertura de las cavidades interiores requieren identificar
+accesos y límites de arista; la inspección visual exterior no acredita el
+interior. El proceso puede integrarse en CUL-01 o en el lavado únicamente
+si se demuestra compatible con la geometría y el control.
+
+En CUL-03, cargar individualmente sin apoyar sobre superficies críticas;
+lavar las superficies y los pasos accesibles, aclarar, drenar y secar antes
+de CUL-04. La línea individual es la hipótesis de la planta. EcoCflex 3L es
+un comparador, no un equipo seleccionado: faltan la orientación, el útil y
+la demostración de limpieza de esta pieza. La extracción, la masa y la
+clasificación de partículas se evalúan con los criterios del
+[diseño de estudio](diseno-fabricacion-estudio.md); la limpieza de máquina
+no sustituye la validación del método de extracción, blanco y recuperación.
+
 ## Cigüeñal
 
 ```mermaid
@@ -289,6 +309,23 @@ se conserva, salvo las correcciones de equilibrio que lleguen a aprobarse.
 Estos controles son puntos de parada dentro de los bloques existentes.
 No añaden una espera física ni un retorno distinto de los ya previstos en
 la distribución; su ubicación y capacidad siguen pendientes.
+
+### Desarrollo preliminar de desbarbado y CIG-03 a CIG-06
+
+| Operación | Método candidato y control | Cierre pendiente |
+| --- | --- | --- |
+| CIG-02 · desbarbado | Después del segundo taladro de cada red, retirar las rebabas de ambas bocas y de la intersección desde los accesos funcionales; retirar y comprobar residuos. HEULE describe CBD como desarrollo a medida para conductos de aceite y cruces complejos; COFA-X es otro candidato para cruces 1:1. Para inspección se propone ensayar una sonda articulada VJ-3 de Ø2,2 mm desde ambas bocas. [Fuentes y límites](../data/emplazamiento/fuentes/planificacion-procesos/desbarbado-conductos/cita-permitida-2026-10-28.json). | No hay herramienta ni método de inspección adoptados para Ø4,95–5,05 mm y la intersección oblicua. La ficha COFA-X archivada empieza en Ø5,0 mm. Confirmar recorrido y eliminación, incluida la condición inferior del intervalo; ensayar si la sonda enfoca y distingue rebabas en toda la intersección, y verificar residuos. Mantener la retención antes de inducción. |
+| CIG-03 · inducción | Tratar localmente apoyos y muñequillas tras liberar CIG-02, con control de calentamiento y temple, y controlar dureza, capa e integridad conforme al diseño. La FLEX 1.5 es una referencia de equipo para el estudio de planta. | Definir inductores, apoyo, secuencia, refrigeración y eventual revenido mediante desarrollo y ensayo. El mínimo de ciclo publicado de la referencia no es un ciclo validado de esta pieza. |
+| CIG-04 · rectificado | Tras autorizar CIG-03, rectificar apoyos y muñequillas y comprobar diámetro, forma, fase, excentricidad, textura y capa final. La serie JUCRANK publica ambas familias en un amarre; la 6S es referencia de planta. | Comprobar configuración y amarre de esta pieza, muela, perfil de radios, refrigeración y control de daño térmico. No se deducen condiciones de rectificado ni tiempo de la dureza previa al temple. |
+| CIG-05 · equilibrado | Con el rotor de entrega y las referencias del estudio, medir desequilibrio en dos planos; si hace falta corregir, hacerlo solo en las zonas cribadas una vez autorizadas y medir de nuevo. El diseño fija el límite de retirada y la regla de retención. La CEMB ZBK200/TA es referencia de medida y corrección. | Verificar longitud y sujeción en equipo, incertidumbre de medida y compatibilidad de los planos y zonas de corrección. La máquina y el equilibrado del motor montado no quedan adoptados. |
+| CIG-06 · lavado | Tras equilibrado y cualquier retirada de material, formar lote; lavar superficies y conductos, aclarar, drenar y secar; comprobar limpieza por extracción y partículas con el método validado del estudio. | La línea por lotes es hipótesis de planta; la LPW PowerJet 960 T3 Triple es un caso de referencia de otra pieza. Faltan útil, acceso y flujo por cada red, carga, receta, extracción y secado demostrados. Su ciclo de referencia no demuestra el ciclo de este cigüeñal. |
+
+Las referencias de equipo, sus fuentes y sus límites están en
+[producción preliminar](../data/emplazamiento/produccion-preliminar.json).
+Los criterios de dureza, capa, limpieza y desequilibrio y las zonas cribadas
+permanecen en el [diseño de estudio](diseno-fabricacion-estudio.md).
+Estas secuencias permiten continuar la planificación; ninguna demuestra una
+pieza conforme, habilita el paso de la retención ni fija tiempos de proceso.
 
 ## Esperas, calidad y retornos comunes
 
