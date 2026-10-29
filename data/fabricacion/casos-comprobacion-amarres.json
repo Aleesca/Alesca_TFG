@@ -1,0 +1,109 @@
+{
+  "alcance": "Definición de casos pendientes; no se ejecutan reacciones ni FEM y no se adopta ningún útil capaz.",
+  "casos": [
+    {
+      "identificador": "CUL-APOYO-INFERIOR",
+      "operacion": "CUL-01, pasos 2 a 4: cierres, laterales y caras parciales de distribución, con apoyo en el plano inferior terminado.",
+      "amarre_candidato": "A: tres contactos en el plano inferior; B: dos contactos laterales, usando inicialmente el lateral disponible y después el terminado +Y; C: contacto longitudinal en el extremo existente, con corrección del origen mediante palpado de las cuatro cámaras.",
+      "datos_entrada": [
+        {"dato": "Contactos primarios XY (−550, −80), (−80, −80) y (−350, 80) mm, en z=0; huellas Ø12 mm y apoyos exteriores de 20 mm.", "documento": "docs/diseno-fabricacion-estudio.md, Referencias y amarres de estudio"},
+        {"dato": "El plano inferior medido da distancia cero en los tres puntos.", "documento": "data/fabricacion/mediciones-cad-operaciones-fusion.json"},
+        {"dato": "La ruta exige apoyo en zonas continuas y excluye bocas, fondos y caras parciales de distribución.", "documento": "docs/rutas-fabricacion.md, Secuencia de CUL-01 y transferencia de referencias"}
+      ],
+      "criterio_aceptacion": "Cada huella Ø12 completa sobre su cara, normal exterior coherente con el cierre y apoyo de 20 mm fuera de la pieza; no apoyar bocas, fondos ni caras parciales de distribución. La distancia cero en los centros no basta para aceptar las huellas.",
+      "ejecucion": {"puede_ejecutarse_ahora": true, "estado": "Huellas y apoyos exteriores aceptados geométricamente en el sólido de estudio; no incluye fuerza de apriete ni adopción del útil."},
+      "comprobacion_geometrica": {
+        "fecha": "2026-10-28",
+        "archivo_cad": "data/cad/estudio/culata-radios-estudio.f3d",
+        "cuerpo": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+        "caras_cuerpo": 817,
+        "volumen_body_mm3": 5335771.687254947,
+        "metodo": "Fusion TemporaryBRepManager: intersección de cada cara plana que contiene el punto con una sonda cilíndrica de radio 6 mm desde 0,1 mm contra la normal medida hasta 0,1 mm a favor; suma de áreas de caras multiplicada por 100. Intersección del sólido con una zapata cilíndrica de radio 6 mm desde el punto hasta 20 mm en la normal medida.",
+        "diametro_huella_mm": 12,
+        "area_objetivo_mm2": 113.09733552923255,
+        "tolerancia_area_mm2": 0.001,
+        "normal_exterior_esperada": [0, 0, -1],
+        "puntos": [
+          {"punto_mm": [-550, -80, 0], "normal_medida": [0, 0, -1], "caras_planas_en_punto": 1, "area_contacto_mm2": 113.09733552923255, "area_cumple": true, "caras_interseccion_zapata": 0, "zapata_sin_interferencia": true},
+          {"punto_mm": [-80, -80, 0], "normal_medida": [0, 0, -1], "caras_planas_en_punto": 1, "area_contacto_mm2": 113.09733552923255, "area_cumple": true, "caras_interseccion_zapata": 0, "zapata_sin_interferencia": true},
+          {"punto_mm": [-350, 80, 0], "normal_medida": [0, 0, -1], "caras_planas_en_punto": 1, "area_contacto_mm2": 113.09733552923255, "area_cumple": true, "caras_interseccion_zapata": 0, "zapata_sin_interferencia": true}
+        ],
+        "aceptada_geometricamente": true
+      },
+      "adopcion": "El candidato no está adoptado como útil capaz."
+    },
+    {
+      "identificador": "CUL-APOYO-CIERRES",
+      "operacion": "CUL-01, paso 5: alojamientos de guía y cajas de asiento tras invertir la culata.",
+      "amarre_candidato": "Tres contactos A en los cierres superiores, con B lateral y C longitudinal de las referencias utilizadas.",
+      "datos_entrada": [
+        {"dato": "Puntos XY (−550, −80), (−80, −80) y (−350, 80) mm a z=80,559146 mm; huellas Ø12 mm y apoyos exteriores de 20 mm.", "documento": "docs/diseno-fabricacion-estudio.md, Referencias y amarres de estudio"},
+        {"dato": "En el sólido final de CUL-E-02, importación de 817 caras, las caras 303 y 306 son candidatas de cierre por su adyacencia a la distribución parcial. Las tres huellas Ø12 mm están completas, con normal +Z, y la zapata de 20 mm no corta el sólido. Esos índices no son persistentes. Falta el estado del paso 5, antes de mecanizar guías y cajas. CUL-5 y CUL-6 siguen sin identificar por función.", "documento": "data/fabricacion/mediciones-cad-operaciones-fusion.json, comprobacion_cierres_culata_2026_10_28"}
+      ],
+      "criterio_aceptacion": "Identificar las zonas de cierre y comprobar cada huella Ø12 completa sobre una cara de cierre, con normal exterior coherente y apoyo de 20 mm fuera de la pieza; no apoyar bocas, fondos ni caras parciales de distribución.",
+      "ejecucion": {"puede_ejecutarse_ahora": false, "bloqueo": "Las tres huellas Ø12 mm quedan cubiertas por la tapa alineada y por la culata, sin intersección entre sólidos. Falta el resto de la cara de cierre, la tolerancia de fabricación y la estanqueidad. Este caso geométrico no lleva fuerza de apriete."},
+      "adopcion": "El candidato no está adoptado como útil capaz."
+    },
+    {
+      "identificador": "CUL-EQUILIBRIO",
+      "operacion": "CUL-01: comprobación de equilibrio de los amarres con A, B y C para los estados de la secuencia.",
+      "amarre_candidato": "Tres localizadores primarios A, dos laterales B y uno longitudinal C, con contrapuntos según el diseño de estudio.",
+      "datos_entrada": [
+        {"dato": "Hipótesis de estudio: tres precargas de 2.500 N sobre apoyos primarios, dos laterales de 3.000 N, una longitudinal de 2.000 N y 2.500 N en el contrapunto opuesto al plano primario.", "documento": "docs/diseno-fabricacion-estudio.md, Referencias y amarres de estudio"},
+        {"dato": "Hipótesis de estudio: 500 N en el plano, 300 N normales y 25 N·m de momento libre, simultáneas y mayoradas por 2; seis reacciones de localizadores y contrapuntos como acciones conocidas.", "documento": "docs/diseno-fabricacion-estudio.md, Referencias y amarres de estudio"}
+      ],
+      "criterio_aceptacion": "Equilibrio y mantenimiento del contacto con las precargas aplicadas; comprobar la presión frente al límite de estudio de 80 MPa. La comprobación no acredita deformación ni anclaje.",
+      "ejecucion": {"puede_ejecutarse_ahora": false, "bloqueo": "Faltan las cargas correspondientes a las operaciones definidas y verificar los contactos efectivos; el montaje sobre cierres además requiere identificar sus caras. Las fuerzas citadas son hipótesis del diseño, no cargas de corte adoptadas ni resultados recalculados."},
+      "adopcion": "El candidato no está adoptado como útil capaz."
+    },
+    {
+      "identificador": "CIG-REACCIONES-V",
+      "operacion": "CIG-02: mecanizado entre V y redes CIG-5, tras transferir la referencia a los apoyos principales mecanizados.",
+      "amarre_candidato": "Dos V de 90° sobre apoyos exteriores en x=−610 y x=−110 mm, cara de brida para localización axial y contacto de fase en la muñequilla próxima a la brida, precargado desde el lado opuesto.",
+      "datos_entrada": [
+        {"dato": "Los cilindros nominales Ø64 medidos incluyen ambas posiciones X; F163 identifica la referencia original y no es un índice de esta importación.", "documento": "data/fabricacion/mediciones-cad-operaciones-fusion.json; docs/rutas-fabricacion.md, Fuentes y límites"},
+        {"dato": "Contacto de fase (−526, 30, 44) mm; hipótesis de estudio: 4.800 N por V, 2.300 N de fase y 2.500 N axiales.", "documento": "docs/diseno-fabricacion-estudio.md, Referencias y amarres de estudio"},
+        {"dato": "Hipótesis de estudio: fuerzas transversales de 1.000 N, axiales de 500 N y par de 44 N·m, con factor 2 y ambos sentidos de par; sistema equivalente sobre el eje sin duplicar el momento de la fuerza excéntrica.", "documento": "docs/diseno-fabricacion-estudio.md, Referencias y amarres de estudio"},
+        {"dato": "Las bocas y zonas en corte deben quedar libres de contactos de sujeción; los extremos se mecanizan en sus amarres propios.", "documento": "docs/rutas-fabricacion.md, Secuencia de CIG-01/CIG-02; docs/diseno-fabricacion-estudio.md, Referencias y amarres de estudio"}
+      ],
+      "criterio_aceptacion": "Las seis reacciones de los localizadores deben permanecer positivas en ambos sentidos del par mientras se mantienen las precargas. El caso entre V no se extiende a cortes en voladizo.",
+      "ejecucion": {"puede_ejecutarse_ahora": true, "estado": "Los seis contactos propuestos están comprobados geométricamente en el sólido de estudio. Las reacciones quedan definidas para el cálculo siguiente con las hipótesis citadas y no se ejecutan ahora; no se acredita la rigidez ni la capacidad del amarre."},
+      "comprobacion_geometrica": {
+        "fecha": "2026-10-28",
+        "archivo_cad": "data/cad/estudio/ciguenal-estudio.f3d",
+        "cuerpo": "P-CIG-5-C estudio: nudos interiores y puntas 140 grados",
+        "caras_cuerpo": 176,
+        "volumen_body_mm3": 3552030.8532235133,
+        "metodo": "Fusion: cylinder_contact y planar_contact de scripts/fusion_estudio_fabricacion.py, sin desplazar los puntos. Se exige una sola cara del tipo esperado y producto escalar de la normal medida con la pedida mayor que 0,99. En cilindros se busca la semilongitud útil en X y se intersecta con el sólido una zapata de radio 4 mm desde 0,2 hasta 20 mm según la normal. En el plano se comprueba el área con el factor 100 del script y una zapata de radio 6 mm desde el punto hasta 20 mm según la normal.",
+        "generatriz_minima_mm": 10,
+        "area_objetivo_tope_mm2": 113.09733552923255,
+        "tolerancia_area_mm2": 0.001,
+        "contactos": [
+          {"tipo": "flanco_v", "punto_mm": [-610, -22.62741699796952, -22.62741699796952], "normal_pedida": [0, -0.7071067811865475, -0.7071067811865475], "normal_medida": [0, -0.7071067811865476, -0.7071067811865476], "caras_en_punto": 1, "tipo_cara": "cilindro", "indice_cara_importacion": 174, "producto_escalar": 1.0, "semilongitud_pedida_mm": 18, "generatriz_en_la_cara_mm": 35.99945068359375, "zapata_sin_interferencia": true, "aceptado": true},
+          {"tipo": "flanco_v", "punto_mm": [-610, 22.62741699796952, -22.62741699796952], "normal_pedida": [0, 0.7071067811865475, -0.7071067811865475], "normal_medida": [0, 0.7071067811865476, -0.7071067811865477], "caras_en_punto": 1, "tipo_cara": "cilindro", "indice_cara_importacion": 174, "producto_escalar": 1.0, "semilongitud_pedida_mm": 18, "generatriz_en_la_cara_mm": 35.99945068359375, "zapata_sin_interferencia": true, "aceptado": true},
+          {"tipo": "flanco_v", "punto_mm": [-110, -22.62741699796952, -22.62741699796952], "normal_pedida": [0, -0.7071067811865475, -0.7071067811865475], "normal_medida": [0, -0.7071067811865476, -0.7071067811865476], "caras_en_punto": 1, "tipo_cara": "cilindro", "indice_cara_importacion": 95, "producto_escalar": 1.0, "semilongitud_pedida_mm": 18, "generatriz_en_la_cara_mm": 35.99945068359375, "zapata_sin_interferencia": true, "aceptado": true},
+          {"tipo": "flanco_v", "punto_mm": [-110, 22.62741699796952, -22.62741699796952], "normal_pedida": [0, 0.7071067811865475, -0.7071067811865475], "normal_medida": [0, 0.7071067811865476, -0.7071067811865477], "caras_en_punto": 1, "tipo_cara": "cilindro", "indice_cara_importacion": 95, "producto_escalar": 1.0, "semilongitud_pedida_mm": 18, "generatriz_en_la_cara_mm": 35.99945068359375, "zapata_sin_interferencia": true, "aceptado": true},
+          {"tipo": "tope_axial", "punto_mm": [-656.7, 0, 0], "normal_pedida": [-1, 0, 0], "normal_medida": [-1, 0, 0], "caras_en_punto": 1, "tipo_cara": "plano", "indice_cara_importacion": 26, "producto_escalar": 1.0, "radio_contacto_mm": 6, "area_contacto_mm2": 113.09733552923255, "zapata_sin_interferencia": true, "aceptado": true},
+          {"tipo": "fase", "punto_mm": [-526, 30, 44], "normal_pedida": [0, 1, 0], "normal_medida": [0, 1, -1.2246467991473532e-16], "caras_en_punto": 1, "tipo_cara": "cilindro", "indice_cara_importacion": 163, "producto_escalar": 1.0, "semilongitud_pedida_mm": 15, "generatriz_en_la_cara_mm": 29.999542236328125, "zapata_sin_interferencia": true, "aceptado": true}
+        ],
+        "aceptada_geometricamente": true,
+        "alcance": "Solo geometría de los seis contactos indicados; no se han calculado reacciones, presión ni rigidez, ni se adopta el útil. Los índices de caras corresponden a esta importación."
+      },
+      "adopcion": "El candidato no está adoptado como útil capaz."
+    },
+    {
+      "identificador": "CIG-CONDUCTOS-LIBERACION",
+      "operacion": "CIG-02, conductos y desbarbado, antes de la liberación a CIG-03.",
+      "amarre_candidato": "Apoyos principales fuera de las bocas, localización axial por cara de brida y fase por muñequilla, conservando acceso a ambas bocas.",
+      "datos_entrada": [
+        {"dato": "En los ocho lazos el muestreo de la boca nominal Ø5 sitúa los puntos a 2,5 mm del eje. La distancia variable al punto de intersección corresponde a la oblicuidad del corte, no a un fallo del criterio.", "documento": "data/fabricacion/mediciones-cad-operaciones-fusion.json, comprobacion_lazo_nurbs_2026_10_28"},
+        {"dato": "La envolvente tolerada sigue sin demostrar; la comunicación abierta no demuestra ausencia de rebabas y el método de comprobación interior sigue por validar.", "documento": "docs/rutas-fabricacion.md, Base del caso y Secuencia de CIG-01/CIG-02"},
+        {"dato": "HEULE COFA-X puede citarse solo como candidato no adoptado: taladros cruzados hasta relación 1:1, campo desde Ø5,0 mm, entrada excéntrica con husillo parado. La ventana Ø4,95–5,05 mm y la intersección oblicua con punta de 140° no quedan cubiertas. El flujo abrasivo y el desbarbado térmico tampoco quedan demostrados.", "documento": "data/emplazamiento/fuentes/planificacion-procesos/desbarbado-conductos/cita-permitida-2026-10-28.json"},
+        {"dato": "El método de envolvente queda definido y no ejecutado. El desbarbado académico exige la intersección y las dos bocas tras el segundo taladro, sin boca auxiliar ni tapón. La cualificación física y la liberación a inducción siguen fuera.", "documento": "data/fabricacion/decisiones-cierre-operaciones-2026-10-28.json"}
+      ],
+      "criterio_aceptacion": "Comprobar aristas, intersección y retirada de residuos mediante un método verificable validado, además de resolver la envolvente tolerada y los controles de entrada, dirección, profundidad y comunicación establecidos en la ruta.",
+      "ejecucion": {"puede_ejecutarse_ahora": false, "bloqueo": "El método de la envolvente está definido y no ejecutado. Ningún pasaje cubre a la vez el diámetro tolerado y la intersección oblicua, así que no hay desbarbado adoptado ni liberación a inducción. La boca nominal no acredita desbarbado, hidráulica ni fatiga."},
+      "adopcion": "El candidato no está adoptado como útil capaz."
+    }
+  ]
+}
