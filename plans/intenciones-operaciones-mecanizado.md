@@ -8,8 +8,11 @@ y tiempos en la simulación. El alcance y la evidencia exigible están en el
 [contexto de fabricación](../docs/contexto-fabricacion.md).
 
 El resultado debe permitir ejecutar comprobaciones concretas y revisar las
-operaciones que no cumplan. Este encargo no declara los útiles capaces ni
-reanuda el mallado o los solvers anteriores.
+operaciones que no cumplan. Cerrar este encargo significa terminar esa
+definición y su estimación preliminar de tiempos; la adopción de condiciones
+para la planta exige después superar las comprobaciones que correspondan.
+Este encargo no declara los útiles capaces ni reanuda el mallado o los
+solvers anteriores.
 
 ## Base de trabajo
 
@@ -28,6 +31,77 @@ culata anterior no se atribuyen al objetivo de estudio con radios.
 Antes de usar resultados derivados se comprueban sus huellas con
 `scripts/consultar_json.py vigencia ARCHIVO`. Una discrepancia se revisa antes
 de reutilizar la cifra; no se actualiza una huella sin ejecutar su cálculo.
+
+## Intenciones para resolver lo que falta
+
+El punto de partida está en las
+[mediciones de Fusion](../data/fabricacion/mediciones-cad-operaciones-fusion.json)
+y en los [casos de comprobación](../data/fabricacion/casos-comprobacion-amarres.json).
+Estos registros distinguen comprobación geométrica de capacidad del amarre.
+Se revisan sus entradas antes de reutilizarlos; no se repiten mediciones ya
+suficientes salvo cambio de geometría o duda concreta sobre su alcance.
+
+1. **Resolver la transferencia de referencias de culata.** Identificar por
+   función las caras de cierre superior y su relación con el plano inferior,
+   los laterales y los ocho conjuntos de guía y caja. Una cota o una caja
+   envolvente no identifican esa función. Completar `CUL-APOYO-CIERRES` con
+   caras, puntos, normales, huellas completas y espacio exterior para el
+   apoyo. Relacionar los contactos con el estado real de la pieza en cada
+   transferencia. Si esas caras no permiten el montaje, proponer otra
+   localización concreta y comprobar su geometría antes de usarla en la ruta.
+   CUL-5 y CUL-6 no recibirán operaciones por su aspecto: identificar su
+   función cuando sea necesaria o mantener su exclusión del mecanizado de
+   entrega, justificando qué controles y limpieza siguen correspondiendo.
+2. **Demostrar los conductos del cigüeñal con sus tolerancias.** Partir de
+   las bocas e intersecciones nominales registradas y estudiar las variaciones
+   de diámetro, entrada, dirección y profundidad que exige la ruta. Definir
+   el método para cubrir la envolvente tolerada, sus extremos y posibles
+   combinaciones críticas; un muestreo nominal no prueba el intervalo.
+   Registrar comunicación, salida y ligamentos relevantes con criterios del
+   documento dueño. Una tolerancia o requisito ausente se identifica y se
+   consulta, sin inventar un valor para completar el cálculo.
+3. **Definir desbarbado, limpieza y comprobación interior.** Seleccionar un
+   método aplicable a las bocas e intersecciones concretas, con acceso,
+   herramienta o equipo, secuencia y forma de comprobar retirada de rebabas
+   y residuos. La [cita de desbarbado](../data/emplazamiento/fuentes/planificacion-procesos/desbarbado-conductos/cita-permitida-2026-10-28.json)
+   conserva candidatos y límites; no demuestra una solución adoptada.
+   Exigir evidencia que cubra el diámetro tolerado y la intersección oblicua,
+   o proponer una alternativa justificada. Precisar qué permite definir el
+   proceso académico y qué requeriría cualificación física, sin atribuir
+   ensayos realizados. Mantener el punto de retención antes de inducción
+   mientras la liberación siga sin fundamento suficiente.
+4. **Pasar de categorías de catálogo a candidatos de corte justificables.**
+   Resolver qué condición e intervalo de material sustentan cada selección.
+   Las [citas de corte](../data/emplazamiento/fuentes/planificacion-procesos/corte-recomendaciones/cita-permitida-2026-10-28.json)
+   no acreditan la dureza de suministro. Si falta el dato de lote, estudiar
+   si un intervalo documentado y una hipótesis explícita permiten una
+   estimación preliminar, conservando su sensibilidad y límite de uso.
+   No exigir un certificado inexistente como única vía ni convertir la
+   dureza nominal de catálogo en un dato medido. Completar herramientas,
+   portaherramientas, parámetros y límites de máquina antes de derivar cargas.
+5. **Completar la cobertura mecánica de todas las operaciones.** Usar los
+   cinco casos existentes como punto de partida, no como prueba de que toda
+   la ruta está cubierta. Relacionar cada operación y amarre con un caso o
+   justificar su agrupación. Completar cargas, precargas, contactos,
+   posiciones críticas, propiedades, incertidumbre, salidas y aceptación.
+   Las geometrías aceptadas del apoyo inferior y de las V no sustituyen
+   equilibrio, presión, flexión, torsión, ovalización ni deformación local.
+   Dejar los cálculos posteriores preparados para ejecutarse sin decisiones
+   físicas esenciales pendientes; no ejecutarlos como parte de este plan.
+6. **Obtener tiempos preliminares de la ruta completa.** Estimar mecanizado,
+   desbarbado, inducción, rectificado, equilibrado, lavado, controles y
+   manipulación según las funciones que correspondan a cada pieza. Separar
+   tiempo de pieza, ocupación de recurso y preparación o ciclo por lote;
+   distinguir operaciones simultáneas de las secuenciales. Documentar bases,
+   incertidumbres y dependencias de comprobación. Los tiempos condicionados
+   se entregan como estimaciones candidatas y no como entradas adoptadas de
+   la simulación.
+
+Las intenciones se resuelven en ese orden de dependencia, permitiendo avanzar
+en operaciones independientes. Ante una decisión operativa, consultar al
+usuario si se deben buscar fuentes que la ratifiquen. Una consulta debe
+plantear la alternativa concreta, la evidencia disponible y la consecuencia
+para el cierre; no repetir preguntas sobre decisiones ya autorizadas.
 
 ## Herramientas que se quieren usar
 
@@ -94,10 +168,38 @@ en su documento dueño. Los nuevos datos numéricos y fuentes se guardan una
 sola vez en `data/fabricacion/` y `data/emplazamiento/fuentes/`; las fichas los
 enlazan. Las salidas derivadas conservan entradas y huellas del cálculo.
 
-La definición queda cerrada cuando cada operación tiene una ficha coherente
-con el CAD y el proceso propuesto, cada amarre tiene casos y criterios
-ejecutables, y se distinguen tiempos estimados y condiciones no adoptadas.
-Una lista de faltantes es un diagnóstico, no ese cierre.
+La revisión final comprobará lo siguiente:
+
+- Cada operación de ambas rutas tiene una ficha con identificador, bloque,
+  superficies y requisitos enlazados, estado de entrada y salida,
+  precedencias, referencias, amarre, máquina candidata, herramienta,
+  portaherramientas, condiciones y controles. Se justifica qué campos no
+  corresponden en operaciones auxiliares o tratamientos. Una función excluida tiene
+  motivo explícito y no reaparece como operación supuesta en los tiempos.
+- Los cierres de culata y las envolventes de conductos tienen una conclusión
+  sustentada. El desbarbado y la comprobación interior tienen una propuesta
+  aplicable y evidencia suficiente para el nivel de definición del estudio.
+  No basta cambiar un bloqueo de nombre ni dejarlo como nota al pie.
+- Cada amarre tiene casos ejecutables o una agrupación justificada: entradas
+  numéricas con unidades y procedencia, geometría y estado, cargas y sentidos,
+  contactos y precarga, método, magnitudes de salida, presupuesto de error y
+  criterio de aceptación. Cuando corresponda FEM, quedan definidos modelo,
+  comprobación de equilibrio, contacto, refinamiento y sensibilidad, con
+  medios disponibles comprobados; su solución sigue fuera de este encargo.
+- Cada operación tiene un tiempo preliminar reproducible o una estimación
+  documentada con sus componentes, base por pieza o lote e incertidumbre.
+  Los totales respetan precedencias, simultaneidad y ocupación de recursos,
+  y permiten identificar qué comprobación condiciona cada cifra.
+- Las fichas, mediciones, casos y cálculos se enlazan sin duplicar valores ni
+  contradecir requisitos. Las salidas recalculadas conservan entradas y
+  huellas. Se distingue en cada conclusión lo verificado, lo propuesto y lo
+  pendiente de comprobación antes de adoptar condiciones para la planta.
+
+La definición queda cerrada cuando se cumplen esos puntos. Una lista de
+faltantes es un diagnóstico, no ese cierre. Los resultados mecánicos aún no
+calculados pueden quedar para el encargo siguiente si sus casos están
+completamente definidos; un dato esencial ausente no puede trasladarse como
+si fuera únicamente un cálculo pendiente.
 
 Si un dato inaccesible impide definir un caso necesario, se propone una
 reformulación concreta y se consulta al usuario antes de alterar material,
