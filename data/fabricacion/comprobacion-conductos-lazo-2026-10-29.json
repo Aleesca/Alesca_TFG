@@ -1,0 +1,600 @@
+{
+  "fecha": "2026-10-29",
+  "estado": "incompleto",
+  "alcance": "Identificación preliminar de caras candidatas; no se ejecutó la comprobación de esquinas ni una demostración continua. Ninguna red está liberada.",
+  "fuentes": [
+    "data/cad/estudio/ciguenal-estudio.f3d",
+    "data/fabricacion/estudio-fabricacion.json",
+    "data/fabricacion/envolvente-conductos-extremos-2026-10-28.json"
+  ],
+  "fusion": {
+    "cuerpo": {
+      "nombre": "P-CIG-5-C estudio: nudos interiores y puntas 140 grados",
+      "caras": 176,
+      "volumen_cm3": 3552.0308532235135
+    },
+    "importacion": "archivo F3D importado; documento cerrado sin guardar",
+    "metodo_candidatas": "Caras cilíndricas a menos de 4 mm del centro nominal, medida sobre caras finitas. Umbral usado solo para localizar candidatas; los índices pertenecen a esta importación. La distancia de 2,5 mm refleja el hueco nominal y no es margen de lazo.",
+    "incertidumbre_numerica_mm": null
+  },
+  "definicion_profundidad": "Final del diámetro completo referido al nudo CAD +5 mm en coordenadas absolutas de pieza, con extremos de profundidad ±0,20 mm; añadir punta. No añadir otra vez recentrado ni alargue.",
+  "bocas": [
+    {
+      "red": 1,
+      "boca": 1,
+      "punto_mm": [
+        -184,
+        21.213203435596427,
+        65.21320343559643
+      ],
+      "nudo_mm": [
+        -134,
+        0,
+        16
+      ],
+      "caras_cilindricas_candidatas": [
+        {
+          "indice_cara_en_cuerpo": 18,
+          "radio_mm": 2.5,
+          "distancia_punto_nominal_mm": 2.5000000000000107,
+          "aristas": [
+            {
+              "indice": 0,
+              "distancia_punto_nominal_mm": 2.5000000000000266
+            },
+            {
+              "indice": 1,
+              "distancia_punto_nominal_mm": 71.10580563778461
+            },
+            {
+              "indice": 2,
+              "distancia_punto_nominal_mm": 70.53724120933705
+            }
+          ]
+        },
+        {
+          "indice_cara_en_cuerpo": 103,
+          "radio_mm": 30.0,
+          "distancia_punto_nominal_mm": 2.5000000000000107,
+          "aristas": [
+            {
+              "indice": 0,
+              "distancia_punto_nominal_mm": 2.5000000000000266
+            },
+            {
+              "indice": 1,
+              "distancia_punto_nominal_mm": 18.999999999999986
+            },
+            {
+              "indice": 2,
+              "distancia_punto_nominal_mm": 19.00000000000002
+            }
+          ]
+        }
+      ],
+      "condiciones": {
+        "diametro_mm": 5.05,
+        "desplazamiento_entrada_hacia_arista_mm": 0.05,
+        "semiangulo_hacia_arista_grados": 0.1,
+        "desviacion_profundidad_mm": [
+          -0.2,
+          0.2
+        ],
+        "sobrepaso_nominal_desde_nudo_mm": 5,
+        "punta_angulo_incluido_grados": 140
+      },
+      "criterio": "Un solo lazo cerrado contenido en la cara finita; distancia al contorno estrictamente mayor que la tolerancia numérica que se determine. Contacto o distancia no positiva dentro de tolerancia es salida.",
+      "lazo_cerrado": null,
+      "distancia_minima_lazo_a_aristas_mm": null,
+      "incertidumbre_numerica_fusion_mm": null,
+      "interferencias_clasificadas": null,
+      "estado": "pendiente",
+      "limite": "Candidatas identificadas por proximidad al centro nominal, no por intersección de la herramienta tolerada. Las distancias registradas son desde el centro nominal, no desde el lazo; no se han clasificado las porciones exteriores."
+    },
+    {
+      "red": 1,
+      "boca": 2,
+      "punto_mm": [
+        -112.6,
+        22.62741699796952,
+        22.627416997969522
+      ],
+      "nudo_mm": [
+        -134,
+        0,
+        16
+      ],
+      "caras_cilindricas_candidatas": [
+        {
+          "indice_cara_en_cuerpo": 21,
+          "radio_mm": 2.5,
+          "distancia_punto_nominal_mm": 2.4999999999999845,
+          "aristas": [
+            {
+              "indice": 0,
+              "distancia_punto_nominal_mm": 2.4999999999999987
+            },
+            {
+              "indice": 1,
+              "distancia_punto_nominal_mm": 29.148341294393397
+            },
+            {
+              "indice": 2,
+              "distancia_punto_nominal_mm": 29.71520396669419
+            }
+          ]
+        },
+        {
+          "indice_cara_en_cuerpo": 95,
+          "radio_mm": 32.0,
+          "distancia_punto_nominal_mm": 2.4999999999999845,
+          "aristas": [
+            {
+              "indice": 0,
+              "distancia_punto_nominal_mm": 2.4999999999999987
+            },
+            {
+              "indice": 1,
+              "distancia_punto_nominal_mm": 34.60000000000008
+            },
+            {
+              "indice": 2,
+              "distancia_punto_nominal_mm": 29.900000000000002
+            }
+          ]
+        }
+      ],
+      "condiciones": {
+        "diametro_mm": 5.05,
+        "desplazamiento_entrada_hacia_arista_mm": 0.05,
+        "semiangulo_hacia_arista_grados": 0.1,
+        "desviacion_profundidad_mm": [
+          -0.2,
+          0.2
+        ],
+        "sobrepaso_nominal_desde_nudo_mm": 5,
+        "punta_angulo_incluido_grados": 140
+      },
+      "criterio": "Un solo lazo cerrado contenido en la cara finita; distancia al contorno estrictamente mayor que la tolerancia numérica que se determine. Contacto o distancia no positiva dentro de tolerancia es salida.",
+      "lazo_cerrado": null,
+      "distancia_minima_lazo_a_aristas_mm": null,
+      "incertidumbre_numerica_fusion_mm": null,
+      "interferencias_clasificadas": null,
+      "estado": "pendiente",
+      "limite": "Candidatas identificadas por proximidad al centro nominal, no por intersección de la herramienta tolerada. Las distancias registradas son desde el centro nominal, no desde el lazo; no se han clasificado las porciones exteriores."
+    },
+    {
+      "red": 2,
+      "boca": 1,
+      "punto_mm": [
+        -298,
+        21.213203435596427,
+        -65.21320343559643
+      ],
+      "nudo_mm": [
+        -248,
+        0,
+        -16
+      ],
+      "caras_cilindricas_candidatas": [
+        {
+          "indice_cara_en_cuerpo": 12,
+          "radio_mm": 2.5,
+          "distancia_punto_nominal_mm": 2.4999999999999774,
+          "aristas": [
+            {
+              "indice": 0,
+              "distancia_punto_nominal_mm": 2.4999999999999774
+            },
+            {
+              "indice": 1,
+              "distancia_punto_nominal_mm": 70.10011289316282
+            },
+            {
+              "indice": 2,
+              "distancia_punto_nominal_mm": 71.40708556503311
+            }
+          ]
+        },
+        {
+          "indice_cara_en_cuerpo": 125,
+          "radio_mm": 30.0,
+          "distancia_punto_nominal_mm": 2.4999999999999774,
+          "aristas": [
+            {
+              "indice": 0,
+              "distancia_punto_nominal_mm": 2.4999999999999774
+            },
+            {
+              "indice": 1,
+              "distancia_punto_nominal_mm": 18.999999999999986
+            },
+            {
+              "indice": 2,
+              "distancia_punto_nominal_mm": 19.00000000000002
+            }
+          ]
+        }
+      ],
+      "condiciones": {
+        "diametro_mm": 5.05,
+        "desplazamiento_entrada_hacia_arista_mm": 0.05,
+        "semiangulo_hacia_arista_grados": 0.1,
+        "desviacion_profundidad_mm": [
+          -0.2,
+          0.2
+        ],
+        "sobrepaso_nominal_desde_nudo_mm": 5,
+        "punta_angulo_incluido_grados": 140
+      },
+      "criterio": "Un solo lazo cerrado contenido en la cara finita; distancia al contorno estrictamente mayor que la tolerancia numérica que se determine. Contacto o distancia no positiva dentro de tolerancia es salida.",
+      "lazo_cerrado": null,
+      "distancia_minima_lazo_a_aristas_mm": null,
+      "incertidumbre_numerica_fusion_mm": null,
+      "interferencias_clasificadas": null,
+      "estado": "pendiente",
+      "limite": "Candidatas identificadas por proximidad al centro nominal, no por intersección de la herramienta tolerada. Las distancias registradas son desde el centro nominal, no desde el lazo; no se han clasificado las porciones exteriores."
+    },
+    {
+      "red": 2,
+      "boca": 2,
+      "punto_mm": [
+        -240.99999999999997,
+        22.627416997969522,
+        -22.62741699796952
+      ],
+      "nudo_mm": [
+        -248,
+        0,
+        -16
+      ],
+      "caras_cilindricas_candidatas": [
+        {
+          "indice_cara_en_cuerpo": 15,
+          "radio_mm": 2.5,
+          "distancia_punto_nominal_mm": 2.500000000000032,
+          "aristas": [
+            {
+              "indice": 0,
+              "distancia_punto_nominal_mm": 2.500000000000036
+            },
+            {
+              "indice": 1,
+              "distancia_punto_nominal_mm": 22.802430223239504
+            },
+            {
+              "indice": 2,
+              "distancia_punto_nominal_mm": 21.503002712648755
+            }
+          ]
+        },
+        {
+          "indice_cara_en_cuerpo": 111,
+          "radio_mm": 32.0,
+          "distancia_punto_nominal_mm": 2.500000000000032,
+          "aristas": [
+            {
+              "indice": 0,
+              "distancia_punto_nominal_mm": 2.500000000000036
+            },
+            {
+              "indice": 1,
+              "distancia_punto_nominal_mm": 15.499999999999972
+            },
+            {
+              "indice": 2,
+              "distancia_punto_nominal_mm": 15.500000000000043
+            }
+          ]
+        }
+      ],
+      "condiciones": {
+        "diametro_mm": 5.05,
+        "desplazamiento_entrada_hacia_arista_mm": 0.05,
+        "semiangulo_hacia_arista_grados": 0.1,
+        "desviacion_profundidad_mm": [
+          -0.2,
+          0.2
+        ],
+        "sobrepaso_nominal_desde_nudo_mm": 5,
+        "punta_angulo_incluido_grados": 140
+      },
+      "criterio": "Un solo lazo cerrado contenido en la cara finita; distancia al contorno estrictamente mayor que la tolerancia numérica que se determine. Contacto o distancia no positiva dentro de tolerancia es salida.",
+      "lazo_cerrado": null,
+      "distancia_minima_lazo_a_aristas_mm": null,
+      "incertidumbre_numerica_fusion_mm": null,
+      "interferencias_clasificadas": null,
+      "estado": "pendiente",
+      "limite": "Candidatas identificadas por proximidad al centro nominal, no por intersección de la herramienta tolerada. Las distancias registradas son desde el centro nominal, no desde el lazo; no se han clasificado las porciones exteriores."
+    },
+    {
+      "red": 3,
+      "boca": 1,
+      "punto_mm": [
+        -412.00000000000006,
+        -21.213203435596423,
+        -65.21320343559643
+      ],
+      "nudo_mm": [
+        -372,
+        0,
+        -20
+      ],
+      "caras_cilindricas_candidatas": [
+        {
+          "indice_cara_en_cuerpo": 6,
+          "radio_mm": 2.5,
+          "distancia_punto_nominal_mm": 2.499999999999975,
+          "aristas": [
+            {
+              "indice": 0,
+              "distancia_punto_nominal_mm": 2.4999999999999925
+            },
+            {
+              "indice": 1,
+              "distancia_punto_nominal_mm": 61.64615411133832
+            },
+            {
+              "indice": 2,
+              "distancia_punto_nominal_mm": 61.42286525135981
+            }
+          ]
+        },
+        {
+          "indice_cara_en_cuerpo": 147,
+          "radio_mm": 30.0,
+          "distancia_punto_nominal_mm": 2.499999999999975,
+          "aristas": [
+            {
+              "indice": 0,
+              "distancia_punto_nominal_mm": 2.4999999999999925
+            },
+            {
+              "indice": 1,
+              "distancia_punto_nominal_mm": 18.999999999999986
+            },
+            {
+              "indice": 2,
+              "distancia_punto_nominal_mm": 18.999999999999986
+            }
+          ]
+        }
+      ],
+      "condiciones": {
+        "diametro_mm": 5.05,
+        "desplazamiento_entrada_hacia_arista_mm": 0.05,
+        "semiangulo_hacia_arista_grados": 0.1,
+        "desviacion_profundidad_mm": [
+          -0.2,
+          0.2
+        ],
+        "sobrepaso_nominal_desde_nudo_mm": 5,
+        "punta_angulo_incluido_grados": 140
+      },
+      "criterio": "Un solo lazo cerrado contenido en la cara finita; distancia al contorno estrictamente mayor que la tolerancia numérica que se determine. Contacto o distancia no positiva dentro de tolerancia es salida.",
+      "lazo_cerrado": null,
+      "distancia_minima_lazo_a_aristas_mm": null,
+      "incertidumbre_numerica_fusion_mm": null,
+      "interferencias_clasificadas": null,
+      "estado": "pendiente",
+      "limite": "Candidatas identificadas por proximidad al centro nominal, no por intersección de la herramienta tolerada. Las distancias registradas son desde el centro nominal, no desde el lazo; no se han clasificado las porciones exteriores."
+    },
+    {
+      "red": 3,
+      "boca": 2,
+      "punto_mm": [
+        -355,
+        -22.627416997969515,
+        -22.627416997969526
+      ],
+      "nudo_mm": [
+        -372,
+        0,
+        -20
+      ],
+      "caras_cilindricas_candidatas": [
+        {
+          "indice_cara_en_cuerpo": 9,
+          "radio_mm": 2.5,
+          "distancia_punto_nominal_mm": 2.5000000000000093,
+          "aristas": [
+            {
+              "indice": 0,
+              "distancia_punto_nominal_mm": 2.499999999999997
+            },
+            {
+              "indice": 1,
+              "distancia_punto_nominal_mm": 25.930204899598106
+            },
+            {
+              "indice": 2,
+              "distancia_punto_nominal_mm": 26.152646082146443
+            }
+          ]
+        },
+        {
+          "indice_cara_en_cuerpo": 139,
+          "radio_mm": 32.0,
+          "distancia_punto_nominal_mm": 2.5000000000000093,
+          "aristas": [
+            {
+              "indice": 0,
+              "distancia_punto_nominal_mm": 2.499999999999997
+            },
+            {
+              "indice": 1,
+              "distancia_punto_nominal_mm": 15.499999999999972
+            },
+            {
+              "indice": 2,
+              "distancia_punto_nominal_mm": 15.500000000000043
+            }
+          ]
+        }
+      ],
+      "condiciones": {
+        "diametro_mm": 5.05,
+        "desplazamiento_entrada_hacia_arista_mm": 0.05,
+        "semiangulo_hacia_arista_grados": 0.1,
+        "desviacion_profundidad_mm": [
+          -0.2,
+          0.2
+        ],
+        "sobrepaso_nominal_desde_nudo_mm": 5,
+        "punta_angulo_incluido_grados": 140
+      },
+      "criterio": "Un solo lazo cerrado contenido en la cara finita; distancia al contorno estrictamente mayor que la tolerancia numérica que se determine. Contacto o distancia no positiva dentro de tolerancia es salida.",
+      "lazo_cerrado": null,
+      "distancia_minima_lazo_a_aristas_mm": null,
+      "incertidumbre_numerica_fusion_mm": null,
+      "interferencias_clasificadas": null,
+      "estado": "pendiente",
+      "limite": "Candidatas identificadas por proximidad al centro nominal, no por intersección de la herramienta tolerada. Las distancias registradas son desde el centro nominal, no desde el lazo; no se han clasificado las porciones exteriores."
+    },
+    {
+      "red": 4,
+      "boca": 1,
+      "punto_mm": [
+        -526,
+        21.213203435596427,
+        65.21320343559643
+      ],
+      "nudo_mm": [
+        -476,
+        0,
+        16
+      ],
+      "caras_cilindricas_candidatas": [
+        {
+          "indice_cara_en_cuerpo": 0,
+          "radio_mm": 2.5,
+          "distancia_punto_nominal_mm": 2.49999999999999,
+          "aristas": [
+            {
+              "indice": 0,
+              "distancia_punto_nominal_mm": 2.500000000000001
+            },
+            {
+              "indice": 1,
+              "distancia_punto_nominal_mm": 70.10011289316276
+            },
+            {
+              "indice": 2,
+              "distancia_punto_nominal_mm": 71.40708556503319
+            }
+          ]
+        },
+        {
+          "indice_cara_en_cuerpo": 163,
+          "radio_mm": 30.0,
+          "distancia_punto_nominal_mm": 2.49999999999999,
+          "aristas": [
+            {
+              "indice": 0,
+              "distancia_punto_nominal_mm": 2.500000000000001
+            },
+            {
+              "indice": 1,
+              "distancia_punto_nominal_mm": 18.999999999999986
+            },
+            {
+              "indice": 2,
+              "distancia_punto_nominal_mm": 18.999999999999986
+            }
+          ]
+        }
+      ],
+      "condiciones": {
+        "diametro_mm": 5.05,
+        "desplazamiento_entrada_hacia_arista_mm": 0.05,
+        "semiangulo_hacia_arista_grados": 0.1,
+        "desviacion_profundidad_mm": [
+          -0.2,
+          0.2
+        ],
+        "sobrepaso_nominal_desde_nudo_mm": 5,
+        "punta_angulo_incluido_grados": 140
+      },
+      "criterio": "Un solo lazo cerrado contenido en la cara finita; distancia al contorno estrictamente mayor que la tolerancia numérica que se determine. Contacto o distancia no positiva dentro de tolerancia es salida.",
+      "lazo_cerrado": null,
+      "distancia_minima_lazo_a_aristas_mm": null,
+      "incertidumbre_numerica_fusion_mm": null,
+      "interferencias_clasificadas": null,
+      "estado": "pendiente",
+      "limite": "Candidatas identificadas por proximidad al centro nominal, no por intersección de la herramienta tolerada. Las distancias registradas son desde el centro nominal, no desde el lazo; no se han clasificado las porciones exteriores."
+    },
+    {
+      "red": 4,
+      "boca": 2,
+      "punto_mm": [
+        -469.00000000000006,
+        22.627416997969515,
+        22.627416997969522
+      ],
+      "nudo_mm": [
+        -476,
+        0,
+        16
+      ],
+      "caras_cilindricas_candidatas": [
+        {
+          "indice_cara_en_cuerpo": 3,
+          "radio_mm": 2.5,
+          "distancia_punto_nominal_mm": 2.500000000000013,
+          "aristas": [
+            {
+              "indice": 0,
+              "distancia_punto_nominal_mm": 2.4999999999999325
+            },
+            {
+              "indice": 1,
+              "distancia_punto_nominal_mm": 22.80243022323951
+            },
+            {
+              "indice": 2,
+              "distancia_punto_nominal_mm": 21.503002712648733
+            }
+          ]
+        },
+        {
+          "indice_cara_en_cuerpo": 155,
+          "radio_mm": 32.0,
+          "distancia_punto_nominal_mm": 2.500000000000013,
+          "aristas": [
+            {
+              "indice": 0,
+              "distancia_punto_nominal_mm": 2.4999999999999325
+            },
+            {
+              "indice": 1,
+              "distancia_punto_nominal_mm": 15.500000000000043
+            },
+            {
+              "indice": 2,
+              "distancia_punto_nominal_mm": 15.499999999999972
+            }
+          ]
+        }
+      ],
+      "condiciones": {
+        "diametro_mm": 5.05,
+        "desplazamiento_entrada_hacia_arista_mm": 0.05,
+        "semiangulo_hacia_arista_grados": 0.1,
+        "desviacion_profundidad_mm": [
+          -0.2,
+          0.2
+        ],
+        "sobrepaso_nominal_desde_nudo_mm": 5,
+        "punta_angulo_incluido_grados": 140
+      },
+      "criterio": "Un solo lazo cerrado contenido en la cara finita; distancia al contorno estrictamente mayor que la tolerancia numérica que se determine. Contacto o distancia no positiva dentro de tolerancia es salida.",
+      "lazo_cerrado": null,
+      "distancia_minima_lazo_a_aristas_mm": null,
+      "incertidumbre_numerica_fusion_mm": null,
+      "interferencias_clasificadas": null,
+      "estado": "pendiente",
+      "limite": "Candidatas identificadas por proximidad al centro nominal, no por intersección de la herramienta tolerada. Las distancias registradas son desde el centro nominal, no desde el lazo; no se han clasificado las porciones exteriores."
+    }
+  ],
+  "limite": "Falta construir las herramientas extremas, intersectarlas con las caras finitas, medir los lazos y clasificar las porciones exteriores. La incertidumbre numérica no se ha determinado. No se ha demostrado monotonía ni cobertura del dominio continuo."
+}

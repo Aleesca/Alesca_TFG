@@ -1,0 +1,3198 @@
+{
+  "alcance": "Treinta herramientas discretas; no demuestra cobertura continua ni libera ninguna red.",
+  "fuentes": [
+    "data/fabricacion/comprobacion-conductos-lazo-clasificacion-2026-10-29.json",
+    "data/cad/estudio/ciguenal-estudio.f3d"
+  ],
+  "modelo": {
+    "cuerpo": "P-CIG-5-C estudio: nudos interiores y puntas 140 grados",
+    "caras": 176,
+    "volumen_cm3": 3552.030853,
+    "indices": "Base cero, de esta importación"
+  },
+  "metodo": "Herramienta reconstruida con cilindro de radio 2,525 mm, aproximación exterior 10 mm y cono hasta la punta registrada. Intersección de herramienta y sólido; para atribuir áreas, intersección de cada cara original con la herramienta. Áreas en mm². No se usa el número de lumps.",
+  "umbral_area_contacto_numerico_mm2": 1e-07,
+  "criterio_clasificacion": "La cara de muñón es el índice de boca registrado. Paredes y fondos se asignan a la red si el eje de la superficie coincide con alguno de los dos ejes de taladro registrados a menos de 0,2 mm y 0,11 grados; paredes de radio 2,5 mm y conos de semiángulo 70 grados. El radio de un cono es el radio de referencia que devuelve Fusion en su origen. Las caras restantes son salidas no previstas.",
+  "resultados": [
+    {
+      "red": 1,
+      "boca": 1,
+      "extremo_profundidad_mm": -0.2,
+      "direccion": "original",
+      "indice_cara_boca": 103,
+      "volumen_interseccion_cm3": 0.06037477115386325,
+      "caras_por_clase": {
+        "cara_munon_boca": [
+          {
+            "indice": 103,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 0.6872154479716674,
+            "radio_mm": 30.0,
+            "origen_mm": [
+              -183.0,
+              0.0,
+              44.0
+            ],
+            "eje": [
+              -1.0,
+              0.0,
+              0.0
+            ]
+          }
+        ],
+        "pared_cilindrica_conductos_red": [
+          {
+            "indice": 18,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 654.7756920990806,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -159.00000000000003,
+              10.606601717798211,
+              40.60660171779821
+            ],
+            "eje": [
+              0.682188591461083,
+              -0.28942810744213854,
+              -0.6714537186603448
+            ]
+          },
+          {
+            "indice": 19,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 28.3598932723527,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -159.00000000000003,
+              10.606601717798211,
+              40.60660171779821
+            ],
+            "eje": [
+              0.682188591461083,
+              -0.28942810744213854,
+              -0.6714537186603448
+            ]
+          },
+          {
+            "indice": 21,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 0.7219764202005285,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -123.29999999999998,
+              11.31370849898476,
+              19.313708498984763
+            ],
+            "eje": [
+              -0.6720783823907036,
+              -0.7106260660595919,
+              -0.20813755586093502
+            ]
+          },
+          {
+            "indice": 23,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 3.275907608177543,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -123.29999999999998,
+              11.31370849898476,
+              19.313708498984763
+            ],
+            "eje": [
+              -0.6720783823907036,
+              -0.7106260660595919,
+              -0.20813755586093502
+            ]
+          }
+        ],
+        "punta_fondo_conductos_red": [],
+        "otra_cara": []
+      },
+      "salida_no_prevista": false
+    },
+    {
+      "red": 1,
+      "boca": 1,
+      "extremo_profundidad_mm": -0.2,
+      "direccion": "alternativa",
+      "indice_cara_boca": 103,
+      "volumen_interseccion_cm3": 0.05869585163172853,
+      "caras_por_clase": {
+        "cara_munon_boca": [
+          {
+            "indice": 103,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 0.7351701776075054,
+            "radio_mm": 30.0,
+            "origen_mm": [
+              -183.0,
+              0.0,
+              44.0
+            ],
+            "eje": [
+              -1.0,
+              0.0,
+              0.0
+            ]
+          }
+        ],
+        "pared_cilindrica_conductos_red": [
+          {
+            "indice": 18,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 637.6169890882045,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -159.00000000000003,
+              10.606601717798211,
+              40.60660171779821
+            ],
+            "eje": [
+              0.682188591461083,
+              -0.28942810744213854,
+              -0.6714537186603448
+            ]
+          },
+          {
+            "indice": 19,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 26.03966436066455,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -159.00000000000003,
+              10.606601717798211,
+              40.60660171779821
+            ],
+            "eje": [
+              0.682188591461083,
+              -0.28942810744213854,
+              -0.6714537186603448
+            ]
+          },
+          {
+            "indice": 21,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 3.284813083455921,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -123.29999999999998,
+              11.31370849898476,
+              19.313708498984763
+            ],
+            "eje": [
+              -0.6720783823907036,
+              -0.7106260660595919,
+              -0.20813755586093502
+            ]
+          },
+          {
+            "indice": 23,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 0.7218720662379713,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -123.29999999999998,
+              11.31370849898476,
+              19.313708498984763
+            ],
+            "eje": [
+              -0.6720783823907036,
+              -0.7106260660595919,
+              -0.20813755586093502
+            ]
+          }
+        ],
+        "punta_fondo_conductos_red": [],
+        "otra_cara": []
+      },
+      "salida_no_prevista": false
+    },
+    {
+      "red": 1,
+      "boca": 1,
+      "extremo_profundidad_mm": 0.2,
+      "direccion": "original",
+      "indice_cara_boca": 103,
+      "volumen_interseccion_cm3": 0.06447940405037476,
+      "caras_por_clase": {
+        "cara_munon_boca": [
+          {
+            "indice": 103,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 0.6835843126375464,
+            "radio_mm": 30.0,
+            "origen_mm": [
+              -183.0,
+              0.0,
+              44.0
+            ],
+            "eje": [
+              -1.0,
+              0.0,
+              0.0
+            ]
+          }
+        ],
+        "pared_cilindrica_conductos_red": [
+          {
+            "indice": 18,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 654.7756920991175,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -159.00000000000003,
+              10.606601717798211,
+              40.60660171779821
+            ],
+            "eje": [
+              0.682188591461083,
+              -0.28942810744213854,
+              -0.6714537186603448
+            ]
+          },
+          {
+            "indice": 19,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 29.634193165054647,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -159.00000000000003,
+              10.606601717798211,
+              40.60660171779821
+            ],
+            "eje": [
+              0.682188591461083,
+              -0.28942810744213854,
+              -0.6714537186603448
+            ]
+          },
+          {
+            "indice": 21,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 0.7219764202005272,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -123.29999999999998,
+              11.31370849898476,
+              19.313708498984763
+            ],
+            "eje": [
+              -0.6720783823907036,
+              -0.7106260660595919,
+              -0.20813755586093502
+            ]
+          },
+          {
+            "indice": 23,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 3.275907608177542,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -123.29999999999998,
+              11.31370849898476,
+              19.313708498984763
+            ],
+            "eje": [
+              -0.6720783823907036,
+              -0.7106260660595919,
+              -0.20813755586093502
+            ]
+          }
+        ],
+        "punta_fondo_conductos_red": [
+          {
+            "indice": 20,
+            "tipo": "Cone",
+            "area_interseccion_mm2": 20.078322193556243,
+            "radio_mm": 1.25,
+            "origen_mm": [
+              -130.2786866158848,
+              -1.5788195572968662,
+              12.337244947598627
+            ],
+            "eje": [
+              0.6821885914610902,
+              -0.28942810744213554,
+              -0.6714537186603389
+            ],
+            "semiangulo_rad": 1.2217304763960275
+          }
+        ],
+        "otra_cara": []
+      },
+      "salida_no_prevista": false
+    },
+    {
+      "red": 1,
+      "boca": 1,
+      "extremo_profundidad_mm": 0.2,
+      "direccion": "alternativa",
+      "indice_cara_boca": 103,
+      "volumen_interseccion_cm3": 0.0630887825123501,
+      "caras_por_clase": {
+        "cara_munon_boca": [
+          {
+            "indice": 103,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 0.735423936645395,
+            "radio_mm": 30.0,
+            "origen_mm": [
+              -183.0,
+              0.0,
+              44.0
+            ],
+            "eje": [
+              -1.0,
+              0.0,
+              0.0
+            ]
+          }
+        ],
+        "pared_cilindrica_conductos_red": [
+          {
+            "indice": 18,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 637.616989088192,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -159.00000000000003,
+              10.606601717798211,
+              40.60660171779821
+            ],
+            "eje": [
+              0.682188591461083,
+              -0.28942810744213854,
+              -0.6714537186603448
+            ]
+          },
+          {
+            "indice": 19,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 27.316469345274946,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -159.00000000000003,
+              10.606601717798211,
+              40.60660171779821
+            ],
+            "eje": [
+              0.682188591461083,
+              -0.28942810744213854,
+              -0.6714537186603448
+            ]
+          },
+          {
+            "indice": 21,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 3.284813083455905,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -123.29999999999998,
+              11.31370849898476,
+              19.313708498984763
+            ],
+            "eje": [
+              -0.6720783823907036,
+              -0.7106260660595919,
+              -0.20813755586093502
+            ]
+          },
+          {
+            "indice": 23,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 0.7218720662380168,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -123.29999999999998,
+              11.31370849898476,
+              19.313708498984763
+            ],
+            "eje": [
+              -0.6720783823907036,
+              -0.7106260660595919,
+              -0.20813755586093502
+            ]
+          }
+        ],
+        "punta_fondo_conductos_red": [
+          {
+            "indice": 20,
+            "tipo": "Cone",
+            "area_interseccion_mm2": 20.078322193556012,
+            "radio_mm": 1.25,
+            "origen_mm": [
+              -130.2786866158848,
+              -1.5788195572968662,
+              12.337244947598627
+            ],
+            "eje": [
+              0.6821885914610902,
+              -0.28942810744213554,
+              -0.6714537186603389
+            ],
+            "semiangulo_rad": 1.2217304763960275
+          }
+        ],
+        "otra_cara": []
+      },
+      "salida_no_prevista": false
+    },
+    {
+      "red": 1,
+      "boca": 2,
+      "extremo_profundidad_mm": -0.2,
+      "direccion": "original",
+      "indice_cara_boca": 95,
+      "volumen_interseccion_cm3": 0.019867033239999797,
+      "caras_por_clase": {
+        "cara_munon_boca": [
+          {
+            "indice": 95,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 0.7696979256583077,
+            "radio_mm": 32.0,
+            "origen_mm": [
+              -110.0,
+              0.0,
+              0.0
+            ],
+            "eje": [
+              -1.0,
+              0.0,
+              0.0
+            ]
+          }
+        ],
+        "pared_cilindrica_conductos_red": [
+          {
+            "indice": 18,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 2.2829811172263192,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -159.00000000000003,
+              10.606601717798211,
+              40.60660171779821
+            ],
+            "eje": [
+              0.682188591461083,
+              -0.28942810744213854,
+              -0.6714537186603448
+            ]
+          },
+          {
+            "indice": 19,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 0.6145977657090138,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -159.00000000000003,
+              10.606601717798211,
+              40.60660171779821
+            ],
+            "eje": [
+              0.682188591461083,
+              -0.28942810744213854,
+              -0.6714537186603448
+            ]
+          },
+          {
+            "indice": 21,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 278.56834852453954,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -123.29999999999998,
+              11.31370849898476,
+              19.313708498984763
+            ],
+            "eje": [
+              -0.6720783823907036,
+              -0.7106260660595919,
+              -0.20813755586093502
+            ]
+          },
+          {
+            "indice": 23,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 27.71629845923061,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -123.29999999999998,
+              11.31370849898476,
+              19.313708498984763
+            ],
+            "eje": [
+              -0.6720783823907036,
+              -0.7106260660595919,
+              -0.20813755586093502
+            ]
+          }
+        ],
+        "punta_fondo_conductos_red": [],
+        "otra_cara": []
+      },
+      "salida_no_prevista": false
+    },
+    {
+      "red": 1,
+      "boca": 2,
+      "extremo_profundidad_mm": 0.2,
+      "direccion": "original",
+      "indice_cara_boca": 95,
+      "volumen_interseccion_cm3": 0.02417970543967945,
+      "caras_por_clase": {
+        "cara_munon_boca": [
+          {
+            "indice": 95,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 0.7697103869244455,
+            "radio_mm": 32.0,
+            "origen_mm": [
+              -110.0,
+              0.0,
+              0.0
+            ],
+            "eje": [
+              -1.0,
+              0.0,
+              0.0
+            ]
+          }
+        ],
+        "pared_cilindrica_conductos_red": [
+          {
+            "indice": 18,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 2.282981117226323,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -159.00000000000003,
+              10.606601717798211,
+              40.60660171779821
+            ],
+            "eje": [
+              0.682188591461083,
+              -0.28942810744213854,
+              -0.6714537186603448
+            ]
+          },
+          {
+            "indice": 19,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 0.6145977657089933,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -159.00000000000003,
+              10.606601717798211,
+              40.60660171779821
+            ],
+            "eje": [
+              0.682188591461083,
+              -0.28942810744213854,
+              -0.6714537186603448
+            ]
+          },
+          {
+            "indice": 21,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 278.5683485245395,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -123.29999999999998,
+              11.31370849898476,
+              19.313708498984763
+            ],
+            "eje": [
+              -0.6720783823907036,
+              -0.7106260660595919,
+              -0.20813755586093502
+            ]
+          },
+          {
+            "indice": 23,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 29.22394407374418,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -123.29999999999998,
+              11.31370849898476,
+              19.313708498984763
+            ],
+            "eje": [
+              -0.6720783823907036,
+              -0.7106260660595919,
+              -0.20813755586093502
+            ]
+          }
+        ],
+        "punta_fondo_conductos_red": [
+          {
+            "indice": 22,
+            "tipo": "Cone",
+            "area_interseccion_mm2": 20.451322227072755,
+            "radio_mm": 1.25,
+            "origen_mm": [
+              -137.6661625698085,
+              -3.8764387499721833,
+              14.864617376987452
+            ],
+            "eje": [
+              -0.6720783823907092,
+              -0.710626066059587,
+              -0.208137555860934
+            ],
+            "semiangulo_rad": 1.2217304763960286
+          }
+        ],
+        "otra_cara": []
+      },
+      "salida_no_prevista": false
+    },
+    {
+      "red": 2,
+      "boca": 1,
+      "extremo_profundidad_mm": -0.2,
+      "direccion": "original",
+      "indice_cara_boca": 125,
+      "volumen_interseccion_cm3": 0.06025997293096197,
+      "caras_por_clase": {
+        "cara_munon_boca": [
+          {
+            "indice": 125,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 0.688581177210253,
+            "radio_mm": 30.0,
+            "origen_mm": [
+              -298.0,
+              0.0,
+              -44.0
+            ],
+            "eje": [
+              -1.0,
+              0.0,
+              0.0
+            ]
+          }
+        ],
+        "pared_cilindrica_conductos_red": [
+          {
+            "indice": 12,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 657.0719791854395,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -273.0,
+              10.606601717798211,
+              -40.60660171779821
+            ],
+            "eje": [
+              0.6821885914610827,
+              -0.28942810744213865,
+              0.6714537186603452
+            ]
+          },
+          {
+            "indice": 13,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 24.487335251568492,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -273.0,
+              10.606601717798211,
+              -40.60660171779821
+            ],
+            "eje": [
+              0.6821885914610827,
+              -0.28942810744213865,
+              0.6714537186603452
+            ]
+          },
+          {
+            "indice": 15,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 1.130687216788505,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -244.50000000000003,
+              11.313708498984763,
+              -19.31370849898476
+            ],
+            "eje": [
+              -0.28460866280369534,
+              -0.9199941277848128,
+              0.2694600413763685
+            ]
+          },
+          {
+            "indice": 17,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 3.1727197432902496,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -244.50000000000003,
+              11.313708498984763,
+              -19.31370849898476
+            ],
+            "eje": [
+              -0.28460866280369534,
+              -0.9199941277848128,
+              0.2694600413763685
+            ]
+          }
+        ],
+        "punta_fondo_conductos_red": [],
+        "otra_cara": []
+      },
+      "salida_no_prevista": false
+    },
+    {
+      "red": 2,
+      "boca": 1,
+      "extremo_profundidad_mm": -0.2,
+      "direccion": "alternativa",
+      "indice_cara_boca": 125,
+      "volumen_interseccion_cm3": 0.058985643487310675,
+      "caras_por_clase": {
+        "cara_munon_boca": [
+          {
+            "indice": 125,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 0.7345756393253987,
+            "radio_mm": 30.0,
+            "origen_mm": [
+              -298.0,
+              0.0,
+              -44.0
+            ],
+            "eje": [
+              -1.0,
+              0.0,
+              0.0
+            ]
+          }
+        ],
+        "pared_cilindrica_conductos_red": [
+          {
+            "indice": 12,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 632.5474572404073,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -273.0,
+              10.606601717798211,
+              -40.60660171779821
+            ],
+            "eje": [
+              0.6821885914610827,
+              -0.28942810744213865,
+              0.6714537186603452
+            ]
+          },
+          {
+            "indice": 13,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 28.69170363033311,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -273.0,
+              10.606601717798211,
+              -40.60660171779821
+            ],
+            "eje": [
+              0.6821885914610827,
+              -0.28942810744213865,
+              0.6714537186603452
+            ]
+          },
+          {
+            "indice": 15,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 3.159186199614277,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -244.50000000000003,
+              11.313708498984763,
+              -19.31370849898476
+            ],
+            "eje": [
+              -0.28460866280369534,
+              -0.9199941277848128,
+              0.2694600413763685
+            ]
+          },
+          {
+            "indice": 17,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 1.1397886537538011,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -244.50000000000003,
+              11.313708498984763,
+              -19.31370849898476
+            ],
+            "eje": [
+              -0.28460866280369534,
+              -0.9199941277848128,
+              0.2694600413763685
+            ]
+          }
+        ],
+        "punta_fondo_conductos_red": [],
+        "otra_cara": []
+      },
+      "salida_no_prevista": false
+    },
+    {
+      "red": 2,
+      "boca": 1,
+      "extremo_profundidad_mm": 0.2,
+      "direccion": "original",
+      "indice_cara_boca": 125,
+      "volumen_interseccion_cm3": 0.06522677950557879,
+      "caras_por_clase": {
+        "cara_munon_boca": [
+          {
+            "indice": 125,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 0.688581177209921,
+            "radio_mm": 30.0,
+            "origen_mm": [
+              -298.0,
+              0.0,
+              -44.0
+            ],
+            "eje": [
+              -1.0,
+              0.0,
+              0.0
+            ]
+          }
+        ],
+        "pared_cilindrica_conductos_red": [
+          {
+            "indice": 12,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 657.0719791854425,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -273.0,
+              10.606601717798211,
+              -40.60660171779821
+            ],
+            "eje": [
+              0.6821885914610827,
+              -0.28942810744213865,
+              0.6714537186603452
+            ]
+          },
+          {
+            "indice": 13,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 25.762329899571,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -273.0,
+              10.606601717798211,
+              -40.60660171779821
+            ],
+            "eje": [
+              0.6821885914610827,
+              -0.28942810744213865,
+              0.6714537186603452
+            ]
+          },
+          {
+            "indice": 15,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 1.1306872167884112,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -244.50000000000003,
+              11.313708498984763,
+              -19.31370849898476
+            ],
+            "eje": [
+              -0.28460866280369534,
+              -0.9199941277848128,
+              0.2694600413763685
+            ]
+          },
+          {
+            "indice": 17,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 3.1727197432898797,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -244.50000000000003,
+              11.313708498984763,
+              -19.31370849898476
+            ],
+            "eje": [
+              -0.28460866280369534,
+              -0.9199941277848128,
+              0.2694600413763685
+            ]
+          }
+        ],
+        "punta_fondo_conductos_red": [
+          {
+            "indice": 14,
+            "tipo": "Cone",
+            "area_interseccion_mm2": 20.078322193556065,
+            "radio_mm": 1.25,
+            "origen_mm": [
+              -244.2786866158848,
+              -1.5788195572968666,
+              -12.337244947598627
+            ],
+            "eje": [
+              0.6821885914610902,
+              -0.28942810744213554,
+              0.6714537186603389
+            ],
+            "semiangulo_rad": 1.2217304763960275
+          }
+        ],
+        "otra_cara": []
+      },
+      "salida_no_prevista": false
+    },
+    {
+      "red": 2,
+      "boca": 1,
+      "extremo_profundidad_mm": 0.2,
+      "direccion": "alternativa",
+      "indice_cara_boca": 125,
+      "volumen_interseccion_cm3": 0.06336987274851176,
+      "caras_por_clase": {
+        "cara_munon_boca": [
+          {
+            "indice": 125,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 0.7345756393253334,
+            "radio_mm": 30.0,
+            "origen_mm": [
+              -298.0,
+              0.0,
+              -44.0
+            ],
+            "eje": [
+              -1.0,
+              0.0,
+              0.0
+            ]
+          }
+        ],
+        "pared_cilindrica_conductos_red": [
+          {
+            "indice": 12,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 632.5474572404446,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -273.0,
+              10.606601717798211,
+              -40.60660171779821
+            ],
+            "eje": [
+              0.6821885914610827,
+              -0.28942810744213865,
+              0.6714537186603452
+            ]
+          },
+          {
+            "indice": 13,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 29.968213785752884,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -273.0,
+              10.606601717798211,
+              -40.60660171779821
+            ],
+            "eje": [
+              0.6821885914610827,
+              -0.28942810744213865,
+              0.6714537186603452
+            ]
+          },
+          {
+            "indice": 15,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 3.1591861996143993,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -244.50000000000003,
+              11.313708498984763,
+              -19.31370849898476
+            ],
+            "eje": [
+              -0.28460866280369534,
+              -0.9199941277848128,
+              0.2694600413763685
+            ]
+          },
+          {
+            "indice": 17,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 1.13978865375351,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -244.50000000000003,
+              11.313708498984763,
+              -19.31370849898476
+            ],
+            "eje": [
+              -0.28460866280369534,
+              -0.9199941277848128,
+              0.2694600413763685
+            ]
+          }
+        ],
+        "punta_fondo_conductos_red": [
+          {
+            "indice": 14,
+            "tipo": "Cone",
+            "area_interseccion_mm2": 20.078322193556257,
+            "radio_mm": 1.25,
+            "origen_mm": [
+              -244.2786866158848,
+              -1.5788195572968666,
+              -12.337244947598627
+            ],
+            "eje": [
+              0.6821885914610902,
+              -0.28942810744213554,
+              0.6714537186603389
+            ],
+            "semiangulo_rad": 1.2217304763960275
+          }
+        ],
+        "otra_cara": []
+      },
+      "salida_no_prevista": false
+    },
+    {
+      "red": 2,
+      "boca": 2,
+      "extremo_profundidad_mm": -0.2,
+      "direccion": "original",
+      "indice_cara_boca": 111,
+      "volumen_interseccion_cm3": 0.015120392898529683,
+      "caras_por_clase": {
+        "cara_munon_boca": [
+          {
+            "indice": 111,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 0.5804019670971782,
+            "radio_mm": 32.0,
+            "origen_mm": [
+              -110.0,
+              0.0,
+              0.0
+            ],
+            "eje": [
+              -1.0,
+              0.0,
+              0.0
+            ]
+          }
+        ],
+        "pared_cilindrica_conductos_red": [
+          {
+            "indice": 12,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 2.1358354551465024,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -273.0,
+              10.606601717798211,
+              -40.60660171779821
+            ],
+            "eje": [
+              0.6821885914610827,
+              -0.28942810744213865,
+              0.6714537186603452
+            ]
+          },
+          {
+            "indice": 13,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 0.6429688122019136,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -273.0,
+              10.606601717798211,
+              -40.60660171779821
+            ],
+            "eje": [
+              0.6821885914610827,
+              -0.28942810744213865,
+              0.6714537186603452
+            ]
+          },
+          {
+            "indice": 15,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 215.5945825124954,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -244.50000000000003,
+              11.313708498984763,
+              -19.31370849898476
+            ],
+            "eje": [
+              -0.28460866280369534,
+              -0.9199941277848128,
+              0.2694600413763685
+            ]
+          },
+          {
+            "indice": 17,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 31.54968268372636,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -244.50000000000003,
+              11.313708498984763,
+              -19.31370849898476
+            ],
+            "eje": [
+              -0.28460866280369534,
+              -0.9199941277848128,
+              0.2694600413763685
+            ]
+          }
+        ],
+        "punta_fondo_conductos_red": [],
+        "otra_cara": []
+      },
+      "salida_no_prevista": false
+    },
+    {
+      "red": 2,
+      "boca": 2,
+      "extremo_profundidad_mm": -0.2,
+      "direccion": "alternativa",
+      "indice_cara_boca": 111,
+      "volumen_interseccion_cm3": 0.015776781931188564,
+      "caras_por_clase": {
+        "cara_munon_boca": [
+          {
+            "indice": 111,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 0.5655311298967335,
+            "radio_mm": 32.0,
+            "origen_mm": [
+              -110.0,
+              0.0,
+              0.0
+            ],
+            "eje": [
+              -1.0,
+              0.0,
+              0.0
+            ]
+          }
+        ],
+        "pared_cilindrica_conductos_red": [
+          {
+            "indice": 12,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 0.6289094703144701,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -273.0,
+              10.606601717798211,
+              -40.60660171779821
+            ],
+            "eje": [
+              0.6821885914610827,
+              -0.28942810744213865,
+              0.6714537186603452
+            ]
+          },
+          {
+            "indice": 13,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 2.1604254885365477,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -273.0,
+              10.606601717798211,
+              -40.60660171779821
+            ],
+            "eje": [
+              0.6821885914610827,
+              -0.28942810744213865,
+              0.6714537186603452
+            ]
+          },
+          {
+            "indice": 15,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 227.15835365880866,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -244.50000000000003,
+              11.313708498984763,
+              -19.31370849898476
+            ],
+            "eje": [
+              -0.28460866280369534,
+              -0.9199941277848128,
+              0.2694600413763685
+            ]
+          },
+          {
+            "indice": 17,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 26.382583010540227,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -244.50000000000003,
+              11.313708498984763,
+              -19.31370849898476
+            ],
+            "eje": [
+              -0.28460866280369534,
+              -0.9199941277848128,
+              0.2694600413763685
+            ]
+          }
+        ],
+        "punta_fondo_conductos_red": [],
+        "otra_cara": []
+      },
+      "salida_no_prevista": false
+    },
+    {
+      "red": 2,
+      "boca": 2,
+      "extremo_profundidad_mm": 0.2,
+      "direccion": "original",
+      "indice_cara_boca": 111,
+      "volumen_interseccion_cm3": 0.01942728953868025,
+      "caras_por_clase": {
+        "cara_munon_boca": [
+          {
+            "indice": 111,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 0.5804019670973437,
+            "radio_mm": 32.0,
+            "origen_mm": [
+              -110.0,
+              0.0,
+              0.0
+            ],
+            "eje": [
+              -1.0,
+              0.0,
+              0.0
+            ]
+          }
+        ],
+        "pared_cilindrica_conductos_red": [
+          {
+            "indice": 12,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 2.1358354551461662,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -273.0,
+              10.606601717798211,
+              -40.60660171779821
+            ],
+            "eje": [
+              0.6821885914610827,
+              -0.28942810744213865,
+              0.6714537186603452
+            ]
+          },
+          {
+            "indice": 13,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 0.6429688122019356,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -273.0,
+              10.606601717798211,
+              -40.60660171779821
+            ],
+            "eje": [
+              0.6821885914610827,
+              -0.28942810744213865,
+              0.6714537186603452
+            ]
+          },
+          {
+            "indice": 15,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 215.5945825124946,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -244.50000000000003,
+              11.313708498984763,
+              -19.31370849898476
+            ],
+            "eje": [
+              -0.28460866280369534,
+              -0.9199941277848128,
+              0.2694600413763685
+            ]
+          },
+          {
+            "indice": 17,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 33.106891653972134,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -244.50000000000003,
+              11.313708498984763,
+              -19.31370849898476
+            ],
+            "eje": [
+              -0.28460866280369534,
+              -0.9199941277848128,
+              0.2694600413763685
+            ]
+          }
+        ],
+        "punta_fondo_conductos_red": [
+          {
+            "indice": 16,
+            "tipo": "Cone",
+            "area_interseccion_mm2": 20.523965020679228,
+            "radio_mm": 1.25,
+            "origen_mm": [
+              -249.55252966611204,
+              -5.018533736690777,
+              -14.530105500136736
+            ],
+            "eje": [
+              -0.2846086628036673,
+              -0.9199941277848208,
+              0.26946004137637025
+            ],
+            "semiangulo_rad": 1.221730476396033
+          }
+        ],
+        "otra_cara": []
+      },
+      "salida_no_prevista": false
+    },
+    {
+      "red": 2,
+      "boca": 2,
+      "extremo_profundidad_mm": 0.2,
+      "direccion": "alternativa",
+      "indice_cara_boca": 111,
+      "volumen_interseccion_cm3": 0.0198377945369849,
+      "caras_por_clase": {
+        "cara_munon_boca": [
+          {
+            "indice": 111,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 0.5655712773716508,
+            "radio_mm": 32.0,
+            "origen_mm": [
+              -110.0,
+              0.0,
+              0.0
+            ],
+            "eje": [
+              -1.0,
+              0.0,
+              0.0
+            ]
+          }
+        ],
+        "pared_cilindrica_conductos_red": [
+          {
+            "indice": 12,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 0.6289094703146764,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -273.0,
+              10.606601717798211,
+              -40.60660171779821
+            ],
+            "eje": [
+              0.6821885914610827,
+              -0.28942810744213865,
+              0.6714537186603452
+            ]
+          },
+          {
+            "indice": 13,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 2.1604254885368914,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -273.0,
+              10.606601717798211,
+              -40.60660171779821
+            ],
+            "eje": [
+              0.6821885914610827,
+              -0.28942810744213865,
+              0.6714537186603452
+            ]
+          },
+          {
+            "indice": 15,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 227.1583536587869,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -244.50000000000003,
+              11.313708498984763,
+              -19.31370849898476
+            ],
+            "eje": [
+              -0.28460866280369534,
+              -0.9199941277848128,
+              0.2694600413763685
+            ]
+          },
+          {
+            "indice": 17,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 27.94019139547959,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -244.50000000000003,
+              11.313708498984763,
+              -19.31370849898476
+            ],
+            "eje": [
+              -0.28460866280369534,
+              -0.9199941277848128,
+              0.2694600413763685
+            ]
+          }
+        ],
+        "punta_fondo_conductos_red": [
+          {
+            "indice": 16,
+            "tipo": "Cone",
+            "area_interseccion_mm2": 20.523968568523994,
+            "radio_mm": 1.25,
+            "origen_mm": [
+              -249.55252966611204,
+              -5.018533736690777,
+              -14.530105500136736
+            ],
+            "eje": [
+              -0.2846086628036673,
+              -0.9199941277848208,
+              0.26946004137637025
+            ],
+            "semiangulo_rad": 1.221730476396033
+          }
+        ],
+        "otra_cara": []
+      },
+      "salida_no_prevista": false
+    },
+    {
+      "red": 3,
+      "boca": 1,
+      "extremo_profundidad_mm": -0.2,
+      "direccion": "original",
+      "indice_cara_boca": 147,
+      "volumen_interseccion_cm3": 0.05026649695726393,
+      "caras_por_clase": {
+        "cara_munon_boca": [
+          {
+            "indice": 147,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 0.635949244408052,
+            "radio_mm": 30.0,
+            "origen_mm": [
+              -298.0,
+              0.0,
+              -44.0
+            ],
+            "eje": [
+              -1.0,
+              0.0,
+              0.0
+            ]
+          }
+        ],
+        "pared_cilindrica_conductos_red": [
+          {
+            "indice": 6,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 575.4455949678298,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -392.0,
+              -10.606601717798211,
+              -42.60660171779822
+            ],
+            "eje": [
+              0.6251347966392552,
+              0.33152779039446767,
+              0.7066086683780205
+            ]
+          },
+          {
+            "indice": 7,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 27.76848605692404,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -392.0,
+              -10.606601717798211,
+              -42.60660171779822
+            ],
+            "eje": [
+              0.6251347966392552,
+              0.33152779039446767,
+              0.7066086683780205
+            ]
+          },
+          {
+            "indice": 9,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 0.8878365951994556,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -363.5,
+              -11.31370849898476,
+              -21.313708498984766
+            ],
+            "eje": [
+              -0.5980936960527772,
+              0.7960773802613554,
+              0.09243773784632281
+            ]
+          },
+          {
+            "indice": 11,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 2.9530482553878947,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -363.5,
+              -11.31370849898476,
+              -21.313708498984766
+            ],
+            "eje": [
+              -0.5980936960527772,
+              0.7960773802613554,
+              0.09243773784632281
+            ]
+          }
+        ],
+        "punta_fondo_conductos_red": [],
+        "otra_cara": []
+      },
+      "salida_no_prevista": false
+    },
+    {
+      "red": 3,
+      "boca": 1,
+      "extremo_profundidad_mm": -0.2,
+      "direccion": "alternativa",
+      "indice_cara_boca": 147,
+      "volumen_interseccion_cm3": 0.049048471458068114,
+      "caras_por_clase": {
+        "cara_munon_boca": [
+          {
+            "indice": 147,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 0.6786326500836483,
+            "radio_mm": 30.0,
+            "origen_mm": [
+              -298.0,
+              0.0,
+              -44.0
+            ],
+            "eje": [
+              -1.0,
+              0.0,
+              0.0
+            ]
+          }
+        ],
+        "pared_cilindrica_conductos_red": [
+          {
+            "indice": 6,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 559.5556662990977,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -392.0,
+              -10.606601717798211,
+              -42.60660171779822
+            ],
+            "eje": [
+              0.6251347966392552,
+              0.33152779039446767,
+              0.7066086683780205
+            ]
+          },
+          {
+            "indice": 7,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 26.95498153350836,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -392.0,
+              -10.606601717798211,
+              -42.60660171779822
+            ],
+            "eje": [
+              0.6251347966392552,
+              0.33152779039446767,
+              0.7066086683780205
+            ]
+          },
+          {
+            "indice": 9,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 2.952960907562785,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -363.5,
+              -11.31370849898476,
+              -21.313708498984766
+            ],
+            "eje": [
+              -0.5980936960527772,
+              0.7960773802613554,
+              0.09243773784632281
+            ]
+          },
+          {
+            "indice": 11,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 0.8872985586340667,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -363.5,
+              -11.31370849898476,
+              -21.313708498984766
+            ],
+            "eje": [
+              -0.5980936960527772,
+              0.7960773802613554,
+              0.09243773784632281
+            ]
+          }
+        ],
+        "punta_fondo_conductos_red": [],
+        "otra_cara": []
+      },
+      "salida_no_prevista": false
+    },
+    {
+      "red": 3,
+      "boca": 1,
+      "extremo_profundidad_mm": 0.2,
+      "direccion": "original",
+      "indice_cara_boca": 147,
+      "volumen_interseccion_cm3": 0.05467573509003597,
+      "caras_por_clase": {
+        "cara_munon_boca": [
+          {
+            "indice": 147,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 0.6365191038444552,
+            "radio_mm": 30.0,
+            "origen_mm": [
+              -298.0,
+              0.0,
+              -44.0
+            ],
+            "eje": [
+              -1.0,
+              0.0,
+              0.0
+            ]
+          }
+        ],
+        "pared_cilindrica_conductos_red": [
+          {
+            "indice": 6,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 575.4455949678123,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -392.0,
+              -10.606601717798211,
+              -42.60660171779822
+            ],
+            "eje": [
+              0.6251347966392552,
+              0.33152779039446767,
+              0.7066086683780205
+            ]
+          },
+          {
+            "indice": 7,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 29.08817414257011,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -392.0,
+              -10.606601717798211,
+              -42.60660171779822
+            ],
+            "eje": [
+              0.6251347966392552,
+              0.33152779039446767,
+              0.7066086683780205
+            ]
+          },
+          {
+            "indice": 9,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 0.8878365951995457,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -363.5,
+              -11.31370849898476,
+              -21.313708498984766
+            ],
+            "eje": [
+              -0.5980936960527772,
+              0.7960773802613554,
+              0.09243773784632281
+            ]
+          },
+          {
+            "indice": 11,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 2.953048255387774,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -363.5,
+              -11.31370849898476,
+              -21.313708498984766
+            ],
+            "eje": [
+              -0.5980936960527772,
+              0.7960773802613554,
+              0.09243773784632281
+            ]
+          }
+        ],
+        "punta_fondo_conductos_red": [
+          {
+            "indice": 8,
+            "tipo": "Cone",
+            "area_interseccion_mm2": 20.162406126581185,
+            "radio_mm": 1.25,
+            "origen_mm": [
+              -368.58991294382776,
+              1.808471761391877,
+              -16.1454760049048
+            ],
+            "eje": [
+              0.6251347966392738,
+              0.33152779039446195,
+              0.7066086683780065
+            ],
+            "semiangulo_rad": 1.2217304763960246
+          }
+        ],
+        "otra_cara": []
+      },
+      "salida_no_prevista": false
+    },
+    {
+      "red": 3,
+      "boca": 1,
+      "extremo_profundidad_mm": 0.2,
+      "direccion": "alternativa",
+      "indice_cara_boca": 147,
+      "volumen_interseccion_cm3": 0.053418875189031045,
+      "caras_por_clase": {
+        "cara_munon_boca": [
+          {
+            "indice": 147,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 0.6786326500837624,
+            "radio_mm": 30.0,
+            "origen_mm": [
+              -298.0,
+              0.0,
+              -44.0
+            ],
+            "eje": [
+              -1.0,
+              0.0,
+              0.0
+            ]
+          }
+        ],
+        "pared_cilindrica_conductos_red": [
+          {
+            "indice": 6,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 559.5556662991079,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -392.0,
+              -10.606601717798211,
+              -42.60660171779822
+            ],
+            "eje": [
+              0.6251347966392552,
+              0.33152779039446767,
+              0.7066086683780205
+            ]
+          },
+          {
+            "indice": 7,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 28.276647919704974,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -392.0,
+              -10.606601717798211,
+              -42.60660171779822
+            ],
+            "eje": [
+              0.6251347966392552,
+              0.33152779039446767,
+              0.7066086683780205
+            ]
+          },
+          {
+            "indice": 9,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 2.9529609075623595,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -363.5,
+              -11.31370849898476,
+              -21.313708498984766
+            ],
+            "eje": [
+              -0.5980936960527772,
+              0.7960773802613554,
+              0.09243773784632281
+            ]
+          },
+          {
+            "indice": 11,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 0.8872985586338912,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -363.5,
+              -11.31370849898476,
+              -21.313708498984766
+            ],
+            "eje": [
+              -0.5980936960527772,
+              0.7960773802613554,
+              0.09243773784632281
+            ]
+          }
+        ],
+        "punta_fondo_conductos_red": [
+          {
+            "indice": 8,
+            "tipo": "Cone",
+            "area_interseccion_mm2": 20.162396278068012,
+            "radio_mm": 1.25,
+            "origen_mm": [
+              -368.58991294382776,
+              1.808471761391877,
+              -16.1454760049048
+            ],
+            "eje": [
+              0.6251347966392738,
+              0.33152779039446195,
+              0.7066086683780065
+            ],
+            "semiangulo_rad": 1.2217304763960246
+          }
+        ],
+        "otra_cara": []
+      },
+      "salida_no_prevista": false
+    },
+    {
+      "red": 3,
+      "boca": 2,
+      "extremo_profundidad_mm": -0.2,
+      "direccion": "original",
+      "indice_cara_boca": 139,
+      "volumen_interseccion_cm3": 0.01757273367492651,
+      "caras_por_clase": {
+        "cara_munon_boca": [
+          {
+            "indice": 139,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 0.7939060488400161,
+            "radio_mm": 32.0,
+            "origen_mm": [
+              -110.0,
+              0.0,
+              0.0
+            ],
+            "eje": [
+              -1.0,
+              0.0,
+              0.0
+            ]
+          }
+        ],
+        "pared_cilindrica_conductos_red": [
+          {
+            "indice": 6,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 2.133909239449445,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -392.0,
+              -10.606601717798211,
+              -42.60660171779822
+            ],
+            "eje": [
+              0.6251347966392552,
+              0.33152779039446767,
+              0.7066086683780205
+            ]
+          },
+          {
+            "indice": 7,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 0.721688272822542,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -392.0,
+              -10.606601717798211,
+              -42.60660171779822
+            ],
+            "eje": [
+              0.6251347966392552,
+              0.33152779039446767,
+              0.7066086683780205
+            ]
+          },
+          {
+            "indice": 9,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 248.28928858591271,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -363.5,
+              -11.31370849898476,
+              -21.313708498984766
+            ],
+            "eje": [
+              -0.5980936960527772,
+              0.7960773802613554,
+              0.09243773784632281
+            ]
+          },
+          {
+            "indice": 11,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 28.493604208007806,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -363.5,
+              -11.31370849898476,
+              -21.313708498984766
+            ],
+            "eje": [
+              -0.5980936960527772,
+              0.7960773802613554,
+              0.09243773784632281
+            ]
+          }
+        ],
+        "punta_fondo_conductos_red": [],
+        "otra_cara": []
+      },
+      "salida_no_prevista": false
+    },
+    {
+      "red": 3,
+      "boca": 2,
+      "extremo_profundidad_mm": -0.2,
+      "direccion": "alternativa",
+      "indice_cara_boca": 139,
+      "volumen_interseccion_cm3": 0.01869704769378261,
+      "caras_por_clase": {
+        "cara_munon_boca": [
+          {
+            "indice": 139,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 0.7490796277407222,
+            "radio_mm": 32.0,
+            "origen_mm": [
+              -110.0,
+              0.0,
+              0.0
+            ],
+            "eje": [
+              -1.0,
+              0.0,
+              0.0
+            ]
+          }
+        ],
+        "pared_cilindrica_conductos_red": [
+          {
+            "indice": 6,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 0.7225711702528398,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -392.0,
+              -10.606601717798211,
+              -42.60660171779822
+            ],
+            "eje": [
+              0.6251347966392552,
+              0.33152779039446767,
+              0.7066086683780205
+            ]
+          },
+          {
+            "indice": 7,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 2.129783591725456,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -392.0,
+              -10.606601717798211,
+              -42.60660171779822
+            ],
+            "eje": [
+              0.6251347966392552,
+              0.33152779039446767,
+              0.7066086683780205
+            ]
+          },
+          {
+            "indice": 9,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 263.74455599787916,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -363.5,
+              -11.31370849898476,
+              -21.313708498984766
+            ],
+            "eje": [
+              -0.5980936960527772,
+              0.7960773802613554,
+              0.09243773784632281
+            ]
+          },
+          {
+            "indice": 11,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 29.30879436336527,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -363.5,
+              -11.31370849898476,
+              -21.313708498984766
+            ],
+            "eje": [
+              -0.5980936960527772,
+              0.7960773802613554,
+              0.09243773784632281
+            ]
+          }
+        ],
+        "punta_fondo_conductos_red": [],
+        "otra_cara": []
+      },
+      "salida_no_prevista": false
+    },
+    {
+      "red": 3,
+      "boca": 2,
+      "extremo_profundidad_mm": 0.2,
+      "direccion": "original",
+      "indice_cara_boca": 139,
+      "volumen_interseccion_cm3": 0.021868664597881823,
+      "caras_por_clase": {
+        "cara_munon_boca": [
+          {
+            "indice": 139,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 0.7939060488391285,
+            "radio_mm": 32.0,
+            "origen_mm": [
+              -110.0,
+              0.0,
+              0.0
+            ],
+            "eje": [
+              -1.0,
+              0.0,
+              0.0
+            ]
+          }
+        ],
+        "pared_cilindrica_conductos_red": [
+          {
+            "indice": 6,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 2.133909239450462,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -392.0,
+              -10.606601717798211,
+              -42.60660171779822
+            ],
+            "eje": [
+              0.6251347966392552,
+              0.33152779039446767,
+              0.7066086683780205
+            ]
+          },
+          {
+            "indice": 7,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 0.7216882728226098,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -392.0,
+              -10.606601717798211,
+              -42.60660171779822
+            ],
+            "eje": [
+              0.6251347966392552,
+              0.33152779039446767,
+              0.7066086683780205
+            ]
+          },
+          {
+            "indice": 9,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 248.2892885858514,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -363.5,
+              -11.31370849898476,
+              -21.313708498984766
+            ],
+            "eje": [
+              -0.5980936960527772,
+              0.7960773802613554,
+              0.09243773784632281
+            ]
+          },
+          {
+            "indice": 11,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 30.02355539418201,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -363.5,
+              -11.31370849898476,
+              -21.313708498984766
+            ],
+            "eje": [
+              -0.5980936960527772,
+              0.7960773802613554,
+              0.09243773784632281
+            ]
+          }
+        ],
+        "punta_fondo_conductos_red": [
+          {
+            "indice": 10,
+            "tipo": "Cone",
+            "area_interseccion_mm2": 20.485559230456662,
+            "radio_mm": 1.25,
+            "origen_mm": [
+              -375.2625788585957,
+              4.342572489541463,
+              -19.495755579394682
+            ],
+            "eje": [
+              -0.5980936960527717,
+              0.7960773802613597,
+              0.0924377378463228
+            ],
+            "semiangulo_rad": 1.2217304763960322
+          }
+        ],
+        "otra_cara": []
+      },
+      "salida_no_prevista": false
+    },
+    {
+      "red": 3,
+      "boca": 2,
+      "extremo_profundidad_mm": 0.2,
+      "direccion": "alternativa",
+      "indice_cara_boca": 139,
+      "volumen_interseccion_cm3": 0.023072321662093276,
+      "caras_por_clase": {
+        "cara_munon_boca": [
+          {
+            "indice": 139,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 0.7483512976823025,
+            "radio_mm": 32.0,
+            "origen_mm": [
+              -110.0,
+              0.0,
+              0.0
+            ],
+            "eje": [
+              -1.0,
+              0.0,
+              0.0
+            ]
+          }
+        ],
+        "pared_cilindrica_conductos_red": [
+          {
+            "indice": 6,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 0.7225711702531735,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -392.0,
+              -10.606601717798211,
+              -42.60660171779822
+            ],
+            "eje": [
+              0.6251347966392552,
+              0.33152779039446767,
+              0.7066086683780205
+            ]
+          },
+          {
+            "indice": 7,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 2.129783591725914,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -392.0,
+              -10.606601717798211,
+              -42.60660171779822
+            ],
+            "eje": [
+              0.6251347966392552,
+              0.33152779039446767,
+              0.7066086683780205
+            ]
+          },
+          {
+            "indice": 9,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 263.7445559978426,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -363.5,
+              -11.31370849898476,
+              -21.313708498984766
+            ],
+            "eje": [
+              -0.5980936960527772,
+              0.7960773802613554,
+              0.09243773784632281
+            ]
+          },
+          {
+            "indice": 11,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 30.838767224688446,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -363.5,
+              -11.31370849898476,
+              -21.313708498984766
+            ],
+            "eje": [
+              -0.5980936960527772,
+              0.7960773802613554,
+              0.09243773784632281
+            ]
+          }
+        ],
+        "punta_fondo_conductos_red": [
+          {
+            "indice": 10,
+            "tipo": "Cone",
+            "area_interseccion_mm2": 20.485559230456417,
+            "radio_mm": 1.25,
+            "origen_mm": [
+              -375.2625788585957,
+              4.342572489541463,
+              -19.495755579394682
+            ],
+            "eje": [
+              -0.5980936960527717,
+              0.7960773802613597,
+              0.0924377378463228
+            ],
+            "semiangulo_rad": 1.2217304763960322
+          }
+        ],
+        "otra_cara": []
+      },
+      "salida_no_prevista": false
+    },
+    {
+      "red": 4,
+      "boca": 1,
+      "extremo_profundidad_mm": -0.2,
+      "direccion": "original",
+      "indice_cara_boca": 163,
+      "volumen_interseccion_cm3": 0.06023723984900442,
+      "caras_por_clase": {
+        "cara_munon_boca": [
+          {
+            "indice": 163,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 0.6872154479709437,
+            "radio_mm": 30.0,
+            "origen_mm": [
+              -183.0,
+              0.0,
+              44.0
+            ],
+            "eje": [
+              -1.0,
+              0.0,
+              0.0
+            ]
+          }
+        ],
+        "pared_cilindrica_conductos_red": [
+          {
+            "indice": 0,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 657.4061940627354,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -501.0,
+              10.606601717798211,
+              40.60660171779821
+            ],
+            "eje": [
+              0.682188591461083,
+              -0.2894281074421386,
+              -0.671453718660345
+            ]
+          },
+          {
+            "indice": 1,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 24.487339472819635,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -501.0,
+              10.606601717798211,
+              40.60660171779821
+            ],
+            "eje": [
+              0.682188591461083,
+              -0.2894281074421386,
+              -0.671453718660345
+            ]
+          },
+          {
+            "indice": 3,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 1.1306872167886803,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -472.5,
+              11.31370849898476,
+              19.313708498984763
+            ],
+            "eje": [
+              -0.28460866280369246,
+              -0.9199941277848136,
+              -0.26946004137636886
+            ]
+          },
+          {
+            "indice": 5,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 3.172719743290437,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -472.5,
+              11.31370849898476,
+              19.313708498984763
+            ],
+            "eje": [
+              -0.28460866280369246,
+              -0.9199941277848136,
+              -0.26946004137636886
+            ]
+          }
+        ],
+        "punta_fondo_conductos_red": [],
+        "otra_cara": []
+      },
+      "salida_no_prevista": false
+    },
+    {
+      "red": 4,
+      "boca": 1,
+      "extremo_profundidad_mm": -0.2,
+      "direccion": "alternativa",
+      "indice_cara_boca": 163,
+      "volumen_interseccion_cm3": 0.059057988517781886,
+      "caras_por_clase": {
+        "cara_munon_boca": [
+          {
+            "indice": 163,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 0.7354239366457328,
+            "radio_mm": 30.0,
+            "origen_mm": [
+              -183.0,
+              0.0,
+              44.0
+            ],
+            "eje": [
+              -1.0,
+              0.0,
+              0.0
+            ]
+          }
+        ],
+        "pared_cilindrica_conductos_red": [
+          {
+            "indice": 0,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 633.7280915001957,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -501.0,
+              10.606601717798211,
+              40.60660171779821
+            ],
+            "eje": [
+              0.682188591461083,
+              -0.2894281074421386,
+              -0.671453718660345
+            ]
+          },
+          {
+            "indice": 1,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 28.691703726360984,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -501.0,
+              10.606601717798211,
+              40.60660171779821
+            ],
+            "eje": [
+              0.682188591461083,
+              -0.2894281074421386,
+              -0.671453718660345
+            ]
+          },
+          {
+            "indice": 3,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 3.15918620029174,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -472.5,
+              11.31370849898476,
+              19.313708498984763
+            ],
+            "eje": [
+              -0.28460866280369246,
+              -0.9199941277848136,
+              -0.26946004137636886
+            ]
+          },
+          {
+            "indice": 5,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 1.1397886537535356,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -472.5,
+              11.31370849898476,
+              19.313708498984763
+            ],
+            "eje": [
+              -0.28460866280369246,
+              -0.9199941277848136,
+              -0.26946004137636886
+            ]
+          }
+        ],
+        "punta_fondo_conductos_red": [],
+        "otra_cara": []
+      },
+      "salida_no_prevista": false
+    },
+    {
+      "red": 4,
+      "boca": 1,
+      "extremo_profundidad_mm": 0.2,
+      "direccion": "original",
+      "indice_cara_boca": 163,
+      "volumen_interseccion_cm3": 0.06479207388968487,
+      "caras_por_clase": {
+        "cara_munon_boca": [
+          {
+            "indice": 163,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 0.6835571966532721,
+            "radio_mm": 30.0,
+            "origen_mm": [
+              -183.0,
+              0.0,
+              44.0
+            ],
+            "eje": [
+              -1.0,
+              0.0,
+              0.0
+            ]
+          }
+        ],
+        "pared_cilindrica_conductos_red": [
+          {
+            "indice": 0,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 657.4061940627481,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -501.0,
+              10.606601717798211,
+              40.60660171779821
+            ],
+            "eje": [
+              0.682188591461083,
+              -0.2894281074421386,
+              -0.671453718660345
+            ]
+          },
+          {
+            "indice": 1,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 25.762329899571117,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -501.0,
+              10.606601717798211,
+              40.60660171779821
+            ],
+            "eje": [
+              0.682188591461083,
+              -0.2894281074421386,
+              -0.671453718660345
+            ]
+          },
+          {
+            "indice": 3,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 1.1306872167886772,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -472.5,
+              11.31370849898476,
+              19.313708498984763
+            ],
+            "eje": [
+              -0.28460866280369246,
+              -0.9199941277848136,
+              -0.26946004137636886
+            ]
+          },
+          {
+            "indice": 5,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 3.172719743289671,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -472.5,
+              11.31370849898476,
+              19.313708498984763
+            ],
+            "eje": [
+              -0.28460866280369246,
+              -0.9199941277848136,
+              -0.26946004137636886
+            ]
+          }
+        ],
+        "punta_fondo_conductos_red": [
+          {
+            "indice": 2,
+            "tipo": "Cone",
+            "area_interseccion_mm2": 20.0783334475119,
+            "radio_mm": 1.25,
+            "origen_mm": [
+              -472.2786866158848,
+              -1.5788195572968666,
+              12.337244947598627
+            ],
+            "eje": [
+              0.6821885914610902,
+              -0.28942810744213554,
+              -0.6714537186603389
+            ],
+            "semiangulo_rad": 1.2217304763960275
+          }
+        ],
+        "otra_cara": []
+      },
+      "salida_no_prevista": false
+    },
+    {
+      "red": 4,
+      "boca": 1,
+      "extremo_profundidad_mm": 0.2,
+      "direccion": "alternativa",
+      "indice_cara_boca": 163,
+      "volumen_interseccion_cm3": 0.06343399107787749,
+      "caras_por_clase": {
+        "cara_munon_boca": [
+          {
+            "indice": 163,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 0.7351701776074193,
+            "radio_mm": 30.0,
+            "origen_mm": [
+              -183.0,
+              0.0,
+              44.0
+            ],
+            "eje": [
+              -1.0,
+              0.0,
+              0.0
+            ]
+          }
+        ],
+        "pared_cilindrica_conductos_red": [
+          {
+            "indice": 0,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 633.7280915003239,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -501.0,
+              10.606601717798211,
+              40.60660171779821
+            ],
+            "eje": [
+              0.682188591461083,
+              -0.2894281074421386,
+              -0.671453718660345
+            ]
+          },
+          {
+            "indice": 1,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 29.968213785751864,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -501.0,
+              10.606601717798211,
+              40.60660171779821
+            ],
+            "eje": [
+              0.682188591461083,
+              -0.2894281074421386,
+              -0.671453718660345
+            ]
+          },
+          {
+            "indice": 3,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 3.159186200291747,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -472.5,
+              11.31370849898476,
+              19.313708498984763
+            ],
+            "eje": [
+              -0.28460866280369246,
+              -0.9199941277848136,
+              -0.26946004137636886
+            ]
+          },
+          {
+            "indice": 5,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 1.1397886537532484,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -472.5,
+              11.31370849898476,
+              19.313708498984763
+            ],
+            "eje": [
+              -0.28460866280369246,
+              -0.9199941277848136,
+              -0.26946004137636886
+            ]
+          }
+        ],
+        "punta_fondo_conductos_red": [
+          {
+            "indice": 2,
+            "tipo": "Cone",
+            "area_interseccion_mm2": 20.078333447510794,
+            "radio_mm": 1.25,
+            "origen_mm": [
+              -472.2786866158848,
+              -1.5788195572968666,
+              12.337244947598627
+            ],
+            "eje": [
+              0.6821885914610902,
+              -0.28942810744213554,
+              -0.6714537186603389
+            ],
+            "semiangulo_rad": 1.2217304763960275
+          }
+        ],
+        "otra_cara": []
+      },
+      "salida_no_prevista": false
+    },
+    {
+      "red": 4,
+      "boca": 2,
+      "extremo_profundidad_mm": -0.2,
+      "direccion": "original",
+      "indice_cara_boca": 155,
+      "volumen_interseccion_cm3": 0.015105231273831538,
+      "caras_por_clase": {
+        "cara_munon_boca": [
+          {
+            "indice": 155,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 0.580700509544078,
+            "radio_mm": 32.0,
+            "origen_mm": [
+              -110.0,
+              0.0,
+              0.0
+            ],
+            "eje": [
+              -1.0,
+              0.0,
+              0.0
+            ]
+          }
+        ],
+        "pared_cilindrica_conductos_red": [
+          {
+            "indice": 0,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 2.1358354551469465,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -501.0,
+              10.606601717798211,
+              40.60660171779821
+            ],
+            "eje": [
+              0.682188591461083,
+              -0.2894281074421386,
+              -0.671453718660345
+            ]
+          },
+          {
+            "indice": 1,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 0.6429688122017585,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -501.0,
+              10.606601717798211,
+              40.60660171779821
+            ],
+            "eje": [
+              0.682188591461083,
+              -0.2894281074421386,
+              -0.671453718660345
+            ]
+          },
+          {
+            "indice": 3,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 215.5586354012277,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -472.5,
+              11.31370849898476,
+              19.313708498984763
+            ],
+            "eje": [
+              -0.28460866280369246,
+              -0.9199941277848136,
+              -0.26946004137636886
+            ]
+          },
+          {
+            "indice": 5,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 31.54968268372223,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -472.5,
+              11.31370849898476,
+              19.313708498984763
+            ],
+            "eje": [
+              -0.28460866280369246,
+              -0.9199941277848136,
+              -0.26946004137636886
+            ]
+          }
+        ],
+        "punta_fondo_conductos_red": [],
+        "otra_cara": []
+      },
+      "salida_no_prevista": false
+    },
+    {
+      "red": 4,
+      "boca": 2,
+      "extremo_profundidad_mm": -0.2,
+      "direccion": "alternativa",
+      "indice_cara_boca": 155,
+      "volumen_interseccion_cm3": 0.015805123968300475,
+      "caras_por_clase": {
+        "cara_munon_boca": [
+          {
+            "indice": 155,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 0.5664485954760872,
+            "radio_mm": 32.0,
+            "origen_mm": [
+              -110.0,
+              0.0,
+              0.0
+            ],
+            "eje": [
+              -1.0,
+              0.0,
+              0.0
+            ]
+          }
+        ],
+        "pared_cilindrica_conductos_red": [
+          {
+            "indice": 0,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 0.6289094703145658,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -501.0,
+              10.606601717798211,
+              40.60660171779821
+            ],
+            "eje": [
+              0.682188591461083,
+              -0.2894281074421386,
+              -0.671453718660345
+            ]
+          },
+          {
+            "indice": 1,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 2.1604254885372307,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -501.0,
+              10.606601717798211,
+              40.60660171779821
+            ],
+            "eje": [
+              0.682188591461083,
+              -0.2894281074421386,
+              -0.671453718660345
+            ]
+          },
+          {
+            "indice": 3,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 227.27997170815115,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -472.5,
+              11.31370849898476,
+              19.313708498984763
+            ],
+            "eje": [
+              -0.28460866280369246,
+              -0.9199941277848136,
+              -0.26946004137636886
+            ]
+          },
+          {
+            "indice": 5,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 26.3825830105383,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -472.5,
+              11.31370849898476,
+              19.313708498984763
+            ],
+            "eje": [
+              -0.28460866280369246,
+              -0.9199941277848136,
+              -0.26946004137636886
+            ]
+          }
+        ],
+        "punta_fondo_conductos_red": [],
+        "otra_cara": []
+      },
+      "salida_no_prevista": false
+    },
+    {
+      "red": 4,
+      "boca": 2,
+      "extremo_profundidad_mm": 0.2,
+      "direccion": "original",
+      "indice_cara_boca": 155,
+      "volumen_interseccion_cm3": 0.019432179983731705,
+      "caras_por_clase": {
+        "cara_munon_boca": [
+          {
+            "indice": 155,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 0.5806675960359432,
+            "radio_mm": 32.0,
+            "origen_mm": [
+              -110.0,
+              0.0,
+              0.0
+            ],
+            "eje": [
+              -1.0,
+              0.0,
+              0.0
+            ]
+          }
+        ],
+        "pared_cilindrica_conductos_red": [
+          {
+            "indice": 0,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 2.1358354551464864,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -501.0,
+              10.606601717798211,
+              40.60660171779821
+            ],
+            "eje": [
+              0.682188591461083,
+              -0.2894281074421386,
+              -0.671453718660345
+            ]
+          },
+          {
+            "indice": 1,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 0.6429688122014662,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -501.0,
+              10.606601717798211,
+              40.60660171779821
+            ],
+            "eje": [
+              0.682188591461083,
+              -0.2894281074421386,
+              -0.671453718660345
+            ]
+          },
+          {
+            "indice": 3,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 215.55863540125694,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -472.5,
+              11.31370849898476,
+              19.313708498984763
+            ],
+            "eje": [
+              -0.28460866280369246,
+              -0.9199941277848136,
+              -0.26946004137636886
+            ]
+          },
+          {
+            "indice": 5,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 33.1068916539727,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -472.5,
+              11.31370849898476,
+              19.313708498984763
+            ],
+            "eje": [
+              -0.28460866280369246,
+              -0.9199941277848136,
+              -0.26946004137636886
+            ]
+          }
+        ],
+        "punta_fondo_conductos_red": [
+          {
+            "indice": 4,
+            "tipo": "Cone",
+            "area_interseccion_mm2": 20.52396856852468,
+            "radio_mm": 1.25,
+            "origen_mm": [
+              -477.55252966611204,
+              -5.01853373669078,
+              14.530105500136735
+            ],
+            "eje": [
+              -0.2846086628036673,
+              -0.9199941277848208,
+              -0.26946004137637025
+            ],
+            "semiangulo_rad": 1.221730476396033
+          }
+        ],
+        "otra_cara": []
+      },
+      "salida_no_prevista": false
+    },
+    {
+      "red": 4,
+      "boca": 2,
+      "extremo_profundidad_mm": 0.2,
+      "direccion": "alternativa",
+      "indice_cara_boca": 155,
+      "volumen_interseccion_cm3": 0.019870079683706854,
+      "caras_por_clase": {
+        "cara_munon_boca": [
+          {
+            "indice": 155,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 0.566448595476226,
+            "radio_mm": 32.0,
+            "origen_mm": [
+              -110.0,
+              0.0,
+              0.0
+            ],
+            "eje": [
+              -1.0,
+              0.0,
+              0.0
+            ]
+          }
+        ],
+        "pared_cilindrica_conductos_red": [
+          {
+            "indice": 0,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 0.6289094703146264,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -501.0,
+              10.606601717798211,
+              40.60660171779821
+            ],
+            "eje": [
+              0.682188591461083,
+              -0.2894281074421386,
+              -0.671453718660345
+            ]
+          },
+          {
+            "indice": 1,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 2.1604254885377583,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -501.0,
+              10.606601717798211,
+              40.60660171779821
+            ],
+            "eje": [
+              0.682188591461083,
+              -0.2894281074421386,
+              -0.671453718660345
+            ]
+          },
+          {
+            "indice": 3,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 227.27997170810676,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -472.5,
+              11.31370849898476,
+              19.313708498984763
+            ],
+            "eje": [
+              -0.28460866280369246,
+              -0.9199941277848136,
+              -0.26946004137636886
+            ]
+          },
+          {
+            "indice": 5,
+            "tipo": "Cylinder",
+            "area_interseccion_mm2": 27.940191395475754,
+            "radio_mm": 2.5,
+            "origen_mm": [
+              -472.5,
+              11.31370849898476,
+              19.313708498984763
+            ],
+            "eje": [
+              -0.28460866280369246,
+              -0.9199941277848136,
+              -0.26946004137636886
+            ]
+          }
+        ],
+        "punta_fondo_conductos_red": [
+          {
+            "indice": 4,
+            "tipo": "Cone",
+            "area_interseccion_mm2": 20.52396502067812,
+            "radio_mm": 1.25,
+            "origen_mm": [
+              -477.55252966611204,
+              -5.01853373669078,
+              14.530105500136735
+            ],
+            "eje": [
+              -0.2846086628036673,
+              -0.9199941277848208,
+              -0.26946004137637025
+            ],
+            "semiangulo_rad": 1.221730476396033
+          }
+        ],
+        "otra_cara": []
+      },
+      "salida_no_prevista": false
+    }
+  ]
+}

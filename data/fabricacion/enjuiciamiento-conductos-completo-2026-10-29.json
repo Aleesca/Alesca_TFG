@@ -1,0 +1,119 @@
+{
+  "fecha": "2026-10-29",
+  "papel": "Dictamen del paquete geométrico discreto de los conductos. No cierra plans/intenciones-bloqueos-procesos.md, no libera redes y no adopta herramienta, máquina ni tiempo.",
+  "fuera_de_este_dictamen": [
+    "Cajas de asiento",
+    "CoroPlus ToolGuide"
+  ],
+  "plan_cerrado": false,
+  "frase_que_puede_entrar_en_la_ruta": "En las treinta herramientas discretas de diámetro 5,05 mm, desplazamiento 0,05 mm, inclinación 0,1°, punta 140° y profundidades ±0,20 mm, sin recentrado ni alargue añadidos, la huella muestreada va de 2,50 mm a 2,579 mm del eje nominal y queda a no menos de 11,913 mm del contorno exterior del muñón. Las otras dos aristas coinciden con el radio 2,50 mm en los 65 puntos de cada una. Las treinta intersecciones tienen salida no prevista en falso por encima de 1e-7 mm². La boca 2 de la red 1 solo tiene la dirección original, y el extremo de profundidad −0,20 mm no registra el cono de fondo. No hay cobertura continua ni prueba de monotonía. La sonda recta de Ø2,2 mm que llega al nudo no demuestra visibilidad. Ninguna red queda liberada y la retención antes de inducción se mantiene.",
+  "frase_excesiva": "La envolvente tolerada continua queda demostrada en las dos direcciones de las ocho bocas, la huella solo llega a unos 2,57 mm, los treinta fondos contienen la punta, ninguna cara de radio distinto de 2,5 mm entra en pared o fondo, la sonda de Ø2,2 mm hace visible la arista y las redes pueden pasar a inducción.",
+  "retencion_antes_de_induccion": {
+    "se_mantiene": true,
+    "motivo": "El paquete discreto no cubre el dominio continuo, no comprueba rebaba ni residuo y declara que ninguna red está liberada. La parada anterior a la inducción sigue en pie.",
+    "campos": [
+      "data/fabricacion/comprobacion-conductos-lazo-clasificacion-2026-10-29.json#/alcance",
+      "data/fabricacion/comprobacion-conductos-salidas-2026-10-29.json#/alcance",
+      "data/fabricacion/ayuda-bloqueos-procesos-2026-10-29.json#/desbarbado/estado",
+      "data/fabricacion/ayuda-bloqueos-procesos-2026-10-29.json#/desbarbado/evacuacion_y_comprobacion_antes_de_induccion/parada"
+    ]
+  },
+  "contraste": [
+    {
+      "afirmacion": "Hay treinta herramientas discretas de diámetro 5,05 mm, desplazamiento 0,05 mm, inclinación 0,1°, punta 140° y profundidades ±0,20 mm, sin recentrado ni alargue añadidos.",
+      "resultado": "Se sostiene con el reparto registrado. El archivo dice desplazamiento e inclinación, no entrada ni semiángulo.",
+      "detalle": "La clasificación tiene 16 resultados: las dos profundidades de las ocho bocas. Catorce llevan original y alternativa; la red 1, boca 2, en −0,20 mm y en +0,20 mm, solo tiene original. La clasificación de salidas repite esas treinta claves y ninguna otra. En los catorce pares, los puntos de entrada quedan a 0,100 mm y las direcciones de taladro forman 0,200°, coherente con dos aplicaciones opuestas de 0,05 mm y 0,1°. Este dictamen no vuelve a medir cada herramienta contra el eje nominal. El cilindro de las salidas usa radio 2,525 mm.",
+      "campos": [
+        "data/fabricacion/comprobacion-conductos-lazo-clasificacion-2026-10-29.json#/herramienta",
+        "data/fabricacion/comprobacion-conductos-lazo-clasificacion-2026-10-29.json#/resultados",
+        "data/fabricacion/comprobacion-conductos-salidas-2026-10-29.json#/metodo",
+        "data/fabricacion/comprobacion-conductos-salidas-2026-10-29.json#/resultados"
+      ]
+    },
+    {
+      "afirmacion": "La menor distancia de la huella al contorno exterior del muñón es 11,913 mm.",
+      "resultado": "Se sostiene como mínimo de las treinta huellas discretas, redondeado a tres decimales.",
+      "detalle": "El mínimo de distancia_huella_contorno_mm es 11,913340225583369 mm, en la red 3, boca 2, profundidad +0,20 mm, dirección original, arista 0. El máximo de las treinta es 26,17525738366922 mm. No es un mínimo del dominio continuo.",
+      "campos": [
+        "data/fabricacion/comprobacion-conductos-lazo-clasificacion-2026-10-29.json#/resultados/11/original/distancia_huella_contorno_mm",
+        "data/fabricacion/comprobacion-conductos-lazo-clasificacion-2026-10-29.json#/alcance"
+      ]
+    },
+    {
+      "afirmacion": "La huella es una arista cuya distancia al eje nominal va de 2,50 mm a unos 2,57 mm. Las otras dos aristas coinciden con el radio 2,50 mm.",
+      "resultado": "Se sostiene en el muestreo, salvo el extremo «unos 2,57 mm».",
+      "detalle": "Hay treinta aristas clasificadas como huella y sesenta como borde nominal, todas con 65 puntos. En cada huella el mínimo queda en 2,50 mm, entre 2,5000000000000178 mm y 2,500000000017368 mm. El máximo de esas huellas llega a 2,5792279053275795 mm, en la red 2, boca 1, profundidad +0,20 mm, dirección alternativa, arista 0. Los bordes nominales se apartan del radio 2,50 mm como mucho 9,015e-14 mm. El criterio de borde es 0,02 mm. El muestreo no prueba la curva continua.",
+      "campos": [
+        "data/fabricacion/comprobacion-conductos-lazo-clasificacion-2026-10-29.json#/criterio",
+        "data/fabricacion/comprobacion-conductos-lazo-clasificacion-2026-10-29.json#/resultados/5/alternativa/aristas/0/distancia_eje_max_mm"
+      ]
+    },
+    {
+      "afirmacion": "Las treinta intersecciones tienen salida_no_prevista false y el umbral de área es 1e-7 mm².",
+      "resultado": "Se sostiene en la clasificación por caras. No lo sostiene el booleano de las esquinas.",
+      "detalle": "Las treinta banderas son false. El umbral guardado es 1e-7 mm². Las 165 áreas guardadas van de 0,5655311298967335 mm² a 657,4061940627481 mm²: ninguna está por debajo del umbral. otra_cara está vacía en las treinta. En las treinta porciones booleanas, salida_otra_cara sigue en «No determinada».",
+      "campos": [
+        "data/fabricacion/comprobacion-conductos-salidas-2026-10-29.json#/umbral_area_contacto_numerico_mm2",
+        "data/fabricacion/comprobacion-conductos-salidas-2026-10-29.json#/resultados/0/salida_no_prevista",
+        "data/fabricacion/comprobacion-conductos-lazo-clasificacion-2026-10-29.json#/resultados/0/original/booleano_exterior/clasificacion/salida_otra_cara"
+      ]
+    },
+    {
+      "afirmacion": "El criterio asigna una cara a la red si su eje coincide con un taladro a menos de 0,2 mm y 0,11 grados, y hay que comprobar si alguna cara de radio distinto de 2,5 mm o de semiángulo distinto de 70° entró en pared o fondo.",
+      "resultado": "El texto del criterio está escrito. Este dictamen no vuelve a medir ejes. En pared no entró otro radio. En fondo sí entraron quince conos de radio de referencia 1,25 mm y semiángulo 70°.",
+      "detalle": "Las 120 caras de pared son cilindros de radio 2,5 mm. Los quince fondos son conos: el semiángulo va de 69,99999999999966° a 70,00000000000014° y el radio guardado es 1,25 mm en los quince. El propio criterio dice que ese radio de cono es el de referencia que devuelve Fusion en su origen. Las treinta caras de boca son cilindros de 30,0 mm (16) o 32,0 mm (14) y quedan en cara_munon_boca, no en pared ni en fondo. Los quince conos aparecen solo en el extremo +0,20 mm, con áreas de 20,078 mm² a 20,524 mm². En el extremo −0,20 mm la lista de fondo está vacía.",
+      "campos": [
+        "data/fabricacion/comprobacion-conductos-salidas-2026-10-29.json#/criterio_clasificacion",
+        "data/fabricacion/comprobacion-conductos-salidas-2026-10-29.json#/resultados/2/caras_por_clase/punta_fondo_conductos_red/0/radio_mm",
+        "data/fabricacion/comprobacion-conductos-salidas-2026-10-29.json#/resultados/2/caras_por_clase/punta_fondo_conductos_red/0/semiangulo_rad"
+      ]
+    },
+    {
+      "afirmacion": "No hay prueba de monotonía ni de cobertura continua. La sonda de Ø2,2 mm que llega al nudo no demuestra visibilidad.",
+      "resultado": "Se sostiene.",
+      "detalle": "Ninguno de los archivos leídos contiene una prueba de monotonía. Los dos alcances del paquete discreto niegan la cobertura continua. La comprobación anterior sigue diciendo que el continuo no está acreditado. En las cuatro redes, la sonda es un cilindro recto coaxial de 2,2 mm desde 20 mm fuera de la boca hasta el nudo nominal, con intersección vacía en los dos sentidos. El mismo objeto dice que la cabida no demuestra visibilidad ni detección y que el campo no está calculado.",
+      "campos": [
+        "data/fabricacion/comprobacion-conductos-lazo-clasificacion-2026-10-29.json#/alcance",
+        "data/fabricacion/comprobacion-conductos-salidas-2026-10-29.json#/alcance",
+        "data/fabricacion/comprobacion-conductos-2026-10-29.json#/condiciones/cobertura",
+        "data/fabricacion/comprobacion-conductos-2026-10-29.json#/redes/0/sonda/oculto",
+        "data/fabricacion/comprobacion-conductos-2026-10-29.json#/redes/0/sonda/maniobra",
+        "data/fabricacion/comprobacion-conductos-2026-10-29.json#/redes/0/sonda/volumen_interseccion_cm3"
+      ]
+    }
+  ],
+  "objeciones": [
+    {
+      "objecion": "Escribir que la huella llega a unos 2,57 mm deja corto el máximo registrado, 2,5792279053275795 mm.",
+      "campo": "data/fabricacion/comprobacion-conductos-lazo-clasificacion-2026-10-29.json#/resultados/5/alternativa/aristas/0/distancia_eje_max_mm"
+    },
+    {
+      "objecion": "No hay dos direcciones en las ocho bocas. La red 1, boca 2, carece de alternativa en las dos profundidades, y el archivo no dice por qué.",
+      "campo": "data/fabricacion/comprobacion-conductos-lazo-clasificacion-2026-10-29.json#/resultados"
+    },
+    {
+      "objecion": "Quince conos de radio de referencia 1,25 mm, distinto de 2,5 mm, están en el fondo. Su semiángulo es 70°. Decir que ninguna cara de radio distinto de 2,5 mm entró en pared o fondo no cabe.",
+      "campo": "data/fabricacion/comprobacion-conductos-salidas-2026-10-29.json#/criterio_clasificacion"
+    },
+    {
+      "objecion": "En el extremo −0,20 mm el fondo por caras está vacío, pero las treinta porciones booleanas tienen intersección de punta positiva, de 0,0028245628195643063 cm³ a 0,006121370873215922 cm³, y el rótulo prohíbe atribuir exclusividad. No puede decirse que las treinta puntas estén contenidas en el cono ni que el booleano ya haya clasificado la salida.",
+      "campo": "data/fabricacion/comprobacion-conductos-lazo-clasificacion-2026-10-29.json#/resultados/0/original/booleano_exterior/clasificacion/fondo_punta"
+    },
+    {
+      "objecion": "11,913 mm es el mínimo de las treinta huellas discretas, no el mínimo de la envolvente continua. La tolerancia numérica de los booleanos de Fusion sigue sin cuantificar.",
+      "campo": "data/fabricacion/comprobacion-conductos-2026-10-29.json#/incertidumbre"
+    },
+    {
+      "objecion": "La comprobación anterior dice que no se ejecutó la clasificación completa de salidas. Para estas treinta herramientas esa frase ya no vale: la clasificación por caras está hecha. Sigue valiendo para el dominio continuo.",
+      "campo": "data/fabricacion/comprobacion-conductos-2026-10-29.json#/limite"
+    },
+    {
+      "objecion": "La sonda que llega al nudo es un cilindro recto de encaje vacío. No calcula articulación, dirección de visión ni oclusiones, y no demuestra la arista.",
+      "campo": "data/fabricacion/comprobacion-conductos-2026-10-29.json#/redes/0/sonda/campo"
+    },
+    {
+      "objecion": "El ensayo anterior con recentrado de 0,10 mm no es este paquete. Aquí la herramienta declara que no se añaden recentrado ni alargue. Mezclar las dos frases atribuiría a estas treinta herramientas una partida que el paquete excluye.",
+      "campo": "data/fabricacion/comprobacion-conductos-lazo-clasificacion-2026-10-29.json#/herramienta"
+    }
+  ]
+}
