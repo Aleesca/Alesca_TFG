@@ -1,6 +1,6 @@
 {
   "fecha": "2026-10-29",
-  "papel": "Dictamen del paquete geométrico discreto de los conductos. No cierra plans/intenciones-bloqueos-procesos.md, no libera redes y no adopta herramienta, máquina ni tiempo.",
+  "papel": "Dictamen del paquete geométrico discreto de los conductos. El plan de bloqueos se retira porque la definición de estudio está en las rutas y en el diseño de estudio. Este dictamen no libera redes y no adopta herramienta, máquina ni tiempo.",
   "fuera_de_este_dictamen": [
     "Cajas de asiento",
     "CoroPlus ToolGuide"

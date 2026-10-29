@@ -1,6 +1,6 @@
 {
   "fecha": "2026-10-29",
-  "papel": "Ayuda para plans/intenciones-bloqueos-procesos.md. No cierra el plan, no adopta máquina, herramienta, dureza de lote ni tiempo, y no sustituye la comprobación geométrica que Terra escribe aparte.",
+  "papel": "Lectura de los bloqueos. El plan plans/intenciones-bloqueos-procesos.md se retira porque la definición de estudio está en docs/rutas-fabricacion.md y docs/diseno-fabricacion-estudio.md. Esa retirada no adopta máquina, herramienta, dureza de lote ni tiempo, y no sustituye la comprobación geométrica.",
   "archivos_no_usados_como_entrada": [
     "data/fabricacion/comprobacion-conductos-2026-10-29.json",
     "data/fabricacion/acceso-cajas-asiento-2026-10-29.json",

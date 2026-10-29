@@ -1,6 +1,6 @@
 {
   "fecha": "2026-10-29",
-  "papel": "Dictamen de la comprobación de envolvente de las cajas de asiento. No cierra plans/intenciones-bloqueos-procesos.md, no libera la operación y no adopta herramienta, máquina ni tiempo.",
+  "papel": "Dictamen de la comprobación de envolvente de las cajas de asiento. El plan de bloqueos se retira porque la definición de estudio está en las rutas y en el diseño de estudio. Este dictamen no libera la operación y no adopta herramienta, máquina ni tiempo.",
   "plan_cerrado": false,
   "operacion_liberada": false,
   "herramienta_adoptada": false,
