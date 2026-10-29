@@ -3,8 +3,8 @@
 Estas rutas desarrollan los bloques de la [organización espacial](distribucion-planta.md).
 Son recorridos funcionales candidatos, con estimaciones parciales de tiempos.
 La dotación de equipos, las capacidades de espera y las dimensiones de
-puestos no están definidas. Cada bloque puede contener
-varias operaciones y amarres; una flecha no representa un transportador elegido.
+puestos no están definidas. Cada bloque puede contener varias operaciones
+y amarres; una flecha no representa un transportador elegido.
 
 Su desarrollo en fichas y la comprobación de los amarres siguen el
 [contexto de fabricación](contexto-fabricacion.md).
@@ -46,72 +46,50 @@ El desglose siguiente relaciona cada operación candidata con las zonas de
 o con una función de la ruta. Las tablas de secuencia concretan la precedencia
 dentro de CUL-01 y CIG-01/CIG-02. Las superficies de amarre se concretan en
 contactos de estudio; no son útiles comerciales seleccionados. Las columnas
-de datos pendientes describen la validación industrial de cada función:
+de datos pendientes incluyen definición aún incompleta y comprobaciones de cada función:
 los objetivos del estudio están en su documento dueño. Una operación
 situada y calculada no acredita una pieza fabricada conforme.
 
 Las [mediciones CAD de operaciones](../data/fabricacion/mediciones-cad-operaciones-fusion.json)
-identifican los cuerpos, los puntos inferiores de referencia de culata y
-cilindros nominales y cara extrema de brida del cigüeñal. Las cajas de las
-caras de culata a z=80,559146 mm se comparan con la envolvente conjunta;
-ninguna la cubre individualmente y esa comparación no atribuye función de
-cierre. Una medición posterior, en la clave
-`comprobacion_cierres_culata_2026_10_28`, identifica en esa importación las
-caras 303 y 306 como superficies superiores planas de CUL-1, adyacentes a
-las caras cilíndricas parciales de distribución. En el sólido final, las
-tres huellas de Ø12 mm quedan completas, con normal +Z, y las zapatas
-exteriores de 20 mm no cortan la pieza. Esa lectura no comprueba el estado
-del paso 5, anterior al mecanizado de las ocho guías y cajas, ni contiene
-las tapas conjugadas. La clave `comprobacion_cierres_paso5_2026_10_28`
-no reconstruye el material de las cajas ni el límite axial de los prenúcleos.
-La clave posterior `comprobacion_cierres_paso5_local_2026_10_28` interseca
-las ocho guías y las ocho cajas reales con los tres discos y las tres zapatas:
-las 96 intersecciones quedan vacías. Ese mecanizado no cambia los tres
-contactos. La conclusión no se extiende al resto de la cara de cierre ni
-sustituye las tapas conjugadas. `Culata.step` comparte la caja del sólido de estudio, pero tiene 785 caras y 5338,587 cm³, no las 817 caras ni los 5335,772 cm³ de CUL-E-02. Es un solo cuerpo, sin tornillos separados. `JUNTA CULATA.step` está en ese mismo marco, de z = 0 a 2 mm, y empieza 20 mm más adentro en X. `Tapa Culata.step` se apoyó con un giro de 8° alrededor de X y una traslación de (−236,394; −22,624; −1,582) mm. Los tres discos de Ø12 mm quedan cubiertos por tapa y culata, y la intersección de los sólidos es nula. Un giro adicional de 180° deja dos discos sin cubrir. No se recorrieron todas las posiciones dentro del plano, ni hay tolerancia, apriete ni estanqueidad. CUL-5 y
-CUL-6 siguen sin identificar por función. En P-CIG-5-C, los cilindros Ø5 de
-cada pareja tienen intersección positiva y los de redes distintas no tienen
-volumen común. La separación del vacío mediante el cilindro geométrico del muñón y la
-comparación de intervalos axiales dan un lump solapado con su cara de muñón en
-los ocho ejes; ninguno tiene dos lumps en ese intervalo. Los segundos lumps de
-las caras de conducto 18, 12 y 0 quedan fuera del intervalo de su cara. El
-solape axial por sí solo no demuestra la boca física completa. El muestreo de
-257 puntos de cada lazo interior NURBS sitúa sus distancias al eje en 2,5 mm
-y verifica el criterio de borde del cilindro Ø5 sobre el muñón en los ocho ejes.
-Las caras cónicas medidas
-coinciden con 140° y 0,910 mm nominales. La comprobación de las caras
-finitas está en la sección de las cuatro redes. Las mediciones no acreditan contacto efectivo
-ni capacidad del amarre. Los índices de caras corresponden a cada importación y no son
-persistentes.
+identifican cuerpos, referencias y superficies. En CUL-E-02, las tres
+huellas superiores Ø12 mm quedan completas y las zapatas exteriores de
+20 mm no interfieren. La comprobación local del paso 5 conserva esos
+contactos al mecanizar las guías y cajas; no demuestra contacto efectivo,
+capacidad del amarre ni el resto de la cara de cierre.
 
-La [decisión de cierre](../data/fabricacion/decisiones-cierre-operaciones-2026-10-28.json)
-deja escrito el método para cubrir los extremos de diámetro, entrada, dirección
-y profundidad, y cinco combinaciones críticas, con la punta en el nominal de
-140°. El núcleo y la comunicación de las cuatro redes ya pasan: con los ejes separados, la intersección de los cilindros de Ø4,95 mm sigue siendo positiva y el sobrepaso con errores queda en 4,75 mm, por encima de cero. Las ocho bocas, con Ø5,05 mm, entrada de 0,05 mm y con el recentrado de 0,10 mm, dejan un solo lump dentro del intervalo axial de la cara del muñón. En tres bocas hay otro lump fuera de ese intervalo. Ese lump no corta el cuerpo y una parte, entre 39,45 y 44,94 mm³, es cilíndrica: no cabe en la punta de 140°. Engordado 0,2 mm, ese lump corta otras caras junto al nudo en las redes 1, 2 y 4. En cada una, dos caras reúnen casi toda la intersección: 33,2 mm² y 20,5 mm² en la red 1, y 31,4 mm² y 20,5 mm² en las redes 2 y 4. El resto queda por debajo de 3,5 mm². En la red 3 ninguna cara contiene el nudo y la intersección con el plano X = −372 mm es nula. El solape axial no basta; la sección de las cuatro redes registra la comprobación sobre la cara finita. Las distancias de la envolvente a las caras próximas no se usan: en la red 3 el nudo está dentro de la herramienta y Fusion devolvió una distancia positiva. El desbarbado sigue sin método adoptado:
-tras el segundo taladro se exige la intersección y las dos bocas, y la pieza
-se retiene antes de inducción. La dureza de lote no existe; la estimación
-preliminar puede usar las ventanas de compra ya escritas, 65–100 HBW y
-270–320 HBW, sin convertir en dureza medida los 90 HB ni los 330 HB de
-catálogo. CoroPlus ToolGuide tiene una consulta de torneado exterior de un apoyo, en
-[toolguide-2026-10-28.json](../data/emplazamiento/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-2026-10-28.json):
-149 m/min y 0,15 mm/rev en desbaste, 171 m/min y 0,0836 mm/rev en acabado,
-con PrimeTurning incluido. Otra consulta, de taladro cilíndrico en macizo,
-usa Machining Center 01, 18,5 kW y 12 000 r/min, broca CoroDrill 861 de
-Ø5 mm, 76,8 m/min y 0,136 mm/rev, para 80 mm de una boca larga. Ninguna de
-las dos es la máquina de la planta. El mecanizado previo de un apoyo, de
-Ø69 a Ø64,60 mm, y el de una muñequilla, de Ø65 a Ø60,60 mm, usan el torno
-medio, el mango DSDNN 2020K 12 y la plaquita SNMG 12 04 16-PR 4425. La
-consulta de la muñequilla no modela la excentricidad de 44 mm. El plano
-inferior de culata, en G-AlSi7Mg a 86 HB nominal de catálogo, usa el mismo
-centro de mecanizado y la fresa sólida CoroMill Dura 1K233-2500-200-NB H10F:
-942 m/min y 0,294 mm/diente en desbaste, 891 m/min y 0,112 mm/diente en
-acabado. El rectángulo de esa consulta es la caja del sólido, 270 mm por
-567 mm, y el 30 % de interrupción es el valor inicial del formulario. Un
-lateral de gases, con 2 mm y sin Ra de familia, usa CoroMill 200
-RA200-140R38-13M y la plaquita RCKT 13 04 00-WM H10F, a 844 m/min y
-0,234 mm/diente. La guía de escape, de Ø3 a Ø6 y 11,424 mm, quedó escrita en el formulario de ensanche y no devolvió herramienta: el grado más cerrado de la lista es H9, que escribe 0,03 mm de tolerancia superior frente a la ventana de estudio 6,000–6,010 mm. En el primer intento Get results no abandonó la página. Al repetirlo, con las dos profundidades en 11,42 mm, el botón queda desactivado porque el formulario exige que la profundidad de mecanizado sea menor que la de la característica. El prenúcleo Ø3 de un eje de escape mide 10,188 mm, menos que esos 11,424 mm, y no se usa como profundidad de la característica. El caso macizo, Ø6 y 11,42 mm, sin grado de tolerancia, devuelve la broca sólida CoroDrill 860 860.1-0600-018A1-NM H10F, a 226 m/min y 0,537 mm/rev. Con H7 el mismo formulario no devuelve producto, y la tarea no tiene campo de Ra. La guía de admisión, en la misma tarea de agujero en macizo, con Ø6 y 11,85 mm al escribir 11,847, devuelve la misma broca, a 226 m/min y 0,537 mm/rev, y tiempo 00:00.133. El prenúcleo Ø3 de la primera admisión, eje 5 de la referencia, mide 10,484 mm, menos que 11,847 mm, y no se usa como profundidad de la característica. No se adopta la broca. El asiento de escape, de Ø30 a Ø31, quedó en la tarea de ensanche con hombro, con piel ligera y el centro 01. La pared Ø30 del eje de escape 1 mide 7,829 mm; el formulario guardó 7,83 mm frente a 5,64 mm de la caja. Sin grado y con H9, con Ra 0,8 µm y con el Ra vacío, no hay producto de catálogo. H9 escribe 0,062 mm, más ancho que la ventana 31,000–31,020 mm. El asiento de admisión, de Ø34 a Ø35, usa la misma tarea y la misma máquina. La pared Ø34 del eje 5 mide 1,397 mm; el formulario guardó 1,4 mm frente a 1,05 mm de la caja, con H9 y Ra 0,8 µm, y tampoco hay producto. Los cierres superiores medidos son dos caras interrumpidas. La que contiene las huellas (−550; −80) y (−80; −80) mm, caja 546,9 mm por 85,33 mm, usa CoroMill 245 R245-125Q40-12H y la plaquita R245-12 T3 E-AL H10, a 837 m/min y 0,241 mm/diente. La que contiene (−350; 80) mm, caja medida 560,127 mm por 103,818 mm y escrita 560,13 mm por 103,82 mm, usa CoroMill 245 RA245-076R25-12H y la misma plaquita, a 883 m/min y 0,241 mm/diente. En las dos el 30 % de interrupción es el valor inicial del formulario y no hay Ra de familia. Las caras parciales Ø11 de distribución medidas no comparten longitud: 9,088 mm, 11,038 mm y 19,113 mm. En el cigüeñal de estudio no aparecen cilindros Ø156 ni Ø36; las caras extremas halladas son Ø152 y Ø32, y no se han usado como sustitutas. El árbol de tareas no tiene rectificado, desbarbado, lavado, inducción ni
-equilibrado. Sin el resto de condiciones no hay tiempos de la ruta.
+La comprobación de tapa y junta usa la culata suelta
+`data/cad/CAD - Piezas/Culata.step`, no el ensamblaje homónimo de la raíz.
+El montaje nominal ensayado cubre las tres huellas y no intersecta los
+sólidos de tapa y culata; no acredita tolerancias, apriete ni estanqueidad.
+Las mediciones y su alcance están en
+[la lectura de componentes](../data/fabricacion/tapa-culata-step-2026-10-28.json)
+y [la alineación](../data/fabricacion/tapa-culata-alineacion-2026-10-28.json).
+CUL-5 y CUL-6 conservan la exclusión del mecanizado de entrega mientras no
+se justifique otra función; siguen correspondiéndoles limpieza y control.
 
+En el cigüeñal P-CIG-5-C, la comprobación continua de las cuatro redes
+sustituye al muestreo anterior para juzgar comunicación y salidas en el
+intervalo de tolerancias. Su alcance y la propuesta de desbarbado e
+inspección se detallan en las secciones correspondientes de este documento.
+Los índices de caras de una importación no identifican caras de otra
+revisión; la comunicación geométrica tampoco demuestra ausencia de rebabas.
+
+Las ventanas 65–100 HBW y 270–320 HBW son hipótesis de suministro, no
+medidas de lote. Las consultas de
+[ToolGuide](../data/emplazamiento/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-2026-10-28.json)
+conservan material, tarea, entradas, herramientas y condiciones recomendadas.
+Las máquinas y durezas nominales del formulario no se convierten en equipos
+de planta ni propiedades medidas. La consulta de torneado de muñequilla no
+representa su excentricidad y la consulta de broca Ø6 no resuelve por sí sola
+el acabado 6,000–6,010 mm de las guías.
+
+Las CoroBore 825 estudiadas no se adoptan para el perfil de las cajas:
+sus plaquitas de radio 0,2 mm no reproducen el R0,080 exterior ni el R0,020
+interior. La selección elegida de apertura y perfilado especial está en
+«Acabado de las ocho cajas con perfilador especial». El
+[dictamen de catálogo](../data/fabricacion/enjuiciamiento-cajas-asiento-2026-10-29.json)
+conserva el alcance de las alternativas descartadas. Los tiempos aislados
+de ToolGuide no constituyen tiempos de la ruta completa.
 Los [casos de comprobación de amarres](../data/fabricacion/casos-comprobacion-amarres.json)
 recogen los criterios y bloqueos pendientes.
 
@@ -161,7 +139,8 @@ línea industrial de referencia. Tampoco se añaden mecanizados posteriores
 al montaje de asientos y guías dentro de esta planta: esa instalación está
 fuera de su frontera y su interfaz de entrega sigue por especificar.
 La geometría de entrega de la culata incorpora ocho alojamientos nuevos de
-guía y ocho cajas de asiento con fondo anular, según la revisión geométrica 2.
+guía y ocho cajas de asiento con fondo anular en CUL-E-02, que conserva
+los ocho ejes y cajas de CUL-E-01, revisión geométrica 2.
 Los objetivos de inspección del cuerpo se fijan en el diseño de estudio.
 El ajuste funcional y la retención de los componentes externos quedan
 fuera de este cierre; no se libera una pieza por su geometría CAD nominal.
@@ -414,7 +393,6 @@ Las referencias de equipo y sus límites están en
 [producción preliminar](../data/emplazamiento/produccion-preliminar.json).
 Estas estimaciones no habilitan por sí solas la producción ni garantizan una
 pieza conforme.
-
 ## Esperas, calidad y retornos comunes
 
 | Punto candidato | Motivo funcional | Regla propuesta y pendiente |
@@ -431,8 +409,9 @@ No se adopta un catálogo de defectos ni una ruta de reparación. La pieza no co
 
 ## Fuentes y límites
 
-La lectura sin modificación mediante el MCP de Fusion del 2026-10-26 se
-realiza sobre «Culata entrega v1» y «Ciguenal entrega v3», asociados a las
+La lectura sin modificación mediante el MCP de Fusion del 2026-10-26
+se realizó sobre «Culata entrega v1» y «Ciguenal entrega v3», versiones de
+los documentos de entrega asociadas a las
 [copias locales verificadas](../results/definicion-piezas/revision-entrega-fusion.json).
 Las huellas declaradas de esa verificación coinciden. En la culata se
 comprueban el plano inferior en z = 0, los dos cierres superiores en

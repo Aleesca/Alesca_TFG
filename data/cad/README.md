@@ -59,6 +59,20 @@ Los dos STEP de [herramientas/](herramientas/) contienen los perfiladores
 propios de las cajas. Su definición y comprobaciones están en
 [perfilador-cajas.json](../fabricacion/perfilador-cajas.json).
 
+## Componentes del conjunto original
+
+Los archivos de `CAD - Piezas/` conservan componentes y conjuntos de referencia;
+no son las revisiones objetivo para mecanizar culata y cigüeñal. La culata
+suelta, su tapa y la junta intervienen en las comprobaciones de cierre.
+Los componentes ajenos a la frontera de fabricación se conservan como
+originales de referencia, sin añadir familias al estudio de planta.
+Los CATProduct requieren sus componentes externos y no se presentan como
+ensamblajes autónomos completos.
+
+Para el cigüeñal original se usa únicamente [Ciguenal.step](Ciguenal.step).
+La exportación de `CAD - Piezas/` repetía exactamente su sección STEP `DATA`,
+con diferencias de cabecera, y carecía de referencias propias.
+
 ## Incorporación de las exportaciones iniciales
 
 El usuario incorporó el 2026-09-29 estas exportaciones STEP de culata y

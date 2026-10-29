@@ -48,7 +48,7 @@ y diferencia booleana de material positivo. Los STEP se reimportan y se
 comparan en ambos sentidos. Los F3D y STEP están en
 [data/cad/estudio](../data/cad/estudio/).
 
-| Magnitud nominal | Culata | Cigüeñal P-CIG-5-C |
+| Magnitud nominal | Culata comparada: CUL-E-01 | Cigüeñal P-CIG-5-C |
 | --- | --- | --- |
 | Volumen de preforma | 5.882,17 cm³ | 3.886,23 cm³ |
 | Volumen de la pieza comparada | 5.336,03 cm³ | 3.552,03 cm³, sólido P-CIG-5-C |
@@ -57,7 +57,9 @@ comparan en ambos sentidos. Los F3D y STEP están en
 | Masa nominal de la pieza comparada | 14,19 kg | 27,71 kg |
 
 Las masas usan 2.660 y 7.800 kg/m³ como hipótesis de densidad; no son masas
-máximas de lote. En el cigüeñal, `volumen_entrega_cm3` es el sólido
+máximas de lote. La columna de culata conserva el balance calculado contra
+CUL-E-01; no es un balance recalculado contra CUL-E-02, el objetivo vigente
+con radios. En el cigüeñal, `volumen_entrega_cm3` es el sólido
 P-CIG-5-C. El balance anterior contra Cigüeñal entrega v3 queda en
 `balance_contra_entrega_v3`: 3.552,28 cm³ de entrega y 333,95 cm³
 retirados, también con la preforma conteniendo la entrega. La precisión
@@ -308,12 +310,10 @@ material y condiciones de montaje. Por ello el llano del cuerpo queda
 definido, pero no se acredita que el inserto apoye sobre él ni su retención.
 No se convierte el nominal CAD en una medida de pieza física.
 
-Al revisar la nube el 2026-10-27, el original es Culata v3, última v3,
-frente a v2 de la traza histórica. Su cuerpo conserva el mismo revisionId
-y las 785 caras coinciden exactamente en tipo, envolvente, área y diámetro.
-Ciguenal v1 sigue en v1 y coincide del mismo modo. La nueva traza registra
-esa correspondencia sin sustituir la revisión histórica ni afirmar que se
-haya comprobado el ensamblaje completo.
+La [verificación de revisiones](../results/definicion-piezas/revision-entrega-fusion.json)
+registra la correspondencia comprobada el 2026-10-27 entre los originales
+Culata v3 y Ciguenal v1 y las copias de entrega. Esa correspondencia de
+cuerpos no acredita el ensamblaje completo ni la revisión actual de la nube.
 
 ## Objetivos de aceptación y controles
 
