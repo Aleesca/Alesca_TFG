@@ -1,0 +1,1335 @@
+{
+  "fecha_utc": "2026-10-29T21:24:55.783762+00:00",
+  "estado": "diseno_geometrico_de_estudio_comprobado",
+  "liberacion_produccion": false,
+  "fuente": "MCP Fusion; copias temporales de los archivos F3D locales identificados por huella.",
+  "diseno": {
+    "tipo": "Perfilador monobloque de metal duro micrograno, dos labios opuestos; filo de forma rectificado o por láser, pulido para aluminio.",
+    "codigo": "UT-CUL-P31 y UT-CUL-P35, diseños propios; no referencias comerciales",
+    "filo": {
+      "radios_mm": [
+        0.08,
+        0.02
+      ],
+      "anchura_tangencial_mm": 2.0,
+      "raiz_radial_respecto_Dinterior_mm": -0.4,
+      "longitud_axial_mm": [
+        -1,
+        0.1
+      ],
+      "alivio_frontal_y_periferico_grados": 7,
+      "desprendimiento_grados": 10,
+      "limite_modelo": "Los sólidos de labio contienen conservadoramente el material tras los alivios y flautas. El perfil de corte sí contiene ambos acuerdos. El giro completo usa el perfil anular, no un cilindro sin radios."
+    },
+    "cuerpo": {
+      "diametro_mm": "D de filo menos 0,460",
+      "s_axial_mm": [
+        -6.01,
+        -0.6
+      ]
+    },
+    "transicion": {
+      "s_axial_mm": [
+        -12,
+        -6
+      ],
+      "radio_inicial_mm": 7.0,
+      "radio_final_mm": "D de filo/2 menos0,230"
+    },
+    "mango": {
+      "diametro_mm": 14.0,
+      "s_axial_mm": [
+        -75,
+        -11.99
+      ],
+      "salida_desde_mordaza_mm": 40
+    },
+    "portaherramientas": {
+      "diametro_exterior_mm": 21.0,
+      "longitud_mm": 60,
+      "boca_en_s_mm": -40,
+      "alojamiento_mm": 14.004,
+      "longitud_agarrada_mm": 35,
+      "requisitos": "Portapinzas de precisión diseñado; fuerza normal de apriete≥3000N, par resistente≥2Nm, salto radial verificado≤0,001mm. Su unión a máquina se sitúa por detrás de s=-100 y debe respetar el espacio libre del montaje. No es el adaptador EH del desbaste."
+    }
+  },
+  "preparacion": {
+    "diametro_rough_mm": "D nominal menos0,200",
+    "fondo_s_mm": -0.27,
+    "herramienta": "Fresa de metal duro Ø20, tres labios, longitud cortante12mm, esquinaR0,200, mangoØ20, longitud75mm; definición funcional de estudio, sin código comercial atribuido.",
+    "mango_y_portaherramientas": "Mango no cortante máximoØ19,960 detrás de12mm cortantes. Portaherramientas exteriorØ40 entre65y110mm detrás de punta; todo el giro orbital se verifica mediante envolventes conservadoras.",
+    "estrategia": "Interpolación helicoidal coaxial desde el prenúcleo, paso axial1,7mm/vuelta; radio5,4mm en escape y7,4mm en admisión. Última vuelta al fondo s=-0,270. La fresa debe admitir rampa≥3grados y corte al centro.",
+    "condiciones_elegidas": {
+      "vc_m_min": 200,
+      "fz_mm_diente": 0.03,
+      "labios": 3,
+      "paso_axial_mm_vuelta": 1.7
+    },
+    "tolerancia_diametro_rough_mm": 0.02,
+    "tolerancia_fondo_rough_mm": 0.02,
+    "holgura_constructiva_minima_cuerpo_radial_mm": 0.11,
+    "holgura_constructiva_minima_cuerpo_axial_mm": 0.1,
+    "criterio": "El intermedio es una cota superior: cuerpo final unido a la envolvente local completa, con1micra de solape radial, menos el hueco de aperturaR0,2. Contiene el stock que se obtendría intersectando esa envolvente con la preforma. Puede añadir material ficticio conservador en huecos existentes; sus volúmenes no son un arranque real ni sirven para tiempos. El resto conserva el estado acabado anterior. CoroBore queda como comparador; la apertura elegida usa fresado circular.",
+    "secuencia": "Abrir dejando0,10mmradial y al menos0,270mmaxial. Perfilador en el mismo eje de la guía: aproximación, rotación y avance axial hasta s=0, pasada sin avance de dos vueltas y retirada coaxial con giro. Los dos labios terminan pared, plano y las dos transiciones en esa misma referencia."
+  },
+  "condiciones_elegidas": {
+    "vc_m_min": 120,
+    "fn_mm_rev": 0.02,
+    "labios": 2,
+    "refrigeracion": "Emulsión filtrada apta para aluminio; concentración por compatibilidad del fluido seleccionado.",
+    "estado": "Punto inicial de puesta a punto, elegido por ingeniería; no recomendación de fabricante ni Ra demostrado."
+  },
+  "cadena_de_tolerancias": {
+    "Dext_mm": "nominal+0,010±0,004",
+    "Dint_mm": "nominal−1±0,006",
+    "Rext_mm": "0,080±0,004",
+    "Rint_mm": "0,020±0,002",
+    "U_llano_mm": 0.01,
+    "llano_min_menos_U_mm": 0.384,
+    "llano_requerido_mm": 0.35,
+    "cota": "(Dext_min−Dint_max)/2−Rext_max−Rint_max−U =0,384 mm. Medir además la forma continua: no sustituye su recepción."
+  },
+  "presupuesto_flexion": {
+    "E_hipotesis_MPa": 600000.0,
+    "carga_radial_hipotesis_N": 12.0,
+    "L_mm": 40,
+    "delta_mm": 0.0002262594220826056,
+    "limite": "Viga uniforme de Ø14; no incluye flexibilidad de máquina, pinza ni transición. Revisar con medida de perfil/diámetro en puesta a punto; no acredita capacidad."
+  },
+  "modelo_y_limites": "Envolventes conservadoras continuas de rotación y traslación, sobre los ocho ejes y diez contactos cilíndricos del útil ya definido. No verifica el volumen de bridas y anclajes que ese útil ideal no contiene, ni un husillo de una máquina aún no seleccionada. Son requisitos de materialización del diseño de estudio, no resultados de pieza.",
+  "aceptacion": "Ø, coaxialidad, fondo y Ra del documento dueño. Perfil completo a20°C y ancho medido−U≥0,350 en toda la circunferencia; Rmedido+U≤máximos. Probeta de puesta a punto con mismo material/reserva/amarre; ajustar diámetro, runout y avance hasta cumplir, antes de fabricación.",
+  "cajas": [
+    {
+      "eje": 1,
+      "punto_fondo_mm": [
+        -376.918878305483,
+        25.8586176346989,
+        10.654624697369723
+      ],
+      "direccion_avance": [
+        2.5564839557529006e-17,
+        0.13917310096006602,
+        0.9902680687415703
+      ],
+      "diametro_nominal_caja_mm": 31.0,
+      "diametro_filo_objetivo_mm": 31.01,
+      "apertura": {
+        "radio_interpolacion_mm": 5.4,
+        "fondo_s_mm": -0.27,
+        "profundidad_desde_boca_mm": 5.451079928704621,
+        "mango_y_portaherramientas": {
+          "mango_fresa": {
+            "interseccion_pieza_mm3": 0.0,
+            "intersecciones_contactos_mm3": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "portaherramientas_fresa": {
+            "interseccion_pieza_mm3": 0.0,
+            "intersecciones_contactos_mm3": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "corte_fuera_del_final_mm3": 0.0,
+        "barrido_contra_10_contactos_mm3": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "barrido_axial_mm": [
+        -20.0,
+        0
+      ],
+      "barrido_giro_grados": [
+        0,
+        360
+      ],
+      "cota_superior_stock_anadido_mm3": 80.88434031784736,
+      "sobremetal_remanente_mm3": 0.0,
+      "corte_fuera_de_ventana_mm3": 0.0,
+      "corte_nominal_dentro_de_tolerancia_mm3": 2.628905055669234,
+      "no_cortantes": {
+        "cuerpo_y_transicion": {
+          "interseccion_pieza_mm3": 0.0,
+          "intersecciones_contactos_mm3": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "cuello": {
+          "interseccion_pieza_mm3": 0.0,
+          "intersecciones_contactos_mm3": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "portaherramientas": {
+          "interseccion_pieza_mm3": 0.0,
+          "intersecciones_contactos_mm3": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "conjunto_en_fin_de_corte": {
+        "interseccion_pieza_mm3": 0.0,
+        "intersecciones_contactos_mm3": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "barrido_cortante_contra_10_contactos_mm3": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "eje": 2,
+      "punto_fondo_mm": [
+        -262.9188783054831,
+        25.8586176346989,
+        10.654624697369723
+      ],
+      "direccion_avance": [
+        2.5564839557529006e-17,
+        0.13917310096006602,
+        0.9902680687415703
+      ],
+      "diametro_nominal_caja_mm": 31.0,
+      "diametro_filo_objetivo_mm": 31.01,
+      "apertura": {
+        "radio_interpolacion_mm": 5.4,
+        "fondo_s_mm": -0.27,
+        "profundidad_desde_boca_mm": 5.451079930853465,
+        "mango_y_portaherramientas": {
+          "mango_fresa": {
+            "interseccion_pieza_mm3": 0.0,
+            "intersecciones_contactos_mm3": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "portaherramientas_fresa": {
+            "interseccion_pieza_mm3": 0.0,
+            "intersecciones_contactos_mm3": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "corte_fuera_del_final_mm3": 0.0,
+        "barrido_contra_10_contactos_mm3": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "barrido_axial_mm": [
+        -20.0,
+        0
+      ],
+      "barrido_giro_grados": [
+        0,
+        360
+      ],
+      "cota_superior_stock_anadido_mm3": 80.88434033899586,
+      "sobremetal_remanente_mm3": 0.0,
+      "corte_fuera_de_ventana_mm3": 0.0,
+      "corte_nominal_dentro_de_tolerancia_mm3": 2.6289050088540433,
+      "no_cortantes": {
+        "cuerpo_y_transicion": {
+          "interseccion_pieza_mm3": 0.0,
+          "intersecciones_contactos_mm3": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "cuello": {
+          "interseccion_pieza_mm3": 0.0,
+          "intersecciones_contactos_mm3": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "portaherramientas": {
+          "interseccion_pieza_mm3": 0.0,
+          "intersecciones_contactos_mm3": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "conjunto_en_fin_de_corte": {
+        "interseccion_pieza_mm3": 0.0,
+        "intersecciones_contactos_mm3": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "barrido_cortante_contra_10_contactos_mm3": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "eje": 3,
+      "punto_fondo_mm": [
+        -148.918878305483,
+        25.8586176346989,
+        10.654624697369723
+      ],
+      "direccion_avance": [
+        2.5564839557529006e-17,
+        0.13917310096006602,
+        0.9902680687415703
+      ],
+      "diametro_nominal_caja_mm": 31.0,
+      "diametro_filo_objetivo_mm": 31.01,
+      "apertura": {
+        "radio_interpolacion_mm": 5.4,
+        "fondo_s_mm": -0.27,
+        "profundidad_desde_boca_mm": 5.451079929921201,
+        "mango_y_portaherramientas": {
+          "mango_fresa": {
+            "interseccion_pieza_mm3": 0.0,
+            "intersecciones_contactos_mm3": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "portaherramientas_fresa": {
+            "interseccion_pieza_mm3": 0.0,
+            "intersecciones_contactos_mm3": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "corte_fuera_del_final_mm3": 0.0,
+        "barrido_contra_10_contactos_mm3": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "barrido_axial_mm": [
+        -20.0,
+        0
+      ],
+      "barrido_giro_grados": [
+        0,
+        360
+      ],
+      "cota_superior_stock_anadido_mm3": 80.88434032980804,
+      "sobremetal_remanente_mm3": 0.0,
+      "corte_fuera_de_ventana_mm3": 0.0,
+      "corte_nominal_dentro_de_tolerancia_mm3": 2.6289049959071082,
+      "no_cortantes": {
+        "cuerpo_y_transicion": {
+          "interseccion_pieza_mm3": 0.0,
+          "intersecciones_contactos_mm3": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "cuello": {
+          "interseccion_pieza_mm3": 0.0,
+          "intersecciones_contactos_mm3": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "portaherramientas": {
+          "interseccion_pieza_mm3": 0.0,
+          "intersecciones_contactos_mm3": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "conjunto_en_fin_de_corte": {
+        "interseccion_pieza_mm3": 0.0,
+        "intersecciones_contactos_mm3": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "barrido_cortante_contra_10_contactos_mm3": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "eje": 4,
+      "punto_fondo_mm": [
+        -490.918878305483,
+        25.8586176346989,
+        10.654624697369723
+      ],
+      "direccion_avance": [
+        2.5564839557529006e-17,
+        0.13917310096006602,
+        0.9902680687415703
+      ],
+      "diametro_nominal_caja_mm": 31.0,
+      "diametro_filo_objetivo_mm": 31.01,
+      "apertura": {
+        "radio_interpolacion_mm": 5.4,
+        "fondo_s_mm": -0.27,
+        "profundidad_desde_boca_mm": 5.451079928430456,
+        "mango_y_portaherramientas": {
+          "mango_fresa": {
+            "interseccion_pieza_mm3": 0.0,
+            "intersecciones_contactos_mm3": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "portaherramientas_fresa": {
+            "interseccion_pieza_mm3": 0.0,
+            "intersecciones_contactos_mm3": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "corte_fuera_del_final_mm3": 0.0,
+        "barrido_contra_10_contactos_mm3": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "barrido_axial_mm": [
+        -20.0,
+        0
+      ],
+      "barrido_giro_grados": [
+        0,
+        360
+      ],
+      "cota_superior_stock_anadido_mm3": 80.8843403151533,
+      "sobremetal_remanente_mm3": 0.0,
+      "corte_fuera_de_ventana_mm3": 0.0,
+      "corte_nominal_dentro_de_tolerancia_mm3": 2.6289049839922085,
+      "no_cortantes": {
+        "cuerpo_y_transicion": {
+          "interseccion_pieza_mm3": 0.0,
+          "intersecciones_contactos_mm3": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "cuello": {
+          "interseccion_pieza_mm3": 0.0,
+          "intersecciones_contactos_mm3": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "portaherramientas": {
+          "interseccion_pieza_mm3": 0.0,
+          "intersecciones_contactos_mm3": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "conjunto_en_fin_de_corte": {
+        "interseccion_pieza_mm3": 0.0,
+        "intersecciones_contactos_mm3": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "barrido_cortante_contra_10_contactos_mm3": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "eje": 5,
+      "punto_fondo_mm": [
+        -376.918878305483,
+        -23.70099613728779,
+        6.0802948238176775
+      ],
+      "direccion_avance": [
+        -2.556483955752891e-17,
+        -0.13917310096006505,
+        0.9902680687415704
+      ],
+      "diametro_nominal_caja_mm": 35.0,
+      "diametro_filo_objetivo_mm": 35.01,
+      "apertura": {
+        "radio_interpolacion_mm": 7.399999999999999,
+        "fondo_s_mm": -0.27,
+        "profundidad_desde_boca_mm": 0.8578841950058722,
+        "mango_y_portaherramientas": {
+          "mango_fresa": {
+            "interseccion_pieza_mm3": 0.0,
+            "intersecciones_contactos_mm3": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "portaherramientas_fresa": {
+            "interseccion_pieza_mm3": 0.0,
+            "intersecciones_contactos_mm3": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "corte_fuera_del_final_mm3": 0.0,
+        "barrido_contra_10_contactos_mm3": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "barrido_axial_mm": [
+        -20.0,
+        0
+      ],
+      "barrido_giro_grados": [
+        0,
+        360
+      ],
+      "cota_superior_stock_anadido_mm3": 40.58991640717436,
+      "sobremetal_remanente_mm3": 0.0,
+      "corte_fuera_de_ventana_mm3": 0.0,
+      "corte_nominal_dentro_de_tolerancia_mm3": 0.38171459625587456,
+      "no_cortantes": {
+        "cuerpo_y_transicion": {
+          "interseccion_pieza_mm3": 0.0,
+          "intersecciones_contactos_mm3": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "cuello": {
+          "interseccion_pieza_mm3": 0.0,
+          "intersecciones_contactos_mm3": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "portaherramientas": {
+          "interseccion_pieza_mm3": 0.0,
+          "intersecciones_contactos_mm3": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "conjunto_en_fin_de_corte": {
+        "interseccion_pieza_mm3": 0.0,
+        "intersecciones_contactos_mm3": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "barrido_cortante_contra_10_contactos_mm3": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "eje": 6,
+      "punto_fondo_mm": [
+        -262.9188783054831,
+        -23.70099613728779,
+        6.0802948238176775
+      ],
+      "direccion_avance": [
+        -2.556483955752891e-17,
+        -0.13917310096006505,
+        0.9902680687415704
+      ],
+      "diametro_nominal_caja_mm": 35.0,
+      "diametro_filo_objetivo_mm": 35.01,
+      "apertura": {
+        "radio_interpolacion_mm": 7.399999999999999,
+        "fondo_s_mm": -0.27,
+        "profundidad_desde_boca_mm": 0.8578841951253868,
+        "mango_y_portaherramientas": {
+          "mango_fresa": {
+            "interseccion_pieza_mm3": 0.0,
+            "intersecciones_contactos_mm3": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "portaherramientas_fresa": {
+            "interseccion_pieza_mm3": 0.0,
+            "intersecciones_contactos_mm3": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "corte_fuera_del_final_mm3": 0.0,
+        "barrido_contra_10_contactos_mm3": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "barrido_axial_mm": [
+        -20.0,
+        0
+      ],
+      "barrido_giro_grados": [
+        0,
+        360
+      ],
+      "cota_superior_stock_anadido_mm3": 40.58991640846456,
+      "sobremetal_remanente_mm3": 0.0,
+      "corte_fuera_de_ventana_mm3": 0.0,
+      "corte_nominal_dentro_de_tolerancia_mm3": 0.3817144913986943,
+      "no_cortantes": {
+        "cuerpo_y_transicion": {
+          "interseccion_pieza_mm3": 0.0,
+          "intersecciones_contactos_mm3": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "cuello": {
+          "interseccion_pieza_mm3": 0.0,
+          "intersecciones_contactos_mm3": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "portaherramientas": {
+          "interseccion_pieza_mm3": 0.0,
+          "intersecciones_contactos_mm3": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "conjunto_en_fin_de_corte": {
+        "interseccion_pieza_mm3": 0.0,
+        "intersecciones_contactos_mm3": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "barrido_cortante_contra_10_contactos_mm3": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "eje": 7,
+      "punto_fondo_mm": [
+        -148.918878305483,
+        -23.70099613728779,
+        6.0802948238176775
+      ],
+      "direccion_avance": [
+        -2.556483955752891e-17,
+        -0.13917310096006505,
+        0.9902680687415704
+      ],
+      "diametro_nominal_caja_mm": 35.0,
+      "diametro_filo_objetivo_mm": 35.01,
+      "apertura": {
+        "radio_interpolacion_mm": 7.399999999999999,
+        "fondo_s_mm": -0.27,
+        "profundidad_desde_boca_mm": 0.8578841954692795,
+        "mango_y_portaherramientas": {
+          "mango_fresa": {
+            "interseccion_pieza_mm3": 0.0,
+            "intersecciones_contactos_mm3": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "portaherramientas_fresa": {
+            "interseccion_pieza_mm3": 0.0,
+            "intersecciones_contactos_mm3": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "corte_fuera_del_final_mm3": 0.0,
+        "barrido_contra_10_contactos_mm3": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "barrido_axial_mm": [
+        -20.0,
+        0
+      ],
+      "barrido_giro_grados": [
+        0,
+        360
+      ],
+      "cota_superior_stock_anadido_mm3": 40.58991641228385,
+      "sobremetal_remanente_mm3": 0.0,
+      "corte_fuera_de_ventana_mm3": 0.0,
+      "corte_nominal_dentro_de_tolerancia_mm3": 0.3817145368897965,
+      "no_cortantes": {
+        "cuerpo_y_transicion": {
+          "interseccion_pieza_mm3": 0.0,
+          "intersecciones_contactos_mm3": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "cuello": {
+          "interseccion_pieza_mm3": 0.0,
+          "intersecciones_contactos_mm3": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "portaherramientas": {
+          "interseccion_pieza_mm3": 0.0,
+          "intersecciones_contactos_mm3": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "conjunto_en_fin_de_corte": {
+        "interseccion_pieza_mm3": 0.0,
+        "intersecciones_contactos_mm3": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "barrido_cortante_contra_10_contactos_mm3": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "eje": 8,
+      "punto_fondo_mm": [
+        -490.918878305483,
+        -23.70099613728779,
+        6.0802948238176775
+      ],
+      "direccion_avance": [
+        -2.556483955752891e-17,
+        -0.13917310096006505,
+        0.9902680687415704
+      ],
+      "diametro_nominal_caja_mm": 35.0,
+      "diametro_filo_objetivo_mm": 35.01,
+      "apertura": {
+        "radio_interpolacion_mm": 7.399999999999999,
+        "fondo_s_mm": -0.27,
+        "profundidad_desde_boca_mm": 0.8578841947910338,
+        "mango_y_portaherramientas": {
+          "mango_fresa": {
+            "interseccion_pieza_mm3": 0.0,
+            "intersecciones_contactos_mm3": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "portaherramientas_fresa": {
+            "interseccion_pieza_mm3": 0.0,
+            "intersecciones_contactos_mm3": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "corte_fuera_del_final_mm3": 0.0,
+        "barrido_contra_10_contactos_mm3": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "barrido_axial_mm": [
+        -20.0,
+        0
+      ],
+      "barrido_giro_grados": [
+        0,
+        360
+      ],
+      "cota_superior_stock_anadido_mm3": 40.58991640479601,
+      "sobremetal_remanente_mm3": 0.0,
+      "corte_fuera_de_ventana_mm3": 0.0,
+      "corte_nominal_dentro_de_tolerancia_mm3": 0.38171447994196983,
+      "no_cortantes": {
+        "cuerpo_y_transicion": {
+          "interseccion_pieza_mm3": 0.0,
+          "intersecciones_contactos_mm3": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "cuello": {
+          "interseccion_pieza_mm3": 0.0,
+          "intersecciones_contactos_mm3": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "portaherramientas": {
+          "interseccion_pieza_mm3": 0.0,
+          "intersecciones_contactos_mm3": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "conjunto_en_fin_de_corte": {
+        "interseccion_pieza_mm3": 0.0,
+        "intersecciones_contactos_mm3": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "barrido_cortante_contra_10_contactos_mm3": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "modelos_step": [
+    {
+      "diametro_nominal_caja_mm": 31.0,
+      "archivo": "data/cad/herramientas/perfilador-cajas-31.step",
+      "coordenadas": "Posición de trabajo del primer eje de la familia; sistema global de la culata.",
+      "sha256": "0b35ec7a9e7a4e5ff86e126ed82b9ee56fc1e4950deed80c7943f5ec27d99e51"
+    },
+    {
+      "diametro_nominal_caja_mm": 35.0,
+      "archivo": "data/cad/herramientas/perfilador-cajas-35.step",
+      "coordenadas": "Posición de trabajo del primer eje de la familia; sistema global de la culata.",
+      "sha256": "827d9e3b4108360dddf3a8258b95190f1b91ea8d463d33bd3607f7609d4db7c8"
+    }
+  ],
+  "huellas_sha256": {
+    "data/cad/estudio/culata-radios-estudio.f3d": "68caa5d6f3058122ef2d5806cda5477b77caeefb45a4429e8ae5cc3ffbe6517e",
+    "data/cad/estudio/preforma-culata-estudio.f3d": "5808f4387d98d696856ec83776472fa871c7a73da5772229bdcdf9362ab0be0f",
+    "results/definicion-piezas/revision-culata-diseno.json": "9a92c0819e1653ba354206708dba94283b17e2aa6cd5b0bcff1f4aa38f3a834e",
+    "results/definicion-piezas/estudio-fabricacion-fusion.json": "67c9a941f7cb92c3101fd4c3de108cad6d0445beb4fa97c197f736732c22e51c",
+    "data/fabricacion/seleccion-herramientas-cajas.json": "5be43682eb855e7dd508a2edf50ca7358ed88d57987fc73fd7271d0cfca79b51",
+    "results/definicion-piezas/longitudes-cule02.json": "b4933764dc02ee984db2ad8512b7e7ac109d358a13cc949f01e3de167c588314",
+    "scripts/fusion_perfilador_cajas.py": "01a894b78d048a3dac105093fc35ed4b6e3e4fb8d29ef80115533eb0a875ea2d",
+    "scripts/fusion_estudio_fabricacion.py": "fdf2afa83940bcfb3027d86f2cf03e79fa556d0fbab5532f51ba6589b843eaa1"
+  }
+}

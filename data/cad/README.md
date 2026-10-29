@@ -45,6 +45,12 @@ No se retira un antecedente solo porque exista una revisión posterior: antes
 de eliminarlo hay que comprobar qué scripts, huellas, medidas y resultados lo
 utilizan y resolver esas dependencias sin reescribir las trazas de cálculo.
 
+## Corrección y herramientas de estudio
+
+Los dos STEP de [herramientas/](herramientas/) contienen los perfiladores
+propios de las cajas. Su definición y comprobaciones están en
+[perfilador-cajas.json](../fabricacion/perfilador-cajas.json).
+
 ## Incorporación de las exportaciones iniciales
 
 El usuario incorporó el 2026-09-29 estas exportaciones STEP de culata y

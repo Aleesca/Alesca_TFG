@@ -197,6 +197,65 @@ comercial ni el resto de amarres de la ruta. Los controles de la tabla
 pueden bloquear la transferencia al amarre siguiente; no esperan a CUL-04
 para detectar una desviación.
 
+### Acabado de las ocho cajas con perfilador especial
+
+Se define UT-CUL-P31 para escape y UT-CUL-P35 para admisión: perfiladores
+propios de metal duro micrograno, con dos labios opuestos de forma. Cada
+perfil termina pared, fondo perpendicular y transiciones R0,080 exterior y
+R0,020 interior en el mismo eje que la guía. El diseño y las comprobaciones
+están en [perfilador-cajas.json](../data/fabricacion/perfilador-cajas.json);
+los conjuntos de [escape](../data/cad/herramientas/perfilador-cajas-31.step) y
+[admisión](../data/cad/herramientas/perfilador-cajas-35.step) son modelos
+propios exportados de Fusion, no herramientas comerciales.
+
+La preparación elegida usa una fresa de metal duro Ø20, tres labios,
+12 mm cortantes, esquina R0,2 y mango Ø20 de 75 mm; es una especificación
+funcional de estudio. Por interpolación helicoidal coaxial, con radio de
+5,4 mm en escape y 7,4 mm en admisión y paso axial de 1,7 mm por vuelta,
+deja Ø30,8/34,8 ±0,02 mm y el fondo 0,270±0,020 mm por delante del
+plano final. Se eligen inicialmente 200 m/min y 0,030 mm por diente y se
+exige que la fresa admita corte al centro y rampa de al menos 3°. El
+portaherramientas de apertura queda dentro de Ø40 en el tramo definido
+en los datos, y su giro orbital completo está incluido en la comprobación.
+
+La consulta de contraste en ToolGuide devuelve CoroBore BR20,
+BR20-36TC09F-EH25, dos TCGX 09 02 04-AL H10 y adaptador EH-ER32-25-025,
+a 220 m/min y 0,4 mm/rev. Se conserva como comparación de catálogo: el
+proceso elegido usa fresado circular y el perfilador especial. Las entradas,
+el material aproximado de consulta y el paquete GTC del adaptador están en
+[la selección de herramientas](../data/fabricacion/seleccion-herramientas-cajas.json).
+
+El perfilador lleva cuerpo de diámetro de filo menos 0,460 mm, cuello y
+mango Ø14, salida de 40 mm y portapinzas de estudio Ø21. Los labios tienen
+2 mm de ancho tangencial, alivios de 7° y desprendimiento de 10°. El ajuste
+objetivo es Ø31,010/35,010 ±0,004 mm; el radio exterior, 0,080±0,004 mm,
+y el interior, 0,020±0,002 mm. Con el diámetro interior local objetivo
+Ø30/34 ±0,006 mm y U de ancho 0,010 mm, el llano mínimo calculado menos U
+es 0,384 mm. La cadena no sustituye medir el perfil continuo ni demostrar
+la capacidad de fabricar y medir estos filos.
+
+El cálculo en Fusion comprueba las ocho cajas y los diez contactos del
+montaje con una cota superior conservadora del material intermedio. La
+envolvente local completa contiene la intersección de esa envolvente con
+la preforma; puede añadir material ficticio en huecos existentes. Se
+incluyen la esquina R0,2 de apertura y un solape numérico radial de 1 µm
+en la unión. Ese volumen no representa arranque real ni sirve para tiempos.
+Las
+envolventes continuas de giro y avance/retirada no dejan sobremetal ni
+cortan fuera de la ventana de estudio; cuerpos no cortantes y contactos
+no presentan intersección. El modelo de labios contiene conservadoramente
+el material que se retirará para sus alivios. La comprobación cubre los
+contactos idealizados existentes; no acredita bridas, anclajes ni un
+husillo de máquina que no estén modelados.
+
+Como punto inicial de puesta a punto se eligen 120 m/min y 0,020 mm/rev,
+con emulsión filtrada apta para aluminio. Avanzar coaxialmente hasta el
+plano de fondo, dar dos vueltas sin avance y retirar con giro. Ajustar en
+probeta del mismo material, reserva y amarre hasta cumplir diámetro,
+coaxialidad diametral 0,030 mm, fondo ±0,03 mm y Ra ≤0,8 µm; comprobar
+además `ancho medido − U ≥0,350 mm` y los máximos guardados de ambos
+radios. El montaje de asientos y guías continúa fuera de planta.
+
 ### Desarrollo preliminar de CUL-02 y CUL-03
 
 En CUL-02 se identifican y eliminan las rebabas de las superficies
