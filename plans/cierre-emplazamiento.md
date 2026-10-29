@@ -22,7 +22,15 @@ Este archivo guarda el trabajo pendiente. El contrato técnico vigente está en
 [SPEC-001](../specs/SPEC-001-evaluacion-emplazamientos-ahp.md), el programa en
 [definición del emplazamiento](../docs/definicion-emplazamiento.md) y la situación
 calculada en la [memoria](../TFG_Memoria/sections/emplazamiento/balance_decision.tex)
-y el [balance](../results/emplazamiento/balance-criterios.json).
+y las salidas que genera el
+[evaluador de la comparación](../scripts/evaluar_comparacion_emplazamientos.py).
+
+Al retomar el emplazamiento, los siete puntos de este plan reúnen las
+necesidades por resolver. Las rúbricas y criterios están en SPEC-001; las
+entradas y valoraciones se localizan en el
+[README de datos](../data/emplazamiento/README.md), y los materiales y la
+frontera de las piezas en el
+[caso CAD](../TFG_Memoria/docs/emplazamiento-ahp-caso-datos.md).
 
 ## Decisión del autor y estado de los archivos
 
@@ -229,7 +237,7 @@ carretillas y equipos.
 - [x] Separar cumplimiento, incompatibilidad probada y condición inconclusa.
   No compensar un uso incompatible mediante el AHP.
 
-**Cierre:** la elección se apoya en una lectura urbanística preliminar trazable
+**Cierre:** la elección se apoya en una lectura urbanística preliminar
 y no oculta una condición determinante. Una condición jurídica no acreditada
 puede acompañar la elección académica si se explica su efecto y qué obligaría
 a reabrirla; no se presenta como resuelta.

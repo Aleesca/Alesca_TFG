@@ -1,9 +1,10 @@
 # Caso: CAD y materiales de culata y cigüeñal
 
-Este registro conserva la identificación de los STEP, las masas preliminares
-y las hipótesis de material del caso. La comparación de emplazamientos está
-en la memoria. Sus cifras están en `data/emplazamiento/` y en
-`results/emplazamiento/`.
+Este documento describe los STEP originales, las masas usadas en el
+predimensionado de emplazamiento y las decisiones de material del caso.
+Para definir las operaciones actuales se usa la
+[base CAD de mecanizado](../../data/cad/README.md#base-para-las-operaciones-de-mecanizado).
+La comparación de emplazamientos está en la memoria.
 
 ## CAD de referencia y contraste de materiales BMW/Toyota
 
@@ -14,59 +15,35 @@ tapa, colector, junta, válvulas, platillos, muelles y levas; no se suman sus
 geometrías o masas al cuerpo «Culata» ni se incorporan como nuevas familias
 de fabricación. Sus unidades geométricas declaradas son milímetros.
 
-| Archivo | Exportación y huella SHA-256 | Lectura y límite |
+| Archivo | Exportación | Lectura y límite |
 |---|---|---|
-| [Culata.step](../../data/cad/Culata.step) | 2026-09-29T13:42:10+02:00; `c8c8e7d12add3f6806c8c93382f3358a73144ba7e21205482dfe0321d89757c0`. | AP214, exportador Autodesk; nueve tipos de producto bajo el conjunto raíz. Declara atributos «Acero» y densidad 7.850 kg/m³, sin validación metalúrgica. No se aplica ese atributo como decisión de material de la culata. |
-| [Ciguenal.step](../../data/cad/Ciguenal.step) | 2026-09-29T13:20:46+02:00; `2bb67adc1265fb585e02bb4009f5fc1c2188bff1022a589fa2304e6762b8b2b1`. | Un sólido; representación de material #2961 «Acero» y densidad #2956 de 7.850 kg/m³. El estilo «Acero - Satinado» es visual: no acredita grado, tratamiento ni rugosidad funcional. |
+| [Culata.step](../../data/cad/Culata.step) | 2026-09-29T13:42:10+02:00. | AP214, exportador Autodesk; nueve tipos de producto bajo el conjunto raíz. Declara atributos «Acero» y densidad 7.850 kg/m³, sin validación metalúrgica. No se aplica ese atributo como decisión de material de la culata. |
+| [Ciguenal.step](../../data/cad/Ciguenal.step) | 2026-09-29T13:20:46+02:00. | Un sólido; representación de material #2961 «Acero» y densidad #2956 de 7.850 kg/m³. El estilo «Acero - Satinado» es visual: no acredita grado, tratamiento ni rugosidad funcional. |
 
-La geometría proporcionada evita buscar otra pieza o motor comercial. Tras
-la lectura inicial de metadatos se incorpora un lector BREP opcional,
-`cadquery-ocp-novtk` 8.0.1.0.0, mediante uv. El
+La geometría proporcionada evita buscar otra pieza o motor comercial. El
 [medidor por nombre de producto](../../scripts/medir_cad_emplazamiento.py)
-importa un único sólido, normaliza a milímetros y mide las superficies,
-sin usar extremos de puntos STEP. Conserva las huellas de ambos originales.
+usa el lector BREP opcional `cadquery-ocp-novtk` 8.0.1.0.0, importa un único
+sólido, normaliza a milímetros y mide las superficies, sin usar extremos de
+puntos STEP.
 
-| Cuerpo final seleccionado | Envolvente XYZ alineada a los ejes importados, mm | Comprobación estándar / exacta | Evidencia |
-|---|---:|---|---|
-| Culata | 566,90 × 270,00 × 80,56 | No conforme / no conforme. | [Medición](../../data/cad/envolventes-productos.json). |
-| Ciguenal v1 | 726,70 × 152,00 × 160,00 | Conforme / no conforme. | [Medición](../../data/cad/envolventes-productos.json). |
+| Cuerpo original | Envolvente XYZ alineada a los ejes importados, mm | Medición |
+|---|---:|---|
+| Culata | 566,90 × 270,00 × 80,56 | [envolventes-productos.json](../../data/cad/envolventes-productos.json) |
+| Ciguenal v1 | 726,70 × 152,00 × 160,00 | [envolventes-productos.json](../../data/cad/envolventes-productos.json) |
 
 Son envolventes del cuerpo acabado en su definición importada, no del bruto,
-utillaje, embalaje ni una orientación óptima. La comprobación estándar de la
-culata localiza dos caras cónicas, índices 755 y 762 del recorrido, con
-contorno 2D no cerrado; el shell no presenta fallo de cierre u orientación.
-No se concluye que exista una abertura física de tamaño conocido. El
-[diagnóstico geométrico](../../results/emplazamiento/componentes/volumen-cad-diagnostico-revisado.json)
-conserva las comprobaciones estándar y exacta. El modo exacto adicional del kernel falla
-también en el cigüeñal; se registra separado del resultado estándar y no se
-interpreta como una certificación funcional. Los volúmenes integrados se
-conservan solo como diagnóstico: `volumen_mm3` y `masa_kg` permanecen vacíos.
-No se reparan ni sustituyen los STEP. Bruto, sobrematerial, datums, sujeciones
-y tolerancias de fabricación siguen sin especificar.
+utillaje, embalaje ni una orientación óptima. Las preformas, referencias y
+requisitos actuales se describen en el
+[diseño de fabricación](../../docs/diseno-fabricacion-estudio.md).
 
 ### Estimación nominal de masa del cigüeñal
 
-El contraste del 2026-10-15 conserva el fallo de comprobación exacta. Para
-el predimensionado se estudia por separado la estabilidad del volumen, con
-[código](../../results/emplazamiento/componentes/diagnosticar_volumen_cad.py)
-y [diagnóstico](../../results/emplazamiento/componentes/volumen-cad-diagnostico-revisado.json).
-El cigüeñal presenta un sólido con shell cerrado/orientado y clasificación
-exterior del punto infinito. La integración adaptativa da 3.549.812,53 mm³.
-
-Tres mallas cubren todas sus caras y pasan la auditoría numérica de bordes,
-sin bordes abiertos o incoherentes a cuantización de 0,00001 mm. La suma
-explícita de tetraedros, sin sustituir caras ausentes por integración
-geométrica, difiere de la integración analítica en −0,0672 %, −0,0284 % y
-−0,00764 %, con deflexiones lineales 0,4/0,15/0,05 mm y angulares
-0,15/0,10/0,05 rad. Son métodos distintos sobre la misma importación OCP;
-su acuerdo aporta evidencia de estabilidad, no una cota rigurosa del error.
+El predimensionado utilizó un volumen nominal de 3.549.812,53 mm³.
 
 Se adopta para esta estimación la densidad **típica de 7.800 kg/m³** de la
 ficha 42CrMo4 de Ovako [RC-22], p. 2, revisada el 2026-02-03 y reconsultada
-el 2026-10-15. La [derivación reproducible](../../results/emplazamiento/componentes/derivar_masa_ciguenal.py)
-calcula `m = V_mm3 × rho_kg/m3 / 10^9`: **unos 27,7 kg por cuerpo final**.
-El [resultado](../../results/emplazamiento/componentes/masa-ciguenal-nominal-revisada.json)
-registra volumen, densidad, fuentes, huellas y condición de hipótesis nominal.
+el 2026-10-15. La expresión `m = V_mm3 × rho_kg/m3 / 10^9` da
+**unos 27,7 kg por cuerpo final** como hipótesis nominal.
 No es masa de preforma ni carga máxima; no valida por sí sola un bastidor,
 robot o amarre. La densidad típica tampoco caracteriza la tolerancia de un lote.
 Los STEP originales permanecen sin modificar.
@@ -76,18 +53,12 @@ La masa preliminar de ese volumen se calcula en el apartado siguiente.
 
 ### Volumen de culata en Fusion
 
-El usuario abre Fusion y pide comprobar sus herramientas. El servicio
-responde; se importa el STEP a un documento nuevo sin guardar, dejando
-intacto el documento previo. El [script de importación](../../results/emplazamiento/componentes/fusion_importar_culata.py)
-comprueba la huella antes y después. La
-[lectura posterior](../../results/emplazamiento/componentes/fusion_leer_volumen_culata.py)
-es de solo lectura y selecciona exactamente el componente «Culata», con
+El predimensionado utilizó la lectura en Fusion del componente «Culata», con
 un cuerpo sólido y 785 caras, sin sumar el ensamblaje ni usar su masa
 asociada al material original «Acero».
 
-Se adopta **5.338,60812 cm³**, calculado por Fusion 2705.1.30 con precisión
-VeryHigh. La lectura y el inventario se conservan
-en la [evidencia nativa](../../results/emplazamiento/componentes/culata-volumen-fusion.json).
+Se usaron **5.338,60812 cm³**, calculados por Fusion 2705.1.30 con precisión
+VeryHigh.
 La API describe VeryHigh como precisión de cálculo de ±0,01 %; no es una
 cota de error de la geometría importada ni de masa.
 
@@ -100,10 +71,8 @@ como aproximadas; no acredita la identidad exacta del grado BMW ni la
 condición T5 elegida. Su uso se limita a esta estimación preliminar, sin
 cambiar material o condición de suministro.
 
-El [cálculo](../../results/emplazamiento/componentes/derivar_masa_culata.py)
-multiplica el volumen de Fusion en mm³ por la densidad en kg/m³ y divide
-entre 10⁹. El [resultado](../../results/emplazamiento/componentes/masa-culata-nominal.json)
-es **14,20 kg por cuerpo final**, que equivale a unas **4.260 t/año** para
+Multiplicar el volumen de Fusion en mm³ por la densidad en kg/m³ y dividir
+entre 10⁹ da **14,20 kg por cuerpo final**, que equivale a unas **4.260 t/año** para
 300.000 piezas buenas. La masa de preforma, los rechazos, los embalajes y
 las cargas máximas requieren datos propios.
 
@@ -128,24 +97,19 @@ Toyota. La atribución se mantiene por componente y fuente:
 | BMW Group Technical Training, *S58 Engine* [RC-09], estado de información febrero de 2019; §4.2.1, página impresa 23, copia del original OEM alojada por tercero. | Identifica acero 42CrMoS4Mod y nitrocarburizado gaseoso en aquella variante S58. Permite respaldar la clase de acero para el ejemplo BMW. | La especificación y tratamiento son de esa variante y fecha. No se adoptan como grado/tratamiento del CAD ni como operación dentro del recinto. |
 | BMW Group, *The new 2025 BMW M4 CS* [RC-19], comunicado fechado 7 mayo 2024, portal 8 mayo; apartado del motor de seis cilindros. | Identifica el S58 y su cigüeñal forjado en el modelo 2025. Actualiza el respaldo del proceso de forja más allá del artículo de 2021. | No publica grado ni tratamiento. El núcleo de culata impreso 3D no equivale a fabricar el cuerpo metálico por impresión. |
 
-**Material decidido para el cigüeñal:** el usuario elige explícitamente
-acero forjado para dejar resuelta esa clase y mantener coherencia con la
-pieza CAD. No selecciona grado, tratamiento o densidad de cálculo.
-**Material decidido para la culata:** el usuario acepta aleación de aluminio
-fundida para el cuerpo, conservando el atributo «Acero» del STEP como
-metadato original. Las dos clases se eligieron inicialmente sin grado concreto;
-las decisiones posteriores de 42CrMo4 +QT y AlSi7MgCu0.5 T5 se registran en
-los apartados siguientes. La selección se mantiene separada
+**Material decidido para el cigüeñal:** acero forjado 42CrMo4 +QT.
+**Material decidido para la culata:** aleación de aluminio fundida
+AlSi7MgCu0.5 T5, conservando el atributo «Acero» del STEP como metadato
+original. Las condiciones elegidas se detallan en los apartados siguientes.
+La selección se mantiene separada
 de los atributos de los STEP. No se afirma que la fuente
 Toyota confirme acero forjado para su cigüeñal; el material de ese componente
 no quedó documentado en los originales públicos examinados.
 
 La delimitación de operaciones queda aceptada por el usuario: para culata,
 solo el cuerpo, sin instalar válvulas, levas, tapa ni colector; para cigüeñal,
-mecanizado, rectificado, equilibrado, lavado y control. Los tratamientos
-térmicos y el rolado quedaron inicialmente por justificar antes de atribuirlos
-al proveedor o a la planta. Esa aceptación inicial no especificaba grado,
-tolerancias ni ciclos.
+mecanizado, rectificado, equilibrado, lavado y control, con la inducción
+localizada descrita abajo. Las tolerancias y los ciclos siguen sin especificar.
 El 2026-10-15 el usuario concreta que tampoco se instalan asientos o guías:
 se mecanizan sus alojamientos y se entrega el cuerpo lavado y controlado;
 la instalación de esos elementos pertenece a una etapa posterior externa.
@@ -198,8 +162,9 @@ zonas, profundidad residual tras rectificado, receta de temple, refrigeración
 y revenido posterior si procede. No se suma un horno genérico ni se adoptan
 tiempos, durezas o potencias sin esa definición. Nitrocarburizado y rolado
 quedan excluidos del BASE, sin afirmar que sean técnicamente innecesarios
-para cualquier motor. La célula y sus auxiliares deberán incluirse en las
-necesidades de REC-05; aún no tienen cantidad o consumo determinados.
+para cualquier motor. La célula y sus auxiliares forman parte del programa
+de necesidades del emplazamiento, cuyo dimensionado se recoge en el
+[plan de cierre](../../plans/cierre-emplazamiento.md).
 
 Para culata, GROB [CD16] acredita montaje de asientos/guías en la línea
 Daimler Mannheim de 2017. El caso adopta otra frontera: el usuario deja
@@ -216,10 +181,9 @@ nominal del caso BASE. La ficha original AUSA [RC-21] publica esa condición
 de suministro, maquinabilidad en estado bonificado y cigüeñales entre sus
 aplicaciones comunes. La ficha Ovako [RC-22], revisada el 2026-02-03,
 documenta forja en caliente, bonificado y aptitud para endurecimiento por
-inducción de su material. El coordinador lee ambas fichas el 2026-10-13;
-AUSA no muestra fecha editorial.
+inducción de su material. AUSA no muestra fecha editorial.
 
-La combinación constituye una propuesta industrial trazable para el estudio,
+La combinación constituye una hipótesis industrial para el estudio,
 no una validación de resistencia/fatiga del cigüeñal CAD. Las fichas se
 refieren a productos siderúrgicos y no certifican esa preforma concreta.
 No se copia una propiedad de barra según su diámetro como si describiera
@@ -245,8 +209,7 @@ en esa condición antes de mecanizar, como hipótesis nominal BASE. BMW Group
 Technical Training, *B58TU Engine*, estado de información julio de 2018,
 §2.1.1, p. impresa 5 [RC-23], identifica esa combinación en la culata del
 B58TU y describe el molde de acero y arena. El original OEM está alojado
-en una copia de Bimmerpost; el coordinador lee portada y apartado el
-2026-10-13. Toyota Deeside RC-07 mantiene el respaldo de la clase de
+en una copia de Bimmerpost. Toyota Deeside RC-07 mantiene el respaldo de la clase de
 aluminio fundido, sin revelar grado o condición térmica.
 
 La fuente BMW no acredita la aleación vigente de toda la gama BMW/Toyota
