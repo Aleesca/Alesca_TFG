@@ -49,7 +49,39 @@ de datos pendientes describen la validación industrial de cada función:
 los objetivos del estudio están en su documento dueño. Una operación
 situada y calculada no acredita una pieza fabricada conforme.
 
-`Culata.step` comparte la caja del sólido de estudio, pero tiene 785 caras y 5338,587 cm³, no las 817 caras ni los 5335,772 cm³ de CUL-E-02. Es un solo cuerpo, sin tornillos separados. `JUNTA CULATA.step` está en ese mismo marco, de z = 0 a 2 mm, y empieza 20 mm más adentro en X. `Tapa Culata.step` se apoyó con un giro de 8° alrededor de X y una traslación de (−236,394; −22,624; −1,582) mm. Los tres discos de Ø12 mm quedan cubiertos por tapa y culata, y la intersección de los sólidos es nula. Un giro adicional de 180° deja dos discos sin cubrir. No se recorrieron todas las posiciones dentro del plano, ni hay tolerancia, apriete ni estanqueidad.
+Las [mediciones CAD de operaciones](../data/fabricacion/mediciones-cad-operaciones-fusion.json)
+identifican los cuerpos, los puntos inferiores de referencia de culata y
+cilindros nominales y cara extrema de brida del cigüeñal. Las cajas de las
+caras de culata a z=80,559146 mm se comparan con la envolvente conjunta;
+ninguna la cubre individualmente y esa comparación no atribuye función de
+cierre. Una medición posterior, en la clave
+`comprobacion_cierres_culata_2026_10_28`, identifica en esa importación las
+caras 303 y 306 como superficies superiores planas de CUL-1, adyacentes a
+las caras cilíndricas parciales de distribución. En el sólido final, las
+tres huellas de Ø12 mm quedan completas, con normal +Z, y las zapatas
+exteriores de 20 mm no cortan la pieza. Esa lectura no comprueba el estado
+del paso 5, anterior al mecanizado de las ocho guías y cajas, ni contiene
+las tapas conjugadas. La clave `comprobacion_cierres_paso5_2026_10_28`
+no reconstruye el material de las cajas ni el límite axial de los prenúcleos.
+La clave posterior `comprobacion_cierres_paso5_local_2026_10_28` interseca
+las ocho guías y las ocho cajas reales con los tres discos y las tres zapatas:
+las 96 intersecciones quedan vacías. Ese mecanizado no cambia los tres
+contactos. La conclusión no se extiende al resto de la cara de cierre ni
+sustituye las tapas conjugadas. `Culata.step` comparte la caja del sólido de estudio, pero tiene 785 caras y 5338,587 cm³, no las 817 caras ni los 5335,772 cm³ de CUL-E-02. Es un solo cuerpo, sin tornillos separados. `JUNTA CULATA.step` está en ese mismo marco, de z = 0 a 2 mm, y empieza 20 mm más adentro en X. `Tapa Culata.step` se apoyó con un giro de 8° alrededor de X y una traslación de (−236,394; −22,624; −1,582) mm. Los tres discos de Ø12 mm quedan cubiertos por tapa y culata, y la intersección de los sólidos es nula. Un giro adicional de 180° deja dos discos sin cubrir. No se recorrieron todas las posiciones dentro del plano, ni hay tolerancia, apriete ni estanqueidad. CUL-5 y
+CUL-6 siguen sin identificar por función. En P-CIG-5-C, los cilindros Ø5 de
+cada pareja tienen intersección positiva y los de redes distintas no tienen
+volumen común. La separación del vacío mediante el cilindro geométrico del muñón y la
+comparación de intervalos axiales dan un lump solapado con su cara de muñón en
+los ocho ejes; ninguno tiene dos lumps en ese intervalo. Los segundos lumps de
+las caras de conducto 18, 12 y 0 quedan fuera del intervalo de su cara. El
+solape axial por sí solo no demuestra la boca física completa. El muestreo de
+257 puntos de cada lazo interior NURBS sitúa sus distancias al eje en 2,5 mm
+y verifica el criterio de borde del cilindro Ø5 sobre el muñón en los ocho ejes.
+Las caras cónicas medidas
+coinciden con 140° y 0,910 mm nominales. Las envolventes toleradas siguen sin
+demostrarse. Las mediciones no acreditan contacto efectivo
+ni capacidad del amarre. Los índices de caras corresponden a cada importación y no son
+persistentes.
 
 ## Culata
 
