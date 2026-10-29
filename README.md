@@ -32,7 +32,7 @@ está en las [intenciones de operaciones de mecanizado](plans/intenciones-operac
 | [data/emplazamiento/](data/emplazamiento/README.md) | Datos, fuentes e instrucciones para reproducir los cálculos. |
 | [data/cad/](data/cad/README.md) | Archivos STEP, parámetros derivados y límites de uso. |
 | [scripts/](scripts/) y [src/](src/) | Cálculos auxiliares y evaluador heredado de emplazamientos. |
-| [results/emplazamiento/](results/emplazamiento/) | Resultados y planos de los cálculos. |
+| `results/` | Salidas de los cálculos; las de emplazamiento se generan con los comandos indicados abajo. |
 | [tests/](tests/) | Pruebas del código y de reproducción. |
 | [docs/](docs/) y [specs/](specs/ESPECIFICACION.md) | Alcance, decisiones técnicas y contratos de los cálculos. |
 

@@ -239,8 +239,8 @@ El encaje no añade un criterio ni modifica los pesos.
 
 Los cuatro esquemas se reproducen desde
 [`encajes-finalistas.json`](../data/emplazamiento/encajes-finalistas.json).
-La figura y las áreas calculadas están en
-[`results/emplazamiento/encajes-finalistas.json`](../results/emplazamiento/encajes-finalistas.json).
+El script [calcular_encajes_finalistas.py](../scripts/calcular_encajes_finalistas.py)
+genera las figuras y las áreas en `results/emplazamiento/encajes-finalistas.json`.
 El cálculo contrasta la implantación inicial holgada y el crecimiento separado
 en las cuatro candidaturas activas, con una comparación adicional de las configuraciones
 de cuatro y cinco parcelas de Magaz. Las áreas de crecimiento se consultan en

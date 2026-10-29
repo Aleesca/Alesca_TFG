@@ -111,6 +111,11 @@ no las convierte en entradas del cálculo:
 
 ## Reproducción
 
+En `results/emplazamiento/` se mantienen los JSON usados por los cálculos,
+los scripts auxiliares de componentes y los PDF incluidos en la memoria.
+Los gráficos y las exportaciones auxiliares se generan con sus productores
+cuando se necesitan.
+
 `infraestructuras-inmuebles.json` distingue el uso publicado del contraste
 urbanístico de A-01. Sus campos `contraste_uso_industrial` recogen planeamiento,
 correspondencia parcelaria y condiciones pendientes. Las copias primarias
