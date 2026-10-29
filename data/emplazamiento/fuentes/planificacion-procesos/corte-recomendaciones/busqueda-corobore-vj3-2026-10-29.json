@@ -1,0 +1,443 @@
+{
+  "fecha_consulta": "2026-10-29",
+  "alcance": "Datos directos del fabricante para conjuntos CoroBore 825, comprobacion de estandar hombro RE<=0.08 mm en Sandvik y caracteristicas adicionales de la sonda ViewTech VJ-3 2.2 mm.",
+  "1_conjuntos_sandvik_coromant": {
+    "fuente_fabricante": "Sandvik Coromant (catalogo oficial y API de producto). Se sustituye la fuente de distribuidor Hailtools para cotas oficiales.",
+    "conjunto_admision_c4": {
+      "cuerpo_825_45TC09_C4": {
+        "ruta_archivo_guardado": "data/emplazamiento/fuentes/planificacion-procesos/corte-recomendaciones/sandvik-825-45TC09-C4-fabricante.html",
+        "manual_pdf": "data/emplazamiento/fuentes/planificacion-procesos/corte-recomendaciones/sandvik-corobore-825-handling-instruction.pdf",
+        "apartado": "Product data (ISO 13399)",
+        "DCN": {
+          "valor": 35.0,
+          "unidad": "mm",
+          "cita": "Minimum cutting diameter(DCN): 35 mm"
+        },
+        "DCX": {
+          "valor": 45.0,
+          "unidad": "mm",
+          "cita": "Maximum cutting diameter(DCX): 45 mm"
+        },
+        "LF": {
+          "valor": 83.0,
+          "unidad": "mm",
+          "cita": "Functional length(LF): 83 mm"
+        },
+        "OAL": {
+          "valor": 107.0,
+          "unidad": "mm",
+          "cita": "Overall length(OAL): 107 mm"
+        },
+        "DCONMS": {
+          "valor": 40.0,
+          "unidad": "mm",
+          "cita": "Connection diameter(DCONMS): 40 mm"
+        },
+        "BD": {
+          "valor": 32.0,
+          "unidad": "mm",
+          "cita": "Body diameter(BD): 32 mm"
+        },
+        "LB": {
+          "valor": 44.0,
+          "unidad": "mm",
+          "cita": "Body length(LB): 44 mm"
+        },
+        "ADJLX": {
+          "valor": 5.0,
+          "unidad": "mm",
+          "cita": "Maximum adjustment limit(ADJLX): 5 mm"
+        },
+        "KAPR": {
+          "valor": 92.0,
+          "unidad": "deg",
+          "cita": "Tool cutting edge angle (KAPR): 92°"
+        },
+        "TQ": {
+          "valor": 0.8,
+          "unidad": "Nm",
+          "cita": "Torque(TQ): 0.8 Nm"
+        },
+        "CP": {
+          "valor": 70.0,
+          "unidad": "bar",
+          "cita": "Coolant pressure(CP): 70 bar"
+        },
+        "CNSC": {
+          "valor": "axial concentric and radial entry",
+          "unidad": "---",
+          "cita": "Coolant entry style(CNSC): axial concentric and radial entry"
+        },
+        "ADINTMS": {
+          "valor": "Coromant Capto (bolt and segment clamping) -size C4",
+          "unidad": "---",
+          "cita": "Connection - machine side(ADINTMS): Coromant Capto -size C4"
+        },
+        "CUTINT_MASTER": {
+          "valor": "TCMT 090204 (RE<0.4)",
+          "unidad": "---",
+          "cita": "Insert type(CUTINT_MASTER): TCMT 090204 (RE<0.4)"
+        },
+        "WT": {
+          "valor": 0.926,
+          "unidad": "kg",
+          "cita": "Weight of item(WT): 0.926 kg"
+        }
+      },
+      "plaquita_TCGX_09_02_02_AL_H10": {
+        "ruta_archivo_guardado": "data/emplazamiento/fuentes/planificacion-procesos/corte-recomendaciones/sandvik-TCGX-09-02-02-AL-H10-fabricante.html",
+        "apartado": "Product data (ISO 13399)",
+        "RE": {
+          "valor": 0.2,
+          "unidad": "mm",
+          "cita": "Corner radius(RE): 0.2 mm"
+        },
+        "IC": {
+          "valor": 5.55625,
+          "unidad": "mm",
+          "cita": "Inscribed circle diameter(IC): 5.55625 mm"
+        },
+        "S": {
+          "valor": 2.38125,
+          "unidad": "mm",
+          "cita": "Insert thickness(S): 2.38125 mm"
+        },
+        "D1": {
+          "valor": 2.5,
+          "unidad": "mm",
+          "cita": "Fixing hole diameter(D1): 2.5 mm"
+        },
+        "LE": {
+          "valor": 9.17,
+          "unidad": "mm",
+          "cita": "Cutting edge effective length(LE): 9.17 mm"
+        },
+        "AN": {
+          "valor": 7.0,
+          "unidad": "deg",
+          "cita": "Major clearance angle(AN): 7°"
+        },
+        "CBMD": {
+          "valor": "AL",
+          "unidad": "---",
+          "cita": "Chip breaker manufacturer designation: AL"
+        },
+        "GRADE": {
+          "valor": "H10",
+          "unidad": "---",
+          "cita": "Grade: H10 (uncoated HF substrate)"
+        },
+        "WT": {
+          "valor": 0.002,
+          "unidad": "kg",
+          "cita": "Weight of item(WT): 0.002 kg"
+        }
+      }
+    },
+    "conjunto_escape_c5_eh25": {
+      "adaptador_C5_391_EH_25_038": {
+        "ruta_archivo_guardado": "data/emplazamiento/fuentes/planificacion-procesos/corte-recomendaciones/sandvik-C5-391.EH-25-038-fabricante.html",
+        "apartado": "Product data (ISO 13399)",
+        "LF": {
+          "valor": 38.0,
+          "unidad": "mm",
+          "cita": "Functional length(LF): 38 mm"
+        },
+        "OAL": {
+          "valor": 68.0,
+          "unidad": "mm",
+          "cita": "Overall length(OAL): 68 mm"
+        },
+        "DCONMS": {
+          "valor": 50.0,
+          "unidad": "mm",
+          "cita": "Connection diameter machine side(DCONMS): 50 mm (Capto C5)"
+        },
+        "DCONWS": {
+          "valor": 24.1,
+          "unidad": "mm",
+          "cita": "Connection diameter workpiece side(DCONWS): 24.1 mm (EH25)"
+        },
+        "DFC": {
+          "valor": 35.0,
+          "unidad": "mm",
+          "cita": "Contact diameter functional(DFC): 35 mm"
+        },
+        "BD_1": {
+          "valor": 24.1,
+          "unidad": "mm",
+          "cita": "Body diameter 1(BD_1): 24.1 mm"
+        },
+        "BD_2": {
+          "valor": 24.1,
+          "unidad": "mm",
+          "cita": "Body diameter 2(BD_2): 24.1 mm"
+        },
+        "BD_3": {
+          "valor": 50.0,
+          "unidad": "mm",
+          "cita": "Body diameter 3(BD_3): 50 mm"
+        },
+        "LB_1": {
+          "valor": 25.0,
+          "unidad": "mm",
+          "cita": "Body length 1(LB_1): 25 mm"
+        },
+        "LB_2": {
+          "valor": 30.0,
+          "unidad": "mm",
+          "cita": "Body length 2(LB_2): 30 mm"
+        },
+        "LB_3": {
+          "valor": 38.0,
+          "unidad": "mm",
+          "cita": "Body length 3(LB_3): 38 mm"
+        },
+        "BHTA_1": {
+          "valor": 0.0,
+          "unidad": "deg",
+          "cita": "Body half taper angle 1(BHTA_1): 0 deg"
+        },
+        "BHTA_2": {
+          "valor": 45.0,
+          "unidad": "deg",
+          "cita": "Body half taper angle 2(BHTA_2): 45 deg"
+        },
+        "BHTA_3": {
+          "valor": 0.0,
+          "unidad": "deg",
+          "cita": "Body half taper angle 3(BHTA_3): 0 deg"
+        },
+        "TQ": {
+          "valor": 65.0,
+          "unidad": "Nm",
+          "cita": "Torque(TQ): 65 Nm"
+        },
+        "CP": {
+          "valor": 150.0,
+          "unidad": "bar",
+          "cita": "Coolant pressure(CP): 150 bar"
+        },
+        "CNSC": {
+          "valor": "axial concentric and radial entry",
+          "unidad": "---",
+          "cita": "Coolant entry style(CNSC): 3"
+        },
+        "CXSC": {
+          "valor": "axial concentric exit",
+          "unidad": "---",
+          "cita": "Coolant exit style(CXSC): 1"
+        },
+        "ADINTMS": {
+          "valor": "Coromant Capto (segment clamping only) -size C5",
+          "unidad": "---",
+          "cita": "ADINTMS: Coromant Capto -size C5"
+        },
+        "ADINTWS": {
+          "valor": "Coromant EH -metric - E25",
+          "unidad": "---",
+          "cita": "ADINTWS: Coromant EH -metric - E25"
+        },
+        "WT": {
+          "valor": 0.346,
+          "unidad": "kg",
+          "cita": "Weight of item(WT): 0.346 kg"
+        }
+      },
+      "cuerpo_825_36TC06_EH25": {
+        "ruta_archivo_guardado": "data/emplazamiento/fuentes/planificacion-procesos/corte-recomendaciones/sandvik-825-36TC06-EH25-fabricante.html",
+        "apartado": "Product data (ISO 13399)",
+        "DCN": {
+          "valor": 28.0,
+          "unidad": "mm",
+          "cita": "Minimum cutting diameter(DCN): 28 mm"
+        },
+        "DCX": {
+          "valor": 36.0,
+          "unidad": "mm",
+          "cita": "Maximum cutting diameter(DCX): 36 mm"
+        },
+        "LF": {
+          "valor": 25.0,
+          "unidad": "mm",
+          "cita": "Functional length(LF): 25 mm"
+        },
+        "OAL": {
+          "valor": 49.0,
+          "unidad": "mm",
+          "cita": "Overall length(OAL): 49 mm"
+        },
+        "DCONMS": {
+          "valor": 24.2,
+          "unidad": "mm",
+          "cita": "Connection diameter(DCONMS): 24.2 mm"
+        },
+        "BD": {
+          "valor": 25.0,
+          "unidad": "mm",
+          "cita": "Body diameter(BD): 25 mm"
+        },
+        "LB": {
+          "valor": 25.0,
+          "unidad": "mm",
+          "cita": "Body length(LB): 25 mm"
+        },
+        "ADJLX": {
+          "valor": 4.0,
+          "unidad": "mm",
+          "cita": "Maximum adjustment limit(ADJLX): 4 mm"
+        },
+        "KAPR": {
+          "valor": 92.0,
+          "unidad": "deg",
+          "cita": "Tool cutting edge angle (KAPR): 92°"
+        },
+        "TQ": {
+          "valor": 0.6,
+          "unidad": "Nm",
+          "cita": "Torque(TQ): 0.6 Nm"
+        },
+        "CP": {
+          "valor": 70.0,
+          "unidad": "bar",
+          "cita": "Coolant pressure(CP): 70 bar"
+        },
+        "CNSC": {
+          "valor": "axial concentric entry",
+          "unidad": "---",
+          "cita": "Coolant entry style(CNSC): axial concentric entry"
+        },
+        "ADINTMS": {
+          "valor": "Coromant EH -metric - E25",
+          "unidad": "---",
+          "cita": "ADINTMS: Coromant EH -metric - E25"
+        },
+        "CUTINT_MASTER": {
+          "valor": "TCMT 06T102 (RE<0.4)",
+          "unidad": "---",
+          "cita": "Insert type(CUTINT_MASTER): TCMT 06T102 (RE<0.4)"
+        },
+        "WT": {
+          "valor": 0.429,
+          "unidad": "kg",
+          "cita": "Weight of item(WT): 0.429 kg"
+        }
+      },
+      "plaquita_TCEX_06_T1_02L_F_1125": {
+        "ruta_archivo_guardado": "data/emplazamiento/fuentes/planificacion-procesos/corte-recomendaciones/sandvik-TCEX-06-T1-02L-F-1125-fabricante.html",
+        "apartado": "Product data (ISO 13399)",
+        "RE": {
+          "valor": 0.2,
+          "unidad": "mm",
+          "cita": "Corner radius(RE): 0.2 mm"
+        },
+        "IC": {
+          "valor": 3.96875,
+          "unidad": "mm",
+          "cita": "Inscribed circle diameter(IC): 3.96875 mm"
+        },
+        "S": {
+          "valor": 1.98,
+          "unidad": "mm",
+          "cita": "Insert thickness(S): 1.98 mm"
+        },
+        "D1": {
+          "valor": 2.2,
+          "unidad": "mm",
+          "cita": "Fixing hole diameter(D1): 2.2 mm"
+        },
+        "LE": {
+          "valor": 6.42,
+          "unidad": "mm",
+          "cita": "Cutting edge effective length(LE): 6.42 mm"
+        },
+        "AN": {
+          "valor": 7.0,
+          "unidad": "deg",
+          "cita": "Major clearance angle(AN): 7°"
+        },
+        "KRINS": {
+          "valor": 92.0,
+          "unidad": "deg",
+          "cita": "Major cutting edge angle(KRINS): 92°"
+        },
+        "CBMD": {
+          "valor": "F",
+          "unidad": "---",
+          "cita": "Chip breaker manufacturer designation: -F"
+        },
+        "GRADE": {
+          "valor": "1125",
+          "unidad": "---",
+          "cita": "Grade: 1125 (HC substrate, PVD TiAlN+TiAlN coating)"
+        },
+        "WEP": {
+          "valor": true,
+          "unidad": "---",
+          "cita": "Wiper edge property(WEP): True"
+        },
+        "WT": {
+          "valor": 0.0008,
+          "unidad": "kg",
+          "cita": "Weight of item(WT): 0.0008 kg"
+        }
+      }
+    },
+    "cotas_del_conjunto_montado_sin_publicar": {
+      "conjunto_admision": {
+        "cota_sin_publicar": "Longitud funcional exacta con la plaquita real montada (LF real con RE 0,2 mm frente a plaquita master TCMT 090204 RE 0,4 mm) y longitud total montada en husillo (dependiente del cono Capto receptor).",
+        "estado": "ausente"
+      },
+      "conjunto_escape": {
+        "cota_sin_publicar": "Longitud total montada de conjunto (OAL_assy desde el plano de referencia Capto C5 hasta el filo montado) y longitud funcional ensamblada (LF_assy de conjunto unificado). Sandvik solo publica las cotas individuales por componente (LF=38 mm del adaptador y LF=25 mm del cabezal respecto a master insert); la cota de conjunto acoplado en rosca EH25 con plaquita real RE 0,2 mm no se publica en ninguna ficha como conjunto montado.",
+        "estado": "ausente"
+      }
+    }
+  },
+  "2_herramienta_estandar_hombro_RE_menor_igual_0_08": {
+    "criterio": "Producto estandar con codigo, RE <= 0.08 mm, para mecanizar hombro o fondo anular en D=31 mm y D=35 mm en aluminio.",
+    "catalogo_consultado": "Sandvik Coromant official catalog, CoroBore 825, CoroTurn 107 y CoroPlus ToolGuide",
+    "ruta_archivo_guardado": "data/emplazamiento/fuentes/planificacion-procesos/corte-recomendaciones/sandvik-corobore-manual.pdf",
+    "resultado": "ausente",
+    "cita": "No aparecio. Las plaquitas estandar de mandrinado fino para estas familias tienen RE 0.2 mm o superior; ToolGuide no recomienda producto estandar para widening of hole with demand on shoulder a RE 0.08.",
+    "secuencia_propuesta": "ausente (no se propone secuencia de fabricacion para la culata conforme a instrucciones)"
+  },
+  "3_sonda_viewtech_vj3_2_2mm": {
+    "archivos_guardados": {
+      "html": "data/emplazamiento/fuentes/planificacion-procesos/desbarbado-conductos/viewtech-vj3-2-2mm.html",
+      "folleto_pdf": "data/emplazamiento/fuentes/planificacion-procesos/desbarbado-conductos/VJ3-ViewTech_Borescopes_2.2mm_Brochure_0324.pdf",
+      "manual_pdf": "data/emplazamiento/fuentes/planificacion-procesos/desbarbado-conductos/ViewTech-BorescopeManual_VJ3A_2.2mm_0921.pdf"
+    },
+    "datos_buscados": {
+      "angulo_articulacion": {
+        "valor": "180±10° backward",
+        "unidad": "deg",
+        "ruta": "data/emplazamiento/fuentes/planificacion-procesos/desbarbado-conductos/ViewTech-BorescopeManual_VJ3A_2.2mm_0921.pdf",
+        "apartado": "Product Specifications (p. 7) y VJ3 Brochure (p. 2)",
+        "cita": "Articulation Range 180±10° backward"
+      },
+      "longitud_rigida_extremo": {
+        "valor": "ausente",
+        "unidad": "---",
+        "ruta": "data/emplazamiento/fuentes/planificacion-procesos/desbarbado-conductos/ViewTech-BorescopeManual_VJ3A_2.2mm_0921.pdf",
+        "apartado": "Product Specifications (p. 6-7)",
+        "cita": "ausente (no publicada en la ficha de especificaciones ni en el manual de usuario del fabricante)"
+      },
+      "radio_curvatura": {
+        "valor": "ausente",
+        "unidad": "---",
+        "ruta": "data/emplazamiento/fuentes/planificacion-procesos/desbarbado-conductos/ViewTech-BorescopeManual_VJ3A_2.2mm_0921.pdf",
+        "apartado": "Product Specifications (p. 6-7)",
+        "cita": "ausente (no publicado en la ficha ni en el manual del fabricante)"
+      },
+      "posicion_campo_optico": {
+        "valor": "Camara y LED montados en el extremo distal (distally mounted camera/LEDs), vision frontal directa; sin especificacion de angulo de direccion de vision (DOV) ni accesorio de vision lateral",
+        "unidad": "---",
+        "ruta": "data/emplazamiento/fuentes/planificacion-procesos/desbarbado-conductos/ViewTech-BorescopeManual_VJ3A_2.2mm_0921.pdf",
+        "apartado": "IV Product Overview (p. 9) y Optics (p. 7)",
+        "cita": "the insertion tube with distally mounted camera/LEDs ... Field of View 120±10°"
+      }
+    },
+    "advertencia_fabricacion": "Estos datos no demuestran deteccion de rebabas ni liberacion de inspeccion de conductos."
+  }
+}
