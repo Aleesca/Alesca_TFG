@@ -1,0 +1,19 @@
+{
+  "fecha": "2026-10-29",
+  "archivo": "data/cad/estudio/preforma-culata-estudio.f3d",
+  "cuerpo": "Estudio PF-CUL-02",
+  "eje": {
+    "familia": "escape",
+    "numero": 1,
+    "punto_referencia_mm": [-376.918878305483, 25.8586176346989, 10.654624697369723],
+    "direccion": [2.5564839557529006e-17, 0.13917310096006602, 0.9902680687415703],
+    "referencia": "results/definicion-piezas/longitudes-cule02.json"
+  },
+  "diametro_medido_mm": 30.0,
+  "extension_axial_mm": 7.828502468703258,
+  "metodo": "Fusion MCP, script de lectura: identificación de cara cilíndrica Ø30 coaxial con el eje de escape 1 y medida de su extensión sobre el eje mediante MeasureManager.getOrientedBoundingBox. Desviación entre ejes: 6,84e-16 mm; tolerancia de coaxialidad: 0,001 mm. Importación cerrada sin guardar.",
+  "cara": {
+    "indice_base_cero": 593,
+    "validez": "Índice válido solo para esta importación."
+  }
+}
