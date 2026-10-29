@@ -47,6 +47,11 @@ utilizan y resolver esas dependencias sin reescribir las trazas de cálculo.
 
 ## Corrección y herramientas de estudio
 
+[ciguenal-equilibrado-propuesta.step](estudio/ciguenal-equilibrado-propuesta.step)
+es una alternativa superada de Ø8 × 4 mm. Se conserva como entrada de
+[ligamentos-equilibrado.json](../fabricacion/ligamentos-equilibrado.json),
+no como geometría adoptada.
+
 Los dos STEP de [herramientas/](herramientas/) contienen los perfiladores
 propios de las cajas. Su definición y comprobaciones están en
 [perfilador-cajas.json](../fabricacion/perfilador-cajas.json).
