@@ -1,0 +1,46 @@
+{
+  "fecha": "2026-10-29",
+  "estado": "Operación no liberada; comprobación parcial de envolventes nominales y fondo",
+  "cad": {
+    "archivo": "data/cad/estudio/culata-radios-estudio.f3d",
+    "contraste": "data/fabricacion/acceso-cajas-asiento-2026-10-29.json",
+    "cuerpo": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+    "caras": 817,
+    "volumen_cm3": 5335.771687254946,
+    "resultado_contraste": "Coinciden nombre, caras y volumen con la referencia.",
+    "metodo": "Fusion MCP: importación local, caras planas normales a los ejes y aristas circulares concéntricas; un cilindro BRep temporal de BD por familia y un círculo de croquis de DCN por familia. Los círculos son esquemas de diámetro en XY, no filos posicionados sobre la pieza. Longitud del cilindro 10 mm arbitraria para visualizar la sección, no longitud de catálogo ni alcance. Documento cerrado sin guardar.",
+    "indices": "Los índices de caras son de esta importación y no son persistentes."
+  },
+  "fuentes_catalogo": {
+    "directorio": "data/emplazamiento/fuentes/planificacion-procesos/corte-recomendaciones/",
+    "admision": {"archivo": "sandvik-825-45TC09-C4-fabricante.html", "celdas": {"DCN_mm": 35.0, "DCX_mm": 45.0, "BD_mm": 32.0, "LF_mm": 83.0, "OAL_mm": 107.0, "KAPR_grados": 92.0, "CUTINT_MASTER": "TCMT 090204 (RE<0.4)"}, "plaquita": {"archivo": "sandvik-TCGX-09-02-02-AL-H10-fabricante.html", "RE_mm": 0.2}},
+    "escape": {"archivo": "sandvik-825-36TC06-EH25-fabricante.html", "celdas": {"DCN_mm": 28.0, "DCX_mm": 36.0, "BD_mm": 25.0, "LF_mm": 25.0, "OAL_mm": 49.0, "KAPR_grados": 92.0, "CUTINT_MASTER": "TCMT 06T102 (RE<0.4)"}, "plaquita": {"archivo": "sandvik-TCEX-06-T1-02L-F-1125-fabricante.html", "RE_mm": 0.2}, "adaptador": {"archivo": "sandvik-C5-391.EH-25-038-fabricante.html", "LF_mm": 38.0, "OAL_mm": 68.0, "DCONWS_mm": 24.1}},
+    "limite": "LF y OAL son referencias de cada pieza respecto de su plaquita maestra. No se conoce ni se infiere longitud del conjunto montado; no se suman las LF como longitud certificada."
+  },
+  "familias": {
+    "admision": {
+      "eje": {"numero": 5, "punto_mm": [-376.918878305483, -23.70099613728779, 6.0802948238176775], "direccion": [0, -0.13917310096006505, 0.9902680687415704]},
+      "pared_caja_mm": 1.048, "prenucleo_diametro_mm": 34.0, "caja_nominal_diametro_mm": 35.0, "BD_mm": 32.0, "DCN_mm": 35.0,
+      "holgura_radial_prenucleo_mm": 1.0, "holgura_radial_caja_nominal_mm": 1.5,
+      "conclusion": "El cilindro BD cabe radialmente en ambos diámetros coaxiales nominales. El diámetro acabado nominal coincide con DCN: está en el límite inferior publicado, sin margen de diámetro hacia abajo.",
+      "fondo": {"cara": 10, "radio_interior_plano_mm": 17.02, "radio_exterior_plano_mm": 17.42, "anchura_radial_plana_mm": 0.4, "area_mm2": 43.27858039585273, "desnivel_axial_ideal_mm": 0.0139683}
+    },
+    "escape": {
+      "eje": {"numero": 1, "punto_mm": [-376.918878305483, 25.8586176346989, 10.654624697369723], "direccion": [0, 0.13917310096006602, 0.9902680687415703]},
+      "pared_caja_mm": 5.641, "prenucleo_diametro_mm": 30.0, "caja_nominal_diametro_mm": 31.0, "BD_mm": 25.0, "DCN_mm": 28.0,
+      "holgura_radial_prenucleo_mm": 2.5, "holgura_radial_caja_nominal_mm": 3.0,
+      "conclusion": "El cilindro BD cabe radialmente en ambos diámetros coaxiales nominales; Ø31 está dentro del intervalo DCN–DCX publicado.",
+      "fondo": {"cara": 22, "radio_interior_plano_mm": 15.02, "radio_exterior_plano_mm": 15.42, "anchura_radial_plana_mm": 0.4, "area_mm2": 38.25203215010946, "desnivel_axial_ideal_mm": 0.0139683}
+    }
+  },
+  "interpretacion_fondo": {
+    "formula": "0,400 mm × tan(|92° − 90°|) = 0,0139683 mm, para el filo recto ideal actuando sobre toda la anchura plana radial, sin modelar geometría real de la plaquita ni movimiento adicional.",
+    "conclusion": "El filo ideal a 92° deja una pendiente en vez de un fondo perpendicular si se usa así en una sola pasada. El desnivel de 0,014 mm es una distancia axial; R0,08 es un radio y no una tolerancia de desnivel: su comparación numérica no demuestra la transición. El RE 0,2 mm de las plaquitas no genera el R0,08 exterior requerido. La pendiente calculada por sí sola tampoco certifica ni descarta una secuencia distinta.",
+    "consulta_hombro_archivada": "data/emplazamiento/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-2026-10-28.json"
+  },
+  "pendientes": [
+    "Geometría real del conjunto montado, longitud y salida, adaptador, plaquita, husillo, recorrido y alcance.",
+    "El útil de amarre no está modelado en este archivo; colisión con el útil: dato ausente, no simulada.",
+    "Acceso y colisiones reales con pieza y amarre, estrategia para pared, fondo y R0,08 y cualificación en pieza; cabida radial de BD no acredita el barrido ni libera la operación."
+  ]
+}

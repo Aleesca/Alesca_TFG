@@ -1,0 +1,27 @@
+{
+  "fecha": "2026-10-29",
+  "estado": "incompleto: acceso y secuencia sin acreditar",
+  "cad": {
+    "preforma": {"archivo": "data/cad/estudio/preforma-culata-estudio.f3d", "documento": "Untitled, importación local", "cuerpo": "Estudio PF-CUL-02", "caras": 791, "volumen_cm3": 5882.12918477822},
+    "entrega": {"archivo": "data/cad/estudio/culata-radios-estudio.f3d", "documento": "Untitled, importación local", "cuerpo": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal", "caras": 817, "volumen_cm3": 5335.771687254946},
+    "cierre": "Ambas importaciones cerradas sin guardar. No se comprobó un conjunto comercial en Fusion."
+  },
+  "amarre": "Apoyo en cierres superiores, localización lateral y longitudinal, acceso desde abajo; no sujetar por la pared del alojamiento. Falta geometría completa de útil y herramienta para una comprobación de colisiones.",
+  "secuencia_candidata": "Apertura y preparación de reserva por definir; acabado de pared y fondo anular respecto al eje de guía; generación del R0,08 exterior y control final. Guías y asientos se montan fuera de planta. Ninguna herramienta o sobremetal está adoptado.",
+  "candidatos_previos": {
+    "fuente": "data/emplazamiento/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-2026-10-28.json, acabado_pared_asientos_2026_10_29",
+    "admision": "825-45TC09-C4 y TCGX 09 02 02-AL H10",
+    "escape": "825-36TC06-EH25 y TCEX 06 T1 02L-F 1125, adaptador C5-391.EH-25 038",
+    "limite": "Recomendaciones previas para pared sin exigencia de hombro; las plaquitas tienen RE 0,2 mm según las fuentes archivadas, frente al R0,08 exterior. No demuestran fondo ni radio. El R0,02 interior es otra transición."
+  },
+  "evidencia_acceso": "No verificado: faltan geometría y dimensiones completas del conjunto montado, longitudes de salida, envolventes de adaptadores y husillo y geometría del útil real. No se infiere paso, recorrido, ausencia de colisión ni alcance por el diámetro de corte.",
+  "cobertura": {"pared": "Candidatos de catálogo previos, no acreditados en pieza.", "fondo_anular": "No demostrado.", "radio_exterior": "No demostrado con las plaquitas R0,2; buscar herramienta o secuencia compatible con R0,08 sin modificar pieza.", "radio_interior": "R0,02 es una transición distinta y no acota R0,08."},
+  "requisitos": {"diametros_mm": ["31,000–31,020", "35,000–35,020"], "coaxialidad_diametral_mm": 0.03, "fondo_mm": "±0,03", "ra_um": "≤0,8", "fuente": "docs/diseno-fabricacion-estudio.md, tabla de requisitos de guías y cajas"},
+  "sesion": "ToolGuide redirigió a Sign in con token no válido y silent_refresh_error; Tool Library respondió GET /bff/user 401 y redirigió a Sign in. No se formularon consultas de herramienta ni se obtuvieron geometrías nuevas. Capturas y bloqueo en corte-recomendaciones/toolguide-2026-10-28.json.",
+  "alternativa": "Retener selección; obtener geometría comercial verificable y buscar una secuencia que cubra pared, fondo y R0,08. Comprobar barrido de conjunto y amarre en Fusion y después cualificar en pieza.",
+  "preguntas_para_gemini": [
+    {"hecho": "Geometría montada y dimensiones de 825-45TC09-C4 y 825-36TC06-EH25 con sus plaquitas y adaptadores, incluidas longitudes, diámetros, envolvente y límites de ajuste.", "falta": "Las consultas archivadas identifican candidatos pero no contienen el conjunto completo; Tool Library exige iniciar sesión.", "decision": "Permitiría modelar el conjunto y evaluar entrada, alcance y colisiones con pieza y amarre."},
+    {"hecho": "Herramienta o secuencia documentada capaz de producir pared, fondo anular y R0,08 exterior para estas cajas sin alterar la pieza.", "falta": "Las consultas archivadas de hombro no dieron producto y las plaquitas candidatas de acabado tienen RE 0,2 mm.", "decision": "Determinaría si existe una secuencia de catálogo que merezca comprobación geométrica y ensayo."},
+    {"hecho": "Geometría y límites reales de articulación del extremo VJ-3: longitud rígida, radio de curvatura, direcciones, ángulos y posición del campo óptico.", "falta": "Los datos disponibles de diámetro y campo no definen la maniobra del cabezal.", "decision": "Permitiría evaluar qué zona de las intersecciones podría entrar en campo desde ambas bocas; la detección seguiría precisando ensayo."}
+  ]
+}
