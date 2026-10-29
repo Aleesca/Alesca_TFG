@@ -1,8 +1,9 @@
 # Rutas preliminares de culata y cigüeñal
 
 Estas rutas desarrollan los bloques de la [organización espacial](distribucion-planta.md).
-Son recorridos funcionales candidatos, sin tiempos, dotación de equipos,
-capacidades de espera ni dimensiones de puestos. Cada bloque puede contener
+Son recorridos funcionales candidatos, con estimaciones parciales de tiempos.
+La dotación de equipos, las capacidades de espera y las dimensiones de
+puestos no están definidas. Cada bloque puede contener
 varias operaciones y amarres; una flecha no representa un transportador elegido.
 
 Su desarrollo en fichas y la comprobación de los amarres siguen el
@@ -396,20 +397,23 @@ para definirlos.
 
 ### Desarrollo preliminar de desbarbado y CIG-03 a CIG-06
 
-| Operación | Método candidato y control | Cierre pendiente |
-| --- | --- | --- |
-| CIG-02 · desbarbado | Después del segundo taladro de cada red, retirar las rebabas de ambas bocas y de la intersección desde los accesos funcionales; retirar y comprobar residuos. HEULE describe CBD como desarrollo a medida para conductos de aceite y cruces complejos; COFA-X es otro candidato para cruces 1:1. Para inspección se propone ensayar una sonda articulada VJ-3 de Ø2,2 mm desde ambas bocas. [Fuentes y límites](../data/emplazamiento/fuentes/planificacion-procesos/desbarbado-conductos/cita-permitida-2026-10-28.json). | No hay herramienta ni método de inspección adoptados para Ø4,95–5,05 mm y la intersección oblicua. La ficha COFA-X archivada empieza en Ø5,0 mm. Confirmar recorrido y eliminación, incluida la condición inferior del intervalo; ensayar si la sonda enfoca y distingue rebabas en toda la intersección, y verificar residuos. Mantener la retención antes de inducción. |
-| CIG-03 · inducción | Tratar localmente apoyos y muñequillas tras liberar CIG-02, con control de calentamiento y temple, y controlar dureza, capa e integridad conforme al diseño. La FLEX 1.5 es una referencia de equipo para el estudio de planta. | Definir inductores, apoyo, secuencia, refrigeración y eventual revenido mediante desarrollo y ensayo. El mínimo de ciclo publicado de la referencia no es un ciclo validado de esta pieza. |
-| CIG-04 · rectificado | Tras autorizar CIG-03, rectificar apoyos y muñequillas y comprobar diámetro, forma, fase, excentricidad, textura y capa final. La serie JUCRANK publica ambas familias en un amarre; la 6S es referencia de planta. | Comprobar configuración y amarre de esta pieza, muela, perfil de radios, refrigeración y control de daño térmico. No se deducen condiciones de rectificado ni tiempo de la dureza previa al temple. |
-| CIG-05 · equilibrado | Con el rotor de entrega y las referencias del estudio, medir desequilibrio en dos planos; si hace falta corregir, hacerlo solo en las zonas cribadas una vez autorizadas y medir de nuevo. El diseño fija el límite de retirada y la regla de retención. La CEMB ZBK200/TA es referencia de medida y corrección. | Verificar longitud y sujeción en equipo, incertidumbre de medida y compatibilidad de los planos y zonas de corrección. La máquina y el equilibrado del motor montado no quedan adoptados. |
-| CIG-06 · lavado | Tras equilibrado y cualquier retirada de material, formar lote; lavar superficies y conductos, aclarar, drenar y secar; comprobar limpieza por extracción y partículas con el método validado del estudio. | La línea por lotes es hipótesis de planta; la LPW PowerJet 960 T3 Triple es un caso de referencia de otra pieza. Faltan útil, acceso y flujo por cada red, carga, receta, extracción y secado demostrados. Su ciclo de referencia no demuestra el ciclo de este cigüeñal. |
+Las propuestas, sus hipótesis, los recursos funcionales y los cálculos están
+registrados en [soluciones de procesos posteriores](../data/fabricacion/soluciones-procesos-posteriores.json).
+Son condiciones iniciales de ingeniería para el estudio; los resultados
+físicos, la capacidad de proceso y los tiempos de producción no son medidas.
 
-Las referencias de equipo, sus fuentes y sus límites están en
+| Operación | Solución de estudio y control |
+| --- | --- |
+| CIG-02 · desbarbado | Cuchilla radial especial UT-CIG-DEB-01, desde ambas bocas, seguida de lavado y filtración. Se contemplan probetas de las intersecciones de 75,3° y 87,4° y una óptica axial con especificación funcional; el cálculo de píxeles es muestreo geométrico, no prueba de detección. El ciclo calculado no acredita ejecución ni detección real. |
+| CIG-03 · inducción | Inductores por familia de muñón, rotación y temple posterior. El cálculo térmico unidimensional usa 10 kHz, propiedades elegidas y un calentamiento inicial de 13,1 s por muñón. No predice HRC ni d450; la capa e integridad requieren control de probeta y el ciclo incluye hipótesis de indexado. |
+| CIG-04 · rectificado | Muela CBN vitrificada Ø650 mm, 45 m/s y avance inicial 0,004 mm/rev, sin invadir el acuerdo. El cálculo térmico es preliminar; añadir control metalográfico en probeta para el daño térmico y medir la capa final. |
+| CIG-05 · equilibrado | Medir dos planos y corregir dentro de las zonas cribadas. La geometría de los bolsillos del CAD nominal se comprueba aparte. El residual calculado no sustituye la medición física. |
+| CIG-06 · lavado | Lote de seis cigüeñales con distribución y drenaje definidos por el estudio; el cálculo inicial de 202 s incluye carga y secado. La cesta PowerJet 960 publica cabida dimensional, pero no la carga ni ese ciclo para esta pieza. El caudal efectivo por cada red y la limpieza son requisitos del sistema, no resultados ensayados. |
+
+Las referencias de equipo y sus límites están en
 [producción preliminar](../data/emplazamiento/produccion-preliminar.json).
-Los criterios de dureza, capa, limpieza y desequilibrio y las zonas cribadas
-permanecen en el [diseño de estudio](diseno-fabricacion-estudio.md).
-Estas secuencias permiten continuar la planificación; ninguna demuestra una
-pieza conforme, habilita el paso de la retención ni fija tiempos de proceso.
+Estas estimaciones no habilitan por sí solas la producción ni garantizan una
+pieza conforme.
 
 ## Esperas, calidad y retornos comunes
 
@@ -484,4 +488,4 @@ comparación I/U siguen siendo razonamientos del diseño; las fuentes no
 demuestran su optimalidad. El orden de estudio y las transferencias de
 amarre de este documento son propuestas propias apoyadas en las superficies
 de entrega, no prescripciones de esas fuentes. La recuperación de
-calidad no está adoptada. El objetivo de inducción del estudio no incluye la receta.
+calidad no está adoptada. La receta inicial de inducción es una propuesta de estudio; no está cualificada.

@@ -1,0 +1,857 @@
+{
+  "fecha": "2026-10-29",
+  "papel": "Diseño preliminar de estudio para desbarbado, inspección y evacuación de las cuatro redes, e inducción, rectificado, equilibrado y lavado. No es liberación de producción.",
+  "estado": "estudio_preliminar_con_comprobaciones_por_resolver",
+  "liberacion_produccion": false,
+  "como_recalcular": "scripts/uv.ps1 run --locked python scripts/calcular_soluciones_procesos_posteriores.py",
+  "no_adoptado": [
+    "HEULE COFA-X: el archivo empieza en Ø5,0 mm y no publica el ángulo de estas bocas.",
+    "HEULE CBD: desarrollo a medida sin diámetro, ángulo ni recorrido.",
+    "VJ-3 de Ø2,2 mm: cabe, y el hueco radial centrado es menor que el enfoque publicado de 3 mm. No es el instrumento de aceptación.",
+    "Flujo abrasivo y desbarbado térmico: los pasajes no cubren estas bocas y el medio o la seguridad quedan fuera de la parada.",
+    "EcoCvelox: la envolvente publicada de 200 mm no contiene el cigüeñal.",
+    "El mínimo de 60 s de la FLEX 1.5, el amarre publicado de la JUCRANK y el ciclo LPW no son recetas de estas piezas.",
+    "La comunicación abierta no equivale a arista vista ni a residuo ausente."
+  ],
+  "restricciones_duras": {
+    "dureza_HRC": [
+      54,
+      58
+    ],
+    "d450_final_mm": 2.0,
+    "reserva_radial_mm": [
+      0.25,
+      0.35
+    ],
+    "retiro_local_mm": [
+      0.15,
+      0.44999999999999996
+    ],
+    "diametros_finales_mm": {
+      "apoyos": [
+        63.99,
+        64.0
+      ],
+      "munequillas": [
+        59.99,
+        60.0
+      ]
+    },
+    "forma": {
+      "redondez_mm": 0.003,
+      "cilindricidad_mm": 0.005,
+      "excentricidad_mm": [
+        43.98,
+        44.02
+      ],
+      "fase_grados": 0.05,
+      "Ra_um": 0.2
+    },
+    "conductos_mm": [
+      4.95,
+      5.05
+    ],
+    "limpieza_mg": {
+      "culata": 5,
+      "ciguenal": 1
+    },
+    "radios": "El rectificado en plongée termina en el llano cilíndrico medido y no entra en el acuerdo. El radio de acuerdo no está en el filtro de cilindros y no se inventa.",
+    "capa_frente_a_retiro": [
+      {
+        "retraso_de_la_dureza_respecto_de_lo_austenizado_mm": 0.2,
+        "d450_tras_retiro_max_mm": 2.15,
+        "cumple_2mm": true
+      },
+      {
+        "retraso_de_la_dureza_respecto_de_lo_austenizado_mm": 0.3,
+        "d450_tras_retiro_max_mm": 2.05,
+        "cumple_2mm": true
+      },
+      {
+        "retraso_de_la_dureza_respecto_de_lo_austenizado_mm": 0.5,
+        "d450_tras_retiro_max_mm": 1.85,
+        "cumple_2mm": false
+      }
+    ]
+  },
+  "desbarbado_inspeccion_evacuacion": {
+    "estado": "receta_inicial_de_estudio",
+    "liberado": false,
+    "geometria_usada": "Ejes nominales de P-CIG-5-C en estudio-fabricacion-fusion.json. No cierra la prueba de lazo finito que Terra tiene aparte.",
+    "redes": [
+      {
+        "red": 1,
+        "angulo_entre_ejes_grados": 83.509,
+        "extension_max_mm": 2.829,
+        "cada_boca_cubre_la_curva_entera": true,
+        "puntos_no_cubiertos_por_ninguna_boca": 0,
+        "esfera_comun_min_archivada_mm": 2.168,
+        "bocas": [
+          {
+            "boca_mm": [
+              -112.6,
+              22.627,
+              22.627
+            ],
+            "longitud_boca_nudo_mm": 31.842,
+            "distancia_eje_nudo_mm": 0.0,
+            "extension_interseccion_mm": 2.829,
+            "recorrido_util_pasado_el_nudo_mm": 4.2,
+            "cubre_con_esta_boca": true,
+            "objeto_min_mm": 29.013,
+            "objeto_max_mm": 34.67,
+            "ventana_angular_grados": 9.948,
+            "caras": [
+              "F095"
+            ]
+          },
+          {
+            "boca_mm": [
+              -184.0,
+              21.213,
+              65.213
+            ],
+            "longitud_boca_nudo_mm": 73.294,
+            "distancia_eje_nudo_mm": 0.0,
+            "extension_interseccion_mm": 2.829,
+            "recorrido_util_pasado_el_nudo_mm": 4.2,
+            "cubre_con_esta_boca": true,
+            "objeto_min_mm": 70.465,
+            "objeto_max_mm": 76.122,
+            "ventana_angular_grados": 4.104,
+            "caras": [
+              "F103"
+            ]
+          }
+        ]
+      },
+      {
+        "red": 2,
+        "angulo_entre_ejes_grados": 75.342,
+        "extension_max_mm": 3.27,
+        "cada_boca_cubre_la_curva_entera": true,
+        "puntos_no_cubiertos_por_ninguna_boca": 0,
+        "esfera_comun_min_archivada_mm": 2.168,
+        "bocas": [
+          {
+            "boca_mm": [
+              -241.0,
+              22.627,
+              -22.627
+            ],
+            "longitud_boca_nudo_mm": 24.595,
+            "distancia_eje_nudo_mm": 0.0,
+            "extension_interseccion_mm": 3.27,
+            "recorrido_util_pasado_el_nudo_mm": 4.2,
+            "cubre_con_esta_boca": true,
+            "objeto_min_mm": 21.325,
+            "objeto_max_mm": 27.866,
+            "ventana_angular_grados": 13.506,
+            "caras": [
+              "F111"
+            ]
+          },
+          {
+            "boca_mm": [
+              -298.0,
+              21.213,
+              -65.213
+            ],
+            "longitud_boca_nudo_mm": 73.294,
+            "distancia_eje_nudo_mm": 0.0,
+            "extension_interseccion_mm": 3.27,
+            "recorrido_util_pasado_el_nudo_mm": 4.2,
+            "cubre_con_esta_boca": true,
+            "objeto_min_mm": 70.023,
+            "objeto_max_mm": 76.564,
+            "ventana_angular_grados": 4.13,
+            "caras": [
+              "F125"
+            ]
+          }
+        ]
+      },
+      {
+        "red": 3,
+        "angulo_entre_ejes_grados": 87.441,
+        "extension_max_mm": 2.64,
+        "cada_boca_cubre_la_curva_entera": true,
+        "puntos_no_cubiertos_por_ninguna_boca": 0,
+        "esfera_comun_min_archivada_mm": 2.185,
+        "bocas": [
+          {
+            "boca_mm": [
+              -355.0,
+              -22.627,
+              -22.627
+            ],
+            "longitud_boca_nudo_mm": 28.424,
+            "distancia_eje_nudo_mm": 0.0,
+            "extension_interseccion_mm": 2.64,
+            "recorrido_util_pasado_el_nudo_mm": 4.2,
+            "cubre_con_esta_boca": true,
+            "objeto_min_mm": 25.783,
+            "objeto_max_mm": 31.064,
+            "ventana_angular_grados": 11.186,
+            "caras": [
+              "F139"
+            ]
+          },
+          {
+            "boca_mm": [
+              -412.0,
+              -21.213,
+              -65.213
+            ],
+            "longitud_boca_nudo_mm": 63.986,
+            "distancia_eje_nudo_mm": 0.0,
+            "extension_interseccion_mm": 2.64,
+            "recorrido_util_pasado_el_nudo_mm": 4.2,
+            "cubre_con_esta_boca": true,
+            "objeto_min_mm": 61.346,
+            "objeto_max_mm": 66.627,
+            "ventana_angular_grados": 4.714,
+            "caras": [
+              "F147"
+            ]
+          }
+        ]
+      },
+      {
+        "red": 4,
+        "angulo_entre_ejes_grados": 75.342,
+        "extension_max_mm": 3.27,
+        "cada_boca_cubre_la_curva_entera": true,
+        "puntos_no_cubiertos_por_ninguna_boca": 0,
+        "esfera_comun_min_archivada_mm": 2.168,
+        "bocas": [
+          {
+            "boca_mm": [
+              -469.0,
+              22.627,
+              22.627
+            ],
+            "longitud_boca_nudo_mm": 24.595,
+            "distancia_eje_nudo_mm": 0.0,
+            "extension_interseccion_mm": 3.27,
+            "recorrido_util_pasado_el_nudo_mm": 4.2,
+            "cubre_con_esta_boca": true,
+            "objeto_min_mm": 21.325,
+            "objeto_max_mm": 27.866,
+            "ventana_angular_grados": 13.506,
+            "caras": [
+              "F155"
+            ]
+          },
+          {
+            "boca_mm": [
+              -526.0,
+              21.213,
+              65.213
+            ],
+            "longitud_boca_nudo_mm": 73.294,
+            "distancia_eje_nudo_mm": 0.0,
+            "extension_interseccion_mm": 3.27,
+            "recorrido_util_pasado_el_nudo_mm": 4.2,
+            "cubre_con_esta_boca": true,
+            "objeto_min_mm": 70.023,
+            "objeto_max_mm": 76.564,
+            "ventana_angular_grados": 4.13,
+            "caras": [
+              "F163"
+            ]
+          }
+        ]
+      }
+    ],
+    "herramienta_UT_CIG_DEB_01": {
+      "cuerpo_mm": 4.1,
+      "excentricidad_de_entrada_mm": 0.3,
+      "radio_filo_libre_mm": 2.7,
+      "holgura_del_filo_cuando_el_talon_apoya_mm": 0.05,
+      "rotura_radial_mm": {
+        "en_diametro_min_mm": 0.225,
+        "en_diametro_max_mm": 0.175
+      },
+      "por_que_no_marca_la_pared": "Con el talón apoyado, el filo queda 0,05 mm por dentro de la pared. Solo avanza al tope libre cuando el talón pierde la pared en la intersección. El diámetro de aceptación sigue siendo 4,95–5,05 mm.",
+      "fuerza_de_corte_N": 27.0,
+      "tension_de_flexion_MPa": 400.0,
+      "muelle_en_el_tope_libre_N": 40.0,
+      "helice_mm_por_vuelta": 0.3,
+      "rpm": 30.0,
+      "banda_axial_mm": 7.54,
+      "tiempo_de_las_ocho_bocas_s": 402.133,
+      "kc_MPa": 3000.0,
+      "kc_es_hipotesis": true
+    },
+    "bocas_exteriores": "Chaflán con piloto de Ø4,70 mm y 6 mm de entrada, menor que la boca más corta. No llega a la intersección. Rotura de boca 0,10–0,40 mm. El piloto no es un tapón.",
+    "evacuacion": {
+      "chorro": "El conducto necesita 2.309 L/min para sostener 2 m/s en Ø4,95 mm. La boquilla no obtura la boca y por eso su caudal de suministro es mayor: la fracción que entra no está medida. La otra boca queda abierta. Lo cierra la prueba de la esfera, no el caudal nominal.",
+      "cono": "Tubo rígido de Ø3.0 mm hasta el tramo cilíndrico, sin entrar en la punta de 0.919 mm. El cono mide 6.136 mm³. Tres pulsos de 2 s por boca.",
+      "holgura_del_tubo_mm": 0.49,
+      "seccion_anular_mm2": 12.176,
+      "arrastre": "Una esfera de acero de 0,5 mm tiene resistencia mayor que su peso a 2 m/s. Es el defecto de prueba, no una rebaba medida.",
+      "filtro": "Toda partícula metálica ≥ 0.1 mm en el filtro, vista a 20 aumentos fuera de la pieza, retiene la red."
+    },
+    "inspeccion": {
+      "instrumento": "Óptica rígida de visión frontal, Ø ≤ 2,0 mm, apoyada en la boca. No se articula: el conducto es recto y el objeto está decenas de milímetros por delante.",
+      "por_que_no_es_la_VJ3": "Centrada, una sonda de Ø2,2 mm deja 1.375 mm hasta la pared, por debajo del enfoque publicado de 3 mm. Ese hueco no es la distancia al objeto de esta óptica.",
+      "campo_grados": 16.882,
+      "cubre_la_ventana_mayor": true,
+      "pixeles_en_el_campo": 800,
+      "objeto_minimo_mm": 21.325,
+      "objeto_maximo_mm": 76.564,
+      "enfoque_pedido_mm": [
+        19.325,
+        78.564
+      ],
+      "tamano_de_pixel_mm": 0.0282,
+      "pixeles_en_0_15_mm": 5.319,
+      "aceptacion_optica": "Desde las dos bocas de cada red, una protrusión de 0,15 mm hacia el hueco debe ocupar al menos cuatro píxeles de la silueta. Por debajo de 0,15 mm la silueta no se da por sensible. La textura de la pared en incidencia rasante no forma parte de la aceptación.",
+      "probeta": "Al preparar cada cuchilla se seccionan probetas representativas de las redes de 75,3° y 87,4°. A 20 aumentos, la rotura queda entre 0,05 y 0,25 mm, sin grieta. La probeta no sustituye la silueta ni el filtro de esa pieza.",
+      "par_de_husillo_Nm": 0.0675,
+      "umbral_de_parada_Nm": 0.135
+    },
+    "secuencia": [
+      "Redes 1 a 4, después del segundo taladro de cada una.",
+      "Chaflán de las dos bocas con el piloto corto.",
+      "Pasada helicoidal interior desde cada boca, talón apoyado, corte al retroceder.",
+      "Chorro en los dos sentidos y pulsos del tubo en los dos conos.",
+      "Filtro, silueta desde las dos bocas y secado.",
+      "Si falla la silueta, el filtro, el calibre de boca o la probeta de preparación, la pieza no entra en inducción."
+    ],
+    "calibre_de_boca": "Después del desbarbado, Ø4,95–5,05 mm en cada boca."
+  },
+  "induccion": {
+    "estado": "receta_inicial_de_estudio",
+    "liberado": false,
+    "entrada": "Conductos comprobados y secos. 42CrMo4 forjado recibido +QT. 270–320 HBW es hipótesis previa, no dureza de lote.",
+    "zonas": [
+      {
+        "diametro_nominal_mm": 64,
+        "familia": "apoyo",
+        "x_min_mm": -636.5,
+        "x_max_mm": -567.5,
+        "ancho_mm": 69.0,
+        "origen_mm": [
+          -110,
+          0,
+          0
+        ],
+        "area_mm2": 13873.27315825254,
+        "indice_cero": 174,
+        "deficit_area_mm2": -0.0,
+        "diametro_pre_rectificado_mm": 64.6,
+        "avance_desbaste_mm_rev": 0.004,
+        "alza_calculada_K": 76.871,
+        "tiempo_rectificado_s": 69.872,
+        "potencia_termica_induccion_kW": 50.233,
+        "tiempo_calor_s": 13.102
+      },
+      {
+        "diametro_nominal_mm": 60,
+        "familia": "munequilla",
+        "x_min_mm": -545,
+        "x_max_mm": -507,
+        "ancho_mm": 38,
+        "origen_mm": [
+          -183,
+          0,
+          44
+        ],
+        "area_mm2": 7133.580978134162,
+        "indice_cero": 163,
+        "deficit_area_mm2": 29.25,
+        "diametro_pre_rectificado_mm": 60.6,
+        "avance_desbaste_mm_rev": 0.004,
+        "alza_calculada_K": 78.0,
+        "tiempo_rectificado_s": 65.545,
+        "potencia_termica_induccion_kW": 25.952,
+        "tiempo_calor_s": 13.102
+      },
+      {
+        "diametro_nominal_mm": 64,
+        "familia": "apoyo",
+        "x_min_mm": -484.5,
+        "x_max_mm": -453.5,
+        "ancho_mm": 31.0,
+        "origen_mm": [
+          -110,
+          0,
+          0
+        ],
+        "area_mm2": 6209.431119492585,
+        "indice_cero": 155,
+        "deficit_area_mm2": 23.489,
+        "diametro_pre_rectificado_mm": 64.6,
+        "avance_desbaste_mm_rev": 0.004,
+        "alza_calculada_K": 76.871,
+        "tiempo_rectificado_s": 69.872,
+        "potencia_termica_induccion_kW": 22.569,
+        "tiempo_calor_s": 13.102
+      },
+      {
+        "diametro_nominal_mm": 60,
+        "familia": "munequilla",
+        "x_min_mm": -431,
+        "x_max_mm": -393.00000000000006,
+        "ancho_mm": 37.99999999999994,
+        "origen_mm": [
+          -298,
+          0,
+          -44
+        ],
+        "area_mm2": 7135.715498461733,
+        "indice_cero": 147,
+        "deficit_area_mm2": 27.116,
+        "diametro_pre_rectificado_mm": 60.6,
+        "avance_desbaste_mm_rev": 0.004,
+        "alza_calculada_K": 78.0,
+        "tiempo_rectificado_s": 65.545,
+        "potencia_termica_induccion_kW": 25.952,
+        "tiempo_calor_s": 13.102
+      },
+      {
+        "diametro_nominal_mm": 64,
+        "familia": "apoyo",
+        "x_min_mm": -370.50000000000006,
+        "x_max_mm": -339.5,
+        "ancho_mm": 31.000000000000057,
+        "origen_mm": [
+          -110,
+          0,
+          0
+        ],
+        "area_mm2": 6201.694298853451,
+        "indice_cero": 139,
+        "deficit_area_mm2": 31.226,
+        "diametro_pre_rectificado_mm": 64.6,
+        "avance_desbaste_mm_rev": 0.004,
+        "alza_calculada_K": 76.871,
+        "tiempo_rectificado_s": 69.872,
+        "potencia_termica_induccion_kW": 22.569,
+        "tiempo_calor_s": 13.102
+      },
+      {
+        "diametro_nominal_mm": 60,
+        "familia": "munequilla",
+        "x_min_mm": -317,
+        "x_max_mm": -279,
+        "ancho_mm": 38,
+        "origen_mm": [
+          -298,
+          0,
+          -44
+        ],
+        "area_mm2": 7133.762449743335,
+        "indice_cero": 125,
+        "deficit_area_mm2": 29.069,
+        "diametro_pre_rectificado_mm": 60.6,
+        "avance_desbaste_mm_rev": 0.004,
+        "alza_calculada_K": 78.0,
+        "tiempo_rectificado_s": 65.545,
+        "potencia_termica_induccion_kW": 25.952,
+        "tiempo_calor_s": 13.102
+      },
+      {
+        "diametro_nominal_mm": 64,
+        "familia": "apoyo",
+        "x_min_mm": -256.5,
+        "x_max_mm": -225.5,
+        "ancho_mm": 31.0,
+        "origen_mm": [
+          -110,
+          0,
+          0
+        ],
+        "area_mm2": 6209.381184553593,
+        "indice_cero": 111,
+        "deficit_area_mm2": 23.539,
+        "diametro_pre_rectificado_mm": 64.6,
+        "avance_desbaste_mm_rev": 0.004,
+        "alza_calculada_K": 76.871,
+        "tiempo_rectificado_s": 69.872,
+        "potencia_termica_induccion_kW": 22.569,
+        "tiempo_calor_s": 13.102
+      },
+      {
+        "diametro_nominal_mm": 60,
+        "familia": "munequilla",
+        "x_min_mm": -203,
+        "x_max_mm": -165,
+        "ancho_mm": 38,
+        "origen_mm": [
+          -183,
+          0,
+          44
+        ],
+        "area_mm2": 7133.58097813417,
+        "indice_cero": 103,
+        "deficit_area_mm2": 29.25,
+        "diametro_pre_rectificado_mm": 60.6,
+        "avance_desbaste_mm_rev": 0.004,
+        "alza_calculada_K": 78.0,
+        "tiempo_rectificado_s": 65.545,
+        "potencia_termica_induccion_kW": 25.952,
+        "tiempo_calor_s": 13.102
+      },
+      {
+        "diametro_nominal_mm": 64,
+        "familia": "apoyo",
+        "x_min_mm": -142.5,
+        "x_max_mm": -77.9999999999997,
+        "ancho_mm": 64.5000000000003,
+        "origen_mm": [
+          -110,
+          0,
+          0
+        ],
+        "area_mm2": 12938.237174556087,
+        "indice_cero": 95,
+        "deficit_area_mm2": 30.257,
+        "diametro_pre_rectificado_mm": 64.6,
+        "avance_desbaste_mm_rev": 0.004,
+        "alza_calculada_K": 76.871,
+        "tiempo_rectificado_s": 69.872,
+        "potencia_termica_induccion_kW": 46.957,
+        "tiempo_calor_s": 13.102
+      }
+    ],
+    "modelo": {
+      "que_es": "Pared plana, fuente volumétrica con profundidad de piel. μr pasa de 40 a 1 al superar 770 °C. No es d450 ni HRC.",
+      "hipotesis": {
+        "k_W_mK": 30.0,
+        "cp_J_kgK": 600.0,
+        "rho_kg_m3": 7800.0,
+        "resistividad_ohm_m": 1e-06,
+        "austenizar_C": 880.0,
+        "superficie_max_C": 1050.0,
+        "nucleo_6mm_max_C": 700.0
+      },
+      "frecuencia_kHz": 10.0,
+      "piel_fria_mm": 0.796,
+      "piel_caliente_mm": 5.033,
+      "receta": {
+        "flujo_MW_m2": 3.587,
+        "tiempo_s": 13.102,
+        "superficie_C": 1016.838,
+        "nucleo_6mm_C": 689.59,
+        "profundidad_austenizada_mm": 3.202
+      },
+      "sensibilidad": [
+        {
+          "frecuencia_kHz": 6.0,
+          "k_W_mK": 30.0,
+          "cp_J_kgK": 600.0,
+          "hay_receta": true,
+          "tiempo_s": 8.901,
+          "flujo_MW_m2": 4.843,
+          "profundidad_mm": 3.174
+        },
+        {
+          "frecuencia_kHz": 6.0,
+          "k_W_mK": 25.0,
+          "cp_J_kgK": 700.0,
+          "hay_receta": true,
+          "tiempo_s": 14.701,
+          "flujo_MW_m2": 3.587,
+          "profundidad_mm": 3.18
+        },
+        {
+          "frecuencia_kHz": 6.0,
+          "k_W_mK": 40.0,
+          "cp_J_kgK": 500.0,
+          "hay_receta": true,
+          "tiempo_s": 5.501,
+          "flujo_MW_m2": 6.538,
+          "profundidad_mm": 3.223
+        },
+        {
+          "frecuencia_kHz": 10.0,
+          "k_W_mK": 30.0,
+          "cp_J_kgK": 600.0,
+          "hay_receta": true,
+          "tiempo_s": 13.102,
+          "flujo_MW_m2": 3.587,
+          "profundidad_mm": 3.202
+        },
+        {
+          "frecuencia_kHz": 10.0,
+          "k_W_mK": 25.0,
+          "cp_J_kgK": 700.0,
+          "hay_receta": true,
+          "tiempo_s": 14.103,
+          "flujo_MW_m2": 3.587,
+          "profundidad_mm": 3.191
+        },
+        {
+          "frecuencia_kHz": 10.0,
+          "k_W_mK": 40.0,
+          "cp_J_kgK": 500.0,
+          "hay_receta": true,
+          "tiempo_s": 8.001,
+          "flujo_MW_m2": 4.843,
+          "profundidad_mm": 3.157
+        },
+        {
+          "frecuencia_kHz": 15.0,
+          "k_W_mK": 30.0,
+          "cp_J_kgK": 600.0,
+          "hay_receta": true,
+          "tiempo_s": 12.802,
+          "flujo_MW_m2": 3.587,
+          "profundidad_mm": 3.195
+        },
+        {
+          "frecuencia_kHz": 15.0,
+          "k_W_mK": 25.0,
+          "cp_J_kgK": 700.0,
+          "hay_receta": true,
+          "tiempo_s": 21.302,
+          "flujo_MW_m2": 2.657,
+          "profundidad_mm": 3.204
+        },
+        {
+          "frecuencia_kHz": 15.0,
+          "k_W_mK": 40.0,
+          "cp_J_kgK": 500.0,
+          "hay_receta": true,
+          "tiempo_s": 7.901,
+          "flujo_MW_m2": 4.843,
+          "profundidad_mm": 3.238
+        }
+      ]
+    },
+    "util": {
+      "inductores": "Media caña por familia. Diámetro interior de estudio: diámetro previo más 3 mm de entrehierro, 1,5 mm por lado.",
+      "apoyos_mm": {
+        "apoyo": 67.6,
+        "munequilla": 63.6
+      },
+      "giro_rpm": 60,
+      "eje": "El eje de giro es el del muñón que se trata. En muñequillas el descentrado de estudio es 44 mm. El tope axial es la cara de brida. No se apoya el muñón que está al rojo.",
+      "temple": "Polímero en agua, inicio antes de 0,5 s tras cortar la potencia. Caudal y concentración se cierran con la probeta, no con este modelo.",
+      "revenido_inicial": "170 °C durante 2 h, solo si la probeta no cae ya en 54–58 HRC."
+    },
+    "controles": {
+      "probeta": "Mismo diámetro y la misma reserva. Tres HRC y un perfil hasta el cruce de 450 HV, antes y después de rectificar la retirada extrema de la probeta.",
+      "pieza": "No se hace un HRC en el llano: la huella es incompatible con Ra ≤ 0,20 µm y con la redondez. Cada pieza conserva la identidad de receta y la retirada medida. La dureza de esa pieza no queda medida.",
+      "nucleo": "En la receta elegida el nudo de cálculo a 6 mm queda a menos de 15 K del tope de 700 °C. Si la probeta muestra el núcleo reaustenizado, se ensaya mayor flujo y menor tiempo, respetando el tope superficial de 1050 °C; no se extrapola sin recalcular.",
+      "distorsion": "Tras el temple, la retirada necesaria para limpiar el muñón tiene que seguir dentro de 0,15–0,45 mm. Si no, se retiene antes de rectificar."
+    },
+    "tiempo_preliminar_s": {
+      "calor": 117.914,
+      "indexado_20s_por_munon": 180.0,
+      "total_sin_revenido_ni_manipulacion": 297.914,
+      "limite": "No usa los 60 s mínimos de la FLEX."
+    },
+    "envolvente_publicada_de_referencia": "La ficha FLEX 1.5 publica 1500 mm, giro 340 mm y 250 kg. Esta pieza mide unos 733 mm, orbita a menos de 250 mm en el eje de muñequilla y su masa nominal es 27,71 kg. Cabe en esa envolvente publicada. No selecciona la máquina ni su ciclo."
+  },
+  "rectificado": {
+    "estado": "receta_inicial_de_estudio",
+    "liberado": false,
+    "entrada": "Inducción retenida hasta que la retirada prevista quepa en 0,15–0,45 mm.",
+    "muela": {
+      "especificacion": "CBN vitrificado, Ø650 mm, ancho igual al llano del muñón, velocidad 45 m/s.",
+      "no_es": "No es una muela identificada en el folleto JUCRANK.",
+      "acuerdo": "El plongée no invade el acuerdo. Falta medir su radio en CAD antes de un perfil que sí lo rectifique."
+    },
+    "condiciones": {
+      "velocidad_de_pieza_m_s": 0.35,
+      "avance_de_partida_mm_rev": 0.004,
+      "alza_maxima_de_estudio_K": 120.0,
+      "energia_especifica_J_mm3": 50.0,
+      "particion_al_trabajo": 0.15,
+      "coeficiente_de_fuente_triangular": 1.13,
+      "ambas_cifras_sin_pagina_archivada": true
+    },
+    "tiempo_de_los_nueve_munones_s": 611.54,
+    "aceptacion": "Diámetros, redondez, cilindricidad, excentricidad, fase, Ra ≤ 0,20 µm y d450 final ≥ 2,0 mm en la probeta rectificada con la misma retirada. La alza calculada no demuestra que no haya quemado: se incluye ataque metalográfico binario en la probeta, además del perfil de dureza; si aparecen daños se revisa el proceso.",
+    "d450_si_la_profundidad_termica_fuera_la_capa": {
+      "aviso": "La profundidad austenizada no es d450. La tabla resta además un retraso de dureza hipotético.",
+      "filas": [
+        {
+          "retraso_de_la_dureza_respecto_de_lo_austenizado_mm": 0.2,
+          "d450_tras_retiro_max_mm": 2.15,
+          "cumple_2mm": true
+        },
+        {
+          "retraso_de_la_dureza_respecto_de_lo_austenizado_mm": 0.3,
+          "d450_tras_retiro_max_mm": 2.05,
+          "cumple_2mm": true
+        },
+        {
+          "retraso_de_la_dureza_respecto_de_lo_austenizado_mm": 0.5,
+          "d450_tras_retiro_max_mm": 1.85,
+          "cumple_2mm": false
+        }
+      ],
+      "objetivo_termico_mm": 3.2,
+      "margen_con_retraso_0_3_y_retiro_0_45_mm": 2.45
+    }
+  },
+  "equilibrado": {
+    "estado": "criterio_de_estudio_calculado",
+    "liberado": false,
+    "rotor": "Desnudo, rígido como hipótesis, sin accesorios ni masas bob.",
+    "masa_nominal_kg": 27.7058,
+    "no_es_masa_medida": true,
+    "Utotal_g_mm": 110.238,
+    "planos": [
+      {
+        "plano_x_mm": -556.25,
+        "limite_g_mm": 58.978,
+        "maximo_medido_g_mm": 53.08,
+        "correccion_minima_de_un_bolsillo_g_mm": 72.947,
+        "paso_grados": 15,
+        "residual_de_cuantizacion_g_mm": 7.698,
+        "profundidad_para_el_limite_mm": 3.234,
+        "incremento_0_05mm_g_mm": 0.912,
+        "separacion_fondos_mm": 11.875
+      },
+      {
+        "plano_x_mm": -153.75,
+        "limite_g_mm": 51.261,
+        "maximo_medido_g_mm": 46.134,
+        "correccion_minima_de_un_bolsillo_g_mm": 72.947,
+        "paso_grados": 15,
+        "residual_de_cuantizacion_g_mm": 6.691,
+        "profundidad_para_el_limite_mm": 2.811,
+        "incremento_0_05mm_g_mm": 0.912,
+        "separacion_fondos_mm": 11.875
+      }
+    ],
+    "correccion": "El tensor nominal exige corregir ambos planos; la solución geométrica posterior está en data/fabricacion/equilibrado-estudio.json. No extrapolar su residual al rotor físico: medir, corregir y medir de nuevo.",
+    "medida": {
+      "rpm": 800.0,
+      "comparacion": "El límite está calculado a 6000 min⁻¹. Para un rotor rígido el desequilibrio en g·mm no depende de la velocidad de medida. La barra uniforme no demuestra ese modo.",
+      "frecuencia_de_barra_uniforme_Hz": {
+        "diametro_64_mm": 197.879,
+        "diametro_40_mm": 77.296,
+        "diametro_30_mm": 43.479
+      },
+      "liberacion_de_produccion": "Medir a 800 y a 1200 min⁻¹. Si el vector cambia por encima de la U de medida, la hipótesis rígida no sirve."
+    },
+    "especificacion_de_compra": "Capacidad ≥ 40 kg, longitud útil ≥ 800 mm, apoyos en muñones rectificados, incertidumbre ≤ la U de estudio del plano más estrecho. No se atribuye esa incertidumbre a la CEMB. La longitud del ZBK200/TA sigue sin publicar."
+  },
+  "lavado": {
+    "estado": "ciclo_preliminar_de_estudio",
+    "liberado": false,
+    "objetivo_sin_cambiar": {
+      "culata_mg": 5,
+      "ciguenal_mg": 1,
+      "metal_um": 100,
+      "otras_um": 200,
+      "U_tamano_um": 10,
+      "blanco": 0.1,
+      "recuperacion": 0.9,
+      "decaimiento": 0.1
+    },
+    "ciguenal": {
+      "envolvente_mm": [
+        732.7,
+        156.0,
+        160.0
+      ],
+      "cuando": "Después del equilibrado y de cualquier viruta del bolsillo.",
+      "amarre": "Brida y extremo, muñones al aire. Cuatro orientaciones de drenaje. Copas de chorro que no entran en el conducto.",
+      "tiempos_s": {
+        "carga": 30,
+        "chorro_dos_sentidos_cuatro_redes_a_la_vez": 10.0,
+        "conos": 12.0,
+        "aclarado": 20,
+        "drenaje_cuatro_posiciones": 40,
+        "secado_80C": 90,
+        "residencia_de_una_pieza": 202.0
+      },
+      "lote_de_seis": "Si las seis piezas se lavan en paralelo, la residencia sigue cerca de 202.0 s y no se convierte en seis veces eso. El intervalo de planta de 240 s no sale de este cálculo.",
+      "caja_LPW_960": "La página PowerJet archivada publica la cesta 960 de 1020 × 650 × 560 mm y no publica 250 kg. Seis cigüeñales en dos pisos de tres, a paso de 180 mm, ocupan 540 × 360 × 733 mm y caben en esa cesta. No es el ciclo ni el útil, y no demuestra el miligramo."
+    },
+    "culata": {
+      "cuando": "Después del desbarbado accesible, pieza a pieza.",
+      "masa_nominal_kg": 14.194,
+      "envolvente_mm": [
+        566.9,
+        270.0,
+        86.559
+      ],
+      "ecocflex_3L": "La pieza máxima publicada es 500 × 400 × 300 mm. La culata mide 566.9 mm en el eje mayor. No cabe en esa pieza máxima. No es el recurso.",
+      "camara_funcional_mm": [
+        700,
+        400,
+        250
+      ],
+      "amarre": "Apoyos laterales, plano de junta libre y a 15° para que las guías escurran.",
+      "guias": {
+        "n": 8,
+        "volumen_mm3": 2631.87,
+        "nota": "El volumen de las ocho guías se renueva en menos de un segundo a 0,5 L/min. No dimensiona el ciclo."
+      },
+      "tiempos_s": {
+        "carga": 30,
+        "asperjado": 40,
+        "guias_en_colector": 5,
+        "aclarado": 20,
+        "drenaje": 15,
+        "secado": 60,
+        "total": 170
+      },
+      "pasos_no_identificados": "CUL-3, CUL-5 y CUL-6 siguen sin función. El ciclo no les asigna un diámetro."
+    },
+    "prelavado": "La evacuación anterior a la inducción es la parada de los conductos, no este lavado final. El objetivo de 1 mg no se usa como umbral de esa parada."
+  },
+  "afirmaciones_que_piden_soporte": [
+    "k, cp, resistividad, μr y 880/770/1050/700 °C del modelo de inducción.",
+    "kc = 3000 MPa y 700 MPa de tensión admisible de la cuchilla.",
+    "50 J/mm³, partición 0,15 y coeficiente 1,13 del rectificado.",
+    "Un acuerdo de austenización y de revenido para 42CrMo4 en capa.",
+    "El bloque parametros-induccion-rectificado-ciguenal del registro de Gemini no tiene página archivada y no se usa."
+  ],
+  "fuentes_abiertas_ademas_del_calculo": {
+    "hawkeye_pro_microslim": "Tabla Specifications: Ø1,85 mm, con tubo de espejo Ø2,13 mm, FOV 42°, DOV 0°, longitudes 3, 5 y 7 pulgadas. No publica el enfoque mínimo ni un DOV de 90°. No sustituye la óptica pedida.",
+    "emag_ecm": "El párrafo de desbarbado ECM dice que, paralelizando piezas, el ciclo puede bajar de 10 s. No da cátodo, gap ni electrolito de estas bocas. No se adopta: un electrolito en los conos sería otro residuo antes de la inducción.",
+    "lpw_powerjet_de": "Cestas 530, 670 y 960 con las medidas de arriba. Métodos de lavado y de secado como integración posible, no como receta.",
+    "vj3": "Sigue fuera. El registro de Gemini dice que el folleto tampoco trae radio de curvatura ni diámetro mínimo de articulación; este cálculo no reabre el PDF."
+  },
+  "decisiones_para_el_padre": [
+    {
+      "tema": "Acuerdo de los muñones",
+      "decision_de_este_diseno": "El plongée no lo corta.",
+      "opcion_si_hace_falta_rectificarlo": "Medir el radio en el CAD y reperfilar la muela por debajo de ese radio. No cambia el diámetro ni la reserva."
+    },
+    {
+      "tema": "240 s de lavado de cigüeñal",
+      "decision_de_este_diseno": "No se cambia el intervalo ni el miligramo. La residencia calculada, carga incluida, es 202.0 s y cabe en esos 240 s.",
+      "opcion": "Esos 240 s siguen siendo hipótesis de planta, no el ciclo medido."
+    },
+    {
+      "tema": "Bolsillos de equilibrado",
+      "decision_de_este_diseno": "Usar los ya cribados, uno por plano y profundidad parcial.",
+      "texto_a_alinear": "estudio-fabricacion.json dice que aquel reparto escalar no autoriza la retirada. La criba geométrica está en la traza Fusion. No se abre otro bolsillo."
+    }
+  ],
+  "referencias": [
+    "docs/diseno-fabricacion-estudio.md",
+    "docs/rutas-fabricacion.md",
+    "data/fabricacion/estudio-fabricacion.json",
+    "data/fabricacion/decisiones-cierre-operaciones-2026-10-28.json",
+    "data/fabricacion/ayuda-bloqueos-procesos-2026-10-29.json",
+    "results/definicion-piezas/estudio-fabricacion-fusion.json",
+    "data/fabricacion/mediciones-cad-operaciones-fusion.json",
+    "results/definicion-piezas/longitudes-cule02.json",
+    "data/emplazamiento/fuentes/planificacion-procesos/desbarbado-conductos/cita-permitida-2026-10-28.json",
+    "data/emplazamiento/produccion-preliminar.json",
+    "data/emplazamiento/fuentes/planificacion-procesos/soluciones-procesos/hawkeye-pro-microslim.html",
+    "data/emplazamiento/fuentes/planificacion-procesos/soluciones-procesos/emag-ecm-deburring.html",
+    "data/emplazamiento/fuentes/planificacion-procesos/soluciones-procesos/lpw-powerjet-de.html"
+  ],
+  "huellas_sha256": {
+    "results/definicion-piezas/estudio-fabricacion-fusion.json": "67c9a941f7cb92c3101fd4c3de108cad6d0445beb4fa97c197f736732c22e51c",
+    "data/fabricacion/mediciones-cad-operaciones-fusion.json": "90f8e29f90c16c1deb79a83e78ea517fa5cdf1e12b39f809a26a04ad985f756b",
+    "data/fabricacion/estudio-fabricacion.json": "b6642f2c7048dc4cc9c30ba16774c489ba64eb2538b0c86e2902180273bebc92",
+    "results/definicion-piezas/estudio-fabricacion-calculos.json": "8cb0c880ea93b90b3e51c17efb9dc85fe60891ae985b334722499f74b33c3298",
+    "results/definicion-piezas/longitudes-cule02.json": "b4933764dc02ee984db2ad8512b7e7ac109d358a13cc949f01e3de167c588314",
+    "data/emplazamiento/produccion-preliminar.json": "e282da91f8856e94e0de6b2928b9f69c3214f5bf143045e1f9a1b7820388d102",
+    "scripts/calcular_soluciones_procesos_posteriores.py": "7ec284203978d679db69d1036ab1931386fd4277e8508a98097dc86b879c2497"
+  }
+}
