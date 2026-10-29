@@ -1,0 +1,27 @@
+{
+  "fecha": "2026-10-28",
+  "decision": "Ningún método queda adoptado. El desbarbado interior de P-CIG-5-C no tiene estación ni liberación antes de la inducción.",
+  "citable": {
+    "fuente": "heule-cofa-x-catalogue.pdf, página 1, y heule-cofa-x.html",
+    "texto": "Desbarbado mecánico de taladros cruzados con relación de diámetros hasta 1:1. El campo de aplicación empieza en un diámetro de 5,0 mm. Cada herramienta se fabrica para la aplicación. La cuchilla entra excéntrica, con el husillo parado, y luego vuelve al centro.",
+    "condicion": "Candidato no adoptado. Los dos conductos nominales de Ø5 dan relación 1:1. La ventana de estudio Ø4,95–5,05 mm, escrita en docs/rutas-fabricacion.md, queda en parte por debajo de 5,0 mm. La intersección oblicua, las puntas de 140° y el desplazamiento excéntrico dentro del lazo medido no están en esas frases."
+  },
+  "ampliacion_2026_10_29": {
+    "fuente": "heule-x-bores.html, https://www.heule.com/en/tools/deburring/x-bores, apartado Oil bores / CBD, consultado 2026-10-29",
+    "cita": "Oil bores / CBD ... This is a custom development.",
+    "alcance": "HEULE presenta CBD para conductos de aceite e intersecciones complejas como desarrollo a medida. El pasaje no especifica diámetro mínimo, ángulo, recorrido ni validación de P-CIG-5-C; se mantiene como candidato a consulta, sin selección ni ensayo."
+  },
+  "inspeccion_candidata_2026_10_29": {
+    "fuente": "viewtech-vj3-2-2mm.html, https://www.viewtech.com/borescopes/2-2mm-borescope/, apartados Insertion Tube y Optics, consultado 2026-10-29",
+    "cita": "Outer Diameter 2.2mm; Depth of Field 3.0mm – 50.0mm",
+    "caracteristicas": "VJ-3, sonda Ø2,2 mm y 1 m de longitud; campo de visión 120±10°, articulación en dos sentidos. Ficha de fabricante.",
+    "limite": "El diámetro permite proponer su examen desde las bocas Ø4,95–5,05 mm; no demuestra foco, maniobra, visión completa de la intersección, sensibilidad a rebabas ni eliminación de residuos. Ensayar con probetas y comprobar acceso y resolución; no libera CIG-02."
+  },
+  "no_citado": "La frase de acceso por el crossbore no está en el HTML guardado ni en las tres primeras páginas del catálogo.",
+  "no_demostrado": [
+    "COFA-X para las dos bocas oblicuas de Ø5.",
+    "Flujo abrasivo de xebec-automation-of-deburring.html: circular un medio viscoelástico con medio magnético por el interior.",
+    "Desbarbado térmico del mismo HTML: quema rebabas finas en posiciones donde no llega una herramienta y exige gestión estricta de la seguridad."
+  ],
+  "no_copiar": "El ejemplo de programación y la tabla de orientación de corte de las páginas 2 y 3 del catálogo HEULE no son la dureza ni el programa de este cigüeñal."
+}

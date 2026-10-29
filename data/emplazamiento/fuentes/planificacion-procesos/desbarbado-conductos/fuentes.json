@@ -1,0 +1,170 @@
+{
+    "fecha_consulta": "2026-10-28",
+    "alcance": "Recopilación de fuentes técnicas públicas de fabricante sobre métodos para desbarbar y comprobar rebabas en intersecciones de taladros / conductos internos accesibles solo por dos bocas existentes. Sin elección de proceso para el caso, sin adición de bocas auxiliares ni tapones, y sin predeterminar integración o celda dedicada.",
+    "fuentes": [
+        {
+            "id": "heule-cofa-x-crankshaft",
+            "fabricante": "HEULE Werkzeug AG",
+            "url": "https://www.heule.com/en/tools/deburring/x-bores/cofa-x",
+            "url_documento_asociado": "https://www.heule.com/en/applications/crankshaft.pdf",
+            "url_catalogo": "https://www.heule.com/media/1736/download/HEULE_Catalogue_EN_3-1_COFA-X.pdf",
+            "fecha_consulta": "2026-10-28",
+            "archivos": [
+                "heule-cofa-x.html",
+                "heule-crankshaft.pdf",
+                "heule-cofa-x-catalogue.pdf"
+            ],
+            "sha256": {
+                "heule-cofa-x.html": "38827BFDDDC21D9941483136424E3B7C8A1DC13D20AC1B9185BDCD792FE9A52A",
+                "heule-crankshaft.pdf": "3A8510138261E4FBA23297FAE2A850B8AEB8627C3B273656DC62D1EDC7DD6D60",
+                "heule-cofa-x-catalogue.pdf": "5A9B4C693EAA8F38FD1667C01ACC1CC8FDEEAFDFE8B24E3C1122C6E0982D8282"
+            },
+            "metodo": "Desbarbado mecánico mediante herramienta de mecanizado COFA-X para taladros cruzados e intersecciones hasta relación 1:1, con cuchilla de metal duro guiada por muelle de flexión.",
+            "acceso_exigido": "Entrada axial directa por una de las bocas existentes (el taladro transversal o el principal). Requiere máquina CNC con orientación angular de cabezal (M19) y desplazamiento radial excéntrico (offset A) con giro detenido para permitir que la cuchilla pretensada entre en el conducto sin colisionar; tras franquear la arista vuelve a offset 0 y mecaniza en avance de retroceso con giro antihorario (M4).",
+            "comprobacion_descrita": "En el catálogo (sección FAQ, pp. 52-53), describe comprobaciones indirectas de proceso a partir de defectos observables: altura inicial de la rebaba, desbarbado insuficiente, desbarbado excesivo y aparición de rebabas secundarias debidas a dureza del muelle de flexión, desgaste de cuchilla o parámetros de corte. No integra sensor de inspección dentro de la propia herramienta.",
+            "cita_corta": "The COFA-X tool has been designed for deburring crossbores with a bore diameter ratio of 1:1. This means that the deburring point will be accessed via the crossbore.",
+            "limites": "Exige acceso rectilíneo continuo desde una boca existente hasta la arista interior; si la intersección ocurre entre conductos ciegos oblicuos donde ninguna de las dos bocas permite enfilar la arista en trayectoria recta, la herramienta no puede acceder. No dispone de método autónomo de verificación de rebabas."
+        },
+        {
+            "id": "ecoclean-waterjet-deburring",
+            "fabricante": "Ecoclean GmbH (Ecoclean Group)",
+            "url": "https://ecoclean-group.net/technologies/high-pressure-water-jet-deburring",
+            "fecha_consulta": "2026-10-28",
+            "archivos": [
+                "ecoclean-waterjet-deburring.html"
+            ],
+            "sha256": {
+                "ecoclean-waterjet-deburring.html": "53819AB8FBD949994AAA50B2EF698C3552F557CEB81E325150E99EC323BEFFB9"
+            },
+            "metodo": "Desbarbado por chorro de agua a alta presión (HPWJ - High-Pressure Water Jet Deburring) integrado con lavado a baja presión, ultrasonidos y secado al vacío (sistemas EcoCvelox / EcoCflex).",
+            "acceso_exigido": "Enfoque o introducción de lanzas/toberas de agua a alta presión gobernadas por husillo CNC o torreta de hasta 5 herramientas a través de las bocas exteriores de los conductos del componente.",
+            "comprobacion_descrita": "No describe comprobación óptica o dimensional directa de la rebaba en el propio pasaje técnico; se orienta al cumplimiento de limpieza técnica (ensayos de gravimetría/conteo de partículas según VDA 19 / ISO 16232) mediante lavado por inundación a presión, ultrasonidos y soplado/secado al vacío para desprender y evacuar virutas y rebabas arrancadas.",
+            "cita_corta": "Combined high-pressure water-jet deburring with different low-pressure cleaning processes... High-pressure water-jet deburring with single spindle or high-pressure turret with up to five different tools.",
+            "limites": "La información comercial pública de fabricante no explicita los límites geométricos de alcance del chorro cuando la intersección es un recodo ciego en ángulo agudo sin línea de proyección directa desde las dos bocas existentes. No describe método propio de verificación in situ de rebaba residual."
+        },
+        {
+            "id": "xebec-automation-of-deburring",
+            "fabricante": "XEBEC Technology Co., Ltd.",
+            "url": "https://www.xebec-tech.com/en/study/method/",
+            "fecha_consulta": "2026-10-28",
+            "archivos": [
+                "xebec-automation-of-deburring.html"
+            ],
+            "sha256": {
+                "xebec-automation-of-deburring.html": "2D868E864FD460C16B163497C26FDF04CBF537054CC2ABF917E5497658E6887D"
+            },
+            "metodo": "Revisión técnica de tecnologías de automatización de desbarbado: herramientas integradas en máquina (cuchillas con muelle, cuchillas accionadas por refrigerante, cepillos cerámicos para taladros cruzados XEBEC Brush Crosshole, cortadores esféricos Back Burr Cutter con trayectoria interpolada) y equipos dedicados (mecanizado por flujo abrasivo AFM, desbarbado térmico TEM, chorro de agua, electropulido).",
+            "acceso_exigido": "Diferenciado según principio físico: las herramientas de husillo (cepillos, fresas) exigen penetración axial recta por el taladro. El mecanizado por flujo abrasivo (AFM) exige hacer circular medio viscoelástico con abrasivo entre dos bocas abiertas del conducto (entrada y salida existentes). El desbarbado térmico (TEM) introduce la pieza en una cámara presurizada sellada donde el gas combustible penetra en todos los conductos y cámaras ciegas sin requerir acceso rectilíneo ni visual de herramienta.",
+            "comprobacion_descrita": "Indica que al estabilizar el proceso automático la dispersión de calidad se reduce sustancialmente, lo que permite simplificar la inspección de calidad posterior; advierte específicamente del riesgo de generación de rebaba secundaria en biseladores y fresas esféricas. No detalla un método ni equipo de comprobación específico.",
+            "cita_corta": "Abrasive flow machining is to flush viscoelastic media containing magnetic media inside of workpieces... Thermal deburring is to remove burrs by burning workpieces... It is possible to remove burrs formed at deep positions where tools cannot reach.",
+            "limites": "Documento divulgativo y formativo de fabricante (Learning Center). Describe principios de funcionamiento sin tablas paramétricas de acceso para taladros ciegos oblicuos en 42CrMo4 ni tolerancias de rebaba residual."
+        },
+        {
+            "id": "xebec-cross-holes-deep-bores",
+            "fabricante": "XEBEC Technology Co., Ltd.",
+            "url": "https://www.xebec-tech.com/en/blog/a-backscratcher-for-deburring-cross-holes-in-deep-bores/",
+            "fecha_consulta": "2026-10-28",
+            "archivos": [
+                "xebec-cross-holes-deep-bores.html"
+            ],
+            "sha256": {
+                "xebec-cross-holes-deep-bores.html": "4406C287E46EA1027929EC246392CF99995A71259A7036F580A1FAED9603857D"
+            },
+            "metodo": "Desbarbado mediante muela abrasiva de grano cerámico montada sobre vástago largo de acero elástico (XEBEC Stone™ Flexible Shaft), accionada mediante micromotor rotativo eléctrico con control de revoluciones.",
+            "acceso_exigido": "Exige introducción axial por una de las bocas existentes del taladro en línea recta. Además, exige campo de visión libre a lo largo del taladro para que el operario observe visualmente la arista que se mecaniza ('the tool itself does not obstruct the view... while observing the area being machined').",
+            "comprobacion_descrita": "Comprobación visual directa por el operario antes, durante y después del desbarbado, facilitada por la esbeltez del vástago que no oculta el interior del orificio.",
+            "cita_corta": "burrs left at cross-hole intersections deep inside a bore. These areas are difficult to access, and conventional tools may not reach them... The slender shaft also provides a clearer view of areas deep inside the workpiece.",
+            "limites": "Es un proceso manual/semiautomático que exige línea de visión directa a través de la boca; prohíbe el uso de amoladoras neumáticas por falta de control de velocidad; no es viable en intersecciones ciegas donde la rebaba quede en un ángulo oculto o sin visibilidad desde la boca."
+        },
+        {
+            "id": "hawkeye-borescopes-machining-inspection",
+            "fabricante": "Gradient Lens Corporation",
+            "url": "https://www.hawkeyeborescopes.com/applications/metal-machining/",
+            "url_documento_asociado_1": "https://gradientlens.com/rigid-borescopes/",
+            "url_documento_asociado_2": "https://www.hawkeyeborescopes.com/case-studies/tactair-fluid-controls-inc/",
+            "fecha_consulta": "2026-10-28",
+            "archivos": [
+                "hawkeye-metal-machining.html",
+                "hawkeye-rigid-borescopes.html",
+                "hawkeye-tactair-case-study.html"
+            ],
+            "sha256": {
+                "hawkeye-metal-machining.html": "EF80E1C3EC4ADAD6B99EAE4406D202908D2674FB3B81DF40C6CCE898ADC239FB",
+                "hawkeye-rigid-borescopes.html": "1F850F811364E31F6D862543B12B42377885DD47C1CDC30EF4BF2E5F4554710B",
+                "hawkeye-tactair-case-study.html": "68C9B1B55C4257578297DA8B24ED753F391C880EC2FC5E0740822FC2C9E28B16"
+            },
+            "metodo": "Inspección visual remota (RVI) mediante boroscopios rígidos de precisión con lentes EndoGRINS, tubos de espejo de visión lateral a 90° y videoboroscopios flexibles de alta definición (Hawkeye Pro Slim, Pro SuperSlim, Pro Hardy, V3 HD).",
+            "acceso_exigido": "Introducción de la sonda óptica (diámetros comerciales de 1,85 mm, 2,40 mm, 4,20 mm o 6,35 mm) a través de una de las bocas existentes del conducto. Requiere un conducto con diámetro superior al de la sonda y trayectoria recta (para tubos rígidos) o articulable (para videoboroscopios flexibles) hasta la zona de intersección.",
+            "comprobacion_descrita": "Inspección visual y registro fotográfico/vídeo en monitor de rebabas internas (internal burrs), marcas de herramienta, filos vivos vs. redondeados y limpieza de conductos de aceite/EDM en taladros cruzados (cross holes), sustituyendo el corte destructivo de piezas de prueba o el moldeo de réplicas.",
+            "cita_corta": "Metal machinists of automotive, aviation, hydraulic and other precision parts can inspect for internal burrs, defects, surface finish irregularities, and more, even inside deep or narrow bores... Burr in a cross hole in an ABS brake manifold viewed with a Hawkeye Pro Slim 7”",
+            "limites": "Es un método exclusivo de inspección y comprobación óptica/dimensional cualitativa, no de desbarbado. En conductos ciegos profundos requiere iluminación controlada para evitar deslumbramientos por reflexión metálica y suficiente distancia focal entre el prisma de 90° y la arista interna."
+        }
+    ],
+    "paginas_no_accesibles": [
+        {
+            "url": "https://suginocorp.com/jet-clean-center/",
+            "error": "HTTP 404 Not Found",
+            "motivo": "Página oficial de la serie Jet Clean Center en Sugino Corp. no encontrada en la ruta indexada."
+        },
+        {
+            "url": "https://catalog.suginocorp.com/item/high-pressure-cleaning-and-deburring/jet-clean-center-wide/jcc-w6650",
+            "error": "HTTP 403 Forbidden",
+            "motivo": "Acceso restringido / bloqueado por el servidor de catálogo de Sugino Corp."
+        },
+        {
+            "url": "https://www.sugino.com/en/product/washing-deburring/jcc/",
+            "error": "HTTP 503 Service Unavailable",
+            "motivo": "Servicio temporalmente no disponible en el servidor global de Sugino Machine."
+        },
+        {
+            "url": "https://extrudehone.com/improve-crankshaft-performance-electrochemical-machining-ecm/",
+            "error": "HTTP 404 Not Found",
+            "motivo": "Artículo específico sobre ECM en cigüeñales no localizado en la ruta actual de Extrude Hone."
+        },
+        {
+            "url": "https://www.extrudehone.com",
+            "error": "HTTP 403 Forbidden",
+            "motivo": "Bloqueo por cortafuegos perimetral / Cloudflare en solicitudes automatizadas."
+        },
+        {
+            "url": "https://jwdone.com/cross-hole-deburring/",
+            "error": "HTTP 503 Service Unavailable",
+            "motivo": "Servidor de J.W. Done Corporation devuelve 503 Service Unavailable."
+        },
+        {
+            "url": "https://www.brushresearch.com/cross-hole-deburring.php",
+            "error": "HTTP 404 Not Found",
+            "motivo": "Ruta no encontrada en el catálogo web de Brush Research Manufacturing."
+        },
+        {
+            "url": "https://blog.brushresearch.com/cross-hole-deburring-best-practices-flexible-honing",
+            "error": "HTTP 403 Forbidden",
+            "motivo": "Bloqueo por cortafuegos en el blog técnico de Brush Research Manufacturing."
+        },
+        {
+            "url": "https://www.xebec-tech.com/en/work/work026/",
+            "error": "HTTP 404 Not Found",
+            "motivo": "Ficha de caso específico de cigüeñal (work026) reorganizada o no disponible en la ruta pública."
+        },
+        {
+            "url": "https://www.xebec-tech.com/en/products/stone-flexible/",
+            "error": "HTTP 404 Not Found",
+            "motivo": "Página individual de producto reubicada a sección de blog técnico."
+        },
+        {
+            "url": "https://ims.evidentscientific.com/en/applications/automotive/",
+            "error": "HTTP 404 Not Found",
+            "motivo": "Ruta de aplicación automotriz no localizada tras la reestructuración de Olympus IMS a Evident."
+        },
+        {
+            "url": "https://ims.evidentscientific.com/en/insights/visual-inspection-of-part-defects",
+            "error": "HTTP 404 Not Found",
+            "motivo": "Artículo técnico sobre inspección visual de defectos no disponible en la ruta consultada."
+        },
+        {
+            "url": "https://www.marposs.com/eng/application/crankshaft",
+            "error": "HTTP 404 Not Found",
+            "motivo": "Ruta genérica de aplicación de cigüeñal en Marposs no encontrada."
+        }
+    ]
+}
