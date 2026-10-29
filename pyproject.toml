@@ -1,7 +1,6 @@
 [project]
 name = "alesca-tfg"
 version = "0.1.0"
-description = "Add your description here"
 readme = "README.md"
 authors = [
     { name = "Alberto España", email = "aespac00@estudiantes.unileon.es" }
@@ -11,9 +10,6 @@ dependencies = [
     "numpy>=2.5.3",
     "openpyxl>=3.1.5",
 ]
-
-[project.scripts]
-alesca-tfg = "alesca_tfg:main"
 
 [project.optional-dependencies]
 cad = [

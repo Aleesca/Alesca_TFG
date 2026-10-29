@@ -63,7 +63,7 @@ entorno entre proyectos o checkouts.
 
 El grupo `geometria` incluye Shapely y Matplotlib para los encajes y sus pruebas.
 La dependencia opcional `cad` solo hace falta para los scripts que usan OCP.
-El proyecto no se instala como paquete; `alesca-tfg` no es un comando operativo.
+El proyecto no se instala como paquete.
 
 ## Ejecutar los cálculos
 
