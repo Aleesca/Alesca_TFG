@@ -85,7 +85,10 @@ datos del modelo físico.
 ## Herramientas y medios
 
 Autodesk Fusion será la referencia geométrica. El análisis de las piezas se
-hará mediante su MCP, comprobando documento, cuerpo y revisión. CoroPlus
+hará mediante su MCP, comprobando documento, cuerpo y revisión. Los archivos
+de entrada y objetivo de ambas piezas se eligen en la
+[base CAD de operaciones](../data/cad/README.md#base-para-las-operaciones-de-mecanizado);
+los originales y las revisiones anteriores de entrega no la sustituyen. CoroPlus
 ToolGuide aportará candidatos y recomendaciones de corte; Tool Library,
 referencias y conjuntos para contrastar su acceso en Fusion.
 

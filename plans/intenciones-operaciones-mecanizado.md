@@ -19,6 +19,12 @@ Se parte de las [rutas](../docs/rutas-fabricacion.md), el
 tratamientos y fronteras de proceso documentados. Los útiles sin adoptar son
 candidatos que revisar, no soluciones de partida ya demostradas.
 
+Los STEP y F3D que se usarán son los cuatro diseños de la
+[base CAD de operaciones](../data/cad/README.md#base-para-las-operaciones-de-mecanizado):
+preforma y objetivo final de cada pieza. No seleccionar una revisión por su
+nombre de archivo o por el documento activo en Fusion. Las mallas de la
+culata anterior no se atribuyen al objetivo de estudio con radios.
+
 Antes de usar resultados derivados se comprueban sus huellas con
 `scripts/consultar_json.py vigencia ARCHIVO`. Una discrepancia se revisa antes
 de reutilizar la cifra; no se actualiza una huella sin ejecutar su cálculo.

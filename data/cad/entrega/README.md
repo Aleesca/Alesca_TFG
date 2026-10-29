@@ -1,4 +1,13 @@
-# Modelos de entrega
+# Revisiones anteriores de entrega
+
+Estos archivos conservan CUL-E-01, revisión geométrica 2, y P-CIG-5-B,
+revisión geométrica 2. Para las operaciones de mecanizado se usan los
+[pares de preforma y objetivo de estudio](../README.md#base-para-las-operaciones-de-mecanizado):
+PF-CUL-02 con CUL-E-02 y PF-CIG-02 con P-CIG-5-C. El nombre de esta carpeta
+no convierte sus archivos en los objetivos finales de la fase actual.
+
+Se conservan como fuentes de reconstrucción y referencia de mediciones y
+cálculos anteriores, incluidas las mallas de CUL-E-01.
 
 Copias de diseño creadas mediante el MCP de Fusion a partir de Culata v2,
 revisión 2, y Ciguenal v1, revisión 1. Cada archivo contiene un solo cuerpo

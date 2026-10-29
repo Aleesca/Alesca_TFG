@@ -1,4 +1,51 @@
-# Exportaciones CAD iniciales
+# Diseños CAD del proyecto
+
+## Base para las operaciones de mecanizado
+
+Para definir operaciones, herramientas, amarres y tiempos se usan estos pares
+de preforma y objetivo final. Son los diseños de estudio definidos en
+[diseno-fabricacion-estudio.md](../../docs/diseno-fabricacion-estudio.md),
+no una selección por fecha del archivo ni por el nombre «entrega».
+
+| Pieza y función | Diseño | STEP de intercambio | Fusion editable |
+| --- | --- | --- | --- |
+| Culata: entrada de material | PF-CUL-02 | [preforma-culata-estudio.step](estudio/preforma-culata-estudio.step) | [preforma-culata-estudio.f3d](estudio/preforma-culata-estudio.f3d) |
+| Culata: objetivo final | CUL-E-02, revisión 1 de estudio | [culata-radios-estudio.step](estudio/culata-radios-estudio.step) | [culata-radios-estudio.f3d](estudio/culata-radios-estudio.f3d) |
+| Cigüeñal: entrada de material | PF-CIG-02 | [preforma-ciguenal-estudio.step](estudio/preforma-ciguenal-estudio.step) | [preforma-ciguenal-estudio.f3d](estudio/preforma-ciguenal-estudio.f3d) |
+| Cigüeñal: objetivo final | P-CIG-5-C, revisión 1 de estudio | [ciguenal-estudio.step](estudio/ciguenal-estudio.step) | [ciguenal-estudio.f3d](estudio/ciguenal-estudio.f3d) |
+
+El F3D conserva la copia de trabajo de Fusion y el STEP permite intercambiar
+su geometría; tener ambos formatos no constituye una duplicación sin función.
+Cada operación debe representar el estado de material que realmente mecaniza.
+Los dos extremos del proceso no sustituyen automáticamente sus estados
+intermedios, que se definirán cuando la operación los necesite.
+
+Los archivos y sus comprobaciones están identificados en
+[estudio-fabricacion-fusion.json](../../results/definicion-piezas/estudio-fabricacion-fusion.json)
+y, para CUL-E-02, en
+[radios-culata-fusion.json](../../results/definicion-piezas/radios-culata-fusion.json).
+Antes de reutilizar sus resultados se comprueba su vigencia según el
+[contexto de fabricación](../../docs/contexto-fabricacion.md).
+
+## Originales y revisiones anteriores
+
+Los STEP de la raíz respaldan las mediciones iniciales y de emplazamiento.
+Los de [entrega/](entrega/README.md) son las revisiones anteriores CUL-E-01
+y P-CIG-5-B; sus F3D intervienen en la reconstrucción de los diseños de estudio.
+Se conservan por esas dependencias y no se usan como objetivo final de las
+operaciones de esta fase.
+
+Las mallas de culata existentes se generaron sobre
+`entrega/culata-entrega.step`, correspondiente a CUL-E-01. No acreditan por
+sí mismas un resultado sobre CUL-E-02. Cambiar el archivo de referencia no
+traslada las comprobaciones, identificadores de caras ni resultados entre
+revisiones.
+
+No se retira un antecedente solo porque exista una revisión posterior: antes
+de eliminarlo hay que comprobar qué scripts, huellas, medidas y resultados lo
+utilizan y resolver esas dependencias sin reescribir las trazas de cálculo.
+
+## Incorporación de las exportaciones iniciales
 
 El usuario incorporó el 2026-09-29 estas exportaciones STEP de culata y
 cigüeñal, generadas desde Autodesk Fusion según sus cabeceras:
@@ -8,12 +55,10 @@ cigüeñal, generadas desde Autodesk Fusion según sus cabeceras:
 | [`Culata.step`](Culata.step) | Culata |
 | [`Ciguenal.step`](Ciguenal.step) | Cigüeñal |
 
-Se conservan como material inicial para el caso base. Su incorporación inicial no
-supone que las geometrías estén validadas. El uso como cuerpos finales y las
-medidas disponibles se detallan a continuación. Las revisiones editables de
-entrega están en [entrega/](entrega/README.md). Las preformas nominales y
-P-CIG-5-C del [diseño de estudio](../../docs/diseno-fabricacion-estudio.md)
-se guardan aparte en [estudio/](estudio/).
+Se conservan como material inicial del caso. Su incorporación no supone que
+las geometrías estén validadas. Su uso como cuerpos finales en la recogida de
+emplazamiento se detalla a continuación y no sustituye la base de operaciones
+indicada al inicio.
 
 El [criterio metodológico confirmado](../../docs/criterio-inicial-modelado-evaluacion.md#modelos-cad-de-culata-y-cigüeñal)
 define su función en el estudio.
