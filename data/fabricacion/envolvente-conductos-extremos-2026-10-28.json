@@ -1,0 +1,1316 @@
+{
+  "fecha": "2026-10-28",
+  "estado": "nucleo, bocas y caras adyacentes medidos",
+  "solido": {
+    "archivo": "data/cad/estudio/ciguenal-estudio.f3d",
+    "cuerpo": "P-CIG-5-C estudio: nudos interiores y puntas 140 grados",
+    "caras": 176,
+    "volumen_cm3": 3552.0308532235135
+  },
+  "nucleo_y_comunicacion": {
+    "estado": "comprobado",
+    "metodo": "Dos cilindros de diametro 4,95 mm, entrada 0,05 mm y giro 0,1 grados en sentidos opuestos sobre la perpendicular comun a los ejes, profundidad -0,20 mm. Interseccion booleana en Fusion; volumen en cm3. Los cilindros se prolongan 5 mm hacia el exterior para la operacion. No se incluyeron puntas en este ensayo.",
+    "formula_sobrepaso": "5 - 0,20 - 0,05 - (L + 5) * (1 - cos(0,1 grados))",
+    "redes": [
+      {
+        "red": 1,
+        "sobrepasos_cota_inferior_mm": [
+          4.749943887164204,
+          4.74988075218711
+        ],
+        "interseccion_lumps": 1,
+        "interseccion_volumen_cm3": 0.08001311925989349,
+        "distancia_minima_ejes_nominal_mm": 2.1230349279042975e-15,
+        "distancia_minima_ejes_ensayada_mm": 0.2834946701955162,
+        "separacion_aumenta": true,
+        "veredicto_nucleo_y_comunicacion": "pasa"
+      },
+      {
+        "red": 2,
+        "sobrepasos_cota_inferior_mm": [
+          4.7499549239815035,
+          4.74988075218711
+        ],
+        "interseccion_lumps": 1,
+        "interseccion_volumen_cm3": 0.08224885778324818,
+        "distancia_minima_ejes_nominal_mm": 2.9836856285582326e-15,
+        "distancia_minima_ejes_ensayada_mm": 0.27084706444582163,
+        "separacion_aumenta": true,
+        "veredicto_nucleo_y_comunicacion": "pasa"
+      },
+      {
+        "red": 3,
+        "sobrepasos_cota_inferior_mm": [
+          4.749949092897792,
+          4.749894928035752
+        ],
+        "interseccion_lumps": 1,
+        "interseccion_volumen_cm3": 0.07948069545378988,
+        "distancia_minima_ejes_nominal_mm": 1.0001982328652105e-15,
+        "distancia_minima_ejes_ensayada_mm": 0.2612849987264201,
+        "separacion_aumenta": true,
+        "veredicto_nucleo_y_comunicacion": "pasa"
+      },
+      {
+        "red": 4,
+        "sobrepasos_cota_inferior_mm": [
+          4.7499549239815035,
+          4.74988075218711
+        ],
+        "interseccion_lumps": 1,
+        "interseccion_volumen_cm3": 0.0822020005293219,
+        "distancia_minima_ejes_nominal_mm": 6.4263998153561964e-15,
+        "distancia_minima_ejes_ensayada_mm": 0.27084706444583173,
+        "separacion_aumenta": true,
+        "veredicto_nucleo_y_comunicacion": "pasa"
+      }
+    ],
+    "criterio_sobrepaso": "El sobrepaso nominal es 5 mm. La aceptación es la cota inferior de la fórmula, y pasa si es mayor que 0. Las cotas 4,74988–4,74995 mm pasan esa fórmula. No se exige que la cota con errores siga siendo 5 mm.",
+    "limite": "La configuración ensayada aumenta la separación y mantiene intersección positiva en las cuatro redes. Las bocas exteriores están en bocas_extremos.",
+    "metodo_distancia": "Distancia mínima entre las rectas de los ejes, en la zona del nudo; desplazamientos y giros opuestos sobre la perpendicular común. El booleano reproducido coincide con los volúmenes registrados."
+  },
+  "pendiente": [],
+  "lumps_fuera_de_intervalo": {
+    "estado": "caras adyacentes en cara_adyacente_lump",
+    "medicion": "Se reprodujeron los cuatro ensayos de la boca 1 de las redes 1, 2 y 4. Los volúmenes coinciden con bocas_extremos. La intersección de cada lump con el cuerpo es cero, como corresponde a herramienta menos cuerpo. Entre 39,45 y 44,94 mm³ de cada lump pertenecen al tramo cilíndrico, así que no cabe entero en la punta de 140°. Eso no nombra la cara atravesada. La red 3 no se resolvió y el JSON de caras no se reescribió con una clasificación.",
+    "cajas_x_del_lump_fuera_mm": {
+      "red_1": [-135.98, -128.79],
+      "red_2": [-249.95, -242.79],
+      "red_4": [-477.95, -470.79]
+    }
+  },
+  "bocas_extremos": {
+    "metodo": "Ø5,05 mm; entrada perpendicular al eje hacia el borde axial más próximo; giro 0,1° en el mismo sentido; cilindro hasta L+5,20 mm; punta 140°. Exterior: herramienta menos cuerpo menos cilindro geométrico prolongado del muñón. Clasificación por solape axial. En empates se miden ambos sentidos.",
+    "resultados": [
+      {
+        "red": 1,
+        "boca": 1,
+        "punto_mm": [
+          -184,
+          21.213203435596427,
+          65.21320343559643
+        ],
+        "nudo_mm": [
+          -134,
+          0,
+          16
+        ],
+        "intervalo_axial_cara_mm": [
+          -203.0,
+          -165.0
+        ],
+        "ensayos": [
+          {
+            "desplazamiento_mm": 0.05,
+            "sentido_axial": -1,
+            "numero_lumps_exteriores": 2,
+            "lumps_en_intervalo_axial": 1,
+            "lumps": [
+              {
+                "x_mm": [
+                  -135.84392497458813,
+                  -128.83804308811847
+                ],
+                "volumen_mm3": 47.377453899613705,
+                "solapa_intervalo_axial": false
+              },
+              {
+                "x_mm": [
+                  -199.5040106309362,
+                  -180.4581118917176
+                ],
+                "volumen_mm3": 400.5910561845809,
+                "solapa_intervalo_axial": true
+              }
+            ],
+            "veredicto": "pasa"
+          },
+          {
+            "desplazamiento_mm": 0.05,
+            "sentido_axial": 1,
+            "numero_lumps_exteriores": 2,
+            "lumps_en_intervalo_axial": 1,
+            "lumps": [
+              {
+                "x_mm": [
+                  -135.35578919989226,
+                  -128.78890149017369
+                ],
+                "volumen_mm3": 44.2231818247049,
+                "solapa_intervalo_axial": false
+              },
+              {
+                "x_mm": [
+                  -199.47592596391385,
+                  -180.30766246848344
+                ],
+                "volumen_mm3": 402.2025945657991,
+                "solapa_intervalo_axial": true
+              }
+            ],
+            "veredicto": "pasa"
+          },
+          {
+            "desplazamiento_mm": 0.15,
+            "sentido_axial": -1,
+            "numero_lumps_exteriores": 2,
+            "lumps_en_intervalo_axial": 1,
+            "lumps": [
+              {
+                "x_mm": [
+                  -135.97551639618,
+                  -128.88472371807285
+                ],
+                "volumen_mm3": 47.40347363971306,
+                "solapa_intervalo_axial": false
+              },
+              {
+                "x_mm": [
+                  -199.5771282571066,
+                  -180.59030677452458
+                ],
+                "volumen_mm3": 398.5021052905565,
+                "solapa_intervalo_axial": true
+              }
+            ],
+            "veredicto": "pasa"
+          },
+          {
+            "desplazamiento_mm": 0.15,
+            "sentido_axial": 1,
+            "numero_lumps_exteriores": 2,
+            "lumps_en_intervalo_axial": 1,
+            "lumps": [
+              {
+                "x_mm": [
+                  -135.21880019942466,
+                  -128.78890149017369
+                ],
+                "volumen_mm3": 42.32057649038783,
+                "solapa_intervalo_axial": false
+              },
+              {
+                "x_mm": [
+                  -199.40280833774338,
+                  -180.17067346801582
+                ],
+                "volumen_mm3": 404.3600225975699,
+                "solapa_intervalo_axial": true
+              }
+            ],
+            "veredicto": "pasa"
+          }
+        ]
+      },
+      {
+        "red": 1,
+        "boca": 2,
+        "punto_mm": [
+          -112.6,
+          22.62741699796952,
+          22.627416997969522
+        ],
+        "nudo_mm": [
+          -134,
+          0,
+          16
+        ],
+        "intervalo_axial_cara_mm": [
+          -142.5,
+          -77.9999999999997
+        ],
+        "ensayos": [
+          {
+            "desplazamiento_mm": 0.05,
+            "sentido_axial": -1,
+            "numero_lumps_exteriores": 1,
+            "lumps_en_intervalo_axial": 1,
+            "lumps": [
+              {
+                "x_mm": [
+                  -116.3282907786107,
+                  -97.30288184652593
+                ],
+                "volumen_mm3": 402.475739160111,
+                "solapa_intervalo_axial": true
+              }
+            ],
+            "veredicto": "pasa"
+          },
+          {
+            "desplazamiento_mm": 0.15,
+            "sentido_axial": -1,
+            "numero_lumps_exteriores": 1,
+            "lumps_en_intervalo_axial": 1,
+            "lumps": [
+              {
+                "x_mm": [
+                  -116.46355258229754,
+                  -97.37692984770918
+                ],
+                "volumen_mm3": 404.55813247947407,
+                "solapa_intervalo_axial": true
+              }
+            ],
+            "veredicto": "pasa"
+          }
+        ]
+      },
+      {
+        "red": 2,
+        "boca": 1,
+        "punto_mm": [
+          -298,
+          21.213203435596427,
+          -65.21320343559643
+        ],
+        "nudo_mm": [
+          -248,
+          0,
+          -16
+        ],
+        "intervalo_axial_cara_mm": [
+          -317.0,
+          -279.0
+        ],
+        "ensayos": [
+          {
+            "desplazamiento_mm": 0.05,
+            "sentido_axial": -1,
+            "numero_lumps_exteriores": 2,
+            "lumps_en_intervalo_axial": 1,
+            "lumps": [
+              {
+                "x_mm": [
+                  -249.8322097515469,
+                  -242.8383356298333
+                ],
+                "volumen_mm3": 47.65833480212531,
+                "solapa_intervalo_axial": false
+              },
+              {
+                "x_mm": [
+                  -313.50401063093614,
+                  -294.4537631935729
+                ],
+                "volumen_mm3": 400.7918137612978,
+                "solapa_intervalo_axial": true
+              }
+            ],
+            "veredicto": "pasa"
+          },
+          {
+            "desplazamiento_mm": 0.05,
+            "sentido_axial": 1,
+            "numero_lumps_exteriores": 2,
+            "lumps_en_intervalo_axial": 1,
+            "lumps": [
+              {
+                "x_mm": [
+                  -249.35578919989229,
+                  -242.78890149017357
+                ],
+                "volumen_mm3": 44.13834780324554,
+                "solapa_intervalo_axial": false
+              },
+              {
+                "x_mm": [
+                  -313.4759259639139,
+                  -294.3109606458554
+                ],
+                "volumen_mm3": 402.2883174687913,
+                "solapa_intervalo_axial": true
+              }
+            ],
+            "veredicto": "pasa"
+          },
+          {
+            "desplazamiento_mm": 0.15,
+            "sentido_axial": -1,
+            "numero_lumps_exteriores": 2,
+            "lumps_en_intervalo_axial": 1,
+            "lumps": [
+              {
+                "x_mm": [
+                  -249.95128725592963,
+                  -242.88443117635794
+                ],
+                "volumen_mm3": 47.71980221498907,
+                "solapa_intervalo_axial": false
+              },
+              {
+                "x_mm": [
+                  -313.5771282571066,
+                  -294.5946554726691
+                ],
+                "volumen_mm3": 398.1929602103702,
+                "solapa_intervalo_axial": true
+              }
+            ],
+            "veredicto": "pasa"
+          },
+          {
+            "desplazamiento_mm": 0.15,
+            "sentido_axial": 1,
+            "numero_lumps_exteriores": 2,
+            "lumps_en_intervalo_axial": 1,
+            "lumps": [
+              {
+                "x_mm": [
+                  -249.21880019942466,
+                  -242.78890149017357
+                ],
+                "volumen_mm3": 42.27809333564624,
+                "solapa_intervalo_axial": false
+              },
+              {
+                "x_mm": [
+                  -313.4028083377434,
+                  -294.1739716453879
+                ],
+                "volumen_mm3": 404.34014682782305,
+                "solapa_intervalo_axial": true
+              }
+            ],
+            "veredicto": "pasa"
+          }
+        ]
+      },
+      {
+        "red": 2,
+        "boca": 2,
+        "punto_mm": [
+          -240.99999999999997,
+          22.627416997969522,
+          -22.62741699796952
+        ],
+        "nudo_mm": [
+          -248,
+          0,
+          -16
+        ],
+        "intervalo_axial_cara_mm": [
+          -256.5,
+          -225.5
+        ],
+        "ensayos": [
+          {
+            "desplazamiento_mm": 0.05,
+            "sentido_axial": -1,
+            "numero_lumps_exteriores": 1,
+            "lumps_en_intervalo_axial": 1,
+            "lumps": [
+              {
+                "x_mm": [
+                  -243.74053391421427,
+                  -232.90298702265372
+                ],
+                "volumen_mm3": 401.6139047374503,
+                "solapa_intervalo_axial": true
+              }
+            ],
+            "veredicto": "pasa"
+          },
+          {
+            "desplazamiento_mm": 0.05,
+            "sentido_axial": 1,
+            "numero_lumps_exteriores": 1,
+            "lumps_en_intervalo_axial": 1,
+            "lumps": [
+              {
+                "x_mm": [
+                  -243.6312896999841,
+                  -232.8715400571034
+                ],
+                "volumen_mm3": 401.0103349839515,
+                "solapa_intervalo_axial": true
+              }
+            ],
+            "veredicto": "pasa"
+          },
+          {
+            "desplazamiento_mm": 0.15,
+            "sentido_axial": -1,
+            "numero_lumps_exteriores": 1,
+            "lumps_en_intervalo_axial": 1,
+            "lumps": [
+              {
+                "x_mm": [
+                  -243.8433075603952,
+                  -232.9988514012861
+                ],
+                "volumen_mm3": 402.2595045037365,
+                "solapa_intervalo_axial": true
+              }
+            ],
+            "veredicto": "pasa"
+          },
+          {
+            "desplazamiento_mm": 0.15,
+            "sentido_axial": 1,
+            "numero_lumps_exteriores": 1,
+            "lumps_en_intervalo_axial": 1,
+            "lumps": [
+              {
+                "x_mm": [
+                  -243.52702969048778,
+                  -232.77567567847103
+                ],
+                "volumen_mm3": 400.1819114018126,
+                "solapa_intervalo_axial": true
+              }
+            ],
+            "veredicto": "pasa"
+          }
+        ]
+      },
+      {
+        "red": 3,
+        "boca": 1,
+        "punto_mm": [
+          -412.00000000000006,
+          -21.213203435596423,
+          -65.21320343559643
+        ],
+        "nudo_mm": [
+          -372,
+          0,
+          -20
+        ],
+        "intervalo_axial_cara_mm": [
+          -431.0,
+          -393.00000000000006
+        ],
+        "ensayos": [
+          {
+            "desplazamiento_mm": 0.05,
+            "sentido_axial": -1,
+            "numero_lumps_exteriores": 1,
+            "lumps_en_intervalo_axial": 1,
+            "lumps": [
+              {
+                "x_mm": [
+                  -426.4880144443516,
+                  -408.71845704868656
+                ],
+                "volumen_mm3": 400.7902550972903,
+                "solapa_intervalo_axial": true
+              }
+            ],
+            "veredicto": "pasa"
+          },
+          {
+            "desplazamiento_mm": 0.05,
+            "sentido_axial": 1,
+            "numero_lumps_exteriores": 1,
+            "lumps_en_intervalo_axial": 1,
+            "lumps": [
+              {
+                "x_mm": [
+                  -426.45894320784396,
+                  -408.5787759567547
+                ],
+                "volumen_mm3": 402.391714916882,
+                "solapa_intervalo_axial": true
+              }
+            ],
+            "veredicto": "pasa"
+          },
+          {
+            "desplazamiento_mm": 0.15,
+            "sentido_axial": -1,
+            "numero_lumps_exteriores": 1,
+            "lumps_en_intervalo_axial": 1,
+            "lumps": [
+              {
+                "x_mm": [
+                  -426.5660661250531,
+                  -408.84304095054466
+                ],
+                "volumen_mm3": 399.2008066838732,
+                "solapa_intervalo_axial": true
+              }
+            ],
+            "veredicto": "pasa"
+          },
+          {
+            "desplazamiento_mm": 0.15,
+            "sentido_axial": 1,
+            "numero_lumps_exteriores": 1,
+            "lumps_en_intervalo_axial": 1,
+            "lumps": [
+              {
+                "x_mm": [
+                  -426.38089152714264,
+                  -408.4504763704232
+                ],
+                "volumen_mm3": 403.6192473930648,
+                "solapa_intervalo_axial": true
+              }
+            ],
+            "veredicto": "pasa"
+          }
+        ]
+      },
+      {
+        "red": 3,
+        "boca": 2,
+        "punto_mm": [
+          -355,
+          -22.627416997969515,
+          -22.627416997969526
+        ],
+        "nudo_mm": [
+          -372,
+          0,
+          -20
+        ],
+        "intervalo_axial_cara_mm": [
+          -370.50000000000006,
+          -339.5
+        ],
+        "ensayos": [
+          {
+            "desplazamiento_mm": 0.05,
+            "sentido_axial": -1,
+            "numero_lumps_exteriores": 1,
+            "lumps_en_intervalo_axial": 1,
+            "lumps": [
+              {
+                "x_mm": [
+                  -358.6161792212132,
+                  -341.0292783054078
+                ],
+                "volumen_mm3": 402.76377238779895,
+                "solapa_intervalo_axial": true
+              }
+            ],
+            "veredicto": "pasa"
+          },
+          {
+            "desplazamiento_mm": 0.05,
+            "sentido_axial": 1,
+            "numero_lumps_exteriores": 1,
+            "lumps_en_intervalo_axial": 1,
+            "lumps": [
+              {
+                "x_mm": [
+                  -358.4574743132994,
+                  -340.9998142180875
+                ],
+                "volumen_mm3": 401.2012606277319,
+                "solapa_intervalo_axial": true
+              }
+            ],
+            "veredicto": "pasa"
+          },
+          {
+            "desplazamiento_mm": 0.15,
+            "sentido_axial": -1,
+            "numero_lumps_exteriores": 1,
+            "lumps_en_intervalo_axial": 1,
+            "lumps": [
+              {
+                "x_mm": [
+                  -358.71952693177747,
+                  -341.10942092395385
+                ],
+                "volumen_mm3": 403.25416672963297,
+                "solapa_intervalo_axial": true
+              }
+            ],
+            "veredicto": "pasa"
+          },
+          {
+            "desplazamiento_mm": 0.15,
+            "sentido_axial": 1,
+            "numero_lumps_exteriores": 1,
+            "lumps_en_intervalo_axial": 1,
+            "lumps": [
+              {
+                "x_mm": [
+                  -358.35403581860925,
+                  -340.9196715995414
+                ],
+                "volumen_mm3": 399.78519773160264,
+                "solapa_intervalo_axial": true
+              }
+            ],
+            "veredicto": "pasa"
+          }
+        ]
+      },
+      {
+        "red": 4,
+        "boca": 1,
+        "punto_mm": [
+          -526,
+          21.213203435596427,
+          65.21320343559643
+        ],
+        "nudo_mm": [
+          -476,
+          0,
+          16
+        ],
+        "intervalo_axial_cara_mm": [
+          -545.0,
+          -507.0
+        ],
+        "ensayos": [
+          {
+            "desplazamiento_mm": 0.05,
+            "sentido_axial": -1,
+            "numero_lumps_exteriores": 2,
+            "lumps_en_intervalo_axial": 1,
+            "lumps": [
+              {
+                "x_mm": [
+                  -477.8322097515468,
+                  -470.8383356298333
+                ],
+                "volumen_mm3": 47.65834640611336,
+                "solapa_intervalo_axial": false
+              },
+              {
+                "x_mm": [
+                  -541.5040106309361,
+                  -522.453763193573
+                ],
+                "volumen_mm3": 400.79181371458145,
+                "solapa_intervalo_axial": true
+              }
+            ],
+            "veredicto": "pasa"
+          },
+          {
+            "desplazamiento_mm": 0.05,
+            "sentido_axial": 1,
+            "numero_lumps_exteriores": 2,
+            "lumps_en_intervalo_axial": 1,
+            "lumps": [
+              {
+                "x_mm": [
+                  -477.3557891998923,
+                  -470.7889014901735
+                ],
+                "volumen_mm3": 44.138348982271374,
+                "solapa_intervalo_axial": false
+              },
+              {
+                "x_mm": [
+                  -541.4759259639138,
+                  -522.3076624684834
+                ],
+                "volumen_mm3": 402.20259456576423,
+                "solapa_intervalo_axial": true
+              }
+            ],
+            "veredicto": "pasa"
+          },
+          {
+            "desplazamiento_mm": 0.15,
+            "sentido_axial": -1,
+            "numero_lumps_exteriores": 2,
+            "lumps_en_intervalo_axial": 1,
+            "lumps": [
+              {
+                "x_mm": [
+                  -477.9512872559295,
+                  -470.88472371807285
+                ],
+                "volumen_mm3": 47.75964991508516,
+                "solapa_intervalo_axial": false
+              },
+              {
+                "x_mm": [
+                  -541.5771282571067,
+                  -522.5903067745246
+                ],
+                "volumen_mm3": 398.50210529055573,
+                "solapa_intervalo_axial": true
+              }
+            ],
+            "veredicto": "pasa"
+          },
+          {
+            "desplazamiento_mm": 0.15,
+            "sentido_axial": 1,
+            "numero_lumps_exteriores": 2,
+            "lumps_en_intervalo_axial": 1,
+            "lumps": [
+              {
+                "x_mm": [
+                  -477.21371308736366,
+                  -470.7889014901735
+                ],
+                "volumen_mm3": 42.310014885653274,
+                "solapa_intervalo_axial": false
+              },
+              {
+                "x_mm": [
+                  -541.4028083377434,
+                  -522.1706734680158
+                ],
+                "volumen_mm3": 404.19216359814175,
+                "solapa_intervalo_axial": true
+              }
+            ],
+            "veredicto": "pasa"
+          }
+        ]
+      },
+      {
+        "red": 4,
+        "boca": 2,
+        "punto_mm": [
+          -469.00000000000006,
+          22.627416997969515,
+          22.627416997969522
+        ],
+        "nudo_mm": [
+          -476,
+          0,
+          16
+        ],
+        "intervalo_axial_cara_mm": [
+          -484.5,
+          -453.5
+        ],
+        "ensayos": [
+          {
+            "desplazamiento_mm": 0.05,
+            "sentido_axial": -1,
+            "numero_lumps_exteriores": 1,
+            "lumps_en_intervalo_axial": 1,
+            "lumps": [
+              {
+                "x_mm": [
+                  -471.73893944696147,
+                  -460.90298702265386
+                ],
+                "volumen_mm3": 401.47134009903476,
+                "solapa_intervalo_axial": true
+              }
+            ],
+            "veredicto": "pasa"
+          },
+          {
+            "desplazamiento_mm": 0.05,
+            "sentido_axial": 1,
+            "numero_lumps_exteriores": 1,
+            "lumps_en_intervalo_axial": 1,
+            "lumps": [
+              {
+                "x_mm": [
+                  -471.6328709740379,
+                  -460.8715400571035
+                ],
+                "volumen_mm3": 401.12360737558737,
+                "solapa_intervalo_axial": true
+              }
+            ],
+            "veredicto": "pasa"
+          },
+          {
+            "desplazamiento_mm": 0.15,
+            "sentido_axial": -1,
+            "numero_lumps_exteriores": 1,
+            "lumps_en_intervalo_axial": 1,
+            "lumps": [
+              {
+                "x_mm": [
+                  -471.8449020276479,
+                  -460.9988514012862
+                ],
+                "volumen_mm3": 402.1652568544182,
+                "solapa_intervalo_axial": true
+              }
+            ],
+            "veredicto": "pasa"
+          },
+          {
+            "desplazamiento_mm": 0.15,
+            "sentido_axial": 1,
+            "numero_lumps_exteriores": 1,
+            "lumps_en_intervalo_axial": 1,
+            "lumps": [
+              {
+                "x_mm": [
+                  -471.5286109645417,
+                  -460.7756756784711
+                ],
+                "volumen_mm3": 400.4798103732831,
+                "solapa_intervalo_axial": true
+              }
+            ],
+            "veredicto": "pasa"
+          }
+        ]
+      }
+    ],
+    "limitacion": "El veredicto cuenta lumps que solapan el intervalo axial. No demuestra que el lazo completo permanezca en la cara finita. Se registran también lumps fuera del intervalo."
+  },
+  "distancias_caras": {
+    "metodo": "Para cada conducto, Ø5,05 mm, entrada 0,05 mm y giro 0,1° hacia la cara plana considerada; cilindro hasta L+5,20 mm y punta de 140°. Distancia mínima de cada herramienta a la cara finita, en Fusion. La selección se basa en distancia desde el nudo a las caras planas próximas; no se establece mínimo admisible.",
+    "redes": [
+      {
+        "red": 1,
+        "caras": [
+          {
+            "distancia_nudo_mm": 10.0,
+            "plano_origen_mm": [
+              -144.0,
+              0.0,
+              0.0
+            ],
+            "caja_x_mm": [
+              -144.0,
+              -144.0
+            ],
+            "distancias_envolventes_mm": [
+              2.6737103631661463,
+              16.751968793982314
+            ],
+            "distancia_minima_mm": 2.6737103631661463
+          }
+        ]
+      },
+      {
+        "red": 2,
+        "caras": [
+          {
+            "distancia_nudo_mm": 10.0,
+            "plano_origen_mm": [
+              -258.0,
+              0.0,
+              0.0
+            ],
+            "caja_x_mm": [
+              -258.0,
+              -258.0
+            ],
+            "distancias_envolventes_mm": [
+              2.6737103631661268,
+              13.973752492377239
+            ],
+            "distancia_minima_mm": 2.6737103631661268
+          }
+        ]
+      },
+      {
+        "red": 3,
+        "caras": [
+          {
+            "distancia_nudo_mm": 0,
+            "plano_origen_mm": [
+              -372,
+              0,
+              0
+            ],
+            "mediciones": [
+              {
+                "boca": 1,
+                "sentido_axial": -1,
+                "distancia_mm": 6.410762610809772
+              },
+              {
+                "boca": 1,
+                "sentido_axial": 1,
+                "distancia_mm": 6.1305627075335405
+              },
+              {
+                "boca": 2,
+                "sentido_axial": -1,
+                "distancia_mm": 9.997539476181245
+              },
+              {
+                "boca": 2,
+                "sentido_axial": 1,
+                "distancia_mm": 10.108850254389113
+              }
+            ],
+            "distancia_minima_mm": 6.1305627075335405,
+            "observacion": "La cara finita pasa por el nudo; se midieron ambos sentidos axiales."
+          },
+          {
+            "distancia_nudo_mm": 1.9999999999999574,
+            "plano_origen_mm": [
+              -374.0,
+              0.0,
+              0.0
+            ],
+            "caja_x_mm": [
+              -374.0,
+              -374.0
+            ],
+            "distancias_envolventes_mm": [
+              7.116513557964415,
+              14.01106047878024
+            ],
+            "distancia_minima_mm": 7.116513557964415
+          }
+        ]
+      },
+      {
+        "red": 4,
+        "caras": [
+          {
+            "distancia_nudo_mm": 10.0,
+            "plano_origen_mm": [
+              -486.0,
+              0.0,
+              0.0
+            ],
+            "caja_x_mm": [
+              -486.0,
+              -486.0
+            ],
+            "distancias_envolventes_mm": [
+              2.6737103631661148,
+              13.97375249237718
+            ],
+            "distancia_minima_mm": 2.6737103631661148
+          }
+        ]
+      }
+    ],
+    "estado": "no validado",
+    "limitacion": "Las cifras son salidas de measureMinimumDistance y no se usan como ligamento. En la red 3 ninguna cara contiene el nudo y la intersección con el plano X=-372 mm es nula."
+  },
+  "cara_adyacente_lump": {
+    "estado": "medido",
+    "metodo": "Fusion: engorde exterior de 0,2 mm, intersección del cuerpo y de sus caras. Importación cerrada sin guardar.",
+    "red_1": {
+      "boca": 1,
+      "desplazamiento_mm": 0.05,
+      "sentido_axial": -1,
+      "volumen_lump_mm3": 47.377453899614025,
+      "volumen_interseccion_mm3": 11.535421291169763,
+      "caras": [
+        {
+          "centroide_mm": [
+            -131.87506260931934,
+            -1.0064004184237214,
+            13.816917060034202
+          ],
+          "caja_mm": {
+            "min": [
+              -135.04900450698946,
+              -3.8401399242541583,
+              10.790115176037569
+            ],
+            "max": [
+              -128.76111638843304,
+              1.8306710169032474,
+              17.70920647141739
+            ]
+          },
+          "area_mm2": 53.37850236552282,
+          "area_interseccion_mm2": 33.204385057945586
+        },
+        {
+          "centroide_mm": [
+            -130.38214342482138,
+            -1.5349265506014715,
+            12.43907376729852
+          ],
+          "caja_mm": {
+            "min": [
+              -132.41699769695614,
+              -3.8401399242541583,
+              10.790115176037569
+            ],
+            "max": [
+              -128.76111638843304,
+              0.9458588498327664,
+              14.495347637358973
+            ]
+          },
+          "area_mm2": 20.89508170077427,
+          "area_interseccion_mm2": 20.504889309748364
+        },
+        {
+          "centroide_mm": [
+            -122.69200601298996,
+            11.855062142348023,
+            19.399845802136603
+          ],
+          "caja_mm": {
+            "min": [
+              -135.0493129079501,
+              -1.4927165780484852,
+              13.931088868986144
+            ],
+            "max": [
+              -109.01741844677404,
+              24.509659983636478,
+              24.599450295229566
+            ]
+          },
+          "area_mm2": 473.3850987584405,
+          "area_interseccion_mm2": 0.9886117580248143
+        },
+        {
+          "centroide_mm": [
+            -136.09133160586717,
+            -2.317725237397244,
+            15.259369405493572
+          ],
+          "caja_mm": {
+            "min": [
+              -139.21159194153415,
+              -5.312055062621429,
+              12.514063309745467
+            ],
+            "max": [
+              -132.95068709204995,
+              1.4927165780484741,
+              18.068911131013852
+            ]
+          },
+          "area_mm2": 53.378502365522664,
+          "area_interseccion_mm2": 2.987111030206828
+        }
+      ]
+    },
+    "red_2": {
+      "boca": 1,
+      "desplazamiento_mm": 0.05,
+      "sentido_axial": -1,
+      "volumen_lump_mm3": 47.64309920355357,
+      "volumen_registrado_mm3": 47.65833480212531,
+      "volumen_interseccion_mm3": 11.266743196688756,
+      "caras": [
+        {
+          "centroide_mm": [
+            -273.60370926049814,
+            10.801459366722025,
+            -41.143969847648236
+          ],
+          "caja_mm": {
+            "min": [
+              -301.53493907207815,
+              -1.8957187871687586,
+              -67.00020084315712
+            ],
+            "max": [
+              -246.60524652501158,
+              23.062140422469195,
+              -14.16533154816209
+            ]
+          },
+          "area_mm2": 1125.8865140349749,
+          "area_interseccion_mm2": 0.006343652503967678
+        },
+        {
+          "centroide_mm": [
+            -245.70429215425364,
+            -0.7118965888947028,
+            -13.878820199011539
+          ],
+          "caja_mm": {
+            "min": [
+              -249.39475347498842,
+              -3.8401399242541583,
+              -17.83466845183797
+            ],
+            "max": [
+              -242.761116388433,
+              1.8957187871687857,
+              -10.790115176037565
+            ]
+          },
+          "area_mm2": 52.69880579173522,
+          "area_interseccion_mm2": 31.44564177297046
+        },
+        {
+          "centroide_mm": [
+            -244.38214342482132,
+            -1.5349265506014755,
+            -12.439073767298511
+          ],
+          "caja_mm": {
+            "min": [
+              -246.4169976969561,
+              -3.8401399242541583,
+              -14.495347637358968
+            ],
+            "max": [
+              -242.761116388433,
+              0.9458588498327664,
+              -10.790115176037565
+            ]
+          },
+          "area_mm2": 20.89508170077415,
+          "area_interseccion_mm2": 20.504889309748247
+        },
+        {
+          "centroide_mm": [
+            -244.2062027910177,
+            12.053940491563097,
+            -19.42768940711874
+          ],
+          "caja_mm": {
+            "min": [
+              -249.73229925649827,
+              -0.9688417909227087,
+              -24.599450295229566
+            ],
+            "max": [
+              -238.361722500727,
+              24.50965998363648,
+              -13.891659956134017
+            ]
+          },
+          "area_mm2": 359.3512432383399,
+          "area_interseccion_mm2": 1.285776216285635
+        },
+        {
+          "centroide_mm": [
+            -249.09966118450762,
+            -2.9264294990343593,
+            -15.290612460715781
+          ],
+          "caja_mm": {
+            "min": [
+              -251.81965277982783,
+              -5.579800996822377,
+              -18.10834004386604
+            ],
+            "max": [
+              -246.26770074350176,
+              0.9688417909227365,
+              -12.245170865330572
+            ]
+          },
+          "area_mm2": 52.69880579173449,
+          "area_interseccion_mm2": 3.4486146400927655
+        }
+      ]
+    },
+    "red_4": {
+      "boca": 1,
+      "desplazamiento_mm": 0.05,
+      "sentido_axial": -1,
+      "volumen_lump_mm3": 47.643091729423546,
+      "volumen_registrado_mm3": 47.65834640611336,
+      "volumen_interseccion_mm3": 11.269688522032528,
+      "caras": [
+        {
+          "centroide_mm": [
+            -501.57912077528226,
+            10.79450746013871,
+            41.12454603845879
+          ],
+          "caja_mm": {
+            "min": [
+              -529.5349390720783,
+              -1.8957187871687844,
+              14.165331548162033
+            ],
+            "max": [
+              -474.60524652501164,
+              23.062140422469195,
+              67.00020084315713
+            ]
+          },
+          "area_mm2": 1124.0241957241922,
+          "area_interseccion_mm2": 0.006343652503981287
+        },
+        {
+          "centroide_mm": [
+            -473.7042921542536,
+            -0.711896588894698,
+            13.878820199011532
+          ],
+          "caja_mm": {
+            "min": [
+              -477.3947534749884,
+              -3.8401399242541583,
+              10.790115176037565
+            ],
+            "max": [
+              -470.76111638843304,
+              1.8957187871687715,
+              17.834668451837917
+            ]
+          },
+          "area_mm2": 52.698805791734074,
+          "area_interseccion_mm2": 31.446073262342644
+        },
+        {
+          "centroide_mm": [
+            -472.3821434248215,
+            -1.5349265506014875,
+            12.439073767298481
+          ],
+          "caja_mm": {
+            "min": [
+              -474.4169976969562,
+              -3.8401399242541583,
+              10.790115176037565
+            ],
+            "max": [
+              -470.76111638843304,
+              0.9458588498327664,
+              14.495347637358968
+            ]
+          },
+          "area_mm2": 20.895081700774305,
+          "area_interseccion_mm2": 20.504889309748336
+        },
+        {
+          "centroide_mm": [
+            -472.20615778273054,
+            12.054467230080583,
+            19.427984681155845
+          ],
+          "caja_mm": {
+            "min": [
+              -477.7322992564983,
+              -0.9688417909227298,
+              13.891659956133973
+            ],
+            "max": [
+              -466.36172250072696,
+              24.509659983636478,
+              24.599450295229566
+            ]
+          },
+          "area_mm2": 359.3915393393381,
+          "area_interseccion_mm2": 1.2857762164275954
+        },
+        {
+          "centroide_mm": [
+            -477.09966118450757,
+            -2.926429499034373,
+            15.290612460715764
+          ],
+          "caja_mm": {
+            "min": [
+              -479.81965277982783,
+              -5.579800996822377,
+              12.245170865330575
+            ],
+            "max": [
+              -474.26770074350173,
+              0.9688417909227076,
+              18.108340043865997
+            ]
+          },
+          "area_mm2": 52.698805791733896,
+          "area_interseccion_mm2": 3.448614639828086
+        }
+      ]
+    },
+    "red_3": {
+      "estado": "el nudo no está en una cara",
+      "boca": 1,
+      "desplazamiento_mm": 0.05,
+      "sentido_axial": -1,
+      "observacion": "Ninguna cara del cuerpo contiene el nudo según isPointOnFace con tolerancia 0,00001 mm. La cara plana X=-372 mm tampoco lo contiene; su intersección con la herramienta tiene área cero.",
+      "area_interseccion_cara_plana_x_menos_372_mm2": 0.0
+    }
+  }
+}
