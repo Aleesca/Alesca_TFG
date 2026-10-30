@@ -3,6 +3,8 @@ import math
 import sys
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
@@ -10,8 +12,17 @@ import calcular_maniobras_preliminares as motor
 import diagnosticar_maniobras_implantaciones as diagnosis
 
 
-def test_resumen_de_maniobras_conserva_el_veredicto_base():
-    full = json.loads(diagnosis.OUTPUT.read_text(encoding="utf-8"))
+@pytest.fixture(scope="module")
+def full_diagnosis():
+    if not diagnosis.OUTPUT.is_file():
+        pytest.skip(
+            "El diagnóstico completo es una salida local regenerable excluida de Git"
+        )
+    return diagnosis.load(diagnosis.OUTPUT)
+
+
+def test_resumen_de_maniobras_conserva_el_veredicto_base(full_diagnosis):
+    full = full_diagnosis
     saved = json.loads(diagnosis.SUMMARY.read_text(encoding="utf-8"))
     assert saved == diagnosis.implantation_verdict(full["alternativas"])
 
@@ -54,11 +65,16 @@ def test_route_stages_are_continuous_and_final_semi_tail_targets_dock():
                     state[3] = motor.wrap_angle(state[3])
             assert math.isclose(state[0], axle_x, abs_tol=0.02), (case_id, dock["id"])
             assert math.isclose(state[1], axle_y, abs_tol=0.02), (case_id, dock["id"])
-            assert abs(motor.wrap_angle(state[2] - heading)) < 1e-6, (case_id, dock["id"])
+            assert abs(motor.wrap_angle(state[2] - heading)) < 1e-6, (
+                case_id,
+                dock["id"],
+            )
 
 
-def test_diagnostic_never_claims_full_access_success_without_public_access_model():
-    result = diagnosis.load(diagnosis.OUTPUT)
+def test_diagnostic_never_claims_full_access_success_without_public_access_model(
+    full_diagnosis,
+):
+    result = full_diagnosis
     assert len(result["alternativas"]) >= 4
     assert result["tolerancia_posicional_m"] == 0.1
     for case in result["alternativas"]:
@@ -79,23 +95,38 @@ def test_diagnostic_never_claims_full_access_success_without_public_access_model
             assert checks["barrido_articulado_certificado"] is False
             assert checks["operacion_real_autorizada"] is False
             assert checks["area_fuera_parcela_exacta_m2"] >= 0
-            assert vehicle["entrada_marcha_atras"]["objetivo_en_perimetro_de_almacen"] is True
-            assert checks["convergencia_malla_0_1_vs_0_05"]["distancia_hausdorff_barridos_m"] >= 0
+            assert (
+                vehicle["entrada_marcha_atras"]["objetivo_en_perimetro_de_almacen"]
+                is True
+            )
+            assert (
+                checks["convergencia_malla_0_1_vs_0_05"][
+                    "distancia_hausdorff_barridos_m"
+                ]
+                >= 0
+            )
             assert vehicle["trayectoria"]["cola_semi_posterior_final_xy_m"]
-            assert vehicle["barrido_completo_geojson"]["type"] in {"Polygon", "MultiPolygon"}
+            assert vehicle["barrido_completo_geojson"]["type"] in {
+                "Polygon",
+                "MultiPolygon",
+            }
 
 
-def test_ems_sensitivities_are_explicit_and_dock_pose_is_measured():
-    result = diagnosis.load(diagnosis.OUTPUT)
+def test_ems_sensitivities_are_explicit_and_dock_pose_is_measured(full_diagnosis):
+    result = full_diagnosis
     plaza = next(x for x in result["alternativas"] if x["espacio_id"] == "ESP-ARA-03")
-    conventional = next(v for v in plaza["vehiculos"] if v["geometria"] == "convencional")
+    conventional = next(
+        v for v in plaza["vehiculos"] if v["geometria"] == "convencional"
+    )
     b_double = [v for v in plaza["vehiculos"] if v["geometria"] == "b_double"]
     duo = [v for v in plaza["vehiculos"] if v["geometria"] == "duo"]
     assert len(b_double) == len(duo) == 3
     assert conventional["barrido"]["area_fuera_parcela_exacta_m2"] > 0
     assert conventional["entrada_marcha_atras"]["resultado"] == "fallo"
     assert conventional["entrada_marcha_atras"]["radio_15_cabe_en_el_frente"] is False
-    assert all(v["barrido"]["estabilidad_en_marcha_atras_validada"] is False for v in duo)
+    assert all(
+        v["barrido"]["estabilidad_en_marcha_atras_validada"] is False for v in duo
+    )
     assert all("reservar espacio" in v["pendiente_duo"] for v in duo)
     assert all(
         v["barrido"]["alerta_articulacion_mayor_90deg_sin_significado_normativo"]
