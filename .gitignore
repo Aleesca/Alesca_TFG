@@ -27,6 +27,10 @@ dist/
 /results/definicion-piezas/deformacion-util-cul-02/*/*.12d
 /results/definicion-piezas/deformacion-util-cul-02/*/*.sta
 /results/definicion-piezas/deformacion-util-cul-02/*/*.cvg
+/results/definicion-piezas/deformacion-util-cul-02/*/precarga*.inp
+/results/definicion-piezas/deformacion-util-cul-02/*/corte/*.npz
 
 # Se conserva el archivo fuente oficial y los pasajes usados, no su árbol extraído
+/data/fabricacion/fuentes/definicion-piezas/calculix-2.22/CalculiX/
+# Extracción local anterior, fuera del conjunto de fuentes versionadas
 /data/emplazamiento/fuentes/definicion-piezas/calculix-2.22/CalculiX/

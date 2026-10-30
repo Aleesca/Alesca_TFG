@@ -32,3 +32,10 @@ las copias mediante el MCP con escritura, usando los documentos originales
 indicados abiertos. Sustituye el contenido de las copias «… entrega», las
 guarda y vuelve a exportarlas. Los valores de estudio no son dimensiones
 comerciales ni ajustes; cualquier cambio requiere repetir las comprobaciones.
+
+`fusion_diseno_entrega.py` importa funciones de
+`fusion_interfaces_piezas.py`. Ambos se conservan para reconstruir esta
+revisión; los F3D de esta carpeta son, además, entradas del constructor
+`fusion_estudio_fabricacion.py`. Conservar el STEP de intercambio no
+sustituye esas funciones ni acredita una secuencia de construcción
+paramétrica en el archivo nativo.

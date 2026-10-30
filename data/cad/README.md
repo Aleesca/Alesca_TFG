@@ -110,3 +110,19 @@ La [definición técnica de piezas](../../docs/definicion-tecnica-piezas.md)
 amplía la identificación de superficies mediante el MCP de Fusion y propone
 referencias y requisitos por función. Sus cotas nominales no añaden
 tolerancias de aceptación ni acreditan la conformidad UNE de un lote.
+
+Los JSON de [componentes](../../results/emplazamiento/componentes/)
+conservan el diagnóstico de volumen, la lectura de Fusion, las masas y las
+hipótesis de embalaje, lavado y cribado de equipos. Incluyen entradas,
+métodos, fórmulas, límites y huellas de las consultas y cálculos puntuales;
+sus nueve scripts auxiliares se retiraron del conjunto de trabajo.
+Las huellas de código identifican esas ejecuciones históricas, cuyo código
+puede recuperarse en Git. No se reinterpretan como una comprobación de
+archivos actuales ni se actualizan para aparentar una nueva ejecución.
+
+Los sondeos puntuales de conductos y equilibrado nominal se conservan en
+[conductos-y-equilibrado-nominal.json](../fabricacion/conductos-y-equilibrado-nominal.json).
+El constructor `fusion_cerrar_equilibrado.py` sigue utilizando funciones
+de `fusion_corregir_equilibrado_nominal.py`,
+`fusion_ligamentos_equilibrado.py` y `fusion_estudio_fabricacion.py`.
+Esas dependencias se conservan junto con los diseños nativos y los STEP.
