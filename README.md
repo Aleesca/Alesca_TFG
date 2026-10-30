@@ -29,12 +29,21 @@ está en las [intenciones de operaciones de mecanizado](plans/intenciones-operac
 | Carpeta | Contenido |
 | --- | --- |
 | [TFG_Memoria/](TFG_Memoria/README.md) | Memoria en LaTeX, bibliografía y figuras. |
-| [data/emplazamiento/](data/emplazamiento/README.md) | Datos, fuentes e instrucciones para reproducir los cálculos. |
+| [data/emplazamiento/](data/emplazamiento/README.md) | Datos y fuentes de parcelas, criterios y cálculos de emplazamiento. |
+| [data/fabricacion/](data/fabricacion/README.md) | Entradas, mediciones y fuentes de piezas, procesos y útiles. |
+| [data/distribucion-planta/fuentes/](data/distribucion-planta/fuentes/) | Fuentes de distribución y organización espacial. |
 | [data/cad/](data/cad/README.md) | Archivos STEP, parámetros derivados y límites de uso. |
 | [scripts/](scripts/) y [src/](src/) | Cálculos auxiliares y evaluador heredado de emplazamientos. |
 | `results/` | Salidas de los cálculos; las de emplazamiento se generan con los comandos indicados abajo. |
 | [tests/](tests/) | Pruebas del código y de reproducción. |
 | [docs/](docs/) y [specs/](specs/ESPECIFICACION.md) | Alcance, decisiones técnicas y contratos de los cálculos. |
+
+El [mapa del repositorio](docs/mapa-repositorio.html) muestra estas zonas.
+Cada asunto tiene un registro dueño; los demás documentos lo enlazan.
+Las consultas puntuales se retiran cuando su información útil ya está
+integrada. Se conservan las entradas, los resultados utilizados y las fuentes
+que los respaldan; las salidas regenerables quedan fuera de Git. Los límites
+ajenos al alcance no generan nuevos encargos por sí solos.
 
 ## Preparar el entorno
 
