@@ -173,7 +173,7 @@
   "huellas_sha256": {
     "data/fabricacion/suministro-preformas.json": "ff97f35a3019db2ae933dfeefcc70cfc1bba078af4c57534a200f2c47dc2b42f",
     "data/fabricacion/estudio-fabricacion.json": "b6642f2c7048dc4cc9c30ba16774c489ba64eb2538b0c86e2902180273bebc92",
-    "data/emplazamiento/fuentes/cierre-diseno/fuentes.json": "f17e883bc2fe32588726fc27391d9024aba8c1646807a9087d5a1dcc939b44f0",
+    "data/fabricacion/fuentes/cierre-diseno/fuentes.json": "f17e883bc2fe32588726fc27391d9024aba8c1646807a9087d5a1dcc939b44f0",
     "results/definicion-piezas/radios-culata-fusion.json": "798842f7dc91f31e315efd9ec831ff7c318b712db4a488ee7311b2e59d152699",
     "results/definicion-piezas/estudio-fabricacion-calculos.json": "8cb0c880ea93b90b3e51c17efb9dc85fe60891ae985b334722499f74b33c3298",
     "data/cad/estudio/preforma-culata-estudio.step": "51d38172a559a0d8f552e307b3961e0e530cecf1ea1db2dc108db802e38258b9",

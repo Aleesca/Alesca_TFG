@@ -59,7 +59,7 @@ del volumen anual sin rutas, tiempos, disponibilidad y recursos.
 ## Referencias comprobadas y selección
 
 Los originales y los hechos utilizados se conservan en el
-[catálogo de fuentes de esta envolvente](../data/emplazamiento/fuentes/distribucion-planta/envolvente-nave-fuentes.json),
+[catálogo de fuentes de esta envolvente](../data/distribucion-planta/fuentes/envolvente-nave-fuentes.json),
 con URL, fecha de consulta, localizador y cita. Las referencias tienen distinta
 utilidad; no forman una muestra de superficies necesarias por unidad producida.
 
@@ -71,7 +71,7 @@ utilidad; no forman una muestra de superficies necesarias por unidad producida.
 
 ### Cómo se han leído las superficies
 
-El [plano original de Toyota](../data/emplazamiento/fuentes/distribucion-planta/toyota-koromo-layout.pdf)
+El [plano original de Toyota](../data/distribucion-planta/fuentes/toyota-koromo-layout.pdf)
 es un plano de conjunto, sin cotas ni escala gráfica que permitan medir sus
 edificios con fiabilidad. Las superficies se toman de la tabla de la página,
 no de los píxeles. Sus aproximadamente 500.000 m² de parcela y 200.000 m² de
@@ -81,7 +81,7 @@ montaje general. Las fundiciones de culatas y de cigüeñales son instalaciones
 distintas del mecanizado. La distancia tecnológica de esta referencia impide
 usarla para dimensionar recursos actuales.
 
-En el [panel original de Baolide](../data/emplazamiento/fuentes/distribucion-planta/baolide-crankshaft-factory-site-plan.jpg),
+En el [panel original de Baolide](../data/distribucion-planta/fuentes/baolide-crankshaft-factory-site-plan.jpg),
 las cotas de 64 y 59 m concuerdan con los 3.776 m² de huella. Los 7.552 m² del
 campo 计容建筑面积 son superficie computable a efectos urbanísticos, distinta de
 los 3.975 m² del campo 总建筑面积. No se interpretan como dos plantas útiles ni

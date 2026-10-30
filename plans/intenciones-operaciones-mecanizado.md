@@ -59,7 +59,7 @@ suficientes salvo cambio de geometría o duda concreta sobre su alcance.
 3. **Definir desbarbado, limpieza y comprobación interior.** Seleccionar un
    método aplicable a las bocas e intersecciones concretas, con acceso,
    herramienta o equipo, secuencia y forma de comprobar retirada de rebabas
-   y residuos. La [cita de desbarbado](../data/emplazamiento/fuentes/planificacion-procesos/desbarbado-conductos/cita-permitida-2026-10-28.json)
+   y residuos. La [cita de desbarbado](../data/fabricacion/fuentes/planificacion-procesos/desbarbado-conductos/cita-permitida-2026-10-28.json)
    conserva candidatos y límites; no demuestra una solución adoptada.
    Exigir evidencia que cubra el diámetro tolerado y la intersección oblicua,
    o proponer una alternativa justificada. Precisar qué permite definir el
@@ -68,7 +68,7 @@ suficientes salvo cambio de geometría o duda concreta sobre su alcance.
    mientras la liberación siga sin fundamento suficiente.
 4. **Pasar de categorías de catálogo a candidatos de corte justificables.**
    Resolver qué condición e intervalo de material sustentan cada selección.
-   Las [citas de corte](../data/emplazamiento/fuentes/planificacion-procesos/corte-recomendaciones/cita-permitida-2026-10-28.json)
+   Las [citas de corte](../data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/cita-permitida-2026-10-28.json)
    no acreditan la dureza de suministro. Si falta el dato de lote, estudiar
    si un intervalo documentado y una hipótesis explícita permiten una
    estimación preliminar, conservando su sensibilidad y límite de uso.

@@ -3,7 +3,7 @@
   "alcance": "Registro corregido de fuentes tecnicas primarias abiertas y catalogadas para soluciones de procesos posteriores de ciguenal, desbarbado interior e inspeccion, y perfilado en culata. Separa estrictamente hechos publicados, inferencias tecnicas, parametros elegidos de diseno e hipotesis/comprobaciones pendientes.",
   "regla_integridad": "No se atribuyen a fuentes comerciales parametros elegidos de diseno ni estimaciones de calculo interno. Cada fila distingue lo que la fuente publica textualmente frente a las hipotesis de ingenieria adoptadas por el equipo.",
   "vj3_resolucion_pregunta": {
-    "archivo_revisado": "data/emplazamiento/fuentes/planificacion-procesos/desbarbado-conductos/VJ3-ViewTech_Borescopes_2.2mm_Brochure_0324.pdf",
+    "archivo_revisado": "data/fabricacion/fuentes/planificacion-procesos/desbarbado-conductos/VJ3-ViewTech_Borescopes_2.2mm_Brochure_0324.pdf",
     "sha256": "81CE899933B0EC7D4876EBFA8AEFFB55D6C148CCAE2A08FFDB838186D5A25345",
     "hechos_publicados": "Diametro exterior 2,2 mm; articulacion mecanica 180 +/- 10 grados; FOV 120 +/- 10 grados; profundidad de campo (DOF) 3,0 a 50,0 mm. No publica radio de curvatura distal ni diametro de conducto requerido para articular.",
     "inferencias_tecnicas": "En un conducto de diametro 4,95-5,05 mm, el hueco radial centrado es de ~1,38 mm, inferior al limite minimo de enfoque de 3,0 mm. La ficha no demuestra que la articulacion funcione en el conducto.",
@@ -15,7 +15,7 @@
       "fabricante": "Gradient Lens Corporation (Hawkeye Borescopes)",
       "url": "https://www.hawkeyeborescopes.com/product/hawkeye-pro-microslim-borescope/",
       "archivos": [
-        "data/emplazamiento/fuentes/planificacion-procesos/soluciones-procesos/hawkeye-pro-microslim.html"
+        "data/fabricacion/fuentes/planificacion-procesos/soluciones-procesos/hawkeye-pro-microslim.html"
       ],
       "sha256": {
         "hawkeye-pro-microslim.html": "27E9147A4A970D5084881D77A86CC38EF9CDAD8B9010EBAB1D02B578AD079D04"
@@ -43,8 +43,8 @@
       "url": "https://www.emag.com/industries-solutions/technologies/ecm-technologies/ecm-deburring/",
       "url_maquina_asociada": "https://www.emag.com/machines/ecm-pecm-machines/pi-800.html",
       "archivos": [
-        "data/emplazamiento/fuentes/planificacion-procesos/soluciones-procesos/emag-ecm-deburring.html",
-        "data/emplazamiento/fuentes/planificacion-procesos/soluciones-procesos/emag-pi-800.html"
+        "data/fabricacion/fuentes/planificacion-procesos/soluciones-procesos/emag-ecm-deburring.html",
+        "data/fabricacion/fuentes/planificacion-procesos/soluciones-procesos/emag-pi-800.html"
       ],
       "sha256": {
         "emag-ecm-deburring.html": "0C801BB8A987B7F6C9053475661105BD85507A36A70A3E777E596D837E2DFCC9",
@@ -69,8 +69,8 @@
       "url": "https://www.horn-group.com/mx/products/ultra-hard-cutting-materials",
       "url_documento_asociado": "https://www.horn-group.com/fileadmin/main-website/Flyer/2024/INFO-1-24-Supermini.pdf",
       "archivos": [
-        "data/emplazamiento/fuentes/planificacion-procesos/soluciones-procesos/horn-pcd-ultra-hard.html",
-        "data/emplazamiento/fuentes/planificacion-procesos/soluciones-procesos/horn-supermini-flyer.pdf"
+        "data/fabricacion/fuentes/planificacion-procesos/soluciones-procesos/horn-pcd-ultra-hard.html",
+        "data/fabricacion/fuentes/planificacion-procesos/soluciones-procesos/horn-supermini-flyer.pdf"
       ],
       "sha256": {
         "horn-pcd-ultra-hard.html": "E2F6494A4D585F5D3BA75B65F231D3C2E3F9618CB2DC884AE273BFA0DDF03AEF",
@@ -93,7 +93,7 @@
       "fabricante": "LPW Reinigungssysteme GmbH",
       "url": "https://www.lpw-reinigungssysteme.de/baureihen/powerjet-ein-mehrkammerflutanlage",
       "archivos": [
-        "data/emplazamiento/fuentes/planificacion-procesos/soluciones-procesos/lpw-powerjet-de.html"
+        "data/fabricacion/fuentes/planificacion-procesos/soluciones-procesos/lpw-powerjet-de.html"
       ],
       "sha256": {
         "lpw-powerjet-de.html": "1CFC473EEBDD91C887FBA1D586F692BC0D519175B1C349500D69F943C4AC3680"
@@ -114,7 +114,7 @@
       "id": "ovako-42crmo4",
       "fabricante": "Ovako AB",
       "archivos": [
-        "data/emplazamiento/fuentes/cierre-diseno/ovako-42crmo4.pdf"
+        "data/fabricacion/fuentes/cierre-diseno/ovako-42crmo4.pdf"
       ],
       "sha256": {
         "ovako-42crmo4.pdf": "3D475EE646A38F5CEF62B9FC17DC9C6BD2AE7FF6A8458749EF9C355AD46B4F2D"
@@ -138,7 +138,7 @@
       "id": "bohler-v320-42crmo4",
       "fabricante": "voestalpine BOHLER Edelstahl GmbH & Co KG",
       "archivos": [
-        "data/emplazamiento/fuentes/cierre-diseno/bohler-v320-42crmo4.pdf"
+        "data/fabricacion/fuentes/cierre-diseno/bohler-v320-42crmo4.pdf"
       ],
       "sha256": {
         "bohler-v320-42crmo4.pdf": "D1B6A2B22A26B76CA596C1E73165DAD2F1D7F796340C3D97AA0CB2B212A1E301"

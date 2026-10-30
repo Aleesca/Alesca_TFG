@@ -8,12 +8,12 @@
       "entidad": "Toyota Motor Corporation",
       "titulo": "Description of the Koromo Plant; Table 1-5. Facilities of the Koromo Plant (1938)",
       "url": "https://www.toyota-global.com/company/history_of_toyota/75years/text/taking_on_the_automotive_business/chapter2/section4/item4.html",
-      "ruta": "data/emplazamiento/fuentes/distribucion-planta/toyota-koromo-source.html",
+      "ruta": "data/distribucion-planta/fuentes/toyota-koromo-source.html",
       "fecha_consulta": "2026-10-26",
       "fecha_objeto": "Instalaciones de 1938; plano hacia abril de 1939",
       "grafico": {
         "url": "https://www.toyota-global.com/company/history_of_toyota/75years/common/pdf/l01_02_04_04_01.pdf",
-        "ruta": "data/emplazamiento/fuentes/distribucion-planta/toyota-koromo-layout.pdf",
+        "ruta": "data/distribucion-planta/fuentes/toyota-koromo-layout.pdf",
         "pagina": 1,
         "tipo": "Plano general del complejo, sin cotas ni escala gráfica utilizable",
         "comprobacion": "Página completa renderizada e inspeccionada; distingue preparación, mecanizado, montaje, almacenes y servicios. No es un plano interior de las líneas."
@@ -70,13 +70,13 @@
       "entidad": "Shenyang Municipal Natural Resources Bureau, delegación de Liaozhong",
       "titulo": "Propuesta de nave estándar de Baolide para producir 100.000 cigüeñales al año",
       "url": "https://zrzyj.shenyang.gov.cn/zxbs/gsgg/jsxmfapqphgs/202208/t20220822_4105784.html",
-      "ruta": "data/emplazamiento/fuentes/distribucion-planta/baolide-shenyang-source.html",
+      "ruta": "data/distribucion-planta/fuentes/baolide-shenyang-source.html",
       "fecha_consulta": "2026-10-26",
       "fecha_documento": "2021-12-27",
       "fecha_documento_localizador": "PubDate y texto de la página; fecha del panel. No se toma la fecha de la ruta URL.",
       "grafico": {
         "url": "https://zrzyj.shenyang.gov.cn/files/ueditor/GTZYJ/jsp/upload/image/20211101/1635717493420035730.jpg",
-        "ruta": "data/emplazamiento/fuentes/distribucion-planta/baolide-crankshaft-factory-site-plan.jpg",
+        "ruta": "data/distribucion-planta/fuentes/baolide-crankshaft-factory-site-plan.jpg",
         "pagina": "Panel único",
         "tipo": "Plano general de parcela acotado, tabla de superficies e imagen de proyecto",
         "comprobacion": "Inspección de imagen original de 4000 x 4000 píxeles; revisión ampliada de la tabla derecha y las cotas de la nave."
@@ -144,12 +144,12 @@
       "entidad": "Wagnerplanung, ficha de proyecto estructural",
       "titulo": "Produktionsgebäude Bau 148 / Karossenhaus Bau 30",
       "url": "https://wagnerplanung.de/project/produktionsgebaeude-bau-148-karossenhaus-bau-30/",
-      "ruta": "data/emplazamiento/fuentes/distribucion-planta/daimler-bau148-source.html",
+      "ruta": "data/distribucion-planta/fuentes/daimler-bau148-source.html",
       "fecha_consulta": "2026-10-26",
       "fecha_objeto": "Obra 2006–2007",
       "grafico": {
         "tipo": "Fotografías incluidas en la ficha; sin plano interior acotado",
-        "ruta": "data/emplazamiento/fuentes/distribucion-planta/daimler-bau148-source.html",
+        "ruta": "data/distribucion-planta/fuentes/daimler-bau148-source.html",
         "pagina": null,
         "limite": "Las dimensiones se toman del texto, no de las fotografías. El HTML conserva la ficha y los enlaces originales a sus fotografías."
       },
@@ -199,11 +199,11 @@
     "caracter": "Parámetro propio de exploración, no superficie deducida de estas referencias ni dimensionado por capacidad. Fundamento, alcance y comprobaciones en docs/envolvente-nave.md."
   },
   "huellas_sha256": {
-    "data/emplazamiento/fuentes/distribucion-planta/toyota-koromo-source.html": "41b26a3e8cfccb55d4dac549ffb7737e88b15248ebbfbe2268e182368f45e87a",
-    "data/emplazamiento/fuentes/distribucion-planta/toyota-koromo-layout.pdf": "7403be50400f4219d57a6961bb89d59ae1a1be790b652ce0ba2c976d4f60fc59",
-    "data/emplazamiento/fuentes/distribucion-planta/baolide-shenyang-source.html": "42152ecd203450861b6bdad3b8208faa20558e95ccf8fa9a5f18ea0eb05869bb",
-    "data/emplazamiento/fuentes/distribucion-planta/baolide-crankshaft-factory-site-plan.jpg": "fcd20efbdf64f5c4edc9654638ea50c2aa2457aabc9edc6d78f8d2029b34be6d",
-    "data/emplazamiento/fuentes/distribucion-planta/daimler-bau148-source.html": "f0cad282b855c26f055614df2ca57cdddfce455ae1e3b44a2fedf320cfcaae05",
+    "data/distribucion-planta/fuentes/toyota-koromo-source.html": "41b26a3e8cfccb55d4dac549ffb7737e88b15248ebbfbe2268e182368f45e87a",
+    "data/distribucion-planta/fuentes/toyota-koromo-layout.pdf": "7403be50400f4219d57a6961bb89d59ae1a1be790b652ce0ba2c976d4f60fc59",
+    "data/distribucion-planta/fuentes/baolide-shenyang-source.html": "42152ecd203450861b6bdad3b8208faa20558e95ccf8fa9a5f18ea0eb05869bb",
+    "data/distribucion-planta/fuentes/baolide-crankshaft-factory-site-plan.jpg": "fcd20efbdf64f5c4edc9654638ea50c2aa2457aabc9edc6d78f8d2029b34be6d",
+    "data/distribucion-planta/fuentes/daimler-bau148-source.html": "f0cad282b855c26f055614df2ca57cdddfce455ae1e3b44a2fedf320cfcaae05",
     "docs/envolvente-nave.md": "8e48ebbe76da3b4d84af8c7bfb10917a7796905e82e883f65afa00dd23636fad"
   }
 }

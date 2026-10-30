@@ -299,7 +299,7 @@
     "CIG_taladros_error_profundidad_absoluta"
   ],
   "fuentes": [
-    "data/emplazamiento/fuentes/cierre-diseno/fuentes.json"
+    "data/fabricacion/fuentes/cierre-diseno/fuentes.json"
   ],
   "geometria_torsion": {
     "fecha_utc": "2026-10-27T15:40:43.354590+00:00",

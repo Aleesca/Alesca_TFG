@@ -92,7 +92,7 @@ los originales y las revisiones anteriores de entrega no la sustituyen. CoroPlus
 ToolGuide aportará candidatos y recomendaciones de corte; Tool Library,
 referencias y conjuntos para contrastar su acceso en Fusion.
 
-La selección de condiciones de corte sigue aplazada. Las únicas durezas de catálogo que pueden citarse junto a los materiales, y solo con su frase de límite, están en la [cita permitida del 2026-10-28](../data/emplazamiento/fuentes/planificacion-procesos/corte-recomendaciones/cita-permitida-2026-10-28.json): 330 HB es la nominal de P2.5.Z.HT y no es la del 42CrMo4 recibido +QT; 90 HB es la nominal de N1.3.C.AG y no es la de la culata T5. La página no nombra esas aleaciones ni el temple T5. El ensayo de fresa de roscar a 310 HB no entra en las fichas. Los valores kc1 de catálogo no son la fuerza de corte del caso. 311 HB no es la dureza de suministro.
+La selección de condiciones de corte sigue aplazada. Las únicas durezas de catálogo que pueden citarse junto a los materiales, y solo con su frase de límite, están en la [cita permitida del 2026-10-28](../data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/cita-permitida-2026-10-28.json): 330 HB es la nominal de P2.5.Z.HT y no es la del 42CrMo4 recibido +QT; 90 HB es la nominal de N1.3.C.AG y no es la de la culata T5. La página no nombra esas aleaciones ni el temple T5. El ensayo de fresa de roscar a 310 HB no entra en las fichas. Los valores kc1 de catálogo no son la fuerza de corte del caso. 311 HB no es la dureza de suministro.
 
 El complemento CoroPlus Tool Library 1.2.2 está instalado y existe una
 [consulta anterior](preformas-fabricabilidad.md#consulta-de-coroplus).
@@ -128,13 +128,13 @@ y casos, según las intenciones enlazadas al inicio.
 
 - [Sargent, 2013, §3.2](https://informs-sim.org/wsc13papers/includes/files/027.pdf):
   adecuación al propósito y precisión requerida;
-  [PDF conservado](../data/emplazamiento/fuentes/planificacion-procesos/sargent-verificacion-validacion-2013.pdf).
+  [PDF conservado](../data/fabricacion/fuentes/planificacion-procesos/sargent-verificacion-validacion-2013.pdf).
 - [Lee y Haynes, NIST, 1987](https://www.nist.gov/publications/finite-element-analysis-flexible-fixturing-system):
   fuerzas, áreas y condiciones de contacto en utillajes;
-  [fuente conservada](../data/emplazamiento/fuentes/cierre-diseno/nist-flexible-fixturing.html).
+  [fuente conservada](../data/fabricacion/fuentes/cierre-diseno/nist-flexible-fixturing.html).
 - [Guía de convergencia de Mechanical](https://ansyshelp.ansys.com/public/Views/Secured/corp/v242/en/wb_sim/ds_Convergence.html):
   refinamiento ligado a resultados seleccionados;
-  [HTML conservado](../data/emplazamiento/fuentes/planificacion-procesos/ansys-convergencia-adaptativa.html).
+  [HTML conservado](../data/fabricacion/fuentes/planificacion-procesos/ansys-convergencia-adaptativa.html).
 - [Complemento CoroPlus para Fusion](https://apps.autodesk.com/FUSION/en/Detail/HelpDoc?appId=5686383698852266117&appLang=en&os=Win64):
   integración y limitación para torneado;
-  [HTML conservado](../data/emplazamiento/fuentes/planificacion-procesos/coroplus-integracion-fusion.html).
+  [HTML conservado](../data/fabricacion/fuentes/planificacion-procesos/coroplus-integracion-fusion.html).

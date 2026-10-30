@@ -3,11 +3,11 @@
   "control_entradas": {
     "archivos": [
       {
-        "archivo": "data/fabricacion/comprobacion-conductos-2026-10-29.json",
+        "archivo": "data/fabricacion/comprobacion-conductos.json",
         "sha256_lectura": "af5d8f0ed9955660617fec4b24fb6551442551c2f283e19cec59e02ebc6737bc"
       },
       {
-        "archivo": "data/fabricacion/acceso-cajas-envolvente-2026-10-29.json",
+        "archivo": "data/fabricacion/acceso-cajas.json",
         "sha256_lectura": "b42fac139dea12f860b08d365d38749d2a80ca68e260ba42635188443df832d4"
       },
       {

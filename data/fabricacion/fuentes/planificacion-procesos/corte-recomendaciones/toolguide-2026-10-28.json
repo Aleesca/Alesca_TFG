@@ -260,7 +260,7 @@
         "tolerancia_de_estudio": "Ø6,000–6,010 mm. H9 escribió 0,03 mm de tolerancia superior, más ancha que 0,010 mm."
       },
       "resultado": null,
-      "bloqueo": "En el primer intento, con H9 y DTOLU 0,03 el botón se activó, pero pulsarlo no abandonó la página de parámetros y no salió ninguna petición. Al repetirlo con la sesión restaurada, las dos profundidades quedaron en 11,42 mm y Get results sigue desactivado: la profundidad de mecanizado debe ser menor que 11,42 mm y la de la característica mayor que 11,42 mm. No se ha escrito una segunda profundidad. El prenúcleo Ø3 del eje de escape 1, en data/fabricacion/medicion-prenucleo-guia-escape-2026-10-29.json, mide 10,187785 mm de extensión axial, por debajo de 11,424 mm, y no se usa como DEPTHF. No hay referencia de herramienta."
+      "bloqueo": "En el primer intento, con H9 y DTOLU 0,03 el botón se activó, pero pulsarlo no abandonó la página de parámetros y no salió ninguna petición. Al repetirlo con la sesión restaurada, las dos profundidades quedaron en 11,42 mm y Get results sigue desactivado: la profundidad de mecanizado debe ser menor que 11,42 mm y la de la característica mayor que 11,42 mm. No se ha escrito una segunda profundidad. El prenúcleo Ø3 del eje de escape 1, en data/fabricacion/mediciones-cad-operaciones-fusion.json#/prenucleos/guia_escape, mide 10,187785 mm de extensión axial, por debajo de 11,424 mm, y no se usa como DEPTHF. No hay referencia de herramienta."
     },
     {
       "operacion": "Ensanche de una guía de admisión, de Ø3 a Ø6",
@@ -337,7 +337,7 @@
         "TCHA": "Sin grado. No se repitió en admisión el intento H7 de la guía de escape.",
         "tolerancia_de_estudio": "Ø6,000–6,010 mm. El resultado guardado no acredita esa ventana."
       },
-      "prenucleo": "Primera admisión, eje 5 en results/definicion-piezas/longitudes-cule02.json. Cara Ø3 de data/fabricacion/medicion-prenucleo-guia-admision-2026-10-29.json: diámetro 3,000 mm y extensión axial 10,484341 mm, menor que 11,847 mm. No sirve como DEPTHF. El índice 697 vale solo para esa importación.",
+      "prenucleo": "Primera admisión, eje 5 en results/definicion-piezas/longitudes-cule02.json. Cara Ø3 de data/fabricacion/mediciones-cad-operaciones-fusion.json#/prenucleos/guia_admision: diámetro 3,000 mm y extensión axial 10,484341 mm, menor que 11,847 mm. No sirve como DEPTHF. El índice 697 vale solo para esa importación.",
       "resultado_primero": {
         "familia": "CoroDrill 860",
         "referencia": "860.1-0600-018A1-NM H10F",
@@ -374,7 +374,7 @@
       "dureza_nominal_toolguide": {"valor": 86, "unidad": "HB"},
       "tarea": "Widening of hole with demand on shoulder",
       "maquina_de_la_consulta": "Machining Center 01, 18,5 kW, 12000 1/min. Al abrir la tarea el formulario ofrecía la máquina universal de 200 kW; se cambió al centro 01.",
-      "prenucleo": "Eje de escape 1. Cara Ø30 de data/fabricacion/medicion-prenucleo-asiento-escape-2026-10-29.json: diámetro 30,000 mm y extensión axial 7,828502 mm, índice 593 solo de esa importación. Es la pared coaxial medida, no un fondo de caja.",
+      "prenucleo": "Eje de escape 1. Cara Ø30 de data/fabricacion/mediciones-cad-operaciones-fusion.json#/prenucleos/asiento_escape: diámetro 30,000 mm y extensión axial 7,828502 mm, índice 593 solo de esa importación. Es la pared coaxial medida, no un fondo de caja.",
       "entradas_escritas": {
         "condicion_superficial": "Light skin",
         "corte": "Continuous cut",
@@ -410,7 +410,7 @@
       "dureza_nominal_toolguide": {"valor": 86, "unidad": "HB"},
       "tarea": "Widening of hole with demand on shoulder",
       "maquina_de_la_consulta": "Machining Center 01, 18,5 kW, 12000 1/min. Se conservó la de la consulta del asiento de escape.",
-      "prenucleo": "Primera admisión, eje 5. Cara Ø34 de data/fabricacion/medicion-prenucleo-asiento-admision-2026-10-29.json: diámetro 34 mm y extensión axial 1,396576 mm, índice 594 solo de esa importación. Es la pared coaxial medida, no un fondo de caja.",
+      "prenucleo": "Primera admisión, eje 5. Cara Ø34 de data/fabricacion/mediciones-cad-operaciones-fusion.json#/prenucleos/asiento_admision: diámetro 34 mm y extensión axial 1,396576 mm, índice 594 solo de esa importación. Es la pared coaxial medida, no un fondo de caja.",
       "entradas_escritas": {
         "condicion_superficial": "Light skin",
         "corte": "Continuous cut",

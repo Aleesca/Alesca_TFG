@@ -399,7 +399,7 @@ sin guardar la nube.
 Después ejecutar `scripts/representar_radios_culata.py` y
 `scripts/verificar_suministro_preformas.py` mediante `scripts/uv.ps1 run --locked python`.
 
-El [registro de fuentes](../data/emplazamiento/fuentes/estudio-fabricacion/fuentes.json)
+El [registro de fuentes](../data/fabricacion/fuentes/estudio-fabricacion/fuentes.json)
 conserva páginas y pasajes. [Enerpac](https://www.enerpac.com/en-US/resources/education/the-321-locating-principle)
 fundamenta localizar, apoyar y sujetar como funciones distintas;
 la [guía FIA](https://www.forging.org/Common/Uploaded%20files/Design%20Engineering%20Center/Product%20Design%20Guide%20for%20Forging.pdf)

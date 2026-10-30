@@ -67,7 +67,7 @@
   "fuentes_solver": [
     {
       "url": "http://www.dhondt.de/ccx_2.22.pdf",
-      "ruta": "data/emplazamiento/fuentes/definicion-piezas/calculix-2.22-manual.pdf",
+      "ruta": "data/fabricacion/fuentes/definicion-piezas/calculix-2.22-manual.pdf",
       "fecha_lectura": "2026-10-28",
       "paginas": [
         100,
@@ -87,7 +87,7 @@
     },
     {
       "url": "http://www.dhondt.de/calculix_2.22_4win.zip",
-      "ruta": "data/emplazamiento/fuentes/definicion-piezas/calculix-2.22-readme-windows.txt",
+      "ruta": "data/fabricacion/fuentes/definicion-piezas/calculix-2.22-readme-windows.txt",
       "fecha_lectura": "2026-10-28",
       "hecho": "ccx_static enlaza SPOOLES y PaStiX; ccx_dynamic requiere MKL externa."
     }

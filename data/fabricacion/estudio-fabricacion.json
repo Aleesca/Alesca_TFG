@@ -10,7 +10,7 @@
                     ],
     "fuentes":  {
                     "fusion":  "results/definicion-piezas/estudio-fabricacion-fusion.json",
-                    "fuentes_tecnicas":  "data/emplazamiento/fuentes/estudio-fabricacion/fuentes.json"
+                    "fuentes_tecnicas":  "data/fabricacion/fuentes/estudio-fabricacion/fuentes.json"
                 },
     "materiales_hipotesis":  {
                                  "aluminio":  {

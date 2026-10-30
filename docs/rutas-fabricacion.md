@@ -62,8 +62,8 @@ La comprobación de tapa y junta usa la culata suelta
 El montaje nominal ensayado cubre las tres huellas y no intersecta los
 sólidos de tapa y culata; no acredita tolerancias, apriete ni estanqueidad.
 Las mediciones y su alcance están en
-[la lectura de componentes](../data/fabricacion/tapa-culata-step-2026-10-28.json)
-y [la alineación](../data/fabricacion/tapa-culata-alineacion-2026-10-28.json).
+[la lectura de componentes](../data/fabricacion/mediciones-cad-operaciones-fusion.json#/tapa/step)
+y [la alineación](../data/fabricacion/mediciones-cad-operaciones-fusion.json#/tapa/alineacion).
 CUL-5 y CUL-6 conservan la exclusión del mecanizado de entrega mientras no
 se justifique otra función; siguen correspondiéndoles limpieza y control.
 
@@ -76,7 +76,7 @@ revisión; la comunicación geométrica tampoco demuestra ausencia de rebabas.
 
 Las ventanas 65–100 HBW y 270–320 HBW son hipótesis de suministro, no
 medidas de lote. Las consultas de
-[ToolGuide](../data/emplazamiento/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-2026-10-28.json)
+[ToolGuide](../data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-2026-10-28.json)
 conservan material, tarea, entradas, herramientas y condiciones recomendadas.
 Las máquinas y durezas nominales del formulario no se convierten en equipos
 de planta ni propiedades medidas. La consulta de torneado de muñequilla no
@@ -87,7 +87,7 @@ Las CoroBore 825 estudiadas no se adoptan para el perfil de las cajas:
 sus plaquitas de radio 0,2 mm no reproducen el R0,080 exterior ni el R0,020
 interior. La selección elegida de apertura y perfilado especial está en
 «Acabado de las ocho cajas con perfilador especial». El
-[dictamen de catálogo](../data/fabricacion/enjuiciamiento-cajas-asiento-2026-10-29.json)
+[dictamen de catálogo](../data/fabricacion/acceso-cajas.json#/dictamen_catalogo)
 conserva el alcance de las alternativas descartadas. Los tiempos aislados
 de ToolGuide no constituyen tiempos de la ruta completa.
 Los [casos de comprobación de amarres](../data/fabricacion/casos-comprobacion-amarres.json)
@@ -449,14 +449,14 @@ recalculan sus magnitudes: se utilizan sus funciones y decisiones del caso,
 sin presentar sus hipótesis numéricas como capacidad o encaje acreditados.
 
 Los precedentes de JLR y GROB y su alcance están en el
-[catálogo inicial](../data/emplazamiento/fuentes/distribucion-planta/fuentes.json).
+[catálogo inicial](../data/distribucion-planta/fuentes/fuentes.json).
 Respaldan estudiar mecanizado, lavado y control dentro de cada familia, pero
 no transfieren geometría, ciclo ni estaciones al caso. En particular, la
 instalación de asientos/guías del ejemplo GROB queda fuera de nuestra ruta.
 
 Se contrastan además cuatro fuentes primarias, abiertas el 2026-10-26. Las
 copias, citas y localizadores se conservan en
-[rutas-fuentes.json](../data/emplazamiento/fuentes/distribucion-planta/rutas-fuentes.json).
+[rutas-fuentes.json](../data/distribucion-planta/fuentes/rutas-fuentes.json).
 
 | Fuente y pasaje | Aportación al recorrido | Límite de la aplicación |
 | --- | --- | --- |

@@ -6,7 +6,7 @@
     "results/definicion-piezas/mallas/export-calculix/malla4-10mm-tet10.csv.gz": "9ae83a6340ef407e11c1053ea79114b4d52879ceac42a4368f7dd91b462feeea",
     "results/definicion-piezas/deformacion-util-cul-02/malla4-10mm/geometria.inp": "9dde13cb763d9c4d447c78186d3410264b2e5915becb0eacda732408c7948371",
     "scripts/diagnosticar_jacobianos_cul_02.py": "7fdcfea67e64ec5ef0a5ccb7d352839e387a7ba903d711380a6bd538b693e974",
-    "data/emplazamiento/fuentes/definicion-piezas/calculix-2.22/nodes.f": "d16c464a1bec87a2978e7dca669dc6d394993f83fa2d16d224ab8bb6c82b1325"
+    "data/fabricacion/fuentes/definicion-piezas/calculix-2.22/nodes.f": "d16c464a1bec87a2978e7dca669dc6d394993f83fa2d16d224ab8bb6c82b1325"
   },
   "elementos": [
     {

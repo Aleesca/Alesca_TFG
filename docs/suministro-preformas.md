@@ -22,7 +22,7 @@ conserva las equivalencias candidatas y la alternativa T6 sin aprobar. La
 fuente nueva de aluminio solo lista lingote para refundición: no garantiza
 una culata T5. Ovako publica propiedades dependientes de sección para
 barra +QT; tampoco garantiza este forjado. Véanse las copias y límites en
-el [registro de fuentes](../data/emplazamiento/fuentes/cierre-diseno/fuentes.json).
+el [registro de fuentes](../data/fabricacion/fuentes/cierre-diseno/fuentes.json).
 
 Se eligen los siguientes **objetivos de compra del estudio**, sujetos a
 viabilidad. No son propiedades medidas ni mínimos atribuidos a una norma:

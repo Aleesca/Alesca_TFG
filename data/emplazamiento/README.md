@@ -104,7 +104,7 @@ no las convierte en entradas del cálculo:
   antecedente identificado en `infraestructuras-inmuebles.json`. La página 1
   publica la aprobación y el texto refundido de entonces; no sustituye la
   modificación 5 de 2024 citada por el registro.
-- [LPW PowerJet 670 T4 Twin CNp de segunda mano](fuentes/produccion/lpw-powerjet-670-t4-twin-cnp-ficha-usado.pdf):
+- [LPW PowerJet 670 T4 Twin CNp de segunda mano](../fabricacion/fuentes/produccion/lpw-powerjet-670-t4-twin-cnp-ficha-usado.pdf):
   referencia descartada en `produccion-preliminar.json`. La página 1 describe
   ese modelo concreto; sus dimensiones y consumos no se transfieren al caso
   PowerJet 960 T3 Triple utilizado como referencia.

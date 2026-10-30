@@ -5,8 +5,8 @@
     "fuente_fabricante": "Sandvik Coromant (catalogo oficial y API de producto). Se sustituye la fuente de distribuidor Hailtools para cotas oficiales.",
     "conjunto_admision_c4": {
       "cuerpo_825_45TC09_C4": {
-        "ruta_archivo_guardado": "data/emplazamiento/fuentes/planificacion-procesos/corte-recomendaciones/sandvik-825-45TC09-C4-fabricante.html",
-        "manual_pdf": "data/emplazamiento/fuentes/planificacion-procesos/corte-recomendaciones/sandvik-corobore-825-handling-instruction.pdf",
+        "ruta_archivo_guardado": "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/sandvik-825-45TC09-C4-fabricante.html",
+        "manual_pdf": "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/sandvik-corobore-825-handling-instruction.pdf",
         "apartado": "Product data (ISO 13399)",
         "DCN": {
           "valor": 35.0,
@@ -85,7 +85,7 @@
         }
       },
       "plaquita_TCGX_09_02_02_AL_H10": {
-        "ruta_archivo_guardado": "data/emplazamiento/fuentes/planificacion-procesos/corte-recomendaciones/sandvik-TCGX-09-02-02-AL-H10-fabricante.html",
+        "ruta_archivo_guardado": "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/sandvik-TCGX-09-02-02-AL-H10-fabricante.html",
         "apartado": "Product data (ISO 13399)",
         "RE": {
           "valor": 0.2,
@@ -136,7 +136,7 @@
     },
     "conjunto_escape_c5_eh25": {
       "adaptador_C5_391_EH_25_038": {
-        "ruta_archivo_guardado": "data/emplazamiento/fuentes/planificacion-procesos/corte-recomendaciones/sandvik-C5-391.EH-25-038-fabricante.html",
+        "ruta_archivo_guardado": "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/sandvik-C5-391.EH-25-038-fabricante.html",
         "apartado": "Product data (ISO 13399)",
         "LF": {
           "valor": 38.0,
@@ -245,7 +245,7 @@
         }
       },
       "cuerpo_825_36TC06_EH25": {
-        "ruta_archivo_guardado": "data/emplazamiento/fuentes/planificacion-procesos/corte-recomendaciones/sandvik-825-36TC06-EH25-fabricante.html",
+        "ruta_archivo_guardado": "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/sandvik-825-36TC06-EH25-fabricante.html",
         "apartado": "Product data (ISO 13399)",
         "DCN": {
           "valor": 28.0,
@@ -324,7 +324,7 @@
         }
       },
       "plaquita_TCEX_06_T1_02L_F_1125": {
-        "ruta_archivo_guardado": "data/emplazamiento/fuentes/planificacion-procesos/corte-recomendaciones/sandvik-TCEX-06-T1-02L-F-1125-fabricante.html",
+        "ruta_archivo_guardado": "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/sandvik-TCEX-06-T1-02L-F-1125-fabricante.html",
         "apartado": "Product data (ISO 13399)",
         "RE": {
           "valor": 0.2,
@@ -397,43 +397,43 @@
   "2_herramienta_estandar_hombro_RE_menor_igual_0_08": {
     "criterio": "Producto estandar con codigo, RE <= 0.08 mm, para mecanizar hombro o fondo anular en D=31 mm y D=35 mm en aluminio.",
     "catalogo_consultado": "Sandvik Coromant official catalog, CoroBore 825, CoroTurn 107 y CoroPlus ToolGuide",
-    "ruta_archivo_guardado": "data/emplazamiento/fuentes/planificacion-procesos/corte-recomendaciones/sandvik-corobore-manual.pdf",
+    "ruta_archivo_guardado": "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/sandvik-corobore-manual.pdf",
     "resultado": "ausente",
     "cita": "No aparecio. Las plaquitas estandar de mandrinado fino para estas familias tienen RE 0.2 mm o superior; ToolGuide no recomienda producto estandar para widening of hole with demand on shoulder a RE 0.08.",
     "secuencia_propuesta": "ausente (no se propone secuencia de fabricacion para la culata conforme a instrucciones)"
   },
   "3_sonda_viewtech_vj3_2_2mm": {
     "archivos_guardados": {
-      "html": "data/emplazamiento/fuentes/planificacion-procesos/desbarbado-conductos/viewtech-vj3-2-2mm.html",
-      "folleto_pdf": "data/emplazamiento/fuentes/planificacion-procesos/desbarbado-conductos/VJ3-ViewTech_Borescopes_2.2mm_Brochure_0324.pdf",
-      "manual_pdf": "data/emplazamiento/fuentes/planificacion-procesos/desbarbado-conductos/ViewTech-BorescopeManual_VJ3A_2.2mm_0921.pdf"
+      "html": "data/fabricacion/fuentes/planificacion-procesos/desbarbado-conductos/viewtech-vj3-2-2mm.html",
+      "folleto_pdf": "data/fabricacion/fuentes/planificacion-procesos/desbarbado-conductos/VJ3-ViewTech_Borescopes_2.2mm_Brochure_0324.pdf",
+      "manual_pdf": "data/fabricacion/fuentes/planificacion-procesos/desbarbado-conductos/ViewTech-BorescopeManual_VJ3A_2.2mm_0921.pdf"
     },
     "datos_buscados": {
       "angulo_articulacion": {
         "valor": "180±10° backward",
         "unidad": "deg",
-        "ruta": "data/emplazamiento/fuentes/planificacion-procesos/desbarbado-conductos/ViewTech-BorescopeManual_VJ3A_2.2mm_0921.pdf",
+        "ruta": "data/fabricacion/fuentes/planificacion-procesos/desbarbado-conductos/ViewTech-BorescopeManual_VJ3A_2.2mm_0921.pdf",
         "apartado": "Product Specifications (p. 7) y VJ3 Brochure (p. 2)",
         "cita": "Articulation Range 180±10° backward"
       },
       "longitud_rigida_extremo": {
         "valor": "ausente",
         "unidad": "---",
-        "ruta": "data/emplazamiento/fuentes/planificacion-procesos/desbarbado-conductos/ViewTech-BorescopeManual_VJ3A_2.2mm_0921.pdf",
+        "ruta": "data/fabricacion/fuentes/planificacion-procesos/desbarbado-conductos/ViewTech-BorescopeManual_VJ3A_2.2mm_0921.pdf",
         "apartado": "Product Specifications (p. 6-7)",
         "cita": "ausente (no publicada en la ficha de especificaciones ni en el manual de usuario del fabricante)"
       },
       "radio_curvatura": {
         "valor": "ausente",
         "unidad": "---",
-        "ruta": "data/emplazamiento/fuentes/planificacion-procesos/desbarbado-conductos/ViewTech-BorescopeManual_VJ3A_2.2mm_0921.pdf",
+        "ruta": "data/fabricacion/fuentes/planificacion-procesos/desbarbado-conductos/ViewTech-BorescopeManual_VJ3A_2.2mm_0921.pdf",
         "apartado": "Product Specifications (p. 6-7)",
         "cita": "ausente (no publicado en la ficha ni en el manual del fabricante)"
       },
       "posicion_campo_optico": {
         "valor": "Camara y LED montados en el extremo distal (distally mounted camera/LEDs), vision frontal directa; sin especificacion de angulo de direccion de vision (DOV) ni accesorio de vision lateral",
         "unidad": "---",
-        "ruta": "data/emplazamiento/fuentes/planificacion-procesos/desbarbado-conductos/ViewTech-BorescopeManual_VJ3A_2.2mm_0921.pdf",
+        "ruta": "data/fabricacion/fuentes/planificacion-procesos/desbarbado-conductos/ViewTech-BorescopeManual_VJ3A_2.2mm_0921.pdf",
         "apartado": "IV Product Overview (p. 9) y Optics (p. 7)",
         "cita": "the insertion tube with distally mounted camera/LEDs ... Field of View 120±10°"
       }

@@ -4,7 +4,7 @@
   "estado": "Especificación nominal y procedimiento de recepción; sin proveedor, pedido, probetas ni piezas recibidas.",
   "fundamento": "Se conserva la selección de materiales. Los objetivos propios siguientes son hipótesis de compra para estudiar el proceso; su viabilidad debe contrastarse y no se presume garantizada por el nombre de aleación.",
   "datos_geometria": "data/fabricacion/estudio-fabricacion.json",
-  "fuentes": "data/emplazamiento/fuentes/cierre-diseno/fuentes.json",
+  "fuentes": "data/fabricacion/fuentes/cierre-diseno/fuentes.json",
   "culata": {
     "id": "PF-CUL-02",
     "material": "AlSi7MgCu0.5",

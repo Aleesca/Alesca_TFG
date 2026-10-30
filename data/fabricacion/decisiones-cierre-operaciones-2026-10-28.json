@@ -172,18 +172,18 @@
     "estado": "Ningún método, estación, herramienta ni equipo queda adoptado. La evidencia archivada no cubre a la vez el diámetro tolerado Ø4,95–5,05 mm y la intersección oblicua con puntas de 140°.",
     "pasajes_abiertos": [
       {
-        "archivo": "data/emplazamiento/fuentes/planificacion-procesos/desbarbado-conductos/heule-cofa-x-catalogue.pdf",
+        "archivo": "data/fabricacion/fuentes/planificacion-procesos/desbarbado-conductos/heule-cofa-x-catalogue.pdf",
         "pagina": 1,
         "que_dice": "Desbarbado mecánico de taladros cruzados con relación de diámetros hasta 1:1. El campo empieza en un diámetro de 5,0 mm. Cada herramienta se fabrica para la aplicación. La lista de viabilidad pide diámetro del taladro principal y del cruzado con tolerancia, profundidad, material, ángulo de penetración, excentricidad y modelo 3D.",
         "que_no_dice": "No fija esta intersección oblicua, las puntas de 140° ni un diámetro de inicio por debajo de 5,0 mm."
       },
       {
-        "archivo": "data/emplazamiento/fuentes/planificacion-procesos/desbarbado-conductos/heule-cofa-x.html",
+        "archivo": "data/fabricacion/fuentes/planificacion-procesos/desbarbado-conductos/heule-cofa-x.html",
         "que_dice": "La misma relación hasta 1:1 y el inicio en 5,0 mm. La cuchilla entra descentrada, con el husillo parado, y vuelve al centro del eje para desbarbar.",
         "que_no_dice": "Esas frases no sitúan la entrada dentro del lazo medido a 2,5 mm, no describen la oblicuidad de estas bocas y no cubren la ventana que baja de 5,0 mm."
       },
       {
-        "archivo": "data/emplazamiento/fuentes/planificacion-procesos/desbarbado-conductos/xebec-automation-of-deburring.html",
+        "archivo": "data/fabricacion/fuentes/planificacion-procesos/desbarbado-conductos/xebec-automation-of-deburring.html",
         "que_dice": "El flujo abrasivo hace circular un medio viscoelástico con medio magnético por el interior. El desbarbado térmico quema rebabas finas en posiciones donde no llega una herramienta y exige gestión estricta de la seguridad.",
         "que_no_dice": "Ninguna de las dos frases nombra estas dos bocas oblicuas de Ø5, la ventana Ø4,95–5,05 mm ni una liberación antes de inducción."
       }
@@ -215,12 +215,12 @@
   },
   "corte": {
     "intencion": 4,
-    "estado": "La estimación preliminar tiene condición e intervalo de hipótesis. No hay velocidades, avances, herramientas ni portaherramientas adoptados. Hay una consulta posterior de ToolGuide solo para el torneado exterior de un apoyo, en data/emplazamiento/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-2026-10-28.json. No cubre el resto de la ruta.",
+    "estado": "La estimación preliminar tiene condición e intervalo de hipótesis. No hay velocidades, avances, herramientas ni portaherramientas adoptados. Hay una consulta posterior de ToolGuide solo para el torneado exterior de un apoyo, en data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-2026-10-28.json. No cubre el resto de la ruta.",
     "pasaje_abierto": {
-      "archivo": "data/emplazamiento/fuentes/planificacion-procesos/corte-recomendaciones/verificacion-paginas-2026-10-28.json",
+      "archivo": "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/verificacion-paginas-2026-10-28.json",
       "fecha": "2026-10-28",
       "que_dice": "P2.5.Z.HT, 330 HB, kc1 2000 N/mm²: baja aleación, ≤5 % de elementos de aleación, forjado, laminado o estirado en frío, temple y revenido. N1.3.C.AG, 90 HB, kc1 700 N/mm²: el subgrupo leído envejece y el texto de N1.3 escribe Si<=1% and <13%. El ensayo CoroThread es 42CrMo4–310 HB, vc 60 m/min y fz 0,128 mm en rosca M5.",
-      "limite_de_la_cita": "data/emplazamiento/fuentes/planificacion-procesos/corte-recomendaciones/cita-permitida-2026-10-28.json. 330 HB no es la dureza del forjado recibido +QT. 90 HB no es la dureza de la culata T5. La página no nombra esas aleaciones ni el T5. Citar 90 HB no afirma el encaje de composición del AlSi7. 75 HB y 130 HB no se escriben junto a este suministro. 311 HB no es dureza de suministro. El ensayo a 310 HB no entra en fichas. Los kc1 no son la fuerza del caso."
+      "limite_de_la_cita": "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/cita-permitida-2026-10-28.json. 330 HB no es la dureza del forjado recibido +QT. 90 HB no es la dureza de la culata T5. La página no nombra esas aleaciones ni el T5. Citar 90 HB no afirma el encaje de composición del AlSi7. 75 HB y 130 HB no se escriben junto a este suministro. 311 HB no es dureza de suministro. El ensayo a 310 HB no entra en fichas. Los kc1 no son la fuerza del caso."
     },
     "condicion_e_intervalo": {
       "juicio": "Falta la dureza del lote. Un intervalo documentado y una hipótesis explícita sí bastan para acotar una estimación preliminar, con sensibilidad y límite de uso. No bastan para adoptar condiciones ni para derivar cargas.",

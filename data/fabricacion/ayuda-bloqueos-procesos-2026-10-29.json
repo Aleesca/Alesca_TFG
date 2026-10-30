@@ -2,9 +2,9 @@
   "fecha": "2026-10-29",
   "papel": "Lectura de los bloqueos. El plan plans/intenciones-bloqueos-procesos.md se retira porque la definición de estudio está en docs/rutas-fabricacion.md y docs/diseno-fabricacion-estudio.md. Esa retirada no adopta máquina, herramienta, dureza de lote ni tiempo, y no sustituye la comprobación geométrica.",
   "archivos_no_usados_como_entrada": [
-    "data/fabricacion/comprobacion-conductos-2026-10-29.json",
-    "data/fabricacion/acceso-cajas-asiento-2026-10-29.json",
-    "Los apéndices que Terra añada después de esta lectura a data/emplazamiento/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-2026-10-28.json"
+    "data/fabricacion/comprobacion-conductos.json",
+    "data/fabricacion/acceso-cajas.json#/consulta_inicial",
+    "Los apéndices que Terra añada después de esta lectura a data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-2026-10-28.json"
   ],
   "vigencia": {
     "script": "scripts/consultar_json.py vigencia",
@@ -214,7 +214,7 @@
   "preguntas_para_gemini": [
     {
       "pregunta": "¿El PDF VJ3-ViewTech_Borescopes_2.2mm_Brochure_0324.pdf, enlazado desde viewtech-vj3-2-2mm.html y no archivado, publica radio de curvatura, longitud rígida distal o diámetro mínimo para usar la articulación de 180±10°?",
-      "archivo_o_pagina_ya_mirada": "data/emplazamiento/fuentes/planificacion-procesos/desbarbado-conductos/viewtech-vj3-2-2mm.html, tablas Insertion Tube y Optics",
+      "archivo_o_pagina_ya_mirada": "data/fabricacion/fuentes/planificacion-procesos/desbarbado-conductos/viewtech-vj3-2-2mm.html, tablas Insertion Tube y Optics",
       "hecho_que_falta": "Esas tres cotas. La ficha archivada no las trae.",
       "decision_que_cambiaria": "Si la articulación cabe dentro de Ø4,95–5,05 mm. Si el folleto tampoco las trae, la VJ-3 sigue siendo solo candidata de inspección y la prueba de enfoque no se da por hecha."
     }

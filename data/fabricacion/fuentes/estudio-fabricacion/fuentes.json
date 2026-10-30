@@ -26,7 +26,7 @@
     "fuente": "Forging Industry Association, Product Design Guide for Forging",
     "url": "https://www.forging.org/Common/Uploaded%20files/Design%20Engineering%20Center/Product%20Design%20Guide%20for%20Forging.pdf",
     "fecha_consulta": "2026-10-26",
-    "ruta": "forging-design-guide.pdf",
+    "ruta": "../preformas-fabricabilidad/fia-product-design-guide-for-forging.pdf",
     "pagina_seccion": "p. 25 (PDF p. 24), apart. 3.3.1; p. 184-185, Developing Forging Dimensions for Machining",
     "cita_corta": "amount ... depends on the size and shape of the part",
     "criterio": "Determinar reserva de mecanizado superficie por superficie considerando variación y tolerancias de forja, limpieza completa y corte mínimo razonable; distinguir proceso de forja. No envolver el cigüeñal en un sólido escalado uniforme.",

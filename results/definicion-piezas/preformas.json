@@ -638,14 +638,14 @@
   },
   "huellas_sha256": {
     "results/definicion-piezas/fabricabilidad-fusion.json": "ec9a9e5fabe214dc0b0026a3048a7142249e2c94a5f7d253b7910c7b99a0f5aa",
-    "data/emplazamiento/fuentes/preformas-fabricabilidad/fuentes.json": "b4ec916c00265cd64fb4c36479a6892803bf59d6191c12f5b978e3b2d7339718",
+    "data/fabricacion/fuentes/preformas-fabricabilidad/fuentes.json": "b4ec916c00265cd64fb4c36479a6892803bf59d6191c12f5b978e3b2d7339718",
     "scripts/derivar_preformas_fabricabilidad.py": "353f69e7f494857f4942b711645475f82faab7895fe78ce885545f5c5ead1d05",
-    "data/emplazamiento/fuentes/preformas-fabricabilidad/bmw-b58tu-cylinder-head.html": "0d474e42377f9a6e5e5477c48c99dbfb95239ece1c5223b10a841bf0be4ecaba",
-    "data/emplazamiento/fuentes/preformas-fabricabilidad/iso-8062-3-2023-preview.html": "d15f52faa6ff520cafc3d2974864f86ac5efb27c0bb8abc13b9bac08c2ec3c00",
-    "data/emplazamiento/fuentes/preformas-fabricabilidad/iso-8062-4-2023-preview.pdf": "0fc0c4545ff1ac9e7cc453c90627e5bb4850ec2dbdbe762b5d8c89a93d7cd0b8",
-    "data/emplazamiento/fuentes/preformas-fabricabilidad/fia-product-design-guide-for-forging.pdf": "152626d22c53f55238ccdc418dba2d89714002e74195d72f996fd96c92eaf3f3",
-    "data/emplazamiento/fuentes/preformas-fabricabilidad/jstage-cross-hole-burr-deburring.pdf": "d60c2eb3e9793d142214c471692b26df5a9febdd41e98ef7d485f13a65e31e8a",
-    "data/emplazamiento/fuentes/preformas-fabricabilidad/aera-valve-seat-press-fit-guidelines.pdf": "5def4a42dd1227e136fc02c60442cb3ac617198d2b437a593089aa1f9ea8472b",
-    "data/emplazamiento/fuentes/preformas-fabricabilidad/feuer-powertrain-drilling-oil-galleries.html": "4b50dd489ab24c67bf16198b59b9bb171971a7323addd63cbe78d324f20dd460"
+    "data/fabricacion/fuentes/preformas-fabricabilidad/bmw-b58tu-cylinder-head.html": "0d474e42377f9a6e5e5477c48c99dbfb95239ece1c5223b10a841bf0be4ecaba",
+    "data/fabricacion/fuentes/preformas-fabricabilidad/iso-8062-3-2023-preview.html": "d15f52faa6ff520cafc3d2974864f86ac5efb27c0bb8abc13b9bac08c2ec3c00",
+    "data/fabricacion/fuentes/preformas-fabricabilidad/iso-8062-4-2023-preview.pdf": "0fc0c4545ff1ac9e7cc453c90627e5bb4850ec2dbdbe762b5d8c89a93d7cd0b8",
+    "data/fabricacion/fuentes/preformas-fabricabilidad/fia-product-design-guide-for-forging.pdf": "152626d22c53f55238ccdc418dba2d89714002e74195d72f996fd96c92eaf3f3",
+    "data/fabricacion/fuentes/preformas-fabricabilidad/jstage-cross-hole-burr-deburring.pdf": "d60c2eb3e9793d142214c471692b26df5a9febdd41e98ef7d485f13a65e31e8a",
+    "data/fabricacion/fuentes/preformas-fabricabilidad/aera-valve-seat-press-fit-guidelines.pdf": "5def4a42dd1227e136fc02c60442cb3ac617198d2b437a593089aa1f9ea8472b",
+    "data/fabricacion/fuentes/preformas-fabricabilidad/feuer-powertrain-drilling-oil-galleries.html": "4b50dd489ab24c67bf16198b59b9bb171971a7323addd63cbe78d324f20dd460"
   }
 }

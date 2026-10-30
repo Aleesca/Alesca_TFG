@@ -9,15 +9,15 @@ import math
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / 'data/fabricacion/comprobacion-conductos-2026-10-29.json'
+SOURCE = ROOT / 'data/fabricacion/comprobacion-conductos.json'
 OUT = ROOT / 'data/fabricacion/soluciones-geometricas-procesos.json'
-INPUTS = [SOURCE, ROOT / 'data/fabricacion/acceso-cajas-envolvente-2026-10-29.json',
+INPUTS = [SOURCE, ROOT / 'data/fabricacion/acceso-cajas.json',
           ROOT / 'results/definicion-piezas/radios-culata-fusion.json',
           ROOT / 'data/cad/estudio/ciguenal-estudio.step',
           ROOT / 'data/cad/estudio/culata-radios-estudio.step']
 MEASURED_HASHES = [
-    'af5d8f0ed9955660617fec4b24fb6551442551c2f283e19cec59e02ebc6737bc',
-    'b42fac139dea12f860b08d365d38749d2a80ca68e260ba42635188443df832d4',
+    'f3b869f0b5c530b23d6dfc602ef8d918e54840a5c592bb4ce208e06f42ae84f7',
+    '4e81e04c48f2045edfaa75a10a9c5c71fdba70033030d13f584182a22079767f',
     '798842f7dc91f31e315efd9ec831ff7c318b712db4a488ee7311b2e59d152699',
     'ce74995434d7b111fb24bddace6e8ac4be44984560e83a24ed0d108d7399ba44',
     'f27e9c1a7f9ff71c9576786eb16a03e1ad579efc6e4923dbced8007e79d77069',

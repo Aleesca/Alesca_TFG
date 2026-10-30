@@ -26483,7 +26483,7 @@
     "data/fabricacion/rigidez-amarres.json": "4c82b941b5fffe815e1280db360ea262157203d0a709b35ed866ff47c2d4873b",
     "data/fabricacion/estudio-fabricacion.json": "b6642f2c7048dc4cc9c30ba16774c489ba64eb2538b0c86e2902180273bebc92",
     "results/definicion-piezas/muestreo-rigidez-cad.json": "9b703296f79910a8fd296eb832e4606a42dfcef19ac7efb5a9209daee1468825",
-    "data/emplazamiento/fuentes/cierre-diseno/fuentes.json": "79f73a846f55a512d59b095d7c40c8d90643a169f6682701a564899911bcf1f4",
+    "data/fabricacion/fuentes/cierre-diseno/fuentes.json": "79f73a846f55a512d59b095d7c40c8d90643a169f6682701a564899911bcf1f4",
     "scripts/calcular_rigidez_amarres.py": "fcedc3fb095e6d1c49364510544174f99e5e89fe85dd6754e5dfe62e92a8f720",
     "scripts/fusion_contornos_rigidez.py": "3b5fad2e9e0c69c4cd15ced914271095559e9bd0c6798e3925da2b9e4c766a55",
     "scripts/mecanica_secciones_amarres.py": "02e7463e4eaf048fc571225b2a40932280816640a01d3e9e0d4e7ab1bfe0cd6c",

@@ -284,7 +284,7 @@ ampliación sobre orientación. La propuesta conserva cinco fuentes primarias
 pertinentes a su alcance: JLR, GROB, FFG/MAG, HSE e IDAE. Los resultados de
 búsqueda no equivalen a fuentes validadas; las fuentes utilizadas se abrieron
 y sus copias y localizadores están en
-[fuentes.json](../data/emplazamiento/fuentes/distribucion-planta/fuentes.json).
+[fuentes.json](../data/distribucion-planta/fuentes/fuentes.json).
 
 
 

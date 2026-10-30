@@ -9,7 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = "results/definicion-piezas/"
-SOURCES = "data/emplazamiento/fuentes/preformas-fabricabilidad/"
+SOURCES = "data/fabricacion/fuentes/preformas-fabricabilidad/"
 
 
 def read(path):

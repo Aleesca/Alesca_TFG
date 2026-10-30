@@ -791,819 +791,1210 @@
     }
   ],
   "identificacion_geometrica_2026_10_28": {
-  "fecha": "2026-10-28",
-  "procedencia": "Fusion MCP; nueva importación individual mediante importToNewDocument, cuerpo contrastado por nombre, número de caras y volumen; close(False), sin guardar ni exportar.",
-  "regla_indice": "Índices de base cero exclusivamente de esta nueva importación; no son identificadores persistentes.",
-  "reglas": {
-    "culata": "Planos horizontales en z=-3 mm para preforma, z=0 mm para objetivo y z=80,559146 mm; normales de plano y cara y distancia mínima de cada punto XY al plano inferior. La cota de cierre sola no acredita función ni contacto.",
-    "ciguenal": "Cilindros con eje paralelo a X y diámetro nominal 60, 64, 65 o 69 mm, tolerancia del filtro 0,01 mm; posición X por caja de cada cara. Cara plana de brida de objetivo en x=-656,7 mm. La caja no acredita contacto de una V ni fase.",
-    "contactos_xy_mm": [
-      [
-        -550,
-        -80
-      ],
-      [
-        -80,
-        -80
-      ],
-      [
-        -350,
-        80
+    "fecha": "2026-10-28",
+    "procedencia": "Fusion MCP; nueva importación individual mediante importToNewDocument, cuerpo contrastado por nombre, número de caras y volumen; close(False), sin guardar ni exportar.",
+    "regla_indice": "Índices de base cero exclusivamente de esta nueva importación; no son identificadores persistentes.",
+    "reglas": {
+      "culata": "Planos horizontales en z=-3 mm para preforma, z=0 mm para objetivo y z=80,559146 mm; normales de plano y cara y distancia mínima de cada punto XY al plano inferior. La cota de cierre sola no acredita función ni contacto.",
+      "ciguenal": "Cilindros con eje paralelo a X y diámetro nominal 60, 64, 65 o 69 mm, tolerancia del filtro 0,01 mm; posición X por caja de cada cara. Cara plana de brida de objetivo en x=-656,7 mm. La caja no acredita contacto de una V ni fase.",
+      "contactos_xy_mm": [
+        [
+          -550,
+          -80
+        ],
+        [
+          -80,
+          -80
+        ],
+        [
+          -350,
+          80
+        ]
       ]
+    },
+    "mediciones": [
+      {
+        "archivo": "G:\\Mi unidad\\00_Mecanica\\00_TFG\\data\\cad\\estudio\\preforma-culata-estudio.f3d",
+        "cuerpo": "Estudio PF-CUL-02",
+        "caras": 791,
+        "volumen_mm3": 5882129.18477822,
+        "planos": [
+          {
+            "indice_cero": 265,
+            "z_mm": 80.55914617237852,
+            "normal_plano": [
+              0,
+              0,
+              1
+            ],
+            "normal_cara": [
+              0,
+              0,
+              1
+            ],
+            "area_mm2": 671.6710408617894
+          },
+          {
+            "indice_cero": 334,
+            "z_mm": 80.55914617237852,
+            "normal_plano": [
+              0,
+              0,
+              1
+            ],
+            "normal_cara": [
+              0,
+              0,
+              1
+            ],
+            "area_mm2": 553.0119966798279
+          },
+          {
+            "indice_cero": 335,
+            "z_mm": 80.55914617237852,
+            "normal_plano": [
+              0,
+              0,
+              1
+            ],
+            "normal_cara": [
+              0,
+              0,
+              1
+            ],
+            "area_mm2": 126.05465660238207
+          },
+          {
+            "indice_cero": 559,
+            "z_mm": 80.55914617237852,
+            "normal_plano": [
+              0,
+              0,
+              1
+            ],
+            "normal_cara": [
+              0,
+              0,
+              1
+            ],
+            "area_mm2": 126.05465660236798
+          },
+          {
+            "indice_cero": 567,
+            "z_mm": 80.55914617237852,
+            "normal_plano": [
+              0,
+              0,
+              1
+            ],
+            "normal_cara": [
+              0,
+              0,
+              1
+            ],
+            "area_mm2": 126.05465660238964
+          },
+          {
+            "indice_cero": 637,
+            "z_mm": 80.55914617237852,
+            "normal_plano": [
+              0,
+              0,
+              1
+            ],
+            "normal_cara": [
+              0,
+              0,
+              1
+            ],
+            "area_mm2": 671.6945067345318
+          },
+          {
+            "indice_cero": 650,
+            "z_mm": 80.55914617237852,
+            "normal_plano": [
+              0,
+              0,
+              1
+            ],
+            "normal_cara": [
+              0,
+              0,
+              1
+            ],
+            "area_mm2": 1163.0664545041357
+          },
+          {
+            "indice_cero": 665,
+            "z_mm": 80.55914617237852,
+            "normal_plano": [
+              0,
+              0,
+              1
+            ],
+            "normal_cara": [
+              0,
+              0,
+              1
+            ],
+            "area_mm2": 1163.066454504138
+          },
+          {
+            "indice_cero": 676,
+            "z_mm": 80.55914617237852,
+            "normal_plano": [
+              0,
+              0,
+              1
+            ],
+            "normal_cara": [
+              0,
+              0,
+              1
+            ],
+            "area_mm2": 1163.0664545041357
+          },
+          {
+            "indice_cero": 687,
+            "z_mm": 80.55914617237852,
+            "normal_plano": [
+              0,
+              0,
+              1
+            ],
+            "normal_cara": [
+              0,
+              0,
+              1
+            ],
+            "area_mm2": 553.0354625525682
+          },
+          {
+            "indice_cero": 784,
+            "z_mm": -3.0000000000000004,
+            "normal_plano": [
+              0,
+              0,
+              1
+            ],
+            "normal_cara": [
+              0,
+              0,
+              -1
+            ],
+            "area_mm2": 98803.45353840299,
+            "distancias_contactos_mm": [
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "cilindros": []
+      },
+      {
+        "archivo": "G:\\Mi unidad\\00_Mecanica\\00_TFG\\data\\cad\\estudio\\culata-radios-estudio.f3d",
+        "cuerpo": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+        "caras": 817,
+        "volumen_mm3": 5335771.687254947,
+        "planos": [
+          {
+            "indice_cero": 303,
+            "z_mm": 80.55914617237852,
+            "normal_plano": [
+              0,
+              0,
+              1
+            ],
+            "normal_cara": [
+              0,
+              0,
+              1
+            ],
+            "area_mm2": 20009.986740269396
+          },
+          {
+            "indice_cero": 304,
+            "z_mm": 80.55914617237852,
+            "normal_plano": [
+              0,
+              0,
+              1
+            ],
+            "normal_cara": [
+              0,
+              0,
+              1
+            ],
+            "area_mm2": 649.5950370491045
+          },
+          {
+            "indice_cero": 306,
+            "z_mm": 80.55914617237852,
+            "normal_plano": [
+              0,
+              0,
+              1
+            ],
+            "normal_cara": [
+              0,
+              0,
+              1
+            ],
+            "area_mm2": 20557.621074621053
+          },
+          {
+            "indice_cero": 378,
+            "z_mm": 80.55914617237852,
+            "normal_plano": [
+              0,
+              0,
+              1
+            ],
+            "normal_cara": [
+              0,
+              0,
+              1
+            ],
+            "area_mm2": 534.8359935407034
+          },
+          {
+            "indice_cero": 379,
+            "z_mm": 80.55914617237852,
+            "normal_plano": [
+              0,
+              0,
+              1
+            ],
+            "normal_cara": [
+              0,
+              0,
+              1
+            ],
+            "area_mm2": 126.05465660238413
+          },
+          {
+            "indice_cero": 606,
+            "z_mm": 80.55914617237852,
+            "normal_plano": [
+              0,
+              0,
+              1
+            ],
+            "normal_cara": [
+              0,
+              0,
+              1
+            ],
+            "area_mm2": 126.05465660236632
+          },
+          {
+            "indice_cero": 614,
+            "z_mm": 80.55914617237852,
+            "normal_plano": [
+              0,
+              0,
+              1
+            ],
+            "normal_cara": [
+              0,
+              0,
+              1
+            ],
+            "area_mm2": 126.05465660238852
+          },
+          {
+            "indice_cero": 677,
+            "z_mm": 80.55914617237852,
+            "normal_plano": [
+              0,
+              0,
+              1
+            ],
+            "normal_cara": [
+              0,
+              0,
+              1
+            ],
+            "area_mm2": 649.6177316623124
+          },
+          {
+            "indice_cero": 690,
+            "z_mm": 80.55914617237852,
+            "normal_plano": [
+              0,
+              0,
+              1
+            ],
+            "normal_cara": [
+              0,
+              0,
+              1
+            ],
+            "area_mm2": 1124.839617374024
+          },
+          {
+            "indice_cero": 705,
+            "z_mm": 80.55914617237852,
+            "normal_plano": [
+              0,
+              0,
+              1
+            ],
+            "normal_cara": [
+              0,
+              0,
+              1
+            ],
+            "area_mm2": 1124.8396173740261
+          },
+          {
+            "indice_cero": 716,
+            "z_mm": 80.55914617237852,
+            "normal_plano": [
+              0,
+              0,
+              1
+            ],
+            "normal_cara": [
+              0,
+              0,
+              1
+            ],
+            "area_mm2": 1124.839617374024
+          },
+          {
+            "indice_cero": 727,
+            "z_mm": 80.55914617237852,
+            "normal_plano": [
+              0,
+              0,
+              1
+            ],
+            "normal_cara": [
+              0,
+              0,
+              1
+            ],
+            "area_mm2": 534.8586881539065
+          },
+          {
+            "indice_cero": 816,
+            "z_mm": 0,
+            "normal_plano": [
+              0,
+              0,
+              1
+            ],
+            "normal_cara": [
+              0,
+              0,
+              -1
+            ],
+            "area_mm2": 96911.83622741344,
+            "distancias_contactos_mm": [
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "cilindros": []
+      },
+      {
+        "archivo": "G:\\Mi unidad\\00_Mecanica\\00_TFG\\data\\cad\\estudio\\preforma-ciguenal-estudio.f3d",
+        "cuerpo": "Estudio PF-CIG-02",
+        "caras": 133,
+        "volumen_mm3": 3886231.6946771373,
+        "planos": [],
+        "cilindros": [
+          {
+            "indice_cero": 1,
+            "diametro_mm": 69,
+            "eje": [
+              -1,
+              0,
+              0
+            ],
+            "origen_mm": [
+              -110,
+              0,
+              0
+            ],
+            "x_min_mm": -636.5857864376269,
+            "x_max_mm": -567.4142135623731,
+            "area_mm2": 14994.314457568245
+          },
+          {
+            "indice_cero": 4,
+            "diametro_mm": 65,
+            "eje": [
+              -1,
+              0,
+              0
+            ],
+            "origen_mm": [
+              -183,
+              0,
+              44
+            ],
+            "x_min_mm": -545,
+            "x_max_mm": -507,
+            "area_mm2": 7759.733854366783
+          },
+          {
+            "indice_cero": 9,
+            "diametro_mm": 69,
+            "eje": [
+              -1,
+              0,
+              0
+            ],
+            "origen_mm": [
+              -110,
+              0,
+              0
+            ],
+            "x_min_mm": -484.5857864376269,
+            "x_max_mm": -453.4142135623731,
+            "area_mm2": 6757.058519855798
+          },
+          {
+            "indice_cero": 12,
+            "diametro_mm": 65,
+            "eje": [
+              -1,
+              0,
+              0
+            ],
+            "origen_mm": [
+              -298,
+              0,
+              -44
+            ],
+            "x_min_mm": -431,
+            "x_max_mm": -393.00000000000006,
+            "area_mm2": 7759.733854366783
+          },
+          {
+            "indice_cero": 17,
+            "diametro_mm": 69,
+            "eje": [
+              -1,
+              0,
+              0
+            ],
+            "origen_mm": [
+              -110,
+              0,
+              0
+            ],
+            "x_min_mm": -370.58578643762695,
+            "x_max_mm": -339.4142135623731,
+            "area_mm2": 6757.058519855798
+          },
+          {
+            "indice_cero": 20,
+            "diametro_mm": 65,
+            "eje": [
+              -1,
+              0,
+              0
+            ],
+            "origen_mm": [
+              -298,
+              0,
+              -44
+            ],
+            "x_min_mm": -317,
+            "x_max_mm": -279,
+            "area_mm2": 7759.7338543667975
+          },
+          {
+            "indice_cero": 25,
+            "diametro_mm": 69,
+            "eje": [
+              -1,
+              0,
+              0
+            ],
+            "origen_mm": [
+              -110,
+              0,
+              0
+            ],
+            "x_min_mm": -256.5857864376269,
+            "x_max_mm": -225.4142135623731,
+            "area_mm2": 6757.058519855801
+          },
+          {
+            "indice_cero": 28,
+            "diametro_mm": 65,
+            "eje": [
+              -1,
+              0,
+              0
+            ],
+            "origen_mm": [
+              -183,
+              0,
+              44
+            ],
+            "x_min_mm": -203.00000000000006,
+            "x_max_mm": -165,
+            "area_mm2": 7759.7338543667975
+          },
+          {
+            "indice_cero": 33,
+            "diametro_mm": 69,
+            "eje": [
+              -1,
+              0,
+              0
+            ],
+            "origen_mm": [
+              -110,
+              0,
+              0
+            ],
+            "x_min_mm": -142.58578643762692,
+            "x_max_mm": -80.50000000000355,
+            "area_mm2": 13458.32928896998
+          }
+        ]
+      },
+      {
+        "archivo": "G:\\Mi unidad\\00_Mecanica\\00_TFG\\data\\cad\\estudio\\ciguenal-estudio.f3d",
+        "cuerpo": "P-CIG-5-C estudio: nudos interiores y puntas 140 grados",
+        "caras": 176,
+        "volumen_mm3": 3552030.8532235133,
+        "planos": [],
+        "cilindros": [
+          {
+            "indice_cero": 95,
+            "diametro_mm": 64,
+            "eje": [
+              -1,
+              0,
+              0
+            ],
+            "origen_mm": [
+              -110,
+              0,
+              0
+            ],
+            "x_min_mm": -142.5,
+            "x_max_mm": -77.9999999999997,
+            "area_mm2": 12938.237174556087
+          },
+          {
+            "indice_cero": 103,
+            "diametro_mm": 60,
+            "eje": [
+              -1,
+              0,
+              0
+            ],
+            "origen_mm": [
+              -183,
+              0,
+              44
+            ],
+            "x_min_mm": -203,
+            "x_max_mm": -165,
+            "area_mm2": 7133.58097813417
+          },
+          {
+            "indice_cero": 111,
+            "diametro_mm": 64,
+            "eje": [
+              -1,
+              0,
+              0
+            ],
+            "origen_mm": [
+              -110,
+              0,
+              0
+            ],
+            "x_min_mm": -256.5,
+            "x_max_mm": -225.5,
+            "area_mm2": 6209.381184553593
+          },
+          {
+            "indice_cero": 125,
+            "diametro_mm": 60,
+            "eje": [
+              -1,
+              0,
+              0
+            ],
+            "origen_mm": [
+              -298,
+              0,
+              -44
+            ],
+            "x_min_mm": -317,
+            "x_max_mm": -279,
+            "area_mm2": 7133.762449743335
+          },
+          {
+            "indice_cero": 139,
+            "diametro_mm": 64,
+            "eje": [
+              -1,
+              0,
+              0
+            ],
+            "origen_mm": [
+              -110,
+              0,
+              0
+            ],
+            "x_min_mm": -370.50000000000006,
+            "x_max_mm": -339.5,
+            "area_mm2": 6201.694298853451
+          },
+          {
+            "indice_cero": 147,
+            "diametro_mm": 60,
+            "eje": [
+              -1,
+              0,
+              0
+            ],
+            "origen_mm": [
+              -298,
+              0,
+              -44
+            ],
+            "x_min_mm": -431,
+            "x_max_mm": -393.00000000000006,
+            "area_mm2": 7135.715498461733
+          },
+          {
+            "indice_cero": 155,
+            "diametro_mm": 64,
+            "eje": [
+              -1,
+              0,
+              0
+            ],
+            "origen_mm": [
+              -110,
+              0,
+              0
+            ],
+            "x_min_mm": -484.5,
+            "x_max_mm": -453.5,
+            "area_mm2": 6209.431119492585
+          },
+          {
+            "indice_cero": 163,
+            "diametro_mm": 60,
+            "eje": [
+              -1,
+              0,
+              0
+            ],
+            "origen_mm": [
+              -183,
+              0,
+              44
+            ],
+            "x_min_mm": -545,
+            "x_max_mm": -507,
+            "area_mm2": 7133.580978134162
+          },
+          {
+            "indice_cero": 174,
+            "diametro_mm": 64,
+            "eje": [
+              -1,
+              0,
+              0
+            ],
+            "origen_mm": [
+              -110,
+              0,
+              0
+            ],
+            "x_min_mm": -636.5,
+            "x_max_mm": -567.5,
+            "area_mm2": 13873.27315825254
+          }
+        ],
+        "planos_brida": [
+          {
+            "indice_cero": 26,
+            "x_mm": -656.7,
+            "normal_cara": [
+              -1,
+              0,
+              0
+            ],
+            "area_mm2": 17360.441003737204
+          }
+        ]
+      }
+    ],
+    "interpretacion": {
+      "culata": "Los tres puntos tienen distancia cero a las caras inferiores medidas. La clasificación por cajas a z=80,559146 mm se detalla en clasificacion_planos_2026_10_28; no se atribuye función de cierre. CUL-5 y CUL-6 no se identificaron por función; no se infieren roscas ni prenúcleos.",
+      "ciguenal": "En objetivo, caras 174 y 95 incluyen respectivamente x=-610 y x=-110 en su intervalo X y tienen Ø64; en preforma caras 1 y 33 incluyen esas X y tienen Ø69. En el objetivo la cara 103 es la muñequilla nominal Ø60 más próxima al apoyo de x=-110 por su intervalo X; en preforma corresponde la cara 28 Ø65. Estas medidas no acreditan capacidad ni contacto real. La cara plana 26 es la cara de extremo de brida medida. Diez taladros de brida no son centradores.",
+      "no_comprobado": "Siguen pendientes el booleano de cada cilindro o envolvente completa con las caras exteriores y la unicidad de cada boca, la comprobación de las puntas y envolventes toleradas y la conexión efectiva del vacío completo. No se ha medido el contorno de forja ni identificado las fijaciones por función. Las tolerancias funcionales no se acreditan con el nominal CAD."
+    },
+    "clasificacion_planos_2026_10_28": {
+      "regla": "Caras planas horizontales en z=80,55914617237852 mm. Comparación de cajas XY con la envolvente XY conjunta de las caras encontradas en cada cuerpo; cubrir la caja no demuestra continuidad ni función de cierre. Nueva importación contrastada por nombre, caras y volumen; índices de base cero no persistentes.",
+      "preforma": {
+        "envolvente_xy_mm": [
+          [
+            -611.418878305483,
+            -125
+          ],
+          [
+            -44.5188783054833,
+            145
+          ]
+        ],
+        "caras_cuya_caja_cubre_envolvente": [],
+        "caras_parciales": [
+          265,
+          334,
+          335,
+          559,
+          567,
+          637,
+          650,
+          665,
+          676,
+          687
+        ]
+      },
+      "objetivo": {
+        "envolvente_xy_mm": [
+          [
+            -611.418878305483,
+            -125
+          ],
+          [
+            -44.5188783054833,
+            145
+          ]
+        ],
+        "caras_cuya_caja_cubre_envolvente": [],
+        "caras_parciales": [
+          303,
+          304,
+          306,
+          378,
+          379,
+          606,
+          614,
+          677,
+          690,
+          705,
+          716,
+          727
+        ],
+        "cajas_xy_mm_caras_mayores": {
+          "303": [
+            [
+              -591.418878305483,
+              -125
+            ],
+            [
+              -44.5188783054833,
+              -39.66831549781279
+            ]
+          ],
+          "306": [
+            [
+              -604.645776498843,
+              41.1824729362312
+            ],
+            [
+              -44.5188783054833,
+              145
+            ]
+          ]
+        }
+      },
+      "limite": "Ninguna caja individual cubre la envolvente conjunta de todas las caras a esa cota; la regla no permite atribuir función de cierre."
+    },
+    "comprobacion_cilindros_p_cig_5_c_2026_10_28": {
+      "procedencia": "Fusion MCP, nueva importación ciguenal-estudio.f3d, TemporaryBRepManager y close(False), sin guardar ni exportar. Índices de base cero de esta importación.",
+      "cuerpo": {
+        "nombre": "P-CIG-5-C estudio: nudos interiores y puntas 140 grados",
+        "caras": 176,
+        "volumen_mm3": 3552030.8532235133
+      },
+      "regla": "Agrupar caras cilíndricas existentes coaxiales Ø5 por pareja y nudo. Cilindros temporales Ø5 desde 110 mm antes del nudo hasta 5 mm después, en el sentido de cada eje medido; intersección sólida por pareja y entre todas las parejas de redes distintas. Las extensiones son de comparación y no son profundidad ni operación de taladrado. Los conos nominales de 140° y 0,910 mm no forman parte de este booleano.",
+      "redes": [
+        {
+          "red": 1,
+          "nudo_mm": [
+            -134,
+            0,
+            16
+          ],
+          "caras_cilindricas": [
+            [
+              18,
+              19
+            ],
+            [
+              21,
+              23
+            ]
+          ],
+          "caras_adyacentes_exteriores": [
+            103,
+            95
+          ],
+          "interseccion_pareja_mm3": 83.87104658074013
+        },
+        {
+          "red": 2,
+          "nudo_mm": [
+            -248,
+            0,
+            -16
+          ],
+          "caras_cilindricas": [
+            [
+              12,
+              13
+            ],
+            [
+              15,
+              17
+            ]
+          ],
+          "caras_adyacentes_exteriores": [
+            125,
+            111
+          ],
+          "interseccion_pareja_mm3": 86.1367018267018
+        },
+        {
+          "red": 3,
+          "nudo_mm": [
+            -372,
+            0,
+            -20
+          ],
+          "caras_cilindricas": [
+            [
+              6,
+              7
+            ],
+            [
+              9,
+              11
+            ]
+          ],
+          "caras_adyacentes_exteriores": [
+            147,
+            139
+          ],
+          "interseccion_pareja_mm3": 83.41652571904572
+        },
+        {
+          "red": 4,
+          "nudo_mm": [
+            -476,
+            0,
+            16
+          ],
+          "caras_cilindricas": [
+            [
+              0,
+              1
+            ],
+            [
+              3,
+              5
+            ]
+          ],
+          "caras_adyacentes_exteriores": [
+            163,
+            155
+          ],
+          "interseccion_pareja_mm3": 86.13670182670279
+        }
+      ],
+      "separacion": "Las 24 intersecciones entre cilindros de redes distintas devolvieron volumen 0 mm³; esto no comprueba los conos ni envolventes toleradas.",
+      "prueba_cara": "La intersección de la cara 103 copiada como lámina con el cilindro nominal de la cara 18 devolvió cero caras y área cero: la cara del sólido ya está perforada. Las caras indicadas son adyacencias topológicas, no un resultado de intersección booleana de cada cara.",
+      "comprobacion_bocas_y_conos": {
+        "metodo": "Nueva importación contrastada por nombre, 176 caras y volumen. Para cada eje, cilindro sólido temporal Ø5 desde 20 mm antes del punto del borde con la cara exterior adyacente hasta 5 mm después del nudo, en sentido hacia el nudo; extensión de comparación, no profundidad de taladrado. Diferencia cilindro menos cuerpo e intersección cilindro con cuerpo. Cruce del cilindro sólido contra cada cara 24 a 175 mediante intersección temporal; las caras 0 a 23 son las caras interiores de cilindros y conos de las redes. Índices de esta importación, no persistentes.",
+        "resultados": [
+          {
+            "red": 1,
+            "cara_cilindrica": 18,
+            "cara_adyacente": 103,
+            "distancia_nudo_borde_mm": 74.4810876168587,
+            "lumps_fuera_del_cuerpo": 1,
+            "volumen_fuera_mm3": 1953.3065876764624,
+            "lumps_interseccion_cuerpo": 0,
+            "volumen_interseccion_cuerpo_mm3": 0,
+            "cara_conica": 20,
+            "angulo_incluido_grados": 140,
+            "longitud_axial_mm": 0.9099255856654942
+          },
+          {
+            "red": 1,
+            "cara_cilindrica": 21,
+            "cara_adyacente": 95,
+            "distancia_nudo_borde_mm": 29.789159452417763,
+            "lumps_fuera_del_cuerpo": 1,
+            "volumen_fuera_mm3": 1075.7826302004323,
+            "lumps_interseccion_cuerpo": 0,
+            "volumen_interseccion_cuerpo_mm3": 0,
+            "cara_conica": 22,
+            "angulo_incluido_grados": 140,
+            "longitud_axial_mm": 0.909925585665512
+          },
+          {
+            "red": 2,
+            "cara_cilindrica": 12,
+            "cara_adyacente": 125,
+            "distancia_nudo_borde_mm": 71.74956444838134,
+            "lumps_fuera_del_cuerpo": 1,
+            "volumen_fuera_mm3": 1899.6732556814786,
+            "lumps_interseccion_cuerpo": 0,
+            "volumen_interseccion_cuerpo_mm3": 0,
+            "cara_conica": 14,
+            "angulo_incluido_grados": 140,
+            "longitud_axial_mm": 0.9099255856654054
+          },
+          {
+            "red": 2,
+            "cara_cilindrica": 15,
+            "cara_adyacente": 111,
+            "distancia_nudo_borde_mm": 25.877282985134332,
+            "lumps_fuera_del_cuerpo": 1,
+            "volumen_fuera_mm3": 998.973115379382,
+            "lumps_interseccion_cuerpo": 0,
+            "volumen_interseccion_cuerpo_mm3": 0,
+            "cara_conica": 16,
+            "angulo_incluido_grados": 140,
+            "longitud_axial_mm": 0.9099255856654231
+          },
+          {
+            "red": 3,
+            "cara_cilindrica": 6,
+            "cara_adyacente": 147,
+            "distancia_nudo_borde_mm": 64.98767775010296,
+            "lumps_fuera_del_cuerpo": 1,
+            "volumen_fuera_mm3": 1766.9039208332497,
+            "lumps_interseccion_cuerpo": 0,
+            "volumen_interseccion_cuerpo_mm3": 0,
+            "cara_conica": 8,
+            "angulo_incluido_grados": 140,
+            "longitud_axial_mm": 0.909925585665512
+          },
+          {
+            "red": 3,
+            "cara_cilindrica": 9,
+            "cara_adyacente": 139,
+            "distancia_nudo_borde_mm": 25.67736295936383,
+            "lumps_fuera_del_cuerpo": 1,
+            "volumen_fuera_mm3": 995.0476948527122,
+            "lumps_interseccion_cuerpo": 0,
+            "volumen_interseccion_cuerpo_mm3": 0,
+            "cara_conica": 10,
+            "angulo_incluido_grados": 140,
+            "longitud_axial_mm": 0.9099255856655475
+          },
+          {
+            "red": 4,
+            "cara_cilindrica": 0,
+            "cara_adyacente": 163,
+            "distancia_nudo_borde_mm": 74.48108761685874,
+            "lumps_fuera_del_cuerpo": 1,
+            "volumen_fuera_mm3": 1953.3065876764642,
+            "lumps_interseccion_cuerpo": 0,
+            "volumen_interseccion_cuerpo_mm3": 0,
+            "cara_conica": 2,
+            "angulo_incluido_grados": 140,
+            "longitud_axial_mm": 0.9099255856654764
+          },
+          {
+            "red": 4,
+            "cara_cilindrica": 3,
+            "cara_adyacente": 155,
+            "distancia_nudo_borde_mm": 23.00987859983924,
+            "lumps_fuera_del_cuerpo": 1,
+            "volumen_fuera_mm3": 942.6717619311694,
+            "lumps_interseccion_cuerpo": 0,
+            "volumen_interseccion_cuerpo_mm3": 0,
+            "cara_conica": 4,
+            "angulo_incluido_grados": 140,
+            "longitud_axial_mm": 0.9099255856654409
+          }
+        ],
+        "cruces_caras": "Ninguna de las caras 24 a 175 produjo área ni volumen positivos en ninguno de los ocho cruces; todas las operaciones devolvieron éxito. Las caras perforadas adyacentes 103, 95, 125, 111, 147, 139, 163 y 155 dieron vacío. La adyacencia no demuestra una boca.",
+        "conos": "Las ocho caras medidas son conos. Ángulo incluido 140° y extensión axial 0,9099256 mm, coincidentes con la punta nominal de 140° y 0,910 mm para Ø5 al redondear.",
+        "interpretacion_lumps": "Cada diferencia tiene un único lump fuera del cuerpo, pero ese lump incluye el vacío interior del conducto conectado al exterior. El recuento por sí solo no demuestra una única boca en la superficie exterior. La intersección con el cuerpo es vacía, por lo que no tiene un lump sólido."
+      },
+      "comprobacion_lazo_boca_2026_10_28": {
+        "procedencia": "Fusion MCP, nueva importación de ciguenal-estudio.f3d; cuerpo contrastado por nombre P-CIG-5-C estudio: nudos interiores y puntas 140 grados, 176 caras y volumen 3552030.8532235133 mm³. Índices base cero de esta importación, no persistentes. TemporaryBRepManager; close(False), sin guardar ni exportar; queda Sin título sin modificar.",
+        "metodo": "Cilindro temporal Ø5 desde 20 mm antes del borde medido hasta 5 mm después del nudo, orientado hacia el nudo. Vacío = cilindro menos cuerpo. Exterior = vacío menos cilindro geométrico largo del muñón adyacente; interior = intersección. Cada cilindro de muñón se extiende 1000 mm a cada lado de su origen geométrico, con el eje y radio de la cara. El exterior se intersecta con los otros siete cilindros largos. Se cuentan los lazos de la cara y las aristas de los interiores; cierre comprobado por coincidencia de sus extremos.",
+        "referencia_volumen_20_mm3": 392.6990816987241,
+        "interpretacion": "El volumen de referencia corresponde a 20 mm de cilindro Ø5; todos los exteriores medidos difieren y se registran sin ajustar. Los cilindros de muñón son largos y varias caras comparten el mismo cilindro geométrico: un cruce positivo con ese sólido no demuestra una salida física por la cara acotada. Los criterios conjuntos no demuestran la boca única de ningún eje con esta prueba.",
+        "lazos": "En cada cara de muñón: 3 lazos, 1 interior formado por 1 arista cerrada y 2 exteriores.",
+        "cruces": "Se indican todas las caras con intersección positiva y su volumen en mm³; los demás de los siete cruces de cada eje devolvieron cero lumps y volumen 0. Todas las operaciones devolvieron éxito.",
+        "resultados": [
+          {
+            "red": 1,
+            "cara_conducto": 18,
+            "cara_munon": 103,
+            "exterior": {
+              "lumps": 2,
+              "volumen_mm3": 458.26716293096393
+            },
+            "interior": {
+              "lumps": 1,
+              "volumen_mm3": 1494.2624736687587
+            },
+            "cruces_positivos_mm3": {
+              "95": 41.2720637754694,
+              "111": 41.2720637754694,
+              "139": 41.2720637754694,
+              "155": 41.2720637754694
+            }
+          },
+          {
+            "red": 1,
+            "cara_conducto": 21,
+            "cara_munon": 95,
+            "exterior": {
+              "lumps": 1,
+              "volumen_mm3": 353.3006660589027
+            },
+            "interior": {
+              "lumps": 1,
+              "volumen_mm3": 722.6518522764733
+            },
+            "cruces_positivos_mm3": {
+              "103": 9.522769974664829,
+              "163": 9.522769974664829
+            }
+          },
+          {
+            "red": 2,
+            "cara_conducto": 12,
+            "cara_munon": 125,
+            "exterior": {
+              "lumps": 2,
+              "volumen_mm3": 403.42311408939736
+            },
+            "interior": {
+              "lumps": 1,
+              "volumen_mm3": 1490.083549971267
+            },
+            "cruces_positivos_mm3": {
+              "95": 41.24638040618929,
+              "111": 41.24638040618929,
+              "139": 41.24638040618929,
+              "155": 41.24638040618929
+            }
+          },
+          {
+            "red": 2,
+            "cara_conducto": 15,
+            "cara_munon": 111,
+            "exterior": {
+              "lumps": 1,
+              "volumen_mm3": 418.9201530812979
+            },
+            "interior": {
+              "lumps": 1,
+              "volumen_mm3": 580.6757164499044
+            },
+            "cruces_positivos_mm3": {
+              "125": 7.358238421241621,
+              "147": 7.358238421241621
+            }
+          },
+          {
+            "red": 3,
+            "cara_conducto": 6,
+            "cara_munon": 147,
+            "exterior": {
+              "lumps": 1,
+              "volumen_mm3": 413.08706668551764
+            },
+            "interior": {
+              "lumps": 1,
+              "volumen_mm3": 1353.5128390972181
+            },
+            "cruces_positivos_mm3": {}
+          },
+          {
+            "red": 3,
+            "cara_conducto": 9,
+            "cara_munon": 139,
+            "exterior": {
+              "lumps": 1,
+              "volumen_mm3": 339.1221491780571
+            },
+            "interior": {
+              "lumps": 1,
+              "volumen_mm3": 655.1837274612583
+            },
+            "cruces_positivos_mm3": {
+              "125": 9.447192700552145,
+              "147": 9.447192700552145
+            }
+          },
+          {
+            "red": 4,
+            "cara_conducto": 0,
+            "cara_munon": 163,
+            "exterior": {
+              "lumps": 2,
+              "volumen_mm3": 458.26716293090317
+            },
+            "interior": {
+              "lumps": 1,
+              "volumen_mm3": 1494.262473668583
+            },
+            "cruces_positivos_mm3": {
+              "95": 41.27206377546895,
+              "111": 41.27206377546895,
+              "139": 41.27206377546895,
+              "155": 41.27206377546895
+            }
+          },
+          {
+            "red": 4,
+            "cara_conducto": 3,
+            "cara_munon": 155,
+            "exterior": {
+              "lumps": 1,
+              "volumen_mm3": 362.50982420980216
+            },
+            "interior": {
+              "lumps": 1,
+              "volumen_mm3": 580.333208748559
+            },
+            "cruces_positivos_mm3": {
+              "103": 7.369776750969673,
+              "163": 7.369776750969673
+            }
+          }
+        ]
+      },
+      "no_demostrado": "No se ha demostrado mediante booleano qué caras exteriores atraviesa cada cilindro o envolvente completa ni que exista una sola boca; tampoco la separación de puntas o envolventes toleradas. Las caras cónicas y su extensión axial se han medido según la comprobación anterior. El solape de cilindros ideales no demuestra por sí solo la conexión efectiva del vacío completo. No se declara pared mínima, hidráulica, fatiga ni acceso de portaherramientas. Distancias de nudo a cara citadas en docs/preformas-fabricabilidad.md: 10,00 mm redes 1, 2 y 4, 2,00 mm red 3; no son medición nueva ni pared mínima."
+    },
+    "documentos_despues": [
+      {
+        "nombre": "Sin título",
+        "modificado": false
+      }
     ]
   },
-  "mediciones": [
-    {
-      "archivo": "G:\\Mi unidad\\00_Mecanica\\00_TFG\\data\\cad\\estudio\\preforma-culata-estudio.f3d",
-      "cuerpo": "Estudio PF-CUL-02",
-      "caras": 791,
-      "volumen_mm3": 5882129.18477822,
-      "planos": [
-        {
-          "indice_cero": 265,
-          "z_mm": 80.55914617237852,
-          "normal_plano": [
-            0,
-            0,
-            1
-          ],
-          "normal_cara": [
-            0,
-            0,
-            1
-          ],
-          "area_mm2": 671.6710408617894
-        },
-        {
-          "indice_cero": 334,
-          "z_mm": 80.55914617237852,
-          "normal_plano": [
-            0,
-            0,
-            1
-          ],
-          "normal_cara": [
-            0,
-            0,
-            1
-          ],
-          "area_mm2": 553.0119966798279
-        },
-        {
-          "indice_cero": 335,
-          "z_mm": 80.55914617237852,
-          "normal_plano": [
-            0,
-            0,
-            1
-          ],
-          "normal_cara": [
-            0,
-            0,
-            1
-          ],
-          "area_mm2": 126.05465660238207
-        },
-        {
-          "indice_cero": 559,
-          "z_mm": 80.55914617237852,
-          "normal_plano": [
-            0,
-            0,
-            1
-          ],
-          "normal_cara": [
-            0,
-            0,
-            1
-          ],
-          "area_mm2": 126.05465660236798
-        },
-        {
-          "indice_cero": 567,
-          "z_mm": 80.55914617237852,
-          "normal_plano": [
-            0,
-            0,
-            1
-          ],
-          "normal_cara": [
-            0,
-            0,
-            1
-          ],
-          "area_mm2": 126.05465660238964
-        },
-        {
-          "indice_cero": 637,
-          "z_mm": 80.55914617237852,
-          "normal_plano": [
-            0,
-            0,
-            1
-          ],
-          "normal_cara": [
-            0,
-            0,
-            1
-          ],
-          "area_mm2": 671.6945067345318
-        },
-        {
-          "indice_cero": 650,
-          "z_mm": 80.55914617237852,
-          "normal_plano": [
-            0,
-            0,
-            1
-          ],
-          "normal_cara": [
-            0,
-            0,
-            1
-          ],
-          "area_mm2": 1163.0664545041357
-        },
-        {
-          "indice_cero": 665,
-          "z_mm": 80.55914617237852,
-          "normal_plano": [
-            0,
-            0,
-            1
-          ],
-          "normal_cara": [
-            0,
-            0,
-            1
-          ],
-          "area_mm2": 1163.066454504138
-        },
-        {
-          "indice_cero": 676,
-          "z_mm": 80.55914617237852,
-          "normal_plano": [
-            0,
-            0,
-            1
-          ],
-          "normal_cara": [
-            0,
-            0,
-            1
-          ],
-          "area_mm2": 1163.0664545041357
-        },
-        {
-          "indice_cero": 687,
-          "z_mm": 80.55914617237852,
-          "normal_plano": [
-            0,
-            0,
-            1
-          ],
-          "normal_cara": [
-            0,
-            0,
-            1
-          ],
-          "area_mm2": 553.0354625525682
-        },
-        {
-          "indice_cero": 784,
-          "z_mm": -3.0000000000000004,
-          "normal_plano": [
-            0,
-            0,
-            1
-          ],
-          "normal_cara": [
-            0,
-            0,
-            -1
-          ],
-          "area_mm2": 98803.45353840299,
-          "distancias_contactos_mm": [
-            0,
-            0,
-            0
-          ]
-        }
-      ],
-      "cilindros": []
-    },
-    {
-      "archivo": "G:\\Mi unidad\\00_Mecanica\\00_TFG\\data\\cad\\estudio\\culata-radios-estudio.f3d",
-      "cuerpo": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
-      "caras": 817,
-      "volumen_mm3": 5335771.687254947,
-      "planos": [
-        {
-          "indice_cero": 303,
-          "z_mm": 80.55914617237852,
-          "normal_plano": [
-            0,
-            0,
-            1
-          ],
-          "normal_cara": [
-            0,
-            0,
-            1
-          ],
-          "area_mm2": 20009.986740269396
-        },
-        {
-          "indice_cero": 304,
-          "z_mm": 80.55914617237852,
-          "normal_plano": [
-            0,
-            0,
-            1
-          ],
-          "normal_cara": [
-            0,
-            0,
-            1
-          ],
-          "area_mm2": 649.5950370491045
-        },
-        {
-          "indice_cero": 306,
-          "z_mm": 80.55914617237852,
-          "normal_plano": [
-            0,
-            0,
-            1
-          ],
-          "normal_cara": [
-            0,
-            0,
-            1
-          ],
-          "area_mm2": 20557.621074621053
-        },
-        {
-          "indice_cero": 378,
-          "z_mm": 80.55914617237852,
-          "normal_plano": [
-            0,
-            0,
-            1
-          ],
-          "normal_cara": [
-            0,
-            0,
-            1
-          ],
-          "area_mm2": 534.8359935407034
-        },
-        {
-          "indice_cero": 379,
-          "z_mm": 80.55914617237852,
-          "normal_plano": [
-            0,
-            0,
-            1
-          ],
-          "normal_cara": [
-            0,
-            0,
-            1
-          ],
-          "area_mm2": 126.05465660238413
-        },
-        {
-          "indice_cero": 606,
-          "z_mm": 80.55914617237852,
-          "normal_plano": [
-            0,
-            0,
-            1
-          ],
-          "normal_cara": [
-            0,
-            0,
-            1
-          ],
-          "area_mm2": 126.05465660236632
-        },
-        {
-          "indice_cero": 614,
-          "z_mm": 80.55914617237852,
-          "normal_plano": [
-            0,
-            0,
-            1
-          ],
-          "normal_cara": [
-            0,
-            0,
-            1
-          ],
-          "area_mm2": 126.05465660238852
-        },
-        {
-          "indice_cero": 677,
-          "z_mm": 80.55914617237852,
-          "normal_plano": [
-            0,
-            0,
-            1
-          ],
-          "normal_cara": [
-            0,
-            0,
-            1
-          ],
-          "area_mm2": 649.6177316623124
-        },
-        {
-          "indice_cero": 690,
-          "z_mm": 80.55914617237852,
-          "normal_plano": [
-            0,
-            0,
-            1
-          ],
-          "normal_cara": [
-            0,
-            0,
-            1
-          ],
-          "area_mm2": 1124.839617374024
-        },
-        {
-          "indice_cero": 705,
-          "z_mm": 80.55914617237852,
-          "normal_plano": [
-            0,
-            0,
-            1
-          ],
-          "normal_cara": [
-            0,
-            0,
-            1
-          ],
-          "area_mm2": 1124.8396173740261
-        },
-        {
-          "indice_cero": 716,
-          "z_mm": 80.55914617237852,
-          "normal_plano": [
-            0,
-            0,
-            1
-          ],
-          "normal_cara": [
-            0,
-            0,
-            1
-          ],
-          "area_mm2": 1124.839617374024
-        },
-        {
-          "indice_cero": 727,
-          "z_mm": 80.55914617237852,
-          "normal_plano": [
-            0,
-            0,
-            1
-          ],
-          "normal_cara": [
-            0,
-            0,
-            1
-          ],
-          "area_mm2": 534.8586881539065
-        },
-        {
-          "indice_cero": 816,
-          "z_mm": 0,
-          "normal_plano": [
-            0,
-            0,
-            1
-          ],
-          "normal_cara": [
-            0,
-            0,
-            -1
-          ],
-          "area_mm2": 96911.83622741344,
-          "distancias_contactos_mm": [
-            0,
-            0,
-            0
-          ]
-        }
-      ],
-      "cilindros": []
-    },
-    {
-      "archivo": "G:\\Mi unidad\\00_Mecanica\\00_TFG\\data\\cad\\estudio\\preforma-ciguenal-estudio.f3d",
-      "cuerpo": "Estudio PF-CIG-02",
-      "caras": 133,
-      "volumen_mm3": 3886231.6946771373,
-      "planos": [],
-      "cilindros": [
-        {
-          "indice_cero": 1,
-          "diametro_mm": 69,
-          "eje": [
-            -1,
-            0,
-            0
-          ],
-          "origen_mm": [
-            -110,
-            0,
-            0
-          ],
-          "x_min_mm": -636.5857864376269,
-          "x_max_mm": -567.4142135623731,
-          "area_mm2": 14994.314457568245
-        },
-        {
-          "indice_cero": 4,
-          "diametro_mm": 65,
-          "eje": [
-            -1,
-            0,
-            0
-          ],
-          "origen_mm": [
-            -183,
-            0,
-            44
-          ],
-          "x_min_mm": -545,
-          "x_max_mm": -507,
-          "area_mm2": 7759.733854366783
-        },
-        {
-          "indice_cero": 9,
-          "diametro_mm": 69,
-          "eje": [
-            -1,
-            0,
-            0
-          ],
-          "origen_mm": [
-            -110,
-            0,
-            0
-          ],
-          "x_min_mm": -484.5857864376269,
-          "x_max_mm": -453.4142135623731,
-          "area_mm2": 6757.058519855798
-        },
-        {
-          "indice_cero": 12,
-          "diametro_mm": 65,
-          "eje": [
-            -1,
-            0,
-            0
-          ],
-          "origen_mm": [
-            -298,
-            0,
-            -44
-          ],
-          "x_min_mm": -431,
-          "x_max_mm": -393.00000000000006,
-          "area_mm2": 7759.733854366783
-        },
-        {
-          "indice_cero": 17,
-          "diametro_mm": 69,
-          "eje": [
-            -1,
-            0,
-            0
-          ],
-          "origen_mm": [
-            -110,
-            0,
-            0
-          ],
-          "x_min_mm": -370.58578643762695,
-          "x_max_mm": -339.4142135623731,
-          "area_mm2": 6757.058519855798
-        },
-        {
-          "indice_cero": 20,
-          "diametro_mm": 65,
-          "eje": [
-            -1,
-            0,
-            0
-          ],
-          "origen_mm": [
-            -298,
-            0,
-            -44
-          ],
-          "x_min_mm": -317,
-          "x_max_mm": -279,
-          "area_mm2": 7759.7338543667975
-        },
-        {
-          "indice_cero": 25,
-          "diametro_mm": 69,
-          "eje": [
-            -1,
-            0,
-            0
-          ],
-          "origen_mm": [
-            -110,
-            0,
-            0
-          ],
-          "x_min_mm": -256.5857864376269,
-          "x_max_mm": -225.4142135623731,
-          "area_mm2": 6757.058519855801
-        },
-        {
-          "indice_cero": 28,
-          "diametro_mm": 65,
-          "eje": [
-            -1,
-            0,
-            0
-          ],
-          "origen_mm": [
-            -183,
-            0,
-            44
-          ],
-          "x_min_mm": -203.00000000000006,
-          "x_max_mm": -165,
-          "area_mm2": 7759.7338543667975
-        },
-        {
-          "indice_cero": 33,
-          "diametro_mm": 69,
-          "eje": [
-            -1,
-            0,
-            0
-          ],
-          "origen_mm": [
-            -110,
-            0,
-            0
-          ],
-          "x_min_mm": -142.58578643762692,
-          "x_max_mm": -80.50000000000355,
-          "area_mm2": 13458.32928896998
-        }
-      ]
-    },
-    {
-      "archivo": "G:\\Mi unidad\\00_Mecanica\\00_TFG\\data\\cad\\estudio\\ciguenal-estudio.f3d",
-      "cuerpo": "P-CIG-5-C estudio: nudos interiores y puntas 140 grados",
-      "caras": 176,
-      "volumen_mm3": 3552030.8532235133,
-      "planos": [],
-      "cilindros": [
-        {
-          "indice_cero": 95,
-          "diametro_mm": 64,
-          "eje": [
-            -1,
-            0,
-            0
-          ],
-          "origen_mm": [
-            -110,
-            0,
-            0
-          ],
-          "x_min_mm": -142.5,
-          "x_max_mm": -77.9999999999997,
-          "area_mm2": 12938.237174556087
-        },
-        {
-          "indice_cero": 103,
-          "diametro_mm": 60,
-          "eje": [
-            -1,
-            0,
-            0
-          ],
-          "origen_mm": [
-            -183,
-            0,
-            44
-          ],
-          "x_min_mm": -203,
-          "x_max_mm": -165,
-          "area_mm2": 7133.58097813417
-        },
-        {
-          "indice_cero": 111,
-          "diametro_mm": 64,
-          "eje": [
-            -1,
-            0,
-            0
-          ],
-          "origen_mm": [
-            -110,
-            0,
-            0
-          ],
-          "x_min_mm": -256.5,
-          "x_max_mm": -225.5,
-          "area_mm2": 6209.381184553593
-        },
-        {
-          "indice_cero": 125,
-          "diametro_mm": 60,
-          "eje": [
-            -1,
-            0,
-            0
-          ],
-          "origen_mm": [
-            -298,
-            0,
-            -44
-          ],
-          "x_min_mm": -317,
-          "x_max_mm": -279,
-          "area_mm2": 7133.762449743335
-        },
-        {
-          "indice_cero": 139,
-          "diametro_mm": 64,
-          "eje": [
-            -1,
-            0,
-            0
-          ],
-          "origen_mm": [
-            -110,
-            0,
-            0
-          ],
-          "x_min_mm": -370.50000000000006,
-          "x_max_mm": -339.5,
-          "area_mm2": 6201.694298853451
-        },
-        {
-          "indice_cero": 147,
-          "diametro_mm": 60,
-          "eje": [
-            -1,
-            0,
-            0
-          ],
-          "origen_mm": [
-            -298,
-            0,
-            -44
-          ],
-          "x_min_mm": -431,
-          "x_max_mm": -393.00000000000006,
-          "area_mm2": 7135.715498461733
-        },
-        {
-          "indice_cero": 155,
-          "diametro_mm": 64,
-          "eje": [
-            -1,
-            0,
-            0
-          ],
-          "origen_mm": [
-            -110,
-            0,
-            0
-          ],
-          "x_min_mm": -484.5,
-          "x_max_mm": -453.5,
-          "area_mm2": 6209.431119492585
-        },
-        {
-          "indice_cero": 163,
-          "diametro_mm": 60,
-          "eje": [
-            -1,
-            0,
-            0
-          ],
-          "origen_mm": [
-            -183,
-            0,
-            44
-          ],
-          "x_min_mm": -545,
-          "x_max_mm": -507,
-          "area_mm2": 7133.580978134162
-        },
-        {
-          "indice_cero": 174,
-          "diametro_mm": 64,
-          "eje": [
-            -1,
-            0,
-            0
-          ],
-          "origen_mm": [
-            -110,
-            0,
-            0
-          ],
-          "x_min_mm": -636.5,
-          "x_max_mm": -567.5,
-          "area_mm2": 13873.27315825254
-        }
-      ],
-      "planos_brida": [
-        {
-          "indice_cero": 26,
-          "x_mm": -656.7,
-          "normal_cara": [
-            -1,
-            0,
-            0
-          ],
-          "area_mm2": 17360.441003737204
-        }
-      ]
-    }
-  ],
-  "interpretacion": {
-    "culata": "Los tres puntos tienen distancia cero a las caras inferiores medidas. La clasificación por cajas a z=80,559146 mm se detalla en clasificacion_planos_2026_10_28; no se atribuye función de cierre. CUL-5 y CUL-6 no se identificaron por función; no se infieren roscas ni prenúcleos.",
-    "ciguenal": "En objetivo, caras 174 y 95 incluyen respectivamente x=-610 y x=-110 en su intervalo X y tienen Ø64; en preforma caras 1 y 33 incluyen esas X y tienen Ø69. En el objetivo la cara 103 es la muñequilla nominal Ø60 más próxima al apoyo de x=-110 por su intervalo X; en preforma corresponde la cara 28 Ø65. Estas medidas no acreditan capacidad ni contacto real. La cara plana 26 es la cara de extremo de brida medida. Diez taladros de brida no son centradores.",
-    "no_comprobado": "Siguen pendientes el booleano de cada cilindro o envolvente completa con las caras exteriores y la unicidad de cada boca, la comprobación de las puntas y envolventes toleradas y la conexión efectiva del vacío completo. No se ha medido el contorno de forja ni identificado las fijaciones por función. Las tolerancias funcionales no se acreditan con el nominal CAD."
-  },
-  "clasificacion_planos_2026_10_28": {
-    "regla": "Caras planas horizontales en z=80,55914617237852 mm. Comparación de cajas XY con la envolvente XY conjunta de las caras encontradas en cada cuerpo; cubrir la caja no demuestra continuidad ni función de cierre. Nueva importación contrastada por nombre, caras y volumen; índices de base cero no persistentes.",
-    "preforma": {"envolvente_xy_mm": [[-611.418878305483, -125], [-44.5188783054833, 145]], "caras_cuya_caja_cubre_envolvente": [], "caras_parciales": [265, 334, 335, 559, 567, 637, 650, 665, 676, 687]},
-    "objetivo": {"envolvente_xy_mm": [[-611.418878305483, -125], [-44.5188783054833, 145]], "caras_cuya_caja_cubre_envolvente": [], "caras_parciales": [303, 304, 306, 378, 379, 606, 614, 677, 690, 705, 716, 727], "cajas_xy_mm_caras_mayores": {"303": [[-591.418878305483, -125], [-44.5188783054833, -39.66831549781279]], "306": [[-604.645776498843, 41.1824729362312], [-44.5188783054833, 145]]}},
-    "limite": "Ninguna caja individual cubre la envolvente conjunta de todas las caras a esa cota; la regla no permite atribuir función de cierre."
-  },
-  "comprobacion_cilindros_p_cig_5_c_2026_10_28": {
-    "procedencia": "Fusion MCP, nueva importación ciguenal-estudio.f3d, TemporaryBRepManager y close(False), sin guardar ni exportar. Índices de base cero de esta importación.",
-    "cuerpo": {"nombre": "P-CIG-5-C estudio: nudos interiores y puntas 140 grados", "caras": 176, "volumen_mm3": 3552030.8532235133},
-    "regla": "Agrupar caras cilíndricas existentes coaxiales Ø5 por pareja y nudo. Cilindros temporales Ø5 desde 110 mm antes del nudo hasta 5 mm después, en el sentido de cada eje medido; intersección sólida por pareja y entre todas las parejas de redes distintas. Las extensiones son de comparación y no son profundidad ni operación de taladrado. Los conos nominales de 140° y 0,910 mm no forman parte de este booleano.",
-    "redes": [
-      {"red": 1, "nudo_mm": [-134, 0, 16], "caras_cilindricas": [[18, 19], [21, 23]], "caras_adyacentes_exteriores": [103, 95], "interseccion_pareja_mm3": 83.87104658074013},
-      {"red": 2, "nudo_mm": [-248, 0, -16], "caras_cilindricas": [[12, 13], [15, 17]], "caras_adyacentes_exteriores": [125, 111], "interseccion_pareja_mm3": 86.1367018267018},
-      {"red": 3, "nudo_mm": [-372, 0, -20], "caras_cilindricas": [[6, 7], [9, 11]], "caras_adyacentes_exteriores": [147, 139], "interseccion_pareja_mm3": 83.41652571904572},
-      {"red": 4, "nudo_mm": [-476, 0, 16], "caras_cilindricas": [[0, 1], [3, 5]], "caras_adyacentes_exteriores": [163, 155], "interseccion_pareja_mm3": 86.13670182670279}
-    ],
-    "separacion": "Las 24 intersecciones entre cilindros de redes distintas devolvieron volumen 0 mm³; esto no comprueba los conos ni envolventes toleradas.",
-    "prueba_cara": "La intersección de la cara 103 copiada como lámina con el cilindro nominal de la cara 18 devolvió cero caras y área cero: la cara del sólido ya está perforada. Las caras indicadas son adyacencias topológicas, no un resultado de intersección booleana de cada cara.",
-    "comprobacion_bocas_y_conos": {
-      "metodo": "Nueva importación contrastada por nombre, 176 caras y volumen. Para cada eje, cilindro sólido temporal Ø5 desde 20 mm antes del punto del borde con la cara exterior adyacente hasta 5 mm después del nudo, en sentido hacia el nudo; extensión de comparación, no profundidad de taladrado. Diferencia cilindro menos cuerpo e intersección cilindro con cuerpo. Cruce del cilindro sólido contra cada cara 24 a 175 mediante intersección temporal; las caras 0 a 23 son las caras interiores de cilindros y conos de las redes. Índices de esta importación, no persistentes.",
-      "resultados": [
-        {"red": 1, "cara_cilindrica": 18, "cara_adyacente": 103, "distancia_nudo_borde_mm": 74.4810876168587, "lumps_fuera_del_cuerpo": 1, "volumen_fuera_mm3": 1953.3065876764624, "lumps_interseccion_cuerpo": 0, "volumen_interseccion_cuerpo_mm3": 0, "cara_conica": 20, "angulo_incluido_grados": 140, "longitud_axial_mm": 0.9099255856654942},
-        {"red": 1, "cara_cilindrica": 21, "cara_adyacente": 95, "distancia_nudo_borde_mm": 29.789159452417763, "lumps_fuera_del_cuerpo": 1, "volumen_fuera_mm3": 1075.7826302004323, "lumps_interseccion_cuerpo": 0, "volumen_interseccion_cuerpo_mm3": 0, "cara_conica": 22, "angulo_incluido_grados": 140, "longitud_axial_mm": 0.909925585665512},
-        {"red": 2, "cara_cilindrica": 12, "cara_adyacente": 125, "distancia_nudo_borde_mm": 71.74956444838134, "lumps_fuera_del_cuerpo": 1, "volumen_fuera_mm3": 1899.6732556814786, "lumps_interseccion_cuerpo": 0, "volumen_interseccion_cuerpo_mm3": 0, "cara_conica": 14, "angulo_incluido_grados": 140, "longitud_axial_mm": 0.9099255856654054},
-        {"red": 2, "cara_cilindrica": 15, "cara_adyacente": 111, "distancia_nudo_borde_mm": 25.877282985134332, "lumps_fuera_del_cuerpo": 1, "volumen_fuera_mm3": 998.973115379382, "lumps_interseccion_cuerpo": 0, "volumen_interseccion_cuerpo_mm3": 0, "cara_conica": 16, "angulo_incluido_grados": 140, "longitud_axial_mm": 0.9099255856654231},
-        {"red": 3, "cara_cilindrica": 6, "cara_adyacente": 147, "distancia_nudo_borde_mm": 64.98767775010296, "lumps_fuera_del_cuerpo": 1, "volumen_fuera_mm3": 1766.9039208332497, "lumps_interseccion_cuerpo": 0, "volumen_interseccion_cuerpo_mm3": 0, "cara_conica": 8, "angulo_incluido_grados": 140, "longitud_axial_mm": 0.909925585665512},
-        {"red": 3, "cara_cilindrica": 9, "cara_adyacente": 139, "distancia_nudo_borde_mm": 25.67736295936383, "lumps_fuera_del_cuerpo": 1, "volumen_fuera_mm3": 995.0476948527122, "lumps_interseccion_cuerpo": 0, "volumen_interseccion_cuerpo_mm3": 0, "cara_conica": 10, "angulo_incluido_grados": 140, "longitud_axial_mm": 0.9099255856655475},
-        {"red": 4, "cara_cilindrica": 0, "cara_adyacente": 163, "distancia_nudo_borde_mm": 74.48108761685874, "lumps_fuera_del_cuerpo": 1, "volumen_fuera_mm3": 1953.3065876764642, "lumps_interseccion_cuerpo": 0, "volumen_interseccion_cuerpo_mm3": 0, "cara_conica": 2, "angulo_incluido_grados": 140, "longitud_axial_mm": 0.9099255856654764},
-        {"red": 4, "cara_cilindrica": 3, "cara_adyacente": 155, "distancia_nudo_borde_mm": 23.00987859983924, "lumps_fuera_del_cuerpo": 1, "volumen_fuera_mm3": 942.6717619311694, "lumps_interseccion_cuerpo": 0, "volumen_interseccion_cuerpo_mm3": 0, "cara_conica": 4, "angulo_incluido_grados": 140, "longitud_axial_mm": 0.9099255856654409}
-      ],
-      "cruces_caras": "Ninguna de las caras 24 a 175 produjo área ni volumen positivos en ninguno de los ocho cruces; todas las operaciones devolvieron éxito. Las caras perforadas adyacentes 103, 95, 125, 111, 147, 139, 163 y 155 dieron vacío. La adyacencia no demuestra una boca.",
-      "conos": "Las ocho caras medidas son conos. Ángulo incluido 140° y extensión axial 0,9099256 mm, coincidentes con la punta nominal de 140° y 0,910 mm para Ø5 al redondear.",
-      "interpretacion_lumps": "Cada diferencia tiene un único lump fuera del cuerpo, pero ese lump incluye el vacío interior del conducto conectado al exterior. El recuento por sí solo no demuestra una única boca en la superficie exterior. La intersección con el cuerpo es vacía, por lo que no tiene un lump sólido."
-    },
-    "comprobacion_lazo_boca_2026_10_28": {
-      "procedencia": "Fusion MCP, nueva importación de ciguenal-estudio.f3d; cuerpo contrastado por nombre P-CIG-5-C estudio: nudos interiores y puntas 140 grados, 176 caras y volumen 3552030.8532235133 mm³. Índices base cero de esta importación, no persistentes. TemporaryBRepManager; close(False), sin guardar ni exportar; queda Sin título sin modificar.",
-      "metodo": "Cilindro temporal Ø5 desde 20 mm antes del borde medido hasta 5 mm después del nudo, orientado hacia el nudo. Vacío = cilindro menos cuerpo. Exterior = vacío menos cilindro geométrico largo del muñón adyacente; interior = intersección. Cada cilindro de muñón se extiende 1000 mm a cada lado de su origen geométrico, con el eje y radio de la cara. El exterior se intersecta con los otros siete cilindros largos. Se cuentan los lazos de la cara y las aristas de los interiores; cierre comprobado por coincidencia de sus extremos.",
-      "referencia_volumen_20_mm3": 392.6990816987241,
-      "interpretacion": "El volumen de referencia corresponde a 20 mm de cilindro Ø5; todos los exteriores medidos difieren y se registran sin ajustar. Los cilindros de muñón son largos y varias caras comparten el mismo cilindro geométrico: un cruce positivo con ese sólido no demuestra una salida física por la cara acotada. Los criterios conjuntos no demuestran la boca única de ningún eje con esta prueba.",
-      "lazos": "En cada cara de muñón: 3 lazos, 1 interior formado por 1 arista cerrada y 2 exteriores.",
-      "cruces": "Se indican todas las caras con intersección positiva y su volumen en mm³; los demás de los siete cruces de cada eje devolvieron cero lumps y volumen 0. Todas las operaciones devolvieron éxito.",
-      "resultados": [
-        {"red": 1, "cara_conducto": 18, "cara_munon": 103, "exterior": {"lumps": 2, "volumen_mm3": 458.26716293096393}, "interior": {"lumps": 1, "volumen_mm3": 1494.2624736687587}, "cruces_positivos_mm3": {"95": 41.2720637754694, "111": 41.2720637754694, "139": 41.2720637754694, "155": 41.2720637754694}},
-        {"red": 1, "cara_conducto": 21, "cara_munon": 95, "exterior": {"lumps": 1, "volumen_mm3": 353.3006660589027}, "interior": {"lumps": 1, "volumen_mm3": 722.6518522764733}, "cruces_positivos_mm3": {"103": 9.522769974664829, "163": 9.522769974664829}},
-        {"red": 2, "cara_conducto": 12, "cara_munon": 125, "exterior": {"lumps": 2, "volumen_mm3": 403.42311408939736}, "interior": {"lumps": 1, "volumen_mm3": 1490.083549971267}, "cruces_positivos_mm3": {"95": 41.24638040618929, "111": 41.24638040618929, "139": 41.24638040618929, "155": 41.24638040618929}},
-        {"red": 2, "cara_conducto": 15, "cara_munon": 111, "exterior": {"lumps": 1, "volumen_mm3": 418.9201530812979}, "interior": {"lumps": 1, "volumen_mm3": 580.6757164499044}, "cruces_positivos_mm3": {"125": 7.358238421241621, "147": 7.358238421241621}},
-        {"red": 3, "cara_conducto": 6, "cara_munon": 147, "exterior": {"lumps": 1, "volumen_mm3": 413.08706668551764}, "interior": {"lumps": 1, "volumen_mm3": 1353.5128390972181}, "cruces_positivos_mm3": {}},
-        {"red": 3, "cara_conducto": 9, "cara_munon": 139, "exterior": {"lumps": 1, "volumen_mm3": 339.1221491780571}, "interior": {"lumps": 1, "volumen_mm3": 655.1837274612583}, "cruces_positivos_mm3": {"125": 9.447192700552145, "147": 9.447192700552145}},
-        {"red": 4, "cara_conducto": 0, "cara_munon": 163, "exterior": {"lumps": 2, "volumen_mm3": 458.26716293090317}, "interior": {"lumps": 1, "volumen_mm3": 1494.262473668583}, "cruces_positivos_mm3": {"95": 41.27206377546895, "111": 41.27206377546895, "139": 41.27206377546895, "155": 41.27206377546895}},
-        {"red": 4, "cara_conducto": 3, "cara_munon": 155, "exterior": {"lumps": 1, "volumen_mm3": 362.50982420980216}, "interior": {"lumps": 1, "volumen_mm3": 580.333208748559}, "cruces_positivos_mm3": {"103": 7.369776750969673, "163": 7.369776750969673}}
-      ]
-    },
-    "no_demostrado": "No se ha demostrado mediante booleano qué caras exteriores atraviesa cada cilindro o envolvente completa ni que exista una sola boca; tampoco la separación de puntas o envolventes toleradas. Las caras cónicas y su extensión axial se han medido según la comprobación anterior. El solape de cilindros ideales no demuestra por sí solo la conexión efectiva del vacío completo. No se declara pared mínima, hidráulica, fatiga ni acceso de portaherramientas. Distancias de nudo a cara citadas en docs/preformas-fabricabilidad.md: 10,00 mm redes 1, 2 y 4, 2,00 mm red 3; no son medición nueva ni pared mínima."
-  },
-  "documentos_despues": [
-    {
-      "nombre": "Sin título",
-      "modificado": false
-    }
-  ]
-},
   "comprobacion_boca_cara_finita_2026_10_28": {
     "fecha": "2026-10-28",
     "procedencia": "Fusion MCP, importación temporal de data/cad/estudio/ciguenal-estudio.f3d; cuerpo verificado: P-CIG-5-C estudio: nudos interiores y puntas 140 grados, 176 caras y 3552030.8532235133 mm³. Índices de esta importación, no persistentes.",
@@ -2155,14 +2546,150 @@
     "criterio": "Distancias mínima y máxima al eje a 2,5 mm, con diferencia menor de 0,01 mm: borde del cilindro Ø5 sobre el muñón.",
     "numero_puntos": 257,
     "resultados": [
-      {"cara_conducto": 18, "cara_munon": 103, "interseccion_eje_cilindro_mm": [-184.00000000000003, 21.213203435596427, 65.21320343559643], "intervalo_parametro": [0.0, 1.8768990860970225], "distancia_punto_min_mm": 2.5000418489939418, "distancia_punto_max_mm": 3.716937655449781, "distancia_eje_min_mm": 2.4999999999999702, "distancia_eje_max_mm": 2.5000000000000266, "conclusion": "Borde del cilindro Ø5 sobre el muñón, según el criterio de muestreo."},
-      {"cara_conducto": 21, "cara_munon": 95, "interseccion_eje_cilindro_mm": [-112.6, 22.62741699796952, 22.627416997969522], "intervalo_parametro": [0.0, 1.9346923206714859], "distancia_punto_min_mm": 2.5000438897031954, "distancia_punto_max_mm": 3.915014424189363, "distancia_eje_min_mm": 2.499999999999987, "distancia_eje_max_mm": 2.500000000000013, "conclusion": "Borde del cilindro Ø5 sobre el muñón, según el criterio de muestreo."},
-      {"cara_conducto": 12, "cara_munon": 125, "interseccion_eje_cilindro_mm": [-298, 21.213203435596427, -65.21320343559643], "intervalo_parametro": [0.0, 1.877756387530777], "distancia_punto_min_mm": 2.5000269613760913, "distancia_punto_max_mm": 3.716947917166974, "distancia_eje_min_mm": 2.4999999999999503, "distancia_eje_max_mm": 2.5000000000000573, "conclusion": "Borde del cilindro Ø5 sobre el muñón, según el criterio de muestreo."},
-      {"cara_conducto": 15, "cara_munon": 111, "interseccion_eje_cilindro_mm": [-240.99999999999997, 22.627416997969522, -22.62741699796952], "intervalo_parametro": [0.0, 1.6546648776107353], "distancia_punto_min_mm": 2.500002852858333, "distancia_punto_max_mm": 3.0442232878741344, "distancia_eje_min_mm": 2.4999999999999614, "distancia_eje_max_mm": 2.5000000000000258, "conclusion": "Borde del cilindro Ø5 sobre el muñón, según el criterio de muestreo."},
-      {"cara_conducto": 6, "cara_munon": 147, "interseccion_eje_cilindro_mm": [-412.00000000000006, -21.213203435596423, -65.21320343559643], "intervalo_parametro": [0.0, 1.787457816207671], "distancia_punto_min_mm": 2.500000082982711, "distancia_punto_max_mm": 3.4367386929262467, "distancia_eje_min_mm": 2.4999999999999143, "distancia_eje_max_mm": 2.500000000000072, "conclusion": "Borde del cilindro Ø5 sobre el muñón, según el criterio de muestreo."},
-      {"cara_conducto": 9, "cara_munon": 139, "interseccion_eje_cilindro_mm": [-355, -22.627416997969515, -22.627416997969526], "intervalo_parametro": [0.0, 1.9801967336776325], "distancia_punto_min_mm": 2.5000011668970425, "distancia_punto_max_mm": 4.123559723366338, "distancia_eje_min_mm": 2.4999999999999383, "distancia_eje_max_mm": 2.5000000000000737, "conclusion": "Borde del cilindro Ø5 sobre el muñón, según el criterio de muestreo."},
-      {"cara_conducto": 0, "cara_munon": 163, "interseccion_eje_cilindro_mm": [-526, 21.213203435596427, 65.21320343559643], "intervalo_parametro": [0.0, 1.8768990860970332], "distancia_punto_min_mm": 2.5000418489939507, "distancia_punto_max_mm": 3.716937655449766, "distancia_eje_min_mm": 2.4999999999999267, "distancia_eje_max_mm": 2.500000000000063, "conclusion": "Borde del cilindro Ø5 sobre el muñón, según el criterio de muestreo."},
-      {"cara_conducto": 3, "cara_munon": 155, "interseccion_eje_cilindro_mm": [-469.00000000000006, 22.627416997969515, 22.627416997969522], "intervalo_parametro": [0.0, 1.6546648776107302], "distancia_punto_min_mm": 2.5000052698088915, "distancia_punto_max_mm": 3.044162882451151, "distancia_eje_min_mm": 2.499999999999951, "distancia_eje_max_mm": 2.5000000000000773, "conclusion": "Borde del cilindro Ø5 sobre el muñón, según el criterio de muestreo."}
+      {
+        "cara_conducto": 18,
+        "cara_munon": 103,
+        "interseccion_eje_cilindro_mm": [
+          -184.00000000000003,
+          21.213203435596427,
+          65.21320343559643
+        ],
+        "intervalo_parametro": [
+          0.0,
+          1.8768990860970225
+        ],
+        "distancia_punto_min_mm": 2.5000418489939418,
+        "distancia_punto_max_mm": 3.716937655449781,
+        "distancia_eje_min_mm": 2.4999999999999702,
+        "distancia_eje_max_mm": 2.5000000000000266,
+        "conclusion": "Borde del cilindro Ø5 sobre el muñón, según el criterio de muestreo."
+      },
+      {
+        "cara_conducto": 21,
+        "cara_munon": 95,
+        "interseccion_eje_cilindro_mm": [
+          -112.6,
+          22.62741699796952,
+          22.627416997969522
+        ],
+        "intervalo_parametro": [
+          0.0,
+          1.9346923206714859
+        ],
+        "distancia_punto_min_mm": 2.5000438897031954,
+        "distancia_punto_max_mm": 3.915014424189363,
+        "distancia_eje_min_mm": 2.499999999999987,
+        "distancia_eje_max_mm": 2.500000000000013,
+        "conclusion": "Borde del cilindro Ø5 sobre el muñón, según el criterio de muestreo."
+      },
+      {
+        "cara_conducto": 12,
+        "cara_munon": 125,
+        "interseccion_eje_cilindro_mm": [
+          -298,
+          21.213203435596427,
+          -65.21320343559643
+        ],
+        "intervalo_parametro": [
+          0.0,
+          1.877756387530777
+        ],
+        "distancia_punto_min_mm": 2.5000269613760913,
+        "distancia_punto_max_mm": 3.716947917166974,
+        "distancia_eje_min_mm": 2.4999999999999503,
+        "distancia_eje_max_mm": 2.5000000000000573,
+        "conclusion": "Borde del cilindro Ø5 sobre el muñón, según el criterio de muestreo."
+      },
+      {
+        "cara_conducto": 15,
+        "cara_munon": 111,
+        "interseccion_eje_cilindro_mm": [
+          -240.99999999999997,
+          22.627416997969522,
+          -22.62741699796952
+        ],
+        "intervalo_parametro": [
+          0.0,
+          1.6546648776107353
+        ],
+        "distancia_punto_min_mm": 2.500002852858333,
+        "distancia_punto_max_mm": 3.0442232878741344,
+        "distancia_eje_min_mm": 2.4999999999999614,
+        "distancia_eje_max_mm": 2.5000000000000258,
+        "conclusion": "Borde del cilindro Ø5 sobre el muñón, según el criterio de muestreo."
+      },
+      {
+        "cara_conducto": 6,
+        "cara_munon": 147,
+        "interseccion_eje_cilindro_mm": [
+          -412.00000000000006,
+          -21.213203435596423,
+          -65.21320343559643
+        ],
+        "intervalo_parametro": [
+          0.0,
+          1.787457816207671
+        ],
+        "distancia_punto_min_mm": 2.500000082982711,
+        "distancia_punto_max_mm": 3.4367386929262467,
+        "distancia_eje_min_mm": 2.4999999999999143,
+        "distancia_eje_max_mm": 2.500000000000072,
+        "conclusion": "Borde del cilindro Ø5 sobre el muñón, según el criterio de muestreo."
+      },
+      {
+        "cara_conducto": 9,
+        "cara_munon": 139,
+        "interseccion_eje_cilindro_mm": [
+          -355,
+          -22.627416997969515,
+          -22.627416997969526
+        ],
+        "intervalo_parametro": [
+          0.0,
+          1.9801967336776325
+        ],
+        "distancia_punto_min_mm": 2.5000011668970425,
+        "distancia_punto_max_mm": 4.123559723366338,
+        "distancia_eje_min_mm": 2.4999999999999383,
+        "distancia_eje_max_mm": 2.5000000000000737,
+        "conclusion": "Borde del cilindro Ø5 sobre el muñón, según el criterio de muestreo."
+      },
+      {
+        "cara_conducto": 0,
+        "cara_munon": 163,
+        "interseccion_eje_cilindro_mm": [
+          -526,
+          21.213203435596427,
+          65.21320343559643
+        ],
+        "intervalo_parametro": [
+          0.0,
+          1.8768990860970332
+        ],
+        "distancia_punto_min_mm": 2.5000418489939507,
+        "distancia_punto_max_mm": 3.716937655449766,
+        "distancia_eje_min_mm": 2.4999999999999267,
+        "distancia_eje_max_mm": 2.500000000000063,
+        "conclusion": "Borde del cilindro Ø5 sobre el muñón, según el criterio de muestreo."
+      },
+      {
+        "cara_conducto": 3,
+        "cara_munon": 155,
+        "interseccion_eje_cilindro_mm": [
+          -469.00000000000006,
+          22.627416997969515,
+          22.627416997969522
+        ],
+        "intervalo_parametro": [
+          0.0,
+          1.6546648776107302
+        ],
+        "distancia_punto_min_mm": 2.5000052698088915,
+        "distancia_punto_max_mm": 3.044162882451151,
+        "distancia_eje_min_mm": 2.499999999999951,
+        "distancia_eje_max_mm": 2.5000000000000773,
+        "conclusion": "Borde del cilindro Ø5 sobre el muñón, según el criterio de muestreo."
+      }
     ]
   },
   "comprobacion_cierres_culata_2026_10_28": {
@@ -2178,9 +2705,63 @@
     "identificacion_funcional": "Las caras 303 y 306 son superficies planas superiores de CUL-1, adyacentes respectivamente a las siete caras cilíndricas parciales de distribución Ø11 de cada eje longitudinal; son zonas candidatas del cierre superior descrito en la ruta. El sólido no contiene las tapas conjugadas y esta relación no acredita su ajuste. Las caras abarcan zonas más allá de los laterales de gases; una caja envolvente no determina su contorno útil.",
     "relacion_referencias": "Normales +Z, coplanares en z=80,55914617237852 mm y paralelas al plano inferior nominal z=0; laterales de gases terminados en y=±90 mm. Los ejes parciales longitudinales adyacentes están en y=-34,1683155 y y=35,6824745 mm; los ocho conjuntos de guía y caja pertenecen a cuatro cámaras y se mecanizan desde abajo tras invertir. La comprobación usa el objetivo final con guías y cajas ya terminadas, no reproduce por sí misma el estado intermedio anterior a esas operaciones.",
     "contactos": [
-      {"punto_mm": [-550,-80,80.55914617237852], "cara_indice_cero": 303, "normal_cara": [0,0,1], "area_interseccion_mm2": 113.09733552923255, "huella_diametro_mm": 12, "huella_completa": true, "apoyo_diametro_mm": 12, "extension_exterior_mm": 20, "interseccion_apoyo_caras": 0},
-      {"punto_mm": [-80,-80,80.55914617237852], "cara_indice_cero": 303, "normal_cara": [0,0,1], "area_interseccion_mm2": 113.09733552923255, "huella_diametro_mm": 12, "huella_completa": true, "apoyo_diametro_mm": 12, "extension_exterior_mm": 20, "interseccion_apoyo_caras": 0},
-      {"punto_mm": [-350,80,80.55914617237852], "cara_indice_cero": 306, "normal_cara": [0,0,1], "area_interseccion_mm2": 113.09733552923255, "huella_diametro_mm": 12, "huella_completa": true, "apoyo_diametro_mm": 12, "extension_exterior_mm": 20, "interseccion_apoyo_caras": 0}
+      {
+        "punto_mm": [
+          -550,
+          -80,
+          80.55914617237852
+        ],
+        "cara_indice_cero": 303,
+        "normal_cara": [
+          0,
+          0,
+          1
+        ],
+        "area_interseccion_mm2": 113.09733552923255,
+        "huella_diametro_mm": 12,
+        "huella_completa": true,
+        "apoyo_diametro_mm": 12,
+        "extension_exterior_mm": 20,
+        "interseccion_apoyo_caras": 0
+      },
+      {
+        "punto_mm": [
+          -80,
+          -80,
+          80.55914617237852
+        ],
+        "cara_indice_cero": 303,
+        "normal_cara": [
+          0,
+          0,
+          1
+        ],
+        "area_interseccion_mm2": 113.09733552923255,
+        "huella_diametro_mm": 12,
+        "huella_completa": true,
+        "apoyo_diametro_mm": 12,
+        "extension_exterior_mm": 20,
+        "interseccion_apoyo_caras": 0
+      },
+      {
+        "punto_mm": [
+          -350,
+          80,
+          80.55914617237852
+        ],
+        "cara_indice_cero": 306,
+        "normal_cara": [
+          0,
+          0,
+          1
+        ],
+        "area_interseccion_mm2": 113.09733552923255,
+        "huella_diametro_mm": 12,
+        "huella_completa": true,
+        "apoyo_diametro_mm": 12,
+        "extension_exterior_mm": 20,
+        "interseccion_apoyo_caras": 0
+      }
     ],
     "transferencias": "Paso 1: apoyo sobre preforma superior z=83,559146 mm, no sobre estas caras terminadas; paso 2: plano inferior terminado y lateral exterior sin terminar; paso 3: inferior y lateral opuesto al que se mecaniza, después lateral terminado; paso 4: inferior, lateral terminado y extremo; paso 5: inversión sobre cierres terminados y laterales ya terminados, antes de mecanizar las ocho guías y cajas; paso 6: descarga protectora. Las comprobaciones aquí descritas son solo del sólido final y no verifican por sí mismas los estados intermedios, las superficies laterales ni el tope longitudinal.",
     "limites": "No se ha comprobado la geometría de las huellas ni el espacio exterior en el estado intermedio del paso 5, ni la capacidad mecánica o el acceso real del útil. No se adopta útil. CUL-5 y CUL-6 siguen sin función identificada; no se infieren roscas, prenúcleos ni circuitos."
@@ -2196,9 +2777,30 @@
     "observacion": "Se identificaron ocho caras cilíndricas inclinadas de guía Ø6 y ocho de caja Ø31/35, con cuatro posiciones en x y dos orientaciones inclinadas. Los índices son propios de esta importación y no persistentes.",
     "ambiguedad": "El sólido terminado no determina por sí solo la geometría previa eliminada por las cajas ni los límites axiales de los prenúcleos Ø3: no se puede delimitar la reposición sin riesgo de invadir vacíos existentes de cámaras u otras cavidades.",
     "contactos": [
-      {"punto_mm": [-550, -80, 80.55914617237852], "resultado": "no comprobado"},
-      {"punto_mm": [-80, -80, 80.55914617237852], "resultado": "no comprobado"},
-      {"punto_mm": [-350, 80, 80.55914617237852], "resultado": "no comprobado"}
+      {
+        "punto_mm": [
+          -550,
+          -80,
+          80.55914617237852
+        ],
+        "resultado": "no comprobado"
+      },
+      {
+        "punto_mm": [
+          -80,
+          -80,
+          80.55914617237852
+        ],
+        "resultado": "no comprobado"
+      },
+      {
+        "punto_mm": [
+          -350,
+          80,
+          80.55914617237852
+        ],
+        "resultado": "no comprobado"
+      }
     ],
     "limite": "No se construyó el sólido intermedio ni se repitió la prueba de huellas, normales y zapatas para el paso 5."
   },
@@ -2209,13 +2811,583 @@
     "numero_caras": 817,
     "volumen_mm3": 5335771.687254947,
     "procedencia": "Fusion MCP, importación nueva con importToNewDocument; cierre sin guardar ni exportar.",
-    "caras": {"guias_diametro_6_mm": [40, 41, 42, 43, 44, 45, 46, 47], "cajas_diametro_35_mm": [25, 27, 29, 31], "cajas_diametro_31_mm": [33, 35, 37, 39], "regla_indices": "Base cero, propios de esta importación y no persistentes."},
+    "caras": {
+      "guias_diametro_6_mm": [
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47
+      ],
+      "cajas_diametro_35_mm": [
+        25,
+        27,
+        29,
+        31
+      ],
+      "cajas_diametro_31_mm": [
+        33,
+        35,
+        37,
+        39
+      ],
+      "regla_indices": "Base cero, propios de esta importación y no persistentes."
+    },
     "metodo": "Intersección booleana de copia temporal de cada cara real con cada cilindro de disco Ø12 mm, desde 0,1 mm bajo el plano hasta 0,1 mm sobre él, y con cada zapata exterior Ø12 mm desde 0,001 hasta 20 mm sobre el plano. La separación de 0,001 mm es numérica, no holgura de proceso.",
     "resultado": "Las 96 intersecciones se ejecutaron correctamente y quedaron vacías, sin caras, aristas ni vértices. El mecanizado de guías y cajas no cambia estos tres contactos ni sus zapatas. El resultado del sólido final registrado en comprobacion_cierres_culata_2026_10_28 describe la geometría local del paso 5 en estos tres puntos.",
     "contactos": [
-      {"punto_mm": [-550, -80, 80.55914617237852], "disco": "intersecciones vacías", "zapata": "intersecciones vacías"},
-      {"punto_mm": [-80, -80, 80.55914617237852], "disco": "intersecciones vacías", "zapata": "intersecciones vacías"},
-      {"punto_mm": [-350, 80, 80.55914617237852], "disco": "intersecciones vacías", "zapata": "intersecciones vacías"}
+      {
+        "punto_mm": [
+          -550,
+          -80,
+          80.55914617237852
+        ],
+        "disco": "intersecciones vacías",
+        "zapata": "intersecciones vacías"
+      },
+      {
+        "punto_mm": [
+          -80,
+          -80,
+          80.55914617237852
+        ],
+        "disco": "intersecciones vacías",
+        "zapata": "intersecciones vacías"
+      },
+      {
+        "punto_mm": [
+          -350,
+          80,
+          80.55914617237852
+        ],
+        "disco": "intersecciones vacías",
+        "zapata": "intersecciones vacías"
+      }
     ],
     "limite": "La conclusión se limita a las tres huellas y sus zapatas; no establece que toda la cara de cierre permanezca igual."
-  }}
+  },
+  "prenucleos": {
+    "guia_escape": {
+      "fecha": "2026-10-29",
+      "archivo": "data/cad/estudio/preforma-culata-estudio.f3d",
+      "cuerpo": "Estudio PF-CUL-02",
+      "eje": {
+        "familia": "escape",
+        "numero": 1,
+        "punto_referencia_mm": [
+          -376.918878305483,
+          25.8586176346989,
+          10.654624697369723
+        ],
+        "direccion": [
+          0.0,
+          0.13917310096006602,
+          0.9902680687415703
+        ],
+        "referencia": "results/definicion-piezas/longitudes-cule02.json"
+      },
+      "diametro_medido_mm": 3.0000000000000004,
+      "extension_axial_mm": 10.187785063374715,
+      "metodo": "Fusion MCP, script de lectura: identificación de la cara cilíndrica coaxial con el eje de escape 1 y medida de su extensión sobre el eje mediante MeasureManager.getOrientedBoundingBox. La desviación entre los ejes es 0,00000334 mm. Importación cerrada sin guardar.",
+      "cara": {
+        "indice_base_cero": 693,
+        "temp_id": 693,
+        "validez": "Índices válidos solo para esta importación."
+      }
+    },
+    "guia_admision": {
+      "fecha": "2026-10-29",
+      "archivo": "data/cad/estudio/preforma-culata-estudio.f3d",
+      "cuerpo": "Estudio PF-CUL-02",
+      "eje": {
+        "familia": "admision",
+        "numero": 5,
+        "punto_referencia_mm": [
+          -376.918878305483,
+          -23.70099613728779,
+          6.0802948238176775
+        ],
+        "direccion": [
+          -2.556483955752891e-17,
+          -0.13917310096006505,
+          0.9902680687415704
+        ],
+        "referencia": "results/definicion-piezas/longitudes-cule02.json"
+      },
+      "diametro_medido_mm": 3.0000000000000004,
+      "extension_axial_mm": 10.484341470919173,
+      "metodo": "Fusion MCP, script de lectura: primera admisión, numerada eje 5 en la referencia; identificación de cara cilíndrica coaxial y extensión sobre el eje mediante MeasureManager.getOrientedBoundingBox. Desviación entre ejes: 0,000000921 mm; tolerancia de coaxialidad: 0,001 mm. Importación cerrada sin guardar.",
+      "cara": {
+        "indice_base_cero": 697,
+        "validez": "Índice válido solo para esta importación."
+      }
+    },
+    "asiento_escape": {
+      "fecha": "2026-10-29",
+      "archivo": "data/cad/estudio/preforma-culata-estudio.f3d",
+      "cuerpo": "Estudio PF-CUL-02",
+      "eje": {
+        "familia": "escape",
+        "numero": 1,
+        "punto_referencia_mm": [
+          -376.918878305483,
+          25.8586176346989,
+          10.654624697369723
+        ],
+        "direccion": [
+          2.5564839557529006e-17,
+          0.13917310096006602,
+          0.9902680687415703
+        ],
+        "referencia": "results/definicion-piezas/longitudes-cule02.json"
+      },
+      "diametro_medido_mm": 30.0,
+      "extension_axial_mm": 7.828502468703258,
+      "metodo": "Fusion MCP, script de lectura: identificación de cara cilíndrica Ø30 coaxial con el eje de escape 1 y medida de su extensión sobre el eje mediante MeasureManager.getOrientedBoundingBox. Desviación entre ejes: 6,84e-16 mm; tolerancia de coaxialidad: 0,001 mm. Importación cerrada sin guardar.",
+      "cara": {
+        "indice_base_cero": 593,
+        "validez": "Índice válido solo para esta importación."
+      }
+    },
+    "asiento_admision": {
+      "fecha": "2026-10-29",
+      "archivo": "data/cad/estudio/preforma-culata-estudio.f3d",
+      "cuerpo": "Estudio PF-CUL-02",
+      "eje": {
+        "familia": "admision",
+        "numero": 5,
+        "punto_referencia_mm": [
+          -376.918878305483,
+          -23.70099613728779,
+          6.0802948238176775
+        ],
+        "direccion": [
+          -2.556483955752891e-17,
+          -0.13917310096006505,
+          0.9902680687415704
+        ],
+        "referencia": "results/definicion-piezas/longitudes-cule02.json"
+      },
+      "diametro_medido_mm": 34,
+      "extension_axial_mm": 1.396575772210057,
+      "metodo": "Fusion MCP, lectura de la cara cilíndrica coaxial con el eje indicado; extensión axial mediante MeasureManager.getOrientedBoundingBox, con el eje como dirección de longitud. Tolerancia de distancia entre ejes: 0,001 mm; desviación medida: 3,24e-15 mm. Importación cerrada sin guardar.",
+      "cara": {
+        "indice_base_cero": 594,
+        "validez": "Índice válido solo para esta importación."
+      }
+    },
+    "criterio_consulta_guia_escape": {
+      "fecha": "2026-10-29",
+      "alcance": "Decisión sobre la guía de escape en el formulario de ensanche. No abre ToolGuide. No adopta máquina ni herramienta. No resuelve el asiento de escape ni la guía de admisión. No modifica la memoria ni docs/rutas-fabricacion.md.",
+      "responsable": "Terra ejecuta la medición. Esta decisión no la ejecuta y no abre data/cad/estudio/preforma-culata-estudio.f3d.",
+      "segunda_profundidad": {
+        "puede_escribirla": false,
+        "condicion_unica": "Solo si una medición posterior del prenúcleo da una extensión axial de la cara cilíndrica Ø3, leída como DEPTHF, estrictamente mayor que 11,424 mm. Esta decisión no fija ese número.",
+        "si_no_es_mayor": "Si la extensión medida es menor o igual que 11,424 mm, o si en ese eje no hay cara cilíndrica Ø3, Terra no escribe segunda profundidad.",
+        "que_no_escribir": "No se escribe 0,01 mm ni ninguna otra holgura. No se parte 11,424 mm en dos cifras para activar el formulario.",
+        "DEPTHMF": "Sigue siendo la longitud axial que la herramienta corta: la cara cilíndrica Ø6 de escape ya medida, 11,423902 mm, redondeada a 11,424 mm. No se sustituye por la extensión del prenúcleo.",
+        "DEPTHF": "Si llega a escribirse, es solo la extensión axial medida de la cara cilíndrica Ø3. No es la cota 28,531569–39,955471 mm del eje 1, que sitúa la cara Ø6 desde el fondo de asiento y no es longitud útil de inserción."
+      },
+      "medicion": {
+        "obligatoria": true,
+        "prohibida": false,
+        "motivo": "El estudio no declara que la cara mecanizada sea la única longitud. docs/diseno-fabricacion-estudio.md y docs/suministro-preformas.md fijan el prenúcleo coaxial Ø3 y la reserva radial de 1,50 mm. La longitud de 11,424 mm es la cara cilíndrica del alojamiento en el sólido terminado, en results/definicion-piezas/longitudes-cule02.json. No hay una longitud axial del prenúcleo guardada.",
+        "construccion_sin_longitud_axial": "scripts/fusion_estudio_fabricacion.py obtiene los prenúcleos desplazando ocho cilindros Ø3,5 de Culata v2 0,25 mm y no registra la extensión axial de esas caras. CUL-E-02 no reconstruye ese cilindro. La pared Ø3,5 de 10,384 mm del modelo anterior no es la medida del prenúcleo y no se usa.",
+        "que_medir": "En data/cad/estudio/preforma-culata-estudio.f3d, un solo eje de escape: la extensión axial de la cara cilíndrica nominal Ø3, medida sobre el eje de esa cara. Es la misma magnitud que longitud_alojamiento_mm. No es una distancia mínima, una holgura, un espesor ni el intervalo desde el fondo de asiento.",
+        "que_no_medir": "No medir la guía de admisión, los asientos ni los otros ejes de escape para esta decisión."
+      },
+      "consulta": {
+        "ahora": "Prohibida. La consulta de la guía de escape ya está en data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-2026-10-28.json, con las dos profundidades en 11,42 mm, sin herramienta y sin segunda profundidad.",
+        "no_repetir": [
+          "Guía de admisión.",
+          "Asientos de escape y de admisión. El asiento de escape sigue bloqueado con una sola pared de 5,641 mm y no se resuelve aquí.",
+          "Las consultas ya guardadas en toolguide-2026-10-28.json, incluida la de la guía de escape."
+        ],
+        "despues_de_medir": "Medir no autoriza a consultar. Una consulta nueva solo sería posible si la extensión medida es mayor que 11,424 mm, y esta decisión no la encarga."
+      },
+      "adopcion": {
+        "maquina": false,
+        "herramienta": false,
+        "contexto_ya_fijado_y_no_adoptado": "G-AlSi7Mg DIN EN (new) N1.3.C.AG, 86 HB de catálogo; Machining Center 01, 18,5 kW, 12000 1/min. No es la máquina de la planta. Light skin, continuous cut, good stability. La ventana de estudio es Ø6,000–6,010 mm y Ra ≤0,8 µm. H9 escribió DTOLU 0,03 mm. El interruptor de agujero pasante estaba apagado; no está demostrado que el alojamiento sea pasante."
+      },
+      "solucion_2026_10_29": {
+        "operacion_definida": "Una guía de escape se mecaniza en la longitud de la cara terminada, 11,424 mm, de prenúcleo Ø3 a Ø6. El útil recorre esa cara. No se acorta el recorrido a 10,188 mm.",
+        "por_que_no_ensanche": "La cara cilíndrica Ø3 mide 10,187785 mm, menos que 11,424 mm. El formulario de ensanche exige que la profundidad mecanizada sea menor que la del agujero previo. El prenúcleo es el tramo más corto, así que no hay DEPTHF real que desbloquee el formulario. No se alarga.",
+        "consulta_que_si_cabe": "Agujero cilíndrico en material macizo, diámetro 6 mm, profundidad 11,42 mm por el redondeo del formulario, Ra 0,8 µm, el mismo material y Machining Center 01. Es la cota de catálogo del caso macizo. Ignora el prenúcleo Ø3, así que la herramienta y el tiempo no son los del ensanche. No se adopta la máquina.",
+        "lo_que_no_acredita": "H9, si el formulario lo impone, sigue siendo más ancho que Ø6,000–6,010 mm. Esta consulta no cierra el asiento ni la guía de admisión."
+      },
+      "limite_de_la_busqueda_ya_hecha": {
+        "DEPTHMF": "Etiqueta del formulario: Depth of machining feature, longitud axial que la herramienta corta.",
+        "DEPTHF": "Etiqueta del formulario: Depth of feature, profundidad geométrica total del agujero previo.",
+        "ISO_13399": "No define esos símbolos del formulario.",
+        "hecho_vinculante": "No hay página, manual, tutorial ni vídeo de Sandvik, guardado en el repositorio, que diga qué escribir cuando las dos profundidades son iguales. No se guardó HTML ni PDF de esa búsqueda porque ninguna frase de una página fijó el valor.",
+        "no_es_hecho": "La explicación del bloqueo por desahogo de punta de broca o por fondo ciego queda fuera de esta decisión."
+      }
+    }
+  },
+  "tapa": {
+    "catpart": {
+      "fecha": "2026-10-28",
+      "estado": "incompleto",
+      "culata_estudio": {
+        "archivo": "data/cad/estudio/culata-radios-estudio.f3d",
+        "cuerpo": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+        "caras": 817,
+        "volumen_cm3": 5335.771687254946,
+        "limites_mm": [
+          [
+            -611.418878305483,
+            -125.0,
+            0.0
+          ],
+          [
+            -44.5188783054833,
+            145.0,
+            80.55914617237852
+          ]
+        ],
+        "caras_planas_horizontales_en_z_mm": 80.55914617237852
+      },
+      "tapa_catpart": "No medida: Fusion ImportManager no ofrece importador CATPart; createSTEPImportOptions rechazo el archivo CATPart con InternalValidationError.",
+      "culata_catpart": "No medida; mismo limite de importacion de CATPart.",
+      "apoyo": "No comprobado; no se han comparado sistemas de coordenadas ni forzado el encaje.",
+      "guias_asientos_tornillos": "No examinados en los CATPart; no se afirma su ausencia."
+    },
+    "step": {
+      "fecha": "2026-10-28",
+      "metodo": "Importación individual en documentos nuevos de Fusion; lectura de cuerpos raíz y de ocurrencias, en el sistema de cada documento. Cierre de cada importación con close(False), sin guardar ni exportar. Longitudes internas de Fusion convertidas de cm a mm; volúmenes en cm³. Cajas alineadas con los ejes, sin transformación.",
+      "lecturas": [
+        {
+          "archivo": "data/cad/CAD - Piezas/Tapa Culata.step",
+          "unidad_longitud_documento": "mm",
+          "numero_cuerpos": 1,
+          "cuerpos": [
+            {
+              "nombre": "Cuerpo1",
+              "solido": true,
+              "caras": 143,
+              "volumen_cm3": 2029.334423997413,
+              "caja_mm": {
+                "min": [
+                  -375.024608947964,
+                  -89.9477167925245,
+                  58.013017482998706
+                ],
+                "max": [
+                  191.87539105203598,
+                  178.81639277729994,
+                  141.8924427346618
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "archivo": "data/cad/CAD - Piezas/Culata.step",
+          "unidad_longitud_documento": "mm",
+          "numero_cuerpos": 1,
+          "cuerpos": [
+            {
+              "nombre": "Cuerpo1",
+              "solido": true,
+              "caras": 785,
+              "volumen_cm3": 5338.587016511302,
+              "caja_mm": {
+                "min": [
+                  -611.418878305483,
+                  -125.0,
+                  0.0
+                ],
+                "max": [
+                  -44.5188783054833,
+                  145.0,
+                  80.55914617237852
+                ]
+              }
+            }
+          ],
+          "examen": {
+            "caras_cilindricas": 327,
+            "ejemplos_sin_asignacion_funcional": [
+              {
+                "cara_id_temporal": 693,
+                "diametro_mm": 3.5,
+                "origen_eje_mm": [
+                  -376.918881127307,
+                  29.8656801782259,
+                  39.1663690684038
+                ],
+                "direccion_eje": [
+                  0.0,
+                  -0.139173100960066,
+                  -0.9902680687415703
+                ],
+                "caja_cara_mm": {
+                  "min": [
+                    -378.668881127307,
+                    28.241167355204535,
+                    40.181628648926065
+                  ],
+                  "max": [
+                    -375.168881127307,
+                    33.152311815426934,
+                    50.46480522669004
+                  ]
+                }
+              },
+              {
+                "cara_id_temporal": 720,
+                "diametro_mm": 12.0,
+                "origen_eje_mm": [
+                  -376.918881127307,
+                  30.3995127503552,
+                  42.9647851889606
+                ],
+                "direccion_eje": [
+                  0.0,
+                  0.139173100960066,
+                  0.9902680687415703
+                ],
+                "caja_cara_mm": {
+                  "min": [
+                    -382.918881127307,
+                    24.04947370800336,
+                    40.893685729214255
+                  ],
+                  "max": [
+                    -370.91887758189,
+                    31.419342695132613,
+                    51.05629090577099
+                  ]
+                }
+              }
+            ],
+            "guias_y_cajas_de_asiento": "No identificadas con certeza. Hay superficies cilíndricas en la zona de las cámaras, pero no se ha separado de forma inequívoca diámetro, eje y fondo de una guía o caja de asiento; no se asigna esa función a los taladros.",
+            "tornillos": "No hay cuerpos separados de tornillo: la importación contiene un único cuerpo sólido. La presencia de taladros no demuestra tornillos."
+          }
+        },
+        {
+          "archivo": "data/cad/CAD - Piezas/JUNTA CULATA.step",
+          "unidad_longitud_documento": "mm",
+          "numero_cuerpos": 1,
+          "cuerpos": [
+            {
+              "nombre": "Cuerpo1",
+              "solido": true,
+              "caras": 243,
+              "volumen_cm3": 132.76646878161793,
+              "caja_mm": {
+                "min": [
+                  -591.418878305483,
+                  -125.0,
+                  0.0
+                ],
+                "max": [
+                  -44.5188783054833,
+                  145.0,
+                  2.0
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "archivo": "data/cad/estudio/culata-radios-estudio.f3d",
+          "unidad_longitud_documento": "mm",
+          "numero_cuerpos": 1,
+          "cuerpos": [
+            {
+              "nombre": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+              "solido": true,
+              "caras": 817,
+              "volumen_cm3": 5335.771687254946,
+              "caja_mm": {
+                "min": [
+                  -611.418878305483,
+                  -125.0,
+                  0.0
+                ],
+                "max": [
+                  -44.5188783054833,
+                  145.0,
+                  80.55914617237852
+                ]
+              }
+            }
+          ],
+          "contraste": "Coinciden las 817 caras y la caja z indicada; el volumen es 5335,772 cm³ redondeado. El STEP de culata tiene 785 caras y 5338,587 cm³."
+        }
+      ],
+      "apoyo_tapa": {
+        "comprobado": false,
+        "plano_culata_estudio_z_mm": 80.55914617237852,
+        "motivo": "No se ha reconocido un plano común en el posicionamiento original de tapa y culata de estudio. Sus cajas figuran por separado; no se ha trasladado ni girado la tapa y no se infiere el apoyo a partir de la superposición de cajas."
+      }
+    },
+    "alineacion": {
+      "fecha": "2026-10-28",
+      "metodo": "Fusion API; importaciones temporales cerradas con close(False); sólidos temporales y operaciones booleanas. Sin escala ni deformación.",
+      "fuentes": {
+        "tapa": {
+          "archivo": "data/cad/CAD - Piezas/Tapa Culata.step",
+          "sha256": "d6729b4b8862de61962c5b87463de89028f806cc6f516d5bb369f0b4f4a723af",
+          "caras": 143,
+          "volumen_cm3": 2029.334423997413
+        },
+        "culata": {
+          "archivo": "data/cad/estudio/culata-radios-estudio.f3d",
+          "sha256": "68caa5d6f3058122ef2d5806cda5477b77caeeeb45a4429e8ae5cc3ffbe6517e",
+          "caras": 817,
+          "volumen_cm3": 5335.771687254946
+        }
+      },
+      "plano_cierre_z_mm": 80.55914617237852,
+      "caras_apoyo_tapa": {
+        "indices_base_cero": [
+          2,
+          5,
+          12,
+          44,
+          46,
+          47,
+          48,
+          50,
+          142
+        ],
+        "descripcion": "Caras coplanarias de la superficie de cierre; normal geométrica del plano (0, sin 8°, cos 8°).",
+        "origen_plano_mm": [
+          0,
+          11.4318426187886,
+          81.3417868407897
+        ],
+        "criterio": "Correspondencia geométrica de las caras de cierre, en particular la cara 2 con la 304 de la culata."
+      },
+      "alineaciones_evaluadas": [
+        {
+          "id": "correspondencia_caras",
+          "seleccionada": true,
+          "motivo": "Alinea las caras correspondientes y cubre los tres discos completos sin volumen de intersección.",
+          "convencion": "p_culata = R * p_tapa + t; coordenadas y traslación en mm",
+          "rotacion": [
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0.9902680687415704,
+              -0.13917310096006544
+            ],
+            [
+              0,
+              0.13917310096006544,
+              0.9902680687415704
+            ]
+          ],
+          "traslacion_mm": [
+            -236.3942693575193,
+            -22.62412561666663,
+            -1.5820329773830224
+          ],
+          "giro": "8 grados alrededor de X",
+          "interseccion_solidos_cm3": 0.0,
+          "discos": [
+            {
+              "centro_mm": [
+                -550,
+                -80
+              ],
+              "cobertura_culata": 1.0,
+              "cobertura_tapa": 1.0
+            },
+            {
+              "centro_mm": [
+                -80,
+                -80
+              ],
+              "cobertura_culata": 1.0,
+              "cobertura_tapa": 1.0
+            },
+            {
+              "centro_mm": [
+                -350,
+                80
+              ],
+              "cobertura_culata": 1.0,
+              "cobertura_tapa": 1.0
+            }
+          ],
+          "resultado": "Tres discos apoyados, sin hueco geométrico detectado en ellos y sin interferencia volumétrica."
+        },
+        {
+          "id": "giro_adicional_180_grados",
+          "seleccionada": false,
+          "motivo": "Alinea el mismo plano, pero no cubre completamente dos discos.",
+          "convencion": "p_culata = R * p_tapa + t; coordenadas y traslación en mm",
+          "rotacion": [
+            [
+              -1,
+              0,
+              0
+            ],
+            [
+              0,
+              -0.9902680687415704,
+              0.13917310096006544
+            ],
+            [
+              0,
+              0.13917310096006544,
+              0.9902680687415704
+            ]
+          ],
+          "traslacion_mm": [
+            -419.54348725344664,
+            42.62412561666663,
+            -1.5820329773830224
+          ],
+          "giro": "Tras la primera alineación, 180 grados alrededor de Z por (-327.968878305483, 10) mm.",
+          "interseccion_solidos_cm3": 0.0,
+          "discos": [
+            {
+              "centro_mm": [
+                -550,
+                -80
+              ],
+              "cobertura_culata": 1.0,
+              "cobertura_tapa": 0.0
+            },
+            {
+              "centro_mm": [
+                -80,
+                -80
+              ],
+              "cobertura_culata": 1.0,
+              "cobertura_tapa": 1.0
+            },
+            {
+              "centro_mm": [
+                -350,
+                80
+              ],
+              "cobertura_culata": 1.0,
+              "cobertura_tapa": 0.396
+            }
+          ]
+        }
+      ],
+      "alcance": "El plano permite infinitas traslaciones y giros en su propio plano. Se registran dos posiciones evaluadas, no una búsqueda exhaustiva de todas las posibles.",
+      "comprobacion_discos": {
+        "diametro_mm": 12,
+        "metodo": "Intersección booleana de cilindros de diámetro 12 mm y espesor 0,01 mm, situados inmediatamente por debajo del plano para la culata y por encima para la tapa. Cobertura calculada como volumen intersecado dividido por volumen del cilindro; valores redondeados.",
+        "volumen_cilindro_cm3": 0.0011309733552923257,
+        "interpretacion": "El espesor es una sonda geométrica, no una separación entre piezas ni una holgura de proceso. Una separación numérica de 0,001 mm tampoco constituye holgura de proceso."
+      },
+      "limitaciones": "Comprobación geométrica ideal en las posiciones indicadas, sin tolerancias de fabricación, deformación, fijación ni evaluación de estanqueidad."
+    }
+  }
+}

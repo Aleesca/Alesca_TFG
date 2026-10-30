@@ -1,0 +1,328 @@
+{
+  "fecha": "2026-10-29",
+  "estado": "Operación no liberada; comprobación parcial de envolventes nominales y fondo",
+  "cad": {
+    "archivo": "data/cad/estudio/culata-radios-estudio.f3d",
+    "contraste": "data/fabricacion/acceso-cajas.json#/consulta_inicial",
+    "cuerpo": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+    "caras": 817,
+    "volumen_cm3": 5335.771687254946,
+    "resultado_contraste": "Coinciden nombre, caras y volumen con la referencia.",
+    "metodo": "Fusion MCP: importación local, caras planas normales a los ejes y aristas circulares concéntricas; un cilindro BRep temporal de BD por familia y un círculo de croquis de DCN por familia. Los círculos son esquemas de diámetro en XY, no filos posicionados sobre la pieza. Longitud del cilindro 10 mm arbitraria para visualizar la sección, no longitud de catálogo ni alcance. Documento cerrado sin guardar.",
+    "indices": "Los índices de caras son de esta importación y no son persistentes."
+  },
+  "fuentes_catalogo": {
+    "directorio": "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/",
+    "admision": {
+      "archivo": "sandvik-825-45TC09-C4-fabricante.html",
+      "celdas": {
+        "DCN_mm": 35.0,
+        "DCX_mm": 45.0,
+        "BD_mm": 32.0,
+        "LF_mm": 83.0,
+        "OAL_mm": 107.0,
+        "KAPR_grados": 92.0,
+        "CUTINT_MASTER": "TCMT 090204 (RE<0.4)"
+      },
+      "plaquita": {
+        "archivo": "sandvik-TCGX-09-02-02-AL-H10-fabricante.html",
+        "RE_mm": 0.2
+      }
+    },
+    "escape": {
+      "archivo": "sandvik-825-36TC06-EH25-fabricante.html",
+      "celdas": {
+        "DCN_mm": 28.0,
+        "DCX_mm": 36.0,
+        "BD_mm": 25.0,
+        "LF_mm": 25.0,
+        "OAL_mm": 49.0,
+        "KAPR_grados": 92.0,
+        "CUTINT_MASTER": "TCMT 06T102 (RE<0.4)"
+      },
+      "plaquita": {
+        "archivo": "sandvik-TCEX-06-T1-02L-F-1125-fabricante.html",
+        "RE_mm": 0.2
+      },
+      "adaptador": {
+        "archivo": "sandvik-C5-391.EH-25-038-fabricante.html",
+        "LF_mm": 38.0,
+        "OAL_mm": 68.0,
+        "DCONWS_mm": 24.1
+      }
+    },
+    "limite": "LF y OAL son referencias de cada pieza respecto de su plaquita maestra. No se conoce ni se infiere longitud del conjunto montado; no se suman las LF como longitud certificada."
+  },
+  "familias": {
+    "admision": {
+      "eje": {
+        "numero": 5,
+        "punto_mm": [
+          -376.918878305483,
+          -23.70099613728779,
+          6.0802948238176775
+        ],
+        "direccion": [
+          0,
+          -0.13917310096006505,
+          0.9902680687415704
+        ]
+      },
+      "pared_caja_mm": 1.048,
+      "prenucleo_diametro_mm": 34.0,
+      "caja_nominal_diametro_mm": 35.0,
+      "BD_mm": 32.0,
+      "DCN_mm": 35.0,
+      "holgura_radial_prenucleo_mm": 1.0,
+      "holgura_radial_caja_nominal_mm": 1.5,
+      "conclusion": "El cilindro BD cabe radialmente en ambos diámetros coaxiales nominales. El diámetro acabado nominal coincide con DCN: está en el límite inferior publicado, sin margen de diámetro hacia abajo.",
+      "fondo": {
+        "cara": 10,
+        "radio_interior_plano_mm": 17.02,
+        "radio_exterior_plano_mm": 17.42,
+        "anchura_radial_plana_mm": 0.4,
+        "area_mm2": 43.27858039585273,
+        "desnivel_axial_ideal_mm": 0.0139683
+      }
+    },
+    "escape": {
+      "eje": {
+        "numero": 1,
+        "punto_mm": [
+          -376.918878305483,
+          25.8586176346989,
+          10.654624697369723
+        ],
+        "direccion": [
+          0,
+          0.13917310096006602,
+          0.9902680687415703
+        ]
+      },
+      "pared_caja_mm": 5.641,
+      "prenucleo_diametro_mm": 30.0,
+      "caja_nominal_diametro_mm": 31.0,
+      "BD_mm": 25.0,
+      "DCN_mm": 28.0,
+      "holgura_radial_prenucleo_mm": 2.5,
+      "holgura_radial_caja_nominal_mm": 3.0,
+      "conclusion": "El cilindro BD cabe radialmente en ambos diámetros coaxiales nominales; Ø31 está dentro del intervalo DCN–DCX publicado.",
+      "fondo": {
+        "cara": 22,
+        "radio_interior_plano_mm": 15.02,
+        "radio_exterior_plano_mm": 15.42,
+        "anchura_radial_plana_mm": 0.4,
+        "area_mm2": 38.25203215010946,
+        "desnivel_axial_ideal_mm": 0.0139683
+      }
+    }
+  },
+  "interpretacion_fondo": {
+    "formula": "0,400 mm × tan(|92° − 90°|) = 0,0139683 mm, para el filo recto ideal actuando sobre toda la anchura plana radial, sin modelar geometría real de la plaquita ni movimiento adicional.",
+    "conclusion": "El filo ideal a 92° deja una pendiente en vez de un fondo perpendicular si se usa así en una sola pasada. El desnivel de 0,014 mm es una distancia axial; R0,08 es un radio y no una tolerancia de desnivel: su comparación numérica no demuestra la transición. El RE 0,2 mm de las plaquitas no genera el R0,08 exterior requerido. La pendiente calculada por sí sola tampoco certifica ni descarta una secuencia distinta.",
+    "consulta_hombro_archivada": "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-2026-10-28.json"
+  },
+  "pendientes": [
+    "Geometría real del conjunto montado, longitud y salida, adaptador, plaquita, husillo, recorrido y alcance.",
+    "El útil de amarre no está modelado en este archivo; colisión con el útil: dato ausente, no simulada.",
+    "Acceso y colisiones reales con pieza y amarre, estrategia para pared, fondo y R0,08 y cualificación en pieza; cabida radial de BD no acredita el barrido ni libera la operación."
+  ],
+  "consulta_inicial": {
+    "fecha": "2026-10-29",
+    "estado": "incompleto: acceso y secuencia sin acreditar",
+    "cad": {
+      "preforma": {
+        "archivo": "data/cad/estudio/preforma-culata-estudio.f3d",
+        "documento": "Untitled, importación local",
+        "cuerpo": "Estudio PF-CUL-02",
+        "caras": 791,
+        "volumen_cm3": 5882.12918477822
+      },
+      "entrega": {
+        "archivo": "data/cad/estudio/culata-radios-estudio.f3d",
+        "documento": "Untitled, importación local",
+        "cuerpo": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+        "caras": 817,
+        "volumen_cm3": 5335.771687254946
+      },
+      "cierre": "Ambas importaciones cerradas sin guardar. No se comprobó un conjunto comercial en Fusion."
+    },
+    "amarre": "Apoyo en cierres superiores, localización lateral y longitudinal, acceso desde abajo; no sujetar por la pared del alojamiento. Falta geometría completa de útil y herramienta para una comprobación de colisiones.",
+    "secuencia_candidata": "Apertura y preparación de reserva por definir; acabado de pared y fondo anular respecto al eje de guía; generación del R0,08 exterior y control final. Guías y asientos se montan fuera de planta. Ninguna herramienta o sobremetal está adoptado.",
+    "candidatos_previos": {
+      "fuente": "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-2026-10-28.json, acabado_pared_asientos_2026_10_29",
+      "admision": "825-45TC09-C4 y TCGX 09 02 02-AL H10",
+      "escape": "825-36TC06-EH25 y TCEX 06 T1 02L-F 1125, adaptador C5-391.EH-25 038",
+      "limite": "Recomendaciones previas para pared sin exigencia de hombro; las plaquitas tienen RE 0,2 mm según las fuentes archivadas, frente al R0,08 exterior. No demuestran fondo ni radio. El R0,02 interior es otra transición."
+    },
+    "evidencia_acceso": "No verificado: faltan geometría y dimensiones completas del conjunto montado, longitudes de salida, envolventes de adaptadores y husillo y geometría del útil real. No se infiere paso, recorrido, ausencia de colisión ni alcance por el diámetro de corte.",
+    "cobertura": {
+      "pared": "Candidatos de catálogo previos, no acreditados en pieza.",
+      "fondo_anular": "No demostrado.",
+      "radio_exterior": "No demostrado con las plaquitas R0,2; buscar herramienta o secuencia compatible con R0,08 sin modificar pieza.",
+      "radio_interior": "R0,02 es una transición distinta y no acota R0,08."
+    },
+    "requisitos": {
+      "diametros_mm": [
+        "31,000–31,020",
+        "35,000–35,020"
+      ],
+      "coaxialidad_diametral_mm": 0.03,
+      "fondo_mm": "±0,03",
+      "ra_um": "≤0,8",
+      "fuente": "docs/diseno-fabricacion-estudio.md, tabla de requisitos de guías y cajas"
+    },
+    "sesion": "ToolGuide redirigió a Sign in con token no válido y silent_refresh_error; Tool Library respondió GET /bff/user 401 y redirigió a Sign in. No se formularon consultas de herramienta ni se obtuvieron geometrías nuevas. Capturas y bloqueo en corte-recomendaciones/toolguide-2026-10-28.json.",
+    "alternativa": "Retener selección; obtener geometría comercial verificable y buscar una secuencia que cubra pared, fondo y R0,08. Comprobar barrido de conjunto y amarre en Fusion y después cualificar en pieza.",
+    "preguntas_para_gemini": [
+      {
+        "hecho": "Geometría montada y dimensiones de 825-45TC09-C4 y 825-36TC06-EH25 con sus plaquitas y adaptadores, incluidas longitudes, diámetros, envolvente y límites de ajuste.",
+        "falta": "Las consultas archivadas identifican candidatos pero no contienen el conjunto completo; Tool Library exige iniciar sesión.",
+        "decision": "Permitiría modelar el conjunto y evaluar entrada, alcance y colisiones con pieza y amarre."
+      },
+      {
+        "hecho": "Herramienta o secuencia documentada capaz de producir pared, fondo anular y R0,08 exterior para estas cajas sin alterar la pieza.",
+        "falta": "Las consultas archivadas de hombro no dieron producto y las plaquitas candidatas de acabado tienen RE 0,2 mm.",
+        "decision": "Determinaría si existe una secuencia de catálogo que merezca comprobación geométrica y ensayo."
+      },
+      {
+        "hecho": "Geometría y límites reales de articulación del extremo VJ-3: longitud rígida, radio de curvatura, direcciones, ángulos y posición del campo óptico.",
+        "falta": "Los datos disponibles de diámetro y campo no definen la maniobra del cabezal.",
+        "decision": "Permitiría evaluar qué zona de las intersecciones podría entrar en campo desde ambas bocas; la detección seguiría precisando ensayo."
+      }
+    ]
+  },
+  "dictamen_catalogo": {
+    "fecha": "2026-10-29",
+    "papel": "Dictamen de la comprobación de envolvente de las cajas de asiento. El plan de bloqueos se retira porque la definición de estudio está en las rutas y en el diseño de estudio. Este dictamen no libera la operación y no adopta herramienta, máquina ni tiempo.",
+    "plan_cerrado": false,
+    "operacion_liberada": false,
+    "herramienta_adoptada": false,
+    "fuera_de_este_dictamen": [
+      "Conductos del cigüeñal"
+    ],
+    "frase_que_puede_entrar_en_la_ruta": "La holgura radial entre el BD de 32,0 mm y los nominales de admisión es 1,0 mm en el prenúcleo Ø34 y 1,5 mm en la caja Ø35. Entre el BD de 25,0 mm y los nominales de escape es 2,5 mm en el prenúcleo Ø30 y 3,0 mm en la caja Ø31. Son diferencias de radios de diámetros coaxiales nominales. El cilindro mide 10 mm de largo arbitrarios y los círculos de DCN son croquis en XY, no filos colocados en la pieza: la comprobación compara diámetros y no demuestra la cabida del cuerpo. El DCN de admisión publicado es 35,0 mm, igual al diámetro nominal de la caja; el prenúcleo Ø34 queda por debajo y la ficha no sitúa corte bajo 35 mm. En escape, Ø31 está dentro del intervalo publicado 28,0–36,0 mm. El llano mide 0,400 mm de anchura. El desnivel 0,400×tan(2°) = 0,0139683 mm es el de un filo recto ideal a 92° y no se compara con el R0,08. El RE publicado de TCGX 09 02 02-AL H10 y de TCEX 06 T1 02L-F 1125 es 0,2 mm. LF y OAL son cotas de cada pieza respecto de su plaquita maestra y no son la longitud del conjunto. La colisión con el útil está ausente. El R0,08 exterior se conserva y el montaje de guías y asientos sigue fuera de planta.",
+    "frase_excesiva": "El cuerpo de los CoroBore 825 cabe en las cajas y en el útil, el de admisión mecaniza el prenúcleo Ø34 por debajo de 35 mm, el desnivel de 0,014 mm satisface el R0,08, el RE de 0,2 mm genera ese radio, y LF y OAL dan la longitud y el alcance del conjunto montado. Una sesión nueva de ToolGuide descarta el producto de hombro a RE 0,08 en Ø31 y en Ø35.",
+    "alternativa": "Conservar el R0,08 exterior y la frontera de montaje: guías y asientos siguen fuera de planta, y el R0,02 interior sigue siendo otra transición. No adoptar 825-45TC09-C4 ni 825-36TC06-EH25 para cerrar la caja. Dejar pared, fondo anular y R0,08 sin secuencia acreditada hasta tener la geometría del conjunto comercial montado y una herramienta o secuencia cuya punta pueda producir el radio exterior y el fondo, y comprobar entonces el barrido contra la pieza y el útil.",
+    "cabida": "comparacion_de_diametros",
+    "admision_puede_mecanizar_por_debajo_de_35_mm": false,
+    "contraste": [
+      {
+        "afirmacion": "Las holguras de 1,0 mm y 1,5 mm en admisión y de 2,5 mm y 3,0 mm en escape son la diferencia de radios entre BD y los diámetros nominales.",
+        "resultado": "Se sostiene. La cuenta es (diámetro nominal − BD) / 2.",
+        "detalle": "Admisión: (34,0 − 32,0) / 2 = 1,0 mm y (35,0 − 32,0) / 2 = 1,5 mm. Escape: (30,0 − 25,0) / 2 = 2,5 mm y (31,0 − 25,0) / 2 = 3,0 mm. BD, prenúcleo y caja nominal están en el JSON de envolvente. Las fichas traen BD 32,0 mm y 25,0 mm. Los prenúcleos medidos son 34 mm y 30,0 mm.",
+        "campos": [
+          "data/fabricacion/acceso-cajas.json#/familias/admision/holgura_radial_prenucleo_mm",
+          "data/fabricacion/acceso-cajas.json#/familias/admision/holgura_radial_caja_nominal_mm",
+          "data/fabricacion/acceso-cajas.json#/familias/escape/holgura_radial_prenucleo_mm",
+          "data/fabricacion/acceso-cajas.json#/familias/escape/holgura_radial_caja_nominal_mm",
+          "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/sandvik-825-45TC09-C4-fabricante.html#BD",
+          "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/sandvik-825-36TC06-EH25-fabricante.html#BD",
+          "data/fabricacion/mediciones-cad-operaciones-fusion.json#/prenucleos/asiento_admision/diametro_medido_mm",
+          "data/fabricacion/mediciones-cad-operaciones-fusion.json#/prenucleos/asiento_escape/diametro_medido_mm"
+        ]
+      },
+      {
+        "afirmacion": "Esa comprobación demuestra la cabida del cuerpo.",
+        "resultado": "No se sostiene. Demuestra una comparación de diámetros coaxiales nominales.",
+        "detalle": "El método coloca un cilindro temporal de BD, de 10 mm de largo arbitrarios, y un círculo de croquis de DCN por familia. El propio texto dice que los círculos son esquemas de diámetro en XY, no filos posicionados sobre la pieza, y que esos 10 mm no son longitud de catálogo ni alcance. En la misma ficha de admisión, LB es 44,0 mm y DCONMS es 40,0 mm; en escape, LB es 25,0 mm. El cilindro de 10 mm y de diámetro BD no es el cuerpo ni el conjunto. La conclusión que cabe es la radial sobre los dos diámetros nominales de cada familia.",
+        "campos": [
+          "data/fabricacion/acceso-cajas.json#/cad/metodo",
+          "data/fabricacion/acceso-cajas.json#/familias/admision/conclusion",
+          "data/fabricacion/acceso-cajas.json#/familias/escape/conclusion",
+          "data/fabricacion/acceso-cajas.json#/pendientes",
+          "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/sandvik-825-45TC09-C4-fabricante.html#LB",
+          "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/sandvik-825-45TC09-C4-fabricante.html#DCONMS"
+        ]
+      },
+      {
+        "afirmacion": "La herramienta de admisión puede mecanizar por debajo de 35 mm.",
+        "resultado": "No se sostiene con la ficha. El intervalo publicado empieza en 35,0 mm.",
+        "detalle": "La celda DCN es 35,0 mm y DcnDcx es 35-45. El diámetro nominal de la caja es 35,0 mm, en ese límite inferior. El prenúcleo medido es Ø34, 1 mm por debajo de DCN. La ventana de estudio 35,000–35,020 mm queda en el borde bajo o por encima de DCN; el prenúcleo no entra en el intervalo de corte publicado. En escape el caso es distinto: DCN 28,0 mm y DCX 36,0 mm, y Ø31 queda dentro.",
+        "campos": [
+          "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/sandvik-825-45TC09-C4-fabricante.html#DCN",
+          "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/sandvik-825-45TC09-C4-fabricante.html#DcnDcx",
+          "data/fabricacion/acceso-cajas.json#/familias/admision/DCN_mm",
+          "data/fabricacion/acceso-cajas.json#/familias/admision/prenucleo_diametro_mm",
+          "data/fabricacion/acceso-cajas.json#/familias/admision/conclusion",
+          "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/sandvik-825-36TC06-EH25-fabricante.html#DCN",
+          "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/sandvik-825-36TC06-EH25-fabricante.html#DCX"
+        ]
+      },
+      {
+        "afirmacion": "El fondo plano mide 0,400 mm y el desnivel 0,400×tan(2°) = 0,0139683 mm es el de un filo recto ideal. No se compara con el R0,08. El RE publicado es 0,2 mm.",
+        "resultado": "Se sostiene.",
+        "detalle": "La anchura guardada es la diferencia de los radios del plano: 17,42 − 17,02 mm en admisión y 15,42 − 15,02 mm en escape. KAPR es 92,0° en las dos fichas de cuerpo. 0,400 × tan(2°) redondea a 0,0139683 mm. El texto dice que esa cifra es una distancia axial de un filo recto ideal, que R0,08 es un radio y que la comparación numérica no demuestra la transición. Las celdas RE de TCGX 09 02 02-AL H10 y de TCEX 06 T1 02L-F 1125 valen 0,2 mm. CUTINT_MASTER publica TCMT 090204 (RE<0,4) y TCMT 06T102 (RE<0,4): es la plaquita maestra del cuerpo, no el RE de las plaquitas citadas.",
+        "campos": [
+          "data/fabricacion/acceso-cajas.json#/familias/admision/fondo",
+          "data/fabricacion/acceso-cajas.json#/familias/escape/fondo",
+          "data/fabricacion/acceso-cajas.json#/interpretacion_fondo",
+          "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/sandvik-825-45TC09-C4-fabricante.html#KAPR",
+          "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/sandvik-825-36TC06-EH25-fabricante.html#KAPR",
+          "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/sandvik-TCGX-09-02-02-AL-H10-fabricante.html#RE",
+          "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/sandvik-TCEX-06-T1-02L-F-1125-fabricante.html#RE",
+          "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/sandvik-825-45TC09-C4-fabricante.html#CUTINT_MASTER",
+          "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/sandvik-825-36TC06-EH25-fabricante.html#CUTINT_MASTER"
+        ]
+      },
+      {
+        "afirmacion": "LF y OAL son la longitud del conjunto, y la colisión con el útil está comprobada.",
+        "resultado": "No se sostiene. LF y OAL no son la longitud del conjunto. La colisión con el útil está ausente.",
+        "detalle": "Admisión: LF 83,0 mm y OAL 107,0 mm. Escape: LF 25,0 mm y OAL 49,0 mm. Adaptador C5-391.EH-25 038: LF 38,0 mm, OAL 68,0 mm y DCONWS 24,1 mm. El límite del JSON dice que son referencias de cada pieza respecto de su plaquita maestra y que no se suman. El archivo de búsqueda deja ausente la longitud del conjunto montado con la plaquita de RE 0,2 mm. El útil de amarre no está modelado y la colisión figura como dato ausente.",
+        "campos": [
+          "data/fabricacion/acceso-cajas.json#/fuentes_catalogo/limite",
+          "data/fabricacion/acceso-cajas.json#/fuentes_catalogo/admision/celdas",
+          "data/fabricacion/acceso-cajas.json#/fuentes_catalogo/escape/celdas",
+          "data/fabricacion/acceso-cajas.json#/fuentes_catalogo/escape/adaptador",
+          "data/fabricacion/acceso-cajas.json#/pendientes",
+          "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/sandvik-825-45TC09-C4-fabricante.html#LF",
+          "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/sandvik-825-45TC09-C4-fabricante.html#OAL",
+          "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/sandvik-825-36TC06-EH25-fabricante.html#LF",
+          "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/sandvik-825-36TC06-EH25-fabricante.html#OAL",
+          "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/sandvik-C5-391.EH-25-038-fabricante.html#LF",
+          "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/sandvik-C5-391.EH-25-038-fabricante.html#OAL",
+          "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/sandvik-C5-391.EH-25-038-fabricante.html#DCONWS",
+          "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/busqueda-corobore-vj3-2026-10-29.json#/1_conjuntos_sandvik_coromant/cotas_del_conjunto_montado_sin_publicar"
+        ]
+      },
+      {
+        "afirmacion": "La frase de ToolGuide en busqueda-corobore-vj3-2026-10-29.json es una sesión nueva.",
+        "resultado": "No se sostiene. Esa frase no es una sesión nueva.",
+        "detalle": "La cita dice que ToolGuide no recomienda producto estándar para widening of hole with demand on shoulder a RE 0,08. El archivo guardado de ese apartado es el manual de CoroBore, no un registro de sesión. La sesión del 2026-10-29 quedó en Sign in, con token no válido y silent_refresh_error; Tool Library respondió 401 y no se alcanzó el formulario. El ensayo de hombro con RE 0,08 ya estaba escrito para la admisión, de Ø34 a Ø35, en toolguide-2026-10-28.json. No hay en ese archivo un ensayo de hombro a RE 0,08 para el escape.",
+        "campos": [
+          "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/busqueda-corobore-vj3-2026-10-29.json#/2_herramienta_estandar_hombro_RE_menor_igual_0_08/cita",
+          "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/busqueda-corobore-vj3-2026-10-29.json#/2_herramienta_estandar_hombro_RE_menor_igual_0_08/ruta_archivo_guardado",
+          "data/fabricacion/acceso-cajas.json#/consulta_inicial/sesion",
+          "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-2026-10-28.json#/bloqueo_sesion_2026_10_29_t3",
+          "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-2026-10-28.json#/acabado_pared_asientos_2026_10_29/ensayo_hombro_admision"
+        ]
+      }
+    ],
+    "objeciones": [
+      {
+        "objecion": "Leer «el cilindro BD cabe» como cabida del cuerpo rebasa la comprobación. Las holguras son diferencias de radios y el sólido usado es un cilindro de 10 mm arbitrarios, con círculos de DCN que no son filos sobre la pieza.",
+        "campo": "data/fabricacion/acceso-cajas.json#/cad/metodo"
+      },
+      {
+        "objecion": "La ficha de admisión no permite decir que la herramienta mecaniza por debajo de 35 mm. DCN y DcnDcx empiezan en 35,0 mm, y el prenúcleo es Ø34.",
+        "campo": "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/sandvik-825-45TC09-C4-fabricante.html#DCN"
+      },
+      {
+        "objecion": "Igualar 0,0139683 mm con el R0,08 mezcla una distancia axial de filo recto ideal con un radio. El propio texto lo advierte. El RE publicado es 0,2 mm y no genera el R0,08 exterior.",
+        "campo": "data/fabricacion/acceso-cajas.json#/interpretacion_fondo/conclusion"
+      },
+      {
+        "objecion": "Sumar o usar LF y OAL como longitud del conjunto montado no tiene apoyo. La colisión con el útil figura como dato ausente.",
+        "campo": "data/fabricacion/acceso-cajas.json#/fuentes_catalogo/limite"
+      },
+      {
+        "objecion": "La frase de ToolGuide del archivo de búsqueda de CoroBore no documenta una sesión nueva. El intento del 2026-10-29 no pasó de Sign in, y el ensayo de hombro a RE 0,08 ya archivado es el de admisión.",
+        "campo": "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/busqueda-corobore-vj3-2026-10-29.json#/2_herramienta_estandar_hombro_RE_menor_igual_0_08/cita"
+      },
+      {
+        "objecion": "Cerrar el plan, adoptar estas herramientas o liberar la operación no cabe en esta comprobación. Sigue faltando el conjunto montado, el barrido y una secuencia que cubra pared, fondo y R0,08 sin cambiar la pieza ni la frontera de montaje.",
+        "campo": "data/fabricacion/acceso-cajas.json#/estado"
+      }
+    ]
+  }
+}

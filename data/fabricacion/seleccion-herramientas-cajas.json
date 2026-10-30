@@ -65,7 +65,7 @@
         ],
         "tiempo_catalogo_s": 0.367,
         "alternativas": 96,
-        "fuente": "data/emplazamiento/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-apertura-cajas-escape.html",
+        "fuente": "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-apertura-cajas-escape.html",
         "cita": "CoroBore BR20; BR20-36TC09F-EH25",
         "detalle_corte": {
           "n_min_1": 2270,
@@ -100,7 +100,7 @@
         ],
         "tiempo_catalogo_s": 0.065,
         "alternativas": 96,
-        "fuente": "data/emplazamiento/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-apertura-cajas-admision.html",
+        "fuente": "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-apertura-cajas-admision.html",
         "cita": "Cutting speed 220; Feed per revolution 0.4"
       }
     ],
@@ -112,7 +112,7 @@
     "consulta": "2026-10-29; ficha del adaptador abierta y paquete GTC exportado desde la sesión autenticada del hilo principal.",
     "url": "https://toollibrary.sandvik.coromant.com/#/detail/catalog/6537640",
     "codigo": "EH-ER32-25-025",
-    "directorio": "data/emplazamiento/fuentes/planificacion-procesos/corte-recomendaciones/",
+    "directorio": "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/",
     "archivos": ["sandvik-EH-ER32-25-025-gtc.zip", "sandvik-EH-ER32-25-025.p21", "sandvik-EH-ER32-25-025.stp"],
     "cotas_p21": {"BD_mm": 24.1, "LB_mm": 25, "LF_mm": 34.5, "LTA_mm": 34.5, "OAL_mm": 65.4, "DCONWS_mm": 24.1, "DCONMS_mm": 33, "rpm_max": 25000},
     "localizadores": "P21: #194 BD, #204 LB, #281 OAL, #294 RPMX, #299 LTA, #309 LF, #325 DCONWS, #402 DCONMS.",

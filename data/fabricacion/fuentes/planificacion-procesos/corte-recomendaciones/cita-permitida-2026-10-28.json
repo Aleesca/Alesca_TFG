@@ -1,7 +1,7 @@
 {
   "fecha": "2026-10-28",
   "decision": "La selección de corte sigue aplazada. Ninguna cifra de este archivo es dureza del lote. 311 HB no es la dureza de suministro.",
-  "fuente": "data/emplazamiento/fuentes/planificacion-procesos/corte-recomendaciones/verificacion-paginas-2026-10-28.json",
+  "fuente": "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/verificacion-paginas-2026-10-28.json",
   "citas_permitidas": [
     {
       "material_del_caso": "Cigüeñal forjado 42CrMo4 recibido +QT",

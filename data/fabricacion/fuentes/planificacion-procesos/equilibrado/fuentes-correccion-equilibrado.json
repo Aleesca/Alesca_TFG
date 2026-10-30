@@ -4,7 +4,7 @@
     {
       "fabricante": "Schenck",
       "url": "https://www.schenck-id.com/products/product-catalog/product-details/en-320-sbrk-c-520-sbrk-c-720-sbrk-c.html",
-      "archivo": "data/emplazamiento/fuentes/planificacion-procesos/equilibrado/schenck.html",
+      "archivo": "data/fabricacion/fuentes/planificacion-procesos/equilibrado/schenck.html",
       "sha256": "0EB382719AA8176132FBB8D2C39E895973D2E07AB871FD18269FF49D39262A13",
       "seccion": "Range of application",
       "pasaje_corto": "Unbalance correction by drilling into the counterweights in one or more correction steps.",
@@ -13,7 +13,7 @@
     {
       "fabricante": "Cummins Engine Company",
       "url": "https://storage.ua.prom.st/994512_21_instruktsiy__air_manual.pdf",
-      "archivo": "data/emplazamiento/fuentes/planificacion-procesos/equilibrado/cummins-l10-m11.pdf",
+      "archivo": "data/fabricacion/fuentes/planificacion-procesos/equilibrado/cummins-l10-m11.pdf",
       "sha256": "2E81A7CD4AE37906CEF39A3E841512B84832CE69C47050213D8A9F96259129B8",
       "pagina_pdf": 288,
       "pagina_impresa": "1-220",

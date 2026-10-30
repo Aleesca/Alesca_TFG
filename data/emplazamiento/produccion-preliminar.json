@@ -268,7 +268,7 @@
       "agua_proceso": null,
       "evidencia_cuerpo_y_conexion": {
         "url": "https://ffg-ea.com/fileadmin/user_upload/PDF/Broschueren/EN/230910_FFG_MAG_SPECHT_Baureihe_en_ES_web.pdf",
-        "archivo": "data/emplazamiento/fuentes/produccion/ffg-mag-specht-duo-ficha-tecnica.pdf",
+        "archivo": "data/fabricacion/fuentes/produccion/ffg-mag-specht-duo-ficha-tecnica.pdf",
         "localizador": "Página PDF e impresa 23, tabla SPECHT 450 DUO: Machine width 3100 mm, length 4150 mm, height 3470 mm y Connection load 40 kVA.",
         "consulta": "2026-10-25"
       },
@@ -312,7 +312,7 @@
         "valor": "de 1 × 120 kW a 5 × 300 kW",
         "es_potencia_conectada": false,
         "localizador": "Ficha de una página, fila Standard MF output.",
-        "archivo": "data/emplazamiento/fuentes/produccion/alfing-flex-1-5-ficha.pdf"
+        "archivo": "data/fabricacion/fuentes/produccion/alfing-flex-1-5-ficha.pdf"
       },
       "banda_mantenimiento_publicada_m": null,
       "agua_proceso": null,
@@ -431,7 +431,7 @@
       ],
       "dimensiones_cuerpo_aproximadas": true,
       "fuente_metrica": {
-        "archivo": "data/emplazamiento/fuentes/produccion/cemb-zbk200-ta-ficha-metrica.html",
+        "archivo": "data/fabricacion/fuentes/produccion/cemb-zbk200-ta-ficha-metrica.html",
         "url": "https://web.archive.org/web/20240911153013/https://www.cemb.com/en/industria/zbk200-ta/",
         "captura": "2024-09-11"
       },
@@ -449,7 +449,7 @@
       "integracion_publicada": "La máquina incorpora una parte de medición del desequilibrio y otra de corrección por taladrado de contrapesos.",
       "evidencias_documentales": [
         {
-          "archivo": "data/emplazamiento/fuentes/produccion/cemb-zbk200-ta-ficha.html",
+          "archivo": "data/fabricacion/fuentes/produccion/cemb-zbk200-ta-ficha.html",
           "url": "https://cemb-usa.com/zbk200-ta/",
           "localizador": "Texto del fabricante: dos partes de medida/corrección y dimensiones generales aproximadas114×71×100pulgadas."
         }
@@ -491,7 +491,7 @@
         "motor_rotacion_kw": 0.55
       },
       "plano_no_adoptado": {
-        "archivo": "data/emplazamiento/fuentes/produccion/mollart-drillsprint-ld1-750-plano-dimensiones-asset-trade.pdf",
+        "archivo": "data/fabricacion/fuentes/produccion/mollart-drillsprint-ld1-750-plano-dimensiones-asset-trade.pdf",
         "titulo": "SPRINT-INST, DRILLSPRINT LD-750, 12/10/00",
         "motivo": "El cajetín dice LD-750, no LD1-750. No sustituye la planta 3000 × 1500 mm ni rellena la altura."
       },
@@ -530,7 +530,7 @@
       },
       "evidencias_documentales": [
         {
-          "archivo": "data/emplazamiento/fuentes/produccion/ecoclean-ecocflex3-ficha-2024-06.pdf",
+          "archivo": "data/fabricacion/fuentes/produccion/ecoclean-ecocflex3-ficha-2024-06.pdf",
           "url": "https://ecoclean-group.net/fileadmin/pdf/ECOCLEAN/EcoCdry_EcoCflex3/EN/EcoCflex_EN_2024_06.pdf",
           "localizador": "Cuerpo7,9×3,6m frente a plano de implantación aproximado7,982×7,840m; son magnitudes distintas."
         }
@@ -550,7 +550,7 @@
       },
       "evidencias_documentales": [
         {
-          "archivo": "data/emplazamiento/fuentes/produccion/cemb-catalogo-equilibrado-ciguenales.pdf",
+          "archivo": "data/fabricacion/fuentes/produccion/cemb-catalogo-equilibrado-ciguenales.pdf",
           "url": "https://cemb-usa.com/wp-content/uploads/2021/04/crankshafts_catalog.pdf",
           "localizador": "Página2, varianteZB300/TA: capacidad y longitud; no huella ni conexión."
         }
@@ -585,13 +585,13 @@
       },
       "evidencias_documentales": [
         {
-          "archivo": "data/emplazamiento/fuentes/produccion/lpw-casos-especiales-more-than-cleaning.pdf",
+          "archivo": "data/fabricacion/fuentes/produccion/lpw-casos-especiales-more-than-cleaning.pdf",
           "url": "https://www.lpw-reinigungssysteme.de/data/uploads/downloads/LPW-More-than-Cleaning.en.pdf",
           "localizador": "Caso de tres cámaras con caja800×600×560mm.250kg figura como requerimiento aproximado del cliente, no carga nominal admisible garantizada."
         }
       ],
       "configuracion_no_adoptada": {
-        "archivo": "data/emplazamiento/fuentes/produccion/lpw-high-purity-en.pdf",
+        "archivo": "data/fabricacion/fuentes/produccion/lpw-high-purity-en.pdf",
         "motivo": "El folleto de alta pureza describe otra configuración, incluida la serie modular y la Twin ULTRA. No sustituye la caja de carga 800 × 600 × 560 mm ni aporta huella, potencia o agua."
       },
       "banda_mantenimiento_publicada_m": null,
@@ -850,7 +850,7 @@
       "limitacion": "Los cuatro totales de planta siguen en null por decisión del autor del 2026-10-25. Esa ausencia no bloquea el emplazamiento y queda como comprobación posterior. Cuando existan demandas, un valor superior a la capacidad no publicada, o la falta de aceptación del efluente industrial, obliga a revisar la reserva SUP-05-06 y puede reabrir la candidatura. Esa reserva es conceptual y no está dimensionada con estos totales."
     },
     "huecos_programa": {
-      "archivo": "data/emplazamiento/fuentes/produccion/huecos-programa.json",
+      "archivo": "data/fabricacion/fuentes/produccion/huecos-programa.json",
       "consulta": "2026-10-25",
       "estado": "incorporado_solo_configuracion_citada",
       "programa_no_modificado": true,

@@ -243,7 +243,7 @@ def main():
         "definicion": "data/fabricacion/rigidez-amarres.json",
         "estudio": "data/fabricacion/estudio-fabricacion.json",
         "muestreo": "results/definicion-piezas/muestreo-rigidez-cad.json",
-        "fuentes": "data/emplazamiento/fuentes/cierre-diseno/fuentes.json",
+        "fuentes": "data/fabricacion/fuentes/cierre-diseno/fuentes.json",
         "salida": "results/definicion-piezas/rigidez-amarres.json",
     }
     for key, path in defaults.items():

@@ -810,7 +810,7 @@
   },
   "huellas_sha256": {
     "data/cad/estudio/ciguenal-estudio.f3d": "65f218f8c021fa3fd5007036ee61768d31c059fa3b9a80285312c5e5a4ebcc0c",
-    "data/fabricacion/comprobacion-conductos-2026-10-29.json": "af5d8f0ed9955660617fec4b24fb6551442551c2f283e19cec59e02ebc6737bc",
+    "data/fabricacion/comprobacion-conductos.json": "af5d8f0ed9955660617fec4b24fb6551442551c2f283e19cec59e02ebc6737bc",
     "scripts/fusion_comprobar_conductos_y_equilibrado.py": "51cf0f38341cc3c4de38e2a12f130efe5f416b85099b29c329d7d42afef62f57",
     "scripts/fusion_estudio_fabricacion.py": "fdf2afa83940bcfb3027d86f2cf03e79fa556d0fbab5532f51ba6589b843eaa1"
   }

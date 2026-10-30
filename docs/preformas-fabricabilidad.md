@@ -111,7 +111,7 @@ relaciona la caja del asiento con la guía y exige limpieza antes del
 montaje. Es una orientación de reparación/instalación, con límites
 declarados, no una prescripción OEM para este cuerpo. Se usa para
 identificar características de interfaz; no se trasladan sus interferencias.
-La procedencia está en el [registro de fuentes](../data/emplazamiento/fuentes/preformas-fabricabilidad/fuentes.json).
+La procedencia está en el [registro de fuentes](../data/fabricacion/fuentes/preformas-fabricabilidad/fuentes.json).
 
 ## Conductos del cigüeñal
 
@@ -325,7 +325,7 @@ EU no mostraron filas en las vistas consultadas; esto no acredita ausencia
 exhaustiva del material ni una equivalencia metalúrgica.
 
 Las observaciones y su evidencia se conservan en
-[coroplus-preformas.json](../data/emplazamiento/fuentes/preformas-fabricabilidad/coroplus-preformas.json).
+[coroplus-preformas.json](../data/fabricacion/fuentes/preformas-fabricabilidad/coroplus-preformas.json).
 Tool Library ofrece catálogo y montajes para CAM; estos datos no sustituyen
 los planos de insertos, los grados de sobrematerial o las propiedades
 garantizadas. No se han creado montajes ni seleccionado herramientas.

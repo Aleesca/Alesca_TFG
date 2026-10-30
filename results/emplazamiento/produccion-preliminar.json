@@ -1711,7 +1711,7 @@
       "limitacion": "Los cuatro totales de planta siguen en null por decisión del autor del 2026-10-25. Esa ausencia no bloquea el emplazamiento y queda como comprobación posterior. Cuando existan demandas, un valor superior a la capacidad no publicada, o la falta de aceptación del efluente industrial, obliga a revisar la reserva SUP-05-06 y puede reabrir la candidatura. Esa reserva es conceptual y no está dimensionada con estos totales."
     },
     "huecos_programa": {
-      "archivo": "data/emplazamiento/fuentes/produccion/huecos-programa.json",
+      "archivo": "data/fabricacion/fuentes/produccion/huecos-programa.json",
       "consulta": "2026-10-25",
       "estado": "incorporado_solo_configuracion_citada",
       "programa_no_modificado": true,
@@ -1729,11 +1729,11 @@
     "results/emplazamiento/componentes/propuesta-lavado-lotes.json": "f15271f21e24f3dec7b068f0a5165518504dd125a7a061bab7431f1eca0db765",
     "data/cad/envolventes-productos.json": "10bda3df256de1de47519fb68984c5e944e151815bd5bc273f3d4d7c7ed30f0a",
     "results/emplazamiento/componentes/masa-ciguenal-nominal-revisada.json": "3a55d0d4825709b0ddad3b36fb049a05c044be2fc0f917af8be2a8793e495c0f",
-    "data/emplazamiento/fuentes/produccion/ffg-mag-specht-duo-ficha-tecnica.pdf": "218bccdc36da16b7e1b6fdb04e88310cc361614e514cf636e62373341f59cd7a",
-    "data/emplazamiento/fuentes/produccion/cemb-zbk200-ta-ficha.html": "c2516c22bda37e367b5fdaaf9bb0577c3916587b8d18dc1512b719026a048259",
-    "data/emplazamiento/fuentes/produccion/ecoclean-ecocflex3-ficha-2024-06.pdf": "7c747bb979eec06fbaebb62c5b4c51d18e7167fd1b4e94f9ae70a33352f900ba",
-    "data/emplazamiento/fuentes/produccion/cemb-catalogo-equilibrado-ciguenales.pdf": "5aaac2a580d96e6b48fc6efecdefcd13cf9b122526c0cc7a0100c64d2d95099f",
-    "data/emplazamiento/fuentes/produccion/lpw-casos-especiales-more-than-cleaning.pdf": "80b001ec14964643ad52f73959e4e7fc4128da4819ae8def665e27b4c0d42d2e",
+    "data/fabricacion/fuentes/produccion/ffg-mag-specht-duo-ficha-tecnica.pdf": "218bccdc36da16b7e1b6fdb04e88310cc361614e514cf636e62373341f59cd7a",
+    "data/fabricacion/fuentes/produccion/cemb-zbk200-ta-ficha.html": "c2516c22bda37e367b5fdaaf9bb0577c3916587b8d18dc1512b719026a048259",
+    "data/fabricacion/fuentes/produccion/ecoclean-ecocflex3-ficha-2024-06.pdf": "7c747bb979eec06fbaebb62c5b4c51d18e7167fd1b4e94f9ae70a33352f900ba",
+    "data/fabricacion/fuentes/produccion/cemb-catalogo-equilibrado-ciguenales.pdf": "5aaac2a580d96e6b48fc6efecdefcd13cf9b122526c0cc7a0100c64d2d95099f",
+    "data/fabricacion/fuentes/produccion/lpw-casos-especiales-more-than-cleaning.pdf": "80b001ec14964643ad52f73959e4e7fc4128da4819ae8def665e27b4c0d42d2e",
     "data/emplazamiento/identificacion-inmuebles.json": "69e48fbf4453a04bb24c40cf2bc46246bbf51d78c9bd0ad60944b46b5756c6cb",
     "data/emplazamiento/produccion-preliminar.json": "e282da91f8856e94e0de6b2928b9f69c3214f5bf143045e1f9a1b7820388d102",
     "scripts/calcular_produccion_preliminar.py": "2d8f638fbc542b2115a30f8fe665b3f64d0d792a5f004aa93cfae2643a02f32c"

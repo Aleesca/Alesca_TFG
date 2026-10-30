@@ -84,7 +84,7 @@
       "modelo": "EFG 320",
       "documento": "Datos técnicos EFG 316 / EFG 318 / EFG 320, edición 09/2024",
       "url": "https://media.prod.shop.jungheinrichcloud.com/PCMSS/en/0381d4f6a0d51ceda344dc78f3457f4dd8532ed9.pdf",
-      "archivo_local": "data/emplazamiento/fuentes/produccion/jungheinrich-efg-316-320-datos-tecnicos-2024-09.pdf",
+      "archivo_local": "data/fabricacion/fuentes/produccion/jungheinrich-efg-316-320-datos-tecnicos-2024-09.pdf",
       "sha256": "d6d59a72ecc8e188649632749d114e432c36a18a768e88543f7d91ab930fd851",
       "localizadores": [
         "Página PDF 6, tabla VDI, columna EFG 320: c=500 mm, x=364 mm, Wa=1.985 mm, b13=562 mm, b3=980 mm, h6=2.040 mm y horquillas 40 × 100 × 1.150 mm; carga nominal 2.000 kg a centro de carga de 500 mm.",
