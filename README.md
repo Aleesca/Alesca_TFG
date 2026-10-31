@@ -38,7 +38,6 @@ está en las [intenciones de operaciones de mecanizado](plans/intenciones-operac
 | [tests/](tests/) | Pruebas del código y de reproducción. |
 | [docs/](docs/) y [specs/](specs/ESPECIFICACION.md) | Alcance, decisiones técnicas y contratos de los cálculos. |
 
-El [mapa del repositorio](docs/mapa-repositorio.html) muestra estas zonas.
 Cada asunto tiene un registro dueño; los demás documentos lo enlazan.
 Las consultas puntuales se retiran cuando su información útil ya está
 integrada. Se conservan las entradas, los resultados utilizados y las fuentes
