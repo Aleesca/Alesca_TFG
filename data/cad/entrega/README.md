@@ -27,15 +27,8 @@ Fusion y STEP se han reimportado: en ambos sentidos, la diferencia booleana
 respecto al cuerpo de trabajo es vacía. Esta equivalencia geométrica no
 acredita una tolerancia ni la aptitud industrial de las piezas.
 
-El [script de diseño](../../../scripts/fusion_diseno_entrega.py) reconstruye
-las copias mediante el MCP con escritura, usando los documentos originales
-indicados abiertos. Sustituye el contenido de las copias «… entrega», las
-guarda y vuelve a exportarlas. Los valores de estudio no son dimensiones
-comerciales ni ajustes; cualquier cambio requiere repetir las comprobaciones.
-
-`fusion_diseno_entrega.py` importa funciones de
-`fusion_interfaces_piezas.py`. Ambos se conservan para reconstruir esta
-revisión; los F3D de esta carpeta son, además, entradas del constructor
-`fusion_estudio_fabricacion.py`. Conservar el STEP de intercambio no
-sustituye esas funciones ni acredita una secuencia de construcción
-paramétrica en el archivo nativo.
+Las copias se construyeron mediante Fusion a partir de los documentos originales.
+Los F3D y STEP conservan esas revisiones; el código de construcción se retiró
+del conjunto de trabajo y puede recuperarse en Git. La disponibilidad de estos
+archivos no acredita una secuencia de construcción paramétrica. Los valores de
+estudio no son dimensiones comerciales ni ajustes.

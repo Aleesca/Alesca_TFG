@@ -803,6 +803,7 @@ def main():
     stale = [
         name
         for name, expected_hash in result["huellas_sha256"].items()
+        if not (name == "scripts/fusion_contornos_rigidez.py" and not (ROOT / name).exists())
         if hashlib.sha256((ROOT / name).read_bytes()).hexdigest() != expected_hash
     ]
     if stale:

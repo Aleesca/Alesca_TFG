@@ -41,8 +41,7 @@ la inspección conservó ese estado y el del cigüeñal, sin editar ni guardar
 los diseños. Las revisiones internas de cuerpo y los identificadores de
 nube quedan en la [medición](../results/definicion-piezas/fabricabilidad-fusion.json).
 
-El [script de inspección](../scripts/fusion_preformas_fabricabilidad.py)
-conserva la geometría y el cribado de conductos. La
+La medición de Fusion conserva la geometría y el cribado de conductos. La
 [derivación](../scripts/derivar_preformas_fabricabilidad.py) produce
 [preformas.json](../results/definicion-piezas/preformas.json), con las zonas,
 parámetros sin valor, coordenadas de candidatos y huellas de sus entradas.

@@ -6,8 +6,8 @@ import base64
 import hashlib
 import html
 import json
-from pathlib import Path
 import xml.etree.ElementTree as ET
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 FOLDER = ROOT/'results/definicion-piezas/vistas'
@@ -71,7 +71,13 @@ def main():
     dependencies=['culata-inferior.png','culata-iso.png','ciguenal-frontal.png']
     trace={'fuente':'Vistas de Fusion 2706.1.14 de las revisiones identificadas; rótulos vectoriales propios.',
            'huellas_sha256':{'results/definicion-piezas/vistas/'+p:hashlib.sha256((FOLDER/p).read_bytes()).hexdigest() for p in dependencies}}
-    for p in ['scripts/representar_caracteristicas_piezas.py','scripts/fusion_vistas_piezas.py','results/definicion-piezas/caracteristicas.json']:
+    previous = FOLDER/'procedencia.json'
+    if previous.exists():
+        past = json.loads(previous.read_text(encoding='utf-8-sig'))
+        historical = past.get('huellas_sha256', {}).get('scripts/fusion_vistas_piezas.py') or past.get('codigo_fusion_historico', {}).get('sha256')
+        if historical:
+            trace['codigo_fusion_historico'] = {'archivo':'scripts/fusion_vistas_piezas.py', 'sha256':historical, 'limite':'Huella de la captura original; código retirado y no comprobado en esta ejecución.'}
+    for p in ['scripts/representar_caracteristicas_piezas.py','results/definicion-piezas/caracteristicas.json']:
         trace['huellas_sha256'][p]=hashlib.sha256((ROOT/p).read_bytes()).hexdigest()
     (FOLDER/'procedencia.json').write_text(json.dumps(trace,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     print('Diagramas SVG creados y XML verificado: culata y cigüeñal.')

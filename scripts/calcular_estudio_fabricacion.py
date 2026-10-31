@@ -340,7 +340,11 @@ def fusion_calculations(data, confirmed_hash, hashes):
     # El CAD exportado tiene que coincidir con la traza. Los cambios posteriores
     # en los scripts se notifican sin impedir el cálculo con ese CAD.
     scripts_posteriores = []
+    codigo_fusion_historico = []
     for name, expected in fusion["huellas_sha256"].items():
+        if name == "scripts/fusion_estudio_fabricacion.py" and not (ROOT / name).exists():
+            codigo_fusion_historico.append({"archivo": name, "sha256": expected, "limite": "Código retirado; huella histórica no comprobada."})
+            continue
         actual = digest(ROOT / name)
         if actual != expected:
             require(
@@ -410,11 +414,14 @@ def fusion_calculations(data, confirmed_hash, hashes):
         "estado": (
             "calculado_sobre_cad_coincidente_con_script_posterior"
             if scripts_posteriores
+            else "calculado_con_traza_cad_y_codigo_historico_no_comprobado"
+            if codigo_fusion_historico
             else "calculado_con_version_confirmada"
         ),
         "consumido": True,
         "fusion_sha256_confirmado": confirmed_hash.lower(),
         "scripts_posteriores_a_la_traza": scripts_posteriores,
+        "codigo_fusion_historico": codigo_fusion_historico,
         "masas_nominales": masses,
         "equilibrado": {
             "rotor": d["rotor"],

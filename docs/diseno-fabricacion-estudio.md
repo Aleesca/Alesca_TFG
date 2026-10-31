@@ -380,24 +380,18 @@ cualificación física del proceso pertenecen a una validación posterior.
 El motor, la retención funcional de insertos, el sellado, la hidráulica y
 la fatiga no se presentan como resueltos por este diseño de mecanizado.
 
-Para reconstruir el CAD, ejecutar
-[fusion_estudio_fabricacion.py](../scripts/fusion_estudio_fabricacion.py)
-mediante el MCP de Fusion con escritura y los documentos originales y de
-entrega abiertos. Solo se sustituyen sus documentos de estudio sin guardar;
-los documentos fuente conservan su estado. Después:
+Los diseños guardados están identificados en la [base CAD](../data/cad/README.md).
+El código utilizado para construirlos se conserva en el historial de Git, no
+en el conjunto de trabajo. Los cálculos con las mediciones guardadas se ejecutan:
 
 ```powershell
 & scripts/uv.ps1 run --locked python scripts/calcular_estudio_fabricacion.py
 ```
 
-Para CUL-E-02 ejecutar [fusion_radios_culata.py](../scripts/fusion_radios_culata.py)
-mediante el MCP de Fusion con escritura en una copia importada. Requiere
-los originales de nube Culata v3 y Ciguenal v1 abiertos e importa
-directamente `data/cad/estudio/preforma-culata-estudio.f3d` para comprobar
-la contención. Crea una copia nueva y exporta solo los archivos de estudio,
-sin guardar la nube.
-Después ejecutar `scripts/representar_radios_culata.py` y
-`scripts/verificar_suministro_preformas.py` mediante `scripts/uv.ps1 run --locked python`.
+Las mediciones de CUL-E-02 se conservan en
+`results/definicion-piezas/radios-culata-fusion.json`. Los scripts
+`representar_radios_culata.py` y `verificar_suministro_preformas.py` usan
+los resultados guardados; no realizan una nueva medición en Fusion.
 
 El [registro de fuentes](../data/fabricacion/fuentes/estudio-fabricacion/fuentes.json)
 conserva páginas y pasajes. [Enerpac](https://www.enerpac.com/en-US/resources/education/the-321-locating-principle)

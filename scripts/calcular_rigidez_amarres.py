@@ -258,11 +258,6 @@ def main():
     expected = definition["geometria_torsion"]["muestreo_sha256"]
     if expected != file_hash(args.muestreo):
         raise ValueError("Contours and sampled CAD no longer have the same provenance")
-    geometry_script = ROOT / "scripts/fusion_contornos_rigidez.py"
-    if definition["geometria_torsion"]["codigo_sha256"] != file_hash(geometry_script):
-        raise ValueError(
-            "Geometry extraction code changed after the stored CAD sampling"
-        )
     audits = []
     for setup in sampling["contactos"]:
         for contact in setup["contactos"]:
@@ -285,6 +280,11 @@ def main():
         for key in definition["criterios_cuota"]
     }
     result = calculate(definition, study, sampling, allowances)
+    result["codigo_fusion_historico"] = {
+        "archivo": "scripts/fusion_contornos_rigidez.py",
+        "sha256": definition["geometria_torsion"]["codigo_sha256"],
+        "limite": "Huella conservada en la definición; código retirado y no verificado en esta ejecución.",
+    }
     result["auditoria_contactos"] = audits
     result["fuentes_mecanicas"] = [
         item["id"]
@@ -310,7 +310,6 @@ def main():
     ]
     dependencies += [
         Path(__file__),
-        geometry_script,
         ROOT / "scripts/mecanica_secciones_amarres.py",
         ROOT / "scripts/mecanica_conjunto_amarres.py",
     ]

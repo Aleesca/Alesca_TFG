@@ -23,7 +23,7 @@ def main():
     for data in (cul,cig):
         source = data['step_reference']
         assert hashlib.sha256((ROOT/source['path']).read_bytes()).hexdigest() == source['sha256']
-        assert hashlib.sha256((ROOT/'scripts/fusion_definicion_piezas.py').read_bytes()).hexdigest() == data['script_sha256']
+    assert cul['script_sha256'] == cig['script_sha256']
     cf = {f['id']:f for f in cul['faces']}
     gf = {f['id']:f for f in cig['faces']}
     chamber_faces = ['F343','F342','F354','F353']
@@ -80,8 +80,13 @@ def main():
                      'ciguenal':'Sin geometría localizada: forjado recibido +QT según decisión del caso.',
                      'pending':['Revisión del bruto','Cotas y tolerancias de recepción','Sobrematerial local','Masa','Diferencia de volumen y material retirado']},
         'huellas_sha256':{p:hashlib.sha256((ROOT/p).read_bytes()).hexdigest() for p in paths+[
-            'scripts/derivar_definicion_piezas.py','scripts/fusion_definicion_piezas.py',
+            'scripts/derivar_definicion_piezas.py',
             'data/cad/Culata.step','data/cad/Ciguenal.step']}
+    }
+    result['codigo_fusion_historico'] = {
+        'archivo': 'scripts/fusion_definicion_piezas.py',
+        'sha256': cul['script_sha256'],
+        'limite': 'Huella registrada en la medición; el código ya no está en el conjunto de trabajo y no se comprueba.',
     }
     # Comprobaciones de consistencia de la medición; no añaden tolerancias de pieza.
     assert all(abs(p-114)<1e-6 for p in result['culata']['chamber_pitch_mm'])

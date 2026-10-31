@@ -5,9 +5,8 @@ Las fichas están en [definicion-tecnica-piezas.md](../../docs/definicion-tecnic
 El [diseño de estudio](../../docs/diseno-fabricacion-estudio.md) añade
 `estudio-fabricacion-fusion.json`, con sólidos, contactos, accesos y zonas
 de corrección, y `estudio-fabricacion-calculos.json`, con reservas,
-equilibrio de contactos, masas y bandas de aceptación. Se reconstruyen
-con `fusion_estudio_fabricacion.py` mediante MCP Fusion y después con
-`scripts/uv.ps1 run --locked python scripts/calcular_estudio_fabricacion.py`.
+equilibrio de contactos, masas y bandas de aceptación. El cálculo local usa
+las mediciones de Fusion guardadas; no vuelve a construir ni medir el CAD.
 
 - `culata-fusion.json`: cuerpo «Cuerpo1» del componente «Culata», documento «Culata v2», revisión 2.
 - `ciguenal-fusion.json`: cuerpo «Cuerpo1», documento «Ciguenal v1», revisión 1.
@@ -22,7 +21,10 @@ con `fusion_estudio_fabricacion.py` mediante MCP Fusion y después con
 
 Las mediciones proceden del MCP de Fusion 2706.1.14. `F000` identifica la primera cara del recorrido, con índice cero; estos identificadores solo son válidos para la revisión medida. Cada cara conserva un token y su geometría analítica. El recuento de caras cilíndricas no es un recuento de taladros. Las coordenadas pertenecen a la definición del componente, no al ensamblaje.
 
-Para repetir la lectura, abrir los dos documentos identificados y enviar el contenido de [fusion_definicion_piezas.py](../../scripts/fusion_definicion_piezas.py) al MCP de Fusion como `script`, con `readOnly=true`. No modifica el CAD. Las revisiones nuevas requieren revisar las asociaciones funcionales de las caras antes de derivar.
+Las revisiones nuevas requieren revisar las asociaciones funcionales de las
+caras antes de derivar. Los scripts de Fusion utilizados se retiraron del
+conjunto de trabajo y pueden recuperarse en Git; sus huellas en los registros
+son históricas y no se comprueban al ejecutar los cálculos locales.
 
 La derivación local se ejecuta desde la raíz:
 
@@ -32,13 +34,13 @@ La derivación local se ejecuta desde la raíz:
 
 Las densidades son referencias preliminares ya aceptadas en el caso, leídas de los registros de masa históricos. Se utilizan los volúmenes medidos sin cambiar aquellos resultados.
 
-Las vistas se obtienen con [fusion_vistas_piezas.py](../../scripts/fusion_vistas_piezas.py), también en el MCP. Aísla visualmente el cuerpo, toma vistas ortográficas y restaura cámara y visibilidad; no guarda documentos. Fusion puede marcar el documento como modificado por los cambios de visibilidad, aunque se restauren. Las capturas no incluyen válvulas, tapa, levas ni colectores.
+Las vistas guardadas se obtuvieron con Fusion y no incluyen válvulas, tapa,
+levas ni colectores.
 
 Las fuentes de la revisión de preformas están en [preformas-fabricabilidad](../../data/fabricacion/fuentes/preformas-fabricabilidad/). Las observaciones de CoroPlus de las fichas siguen en [definicion-piezas](../../data/fabricacion/fuentes/definicion-piezas/). Las preformas nominales de estudio están en [data/cad/estudio](../../data/cad/estudio/); no son geometrías de suministro. Los requisitos propuestos y los pendientes de las fichas no son valores aprobados de fabricación.
 
-Para repetir la comprobación de interfaces, enviar [fusion_interfaces_piezas.py](../../scripts/fusion_interfaces_piezas.py) al MCP con `readOnly=true` y ambos documentos abiertos. Comprueba revisión y correspondencia numérica de caras antes de reutilizar los índices, sin editar o guardar CAD. Los umbrales y sondeos son computacionales; no certifican holguras, caudal o capacidad de fabricación.
-
-Para repetir la revisión de preformas, enviar [fusion_preformas_fabricabilidad.py](../../scripts/fusion_preformas_fabricabilidad.py) al MCP con `readOnly=true` y ambos documentos abiertos. La derivación local no crea sólidos ni asigna sobremateriales:
+La derivación local de preformas usa la medición guardada, no crea sólidos ni
+asigna sobremateriales:
 
 ```powershell
 & scripts/uv.ps1 run --locked python scripts/derivar_preformas_fabricabilidad.py
@@ -46,16 +48,15 @@ Para repetir la revisión de preformas, enviar [fusion_preformas_fabricabilidad.
 
 Los diagramas anotados se generan con [representar_caracteristicas_piezas.py](../../scripts/representar_caracteristicas_piezas.py), mediante uv con --locked. Los SVG conservan las capturas sin alterarlas y añaden rótulos vectoriales; los PNG son su rasterización con sharp del runtime de Codex.
 
-Las copias de entrega se reconstruyen con [fusion_diseno_entrega.py](../../scripts/fusion_diseno_entrega.py), mediante el MCP de Fusion con escritura. El script cura las galerías originales en la copia de cigüeñal, construye las redes nuevas y los alojamientos de culata, comprueba los sólidos y guarda/exporta las copias.
+Las copias de entrega están guardadas en `data/cad/entrega/`.
 
 ## Resultados conservados y salidas de FEM
 
 `rigidez-amarres.json` y `revision-amarre-ciguenal.json` conservan los cálculos
 de amarre; `muestreo-rigidez-cad.json` y `contactos-util-cul-02-step.json`
 conservan sus mediciones y la comprobación de los discos sobre el STEP.
-Los scripts `fusion_estudio_fabricacion.py`, `fusion_interfaces_piezas.py`,
-`fusion_muestreo_rigidez.py` y `fusion_ligamentos_equilibrado.py` también
-aportan funciones importadas por constructores o cálculos vigentes.
+Los cálculos locales utilizan las mediciones CAD guardadas; las huellas del
+código de Fusion identifican la ejecución anterior.
 
 El resultado de deformación que debe consultarse es
 [deformacion-util-cul-02.json](deformacion-util-cul-02.json): el cálculo está

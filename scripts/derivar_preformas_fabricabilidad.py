@@ -35,7 +35,11 @@ def zone(identity, received, transformed, delivered, stock_basis, references):
 
 def main():
     measurement = read(BASE + "fabricabilidad-fusion.json")
+    codigos_historicos = {}
     for path, expected in measurement["huellas_sha256"].items():
+        if path in {"scripts/fusion_interfaces_piezas.py", "scripts/fusion_preformas_fabricabilidad.py"} and not (ROOT / path).exists():
+            codigos_historicos[path] = expected
+            continue
         assert digest(path) == expected, path
     assert len(measurement["culata"]) == 8
     assert len(measurement["ciguenal"]) == 4
@@ -160,6 +164,7 @@ def main():
     ]
     paths += [SOURCES + s["archivo"] for s in sources["fuentes"]]
     summary = {
+        "codigo_fusion_historico": {"huellas_sha256": codigos_historicos, "limite": "Código retirado; las huellas proceden de la medición y no se verifican en esta ejecución."},
         "fecha": measurement["fecha_utc"],
         "estado": "Definiciones condicionadas de referencia, no sólidos de preforma ni planos liberados",
         "documents": measurement["documents"],

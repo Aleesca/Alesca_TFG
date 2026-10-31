@@ -29,7 +29,7 @@ y, para CUL-E-02, en
 
 Los STEP de la raíz respaldan las mediciones iniciales y de emplazamiento.
 Los de [entrega/](entrega/README.md) son las revisiones anteriores CUL-E-01
-y P-CIG-5-B; sus F3D intervienen en la reconstrucción de los diseños de estudio.
+y P-CIG-5-B; sus F3D se utilizaron para construir los diseños de estudio.
 Se conservan por esas dependencias y no se usan como objetivo final de las
 operaciones de esta fase.
 
@@ -122,7 +122,6 @@ archivos actuales ni se actualizan para aparentar una nueva ejecución.
 
 Los sondeos puntuales de conductos y equilibrado nominal se conservan en
 [conductos-y-equilibrado-nominal.json](../fabricacion/conductos-y-equilibrado-nominal.json).
-El constructor `fusion_cerrar_equilibrado.py` sigue utilizando funciones
-de `fusion_corregir_equilibrado_nominal.py`,
-`fusion_ligamentos_equilibrado.py` y `fusion_estudio_fabricacion.py`.
-Esas dependencias se conservan junto con los diseños nativos y los STEP.
+Los diseños nativos y los STEP conservan la geometría de estudio. Los scripts
+que construyeron o midieron las copias se retiraron del conjunto de trabajo;
+sus huellas registran las ejecuciones históricas y el código está en Git.
