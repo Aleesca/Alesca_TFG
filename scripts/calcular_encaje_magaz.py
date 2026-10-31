@@ -18,6 +18,8 @@ from shapely.affinity import affine_transform, rotate
 from shapely.geometry import LineString, Point, Polygon, box, mapping
 from shapely.ops import unary_union
 
+from fuentes_externas import ruta_fuente
+
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = "data/emplazamiento/encaje-magaz.json"
 OUTPUT = ROOT / "results/emplazamiento"
@@ -424,7 +426,7 @@ def calculate(config):
             for k, g in shapes.items()
         },
         "huellas_sha256": {
-            p: hashlib.sha256((ROOT / p).read_bytes()).hexdigest() for p in paths
+            p: hashlib.sha256(ruta_fuente(p).read_bytes()).hexdigest() for p in paths
         },
     }
     return result, shapes, parcels, fronts, bays, docks

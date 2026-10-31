@@ -128,7 +128,7 @@ y casos, según las intenciones enlazadas al inicio.
 
 - [Sargent, 2013, §3.2](https://informs-sim.org/wsc13papers/includes/files/027.pdf):
   adecuación al propósito y precisión requerida;
-  [PDF conservado](../data/fabricacion/fuentes/planificacion-procesos/sargent-verificacion-validacion-2013.pdf).
+  PDF en el cuaderno C7 del almacén externo de fuentes.
 - [Lee y Haynes, NIST, 1987](https://www.nist.gov/publications/finite-element-analysis-flexible-fixturing-system):
   fuerzas, áreas y condiciones de contacto en utillajes;
   [fuente conservada](../data/fabricacion/fuentes/cierre-diseno/nist-flexible-fixturing.html).

@@ -40,8 +40,9 @@ está en las [intenciones de operaciones de mecanizado](plans/intenciones-operac
 
 Cada asunto tiene un registro dueño; los demás documentos lo enlazan.
 Las consultas puntuales se retiran cuando su información útil ya está
-integrada. Se conservan las entradas, los resultados utilizados y las fuentes
-que los respaldan; las salidas regenerables quedan fuera de Git. Los límites
+integrada. Se conservan las entradas y los resultados utilizados; los PDF de
+las fuentes se archivan en el [almacén externo](docs/gestion-fuentes.md) y las
+salidas regenerables quedan fuera de Git. Los límites
 ajenos al alcance no generan nuevos encargos por sí solos.
 
 ## Preparar el entorno
@@ -119,6 +120,12 @@ Para consultar datos sin abrir los archivos completos, usa la
 [evaluación](results/consulta-json/evaluacion.json) compara las consultas breves
 y completas. Los criterios sobre las entradas están en
 [datos del caso](docs/criterio-datos-caso.md).
+
+Para incorporar nuevas fuentes PDF fuera de Git y sincronizarlas con los
+cuadernos temáticos de NotebookLM, usa el
+[gestor de fuentes externas](docs/gestion-fuentes.md). Los PDF de origen que
+estaban versionados ya se trasladaron a las carpetas temáticas del almacén
+externo.
 
 Las [reglas de trabajo](AGENTS.md), las
 [notas para pedir cambios](docs/notas-trabajo.md) y las

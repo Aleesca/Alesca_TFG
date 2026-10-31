@@ -38,13 +38,16 @@ entradas y valoraciones. El trabajo pendiente se recoge en el
 `geometria/` guarda los GML de las candidaturas activas, el contorno de Reigosa
 conservado como antecedente y la unidad mayor consultada en PLATEA, que no
 sustituye al lote LI-1.7. Valcorba 2.6.B12 se identifica por la referencia
-catastral 8829101WM4282N; su GML y las fuentes oficiales se conservan en
-`geometria/valcorba-b12.gml` y `fuentes/valcorba-soria/`, junto con el pliego
-de 2024 y el planeamiento local citado en los registros.
-`fuentes/` conserva las fichas, tarifas y parcelarios oficiales citados por
-los registros de identificación y precios. `fuentes/platea-li17.pdf` aporta el
-contorno oficial acotado y los parámetros propios de LI-1.7, sin confirmar su
-oferta actual ni precio. `identidad-platea.json` distingue la ficha de
+catastral 8829101WM4282N; su GML y los metadatos de las fuentes oficiales se
+conservan en `geometria/valcorba-b12.gml` y `fuentes/valcorba-soria/`. Los PDF
+del pliego de 2024 y del planeamiento local están en el cuaderno C3 del almacén
+externo.
+`fuentes/` conserva los metadatos y documentos auxiliares citados por los
+registros de identificación y precios. Los PDF se archivaron en el cuaderno del
+almacén externo que corresponde a su temática. El plano de PLATEA
+(`platea-li17.pdf`, C1) aporta el contorno oficial acotado y los parámetros
+propios de LI-1.7, sin confirmar su oferta actual ni precio.
+`identidad-platea.json` distingue la ficha de
 35.200,36 m² de los 62.380 m² catastrales y conserva el antecedente de división
 urbanística, el archivo del instrumento de gestión y el inventario de seguros
 de APL. Este último separa LI-1-7 y LI-1.13, pero les asigna la misma referencia
@@ -63,8 +66,9 @@ La ficha de Magaz entra en la huella
 del encaje. `capturas/` identifica las parcelas consultadas; las figuras de la
 memoria están en `TFG_Memoria/Figuras/emplazamiento/`. La captura
 `capturas/magaz-m2-agrupada-catastro.png` forma parte de la huella de
-`scripts/calcular_encaje_magaz.py`. `autorizaciones/` son las copias locales
-citadas desde `residuos-seguridad.json` y `red-logistica.json`.
+`scripts/calcular_encaje_magaz.py`. Los expedientes de autorización citados
+desde `residuos-seguridad.json` y `red-logistica.json` se archivaron en el
+cuaderno C4 del almacén externo.
 `humedad-era5-1991-2020.json.gz` y `humedad-valcorba-era5-1991-2020.json.gz`
 conservan las series de humedad para los emplazamientos incluidos en el
 estudio vigente. La media que usa la valoración está en
@@ -80,34 +84,34 @@ para recalcular áreas sin extrapolar dotaciones o encajes.
 
 ## Fuentes auxiliares y antecedentes
 
-Estas copias complementan las fuentes citadas por los registros; su conservación
-no las convierte en entradas del cálculo:
+Estos antecedentes complementan las fuentes citadas por los registros; se
+archivan en el cuaderno indicado y su conservación no los convierte en entradas
+del cálculo:
 
-- [Fiestas locales de Soria para 2025](fuentes/valcorba-soria/fiestas-locales-soria-2025-bop136.pdf):
-  respalda las fechas de Soria en `calendario-2025.json`. La fila está en la
-  página impresa 4348 (página 32 del PDF): «26 de junio y 2 de octubre».
-- [Configuraciones Fliegl](fuentes/vehiculos/fliegl-long-lkw-configuraciones.pdf):
-  referencia visual de conjuntos; la página 6 muestra KombiTrain y DuoTrailer.
-  No sustituye la ficha dimensional del Link citada en `vehiculos-preliminares.json`
-  ni acredita las articulaciones supuestas.
-- [Calatorao, anuncio BOPZ](fuentes/precio-provincial/zaragoza-calatorao-bopz-licitacion-suelo-industrial-2024.pdf)
-  (páginas 25–26) y [anuncio PLACE](fuentes/precio-provincial/zaragoza-calatorao-place-anuncio-licitacion-2024.pdf)
-  (página 1): copias de la licitación de 2024 descartada en
+- **Fiestas locales de Soria para 2025** (C3): respalda las fechas de Soria en
+  `calendario-2025.json`. La fila está en la página impresa 4348 (página 32 del
+  PDF): «26 de junio y 2 de octubre».
+- **Configuraciones Fliegl** (C5): referencia visual de conjuntos; la página 6
+  muestra KombiTrain y DuoTrailer. No sustituye la ficha dimensional del Link
+  citada en `vehiculos-preliminares.json` ni acredita las articulaciones
+  supuestas.
+- **Calatorao, anuncio BOPZ** (C2, páginas 25–26) y **anuncio PLACE** (C2,
+  página 1): copias de la licitación de 2024 descartada en
   `precios-industriales-muestra-provincial.json`. PLACE incluye urbanización y
-  edificación entre los criterios; no se incorpora a la muestra de solares
-  con urbanización existente.
-- [Valoración de Zaragoza, MPG198](fuentes/precio-provincial/zaragoza-valoracion-suelo-industrial-11-testigos-mpg198.pdf):
-  antecedente excluido en `precios-industriales-muestra-provincial.json`.
-  Las páginas 14–18 contienen el informe de valoración y el estudio de once
-  testigos, con referencias de 2021; no es una media provincial actual.
-- [Normas de PLATEA, modificación 2 de 2014](fuentes/urbanismo/platea-normas-modificacion-2-2014.pdf):
-  antecedente identificado en `infraestructuras-inmuebles.json`. La página 1
-  publica la aprobación y el texto refundido de entonces; no sustituye la
-  modificación 5 de 2024 citada por el registro.
-- [LPW PowerJet 670 T4 Twin CNp de segunda mano](../fabricacion/fuentes/produccion/lpw-powerjet-670-t4-twin-cnp-ficha-usado.pdf):
-  referencia descartada en `produccion-preliminar.json`. La página 1 describe
-  ese modelo concreto; sus dimensiones y consumos no se transfieren al caso
-  PowerJet 960 T3 Triple utilizado como referencia.
+  edificación entre los criterios; no se incorpora a la muestra de solares con
+  urbanización existente.
+- **Valoración de Zaragoza, MPG198** (C2): antecedente excluido en
+  `precios-industriales-muestra-provincial.json`. Las páginas 14–18 contienen el
+  informe de valoración y el estudio de once testigos, con referencias de 2021;
+  no es una media provincial actual.
+- **Normas de PLATEA, modificación 2 de 2014** (C1): antecedente identificado en
+  `infraestructuras-inmuebles.json`. La página 1 publica la aprobación y el
+  texto refundido de entonces; no sustituye la modificación 5 de 2024 citada por
+  el registro.
+- **LPW PowerJet 670 T4 Twin CNp de segunda mano** (C8): referencia descartada
+  en `produccion-preliminar.json`. La página 1 describe ese modelo concreto; sus
+  dimensiones y consumos no se transfieren al caso PowerJet 960 T3 Triple
+  utilizado como referencia.
 
 ## Reproducción
 
@@ -180,4 +184,4 @@ una nave en L de 10.395 m² y 400 m² de crecimiento; su distribución funcional
 completa está pendiente. La configuración principal de cinco parcelas se
 estudia con 149 × 80 m (11.920 m²) y 1.400 m² de crecimiento ilustrado.
 
-`precios-industriales-muestra-provincial.json` conserva seis bases públicas industriales de 2023–2025, áreas, fechas y fuentes en `fuentes/precio-provincial/`. `actualizar_precios_emplazamiento.py` lee esa muestra, obtiene referencias provinciales por importe conjunto/superficie conjunta y actualiza solo Precio Suelo. No lee ni copia `fuentes/precio-provincial/aragon-iaf-poligonos-industriales.json`, que conserva la respuesta archivada del catálogo. Una oferta nueva se añade como fila de la muestra, con su PDF en esa carpeta. No son medias oficiales ni ofertas de las candidaturas. `precios-suelo.json` conserva aparte las ofertas reales y las referencias IAF de 2012, excluidas del cálculo. El balance distingue importes orientativos de desembolsos ofertados.
+`precios-industriales-muestra-provincial.json` conserva seis bases públicas industriales de 2023–2025, áreas, fechas y fuentes en `fuentes/precio-provincial/`. `actualizar_precios_emplazamiento.py` lee esa muestra, obtiene referencias provinciales por importe conjunto/superficie conjunta y actualiza solo Precio Suelo. No lee ni copia `fuentes/precio-provincial/aragon-iaf-poligonos-industriales.json`, que conserva la respuesta archivada del catálogo. Una oferta nueva se añade como fila de la muestra, con su PDF en el cuaderno C2 del almacén externo. No son medias oficiales ni ofertas de las candidaturas. `precios-suelo.json` conserva aparte las ofertas reales y las referencias IAF de 2012, excluidas del cálculo. El balance distingue importes orientativos de desembolsos ofertados.

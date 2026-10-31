@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+repo_root=$(git rev-parse --show-toplevel)
+if [ "${OS:-}" = "Windows_NT" ]; then
+    exec powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$repo_root/scripts/fuentes.ps1" validar --staged
+fi
+exec bash "$repo_root/scripts/fuentes.sh" validar --staged

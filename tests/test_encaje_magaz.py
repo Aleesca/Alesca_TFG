@@ -3,6 +3,7 @@
 import importlib.util
 import json
 import math
+import sys
 from pathlib import Path
 
 import pytest
@@ -13,6 +14,7 @@ from shapely.affinity import rotate
 from shapely.geometry import Polygon, shape
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
 SPEC = importlib.util.spec_from_file_location(
     "encaje_magaz", ROOT / "scripts/calcular_encaje_magaz.py"
 )

@@ -1,7 +1,7 @@
 """Incorpora precios de referencia documentados a las notas de suelo.
 
 Lee la muestra provincial y actualiza Precio Suelo. No lee ni copia el
-catálogo IAF archivado en fuentes/precio-provincial/.
+catálogo IAF archivado en el cuaderno C2 del almacén externo.
 """
 
 import json

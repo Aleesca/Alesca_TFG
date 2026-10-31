@@ -217,10 +217,11 @@ comprobación de la regla aplicable y su base de cómputo.
 
 La evidencia de identificación, oferta y condiciones está en
 [identificacion-inmuebles.json](../data/emplazamiento/identificacion-inmuebles.json).
-La [ficha oficial acotada de PLATEA LI-1.7](../data/emplazamiento/fuentes/platea-li17.pdf)
-permite trabajar con su contorno propio y publica ocupación del 70 %, techo de
-35.200,36 m² y retranqueos de 7,5 m. La unidad catastral mayor no sustituye ese
-contorno. La ficha no acredita oferta actual ni precio de adquisición.
+La ficha oficial acotada de PLATEA LI-1.7 (`platea-li17.pdf`, cuaderno C1 del
+almacén externo de fuentes) permite trabajar con su contorno propio y publica
+ocupación del 70 %, techo de 35.200,36 m² y retranqueos de 7,5 m. La unidad
+catastral mayor no sustituye ese contorno. La ficha no acredita oferta actual ni
+precio de adquisición.
 El antecedente de división urbanística y el estado de su gestión, junto con la
 distinción entre ficha, inventario APL y Catastro, están en
 [identidad-platea.json](../data/emplazamiento/identidad-platea.json).

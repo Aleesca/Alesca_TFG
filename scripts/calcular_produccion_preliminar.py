@@ -5,6 +5,8 @@ import json
 import math
 from pathlib import Path
 
+from fuentes_externas import ruta_fuente
+
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = "data/emplazamiento/produccion-preliminar.json"
 REGISTER = "data/emplazamiento/identificacion-inmuebles.json"
@@ -487,7 +489,7 @@ def calculate(config):
         "planta_dimensionada": False,
         "limite": "Los bloques agrupados no son una maquina ni un grupo de recursos intercambiables. La frontera se aplica a cada grupo homogeneo de operaciones; sumar capacidades de etapas secuenciales no da capacidad de linea. Deben comprobarse tambien bloqueo, falta de material y rendimientos posteriores: son condiciones necesarias, no capacidad efectiva acreditada. Un recurso paralelo no equivale automaticamente a una estacion interna FLEX o un husillo MAG. Referencias de cuerpo sin completar auxiliares, automatizacion, mantenimiento y circulacion; no se suman como linea completa ni se validan notas o admisibilidad.",
         "huellas_sha256": {
-            path: hashlib.sha256((ROOT / path).read_bytes()).hexdigest()
+            path: hashlib.sha256(ruta_fuente(path).read_bytes()).hexdigest()
             for path in [
                 *sources.values(),
                 *[

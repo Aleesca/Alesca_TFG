@@ -6,6 +6,8 @@ import json
 from math import ceil
 from pathlib import Path
 
+from fuentes_externas import ruta_fuente
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -275,16 +277,16 @@ def main():
     )
     resultado["trazabilidad"] = {
         "sha256_entradas": {
-            p.resolve().relative_to(ROOT).as_posix(): hashlib.sha256(
-                p.read_bytes()
+            p.as_posix().removeprefix(f"{ROOT.as_posix()}/"): hashlib.sha256(
+                ruta_fuente(p).read_bytes()
             ).hexdigest()
-        for p in (
-            args.entrada,
-            reserva_path,
-            inmuebles_path,
-            cadencia_path,
-            ROOT / config["evidencia_operacion"]["fuente"]["archivo_local"],
-        )
+            for p in (
+                args.entrada,
+                reserva_path,
+                inmuebles_path,
+                cadencia_path,
+                Path(config["evidencia_operacion"]["fuente"]["archivo_local"]),
+            )
         },
         "sha256_codigo": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
     }

@@ -14,6 +14,8 @@ import numpy as np
 from matplotlib.patches import Polygon as PlotPolygon
 from shapely.geometry import Polygon
 
+from fuentes_externas import ruta_fuente
+
 ROOT = Path(__file__).resolve().parents[1]
 RECORD = "data/emplazamiento/identidad-platea.json"
 CONFIG = "data/emplazamiento/encajes-finalistas.json"
@@ -252,7 +254,7 @@ def main():
         Path(__file__).relative_to(ROOT).as_posix(),
     ]
     result["huellas_sha256"] = {
-        p: hashlib.sha256((ROOT / p).read_bytes()).hexdigest() for p in paths
+        p: hashlib.sha256(ruta_fuente(p).read_bytes()).hexdigest() for p in paths
     }
     (ROOT / record["resultado_geometrico"]).write_text(
         json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"

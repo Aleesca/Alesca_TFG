@@ -17,6 +17,7 @@ from shapely.ops import unary_union
 
 from calcular_encaje_magaz import frame, read_parcel
 from calcular_envolvente_planta_preliminar import plantilla_distribucion
+from fuentes_externas import ruta_fuente
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = "data/emplazamiento/encajes-finalistas.json"
@@ -593,7 +594,7 @@ def calculate(config):
         "casos": results[:count],
         "variantes_magaz": results[count:],
         "huellas_sha256": {
-            p: hashlib.sha256((ROOT / p).read_bytes()).hexdigest()
+            p: hashlib.sha256(ruta_fuente(p).read_bytes()).hexdigest()
             for p in sorted(paths)
         },
     }, geometries

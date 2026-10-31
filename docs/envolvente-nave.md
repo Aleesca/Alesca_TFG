@@ -71,15 +71,15 @@ utilidad; no forman una muestra de superficies necesarias por unidad producida.
 
 ### Cómo se han leído las superficies
 
-El [plano original de Toyota](../data/distribucion-planta/fuentes/toyota-koromo-layout.pdf)
-es un plano de conjunto, sin cotas ni escala gráfica que permitan medir sus
-edificios con fiabilidad. Las superficies se toman de la tabla de la página,
-no de los píxeles. Sus aproximadamente 500.000 m² de parcela y 200.000 m² de
-«building area» describen el complejo completo; no se convierten en superficie
-útil ni en huella de mecanizado. La propia tabla señala dos niveles en el
-montaje general. Las fundiciones de culatas y de cigüeñales son instalaciones
-distintas del mecanizado. La distancia tecnológica de esta referencia impide
-usarla para dimensionar recursos actuales.
+El plano original de Toyota (`toyota-koromo-layout.pdf`, cuaderno C9 del almacén
+externo de fuentes) es un plano de conjunto, sin cotas ni escala gráfica que
+permitan medir sus edificios con fiabilidad. Las superficies se toman de la
+tabla de la página, no de los píxeles. Sus aproximadamente 500.000 m² de parcela
+y 200.000 m² de «building area» describen el complejo completo; no se convierten
+en superficie útil ni en huella de mecanizado. La propia tabla señala dos niveles
+en el montaje general. Las fundiciones de culatas y de cigüeñales son
+instalaciones distintas del mecanizado. La distancia tecnológica de esta
+referencia impide usarla para dimensionar recursos actuales.
 
 En el [panel original de Baolide](../data/distribucion-planta/fuentes/baolide-crankshaft-factory-site-plan.jpg),
 las cotas de 64 y 59 m concuerdan con los 3.776 m² de huella. Los 7.552 m² del

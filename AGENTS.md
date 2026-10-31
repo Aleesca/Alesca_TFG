@@ -22,10 +22,20 @@ En el caso de que haya que analizar la geometría de la culata y el cigüeñal, 
 
 No desarrolles la memoria como parte de otra tarea. No crees ni edites `.tex` de `TFG_Memoria/` salvo que el usuario lo pida en esa petición, o que el `.md` que se está ejecutando lo encargue de forma expresa. Una decisión, un cálculo o un dato nuevo no autorizan por sí solos a redactar el capítulo. Si toca editar esos `.tex`, activa antes la skill `redactar-latex-academico`.
 
+## Fuentes PDF nuevas
+
+Para fuentes PDF nuevas, usa `scripts/fuentes.ps1 anadir` (o
+`bash scripts/fuentes.sh anadir`) con título, procedencia y cuaderno. El
+[gestor de fuentes externas](docs/gestion-fuentes.md) archiva el original fuera
+del repositorio y mantiene `data/fuentes/catalogo.json`. Usa `--sincronizar`
+para enviarlo a NotebookLM. No añadas PDF nuevos en `data/` ni migres los ya
+versionados como parte de una incorporación. Las revisiones se declaran con
+`--sustituye`; consulta mediante el gestor para excluir las sustituidas.
+
 ## Consultas de datos
 
 Para un criterio o una parcela, ejecuta `scripts/consultar_json.py`: la vista habitual conserva la valoración, los pendientes y las referencias. Usa `--detalle` cuando la pregunta requiera el fundamento completo, o `leer ARCHIVO --pointer /ruta` para ampliarlo. El script abre el JSON padre; la conversación recibe la respuesta. `inventario` muestra recuentos y referencias no resueltas; su detalle se pide expresamente.
 
 Usa consultas selectivas para responder preguntas concretas y amplía la lectura cuando haga falta el fundamento completo. Ejecuta un cálculo cuando el encargo requiera obtener o actualizar su resultado.
 
-`scripts/actualizar_precios_emplazamiento.py` lee la muestra `data/emplazamiento/precios-industriales-muestra-provincial.json`. No lee ni copia el catálogo archivado `data/emplazamiento/fuentes/precio-provincial/aragon-iaf-poligonos-industriales.json`. Una oferta nueva es una fila de esa muestra, con su PDF en `fuentes/precio-provincial/`. 
+`scripts/actualizar_precios_emplazamiento.py` lee la muestra `data/emplazamiento/precios-industriales-muestra-provincial.json`. No lee ni copia el catálogo archivado `data/emplazamiento/fuentes/precio-provincial/aragon-iaf-poligonos-industriales.json`. Una oferta nueva es una fila de esa muestra, con su PDF en el cuaderno C2 del almacén externo.

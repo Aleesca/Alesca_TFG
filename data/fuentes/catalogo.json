@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "cuadernos": {
+    "C1": {"id": "231aef37-2022-4485-8448-2fc9a51252e1", "titulo": "Emplazamiento, Urbanismo y Ordenanzas"},
+    "C2": {"id": "075b257d-381e-4e5d-815b-ca8653c659de", "titulo": "Economía del Suelo y Licitaciones"},
+    "C3": {"id": "3fcf8891-e169-4ef9-8654-ea8706755da1", "titulo": "Factor Local Soria y Condiciones Operativas"},
+    "C4": {"id": "eb68541d-54c1-4eb4-ac54-068142f35294", "titulo": "Medio Ambiente y Autorizaciones AAI"},
+    "C5": {"id": "5afc4d69-410b-4bd8-a013-65d74a9ec277", "titulo": "Flota Pesada, Transporte Modular y Maniobrabilidad"},
+    "C6": {"id": "cfd1a3b0-dc0e-45df-8570-5e67a0bd7f9f", "titulo": "Metalurgia, Preformas y Análisis Estructural"},
+    "C7": {"id": "fabd7212-763b-4cc9-ae35-82a4ae885ea1", "titulo": "Procesos de Mecanizado, Herramientas y Metrología"},
+    "C8": {"id": "06127bc0-104d-46f6-9f3d-c20fe567d848", "titulo": "Maquinaria de Línea y Limpieza Industrial"},
+    "C9": {"id": "c4e25947-6a2e-4517-b334-d7da0f03338e", "titulo": "Distribución en Planta y Memoria Global TFG"}
+  },
+  "fuentes": []
+}

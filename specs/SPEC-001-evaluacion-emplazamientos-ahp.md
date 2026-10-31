@@ -79,7 +79,8 @@ agua, efluentes y residuos de la planta permanecen null. El autor decide el
 25-10-2026 no fijarlos sin distribución de planta, máquinas ni cálculo de
 producción. Esa comprobación es posterior y no bloquea el emplazamiento.
 
-La ficha oficial `data/emplazamiento/fuentes/platea-li17.pdf` permite desarrollar
+La ficha oficial `platea-li17.pdf`, en el cuaderno C1 del almacén externo de
+fuentes, permite desarrollar
 LI-1.7 sobre su contorno acotado: 35.200,36 m², ocupación del 70 %, techo de
 35.200,36 m² y retranqueos de 7,5 m. El autor adopta el 25-10-2026, como
 hipótesis académica y no como confirmación profesional, que el objeto de

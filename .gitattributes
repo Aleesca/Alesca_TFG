@@ -1,1 +1,3 @@
 *.pdf binary
+/.githooks/* text eol=lf
+/scripts/fuentes.sh text eol=lf
