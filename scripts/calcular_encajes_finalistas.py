@@ -884,7 +884,7 @@ def plot(result, geometries):
     with (
         PdfPages(OUTPUT / "encajes-finalistas.pdf") as finalists,
         PdfPages(OUTPUT / "encaje-magaz-ampliacion.pdf") as magaz,
-        PdfPages(OUTPUT / "encajes-finalistas-memoria.pdf") as finalists_memory,
+        PdfPages(ROOT / "TFG_Memoria/Figuras/emplazamiento/encajes-finalistas-memoria.pdf") as finalists_memory,
         PdfPages(OUTPUT / "encaje-magaz-ampliacion-memoria.pdf") as magaz_memory,
     ):
         for i, (row, (shapes, vehicles)) in enumerate(

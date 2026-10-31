@@ -5,6 +5,8 @@
 *.lot
 *.out
 *.pdf
+!Figuras/emplazamiento/identidad-platea.pdf
+!Figuras/emplazamiento/encajes-finalistas-memoria.pdf
 *.bbl
 *.blg
 *.bcf

@@ -232,8 +232,8 @@ def plot(result):
         fontsize=9,
     )
     fig.subplots_adjust(top=0.88, bottom=0.11, left=0.04, right=0.96)
-    for suffix in ("pdf", "png"):
-        fig.savefig(ROOT / f"results/emplazamiento/identidad-platea.{suffix}", dpi=200)
+    fig.savefig(ROOT / "TFG_Memoria/Figuras/emplazamiento/identidad-platea.pdf", dpi=200)
+    fig.savefig(ROOT / "results/emplazamiento/identidad-platea.png", dpi=200)
     plt.close(fig)
 
 
