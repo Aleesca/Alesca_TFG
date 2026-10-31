@@ -6,10 +6,36 @@ temático. Si el archivo sigue en el repositorio, se usa esa copia.
 """
 
 import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = Path(".local/fuentes.json")
+# Carpetas ya creadas en los dos portátiles. Otra copia usa .local/fuentes.json.
+ALMACENES = {
+    "win32": Path(r"G:\Mi unidad\00_Mecanica\00_TFG_Fuentes"),
+    "linux": Path.home() / "Documents" / "00_TFG_Fuentes",
+}
+
+
+def ruta_almacen(root=None):
+    """Elige el almacén de esta copia o la carpeta conocida del sistema."""
+    root = ROOT if root is None else Path(root)
+    config = root / CONFIG
+    if config.is_file():
+        data = json.loads(config.read_text(encoding="utf-8"))
+        raw = data.get("almacen")
+        if not isinstance(raw, str) or not raw.strip():
+            raise ValueError("La configuración local no indica el almacén.")
+        return Path(raw).expanduser().resolve()
+    known = ALMACENES.get(sys.platform)
+    if known is not None and known.is_dir():
+        return known.resolve()
+    raise FileNotFoundError(
+        "No hay almacén externo para este sistema. Configúrelo con "
+        "scripts/fuentes.ps1 iniciar --almacen RUTA o "
+        "bash scripts/fuentes.sh iniciar --almacen RUTA."
+    )
 
 
 def ruta_fuente(relative):
@@ -18,13 +44,10 @@ def ruta_fuente(relative):
     local = path if path.is_absolute() else ROOT / path
     if local.is_file():
         return local
-    config = ROOT / CONFIG
-    if not config.exists():
-        raise FileNotFoundError(
-            f"No se localiza {relative}. Configure el almacén externo con "
-            "scripts/fuentes.ps1 iniciar --almacen RUTA."
-        )
-    storage = Path(json.loads(config.read_text(encoding="utf-8"))["almacen"])
+    try:
+        storage = ruta_almacen(ROOT)
+    except FileNotFoundError as exc:
+        raise FileNotFoundError(f"No se localiza {relative}. {exc}") from exc
     matches = [p for p in (storage / "entrada").rglob(path.name) if p.is_file()]
     if len(matches) != 1:
         raise FileNotFoundError(

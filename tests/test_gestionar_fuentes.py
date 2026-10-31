@@ -4,12 +4,16 @@ import copy
 import importlib.util
 import json
 import subprocess
+import sys
 import uuid
 from pathlib import Path
 
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+import fuentes_externas as F
+
 SPEC = importlib.util.spec_from_file_location(
     "gestionar_fuentes", ROOT / "scripts/gestionar_fuentes.py"
 )
@@ -349,3 +353,40 @@ def test_nlm_adapter_uses_real_cli_json_contract(library, tmp_path, monkeypatch)
     assert args[args.index("--file") + 1] == str(path)
     assert args[-2:] == ["--profile", "trabajo"]
     assert "shell" not in kwargs
+
+
+def test_sin_configuracion_usa_la_carpeta_del_sistema(tmp_path, monkeypatch):
+    repo = tmp_path / "repo"
+    M.write_json(repo / M.CATALOG, M.read_json(ROOT / M.CATALOG))
+    store = tmp_path / "00_TFG_Fuentes"
+    store.mkdir()
+    monkeypatch.setattr(F.sys, "platform", "linux")
+    monkeypatch.setitem(F.ALMACENES, "linux", store)
+    library = M.Library(repo)
+    assert library.storage() == store.resolve()
+    monkeypatch.setattr(F.sys, "platform", "darwin")
+    with pytest.raises(FileNotFoundError, match="almacén externo"):
+        library.storage()
+
+
+def test_configuracion_local_prevalece_sobre_la_carpeta_del_sistema(
+    library, tmp_path, monkeypatch
+):
+    otra = tmp_path / "sistema"
+    otra.mkdir()
+    monkeypatch.setattr(F.sys, "platform", "linux")
+    monkeypatch.setitem(F.ALMACENES, "linux", otra)
+    assert library.storage() == (tmp_path / "almacen").resolve()
+
+
+def test_ruta_fuente_busca_en_la_carpeta_del_sistema(tmp_path, monkeypatch):
+    store = tmp_path / "almacen"
+    folder = store / "entrada" / "C7 - procesos"
+    folder.mkdir(parents=True)
+    original = folder / "manual.pdf"
+    original.write_bytes(b"%PDF-1.4\n")
+    monkeypatch.setattr(F, "ROOT", tmp_path / "repo")
+    monkeypatch.setattr(F.sys, "platform", "linux")
+    monkeypatch.setitem(F.ALMACENES, "linux", store)
+    found = F.ruta_fuente("data/fabricacion/fuentes/produccion/manual.pdf")
+    assert found == original

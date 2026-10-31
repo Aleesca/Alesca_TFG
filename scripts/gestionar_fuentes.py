@@ -16,6 +16,9 @@ from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parents[1]
+_scripts = Path(__file__).resolve().parent
+if str(_scripts) not in sys.path:
+    sys.path.insert(0, str(_scripts))
 CATALOG = Path("data/fuentes/catalogo.json")
 CONFIG = Path(".local/fuentes.json")
 STATES = {"pendiente", "enviando", "ambiguo", "procesando", "sincronizada"}
@@ -297,8 +300,10 @@ class Library:
         write_json(self.catalog_path, self.catalog)
 
     def storage(self):
-        """Resuelve la configuración local, que queda fuera del catálogo."""
-        path = Path(read_json(self.root / CONFIG)["almacen"]).expanduser().resolve()
+        """Resuelve la configuración local o la carpeta conocida del sistema."""
+        from fuentes_externas import ruta_almacen
+
+        path = ruta_almacen(self.root)
         if path.is_relative_to(self.root) or self.root.is_relative_to(path):
             raise ValueError("El almacén debe estar fuera del repositorio.")
         return path

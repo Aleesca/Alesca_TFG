@@ -8,8 +8,16 @@ se retiraron de Git. Las fuentes ya cargadas en los cuadernos no se incorporan
 retrospectivamente al catálogo. La detección de duplicados alcanza las fuentes
 registradas en este catálogo.
 
-El almacén configurado para esta copia es
-`G:\Mi unidad\00_Mecanica\00_TFG_Fuentes`. Contiene:
+Las copias de trabajo conocidas usan la carpeta `00_TFG_Fuentes` según el
+sistema, del mismo modo que `scripts/uv.ps1` y `scripts/uv.sh` eligen el
+entorno de Python:
+
+- Windows: `G:\Mi unidad\00_Mecanica\00_TFG_Fuentes`
+- Linux: `$HOME/Documents/00_TFG_Fuentes`
+  (`/home/alesca/Documents/00_TFG_Fuentes` con el usuario de estas copias)
+
+Si esa carpeta existe y la copia no tiene `.local/fuentes.json`, el gestor y
+`scripts/fuentes_externas.py` la usan. Contiene:
 
 - `entrada/C1 - Emplazamiento, Urbanismo y Ordenanzas/`, etc.: originales
   históricos por temática, ya cargados en NotebookLM, y recepción de fuentes
@@ -18,9 +26,11 @@ El almacén configurado para esta copia es
 - `pdfs/`: originales de las fuentes incorporadas con el gestor, archivados con
   huella y título en el nombre.
 
-La ruta absoluta se guarda en `.local/fuentes.json`, excluido de Git. Cada
-copia del repositorio necesita configurar su almacén. Git conserva el catálogo;
-la conservación y disponibilidad de los originales dependen del almacén externo.
+Una copia con otra ruta se declara con `iniciar`. La ruta absoluta queda en
+`.local/fuentes.json`, excluido de Git, y es la que usa esa copia. Git conserva
+el catálogo; la conservación y disponibilidad de los originales dependen del
+almacén externo.
+
 No edites ni renombres los archivos de `pdfs/`: las comprobaciones y la
 reconciliación de subidas utilizan su contenido y nombre estable. Tampoco
 renombres los originales históricos de `entrada/`: NotebookLM los identifica por
@@ -150,8 +160,17 @@ garantiza la disponibilidad futura del CLI o del servicio.
 
 ## Configurar otra copia e instalar el hook
 
+En Windows y en Linux, con la carpeta conocida ya presente, instala el hook de
+esta copia:
+
 ```powershell
-.\scripts\fuentes.ps1 iniciar --almacen 'G:\Mi unidad\00_Mecanica\00_TFG_Fuentes'
+.\scripts\fuentes.ps1 instalar-hook
+```
+
+Para una ruta distinta de la conocida:
+
+```powershell
+.\scripts\fuentes.ps1 iniciar --almacen 'RUTA'
 .\scripts\fuentes.ps1 instalar-hook
 ```
 
