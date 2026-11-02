@@ -1,8 +1,6 @@
 # Trabajo en el repositorio
 
-Haz solo lo pedido.
-
-Resuelve el encargo concreto con las comprobaciones necesarias para obtener el resultado pedido.
+Haz el cambio mínimo necesario para resolver la petición, con las comprobaciones que correspondan, y evita ampliar el trabajo. Si encuentras una limitación cuya resolución requiera una cantidad considerable de trabajo adicional, no la abordes en ese turno: completa lo que puedas y explica la limitación y sus consecuencias al finalizar.
 
 Conserva los antecedentes que aporten información necesaria para comprender decisiones, interpretar resultados o continuar el trabajo. Al retirar contenido duplicado o desactualizado, integra su información válida y necesaria en el documento dueño.
 
