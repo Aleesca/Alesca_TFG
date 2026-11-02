@@ -1,0 +1,179 @@
+{
+  "estado": "estimacion_parcial_no_adoptada_no_ejecutable_como_caso_completo",
+  "entradas": {
+    "consulta_corte": "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-2026-10-28.json",
+    "datos_material": "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/verificacion-paginas-2026-10-28.json",
+    "geometria": "data/fabricacion/soluciones-procesos-posteriores.json",
+    "catalogo_portaherramientas": "data/fuentes/catalogo.json: 81d5a0843f3eeb5d7baa2e32af422f9b667ca5c71d75741ed65bb3fc6229d29e, Sandvik T-Max P DSDNN A158, KAPR 45°",
+    "formulas": "data/fuentes/catalogo.json: 92eadd2935e3b9619a5e1affea898a5f93d9f86b0fc496692f7fd27e03a77d1a, Sandvik H84"
+  },
+  "recalculo": "scripts/uv.ps1 run --locked python scripts/calcular_cargas_torneado_ciguenal.py",
+  "hipotesis": "kc1=2000 N/mm² y mc=0,25 son de la categoría Sandvik a 330 HB nominal, fuera de la ventana hipotética de compra 270–320 HBW; no son propiedades ni cotas del lote. ToolGuide consultó 42CrMo4 a 311 HB nominal, no medido. γ=0° es hipótesis para el filo y ±6° es sensibilidad, no ángulo efectivo verificado. Viruta ideal sin correcciones de radio de punta, desgaste ni corte interrumpido.",
+  "modelo": "h=f·sin(45°); kc=kc1·h^(-mc)·(1−γ/100); Fc=kc·ap·f; Pc=vc·Fc/60000. Fc es media tangencial ideal, no resultante de tres componentes ni pico. Para referencia O=(centro X de estación,0,0), posición de contacto r=(x−O_x,y_e+R cosφ,z_e+R sinφ) mm y F=(0,−Fc sinφ,Fc cosφ) N. El momento equivalente es r×F/1000 N·m; Mx=Fc·(R+y_e cosφ+z_e sinφ)/1000. Cambiar signo de F invierte el momento; no añadirlo otra vez como par libre. Los límites de Mx varían φ y D independientemente y son rangos geométricos del modelo, no límites de carga física.",
+  "familias": [
+    {
+      "familia": "apoyo",
+      "entrada_diametros_mm": [
+        64.6,
+        69
+      ],
+      "condiciones_consulta": {
+        "avance_mm_rev": 0.707,
+        "profundidad_radial_mm": 2.2,
+        "velocidad_m_min": 175,
+        "angulo_posicion_grados": 45.0,
+        "estado": "Pre-machined"
+      },
+      "h_mm": 0.49992449429888913,
+      "escenario_central": {
+        "gamma_hipotetico_grados": 0,
+        "kc_N_mm2": 2378.5040303981386,
+        "fuerza_tangencial_media_N": 3699.5251688812646,
+        "potencia_neta_kW": 10.790281742570356
+      },
+      "sensibilidad_gamma": [
+        {
+          "gamma_hipotetico_grados": -6,
+          "kc_N_mm2": 2521.214272222027,
+          "fuerza_tangencial_media_N": 3921.4966790141407,
+          "potencia_neta_kW": 11.437698647124579
+        },
+        {
+          "gamma_hipotetico_grados": 6,
+          "kc_N_mm2": 2235.7937885742504,
+          "fuerza_tangencial_media_N": 3477.553658748389,
+          "potencia_neta_kW": 10.142864838016136
+        }
+      ],
+      "M_x_tangencial_limites_hipotesis_Nm": [
+        119.49466295486484,
+        127.63361832640362
+      ],
+      "estaciones": [
+        {
+          "x_min_mm": -636.5,
+          "x_max_mm": -567.5,
+          "eje_yz_mm": [
+            0,
+            0
+          ],
+          "referencia_x_centro_mm": -602.0
+        },
+        {
+          "x_min_mm": -484.5,
+          "x_max_mm": -453.5,
+          "eje_yz_mm": [
+            0,
+            0
+          ],
+          "referencia_x_centro_mm": -469.0
+        },
+        {
+          "x_min_mm": -370.50000000000006,
+          "x_max_mm": -339.5,
+          "eje_yz_mm": [
+            0,
+            0
+          ],
+          "referencia_x_centro_mm": -355.0
+        },
+        {
+          "x_min_mm": -256.5,
+          "x_max_mm": -225.5,
+          "eje_yz_mm": [
+            0,
+            0
+          ],
+          "referencia_x_centro_mm": -241.0
+        },
+        {
+          "x_min_mm": -142.5,
+          "x_max_mm": -77.9999999999997,
+          "eje_yz_mm": [
+            0,
+            0
+          ],
+          "referencia_x_centro_mm": -110.24999999999986
+        }
+      ]
+    },
+    {
+      "familia": "munequilla",
+      "entrada_diametros_mm": [
+        60.6,
+        65
+      ],
+      "condiciones_consulta": {
+        "avance_mm_rev": 0.707,
+        "profundidad_radial_mm": 2.2,
+        "velocidad_m_min": 175,
+        "angulo_posicion_grados": 45.0,
+        "estado": "Pre-machined"
+      },
+      "h_mm": 0.49992449429888913,
+      "escenario_central": {
+        "gamma_hipotetico_grados": 0,
+        "kc_N_mm2": 2378.5040303981386,
+        "fuerza_tangencial_media_N": 3699.5251688812646,
+        "potencia_neta_kW": 10.790281742570356
+      },
+      "sensibilidad_gamma": [
+        {
+          "gamma_hipotetico_grados": -6,
+          "kc_N_mm2": 2521.214272222027,
+          "fuerza_tangencial_media_N": 3921.4966790141407,
+          "potencia_neta_kW": 11.437698647124579
+        },
+        {
+          "gamma_hipotetico_grados": 6,
+          "kc_N_mm2": 2235.7937885742504,
+          "fuerza_tangencial_media_N": 3477.553658748389,
+          "potencia_neta_kW": 10.142864838016136
+        }
+      ],
+      "M_x_tangencial_limites_hipotesis_Nm": [
+        -50.68349481367332,
+        283.01367541941676
+      ],
+      "estaciones": [
+        {
+          "x_min_mm": -545,
+          "x_max_mm": -507,
+          "eje_yz_mm": [
+            0,
+            44
+          ],
+          "referencia_x_centro_mm": -526.0
+        },
+        {
+          "x_min_mm": -431,
+          "x_max_mm": -393.00000000000006,
+          "eje_yz_mm": [
+            0,
+            -44
+          ],
+          "referencia_x_centro_mm": -412.0
+        },
+        {
+          "x_min_mm": -317,
+          "x_max_mm": -279,
+          "eje_yz_mm": [
+            0,
+            -44
+          ],
+          "referencia_x_centro_mm": -298.0
+        },
+        {
+          "x_min_mm": -203,
+          "x_max_mm": -165,
+          "eje_yz_mm": [
+            0,
+            44
+          ],
+          "referencia_x_centro_mm": -184.0
+        }
+      ]
+    }
+  ],
+  "pendiente": "La recomendación parte de superficie premecanizada y el caso de muñequilla se consultó como simétrico; no demuestra mecanización excéntrica ni acceso real. Faltan componentes radial y axial, fuerzas de entrada y salida, picos de corte interrumpido, herramienta y soporte montados, precargas y desplazamientos efectivos de lunetas, orientación real del filo, par disponible de máquina, y sensibilidad del material. Se requiere definirlos antes de un caso mecánico ejecutable. No atribuye ensayo ni capacidad de amarre."
+}

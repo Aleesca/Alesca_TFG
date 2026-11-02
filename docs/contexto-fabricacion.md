@@ -106,6 +106,15 @@ Para un FEM justificado se comprobarán licencia, memoria y funciones del
 solver antes de construir un modelo grande. CalculiX ya está instalado;
 su disponibilidad no garantiza que cualquier modelo sea resoluble. No se
 presupone aceleración por GPU ni acceso a módulos, software o datos de pago.
+La comprobación local del 2 de noviembre de 2026 encontró CalculiX 2.22 en la
+ruta indicada en el [registro de resultados](../results/definicion-piezas/README.md)
+y los ejecutables de Ansys Student v261 y Workbench en `C:/Program Files/ANSYS Inc/ANSYS Student/v261`.
+El equipo informó de unos 31,4 GiB de memoria física total y 12,6 GiB libres
+en ese instante; la memoria libre cambia. La consulta de disponibilidad de
+licencia de Ansys devolvió que la acción STATUS no está admitida, por lo que
+no acredita licencia activa ni funciones disponibles. No se ejecutó el solver
+ni se han verificado el contacto, los límites de tamaño o la memoria necesaria
+de los modelos que se definan.
 
 ## Documentos de trabajo
 

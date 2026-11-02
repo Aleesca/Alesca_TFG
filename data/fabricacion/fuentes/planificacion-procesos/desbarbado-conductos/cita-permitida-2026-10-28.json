@@ -11,6 +11,11 @@
     "cita": "Oil bores / CBD ... This is a custom development.",
     "alcance": "HEULE presenta CBD para conductos de aceite e intersecciones complejas como desarrollo a medida. El pasaje no especifica diámetro mínimo, ángulo, recorrido ni validación de P-CIG-5-C; se mantiene como candidato a consulta, sin selección ni ensayo."
   },
+  "alternativa_afm_2026_11_02": {
+    "fuente": "Beom y otros, Study on the Deburring of Intersecting Holes with Abrasive Flow Machining, Journal of the Korean Society for Precision Engineering, 2019, DOI 10.7736/KSPE.2019.36.2.163, https://jkspe.or.kr/journal/view.php?number=6285",
+    "evidencia": "Estudio experimental de flujo abrasivo en probetas de aluminio 6061 con agujeros intersectantes de 3 mm y ángulos agudos de 30° y 45°.",
+    "limite": "Precedente para investigar AFM, no validación de P-CIG-5-C: difieren material y geometría. No demuestra acceso y flujo por las dos bocas del cigüeñal, retirada selectiva de rebabas, limpieza del abrasivo ni detección de residuos. La retención antes de inducción permanece."
+  },
   "inspeccion_candidata_2026_10_29": {
     "fuente": "viewtech-vj3-2-2mm.html, https://www.viewtech.com/borescopes/2-2mm-borescope/, apartados Insertion Tube y Optics, consultado 2026-10-29",
     "cita": "Outer Diameter 2.2mm; Depth of Field 3.0mm – 50.0mm",

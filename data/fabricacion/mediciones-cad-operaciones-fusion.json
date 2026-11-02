@@ -2692,6 +2692,43 @@
       }
     ]
   },
+  "envolvente_apoyos_preforma_culata_2026_11_02": {
+    "procedencia": "MCP Fusion; importaciones temporales de data/cad/estudio/preforma-culata-estudio.f3d y culata-radios-estudio.f3d. Ambos sólidos se cerraron sin guardar. Índices locales de cada importación, no persistentes.",
+    "identidad": {"preforma": "PF-CUL-02, 791 caras, 5882129.18477822 mm³", "entrega": "CUL-E-02 revisión 1 de estudio, 817 caras, 5335771.687254947 mm³"},
+    "contencion": "La diferencia booleana CUL-E-02 menos PF-CUL-02 no contiene caras, aristas ni vértices. En el nominal, el material de cualquier estado obtenido solo por retirada está contenido en PF-CUL-02; el acabado debe contener el cuerpo final.",
+    "huellas_en_preforma": {
+      "metodo": "Intersección de cada cara plana local con cilindro Ø12 mm a ±0,1 mm del plano; normal evaluada con el evaluador de cara. Zapata Ø12 desde 0,001 hasta 20 mm según la normal exterior; intersección booleana contra la preforma. La separación de 0,001 mm es numérica y no holgura de proceso.",
+      "area_disco_mm2": 113.09733552923255,
+      "contactos": [
+        {"id": "A1", "punto_mm": [-550, -80, 83.55914617237852], "normal": [0, 0, 1], "indice_cara": 264, "area_mm2": 113.09733552923255, "zapata_vacia": true},
+        {"id": "A2", "punto_mm": [-80, -80, 83.55914617237852], "normal": [0, 0, 1], "indice_cara": 264, "area_mm2": 113.09733552923255, "zapata_vacia": true},
+        {"id": "A3", "punto_mm": [-350, 80, 83.55914617237852], "normal": [0, 0, 1], "indice_cara": 267, "area_mm2": 113.09733552923255, "zapata_vacia": true},
+        {"id": "B1", "punto_mm": [-550, 92, 30], "normal": [0, 1, 0], "indice_cara": 7, "area_mm2": 113.09733552923255, "zapata_vacia": true},
+        {"id": "B2", "punto_mm": [-320, 92, 30], "normal": [0, 1, 0], "indice_cara": 7, "area_mm2": 113.09733552923255, "zapata_vacia": true},
+        {"id": "C", "punto_mm": [-591.418878305483, 0, 25], "normal": [-1, 0, 0], "indice_cara": 22, "area_mm2": 113.09733552923255, "zapata_vacia": true}
+      ]
+    },
+    "cota_exterior_paso5": {
+      "metodo": "Sin recortar la preforma mediante planos globales, se intersecta esta con las zapatas Ø12 del montaje sobre cierres y lateral terminados. Para A se prueba desde 3,001 a 20 mm sobre z=80,55914617237852; para B desde 2,001 a 20 mm hacia +Y desde y=90; para C desde 0,001 a 20 mm en −X. Todas las intersecciones son vacías, sin caras, aristas ni vértices.",
+      "resultado": "Ningún estado posterior obtenido por retirada puede añadir material en las partes ensayadas de las seis zapatas. En sus porciones restantes, A entre 0 y 3,001 mm y B entre 0 y 2,001 mm, debe retirarse localmente la reserva al terminar cada cara sobre la huella y despejar el cilindro de apoyo. C queda libre en toda la extensión ensayada. La contención del objetivo y las huellas completas comprobadas en éste aseguran material nominal de contacto si se termina cada plano sin invadir el objetivo.",
+      "limite": "Cota conservadora del material y espacio de las seis zapatas, condicionada a la retirada local indicada; no reconstruye el sólido intermedio completo ni acredita que una herramienta real pueda efectuar el barrido. No cubre otras bridas, contrapuntos, anclaje, acceso del husillo, deformación o capacidad mecánica. Las cotas y resultados son nominales y no cubren variación física de preforma o colocación."
+    }
+  },
+  "comprobacion_lateral_tope_culata_2026_11_02": {
+    "documento": "data/cad/estudio/culata-radios-estudio.f3d",
+    "revision_segun_base_cad": "CUL-E-02, revisión 1 de estudio",
+    "cuerpo": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+    "caras": 817,
+    "volumen_mm3": 5335771.687254947,
+    "procedencia": "Fusion MCP, importToNewDocument; identificación contrastada por cuerpo, caras y volumen; documento temporal cerrado sin guardar ni exportar. Índices de caras de esta importación, no persistentes.",
+    "metodo": "En cada punto se localiza la cara mediante isPointOnFace y se evalúa su normal. Se intersecta una copia temporal de la cara con un cilindro Ø12 mm que atraviesa el plano 0,1 mm por cada lado; área objetivo π·6² mm². Se intersecta una copia temporal del cuerpo con una zapata Ø12 mm desde 0,001 hasta 20 mm en la normal exterior. La separación inicial es numérica, no holgura de proceso; se comprueba que el resultado carezca de caras, aristas y vértices.",
+    "contactos": [
+      {"punto_mm": [-550, 90, 30], "cara_indice_cero": 52, "normal": [0, 1, 0], "area_mm2": 113.09733552923255, "zapata_interseccion_vacia": true},
+      {"punto_mm": [-320, 90, 30], "cara_indice_cero": 52, "normal": [0, 1, 0], "area_mm2": 113.09733552923255, "zapata_interseccion_vacia": true},
+      {"punto_mm": [-591.418878305483, 0, 25], "cara_indice_cero": 59, "normal": [-1, 0, 0], "area_mm2": 113.09733552923255, "zapata_interseccion_vacia": true}
+    ],
+    "alcance": "Huellas completas y zapatas libres en el sólido final nominal. Las normales laterales son perpendiculares a las normales +Z de los cierres y al tope -X; la inversión conserva esas relaciones en el sistema de la pieza. Esto no comprueba los estados anteriores, la transferencia física, los contactos opuestos, la trayectoria y el cuerpo completo del útil ni su capacidad mecánica. La prueba local existente de guías y cajas no reconstruye todo el estado intermedio ni excluye por sí sola todo material añadido en el espacio exterior."
+  },
   "comprobacion_cierres_culata_2026_10_28": {
     "fecha": "2026-10-28",
     "documento": "data/cad/estudio/culata-radios-estudio.f3d",

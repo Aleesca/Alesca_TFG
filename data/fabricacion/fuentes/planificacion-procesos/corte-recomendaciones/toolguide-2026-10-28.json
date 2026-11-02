@@ -100,11 +100,13 @@
       "resultado_unico": {
         "familia": "CoroDrill 861",
         "referencia": "861.1-0500-100A1-GM GC34",
+        "contraste_tool_library_2026-11-02": "La búsqueda de esta referencia en CoroPlus Tool Library devolvió una fila de Sandvik Coromant: diámetro de corte 5 mm, diámetro de conexión 6 mm, longitud utilizable 100,8 mm y estado Phasing out. Es una consulta de catálogo en esa fecha; no demuestra disponibilidad futura, portaherramientas compatible ni acceso del conjunto en Fusion.",
         "vida_toolguide_TLIFEC_agujeros": 372,
         "tiempo_toolguide": "00:07.393 min:s",
         "vc_m_min": 76.8,
         "fn_mm": 0.136,
         "vf_mm_min": 665,
+        "detalle_consulta_2026-11-02": {"n_rpm": 4890, "potencia_corte_kW": 1.11, "par_corte_Nm": 2.17, "fuerza_avance_N": 679, "refrigeracion": "Interna, emulsión 10 %", "fuente": "CoroPlus ToolGuide, Show detail, repetición de la consulta con Ø5, profundidad 80 mm, JS12, entrada inclinada y cruce activados, Machining Center 01, 42CrMo4 P2.5.Z.HT nominal 311 HB. No es fuerza medida ni cubre todas las condiciones de suministro."},
         "emision_co2_g": 5.25,
         "trabajo_kwh": 0.0131
       },
@@ -202,7 +204,7 @@
       "entradas": {
         "condicion_superficial": "Light skin. Coquilla, no piel medida.",
         "estabilidad": "Good stability",
-        "tipo_operacion": "CTPT, pre-machining. Sin Ra: la tabla de estudio no asigna Ra a los laterales.",
+        "tipo_operacion": "CTPT, pre-machining. La consulta se hizo sin introducir Ra; el criterio de los laterales se confirmó posteriormente en data/fabricacion/estudio-fabricacion.json y esta recomendación no demuestra su cumplimiento.",
         "DEPTHMF_mm": 2,
         "WIDTH_mm": 567,
         "WIDTH_eje": "X del sólido, 566,9 mm redondeados a 567",

@@ -1,15 +1,73 @@
 {
   "version": 1,
   "cuadernos": {
-    "C1": {"id": "231aef37-2022-4485-8448-2fc9a51252e1", "titulo": "Emplazamiento, Urbanismo y Ordenanzas"},
-    "C2": {"id": "075b257d-381e-4e5d-815b-ca8653c659de", "titulo": "Economía del Suelo y Licitaciones"},
-    "C3": {"id": "3fcf8891-e169-4ef9-8654-ea8706755da1", "titulo": "Factor Local Soria y Condiciones Operativas"},
-    "C4": {"id": "eb68541d-54c1-4eb4-ac54-068142f35294", "titulo": "Medio Ambiente y Autorizaciones AAI"},
-    "C5": {"id": "5afc4d69-410b-4bd8-a013-65d74a9ec277", "titulo": "Flota Pesada, Transporte Modular y Maniobrabilidad"},
-    "C6": {"id": "cfd1a3b0-dc0e-45df-8570-5e67a0bd7f9f", "titulo": "Metalurgia, Preformas y Análisis Estructural"},
-    "C7": {"id": "fabd7212-763b-4cc9-ae35-82a4ae885ea1", "titulo": "Procesos de Mecanizado, Herramientas y Metrología"},
-    "C8": {"id": "06127bc0-104d-46f6-9f3d-c20fe567d848", "titulo": "Maquinaria de Línea y Limpieza Industrial"},
-    "C9": {"id": "c4e25947-6a2e-4517-b334-d7da0f03338e", "titulo": "Distribución en Planta y Memoria Global TFG"}
+    "C1": {
+      "id": "231aef37-2022-4485-8448-2fc9a51252e1",
+      "titulo": "Emplazamiento, Urbanismo y Ordenanzas"
+    },
+    "C2": {
+      "id": "075b257d-381e-4e5d-815b-ca8653c659de",
+      "titulo": "Economía del Suelo y Licitaciones"
+    },
+    "C3": {
+      "id": "3fcf8891-e169-4ef9-8654-ea8706755da1",
+      "titulo": "Factor Local Soria y Condiciones Operativas"
+    },
+    "C4": {
+      "id": "eb68541d-54c1-4eb4-ac54-068142f35294",
+      "titulo": "Medio Ambiente y Autorizaciones AAI"
+    },
+    "C5": {
+      "id": "5afc4d69-410b-4bd8-a013-65d74a9ec277",
+      "titulo": "Flota Pesada, Transporte Modular y Maniobrabilidad"
+    },
+    "C6": {
+      "id": "cfd1a3b0-dc0e-45df-8570-5e67a0bd7f9f",
+      "titulo": "Metalurgia, Preformas y Análisis Estructural"
+    },
+    "C7": {
+      "id": "fabd7212-763b-4cc9-ae35-82a4ae885ea1",
+      "titulo": "Procesos de Mecanizado, Herramientas y Metrología"
+    },
+    "C8": {
+      "id": "06127bc0-104d-46f6-9f3d-c20fe567d848",
+      "titulo": "Maquinaria de Línea y Limpieza Industrial"
+    },
+    "C9": {
+      "id": "c4e25947-6a2e-4517-b334-d7da0f03338e",
+      "titulo": "Distribución en Planta y Memoria Global TFG"
+    }
   },
-  "fuentes": []
+  "fuentes": [
+    {
+      "id": "81d5a0843f3eeb5d7baa2e32af422f9b667ca5c71d75741ed65bb3fc6229d29e",
+      "titulo": "Sandvik T-Max P DSDNN ficha A158",
+      "origen": "https://mx.c.misumi-ec.com/book/SDV1_ENG_T01/pdf/3940.pdf",
+      "cuaderno": "C7",
+      "revision": "",
+      "nombre_original": "tfg_sandvik_dsdnn_a158.pdf",
+      "archivo": "pdfs/81d5a0843f3eeb5d7baa2e32af422f9b667ca5c71d75741ed65bb3fc6229d29e--sandvik-t-max-p-dsdnn-ficha-a158.pdf",
+      "incorporada": "2026-11-02T10:17:09+00:00",
+      "sustituye": null,
+      "notebooklm": {
+        "estado": "pendiente",
+        "id": null
+      }
+    },
+    {
+      "id": "92eadd2935e3b9619a5e1affea898a5f93d9f86b0fc496692f7fd27e03a77d1a",
+      "titulo": "Sandvik fórmulas de torneado sistema métrico H84",
+      "origen": "https://cdn2.sandvik.coromant.com/files/sitecollectiondocuments/elearning/formulas-and-definitions/h84_turning_formulas_esp_metric.pdf",
+      "cuaderno": "C7",
+      "revision": "",
+      "nombre_original": "tfg_sandvik_torneado_h84_final.pdf",
+      "archivo": "pdfs/92eadd2935e3b9619a5e1affea898a5f93d9f86b0fc496692f7fd27e03a77d1a--sandvik-formulas-de-torneado-sistema-metrico-h84.pdf",
+      "incorporada": "2026-11-02T10:18:25+00:00",
+      "sustituye": null,
+      "notebooklm": {
+        "estado": "pendiente",
+        "id": null
+      }
+    }
+  ]
 }

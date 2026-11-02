@@ -1,0 +1,25 @@
+{
+  "estado": "comparadores_publicados_no_adoptados",
+  "fecha_consulta": "2026-11-02",
+  "centro_culata": {
+    "fabricante": "Haas",
+    "modelo": "VF-4SS",
+    "fuente": "https://www.haascnc.com/machines/vertical-mills/vf-series/models/medium/vf-4ss.html",
+    "recorridos_xyz_mm": [1270, 508, 635],
+    "husillo": {"potencia_nominal_maxima_kW": 22.4, "velocidad_maxima_rpm": 12000, "par_maximo_Nm": 122, "rpm_del_par_maximo": 2000, "cono": "CT40, BT40 o HSK-A63 según configuración"},
+    "alcance": "Comparador para estudiar el fresado de culata. Las cotas publicadas de recorrido no demuestran el encaje con útiles, cambios, radios, husillo ni acceso a los ocho ejes inclinados. No presupone cuarto o quinto eje ni una configuración concreta.",
+    "advertencia_par": "El máximo de par es a 2000 rpm y no se transfiere a otras velocidades; comprobar curva, duración admisible de carga y configuración. La gráfica pública identifica los valores mostrados como 200 % de carga de husillo: https://www.haascnc.com/content/dam/haascnc/productivity/spindles/torque-chart-jpg/torque-chart-machine-pdp-binder-/VF-40T_SS_VM_Series_Binder.pdf. No se ha dimensionado el ciclo continuo a partir de ese máximo."
+  },
+  "torno_ciguenal": {
+    "fabricante": "Haas",
+    "modelo": "ST-30LY-EU",
+    "fuente": "https://www.haascnc.com/machines/lathes/st/models/y-axis/st-30ly-eu.html",
+    "giro_maximo_pieza_mm": 533,
+    "diametro_maximo_corte_con_torreta_BMT65_mm": 349,
+    "longitud_maxima_corte_mm": 1588,
+    "distancia_maxima_entre_centros_mm": 1588,
+    "recorridos_x_y_z_mm": [239, 101, 1588],
+    "husillo": {"potencia_nominal_maxima_kW": 22.4, "velocidad_maxima_rpm": 3400, "par_maximo_Nm": 407, "rpm_del_par_maximo": 500},
+    "alcance": "Comparador para operaciones de torno. Las dimensiones son límites de catálogo, con longitud dependiente del amarre; no verifican la pieza descentrada, contrapesos, lunetas, contracabezal, recorridos de herramienta ni colisiones. El par máximo corresponde a la velocidad publicada, no a cualquier rpm. No demuestra mecanizado completo de muñequillas ni sustituye la comprobación mecánica."
+  }
+}

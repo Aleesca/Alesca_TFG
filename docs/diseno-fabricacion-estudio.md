@@ -325,7 +325,7 @@ de pieza conforme. La geometría CAD nominal no sustituye la metrología.
 | Zona | Objetivo elegido | Control y parada |
 | --- | --- | --- |
 | Culata, inferior | Planitud global 0,05 mm y 0,02/100 mm; Ra ≤0,8 µm | Medición de plano y textura antes de reutilizarlo como referencia |
-| Cierres y laterales | Cierres: planitud 0,03 y perfil respecto de A 0,05 mm; laterales: planitud 0,05 y error de posición ±0,10 mm | Comprobar relación entre referencias antes de invertir o terminar el lateral opuesto |
+| Cierres y laterales | Cierres: planitud 0,03 y perfil respecto de A 0,05 mm; laterales: planitud 0,05, error de posición ±0,10 mm y Ra ≤1,6 µm | Comprobar relación entre referencias antes de invertir o terminar el lateral opuesto; aplicar la cuota de incertidumbre del criterio de laterales |
 | Distribución | Perfil total 0,03 mm de las catorce caras parciales | Medir cada superficie respecto del sistema; no aceptar un alojamiento completo sin cierres |
 | Guías y cajas | Ø6,000–6,010; Ø31,000–31,020; Ø35,000–35,020 mm; coaxialidad diametral 0,030; fondo ±0,03 mm; Ra ≤0,8 µm | Medición dimensional, eje y fondo anular antes de desbarbado y lavado |
 | Apoyos y muñequillas | Ø63,990–64,000 y Ø59,990–60,000; redondez 0,003; cilindricidad 0,005 mm; excentricidad 44±0,02; fase ±0,05°; Ra ≤0,20 µm | Comprobar referencias antes de transferir; después de inducción y rectificado, repetir las relaciones que el tratamiento pueda alterar |
@@ -334,7 +334,7 @@ de pieza conforme. La geometría CAD nominal no sustituye la metrología.
 | Limpieza final | Residuo extraíble ≤5 mg/culata y ≤1 mg/cigüeñal; ninguna partícula metálica ≥100 µm ni otra ≥200 µm | Extracción y medida, blanco ≤10 %, recuperación ≥90 % y decaimiento ≤10 %, elegidos como criterios de estudio. Secado y películas requieren comprobación separada |
 | Equilibrado | Rotor rígido desnudo, sin accesorios ni masas bob, G = 2,5 mm/s a 6.000 min⁻¹ como hipótesis | Medir desequilibrio residual en ambos planos; corregir solo dentro de las zonas autorizadas y volver a medir antes del lavado |
 
-El Ra ≤0,8 µm queda en el plano inferior y en guías y cajas. El Ra ≤0,20 µm queda en apoyos y muñequillas. Cierres, laterales, distribución, extremos y taladros no reciben un Ra de familia: la tabla no se lo asigna, y copiar el de otra zona lo convertiría en objetivo.
+El Ra ≤0,8 µm queda en el plano inferior y en guías y cajas. Para los dos laterales de gases se aplica Ra ≤1,6 µm con cuota U ≤0,2 µm: el usuario confirmó el criterio ya registrado al resolver la discrepancia entre este texto y los datos. Es una hipótesis de acabado e inspección para las futuras interfaces de colector y junta, no una especificación de fabricante ni una prueba de estanqueidad; se contrastará cuando se definan esas interfaces. Su [criterio y regla de aceptación](../data/fabricacion/estudio-fabricacion.json) son los del estudio. El Ra ≤0,20 µm queda en apoyos y muñequillas. Cierres, distribución, extremos y taladros no reciben un Ra de familia: la tabla no se lo asigna, y copiar el de otra zona lo convertiría en objetivo.
 
 La reserva de rectificado es 0,30±0,05 mm radial y el recentrado máximo
 0,10 mm: retirada local extrema de 0,15–0,45 mm. Una capa previa hipotética

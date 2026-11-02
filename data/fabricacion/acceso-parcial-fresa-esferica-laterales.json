@@ -1,0 +1,47 @@
+{
+  "fecha": "2026-11-02",
+  "estado": "acceso_parcial_solo_solido_final",
+  "cad": "data/cad/estudio/culata-radios-estudio.f3d",
+  "cuerpo": "CUL-E-02 revisión 1 de estudio; 817 caras, volumen 5335771.687254947 mm³; importación temporal cerrada sin guardar",
+  "script": "scripts/fusion_explorar_fresa_esferica_lateral.py",
+  "herramienta": "Especificación funcional supuesta: extremo esférico y mango Ø5 mm hasta 35 mm desde el centro de la esfera; portaherramientas Ø12 mm entre 35 y 70 mm desde ese centro. No es referencia comercial ni selección de ToolGuide.",
+  "recto": "Centros de esfera x = −560 a −50 mm y z = 7,5 a 62,5 mm; eje perpendicular al plano y = ±90 mm, centro esférico a 92,501 mm desde el eje Y. Barrido en todo ese rectángulo y entrada/salida de 20 mm hacia el exterior por el eje.",
+  "inclinado": "Centros x = −560 a −522 mm y z = 76 a 80 mm; eje inclinado 35° desde la normal exterior hacia −Z y centro esférico a 92,501 mm desde el eje Y. Barrido continuo de ese rectángulo y entrada/salida de 20 mm por el eje inclinado.",
+  "metodo": "Intersección del sólido final con cajas que contienen el barrido continuo de la esfera, mango y portaherramientas. En la posición inclinada se subdivide la longitud axial en cajas de 1 mm; cada una incluye el radio correspondiente, con expansión correcta en ambos extremos de X. Las envolventes incluyen la salida axial, no una aproximación por otra dirección.",
+  "resultados": {
+    "-1:fresa_recta": {
+      "cajas": 1,
+      "vacias": 1
+    },
+    "-1:portaherramienta_recto": {
+      "cajas": 1,
+      "vacias": 1
+    },
+    "-1:fresa_inclinada": {
+      "cajas": 55,
+      "vacias": 55
+    },
+    "-1:portaherramienta_inclinado": {
+      "cajas": 55,
+      "vacias": 55
+    },
+    "1:fresa_recta": {
+      "cajas": 1,
+      "vacias": 1
+    },
+    "1:portaherramienta_recto": {
+      "cajas": 1,
+      "vacias": 1
+    },
+    "1:fresa_inclinada": {
+      "cajas": 55,
+      "vacias": 55
+    },
+    "1:portaherramienta_inclinado": {
+      "cajas": 55,
+      "vacias": 55
+    }
+  },
+  "alcance": "Todas las cajas comprobadas quedaron sin caras, aristas ni vértices. La separación de 0,001 mm frente al plano es numérica y no holgura de operación. Las cajas son cotas superiores: su vacío acredita ausencia de intersección del conjunto supuesto con el sólido final en los dominios y movimientos descritos, no del husillo o del amarre.",
+  "limites": "No se ha cubierto el resto de ambas caras ni probado las transiciones entre barridos. Faltan la geometría de preforma en las aproximaciones y pasadas, herramienta y portaherramientas comerciales, voladizo resistente, holgura del husillo y de los amarres, estrategia de corte y rugosidad. No se demuestra el mecanizado completo ni se adoptan tiempos o cargas de CoroMill 245."
+}

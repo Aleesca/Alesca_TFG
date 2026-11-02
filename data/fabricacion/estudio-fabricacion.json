@@ -383,7 +383,10 @@
                                              "unidad":  "um",
                                              "tipo":  "max",
                                              "limite":  1.6,
-                                             "U":  0.2
+                                             "U":  0.2,
+                                             "fundamento":  "Criterio de aceptación del estudio ya registrado, confirmado por el usuario el 2026-11-02 al resolver una contradicción con el documento de diseño. Los planos son interfaz futura de colectores y juntas; este valor es una hipótesis para definir acabado e inspección, no una especificación acreditada de junta o fabricante ni prueba de estanqueidad. Contrastar con requisitos de la interfaz cuando estén disponibles.",
+                                             "referencia_de_contraste":  "Garlock, What is the correct flange surface finish?, https://legacy.garlock.com/en/technical-resources/faqs/what-correct-flange-surface-finish: el fabricante relaciona acabado y junta y ofrece recomendaciones para bridas. Trata otras juntas y acabados; no justifica transferir un valor Ra al colector del caso ni demuestra que el valor elegido selle.",
+                                             "aplicacion":  "En cada lateral, aceptar si Ra medida + U del método <= 1,6 µm; U <= 0,2 µm es la cuota de estudio, no una incertidumbre demostrada de un instrumento."
                                          },
                                          {
                                              "id":  "CUL_caras_parciales_perfil_total",
