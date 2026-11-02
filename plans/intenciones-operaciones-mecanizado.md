@@ -1,189 +1,153 @@
-# Intenciones para definir operaciones y casos de comprobación
+# Definición preliminar de operaciones y amarres
 
-## Para qué
+## Objetivo y cierre
 
-Cerrar la definición preliminar de las operaciones de culata y cigüeñal y
-los casos necesarios para comprobar sus amarres antes de adoptar condiciones
-y tiempos en la simulación. El alcance y la evidencia exigible están en el
-[contexto de fabricación](../docs/contexto-fabricacion.md).
+Completar para la culata y el cigüeñal una propuesta de operaciones,
+recursos, casos de comprobación y tiempos que permita continuar el TFG.
+El resultado es un estudio de ingeniería, con hipótesis identificadas; no
+certifica una instalación ni sustituye las comprobaciones necesarias para
+adoptar condiciones y tiempos en el modelo de planta. El alcance general
+está en el [contexto de fabricación](../docs/contexto-fabricacion.md).
 
-El resultado debe permitir ejecutar comprobaciones concretas y revisar las
-operaciones que no cumplan. Cerrar este encargo significa terminar esa
-definición y su estimación preliminar de tiempos; la adopción de condiciones
-para la planta exige después superar las comprobaciones que correspondan.
-Este encargo no declara los útiles capaces ni reanuda el mallado o los
-solvers anteriores.
+Para cerrar este encargo se elige una propuesta concreta por operación y
+montaje, se definen sus controles y se estima el tiempo de la ruta completa.
+Cuando no exista un dato específico, se puede emplear un supuesto razonado,
+una herramienta funcional definida por dimensiones o un dato de referencia
+con sus límites. Se identifica su procedencia y se distingue del dato medido.
+Para los casos mecánicos se describen las comprobaciones y se proponen sus
+entradas; los datos y modelos que deban concretarse antes de resolverlos pueden
+quedar pendientes, identificados sin presentar el amarre como capaz.
 
-## Base de trabajo
+Una comprobación posterior, una prueba física o una incertidumbre no bloquea
+por sí sola la entrega académica. Si condiciona una conclusión, se expresa
+qué se ha supuesto y qué habría que comprobar. Una hipótesis no convierte en
+viable una trayectoria que se sabe que colisiona ni acredita una capacidad
+que no se ha calculado. Si no se encuentra una solución para una función,
+se elige la mejor propuesta de estudio justificable, se señala la limitación
+y se conserva la consecuencia para la ruta y sus tiempos.
 
-Se parte de las [rutas](../docs/rutas-fabricacion.md), el
-[diseño de estudio](../docs/diseno-fabricacion-estudio.md) y los
-[cálculos de rigidez](../docs/rigidez-amarres.md). Se mantienen los materiales,
-tratamientos y fronteras de proceso documentados. Los útiles sin adoptar son
-candidatos que revisar, no soluciones de partida ya demostradas.
+No se cambian los materiales, requisitos, tratamientos ni fronteras acordadas
+para facilitar el cierre. Cualquier cambio de estos requiere plantear al
+usuario la alternativa y su consecuencia antes de aplicarlo.
 
-Los STEP y F3D que se usarán son los cuatro diseños de la
-[base CAD de operaciones](../data/cad/README.md#base-para-las-operaciones-de-mecanizado):
-preforma y objetivo final de cada pieza. No seleccionar una revisión por su
-nombre de archivo o por el documento activo en Fusion. Las mallas de la
-culata anterior no se atribuyen al objetivo de estudio con radios.
+## Base y forma de trabajo
 
-## Intenciones para resolver lo que falta
+Partir de las [rutas](../docs/rutas-fabricacion.md), el
+[diseño de estudio](../docs/diseno-fabricacion-estudio.md), los
+[casos de amarre](../data/fabricacion/casos-comprobacion-amarres.json) y
+las [mediciones de Fusion](../data/fabricacion/mediciones-cad-operaciones-fusion.json).
+Reutilizar las consultas y cálculos existentes con sus límites; no repetir
+mediciones o búsquedas que ya respondan a la decisión. Seleccionar los cuatro
+archivos de la [base CAD de operaciones](../data/cad/README.md#base-para-las-operaciones-de-mecanizado),
+comprobando cuerpo y revisión en Fusion, sin modificar los originales. Las
+mallas de la culata anterior no representan por sí solas la entrega de estudio.
 
-El punto de partida está en las
-[mediciones de Fusion](../data/fabricacion/mediciones-cad-operaciones-fusion.json)
-y en los [casos de comprobación](../data/fabricacion/casos-comprobacion-amarres.json).
-Estos registros distinguen comprobación geométrica de capacidad del amarre.
-Se revisan sus entradas antes de reutilizarlos; no se repiten mediciones ya
-suficientes salvo cambio de geometría o duda concreta sobre su alcance.
+Resolver las intenciones siguientes en orden de dependencia, avanzando en
+paralelo en lo independiente. Cada una termina cuando deja una propuesta
+utilizable en el estudio y explica sus límites; no exige eliminar todas las
+incertidumbres. Antes de una decisión operativa se consulta al usuario si
+quiere buscar fuentes que la ratifiquen, conforme a las instrucciones del
+repositorio; no repetir las búsquedas o decisiones ya autorizadas.
 
-1. **Resolver la transferencia de referencias de culata.** Identificar por
-   función las caras de cierre superior y su relación con el plano inferior,
-   los laterales y los ocho conjuntos de guía y caja. Una cota o una caja
-   envolvente no identifican esa función. Completar `CUL-APOYO-CIERRES` con
-   caras, puntos, normales, huellas completas y espacio exterior para el
-   apoyo. Relacionar los contactos con el estado real de la pieza en cada
-   transferencia. Si esas caras no permiten el montaje, proponer otra
-   localización concreta y comprobar su geometría antes de usarla en la ruta.
-   CUL-5 y CUL-6 no recibirán operaciones por su aspecto: identificar su
-   función cuando sea necesaria o mantener su exclusión del mecanizado de
-   entrega, justificando qué controles y limpieza siguen correspondiendo.
-2. **Demostrar los conductos del cigüeñal con sus tolerancias.** Partir de
-   las bocas e intersecciones nominales registradas y estudiar las variaciones
-   de diámetro, entrada, dirección y profundidad que exige la ruta. Definir
-   el método para cubrir la envolvente tolerada, sus extremos y posibles
-   combinaciones críticas; un muestreo nominal no prueba el intervalo.
-   Registrar comunicación, salida y ligamentos relevantes con criterios del
-   documento dueño. Una tolerancia o requisito ausente se identifica y se
-   consulta, sin inventar un valor para completar el cálculo.
-3. **Definir desbarbado, limpieza y comprobación interior.** Seleccionar un
-   método aplicable a las bocas e intersecciones concretas, con acceso,
-   herramienta o equipo, secuencia y forma de comprobar retirada de rebabas
-   y residuos. La [cita de desbarbado](../data/fabricacion/fuentes/planificacion-procesos/desbarbado-conductos/cita-permitida-2026-10-28.json)
-   conserva candidatos y límites; no demuestra una solución adoptada.
-   Exigir evidencia que cubra el diámetro tolerado y la intersección oblicua,
-   o proponer una alternativa justificada. Precisar qué permite definir el
-   proceso académico y qué requeriría cualificación física, sin atribuir
-   ensayos realizados. Mantener el punto de retención antes de inducción
-   mientras la liberación siga sin fundamento suficiente.
-4. **Pasar de categorías de catálogo a candidatos de corte justificables.**
-   Resolver qué condición e intervalo de material sustentan cada selección.
-   Las [citas de corte](../data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/cita-permitida-2026-10-28.json)
-   no acreditan la dureza de suministro. Si falta el dato de lote, estudiar
-   si un intervalo documentado y una hipótesis explícita permiten una
-   estimación preliminar, conservando su sensibilidad y límite de uso.
-   No exigir un certificado inexistente como única vía ni convertir la
-   dureza nominal de catálogo en un dato medido. Completar herramientas,
-   portaherramientas, parámetros y límites de máquina antes de derivar cargas.
-5. **Completar la cobertura mecánica de todas las operaciones.** Usar los
-   cinco casos existentes como punto de partida, no como prueba de que toda
-   la ruta está cubierta. Relacionar cada operación y amarre con un caso o
-   justificar su agrupación. Completar cargas, precargas, contactos,
-   posiciones críticas, propiedades, incertidumbre, salidas y aceptación.
-   Las geometrías aceptadas del apoyo inferior y de las V no sustituyen
-   equilibrio, presión, flexión, torsión, ovalización ni deformación local.
-   Dejar los cálculos posteriores preparados para ejecutarse sin decisiones
-   físicas esenciales pendientes; no ejecutarlos como parte de este plan.
-6. **Obtener tiempos preliminares de la ruta completa.** Estimar mecanizado,
-   desbarbado, inducción, rectificado, equilibrado, lavado, controles y
-   manipulación según las funciones que correspondan a cada pieza. Separar
-   tiempo de pieza, ocupación de recurso y preparación o ciclo por lote;
-   distinguir operaciones simultáneas de las secuenciales. Documentar bases,
-   incertidumbres y dependencias de comprobación. Los tiempos condicionados
-   se entregan como estimaciones candidatas y no como entradas adoptadas de
-   la simulación.
+## Intenciones
 
-Las intenciones se resuelven en ese orden de dependencia, permitiendo avanzar
-en operaciones independientes. Ante una decisión operativa, consultar al
-usuario si se deben buscar fuentes que la ratifiquen. Una consulta debe
-plantear la alternativa concreta, la evidencia disponible y la consecuencia
-para el cierre; no repetir preguntas sobre decisiones ya autorizadas.
+1. **Transferencia de referencias de la culata.** Definir las superficies y
+   contactos para pasar del plano inferior a los cierres, laterales y ocho
+   conjuntos de guía y caja. Usar las huellas y cotas ya obtenidas en Fusion,
+   indicando qué retirada local y qué condición de montaje se suponen en los
+   estados intermedios. Si un apoyo propuesto no sirve, elegir otro y comprobar
+   la geometría necesaria para la propuesta. No atribuir función por apariencia
+   a CUL-5 ni CUL-6: mantener justificada su exclusión del mecanizado de entrega
+   y los controles y limpieza que correspondan.
 
-## Herramientas que se quieren usar
+2. **Conductos del cigüeñal.** Utilizar la comprobación geométrica disponible
+   para diámetro, entrada, dirección y profundidad. El criterio aceptado por
+   el usuario es geométrico: comunicación y ausencia de salidas adicionales,
+   sin declarar resistencia ni fijar un espesor funcional mínimo. Informar la
+   distancia disponible y la incertidumbre o, si esta no puede cuantificarse,
+   identificarlo sin inventar un valor. Para la punta de broca, emplear la
+   hipótesis conservadora justificada más adecuada al estudio y expresar el
+   intervalo que cubre; 140° es nominal, no una tolerancia de fabricante
+   demostrada. No exigir una medición física del ángulo que el usuario no puede
+   realizar. No repetir la comprobación completa salvo que la nueva decisión o
+   un error identificado lo exijan.
 
-- **Autodesk Fusion mediante su MCP:** identificar preforma, entrega y estados
-  relevantes, superficies, referencias y accesos. Comprobar cuerpo y revisión
-  antes de medir. No sobrescribir los originales ni cambiar geometría como
-  parte de una consulta.
-- **CoroPlus ToolGuide:** consultar herramientas y condiciones de corte para
-  los materiales y operaciones del caso. Guardar selección de material,
-  condición, parámetros introducidos, recomendaciones y fuente.
-- **CoroPlus Tool Library con Fusion:** contrastar conjuntos de herramienta y
-  portaherramientas. Comprobar acceso y compatibilidad de la integración;
-  para torneado no dar por hecha la importación. Si hace falta definición
-  manual, conservar dimensiones y referencia del fabricante y comprobarla
-  en Fusion.
-- **Fuentes técnicas de fabricante y cálculos reproducibles en Python:**
-  completar datos y estimar fuerzas, potencia y tiempos. Python se ejecuta con
-  `scripts/uv.ps1` o `scripts/uv.sh` y `--locked`.
+3. **Desbarbado, limpieza y comprobación interior.** Comparar los candidatos
+   ya investigados y seleccionar una propuesta preliminar para las dos bocas y
+   el cruce oblicuo, describiendo equipo o herramienta funcional, acceso,
+   secuencia, limpieza y control propuesto. El mínimo publicado de COFA-X no
+   cubre por sí solo todo el intervalo Ø4,95–5,05 mm; AFM también tiene límites
+   de aplicación y limpieza. No atribuir a ninguno una validación que no tiene.
+   Una propuesta condicionada permite definir el estudio y estimar su tiempo;
+   se mantiene la retención antes de inducción hasta que haya fundamento para
+   liberar la pieza. No añadir una tercera boca ni un tapón.
 
-Al empezar se comprueban conexiones, sesión y funciones disponibles. El inicio
-de sesión o una verificación los completa el usuario. No se confunde un
-complemento instalado con una sesión operativa. Si falta acceso, se declara
-qué dato impide obtener; no se inventa una consulta ni se da por terminado el
-trabajo dependiente. Las fuentes públicas pueden completar una ficha cuando
-proporcionen la evidencia necesaria y su procedencia quede registrada.
+4. **Herramientas y condiciones.** Elegir para cada operación una herramienta,
+   portaherramientas y máquina candidata, comercial cuando exista una referencia
+   adecuada o funcional mediante dimensiones y prestaciones cuando no. Usar
+   ToolGuide y Tool Library como fuentes de candidatos, no como prueba de
+   compatibilidad o resultado de pieza. Apoyarse en las hipótesis de suministro
+   existentes, sin convertir durezas nominales de catálogo en mediciones ni
+   trasladar sin justificación propiedades de barra a forja. Definir condiciones
+   iniciales de corte con fuente o cálculo y explicar los supuestos relevantes.
+   Tener en cuenta las interferencias ya encontradas al elegir una alternativa;
+   una comprobación parcial de acceso no demuestra el barrido completo.
 
-Las fichas recogerán ambas piezas. En culata, los casos cubrirán planos y
-referencias, guías y cajas, deformación local y contacto. En cigüeñal, flexión,
-torsión, posición de ejes y fase, ovalización y configuración de apoyos. Deben
-relacionar deformación bajo mecanizado y descarga con la característica que
-se compara, no limitarse a un desplazamiento máximo.
+5. **Casos de comprobación de amarres.** Relacionar todas las operaciones con
+   un caso o una agrupación justificada. Para cada caso describir pieza y estado,
+   referencias, apoyos, aprietes, cargas y posiciones de estudio, magnitudes
+   que se evaluarán y criterio de aceptación. Usar estimaciones y supuestos de
+   ingeniería para las entradas de las que no se dispone de medida, señalando
+   las componentes y datos esenciales aún no determinados. Distinguir
+   equilibrio, contacto y deformación; relacionar esta última con la
+   característica tras la descarga. Cuando se prevea FEM, indicar su propósito,
+   condiciones de contorno, salidas y comprobaciones de equilibrio, contacto,
+   refinamiento y sensibilidad. No es necesario resolverlo ni cerrar todas sus
+   entradas físicas en este encargo; no declarar capaz el útil.
 
-## Qué se entrega y cuándo queda definido
+6. **Tiempos de la ruta completa.** Dar para cada operación una estimación
+   preliminar o un intervalo de escenario con sus componentes y base. Combinar
+   datos de herramienta y recorridos con hipótesis de aproximación,
+   manipulación, control, cambios y preparación cuando no haya un dato
+   específico; explicar cuáles son supuestos y la sensibilidad dominante.
+   Cubrir también desbarbado, inducción, rectificado, equilibrado y lavado.
+   Separar tiempo por pieza, ocupación de recurso y preparación o ciclo por
+   lote; respetar precedencias y simultaneidad al obtener los totales. Si una
+   operación no permite una cifra defendible, no inventarla: identificar el
+   componente ausente y entregar un escenario condicionado, sin presentar el
+   subtotal como ciclo completo.
 
-Las fichas se incorporan a [rutas-fabricacion.md](../docs/rutas-fabricacion.md),
-sin crear un segundo relato de la secuencia. Requisitos y nominales siguen
-en su documento dueño. Los nuevos datos numéricos y fuentes se guardan una
-sola vez en `data/fabricacion/` y `data/emplazamiento/fuentes/`; las fichas los
-enlazan.
+## Herramientas y entrega
 
-La revisión final comprobará lo siguiente:
+Usar el MCP de Fusion para la geometría de ambas piezas y CoroPlus ToolGuide
+y Tool Library para contrastar herramientas y conjuntos, aprovechando las
+consultas ya guardadas. Si la integración de torneado no permite importar un
+conjunto, definirlo manualmente con sus dimensiones y fuente. No confundir
+complemento instalado, sesión activa y transferencia operativa. Si falta una
+función o sesión, conservar el resultado disponible y su límite; no inventar
+una consulta. Usar fuentes técnicas y cálculos reproducibles; Python se ejecuta
+con `scripts/uv.ps1` o `scripts/uv.sh` y `--locked`.
 
-- Cada operación de ambas rutas tiene una ficha con identificador, bloque,
-  superficies y requisitos enlazados, estado de entrada y salida,
-  precedencias, referencias, amarre, máquina candidata, herramienta,
-  portaherramientas, condiciones y controles. Se justifica qué campos no
-  corresponden en operaciones auxiliares o tratamientos. Una función excluida tiene
-  motivo explícito y no reaparece como operación supuesta en los tiempos.
-- Los cierres de culata y las envolventes de conductos tienen una conclusión
-  sustentada. El desbarbado y la comprobación interior tienen una propuesta
-  aplicable y evidencia suficiente para el nivel de definición del estudio.
-  No basta cambiar un bloqueo de nombre ni dejarlo como nota al pie.
-- Cada amarre tiene casos ejecutables o una agrupación justificada: entradas
-  numéricas con unidades y procedencia, geometría y estado, cargas y sentidos,
-  contactos y precarga, método, magnitudes de salida, presupuesto de error y
-  criterio de aceptación. Cuando corresponda FEM, quedan definidos modelo,
-  comprobación de equilibrio, contacto, refinamiento y sensibilidad, con
-  medios disponibles comprobados; su solución sigue fuera de este encargo.
-- Cada operación tiene un tiempo preliminar reproducible o una estimación
-  documentada con sus componentes, base por pieza o lote e incertidumbre.
-  Los totales respetan precedencias, simultaneidad y ocupación de recursos,
-  y permiten identificar qué comprobación condiciona cada cifra.
-- Las fichas, mediciones, casos y cálculos se enlazan sin duplicar valores ni
-  contradecir requisitos. Se distingue en cada conclusión lo verificado, lo propuesto y lo
-  pendiente de comprobación antes de adoptar condiciones para la planta.
+Incorporar las fichas a [rutas-fabricacion.md](../docs/rutas-fabricacion.md),
+sin crear otra secuencia paralela. Requisitos y nominales permanecen en su
+documento dueño. Guardar una sola vez en `data/fabricacion/` o
+`data/emplazamiento/fuentes/` los datos nuevos y su procedencia, y enlazarlos
+desde las fichas. Conservar los antecedentes necesarios para entender las
+decisiones y no repetir verificaciones ya realizadas.
 
-La definición queda cerrada cuando se cumplen esos puntos. Una lista de
-faltantes es un diagnóstico, no ese cierre. Los resultados mecánicos aún no
-calculados pueden quedar para el encargo siguiente si sus casos están
-completamente definidos; un dato esencial ausente no puede trasladarse como
-si fuera únicamente un cálculo pendiente.
-
-Si un dato inaccesible impide definir un caso necesario, se propone una
-reformulación concreta y se consulta al usuario antes de alterar material,
-requisitos o frontera acordados. No se trasladará esa dependencia como una
-operación válida al modelo de planta.
+La entrega debe permitir seguir el recorrido completo de ambas piezas y
+distinguir, para cada operación, la propuesta, los supuestos, la estimación
+de tiempo y las comprobaciones que condicionan su adopción. Los casos y los
+tiempos no se presentan como resultados industriales ni se trasladan al
+modelo de planta antes de cumplir el
+[contexto de fabricación](../docs/contexto-fabricacion.md). Una lista de
+faltantes no sustituye la propuesta; tampoco se oculta una limitación esencial.
 
 ## Fuera de este encargo
 
-No se ejecuta FEM ni se crean nuevas mallas. Si un caso requiere FEM, se deja
-definido para el siguiente cálculo con entradas, salidas y criterio de
-aceptación, y se comprueban los medios para resolverlo. ANSYS y CalculiX se
-consideran entonces según funciones, licencia y memoria disponibles; no se
-prescribe continuar con las mallas existentes.
-
-No se genera un programa de producción CAM, no se diseña el motor en servicio
-ni se atribuyen ensayos físicos o cualificación industrial. No se inicia la
-simulación de planta ni se edita la memoria. Este archivo se retira cuando su
-encargo esté incorporado a los documentos y datos que lo cumplen.
+No ejecutar FEM ni crear mallas. Comprobar los medios disponibles cuando se
+prevea FEM, sin atribuirles funciones o licencias no verificadas ni prescribir
+el uso de mallas anteriores. No generar CAM de producción, diseñar el motor
+en servicio, atribuir ensayos o cualificación industrial, iniciar la
+simulación de planta ni editar la memoria. Retirar este plan cuando su
+encargo se haya incorporado a los documentos y datos correspondientes.
