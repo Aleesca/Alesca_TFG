@@ -1,0 +1,625 @@
+{
+  "estado": "propuesta_academica_condicionada_no_adoptada_en_planta",
+  "entrada": "data/fabricacion/operaciones-estudio.json",
+  "modelo": "Sumas secuenciales sin solape de una pieza; lavado CIG paralelo de seis. Ocupación dividida por lote solo en recurso compartido. Preparación separada.",
+  "limites": {
+    "factor_minimo": 0.8,
+    "factor_maximo": 1.5,
+    "significado": "Factores sobre cada duración nominal, no confianza estadística; las limitaciones geométricas no quedan cubiertas por variar tiempo.",
+    "revenido": "Total cigüeñal = suma publicada + R. R incluye carga, calentamiento, permanencia, enfriamiento y descarga. No acotado con evidencia disponible; R=0 no es escenario liberado. Dos horas de permanencia no equivalen a R.",
+    "espera_lote": "Para llegadas equiespaciadas cada a segundos, lote seis: espera media 2,5a, máxima 5a; no se fija a ni se simula planta."
+  },
+  "operaciones": [
+    {
+      "id": "CUL-R",
+      "recurso": "recepcion",
+      "caso": "MAN-CUL",
+      "proceso_s": 120,
+      "auxiliares_s": {
+        "aproximacion": 0,
+        "cambios": 0,
+        "manipulacion": 30,
+        "control": 60
+      },
+      "residencia_s_pieza": 210,
+      "intervalo_escenario_s": [
+        168.0,
+        315.0
+      ],
+      "piezas_simultaneas": 1,
+      "ocupacion_s_ciclo": 210,
+      "ocupacion_equivalente_s_pieza": 210.0,
+      "preparacion_s_lote": 900,
+      "piezas_lote_preparacion": 20,
+      "preparacion_amortizada_s_pieza": 45.0
+    },
+    {
+      "id": "CUL-01.1",
+      "recurso": "centro_culata",
+      "caso": "CUL-BRUTO",
+      "proceso_s": 178.708,
+      "auxiliares_s": {
+        "aproximacion": 40,
+        "cambios": 12,
+        "manipulacion": 90,
+        "control": 90
+      },
+      "residencia_s_pieza": 410.708,
+      "intervalo_escenario_s": [
+        328.566,
+        616.062
+      ],
+      "piezas_simultaneas": 1,
+      "ocupacion_s_ciclo": 410.708,
+      "ocupacion_equivalente_s_pieza": 410.708,
+      "preparacion_s_lote": 900,
+      "piezas_lote_preparacion": 20,
+      "preparacion_amortizada_s_pieza": 45.0
+    },
+    {
+      "id": "CUL-01.2",
+      "recurso": "centro_culata",
+      "caso": "CUL-A",
+      "proceso_s": 32.725,
+      "auxiliares_s": {
+        "aproximacion": 40,
+        "cambios": 24,
+        "manipulacion": 90,
+        "control": 90
+      },
+      "residencia_s_pieza": 276.725,
+      "intervalo_escenario_s": [
+        221.38,
+        415.088
+      ],
+      "piezas_simultaneas": 1,
+      "ocupacion_s_ciclo": 276.725,
+      "ocupacion_equivalente_s_pieza": 276.725,
+      "preparacion_s_lote": 900,
+      "piezas_lote_preparacion": 20,
+      "preparacion_amortizada_s_pieza": 45.0
+    },
+    {
+      "id": "CUL-01.3",
+      "recurso": "centro_culata",
+      "caso": "CUL-A",
+      "proceso_s": 281353.655,
+      "auxiliares_s": {
+        "aproximacion": 120,
+        "cambios": 12,
+        "manipulacion": 180,
+        "control": 180
+      },
+      "residencia_s_pieza": 281845.655,
+      "intervalo_escenario_s": [
+        225476.524,
+        422768.483
+      ],
+      "piezas_simultaneas": 1,
+      "ocupacion_s_ciclo": 281845.655,
+      "ocupacion_equivalente_s_pieza": 281845.655,
+      "preparacion_s_lote": 1200,
+      "piezas_lote_preparacion": 20,
+      "preparacion_amortizada_s_pieza": 60.0
+    },
+    {
+      "id": "CUL-01.4",
+      "recurso": "centro_culata",
+      "caso": "CUL-A",
+      "proceso_s": 395.841,
+      "auxiliares_s": {
+        "aproximacion": 60,
+        "cambios": 12,
+        "manipulacion": 0,
+        "control": 120
+      },
+      "residencia_s_pieza": 587.841,
+      "intervalo_escenario_s": [
+        470.273,
+        881.761
+      ],
+      "piezas_simultaneas": 1,
+      "ocupacion_s_ciclo": 587.841,
+      "ocupacion_equivalente_s_pieza": 587.841,
+      "preparacion_s_lote": 900,
+      "piezas_lote_preparacion": 20,
+      "preparacion_amortizada_s_pieza": 45.0
+    },
+    {
+      "id": "CUL-01.5G",
+      "recurso": "centro_culata",
+      "caso": "CUL-CIERRES",
+      "proceso_s": 114.083,
+      "auxiliares_s": {
+        "aproximacion": 80,
+        "cambios": 96,
+        "manipulacion": 90,
+        "control": 180
+      },
+      "residencia_s_pieza": 560.083,
+      "intervalo_escenario_s": [
+        448.066,
+        840.124
+      ],
+      "piezas_simultaneas": 1,
+      "ocupacion_s_ciclo": 560.083,
+      "ocupacion_equivalente_s_pieza": 560.083,
+      "preparacion_s_lote": 1200,
+      "piezas_lote_preparacion": 20,
+      "preparacion_amortizada_s_pieza": 60.0
+    },
+    {
+      "id": "CUL-01.5C",
+      "recurso": "centro_culata",
+      "caso": "CUL-CIERRES",
+      "proceso_s": 117.357,
+      "auxiliares_s": {
+        "aproximacion": 80,
+        "cambios": 96,
+        "manipulacion": 0,
+        "control": 180
+      },
+      "residencia_s_pieza": 473.357,
+      "intervalo_escenario_s": [
+        378.686,
+        710.036
+      ],
+      "piezas_simultaneas": 1,
+      "ocupacion_s_ciclo": 473.357,
+      "ocupacion_equivalente_s_pieza": 473.357,
+      "preparacion_s_lote": 1200,
+      "piezas_lote_preparacion": 20,
+      "preparacion_amortizada_s_pieza": 60.0
+    },
+    {
+      "id": "CUL-02",
+      "recurso": "banco_culata",
+      "caso": "MAN-CUL",
+      "proceso_s": 120,
+      "auxiliares_s": {
+        "aproximacion": 0,
+        "cambios": 10,
+        "manipulacion": 30,
+        "control": 120
+      },
+      "residencia_s_pieza": 280,
+      "intervalo_escenario_s": [
+        224.0,
+        420.0
+      ],
+      "piezas_simultaneas": 1,
+      "ocupacion_s_ciclo": 280,
+      "ocupacion_equivalente_s_pieza": 280.0,
+      "preparacion_s_lote": 600,
+      "piezas_lote_preparacion": 20,
+      "preparacion_amortizada_s_pieza": 30.0
+    },
+    {
+      "id": "CUL-03",
+      "recurso": "lavadora_culata",
+      "caso": "MAN-CUL",
+      "proceso_s": 170,
+      "auxiliares_s": {
+        "aproximacion": 0,
+        "cambios": 0,
+        "manipulacion": 0,
+        "control": 0
+      },
+      "residencia_s_pieza": 170,
+      "intervalo_escenario_s": [
+        136.0,
+        255.0
+      ],
+      "piezas_simultaneas": 1,
+      "ocupacion_s_ciclo": 170,
+      "ocupacion_equivalente_s_pieza": 170.0,
+      "preparacion_s_lote": 600,
+      "piezas_lote_preparacion": 20,
+      "preparacion_amortizada_s_pieza": 30.0
+    },
+    {
+      "id": "CUL-04",
+      "recurso": "metrologia_culata",
+      "caso": "MAN-CUL",
+      "proceso_s": 0,
+      "auxiliares_s": {
+        "aproximacion": 0,
+        "cambios": 0,
+        "manipulacion": 60,
+        "control": 600
+      },
+      "residencia_s_pieza": 660,
+      "intervalo_escenario_s": [
+        528.0,
+        990.0
+      ],
+      "piezas_simultaneas": 1,
+      "ocupacion_s_ciclo": 660,
+      "ocupacion_equivalente_s_pieza": 660.0,
+      "preparacion_s_lote": 900,
+      "piezas_lote_preparacion": 20,
+      "preparacion_amortizada_s_pieza": 45.0
+    },
+    {
+      "id": "CIG-R",
+      "recurso": "recepcion",
+      "caso": "MAN-CIG",
+      "proceso_s": 120,
+      "auxiliares_s": {
+        "aproximacion": 0,
+        "cambios": 0,
+        "manipulacion": 30,
+        "control": 60
+      },
+      "residencia_s_pieza": 210,
+      "intervalo_escenario_s": [
+        168.0,
+        315.0
+      ],
+      "piezas_simultaneas": 1,
+      "ocupacion_s_ciclo": 210,
+      "ocupacion_equivalente_s_pieza": 210.0,
+      "preparacion_s_lote": 900,
+      "piezas_lote_preparacion": 20,
+      "preparacion_amortizada_s_pieza": 45.0
+    },
+    {
+      "id": "CIG-01",
+      "recurso": "torno_extremos",
+      "caso": "CIG-EXT",
+      "proceso_s": 161.929,
+      "auxiliares_s": {
+        "aproximacion": 40,
+        "cambios": 24,
+        "manipulacion": 120,
+        "control": 120
+      },
+      "residencia_s_pieza": 465.929,
+      "intervalo_escenario_s": [
+        372.743,
+        698.894
+      ],
+      "piezas_simultaneas": 1,
+      "ocupacion_s_ciclo": 465.929,
+      "ocupacion_equivalente_s_pieza": 465.929,
+      "preparacion_s_lote": 1200,
+      "piezas_lote_preparacion": 20,
+      "preparacion_amortizada_s_pieza": 60.0
+    },
+    {
+      "id": "CIG-02A",
+      "recurso": "torno_munones",
+      "caso": "CIG-TOR",
+      "proceso_s": 105.069,
+      "auxiliares_s": {
+        "aproximacion": 100,
+        "cambios": 12,
+        "manipulacion": 120,
+        "control": 120
+      },
+      "residencia_s_pieza": 457.069,
+      "intervalo_escenario_s": [
+        365.655,
+        685.603
+      ],
+      "piezas_simultaneas": 1,
+      "ocupacion_s_ciclo": 457.069,
+      "ocupacion_equivalente_s_pieza": 457.069,
+      "preparacion_s_lote": 1800,
+      "piezas_lote_preparacion": 20,
+      "preparacion_amortizada_s_pieza": 90.0
+    },
+    {
+      "id": "CIG-02M",
+      "recurso": "torno_excentrico",
+      "caso": "CIG-EXC",
+      "proceso_s": 144.689,
+      "auxiliares_s": {
+        "aproximacion": 120,
+        "cambios": 12,
+        "manipulacion": 120,
+        "control": 180
+      },
+      "residencia_s_pieza": 576.689,
+      "intervalo_escenario_s": [
+        461.351,
+        865.034
+      ],
+      "piezas_simultaneas": 1,
+      "ocupacion_s_ciclo": 576.689,
+      "ocupacion_equivalente_s_pieza": 576.689,
+      "preparacion_s_lote": 2400,
+      "piezas_lote_preparacion": 20,
+      "preparacion_amortizada_s_pieza": 120.0
+    },
+    {
+      "id": "CIG-02E",
+      "recurso": "torno_extremos",
+      "caso": "CIG-EXT",
+      "proceso_s": 121.447,
+      "auxiliares_s": {
+        "aproximacion": 40,
+        "cambios": 24,
+        "manipulacion": 120,
+        "control": 120
+      },
+      "residencia_s_pieza": 425.447,
+      "intervalo_escenario_s": [
+        340.357,
+        638.17
+      ],
+      "piezas_simultaneas": 1,
+      "ocupacion_s_ciclo": 425.447,
+      "ocupacion_equivalente_s_pieza": 425.447,
+      "preparacion_s_lote": 1200,
+      "piezas_lote_preparacion": 20,
+      "preparacion_amortizada_s_pieza": 60.0
+    },
+    {
+      "id": "CIG-02T",
+      "recurso": "centro_conductos",
+      "caso": "CIG-TAL",
+      "proceso_s": 39.754,
+      "auxiliares_s": {
+        "aproximacion": 160,
+        "cambios": 12,
+        "manipulacion": 90,
+        "control": 160
+      },
+      "residencia_s_pieza": 461.754,
+      "intervalo_escenario_s": [
+        369.403,
+        692.63
+      ],
+      "piezas_simultaneas": 1,
+      "ocupacion_s_ciclo": 461.754,
+      "ocupacion_equivalente_s_pieza": 461.754,
+      "preparacion_s_lote": 1200,
+      "piezas_lote_preparacion": 20,
+      "preparacion_amortizada_s_pieza": 60.0
+    },
+    {
+      "id": "CIG-02D",
+      "recurso": "banco_conductos",
+      "caso": "CIG-DEB",
+      "proceso_s": 570.133,
+      "auxiliares_s": {
+        "aproximacion": 80,
+        "cambios": 24,
+        "manipulacion": 60,
+        "control": 240
+      },
+      "residencia_s_pieza": 974.133,
+      "intervalo_escenario_s": [
+        779.306,
+        1461.2
+      ],
+      "piezas_simultaneas": 1,
+      "ocupacion_s_ciclo": 974.133,
+      "ocupacion_equivalente_s_pieza": 974.133,
+      "preparacion_s_lote": 1800,
+      "piezas_lote_preparacion": 20,
+      "preparacion_amortizada_s_pieza": 90.0
+    },
+    {
+      "id": "CIG-03",
+      "recurso": "induccion",
+      "caso": "CIG-TERM",
+      "proceso_s": 567.914,
+      "auxiliares_s": {
+        "aproximacion": 0,
+        "cambios": 0,
+        "manipulacion": 60,
+        "control": 180
+      },
+      "residencia_s_pieza": 807.914,
+      "intervalo_escenario_s": [
+        646.331,
+        1211.871
+      ],
+      "piezas_simultaneas": 1,
+      "ocupacion_s_ciclo": 807.914,
+      "ocupacion_equivalente_s_pieza": 807.914,
+      "preparacion_s_lote": 2400,
+      "piezas_lote_preparacion": 20,
+      "preparacion_amortizada_s_pieza": 120.0
+    },
+    {
+      "id": "CIG-04",
+      "recurso": "rectificadora",
+      "caso": "CIG-RECT",
+      "proceso_s": 611.54,
+      "auxiliares_s": {
+        "aproximacion": 90,
+        "cambios": 30,
+        "manipulacion": 60,
+        "control": 180
+      },
+      "residencia_s_pieza": 971.54,
+      "intervalo_escenario_s": [
+        777.232,
+        1457.31
+      ],
+      "piezas_simultaneas": 1,
+      "ocupacion_s_ciclo": 971.54,
+      "ocupacion_equivalente_s_pieza": 971.54,
+      "preparacion_s_lote": 2400,
+      "piezas_lote_preparacion": 20,
+      "preparacion_amortizada_s_pieza": 120.0
+    },
+    {
+      "id": "CIG-05",
+      "recurso": "equilibrado",
+      "caso": "CIG-EQ",
+      "proceso_s": 207.266,
+      "auxiliares_s": {
+        "aproximacion": 40,
+        "cambios": 12,
+        "manipulacion": 120,
+        "control": 120
+      },
+      "residencia_s_pieza": 499.266,
+      "intervalo_escenario_s": [
+        399.413,
+        748.9
+      ],
+      "piezas_simultaneas": 1,
+      "ocupacion_s_ciclo": 499.266,
+      "ocupacion_equivalente_s_pieza": 499.266,
+      "preparacion_s_lote": 1200,
+      "piezas_lote_preparacion": 20,
+      "preparacion_amortizada_s_pieza": 60.0
+    },
+    {
+      "id": "CIG-06",
+      "recurso": "lavadora_ciguenal",
+      "caso": "MAN-CIG",
+      "proceso_s": 202.0,
+      "auxiliares_s": {
+        "aproximacion": 0,
+        "cambios": 0,
+        "manipulacion": 0,
+        "control": 0
+      },
+      "residencia_s_pieza": 202.0,
+      "intervalo_escenario_s": [
+        161.6,
+        303.0
+      ],
+      "piezas_simultaneas": 6,
+      "ocupacion_s_ciclo": 202.0,
+      "ocupacion_equivalente_s_pieza": 33.667,
+      "preparacion_s_lote": 900,
+      "piezas_lote_preparacion": 6,
+      "preparacion_amortizada_s_pieza": 150.0
+    },
+    {
+      "id": "CIG-07",
+      "recurso": "metrologia_ciguenal",
+      "caso": "MAN-CIG",
+      "proceso_s": 0,
+      "auxiliares_s": {
+        "aproximacion": 0,
+        "cambios": 0,
+        "manipulacion": 60,
+        "control": 480
+      },
+      "residencia_s_pieza": 540,
+      "intervalo_escenario_s": [
+        432.0,
+        810.0
+      ],
+      "piezas_simultaneas": 1,
+      "ocupacion_s_ciclo": 540,
+      "ocupacion_equivalente_s_pieza": 540.0,
+      "preparacion_s_lote": 900,
+      "piezas_lote_preparacion": 20,
+      "preparacion_amortizada_s_pieza": 45.0
+    }
+  ],
+  "totales": {
+    "CUL": {
+      "residencia_secuencial_s_sin_colas": 285474.369,
+      "preparacion_amortizada_s_pieza": 465.0,
+      "adicion_no_resuelta": "esperas por recursos",
+      "ocupacion_por_recurso_s_pieza": {
+        "banco_culata": 280.0,
+        "centro_culata": 284154.369,
+        "lavadora_culata": 170.0,
+        "metrologia_culata": 660.0,
+        "recepcion": 210.0
+      }
+    },
+    "CIG": {
+      "residencia_secuencial_s_sin_colas": 6591.741,
+      "preparacion_amortizada_s_pieza": 1020.0,
+      "adicion_no_resuelta": "R de receta térmica y espera de lote",
+      "ocupacion_por_recurso_s_pieza": {
+        "banco_conductos": 974.133,
+        "centro_conductos": 461.754,
+        "equilibrado": 499.266,
+        "induccion": 807.914,
+        "lavadora_ciguenal": 33.667,
+        "metrologia_ciguenal": 540.0,
+        "recepcion": 210.0,
+        "rectificadora": 971.54,
+        "torno_excentrico": 576.689,
+        "torno_extremos": 891.376,
+        "torno_munones": 457.069
+      }
+    }
+  },
+  "alternativa_laterales_sin_ciclo_cerrado": {
+    "evidencia": "data/fabricacion/tiempos-laterales-desarrollados.json",
+    "continuacion": "data/fabricacion/comprobacion-edm-laterales.json",
+    "operacion_rectangular_excluida": "CUL-01.3",
+    "orden_operaciones_CUL": [
+      "CUL-R",
+      "CUL-01.1",
+      "CUL-01.3",
+      "CUL-01.2",
+      "CUL-01.4",
+      "CUL-01.5G",
+      "CUL-01.5C",
+      "CUL-02",
+      "CUL-03",
+      "CUL-04"
+    ],
+    "precedencia": "Inferior CUL-01.1 antes de laterales CUL-01.3(CNC+EDM), conservando cierres brutos para sus aprietes; despues retorno y CUL-01.2, distribucion y alojamientos. No cambiar el orden numerico de identificadores ni sumar el rectangular.",
+    "retorno_EDM_a_cierres": {
+      "duracion_s": 900,
+      "recurso": "manipulacion",
+      "estado": "Hipotesis de transferencia tras control final EDM y antes de cargar para CUL-01.2; no ocupa generador ni se incluye en residencia EDM.",
+      "criterio": "Los90s de manipulacion de CUL-01.2 conservan carga/apriete locales del siguiente montaje, no este transporte entre recursos. Contar retorno una vez en alternativa de ruta; no añadirlo tambien a los283min de EDM."
+    },
+    "tiempo_total_s": null,
+    "CNC_laterales": {
+      "barrido_desbaste_s": 54439.008907264724,
+      "barrido_estandar_s": 172065.3707059304,
+      "residencia_secuencial_s": 228402.81180080492,
+      "preparacion_amortizada_s": 1500.0,
+      "ocupacion_incluyendo_preparacion_s": 229902.81180080492,
+      "cambios_controles_y_normal": "Se conservan los auxiliares, secuencia de tres cambios, un giro sin soltar, estacionamientos y preparaciones de las fuentes; no se cuentan dos veces ni se descuentan por simultaneidad."
+    },
+    "subtotal_conocido_culata": {
+      "operaciones_restantes": [
+        "CUL-R",
+        "CUL-01.1",
+        "CUL-01.2",
+        "CUL-01.4",
+        "CUL-01.5G",
+        "CUL-01.5C",
+        "CUL-02",
+        "CUL-03",
+        "CUL-04"
+      ],
+      "residencia_secuencial_s_sin_EDM_ni_colas": 232931.52580080493,
+      "preparacion_amortizada_s_sin_EDM": 1905.0,
+      "alcance": "Subtotal de la alternativa: otras operaciones CUL del escenario mas CNC lateral desarrollado y900s de retorno EDM-CNC hipotetico. No incluye residencia EDM ni acredita cobertura/capacidad de las otras operaciones. No es tiempo total de pieza ni dato medido."
+    },
+    "terminos_no_resueltos": {
+      "residencia_EDM_s": null,
+      "ocupacion_EDM_s": null,
+      "preparacion_EDM_amortizada_s": null,
+      "fabricacion_control_electrodos_amortizada_s": null,
+      "esperas_por_recursos_s": null
+    },
+    "expresion_residencia_culata": "subtotal_conocido_culata.residencia_secuencial_s_sin_EDM_ni_colas + T_residencia_EDM + T_esperas_recursos",
+    "tiempo_edm_s": null,
+    "planificacion_EDM": "data/fabricacion/comprobacion-edm-laterales.json#/planificacion_temporal",
+    "criterio": "La tabla numérica conserva el rectangular como referencia. Esta alternativa lo excluye una sola vez y enlaza el CNC desarrollado. T_EDM_laterales agrupa trabajo de varios recursos; no sumarlo íntegro como residencia de pieza ni duplicar transferencia, preparación o fabricación de electrodos. El subtotal no es una reducción de ciclo demostrada; los términos desconocidos no son cero."
+  },
+  "cribas_limites_esenciales": {
+    "acabado_plano_por_area_s": 143392.597,
+    "alcance_area": "Solo A/p de acabado plano; excluye desbaste, bordes, entradas, huecos y transiciones. No es tiempo de operación ni cota rigurosa de trayectoria.",
+    "masa_preforma_kg": 30.31260721848167,
+    "rpm_a_vc120": 630.316606304536,
+    "fuerza_desequilibrio_sin_contrapeso_N": 5810.997691351362,
+    "diametro_cota_giro_pieza_mm": 292.9846412356798,
+    "par_friccion_dos_platos_Nm": 144.0,
+    "par_corte_nominal_Nm": 90.9,
+    "margen_par_frente_carga_doble_Nm": -37.80000000000001,
+    "limite": "Densidad uniforme 7800 kg/m3; centro de volumen próximo al eje principal. Cota de giro por caja de preforma, sin útil. Fricción 0,15 y radio eficaz 32 mm supuestos, reparto ideal de par. No acredita giro, sincronismo ni rpm admisibles.",
+    "revenido": "R = carga + calentamiento + permanencia + enfriamiento + descarga; ocupación equivalente R/B solo con B piezas simultáneas y recurso definido. 7200 s sería únicamente la permanencia de la hipótesis 170 °C/2 h, no R completo ni receta ratificada."
+  }
+}

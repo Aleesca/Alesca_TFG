@@ -1,0 +1,244 @@
+"""Escenario de ruta: corte, auxiliares, residencia y ocupación separados.
+
+Ejecutar con scripts/uv.ps1 run --locked python scripts/calcular_ruta_completa.py.
+No adopta capacidades ni introduce tiempos en la simulación de planta.
+"""
+
+import json
+import math
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+DATA = ROOT / "data/fabricacion"
+
+
+def read(path):
+    return json.loads((ROOT / path).read_text(encoding="utf-8-sig"))
+
+
+def main():
+    inputs = read("data/fabricacion/operaciones-estudio.json")
+    guide = read(inputs["fuentes"]["toolguide"])["consultas"]
+    process = read(inputs["fuentes"]["procesos"])
+    journals = read("data/fabricacion/tiempos-munones-previos-ideales.json")["zonas"]
+
+    def guide_time(prefix):
+        matches = [x for x in guide if x["operacion"].startswith(prefix)]
+        assert len(matches) == 1, prefix
+        m, s = matches[0]["resultado_primero"]["tiempo_toolguide"].split()[0].split(":")
+        return 60 * float(m) + float(s)
+
+    def feed_time(length, diameter, vc, fn):
+        return 60 * length / (1000 * vc / (math.pi * diameter) * fn)
+
+    results = []
+    for op in inputs["operaciones"]:
+        model, base = op["modelo"], op["base"]
+        if model == "manual":
+            t = base
+        elif model == "inferior":
+            t = guide_time("Planeado del plano inferior de culata")
+        elif model == "cierres":
+            # Las dos consultas de cierres ya están identificadas por huella.
+            # Retirada local: 6 recorridos supuestos de 20 mm a 600 mm/min.
+            t = (
+                sum(
+                    guide_time(x["operacion"])
+                    for x in guide
+                    if "huella" in x["operacion"].lower()
+                    and "cierre" in x["operacion"].lower()
+                )
+                + 12
+            )
+            assert t > 12, "No se localizaron consultas de cierres"
+        elif model == "laterales":
+            vf = 1000 * 100 / (math.pi * 5) * 2 * 0.02
+            # Dos caras, tres capas a paso 1 y una capa a paso 0,1.
+            t = 60 * 2 * 567 * (3 * math.ceil(81 / 1) + math.ceil(81 / 0.1)) / vf
+        elif model == "recorrido":
+            t = feed_time(
+                base["L_mm"], base["D_mm"], base["vc"], base["z"] * base["fz"]
+            )
+        elif model == "torneado":
+            t = feed_time(base["L_mm"], base["D_mm"], base["vc"], base["fn"])
+        elif model == "guias":
+            t = 8 * (feed_time(16, 5.8, 80, 0.1) + feed_time(16, 6.005, 30, 0.05))
+        elif model == "cajas":
+            t = read("data/fabricacion/tiempos-cajas-preliminares.json")[
+                "tiempo_corte_ocho_cajas_s"
+            ]
+        elif model in ("apoyos", "munequillas"):
+            family = "apoyo" if model == "apoyos" else "munequilla"
+            vc, fn, diameter = (
+                (175, 0.30, 64.6) if family == "apoyo" else (120, 0.20, 60.6)
+            )
+            t = 2 * sum(
+                feed_time(z["longitud_mm"], diameter, vc, fn)
+                for z in journals
+                if z["familia"] == family
+            )
+        elif model == "taladros":
+            t = sum(
+                x["tiempo_avance_nominal_s"]
+                for x in read(
+                    "data/fabricacion/tiempos-taladros-ciguenal-preliminares.json"
+                )["bocas"]
+            )
+        elif model == "desbarbado":
+            t = (
+                process["desbarbado_inspeccion_evacuacion"][
+                    "herramienta_UT_CIG_DEB_01"
+                ]["tiempo_de_las_ocho_bocas_s"]
+                + 40
+                + 48
+                + 80
+            )
+        elif model == "induccion":
+            t = (
+                process["induccion"]["tiempo_preliminar_s"][
+                    "total_sin_revenido_ni_manipulacion"
+                ]
+                + 90
+                + 180
+            )
+        elif model == "rectificado":
+            t = process["rectificado"]["tiempo_de_los_nueve_munones_s"]
+        elif model == "equilibrado":
+            t = 120 + feed_time(500, 10, 120, 3 * 0.03)
+        elif model.startswith("lavado_"):
+            family = "culata" if model.endswith("culata") else "ciguenal"
+            t = read("data/fabricacion/ocupacion-lavado-preliminar.json")[family][
+                "residencia_s_pieza"
+            ]
+        else:
+            raise ValueError(model)
+        assert math.isfinite(t) and t >= 0
+        residence = t + sum(op["auxiliares_s"].values())
+        batch = op["lote"]
+        preparation_batch = batch if batch > 1 else 20
+        results.append(
+            {
+                "id": op["id"],
+                "recurso": op["recurso"],
+                "caso": op["caso"],
+                "proceso_s": round(t, 3),
+                "auxiliares_s": op["auxiliares_s"],
+                "residencia_s_pieza": round(residence, 3),
+                "intervalo_escenario_s": [round(residence * f, 3) for f in (0.8, 1.5)],
+                "piezas_simultaneas": batch,
+                "ocupacion_s_ciclo": round(residence, 3),
+                "ocupacion_equivalente_s_pieza": round(residence / batch, 3),
+                "preparacion_s_lote": op["preparacion_s_lote"],
+                "piezas_lote_preparacion": preparation_batch,
+                "preparacion_amortizada_s_pieza": op["preparacion_s_lote"]
+                / preparation_batch,
+            }
+        )
+    assert len({x["id"] for x in results}) == len(results)
+    cases = read("data/fabricacion/casos-comprobacion-amarres.json")[
+        "definicion_operativa"
+    ]
+    assert all(x["caso"] in cases for x in results)
+    totals = {}
+    for family in ("CUL", "CIG"):
+        selected = [x for x in results if x["id"].startswith(family)]
+        totals[family] = {
+            "residencia_secuencial_s_sin_colas": round(
+                sum(x["residencia_s_pieza"] for x in selected), 3
+            ),
+            "preparacion_amortizada_s_pieza": sum(
+                x["preparacion_amortizada_s_pieza"] for x in selected
+            ),
+            "adicion_no_resuelta": "R de receta térmica y espera de lote"
+            if family == "CIG"
+            else "esperas por recursos",
+            "ocupacion_por_recurso_s_pieza": {
+                resource: round(
+                    sum(
+                        x["ocupacion_equivalente_s_pieza"]
+                        for x in selected
+                        if x["recurso"] == resource
+                    ),
+                    3,
+                )
+                for resource in sorted({x["recurso"] for x in selected})
+            },
+        }
+    output = {
+        "estado": inputs["estado"],
+        "entrada": "data/fabricacion/operaciones-estudio.json",
+        "modelo": "Sumas secuenciales sin solape de una pieza; lavado CIG paralelo de seis. Ocupación dividida por lote solo en recurso compartido. Preparación separada.",
+        "limites": inputs["escenarios"],
+        "operaciones": results,
+        "totales": totals,
+    }
+    # Alternativa en estudio: no sumar EDM al barrido rectangular, que ya
+    # pretende cubrir toda la cara pero no tiene cobertura demostrada.
+    lateral = read("data/fabricacion/tiempos-laterales-desarrollados.json")
+    edm = read("data/fabricacion/comprobacion-edm-laterales.json")
+    cnc = lateral["CNC_conocido"]
+    replaced = next(x for x in results if x["id"] == "CUL-01.3")
+    others = [x for x in results if x["id"].startswith("CUL") and x != replaced]
+    return_transfer = lateral["continuacion"]["retorno_EDM_a_cierres"]
+    known_residence = sum(x["residencia_s_pieza"] for x in others) + cnc["residencia_secuencial_s"] + return_transfer["duracion_s"]
+    known_setup = sum(x["preparacion_amortizada_s_pieza"] for x in others) + cnc["preparacion_amortizada_s"]
+    proposed_order=[x["id"] for x in results if x["id"].startswith("CUL")]
+    closures=proposed_order.index("CUL-01.2");laterals=proposed_order.index("CUL-01.3")
+    proposed_order[closures],proposed_order[laterals]=proposed_order[laterals],proposed_order[closures]
+    output["alternativa_laterales_sin_ciclo_cerrado"] = {
+        "evidencia": "data/fabricacion/tiempos-laterales-desarrollados.json",
+        "continuacion": "data/fabricacion/comprobacion-edm-laterales.json",
+        "operacion_rectangular_excluida": replaced["id"],
+        "orden_operaciones_CUL": proposed_order,
+        "precedencia": "Inferior CUL-01.1 antes de laterales CUL-01.3(CNC+EDM), conservando cierres brutos para sus aprietes; despues retorno y CUL-01.2, distribucion y alojamientos. No cambiar el orden numerico de identificadores ni sumar el rectangular.",
+        "retorno_EDM_a_cierres": return_transfer,
+        "tiempo_total_s": None,
+        "CNC_laterales": cnc,
+        "subtotal_conocido_culata": {
+            "operaciones_restantes": [x["id"] for x in others],
+            "residencia_secuencial_s_sin_EDM_ni_colas": known_residence,
+            "preparacion_amortizada_s_sin_EDM": known_setup,
+            "alcance": "Subtotal de la alternativa: otras operaciones CUL del escenario mas CNC lateral desarrollado y900s de retorno EDM-CNC hipotetico. No incluye residencia EDM ni acredita cobertura/capacidad de las otras operaciones. No es tiempo total de pieza ni dato medido.",
+        },
+        "terminos_no_resueltos": {
+            "residencia_EDM_s": None,
+            "ocupacion_EDM_s": None,
+            "preparacion_EDM_amortizada_s": None,
+            "fabricacion_control_electrodos_amortizada_s": None,
+            "esperas_por_recursos_s": None,
+        },
+        "expresion_residencia_culata": "subtotal_conocido_culata.residencia_secuencial_s_sin_EDM_ni_colas + T_residencia_EDM + T_esperas_recursos",
+        "tiempo_edm_s": edm["tiempo"]["valor_s"],
+        "planificacion_EDM": "data/fabricacion/comprobacion-edm-laterales.json#/planificacion_temporal",
+        "criterio": "La tabla numérica conserva el rectangular como referencia. Esta alternativa lo excluye una sola vez y enlaza el CNC desarrollado. T_EDM_laterales agrupa trabajo de varios recursos; no sumarlo íntegro como residencia de pieza ni duplicar transferencia, preparación o fabricación de electrodos. El subtotal no es una reducción de ciclo demostrada; los términos desconocidos no son cero.",
+    }
+    # Cribas de viabilidad: no sustituyen tiempos por trayectorias no verificadas.
+    limits = inputs["limites_esenciales"]
+    area = sum(limits["lateral"]["areas_planas_mm2"])
+    vf = 1000 * 100 / (math.pi * 5) * 2 * 0.02
+    mass = limits["excentrico"]["volumen_preforma_mm3"] * 7.8e-6
+    rpm = 1000 * 120 / (math.pi * 60.6)
+    eccentricity = 0.044
+    friction_torque = 2 * 15000 * 0.15 * 0.032
+    cutting_torque = 3000 * 0.0303
+    output["cribas_limites_esenciales"] = {
+        "acabado_plano_por_area_s": round(60 * area / (0.1 * vf), 3),
+        "alcance_area": "Solo A/p de acabado plano; excluye desbaste, bordes, entradas, huecos y transiciones. No es tiempo de operación ni cota rigurosa de trayectoria.",
+        "masa_preforma_kg": mass,
+        "rpm_a_vc120": rpm,
+        "fuerza_desequilibrio_sin_contrapeso_N": mass * eccentricity * (rpm * math.pi / 30) ** 2,
+        "diametro_cota_giro_pieza_mm": 2 * math.hypot(78, 80 + 44),
+        "par_friccion_dos_platos_Nm": friction_torque,
+        "par_corte_nominal_Nm": cutting_torque,
+        "margen_par_frente_carga_doble_Nm": friction_torque - 2 * cutting_torque,
+        "limite": "Densidad uniforme 7800 kg/m3; centro de volumen próximo al eje principal. Cota de giro por caja de preforma, sin útil. Fricción 0,15 y radio eficaz 32 mm supuestos, reparto ideal de par. No acredita giro, sincronismo ni rpm admisibles.",
+        "revenido": "R = carga + calentamiento + permanencia + enfriamiento + descarga; ocupación equivalente R/B solo con B piezas simultáneas y recurso definido. 7200 s sería únicamente la permanencia de la hipótesis 170 °C/2 h, no R completo ni receta ratificada.",
+    }
+    (DATA / "tiempos-ruta-estudio.json").write_text(
+        json.dumps(output, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+    print(json.dumps(totals, ensure_ascii=False, indent=2))
+
+
+if __name__ == "__main__":
+    main()

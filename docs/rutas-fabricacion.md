@@ -1,7 +1,7 @@
 # Rutas preliminares de culata y cigüeñal
 
 Estas rutas desarrollan los bloques de la [organización espacial](distribucion-planta.md).
-Son recorridos funcionales candidatos, con estimaciones parciales de tiempos.
+Son recorridos funcionales candidatos, con escenarios de tiempos por operación.
 La dotación de equipos, las capacidades de espera y las dimensiones de
 puestos no están definidas. Cada bloque puede contener varias operaciones
 y amarres; una flecha no representa un transportador elegido.
@@ -768,6 +768,15 @@ controles, giro y preparaciones de sus fichas; no se descuenta simultaneidad.
 Son el término CNC parcial de esta alternativa, no el tiempo completo de
 laterales ni una sustitución de las 78 h rectangulares.
 
+El cálculo de [ruta](../data/fabricacion/tiempos-ruta-estudio.json), en
+`alternativa_laterales_sin_ciclo_cerrado`, incorpora ya ese término CNC y
+excluye CUL-01.3 rectangular de su subtotal alternativo. Conserva las demás
+operaciones de culata y separa residencia, preparación y fabricación de
+electrodos. El trabajo EDM de varios recursos no se suma íntegro como
+residencia de pieza; los términos sin tecnología o secuencia temporal
+resuelta permanecen explícitos. El subtotal conocido no demuestra una
+reducción de ciclo. La tabla de referencia y el cigüeñal no cambian.
+
 #### Continuación EDM del residuo de los planos
 
 Los [electrodos funcionales](../data/fabricacion/electrodos-laterales-fusion.json)
@@ -1222,6 +1231,145 @@ envolvente de giro alrededor del eje de muñequilla para contrastar el encaje
 en la FLEX 1.5.
 Estas estimaciones no habilitan por sí solas la producción ni garantizan una
 pieza conforme.
+## Fichas de operación y escenario de ruta completa
+
+La propuesta concreta está desglosada por los pasos de las secuencias anteriores,
+sin añadir otra ruta. Las [entradas de operación](../data/fabricacion/operaciones-estudio.json)
+reúnen herramienta, portaherramientas, condiciones, máquina funcional o
+comparador, caso de amarre, componentes de tiempo y limitaciones por fila.
+Los [tiempos calculados](../data/fabricacion/tiempos-ruta-estudio.json) conservan
+el desglose y la ocupación por recurso. Son escenarios académicos condicionados,
+no condiciones adoptadas para fabricar o simular la planta. Los requisitos,
+materiales y tratamientos permanecen en el diseño de estudio.
+
+La revisión mediante MCP Fusion confirmó un cuerpo por cada uno de los cuatro
+F3D de la base de operaciones: PF-CUL-02, CUL-E-02 revisión 1 de estudio,
+PF-CIG-02 y P-CIG-5-C revisión 1 de estudio. Sus nombres, caras y volúmenes
+coinciden con las firmas guardadas; las importaciones temporales se cerraron
+sin guardar. Las firmas de esta comprobación están en las entradas enlazadas.
+No se repiten los barridos y contactos que ya bastan para la decisión.
+
+Se reutilizan los resultados guardados de ToolGuide. La página de material
+y My Workspace resultaron accesibles en T3, sin una recomendación nueva.
+Tool Library mostró EH-ER32-25-025 como adaptador ER–EH de Sandvik,
+estado Released; sigue siendo comparador de la apertura descartada, no el
+portaherramientas del perfilador especial. La accesibilidad del catálogo
+no acredita transferencia a Fusion. Los conjuntos de torneado se definen
+manualmente por mango, salida y bloque de torreta en las entradas.
+
+### Culata: propuesta y puntos de parada
+
+| Paso de la secuencia | Herramienta y recurso propuestos | Caso | Proceso / residencia nominal (s) |
+| --- | --- | --- | --- |
+| Recepción CUL-R | Durómetro y control del suministro; puesto de recepción | MAN-CUL | 120 / 210 |
+| 1 · CUL-01.1 | CoroMill Dura Ø25 H10F, Weldon Ø25; centro BT40, VF-4SS como comparador | CUL-BRUTO | 178,7 / 410,7 |
+| 2 · CUL-01.2 | CoroMill 245 Ø125 y Ø76 con árboles correspondientes; fresa Ø10 para despeje local | CUL-A | 32,7 / 276,7 |
+| 3 · CUL-01.3 | Fresa esférica funcional Ø5, mango largo y pinza delgada; útil indexable en centro | CUL-A | 281353,7 / 281845,7 |
+| 4 · CUL-01.4 | Misma fresa Ø5, interpolación de las catorce superficies parciales | CUL-A | 395,8 / 587,8 |
+| 5 · CUL-01.5G | Broca Ø5,8 y escariador especial Ø6,005 en pinza de precisión | CUL-CIERRES | 114,1 / 560,1 |
+| 5 · CUL-01.5C | Apertura Ø20 y perfiladores UT-CUL-P31/P35 en sus pinzas definidas | CUL-CIERRES | 117,4 / 473,4 |
+| 6 · CUL-02 | Rascador, fresa rotativa Ø3 y cepillo sin abrasivo desprendible; banco | MAN-CUL | 120 / 280 |
+| CUL-03 | Cámara funcional individual, colector y apoyos laterales | MAN-CUL | 170 / 170 |
+| CUL-04 y salida | Metrología, extracción de limpieza, identificación y bastidor | MAN-CUL | 0 / 660 |
+
+«Proceso» es el corte o la acción principal; en control final, el tiempo está
+en la componente control, por eso proceso es cero. Residencia añade
+aproximación/indexado, cambios, manipulación y control según las entradas.
+Las guías y cajas se terminan por conjunto en la misma referencia; las filas
+5G/5C agregan ocho ejes y no ordenan hacer primero todas las guías.
+
+La transferencia conserva A inferior, B lateral y C extremo hasta invertir
+sobre cierres. Antes de esa inversión se terminan las huellas y se retira
+la reserva local que invade las seis zapatas; las cotas conservadoras ya
+guardadas no representan el sólido intermedio completo. Los apoyos regulables
+del primer amarre corresponden a zonas de la parte superior en bruto:
+no se les asigna la altura final de los cierres. Comprobar contacto real,
+repetibilidad y acceso de bridas antes de cortar. CUL-5/CUL-6 siguen excluidas
+del mecanizado por función no acreditada; permanecen en limpieza y control.
+
+Para los laterales se descarta el recorrido de CoroMill cuya primera pasada
+colisiona. Se elige una herramienta funcional pequeña con el acceso parcial
+guardado: Ø5, mango hasta 35 mm y portaherramientas Ø12 hasta 70 mm del
+centro esférico. El escenario cubre dos rectángulos de 567×81 mm mediante
+tres capas a paso transversal 1 mm y acabado a paso 0,10 mm, vc=100 m/min,
+dos labios y fz=0,02 mm. Da unas 78 horas de corte, antes de auxiliares.
+No es un ciclo productivo defendido ni una trayectoria completa comprobada:
+faltan el resto de la cara, transiciones, stock, husillo y amarres. Se conserva
+esta consecuencia temporal en vez de reutilizar los 50,7 s de la estrategia
+que colisiona. La cresta geométrica teórica no demuestra Ra ni la resistencia
+del voladizo. Este límite impide adoptar el escenario en planta.
+
+En guías, el escariador especial y su recepción sustituyen la falsa equivalencia
+entre una broca nominal Ø6 y una guía conforme. El diámetro nominal elegido
+centra la ventana, pero exige salto, herramienta y pieza medidos. La estrategia
+de cajas y su perfilador conserva las comprobaciones continuas existentes y
+sus límites; no se vuelve a adoptar CoroBore de radio incompatible.
+
+### Cigüeñal: propuesta y puntos de parada
+
+| Paso de la secuencia | Herramienta y recurso propuestos | Caso | Proceso / residencia nominal (s) |
+| --- | --- | --- | --- |
+| Recepción CIG-R | Durómetro, documentación +QT y metrología de recepción | MAN-CIG | 120 / 210 |
+| 1 · CIG-01 | SDJCR 2020K 07 y DCMT PM 4335; torno de extremos con mordazas blandas | CIG-EXT | 161,9 / 465,9 |
+| 2 · CIG-02A | DSDNN 2020K 12 y SNMG PR 4425; doble plato y lunetas | CIG-TOR | 105,1 / 457,1 |
+| 2 · CIG-02M | Mismo conjunto; máquina funcional de doble plato excéntrico sincronizado | CIG-EXC | 144,7 / 576,7 |
+| 3 · CIG-02E | Conjunto DCMT, inversión sobre apoyos premecanizados | CIG-EXT | 121,4 / 425,4 |
+| 4 · CIG-02T | CoroDrill 861 Ø5 y 930-V40-S-06-068; centro indexable con refrigeración interior | CIG-TAL | 39,8 / 461,8 |
+| 5 · CIG-02D | UT-CIG-DEB-01, piloto corto, óptica funcional, purga y filtro; banco de conductos | CIG-DEB | 570,1 / 974,1 |
+| 6 · CIG-03 | Inductores por familia, fuente y giro funcionales de la receta preliminar | CIG-TERM | 567,9 / 807,9 + R |
+| 7 · CIG-04 | CBN Ø650, 45 m/s; rectificadora orbital y lunetas, sin centros añadidos | CIG-RECT | 611,5 / 971,5 |
+| 8 · CIG-05 | Equilibradora funcional y fresa Ø10 para cuatro bolsillos nominales; nueva medida | CIG-EQ | 207,3 / 499,3 |
+| 9 · CIG-06 | Cesta funcional de seis; PowerJet 960 comparador dimensional | MAN-CIG | 202 / 202 por lote |
+| 9 · CIG-07 y salida | Metrología final, extracción, identificación y protección | MAN-CIG | 0 / 540 |
+
+El torno ST-30LY es comparador para extremos, sin atribuirle la capacidad de
+mecanizar muñequillas excéntricas. Para ellas se propone doble plato
+sincronizado desplazado 44 mm, contrapesado, longitud útil ≥900 mm y giro
+libre ≥350 mm, con acceso de herramienta y lunetas pendientes. Las dos pasadas
+de premecanizado son hipótesis de stock y no sustituyen su comprobación en
+cada estado. Se conserva el contorno autorizado de brazos/contrapesos y
+no se inventan roscas o centros. La broca consultada está en retirada:
+la sustitución funcional deberá respetar envolvente, punta y suministro,
+y comprobar de nuevo lo que cambie; no se afirma disponibilidad comercial.
+
+Para los conductos se adopta como hipótesis conservadora una punta cónica
+ideal de ángulo incluido ≥120°, que cubre 120–180°; 140° sigue siendo nominal,
+sin tolerancia de fabricante demostrada. Se reutilizan las envolventes:
+comunicación y ausencia de salidas adicionales, margen a borde de entrada
+7,744 mm y cota de separación a caras no intersectadas 1,381 mm. La distancia
+del nudo a exterior de 2 mm en la red 3 no es ese margen ni un mínimo resistente.
+La incertidumbre numérica y la variación del exterior no están cuantificadas;
+no se inventa una incertidumbre ni se pide medir físicamente el ángulo de punta.
+
+Se conserva la cuchilla especial ya calculada para el cruce y el piloto corto
+para las bocas. COFA-X no cubre todo Ø4,95–5,05; CBD no tiene aplicación
+concretada. AFM requiere guiar el flujo y demostrar retirada del medio, protección
+de muñones y limpieza; por ello no se usa para el tiempo base.
+[Extrude Hone](https://www.extrudehone.com/industry/deburring-the-art-of-removing-burrs/)
+fundamenta esa alternativa, sin cualificarla para esta pieza.
+[Kempf HSD](https://www.kempf-tools.de/en/Tools/Deburring-Tools/Force-Controlled-Deburring-Tools/HSD-High-Speed-Deburring/)
+es otro candidato a aplicación; su campo publicado no demuestra este acceso.
+Una piedra nominal Ø5 no se considera introducible en Ø4,95. El especial mantiene
+pendientes presión del talón, barrido y recepción del filo; no se declara capaz.
+
+Tras ambas bocas de cada red: rotura exterior, pasada interior desde ambas
+bocas, purga en dos sentidos, pulsos en conos, filtro, inspección óptica y
+secado. La óptica frontal funcional y las probetas seccionadas son las del
+estudio existente, no una aceptación acreditada por contar píxeles. El filtro
+detecta material extraído, no demuestra ausencia de rebaba adherida. Sin
+demostrar cobertura y método de control, retener antes de inducción.
+No se incorpora tercera boca ni tapón. No hay liberación industrial implícita.
+
+El tiempo de inducción conserva calor/indexado y añade como supuestos de
+escenario 90 s de temple y 180 s de enfriamiento vigilado. No se deduce
+temperatura segura ni HRC/d450 de esas duraciones. **R** es la residencia
+adicional que imponga el revenido de la receta térmica aprobada, si corresponde;
+no se dispone de base para fijarla. El total queda parametrizado, no se
+presenta el subtotal sin R como ciclo completo. El rectificado no invade
+acuerdos y conserva control de daño térmico y capa final. La corrección de
+cuatro bolsillos es el escenario CAD nominal: medir el rotor físico y añadir
+duración si exige otro número de correcciones.
+
 ### Casos mecánicos, tiempos y condiciones de adopción
 
 La [definición operativa de casos](../data/fabricacion/casos-comprobacion-amarres.json#/definicion_operativa)
@@ -1240,6 +1388,103 @@ No se han generado mallas ni resuelto esos modelos. Los medios disponibles
 y la licencia Ansys no acreditada constan en el contexto; no se trasladan
 mallas de la culata anterior. Ningún útil se declara capaz.
 
+Cada operación tiene cuatro auxiliares separados. Los intervalos 0,8–1,5
+veces el nominal exploran duración, sin cubrir colisiones ni errores de modelo.
+Preparación se reserva por fila y se amortiza en lotes de lanzamiento de 20
+para recursos individuales; en lavado CIG el lote es seis. Se conserva
+preparación independiente incluso cuando compartirla pudiera reducirla.
+El resultado calculado no selecciona número de máquinas ni personal.
+
+La suma secuencial sin colas es 285474,4 s para culata y 6591,7 s + R para
+cigüeñal. La preparación amortizada añade respectivamente 465 y 1020 s/pieza
+de ocupación equivalente distribuida entre recursos, no residencia de cada
+pieza en la primera tanda. El lavado CIG ocupa 202 s por ciclo de seis:
+residencia de cada pieza 202 s y ocupación específica 33,67 s/pieza. Para
+llegadas equiespaciadas cada a segundos, la espera de formación de lote es
+2,5a de media y 5a máxima; no se fija a ni se simula la planta. La ocupación
+por recurso se conserva en el resultado, sin sumar máquinas distintas como
+si fueran una sola ni convertir residencia en cadencia.
+
+La estimación cubre recepción, corte, manipulación y controles propuestos,
+desbarbado, inducción/temple, rectificado, equilibrado, lavado y salida;
+no cubre colas, retención ni transporte interpuesto no definido. El límite
+dominante de culata es acceso/tiempo lateral; el de cigüeñal incluye montaje
+excéntrico, control interior, receta térmica y R. Son propuestas utilizables
+para continuar el estudio, con adopción en planta bloqueada por esas comprobaciones.
+
+Recalcular desde las entradas y las fuentes guardadas:
+
+```powershell
+& scripts/uv.ps1 run --locked python scripts/calcular_ruta_completa.py
+```
+
+Los subtotales parciales anteriores conservan su función de antecedente;
+no se suman otra vez al escenario. Este desarrollo incorpora las seis
+intenciones del encargo como propuestas y escenarios condicionados, sin
+atribuir resultados físicos, cerrar FEM o modificar los requisitos.
+
+## Cribas de los límites esenciales
+
+Las entradas de estas cribas están en
+[operaciones-estudio.json](../data/fabricacion/operaciones-estudio.json),
+`limites_esenciales`; el script de ruta reproduce sus resultados. Fusion MCP
+confirmó documento temporal, cuerpo, caras y volumen de las cuatro revisiones
+de estudio. Las importaciones se cerraron sin guardar y queda el documento
+inicial sin modificar. Los índices nuevos no sustituyen los de otras lecturas.
+Tool Library mostró en la sesión T3 el conjunto lateral guardado con
+AA3B05-40 25 101 y RA245-076R25-12H; sigue siendo el comparador que no
+resuelve el acceso. ToolGuide abrió la selección de material, sin restaurar
+un resultado de corte nuevo. Se conservan las consultas anteriores: no se
+declara transferencia a Fusion ni compatibilidad de la esfera funcional Ø5.
+
+En CUL-E-02, los planos en y = ±90 mm tienen 30.830,978 y 30.026,730 mm².
+Son áreas recortadas de cara, sin los huecos; no son el rectángulo de 567×81.
+Con paso 0,1 mm y vf = 254,648 mm/min, A/p da 143.392,597 s de acabado
+plano ideal. No incluye retirada de la reserva, contorneado, aceleraciones,
+entradas ni transiciones. Por eso no sustituye las 78 h del escenario
+rectangular por un tiempo pretendidamente comprobado. Sigue elegida como
+candidata la esfera Ø5 con las dos orientaciones documentadas; la cobertura
+parcial no permite liberar el lateral ni su voladizo resistente. Completar
+el sólido intermedio y las envolventes de husillo y amarre es desarrollo
+geométrico adicional, no una corrección por factor de tiempo.
+
+PF-CIG-02 da 30,313 kg con densidad uniforme de 7.800 kg/m³. Su centro de
+volumen está prácticamente en el eje principal. Al desplazar el giro 44 mm,
+vc = 120 m/min en Ø60,6 implica 630,317 rpm y aproximadamente 5.811 N de
+desequilibrio sin contrapeso. La caja de la preforma da una cota conservadora
+de giro de 292,985 mm de diámetro para la pieza sola: no incluye platos ni
+contrapesos. No demuestra que el conjunto quepa en 350 mm.
+
+El montaje excéntrico requiere lunetas de seguimiento orbital; una luneta
+fija sobre el eje principal impide ese giro. Antes de cada cambio se detiene
+el giro y se sostiene la pieza con ambos extremos; el muñón en corte queda
+libre. Con μ = 0,15, radio eficaz supuesto 32 mm y 15.000 N por plato, el par
+ideal disponible es 144 N·m, inferior a 2×3.000×0,0303 = 181,8 N·m.
+Por tanto, la transmisión por fricción propuesta no pasa la carga mayorada.
+Se requiere arrastre positivo comprobado sin cambiar las superficies de
+pieza, o un proceso alternativo. El [torneado excéntrico de CMZ](https://www.cmz.com/en/eccentric-turning/)
+ofrece un principio alternativo de seguimiento de herramienta; no acredita
+esta pieza ni permite seleccionar máquina o tiempo. Las rpm calculadas no
+son un límite admisible. Los estados intermedios, contrapesado en dos planos,
+sincronismo y barridos del útil siguen condicionando CIG-02M.
+
+UT-CIG-DEB-01 sigue como candidato, sin liberar inducción. El talón necesita
+área efectiva bajo carga, ley del muelle en contacto y reparto de fuerzas:
+`p = N_contacto/A_efectiva`. Los 40 N en libre no permiten calcular esa p ni
+elegir un área que aparente cumplir. La demostración requerida es el barrido
+y retorno en las cuatro redes, en Ø4,95 y Ø5,05 y con entrada excéntrica,
+seguido de probetas seccionadas que comprueben filo, huella y rebaba adherida.
+La óptica pedida debe enfocar 19,325–78,564 mm con iluminación que permita
+ver la silueta desde ambas bocas. Sus 5,319 píxeles teóricos para 0,15 mm no
+prueban contraste ni detección; hay que mostrar defectos conocidos en todas
+las regiones de cruce. Un filtro limpio no libera una región oculta.
+[COFA-X](https://www.heule.com/en/tools/deburring/x-bores/cofa-x) mantiene el
+mínimo publicado Ø5: no cubre toda la ventana. No se adopta AFM sin flujo y
+retirada de medio definidos. El tiempo de banco de 974,133 s/pieza, incluidos
+auxiliares, sigue siendo escenario, sin duración de retención. La secuencia
+conserva purga bidireccional, limpieza de ambos conos, inspección y secado
+antes de inducción; el secado necesita comprobarse, no deducirse del filtro.
+
 El [revenido descrito por Bodycote](https://www.bodycote.com/what-we-do/precision-heat-treatment/hardening-and-tempering-atmosphere-vacuum/tempering/)
 fundamenta ajustar propiedades después del temple, pero no ratifica 170 °C/2 h
 para esta inducción localizada. Se elimina la omisión basada solo en HRC.
@@ -1249,6 +1494,17 @@ definidas no hay cota superior fundada de R ni ocupación R/B adoptable.
 Los 9×10 s de temple y 180 s de enfriamiento continúan como hipótesis; no
 demuestran manipulación segura. Tras el tratamiento se retiene si la retirada
 necesaria sale de 0,15–0,45 mm; la profundidad austenizada no acredita d450.
+
+Las sumas reproducidas siguen siendo 285.474,369 s de residencia secuencial
+CUL y 6.591,741 s + R para CIG, sin colas ni retenciones. Preparación separada:
+465 y 1.020 s/pieza respectivamente. No se descuentan preparaciones compartidas:
+no está definida una agrupación que conserve referencias y herramienta.
+Los casos propios de extremos, torneado y excentricidad se conservan; el
+equilibrio entre V no los sustituye. La comprobación elástica permanece bajo
+el protocolo de [rigidez](rigidez-amarres.md), sin ejecutar FEM. Estas cribas
+no completan las intenciones del plan: faltan soluciones geométricas y de
+contacto que requieren desarrollo adicional considerable. El plan se conserva
+y los tiempos no se transfieren a planta.
 
 ## Esperas, calidad y retornos comunes
 

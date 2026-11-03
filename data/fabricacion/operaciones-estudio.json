@@ -1,0 +1,577 @@
+{
+  "evidencias_y_seleccion": {
+    "cad": {
+      "metodo": "MCP Fusion, importación temporal de cuatro F3D locales, inspección de cuerpos y cierre sin guardar; no se repiten mediciones de contactos ni conductos. Tras lectura queda solo Sin título sin modificar.",
+      "archivos": [
+        [
+          "preforma-culata-estudio.f3d",
+          "Estudio PF-CUL-02",
+          791,
+          5882129.18477822
+        ],
+        [
+          "culata-radios-estudio.f3d",
+          "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+          817,
+          5335771.687254947
+        ],
+        [
+          "preforma-ciguenal-estudio.f3d",
+          "Estudio PF-CIG-02",
+          133,
+          3886231.6946771373
+        ],
+        [
+          "ciguenal-estudio.f3d",
+          "P-CIG-5-C estudio: nudos interiores y puntas 140 grados",
+          176,
+          3552030.8532235133
+        ]
+      ],
+      "campos": [
+        "archivo_en_data/cad/estudio",
+        "cuerpo_unico",
+        "caras",
+        "volumen_mm3"
+      ],
+      "revision": "Corresponden a las firmas de estudio identificadas en data/cad/README.md; no son versiones de nube deducidas del nombre."
+    },
+    "coroplus": {
+      "toolguide": "Página de material abierta en sesión T3, My Workspace visible, sin nuevo cálculo. Se reutilizan consultas guardadas para evitar repetición; no se afirma sesión de resultados restaurada ni transferencia Fusion.",
+      "tool_library": "Ficha 6537640 abierta en T3: EH-ER32-25-025, ER to Coromant EH adaptor, Sandvik Coromant, Rotation symmetrical adaptor, Released. No se adopta para perfilado: su consulta previa es comparador de apertura.",
+      "url": "https://toollibrary.sandvik.coromant.com/#/detail/catalog/6537640",
+      "limite": "Complemento instalado y catálogo accesible no prueban importación ni compatibilidad del conjunto. Torneado se define manualmente con mango, salida y torreta en fichas."
+    },
+    "comparacion_desbarbado": {
+      "decision": "Conservar UT-CIG-DEB-01 del estudio para cruce y piloto corto para bocas; no escoger un proceso distinto sin validar su geometría. Es propuesta condicionada y estimable, no útil capaz.",
+      "cofa_x": "Mínimo 5,0 excluye parte de ventana 4,95–5,05. CBD es desarrollo a medida sin datos de esta pieza.",
+      "afm": "Alternativa de aplicación: requiere útil que fuerce flujo por cada red, proteger muñones, retirar medio y verificar residuos. Se descarta como base del tiempo por no haber medio/receta/limpieza para esta pieza.",
+      "piedra": "Una piedra nominal Ø5 no acredita entrada por Ø4,95. Cabe estudiar Ø3/4 para bocas exteriores con soporte; no se asigna cobertura de cruce oblicuo. No se usa el Ø5 como piloto.",
+      "inspeccion": "Óptica funcional frontal y probetas seccionadas del estudio existente; boroscopia aislada no acredita cobertura/residuos. Método y umbrales del diseño deben validarse, el filtro no demuestra por sí solo ausencia de rebaba adherida.",
+      "fuentes_nuevas": [
+        {
+          "url": "https://www.extrudehone.com/industry/deburring-the-art-of-removing-burrs/",
+          "hecho": "Fabricante describe AFM/MICROFLOW; fundamento de candidato, no receta."
+        },
+        {
+          "url": "https://www.kempf-tools.de/en/Tools/Deburring-Tools/Force-Controlled-Deburring-Tools/HSD-High-Speed-Deburring/",
+          "hecho": "Candidato de desbarbado, no validación dimensional ni ciclo de esta red."
+        }
+      ],
+      "procedencia": "Búsqueda ratificadora delegada autorizada GPT 6 Luna medium; se incorporan solo los candidatos documentados por HTML, sin usar cifras de corte o ciclos. No se incorporan fuentes PDF nuevas."
+    }
+  },
+  "estado": "propuesta_academica_condicionada_no_adoptada_en_planta",
+  "fecha": "2026-11-02",
+  "documento_dueno": "docs/rutas-fabricacion.md",
+  "recalculo": "scripts/uv.ps1 run --locked python scripts/calcular_ruta_completa.py",
+  "criterio": "Todas las cifras nuevas son hipótesis de ingeniería para escenarios, no tiempos de catálogo o medidos. Las bases referenciadas se leen al calcular. No incluye transporte entre edificios, colas ni retención de calidad.",
+  "preparacion": "Lote de lanzamiento de 20 piezas para recursos individuales; lavado CIG por seis. Preparación se amortiza, no se añade 20 veces. Cada fila reserva su preparación sin solaparla; es conservador si se comparte montaje. No equivale a dotación de máquinas.",
+  "escenarios": {
+    "factor_minimo": 0.8,
+    "factor_maximo": 1.5,
+    "significado": "Factores sobre cada duración nominal, no confianza estadística; las limitaciones geométricas no quedan cubiertas por variar tiempo.",
+    "revenido": "Total cigüeñal = suma publicada + R. R incluye carga, calentamiento, permanencia, enfriamiento y descarga. No acotado con evidencia disponible; R=0 no es escenario liberado. Dos horas de permanencia no equivalen a R.",
+    "espera_lote": "Para llegadas equiespaciadas cada a segundos, lote seis: espera media 2,5a, máxima 5a; no se fija a ni se simula planta."
+  },
+  "recursos": {
+    "centro_culata": "VF-4SS comparador; función necesaria BT40, ≥12000 rpm, útil indexable para ejes inclinados y lateral; recorridos y espacio con útil por verificar.",
+    "torno_extremos": "ST-30LY-EU comparador dimensional, BMT65; sin demostrar curva de par ni accesos.",
+    "torno_munones": "Máquina funcional doble plato, ≥900 mm útil, ≥350 mm giro; lunetas retráctiles sobre zonas fuera de corte.",
+    "torno_excentrico": "Máquina funcional según ficha, no función atribuida al torno comparador.",
+    "centro_conductos": "Centro funcional BT40, ≥5000 rpm, refrigeración interna, indexado de las ocho direcciones y útil de V.",
+    "induccion": "Equipo funcional según receta existente; FLEX 1.5 comparador, giro excéntrico pendiente.",
+    "rectificadora": "Equipo orbital funcional; JUCRANK comparador, amarre sin centros aún por validar."
+  },
+  "fuentes": {
+    "toolguide": "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-2026-10-28.json",
+    "perfilador": "data/fabricacion/perfilador-cajas.json",
+    "procesos": "data/fabricacion/soluciones-procesos-posteriores.json",
+    "acceso_lateral": "data/fabricacion/acceso-parcial-fresa-esferica-laterales.json",
+    "maquinas": "data/emplazamiento/fuentes/maquinas-candidatas-mecanizado.json"
+  },
+  "operaciones": [
+    {
+      "id": "CUL-R",
+      "funcion": "Recepción e identificación",
+      "recurso": "recepcion",
+      "caso": "MAN-CUL",
+      "herramienta": "Durómetro y medios dimensionales de recepción",
+      "condiciones": "Plan de suministro vigente",
+      "modelo": "manual",
+      "base": 120,
+      "auxiliares_s": {
+        "aproximacion": 0,
+        "cambios": 0,
+        "manipulacion": 30,
+        "control": 60
+      },
+      "preparacion_s_lote": 900,
+      "lote": 1,
+      "limite": "Acceso completo, rigidez y resultado en pieza por comprobar."
+    },
+    {
+      "id": "CUL-01.1",
+      "funcion": "Plano inferior sobre PF-CUL-02",
+      "recurso": "centro_culata",
+      "caso": "CUL-BRUTO",
+      "herramienta": "CoroMill Dura 1K233-2500-200-NB H10F; Weldon Ø25, cono BT40, salida funcional 65 mm",
+      "condiciones": "Consulta ToolGuide guardada: desbaste 12000 rpm, vf 10600; acabado vf 4030 mm/min; reservas según consulta",
+      "modelo": "inferior",
+      "base": null,
+      "auxiliares_s": {
+        "aproximacion": 40,
+        "cambios": 12,
+        "manipulacion": 90,
+        "control": 90
+      },
+      "preparacion_s_lote": 900,
+      "lote": 1,
+      "limite": "Acceso completo, rigidez y resultado en pieza por comprobar."
+    },
+    {
+      "id": "CUL-01.2",
+      "funcion": "Cierres superiores y retirada local de reservas de zapatas",
+      "recurso": "centro_culata",
+      "caso": "CUL-A",
+      "herramienta": "R245-125Q40-12H y RA245-076R25-12H, R245-12 T3 E-AL H10; árboles BT40 Ø40 y Ø25, salida funcional 100 mm",
+      "condiciones": "Consultas guardadas 2030/3420 rpm y vf 5880/6590; retirada local adicional con fresa Ø10, 3 labios, vc 200, fz 0,03",
+      "modelo": "cierres",
+      "base": null,
+      "auxiliares_s": {
+        "aproximacion": 40,
+        "cambios": 24,
+        "manipulacion": 90,
+        "control": 90
+      },
+      "preparacion_s_lote": 900,
+      "lote": 1,
+      "limite": "Acceso completo, rigidez y resultado en pieza por comprobar."
+    },
+    {
+      "id": "CUL-01.3",
+      "funcion": "Ambos laterales F004/F251",
+      "recurso": "centro_culata",
+      "caso": "CUL-A",
+      "herramienta": "Fresa esférica funcional Ø5, 2 labios, mango Ø5 hasta 35 mm del centro; pinza exterior Ø12 de 35 a 70 mm; BT40 detrás",
+      "condiciones": "vc 100 m/min, fz 0,02; paso transversal 0,10 mm de acabado, ae 1 mm en 3 capas de desbaste. Eje normal y 35° según acceso parcial. Altura teórica de cresta 0,0005 mm no prueba Ra",
+      "modelo": "laterales",
+      "base": null,
+      "auxiliares_s": {
+        "aproximacion": 120,
+        "cambios": 12,
+        "manipulacion": 180,
+        "control": 180
+      },
+      "preparacion_s_lote": 1200,
+      "lote": 1,
+      "limite": "Escenario de cobertura rectangular 567×81 mm por cara: no es trayectoria liberada. Dominios y transiciones restantes, preforma y voladizo pendientes. No se reutiliza tiempo de CoroMill que colisiona.",
+      "desarrollo_parcial": {
+        "evidencia": "data/fabricacion/recorrido-alb225-paso-18-fusion.json",
+        "caso": "CUL-LAT-DESB",
+        "alcance": "Desbaste32filas3capas,paso1.8,reserva0.7; propuesta academica condicionada. Semiacabado/acabado nominal reconstruido; criba direccional separa error normal y cobertura. No descartar ALB225 solo por flexion transversal ni acreditar Ra con fuerza escalar. Planos/bordes pendientes del CNC y rebajesR6 se asignan a continuacionEDM; tabla rectangular conservada solo como referencia y excluida del subtotal alternativo.",
+        "acabado_nominal_y_criba": "data/fabricacion/acabado-alb225-fusion.json",
+        "propuesta_estandar_parcial": "data/fabricacion/recorrido-alb225-estandar-fusion.json",
+        "alcance_estandar": "Semiacabado y acabado academico parcial ambos lados,z8.1..62.5; -Yx-560..-50,+Yx-513.9..-50,ALB225estandar salida40,HDC. Estados y tiempo incremental reproducibles. Momento referido a origen(-330,0,0) con brazo3D y reserva20%. Resto fuera del CNC asignado a EDM; no sumar el rectangular. Alternativa cuello25: fila50 solo referencia contextual, sin adopcion automatica.",
+        "integracion_CNC_EDM": "data/fabricacion/tiempos-laterales-desarrollados.json",
+        "estado_propuesta_lateral": "Incorporada como propuesta academica condicionada; cobertura nominal y destinos de adyacentes completos, acceso propio y limites comerciales explicitos. Dependencias de adopcion y tiempo parametrico en docs/rutas-fabricacion.md, sin liberar maquina ni pieza.",
+        "orden_alternativo": "data/fabricacion/tiempos-ruta-estudio.json#/alternativa_laterales_sin_ciclo_cerrado/orden_operaciones_CUL",
+        "continuacion_EDM": {
+          "caso": "CUL-LAT-EDM",
+          "evidencia": "data/fabricacion/comprobacion-edm-laterales.json",
+          "tiempo_s": null,
+          "alcance": "Cuatro poses con planos, bordes y rebajesR6 conformados; equilibrio y contactos. Tecnologia T5/cobre y prestaciones reales condicionan adopcion. Tiempo parametrico y sensibilidad de planificacion en evidencia: null no es cero y el ejemplo no reemplaza el escenario base como capacidad acreditada.",
+          "cobertura_adyacentes": "data/fabricacion/cobertura-adyacentes-laterales-fusion.json"
+        }
+      }
+    },
+    {
+      "id": "CUL-01.4",
+      "funcion": "Catorce caras parciales Ø11 de distribución",
+      "recurso": "centro_culata",
+      "caso": "CUL-A",
+      "herramienta": "Fresa esférica funcional Ø5 de paso 3, pinza exterior Ø12; acabado por interpolación de superficies parciales",
+      "condiciones": "vc 100, fz 0,02, 2 labios; recorrido supuesto 14×40 mm y 3 pasadas",
+      "modelo": "recorrido",
+      "base": {
+        "L_mm": 1680,
+        "D_mm": 5,
+        "vc": 100,
+        "z": 2,
+        "fz": 0.02
+      },
+      "auxiliares_s": {
+        "aproximacion": 60,
+        "cambios": 12,
+        "manipulacion": 0,
+        "control": 120
+      },
+      "preparacion_s_lote": 900,
+      "lote": 1,
+      "limite": "Acceso completo, rigidez y resultado en pieza por comprobar."
+    },
+    {
+      "id": "CUL-01.5G",
+      "funcion": "Ocho guías antes de cada caja",
+      "recurso": "centro_culata",
+      "caso": "CUL-CIERRES",
+      "herramienta": "Broca funcional Ø5,8, útil cortante 20 mm, mango Ø6; escariador especial Ø6,005 nominal 4 labios, corte 15 mm, mango Ø6; pinza precisión exterior Ø12 y salida 40 mm",
+      "condiciones": "Broca vc 80 y fn 0,10; escariador vc 30 y fn 0,05; avance útil supuesto 16 mm por eje; recepción del escariador y salto ≤0,001 mm",
+      "modelo": "guias",
+      "base": null,
+      "auxiliares_s": {
+        "aproximacion": 80,
+        "cambios": 96,
+        "manipulacion": 90,
+        "control": 180
+      },
+      "preparacion_s_lote": 1200,
+      "lote": 1,
+      "limite": "Acceso completo, rigidez y resultado en pieza por comprobar."
+    },
+    {
+      "id": "CUL-01.5C",
+      "funcion": "Apertura y perfilado de ocho cajas en misma referencia que su guía",
+      "recurso": "centro_culata",
+      "caso": "CUL-CIERRES",
+      "herramienta": "Fresa Ø20 y UT-CUL-P31/P35 con pinza de precisión Ø14 según perfilador-cajas.json",
+      "condiciones": "Reutilizar geometría y condiciones del perfilador y apertura; no CoroBore de radio incompatible",
+      "modelo": "cajas",
+      "base": null,
+      "auxiliares_s": {
+        "aproximacion": 80,
+        "cambios": 96,
+        "manipulacion": 0,
+        "control": 180
+      },
+      "preparacion_s_lote": 1200,
+      "lote": 1,
+      "limite": "Acceso completo, rigidez y resultado en pieza por comprobar."
+    },
+    {
+      "id": "CUL-02",
+      "funcion": "Desbarbado de zonas mecanizadas y pasos accesibles",
+      "recurso": "banco_culata",
+      "caso": "MAN-CUL",
+      "herramienta": "Rascador manual de filo pulido, fresa rotativa Ø3 en pinza Ø3 y cepillo de nylon sin abrasivo desprendible",
+      "condiciones": "3000 rpm como inicio de estudio, contacto ligero sin modificar nominales; 24 aristas/grupos a 5 s",
+      "modelo": "manual",
+      "base": 120,
+      "auxiliares_s": {
+        "aproximacion": 0,
+        "cambios": 10,
+        "manipulacion": 30,
+        "control": 120
+      },
+      "preparacion_s_lote": 600,
+      "lote": 1,
+      "limite": "Acceso completo, rigidez y resultado en pieza por comprobar."
+    },
+    {
+      "id": "CUL-03",
+      "funcion": "Lavado individual, aclarado y secado",
+      "recurso": "lavadora_culata",
+      "caso": "MAN-CUL",
+      "herramienta": "Cámara funcional 700×400×250 mm, colector guías y apoyos laterales a 15°",
+      "condiciones": "Ciclo supuesto ya definido, no EcoCflex 3L por tamaño insuficiente",
+      "modelo": "lavado_culata",
+      "base": null,
+      "auxiliares_s": {
+        "aproximacion": 0,
+        "cambios": 0,
+        "manipulacion": 0,
+        "control": 0
+      },
+      "preparacion_s_lote": 600,
+      "lote": 1,
+      "limite": "Acceso completo, rigidez y resultado en pieza por comprobar."
+    },
+    {
+      "id": "CUL-04",
+      "funcion": "Control final, identificación, protección y salida",
+      "recurso": "metrologia_culata",
+      "caso": "MAN-CUL",
+      "herramienta": "CMM, rugosímetro, extracción de limpieza y filtro, bastidor protegido",
+      "condiciones": "Medir características del diseño de estudio; supuesto 10 min de control por pieza, sin repetir controles intermedios; limpieza por muestreo no fijado industrialmente",
+      "modelo": "manual",
+      "base": 0,
+      "auxiliares_s": {
+        "aproximacion": 0,
+        "cambios": 0,
+        "manipulacion": 60,
+        "control": 600
+      },
+      "preparacion_s_lote": 900,
+      "lote": 1,
+      "limite": "Acceso completo, rigidez y resultado en pieza por comprobar."
+    },
+    {
+      "id": "CIG-R",
+      "funcion": "Recepción del forjado +QT",
+      "recurso": "recepcion",
+      "caso": "MAN-CIG",
+      "herramienta": "Durómetro y medios de recepción",
+      "condiciones": "No sustituir certificado por dureza nominal de catálogo",
+      "modelo": "manual",
+      "base": 120,
+      "auxiliares_s": {
+        "aproximacion": 0,
+        "cambios": 0,
+        "manipulacion": 30,
+        "control": 60
+      },
+      "preparacion_s_lote": 900,
+      "lote": 1,
+      "limite": "Acceso completo, rigidez y resultado en pieza por comprobar."
+    },
+    {
+      "id": "CIG-01",
+      "funcion": "Preparar ambos extremos con inversión",
+      "recurso": "torno_extremos",
+      "caso": "CIG-EXT",
+      "herramienta": "SDJCR 2020K 07 + DCMT 07 02 08-PM 4335; mango 20×20, salida 35 mm y torreta BMT65 mediante bloque",
+      "condiciones": "vc 149, fn 0,15, ap ≤0,8; dos caras y dos diámetros: recorrido equivalente supuesto 240 mm a Ø80",
+      "modelo": "torneado",
+      "base": {
+        "L_mm": 240,
+        "D_mm": 80,
+        "vc": 149,
+        "fn": 0.15
+      },
+      "auxiliares_s": {
+        "aproximacion": 40,
+        "cambios": 24,
+        "manipulacion": 120,
+        "control": 120
+      },
+      "preparacion_s_lote": 1200,
+      "lote": 1,
+      "limite": "Acceso completo, rigidez y resultado en pieza por comprobar."
+    },
+    {
+      "id": "CIG-02A",
+      "funcion": "Desbaste y premecanizado de cinco apoyos",
+      "recurso": "torno_munones",
+      "caso": "CIG-TOR",
+      "herramienta": "DSDNN 2020K 12 + SNMG 12 04 16-PR 4425; mango 20×20, salida 35 mm",
+      "condiciones": "vc 175, fn 0,30 reducido por ingeniería frente a 0,707 de consulta; 2 pasadas axiales hipotéticas desde la preforma hasta Ø64,6; verificar stock real",
+      "modelo": "apoyos",
+      "base": null,
+      "auxiliares_s": {
+        "aproximacion": 100,
+        "cambios": 12,
+        "manipulacion": 120,
+        "control": 120
+      },
+      "preparacion_s_lote": 1800,
+      "lote": 1,
+      "limite": "Acceso completo, rigidez y resultado en pieza por comprobar."
+    },
+    {
+      "id": "CIG-02M",
+      "funcion": "Cuatro muñequillas excéntricas",
+      "recurso": "torno_excentrico",
+      "caso": "CIG-EXC",
+      "herramienta": "Mismo conjunto SNMG; portapieza excéntrico doble sincronizado y contrapesado, sin centros nuevos",
+      "condiciones": "vc 120, fn 0,20 por ingeniería; 2 pasadas hasta Ø60,6, giro alrededor del eje de muñequilla; no atribuir esta función al ST-30LY",
+      "modelo": "munequillas",
+      "base": null,
+      "auxiliares_s": {
+        "aproximacion": 120,
+        "cambios": 12,
+        "manipulacion": 120,
+        "control": 180
+      },
+      "preparacion_s_lote": 2400,
+      "lote": 1,
+      "limite": "Máquina funcional con longitud útil ≥900 mm, giro libre ≥350 mm y doble plato excéntrico ajustable 44 mm; envolvente, par y dinámica sin validar. Lunetas fijas sobre eje principal incompatibles con órbita de 44 mm; exigir seguimiento orbital. Criba de par insuficiente para carga doble; no fijar rpm solo por vc."
+    },
+    {
+      "id": "CIG-02E",
+      "funcion": "Acabar brida y extremo sobre apoyos premecanizados",
+      "recurso": "torno_extremos",
+      "caso": "CIG-EXT",
+      "herramienta": "Conjunto DCMT anterior, pinzas partidas sobre apoyos y tope axial",
+      "condiciones": "vc 149, fn 0,15; recorrido supuesto 180 mm equivalente Ø80; no añadir roscas ni mecanizado de fijaciones de función desconocida",
+      "modelo": "torneado",
+      "base": {
+        "L_mm": 180,
+        "D_mm": 80,
+        "vc": 149,
+        "fn": 0.15
+      },
+      "auxiliares_s": {
+        "aproximacion": 40,
+        "cambios": 24,
+        "manipulacion": 120,
+        "control": 120
+      },
+      "preparacion_s_lote": 1200,
+      "lote": 1,
+      "limite": "Acceso completo, rigidez y resultado en pieza por comprobar."
+    },
+    {
+      "id": "CIG-02T",
+      "funcion": "Ocho taladros, orden apoyo y muñequilla por red",
+      "recurso": "centro_conductos",
+      "caso": "CIG-TAL",
+      "herramienta": "861.1-0500-100A1-GM GC34 y 930-V40-S-06-068; alternativa funcional de idéntica envolvente si no se suministra referencia en retirada",
+      "condiciones": "4890 rpm, fn 0,136, vf 665 mm/min, refrigeración interna según consulta; entradas/fondos de envolvente conservadora ≥120°",
+      "modelo": "taladros",
+      "base": null,
+      "auxiliares_s": {
+        "aproximacion": 160,
+        "cambios": 12,
+        "manipulacion": 90,
+        "control": 160
+      },
+      "preparacion_s_lote": 1200,
+      "lote": 1,
+      "limite": "Acceso completo, rigidez y resultado en pieza por comprobar."
+    },
+    {
+      "id": "CIG-02D",
+      "funcion": "Dos bocas y cruce interior por red; limpieza y control antes de inducción",
+      "recurso": "banco_conductos",
+      "caso": "CIG-DEB",
+      "herramienta": "UT-CIG-DEB-01 y piloto Ø4,70 existentes; pinza Ø4,1, husillo lento con límite de par 0,135 Nm y guía coaxial; óptica funcional Ø≤2",
+      "condiciones": "30 rpm y hélice 0,3 mm/vuelta, cálculo existente 402,133 s; añade 8 bocas×5 s de rotura exterior, 8×6 s pulsos y 4×20 s purga bidireccional",
+      "modelo": "desbarbado",
+      "base": null,
+      "auxiliares_s": {
+        "aproximacion": 80,
+        "cambios": 24,
+        "manipulacion": 60,
+        "control": 240
+      },
+      "preparacion_s_lote": 1800,
+      "lote": 1,
+      "limite": "Se elige el especial existente frente a AFM/COFA-X; falta presión del talón, barrido, filo y prueba de cobertura óptica. Retención antes de inducción hasta validar; no se adopta capacidad."
+    },
+    {
+      "id": "CIG-03",
+      "funcion": "Inducción y temple de nueve muñones",
+      "recurso": "induccion",
+      "caso": "CIG-TERM",
+      "herramienta": "Inductores funcionales partidos para Ø64,6 y Ø60,6, fuente 10 kHz, utillaje de giro por extremos sin centros nuevos",
+      "condiciones": "Receta térmica preliminar existente: calor e indexado; añadir temple 9×10 s y enfriamiento vigilado 180 s como hipótesis de tiempo, no receta metalúrgica",
+      "modelo": "induccion",
+      "base": null,
+      "auxiliares_s": {
+        "aproximacion": 0,
+        "cambios": 0,
+        "manipulacion": 60,
+        "control": 180
+      },
+      "preparacion_s_lote": 2400,
+      "lote": 1,
+      "limite": "No predice dureza/capa. El tiempo de revenido, si lo exige la receta cualificada, queda como variable R adicional; no se fija ni se omite del total condicionado."
+    },
+    {
+      "id": "CIG-04",
+      "funcion": "Rectificado de los nueve muñones",
+      "recurso": "rectificadora",
+      "caso": "CIG-RECT",
+      "herramienta": "Máquina funcional orbital, doble plato de extremos y lunetas desplazables; CBN vitrificado Ø650, 45 m/s, ancho del llano por familia; JUCRANK comparador",
+      "condiciones": "Pieza 0,35 m/s y avance 0,004 mm/rev según receta preliminar, sin invadir acuerdos",
+      "modelo": "rectificado",
+      "base": null,
+      "auxiliares_s": {
+        "aproximacion": 90,
+        "cambios": 30,
+        "manipulacion": 60,
+        "control": 180
+      },
+      "preparacion_s_lote": 2400,
+      "lote": 1,
+      "limite": "Acceso completo, rigidez y resultado en pieza por comprobar."
+    },
+    {
+      "id": "CIG-05",
+      "funcion": "Equilibrado, corrección nominal y repetición de medida",
+      "recurso": "equilibrado",
+      "caso": "CIG-EQ",
+      "herramienta": "Equilibradora funcional ≥40 kg y ≥800 mm; fresa Ø10, 3 labios, mango Ø10 y pinza Ø20, salida 40 mm en corrección",
+      "condiciones": "Medida 800/1200 rpm; 2 ciclos×60 s supuestos; corrección 4 bolsillos nominales a vc 120, fz 0,03 y recorrido supuesto total 500 mm",
+      "modelo": "equilibrado",
+      "base": null,
+      "auxiliares_s": {
+        "aproximacion": 40,
+        "cambios": 12,
+        "manipulacion": 120,
+        "control": 120
+      },
+      "preparacion_s_lote": 1200,
+      "lote": 1,
+      "limite": "Cuatro bolsillos del CAD corregido son escenario nominal, no corrección de rotor físico. Si requiere más medidas/correcciones se añade su duración."
+    },
+    {
+      "id": "CIG-06",
+      "funcion": "Lavado final de seis piezas simultáneas",
+      "recurso": "lavadora_ciguenal",
+      "caso": "MAN-CIG",
+      "herramienta": "PowerJet 960 como comparador dimensional; cesta funcional de seis, apoyos en extremos, copas sin obturar bocas",
+      "condiciones": "Ciclo existente incluye carga, drenaje y secado; no añadir otra carga a sus 202 s",
+      "modelo": "lavado_ciguenal",
+      "base": null,
+      "auxiliares_s": {
+        "aproximacion": 0,
+        "cambios": 0,
+        "manipulacion": 0,
+        "control": 0
+      },
+      "preparacion_s_lote": 900,
+      "lote": 6,
+      "limite": "Acceso completo, rigidez y resultado en pieza por comprobar."
+    },
+    {
+      "id": "CIG-07",
+      "funcion": "Control final, identificación, protección y salida",
+      "recurso": "metrologia_ciguenal",
+      "caso": "MAN-CIG",
+      "herramienta": "Metrología de forma, rugosímetro, limpieza por extracción y filtro, bastidor",
+      "condiciones": "Supuesto 8 min de control sin repetir inducción/rectificado; protección y manipulación 60 s",
+      "modelo": "manual",
+      "base": 0,
+      "auxiliares_s": {
+        "aproximacion": 0,
+        "cambios": 0,
+        "manipulacion": 60,
+        "control": 480
+      },
+      "preparacion_s_lote": 900,
+      "lote": 1,
+      "limite": "Acceso completo, rigidez y resultado en pieza por comprobar."
+    }
+  ],
+  "limites_esenciales": {
+    "excentrico": {
+      "volumen_preforma_mm3": 3886231.6946771373,
+      "caja_preforma_mm": [
+        [
+          -659.7,
+          -78,
+          -80
+        ],
+        [
+          73,
+          78,
+          80
+        ]
+      ],
+      "centro_volumen_preforma_mm": [
+        -371.5934973649291,
+        -2.3205692143066287e-06,
+        -0.0020305511422614654
+      ],
+      "procedencia": "Fusion MCP: PF-CIG-02 133 caras, cuerpo Estudio PF-CIG-02. Confirmados también PF-CUL-02 791 caras/5882129.18477822 mm3 y P-CIG-5-C 176 caras/3552030.8532235133 mm3. Originales sin guardar."
+    },
+    "lateral": {
+      "procedencia": "Fusion MCP 2026-11-02 CUL-E-02: 817 caras, 5335771.687254947 mm3; planos y=±90, índices base cero 52/299 de esta importación; cerrada sin guardar.",
+      "areas_planas_mm2": [
+        30830.978029527392,
+        30026.730310208404
+      ]
+    }
+  }
+}
