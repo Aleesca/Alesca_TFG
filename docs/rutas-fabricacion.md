@@ -572,6 +572,55 @@ alternativa parcial no se suma al escenario rectangular ni sustituye
 CUL-01.3 completo. Los tiempos de semiacabado, acabado y bordes todavía
 no constituyen una operación de ruta; no se les asigna cero.
 
+El [estudio de acabado sobre ese desbaste](../data/fabricacion/acabado-alb225-fusion.json)
+reconstruye tres capas de semiacabado, puntas |Y|=90,4/90,2/90,1 mm,
+paso 0,6 mm y 93 filas, y una capa nominal final a 90,001 mm, paso
+0,18 mm y 307 filas. Conserva el rectángulo, el montaje y los originales.
+Los barridos y enlaces entre filas no invaden el sólido final; cuello,
+mango y HDC hasta gauge siguen dentro de la envolvente comprobada.
+El residuo recto baja a 29,466/30,703 mm³ y las bandas completas quedan
+en 21.225,602/21.226,491 mm³, −Y/+Y. Son estados geométricos nominales,
+sin incorporar flexión al sólido.
+
+La partición residual localiza aproximadamente 729 mm³ por lado en la
+banda inferior, 19.561 en la superior, 505 en el extremo X negativo y
+401 en el positivo. La banda superior contiene los 304 mm³ del dominio
+inclinado previo: no se suman otra vez. Las cajas y una discrepancia de
+integración BRep de hasta 0,351 mm³ quedan en la ficha; no se oculta esa
+diferencia ajustando volúmenes. Estas bandas necesitan recorridos propios;
+su volumen no representa automáticamente material para EDM.
+
+La criba incluye las crestas heredadas al calcular la penetración siguiente.
+A 100 mm/min, el modelo estima 0,161 mm de flexión transversal en la
+última capa. Esa magnitud no es directamente error normal del plano:
+con eje Y normal al lateral, la flexión desplaza la esfera en X/Z. La
+sensibilidad anterior de limitarla a 5 µm, que daría fz=0,098 µm, se
+conserva como cálculo hipotético, pero no fundamenta por sí sola el
+descarte de la herramienta ni una exigencia de avance tan pequeño.
+
+El cálculo direccional separa compresión axial y acortamiento de segundo
+orden por flexión. Bajo las mismas hipótesis de sección efectiva, módulo
+y fuerza escalar, estima 0,448 µm de desplazamiento normal en la última
+capa a 100 mm/min. Este valor tampoco acredita el error real: no incluye
+portaherramientas, pieza, vibración ni fuerzas de filo. La limitación del
+modelo escalar aparece además en la cobertura: si el desplazamiento Z
+variase entre sus extremos de una fila a otra, el paso efectivo podría
+alcanzar 0,502 mm y la cresta geométrica 12,612 µm, frente a la cresta
+nominal de 1,621 µm. No son valores de Ra ni una predicción de que esa
+alternancia ocurra.
+
+Por tanto, la geometría nominal y la criba no bastan para adoptar ni para
+descartar físicamente la ALB225 como acabado. El siguiente cálculo debe
+resolver las componentes y su variación entre filas, comprobar cobertura
+con desplazamientos y comparar una alternativa más rígida si reduce esa
+sensibilidad. Los tiempos de avance submicrométrico son sensibilidades
+matemáticas, no tiempos de ruta.
+
+Se reproduce con [fusion_acabado_alb225.py](../scripts/fusion_acabado_alb225.py)
+mediante MCP Fusion y `scripts/uv.ps1 run --locked python
+scripts/calcular_acabado_alb225.py`. Las comprobaciones incluyen firmas CAD,
+estados encadenados, coincidencia del desbaste inicial, invasiones y balances.
+
 ### Acabado de las ocho cajas con perfilador especial
 
 Se define UT-CUL-P31 para escape y UT-CUL-P35 para admisión: perfiladores
