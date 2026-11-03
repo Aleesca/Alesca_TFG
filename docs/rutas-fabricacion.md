@@ -1422,6 +1422,20 @@ no se suman otra vez al escenario. Este desarrollo incorpora las seis
 intenciones del encargo como propuestas y escenarios condicionados, sin
 atribuir resultados físicos, cerrar FEM o modificar los requisitos.
 
+## Desarrollo pendiente del montaje excéntrico CIG-02M
+
+La [lectura específica en Fusion](../data/fabricacion/geometria-montaje-excentrico-fusion.json)
+reidentifica preforma y objetivo por cuerpo, caras y volumen; los originales
+no se modificaron. Hay dos fases de eje colineales, 0/180/180/0; las cuatro
+orientaciones de carga de CIG-EXC no son cuatro fases distintas. El tramo
+cilíndrico de cada muñequilla mide 38 mm; eso no acredita hombros, radios ni
+acceso del portaherramientas.
+
+`estudio/estados-ciguenal-hipotesis/` conserva cinco STEP y un F3D con los
+estados hipotéticos de entrada CIG-02M y tras cada muñequilla. Propiedades y
+pruebas están en `estados_hipoteticos`. Conservan los extremos y enlaces de
+la preforma: no constituyen preparación vigente ni sustituyen los originales.
+
 ## Cribas de los límites esenciales
 
 Las entradas de estas cribas están en

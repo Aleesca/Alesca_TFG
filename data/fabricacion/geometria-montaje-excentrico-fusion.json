@@ -1,0 +1,395 @@
+{
+  "fecha": "2026-11-03",
+  "procedencia": "MCP Fusion; importaciones temporales F3D, propiedades HighCalculationAccuracy, cerradas sin guardar. Sin cambios en originales.",
+  "alcance": "Geometría medida de preforma y objetivo; cinco estados intermedios hipotéticos en estados_hipoteticos. Sin barrido del conjunto. Densidad de estudio explícita para los derivados; no valida material asignado.",
+  "disenos": [
+    {
+      "archivo": "preforma-ciguenal-estudio.f3d",
+      "cuerpo": "Estudio PF-CIG-02",
+      "caras": 133,
+      "volumen_mm3": 3886230.722317953,
+      "centro_volumen_mm": [
+        -371.5934973649291,
+        -2.3205692143066287e-06,
+        -0.0020305511422614654
+      ],
+      "muñequillas": [
+        {
+          "diametro_mm": 65,
+          "y_mm": 0,
+          "z_mm": 44,
+          "x_min_mm": -545,
+          "x_max_mm": -507
+        },
+        {
+          "diametro_mm": 65,
+          "y_mm": 0,
+          "z_mm": -44,
+          "x_min_mm": -431,
+          "x_max_mm": -393.00000000000006
+        },
+        {
+          "diametro_mm": 65,
+          "y_mm": 0,
+          "z_mm": -44,
+          "x_min_mm": -317,
+          "x_max_mm": -279
+        },
+        {
+          "diametro_mm": 65,
+          "y_mm": 0,
+          "z_mm": 44,
+          "x_min_mm": -203.00000000000006,
+          "x_max_mm": -165
+        }
+      ]
+    },
+    {
+      "archivo": "ciguenal-estudio.f3d",
+      "cuerpo": "P-CIG-5-C estudio: nudos interiores y puntas 140 grados",
+      "caras": 176,
+      "volumen_mm3": 3552033.353961709,
+      "centro_volumen_mm": [
+        -369.0880921488481,
+        -0.012298165343055459,
+        -0.0034273349932163466
+      ],
+      "muñequillas": [
+        {
+          "diametro_mm": 60,
+          "y_mm": 0,
+          "z_mm": 44,
+          "x_min_mm": -203,
+          "x_max_mm": -165
+        },
+        {
+          "diametro_mm": 60,
+          "y_mm": 0,
+          "z_mm": -44,
+          "x_min_mm": -317,
+          "x_max_mm": -279
+        },
+        {
+          "diametro_mm": 60,
+          "y_mm": 0,
+          "z_mm": -44,
+          "x_min_mm": -431,
+          "x_max_mm": -393.00000000000006
+        },
+        {
+          "diametro_mm": 60,
+          "y_mm": 0,
+          "z_mm": 44,
+          "x_min_mm": -545,
+          "x_max_mm": -507
+        }
+      ]
+    }
+  ],
+  "estados_hipoteticos": {
+    "script": "scripts/fusion_estados_montaje_excentrico.py",
+    "densidad_kg_m3": 7800,
+    "fuente_densidad": "docs/diseno-fabricacion-estudio.md; hipótesis homogénea",
+    "firma_original_sha256": "29826255c14387203ca063c0939e7a353c38e2d8bfcbeec84ce7be72e74dd2ad",
+    "definicion": "Extremos y transiciones de PF-CIG-02 intactos; cinco tramos cilíndricos de apoyos a Ø64,6; retirada de cada tramo cilíndrico de muñequilla a Ø60,6. Orden propuesto 1-4-2-3. Sin taladros posteriores.",
+    "ambiguedades": [
+      "CIG-01 no define diámetro, longitud ni posición axial de caras preparadas; recorrido equivalente 240 mm no define un sólido.",
+      "CIG-02A no define el contorno de enlace ni límites de retirada en hombros/radios; aquí solo se retira en las caras cilíndricas medidas.",
+      "CIG-02M define diámetro final pero no hombros/radios ni diámetro de primera pasada. Estados tras muñequilla completa, no tras cada pasada."
+    ],
+    "reserva": "Ø60,6 y Ø64,6 dejan 0,30 mm radial respecto de Ø60 y Ø64. No se acredita reserva normal en radios ni recuperación de posición.",
+    "convencion_inercia": "Origen y ejes del CAD; seis parciales devueltos por getXYZMomentsOfInertia, kg cm² convertidos a kg m² y escalados a densidad 7800. Diagonales centrales por Steiner. No atribuir al material CAD.",
+    "apoyos_tramos_medidos": [
+      {
+        "radio_mm": 34.5,
+        "y_mm": 0.0,
+        "z_mm": 0.0,
+        "x_mm": [
+          -636.5857864376269,
+          -567.4142135623731
+        ],
+        "area_mm2": 14994.314457568245
+      },
+      {
+        "radio_mm": 34.5,
+        "y_mm": 0.0,
+        "z_mm": 0.0,
+        "x_mm": [
+          -484.5857864376269,
+          -453.4142135623731
+        ],
+        "area_mm2": 6757.058519855798
+      },
+      {
+        "radio_mm": 34.5,
+        "y_mm": 0.0,
+        "z_mm": 0.0,
+        "x_mm": [
+          -370.58578643762695,
+          -339.4142135623731
+        ],
+        "area_mm2": 6757.058519855798
+      },
+      {
+        "radio_mm": 34.5,
+        "y_mm": 0.0,
+        "z_mm": 0.0,
+        "x_mm": [
+          -256.5857864376269,
+          -225.4142135623731
+        ],
+        "area_mm2": 6757.058519855801
+      },
+      {
+        "radio_mm": 34.5,
+        "y_mm": 0.0,
+        "z_mm": 0.0,
+        "x_mm": [
+          -142.58578643762692,
+          -80.50000000000355
+        ],
+        "area_mm2": 13458.32928896998
+      }
+    ],
+    "munequillas_tramos_medidos": [
+      {
+        "radio_mm": 32.5,
+        "y_mm": 0.0,
+        "z_mm": 44.0,
+        "x_mm": [
+          -545.0,
+          -507.0
+        ],
+        "area_mm2": 7759.733854366783
+      },
+      {
+        "radio_mm": 32.5,
+        "y_mm": 0.0,
+        "z_mm": -44.0,
+        "x_mm": [
+          -431.0,
+          -393.00000000000006
+        ],
+        "area_mm2": 7759.733854366783
+      },
+      {
+        "radio_mm": 32.5,
+        "y_mm": 0.0,
+        "z_mm": -44.0,
+        "x_mm": [
+          -317.0,
+          -279.0
+        ],
+        "area_mm2": 7759.7338543667975
+      },
+      {
+        "radio_mm": 32.5,
+        "y_mm": 0.0,
+        "z_mm": 44.0,
+        "x_mm": [
+          -203.00000000000006,
+          -165.0
+        ],
+        "area_mm2": 7759.7338543667975
+      }
+    ],
+    "superficies_extremos_preforma": [
+      {
+        "radio_mm": 78.00000000000001,
+        "y_mm": 0.0,
+        "z_mm": 0.0,
+        "x_mm": [
+          -659.7,
+          -640.0
+        ],
+        "area_mm2": 9654.74254301215
+      },
+      {
+        "radio_mm": 18.0,
+        "y_mm": 0.0,
+        "z_mm": 0.0,
+        "x_mm": [
+          -76.00000000000001,
+          73.0
+        ],
+        "area_mm2": 16851.502993855654
+      }
+    ],
+    "estados": [
+      {
+        "estado": "H0-entrada-CIG-02M",
+        "hipotetico": true,
+        "munequillas_retiradas": [],
+        "archivo": "data/cad/estudio/estados-ciguenal-hipotesis/H0-entrada-CIG-02M.step",
+        "caras": 143,
+        "solidos": 1,
+        "volumen_mm3": 3782455.0133201745,
+        "masa_kg": 29.50314910389736,
+        "centro_mm": [
+          -371.80830115279235,
+          8.739020227922213e-06,
+          -0.0020720715975258365
+        ],
+        "inercia_origen_API_kg_m2_orden_xx_yy_zz_xy_yz_xz": [
+          0.060206806185826495,
+          5.088482677056809,
+          5.066581029849897,
+          6.731181368697434e-08,
+          1.2547388701932505e-08,
+          -1.82256811743672e-05
+        ],
+        "inercia_central_diagonal_kg_m2": [
+          0.06020680605915304,
+          1.00992566257759,
+          0.9880240154973468
+        ],
+        "verificacion_reimportacion_STEP": {
+          "solidos": 1,
+          "diferencia_volumen_mm3": 2.0076579600572586
+        }
+      },
+      {
+        "estado": "H1-tras-M1",
+        "hipotetico": true,
+        "munequillas_retiradas": [
+          1
+        ],
+        "archivo": "data/cad/estudio/estados-ciguenal-hipotesis/H1-tras-M1.step",
+        "caras": 145,
+        "solidos": 1,
+        "volumen_mm3": 3765961.4005614114,
+        "masa_kg": 29.374498924379004,
+        "centro_mm": [
+          -371.1329946637182,
+          8.777351012746715e-06,
+          -0.1947859792788954
+        ],
+        "inercia_origen_API_kg_m2_orden_xx_yy_zz_xy_yz_xz": [
+          0.059830739844165204,
+          5.0525602125427005,
+          5.030907632075634,
+          6.731267686933279e-08,
+          1.2547315218835138e-08,
+          -0.002995705437397503
+        ],
+        "inercia_central_diagonal_kg_m2": [
+          0.05982962532932891,
+          1.0065244365216968,
+          0.9848729705694614
+        ],
+        "verificacion_reimportacion_STEP": {
+          "solidos": 1,
+          "diferencia_volumen_mm3": 2.0076579595915973
+        }
+      },
+      {
+        "estado": "H2-tras-M4",
+        "hipotetico": true,
+        "munequillas_retiradas": [
+          1,
+          4
+        ],
+        "archivo": "data/cad/estudio/estados-ciguenal-hipotesis/H2-tras-M4.step",
+        "caras": 147,
+        "solidos": 1,
+        "volumen_mm3": 3749467.787802647,
+        "masa_kg": 29.245848744860645,
+        "centro_mm": [
+          -371.9561779321308,
+          8.81601905487124e-06,
+          -0.3891953534885359
+        ],
+        "inercia_origen_API_kg_m2_orden_xx_yy_zz_xy_yz_xz": [
+          0.05945467350250385,
+          5.0478765846192335,
+          5.026473070892013,
+          6.731296853162348e-08,
+          1.2547241713036782e-08,
+          -0.004037257291251139
+        ],
+        "inercia_central_diagonal_kg_m2": [
+          0.05945024354537681,
+          1.0016680862853873,
+          0.9802690025152891
+        ],
+        "verificacion_reimportacion_STEP": {
+          "solidos": 1,
+          "diferencia_volumen_mm3": 2.007657960988581
+        }
+      },
+      {
+        "estado": "H3-tras-M2",
+        "hipotetico": true,
+        "munequillas_retiradas": [
+          1,
+          4,
+          2
+        ],
+        "archivo": "data/cad/estudio/estados-ciguenal-hipotesis/H3-tras-M2.step",
+        "caras": 149,
+        "solidos": 1,
+        "volumen_mm3": 3732974.1750438833,
+        "masa_kg": 29.11719856534229,
+        "centro_mm": [
+          -371.77925002864214,
+          8.85502876619215e-06,
+          -0.19650724747399081
+        ],
+        "inercia_origen_API_kg_m2_orden_xx_yy_zz_xy_yz_xz": [
+          0.05907860716131923,
+          5.025710941101861,
+          5.004556494114009,
+          6.731367335189135e-08,
+          1.2547315286938101e-08,
+          -0.0017050868380838794
+        ],
+        "inercia_central_diagonal_kg_m2": [
+          0.059077482797831836,
+          1.001136141412446,
+          0.9799828187880779
+        ],
+        "verificacion_reimportacion_STEP": {
+          "solidos": 1,
+          "diferencia_volumen_mm3": 2.007657960988581
+        }
+      },
+      {
+        "estado": "H4-tras-M3",
+        "hipotetico": true,
+        "munequillas_retiradas": [
+          1,
+          4,
+          2,
+          3
+        ],
+        "archivo": "data/cad/estudio/estados-ciguenal-hipotesis/H4-tras-M3.step",
+        "caras": 151,
+        "solidos": 1,
+        "volumen_mm3": 3716480.562285119,
+        "masa_kg": 28.98854838582393,
+        "centro_mm": [
+          -372.10667979968764,
+          8.894384725024157e-06,
+          -0.0021088551008541442
+        ],
+        "inercia_origen_API_kg_m2_orden_xx_yy_zz_xy_yz_xz": [
+          0.058702540820134666,
+          5.013958243114697,
+          4.9930528628662145,
+          6.731415515765547e-08,
+          1.2547388815437443e-08,
+          -1.8225685071491173e-05
+        ],
+        "inercia_central_diagonal_kg_m2": [
+          0.058702540691212474,
+          1.0001058188093692,
+          0.979200438689805
+        ],
+        "verificacion_reimportacion_STEP": {
+          "solidos": 1,
+          "diferencia_volumen_mm3": 2.0076579614542425
+        }
+      }
+    ]
+  }
+}

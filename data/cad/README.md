@@ -20,6 +20,16 @@ Cada operación debe representar el estado de material que realmente mecaniza.
 Los dos extremos del proceso no sustituyen automáticamente sus estados
 intermedios, que se definirán cuando la operación los necesite.
 
+`estudio/estados-ciguenal-hipotesis/` contiene cinco STEP separados y un
+F3D con los estados hipotéticos de entrada CIG-02M y tras cada muñequilla.
+Esos archivos son la geometría guardada. La definición, propiedades y
+comprobación de reimportación están solo en
+[`estados_hipoteticos`](../fabricacion/geometria-montaje-excentrico-fusion.json).
+El script de captura se retiró; su huella queda en ese JSON.
+Conservan los extremos y enlaces de la preforma: no constituyen preparación
+vigente ni sustituyen los originales. La limitación y transferencia se
+explican en [la ruta](../../docs/rutas-fabricacion.md#desarrollo-pendiente-del-montaje-excéntrico-cig-02m).
+
 Los archivos y sus comprobaciones están identificados en
 [estudio-fabricacion-fusion.json](../../results/definicion-piezas/estudio-fabricacion-fusion.json)
 y, para CUL-E-02, en
