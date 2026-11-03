@@ -621,6 +621,8 @@ mediante MCP Fusion y `scripts/uv.ps1 run --locked python
 scripts/calcular_acabado_alb225.py`. Las comprobaciones incluyen firmas CAD,
 estados encadenados, coincidencia del desbaste inicial, invasiones y balances.
 
+La [criba de 240 casos](../data/fabricacion/criba-rigidez-laterales-fusion.json)
+identifica acceso funcional en −Y, Z=22,5…62,5 mm, con salida de 40 mm.
 ### Acabado de las ocho cajas con perfilador especial
 
 Se define UT-CUL-P31 para escape y UT-CUL-P35 para admisión: perfiladores
