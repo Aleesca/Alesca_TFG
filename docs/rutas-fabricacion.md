@@ -267,6 +267,14 @@ adicional, con sus propios límites. La reserva medida por sí sola no
 fundamenta número de pasadas, avances o tiempos. La tabla base de CUL-01.3
 conserva el rectangular como referencia; la alternativa desarrollada enlaza
 los recorridos CNC y el modelo EDM sin sumar ambos escenarios.
+El inventario BRep identifica los contornos completos de ambos planos,
+incluidos los huecos y las superficies adyacentes. Los estados de retirada
+por capas son objetivos geométricos ideales, cada lado desde la preforma;
+no representan aún pasadas ejecutables ni la secuencia sobre cierres terminados.
+
+La fresa plana funcional Ø5 con eje normal evita la pieza en tres posiciones
+de interior y borde ensayadas por lado, pero invade el sólido al acercarse
+a la esquina inferior izquierda. Estos sondeos no prueban su recorrido.
 ### Acabado de las ocho cajas con perfilador especial
 
 Se define UT-CUL-P31 para escape y UT-CUL-P35 para admisión: perfiladores
