@@ -766,6 +766,33 @@ conservan en el índice CAD. Gap de 0,01 mm y reserva frontal de 1 µm son
 dimensiones de diseño a contrastar con la tecnología del generador, no
 prestaciones medidas en AlSi7MgCu0.5 T5.
 
+El [montaje EDM](../data/fabricacion/montaje-edm-laterales-fusion.json)
+comprueba en Fusion las cuatro poses, el barrido continuo de 20 mm de
+aproximación y retirada, la herramienta conductora frente al final y el
+espacio del cassette, bastidor, placa, mango y una envolvente funcional de
+cabezal. Se conserva el cassette con sus tres pares de contactos; se
+reorienta y palpa fuera del tanque, con el electrodo completamente retirado.
+La envolvente de cabezal es un requisito de admisión, no un modelo comercial
+de GF. La comparadora FORM P600 queda condicionada a ese frente y a la
+resistencia y retención del portaelectrodo y bastidor propios.
+
+Se conserva esta continuación EDM para los cuatro dominios objetivo. La
+admisión de electrodos se concreta en la comprobación enlazada a continuación:
+el conjunto principal conformado de 44,574 kg deja 5,426 kg de margen respecto a los
+50 kg generales publicados. El folleto archivado, páginas 20–21, limita a
+25 kg el electrodo en mandril automático de los ejes C Standard y Accura;
+ambos quedan excluidos para el principal. Se conserva la interfaz propia
+no rotativa con cambio manual. La cota mesa–mandril de 150/600 mm lleva la
+nota de configuración C-Axis Eco + System 3R Macro: el límite de 600 mm
+ensayado en el modelo sigue siendo un requisito para la cadena axial propia,
+sin acreditar su conexión con esa configuración comercial. La proyección
+exterior completa por lado, antes de separar el rincón, es aproximadamente
+389 cm²; no equivale al área
+instantánea de descarga. El margen de masa y la ausencia de un límite
+publicado de área no acreditan la tecnología del frente. Si esta exige
+segmentar, habrá que actualizar electrodos, cambios y tiempos; no se
+presupone que conserve el ciclo del frente completo.
+
 Los cuatro rebajes R6 desplazan su centro desde |Y| = 98 en la preforma
 hasta 96 mm en el final; cada uno conserva 300 mm³ tras el CNC. La
 ampliación conformada del principal reproduce esos frentes y protege sus

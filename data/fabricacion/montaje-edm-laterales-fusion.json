@@ -1,0 +1,346 @@
+{
+  "script": "scripts/fusion_montaje_edm_laterales.py",
+  "fuentes_cad": [
+    {
+      "archivo": "data\\cad\\estudio\\preforma-culata-estudio.f3d",
+      "sha256": "5808f4387d98d696856ec83776472fa871c7a73da5772229bdcdf9362ab0be0f",
+      "cuerpo": "Estudio PF-CUL-02",
+      "caras": 791,
+      "volumen_mm3": 5882129.18477822
+    },
+    {
+      "archivo": "data\\cad\\estudio\\culata-radios-estudio.f3d",
+      "sha256": "68caa5d6f3058122ef2d5806cda5477b77caeefb45a4429e8ae5cc3ffbe6517e",
+      "cuerpo": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "caras": 817,
+      "volumen_mm3": 5335771.687254947
+    }
+  ],
+  "electrodos": "data/fabricacion/electrodos-laterales-fusion.json",
+  "poses": [
+    {
+      "lado": 1,
+      "dominio": "principal",
+      "inclinacion_grados": 0,
+      "matriz_rotacion_filas": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          -0.0,
+          -1.0
+        ],
+        [
+          0,
+          1.0,
+          -0.0
+        ]
+      ],
+      "traslacion_maquina_mm": [
+        325,
+        45.0,
+        170.0
+      ],
+      "envolvente_montaje_mm": [
+        910,
+        400,
+        320.0
+      ],
+      "altura_interfaz_ram_mm": 498.01099999999997,
+      "holgura_axial_cabezal_montaje_mm": 78.01099999999997,
+      "invasion_final_barrido_electrodo_mm3": 0,
+      "max_interseccion_util_barrido_mm3": 0,
+      "interseccion_preforma_estacion20_mm3": 0,
+      "partes_no_cortantes": [
+        {
+          "parte": "placa_electrodo",
+          "max_interseccion_mm3": 0
+        },
+        {
+          "parte": "mango",
+          "max_interseccion_mm3": 0
+        },
+        {
+          "parte": "cabezal_requisito",
+          "max_interseccion_mm3": 0
+        }
+      ],
+      "masa_cobre_hipotesis_kg": 38.45679108223103,
+      "portaelectrodo_hipotesis_kg": 6.1176126748009905
+    },
+    {
+      "lado": 1,
+      "dominio": "superior_oblicuo",
+      "inclinacion_grados": 45,
+      "matriz_rotacion_filas": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          -0.7071067811865476,
+          -0.7071067811865476
+        ],
+        [
+          0,
+          0.7071067811865476,
+          -0.7071067811865476
+        ]
+      ],
+      "traslacion_maquina_mm": [
+        325,
+        31.81980515339464,
+        235.667568261897
+      ],
+      "envolvente_montaje_mm": [
+        910,
+        400,
+        387.6955262170047
+      ],
+      "altura_interfaz_ram_mm": 526.402743220076,
+      "holgura_axial_cabezal_montaje_mm": 38.707217003071264,
+      "invasion_final_barrido_electrodo_mm3": 0,
+      "max_interseccion_util_barrido_mm3": 0,
+      "interseccion_preforma_estacion20_mm3": 0,
+      "partes_no_cortantes": [
+        {
+          "parte": "placa_electrodo",
+          "max_interseccion_mm3": 0
+        },
+        {
+          "parte": "mango",
+          "max_interseccion_mm3": 0
+        },
+        {
+          "parte": "cabezal_requisito",
+          "max_interseccion_mm3": 0
+        }
+      ],
+      "masa_cobre_hipotesis_kg": 0.2371353599999997,
+      "portaelectrodo_hipotesis_kg": 6.1176126748009905
+    },
+    {
+      "lado": -1,
+      "dominio": "principal",
+      "inclinacion_grados": 0,
+      "matriz_rotacion_filas": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          -0.0,
+          1.0
+        ],
+        [
+          0,
+          -1.0,
+          -0.0
+        ]
+      ],
+      "traslacion_maquina_mm": [
+        325,
+        -45.0,
+        170.0
+      ],
+      "envolvente_montaje_mm": [
+        910,
+        400,
+        320.0
+      ],
+      "altura_interfaz_ram_mm": 498.01099999999997,
+      "holgura_axial_cabezal_montaje_mm": 78.01099999999997,
+      "invasion_final_barrido_electrodo_mm3": 0,
+      "max_interseccion_util_barrido_mm3": 0,
+      "interseccion_preforma_estacion20_mm3": 0,
+      "partes_no_cortantes": [
+        {
+          "parte": "placa_electrodo",
+          "max_interseccion_mm3": 0
+        },
+        {
+          "parte": "mango",
+          "max_interseccion_mm3": 0
+        },
+        {
+          "parte": "cabezal_requisito",
+          "max_interseccion_mm3": 0
+        }
+      ],
+      "masa_cobre_hipotesis_kg": 38.45679108223103,
+      "portaelectrodo_hipotesis_kg": 6.1176126748009905
+    },
+    {
+      "lado": -1,
+      "dominio": "superior_oblicuo",
+      "inclinacion_grados": 45,
+      "matriz_rotacion_filas": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          -0.7071067811865476,
+          0.7071067811865476
+        ],
+        [
+          0,
+          -0.7071067811865476,
+          -0.7071067811865476
+        ]
+      ],
+      "traslacion_maquina_mm": [
+        325,
+        -31.81980515339464,
+        235.667568261897
+      ],
+      "envolvente_montaje_mm": [
+        910,
+        400,
+        387.6955262170047
+      ],
+      "altura_interfaz_ram_mm": 526.402743220076,
+      "holgura_axial_cabezal_montaje_mm": 38.707217003071264,
+      "invasion_final_barrido_electrodo_mm3": 0,
+      "max_interseccion_util_barrido_mm3": 0,
+      "interseccion_preforma_estacion20_mm3": 0,
+      "partes_no_cortantes": [
+        {
+          "parte": "placa_electrodo",
+          "max_interseccion_mm3": 0
+        },
+        {
+          "parte": "mango",
+          "max_interseccion_mm3": 0
+        },
+        {
+          "parte": "cabezal_requisito",
+          "max_interseccion_mm3": 0
+        }
+      ],
+      "masa_cobre_hipotesis_kg": 0.2371353599999997,
+      "portaelectrodo_hipotesis_kg": 6.1176126748009905
+    }
+  ],
+  "bastidor_funcional": {
+    "columnas_y_travesanos_cajas_locales_mm": [
+      [
+        [
+          -780,
+          -150,
+          -65
+        ],
+        [
+          -750,
+          150,
+          155
+        ]
+      ],
+      [
+        [
+          100,
+          -150,
+          -65
+        ],
+        [
+          130,
+          150,
+          155
+        ]
+      ],
+      [
+        [
+          -750,
+          -100,
+          -65
+        ],
+        [
+          100,
+          -70,
+          -45
+        ]
+      ],
+      [
+        [
+          -750,
+          70,
+          -65
+        ],
+        [
+          100,
+          100,
+          -45
+        ]
+      ]
+    ],
+    "base_maquina_mm": [
+      910,
+      400,
+      20
+    ],
+    "mesa_nominal_mm": [
+      750,
+      600
+    ],
+    "voladizo_base_sobre_mesa_X_mm": 80,
+    "montaje": "Bastidor propio con cassette del CUL-LAT-DESB; dos apoyos extremos y travesanos sobre cara trasera del plato original. La pieza conserva sus tres pares de contactos y aprietes. Reubicar cassette completo fuera del tanque y fijar en cunas de las cuatro orientaciones; palpar A/plano basal y extremo, sin relocalizar contra crestas laterales. Anclajes y resistencia no certificados."
+  },
+  "envolvente_cabezal_funcional": {
+    "diametro_mm": 300,
+    "proyeccion_frontal_desde_interfaz_mm": 100,
+    "longitud_trasera_mm": 200,
+    "procedencia": "Requisito de admision del equipo/portaelectrodo, no CAD ni cota comercial GF. Debe comprobarse contra geometria del suministrador antes de adoptar el equipo."
+  },
+  "continuidad": "Electrodo oblicuo prisma; principal con frente R6 conformado: cada seccion XZ es un intervalo Y continuo hasta el dorso. Union de posiciones0/20 da exactamente barrido0..20 por solape axial mayor20mm. Placa y mango posteriores separados porY y se alejan; cabezal separado de todo el montaje porZmaquina y asciende. No se gira el montaje con electrodo insertado: transferencia fuera del tanque.",
+  "maquina_propuesta": {
+    "modelo": "GF FORM P600",
+    "fuente": "https://www.peakedm.com/uploaded/files/AgieCharmilles/agiecharmilles-form-p-350-600-900_en.pdf?direct=1",
+    "fuente_catalogo_id": "2ec4e4273a6f5dc41db539898dfc304d78a0f84f4cf07646d6c02a5a2da64918",
+    "paginas_impresas": [
+      20,
+      21
+    ],
+    "pieza_max_mm": [
+      1040,
+      730,
+      410
+    ],
+    "electrodo_max_kg": 50,
+    "pieza_max_kg": 1600,
+    "distancia_mesa_cabezal_mm": [
+      150,
+      600
+    ],
+    "condicion_distancia": "Pagina20: With C-Axis Eco + System3RMacro. No transferible sin comprobar cadena axial de interfaz propia.",
+    "mandril_automatico_eje_C": {
+      "Standard_max_electrodo_kg": 25,
+      "Accura_max_electrodo_kg": 25,
+      "Standard_inercia_max_kg_cm2": 2000,
+      "Accura_inercia_max_kg_cm2": 5000,
+      "seleccionado": false,
+      "motivo": "Conjunto principal conformado supera25kg (masa vigente en poses). Se conserva interfaz propia no rotativa con cambio manual; no se acredita conexion comercial."
+    },
+    "generador": {
+      "tipo": "ISPG",
+      "corriente_max_A": 80,
+      "corriente_opcional_A": 140,
+      "alcance": "Capacidades de catalogo, no corriente seleccionada ni tecnologia para T5/cobre."
+    },
+    "lavado_catalogo": {
+      "capacidad_dielectrico_l": 700,
+      "inyecciones": "2 laterales,1 a traves de pieza,1 a traves de electrodo,1 aspiracion",
+      "seis_salidas_multicavidad": "Opcional; no dimensiona lavado del electrodo propuesto."
+    },
+    "alcance": "Comparacion de capacidad general50kg con interfaz propia funcional no rotativa, no configuracion comercial homologada ni tecnologia EDM para T5. Mandriles automaticos25kg excluidos; limite axial600mm sigue siendo requisito de admision, no compatibilidad demostrada."
+  },
+  "limites": "Cobre8.96g/cm3 y acero7.85g/cm3 como hipotesis de masa. Interfaz/mango propio funcional; sin certificacion de retencion o rigidez. Gap, desgaste y tasa de descarga no se obtienen de esta geometria."
+}

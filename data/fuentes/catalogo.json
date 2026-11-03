@@ -173,6 +173,21 @@
         "estado": "pendiente",
         "id": null
       }
+    },
+    {
+      "id": "2ec4e4273a6f5dc41db539898dfc304d78a0f84f4cf07646d6c02a5a2da64918",
+      "titulo": "AgieCharmilles FORM P 350 600 900 — especificaciones y opciones",
+      "origen": "https://www.peakedm.com/uploaded/files/AgieCharmilles/agiecharmilles-form-p-350-600-900_en.pdf?direct=1",
+      "cuaderno": "C7",
+      "revision": "",
+      "nombre_original": "gf-form-p-peake.pdf",
+      "archivo": "pdfs/2ec4e4273a6f5dc41db539898dfc304d78a0f84f4cf07646d6c02a5a2da64918--agiecharmilles-form-p-350-600-900-especificaciones-y-opciones.pdf",
+      "incorporada": "2026-11-03T10:38:17+00:00",
+      "sustituye": null,
+      "notebooklm": {
+        "estado": "pendiente",
+        "id": null
+      }
     }
   ]
 }
