@@ -745,6 +745,25 @@ fuerza del eje normal. Los resultados quedan en la ficha de ampliación.
 Se reproduce con `fusion_recorrido_alb225_estandar.py` mediante MCP y
 `scripts/uv.ps1 run --locked python scripts/calcular_recorrido_alb225_estandar.py`.
 
+#### Continuación EDM del residuo de los planos
+
+Los [electrodos funcionales](../data/fabricacion/electrodos-laterales-fusion.json)
+se dividen por lado en un cuerpo principal y otro para el rincón superior,
+con salida oblicua de 45°. El cuerpo sin partir invade la pieza nominal;
+la división forma parte necesaria de la propuesta. Los STEP propios se
+conservan en el índice CAD. Gap de 0,01 mm y reserva frontal de 1 µm son
+dimensiones de diseño a contrastar con la tecnología del generador, no
+prestaciones medidas en AlSi7MgCu0.5 T5.
+
+Los cuatro rebajes R6 desplazan su centro desde |Y| = 98 en la preforma
+hasta 96 mm en el final; cada uno conserva 300 mm³ tras el CNC. La
+ampliación conformada del principal reproduce esos frentes y protege sus
+paredes extremas con gap más reserva de diseño. El barrido normal continuo
+de 20 mm, sus retiradas y el montaje completo permanecen sin invasión
+nominal del final ni del útil. Se mantienen las cuatro poses y los contactos,
+con reserva R6 ideal nula. Es cobertura BRep; no simulación de descarga ni
+demostración de gap físico.
+
 ### Acabado de las ocho cajas con perfilador especial
 
 Se define UT-CUL-P31 para escape y UT-CUL-P35 para admisión: perfiladores
