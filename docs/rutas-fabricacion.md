@@ -663,6 +663,22 @@ Las envolventes también quedan separadas de las cajas del útil existente.
 La [delimitación por subdominios](../data/fabricacion/dominios-acceso-estandar-fusion.json)
 localiza el obstáculo del HDC en +Y: un saliente del extremo izquierdo,
 hasta X=−546,419 mm, Y=145 mm. No bloquea todo el lateral.
+La [ampliación comprobada](../data/fabricacion/ampliacion-acceso-laterales-fusion.json)
+deja libres mango, HDC hasta gauge y retirada normal hasta punta200 en
+Z=8,1…62,5 mm, X=−560…−50 para −Y y X=−513,9…−50 para +Y.
+La caja de la esfera durante la retirada no invade el final. Se conserva
+la salida de40 e inserción40 mm en el HDC. La franja izquierda +Y queda
+fuera de esta cobertura; no se extrapola el acceso de la derecha.
+
+Se ha ensayado también el extremo +Y con eje inclinado60° hacia+X,
+salida54 e inserción26. Su envolvente queda libre en el final para
+Z=40…62,5, pero interseca reserva de la preforma fuera del dominio recto.
+No se adopta como recorrido: el acceso al final no demuestra una entrada
+posible en el estado actual. La inclinación tampoco hereda el modelo de
+fuerza del eje normal. Los resultados quedan en la ficha de ampliación.
+Se reproduce con `fusion_recorrido_alb225_estandar.py` mediante MCP y
+`scripts/uv.ps1 run --locked python scripts/calcular_recorrido_alb225_estandar.py`.
+
 ### Acabado de las ocho cajas con perfilador especial
 
 Se define UT-CUL-P31 para escape y UT-CUL-P35 para admisión: perfiladores
