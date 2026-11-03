@@ -421,6 +421,27 @@ la transferencia explícita del escenario nuevo y comprobar retención
 bajo carga, amarre y flexión. La inserción dimensional queda resuelta por
 el montaje directo HDC; no hay un avance numérico ratificado.
 
+La [comprobación axial HSK](../scripts/fusion_comprobar_separacion_hsk.py)
+verifica de nuevo firmas, caras y volúmenes mediante MCP Fusion y mide
+los extremos globales reales: Y = −125/+145 mm en preforma y final.
+El gauge más próximo queda en |Y| = 250,001 mm. La separación axial
+mínima es 125,001 mm en −Y y 105,001 mm en +Y, válida durante todo
+el recorrido parcial y los estados obtenidos solo por sustracción.
+Es una condición suficiente de separación pieza/husillo si ninguna parte
+del cabezal sobresale hacia la pieza más que ese margen. La ficha Eumach
+no acota ese frente; su rodamiento de Ø70 no acredita la condición.
+Por ello no queda demostrado el acceso del conjunto completo. La VF-4SS
+BT40 de CUL-01.1 sigue siendo comparadora de esa operación; no admite
+este HSK-A63 sin una adaptación que aquí no se propone.
+
+La misma comprobación distingue ahora la ALB225 estándar: salida de 40 mm
+y HDC de 90 mm sitúan el gauge más cercano en |Y| = 220,001 mm. Las
+separaciones pieza–gauge bajan a 95,001 mm en −Y y 75,001 mm en +Y,
+guardadas en `recorrido-alb225-estandar-fusion.json#/separacion_axial_hsk`.
+El frente no modelado del husillo debe sobresalir hacia la pieza menos que
+la separación aplicable; no se le transfieren los márgenes de la fresa larga.
+Es una condición de admisión del equipo, no un cabezal comercial comprobado.
+
 El mismo script identifica la cara basal real en Z=−3 mm de la preforma
 y Z=0 de la pieza final. Su área y caja no demuestran huellas circulares
 de apoyo contenidas. El primer planeado debe preceder a una referencia
