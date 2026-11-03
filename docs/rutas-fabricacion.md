@@ -652,6 +652,14 @@ tiempo de CUL-01.3.
 
 La [criba de 240 casos](../data/fabricacion/criba-rigidez-laterales-fusion.json)
 identifica acceso funcional en −Y, Z=22,5…62,5 mm, con salida de 40 mm.
+La [comprobación comercial adicional](../data/fabricacion/acceso-alb225-estandar-fusion.json)
+incluye la transición completa dentro de Ø6 desde punta 10 mm y el HDC
+hasta gauge 130 mm. Las cajas continuas quedan libres frente a preforma
+y final para las partes no cortantes y frente al final para la activa,
+incluida la retirada normal hasta punta |Y|=200 mm. La activa intersecta
+material bruto, como corresponde al corte; no se interpreta como colisión.
+Las envolventes también quedan separadas de las cajas del útil existente.
+
 ### Acabado de las ocho cajas con perfilador especial
 
 Se define UT-CUL-P31 para escape y UT-CUL-P35 para admisión: perfiladores
