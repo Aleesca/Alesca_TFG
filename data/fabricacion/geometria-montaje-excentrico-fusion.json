@@ -14502,5 +14502,1111 @@
         }
       }
     }
+  },
+  "c_pendientes_c1_c6_1212": {
+    "c2_conjunto_comercial_r08": {
+      "portaherramientas_comercial": {
+        "codigo_pedido": "SDJCR 1212K 07-S",
+        "material_id_sandvik": "5749426",
+        "archivo_step": "data/cad/estudio/estados-ciguenal-propuesta-A/reserva-local/SDJCR-1212K07-S-fabricante.stp",
+        "KAPR_deg": 93.0,
+        "GAMO_deg": 0.0,
+        "LAMS_deg": 0.0,
+        "B_mm": 12.0,
+        "H_mm": 12.0,
+        "LF_catalogo_mm": 125.0,
+        "LSCMS_mm": 110.0,
+        "interfaz_plaquita_CSW": "ISO$DC0702003******",
+        "transformacion_CSW_cm": [
+          0.05233596,
+          0.99862953,
+          0.0,
+          -1.20388526,
+          -0.0,
+          -0.0,
+          1.0,
+          1.2,
+          0.99862953,
+          -0.05233596,
+          0.0,
+          -12.53438074,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      "plaquita_comercial_r08": {
+        "codigo_pedido": "DCMT 07 02 08-PM 4335",
+        "material_id_sandvik": "7080700",
+        "ean": "7323221185176",
+        "archivo_step": "data/cad/estudio/estados-ciguenal-propuesta-A/reserva-local/DCMT-070208-PM-4335-fabricante.stp",
+        "volumen_brep_mm3": 84.671917,
+        "caras_brep": 14,
+        "aristas_brep": 29,
+        "IC_mm": 6.35,
+        "S_espesor_mm": 2.38125,
+        "D1_agujero_mm": 2.8,
+        "RE_radio_punta_mm": 0.79375,
+        "AN_incidencia_deg": 7.0,
+        "EPSR_angulo_punta_deg": 55.0,
+        "LE_longitud_filo_efectivo_mm": 6.9519,
+        "NOSE_08_centro_mm": [
+          -11.16638963,
+          12.0,
+          -123.86265913
+        ],
+        "NOSE_04_centro_mm": [
+          -11.60262113,
+          12.0,
+          -124.60323325
+        ],
+        "desplazamiento_centro_R04_a_R08_bisectriz_mm": 0.859504,
+        "tangentes_extremas_conjunto_montado_mm": {
+          "X_min_mm": -11.96014,
+          "WF_ensamblado_mm": 5.96014,
+          "Z_min_mm": -124.656409,
+          "LF_ensamblado_total_mm": 124.656409,
+          "LPR_voladizo_funcional_desde_LSCMS_110_mm": 14.656409
+        },
+        "aristas_rectas_activas_top": [
+          {
+            "edge_idx": 9,
+            "length_mm": 5.813939,
+            "dist_from_NOSE_08_mm": 5.55625,
+            "angle_deg": 92.999999
+          },
+          {
+            "edge_idx": 13,
+            "length_mm": 5.813939,
+            "dist_from_NOSE_08_mm": 0.79375,
+            "angle_deg": 148.000003
+          },
+          {
+            "edge_idx": 16,
+            "length_mm": 5.813939,
+            "dist_from_NOSE_08_mm": 0.79375,
+            "angle_deg": -87.0
+          }
+        ]
+      },
+      "asiento_y_tornillo_fijacion_brep": {
+        "metodo_sujecion_MTP": "clamp with screw through hole (S-system)",
+        "tornillo_repuesto_sandvik": "5513 020-03",
+        "rosca_tornillo": "M2.5",
+        "llave_torx_plus": "5680 051-02 (7IP)",
+        "par_apriete_nominal_TQ_Nm": 0.9,
+        "eje_tornillo_agujero_montado_XZ_mm": [
+          -8.549001,
+          -119.419214
+        ],
+        "excentricidad_agujero_plaquita_vs_tornillo_mm": 0.0,
+        "cota_cabeza_tornillo_Y_mm": 12.0,
+        "protuberancia_tornillo_sobre_cara_desprendimiento_mm": 0.0,
+        "asiento_basal_holder_Face4_area_mm2": 29.9874,
+        "asiento_basal_plaquita_area_mm2": 33.9808,
+        "holgura_basal_Face4_vs_plaquita_mm": 0.0,
+        "holgura_pared_lateral_1_Face5_mm": 0.0,
+        "holgura_pared_lateral_2_Face6_mm": 0.0,
+        "holgura_cono_avellanado_tornillo_Face8_mm": 0.0,
+        "holgura_vastago_cilindrico_Face10_mm": 0.0
+      }
+    },
+    "c1_c4_bolsillo_capas_y_traslacion": {
+      "correccion_pendiente_arista_secundaria": {
+        "extremo_arco_u0_v0_mm": [
+          -0.3963311022036781,
+          0.02077107185513358
+        ],
+        "extremo_recta_u3_v3_mm": [
+          -0.04134003283118743,
+          6.794404112369222
+        ],
+        "du_dv_exacto_tan_3deg": 0.0524077793,
+        "beta_deg": 3.0,
+        "nota": "Corrige el signo de u3 en el numerador de fusion_enlaces_retirada_relevo_1212.py (-0.04134003 en lugar de +0.04134003)."
+      },
+      "barrera_dura_neutra_capas_1_a_9_m1": [
+        {
+          "capa": 1,
+          "r_corte_mm": 32.25,
+          "Rc_mm": 32.646875,
+          "xi_prog_barrera_collar_mm": 0.13864,
+          "xi_prog_parada_cilindrica_admisible_mm": 0.13864,
+          "xi_borde_punta_max_mm": 0.535515,
+          "Xc_parada_sign_pos_mm": -545.13864,
+          "Xc_parada_sign_neg_mm": -506.86136,
+          "insert_inter_H4_pos_mm3": 0.0,
+          "holder_inter_H4_pos_mm3": 0.0,
+          "insert_inter_H4_neg_mm3": 0.0,
+          "holder_inter_H4_neg_mm3": 0.0
+        },
+        {
+          "capa": 2,
+          "r_corte_mm": 32.0,
+          "Rc_mm": 32.396875,
+          "xi_prog_barrera_collar_mm": 0.151742,
+          "xi_prog_parada_cilindrica_admisible_mm": 0.151742,
+          "xi_borde_punta_max_mm": 0.548617,
+          "Xc_parada_sign_pos_mm": -545.151742,
+          "Xc_parada_sign_neg_mm": -506.848258,
+          "insert_inter_H4_pos_mm3": 0.0,
+          "holder_inter_H4_pos_mm3": 0.0,
+          "insert_inter_H4_neg_mm3": 0.0,
+          "holder_inter_H4_neg_mm3": 0.0
+        },
+        {
+          "capa": 3,
+          "r_corte_mm": 31.75,
+          "Rc_mm": 32.146875,
+          "xi_prog_barrera_collar_mm": 0.164844,
+          "xi_prog_parada_cilindrica_admisible_mm": 0.164844,
+          "xi_borde_punta_max_mm": 0.561719,
+          "Xc_parada_sign_pos_mm": -545.164844,
+          "Xc_parada_sign_neg_mm": -506.835156,
+          "insert_inter_H4_pos_mm3": 0.0,
+          "holder_inter_H4_pos_mm3": 0.0,
+          "insert_inter_H4_neg_mm3": 0.0,
+          "holder_inter_H4_neg_mm3": 0.0
+        },
+        {
+          "capa": 4,
+          "r_corte_mm": 31.5,
+          "Rc_mm": 31.896875,
+          "xi_prog_barrera_collar_mm": 0.177946,
+          "xi_prog_parada_cilindrica_admisible_mm": 0.177946,
+          "xi_borde_punta_max_mm": 0.574821,
+          "Xc_parada_sign_pos_mm": -545.177946,
+          "Xc_parada_sign_neg_mm": -506.822054,
+          "insert_inter_H4_pos_mm3": 0.0,
+          "holder_inter_H4_pos_mm3": 0.0,
+          "insert_inter_H4_neg_mm3": 0.0,
+          "holder_inter_H4_neg_mm3": 0.0
+        },
+        {
+          "capa": 5,
+          "r_corte_mm": 31.25,
+          "Rc_mm": 31.646875,
+          "xi_prog_barrera_collar_mm": 0.191048,
+          "xi_prog_parada_cilindrica_admisible_mm": 0.191048,
+          "xi_borde_punta_max_mm": 0.587923,
+          "Xc_parada_sign_pos_mm": -545.191048,
+          "Xc_parada_sign_neg_mm": -506.808952,
+          "insert_inter_H4_pos_mm3": 0.0,
+          "holder_inter_H4_pos_mm3": 0.0,
+          "insert_inter_H4_neg_mm3": 0.0,
+          "holder_inter_H4_neg_mm3": 0.0
+        },
+        {
+          "capa": 6,
+          "r_corte_mm": 31.0,
+          "Rc_mm": 31.396875,
+          "xi_prog_barrera_collar_mm": 0.20415,
+          "xi_prog_parada_cilindrica_admisible_mm": 0.20415,
+          "xi_borde_punta_max_mm": 0.601025,
+          "Xc_parada_sign_pos_mm": -545.20415,
+          "Xc_parada_sign_neg_mm": -506.79585,
+          "insert_inter_H4_pos_mm3": 0.0,
+          "holder_inter_H4_pos_mm3": 0.0,
+          "insert_inter_H4_neg_mm3": 0.0,
+          "holder_inter_H4_neg_mm3": 0.0
+        },
+        {
+          "capa": 7,
+          "r_corte_mm": 30.75,
+          "Rc_mm": 31.146875,
+          "xi_prog_barrera_collar_mm": 0.217252,
+          "xi_prog_parada_cilindrica_admisible_mm": 0.217252,
+          "xi_borde_punta_max_mm": 0.614127,
+          "Xc_parada_sign_pos_mm": -545.217252,
+          "Xc_parada_sign_neg_mm": -506.782748,
+          "insert_inter_H4_pos_mm3": 0.0,
+          "holder_inter_H4_pos_mm3": 0.0,
+          "insert_inter_H4_neg_mm3": 0.0,
+          "holder_inter_H4_neg_mm3": 0.0
+        },
+        {
+          "capa": 8,
+          "r_corte_mm": 30.5,
+          "Rc_mm": 30.896875,
+          "xi_prog_barrera_collar_mm": 0.230354,
+          "xi_prog_parada_cilindrica_admisible_mm": 0.230354,
+          "xi_borde_punta_max_mm": 0.627229,
+          "Xc_parada_sign_pos_mm": -545.230354,
+          "Xc_parada_sign_neg_mm": -506.769646,
+          "insert_inter_H4_pos_mm3": 0.0,
+          "holder_inter_H4_pos_mm3": 0.0,
+          "insert_inter_H4_neg_mm3": 0.0,
+          "holder_inter_H4_neg_mm3": 0.0
+        },
+        {
+          "capa": 9,
+          "r_corte_mm": 30.3,
+          "Rc_mm": 30.696875,
+          "xi_prog_barrera_collar_mm": 0.240835,
+          "xi_prog_parada_cilindrica_admisible_mm": 0.0,
+          "xi_borde_punta_max_mm": 0.396875,
+          "Xc_parada_sign_pos_mm": -545.0,
+          "Xc_parada_sign_neg_mm": -507.0,
+          "insert_inter_H4_pos_mm3": 0.0,
+          "holder_inter_H4_pos_mm3": 0.0,
+          "insert_inter_H4_neg_mm3": 0.0,
+          "holder_inter_H4_neg_mm3": 0.0
+        }
+      ],
+      "ascenso_acuerdo_H4_accesible_m1": [
+        {
+          "theta_acuerdo_H4_deg": 0.0,
+          "xi_prog_mm": 0.0,
+          "Rc_mm": 30.696875,
+          "r_superficie_generada_mm": 30.3,
+          "xi_superficie_generada_mm": 0.0,
+          "Xc_sign_pos_mm": -545.0,
+          "Xc_sign_neg_mm": -507.0,
+          "insert_inter_H4_pos_mm3": 0.0,
+          "holder_inter_H4_pos_mm3": 0.0,
+          "insert_inter_H4_neg_mm3": 0.0,
+          "holder_inter_H4_neg_mm3": 0.0
+        },
+        {
+          "theta_acuerdo_H4_deg": 10.0,
+          "xi_prog_mm": 0.139461,
+          "Rc_mm": 30.709076,
+          "r_superficie_generada_mm": 30.318231,
+          "xi_superficie_generada_mm": 0.208378,
+          "Xc_sign_pos_mm": -545.139461,
+          "Xc_sign_neg_mm": -506.860539,
+          "insert_inter_H4_pos_mm3": 0.0,
+          "holder_inter_H4_pos_mm3": 0.0,
+          "insert_inter_H4_neg_mm3": 0.0,
+          "holder_inter_H4_neg_mm3": 0.0
+        },
+        {
+          "theta_acuerdo_H4_deg": 20.0,
+          "xi_prog_mm": 0.274685,
+          "Rc_mm": 30.745309,
+          "r_superficie_generada_mm": 30.372369,
+          "xi_superficie_generada_mm": 0.410424,
+          "Xc_sign_pos_mm": -545.274685,
+          "Xc_sign_neg_mm": -506.725315,
+          "insert_inter_H4_pos_mm3": 2.5e-05,
+          "holder_inter_H4_pos_mm3": 0.0,
+          "insert_inter_H4_neg_mm3": 2.5e-05,
+          "holder_inter_H4_neg_mm3": 0.0
+        },
+        {
+          "theta_acuerdo_H4_deg": 30.0,
+          "xi_prog_mm": 0.401562,
+          "Rc_mm": 30.804473,
+          "r_superficie_generada_mm": 30.46077,
+          "xi_superficie_generada_mm": 0.6,
+          "Xc_sign_pos_mm": -545.401562,
+          "Xc_sign_neg_mm": -506.598437,
+          "insert_inter_H4_pos_mm3": 0.00257,
+          "holder_inter_H4_pos_mm3": 0.0,
+          "insert_inter_H4_neg_mm3": 0.00257,
+          "holder_inter_H4_neg_mm3": 0.0
+        },
+        {
+          "theta_acuerdo_H4_deg": 32.7438,
+          "xi_prog_mm": 0.434397,
+          "Rc_mm": 30.824494,
+          "r_superficie_generada_mm": 30.490683,
+          "xi_superficie_generada_mm": 0.649061,
+          "Xc_sign_pos_mm": -545.434397,
+          "Xc_sign_neg_mm": -506.565603,
+          "insert_inter_H4_pos_mm3": 0.004563,
+          "holder_inter_H4_pos_mm3": 0.0,
+          "insert_inter_H4_neg_mm3": 0.004563,
+          "holder_inter_H4_neg_mm3": 0.0
+        }
+      ],
+      "contabilidad_volumen_bolsillo_bajo_techo_r32_60": {
+        "xi_collar_inicio_mm": 0.53851648,
+        "xi_hombro_H4_mm": 1.2,
+        "r_techo_collar_mm": 32.6,
+        "r_cruce_envolvente_3deg_con_acuerdo_H4_mm": 30.490684,
+        "xi_cruce_envolvente_3deg_con_acuerdo_H4_mm": 0.649061,
+        "theta_cruce_acuerdo_H4_deg": 32.743828,
+        "volumen_total_H0_menos_H4_en_M1_mm3": 17907.321812,
+        "volumen_bolsillo_un_hombro_brep_mm3": 245.556773,
+        "volumen_bolsillo_un_hombro_analitico_mm3": 245.556773,
+        "volumen_alcanzable_en_neutro_3deg_un_hombro_mm3": 23.545325,
+        "volumen_sombra_bajo_collar_un_hombro_mm3": 222.011449,
+        "volumen_sombra_bajo_collar_por_munequilla_mm3": 444.022898,
+        "volumen_sombra_bajo_collar_4_munequillas_mm3": 1776.091592
+      },
+      "descarte_guinada_psi": [
+        {
+          "psi_guinada_deg": 0.0,
+          "beta_efectivo_deg": 3.0,
+          "alpha_incidencia_lateral_deg": 7.0,
+          "excursion_radial_esquina_mango_12x12_mm": 0.0,
+          "insert_inter_H4_en_acuerdo_sup_mm3": 0.133052,
+          "holder_inter_H4_en_acuerdo_sup_mm3": 0.0
+        },
+        {
+          "psi_guinada_deg": 3.0,
+          "beta_efectivo_deg": 6.0,
+          "alpha_incidencia_lateral_deg": 4.0,
+          "excursion_radial_esquina_mango_12x12_mm": 0.4441,
+          "insert_inter_H4_en_acuerdo_sup_mm3": 0.098017,
+          "holder_inter_H4_en_acuerdo_sup_mm3": 0.0
+        },
+        {
+          "psi_guinada_deg": 4.0,
+          "beta_efectivo_deg": 7.0,
+          "alpha_incidencia_lateral_deg": 3.0,
+          "excursion_radial_esquina_mango_12x12_mm": 0.5919,
+          "insert_inter_H4_en_acuerdo_sup_mm3": 0.088307,
+          "holder_inter_H4_en_acuerdo_sup_mm3": 0.0
+        },
+        {
+          "psi_guinada_deg": 6.0,
+          "beta_efectivo_deg": 9.0,
+          "alpha_incidencia_lateral_deg": 1.0,
+          "excursion_radial_esquina_mango_12x12_mm": 0.887,
+          "insert_inter_H4_en_acuerdo_sup_mm3": 0.068837,
+          "holder_inter_H4_en_acuerdo_sup_mm3": 0.0
+        },
+        {
+          "psi_guinada_deg": 28.0205,
+          "beta_efectivo_deg": 31.0205,
+          "alpha_incidencia_lateral_deg": -21.0205,
+          "excursion_radial_esquina_mango_12x12_mm": 3.9863,
+          "insert_inter_H4_en_acuerdo_sup_mm3": 0.00011,
+          "holder_inter_H4_en_acuerdo_sup_mm3": 0.0
+        }
+      ],
+      "traslacion_m1_m4_m2_m3_y_holgura_anillos_c5": [
+        {
+          "munequilla": 1,
+          "intervalo_x_mm": [
+            -545.0,
+            -507.0
+          ],
+          "X_mid_mm": -526.0,
+          "Z_mm": 44.0,
+          "fase_deg": 0,
+          "anillos_activos_propuesta_B": [
+            1,
+            2
+          ],
+          "tramos_anillos_x_mm": [
+            [
+              -612.0,
+              -592.0
+            ],
+            [
+              -479.0,
+              -459.0
+            ]
+          ],
+          "distancia_axial_libre_Xmid_a_anillo_izq_mm": 66.0,
+          "distancia_axial_libre_Xmid_a_anillo_der_mm": 47.0,
+          "verificacion_por_signo": {
+            "1": {
+              "Xc_capa1_enlace_mm": -545.14,
+              "Rc_capa1_enlace_mm": 32.766,
+              "Xc_capa9_cilindro_mm": -545.0,
+              "Rc_capa9_cilindro_mm": 30.696875000000002,
+              "Xc_capa9_cruce_acuerdo_barrera_mm": -545.434397,
+              "Rc_capa9_cruce_acuerdo_barrera_mm": 30.824494,
+              "insert_inter_state_out_capa9_cil_mm3": 0.0,
+              "holder_inter_state_out_capa9_cil_mm3": 0.0,
+              "insert_inter_state_out_capa9_cruce_mm3": 0.004563,
+              "holder_inter_state_out_capa9_cruce_mm3": 0.0,
+              "holgura_MR1_conjunto_vs_anillos_activos_en_capa1_mm": 46.462621,
+              "holgura_MR1_conjunto_vs_anillos_activos_en_capa9_mm": 46.168224,
+              "holgura_MR1_conjunto_vs_anillos_activos_en_Rc33_mm": 35.447379,
+              "holgura_MR1_conjunto_vs_anillos_activos_en_Rc100_mm": 39.513554,
+              "holgura_MR1_conjunto_vs_pieza_entrada_en_Rc33_mm": 0.103125,
+              "holgura_MR1_conjunto_vs_pieza_salida_en_Rc33_mm": 2.303125,
+              "holgura_MR1_conjunto_vs_pieza_en_Rc100_mm": 63.586939,
+              "holgura_MR2_estacion_inactiva_dx65_corradial_vs_anillos_mm": 1.037018,
+              "holgura_MR2_estacion_inactiva_dx65_corradial_vs_pieza_mm": 0.0
+            },
+            "-1": {
+              "Xc_capa1_enlace_mm": -506.86,
+              "Rc_capa1_enlace_mm": 32.766,
+              "Xc_capa9_cilindro_mm": -507.0,
+              "Rc_capa9_cilindro_mm": 30.696875000000002,
+              "Xc_capa9_cruce_acuerdo_barrera_mm": -506.565603,
+              "Rc_capa9_cruce_acuerdo_barrera_mm": 30.824494,
+              "insert_inter_state_out_capa9_cil_mm3": 0.0,
+              "holder_inter_state_out_capa9_cil_mm3": 0.0,
+              "insert_inter_state_out_capa9_cruce_mm3": 0.004563,
+              "holder_inter_state_out_capa9_cruce_mm3": 0.0,
+              "holgura_MR1_conjunto_vs_anillos_activos_en_capa1_mm": 27.462621,
+              "holgura_MR1_conjunto_vs_anillos_activos_en_capa9_mm": 27.168224,
+              "holgura_MR1_conjunto_vs_anillos_activos_en_Rc33_mm": 46.602621,
+              "holgura_MR1_conjunto_vs_anillos_activos_en_Rc100_mm": 47.65518,
+              "holgura_MR1_conjunto_vs_pieza_entrada_en_Rc33_mm": 0.103125,
+              "holgura_MR1_conjunto_vs_pieza_salida_en_Rc33_mm": 2.303125,
+              "holgura_MR1_conjunto_vs_pieza_en_Rc100_mm": 61.202912,
+              "holgura_MR2_estacion_inactiva_dx65_corradial_vs_anillos_mm": 20.037018,
+              "holgura_MR2_estacion_inactiva_dx65_corradial_vs_pieza_mm": 0.0
+            }
+          }
+        },
+        {
+          "munequilla": 4,
+          "intervalo_x_mm": [
+            -203.0,
+            -165.0
+          ],
+          "X_mid_mm": -184.0,
+          "Z_mm": 44.0,
+          "fase_deg": 0,
+          "anillos_activos_propuesta_B": [
+            4,
+            5
+          ],
+          "tramos_anillos_x_mm": [
+            [
+              -251.0,
+              -231.0
+            ],
+            [
+              -121.54289321881524,
+              -101.54289321881524
+            ]
+          ],
+          "distancia_axial_libre_Xmid_a_anillo_izq_mm": 47.0,
+          "distancia_axial_libre_Xmid_a_anillo_der_mm": 62.457107,
+          "verificacion_por_signo": {
+            "1": {
+              "Xc_capa1_enlace_mm": -203.14,
+              "Rc_capa1_enlace_mm": 32.766,
+              "Xc_capa9_cilindro_mm": -203.0,
+              "Rc_capa9_cilindro_mm": 30.696875000000002,
+              "Xc_capa9_cruce_acuerdo_barrera_mm": -203.434397,
+              "Rc_capa9_cruce_acuerdo_barrera_mm": 30.824494,
+              "insert_inter_state_out_capa9_cil_mm3": 0.0,
+              "holder_inter_state_out_capa9_cil_mm3": 0.0,
+              "insert_inter_state_out_capa9_cruce_mm3": 0.004563,
+              "holder_inter_state_out_capa9_cruce_mm3": 0.0,
+              "holgura_MR1_conjunto_vs_anillos_activos_en_capa1_mm": 27.462621,
+              "holgura_MR1_conjunto_vs_anillos_activos_en_capa9_mm": 27.168224,
+              "holgura_MR1_conjunto_vs_anillos_activos_en_Rc33_mm": 46.602621,
+              "holgura_MR1_conjunto_vs_anillos_activos_en_Rc100_mm": 47.65518,
+              "holgura_MR1_conjunto_vs_pieza_entrada_en_Rc33_mm": 0.103125,
+              "holgura_MR1_conjunto_vs_pieza_salida_en_Rc33_mm": 2.303125,
+              "holgura_MR1_conjunto_vs_pieza_en_Rc100_mm": 63.586939,
+              "holgura_MR2_estacion_inactiva_dx65_corradial_vs_anillos_mm": 16.494125,
+              "holgura_MR2_estacion_inactiva_dx65_corradial_vs_pieza_mm": 0.0
+            },
+            "-1": {
+              "Xc_capa1_enlace_mm": -164.86,
+              "Rc_capa1_enlace_mm": 32.766,
+              "Xc_capa9_cilindro_mm": -165.0,
+              "Rc_capa9_cilindro_mm": 30.696875000000002,
+              "Xc_capa9_cruce_acuerdo_barrera_mm": -164.565603,
+              "Rc_capa9_cruce_acuerdo_barrera_mm": 30.824494,
+              "insert_inter_state_out_capa9_cil_mm3": 0.0,
+              "holder_inter_state_out_capa9_cil_mm3": 0.0,
+              "insert_inter_state_out_capa9_cruce_mm3": 0.004563,
+              "holder_inter_state_out_capa9_cruce_mm3": 0.0,
+              "holgura_MR1_conjunto_vs_anillos_activos_en_capa1_mm": 42.919728,
+              "holgura_MR1_conjunto_vs_anillos_activos_en_capa9_mm": 42.625331,
+              "holgura_MR1_conjunto_vs_anillos_activos_en_Rc33_mm": 35.447379,
+              "holgura_MR1_conjunto_vs_anillos_activos_en_Rc100_mm": 39.513554,
+              "holgura_MR1_conjunto_vs_pieza_entrada_en_Rc33_mm": 0.103125,
+              "holgura_MR1_conjunto_vs_pieza_salida_en_Rc33_mm": 2.303125,
+              "holgura_MR1_conjunto_vs_pieza_en_Rc100_mm": 61.202912,
+              "holgura_MR2_estacion_inactiva_dx65_corradial_vs_anillos_mm": 1.037018,
+              "holgura_MR2_estacion_inactiva_dx65_corradial_vs_pieza_mm": 0.0
+            }
+          }
+        },
+        {
+          "munequilla": 2,
+          "intervalo_x_mm": [
+            -431.0,
+            -393.0
+          ],
+          "X_mid_mm": -412.0,
+          "Z_mm": -44.0,
+          "fase_deg": 180,
+          "anillos_activos_propuesta_B": [
+            2,
+            3
+          ],
+          "tramos_anillos_x_mm": [
+            [
+              -479.0,
+              -459.0
+            ],
+            [
+              -365.0,
+              -345.0
+            ]
+          ],
+          "distancia_axial_libre_Xmid_a_anillo_izq_mm": 47.0,
+          "distancia_axial_libre_Xmid_a_anillo_der_mm": 47.0,
+          "verificacion_por_signo": {
+            "1": {
+              "Xc_capa1_enlace_mm": -431.14,
+              "Rc_capa1_enlace_mm": 32.766,
+              "Xc_capa9_cilindro_mm": -431.0,
+              "Rc_capa9_cilindro_mm": 30.696875000000002,
+              "Xc_capa9_cruce_acuerdo_barrera_mm": -431.434397,
+              "Rc_capa9_cruce_acuerdo_barrera_mm": 30.824494,
+              "insert_inter_state_out_capa9_cil_mm3": 0.0,
+              "holder_inter_state_out_capa9_cil_mm3": 0.0,
+              "insert_inter_state_out_capa9_cruce_mm3": 0.004563,
+              "holder_inter_state_out_capa9_cruce_mm3": 0.0,
+              "holgura_MR1_conjunto_vs_anillos_activos_en_capa1_mm": 27.462621,
+              "holgura_MR1_conjunto_vs_anillos_activos_en_capa9_mm": 27.168224,
+              "holgura_MR1_conjunto_vs_anillos_activos_en_Rc33_mm": 35.447379,
+              "holgura_MR1_conjunto_vs_anillos_activos_en_Rc100_mm": 39.513554,
+              "holgura_MR1_conjunto_vs_pieza_entrada_en_Rc33_mm": 0.103125,
+              "holgura_MR1_conjunto_vs_pieza_salida_en_Rc33_mm": 2.303125,
+              "holgura_MR1_conjunto_vs_pieza_en_Rc100_mm": 61.202912,
+              "holgura_MR2_estacion_inactiva_dx65_corradial_vs_anillos_mm": 1.037018,
+              "holgura_MR2_estacion_inactiva_dx65_corradial_vs_pieza_mm": 0.0
+            },
+            "-1": {
+              "Xc_capa1_enlace_mm": -392.86,
+              "Rc_capa1_enlace_mm": 32.766,
+              "Xc_capa9_cilindro_mm": -393.0,
+              "Rc_capa9_cilindro_mm": 30.696875000000002,
+              "Xc_capa9_cruce_acuerdo_barrera_mm": -392.565603,
+              "Rc_capa9_cruce_acuerdo_barrera_mm": 30.824494,
+              "insert_inter_state_out_capa9_cil_mm3": 0.0,
+              "holder_inter_state_out_capa9_cil_mm3": 0.0,
+              "insert_inter_state_out_capa9_cruce_mm3": 0.004563,
+              "holder_inter_state_out_capa9_cruce_mm3": 0.0,
+              "holgura_MR1_conjunto_vs_anillos_activos_en_capa1_mm": 27.462621,
+              "holgura_MR1_conjunto_vs_anillos_activos_en_capa9_mm": 27.168224,
+              "holgura_MR1_conjunto_vs_anillos_activos_en_Rc33_mm": 35.447379,
+              "holgura_MR1_conjunto_vs_anillos_activos_en_Rc100_mm": 39.513554,
+              "holgura_MR1_conjunto_vs_pieza_entrada_en_Rc33_mm": 0.103125,
+              "holgura_MR1_conjunto_vs_pieza_salida_en_Rc33_mm": 2.303125,
+              "holgura_MR1_conjunto_vs_pieza_en_Rc100_mm": 63.586939,
+              "holgura_MR2_estacion_inactiva_dx65_corradial_vs_anillos_mm": 1.037018,
+              "holgura_MR2_estacion_inactiva_dx65_corradial_vs_pieza_mm": 0.0
+            }
+          }
+        },
+        {
+          "munequilla": 3,
+          "intervalo_x_mm": [
+            -317.0,
+            -279.0
+          ],
+          "X_mid_mm": -298.0,
+          "Z_mm": -44.0,
+          "fase_deg": 180,
+          "anillos_activos_propuesta_B": [
+            3,
+            4
+          ],
+          "tramos_anillos_x_mm": [
+            [
+              -365.0,
+              -345.0
+            ],
+            [
+              -251.0,
+              -231.0
+            ]
+          ],
+          "distancia_axial_libre_Xmid_a_anillo_izq_mm": 47.0,
+          "distancia_axial_libre_Xmid_a_anillo_der_mm": 47.0,
+          "verificacion_por_signo": {
+            "1": {
+              "Xc_capa1_enlace_mm": -317.14,
+              "Rc_capa1_enlace_mm": 32.766,
+              "Xc_capa9_cilindro_mm": -317.0,
+              "Rc_capa9_cilindro_mm": 30.696875000000002,
+              "Xc_capa9_cruce_acuerdo_barrera_mm": -317.434397,
+              "Rc_capa9_cruce_acuerdo_barrera_mm": 30.824494,
+              "insert_inter_state_out_capa9_cil_mm3": 0.0,
+              "holder_inter_state_out_capa9_cil_mm3": 0.0,
+              "insert_inter_state_out_capa9_cruce_mm3": 0.004563,
+              "holder_inter_state_out_capa9_cruce_mm3": 0.0,
+              "holgura_MR1_conjunto_vs_anillos_activos_en_capa1_mm": 27.462621,
+              "holgura_MR1_conjunto_vs_anillos_activos_en_capa9_mm": 27.168224,
+              "holgura_MR1_conjunto_vs_anillos_activos_en_Rc33_mm": 35.447379,
+              "holgura_MR1_conjunto_vs_anillos_activos_en_Rc100_mm": 39.513554,
+              "holgura_MR1_conjunto_vs_pieza_entrada_en_Rc33_mm": 0.103125,
+              "holgura_MR1_conjunto_vs_pieza_salida_en_Rc33_mm": 2.303125,
+              "holgura_MR1_conjunto_vs_pieza_en_Rc100_mm": 61.202912,
+              "holgura_MR2_estacion_inactiva_dx65_corradial_vs_anillos_mm": 1.037018,
+              "holgura_MR2_estacion_inactiva_dx65_corradial_vs_pieza_mm": 0.0
+            },
+            "-1": {
+              "Xc_capa1_enlace_mm": -278.86,
+              "Rc_capa1_enlace_mm": 32.766,
+              "Xc_capa9_cilindro_mm": -279.0,
+              "Rc_capa9_cilindro_mm": 30.696875000000002,
+              "Xc_capa9_cruce_acuerdo_barrera_mm": -278.565603,
+              "Rc_capa9_cruce_acuerdo_barrera_mm": 30.824494,
+              "insert_inter_state_out_capa9_cil_mm3": 0.0,
+              "holder_inter_state_out_capa9_cil_mm3": 0.0,
+              "insert_inter_state_out_capa9_cruce_mm3": 0.004563,
+              "holder_inter_state_out_capa9_cruce_mm3": 0.0,
+              "holgura_MR1_conjunto_vs_anillos_activos_en_capa1_mm": 27.462621,
+              "holgura_MR1_conjunto_vs_anillos_activos_en_capa9_mm": 27.168224,
+              "holgura_MR1_conjunto_vs_anillos_activos_en_Rc33_mm": 35.447379,
+              "holgura_MR1_conjunto_vs_anillos_activos_en_Rc100_mm": 39.513554,
+              "holgura_MR1_conjunto_vs_pieza_entrada_en_Rc33_mm": 0.103125,
+              "holgura_MR1_conjunto_vs_pieza_salida_en_Rc33_mm": 2.303125,
+              "holgura_MR1_conjunto_vs_pieza_en_Rc100_mm": 63.586939,
+              "holgura_MR2_estacion_inactiva_dx65_corradial_vs_anillos_mm": 1.037018,
+              "holgura_MR2_estacion_inactiva_dx65_corradial_vs_pieza_mm": 0.0
+            }
+          }
+        }
+      ]
+    },
+    "c3_barrido_acabado_r08_y_conexion": {
+      "condicion_bajo_collar_H4_r32_60": {
+        "1": {
+          "Xc_parada_mm": -544.838339,
+          "Rc_mm": 30.79375,
+          "xi_prog_parada_mm": -0.161661,
+          "insert08_inter_final_mm3": 0.0,
+          "holder08_inter_final_mm3": 0.0,
+          "insert08_inter_collar_H4_r32_60_mm3": 0.0,
+          "holder08_inter_collar_H4_r32_60_mm3": 0.0
+        },
+        "-1": {
+          "Xc_parada_mm": -507.161661,
+          "Rc_mm": 30.79375,
+          "xi_prog_parada_mm": -0.161661,
+          "insert08_inter_final_mm3": 0.0,
+          "holder08_inter_final_mm3": 0.0,
+          "insert08_inter_collar_H4_r32_60_mm3": 0.0,
+          "holder08_inter_collar_H4_r32_60_mm3": 0.0
+        }
+      },
+      "condicion_contra_objetivo_final_abierto_r35_50": {
+        "R_trayectoria_centro_acuerdo_mm": 0.70625,
+        "xi_prog_max_contra_hombro_final_r35_50_mm": 0.951805,
+        "muestras_acuerdo_R1_50_por_signo": {
+          "1": [
+            {
+              "phi_deg": 0.0,
+              "Xc_mm": -545.0,
+              "Rc_mm": 30.79375,
+              "xi_centro_mm": 0.0,
+              "insert08_inter_final_mm3": 0.0,
+              "holder08_inter_final_mm3": 0.0
+            },
+            {
+              "phi_deg": 15.0,
+              "Xc_mm": -545.182791,
+              "Rc_mm": 30.817815,
+              "xi_centro_mm": 0.182791,
+              "insert08_inter_final_mm3": 0.0,
+              "holder08_inter_final_mm3": 0.0
+            },
+            {
+              "phi_deg": 30.0,
+              "Xc_mm": -545.353125,
+              "Rc_mm": 30.88837,
+              "xi_centro_mm": 0.353125,
+              "insert08_inter_final_mm3": 0.0,
+              "holder08_inter_final_mm3": 0.0
+            },
+            {
+              "phi_deg": 45.0,
+              "Xc_mm": -545.499394,
+              "Rc_mm": 31.000606,
+              "xi_centro_mm": 0.499394,
+              "insert08_inter_final_mm3": 0.0,
+              "holder08_inter_final_mm3": 0.0
+            },
+            {
+              "phi_deg": 60.0,
+              "Xc_mm": -545.61163,
+              "Rc_mm": 31.146875,
+              "xi_centro_mm": 0.61163,
+              "insert08_inter_final_mm3": 0.0,
+              "holder08_inter_final_mm3": 0.0
+            },
+            {
+              "phi_deg": 75.0,
+              "Xc_mm": -545.682185,
+              "Rc_mm": 31.317209,
+              "xi_centro_mm": 0.682185,
+              "insert08_inter_final_mm3": 0.0,
+              "holder08_inter_final_mm3": 0.0
+            },
+            {
+              "phi_deg": 90.0,
+              "Xc_mm": -545.70625,
+              "Rc_mm": 31.5,
+              "xi_centro_mm": 0.70625,
+              "insert08_inter_final_mm3": 0.0,
+              "holder08_inter_final_mm3": 0.0
+            }
+          ],
+          "-1": [
+            {
+              "phi_deg": 0.0,
+              "Xc_mm": -507.0,
+              "Rc_mm": 30.79375,
+              "xi_centro_mm": 0.0,
+              "insert08_inter_final_mm3": 0.0,
+              "holder08_inter_final_mm3": 0.0
+            },
+            {
+              "phi_deg": 15.0,
+              "Xc_mm": -506.817209,
+              "Rc_mm": 30.817815,
+              "xi_centro_mm": 0.182791,
+              "insert08_inter_final_mm3": 0.0,
+              "holder08_inter_final_mm3": 0.0
+            },
+            {
+              "phi_deg": 30.0,
+              "Xc_mm": -506.646875,
+              "Rc_mm": 30.88837,
+              "xi_centro_mm": 0.353125,
+              "insert08_inter_final_mm3": 0.0,
+              "holder08_inter_final_mm3": 0.0
+            },
+            {
+              "phi_deg": 45.0,
+              "Xc_mm": -506.500606,
+              "Rc_mm": 31.000606,
+              "xi_centro_mm": 0.499394,
+              "insert08_inter_final_mm3": 0.0,
+              "holder08_inter_final_mm3": 0.0
+            },
+            {
+              "phi_deg": 60.0,
+              "Xc_mm": -506.38837,
+              "Rc_mm": 31.146875,
+              "xi_centro_mm": 0.61163,
+              "insert08_inter_final_mm3": 0.0,
+              "holder08_inter_final_mm3": 0.0
+            },
+            {
+              "phi_deg": 75.0,
+              "Xc_mm": -506.317815,
+              "Rc_mm": 31.317209,
+              "xi_centro_mm": 0.682185,
+              "insert08_inter_final_mm3": 0.0,
+              "holder08_inter_final_mm3": 0.0
+            },
+            {
+              "phi_deg": 90.0,
+              "Xc_mm": -506.29375,
+              "Rc_mm": 31.5,
+              "xi_centro_mm": 0.70625,
+              "insert08_inter_final_mm3": 0.0,
+              "holder08_inter_final_mm3": 0.0
+            }
+          ]
+        }
+      },
+      "conexion_entrada_salida_corredor_central": {
+        "1": {
+          "holgura_R1_fin_Rc33_en_Xc_parada_vs_H4_mm": 0.01263,
+          "holgura_R1_fin_Rc33_en_Xc_parada_vs_final_mm": 0.867911,
+          "holgura_R2_fin_Rc33_en_Xmid_vs_H4_mm": 1.90625,
+          "holgura_R2_fin_Rc33_en_Xmid_vs_final_mm": 2.20625,
+          "holgura_corredor_Rc100_en_Xmid_vs_H4_mm": 63.204351
+        },
+        "-1": {
+          "holgura_R1_fin_Rc33_en_Xc_parada_vs_H4_mm": 0.01263,
+          "holgura_R1_fin_Rc33_en_Xc_parada_vs_final_mm": 0.867911,
+          "holgura_R2_fin_Rc33_en_Xmid_vs_H4_mm": 1.90625,
+          "holgura_R2_fin_Rc33_en_Xmid_vs_final_mm": 2.20625,
+          "holgura_corredor_Rc100_en_Xmid_vs_H4_mm": 60.695387
+        }
+      }
+    },
+    "c5_envolvente_radial_y_restricciones_montaje": {
+      "excentricidad_montaje_e_mm": 44.0,
+      "radio_punta_respecto_eje_principal_torno_mm": {
+        "formula": "R_eje(Rc) = sqrt(Rc^2 + 44^2)",
+        "en_Rc_30_30_mm": 53.423684,
+        "en_Rc_32_55_mm": 54.731184,
+        "en_Rc_33_00_mm": 55.0,
+        "en_Rc_100_00_mm": 109.252002
+      },
+      "restriccion_anillos_luneta_sobre_relevo": {
+        "margen_axial_Xmid_a_cara_interna_anillo_mas_cercano_mm": 47.0,
+        "cuerpo_amarre_36x36_r_min_en_corte_mm": 128.696875,
+        "radio_exterior_anillo_luneta_mm": 90.0,
+        "holgura_radial_cuerpo_amarre_sobre_anillo_luneta_r90_mm": 38.696875,
+        "conclusion_MR1_vs_MR2_frente_a_anillos": "En M-R1 (torreta indexable 180 deg alrededor de +Y en Rc = 100 mm), la estacion unica mantiene una holgura 3D minima >= 27,36 mm frente a los anillos activos de luneta (r_ext = 90 mm) en las cuatro munequillas M1, M4, M2 y M3 durante todo el corte, retirada y relevo. En cambio, en M-R2 (bloque doble fijo co-radial con separacion delta_X = 65 mm), cuando la estacion activa corta en Rc = 30,82 mm a |Xc - X_mid| = 19,43 mm, la estacion inactiva queda en |X_inact - X_mid| = 45,57 mm a Rc = 30,82 mm, invadiendo el brazo/apoyo adyacente (holgura 0,0 mm) y quedando a solo 0,65 mm del anillo de luneta activo. Por tanto, C5 selecciona M-R1 como arquitectura compatible con los anillos de luneta en corte (o exige en M-R2 retraccion radial independiente de la estacion inactiva a Rc > 130 mm o separacion axial delta_X >= 155 mm fuera de los anillos)."
+      }
+    },
+    "c6_cargas_corte_y_rigidez_mango_12x12": {
+      "material_pieza": {
+        "designacion": "42CrMo4+QT (1.7225, ~300 HB, CMC 02.2 / ISO P2.5.Z.HT)",
+        "kc1_1_sandvik_N_mm2": 1900.0,
+        "mc_sandvik": 0.25,
+        "kf1_1_degner_N_mm2": 334.0,
+        "mf_degner": 0.67,
+        "kp1_1_degner_N_mm2": 271.0,
+        "mp_degner": 0.48,
+        "serie_canonica_klocke_konig": {
+          "kc1_1_N_mm2": 1601.0,
+          "mc": 0.1738,
+          "kf1_1_N_mm2": 268.0,
+          "mf": 0.688,
+          "kp1_1_N_mm2": 247.0,
+          "mp": 0.3934
+        }
+      },
+      "propiedades_mango_12x12": {
+        "designacion": "Sandvik CoroTurn 107 SDJCR 1212K 07-S (5749426) — acero bonificado",
+        "seccion_mm": [
+          12.0,
+          12.0
+        ],
+        "area_mm2": 144.0,
+        "inercia_I_mm4": 1728.0,
+        "modulo_resistente_W_mm3": 288.0,
+        "modulo_young_E_MPa": 210000.0,
+        "limite_elastico_Rp02_MPa": 850.0,
+        "voladizo_nominal_hasta_cuello_L_mm": 60.0
+      },
+      "tabla_regimenes_corte_y_deflexion_L60": [
+        {
+          "regimen": "apertura_y_rampa_enlace_E1_E2",
+          "plaquita": "DCMT 07 02 04-PM 4335",
+          "ap_mm": 0.3,
+          "fn_mm_rev": 0.01,
+          "h_mm": 0.009986,
+          "b_mm": 0.300412,
+          "area_viruta_mm2": 0.003,
+          "Fc_N": 18.03,
+          "Ff_N": 21.94,
+          "Fp_kienzle_N": 7.42,
+          "Fp_efectiva_radio_punta_N": 19.83,
+          "Fb_flexion_transversal_N": 28.4,
+          "F_total_N": 34.64,
+          "deflexion_L60_tangencial_mm": 0.003578,
+          "deflexion_L60_axial_mm": 0.004353,
+          "deflexion_L60_resultante_flexion_mm": 0.005635,
+          "acortamiento_L60_radial_mm": 3.9e-05,
+          "tension_flexion_L60_MPa": 5.917,
+          "tension_combinada_L60_MPa": 6.054,
+          "factor_seguridad_plastico_Rp02_850MPa": 140.39
+        },
+        {
+          "regimen": "desbaste_por_capas_paso_025",
+          "plaquita": "DCMT 07 02 04-PM 4335",
+          "ap_mm": 0.25,
+          "fn_mm_rev": 0.1,
+          "h_mm": 0.099863,
+          "b_mm": 0.250343,
+          "area_viruta_mm2": 0.025,
+          "Fc_N": 84.5,
+          "Ff_N": 39.09,
+          "Fp_kienzle_N": 20.47,
+          "Fp_efectiva_radio_punta_N": 76.05,
+          "Fb_flexion_transversal_N": 93.1,
+          "F_total_N": 120.21,
+          "deflexion_L60_tangencial_mm": 0.016765,
+          "deflexion_L60_axial_mm": 0.007756,
+          "deflexion_L60_resultante_flexion_mm": 0.018473,
+          "acortamiento_L60_radial_mm": 0.000151,
+          "tension_flexion_L60_MPa": 19.396,
+          "tension_combinada_L60_MPa": 19.924,
+          "factor_seguridad_plastico_Rp02_850MPa": 42.66
+        },
+        {
+          "regimen": "desbaste_ligero_ap030_fn010",
+          "plaquita": "DCMT 07 02 04-PM 4335",
+          "ap_mm": 0.3,
+          "fn_mm_rev": 0.1,
+          "h_mm": 0.099863,
+          "b_mm": 0.300412,
+          "area_viruta_mm2": 0.03,
+          "Fc_N": 101.4,
+          "Ff_N": 46.91,
+          "Fp_kienzle_N": 24.57,
+          "Fp_efectiva_radio_punta_N": 86.19,
+          "Fb_flexion_transversal_N": 111.72,
+          "F_total_N": 141.1,
+          "deflexion_L60_tangencial_mm": 0.020118,
+          "deflexion_L60_axial_mm": 0.009308,
+          "deflexion_L60_resultante_flexion_mm": 0.022167,
+          "acortamiento_L60_radial_mm": 0.000171,
+          "tension_flexion_L60_MPa": 23.275,
+          "tension_combinada_L60_MPa": 23.874,
+          "factor_seguridad_plastico_Rp02_850MPa": 35.6
+        },
+        {
+          "regimen": "desbaste_medio_ap050_fn010",
+          "plaquita": "DCMT 07 02 04-PM 4335",
+          "ap_mm": 0.5,
+          "fn_mm_rev": 0.1,
+          "h_mm": 0.099863,
+          "b_mm": 0.500686,
+          "area_viruta_mm2": 0.05,
+          "Fc_N": 168.99,
+          "Ff_N": 78.18,
+          "Fp_kienzle_N": 40.95,
+          "Fp_efectiva_radio_punta_N": 109.85,
+          "Fb_flexion_transversal_N": 186.2,
+          "F_total_N": 216.19,
+          "deflexion_L60_tangencial_mm": 0.033531,
+          "deflexion_L60_axial_mm": 0.015513,
+          "deflexion_L60_resultante_flexion_mm": 0.036945,
+          "acortamiento_L60_radial_mm": 0.000218,
+          "tension_flexion_L60_MPa": 38.792,
+          "tension_combinada_L60_MPa": 39.555,
+          "factor_seguridad_plastico_Rp02_850MPa": 21.49
+        },
+        {
+          "regimen": "acabado_cilindrico_ap030_fn00836_toolguide",
+          "plaquita": "DCMT 07 02 08-PM 4335",
+          "ap_mm": 0.3,
+          "fn_mm_rev": 0.0836,
+          "h_mm": 0.083485,
+          "b_mm": 0.300412,
+          "area_viruta_mm2": 0.02508,
+          "Fc_N": 88.65,
+          "Ff_N": 44.22,
+          "Fp_kienzle_N": 22.38,
+          "Fp_efectiva_radio_punta_N": 106.38,
+          "Fb_flexion_transversal_N": 99.07,
+          "F_total_N": 145.36,
+          "deflexion_L60_tangencial_mm": 0.017589,
+          "deflexion_L60_axial_mm": 0.008773,
+          "deflexion_L60_resultante_flexion_mm": 0.019656,
+          "acortamiento_L60_radial_mm": 0.000211,
+          "tension_flexion_L60_MPa": 20.639,
+          "tension_combinada_L60_MPa": 21.377,
+          "factor_seguridad_plastico_Rp02_850MPa": 39.76
+        },
+        {
+          "regimen": "acabado_cilindrico_ap030_fn010",
+          "plaquita": "DCMT 07 02 08-PM 4335",
+          "ap_mm": 0.3,
+          "fn_mm_rev": 0.1,
+          "h_mm": 0.099863,
+          "b_mm": 0.300412,
+          "area_viruta_mm2": 0.03,
+          "Fc_N": 101.4,
+          "Ff_N": 46.91,
+          "Fp_kienzle_N": 24.57,
+          "Fp_efectiva_radio_punta_N": 116.61,
+          "Fb_flexion_transversal_N": 111.72,
+          "F_total_N": 161.49,
+          "deflexion_L60_tangencial_mm": 0.020118,
+          "deflexion_L60_axial_mm": 0.009308,
+          "deflexion_L60_resultante_flexion_mm": 0.022167,
+          "acortamiento_L60_radial_mm": 0.000231,
+          "tension_flexion_L60_MPa": 23.275,
+          "tension_combinada_L60_MPa": 24.085,
+          "factor_seguridad_plastico_Rp02_850MPa": 35.29
+        },
+        {
+          "regimen": "desbaste_catalogo_08PM_ap079_fn015_toolguide",
+          "plaquita": "DCMT 07 02 08-PM 4335",
+          "ap_mm": 0.79,
+          "fn_mm_rev": 0.15,
+          "h_mm": 0.149794,
+          "b_mm": 0.791084,
+          "area_viruta_mm2": 0.1185,
+          "Fc_N": 361.91,
+          "Ff_N": 141.22,
+          "Fp_kienzle_N": 79.88,
+          "Fp_efectiva_radio_punta_N": 271.43,
+          "Fb_flexion_transversal_N": 388.48,
+          "F_total_N": 473.91,
+          "deflexion_L60_tangencial_mm": 0.071807,
+          "deflexion_L60_axial_mm": 0.028019,
+          "deflexion_L60_resultante_flexion_mm": 0.07708,
+          "acortamiento_L60_radial_mm": 0.000539,
+          "tension_flexion_L60_MPa": 80.934,
+          "tension_combinada_L60_MPa": 82.819,
+          "factor_seguridad_plastico_Rp02_850MPa": 10.26
+        }
+      ],
+      "sensibilidad_voladizo_L_45_a_60_mm": [
+        {
+          "voladizo_L_mm": 45.0,
+          "ratio_deflexion_vs_L60": 0.421875,
+          "flexibilidad_punta_mm_por_N": 8.3705e-05,
+          "rigidez_estatica_N_por_mm": 11946.67,
+          "ratio_tension_vs_L60": 0.75,
+          "tension_MPa_por_N": 0.15625
+        },
+        {
+          "voladizo_L_mm": 50.0,
+          "ratio_deflexion_vs_L60": 0.578704,
+          "flexibilidad_punta_mm_por_N": 0.000114822,
+          "rigidez_estatica_N_por_mm": 8709.12,
+          "ratio_tension_vs_L60": 0.833333,
+          "tension_MPa_por_N": 0.173611
+        },
+        {
+          "voladizo_L_mm": 55.0,
+          "ratio_deflexion_vs_L60": 0.770255,
+          "flexibilidad_punta_mm_por_N": 0.000152828,
+          "rigidez_estatica_N_por_mm": 6543.29,
+          "ratio_tension_vs_L60": 0.916667,
+          "tension_MPa_por_N": 0.190972
+        },
+        {
+          "voladizo_L_mm": 60.0,
+          "ratio_deflexion_vs_L60": 1.0,
+          "flexibilidad_punta_mm_por_N": 0.000198413,
+          "rigidez_estatica_N_por_mm": 5040.0,
+          "ratio_tension_vs_L60": 1.0,
+          "tension_MPa_por_N": 0.208333
+        }
+      ],
+      "diagnostico_rompevirutas_PM_vs_PF": {
+        "DCMT_070204_PM_4335": {
+          "ap_catalogo_mm": [
+            0.3,
+            1.2,
+            2.2
+          ],
+          "fn_catalogo_mm_rev": [
+            0.06,
+            0.11,
+            0.17
+          ],
+          "vc_42CrMo4_300HB_m_min": [
+            150.0,
+            170.0
+          ],
+          "evaluacion": "Cubre dentro de catalogo el desbaste ligero ap = 0,30..0,50 mm con fn = 0,08..0,12 mm/rev. En apertura/rampa (fn = 0,01 mm/rev) o paso radial ap = 0,25 mm trabaja bajo el umbral de rotura del rompevirutas -PM (viruta continua de bajo espesor h = 10 micras, controlada por la baja carga Fc = 46,6 N)."
+        },
+        "DCMT_070208_PM_4335": {
+          "ap_catalogo_mm": [
+            0.6,
+            1.2,
+            2.2
+          ],
+          "fn_catalogo_mm_rev": [
+            0.08,
+            0.15,
+            0.23
+          ],
+          "vc_42CrMo4_300HB_m_min": [
+            140.0,
+            165.0
+          ],
+          "evaluacion": "Con ap = 0,30 mm (reserva radial de H4), DCMT 07 02 08-PM opera por debajo de su minimo nominal de catalogo (ap_min = 0,60 mm < re = 0,79375 mm), generando relacion Fp/Fc >= 1,15 y viruta en cinta sin romper. Para ap = 0,30 mm el rompevirutas idoneo de la misma familia CoroTurn 107 es la geometria de acabado -PF (DCMT 07 02 08-PF / 04-PF, ap_min = 0,10..0,25 mm)."
+        }
+      }
+    },
+    "script": "scripts/fusion_cierre_pendientes_c_1212.py",
+    "sha256_verificados_intactos": {
+      "preforma-ciguenal-estudio.f3d": "29826255c14387203ca063c0939e7a353c38e2d8bfcbeec84ce7be72e74dd2ad",
+      "ciguenal-estudio.f3d": "65f218f8c021fa3fd5007036ee61768d31c059fa3b9a80285312c5e5a4ebcc0c",
+      "H0-entrada-CIG-02M.step": "67711e0374f7e3ee2c240f7125baaada862aef01f9bb4ad94625a78ee7d0b8e5",
+      "H1-tras-M1.step": "f85cc80593261175f018b65e671d83929f95fd8d42ac062d9b2dd501e5d9f283",
+      "H2-tras-M4.step": "b9db5425d3c4b53b353eb81661898bf3d381f6f2fad844611762207808b4b561",
+      "H3-tras-M2.step": "eccc8a9a645a1da900055cdf30cc73ef98406e9b6ed55d9a68dd35de1a90f4b3",
+      "H4-tras-M3.step": "380e82cdcb1ae6aa0f71243c4e11284d0bb8eeddcfe409d9d79aae55eccdaa89",
+      "SDJCR-1212K07-S-fabricante.stp": "7d6eaf5602b865d4e9186618892f36fe11e19f934132e5d77e3e5e17d1c4016c",
+      "DCMT-070208-PM-4335-fabricante.stp": "2e7c7b9e3987d7680fd92742703788a16fcf2a8a1d8a288143342a3297efb460"
+    }
   }
 }

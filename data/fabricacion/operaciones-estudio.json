@@ -398,7 +398,17 @@
       },
       "preparacion_s_lote": 2400,
       "lote": 1,
-      "limite": "Máquina funcional con longitud útil ≥900 mm, giro libre ≥350 mm y doble plato excéntrico ajustable 44 mm; envolvente, par y dinámica sin validar. Lunetas fijas sobre eje principal incompatibles con órbita de 44 mm; exigir seguimiento orbital. Criba de par insuficiente para carga doble; no fijar rpm solo por vc."
+      "limite": "Máquina funcional con longitud útil ≥900 mm, volteo libre ≥500 mm en relevo y doble plato excéntrico ajustable 44 mm sincronizado C1–C2; antecedente en tabla base conservado como referencia histórica y desarrollo completo A–F en desarrollo_estudio_CIG_02M.",
+      "desarrollo_estudio_CIG_02M": {
+        "evidencia_geometrica": "data/fabricacion/geometria-montaje-excentrico-fusion.json#/c_pendientes_c1_c6_1212",
+        "evidencia_mecanica_y_tiempos": "data/fabricacion/comprobacion-montaje-excentrico.json#/cierre_areas_B_D_E_F",
+        "herramienta_verificada": "Sandvik CoroTurn 107 SDJCR 1212K 07-S (5749426) + DCMT 07 02 04-PM 4335 (7080699, r=0,396875 mm, desbaste por capas) y DCMT 07 02 08-PM 4335 (7080700, r=0,79375 mm, acabado) con tornillo M2.5 5513 020-03 (0,9 Nm) en unidad indexable M-R1 (0°/180° en Rc=100 mm, fijación 3-2-1, voladizo 60 mm).",
+        "condiciones_verificadas": "n=240 rpm (intervalo admisible 180–300 rpm con contrapesos de 6,942 kg en brida X=-670 mm y 4,598 kg en nariz X=+80 mm a R=110 mm; F_din,res=7,88 N); 9 capas radiales hasta Ø60,6 mm + ascenso acuerdo H4 (theta*=32,7436°) y acabado a Ø60,0 mm + acuerdo R1,50 mm completo (0°–90°); orden M1->M4 (fase 0°, apoyos 1-2 y 4-5) y M2->M3 (fase 180°, apoyos 2-3 y 3-4).",
+        "residencia_premecanizado_D60_6_s_pieza": 5973.833,
+        "residencia_con_acabado_D60_0_s_pieza": 6732.099,
+        "preparacion_s_lote": 2400,
+        "preparacion_amortizada_s_pieza": 120.0
+      }
     },
     {
       "id": "CIG-02E",
@@ -588,5 +598,12 @@
         30026.730310208404
       ]
     }
+  },
+  "propuesta_geometrica_area_A": {
+    "referencia": "data/fabricacion/geometria-montaje-excentrico-fusion.json#/estados_propuesta_A",
+    "cierre_C1_C6": "data/fabricacion/geometria-montaje-excentrico-fusion.json#/c_pendientes_c1_c6_1212",
+    "cierre_B_D_E_F": "data/fabricacion/comprobacion-montaje-excentrico.json#/cierre_areas_B_D_E_F",
+    "alcance": "CIG-01/CIG-02A/CIG-02M; estados H0–H4 en reserva-local, conjunto SDJCR 1212K 07-S + DCMT 07 02 04/08-PM 4335, equilibrio/transmisión B, contrapesado D (240 rpm), envolvente E y tiempos F calculados",
+    "intervencion": "Desbaste por 9 capas con DCMT 07 02 04-PM y acabado de enlaces R1,50 + cilindro con DCMT 07 02 08-PM en estación indexable M-R1. Reserva local en cono del quinto apoyo incorporada para CIG-02E."
   }
 }

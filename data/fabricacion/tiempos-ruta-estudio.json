@@ -549,6 +549,76 @@
       }
     }
   },
+  "ciguenal_sin_montaje_excentrico_acreditado": {
+    "operacion_excluida": "CIG-02M",
+    "evidencia": "data/fabricacion/comprobacion-montaje-excentrico.json",
+    "residencia_resto_escenario_s": 6015.052,
+    "preparacion_resto_escenario_s_pieza": 900.0,
+    "ocupacion_resto_por_recurso_s_pieza": {
+      "banco_conductos": 974.133,
+      "centro_conductos": 461.754,
+      "equilibrado": 499.266,
+      "induccion": 807.914,
+      "lavadora_ciguenal": 33.667,
+      "metrologia_ciguenal": 540.0,
+      "recepcion": 210.0,
+      "rectificadora": 971.54,
+      "torno_extremos": 891.376,
+      "torno_munones": 457.069
+    },
+    "antecedente_CIG_02M": {
+      "id": "CIG-02M",
+      "recurso": "torno_excentrico",
+      "caso": "CIG-EXC",
+      "proceso_s": 144.689,
+      "auxiliares_s": {
+        "aproximacion": 120,
+        "cambios": 12,
+        "manipulacion": 120,
+        "control": 180
+      },
+      "residencia_s_pieza": 576.689,
+      "intervalo_escenario_s": [
+        461.351,
+        865.034
+      ],
+      "piezas_simultaneas": 1,
+      "ocupacion_s_ciclo": 576.689,
+      "ocupacion_equivalente_s_pieza": 576.689,
+      "preparacion_s_lote": 2400,
+      "piezas_lote_preparacion": 20,
+      "preparacion_amortizada_s_pieza": 120.0
+    },
+    "residencia_CIG_02M_s": null,
+    "ocupacion_CIG_02M_s": null,
+    "preparacion_CIG_02M_s_lote": null,
+    "expresion_residencia_s": "residencia_resto_escenario_s + T_CIG_02M + R + esperas_y_retenciones",
+    "criterio": "El resto conserva sus hipótesis y limitaciones. La tabla principal mantiene el antecedente rápido (451,959 s) como referencia histórica sin cualificación industrial; el desarrollo completo de estudio A–F (SDJCR 1212K 07-S a 240 rpm) se reporta en propuesta_excentrica_desarrollada_A_F.",
+    "propuesta_excentrica_desarrollada_A_F": {
+      "evidencia_geometrica": "data/fabricacion/geometria-montaje-excentrico-fusion.json#/c_pendientes_c1_c6_1212",
+      "evidencia_mecanica_y_tiempos": "data/fabricacion/comprobacion-montaje-excentrico.json#/cierre_areas_B_D_E_F",
+      "rpm_estudio": 240.0,
+      "intervalo_rpm_estudio": [
+        180.0,
+        300.0
+      ],
+      "corte_premecanizado_D60_6_s": 4773.833,
+      "corte_con_acabado_R08_D60_0_s": 5532.099,
+      "auxiliares_desglosados_s": {
+        "aproximacion": 240,
+        "cambios": 180,
+        "manipulacion": 420,
+        "control": 360
+      },
+      "residencia_CIG_02M_premecanizado_D60_6_s": 5973.833,
+      "residencia_CIG_02M_con_acabado_D60_0_s": 6732.099,
+      "preparacion_CIG_02M_s_lote": 2400,
+      "preparacion_CIG_02M_amortizada_s_pieza": 120.0,
+      "residencia_secuencial_CIG_con_premecanizado_1212_s_sin_R": 11988.885,
+      "residencia_secuencial_CIG_con_acabado_1212_s_sin_R": 12747.151,
+      "preparacion_total_CIG_amortizada_s_pieza": 1020.0
+    }
+  },
   "alternativa_laterales_sin_ciclo_cerrado": {
     "evidencia": "data/fabricacion/tiempos-laterales-desarrollados.json",
     "continuacion": "data/fabricacion/comprobacion-edm-laterales.json",

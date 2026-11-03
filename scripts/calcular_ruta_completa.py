@@ -172,6 +172,50 @@ def main():
         "operaciones": results,
         "totales": totals,
     }
+    # CIG-02M: conservar el escenario anterior como antecedente y enlazar además
+    # el cierre de estudio desarrollado de las áreas A–F (comprobacion-montaje-excentrico.json).
+    eccentric = next(x for x in results if x["id"] == "CIG-02M")
+    remaining_cig = [x for x in results if x["id"].startswith("CIG") and x["id"] != "CIG-02M"]
+    exc_closure = read("data/fabricacion/comprobacion-montaje-excentrico.json")
+    area_f_cig02m = exc_closure["cierre_areas_B_D_E_F"]["area_F_secuencia_y_tiempos"]["cuatro_munequillas_CIG_02M"]
+    residencia_resto_s = round(sum(x["residencia_s_pieza"] for x in remaining_cig), 3)
+    prep_resto_s = sum(x["preparacion_amortizada_s_pieza"] for x in remaining_cig)
+    output["ciguenal_sin_montaje_excentrico_acreditado"] = {
+        "operacion_excluida": "CIG-02M",
+        "evidencia": "data/fabricacion/comprobacion-montaje-excentrico.json",
+        "residencia_resto_escenario_s": residencia_resto_s,
+        "preparacion_resto_escenario_s_pieza": prep_resto_s,
+        "ocupacion_resto_por_recurso_s_pieza": {
+            resource: round(sum(x["ocupacion_equivalente_s_pieza"] for x in remaining_cig if x["recurso"] == resource), 3)
+            for resource in sorted({x["recurso"] for x in remaining_cig})
+        },
+        "antecedente_CIG_02M": eccentric,
+        "residencia_CIG_02M_s": None,
+        "ocupacion_CIG_02M_s": None,
+        "preparacion_CIG_02M_s_lote": None,
+        "expresion_residencia_s": "residencia_resto_escenario_s + T_CIG_02M + R + esperas_y_retenciones",
+        "criterio": "El resto conserva sus hipótesis y limitaciones. La tabla principal mantiene el antecedente rápido (451,959 s) como referencia histórica sin cualificación industrial; el desarrollo completo de estudio A–F (SDJCR 1212K 07-S a 240 rpm) se reporta en propuesta_excentrica_desarrollada_A_F.",
+        "propuesta_excentrica_desarrollada_A_F": {
+            "evidencia_geometrica": "data/fabricacion/geometria-montaje-excentrico-fusion.json#/c_pendientes_c1_c6_1212",
+            "evidencia_mecanica_y_tiempos": "data/fabricacion/comprobacion-montaje-excentrico.json#/cierre_areas_B_D_E_F",
+            "rpm_estudio": 240.0,
+            "intervalo_rpm_estudio": [180.0, 300.0],
+            "corte_premecanizado_D60_6_s": area_f_cig02m["corte_premecanizado_D60_6_s"],
+            "corte_con_acabado_R08_D60_0_s": area_f_cig02m["corte_con_acabado_D60_0_s"],
+            "auxiliares_desglosados_s": area_f_cig02m["auxiliares_desglosados_s"],
+            "residencia_CIG_02M_premecanizado_D60_6_s": area_f_cig02m["residencia_premecanizado_D60_6_s_pieza"],
+            "residencia_CIG_02M_con_acabado_D60_0_s": area_f_cig02m["residencia_con_acabado_D60_0_s_pieza"],
+            "preparacion_CIG_02M_s_lote": area_f_cig02m["preparacion_s_lote"],
+            "preparacion_CIG_02M_amortizada_s_pieza": area_f_cig02m["preparacion_amortizada_s_pieza"],
+            "residencia_secuencial_CIG_con_premecanizado_1212_s_sin_R": round(
+                residencia_resto_s + area_f_cig02m["residencia_premecanizado_D60_6_s_pieza"], 3
+            ),
+            "residencia_secuencial_CIG_con_acabado_1212_s_sin_R": round(
+                residencia_resto_s + area_f_cig02m["residencia_con_acabado_D60_0_s_pieza"], 3
+            ),
+            "preparacion_total_CIG_amortizada_s_pieza": prep_resto_s + area_f_cig02m["preparacion_amortizada_s_pieza"],
+        },
+    }
     # Alternativa en estudio: no sumar EDM al barrido rectangular, que ya
     # pretende cubrir toda la cara pero no tiene cobertura demostrada.
     lateral = read("data/fabricacion/tiempos-laterales-desarrollados.json")
