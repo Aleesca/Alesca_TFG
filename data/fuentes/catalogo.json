@@ -68,6 +68,21 @@
         "estado": "pendiente",
         "id": null
       }
+    },
+    {
+      "id": "9cf909585b093fb933cb152fe99dfa3151efc23f313001a244bec9c25ac151f9",
+      "titulo": "Optimization of input factors of EDM using Taguchi ANOVA and genetic algorithm for machining of Aluminum 6061 Alloy",
+      "origen": "https://www.ijariit.com/manuscripts/v5i4/V5I4-1161.pdf",
+      "cuaderno": "C7",
+      "revision": "",
+      "nombre_original": "edm-al6061-shikur-2019.pdf",
+      "archivo": "pdfs/9cf909585b093fb933cb152fe99dfa3151efc23f313001a244bec9c25ac151f9--optimization-of-input-factors-of-edm-using-taguchi-anova-and-genetic-a.pdf",
+      "incorporada": "2026-11-02T16:27:01+00:00",
+      "sustituye": null,
+      "notebooklm": {
+        "estado": "pendiente",
+        "id": null
+      }
     }
   ]
 }

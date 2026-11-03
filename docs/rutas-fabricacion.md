@@ -272,6 +272,15 @@ incluidos los huecos y las superficies adyacentes. Los estados de retirada
 por capas son objetivos geométricos ideales, cada lado desde la preforma;
 no representan aún pasadas ejecutables ni la secuencia sobre cierres terminados.
 
+La ficha técnica de Tool Library para R216.42-05030-AK10A H10F confirma Ø5,
+mango Ø6, LU y APMX de 10 mm y longitud total de 80 mm. No equivale al
+mango funcional Ø5 libre hasta 35 mm. Sigue pendiente el conjunto completo;
+las cotas de la fresa no fundamentan por sí solas cargas o cumplimiento de Ra.
+El modelo básico GTC importado en Fusion confirma que el mango interfiere
+en una posición de la fila inferior anterior; retraer esa posición evita
+la interferencia, pero no prueba una trayectoria. Se conserva el paquete
+comercial y el sondeo reproducible en la ficha de reserva.
+
 La fresa plana funcional Ø5 con eje normal evita la pieza en tres posiciones
 de interior y borde ensayadas por lado, pero invade el sólido al acercarse
 a la esquina inferior izquierda. Estos sondeos no prueban su recorrido.
@@ -291,6 +300,15 @@ tampoco se absorbe en sus factores de sensibilidad ni se toma como cero.
 El desarrollo posterior amplía la continuación al residuo de los planos
 con cuatro electrodos y poses: se describe en «Continuación EDM del residuo
 de los planos», sin sumar a ella otra vez aquel término local.
+Para la operación complementaria se identifica Sodick AG60L como comparador
+dimensional: su mesa, tanque y carga admiten la caja y masa nominales de la
+pieza, también al orientar verticalmente la normal del lateral. Esto permite
+estudiar el útil dentro de una envolvente comercial concreta. El estudio de
+Shikur, Mannan y Fikadu aporta tasas de retirada, desgaste y Ra experimentales
+con cobre y queroseno sobre aluminio 6061. Se conserva como comparador
+cuantitativo con sus parámetros y geometría de ensayo en la ficha de reserva;
+sus tasas no se aplican a la esquina de AlSi7Mg para fabricar un tiempo de ruta.
+
 ### Acabado de las ocho cajas con perfilador especial
 
 Se define UT-CUL-P31 para escape y UT-CUL-P35 para admisión: perfiladores

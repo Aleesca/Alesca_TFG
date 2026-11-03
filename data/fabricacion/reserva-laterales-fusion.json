@@ -1,0 +1,3247 @@
+{
+  "fuentes": [
+    {
+      "archivo": "data\\cad\\estudio\\preforma-culata-estudio.f3d",
+      "sha256": "5808f4387d98d696856ec83776472fa871c7a73da5772229bdcdf9362ab0be0f",
+      "cuerpo": "Estudio PF-CUL-02",
+      "caras": 791,
+      "volumen_mm3": 5882129.18477822
+    },
+    {
+      "archivo": "data\\cad\\estudio\\culata-radios-estudio.f3d",
+      "sha256": "68caa5d6f3058122ef2d5806cda5477b77caeefb45a4429e8ae5cc3ffbe6517e",
+      "cuerpo": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "caras": 817,
+      "volumen_mm3": 5335771.687254947
+    }
+  ],
+  "dominios": [
+    {
+      "lado": -1,
+      "dominio": "banda_completa",
+      "caja_mm": [
+        [
+          -612,
+          -92,
+          -3
+        ],
+        [
+          -44,
+          -90,
+          84
+        ]
+      ],
+      "preforma_mm3": 76863.2179290357,
+      "final_mm3": 9937.207163418057,
+      "reserva_mm3": 66926.0107656176
+    },
+    {
+      "lado": -1,
+      "dominio": "recto_previo",
+      "caja_mm": [
+        [
+          -560,
+          -92,
+          7.5
+        ],
+        [
+          -50,
+          -90,
+          62.5
+        ]
+      ],
+      "preforma_mm3": 38284.823845688275,
+      "final_mm3": 0,
+      "reserva_mm3": 38284.823845688275
+    },
+    {
+      "lado": -1,
+      "dominio": "inclinado_previo",
+      "caja_mm": [
+        [
+          -560,
+          -92,
+          76
+        ],
+        [
+          -522,
+          -90,
+          80
+        ]
+      ],
+      "preforma_mm3": 303.999999999999,
+      "final_mm3": 0,
+      "reserva_mm3": 303.999999999999
+    },
+    {
+      "lado": -1,
+      "dominio": "resto_banda",
+      "reserva_mm3": 28337.18691992932
+    },
+    {
+      "lado": 1,
+      "dominio": "banda_completa",
+      "caja_mm": [
+        [
+          -612,
+          90,
+          -3
+        ],
+        [
+          -44,
+          92,
+          84
+        ]
+      ],
+      "preforma_mm3": 78471.71336767355,
+      "final_mm3": 9937.207163418054,
+      "reserva_mm3": 68534.50620425561
+    },
+    {
+      "lado": 1,
+      "dominio": "recto_previo",
+      "caja_mm": [
+        [
+          -560,
+          90,
+          7.5
+        ],
+        [
+          -50,
+          92,
+          62.5
+        ]
+      ],
+      "preforma_mm3": 39893.31928432618,
+      "final_mm3": 0,
+      "reserva_mm3": 39893.31928432618
+    },
+    {
+      "lado": 1,
+      "dominio": "inclinado_previo",
+      "caja_mm": [
+        [
+          -560,
+          90,
+          76
+        ],
+        [
+          -522,
+          92,
+          80
+        ]
+      ],
+      "preforma_mm3": 303.999999999999,
+      "final_mm3": 0,
+      "reserva_mm3": 303.999999999999
+    },
+    {
+      "lado": 1,
+      "dominio": "resto_banda",
+      "reserva_mm3": 28337.18691992943
+    }
+  ],
+  "metodo": "Coordenadas originales comunes, sin transformación; cajas en mm y BRep en cm. Intersección local y diferencia preforma menos final. Resto = banda menos dos rectángulos disjuntos.",
+  "limites": "Bandas y=90..92 y -92..-90 únicamente. No incluyen radios o reservas exteriores a esas bandas. Rectángulos son dominios de centros de acceso previo, no huellas de mecanizado. No se descuentan huecos finales de la preforma. No define estado intermedio ejecutable, recorrido, montaje ni tiempo.",
+  "acceso_portaherramienta": [
+    {
+      "lado": -1,
+      "estado": "preforma",
+      "caja_portaherramienta_recto_mm": [
+        [
+          -566,
+          -182.501,
+          1.5
+        ],
+        [
+          -44,
+          -127.501,
+          68.5
+        ]
+      ],
+      "caras": 0,
+      "aristas": 0,
+      "vertices": 0,
+      "volumen_interseccion_mm3": 0
+    },
+    {
+      "lado": -1,
+      "estado": "final",
+      "caja_portaherramienta_recto_mm": [
+        [
+          -566,
+          -182.501,
+          1.5
+        ],
+        [
+          -44,
+          -127.501,
+          68.5
+        ]
+      ],
+      "caras": 0,
+      "aristas": 0,
+      "vertices": 0,
+      "volumen_interseccion_mm3": 0
+    },
+    {
+      "lado": 1,
+      "estado": "preforma",
+      "caja_portaherramienta_recto_mm": [
+        [
+          -566,
+          127.501,
+          1.5
+        ],
+        [
+          -44,
+          182.501,
+          68.5
+        ]
+      ],
+      "caras": 0,
+      "aristas": 0,
+      "vertices": 0,
+      "volumen_interseccion_mm3": 0
+    },
+    {
+      "lado": 1,
+      "estado": "final",
+      "caja_portaherramienta_recto_mm": [
+        [
+          -566,
+          127.501,
+          1.5
+        ],
+        [
+          -44,
+          182.501,
+          68.5
+        ]
+      ],
+      "caras": 0,
+      "aristas": 0,
+      "vertices": 0,
+      "volumen_interseccion_mm3": 0
+    }
+  ],
+  "alcance_acceso": "Caja conservadora idéntica al barrido recto previo del portaherramientas Ø12, incluidos 20 mm de retirada axial. Vacía en preforma y final: todo estado intermedio que solo retire material de esa preforma queda contenido y conserva este vacío. No cubre fresa, husillo, amarre ni orientación inclinada.",
+  "firmas_contrastadas": "Coinciden SHA256 con results/definicion-piezas/radios-culata-fusion.json y recuentos/volúmenes con mediciones-cad-operaciones-fusion.json. La huella de culata en tapa/alineacion de este último contiene una discrepancia textual; se usa la del archivo CAD y radios-culata-fusion.json, no se modifica la evidencia histórica.",
+  "fecha": "2026-11-02",
+  "script": "scripts/fusion_medir_reserva_laterales.py",
+  "estado": "reserva_parcial_sin_recorrido_adoptado",
+  "estados_ideales": [
+    {
+      "lado": -1,
+      "profundidad_acumulada_mm": 0.5,
+      "volumen_retirado_mm3": 16759.823472617747,
+      "volumen_estado_mm3": 5865369.361305605,
+      "objetivo_fuera_estado_mm3": 0
+    },
+    {
+      "lado": -1,
+      "profundidad_acumulada_mm": 1,
+      "volumen_retirado_mm3": 33505.340474682846,
+      "volumen_estado_mm3": 5848623.844303537,
+      "objetivo_fuera_estado_mm3": 0
+    },
+    {
+      "lado": -1,
+      "profundidad_acumulada_mm": 1.5,
+      "volumen_retirado_mm3": 50231.634365906844,
+      "volumen_estado_mm3": 5831897.550412316,
+      "objetivo_fuera_estado_mm3": 0
+    },
+    {
+      "lado": -1,
+      "profundidad_acumulada_mm": 2,
+      "volumen_retirado_mm3": 66926.01076561764,
+      "volumen_estado_mm3": 5815203.174012604,
+      "objetivo_fuera_estado_mm3": 0
+    },
+    {
+      "lado": 1,
+      "profundidad_acumulada_mm": 0.5,
+      "volumen_retirado_mm3": 17161.94733227669,
+      "volumen_estado_mm3": 5864967.237445949,
+      "objetivo_fuera_estado_mm3": 0
+    },
+    {
+      "lado": 1,
+      "profundidad_acumulada_mm": 1,
+      "volumen_retirado_mm3": 34309.5881940018,
+      "volumen_estado_mm3": 5847819.5965842195,
+      "objetivo_fuera_estado_mm3": 0
+    },
+    {
+      "lado": 1,
+      "profundidad_acumulada_mm": 1.5,
+      "volumen_retirado_mm3": 51438.00594488528,
+      "volumen_estado_mm3": 5830691.178833338,
+      "objetivo_fuera_estado_mm3": 0
+    },
+    {
+      "lado": 1,
+      "profundidad_acumulada_mm": 2,
+      "volumen_retirado_mm3": 68534.50620425561,
+      "volumen_estado_mm3": 5813594.678573966,
+      "objetivo_fuera_estado_mm3": 0
+    }
+  ],
+  "limite_estados": "Cada lado parte por separado de PF-CUL-02, no de los cierres ya terminados. Estado ideal = preforma menos ((preforma menos final) intersecado con la banda acumulada de 0,5/1/1,5/2 mm). No son pasadas ni estrategia ejecutable. Conservan el objetivo completo por diferencia booleana; los dos lados no se suman como si fueran estados sucesivos de ruta.",
+  "inventario_planos": [
+    {
+      "y_mm": 90,
+      "area_mm2": 30830.978029527392,
+      "loops": [
+        {
+          "exterior": true,
+          "aristas": [
+            {
+              "longitud_mm": 75.55914617237858,
+              "caja_mm": [
+                [
+                  -566.418878305483,
+                  90,
+                  4.99999999999994
+                ],
+                [
+                  -566.418878305483,
+                  90,
+                  80.55914617237852
+                ]
+              ],
+              "tipo": "adsk::core::Line3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Plane",
+                  "radio_mm": null
+                }
+              ]
+            },
+            {
+              "longitud_mm": 233.99999999999994,
+              "caja_mm": [
+                [
+                  -566.418878305483,
+                  90,
+                  80.55914617237852
+                ],
+                [
+                  -332.418878305483,
+                  90,
+                  80.55914617237852
+                ]
+              ],
+              "tipo": "adsk::core::Line3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Plane",
+                  "radio_mm": null
+                }
+              ]
+            },
+            {
+              "longitud_mm": 10.000000000000009,
+              "caja_mm": [
+                [
+                  -332.418878305483,
+                  90,
+                  70.5591461723785
+                ],
+                [
+                  -332.418878305483,
+                  90,
+                  80.55914617237852
+                ]
+              ],
+              "tipo": "adsk::core::Line3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Plane",
+                  "radio_mm": null
+                }
+              ]
+            },
+            {
+              "longitud_mm": 24.999999999999947,
+              "caja_mm": [
+                [
+                  -332.418878305483,
+                  90,
+                  70.5591461723785
+                ],
+                [
+                  -307.418878305483,
+                  90,
+                  70.5591461723785
+                ]
+              ],
+              "tipo": "adsk::core::Line3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Cylinder",
+                  "radio_mm": 5.9999456514212
+                }
+              ]
+            },
+            {
+              "longitud_mm": 10.000000000000009,
+              "caja_mm": [
+                [
+                  -307.418878305483,
+                  90,
+                  70.5591461723785
+                ],
+                [
+                  -307.418878305483,
+                  90,
+                  80.55914617237852
+                ]
+              ],
+              "tipo": "adsk::core::Line3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Plane",
+                  "radio_mm": null
+                }
+              ]
+            },
+            {
+              "longitud_mm": 237.89999999999978,
+              "caja_mm": [
+                [
+                  -307.418878305483,
+                  90,
+                  80.55914617237852
+                ],
+                [
+                  -69.5188783054833,
+                  90,
+                  80.55914617237852
+                ]
+              ],
+              "tipo": "adsk::core::Line3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Plane",
+                  "radio_mm": null
+                }
+              ]
+            },
+            {
+              "longitud_mm": 10,
+              "caja_mm": [
+                [
+                  -69.5188783054833,
+                  90,
+                  70.5591461723785
+                ],
+                [
+                  -69.5188783054833,
+                  90,
+                  80.55914617237852
+                ]
+              ],
+              "tipo": "adsk::core::Line3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Plane",
+                  "radio_mm": null
+                }
+              ]
+            },
+            {
+              "longitud_mm": 25,
+              "caja_mm": [
+                [
+                  -69.5188783054833,
+                  90,
+                  70.5591461723785
+                ],
+                [
+                  -44.5188783054833,
+                  90,
+                  70.5591461723785
+                ]
+              ],
+              "tipo": "adsk::core::Line3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Cylinder",
+                  "radio_mm": 6.000000000000001
+                }
+              ]
+            },
+            {
+              "longitud_mm": 65.55914617237858,
+              "caja_mm": [
+                [
+                  -44.5188783054833,
+                  90,
+                  4.99999999999994
+                ],
+                [
+                  -44.5188783054833,
+                  90,
+                  70.5591461723785
+                ]
+              ],
+              "tipo": "adsk::core::Line3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Plane",
+                  "radio_mm": null
+                }
+              ]
+            },
+            {
+              "longitud_mm": 521.8999999999996,
+              "caja_mm": [
+                [
+                  -566.418878305483,
+                  90,
+                  4.99999999999994
+                ],
+                [
+                  -44.5188783054833,
+                  90,
+                  4.99999999999994
+                ]
+              ],
+              "tipo": "adsk::core::Line3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Plane",
+                  "radio_mm": null
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "exterior": false,
+          "aristas": [
+            {
+              "longitud_mm": 94.24777960769379,
+              "caja_mm": [
+                [
+                  -391.918878305483,
+                  90,
+                  15
+                ],
+                [
+                  -361.918878305483,
+                  90,
+                  45
+                ]
+              ],
+              "tipo": "adsk::core::Circle3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Cylinder",
+                  "radio_mm": 15
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "exterior": false,
+          "aristas": [
+            {
+              "longitud_mm": 94.24777960769379,
+              "caja_mm": [
+                [
+                  -277.9188783054831,
+                  90,
+                  15
+                ],
+                [
+                  -247.91887830548305,
+                  90,
+                  45
+                ]
+              ],
+              "tipo": "adsk::core::Circle3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Cylinder",
+                  "radio_mm": 15
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "exterior": false,
+          "aristas": [
+            {
+              "longitud_mm": 94.24777960769379,
+              "caja_mm": [
+                [
+                  -163.918878305483,
+                  90,
+                  15
+                ],
+                [
+                  -133.918878305483,
+                  90,
+                  45
+                ]
+              ],
+              "tipo": "adsk::core::Circle3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Cylinder",
+                  "radio_mm": 15
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "exterior": false,
+          "aristas": [
+            {
+              "longitud_mm": 94.24777960769379,
+              "caja_mm": [
+                [
+                  -505.918878305483,
+                  90,
+                  15
+                ],
+                [
+                  -475.918878305483,
+                  90,
+                  45
+                ]
+              ],
+              "tipo": "adsk::core::Circle3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Cylinder",
+                  "radio_mm": 15
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "exterior": false,
+          "aristas": [
+            {
+              "longitud_mm": 15.707963268021976,
+              "caja_mm": [
+                [
+                  -530.4188783054957,
+                  90,
+                  42.99999999998809
+                ],
+                [
+                  -525.4188783054722,
+                  90,
+                  48.000000000011326
+                ]
+              ],
+              "tipo": "adsk::core::Circle3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Cylinder",
+                  "radio_mm": 2.50000000001162
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "exterior": false,
+          "aristas": [
+            {
+              "longitud_mm": 15.707963268021976,
+              "caja_mm": [
+                [
+                  -530.4188783054957,
+                  90,
+                  11.999999999988782
+                ],
+                [
+                  -525.4188783054722,
+                  90,
+                  17.000000000012022
+                ]
+              ],
+              "tipo": "adsk::core::Circle3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Cylinder",
+                  "radio_mm": 2.50000000001162
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "exterior": false,
+          "aristas": [
+            {
+              "longitud_mm": 15.707963267948966,
+              "caja_mm": [
+                [
+                  -233.41887830548302,
+                  90,
+                  34.9999999999995
+                ],
+                [
+                  -223.41887830548302,
+                  90,
+                  44.9999999999995
+                ]
+              ],
+              "tipo": "adsk::core::Arc3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Cylinder",
+                  "radio_mm": 10
+                }
+              ]
+            },
+            {
+              "longitud_mm": 10,
+              "caja_mm": [
+                [
+                  -233.41887830548302,
+                  90,
+                  24.999999999999503
+                ],
+                [
+                  -233.41887830548302,
+                  90,
+                  34.9999999999995
+                ]
+              ],
+              "tipo": "adsk::core::Line3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Plane",
+                  "radio_mm": null
+                }
+              ]
+            },
+            {
+              "longitud_mm": 15.707963267948966,
+              "caja_mm": [
+                [
+                  -233.41887830548302,
+                  90,
+                  14.999999999999503
+                ],
+                [
+                  -223.41887830548302,
+                  90,
+                  24.999999999999503
+                ]
+              ],
+              "tipo": "adsk::core::Arc3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Cylinder",
+                  "radio_mm": 10
+                }
+              ]
+            },
+            {
+              "longitud_mm": 35.000000000000036,
+              "caja_mm": [
+                [
+                  -223.41887830548302,
+                  90,
+                  14.999999999999503
+                ],
+                [
+                  -188.418878305483,
+                  90,
+                  14.999999999999503
+                ]
+              ],
+              "tipo": "adsk::core::Line3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Plane",
+                  "radio_mm": null
+                }
+              ]
+            },
+            {
+              "longitud_mm": 15.707963267948966,
+              "caja_mm": [
+                [
+                  -188.418878305483,
+                  90,
+                  14.999999999999503
+                ],
+                [
+                  -178.418878305483,
+                  90,
+                  24.999999999999503
+                ]
+              ],
+              "tipo": "adsk::core::Arc3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Cylinder",
+                  "radio_mm": 10
+                }
+              ]
+            },
+            {
+              "longitud_mm": 10,
+              "caja_mm": [
+                [
+                  -178.418878305483,
+                  90,
+                  24.999999999999503
+                ],
+                [
+                  -178.418878305483,
+                  90,
+                  34.9999999999995
+                ]
+              ],
+              "tipo": "adsk::core::Line3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Plane",
+                  "radio_mm": null
+                }
+              ]
+            },
+            {
+              "longitud_mm": 15.707963267948966,
+              "caja_mm": [
+                [
+                  -188.418878305483,
+                  90,
+                  34.9999999999995
+                ],
+                [
+                  -178.418878305483,
+                  90,
+                  44.9999999999995
+                ]
+              ],
+              "tipo": "adsk::core::Arc3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Cylinder",
+                  "radio_mm": 10
+                }
+              ]
+            },
+            {
+              "longitud_mm": 35.00000000000006,
+              "caja_mm": [
+                [
+                  -223.41887830548302,
+                  90,
+                  44.9999999999995
+                ],
+                [
+                  -188.418878305483,
+                  90,
+                  44.9999999999995
+                ]
+              ],
+              "tipo": "adsk::core::Line3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Plane",
+                  "radio_mm": null
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "exterior": false,
+          "aristas": [
+            {
+              "longitud_mm": 30,
+              "caja_mm": [
+                [
+                  -329.418878305483,
+                  90,
+                  14.999999999999503
+                ],
+                [
+                  -329.418878305483,
+                  90,
+                  44.9999999999995
+                ]
+              ],
+              "tipo": "adsk::core::Line3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Plane",
+                  "radio_mm": null
+                }
+              ]
+            },
+            {
+              "longitud_mm": 7.999999999999944,
+              "caja_mm": [
+                [
+                  -337.418878305483,
+                  90,
+                  44.9999999999995
+                ],
+                [
+                  -329.418878305483,
+                  90,
+                  44.9999999999995
+                ]
+              ],
+              "tipo": "adsk::core::Line3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Plane",
+                  "radio_mm": null
+                }
+              ]
+            },
+            {
+              "longitud_mm": 15.707963267948966,
+              "caja_mm": [
+                [
+                  -347.418878305483,
+                  90,
+                  34.9999999999995
+                ],
+                [
+                  -337.418878305483,
+                  90,
+                  44.9999999999995
+                ]
+              ],
+              "tipo": "adsk::core::Arc3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Cylinder",
+                  "radio_mm": 10
+                }
+              ]
+            },
+            {
+              "longitud_mm": 10,
+              "caja_mm": [
+                [
+                  -347.418878305483,
+                  90,
+                  24.999999999999503
+                ],
+                [
+                  -347.418878305483,
+                  90,
+                  34.9999999999995
+                ]
+              ],
+              "tipo": "adsk::core::Line3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Plane",
+                  "radio_mm": null
+                }
+              ]
+            },
+            {
+              "longitud_mm": 15.707963267948966,
+              "caja_mm": [
+                [
+                  -347.418878305483,
+                  90,
+                  14.999999999999503
+                ],
+                [
+                  -337.418878305483,
+                  90,
+                  24.999999999999503
+                ]
+              ],
+              "tipo": "adsk::core::Arc3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Cylinder",
+                  "radio_mm": 10
+                }
+              ]
+            },
+            {
+              "longitud_mm": 7.999999999999972,
+              "caja_mm": [
+                [
+                  -337.418878305483,
+                  90,
+                  14.999999999999503
+                ],
+                [
+                  -329.418878305483,
+                  90,
+                  14.999999999999503
+                ]
+              ],
+              "tipo": "adsk::core::Line3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Plane",
+                  "radio_mm": null
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "exterior": false,
+          "aristas": [
+            {
+              "longitud_mm": 30,
+              "caja_mm": [
+                [
+                  -310.4188783054831,
+                  90,
+                  14.999999999999503
+                ],
+                [
+                  -310.4188783054831,
+                  90,
+                  44.9999999999995
+                ]
+              ],
+              "tipo": "adsk::core::Line3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Plane",
+                  "radio_mm": null
+                }
+              ]
+            },
+            {
+              "longitud_mm": 8.000000000000007,
+              "caja_mm": [
+                [
+                  -310.4188783054831,
+                  90,
+                  14.999999999999503
+                ],
+                [
+                  -302.418878305483,
+                  90,
+                  14.999999999999503
+                ]
+              ],
+              "tipo": "adsk::core::Line3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Plane",
+                  "radio_mm": null
+                }
+              ]
+            },
+            {
+              "longitud_mm": 15.707963267948966,
+              "caja_mm": [
+                [
+                  -302.418878305483,
+                  90,
+                  14.999999999999503
+                ],
+                [
+                  -292.418878305483,
+                  90,
+                  24.999999999999503
+                ]
+              ],
+              "tipo": "adsk::core::Arc3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Cylinder",
+                  "radio_mm": 10
+                }
+              ]
+            },
+            {
+              "longitud_mm": 10,
+              "caja_mm": [
+                [
+                  -292.418878305483,
+                  90,
+                  24.999999999999503
+                ],
+                [
+                  -292.418878305483,
+                  90,
+                  34.9999999999995
+                ]
+              ],
+              "tipo": "adsk::core::Line3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Plane",
+                  "radio_mm": null
+                }
+              ]
+            },
+            {
+              "longitud_mm": 15.707963267948966,
+              "caja_mm": [
+                [
+                  -302.418878305483,
+                  90,
+                  34.9999999999995
+                ],
+                [
+                  -292.418878305483,
+                  90,
+                  44.9999999999995
+                ]
+              ],
+              "tipo": "adsk::core::Arc3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Cylinder",
+                  "radio_mm": 10
+                }
+              ]
+            },
+            {
+              "longitud_mm": 8,
+              "caja_mm": [
+                [
+                  -310.4188783054831,
+                  90,
+                  44.9999999999995
+                ],
+                [
+                  -302.418878305483,
+                  90,
+                  44.9999999999995
+                ]
+              ],
+              "tipo": "adsk::core::Line3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Plane",
+                  "radio_mm": null
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "exterior": false,
+          "aristas": [
+            {
+              "longitud_mm": 15.707963267948966,
+              "caja_mm": [
+                [
+                  -416.4188783054831,
+                  90,
+                  14.999999999999503
+                ],
+                [
+                  -406.4188783054831,
+                  90,
+                  24.999999999999503
+                ]
+              ],
+              "tipo": "adsk::core::Arc3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Cylinder",
+                  "radio_mm": 10
+                }
+              ]
+            },
+            {
+              "longitud_mm": 10,
+              "caja_mm": [
+                [
+                  -406.4188783054831,
+                  90,
+                  24.999999999999503
+                ],
+                [
+                  -406.4188783054831,
+                  90,
+                  34.9999999999995
+                ]
+              ],
+              "tipo": "adsk::core::Line3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Plane",
+                  "radio_mm": null
+                }
+              ]
+            },
+            {
+              "longitud_mm": 15.707963267948966,
+              "caja_mm": [
+                [
+                  -416.4188783054831,
+                  90,
+                  34.9999999999995
+                ],
+                [
+                  -406.4188783054831,
+                  90,
+                  44.9999999999995
+                ]
+              ],
+              "tipo": "adsk::core::Arc3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Cylinder",
+                  "radio_mm": 10
+                }
+              ]
+            },
+            {
+              "longitud_mm": 35,
+              "caja_mm": [
+                [
+                  -451.4188783054831,
+                  90,
+                  44.9999999999995
+                ],
+                [
+                  -416.4188783054831,
+                  90,
+                  44.9999999999995
+                ]
+              ],
+              "tipo": "adsk::core::Line3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Plane",
+                  "radio_mm": null
+                }
+              ]
+            },
+            {
+              "longitud_mm": 15.707963267948966,
+              "caja_mm": [
+                [
+                  -461.4188783054831,
+                  90,
+                  34.9999999999995
+                ],
+                [
+                  -451.4188783054831,
+                  90,
+                  44.9999999999995
+                ]
+              ],
+              "tipo": "adsk::core::Arc3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Cylinder",
+                  "radio_mm": 10
+                }
+              ]
+            },
+            {
+              "longitud_mm": 10,
+              "caja_mm": [
+                [
+                  -461.4188783054831,
+                  90,
+                  24.999999999999503
+                ],
+                [
+                  -461.4188783054831,
+                  90,
+                  34.9999999999995
+                ]
+              ],
+              "tipo": "adsk::core::Line3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Plane",
+                  "radio_mm": null
+                }
+              ]
+            },
+            {
+              "longitud_mm": 15.707963267948966,
+              "caja_mm": [
+                [
+                  -461.4188783054831,
+                  90,
+                  14.999999999999503
+                ],
+                [
+                  -451.4188783054831,
+                  90,
+                  24.999999999999503
+                ]
+              ],
+              "tipo": "adsk::core::Arc3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Cylinder",
+                  "radio_mm": 10
+                }
+              ]
+            },
+            {
+              "longitud_mm": 35,
+              "caja_mm": [
+                [
+                  -451.4188783054831,
+                  90,
+                  14.999999999999503
+                ],
+                [
+                  -416.4188783054831,
+                  90,
+                  14.999999999999503
+                ]
+              ],
+              "tipo": "adsk::core::Line3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Plane",
+                  "radio_mm": null
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "exterior": false,
+          "aristas": [
+            {
+              "longitud_mm": 15.707963267948966,
+              "caja_mm": [
+                [
+                  -96.51887830548331,
+                  90,
+                  34.9999999999995
+                ],
+                [
+                  -86.51887830548331,
+                  90,
+                  44.9999999999995
+                ]
+              ],
+              "tipo": "adsk::core::Arc3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Cylinder",
+                  "radio_mm": 10
+                }
+              ]
+            },
+            {
+              "longitud_mm": 10,
+              "caja_mm": [
+                [
+                  -96.51887830548331,
+                  90,
+                  24.999999999999503
+                ],
+                [
+                  -96.51887830548331,
+                  90,
+                  34.9999999999995
+                ]
+              ],
+              "tipo": "adsk::core::Line3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Plane",
+                  "radio_mm": null
+                }
+              ]
+            },
+            {
+              "longitud_mm": 15.707963267948966,
+              "caja_mm": [
+                [
+                  -96.51887830548331,
+                  90,
+                  14.999999999999503
+                ],
+                [
+                  -86.51887830548331,
+                  90,
+                  24.999999999999503
+                ]
+              ],
+              "tipo": "adsk::core::Arc3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Cylinder",
+                  "radio_mm": 10
+                }
+              ]
+            },
+            {
+              "longitud_mm": 20.000000000000007,
+              "caja_mm": [
+                [
+                  -86.51887830548331,
+                  90,
+                  14.999999999999503
+                ],
+                [
+                  -66.5188783054833,
+                  90,
+                  14.999999999999503
+                ]
+              ],
+              "tipo": "adsk::core::Line3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Plane",
+                  "radio_mm": null
+                }
+              ]
+            },
+            {
+              "longitud_mm": 15.707963267948966,
+              "caja_mm": [
+                [
+                  -66.5188783054833,
+                  90,
+                  14.999999999999503
+                ],
+                [
+                  -56.5188783054833,
+                  90,
+                  24.999999999999503
+                ]
+              ],
+              "tipo": "adsk::core::Arc3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Cylinder",
+                  "radio_mm": 10
+                }
+              ]
+            },
+            {
+              "longitud_mm": 10,
+              "caja_mm": [
+                [
+                  -56.5188783054833,
+                  90,
+                  24.999999999999503
+                ],
+                [
+                  -56.5188783054833,
+                  90,
+                  34.9999999999995
+                ]
+              ],
+              "tipo": "adsk::core::Line3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Plane",
+                  "radio_mm": null
+                }
+              ]
+            },
+            {
+              "longitud_mm": 15.707963267948966,
+              "caja_mm": [
+                [
+                  -66.5188783054833,
+                  90,
+                  34.9999999999995
+                ],
+                [
+                  -56.5188783054833,
+                  90,
+                  44.9999999999995
+                ]
+              ],
+              "tipo": "adsk::core::Arc3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Cylinder",
+                  "radio_mm": 10
+                }
+              ]
+            },
+            {
+              "longitud_mm": 20,
+              "caja_mm": [
+                [
+                  -86.51887830548331,
+                  90,
+                  44.9999999999995
+                ],
+                [
+                  -66.5188783054833,
+                  90,
+                  44.9999999999995
+                ]
+              ],
+              "tipo": "adsk::core::Line3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Plane",
+                  "radio_mm": null
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "y_mm": -90,
+      "area_mm2": 30026.730310208404,
+      "loops": [
+        {
+          "exterior": true,
+          "aristas": [
+            {
+              "longitud_mm": 65.55914617237858,
+              "caja_mm": [
+                [
+                  -44.5188783054833,
+                  -90,
+                  4.99999999999994
+                ],
+                [
+                  -44.5188783054833,
+                  -90,
+                  70.5591461723785
+                ]
+              ],
+              "tipo": "adsk::core::Line3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Plane",
+                  "radio_mm": null
+                }
+              ]
+            },
+            {
+              "longitud_mm": 25,
+              "caja_mm": [
+                [
+                  -69.5188783054833,
+                  -89.99999999999991,
+                  70.5591461723785
+                ],
+                [
+                  -44.5188783054833,
+                  -89.99999999999991,
+                  70.5591461723785
+                ]
+              ],
+              "tipo": "adsk::core::Line3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Cylinder",
+                  "radio_mm": 6.000000000000001
+                }
+              ]
+            },
+            {
+              "longitud_mm": 10,
+              "caja_mm": [
+                [
+                  -69.5188783054833,
+                  -90,
+                  70.5591461723785
+                ],
+                [
+                  -69.5188783054833,
+                  -90,
+                  80.55914617237852
+                ]
+              ],
+              "tipo": "adsk::core::Line3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Plane",
+                  "radio_mm": null
+                }
+              ]
+            },
+            {
+              "longitud_mm": 237.89999999999978,
+              "caja_mm": [
+                [
+                  -307.418878305483,
+                  -90,
+                  80.55914617237852
+                ],
+                [
+                  -69.5188783054833,
+                  -90,
+                  80.55914617237852
+                ]
+              ],
+              "tipo": "adsk::core::Line3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Plane",
+                  "radio_mm": null
+                }
+              ]
+            },
+            {
+              "longitud_mm": 10.000000000000009,
+              "caja_mm": [
+                [
+                  -307.418878305483,
+                  -90,
+                  70.5591461723785
+                ],
+                [
+                  -307.418878305483,
+                  -90,
+                  80.55914617237852
+                ]
+              ],
+              "tipo": "adsk::core::Line3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Plane",
+                  "radio_mm": null
+                }
+              ]
+            },
+            {
+              "longitud_mm": 24.999999999999964,
+              "caja_mm": [
+                [
+                  -332.418878305483,
+                  -90,
+                  70.5591461723785
+                ],
+                [
+                  -307.418878305483,
+                  -90,
+                  70.5591461723785
+                ]
+              ],
+              "tipo": "adsk::core::Line3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Cylinder",
+                  "radio_mm": 5.99994565142124
+                }
+              ]
+            },
+            {
+              "longitud_mm": 10.000000000000009,
+              "caja_mm": [
+                [
+                  -332.418878305483,
+                  -90,
+                  70.5591461723785
+                ],
+                [
+                  -332.418878305483,
+                  -90,
+                  80.55914617237852
+                ]
+              ],
+              "tipo": "adsk::core::Line3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Plane",
+                  "radio_mm": null
+                }
+              ]
+            },
+            {
+              "longitud_mm": 234,
+              "caja_mm": [
+                [
+                  -566.418878305483,
+                  -89.99999999999991,
+                  80.55914617237852
+                ],
+                [
+                  -332.418878305483,
+                  -89.99999999999991,
+                  80.55914617237852
+                ]
+              ],
+              "tipo": "adsk::core::Line3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Plane",
+                  "radio_mm": null
+                }
+              ]
+            },
+            {
+              "longitud_mm": 75.55914617237858,
+              "caja_mm": [
+                [
+                  -566.418878305483,
+                  -89.99999999999991,
+                  4.99999999999994
+                ],
+                [
+                  -566.418878305483,
+                  -89.99999999999991,
+                  80.55914617237852
+                ]
+              ],
+              "tipo": "adsk::core::Line3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Plane",
+                  "radio_mm": null
+                }
+              ]
+            },
+            {
+              "longitud_mm": 521.8999999999996,
+              "caja_mm": [
+                [
+                  -566.418878305483,
+                  -90,
+                  4.99999999999994
+                ],
+                [
+                  -44.5188783054833,
+                  -90,
+                  4.99999999999994
+                ]
+              ],
+              "tipo": "adsk::core::Line3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Plane",
+                  "radio_mm": null
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "exterior": false,
+          "aristas": [
+            {
+              "longitud_mm": 106.81415022205299,
+              "caja_mm": [
+                [
+                  -393.9188783054831,
+                  -90,
+                  13.5
+                ],
+                [
+                  -359.918878305483,
+                  -90,
+                  47.5
+                ]
+              ],
+              "tipo": "adsk::core::Circle3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Cylinder",
+                  "radio_mm": 17
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "exterior": false,
+          "aristas": [
+            {
+              "longitud_mm": 106.81415022205299,
+              "caja_mm": [
+                [
+                  -279.918878305483,
+                  -90,
+                  13.5
+                ],
+                [
+                  -245.91887830548305,
+                  -90,
+                  47.5
+                ]
+              ],
+              "tipo": "adsk::core::Circle3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Cylinder",
+                  "radio_mm": 17
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "exterior": false,
+          "aristas": [
+            {
+              "longitud_mm": 106.81415022205299,
+              "caja_mm": [
+                [
+                  -165.918878305483,
+                  -90,
+                  13.5
+                ],
+                [
+                  -131.918878305483,
+                  -90,
+                  47.5
+                ]
+              ],
+              "tipo": "adsk::core::Circle3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Cylinder",
+                  "radio_mm": 17
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "exterior": false,
+          "aristas": [
+            {
+              "longitud_mm": 106.81415022205299,
+              "caja_mm": [
+                [
+                  -507.9188783054831,
+                  -90,
+                  13.5
+                ],
+                [
+                  -473.91887830548296,
+                  -90,
+                  47.5
+                ]
+              ],
+              "tipo": "adsk::core::Circle3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Cylinder",
+                  "radio_mm": 17
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "exterior": false,
+          "aristas": [
+            {
+              "longitud_mm": 15.707963268021976,
+              "caja_mm": [
+                [
+                  -530.4188783054957,
+                  -90,
+                  42.99999999998809
+                ],
+                [
+                  -525.4188783054722,
+                  -90,
+                  48.000000000011326
+                ]
+              ],
+              "tipo": "adsk::core::Circle3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Cylinder",
+                  "radio_mm": 2.50000000001162
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "exterior": false,
+          "aristas": [
+            {
+              "longitud_mm": 15.707963268021976,
+              "caja_mm": [
+                [
+                  -530.4188783054957,
+                  -90,
+                  11.999999999988782
+                ],
+                [
+                  -525.4188783054722,
+                  -90,
+                  17.000000000012022
+                ]
+              ],
+              "tipo": "adsk::core::Circle3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Cylinder",
+                  "radio_mm": 2.50000000001162
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "exterior": false,
+          "aristas": [
+            {
+              "longitud_mm": 35.00000000000006,
+              "caja_mm": [
+                [
+                  -223.41887830548302,
+                  -90,
+                  44.9999999999995
+                ],
+                [
+                  -188.418878305483,
+                  -90,
+                  44.9999999999995
+                ]
+              ],
+              "tipo": "adsk::core::Line3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Plane",
+                  "radio_mm": null
+                }
+              ]
+            },
+            {
+              "longitud_mm": 15.707963267948863,
+              "caja_mm": [
+                [
+                  -188.418878305483,
+                  -90,
+                  34.9999999999996
+                ],
+                [
+                  -178.418878305483,
+                  -90,
+                  44.9999999999995
+                ]
+              ],
+              "tipo": "adsk::core::Arc3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Cylinder",
+                  "radio_mm": 10
+                }
+              ]
+            },
+            {
+              "longitud_mm": 10.000000000000105,
+              "caja_mm": [
+                [
+                  -178.418878305483,
+                  -90,
+                  24.999999999999503
+                ],
+                [
+                  -178.418878305483,
+                  -90,
+                  34.9999999999996
+                ]
+              ],
+              "tipo": "adsk::core::Line3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Plane",
+                  "radio_mm": null
+                }
+              ]
+            },
+            {
+              "longitud_mm": 15.707963267948966,
+              "caja_mm": [
+                [
+                  -188.418878305483,
+                  -90,
+                  14.999999999999503
+                ],
+                [
+                  -178.418878305483,
+                  -90,
+                  24.999999999999503
+                ]
+              ],
+              "tipo": "adsk::core::Arc3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Cylinder",
+                  "radio_mm": 10
+                }
+              ]
+            },
+            {
+              "longitud_mm": 35.000000000000036,
+              "caja_mm": [
+                [
+                  -223.41887830548302,
+                  -90,
+                  14.999999999999503
+                ],
+                [
+                  -188.418878305483,
+                  -90,
+                  14.999999999999503
+                ]
+              ],
+              "tipo": "adsk::core::Line3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Plane",
+                  "radio_mm": null
+                }
+              ]
+            },
+            {
+              "longitud_mm": 15.707963267948966,
+              "caja_mm": [
+                [
+                  -233.41887830548302,
+                  -90,
+                  14.999999999999503
+                ],
+                [
+                  -223.41887830548302,
+                  -90,
+                  24.999999999999503
+                ]
+              ],
+              "tipo": "adsk::core::Arc3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Cylinder",
+                  "radio_mm": 10
+                }
+              ]
+            },
+            {
+              "longitud_mm": 10,
+              "caja_mm": [
+                [
+                  -233.41887830548302,
+                  -90,
+                  24.999999999999503
+                ],
+                [
+                  -233.41887830548302,
+                  -90,
+                  34.9999999999995
+                ]
+              ],
+              "tipo": "adsk::core::Line3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Plane",
+                  "radio_mm": null
+                }
+              ]
+            },
+            {
+              "longitud_mm": 15.707963267948966,
+              "caja_mm": [
+                [
+                  -233.41887830548302,
+                  -90,
+                  34.9999999999995
+                ],
+                [
+                  -223.41887830548302,
+                  -90,
+                  44.9999999999995
+                ]
+              ],
+              "tipo": "adsk::core::Arc3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Cylinder",
+                  "radio_mm": 10
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "exterior": false,
+          "aristas": [
+            {
+              "longitud_mm": 7.999999999999972,
+              "caja_mm": [
+                [
+                  -337.418878305483,
+                  -90,
+                  14.999999999999503
+                ],
+                [
+                  -329.418878305483,
+                  -90,
+                  14.999999999999503
+                ]
+              ],
+              "tipo": "adsk::core::Line3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Plane",
+                  "radio_mm": null
+                }
+              ]
+            },
+            {
+              "longitud_mm": 15.707963267949063,
+              "caja_mm": [
+                [
+                  -347.418878305483,
+                  -90,
+                  14.999999999999503
+                ],
+                [
+                  -337.418878305483,
+                  -90,
+                  24.999999999999602
+                ]
+              ],
+              "tipo": "adsk::core::Arc3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Cylinder",
+                  "radio_mm": 10
+                }
+              ]
+            },
+            {
+              "longitud_mm": 9.999999999999904,
+              "caja_mm": [
+                [
+                  -347.418878305483,
+                  -90,
+                  24.999999999999602
+                ],
+                [
+                  -347.418878305483,
+                  -90,
+                  34.9999999999995
+                ]
+              ],
+              "tipo": "adsk::core::Line3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Plane",
+                  "radio_mm": null
+                }
+              ]
+            },
+            {
+              "longitud_mm": 15.707963267948966,
+              "caja_mm": [
+                [
+                  -347.418878305483,
+                  -90,
+                  34.9999999999995
+                ],
+                [
+                  -337.418878305483,
+                  -90,
+                  44.9999999999995
+                ]
+              ],
+              "tipo": "adsk::core::Arc3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Cylinder",
+                  "radio_mm": 10
+                }
+              ]
+            },
+            {
+              "longitud_mm": 7.999999999999944,
+              "caja_mm": [
+                [
+                  -337.418878305483,
+                  -90,
+                  44.9999999999995
+                ],
+                [
+                  -329.418878305483,
+                  -90,
+                  44.9999999999995
+                ]
+              ],
+              "tipo": "adsk::core::Line3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Plane",
+                  "radio_mm": null
+                }
+              ]
+            },
+            {
+              "longitud_mm": 30,
+              "caja_mm": [
+                [
+                  -329.418878305483,
+                  -90,
+                  14.999999999999503
+                ],
+                [
+                  -329.418878305483,
+                  -90,
+                  44.9999999999995
+                ]
+              ],
+              "tipo": "adsk::core::Line3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Plane",
+                  "radio_mm": null
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "exterior": false,
+          "aristas": [
+            {
+              "longitud_mm": 8,
+              "caja_mm": [
+                [
+                  -310.4188783054831,
+                  -90,
+                  44.9999999999995
+                ],
+                [
+                  -302.418878305483,
+                  -90,
+                  44.9999999999995
+                ]
+              ],
+              "tipo": "adsk::core::Line3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Plane",
+                  "radio_mm": null
+                }
+              ]
+            },
+            {
+              "longitud_mm": 15.707963267948966,
+              "caja_mm": [
+                [
+                  -302.418878305483,
+                  -90,
+                  34.9999999999995
+                ],
+                [
+                  -292.418878305483,
+                  -90,
+                  44.9999999999995
+                ]
+              ],
+              "tipo": "adsk::core::Arc3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Cylinder",
+                  "radio_mm": 10
+                }
+              ]
+            },
+            {
+              "longitud_mm": 10,
+              "caja_mm": [
+                [
+                  -292.418878305483,
+                  -90,
+                  24.999999999999503
+                ],
+                [
+                  -292.418878305483,
+                  -90,
+                  34.9999999999995
+                ]
+              ],
+              "tipo": "adsk::core::Line3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Plane",
+                  "radio_mm": null
+                }
+              ]
+            },
+            {
+              "longitud_mm": 15.707963267948966,
+              "caja_mm": [
+                [
+                  -302.418878305483,
+                  -90,
+                  14.999999999999503
+                ],
+                [
+                  -292.418878305483,
+                  -90,
+                  24.999999999999503
+                ]
+              ],
+              "tipo": "adsk::core::Arc3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Cylinder",
+                  "radio_mm": 10
+                }
+              ]
+            },
+            {
+              "longitud_mm": 8.000000000000007,
+              "caja_mm": [
+                [
+                  -310.4188783054831,
+                  -90,
+                  14.999999999999503
+                ],
+                [
+                  -302.418878305483,
+                  -90,
+                  14.999999999999503
+                ]
+              ],
+              "tipo": "adsk::core::Line3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Plane",
+                  "radio_mm": null
+                }
+              ]
+            },
+            {
+              "longitud_mm": 30,
+              "caja_mm": [
+                [
+                  -310.4188783054831,
+                  -90,
+                  14.999999999999503
+                ],
+                [
+                  -310.4188783054831,
+                  -90,
+                  44.9999999999995
+                ]
+              ],
+              "tipo": "adsk::core::Line3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Plane",
+                  "radio_mm": null
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "exterior": false,
+          "aristas": [
+            {
+              "longitud_mm": 35,
+              "caja_mm": [
+                [
+                  -451.4188783054831,
+                  -90,
+                  14.999999999999503
+                ],
+                [
+                  -416.4188783054831,
+                  -90,
+                  14.999999999999503
+                ]
+              ],
+              "tipo": "adsk::core::Line3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Plane",
+                  "radio_mm": null
+                }
+              ]
+            },
+            {
+              "longitud_mm": 15.707963267949063,
+              "caja_mm": [
+                [
+                  -461.4188783054831,
+                  -90,
+                  14.999999999999503
+                ],
+                [
+                  -451.4188783054831,
+                  -90,
+                  24.999999999999602
+                ]
+              ],
+              "tipo": "adsk::core::Arc3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Cylinder",
+                  "radio_mm": 10
+                }
+              ]
+            },
+            {
+              "longitud_mm": 9.999999999999904,
+              "caja_mm": [
+                [
+                  -461.4188783054831,
+                  -90,
+                  24.999999999999602
+                ],
+                [
+                  -461.4188783054831,
+                  -90,
+                  34.9999999999995
+                ]
+              ],
+              "tipo": "adsk::core::Line3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Plane",
+                  "radio_mm": null
+                }
+              ]
+            },
+            {
+              "longitud_mm": 15.707963267948966,
+              "caja_mm": [
+                [
+                  -461.4188783054831,
+                  -90,
+                  34.9999999999995
+                ],
+                [
+                  -451.4188783054831,
+                  -90,
+                  44.9999999999995
+                ]
+              ],
+              "tipo": "adsk::core::Arc3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Cylinder",
+                  "radio_mm": 10
+                }
+              ]
+            },
+            {
+              "longitud_mm": 35,
+              "caja_mm": [
+                [
+                  -451.4188783054831,
+                  -90,
+                  44.9999999999995
+                ],
+                [
+                  -416.4188783054831,
+                  -90,
+                  44.9999999999995
+                ]
+              ],
+              "tipo": "adsk::core::Line3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Plane",
+                  "radio_mm": null
+                }
+              ]
+            },
+            {
+              "longitud_mm": 15.707963267948966,
+              "caja_mm": [
+                [
+                  -416.4188783054831,
+                  -90,
+                  34.9999999999995
+                ],
+                [
+                  -406.4188783054831,
+                  -90,
+                  44.9999999999995
+                ]
+              ],
+              "tipo": "adsk::core::Arc3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Cylinder",
+                  "radio_mm": 10
+                }
+              ]
+            },
+            {
+              "longitud_mm": 10,
+              "caja_mm": [
+                [
+                  -406.4188783054831,
+                  -90,
+                  24.999999999999503
+                ],
+                [
+                  -406.4188783054831,
+                  -90,
+                  34.9999999999995
+                ]
+              ],
+              "tipo": "adsk::core::Line3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Plane",
+                  "radio_mm": null
+                }
+              ]
+            },
+            {
+              "longitud_mm": 15.707963267948966,
+              "caja_mm": [
+                [
+                  -416.4188783054831,
+                  -90,
+                  14.999999999999503
+                ],
+                [
+                  -406.4188783054831,
+                  -90,
+                  24.999999999999503
+                ]
+              ],
+              "tipo": "adsk::core::Arc3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Cylinder",
+                  "radio_mm": 10
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "exterior": false,
+          "aristas": [
+            {
+              "longitud_mm": 20,
+              "caja_mm": [
+                [
+                  -86.51887830548331,
+                  -90,
+                  44.9999999999995
+                ],
+                [
+                  -66.5188783054833,
+                  -90,
+                  44.9999999999995
+                ]
+              ],
+              "tipo": "adsk::core::Line3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Plane",
+                  "radio_mm": null
+                }
+              ]
+            },
+            {
+              "longitud_mm": 15.707963267948966,
+              "caja_mm": [
+                [
+                  -66.5188783054833,
+                  -90,
+                  34.9999999999995
+                ],
+                [
+                  -56.5188783054833,
+                  -90,
+                  44.9999999999995
+                ]
+              ],
+              "tipo": "adsk::core::Arc3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Cylinder",
+                  "radio_mm": 10
+                }
+              ]
+            },
+            {
+              "longitud_mm": 10,
+              "caja_mm": [
+                [
+                  -56.5188783054833,
+                  -90,
+                  24.999999999999503
+                ],
+                [
+                  -56.5188783054833,
+                  -90,
+                  34.9999999999995
+                ]
+              ],
+              "tipo": "adsk::core::Line3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Plane",
+                  "radio_mm": null
+                }
+              ]
+            },
+            {
+              "longitud_mm": 15.707963267948966,
+              "caja_mm": [
+                [
+                  -66.5188783054833,
+                  -90,
+                  14.999999999999503
+                ],
+                [
+                  -56.5188783054833,
+                  -90,
+                  24.999999999999503
+                ]
+              ],
+              "tipo": "adsk::core::Arc3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Cylinder",
+                  "radio_mm": 10
+                }
+              ]
+            },
+            {
+              "longitud_mm": 20.000000000000007,
+              "caja_mm": [
+                [
+                  -86.51887830548331,
+                  -90,
+                  14.999999999999503
+                ],
+                [
+                  -66.5188783054833,
+                  -90,
+                  14.999999999999503
+                ]
+              ],
+              "tipo": "adsk::core::Line3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Plane",
+                  "radio_mm": null
+                }
+              ]
+            },
+            {
+              "longitud_mm": 15.707963267949063,
+              "caja_mm": [
+                [
+                  -96.51887830548331,
+                  -90,
+                  14.999999999999503
+                ],
+                [
+                  -86.51887830548331,
+                  -90,
+                  24.999999999999602
+                ]
+              ],
+              "tipo": "adsk::core::Arc3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Cylinder",
+                  "radio_mm": 10
+                }
+              ]
+            },
+            {
+              "longitud_mm": 9.999999999999904,
+              "caja_mm": [
+                [
+                  -96.51887830548331,
+                  -90,
+                  24.999999999999602
+                ],
+                [
+                  -96.51887830548331,
+                  -90,
+                  34.9999999999995
+                ]
+              ],
+              "tipo": "adsk::core::Line3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Plane",
+                  "radio_mm": null
+                }
+              ]
+            },
+            {
+              "longitud_mm": 15.707963267948966,
+              "caja_mm": [
+                [
+                  -96.51887830548331,
+                  -90,
+                  34.9999999999995
+                ],
+                [
+                  -86.51887830548331,
+                  -90,
+                  44.9999999999995
+                ]
+              ],
+              "tipo": "adsk::core::Arc3D",
+              "adyacentes": [
+                {
+                  "tipo": "adsk::core::Cylinder",
+                  "radio_mm": 10
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "script_inventario": "scripts/fusion_inventariar_laterales.py",
+  "limite_inventario": "Identificación por plano y=±90 y normal paralela a Y; contornos BRep completos de esos dos planos, sin índices persistentes. La adyacencia no asigna mecanizado a paredes de conductos. No es inventario de todos los radios exteriores a esos planos.",
+  "pruebas_fresa_plana_normal": [
+    {
+      "lado": -1,
+      "caso": "interior",
+      "centro_mm": [
+        -300,
+        -90.001,
+        55
+      ],
+      "volumen_interseccion_mm3": 0,
+      "caras": 0
+    },
+    {
+      "lado": -1,
+      "caso": "inferior",
+      "centro_mm": [
+        -300,
+        -90.001,
+        7.5
+      ],
+      "volumen_interseccion_mm3": 0,
+      "caras": 0
+    },
+    {
+      "lado": -1,
+      "caso": "izquierdo",
+      "centro_mm": [
+        -563.918878305483,
+        -90.001,
+        30
+      ],
+      "volumen_interseccion_mm3": 0,
+      "caras": 0
+    },
+    {
+      "lado": -1,
+      "caso": "esquina",
+      "centro_mm": [
+        -564.6511113525166,
+        -90.001,
+        6.767766952966369
+      ],
+      "volumen_interseccion_mm3": 115.93943640316144,
+      "caras": 8
+    },
+    {
+      "lado": 1,
+      "caso": "interior",
+      "centro_mm": [
+        -300,
+        90.001,
+        55
+      ],
+      "volumen_interseccion_mm3": 0,
+      "caras": 0
+    },
+    {
+      "lado": 1,
+      "caso": "inferior",
+      "centro_mm": [
+        -300,
+        90.001,
+        7.5
+      ],
+      "volumen_interseccion_mm3": 0,
+      "caras": 0
+    },
+    {
+      "lado": 1,
+      "caso": "izquierdo",
+      "centro_mm": [
+        -563.918878305483,
+        90.001,
+        30
+      ],
+      "volumen_interseccion_mm3": 0,
+      "caras": 0
+    },
+    {
+      "lado": 1,
+      "caso": "esquina",
+      "centro_mm": [
+        -564.6511113525166,
+        90.001,
+        6.767766952966369
+      ],
+      "volumen_interseccion_mm3": 115.94122014168292,
+      "caras": 8
+    }
+  ],
+  "limite_pruebas_plana": "Cilindro funcional Ø5 de y=±90,001 a ±125,001; tres posiciones libres y una interferente por lado. Posiciones discretas sobre sólido final, sin portaherramientas, no cobertura continua ni prueba de desbaste. La separación 0,001 mm es numérica, no holgura de proceso.",
+  "operacion_complementaria": {
+    "decision_usuario": "Conservar geometría y estudiar operación complementaria, 2026-11-02.",
+    "candidato": "Electroerosión por penetración local; propuesta sin selección de máquina ni receta.",
+    "residuo_local": [
+      {
+        "lado": -1,
+        "caja_mm": [
+          [
+            -566.418878305483,
+            -92,
+            5
+          ],
+          [
+            -563.918878305483,
+            -90,
+            7.5
+          ]
+        ],
+        "reserva_local_mm3": 12.499999999999956,
+        "residuo_tras_cilindro_tangente_mm3": 2.682522957531886
+      },
+      {
+        "lado": 1,
+        "caja_mm": [
+          [
+            -566.418878305483,
+            90,
+            5
+          ],
+          [
+            -563.918878305483,
+            92,
+            7.5
+          ]
+        ],
+        "reserva_local_mm3": 12.499999999999956,
+        "residuo_tras_cilindro_tangente_mm3": 2.682522957531886
+      }
+    ],
+    "script": "scripts/fusion_medir_residuo_esquina_lateral.py",
+    "metodo_residuo": "Reserva preforma menos final en cuadrado 2,5×2,5 mm de la esquina x=-566,418878305483, z=5 y banda de 2 mm. Se resta cilindro Ø5 centrado a 2,5 mm de ambas paredes. El resto coincide con 2*(2,5²)*(1-pi/4). Es residuo de ese modelo local, no residuo global de una ruta ejecutada.",
+    "electrodo": "Definir sobre el residuo medido, desde la normal exterior ±Y, con compensación del gap y desgaste. No se fija gap, radio de punta ni sobredimensión sin tecnología de generador para aluminio. No se afirma esquina perfectamente viva tras descarga ni se modifica el CAD nominal.",
+    "montaje": "Conservar A inferior, B lateral ya terminado fuera de la zona erosionada y C extremo; invertir/reorientar para el otro lado y palpar A/B/C. La fijación y el tanque han de admitir la culata completa y la aproximación del electrodo. La comprobación del portaherramientas de fresa no se traslada al cabezal EDM.",
+    "acabado_y_control": "Exigir planitud 0,05, posición ±0,10 y Ra≤1,6 con U≤0,2; comprobar también paredes preservadas e integridad de la capa afectada por descarga. No se transforma Rmax en Ra ni se atribuye a la pieza una prestación general de máquina.",
+    "fuentes_primarias": [
+      {
+        "url": "https://www.makino.com/en-us/resources/content-library/case-studies/little-lakes-tackles-hard-jobs-with-makino",
+        "alcance": "Caso industrial de EDM por penetración en aluminio; no receta ni ciclo para esta pieza."
+      },
+      {
+        "url": "https://www.makino.com/resources/content-library/article/archive/the-case-for-additive-technology-in-edm-/299",
+        "alcance": "Contorno del electrodo y holgura de descarga; ejemplos de acabado no transferibles como Ra garantizado."
+      }
+    ],
+    "tiempo": {
+      "simbolo": "T_EDM_esquinas",
+      "valor_s": null,
+      "expresion": "preparación/lote + fabricación y control de electrodos/lote + palpado + posicionamientos + erosión desbaste + erosión acabado + limpieza + inspección",
+      "erosion": "V/Q únicamente tras disponer de tasas de retirada por fase para material, electrodo, generador, gap y condiciones reales; añadir desgaste y saltos de limpieza. No estimar Q a partir de potencia o corriente nominal de máquina."
+    },
+    "limite": "No cubre por sí sola los demás bordes ni autoriza a sustituir el escenario rectangular. Faltan ruta previa que delimite residuo total, tecnología EDM, electrodo y acceso del conjunto. Es dependencia concreta de proceso, no tiempo cero."
+  },
+  "alternativas_comerciales_exa": {
+    "fecha": "2026-11-02",
+    "procedencia": "Búsqueda delegada GPT 6 Luna medium con Exa, tres rondas de búsqueda y seguimiento; tablas contrastadas por el coordinador mediante Exa fetch en fuentes primarias.",
+    "fresa_prioritaria": {
+      "fabricante": "NS Tool",
+      "familia": "ALB225",
+      "referencia": "01-00638-25013",
+      "url": "https://www.ns-tool.com/en/products/detail/14",
+      "radio_mm": 2.5,
+      "diametro_corte_mm": 5,
+      "longitud_corte_mm": 3.5,
+      "longitud_bajo_cuello_mm": 50,
+      "diametro_cuello_mm": 4.8,
+      "angulo_cuello_grados": 12,
+      "diametro_mango_mm": 6,
+      "longitud_total_mm": 100,
+      "filos": 2,
+      "material_indicado": "Aluminium Alloy; fresa de metal duro, hélice 25 grados.",
+      "criterio": "Candidato para sustituir la Plura en el estudio de acceso por su cuello reducido y alcance. La cota bajo cuello se mide según el plano del fabricante; no desde el centro esférico. Sujetar únicamente el mango Ø6, detrás del cuello y la transición, no a 35 mm del centro. Comprobación continua parcial mediante envolventes superiores en recorrido-alb225-fusion.json; montaje y agarre comerciales pendientes."
+    },
+    "fresa_corta": {
+      "referencia": "01-00638-25011",
+      "longitud_bajo_cuello_mm": 25,
+      "longitud_total_mm": 80,
+      "otras_cotas": "Mismo radio, longitud de corte, diámetro de cuello, ángulo y mango que la variante 25013, según la misma tabla oficial.",
+      "criterio": "Comparador de menor alcance; no sustituir por defecto a la larga sin comprobar dónde comienza el mango Ø6 frente a la pieza."
+    },
+    "sujecion_candidata": {
+      "fabricante": "HAIMER",
+      "referencia": "77.160.06",
+      "url": "https://shop.haimer.com/en/Mini-Shrink-shrink-fit-extensions-extra-slim/77.160.06",
+      "tipo": "Mini Shrink extra slim, alargadera de contracción térmica",
+      "D1_sujecion_mm": 6,
+      "D2_mm": 9,
+      "D3_cuerpo_mm": 16,
+      "A_mm": 160,
+      "pendiente_punta_grados": 3,
+      "compatibilidad_publicada": "Herramientas de metal duro con mango h6. La indicación h5 de NS no demuestra incompatibilidad por sí sola; el ajuste dimensional no sustituye longitud de inserción y agarre.",
+      "criterio": "D3 no se interpreta como diámetro de nariz ni justifica descartar por sí solo el conjunto. El acceso debe usar el perfil axial real, incluida la transición de D2 a D3. El plano/CAD se ofrece tras registro; la página abierta no publica longitud mínima de agarre ni profundidad del agujero Ø6. No se crea cuenta ni se contacta al fabricante."
+    },
+    "condiciones_localizadas": {
+      "url": "https://www.ns-tool.com/en/download/ebook/CATALOG_Vol21_2404/583/",
+      "pagina": "583, E-121",
+      "familia": "ALB225-DLC",
+      "materiales": [
+        "A2017",
+        "A5052",
+        "A7075"
+      ],
+      "geometria_tabla": "R2,5; longitud de corte 3,5; longitud bajo cuello 50 mm",
+      "normal": {
+        "n_rpm": 5000,
+        "vf_mm_min": 1500,
+        "ap_mm": 0.5,
+        "ae_mm": 1.8
+      },
+      "alta_velocidad": {
+        "n_rpm": 10000,
+        "vf_mm_min": 2000,
+        "ap_mm": 0.5,
+        "ae_mm": 1.8
+      },
+      "notas_fabricante": "Normal: L/D≥10; alta velocidad: L/D<10. Ajustar giro y avance en la misma proporción; máquina y sujeción rígidas y precisas; recomienda fluido soluble en agua.",
+      "aplicacion": "Datos publicados de otra variante de recubrimiento y otras aleaciones. No se copian como condiciones de ALB225 sin DLC ni como garantía para G-AlSi7Mg; sirven para seleccionar la variante y consulta de corte que procede."
+    },
+    "maquina_edm_comparadora": {
+      "fabricante": "Sodick",
+      "modelo": "AG60L",
+      "url": "https://sodick.co.th/Die_sinker_EDM.php",
+      "recorridos_XYZ_mm": [
+        600,
+        420,
+        370
+      ],
+      "mesa_mm": [
+        750,
+        550
+      ],
+      "tanque_mm": [
+        950,
+        740,
+        450
+      ],
+      "nivel_fluido_min_max_mm": [
+        150,
+        400
+      ],
+      "masa_max_pieza_kg": 1500,
+      "criba": "La pieza nominal de aproximadamente 567×270×87 mm y 15,65 kg cabe dimensionalmente en mesa/tanque y carga publicada. Para hacer vertical la normal lateral ±Y, un giro de ±90 grados alrededor de X intercambia altura y profundidad: caja de pieza aproximadamente 567×87×270 mm. También cabe; debe reservarse el espacio del útil, electrodo y cabezal. No se acredita capacidad de producción ni montaje completo por la caja de pieza."
+    },
+    "comparador_edm_kuo_2017": {
+      "titulo": "Discharge current effect on machining characteristics and mechanical properties of aluminum alloy 6061 workpiece produced by electric discharging machining process",
+      "autores": ["Chin-Guo Kuo", "Chun-Yao Hsu", "Jung-Hsuan Chen", "Po-Wei Lee"],
+      "ano": 2017,
+      "url": "https://journals.sagepub.com/doi/10.1177/1687814017730756",
+      "localizacion": "Experiment; tablas 2 y 3 del HTML editorial de acceso abierto.",
+      "material": "Aluminio 6061, temple no declarado; probeta 45×13×1 mm, mecanizada por ambas caras.",
+      "maquina": "M35B, Moldmaster",
+      "electrodo": "Cobre electrolítico cilíndrico, positivo; pieza negativa. Diámetro del electrodo no declarado.",
+      "dielectrico": "Queroseno; método de lavado no declarado.",
+      "condiciones_constantes": {"Ton_us": 60, "Toff_us": 20, "voltaje_V": 150, "duty_height_mm_publicado": 2},
+      "ensayos_publicados_seleccionados": [
+        {"Ip_A": 8, "MRR_mg_min": 44, "EWR_mg_min": 0.5, "Ra_um": 8.6},
+        {"Ip_A": 12, "MRR_mg_min": 64, "EWR_mg_min": 1.5, "Ra_um": 12.9},
+        {"Ip_A": 15, "MRR_mg_min": 77, "EWR_mg_min": 2.6, "Ra_um": 14.4}
+      ],
+      "alcance": "Comparador independiente, no tecnología para T5 ni frente lateral. MRR y EWR son caudales de MASA en mg/min: no sumarlos ni introducirlos como mm3/min en V/Q. Los Ra publicados superan 1.6 µm y no fundamentan acabado lateral. No se interpreta duty height como gap ni se deduce área activa o lavado. La diferencia con Shikur no se resuelve promediando ensayos de condiciones distintas."
+    },
+    "comparador_experimental_edm": {
+      "titulo": "Optimization of input factors of EDM using Taguchi ANOVA and genetic algorithm for machining of Aluminum 6061 Alloy",
+      "autores": [
+        "Kedir Shikur",
+        "Bisma Mannan",
+        "Endale Fikadu"
+      ],
+      "ano": 2019,
+      "url": "https://www.ijariit.com/manuscripts/v5i4/V5I4-1161.pdf",
+      "fuente_catalogo_id": "9cf909585b093fb933cb152fe99dfa3151efc23f313001a244bec9c25ac151f9",
+      "localizacion": "Tabla 3, página impresa 39; datos experimentales, no predicciones GA de tablas 7–9.",
+      "material": "Aluminio 6061; placa 150×150×5 mm",
+      "electrodo": "Cobre",
+      "dielectrico": "Queroseno",
+      "geometria_ensayo": "Cavidad Ø14 mm, profundidad 5 mm",
+      "ensayos_publicados": [
+        {
+          "numero": 1,
+          "Ip_A": 3,
+          "Ton_us": 499,
+          "Toff_us": 29,
+          "MRR_mm3_min": 78.971,
+          "TWR_mm3_min": 0.0995,
+          "Ra_um": 0.251
+        },
+        {
+          "numero": 5,
+          "Ip_A": 4,
+          "Ton_us": 599,
+          "Toff_us": 49,
+          "MRR_mm3_min": 91.075,
+          "TWR_mm3_min": 0.1148,
+          "Ra_um": 0.306
+        },
+        {
+          "numero": 8,
+          "Ip_A": 5,
+          "Ton_us": 599,
+          "Toff_us": 29,
+          "MRR_mm3_min": 94.643,
+          "TWR_mm3_min": 0.1193,
+          "Ra_um": 0.322
+        }
+      ],
+      "alcance": "Resuelve la existencia de datos experimentales cuantitativos de EDM por penetración en aluminio sin refuerzo. No es A356/AlSi7Mg ni ensayo de esta esquina. Los valores se atribuyen al artículo, sin validar su metrología o reproducibilidad. No se aplica V/MRR a la esquina: área de descarga, generador, gap y geometría de lavado difieren. Se conserva T_EDM_esquinas desconocido."
+    }
+  },
+  "contraste_comercial": {
+    "paquete_gtc": "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/plura-r216-42-05030-ak10a-h10f-gtc.zip",
+    "entrada_step": "product_3d_models_basic/77139358.stp",
+    "script_fusion": "scripts/fusion_comprobar_plura_laterales.py",
+    "comprobacion_modelo": {
+      "modelo": [
+        {
+          "nombre": "Cuerpo1",
+          "caras": 6,
+          "volumen_mm3": 1921.6776686816056,
+          "caja_mm": [
+            [
+              -3.0000000000000004,
+              -2.999999999999999,
+              -70
+            ],
+            [
+              3.0000000000000004,
+              3.0000000000000018,
+              0
+            ]
+          ],
+          "esferas": []
+        },
+        {
+          "nombre": "Cuerpo2",
+          "caras": 3,
+          "volumen_mm3": 179.9870791119077,
+          "caja_mm": [
+            [
+              -2.5,
+              -2.4999999999999973,
+              -80
+            ],
+            [
+              2.5,
+              2.500000000000002,
+              -70
+            ]
+          ],
+          "esferas": [
+            {
+              "radio_mm": 2.499999999999971,
+              "centro_mm": [
+                -2.6367796834847468e-14,
+                3.788636071533347e-14,
+                -77.50000000000003
+              ]
+            }
+          ]
+        }
+      ],
+      "sondeos": [
+        {
+          "lado": -1,
+          "caso": "fila_inferior",
+          "cuerpo": 0,
+          "centro_esfera_mm": [
+            -300,
+            -92.501,
+            7.5
+          ],
+          "interseccion_mm3": 15.026873072039779,
+          "caras": 4
+        },
+        {
+          "lado": -1,
+          "caso": "fila_inferior",
+          "cuerpo": 1,
+          "centro_esfera_mm": [
+            -300,
+            -92.501,
+            7.5
+          ],
+          "interseccion_mm3": 0,
+          "caras": 0
+        },
+        {
+          "lado": -1,
+          "caso": "fila_retraida",
+          "cuerpo": 0,
+          "centro_esfera_mm": [
+            -300,
+            -92.501,
+            8.1
+          ],
+          "interseccion_mm3": 0,
+          "caras": 0
+        },
+        {
+          "lado": -1,
+          "caso": "fila_retraida",
+          "cuerpo": 1,
+          "centro_esfera_mm": [
+            -300,
+            -92.501,
+            8.1
+          ],
+          "interseccion_mm3": 0,
+          "caras": 0
+        },
+        {
+          "lado": 1,
+          "caso": "fila_inferior",
+          "cuerpo": 0,
+          "centro_esfera_mm": [
+            -300,
+            92.501,
+            7.5
+          ],
+          "interseccion_mm3": 15.026873072038088,
+          "caras": 4
+        },
+        {
+          "lado": 1,
+          "caso": "fila_inferior",
+          "cuerpo": 1,
+          "centro_esfera_mm": [
+            -300,
+            92.501,
+            7.5
+          ],
+          "interseccion_mm3": 0,
+          "caras": 0
+        },
+        {
+          "lado": 1,
+          "caso": "fila_retraida",
+          "cuerpo": 0,
+          "centro_esfera_mm": [
+            -300,
+            92.501,
+            8.1
+          ],
+          "interseccion_mm3": 0,
+          "caras": 0
+        },
+        {
+          "lado": 1,
+          "caso": "fila_retraida",
+          "cuerpo": 1,
+          "centro_esfera_mm": [
+            -300,
+            92.501,
+            8.1
+          ],
+          "interseccion_mm3": 0,
+          "caras": 0
+        }
+      ]
+    },
+    "interpretacion_sondeos": "Modelo básico con dos cuerpos, activo y mango. Eje original Z; punta z=-80 y centro esférico z=-77,5. Transformación X=x_local+x_centro, Y=lado*(z_local+170,001), Z=-lado*y_local+z_centro, en mm. Mango interfiere en fila z=7,5; retraer a z=8,1 evita intersección en la posición ensayada. No acredita dominio continuo, preforma, pinza, husillo ni enlaces. No se adopta esta fresa para el recorrido previo.",
+    "fuente": "https://toollibrary.sandvik.coromant.com/#/catalog/browse",
+    "metodo": "Sesión usuario en T3 preview; búsqueda R216.42-050 y selección de sugerencia H10F; sin crear ni modificar conjuntos.",
+    "referencia": "R216.42-05030-AK10A H10F",
+    "fila_observada": "Sandvik Coromant; CoroMill Plura; Ball nose milling; TMC N; Released; DIN6535",
+    "dimensiones_confirmadas": true,
+    "ficha_tecnica": "https://toollibrary.sandvik.coromant.com/#/detail/catalog/5743427",
+    "metodo_cotas": "Pestaña Parameters, lectura de campos readonly identificados por símbolo ISO en DOM de la ficha. Longitudes en mm; cuenta de filos sin unidad. No se infieren dimensiones del código comercial.",
+    "parametros_observados": {
+      "DC": "5",
+      "RE": "2.5",
+      "GAMP": "1.5",
+      "GAMF": "13.5",
+      "PSIR": "0",
+      "ZEFF": "2",
+      "ZEFP": "2",
+      "ULDR": "2",
+      "LF": "80",
+      "LTA": "44",
+      "OAL": "80",
+      "APMX": "10",
+      "LU": "10",
+      "RMPX": "20",
+      "RPMX": "80000",
+      "RHO": "0",
+      "KAP": "90",
+      "PHI": "0",
+      "HAND": "Right",
+      "WT": "0.04",
+      "CXSC": "0",
+      "CNSC": "0",
+      "TSYC": "R216.4x..30-AK..A",
+      "GRADE": "H10F",
+      "DCONMS": "6",
+      "_ADINTMS": "ZYL01",
+      "_BRAND": "Sandvik Coromant",
+      "_CSIZENMS": "6",
+      "BHTA": "30",
+      "BMC": "solid carbide body",
+      "CBMD": "STRAIGHT",
+      "CDAC": "R216.42-05030-AK10A",
+      "COATN": "/IGNORE",
+      "COATP": "/IGNORE",
+      "CUB": "Metric",
+      "CZCMS": "6",
+      "FHA": "30",
+      "FHH": "right hand flute",
+      "FMT": "external",
+      "GRDID": "Uncoated carbide, main content tungsten carbide (WC) with grain size <1 µm",
+      "GRDMFG": "H10F",
+      "ISYC": "Ball-nosed end mill, solid",
+      "LS": "36",
+      "NORGX": "0",
+      "PRODFAM": "CoroMill Plura",
+      "STDLET": "HA",
+      "STDNO": "DIN6535",
+      "TCDC": "h9",
+      "TCDCONMS": "h6",
+      "XYWD": "-80",
+      "XZWD": "0",
+      "YZWD": "0"
+    },
+    "limite": "DC=5, RE=2,5, DCONMS=6, LF=80, OAL=80, LU=10, APMX=10, LS=36, ZEFF=2. LU=10 no acredita alcance Ø5 de 35 mm. El mango Ø6 impide trasladar directamente la prueba del mango funcional Ø5. Falta reconstruir envolvente completa y sujeción comercial; las rpm máximas de catálogo no son condiciones de corte para esta pieza.",
+    "toolguide": "Se reutiliza toolguide-lateral-ra-2026-11-02.json para CoroMill 245 descartado por acceso. La página de material se abrió en preview; no se obtuvo recomendación nueva para la esfera.",
+    "busqueda_delegada": "GPT 6 Luna medium: familia R216.42 como pista, sin equivalente Ø5 y conjunto completo demostrado; el contraste directo en Tool Library completa las cotas de la fila H10F; el sondeo GTC en Fusion confirma interferencia del mango en la posición inferior ensayada.",
+    "cargas_y_tiempo": "Sin sección de corte ni voladizo comercial ratificados no se actualizan cargas de amarre ni se sustituye CUL-01.3. No se asigna cero a dominios pendientes."
+  },
+  "recorrido_parcial_alb225": "data/fabricacion/recorrido-alb225-fusion.json",
+  "contraste_condiciones_corregido": {
+    "evidencia": "data/fabricacion/recorrido-alb225-paso-18-fusion.json#/escenario_corte",
+    "correccion": "Folleto oficial NS AluminiumVol2 pp34-35: tabla conjunta ALB225/ALB225-DLC. La atribucion previa exclusiva aDLC se conserva como antecedente de consulta, no como limitacion vigente. Materiales de tabla A2017/A5052/A7075; transferencia a T5 y reduccion de avance explicitas en evidencia."
+  }
+}
