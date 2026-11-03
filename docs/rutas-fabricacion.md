@@ -275,6 +275,22 @@ no representan aún pasadas ejecutables ni la secuencia sobre cierres terminados
 La fresa plana funcional Ø5 con eje normal evita la pieza en tres posiciones
 de interior y borde ensayadas por lado, pero invade el sólido al acercarse
 a la esquina inferior izquierda. Estos sondeos no prueban su recorrido.
+Para esa esquina, el usuario ha elegido conservar la geometría y estudiar
+una operación complementaria. La electroerosión por penetración local es
+la candidata documentada en la ficha de reserva. El residuo allí medido
+corresponde a un cilindro Ø5 tangente a dos paredes; no es el residuo total
+de una ruta de fresado terminada. No se extrapola esa solución a todos los bordes.
+
+La primera alternativa local requiere electrodo compensado por gap y desgaste,
+acceso del cabezal y dieléctrico, fijación y capacidad para la culata completa,
+y controles de geometría, textura e integridad superficial. Su tiempo
+`T_EDM_esquinas` permanece sin valor hasta disponer de tecnología de descarga
+y tasa de retirada para el material y electrodo definidos. No se suma a las
+78 horas como si el escenario rectangular fuera una etapa previa demostrada;
+tampoco se absorbe en sus factores de sensibilidad ni se toma como cero.
+El desarrollo posterior amplía la continuación al residuo de los planos
+con cuatro electrodos y poses: se describe en «Continuación EDM del residuo
+de los planos», sin sumar a ella otra vez aquel término local.
 ### Acabado de las ocho cajas con perfilador especial
 
 Se define UT-CUL-P31 para escape y UT-CUL-P35 para admisión: perfiladores
