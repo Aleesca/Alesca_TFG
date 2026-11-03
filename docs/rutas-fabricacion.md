@@ -1601,6 +1601,23 @@ se infiere del arco r0,396875 y las tangentes conservadas: sigue pendiente
 confirmar la plaquita elegida como parte del conjunto, sin atribuir al STEP
 una plaquita que no contiene.
 
+La alternativa concreta comprobada es **SDJCR 1212K 07-S**, catálogo
+[5749426 de ToolLibrary](https://toollibrary.sandvik.coromant.com/#/detail/catalog/5749426),
+con STEP detallado oficial conservado y firmado. Es distinta de la propuesta
+anterior sin sufijo; no se le asigna automáticamente su WF16. El nuevo STEP
+contiene una transformación de la plaquita respecto al mango, aplicada antes
+de obtener la esquina activa. No se escala la cabeza del 2020.
+
+La criba del JSON geométrico comprueba su mango contra objetivo
+final en M1: 77 posiciones de paso 0,5 mm, 12 fases angulares y dos
+orientaciones, 1.848 poses. Cada posición tiene una orientación sin
+intersección en las muestras. Asignar una orientación a cada mitad, con
+cambio en X=−526, también da intersección nula; hay muestras con ambas
+orientaciones libres entre X=−537 y −515. Esto elimina el bloqueo de cabeza
+del 2020 en la prueba comparable y convierte al 1212K 07-S en candidato
+prioritario de C, cuyo cierre de detalle para C1–C6 se documenta en los
+apartados siguientes.
+
 #### Transferencia medible y aceptación de estudio A/C
 
 El presupuesto propuesto se calcula con
@@ -1953,3 +1970,26 @@ demuestran su optimalidad. El orden de estudio y las transferencias de
 amarre de este documento son propuestas propias apoyadas en las superficies
 de entrega, no prescripciones de esas fuentes. La recuperación de
 calidad no está adoptada. La receta inicial de inducción es una propuesta de estudio; no está cualificada.
+
+El STEP comercial [SDJCR 1212K 07-S, catálogo 5749426](https://toollibrary.sandvik.coromant.com/#/detail/catalog/5749426)
+se ha recuperado en ToolLibrary autorizada e importado por MCP Fusion.
+La huella y resultados únicos están en `diagnostico_1212_comercial` y
+`diagnostico_1212_r04` del JSON geométrico. El segundo corresponde al
+conjunto comercial R0,396875. Respeta transformaciones de ocurrencias.
+Cada orientación fija falla: 42 poses de corte y 21 de entrada o salida
+por muñequilla contra el objetivo. M1: punta x=−512,156 mm, ángulo 0°,
+contacto axial −505,5 a −501,573 mm, en el hombro opuesto.
+
+La alternativa física ensayada divide el cilindrado: orientación +1 en
+mitad izquierda y −1 en derecha, rotación real 180° sobre radial. Exige
+estación y giro/corte compatibles, cambio con pieza parada y retirada.
+Con referencia R0,79375, cabeza/mango pasan 348 poses por muñequilla contra
+objetivo y H4. En H0 hay 228 poses de corte con intersección por muñequilla
+(máximo 6,723 mm³); desaparecen tras retirar la reserva correspondiente.
+No acredita desbaste. El conjunto íntegro con la plaquita STEP R0,396875
+pasa 468 poses por muñequilla contra objetivo y otras 468 contra H4,
+3744 total, incluyendo posiciones radiales junto al cambio central.
+Es muestreo sin holgura continua acreditada; no valida R0,79375 elegida.
+El siguiente área es desbaste de reserva y enlace R1,2 con orientación
+dividida, después barrido y montaje completo. Rigidez 12×12 sin demostrar.
+C sigue abierta; no cambian tiempos ni capacidad industrial.
