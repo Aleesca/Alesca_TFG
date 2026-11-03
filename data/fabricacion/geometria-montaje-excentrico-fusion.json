@@ -4015,5 +4015,49 @@
       "estado": "Candidato real identificado por tabla indexada de catálogo Sandvik alojada por tercero; no adoptado ni despeje demostrado. Mantiene pieza y asiento DC..0702..; requiere ambos sentidos y comprobar rigidez por menor sección. No se escala ni recorta el STEP 2020 para simularlo."
     },
     "conclusion": "Descartado recorrido ensayado con mango 2020 como solución completa: colisión física con objetivo final incluso con dos orientaciones. Sin cierre de C. Anillos ideales sin intersección en muestras del diagnóstico. No cubre torreta, enlaces ni barrido continuo."
+  },
+  "transferencia_referencias_AC": {
+    "estado": "Presupuesto propuesto de límites absolutos; ninguna contribución acreditada por ensayo.",
+    "dueno_tolerancias": "docs/diseno-fabricacion-estudio.md, tabla de aceptación: excentricidad 44±0.02 mm y fase ±0.05 grados después de inducción y rectificado",
+    "regla": "Suma aritmética peor caso, sin RSS. Cada aporte es incremento de error referido al mismo eje/fase. Incertidumbre expandida reservada una vez, como banda de guarda de la aceptación final; no error físico añadido en cada transferencia.",
+    "excentricidad_mm": {
+      "limites": {
+        "ajuste": 0.003,
+        "sincronismo": 0.002,
+        "transferencia": 0.003,
+        "descarga": 0.004,
+        "procesos_posteriores": 0.004,
+        "incertidumbre": 0.004
+      },
+      "suma": 0.02,
+      "tolerancia": 0.02
+    },
+    "fase_grados": {
+      "limites": {
+        "ajuste": 0.008,
+        "sincronismo": 0.006,
+        "transferencia": 0.008,
+        "descarga": 0.008,
+        "procesos_posteriores": 0.01,
+        "incertidumbre": 0.01
+      },
+      "suma": 0.05,
+      "tolerancia": 0.05,
+      "equivalentes_tangenciales_mm": {
+        "ajuste": 0.006143558967020041,
+        "sincronismo": 0.004607669225265031,
+        "transferencia": 0.006143558967020041,
+        "descarga": 0.006143558967020041,
+        "procesos_posteriores": 0.00767944870877505,
+        "incertidumbre": 0.00767944870877505
+      }
+    },
+    "aceptacion_final": "|e_medido-44|+Ue <=0.020 mm; |fase_medida-fase_nominal|+Ufase <=0.050 grados. Usar incertidumbre real, no asumir la presupuestada.",
+    "metrologia_requerida": {
+      "Ue_max_mm": 0.004,
+      "Ufase_max_grados": 0.01,
+      "nota": "CMM o sistema de medida de ejes y centros validado en longitud y volumen reales; trazabilidad, temperatura, palpado, forma, accesibilidad y ajuste de ejes incluidos. Resolución del indicador no acredita U. Un comparador radial aislado no identifica centro ni fase."
+    },
+    "alcance": "No asigna tolerancias nuevas a extremos ni cotas axiales sin dueño. Redondez, cilindricidad y diámetro final se aceptan separadamente por la tabla dueña. Reservas de rectificado no prueban corrección de posición ni de fase."
   }
 }

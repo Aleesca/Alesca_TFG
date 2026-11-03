@@ -1601,6 +1601,72 @@ se infiere del arco r0,396875 y las tangentes conservadas: sigue pendiente
 confirmar la plaquita elegida como parte del conjunto, sin atribuir al STEP
 una plaquita que no contiene.
 
+#### Transferencia medible y aceptación de estudio A/C
+
+El presupuesto propuesto se calcula con
+`scripts/calcular_transferencia_excentrico.py` y se guarda únicamente en
+`transferencia_referencias_AC` del JSON geométrico dueño. Las tolerancias
+siguen perteneciendo a la tabla de aceptación de
+`diseno-fabricacion-estudio.md`: no se cambian con este presupuesto.
+Se suman límites absolutos, incluida una sola banda de incertidumbre final.
+Las asignaciones son requisitos de estudio; no son repetibilidad medida ni
+capacidad de instrumentos disponibles. La reserva para procesos posteriores
+incluye inducción y rectificado y exige comprobar la pieza después de ellos.
+
+Procedimiento propuesto para cada cambio de estado, con giro parado:
+
+1. Con ambos extremos capturados, limpiar las referencias, estabilizar la
+   temperatura y registrar el estado de carga. Medir círculos en al menos
+   tres secciones de cada uno de dos apoyos principales separados; ajustar
+   sus ejes con el mismo método antes y después del cambio. La forma y los
+   residuos del ajuste forman parte de la incertidumbre. Conservar la cara
+   de extremo como origen axial mientras exista; no asignarle una tolerancia
+   axial nueva sin requisito dueño.
+2. Determinar los centros de las muñequillas mediante círculos en varias
+   secciones y establecer el vector de 44 mm respecto al eje principal.
+   Obtener fase con `atan2` de ese vector en el plano transversal. Medir en
+   ambos extremos del montaje para separar traslación, inclinación y desfase
+   entre accionamientos; no deducir fase de una sola lectura radial.
+3. Ajustar excentricidad y fase con ambos extremos sujetos. Medir el cambio
+   al bloquear la transmisión y al aplicar las precargas de estudio. La
+   diferencia entre extremos bajo carga consume sincronismo; no volver a
+   sumarla como transferencia. Los contactos y precargas de B siguen
+   pendientes de capacidad y pueden impedir ejecutar este procedimiento.
+4. Tomar carga con la pareja sustituta antes de descargar la anterior.
+   Volver a medir los mismos centros y la cara con idéntico sistema. La
+   diferencia causada por este cambio consume transferencia; el cambio al
+   liberar el amarre consume descarga. Detener y reajustar si se excede la
+   asignación, sin compensar un incumplimiento con signo opuesto de otro.
+5. Antes de CIG-02E, capturar y verificar eje/fase sobre apoyos mecanizados
+   y la referencia axial disponible antes de retirar cajeras o referencias
+   sacrificiales. Mantener soporte sustituto y conservar registro dimensional
+   de los mismos puntos para comparar antes y después de la retirada.
+6. Repetir montajes y descargas en un estudio de capacidad con cargas y
+   temperaturas representativas antes de atribuir repetibilidad. El número
+   de repeticiones y criterio estadístico requieren protocolo de validación;
+   una única transferencia nominal no los sustituye. Aceptar finalmente con
+   banda de guarda usando la incertidumbre real y repetir tras los procesos
+   posteriores que puedan alterar posición/fase.
+
+Se requiere CMM o sistema equivalente de centros/ejes validado sobre el
+volumen real de la pieza, y control de giro/sincronismo bajo carga con
+incertidumbre suficiente para las asignaciones. Certificado, resolución y
+catálogo del instrumento por separado no acreditan esa capacidad. Quedan
+cerrados la formulación y las sumas del presupuesto propuesto; siguen
+abiertos su cumplimiento físico, contactos y repetibilidad.
+
+La transferencia propuesta para B mantiene ambos extremos sujetos y el
+giro parado mientras un soporte sustituto toma carga antes de retirar el
+anterior. Medir el eje principal sobre dos apoyos premecanizados separados,
+la posición axial respecto a la cara preparada y la fase por el vector del
+eje principal al centro de una muñequilla. Ajustar y verificar en ambos
+extremos la excentricidad y fase antes de girar; repetir tras indexar y
+tras descargar. Para CIG-02E, tomar primero ambos apoyos y el tope axial,
+verificar la transferencia y solo entonces liberar el extremo a cortar.
+Esta es una secuencia condicionada: faltan contactos que permitan ejecutarla
+y capacidad metrológica acreditada. El procedimiento y presupuesto propuestos
+se concretan arriba; no se acredita repetibilidad.
+
 `propuesta_contactos_B` comprueba originales por SHA-256 y trabaja con cuerpos temporales. Sus
 cotas Ø155/35 y cara −659,2 quedan como antecedente nominal de B,
 sustituidas para los estados de A por la preparación anterior. No se
