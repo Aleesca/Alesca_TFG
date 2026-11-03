@@ -299,6 +299,36 @@ tampoco se absorbe en sus factores de sensibilidad ni se toma como cero.
 El desarrollo posterior amplía la continuación al residuo de los planos
 con cuatro electrodos y poses: se describe en «Continuación EDM del residuo
 de los planos», sin sumar a ella otra vez aquel término local.
+
+El montaje vigente del desbaste parcial utiliza NS Tool ALB225
+01-00638-25013 directamente en BIG KAISER HSK-A63-HDC6J-90
+(artículo 100109.002.0). El catálogo publica inserción mínima E = 25 mm
+y máxima H = 68 mm; se eligen 30 mm de inserción, salida de punta de
+70 mm y distancia gauge–punta de 160 mm. El mango Ø6 h5 queda dentro
+de h6 y el agarre queda detrás de la transición del cuello. Se resuelven
+así alojamiento, compatibilidad del mango y posición axial sin alargadera
+ni adaptador intermedio. Datos, fuentes oficiales y límites se conservan
+en `montaje_directo_hdc` del
+[resultado del recorrido](../data/fabricacion/recorrido-alb225-fusion.json).
+
+El manual HDCJ exige superar E y apretar el tornillo de accionamiento
+hasta su tope, sin sobreapretar; no se asigna un par inexistente. No se
+usa tornillo de ajuste axial. Su exclusión de fresas de desbaste dentadas
+con muescas no describe la ALB225 de labios lisos; la capacidad de corte
+y retención bajo las cargas sigue pendiente de cálculo. La compatibilidad
+dimensional no equivale a ese ensayo.
+
+`scripts/fusion_comprobar_hdc_alb225.py` acredita mediante 12 cajas BRep
+continuas el cuello, mango y portaherramientas hasta gauge durante corte,
+aproximación, retirada y enlaces, sin intersección con preforma o final;
+los estados por sustracción quedan cubiertos. Reutiliza las cápsulas de
+corte sin alterar la retirada ni sus balances. La comparadora Eumach
+HSM-1000L con opción HSK-A63 admite nominalmente herramienta de 250 mm
+y Ø125: el conjunto de 160 mm y brida HSK63 cabe en esos límites.
+Esta criba no demuestra el frente exterior del husillo, las bridas,
+la orientación en máquina ni el giro de transferencia. El diámetro de
+rodamiento no se toma como diámetro exterior del cabezal.
+
 Como antecedente, la búsqueda ampliada con Exa identificó NS Tool ALB225
 01-00638-25013, de cuello reducido y mayor alcance, y la alargadera térmica
 HAIMER 77.160.06. Sus cotas y fuentes están en la ficha de reserva; la

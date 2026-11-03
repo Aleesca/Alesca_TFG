@@ -98,6 +98,36 @@
         "estado": "pendiente",
         "id": null
       }
+    },
+    {
+      "id": "0fc685703d77dcad24d915586f8aa44fd4472cc1c17908f651c11e3020070850",
+      "titulo": "BIG KAISER Hydraulic Chuck Jet Through HSK-A63 - cotas e insercion",
+      "origen": "https://bigkaiser-publish.blaetterkatalog.de/frontend/catalogs/847940/11/pdf/save/bk_202.pdf",
+      "cuaderno": "C7",
+      "revision": "",
+      "nombre_original": "big-hydraulic-hsk.pdf",
+      "archivo": "pdfs/0fc685703d77dcad24d915586f8aa44fd4472cc1c17908f651c11e3020070850--big-kaiser-hydraulic-chuck-jet-through-hsk-a63-cotas-e-insercion.pdf",
+      "incorporada": "2026-11-02T17:12:00+00:00",
+      "sustituye": null,
+      "notebooklm": {
+        "estado": "pendiente",
+        "id": null
+      }
+    },
+    {
+      "id": "7e0852ca56dd50aed844e9e089d2f634dd6192c9a6e6dfb929085cd00782c64d",
+      "titulo": "BIG DAISHOWA Hydraulic Chuck Jet Through - manual HDCJ",
+      "origen": "https://www.big-daishowa.com/manual/files/pdf/manual_hydraulic_chuck_jet-through-type.pdf",
+      "cuaderno": "C7",
+      "revision": "",
+      "nombre_original": "big-hdc-manual.pdf",
+      "archivo": "pdfs/7e0852ca56dd50aed844e9e089d2f634dd6192c9a6e6dfb929085cd00782c64d--big-daishowa-hydraulic-chuck-jet-through-manual-hdcj.pdf",
+      "incorporada": "2026-11-02T17:14:26+00:00",
+      "sustituye": null,
+      "notebooklm": {
+        "estado": "pendiente",
+        "id": null
+      }
     }
   ]
 }
