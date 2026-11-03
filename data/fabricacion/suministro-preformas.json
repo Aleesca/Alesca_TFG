@@ -17,7 +17,10 @@
       "Rp02_min_MPa": 160,
       "Rm_min_MPa": 200,
       "A_min_porcentaje": 1,
-      "HBW_intervalo": [65, 100],
+      "HBW_intervalo": [
+        65,
+        100
+      ],
       "base_Rp02": "Dos veces la presión media máxima admisible de estudio de 80 MPa. Es una criba de resistencia, no comprobación de tensiones locales ni equivalencia entre tracción y contacto plástico.",
       "base_otros": "Rm elegido 1.25*Rp02 y elongación 1% como objetivos mínimos de estudio; HBW 65–100 como ventana inicial de mecanizado. No proceden de propiedades T5 publicadas ni están cualificados. No se infiere resistencia a partir de HBW."
     },
@@ -43,11 +46,17 @@
     "entrega": "data/cad/estudio/ciguenal-estudio.step",
     "objetivos_propiedades": {
       "Rp02_min_MPa": 650,
-      "Rm_intervalo_MPa": [900, 1100],
+      "Rm_intervalo_MPa": [
+        900,
+        1100
+      ],
       "A_min_porcentaje": 12,
       "Z_min_porcentaje": 50,
       "KV2_longitudinal_min_J_20C": 35,
-      "HBW_intervalo": [270, 320],
+      "HBW_intervalo": [
+        270,
+        320
+      ],
       "base_Rp02": "Objetivo propio superior a 2*0.62*500=620 MPa, usando como criba la tensión equivalente aproximada bajo Hertz de contacto lineal ideal y el límite p0=500 MPa. No demuestra fatiga, ausencia de plastificación de bordes ni resistencia de la forja.",
       "base_otros": "Ventana de estudio tomada como objetivo contractual a contrastar, coincidente con la referencia de barra Ovako +QT de 40–<100 mm; no se transfiere como propiedad garantizada de la forja ni de su sección mayor. Todos los mínimos deben probarse sobre muestra representativa del forjado."
     },
@@ -60,7 +69,13 @@
       "Procedimiento UT con referencias, correcciones y cobertura demostradas",
       "Capacidad real para la ventana de dureza y resistencia elegida",
       "Ausencia de descarburación y defectos después del saneado e inducción"
-    ]
+    ],
+    "reserva_local_cono_desarrollo": {
+      "geometria": "data/cad/estudio/estados-ciguenal-propuesta-A/preforma-reserva-local-cono.step",
+      "evidencia": "data/fabricacion/geometria-montaje-excentrico-fusion.json#/transicion_quinto_apoyo/reserva_local_autorizada",
+      "estado": "Desarrollo autorizado; originales y objetivo intactos. No sustituye cinco estados A ni suministro cualificado.",
+      "acabado": "Tornear cono y labio contiguo antes de induccion; conservar reserva radial de rectificado en cilindro. No rectificar cono."
+    }
   },
   "recepcion_comun": {
     "lote": "Un solo material/colada, revisión geométrica, modalidad y carga de tratamiento; cualquier cambio inicia lote nuevo. Mantener trazabilidad individual antes y después de retirar marcas/pads.",

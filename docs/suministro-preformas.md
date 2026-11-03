@@ -10,6 +10,29 @@ contienen la especificación completa y las zonas/muestras de ensayo. La
 [derivación de recepción](../results/definicion-piezas/suministro-preformas.json)
 relaciona sus nueve zonas con los presupuestos de reserva.
 
+## Reserva local de la transición del quinto apoyo
+
+Como desarrollo autorizado del estudio se genera un
+[derivado separado](../data/cad/estudio/estados-ciguenal-propuesta-A/preforma-reserva-local-cono.step)
+con reserva local para terminar por torneado el cono X=[−78;−76], R32→R30.
+Los originales PF-CIG-02 y el objetivo final permanecen intactos. El
+[JSON geométrico](../data/fabricacion/geometria-montaje-excentrico-fusion.json),
+`transicion_quinto_apoyo/reserva_local_autorizada`, contiene la comprobación.
+La unión prolonga R34,5 hasta X=−78,5 y coloca un cono de 45° hasta
+X=−75, R31. Ese milímetro axial de labio cubre la normal en el extremo
+del cono final; también se retira al tornear la cara contigua.
+
+Los 2 mm radiales equivalen a 1,414 mm normales en el cono. Se presupuestan
+conservadoramente 0,60 radial de suministro, 0,40 de descentrado y 0,60
+axial, tomados de las cuotas vigentes: quedan 0,283 mm normales mínimos
+a recepción. Con U≤0,05, exigir medida normal ≥0,333 mm, incluidos extremos.
+Ese margen permite saneado; no es reserva de rectificado ni capacidad
+demostrada del forjador. Comprobar además continuidad, piel y defectos tras
+retirar material. Los cinco estados preparados de propuesta A incorporan
+esta reserva en [reserva-local](../data/cad/estudio/estados-ciguenal-propuesta-A/reserva-local/).
+Cada uno conserva el objetivo y supera las 21 normales antes y después de
+reimportar STEP. Esto no cualifica suministro o acabado.
+
 ## Material, obtención y estado
 
 | Preforma | Requisito del caso | Condición que aún debe demostrar el suministro |

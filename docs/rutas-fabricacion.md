@@ -1441,6 +1441,191 @@ La serie anterior de propuesta A se conserva en
 y en sus cinco STEP. No es la serie medida en `estados_propuesta_A` ni se suma
 a sus masas.
 
+La propuesta A tiene cinco estados derivados con preparación y cajeras,
+entrada y salidas de muñequillas en orden 1→4→2→3. El conjunto vigente está en
+[reserva-local](../data/cad/estudio/estados-ciguenal-propuesta-A/reserva-local/estados-propuesta-A.f3d)
+y sus cinco STEP. Propiedades y pruebas están en `estados_propuesta_A` del JSON
+de geometría. H0–H4 anteriores se conservan como antecedente funcional de la
+criba B y de sus masas; no son los estados de esta propuesta ni se suman.
+Las masas nuevas usan 7.800 kg/m³ homogéneos; centros e inercias están en
+el JSON dueño. Cada reimportación devuelve un sólido conectado y conserva
+el objetivo por diferencia booleana vacía. La diferencia de volumen máxima
+es 17,356 mm³ (4,72×10⁻⁶ relativo); no se afirma identidad exacta del STEP.
+SHA-256 comprueba originales intactos.
+
+La preparación propuesta pasa a Ø154 en brida X=[−658,7;−642], cara
+X=−658,7, y Ø34 en nariz X=[−76;72]. Cuatro cajeras de 20×8×1,5 mm
+abiertas desde esa cara, con centros transversales a radio 60, conservan
+el objetivo. Son cotas de estudio, sin capacidad acreditada.
+La [reserva de recepción](suministro-preformas.md#geometría-y-variaciones)
+se mide respecto al objetivo: 1,20 radial y 2,40 axial después de descontar
+variación y descentrado; no exige conservarla después de preparar.
+Ø155/35 no garantiza limpieza en el bruto mínimo. Ø154/34 deja 0,20 mm
+radial de saneado respecto a la envolvente mínima Ø154,4/34,4; la cara
+−658,7 deja 0,40 axial frente al mínimo −659,1. Esto no demuestra limpieza
+física: verificar recepción, alineamiento, piel e incertidumbre antes del uso.
+La nariz deja 0,40 axial frente al mínimo 72,4. El tramo de contacto candidato
+[32;72] mide 40 mm; las huellas cargadas quedan para B. No se añaden centros.
+
+Los enlaces se recortan contra el offset exterior normal de 0,30 mm del
+objetivo existente, dentro de ventanas limitadas al cilindro medido y
+3,2 mm por lado en principales, 1,2 en muñequillas. Las ventanas exactas
+y las pruebas de disponibilidad y conservación de reserva están en el JSON.
+Los brazos fuera de ellas permanecen intactos. En cada ventana se prueba
+que no falta material de esa envolvente antes ni después de retirar y que
+la retirada no intersecta el objetivo. No se prolonga una pasada cilíndrica
+sobre los enlaces. El radio cóncavo del objetivo es 1,5 mm y el offset deja
+R1,2: SNMG r1,6 no puede terminar ese contorno. Intervención mínima de
+estudio: mantenerla para desbaste cilíndrico y usar punta r0,8 para enlaces;
+la geometría local permite el radio, pero mango, flancos y acceso completo
+siguen pendientes en C. No se adopta aún una referencia comercial nueva.
+
+Existe una excepción en la transición del quinto apoyo a nariz: al ampliar
+la ventana hasta X=−77,3 faltan ya en la preforma 66,991 mm³ del offset.
+La propuesta termina su ventana en X=−80,5 y conserva la transición para
+CIG-02E. El final sigue contenido; no se acredita 0,30 normal allí ni se
+modifica el requisito para aparentar cumplimiento. A cierra construcción,
+propiedades y conservación geométrica en las ventanas; sigue abierta la
+reserva/acabado de esa transición extrema y el presupuesto metrológico de
+transferencia. La comprobación `transicion_quinto_apoyo` del JSON dueño
+identifica un cono, no un acuerdo R1,5: preforma X=[−80,5;−76], R34,5→R30;
+objetivo X=[−78;−76], R32→R30. Ambos siguen r=−x−46 mm.
+La reserva normal nominal del cono final es cero. CIG-04 ordena no invadir
+acuerdos: no se extiende aquí la reserva radial 0,30±0,05 del muñón ni
+su Ra. El cilindro con reserva R32,3 encuentra ese cono en X=−78,3;
+esa intersección geométrica no acredita una salida de herramienta.
+Asignarlo a CIG-02E no resuelve el saneado: cualquier retirada sobre el
+cono coincidente elimina objetivo. El usuario autorizó resolverlo por
+criterio de ingeniería: se desarrolla reserva local para tornearlo, sin
+cambiar el objetivo final. El derivado y su presupuesto se definen en
+[suministro](suministro-preformas.md#reserva-local-de-la-transición-del-quinto-apoyo).
+Se cierra el diagnóstico de reserva y alcance de CIG-04; no el acabado
+físico ni A. La serie vigente de cinco estados incorpora ya esta reserva en
+`data/cad/estudio/estados-ciguenal-propuesta-A/reserva-local/`; la anterior
+se conserva. Se regeneran masas, centros e inercias en `estados_propuesta_A`
+del JSON dueño. Cada estado y su reimportación conservan objetivo íntegro,
+un sólido conectado y 21 puntos interiores de las normales del cono.
+Originales verificados por SHA. Los cinco anillos ideales se recomprueban
+contra los cinco STEP nuevos: las 25 intersecciones son vacías. Esta prueba
+no acredita fijaciones, capacidad ni transferencia de referencias.
+
+`propuesta_contactos_B` comprueba originales por SHA-256 y trabaja con cuerpos temporales. Sus
+cotas Ø155/35 y cara −659,2 quedan como antecedente nominal de B,
+sustituidas para los estados de A por la preparación anterior. No se
+trasladan sus contactos ni resultados resistentes a las nuevas huellas sin
+recomprobar. CIG-02E retira las cajeras antes de llegar al objetivo, después
+de transferir eje y fase a los apoyos. La geometría no demuestra resistencia
+del labio, saneado real ni repetibilidad.
+
+El contraste externo propone Ø154,4/34,4: coincide con la envolvente mínima,
+pero no deja saneado radial garantizado; por eso no se adopta. Tampoco se
+adoptan reparto entre tres perros, tensiones supuestas 100/65 MPa, apoyo
+único ni presupuesto de excentricidad con sumandos sin asignación unívoca.
+Se mantiene el contraste conservador de un diente a par total y las parejas
+de apoyo como hipótesis B, pendientes de equilibrio completo y resistencia.
+
+La variante B usa discos partidos con alojamiento excéntrico del apoyo
+principal: el rodamiento exterior gira sobre el eje de muñequilla y el
+casquillo interior acompaña al eje principal a radio 44. Una transmisión
+mecánica común impone fase con los platos; no se atribuye seguimiento a una
+luneta fija. Se concretan cinco posiciones de anillo, ancho 20 y radio
+exterior 90, con pared geométrica mínima y márgenes axiales guardados en
+el JSON. Fusion da intersección nula anillo/pieza en los 25 pares de estado
+y posición. Esto cubre solo los anillos ideales en posición nominal, sin
+carcasas, cierres, transmisión ni herramienta. El agujero geométrico Ø64,7
+deja 0,05 radial sobre Ø64,6: sirve para comprobar envolvente, **no es un
+ajuste funcional acreditado**. Requiere casquillo regulable y verificación
+del juego, deformación y fase; ese juego no puede adoptarse como error
+aceptable de posición.
+
+En orden 1→4→2→3, las parejas activas son apoyos 1–2, 4–5, 2–3 y 3–4.
+Los restantes permanecen capturados pero descargados radialmente; el cálculo
+no reparte la carga entre cinco restricciones rígidas. Las reacciones y
+presiones proyectadas se calculan para los 6 kN de corte mayorado, sin
+confundirlas con el equilibrio completo que incluirá peso, precarga e
+inercias. En cada traslado: parar, retirar herramienta, mantener las dos
+pinzas, cerrar la nueva pareja y verificar toma de carga antes de descargar
+la anterior. Para reindexar 180°, descargar los anillos, mantener ambas
+pinzas, ajustar solidariamente las excéntricas y volver a tomar carga;
+verificar fase y eje en ambos extremos antes del giro. El bloqueo y la
+medición de esa transmisión siguen sin representar: B permanece abierta.
+
+El arrastre propuesto utiliza dientes axiales en las cajeras, con flancos
+para ambos sentidos. Cada diente se contrasta con todo el par estático de
+corte, usando el radio mínimo de su huella, sin asumir reparto entre dientes
+ni platos. La presión media calculada no demuestra arrancamiento del labio,
+resistencia del diente, fijación, holgura ni par de aceleración y frenado.
+La precarga axial debe mantener el asiento en arranque y parada; no se
+dimensiona a partir de esta presión tangencial. La dependencia siguiente
+es resolver ese labio y la fijación junto con el ajuste del casquillo y la
+transmisión común; aumentar el apriete no sustituye esas comprobaciones.
+
+La fricción ideal sigue sin superar el corte supuesto: además de los
+181,8 N·m en Ø60,6, la primera pasada en Ø65 exige 195 N·m con la misma
+fuerza mayorada. Este último valor tampoco acredita el pico de entrada.
+Un extremo aporta solo 72 N·m ideales; no se puede suponer reparto uniforme
+durante arranque, frenado o pérdida de contacto. No queda descartada toda
+variante de doble plato, pero ninguna está acreditada. El arrastre positivo
+sobre exceso que retirará CIG-02E es una hipótesis que exige huella,
+resistencia, contacto y retirada completa demostrados; no autoriza marcar
+la pieza final ni añadir centros. No se aumenta el apriete para cerrar la
+desigualdad. El recorrido orbital de un apoyo al eje principal sería 88 mm
+en cada coordenada transversal, sin que ese recorrido dimensione su mecanismo.
+
+Para reducir cambios de fase, puede estudiarse el orden 1→4→2→3 (numeración
+por X creciente): dos cortes separados en fase A y dos en B, con una
+reindexación de 180°. No es un torneado axial continuo entre muñequillas.
+Cada traslado de apoyo y la reindexación requieren husillo detenido,
+herramienta retirada y pieza sostenida por ambos extremos; antes de retirar
+un apoyo debe estar establecido el soporte sustituto. Falta definir esos
+contactos, por lo que esta secuencia aún no es ejecutable. Conservar
+CIG-01→CIG-02A→CIG-02M→control y transferencia→CIG-02E. Antes de destruir
+las referencias de extremo en CIG-02E, transferir fase y eje a superficies
+premecanizadas verificadas. La reserva de rectificado no garantiza corregir
+errores de posición. ±0,05° de fase equivale a ±0,0384 mm tangenciales del
+centro de muñequilla a radio 44 mm; no es un presupuesto completo asignable
+al ajuste. El reparto propuesto entre sincronismo, transferencia y descarga
+está en `transferencia_referencias_AC`; falta acreditar su cumplimiento.
+
+El contrapesado debe resolver fuerza y momento en dos planos para cada
+estado, incluyendo platos móviles, mordazas y contrapesos. Igualar solo la
+fuerza centrífuga de la preforma deja sin comprobar el par dinámico. Sin
+desequilibrio residual, retención, contactos y curva de par no hay intervalo
+de rpm admisible. CIG-EXC concreta las comprobaciones de equilibrio y
+contacto previas al caso elástico; no se ha ejecutado FEM.
+
+La consulta autorizada de fuentes primarias mantiene como alternativa de
+estudio el giro sobre eje principal con seguimiento de herramienta:
+[CMZ](https://www.cmz.com/en/eccentric-turning/) publica el principio, sin
+límites que acrediten aquí excentricidad, aceleración, carga ni tiempo.
+Las [lunetas especiales Morari](https://www.morari.it/home/en/special-applications/steady-rests/-special-steady-rest-for-crankshaft-machining)
+no acreditan públicamente el seguimiento orbital requerido, y los centros
+de [fresado NILES-SIMMONS](https://nsh-usa.com/niles-cm-crankshaft-milling-machines/)
+son una familia a contrastar, sin compatibilidad demostrada con estos extremos.
+La patente [US6973861B2](https://patents.google.com/patent/US6973861B2/en)
+aporta un precedente conceptual, no un amarre comercial seleccionado.
+La ampliación de fuentes identifica [HELLER RFK](https://us.heller.biz/machines-and-solutions/crankshaft-camshaft-production-systems/):
+platos hidráulicos sincronizados para rotación y unidades de fresado que
+siguen mediante interpolación lineal, con fresado exterior e interior de
+muñequillas. Sustenta comparar ese proceso conservando el giro sobre el eje
+principal; no demuestra la configuración para esta pieza ni la ausencia
+de centros. La [serie N20/N30 CM](https://niles-simmons.de/en/products/specialmachines/n20cm-n30cm/)
+declara sujeción personalizada y apoyos; sus límites generales de tamaño no
+acreditan los contactos y el acceso de esta preforma.
+
+El [catálogo RÖHM](https://www.roehm.biz/fileadmin/content/pdf/products/en/06_Power_chucks_cylinders_steady_rests_2020.01_en_web.pdf)
+describe el plato combinado KKHFR para cigüeñales, con mordazas retráctiles
+y arrastre frontal, y platos de indexado para ejes excéntricos. Es una base
+para concretar el arrastre candidato, sin demostrar que su huella se quede
+en el material retirado ni que opere aquí sin centros. El balanceo en un
+plano del [plato excéntrico HAINBUCH](https://www.hainbuch.com/fileadmin/Mediendatenbank/English/Service/Downloads/Installation-manuals/Chucks/Eccentric-Chuck/HAINBUCH-Eccentric-chuck-Adjustable-via-C-Axis-Installation-manual.pdf)
+no se traslada al conjunto de dos platos y pieza. Ninguna referencia cierra
+el balanceo en dos planos por estado. Estas fuentes no justifican elegir
+entre las variantes por ciclo o coste. Antes de seleccionar, la propuesta
+de proveedor debe identificar agarres sin centros y retirada de sus huellas,
+soportes y cargas, movimiento y sincronismo, envolvente completa y curva
+de par a las rpm propuestas. No se ha solicitado una oferta ni un ensayo.
+
 ## Cribas de los límites esenciales
 
 Las entradas de estas cribas están en

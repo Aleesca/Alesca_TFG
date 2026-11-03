@@ -408,7 +408,8 @@
       },
       "preparacion_s_lote": 1200,
       "lote": 1,
-      "limite": "Acceso completo, rigidez y resultado en pieza por comprobar."
+      "limite": "Acceso completo, rigidez y resultado en pieza por comprobar.",
+      "transicion_quinto_apoyo": "Reserva local de suministro autorizada: tornear cono X[-78,-76] R32 a R30 y labio hasta cara -76, conservando objetivo y reserva de rectificado del cilindro. Original sin reserva normal: no apto para sanear cono. Candidato SDJCR 2020K 07 + DCMT 07 02 08-PM 4335 real en Tool Library; acceso del conjunto en Fusion aun no acreditado. Tiempo supuesto sin actualizar hasta comprobar recorrido."
     },
     {
       "id": "CIG-02T",
