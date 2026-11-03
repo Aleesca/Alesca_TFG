@@ -341,7 +341,7 @@
         ],
         "area_mm2": 13873.27315825254,
         "indice_cero": 174,
-        "deficit_area_mm2": -0.0,
+        "deficit_area_mm2": 0.0,
         "diametro_pre_rectificado_mm": 64.6,
         "avance_desbaste_mm_rev": 0.004,
         "alza_calculada_K": 76.871,
@@ -632,7 +632,7 @@
       "giro_rpm": 60,
       "eje": "El eje de giro es el del muñón que se trata. En muñequillas el descentrado de estudio es 44 mm. El tope axial es la cara de brida. No se apoya el muñón que está al rojo.",
       "temple": "Polímero en agua, inicio antes de 0,5 s tras cortar la potencia. Caudal y concentración se cierran con la probeta, no con este modelo.",
-      "revenido_inicial": "170 °C durante 2 h, solo si la probeta no cae ya en 54–58 HRC."
+      "revenido_inicial": "Hipótesis 170 °C durante 2 h sin receta específica ratificada. No omitir únicamente por obtener 54–58 HRC. La permanencia excluye calentamiento, enfriamiento y manejo; mantener R parametrizado y retención hasta definir receta compatible con dureza, capa e integridad."
     },
     "controles": {
       "probeta": "Mismo diámetro y la misma reserva. Tres HRC y un perfil hasta el cruce de 450 HV, antes y después de rectificar la retirada extrema de la probeta.",

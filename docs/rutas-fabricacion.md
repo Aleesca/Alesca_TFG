@@ -1222,6 +1222,16 @@ envolvente de giro alrededor del eje de muñequilla para contrastar el encaje
 en la FLEX 1.5.
 Estas estimaciones no habilitan por sí solas la producción ni garantizan una
 pieza conforme.
+El [revenido descrito por Bodycote](https://www.bodycote.com/what-we-do/precision-heat-treatment/hardening-and-tempering-atmosphere-vacuum/tempering/)
+fundamenta ajustar propiedades después del temple, pero no ratifica 170 °C/2 h
+para esta inducción localizada. Se elimina la omisión basada solo en HRC.
+R comprende carga, calentamiento, permanencia, enfriamiento y descarga;
+7.200 s sería solo la permanencia de esa hipótesis. Sin receta y carga B
+definidas no hay cota superior fundada de R ni ocupación R/B adoptable.
+Los 9×10 s de temple y 180 s de enfriamiento continúan como hipótesis; no
+demuestran manipulación segura. Tras el tratamiento se retiene si la retirada
+necesaria sale de 0,15–0,45 mm; la profundidad austenizada no acredita d450.
+
 ## Esperas, calidad y retornos comunes
 
 | Punto candidato | Motivo funcional | Regla propuesta y pendiente |
