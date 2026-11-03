@@ -993,5 +993,3027 @@
       },
       "limite": "Exportación STEP básica/detallada deshabilitada en sesión. Sin modelo comercial importado ni acceso del conjunto comprobado en Fusion. RE menor que R1.2 solo verifica compatibilidad de radio; no flancos, mango ni torreta."
     }
+  },
+  "acceso_herramienta_local": {
+    "script": "scripts/fusion_acceso_torneado_excentrico.py",
+    "archivo": "data/cad/estudio/estados-ciguenal-propuesta-A/reserva-local/herramienta-envolventes.step",
+    "sha256": "f0cbbfcf9e08934f849fc27f3fbfc22a9a6cd44452d31275ee56862b939c2493",
+    "datos_herramienta": "/transicion_quinto_apoyo/herramienta_local",
+    "envolventes_mm": {
+      "plaquita_cota_diametral_con_espesor": 16.133321620771273,
+      "mango_xyz": [
+        50,
+        141.13332162077128,
+        40
+      ]
+    },
+    "simplificacion": "Reconstrucción de estudio propia, no CAD del fabricante. Cajas simétricas X/Z por posición de punta desconocida; +Y exterior. Esfera solo punta, no plaquita completa. Sin torreta. Las cajas incluyen vacío y pueden dar falsos positivos; una intersección no demuestra inaccesibilidad real.",
+    "separacion_numerica_punta_mm": 0.01,
+    "muestras": [
+      {
+        "superficie": "enlace_final_R1.5",
+        "punto_mm": [
+          -142.53357367661962,
+          -27.713138354099065,
+          -16.000187888828425
+        ],
+        "normal": [
+          0.022382451079749864,
+          -0.8658084484530901,
+          -0.49987474078104355
+        ],
+        "punta_interseccion_mm3": 0.0,
+        "cajas_orientacion_Y": [
+          {
+            "envolvente": "plaquita_envolvente",
+            "interseccion_objetivo_mm3": 14547.537880006803
+          },
+          {
+            "envolvente": "mango_cabeza_envolvente",
+            "interseccion_objetivo_mm3": 103453.12864355542
+          }
+        ]
+      },
+      {
+        "superficie": "enlace_final_R1.5",
+        "punto_mm": [
+          -144.5303991607846,
+          -30.744168629027694,
+          -17.750154033980387
+        ],
+        "normal": [
+          0.020266107189724478,
+          -0.8658475406643662,
+          -0.499897310679747
+        ],
+        "punta_interseccion_mm3": 0.0,
+        "cajas_orientacion_Y": [
+          {
+            "envolvente": "plaquita_envolvente",
+            "interseccion_objetivo_mm3": 13453.675668573933
+          },
+          {
+            "envolvente": "mango_cabeza_envolvente",
+            "interseccion_objetivo_mm3": 100545.0182098336
+          }
+        ]
+      },
+      {
+        "superficie": "enlace_final_R1.5",
+        "punto_mm": [
+          -164.96429583308057,
+          -25.98113016513587,
+          28.999787505308106
+        ],
+        "normal": [
+          -0.02380277794628689,
+          -0.8657800360493016,
+          -0.499858336872068
+        ],
+        "punta_interseccion_mm3": 0.0,
+        "cajas_orientacion_Y": [
+          {
+            "envolvente": "plaquita_envolvente",
+            "interseccion_objetivo_mm3": 14531.164333926445
+          },
+          {
+            "envolvente": "mango_cabeza_envolvente",
+            "interseccion_objetivo_mm3": 96066.76277936142
+          }
+        ]
+      },
+      {
+        "superficie": "munequilla",
+        "punto_mm": [
+          -184.00000000000003,
+          22.983365465360023,
+          63.281206183371836
+        ],
+        "normal": [
+          0.0,
+          0.7661121821786675,
+          0.642706872779061
+        ],
+        "punta_interseccion_mm3": 0.0,
+        "cajas_orientacion_Y": [
+          {
+            "envolvente": "plaquita_envolvente",
+            "interseccion_objetivo_mm3": 2278.7993445698357
+          },
+          {
+            "envolvente": "mango_cabeza_envolvente",
+            "interseccion_objetivo_mm3": 6332.037949510372
+          }
+        ]
+      },
+      {
+        "superficie": "enlace_final_R1.5",
+        "punto_mm": [
+          -203.03570416691943,
+          -25.98113016513587,
+          28.999787505308106
+        ],
+        "normal": [
+          0.02380277794628689,
+          -0.8657800360493016,
+          -0.499858336872068
+        ],
+        "punta_interseccion_mm3": 0.0,
+        "cajas_orientacion_Y": [
+          {
+            "envolvente": "plaquita_envolvente",
+            "interseccion_objetivo_mm3": 14531.16433392651
+          },
+          {
+            "envolvente": "mango_cabeza_envolvente",
+            "interseccion_objetivo_mm3": 96860.09139944187
+          }
+        ]
+      },
+      {
+        "superficie": "enlace_final_R1.5",
+        "punto_mm": [
+          -223.46960083921545,
+          -30.744168629027694,
+          -17.750154033980387
+        ],
+        "normal": [
+          -0.020266107189712484,
+          -0.8658475406643663,
+          -0.4998973106797472
+        ],
+        "punta_interseccion_mm3": 0.0,
+        "cajas_orientacion_Y": [
+          {
+            "envolvente": "plaquita_envolvente",
+            "interseccion_objetivo_mm3": 13455.456550491504
+          },
+          {
+            "envolvente": "mango_cabeza_envolvente",
+            "interseccion_objetivo_mm3": 99976.39222104975
+          }
+        ]
+      },
+      {
+        "superficie": "enlace_final_R1.5",
+        "punto_mm": [
+          -225.46642632338038,
+          -27.713138354099065,
+          -16.000187888828425
+        ],
+        "normal": [
+          -0.022382451079749864,
+          -0.8658084484530901,
+          -0.49987474078104355
+        ],
+        "punta_interseccion_mm3": 0.0,
+        "cajas_orientacion_Y": [
+          {
+            "envolvente": "plaquita_envolvente",
+            "interseccion_objetivo_mm3": 14547.537880006845
+          },
+          {
+            "envolvente": "mango_cabeza_envolvente",
+            "interseccion_objetivo_mm3": 102785.29346213769
+          }
+        ]
+      },
+      {
+        "superficie": "enlace_final_R1.5",
+        "punto_mm": [
+          -256.53357367661965,
+          -27.713138354099065,
+          -16.000187888828425
+        ],
+        "normal": [
+          0.022382451079749864,
+          -0.8658084484530901,
+          -0.49987474078104355
+        ],
+        "punta_interseccion_mm3": 0.0,
+        "cajas_orientacion_Y": [
+          {
+            "envolvente": "plaquita_envolvente",
+            "interseccion_objetivo_mm3": 14547.537880006797
+          },
+          {
+            "envolvente": "mango_cabeza_envolvente",
+            "interseccion_objetivo_mm3": 102952.31144860406
+          }
+        ]
+      },
+      {
+        "superficie": "enlace_final_R1.5",
+        "punto_mm": [
+          -258.53039916078455,
+          -30.744168629027694,
+          -17.750154033980387
+        ],
+        "normal": [
+          0.020266107189712484,
+          -0.8658475406643663,
+          -0.4998973106797472
+        ],
+        "punta_interseccion_mm3": 0.0,
+        "cajas_orientacion_Y": [
+          {
+            "envolvente": "plaquita_envolvente",
+            "interseccion_objetivo_mm3": 13453.675668573742
+          },
+          {
+            "envolvente": "mango_cabeza_envolvente",
+            "interseccion_objetivo_mm3": 102162.77321833065
+          }
+        ]
+      },
+      {
+        "superficie": "enlace_final_R1.5",
+        "punto_mm": [
+          -276.96960083921545,
+          -30.744168629027683,
+          -61.75015403398038
+        ],
+        "normal": [
+          -0.02026610718971248,
+          -0.8658475406643663,
+          -0.4998973106797471
+        ],
+        "punta_interseccion_mm3": 0.0,
+        "cajas_orientacion_Y": [
+          {
+            "envolvente": "plaquita_envolvente",
+            "interseccion_objetivo_mm3": 10982.536221872557
+          },
+          {
+            "envolvente": "mango_cabeza_envolvente",
+            "interseccion_objetivo_mm3": 74437.9243239401
+          }
+        ]
+      },
+      {
+        "superficie": "enlace_final_R1.5",
+        "punto_mm": [
+          -278.9642958330806,
+          -25.98113016513587,
+          -59.000212494691894
+        ],
+        "normal": [
+          -0.02380277794628689,
+          -0.8657800360493018,
+          -0.4998583368720678
+        ],
+        "punta_interseccion_mm3": 0.0,
+        "cajas_orientacion_Y": [
+          {
+            "envolvente": "plaquita_envolvente",
+            "interseccion_objetivo_mm3": 14253.98479821436
+          },
+          {
+            "envolvente": "mango_cabeza_envolvente",
+            "interseccion_objetivo_mm3": 81062.40504371512
+          }
+        ]
+      },
+      {
+        "superficie": "munequilla",
+        "punto_mm": [
+          -298.00000000000006,
+          22.983365465360013,
+          -63.28120618337185
+        ],
+        "normal": [
+          0.0,
+          0.766112182178667,
+          -0.6427068727790617
+        ],
+        "punta_interseccion_mm3": 0.0,
+        "cajas_orientacion_Y": [
+          {
+            "envolvente": "plaquita_envolvente",
+            "interseccion_objetivo_mm3": 2278.7993434563223
+          },
+          {
+            "envolvente": "mango_cabeza_envolvente",
+            "interseccion_objetivo_mm3": 6356.897737030248
+          }
+        ]
+      },
+      {
+        "superficie": "enlace_final_R1.5",
+        "punto_mm": [
+          -317.03570416691946,
+          -25.98113016513587,
+          -59.000212494691894
+        ],
+        "normal": [
+          0.02380277794628689,
+          -0.8657800360493018,
+          -0.4998583368720678
+        ],
+        "punta_interseccion_mm3": 0.0,
+        "cajas_orientacion_Y": [
+          {
+            "envolvente": "plaquita_envolvente",
+            "interseccion_objetivo_mm3": 14253.984798216381
+          },
+          {
+            "envolvente": "mango_cabeza_envolvente",
+            "interseccion_objetivo_mm3": 81654.04064536522
+          }
+        ]
+      },
+      {
+        "superficie": "enlace_final_R1.5",
+        "punto_mm": [
+          -319.0303991607846,
+          -30.744168629027683,
+          -61.75015403398038
+        ],
+        "normal": [
+          0.02026610718971248,
+          -0.8658475406643663,
+          -0.4998973106797471
+        ],
+        "punta_interseccion_mm3": 0.0,
+        "cajas_orientacion_Y": [
+          {
+            "envolvente": "plaquita_envolvente",
+            "interseccion_objetivo_mm3": 10980.27668002066
+          },
+          {
+            "envolvente": "mango_cabeza_envolvente",
+            "interseccion_objetivo_mm3": 75005.93613456993
+          }
+        ]
+      },
+      {
+        "superficie": "enlace_final_R1.5",
+        "punto_mm": [
+          -337.46960083921545,
+          -30.744168629027694,
+          -17.750154033980387
+        ],
+        "normal": [
+          -0.020266107189712484,
+          -0.8658475406643663,
+          -0.4998973106797472
+        ],
+        "punta_interseccion_mm3": 0.0,
+        "cajas_orientacion_Y": [
+          {
+            "envolvente": "plaquita_envolvente",
+            "interseccion_objetivo_mm3": 13446.984179472604
+          },
+          {
+            "envolvente": "mango_cabeza_envolvente",
+            "interseccion_objetivo_mm3": 103162.4445971808
+          }
+        ]
+      },
+      {
+        "superficie": "enlace_final_R1.5",
+        "punto_mm": [
+          -339.4664263233804,
+          -27.713138354099065,
+          -16.000187888828425
+        ],
+        "normal": [
+          -0.022382451079749864,
+          -0.8658084484530901,
+          -0.49987474078104355
+        ],
+        "punta_interseccion_mm3": 0.0,
+        "cajas_orientacion_Y": [
+          {
+            "envolvente": "plaquita_envolvente",
+            "interseccion_objetivo_mm3": 14513.10104125214
+          },
+          {
+            "envolvente": "mango_cabeza_envolvente",
+            "interseccion_objetivo_mm3": 103834.94401149415
+          }
+        ]
+      },
+      {
+        "superficie": "enlace_final_R1.5",
+        "punto_mm": [
+          -370.53357367661965,
+          -27.713138354099065,
+          -16.000187888828425
+        ],
+        "normal": [
+          0.022382451079749864,
+          -0.8658084484530901,
+          -0.49987474078104355
+        ],
+        "punta_interseccion_mm3": 0.0,
+        "cajas_orientacion_Y": [
+          {
+            "envolvente": "plaquita_envolvente",
+            "interseccion_objetivo_mm3": 14291.372315055905
+          },
+          {
+            "envolvente": "mango_cabeza_envolvente",
+            "interseccion_objetivo_mm3": 102983.12485549942
+          }
+        ]
+      },
+      {
+        "superficie": "enlace_final_R1.5",
+        "punto_mm": [
+          -372.53039916078455,
+          -30.744168629027694,
+          -17.750154033980387
+        ],
+        "normal": [
+          0.020266107189712484,
+          -0.8658475406643663,
+          -0.4998973106797472
+        ],
+        "punta_interseccion_mm3": 0.0,
+        "cajas_orientacion_Y": [
+          {
+            "envolvente": "plaquita_envolvente",
+            "interseccion_objetivo_mm3": 13309.150104372642
+          },
+          {
+            "envolvente": "mango_cabeza_envolvente",
+            "interseccion_objetivo_mm3": 102191.03491546701
+          }
+        ]
+      },
+      {
+        "superficie": "enlace_final_R1.5",
+        "punto_mm": [
+          -392.9642958330806,
+          -25.98113016513587,
+          -59.000212494691894
+        ],
+        "normal": [
+          -0.02380277794628689,
+          -0.8657800360493018,
+          -0.4998583368720678
+        ],
+        "punta_interseccion_mm3": 0.0,
+        "cajas_orientacion_Y": [
+          {
+            "envolvente": "plaquita_envolvente",
+            "interseccion_objetivo_mm3": 13734.150397059662
+          },
+          {
+            "envolvente": "mango_cabeza_envolvente",
+            "interseccion_objetivo_mm3": 81069.70787219008
+          }
+        ]
+      },
+      {
+        "superficie": "munequilla",
+        "punto_mm": [
+          -411.99999999999994,
+          -22.981960508464905,
+          -63.282880780302506
+        ],
+        "normal": [
+          0.0,
+          -0.7660653502821635,
+          -0.6427626926767501
+        ],
+        "punta_interseccion_mm3": 0.0,
+        "cajas_orientacion_Y": [
+          {
+            "envolvente": "plaquita_envolvente",
+            "interseccion_objetivo_mm3": 11128.602592959001
+          },
+          {
+            "envolvente": "mango_cabeza_envolvente",
+            "interseccion_objetivo_mm3": 71503.83172773018
+          }
+        ]
+      },
+      {
+        "superficie": "enlace_final_R1.5",
+        "punto_mm": [
+          -431.03570416691946,
+          15.000212494691914,
+          -18.01886983486414
+        ],
+        "normal": [
+          0.023802777946286883,
+          0.4998583368720684,
+          0.8657800360493014
+        ],
+        "punta_interseccion_mm3": 0.0,
+        "cajas_orientacion_Y": [
+          {
+            "envolvente": "plaquita_envolvente",
+            "interseccion_objetivo_mm3": 9493.650007943359
+          },
+          {
+            "envolvente": "mango_cabeza_envolvente",
+            "interseccion_objetivo_mm3": 27023.557454714857
+          }
+        ]
+      },
+      {
+        "superficie": "enlace_final_R1.5",
+        "punto_mm": [
+          -451.4696008392155,
+          -30.744168629027694,
+          -17.750154033980387
+        ],
+        "normal": [
+          -0.020266107189712484,
+          -0.8658475406643663,
+          -0.4998973106797472
+        ],
+        "punta_interseccion_mm3": 0.0,
+        "cajas_orientacion_Y": [
+          {
+            "envolvente": "plaquita_envolvente",
+            "interseccion_objetivo_mm3": 13453.675668573635
+          },
+          {
+            "envolvente": "mango_cabeza_envolvente",
+            "interseccion_objetivo_mm3": 103364.55164040286
+          }
+        ]
+      },
+      {
+        "superficie": "enlace_final_R1.5",
+        "punto_mm": [
+          -453.4664263233804,
+          -27.713138354099065,
+          -16.000187888828425
+        ],
+        "normal": [
+          -0.022382451079749864,
+          -0.8658084484530901,
+          -0.49987474078104355
+        ],
+        "punta_interseccion_mm3": 0.0,
+        "cajas_orientacion_Y": [
+          {
+            "envolvente": "plaquita_envolvente",
+            "interseccion_objetivo_mm3": 14547.537880006865
+          },
+          {
+            "envolvente": "mango_cabeza_envolvente",
+            "interseccion_objetivo_mm3": 104109.31572811322
+          }
+        ]
+      },
+      {
+        "superficie": "enlace_final_R1.5",
+        "punto_mm": [
+          -484.53357367661965,
+          16.000187888828435,
+          27.713138354099076
+        ],
+        "normal": [
+          0.022382451079749864,
+          0.49987474078104355,
+          0.8658084484530901
+        ],
+        "punta_interseccion_mm3": 0.0,
+        "cajas_orientacion_Y": [
+          {
+            "envolvente": "plaquita_envolvente",
+            "interseccion_objetivo_mm3": 9357.035906196734
+          },
+          {
+            "envolvente": "mango_cabeza_envolvente",
+            "interseccion_objetivo_mm3": 24207.016964842376
+          }
+        ]
+      },
+      {
+        "superficie": "enlace_final_R1.5",
+        "punto_mm": [
+          -486.5303991607846,
+          -30.744168629027694,
+          -17.750154033980387
+        ],
+        "normal": [
+          0.020266107189712484,
+          -0.8658475406643663,
+          -0.4998973106797472
+        ],
+        "punta_interseccion_mm3": 0.0,
+        "cajas_orientacion_Y": [
+          {
+            "envolvente": "plaquita_envolvente",
+            "interseccion_objetivo_mm3": 13453.675668574519
+          },
+          {
+            "envolvente": "mango_cabeza_envolvente",
+            "interseccion_objetivo_mm3": 100545.01820983361
+          }
+        ]
+      },
+      {
+        "superficie": "enlace_final_R1.5",
+        "punto_mm": [
+          -506.9642958330806,
+          -25.98113016513587,
+          28.999787505308106
+        ],
+        "normal": [
+          -0.02380277794628689,
+          -0.8657800360493016,
+          -0.499858336872068
+        ],
+        "punta_interseccion_mm3": 0.0,
+        "cajas_orientacion_Y": [
+          {
+            "envolvente": "plaquita_envolvente",
+            "interseccion_objetivo_mm3": 14531.16433392679
+          },
+          {
+            "envolvente": "mango_cabeza_envolvente",
+            "interseccion_objetivo_mm3": 96066.76277991245
+          }
+        ]
+      },
+      {
+        "superficie": "munequilla",
+        "punto_mm": [
+          -526.0,
+          -1.8369701987210296e-15,
+          74.0
+        ],
+        "normal": [
+          0.0,
+          -6.123233995736766e-17,
+          1.0
+        ],
+        "punta_interseccion_mm3": 0.0,
+        "cajas_orientacion_Y": [
+          {
+            "envolvente": "plaquita_envolvente",
+            "interseccion_objetivo_mm3": 7607.07509402118
+          },
+          {
+            "envolvente": "mango_cabeza_envolvente",
+            "interseccion_objetivo_mm3": 22490.708916759173
+          }
+        ]
+      },
+      {
+        "superficie": "enlace_final_R1.5",
+        "punto_mm": [
+          -545.0357041669195,
+          -25.98113016513587,
+          28.999787505308106
+        ],
+        "normal": [
+          0.02380277794628689,
+          -0.8657800360493016,
+          -0.499858336872068
+        ],
+        "punta_interseccion_mm3": 0.0,
+        "cajas_orientacion_Y": [
+          {
+            "envolvente": "plaquita_envolvente",
+            "interseccion_objetivo_mm3": 14531.164333926714
+          },
+          {
+            "envolvente": "mango_cabeza_envolvente",
+            "interseccion_objetivo_mm3": 96860.09139944195
+          }
+        ]
+      },
+      {
+        "superficie": "enlace_final_R1.5",
+        "punto_mm": [
+          -567.4664263233803,
+          -27.713138354099065,
+          -16.000187888828425
+        ],
+        "normal": [
+          -0.022382451079749864,
+          -0.8658084484530901,
+          -0.49987474078104355
+        ],
+        "punta_interseccion_mm3": 0.0,
+        "cajas_orientacion_Y": [
+          {
+            "envolvente": "plaquita_envolvente",
+            "interseccion_objetivo_mm3": 14547.53788000678
+          },
+          {
+            "envolvente": "mango_cabeza_envolvente",
+            "interseccion_objetivo_mm3": 103453.12864355516
+          }
+        ]
+      },
+      {
+        "superficie": "enlace_final_R1.5",
+        "punto_mm": [
+          -565.4696008392154,
+          -30.744168629027694,
+          -17.750154033980387
+        ],
+        "normal": [
+          -0.020266107189712484,
+          -0.8658475406643663,
+          -0.4998973106797472
+        ],
+        "punta_interseccion_mm3": 0.0,
+        "cajas_orientacion_Y": [
+          {
+            "envolvente": "plaquita_envolvente",
+            "interseccion_objetivo_mm3": 13453.675668573973
+          },
+          {
+            "envolvente": "mango_cabeza_envolvente",
+            "interseccion_objetivo_mm3": 100545.0182098335
+          }
+        ]
+      },
+      {
+        "superficie": "enlace_final_R1.5",
+        "punto_mm": [
+          -638.5303991607846,
+          -30.744168629027694,
+          -17.750154033980387
+        ],
+        "normal": [
+          0.020266107189712484,
+          -0.8658475406643663,
+          -0.4998973106797472
+        ],
+        "punta_interseccion_mm3": 0.0,
+        "cajas_orientacion_Y": [
+          {
+            "envolvente": "plaquita_envolvente",
+            "interseccion_objetivo_mm3": 13453.675668574426
+          },
+          {
+            "envolvente": "mango_cabeza_envolvente",
+            "interseccion_objetivo_mm3": 114807.3588124247
+          }
+        ]
+      },
+      {
+        "superficie": "enlace_final_R1.5",
+        "punto_mm": [
+          -636.5335736766197,
+          -27.713138354099065,
+          -16.000187888828425
+        ],
+        "normal": [
+          0.022382451079749864,
+          -0.8658084484530901,
+          -0.49987474078104355
+        ],
+        "punta_interseccion_mm3": 0.0,
+        "cajas_orientacion_Y": [
+          {
+            "envolvente": "plaquita_envolvente",
+            "interseccion_objetivo_mm3": 14547.537880006626
+          },
+          {
+            "envolvente": "mango_cabeza_envolvente",
+            "interseccion_objetivo_mm3": 118168.20697916017
+          }
+        ]
+      },
+      {
+        "superficie": "cono",
+        "punto_mm": [
+          -78.0,
+          32.0,
+          0.0
+        ],
+        "normal": [
+          0.7071067811865475,
+          0.7071067811865475,
+          0.0
+        ],
+        "punta_interseccion_mm3": 0.0,
+        "cajas_orientacion_Y": [
+          {
+            "envolvente": "plaquita_envolvente",
+            "interseccion_objetivo_mm3": 0.0
+          },
+          {
+            "envolvente": "mango_cabeza_envolvente",
+            "interseccion_objetivo_mm3": 0.0
+          }
+        ]
+      },
+      {
+        "superficie": "cono",
+        "punto_mm": [
+          -77.9,
+          31.900000000000006,
+          0.0
+        ],
+        "normal": [
+          0.7071067811865475,
+          0.7071067811865475,
+          0.0
+        ],
+        "punta_interseccion_mm3": 0.0,
+        "cajas_orientacion_Y": [
+          {
+            "envolvente": "plaquita_envolvente",
+            "interseccion_objetivo_mm3": 5.419139617105032
+          },
+          {
+            "envolvente": "mango_cabeza_envolvente",
+            "interseccion_objetivo_mm3": 8.408553169661642
+          }
+        ]
+      },
+      {
+        "superficie": "cono",
+        "punto_mm": [
+          -77.8,
+          31.799999999999997,
+          0.0
+        ],
+        "normal": [
+          0.7071067811865475,
+          0.7071067811865475,
+          0.0
+        ],
+        "punta_interseccion_mm3": 0.0,
+        "cajas_orientacion_Y": [
+          {
+            "envolvente": "plaquita_envolvente",
+            "interseccion_objetivo_mm3": 15.263221773616555
+          },
+          {
+            "envolvente": "mango_cabeza_envolvente",
+            "interseccion_objetivo_mm3": 23.714591529752163
+          }
+        ]
+      },
+      {
+        "superficie": "cono",
+        "punto_mm": [
+          -77.7,
+          31.700000000000003,
+          0.0
+        ],
+        "normal": [
+          0.7071067811865475,
+          0.7071067811865475,
+          0.0
+        ],
+        "punta_interseccion_mm3": 0.0,
+        "cajas_orientacion_Y": [
+          {
+            "envolvente": "plaquita_envolvente",
+            "interseccion_objetivo_mm3": 27.922029647818587
+          },
+          {
+            "envolvente": "mango_cabeza_envolvente",
+            "interseccion_objetivo_mm3": 43.44089238940687
+          }
+        ]
+      },
+      {
+        "superficie": "cono",
+        "punto_mm": [
+          -77.6,
+          31.599999999999994,
+          0.0
+        ],
+        "normal": [
+          0.7071067811865475,
+          0.7071067811865475,
+          0.0
+        ],
+        "punta_interseccion_mm3": 0.0,
+        "cajas_orientacion_Y": [
+          {
+            "envolvente": "plaquita_envolvente",
+            "interseccion_objetivo_mm3": 42.80671614545493
+          },
+          {
+            "envolvente": "mango_cabeza_envolvente",
+            "interseccion_objetivo_mm3": 66.68833082685427
+          }
+        ]
+      },
+      {
+        "superficie": "cono",
+        "punto_mm": [
+          -77.5,
+          31.5,
+          0.0
+        ],
+        "normal": [
+          0.7071067811865475,
+          0.7071067811865475,
+          0.0
+        ],
+        "punta_interseccion_mm3": 0.0,
+        "cajas_orientacion_Y": [
+          {
+            "envolvente": "plaquita_envolvente",
+            "interseccion_objetivo_mm3": 59.569868626101794
+          },
+          {
+            "envolvente": "mango_cabeza_envolvente",
+            "interseccion_objetivo_mm3": 92.92972603174104
+          }
+        ]
+      },
+      {
+        "superficie": "cono",
+        "punto_mm": [
+          -77.4,
+          31.400000000000006,
+          0.0
+        ],
+        "normal": [
+          0.7071067811865475,
+          0.7071067811865475,
+          0.0
+        ],
+        "punta_interseccion_mm3": 0.0,
+        "cajas_orientacion_Y": [
+          {
+            "envolvente": "plaquita_envolvente",
+            "interseccion_objetivo_mm3": 77.97242641873673
+          },
+          {
+            "envolvente": "mango_cabeza_envolvente",
+            "interseccion_objetivo_mm3": 121.80442996064055
+          }
+        ]
+      },
+      {
+        "superficie": "cono",
+        "punto_mm": [
+          -77.3,
+          31.299999999999997,
+          0.0
+        ],
+        "normal": [
+          0.7071067811865475,
+          0.7071067811865475,
+          0.0
+        ],
+        "punta_interseccion_mm3": 0.0,
+        "cajas_orientacion_Y": [
+          {
+            "envolvente": "plaquita_envolvente",
+            "interseccion_objetivo_mm3": 97.83551615441836
+          },
+          {
+            "envolvente": "mango_cabeza_envolvente",
+            "interseccion_objetivo_mm3": 153.04409438234558
+          }
+        ]
+      },
+      {
+        "superficie": "cono",
+        "punto_mm": [
+          -77.2,
+          31.200000000000003,
+          0.0
+        ],
+        "normal": [
+          0.7071067811865475,
+          0.7071067811865475,
+          0.0
+        ],
+        "punta_interseccion_mm3": 0.0,
+        "cajas_orientacion_Y": [
+          {
+            "envolvente": "plaquita_envolvente",
+            "interseccion_objetivo_mm3": 119.01795328034522
+          },
+          {
+            "envolvente": "mango_cabeza_envolvente",
+            "interseccion_objetivo_mm3": 186.43804317659405
+          }
+        ]
+      },
+      {
+        "superficie": "cono",
+        "punto_mm": [
+          -77.1,
+          31.099999999999994,
+          0.0
+        ],
+        "normal": [
+          0.7071067811865475,
+          0.7071067811865475,
+          0.0
+        ],
+        "punta_interseccion_mm3": 0.0,
+        "cajas_orientacion_Y": [
+          {
+            "envolvente": "plaquita_envolvente",
+            "interseccion_objetivo_mm3": 141.40407561371148
+          },
+          {
+            "envolvente": "mango_cabeza_envolvente",
+            "interseccion_objetivo_mm3": 221.81457179588367
+          }
+        ]
+      },
+      {
+        "superficie": "cono",
+        "punto_mm": [
+          -77.0,
+          31.0,
+          0.0
+        ],
+        "normal": [
+          0.7071067811865475,
+          0.7071067811865475,
+          0.0
+        ],
+        "punta_interseccion_mm3": 0.0,
+        "cajas_orientacion_Y": [
+          {
+            "envolvente": "plaquita_envolvente",
+            "interseccion_objetivo_mm3": 164.89649220919506
+          },
+          {
+            "envolvente": "mango_cabeza_envolvente",
+            "interseccion_objetivo_mm3": 259.0298164442119
+          }
+        ]
+      },
+      {
+        "superficie": "cono",
+        "punto_mm": [
+          -76.9,
+          30.900000000000006,
+          0.0
+        ],
+        "normal": [
+          0.7071067811865475,
+          0.7071067811865475,
+          0.0
+        ],
+        "punta_interseccion_mm3": 0.0,
+        "cajas_orientacion_Y": [
+          {
+            "envolvente": "plaquita_envolvente",
+            "interseccion_objetivo_mm3": 189.41144866592512
+          },
+          {
+            "envolvente": "mango_cabeza_envolvente",
+            "interseccion_objetivo_mm3": 297.96064879658513
+          }
+        ]
+      },
+      {
+        "superficie": "cono",
+        "punto_mm": [
+          -76.8,
+          30.799999999999997,
+          0.0
+        ],
+        "normal": [
+          0.7071067811865475,
+          0.7071067811865475,
+          0.0
+        ],
+        "punta_interseccion_mm3": 0.0,
+        "cajas_orientacion_Y": [
+          {
+            "envolvente": "plaquita_envolvente",
+            "interseccion_objetivo_mm3": 214.87570365391235
+          },
+          {
+            "envolvente": "mango_cabeza_envolvente",
+            "interseccion_objetivo_mm3": 338.4998936288071
+          }
+        ]
+      },
+      {
+        "superficie": "cono",
+        "punto_mm": [
+          -76.7,
+          30.700000000000003,
+          0.0
+        ],
+        "normal": [
+          0.7071067811865475,
+          0.7071067811865475,
+          0.0
+        ],
+        "punta_interseccion_mm3": 0.0,
+        "cajas_orientacion_Y": [
+          {
+            "envolvente": "plaquita_envolvente",
+            "interseccion_objetivo_mm3": 241.2243344646479
+          },
+          {
+            "envolvente": "mango_cabeza_envolvente",
+            "interseccion_objetivo_mm3": 380.55297313186617
+          }
+        ]
+      },
+      {
+        "superficie": "cono",
+        "punto_mm": [
+          -76.6,
+          30.599999999999994,
+          0.0
+        ],
+        "normal": [
+          0.7071067811865475,
+          0.7071067811865475,
+          0.0
+        ],
+        "punta_interseccion_mm3": 0.0,
+        "cajas_orientacion_Y": [
+          {
+            "envolvente": "plaquita_envolvente",
+            "interseccion_objetivo_mm3": 268.3991425692825
+          },
+          {
+            "envolvente": "mango_cabeza_envolvente",
+            "interseccion_objetivo_mm3": 424.0354717978452
+          }
+        ]
+      },
+      {
+        "superficie": "cono",
+        "punto_mm": [
+          -76.5,
+          30.5,
+          0.0
+        ],
+        "normal": [
+          0.7071067811865475,
+          0.7071067811865475,
+          0.0
+        ],
+        "punta_interseccion_mm3": 0.0,
+        "cajas_orientacion_Y": [
+          {
+            "envolvente": "plaquita_envolvente",
+            "interseccion_objetivo_mm3": 296.3474625444376
+          },
+          {
+            "envolvente": "mango_cabeza_envolvente",
+            "interseccion_objetivo_mm3": 468.87131961387325
+          }
+        ]
+      },
+      {
+        "superficie": "cono",
+        "punto_mm": [
+          -76.4,
+          30.400000000000006,
+          0.0
+        ],
+        "normal": [
+          0.7071067811865475,
+          0.7071067811865475,
+          0.0
+        ],
+        "punta_interseccion_mm3": 0.0,
+        "cajas_orientacion_Y": [
+          {
+            "envolvente": "plaquita_envolvente",
+            "interseccion_objetivo_mm3": 325.02125134483316
+          },
+          {
+            "envolvente": "mango_cabeza_envolvente",
+            "interseccion_objetivo_mm3": 514.9914046000033
+          }
+        ]
+      },
+      {
+        "superficie": "cono",
+        "punto_mm": [
+          -76.3,
+          30.299999999999997,
+          0.0
+        ],
+        "normal": [
+          0.7071067811865475,
+          0.7071067811865475,
+          0.0
+        ],
+        "punta_interseccion_mm3": 0.0,
+        "cajas_orientacion_Y": [
+          {
+            "envolvente": "plaquita_envolvente",
+            "interseccion_objetivo_mm3": 354.3763779694384
+          },
+          {
+            "envolvente": "mango_cabeza_envolvente",
+            "interseccion_objetivo_mm3": 562.3324919680008
+          }
+        ]
+      },
+      {
+        "superficie": "cono",
+        "punto_mm": [
+          -76.2,
+          30.200000000000003,
+          0.0
+        ],
+        "normal": [
+          0.7071067811865475,
+          0.7071067811865475,
+          0.0
+        ],
+        "punta_interseccion_mm3": 0.0,
+        "cajas_orientacion_Y": [
+          {
+            "envolvente": "plaquita_envolvente",
+            "interseccion_objetivo_mm3": 384.3720598533812
+          },
+          {
+            "envolvente": "mango_cabeza_envolvente",
+            "interseccion_objetivo_mm3": 610.8363675831793
+          }
+        ]
+      },
+      {
+        "superficie": "cono",
+        "punto_mm": [
+          -76.1,
+          30.099999999999994,
+          0.0
+        ],
+        "normal": [
+          0.7071067811865475,
+          0.7071067811865475,
+          0.0
+        ],
+        "punta_interseccion_mm3": 0.0,
+        "cajas_orientacion_Y": [
+          {
+            "envolvente": "plaquita_envolvente",
+            "interseccion_objetivo_mm3": 414.97040894894144
+          },
+          {
+            "envolvente": "mango_cabeza_envolvente",
+            "interseccion_objetivo_mm3": 660.4491489610605
+          }
+        ]
+      },
+      {
+        "superficie": "cono",
+        "punto_mm": [
+          -76.0,
+          30.0,
+          0.0
+        ],
+        "normal": [
+          0.7071067811865475,
+          0.7071067811865475,
+          0.0
+        ],
+        "punta_interseccion_mm3": 0.0,
+        "cajas_orientacion_Y": [
+          {
+            "envolvente": "plaquita_envolvente",
+            "interseccion_objetivo_mm3": 446.1360610040357
+          },
+          {
+            "envolvente": "mango_cabeza_envolvente",
+            "interseccion_objetivo_mm3": 711.1207233866326
+          }
+        ]
+      },
+      {
+        "superficie": "enlace_reserva_R1.2",
+        "punto_mm": [
+          -278.9771470024354,
+          -26.24075820592223,
+          -59.15010881392908
+        ],
+        "normal": [
+          -0.01904416463718321,
+          -0.8658683444063273,
+          -0.49990932172576835
+        ],
+        "punta_interseccion_mm3": 0.0,
+        "cajas_orientacion_Y": [
+          {
+            "envolvente": "plaquita_envolvente",
+            "interseccion_objetivo_mm3": 14236.99458796511
+          },
+          {
+            "envolvente": "mango_cabeza_envolvente",
+            "interseccion_objetivo_mm3": 82064.29411474364
+          }
+        ]
+      },
+      {
+        "superficie": "enlace_reserva_R1.2",
+        "punto_mm": [
+          -317.02285299756466,
+          -26.24075820592223,
+          -59.15010881392908
+        ],
+        "normal": [
+          0.01904416463718321,
+          -0.8658683444063273,
+          -0.49990932172576835
+        ],
+        "punta_interseccion_mm3": 0.0,
+        "cajas_orientacion_Y": [
+          {
+            "envolvente": "plaquita_envolvente",
+            "interseccion_objetivo_mm3": 14237.140753675118
+          },
+          {
+            "envolvente": "mango_cabeza_envolvente",
+            "interseccion_objetivo_mm3": 82378.60676022098
+          }
+        ]
+      },
+      {
+        "superficie": "enlace_reserva_R1.2",
+        "punto_mm": [
+          -392.97714700243546,
+          -26.24075820592223,
+          -59.15010881392908
+        ],
+        "normal": [
+          -0.019044164637153464,
+          -0.8658683444063278,
+          -0.4999093217257687
+        ],
+        "punta_interseccion_mm3": 0.0,
+        "cajas_orientacion_Y": [
+          {
+            "envolvente": "plaquita_envolvente",
+            "interseccion_objetivo_mm3": 13842.378271684738
+          },
+          {
+            "envolvente": "mango_cabeza_envolvente",
+            "interseccion_objetivo_mm3": 81985.36083218624
+          }
+        ]
+      },
+      {
+        "superficie": "enlace_reserva_R1.2",
+        "punto_mm": [
+          -431.0228529975646,
+          15.150108813929094,
+          -17.75924179407778
+        ],
+        "normal": [
+          0.01904416463715346,
+          0.4999093217257693,
+          0.8658683444063273
+        ],
+        "punta_interseccion_mm3": 0.0,
+        "cajas_orientacion_Y": [
+          {
+            "envolvente": "plaquita_envolvente",
+            "interseccion_objetivo_mm3": 9506.694889454533
+          },
+          {
+            "envolvente": "mango_cabeza_envolvente",
+            "interseccion_objetivo_mm3": 27079.831860286387
+          }
+        ]
+      },
+      {
+        "superficie": "enlace_reserva_R1.2",
+        "punto_mm": [
+          -164.97714700243537,
+          -26.24075820592223,
+          28.84989118607093
+        ],
+        "normal": [
+          -0.01904416463718321,
+          -0.8658683444063273,
+          -0.49990932172576835
+        ],
+        "punta_interseccion_mm3": 0.0,
+        "cajas_orientacion_Y": [
+          {
+            "envolvente": "plaquita_envolvente",
+            "interseccion_objetivo_mm3": 14550.515139059517
+          },
+          {
+            "envolvente": "mango_cabeza_envolvente",
+            "interseccion_objetivo_mm3": 97723.51503173687
+          }
+        ]
+      },
+      {
+        "superficie": "enlace_reserva_R1.2",
+        "punto_mm": [
+          -203.02285299756463,
+          -26.24075820592223,
+          28.84989118607093
+        ],
+        "normal": [
+          0.01904416463718321,
+          -0.8658683444063273,
+          -0.49990932172576835
+        ],
+        "punta_interseccion_mm3": 0.0,
+        "cajas_orientacion_Y": [
+          {
+            "envolvente": "plaquita_envolvente",
+            "interseccion_objetivo_mm3": 14550.51513905964
+          },
+          {
+            "envolvente": "mango_cabeza_envolvente",
+            "interseccion_objetivo_mm3": 97932.79952591826
+          }
+        ]
+      },
+      {
+        "superficie": "enlace_reserva_R1.2",
+        "punto_mm": [
+          -506.97714700243546,
+          -26.24075820592223,
+          28.84989118607093
+        ],
+        "normal": [
+          -0.019044164637153464,
+          -0.8658683444063278,
+          -0.4999093217257687
+        ],
+        "punta_interseccion_mm3": 0.0,
+        "cajas_orientacion_Y": [
+          {
+            "envolvente": "plaquita_envolvente",
+            "interseccion_objetivo_mm3": 14550.211056175753
+          },
+          {
+            "envolvente": "mango_cabeza_envolvente",
+            "interseccion_objetivo_mm3": 97723.64180348828
+          }
+        ]
+      },
+      {
+        "superficie": "enlace_reserva_R1.2",
+        "punto_mm": [
+          -545.0228529975645,
+          -26.24075820592223,
+          28.84989118607093
+        ],
+        "normal": [
+          0.019044164637153464,
+          -0.8658683444063278,
+          -0.4999093217257687
+        ],
+        "punta_interseccion_mm3": 0.0,
+        "cajas_orientacion_Y": [
+          {
+            "envolvente": "plaquita_envolvente",
+            "interseccion_objetivo_mm3": 14550.515139059216
+          },
+          {
+            "envolvente": "mango_cabeza_envolvente",
+            "interseccion_objetivo_mm3": 97932.79952591808
+          }
+        ]
+      },
+      {
+        "superficie": "enlace_reserva_R1.2",
+        "punto_mm": [
+          -142.52148909091002,
+          -27.97278718647393,
+          -16.150096212094827
+        ],
+        "normal": [
+          0.017907575758361674,
+          -0.8658865335873079,
+          -0.49991982325430395
+        ],
+        "punta_interseccion_mm3": 0.0,
+        "cajas_orientacion_Y": [
+          {
+            "envolvente": "plaquita_envolvente",
+            "interseccion_objetivo_mm3": 14562.179994068183
+          },
+          {
+            "envolvente": "mango_cabeza_envolvente",
+            "interseccion_objetivo_mm3": 104329.33301044095
+          }
+        ]
+      },
+      {
+        "superficie": "enlace_reserva_R1.2",
+        "punto_mm": [
+          -225.47851090908995,
+          -27.97278718647393,
+          -16.150096212094827
+        ],
+        "normal": [
+          -0.017907575758376326,
+          -0.8658865335873077,
+          -0.4999198232543038
+        ],
+        "punta_interseccion_mm3": 0.0,
+        "cajas_orientacion_Y": [
+          {
+            "envolvente": "plaquita_envolvente",
+            "interseccion_objetivo_mm3": 14561.436465504408
+          },
+          {
+            "envolvente": "mango_cabeza_envolvente",
+            "interseccion_objetivo_mm3": 103802.43107996062
+          }
+        ]
+      },
+      {
+        "superficie": "enlace_reserva_R1.2",
+        "punto_mm": [
+          -256.52148909091005,
+          -27.97278718647393,
+          -16.150096212094827
+        ],
+        "normal": [
+          0.017907575758376326,
+          -0.8658865335873077,
+          -0.4999198232543038
+        ],
+        "punta_interseccion_mm3": 0.0,
+        "cajas_orientacion_Y": [
+          {
+            "envolvente": "plaquita_envolvente",
+            "interseccion_objetivo_mm3": 14562.179994067903
+          },
+          {
+            "envolvente": "mango_cabeza_envolvente",
+            "interseccion_objetivo_mm3": 104438.0450467693
+          }
+        ]
+      },
+      {
+        "superficie": "enlace_reserva_R1.2",
+        "punto_mm": [
+          -339.47851090909,
+          -27.97278718647393,
+          -16.150096212094827
+        ],
+        "normal": [
+          -0.017907575758376326,
+          -0.8658865335873077,
+          -0.4999198232543038
+        ],
+        "punta_interseccion_mm3": 0.0,
+        "cajas_orientacion_Y": [
+          {
+            "envolvente": "plaquita_envolvente",
+            "interseccion_objetivo_mm3": 14532.031396844442
+          },
+          {
+            "envolvente": "mango_cabeza_envolvente",
+            "interseccion_objetivo_mm3": 104931.96271058756
+          }
+        ]
+      },
+      {
+        "superficie": "enlace_reserva_R1.2",
+        "punto_mm": [
+          -370.5214890909101,
+          -27.97278718647393,
+          -16.150096212094827
+        ],
+        "normal": [
+          0.017907575758376326,
+          -0.8658865335873077,
+          -0.4999198232543038
+        ],
+        "punta_interseccion_mm3": 0.0,
+        "cajas_orientacion_Y": [
+          {
+            "envolvente": "plaquita_envolvente",
+            "interseccion_objetivo_mm3": 14361.940753642923
+          },
+          {
+            "envolvente": "mango_cabeza_envolvente",
+            "interseccion_objetivo_mm3": 104588.34840727047
+          }
+        ]
+      },
+      {
+        "superficie": "enlace_reserva_R1.2",
+        "punto_mm": [
+          -453.47851090908995,
+          -27.97278718647393,
+          -16.150096212094827
+        ],
+        "normal": [
+          -0.017907575758376326,
+          -0.8658865335873077,
+          -0.4999198232543038
+        ],
+        "punta_interseccion_mm3": 0.0,
+        "cajas_orientacion_Y": [
+          {
+            "envolvente": "plaquita_envolvente",
+            "interseccion_objetivo_mm3": 14561.436465504361
+          },
+          {
+            "envolvente": "mango_cabeza_envolvente",
+            "interseccion_objetivo_mm3": 105140.73884220954
+          }
+        ]
+      },
+      {
+        "superficie": "enlace_reserva_R1.2",
+        "punto_mm": [
+          -484.5214890909101,
+          16.150096212094837,
+          27.97278718647394
+        ],
+        "normal": [
+          0.017907575758376326,
+          0.4999198232543038,
+          0.8658865335873077
+        ],
+        "punta_interseccion_mm3": 0.0,
+        "cajas_orientacion_Y": [
+          {
+            "envolvente": "plaquita_envolvente",
+            "interseccion_objetivo_mm3": 9387.045372153476
+          },
+          {
+            "envolvente": "mango_cabeza_envolvente",
+            "interseccion_objetivo_mm3": 24190.010733152012
+          }
+        ]
+      },
+      {
+        "superficie": "enlace_reserva_R1.2",
+        "punto_mm": [
+          -567.4785109090899,
+          -27.97278718647393,
+          -16.150096212094827
+        ],
+        "normal": [
+          -0.017907575758376326,
+          -0.8658865335873077,
+          -0.4999198232543038
+        ],
+        "punta_interseccion_mm3": 0.0,
+        "cajas_orientacion_Y": [
+          {
+            "envolvente": "plaquita_envolvente",
+            "interseccion_objetivo_mm3": 14561.14091773902
+          },
+          {
+            "envolvente": "mango_cabeza_envolvente",
+            "interseccion_objetivo_mm3": 104329.3514727043
+          }
+        ]
+      },
+      {
+        "superficie": "enlace_reserva_R1.2",
+        "punto_mm": [
+          -636.5214890909101,
+          -27.97278718647393,
+          -16.150096212094827
+        ],
+        "normal": [
+          0.017907575758376326,
+          -0.8658865335873077,
+          -0.4999198232543038
+        ],
+        "punta_interseccion_mm3": 0.0,
+        "cajas_orientacion_Y": [
+          {
+            "envolvente": "plaquita_envolvente",
+            "interseccion_objetivo_mm3": 14562.179994067912
+          },
+          {
+            "envolvente": "mango_cabeza_envolvente",
+            "interseccion_objetivo_mm3": 129044.65061448318
+          }
+        ]
+      }
+    ],
+    "conclusion": "Criba discreta: punta sin intersección en 70 muestras; conjunto conservador con intersecciones no concluyentes. Falta posición punta/cabeza, recorrido por estados, aproximación y retirada. Torreta desconocida.",
+    "estado_reserva_muestreado": "data/cad/estudio/estados-ciguenal-propuesta-A/reserva-local/H4-tras-M3.step",
+    "consulta_cotas_adicionales": "Luna medium con Exa: no recuperó cotas adicionales primarias verificables de punta/cabeza; no se añaden dimensiones."
+  },
+  "recorrido_sdjcr_comercial": {
+    "script": "scripts/fusion_recorrido_sdjcr_excentrico.py",
+    "archivo": "data/cad/estudio/estados-ciguenal-propuesta-A/reserva-local/SDJCR-2020K07-fabricante.stp",
+    "sha256": "0b7857aa69c08597ea6246b48c96540015fecc080bf8a9bcab38b176fcaafb3a",
+    "procedencia": "STEP detallado 75624269.stp del visor ToolLibrary catálogo 5749569 autenticado, 2026-11-03. Sin URL firmada persistida.",
+    "cuerpos": {
+      "mango_volumen_mm3": 47534.57801724432,
+      "plaquita_referencia_volumen_mm3": 86.15026943956894,
+      "mango_caja_mm": [
+        [
+          -24.763354717245903,
+          0.0,
+          -125.287182037835
+        ],
+        [
+          -3.1086244689504383e-13,
+          19.875,
+          0.0
+        ]
+      ],
+      "plaquita_caja_mm": [
+        [
+          -25.349999999989507,
+          17.61875,
+          -126.349999999982
+        ],
+        [
+          -18.449009071980498,
+          20.0,
+          -115.188212315662
+        ]
+      ]
+    },
+    "referencia_mm": {
+      "centro_arco_activo_referencia": [
+        -24.953125,
+        20,
+        -125.953125
+      ],
+      "radio_referencia": 0.396875,
+      "centro_arco_r079375": [
+        -24.51689350514221,
+        20,
+        -125.21255087969145
+      ]
+    },
+    "orientacion": "CAD x=axial, z=radial hacia mango, y=altura filo (20); giro alrededor de eje de muñequilla. Bisector de esquina 59.5 grados en x,z.",
+    "resolucion": {
+      "axial_max_mm": 2,
+      "angular_grados": 30,
+      "aproximacion_radios_mm": [
+        35,
+        40,
+        50,
+        70,
+        100
+      ]
+    },
+    "resultados": [
+      {
+        "estado": "H0-entrada-CIG-02M",
+        "munequilla": 1,
+        "poses": 348,
+        "colisiones_mango": 251,
+        "primera": {
+          "fase": "corte",
+          "x_mm": -543.8,
+          "radio_centro_mm": 31.09375,
+          "angulo_grados": 0,
+          "volumen_mm3": 7.294833241217711
+        },
+        "max_mm3": 29217.195880063646
+      },
+      {
+        "estado": "H0-entrada-CIG-02M",
+        "munequilla": 2,
+        "poses": 348,
+        "colisiones_mango": 251,
+        "primera": {
+          "fase": "corte",
+          "x_mm": -429.8,
+          "radio_centro_mm": 31.09375,
+          "angulo_grados": 0,
+          "volumen_mm3": 7.294833241208343
+        },
+        "max_mm3": 29222.840416005925
+      },
+      {
+        "estado": "H0-entrada-CIG-02M",
+        "munequilla": 3,
+        "poses": 348,
+        "colisiones_mango": 251,
+        "primera": {
+          "fase": "corte",
+          "x_mm": -315.8,
+          "radio_centro_mm": 31.09375,
+          "angulo_grados": 0,
+          "volumen_mm3": 7.294833241211816
+        },
+        "max_mm3": 29228.201908499617
+      },
+      {
+        "estado": "H0-entrada-CIG-02M",
+        "munequilla": 4,
+        "poses": 348,
+        "colisiones_mango": 251,
+        "primera": {
+          "fase": "corte",
+          "x_mm": -201.80000000000007,
+          "radio_centro_mm": 31.09375,
+          "angulo_grados": 0,
+          "volumen_mm3": 7.294833241209954
+        },
+        "max_mm3": 29217.178680317083
+      },
+      {
+        "estado": "H1-tras-M1",
+        "munequilla": 1,
+        "poses": 348,
+        "colisiones_mango": 112,
+        "primera": {
+          "fase": "corte",
+          "x_mm": -516.1111111111111,
+          "radio_centro_mm": 31.09375,
+          "angulo_grados": 0,
+          "volumen_mm3": 0.0028701215421379853
+        },
+        "max_mm3": 29209.631167359363
+      },
+      {
+        "estado": "H1-tras-M1",
+        "munequilla": 2,
+        "poses": 348,
+        "colisiones_mango": 251,
+        "primera": {
+          "fase": "corte",
+          "x_mm": -429.8,
+          "radio_centro_mm": 31.09375,
+          "angulo_grados": 0,
+          "volumen_mm3": 7.294833241208343
+        },
+        "max_mm3": 29222.840416005925
+      },
+      {
+        "estado": "H1-tras-M1",
+        "munequilla": 3,
+        "poses": 348,
+        "colisiones_mango": 251,
+        "primera": {
+          "fase": "corte",
+          "x_mm": -315.8,
+          "radio_centro_mm": 31.09375,
+          "angulo_grados": 0,
+          "volumen_mm3": 7.294833241211816
+        },
+        "max_mm3": 29228.201908499617
+      },
+      {
+        "estado": "H1-tras-M1",
+        "munequilla": 4,
+        "poses": 348,
+        "colisiones_mango": 251,
+        "primera": {
+          "fase": "corte",
+          "x_mm": -201.80000000000007,
+          "radio_centro_mm": 31.09375,
+          "angulo_grados": 0,
+          "volumen_mm3": 7.294833241209954
+        },
+        "max_mm3": 29217.178680317083
+      },
+      {
+        "estado": "H2-tras-M4",
+        "munequilla": 1,
+        "poses": 348,
+        "colisiones_mango": 112,
+        "primera": {
+          "fase": "corte",
+          "x_mm": -516.1111111111111,
+          "radio_centro_mm": 31.09375,
+          "angulo_grados": 0,
+          "volumen_mm3": 0.0028701215421379853
+        },
+        "max_mm3": 29209.631167359363
+      },
+      {
+        "estado": "H2-tras-M4",
+        "munequilla": 2,
+        "poses": 348,
+        "colisiones_mango": 251,
+        "primera": {
+          "fase": "corte",
+          "x_mm": -429.8,
+          "radio_centro_mm": 31.09375,
+          "angulo_grados": 0,
+          "volumen_mm3": 7.294833241208343
+        },
+        "max_mm3": 29222.840416005925
+      },
+      {
+        "estado": "H2-tras-M4",
+        "munequilla": 3,
+        "poses": 348,
+        "colisiones_mango": 251,
+        "primera": {
+          "fase": "corte",
+          "x_mm": -315.8,
+          "radio_centro_mm": 31.09375,
+          "angulo_grados": 0,
+          "volumen_mm3": 7.294833241211816
+        },
+        "max_mm3": 29228.201908499617
+      },
+      {
+        "estado": "H2-tras-M4",
+        "munequilla": 4,
+        "poses": 348,
+        "colisiones_mango": 112,
+        "primera": {
+          "fase": "corte",
+          "x_mm": -174.11111111111114,
+          "radio_centro_mm": 31.09375,
+          "angulo_grados": 0,
+          "volumen_mm3": 0.0028701215365861113
+        },
+        "max_mm3": 29209.656305787452
+      },
+      {
+        "estado": "H3-tras-M2",
+        "munequilla": 1,
+        "poses": 348,
+        "colisiones_mango": 112,
+        "primera": {
+          "fase": "corte",
+          "x_mm": -516.1111111111111,
+          "radio_centro_mm": 31.09375,
+          "angulo_grados": 0,
+          "volumen_mm3": 0.0028701215421379853
+        },
+        "max_mm3": 29209.631167359363
+      },
+      {
+        "estado": "H3-tras-M2",
+        "munequilla": 2,
+        "poses": 348,
+        "colisiones_mango": 112,
+        "primera": {
+          "fase": "corte",
+          "x_mm": -410.02222222222224,
+          "radio_centro_mm": 31.09375,
+          "angulo_grados": 0,
+          "volumen_mm3": 1.5422030877366848
+        },
+        "max_mm3": 29215.002685610933
+      },
+      {
+        "estado": "H3-tras-M2",
+        "munequilla": 3,
+        "poses": 348,
+        "colisiones_mango": 251,
+        "primera": {
+          "fase": "corte",
+          "x_mm": -315.8,
+          "radio_centro_mm": 31.09375,
+          "angulo_grados": 0,
+          "volumen_mm3": 7.294833241211816
+        },
+        "max_mm3": 29228.201908499617
+      },
+      {
+        "estado": "H3-tras-M2",
+        "munequilla": 4,
+        "poses": 348,
+        "colisiones_mango": 112,
+        "primera": {
+          "fase": "corte",
+          "x_mm": -174.11111111111114,
+          "radio_centro_mm": 31.09375,
+          "angulo_grados": 0,
+          "volumen_mm3": 0.0028701215365861113
+        },
+        "max_mm3": 29209.656305787452
+      },
+      {
+        "estado": "H4-tras-M3",
+        "munequilla": 1,
+        "poses": 348,
+        "colisiones_mango": 112,
+        "primera": {
+          "fase": "corte",
+          "x_mm": -516.1111111111111,
+          "radio_centro_mm": 31.09375,
+          "angulo_grados": 0,
+          "volumen_mm3": 0.0028701215421379853
+        },
+        "max_mm3": 29209.631167359363
+      },
+      {
+        "estado": "H4-tras-M3",
+        "munequilla": 2,
+        "poses": 348,
+        "colisiones_mango": 112,
+        "primera": {
+          "fase": "corte",
+          "x_mm": -410.02222222222224,
+          "radio_centro_mm": 31.09375,
+          "angulo_grados": 0,
+          "volumen_mm3": 1.5422030877366848
+        },
+        "max_mm3": 29215.002685610933
+      },
+      {
+        "estado": "H4-tras-M3",
+        "munequilla": 3,
+        "poses": 348,
+        "colisiones_mango": 112,
+        "primera": {
+          "fase": "corte",
+          "x_mm": -296.02222222222224,
+          "radio_centro_mm": 31.09375,
+          "angulo_grados": 0,
+          "volumen_mm3": 1.542203087705911
+        },
+        "max_mm3": 29220.663279424192
+      },
+      {
+        "estado": "H4-tras-M3",
+        "munequilla": 4,
+        "poses": 348,
+        "colisiones_mango": 112,
+        "primera": {
+          "fase": "corte",
+          "x_mm": -174.11111111111114,
+          "radio_centro_mm": 31.09375,
+          "angulo_grados": 0,
+          "volumen_mm3": 0.0028701215365861113
+        },
+        "max_mm3": 29209.656305787452
+      }
+    ],
+    "limite": "Solo mango/cabeza real. Plaquita elegida no reconstruida: STEP incluye radio 0.396875, no 0.79375. Sin anillos, torreta ni enlaces en este recorrido. Intersección mango con estado incluye material retirado después: contrastar con H4 para distinguir colisión persistente. Muestras angulares y lineales, no barrido continuo ni trayectoria autorizada. Auditoría en redefinicion_C: intervalo parcial, omite 1.2 mm por extremo.",
+    "diagnostico": {
+      "script": "scripts/fusion_diagnostico_sdjcr_excentrico.py",
+      "resultados": [
+        {
+          "munequilla": 1,
+          "modo": "derecha",
+          "poses": 348,
+          "maximos_mm3": {
+            "objetivo": 29177.87098448866,
+            "H4": 29209.631167359363,
+            "anillos": 0
+          },
+          "ejemplos": [
+            {
+              "obstaculo": "objetivo",
+              "fase": "corte",
+              "x_mm": -514.1333333333333,
+              "radio_mm": 31.09375,
+              "angulo": 0,
+              "signo_axial": 1,
+              "mm3": 3.548964152908629
+            },
+            {
+              "obstaculo": "H4",
+              "fase": "corte",
+              "x_mm": -514.1333333333333,
+              "radio_mm": 31.09375,
+              "angulo": 0,
+              "signo_axial": 1,
+              "mm3": 3.548964152908629
+            },
+            {
+              "obstaculo": "objetivo",
+              "fase": "corte",
+              "x_mm": -512.1555555555556,
+              "radio_mm": 31.09375,
+              "angulo": 0,
+              "signo_axial": 1,
+              "mm3": 29.57621427024011
+            },
+            {
+              "obstaculo": "H4",
+              "fase": "corte",
+              "x_mm": -512.1555555555556,
+              "radio_mm": 31.09375,
+              "angulo": 0,
+              "signo_axial": 1,
+              "mm3": 29.57621427024012
+            },
+            {
+              "obstaculo": "objetivo",
+              "fase": "corte",
+              "x_mm": -510.17777777777775,
+              "radio_mm": 31.09375,
+              "angulo": 0,
+              "signo_axial": 1,
+              "mm3": 67.09576385874493
+            },
+            {
+              "obstaculo": "H4",
+              "fase": "corte",
+              "x_mm": -510.17777777777775,
+              "radio_mm": 31.09375,
+              "angulo": 0,
+              "signo_axial": 1,
+              "mm3": 67.09819049230677
+            },
+            {
+              "obstaculo": "objetivo",
+              "fase": "corte",
+              "x_mm": -508.19999999999993,
+              "radio_mm": 31.09375,
+              "angulo": 0,
+              "signo_axial": 1,
+              "mm3": 117.74840830762213
+            },
+            {
+              "obstaculo": "H4",
+              "fase": "corte",
+              "x_mm": -508.19999999999993,
+              "radio_mm": 31.09375,
+              "angulo": 0,
+              "signo_axial": 1,
+              "mm3": 119.015119521515
+            },
+            {
+              "obstaculo": "objetivo",
+              "fase": "corte",
+              "x_mm": -514.1333333333333,
+              "radio_mm": 31.09375,
+              "angulo": 30,
+              "signo_axial": 1,
+              "mm3": 1.166966539607541
+            },
+            {
+              "obstaculo": "H4",
+              "fase": "corte",
+              "x_mm": -514.1333333333333,
+              "radio_mm": 31.09375,
+              "angulo": 30,
+              "signo_axial": 1,
+              "mm3": 1.166966539607541
+            },
+            {
+              "obstaculo": "objetivo",
+              "fase": "corte",
+              "x_mm": -512.1555555555556,
+              "radio_mm": 31.09375,
+              "angulo": 30,
+              "signo_axial": 1,
+              "mm3": 18.182409674865383
+            },
+            {
+              "obstaculo": "H4",
+              "fase": "corte",
+              "x_mm": -512.1555555555556,
+              "radio_mm": 31.09375,
+              "angulo": 30,
+              "signo_axial": 1,
+              "mm3": 18.18240967486538
+            }
+          ]
+        },
+        {
+          "munequilla": 1,
+          "modo": "dos_orientaciones",
+          "poses": 348,
+          "maximos_mm3": {
+            "objetivo": 3099.3447529720847,
+            "H4": 3099.3447529720847,
+            "anillos": 0
+          },
+          "ejemplos": [
+            {
+              "obstaculo": "objetivo",
+              "fase": "corte",
+              "x_mm": -527.9777777777778,
+              "radio_mm": 31.09375,
+              "angulo": 210,
+              "signo_axial": 1,
+              "mm3": 1.885797796637994
+            },
+            {
+              "obstaculo": "H4",
+              "fase": "corte",
+              "x_mm": -527.9777777777778,
+              "radio_mm": 31.09375,
+              "angulo": 210,
+              "signo_axial": 1,
+              "mm3": 1.885797796637994
+            },
+            {
+              "obstaculo": "objetivo",
+              "fase": "corte",
+              "x_mm": -526.0,
+              "radio_mm": 31.09375,
+              "angulo": 210,
+              "signo_axial": 1,
+              "mm3": 732.6862474761235
+            },
+            {
+              "obstaculo": "H4",
+              "fase": "corte",
+              "x_mm": -526.0,
+              "radio_mm": 31.09375,
+              "angulo": 210,
+              "signo_axial": 1,
+              "mm3": 732.6862474761235
+            },
+            {
+              "obstaculo": "objetivo",
+              "fase": "corte",
+              "x_mm": -524.0222222222221,
+              "radio_mm": 31.09375,
+              "angulo": 210,
+              "signo_axial": -1,
+              "mm3": 0.7408773668867831
+            },
+            {
+              "obstaculo": "H4",
+              "fase": "corte",
+              "x_mm": -524.0222222222221,
+              "radio_mm": 31.09375,
+              "angulo": 210,
+              "signo_axial": -1,
+              "mm3": 0.7408773668867831
+            },
+            {
+              "obstaculo": "objetivo",
+              "fase": "corte",
+              "x_mm": -527.9777777777778,
+              "radio_mm": 31.09375,
+              "angulo": 240,
+              "signo_axial": 1,
+              "mm3": 12.44656304311485
+            },
+            {
+              "obstaculo": "H4",
+              "fase": "corte",
+              "x_mm": -527.9777777777778,
+              "radio_mm": 31.09375,
+              "angulo": 240,
+              "signo_axial": 1,
+              "mm3": 12.44656304311485
+            },
+            {
+              "obstaculo": "objetivo",
+              "fase": "corte",
+              "x_mm": -526.0,
+              "radio_mm": 31.09375,
+              "angulo": 240,
+              "signo_axial": 1,
+              "mm3": 2857.0345099754345
+            },
+            {
+              "obstaculo": "H4",
+              "fase": "corte",
+              "x_mm": -526.0,
+              "radio_mm": 31.09375,
+              "angulo": 240,
+              "signo_axial": 1,
+              "mm3": 2857.0345099754345
+            },
+            {
+              "obstaculo": "objetivo",
+              "fase": "corte",
+              "x_mm": -524.0222222222221,
+              "radio_mm": 31.09375,
+              "angulo": 240,
+              "signo_axial": -1,
+              "mm3": 12.10145189189742
+            },
+            {
+              "obstaculo": "H4",
+              "fase": "corte",
+              "x_mm": -524.0222222222221,
+              "radio_mm": 31.09375,
+              "angulo": 240,
+              "signo_axial": -1,
+              "mm3": 12.10145189189742
+            }
+          ]
+        },
+        {
+          "munequilla": 2,
+          "modo": "derecha",
+          "poses": 348,
+          "maximos_mm3": {
+            "objetivo": 29182.75882897717,
+            "H4": 29215.002685610933,
+            "anillos": 0
+          },
+          "ejemplos": [
+            {
+              "obstaculo": "objetivo",
+              "fase": "corte",
+              "x_mm": -410.02222222222224,
+              "radio_mm": 31.09375,
+              "angulo": 0,
+              "signo_axial": 1,
+              "mm3": 1.5422030877366848
+            },
+            {
+              "obstaculo": "H4",
+              "fase": "corte",
+              "x_mm": -410.02222222222224,
+              "radio_mm": 31.09375,
+              "angulo": 0,
+              "signo_axial": 1,
+              "mm3": 1.5422030877366848
+            },
+            {
+              "obstaculo": "objetivo",
+              "fase": "corte",
+              "x_mm": -408.0444444444445,
+              "radio_mm": 31.09375,
+              "angulo": 0,
+              "signo_axial": 1,
+              "mm3": 12.957139812299623
+            },
+            {
+              "obstaculo": "H4",
+              "fase": "corte",
+              "x_mm": -408.0444444444445,
+              "radio_mm": 31.09375,
+              "angulo": 0,
+              "signo_axial": 1,
+              "mm3": 12.957139812299623
+            },
+            {
+              "obstaculo": "objetivo",
+              "fase": "corte",
+              "x_mm": -406.0666666666667,
+              "radio_mm": 31.09375,
+              "angulo": 0,
+              "signo_axial": 1,
+              "mm3": 44.4425456266524
+            },
+            {
+              "obstaculo": "H4",
+              "fase": "corte",
+              "x_mm": -406.0666666666667,
+              "radio_mm": 31.09375,
+              "angulo": 0,
+              "signo_axial": 1,
+              "mm3": 44.4425456266524
+            },
+            {
+              "obstaculo": "objetivo",
+              "fase": "corte",
+              "x_mm": -404.08888888888896,
+              "radio_mm": 31.09375,
+              "angulo": 0,
+              "signo_axial": 1,
+              "mm3": 106.19621105632903
+            },
+            {
+              "obstaculo": "H4",
+              "fase": "corte",
+              "x_mm": -404.08888888888896,
+              "radio_mm": 31.09375,
+              "angulo": 0,
+              "signo_axial": 1,
+              "mm3": 106.19621105632903
+            },
+            {
+              "obstaculo": "objetivo",
+              "fase": "corte",
+              "x_mm": -402.11111111111114,
+              "radio_mm": 31.09375,
+              "angulo": 0,
+              "signo_axial": 1,
+              "mm3": 208.39529668478818
+            },
+            {
+              "obstaculo": "H4",
+              "fase": "corte",
+              "x_mm": -402.11111111111114,
+              "radio_mm": 31.09375,
+              "angulo": 0,
+              "signo_axial": 1,
+              "mm3": 208.39529668478818
+            },
+            {
+              "obstaculo": "objetivo",
+              "fase": "corte",
+              "x_mm": -400.1333333333334,
+              "radio_mm": 31.09375,
+              "angulo": 0,
+              "signo_axial": 1,
+              "mm3": 359.30507669600746
+            },
+            {
+              "obstaculo": "H4",
+              "fase": "corte",
+              "x_mm": -400.1333333333334,
+              "radio_mm": 31.09375,
+              "angulo": 0,
+              "signo_axial": 1,
+              "mm3": 359.30507669600746
+            }
+          ]
+        },
+        {
+          "munequilla": 2,
+          "modo": "dos_orientaciones",
+          "poses": 348,
+          "maximos_mm3": {
+            "objetivo": 3099.344752971967,
+            "H4": 3099.344752971967,
+            "anillos": 0
+          },
+          "ejemplos": [
+            {
+              "obstaculo": "objetivo",
+              "fase": "corte",
+              "x_mm": -413.9777777777778,
+              "radio_mm": 31.09375,
+              "angulo": 30,
+              "signo_axial": 1,
+              "mm3": 1.8857977966875776
+            },
+            {
+              "obstaculo": "H4",
+              "fase": "corte",
+              "x_mm": -413.9777777777778,
+              "radio_mm": 31.09375,
+              "angulo": 30,
+              "signo_axial": 1,
+              "mm3": 1.8857977966875776
+            },
+            {
+              "obstaculo": "objetivo",
+              "fase": "corte",
+              "x_mm": -412.00000000000006,
+              "radio_mm": 31.09375,
+              "angulo": 30,
+              "signo_axial": 1,
+              "mm3": 732.6862474761552
+            },
+            {
+              "obstaculo": "H4",
+              "fase": "corte",
+              "x_mm": -412.00000000000006,
+              "radio_mm": 31.09375,
+              "angulo": 30,
+              "signo_axial": 1,
+              "mm3": 732.6862474761552
+            },
+            {
+              "obstaculo": "objetivo",
+              "fase": "corte",
+              "x_mm": -410.02222222222224,
+              "radio_mm": 31.09375,
+              "angulo": 30,
+              "signo_axial": -1,
+              "mm3": 0.7408773669965255
+            },
+            {
+              "obstaculo": "H4",
+              "fase": "corte",
+              "x_mm": -410.02222222222224,
+              "radio_mm": 31.09375,
+              "angulo": 30,
+              "signo_axial": -1,
+              "mm3": 0.7408773669965255
+            },
+            {
+              "obstaculo": "objetivo",
+              "fase": "corte",
+              "x_mm": -413.9777777777778,
+              "radio_mm": 31.09375,
+              "angulo": 60,
+              "signo_axial": 1,
+              "mm3": 12.446563043212818
+            },
+            {
+              "obstaculo": "H4",
+              "fase": "corte",
+              "x_mm": -413.9777777777778,
+              "radio_mm": 31.09375,
+              "angulo": 60,
+              "signo_axial": 1,
+              "mm3": 12.446563043212818
+            },
+            {
+              "obstaculo": "objetivo",
+              "fase": "corte",
+              "x_mm": -412.00000000000006,
+              "radio_mm": 31.09375,
+              "angulo": 60,
+              "signo_axial": 1,
+              "mm3": 2857.0345099753254
+            },
+            {
+              "obstaculo": "H4",
+              "fase": "corte",
+              "x_mm": -412.00000000000006,
+              "radio_mm": 31.09375,
+              "angulo": 60,
+              "signo_axial": 1,
+              "mm3": 2857.0345099753254
+            },
+            {
+              "obstaculo": "objetivo",
+              "fase": "corte",
+              "x_mm": -410.02222222222224,
+              "radio_mm": 31.09375,
+              "angulo": 60,
+              "signo_axial": -1,
+              "mm3": 12.101451892208297
+            },
+            {
+              "obstaculo": "H4",
+              "fase": "corte",
+              "x_mm": -410.02222222222224,
+              "radio_mm": 31.09375,
+              "angulo": 60,
+              "signo_axial": -1,
+              "mm3": 12.101451892208297
+            }
+          ]
+        },
+        {
+          "munequilla": 3,
+          "modo": "derecha",
+          "poses": 348,
+          "maximos_mm3": {
+            "objetivo": 29188.168736886073,
+            "H4": 29220.663279424192,
+            "anillos": 0
+          },
+          "ejemplos": [
+            {
+              "obstaculo": "objetivo",
+              "fase": "corte",
+              "x_mm": -296.02222222222224,
+              "radio_mm": 31.09375,
+              "angulo": 0,
+              "signo_axial": 1,
+              "mm3": 1.542203087705911
+            },
+            {
+              "obstaculo": "H4",
+              "fase": "corte",
+              "x_mm": -296.02222222222224,
+              "radio_mm": 31.09375,
+              "angulo": 0,
+              "signo_axial": 1,
+              "mm3": 1.542203087705911
+            },
+            {
+              "obstaculo": "objetivo",
+              "fase": "corte",
+              "x_mm": -294.0444444444445,
+              "radio_mm": 31.09375,
+              "angulo": 0,
+              "signo_axial": 1,
+              "mm3": 12.95713981223337
+            },
+            {
+              "obstaculo": "H4",
+              "fase": "corte",
+              "x_mm": -294.0444444444445,
+              "radio_mm": 31.09375,
+              "angulo": 0,
+              "signo_axial": 1,
+              "mm3": 12.95713981223337
+            },
+            {
+              "obstaculo": "objetivo",
+              "fase": "corte",
+              "x_mm": -292.06666666666666,
+              "radio_mm": 31.09375,
+              "angulo": 0,
+              "signo_axial": 1,
+              "mm3": 44.44254562654593
+            },
+            {
+              "obstaculo": "H4",
+              "fase": "corte",
+              "x_mm": -292.06666666666666,
+              "radio_mm": 31.09375,
+              "angulo": 0,
+              "signo_axial": 1,
+              "mm3": 44.44254562654593
+            },
+            {
+              "obstaculo": "objetivo",
+              "fase": "corte",
+              "x_mm": -290.0888888888889,
+              "radio_mm": 31.09375,
+              "angulo": 0,
+              "signo_axial": 1,
+              "mm3": 106.19621105620186
+            },
+            {
+              "obstaculo": "H4",
+              "fase": "corte",
+              "x_mm": -290.0888888888889,
+              "radio_mm": 31.09375,
+              "angulo": 0,
+              "signo_axial": 1,
+              "mm3": 106.19621105620186
+            },
+            {
+              "obstaculo": "objetivo",
+              "fase": "corte",
+              "x_mm": -288.11111111111114,
+              "radio_mm": 31.09375,
+              "angulo": 0,
+              "signo_axial": 1,
+              "mm3": 208.39529668463175
+            },
+            {
+              "obstaculo": "H4",
+              "fase": "corte",
+              "x_mm": -288.11111111111114,
+              "radio_mm": 31.09375,
+              "angulo": 0,
+              "signo_axial": 1,
+              "mm3": 208.39529668463175
+            },
+            {
+              "obstaculo": "objetivo",
+              "fase": "corte",
+              "x_mm": -286.1333333333333,
+              "radio_mm": 31.09375,
+              "angulo": 0,
+              "signo_axial": 1,
+              "mm3": 359.5621207071276
+            },
+            {
+              "obstaculo": "H4",
+              "fase": "corte",
+              "x_mm": -286.1333333333333,
+              "radio_mm": 31.09375,
+              "angulo": 0,
+              "signo_axial": 1,
+              "mm3": 359.5621207071276
+            }
+          ]
+        },
+        {
+          "munequilla": 3,
+          "modo": "dos_orientaciones",
+          "poses": 348,
+          "maximos_mm3": {
+            "objetivo": 3099.3447529720816,
+            "H4": 3099.3447529720816,
+            "anillos": 0
+          },
+          "ejemplos": [
+            {
+              "obstaculo": "objetivo",
+              "fase": "corte",
+              "x_mm": -299.97777777777776,
+              "radio_mm": 31.09375,
+              "angulo": 30,
+              "signo_axial": 1,
+              "mm3": 1.8857977966832136
+            },
+            {
+              "obstaculo": "H4",
+              "fase": "corte",
+              "x_mm": -299.97777777777776,
+              "radio_mm": 31.09375,
+              "angulo": 30,
+              "signo_axial": 1,
+              "mm3": 1.8857977966832136
+            },
+            {
+              "obstaculo": "objetivo",
+              "fase": "corte",
+              "x_mm": -298.0,
+              "radio_mm": 31.09375,
+              "angulo": 30,
+              "signo_axial": 1,
+              "mm3": 732.6862474761048
+            },
+            {
+              "obstaculo": "H4",
+              "fase": "corte",
+              "x_mm": -298.0,
+              "radio_mm": 31.09375,
+              "angulo": 30,
+              "signo_axial": 1,
+              "mm3": 732.6862474761048
+            },
+            {
+              "obstaculo": "objetivo",
+              "fase": "corte",
+              "x_mm": -296.02222222222224,
+              "radio_mm": 31.09375,
+              "angulo": 30,
+              "signo_axial": -1,
+              "mm3": 0.740877366996555
+            },
+            {
+              "obstaculo": "H4",
+              "fase": "corte",
+              "x_mm": -296.02222222222224,
+              "radio_mm": 31.09375,
+              "angulo": 30,
+              "signo_axial": -1,
+              "mm3": 0.740877366996555
+            },
+            {
+              "obstaculo": "objetivo",
+              "fase": "corte",
+              "x_mm": -299.97777777777776,
+              "radio_mm": 31.09375,
+              "angulo": 60,
+              "signo_axial": 1,
+              "mm3": 12.44656304339049
+            },
+            {
+              "obstaculo": "H4",
+              "fase": "corte",
+              "x_mm": -299.97777777777776,
+              "radio_mm": 31.09375,
+              "angulo": 60,
+              "signo_axial": 1,
+              "mm3": 12.44656304339049
+            },
+            {
+              "obstaculo": "objetivo",
+              "fase": "corte",
+              "x_mm": -298.0,
+              "radio_mm": 31.09375,
+              "angulo": 60,
+              "signo_axial": 1,
+              "mm3": 2857.0345099753595
+            },
+            {
+              "obstaculo": "H4",
+              "fase": "corte",
+              "x_mm": -298.0,
+              "radio_mm": 31.09375,
+              "angulo": 60,
+              "signo_axial": 1,
+              "mm3": 2857.0345099753595
+            },
+            {
+              "obstaculo": "objetivo",
+              "fase": "corte",
+              "x_mm": -296.02222222222224,
+              "radio_mm": 31.09375,
+              "angulo": 60,
+              "signo_axial": -1,
+              "mm3": 12.10145189220827
+            },
+            {
+              "obstaculo": "H4",
+              "fase": "corte",
+              "x_mm": -296.02222222222224,
+              "radio_mm": 31.09375,
+              "angulo": 60,
+              "signo_axial": -1,
+              "mm3": 12.10145189220827
+            }
+          ]
+        },
+        {
+          "munequilla": 4,
+          "modo": "derecha",
+          "poses": 348,
+          "maximos_mm3": {
+            "objetivo": 29177.870984488767,
+            "H4": 29209.656305787452,
+            "anillos": 0
+          },
+          "ejemplos": [
+            {
+              "obstaculo": "objetivo",
+              "fase": "corte",
+              "x_mm": -172.13333333333335,
+              "radio_mm": 31.09375,
+              "angulo": 0,
+              "signo_axial": 1,
+              "mm3": 3.548964152833827
+            },
+            {
+              "obstaculo": "H4",
+              "fase": "corte",
+              "x_mm": -172.13333333333335,
+              "radio_mm": 31.09375,
+              "angulo": 0,
+              "signo_axial": 1,
+              "mm3": 3.548964152833827
+            },
+            {
+              "obstaculo": "objetivo",
+              "fase": "corte",
+              "x_mm": -170.15555555555557,
+              "radio_mm": 31.09375,
+              "angulo": 0,
+              "signo_axial": 1,
+              "mm3": 29.57621427013371
+            },
+            {
+              "obstaculo": "H4",
+              "fase": "corte",
+              "x_mm": -170.15555555555557,
+              "radio_mm": 31.09375,
+              "angulo": 0,
+              "signo_axial": 1,
+              "mm3": 29.57621427013371
+            },
+            {
+              "obstaculo": "objetivo",
+              "fase": "corte",
+              "x_mm": -168.1777777777778,
+              "radio_mm": 31.09375,
+              "angulo": 0,
+              "signo_axial": 1,
+              "mm3": 67.09576385863743
+            },
+            {
+              "obstaculo": "H4",
+              "fase": "corte",
+              "x_mm": -168.1777777777778,
+              "radio_mm": 31.09375,
+              "angulo": 0,
+              "signo_axial": 1,
+              "mm3": 67.09780415441176
+            },
+            {
+              "obstaculo": "objetivo",
+              "fase": "corte",
+              "x_mm": -166.20000000000002,
+              "radio_mm": 31.09375,
+              "angulo": 0,
+              "signo_axial": 1,
+              "mm3": 117.74840830753077
+            },
+            {
+              "obstaculo": "H4",
+              "fase": "corte",
+              "x_mm": -166.20000000000002,
+              "radio_mm": 31.09375,
+              "angulo": 0,
+              "signo_axial": 1,
+              "mm3": 119.03152920607982
+            },
+            {
+              "obstaculo": "objetivo",
+              "fase": "corte",
+              "x_mm": -172.13333333333335,
+              "radio_mm": 31.09375,
+              "angulo": 30,
+              "signo_axial": 1,
+              "mm3": 1.1669665396081417
+            },
+            {
+              "obstaculo": "H4",
+              "fase": "corte",
+              "x_mm": -172.13333333333335,
+              "radio_mm": 31.09375,
+              "angulo": 30,
+              "signo_axial": 1,
+              "mm3": 1.1669665396081417
+            },
+            {
+              "obstaculo": "objetivo",
+              "fase": "corte",
+              "x_mm": -170.15555555555557,
+              "radio_mm": 31.09375,
+              "angulo": 30,
+              "signo_axial": 1,
+              "mm3": 18.182409674855222
+            },
+            {
+              "obstaculo": "H4",
+              "fase": "corte",
+              "x_mm": -170.15555555555557,
+              "radio_mm": 31.09375,
+              "angulo": 30,
+              "signo_axial": 1,
+              "mm3": 18.18240967485525
+            }
+          ]
+        },
+        {
+          "munequilla": 4,
+          "modo": "dos_orientaciones",
+          "poses": 348,
+          "maximos_mm3": {
+            "objetivo": 3099.3447529720606,
+            "H4": 3099.3447529720606,
+            "anillos": 0
+          },
+          "ejemplos": [
+            {
+              "obstaculo": "objetivo",
+              "fase": "corte",
+              "x_mm": -185.97777777777782,
+              "radio_mm": 31.09375,
+              "angulo": 210,
+              "signo_axial": 1,
+              "mm3": 1.885797796675023
+            },
+            {
+              "obstaculo": "H4",
+              "fase": "corte",
+              "x_mm": -185.97777777777782,
+              "radio_mm": 31.09375,
+              "angulo": 210,
+              "signo_axial": 1,
+              "mm3": 1.885797796675023
+            },
+            {
+              "obstaculo": "objetivo",
+              "fase": "corte",
+              "x_mm": -184.00000000000003,
+              "radio_mm": 31.09375,
+              "angulo": 210,
+              "signo_axial": 1,
+              "mm3": 732.6862474760698
+            },
+            {
+              "obstaculo": "H4",
+              "fase": "corte",
+              "x_mm": -184.00000000000003,
+              "radio_mm": 31.09375,
+              "angulo": 210,
+              "signo_axial": 1,
+              "mm3": 732.6862474760698
+            },
+            {
+              "obstaculo": "objetivo",
+              "fase": "corte",
+              "x_mm": -182.02222222222227,
+              "radio_mm": 31.09375,
+              "angulo": 210,
+              "signo_axial": -1,
+              "mm3": 0.7408773669561457
+            },
+            {
+              "obstaculo": "H4",
+              "fase": "corte",
+              "x_mm": -182.02222222222227,
+              "radio_mm": 31.09375,
+              "angulo": 210,
+              "signo_axial": -1,
+              "mm3": 0.7408773669561457
+            },
+            {
+              "obstaculo": "objetivo",
+              "fase": "corte",
+              "x_mm": -185.97777777777782,
+              "radio_mm": 31.09375,
+              "angulo": 240,
+              "signo_axial": 1,
+              "mm3": 12.446563043207115
+            },
+            {
+              "obstaculo": "H4",
+              "fase": "corte",
+              "x_mm": -185.97777777777782,
+              "radio_mm": 31.09375,
+              "angulo": 240,
+              "signo_axial": 1,
+              "mm3": 12.446563043207115
+            },
+            {
+              "obstaculo": "objetivo",
+              "fase": "corte",
+              "x_mm": -184.00000000000003,
+              "radio_mm": 31.09375,
+              "angulo": 240,
+              "signo_axial": 1,
+              "mm3": 2857.034509975501
+            },
+            {
+              "obstaculo": "H4",
+              "fase": "corte",
+              "x_mm": -184.00000000000003,
+              "radio_mm": 31.09375,
+              "angulo": 240,
+              "signo_axial": 1,
+              "mm3": 2857.034509975501
+            },
+            {
+              "obstaculo": "objetivo",
+              "fase": "corte",
+              "x_mm": -182.02222222222227,
+              "radio_mm": 31.09375,
+              "angulo": 240,
+              "signo_axial": -1,
+              "mm3": 12.101451892093118
+            },
+            {
+              "obstaculo": "H4",
+              "fase": "corte",
+              "x_mm": -182.02222222222227,
+              "radio_mm": 31.09375,
+              "angulo": 240,
+              "signo_axial": -1,
+              "mm3": 12.101451892093118
+            }
+          ]
+        }
+      ],
+      "correccion_ensayada": "Rotación física 180 grados alrededor del radial para segunda mitad: invierte axial y tangencial, exige estación opuesta y giro/corte compatible; no espejo de sólido ni reducción de cabeza. Requiere validar plaquita, fijación y secuencia parada/retirada antes de cambiar orientación.",
+      "limite": "Sin radios/enlaces ni conjunto completo; solo muestras 30 grados y paso axial <2mm. Un choque con objetivo prueba fallo de esa pose sin depender del bruto; ausencia de choque en muestras no demuestra barrido."
+    },
+    "correccion_minima_propuesta": {
+      "candidato": "SDJCR/L 1212K 07 + DCMT 07 02 08",
+      "seccion_mm": [
+        12,
+        12
+      ],
+      "WF_mm": 16,
+      "LF_mm": 125,
+      "fuente_tabla_catalogo": "https://www.mtb2b.tw/storage/files/41c3d8eb6d7f.pdf",
+      "estado": "Candidato real identificado por tabla indexada de catálogo Sandvik alojada por tercero; no adoptado ni despeje demostrado. Mantiene pieza y asiento DC..0702..; requiere ambos sentidos y comprobar rigidez por menor sección. No se escala ni recorta el STEP 2020 para simularlo."
+    },
+    "conclusion": "Descartado recorrido ensayado con mango 2020 como solución completa: colisión física con objetivo final incluso con dos orientaciones. Sin cierre de C. Anillos ideales sin intersección en muestras del diagnóstico. No cubre torreta, enlaces ni barrido continuo."
   }
 }

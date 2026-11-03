@@ -1509,6 +1509,98 @@ Originales verificados por SHA. Los cinco anillos ideales se recomprueban
 contra los cinco STEP nuevos: las 25 intersecciones son vacías. Esta prueba
 no acredita fijaciones, capacidad ni transferencia de referencias.
 
+Tool Library, perfil default autenticado, permitió seleccionar SDJCR 2020K 07
+(catálogo 5749569) y añadir DCMT 07 02 08-PM 4335 mediante su conexión CSW;
+indica 1/1 insertos. La ficha del conjunto confirma RE=0,7938 mm,
+ángulo 55°, espesor 2,38125 mm, círculo inscrito 6,35 mm, incidencia 7°
+y ángulo de posición 93°. El catálogo del mango muestra sección 20×20,
+longitud 125 y anchura funcional 25 mm. Es un candidato real de radio
+nominal 0,8, compatible en tamaño con R1,2; no se hereda sin contraste
+el avance del desbaste. La exportación STEP básica y detallada aparece
+deshabilitada en esta sesión. No hay conjunto comercial importado ni
+prueba de acceso de sus flancos, mango y torreta en Fusion. La criba propia
+de envolventes, en `acceso_herramienta_local`, usa las cotas
+guardadas del catálogo y dejó `reserva-local/herramienta-envolventes.step`;
+no es CAD del fabricante. La esfera de punta r0,7938, separada 0,01 mm,
+no intersecta el objetivo en 21 puntos del cono, cuatro puntos de muñequillas
+y 28 de enlaces finales; tampoco la reserva en 17 puntos de enlaces R1,2
+de H4 reimportado. Son muestras locales, sin barrido continuo ni entrada/salida.
+Las cajas de plaquita y mango incluyen vacío por posición de punta y forma
+de cabeza desconocidas y presentan intersecciones: no permiten demostrar
+acceso ni concluir imposibilidad. Resultados y dimensiones en
+`acceso_herramienta_local` del JSON dueño. El siguiente paso es reducir esas
+envolventes con posición punta–cabeza comprobada y verificar recorridos sobre
+los estados; la torreta sigue sin dimensiones ni conclusión de acceso.
+
+#### Acceso con cabeza comercial y límite físico
+
+La sesión autenticada de ToolLibrary permite recuperar el STEP detallado
+del [SDJCR 2020K 07](https://toollibrary.sandvik.coromant.com/#/detail/catalog/5749569).
+Se conserva el archivo original descargado y su SHA-256 en
+`recorrido_sdjcr_comercial` del JSON dueño. Fusion verifica dos sólidos y
+la esquina activa: ya no se depende de las cajas simétricas anteriores.
+El STEP contiene una plaquita de referencia r0,396875; la elegida es
+r0,79375 (0,7938 redondeado en la consulta anterior). Se obtiene su centro
+conservando vértice teórico y tangentes. Esto ubica el mango; no demuestra
+la geometría completa de la plaquita elegida ni su asiento bajo carga.
+
+`recorrido_sdjcr_comercial` comprueba 6.960 poses de cabeza sobre
+los cinco estados: intervalo cilíndrico parcial, aproximación y
+retirada radial. No incluye los arcos de enlace ni pasadas de desbaste.
+El diagnóstico del mismo JSON aísla la intersección con el objetivo
+final, H4 y cinco anillos ideales y ensaya dos orientaciones físicas del
+mismo mango. El caso M1, X=−526 mm, radio del centro de punta 31,09375 mm,
+ángulo relativo 210°, intersecta el objetivo en 732,686 mm³ con la primera
+orientación. La segunda orientación tampoco resuelve el recorrido completo:
+el máximo contra objetivo sigue siendo 3.099,345 mm³ en cada muñequilla.
+Este choque es de cabeza real contra material final y no un falso positivo
+de caja ni una interferencia únicamente con bruto por retirar. El recorrido
+ensayado queda rechazado. No se afirma que toda orientación posible del
+conjunto sea imposible.
+
+En el diagnóstico no hay intersección cabeza/anillos ideales en las poses
+muestreadas. Los pasos son 30° y menos de 2 mm axiales; las entradas/salidas
+usan cinco radios discretos. Una colisión aislada basta para rechazar esa
+pose. La ausencia de colisión entre muestras no prueba barrido; no se
+asigna una holgura continua sin distancia mínima y cota de movimiento entre
+muestras. Faltan plaquita elegida, enlaces y montaje completo, incluida
+torreta; C sigue abierta por impedimento físico demostrado en esta solución.
+
+Corrección mínima propuesta: SDJCR/L 1212K 07, sección 12×12, WF16 y LF125,
+con el mismo tamaño de plaquita DC..0702.., identificado en la tabla de
+catálogo enlazada en el JSON. Reduce WF respecto al 2020 y permite estudiar
+ambos sentidos sin cambiar la pieza. Es candidato, no sustituto validado:
+requiere cotas de cabeza propias, acceso a ambos hombros y rigidez del mango
+menor. No se reduce arbitrariamente la cabeza del STEP 2020 para declararlo
+viable. La capacidad mecánica y los tiempos quedan condicionados.
+
+#### Definición vigente de C y causa del fallo
+
+La auditoría está en
+`redefinicion_C` del JSON geométrico.
+Sus entradas firmadas, pruebas y resultados únicos están ahí. Verifica transformaciones de ocurrencias
+identidad en el STEP y el objetivo, y comprueba la transformación del centro
+de punta en cada pose. No se ha encontrado un error de orientación o unidades
+que explique las colisiones anteriores.
+
+Sí se corrige su alcance: las caras cilíndricas objetivo miden 38 mm; los
+ensayos anteriores excluían 1,2 mm por extremo sin fundamento geométrico y
+sus aproximaciones partían de esos extremos interiores. Por tanto, eran
+recorridos parciales. El choque interior conserva validez. La auditoría
+recorre ahora M1 de X=−545 a −507 mm con paso de 0,5 mm y ambas orientaciones
+en cada posición, a 30° angulares. En nueve muestras, X=−528 a −524 mm,
+ninguna orientación queda libre durante la vuelta muestreada. No se afirma
+que esos extremos sean fronteras exactas de una zona continua.
+
+En X=−526 mm y 210°, la intersección de 732,686 mm³ queda en
+X=[−503,500;−501,483] mm: invade la mejilla situada al otro lado del cilindro,
+que acaba en X=−507. El mango se prolonga axialmente hacia esa mejilla cuando
+la punta alcanza el centro del tramo. El fallo afecta a la cabeza/mango;
+reducir solo el radio de punta no lo resuelve. La ubicación de punta r0,79375
+se infiere del arco r0,396875 y las tangentes conservadas: sigue pendiente
+confirmar la plaquita elegida como parte del conjunto, sin atribuir al STEP
+una plaquita que no contiene.
+
 `propuesta_contactos_B` comprueba originales por SHA-256 y trabaja con cuerpos temporales. Sus
 cotas Ø155/35 y cara −659,2 quedan como antecedente nominal de B,
 sustituidas para los estados de A por la preparación anterior. No se
@@ -1625,6 +1717,17 @@ entre las variantes por ciclo o coste. Antes de seleccionar, la propuesta
 de proveedor debe identificar agarres sin centros y retirada de sus huellas,
 soportes y cargas, movimiento y sincronismo, envolvente completa y curva
 de par a las rpm propuestas. No se ha solicitado una oferta ni un ensayo.
+
+Tool Library se comprobó autenticada el 3 de noviembre en el perfil default,
+en la aplicación `#/home/v2`: bienvenida de usuario y dos conjuntos guardados
+(broca de cigüeñal y lateral de culata), además del selector de herramientas
+de torneado. Esto sustituye la limitación anterior de sesión en Tool Library;
+no demuestra una selección para muñequillas ni exportación a Fusion. La
+búsqueda exacta del portaherramientas devuelve una fila Released; sus
+dimensiones de catálogo se conservan en CIG-02M de `operaciones-estudio.json`.
+Se
+conserva como candidato DSDNN 2020K 12 + SNMG 12 04 16-PR 4425 de CIG-02A/M;
+la consulta guardada de un apoyo no acredita acceso a hombros de muñequilla.
 
 ## Cribas de los límites esenciales
 
