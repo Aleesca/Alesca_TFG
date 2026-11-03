@@ -1222,6 +1222,24 @@ envolvente de giro alrededor del eje de muñequilla para contrastar el encaje
 en la FLEX 1.5.
 Estas estimaciones no habilitan por sí solas la producción ni garantizan una
 pieza conforme.
+### Casos mecánicos, tiempos y condiciones de adopción
+
+La [definición operativa de casos](../data/fabricacion/casos-comprobacion-amarres.json#/definicion_operativa)
+relaciona todas las filas con pieza/estado, localización, apoyos, aprietes,
+cargas y posiciones críticas. Las cargas nuevas son supuestos explícitos
+con componentes axiales/radiales/tangenciales, no fuerzas medidas ni un kc
+trasladado de barra a forja. Las componentes se proyectan a ejes globales;
+se suma r×F una sola vez. Se conserva sensibilidad a ambos sentidos,
+fricción y precarga. El caso V no representa torneado, rectificado o voladizos.
+
+Primero resolver equilibrio, separación, deslizamiento y presión de contacto;
+después deformación de la característica que queda tras descargar. El
+protocolo del JSON fija propósito del FEM donde haga falta, estados,
+condiciones de contorno, salidas, equilibrio, refinamiento y sensibilidad.
+No se han generado mallas ni resuelto esos modelos. Los medios disponibles
+y la licencia Ansys no acreditada constan en el contexto; no se trasladan
+mallas de la culata anterior. Ningún útil se declara capaz.
+
 El [revenido descrito por Bodycote](https://www.bodycote.com/what-we-do/precision-heat-treatment/hardening-and-tempering-atmosphere-vacuum/tempering/)
 fundamenta ajustar propiedades después del temple, pero no ratifica 170 °C/2 h
 para esta inducción localizada. Se elimina la omisión basada solo en HRC.

@@ -1,31 +1,273 @@
 {
-  "alcance": "Definición de casos pendientes; no se ejecutan reacciones ni FEM y no se adopta ningún útil capaz.",
+  "definicion_operativa": {
+    "CUL-BRUTO": {
+      "estado_pieza": "PF-CUL-02, primer planeado",
+      "referencias_y_apoyos": "Tres apoyos regulables en zonas superiores correspondientes a las huellas de cierre del diseño; dos topes laterales y uno de extremo sobre fundición. Ajustar altura al estado bruto, sin asumir z final.",
+      "aprietes_de_estudio": "Tres bridas 2500 N enfrentadas a los apoyos, más contrapunto 2500 N fuera de la herramienta.",
+      "cargas_hipoteticas": "Fx/Fy alternadamente ±1000 N, Fz ±600 N, momento libre ±50 Nm; hipótesis que duplica el caso histórico, no envolvente demostrada.",
+      "posiciones_criticas": "Cuatro esquinas, centro y extremos de entrada/salida del plano inferior.",
+      "salidas": "Reacciones, separación, presión y mapa del plano tras retirar cargas y apriete.",
+      "pendientes": "Plano proveedor, huellas reales de bruto, bridas, anclajes, fuerzas pico y estado intermedio.",
+      "capacidad_acreditada": false
+    },
+    "CUL-A": {
+      "estado_pieza": "Cierres, cada lateral por separado y distribución tras plano inferior",
+      "referencias_y_apoyos": "CUL-APOYO-INFERIOR: tres A Ø12 y zapatas de 20 mm; B lateral y C extremo del diseño. Para segundo lateral usar el primero acabado. Releer huellas guardadas, no apoyar bocas.",
+      "aprietes_de_estudio": "Precargas históricas: 3×2500 N primarias, 2×3000 N laterales, 2000 N longitudinal y contrapunto 2500 N.",
+      "cargas_hipoteticas": "Planeado: Fx/Fy ±2000 N, Fz ±1000 N, M libre ±160 Nm. Distribución/laterales pequeños: ±300 N por componente y ±10 Nm. Hipótesis de sensibilidad, no fuerza calculada por herramienta.",
+      "posiciones_criticas": "Extremos longitudinales, máxima altura y entrada interrumpida; ambas orientaciones y sentidos de carga.",
+      "salidas": "Equilibrio y contacto en cada orientación; diferencias de planos y perfil tras descarga y reamarre.",
+      "pendientes": "Cargas de herramienta pequeña y de cierres, barrido completo lateral y bridas.",
+      "capacidad_acreditada": false,
+      "montaje_laterales": "ALB225 directo en BIG HSK-A63-HDC6J-90; insercion y acceso hasta gauge en data/fabricacion/recorrido-alb225-fusion.json#/montaje_directo_hdc y acceso_montaje_directo_hdc. Separacion axial condicional y flexion ideal en separacion_axial_hsk y criba_parametrica del mismo archivo. Las cargas hipoteticas existentes no se convierten en fuerzas de este conjunto. Pendientes frente real de husillo, bridas, transferencia y retencion bajo cargas calculadas.",
+      "transferencia_laterales": "No usar el primer lateral solo desbastado como referencia acabada del segundo: conserva crestas y reserva. La cara basal preforma esta en z=-3 y la final en z=0; requiere primer planeado antes de referenciar sobre plano acabado. La medicion de caras no acredita huellas circulares contenidas, bridas ni estabilidad del estado intermedio. Equilibrio, deslizamiento, separacion y presion del montaje reorientado siguen sin demostrar.",
+      "subcaso_desbaste_lateral": "CUL-LAT-DESB: alternativa con huellas, puente y giro comprobados; capacidad acotada frente a envolvente de estudio en evidencia duena. No extiende esa capacidad al resto de CUL-A."
+    },
+    "CUL-CIERRES": {
+      "estado_pieza": "Paso 5 tras terminar cierres/laterales y despejar reservas locales",
+      "referencias_y_apoyos": "CUL-APOYO-CIERRES: A en tres cierres, B en lateral acabado, C extremo; huellas y zapatas del diseño. Ocho ejes, dos familias inclinadas; conservar referencia guía–caja.",
+      "aprietes_de_estudio": "Mismas precargas del diseño; no aumentarlas para cerrar deformación.",
+      "cargas_hipoteticas": "Guía: avance 500 N, par 2 Nm; apertura: axial 600 N y radial ±400 N, par 10 Nm; perfilado: radial ±24 N y axial 150 N, par 2 Nm. Valores nuevos supuestos; proyectar ejes locales al global y sumar r×F una vez.",
+      "posiciones_criticas": "Ocho ejes: probar cercanos a apoyo, lejanos y caja escape más profunda; guía, apertura y perfilado separados.",
+      "salidas": "Error coaxial guía/caja, diámetro y fondo tras descarga, contacto y presión local además del plano global.",
+      "pendientes": "Fuerza medida, pared/rigidez intermedia, talón de bridas y constitución material de fundición.",
+      "capacidad_acreditada": false
+    },
+    "CIG-EXT": {
+      "estado_pieza": "PF-CIG-02 primera sujeción, inversión y acabados posteriores",
+      "referencias_y_apoyos": "Plato tres mordazas blandas envolventes, 30 mm de longitud supuesta sobre apoyo de bruto; tope axial. Tras preparar brida usar cilindro/cara; al acabar extremos sujetar apoyos ya mecanizados con pinza partida y luneta próxima.",
+      "aprietes_de_estudio": "Fuerza normal total supuesta 15000 N repartida entre tres mordazas; tope axial 2500 N.",
+      "cargas_hipoteticas": "Tangencial 2000 N, radial 1000 N, axial ±500 N, mayoradas ×2. Aplicar al punto de filo; no añadir su par equivalente otra vez.",
+      "posiciones_criticas": "Máximo voladizo en cada extremo y cada inversión; dos estados no equivalentes.",
+      "salidas": "Deslizamiento/par transmitido, presión, flexión y ovalización descargada de referencias.",
+      "pendientes": "Longitudes reales de agarre, coeficiente fricción, transmisión, stock y mordazas modeladas.",
+      "capacidad_acreditada": false
+    },
+    "CIG-TOR": {
+      "estado_pieza": "Cinco apoyos en estados sucesivos de desbaste",
+      "referencias_y_apoyos": "Doble plato en cilindros de extremos y caras verificadas; dos lunetas móviles sobre zonas que no se corten; no presuponer centros nuevos.",
+      "aprietes_de_estudio": "15000 N normales por plato como hipótesis, lunetas precargadas 1500 N cada una; desplazar solo con pieza sostenida.",
+      "cargas_hipoteticas": "Ft 3000 N, Fr ±1500 N, Fa ±1000 N, ×2 para sensibilidad. Son hipótesis de caso, no derivación kc de barra.",
+      "posiciones_criticas": "Cada apoyo con filo en ambos bordes axiales y cuatro fases angulares; máxima luz entre lunetas.",
+      "salidas": "Flexión/torsión y error relativo de eje, ovalización local, contacto y transmisión de par.",
+      "pendientes": "Mordazas/lunetas completas, picos de piel de forja, fricción y estado por pasada.",
+      "capacidad_acreditada": false
+    },
+    "CIG-EXC": {
+      "estado_pieza": "Cuatro muñequillas a eje desplazado 44 mm",
+      "referencias_y_apoyos": "Platos excéntricos sincronizados y contrapesados en extremos, lunetas sobre apoyos principales donde sean compatibles con giro excéntrico; alternativa funcional condicionada. Las lunetas deben seguir la órbita de 44 mm; las fijas convencionales sobre apoyos principales no son compatibles.",
+      "aprietes_de_estudio": "15000 N normales por plato; precarga lunetas 1500 N supuesta, sin transferir resultado del caso V.",
+      "cargas_hipoteticas": "Cargas de CIG-TOR, más fuerzas de inercia m·ω²·e con masa y tensor de cada estado; no usar rotor balanceado como preforma equilibrada.",
+      "posiciones_criticas": "Cuatro muñequillas, fases 0/90/180/270°, máximo radio de contrapeso y cada cambio de apoyo.",
+      "salidas": "Fase/excentricidad tras descarga, par de sincronismo, presión y flexión variable.",
+      "pendientes": "Distribución de masa y rpm permitidas por utillaje, estabilidad dinámica, giro libre ≥350 mm y colisiones. No se acredita capacidad con el torno convencional. Criba de fricción ideal 144 Nm frente a 181,8 Nm mayorados insuficiente: requiere arrastre positivo comprobado o alternativa. Ver cribas_limites_esenciales en tiempos-ruta-estudio.json; no acredita rpm admisibles.",
+      "capacidad_acreditada": false
+    },
+    "CIG-TAL": {
+      "estado_pieza": "P-CIG previo a inducción, apoyos premecanizados y ocho conductos",
+      "referencias_y_apoyos": "CIG-REACCIONES-V; V de 90° en x −610/−110, cara brida y fase por muñequilla. Ajustar V a Ø64,6 de premecanizado, no al Ø64 final.",
+      "aprietes_de_estudio": "4800 N por V, 2300 N de fase, 2500 N axial; hipótesis del diseño.",
+      "cargas_hipoteticas": "Por eje: avance 2×679 N, par 2×2,17 Nm y lateral ±200 N añadido como hipótesis. Proyectar ejes guardados y r×F una sola vez.",
+      "posiciones_criticas": "Las ocho entradas, fondo y cruce; ambos sentidos laterales y de par, gravedad según indexado.",
+      "salidas": "Seis reacciones positivas, presión/contacto y cambio de entrada/dirección bajo carga.",
+      "pendientes": "Huellas en estado Ø64,6, soporte del tramo de cruce, fuerza de entrada oblicua, picos y rigidez.",
+      "capacidad_acreditada": false
+    },
+    "CIG-DEB": {
+      "estado_pieza": "Conductos tras taladrar ambas bocas de cada red",
+      "referencias_y_apoyos": "Mismas referencias de V con ambas bocas libres; guía coaxial propia de cuchilla que no actúe como tapón.",
+      "aprietes_de_estudio": "Precargas de CIG-TAL y guía apoyada fuera de la boca.",
+      "cargas_hipoteticas": "Cuchilla 27 N de corte y muelle 40 N de referencia existente, sensibilidad ×2; fuerza real de talón no deducible de muelle libre. Chorro máximo supuesto 50 N por boca.",
+      "posiciones_criticas": "Cruces 75,3/87,4°, entrada excéntrica y retorno; ocho accesos.",
+      "salidas": "Presión efectiva talón, flexión útil, contacto, huella y detección de rebaba/residuo.",
+      "pendientes": "Área y carga de talón; afilado, acceso barrido completo, foco/contraste óptico. No libera inducción.",
+      "capacidad_acreditada": false
+    },
+    "CIG-TERM": {
+      "estado_pieza": "Premecanizado Ø64,6/60,6 durante calentamiento/temple",
+      "referencias_y_apoyos": "Doble sujeción por extremos y apoyos retráctiles, dejando libre cada muñón tratado; apoyo axial permite dilatación.",
+      "aprietes_de_estudio": "Normal total supuesta 5000 N por extremo, un extremo con libertad axial; no bloquear térmicamente ambos.",
+      "cargas_hipoteticas": "Gravedad, inercia de giro según receta, chorro supuesto 200 N, campo térmico del modelo previo como escenario, no predicción HRC.",
+      "posiciones_criticas": "Nueve zonas y secuencias de retirada de apoyo; caliente, temple y frío.",
+      "salidas": "Distorsión, rectitud y reserva local disponible tras enfriar; contactos y dilatación.",
+      "pendientes": "Receta/campo térmico 3D, ley material/transformación, tiempo de revenido R y licencia solver. No declarar capa a partir de temperatura.",
+      "capacidad_acreditada": false
+    },
+    "CIG-RECT": {
+      "estado_pieza": "Tras inducción y liberación de reserva",
+      "referencias_y_apoyos": "Doble plato sobre extremos verificados, lunetas movibles en apoyos fuera del corte; seguimiento orbital de muñequillas.",
+      "aprietes_de_estudio": "Normales 10000 N por extremo y lunetas 1000 N supuestos.",
+      "cargas_hipoteticas": "Ft 500 N, Fn 1500 N, Fa ±200 N, ×2 sensibilidad; no deducir fuerza de la temperatura calculada.",
+      "posiciones_criticas": "Nueve muñones, extremos del llano y máxima luz libre; antes/después de mover lunetas.",
+      "salidas": "Redondez, cilindricidad y eje tras descarga; contacto, daño térmico y capa restante por ensayo.",
+      "pendientes": "Curvas de fuerza, rigidez máquina/muela, apoyos, reserva después de temple.",
+      "capacidad_acreditada": false
+    },
+    "CIG-EQ": {
+      "estado_pieza": "Rotor desnudo rectificado, corrección y nueva medida",
+      "referencias_y_apoyos": "Medida en apoyos extremos rectificados; tope axial suave y transmisión por correa. Corrección en útil V con fase, no fresar sobre equilibradora por defecto.",
+      "aprietes_de_estudio": "En medida fuerza de arrastre según equipo, en corrección precargas V del diseño.",
+      "cargas_hipoteticas": "Medida: gravedad y U·ω² en dos planos con U de pieza medida. Corrección: ±300 N por componente, par 5 Nm supuestos.",
+      "posiciones_criticas": "800 y 1200 rpm; cuatro bolsillos nominales y posición angular más desfavorable.",
+      "salidas": "Repetibilidad de vector, presión en muñones y deformación/error del bolsillo tras descarga.",
+      "pendientes": "Incertidumbre del equipo, longitud real, vector físico, filo y cobertura del bolsillo.",
+      "capacidad_acreditada": false
+    },
+    "MAN-CUL": {
+      "estado_pieza": "Manipulación, desbarbado exterior, lavado, control y salida",
+      "referencias_y_apoyos": "Tres apoyos protegidos en superficies exteriores no críticas; CUL sobre laterales con junta libre, CIG sobre extremos con muñones libres. Topes para drenaje, bloqueo durante chorro.",
+      "aprietes_de_estudio": "Retenedores de 300 N por punto como hipótesis, sin contaminar superficies limpias.",
+      "cargas_hipoteticas": "Peso con factor dinámico 2 en traslado; herramienta manual 100 N; chorro 50 N por boquilla como supuestos.",
+      "posiciones_criticas": "Carga/descarga, posición inclinada y cuatro orientaciones de drenaje CIG; máximo momento de vuelco.",
+      "salidas": "Estabilidad y contacto sin marcas; acceso del sensor, extracción y secado. No necesita FEM si el cálculo rígido y presiones bastan.",
+      "pendientes": "Material/área de protectores, caudal/presión reales, masa de cesta completa y carga admisible.",
+      "capacidad_acreditada": false
+    },
+    "MAN-CIG": {
+      "estado_pieza": "Manipulación, desbarbado exterior, lavado, control y salida",
+      "referencias_y_apoyos": "Tres apoyos protegidos en superficies exteriores no críticas; CUL sobre laterales con junta libre, CIG sobre extremos con muñones libres. Topes para drenaje, bloqueo durante chorro.",
+      "aprietes_de_estudio": "Retenedores de 300 N por punto como hipótesis, sin contaminar superficies limpias.",
+      "cargas_hipoteticas": "Peso con factor dinámico 2 en traslado; herramienta manual 100 N; chorro 50 N por boquilla como supuestos.",
+      "posiciones_criticas": "Carga/descarga, posición inclinada y cuatro orientaciones de drenaje CIG; máximo momento de vuelco.",
+      "salidas": "Estabilidad y contacto sin marcas; acceso del sensor, extracción y secado. No necesita FEM si el cálculo rígido y presiones bastan.",
+      "pendientes": "Material/área de protectores, caudal/presión reales, masa de cesta completa y carga admisible.",
+      "capacidad_acreditada": false
+    },
+    "CUL-LAT-DESB": {
+      "estado_pieza": "PF-CUL-02 con base planeada Z=0 y cierres superiores brutos; desbaste lateral previo al acabado de cierres, alternativa de secuencia.",
+      "evidencia": "data/fabricacion/amarre-laterales-fusion.json",
+      "geometria": "Tres pares coaxiales apoyo/piston de diametro12, puente y columnas comprobados mediante Fusion frente a pieza y barrido continuo hasta gauge.",
+      "capacidad": "Modelo rigido con tres precargas nominales5000N: envolvente simultanea Fx/Fy/Fz=±400/±240/±400N y momentos libres±20Nm, peso0..200N, variaciones20%. Resultados numericos y metodo unicamente en evidencia duena.",
+      "transferencia": "Giro180 B sin liberar aprietes, plano basal horizontal, estacionar puntaY400; transformacion y prueba continua en evidencia.",
+      "alcance": "Geometria y equilibrio rigido del util funcional. No representa resistencia del puente, anclaje, cabezal completo, fuerzas reales ni deformacion de pieza. No modifica automaticamente CUL-A ni tiempos de ruta.",
+      "corte_estimado": "Escenario de paso1.8 y reserva0.7: modelo de resultante y flexion en recorrido-alb225-paso-18-fusion.json. Compatibilidad con capacidad acotada, condicionada a hipotesis escalares de corte; no pico real validado.",
+      "semiacabado_acabado_estandar": "data/fabricacion/recorrido-alb225-estandar-fusion.json#/propuesta_parcial: dos dominios rectos, brazo3D referido a(-330,0,0), F/M calculadas bajo capacidad existente y reserva de diseno20% en momentos. Contactos conservados y cajas de herramienta separadas del util. No amplia capacidad ni acredita cabezal o cargas reales.",
+      "caso_elastico_definido_sin_ejecutar": {
+        "proposito": "Determinar error de planitud y posicion lateral tras corte, descarga y referencia sobre A; el equilibrio rigido ya calculado no resuelve esa deformacion.",
+        "estados": "Reconstruir PF-CUL-02 con baseZ0, estados encadenados de ambos lados de recorrido-alb225-estandar-fusion.json y estado previo a cada pasada de acabado. Usar fuentes CAD y firmas de reserva-laterales-fusion.json; no sustituirlos por la entrega ni reutilizar indices de caras.",
+        "materiales": "Hipotesis elasticas del estudio: culata E70000MPa,nu0.33; acero de util E210000MPa,nu0.30. No propiedades medidas de T5 ni demostracion de piel colada.",
+        "contactos": "Geometria y seis huellas de amarre-laterales-fusion.json. Apoyos/pistones unilaterales con friccion; no empotrar caras completas de la culata. Introducir precargas nominales5000N por par, sensibilidades del protocolo y rigidez de puente/columnas/anclaje representada o acotada explicitamente, sin darla infinita por omision.",
+        "secuencia": "Asentar con gravedad, aplicar y equilibrar precargas, introducir carga de corte en la huella y estado material correspondientes, reconstruir superficie mecanizada en configuracion cargada y retirar corte/aprietes para evaluar la geometria descargada. Giro180B sin soltar: transformar cargas/gravedad y contactos con la pieza; no crear un segundo amarre independiente.",
+        "cargas": "Envolvente de admision Fx/Fy/Fz=±400/±240/±400N y momento libre±20Nm, peso0..200N; contrastar tambien las cargas escalares calculadas de cada fase. Aplicar fuerza en posiciones extremas/entrada/salida y puntos de maximo brazo de los recorridos. Sumar r×F una sola vez; no duplicar el momento libre ni convertir capacidad de admision en pico medido.",
+        "salidas_y_criterio": "Reacciones, separacion, presion y deslizamiento; plano y posicion de ambos laterales descargados respecto de A y referencias conservadas. Cuota de planitud lateral0.009mm segun docs/rigidez-amarres.md; restantes tolerancias/incertidumbres en estudio-fabricacion.json. Quitar movimiento rigido de referencias conforme al protocolo, sin borrar deformacion de corte ajustando cada superficie de forma independiente.",
+        "verificacion": "Heredar protocolo_comprobacion/fem: equilibrio, contacto, refinamientos y sensibilidades; resultados no disponibles. Esta definicion no encarga mallar ni ejecutar un solver."
+      }
+    },
+    "CUL-LAT-EDM": {
+      "estado_pieza": "Estado CNC de recorrido-alb225-estandar-fusion.json, despues cuatro retiradas EDM nominales; cassette conserva seis contactos comprobados.",
+      "evidencia": "data/fabricacion/comprobacion-edm-laterales.json",
+      "geometria": "Cuatro poses: principal y superior45grados de ambos lados; barridos/electrodos/portador/bastidor en montaje-edm-laterales-fusion.json.",
+      "capacidad": "Equilibrio rigido de pieza: precargas5000N con sensibilidad20%,mu minimo0.12,peso0..200N,perturbaciones de admision±100N por eje y momentos libres±1Nm; resultados numericos en evidencia duena. No fuerzas EDM medidas.",
+      "transferencia": "Conservar cassette y aprietes, retirar electrodo por completo y reorientar fuera del tanque. Repetir palpado de referencias conservadas; no apoyar en crestas ni inferir cierre por contacto en centros.",
+      "limites": "Retencion y resistencia del portaelectrodo/ram, cuna, placa en voladizo y anclajes fuera de este equilibrio. Interfaz propia no rotativa con cambio manual: excluir mandriles automaticos Standard/Accura25kg; masa vigente del principal conformado en comprobacion-edm-laterales.json. Cota150/600mm de catalogo incluye C-AxisEco+System3RMacro y no acredita cadena axial propia. Integridad superficial,gap,desgaste y tecnologia T5/cobre sin cualificar.",
+      "caso_elastico_definido_sin_ejecutar": {
+        "proposito": "Cuantificar deformacion de sujecion y recuperacion al liberar los laterales terminados en las poses EDM; no deducirla del modelo rigido ni de ausencia de contacto electrodo-pieza.",
+        "estados_y_contactos": "Estado CNC y estados posteriores a cada retirada nominal de reserva-objetivo-laterales-fusion.json; transformar con cada pose de montaje-edm-laterales-fusion.json. Conservar contactos/aprietes y geometria real de cassette; incluir o acotar elasticidad de bastidor, cuna y anclajes. Materiales y protocolo del caso CUL-LAT-DESB.",
+        "cargas_y_secuencia": "Gravedad transformada, centroide de cada estado, precargas5000N y perturbacion de admision±100N por eje/±1Nm libre segun comprobacion-edm-laterales.json. Equilibrar precarga antes de erosion; reconstruir superficie mecanizada en estado cargado y descargar para medir error. No tratar la perturbacion como fuerza EDM medida ni sumar r×F dos veces.",
+        "salidas_y_criterio": "Mismos controles geometricos descargados y cuota lateral del caso CNC; separar errores de localizacion y flexion del portaelectrodo. No demuestra Ra,gap,desgaste,capa afectada o deformacion termica de EDM: requieren tecnologia/control especificos de la operacion.",
+        "verificacion": "Heredar protocolo_comprobacion/fem, sin mallado ni solver en este encargo. Caso definido, no resuelto ni aceptado."
+      }
+    }
+  },
+  "protocolo_comprobacion": {
+    "criterio_general": "Entradas preliminares para resolver después. Por caso: equilibrio ΣF/ΣM, reacciones compresivas y sin deslizamiento con μ=0,10/0,20/0,30 como sensibilidad; presión comparada con límite justificado de cada contacto (80 MPa solo donde el diseño lo aplica). No declarar capaz con estas hipótesis.",
+    "aceptacion_deformacion": "Cuota de error 20 % de la tolerancia del diseño de estudio, aplicada al error de característica mecanizada tras descarga, no al desplazamiento absoluto máximo. Nominales y cuotas vigentes permanecen en docs/diseno-fabricacion-estudio.md. Si faltan tolerancias de extremos no inventar criterio dimensional; comprobar su transferencia a las características requeridas.",
+    "fem": "Donde el modelo rígido/viga no cierre deformación: sólido completo del estado intermedio, apoyos y bridas con contacto unilateral y fricción; precarga antes de corte, gravedad y cargas aplicadas en huella de corte, un extremo deslizante en térmico. Extraer reacciones, presión/deslizamiento y geometría cargada/descargada en planos, ejes y perfiles. Verificar residuo de equilibrio <1 % de carga aplicada como criterio de cálculo, no de producto; ausencia de penetración espuria; al menos dos refinamientos locales y cambio <5 % de la magnitud que decide, y sensibilidad de fricción/precarga ±20 %. Si la magnitud está cerca del límite, estrechar error numérico. No ejecutar FEM ni mallar en este encargo.",
+    "medios": "Disponibilidad local ya comprobada en docs/contexto-fabricacion.md: CalculiX 2.22 y Ansys Student v261, ~31,4 GiB físicos. Licencia Ansys/contacto/límite tamaño no acreditados. No trasladar mallas CUL-E-01 a CUL-E-02."
+  },
+  "alcance": "Definición operativa de montajes en definicion_operativa y protocolo_comprobacion. cobertura_ruta y casos conservan fundamento y verificaciones previas con sus límites. CUL-LAT-DESB y CUL-LAT-EDM enlazan cálculos rígidos ejecutados de equilibrio, contacto y presión; no se extienden sus resultados a otros casos. Los casos elásticos están definidos sin mallar ni ejecutar FEM. No se adopta ningún útil como capaz ni se presentan hipótesis como resultados físicos.",
   "cobertura_ruta": [
-    {"operacion": "CUL-01 paso 1, plano inferior sobre preforma", "cobertura": "Requiere caso propio de equilibrio, contactos y deformación del plano bajo corte y descarga.", "pendiente": "Fuerzas, posiciones de corte, contrapuntos, bridas y referencias reales del montaje."},
-    {"operacion": "CUL-01 pasos 2–4, cierres, laterales y distribución", "cobertura": "CUL-APOYO-INFERIOR para geometría y CUL-EQUILIBRIO como esquema inicial; definir deformación y reamarre de cada lateral.", "pendiente": "Cargas por herramienta y recorrido, contactos, aprietes y relocalización para cada posición."},
-    {"operacion": "CUL-01 paso 5, guías y cajas", "cobertura": "CUL-APOYO-CIERRES para geometría condicionada; requiere casos globales y locales para ambas familias y estaciones críticas.", "pendiente": "Fuerzas de taladrado, apertura y perfilado; contactos y deformación local y tras descarga."},
-    {"operacion": "CUL-02 a CUL-04, desbarbado, lavado y control", "cobertura": "Verificar apoyos, protección y acceso propios de cada estación; no se transfiere automáticamente el amarre de corte.", "pendiente": "Equipo, posiciones de apoyo y fuerzas de desbarbado y manipulación relevantes."},
-    {"operacion": "CIG-01, extremos sobre preforma y tras inversión", "cobertura": "Requiere casos de centrado y sujeción para cada montaje y cortes en voladizo.", "pendiente": "Huellas, presión, precargas, fase, herramienta y cargas."},
-    {"operacion": "CIG-02 apoyos y muñequillas", "cobertura": "Requiere casos de flexión, torsión, fase y ovalización por estación y cambio de apoyos; no se agrupan por el solo uso de V. La estimación tangencial ideal, sus momentos y límites están en data/fabricacion/cargas-torneado-ciguenal-preliminares.json; no es una envolvente de carga ni hace ejecutables los casos.", "pendiente": "Lunetas y transmisión de par, componentes radiales y axiales, picos y estado de material durante cada corte."},
-    {"operacion": "CIG-02 brida y extremo", "cobertura": "Requiere casos propios de sujeción invertida y corte en voladizo.", "pendiente": "Geometría, precargas y fuerzas de cada montaje."},
-    {"operacion": "CIG-02 conductos y desbarbado", "cobertura": "CIG-REACCIONES-V y CIG-CONDUCTOS-LIBERACION como punto de partida; comprobar las posiciones y orientaciones de las cuatro redes.", "pendiente": "Cargas de taladrado y desbarbado, contacto, acceso y mantenimiento de fase."},
-    {"operacion": "CIG-03 inducción y temple", "cobertura": "Requiere comprobar apoyo y giro, acceso del inductor y distorsión que afecte a la reserva.", "pendiente": "Apoyos, secuencia térmica y condiciones de contorno."},
-    {"operacion": "CIG-04 rectificado", "cobertura": "Requiere casos para apoyos y muñequillas con flexión, fase, ovalización y recuperación tras descarga.", "pendiente": "Sujeción tras tratamiento, cambios de apoyo y componentes y posiciones de fuerza."},
-    {"operacion": "CIG-05 equilibrado y corrección", "cobertura": "Verificar apoyos de equilibradora y el montaje de mecanizado de bolsillos; medir de nuevo.", "pendiente": "Sujeción, fuerzas y referencia angular en corrección."},
-    {"operacion": "CIG-06 y CIG-07, lavado y control", "cobertura": "Verificar apoyos, protección y accesibilidad propios; no asumir el amarre de corte.", "pendiente": "Unidad de carga, contactos y fuerzas de manipulación o chorro pertinentes."}
+    {
+      "operacion": "CUL-01 paso 1, plano inferior sobre preforma",
+      "cobertura": "Requiere caso propio de equilibrio, contactos y deformación del plano bajo corte y descarga.",
+      "pendiente": "Fuerzas, posiciones de corte, contrapuntos, bridas y referencias reales del montaje."
+    },
+    {
+      "operacion": "CUL-01 pasos 2–4, cierres, laterales y distribución",
+      "cobertura": "CUL-APOYO-INFERIOR para geometría y CUL-EQUILIBRIO como esquema inicial; definir deformación y reamarre de cada lateral.",
+      "pendiente": "Cargas por herramienta y recorrido, contactos, aprietes y relocalización para cada posición."
+    },
+    {
+      "operacion": "CUL-01 paso 5, guías y cajas",
+      "cobertura": "CUL-APOYO-CIERRES para geometría condicionada; requiere casos globales y locales para ambas familias y estaciones críticas.",
+      "pendiente": "Fuerzas de taladrado, apertura y perfilado; contactos y deformación local y tras descarga."
+    },
+    {
+      "operacion": "CUL-02 a CUL-04, desbarbado, lavado y control",
+      "cobertura": "Verificar apoyos, protección y acceso propios de cada estación; no se transfiere automáticamente el amarre de corte.",
+      "pendiente": "Equipo, posiciones de apoyo y fuerzas de desbarbado y manipulación relevantes."
+    },
+    {
+      "operacion": "CIG-01, extremos sobre preforma y tras inversión",
+      "cobertura": "Requiere casos de centrado y sujeción para cada montaje y cortes en voladizo.",
+      "pendiente": "Huellas, presión, precargas, fase, herramienta y cargas."
+    },
+    {
+      "operacion": "CIG-02 apoyos y muñequillas",
+      "cobertura": "Requiere casos de flexión, torsión, fase y ovalización por estación y cambio de apoyos; no se agrupan por el solo uso de V. La estimación tangencial ideal, sus momentos y límites están en data/fabricacion/cargas-torneado-ciguenal-preliminares.json; no es una envolvente de carga ni hace ejecutables los casos.",
+      "pendiente": "Lunetas y transmisión de par, componentes radiales y axiales, picos y estado de material durante cada corte."
+    },
+    {
+      "operacion": "CIG-02 brida y extremo",
+      "cobertura": "Requiere casos propios de sujeción invertida y corte en voladizo.",
+      "pendiente": "Geometría, precargas y fuerzas de cada montaje."
+    },
+    {
+      "operacion": "CIG-02 conductos y desbarbado",
+      "cobertura": "CIG-REACCIONES-V y CIG-CONDUCTOS-LIBERACION como punto de partida; comprobar las posiciones y orientaciones de las cuatro redes.",
+      "pendiente": "Cargas de taladrado y desbarbado, contacto, acceso y mantenimiento de fase."
+    },
+    {
+      "operacion": "CIG-03 inducción y temple",
+      "cobertura": "Requiere comprobar apoyo y giro, acceso del inductor y distorsión que afecte a la reserva.",
+      "pendiente": "Apoyos, secuencia térmica y condiciones de contorno."
+    },
+    {
+      "operacion": "CIG-04 rectificado",
+      "cobertura": "Requiere casos para apoyos y muñequillas con flexión, fase, ovalización y recuperación tras descarga.",
+      "pendiente": "Sujeción tras tratamiento, cambios de apoyo y componentes y posiciones de fuerza."
+    },
+    {
+      "operacion": "CIG-05 equilibrado y corrección",
+      "cobertura": "Verificar apoyos de equilibradora y el montaje de mecanizado de bolsillos; medir de nuevo.",
+      "pendiente": "Sujeción, fuerzas y referencia angular en corrección."
+    },
+    {
+      "operacion": "CIG-06 y CIG-07, lavado y control",
+      "cobertura": "Verificar apoyos, protección y accesibilidad propios; no asumir el amarre de corte.",
+      "pendiente": "Unidad de carga, contactos y fuerzas de manipulación o chorro pertinentes."
+    }
   ],
   "casos": [
     {
       "identificador": "CUL-APOYO-INFERIOR",
+      "estudio_laterales_complementario": {
+        "evidencia": "data/fabricacion/comprobacion-edm-laterales.json",
+        "caso": "CUL-LAT-EDM",
+        "estado": "La alternativa EDM del residuo lateral conserva el cassette y sus seis contactos comprobados. Poses, electrodos, bastidor e interfaz propios en montaje-edm-laterales-fusion.json; conservar referencias y palpar al transferir fuera del tanque. Comparacion de capacidades de maquina y envolvente funcional, sin conexion comercial homologada.",
+        "cargas": "Precargas5000N y envolvente rigida de perturbacion de admision del caso CUL-LAT-EDM, con resultados en su evidencia. No transferir fuerzas de fresado a EDM ni declarar carga nula. Las perturbaciones no son empujes de lavado medidos. Caso elastico definido sin ejecutar FEM; conservar sus limites de rigidez y de tecnologia."
+      },
       "operacion": "CUL-01, pasos 2 a 4: cierres, laterales y caras parciales de distribución, con apoyo en el plano inferior terminado.",
       "amarre_candidato": "A: tres contactos en el plano inferior; B: dos contactos laterales, usando inicialmente el lateral disponible y después el terminado +Y; C: contacto longitudinal en el extremo existente, con corrección del origen mediante palpado de las cuatro cámaras.",
       "datos_entrada": [
-        {"dato": "Contactos primarios XY (−550, −80), (−80, −80) y (−350, 80) mm, en z=0; huellas Ø12 mm y apoyos exteriores de 20 mm.", "documento": "docs/diseno-fabricacion-estudio.md, Referencias y amarres de estudio"},
-        {"dato": "El plano inferior medido da distancia cero en los tres puntos.", "documento": "data/fabricacion/mediciones-cad-operaciones-fusion.json"},
-        {"dato": "La ruta exige apoyo en zonas continuas y excluye bocas, fondos y caras parciales de distribución.", "documento": "docs/rutas-fabricacion.md, Secuencia de CUL-01 y transferencia de referencias"}
+        {
+          "dato": "Contactos primarios XY (−550, −80), (−80, −80) y (−350, 80) mm, en z=0; huellas Ø12 mm y apoyos exteriores de 20 mm.",
+          "documento": "docs/diseno-fabricacion-estudio.md, Referencias y amarres de estudio"
+        },
+        {
+          "dato": "El plano inferior medido da distancia cero en los tres puntos.",
+          "documento": "data/fabricacion/mediciones-cad-operaciones-fusion.json"
+        },
+        {
+          "dato": "La ruta exige apoyo en zonas continuas y excluye bocas, fondos y caras parciales de distribución.",
+          "documento": "docs/rutas-fabricacion.md, Secuencia de CUL-01 y transferencia de referencias"
+        }
       ],
       "criterio_aceptacion": "Cada huella Ø12 completa sobre su cara, normal exterior coherente con el cierre y apoyo de 20 mm fuera de la pieza; no apoyar bocas, fondos ni caras parciales de distribución. La distancia cero en los centros no basta para aceptar las huellas.",
-      "ejecucion": {"puede_ejecutarse_ahora": true, "estado": "Huellas y apoyos exteriores aceptados geométricamente en el sólido de estudio; no incluye fuerza de apriete ni adopción del útil."},
+      "ejecucion": {
+        "puede_ejecutarse_ahora": true,
+        "estado": "Huellas y apoyos exteriores aceptados geométricamente en el sólido de estudio; no incluye fuerza de apriete ni adopción del útil."
+      },
       "comprobacion_geometrica": {
         "fecha": "2026-10-28",
         "archivo_cad": "data/cad/estudio/culata-radios-estudio.f3d",
@@ -36,11 +278,63 @@
         "diametro_huella_mm": 12,
         "area_objetivo_mm2": 113.09733552923255,
         "tolerancia_area_mm2": 0.001,
-        "normal_exterior_esperada": [0, 0, -1],
+        "normal_exterior_esperada": [
+          0,
+          0,
+          -1
+        ],
         "puntos": [
-          {"punto_mm": [-550, -80, 0], "normal_medida": [0, 0, -1], "caras_planas_en_punto": 1, "area_contacto_mm2": 113.09733552923255, "area_cumple": true, "caras_interseccion_zapata": 0, "zapata_sin_interferencia": true},
-          {"punto_mm": [-80, -80, 0], "normal_medida": [0, 0, -1], "caras_planas_en_punto": 1, "area_contacto_mm2": 113.09733552923255, "area_cumple": true, "caras_interseccion_zapata": 0, "zapata_sin_interferencia": true},
-          {"punto_mm": [-350, 80, 0], "normal_medida": [0, 0, -1], "caras_planas_en_punto": 1, "area_contacto_mm2": 113.09733552923255, "area_cumple": true, "caras_interseccion_zapata": 0, "zapata_sin_interferencia": true}
+          {
+            "punto_mm": [
+              -550,
+              -80,
+              0
+            ],
+            "normal_medida": [
+              0,
+              0,
+              -1
+            ],
+            "caras_planas_en_punto": 1,
+            "area_contacto_mm2": 113.09733552923255,
+            "area_cumple": true,
+            "caras_interseccion_zapata": 0,
+            "zapata_sin_interferencia": true
+          },
+          {
+            "punto_mm": [
+              -80,
+              -80,
+              0
+            ],
+            "normal_medida": [
+              0,
+              0,
+              -1
+            ],
+            "caras_planas_en_punto": 1,
+            "area_contacto_mm2": 113.09733552923255,
+            "area_cumple": true,
+            "caras_interseccion_zapata": 0,
+            "zapata_sin_interferencia": true
+          },
+          {
+            "punto_mm": [
+              -350,
+              80,
+              0
+            ],
+            "normal_medida": [
+              0,
+              0,
+              -1
+            ],
+            "caras_planas_en_punto": 1,
+            "area_contacto_mm2": 113.09733552923255,
+            "area_cumple": true,
+            "caras_interseccion_zapata": 0,
+            "zapata_sin_interferencia": true
+          }
         ],
         "aceptada_geometricamente": true
       },
@@ -51,13 +345,28 @@
       "operacion": "CUL-01, paso 5: alojamientos de guía y cajas de asiento tras invertir la culata.",
       "amarre_candidato": "Tres contactos A en los cierres superiores, con B lateral y C longitudinal de las referencias utilizadas.",
       "datos_entrada": [
-        {"dato": "Puntos XY (−550, −80), (−80, −80) y (−350, 80) mm a z=80,559146 mm; huellas Ø12 mm y apoyos exteriores de 20 mm.", "documento": "docs/diseno-fabricacion-estudio.md, Referencias y amarres de estudio"},
-        {"dato": "En el sólido final de CUL-E-02, importación de 817 caras, las caras 303 y 306 son candidatas de cierre por su adyacencia a la distribución parcial. Las tres huellas Ø12 mm están completas, con normal +Z, y la zapata de 20 mm no corta el sólido. Esos índices no son persistentes. Falta el estado del paso 5, antes de mecanizar guías y cajas. CUL-5 y CUL-6 siguen sin identificar por función.", "documento": "data/fabricacion/mediciones-cad-operaciones-fusion.json, comprobacion_cierres_culata_2026_10_28"},
-        {"dato": "En el sólido final nominal se comprobaron también dos huellas laterales y una longitudinal, con sus normales y zapatas exteriores. No se ha comprobado el útil completo.", "documento": "data/fabricacion/mediciones-cad-operaciones-fusion.json, comprobacion_lateral_tope_culata_2026_11_02"},
-        {"dato": "La preforma nominal contiene el sólido final y no invade las seis zapatas fuera de las reservas locales de cierres y lateral. Terminar las huellas y despejar localmente las partes de zapata que atraviesan esas reservas; la cota no modela el sólido intermedio completo ni la trayectoria de mecanizado.", "documento": "data/fabricacion/mediciones-cad-operaciones-fusion.json, envolvente_apoyos_preforma_culata_2026_11_02"}
+        {
+          "dato": "Puntos XY (−550, −80), (−80, −80) y (−350, 80) mm a z=80,559146 mm; huellas Ø12 mm y apoyos exteriores de 20 mm.",
+          "documento": "docs/diseno-fabricacion-estudio.md, Referencias y amarres de estudio"
+        },
+        {
+          "dato": "En el sólido final de CUL-E-02, importación de 817 caras, las caras 303 y 306 son candidatas de cierre por su adyacencia a la distribución parcial. Las tres huellas Ø12 mm están completas, con normal +Z, y la zapata de 20 mm no corta el sólido. Esos índices no son persistentes. Falta el estado del paso 5, antes de mecanizar guías y cajas. CUL-5 y CUL-6 siguen sin identificar por función.",
+          "documento": "data/fabricacion/mediciones-cad-operaciones-fusion.json, comprobacion_cierres_culata_2026_10_28"
+        },
+        {
+          "dato": "En el sólido final nominal se comprobaron también dos huellas laterales y una longitudinal, con sus normales y zapatas exteriores. No se ha comprobado el útil completo.",
+          "documento": "data/fabricacion/mediciones-cad-operaciones-fusion.json, comprobacion_lateral_tope_culata_2026_11_02"
+        },
+        {
+          "dato": "La preforma nominal contiene el sólido final y no invade las seis zapatas fuera de las reservas locales de cierres y lateral. Terminar las huellas y despejar localmente las partes de zapata que atraviesan esas reservas; la cota no modela el sólido intermedio completo ni la trayectoria de mecanizado.",
+          "documento": "data/fabricacion/mediciones-cad-operaciones-fusion.json, envolvente_apoyos_preforma_culata_2026_11_02"
+        }
       ],
       "criterio_aceptacion": "Identificar las zonas de cierre y comprobar cada huella Ø12 completa sobre una cara de cierre, con normal exterior coherente y apoyo de 20 mm fuera de la pieza; no apoyar bocas, fondos ni caras parciales de distribución.",
-      "ejecucion": {"puede_ejecutarse_ahora": false, "bloqueo": "Las seis huellas y zapatas tienen cota geométrica nominal condicionada a terminar y despejar localmente las reservas. Falta comprobar la trayectoria, el útil completo y su capacidad; el caso geométrico no lleva fuerza de apriete. La alineación con tapa no acredita tolerancias de fabricación ni estanqueidad."},
+      "ejecucion": {
+        "puede_ejecutarse_ahora": false,
+        "bloqueo": "Las seis huellas y zapatas tienen cota geométrica nominal condicionada a terminar y despejar localmente las reservas. Falta comprobar la trayectoria, el útil completo y su capacidad; el caso geométrico no lleva fuerza de apriete. La alineación con tapa no acredita tolerancias de fabricación ni estanqueidad."
+      },
       "adopcion": "El candidato no está adoptado como útil capaz."
     },
     {
@@ -65,12 +374,24 @@
       "operacion": "CUL-01: comprobación de equilibrio de los amarres con A, B y C para los estados de la secuencia.",
       "amarre_candidato": "Tres localizadores primarios A, dos laterales B y uno longitudinal C, con contrapuntos según el diseño de estudio.",
       "datos_entrada": [
-        {"dato": "Hipótesis de estudio: tres precargas de 2.500 N sobre apoyos primarios, dos laterales de 3.000 N, una longitudinal de 2.000 N y 2.500 N en el contrapunto opuesto al plano primario.", "documento": "docs/diseno-fabricacion-estudio.md, Referencias y amarres de estudio"},
-        {"dato": "Hipótesis de estudio: 500 N en el plano, 300 N normales y 25 N·m de momento libre, simultáneas y mayoradas por 2; seis reacciones de localizadores y contrapuntos como acciones conocidas.", "documento": "docs/diseno-fabricacion-estudio.md, Referencias y amarres de estudio"},
-        {"dato": "El par medio de las consultas de planeado permite calcular fuerzas tangenciales equivalentes. La consulta lateral anterior sin Ra supera en módulo 500 N; la consulta posterior con Ra usa otra herramienta y produce otra referencia. Ninguna equivale a la carga máxima ni demuestra cumplimiento o incumplimiento del caso.", "documento": "data/fabricacion/fuerzas-planeado-preliminares.json"}
+        {
+          "dato": "Hipótesis de estudio: tres precargas de 2.500 N sobre apoyos primarios, dos laterales de 3.000 N, una longitudinal de 2.000 N y 2.500 N en el contrapunto opuesto al plano primario.",
+          "documento": "docs/diseno-fabricacion-estudio.md, Referencias y amarres de estudio"
+        },
+        {
+          "dato": "Hipótesis de estudio: 500 N en el plano, 300 N normales y 25 N·m de momento libre, simultáneas y mayoradas por 2; seis reacciones de localizadores y contrapuntos como acciones conocidas.",
+          "documento": "docs/diseno-fabricacion-estudio.md, Referencias y amarres de estudio"
+        },
+        {
+          "dato": "El par medio de las consultas de planeado permite calcular fuerzas tangenciales equivalentes. La consulta lateral anterior sin Ra supera en módulo 500 N; la consulta posterior con Ra usa otra herramienta y produce otra referencia. Ninguna equivale a la carga máxima ni demuestra cumplimiento o incumplimiento del caso.",
+          "documento": "data/fabricacion/fuerzas-planeado-preliminares.json"
+        }
       ],
       "criterio_aceptacion": "Equilibrio y mantenimiento del contacto con las precargas aplicadas; comprobar la presión frente al límite de estudio de 80 MPa. La comprobación no acredita deformación ni anclaje.",
-      "ejecucion": {"puede_ejecutarse_ahora": false, "bloqueo": "Faltan las cargas correspondientes a las operaciones definidas y verificar los contactos efectivos; el montaje sobre cierres además requiere identificar sus caras. Las fuerzas citadas son hipótesis del diseño, no cargas de corte adoptadas ni resultados recalculados."},
+      "ejecucion": {
+        "puede_ejecutarse_ahora": false,
+        "bloqueo": "Faltan las cargas correspondientes a las operaciones definidas y verificar los contactos efectivos; el montaje sobre cierres además requiere identificar sus caras. Las fuerzas citadas son hipótesis del diseño, no cargas de corte adoptadas ni resultados recalculados."
+      },
       "adopcion": "El candidato no está adoptado como útil capaz."
     },
     {
@@ -78,14 +399,32 @@
       "operacion": "CIG-02: mecanizado entre V y redes CIG-5, tras transferir la referencia a los apoyos principales mecanizados.",
       "amarre_candidato": "Dos V de 90° sobre apoyos exteriores en x=−610 y x=−110 mm, cara de brida para localización axial y contacto de fase en la muñequilla próxima a la brida, precargado desde el lado opuesto.",
       "datos_entrada": [
-        {"dato": "Los cilindros nominales Ø64 medidos incluyen ambas posiciones X; F163 identifica la referencia original y no es un índice de esta importación.", "documento": "data/fabricacion/mediciones-cad-operaciones-fusion.json; docs/rutas-fabricacion.md, Fuentes y límites"},
-        {"dato": "Contacto de fase (−526, 30, 44) mm; hipótesis de estudio: 4.800 N por V, 2.300 N de fase y 2.500 N axiales.", "documento": "docs/diseno-fabricacion-estudio.md, Referencias y amarres de estudio"},
-        {"dato": "Hipótesis de estudio: fuerzas transversales de 1.000 N, axiales de 500 N y par de 44 N·m, con factor 2 y ambos sentidos de par; sistema equivalente sobre el eje sin duplicar el momento de la fuerza excéntrica.", "documento": "docs/diseno-fabricacion-estudio.md, Referencias y amarres de estudio"},
-        {"dato": "Para la broca candidata de conductos, ToolGuide proporciona fuerza de avance y par de una consulta concreta; se proyectaron sobre los ocho ejes y se calculó el momento respecto al origen indicado. Faltan picos, componentes laterales y sensibilidad a dureza y desgaste; no sustituyen una envolvente de cargas completa.", "documento": "data/fabricacion/cargas-taladrado-candidatas.json"},
-        {"dato": "Las bocas y zonas en corte deben quedar libres de contactos de sujeción; los extremos se mecanizan en sus amarres propios.", "documento": "docs/rutas-fabricacion.md, Secuencia de CIG-01/CIG-02; docs/diseno-fabricacion-estudio.md, Referencias y amarres de estudio"}
+        {
+          "dato": "Los cilindros nominales Ø64 medidos incluyen ambas posiciones X; F163 identifica la referencia original y no es un índice de esta importación.",
+          "documento": "data/fabricacion/mediciones-cad-operaciones-fusion.json; docs/rutas-fabricacion.md, Fuentes y límites"
+        },
+        {
+          "dato": "Contacto de fase (−526, 30, 44) mm; hipótesis de estudio: 4.800 N por V, 2.300 N de fase y 2.500 N axiales.",
+          "documento": "docs/diseno-fabricacion-estudio.md, Referencias y amarres de estudio"
+        },
+        {
+          "dato": "Hipótesis de estudio: fuerzas transversales de 1.000 N, axiales de 500 N y par de 44 N·m, con factor 2 y ambos sentidos de par; sistema equivalente sobre el eje sin duplicar el momento de la fuerza excéntrica.",
+          "documento": "docs/diseno-fabricacion-estudio.md, Referencias y amarres de estudio"
+        },
+        {
+          "dato": "Para la broca candidata de conductos, ToolGuide proporciona fuerza de avance y par de una consulta concreta; se proyectaron sobre los ocho ejes y se calculó el momento respecto al origen indicado. Faltan picos, componentes laterales y sensibilidad a dureza y desgaste; no sustituyen una envolvente de cargas completa.",
+          "documento": "data/fabricacion/cargas-taladrado-candidatas.json"
+        },
+        {
+          "dato": "Las bocas y zonas en corte deben quedar libres de contactos de sujeción; los extremos se mecanizan en sus amarres propios.",
+          "documento": "docs/rutas-fabricacion.md, Secuencia de CIG-01/CIG-02; docs/diseno-fabricacion-estudio.md, Referencias y amarres de estudio"
+        }
       ],
       "criterio_aceptacion": "Las seis reacciones de los localizadores deben permanecer positivas en ambos sentidos del par mientras se mantienen las precargas. El caso entre V no se extiende a cortes en voladizo.",
-      "ejecucion": {"puede_ejecutarse_ahora": false, "estado": "Los seis contactos propuestos están comprobados geométricamente en el sólido de estudio. Las cargas históricas permiten estudiar aquel caso hipotético, pero no cubren por sí solas las operaciones. La consulta de taladrado aporta una carga candidata por eje; faltan picos, componentes laterales, sensibilidad y contacto efectivo antes de definir la envolvente del caso. No se acreditan reacciones, rigidez ni capacidad del amarre."},
+      "ejecucion": {
+        "puede_ejecutarse_ahora": false,
+        "estado": "Los seis contactos propuestos están comprobados geométricamente en el sólido de estudio. Las cargas históricas permiten estudiar aquel caso hipotético, pero no cubren por sí solas las operaciones. La consulta de taladrado aporta una carga candidata por eje; faltan picos, componentes laterales, sensibilidad y contacto efectivo antes de definir la envolvente del caso. No se acreditan reacciones, rigidez ni capacidad del amarre."
+      },
       "comprobacion_geometrica": {
         "fecha": "2026-10-28",
         "archivo_cad": "data/cad/estudio/ciguenal-estudio.f3d",
@@ -97,12 +436,162 @@
         "area_objetivo_tope_mm2": 113.09733552923255,
         "tolerancia_area_mm2": 0.001,
         "contactos": [
-          {"tipo": "flanco_v", "punto_mm": [-610, -22.62741699796952, -22.62741699796952], "normal_pedida": [0, -0.7071067811865475, -0.7071067811865475], "normal_medida": [0, -0.7071067811865476, -0.7071067811865476], "caras_en_punto": 1, "tipo_cara": "cilindro", "indice_cara_importacion": 174, "producto_escalar": 1.0, "semilongitud_pedida_mm": 18, "generatriz_en_la_cara_mm": 35.99945068359375, "zapata_sin_interferencia": true, "aceptado": true},
-          {"tipo": "flanco_v", "punto_mm": [-610, 22.62741699796952, -22.62741699796952], "normal_pedida": [0, 0.7071067811865475, -0.7071067811865475], "normal_medida": [0, 0.7071067811865476, -0.7071067811865477], "caras_en_punto": 1, "tipo_cara": "cilindro", "indice_cara_importacion": 174, "producto_escalar": 1.0, "semilongitud_pedida_mm": 18, "generatriz_en_la_cara_mm": 35.99945068359375, "zapata_sin_interferencia": true, "aceptado": true},
-          {"tipo": "flanco_v", "punto_mm": [-110, -22.62741699796952, -22.62741699796952], "normal_pedida": [0, -0.7071067811865475, -0.7071067811865475], "normal_medida": [0, -0.7071067811865476, -0.7071067811865476], "caras_en_punto": 1, "tipo_cara": "cilindro", "indice_cara_importacion": 95, "producto_escalar": 1.0, "semilongitud_pedida_mm": 18, "generatriz_en_la_cara_mm": 35.99945068359375, "zapata_sin_interferencia": true, "aceptado": true},
-          {"tipo": "flanco_v", "punto_mm": [-110, 22.62741699796952, -22.62741699796952], "normal_pedida": [0, 0.7071067811865475, -0.7071067811865475], "normal_medida": [0, 0.7071067811865476, -0.7071067811865477], "caras_en_punto": 1, "tipo_cara": "cilindro", "indice_cara_importacion": 95, "producto_escalar": 1.0, "semilongitud_pedida_mm": 18, "generatriz_en_la_cara_mm": 35.99945068359375, "zapata_sin_interferencia": true, "aceptado": true},
-          {"tipo": "tope_axial", "punto_mm": [-656.7, 0, 0], "normal_pedida": [-1, 0, 0], "normal_medida": [-1, 0, 0], "caras_en_punto": 1, "tipo_cara": "plano", "indice_cara_importacion": 26, "producto_escalar": 1.0, "radio_contacto_mm": 6, "area_contacto_mm2": 113.09733552923255, "zapata_sin_interferencia": true, "aceptado": true},
-          {"tipo": "fase", "punto_mm": [-526, 30, 44], "normal_pedida": [0, 1, 0], "normal_medida": [0, 1, -1.2246467991473532e-16], "caras_en_punto": 1, "tipo_cara": "cilindro", "indice_cara_importacion": 163, "producto_escalar": 1.0, "semilongitud_pedida_mm": 15, "generatriz_en_la_cara_mm": 29.999542236328125, "zapata_sin_interferencia": true, "aceptado": true}
+          {
+            "tipo": "flanco_v",
+            "punto_mm": [
+              -610,
+              -22.62741699796952,
+              -22.62741699796952
+            ],
+            "normal_pedida": [
+              0,
+              -0.7071067811865475,
+              -0.7071067811865475
+            ],
+            "normal_medida": [
+              0,
+              -0.7071067811865476,
+              -0.7071067811865476
+            ],
+            "caras_en_punto": 1,
+            "tipo_cara": "cilindro",
+            "indice_cara_importacion": 174,
+            "producto_escalar": 1.0,
+            "semilongitud_pedida_mm": 18,
+            "generatriz_en_la_cara_mm": 35.99945068359375,
+            "zapata_sin_interferencia": true,
+            "aceptado": true
+          },
+          {
+            "tipo": "flanco_v",
+            "punto_mm": [
+              -610,
+              22.62741699796952,
+              -22.62741699796952
+            ],
+            "normal_pedida": [
+              0,
+              0.7071067811865475,
+              -0.7071067811865475
+            ],
+            "normal_medida": [
+              0,
+              0.7071067811865476,
+              -0.7071067811865477
+            ],
+            "caras_en_punto": 1,
+            "tipo_cara": "cilindro",
+            "indice_cara_importacion": 174,
+            "producto_escalar": 1.0,
+            "semilongitud_pedida_mm": 18,
+            "generatriz_en_la_cara_mm": 35.99945068359375,
+            "zapata_sin_interferencia": true,
+            "aceptado": true
+          },
+          {
+            "tipo": "flanco_v",
+            "punto_mm": [
+              -110,
+              -22.62741699796952,
+              -22.62741699796952
+            ],
+            "normal_pedida": [
+              0,
+              -0.7071067811865475,
+              -0.7071067811865475
+            ],
+            "normal_medida": [
+              0,
+              -0.7071067811865476,
+              -0.7071067811865476
+            ],
+            "caras_en_punto": 1,
+            "tipo_cara": "cilindro",
+            "indice_cara_importacion": 95,
+            "producto_escalar": 1.0,
+            "semilongitud_pedida_mm": 18,
+            "generatriz_en_la_cara_mm": 35.99945068359375,
+            "zapata_sin_interferencia": true,
+            "aceptado": true
+          },
+          {
+            "tipo": "flanco_v",
+            "punto_mm": [
+              -110,
+              22.62741699796952,
+              -22.62741699796952
+            ],
+            "normal_pedida": [
+              0,
+              0.7071067811865475,
+              -0.7071067811865475
+            ],
+            "normal_medida": [
+              0,
+              0.7071067811865476,
+              -0.7071067811865477
+            ],
+            "caras_en_punto": 1,
+            "tipo_cara": "cilindro",
+            "indice_cara_importacion": 95,
+            "producto_escalar": 1.0,
+            "semilongitud_pedida_mm": 18,
+            "generatriz_en_la_cara_mm": 35.99945068359375,
+            "zapata_sin_interferencia": true,
+            "aceptado": true
+          },
+          {
+            "tipo": "tope_axial",
+            "punto_mm": [
+              -656.7,
+              0,
+              0
+            ],
+            "normal_pedida": [
+              -1,
+              0,
+              0
+            ],
+            "normal_medida": [
+              -1,
+              0,
+              0
+            ],
+            "caras_en_punto": 1,
+            "tipo_cara": "plano",
+            "indice_cara_importacion": 26,
+            "producto_escalar": 1.0,
+            "radio_contacto_mm": 6,
+            "area_contacto_mm2": 113.09733552923255,
+            "zapata_sin_interferencia": true,
+            "aceptado": true
+          },
+          {
+            "tipo": "fase",
+            "punto_mm": [
+              -526,
+              30,
+              44
+            ],
+            "normal_pedida": [
+              0,
+              1,
+              0
+            ],
+            "normal_medida": [
+              0,
+              1,
+              -1.2246467991473532e-16
+            ],
+            "caras_en_punto": 1,
+            "tipo_cara": "cilindro",
+            "indice_cara_importacion": 163,
+            "producto_escalar": 1.0,
+            "semilongitud_pedida_mm": 15,
+            "generatriz_en_la_cara_mm": 29.999542236328125,
+            "zapata_sin_interferencia": true,
+            "aceptado": true
+          }
         ],
         "aceptada_geometricamente": true,
         "alcance": "Solo geometría de los seis contactos indicados; no se han calculado reacciones, presión ni rigidez, ni se adopta el útil. Los índices de caras corresponden a esta importación."
@@ -114,13 +603,28 @@
       "operacion": "CIG-02, conductos y desbarbado, antes de la liberación a CIG-03.",
       "amarre_candidato": "Apoyos principales fuera de las bocas, localización axial por cara de brida y fase por muñequilla, conservando acceso a ambas bocas.",
       "datos_entrada": [
-        {"dato": "En los ocho lazos el muestreo de la boca nominal Ø5 sitúa los puntos a 2,5 mm del eje. La distancia variable al punto de intersección corresponde a la oblicuidad del corte, no a un fallo del criterio.", "documento": "data/fabricacion/mediciones-cad-operaciones-fusion.json, comprobacion_lazo_nurbs_2026_10_28"},
-        {"dato": "La envolvente de estudio con punta nominal y la sensibilidad para una punta cónica hipotética no menor de 120° están comprobadas sobre el CAD final nominal; no cuantifican el error numérico ni la variación física de la pieza. La comunicación abierta no demuestra ausencia de rebabas y el método de comprobación interior sigue por validar.", "documento": "data/fabricacion/envolvente-punta-120-fusion.json; docs/rutas-fabricacion.md, Comprobación continua de las cuatro redes"},
-        {"dato": "HEULE COFA-X puede citarse solo como candidato no adoptado: taladros cruzados hasta relación 1:1, campo desde Ø5,0 mm, entrada excéntrica con husillo parado. La ventana Ø4,95–5,05 mm y la intersección oblicua con punta de 140° no quedan cubiertas. El flujo abrasivo y el desbarbado térmico tampoco quedan demostrados.", "documento": "data/fabricacion/fuentes/planificacion-procesos/desbarbado-conductos/cita-permitida-2026-10-28.json"},
-        {"dato": "La ruta describe una comprobación continua ejecutada sobre el CAD final con las perturbaciones indicadas y punta nominal; no determina pared mínima ni reconstruye el estado previo. El desbarbado académico exige la intersección y las dos bocas tras el segundo taladro, sin boca auxiliar ni tapón. La cualificación física y la liberación a inducción siguen fuera.", "documento": "docs/rutas-fabricacion.md, Comprobación continua de las cuatro redes"}
+        {
+          "dato": "En los ocho lazos el muestreo de la boca nominal Ø5 sitúa los puntos a 2,5 mm del eje. La distancia variable al punto de intersección corresponde a la oblicuidad del corte, no a un fallo del criterio.",
+          "documento": "data/fabricacion/mediciones-cad-operaciones-fusion.json, comprobacion_lazo_nurbs_2026_10_28"
+        },
+        {
+          "dato": "La envolvente de estudio con punta nominal y la sensibilidad para una punta cónica hipotética no menor de 120° están comprobadas sobre el CAD final nominal; no cuantifican el error numérico ni la variación física de la pieza. La comunicación abierta no demuestra ausencia de rebabas y el método de comprobación interior sigue por validar.",
+          "documento": "data/fabricacion/envolvente-punta-120-fusion.json; docs/rutas-fabricacion.md, Comprobación continua de las cuatro redes"
+        },
+        {
+          "dato": "HEULE COFA-X puede citarse solo como candidato no adoptado: taladros cruzados hasta relación 1:1, campo desde Ø5,0 mm, entrada excéntrica con husillo parado. La ventana Ø4,95–5,05 mm y la intersección oblicua con punta de 140° no quedan cubiertas. El flujo abrasivo y el desbarbado térmico tampoco quedan demostrados.",
+          "documento": "data/fabricacion/fuentes/planificacion-procesos/desbarbado-conductos/cita-permitida-2026-10-28.json"
+        },
+        {
+          "dato": "La ruta describe una comprobación continua ejecutada sobre el CAD final con las perturbaciones indicadas y punta nominal; no determina pared mínima ni reconstruye el estado previo. El desbarbado académico exige la intersección y las dos bocas tras el segundo taladro, sin boca auxiliar ni tapón. La cualificación física y la liberación a inducción siguen fuera.",
+          "documento": "docs/rutas-fabricacion.md, Comprobación continua de las cuatro redes"
+        }
       ],
       "criterio_aceptacion": "Comprobar aristas, intersección y retirada de residuos mediante un método verificable validado, además de resolver la envolvente tolerada y los controles de entrada, dirección, profundidad y comunicación establecidos en la ruta.",
-      "ejecucion": {"puede_ejecutarse_ahora": false, "bloqueo": "La sensibilidad de punta es una hipótesis, no una tolerancia de fabricante; faltan incertidumbre numérica y estado previo físico. Ningún pasaje cubre a la vez el diámetro tolerado y la intersección oblicua, así que no hay desbarbado adoptado ni liberación a inducción. La boca nominal no acredita desbarbado, hidráulica ni fatiga."},
+      "ejecucion": {
+        "puede_ejecutarse_ahora": false,
+        "bloqueo": "La sensibilidad de punta es una hipótesis, no una tolerancia de fabricante; faltan incertidumbre numérica y estado previo físico. Ningún pasaje cubre a la vez el diámetro tolerado y la intersección oblicua, así que no hay desbarbado adoptado ni liberación a inducción. La boca nominal no acredita desbarbado, hidráulica ni fatiga."
+      },
       "adopcion": "El candidato no está adoptado como útil capaz."
     }
   ]
