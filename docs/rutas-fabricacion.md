@@ -756,6 +756,18 @@ transversal del modelo está vacía incluso frente a la preforma. Solo dentro
 de esos subrectángulos se cambia el avance de barrido por enlace a
 3.000 mm/min; no se desplaza la trayectoria ni se eleva el avance de corte.
 
+[calcular_laterales_desarrollados.py](../scripts/calcular_laterales_desarrollados.py)
+interseca cada segmento X/Z con la unión de esas regiones. Incluye parada
+en las fronteras y aceleración de 100 mm/s²; si la subdivisión tarda más,
+conserva el avance original en ese segmento. El modelo temporal sigue
+siendo una aproximación de máquina con esos parámetros explícitos.
+Los [tiempos desarrollados](../data/fabricacion/tiempos-laterales-desarrollados.json)
+reúnen las fases CNC conocidas: 63,445 h de residencia secuencial y
+63,862 h de ocupación con preparación. Se mantienen los cambios,
+controles, giro y preparaciones de sus fichas; no se descuenta simultaneidad.
+Son el término CNC parcial de esta alternativa, no el tiempo completo de
+laterales ni una sustitución de las 78 h rectangulares.
+
 #### Continuación EDM del residuo de los planos
 
 Los [electrodos funcionales](../data/fabricacion/electrodos-laterales-fusion.json)
@@ -889,6 +901,14 @@ amortizan automáticamente por 20 piezas. Los cuatro cambios no cubren
 reposiciones adicionales por desgaste. La residencia completa añade a
 la base `T_reposiciones_por_desgaste` y `T_espera_electrodos` si proceden;
 ambos términos quedan explícitos en la ficha, sin convertirlos en cero.
+
+Tras ese control final se propone el retorno al centro CNC para terminar
+cierres. Se asignan 15 min de manipulación como hipótesis separada, guardada
+en `tiempos-laterales-desarrollados.json#/continuacion/retorno_EDM_a_cierres`
+y sumada una vez en la alternativa de ruta. No se incluye en los 283 min
+ni en la reserva de la EDM. Los 90 s de manipulación ya existentes en
+CUL-01.2 conservan la carga/apriete locales del siguiente montaje, no ese
+transporte entre recursos.
 
 La malla Qg=10/20/30 y Qf=2/5/10 del JSON permite evaluar sensibilidad;
 es arbitraria y no acredita capacidad ni un límite conservador. Por ejemplo,
