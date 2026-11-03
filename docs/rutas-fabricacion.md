@@ -321,7 +321,7 @@ con muescas no describe la ALB225 de labios lisos; la capacidad de corte
 y retención bajo las cargas sigue pendiente de cálculo. La compatibilidad
 dimensional no equivale a ese ensayo.
 
-`scripts/fusion_comprobar_hdc_alb225.py` acredita mediante 12 cajas BRep
+El resultado del recorrido acredita mediante 12 cajas BRep
 continuas el cuello, mango y portaherramientas hasta gauge durante corte,
 aproximación, retirada y enlaces, sin intersección con preforma o final;
 los estados por sustracción quedan cubiertos. Reutiliza las cápsulas de
@@ -369,8 +369,8 @@ faltan profundidad de alojamiento, agarre, perfil axial y husillo real.
 El amarre y el resto de máquina siguen fuera de la comprobación. Conservar
 las referencias del paso 3; no declarar liberada su sujeción por este resultado.
 
-La criba adicional de inserción variable está en el mismo resultado y se
-reproduce con `scripts/fusion_comprobar_montaje_alb225.py` por MCP Fusion.
+La criba adicional de inserción variable está en el mismo resultado.
+El script de captura se retiró.
 Amplía la nariz de la extensión a un intervalo axial, sin fijar inserción:
 con salida mínima de 55 mm, la caja Ø16 queda libre en ambos lados durante
 corte, enlaces y retirada. A 50 mm la caja intersecta el lado +Y; esto
@@ -421,8 +421,8 @@ la transferencia explícita del escenario nuevo y comprobar retención
 bajo carga, amarre y flexión. La inserción dimensional queda resuelta por
 el montaje directo HDC; no hay un avance numérico ratificado.
 
-La [comprobación axial HSK](../scripts/fusion_comprobar_separacion_hsk.py)
-verifica de nuevo firmas, caras y volúmenes mediante MCP Fusion y mide
+La comprobación axial HSK, registrada en el mismo resultado del recorrido,
+verifica firmas, caras y volúmenes y mide
 los extremos globales reales: Y = −125/+145 mm en preforma y final.
 El gauge más próximo queda en |Y| = 250,001 mm. La separación axial
 mínima es 125,001 mm en −Y y 105,001 mm en +Y, válida durante todo
@@ -473,9 +473,9 @@ el escenario rectangular. Las velocidades, el módulo y la aceleración
 son hipótesis explícitas; no se han derivado cargas pico, deslizamiento,
 separación o presión de contacto desde ellas.
 
-Reproducir ejecutando `scripts/fusion_recorrido_alb225_laterales.py` mediante
-MCP Fusion y después `scripts/uv.ps1 run --locked python
-scripts/calcular_recorrido_alb225.py`. Se verifican firmas, caras y volúmenes;
+El barrido queda en el resultado del recorrido. El tiempo se recalcula con
+`scripts/uv.ps1 run --locked python scripts/calcular_recorrido_alb225.py`.
+Se verificaron firmas, caras y volúmenes;
 las importaciones se cierran sin guardar y se conserva el documento inicial.
 Este tiempo parcial de la ALB larga no sustituye CUL-01.3 ni se suma a
 sus 78 horas. El acabado, los dominios externos y el EDM con sus auxiliares
@@ -499,8 +499,8 @@ debajo de Z=0 y los contactos superiores por encima de Z=83,559 mm:
 los barridos laterales, limitados a Z=5…65 mm, conservan esos contactos.
 La comparación con el sólido final usa el ajuste de altura correspondiente;
 no presupone que los pistones se mantengan sin ajuste después del acabado
-de los cierres. La comprobación se reproduce con
-[fusion_comprobar_bridas_laterales.py](../scripts/fusion_comprobar_bridas_laterales.py).
+de los cierres. El script de captura de esa comprobación se retiró;
+la ficha del útil conserva el resultado.
 
 El [cálculo de capacidad](../scripts/calcular_amarre_laterales.py) resuelve
 4.096 casos extremos de equilibrio rígido. Para tres aprietes nominales de
@@ -586,8 +586,8 @@ X=−560: el retorno entre capas es de 55 mm, no la diagonal del antiguo
 barrido de 23 filas. Velocidades en vacío, aceleración, indexado y
 auxiliares son hipótesis temporales identificadas, no medidas de máquina.
 
-Se reproduce con [fusion_desbaste_alb225.py](../scripts/fusion_desbaste_alb225.py)
-mediante MCP Fusion y después `scripts/uv.ps1 run --locked python
+El recorrido queda en [recorrido-alb225-paso-18-fusion.json](../data/fabricacion/recorrido-alb225-paso-18-fusion.json).
+El tiempo se recalcula con `scripts/uv.ps1 run --locked python
 scripts/calcular_desbaste_alb225.py`. Este término de desbaste de una
 alternativa parcial no se suma al escenario rectangular ni sustituye
 CUL-01.3 completo. Los tiempos de semiacabado, acabado y bordes todavía
@@ -637,8 +637,8 @@ con desplazamientos y comparar una alternativa más rígida si reduce esa
 sensibilidad. Los tiempos de avance submicrométrico son sensibilidades
 matemáticas, no tiempos de ruta.
 
-Se reproduce con [fusion_acabado_alb225.py](../scripts/fusion_acabado_alb225.py)
-mediante MCP Fusion y `scripts/uv.ps1 run --locked python
+El recorrido queda en [acabado-alb225-fusion.json](../data/fabricacion/acabado-alb225-fusion.json).
+El tiempo se recalcula con `scripts/uv.ps1 run --locked python
 scripts/calcular_acabado_alb225.py`. Las comprobaciones incluyen firmas CAD,
 estados encadenados, coincidencia del desbaste inicial, invasiones y balances.
 
@@ -742,8 +742,8 @@ Z=40…62,5, pero interseca reserva de la preforma fuera del dominio recto.
 No se adopta como recorrido: el acceso al final no demuestra una entrada
 posible en el estado actual. La inclinación tampoco hereda el modelo de
 fuerza del eje normal. Los resultados quedan en la ficha de ampliación.
-Se reproduce con `fusion_recorrido_alb225_estandar.py` mediante MCP y
-`scripts/uv.ps1 run --locked python scripts/calcular_recorrido_alb225_estandar.py`.
+El recorrido queda en [recorrido-alb225-estandar-fusion.json](../data/fabricacion/recorrido-alb225-estandar-fusion.json).
+El tiempo se recalcula con `scripts/uv.ps1 run --locked python scripts/calcular_recorrido_alb225_estandar.py`.
 
 #### Enlaces sobre vacíos comprobados
 
@@ -928,10 +928,9 @@ Los comparadores V/Q se calculan por estudio: Kuo se convierte con
 2,7 mg/mm³ de densidad de 6061 (tabla 1 de Shikur). No constituyen un
 intervalo que contenga el tiempo real ni una receta combinada.
 
-Los electrodos se reproducen mediante MCP Fusion en el orden
-`fusion_electrodos_laterales.py` → `fusion_cobertura_adyacentes_laterales.py`
-→ `fusion_montaje_edm_laterales.py` → `fusion_reserva_objetivo_laterales.py`;
-el segundo incorpora el frente R6 a los STEP base. Se sigue con
+Los electrodos, el frente R6, el montaje y la reserva objetivo quedan en
+los STEP de `data/cad/herramientas/edm-laterales/` y en las fichas Fusion
+de laterales. Los scripts de captura se retiraron. Se sigue con
 `scripts/uv.ps1 run --locked python scripts/calcular_edm_laterales.py` y
 `scripts/uv.ps1 run --locked python scripts/calcular_laterales_desarrollados.py`.
 La propuesta lateral queda delimitada como CNC parcial más continuación

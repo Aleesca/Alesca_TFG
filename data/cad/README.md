@@ -53,11 +53,14 @@ Los cuatro STEP de [edm-laterales/](herramientas/edm-laterales/) son
 electrodos propios: principal conformado R6 y rincón oblicuo para cada
 lado. Sus firmas y volúmenes vigentes están en
 [electrodos-laterales-fusion.json](../fabricacion/electrodos-laterales-fusion.json).
-Se regeneran con `fusion_electrodos_laterales.py` y después
-`fusion_cobertura_adyacentes_laterales.py`; ejecutar solo el primero vuelve
-a los principales planos. El montaje y los estados de retirada se comprueban
-con `fusion_montaje_edm_laterales.py` y `fusion_reserva_objetivo_laterales.py`.
-Son geometrías funcionales de estudio, sin receta EDM acreditada.
+El frente R6 y la cobertura de adyacentes están en
+[cobertura-adyacentes-laterales-fusion.json](../fabricacion/cobertura-adyacentes-laterales-fusion.json);
+el montaje y la reserva objetivo, en
+[montaje-edm-laterales-fusion.json](../fabricacion/montaje-edm-laterales-fusion.json)
+y
+[reserva-objetivo-laterales-fusion.json](../fabricacion/reserva-objetivo-laterales-fusion.json).
+Los scripts de captura se retiraron. Son geometrías funcionales de estudio,
+sin receta EDM acreditada.
 
 El [DWG HAIMER 77.160.06](herramientas/haimer/77-160-06.dwg) es el plano
 descargado por el usuario de la ficha oficial de la alargadera Mini Shrink.
