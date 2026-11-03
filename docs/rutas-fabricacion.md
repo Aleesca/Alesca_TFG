@@ -246,6 +246,27 @@ Faltan un portafresa completo y compatible, recorrido,
 condiciones reales de piel y montaje y cargas máximas; no se adopta el
 conjunto ni se da por cumplida la rugosidad.
 
+La [reserva lateral medida en Fusion](../data/fabricacion/reserva-laterales-fusion.json)
+separa preforma, sólido final y material eliminable en las bandas nominales
+de 2 mm y en los dos dominios rectangulares del ensayo anterior. Las bandas
+contienen también material del objetivo final: no se permite vaciarlas por
+completo ni extender el planeado a todos los puntos de su caja. Los huecos
+se descuentan según el sólido de preforma, sin presuponer que ya estén abiertos
+como en el final. El resto de banda queda localizado como complemento de los
+dos rectángulos. El inventario posterior de contornos y adyacentes amplía
+esa primera medición; no se atribuye a los dos rectángulos la cobertura de
+radios o transiciones. Los rectángulos describen centros de herramienta,
+no superficie terminada ni cobertura de corte.
+
+La caja conservadora del portaherramientas recto resulta vacía también frente
+a la preforma. Esto amplía únicamente esa comprobación a estados intermedios
+obtenidos por retirada de material de ella; ese ensayo aislado no comprueba
+fresa, husillo, amarre, orientación inclinada ni enlaces. Las comprobaciones
+del conjunto y los casos CUL-LAT-DESB y CUL-LAT-EDM que siguen son evidencia
+adicional, con sus propios límites. La reserva medida por sí sola no
+fundamenta número de pasadas, avances o tiempos. La tabla base de CUL-01.3
+conserva el rectangular como referencia; la alternativa desarrollada enlaza
+los recorridos CNC y el modelo EDM sin sumar ambos escenarios.
 ### Acabado de las ocho cajas con perfilador especial
 
 Se define UT-CUL-P31 para escape y UT-CUL-P35 para admisión: perfiladores
