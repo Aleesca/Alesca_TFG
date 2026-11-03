@@ -745,6 +745,17 @@ fuerza del eje normal. Los resultados quedan en la ficha de ampliación.
 Se reproduce con `fusion_recorrido_alb225_estandar.py` mediante MCP y
 `scripts/uv.ps1 run --locked python scripts/calcular_recorrido_alb225_estandar.py`.
 
+#### Enlaces sobre vacíos comprobados
+
+La [reserva objetivo](../data/fabricacion/reserva-objetivo-laterales-fusion.json)
+identifica las dos caras planas por su geometría y conserva sus huecos.
+El contorno exterior relleno se trata por separado para no descontar tapas
+de preforma sobre bocas finales. También acredita 18 subrectángulos de
+centros en los que una caja que incluye el radio de herramienta y el margen
+transversal del modelo está vacía incluso frente a la preforma. Solo dentro
+de esos subrectángulos se cambia el avance de barrido por enlace a
+3.000 mm/min; no se desplaza la trayectoria ni se eleva el avance de corte.
+
 #### Continuación EDM del residuo de los planos
 
 Los [electrodos funcionales](../data/fabricacion/electrodos-laterales-fusion.json)

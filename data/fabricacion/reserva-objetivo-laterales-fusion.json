@@ -1,0 +1,2698 @@
+{
+  "script": "scripts/fusion_reserva_objetivo_laterales.py",
+  "estado_reconstruido": "data/fabricacion/recorrido-alb225-estandar-fusion.json",
+  "fuentes_cad": "data/fabricacion/reserva-laterales-fusion.json#/fuentes",
+  "centro_masa_final_mm": [
+    -330.6797838718859,
+    0.7839533709633127,
+    36.277428327593675
+  ],
+  "centro_masa_estado_CNC_mm": [
+    -330.5331525204678,
+    0.8479221906541003,
+    37.53785492155196
+  ],
+  "regiones_aire_acreditadas": [
+    {
+      "lado": 1,
+      "centros_xz_mm": [
+        [
+          -382.868878305483,
+          24.05
+        ],
+        [
+          -370.96887830548303,
+          35.95
+        ]
+      ],
+      "caja_verificada_mm": [
+        [
+          -385.96887830548303,
+          90.0005,
+          20.95
+        ],
+        [
+          -367.868878305483,
+          105,
+          39.050000000000004
+        ]
+      ],
+      "radio_envolvente_mm": 3.1,
+      "interseccion_preforma_mm3": 0
+    },
+    {
+      "lado": 1,
+      "centros_xz_mm": [
+        [
+          -268.86887830548307,
+          24.05
+        ],
+        [
+          -256.9688783054831,
+          35.95
+        ]
+      ],
+      "caja_verificada_mm": [
+        [
+          -271.9688783054831,
+          90.0005,
+          20.95
+        ],
+        [
+          -253.8688783054831,
+          105,
+          39.050000000000004
+        ]
+      ],
+      "radio_envolvente_mm": 3.1,
+      "interseccion_preforma_mm3": 0
+    },
+    {
+      "lado": 1,
+      "centros_xz_mm": [
+        [
+          -154.86887830548298,
+          24.05
+        ],
+        [
+          -142.968878305483,
+          35.95
+        ]
+      ],
+      "caja_verificada_mm": [
+        [
+          -157.96887830548297,
+          90.0005,
+          20.95
+        ],
+        [
+          -139.868878305483,
+          105,
+          39.050000000000004
+        ]
+      ],
+      "radio_envolvente_mm": 3.1,
+      "interseccion_preforma_mm3": 0
+    },
+    {
+      "lado": 1,
+      "centros_xz_mm": [
+        [
+          -496.868878305483,
+          24.05
+        ],
+        [
+          -484.96887830548303,
+          35.95
+        ]
+      ],
+      "caja_verificada_mm": [
+        [
+          -499.96887830548303,
+          90.0005,
+          20.95
+        ],
+        [
+          -481.868878305483,
+          105,
+          39.050000000000004
+        ]
+      ],
+      "radio_envolvente_mm": 3.1,
+      "interseccion_preforma_mm3": 0
+    },
+    {
+      "lado": 1,
+      "centros_xz_mm": [
+        [
+          -222.99887830548303,
+          21.669999999999504
+        ],
+        [
+          -188.838878305483,
+          38.3299999999995
+        ]
+      ],
+      "caja_verificada_mm": [
+        [
+          -226.09887830548303,
+          90.0005,
+          18.569999999999503
+        ],
+        [
+          -185.738878305483,
+          105,
+          41.4299999999995
+        ]
+      ],
+      "radio_envolvente_mm": 3.1,
+      "interseccion_preforma_mm3": 0
+    },
+    {
+      "lado": 1,
+      "centros_xz_mm": [
+        [
+          -341.368878305483,
+          24.049999999999503
+        ],
+        [
+          -335.46887830548303,
+          35.949999999999505
+        ]
+      ],
+      "caja_verificada_mm": [
+        [
+          -344.46887830548303,
+          90.0005,
+          20.949999999999502
+        ],
+        [
+          -332.368878305483,
+          105,
+          39.04999999999951
+        ]
+      ],
+      "radio_envolvente_mm": 3.1,
+      "interseccion_preforma_mm3": 0
+    },
+    {
+      "lado": 1,
+      "centros_xz_mm": [
+        [
+          -304.36887830548307,
+          24.049999999999503
+        ],
+        [
+          -298.4688783054831,
+          35.949999999999505
+        ]
+      ],
+      "caja_verificada_mm": [
+        [
+          -307.4688783054831,
+          90.0005,
+          20.949999999999502
+        ],
+        [
+          -295.36887830548307,
+          105,
+          39.04999999999951
+        ]
+      ],
+      "radio_envolvente_mm": 3.1,
+      "interseccion_preforma_mm3": 0
+    },
+    {
+      "lado": 1,
+      "centros_xz_mm": [
+        [
+          -450.99887830548306,
+          21.669999999999504
+        ],
+        [
+          -416.8388783054831,
+          38.3299999999995
+        ]
+      ],
+      "caja_verificada_mm": [
+        [
+          -454.0988783054831,
+          90.0005,
+          18.569999999999503
+        ],
+        [
+          -413.73887830548307,
+          105,
+          41.4299999999995
+        ]
+      ],
+      "radio_envolvente_mm": 3.1,
+      "interseccion_preforma_mm3": 0
+    },
+    {
+      "lado": 1,
+      "centros_xz_mm": [
+        [
+          -88.3488783054833,
+          21.669999999999504
+        ],
+        [
+          -64.6888783054833,
+          38.3299999999995
+        ]
+      ],
+      "caja_verificada_mm": [
+        [
+          -91.44887830548329,
+          90.0005,
+          18.569999999999503
+        ],
+        [
+          -61.5888783054833,
+          105,
+          41.4299999999995
+        ]
+      ],
+      "radio_envolvente_mm": 3.1,
+      "interseccion_preforma_mm3": 0
+    },
+    {
+      "lado": -1,
+      "centros_xz_mm": [
+        [
+          -383.86887830548307,
+          23.55
+        ],
+        [
+          -369.9688783054831,
+          37.45
+        ]
+      ],
+      "caja_verificada_mm": [
+        [
+          -386.9688783054831,
+          -105,
+          20.45
+        ],
+        [
+          -366.86887830548307,
+          -90.0005,
+          40.550000000000004
+        ]
+      ],
+      "radio_envolvente_mm": 3.1,
+      "interseccion_preforma_mm3": 0
+    },
+    {
+      "lado": -1,
+      "centros_xz_mm": [
+        [
+          -269.868878305483,
+          23.55
+        ],
+        [
+          -255.96887830548303,
+          37.45
+        ]
+      ],
+      "caja_verificada_mm": [
+        [
+          -272.96887830548303,
+          -105,
+          20.45
+        ],
+        [
+          -252.86887830548304,
+          -90.0005,
+          40.550000000000004
+        ]
+      ],
+      "radio_envolvente_mm": 3.1,
+      "interseccion_preforma_mm3": 0
+    },
+    {
+      "lado": -1,
+      "centros_xz_mm": [
+        [
+          -155.86887830548298,
+          23.55
+        ],
+        [
+          -141.968878305483,
+          37.45
+        ]
+      ],
+      "caja_verificada_mm": [
+        [
+          -158.96887830548297,
+          -105,
+          20.45
+        ],
+        [
+          -138.868878305483,
+          -90.0005,
+          40.550000000000004
+        ]
+      ],
+      "radio_envolvente_mm": 3.1,
+      "interseccion_preforma_mm3": 0
+    },
+    {
+      "lado": -1,
+      "centros_xz_mm": [
+        [
+          -497.86887830548307,
+          23.55
+        ],
+        [
+          -483.968878305483,
+          37.45
+        ]
+      ],
+      "caja_verificada_mm": [
+        [
+          -500.9688783054831,
+          -105,
+          20.45
+        ],
+        [
+          -480.86887830548295,
+          -90.0005,
+          40.550000000000004
+        ]
+      ],
+      "radio_envolvente_mm": 3.1,
+      "interseccion_preforma_mm3": 0
+    },
+    {
+      "lado": -1,
+      "centros_xz_mm": [
+        [
+          -222.99887830548303,
+          21.669999999999504
+        ],
+        [
+          -188.838878305483,
+          38.3299999999995
+        ]
+      ],
+      "caja_verificada_mm": [
+        [
+          -226.09887830548303,
+          -105,
+          18.569999999999503
+        ],
+        [
+          -185.738878305483,
+          -90.0005,
+          41.4299999999995
+        ]
+      ],
+      "radio_envolvente_mm": 3.1,
+      "interseccion_preforma_mm3": 0
+    },
+    {
+      "lado": -1,
+      "centros_xz_mm": [
+        [
+          -341.368878305483,
+          24.049999999999503
+        ],
+        [
+          -335.46887830548303,
+          35.949999999999505
+        ]
+      ],
+      "caja_verificada_mm": [
+        [
+          -344.46887830548303,
+          -105,
+          20.949999999999502
+        ],
+        [
+          -332.368878305483,
+          -90.0005,
+          39.04999999999951
+        ]
+      ],
+      "radio_envolvente_mm": 3.1,
+      "interseccion_preforma_mm3": 0
+    },
+    {
+      "lado": -1,
+      "centros_xz_mm": [
+        [
+          -304.36887830548307,
+          24.049999999999503
+        ],
+        [
+          -298.4688783054831,
+          35.949999999999505
+        ]
+      ],
+      "caja_verificada_mm": [
+        [
+          -307.4688783054831,
+          -105,
+          20.949999999999502
+        ],
+        [
+          -295.36887830548307,
+          -90.0005,
+          39.04999999999951
+        ]
+      ],
+      "radio_envolvente_mm": 3.1,
+      "interseccion_preforma_mm3": 0
+    },
+    {
+      "lado": -1,
+      "centros_xz_mm": [
+        [
+          -450.99887830548306,
+          21.669999999999504
+        ],
+        [
+          -416.8388783054831,
+          38.3299999999995
+        ]
+      ],
+      "caja_verificada_mm": [
+        [
+          -454.0988783054831,
+          -105,
+          18.569999999999503
+        ],
+        [
+          -413.73887830548307,
+          -90.0005,
+          41.4299999999995
+        ]
+      ],
+      "radio_envolvente_mm": 3.1,
+      "interseccion_preforma_mm3": 0
+    },
+    {
+      "lado": -1,
+      "centros_xz_mm": [
+        [
+          -88.3488783054833,
+          21.669999999999504
+        ],
+        [
+          -64.6888783054833,
+          38.3299999999995
+        ]
+      ],
+      "caja_verificada_mm": [
+        [
+          -91.44887830548329,
+          -105,
+          18.569999999999503
+        ],
+        [
+          -61.5888783054833,
+          -90.0005,
+          41.4299999999995
+        ]
+      ],
+      "radio_envolvente_mm": 3.1,
+      "interseccion_preforma_mm3": 0
+    }
+  ],
+  "metodo_vacios": "Subrectangulos interiores de bocas identificadas por lazos CAD; caja activa ampliada hastaR3.1 y |Y|90.0005..105 vacia frente a preforma. Radio incluye0.6mm transversal de sensibilidad para ALB larga. No se supone abierta una boca por ser hueco del final: cada caja se contrasta con preforma, superset de estados por sustraccion. Solo se acelera dentro de rectangulos acreditados; no se extrapola a todo el hueco.",
+  "estados_edm_ideales": [
+    {
+      "lado": 1,
+      "dominio": "principal_normal",
+      "retirada_objetivo_mm3": 20406.94310259167,
+      "retirada_objetivo_plano_mm3": 19806.943102519028,
+      "retirada_rebajes_R6_mm3": 600.0000000726432,
+      "retirada_adicional_acceso_mm3": 0.0,
+      "reserva_objetivo_nominal_restante_mm3": 0,
+      "reserva_R6_nominal_restante_mm3": 0.0,
+      "volumen_estado_mm3": 5485996.189823764
+    },
+    {
+      "lado": 1,
+      "dominio": "superior_izquierdo",
+      "retirada_objetivo_mm3": 400.0000000009313,
+      "retirada_objetivo_plano_mm3": 400.0000000009313,
+      "retirada_rebajes_R6_mm3": 0.0,
+      "retirada_adicional_acceso_mm3": 40.430555262602866,
+      "reserva_objetivo_nominal_restante_mm3": 0,
+      "reserva_R6_nominal_restante_mm3": 0.0,
+      "volumen_estado_mm3": 5485555.759268501
+    },
+    {
+      "lado": -1,
+      "dominio": "principal_normal",
+      "retirada_objetivo_mm3": 18379.30016873032,
+      "retirada_objetivo_plano_mm3": 17779.300168656744,
+      "retirada_rebajes_R6_mm3": 600.0000000735745,
+      "retirada_adicional_acceso_mm3": 0.0,
+      "reserva_objetivo_nominal_restante_mm3": 0,
+      "reserva_R6_nominal_restante_mm3": 0.0,
+      "volumen_estado_mm3": 5467176.4590997705
+    },
+    {
+      "lado": -1,
+      "dominio": "superior_izquierdo",
+      "retirada_objetivo_mm3": 400.0,
+      "retirada_objetivo_plano_mm3": 400.0,
+      "retirada_rebajes_R6_mm3": 0.0,
+      "retirada_adicional_acceso_mm3": 40.430555262602866,
+      "reserva_objetivo_nominal_restante_mm3": 0,
+      "reserva_R6_nominal_restante_mm3": 0.0,
+      "volumen_estado_mm3": 5466736.028544508
+    }
+  ],
+  "contactos_conservados_tras_edm": [
+    {
+      "tipo": "base",
+      "centro_xy_mm": [
+        -550,
+        -80
+      ],
+      "area_mm2": 113.09733552923755
+    },
+    {
+      "tipo": "apriete",
+      "centro_xy_mm": [
+        -550,
+        -80
+      ],
+      "area_mm2": 113.09733552921507
+    },
+    {
+      "tipo": "base",
+      "centro_xy_mm": [
+        -80,
+        -80
+      ],
+      "area_mm2": 113.09733552923736
+    },
+    {
+      "tipo": "apriete",
+      "centro_xy_mm": [
+        -80,
+        -80
+      ],
+      "area_mm2": 113.09733552921487
+    },
+    {
+      "tipo": "base",
+      "centro_xy_mm": [
+        -350,
+        80
+      ],
+      "area_mm2": 113.09733552923755
+    },
+    {
+      "tipo": "apriete",
+      "centro_xy_mm": [
+        -350,
+        80
+      ],
+      "area_mm2": 113.09733552921507
+    }
+  ],
+  "cobertura_adyacentes": "data/fabricacion/cobertura-adyacentes-laterales-fusion.json",
+  "volumen_antes_EDM_mm3": 5506403.132926356,
+  "volumen_despues_EDM_ideal_mm3": 5466736.028544508,
+  "metodo": "Caras planas reales identificadas por y±90/normalY. Se mide plano con todos sus huecos y ademas se extruye su contorno EXTERIOR relleno: las tapas de preforma sobre bocas finales no se descuentan antes de abrirlas. Prisma2mm intersectado con preforma y estado mecanizado menos final. Prisma130mm prueba acceso normal desde fuera. Particion disjunta del rincon superior izquierdo sombreado; no confundir proyeccion de interfaz con toda banda.",
+  "metodo_estratos": "Particion disjunta del objetivo de2mm a distancias0,.001,.01,.1,.7,1,1.5,2mm del plano final. En cada estrato se intersecta la reserva CNC con prisma y caja, menos final; volumen/espesor es seccion media geometrica. Se conserva no aditividad BRep menor1mm3 por dominio, misma tolerancia de particion del barrido; no se reparte ni sustituye el volumen objetivo original. No es area instantanea maxima, area electrica activa ni simulacion de descarga. En rincon a45grados la particion sigue normalY, no profundidad del ram. Retirada adicional de entrada se conserva aparte en estados EDM. Umbrales de inventario, no seleccion de fases de generador.",
+  "resultados": [
+    {
+      "lado": 1,
+      "area_objetivo_mm2": 30830.978029527392,
+      "dominios": [
+        {
+          "dominio": "principal_normal",
+          "profundidad_prisma_mm": 2,
+          "volumen_prisma_mm3": 77468.63677472845,
+          "invasion_final_mm3": 0,
+          "reserva_inicial_mm3": 61261.956059054755,
+          "reserva_actual_mm3": 19802.685928420855,
+          "diferencia_particion_estratos_mm3": 0.5961644774433807,
+          "tolerancia_balance_estratos_mm3": 1.0,
+          "estratos_reserva_normal": [
+            {
+              "distancia_plano_mm": [
+                0.0,
+                0.001
+              ],
+              "reserva_mm3": 30.63097802945584,
+              "seccion_media_reserva_mm2": 30630.97802945584
+            },
+            {
+              "distancia_plano_mm": [
+                0.001,
+                0.01
+              ],
+              "reserva_mm3": 129.0785026175055,
+              "seccion_media_reserva_mm2": 14342.0558463895
+            },
+            {
+              "distancia_plano_mm": [
+                0.01,
+                0.1
+              ],
+              "reserva_mm3": 1164.7102140734455,
+              "seccion_media_reserva_mm2": 12941.22460081606
+            },
+            {
+              "distancia_plano_mm": [
+                0.1,
+                0.7
+              ],
+              "reserva_mm3": 7255.619585204847,
+              "seccion_media_reserva_mm2": 12092.699308674744
+            },
+            {
+              "distancia_plano_mm": [
+                0.7,
+                1.0
+              ],
+              "reserva_mm3": 2830.355198720459,
+              "seccion_media_reserva_mm2": 9434.517329068196
+            },
+            {
+              "distancia_plano_mm": [
+                1.0,
+                1.5
+              ],
+              "reserva_mm3": 4294.390169323901,
+              "seccion_media_reserva_mm2": 8588.780338647803
+            },
+            {
+              "distancia_plano_mm": [
+                1.5,
+                2.0
+              ],
+              "reserva_mm3": 4098.497444928683,
+              "seccion_media_reserva_mm2": 8196.994889857366
+            }
+          ]
+        },
+        {
+          "dominio": "superior_izquierdo",
+          "profundidad_prisma_mm": 2,
+          "volumen_prisma_mm3": 399.99999999999926,
+          "invasion_final_mm3": 0,
+          "reserva_inicial_mm3": 399.99999999999926,
+          "reserva_actual_mm3": 399.99999999999926,
+          "diferencia_particion_estratos_mm3": -3.979039320256561e-13,
+          "tolerancia_balance_estratos_mm3": 1.0,
+          "estratos_reserva_normal": [
+            {
+              "distancia_plano_mm": [
+                0.0,
+                0.001
+              ],
+              "reserva_mm3": 0.19999999999953405,
+              "seccion_media_reserva_mm2": 199.99999999953405
+            },
+            {
+              "distancia_plano_mm": [
+                0.001,
+                0.01
+              ],
+              "reserva_mm3": 1.8000000000029117,
+              "seccion_media_reserva_mm2": 200.0000000003235
+            },
+            {
+              "distancia_plano_mm": [
+                0.01,
+                0.1
+              ],
+              "reserva_mm3": 18.000000000000696,
+              "seccion_media_reserva_mm2": 200.0000000000077
+            },
+            {
+              "distancia_plano_mm": [
+                0.1,
+                0.7
+              ],
+              "reserva_mm3": 120.00000000000469,
+              "seccion_media_reserva_mm2": 200.00000000000782
+            },
+            {
+              "distancia_plano_mm": [
+                0.7,
+                1.0
+              ],
+              "reserva_mm3": 60.00000000000234,
+              "seccion_media_reserva_mm2": 200.00000000000776
+            },
+            {
+              "distancia_plano_mm": [
+                1.0,
+                1.5
+              ],
+              "reserva_mm3": 99.99999999997982,
+              "seccion_media_reserva_mm2": 199.99999999995964
+            },
+            {
+              "distancia_plano_mm": [
+                1.5,
+                2.0
+              ],
+              "reserva_mm3": 100.00000000000888,
+              "seccion_media_reserva_mm2": 200.00000000001776
+            }
+          ]
+        },
+        {
+          "dominio": "principal_normal",
+          "profundidad_prisma_mm": 130,
+          "volumen_prisma_mm3": 5035461.390357368,
+          "invasion_final_mm3": 0
+        },
+        {
+          "dominio": "superior_izquierdo",
+          "profundidad_prisma_mm": 130,
+          "volumen_prisma_mm3": 26000.000000000022,
+          "invasion_final_mm3": 1440.2752988468137
+        }
+      ],
+      "adyacentes": [
+        {
+          "tipo": "adsk::core::Plane",
+          "radio_mm": null,
+          "area_mm2": 3144.1512682458992,
+          "caja_mm": [
+            [
+              -566.418878305483,
+              90.0,
+              0.0
+            ],
+            [
+              -566.418878305483,
+              145.0,
+              80.55914617237852
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Plane",
+          "radio_mm": null,
+          "area_mm2": 20557.621074621053,
+          "caja_mm": [
+            [
+              -604.645776498843,
+              41.1824729362312,
+              80.55914617237852
+            ],
+            [
+              -44.5188783054833,
+              145.0,
+              80.55914617237852
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Plane",
+          "radio_mm": null,
+          "area_mm2": 107.72552615571398,
+          "caja_mm": [
+            [
+              -332.418878305483,
+              90.0,
+              70.5591461723785
+            ],
+            [
+              -332.418878305483,
+              115.0,
+              80.55914617237852
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Cylinder",
+          "radio_mm": 5.9999456514212,
+          "area_mm2": 235.6200321967831,
+          "caja_mm": [
+            [
+              -332.418878305483,
+              90.0,
+              70.5591461723785
+            ],
+            [
+              -307.418878305483,
+              96.00000000000001,
+              76.55914617237852
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Plane",
+          "radio_mm": null,
+          "area_mm2": 107.72552615571394,
+          "caja_mm": [
+            [
+              -307.418878305483,
+              90.0,
+              70.5591461723785
+            ],
+            [
+              -307.418878305483,
+              115.0,
+              80.55914617237852
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Plane",
+          "radio_mm": null,
+          "area_mm2": 20557.621074621053,
+          "caja_mm": [
+            [
+              -604.645776498843,
+              41.1824729362312,
+              80.55914617237852
+            ],
+            [
+              -44.5188783054833,
+              145.0,
+              80.55914617237852
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Plane",
+          "radio_mm": null,
+          "area_mm2": 107.72566611769192,
+          "caja_mm": [
+            [
+              -69.5188783054833,
+              90.0,
+              70.5591461723785
+            ],
+            [
+              -69.5188783054833,
+              115.0,
+              80.55914617237852
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Cylinder",
+          "radio_mm": 6.000000000000001,
+          "area_mm2": 235.61944901923454,
+          "caja_mm": [
+            [
+              -69.5188783054833,
+              90.0,
+              70.5591461723785
+            ],
+            [
+              -44.5188783054833,
+              96.00000000000001,
+              76.55914617237852
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Plane",
+          "radio_mm": null,
+          "area_mm2": 7907.921645270973,
+          "caja_mm": [
+            [
+              -44.5188783054833,
+              -120.0,
+              -5.32907051820075e-15
+            ],
+            [
+              -44.5188783054833,
+              120.0,
+              80.55914617237852
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Plane",
+          "radio_mm": null,
+          "area_mm2": 15264.300918301267,
+          "caja_mm": [
+            [
+              -566.418878305483,
+              90.0,
+              4.99999999999994
+            ],
+            [
+              -44.5188783054833,
+              120.0,
+              4.99999999999994
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Cylinder",
+          "radio_mm": 15.0,
+          "area_mm2": 4150.373676193698,
+          "caja_mm": [
+            [
+              -391.918878305483,
+              45.9631675836861,
+              15.0
+            ],
+            [
+              -361.918878305483,
+              90.0,
+              45.0
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Cylinder",
+          "radio_mm": 15.0,
+          "area_mm2": 4150.373676193698,
+          "caja_mm": [
+            [
+              -277.9188783054831,
+              45.9631675836861,
+              15.0
+            ],
+            [
+              -247.91887830548305,
+              90.0,
+              45.0
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Cylinder",
+          "radio_mm": 15.0,
+          "area_mm2": 4150.373676193698,
+          "caja_mm": [
+            [
+              -163.918878305483,
+              45.9631675836861,
+              15.0
+            ],
+            [
+              -133.918878305483,
+              90.0,
+              45.0
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Cylinder",
+          "radio_mm": 15.0,
+          "area_mm2": 4150.373676193698,
+          "caja_mm": [
+            [
+              -505.918878305483,
+              45.9631675836861,
+              15.0
+            ],
+            [
+              -475.918878305483,
+              90.0,
+              45.0
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Cylinder",
+          "radio_mm": 2.50000000001162,
+          "area_mm2": 157.07963268021913,
+          "caja_mm": [
+            [
+              -530.4188783054957,
+              80.0,
+              42.99999999998809
+            ],
+            [
+              -525.4188783054722,
+              90.0,
+              48.000000000011326
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Cylinder",
+          "radio_mm": 2.50000000001162,
+          "area_mm2": 157.07963268021913,
+          "caja_mm": [
+            [
+              -530.4188783054957,
+              80.0,
+              11.999999999988782
+            ],
+            [
+              -525.4188783054722,
+              90.0,
+              17.000000000012022
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Cylinder",
+          "radio_mm": 10.0,
+          "area_mm2": 157.07963267948966,
+          "caja_mm": [
+            [
+              -233.41887830548302,
+              80.0,
+              34.9999999999995
+            ],
+            [
+              -223.41887830548302,
+              90.0,
+              44.9999999999995
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Plane",
+          "radio_mm": null,
+          "area_mm2": 100.0,
+          "caja_mm": [
+            [
+              -233.41887830548302,
+              80.0,
+              24.999999999999503
+            ],
+            [
+              -233.41887830548302,
+              90.0,
+              34.9999999999995
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Cylinder",
+          "radio_mm": 10.0,
+          "area_mm2": 157.07963267948966,
+          "caja_mm": [
+            [
+              -233.41887830548302,
+              80.0,
+              14.999999999999503
+            ],
+            [
+              -223.41887830548302,
+              90.0,
+              24.999999999999503
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Plane",
+          "radio_mm": null,
+          "area_mm2": 350.00000000000034,
+          "caja_mm": [
+            [
+              -223.41887830548302,
+              80.0,
+              14.999999999999503
+            ],
+            [
+              -188.418878305483,
+              90.0,
+              14.999999999999503
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Cylinder",
+          "radio_mm": 10.0,
+          "area_mm2": 157.07963267948966,
+          "caja_mm": [
+            [
+              -188.418878305483,
+              80.0,
+              14.999999999999503
+            ],
+            [
+              -178.418878305483,
+              90.0,
+              24.999999999999503
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Plane",
+          "radio_mm": null,
+          "area_mm2": 100.0,
+          "caja_mm": [
+            [
+              -178.418878305483,
+              80.0,
+              24.999999999999503
+            ],
+            [
+              -178.418878305483,
+              90.0,
+              34.9999999999995
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Cylinder",
+          "radio_mm": 10.0,
+          "area_mm2": 157.07963267948966,
+          "caja_mm": [
+            [
+              -188.418878305483,
+              80.0,
+              34.9999999999995
+            ],
+            [
+              -178.418878305483,
+              90.0,
+              44.9999999999995
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Plane",
+          "radio_mm": null,
+          "area_mm2": 350.00000000000034,
+          "caja_mm": [
+            [
+              -223.41887830548302,
+              80.0,
+              44.9999999999995
+            ],
+            [
+              -188.418878305483,
+              90.0,
+              44.9999999999995
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Plane",
+          "radio_mm": null,
+          "area_mm2": 300.0,
+          "caja_mm": [
+            [
+              -329.418878305483,
+              80.0,
+              14.999999999999503
+            ],
+            [
+              -329.418878305483,
+              90.0,
+              44.9999999999995
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Plane",
+          "radio_mm": null,
+          "area_mm2": 79.99999999999972,
+          "caja_mm": [
+            [
+              -337.418878305483,
+              80.0,
+              44.9999999999995
+            ],
+            [
+              -329.418878305483,
+              90.0,
+              44.9999999999995
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Cylinder",
+          "radio_mm": 10.0,
+          "area_mm2": 157.07963267948966,
+          "caja_mm": [
+            [
+              -347.418878305483,
+              80.0,
+              34.9999999999995
+            ],
+            [
+              -337.418878305483,
+              90.0,
+              44.9999999999995
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Plane",
+          "radio_mm": null,
+          "area_mm2": 100.0,
+          "caja_mm": [
+            [
+              -347.418878305483,
+              80.0,
+              24.999999999999503
+            ],
+            [
+              -347.418878305483,
+              90.0,
+              34.9999999999995
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Cylinder",
+          "radio_mm": 10.0,
+          "area_mm2": 157.07963267948966,
+          "caja_mm": [
+            [
+              -347.418878305483,
+              80.0,
+              14.999999999999503
+            ],
+            [
+              -337.418878305483,
+              90.0,
+              24.999999999999503
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Plane",
+          "radio_mm": null,
+          "area_mm2": 79.99999999999972,
+          "caja_mm": [
+            [
+              -337.418878305483,
+              80.0,
+              14.999999999999503
+            ],
+            [
+              -329.418878305483,
+              90.0,
+              14.999999999999503
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Plane",
+          "radio_mm": null,
+          "area_mm2": 300.0,
+          "caja_mm": [
+            [
+              -310.4188783054831,
+              80.0,
+              14.999999999999503
+            ],
+            [
+              -310.4188783054831,
+              90.0,
+              44.9999999999995
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Plane",
+          "radio_mm": null,
+          "area_mm2": 80.00000000000007,
+          "caja_mm": [
+            [
+              -310.4188783054831,
+              80.0,
+              14.999999999999503
+            ],
+            [
+              -302.418878305483,
+              90.0,
+              14.999999999999503
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Cylinder",
+          "radio_mm": 10.0,
+          "area_mm2": 157.07963267948966,
+          "caja_mm": [
+            [
+              -302.418878305483,
+              80.0,
+              14.999999999999503
+            ],
+            [
+              -292.418878305483,
+              90.0,
+              24.999999999999503
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Plane",
+          "radio_mm": null,
+          "area_mm2": 100.0,
+          "caja_mm": [
+            [
+              -292.418878305483,
+              80.0,
+              24.999999999999503
+            ],
+            [
+              -292.418878305483,
+              90.0,
+              34.9999999999995
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Cylinder",
+          "radio_mm": 10.0,
+          "area_mm2": 157.07963267948966,
+          "caja_mm": [
+            [
+              -302.418878305483,
+              80.0,
+              34.9999999999995
+            ],
+            [
+              -292.418878305483,
+              90.0,
+              44.9999999999995
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Plane",
+          "radio_mm": null,
+          "area_mm2": 80.00000000000007,
+          "caja_mm": [
+            [
+              -310.4188783054831,
+              80.0,
+              44.9999999999995
+            ],
+            [
+              -302.418878305483,
+              90.0,
+              44.9999999999995
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Cylinder",
+          "radio_mm": 10.0,
+          "area_mm2": 157.07963267948966,
+          "caja_mm": [
+            [
+              -416.4188783054831,
+              80.0,
+              14.999999999999503
+            ],
+            [
+              -406.4188783054831,
+              90.0,
+              24.999999999999503
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Plane",
+          "radio_mm": null,
+          "area_mm2": 100.0,
+          "caja_mm": [
+            [
+              -406.4188783054831,
+              80.0,
+              24.999999999999503
+            ],
+            [
+              -406.4188783054831,
+              90.0,
+              34.9999999999995
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Cylinder",
+          "radio_mm": 10.0,
+          "area_mm2": 157.07963267948966,
+          "caja_mm": [
+            [
+              -416.4188783054831,
+              80.0,
+              34.9999999999995
+            ],
+            [
+              -406.4188783054831,
+              90.0,
+              44.9999999999995
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Plane",
+          "radio_mm": null,
+          "area_mm2": 350.0000000000046,
+          "caja_mm": [
+            [
+              -451.4188783054831,
+              80.0,
+              44.9999999999995
+            ],
+            [
+              -416.4188783054831,
+              90.0,
+              44.9999999999995
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Cylinder",
+          "radio_mm": 10.0,
+          "area_mm2": 157.07963267948503,
+          "caja_mm": [
+            [
+              -461.4188783054831,
+              80.0,
+              34.9999999999995
+            ],
+            [
+              -451.4188783054831,
+              90.0,
+              44.9999999999995
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Plane",
+          "radio_mm": null,
+          "area_mm2": 100.0,
+          "caja_mm": [
+            [
+              -461.4188783054831,
+              80.0,
+              24.999999999999503
+            ],
+            [
+              -461.4188783054831,
+              90.0,
+              34.9999999999995
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Cylinder",
+          "radio_mm": 10.0,
+          "area_mm2": 157.07963267948966,
+          "caja_mm": [
+            [
+              -461.4188783054831,
+              80.0,
+              14.999999999999503
+            ],
+            [
+              -451.4188783054831,
+              90.0,
+              24.999999999999503
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Plane",
+          "radio_mm": null,
+          "area_mm2": 350.0,
+          "caja_mm": [
+            [
+              -451.4188783054831,
+              80.0,
+              14.999999999999503
+            ],
+            [
+              -416.4188783054831,
+              90.0,
+              14.999999999999503
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Cylinder",
+          "radio_mm": 10.0,
+          "area_mm2": 157.07963267948966,
+          "caja_mm": [
+            [
+              -96.51887830548331,
+              80.0,
+              34.9999999999995
+            ],
+            [
+              -86.51887830548331,
+              90.0,
+              44.9999999999995
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Plane",
+          "radio_mm": null,
+          "area_mm2": 100.0,
+          "caja_mm": [
+            [
+              -96.51887830548331,
+              80.0,
+              24.999999999999503
+            ],
+            [
+              -96.51887830548331,
+              90.0,
+              34.9999999999995
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Cylinder",
+          "radio_mm": 10.0,
+          "area_mm2": 157.07963267948966,
+          "caja_mm": [
+            [
+              -96.51887830548331,
+              80.0,
+              14.999999999999503
+            ],
+            [
+              -86.51887830548331,
+              90.0,
+              24.999999999999503
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Plane",
+          "radio_mm": null,
+          "area_mm2": 200.00000000000065,
+          "caja_mm": [
+            [
+              -86.51887830548331,
+              80.0,
+              14.999999999999503
+            ],
+            [
+              -66.5188783054833,
+              90.0,
+              14.999999999999503
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Cylinder",
+          "radio_mm": 10.0,
+          "area_mm2": 157.07963267948918,
+          "caja_mm": [
+            [
+              -66.5188783054833,
+              80.0,
+              14.999999999999503
+            ],
+            [
+              -56.5188783054833,
+              90.0,
+              24.999999999999503
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Plane",
+          "radio_mm": null,
+          "area_mm2": 100.0,
+          "caja_mm": [
+            [
+              -56.5188783054833,
+              80.0,
+              24.999999999999503
+            ],
+            [
+              -56.5188783054833,
+              90.0,
+              34.9999999999995
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Cylinder",
+          "radio_mm": 10.0,
+          "area_mm2": 157.07963267948966,
+          "caja_mm": [
+            [
+              -66.5188783054833,
+              80.0,
+              34.9999999999995
+            ],
+            [
+              -56.5188783054833,
+              90.0,
+              44.9999999999995
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Plane",
+          "radio_mm": null,
+          "area_mm2": 200.00000000000014,
+          "caja_mm": [
+            [
+              -86.51887830548331,
+              80.0,
+              44.9999999999995
+            ],
+            [
+              -66.5188783054833,
+              90.0,
+              44.9999999999995
+            ]
+          ]
+        }
+      ],
+      "reserva_planos_sin_bocas_mm3": 20202.685937302493,
+      "area_proyeccion_exterior_mm2": 38934.31838736436,
+      "area_bocas_proyectada_mm2": 8103.340357836965,
+      "diferencia_integracion_bocas_mm3": -8.881637768354267e-06,
+      "reserva_tapas_bocas_mm3": 0
+    },
+    {
+      "lado": -1,
+      "area_objetivo_mm2": 30026.730310208404,
+      "dominios": [
+        {
+          "dominio": "principal_normal",
+          "profundidad_prisma_mm": 2,
+          "volumen_prisma_mm3": 77468.63677472844,
+          "invasion_final_mm3": 0,
+          "reserva_inicial_mm3": 59653.46062041626,
+          "reserva_actual_mm3": 17776.962045260036,
+          "diferencia_particion_estratos_mm3": -0.3464182534480642,
+          "tolerancia_balance_estratos_mm3": 1.0,
+          "estratos_reserva_normal": [
+            {
+              "distancia_plano_mm": [
+                0.0,
+                0.001
+              ],
+              "reserva_mm3": 29.826730310138714,
+              "seccion_media_reserva_mm2": 29826.730310138715
+            },
+            {
+              "distancia_plano_mm": [
+                0.001,
+                0.01
+              ],
+              "reserva_mm3": 107.64198032645291,
+              "seccion_media_reserva_mm2": 11960.220036272543
+            },
+            {
+              "distancia_plano_mm": [
+                0.01,
+                0.1
+              ],
+              "reserva_mm3": 938.4003978061703,
+              "seccion_media_reserva_mm2": 10426.671086735225
+            },
+            {
+              "distancia_plano_mm": [
+                0.1,
+                0.7
+              ],
+              "reserva_mm3": 5701.8680101717055,
+              "seccion_media_reserva_mm2": 9503.113350286176
+            },
+            {
+              "distancia_plano_mm": [
+                0.7,
+                1.0
+              ],
+              "reserva_mm3": 2659.2744032789187,
+              "seccion_media_reserva_mm2": 8864.248010929728
+            },
+            {
+              "distancia_plano_mm": [
+                1.0,
+                1.5
+              ],
+              "reserva_mm3": 4260.300490264351,
+              "seccion_media_reserva_mm2": 8520.600980528701
+            },
+            {
+              "distancia_plano_mm": [
+                1.5,
+                2.0
+              ],
+              "reserva_mm3": 4079.3036148488522,
+              "seccion_media_reserva_mm2": 8158.6072296977045
+            }
+          ]
+        },
+        {
+          "dominio": "superior_izquierdo",
+          "profundidad_prisma_mm": 2,
+          "volumen_prisma_mm3": 399.9999999999986,
+          "invasion_final_mm3": 0,
+          "reserva_inicial_mm3": 399.9999999999986,
+          "reserva_actual_mm3": 399.9999999999986,
+          "diferencia_particion_estratos_mm3": 1.7053025658242404e-13,
+          "tolerancia_balance_estratos_mm3": 1.0,
+          "estratos_reserva_normal": [
+            {
+              "distancia_plano_mm": [
+                0.0,
+                0.001
+              ],
+              "reserva_mm3": 0.19999999999953388,
+              "seccion_media_reserva_mm2": 199.99999999953388
+            },
+            {
+              "distancia_plano_mm": [
+                0.001,
+                0.01
+              ],
+              "reserva_mm3": 1.8000000000029117,
+              "seccion_media_reserva_mm2": 200.0000000003235
+            },
+            {
+              "distancia_plano_mm": [
+                0.01,
+                0.1
+              ],
+              "reserva_mm3": 18.000000000000696,
+              "seccion_media_reserva_mm2": 200.0000000000077
+            },
+            {
+              "distancia_plano_mm": [
+                0.1,
+                0.7
+              ],
+              "reserva_mm3": 120.00000000000466,
+              "seccion_media_reserva_mm2": 200.0000000000078
+            },
+            {
+              "distancia_plano_mm": [
+                0.7,
+                1.0
+              ],
+              "reserva_mm3": 60.00000000000234,
+              "seccion_media_reserva_mm2": 200.00000000000776
+            },
+            {
+              "distancia_plano_mm": [
+                1.0,
+                1.5
+              ],
+              "reserva_mm3": 99.99999999997982,
+              "seccion_media_reserva_mm2": 199.99999999995964
+            },
+            {
+              "distancia_plano_mm": [
+                1.5,
+                2.0
+              ],
+              "reserva_mm3": 100.00000000000881,
+              "seccion_media_reserva_mm2": 200.00000000001762
+            }
+          ]
+        },
+        {
+          "dominio": "principal_normal",
+          "profundidad_prisma_mm": 130,
+          "volumen_prisma_mm3": 5035461.390357367,
+          "invasion_final_mm3": 0
+        },
+        {
+          "dominio": "superior_izquierdo",
+          "profundidad_prisma_mm": 130,
+          "volumen_prisma_mm3": 26000.000000000022,
+          "invasion_final_mm3": 1440.2725139162305
+        }
+      ],
+      "adyacentes": [
+        {
+          "tipo": "adsk::core::Plane",
+          "radio_mm": null,
+          "area_mm2": 7907.921645270973,
+          "caja_mm": [
+            [
+              -44.5188783054833,
+              -120.0,
+              -5.32907051820075e-15
+            ],
+            [
+              -44.5188783054833,
+              120.0,
+              80.55914617237852
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Cylinder",
+          "radio_mm": 6.000000000000001,
+          "area_mm2": 235.61944901923454,
+          "caja_mm": [
+            [
+              -69.5188783054833,
+              -96.00000000000001,
+              70.5591461723785
+            ],
+            [
+              -44.5188783054833,
+              -89.99999999999991,
+              76.55914617237852
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Plane",
+          "radio_mm": null,
+          "area_mm2": 107.72566611769199,
+          "caja_mm": [
+            [
+              -69.5188783054833,
+              -115.0,
+              70.5591461723785
+            ],
+            [
+              -69.5188783054833,
+              -90.0,
+              80.55914617237852
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Plane",
+          "radio_mm": null,
+          "area_mm2": 20009.986740269396,
+          "caja_mm": [
+            [
+              -591.418878305483,
+              -125.0,
+              80.55914617237852
+            ],
+            [
+              -44.5188783054833,
+              -39.66831549781279,
+              80.55914617237852
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Plane",
+          "radio_mm": null,
+          "area_mm2": 107.7255261557144,
+          "caja_mm": [
+            [
+              -307.418878305483,
+              -115.0,
+              70.5591461723785
+            ],
+            [
+              -307.418878305483,
+              -90.0,
+              80.55914617237852
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Cylinder",
+          "radio_mm": 5.99994565142124,
+          "area_mm2": 235.62003219678223,
+          "caja_mm": [
+            [
+              -332.418878305483,
+              -96.00000000000001,
+              70.5591461723785
+            ],
+            [
+              -307.418878305483,
+              -90.0,
+              76.55914617237852
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Plane",
+          "radio_mm": null,
+          "area_mm2": 107.72552615571433,
+          "caja_mm": [
+            [
+              -332.418878305483,
+              -115.0,
+              70.5591461723785
+            ],
+            [
+              -332.418878305483,
+              -90.0,
+              80.55914617237852
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Plane",
+          "radio_mm": null,
+          "area_mm2": 20009.986740269396,
+          "caja_mm": [
+            [
+              -591.418878305483,
+              -125.0,
+              80.55914617237852
+            ],
+            [
+              -44.5188783054833,
+              -39.66831549781279,
+              80.55914617237852
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Plane",
+          "radio_mm": null,
+          "area_mm2": 2469.570116033258,
+          "caja_mm": [
+            [
+              -566.418878305483,
+              -125.0,
+              0.0
+            ],
+            [
+              -566.418878305483,
+              -89.99999999999991,
+              80.55914617237852
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Plane",
+          "radio_mm": null,
+          "area_mm2": 15264.300918301267,
+          "caja_mm": [
+            [
+              -566.418878305483,
+              -120.0,
+              4.99999999999994
+            ],
+            [
+              -44.5188783054833,
+              -90.0,
+              4.99999999999994
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Cylinder",
+          "radio_mm": 17.0,
+          "area_mm2": 4115.229775555352,
+          "caja_mm": [
+            [
+              -393.9188783054831,
+              -90.0,
+              13.5
+            ],
+            [
+              -359.918878305483,
+              -51.472990544789106,
+              47.5
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Cylinder",
+          "radio_mm": 17.0,
+          "area_mm2": 4115.229775555352,
+          "caja_mm": [
+            [
+              -279.918878305483,
+              -90.0,
+              13.5
+            ],
+            [
+              -245.91887830548305,
+              -51.472990544789106,
+              47.5
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Cylinder",
+          "radio_mm": 17.0,
+          "area_mm2": 4115.229775555352,
+          "caja_mm": [
+            [
+              -165.918878305483,
+              -90.0,
+              13.5
+            ],
+            [
+              -131.918878305483,
+              -51.472990544789106,
+              47.5
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Cylinder",
+          "radio_mm": 17.0,
+          "area_mm2": 4115.229775555352,
+          "caja_mm": [
+            [
+              -507.9188783054831,
+              -90.0,
+              13.5
+            ],
+            [
+              -473.91887830548296,
+              -51.472990544789106,
+              47.5
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Cylinder",
+          "radio_mm": 2.50000000001162,
+          "area_mm2": 157.07963268021913,
+          "caja_mm": [
+            [
+              -530.4188783054956,
+              -90.0,
+              42.999999999988106
+            ],
+            [
+              -525.4188783054722,
+              -80.0,
+              48.000000000011305
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Cylinder",
+          "radio_mm": 2.50000000001162,
+          "area_mm2": 157.07963268021913,
+          "caja_mm": [
+            [
+              -530.4188783054956,
+              -90.0,
+              11.999999999988802
+            ],
+            [
+              -525.4188783054722,
+              -80.0,
+              17.000000000012
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Plane",
+          "radio_mm": null,
+          "area_mm2": 350.00000000000034,
+          "caja_mm": [
+            [
+              -223.41887830548302,
+              -90.0,
+              44.9999999999995
+            ],
+            [
+              -188.418878305483,
+              -80.0,
+              44.9999999999995
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Cylinder",
+          "radio_mm": 10.0,
+          "area_mm2": 157.07963267948864,
+          "caja_mm": [
+            [
+              -188.418878305483,
+              -90.0,
+              34.9999999999996
+            ],
+            [
+              -178.418878305483,
+              -80.0,
+              44.9999999999995
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Plane",
+          "radio_mm": null,
+          "area_mm2": 100.00000000000102,
+          "caja_mm": [
+            [
+              -178.418878305483,
+              -90.0,
+              24.999999999999503
+            ],
+            [
+              -178.418878305483,
+              -80.0,
+              34.9999999999996
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Cylinder",
+          "radio_mm": 10.0,
+          "area_mm2": 157.07963267948966,
+          "caja_mm": [
+            [
+              -188.418878305483,
+              -90.0,
+              14.999999999999503
+            ],
+            [
+              -178.418878305483,
+              -80.0,
+              24.999999999999503
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Plane",
+          "radio_mm": null,
+          "area_mm2": 350.00000000000034,
+          "caja_mm": [
+            [
+              -223.41887830548302,
+              -90.0,
+              14.999999999999503
+            ],
+            [
+              -188.418878305483,
+              -80.0,
+              14.999999999999503
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Cylinder",
+          "radio_mm": 10.0,
+          "area_mm2": 157.07963267948966,
+          "caja_mm": [
+            [
+              -233.41887830548302,
+              -90.0,
+              14.999999999999503
+            ],
+            [
+              -223.41887830548302,
+              -80.0,
+              24.999999999999503
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Plane",
+          "radio_mm": null,
+          "area_mm2": 100.0,
+          "caja_mm": [
+            [
+              -233.41887830548302,
+              -90.0,
+              24.999999999999503
+            ],
+            [
+              -233.41887830548302,
+              -80.0,
+              34.9999999999995
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Cylinder",
+          "radio_mm": 10.0,
+          "area_mm2": 157.07963267948966,
+          "caja_mm": [
+            [
+              -233.41887830548302,
+              -90.0,
+              34.9999999999995
+            ],
+            [
+              -223.41887830548302,
+              -80.0,
+              44.9999999999995
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Plane",
+          "radio_mm": null,
+          "area_mm2": 79.99999999999972,
+          "caja_mm": [
+            [
+              -337.418878305483,
+              -90.0,
+              14.999999999999503
+            ],
+            [
+              -329.418878305483,
+              -80.0,
+              14.999999999999503
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Cylinder",
+          "radio_mm": 10.0,
+          "area_mm2": 157.07963267949015,
+          "caja_mm": [
+            [
+              -347.418878305483,
+              -90.0,
+              14.999999999999503
+            ],
+            [
+              -337.418878305483,
+              -80.0,
+              24.999999999999602
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Plane",
+          "radio_mm": null,
+          "area_mm2": 99.99999999999952,
+          "caja_mm": [
+            [
+              -347.418878305483,
+              -90.0,
+              24.999999999999602
+            ],
+            [
+              -347.418878305483,
+              -80.0,
+              34.9999999999995
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Cylinder",
+          "radio_mm": 10.0,
+          "area_mm2": 157.07963267948966,
+          "caja_mm": [
+            [
+              -347.418878305483,
+              -90.0,
+              34.9999999999995
+            ],
+            [
+              -337.418878305483,
+              -80.0,
+              44.9999999999995
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Plane",
+          "radio_mm": null,
+          "area_mm2": 79.99999999999972,
+          "caja_mm": [
+            [
+              -337.418878305483,
+              -90.0,
+              44.9999999999995
+            ],
+            [
+              -329.418878305483,
+              -80.0,
+              44.9999999999995
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Plane",
+          "radio_mm": null,
+          "area_mm2": 300.0,
+          "caja_mm": [
+            [
+              -329.418878305483,
+              -90.0,
+              14.999999999999503
+            ],
+            [
+              -329.418878305483,
+              -80.0,
+              44.9999999999995
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Plane",
+          "radio_mm": null,
+          "area_mm2": 80.00000000000007,
+          "caja_mm": [
+            [
+              -310.4188783054831,
+              -90.0,
+              44.9999999999995
+            ],
+            [
+              -302.418878305483,
+              -80.0,
+              44.9999999999995
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Cylinder",
+          "radio_mm": 10.0,
+          "area_mm2": 157.07963267948966,
+          "caja_mm": [
+            [
+              -302.418878305483,
+              -90.0,
+              34.9999999999995
+            ],
+            [
+              -292.418878305483,
+              -80.0,
+              44.9999999999995
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Plane",
+          "radio_mm": null,
+          "area_mm2": 100.0,
+          "caja_mm": [
+            [
+              -292.418878305483,
+              -90.0,
+              24.999999999999503
+            ],
+            [
+              -292.418878305483,
+              -80.0,
+              34.9999999999995
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Cylinder",
+          "radio_mm": 10.0,
+          "area_mm2": 157.07963267948966,
+          "caja_mm": [
+            [
+              -302.418878305483,
+              -90.0,
+              14.999999999999503
+            ],
+            [
+              -292.418878305483,
+              -80.0,
+              24.999999999999503
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Plane",
+          "radio_mm": null,
+          "area_mm2": 80.00000000000007,
+          "caja_mm": [
+            [
+              -310.4188783054831,
+              -90.0,
+              14.999999999999503
+            ],
+            [
+              -302.418878305483,
+              -80.0,
+              14.999999999999503
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Plane",
+          "radio_mm": null,
+          "area_mm2": 300.0,
+          "caja_mm": [
+            [
+              -310.4188783054831,
+              -90.0,
+              14.999999999999503
+            ],
+            [
+              -310.4188783054831,
+              -80.0,
+              44.9999999999995
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Plane",
+          "radio_mm": null,
+          "area_mm2": 350.0,
+          "caja_mm": [
+            [
+              -451.4188783054831,
+              -90.0,
+              14.999999999999503
+            ],
+            [
+              -416.4188783054831,
+              -80.0,
+              14.999999999999503
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Cylinder",
+          "radio_mm": 10.0,
+          "area_mm2": 157.07963267949015,
+          "caja_mm": [
+            [
+              -461.4188783054831,
+              -90.0,
+              14.999999999999503
+            ],
+            [
+              -451.4188783054831,
+              -80.0,
+              24.999999999999602
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Plane",
+          "radio_mm": null,
+          "area_mm2": 99.99999999999952,
+          "caja_mm": [
+            [
+              -461.4188783054831,
+              -90.0,
+              24.999999999999602
+            ],
+            [
+              -461.4188783054831,
+              -80.0,
+              34.9999999999995
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Cylinder",
+          "radio_mm": 10.0,
+          "area_mm2": 157.07963267948966,
+          "caja_mm": [
+            [
+              -461.4188783054831,
+              -90.0,
+              34.9999999999995
+            ],
+            [
+              -451.4188783054831,
+              -80.0,
+              44.9999999999995
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Plane",
+          "radio_mm": null,
+          "area_mm2": 349.9999999999954,
+          "caja_mm": [
+            [
+              -451.4188783054831,
+              -90.0,
+              44.9999999999995
+            ],
+            [
+              -416.4188783054831,
+              -80.0,
+              44.9999999999995
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Cylinder",
+          "radio_mm": 10.0,
+          "area_mm2": 157.07963267949427,
+          "caja_mm": [
+            [
+              -416.4188783054831,
+              -90.0,
+              34.9999999999995
+            ],
+            [
+              -406.4188783054831,
+              -80.0,
+              44.9999999999995
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Plane",
+          "radio_mm": null,
+          "area_mm2": 100.0,
+          "caja_mm": [
+            [
+              -406.4188783054831,
+              -90.0,
+              24.999999999999503
+            ],
+            [
+              -406.4188783054831,
+              -80.0,
+              34.9999999999995
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Cylinder",
+          "radio_mm": 10.0,
+          "area_mm2": 157.07963267948966,
+          "caja_mm": [
+            [
+              -416.4188783054831,
+              -90.0,
+              14.999999999999503
+            ],
+            [
+              -406.4188783054831,
+              -80.0,
+              24.999999999999503
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Plane",
+          "radio_mm": null,
+          "area_mm2": 200.00000000000014,
+          "caja_mm": [
+            [
+              -86.51887830548331,
+              -90.0,
+              44.9999999999995
+            ],
+            [
+              -66.5188783054833,
+              -80.0,
+              44.9999999999995
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Cylinder",
+          "radio_mm": 10.0,
+          "area_mm2": 157.07963267948966,
+          "caja_mm": [
+            [
+              -66.5188783054833,
+              -90.0,
+              34.9999999999995
+            ],
+            [
+              -56.5188783054833,
+              -80.0,
+              44.9999999999995
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Plane",
+          "radio_mm": null,
+          "area_mm2": 100.0,
+          "caja_mm": [
+            [
+              -56.5188783054833,
+              -90.0,
+              24.999999999999503
+            ],
+            [
+              -56.5188783054833,
+              -80.0,
+              34.9999999999995
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Cylinder",
+          "radio_mm": 10.0,
+          "area_mm2": 157.07963267948966,
+          "caja_mm": [
+            [
+              -66.5188783054833,
+              -90.0,
+              14.999999999999503
+            ],
+            [
+              -56.5188783054833,
+              -80.0,
+              24.999999999999503
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Plane",
+          "radio_mm": null,
+          "area_mm2": 199.9999999999996,
+          "caja_mm": [
+            [
+              -86.51887830548331,
+              -90.0,
+              14.999999999999503
+            ],
+            [
+              -66.5188783054833,
+              -80.0,
+              14.999999999999503
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Cylinder",
+          "radio_mm": 10.0,
+          "area_mm2": 157.0796326794907,
+          "caja_mm": [
+            [
+              -96.51887830548331,
+              -90.0,
+              14.999999999999503
+            ],
+            [
+              -86.51887830548331,
+              -80.0,
+              24.999999999999602
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Plane",
+          "radio_mm": null,
+          "area_mm2": 99.99999999999952,
+          "caja_mm": [
+            [
+              -96.51887830548331,
+              -90.0,
+              24.999999999999602
+            ],
+            [
+              -96.51887830548331,
+              -80.0,
+              34.9999999999995
+            ]
+          ]
+        },
+        {
+          "tipo": "adsk::core::Cylinder",
+          "radio_mm": 10.0,
+          "area_mm2": 157.07963267948966,
+          "caja_mm": [
+            [
+              -96.51887830548331,
+              -90.0,
+              34.9999999999995
+            ],
+            [
+              -86.51887830548331,
+              -80.0,
+              44.9999999999995
+            ]
+          ]
+        }
+      ],
+      "reserva_planos_sin_bocas_mm3": 18176.959552031014,
+      "area_proyeccion_exterior_mm2": 38934.31838736436,
+      "area_bocas_proyectada_mm2": 8907.588077155953,
+      "diferencia_integracion_bocas_mm3": 0.002493229021638399,
+      "reserva_tapas_bocas_mm3": 0
+    }
+  ],
+  "alcance": "Inventario y estados BRep nominales. Estado EDM usa envolvente ideal de descarga sobre proyeccion objetivo y rebajesR6 asignados, mas reserva intersectada por cuerpo conductor en entrada; R6 se resta antes del conductor para no contarlo tambien como acceso. No simula descargas ni acredita gap real. Reserva1um de acabado no representada por este cierre ideal exacto. Destino de adyacentes en cobertura-adyacentes-laterales-fusion.json, sin atribuir mecanizado a paredes conservadas de conductos."
+}
