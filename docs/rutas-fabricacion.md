@@ -793,6 +793,24 @@ publicado de área no acreditan la tecnología del frente. Si esta exige
 segmentar, habrá que actualizar electrodos, cambios y tiempos; no se
 presupone que conserve el ciclo del frente completo.
 
+La [comprobación EDM](../data/fabricacion/comprobacion-edm-laterales.json)
+resuelve el balance de cuatro retiradas nominales: 39.667,104 mm³ en total,
+incluidos 80,861 mm³ adicionales por el cuerpo conductor en la entrada.
+Los 1.200 mm³ de los cuatro rebajes R6 están incluidos en el objetivo
+principal, antes de restar el conductor; no se vuelven a contar como acceso.
+Los prismas objetivo quedan sin reserva en el estado ideal y los seis
+contactos conservan su huella completa. Esto no es simulación de descarga:
+no demuestra que el gap real, desgaste o perfil afectado reproduzcan esa
+sustracción, ni que todas las caras adyacentes deban mecanizarse. La
+[cobertura de adyacentes](../data/fabricacion/cobertura-adyacentes-laterales-fusion.json)
+asigna las 51 caras únicas por lado: 102 relaciones cara–lateral, con
+86 entradas conservadas por coincidencia de hojas BRep, 10 de rebajes/endwalls
+R6 al principal conformado, cuatro bordes al EDM lateral y dos cierres a
+CUL-01.2. La cara del extremo compartida por ambos lados se cuenta en cada
+relación, sin duplicar volumen ni tiempo. No quedan
+adyacentes sin destino. Las paredes y radios de conductos conservados no
+reciben una nueva operación ni un tiempo de corte inventado.
+
 Los cuatro rebajes R6 desplazan su centro desde |Y| = 98 en la preforma
 hasta 96 mm en el final; cada uno conserva 300 mm³ tras el CNC. La
 ampliación conformada del principal reproduce esos frentes y protege sus
@@ -801,6 +819,116 @@ de 20 mm, sus retiradas y el montaje completo permanecen sin invasión
 nominal del final ni del útil. Se mantienen las cuatro poses y los contactos,
 con reserva R6 ideal nula. Es cobertura BRep; no simulación de descarga ni
 demostración de gap físico.
+
+La misma ficha divide cada uno de los cuatro dominios en siete estratos
+normales al plano, 28 en total. Permite distinguir la proyección completa
+de la sección media de reserva a diferentes profundidades. Volumen dividido
+por espesor no es área eléctrica activa ni máximo instantáneo. La
+partición conserva su no aditividad BRep, hasta 0,596 mm³, dentro del límite
+de 1 mm³ utilizado en estas particiones; no la reparte entre estratos ni
+sustituye el volumen objetivo original. Los cortes a 1 µm, 0,01 y 0,1 mm,
+entre otros, son umbrales de inventario, no fases seleccionadas del generador.
+
+El cálculo de amarre incluye 32.768 casos en cuatro orientaciones: peso
+hasta 200 N, desplazamiento del centroide acotado por la retirada y una
+envolvente simultánea de perturbación de ±100 N por eje y ±1 N·m libre.
+La perturbación es una capacidad de admisión de estudio para lavado y
+manipulación, no una fuerza EDM medida ni una carga nula por falta de
+contacto. Con tres aprietes nominales de 5.000 N y las sensibilidades del
+caso CUL-LAT-DESB se mantiene contacto sin deslizar; la presión media
+máxima es 55,233 MPa. La comprobación no dimensiona anclajes, cunas,
+portaelectrodo, puente ni deformación de la pieza.
+
+Los subcasos CUL-LAT-DESB y CUL-LAT-EDM incluyen ya una
+[definición elástica específica](../data/fabricacion/casos-comprobacion-amarres.json#/definicion_operativa)
+sin ejecutar FEM: estados intermedios, materiales de hipótesis, contactos,
+secuencia de precarga y mecanizado, cargas y geometría descargada a evaluar.
+La cuota de planitud lateral es 0,009 mm conforme al protocolo de rigidez;
+no se aplica al desplazamiento absoluto máximo ni se sustituye por la
+presión o las reacciones del cálculo rígido. Se conserva la dependencia de
+deformación descargada y de la rigidez del bastidor/interfaz propios.
+
+El término `T_EDM_laterales` conserva volumen y montaje por dominio y
+separa preparación, fabricación/control de electrodos, transferencia,
+erosión por fases, limpieza, aproximaciones y control final. Las tasas Q
+de desbaste y acabado permanecen sin valor hasta seleccionar tecnología
+para T5/cobre, área de descarga y lavado. No se trasladan las tasas del
+comparador 6061 a este frente. Tampoco se suma dos veces la transferencia
+o preparación ni se interpreta ese término como cero. Si el electrodo
+descarga sobre superficies previamente fresadas, su textura y geometría
+deben controlarse tras EDM: el acabado CNC anterior no libera ese resultado.
+
+Se incorpora además el comparador de Kuo et al. de 2017, en la ficha de
+reserva. Su tabla 3 publica retirada de masa en mg/min y Ra de 8,6–14,4 µm
+para otros pulsos y corrientes en 6061. No se introduce como caudal en
+mm³/min ni se promedia con Shikur; tampoco fundamenta Ra 1,6 µm para T5.
+Los 0,08 µm Ra de mejor acabado de catálogo de la FORM P600 no constituyen
+un resultado de nuestro electrodo.
+
+La planificación temporal reproducible se desarrolla en
+`comprobacion-edm-laterales.json#/planificacion_temporal`. Como hipótesis
+contable, asigna a fino los últimos 0,1 mm normalY de los planos principales,
+los rincones y los cuatro rebajes R6 completos: 4.481,150 mm³. El grueso es el complemento del
+nominal, 35.185,954 mm³; no se convierte la partición oblicua en avance
+del ram ni el umbral en tecnología de acabado acreditada. Con Qg y Qf
+efectivas en mm³/min, la residencia sin colas es
+`586,432574/Qg + 74,685832/Qf + 4,716667` horas. Las Q incluyen saltos
+y lavado internos; no procede volver a aplicarles un factor de tiempo.
+
+Los 283 minutos auxiliares son hipótesis secuenciales: transferencia 15;
+cuatro pares instalar/retirar electrodo con aproximaciones, 48; tres
+reorientaciones externas, 30; cuatro palpados, 60; ocho actos llenar/vaciar,
+80; cuatro limpiezas externas, 20; control final, 30. Se reserva la EDM
+durante toda esta residencia, también al trabajar fuera del tanque.
+La preparación previa propuesta es 90 min/lote de 20, o 4,5 min/pieza,
+adicional a esa reserva y fuera de residencia. Fabricación y control de
+electrodos pertenecen a otro recurso y siguen sin tiempo ni vida útil
+cuantificados: excluirlos de residencia exige que estén disponibles antes
+de transferir; de otro modo se añade su espera. No se asigna cero ni se
+amortizan automáticamente por 20 piezas. Los cuatro cambios no cubren
+reposiciones adicionales por desgaste. La residencia completa añade a
+la base `T_reposiciones_por_desgaste` y `T_espera_electrodos` si proceden;
+ambos términos quedan explícitos en la ficha, sin convertirlos en cero.
+
+La malla Qg=10/20/30 y Qf=2/5/10 del JSON permite evaluar sensibilidad;
+es arbitraria y no acredita capacidad ni un límite conservador. Por ejemplo,
+20/5 produce 48,975 h de residencia y 49,050 h de reserva con preparación.
+Se enlaza desde los cálculos de laterales y de ruta como planificación
+condicionada, sin sustituir las cifras de los escenarios base CUL/CIG.
+Los comparadores V/Q se calculan por estudio: Kuo se convierte con
+2,7 mg/mm³ de densidad de 6061 (tabla 1 de Shikur). No constituyen un
+intervalo que contenga el tiempo real ni una receta combinada.
+
+Los electrodos se reproducen mediante MCP Fusion en el orden
+`fusion_electrodos_laterales.py` → `fusion_cobertura_adyacentes_laterales.py`
+→ `fusion_montaje_edm_laterales.py` → `fusion_reserva_objetivo_laterales.py`;
+el segundo incorpora el frente R6 a los STEP base. Se sigue con
+`scripts/uv.ps1 run --locked python scripts/calcular_edm_laterales.py` y
+`scripts/uv.ps1 run --locked python scripts/calcular_laterales_desarrollados.py`.
+La propuesta lateral queda delimitada como CNC parcial más continuación
+EDM conformada. Los estados, destinos de superficies, montajes, recorridos,
+cargas de estudio y tiempo paramétrico están incorporados en sus fichas.
+La tabla numérica base conserva el rectangular como referencia; el cálculo
+alternativo lo excluye una vez. No se adopta el ejemplo temporal ni se
+presenta el cierre nominal como cualificación de la pieza o de una máquina.
+
+| Parcela lateral | Resultado incorporado | Evidencia dueña |
+| --- | --- | --- |
+| Planos, huecos, bordes y rebajes | Estados CNC encadenados, cuatro retiradas EDM con R6 y reserva nominal objetivo nula; huecos de preforma comprobados antes de acelerar sobre ellos | `reserva-objetivo-laterales-fusion.json` |
+| Superficies adyacentes | 51 caras únicas por lado, 102 relaciones con destino; paredes conservadas por coincidencia BRep, rebajes/endwalls conformados, bordes laterales y cierres asignados | `cobertura-adyacentes-laterales-fusion.json` |
+| Conjuntos y transferencias | ALB225/HDC hasta gauge y útil funcional; cuatro conjuntos EDM con barrido continuo y reorientación fuera del tanque; sin añadir poses por R6 | Fichas de recorrido, amarre y montaje EDM |
+| Cargas y deformación | Equilibrio, presión y contacto bajo envolventes de estudio; casos elásticos específicos definidos sin ejecutar FEM | `casos-comprobacion-amarres.json`, CUL-LAT-DESB y CUL-LAT-EDM |
+| Tiempo de la alternativa | CNC calculado y EDM paramétrico por fases y recursos, con preparación, fabricación de electrodos, desgaste y esperas separados | `tiempos-laterales-desarrollados.json` y `comprobacion-edm-laterales.json` |
+
+Las dependencias externas se conservan con esta consecuencia concreta:
+
+| Demostración aún no disponible | Conclusión que impide | Operación o término afectado |
+| --- | --- | --- |
+| Perfil frontal del husillo y conexión real en HSK-A63, dentro de las separaciones por lado y herramienta calculadas | Adoptar una configuración comercial de máquina a partir de la envolvente funcional | Recorridos CNC; si el equipo no admite esa envolvente, revisar acceso y duración, sin un factor temporal genérico |
+| Conexión propia al ram, cadena axial, resistencia y retención del portaelectrodo y bastidor | Homologar el conjunto de 44,574 kg; los mandriles automáticos de 25 kg quedan excluidos y la cota 150/600 mm no acredita la conexión propia | Cuatro poses EDM y sus transferencias; cambiar la interfaz exige revalidar esas poses |
+| Solución elástica de los estados y contactos definidos, con control de geometría descargada | Acreditar cuotas de planitud/posición tras liberar el amarre; equilibrio rígido no es ese resultado | CUL-LAT-DESB y CUL-LAT-EDM, según los casos definidos; sin FEM ejecutado en este alcance |
+| Tecnología T5/cobre con Q netas, gap, lavado, desgaste y acabado, y control superficial tras EDM | Adoptar Qg/Qf o demostrar Ra ≤1,6 µm, geometría e integridad superficial en la pieza | Tiempo EDM paramétrico y aceptación de laterales; los comparadores de 6061 y el Ra de catálogo no los sustituyen |
+| Fabricación/control, disponibilidad y vida del juego de electrodos | Dar por disponibles los medios antes de transferir o amortizar su fabricación por una vida no comprobada | Recurso de electrodos separado; esperas y reposiciones explícitas, adicionales a la residencia base cuando procedan |
 
 ### Acabado de las ocho cajas con perfilador especial
 
