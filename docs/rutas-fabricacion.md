@@ -240,11 +240,10 @@ no identifica un conjunto comercial ni resuelve la operación completa. La
 [tabla de fresas NS Tool](https://www.ns-tool.com/en/download/ebook/CATALOG_Vol21_2404_en/)
 distingue longitud de filo, alcance bajo cuello y diámetro de mango; ninguna
 de esas cotas por separado demuestra que la sujeción y el husillo quepan en
-la envolvente ensayada. En la búsqueda no se localizó un conjunto completo
-documentado que cumpla esa condición.
-Faltan un portafresa completo y compatible, recorrido,
-condiciones reales de piel y montaje y cargas máximas; no se adopta el
-conjunto ni se da por cumplida la rugosidad.
+la envolvente ensayada. La envolvente funcional Ø5 de este ensayo no se
+adopta como conjunto comercial. El montaje directo ALB225–HDC y sus
+recorridos desarrollados se describen a continuación; no convierten aquel
+sondeo en prueba de acceso de una herramienta distinta ni acreditan Ra.
 
 La [reserva lateral medida en Fusion](../data/fabricacion/reserva-laterales-fusion.json)
 separa preforma, sólido final y material eliminable en las bandas nominales
@@ -300,6 +299,16 @@ tampoco se absorbe en sus factores de sensibilidad ni se toma como cero.
 El desarrollo posterior amplía la continuación al residuo de los planos
 con cuatro electrodos y poses: se describe en «Continuación EDM del residuo
 de los planos», sin sumar a ella otra vez aquel término local.
+Como antecedente, la búsqueda ampliada con Exa identificó NS Tool ALB225
+01-00638-25013, de cuello reducido y mayor alcance, y la alargadera térmica
+HAIMER 77.160.06. Sus cotas y fuentes están en la ficha de reserva; la
+sujeción se coloca en el mango, detrás del cuello y su transición. La cota
+D3 del cuerpo HAIMER no se confunde con D2 para descartar la nariz. Esta
+combinación tiene ahora una comprobación continua parcial, descrita abajo;
+no hereda los ensayos de la Plura.
+La tabla numérica localizada de NS corresponde a ALB225-DLC, por lo que no
+se transfiere a ALB225 sin recubrimiento ni al aluminio de esta culata.
+
 Para la operación complementaria se identifica Sodick AG60L como comparador
 dimensional: su mesa, tanque y carga admiten la caja y masa nominales de la
 pieza, también al orientar verticalmente la normal del lateral. Esto permite
@@ -308,6 +317,66 @@ Shikur, Mannan y Fikadu aporta tasas de retirada, desgaste y Ra experimentales
 con cobre y queroseno sobre aluminio 6061. Se conserva como comparador
 cuantitativo con sus parámetros y geometría de ensayo en la ficha de reserva;
 sus tasas no se aplican a la esquina de AlSi7Mg para fabricar un tiempo de ruta.
+
+El [recorrido ALB225](../data/fabricacion/recorrido-alb225-fusion.json)
+define un desbaste parcial reproducible: centros x = −560…−50 mm,
+23 filas z = 7,5…62,5 mm a paso 2,5 y cuatro capas hasta punta
+|y| = 90,001 mm. Los segmentos y sus enlaces se barren con cápsulas BRep;
+ninguno invade la pieza final. Las cajas del cuello, mango, alargadera y
+adaptador contienen el desplazamiento continuo, incluida retirada normal
+hasta punta |y| = 200 mm, y no intersectan la preforma ni el final.
+Esto también cubre los estados intermedios que solo pierden material.
+
+La comprobación está condicionada a salida de punta de 60 mm, alojamiento
+de 40 mm y cuerpo HAIMER contenido en Ø16 durante sus 160 mm completos.
+El adaptador y frente de husillo se suponen contenidos en Ø100 durante
+los siguientes 100 mm. Son envolventes superiores para comprobar acceso,
+no reconstrucción exacta del plano comercial ni prueba de ensamblaje:
+faltan profundidad de alojamiento, agarre, perfil axial y husillo real.
+El amarre y el resto de máquina siguen fuera de la comprobación. Conservar
+las referencias del paso 3; no declarar liberada su sujeción por este resultado.
+
+El contraste comercial, sus fuentes y los límites de ensamblaje están en
+`verificacion_montaje` del resultado. El catálogo oficial HAIMER demuestra
+la contención exterior Ø16 de la extensión completa y su mango h6;
+no publica en esa tabla el mínimo/máximo de inserción ni agarre efectivo.
+NS Tool especifica metal duro y tolerancia h5 del mango, compatible
+dimensionalmente con el intervalo h6 admitido por HAIMER. Esto no resuelve
+el alojamiento. A63.140.16 es una conexión nominal HSK-A63/Ø16 de catálogo;
+su cota L no se convierte en profundidad autorizada. La alternativa directa
+A63.140.06 elimina la alargadera, pero mantiene pendiente esa comprobación.
+No se declara ensamblable ninguna de las dos configuraciones con esos datos.
+
+El DWG oficial aportado por el usuario está en
+[herramientas/haimer/77-160-06.dwg](../data/cad/herramientas/haimer/77-160-06.dwg).
+Su geometría representa un alojamiento Ø6 de 28 mm, con fondo cerrado;
+esa profundidad no está rotulada ni tolerada. La inserción anterior de
+40 mm excede la geometría representada y deja de ser un montaje candidato
+compatible con ese dibujo. Una inserción de 24 mm daría salida de 76 mm
+y 4 mm nominales hasta el fondo; es un escenario dimensional que cabe en
+la envolvente exterior ya ensayada, pendiente de agarre mínimo, tornillo y
+contacto efectivo. Las coordenadas y la firma están en la ficha del recorrido.
+
+Tras el barrido quedan 26.587,019 y 26.673,280 mm³ en las bandas −Y/+Y.
+El sólido residual se reconstruye restando las cápsulas a la preforma y
+recortando la banda menos final. Incluye crestas y bordes; no se asigna
+todo a EDM. Las crestas teóricas de 0,335 mm hacen que sea desbaste,
+sin justificar Ra final. Las diferencias entre balances BRep por cuerpo
+y banda se conservan en el resultado (aproximadamente 3,7 y 6,5 mm³);
+no son una incertidumbre física cuantificada ni permiten cerrar residuo cero.
+
+El [cálculo del recorrido](../scripts/calcular_recorrido_alb225.py)
+obtiene 94.280 mm de barrido, 1.747,996 mm de movimientos normales y
+3.077,743 mm de retorno exterior para ambos lados. El tiempo queda en
+función de tres velocidades, aceleraciones y montajes/controles. Se incluye
+el paso sobre huecos; todavía no se segmentan para evitarlos. La retirada
+incremental por capa permite expresar caudal y potencia media mediante un
+kc efectivo pendiente; no acredita picos ni las componentes de carga para
+amarres. La tabla conjunta ALB225/ALB225-DLC descrita más abajo corrige
+la atribución exclusiva a DLC. Su aplicación a la fundición T5 requiere
+la transferencia explícita del escenario nuevo y comprobar retención
+bajo carga, amarre y flexión. La inserción dimensional queda resuelta por
+el montaje directo HDC; no hay un avance numérico ratificado.
 
 ### Acabado de las ocho cajas con perfilador especial
 

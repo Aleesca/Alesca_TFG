@@ -49,6 +49,13 @@ Los dos STEP de [herramientas/](herramientas/) contienen los perfiladores
 propios de las cajas. Su definición y comprobaciones están en
 [perfilador-cajas.json](../fabricacion/perfilador-cajas.json).
 
+El [DWG HAIMER 77.160.06](herramientas/haimer/77-160-06.dwg) es el plano
+descargado por el usuario de la ficha oficial de la alargadera Mini Shrink.
+Se conserva con su referencia comercial. Las cotas rotuladas y las medidas
+de su geometría se distinguen en `verificacion_montaje` de
+[recorrido-alb225-fusion.json](../fabricacion/recorrido-alb225-fusion.json);
+el dibujo no acredita por sí solo una longitud mínima de agarre.
+
 ## Componentes del conjunto original
 
 Los archivos de `CAD - Piezas/` conservan componentes y conjuntos de referencia;

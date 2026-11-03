@@ -83,6 +83,21 @@
         "estado": "pendiente",
         "id": null
       }
+    },
+    {
+      "id": "45cc1754cf26933e68f4406dfd7ffab9fb0d6c8be79a5c5adf4d0cff286aede5",
+      "titulo": "HAIMER Tool Holders US catalog",
+      "origen": "https://haimer.com/shop/catalog/downloads/files/Tool-holders/Tool-holders_US.pdf",
+      "cuaderno": "C7",
+      "revision": "",
+      "nombre_original": "haimer-tool-holders.pdf",
+      "archivo": "pdfs/45cc1754cf26933e68f4406dfd7ffab9fb0d6c8be79a5c5adf4d0cff286aede5--haimer-tool-holders-us-catalog.pdf",
+      "incorporada": "2026-11-02T16:49:20+00:00",
+      "sustituye": null,
+      "notebooklm": {
+        "estado": "pendiente",
+        "id": null
+      }
     }
   ]
 }
