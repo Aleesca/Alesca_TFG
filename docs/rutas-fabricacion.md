@@ -481,6 +481,25 @@ no presupone que los pistones se mantengan sin ajuste después del acabado
 de los cierres. La comprobación se reproduce con
 [fusion_comprobar_bridas_laterales.py](../scripts/fusion_comprobar_bridas_laterales.py).
 
+El [cálculo de capacidad](../scripts/calcular_amarre_laterales.py) resuelve
+4.096 casos extremos de equilibrio rígido. Para tres aprietes nominales de
+5.000 N se elige una envolvente simultánea de fuerzas X/Y/Z de
+±400/±240/±400 N y momentos libres de ±20 N·m por eje, aplicados en las
+esquinas del dominio. Incluye peso de hasta 200 N, excentricidad acotada
+por la caja completa de pieza, variación de precarga ±20 % y fricción
+mínima 0,12. Se usa solo el rozamiento inferior: el superior no es necesario
+para encontrar una distribución admisible. La reacción mínima es
+3.169,55 N, la presión media máxima 61,31 MPa y la utilización máxima de
+fricción 0,878. Por tanto, este modelo conserva contacto y equilibrio
+sin deslizamiento dentro de esa envolvente, con presión inferior a los
+80 MPa de estudio. La envolvente histórica completa no queda acreditada.
+
+Estos valores son capacidad del amarre, no fuerzas de corte de la ALB225.
+Son el criterio cuantitativo contra el que comparar las cargas de esa
+herramienta. No acreditan presión local máxima, deformación tras descarga,
+resistencia del puente, actuadores o anclaje. La presión y el asiento
+real sobre fundición requieren su comprobación antes de uso en planta.
+
 Para el segundo lateral se conserva el apriete y se gira 180° alrededor
 del eje vertical que pasa por X=−325, Y=0. No se toma el primer lateral
 desbastado como referencia. La transformación es X′=−650−X, Y′=−Y, Z′=Z;
@@ -489,6 +508,15 @@ retira la punta hasta Y=400 mm. El cilindro que contiene pieza y útil
 durante todo el giro tiene radio 362,112 mm; deja 35,388 mm hasta la
 esfera estacionada y el resto del conjunto se extiende hacia el exterior.
 Esta separación es analítica para todo ángulo, sin muestreo discreto.
+
+La ficha oficial de HELLER HF5500 FLEX permite una comparación dimensional
+con husillo horizontal HSK-A63 y mesa giratoria, conservando horizontal el
+plano basal. Su plato y envolvente admiten el cilindro del útil; los datos,
+fuente y límites están en la ficha del amarre. Es la comparadora de esta
+alternativa, no una adaptación de la Eumach ni un cambio del resto de
+operaciones. La prueba termina en el plano HSK y no representa el frente
+de cabezal ni todas las partes móviles de máquina. El tiempo de giro,
+palpado y carga no se descuenta del escenario existente.
 
 ### Acabado de las ocho cajas con perfilador especial
 

@@ -143,6 +143,21 @@
         "estado": "pendiente",
         "id": null
       }
+    },
+    {
+      "id": "fe9a13139172bf9c965baf13fc3c978dbc250b9fd0950237caa8e74e23467e6c",
+      "titulo": "HELLER HF 3500 5500 mecanizado cinco ejes opciones de husillo",
+      "origen": "https://www.heller.biz/index.php?dl=1&eID=dumpFile&f=1395&t=f&token=9aa080998324ea0df28b60e380d90ab08cee04d5",
+      "cuaderno": "C7",
+      "revision": "",
+      "nombre_original": "heller-hf.pdf",
+      "archivo": "pdfs/fe9a13139172bf9c965baf13fc3c978dbc250b9fd0950237caa8e74e23467e6c--heller-hf-3500-5500-mecanizado-cinco-ejes-opciones-de-husillo.pdf",
+      "incorporada": "2026-11-02T23:42:41+00:00",
+      "sustituye": null,
+      "notebooklm": {
+        "estado": "pendiente",
+        "id": null
+      }
     }
   ]
 }

@@ -1,0 +1,1480 @@
+{
+  "script": "scripts/fusion_comprobar_bridas_laterales.py",
+  "fuentes": [
+    {
+      "archivo": "data\\cad\\estudio\\preforma-culata-estudio.f3d",
+      "sha256": "5808f4387d98d696856ec83776472fa871c7a73da5772229bdcdf9362ab0be0f",
+      "cuerpo": "Estudio PF-CUL-02",
+      "caras": 791,
+      "volumen_mm3": 5882129.18477822
+    },
+    {
+      "archivo": "data\\cad\\estudio\\culata-radios-estudio.f3d",
+      "sha256": "68caa5d6f3058122ef2d5806cda5477b77caeefb45a4429e8ae5cc3ffbe6517e",
+      "cuerpo": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "caras": 817,
+      "volumen_mm3": 5335771.687254947
+    }
+  ],
+  "estado": "Preforma con material z<0 retirado por planeado basal previo; final como contraste.",
+  "metodo": "Sonda cilindrica Ø12 de espesor0.1 interior: volumen/espesor igual area de disco. Cilindro exterior20 sin interseccion. Unidades mm y API cm.",
+  "resultados": [
+    {
+      "estado_fuente": "Estudio PF-CUL-02",
+      "apoyos": [
+        {
+          "centro_mm": [
+            -550,
+            -80,
+            0
+          ],
+          "area_contacto_mm2": 113.09733552923755,
+          "huella_completa": true,
+          "interseccion_apoyo_mm3": 0
+        },
+        {
+          "centro_mm": [
+            -80,
+            -80,
+            0
+          ],
+          "area_contacto_mm2": 113.09733552923736,
+          "huella_completa": true,
+          "interseccion_apoyo_mm3": 0
+        },
+        {
+          "centro_mm": [
+            -350,
+            80,
+            0
+          ],
+          "area_contacto_mm2": 113.09733552923755,
+          "huella_completa": true,
+          "interseccion_apoyo_mm3": 0
+        }
+      ],
+      "aprietes_candidatos": [
+        {
+          "centro_mm": [
+            -550,
+            -80,
+            83.55914617
+          ],
+          "area_mm2": 113.09733552921507,
+          "interseccion_piston_exterior_mm3": 0
+        },
+        {
+          "centro_mm": [
+            -550,
+            80,
+            83.55914617
+          ],
+          "area_mm2": 113.09733552921507,
+          "interseccion_piston_exterior_mm3": 0
+        },
+        {
+          "centro_mm": [
+            -350,
+            -80,
+            83.55914617
+          ],
+          "area_mm2": 113.09733552921507,
+          "interseccion_piston_exterior_mm3": 0
+        },
+        {
+          "centro_mm": [
+            -350,
+            80,
+            83.55914617
+          ],
+          "area_mm2": 113.09733552921507,
+          "interseccion_piston_exterior_mm3": 0
+        },
+        {
+          "centro_mm": [
+            -80,
+            -80,
+            83.55914617
+          ],
+          "area_mm2": 113.09733552921487,
+          "interseccion_piston_exterior_mm3": 0
+        },
+        {
+          "centro_mm": [
+            -80,
+            80,
+            83.55914617
+          ],
+          "area_mm2": 113.09733552921487,
+          "interseccion_piston_exterior_mm3": 0
+        }
+      ],
+      "aprietes_elegidos": [
+        {
+          "centro_mm": [
+            -550,
+            -80,
+            83.55914617
+          ],
+          "area_mm2": 113.09733552921507,
+          "interseccion_piston_exterior_mm3": 0
+        },
+        {
+          "centro_mm": [
+            -80,
+            -80,
+            83.55914617
+          ],
+          "area_mm2": 113.09733552921487,
+          "interseccion_piston_exterior_mm3": 0
+        },
+        {
+          "centro_mm": [
+            -350,
+            80,
+            83.55914617
+          ],
+          "area_mm2": 113.09733552921507,
+          "interseccion_piston_exterior_mm3": 0
+        }
+      ],
+      "util_sin_invasion": [
+        {
+          "pieza_util": "placa",
+          "interseccion_pieza_mm3": 0
+        },
+        {
+          "pieza_util": "puente",
+          "interseccion_pieza_mm3": 0
+        },
+        {
+          "pieza_util": "columna_izquierda",
+          "interseccion_pieza_mm3": 0
+        },
+        {
+          "pieza_util": "columna_derecha",
+          "interseccion_pieza_mm3": 0
+        },
+        {
+          "pieza_util": "apoyo_0",
+          "interseccion_pieza_mm3": 0
+        },
+        {
+          "pieza_util": "apriete_0",
+          "interseccion_pieza_mm3": 0
+        },
+        {
+          "pieza_util": "apoyo_1",
+          "interseccion_pieza_mm3": 0
+        },
+        {
+          "pieza_util": "apriete_1",
+          "interseccion_pieza_mm3": 0
+        },
+        {
+          "pieza_util": "apoyo_2",
+          "interseccion_pieza_mm3": 0
+        },
+        {
+          "pieza_util": "apriete_2",
+          "interseccion_pieza_mm3": 0
+        }
+      ],
+      "acceso_herramienta_util": [
+        {
+          "lado": -1,
+          "parte_herramienta": "activa",
+          "pieza_util": "placa",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": -1,
+          "parte_herramienta": "activa",
+          "pieza_util": "puente",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": -1,
+          "parte_herramienta": "activa",
+          "pieza_util": "columna_izquierda",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": -1,
+          "parte_herramienta": "activa",
+          "pieza_util": "columna_derecha",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": -1,
+          "parte_herramienta": "activa",
+          "pieza_util": "apoyo_0",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": -1,
+          "parte_herramienta": "activa",
+          "pieza_util": "apriete_0",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": -1,
+          "parte_herramienta": "activa",
+          "pieza_util": "apoyo_1",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": -1,
+          "parte_herramienta": "activa",
+          "pieza_util": "apriete_1",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": -1,
+          "parte_herramienta": "activa",
+          "pieza_util": "apoyo_2",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": -1,
+          "parte_herramienta": "activa",
+          "pieza_util": "apriete_2",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": -1,
+          "parte_herramienta": "cuello",
+          "pieza_util": "placa",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": -1,
+          "parte_herramienta": "cuello",
+          "pieza_util": "puente",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": -1,
+          "parte_herramienta": "cuello",
+          "pieza_util": "columna_izquierda",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": -1,
+          "parte_herramienta": "cuello",
+          "pieza_util": "columna_derecha",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": -1,
+          "parte_herramienta": "cuello",
+          "pieza_util": "apoyo_0",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": -1,
+          "parte_herramienta": "cuello",
+          "pieza_util": "apriete_0",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": -1,
+          "parte_herramienta": "cuello",
+          "pieza_util": "apoyo_1",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": -1,
+          "parte_herramienta": "cuello",
+          "pieza_util": "apriete_1",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": -1,
+          "parte_herramienta": "cuello",
+          "pieza_util": "apoyo_2",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": -1,
+          "parte_herramienta": "cuello",
+          "pieza_util": "apriete_2",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": -1,
+          "parte_herramienta": "mango",
+          "pieza_util": "placa",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": -1,
+          "parte_herramienta": "mango",
+          "pieza_util": "puente",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": -1,
+          "parte_herramienta": "mango",
+          "pieza_util": "columna_izquierda",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": -1,
+          "parte_herramienta": "mango",
+          "pieza_util": "columna_derecha",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": -1,
+          "parte_herramienta": "mango",
+          "pieza_util": "apoyo_0",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": -1,
+          "parte_herramienta": "mango",
+          "pieza_util": "apriete_0",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": -1,
+          "parte_herramienta": "mango",
+          "pieza_util": "apoyo_1",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": -1,
+          "parte_herramienta": "mango",
+          "pieza_util": "apriete_1",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": -1,
+          "parte_herramienta": "mango",
+          "pieza_util": "apoyo_2",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": -1,
+          "parte_herramienta": "mango",
+          "pieza_util": "apriete_2",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": -1,
+          "parte_herramienta": "HDC",
+          "pieza_util": "placa",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": -1,
+          "parte_herramienta": "HDC",
+          "pieza_util": "puente",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": -1,
+          "parte_herramienta": "HDC",
+          "pieza_util": "columna_izquierda",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": -1,
+          "parte_herramienta": "HDC",
+          "pieza_util": "columna_derecha",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": -1,
+          "parte_herramienta": "HDC",
+          "pieza_util": "apoyo_0",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": -1,
+          "parte_herramienta": "HDC",
+          "pieza_util": "apriete_0",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": -1,
+          "parte_herramienta": "HDC",
+          "pieza_util": "apoyo_1",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": -1,
+          "parte_herramienta": "HDC",
+          "pieza_util": "apriete_1",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": -1,
+          "parte_herramienta": "HDC",
+          "pieza_util": "apoyo_2",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": -1,
+          "parte_herramienta": "HDC",
+          "pieza_util": "apriete_2",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": 1,
+          "parte_herramienta": "activa",
+          "pieza_util": "placa",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": 1,
+          "parte_herramienta": "activa",
+          "pieza_util": "puente",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": 1,
+          "parte_herramienta": "activa",
+          "pieza_util": "columna_izquierda",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": 1,
+          "parte_herramienta": "activa",
+          "pieza_util": "columna_derecha",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": 1,
+          "parte_herramienta": "activa",
+          "pieza_util": "apoyo_0",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": 1,
+          "parte_herramienta": "activa",
+          "pieza_util": "apriete_0",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": 1,
+          "parte_herramienta": "activa",
+          "pieza_util": "apoyo_1",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": 1,
+          "parte_herramienta": "activa",
+          "pieza_util": "apriete_1",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": 1,
+          "parte_herramienta": "activa",
+          "pieza_util": "apoyo_2",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": 1,
+          "parte_herramienta": "activa",
+          "pieza_util": "apriete_2",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": 1,
+          "parte_herramienta": "cuello",
+          "pieza_util": "placa",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": 1,
+          "parte_herramienta": "cuello",
+          "pieza_util": "puente",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": 1,
+          "parte_herramienta": "cuello",
+          "pieza_util": "columna_izquierda",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": 1,
+          "parte_herramienta": "cuello",
+          "pieza_util": "columna_derecha",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": 1,
+          "parte_herramienta": "cuello",
+          "pieza_util": "apoyo_0",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": 1,
+          "parte_herramienta": "cuello",
+          "pieza_util": "apriete_0",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": 1,
+          "parte_herramienta": "cuello",
+          "pieza_util": "apoyo_1",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": 1,
+          "parte_herramienta": "cuello",
+          "pieza_util": "apriete_1",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": 1,
+          "parte_herramienta": "cuello",
+          "pieza_util": "apoyo_2",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": 1,
+          "parte_herramienta": "cuello",
+          "pieza_util": "apriete_2",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": 1,
+          "parte_herramienta": "mango",
+          "pieza_util": "placa",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": 1,
+          "parte_herramienta": "mango",
+          "pieza_util": "puente",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": 1,
+          "parte_herramienta": "mango",
+          "pieza_util": "columna_izquierda",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": 1,
+          "parte_herramienta": "mango",
+          "pieza_util": "columna_derecha",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": 1,
+          "parte_herramienta": "mango",
+          "pieza_util": "apoyo_0",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": 1,
+          "parte_herramienta": "mango",
+          "pieza_util": "apriete_0",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": 1,
+          "parte_herramienta": "mango",
+          "pieza_util": "apoyo_1",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": 1,
+          "parte_herramienta": "mango",
+          "pieza_util": "apriete_1",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": 1,
+          "parte_herramienta": "mango",
+          "pieza_util": "apoyo_2",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": 1,
+          "parte_herramienta": "mango",
+          "pieza_util": "apriete_2",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": 1,
+          "parte_herramienta": "HDC",
+          "pieza_util": "placa",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": 1,
+          "parte_herramienta": "HDC",
+          "pieza_util": "puente",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": 1,
+          "parte_herramienta": "HDC",
+          "pieza_util": "columna_izquierda",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": 1,
+          "parte_herramienta": "HDC",
+          "pieza_util": "columna_derecha",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": 1,
+          "parte_herramienta": "HDC",
+          "pieza_util": "apoyo_0",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": 1,
+          "parte_herramienta": "HDC",
+          "pieza_util": "apriete_0",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": 1,
+          "parte_herramienta": "HDC",
+          "pieza_util": "apoyo_1",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": 1,
+          "parte_herramienta": "HDC",
+          "pieza_util": "apriete_1",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": 1,
+          "parte_herramienta": "HDC",
+          "pieza_util": "apoyo_2",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": 1,
+          "parte_herramienta": "HDC",
+          "pieza_util": "apriete_2",
+          "interseccion_mm3": 0
+        }
+      ]
+    },
+    {
+      "estado_fuente": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "apoyos": [
+        {
+          "centro_mm": [
+            -550,
+            -80,
+            0
+          ],
+          "area_contacto_mm2": 113.09733552923755,
+          "huella_completa": true,
+          "interseccion_apoyo_mm3": 0
+        },
+        {
+          "centro_mm": [
+            -80,
+            -80,
+            0
+          ],
+          "area_contacto_mm2": 113.09733552923736,
+          "huella_completa": true,
+          "interseccion_apoyo_mm3": 0
+        },
+        {
+          "centro_mm": [
+            -350,
+            80,
+            0
+          ],
+          "area_contacto_mm2": 113.09733552923755,
+          "huella_completa": true,
+          "interseccion_apoyo_mm3": 0
+        }
+      ],
+      "aprietes_candidatos": [
+        {
+          "centro_mm": [
+            -550,
+            -80,
+            80.55914617
+          ],
+          "area_mm2": 113.09733552921507,
+          "interseccion_piston_exterior_mm3": 0
+        },
+        {
+          "centro_mm": [
+            -550,
+            80,
+            80.55914617
+          ],
+          "area_mm2": 113.09733552921507,
+          "interseccion_piston_exterior_mm3": 0
+        },
+        {
+          "centro_mm": [
+            -350,
+            -80,
+            80.55914617
+          ],
+          "area_mm2": 113.09733552921507,
+          "interseccion_piston_exterior_mm3": 0
+        },
+        {
+          "centro_mm": [
+            -350,
+            80,
+            80.55914617
+          ],
+          "area_mm2": 113.09733552921507,
+          "interseccion_piston_exterior_mm3": 0
+        },
+        {
+          "centro_mm": [
+            -80,
+            -80,
+            80.55914617
+          ],
+          "area_mm2": 113.09733552921487,
+          "interseccion_piston_exterior_mm3": 0
+        },
+        {
+          "centro_mm": [
+            -80,
+            80,
+            80.55914617
+          ],
+          "area_mm2": 113.09733552921487,
+          "interseccion_piston_exterior_mm3": 0
+        }
+      ],
+      "aprietes_elegidos": [
+        {
+          "centro_mm": [
+            -550,
+            -80,
+            80.55914617
+          ],
+          "area_mm2": 113.09733552921507,
+          "interseccion_piston_exterior_mm3": 0
+        },
+        {
+          "centro_mm": [
+            -80,
+            -80,
+            80.55914617
+          ],
+          "area_mm2": 113.09733552921487,
+          "interseccion_piston_exterior_mm3": 0
+        },
+        {
+          "centro_mm": [
+            -350,
+            80,
+            80.55914617
+          ],
+          "area_mm2": 113.09733552921507,
+          "interseccion_piston_exterior_mm3": 0
+        }
+      ],
+      "util_sin_invasion": [
+        {
+          "pieza_util": "placa",
+          "interseccion_pieza_mm3": 0
+        },
+        {
+          "pieza_util": "puente",
+          "interseccion_pieza_mm3": 0
+        },
+        {
+          "pieza_util": "columna_izquierda",
+          "interseccion_pieza_mm3": 0
+        },
+        {
+          "pieza_util": "columna_derecha",
+          "interseccion_pieza_mm3": 0
+        },
+        {
+          "pieza_util": "apoyo_0",
+          "interseccion_pieza_mm3": 0
+        },
+        {
+          "pieza_util": "apriete_0",
+          "interseccion_pieza_mm3": 0
+        },
+        {
+          "pieza_util": "apoyo_1",
+          "interseccion_pieza_mm3": 0
+        },
+        {
+          "pieza_util": "apriete_1",
+          "interseccion_pieza_mm3": 0
+        },
+        {
+          "pieza_util": "apoyo_2",
+          "interseccion_pieza_mm3": 0
+        },
+        {
+          "pieza_util": "apriete_2",
+          "interseccion_pieza_mm3": 0
+        }
+      ],
+      "acceso_herramienta_util": [
+        {
+          "lado": -1,
+          "parte_herramienta": "activa",
+          "pieza_util": "placa",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": -1,
+          "parte_herramienta": "activa",
+          "pieza_util": "puente",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": -1,
+          "parte_herramienta": "activa",
+          "pieza_util": "columna_izquierda",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": -1,
+          "parte_herramienta": "activa",
+          "pieza_util": "columna_derecha",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": -1,
+          "parte_herramienta": "activa",
+          "pieza_util": "apoyo_0",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": -1,
+          "parte_herramienta": "activa",
+          "pieza_util": "apriete_0",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": -1,
+          "parte_herramienta": "activa",
+          "pieza_util": "apoyo_1",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": -1,
+          "parte_herramienta": "activa",
+          "pieza_util": "apriete_1",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": -1,
+          "parte_herramienta": "activa",
+          "pieza_util": "apoyo_2",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": -1,
+          "parte_herramienta": "activa",
+          "pieza_util": "apriete_2",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": -1,
+          "parte_herramienta": "cuello",
+          "pieza_util": "placa",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": -1,
+          "parte_herramienta": "cuello",
+          "pieza_util": "puente",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": -1,
+          "parte_herramienta": "cuello",
+          "pieza_util": "columna_izquierda",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": -1,
+          "parte_herramienta": "cuello",
+          "pieza_util": "columna_derecha",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": -1,
+          "parte_herramienta": "cuello",
+          "pieza_util": "apoyo_0",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": -1,
+          "parte_herramienta": "cuello",
+          "pieza_util": "apriete_0",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": -1,
+          "parte_herramienta": "cuello",
+          "pieza_util": "apoyo_1",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": -1,
+          "parte_herramienta": "cuello",
+          "pieza_util": "apriete_1",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": -1,
+          "parte_herramienta": "cuello",
+          "pieza_util": "apoyo_2",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": -1,
+          "parte_herramienta": "cuello",
+          "pieza_util": "apriete_2",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": -1,
+          "parte_herramienta": "mango",
+          "pieza_util": "placa",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": -1,
+          "parte_herramienta": "mango",
+          "pieza_util": "puente",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": -1,
+          "parte_herramienta": "mango",
+          "pieza_util": "columna_izquierda",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": -1,
+          "parte_herramienta": "mango",
+          "pieza_util": "columna_derecha",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": -1,
+          "parte_herramienta": "mango",
+          "pieza_util": "apoyo_0",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": -1,
+          "parte_herramienta": "mango",
+          "pieza_util": "apriete_0",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": -1,
+          "parte_herramienta": "mango",
+          "pieza_util": "apoyo_1",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": -1,
+          "parte_herramienta": "mango",
+          "pieza_util": "apriete_1",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": -1,
+          "parte_herramienta": "mango",
+          "pieza_util": "apoyo_2",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": -1,
+          "parte_herramienta": "mango",
+          "pieza_util": "apriete_2",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": -1,
+          "parte_herramienta": "HDC",
+          "pieza_util": "placa",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": -1,
+          "parte_herramienta": "HDC",
+          "pieza_util": "puente",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": -1,
+          "parte_herramienta": "HDC",
+          "pieza_util": "columna_izquierda",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": -1,
+          "parte_herramienta": "HDC",
+          "pieza_util": "columna_derecha",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": -1,
+          "parte_herramienta": "HDC",
+          "pieza_util": "apoyo_0",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": -1,
+          "parte_herramienta": "HDC",
+          "pieza_util": "apriete_0",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": -1,
+          "parte_herramienta": "HDC",
+          "pieza_util": "apoyo_1",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": -1,
+          "parte_herramienta": "HDC",
+          "pieza_util": "apriete_1",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": -1,
+          "parte_herramienta": "HDC",
+          "pieza_util": "apoyo_2",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": -1,
+          "parte_herramienta": "HDC",
+          "pieza_util": "apriete_2",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": 1,
+          "parte_herramienta": "activa",
+          "pieza_util": "placa",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": 1,
+          "parte_herramienta": "activa",
+          "pieza_util": "puente",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": 1,
+          "parte_herramienta": "activa",
+          "pieza_util": "columna_izquierda",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": 1,
+          "parte_herramienta": "activa",
+          "pieza_util": "columna_derecha",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": 1,
+          "parte_herramienta": "activa",
+          "pieza_util": "apoyo_0",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": 1,
+          "parte_herramienta": "activa",
+          "pieza_util": "apriete_0",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": 1,
+          "parte_herramienta": "activa",
+          "pieza_util": "apoyo_1",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": 1,
+          "parte_herramienta": "activa",
+          "pieza_util": "apriete_1",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": 1,
+          "parte_herramienta": "activa",
+          "pieza_util": "apoyo_2",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": 1,
+          "parte_herramienta": "activa",
+          "pieza_util": "apriete_2",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": 1,
+          "parte_herramienta": "cuello",
+          "pieza_util": "placa",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": 1,
+          "parte_herramienta": "cuello",
+          "pieza_util": "puente",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": 1,
+          "parte_herramienta": "cuello",
+          "pieza_util": "columna_izquierda",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": 1,
+          "parte_herramienta": "cuello",
+          "pieza_util": "columna_derecha",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": 1,
+          "parte_herramienta": "cuello",
+          "pieza_util": "apoyo_0",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": 1,
+          "parte_herramienta": "cuello",
+          "pieza_util": "apriete_0",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": 1,
+          "parte_herramienta": "cuello",
+          "pieza_util": "apoyo_1",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": 1,
+          "parte_herramienta": "cuello",
+          "pieza_util": "apriete_1",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": 1,
+          "parte_herramienta": "cuello",
+          "pieza_util": "apoyo_2",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": 1,
+          "parte_herramienta": "cuello",
+          "pieza_util": "apriete_2",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": 1,
+          "parte_herramienta": "mango",
+          "pieza_util": "placa",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": 1,
+          "parte_herramienta": "mango",
+          "pieza_util": "puente",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": 1,
+          "parte_herramienta": "mango",
+          "pieza_util": "columna_izquierda",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": 1,
+          "parte_herramienta": "mango",
+          "pieza_util": "columna_derecha",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": 1,
+          "parte_herramienta": "mango",
+          "pieza_util": "apoyo_0",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": 1,
+          "parte_herramienta": "mango",
+          "pieza_util": "apriete_0",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": 1,
+          "parte_herramienta": "mango",
+          "pieza_util": "apoyo_1",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": 1,
+          "parte_herramienta": "mango",
+          "pieza_util": "apriete_1",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": 1,
+          "parte_herramienta": "mango",
+          "pieza_util": "apoyo_2",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": 1,
+          "parte_herramienta": "mango",
+          "pieza_util": "apriete_2",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": 1,
+          "parte_herramienta": "HDC",
+          "pieza_util": "placa",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": 1,
+          "parte_herramienta": "HDC",
+          "pieza_util": "puente",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": 1,
+          "parte_herramienta": "HDC",
+          "pieza_util": "columna_izquierda",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": 1,
+          "parte_herramienta": "HDC",
+          "pieza_util": "columna_derecha",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": 1,
+          "parte_herramienta": "HDC",
+          "pieza_util": "apoyo_0",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": 1,
+          "parte_herramienta": "HDC",
+          "pieza_util": "apriete_0",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": 1,
+          "parte_herramienta": "HDC",
+          "pieza_util": "apoyo_1",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": 1,
+          "parte_herramienta": "HDC",
+          "pieza_util": "apriete_1",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": 1,
+          "parte_herramienta": "HDC",
+          "pieza_util": "apoyo_2",
+          "interseccion_mm3": 0
+        },
+        {
+          "lado": 1,
+          "parte_herramienta": "HDC",
+          "pieza_util": "apriete_2",
+          "interseccion_mm3": 0
+        }
+      ]
+    }
+  ],
+  "util_funcional": {
+    "placa_caja_mm": [
+      [
+        -670,
+        -110,
+        -45
+      ],
+      [
+        20,
+        110,
+        -20
+      ]
+    ],
+    "puente_caja_mm": [
+      [
+        -650,
+        -88,
+        120
+      ],
+      [
+        10,
+        88,
+        140
+      ]
+    ],
+    "columnas_cajas_mm": [
+      [
+        [
+          -650,
+          -88,
+          -20
+        ],
+        [
+          -630,
+          88,
+          120
+        ]
+      ],
+      [
+        [
+          -10,
+          -88,
+          -20
+        ],
+        [
+          10,
+          88,
+          120
+        ]
+      ]
+    ],
+    "apoyos_y_aprietes": "Tres pares coaxiales Ø12. Apoyo z=-20..0 y piston desde cota superior real hasta z120; ajuste individual. Precargas vigentes y sensibilidad en equilibrio del mismo JSON, calculadas por scripts/calcular_amarre_laterales.py; esta geometria no fija una precarga distinta.",
+    "alcance": "Geometria funcional propia, no referencia comercial ni dimensionamiento resistente del puente. No incluye husillo detras del gauge, anclaje a mesa ni cinemática de máquina."
+  },
+  "transferencia": {
+    "eje_local_mm": [
+      -325,
+      0,
+      0
+    ],
+    "rotacion_grados": 180,
+    "radio_envolvente_mm": 362.1118611699981,
+    "altura_util_mm": 185,
+    "estacionamiento_punta_y_mm": 400,
+    "holgura_min_esfera_en_giro_mm": 35.38813883000188,
+    "procedimiento": [
+      "Tras planeado basal, limpiar base y apoyar en tres A. Mantener los cierres superiores brutos para este submontaje de desbaste.",
+      "Apretar progresivamente tres pistones coaxiales a5000N nominales y controlar asiento. Palpar origen/orientacion sobre referencias del estado previo y registrar transformacion pieza-util; no deducir posicion XY solo de los apoyos.",
+      "Desbastar primer lateral con el recorrido parcial. Retirar normal hasta punta y400; conservar todos los aprietes.",
+      "Girar180 grados B alrededor de Z local, manteniendo mesa horizontal y A fijo. El eje pasa por(-325,0). No liberar pieza ni apoyar sobre el lateral desbastado.",
+      "Aplicar transformacion rigida x_nuevo=-650-x,y_nuevo=-y,z_nuevo=z; verificar por palpado de referencias conservadas sin reajustar contra las crestas. Ejecutar lado opuesto.",
+      "Retirar normal, estacionar y descargar despues de ambos laterales. Los cierres superiores se terminan en su montaje propio posterior; este orden es alternativa de estudio, no sustitucion automatica de la ruta completa."
+    ],
+    "demostracion": "Caja de util690x220 y pieza contenida en cilindro vertical de radio indicado. La esfera estacionada y el conjunto hacia gauge quedan fuera del cilindro para todo angulo: holgura analitica positiva, sin muestreo angular. Mantiene contactos durante ambos barridos porque apoyos z0 y aprietes z83.559 no son cortados por capsulas entre z5 y65.",
+    "maquina_comparadora": {
+      "modelo": "HELLER HF5500 FLEX table loading HSK-A63",
+      "url": "https://www.heller.biz/en/machines-and-solutions/5-axis-machining-centres-hf",
+      "fecha_consulta": "2026-11-02",
+      "recorridos_mm": [
+        900,
+        950,
+        930
+      ],
+      "plato_diametro_mm": 810,
+      "envolvente_pieza_diametro_altura_mm": [
+        900,
+        870
+      ],
+      "carga_kg": 750,
+      "giro_B_grados": 360,
+      "criba": "HSK-A63, husillo horizontal y B continuo constan en ficha oficial; caja de util cabe en plato y envolvente publicados. Configuracion FLEX, no APC de diametro720. No acredita frente de cabezal ni anclajes; se elige para la alternativa de submontaje, sin cambiar otras operaciones."
+    },
+    "limite": "Giro geometrico del util/pieza y herramienta hasta gauge. No es simulacion de toda la maquina ni prueba de rigidez/anclaje del bastidor; estacionamiento real requiere limite de recorrido y cabezal compatibles."
+  },
+  "equilibrio": {
+    "script": "scripts/calcular_amarre_laterales.py",
+    "casos": 4096,
+    "cargas": "Fx=±1000,Fy=±600,Fz=±1000N simultaneas y Mx/My/Mz=±50Nm en esquinas del dominio; hipotesis mayoradas de estudio, no fuerza de corte calculada. Peso0..200N en -Z y momentos independientes ±145*W/±286*W en X/Y cubren CG dentro de caja global respecto origen(-330,0,0). Base horizontal y giro B sobre Z local sin bascular A; no cubre mesa inclinada.",
+    "metodo": "Tres reacciones A por equilibrio Fz,Mx,My. Distribucion de rozamiento inferior por pseudoinversa Fx,Fy,Mz; basta encontrar esta solucion dentro de cada cono para acreditar equilibrio rigido. Se omite rozamiento superior favorable. Precarga y mu con variacion20%; mu nominal0.15, minimo0.12. Presion media sobre discos, limite80MPa de estudio.",
+    "resultados": [
+      {
+        "precarga_nominal_por_apriete_N": 2500,
+        "factor_carga_corte": 1,
+        "reaccion_min_N": 189.20212765957444,
+        "reaccion_max_N": 4912.5,
+        "presion_max_MPa": 43.4360365521631,
+        "utilizacion_friccion_max": 22.238730971922525,
+        "cumple": false,
+        "factor_max_acreditado_por_distribucion": 0.21482694744253195
+      },
+      {
+        "precarga_nominal_por_apriete_N": 4000,
+        "factor_carga_corte": 1,
+        "reaccion_min_N": 1389.2021276595744,
+        "reaccion_max_N": 6712.5,
+        "presion_max_MPa": 59.351530861352636,
+        "utilizacion_friccion_max": 4.320793443204365,
+        "cumple": false,
+        "factor_max_acreditado_por_distribucion": 0.35400608518025933
+      },
+      {
+        "precarga_nominal_por_apriete_N": 5000,
+        "factor_carga_corte": 1,
+        "reaccion_min_N": 2189.202127659574,
+        "reaccion_max_N": 7912.5,
+        "presion_max_MPa": 69.96186040081233,
+        "utilizacion_friccion_max": 2.925432853455296,
+        "cumple": false,
+        "factor_max_acreditado_por_distribucion": 0.4467921770054488
+      },
+      {
+        "precarga_nominal_por_apriete_N": 6000,
+        "factor_carga_corte": 1,
+        "reaccion_min_N": 2989.202127659574,
+        "reaccion_max_N": 9112.5,
+        "presion_max_MPa": 80.57218994027201,
+        "utilizacion_friccion_max": 2.211310440354477,
+        "cumple": false,
+        "factor_max_acreditado_por_distribucion": 0.5395782688306099
+      },
+      {
+        "precarga_nominal_por_apriete_N": 7500,
+        "factor_carga_corte": 1,
+        "reaccion_min_N": 4189.202127659574,
+        "reaccion_max_N": 10912.5,
+        "presion_max_MPa": 96.48768424946155,
+        "utilizacion_friccion_max": 1.6186292217259899,
+        "cumple": false,
+        "factor_max_acreditado_por_distribucion": 0.0
+      }
+    ],
+    "eleccion": {
+      "precarga_nominal_por_apriete_N": 5000,
+      "factor_carga_corte": 0.4,
+      "reaccion_min_N": 3169.547872340426,
+      "reaccion_max_N": 6933.75,
+      "presion_max_MPa": 61.307810370190516,
+      "utilizacion_friccion_max": 0.8778277687646663,
+      "cumple": true
+    },
+    "limite_carga_elegido": {
+      "Fx_N": 400.0,
+      "Fy_N": 240.0,
+      "Fz_N": 400.0,
+      "momento_libre_por_eje_Nm": 20.0,
+      "interpretacion": "Envolvente simultanea, con peso sin reducir. Limite de aceptacion para posterior calculo de fuerza de corte, no estimacion de fuerza real. No procede multiplicar de nuevo por2: la envolvente base ya estaba mayorada."
+    },
+    "limites": "Capacidad estatica frente a envolvente de estudio; no acredita fuerzas reales, resistencia de puente/pistones/anclajes, presion local maxima ni deformacion de pieza y herramienta. Las caras superiores de la preforma son contactos de fundicion ideales: comprobar asiento real antes de uso."
+  }
+}
