@@ -1,0 +1,478 @@
+{
+  "script": "scripts/fusion_recorrido_alb225_laterales.py",
+  "resultados": [
+    {
+      "lado": -1,
+      "acceso_continuo": [
+        {
+          "parte": "cuello",
+          "estado": "preforma",
+          "caja_mm": [
+            [
+              -562.5,
+              -250,
+              5.0
+            ],
+            [
+              -47.5,
+              -93.501,
+              65.0
+            ]
+          ],
+          "interseccion_mm3": 0
+        },
+        {
+          "parte": "cuello",
+          "estado": "final",
+          "caja_mm": [
+            [
+              -562.5,
+              -250,
+              5.0
+            ],
+            [
+              -47.5,
+              -93.501,
+              65.0
+            ]
+          ],
+          "interseccion_mm3": 0
+        },
+        {
+          "parte": "transicion_mango",
+          "estado": "preforma",
+          "caja_mm": [
+            [
+              -563,
+              -270,
+              4.5
+            ],
+            [
+              -47,
+              -140.001,
+              65.5
+            ]
+          ],
+          "interseccion_mm3": 0
+        },
+        {
+          "parte": "transicion_mango",
+          "estado": "final",
+          "caja_mm": [
+            [
+              -563,
+              -270,
+              4.5
+            ],
+            [
+              -47,
+              -140.001,
+              65.5
+            ]
+          ],
+          "interseccion_mm3": 0
+        },
+        {
+          "parte": "HDC_hasta_gauge",
+          "estado": "preforma",
+          "caja_mm": [
+            [
+              -591.5,
+              -360,
+              -24.0
+            ],
+            [
+              -18.5,
+              -160.001,
+              94.0
+            ]
+          ],
+          "interseccion_mm3": 0
+        },
+        {
+          "parte": "HDC_hasta_gauge",
+          "estado": "final",
+          "caja_mm": [
+            [
+              -591.5,
+              -360,
+              -24.0
+            ],
+            [
+              -18.5,
+              -160.001,
+              94.0
+            ]
+          ],
+          "interseccion_mm3": 0
+        }
+      ],
+      "estados": [
+        {
+          "punta_abs_y_mm": 91.5,
+          "retirada_incremental_mm3": 9111.110885594971,
+          "volumen_estado_mm3": 5580621.195449054,
+          "invasion_final_mm3": 0
+        },
+        {
+          "punta_abs_y_mm": 91.0,
+          "retirada_incremental_mm3": 10576.180845009163,
+          "volumen_estado_mm3": 5570045.014604045,
+          "invasion_final_mm3": 0
+        },
+        {
+          "punta_abs_y_mm": 90.7,
+          "retirada_incremental_mm3": 6458.348523633555,
+          "volumen_estado_mm3": 5563586.6660804115,
+          "invasion_final_mm3": 0
+        }
+      ],
+      "reserva_banda_inicial_mm3": 63644.610765617654,
+      "reserva_por_dominio": [
+        {
+          "dominio": "recto",
+          "reserva_mm3": 14430.180597075769
+        },
+        {
+          "dominio": "inclinado_previo",
+          "reserva_mm3": 303.999999999999
+        },
+        {
+          "dominio": "resto_banda",
+          "reserva_mm3": 22761.73361788125
+        }
+      ],
+      "reserva_banda_restante_mm3": 37495.91421495702,
+      "retirada_total_mm3": 26145.64025423769,
+      "retirada_banda_mm3": 26148.696550660636,
+      "diferencia_balance_BRep_mm3": 3.056296422946616
+    },
+    {
+      "lado": 1,
+      "acceso_continuo": [
+        {
+          "parte": "cuello",
+          "estado": "preforma",
+          "caja_mm": [
+            [
+              -562.5,
+              93.501,
+              5.0
+            ],
+            [
+              -47.5,
+              250,
+              65.0
+            ]
+          ],
+          "interseccion_mm3": 0
+        },
+        {
+          "parte": "cuello",
+          "estado": "final",
+          "caja_mm": [
+            [
+              -562.5,
+              93.501,
+              5.0
+            ],
+            [
+              -47.5,
+              250,
+              65.0
+            ]
+          ],
+          "interseccion_mm3": 0
+        },
+        {
+          "parte": "transicion_mango",
+          "estado": "preforma",
+          "caja_mm": [
+            [
+              -563,
+              140.001,
+              4.5
+            ],
+            [
+              -47,
+              270,
+              65.5
+            ]
+          ],
+          "interseccion_mm3": 0
+        },
+        {
+          "parte": "transicion_mango",
+          "estado": "final",
+          "caja_mm": [
+            [
+              -563,
+              140.001,
+              4.5
+            ],
+            [
+              -47,
+              270,
+              65.5
+            ]
+          ],
+          "interseccion_mm3": 0
+        },
+        {
+          "parte": "HDC_hasta_gauge",
+          "estado": "preforma",
+          "caja_mm": [
+            [
+              -591.5,
+              160.001,
+              -24.0
+            ],
+            [
+              -18.5,
+              360,
+              94.0
+            ]
+          ],
+          "interseccion_mm3": 0
+        },
+        {
+          "parte": "HDC_hasta_gauge",
+          "estado": "final",
+          "caja_mm": [
+            [
+              -591.5,
+              160.001,
+              -24.0
+            ],
+            [
+              -18.5,
+              360,
+              94.0
+            ]
+          ],
+          "interseccion_mm3": 0
+        }
+      ],
+      "estados": [
+        {
+          "punta_abs_y_mm": 91.5,
+          "retirada_incremental_mm3": 9474.85397310555,
+          "volumen_estado_mm3": 5554111.812107306,
+          "invasion_final_mm3": 0
+        },
+        {
+          "punta_abs_y_mm": 91.0,
+          "retirada_incremental_mm3": 10978.283339981921,
+          "volumen_estado_mm3": 5543133.528767324,
+          "invasion_final_mm3": 0
+        },
+        {
+          "punta_abs_y_mm": 90.7,
+          "retirada_incremental_mm3": 6699.5442908629775,
+          "volumen_estado_mm3": 5536433.984476461,
+          "invasion_final_mm3": 0
+        }
+      ],
+      "reserva_banda_inicial_mm3": 65253.106204255615,
+      "reserva_por_dominio": [
+        {
+          "dominio": "recto",
+          "reserva_mm3": 15035.912728071564
+        },
+        {
+          "dominio": "inclinado_previo",
+          "reserva_mm3": 303.999999999999
+        },
+        {
+          "dominio": "resto_banda",
+          "reserva_mm3": 22760.610889104857
+        }
+      ],
+      "reserva_banda_restante_mm3": 38100.52361717642,
+      "retirada_total_mm3": 27152.68160395045,
+      "retirada_banda_mm3": 27152.582587079196,
+      "diferencia_balance_BRep_mm3": -0.09901687125238823
+    }
+  ],
+  "fuentes_cad": "data/fabricacion/reserva-laterales-fusion.json#/fuentes",
+  "estado_global": {
+    "capas_encadenadas_ambos_lados": true,
+    "volumen_inicial_mm3": 5589732.306334649,
+    "volumen_final_mm3": 5536433.984476461
+  },
+  "parametros_barrido": {
+    "paso_max_mm": 1.8,
+    "filas_z_mm": [
+      7.5,
+      9.3,
+      11.1,
+      12.9,
+      14.7,
+      16.5,
+      18.3,
+      20.1,
+      21.9,
+      23.7,
+      25.5,
+      27.3,
+      29.1,
+      30.900000000000002,
+      32.7,
+      34.5,
+      36.3,
+      38.1,
+      39.9,
+      41.7,
+      43.5,
+      45.300000000000004,
+      47.1,
+      48.9,
+      50.7,
+      52.5,
+      54.300000000000004,
+      56.1,
+      57.9,
+      59.7,
+      61.5,
+      62.5
+    ],
+    "punta_abs_y_mm": [
+      91.5,
+      91.0,
+      90.7
+    ],
+    "centros_x_mm": [
+      -560,
+      -50
+    ],
+    "base_planeada_z0": true,
+    "reproduccion": "execute(1.8, 'data/fabricacion/recorrido-alb225-paso-18-fusion.json', (91.5, 91.0, 90.7), True) mediante MCP Fusion"
+  },
+  "escenario_corte": {
+    "estado": "propuesta_academica_condicionada_por_modelo_no_receta_validada",
+    "script": "scripts/calcular_desbaste_alb225.py",
+    "fuentes": [
+      {
+        "catalogo_id": "da9454dbb6521a10e7091e0180b55b8904826032b900a445f3bbe253b5ff646c",
+        "url": "https://go.ns-tool.com/l/135401/2023-12-25/6hpfkh",
+        "pagina_impresa": 35,
+        "pagina_pdf": 18,
+        "lectura": "Tabla conjunta ALB225 y ALB225-DLC; R2.5, corte3.5, cuello50, L/D>=10: n5000,vf1500,ap0.5,ae1.8; A2017/A5052/A7075. Emulsion soluble recomendada."
+      },
+      {
+        "catalogo_id": "cf47b9250e195875fd128c4442f5093009658d22f350f00e702be6978bcff724",
+        "url": "https://cdn.walter-tools.com/files/sitecollectiondocuments/downloads/global/manuals/en-gb/technical-compendium-general-2024-en.pdf",
+        "pagina_impresa": "F9",
+        "pagina_pdf": 11,
+        "lectura": "N4/N5: fundicion aluminio<12%Si endurecida y fundicion>=12%Si: kc1.1=700N/mm2,mc0.25. Geometria de corte neutra, valores tipicos."
+      }
+    ],
+    "material": "AlSi7MgCu0.5 T5 vigente. Se usa categoria Walter de fundicion endurecida; no se sustituye por A356 ni por material aditivo.",
+    "eleccion": {
+      "n_rpm": 5000,
+      "vf_mm_min": 100,
+      "fz_mm_diente": 0.01,
+      "paso_max_mm": 1.8,
+      "capas_ap_mm": [
+        0.5,
+        0.5,
+        0.29999999999999716
+      ],
+      "reserva_min_nominal_mm": 0.7,
+      "refrigeracion": "Fluido soluble segun recomendacion NS; concentracion no prescrita."
+    },
+    "transferencia": "RPM, ap y paso parten de tabla conjunta; vf se reduce por calculo de carga/flexion del voladizo70, manteniendo RPM. Es eleccion de ingenieria para fundicion T5 y otro fz, no recomendacion NS para esta aleacion. No se aplica la velocidad1500 como resultado de pieza.",
+    "modelo_fuerza": "dFt=kc1.1*(fz*sin(theta))^(1-mc)*R*dtheta/cos25, theta0..acos(1-ap/R). Dos dientes con maxima fase simultanea y factor2 adicional de resultante: hipotesis de envolvente de estudio, no vector de pico demostrado. Omite coeficientes de filo, radio de filo, arado, desgaste, piel e interrupciones reales.",
+    "modelo_flexion": {
+      "compliance_mm_N": 0.009137559582101688,
+      "E_hipotesis_N_mm2": 600000,
+      "I_efectivo_fraccion_cilindro": 0.5,
+      "criterio": "delta_modelo<=0.8*(reserva_nominal-0.2mm). La reserva0.2 es margen de diseno; factorI0.5 y factorfuerza2 son sensibilidades elegidas, no cotas acreditadas por fabricante. No predice error final ni estabilidad dinamica."
+    },
+    "capas": [
+      {
+        "punta_abs_y_mm": 91.5,
+        "ap_mm": 0.5,
+        "reserva_nominal_mm": 1.5,
+        "diametro_efectivo_max_mm": 3.0,
+        "Ft_un_diente_modelo_N": 15.745279282562763,
+        "envolvente_resultante_hipotesis_N": 62.98111713025105,
+        "flexion_modelo_mm": 0.5754937103249943,
+        "criterio_flexion_mm": 1.04,
+        "cumple_modelo": true
+      },
+      {
+        "punta_abs_y_mm": 91.0,
+        "ap_mm": 0.5,
+        "reserva_nominal_mm": 1.0,
+        "diametro_efectivo_max_mm": 3.0,
+        "Ft_un_diente_modelo_N": 15.745279282562763,
+        "envolvente_resultante_hipotesis_N": 62.98111713025105,
+        "flexion_modelo_mm": 0.5754937103249943,
+        "criterio_flexion_mm": 0.6400000000000001,
+        "cumple_modelo": true
+      },
+      {
+        "punta_abs_y_mm": 90.7,
+        "ap_mm": 0.29999999999999716,
+        "reserva_nominal_mm": 0.7000000000000028,
+        "diametro_efectivo_max_mm": 2.3748684174075727,
+        "Ft_un_diente_modelo_N": 10.045254175015634,
+        "envolvente_resultante_hipotesis_N": 40.181016700062536,
+        "flexion_modelo_mm": 0.3671564341662444,
+        "criterio_flexion_mm": 0.40000000000000235,
+        "cumple_modelo": true
+      }
+    ],
+    "amarre": "Resultante estimada menor que limite mas restrictivo240N del CUL-LAT-DESB; par a radio2.5mm menor20Nm. Compatibilidad condicional al modelo de fuerza, no acreditacion de fuerzas reales.",
+    "acabado": {
+      "cresta_geometrica_max_mm": 0.16761924206188006,
+      "alcance": "Desbaste con reserva: no acredita Ra1.6 ni acabado. Resto BRep por lado incluye reserva, crestas y bordes; no asignarlo entero a EDM."
+    }
+  },
+  "tiempo_escenario": {
+    "longitud_barrido_mm": 98249.99999999987,
+    "longitud_normal_mm": 2107.2,
+    "longitud_enlaces_retorno_mm": 220.0,
+    "longitud_estacionamiento_mm": 946.4142856064674,
+    "componentes_s": {
+      "barrido": 58956.299999999996,
+      "normal": 422.04,
+      "retorno": 6.4,
+      "estacionamiento": 20.928285712129348
+    },
+    "velocidades_hipotesis_mm_min": {
+      "normal": 300,
+      "retorno_y_estacionamiento": 3000
+    },
+    "aceleracion_hipotesis_mm_s2": 100,
+    "auxiliares_s": {
+      "aproximacion": 120,
+      "cambios": 12,
+      "manipulacion": 180,
+      "control": 180,
+      "indexado_B": 20
+    },
+    "procedencia_auxiliares": "Aproximacion inicial/escape120, cambio12, manipulacion180,control180 y preparacion1200 de CUL-01.3; se reutilizan como hipotesis. Indexado20 nuevo supuesto explicito. No son tiempos medidos.",
+    "proceso_s": 59557.66828571213,
+    "residencia_s": 59917.66828571213,
+    "preparacion_amortizada_s": 1200.0,
+    "ocupacion_con_preparacion_s": 61117.66828571213,
+    "limites": "Desde estacionamiento y400 hasta estacionamiento final, ambas caras; giro sin soltar, un lote1. Aproximacion inicial/escape120 es provision adicional desde cambio herramienta a estacionamiento, no duplica normales calculadas. Barrido incluye aire. Parada en cada segmento con perfil triangular/trapezoidal. No sumar a78h ni sustituir CUL-01.3: cobertura es parcial y conserva reserva."
+  },
+  "continuacion_por_dominio": {
+    "recto": {
+      "operacion": "Semiacabado y acabado tras este desbaste, sobre residuo BRep delimitado. Conservar montaje y referencias; no presuponer plano terminado.",
+      "tiempo_s": null
+    },
+    "inclinado_previo": {
+      "operacion": "Completar desbaste y acabado con orientacion propia; no trasladar acceso del HDC recto a35grados.",
+      "tiempo_s": null
+    },
+    "resto_banda": {
+      "operacion": "Descomponer bordes, radios y transiciones sobre inventario geometrico; EDM solo al residuo de esquina que corresponda.",
+      "tiempo_s": null
+    },
+    "alcance": "Volumen por dominio en resultados; cajas disjuntas recto/inclinado y resto por diferencia. Solo bandas nominales2mm; reservas fuera de ellas siguen en inventario global. Ningun tiempo pendiente se toma como cero."
+  }
+}

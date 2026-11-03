@@ -145,6 +145,21 @@
       }
     },
     {
+      "id": "cf47b9250e195875fd128c4442f5093009658d22f350f00e702be6978bcff724",
+      "titulo": "Walter Technical Compendium General 2024",
+      "origen": "https://cdn.walter-tools.com/files/sitecollectiondocuments/downloads/global/manuals/en-gb/technical-compendium-general-2024-en.pdf",
+      "cuaderno": "C7",
+      "revision": "",
+      "nombre_original": "walter-general-2024.pdf",
+      "archivo": "pdfs/cf47b9250e195875fd128c4442f5093009658d22f350f00e702be6978bcff724--walter-technical-compendium-general-2024.pdf",
+      "incorporada": "2026-11-02T17:41:48+00:00",
+      "sustituye": null,
+      "notebooklm": {
+        "estado": "pendiente",
+        "id": null
+      }
+    },
+    {
       "id": "fe9a13139172bf9c965baf13fc3c978dbc250b9fd0950237caa8e74e23467e6c",
       "titulo": "HELLER HF 3500 5500 mecanizado cinco ejes opciones de husillo",
       "origen": "https://www.heller.biz/index.php?dl=1&eID=dumpFile&f=1395&t=f&token=9aa080998324ea0df28b60e380d90ab08cee04d5",

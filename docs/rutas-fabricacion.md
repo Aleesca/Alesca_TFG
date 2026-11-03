@@ -518,6 +518,60 @@ operaciones. La prueba termina en el plano HSK y no representa el frente
 de cabezal ni todas las partes móviles de máquina. El tiempo de giro,
 palpado y carga no se descuenta del escenario existente.
 
+#### Escenario de desbaste con reserva de 0,7 mm
+
+El [recorrido de paso 1,8 mm](../data/fabricacion/recorrido-alb225-paso-18-fusion.json)
+define 32 filas por lado y tres capas con punta en |Y|=91,5/91,0/90,7 mm.
+Fusion comprueba los barridos y enlaces continuos sin invadir el sólido
+final. Su rectángulo de centros está contenido en el ya comprobado con el
+HDC y el útil CUL-LAT-DESB; conserva sus contactos. Se mantienen las
+limitaciones del frente de husillo. Quedan 37.495,914 y 38.100,524 mm³ de
+reserva en las bandas −Y/+Y, incluidas las zonas exteriores al barrido.
+No se asigna ese resto íntegro a acabado ni a EDM. A diferencia del ensayo
+histórico, el estado de entrada ya excluye la reserva basal de 3 mm y las
+capas de ambos lados se encadenan sobre un único sólido intermedio.
+
+La página impresa 35 del folleto NS Tool *End Mill Series for Aluminium
+Vol.2* presenta una tabla conjunta ALB225 y ALB225-DLC. Para R2,5,
+cuello de 50 mm y voladizo L/D≥10 publica 5.000 rpm, 1.500 mm/min,
+ap=0,5 y ae=1,8 mm. Esto corrige la interpretación anterior de que no
+existían condiciones para la variante sin DLC. El original queda archivado
+mediante el gestor; la ficha del recorrido conserva huella, página y origen.
+
+La propuesta académica conserva 5.000 rpm y limita el avance a
+100 mm/min, con ap de 0,5/0,5/0,3 mm. Es una elección de estudio por carga
+y flexión del voladizo de 70 mm, no una recomendación NS para esta aleación
+y avance por diente. El cálculo usa la categoría Walter de aluminio fundido
+con menos de 12 % Si endurecido, kc1.1=700 N/mm² y mc=0,25, como
+aproximación para el T5 vigente. Las fuentes y el modelo están en la ficha
+y en [calcular_desbaste_alb225.py](../scripts/calcular_desbaste_alb225.py).
+
+El modelo escalar de viruta sobre un meridiano esférico estima hasta
+62,98 N para su hipótesis de resultante. Dos dientes simultáneos, factor
+de resultante 2 e inercia efectiva de la mitad de la sección llena son
+hipótesis de sensibilidad, no cotas certificadas de fuerza o rigidez.
+La carga estimada cabe en la envolvente del amarre. La flexión calculada
+es 0,575 mm en las dos primeras capas y 0,367 mm en la última; cumple
+el criterio interno de conservar margen dentro de la reserva. No acredita
+picos por piel o interrupción, radio de filo, arado, estabilidad ni
+deformación real. Por eso no se llega a la cota final ni se declara Ra.
+
+El escenario da 16,544 h de proceso, 16,644 h de residencia y 16,977 h
+de ocupación con preparación de lote uno. Incluye aceleración por segmento,
+aproximaciones, retiradas, estacionamiento para el giro, un indexado y
+auxiliares explícitos de estudio. El estacionamiento está en Y=400 mm,
+fuera del cilindro de giro. Con 32 filas, el extremo final vuelve a
+X=−560: el retorno entre capas es de 55 mm, no la diagonal del antiguo
+barrido de 23 filas. Velocidades en vacío, aceleración, indexado y
+auxiliares son hipótesis temporales identificadas, no medidas de máquina.
+
+Se reproduce con [fusion_desbaste_alb225.py](../scripts/fusion_desbaste_alb225.py)
+mediante MCP Fusion y después `scripts/uv.ps1 run --locked python
+scripts/calcular_desbaste_alb225.py`. Este término de desbaste de una
+alternativa parcial no se suma al escenario rectangular ni sustituye
+CUL-01.3 completo. Los tiempos de semiacabado, acabado y bordes todavía
+no constituyen una operación de ruta; no se les asigna cero.
+
 ### Acabado de las ocho cajas con perfilador especial
 
 Se define UT-CUL-P31 para escape y UT-CUL-P35 para admisión: perfiladores
