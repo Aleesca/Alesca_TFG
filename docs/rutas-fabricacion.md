@@ -169,15 +169,18 @@ fuera de este cierre; no se libera una pieza por su geometría CAD nominal.
 ### Secuencia de CUL-01 y transferencia de referencias
 
 Se propone obtener primero el plano inferior para reutilizarlo en los
-amarres siguientes; después se terminan cierres, laterales, distribución y
-conjuntos de alojamiento–caja. Este orden organiza el estudio del proceso;
+amarres siguientes. La alternativa lateral desarrollada conserva los cierres
+brutos para sus aprietes: después del inferior se terminan laterales, luego
+cierres, distribución y conjuntos de alojamiento–caja. El cálculo alternativo
+registra ese orden; la tabla temporal base conserva sus identificadores y
+cifras como referencia. Este orden organiza el estudio del proceso;
 el CAD no demuestra que sea el único orden posible ni el óptimo.
 
 | Paso | Superficie y precedencia | Amarre candidato y transferencia al paso siguiente | Control que detiene el avance |
 | --- | --- | --- | --- |
 | 1 | Plano de unión inferior CUL-1 | Sujetar sobre zonas exteriores de fundición correspondientes a la parte superior y laterales, dejando libre el plano inferior. Los contactos iniciales dependen del plano de suministro. Transferir al plano inferior obtenido | Comprobar continuidad de las zonas de apoyo, planitud 0,05 mm y 0,02/100 mm, y Ra ≤0,8 µm, antes de invertir |
-| 2 | Caras de cierre superiores CUL-1 | Apoyar en zonas continuas del plano inferior, con tope longitudinal en una cara exterior de extremo y orientación lateral sobre el exterior aún sin terminar. Mantener el plano inferior como referencia para los laterales | Comprobar planitud 0,03 mm y perfil respecto de A 0,05 mm. La tabla no asigna Ra. Comprobar la repetibilidad al reamarrar |
-| 3 | Plano de bocas correspondiente a F004 → plano correspondiente a F251 de la referencia original | Orientar el útil desde el plano inferior y el extremo; liberar cada lateral para su mecanizado. Tras terminar el primero, reutilizarlo como referencia lateral para el segundo, sin apoyar sobre las bocas. Después, conservar inferior + lateral terminado + extremo como esquema de localización | Comprobar planitud 0,05 mm, posición ±0,10 mm y Ra ≤1,6 µm con la incertidumbre de estudio. Conservar las paredes de los conductos |
+| 2 | Ambos planos de bocas, bordes y rebajes laterales; inferior terminado y cierres aún brutos | CUL-LAT-DESB conserva A y tres pares coaxiales mientras gira B180 sin soltar la pieza; no se apoya contra el lateral solo desbastado. CUL-LAT-EDM conserva el cassette, reorienta fuera del tanque y palpa referencias en sus cuatro poses. Al terminar ambos lados, transferir inferior + lateral terminado + extremo al montaje siguiente | Comprobar planitud 0,05 mm, posición ±0,10 mm y Ra ≤1,6 µm con la incertidumbre de estudio, después de EDM. Conservar paredes de conducto y huellas de los cierres brutos durante el mecanizado lateral |
+| 3 | Caras de cierre superiores CUL-1, tras laterales | Apoyar en zonas continuas del plano inferior, con tope longitudinal y orientación por el lateral ya terminado, sin apoyar bocas. Los aprietes del cassette lateral ya se han retirado: no se supone posible planear bajo ellos | Comprobar planitud 0,03 mm y perfil respecto de A 0,05 mm. La tabla no asigna Ra. Comprobar repetibilidad al reamarrar |
 | 4 | Catorce caras parciales de distribución CUL-4 | Localizar por inferior, lateral terminado y extremo; sujetar fuera de las caras parciales y dejar libre su acceso superior. Para el paso siguiente, invertir sobre zonas de cierre superior terminadas y transferir la referencia del inferior | Comprobar perfil total 0,03 mm. La tabla no asigna Ra. No aceptar un alojamiento cerrado a partir de superficies parciales sin sus cierres |
 | 5 | En cada uno de los ocho ejes: alojamiento de guía → caja de asiento y fondo anular | Apoyar en zonas de cierre superior, con localización lateral y longitudinal en las caras ya utilizadas, dejando libre el acceso desde la parte inferior. Los pasos 2 y 3 deben terminar las huellas y despejar localmente sus zapatas, conforme a la cota de preforma. Reorientar para cada familia de ejes inclinados. Mantener la localización de cada conjunto al pasar del alojamiento a su caja, sin usar su pared como sujeción ni presuponer un piloto comercial | Comprobar Ø6,000–6,010, Ø31,000–31,020 o Ø35,000–35,020 mm, coaxialidad diametral 0,030, fondo ±0,03 mm y Ra ≤0,8 µm. Conservar el exterior Ø12. La longitud de la cara cilíndrica está en el diseño de estudio. No se asigna longitud útil de inserción ni espesor mínimo |
 | 6 | Cierre de CUL-01 → CUL-02 | Descargar sobre apoyos que protejan los planos y alojamientos terminados; mantener identificación de pieza y estado de control | Retener antes del lavado cualquier pieza con resultado dimensional pendiente o no conforme; CUL-02 debe verificar rebabas en aristas, bocas y fondos accesibles antes de pasar a CUL-03 |
@@ -418,6 +421,15 @@ la transferencia explícita del escenario nuevo y comprobar retención
 bajo carga, amarre y flexión. La inserción dimensional queda resuelta por
 el montaje directo HDC; no hay un avance numérico ratificado.
 
+El mismo script identifica la cara basal real en Z=−3 mm de la preforma
+y Z=0 de la pieza final. Su área y caja no demuestran huellas circulares
+de apoyo contenidas. El primer planeado debe preceder a una referencia
+basal acabada; no se puede trasladar el amarre final al bruto ni usar
+como referencia del segundo lado el primer lado solo desbastado con
+crestas. El subcaso CUL-LAT-DESB descrito a continuación aporta una
+alternativa con contactos comprobados y giro sin liberar la pieza.
+Su capacidad rígida calculada no se extiende al resto del caso CUL-A.
+
 La [criba paramétrica](../scripts/calcular_limites_alb225.py) conserva la
 consulta anterior y enlaza la corrección del folleto oficial: la tabla
 comprende ALB225 y ALB225-DLC. Los materiales siguen siendo
@@ -448,6 +460,35 @@ Este tiempo parcial de la ALB larga no sustituye CUL-01.3 ni se suma a
 sus 78 horas. El acabado, los dominios externos y el EDM con sus auxiliares
 pertenecen a la continuación CNC–EDM conformada desarrollada más abajo;
 no se consideran cubiertos por este barrido parcial.
+
+#### Amarre del desbaste parcial y giro conservando referencias
+
+El [útil lateral de estudio](../data/fabricacion/amarre-laterales-fusion.json)
+define tres apoyos inferiores Ø12 y tres pistones superiores coaxiales,
+un puente y dos columnas fuera de los extremos de la culata. Su estado de
+entrada es la preforma con la base ya planeada hasta Z=0; mantiene las
+superficies superiores brutas para los aprietes. Es una alternativa de
+secuencia que antepone este desbaste lateral al acabado de los cierres;
+no cambia por sí sola el orden ni los tiempos de la ruta rectangular.
+
+Fusion comprueba las huellas completas, los apoyos y pistones exteriores,
+la ausencia de invasión del útil en la pieza y el espacio de los barridos
+continuos de la herramienta hasta el plano HSK. Los apoyos quedan por
+debajo de Z=0 y los contactos superiores por encima de Z=83,559 mm:
+los barridos laterales, limitados a Z=5…65 mm, conservan esos contactos.
+La comparación con el sólido final usa el ajuste de altura correspondiente;
+no presupone que los pistones se mantengan sin ajuste después del acabado
+de los cierres. La comprobación se reproduce con
+[fusion_comprobar_bridas_laterales.py](../scripts/fusion_comprobar_bridas_laterales.py).
+
+Para el segundo lateral se conserva el apriete y se gira 180° alrededor
+del eje vertical que pasa por X=−325, Y=0. No se toma el primer lateral
+desbastado como referencia. La transformación es X′=−650−X, Y′=−Y, Z′=Z;
+se verifica por palpado de referencias conservadas. Antes de girar, se
+retira la punta hasta Y=400 mm. El cilindro que contiene pieza y útil
+durante todo el giro tiene radio 362,112 mm; deja 35,388 mm hasta la
+esfera estacionada y el resto del conjunto se extiende hacia el exterior.
+Esta separación es analítica para todo ángulo, sin muestreo discreto.
 
 ### Acabado de las ocho cajas con perfilador especial
 
