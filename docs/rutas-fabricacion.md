@@ -418,6 +418,37 @@ la transferencia explícita del escenario nuevo y comprobar retención
 bajo carga, amarre y flexión. La inserción dimensional queda resuelta por
 el montaje directo HDC; no hay un avance numérico ratificado.
 
+La [criba paramétrica](../scripts/calcular_limites_alb225.py) conserva la
+consulta anterior y enlaza la corrección del folleto oficial: la tabla
+comprende ALB225 y ALB225-DLC. Los materiales siguen siendo
+A2017/A5052/A7075 y ae=1,8 mm, frente al paso histórico de 2,5 mm.
+No constituye una receta directa para AlSi7MgCu0.5 T5.
+El modelo de viga circular llena,
+con E supuesto de 600 GPa y empotramiento ideal a 70 mm, da
+0,004569 mm/N de flexibilidad transversal; 10 µm corresponden a 2,19 N.
+Es una referencia optimista que omite canales y flexibilidad del chuck,
+no una fuerza admisible ni una predicción de acabado.
+
+El cálculo temporal ya incluye perfiles de aceleración triangular o
+trapezoidal y parada en cada segmento. Como sensibilidad exclusivamente,
+con barrido supuesto de 300 mm/min, normal de 300 mm/min, retorno de
+3.000 mm/min y aceleración de 100 mm/s², los movimientos definidos duran
+19.288,954 s. Faltan la primera aproximación desde cambio de herramienta,
+el escape final a posición segura, los montajes, transferencia y controles.
+Ese valor no es un tiempo de corte ratificado para AlSi7Mg ni sustituye
+el escenario rectangular. Las velocidades, el módulo y la aceleración
+son hipótesis explícitas; no se han derivado cargas pico, deslizamiento,
+separación o presión de contacto desde ellas.
+
+Reproducir ejecutando `scripts/fusion_recorrido_alb225_laterales.py` mediante
+MCP Fusion y después `scripts/uv.ps1 run --locked python
+scripts/calcular_recorrido_alb225.py`. Se verifican firmas, caras y volúmenes;
+las importaciones se cierran sin guardar y se conserva el documento inicial.
+Este tiempo parcial de la ALB larga no sustituye CUL-01.3 ni se suma a
+sus 78 horas. El acabado, los dominios externos y el EDM con sus auxiliares
+pertenecen a la continuación CNC–EDM conformada desarrollada más abajo;
+no se consideran cubiertos por este barrido parcial.
+
 ### Acabado de las ocho cajas con perfilador especial
 
 Se define UT-CUL-P31 para escape y UT-CUL-P35 para admisión: perfiladores

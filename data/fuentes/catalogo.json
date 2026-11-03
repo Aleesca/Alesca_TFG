@@ -128,6 +128,21 @@
         "estado": "pendiente",
         "id": null
       }
+    },
+    {
+      "id": "da9454dbb6521a10e7091e0180b55b8904826032b900a445f3bbe253b5ff646c",
+      "titulo": "NS Tool End Mill Series for Aluminium Vol.2 2024",
+      "origen": "https://go.ns-tool.com/l/135401/2023-12-25/6hpfkh",
+      "cuaderno": "C7",
+      "revision": "",
+      "nombre_original": "ns-tool-aluminium-vol2.pdf",
+      "archivo": "pdfs/da9454dbb6521a10e7091e0180b55b8904826032b900a445f3bbe253b5ff646c--ns-tool-end-mill-series-for-aluminium-vol-2-2024.pdf",
+      "incorporada": "2026-11-02T17:41:19+00:00",
+      "sustituye": null,
+      "notebooklm": {
+        "estado": "pendiente",
+        "id": null
+      }
     }
   ]
 }
