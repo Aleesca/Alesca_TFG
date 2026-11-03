@@ -1436,6 +1436,11 @@ estados hipotéticos de entrada CIG-02M y tras cada muñequilla. Propiedades y
 pruebas están en `estados_hipoteticos`. Conservan los extremos y enlaces de
 la preforma: no constituyen preparación vigente ni sustituyen los originales.
 
+La serie anterior de propuesta A se conserva en
+[estados-ciguenal-propuesta-A](../data/cad/estudio/estados-ciguenal-propuesta-A/estados-propuesta-A.f3d)
+y en sus cinco STEP. No es la serie medida en `estados_propuesta_A` ni se suma
+a sus masas.
+
 ## Cribas de los límites esenciales
 
 Las entradas de estas cribas están en
