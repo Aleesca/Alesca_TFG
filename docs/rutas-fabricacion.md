@@ -336,6 +336,16 @@ faltan profundidad de alojamiento, agarre, perfil axial y husillo real.
 El amarre y el resto de máquina siguen fuera de la comprobación. Conservar
 las referencias del paso 3; no declarar liberada su sujeción por este resultado.
 
+La criba adicional de inserción variable está en el mismo resultado y se
+reproduce con `scripts/fusion_comprobar_montaje_alb225.py` por MCP Fusion.
+Amplía la nariz de la extensión a un intervalo axial, sin fijar inserción:
+con salida mínima de 55 mm, la caja Ø16 queda libre en ambos lados durante
+corte, enlaces y retirada. A 50 mm la caja intersecta el lado +Y; esto
+rechaza esa caja como demostración de acceso, sin demostrar colisión del
+perfil comercial real. También queda libre una caja de requisito Ø200
+desde 55 hasta 600 mm de la punta; no acredita que un husillo concreto
+esté contenido en ella ni cubre el giro de transferencia o las bridas.
+
 El contraste comercial, sus fuentes y los límites de ensamblaje están en
 `verificacion_montaje` del resultado. El catálogo oficial HAIMER demuestra
 la contención exterior Ø16 de la extensión completa y su mango h6;
