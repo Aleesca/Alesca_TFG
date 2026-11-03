@@ -670,6 +670,51 @@ La caja de la esfera durante la retirada no invade el final. Se conserva
 la salida de40 e inserción40 mm en el HDC. La franja izquierda +Y queda
 fuera de esta cobertura; no se extrapola el acceso de la derecha.
 
+El [recorrido parcial estándar](../data/fabricacion/recorrido-alb225-estandar-fusion.json)
+reconstruye desbaste, semiacabado y acabado en esos dos dominios sobre
+un sólido encadenado. Cada uno tiene tres capas de semiacabado a
+90,4/90,2/90,1 mm, paso0,6 y 92 filas, y acabado a90,001 mm,
+paso0,18 y 304 filas. La penetración incluye crestas y desplazamiento
+normal modelado de la capa anterior, también el heredado del desbaste;
+no se sustituye ese desplazamiento por flexión transversal. El BRep
+sigue siendo nominal. Se eligen12.000rpm, primera capa a144mm/min y restantes
+a192mm/min: se mantiene fz0,006/0,008 del escenario5000rpm y60/80mm/min,
+sin atribuirlo a una receta NS para T5. Las12.000rpm sí corresponden a
+la fila estándar NS. El folleto HELLER, página10, ofrece PC63i HSK-A63
+con nmax12.000; se propone esa opción para la comparadora de estudio,
+sin afirmar un pedido comercial confirmado ni representación del cabezal.
+El PDF se incorpora al almacén C7 por el gestor y su huella queda en los
+datos del recorrido. Cambiar rpm con igual fz conserva la carga de este
+modelo escalar, que no modela efectos dinámicos, térmicos ni equilibrado.
+La geometría del útil queda separada de las envolventes continuas.
+
+El momento se refiere al origen del equilibrio del útil (−330,0,0), con
+el brazo tridimensional completo: hasta280mm en X, además de Y y Z.
+La cota anterior de235mm respecto del eje B no era suficiente. Se reduce
+la primera capa para reservar por diseño20% de los20Nm del caso de amarre:
+el modelo da hasta40,609N y12,246Nm. Esa reserva es un criterio adicional,
+no una cota certificada de fuerzas reales.
+
+El criterio de pieza es planitud 0,05 mm y posición ±0,10 mm; los 5 µm
+anteriores eran una sensibilidad, no un requisito nuevo. Se asigna como
+hipótesis la mitad de la planitud a desplazamiento normal, cresta con
+variación transversal entre filas y reserva nominal. La última capa suma
+0,003403 mm bajo ese modelo, frente a 0,025 mm de
+presupuesto. Esto permite conservar la propuesta académica parcial;
+no demuestra Ra, planitud descargada ni que los errores restantes estén
+dentro de la otra mitad. El tiempo incremental se reproduce desde la
+ficha del recorrido, con auxiliares explícitos, sin sumarlo al rectangular ni sustituir la
+operación completa. Incluye tres cambios adicionales: desbastar y terminar
+−Y; indexar sin soltar; desbastar y terminar +Y. El indexado ya está en
+el escenario de desbaste y no se duplica. Residencia y preajuste con
+recurso reservado se separan en los datos. Esta ampliación de cobertura
+no pretende conservar el tiempo de la anterior banda central de un lado.
+Las bandas quedan en21.768,112/23.793,836mm³. Dentro de los dominios
+rectos desarrollados quedan28,997/26,433mm³ nominales, −Y/+Y; son
+subconjuntos del residuo recto y no se suman otra vez al inventario.
+La mayor parte del residuo sigue en bandas exteriores, no se asigna a EDM
+sin descomponer su función y acceso.
+
 Se ha ensayado también el extremo +Y con eje inclinado60° hacia+X,
 salida54 e inserción26. Su envolvente queda libre en el final para
 Z=40…62,5, pero interseca reserva de la preforma fuera del dominio recto.
