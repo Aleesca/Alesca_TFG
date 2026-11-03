@@ -8323,5 +8323,6184 @@
       12,
       -124.60323325169146
     ]
+  },
+  "diagnostico_desbaste_1212": {
+    "catalogo": "5749426",
+    "sha256": "7d6eaf5602b865d4e9186618892f36fe11e19f934132e5d77e3e5e17d1c4016c",
+    "punta_real_mm": [
+      -11.602621127262811,
+      12.000000000000298,
+      -124.60323325169145
+    ],
+    "radio_real_mm": 0.396875,
+    "extremos_axiales_relativos_cabeza_plaquita_mm": {
+      "minPoint": [
+        -0.39737887273719075,
+        -0.3968750000000014
+      ],
+      "maxPoint": [
+        11.552621127262839,
+        6.504115928008969
+      ]
+    },
+    "solape_conservador_cabeza_mm": 12.494757745474324,
+    "muestras_enlaces": 1824,
+    "resultados": [
+      {
+        "M": 1,
+        "fase": "entrada_central_H0",
+        "signo": 1,
+        "x_mm": -526.0,
+        "radio_centro_mm": 32.896875,
+        "cabeza_H0_mm3": 0.0,
+        "plaquita_H0_mm3": 0.0,
+        "cabeza_final_mm3": 0.0
+      },
+      {
+        "M": 1,
+        "fase": "entrada_central_H0",
+        "signo": -1,
+        "x_mm": -526.0,
+        "radio_centro_mm": 32.896875,
+        "cabeza_H0_mm3": 0.0,
+        "plaquita_H0_mm3": 0.0,
+        "cabeza_final_mm3": 0.0
+      },
+      {
+        "M": 1,
+        "fase": "entrada_central_H0",
+        "signo": 1,
+        "x_mm": -526.0,
+        "radio_centro_mm": 32.646875,
+        "cabeza_H0_mm3": 0.0,
+        "plaquita_H0_mm3": 0.09625515131621724,
+        "cabeza_final_mm3": 0.0
+      },
+      {
+        "M": 1,
+        "fase": "entrada_central_H0",
+        "signo": -1,
+        "x_mm": -526.0,
+        "radio_centro_mm": 32.646875,
+        "cabeza_H0_mm3": 0.0,
+        "plaquita_H0_mm3": 0.09625515131606178,
+        "cabeza_final_mm3": 0.0
+      },
+      {
+        "M": 1,
+        "fase": "entrada_central_H0",
+        "signo": 1,
+        "x_mm": -526.0,
+        "radio_centro_mm": 32.396875,
+        "cabeza_H0_mm3": 0.0,
+        "plaquita_H0_mm3": 0.46430634769111273,
+        "cabeza_final_mm3": 0.0
+      },
+      {
+        "M": 1,
+        "fase": "entrada_central_H0",
+        "signo": -1,
+        "x_mm": -526.0,
+        "radio_centro_mm": 32.396875,
+        "cabeza_H0_mm3": 0.0,
+        "plaquita_H0_mm3": 0.46430634769093077,
+        "cabeza_final_mm3": 0.0
+      },
+      {
+        "M": 1,
+        "fase": "entrada_central_H0",
+        "signo": 1,
+        "x_mm": -526.0,
+        "radio_centro_mm": 31.396875,
+        "cabeza_H0_mm3": 0.10474120939409624,
+        "plaquita_H0_mm3": 4.304395489417717,
+        "cabeza_final_mm3": 0.0
+      },
+      {
+        "M": 1,
+        "fase": "entrada_central_H0",
+        "signo": -1,
+        "x_mm": -526.0,
+        "radio_centro_mm": 31.396875,
+        "cabeza_H0_mm3": 0.10474120939405114,
+        "plaquita_H0_mm3": 4.30439548941698,
+        "cabeza_final_mm3": 0.0
+      },
+      {
+        "M": 1,
+        "fase": "entrada_central_H0",
+        "signo": 1,
+        "x_mm": -526.0,
+        "radio_centro_mm": 30.696875,
+        "cabeza_H0_mm3": 3.2227468040371483,
+        "plaquita_H0_mm3": 9.185628229477826,
+        "cabeza_final_mm3": 0.0
+      },
+      {
+        "M": 1,
+        "fase": "entrada_central_H0",
+        "signo": -1,
+        "x_mm": -526.0,
+        "radio_centro_mm": 30.696875,
+        "cabeza_H0_mm3": 3.2227468040279827,
+        "plaquita_H0_mm3": 9.185628229476485,
+        "cabeza_final_mm3": 0.0
+      },
+      {
+        "M": 2,
+        "fase": "entrada_central_H0",
+        "signo": 1,
+        "x_mm": -412.0,
+        "radio_centro_mm": 32.896875,
+        "cabeza_H0_mm3": 0.0,
+        "plaquita_H0_mm3": 0.0,
+        "cabeza_final_mm3": 0.0
+      },
+      {
+        "M": 2,
+        "fase": "entrada_central_H0",
+        "signo": -1,
+        "x_mm": -412.0,
+        "radio_centro_mm": 32.896875,
+        "cabeza_H0_mm3": 0.0,
+        "plaquita_H0_mm3": 0.0,
+        "cabeza_final_mm3": 0.0
+      },
+      {
+        "M": 2,
+        "fase": "entrada_central_H0",
+        "signo": 1,
+        "x_mm": -412.0,
+        "radio_centro_mm": 32.646875,
+        "cabeza_H0_mm3": 0.0,
+        "plaquita_H0_mm3": 0.09625515131610145,
+        "cabeza_final_mm3": 0.0
+      },
+      {
+        "M": 2,
+        "fase": "entrada_central_H0",
+        "signo": -1,
+        "x_mm": -412.0,
+        "radio_centro_mm": 32.646875,
+        "cabeza_H0_mm3": 0.0,
+        "plaquita_H0_mm3": 0.09625515131614763,
+        "cabeza_final_mm3": 0.0
+      },
+      {
+        "M": 2,
+        "fase": "entrada_central_H0",
+        "signo": 1,
+        "x_mm": -412.0,
+        "radio_centro_mm": 32.396875,
+        "cabeza_H0_mm3": 0.0,
+        "plaquita_H0_mm3": 0.46430634769109047,
+        "cabeza_final_mm3": 0.0
+      },
+      {
+        "M": 2,
+        "fase": "entrada_central_H0",
+        "signo": -1,
+        "x_mm": -412.0,
+        "radio_centro_mm": 32.396875,
+        "cabeza_H0_mm3": 0.0,
+        "plaquita_H0_mm3": 0.464306347691096,
+        "cabeza_final_mm3": 0.0
+      },
+      {
+        "M": 2,
+        "fase": "entrada_central_H0",
+        "signo": 1,
+        "x_mm": -412.0,
+        "radio_centro_mm": 31.396875,
+        "cabeza_H0_mm3": 0.10474120939406434,
+        "plaquita_H0_mm3": 4.304395489417468,
+        "cabeza_final_mm3": 0.0
+      },
+      {
+        "M": 2,
+        "fase": "entrada_central_H0",
+        "signo": -1,
+        "x_mm": -412.0,
+        "radio_centro_mm": 31.396875,
+        "cabeza_H0_mm3": 0.10474120939405021,
+        "plaquita_H0_mm3": 4.304395489416965,
+        "cabeza_final_mm3": 0.0
+      },
+      {
+        "M": 2,
+        "fase": "entrada_central_H0",
+        "signo": 1,
+        "x_mm": -412.0,
+        "radio_centro_mm": 30.696875,
+        "cabeza_H0_mm3": 3.2227468040368055,
+        "plaquita_H0_mm3": 9.185628229477128,
+        "cabeza_final_mm3": 0.0
+      },
+      {
+        "M": 2,
+        "fase": "entrada_central_H0",
+        "signo": -1,
+        "x_mm": -412.0,
+        "radio_centro_mm": 30.696875,
+        "cabeza_H0_mm3": 3.222746804029012,
+        "plaquita_H0_mm3": 9.18562822947751,
+        "cabeza_final_mm3": 0.0
+      },
+      {
+        "M": 3,
+        "fase": "entrada_central_H0",
+        "signo": 1,
+        "x_mm": -298.0,
+        "radio_centro_mm": 32.896875,
+        "cabeza_H0_mm3": 0.0,
+        "plaquita_H0_mm3": 0.0,
+        "cabeza_final_mm3": 0.0
+      },
+      {
+        "M": 3,
+        "fase": "entrada_central_H0",
+        "signo": -1,
+        "x_mm": -298.0,
+        "radio_centro_mm": 32.896875,
+        "cabeza_H0_mm3": 0.0,
+        "plaquita_H0_mm3": 0.0,
+        "cabeza_final_mm3": 0.0
+      },
+      {
+        "M": 3,
+        "fase": "entrada_central_H0",
+        "signo": 1,
+        "x_mm": -298.0,
+        "radio_centro_mm": 32.646875,
+        "cabeza_H0_mm3": 0.0,
+        "plaquita_H0_mm3": 0.09625515131616583,
+        "cabeza_final_mm3": 0.0
+      },
+      {
+        "M": 3,
+        "fase": "entrada_central_H0",
+        "signo": -1,
+        "x_mm": -298.0,
+        "radio_centro_mm": 32.646875,
+        "cabeza_H0_mm3": 0.0,
+        "plaquita_H0_mm3": 0.09625515131616921,
+        "cabeza_final_mm3": 0.0
+      },
+      {
+        "M": 3,
+        "fase": "entrada_central_H0",
+        "signo": 1,
+        "x_mm": -298.0,
+        "radio_centro_mm": 32.396875,
+        "cabeza_H0_mm3": 0.0,
+        "plaquita_H0_mm3": 0.46430634769106766,
+        "cabeza_final_mm3": 0.0
+      },
+      {
+        "M": 3,
+        "fase": "entrada_central_H0",
+        "signo": -1,
+        "x_mm": -298.0,
+        "radio_centro_mm": 32.396875,
+        "cabeza_H0_mm3": 0.0,
+        "plaquita_H0_mm3": 0.4643063476910659,
+        "cabeza_final_mm3": 0.0
+      },
+      {
+        "M": 3,
+        "fase": "entrada_central_H0",
+        "signo": 1,
+        "x_mm": -298.0,
+        "radio_centro_mm": 31.396875,
+        "cabeza_H0_mm3": 0.10474120939419333,
+        "plaquita_H0_mm3": 4.304395489416825,
+        "cabeza_final_mm3": 0.0
+      },
+      {
+        "M": 3,
+        "fase": "entrada_central_H0",
+        "signo": -1,
+        "x_mm": -298.0,
+        "radio_centro_mm": 31.396875,
+        "cabeza_H0_mm3": 0.10474120939412093,
+        "plaquita_H0_mm3": 4.304395489416839,
+        "cabeza_final_mm3": 0.0
+      },
+      {
+        "M": 3,
+        "fase": "entrada_central_H0",
+        "signo": 1,
+        "x_mm": -298.0,
+        "radio_centro_mm": 30.696875,
+        "cabeza_H0_mm3": 3.222746804037565,
+        "plaquita_H0_mm3": 9.185628229477272,
+        "cabeza_final_mm3": 0.0
+      },
+      {
+        "M": 3,
+        "fase": "entrada_central_H0",
+        "signo": -1,
+        "x_mm": -298.0,
+        "radio_centro_mm": 30.696875,
+        "cabeza_H0_mm3": 3.2227468040283433,
+        "plaquita_H0_mm3": 9.185628229477121,
+        "cabeza_final_mm3": 0.0
+      },
+      {
+        "M": 4,
+        "fase": "entrada_central_H0",
+        "signo": 1,
+        "x_mm": -184.00000000000003,
+        "radio_centro_mm": 32.896875,
+        "cabeza_H0_mm3": 0.0,
+        "plaquita_H0_mm3": 0.0,
+        "cabeza_final_mm3": 0.0
+      },
+      {
+        "M": 4,
+        "fase": "entrada_central_H0",
+        "signo": -1,
+        "x_mm": -184.00000000000003,
+        "radio_centro_mm": 32.896875,
+        "cabeza_H0_mm3": 0.0,
+        "plaquita_H0_mm3": 0.0,
+        "cabeza_final_mm3": 0.0
+      },
+      {
+        "M": 4,
+        "fase": "entrada_central_H0",
+        "signo": 1,
+        "x_mm": -184.00000000000003,
+        "radio_centro_mm": 32.646875,
+        "cabeza_H0_mm3": 0.0,
+        "plaquita_H0_mm3": 0.09625515131616227,
+        "cabeza_final_mm3": 0.0
+      },
+      {
+        "M": 4,
+        "fase": "entrada_central_H0",
+        "signo": -1,
+        "x_mm": -184.00000000000003,
+        "radio_centro_mm": 32.646875,
+        "cabeza_H0_mm3": 0.0,
+        "plaquita_H0_mm3": 0.09625515131615382,
+        "cabeza_final_mm3": 0.0
+      },
+      {
+        "M": 4,
+        "fase": "entrada_central_H0",
+        "signo": 1,
+        "x_mm": -184.00000000000003,
+        "radio_centro_mm": 32.396875,
+        "cabeza_H0_mm3": 0.0,
+        "plaquita_H0_mm3": 0.4643063476910659,
+        "cabeza_final_mm3": 0.0
+      },
+      {
+        "M": 4,
+        "fase": "entrada_central_H0",
+        "signo": -1,
+        "x_mm": -184.00000000000003,
+        "radio_centro_mm": 32.396875,
+        "cabeza_H0_mm3": 0.0,
+        "plaquita_H0_mm3": 0.46430634769106766,
+        "cabeza_final_mm3": 0.0
+      },
+      {
+        "M": 4,
+        "fase": "entrada_central_H0",
+        "signo": 1,
+        "x_mm": -184.00000000000003,
+        "radio_centro_mm": 31.396875,
+        "cabeza_H0_mm3": 0.10474120939413752,
+        "plaquita_H0_mm3": 4.304395489416839,
+        "cabeza_final_mm3": 0.0
+      },
+      {
+        "M": 4,
+        "fase": "entrada_central_H0",
+        "signo": -1,
+        "x_mm": -184.00000000000003,
+        "radio_centro_mm": 31.396875,
+        "cabeza_H0_mm3": 0.10474120939412926,
+        "plaquita_H0_mm3": 4.304395489416825,
+        "cabeza_final_mm3": 0.0
+      },
+      {
+        "M": 4,
+        "fase": "entrada_central_H0",
+        "signo": 1,
+        "x_mm": -184.00000000000003,
+        "radio_centro_mm": 30.696875,
+        "cabeza_H0_mm3": 3.2227468040371194,
+        "plaquita_H0_mm3": 9.185628229477121,
+        "cabeza_final_mm3": 0.0
+      },
+      {
+        "M": 4,
+        "fase": "entrada_central_H0",
+        "signo": -1,
+        "x_mm": -184.00000000000003,
+        "radio_centro_mm": 30.696875,
+        "cabeza_H0_mm3": 3.222746804028487,
+        "plaquita_H0_mm3": 9.185628229477182,
+        "cabeza_final_mm3": 0.0
+      }
+    ],
+    "alcance": "Rechazo por interseccion positiva con final o cabeza con H0. No barrido ni secuencia validada. Sin retirada de material; plaquita en H0 no equivale a viruta autorizada."
+  },
+  "capas_cilindricas_1212": {
+    "paso_radial_mm": 0.25,
+    "orden_munequillas": [
+      1,
+      4,
+      2,
+      3
+    ],
+    "estados": [
+      {
+        "M": 1,
+        "capa": 1,
+        "signo": 1,
+        "radio_mm": 32.25,
+        "x_mm": [
+          -543.8,
+          -526.0
+        ],
+        "viruta_ideal_mm3": 905.210653223726,
+        "cabeza_estado_anterior_mm3_3_poses": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "objetivo_perdido_mm3": 0.0,
+        "solidos": 1,
+        "volumen_mm3": 3733639.888707029,
+        "estado": "candidato_ideal_sin_enlaces_ni_relevo"
+      },
+      {
+        "M": 1,
+        "capa": 1,
+        "signo": -1,
+        "radio_mm": 32.25,
+        "x_mm": [
+          -526.0,
+          -508.2
+        ],
+        "viruta_ideal_mm3": 905.2106532237224,
+        "cabeza_estado_anterior_mm3_3_poses": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "objetivo_perdido_mm3": 0.0,
+        "solidos": 1,
+        "volumen_mm3": 3732734.6780538056,
+        "estado": "candidato_ideal_sin_enlaces_ni_relevo",
+        "archivo": "data/cad/estudio/estados-ciguenal-propuesta-A/desbaste-candidato/M1-capa1.step"
+      },
+      {
+        "M": 1,
+        "capa": 2,
+        "signo": 1,
+        "radio_mm": 32.0,
+        "x_mm": [
+          -543.8,
+          -526.0
+        ],
+        "viruta_ideal_mm3": 898.2206095694848,
+        "cabeza_estado_anterior_mm3_3_poses": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "objetivo_perdido_mm3": 0.0,
+        "solidos": 1,
+        "volumen_mm3": 3731836.4574442357,
+        "estado": "candidato_ideal_sin_enlaces_ni_relevo"
+      },
+      {
+        "M": 1,
+        "capa": 2,
+        "signo": -1,
+        "radio_mm": 32.0,
+        "x_mm": [
+          -526.0,
+          -508.2
+        ],
+        "viruta_ideal_mm3": 898.2206095694813,
+        "cabeza_estado_anterior_mm3_3_poses": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "objetivo_perdido_mm3": 0.0,
+        "solidos": 1,
+        "volumen_mm3": 3730938.2368346658,
+        "estado": "candidato_ideal_sin_enlaces_ni_relevo"
+      },
+      {
+        "M": 1,
+        "capa": 3,
+        "signo": 1,
+        "radio_mm": 31.75,
+        "x_mm": [
+          -543.8,
+          -526.0
+        ],
+        "viruta_ideal_mm3": 891.2305659152651,
+        "cabeza_estado_anterior_mm3_3_poses": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "objetivo_perdido_mm3": 0.0,
+        "solidos": 1,
+        "volumen_mm3": 3730047.006268752,
+        "estado": "candidato_ideal_sin_enlaces_ni_relevo"
+      },
+      {
+        "M": 1,
+        "capa": 3,
+        "signo": -1,
+        "radio_mm": 31.75,
+        "x_mm": [
+          -526.0,
+          -508.2
+        ],
+        "viruta_ideal_mm3": 891.2305659152615,
+        "cabeza_estado_anterior_mm3_3_poses": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "objetivo_perdido_mm3": 0.0,
+        "solidos": 1,
+        "volumen_mm3": 3729155.775702836,
+        "estado": "candidato_ideal_sin_enlaces_ni_relevo"
+      },
+      {
+        "M": 1,
+        "capa": 4,
+        "signo": 1,
+        "radio_mm": 31.5,
+        "x_mm": [
+          -543.8,
+          -526.0
+        ],
+        "viruta_ideal_mm3": 884.2405222610168,
+        "cabeza_estado_anterior_mm3_3_poses": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "objetivo_perdido_mm3": 0.0,
+        "solidos": 1,
+        "volumen_mm3": 3728271.5351805757,
+        "estado": "candidato_ideal_sin_enlaces_ni_relevo"
+      },
+      {
+        "M": 1,
+        "capa": 4,
+        "signo": -1,
+        "radio_mm": 31.5,
+        "x_mm": [
+          -526.0,
+          -508.2
+        ],
+        "viruta_ideal_mm3": 884.2405222610132,
+        "cabeza_estado_anterior_mm3_3_poses": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "objetivo_perdido_mm3": 0.0,
+        "solidos": 1,
+        "volumen_mm3": 3727387.294658315,
+        "estado": "candidato_ideal_sin_enlaces_ni_relevo"
+      },
+      {
+        "M": 1,
+        "capa": 5,
+        "signo": 1,
+        "radio_mm": 31.25,
+        "x_mm": [
+          -543.8,
+          -526.0
+        ],
+        "viruta_ideal_mm3": 877.2504786067827,
+        "cabeza_estado_anterior_mm3_3_poses": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "objetivo_perdido_mm3": 0.0,
+        "solidos": 1,
+        "volumen_mm3": 3726510.044179707,
+        "estado": "candidato_ideal_sin_enlaces_ni_relevo"
+      },
+      {
+        "M": 1,
+        "capa": 5,
+        "signo": -1,
+        "radio_mm": 31.25,
+        "x_mm": [
+          -526.0,
+          -508.2
+        ],
+        "viruta_ideal_mm3": 877.2504786067792,
+        "cabeza_estado_anterior_mm3_3_poses": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "objetivo_perdido_mm3": 0.0,
+        "solidos": 1,
+        "volumen_mm3": 3725632.7937011,
+        "estado": "candidato_ideal_sin_enlaces_ni_relevo"
+      },
+      {
+        "M": 1,
+        "capa": 6,
+        "signo": 1,
+        "radio_mm": 31.0,
+        "x_mm": [
+          -543.8,
+          -526.0
+        ],
+        "viruta_ideal_mm3": 870.2604349525345,
+        "cabeza_estado_anterior_mm3_3_poses": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "objetivo_perdido_mm3": 0.0,
+        "solidos": 1,
+        "volumen_mm3": 3724762.533266147,
+        "estado": "candidato_ideal_sin_enlaces_ni_relevo"
+      },
+      {
+        "M": 1,
+        "capa": 6,
+        "signo": -1,
+        "radio_mm": 31.0,
+        "x_mm": [
+          -526.0,
+          -508.2
+        ],
+        "viruta_ideal_mm3": 870.260434952531,
+        "cabeza_estado_anterior_mm3_3_poses": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "objetivo_perdido_mm3": 0.0,
+        "solidos": 1,
+        "volumen_mm3": 3723892.2728311964,
+        "estado": "candidato_ideal_sin_enlaces_ni_relevo"
+      },
+      {
+        "M": 1,
+        "capa": 7,
+        "signo": 1,
+        "radio_mm": 30.75,
+        "x_mm": [
+          -543.8,
+          -526.0
+        ],
+        "viruta_ideal_mm3": 863.2703912983004,
+        "cabeza_estado_anterior_mm3_3_poses": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "objetivo_perdido_mm3": 0.0,
+        "solidos": 1,
+        "volumen_mm3": 3723029.0024398975,
+        "estado": "candidato_ideal_sin_enlaces_ni_relevo"
+      },
+      {
+        "M": 1,
+        "capa": 7,
+        "signo": -1,
+        "radio_mm": 30.75,
+        "x_mm": [
+          -526.0,
+          -508.2
+        ],
+        "viruta_ideal_mm3": 863.270391298297,
+        "cabeza_estado_anterior_mm3_3_poses": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "objetivo_perdido_mm3": 0.0,
+        "solidos": 1,
+        "volumen_mm3": 3722165.732048598,
+        "estado": "candidato_ideal_sin_enlaces_ni_relevo"
+      },
+      {
+        "M": 1,
+        "capa": 8,
+        "signo": 1,
+        "radio_mm": 30.5,
+        "x_mm": [
+          -543.8,
+          -526.0
+        ],
+        "viruta_ideal_mm3": 856.2803476440877,
+        "cabeza_estado_anterior_mm3_3_poses": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "objetivo_perdido_mm3": 0.0,
+        "solidos": 1,
+        "volumen_mm3": 3721309.4517009547,
+        "estado": "candidato_ideal_sin_enlaces_ni_relevo"
+      },
+      {
+        "M": 1,
+        "capa": 8,
+        "signo": -1,
+        "radio_mm": 30.5,
+        "x_mm": [
+          -526.0,
+          -508.2
+        ],
+        "viruta_ideal_mm3": 856.2803476440843,
+        "cabeza_estado_anterior_mm3_3_poses": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "objetivo_perdido_mm3": 0.0,
+        "solidos": 1,
+        "volumen_mm3": 3720453.1713533117,
+        "estado": "candidato_ideal_sin_enlaces_ni_relevo"
+      },
+      {
+        "M": 1,
+        "capa": 9,
+        "signo": 1,
+        "radio_mm": 30.3,
+        "x_mm": [
+          -543.8,
+          -526.0
+        ],
+        "viruta_ideal_mm3": 679.9914466841769,
+        "cabeza_estado_anterior_mm3_3_poses": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "objetivo_perdido_mm3": 0.0,
+        "solidos": 1,
+        "volumen_mm3": 3719773.1799066267,
+        "estado": "candidato_ideal_sin_enlaces_ni_relevo"
+      },
+      {
+        "M": 1,
+        "capa": 9,
+        "signo": -1,
+        "radio_mm": 30.3,
+        "x_mm": [
+          -526.0,
+          -508.2
+        ],
+        "viruta_ideal_mm3": 679.9914466841743,
+        "cabeza_estado_anterior_mm3_3_poses": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "objetivo_perdido_mm3": 0.0,
+        "solidos": 1,
+        "volumen_mm3": 3719093.188459942,
+        "estado": "candidato_ideal_sin_enlaces_ni_relevo",
+        "archivo": "data/cad/estudio/estados-ciguenal-propuesta-A/desbaste-candidato/M1-capa9.step"
+      },
+      {
+        "M": 4,
+        "capa": 1,
+        "signo": 1,
+        "radio_mm": 32.25,
+        "x_mm": [
+          -201.80000000000007,
+          -184.00000000000003
+        ],
+        "viruta_ideal_mm3": 905.210653223726,
+        "cabeza_estado_anterior_mm3_3_poses": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "objetivo_perdido_mm3": 0.0,
+        "solidos": 1,
+        "volumen_mm3": 3718187.9778067186,
+        "estado": "candidato_ideal_sin_enlaces_ni_relevo"
+      },
+      {
+        "M": 4,
+        "capa": 1,
+        "signo": -1,
+        "radio_mm": 32.25,
+        "x_mm": [
+          -184.00000000000003,
+          -166.2
+        ],
+        "viruta_ideal_mm3": 905.2106532237332,
+        "cabeza_estado_anterior_mm3_3_poses": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "objetivo_perdido_mm3": 0.0,
+        "solidos": 1,
+        "volumen_mm3": 3717282.767153497,
+        "estado": "candidato_ideal_sin_enlaces_ni_relevo",
+        "archivo": "data/cad/estudio/estados-ciguenal-propuesta-A/desbaste-candidato/M4-capa1.step"
+      },
+      {
+        "M": 4,
+        "capa": 2,
+        "signo": 1,
+        "radio_mm": 32.0,
+        "x_mm": [
+          -201.80000000000007,
+          -184.00000000000003
+        ],
+        "viruta_ideal_mm3": 898.2206095694848,
+        "cabeza_estado_anterior_mm3_3_poses": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "objetivo_perdido_mm3": 0.0,
+        "solidos": 1,
+        "volumen_mm3": 3716384.5465439274,
+        "estado": "candidato_ideal_sin_enlaces_ni_relevo"
+      },
+      {
+        "M": 4,
+        "capa": 2,
+        "signo": -1,
+        "radio_mm": 32.0,
+        "x_mm": [
+          -184.00000000000003,
+          -166.2
+        ],
+        "viruta_ideal_mm3": 898.2206095694778,
+        "cabeza_estado_anterior_mm3_3_poses": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "objetivo_perdido_mm3": 0.0,
+        "solidos": 1,
+        "volumen_mm3": 3715486.3259343575,
+        "estado": "candidato_ideal_sin_enlaces_ni_relevo"
+      },
+      {
+        "M": 4,
+        "capa": 3,
+        "signo": 1,
+        "radio_mm": 31.75,
+        "x_mm": [
+          -201.80000000000007,
+          -184.00000000000003
+        ],
+        "viruta_ideal_mm3": 891.2305659152651,
+        "cabeza_estado_anterior_mm3_3_poses": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "objetivo_perdido_mm3": 0.0,
+        "solidos": 1,
+        "volumen_mm3": 3714595.095368443,
+        "estado": "candidato_ideal_sin_enlaces_ni_relevo"
+      },
+      {
+        "M": 4,
+        "capa": 3,
+        "signo": -1,
+        "radio_mm": 31.75,
+        "x_mm": [
+          -184.00000000000003,
+          -166.2
+        ],
+        "viruta_ideal_mm3": 891.2305659152721,
+        "cabeza_estado_anterior_mm3_3_poses": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "objetivo_perdido_mm3": 0.0,
+        "solidos": 1,
+        "volumen_mm3": 3713703.8648025272,
+        "estado": "candidato_ideal_sin_enlaces_ni_relevo"
+      },
+      {
+        "M": 4,
+        "capa": 4,
+        "signo": 1,
+        "radio_mm": 31.5,
+        "x_mm": [
+          -201.80000000000007,
+          -184.00000000000003
+        ],
+        "viruta_ideal_mm3": 884.2405222610168,
+        "cabeza_estado_anterior_mm3_3_poses": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "objetivo_perdido_mm3": 0.0,
+        "solidos": 1,
+        "volumen_mm3": 3712819.624280267,
+        "estado": "candidato_ideal_sin_enlaces_ni_relevo"
+      },
+      {
+        "M": 4,
+        "capa": 4,
+        "signo": -1,
+        "radio_mm": 31.5,
+        "x_mm": [
+          -184.00000000000003,
+          -166.2
+        ],
+        "viruta_ideal_mm3": 884.240522261031,
+        "cabeza_estado_anterior_mm3_3_poses": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "objetivo_perdido_mm3": 0.0,
+        "solidos": 1,
+        "volumen_mm3": 3711935.3837580048,
+        "estado": "candidato_ideal_sin_enlaces_ni_relevo"
+      },
+      {
+        "M": 4,
+        "capa": 5,
+        "signo": 1,
+        "radio_mm": 31.25,
+        "x_mm": [
+          -201.80000000000007,
+          -184.00000000000003
+        ],
+        "viruta_ideal_mm3": 877.2504786067827,
+        "cabeza_estado_anterior_mm3_3_poses": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "objetivo_perdido_mm3": 0.0,
+        "solidos": 1,
+        "volumen_mm3": 3711058.133279398,
+        "estado": "candidato_ideal_sin_enlaces_ni_relevo"
+      },
+      {
+        "M": 4,
+        "capa": 5,
+        "signo": -1,
+        "radio_mm": 31.25,
+        "x_mm": [
+          -184.00000000000003,
+          -166.2
+        ],
+        "viruta_ideal_mm3": 877.2504786067827,
+        "cabeza_estado_anterior_mm3_3_poses": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "objetivo_perdido_mm3": 0.0,
+        "solidos": 1,
+        "volumen_mm3": 3710180.8828007914,
+        "estado": "candidato_ideal_sin_enlaces_ni_relevo"
+      },
+      {
+        "M": 4,
+        "capa": 6,
+        "signo": 1,
+        "radio_mm": 31.0,
+        "x_mm": [
+          -201.80000000000007,
+          -184.00000000000003
+        ],
+        "viruta_ideal_mm3": 870.2604349525345,
+        "cabeza_estado_anterior_mm3_3_poses": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "objetivo_perdido_mm3": 0.0,
+        "solidos": 1,
+        "volumen_mm3": 3709310.622365839,
+        "estado": "candidato_ideal_sin_enlaces_ni_relevo"
+      },
+      {
+        "M": 4,
+        "capa": 6,
+        "signo": -1,
+        "radio_mm": 31.0,
+        "x_mm": [
+          -184.00000000000003,
+          -166.2
+        ],
+        "viruta_ideal_mm3": 870.2604349525202,
+        "cabeza_estado_anterior_mm3_3_poses": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "objetivo_perdido_mm3": 0.0,
+        "solidos": 1,
+        "volumen_mm3": 3708440.361930886,
+        "estado": "candidato_ideal_sin_enlaces_ni_relevo"
+      },
+      {
+        "M": 4,
+        "capa": 7,
+        "signo": 1,
+        "radio_mm": 30.75,
+        "x_mm": [
+          -201.80000000000007,
+          -184.00000000000003
+        ],
+        "viruta_ideal_mm3": 863.2703912983004,
+        "cabeza_estado_anterior_mm3_3_poses": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "objetivo_perdido_mm3": 0.0,
+        "solidos": 1,
+        "volumen_mm3": 3707577.0915395888,
+        "estado": "candidato_ideal_sin_enlaces_ni_relevo"
+      },
+      {
+        "M": 4,
+        "capa": 7,
+        "signo": -1,
+        "radio_mm": 30.75,
+        "x_mm": [
+          -184.00000000000003,
+          -166.2
+        ],
+        "viruta_ideal_mm3": 863.2703912983288,
+        "cabeza_estado_anterior_mm3_3_poses": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "objetivo_perdido_mm3": 0.0,
+        "solidos": 1,
+        "volumen_mm3": 3706713.82114829,
+        "estado": "candidato_ideal_sin_enlaces_ni_relevo"
+      },
+      {
+        "M": 4,
+        "capa": 8,
+        "signo": 1,
+        "radio_mm": 30.5,
+        "x_mm": [
+          -201.80000000000007,
+          -184.00000000000003
+        ],
+        "viruta_ideal_mm3": 856.2803476440877,
+        "cabeza_estado_anterior_mm3_3_poses": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "objetivo_perdido_mm3": 0.0,
+        "solidos": 1,
+        "volumen_mm3": 3705857.5408006464,
+        "estado": "candidato_ideal_sin_enlaces_ni_relevo"
+      },
+      {
+        "M": 4,
+        "capa": 8,
+        "signo": -1,
+        "radio_mm": 30.5,
+        "x_mm": [
+          -184.00000000000003,
+          -166.2
+        ],
+        "viruta_ideal_mm3": 856.2803476440877,
+        "cabeza_estado_anterior_mm3_3_poses": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "objetivo_perdido_mm3": 0.0,
+        "solidos": 1,
+        "volumen_mm3": 3705001.260453001,
+        "estado": "candidato_ideal_sin_enlaces_ni_relevo"
+      },
+      {
+        "M": 4,
+        "capa": 9,
+        "signo": 1,
+        "radio_mm": 30.3,
+        "x_mm": [
+          -201.80000000000007,
+          -184.00000000000003
+        ],
+        "viruta_ideal_mm3": 679.9914466841769,
+        "cabeza_estado_anterior_mm3_3_poses": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "objetivo_perdido_mm3": 0.0,
+        "solidos": 1,
+        "volumen_mm3": 3704321.2690063166,
+        "estado": "candidato_ideal_sin_enlaces_ni_relevo"
+      },
+      {
+        "M": 4,
+        "capa": 9,
+        "signo": -1,
+        "radio_mm": 30.3,
+        "x_mm": [
+          -184.00000000000003,
+          -166.2
+        ],
+        "viruta_ideal_mm3": 679.9914466841769,
+        "cabeza_estado_anterior_mm3_3_poses": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "objetivo_perdido_mm3": 0.0,
+        "solidos": 1,
+        "volumen_mm3": 3703641.277559634,
+        "estado": "candidato_ideal_sin_enlaces_ni_relevo",
+        "archivo": "data/cad/estudio/estados-ciguenal-propuesta-A/desbaste-candidato/M4-capa9.step"
+      },
+      {
+        "M": 2,
+        "capa": 1,
+        "signo": 1,
+        "radio_mm": 32.25,
+        "x_mm": [
+          -429.8,
+          -412.0
+        ],
+        "viruta_ideal_mm3": 905.210653223726,
+        "cabeza_estado_anterior_mm3_3_poses": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "objetivo_perdido_mm3": 0.0,
+        "solidos": 1,
+        "volumen_mm3": 3702736.0669064103,
+        "estado": "candidato_ideal_sin_enlaces_ni_relevo"
+      },
+      {
+        "M": 2,
+        "capa": 1,
+        "signo": -1,
+        "radio_mm": 32.25,
+        "x_mm": [
+          -412.0,
+          -394.20000000000005
+        ],
+        "viruta_ideal_mm3": 905.210653223726,
+        "cabeza_estado_anterior_mm3_3_poses": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "objetivo_perdido_mm3": 0.0,
+        "solidos": 1,
+        "volumen_mm3": 3701830.8562531867,
+        "estado": "candidato_ideal_sin_enlaces_ni_relevo",
+        "archivo": "data/cad/estudio/estados-ciguenal-propuesta-A/desbaste-candidato/M2-capa1.step"
+      },
+      {
+        "M": 2,
+        "capa": 2,
+        "signo": 1,
+        "radio_mm": 32.0,
+        "x_mm": [
+          -429.8,
+          -412.0
+        ],
+        "viruta_ideal_mm3": 898.2206095694848,
+        "cabeza_estado_anterior_mm3_3_poses": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "objetivo_perdido_mm3": 0.0,
+        "solidos": 1,
+        "volumen_mm3": 3700932.6356436186,
+        "estado": "candidato_ideal_sin_enlaces_ni_relevo"
+      },
+      {
+        "M": 2,
+        "capa": 2,
+        "signo": -1,
+        "radio_mm": 32.0,
+        "x_mm": [
+          -412.0,
+          -394.20000000000005
+        ],
+        "viruta_ideal_mm3": 898.2206095694848,
+        "cabeza_estado_anterior_mm3_3_poses": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "objetivo_perdido_mm3": 0.0,
+        "solidos": 1,
+        "volumen_mm3": 3700034.4150340487,
+        "estado": "candidato_ideal_sin_enlaces_ni_relevo"
+      },
+      {
+        "M": 2,
+        "capa": 3,
+        "signo": 1,
+        "radio_mm": 31.75,
+        "x_mm": [
+          -429.8,
+          -412.0
+        ],
+        "viruta_ideal_mm3": 891.2305659152651,
+        "cabeza_estado_anterior_mm3_3_poses": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "objetivo_perdido_mm3": 0.0,
+        "solidos": 1,
+        "volumen_mm3": 3699143.184468133,
+        "estado": "candidato_ideal_sin_enlaces_ni_relevo"
+      },
+      {
+        "M": 2,
+        "capa": 3,
+        "signo": -1,
+        "radio_mm": 31.75,
+        "x_mm": [
+          -412.0,
+          -394.20000000000005
+        ],
+        "viruta_ideal_mm3": 891.2305659152651,
+        "cabeza_estado_anterior_mm3_3_poses": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "objetivo_perdido_mm3": 0.0,
+        "solidos": 1,
+        "volumen_mm3": 3698251.953902217,
+        "estado": "candidato_ideal_sin_enlaces_ni_relevo"
+      },
+      {
+        "M": 2,
+        "capa": 4,
+        "signo": 1,
+        "radio_mm": 31.5,
+        "x_mm": [
+          -429.8,
+          -412.0
+        ],
+        "viruta_ideal_mm3": 884.2405222610168,
+        "cabeza_estado_anterior_mm3_3_poses": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "objetivo_perdido_mm3": 0.0,
+        "solidos": 1,
+        "volumen_mm3": 3697367.7133799563,
+        "estado": "candidato_ideal_sin_enlaces_ni_relevo"
+      },
+      {
+        "M": 2,
+        "capa": 4,
+        "signo": -1,
+        "radio_mm": 31.5,
+        "x_mm": [
+          -412.0,
+          -394.20000000000005
+        ],
+        "viruta_ideal_mm3": 884.2405222610168,
+        "cabeza_estado_anterior_mm3_3_poses": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "objetivo_perdido_mm3": 0.0,
+        "solidos": 1,
+        "volumen_mm3": 3696483.472857696,
+        "estado": "candidato_ideal_sin_enlaces_ni_relevo"
+      },
+      {
+        "M": 2,
+        "capa": 5,
+        "signo": 1,
+        "radio_mm": 31.25,
+        "x_mm": [
+          -429.8,
+          -412.0
+        ],
+        "viruta_ideal_mm3": 877.2504786067827,
+        "cabeza_estado_anterior_mm3_3_poses": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "objetivo_perdido_mm3": 0.0,
+        "solidos": 1,
+        "volumen_mm3": 3695606.2223790893,
+        "estado": "candidato_ideal_sin_enlaces_ni_relevo"
+      },
+      {
+        "M": 2,
+        "capa": 5,
+        "signo": -1,
+        "radio_mm": 31.25,
+        "x_mm": [
+          -412.0,
+          -394.20000000000005
+        ],
+        "viruta_ideal_mm3": 877.2504786067827,
+        "cabeza_estado_anterior_mm3_3_poses": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "objetivo_perdido_mm3": 0.0,
+        "solidos": 1,
+        "volumen_mm3": 3694728.971900483,
+        "estado": "candidato_ideal_sin_enlaces_ni_relevo"
+      },
+      {
+        "M": 2,
+        "capa": 6,
+        "signo": 1,
+        "radio_mm": 31.0,
+        "x_mm": [
+          -429.8,
+          -412.0
+        ],
+        "viruta_ideal_mm3": 870.2604349525345,
+        "cabeza_estado_anterior_mm3_3_poses": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "objetivo_perdido_mm3": 0.0,
+        "solidos": 1,
+        "volumen_mm3": 3693858.71146553,
+        "estado": "candidato_ideal_sin_enlaces_ni_relevo"
+      },
+      {
+        "M": 2,
+        "capa": 6,
+        "signo": -1,
+        "radio_mm": 31.0,
+        "x_mm": [
+          -412.0,
+          -394.20000000000005
+        ],
+        "viruta_ideal_mm3": 870.2604349525345,
+        "cabeza_estado_anterior_mm3_3_poses": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "objetivo_perdido_mm3": 0.0,
+        "solidos": 1,
+        "volumen_mm3": 3692988.4510305775,
+        "estado": "candidato_ideal_sin_enlaces_ni_relevo"
+      },
+      {
+        "M": 2,
+        "capa": 7,
+        "signo": 1,
+        "radio_mm": 30.75,
+        "x_mm": [
+          -429.8,
+          -412.0
+        ],
+        "viruta_ideal_mm3": 863.2703912983004,
+        "cabeza_estado_anterior_mm3_3_poses": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "objetivo_perdido_mm3": 0.0,
+        "solidos": 1,
+        "volumen_mm3": 3692125.180639278,
+        "estado": "candidato_ideal_sin_enlaces_ni_relevo"
+      },
+      {
+        "M": 2,
+        "capa": 7,
+        "signo": -1,
+        "radio_mm": 30.75,
+        "x_mm": [
+          -412.0,
+          -394.20000000000005
+        ],
+        "viruta_ideal_mm3": 863.2703912983004,
+        "cabeza_estado_anterior_mm3_3_poses": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "objetivo_perdido_mm3": 0.0,
+        "solidos": 1,
+        "volumen_mm3": 3691261.910247981,
+        "estado": "candidato_ideal_sin_enlaces_ni_relevo"
+      },
+      {
+        "M": 2,
+        "capa": 8,
+        "signo": 1,
+        "radio_mm": 30.5,
+        "x_mm": [
+          -429.8,
+          -412.0
+        ],
+        "viruta_ideal_mm3": 856.2803476440877,
+        "cabeza_estado_anterior_mm3_3_poses": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "objetivo_perdido_mm3": 0.0,
+        "solidos": 1,
+        "volumen_mm3": 3690405.629900336,
+        "estado": "candidato_ideal_sin_enlaces_ni_relevo"
+      },
+      {
+        "M": 2,
+        "capa": 8,
+        "signo": -1,
+        "radio_mm": 30.5,
+        "x_mm": [
+          -412.0,
+          -394.20000000000005
+        ],
+        "viruta_ideal_mm3": 856.2803476440877,
+        "cabeza_estado_anterior_mm3_3_poses": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "objetivo_perdido_mm3": 0.0,
+        "solidos": 1,
+        "volumen_mm3": 3689549.3495526924,
+        "estado": "candidato_ideal_sin_enlaces_ni_relevo"
+      },
+      {
+        "M": 2,
+        "capa": 9,
+        "signo": 1,
+        "radio_mm": 30.3,
+        "x_mm": [
+          -429.8,
+          -412.0
+        ],
+        "viruta_ideal_mm3": 679.9914466841769,
+        "cabeza_estado_anterior_mm3_3_poses": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "objetivo_perdido_mm3": 0.0,
+        "solidos": 1,
+        "volumen_mm3": 3688869.358106008,
+        "estado": "candidato_ideal_sin_enlaces_ni_relevo"
+      },
+      {
+        "M": 2,
+        "capa": 9,
+        "signo": -1,
+        "radio_mm": 30.3,
+        "x_mm": [
+          -412.0,
+          -394.20000000000005
+        ],
+        "viruta_ideal_mm3": 679.9914466841769,
+        "cabeza_estado_anterior_mm3_3_poses": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "objetivo_perdido_mm3": 0.0,
+        "solidos": 1,
+        "volumen_mm3": 3688189.366659323,
+        "estado": "candidato_ideal_sin_enlaces_ni_relevo",
+        "archivo": "data/cad/estudio/estados-ciguenal-propuesta-A/desbaste-candidato/M2-capa9.step"
+      },
+      {
+        "M": 3,
+        "capa": 1,
+        "signo": 1,
+        "radio_mm": 32.25,
+        "x_mm": [
+          -315.8,
+          -298.0
+        ],
+        "viruta_ideal_mm3": 905.210653223726,
+        "cabeza_estado_anterior_mm3_3_poses": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "objetivo_perdido_mm3": 0.0,
+        "solidos": 1,
+        "volumen_mm3": 3687284.1560060997,
+        "estado": "candidato_ideal_sin_enlaces_ni_relevo"
+      },
+      {
+        "M": 3,
+        "capa": 1,
+        "signo": -1,
+        "radio_mm": 32.25,
+        "x_mm": [
+          -298.0,
+          -280.2
+        ],
+        "viruta_ideal_mm3": 905.210653223726,
+        "cabeza_estado_anterior_mm3_3_poses": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "objetivo_perdido_mm3": 0.0,
+        "solidos": 1,
+        "volumen_mm3": 3686378.945352878,
+        "estado": "candidato_ideal_sin_enlaces_ni_relevo",
+        "archivo": "data/cad/estudio/estados-ciguenal-propuesta-A/desbaste-candidato/M3-capa1.step"
+      },
+      {
+        "M": 3,
+        "capa": 2,
+        "signo": 1,
+        "radio_mm": 32.0,
+        "x_mm": [
+          -315.8,
+          -298.0
+        ],
+        "viruta_ideal_mm3": 898.2206095694848,
+        "cabeza_estado_anterior_mm3_3_poses": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "objetivo_perdido_mm3": 0.0,
+        "solidos": 1,
+        "volumen_mm3": 3685480.724743308,
+        "estado": "candidato_ideal_sin_enlaces_ni_relevo"
+      },
+      {
+        "M": 3,
+        "capa": 2,
+        "signo": -1,
+        "radio_mm": 32.0,
+        "x_mm": [
+          -298.0,
+          -280.2
+        ],
+        "viruta_ideal_mm3": 898.2206095694848,
+        "cabeza_estado_anterior_mm3_3_poses": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "objetivo_perdido_mm3": 0.0,
+        "solidos": 1,
+        "volumen_mm3": 3684582.5041337386,
+        "estado": "candidato_ideal_sin_enlaces_ni_relevo"
+      },
+      {
+        "M": 3,
+        "capa": 3,
+        "signo": 1,
+        "radio_mm": 31.75,
+        "x_mm": [
+          -315.8,
+          -298.0
+        ],
+        "viruta_ideal_mm3": 891.2305659152651,
+        "cabeza_estado_anterior_mm3_3_poses": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "objetivo_perdido_mm3": 0.0,
+        "solidos": 1,
+        "volumen_mm3": 3683691.273567824,
+        "estado": "candidato_ideal_sin_enlaces_ni_relevo"
+      },
+      {
+        "M": 3,
+        "capa": 3,
+        "signo": -1,
+        "radio_mm": 31.75,
+        "x_mm": [
+          -298.0,
+          -280.2
+        ],
+        "viruta_ideal_mm3": 891.2305659152651,
+        "cabeza_estado_anterior_mm3_3_poses": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "objetivo_perdido_mm3": 0.0,
+        "solidos": 1,
+        "volumen_mm3": 3682800.0430019083,
+        "estado": "candidato_ideal_sin_enlaces_ni_relevo"
+      },
+      {
+        "M": 3,
+        "capa": 4,
+        "signo": 1,
+        "radio_mm": 31.5,
+        "x_mm": [
+          -315.8,
+          -298.0
+        ],
+        "viruta_ideal_mm3": 884.2405222610168,
+        "cabeza_estado_anterior_mm3_3_poses": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "objetivo_perdido_mm3": 0.0,
+        "solidos": 1,
+        "volumen_mm3": 3681915.802479648,
+        "estado": "candidato_ideal_sin_enlaces_ni_relevo"
+      },
+      {
+        "M": 3,
+        "capa": 4,
+        "signo": -1,
+        "radio_mm": 31.5,
+        "x_mm": [
+          -298.0,
+          -280.2
+        ],
+        "viruta_ideal_mm3": 884.2405222610168,
+        "cabeza_estado_anterior_mm3_3_poses": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "objetivo_perdido_mm3": 0.0,
+        "solidos": 1,
+        "volumen_mm3": 3681031.561957386,
+        "estado": "candidato_ideal_sin_enlaces_ni_relevo"
+      },
+      {
+        "M": 3,
+        "capa": 5,
+        "signo": 1,
+        "radio_mm": 31.25,
+        "x_mm": [
+          -315.8,
+          -298.0
+        ],
+        "viruta_ideal_mm3": 877.2504786067827,
+        "cabeza_estado_anterior_mm3_3_poses": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "objetivo_perdido_mm3": 0.0,
+        "solidos": 1,
+        "volumen_mm3": 3680154.311478779,
+        "estado": "candidato_ideal_sin_enlaces_ni_relevo"
+      },
+      {
+        "M": 3,
+        "capa": 5,
+        "signo": -1,
+        "radio_mm": 31.25,
+        "x_mm": [
+          -298.0,
+          -280.2
+        ],
+        "viruta_ideal_mm3": 877.2504786067827,
+        "cabeza_estado_anterior_mm3_3_poses": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "objetivo_perdido_mm3": 0.0,
+        "solidos": 1,
+        "volumen_mm3": 3679277.0610001725,
+        "estado": "candidato_ideal_sin_enlaces_ni_relevo"
+      },
+      {
+        "M": 3,
+        "capa": 6,
+        "signo": 1,
+        "radio_mm": 31.0,
+        "x_mm": [
+          -315.8,
+          -298.0
+        ],
+        "viruta_ideal_mm3": 870.2604349525345,
+        "cabeza_estado_anterior_mm3_3_poses": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "objetivo_perdido_mm3": 0.0,
+        "solidos": 1,
+        "volumen_mm3": 3678406.80056522,
+        "estado": "candidato_ideal_sin_enlaces_ni_relevo"
+      },
+      {
+        "M": 3,
+        "capa": 6,
+        "signo": -1,
+        "radio_mm": 31.0,
+        "x_mm": [
+          -298.0,
+          -280.2
+        ],
+        "viruta_ideal_mm3": 870.2604349525345,
+        "cabeza_estado_anterior_mm3_3_poses": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "objetivo_perdido_mm3": 0.0,
+        "solidos": 1,
+        "volumen_mm3": 3677536.540130267,
+        "estado": "candidato_ideal_sin_enlaces_ni_relevo"
+      },
+      {
+        "M": 3,
+        "capa": 7,
+        "signo": 1,
+        "radio_mm": 30.75,
+        "x_mm": [
+          -315.8,
+          -298.0
+        ],
+        "viruta_ideal_mm3": 863.2703912983004,
+        "cabeza_estado_anterior_mm3_3_poses": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "objetivo_perdido_mm3": 0.0,
+        "solidos": 1,
+        "volumen_mm3": 3676673.26973897,
+        "estado": "candidato_ideal_sin_enlaces_ni_relevo"
+      },
+      {
+        "M": 3,
+        "capa": 7,
+        "signo": -1,
+        "radio_mm": 30.75,
+        "x_mm": [
+          -298.0,
+          -280.2
+        ],
+        "viruta_ideal_mm3": 863.2703912983004,
+        "cabeza_estado_anterior_mm3_3_poses": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "objetivo_perdido_mm3": 0.0,
+        "solidos": 1,
+        "volumen_mm3": 3675809.999347671,
+        "estado": "candidato_ideal_sin_enlaces_ni_relevo"
+      },
+      {
+        "M": 3,
+        "capa": 8,
+        "signo": 1,
+        "radio_mm": 30.5,
+        "x_mm": [
+          -315.8,
+          -298.0
+        ],
+        "viruta_ideal_mm3": 856.2803476440877,
+        "cabeza_estado_anterior_mm3_3_poses": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "objetivo_perdido_mm3": 0.0,
+        "solidos": 1,
+        "volumen_mm3": 3674953.7190000275,
+        "estado": "candidato_ideal_sin_enlaces_ni_relevo"
+      },
+      {
+        "M": 3,
+        "capa": 8,
+        "signo": -1,
+        "radio_mm": 30.5,
+        "x_mm": [
+          -298.0,
+          -280.2
+        ],
+        "viruta_ideal_mm3": 856.2803476440877,
+        "cabeza_estado_anterior_mm3_3_poses": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "objetivo_perdido_mm3": 0.0,
+        "solidos": 1,
+        "volumen_mm3": 3674097.438652382,
+        "estado": "candidato_ideal_sin_enlaces_ni_relevo"
+      },
+      {
+        "M": 3,
+        "capa": 9,
+        "signo": 1,
+        "radio_mm": 30.3,
+        "x_mm": [
+          -315.8,
+          -298.0
+        ],
+        "viruta_ideal_mm3": 679.9914466841769,
+        "cabeza_estado_anterior_mm3_3_poses": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "objetivo_perdido_mm3": 0.0,
+        "solidos": 1,
+        "volumen_mm3": 3673417.4472056995,
+        "estado": "candidato_ideal_sin_enlaces_ni_relevo"
+      },
+      {
+        "M": 3,
+        "capa": 9,
+        "signo": -1,
+        "radio_mm": 30.3,
+        "x_mm": [
+          -298.0,
+          -280.2
+        ],
+        "viruta_ideal_mm3": 679.9914466841769,
+        "cabeza_estado_anterior_mm3_3_poses": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "objetivo_perdido_mm3": 0.0,
+        "solidos": 1,
+        "volumen_mm3": 3672737.4557590145,
+        "estado": "candidato_ideal_sin_enlaces_ni_relevo",
+        "archivo": "data/cad/estudio/estados-ciguenal-propuesta-A/desbaste-candidato/M3-capa9.step"
+      }
+    ],
+    "limite": "Candidatos ideales solo tierra cilindrica. Ambos enlaces sin retirar. Cabeza solo 3 poses por semipasada a angulo cero. No valida filos activos, entrada, salida, cambio de orientacion ni barrido. No adoptar tiempos."
+  },
+  "c4_verificacion_1212": {
+    "script": "scripts/fusion_verificar_c4_1212_excentrico.py",
+    "tolerancia_volumen_mm3": 0.01,
+    "reserva_definida": "H4 completo existente; volumen autorizado H0\\H4; incluye reservas y material fuera de ventanas",
+    "fuentes_sha256": {
+      "data/cad/estudio/estados-ciguenal-propuesta-A/reserva-local/H0-entrada-CIG-02M.step": "67711e0374f7e3ee2c240f7125baaada862aef01f9bb4ad94625a78ee7d0b8e5",
+      "data/cad/estudio/estados-ciguenal-propuesta-A/reserva-local/H4-tras-M3.step": "380e82cdcb1ae6aa0f71243c4e11284d0bb8eeddcfe409d9d79aae55eccdaa89"
+    },
+    "retiradas": [
+      {
+        "M": 1,
+        "capa": 1,
+        "signo": 1,
+        "fuera_autorizado_mm3": 0.0,
+        "reserva_H4_perdida_mm3": 0.0,
+        "viruta_mm3": 905.210653223726
+      },
+      {
+        "M": 1,
+        "capa": 1,
+        "signo": -1,
+        "fuera_autorizado_mm3": 0.0,
+        "reserva_H4_perdida_mm3": 0.0,
+        "viruta_mm3": 905.2106532237224
+      },
+      {
+        "M": 1,
+        "capa": 2,
+        "signo": 1,
+        "fuera_autorizado_mm3": 0.0,
+        "reserva_H4_perdida_mm3": 0.0,
+        "viruta_mm3": 898.2206095694848
+      },
+      {
+        "M": 1,
+        "capa": 2,
+        "signo": -1,
+        "fuera_autorizado_mm3": 0.0,
+        "reserva_H4_perdida_mm3": 0.0,
+        "viruta_mm3": 898.2206095694813
+      },
+      {
+        "M": 1,
+        "capa": 3,
+        "signo": 1,
+        "fuera_autorizado_mm3": 0.0,
+        "reserva_H4_perdida_mm3": 0.0,
+        "viruta_mm3": 891.2305659152651
+      },
+      {
+        "M": 1,
+        "capa": 3,
+        "signo": -1,
+        "fuera_autorizado_mm3": 0.0,
+        "reserva_H4_perdida_mm3": 0.0,
+        "viruta_mm3": 891.2305659152615
+      },
+      {
+        "M": 1,
+        "capa": 4,
+        "signo": 1,
+        "fuera_autorizado_mm3": 0.0,
+        "reserva_H4_perdida_mm3": 0.0,
+        "viruta_mm3": 884.2405222610168
+      },
+      {
+        "M": 1,
+        "capa": 4,
+        "signo": -1,
+        "fuera_autorizado_mm3": 0.0,
+        "reserva_H4_perdida_mm3": 0.0,
+        "viruta_mm3": 884.2405222610132
+      },
+      {
+        "M": 1,
+        "capa": 5,
+        "signo": 1,
+        "fuera_autorizado_mm3": 0.0,
+        "reserva_H4_perdida_mm3": 0.0,
+        "viruta_mm3": 877.2504786067827
+      },
+      {
+        "M": 1,
+        "capa": 5,
+        "signo": -1,
+        "fuera_autorizado_mm3": 0.0,
+        "reserva_H4_perdida_mm3": 0.0,
+        "viruta_mm3": 877.2504786067792
+      },
+      {
+        "M": 1,
+        "capa": 6,
+        "signo": 1,
+        "fuera_autorizado_mm3": 0.0,
+        "reserva_H4_perdida_mm3": 0.0,
+        "viruta_mm3": 870.2604349525345
+      },
+      {
+        "M": 1,
+        "capa": 6,
+        "signo": -1,
+        "fuera_autorizado_mm3": 0.0,
+        "reserva_H4_perdida_mm3": 0.0,
+        "viruta_mm3": 870.260434952531
+      },
+      {
+        "M": 1,
+        "capa": 7,
+        "signo": 1,
+        "fuera_autorizado_mm3": 0.0,
+        "reserva_H4_perdida_mm3": 0.0,
+        "viruta_mm3": 863.2703912983004
+      },
+      {
+        "M": 1,
+        "capa": 7,
+        "signo": -1,
+        "fuera_autorizado_mm3": 0.0,
+        "reserva_H4_perdida_mm3": 0.0,
+        "viruta_mm3": 863.270391298297
+      },
+      {
+        "M": 1,
+        "capa": 8,
+        "signo": 1,
+        "fuera_autorizado_mm3": 0.0,
+        "reserva_H4_perdida_mm3": 0.0,
+        "viruta_mm3": 856.2803476440877
+      },
+      {
+        "M": 1,
+        "capa": 8,
+        "signo": -1,
+        "fuera_autorizado_mm3": 0.0,
+        "reserva_H4_perdida_mm3": 0.0,
+        "viruta_mm3": 856.2803476440843
+      },
+      {
+        "M": 1,
+        "capa": 9,
+        "signo": 1,
+        "fuera_autorizado_mm3": 0.0,
+        "reserva_H4_perdida_mm3": 0.0,
+        "viruta_mm3": 679.9914466841769
+      },
+      {
+        "M": 1,
+        "capa": 9,
+        "signo": -1,
+        "fuera_autorizado_mm3": 0.0,
+        "reserva_H4_perdida_mm3": 0.0,
+        "viruta_mm3": 679.9914466841743
+      },
+      {
+        "M": 4,
+        "capa": 1,
+        "signo": 1,
+        "fuera_autorizado_mm3": 0.0,
+        "reserva_H4_perdida_mm3": 0.0,
+        "viruta_mm3": 905.210653223726
+      },
+      {
+        "M": 4,
+        "capa": 1,
+        "signo": -1,
+        "fuera_autorizado_mm3": 0.0,
+        "reserva_H4_perdida_mm3": 0.0,
+        "viruta_mm3": 905.2106532237332
+      },
+      {
+        "M": 4,
+        "capa": 2,
+        "signo": 1,
+        "fuera_autorizado_mm3": 0.0,
+        "reserva_H4_perdida_mm3": 0.0,
+        "viruta_mm3": 898.2206095694848
+      },
+      {
+        "M": 4,
+        "capa": 2,
+        "signo": -1,
+        "fuera_autorizado_mm3": 0.0,
+        "reserva_H4_perdida_mm3": 0.0,
+        "viruta_mm3": 898.2206095694778
+      },
+      {
+        "M": 4,
+        "capa": 3,
+        "signo": 1,
+        "fuera_autorizado_mm3": 0.0,
+        "reserva_H4_perdida_mm3": 0.0,
+        "viruta_mm3": 891.2305659152651
+      },
+      {
+        "M": 4,
+        "capa": 3,
+        "signo": -1,
+        "fuera_autorizado_mm3": 0.0,
+        "reserva_H4_perdida_mm3": 0.0,
+        "viruta_mm3": 891.2305659152721
+      },
+      {
+        "M": 4,
+        "capa": 4,
+        "signo": 1,
+        "fuera_autorizado_mm3": 0.0,
+        "reserva_H4_perdida_mm3": 0.0,
+        "viruta_mm3": 884.2405222610168
+      },
+      {
+        "M": 4,
+        "capa": 4,
+        "signo": -1,
+        "fuera_autorizado_mm3": 0.0,
+        "reserva_H4_perdida_mm3": 0.0,
+        "viruta_mm3": 884.240522261031
+      },
+      {
+        "M": 4,
+        "capa": 5,
+        "signo": 1,
+        "fuera_autorizado_mm3": 0.0,
+        "reserva_H4_perdida_mm3": 0.0,
+        "viruta_mm3": 877.2504786067827
+      },
+      {
+        "M": 4,
+        "capa": 5,
+        "signo": -1,
+        "fuera_autorizado_mm3": 0.0,
+        "reserva_H4_perdida_mm3": 0.0,
+        "viruta_mm3": 877.2504786067827
+      },
+      {
+        "M": 4,
+        "capa": 6,
+        "signo": 1,
+        "fuera_autorizado_mm3": 0.0,
+        "reserva_H4_perdida_mm3": 0.0,
+        "viruta_mm3": 870.2604349525345
+      },
+      {
+        "M": 4,
+        "capa": 6,
+        "signo": -1,
+        "fuera_autorizado_mm3": 0.0,
+        "reserva_H4_perdida_mm3": 0.0,
+        "viruta_mm3": 870.2604349525202
+      },
+      {
+        "M": 4,
+        "capa": 7,
+        "signo": 1,
+        "fuera_autorizado_mm3": 0.0,
+        "reserva_H4_perdida_mm3": 0.0,
+        "viruta_mm3": 863.2703912983004
+      },
+      {
+        "M": 4,
+        "capa": 7,
+        "signo": -1,
+        "fuera_autorizado_mm3": 0.0,
+        "reserva_H4_perdida_mm3": 0.0,
+        "viruta_mm3": 863.2703912983288
+      },
+      {
+        "M": 4,
+        "capa": 8,
+        "signo": 1,
+        "fuera_autorizado_mm3": 0.0,
+        "reserva_H4_perdida_mm3": 0.0,
+        "viruta_mm3": 856.2803476440877
+      },
+      {
+        "M": 4,
+        "capa": 8,
+        "signo": -1,
+        "fuera_autorizado_mm3": 0.0,
+        "reserva_H4_perdida_mm3": 0.0,
+        "viruta_mm3": 856.2803476440877
+      },
+      {
+        "M": 4,
+        "capa": 9,
+        "signo": 1,
+        "fuera_autorizado_mm3": 0.0,
+        "reserva_H4_perdida_mm3": 0.0,
+        "viruta_mm3": 679.9914466841769
+      },
+      {
+        "M": 4,
+        "capa": 9,
+        "signo": -1,
+        "fuera_autorizado_mm3": 0.0,
+        "reserva_H4_perdida_mm3": 0.0,
+        "viruta_mm3": 679.9914466841769
+      },
+      {
+        "M": 2,
+        "capa": 1,
+        "signo": 1,
+        "fuera_autorizado_mm3": 0.0,
+        "reserva_H4_perdida_mm3": 0.0,
+        "viruta_mm3": 905.210653223726
+      },
+      {
+        "M": 2,
+        "capa": 1,
+        "signo": -1,
+        "fuera_autorizado_mm3": 0.0,
+        "reserva_H4_perdida_mm3": 0.0,
+        "viruta_mm3": 905.210653223726
+      },
+      {
+        "M": 2,
+        "capa": 2,
+        "signo": 1,
+        "fuera_autorizado_mm3": 0.0,
+        "reserva_H4_perdida_mm3": 0.0,
+        "viruta_mm3": 898.2206095694848
+      },
+      {
+        "M": 2,
+        "capa": 2,
+        "signo": -1,
+        "fuera_autorizado_mm3": 0.0,
+        "reserva_H4_perdida_mm3": 0.0,
+        "viruta_mm3": 898.2206095694848
+      },
+      {
+        "M": 2,
+        "capa": 3,
+        "signo": 1,
+        "fuera_autorizado_mm3": 0.0,
+        "reserva_H4_perdida_mm3": 0.0,
+        "viruta_mm3": 891.2305659152651
+      },
+      {
+        "M": 2,
+        "capa": 3,
+        "signo": -1,
+        "fuera_autorizado_mm3": 0.0,
+        "reserva_H4_perdida_mm3": 0.0,
+        "viruta_mm3": 891.2305659152651
+      },
+      {
+        "M": 2,
+        "capa": 4,
+        "signo": 1,
+        "fuera_autorizado_mm3": 0.0,
+        "reserva_H4_perdida_mm3": 0.0,
+        "viruta_mm3": 884.2405222610168
+      },
+      {
+        "M": 2,
+        "capa": 4,
+        "signo": -1,
+        "fuera_autorizado_mm3": 0.0,
+        "reserva_H4_perdida_mm3": 0.0,
+        "viruta_mm3": 884.2405222610168
+      },
+      {
+        "M": 2,
+        "capa": 5,
+        "signo": 1,
+        "fuera_autorizado_mm3": 0.0,
+        "reserva_H4_perdida_mm3": 0.0,
+        "viruta_mm3": 877.2504786067827
+      },
+      {
+        "M": 2,
+        "capa": 5,
+        "signo": -1,
+        "fuera_autorizado_mm3": 0.0,
+        "reserva_H4_perdida_mm3": 0.0,
+        "viruta_mm3": 877.2504786067827
+      },
+      {
+        "M": 2,
+        "capa": 6,
+        "signo": 1,
+        "fuera_autorizado_mm3": 0.0,
+        "reserva_H4_perdida_mm3": 0.0,
+        "viruta_mm3": 870.2604349525345
+      },
+      {
+        "M": 2,
+        "capa": 6,
+        "signo": -1,
+        "fuera_autorizado_mm3": 0.0,
+        "reserva_H4_perdida_mm3": 0.0,
+        "viruta_mm3": 870.2604349525345
+      },
+      {
+        "M": 2,
+        "capa": 7,
+        "signo": 1,
+        "fuera_autorizado_mm3": 0.0,
+        "reserva_H4_perdida_mm3": 0.0,
+        "viruta_mm3": 863.2703912983004
+      },
+      {
+        "M": 2,
+        "capa": 7,
+        "signo": -1,
+        "fuera_autorizado_mm3": 0.0,
+        "reserva_H4_perdida_mm3": 0.0,
+        "viruta_mm3": 863.2703912983004
+      },
+      {
+        "M": 2,
+        "capa": 8,
+        "signo": 1,
+        "fuera_autorizado_mm3": 0.0,
+        "reserva_H4_perdida_mm3": 0.0,
+        "viruta_mm3": 856.2803476440877
+      },
+      {
+        "M": 2,
+        "capa": 8,
+        "signo": -1,
+        "fuera_autorizado_mm3": 0.0,
+        "reserva_H4_perdida_mm3": 0.0,
+        "viruta_mm3": 856.2803476440877
+      },
+      {
+        "M": 2,
+        "capa": 9,
+        "signo": 1,
+        "fuera_autorizado_mm3": 0.0,
+        "reserva_H4_perdida_mm3": 0.0,
+        "viruta_mm3": 679.9914466841769
+      },
+      {
+        "M": 2,
+        "capa": 9,
+        "signo": -1,
+        "fuera_autorizado_mm3": 0.0,
+        "reserva_H4_perdida_mm3": 0.0,
+        "viruta_mm3": 679.9914466841769
+      },
+      {
+        "M": 3,
+        "capa": 1,
+        "signo": 1,
+        "fuera_autorizado_mm3": 0.0,
+        "reserva_H4_perdida_mm3": 0.0,
+        "viruta_mm3": 905.210653223726
+      },
+      {
+        "M": 3,
+        "capa": 1,
+        "signo": -1,
+        "fuera_autorizado_mm3": 0.0,
+        "reserva_H4_perdida_mm3": 0.0,
+        "viruta_mm3": 905.210653223726
+      },
+      {
+        "M": 3,
+        "capa": 2,
+        "signo": 1,
+        "fuera_autorizado_mm3": 0.0,
+        "reserva_H4_perdida_mm3": 0.0,
+        "viruta_mm3": 898.2206095694848
+      },
+      {
+        "M": 3,
+        "capa": 2,
+        "signo": -1,
+        "fuera_autorizado_mm3": 0.0,
+        "reserva_H4_perdida_mm3": 0.0,
+        "viruta_mm3": 898.2206095694848
+      },
+      {
+        "M": 3,
+        "capa": 3,
+        "signo": 1,
+        "fuera_autorizado_mm3": 0.0,
+        "reserva_H4_perdida_mm3": 0.0,
+        "viruta_mm3": 891.2305659152651
+      },
+      {
+        "M": 3,
+        "capa": 3,
+        "signo": -1,
+        "fuera_autorizado_mm3": 0.0,
+        "reserva_H4_perdida_mm3": 0.0,
+        "viruta_mm3": 891.2305659152651
+      },
+      {
+        "M": 3,
+        "capa": 4,
+        "signo": 1,
+        "fuera_autorizado_mm3": 0.0,
+        "reserva_H4_perdida_mm3": 0.0,
+        "viruta_mm3": 884.2405222610168
+      },
+      {
+        "M": 3,
+        "capa": 4,
+        "signo": -1,
+        "fuera_autorizado_mm3": 0.0,
+        "reserva_H4_perdida_mm3": 0.0,
+        "viruta_mm3": 884.2405222610168
+      },
+      {
+        "M": 3,
+        "capa": 5,
+        "signo": 1,
+        "fuera_autorizado_mm3": 0.0,
+        "reserva_H4_perdida_mm3": 0.0,
+        "viruta_mm3": 877.2504786067827
+      },
+      {
+        "M": 3,
+        "capa": 5,
+        "signo": -1,
+        "fuera_autorizado_mm3": 0.0,
+        "reserva_H4_perdida_mm3": 0.0,
+        "viruta_mm3": 877.2504786067827
+      },
+      {
+        "M": 3,
+        "capa": 6,
+        "signo": 1,
+        "fuera_autorizado_mm3": 0.0,
+        "reserva_H4_perdida_mm3": 0.0,
+        "viruta_mm3": 870.2604349525345
+      },
+      {
+        "M": 3,
+        "capa": 6,
+        "signo": -1,
+        "fuera_autorizado_mm3": 0.0,
+        "reserva_H4_perdida_mm3": 0.0,
+        "viruta_mm3": 870.2604349525345
+      },
+      {
+        "M": 3,
+        "capa": 7,
+        "signo": 1,
+        "fuera_autorizado_mm3": 0.0,
+        "reserva_H4_perdida_mm3": 0.0,
+        "viruta_mm3": 863.2703912983004
+      },
+      {
+        "M": 3,
+        "capa": 7,
+        "signo": -1,
+        "fuera_autorizado_mm3": 0.0,
+        "reserva_H4_perdida_mm3": 0.0,
+        "viruta_mm3": 863.2703912983004
+      },
+      {
+        "M": 3,
+        "capa": 8,
+        "signo": 1,
+        "fuera_autorizado_mm3": 0.0,
+        "reserva_H4_perdida_mm3": 0.0,
+        "viruta_mm3": 856.2803476440877
+      },
+      {
+        "M": 3,
+        "capa": 8,
+        "signo": -1,
+        "fuera_autorizado_mm3": 0.0,
+        "reserva_H4_perdida_mm3": 0.0,
+        "viruta_mm3": 856.2803476440877
+      },
+      {
+        "M": 3,
+        "capa": 9,
+        "signo": 1,
+        "fuera_autorizado_mm3": 0.0,
+        "reserva_H4_perdida_mm3": 0.0,
+        "viruta_mm3": 679.9914466841769
+      },
+      {
+        "M": 3,
+        "capa": 9,
+        "signo": -1,
+        "fuera_autorizado_mm3": 0.0,
+        "reserva_H4_perdida_mm3": 0.0,
+        "viruta_mm3": 679.9914466841769
+      }
+    ],
+    "reserva_ausente_H0_mm3": 0.0,
+    "reserva_ausente_tras_72_mm3": 0.0,
+    "autorizado_pendiente_tras_72_mm3": 9862.325345575222,
+    "contactos_tangencias": [
+      {
+        "M": 1,
+        "signo": 1,
+        "x_mm": -543.8,
+        "plaquita_reserva_H4_mm3": 0.0,
+        "cabeza_reserva_H4_mm3": 0.0
+      },
+      {
+        "M": 1,
+        "signo": 1,
+        "x_mm": -526.0,
+        "plaquita_reserva_H4_mm3": 0.0,
+        "cabeza_reserva_H4_mm3": 0.0
+      },
+      {
+        "M": 1,
+        "signo": -1,
+        "x_mm": -526.0,
+        "plaquita_reserva_H4_mm3": 0.0,
+        "cabeza_reserva_H4_mm3": 0.0
+      },
+      {
+        "M": 1,
+        "signo": -1,
+        "x_mm": -508.2,
+        "plaquita_reserva_H4_mm3": 0.0,
+        "cabeza_reserva_H4_mm3": 0.0
+      },
+      {
+        "M": 4,
+        "signo": 1,
+        "x_mm": -201.80000000000007,
+        "plaquita_reserva_H4_mm3": 0.0,
+        "cabeza_reserva_H4_mm3": 0.0
+      },
+      {
+        "M": 4,
+        "signo": 1,
+        "x_mm": -184.00000000000003,
+        "plaquita_reserva_H4_mm3": 0.0,
+        "cabeza_reserva_H4_mm3": 0.0
+      },
+      {
+        "M": 4,
+        "signo": -1,
+        "x_mm": -184.00000000000003,
+        "plaquita_reserva_H4_mm3": 0.0,
+        "cabeza_reserva_H4_mm3": 0.0
+      },
+      {
+        "M": 4,
+        "signo": -1,
+        "x_mm": -166.2,
+        "plaquita_reserva_H4_mm3": 0.0,
+        "cabeza_reserva_H4_mm3": 0.0
+      },
+      {
+        "M": 2,
+        "signo": 1,
+        "x_mm": -429.8,
+        "plaquita_reserva_H4_mm3": 0.0,
+        "cabeza_reserva_H4_mm3": 0.0
+      },
+      {
+        "M": 2,
+        "signo": 1,
+        "x_mm": -412.0,
+        "plaquita_reserva_H4_mm3": 0.0,
+        "cabeza_reserva_H4_mm3": 0.0
+      },
+      {
+        "M": 2,
+        "signo": -1,
+        "x_mm": -412.0,
+        "plaquita_reserva_H4_mm3": 0.0,
+        "cabeza_reserva_H4_mm3": 0.0
+      },
+      {
+        "M": 2,
+        "signo": -1,
+        "x_mm": -394.20000000000005,
+        "plaquita_reserva_H4_mm3": 0.0,
+        "cabeza_reserva_H4_mm3": 0.0
+      },
+      {
+        "M": 3,
+        "signo": 1,
+        "x_mm": -315.8,
+        "plaquita_reserva_H4_mm3": 0.0,
+        "cabeza_reserva_H4_mm3": 0.0
+      },
+      {
+        "M": 3,
+        "signo": 1,
+        "x_mm": -298.0,
+        "plaquita_reserva_H4_mm3": 0.0,
+        "cabeza_reserva_H4_mm3": 0.0
+      },
+      {
+        "M": 3,
+        "signo": -1,
+        "x_mm": -298.0,
+        "plaquita_reserva_H4_mm3": 0.0,
+        "cabeza_reserva_H4_mm3": 0.0
+      },
+      {
+        "M": 3,
+        "signo": -1,
+        "x_mm": -280.2,
+        "plaquita_reserva_H4_mm3": 0.0,
+        "cabeza_reserva_H4_mm3": 0.0
+      }
+    ],
+    "caras_arco_punta": [
+      {
+        "tipo": "adsk::core::Plane",
+        "normal_local": [
+          1.6467458299845485e-15,
+          1.0,
+          1.791381757275036e-15
+        ],
+        "punto_mm": [
+          -11.80405041506284,
+          12.000000000000298,
+          -124.94519232474168
+        ]
+      },
+      {
+        "tipo": "adsk::core::Cone",
+        "normal_local": [
+          -0.5037552489669853,
+          -0.12186934340514512,
+          -0.8552067073381789
+        ],
+        "punto_mm": [
+          -11.80405041506284,
+          12.000000000000298,
+          -124.94519232474168
+        ]
+      }
+    ],
+    "enlaces_reserva_H4": [
+      {
+        "M": 1,
+        "signo": 1,
+        "t_grados": 0,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 1,
+        "signo": 1,
+        "t_grados": 5,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 1,
+        "signo": 1,
+        "t_grados": 10,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 1,
+        "signo": 1,
+        "t_grados": 15,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 1,
+        "signo": 1,
+        "t_grados": 20,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 1,
+        "signo": 1,
+        "t_grados": 25,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 1,
+        "signo": 1,
+        "t_grados": 30,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 1,
+        "signo": 1,
+        "t_grados": 35,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 1,
+        "signo": 1,
+        "t_grados": 40,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 1,
+        "signo": 1,
+        "t_grados": 45,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 1,
+        "signo": 1,
+        "t_grados": 50,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 1,
+        "signo": 1,
+        "t_grados": 55,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 1,
+        "signo": 1,
+        "t_grados": 60,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 1,
+        "signo": 1,
+        "t_grados": 65,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 1,
+        "signo": 1,
+        "t_grados": 70,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 1,
+        "signo": 1,
+        "t_grados": 75,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 1,
+        "signo": 1,
+        "t_grados": 80,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 1,
+        "signo": 1,
+        "t_grados": 85,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 1,
+        "signo": 1,
+        "t_grados": 90,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 1,
+        "signo": -1,
+        "t_grados": 0,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 1,
+        "signo": -1,
+        "t_grados": 5,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 1,
+        "signo": -1,
+        "t_grados": 10,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 1,
+        "signo": -1,
+        "t_grados": 15,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 1,
+        "signo": -1,
+        "t_grados": 20,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 1,
+        "signo": -1,
+        "t_grados": 25,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 1,
+        "signo": -1,
+        "t_grados": 30,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 1,
+        "signo": -1,
+        "t_grados": 35,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 1,
+        "signo": -1,
+        "t_grados": 40,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 1,
+        "signo": -1,
+        "t_grados": 45,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 1,
+        "signo": -1,
+        "t_grados": 50,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 1,
+        "signo": -1,
+        "t_grados": 55,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 1,
+        "signo": -1,
+        "t_grados": 60,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 1,
+        "signo": -1,
+        "t_grados": 65,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 1,
+        "signo": -1,
+        "t_grados": 70,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 1,
+        "signo": -1,
+        "t_grados": 75,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 1,
+        "signo": -1,
+        "t_grados": 80,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 1,
+        "signo": -1,
+        "t_grados": 85,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 1,
+        "signo": -1,
+        "t_grados": 90,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 2,
+        "signo": 1,
+        "t_grados": 0,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 2,
+        "signo": 1,
+        "t_grados": 5,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 2,
+        "signo": 1,
+        "t_grados": 10,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 2,
+        "signo": 1,
+        "t_grados": 15,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 2,
+        "signo": 1,
+        "t_grados": 20,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 2,
+        "signo": 1,
+        "t_grados": 25,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 2,
+        "signo": 1,
+        "t_grados": 30,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 2,
+        "signo": 1,
+        "t_grados": 35,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 2,
+        "signo": 1,
+        "t_grados": 40,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 2,
+        "signo": 1,
+        "t_grados": 45,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 2,
+        "signo": 1,
+        "t_grados": 50,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 2,
+        "signo": 1,
+        "t_grados": 55,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 2,
+        "signo": 1,
+        "t_grados": 60,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 2,
+        "signo": 1,
+        "t_grados": 65,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 2,
+        "signo": 1,
+        "t_grados": 70,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 2,
+        "signo": 1,
+        "t_grados": 75,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 2,
+        "signo": 1,
+        "t_grados": 80,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 2,
+        "signo": 1,
+        "t_grados": 85,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 2,
+        "signo": 1,
+        "t_grados": 90,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 2,
+        "signo": -1,
+        "t_grados": 0,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 2,
+        "signo": -1,
+        "t_grados": 5,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 2,
+        "signo": -1,
+        "t_grados": 10,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 2,
+        "signo": -1,
+        "t_grados": 15,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 2,
+        "signo": -1,
+        "t_grados": 20,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 2,
+        "signo": -1,
+        "t_grados": 25,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 2,
+        "signo": -1,
+        "t_grados": 30,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 2,
+        "signo": -1,
+        "t_grados": 35,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 2,
+        "signo": -1,
+        "t_grados": 40,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 2,
+        "signo": -1,
+        "t_grados": 45,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 2,
+        "signo": -1,
+        "t_grados": 50,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 2,
+        "signo": -1,
+        "t_grados": 55,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 2,
+        "signo": -1,
+        "t_grados": 60,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 2,
+        "signo": -1,
+        "t_grados": 65,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 2,
+        "signo": -1,
+        "t_grados": 70,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 2,
+        "signo": -1,
+        "t_grados": 75,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 2,
+        "signo": -1,
+        "t_grados": 80,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 2,
+        "signo": -1,
+        "t_grados": 85,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 2,
+        "signo": -1,
+        "t_grados": 90,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 3,
+        "signo": 1,
+        "t_grados": 0,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 3,
+        "signo": 1,
+        "t_grados": 5,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 3,
+        "signo": 1,
+        "t_grados": 10,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 3,
+        "signo": 1,
+        "t_grados": 15,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 3,
+        "signo": 1,
+        "t_grados": 20,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 3,
+        "signo": 1,
+        "t_grados": 25,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 3,
+        "signo": 1,
+        "t_grados": 30,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 3,
+        "signo": 1,
+        "t_grados": 35,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 3,
+        "signo": 1,
+        "t_grados": 40,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 3,
+        "signo": 1,
+        "t_grados": 45,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 3,
+        "signo": 1,
+        "t_grados": 50,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 3,
+        "signo": 1,
+        "t_grados": 55,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 3,
+        "signo": 1,
+        "t_grados": 60,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 3,
+        "signo": 1,
+        "t_grados": 65,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 3,
+        "signo": 1,
+        "t_grados": 70,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 3,
+        "signo": 1,
+        "t_grados": 75,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 3,
+        "signo": 1,
+        "t_grados": 80,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 3,
+        "signo": 1,
+        "t_grados": 85,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 3,
+        "signo": 1,
+        "t_grados": 90,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 3,
+        "signo": -1,
+        "t_grados": 0,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 3,
+        "signo": -1,
+        "t_grados": 5,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 3,
+        "signo": -1,
+        "t_grados": 10,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 3,
+        "signo": -1,
+        "t_grados": 15,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 3,
+        "signo": -1,
+        "t_grados": 20,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 3,
+        "signo": -1,
+        "t_grados": 25,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 3,
+        "signo": -1,
+        "t_grados": 30,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 3,
+        "signo": -1,
+        "t_grados": 35,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 3,
+        "signo": -1,
+        "t_grados": 40,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 3,
+        "signo": -1,
+        "t_grados": 45,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 3,
+        "signo": -1,
+        "t_grados": 50,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 3,
+        "signo": -1,
+        "t_grados": 55,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 3,
+        "signo": -1,
+        "t_grados": 60,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 3,
+        "signo": -1,
+        "t_grados": 65,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 3,
+        "signo": -1,
+        "t_grados": 70,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 3,
+        "signo": -1,
+        "t_grados": 75,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 3,
+        "signo": -1,
+        "t_grados": 80,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 3,
+        "signo": -1,
+        "t_grados": 85,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 3,
+        "signo": -1,
+        "t_grados": 90,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 4,
+        "signo": 1,
+        "t_grados": 0,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 4,
+        "signo": 1,
+        "t_grados": 5,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 4,
+        "signo": 1,
+        "t_grados": 10,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 4,
+        "signo": 1,
+        "t_grados": 15,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 4,
+        "signo": 1,
+        "t_grados": 20,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 4,
+        "signo": 1,
+        "t_grados": 25,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 4,
+        "signo": 1,
+        "t_grados": 30,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 4,
+        "signo": 1,
+        "t_grados": 35,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 4,
+        "signo": 1,
+        "t_grados": 40,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 4,
+        "signo": 1,
+        "t_grados": 45,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 4,
+        "signo": 1,
+        "t_grados": 50,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 4,
+        "signo": 1,
+        "t_grados": 55,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 4,
+        "signo": 1,
+        "t_grados": 60,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 4,
+        "signo": 1,
+        "t_grados": 65,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 4,
+        "signo": 1,
+        "t_grados": 70,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 4,
+        "signo": 1,
+        "t_grados": 75,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 4,
+        "signo": 1,
+        "t_grados": 80,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 4,
+        "signo": 1,
+        "t_grados": 85,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 4,
+        "signo": 1,
+        "t_grados": 90,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 4,
+        "signo": -1,
+        "t_grados": 0,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 4,
+        "signo": -1,
+        "t_grados": 5,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 4,
+        "signo": -1,
+        "t_grados": 10,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 4,
+        "signo": -1,
+        "t_grados": 15,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 4,
+        "signo": -1,
+        "t_grados": 20,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 4,
+        "signo": -1,
+        "t_grados": 25,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 4,
+        "signo": -1,
+        "t_grados": 30,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 4,
+        "signo": -1,
+        "t_grados": 35,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 4,
+        "signo": -1,
+        "t_grados": 40,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 4,
+        "signo": -1,
+        "t_grados": 45,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 4,
+        "signo": -1,
+        "t_grados": 50,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 4,
+        "signo": -1,
+        "t_grados": 55,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 4,
+        "signo": -1,
+        "t_grados": 60,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 4,
+        "signo": -1,
+        "t_grados": 65,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 4,
+        "signo": -1,
+        "t_grados": 70,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 4,
+        "signo": -1,
+        "t_grados": 75,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 4,
+        "signo": -1,
+        "t_grados": 80,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 4,
+        "signo": -1,
+        "t_grados": 85,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      },
+      {
+        "M": 4,
+        "signo": -1,
+        "t_grados": 90,
+        "plaquita_H4_mm3": 0.0,
+        "cabeza_H4_mm3": 0.0
+      }
+    ],
+    "incidencia_nominal_grados": 7.0,
+    "desprendimiento_nominal_grados": 0.0,
+    "convencion_corte": "En fase cero la normal de cara superior transformada es (0,0,-signo). Mantener el mismo sentido relativo de incidencia exige invertir la velocidad tangencial al cambiar signo. Estos ángulos describen CAD ideal, no microgeometría ni filo comercial cualificado.",
+    "corredores_libres": [
+      {
+        "M": 1,
+        "signo": 1,
+        "x_mm": -526.0,
+        "radio_centro_mm": [
+          33.0,
+          100.0
+        ],
+        "cota_inferior_mm": 0.001,
+        "estado": "aceptado_traslacion_continua",
+        "muestras": [
+          {
+            "radio_centro_mm": 33.0,
+            "distancia_mm": 0.10312499999998614
+          },
+          {
+            "radio_centro_mm": 33.10212499999999,
+            "distancia_mm": 0.2052499999999835
+          },
+          {
+            "radio_centro_mm": 33.30637499999997,
+            "distancia_mm": 0.40949999999996045
+          },
+          {
+            "radio_centro_mm": 33.71487499999993,
+            "distancia_mm": 0.8179999999999144
+          },
+          {
+            "radio_centro_mm": 34.53187499999984,
+            "distancia_mm": 1.63499999999984
+          },
+          {
+            "radio_centro_mm": 36.16587499999968,
+            "distancia_mm": 3.268999999999691
+          },
+          {
+            "radio_centro_mm": 39.43387499999937,
+            "distancia_mm": 6.536999999999358
+          },
+          {
+            "radio_centro_mm": 45.96987499999872,
+            "distancia_mm": 13.072999999998727
+          },
+          {
+            "radio_centro_mm": 59.04187499999745,
+            "distancia_mm": 26.144999999997424
+          },
+          {
+            "radio_centro_mm": 85.18587499999487,
+            "distancia_mm": 50.534986722553796
+          }
+        ]
+      },
+      {
+        "M": 1,
+        "signo": -1,
+        "x_mm": -526.0,
+        "radio_centro_mm": [
+          33.0,
+          100.0
+        ],
+        "cota_inferior_mm": 0.001,
+        "estado": "aceptado_traslacion_continua",
+        "muestras": [
+          {
+            "radio_centro_mm": 33.0,
+            "distancia_mm": 0.10312499999998614
+          },
+          {
+            "radio_centro_mm": 33.10212499999999,
+            "distancia_mm": 0.2052499999999835
+          },
+          {
+            "radio_centro_mm": 33.30637499999997,
+            "distancia_mm": 0.40949999999996045
+          },
+          {
+            "radio_centro_mm": 33.71487499999993,
+            "distancia_mm": 0.8179999999999144
+          },
+          {
+            "radio_centro_mm": 34.53187499999984,
+            "distancia_mm": 1.63499999999984
+          },
+          {
+            "radio_centro_mm": 36.16587499999968,
+            "distancia_mm": 3.268999999999691
+          },
+          {
+            "radio_centro_mm": 39.43387499999937,
+            "distancia_mm": 6.536999999999358
+          },
+          {
+            "radio_centro_mm": 45.96987499999872,
+            "distancia_mm": 13.072999999998727
+          },
+          {
+            "radio_centro_mm": 59.04187499999745,
+            "distancia_mm": 26.144999999997424
+          },
+          {
+            "radio_centro_mm": 85.18587499999487,
+            "distancia_mm": 48.16548392321696
+          }
+        ]
+      }
+    ],
+    "limites": "Corredor M1 contra H0 solo, fase cero, orientación fija, reversible con husillo parado. No prueba enlace entre orientaciones, apoyo ni entrada cortante 33 a capa. Distancia nominal con guarda numérica 0.001 mm, no tolerancia industrial. Clasificación activa pendiente; contacto positivo con H4 rechaza incluso filo activo."
+  },
+  "c4_contacto_relevo_1212": {
+    "script": "scripts/fusion_contacto_relevo_c4_1212.py",
+    "comercial_sha256": "7d6eaf5602b865d4e9186618892f36fe11e19f934132e5d77e3e5e17d1c4016c",
+    "aristas_caras": [
+      {
+        "centro_mm": [
+          -11.602621127262811,
+          12.000000000000298,
+          -124.60323325169145
+        ],
+        "radio_mm": 0.39687500000000203,
+        "punto_mm": [
+          -11.80405041506284,
+          12.000000000000298,
+          -124.94519232474168
+        ],
+        "caras": [
+          {
+            "tipo": "adsk::core::Plane",
+            "normal_local": [
+              1.6467458299845485e-15,
+              1.0,
+              1.791381757275036e-15
+            ],
+            "n_punto_v_material_local_menosY": -1.0
+          },
+          {
+            "tipo": "adsk::core::Cone",
+            "normal_local": [
+              -0.5037552489669853,
+              -0.12186934340514512,
+              -0.8552067073381789
+            ],
+            "n_punto_v_material_local_menosY": 0.12186934340514512
+          }
+        ]
+      }
+    ],
+    "contactos_post_ideal": [
+      {
+        "M": 1,
+        "capa": 1,
+        "signo": 1,
+        "x_mm": -543.8,
+        "radio_centro_mm": 32.646875,
+        "plaquita_stock_tras_ideal_mm3": 0.04501233364510341,
+        "flanco_conico_en_stock_mm2": 0.48177348624461014,
+        "caja_contacto_mm": [
+          [
+            -544.1686970300938,
+            32.25,
+            44.0
+          ],
+          [
+            -543.8,
+            32.5,
+            45.68155441176157
+          ]
+        ],
+        "cabeza_stock_mm3": 0.0
+      },
+      {
+        "M": 1,
+        "capa": 1,
+        "signo": 1,
+        "x_mm": -534.9,
+        "radio_centro_mm": 32.646875,
+        "plaquita_stock_tras_ideal_mm3": 0.0,
+        "flanco_conico_en_stock_mm2": 0,
+        "caja_contacto_mm": null,
+        "cabeza_stock_mm3": 0.0
+      },
+      {
+        "M": 1,
+        "capa": 1,
+        "signo": 1,
+        "x_mm": -526.0,
+        "radio_centro_mm": 32.646875,
+        "plaquita_stock_tras_ideal_mm3": 0.05022354332930362,
+        "flanco_conico_en_stock_mm2": 0.2712049899773651,
+        "caja_contacto_mm": [
+          [
+            -526.0,
+            32.25,
+            44.0
+          ],
+          [
+            -525.4861142927666,
+            32.5,
+            45.68155441176157
+          ]
+        ],
+        "cabeza_stock_mm3": 0.0
+      },
+      {
+        "M": 1,
+        "capa": 1,
+        "signo": -1,
+        "x_mm": -526.0,
+        "radio_centro_mm": 32.646875,
+        "plaquita_stock_tras_ideal_mm3": 0.0,
+        "flanco_conico_en_stock_mm2": 0,
+        "caja_contacto_mm": null,
+        "cabeza_stock_mm3": 0.0
+      },
+      {
+        "M": 1,
+        "capa": 1,
+        "signo": -1,
+        "x_mm": -517.1,
+        "radio_centro_mm": 32.646875,
+        "plaquita_stock_tras_ideal_mm3": 0.0,
+        "flanco_conico_en_stock_mm2": 0,
+        "caja_contacto_mm": null,
+        "cabeza_stock_mm3": 0.0
+      },
+      {
+        "M": 1,
+        "capa": 1,
+        "signo": -1,
+        "x_mm": -508.2,
+        "radio_centro_mm": 32.646875,
+        "plaquita_stock_tras_ideal_mm3": 0.04501233364495335,
+        "flanco_conico_en_stock_mm2": 0.48177348624537064,
+        "caja_contacto_mm": [
+          [
+            -508.19999999999993,
+            32.25,
+            42.31844558824295
+          ],
+          [
+            -507.83130296990623,
+            32.5,
+            43.99999999999999
+          ]
+        ],
+        "cabeza_stock_mm3": 0.0
+      },
+      {
+        "M": 1,
+        "capa": 9,
+        "signo": 1,
+        "x_mm": -543.8,
+        "radio_centro_mm": 30.696875000000002,
+        "plaquita_stock_tras_ideal_mm3": 0.9999482600395098,
+        "flanco_conico_en_stock_mm2": 0.9762078831241049,
+        "caja_contacto_mm": [
+          [
+            -544.1968749999999,
+            30.300000000000004,
+            43.99999999999999
+          ],
+          [
+            -543.8,
+            32.5,
+            46.38125000000001
+          ]
+        ],
+        "cabeza_stock_mm3": 0.0
+      },
+      {
+        "M": 1,
+        "capa": 9,
+        "signo": 1,
+        "x_mm": -534.9,
+        "radio_centro_mm": 30.696875000000002,
+        "plaquita_stock_tras_ideal_mm3": 0.0,
+        "flanco_conico_en_stock_mm2": 0,
+        "caja_contacto_mm": null,
+        "cabeza_stock_mm3": 0.0
+      },
+      {
+        "M": 1,
+        "capa": 9,
+        "signo": 1,
+        "x_mm": -526.0,
+        "radio_centro_mm": 30.696875000000002,
+        "plaquita_stock_tras_ideal_mm3": 0.028883709073240824,
+        "flanco_conico_en_stock_mm2": 0.23199001301412925,
+        "caja_contacto_mm": [
+          [
+            -526.0,
+            30.300000000000004,
+            43.99999999999999
+          ],
+          [
+            -525.5661310192188,
+            30.5,
+            45.37596238982991
+          ]
+        ],
+        "cabeza_stock_mm3": 0.0
+      },
+      {
+        "M": 1,
+        "capa": 9,
+        "signo": -1,
+        "x_mm": -526.0,
+        "radio_centro_mm": 30.696875000000002,
+        "plaquita_stock_tras_ideal_mm3": 0.0,
+        "flanco_conico_en_stock_mm2": 0,
+        "caja_contacto_mm": null,
+        "cabeza_stock_mm3": 0.0
+      },
+      {
+        "M": 1,
+        "capa": 9,
+        "signo": -1,
+        "x_mm": -517.1,
+        "radio_centro_mm": 30.696875000000002,
+        "plaquita_stock_tras_ideal_mm3": 0.0,
+        "flanco_conico_en_stock_mm2": 0,
+        "caja_contacto_mm": null,
+        "cabeza_stock_mm3": 0.0
+      },
+      {
+        "M": 1,
+        "capa": 9,
+        "signo": -1,
+        "x_mm": -508.2,
+        "radio_centro_mm": 30.696875000000002,
+        "plaquita_stock_tras_ideal_mm3": 0.9999482600395553,
+        "flanco_conico_en_stock_mm2": 0.9762078831242798,
+        "caja_contacto_mm": [
+          [
+            -508.19999999999993,
+            30.300000000000004,
+            41.61874999999999
+          ],
+          [
+            -507.803125,
+            32.5,
+            44.0
+          ]
+        ],
+        "cabeza_stock_mm3": 0.0
+      },
+      {
+        "M": 4,
+        "capa": 1,
+        "signo": 1,
+        "x_mm": -201.80000000000007,
+        "radio_centro_mm": 32.646875,
+        "plaquita_stock_tras_ideal_mm3": 0.04501233364513494,
+        "flanco_conico_en_stock_mm2": 0.4817734862451969,
+        "caja_contacto_mm": [
+          [
+            -202.1686970300939,
+            32.25,
+            44.0
+          ],
+          [
+            -201.80000000000007,
+            32.5,
+            45.68155441176157
+          ]
+        ],
+        "cabeza_stock_mm3": 0.0
+      },
+      {
+        "M": 4,
+        "capa": 1,
+        "signo": 1,
+        "x_mm": -192.90000000000003,
+        "radio_centro_mm": 32.646875,
+        "plaquita_stock_tras_ideal_mm3": 0.0,
+        "flanco_conico_en_stock_mm2": 0,
+        "caja_contacto_mm": null,
+        "cabeza_stock_mm3": 0.0
+      },
+      {
+        "M": 4,
+        "capa": 1,
+        "signo": 1,
+        "x_mm": -184.00000000000003,
+        "radio_centro_mm": 32.646875,
+        "plaquita_stock_tras_ideal_mm3": 0.05022354332929546,
+        "flanco_conico_en_stock_mm2": 0.27120498997755665,
+        "caja_contacto_mm": [
+          [
+            -184.00000000000006,
+            32.25,
+            44.0
+          ],
+          [
+            -183.48611429276676,
+            32.5,
+            45.68155441176157
+          ]
+        ],
+        "cabeza_stock_mm3": 0.0
+      },
+      {
+        "M": 4,
+        "capa": 1,
+        "signo": -1,
+        "x_mm": -184.00000000000003,
+        "radio_centro_mm": 32.646875,
+        "plaquita_stock_tras_ideal_mm3": 0.0,
+        "flanco_conico_en_stock_mm2": 0,
+        "caja_contacto_mm": null,
+        "cabeza_stock_mm3": 0.0
+      },
+      {
+        "M": 4,
+        "capa": 1,
+        "signo": -1,
+        "x_mm": -175.10000000000002,
+        "radio_centro_mm": 32.646875,
+        "plaquita_stock_tras_ideal_mm3": 0.0,
+        "flanco_conico_en_stock_mm2": 0,
+        "caja_contacto_mm": null,
+        "cabeza_stock_mm3": 0.0
+      },
+      {
+        "M": 4,
+        "capa": 1,
+        "signo": -1,
+        "x_mm": -166.2,
+        "radio_centro_mm": 32.646875,
+        "plaquita_stock_tras_ideal_mm3": 0.045012333644959504,
+        "flanco_conico_en_stock_mm2": 0.48177348624538174,
+        "caja_contacto_mm": [
+          [
+            -166.2,
+            32.25,
+            42.31844558824295
+          ],
+          [
+            -165.83130296990615,
+            32.5,
+            43.99999999999999
+          ]
+        ],
+        "cabeza_stock_mm3": 0.0
+      },
+      {
+        "M": 4,
+        "capa": 9,
+        "signo": 1,
+        "x_mm": -201.80000000000007,
+        "radio_centro_mm": 30.696875000000002,
+        "plaquita_stock_tras_ideal_mm3": 0.9999482600398747,
+        "flanco_conico_en_stock_mm2": 0.9762078831242891,
+        "caja_contacto_mm": [
+          [
+            -202.19687500000006,
+            30.300000000000004,
+            43.99999999999999
+          ],
+          [
+            -201.80000000000007,
+            32.5,
+            46.38125000000001
+          ]
+        ],
+        "cabeza_stock_mm3": 0.0
+      },
+      {
+        "M": 4,
+        "capa": 9,
+        "signo": 1,
+        "x_mm": -192.90000000000003,
+        "radio_centro_mm": 30.696875000000002,
+        "plaquita_stock_tras_ideal_mm3": 0.0,
+        "flanco_conico_en_stock_mm2": 0,
+        "caja_contacto_mm": null,
+        "cabeza_stock_mm3": 0.0
+      },
+      {
+        "M": 4,
+        "capa": 9,
+        "signo": 1,
+        "x_mm": -184.00000000000003,
+        "radio_centro_mm": 30.696875000000002,
+        "plaquita_stock_tras_ideal_mm3": 0.028883709073236553,
+        "flanco_conico_en_stock_mm2": 0.23199001301440333,
+        "caja_contacto_mm": [
+          [
+            -184.00000000000006,
+            30.300000000000004,
+            43.99999999999999
+          ],
+          [
+            -183.56613101921883,
+            30.5,
+            45.37596238982991
+          ]
+        ],
+        "cabeza_stock_mm3": 0.0
+      },
+      {
+        "M": 4,
+        "capa": 9,
+        "signo": -1,
+        "x_mm": -184.00000000000003,
+        "radio_centro_mm": 30.696875000000002,
+        "plaquita_stock_tras_ideal_mm3": 0.0,
+        "flanco_conico_en_stock_mm2": 0,
+        "caja_contacto_mm": null,
+        "cabeza_stock_mm3": 0.0
+      },
+      {
+        "M": 4,
+        "capa": 9,
+        "signo": -1,
+        "x_mm": -175.10000000000002,
+        "radio_centro_mm": 30.696875000000002,
+        "plaquita_stock_tras_ideal_mm3": 0.0,
+        "flanco_conico_en_stock_mm2": 0,
+        "caja_contacto_mm": null,
+        "cabeza_stock_mm3": 0.0
+      },
+      {
+        "M": 4,
+        "capa": 9,
+        "signo": -1,
+        "x_mm": -166.2,
+        "radio_centro_mm": 30.696875000000002,
+        "plaquita_stock_tras_ideal_mm3": 0.9999482600397375,
+        "flanco_conico_en_stock_mm2": 0.9762078831242752,
+        "caja_contacto_mm": [
+          [
+            -166.2,
+            30.300000000000004,
+            41.61874999999999
+          ],
+          [
+            -165.80312499999997,
+            32.5,
+            44.0
+          ]
+        ],
+        "cabeza_stock_mm3": 0.0
+      },
+      {
+        "M": 2,
+        "capa": 1,
+        "signo": 1,
+        "x_mm": -429.8,
+        "radio_centro_mm": 32.646875,
+        "plaquita_stock_tras_ideal_mm3": 0.045012333644921826,
+        "flanco_conico_en_stock_mm2": 0.4817734862454488,
+        "caja_contacto_mm": [
+          [
+            -430.1686970300938,
+            32.25,
+            -43.99999999999999
+          ],
+          [
+            -429.80000000000007,
+            32.5,
+            -42.31844558824295
+          ]
+        ],
+        "cabeza_stock_mm3": 0.0
+      },
+      {
+        "M": 2,
+        "capa": 1,
+        "signo": 1,
+        "x_mm": -420.9,
+        "radio_centro_mm": 32.646875,
+        "plaquita_stock_tras_ideal_mm3": 0.0,
+        "flanco_conico_en_stock_mm2": 0,
+        "caja_contacto_mm": null,
+        "cabeza_stock_mm3": 0.0
+      },
+      {
+        "M": 2,
+        "capa": 1,
+        "signo": 1,
+        "x_mm": -412.0,
+        "radio_centro_mm": 32.646875,
+        "plaquita_stock_tras_ideal_mm3": 0.05022354332904821,
+        "flanco_conico_en_stock_mm2": 0.2712049899779159,
+        "caja_contacto_mm": [
+          [
+            -412.0,
+            32.25,
+            -44.0
+          ],
+          [
+            -411.48611429276673,
+            32.5,
+            -42.31844558824295
+          ]
+        ],
+        "cabeza_stock_mm3": 0.0
+      },
+      {
+        "M": 2,
+        "capa": 1,
+        "signo": -1,
+        "x_mm": -412.0,
+        "radio_centro_mm": 32.646875,
+        "plaquita_stock_tras_ideal_mm3": 0.0,
+        "flanco_conico_en_stock_mm2": 0,
+        "caja_contacto_mm": null,
+        "cabeza_stock_mm3": 0.0
+      },
+      {
+        "M": 2,
+        "capa": 1,
+        "signo": -1,
+        "x_mm": -403.1,
+        "radio_centro_mm": 32.646875,
+        "plaquita_stock_tras_ideal_mm3": 0.0,
+        "flanco_conico_en_stock_mm2": 0,
+        "caja_contacto_mm": null,
+        "cabeza_stock_mm3": 0.0
+      },
+      {
+        "M": 2,
+        "capa": 1,
+        "signo": -1,
+        "x_mm": -394.20000000000005,
+        "radio_centro_mm": 32.646875,
+        "plaquita_stock_tras_ideal_mm3": 0.04501233364511402,
+        "flanco_conico_en_stock_mm2": 0.481773486245632,
+        "caja_contacto_mm": [
+          [
+            -394.20000000000005,
+            32.25,
+            -45.68155441176157
+          ],
+          [
+            -393.8313029699063,
+            32.5,
+            -44.0
+          ]
+        ],
+        "cabeza_stock_mm3": 0.0
+      },
+      {
+        "M": 2,
+        "capa": 9,
+        "signo": 1,
+        "x_mm": -429.8,
+        "radio_centro_mm": 30.696875000000002,
+        "plaquita_stock_tras_ideal_mm3": 0.9999482600394993,
+        "flanco_conico_en_stock_mm2": 0.9762078831241096,
+        "caja_contacto_mm": [
+          [
+            -430.196875,
+            30.300000000000004,
+            -44.0
+          ],
+          [
+            -429.80000000000007,
+            32.5,
+            -41.61874999999999
+          ]
+        ],
+        "cabeza_stock_mm3": 0.0
+      },
+      {
+        "M": 2,
+        "capa": 9,
+        "signo": 1,
+        "x_mm": -420.9,
+        "radio_centro_mm": 30.696875000000002,
+        "plaquita_stock_tras_ideal_mm3": 0.0,
+        "flanco_conico_en_stock_mm2": 0,
+        "caja_contacto_mm": null,
+        "cabeza_stock_mm3": 0.0
+      },
+      {
+        "M": 2,
+        "capa": 9,
+        "signo": 1,
+        "x_mm": -412.0,
+        "radio_centro_mm": 30.696875000000002,
+        "plaquita_stock_tras_ideal_mm3": 0.02888370907326194,
+        "flanco_conico_en_stock_mm2": 0.23199001301420852,
+        "caja_contacto_mm": [
+          [
+            -412.0,
+            30.300000000000004,
+            -44.0
+          ],
+          [
+            -411.5661310192188,
+            30.5,
+            -42.62403761017009
+          ]
+        ],
+        "cabeza_stock_mm3": 0.0
+      },
+      {
+        "M": 2,
+        "capa": 9,
+        "signo": -1,
+        "x_mm": -412.0,
+        "radio_centro_mm": 30.696875000000002,
+        "plaquita_stock_tras_ideal_mm3": 0.0,
+        "flanco_conico_en_stock_mm2": 0,
+        "caja_contacto_mm": null,
+        "cabeza_stock_mm3": 0.0
+      },
+      {
+        "M": 2,
+        "capa": 9,
+        "signo": -1,
+        "x_mm": -403.1,
+        "radio_centro_mm": 30.696875000000002,
+        "plaquita_stock_tras_ideal_mm3": 0.0,
+        "flanco_conico_en_stock_mm2": 0,
+        "caja_contacto_mm": null,
+        "cabeza_stock_mm3": 0.0
+      },
+      {
+        "M": 2,
+        "capa": 9,
+        "signo": -1,
+        "x_mm": -394.20000000000005,
+        "radio_centro_mm": 30.696875000000002,
+        "plaquita_stock_tras_ideal_mm3": 0.9999482600395299,
+        "flanco_conico_en_stock_mm2": 0.9762078831241049,
+        "caja_contacto_mm": [
+          [
+            -394.20000000000005,
+            30.300000000000004,
+            -46.38125000000001
+          ],
+          [
+            -393.8031250000001,
+            32.5,
+            -43.99999999999999
+          ]
+        ],
+        "cabeza_stock_mm3": 0.0
+      },
+      {
+        "M": 3,
+        "capa": 1,
+        "signo": 1,
+        "x_mm": -315.8,
+        "radio_centro_mm": 32.646875,
+        "plaquita_stock_tras_ideal_mm3": 0.045012333644945765,
+        "flanco_conico_en_stock_mm2": 0.4817734862452029,
+        "caja_contacto_mm": [
+          [
+            -316.1686970300938,
+            32.25,
+            -43.99999999999999
+          ],
+          [
+            -315.79999999999995,
+            32.5,
+            -42.31844558824295
+          ]
+        ],
+        "cabeza_stock_mm3": 0.0
+      },
+      {
+        "M": 3,
+        "capa": 1,
+        "signo": 1,
+        "x_mm": -306.9,
+        "radio_centro_mm": 32.646875,
+        "plaquita_stock_tras_ideal_mm3": 0.0,
+        "flanco_conico_en_stock_mm2": 0,
+        "caja_contacto_mm": null,
+        "cabeza_stock_mm3": 0.0
+      },
+      {
+        "M": 3,
+        "capa": 1,
+        "signo": 1,
+        "x_mm": -298.0,
+        "radio_centro_mm": 32.646875,
+        "plaquita_stock_tras_ideal_mm3": 0.050223543329069795,
+        "flanco_conico_en_stock_mm2": 0.2712049899776812,
+        "caja_contacto_mm": [
+          [
+            -298.0,
+            32.25,
+            -44.0
+          ],
+          [
+            -297.48611429276673,
+            32.5,
+            -42.31844558824295
+          ]
+        ],
+        "cabeza_stock_mm3": 0.0
+      },
+      {
+        "M": 3,
+        "capa": 1,
+        "signo": -1,
+        "x_mm": -298.0,
+        "radio_centro_mm": 32.646875,
+        "plaquita_stock_tras_ideal_mm3": 0.0,
+        "flanco_conico_en_stock_mm2": 0,
+        "caja_contacto_mm": null,
+        "cabeza_stock_mm3": 0.0
+      },
+      {
+        "M": 3,
+        "capa": 1,
+        "signo": -1,
+        "x_mm": -289.1,
+        "radio_centro_mm": 32.646875,
+        "plaquita_stock_tras_ideal_mm3": 0.0,
+        "flanco_conico_en_stock_mm2": 0,
+        "caja_contacto_mm": null,
+        "cabeza_stock_mm3": 0.0
+      },
+      {
+        "M": 3,
+        "capa": 1,
+        "signo": -1,
+        "x_mm": -280.2,
+        "radio_centro_mm": 32.646875,
+        "plaquita_stock_tras_ideal_mm3": 0.04501233364515322,
+        "flanco_conico_en_stock_mm2": 0.481773486245265,
+        "caja_contacto_mm": [
+          [
+            -280.2,
+            32.25,
+            -45.68155441176157
+          ],
+          [
+            -279.8313029699062,
+            32.5,
+            -44.0
+          ]
+        ],
+        "cabeza_stock_mm3": 0.0
+      },
+      {
+        "M": 3,
+        "capa": 9,
+        "signo": 1,
+        "x_mm": -315.8,
+        "radio_centro_mm": 30.696875000000002,
+        "plaquita_stock_tras_ideal_mm3": 0.9999482600397012,
+        "flanco_conico_en_stock_mm2": 0.9762078831242438,
+        "caja_contacto_mm": [
+          [
+            -316.196875,
+            30.300000000000004,
+            -44.0
+          ],
+          [
+            -315.8,
+            32.5,
+            -41.61874999999999
+          ]
+        ],
+        "cabeza_stock_mm3": 0.0
+      },
+      {
+        "M": 3,
+        "capa": 9,
+        "signo": 1,
+        "x_mm": -306.9,
+        "radio_centro_mm": 30.696875000000002,
+        "plaquita_stock_tras_ideal_mm3": 0.0,
+        "flanco_conico_en_stock_mm2": 0,
+        "caja_contacto_mm": null,
+        "cabeza_stock_mm3": 0.0
+      },
+      {
+        "M": 3,
+        "capa": 9,
+        "signo": 1,
+        "x_mm": -298.0,
+        "radio_centro_mm": 30.696875000000002,
+        "plaquita_stock_tras_ideal_mm3": 0.02888370907324527,
+        "flanco_conico_en_stock_mm2": 0.23199001301441882,
+        "caja_contacto_mm": [
+          [
+            -298.0,
+            30.300000000000004,
+            -44.0
+          ],
+          [
+            -297.5661310192188,
+            30.5,
+            -42.62403761017009
+          ]
+        ],
+        "cabeza_stock_mm3": 0.0
+      },
+      {
+        "M": 3,
+        "capa": 9,
+        "signo": -1,
+        "x_mm": -298.0,
+        "radio_centro_mm": 30.696875000000002,
+        "plaquita_stock_tras_ideal_mm3": 0.0,
+        "flanco_conico_en_stock_mm2": 0,
+        "caja_contacto_mm": null,
+        "cabeza_stock_mm3": 0.0
+      },
+      {
+        "M": 3,
+        "capa": 9,
+        "signo": -1,
+        "x_mm": -289.1,
+        "radio_centro_mm": 30.696875000000002,
+        "plaquita_stock_tras_ideal_mm3": 0.0,
+        "flanco_conico_en_stock_mm2": 0,
+        "caja_contacto_mm": null,
+        "cabeza_stock_mm3": 0.0
+      },
+      {
+        "M": 3,
+        "capa": 9,
+        "signo": -1,
+        "x_mm": -280.2,
+        "radio_centro_mm": 30.696875000000002,
+        "plaquita_stock_tras_ideal_mm3": 0.9999482600400624,
+        "flanco_conico_en_stock_mm2": 0.9762078831243568,
+        "caja_contacto_mm": [
+          [
+            -280.20000000000005,
+            30.300000000000004,
+            -46.38125000000001
+          ],
+          [
+            -279.80312499999997,
+            32.5,
+            -43.99999999999999
+          ]
+        ],
+        "cabeza_stock_mm3": 0.0
+      }
+    ],
+    "residuo_mm3": 9862.325345575222,
+    "regiones_residuo": [
+      {
+        "M": 1,
+        "x_ventana_mm": [
+          -545.0,
+          -507.0
+        ],
+        "volumen_mm3": 1471.1288512673639,
+        "caja_mm": [
+          [
+            -545.0,
+            -32.5,
+            11.500000000000004
+          ],
+          [
+            -507.0,
+            32.5,
+            76.5
+          ]
+        ]
+      },
+      {
+        "M": 2,
+        "x_ventana_mm": [
+          -431.0,
+          -393.00000000000006
+        ],
+        "volumen_mm3": 1509.1091646506381,
+        "caja_mm": [
+          [
+            -431.0,
+            -32.5,
+            -76.5
+          ],
+          [
+            -393.00000000000006,
+            32.5,
+            -11.500000000000004
+          ]
+        ]
+      },
+      {
+        "M": 3,
+        "x_ventana_mm": [
+          -317.0,
+          -279.0
+        ],
+        "volumen_mm3": 1471.3864498001649,
+        "caja_mm": [
+          [
+            -317.0,
+            -32.5,
+            -76.5
+          ],
+          [
+            -279.0,
+            32.5,
+            -11.500000000000004
+          ]
+        ]
+      },
+      {
+        "M": 4,
+        "x_ventana_mm": [
+          -203.00000000000006,
+          -165.0
+        ],
+        "volumen_mm3": 1471.1176672748204,
+        "caja_mm": [
+          [
+            -203.0,
+            -32.5,
+            11.500000000000004
+          ],
+          [
+            -165.0,
+            32.5,
+            76.5
+          ]
+        ]
+      }
+    ],
+    "residuo_fuera_ventanas_mm3": 3939.5832125822344,
+    "relevo_geometrico": {
+      "eje": "Y global por centro de punta M1 radio 100",
+      "angulo_rad": [
+        0,
+        3.141592653589793
+      ],
+      "radio_cota_mm": 125.71168916089516,
+      "guarda_numerica_mm": 1.0,
+      "estado": "continuo_nominal",
+      "muestras": [
+        {
+          "angulo_rad": 0.0,
+          "distancia_mm": 63.58693944370387
+        },
+        {
+          "angulo_rad": 0.4978609376857585,
+          "distancia_mm": 63.57351188882592
+        },
+        {
+          "angulo_rad": 0.9956150630697527,
+          "distancia_mm": 63.447824431008286
+        },
+        {
+          "angulo_rad": 1.4923693812070495,
+          "distancia_mm": 61.583975364515624
+        },
+        {
+          "angulo_rad": 1.9742973209945403,
+          "distancia_mm": 60.27170251271225
+        },
+        {
+          "angulo_rad": 2.4457865111274635,
+          "distancia_mm": 59.91702222264905
+        },
+        {
+          "angulo_rad": 2.9144543224973565,
+          "distancia_mm": 60.845454201794986
+        },
+        {
+          "angulo_rad": 3.141592653589793,
+          "distancia_mm": 61.20291235893146
+        }
+      ],
+      "limitacion": "Solo conjunto comercial contra H0. Sin mecanismo, soporte, fijacion ni torreta; no autoriza reorientacion."
+    },
+    "decision": "RECHAZADA adopcion. Contactos positivos post-ideal no son viruta acreditada. Residuo sin cobertura de filo. Relevo geometrico no acredita fijacion funcional."
+  },
+  "c4_barrido_filo_1212": {
+    "script": "scripts/fusion_barrido_filo_c4_1212.py",
+    "sha256_comercial": "7d6eaf5602b865d4e9186618892f36fe11e19f934132e5d77e3e5e17d1c4016c",
+    "M": 1,
+    "capa": 9,
+    "dominio_arco_interior_axial_mm": [
+      -0.3968650000000014,
+      0.21030170799255604
+    ],
+    "subdivisiones": 48,
+    "resultados": [
+      {
+        "signo": 1,
+        "x_mm": -543.8,
+        "solape_ideal_mm3": 0.9999482600395098,
+        "solape_tras_envolvente_mm3": 0.0,
+        "retirada_arco_adicional_mm3": 165.27788344137662,
+        "invasion_H4_mm3": 0.0,
+        "cabeza_residual_mm3": 0.0
+      },
+      {
+        "signo": -1,
+        "x_mm": -508.2,
+        "solape_ideal_mm3": 0.9999482600395553,
+        "solape_tras_envolvente_mm3": 0.0,
+        "retirada_arco_adicional_mm3": 165.27788344137662,
+        "invasion_H4_mm3": 0.0,
+        "cabeza_residual_mm3": 0.0
+      }
+    ],
+    "transformacion": "Centro arco superior -> (x,radio_centro,z). Local X -> signo X; Y -> -signo Z; Z -> Y. Determinante +1. Normal superior -> -signo Z. Velocidad material +signo Z; avance -signo X.",
+    "angulos": "Solo velocidad tangencial: incidencia 7 grados, desprendimiento 0. Con avance f por revolucion, velocidad relativa incorpora signo*f/(2*pi*radio) en X; no se fija f ni se declara incidencia efectiva constante.",
+    "hipotesis": "Revolucion completa estacionaria del arco interior en cada extremo. Envolvente conservadora por anillos. No es stock realizable desde H0: entrada, resto del filo, avance y orden no certificados.",
+    "decision": "El cilindro ideal omite barrido axial de punta. La penetracion post-ideal sola no demuestra choque fisico. No adoptar secuencia ni generalizar."
+  },
+  "c4_secuencia_fisica_1212": {
+    "script": "scripts/fusion_secuencia_fisica_1212.py",
+    "sha256_comercial": "7d6eaf5602b865d4e9186618892f36fe11e19f934132e5d77e3e5e17d1c4016c",
+    "inicio": "H0 sin cilindros ideales",
+    "M": 1,
+    "dominio_arco_mm": [
+      -0.3968650000000014,
+      0.21030170799255604
+    ],
+    "resultados": [
+      {
+        "signo": 1,
+        "modo": "radial",
+        "paso_radial_mm": 0.025,
+        "filas": [
+          {
+            "i": 1,
+            "x_mm": -526.0,
+            "radio_centro_mm": 32.875,
+            "testigos_residuales": []
+          },
+          {
+            "i": 2,
+            "x_mm": -526.0,
+            "radio_centro_mm": 32.85,
+            "testigos_residuales": []
+          },
+          {
+            "i": 3,
+            "x_mm": -526.0,
+            "radio_centro_mm": 32.824999999999996,
+            "testigos_residuales": [
+              {
+                "angulo_grados": 0,
+                "p_mm": [
+                  -525.7896921652683,
+                  32.48843711035115,
+                  44.000059528273596
+                ],
+                "tipo_arista": "adsk::core::Line3D",
+                "en_H4": false
+              },
+              {
+                "angulo_grados": 0,
+                "p_mm": [
+                  -525.7895444929509,
+                  32.488520767461225,
+                  44.0
+                ],
+                "tipo_arista": "adsk::core::Line3D",
+                "en_H4": false
+              }
+            ]
+          }
+        ],
+        "estado": "contacto_localizado"
+      },
+      {
+        "signo": 1,
+        "modo": "axial_somero",
+        "paso_radial_mm": 0.005,
+        "filas": [
+          {
+            "i": 1,
+            "x_mm": -526.1,
+            "radio_centro_mm": 32.894999999999996,
+            "testigos_residuales": []
+          },
+          {
+            "i": 2,
+            "x_mm": -526.2,
+            "radio_centro_mm": 32.89,
+            "testigos_residuales": []
+          },
+          {
+            "i": 3,
+            "x_mm": -526.3,
+            "radio_centro_mm": 32.885,
+            "testigos_residuales": []
+          },
+          {
+            "i": 4,
+            "x_mm": -526.4,
+            "radio_centro_mm": 32.879999999999995,
+            "testigos_residuales": []
+          },
+          {
+            "i": 5,
+            "x_mm": -526.5,
+            "radio_centro_mm": 32.875,
+            "testigos_residuales": []
+          },
+          {
+            "i": 6,
+            "x_mm": -526.6,
+            "radio_centro_mm": 32.87,
+            "testigos_residuales": []
+          },
+          {
+            "i": 7,
+            "x_mm": -526.7,
+            "radio_centro_mm": 32.865,
+            "testigos_residuales": []
+          },
+          {
+            "i": 8,
+            "x_mm": -526.8,
+            "radio_centro_mm": 32.86,
+            "testigos_residuales": []
+          },
+          {
+            "i": 9,
+            "x_mm": -526.9,
+            "radio_centro_mm": 32.855,
+            "testigos_residuales": []
+          },
+          {
+            "i": 10,
+            "x_mm": -527.0,
+            "radio_centro_mm": 32.85,
+            "testigos_residuales": []
+          },
+          {
+            "i": 11,
+            "x_mm": -527.0,
+            "radio_centro_mm": 32.845,
+            "testigos_residuales": []
+          },
+          {
+            "i": 12,
+            "x_mm": -527.0,
+            "radio_centro_mm": 32.839999999999996,
+            "testigos_residuales": []
+          },
+          {
+            "i": 13,
+            "x_mm": -527.0,
+            "radio_centro_mm": 32.835,
+            "testigos_residuales": []
+          },
+          {
+            "i": 14,
+            "x_mm": -527.0,
+            "radio_centro_mm": 32.83,
+            "testigos_residuales": []
+          },
+          {
+            "i": 15,
+            "x_mm": -527.0,
+            "radio_centro_mm": 32.824999999999996,
+            "testigos_residuales": []
+          },
+          {
+            "i": 16,
+            "x_mm": -527.0,
+            "radio_centro_mm": 32.82,
+            "testigos_residuales": []
+          },
+          {
+            "i": 17,
+            "x_mm": -527.0,
+            "radio_centro_mm": 32.815,
+            "testigos_residuales": []
+          },
+          {
+            "i": 18,
+            "x_mm": -527.0,
+            "radio_centro_mm": 32.809999999999995,
+            "testigos_residuales": []
+          },
+          {
+            "i": 19,
+            "x_mm": -527.0,
+            "radio_centro_mm": 32.805,
+            "testigos_residuales": []
+          },
+          {
+            "i": 20,
+            "x_mm": -527.0,
+            "radio_centro_mm": 32.8,
+            "testigos_residuales": []
+          },
+          {
+            "i": 21,
+            "x_mm": -527.0,
+            "radio_centro_mm": 32.795,
+            "testigos_residuales": []
+          },
+          {
+            "i": 22,
+            "x_mm": -527.0,
+            "radio_centro_mm": 32.79,
+            "testigos_residuales": [
+              {
+                "angulo_grados": 0,
+                "p_mm": [
+                  -526.7896921652684,
+                  32.453437110351146,
+                  44.000059528273596
+                ],
+                "tipo_arista": "adsk::core::Line3D",
+                "en_H4": false
+              },
+              {
+                "angulo_grados": 0,
+                "p_mm": [
+                  -526.7895444929509,
+                  32.45352076746122,
+                  44.0
+                ],
+                "tipo_arista": "adsk::core::Line3D",
+                "en_H4": false
+              }
+            ]
+          }
+        ],
+        "estado": "contacto_localizado"
+      },
+      {
+        "signo": -1,
+        "modo": "radial",
+        "paso_radial_mm": 0.025,
+        "filas": [
+          {
+            "i": 1,
+            "x_mm": -526.0,
+            "radio_centro_mm": 32.875,
+            "testigos_residuales": []
+          },
+          {
+            "i": 2,
+            "x_mm": -526.0,
+            "radio_centro_mm": 32.85,
+            "testigos_residuales": []
+          },
+          {
+            "i": 3,
+            "x_mm": -526.0,
+            "radio_centro_mm": 32.824999999999996,
+            "testigos_residuales": [
+              {
+                "angulo_grados": 0,
+                "p_mm": [
+                  -526.2103078347317,
+                  32.48843711035115,
+                  43.99994047172641
+                ],
+                "tipo_arista": "adsk::core::Line3D",
+                "en_H4": false
+              },
+              {
+                "angulo_grados": 0,
+                "p_mm": [
+                  -526.2104555070492,
+                  32.488520767461225,
+                  43.99999999999999
+                ],
+                "tipo_arista": "adsk::core::Line3D",
+                "en_H4": false
+              }
+            ]
+          }
+        ],
+        "estado": "contacto_localizado"
+      },
+      {
+        "signo": -1,
+        "modo": "axial_somero",
+        "paso_radial_mm": 0.005,
+        "filas": [
+          {
+            "i": 1,
+            "x_mm": -525.9,
+            "radio_centro_mm": 32.894999999999996,
+            "testigos_residuales": []
+          },
+          {
+            "i": 2,
+            "x_mm": -525.8,
+            "radio_centro_mm": 32.89,
+            "testigos_residuales": []
+          },
+          {
+            "i": 3,
+            "x_mm": -525.7,
+            "radio_centro_mm": 32.885,
+            "testigos_residuales": []
+          },
+          {
+            "i": 4,
+            "x_mm": -525.6,
+            "radio_centro_mm": 32.879999999999995,
+            "testigos_residuales": []
+          },
+          {
+            "i": 5,
+            "x_mm": -525.5,
+            "radio_centro_mm": 32.875,
+            "testigos_residuales": []
+          },
+          {
+            "i": 6,
+            "x_mm": -525.4,
+            "radio_centro_mm": 32.87,
+            "testigos_residuales": []
+          },
+          {
+            "i": 7,
+            "x_mm": -525.3,
+            "radio_centro_mm": 32.865,
+            "testigos_residuales": []
+          },
+          {
+            "i": 8,
+            "x_mm": -525.2,
+            "radio_centro_mm": 32.86,
+            "testigos_residuales": []
+          },
+          {
+            "i": 9,
+            "x_mm": -525.1,
+            "radio_centro_mm": 32.855,
+            "testigos_residuales": []
+          },
+          {
+            "i": 10,
+            "x_mm": -525.0,
+            "radio_centro_mm": 32.85,
+            "testigos_residuales": []
+          },
+          {
+            "i": 11,
+            "x_mm": -525.0,
+            "radio_centro_mm": 32.845,
+            "testigos_residuales": []
+          },
+          {
+            "i": 12,
+            "x_mm": -525.0,
+            "radio_centro_mm": 32.839999999999996,
+            "testigos_residuales": []
+          },
+          {
+            "i": 13,
+            "x_mm": -525.0,
+            "radio_centro_mm": 32.835,
+            "testigos_residuales": []
+          },
+          {
+            "i": 14,
+            "x_mm": -525.0,
+            "radio_centro_mm": 32.83,
+            "testigos_residuales": []
+          },
+          {
+            "i": 15,
+            "x_mm": -525.0,
+            "radio_centro_mm": 32.824999999999996,
+            "testigos_residuales": []
+          },
+          {
+            "i": 16,
+            "x_mm": -525.0,
+            "radio_centro_mm": 32.82,
+            "testigos_residuales": []
+          },
+          {
+            "i": 17,
+            "x_mm": -525.0,
+            "radio_centro_mm": 32.815,
+            "testigos_residuales": []
+          },
+          {
+            "i": 18,
+            "x_mm": -525.0,
+            "radio_centro_mm": 32.809999999999995,
+            "testigos_residuales": []
+          },
+          {
+            "i": 19,
+            "x_mm": -525.0,
+            "radio_centro_mm": 32.805,
+            "testigos_residuales": []
+          },
+          {
+            "i": 20,
+            "x_mm": -525.0,
+            "radio_centro_mm": 32.8,
+            "testigos_residuales": []
+          },
+          {
+            "i": 21,
+            "x_mm": -525.0,
+            "radio_centro_mm": 32.795,
+            "testigos_residuales": []
+          },
+          {
+            "i": 22,
+            "x_mm": -525.0,
+            "radio_centro_mm": 32.79,
+            "testigos_residuales": [
+              {
+                "angulo_grados": 0,
+                "p_mm": [
+                  -525.2103078347317,
+                  32.453437110351146,
+                  43.99994047172641
+                ],
+                "tipo_arista": "adsk::core::Line3D",
+                "en_H4": false
+              },
+              {
+                "angulo_grados": 0,
+                "p_mm": [
+                  -525.2104555070492,
+                  32.45352076746122,
+                  43.99999999999999
+                ],
+                "tipo_arista": "adsk::core::Line3D",
+                "en_H4": false
+              }
+            ]
+          }
+        ],
+        "estado": "contacto_localizado"
+      }
+    ],
+    "regla": "Stock analitico H0 menos union acumulada de bandas radiales del arco interior. Punto residual: interior H0 fuera de todas las bandas.",
+    "cinematica": "A fase cero material +signo Z; giro pieza +signo X. Avance radial -Y; avance axial alternativa -signo X.",
+    "limites": "Prueba de rechazo del modelo de apertura por arco interior. Se concede optimistamente revolucion completa a cada pose continua de traslacion: un testigo fuera de este barrido sigue siendo material residual, pero ausencia no prueba acceso. Muestreo de puntos interiores de caras reales, fase cero, 41 puntos por arista y punto interior de cada cara. Esta prueba no clasifica el resto de filos; la unidad posterior esta en c4_apertura_filo_completo_1212. No prueba choque inactivo si testigo pertenece a filo activo recto. No se certifican cabeza, reservas ni corredores con esta prueba.",
+    "alternativa": "Paso .005 mm y desplazamiento axial .1 mm por incremento hasta 1 mm desde centro; mismo conjunto y H0 independiente.",
+    "decision": "El modelo de solo arco deja contacto de arista recta. No es choque inactivo ni imposibilidad fisica. Filo y apertura del tramo cilindrico quedaron en c4_apertura_filo_completo_1212."
+  },
+  "c4_apertura_filo_completo_1212": {
+    "script": "scripts/fusion_apertura_filo_completo_1212.py",
+    "sha256_comercial": "7d6eaf5602b865d4e9186618892f36fe11e19f934132e5d77e3e5e17d1c4016c",
+    "reidentificacion": "Indices solo de esta reimportacion; seleccion por plano superior, normales exteriores, vecindad y centro geometrico de punta.",
+    "perimetro_cortante": [
+      {
+        "arista_reimportacion": 19,
+        "cara_desprendimiento": 5,
+        "cara_incidencia": 4,
+        "tipo": "adsk::core::Line3D",
+        "extremos_mm": [
+          [
+            -11.457941769918737,
+            12.000000000000286,
+            -117.4930311229182
+          ],
+          [
+            -5.705691907246396,
+            12.00000000000027,
+            -113.89862647920958
+          ]
+        ],
+        "normal_incidencia_en_punto": [
+          -0.525969326395272,
+          -0.12186934340514825,
+          0.841726874246808
+        ]
+      },
+      {
+        "arista_reimportacion": 21,
+        "cara_desprendimiento": 5,
+        "cara_incidencia": 6,
+        "tipo": "adsk::core::Arc3D",
+        "extremos_mm": [
+          [
+            -5.705691907246396,
+            12.00000000000027,
+            -113.89862647920958
+          ],
+          [
+            -5.099049102648112,
+            12.000000000000268,
+            -114.2559664000056
+          ]
+        ],
+        "normal_incidencia_en_punto": [
+          0.44106212838993264,
+          -0.12186934340514981,
+          0.8891636868643144
+        ]
+      },
+      {
+        "arista_reimportacion": 9,
+        "cara_desprendimiento": 5,
+        "cara_incidencia": 1,
+        "tipo": "adsk::core::Line3D",
+        "extremos_mm": [
+          [
+            -5.099049102648112,
+            12.000000000000268,
+            -114.2559664000056
+          ],
+          [
+            -5.454040167984755,
+            12.00000000000028,
+            -121.02959944061674
+          ]
+        ],
+        "normal_incidencia_en_punto": [
+          0.9911859016360163,
+          -0.1218693434051487,
+          -0.05194585196139902
+        ]
+      },
+      {
+        "arista_reimportacion": 22,
+        "cara_desprendimiento": 5,
+        "cara_incidencia": 9,
+        "tipo": "adsk::core::Arc3D",
+        "extremos_mm": [
+          [
+            -5.454040167984755,
+            12.00000000000028,
+            -121.02959944061674
+          ],
+          [
+            -5.6400595565979215,
+            12.00000000000028,
+            -121.34539769614491
+          ]
+        ],
+        "normal_incidencia_en_punto": [
+          0.7912878039083159,
+          -0.12186934340514768,
+          -0.5991756624930227
+        ]
+      },
+      {
+        "arista_reimportacion": 13,
+        "cara_desprendimiento": 5,
+        "cara_incidencia": 2,
+        "tipo": "adsk::core::Line3D",
+        "extremos_mm": [
+          [
+            -5.6400595565979215,
+            12.00000000000028,
+            -121.34539769614491
+          ],
+          [
+            -11.392309419270255,
+            12.000000000000298,
+            -124.93980233985353
+          ]
+        ],
+        "normal_incidencia_en_punto": [
+          0.525969326395273,
+          -0.12186934340514675,
+          -0.8417268742468077
+        ]
+      },
+      {
+        "arista_reimportacion": 23,
+        "cara_desprendimiento": 5,
+        "cara_incidencia": 8,
+        "tipo": "adsk::core::Arc3D",
+        "extremos_mm": [
+          [
+            -11.392309419270255,
+            12.000000000000298,
+            -124.93980233985353
+          ],
+          [
+            -11.998952223868535,
+            12.000000000000298,
+            -124.58246241905753
+          ]
+        ],
+        "normal_incidencia_en_punto": [
+          -0.44106212839008274,
+          -0.12186934340514516,
+          -0.8891636868642405
+        ]
+      },
+      {
+        "arista_reimportacion": 16,
+        "cara_desprendimiento": 5,
+        "cara_incidencia": 3,
+        "tipo": "adsk::core::Line3D",
+        "extremos_mm": [
+          [
+            -11.998952223868535,
+            12.000000000000298,
+            -124.58246241905753
+          ],
+          [
+            -11.643961158531903,
+            12.000000000000286,
+            -117.80882937844638
+          ]
+        ],
+        "normal_incidencia_en_punto": [
+          -0.9911859016360166,
+          -0.12186934340514632,
+          0.05194585196139743
+        ]
+      },
+      {
+        "arista_reimportacion": 24,
+        "cara_desprendimiento": 5,
+        "cara_incidencia": 7,
+        "tipo": "adsk::core::Arc3D",
+        "extremos_mm": [
+          [
+            -11.643961158531903,
+            12.000000000000286,
+            -117.80882937844638
+          ],
+          [
+            -11.457941769918737,
+            12.000000000000286,
+            -117.4930311229182
+          ]
+        ],
+        "normal_incidencia_en_punto": [
+          -0.7912878039083058,
+          -0.12186934340514724,
+          0.5991756624930362
+        ]
+      }
+    ],
+    "arco_activo": 23,
+    "recta_activa": 13,
+    "otra_recta_adyacente": 16,
+    "perfil_inferior": {
+      "arco": "f(u)=-sqrt(rn^2-u^2), hasta union con recta",
+      "rn_mm": 0.39687500000000203,
+      "union_u_v_mm": [
+        0.21031170799255605,
+        -0.3365690881620793
+      ],
+      "recta": "f(u)=v_union+pendiente*(u-u_union)",
+      "pendiente": 0.6248693519093331
+    },
+    "prueba_continua": {
+      "despeje_por_profundidad_tangencial": 0.1227845609029046,
+      "cota_pendiente_perfil": 7.937500000000492,
+      "cota_variacion_perfil_por_lag_tangencial": 0.0004176483101838299,
+      "radio_minimo_mm": 32.153124999999996,
+      "argumento": "El contorno exterior tiene cuatro planos y cuatro conos de incidencia 7 grados; sus secciones paralelas al desprendimiento son erosion del contorno superior a razon tan(7)*d. Por convexidad exterior, el perfil inferior sube al menos tan(7)*d. A profundidad tangencial d, el punto esta detras del filo un angulo beta=atan(d/r), menor que d/rmin. Durante ese retraso el perfil cortado cambia como maximo (fr+L*fx)*beta/(2*pi), inferior al despeje. La curvatura sqrt(r*r+d*d)>=r aumenta la separacion. Antes del primer paso de filo permanece H0: el filo parte tangente y alcanza cada punto antes que la incidencia. El contacto de cara superior es entrada de material por desprendimiento; solo su borde exterior genera el perfil. No se descuenta volumen de plaquita.",
+      "stock_ordenado": "En coordenadas solidarias a pieza, a cada azimut se conserva H0 hasta el primer paso de filo. Despues, radio eliminado por encima del minimo historico R(t)+f(sign*(X-Xcentro(t))) en los pasos ya efectuados. Giro theta monotono; R=start-fr*theta/(2*pi), despues R=finish y X=-526-sign*fx*(theta-theta_apertura)/(2*pi)."
+    },
+    "resultados": [
+      {
+        "signo_pose_y_giro_X": 1,
+        "material_en_contacto": "1 Z",
+        "intervalo_axial_BRep_mm": [
+          -544.3983788727371,
+          -514.4463788727372
+        ],
+        "H0_fuera_cilindro_mm3": 0.0,
+        "cilindro_ausente_H0_mm3": 0.0,
+        "envolvente_corte_interseccion_H4_mm3": 0.0,
+        "cota_separacion_cabeza_mm": 0.8620397643264397,
+        "movimientos": [
+          {
+            "tipo": "aproximacion_radial_sin_contacto",
+            "X_mm": -526,
+            "R_mm": [
+              100,
+              32.896875
+            ],
+            "giro": 0
+          },
+          {
+            "tipo": "apertura_espiral",
+            "X_mm": -526,
+            "R_mm": [
+              32.896875,
+              32.55
+            ],
+            "vueltas_ordenadas": 69.37500000000085,
+            "avance_radial_mm_vuelta": 0.005
+          },
+          {
+            "tipo": "avance_axial",
+            "X_mm": [
+              -526.0,
+              -544.0
+            ],
+            "R_mm": 32.55,
+            "vueltas_ordenadas": 1800,
+            "avance_local_X_mm_vuelta": -0.01
+          }
+        ],
+        "dominio_filo_en_contacto_al_fin_apertura_u_mm": [
+          -0.3937127958614018,
+          0.668918114734141
+        ]
+      },
+      {
+        "signo_pose_y_giro_X": -1,
+        "material_en_contacto": "-1 Z",
+        "intervalo_axial_BRep_mm": [
+          -537.5536211272628,
+          -507.60162112726283
+        ],
+        "H0_fuera_cilindro_mm3": 0.0,
+        "cilindro_ausente_H0_mm3": 0.0,
+        "envolvente_corte_interseccion_H4_mm3": 0.0,
+        "cota_separacion_cabeza_mm": 0.8620397643264397,
+        "movimientos": [
+          {
+            "tipo": "aproximacion_radial_sin_contacto",
+            "X_mm": -526,
+            "R_mm": [
+              100,
+              32.896875
+            ],
+            "giro": 0
+          },
+          {
+            "tipo": "apertura_espiral",
+            "X_mm": -526,
+            "R_mm": [
+              32.896875,
+              32.55
+            ],
+            "vueltas_ordenadas": 69.37500000000085,
+            "avance_radial_mm_vuelta": 0.005
+          },
+          {
+            "tipo": "avance_axial",
+            "X_mm": [
+              -526.0,
+              -508.0
+            ],
+            "R_mm": 32.55,
+            "vueltas_ordenadas": 1800,
+            "avance_local_X_mm_vuelta": -0.01
+          }
+        ],
+        "dominio_filo_en_contacto_al_fin_apertura_u_mm": [
+          -0.3937127958614018,
+          0.668918114734141
+        ]
+      }
+    ],
+    "estado": "unidad_geometrica_apertura_y_avance_central_comprobada",
+    "limites": "No acredita evacuacion de viruta ni realizacion mecanica del giro doble plato. Avance limitado a 18 mm: se aproxima a enlaces sin recorrerlos, relevo ni corredor exterior; no prueba radios posteriores. No usa puntos de cara ni muestreo de aristas como prueba de libertad. Sin capacidad, rpm, tiempos ni CAM."
+  },
+  "c4_enlaces_retirada_relevo_1212": {
+    "script_fuente": "scripts/fusion_enlaces_retirada_relevo_1212.py",
+    "hashes_sha256_intactos": {
+      "H0": "67711e0374f7e3ee2c240f7125baaada862aef01f9bb4ad94625a78ee7d0b8e5",
+      "H4": "380e82cdcb1ae6aa0f71243c4e11284d0bb8eeddcfe409d9d79aae55eccdaa89",
+      "ciguenal_estudio": "65f218f8c021fa3fd5007036ee61768d31c059fa3b9a80285312c5e5a4ebcc0c",
+      "tool_step": "7d6eaf5602b865d4e9186618892f36fe11e19f934132e5d77e3e5e17d1c4016c"
+    },
+    "enlaces_y_hombros_m1": {
+      "geometria_brep_m1": {
+        "cilindro_apoyo_X_mm": [
+          -545.0,
+          -507.0
+        ],
+        "radio_H0_cilindro_mm": 32.5,
+        "radio_H4_cilindro_mm": 30.3,
+        "enlaces_H0_toro": {
+          "X_izq_mm": [
+            -546.5,
+            -545.0
+          ],
+          "X_der_mm": [
+            -507.0,
+            -505.5
+          ],
+          "R_mayor_mm": 34.0,
+          "r_menor_mm": 1.5,
+          "r_rango_mm": [
+            32.5,
+            34.0
+          ]
+        },
+        "hombros_H0_planos": {
+          "X_izq_mm": -546.5,
+          "X_der_mm": -505.5,
+          "r_rango_mm": [
+            34.0,
+            35.5
+          ],
+          "sobreespesor_axial_respecto_pieza_final_mm": 0.0
+        },
+        "enlaces_H4_toro_inferior": {
+          "X_izq_mm": [
+            -546.2,
+            -545.0
+          ],
+          "X_der_mm": [
+            -507.0,
+            -505.8
+          ],
+          "R_mayor_mm": 31.5,
+          "r_menor_mm": 1.2,
+          "r_rango_mm": [
+            30.3,
+            31.5
+          ]
+        },
+        "hombros_H4_planos_inferiores": {
+          "X_izq_mm": -546.2,
+          "X_der_mm": -505.8,
+          "r_rango_mm": [
+            31.5,
+            32.6
+          ]
+        },
+        "techo_ventana_H4_collar": {
+          "radio_techo_mm": 32.6,
+          "xi_inicio_collar_mm": 0.53851648,
+          "X_inicio_collar_izq_mm": -545.53851648,
+          "X_inicio_collar_der_mm": -506.46148352,
+          "volumen_H0_menos_H4_por_encima_de_r32_60_mm3": 0.0
+        }
+      },
+      "recorrido_admisible_enlace_fuera_soporte_cilindrico": {
+        "extremos_entrada_desde_apertura_mm": {
+          "sign_pos_Xc_mm": -544.0,
+          "sign_neg_Xc_mm": -508.0,
+          "Rc_mm": 32.55
+        },
+        "tramo_E1_avance_axial": {
+          "dX_abs_inicio_mm": 18.0,
+          "dX_abs_fin_mm": 18.6,
+          "Rc_mm": 32.55,
+          "fx_mm_rev": 0.01,
+          "fr_mm_rev": 0.0,
+          "vueltas": 60
+        },
+        "tramo_E2_rampa_enlace_fuera_de_cilindro": {
+          "dX_abs_inicio_mm": 18.6,
+          "dX_abs_fin_mm": 19.14,
+          "Xc_fin_sign_pos_mm": -545.14,
+          "Xc_fin_sign_neg_mm": -506.86,
+          "Rc_inicio_mm": 32.55,
+          "Rc_fin_mm": 32.766,
+          "fx_mm_rev": 0.01,
+          "fr_mm_rev": 0.004,
+          "pendiente_dRc_dX": 0.4,
+          "pendiente_max_toro_H0_en_tramo": 0.38465463,
+          "vueltas": 54,
+          "excursion_punta_fuera_de_cilindro_mm": 0.536875,
+          "excursion_labio_mango_fuera_de_cilindro_mm": 0.537379
+        },
+        "verificacion_filo_incidencia_y_mango": {
+          "tramos_filo_en_contacto_con_H0": [
+            "arco_activo",
+            "recta_activa"
+          ],
+          "otra_recta_adyacente_en_contacto": false,
+          "f_prime_max_en_contacto": 4.571002,
+          "cota_L_contacto": 20.118228,
+          "r_min_contacto_mm": 32.153125,
+          "tan_alpha_req_max": 0.00024369,
+          "tan_alpha_nom_7deg": 0.12278456,
+          "despeje_incidencia_cumplido": true,
+          "envolvente_por_signo": {
+            "1": {
+              "env_cut_inter_H4_mm3": 0.0,
+              "env_cut_inter_H0_mm3": 0.478968,
+              "x_soporte_herramienta_min_mm": -545.537379,
+              "x_soporte_herramienta_max_mm": -514.447379,
+              "h0_fuera_r32_600001_en_soporte_mm3": 0.0,
+              "r_min_holder_mm": 33.362041,
+              "holgura_radial_360_holder_vs_H0_min_mm": 0.76204
+            },
+            "-1": {
+              "env_cut_inter_H4_mm3": 0.0,
+              "env_cut_inter_H0_mm3": 0.478968,
+              "x_soporte_herramienta_min_mm": -537.552621,
+              "x_soporte_herramienta_max_mm": -506.462621,
+              "h0_fuera_r32_600001_en_soporte_mm3": 0.0,
+              "r_min_holder_mm": 33.362041,
+              "holgura_radial_360_holder_vs_H0_min_mm": 0.76204
+            }
+          }
+        },
+        "muestras_por_signo": {
+          "1": [
+            {
+              "etapa": "extremo_apertura_avance",
+              "Xc_mm": -544.0,
+              "Rc_mm": 32.55,
+              "xi_punta_max_mm": -0.603125,
+              "u_contacto_min_mm": -0.387706,
+              "u_contacto_max_mm": 0.664613,
+              "insert_inter_H0_mm3": 0.205436,
+              "insert_inter_H4_mm3": 0.0,
+              "holder_inter_H0_mm3": 0.0,
+              "holder_inter_H4_mm3": 0.0
+            },
+            {
+              "etapa": "aproximacion_enlace",
+              "Xc_mm": -544.5,
+              "Rc_mm": 32.55,
+              "xi_punta_max_mm": -0.103125,
+              "u_contacto_min_mm": -0.387706,
+              "u_contacto_max_mm": 0.664613,
+              "insert_inter_H0_mm3": 0.205436,
+              "insert_inter_H4_mm3": 0.0,
+              "holder_inter_H0_mm3": 0.0,
+              "holder_inter_H4_mm3": 0.0
+            },
+            {
+              "etapa": "inicio_rampa_enlace",
+              "Xc_mm": -544.6,
+              "Rc_mm": 32.55,
+              "xi_punta_max_mm": -0.003125,
+              "u_contacto_min_mm": -0.387706,
+              "u_contacto_max_mm": 0.664613,
+              "insert_inter_H0_mm3": 0.205436,
+              "insert_inter_H4_mm3": 0.0,
+              "holder_inter_H0_mm3": 0.0,
+              "holder_inter_H4_mm3": 0.0
+            },
+            {
+              "etapa": "salida_labio_mango_fuera_de_cilindro",
+              "Xc_mm": -544.602621,
+              "Rc_mm": 32.551048,
+              "xi_punta_max_mm": -0.000504,
+              "u_contacto_min_mm": -0.387706,
+              "u_contacto_max_mm": 0.664613,
+              "insert_inter_H0_mm3": 0.203862,
+              "insert_inter_H4_mm3": 0.0,
+              "holder_inter_H0_mm3": 0.0,
+              "holder_inter_H4_mm3": 0.0
+            },
+            {
+              "etapa": "entrada_arco_activo_en_toro_enlace_H0",
+              "Xc_mm": -544.603125,
+              "Rc_mm": 32.55125,
+              "xi_punta_max_mm": 0.0,
+              "u_contacto_min_mm": -0.387706,
+              "u_contacto_max_mm": 0.664613,
+              "insert_inter_H0_mm3": 0.203559,
+              "insert_inter_H4_mm3": 0.0,
+              "holder_inter_H0_mm3": 0.0,
+              "holder_inter_H4_mm3": 0.0
+            },
+            {
+              "etapa": "enlace_intermedio_1",
+              "Xc_mm": -544.8,
+              "Rc_mm": 32.63,
+              "xi_punta_max_mm": 0.196875,
+              "u_contacto_min_mm": -0.370454,
+              "u_contacto_max_mm": 0.535229,
+              "insert_inter_H0_mm3": 0.111739,
+              "insert_inter_H4_mm3": 0.0,
+              "holder_inter_H0_mm3": 0.0,
+              "holder_inter_H4_mm3": 0.0
+            },
+            {
+              "etapa": "centro_en_plano_frontal_cilindro_545_507",
+              "Xc_mm": -545.0,
+              "Rc_mm": 32.71,
+              "xi_punta_max_mm": 0.396875,
+              "u_contacto_min_mm": -0.353203,
+              "u_contacto_max_mm": 0.405846,
+              "insert_inter_H0_mm3": 0.050842,
+              "insert_inter_H4_mm3": 0.0,
+              "holder_inter_H0_mm3": 0.0,
+              "holder_inter_H4_mm3": 0.0
+            },
+            {
+              "etapa": "enlace_fuera_de_cilindro_1",
+              "Xc_mm": -545.1,
+              "Rc_mm": 32.75,
+              "xi_punta_max_mm": 0.496875,
+              "u_contacto_min_mm": -0.353203,
+              "u_contacto_max_mm": 0.345467,
+              "insert_inter_H0_mm3": 0.031297,
+              "insert_inter_H4_mm3": 0.0,
+              "holder_inter_H0_mm3": 0.0,
+              "holder_inter_H4_mm3": 0.0
+            },
+            {
+              "etapa": "cota_maxima_admisible_enlace_sin_invadir_H4",
+              "Xc_mm": -545.14,
+              "Rc_mm": 32.766,
+              "xi_punta_max_mm": 0.536875,
+              "u_contacto_min_mm": -0.344578,
+              "u_contacto_max_mm": 0.31959,
+              "insert_inter_H0_mm3": 0.023133,
+              "insert_inter_H4_mm3": 0.0,
+              "holder_inter_H0_mm3": 0.0,
+              "holder_inter_H4_mm3": 0.0
+            }
+          ],
+          "-1": [
+            {
+              "etapa": "extremo_apertura_avance",
+              "Xc_mm": -508.0,
+              "Rc_mm": 32.55,
+              "xi_punta_max_mm": -0.603125,
+              "u_contacto_min_mm": -0.387706,
+              "u_contacto_max_mm": 0.664613,
+              "insert_inter_H0_mm3": 0.205436,
+              "insert_inter_H4_mm3": 0.0,
+              "holder_inter_H0_mm3": 0.0,
+              "holder_inter_H4_mm3": 0.0
+            },
+            {
+              "etapa": "aproximacion_enlace",
+              "Xc_mm": -507.5,
+              "Rc_mm": 32.55,
+              "xi_punta_max_mm": -0.103125,
+              "u_contacto_min_mm": -0.387706,
+              "u_contacto_max_mm": 0.664613,
+              "insert_inter_H0_mm3": 0.205436,
+              "insert_inter_H4_mm3": 0.0,
+              "holder_inter_H0_mm3": 0.0,
+              "holder_inter_H4_mm3": 0.0
+            },
+            {
+              "etapa": "inicio_rampa_enlace",
+              "Xc_mm": -507.4,
+              "Rc_mm": 32.55,
+              "xi_punta_max_mm": -0.003125,
+              "u_contacto_min_mm": -0.387706,
+              "u_contacto_max_mm": 0.664613,
+              "insert_inter_H0_mm3": 0.205436,
+              "insert_inter_H4_mm3": 0.0,
+              "holder_inter_H0_mm3": 0.0,
+              "holder_inter_H4_mm3": 0.0
+            },
+            {
+              "etapa": "salida_labio_mango_fuera_de_cilindro",
+              "Xc_mm": -507.397379,
+              "Rc_mm": 32.551048,
+              "xi_punta_max_mm": -0.000504,
+              "u_contacto_min_mm": -0.387706,
+              "u_contacto_max_mm": 0.664613,
+              "insert_inter_H0_mm3": 0.203862,
+              "insert_inter_H4_mm3": 0.0,
+              "holder_inter_H0_mm3": 0.0,
+              "holder_inter_H4_mm3": 0.0
+            },
+            {
+              "etapa": "entrada_arco_activo_en_toro_enlace_H0",
+              "Xc_mm": -507.396875,
+              "Rc_mm": 32.55125,
+              "xi_punta_max_mm": 0.0,
+              "u_contacto_min_mm": -0.387706,
+              "u_contacto_max_mm": 0.664613,
+              "insert_inter_H0_mm3": 0.203559,
+              "insert_inter_H4_mm3": 0.0,
+              "holder_inter_H0_mm3": 0.0,
+              "holder_inter_H4_mm3": 0.0
+            },
+            {
+              "etapa": "enlace_intermedio_1",
+              "Xc_mm": -507.2,
+              "Rc_mm": 32.63,
+              "xi_punta_max_mm": 0.196875,
+              "u_contacto_min_mm": -0.370454,
+              "u_contacto_max_mm": 0.535229,
+              "insert_inter_H0_mm3": 0.111739,
+              "insert_inter_H4_mm3": 0.0,
+              "holder_inter_H0_mm3": 0.0,
+              "holder_inter_H4_mm3": 0.0
+            },
+            {
+              "etapa": "centro_en_plano_frontal_cilindro_545_507",
+              "Xc_mm": -507.0,
+              "Rc_mm": 32.71,
+              "xi_punta_max_mm": 0.396875,
+              "u_contacto_min_mm": -0.353203,
+              "u_contacto_max_mm": 0.405846,
+              "insert_inter_H0_mm3": 0.050842,
+              "insert_inter_H4_mm3": 0.0,
+              "holder_inter_H0_mm3": 0.0,
+              "holder_inter_H4_mm3": 0.0
+            },
+            {
+              "etapa": "enlace_fuera_de_cilindro_1",
+              "Xc_mm": -506.9,
+              "Rc_mm": 32.75,
+              "xi_punta_max_mm": 0.496875,
+              "u_contacto_min_mm": -0.353203,
+              "u_contacto_max_mm": 0.345467,
+              "insert_inter_H0_mm3": 0.031297,
+              "insert_inter_H4_mm3": 0.0,
+              "holder_inter_H0_mm3": 0.0,
+              "holder_inter_H4_mm3": 0.0
+            },
+            {
+              "etapa": "cota_maxima_admisible_enlace_sin_invadir_H4",
+              "Xc_mm": -506.86,
+              "Rc_mm": 32.766,
+              "xi_punta_max_mm": 0.536875,
+              "u_contacto_min_mm": -0.344578,
+              "u_contacto_max_mm": 0.31959,
+              "insert_inter_H0_mm3": 0.023133,
+              "insert_inter_H4_mm3": 0.0,
+              "holder_inter_H0_mm3": 0.0,
+              "holder_inter_H4_mm3": 0.0
+            }
+          ]
+        }
+      },
+      "bloqueo_geometrico_resto_enlace_y_hombro": {
+        "causa": "Para r >= 32,60 mm, H4 conserva integramente el toro de H0 (R=34, r=1,5) y el hombro plano en X = -546,5 / -505,5 mm, mas un techo cilindrico r = 32,60 mm desde xi = sqrt(0,29) = 0,538516 mm (X = -545,538516 / -506,461484 mm) hasta X = -546,20 / -505,80 mm. Con la orientacion neutra de SDJCR 1212K 07-S (angulo de posicion 93 grados, otra_recta_adyacente inclinada 3 grados hacia la pared frontal), cualquier avance con Rc < 32,996875 mm que supere |Xc + 526| = 19,143729 mm (a Rc = 32,55 mm) o theta = 16,512 grados en el enlace real de H4 (R=31,5, r=1,2 centrado en X = -545 / -507 mm) hace que otra_recta_adyacente y su cara de incidencia invadan el collar de H4 en r in [32,60, 35,50] mm.",
+        "nota_sobre_verificacion_previa": "En c4_verificacion_1212 (scripts/fusion_verificar_c4_1212_excentrico.py) el barrido enlaces_reserva_H4 dio 0,0 mm3 porque emplazo el centro del arco de radio 1,2 mm en a + 1,2 = -543,8 mm y b - 1,2 = -508,2 mm (dentro del tramo cilindrico), sin salir de [-545, -507].",
+        "sondas_brep": [
+          {
+            "caso": "limite_exacto_colision_H4_Rc32_55",
+            "sign": 1,
+            "Xc_mm": -545.144074,
+            "Rc_mm": 32.55,
+            "insert_inter_H4_mm3": 0.0,
+            "insert_inter_H0_mm3": 0.22106,
+            "holder_inter_H4_mm3": 0.0,
+            "holder_inter_H0_mm3": 0.0
+          },
+          {
+            "caso": "enlace_Rc32_55_Xc_545_50",
+            "sign": 1,
+            "Xc_mm": -545.5,
+            "Rc_mm": 32.55,
+            "insert_inter_H4_mm3": 0.027559,
+            "insert_inter_H0_mm3": 0.317556,
+            "holder_inter_H4_mm3": 0.0,
+            "holder_inter_H0_mm3": 0.0
+          },
+          {
+            "caso": "enlace_Rc32_55_tangente_hombro_H4_Xc_545_803125",
+            "sign": 1,
+            "Xc_mm": -545.803125,
+            "Rc_mm": 32.55,
+            "insert_inter_H4_mm3": 0.171564,
+            "insert_inter_H0_mm3": 0.511143,
+            "holder_inter_H4_mm3": 0.0,
+            "holder_inter_H0_mm3": 0.0
+          },
+          {
+            "caso": "hombro_H4_plano_Xc_546_20_Rc32_55",
+            "sign": 1,
+            "Xc_mm": -546.2,
+            "Rc_mm": 32.55,
+            "insert_inter_H4_mm3": 0.834877,
+            "insert_inter_H0_mm3": 1.049266,
+            "holder_inter_H4_mm3": 0.0,
+            "holder_inter_H0_mm3": 0.0
+          },
+          {
+            "caso": "enlace_H4_real_theta_16_51_deg_limite",
+            "sign": 1,
+            "Xc_mm": -545.228261,
+            "Rc_mm": 30.729996,
+            "insert_inter_H4_mm3": 0.0,
+            "insert_inter_H0_mm3": 8.931605,
+            "holder_inter_H4_mm3": 0.0,
+            "holder_inter_H0_mm3": 2.959907
+          },
+          {
+            "caso": "enlace_H4_real_theta_45_deg",
+            "sign": 1,
+            "Xc_mm": -545.567895,
+            "Rc_mm": 30.932105,
+            "insert_inter_H4_mm3": 0.02389,
+            "insert_inter_H0_mm3": 7.454582,
+            "holder_inter_H4_mm3": 0.0,
+            "holder_inter_H0_mm3": 1.62648
+          },
+          {
+            "caso": "enlace_H4_real_theta_90_deg_tangente_hombro",
+            "sign": 1,
+            "Xc_mm": -545.803125,
+            "Rc_mm": 31.5,
+            "insert_inter_H4_mm3": 0.133052,
+            "insert_inter_H0_mm3": 3.974652,
+            "holder_inter_H4_mm3": 0.0,
+            "holder_inter_H0_mm3": 0.036399
+          },
+          {
+            "caso": "hombro_exterior_arriba_Rc32_996875_Xc_545_803125",
+            "sign": 1,
+            "Xc_mm": -545.803125,
+            "Rc_mm": 32.996875,
+            "insert_inter_H4_mm3": 0.050135,
+            "insert_inter_H0_mm3": 0.050135,
+            "holder_inter_H4_mm3": 0.0,
+            "holder_inter_H0_mm3": 0.0
+          },
+          {
+            "caso": "hombro_exterior_arriba_Rc33_05_Xc_546_103125_contacto_H0_H4",
+            "sign": 1,
+            "Xc_mm": -546.103125,
+            "Rc_mm": 33.05,
+            "insert_inter_H4_mm3": 0.224222,
+            "insert_inter_H0_mm3": 0.224222,
+            "holder_inter_H4_mm3": 0.0,
+            "holder_inter_H0_mm3": 0.0
+          }
+        ]
+      }
+    },
+    "retirada_al_corredor_central": {
+      "1": {
+        "retirada_radial_R1": {
+          "Xc_desde_enlace_mm": -545.14,
+          "Rc_inicio_enlace_mm": 32.766,
+          "Rc_fin_mm": 33.0,
+          "fr_mm_rev": 0.005,
+          "fx_mm_rev": 0.0,
+          "vueltas_desde_enlace": 46.8,
+          "Xc_desde_extremo_apertura_mm": -544.0,
+          "Rc_inicio_apertura_mm": 32.55,
+          "vueltas_desde_apertura": 90.0,
+          "tan_alpha_req_max": 2.475e-05,
+          "Holgura_min_contra_H4_inicio_mm": 0.034833,
+          "Holgura_en_Rc33_extremo_enlace_vs_H0_mm": 0.093373,
+          "Holgura_en_Rc33_extremo_enlace_vs_residual_mm": 0.093373,
+          "Holgura_en_Rc33_extremo_apertura_vs_H0_mm": 0.103125
+        },
+        "retorno_axial_R2_fase_cero": {
+          "Rc_constante_mm": 33.0,
+          "Xc_inicio_mm": -545.14,
+          "Xc_fin_corredor_central_mm": -526.0,
+          "guardia_lipschitz_mm": 0.001,
+          "pasos_certificados": 95,
+          "min_distancia_3d_vs_H0_mm": 0.093373,
+          "Xc_en_min_distancia_mm": -545.14,
+          "min_distancia_3d_vs_residual_conservador_mm": 0.093373,
+          "distancia_en_entrada_corredor_Xc_526_Rc33_vs_H0_mm": 0.103125,
+          "distancia_en_entrada_corredor_Xc_526_Rc33_vs_residual_mm": 0.45,
+          "distancia_en_final_corredor_Xc_526_Rc100_vs_H0_mm": 63.586939
+        }
+      },
+      "-1": {
+        "retirada_radial_R1": {
+          "Xc_desde_enlace_mm": -506.86,
+          "Rc_inicio_enlace_mm": 32.766,
+          "Rc_fin_mm": 33.0,
+          "fr_mm_rev": 0.005,
+          "fx_mm_rev": 0.0,
+          "vueltas_desde_enlace": 46.8,
+          "Xc_desde_extremo_apertura_mm": -508.0,
+          "Rc_inicio_apertura_mm": 32.55,
+          "vueltas_desde_apertura": 90.0,
+          "tan_alpha_req_max": 2.475e-05,
+          "Holgura_min_contra_H4_inicio_mm": 0.034833,
+          "Holgura_en_Rc33_extremo_enlace_vs_H0_mm": 0.093373,
+          "Holgura_en_Rc33_extremo_enlace_vs_residual_mm": 0.093373,
+          "Holgura_en_Rc33_extremo_apertura_vs_H0_mm": 0.103125
+        },
+        "retorno_axial_R2_fase_cero": {
+          "Rc_constante_mm": 33.0,
+          "Xc_inicio_mm": -506.86,
+          "Xc_fin_corredor_central_mm": -526.0,
+          "guardia_lipschitz_mm": 0.001,
+          "pasos_certificados": 95,
+          "min_distancia_3d_vs_H0_mm": 0.093373,
+          "Xc_en_min_distancia_mm": -506.86,
+          "min_distancia_3d_vs_residual_conservador_mm": 0.093373,
+          "distancia_en_entrada_corredor_Xc_526_Rc33_vs_H0_mm": 0.103125,
+          "distancia_en_entrada_corredor_Xc_526_Rc33_vs_residual_mm": 0.45,
+          "distancia_en_final_corredor_Xc_526_Rc100_vs_H0_mm": 61.202912
+        }
+      }
+    },
+    "mecanismo_y_fijacion_relevo": {
+      "principio_operativo": "Relevo ejecutado exclusivamente en Xc = -526,0 mm, Rc = 100,0 mm, con husillo principal parado y enclavado en fase cero (theta = 0, freno/bloqueo de eje C activo) y pieza sostenida entre plato excentrico (e = 44 mm) y contrapunto sin abrir garras ni perder referencias.",
+      "fijacion_3_2_1_mango_12x12": {
+        "apoyo_primario_3_puntos_basal": {
+          "cara_brep_holder": "Face 19 (plano basal inferior del mango)",
+          "ecuacion_local_herramienta": "y_loc = 0.0 mm (y_rel = -12.0 mm)",
+          "area_mm2": 1429.373,
+          "normal_exterior_sign_pos": [
+            0.0,
+            0.0,
+            -1.0
+          ],
+          "normal_exterior_sign_neg": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "cara_opuesta_apriete": "Face 16 (y_loc = 11.95 mm, y_rel = -0.05 mm, area = 1341.994 mm2)",
+          "grados_libertad_restringidos": [
+            "Tz_mundo",
+            "Rx_mundo",
+            "Ry_mundo"
+          ]
+        },
+        "apoyo_secundario_2_puntos_lateral": {
+          "cara_brep_holder": "Face 17 (plano lateral trasero del mango, opuesto al filo)",
+          "ecuacion_local_herramienta": "x_loc = -0.05 mm (x_rel = +11.552621 mm)",
+          "area_mm2": 1399.013,
+          "normal_exterior_sign_pos": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "normal_exterior_sign_neg": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "cara_opuesta_apriete": "Face 20 (x_loc = -12.0 mm, x_rel = -0.397379 mm, area = 1347.064 mm2)",
+          "grados_libertad_restringidos": [
+            "Tx_mundo",
+            "Rz_mundo"
+          ]
+        },
+        "tope_terciario_1_punto_axial_radial": {
+          "cara_brep_holder": "Face 24 (plano trasero de cola del mango)",
+          "ecuacion_local_herramienta": "z_loc = 0.0 mm (z_rel = +124.603233 mm)",
+          "area_mm2": 142.49,
+          "normal_exterior_ambos_signos": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "grados_libertad_restringidos": [
+            "Ty_mundo (radio Rc)"
+          ]
+        },
+        "cotas_sujecion_y_voladizo": {
+          "longitud_total_mango_desde_punta_mm": 124.603233,
+          "voladizo_libre_hasta_cuello_mm": 60.0,
+          "tramo_cuello_estrecho_z_rel_mm": [
+            60.0,
+            98.0
+          ],
+          "tramo_cuerpo_amarre_z_rel_mm": [
+            98.0,
+            124.603233
+          ],
+          "longitud_total_guiada_mm": 64.603233,
+          "radio_orbital_max_contrapesos_H0_alrededor_M1_mm": 130.0,
+          "volumen_H0_fuera_de_r129_mm3": 0.0,
+          "volumen_H0_fuera_de_r130_mm3": 0.0,
+          "radio_min_cuerpo_amarre_36x36_en_Rc32_55_mm": 130.55
+        }
+      },
+      "alternativas_mecanismo_relevo_verificadas": {
+        "M_R1_torreta_indexable_180_eje_Y": {
+          "descripcion": "Unidad portaherramientas indexable a 0 grados (sign=+1) y 180 grados (sign=-1) alrededor del eje +Y con topes rigidos rectificados y bloqueo en Rc = 100,0 mm, Xc = -526,0 mm.",
+          "giro_alrededor_eje_punta": {
+            "eje_mundo_mm": [
+              -526.0,
+              100.0,
+              44.0
+            ],
+            "compensacion_carro_XZ_mm": [
+              0.0,
+              0.0
+            ],
+            "pasos_lipschitz": 6,
+            "guardia_mm": 10.0,
+            "min_distancia_3d_conjunto_completo_vs_H0_mm": 60.042173,
+            "angulo_en_min_distancia_deg": 121.438
+          },
+          "giro_alrededor_eje_geometrico_mango": {
+            "eje_mundo_mm": [
+              -520.397379,
+              100.0,
+              50.0
+            ],
+            "compensacion_carro_XZ_tras_giro_mm": {
+              "delta_X_mm": -11.205242,
+              "delta_Z_mm": -12.0
+            },
+            "pasos_lipschitz": 6,
+            "guardia_mm": 10.0,
+            "min_distancia_3d_conjunto_completo_vs_H0_mm": 61.839341,
+            "angulo_en_min_distancia_deg": 180.0,
+            "distancia_fin_giro_antes_compensacion_XZ_mm": 61.839341,
+            "distancia_fin_giro_tras_compensacion_XZ_mm": 61.202912
+          }
+        },
+        "M_R2_bloque_doble_opuesto_sin_giro": {
+          "descripcion": "Bloque portaherramientas doble con dos alojamientos 3-2-1 fijos a 180 grados (estacion +1 y estacion -1) sobre el carro transversal; el relevo en Rc = 100,0 mm se realiza por simple traslacion lineal del carro entre estaciones precalibradas sin giro mecanico.",
+          "separacion_minima_entre_estaciones_X_mm": 65.0,
+          "holgura_mango_y_bloque_en_corte_Xc_544_sign_pos_mm": 0.946915,
+          "holgura_mango_y_bloque_en_corte_Xc_508_sign_neg_mm": 0.946915,
+          "holgura_mango_y_bloque_en_enlace_Xc_545_14_sign_pos_mm": 1.16237,
+          "holgura_mango_y_bloque_en_enlace_Xc_506_86_sign_neg_mm": 1.16237,
+          "holgura_conjunto_en_Rc33_Xc_526_mm": 0.103125,
+          "holgura_conjunto_en_Rc100_Xc_526_mm": 63.586939
+        }
+      }
+    }
   }
 }

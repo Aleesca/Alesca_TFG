@@ -1993,3 +1993,446 @@ Es muestreo sin holgura continua acreditada; no valida R0,79375 elegida.
 El siguiente área es desbaste de reserva y enlace R1,2 con orientación
 dividida, después barrido y montaje completo. Rigidez 12×12 sin demostrar.
 C sigue abierta; no cambian tiempos ni capacidad industrial.
+
+#### Desbaste candidato por capas con el conjunto real 1212
+
+El diagnóstico `diagnostico_desbaste_1212` del JSON geométrico mide sobre el STEP montado y sin desplazar
+la plaquita R0,396875.
+El alcance posterior de cabeza desde el centro de punta es 11,552621 mm;
+el labio delantero, 0,397379 mm. Sobre los 35,60 mm entre tangencias,
+el intervalo axial conservador común es [a+1,2+11,552621;
+b−1,2−11,552621], de anchura 12,494758 mm. Es un intervalo para estudiar
+el relevo; no acredita su movimiento, fijación ni espacio para girar.
+La rotación de 180° de este mismo SDJCR no lo convierte en un SDJCL.
+
+Se parametrizan AMBOS enlaces con centro de arco (a+1,2;31,2) y
+(b−1,2;31,2), radio de reserva cóncava 0,9 mm y trayectoria del centro
+de punta de radio 0,503125 mm. Las 1.824 poses (5° sobre enlace y 30°
+de fase) no intersectan el final con cabeza ni plaquita completa.
+Esto cierra la definición de esa trayectoria candidata, no su reserva,
+barrido ni ejecución. La fórmula de reserva debe contrastarse con el
+sólido offset antes de autorizar su retirada. Los enlaces permanecen
+sin retirar en los estados de capas.
+
+La entrada central directa a radio de superficie 30,3 mm queda rechazada
+sobre H0: la cabeza interfiere 3,222747 mm³ en cada orientación a fase cero.
+La intersección de plaquita, 9,185628 mm³, se registra aparte y NO se
+considera automáticamente viruta legítima. El choque de cabeza no puede
+resolverse restando toda la futura viruta antes de entrar.
+
+La corrección mínima comprobada para ese choque es reducir la penetración:
+primer radio de superficie 32,25 mm (0,25 mm de profundidad), centro de
+punta a 32,646875 mm. La cabeza no intersecta H0 en esa pose; el contacto
+de plaquita es 0,096255 mm³, pendiente de clasificar por filo activo.
+`capas_cilindricas_1212` construye 72 semipasadas ideales
+ordenadas: M1, M4, M2, M3; nueve capas radiales hasta 30,3 mm, izquierda
+y derecha en cada capa, desde el centro hacia cada tangencia. El último
+incremento radial es 0,20 mm. Los datos únicos están en
+`capas_cilindricas_1212`; se exportan ocho STEP candidatos en
+`data/cad/estudio/estados-ciguenal-propuesta-A/desbaste-candidato/`.
+Cada estado resta solo su semianillo cilíndrico al anterior; conserva
+el final (<0,01 mm³ de pérdida) y un único sólido conectado. La cabeza
+pasa tres poses axiales de cada semipasada, fase cero, contra el estado
+anterior sin haber restado todavía esa capa. No se ha validado la reserva
+completa por sólido offset ni la plaquita fuera del filo activo.
+
+Son sólidos candidatos, NO estados de desbaste ejecutable certificados.
+Las pruebas de 1.848 poses en M1, las 3.744 contra objetivo/H4 y estas
+pruebas de capas tienen coberturas distintas y no se suman. No hay cota
+de holgura que permita extenderlas entre muestras. El corredor central
+de M1 se mide en el apartado C4 siguiente; estos cinco radios no lo
+sustituyen. El cambio de orientación exige parar husillo, conservar el
+apoyo de pieza, retirar por ese corredor y fijar antes de reentrar. La
+fijación sigue sin acreditar. La entrada profunda rechazada no descarta
+las capas pequeñas con la 1212 ni exige otra herramienta.
+
+Los 72 estados quedan como candidatos ideales, con `estado`
+`candidato_ideal_sin_enlaces_ni_relevo`. El filo y la apertura del tramo
+cilíndrico de M1 están en los apartados C4 posteriores. De este candidato
+quedan los enlaces, la retirada hasta el corredor y el relevo. C2–C3
+conservan su alcance de muestreo. C5 (montaje/torreta) y C6
+(cargas/rigidez) siguen pendientes por separado; a igual voladizo, la
+relación de inercia de sección 12/20 es 0,1296 y no acredita igual
+rigidez. El 2020 se rechaza solo en las orientaciones probadas. No se
+actualizan tiempos adoptables.
+
+#### C4: reserva completa y corredor libre de M1
+
+La comprobación está en
+`c4_verificacion_1212` del JSON geométrico dueño. Reutiliza el importador y
+las transformaciones del diagnóstico anterior; no exporta estados nuevos.
+
+Se define como sólido protegido H4 completo de la serie `reserva-local`,
+no solo el final: conserva las reservas premecanizadas de esa propuesta,
+el cono y todo el material exterior a las ventanas. El volumen autorizado
+es H0 menos H4. En las 72 retiradas encadenadas, tanto la parte exterior
+a ese volumen como la intersección con H4 dan 0 mm³. H4 está contenido
+en H0 y en el resultado de las 72 retiradas, con diferencia vacía. Queda
+cerrado el subcriterio de conservación de reserva completa para esas
+retiradas ideales (umbral 0,01 mm³), bajo la definición nominal vigente
+de H0/H4. Esto no acredita que la plaquita genere esas retiradas.
+El residuo autorizado al terminar es 9.862,325 mm³: la secuencia no llega
+a H4. Los enlaces candidatos tampoco invaden H4 con cabeza o plaquita
+en 152 poses a fase cero; ese resultado es discreto y no acredita que
+retiren el residuo ni un barrido de corte.
+
+Se identifica físicamente el arco superior real R0,396875 y sus dos caras
+incidentes en el STEP: plano superior, normal local aproximadamente +Y,
+y flanco cónico con componente normal Y = −0,1218693434. Esta geometría
+ideal corresponde a incidencia de 7° y desprendimiento de 0° respecto
+al plano tangencial nominal. No describe el rompevirutas, hone ni la
+microgeometría del filo comercial. Con la transformación usada, en fase
+cero la normal superior pasa a (0,0,−signo): cambiar orientación exige
+invertir también la velocidad tangencial relativa para conservar la misma
+incidencia de corte. La orientación dividida no demuestra corte con un
+único sentido de husillo.
+
+La cara superior y el flanco delimitan el filo candidato activo; el resto
+de plaquita es cuerpo protegido y los otros bordes son inactivos hasta
+justificar su participación por avance y sentido de giro. No se ha
+separado todavía por sólidos esa zona activa durante la penetración.
+Por tanto los 0,096255 mm³ de contacto inicial con H0 siguen sin poder
+clasificarse como viruta: podrían incluir penetración de flanco o filo
+inactivo. No se resta material para hacer pasar la herramienta.
+
+Se cierra un corredor **libre**, reversible, en el centro de M1,
+X=−526 mm, fase cero y cada orientación fija: radio del centro de punta
+33→100 mm contra H0, usando cabeza/mango y plaquita reales. La API mide
+la distancia mínima de sólidos persistentes; se avanza como máximo
+`distancia − 0,001 mm`. Para traslación rígida, la distancia solo puede
+bajar como máximo el desplazamiento; así cada intervalo completo queda
+libre con guarda nominal de 0,001 mm, incluido el extremo 100 mm. La
+primera distancia es 0,103125 mm. La guarda es numérica, no una holgura
+industrial cualificada. El corredor también vale contra los estados
+posteriores que solo retiran material de H0. No incluye giro del sólido,
+otras fases, amarre ni torreta.
+
+El procedimiento condicionado de relevo es: parar husillo, mantener pieza
+sostenida por el montaje sin liberar sus referencias, retirar por el corredor
+hasta radio 100, cambiar orientación y fijarla, invertir el sentido de giro
+si se conserva esta transformación y reentrar por el corredor inverso.
+Solo están probados los dos tramos de traslación libre. Faltan la conexión
+del corte al radio 33 y el barrido físico del cambio a radio 100; no se
+autoriza girar allí por disponer de dos extremos libres. El sostén sigue
+condicionado al montaje B, cuya capacidad no se acredita aquí.
+
+La secuencia completa se **rechaza para adopción ejecutable** por prueba
+insuficiente de contacto cortante y relevo, sin descartar la herramienta.
+Quedan cerrados conservación de reserva de las 72 retiradas ideales y
+corredor libre continuo de M1 bajo las hipótesis anteriores. El avance,
+el sentido y el filo del tramo cilíndrico quedaron en la apertura central.
+Desde esta comprobación sigue abierta la conexión del corte con el radio
+33 mm, ya contada en el pendiente del principio de C4. La preparación de
+filo comercial, hone y rompevirutas sigue fuera del radio del STEP. No se
+actualizan rpm, tiempos, rigidez ni capacidad de montaje o torreta.
+
+##### C4: rechazo localizado del contacto y barrido geométrico de relevo
+
+La continuación está en `c4_contacto_relevo_1212`
+en el JSON geométrico dueño. No modifica originales ni final ni exporta CAD.
+Reproduce las 72 booleanas y examina el stock que dejan, sin atribuirles
+extracción por filo.
+
+Se reidentifica el arco superior por centro y radio y se recuperan sus
+caras incidentes reales. La cuña macroscópica entre plano superior y cono
+tiene 83° (incidencia 7°, desprendimiento 0°). Para velocidad material
+local unitaria −Y, el producto normal por velocidad es −1 en el plano
+y +0,121869 en el punto medido del cono: el material llega a la cara
+superior y se separa del flanco en esa cinemática tangencial ideal.
+En fase cero esto exige velocidad material global +signo Z y giro
+alrededor de +X con signo igual al de la orientación. El avance candidato
+desde el centro hacia cada extremo es −signo X. Esta convención define
+giro y avance, pero el producto en un punto no clasifica todos los bordes
+activos ni acredita contacto durante avance o penetración radial.
+El arco superior es candidato activo; el cono es incidencia y los demás
+bordes siguen protegidos hasta demostrar su participación en la extracción.
+
+El rechazo queda localizado: incluso después de retirar idealmente cada
+semicapa queda plaquita dentro del stock. En M1, capa 9, orientación +,
+X=−543,8 y radio de centro 30,696875 mm, hay 0,999948 mm³ de solape,
+incluyendo 0,976208 mm² de flanco cónico expuesto al stock. La caja del
+contacto es X=[−544,196875;−543,8], Y=[30,3;32,5], Z=[44;46,38125] mm.
+En el relevo central de la misma semicapa, X=−526, quedan 0,028884 mm³
+y 0,231990 mm² de flanco. Los contactos laterales se reproducen en las
+cuatro muñequillas y ambas orientaciones. La cabeza no intersecta en las
+48 comprobaciones guardadas. Estos contactos no demuestran imposibilidad
+de la herramienta: demuestran que la extracción ideal declarada no basta
+para alojar su cuña. Ampliar una booleana para eliminar esos contactos
+no constituye solución probada por corte.
+
+El residuo se define exactamente como `(H0 menos las 72 retiradas) menos
+H4`; el script lo reconstruye y localiza por las cuatro ventanas axiales,
+guardando volúmenes y cajas. Las ventanas no cubren todo el residuo: se
+guarda también el volumen exterior a ellas. No se declara imposible ese
+residuo ni se propone una herramienta nueva: falta un recorrido de filo
+que lo cubra conservando H4, incluyendo las bandas omitidas al recortar
+1,2 mm en cada extremo de las pasadas actuales. Los tramos medidos eran
+ya cilíndricos, según la auditoría anterior; ese recorte no prueba acceso
+ni acabado de sus extremos. Permanecen 9.862,325 mm³ autorizados por retirar.
+
+Se cierra un subcriterio adicional **solo geométrico**: el conjunto
+comercial puede pasar continuamente entre ambas orientaciones a radio
+100 en el centro de M1, girando π alrededor de Y global por el centro de
+punta, contra H0. La cota usa distancia de sólidos y desplazamiento máximo
+`R·Δángulo`; R se toma de las ocho esquinas de la caja del conjunto, de
+modo que incluye superficies curvas. Ocho mediciones adaptativas cubren
+el intervalo con guarda nominal de 1 mm. No se ha representado mecanismo
+de giro, fijación, apoyo ni torreta: este barrido no autoriza giro libre.
+El corredor 33–100 conserva su guarda anterior de 0,001 mm; la conexión
+corte–33 sigue sin probar, por lo que no hay retirada ejecutable completa.
+
+El requisito funcional de separación es que la cota inferior geométrica
+supere la suma peor caso de errores de posición, transferencia, geometría
+comercial/montaje y desplazamiento bajo carga, más el margen residual
+exigido. No hay valores acreditados para todos esos términos. Ni 0,001 mm
+ni el nuevo 1 mm se declaran holgura funcional cualificada. El segundo
+solo mejora el margen nominal del tramo de reorientación aislado.
+
+Se mantiene **rechazo de adopción de la secuencia**, ahora con penetración
+de incidencia localizada y barrido de relevo aislado resuelto. Para cualquier
+corrección se exige parar husillo antes de retirar para reorientar, mantener
+la pieza sostenida y sus referencias, cambiar mediante mecanismo definido,
+fijar funcionalmente y solo entonces establecer el sentido de giro nuevo.
+No se permite inversión en contacto. La clasificación del filo y el stock
+del tramo cilíndrico quedaron en la apertura central. Desde este rechazo
+siguen la conexión al corredor desde los extremos y la fijación del relevo,
+que son el pendiente del principio de C4. Esta prueba no los sustituye.
+
+##### C4: apertura desde H0 y límite del modelo de arco
+
+La evidencia `c4_secuencia_fisica_1212` del JSON geométrico parte de
+H0 sin restar los cilindros ideales. Conserva el stock por pertenencia a H0
+menos la unión acumulada de bandas barridas por el arco interior real.
+Concede una revolución completa a cada pose de traslación: es una cota
+optimista para buscar material residual, no una trayectoria física aprobada.
+
+En ambas orientaciones, la apertura central a X=−526 mm llega a radio de
+centro 32,825 mm y encuentra puntos de arista recta dentro de H0, fuera del
+barrido del arco y fuera de H4. La alternativa con incrementos radiales de
+0,005 mm y desplazamiento axial de 0,1 mm hasta 1 mm encuentra esa misma
+clase de contacto a radio 32,790 mm. Los puntos y poses están en el dato
+dueño. El contacto pertenece al filo recto contiguo al arco. No es choque
+inactivo ni rechazo del conjunto. El apartado siguiente incorpora ese filo
+y cierra la apertura central. Esta prueba no se repite. Los enlaces, la
+retirada y el relevo siguen en el pendiente del principio de C4. No se
+deduce una imposibilidad física de una limitación del simulador.
+
+##### C4: apertura central por filo completo desde H0
+
+La evidencia vigente para esta unidad es `c4_apertura_filo_completo_1212`
+del JSON geométrico.
+Reidentifica el plano de desprendimiento y sus ocho bordes periféricos
+por vecindad y normales de incidencia. En esta importación, el arco
+23/cara 8 y la recta 13/cara 2 comparten la cara superior 5. Los índices
+solo identifican esta reimportación: se guardan extremos, normales y firma.
+La recta de pendiente local 0,62486935 es tangente al arco R0,396875;
+su contacto corresponde al filo activo. La otra recta adyacente queda
+fuera del dominio engranado en esta unidad.
+
+Ambos signos parten independientemente de H0 a X=−526 mm. Se aproxima
+desde radio de centro 100 mm hasta la primera tangencia a 32,896875 mm;
+después se penetra en espiral a 0,005 mm por vuelta hasta 32,55 mm.
+El giro de pieza tiene signo X igual al de pose: material hacia signo Z.
+Sigue avance axial hacia menos signo X a 0,01 mm por vuelta, hasta
+X=−544 o −508 mm. No hay inversión en contacto ni revolución anticipada.
+Al terminar la apertura, el dominio local engranado del arco y la recta
+es u=[−0,393713; 0,668918] mm. El stock conserva su dependencia azimutal;
+no se presenta como un cilindro terminado.
+
+La prueba continua compara el retroceso de los flancos a incidencia 7°,
+tan(7°)=0,122785 por profundidad tangencial, con una cota 0,000418 de
+variación del perfil durante el retraso angular, incluyendo ambos avances.
+Las secciones del contorno exterior retroceden respecto al filo; el
+radio cilíndrico del punto situado detrás del filo aumenta además por
+curvatura. Así se separa la incidencia del material ya cortado. Delante
+del primer paso se conserva H0; el filo alcanza el material antes que
+su flanco. Solo el borde genera el perfil histórico: no se resta el
+volumen de la plaquita. Las caras se clasifican por sus superficies
+analíticas; puntos interiores o discretizaciones de aristas no se usan
+como prueba de libertad.
+
+Los booleanos verifican H0 contra el cilindro real R32,5 sobre todo el
+soporte axial ocupado por el conjunto durante el recorrido, con margen
+radial de 1 nm. La envolvente conservadora de todo el corte da 0 mm³
+contra H4 antes de cualquier recorte. La separación continua de cabeza
+queda acotada inferiormente en 0,862039 mm para todo ángulo. La definición
+del stock conserva H0 hasta cada paso de filo y después elimina solo por
+encima del mínimo histórico del perfil en ese azimut, dentro de H0.
+
+Queda comprobada esta unidad geométrica de apertura y avance recto para
+ambos signos. El avance llega junto a los enlaces y no los recorre. Los
+tres pasos que quedan están al principio de C4. No se acredita evacuación
+de viruta ni realización del montaje, ni se adopta CAM. Los 9.862,325 mm³
+anteriores pertenecen al diagnóstico de cilindros ideales; no son el
+residuo calculado de este recorrido.
+
+##### C4: causa del contacto postcilindro en ambos extremos de M1
+
+La evidencia `c4_barrido_filo_1212` del JSON geométrico
+separa el error de representación del posible choque durante el proceso.
+En M1 capa 9, X=−543,8 y −508,2 mm, la revolución del tramo interior del
+arco superior comercial alcanza material axialmente exterior al cilindro
+ideal. Su dominio local X respecto al centro es aproximadamente
+[−0,396865; +0,210302] mm. La transformación conserva orientación
+(determinante +1) y lleva el centro a (X, radio de centro, Z de muñequilla);
+el centro del arco no es el punto de contacto más interior.
+
+Se construye una envolvente conservadora con 48 anillos axiales: cada radio
+interior se toma como el mayor radio de la curva circular dentro de la
+franja, más 0,000001 mm. Por ello se deja material respecto al barrido del
+arco, sin ampliar arbitrariamente la retirada para alojar la cuña. Contra
+el estado ideal de M1, cada extremo permite retirar adicionalmente
+165,277883 mm³, sin invasión de H4. El solape de plaquita pasa de
+0,999948 mm³ a cero por diferencia de volúmenes; la cabeza tampoco penetra.
+Con 24 franjas se obtiene la misma ausencia de solape, retirando menos
+material (164,711624 mm³). Son cotas interiores de la envolvente de
+revolución, no una aproximación convergida del volumen de viruta.
+
+Así, el contacto anterior no constituye prueba de impedimento físico:
+el cilindro ideal omite la acción lateral de la punta. La historia desde
+H0 del tramo cilíndrico quedó después en la apertura central. Esta
+envolvente sigue siendo una revolución estacionaria en la posición final
+y no recorre enlaces ni retirada. No se exportan nuevos candidatos CAD ni
+se sustituyen los 72 estados ideales por estados supuestamente mecanizados.
+
+Para la cinemática tangencial se mantienen normal superior −signo Z,
+velocidad material +signo Z y avance hacia el extremo −signo X. Los 7°
+de incidencia y 0° de desprendimiento son efectivos solo sin componente
+de avance. Con avance axial f por revolución, la velocidad relativa
+normalizada por la tangencial incorpora signo·f/(2πr) en X. Cada normal
+de flanco de un movimiento nuevo se evalúa con esa velocidad.
+
+Desde los extremos de la apertura central, el pendiente del principio de
+C4 es recorrer cada enlace, retirar por el volumen cortado hasta el
+corredor 33–100 mm y, solo entonces, parar, sostener, reorientar y fijar.
+Se rechaza un movimiento que toque H4, un contacto entrante que no
+pertenezca al filo activo, un flanco o una cabeza sobre stock no retirado,
+o un corredor que pierda su guarda. No hay impedimento físico que
+justifique sustituir herramienta o modificar pieza. No se generaliza esta
+envolvente a otras muñequillas ni se atribuyen capacidad, rpm o tiempos.
+
+##### C4: enlaces y hombros de M1, retirada conectada al corredor y fijación del relevo
+
+La evidencia vigente para estos tres pasos de M1 es
+`c4_enlaces_retirada_relevo_1212` en
+[`geometria-montaje-excentrico-fusion.json`](../data/fabricacion/geometria-montaje-excentrico-fusion.json).
+Parte de los extremos $X_c = -544\text{ mm}$ ($\text{signo}=+1$)
+y $X_c = -508\text{ mm}$ ($\text{signo}=-1$), a radio de centro $R_c = 32,55\text{ mm}$,
+ya cerrados en `c4_apertura_filo_completo_1212`, sin reclasificar el filo ni
+rehacer la apertura desde H0.
+
+En BRep de M1 ($Y=0,\,Z=44\text{ mm}$), H0 presenta el cilindro $r = 32,50\text{ mm}$
+en $X \in [-545,0;\,-507,0]\text{ mm}$, los toros de enlace $R = 34,0\text{ mm},\,r = 1,5\text{ mm}$
+en $X \in [-546,5;\,-545,0]$ y $[-507,0;\,-505,5]\text{ mm}$ ($r \in [32,50;\,34,00]\text{ mm}$
+para excursión axial fuera del cilindro $\xi = |X + 526| - 19,0 \in [0;\,1,5]\text{ mm}$) y los
+hombros planos en $X = -546,5$ y $-505,5\text{ mm}$ ($r \in [34,00;\,35,50]\text{ mm}$, ya en la
+cota axial final del objetivo, con sobreespesor axial nulo en H0). En H4 de la
+serie `reserva-local`, el recorte dentro de la ventana cilíndrica de radio
+$32,60\text{ mm}$ deja el cilindro inferior $r = 30,30\text{ mm}$, el toro inferior
+$R = 31,5\text{ mm},\,r = 1,2\text{ mm}$ en $\xi \in [0;\,1,20]\text{ mm}$ ($r \in [30,30;\,31,50]\text{ mm}$)
+y el hombro plano en $X = -546,2$ y $-505,8\text{ mm}$ ($r \in [31,50;\,32,60]\text{ mm}$), pero
+conserva un techo cilíndrico en $r = 32,60\text{ mm}$ desde
+$\xi = \sqrt{1,5^2 - 1,4^2} = \sqrt{0,29} = 0,53851648\text{ mm}$ ($X = -545,538516$ y
+$-506,461484\text{ mm}$) hasta $\xi = 1,20\text{ mm}$ y coincide íntegramente con H0 para
+todo $r \ge 32,60\text{ mm}$ ($0,0\text{ mm}^3$ de $\text{H0}\setminus\text{H4}$ por encima de
+$r = 32,60\text{ mm}$).
+
+1. **Recorrido de los dos enlaces fuera del soporte cilíndrico y frontera con H4 en el resto del enlace y hombro:**
+   - **Tramo admisible fuera de $[-545,0;\,-507,0]\text{ mm}$ (`E1 + E2`):**
+     en ambos signos, el avance axial `E1` continúa desde $|X_c + 526| = 18,00\text{ mm}$ hasta
+     $18,60\text{ mm}$ ($X_c = -544,60$ y $-507,40\text{ mm}$) a $R_c = 32,55\text{ mm}$, $f_x = 0,01\text{ mm/rev}$
+     ($60$ vueltas), y enlaza con la rampa oblicua `E2` sobre el toro de enlace desde
+     $|X_c + 526| = 18,60\text{ mm},\,R_c = 32,55\text{ mm}$ hasta $|X_c + 526| = 19,14\text{ mm}$
+     ($X_c = -545,14$ y $-506,86\text{ mm},\,R_c = 32,766\text{ mm}$) con $f_x = 0,01\text{ mm/rev}$ y
+     $f_r = +0,004\text{ mm/rev}$ ($54$ vueltas, pendiente $dR_c/d|X_c| = 0,40 > \max_{\xi \le \sqrt{0,29}} dr_{\text{H0}}/d\xi = 0,384655$).
+     El labio del mango y el arco de punta salen $0,537379\text{ mm}$ y $0,536875\text{ mm}$ fuera del
+     cilindro $[-545,0;\,-507,0]\text{ mm}$. En todo el tramo solo engranan `arco_activo` y
+     `recta_activa` ($u \in [-0,387706;\,+0,664613]\text{ mm}$), mientras `otra_recta_adyacente`
+     permanece fuera de H0; se verifica $\max |f'(u)| = 4,571002 \le L = 20,118228$,
+     $(f_r + |f'|f_x)/(2\pi r_{\min}) \le 0,00024369 < \tan(7^\circ) = 0,12278456$, intersección de la
+     envolvente de revolución de corte con H4 igual a $0,0\text{ mm}^3$ ($0,478968\text{ mm}^3$ sobre H0
+     por signo) y holgura radial continua de $360^\circ$ del mango frente a H0 de al menos
+     $0,762040\text{ mm}$ sobre todo el soporte axial ocupado ($[-545,537379;\,-514,447379]$ y
+     $[-537,552621;\,-506,462621]\text{ mm}$).
+   - **Bloqueo geométrico del bolsillo profundo del enlace ($\xi \in [0,538516;\,1,20]\text{ mm}$) y del hombro:**
+     por el ángulo de posición de $93^\circ$ del `SDJCR 1212K 07-S`, el borde secundario
+     `otra_recta_adyacente` (`arista 16`) asciende desde $(u_0,\,v_0) = (-0,396331;\,+0,020771)\text{ mm}$
+     hasta $(-0,041340;\,+6,794404)\text{ mm}$ inclinado $3^\circ$ hacia la pared frontal ($du/dv = \tan 3^\circ$).
+     Cualquier pose con $R_c < 32,996875\text{ mm}$ que rebase $|X_c + 526| = 19,143729\text{ mm}$ a
+     $R_c = 32,55\text{ mm}$ (o $\theta > 16,512^\circ$ en el enlace real de H4 centrado en
+     $X = -545,0$ y $-507,0\text{ mm}$) hace que `otra_recta_adyacente` y su flanco (`cara 3`)
+     invadan el collar protegido de H4 en $r \in [32,60;\,35,50]\text{ mm}$: $0,027559\text{ mm}^3$ en
+     $X_c = -545,50\text{ mm},\,R_c = 32,55\text{ mm}$; $0,171564\text{ mm}^3$ en la tangencia
+     $X_c = -545,803125\text{ mm},\,R_c = 32,55\text{ mm}$; $0,834877\text{ mm}^3$ en
+     $X_c = -546,20\text{ mm},\,R_c = 32,55\text{ mm}$; y $0,133052\text{ mm}^3$ en el extremo de $90^\circ$
+     del enlace real de H4 ($X_c = -545,803125\text{ mm},\,R_c = 31,50\text{ mm}$), donde además el
+     mango invade H0 en $0,036399\text{ mm}^3$. El muestreo previo `enlaces_reserva_H4` de
+     `c4_verificacion_1212` dio $0,0\text{ mm}^3$ porque situó el centro del arco en
+     $a + 1,2 = -543,8\text{ mm}$ y $b - 1,2 = -508,2\text{ mm}$, dentro del cilindro.
+
+2. **Retirada conectada hasta el corredor central ($R_c = 33\text{–}100\text{ mm}$, fase cero):**
+   - **Retirada radial `R1` en el extremo del corte:** desde $X_c = -545,14$ y $-506,86\text{ mm}$,
+     el centro de punta se retira de $R_c = 32,766\text{ mm}$ a $R_c = 33,00\text{ mm}$ con
+     $f_r = +0,005\text{ mm/rev}$ y $f_x = 0$ ($46,8$ vueltas; también verificada desde
+     $X_c = -544,0$ y $-508,0\text{ mm}$, $R_c = 32,55 \to 33,00\text{ mm}$ en $90,0$ vueltas), con
+     $\tan\alpha_{\text{req}} = 2,475\times 10^{-5} \ll \tan(7^\circ)$, holgura mínima contra H4 al
+     inicio de $0,034833\text{ mm}$ y holgura al alcanzar $R_c = 33,00\text{ mm}$ de $0,093373\text{ mm}$
+     frente a H0 y frente a la cota superior conservadora del estado residual (`0,103125 mm`
+     desde $X_c = -544,0$ y $-508,0\text{ mm}$).
+   - **Retorno axial continuo `R2` al corredor central con husillo parado en fase cero ($\theta = 0$):**
+     tras detener y enclavar el husillo en $\theta = 0$, el conjunto completo se traslada
+     axialmente a $R_c = 33,00\text{ mm}$ desde $X_c = -545,14$ y $-506,86\text{ mm}$ hasta
+     $X_c = -526,00\text{ mm}$. Con cota de Lipschitz $|\Delta d| \le |\Delta X_c|$ y guarda de
+     $0,001\text{ mm}$ ($95$ pasos certificados por signo), la distancia mínima 3D del conjunto
+     completo es $0,093373\text{ mm}$ frente a H0 y frente al sólido residual conservador,
+     llegando a $(X_c = -526,00\text{ mm},\,R_c = 33,00\text{ mm})$ con $0,103125\text{ mm}$ frente a H0
+     y $0,450000\text{ mm}$ frente al cilindro residual ya abierto, donde empalma continuamente
+     con el corredor radial $R_c \in [33,0;\,100,0]\text{ mm}$ de `c4_verificacion_1212`
+     ($63,586939\text{ mm}$ y $61,202912\text{ mm}$ en $R_c = 100,0\text{ mm}$).
+
+3. **Mecanismo y fijación 3-2-1 del relevo con husillo parado, pieza sostenida y referencias conservadas:**
+   - **Condición de estado de la pieza:** el relevo se ejecuta exclusivamente en
+     $X_c = -526,0\text{ mm},\,R_c = 100,0\text{ mm}$ con el husillo principal detenido y enclavado
+     en fase cero ($\theta = 0$, freno/bloqueo de eje C activo) y el cigüeñal sostenido entre
+     el plato excéntrico ($e = 44\text{ mm}$) y el contrapunto sin abrir garras ni perder las
+     referencias axial ni angular.
+   - **Fijación 3-2-1 del mango $12\times 12\text{ mm}$ sobre caras BRep reales:**
+     1. *Apoyo primario basal (3 puntos, restringe $T_z,\,R_x,\,R_y$):* `Face 19` del mango
+        ($y_{\text{loc}} = 0,0\text{ mm}$, $y_{\text{rel}} = -12,0\text{ mm}$, área $1.429,373\text{ mm}^2$,
+        normal exterior $-\text{signo}\cdot Z$), con apriete superior sobre `Face 16`
+        ($y_{\text{loc}} = 11,95\text{ mm}$, área $1.341,994\text{ mm}^2$).
+     2. *Apoyo secundario lateral (2 puntos, restringe $T_x,\,R_z$):* `Face 17` trasera del mango,
+        opuesta al filo (`x_loc = -0,05 mm`, $x_{\text{rel}} = +11,552621\text{ mm}$, área
+        $1.399,013\text{ mm}^2$, normal exterior $+\text{signo}\cdot X$, que recibe la componente
+        axial de corte), con cuña lateral sobre `Face 20` ($x_{\text{loc}} = -12,0\text{ mm}$, área
+        $1.347,064\text{ mm}^2$).
+     3. *Tope terciario axial-radial (1 punto, restringe $T_y$ / radio $R_c$):* `Face 24` de cola
+        del mango ($z_{\text{loc}} = 0,0\text{ mm}$, $z_{\text{rel}} = +124,603233\text{ mm}$, área
+        $142,490\text{ mm}^2$, normal exterior $+Y$).
+   - **Cota de voladizo y envolvente BRep del portaherramientas:** se fija un voladizo libre
+     $L_{\text{voladizo}} = 60,0\text{ mm}$ desde el centro de punta, un cuello guiado estrecho en
+     $z_{\text{rel}} \in [60,0;\,98,0]\text{ mm}$ (contenido en $X \in [-545,54;\,-506,46] \subset [-548,5;\,-503,5]\text{ mm}$,
+     donde H0 tiene $r \le 35,50\text{ mm}$ frente a $r_{\text{cuello}} \ge 92,55\text{ mm}$) y un cuerpo de
+     amarre $36\times 36\text{ mm}$ en $z_{\text{rel}} \in [98,0;\,125,0]\text{ mm}$ más brida de indexación
+     $\varnothing 80\text{ mm}$ en $z_{\text{rel}} \in [125,0;\,145,0]\text{ mm}$ ($r_{\min} = 130,55\text{ mm}$ en
+     $R_c = 32,55\text{ mm}$, exterior al radio orbital máximo de $130,0\text{ mm}$ de los contrapesos
+     de H0 alrededor de M1, con $0,0\text{ mm}^3$ de H0 fuera de $r = 129,0\text{ mm}$). Durante el
+     corte, el conjunto no cortante (`holder + bloque`) mantiene holgura mínima 3D frente a H0
+     de $0,946915\text{ mm}$ en $X_c = -544,0$ y $-508,0\text{ mm}$ y de $1,162370\text{ mm}$ en
+     $X_c = -545,14$ y $-506,86\text{ mm}$.
+   - **Mecanismo de relevo verificado en $R_c = 100,0\text{ mm},\,X_c = -526,0\text{ mm}$:**
+     - *Alternativa `M-R1` (unidad indexable $0^\circ / 180^\circ$ alrededor de $+Y$ con topes rígidos y enclavamiento):*
+       el barrido continuo $\psi \in [0,\,\pi]$ del conjunto completo (`plaquita + mango + bloque + brida`),
+       certificado por cota de Lipschitz ($L_{\text{rot}} = 150\text{ mm/rad}$, guarda $10,0\text{ mm}$,
+       $6$ pasos), mantiene una distancia mínima 3D a H0 de $60,042173\text{ mm}$ si el eje de giro
+       pasa por el centro de punta $(-526,0;\,100,0;\,44,0)\text{ mm}$ y de $61,839341\text{ mm}$ si
+       pasa por el eje geométrico del mango $(-520,397379;\,100,0;\,50,0)\text{ mm}$, seguido en este
+       segundo caso de la compensación lineal del carro $\Delta X = -11,205242\text{ mm}$ y
+       $\Delta Z = -12,0\text{ mm}$ en $R_c = 100,0\text{ mm}$ (holgura final $61,202912\text{ mm}$).
+     - *Alternativa `M-R2` (bloque doble con dos estaciones 3-2-1 fijas a $180^\circ$):* dos
+       alojamientos 3-2-1 opuestos sobre el carro transversal separados $\ge 65,0\text{ mm}$ en $X$
+       ejecutan el relevo en $R_c = 100,0\text{ mm}$ por traslación lineal entre estaciones
+       precalibradas sin giro mecánico ($63,586939\text{ mm}$ de holgura en $R_c = 100,0\text{ mm}$ y
+       $0,103125\text{ mm}$ en $R_c = 33,0\text{ mm}$).
+   - Esta definición y comprobación geométrica del mecanismo y de la fijación 3-2-1 del mango no
+     acredita una torreta comercial concreta en máquina (`C5`) ni rigidez bajo carga de corte (`C6`).
