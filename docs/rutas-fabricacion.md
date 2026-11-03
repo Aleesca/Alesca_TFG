@@ -621,6 +621,35 @@ mediante MCP Fusion y `scripts/uv.ps1 run --locked python
 scripts/calcular_acabado_alb225.py`. Las comprobaciones incluyen firmas CAD,
 estados encadenados, coincidencia del desbaste inicial, invasiones y balances.
 
+La alternativa de mayor rigidez se concreta en la ALB225 estándar
+01-00638-25001, tipo A, R2,5, longitud cortante 10 mm, mango Ø6 y
+longitud total 80 mm. Su ficha y la criba resistente reproducible están en
+[alternativa-alb225-estandar.json](../data/fabricacion/alternativa-alb225-estandar.json).
+Las cotas y condiciones proceden del mismo PDF NS ya archivado, página
+PDF 18, impresas 34–35: la fila estándar tiene condiciones propias y no
+hereda las de cuello de 50 mm. Estas condiciones para A2017/A5052/A7075
+no se adoptan automáticamente para AlSi7MgCu0.5 T5.
+
+Cuando falte una cota exacta, se evalúa el inmediato superior como posible
+aproximación, según el significado de la tabla, la familia de herramienta
+y la variable considerada. No se adopta automáticamente ni se presume
+conservador para todas las condiciones. Se conservan la cota real, la fila
+de referencia y la justificación de transferencia. Para la alternativa
+ALB225 de cuello de 25 mm, no seleccionada, la fila de 50 mm de la misma
+familia y radio queda como referencia de estudio de un cuello más largo;
+esa menor rigidez nominal no acredita por sí sola las condiciones para el
+T5. Las comprobaciones dimensionales y de acceso conservan la geometría
+real; carga, flexión y régimen de corte se evalúan por separado.
+
+Con salida de 20 mm en el HDC, la inserción nominal sería de 60 mm,
+dentro de sus límites axiales; el modelo ideal de flexión mejora lo
+suficiente para justificar comprobar su acceso. No basta esa compatibilidad
+axial para seleccionar el conjunto. La criba geométrica por bandas debe
+resolver el espacio del HDC adelantado y la transición comercial de la
+fresa, además del amarre y cabezal. Su estado y consecuencias quedan en
+la ficha de alternativa; no cambia la herramienta del desbaste ni el
+tiempo de CUL-01.3.
+
 La [criba de 240 casos](../data/fabricacion/criba-rigidez-laterales-fusion.json)
 identifica acceso funcional en −Y, Z=22,5…62,5 mm, con salida de 40 mm.
 ### Acabado de las ocho cajas con perfilador especial
