@@ -1,0 +1,5999 @@
+{
+  "script": "scripts/fusion_delimitar_acceso_estandar.py",
+  "fuentes": [
+    {
+      "archivo": "data\\cad\\estudio\\preforma-culata-estudio.f3d",
+      "sha256": "5808f4387d98d696856ec83776472fa871c7a73da5772229bdcdf9362ab0be0f",
+      "cuerpo": "Estudio PF-CUL-02",
+      "caras": 791,
+      "volumen_mm3": 5882129.18477822
+    },
+    {
+      "archivo": "data\\cad\\estudio\\culata-radios-estudio.f3d",
+      "sha256": "68caa5d6f3058122ef2d5806cda5477b77caeefb45a4429e8ae5cc3ffbe6517e",
+      "cuerpo": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "caras": 817,
+      "volumen_mm3": 5335771.687254947
+    }
+  ],
+  "montaje": "ALB225estandar salida40 HDC hasta gauge130; referencia alternativa-alb225-estandar.json",
+  "metodo": "Cajas continuas por subdominios X/Z y retirada hasta punta200. No incluye activa ni amarre. Vacio acredita acceso no cortante; interseccion de caja delimita obstaculo pero no demuestra colision exacta.",
+  "resultados": [
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": -1,
+      "x_centros_mm": [
+        -560,
+        -50
+      ],
+      "z_centros_mm": [
+        7.5,
+        22.5
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -563,
+          -240,
+          4.5
+        ],
+        [
+          -47,
+          -100.001,
+          25.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 4963.392459150044,
+      "caja_interseccion_mm": [
+        [
+          -563.0,
+          -120.0,
+          4.5
+        ],
+        [
+          -47.00000000000003,
+          -100.00099999999998,
+          4.99999999999994
+        ]
+      ]
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": -1,
+      "x_centros_mm": [
+        -560,
+        -50
+      ],
+      "z_centros_mm": [
+        7.5,
+        22.5
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -591.5,
+          -330,
+          -24.0
+        ],
+        [
+          -18.5,
+          -130.001,
+          54.0
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": -1,
+      "x_centros_mm": [
+        -560,
+        -50
+      ],
+      "z_centros_mm": [
+        22.5,
+        62.5
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -563,
+          -240,
+          19.5
+        ],
+        [
+          -47,
+          -100.001,
+          65.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": -1,
+      "x_centros_mm": [
+        -560,
+        -50
+      ],
+      "z_centros_mm": [
+        22.5,
+        62.5
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -591.5,
+          -330,
+          -9.0
+        ],
+        [
+          -18.5,
+          -130.001,
+          94.0
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": -1,
+      "x_centros_mm": [
+        -560,
+        -50
+      ],
+      "z_centros_mm": [
+        65,
+        75
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -563,
+          -240,
+          62
+        ],
+        [
+          -47,
+          -100.001,
+          78
+        ]
+      ],
+      "interseccion_envolvente_mm3": 1207.2796068105024,
+      "caja_interseccion_mm": [
+        [
+          -563.0,
+          -125.0,
+          75.97560515684607
+        ],
+        [
+          -47.00000000000003,
+          -100.00099999999998,
+          78.0
+        ]
+      ]
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": -1,
+      "x_centros_mm": [
+        -560,
+        -50
+      ],
+      "z_centros_mm": [
+        65,
+        75
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -591.5,
+          -330,
+          33.5
+        ],
+        [
+          -18.5,
+          -130.001,
+          106.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": -1,
+      "x_centros_mm": [
+        -560,
+        -50
+      ],
+      "z_centros_mm": [
+        76,
+        80
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -563,
+          -240,
+          73
+        ],
+        [
+          -47,
+          -100.001,
+          83
+        ]
+      ],
+      "interseccion_envolvente_mm3": 5055.195630627415,
+      "caja_interseccion_mm": [
+        [
+          -563.0,
+          -125.0,
+          75.97560515684607
+        ],
+        [
+          -47.00000000000003,
+          -100.00099999999998,
+          83.0
+        ]
+      ]
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": -1,
+      "x_centros_mm": [
+        -560,
+        -50
+      ],
+      "z_centros_mm": [
+        76,
+        80
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -591.5,
+          -330,
+          44.5
+        ],
+        [
+          -18.5,
+          -130.001,
+          111.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": -1,
+      "x_centros_mm": [
+        -560,
+        -450
+      ],
+      "z_centros_mm": [
+        7.5,
+        22.5
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -563,
+          -240,
+          4.5
+        ],
+        [
+          -447,
+          -100.001,
+          25.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 1120.6720918299925,
+      "caja_interseccion_mm": [
+        [
+          -563.0,
+          -120.0,
+          4.5
+        ],
+        [
+          -447.0,
+          -100.00099999999998,
+          4.99999999999994
+        ]
+      ]
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": -1,
+      "x_centros_mm": [
+        -560,
+        -450
+      ],
+      "z_centros_mm": [
+        7.5,
+        22.5
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -591.5,
+          -330,
+          -24.0
+        ],
+        [
+          -418.5,
+          -130.001,
+          54.0
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": -1,
+      "x_centros_mm": [
+        -560,
+        -450
+      ],
+      "z_centros_mm": [
+        22.5,
+        62.5
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -563,
+          -240,
+          19.5
+        ],
+        [
+          -447,
+          -100.001,
+          65.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": -1,
+      "x_centros_mm": [
+        -560,
+        -450
+      ],
+      "z_centros_mm": [
+        22.5,
+        62.5
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -591.5,
+          -330,
+          -9.0
+        ],
+        [
+          -418.5,
+          -130.001,
+          94.0
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": -1,
+      "x_centros_mm": [
+        -560,
+        -450
+      ],
+      "z_centros_mm": [
+        65,
+        75
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -563,
+          -240,
+          62
+        ],
+        [
+          -447,
+          -100.001,
+          78
+        ]
+      ],
+      "interseccion_envolvente_mm3": 374.41309202591043,
+      "caja_interseccion_mm": [
+        [
+          -563.0,
+          -125.0,
+          75.97560515684607
+        ],
+        [
+          -546.418878305483,
+          -105.0,
+          78.0
+        ]
+      ]
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": -1,
+      "x_centros_mm": [
+        -560,
+        -450
+      ],
+      "z_centros_mm": [
+        65,
+        75
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -591.5,
+          -330,
+          33.5
+        ],
+        [
+          -418.5,
+          -130.001,
+          106.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": -1,
+      "x_centros_mm": [
+        -560,
+        -450
+      ],
+      "z_centros_mm": [
+        76,
+        80
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -563,
+          -240,
+          73
+        ],
+        [
+          -447,
+          -100.001,
+          83
+        ]
+      ],
+      "interseccion_envolvente_mm3": 1332.1451887214603,
+      "caja_interseccion_mm": [
+        [
+          -563.0,
+          -125.0,
+          75.97560515684607
+        ],
+        [
+          -546.418878305483,
+          -105.0,
+          83.0
+        ]
+      ]
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": -1,
+      "x_centros_mm": [
+        -560,
+        -450
+      ],
+      "z_centros_mm": [
+        76,
+        80
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -591.5,
+          -330,
+          44.5
+        ],
+        [
+          -418.5,
+          -130.001,
+          111.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": -1,
+      "x_centros_mm": [
+        -450,
+        -350
+      ],
+      "z_centros_mm": [
+        7.5,
+        22.5
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -453,
+          -240,
+          4.5
+        ],
+        [
+          -347,
+          -100.001,
+          25.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 1020.6770918300055,
+      "caja_interseccion_mm": [
+        [
+          -453.0,
+          -120.0,
+          4.5
+        ],
+        [
+          -347.0,
+          -100.00099999999998,
+          4.99999999999994
+        ]
+      ]
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": -1,
+      "x_centros_mm": [
+        -450,
+        -350
+      ],
+      "z_centros_mm": [
+        7.5,
+        22.5
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -481.5,
+          -330,
+          -24.0
+        ],
+        [
+          -318.5,
+          -130.001,
+          54.0
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": -1,
+      "x_centros_mm": [
+        -450,
+        -350
+      ],
+      "z_centros_mm": [
+        22.5,
+        62.5
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -453,
+          -240,
+          19.5
+        ],
+        [
+          -347,
+          -100.001,
+          65.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": -1,
+      "x_centros_mm": [
+        -450,
+        -350
+      ],
+      "z_centros_mm": [
+        22.5,
+        62.5
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -481.5,
+          -330,
+          -9.0
+        ],
+        [
+          -318.5,
+          -130.001,
+          94.0
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": -1,
+      "x_centros_mm": [
+        -450,
+        -350
+      ],
+      "z_centros_mm": [
+        65,
+        75
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -453,
+          -240,
+          62
+        ],
+        [
+          -347,
+          -100.001,
+          78
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": -1,
+      "x_centros_mm": [
+        -450,
+        -350
+      ],
+      "z_centros_mm": [
+        65,
+        75
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -481.5,
+          -330,
+          33.5
+        ],
+        [
+          -318.5,
+          -130.001,
+          106.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": -1,
+      "x_centros_mm": [
+        -450,
+        -350
+      ],
+      "z_centros_mm": [
+        76,
+        80
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -453,
+          -240,
+          73
+        ],
+        [
+          -347,
+          -100.001,
+          83
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": -1,
+      "x_centros_mm": [
+        -450,
+        -350
+      ],
+      "z_centros_mm": [
+        76,
+        80
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -481.5,
+          -330,
+          44.5
+        ],
+        [
+          -318.5,
+          -130.001,
+          111.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": -1,
+      "x_centros_mm": [
+        -350,
+        -250
+      ],
+      "z_centros_mm": [
+        7.5,
+        22.5
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -353,
+          -240,
+          4.5
+        ],
+        [
+          -247,
+          -100.001,
+          25.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 1020.677091830005,
+      "caja_interseccion_mm": [
+        [
+          -353.0,
+          -120.0,
+          4.5
+        ],
+        [
+          -247.0,
+          -100.00099999999998,
+          4.99999999999994
+        ]
+      ]
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": -1,
+      "x_centros_mm": [
+        -350,
+        -250
+      ],
+      "z_centros_mm": [
+        7.5,
+        22.5
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -381.5,
+          -330,
+          -24.0
+        ],
+        [
+          -218.5,
+          -130.001,
+          54.0
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": -1,
+      "x_centros_mm": [
+        -350,
+        -250
+      ],
+      "z_centros_mm": [
+        22.5,
+        62.5
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -353,
+          -240,
+          19.5
+        ],
+        [
+          -247,
+          -100.001,
+          65.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": -1,
+      "x_centros_mm": [
+        -350,
+        -250
+      ],
+      "z_centros_mm": [
+        22.5,
+        62.5
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -381.5,
+          -330,
+          -9.0
+        ],
+        [
+          -218.5,
+          -130.001,
+          94.0
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": -1,
+      "x_centros_mm": [
+        -350,
+        -250
+      ],
+      "z_centros_mm": [
+        65,
+        75
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -353,
+          -240,
+          62
+        ],
+        [
+          -247,
+          -100.001,
+          78
+        ]
+      ],
+      "interseccion_envolvente_mm3": 443.2434726029899,
+      "caja_interseccion_mm": [
+        [
+          -332.418878305483,
+          -115.0,
+          76.55914617237852
+        ],
+        [
+          -307.418878305483,
+          -100.00099999999998,
+          78.0
+        ]
+      ]
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": -1,
+      "x_centros_mm": [
+        -350,
+        -250
+      ],
+      "z_centros_mm": [
+        65,
+        75
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -381.5,
+          -330,
+          33.5
+        ],
+        [
+          -218.5,
+          -130.001,
+          106.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": -1,
+      "x_centros_mm": [
+        -350,
+        -250
+      ],
+      "z_centros_mm": [
+        76,
+        80
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -353,
+          -240,
+          73
+        ],
+        [
+          -247,
+          -100.001,
+          83
+        ]
+      ],
+      "interseccion_envolvente_mm3": 1981.3712969038147,
+      "caja_interseccion_mm": [
+        [
+          -332.418878305483,
+          -115.0,
+          76.55914617237852
+        ],
+        [
+          -307.418878305483,
+          -100.00099999999998,
+          83.0
+        ]
+      ]
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": -1,
+      "x_centros_mm": [
+        -350,
+        -250
+      ],
+      "z_centros_mm": [
+        76,
+        80
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -381.5,
+          -330,
+          44.5
+        ],
+        [
+          -218.5,
+          -130.001,
+          111.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": -1,
+      "x_centros_mm": [
+        -250,
+        -150
+      ],
+      "z_centros_mm": [
+        7.5,
+        22.5
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -253,
+          -240,
+          4.5
+        ],
+        [
+          -147,
+          -100.001,
+          25.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 1020.6770918300055,
+      "caja_interseccion_mm": [
+        [
+          -253.0,
+          -120.0,
+          4.5
+        ],
+        [
+          -147.0,
+          -100.00099999999998,
+          4.99999999999994
+        ]
+      ]
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": -1,
+      "x_centros_mm": [
+        -250,
+        -150
+      ],
+      "z_centros_mm": [
+        7.5,
+        22.5
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -281.5,
+          -330,
+          -24.0
+        ],
+        [
+          -118.5,
+          -130.001,
+          54.0
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": -1,
+      "x_centros_mm": [
+        -250,
+        -150
+      ],
+      "z_centros_mm": [
+        22.5,
+        62.5
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -253,
+          -240,
+          19.5
+        ],
+        [
+          -147,
+          -100.001,
+          65.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": -1,
+      "x_centros_mm": [
+        -250,
+        -150
+      ],
+      "z_centros_mm": [
+        22.5,
+        62.5
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -281.5,
+          -330,
+          -9.0
+        ],
+        [
+          -118.5,
+          -130.001,
+          94.0
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": -1,
+      "x_centros_mm": [
+        -250,
+        -150
+      ],
+      "z_centros_mm": [
+        65,
+        75
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -253,
+          -240,
+          62
+        ],
+        [
+          -147,
+          -100.001,
+          78
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": -1,
+      "x_centros_mm": [
+        -250,
+        -150
+      ],
+      "z_centros_mm": [
+        65,
+        75
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -281.5,
+          -330,
+          33.5
+        ],
+        [
+          -118.5,
+          -130.001,
+          106.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": -1,
+      "x_centros_mm": [
+        -250,
+        -150
+      ],
+      "z_centros_mm": [
+        76,
+        80
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -253,
+          -240,
+          73
+        ],
+        [
+          -147,
+          -100.001,
+          83
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": -1,
+      "x_centros_mm": [
+        -250,
+        -150
+      ],
+      "z_centros_mm": [
+        76,
+        80
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -281.5,
+          -330,
+          44.5
+        ],
+        [
+          -118.5,
+          -130.001,
+          111.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": -1,
+      "x_centros_mm": [
+        -150,
+        -50
+      ],
+      "z_centros_mm": [
+        7.5,
+        22.5
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -153,
+          -240,
+          4.5
+        ],
+        [
+          -47,
+          -100.001,
+          25.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 1020.6770918300055,
+      "caja_interseccion_mm": [
+        [
+          -153.0,
+          -120.0,
+          4.5
+        ],
+        [
+          -46.99999999999999,
+          -100.00099999999998,
+          4.99999999999994
+        ]
+      ]
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": -1,
+      "x_centros_mm": [
+        -150,
+        -50
+      ],
+      "z_centros_mm": [
+        7.5,
+        22.5
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -181.5,
+          -330,
+          -24.0
+        ],
+        [
+          -18.5,
+          -130.001,
+          54.0
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": -1,
+      "x_centros_mm": [
+        -150,
+        -50
+      ],
+      "z_centros_mm": [
+        22.5,
+        62.5
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -153,
+          -240,
+          19.5
+        ],
+        [
+          -47,
+          -100.001,
+          65.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": -1,
+      "x_centros_mm": [
+        -150,
+        -50
+      ],
+      "z_centros_mm": [
+        22.5,
+        62.5
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -181.5,
+          -330,
+          -9.0
+        ],
+        [
+          -18.5,
+          -130.001,
+          94.0
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": -1,
+      "x_centros_mm": [
+        -150,
+        -50
+      ],
+      "z_centros_mm": [
+        65,
+        75
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -153,
+          -240,
+          62
+        ],
+        [
+          -47,
+          -100.001,
+          78
+        ]
+      ],
+      "interseccion_envolvente_mm3": 389.6230421815956,
+      "caja_interseccion_mm": [
+        [
+          -69.5188783054833,
+          -115.0,
+          76.55914617237852
+        ],
+        [
+          -47.0,
+          -100.00099999999998,
+          78.0
+        ]
+      ]
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": -1,
+      "x_centros_mm": [
+        -150,
+        -50
+      ],
+      "z_centros_mm": [
+        65,
+        75
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -181.5,
+          -330,
+          33.5
+        ],
+        [
+          -18.5,
+          -130.001,
+          106.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": -1,
+      "x_centros_mm": [
+        -150,
+        -50
+      ],
+      "z_centros_mm": [
+        76,
+        80
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -153,
+          -240,
+          73
+        ],
+        [
+          -47,
+          -100.001,
+          83
+        ]
+      ],
+      "interseccion_envolvente_mm3": 1741.6791450021458,
+      "caja_interseccion_mm": [
+        [
+          -69.5188783054833,
+          -115.0,
+          76.55914617237852
+        ],
+        [
+          -47.0,
+          -100.00099999999998,
+          83.0
+        ]
+      ]
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": -1,
+      "x_centros_mm": [
+        -150,
+        -50
+      ],
+      "z_centros_mm": [
+        76,
+        80
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -181.5,
+          -330,
+          44.5
+        ],
+        [
+          -18.5,
+          -130.001,
+          111.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": 1,
+      "x_centros_mm": [
+        -560,
+        -50
+      ],
+      "z_centros_mm": [
+        7.5,
+        22.5
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -563,
+          100.001,
+          4.5
+        ],
+        [
+          -47,
+          240,
+          25.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 4963.392459150044,
+      "caja_interseccion_mm": [
+        [
+          -563.0,
+          100.00099999999998,
+          4.5
+        ],
+        [
+          -47.00000000000003,
+          120.0,
+          4.99999999999994
+        ]
+      ]
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": 1,
+      "x_centros_mm": [
+        -560,
+        -50
+      ],
+      "z_centros_mm": [
+        7.5,
+        22.5
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -591.5,
+          130.001,
+          -24.0
+        ],
+        [
+          -18.5,
+          330,
+          54.0
+        ]
+      ],
+      "interseccion_envolvente_mm3": 5046.845647172418,
+      "caja_interseccion_mm": [
+        [
+          -591.418878305483,
+          130.00099999999998,
+          -3.0000000000000004
+        ],
+        [
+          -566.418878305483,
+          145.0,
+          54.0
+        ]
+      ]
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": 1,
+      "x_centros_mm": [
+        -560,
+        -50
+      ],
+      "z_centros_mm": [
+        22.5,
+        62.5
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -563,
+          100.001,
+          19.5
+        ],
+        [
+          -47,
+          240,
+          65.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": 1,
+      "x_centros_mm": [
+        -560,
+        -50
+      ],
+      "z_centros_mm": [
+        22.5,
+        62.5
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -591.5,
+          130.001,
+          -9.0
+        ],
+        [
+          -18.5,
+          330,
+          94.0
+        ]
+      ],
+      "interseccion_envolvente_mm3": 17498.7069804097,
+      "caja_interseccion_mm": [
+        [
+          -591.5,
+          130.00099999999998,
+          -3.0000000000000004
+        ],
+        [
+          -546.418878305483,
+          145.0,
+          83.55914617237852
+        ]
+      ]
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": 1,
+      "x_centros_mm": [
+        -560,
+        -50
+      ],
+      "z_centros_mm": [
+        65,
+        75
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -563,
+          100.001,
+          62
+        ],
+        [
+          -47,
+          240,
+          78
+        ]
+      ],
+      "interseccion_envolvente_mm3": 1207.2801321734853,
+      "caja_interseccion_mm": [
+        [
+          -563.0,
+          100.00099999999998,
+          75.97558511305667
+        ],
+        [
+          -47.00000000000003,
+          145.0,
+          78.0
+        ]
+      ]
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": 1,
+      "x_centros_mm": [
+        -560,
+        -50
+      ],
+      "z_centros_mm": [
+        65,
+        75
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -591.5,
+          130.001,
+          33.5
+        ],
+        [
+          -18.5,
+          330,
+          106.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 13259.481857397204,
+      "caja_interseccion_mm": [
+        [
+          -591.5,
+          130.00099999999998,
+          49.033496762286724
+        ],
+        [
+          -546.418878305483,
+          145.0,
+          83.55914617237852
+        ]
+      ]
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": 1,
+      "x_centros_mm": [
+        -560,
+        -50
+      ],
+      "z_centros_mm": [
+        76,
+        80
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -563,
+          100.001,
+          73
+        ],
+        [
+          -47,
+          240,
+          83
+        ]
+      ],
+      "interseccion_envolvente_mm3": 5055.196155990381,
+      "caja_interseccion_mm": [
+        [
+          -563.0,
+          100.00099999999998,
+          75.97558511305667
+        ],
+        [
+          -47.00000000000003,
+          145.0,
+          83.0
+        ]
+      ]
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": 1,
+      "x_centros_mm": [
+        -560,
+        -50
+      ],
+      "z_centros_mm": [
+        76,
+        80
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -591.5,
+          130.001,
+          44.5
+        ],
+        [
+          -18.5,
+          330,
+          111.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 13259.481857397204,
+      "caja_interseccion_mm": [
+        [
+          -591.5,
+          130.00099999999998,
+          49.033496762286724
+        ],
+        [
+          -546.418878305483,
+          145.0,
+          83.55914617237852
+        ]
+      ]
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": 1,
+      "x_centros_mm": [
+        -560,
+        -450
+      ],
+      "z_centros_mm": [
+        7.5,
+        22.5
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -563,
+          100.001,
+          4.5
+        ],
+        [
+          -447,
+          240,
+          25.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 1120.6720918299925,
+      "caja_interseccion_mm": [
+        [
+          -563.0,
+          100.00099999999998,
+          4.5
+        ],
+        [
+          -447.0,
+          120.0,
+          4.99999999999994
+        ]
+      ]
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": 1,
+      "x_centros_mm": [
+        -560,
+        -450
+      ],
+      "z_centros_mm": [
+        7.5,
+        22.5
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -591.5,
+          130.001,
+          -24.0
+        ],
+        [
+          -418.5,
+          330,
+          54.0
+        ]
+      ],
+      "interseccion_envolvente_mm3": 5046.845647172418,
+      "caja_interseccion_mm": [
+        [
+          -591.418878305483,
+          130.00099999999998,
+          -3.0000000000000004
+        ],
+        [
+          -566.418878305483,
+          145.0,
+          54.0
+        ]
+      ]
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": 1,
+      "x_centros_mm": [
+        -560,
+        -450
+      ],
+      "z_centros_mm": [
+        22.5,
+        62.5
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -563,
+          100.001,
+          19.5
+        ],
+        [
+          -447,
+          240,
+          65.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": 1,
+      "x_centros_mm": [
+        -560,
+        -450
+      ],
+      "z_centros_mm": [
+        22.5,
+        62.5
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -591.5,
+          130.001,
+          -9.0
+        ],
+        [
+          -418.5,
+          330,
+          94.0
+        ]
+      ],
+      "interseccion_envolvente_mm3": 17498.7069804097,
+      "caja_interseccion_mm": [
+        [
+          -591.5,
+          130.00099999999998,
+          -3.0000000000000004
+        ],
+        [
+          -546.418878305483,
+          145.0,
+          83.55914617237852
+        ]
+      ]
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": 1,
+      "x_centros_mm": [
+        -560,
+        -450
+      ],
+      "z_centros_mm": [
+        65,
+        75
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -563,
+          100.001,
+          62
+        ],
+        [
+          -447,
+          240,
+          78
+        ]
+      ],
+      "interseccion_envolvente_mm3": 374.4136173889005,
+      "caja_interseccion_mm": [
+        [
+          -563.0,
+          125.0,
+          75.97558511305667
+        ],
+        [
+          -546.418878305483,
+          145.0,
+          78.0
+        ]
+      ]
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": 1,
+      "x_centros_mm": [
+        -560,
+        -450
+      ],
+      "z_centros_mm": [
+        65,
+        75
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -591.5,
+          130.001,
+          33.5
+        ],
+        [
+          -418.5,
+          330,
+          106.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 13259.481857397204,
+      "caja_interseccion_mm": [
+        [
+          -591.5,
+          130.00099999999998,
+          49.033496762286724
+        ],
+        [
+          -546.418878305483,
+          145.0,
+          83.55914617237852
+        ]
+      ]
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": 1,
+      "x_centros_mm": [
+        -560,
+        -450
+      ],
+      "z_centros_mm": [
+        76,
+        80
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -563,
+          100.001,
+          73
+        ],
+        [
+          -447,
+          240,
+          83
+        ]
+      ],
+      "interseccion_envolvente_mm3": 1332.1457140844273,
+      "caja_interseccion_mm": [
+        [
+          -563.0,
+          125.0,
+          75.97558511305667
+        ],
+        [
+          -546.418878305483,
+          145.0,
+          83.0
+        ]
+      ]
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": 1,
+      "x_centros_mm": [
+        -560,
+        -450
+      ],
+      "z_centros_mm": [
+        76,
+        80
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -591.5,
+          130.001,
+          44.5
+        ],
+        [
+          -418.5,
+          330,
+          111.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 13259.481857397204,
+      "caja_interseccion_mm": [
+        [
+          -591.5,
+          130.00099999999998,
+          49.033496762286724
+        ],
+        [
+          -546.418878305483,
+          145.0,
+          83.55914617237852
+        ]
+      ]
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": 1,
+      "x_centros_mm": [
+        -450,
+        -350
+      ],
+      "z_centros_mm": [
+        7.5,
+        22.5
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -453,
+          100.001,
+          4.5
+        ],
+        [
+          -347,
+          240,
+          25.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 1020.677091830005,
+      "caja_interseccion_mm": [
+        [
+          -453.0,
+          100.00099999999998,
+          4.5
+        ],
+        [
+          -347.0,
+          120.0,
+          4.99999999999994
+        ]
+      ]
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": 1,
+      "x_centros_mm": [
+        -450,
+        -350
+      ],
+      "z_centros_mm": [
+        7.5,
+        22.5
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -481.5,
+          130.001,
+          -24.0
+        ],
+        [
+          -318.5,
+          330,
+          54.0
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": 1,
+      "x_centros_mm": [
+        -450,
+        -350
+      ],
+      "z_centros_mm": [
+        22.5,
+        62.5
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -453,
+          100.001,
+          19.5
+        ],
+        [
+          -347,
+          240,
+          65.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": 1,
+      "x_centros_mm": [
+        -450,
+        -350
+      ],
+      "z_centros_mm": [
+        22.5,
+        62.5
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -481.5,
+          130.001,
+          -9.0
+        ],
+        [
+          -318.5,
+          330,
+          94.0
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": 1,
+      "x_centros_mm": [
+        -450,
+        -350
+      ],
+      "z_centros_mm": [
+        65,
+        75
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -453,
+          100.001,
+          62
+        ],
+        [
+          -347,
+          240,
+          78
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": 1,
+      "x_centros_mm": [
+        -450,
+        -350
+      ],
+      "z_centros_mm": [
+        65,
+        75
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -481.5,
+          130.001,
+          33.5
+        ],
+        [
+          -318.5,
+          330,
+          106.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": 1,
+      "x_centros_mm": [
+        -450,
+        -350
+      ],
+      "z_centros_mm": [
+        76,
+        80
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -453,
+          100.001,
+          73
+        ],
+        [
+          -347,
+          240,
+          83
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": 1,
+      "x_centros_mm": [
+        -450,
+        -350
+      ],
+      "z_centros_mm": [
+        76,
+        80
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -481.5,
+          130.001,
+          44.5
+        ],
+        [
+          -318.5,
+          330,
+          111.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": 1,
+      "x_centros_mm": [
+        -350,
+        -250
+      ],
+      "z_centros_mm": [
+        7.5,
+        22.5
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -353,
+          100.001,
+          4.5
+        ],
+        [
+          -247,
+          240,
+          25.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 1020.677091830005,
+      "caja_interseccion_mm": [
+        [
+          -353.0,
+          100.00099999999998,
+          4.5
+        ],
+        [
+          -247.0,
+          120.0,
+          4.99999999999994
+        ]
+      ]
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": 1,
+      "x_centros_mm": [
+        -350,
+        -250
+      ],
+      "z_centros_mm": [
+        7.5,
+        22.5
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -381.5,
+          130.001,
+          -24.0
+        ],
+        [
+          -218.5,
+          330,
+          54.0
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": 1,
+      "x_centros_mm": [
+        -350,
+        -250
+      ],
+      "z_centros_mm": [
+        22.5,
+        62.5
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -353,
+          100.001,
+          19.5
+        ],
+        [
+          -247,
+          240,
+          65.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": 1,
+      "x_centros_mm": [
+        -350,
+        -250
+      ],
+      "z_centros_mm": [
+        22.5,
+        62.5
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -381.5,
+          130.001,
+          -9.0
+        ],
+        [
+          -218.5,
+          330,
+          94.0
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": 1,
+      "x_centros_mm": [
+        -350,
+        -250
+      ],
+      "z_centros_mm": [
+        65,
+        75
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -353,
+          100.001,
+          62
+        ],
+        [
+          -247,
+          240,
+          78
+        ]
+      ],
+      "interseccion_envolvente_mm3": 443.24347260299004,
+      "caja_interseccion_mm": [
+        [
+          -332.418878305483,
+          100.00099999999998,
+          76.55914617237852
+        ],
+        [
+          -307.418878305483,
+          115.0,
+          78.0
+        ]
+      ]
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": 1,
+      "x_centros_mm": [
+        -350,
+        -250
+      ],
+      "z_centros_mm": [
+        65,
+        75
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -381.5,
+          130.001,
+          33.5
+        ],
+        [
+          -218.5,
+          330,
+          106.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": 1,
+      "x_centros_mm": [
+        -350,
+        -250
+      ],
+      "z_centros_mm": [
+        76,
+        80
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -353,
+          100.001,
+          73
+        ],
+        [
+          -247,
+          240,
+          83
+        ]
+      ],
+      "interseccion_envolvente_mm3": 1981.371296903815,
+      "caja_interseccion_mm": [
+        [
+          -332.418878305483,
+          100.00099999999998,
+          76.55914617237852
+        ],
+        [
+          -307.418878305483,
+          115.0,
+          83.0
+        ]
+      ]
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": 1,
+      "x_centros_mm": [
+        -350,
+        -250
+      ],
+      "z_centros_mm": [
+        76,
+        80
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -381.5,
+          130.001,
+          44.5
+        ],
+        [
+          -218.5,
+          330,
+          111.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": 1,
+      "x_centros_mm": [
+        -250,
+        -150
+      ],
+      "z_centros_mm": [
+        7.5,
+        22.5
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -253,
+          100.001,
+          4.5
+        ],
+        [
+          -147,
+          240,
+          25.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 1020.6770918300055,
+      "caja_interseccion_mm": [
+        [
+          -253.0,
+          100.00099999999998,
+          4.5
+        ],
+        [
+          -147.0,
+          120.0,
+          4.99999999999994
+        ]
+      ]
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": 1,
+      "x_centros_mm": [
+        -250,
+        -150
+      ],
+      "z_centros_mm": [
+        7.5,
+        22.5
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -281.5,
+          130.001,
+          -24.0
+        ],
+        [
+          -118.5,
+          330,
+          54.0
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": 1,
+      "x_centros_mm": [
+        -250,
+        -150
+      ],
+      "z_centros_mm": [
+        22.5,
+        62.5
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -253,
+          100.001,
+          19.5
+        ],
+        [
+          -147,
+          240,
+          65.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": 1,
+      "x_centros_mm": [
+        -250,
+        -150
+      ],
+      "z_centros_mm": [
+        22.5,
+        62.5
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -281.5,
+          130.001,
+          -9.0
+        ],
+        [
+          -118.5,
+          330,
+          94.0
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": 1,
+      "x_centros_mm": [
+        -250,
+        -150
+      ],
+      "z_centros_mm": [
+        65,
+        75
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -253,
+          100.001,
+          62
+        ],
+        [
+          -147,
+          240,
+          78
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": 1,
+      "x_centros_mm": [
+        -250,
+        -150
+      ],
+      "z_centros_mm": [
+        65,
+        75
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -281.5,
+          130.001,
+          33.5
+        ],
+        [
+          -118.5,
+          330,
+          106.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": 1,
+      "x_centros_mm": [
+        -250,
+        -150
+      ],
+      "z_centros_mm": [
+        76,
+        80
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -253,
+          100.001,
+          73
+        ],
+        [
+          -147,
+          240,
+          83
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": 1,
+      "x_centros_mm": [
+        -250,
+        -150
+      ],
+      "z_centros_mm": [
+        76,
+        80
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -281.5,
+          130.001,
+          44.5
+        ],
+        [
+          -118.5,
+          330,
+          111.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": 1,
+      "x_centros_mm": [
+        -150,
+        -50
+      ],
+      "z_centros_mm": [
+        7.5,
+        22.5
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -153,
+          100.001,
+          4.5
+        ],
+        [
+          -47,
+          240,
+          25.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 1020.6770918300057,
+      "caja_interseccion_mm": [
+        [
+          -153.0,
+          100.00099999999998,
+          4.5
+        ],
+        [
+          -46.99999999999999,
+          120.0,
+          4.99999999999994
+        ]
+      ]
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": 1,
+      "x_centros_mm": [
+        -150,
+        -50
+      ],
+      "z_centros_mm": [
+        7.5,
+        22.5
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -181.5,
+          130.001,
+          -24.0
+        ],
+        [
+          -18.5,
+          330,
+          54.0
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": 1,
+      "x_centros_mm": [
+        -150,
+        -50
+      ],
+      "z_centros_mm": [
+        22.5,
+        62.5
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -153,
+          100.001,
+          19.5
+        ],
+        [
+          -47,
+          240,
+          65.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": 1,
+      "x_centros_mm": [
+        -150,
+        -50
+      ],
+      "z_centros_mm": [
+        22.5,
+        62.5
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -181.5,
+          130.001,
+          -9.0
+        ],
+        [
+          -18.5,
+          330,
+          94.0
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": 1,
+      "x_centros_mm": [
+        -150,
+        -50
+      ],
+      "z_centros_mm": [
+        65,
+        75
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -153,
+          100.001,
+          62
+        ],
+        [
+          -47,
+          240,
+          78
+        ]
+      ],
+      "interseccion_envolvente_mm3": 389.6230421815954,
+      "caja_interseccion_mm": [
+        [
+          -69.5188783054833,
+          100.00099999999998,
+          76.55914617237852
+        ],
+        [
+          -47.0,
+          115.0,
+          78.0
+        ]
+      ]
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": 1,
+      "x_centros_mm": [
+        -150,
+        -50
+      ],
+      "z_centros_mm": [
+        65,
+        75
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -181.5,
+          130.001,
+          33.5
+        ],
+        [
+          -18.5,
+          330,
+          106.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": 1,
+      "x_centros_mm": [
+        -150,
+        -50
+      ],
+      "z_centros_mm": [
+        76,
+        80
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -153,
+          100.001,
+          73
+        ],
+        [
+          -47,
+          240,
+          83
+        ]
+      ],
+      "interseccion_envolvente_mm3": 1741.6791450021453,
+      "caja_interseccion_mm": [
+        [
+          -69.5188783054833,
+          100.00099999999998,
+          76.55914617237852
+        ],
+        [
+          -47.0,
+          115.0,
+          83.0
+        ]
+      ]
+    },
+    {
+      "estado": "Estudio PF-CUL-02",
+      "lado": 1,
+      "x_centros_mm": [
+        -150,
+        -50
+      ],
+      "z_centros_mm": [
+        76,
+        80
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -181.5,
+          130.001,
+          44.5
+        ],
+        [
+          -18.5,
+          330,
+          111.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": -1,
+      "x_centros_mm": [
+        -560,
+        -50
+      ],
+      "z_centros_mm": [
+        7.5,
+        22.5
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -563,
+          -240,
+          4.5
+        ],
+        [
+          -47,
+          -100.001,
+          25.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 4963.392459150044,
+      "caja_interseccion_mm": [
+        [
+          -563.0,
+          -120.0,
+          4.5
+        ],
+        [
+          -47.00000000000003,
+          -100.00099999999998,
+          4.99999999999994
+        ]
+      ]
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": -1,
+      "x_centros_mm": [
+        -560,
+        -50
+      ],
+      "z_centros_mm": [
+        7.5,
+        22.5
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -591.5,
+          -330,
+          -24.0
+        ],
+        [
+          -18.5,
+          -130.001,
+          54.0
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": -1,
+      "x_centros_mm": [
+        -560,
+        -50
+      ],
+      "z_centros_mm": [
+        22.5,
+        62.5
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -563,
+          -240,
+          19.5
+        ],
+        [
+          -47,
+          -100.001,
+          65.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": -1,
+      "x_centros_mm": [
+        -560,
+        -50
+      ],
+      "z_centros_mm": [
+        22.5,
+        62.5
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -591.5,
+          -330,
+          -9.0
+        ],
+        [
+          -18.5,
+          -130.001,
+          94.0
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": -1,
+      "x_centros_mm": [
+        -560,
+        -50
+      ],
+      "z_centros_mm": [
+        65,
+        75
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -563,
+          -240,
+          62
+        ],
+        [
+          -47,
+          -100.001,
+          78
+        ]
+      ],
+      "interseccion_envolvente_mm3": 1207.2796331600719,
+      "caja_interseccion_mm": [
+        [
+          -563.0,
+          -125.0,
+          75.97560515684607
+        ],
+        [
+          -47.00000000000003,
+          -100.00099999999998,
+          78.0
+        ]
+      ]
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": -1,
+      "x_centros_mm": [
+        -560,
+        -50
+      ],
+      "z_centros_mm": [
+        65,
+        75
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -591.5,
+          -330,
+          33.5
+        ],
+        [
+          -18.5,
+          -130.001,
+          106.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": -1,
+      "x_centros_mm": [
+        -560,
+        -50
+      ],
+      "z_centros_mm": [
+        76,
+        80
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -563,
+          -240,
+          73
+        ],
+        [
+          -47,
+          -100.001,
+          83
+        ]
+      ],
+      "interseccion_envolvente_mm3": 3334.235672072728,
+      "caja_interseccion_mm": [
+        [
+          -563.0,
+          -125.0,
+          75.97560515684607
+        ],
+        [
+          -47.00000000000003,
+          -100.00099999999998,
+          80.55914617237852
+        ]
+      ]
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": -1,
+      "x_centros_mm": [
+        -560,
+        -50
+      ],
+      "z_centros_mm": [
+        76,
+        80
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -591.5,
+          -330,
+          44.5
+        ],
+        [
+          -18.5,
+          -130.001,
+          111.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": -1,
+      "x_centros_mm": [
+        -560,
+        -450
+      ],
+      "z_centros_mm": [
+        7.5,
+        22.5
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -563,
+          -240,
+          4.5
+        ],
+        [
+          -447,
+          -100.001,
+          25.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 1120.6720918299925,
+      "caja_interseccion_mm": [
+        [
+          -563.0,
+          -120.0,
+          4.5
+        ],
+        [
+          -447.0,
+          -100.00099999999998,
+          4.99999999999994
+        ]
+      ]
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": -1,
+      "x_centros_mm": [
+        -560,
+        -450
+      ],
+      "z_centros_mm": [
+        7.5,
+        22.5
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -591.5,
+          -330,
+          -24.0
+        ],
+        [
+          -418.5,
+          -130.001,
+          54.0
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": -1,
+      "x_centros_mm": [
+        -560,
+        -450
+      ],
+      "z_centros_mm": [
+        22.5,
+        62.5
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -563,
+          -240,
+          19.5
+        ],
+        [
+          -447,
+          -100.001,
+          65.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": -1,
+      "x_centros_mm": [
+        -560,
+        -450
+      ],
+      "z_centros_mm": [
+        22.5,
+        62.5
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -591.5,
+          -330,
+          -9.0
+        ],
+        [
+          -418.5,
+          -130.001,
+          94.0
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": -1,
+      "x_centros_mm": [
+        -560,
+        -450
+      ],
+      "z_centros_mm": [
+        65,
+        75
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -563,
+          -240,
+          62
+        ],
+        [
+          -447,
+          -100.001,
+          78
+        ]
+      ],
+      "interseccion_envolvente_mm3": 374.4131183754793,
+      "caja_interseccion_mm": [
+        [
+          -563.0,
+          -125.0,
+          75.97560515684607
+        ],
+        [
+          -546.418878305483,
+          -105.0,
+          78.0
+        ]
+      ]
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": -1,
+      "x_centros_mm": [
+        -560,
+        -450
+      ],
+      "z_centros_mm": [
+        65,
+        75
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -591.5,
+          -330,
+          33.5
+        ],
+        [
+          -418.5,
+          -130.001,
+          106.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": -1,
+      "x_centros_mm": [
+        -560,
+        -450
+      ],
+      "z_centros_mm": [
+        76,
+        80
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -563,
+          -240,
+          73
+        ],
+        [
+          -447,
+          -100.001,
+          83
+        ]
+      ],
+      "interseccion_envolvente_mm3": 1022.0885303756182,
+      "caja_interseccion_mm": [
+        [
+          -563.0,
+          -125.0,
+          75.97560515684607
+        ],
+        [
+          -546.418878305483,
+          -105.0,
+          80.55914617237852
+        ]
+      ]
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": -1,
+      "x_centros_mm": [
+        -560,
+        -450
+      ],
+      "z_centros_mm": [
+        76,
+        80
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -591.5,
+          -330,
+          44.5
+        ],
+        [
+          -418.5,
+          -130.001,
+          111.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": -1,
+      "x_centros_mm": [
+        -450,
+        -350
+      ],
+      "z_centros_mm": [
+        7.5,
+        22.5
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -453,
+          -240,
+          4.5
+        ],
+        [
+          -347,
+          -100.001,
+          25.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 1020.6770918300055,
+      "caja_interseccion_mm": [
+        [
+          -453.0,
+          -120.0,
+          4.5
+        ],
+        [
+          -347.0,
+          -100.00099999999998,
+          4.99999999999994
+        ]
+      ]
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": -1,
+      "x_centros_mm": [
+        -450,
+        -350
+      ],
+      "z_centros_mm": [
+        7.5,
+        22.5
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -481.5,
+          -330,
+          -24.0
+        ],
+        [
+          -318.5,
+          -130.001,
+          54.0
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": -1,
+      "x_centros_mm": [
+        -450,
+        -350
+      ],
+      "z_centros_mm": [
+        22.5,
+        62.5
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -453,
+          -240,
+          19.5
+        ],
+        [
+          -347,
+          -100.001,
+          65.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": -1,
+      "x_centros_mm": [
+        -450,
+        -350
+      ],
+      "z_centros_mm": [
+        22.5,
+        62.5
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -481.5,
+          -330,
+          -9.0
+        ],
+        [
+          -318.5,
+          -130.001,
+          94.0
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": -1,
+      "x_centros_mm": [
+        -450,
+        -350
+      ],
+      "z_centros_mm": [
+        65,
+        75
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -453,
+          -240,
+          62
+        ],
+        [
+          -347,
+          -100.001,
+          78
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": -1,
+      "x_centros_mm": [
+        -450,
+        -350
+      ],
+      "z_centros_mm": [
+        65,
+        75
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -481.5,
+          -330,
+          33.5
+        ],
+        [
+          -318.5,
+          -130.001,
+          106.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": -1,
+      "x_centros_mm": [
+        -450,
+        -350
+      ],
+      "z_centros_mm": [
+        76,
+        80
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -453,
+          -240,
+          73
+        ],
+        [
+          -347,
+          -100.001,
+          83
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": -1,
+      "x_centros_mm": [
+        -450,
+        -350
+      ],
+      "z_centros_mm": [
+        76,
+        80
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -481.5,
+          -330,
+          44.5
+        ],
+        [
+          -318.5,
+          -130.001,
+          111.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": -1,
+      "x_centros_mm": [
+        -350,
+        -250
+      ],
+      "z_centros_mm": [
+        7.5,
+        22.5
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -353,
+          -240,
+          4.5
+        ],
+        [
+          -247,
+          -100.001,
+          25.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 1020.677091830005,
+      "caja_interseccion_mm": [
+        [
+          -353.0,
+          -120.0,
+          4.5
+        ],
+        [
+          -247.0,
+          -100.00099999999998,
+          4.99999999999994
+        ]
+      ]
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": -1,
+      "x_centros_mm": [
+        -350,
+        -250
+      ],
+      "z_centros_mm": [
+        7.5,
+        22.5
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -381.5,
+          -330,
+          -24.0
+        ],
+        [
+          -218.5,
+          -130.001,
+          54.0
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": -1,
+      "x_centros_mm": [
+        -350,
+        -250
+      ],
+      "z_centros_mm": [
+        22.5,
+        62.5
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -353,
+          -240,
+          19.5
+        ],
+        [
+          -247,
+          -100.001,
+          65.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": -1,
+      "x_centros_mm": [
+        -350,
+        -250
+      ],
+      "z_centros_mm": [
+        22.5,
+        62.5
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -381.5,
+          -330,
+          -9.0
+        ],
+        [
+          -218.5,
+          -130.001,
+          94.0
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": -1,
+      "x_centros_mm": [
+        -350,
+        -250
+      ],
+      "z_centros_mm": [
+        65,
+        75
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -353,
+          -240,
+          62
+        ],
+        [
+          -247,
+          -100.001,
+          78
+        ]
+      ],
+      "interseccion_envolvente_mm3": 443.2434726029899,
+      "caja_interseccion_mm": [
+        [
+          -332.418878305483,
+          -115.0,
+          76.55914617237852
+        ],
+        [
+          -307.418878305483,
+          -100.00099999999998,
+          78.0
+        ]
+      ]
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": -1,
+      "x_centros_mm": [
+        -350,
+        -250
+      ],
+      "z_centros_mm": [
+        65,
+        75
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -381.5,
+          -330,
+          33.5
+        ],
+        [
+          -218.5,
+          -130.001,
+          106.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": -1,
+      "x_centros_mm": [
+        -350,
+        -250
+      ],
+      "z_centros_mm": [
+        76,
+        80
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -353,
+          -240,
+          73
+        ],
+        [
+          -247,
+          -100.001,
+          83
+        ]
+      ],
+      "interseccion_envolvente_mm3": 1230.5022594406605,
+      "caja_interseccion_mm": [
+        [
+          -332.418878305483,
+          -115.0,
+          76.55914617237852
+        ],
+        [
+          -307.418878305483,
+          -100.00099999999998,
+          80.55914617237852
+        ]
+      ]
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": -1,
+      "x_centros_mm": [
+        -350,
+        -250
+      ],
+      "z_centros_mm": [
+        76,
+        80
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -381.5,
+          -330,
+          44.5
+        ],
+        [
+          -218.5,
+          -130.001,
+          111.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": -1,
+      "x_centros_mm": [
+        -250,
+        -150
+      ],
+      "z_centros_mm": [
+        7.5,
+        22.5
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -253,
+          -240,
+          4.5
+        ],
+        [
+          -147,
+          -100.001,
+          25.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 1020.6770918300055,
+      "caja_interseccion_mm": [
+        [
+          -253.0,
+          -120.0,
+          4.5
+        ],
+        [
+          -147.0,
+          -100.00099999999998,
+          4.99999999999994
+        ]
+      ]
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": -1,
+      "x_centros_mm": [
+        -250,
+        -150
+      ],
+      "z_centros_mm": [
+        7.5,
+        22.5
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -281.5,
+          -330,
+          -24.0
+        ],
+        [
+          -118.5,
+          -130.001,
+          54.0
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": -1,
+      "x_centros_mm": [
+        -250,
+        -150
+      ],
+      "z_centros_mm": [
+        22.5,
+        62.5
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -253,
+          -240,
+          19.5
+        ],
+        [
+          -147,
+          -100.001,
+          65.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": -1,
+      "x_centros_mm": [
+        -250,
+        -150
+      ],
+      "z_centros_mm": [
+        22.5,
+        62.5
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -281.5,
+          -330,
+          -9.0
+        ],
+        [
+          -118.5,
+          -130.001,
+          94.0
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": -1,
+      "x_centros_mm": [
+        -250,
+        -150
+      ],
+      "z_centros_mm": [
+        65,
+        75
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -253,
+          -240,
+          62
+        ],
+        [
+          -147,
+          -100.001,
+          78
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": -1,
+      "x_centros_mm": [
+        -250,
+        -150
+      ],
+      "z_centros_mm": [
+        65,
+        75
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -281.5,
+          -330,
+          33.5
+        ],
+        [
+          -118.5,
+          -130.001,
+          106.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": -1,
+      "x_centros_mm": [
+        -250,
+        -150
+      ],
+      "z_centros_mm": [
+        76,
+        80
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -253,
+          -240,
+          73
+        ],
+        [
+          -147,
+          -100.001,
+          83
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": -1,
+      "x_centros_mm": [
+        -250,
+        -150
+      ],
+      "z_centros_mm": [
+        76,
+        80
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -281.5,
+          -330,
+          44.5
+        ],
+        [
+          -118.5,
+          -130.001,
+          111.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": -1,
+      "x_centros_mm": [
+        -150,
+        -50
+      ],
+      "z_centros_mm": [
+        7.5,
+        22.5
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -153,
+          -240,
+          4.5
+        ],
+        [
+          -47,
+          -100.001,
+          25.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 1020.6770918300055,
+      "caja_interseccion_mm": [
+        [
+          -153.0,
+          -120.0,
+          4.5
+        ],
+        [
+          -46.99999999999999,
+          -100.00099999999998,
+          4.99999999999994
+        ]
+      ]
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": -1,
+      "x_centros_mm": [
+        -150,
+        -50
+      ],
+      "z_centros_mm": [
+        7.5,
+        22.5
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -181.5,
+          -330,
+          -24.0
+        ],
+        [
+          -18.5,
+          -130.001,
+          54.0
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": -1,
+      "x_centros_mm": [
+        -150,
+        -50
+      ],
+      "z_centros_mm": [
+        22.5,
+        62.5
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -153,
+          -240,
+          19.5
+        ],
+        [
+          -47,
+          -100.001,
+          65.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": -1,
+      "x_centros_mm": [
+        -150,
+        -50
+      ],
+      "z_centros_mm": [
+        22.5,
+        62.5
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -181.5,
+          -330,
+          -9.0
+        ],
+        [
+          -18.5,
+          -130.001,
+          94.0
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": -1,
+      "x_centros_mm": [
+        -150,
+        -50
+      ],
+      "z_centros_mm": [
+        65,
+        75
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -153,
+          -240,
+          62
+        ],
+        [
+          -47,
+          -100.001,
+          78
+        ]
+      ],
+      "interseccion_envolvente_mm3": 389.6230421815956,
+      "caja_interseccion_mm": [
+        [
+          -69.5188783054833,
+          -115.0,
+          76.55914617237852
+        ],
+        [
+          -47.0,
+          -100.00099999999998,
+          78.0
+        ]
+      ]
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": -1,
+      "x_centros_mm": [
+        -150,
+        -50
+      ],
+      "z_centros_mm": [
+        65,
+        75
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -181.5,
+          -330,
+          33.5
+        ],
+        [
+          -18.5,
+          -130.001,
+          106.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": -1,
+      "x_centros_mm": [
+        -150,
+        -50
+      ],
+      "z_centros_mm": [
+        76,
+        80
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -153,
+          -240,
+          73
+        ],
+        [
+          -47,
+          -100.001,
+          83
+        ]
+      ],
+      "interseccion_envolvente_mm3": 1081.6448822564384,
+      "caja_interseccion_mm": [
+        [
+          -69.5188783054833,
+          -115.0,
+          76.55914617237852
+        ],
+        [
+          -47.0,
+          -100.00099999999998,
+          80.55914617237852
+        ]
+      ]
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": -1,
+      "x_centros_mm": [
+        -150,
+        -50
+      ],
+      "z_centros_mm": [
+        76,
+        80
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -181.5,
+          -330,
+          44.5
+        ],
+        [
+          -18.5,
+          -130.001,
+          111.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": 1,
+      "x_centros_mm": [
+        -560,
+        -50
+      ],
+      "z_centros_mm": [
+        7.5,
+        22.5
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -563,
+          100.001,
+          4.5
+        ],
+        [
+          -47,
+          240,
+          25.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 4963.392459150044,
+      "caja_interseccion_mm": [
+        [
+          -563.0,
+          100.00099999999998,
+          4.5
+        ],
+        [
+          -47.00000000000003,
+          120.0,
+          4.99999999999994
+        ]
+      ]
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": 1,
+      "x_centros_mm": [
+        -560,
+        -50
+      ],
+      "z_centros_mm": [
+        7.5,
+        22.5
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -591.5,
+          130.001,
+          -24.0
+        ],
+        [
+          -18.5,
+          330,
+          54.0
+        ]
+      ],
+      "interseccion_envolvente_mm3": 3921.9206471724156,
+      "caja_interseccion_mm": [
+        [
+          -591.418878305483,
+          130.00099999999998,
+          0.0
+        ],
+        [
+          -566.418878305483,
+          145.0,
+          54.0
+        ]
+      ]
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": 1,
+      "x_centros_mm": [
+        -560,
+        -50
+      ],
+      "z_centros_mm": [
+        22.5,
+        62.5
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -563,
+          100.001,
+          19.5
+        ],
+        [
+          -47,
+          240,
+          65.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": 1,
+      "x_centros_mm": [
+        -560,
+        -50
+      ],
+      "z_centros_mm": [
+        22.5,
+        62.5
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -591.5,
+          130.001,
+          -9.0
+        ],
+        [
+          -18.5,
+          330,
+          94.0
+        ]
+      ],
+      "interseccion_envolvente_mm3": 14857.43287225065,
+      "caja_interseccion_mm": [
+        [
+          -591.5,
+          130.00099999999998,
+          0.0
+        ],
+        [
+          -546.418878305483,
+          145.0,
+          80.55914617237852
+        ]
+      ]
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": 1,
+      "x_centros_mm": [
+        -560,
+        -50
+      ],
+      "z_centros_mm": [
+        65,
+        75
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -563,
+          100.001,
+          62
+        ],
+        [
+          -47,
+          240,
+          78
+        ]
+      ],
+      "interseccion_envolvente_mm3": 1207.2801585284826,
+      "caja_interseccion_mm": [
+        [
+          -563.0,
+          100.00099999999998,
+          75.97558511305667
+        ],
+        [
+          -47.00000000000003,
+          145.0,
+          78.0
+        ]
+      ]
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": 1,
+      "x_centros_mm": [
+        -560,
+        -50
+      ],
+      "z_centros_mm": [
+        65,
+        75
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -591.5,
+          130.001,
+          33.5
+        ],
+        [
+          -18.5,
+          330,
+          106.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 11743.132749238157,
+      "caja_interseccion_mm": [
+        [
+          -591.5,
+          130.00099999999998,
+          49.033496762286724
+        ],
+        [
+          -546.418878305483,
+          145.0,
+          80.55914617237852
+        ]
+      ]
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": 1,
+      "x_centros_mm": [
+        -560,
+        -50
+      ],
+      "z_centros_mm": [
+        76,
+        80
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -563,
+          100.001,
+          73
+        ],
+        [
+          -47,
+          240,
+          83
+        ]
+      ],
+      "interseccion_envolvente_mm3": 3334.23619744114,
+      "caja_interseccion_mm": [
+        [
+          -563.0,
+          100.00099999999998,
+          75.97558511305667
+        ],
+        [
+          -47.00000000000003,
+          145.0,
+          80.55914617237852
+        ]
+      ]
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": 1,
+      "x_centros_mm": [
+        -560,
+        -50
+      ],
+      "z_centros_mm": [
+        76,
+        80
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -591.5,
+          130.001,
+          44.5
+        ],
+        [
+          -18.5,
+          330,
+          111.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 11743.132749238157,
+      "caja_interseccion_mm": [
+        [
+          -591.5,
+          130.00099999999998,
+          49.033496762286724
+        ],
+        [
+          -546.418878305483,
+          145.0,
+          80.55914617237852
+        ]
+      ]
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": 1,
+      "x_centros_mm": [
+        -560,
+        -450
+      ],
+      "z_centros_mm": [
+        7.5,
+        22.5
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -563,
+          100.001,
+          4.5
+        ],
+        [
+          -447,
+          240,
+          25.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 1120.6720918299925,
+      "caja_interseccion_mm": [
+        [
+          -563.0,
+          100.00099999999998,
+          4.5
+        ],
+        [
+          -447.0,
+          120.0,
+          4.99999999999994
+        ]
+      ]
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": 1,
+      "x_centros_mm": [
+        -560,
+        -450
+      ],
+      "z_centros_mm": [
+        7.5,
+        22.5
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -591.5,
+          130.001,
+          -24.0
+        ],
+        [
+          -418.5,
+          330,
+          54.0
+        ]
+      ],
+      "interseccion_envolvente_mm3": 3921.9206471724156,
+      "caja_interseccion_mm": [
+        [
+          -591.418878305483,
+          130.00099999999998,
+          0.0
+        ],
+        [
+          -566.418878305483,
+          145.0,
+          54.0
+        ]
+      ]
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": 1,
+      "x_centros_mm": [
+        -560,
+        -450
+      ],
+      "z_centros_mm": [
+        22.5,
+        62.5
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -563,
+          100.001,
+          19.5
+        ],
+        [
+          -447,
+          240,
+          65.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": 1,
+      "x_centros_mm": [
+        -560,
+        -450
+      ],
+      "z_centros_mm": [
+        22.5,
+        62.5
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -591.5,
+          130.001,
+          -9.0
+        ],
+        [
+          -418.5,
+          330,
+          94.0
+        ]
+      ],
+      "interseccion_envolvente_mm3": 14857.43287225065,
+      "caja_interseccion_mm": [
+        [
+          -591.5,
+          130.00099999999998,
+          0.0
+        ],
+        [
+          -546.418878305483,
+          145.0,
+          80.55914617237852
+        ]
+      ]
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": 1,
+      "x_centros_mm": [
+        -560,
+        -450
+      ],
+      "z_centros_mm": [
+        65,
+        75
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -563,
+          100.001,
+          62
+        ],
+        [
+          -447,
+          240,
+          78
+        ]
+      ],
+      "interseccion_envolvente_mm3": 374.4136437438977,
+      "caja_interseccion_mm": [
+        [
+          -563.0,
+          125.0,
+          75.97558511305667
+        ],
+        [
+          -546.418878305483,
+          145.0,
+          78.0
+        ]
+      ]
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": 1,
+      "x_centros_mm": [
+        -560,
+        -450
+      ],
+      "z_centros_mm": [
+        65,
+        75
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -591.5,
+          130.001,
+          33.5
+        ],
+        [
+          -418.5,
+          330,
+          106.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 11743.132749238157,
+      "caja_interseccion_mm": [
+        [
+          -591.5,
+          130.00099999999998,
+          49.033496762286724
+        ],
+        [
+          -546.418878305483,
+          145.0,
+          80.55914617237852
+        ]
+      ]
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": 1,
+      "x_centros_mm": [
+        -560,
+        -450
+      ],
+      "z_centros_mm": [
+        76,
+        80
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -563,
+          100.001,
+          73
+        ],
+        [
+          -447,
+          240,
+          83
+        ]
+      ],
+      "interseccion_envolvente_mm3": 1022.0890557440385,
+      "caja_interseccion_mm": [
+        [
+          -563.0,
+          125.0,
+          75.97558511305667
+        ],
+        [
+          -546.418878305483,
+          145.0,
+          80.55914617237852
+        ]
+      ]
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": 1,
+      "x_centros_mm": [
+        -560,
+        -450
+      ],
+      "z_centros_mm": [
+        76,
+        80
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -591.5,
+          130.001,
+          44.5
+        ],
+        [
+          -418.5,
+          330,
+          111.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 11743.132749238157,
+      "caja_interseccion_mm": [
+        [
+          -591.5,
+          130.00099999999998,
+          49.033496762286724
+        ],
+        [
+          -546.418878305483,
+          145.0,
+          80.55914617237852
+        ]
+      ]
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": 1,
+      "x_centros_mm": [
+        -450,
+        -350
+      ],
+      "z_centros_mm": [
+        7.5,
+        22.5
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -453,
+          100.001,
+          4.5
+        ],
+        [
+          -347,
+          240,
+          25.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 1020.677091830005,
+      "caja_interseccion_mm": [
+        [
+          -453.0,
+          100.00099999999998,
+          4.5
+        ],
+        [
+          -347.0,
+          120.0,
+          4.99999999999994
+        ]
+      ]
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": 1,
+      "x_centros_mm": [
+        -450,
+        -350
+      ],
+      "z_centros_mm": [
+        7.5,
+        22.5
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -481.5,
+          130.001,
+          -24.0
+        ],
+        [
+          -318.5,
+          330,
+          54.0
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": 1,
+      "x_centros_mm": [
+        -450,
+        -350
+      ],
+      "z_centros_mm": [
+        22.5,
+        62.5
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -453,
+          100.001,
+          19.5
+        ],
+        [
+          -347,
+          240,
+          65.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": 1,
+      "x_centros_mm": [
+        -450,
+        -350
+      ],
+      "z_centros_mm": [
+        22.5,
+        62.5
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -481.5,
+          130.001,
+          -9.0
+        ],
+        [
+          -318.5,
+          330,
+          94.0
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": 1,
+      "x_centros_mm": [
+        -450,
+        -350
+      ],
+      "z_centros_mm": [
+        65,
+        75
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -453,
+          100.001,
+          62
+        ],
+        [
+          -347,
+          240,
+          78
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": 1,
+      "x_centros_mm": [
+        -450,
+        -350
+      ],
+      "z_centros_mm": [
+        65,
+        75
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -481.5,
+          130.001,
+          33.5
+        ],
+        [
+          -318.5,
+          330,
+          106.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": 1,
+      "x_centros_mm": [
+        -450,
+        -350
+      ],
+      "z_centros_mm": [
+        76,
+        80
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -453,
+          100.001,
+          73
+        ],
+        [
+          -347,
+          240,
+          83
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": 1,
+      "x_centros_mm": [
+        -450,
+        -350
+      ],
+      "z_centros_mm": [
+        76,
+        80
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -481.5,
+          130.001,
+          44.5
+        ],
+        [
+          -318.5,
+          330,
+          111.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": 1,
+      "x_centros_mm": [
+        -350,
+        -250
+      ],
+      "z_centros_mm": [
+        7.5,
+        22.5
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -353,
+          100.001,
+          4.5
+        ],
+        [
+          -247,
+          240,
+          25.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 1020.677091830005,
+      "caja_interseccion_mm": [
+        [
+          -353.0,
+          100.00099999999998,
+          4.5
+        ],
+        [
+          -247.0,
+          120.0,
+          4.99999999999994
+        ]
+      ]
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": 1,
+      "x_centros_mm": [
+        -350,
+        -250
+      ],
+      "z_centros_mm": [
+        7.5,
+        22.5
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -381.5,
+          130.001,
+          -24.0
+        ],
+        [
+          -218.5,
+          330,
+          54.0
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": 1,
+      "x_centros_mm": [
+        -350,
+        -250
+      ],
+      "z_centros_mm": [
+        22.5,
+        62.5
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -353,
+          100.001,
+          19.5
+        ],
+        [
+          -247,
+          240,
+          65.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": 1,
+      "x_centros_mm": [
+        -350,
+        -250
+      ],
+      "z_centros_mm": [
+        22.5,
+        62.5
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -381.5,
+          130.001,
+          -9.0
+        ],
+        [
+          -218.5,
+          330,
+          94.0
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": 1,
+      "x_centros_mm": [
+        -350,
+        -250
+      ],
+      "z_centros_mm": [
+        65,
+        75
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -353,
+          100.001,
+          62
+        ],
+        [
+          -247,
+          240,
+          78
+        ]
+      ],
+      "interseccion_envolvente_mm3": 443.24347260299004,
+      "caja_interseccion_mm": [
+        [
+          -332.418878305483,
+          100.00099999999998,
+          76.55914617237852
+        ],
+        [
+          -307.418878305483,
+          115.0,
+          78.0
+        ]
+      ]
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": 1,
+      "x_centros_mm": [
+        -350,
+        -250
+      ],
+      "z_centros_mm": [
+        65,
+        75
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -381.5,
+          130.001,
+          33.5
+        ],
+        [
+          -218.5,
+          330,
+          106.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": 1,
+      "x_centros_mm": [
+        -350,
+        -250
+      ],
+      "z_centros_mm": [
+        76,
+        80
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -353,
+          100.001,
+          73
+        ],
+        [
+          -247,
+          240,
+          83
+        ]
+      ],
+      "interseccion_envolvente_mm3": 1230.5022594406587,
+      "caja_interseccion_mm": [
+        [
+          -332.418878305483,
+          100.00099999999998,
+          76.55914617237852
+        ],
+        [
+          -307.418878305483,
+          115.0,
+          80.55914617237852
+        ]
+      ]
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": 1,
+      "x_centros_mm": [
+        -350,
+        -250
+      ],
+      "z_centros_mm": [
+        76,
+        80
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -381.5,
+          130.001,
+          44.5
+        ],
+        [
+          -218.5,
+          330,
+          111.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": 1,
+      "x_centros_mm": [
+        -250,
+        -150
+      ],
+      "z_centros_mm": [
+        7.5,
+        22.5
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -253,
+          100.001,
+          4.5
+        ],
+        [
+          -147,
+          240,
+          25.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 1020.6770918300055,
+      "caja_interseccion_mm": [
+        [
+          -253.0,
+          100.00099999999998,
+          4.5
+        ],
+        [
+          -147.0,
+          120.0,
+          4.99999999999994
+        ]
+      ]
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": 1,
+      "x_centros_mm": [
+        -250,
+        -150
+      ],
+      "z_centros_mm": [
+        7.5,
+        22.5
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -281.5,
+          130.001,
+          -24.0
+        ],
+        [
+          -118.5,
+          330,
+          54.0
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": 1,
+      "x_centros_mm": [
+        -250,
+        -150
+      ],
+      "z_centros_mm": [
+        22.5,
+        62.5
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -253,
+          100.001,
+          19.5
+        ],
+        [
+          -147,
+          240,
+          65.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": 1,
+      "x_centros_mm": [
+        -250,
+        -150
+      ],
+      "z_centros_mm": [
+        22.5,
+        62.5
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -281.5,
+          130.001,
+          -9.0
+        ],
+        [
+          -118.5,
+          330,
+          94.0
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": 1,
+      "x_centros_mm": [
+        -250,
+        -150
+      ],
+      "z_centros_mm": [
+        65,
+        75
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -253,
+          100.001,
+          62
+        ],
+        [
+          -147,
+          240,
+          78
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": 1,
+      "x_centros_mm": [
+        -250,
+        -150
+      ],
+      "z_centros_mm": [
+        65,
+        75
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -281.5,
+          130.001,
+          33.5
+        ],
+        [
+          -118.5,
+          330,
+          106.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": 1,
+      "x_centros_mm": [
+        -250,
+        -150
+      ],
+      "z_centros_mm": [
+        76,
+        80
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -253,
+          100.001,
+          73
+        ],
+        [
+          -147,
+          240,
+          83
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": 1,
+      "x_centros_mm": [
+        -250,
+        -150
+      ],
+      "z_centros_mm": [
+        76,
+        80
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -281.5,
+          130.001,
+          44.5
+        ],
+        [
+          -118.5,
+          330,
+          111.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": 1,
+      "x_centros_mm": [
+        -150,
+        -50
+      ],
+      "z_centros_mm": [
+        7.5,
+        22.5
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -153,
+          100.001,
+          4.5
+        ],
+        [
+          -47,
+          240,
+          25.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 1020.6770918300057,
+      "caja_interseccion_mm": [
+        [
+          -153.0,
+          100.00099999999998,
+          4.5
+        ],
+        [
+          -46.99999999999999,
+          120.0,
+          4.99999999999994
+        ]
+      ]
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": 1,
+      "x_centros_mm": [
+        -150,
+        -50
+      ],
+      "z_centros_mm": [
+        7.5,
+        22.5
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -181.5,
+          130.001,
+          -24.0
+        ],
+        [
+          -18.5,
+          330,
+          54.0
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": 1,
+      "x_centros_mm": [
+        -150,
+        -50
+      ],
+      "z_centros_mm": [
+        22.5,
+        62.5
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -153,
+          100.001,
+          19.5
+        ],
+        [
+          -47,
+          240,
+          65.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": 1,
+      "x_centros_mm": [
+        -150,
+        -50
+      ],
+      "z_centros_mm": [
+        22.5,
+        62.5
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -181.5,
+          130.001,
+          -9.0
+        ],
+        [
+          -18.5,
+          330,
+          94.0
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": 1,
+      "x_centros_mm": [
+        -150,
+        -50
+      ],
+      "z_centros_mm": [
+        65,
+        75
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -153,
+          100.001,
+          62
+        ],
+        [
+          -47,
+          240,
+          78
+        ]
+      ],
+      "interseccion_envolvente_mm3": 389.6230421815954,
+      "caja_interseccion_mm": [
+        [
+          -69.5188783054833,
+          100.00099999999998,
+          76.55914617237852
+        ],
+        [
+          -47.0,
+          115.0,
+          78.0
+        ]
+      ]
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": 1,
+      "x_centros_mm": [
+        -150,
+        -50
+      ],
+      "z_centros_mm": [
+        65,
+        75
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -181.5,
+          130.001,
+          33.5
+        ],
+        [
+          -18.5,
+          330,
+          106.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": 1,
+      "x_centros_mm": [
+        -150,
+        -50
+      ],
+      "z_centros_mm": [
+        76,
+        80
+      ],
+      "parte": "mango",
+      "caja_mm": [
+        [
+          -153,
+          100.001,
+          73
+        ],
+        [
+          -47,
+          240,
+          83
+        ]
+      ],
+      "interseccion_envolvente_mm3": 1081.6448822564391,
+      "caja_interseccion_mm": [
+        [
+          -69.5188783054833,
+          100.00099999999998,
+          76.55914617237852
+        ],
+        [
+          -47.0,
+          115.0,
+          80.55914617237852
+        ]
+      ]
+    },
+    {
+      "estado": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "lado": 1,
+      "x_centros_mm": [
+        -150,
+        -50
+      ],
+      "z_centros_mm": [
+        76,
+        80
+      ],
+      "parte": "HDC",
+      "caja_mm": [
+        [
+          -181.5,
+          130.001,
+          44.5
+        ],
+        [
+          -18.5,
+          330,
+          111.5
+        ]
+      ],
+      "interseccion_envolvente_mm3": 0,
+      "caja_interseccion_mm": null
+    }
+  ]
+}

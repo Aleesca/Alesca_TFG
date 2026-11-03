@@ -660,6 +660,9 @@ incluida la retirada normal hasta punta |Y|=200 mm. La activa intersecta
 material bruto, como corresponde al corte; no se interpreta como colisión.
 Las envolventes también quedan separadas de las cajas del útil existente.
 
+La [delimitación por subdominios](../data/fabricacion/dominios-acceso-estandar-fusion.json)
+localiza el obstáculo del HDC en +Y: un saliente del extremo izquierdo,
+hasta X=−546,419 mm, Y=145 mm. No bloquea todo el lateral.
 ### Acabado de las ocho cajas con perfilador especial
 
 Se define UT-CUL-P31 para escape y UT-CUL-P35 para admisión: perfiladores
