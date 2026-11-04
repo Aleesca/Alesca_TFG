@@ -316,7 +316,7 @@
       },
       "banda_mantenimiento_publicada_m": null,
       "agua_proceso": null,
-      "limite": "Dimensiones 6500 × 6600 × 4900 mm de la ficha FLEX 1.5. El cigüeñal de estudio es de coche. BAZ-2 y FAST-NG publican hasta 0,7 m y 30 kg, y la caja mide 726,7 mm. El estudio de inducción mantiene esta máquina porque su envolvente publicada contiene el cuerpo. El intervalo de salida MF no es potencia conectada ni potencia de zona; esa carga sigue sin fuente. No hay banda de mantenimiento ni caudal de agua de temple. El mínimo de 60 s no acredita intervalo de salida, receta ni rendimiento."
+      "limite": "Dimensiones 6500 × 6600 × 4900 mm de la ficha FLEX 1.5. El cigüeñal de estudio es de coche y esta máquina no se selecciona: su página de producto es de camión, autobús y agricultura. BAZ-2 y FAST-NG publican hasta 0,7 m y 30 kg, y la caja mide 726,7 mm. El intervalo de salida MF no es potencia conectada ni potencia de zona; esa carga sigue sin fuente. No hay banda de mantenimiento ni caudal de agua de temple. El mínimo de 60 s no acredita intervalo de salida, receta ni rendimiento. Referencia no seleccionada."
     },
     {
       "id": "JUNKER-JUCRANK6S",
