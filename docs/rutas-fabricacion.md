@@ -1216,7 +1216,7 @@ físicos, la capacidad de proceso y los tiempos de producción no son medidas.
 
 | Operación | Solución de estudio y control |
 | --- | --- |
-| CIG-02 · desbarbado | Cuchilla radial especial UT-CIG-DEB-01, desde ambas bocas, seguida de lavado y filtración. Se contemplan probetas de las intersecciones de 75,3° y 87,4° y una óptica axial con especificación funcional; el cálculo de píxeles es muestreo geométrico, no prueba de detección. El ciclo calculado no acredita ejecución ni detección real. |
+| CIG-02 · desbarbado | Cuchilla radial especial UT-CIG-DEB-01, desde ambas bocas, con muelle de 40 N constantes, corte al retroceder, volumen recogido, filtro, silueta y aire con testigo seco. Las probetas de 75,342°, 83,509° y 87,441° se seccionan al preparar la cuchilla. Los píxeles de 0,15 mm son muestreo geométrico si hay contraste. El ciclo calculado no acredita que esas comprobaciones se hayan ejecutado. |
 | CIG-03 · inducción | Inductores por familia de muñón, rotación y temple posterior. El cálculo térmico unidimensional usa 10 kHz, propiedades elegidas y un calentamiento inicial de 13,1 s por muñón. No predice HRC ni d450; la capa e integridad requieren control de probeta y el ciclo incluye hipótesis de indexado. |
 | CIG-04 · rectificado | Muela CBN vitrificada Ø650 mm, 45 m/s y avance inicial 0,004 mm/rev, sin invadir el acuerdo. El cálculo térmico es preliminar; añadir control metalográfico en probeta para el daño térmico y medir la capa final. |
 | CIG-05 · equilibrado | Medir dos planos y corregir dentro de las zonas comprobadas. Para el CAD nominal, la [corrección elegida](../data/fabricacion/equilibrado-estudio.json) emplea un bolsillo de fondo plano en el primer plano y tres en el segundo. El residual calculado no sustituye la medición física; comprobar geometría ante cambios de corrección y medir de nuevo. |
@@ -1225,14 +1225,16 @@ físicos, la capacidad de proceso y los tiempos de producción no son medidas.
 Las referencias de equipo y sus límites están en
 [producción preliminar](../data/emplazamiento/produccion-preliminar.json).
 En las [soluciones de procesos posteriores](../data/fabricacion/soluciones-procesos-posteriores.json)
-quedan pendientes la presión de contacto del talón de UT-CIG-DEB-01 y la
+el talón de UT-CIG-DEB-01 queda definido como 40 N constantes en 0,275 mm de
+retracción; la marca se juzga con el calibre y la probeta. Sigue pendiente la
 envolvente de giro alrededor del eje de muñequilla para contrastar el encaje
 en la FLEX 1.5. La medición nominal del 2026-11-04 deja la semiextensión
 máxima de arista en 3,238 mm, cubierta por los 4,2 mm pasados el nudo. Esa
 misma carrera cubre la semiextensión analítica en Ø4,95 mm y en Ø5,05 mm; el
 sólido medido sigue siendo el nominal. El cono de 0,910 mm vale solo para el
 apoyo de la red 1. Las ocho bocas dan 0 mm de curva oculta en la muestra, y
-eso no prueba la detección. No libera la parada.
+eso no prueba la detección. La parada sigue retenida hasta la probeta, el
+volumen recogido y el testigo seco.
 Estas estimaciones no habilitan por sí solas la producción ni garantizan una
 pieza conforme.
 ## Fichas de operación y escenario de ruta completa
@@ -1319,7 +1321,7 @@ sus límites; no se vuelve a adoptar CoroBore de radio incompatible.
 | 2 · CIG-02M | Mismo conjunto; máquina funcional de doble plato excéntrico sincronizado | CIG-EXC | 144,7 / 576,7 |
 | 3 · CIG-02E | Conjunto DCMT, inversión sobre apoyos premecanizados | CIG-EXT | 121,4 / 425,4 |
 | 4 · CIG-02T | CoroDrill 861 Ø5 y 930-V40-S-06-068; centro indexable con refrigeración interior | CIG-TAL | 39,8 / 461,8 |
-| 5 · CIG-02D | UT-CIG-DEB-01, piloto corto, óptica funcional, purga y filtro; banco de conductos | CIG-DEB | 570,1 / 974,1 |
+| 5 · CIG-02D | UT-CIG-DEB-01, piloto corto, óptica funcional, purga, filtro y aire seco; banco de conductos | CIG-DEB | 610,1 / 1014,1 |
 | 6 · CIG-03 | Inductores por familia, fuente y giro funcionales de la receta preliminar | CIG-TERM | 567,9 / 807,9 + R |
 | 7 · CIG-04 | CBN Ø650, 45 m/s; rectificadora orbital y lunetas, sin centros añadidos | CIG-RECT | 611,5 / 971,5 |
 | 8 · CIG-05 | Equilibradora funcional y fresa Ø10 para cuatro bolsillos nominales; nueva medida | CIG-EQ | 207,3 / 499,3 |
@@ -1353,15 +1355,23 @@ de muñones y limpieza; por ello no se usa para el tiempo base.
 fundamenta esa alternativa, sin cualificarla para esta pieza.
 [Kempf HSD](https://www.kempf-tools.de/en/Tools/Deburring-Tools/Force-Controlled-Deburring-Tools/HSD-High-Speed-Deburring/)
 es otro candidato a aplicación; su campo publicado no demuestra este acceso.
-Una piedra nominal Ø5 no se considera introducible en Ø4,95. El especial mantiene
-pendientes presión del talón, barrido y recepción del filo; no se declara capaz.
+Una piedra nominal Ø5 no se considera introducible en Ø4,95. El especial
+entra con el filo retenido 0,275 mm, deja 0,125 mm entre el cuerpo y la pared
+en Ø4,95, apoya el talón a 40 N y corta al retroceder. La misma relación vale
+en las cuatro redes. La probeta de preparación, en los tres ángulos de cruce,
+recibe el filo: rotura 0,05–0,25 mm, sin marca que saque el conducto de la
+ventana. El disparo a 0,135 N·m anula la pasada y pide otra probeta. Esa
+entrada no está recorrida en pieza.
 
 Tras ambas bocas de cada red: rotura exterior, pasada interior desde ambas
-bocas, purga en dos sentidos, pulsos en conos, filtro, inspección óptica y
-secado. La óptica frontal funcional y las probetas seccionadas son las del
-estudio existente, no una aceptación acreditada por contar píxeles. El filtro
-detecta material extraído, no demuestra ausencia de rebaba adherida. Sin
-demostrar cobertura y método de control, retener antes de inducción.
+bocas, purga en dos sentidos, pulsos en conos, filtro, silueta y 5 s de aire
+seco por sentido. Cada sentido de purga dura 10 s y se acepta si se recogen
+al menos 0,385 L en la boca abierta. El papel de salida tiene que seguir seco
+y la óptica no puede ver película. Una protrusión de 0,15 mm debe ocupar al
+menos cuatro píxeles si hay contraste; por debajo de ese tamaño, la textura
+y una rebaba que no entre en la silueta quedan en la probeta y el filtro.
+La probeta no sustituye la silueta ni el filtro de esa pieza. Si falla
+cualquiera de esas comprobaciones, la pieza no entra en inducción.
 No se incorpora tercera boca ni tapón. No hay liberación industrial implícita.
 
 El tiempo de inducción conserva calor/indexado y añade como supuestos de
@@ -1399,7 +1409,7 @@ para recursos individuales; en lavado CIG el lote es seis. Se conserva
 preparación independiente incluso cuando compartirla pudiera reducirla.
 El resultado calculado no selecciona número de máquinas ni personal.
 
-La suma secuencial sin colas es 285474,4 s para culata y 6591,7 s + R para
+La suma secuencial sin colas es 285474,4 s para culata y 6631,7 s + R para
 cigüeñal. La preparación amortizada añade respectivamente 465 y 1020 s/pieza
 de ocupación equivalente distribuida entre recursos, no residencia de cada
 pieza en la primera tanda. El lavado CIG ocupa 202 s por ciclo de seis:
@@ -1843,7 +1853,7 @@ la consulta guardada de un apoyo no acredita acceso a hombros de muñequilla.
 
 El script de ruta conserva el antecedente numérico, pero añade
 `ciguenal_sin_montaje_excentrico_acreditado`: residencia del resto del
-escenario 6.015,052 s más la residencia de estudio de CIG-02M, R y
+escenario 6.055,052 s más la residencia de estudio de CIG-02M, R y
 esperas/retenciones. Preparación del resto: 900 s/pieza. Las antiguas
 144,689 s de corte y 576,689 s de residencia no se adoptan. El desarrollo
 A–F registra 5.973,833 s hasta Ø60,6 mm y 6.732,099 s con acabado R0,8,
@@ -1894,22 +1904,28 @@ esta pieza ni permite seleccionar máquina o tiempo. Las rpm calculadas no
 son un límite admisible. Los estados intermedios, contrapesado en dos planos,
 sincronismo y barridos del útil siguen condicionando CIG-02M.
 
-UT-CIG-DEB-01 sigue como candidato, sin liberar inducción. El talón necesita
-área efectiva bajo carga, ley del muelle en contacto y reparto de fuerzas:
-`p = N_contacto/A_efectiva`. Los 40 N en libre no permiten calcular esa p ni
-elegir un área que aparente cumplir. La demostración requerida es el barrido
-y retorno en las cuatro redes, en Ø4,95 y Ø5,05 y con entrada excéntrica,
-seguido de probetas seccionadas que comprueben filo, huella y rebaba adherida.
-La óptica pedida debe enfocar 19,325–78,564 mm con iluminación que permita
-ver la silueta desde ambas bocas. Sus 5,319 píxeles teóricos para 0,15 mm no
-prueban contraste ni detección; hay que mostrar defectos conocidos en todas
-las regiones de cruce. Un filtro limpio no libera una región oculta.
+UT-CIG-DEB-01 sigue como candidato, sin liberar inducción. El talón es un
+muelle de fuerza constante de 40 N desde el tope libre hasta 0,275 mm de
+retracción. El área del talón no es cota del estudio: la marca la aceptan el
+calibre Ø4,95–5,05 y la probeta seccionada. La entrada retiene el filo esos
+0,275 mm, de modo que queda 0,05 mm dentro de la pared en Ø4,95 y el cuerpo
+deja 0,125 mm en el lado excéntrico. En el cruce el talón pierde la pared, el
+muelle lleva el filo al tope libre y el corte es al retroceder; al recuperar
+la pared el filo vuelve a la holgura y sale. La carrera axial cubierta por
+4,2 mm vale para las cuatro redes y para los dos extremos de diámetro. Al
+preparar cada cuchilla, y de nuevo si el husillo alcanza 0,135 N·m, la probeta
+secciona 75,342°, 83,509° y 87,441°, con una entalla de 0,15 mm que la óptica
+tiene que ver y otra menor que queda fuera de la silueta. La óptica pedida
+enfoca 19,325–78,564 mm. Sus 5,319 píxeles teóricos para 0,15 mm cuentan el
+muestreo si el contraste existe. Cada sentido exige al menos 0,385 L recogidos
+en 10 s; el aire filtrado ocupa los 5 s siguientes y el papel seco es el
+testigo. Esas comprobaciones añaden 40 s al banco y no están ejecutadas. El
+tiempo de banco queda en 1014,133 s/pieza, auxiliares incluidos, sin duración
+de retención. Un fallo de silueta, filtro, calibre, volumen, testigo o probeta
+vigente deja la pieza fuera de inducción.
 [COFA-X](https://www.heule.com/en/tools/deburring/x-bores/cofa-x) mantiene el
 mínimo publicado Ø5: no cubre toda la ventana. No se adopta AFM sin flujo y
-retirada de medio definidos. El tiempo de banco de 974,133 s/pieza, incluidos
-auxiliares, sigue siendo escenario, sin duración de retención. La secuencia
-conserva purga bidireccional, limpieza de ambos conos, inspección y secado
-antes de inducción; el secado necesita comprobarse, no deducirse del filtro.
+retirada de medio definidos.
 
 El [revenido descrito por Bodycote](https://www.bodycote.com/what-we-do/precision-heat-treatment/hardening-and-tempering-atmosphere-vacuum/tempering/)
 fundamenta ajustar propiedades después del temple, pero no ratifica 170 °C/2 h
@@ -1922,7 +1938,7 @@ demuestran manipulación segura. Tras el tratamiento se retiene si la retirada
 necesaria sale de 0,15–0,45 mm; la profundidad austenizada no acredita d450.
 
 Las sumas reproducidas siguen siendo 285.474,369 s de residencia secuencial
-CUL y 6.591,741 s + R para CIG, sin colas ni retenciones. Preparación separada:
+CUL y 6.631,741 s + R para CIG, sin colas ni retenciones. Preparación separada:
 465 y 1.020 s/pieza respectivamente. No se descuentan preparaciones compartidas:
 no está definida una agrupación que conserve referencias y herramienta.
 Los casos propios de extremos, torneado y excentricidad se conservan; el
@@ -2567,4 +2583,4 @@ y enlazada en [`casos-comprobacion-amarres.json`](../data/fabricacion/casos-comp
      - *Capa 9 ($r_{\text{cut}} = 30,30\text{ mm}$) + ascenso acuerdo H4 ($\theta^* = 32,7436^\circ$, `04-PM`):* $532,920\text{ rev} = 133,230\text{ s}$.
      - *Subtotal premecanizado a $\varnothing 60,6\text{ mm}$ (reserva para `CIG-03`/`CIG-04`):* **$4.773,833\text{ rev} = 1.193,458\text{ s}$ por muñequilla** (**$4.773,833\text{ s}$ en las 4 muñequillas**).
      - *Escalón exterior $r \in [35,50;\,31,50]\text{ mm}$ + barrido $0^\circ\text{–}90^\circ$ del acuerdo $R = 1,50\text{ mm}$ y cilindrado a $\varnothing 60,0\text{ mm}$ con `DCMT 07 02 08-PM`:* $758,266\text{ rev} = 189,566\text{ s}$ por muñequilla (**$5.532,099\text{ s}$ de corte total en las 4 muñequillas**).
-   - Sumando los auxiliares desglosados para las 4 muñequillas (`aproximacion = 240 s`, `cambios = 180 s`, `manipulacion = 420 s`, `control = 360 s`; total $1.200\text{ s}$), la residencia de estudio de `CIG-02M` queda en **$5.973,833\text{ s/pieza}$ hasta la reserva $\varnothing 60,6\text{ mm}$** (o **$6.732,099\text{ s/pieza}$ incluyendo el acabado con `R0,8`**), más $2.400\text{ s/lote}$ de preparación ($120\text{ s/pieza}$ en lote de $20$), situando la residencia secuencial completa de la ruta de cigüeñal con este desarrollo en **$12.015,052\text{ s} + R$** (frente al resto de operaciones sin `CIG-02M` de $6.041,219\text{ s} + R$ y conservando en la tabla principal el antecedente de $6.591,741\text{ s} + R$ como referencia histórica).
+   - Sumando los auxiliares desglosados para las 4 muñequillas (`aproximacion = 240 s`, `cambios = 180 s`, `manipulacion = 420 s`, `control = 360 s`; total $1.200\text{ s}$), la residencia de estudio de `CIG-02M` queda en **$5.973,833\text{ s/pieza}$ hasta la reserva $\varnothing 60,6\text{ mm}$** (o **$6.732,099\text{ s/pieza}$ incluyendo el acabado con `R0,8`**), más $2.400\text{ s/lote}$ de preparación ($120\text{ s/pieza}$ en lote de $20$), situando la residencia secuencial completa de la ruta de cigüeñal con este desarrollo en **$12.028,885\text{ s} + R$** (resto vigente del escenario $6.055,052\text{ s} + R$, ya con los $40\text{ s}$ de secado de conductos, más $5.973,833\text{ s}$ de `CIG-02M`). La tabla principal queda en $6.631,741\text{ s} + R$. Antes de ese secado la tabla era $6.591,741\text{ s} + R$; el texto citaba un resto de $6.041,219\text{ s}$ y una suma de $12.015,052\text{ s}$, calculados con una exclusión de `CIG-02M` que ya no es la del script.

@@ -80,10 +80,10 @@
       "estado_pieza": "Conductos tras taladrar ambas bocas de cada red",
       "referencias_y_apoyos": "Mismas referencias de V con ambas bocas libres; guía coaxial propia de cuchilla que no actúe como tapón.",
       "aprietes_de_estudio": "Precargas de CIG-TAL y guía apoyada fuera de la boca.",
-      "cargas_hipoteticas": "Cuchilla 27 N de corte y muelle 40 N de referencia existente, sensibilidad ×2; fuerza real de talón no deducible de muelle libre. Chorro máximo supuesto 50 N por boca.",
-      "posiciones_criticas": "Cruces 75,3/87,4°, entrada excéntrica y retorno; ocho accesos.",
-      "salidas": "Presión efectiva talón, flexión útil, contacto, huella y detección de rebaba/residuo.",
-      "pendientes": "Área y carga de talón; afilado, acceso barrido completo, foco/contraste óptico. No libera inducción.",
+      "cargas_hipoteticas": "Cuchilla 27 N de corte. El talón transmite 40 N constantes mientras apoya; no hay área de talón ni presión de contacto. Sensibilidad ×2 del corte. Chorro máximo supuesto 50 N por boca.",
+      "posiciones_criticas": "Cruces 75,342°, 83,509° y 87,441°, entrada con filo retenido 0,275 mm y retorno; ocho accesos.",
+      "salidas": "Calibre Ø4,95–5,05, probeta seccionada, silueta, filtro, volumen recogido y testigo de secado. La flexión del útil queda en 400 MPa de estudio.",
+      "pendientes": "Faltan la probeta de preparación, el volumen recogido por sentido y el papel seco. Sin ellos la pieza no entra en inducción. El tiempo de banco no libera la parada.",
       "capacidad_acreditada": false
     },
     "CIG-TERM": {

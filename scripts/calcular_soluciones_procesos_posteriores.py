@@ -538,6 +538,16 @@ def main():
     entry_edge = RADIO_FILO_LIBRE_MM - EXCENTRICIDAD_ENTRADA_MM
     require(entry_body <= radius_min - 0.05, "El cuerpo no entra en Ø4,95")
     require(entry_edge <= radius_min - 0.05, "El filo libre no entra excéntrico")
+    gap_cuerpo_mm = radius_min - entry_body
+    retraccion_mm = RADIO_FILO_LIBRE_MM - (radius_min - HOLGURA_FILO_APOYADO_MM)
+    retraccion_mayor_mm = RADIO_FILO_LIBRE_MM - (
+        radius_max - HOLGURA_FILO_APOYADO_MM
+    )
+    require(gap_cuerpo_mm > 0, "El cuerpo roza la pared en Ø4,95")
+    require(
+        retraccion_mm > retraccion_mayor_mm > 0,
+        "La retracción de entrada no la gobierna Ø4,95",
+    )
     breaks = {
         "en_diametro_min_mm": RADIO_FILO_LIBRE_MM - radius_min,
         "en_diametro_max_mm": RADIO_FILO_LIBRE_MM - radius_max,
@@ -575,6 +585,9 @@ def main():
         / 4.0
     )
     require(drag > chip_mass * 9.81, "2 m/s no arrastran una esfera de 0,5 mm")
+    purga_s_red = 20
+    secado_s_red = 10
+    volumen_direccion_l = flow_l_min * (purga_s_red / 2.0) / 60.0
     annulus_mm2 = math.pi * (radius_min**2 - tube_radius**2)
     cone_h = radius_max / math.tan(math.radians(70.0))
     cone_mm3 = math.pi * radius_max**2 * cone_h / 3.0
@@ -835,12 +848,27 @@ def main():
                 "fuerza_de_corte_N": r3(force_n),
                 "tension_de_flexion_MPa": r3(stress),
                 "muelle_en_el_tope_libre_N": FUERZA_MUELLE_LIBRE_N,
-                "comprobacion_pendiente_del_talon": (
-                    "Definir el área efectiva del talón y la fuerza que transmite "
-                    "al apoyar; comprobar su presión frente al límite admisible "
-                    "justificado para el material y estado de la pieza. Los 40 N "
-                    "registrados son la fuerza en el tope libre y no cierran "
-                    "esa comprobación."
+                "muelle": (
+                    f"Muelle de fuerza constante {FUERZA_MUELLE_LIBRE_N:g} N "
+                    f"desde el tope libre hasta {r3(retraccion_mm)} mm de "
+                    "retracción. Es especificación del útil: una rigidez positiva "
+                    "aumentaría la fuerza por encima del único valor conocido. "
+                    "La fuerza del talón es esa cifra en todo el apoyo. No se "
+                    "calcula p = N/A: el área del talón no es una cota del "
+                    "estudio y no se elige para aparentar un límite."
+                ),
+                "entrada_y_retirada": (
+                    f"Antes de la boca el filo se retiene {r3(retraccion_mm)} mm "
+                    f"por detrás del tope libre. Así queda {HOLGURA_FILO_APOYADO_MM:g} mm "
+                    "dentro de la pared en Ø4,95 mm, y más holgura en Ø5,05 mm. "
+                    f"En el lado excéntrico el cuerpo deja {r3(gap_cuerpo_mm)} mm "
+                    "hasta esa pared. Al apoyar el talón, el filo permanece "
+                    f"{HOLGURA_FILO_APOYADO_MM:g} mm dentro de la pared de ese "
+                    "diámetro. En el cruce el talón pierde la pared, el muelle "
+                    "lleva el filo al tope libre y corta al retroceder. Al "
+                    "recuperar la pared, el filo vuelve a la holgura y sale sin "
+                    "el tope libre. La carrera axial ya comprobada cubre la "
+                    "semiextensión de las cuatro redes."
                 ),
                 "helice_mm_por_vuelta": AVANCE_HELICE_MM_REV,
                 "rpm": RPM_DESBARBADO,
@@ -857,10 +885,19 @@ def main():
             "evacuacion": {
                 "chorro": (
                     f"El conducto necesita {r3(flow_l_min)} L/min para sostener "
-                    "2 m/s en Ø4,95 mm. La boquilla no obtura la boca y por eso "
-                    "su caudal de suministro es mayor: la fracción que entra no "
-                    "está medida. La otra boca queda abierta. Lo cierra la "
-                    "prueba de la esfera, no el caudal nominal."
+                    "2 m/s en Ø4,95 mm. La boquilla no obtura la boca y la otra "
+                    f"queda abierta. Cada sentido dura {purga_s_red / 2:g} s. "
+                    f"Se acepta si en la boca de salida se recogen al menos "
+                    f"{r3(volumen_direccion_l)} L en ese tiempo. Un suministro "
+                    "mayor no sustituye ese volumen. La esfera de 0,5 mm sigue "
+                    "siendo el defecto libre de prueba, no una rebaba adherida."
+                ),
+                "secado": (
+                    f"Tras el líquido, aire filtrado seco {secado_s_red / 2:g} s "
+                    f"por sentido. En esos {secado_s_red / 2:g} s, un papel seco en la boca "
+                    "de salida tiene que seguir seco y la óptica no puede ver "
+                    "película. El fluido de los conductos es agua sin aditivo "
+                    "que deje residuo al evaporar. Un filtro limpio no seca."
                 ),
                 "cono": (
                     f"Tubo rígido de Ø{TUBO_LAVADO_OD_MM} mm hasta el tramo "
@@ -903,16 +940,22 @@ def main():
                 "aceptacion_optica": (
                     "Desde las dos bocas de cada red, una protrusión de 0,15 mm "
                     "hacia el hueco debe ocupar al menos cuatro píxeles de la "
-                    "silueta. Por debajo de 0,15 mm la silueta no se da por "
-                    "sensible. La textura de la pared en incidencia rasante no "
-                    "forma parte de la aceptación."
+                    "silueta. Eso es resolución geométrica si el contraste existe. "
+                    "Por debajo de 0,15 mm, la textura de la pared y una rebaba "
+                    "adherida que no entre en la silueta no se dan por detectadas. "
+                    "Esas zonas las cierran la probeta de preparación y el filtro, "
+                    "no la óptica de la pieza."
                 ),
                 "probeta": (
-                    "Al preparar cada cuchilla se seccionan probetas representativas de las redes "
-                    "de 75,342°, 83,509° y 87,441°. No hay prueba de monotonía entre "
-                    "esos ángulos. A 20 aumentos, la rotura queda entre "
-                    "0,05 y 0,25 mm, sin grieta. La probeta no sustituye la "
-                    "silueta ni el filtro de esa pieza."
+                    "Al preparar cada cuchilla, y otra vez si el husillo alcanza "
+                    f"{r4(2.0 * force_n * 0.0025)} N·m, se seccionan probetas de "
+                    "75,342°, 83,509° y 87,441° con una entalla de 0,15 mm y otra "
+                    "menor. A 20 aumentos, la rotura queda entre 0,05 y 0,25 mm, "
+                    "sin grieta ni marca que saque el conducto de Ø4,95–5,05 mm. "
+                    "La entalla de 0,15 mm tiene que verse en la óptica; la menor "
+                    "se registra como no aceptada por silueta. La probeta no "
+                    "sustituye la silueta ni el filtro de esa pieza. El disparo "
+                    "de par anula la pasada."
                 ),
                 "par_de_husillo_Nm": r4(force_n * 0.0025),
                 "umbral_de_parada_Nm": r4(2.0 * force_n * 0.0025),
@@ -922,10 +965,16 @@ def main():
                 "Chaflán de las dos bocas con el piloto corto.",
                 "Pasada helicoidal interior desde cada boca, talón apoyado, corte al retroceder.",
                 "Chorro en los dos sentidos y pulsos del tubo en los dos conos.",
-                "Filtro, silueta desde las dos bocas y secado.",
-                "Si falla la silueta, el filtro, el calibre de boca o la probeta de preparación, la pieza no entra en inducción.",
+                "Filtro, silueta desde las dos bocas y aire hasta el testigo seco.",
+                "Si fallan la silueta, el filtro, el calibre, el volumen recogido, el testigo de secado o la probeta vigente, la pieza no entra en inducción.",
             ],
             "calibre_de_boca": "Después del desbarbado, Ø4,95–5,05 mm en cada boca.",
+            "tiempos_anadidos_s": {
+                "rotura_exterior": 8 * 5,
+                "pulsos_cono": 8 * 6,
+                "purga_bidireccional": 4 * purga_s_red,
+                "secado_aire": 4 * secado_s_red,
+            },
         },
         "induccion": {
             "estado": "receta_inicial_de_estudio",

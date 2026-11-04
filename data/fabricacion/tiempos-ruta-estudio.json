@@ -382,21 +382,21 @@
       "id": "CIG-02D",
       "recurso": "banco_conductos",
       "caso": "CIG-DEB",
-      "proceso_s": 570.133,
+      "proceso_s": 610.133,
       "auxiliares_s": {
         "aproximacion": 80,
         "cambios": 24,
         "manipulacion": 60,
         "control": 240
       },
-      "residencia_s_pieza": 974.133,
+      "residencia_s_pieza": 1014.133,
       "intervalo_escenario_s": [
-        779.306,
-        1461.2
+        811.306,
+        1521.2
       ],
       "piezas_simultaneas": 1,
-      "ocupacion_s_ciclo": 974.133,
-      "ocupacion_equivalente_s_pieza": 974.133,
+      "ocupacion_s_ciclo": 1014.133,
+      "ocupacion_equivalente_s_pieza": 1014.133,
       "preparacion_s_lote": 1800,
       "piezas_lote_preparacion": 20,
       "preparacion_amortizada_s_pieza": 90.0
@@ -531,11 +531,11 @@
       }
     },
     "CIG": {
-      "residencia_secuencial_s_sin_colas": 6591.741,
+      "residencia_secuencial_s_sin_colas": 6631.741,
       "preparacion_amortizada_s_pieza": 1020.0,
       "adicion_no_resuelta": "R de receta térmica y espera de lote",
       "ocupacion_por_recurso_s_pieza": {
-        "banco_conductos": 974.133,
+        "banco_conductos": 1014.133,
         "centro_conductos": 461.754,
         "equilibrado": 499.266,
         "induccion": 807.914,
@@ -552,10 +552,10 @@
   "ciguenal_sin_montaje_excentrico_acreditado": {
     "operacion_excluida": "CIG-02M",
     "evidencia": "data/fabricacion/comprobacion-montaje-excentrico.json",
-    "residencia_resto_escenario_s": 6015.052,
+    "residencia_resto_escenario_s": 6055.052,
     "preparacion_resto_escenario_s_pieza": 900.0,
     "ocupacion_resto_por_recurso_s_pieza": {
-      "banco_conductos": 974.133,
+      "banco_conductos": 1014.133,
       "centro_conductos": 461.754,
       "equilibrado": 499.266,
       "induccion": 807.914,
@@ -614,8 +614,8 @@
       "residencia_CIG_02M_con_acabado_D60_0_s": 6732.099,
       "preparacion_CIG_02M_s_lote": 2400,
       "preparacion_CIG_02M_amortizada_s_pieza": 120.0,
-      "residencia_secuencial_CIG_con_premecanizado_1212_s_sin_R": 11988.885,
-      "residencia_secuencial_CIG_con_acabado_1212_s_sin_R": 12747.151,
+      "residencia_secuencial_CIG_con_premecanizado_1212_s_sin_R": 12028.885,
+      "residencia_secuencial_CIG_con_acabado_1212_s_sin_R": 12787.151,
       "preparacion_total_CIG_amortizada_s_pieza": 1020.0
     }
   },

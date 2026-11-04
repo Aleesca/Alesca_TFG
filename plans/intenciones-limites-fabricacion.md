@@ -60,29 +60,21 @@ sin cambiar los requisitos de pieza.
 
 ### 2. Fundamentar el desbarbado, la limpieza y el control interior
 
-Revisar UT-CIG-DEB-01 y el piloto corto ya propuestos antes de sustituirlos.
-Concretar área y fuerza efectiva del talón, presión admisible justificada,
-resistencia y recepción del filo, entrada excéntrica, barrido y retirada en
-las cuatro redes y en toda la ventana de diámetro. La fuerza del muelle en
-libre no equivale a la carga de contacto del talón.
-
-Definir qué observa la óptica desde cada boca, foco, contraste, cobertura y
-umbral de detección; distinguir cálculo geométrico de evidencia de detección.
-Relacionar probetas, inspección y extracción de residuos sin asumir que un
-filtro limpio demuestra ausencia de rebaba adherida. Precisar purga,
-limpieza de conos, secado y controles anteriores a inducción.
-
-Si el especial no resulta justificable, comparar las alternativas existentes
-con las mismas restricciones de acceso y limpieza. COFA-X no cubre por sí
-solo el extremo inferior de diámetro; una piedra nominal Ø5 no se supone
-introducible por Ø4,95; AFM exige resolver flujo, medio retenido y limpieza.
-No añadir tercera boca ni tapón.
-
-Cerrar con método seleccionado, equipo o herramienta funcional, secuencia,
-controles y tiempo por red/pieza fundamentados. Explicitar la demostración
-externa que aún se necesite y mantener la retención antes de inducción
-mientras no exista fundamento para liberar. No repetir la comprobación
-completa de conductos salvo que cambie la geometría o se identifique un error.
+El método de estudio está en `desbarbado_inspeccion_evacuacion` de
+[soluciones de procesos posteriores](../data/fabricacion/soluciones-procesos-posteriores.json),
+en CIG-02D, en CIG-DEB y en la ficha de la ruta. UT-CIG-DEB-01 y el piloto
+corto se mantienen. El talón es un muelle de 40 N constantes en 0,275 mm de
+retracción; la marca la cierran el calibre y la probeta. La entrada retiene
+el filo, el corte es al retroceder y la carrera de 4,2 mm cubre las cuatro
+redes en Ø4,95 y Ø5,05. La óptica acepta una silueta de 0,15 mm si hay
+contraste. Cada sentido de purga se acepta con 0,385 L recogidos en 10 s, y
+el secado con papel seco tras 5 s de aire. La probeta de preparación, el
+volumen recogido, la silueta de cada pieza y el papel seco no están
+ejecutados: sin ellos la pieza no entra en inducción. Los 40 s de aire ya
+están en el banco, 1014,133 s por pieza. No se añade tercera boca ni tapón.
+COFA-X, la piedra Ø5 y AFM siguen fuera del tiempo base. No repetir la
+comprobación completa de conductos salvo que cambie la geometría o se
+identifique un error.
 
 ### 3. Concretar la receta térmica y el término de tiempo R
 
@@ -108,8 +100,9 @@ por qué no existe todavía un tiempo completo adoptable.
 ### 4. Comprobar los amarres afectados y actualizar la ruta de cigüeñal
 
 Revisar las cargas y contactos de los casos afectados por las soluciones
-anteriores, incluidos el montaje excéntrico, el talón
-del desbarbador y los apoyos de inducción y rectificado. Resolver con el
+anteriores. El talón del desbarbador queda en CIG-DEB como 40 N constantes,
+sin presión de contacto. Siguen abiertos el montaje excéntrico y los apoyos
+de inducción y rectificado. Resolver con el
 modelo más sencillo suficiente equilibrio, separación, deslizamiento,
 presión y transmisión de esfuerzos. No confundir esos resultados con
 deformación ni con error de pieza tras descarga.

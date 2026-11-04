@@ -460,7 +460,7 @@
       "recurso": "banco_conductos",
       "caso": "CIG-DEB",
       "herramienta": "UT-CIG-DEB-01 y piloto Ø4,70 existentes; pinza Ø4,1, husillo lento con límite de par 0,135 Nm y guía coaxial; óptica funcional Ø≤2",
-      "condiciones": "30 rpm y hélice 0,3 mm/vuelta, cálculo existente 402,133 s; añade 8 bocas×5 s de rotura exterior, 8×6 s pulsos y 4×20 s purga bidireccional",
+      "condiciones": "30 rpm y hélice 0,3 mm/vuelta, cálculo existente 402,133 s; añade 8 bocas×5 s de rotura exterior, 8×6 s pulsos, 4×20 s purga bidireccional y 4×10 s de aire seco",
       "modelo": "desbarbado",
       "base": null,
       "auxiliares_s": {
@@ -471,7 +471,7 @@
       },
       "preparacion_s_lote": 1800,
       "lote": 1,
-      "limite": "Se elige el especial existente frente a AFM/COFA-X. Los 4,2 mm cubren la semiextensión analítica en Ø4,95 y en Ø5,05, y la medida en el sólido nominal. El cono de 0,910 mm solo fija la parada del tubo en el apoyo de la red 1. La muestra de ocultación es 0 mm en las ocho bocas y no prueba la detección. Falta la presión del talón, la entrada y la retirada físicas, y el filo. Retención antes de inducción; no se adopta capacidad."
+      "limite": "Se elige el especial existente frente a AFM/COFA-X. Los 4,2 mm cubren la semiextensión analítica en Ø4,95 y en Ø5,05, y la medida en el sólido nominal. El cono de 0,910 mm solo fija la parada del tubo en el apoyo de la red 1. La muestra de ocultación es 0 mm en las ocho bocas y no prueba la detección. El talón apoya a 40 N constantes durante 0,275 mm de retracción; la marca la cierran el calibre y la probeta. La entrada retiene el filo 0,275 mm y deja 0,125 mm de cuerpo en Ø4,95; el corte es al retroceder y la retirada recupera la holgura de 0,05 mm. Cada sentido exige 0,385 L recogidos en 10 s y 5 s de aire con papel seco. La silueta pide cuatro píxeles en 0,15 mm si hay contraste. La probeta, el volumen y el testigo no están ejecutados y quedan fuera del tiempo de pieza. Retención antes de inducción; no se adopta capacidad."
     },
     {
       "id": "CIG-03",

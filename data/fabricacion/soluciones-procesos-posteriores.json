@@ -369,7 +369,8 @@
       "fuerza_de_corte_N": 27.0,
       "tension_de_flexion_MPa": 400.0,
       "muelle_en_el_tope_libre_N": 40.0,
-      "comprobacion_pendiente_del_talon": "Definir el área efectiva del talón y la fuerza que transmite al apoyar; comprobar su presión frente al límite admisible justificado para el material y estado de la pieza. Los 40 N registrados son la fuerza en el tope libre y no cierran esa comprobación.",
+      "muelle": "Muelle de fuerza constante 40 N desde el tope libre hasta 0.275 mm de retracción. Es especificación del útil: una rigidez positiva aumentaría la fuerza por encima del único valor conocido. La fuerza del talón es esa cifra en todo el apoyo. No se calcula p = N/A: el área del talón no es una cota del estudio y no se elige para aparentar un límite.",
+      "entrada_y_retirada": "Antes de la boca el filo se retiene 0.275 mm por detrás del tope libre. Así queda 0.05 mm dentro de la pared en Ø4,95 mm, y más holgura en Ø5,05 mm. En el lado excéntrico el cuerpo deja 0.125 mm hasta esa pared. Al apoyar el talón, el filo permanece 0.05 mm dentro de la pared de ese diámetro. En el cruce el talón pierde la pared, el muelle lleva el filo al tope libre y corta al retroceder. Al recuperar la pared, el filo vuelve a la holgura y sale sin el tope libre. La carrera axial ya comprobada cubre la semiextensión de las cuatro redes.",
       "helice_mm_por_vuelta": 0.3,
       "rpm": 30.0,
       "banda_axial_mm": 7.54,
@@ -379,7 +380,8 @@
     },
     "bocas_exteriores": "Chaflán con piloto de Ø4,70 mm y 6 mm de entrada, menor que la boca más corta. No llega a la intersección. Rotura de boca 0,10–0,40 mm. El piloto no es un tapón.",
     "evacuacion": {
-      "chorro": "El conducto necesita 2.309 L/min para sostener 2 m/s en Ø4,95 mm. La boquilla no obtura la boca y por eso su caudal de suministro es mayor: la fracción que entra no está medida. La otra boca queda abierta. Lo cierra la prueba de la esfera, no el caudal nominal.",
+      "chorro": "El conducto necesita 2.309 L/min para sostener 2 m/s en Ø4,95 mm. La boquilla no obtura la boca y la otra queda abierta. Cada sentido dura 10 s. Se acepta si en la boca de salida se recogen al menos 0.385 L en ese tiempo. Un suministro mayor no sustituye ese volumen. La esfera de 0,5 mm sigue siendo el defecto libre de prueba, no una rebaba adherida.",
+      "secado": "Tras el líquido, aire filtrado seco 5 s por sentido. En esos 5 s, un papel seco en la boca de salida tiene que seguir seco y la óptica no puede ver película. El fluido de los conductos es agua sin aditivo que deje residuo al evaporar. Un filtro limpio no seca.",
       "cono": "Tubo rígido de Ø3.0 mm hasta el tramo cilíndrico. El cono analítico de Ø5,05 mm mide 0.919 mm y 6.136 mm³, y no es una cara medida. En el apoyo de la red 1 la cara cónica nominal mide 0.910 mm y esa cifra fija la parada del tubo solo en esa boca. Tres pulsos de 2 s por boca.",
       "holgura_del_tubo_mm": 0.49,
       "seccion_anular_mm2": 12.176,
@@ -400,8 +402,8 @@
       ],
       "tamano_de_pixel_mm": 0.0282,
       "pixeles_en_0_15_mm": 5.319,
-      "aceptacion_optica": "Desde las dos bocas de cada red, una protrusión de 0,15 mm hacia el hueco debe ocupar al menos cuatro píxeles de la silueta. Por debajo de 0,15 mm la silueta no se da por sensible. La textura de la pared en incidencia rasante no forma parte de la aceptación.",
-      "probeta": "Al preparar cada cuchilla se seccionan probetas representativas de las redes de 75,342°, 83,509° y 87,441°. No hay prueba de monotonía entre esos ángulos. A 20 aumentos, la rotura queda entre 0,05 y 0,25 mm, sin grieta. La probeta no sustituye la silueta ni el filtro de esa pieza.",
+      "aceptacion_optica": "Desde las dos bocas de cada red, una protrusión de 0,15 mm hacia el hueco debe ocupar al menos cuatro píxeles de la silueta. Eso es resolución geométrica si el contraste existe. Por debajo de 0,15 mm, la textura de la pared y una rebaba adherida que no entre en la silueta no se dan por detectadas. Esas zonas las cierran la probeta de preparación y el filtro, no la óptica de la pieza.",
+      "probeta": "Al preparar cada cuchilla, y otra vez si el husillo alcanza 0.135 N·m, se seccionan probetas de 75,342°, 83,509° y 87,441° con una entalla de 0,15 mm y otra menor. A 20 aumentos, la rotura queda entre 0,05 y 0,25 mm, sin grieta ni marca que saque el conducto de Ø4,95–5,05 mm. La entalla de 0,15 mm tiene que verse en la óptica; la menor se registra como no aceptada por silueta. La probeta no sustituye la silueta ni el filtro de esa pieza. El disparo de par anula la pasada.",
       "par_de_husillo_Nm": 0.0675,
       "umbral_de_parada_Nm": 0.135
     },
@@ -410,10 +412,16 @@
       "Chaflán de las dos bocas con el piloto corto.",
       "Pasada helicoidal interior desde cada boca, talón apoyado, corte al retroceder.",
       "Chorro en los dos sentidos y pulsos del tubo en los dos conos.",
-      "Filtro, silueta desde las dos bocas y secado.",
-      "Si falla la silueta, el filtro, el calibre de boca o la probeta de preparación, la pieza no entra en inducción."
+      "Filtro, silueta desde las dos bocas y aire hasta el testigo seco.",
+      "Si fallan la silueta, el filtro, el calibre, el volumen recogido, el testigo de secado o la probeta vigente, la pieza no entra en inducción."
     ],
-    "calibre_de_boca": "Después del desbarbado, Ø4,95–5,05 mm en cada boca."
+    "calibre_de_boca": "Después del desbarbado, Ø4,95–5,05 mm en cada boca.",
+    "tiempos_anadidos_s": {
+      "rotura_exterior": 40,
+      "pulsos_cono": 48,
+      "purga_bidireccional": 80,
+      "secado_aire": 40
+    }
   },
   "induccion": {
     "estado": "receta_inicial_de_estudio",
@@ -947,6 +955,6 @@
     "results/definicion-piezas/longitudes-cule02.json": "b4933764dc02ee984db2ad8512b7e7ac109d358a13cc949f01e3de167c588314",
     "data/emplazamiento/produccion-preliminar.json": "7e73af77e63e3e5f57a0c6771ae0169f485f337da2550e24a0396ff278d85cf2",
     "data/fabricacion/cobertura-desbarbado-redes-2026-11-04.json": "1cf987841ca89afdd25fb61977450da366498fc8bfb04d0c229cfac1c43efd09",
-    "scripts/calcular_soluciones_procesos_posteriores.py": "c954f5865f6e2c1f9e4ff8c86a82dbddd2edeb464f00ebfec96d6745a4dd659b"
+    "scripts/calcular_soluciones_procesos_posteriores.py": "0ff1e7bd4b3ff3ebd868d11787808af78ae3415b3ad5598fdb2097117bf2eb4d"
   }
 }

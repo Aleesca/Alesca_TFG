@@ -85,13 +85,12 @@ def main():
                 )["bocas"]
             )
         elif model == "desbarbado":
+            added = process["desbarbado_inspeccion_evacuacion"]["tiempos_anadidos_s"]
             t = (
                 process["desbarbado_inspeccion_evacuacion"][
                     "herramienta_UT_CIG_DEB_01"
                 ]["tiempo_de_las_ocho_bocas_s"]
-                + 40
-                + 48
-                + 80
+                + sum(added.values())
             )
         elif model == "induccion":
             t = (
