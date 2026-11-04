@@ -1,0 +1,16 @@
+{
+  "archivo": "data/cad/estudio/ciguenal-estudio.f3d",
+  "sha256": "65f218f8c021fa3fd5007036ee61768d31c059fa3b9a80285312c5e5a4ebcc0c",
+  "procedencia": "Medición mediante Fusion MCP el 2026-11-04. Importación temporal del archivo local, cierre sin guardar y restitución del documento original.",
+  "cuerpo": "P-CIG-5-C estudio: nudos interiores y puntas 140 grados",
+  "caras": 176,
+  "volumen_mm3": 3552030.8532235133,
+  "area_total_mm2": 388759.31951216573,
+  "criterio_exclusion": "Excluir todos los cilindros y conos de radio <=10 mm; no atribuir convección exterior a taladros ni a sus bocas. No se añaden áreas de los útiles.",
+  "caras_excluidas": 34,
+  "area_excluida_mm2": 11803.150643862287,
+  "area_exterior_modelo_mm2": 376956.1688683035,
+  "caja_mm": [726.7, 152.0, 160.0],
+  "guardado": false,
+  "limite": "Geometría nominal del cuerpo de estudio. El cálculo añade por separado la reserva cilíndrica de los nueve muñones; la superficie no acredita exposición uniforme al aire."
+}

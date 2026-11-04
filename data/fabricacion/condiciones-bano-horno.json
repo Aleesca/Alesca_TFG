@@ -1,0 +1,72 @@
+{
+  "estado": "condiciones_de_diseno_del_calculo_de_estudio",
+  "alcance": "Dimensionamiento térmico del baño y residencia del alivio; las elecciones de diseño no son mediciones de una instalación. No selecciona máquina ni acredita HRC, d450 o capacidad de planta.",
+  "bano": {
+    "polimero": "PAG en agua, intervalo de concentración ya adoptado 5–10 %",
+    "temperatura_consigna_C": 30.0,
+    "banda_entrada_C": [25.0, 35.0],
+    "retorno_medio_10s_max_C": 40.0,
+    "presion_ducha_MPa": [0.40, 0.50],
+    "duracion_ducha_por_munon_s": 10.0,
+    "rho_min_diseno_kg_m3": 980.0,
+    "cp_min_diseno_J_kgK": 3500.0,
+    "margen_energia": 1.25,
+    "recuperacion_termica_s": 180.0,
+    "redondeo_caudal_L_min": 10.0,
+    "redondeo_tanque_L": 50.0,
+    "redondeo_enfriador_kW": 5.0,
+    "fundamento_temperatura": "FUCHS, Quenching: Selection Criteria and Influencing Parameters, p. 7, sección 2.2.3: aplicación habitual PAG 25–40 °C. La consigna de 30 °C y la banda de entrada 25–35 °C son elecciones dentro de esa recomendación; los 5 K restantes se reservan al calentamiento MEDIO de retorno durante los 10 s. El balance no acota el pico instantáneo de retorno.",
+    "fundamento_propiedades": "Envolvente de diseño asumida, inferior a las aproximaciones de agua ambiente de 1000 kg/m³ y 4180 J/(kg K). No se atribuye a un producto PAG ensayado. El producto que se use debe satisfacer rho>=980 kg/m³ y cp>=3500 J/(kg K); si no, se recalcula.",
+    "fundamento_margen": "Elección de dimensionamiento: 25 % sobre la energía del modelo de inducción, sin descontar la que queda en el núcleo. El balance atribuye toda esa energía al baño; no es una curva de enfriamiento ni incluye una transformación metalúrgica validada."
+  },
+  "horno": {
+    "temperatura_consigna_aire_C": 177.0,
+    "tolerancia_aire_K": 3.0,
+    "temperatura_inicial_calculo_C": 20.0,
+    "temperatura_inicio_permanencia_C": 160.0,
+    "permanencia_s": 3600.0,
+    "aire_enfriamiento_C": 20.0,
+    "puesto_enfriamiento": "Fuera del horno, con aire y alrededores a 20 °C. La descarga mecanizada incluye el traslado en caliente a este puesto; el modelo no enfría paredes calientes de un horno con una masa desconocida.",
+    "temperatura_fin_enfriamiento_C": 50.0,
+    "velocidad_aire_m_s": 5.0,
+    "factor_transferencia": 0.5,
+    "masa_util_max_kg": 5.0,
+    "rho_acero_kg_m3": 7800.0,
+    "cp_diseno_J_kgK": 600.0,
+    "k_diseno_W_mK": 30.0,
+    "paso_integracion_K": 0.25,
+    "fundamento": "Ovako recomienda 150–180 °C en aire tras inducción; Fett aporta al menos 1 h a temperatura. Se prescribe aire 177±3 °C, reloj de permanencia al alcanzar 160 °C de modelo y enfriamiento hasta 50 °C como fin de proceso, sin atribuir seguridad de contacto manual a ese umbral.",
+    "fundamento_propiedades": "Densidad típica Ovako 7800 kg/m³ aplicada al volumen medido más la reserva cilíndrica calculada. Se conservan cp=600 y k=30 del modelo térmico del estudio, con cp superior a los valores típicos Ovako 460–480 y k inferior a 40–45. Son hipótesis de dimensionamiento, no propiedades certificadas entre 20 y 180 °C. cp modifica la residencia; k solo comprueba Biot en este modelo capacitivo.",
+    "fundamento_transferencia": "Flujo cruzado respecto al eje longitudinal, pieza aislada. Diámetro para Reynolds: diagonal de la caja transversal; masa y área: volumen y superficie medidos con corrección calculada de reserva, no los de un cilindro envolvente. Churchill–Bernstein a temperatura de película. Factor 0,5 elegido para reducir a la mitad hA frente al cilindro ideal; representa margen de exposición y apoyos, no una correlación experimental del cigüeñal. Horno precalentado con aire y paredes entre 174 y 180 °C; el arranque en frío del horno queda fuera del ciclo de pieza. Enfriamiento en puesto exterior con aire y alrededores a 20 °C. Bajo esos contornos, se omiten radiación y convección natural, que ayudan al intercambio. El útil de hasta 5 kg se considera en el mismo nodo térmico que la pieza, con el mismo cp=600 J/(kg K), temperatura inicial de 20 °C y acoplamiento térmico ideal; no se cuenta su área."
+  },
+  "aire": {
+    "presion_Pa": 101325.0,
+    "R_J_kgK": 287.05,
+    "cp_J_kgK": 1006.0,
+    "Pr": 0.71,
+    "mu_referencia_Pa_s": 0.00001716,
+    "T_referencia_K": 273.15,
+    "Sutherland_K": 110.4,
+    "estado": "aproximaciones_de_calculo_de_aire_seco_a_1_atm; no valores exactos atribuidos a NASA"
+  },
+  "manipulacion": {
+    "recorrido_por_trayecto_m": 0.8,
+    "velocidad_m_s": 0.1,
+    "aceleracion_m_s2": 0.25,
+    "trayectos_por_carga_o_descarga": 2,
+    "abrir_puerta_s": 10.0,
+    "tomar_o_soltar_s": 10.0,
+    "posicionar_s": 8.0,
+    "cerrar_puerta_s": 10.0,
+    "comprobar_s": 6.0,
+    "estado": "asignacion_elemental_de_diseno_para_carga_y_descarga_mecanizadas; la descarga incluye traslado en caliente del horno al puesto de enfriamiento y liberacion tras enfriar. Sus segundos se agrupan en el termino descarga de R aunque parte precede al enfriamiento. No cronometraje ni seleccion_de_robot"
+  },
+  "fuentes": {
+    "fuchs_pag": {"url": "https://www.fuchs.com/cl/en/products/download-center/download/file/182851-quenching-selection-criteria-and-influencing-parameters/", "catalogo_id": "6418f81b8b609575312d91f68777950d7cf9c8c83397ad6762c7958ab9cbcc83", "localizador": "PDF p. 7, 2.2.3 Temperature; p. 6, figura 6, PAG 5–15 % a 35 °C"},
+    "ovako": {"url": "https://steelnavigator.ovako.com/steel-grades/42crmo4/", "uso": "banda del alivio y propiedades típicas, sin tiempos de horno"},
+    "fett": {"url": "https://gearsolutions.com/features/tempering-of-induction-hardened-components/", "uso": "177 °C habitual y permanencia aproximada de 1 h o más"},
+    "churchill_bernstein": {"url": "https://doi.org/10.1115/1.3450685", "uso": "correlación de flujo cruzado sobre cilindro, Re Pr > 0,2; extrapolación geométrica explícita al cigüeñal"},
+    "nasa_viscosidad": {"url": "https://www.grc.nasa.gov/www/k-12/airplane/viscosity.html", "uso": "forma de la ley de Sutherland; las constantes SI son aproximaciones declaradas del cálculo"},
+    "nasa_aire": {"url": "https://www.grc.nasa.gov/WWW/k-12/VirtualAero/BottleRocket/airplane/airprop508.html", "uso": "ecuación de estado y propiedades del aire; no certifica el conjunto de constantes elegido"}
+  }
+}

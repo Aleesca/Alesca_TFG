@@ -188,6 +188,21 @@
         "estado": "pendiente",
         "id": null
       }
+    },
+    {
+      "id": "6418f81b8b609575312d91f68777950d7cf9c8c83397ad6762c7958ab9cbcc83",
+      "titulo": "FUCHS quenching selection criteria and influencing parameters",
+      "origen": "https://www.fuchs.com/cl/en/products/download-center/download/file/182851-quenching-selection-criteria-and-influencing-parameters/",
+      "cuaderno": "C6",
+      "revision": "",
+      "nombre_original": "fuchs-quenching-selection-criteria.pdf",
+      "archivo": "pdfs/6418f81b8b609575312d91f68777950d7cf9c8c83397ad6762c7958ab9cbcc83--fuchs-quenching-selection-criteria-and-influencing-parameters.pdf",
+      "incorporada": "2026-11-04T19:16:03+00:00",
+      "sustituye": null,
+      "notebooklm": {
+        "estado": "pendiente",
+        "id": null
+      }
     }
   ]
 }
