@@ -4,6 +4,7 @@
   "bano": {
     "polimero": "PAG en agua, intervalo de concentración ya adoptado 5–10 %",
     "temperatura_consigna_C": 30.0,
+    "temperatura_max_inicio_bloque_C": 30.7,
     "banda_entrada_C": [25.0, 35.0],
     "retorno_medio_10s_max_C": 40.0,
     "presion_ducha_MPa": [0.40, 0.50],
@@ -28,6 +29,7 @@
     },
     "margen_energia": 1.25,
     "recuperacion_termica_s": 180.0,
+    "indexado_de_estudio_s_por_munon": 20.0,
     "redondeo_caudal_L_min": 10.0,
     "redondeo_tanque_L": 50.0,
     "redondeo_enfriador_kW": 5.0,
@@ -84,6 +86,11 @@
     "manipulacion": "Los 44 s auxiliares son plazos máximos asignados al equipo: abrir 10, tomar/soltar 10, posicionar 8, cerrar 10, comprobar 6. Cada maniobra debe confirmarse dentro de su plazo para que la carga o descarga quepa en 60,8 s; una maniobra no confirmada detiene la secuencia y no completa un ciclo válido. Los 16,8 s restantes son cinemática prescrita, no una capacidad acreditada de un robot. No se usan tiempos de garras base vacías para certificar movimientos con esta pieza."
   },
   "fuentes": {
+    "dow_identidad_ucon": {"url": "https://www.dow.com/en-us/pdp.ucon-quenchant-a.85938z.html", "uso": "UCON Quenchant A es un producto comercial de Dow para temple, incluida inducción; no es un organismo ni una norma."},
+    "fuchs_espana_pag": {"url": "https://www.fuchs.com/es/es/producto/product/22775-RENOQUENCH-QZS-SERIES-THERMISOL-QZS-SERIES/", "uso": "Referencia de gama europea miscible en agua para estudiar, sin declarar equivalencia de propiedades de la dilución ni compatibilidad con la ducha del estudio."},
+    "condat_pag": {"url": "https://www.condat-lubricants.com/product/quenching-oils-polymers/heat-treatment-quenching-polymers/", "uso": "Referencia europea de polímeros de temple THERMASOL; no sustituye a los datos de propiedades de la mezcla concreta."},
+    "echa_reach": {"url": "https://echa.europa.eu/regulations/reach/understanding-reach", "uso": "Marco de obligaciones por sustancias y papel de la empresa al fabricar, importar o usar químicos en el EEE; no aprobación general de UCON A."},
+    "echa_clp": {"url": "https://echa.europa.eu/support/mixture-classification", "uso": "Clasificación de mezclas conforme a CLP; separada de usar datos bibliográficos de un fabricante en un cálculo."},
     "nabertherm_uniformidad": {"url": "https://nabertherm.com/en/products/labor/ovens-and-forced-convection/ovens-electrically-heated", "uso": "La uniformidad publicada del espacio de trabajo vacío según DIN 17052-1 no demuestra uniformidad de la carga del estudio; no se selecciona horno."},
     "schunk_tiempos": {"url": "https://schunk.com/at/en/gripping-systems/parallel-gripper/pgn-plus-p/pgn-plus-p-100-1-is-v/p/000000000039318548", "uso": "Referencia de alcance de un dato de catálogo: 0,09 s de cierre y 0,05 s de apertura son movimientos de garras base, sin dedos específicos, válvula, mangueras y PLC. No se trasladan a la manipulación de la pieza ni se selecciona pinza."},
     "ucon_manual": {"url": "https://datasheet.datasheetarchive.com/originals/crawler/chemtool.com/baeb26577b3f0c71eca3299457562852.pdf", "catalogo_id": "47f5859f73986b9efbb1a4c05c66a6b2da0b2f51dea69f5da827e9ad8e46b856", "titulo": "Dow, UCON Quenchants User's Manual, copia archivada", "localizador": "p. 32: propiedades de soluciones; p. 8: aplicaciones; p. 22: condiciones de ducha y tabla 11"},

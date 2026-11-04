@@ -567,6 +567,421 @@
         "ejemplo_nominal_con_incertidumbre_5pct_L_min": 310.0,
         "alcance": "Reparto de demanda energética y cobertura axial requerida, no diseño ni validación de boquillas. El déficit se refiere a caudal total de la zona activa: no es un permiso de desuniformidad local de la película."
       },
+      "balance_dinamico_tanque": {
+        "escenarios": [
+          {
+            "aportacion": "uniforme durante cada ducha",
+            "potencia_util_enfriador_W": 25000.0,
+            "temperatura_inicial_C": 30.0,
+            "energia_inicial_sobre_consigna_J": 0.0,
+            "temperatura_max_tanque_C": 30.55650264212551,
+            "temperatura_final_C": 30.01845549512248,
+            "energia_aportada_J": 4400394.1406896785,
+            "energia_extraida_J": 4381403.436208645,
+            "energia_almacenada_final_J": 18990.70448103454,
+            "residuo_balance_J": -9.313225746154785e-10,
+            "zonas": [
+              {
+                "zona": 1,
+                "temperatura_entrada_ducha_C": 30.0,
+                "temperatura_max_tanque_C": 30.55650264212551,
+                "temperatura_fin_ducha_C": 30.55650264212551,
+                "temperatura_fin_indexado_C": 30.070593992951554,
+                "temperatura_media_tanque_durante_ducha_C": 30.278251321062754,
+                "temperatura_media_retorno_10s_C": 35.24039801100233
+              },
+              {
+                "zona": 2,
+                "temperatura_entrada_ducha_C": 30.0,
+                "temperatura_max_tanque_C": 30.170064364098245,
+                "temperatura_fin_ducha_C": 30.170064364098245,
+                "temperatura_fin_indexado_C": 30.0,
+                "temperatura_media_tanque_durante_ducha_C": 30.085032182049122,
+                "temperatura_media_retorno_10s_C": 32.64859645664706
+              },
+              {
+                "zona": 3,
+                "temperatura_entrada_ducha_C": 30.0,
+                "temperatura_max_tanque_C": 30.116221993791097,
+                "temperatura_fin_ducha_C": 30.116221993791097,
+                "temperatura_fin_indexado_C": 30.0,
+                "temperatura_media_tanque_durante_ducha_C": 30.058110996895547,
+                "temperatura_media_retorno_10s_C": 32.287481248897386
+              },
+              {
+                "zona": 4,
+                "temperatura_entrada_ducha_C": 30.0,
+                "temperatura_max_tanque_C": 30.170064364098245,
+                "temperatura_fin_ducha_C": 30.170064364098245,
+                "temperatura_fin_indexado_C": 30.0,
+                "temperatura_media_tanque_durante_ducha_C": 30.085032182049122,
+                "temperatura_media_retorno_10s_C": 32.648596456647056
+              },
+              {
+                "zona": 5,
+                "temperatura_entrada_ducha_C": 30.0,
+                "temperatura_max_tanque_C": 30.116221993791097,
+                "temperatura_fin_ducha_C": 30.116221993791097,
+                "temperatura_fin_indexado_C": 30.0,
+                "temperatura_media_tanque_durante_ducha_C": 30.05811099689555,
+                "temperatura_media_retorno_10s_C": 32.28748124889739
+              },
+              {
+                "zona": 6,
+                "temperatura_entrada_ducha_C": 30.0,
+                "temperatura_max_tanque_C": 30.170064364098245,
+                "temperatura_fin_ducha_C": 30.170064364098245,
+                "temperatura_fin_indexado_C": 30.0,
+                "temperatura_media_tanque_durante_ducha_C": 30.085032182049122,
+                "temperatura_media_retorno_10s_C": 32.64859645664706
+              },
+              {
+                "zona": 7,
+                "temperatura_entrada_ducha_C": 30.0,
+                "temperatura_max_tanque_C": 30.116221993791097,
+                "temperatura_fin_ducha_C": 30.116221993791097,
+                "temperatura_fin_indexado_C": 30.0,
+                "temperatura_media_tanque_durante_ducha_C": 30.058110996895547,
+                "temperatura_media_retorno_10s_C": 32.287481248897386
+              },
+              {
+                "zona": 8,
+                "temperatura_entrada_ducha_C": 30.0,
+                "temperatura_max_tanque_C": 30.170064364098245,
+                "temperatura_fin_ducha_C": 30.170064364098245,
+                "temperatura_fin_indexado_C": 30.0,
+                "temperatura_media_tanque_durante_ducha_C": 30.085032182049122,
+                "temperatura_media_retorno_10s_C": 32.64859645664706
+              },
+              {
+                "zona": 9,
+                "temperatura_entrada_ducha_C": 30.0,
+                "temperatura_max_tanque_C": 30.50436414429644,
+                "temperatura_fin_ducha_C": 30.50436414429644,
+                "temperatura_fin_indexado_C": 30.01845549512248,
+                "temperatura_media_tanque_durante_ducha_C": 30.25218207214822,
+                "temperatura_media_retorno_10s_C": 34.890710499700454
+              }
+            ]
+          },
+          {
+            "aportacion": "pulso al inicio de cada ducha",
+            "potencia_util_enfriador_W": 25000.0,
+            "temperatura_inicial_C": 30.0,
+            "energia_inicial_sobre_consigna_J": 0.0,
+            "temperatura_max_tanque_C": 30.799456966712487,
+            "temperatura_final_C": 30.01845549512248,
+            "energia_aportada_J": 4400394.1406896785,
+            "energia_extraida_J": 4381403.436208645,
+            "energia_almacenada_final_J": 18990.70448103454,
+            "residuo_balance_J": -9.313225746154785e-10,
+            "zonas": [
+              {
+                "zona": 1,
+                "temperatura_entrada_ducha_C": 30.0,
+                "temperatura_max_tanque_C": 30.799456966712487,
+                "temperatura_fin_ducha_C": 30.55650264212551,
+                "temperatura_fin_indexado_C": 30.070593992951554,
+                "temperatura_media_tanque_durante_ducha_C": 30.677979804419,
+                "temperatura_media_retorno_10s_C": 35.640126494358576
+              },
+              {
+                "zona": 2,
+                "temperatura_entrada_ducha_C": 30.0,
+                "temperatura_max_tanque_C": 30.413018688685224,
+                "temperatura_fin_ducha_C": 30.170064364098245,
+                "temperatura_fin_indexado_C": 30.0,
+                "temperatura_media_tanque_durante_ducha_C": 30.291541526391736,
+                "temperatura_media_retorno_10s_C": 32.855105800989676
+              },
+              {
+                "zona": 3,
+                "temperatura_entrada_ducha_C": 30.0,
+                "temperatura_max_tanque_C": 30.359176318378076,
+                "temperatura_fin_ducha_C": 30.116221993791097,
+                "temperatura_fin_indexado_C": 30.0,
+                "temperatura_media_tanque_durante_ducha_C": 30.237699156084584,
+                "temperatura_media_retorno_10s_C": 32.467069408086424
+              },
+              {
+                "zona": 4,
+                "temperatura_entrada_ducha_C": 30.0,
+                "temperatura_max_tanque_C": 30.413018688685224,
+                "temperatura_fin_ducha_C": 30.170064364098245,
+                "temperatura_fin_indexado_C": 30.0,
+                "temperatura_media_tanque_durante_ducha_C": 30.291541526391732,
+                "temperatura_media_retorno_10s_C": 32.85510580098967
+              },
+              {
+                "zona": 5,
+                "temperatura_entrada_ducha_C": 30.0,
+                "temperatura_max_tanque_C": 30.359176318378076,
+                "temperatura_fin_ducha_C": 30.116221993791097,
+                "temperatura_fin_indexado_C": 30.0,
+                "temperatura_media_tanque_durante_ducha_C": 30.237699156084584,
+                "temperatura_media_retorno_10s_C": 32.467069408086424
+              },
+              {
+                "zona": 6,
+                "temperatura_entrada_ducha_C": 30.0,
+                "temperatura_max_tanque_C": 30.413018688685224,
+                "temperatura_fin_ducha_C": 30.170064364098245,
+                "temperatura_fin_indexado_C": 30.0,
+                "temperatura_media_tanque_durante_ducha_C": 30.291541526391736,
+                "temperatura_media_retorno_10s_C": 32.855105800989676
+              },
+              {
+                "zona": 7,
+                "temperatura_entrada_ducha_C": 30.0,
+                "temperatura_max_tanque_C": 30.359176318378076,
+                "temperatura_fin_ducha_C": 30.116221993791097,
+                "temperatura_fin_indexado_C": 30.0,
+                "temperatura_media_tanque_durante_ducha_C": 30.237699156084584,
+                "temperatura_media_retorno_10s_C": 32.467069408086424
+              },
+              {
+                "zona": 8,
+                "temperatura_entrada_ducha_C": 30.0,
+                "temperatura_max_tanque_C": 30.413018688685224,
+                "temperatura_fin_ducha_C": 30.170064364098245,
+                "temperatura_fin_indexado_C": 30.0,
+                "temperatura_media_tanque_durante_ducha_C": 30.291541526391736,
+                "temperatura_media_retorno_10s_C": 32.855105800989676
+              },
+              {
+                "zona": 9,
+                "temperatura_entrada_ducha_C": 30.0,
+                "temperatura_max_tanque_C": 30.747318468883414,
+                "temperatura_fin_ducha_C": 30.50436414429644,
+                "temperatura_fin_indexado_C": 30.01845549512248,
+                "temperatura_media_tanque_durante_ducha_C": 30.625841306589926,
+                "temperatura_media_retorno_10s_C": 35.26436973414216
+              }
+            ]
+          },
+          {
+            "aportacion": "pulso al inicio de cada ducha",
+            "potencia_util_enfriador_W": 0.0,
+            "temperatura_inicial_C": 30.0,
+            "energia_inicial_sobre_consigna_J": 0.0,
+            "temperatura_max_tanque_C": 34.27637914547102,
+            "temperatura_final_C": 34.27637914547102,
+            "energia_aportada_J": 4400394.1406896785,
+            "energia_extraida_J": 0.0,
+            "energia_almacenada_final_J": 4400394.1406896785,
+            "residuo_balance_J": 0.0,
+            "zonas": [
+              {
+                "zona": 1,
+                "temperatura_entrada_ducha_C": 30.0,
+                "temperatura_max_tanque_C": 30.799456966712487,
+                "temperatura_fin_ducha_C": 30.799456966712487,
+                "temperatura_fin_indexado_C": 30.799456966712487,
+                "temperatura_media_tanque_durante_ducha_C": 30.799456966712487,
+                "temperatura_media_retorno_10s_C": 35.76160365665206
+              },
+              {
+                "zona": 2,
+                "temperatura_entrada_ducha_C": 30.799456966712487,
+                "temperatura_max_tanque_C": 31.21247565539771,
+                "temperatura_fin_ducha_C": 31.21247565539771,
+                "temperatura_fin_indexado_C": 31.21247565539771,
+                "temperatura_media_tanque_durante_ducha_C": 31.21247565539771,
+                "temperatura_media_retorno_10s_C": 33.77603992999565
+              },
+              {
+                "zona": 3,
+                "temperatura_entrada_ducha_C": 31.21247565539771,
+                "temperatura_max_tanque_C": 31.571651973775786,
+                "temperatura_fin_ducha_C": 31.571651973775786,
+                "temperatura_fin_indexado_C": 31.571651973775786,
+                "temperatura_media_tanque_durante_ducha_C": 31.571651973775786,
+                "temperatura_media_retorno_10s_C": 33.80102222577762
+              },
+              {
+                "zona": 4,
+                "temperatura_entrada_ducha_C": 31.571651973775786,
+                "temperatura_max_tanque_C": 31.984670662461006,
+                "temperatura_fin_ducha_C": 31.984670662461006,
+                "temperatura_fin_indexado_C": 31.984670662461006,
+                "temperatura_media_tanque_durante_ducha_C": 31.984670662461006,
+                "temperatura_media_retorno_10s_C": 34.54823493705894
+              },
+              {
+                "zona": 5,
+                "temperatura_entrada_ducha_C": 31.984670662461006,
+                "temperatura_max_tanque_C": 32.34384698083908,
+                "temperatura_fin_ducha_C": 32.34384698083908,
+                "temperatura_fin_indexado_C": 32.34384698083908,
+                "temperatura_media_tanque_durante_ducha_C": 32.34384698083908,
+                "temperatura_media_retorno_10s_C": 34.573217232840925
+              },
+              {
+                "zona": 6,
+                "temperatura_entrada_ducha_C": 32.34384698083908,
+                "temperatura_max_tanque_C": 32.75686566952431,
+                "temperatura_fin_ducha_C": 32.75686566952431,
+                "temperatura_fin_indexado_C": 32.75686566952431,
+                "temperatura_media_tanque_durante_ducha_C": 32.75686566952431,
+                "temperatura_media_retorno_10s_C": 35.320429944122246
+              },
+              {
+                "zona": 7,
+                "temperatura_entrada_ducha_C": 32.75686566952431,
+                "temperatura_max_tanque_C": 33.11604198790238,
+                "temperatura_fin_ducha_C": 33.11604198790238,
+                "temperatura_fin_indexado_C": 33.11604198790238,
+                "temperatura_media_tanque_durante_ducha_C": 33.11604198790238,
+                "temperatura_media_retorno_10s_C": 35.34541223990421
+              },
+              {
+                "zona": 8,
+                "temperatura_entrada_ducha_C": 33.11604198790238,
+                "temperatura_max_tanque_C": 33.529060676587605,
+                "temperatura_fin_ducha_C": 33.529060676587605,
+                "temperatura_fin_indexado_C": 33.529060676587605,
+                "temperatura_media_tanque_durante_ducha_C": 33.529060676587605,
+                "temperatura_media_retorno_10s_C": 36.09262495118554
+              },
+              {
+                "zona": 9,
+                "temperatura_entrada_ducha_C": 33.529060676587605,
+                "temperatura_max_tanque_C": 34.27637914547102,
+                "temperatura_fin_ducha_C": 34.27637914547102,
+                "temperatura_fin_indexado_C": 34.27637914547102,
+                "temperatura_media_tanque_durante_ducha_C": 34.27637914547102,
+                "temperatura_media_retorno_10s_C": 38.91490757302325
+              }
+            ]
+          }
+        ],
+        "contraejemplo_apertura_a_35_C": {
+          "aportacion": "uniforme durante cada ducha",
+          "potencia_util_enfriador_W": 25000.0,
+          "temperatura_inicial_C": 35.0,
+          "energia_inicial_sobre_consigna_J": 5145000.0,
+          "temperatura_max_tanque_C": 35.55650264212551,
+          "temperatura_final_C": 35.55650264212551,
+          "energia_aportada_J": 822641.2187471496,
+          "energia_extraida_J": 250000.0,
+          "energia_almacenada_final_J": 5717641.218747149,
+          "residuo_balance_J": 0.0,
+          "zonas": [
+            {
+              "zona": 1,
+              "temperatura_entrada_ducha_C": 35.0,
+              "temperatura_max_tanque_C": 35.55650264212551,
+              "temperatura_fin_ducha_C": 35.55650264212551,
+              "temperatura_fin_indexado_C": 35.55650264212551,
+              "temperatura_media_tanque_durante_ducha_C": 35.278251321062754,
+              "temperatura_media_retorno_10s_C": 40.24039801100233
+            }
+          ],
+          "cumple_limite_tanque": false,
+          "cumple_limite_retorno_medio": false
+        },
+        "temperatura_max_inicio_bloque_C": 30.7,
+        "comprobacion_inicio_max_sin_enfriador": {
+          "aportacion": "pulso al inicio de cada ducha",
+          "potencia_util_enfriador_W": 0,
+          "temperatura_inicial_C": 30.7,
+          "energia_inicial_sobre_consigna_J": 720299.9999999993,
+          "temperatura_max_tanque_C": 34.97637914547102,
+          "temperatura_final_C": 34.97637914547102,
+          "energia_aportada_J": 4400394.1406896785,
+          "energia_extraida_J": 0.0,
+          "energia_almacenada_final_J": 5120694.1406896785,
+          "residuo_balance_J": -9.313225746154785e-10,
+          "zonas": [
+            {
+              "zona": 1,
+              "temperatura_entrada_ducha_C": 30.7,
+              "temperatura_max_tanque_C": 31.499456966712486,
+              "temperatura_fin_ducha_C": 31.499456966712486,
+              "temperatura_fin_indexado_C": 31.499456966712486,
+              "temperatura_media_tanque_durante_ducha_C": 31.499456966712486,
+              "temperatura_media_retorno_10s_C": 36.46160365665206
+            },
+            {
+              "zona": 2,
+              "temperatura_entrada_ducha_C": 31.499456966712486,
+              "temperatura_max_tanque_C": 31.91247565539771,
+              "temperatura_fin_ducha_C": 31.91247565539771,
+              "temperatura_fin_indexado_C": 31.91247565539771,
+              "temperatura_media_tanque_durante_ducha_C": 31.91247565539771,
+              "temperatura_media_retorno_10s_C": 34.47603992999565
+            },
+            {
+              "zona": 3,
+              "temperatura_entrada_ducha_C": 31.91247565539771,
+              "temperatura_max_tanque_C": 32.27165197377578,
+              "temperatura_fin_ducha_C": 32.27165197377578,
+              "temperatura_fin_indexado_C": 32.27165197377578,
+              "temperatura_media_tanque_durante_ducha_C": 32.27165197377578,
+              "temperatura_media_retorno_10s_C": 34.50102222577762
+            },
+            {
+              "zona": 4,
+              "temperatura_entrada_ducha_C": 32.27165197377578,
+              "temperatura_max_tanque_C": 32.68467066246101,
+              "temperatura_fin_ducha_C": 32.68467066246101,
+              "temperatura_fin_indexado_C": 32.68467066246101,
+              "temperatura_media_tanque_durante_ducha_C": 32.68467066246101,
+              "temperatura_media_retorno_10s_C": 35.248234937058946
+            },
+            {
+              "zona": 5,
+              "temperatura_entrada_ducha_C": 32.68467066246101,
+              "temperatura_max_tanque_C": 33.043846980839085,
+              "temperatura_fin_ducha_C": 33.043846980839085,
+              "temperatura_fin_indexado_C": 33.043846980839085,
+              "temperatura_media_tanque_durante_ducha_C": 33.043846980839085,
+              "temperatura_media_retorno_10s_C": 35.27321723284093
+            },
+            {
+              "zona": 6,
+              "temperatura_entrada_ducha_C": 33.043846980839085,
+              "temperatura_max_tanque_C": 33.456865669524305,
+              "temperatura_fin_ducha_C": 33.456865669524305,
+              "temperatura_fin_indexado_C": 33.456865669524305,
+              "temperatura_media_tanque_durante_ducha_C": 33.456865669524305,
+              "temperatura_media_retorno_10s_C": 36.02042994412224
+            },
+            {
+              "zona": 7,
+              "temperatura_entrada_ducha_C": 33.456865669524305,
+              "temperatura_max_tanque_C": 33.81604198790238,
+              "temperatura_fin_ducha_C": 33.81604198790238,
+              "temperatura_fin_indexado_C": 33.81604198790238,
+              "temperatura_media_tanque_durante_ducha_C": 33.81604198790238,
+              "temperatura_media_retorno_10s_C": 36.045412239904216
+            },
+            {
+              "zona": 8,
+              "temperatura_entrada_ducha_C": 33.81604198790238,
+              "temperatura_max_tanque_C": 34.2290606765876,
+              "temperatura_fin_ducha_C": 34.2290606765876,
+              "temperatura_fin_indexado_C": 34.2290606765876,
+              "temperatura_media_tanque_durante_ducha_C": 34.2290606765876,
+              "temperatura_media_retorno_10s_C": 36.79262495118554
+            },
+            {
+              "zona": 9,
+              "temperatura_entrada_ducha_C": 34.2290606765876,
+              "temperatura_max_tanque_C": 34.97637914547102,
+              "temperatura_fin_ducha_C": 34.97637914547102,
+              "temperatura_fin_indexado_C": 34.97637914547102,
+              "temperatura_media_tanque_durante_ducha_C": 34.97637914547102,
+              "temperatura_media_retorno_10s_C": 39.61490757302325
+            }
+          ]
+        },
+        "duracion_bloque_nueve_zonas_s": 387.918,
+        "carga_termica_media_de_diseno_kW": 11.343619374944394,
+        "margen_medio_para_cargas_auxiliares_kW": 13.656380625055606,
+        "temperatura_inicial_max_para_completar_pieza_sin_enfriador_C": 30.72362085452898,
+        "alcance": "Nodo de tanque perfectamente mezclado y enfriador ideal con capacidad útil constante mientras T>consigna. El pulso acota el pico del nodo frente a repartir la misma energía durante 10 s. No verifica estratificación ni temperatura local del retorno. Bomba, tuberías, paredes y ambiente no se añaden como calor medido: su carga media conjunta debe caber en el margen indicado y se debe verificar su perfil transitorio."
+      },
       "potencia_hidraulica_ducha_a_0_5MPa_kW": 2.416666666666667,
       "limite": "Caudal mínimo de capacidad térmica, no caudal metalúrgicamente cualificado. La presión debe existir a la entrada de la ducha; no se deduce caudal de ella ni se dimensiona bomba sin pérdidas y rendimiento. La distribución del chorro y h(T) de temple siguen sin validar."
     },
@@ -588,9 +1003,13 @@
       "factor_conductancia_min_para_150_al_fin_calentamiento": 0.38580828805379497,
       "alcance_margen_conductancia": "Inversión del modelo capacitivo con el mismo C/A, aire y correlación; no es prueba de uniformidad espacial ni fracción de superficie descubierta medida.",
       "manipulacion": {
+        "masa_trasladada_si_se_mueve_el_util_kg": 32.8802843322334,
+        "fuerza_inercial_minima_sin_rozamiento_N": 8.22007108305835,
+        "fuerza_vertical_minima_al_acelerar_arriba_N": 330.66551142975504,
+        "potencia_gravitatoria_a_velocidad_prescrita_W": 32.244544034669666,
         "tiempo_cinematico_por_carga_o_descarga_s": 16.8,
         "presupuesto_auxiliar_por_carga_o_descarga_s": 44.0,
-        "naturaleza": "Cota de presupuesto condicionada a confirmación de cada maniobra dentro de sus plazos; no tiempos medidos. El incumplimiento detiene la secuencia, no demuestra un ciclo de 60,8 s."
+        "naturaleza": "Cota de presupuesto condicionada a confirmación de cada maniobra dentro de sus plazos; no tiempos medidos. Las fuerzas son mínimos de cuerpo trasladado si se mueve también el útil, no fuerzas verificadas de un actuador: excluyen fricción, masa de mecanismos, pérdidas y coeficiente de seguridad. El incumplimiento detiene la secuencia, no demuestra un ciclo de 60,8 s."
       },
       "tramos_R_s": {
         "carga_s": 60.8,
@@ -1327,9 +1746,9 @@
     "results/definicion-piezas/longitudes-cule02.json": "b4933764dc02ee984db2ad8512b7e7ac109d358a13cc949f01e3de167c588314",
     "data/emplazamiento/produccion-preliminar.json": "ea4c4594b52916f0777fdd2b426ef8615e75cf5107f9b8e43fcb7ba6688297bc",
     "data/fabricacion/cobertura-desbarbado-redes-2026-11-04.json": "1cf987841ca89afdd25fb61977450da366498fc8bfb04d0c229cfac1c43efd09",
-    "data/fabricacion/condiciones-bano-horno.json": "68d705ef55773f467ad329b1901a12c3427c77eea0923929d238be414ea468b2",
+    "data/fabricacion/condiciones-bano-horno.json": "4f3a545fae005eff547e118ee45d174db5d00823f91a98ae00e7a7c05a8f5edd",
     "data/fabricacion/geometria-termica-ciguenal.json": "7f9724692189f965f6ba0c7dedfd1b9fb1c6cd0b69a0959d14913a66361f963b",
-    "scripts/calcular_bano_horno.py": "808c47612e394d1bb00299d3fa66cd23bf39be9eb1ead3a7701d83646e984dff",
+    "scripts/calcular_bano_horno.py": "97657c28086dfe635479469f391400159906a2bdcca0c0ab20da288e56e07a16",
     "scripts/calcular_soluciones_procesos_posteriores.py": "1faefc3dfac837ed26dfec8abafe1cc0a86067e849734e67d2a0ab499aab25b9"
   }
 }

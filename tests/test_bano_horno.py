@@ -26,6 +26,46 @@ def test_dilution_reference_supports_capacity_and_rejects_invalid_conversion():
         thermal.comprobar_referencia_fluido(bath)
 
 
+def test_tank_balance_matches_a_single_known_heat_pulse():
+    rows = [{"zona": 1, "energia_diseno_J": 10000.0}]
+    pulse = thermal.balance_tanque(rows, 2000, 30, 500, 0, 10, 5, pulso=True)
+    uniform = thermal.balance_tanque(rows, 2000, 30, 500, 0, 10, 5)
+    assert pulse["temperatura_max_tanque_C"] == pytest.approx(35)
+    assert uniform["temperatura_max_tanque_C"] == pytest.approx(32.5)
+    assert pulse["temperatura_final_C"] == pytest.approx(31.25)
+    assert uniform["temperatura_final_C"] == pytest.approx(31.25)
+    assert pulse["energia_extraida_J"] == pytest.approx(7500)
+    assert abs(pulse["residuo_balance_J"]) < 1e-6
+
+
+def test_warm_opening_fails_coupled_limits_and_start_interlock_preserves_them():
+    conditions = copy.deepcopy(thermal.leer(thermal.CONDICIONES))
+    result = thermal.calcular(zones(), 3.587, 13.102, condiciones=conditions)["bano"]
+    dynamic = result["balance_dinamico_tanque"]
+    boundary = dynamic["contraejemplo_apertura_a_35_C"]
+    assert not boundary["cumple_limite_tanque"]
+    assert not boundary["cumple_limite_retorno_medio"]
+    accepted = dynamic["comprobacion_inicio_max_sin_enfriador"]
+    assert accepted["temperatura_max_tanque_C"] <= 35
+    assert all(
+        row["temperatura_media_retorno_10s_C"] <= 40 for row in accepted["zonas"]
+    )
+    conditions["bano"]["temperatura_max_inicio_bloque_C"] = 35
+    with pytest.raises(ValueError, match="inicio del bloque"):
+        thermal.calcular(zones(), 3.587, 13.102, condiciones=conditions)
+
+
+def test_tank_outage_matches_adiabatic_energy_and_bounds_the_cooled_cases():
+    result = thermal.calcular(zones(), 3.587, 13.102)["bano"]
+    uniform, pulse, outage = result["balance_dinamico_tanque"]["escenarios"]
+    assert outage["temperatura_final_C"] == pytest.approx(
+        30 + result["alza_tanque_sin_enfriador_por_pieza_K"]
+    )
+    assert uniform["temperatura_max_tanque_C"] <= pulse["temperatura_max_tanque_C"]
+    assert pulse["temperatura_max_tanque_C"] < outage["temperatura_max_tanque_C"] < 35
+    assert outage["energia_extraida_J"] == 0
+
+
 def zones():
     return [
         {

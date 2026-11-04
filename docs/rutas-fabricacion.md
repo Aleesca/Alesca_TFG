@@ -2008,6 +2008,30 @@ en `bano_horno` de
 Es un escenario calculado de una pieza aislada, sin seleccionar máquina
 ni introducirlo en el modelo de planta.
 
+**Identidad de la referencia y ámbito europeo.**
+[UCON Quenchant A](https://www.dow.com/en-us/pdp.ucon-quenchant-a.85938z.html)
+es un producto comercial de Dow, no un organismo norteamericano ni una
+norma. Su manual aporta datos del fabricante: la procedencia del documento
+no convierte esos datos en una aprobación regulatoria ni invalida por sí
+sola su uso bibliográfico. Las propiedades deben corresponder al producto,
+la dilución y la temperatura que se modelan, con unidades coherentes.
+
+Hay referencias de fabricantes europeos, como
+[RENOQUENCH QZS de FUCHS España](https://www.fuchs.com/es/es/producto/product/22775-RENOQUENCH-QZS-SERIES-THERMISOL-QZS-SERIES/)
+y [THERMASOL de CONDAT](https://www.condat-lubricants.com/product/quenching-oils-polymers/heat-treatment-quenching-polymers/).
+La existencia de esas gamas no demuestra equivalencia de rho, cp,
+concentración o severidad con UCON A. No se trasladan las curvas de Dow
+a otro fabricante por compartir la denominación PAG.
+
+Para comprar, importar o utilizar el fluido en España deben revisarse
+la ficha de seguridad vigente y las obligaciones aplicables al producto
+y al papel de la empresa conforme a
+[REACH](https://echa.europa.eu/regulations/reach/understanding-reach) y
+[CLP](https://echa.europa.eu/support/mixture-classification).
+Esta comprobación es distinta de citar una fuente técnica extranjera.
+La referencia de propiedades no acredita el cumplimiento de un producto
+todavía no seleccionado ni constituye por sí sola una norma de proceso.
+
 **Baño.** Se conservan PAG al 5–10 %, inicio antes de 0,5 s y presión de
 ducha 0,45±0,05 MPa del ejemplo de Shandong. FUCHS recomienda 25–40 °C
 para medios PAG en *Quenching: Selection Criteria and Influencing
@@ -2082,6 +2106,48 @@ potencia térmica, no volumen geométrico con resguardos ni consumo
 eléctrico de un equipo seleccionado. Se conservan los 9×10 s y los
 180 s del escenario; el balance no demuestra que sean una curva de
 temple suficiente para obtener HRC o d450.
+
+Se comprueba además el balance transitorio del tanque con las nueve
+energías, 13,102 s de calentamiento, 10 s de ducha y 20 s de indexado por
+zona. El nodo supone mezcla perfecta, consigna de 30 °C y enfriador
+termostático con 25 kW útiles mientras la temperatura supere la consigna.
+La aportación uniforme durante la ducha da **30,557 °C** de máximo. Un
+pulso con toda la energía de cada zona al inicio da la envolvente de
+**30,799 °C**. Sin enfriador durante toda la pieza, el máximo es
+**34,276 °C**. Se conserva el dimensionamiento adiabático de 300 L;
+el cálculo dinámico no se usa para reducir el tanque.
+
+El bloque dura 387,918 s con la receta redondeada y tiene una carga media
+de diseño de 11,344 kW. Quedan **13,656 kW de margen medio** hasta los
+25 kW útiles para cargas auxiliares, sin acreditar con ello sus picos.
+El calor de bomba, tuberías, paredes y ambiente no está medido ni se
+introduce como dato inventado: debe caber en ese margen y comprobarse
+su transitorio. El caso sin enfriador solo mantiene el tanque por debajo
+de 35 °C durante toda la pieza si arranca a **30,72 °C o menos**, bajo
+los mismos supuestos. Es una comprobación de reserva energética, no una
+autorización de producir con una avería. Estos resultados verifican la
+conservación de energía del nodo, no la mezcla efectiva ni la temperatura
+local del retorno o la distribución de chorros.
+
+El retorno medio se acopla a la temperatura media del tanque durante cada
+ducha: `Tret,media = Ttanque,media + E/(rho cp Q · 10 s)`. No basta sumar
+la subida de retorno a una entrada supuesta constante. El contraejemplo
+de la zona 1 abriendo a 35 °C, con aporte uniforme y 25 kW útiles, da
+**35,557 °C en el tanque y 40,240 °C de retorno medio**: incumple ambos
+límites aunque abra dentro de la banda inicial 25–35 °C. Aumentar solo
+el caudal no elimina el calentamiento del tanque.
+
+Se restringe por ello el **inicio del bloque de nueve zonas a 30,7 °C
+como máximo**, manteniendo la consigna a 30 °C. El límite teórico
+adiabático es 30,7236 °C y se redondea hacia abajo. Esta condición se
+refiere a temperatura real: el límite superior resultante de la lectura
+y su incertidumbre debe quedar por debajo de 30,7 °C. Con ese inicio,
+el caso conservador de pulsos y enfriador parado alcanza **34,976 °C
+en el nodo del tanque y 39,615 °C de retorno medio máximo** en las
+nueve zonas. La comprobación es del balance acoplado bajo sus supuestos;
+no se presenta como ensayo de la instalación ni acota el retorno
+instantáneo de un pulso. La secuencia no se considera válida si arranca
+a 35 °C.
 
 **Horno.** La [medición de Fusion](../data/fabricacion/geometria-termica-ciguenal.json)
 da 3,552 litros de cuerpo y 0,377 m² de superficie exterior de modelo,
@@ -2160,6 +2226,15 @@ base vacías de un catálogo no verifican ese presupuesto con la pieza,
 los dedos, las válvulas y el PLC. La descarga incluye el traslado en caliente al puesto de
 enfriamiento y la liberación final: su término agrupa acciones anteriores
 y posteriores al enfriamiento, no una espera adicional dentro del horno.
+Si se traslada también el útil de 5 kg, la masa movida considerada es
+32,880 kg. Newton da un mínimo de **8,220 N inerciales** a 0,25 m/s²,
+sin rozamiento. Para una elevación vertical con esa aceleración hacia
+arriba se necesitan al menos **330,666 N**, y a 0,1 m/s la potencia
+gravitatoria es **32,245 W**. Son demandas mínimas del cuerpo trasladado,
+no una verificación de un actuador: faltan la masa de sus mecanismos,
+fricción, transmisión, pérdidas, carrera real y coeficiente de seguridad.
+La cinemática prescrita y estos mínimos pueden calcularse; no prueban
+que una puerta, pinza o robot todavía no definido los cumpla.
 El refinamiento de 0,25 a 0,125 K cambia las rampas menos
 de 0,001 s; se comprueban además el balance del baño y la solución
 analítica de Newton con conductancia constante. El JSON conserva la

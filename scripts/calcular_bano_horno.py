@@ -65,6 +65,100 @@ def comprobar_referencia_fluido(bath):
     }
 
 
+def balance_tanque(
+    zonas,
+    capacidad_J_K,
+    temperatura_C,
+    potencia_W,
+    calor_s,
+    ducha_s,
+    indexado_s,
+    pulso=False,
+    temperatura_inicial_C=None,
+    caudal_L_min=None,
+    capacidad_volumetrica_J_m3K=None,
+):
+    """Tanque perfectamente mezclado y enfriador con termostato; no es CFD.
+
+    Se comparan aportación uniforme durante la ducha y un pulso de toda la
+    energía al principio. No representa la curva local de retorno real.
+    """
+    if capacidad_J_K <= 0 or min(potencia_W, calor_s, indexado_s) < 0 or ducha_s <= 0:
+        raise ValueError("Capacidad y tiempos incompatibles con el balance de tanque")
+    initial = temperatura_C if temperatura_inicial_C is None else temperatura_inicial_C
+    if initial < temperatura_C:
+        raise ValueError("Este balance de enfriador parte de la consigna o por encima")
+    initial_energy = (initial - temperatura_C) * capacidad_J_K
+    stored = initial_energy
+    removed = added = 0.0
+    maximum = initial
+    history = []
+
+    def enfriar(duration):
+        nonlocal stored, removed
+        extracted = min(stored, potencia_W * duration)
+        stored -= extracted
+        removed += extracted
+
+    for row in zonas:
+        enfriar(calor_s)
+        entry = temperatura_C + stored / capacidad_J_K
+        energy = row["energia_diseno_J"]
+        added += energy
+        if pulso:
+            stored += energy
+            peak = temperatura_C + stored / capacidad_J_K
+            active = min(ducha_s, stored / potencia_W) if potencia_W > 0 else ducha_s
+            integral_stored = stored * active - potencia_W * active * active / 2
+            enfriar(ducha_s)
+        else:
+            rate = energy / ducha_s - potencia_W
+            active = min(ducha_s, stored / -rate) if rate < 0 else ducha_s
+            integral_stored = stored * active + rate * active * active / 2
+            available = stored + energy
+            extracted = min(available, potencia_W * ducha_s)
+            stored = available - extracted
+            removed += extracted
+            peak = max(entry, temperatura_C + stored / capacidad_J_K)
+        maximum = max(maximum, peak)
+        outlet = temperatura_C + stored / capacidad_J_K
+        enfriar(indexado_s)
+        sample = {
+            "zona": row["zona"],
+            "temperatura_entrada_ducha_C": entry,
+            "temperatura_max_tanque_C": peak,
+            "temperatura_fin_ducha_C": outlet,
+            "temperatura_fin_indexado_C": temperatura_C + stored / capacidad_J_K,
+            "temperatura_media_tanque_durante_ducha_C": temperatura_C
+            + integral_stored / capacidad_J_K / ducha_s,
+        }
+        if caudal_L_min is not None and capacidad_volumetrica_J_m3K is not None:
+            if min(caudal_L_min, capacidad_volumetrica_J_m3K) <= 0:
+                raise ValueError("Caudal y capacidad volumétrica deben ser positivos")
+            sample["temperatura_media_retorno_10s_C"] = sample[
+                "temperatura_media_tanque_durante_ducha_C"
+            ] + energy / (caudal_L_min / 60000 * capacidad_volumetrica_J_m3K * ducha_s)
+        history.append(sample)
+    residual = initial_energy + added - removed - stored
+    if abs(residual) > 1e-6:
+        raise ValueError("El balance dinámico no conserva energía")
+    return {
+        "aportacion": "pulso al inicio de cada ducha"
+        if pulso
+        else "uniforme durante cada ducha",
+        "potencia_util_enfriador_W": potencia_W,
+        "temperatura_inicial_C": initial,
+        "energia_inicial_sobre_consigna_J": initial_energy,
+        "temperatura_max_tanque_C": maximum,
+        "temperatura_final_C": temperatura_C + stored / capacidad_J_K,
+        "energia_aportada_J": added,
+        "energia_extraida_J": removed,
+        "energia_almacenada_final_J": stored,
+        "residuo_balance_J": residual,
+        "zonas": history,
+    }
+
+
 def transferencia(temperatura_pieza, temperatura_aire, diametro, velocidad, aire):
     """Churchill–Bernstein; propiedades aproximadas a temperatura de película."""
     film = (temperatura_pieza + temperatura_aire) / 2 + 273.15
@@ -199,6 +293,77 @@ def calcular(zonas, flujo_MW_m2, tiempo_calor_s, condiciones=None, geometria=Non
     required_flow = max(row["caudal_termico_min_L_min"] for row in rows)
     if return_rise > delta_return or tank_rise > delta_tank:
         raise ValueError("El caudal o tanque seleccionados no cumplen el balance")
+    tank_capacity = liquid_capacity * tank / 1000
+    scenarios = [
+        balance_tanque(
+            rows,
+            tank_capacity,
+            bath["temperatura_consigna_C"],
+            power,
+            tiempo_calor_s,
+            bath["duracion_ducha_por_munon_s"],
+            bath["indexado_de_estudio_s_por_munon"],
+            pulse,
+            caudal_L_min=flow_selected,
+            capacidad_volumetrica_J_m3K=liquid_capacity,
+        )
+        for power, pulse in ((cooler * 1000, False), (cooler * 1000, True), (0.0, True))
+    ]
+    warm_boundary = balance_tanque(
+        rows[:1],
+        tank_capacity,
+        bath["temperatura_consigna_C"],
+        cooler * 1000,
+        0,
+        bath["duracion_ducha_por_munon_s"],
+        0,
+        temperatura_inicial_C=max(bath["banda_entrada_C"]),
+        caudal_L_min=flow_selected,
+        capacidad_volumetrica_J_m3K=liquid_capacity,
+    )
+    warm_sample = warm_boundary["zonas"][0]
+    warm_boundary["cumple_limite_tanque"] = warm_sample[
+        "temperatura_max_tanque_C"
+    ] <= max(bath["banda_entrada_C"])
+    warm_boundary["cumple_limite_retorno_medio"] = (
+        warm_sample["temperatura_media_retorno_10s_C"]
+        <= bath["retorno_medio_10s_max_C"]
+    )
+    start_limit = min(
+        max(bath["banda_entrada_C"]) - tank_rise,
+        bath["retorno_medio_10s_max_C"] - tank_rise - return_rise,
+    )
+    if (
+        not bath["temperatura_consigna_C"]
+        <= bath["temperatura_max_inicio_bloque_C"]
+        <= start_limit
+    ):
+        raise ValueError(
+            "El inicio del bloque no sostiene conjuntamente tanque y retorno"
+        )
+    accepted_start = balance_tanque(
+        rows,
+        tank_capacity,
+        bath["temperatura_consigna_C"],
+        0,
+        tiempo_calor_s,
+        bath["duracion_ducha_por_munon_s"],
+        bath["indexado_de_estudio_s_por_munon"],
+        pulso=True,
+        temperatura_inicial_C=bath["temperatura_max_inicio_bloque_C"],
+        caudal_L_min=flow_selected,
+        capacidad_volumetrica_J_m3K=liquid_capacity,
+    )
+    if accepted_start["temperatura_max_tanque_C"] > max(bath["banda_entrada_C"]) or any(
+        row["temperatura_media_retorno_10s_C"] > bath["retorno_medio_10s_max_C"]
+        for row in accepted_start["zonas"]
+    ):
+        raise ValueError("La comprobación acoplada del inicio de bloque no cumple")
+    block_time = len(rows) * (
+        tiempo_calor_s
+        + bath["duracion_ducha_por_munon_s"]
+        + bath["indexado_de_estudio_s_por_munon"]
+    )
 
     volume = geometry["volumen_mm3"] / 1e9 + extra_volume
     area = geometry["area_exterior_modelo_mm2"] / 1e6 + extra_area
@@ -379,6 +544,23 @@ def calcular(zonas, flujo_MW_m2, tiempo_calor_s, condiciones=None, geometria=Non
                 ),
                 "alcance": "Reparto de demanda energética y cobertura axial requerida, no diseño ni validación de boquillas. El déficit se refiere a caudal total de la zona activa: no es un permiso de desuniformidad local de la película.",
             },
+            "balance_dinamico_tanque": {
+                "escenarios": scenarios,
+                "contraejemplo_apertura_a_35_C": warm_boundary,
+                "temperatura_max_inicio_bloque_C": bath[
+                    "temperatura_max_inicio_bloque_C"
+                ],
+                "comprobacion_inicio_max_sin_enfriador": accepted_start,
+                "duracion_bloque_nueve_zonas_s": block_time,
+                "carga_termica_media_de_diseno_kW": total_energy / block_time / 1000,
+                "margen_medio_para_cargas_auxiliares_kW": cooler
+                - total_energy / block_time / 1000,
+                "temperatura_inicial_max_para_completar_pieza_sin_enfriador_C": max(
+                    bath["banda_entrada_C"]
+                )
+                - tank_rise,
+                "alcance": "Nodo de tanque perfectamente mezclado y enfriador ideal con capacidad útil constante mientras T>consigna. El pulso acota el pico del nodo frente a repartir la misma energía durante 10 s. No verifica estratificación ni temperatura local del retorno. Bomba, tuberías, paredes y ambiente no se añaden como calor medido: su carga media conjunta debe caber en el margen indicado y se debe verificar su perfil transitorio.",
+            },
             "potencia_hidraulica_ducha_a_0_5MPa_kW": flow_selected
             / 60000
             * 500000
@@ -410,11 +592,26 @@ def calcular(zonas, flujo_MW_m2, tiempo_calor_s, condiciones=None, geometria=Non
             / base["calentamiento_s"],
             "alcance_margen_conductancia": "Inversión del modelo capacitivo con el mismo C/A, aire y correlación; no es prueba de uniformidad espacial ni fracción de superficie descubierta medida.",
             "manipulacion": {
+                "masa_trasladada_si_se_mueve_el_util_kg": mass
+                + oven["masa_util_max_kg"],
+                "fuerza_inercial_minima_sin_rozamiento_N": (
+                    mass + oven["masa_util_max_kg"]
+                )
+                * acceleration,
+                "fuerza_vertical_minima_al_acelerar_arriba_N": (
+                    mass + oven["masa_util_max_kg"]
+                )
+                * (9.80665 + acceleration),
+                "potencia_gravitatoria_a_velocidad_prescrita_W": (
+                    mass + oven["masa_util_max_kg"]
+                )
+                * 9.80665
+                * velocity,
                 "tiempo_cinematico_por_carga_o_descarga_s": travel
                 * handling["trayectos_por_carga_o_descarga"],
                 "presupuesto_auxiliar_por_carga_o_descarga_s": manipulation
                 - travel * handling["trayectos_por_carga_o_descarga"],
-                "naturaleza": "Cota de presupuesto condicionada a confirmación de cada maniobra dentro de sus plazos; no tiempos medidos. El incumplimiento detiene la secuencia, no demuestra un ciclo de 60,8 s.",
+                "naturaleza": "Cota de presupuesto condicionada a confirmación de cada maniobra dentro de sus plazos; no tiempos medidos. Las fuerzas son mínimos de cuerpo trasladado si se mueve también el útil, no fuerzas verificadas de un actuador: excluyen fricción, masa de mecanismos, pérdidas y coeficiente de seguridad. El incumplimiento detiene la secuencia, no demuestra un ciclo de 60,8 s.",
             },
             "tramos_R_s": segments,
             "R_estudio_s": sum(segments.values()),
