@@ -1069,8 +1069,15 @@ def main():
                     "de referencia, PAG al 5–10 % y presión de ducha "
                     "0,45±0,05 MPa. Esa concentración y esa presión quedan "
                     "como hipótesis de estudio. La tabla no publica "
-                    "temperatura de baño ni caudal en L/min, y esas dos "
-                    "siguen abiertas. Los 100±10 kW, 7–12 s de calor y 4–8 s "
+                    "temperatura de baño ni caudal en L/min. La búsqueda de "
+                    "temperatura se cierra en negativo para las páginas abiertas "
+                    "con Exa el 2026-11-04: el parámetro sigue sin cifra. A3TS "
+                    "da orientación general sobre baños acuosos y aplicaciones "
+                    "PAG a cigüeñales, sin temperatura de un caso de cigüeñal. "
+                    "Los resúmenes YTC-1 y AQ251 y la página Hengjin tampoco "
+                    "publican esa temperatura. Los 26 °C de Kadanik et al. son "
+                    "de una probeta para anillos y no se adoptan. El caudal "
+                    "sigue pendiente. Los 100±10 kW, 7–12 s de calor y 4–8 s "
                     "de ducha de la misma tabla no sustituyen 10 kHz, "
                     "3,587 MW/m² ni 13,102 s. Shi et al., Front. Mater. 10 "
                     "(2023) 1240087, usan THERMISOL QH18 a 25 °C y 12 % en "
@@ -1381,7 +1388,7 @@ def main():
             "k, cp, resistividad, μr y 880/770/1050/700 °C del modelo de inducción.",
             "kc = 3000 MPa y 700 MPa de tensión admisible de la cuchilla.",
             "50 J/mm³, partición 0,15 y coeficiente 1,13 del rectificado.",
-            "Temperatura de baño y caudal volumétrico del polímero. La tabla del cigüeñal de ejemplo publica concentración y presión de ducha.",
+            "Temperatura de baño del polímero sin cifra: búsqueda cerrada en negativo para las páginas abiertas con Exa el 2026-11-04. Caudal volumétrico todavía pendiente. La tabla del cigüeñal de ejemplo publica concentración y presión de ducha.",
             "Calentamiento y enfriamiento de horno dentro de R. La permanencia de ejemplo es de al menos 3600 s a temperatura, dentro de 150–180 °C en aire.",
             "El bloque parametros-induccion-rectificado-ciguenal del registro de Gemini no tiene página archivada y no se usa.",
         ],
@@ -1438,6 +1445,48 @@ def main():
                 "ducha 0,45±0,05 MPa. Sin temperatura de baño ni caudal "
                 "volumétrico. 180–220 °C es calor residual de autorevenido. "
                 "No es Exa y no es este cigüeñal."
+            ),
+            "a3ts_polimero": (
+                "https://en.a3ts.org/fiches-procedes/la-trempe-polymere , "
+                "A3TS, Polymer quenching. Abierta con Exa el 2026-11-04. "
+                "Orientación general de temperatura de baños acuosos; menciona "
+                "PAG en inducción de cigüeñales, sin temperatura ni caudal de "
+                "un caso de cigüeñal. Sus bandas generales no se adoptan."
+            ),
+            "ytc1_ciguenal_resumen": (
+                "https://www.ppdoc.com/periodical/4782f321a30cd55d23de0030d38fa4ab.html , "
+                "resumen sobre YTC-1 en inducción de cigüeñales de acero 45 de "
+                "motores diésel serie 100. Abierto con Exa el 2026-11-04. "
+                "Sin temperatura de baño ni caudal; no se consultó el artículo "
+                "completo. No es una ficha de A3TS."
+            ),
+            "aq251_ciguenal_resumen": (
+                "https://www.ppdoc.com/conference/b3967670996116fe32272e77641c726a.html , "
+                "resumen sobre AQ251 en inducción de cigüeñales diésel grandes "
+                "de 42CrMoA y 50CrMoA. Abierto con Exa el 2026-11-04. "
+                "Sin temperatura de baño ni caudal; no se consultó el texto completo."
+            ),
+            "hengjin_ciguenal_pag": (
+                "https://en.syheatking.com/products_details/20.html , Hengjin, "
+                "máquina de temple de cigüeñales. Abierta con Exa el 2026-11-04. "
+                "Circuito PAG con monitorización de temperatura, presión y "
+                "caudal, sin valores de proceso. No selecciona máquina."
+            ),
+            "shenghua_medios_temple": (
+                "https://www.lyshgs.com/home-news-fid-109-page-3.html , Luoyang "
+                "Shenghua, preguntas sobre medios de temple. Abierta con Exa "
+                "el 2026-11-04. Efectos cualitativos de temperatura, presión, "
+                "caudal y concentración; ejemplo de rodillo corrugado. Sin "
+                "temperatura ni caudal aplicables a un cigüeñal."
+            ),
+            "kadanik_ducha_polimero": (
+                "https://doi.org/10.1515/htm-2021-0007 , Kadanik et al., "
+                "Experimental Determination of Heat Transfer using a Polymer "
+                "Solution Shower during Induction Hardening, HTM, 2021. "
+                "Abierto con Exa el 2026-11-04. PAG a 26 °C, 18,1–20,3 % en "
+                "peso y 10,8–13,1 L/min en probeta AISI 304 con ducha orientada "
+                "a anillos de rodamiento. No es un cigüeñal; no se adoptan "
+                "temperatura ni caudal."
             ),
             "fett_revenido_induccion": (
                 "https://gearsolutions.com/features/tempering-of-induction-hardened-components/ , "

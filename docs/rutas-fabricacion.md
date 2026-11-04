@@ -1994,6 +1994,25 @@ no completan las intenciones del plan: faltan soluciones geométricas y de
 contacto que requieren desarrollo adicional considerable. El plan se conserva
 y los tiempos no se transfieren a planta.
 
+## Datos del baño y del horno
+
+La búsqueda de temperatura del baño de polímero se cierra en negativo
+para las páginas abiertas con Exa el 2026-11-04; el parámetro sigue sin
+cifra. La tabla de Shandong del cigüeñal de ejemplo conserva PAG al
+5–10 % y presión de ducha 0,45±0,05 MPa. A3TS ofrece orientación general
+para baños acuosos y menciona aplicaciones PAG a cigüeñales, pero no
+publica la temperatura de un caso de cigüeñal. Los resúmenes de YTC-1 y
+AQ251 y la página de Hengjin tampoco la publican. Shenghua trata los
+efectos de los parámetros y un ejemplo de rodillo; los 26 °C de Kadanik
+et al. corresponden a una probeta orientada a anillos de rodamiento.
+Ninguno se adopta como temperatura del baño de este estudio.
+
+Las páginas abiertas y el alcance de cada una están identificados en
+`fuentes_abiertas_ademas_del_calculo` de
+[soluciones-procesos-posteriores.json](../data/fabricacion/soluciones-procesos-posteriores.json).
+El cierre negativo se limita a esas páginas; no acredita que el dato no
+exista en otras fuentes ni completa una receta de producción.
+
 ## Esperas, calidad y retornos comunes
 
 | Punto candidato | Motivo funcional | Regla propuesta y pendiente |
