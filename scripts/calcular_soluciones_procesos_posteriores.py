@@ -1062,7 +1062,14 @@ def main():
                     "potencia. Caudal y concentración se cierran con la probeta, "
                     "no con este modelo."
                 ),
-                "revenido_inicial": "170 °C durante 2 h, solo si la probeta no cae ya en 54–58 HRC.",
+                "revenido": (
+                    "R es la residencia del revenido cualificado cuando la "
+                    "probeta sale de 54–58 HRC: carga, calentamiento, "
+                    "permanencia, enfriamiento y descarga. 7200 s sería solo "
+                    "la permanencia de 170 °C durante 2 h, y esa cifra no está "
+                    "ratificada para esta inducción. Sin receta ni carga "
+                    "simultánea no hay cota superior. R = 0 no libera el ciclo."
+                ),
             },
             "controles": {
                 "probeta": (

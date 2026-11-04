@@ -78,24 +78,16 @@ identifique un error.
 
 ### 3. Concretar la receta térmica y el término de tiempo R
 
-Revisar las hipótesis existentes de calentamiento, giro, temple,
-refrigeración y control, con atención al acceso de inductores y al cambio
-de apoyos. Justificar las duraciones añadidas de temple y enfriamiento;
-no deducir manipulación segura, HRC o d450 de un tiempo supuesto.
-
-Determinar con fundamento técnico si la receta necesita revenido y, en ese
-caso, proponer condiciones, recurso, unidad de carga y duración coherentes
-con la inducción localizada y el estado +QT recibido. No fijar R=0 por falta
-de datos ni añadir un horno de obtención del +QT. Conservar materiales,
-tratamientos y requisitos vigentes; cualquier alternativa que los cambie
-debe plantearse al usuario antes de aplicarla.
-
-Relacionar distorsión y retirada local prevista con la reserva de
-rectificado, el control de daño térmico y la capa final requerida.
-Cerrar con una receta preliminar fundamentada y tiempos desglosados, o
-con escenarios térmicos acotados cuya dependencia externa quede identificada.
-Si no hay base para acotar R, conservar la expresión parametrizada y explicar
-por qué no existe todavía un tiempo completo adoptable.
+La receta de estudio está en `induccion` de
+[soluciones de procesos posteriores](../data/fabricacion/soluciones-procesos-posteriores.json):
+10 kHz, 3,587 MW/m² y 13,1 s por muñón. No predice HRC ni d450. Los 9×10 s
+de temple y los 180 s de enfriamiento son hipótesis de tiempo. No se adopta
+170 °C durante 2 h: 7.200 s sería solo la permanencia de esa hipótesis. R
+sigue siendo carga, calentamiento, permanencia, enfriamiento y descarga del
+revenido cualificado si la probeta sale de 54–58 HRC. Sin receta ni carga
+simultánea no hay cota superior, y R = 0 no libera el ciclo. La pieza no
+pasa a rectificado si la retirada sale de 0,15–0,45 mm. La profundidad
+austenizada no acredita d450. No se añade un horno de obtención del +QT.
 
 ### 4. Comprobar los amarres afectados y actualizar la ruta de cigüeñal
 

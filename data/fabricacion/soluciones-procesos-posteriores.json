@@ -732,7 +732,7 @@
       "giro_rpm": 60,
       "eje": "El eje de giro es el del muñón que se trata. En muñequillas el descentrado de estudio es 44 mm. El tope axial es la cara de brida. No se apoya el muñón que está al rojo.",
       "temple": "Polímero en agua, inicio antes de 0,5 s tras cortar la potencia. Caudal y concentración se cierran con la probeta, no con este modelo.",
-      "revenido_inicial": "170 °C durante 2 h, solo si la probeta no cae ya en 54–58 HRC."
+      "revenido": "R es la residencia del revenido cualificado cuando la probeta sale de 54–58 HRC: carga, calentamiento, permanencia, enfriamiento y descarga. 7200 s sería solo la permanencia de 170 °C durante 2 h, y esa cifra no está ratificada para esta inducción. Sin receta ni carga simultánea no hay cota superior. R = 0 no libera el ciclo."
     },
     "controles": {
       "probeta": "Mismo diámetro y la misma reserva. Tres HRC y un perfil hasta el cruce de 450 HV, antes y después de rectificar la retirada extrema de la probeta.",
@@ -955,6 +955,6 @@
     "results/definicion-piezas/longitudes-cule02.json": "b4933764dc02ee984db2ad8512b7e7ac109d358a13cc949f01e3de167c588314",
     "data/emplazamiento/produccion-preliminar.json": "7e73af77e63e3e5f57a0c6771ae0169f485f337da2550e24a0396ff278d85cf2",
     "data/fabricacion/cobertura-desbarbado-redes-2026-11-04.json": "1cf987841ca89afdd25fb61977450da366498fc8bfb04d0c229cfac1c43efd09",
-    "scripts/calcular_soluciones_procesos_posteriores.py": "0b8d6ea66c4ddca9874b64fe14f288b8ac404c12b0730e769db9f024cc36943d"
+    "scripts/calcular_soluciones_procesos_posteriores.py": "40fde561a0cd4aaf7d92fc0dc09b81876bc09de717903b064644a66e8c77c592"
   }
 }
