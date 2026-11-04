@@ -2007,6 +2007,14 @@ efectos de los parámetros y un ejemplo de rodillo; los 26 °C de Kadanik
 et al. corresponden a una probeta orientada a anillos de rodamiento.
 Ninguno se adopta como temperatura del baño de este estudio.
 
+La búsqueda de caudal volumétrico se cierra también en negativo para esas
+páginas: no publican caudal ni área de paso para la ducha de inducción de
+un cigüeñal. Hengjin describe su monitorización sin dar valor. Kadanik
+et al. sí publican 10,8–13,1 L/min, pero para la probeta orientada a
+anillos; no se traslada ese intervalo al cigüeñal. La presión de ducha
+no se convierte a L/min. El caudal queda sin cifra y se conservan los
+9×10 s de temple y los 180 s de enfriamiento.
+
 Las páginas abiertas y el alcance de cada una están identificados en
 `fuentes_abiertas_ademas_del_calculo` de
 [soluciones-procesos-posteriores.json](../data/fabricacion/soluciones-procesos-posteriores.json).

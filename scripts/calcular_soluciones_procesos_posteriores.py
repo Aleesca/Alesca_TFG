@@ -1076,8 +1076,15 @@ def main():
                     "PAG a cigüeñales, sin temperatura de un caso de cigüeñal. "
                     "Los resúmenes YTC-1 y AQ251 y la página Hengjin tampoco "
                     "publican esa temperatura. Los 26 °C de Kadanik et al. son "
-                    "de una probeta para anillos y no se adoptan. El caudal "
-                    "sigue pendiente. Los 100±10 kW, 7–12 s de calor y 4–8 s "
+                    "de una probeta para anillos y no se adoptan. La búsqueda "
+                    "de caudal volumétrico también se cierra en negativo para "
+                    "las páginas abiertas con Exa el 2026-11-04: no dan caudal "
+                    "ni área de paso para la ducha de un cigüeñal. Hengjin "
+                    "monitoriza el caudal sin publicar su valor. Los "
+                    "10,8–13,1 L/min de Kadanik et al. son de la probeta para "
+                    "anillos y no se adoptan. La presión no se convierte a "
+                    "L/min; se conservan los 9×10 s de temple y los 180 s de "
+                    "enfriamiento. Los 100±10 kW, 7–12 s de calor y 4–8 s "
                     "de ducha de la misma tabla no sustituyen 10 kHz, "
                     "3,587 MW/m² ni 13,102 s. Shi et al., Front. Mater. 10 "
                     "(2023) 1240087, usan THERMISOL QH18 a 25 °C y 12 % en "
@@ -1388,7 +1395,7 @@ def main():
             "k, cp, resistividad, μr y 880/770/1050/700 °C del modelo de inducción.",
             "kc = 3000 MPa y 700 MPa de tensión admisible de la cuchilla.",
             "50 J/mm³, partición 0,15 y coeficiente 1,13 del rectificado.",
-            "Temperatura de baño del polímero sin cifra: búsqueda cerrada en negativo para las páginas abiertas con Exa el 2026-11-04. Caudal volumétrico todavía pendiente. La tabla del cigüeñal de ejemplo publica concentración y presión de ducha.",
+            "Temperatura de baño y caudal volumétrico del polímero sin cifra: ambas búsquedas cerradas en negativo para las páginas abiertas con Exa el 2026-11-04. La tabla del cigüeñal de ejemplo publica concentración y presión de ducha, sin caudal ni área de paso. El caudal de la probeta para anillos no se adopta.",
             "Calentamiento y enfriamiento de horno dentro de R. La permanencia de ejemplo es de al menos 3600 s a temperatura, dentro de 150–180 °C en aire.",
             "El bloque parametros-induccion-rectificado-ciguenal del registro de Gemini no tiene página archivada y no se usa.",
         ],
@@ -1444,7 +1451,8 @@ def main():
                 "referencia para cigüeñal de 42CrMo: PAG 5–10 % y presión de "
                 "ducha 0,45±0,05 MPa. Sin temperatura de baño ni caudal "
                 "volumétrico. 180–220 °C es calor residual de autorevenido. "
-                "No es Exa y no es este cigüeñal."
+                "Consulta original sin Exa; página reabierta con Exa el "
+                "2026-11-04. No es este cigüeñal ni publica área de paso."
             ),
             "a3ts_polimero": (
                 "https://en.a3ts.org/fiches-procedes/la-trempe-polymere , "
