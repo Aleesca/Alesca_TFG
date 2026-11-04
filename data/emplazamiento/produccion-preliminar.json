@@ -106,10 +106,8 @@
       "clase_recurso": "Celula de induccion dentro de planta, anterior al rectificado",
       "intervalo_salida_s": null,
       "piezas_por_salida": null,
-      "referencias_geometricas": [
-        "ALFING-FLEX1.5"
-      ],
-      "condicion": "Receta, zonas, capa residual, distorsion y eventual revenido por desarrollar; el caso condicional de 60 s no fija ciclo real."
+      "referencias_geometricas": [],
+      "condicion": "Receta, zonas, capa residual, distorsión y revenido por desarrollar. No hay cuerpo de máquina citado. La FLEX 1.5 queda descartada: su página de producto es de camión, autobús y agricultura, y el cigüeñal de estudio es de coche."
     },
     {
       "id": "CIG-04",
@@ -293,30 +291,6 @@
       "potencia_conectada_publicada": null,
       "agua_proceso": null,
       "limite": "Dimensiones de máquina 6400 × 4000 × 2550 mm de la fila GPM240. No publica banda de mantenimiento, potencia conectada ni caudal. El texto de mecanizado sin refrigerante no fija un caudal nulo. No acredita amarre, proceso o ciclo. Referencia no seleccionada."
-    },
-    {
-      "id": "ALFING-FLEX1.5",
-      "fuente": "https://mafade.alfing.de/fileadmin/user_upload/pdf/haertemaschinen/ALFING_Haertemaschinen_Flex_1-5_Flyer_A4_EN.pdf",
-      "consulta": "2026-10-16",
-      "localizador": "Ficha de una pagina FLEX 1.5, dimensiones de maquina y datos tecnicos; fila Cycle time Min 60 s",
-      "dimensiones_cuerpo_m": [
-        6.5,
-        6.6,
-        4.9
-      ],
-      "longitud_pieza_publicada_mm": 1500,
-      "diametro_giro_publicado_mm": 340,
-      "masa_pieza_publicada_kg": 250,
-      "cycle_time_min_publicado_s": 60,
-      "salida_mf_estandar": {
-        "valor": "de 1 × 120 kW a 5 × 300 kW",
-        "es_potencia_conectada": false,
-        "localizador": "Ficha de una página, fila Standard MF output.",
-        "archivo": "data/fabricacion/fuentes/produccion/alfing-flex-1-5-ficha.pdf"
-      },
-      "banda_mantenimiento_publicada_m": null,
-      "agua_proceso": null,
-      "limite": "Dimensiones 6500 × 6600 × 4900 mm de la ficha FLEX 1.5. El cigüeñal de estudio es de coche y esta máquina no se selecciona: su página de producto es de camión, autobús y agricultura. BAZ-2 y FAST-NG publican hasta 0,7 m y 30 kg, y la caja mide 726,7 mm. El intervalo de salida MF no es potencia conectada ni potencia de zona; esa carga sigue sin fuente. No hay banda de mantenimiento ni caudal de agua de temple. El mínimo de 60 s no acredita intervalo de salida, receta ni rendimiento. Referencia no seleccionada."
     },
     {
       "id": "JUNKER-JUCRANK6S",
@@ -649,11 +623,6 @@
         "referencia": "KOMATSU-GPM240"
       },
       {
-        "bloque": "CIG-03",
-        "funcion": "Inducción; receta y refrigeración por definir",
-        "referencia": "ALFING-FLEX1.5"
-      },
-      {
         "bloque": "CIG-04",
         "funcion": "Rectificado; configuración de superficies y amarres pendiente",
         "referencia": "JUNKER-JUCRANK6S"
@@ -663,42 +632,28 @@
       "KOMATSU-GPM240": [
         [
           0,
-          10.6
+          0
         ],
         [
           9.4,
-          10.6
+          0
         ],
         [
           18.8,
-          10.6
-        ]
-      ],
-      "ALFING-FLEX1.5": [
-        [
-          0,
-          0
-        ],
-        [
-          9.5,
-          0
-        ],
-        [
-          19,
           0
         ]
       ],
       "JUNKER-JUCRANK6S": [
         [
-          28.5,
+          28.2,
           0
         ],
         [
-          28.5,
+          28.2,
           7.75
         ],
         [
-          28.5,
+          28.2,
           15.5
         ]
       ]
@@ -756,8 +711,8 @@
         {
           "etapa": "Temple por inducción",
           "bloque": "CIG-03",
-          "referencia": "ALFING-FLEX1.5",
-          "recursos": "segun_escenario"
+          "recursos": "segun_escenario",
+          "sin_huella": "No hay cuerpo de máquina citado. La FLEX 1.5 queda descartada porque su página de producto es de camión, autobús y agricultura, y el cigüeñal de estudio es de coche."
         },
         {
           "etapa": "Un grupo funcional de rectificado; apoyos principales y muñequillas publicados en un amarre",
@@ -773,6 +728,7 @@
         }
       ],
       "funciones_sin_huella_acreditable": [
+        "Temple por inducción (CIG-03): no hay cuerpo de máquina citado. La FLEX 1.5 queda descartada porque su página de producto es de camión, autobús y agricultura, y el cigüeñal de estudio es de coche.",
         "Una línea de lavado final por lotes aceptada como hipótesis: LPW PowerJet 960 T3 Triple, 6 piezas/240 s; huella global, potencia y caudales ND.",
         "Control de liberación, identificación, bastidores, transferencia y auxiliares no incluidos en los módulos."
       ],
@@ -854,20 +810,10 @@
       "consulta": "2026-10-25",
       "estado": "incorporado_solo_configuracion_citada",
       "programa_no_modificado": true,
-      "motivo": "Se registran las cotas publicadas de la configuración citada. No se convierten en capacidad de planta, simultaneidad ni suficiencia de la nave. Siguen en null las bandas de mantenimiento no publicadas, la potencia conectada de Komatsu, Alfing, Junker, Haas, CEMB, EcoCflex y LPW, y el agua de proceso de todas las referencias."
+      "motivo": "Se registran las cotas publicadas de la configuración citada. No se convierten en capacidad de planta, simultaneidad ni suficiencia de la nave. Siguen en null las bandas de mantenimiento no publicadas, la potencia conectada de Komatsu, Junker, Haas, CEMB, EcoCflex y LPW, y el agua de proceso de todas las referencias."
     }
   },
-  "casos_condicionales": [
-    {
-      "bloque": "CIG-03",
-      "referencia": "ALFING-FLEX1.5",
-      "condicion": "Si el intervalo entre salidas fuese de 60 s y cada salida contuviese una pieza",
-      "intervalo_salida_hipotetico_s": 60,
-      "piezas_por_salida_hipoteticas": 1,
-      "estado": "sensibilidad_no_intervalo_adoptado",
-      "limite": "El dato Cycle time Min 60 s no demuestra esta hipotesis ni fija receta, tiempos auxiliares, perdida o capacidad real; no reemplaza los nulos del bloque."
-    }
-  ],
+  "casos_condicionales": [],
   "regla_superficies": "Separar cuerpo, mantenimiento, automatización, periféricos y pasillos comunes. Registrar dimensiones no verificadas como pendientes; no aplicar un multiplicador general para suplirlas. Las referencias no están seleccionadas ni forman una línea completa; no sumarlas como dotación de planta. Las alturas publicadas no validan la nave, su estructura, izado o instalaciones.",
   "limite_global": "No acredita capacidad productiva, adecuacion de equipo, numero de operadores, necesidades completas de superficie ni admisibilidad de un emplazamiento. Las operaciones y superficies integradas deben contabilizarse una sola vez.",
   "escenario_produccion": "V300000",

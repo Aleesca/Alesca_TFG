@@ -114,11 +114,10 @@ personal/oficinas. Sus ocho reservas suman 2.640–4.868,06 m²: son hipótesis 
 pendientes de relacionar con recursos y servicios, no mínimos acreditados.
 `fuentes/produccion/huecos-programa.json` aporta las cotas de la configuración
 citada. Esas cotas no modifican el programa ni acreditan la nave: siguen sin
-banda de mantenimiento publicada, sin potencia conectada de Komatsu, Alfing,
+banda de mantenimiento publicada, sin potencia conectada de Komatsu,
 Junker, Haas, CEMB, EcoCflex y LPW, y sin agua de proceso en todas las
-referencias. El husillo, el depósito y el aire de la ST-30L, la salida MF de
-la FLEX 1.5 y los 75 kW de la opción de alta presión de la EcoCflex no son
-carga conectada.
+referencias. El husillo, el depósito y el aire de la ST-30L y los 75 kW
+de la opción de alta presión de la EcoCflex no son carga conectada.
 Los datos necesarios para derivarlas están junto a cada bloque en
 [envolvente-planta-preliminar.json](../data/emplazamiento/envolvente-planta-preliminar.json).
 No se adoptan cantidades de máquinas por una cita genérica o por la superficie

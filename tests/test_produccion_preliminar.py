@@ -71,7 +71,7 @@ def test_referencia_comun_y_huellas_sin_totales_ficticios():
     ] == pytest.approx(300000 / (5640 * 90))
     refs = {r["id"]: r for r in result["referencias_espaciales"]}
     assert refs["KOMATSU-GPM240"]["huella_referencia_m2"] == pytest.approx(25.6)
-    assert refs["ALFING-FLEX1.5"]["huella_referencia_m2"] == pytest.approx(42.9)
+    assert "ALFING-FLEX1.5" not in refs
     assert refs["JUNKER-JUCRANK6S"]["huella_referencia_m2"] == pytest.approx(15.375)
     assert all(r["superficie_celula_completa_m2"] is None for r in refs.values())
     assert result["dotacion_total_maquinas"] is None
@@ -102,7 +102,7 @@ def test_modulos_explican_bandas_y_cantidad_sin_asignar_ciclo_real():
     )
     assert refs["MAG-SPECHT450DUO"]["potencia_conectada_publicada_kva"] == 40
     assert refs["KOMATSU-GPM240"]["modulo_dimensiones_m"] == pytest.approx([9.4, 8])
-    assert refs["ALFING-FLEX1.5"]["modulo_dimensiones_m"] == pytest.approx([9.5, 10.6])
+    assert "ALFING-FLEX1.5" not in refs
     assert refs["JUNKER-JUCRANK6S"]["modulo_dimensiones_m"] == pytest.approx(
         [7.1, 7.75]
     )
@@ -112,16 +112,16 @@ def test_modulos_explican_bandas_y_cantidad_sin_asignar_ciclo_real():
             r["maximo_t_sobre_b_r_s"] for r in ref["cantidades_de_estudio"]
         ] == pytest.approx([67.68, 135.36, 203.04])
     variant = result["variante_tres_por_funcion"]
-    assert variant["superficie_nueve_modulos_m2"] == pytest.approx(692.775)
-    assert variant["envolvente_rectangular_m"] == pytest.approx([35.6, 23.25])
+    assert variant["superficie_modulos_dispuestos_m2"] == pytest.approx(390.675)
+    assert variant["envolvente_rectangular_m"] == pytest.approx([35.3, 23.25])
     assert variant["modulos_sin_solape"]
     assert not variant["dotacion_completa_de_ciguenal"]
     assert not variant["capacidad_acreditada"]
-    assert variant["superficie_cuerpos_documentados_m2"] == pytest.approx(251.625)
+    assert variant["superficie_cuerpos_documentados_m2"] == pytest.approx(122.925)
     assert variant["superficie_bandas_de_proyecto_en_modulos_m2"] == pytest.approx(
-        441.15
+        267.75
     )
-    assert variant["superficie_intersticios_de_caja_m2"] == pytest.approx(134.925)
+    assert variant["superficie_intersticios_de_caja_m2"] == pytest.approx(430.05)
     assert variant["circulacion_troncal_adicional_contada_m2"] == 0
 
 
@@ -139,11 +139,11 @@ def test_bandas_compartidas_separan_cuerpo_servicio_y_hipotesis_sin_sumar_pasill
     ] == pytest.approx([49.715, 87.205, 124.695])
     crank = [
         refs[key]["cantidades_de_estudio"][-1]
-        for key in ("KOMATSU-GPM240", "ALFING-FLEX1.5", "JUNKER-JUCRANK6S")
+        for key in ("KOMATSU-GPM240", "JUNKER-JUCRANK6S")
     ]
     assert sum(
         r["sensibilidad_banda_lateral_compartida"]["superficie_banco_m2"] for r in crank
-    ) == pytest.approx(613.725)
+    ) == pytest.approx(343.425)
     assert all(
         r["potencia_conectada_publicada_para_n_recursos_kva"] is None for r in crank
     )
@@ -154,11 +154,11 @@ def test_bancos_compactos_giran_el_tercero_sin_sumar_vacio_como_demanda():
         "alternativa_bancos_compactos_ciguenal"
     ]
     one, two, three = alternative["variantes"]
-    assert two["caja_dimensiones_m"] == pytest.approx([25.25, 18.6])
-    assert three["caja_dimensiones_m"] == pytest.approx([33.25, 18.6])
-    assert three["superficie_bancos_m2"] == pytest.approx(613.725)
-    assert three["superficie_caja_m2"] == pytest.approx(618.45)
-    assert three["superficie_intersticios_m2"] == pytest.approx(4.725)
+    assert two["caja_dimensiones_m"] == pytest.approx([25.05, 12.7])
+    assert three["caja_dimensiones_m"] == pytest.approx([32.95, 18.3])
+    assert three["superficie_bancos_m2"] == pytest.approx(343.425)
+    assert three["superficie_caja_m2"] == pytest.approx(602.985)
+    assert three["superficie_intersticios_m2"] == pytest.approx(259.56)
     for variant in (one, two, three):
         assert not variant["resto_ruta_capacidad_y_trayectorias_validadas"]
         rectangles = [row["caja_m"] for row in variant["bancos"]]
@@ -228,10 +228,10 @@ def test_rutas_2_y_3_recursos_usan_bancos_compartidos_y_residuo_aritmetico():
     ]] == pytest.approx([632.795, 595.305])
     assert [cig2["superficie_suma_bancos_con_referencia_m2"], cig3[
         "superficie_suma_bancos_con_referencia_m2"
-    ]] == pytest.approx([595.187, 847.45])
+    ]] == pytest.approx([409.687, 577.15])
     assert [cig2["residuo_aritmetico_sin_ubicacion_m2"], cig3[
         "residuo_aritmetico_sin_ubicacion_m2"
-    ]] == pytest.approx([504.813, 252.55])
+    ]] == pytest.approx([690.313, 522.85])
     assert not cig2["residuo_es_disponible"]
     assert cig2["lavado"]["superficie_m2"] is None
     assert cig2["lavado"]["potencia_conectada"] is None

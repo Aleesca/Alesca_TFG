@@ -718,17 +718,6 @@ def main():
         for y in (y0, y1)
         for z in (z0, z1)
     )
-    # Límites de la ficha archivada FLEX 1.5. El cuerpo cabe en los tres.
-    # Esa cabida no selecciona la máquina.
-    published_swing_mm = 340.0
-    published_length_mm = 1500.0
-    published_mass_kg = 250.0
-    require(
-        2.0 * swing_radius < published_swing_mm,
-        "La caja del cigüeñal sale del giro publicado",
-    )
-    require(length_mm < published_length_mm, "La caja sale de la longitud publicada")
-    require(mass_kg < published_mass_kg, "La masa nominal sale del límite publicado")
     zones = pocket_capacity(
         fusion["aproximaciones_ciguenal"]["zonas_correccion_equilibrado"]
     )
@@ -830,10 +819,10 @@ def main():
             "VJ-3 de Ø2,2 mm: cabe, y el hueco radial centrado es menor que el enfoque publicado de 3 mm. No es el instrumento de aceptación.",
             "Flujo abrasivo y desbarbado térmico: los pasajes no cubren estas bocas y el medio o la seguridad quedan fuera de la parada.",
             "EcoCvelox: la envolvente publicada de 200 mm no contiene el cigüeñal.",
-            "El mínimo de 60 s de la FLEX 1.5, el amarre publicado de la JUCRANK y el ciclo LPW no son recetas de estas piezas.",
+            "La FLEX 1.5 queda descartada porque es de camión, autobús y agricultura. Su mínimo de catálogo no es el ciclo. El amarre publicado de la JUCRANK y el ciclo LPW tampoco son recetas de estas piezas.",
             "La comunicación abierta no equivale a arista vista ni a residuo ausente.",
             "GH Induction y ROCHO QZCH150 no seleccionan máquina, potencia acoplada ni ciclo. 50–55 HRC no sustituye 54–58 HRC.",
-            "Búsqueda web ordinaria del 2026-11-04, sin Exa. El cigüeñal de estudio es de coche. BAZ-2 y FAST-NG publican longitud hasta 0,7 m y masa hasta 30 kg: la masa cabe y la caja de 726,7 mm no. Esas páginas no publican giro. La FLEX 1.5 no se selecciona: su página de producto es de camión, autobús y agricultura. Que su envolvente contenga el cuerpo no la elige. GH no publica la envolvente completa. ROCHO contiene longitud, giro y masa y publica 50–55 HRC. Ninguna ficha selecciona la máquina. La página de la Asociación de Fundición de Shandong, 2014-11-19, da para un cigüeñal de ejemplo en 42CrMo un PAG al 5–10 % y 0,45±0,05 MPa de presión de ducha. No publica temperatura de baño ni caudal volumétrico. El calor residual de 180–220 °C de esa tabla es autorevenido y no entra en el baño ni en R. THERMISOL QH18 del artículo de 34CrNi3MoA es aceite de temple y no se adopta. Una comparación de 2024 sobre polímero en 42CrMo4 no se abrió. El catálogo GlobalSpec del SMS Elotherm G-KWH no se abrió y no se copian sus cifras. La permanencia de ejemplo es de al menos 3600 s a temperatura, dentro de 150–180 °C en aire. R sigue sumando carga, calentamiento, esa permanencia, enfriamiento y descarga.",
+            "Búsqueda web ordinaria del 2026-11-04, sin Exa. El cigüeñal de estudio es de coche. BAZ-2 y FAST-NG publican longitud hasta 0,7 m y masa hasta 30 kg: la masa cabe y la caja de 726,7 mm no. Esas páginas no publican giro. La FLEX 1.5 queda descartada: su página de producto es de camión, autobús y agricultura, y este cigüeñal es de coche. GH no publica la envolvente completa. ROCHO contiene longitud, giro y masa y publica 50–55 HRC. Ninguna ficha selecciona la máquina. La página de la Asociación de Fundición de Shandong, 2014-11-19, da para un cigüeñal de ejemplo en 42CrMo un PAG al 5–10 % y 0,45±0,05 MPa de presión de ducha. No publica temperatura de baño ni caudal volumétrico. El calor residual de 180–220 °C de esa tabla es autorevenido y no entra en el baño ni en R. THERMISOL QH18 del artículo de 34CrNi3MoA es aceite de temple y no se adopta. Una comparación de 2024 sobre polímero en 42CrMo4 no se abrió. El catálogo GlobalSpec del SMS Elotherm G-KWH no se abrió y no se copian sus cifras. La permanencia de ejemplo es de al menos 3600 s a temperatura, dentro de 150–180 °C en aire. R sigue sumando carga, calentamiento, esa permanencia, enfriamiento y descarga.",
             "CoroPlus, sesión posterior del 2026-11-04: ToolGuide en sandvik.coromant.cn redirigió al inicio de sesión y no renovó la ficha. En www.sandvik.coromant.com, misma fecha y sesión Helicoptero Apache sin empresa vinculada, sí renovó F.8232-42CrMo4 P2.5.Z.HT a 311 HB de catálogo. Rotación: agujero en componente rotativo, rosca, exterior, interior, tronzado y ranurado. No rotativo: agujero, rosca, superficie plana y escuadra, ranura, cavidad y superficie del perfil. No aparecen inducción, revenido, rectificado, desbarbado, lavado ni inspección. No se pidió Obtener resultados; el botón seguía deshabilitado en la tarea no rotativa. Tool Library, misma sesión, recorrió el catálogo de conjuntos hasta el final. Tres familias y doce grupos, y las cuentas cierran. Plaquita (14761): definición ISO (7956) y concepto específico (6805). Herramienta (25315): torneado (8365), broca (7933), fresa (5717), macho (2800), cartucho (331) y escariador (169). Elemento adaptador (5090): rotación simétrico (2263), unidades de sujeción y adaptadores estáticos (1985), pinza (572) y adaptador para mandrinar (270). No hay cuarta familia. La búsqueda devolvió cero resultados para rectificado, muela, inducción, revenido, desbarbado, lavado y equilibrado. CBN devolvió 617 productos: plaquita (592) y herramienta de torneado (25). La palabra temple devolvió 4336 productos de corte: plaquita (2455) y herramienta (1881, broca, fresa, torneado y macho), sin familia de tratamiento térmico. No se seleccionó herramienta ni conjunto.",
         ],
         "restricciones_duras": {
@@ -1155,16 +1144,13 @@ def main():
                 "calor": r3(heat_time),
                 "indexado_20s_por_munon": index_time,
                 "total_sin_revenido_ni_manipulacion": r3(heat_time + index_time),
-                "limite": "No usa los 60 s mínimos de la FLEX.",
+                "limite": (
+                    "El tiempo es el calculado. La FLEX 1.5 queda descartada "
+                    "y su mínimo de catálogo no es este ciclo."
+                ),
             },
             "envolvente_publicada_de_referencia": (
-                "La ficha archivada FLEX 1.5 publica 1500 mm, giro 340 mm y "
-                "250 kg. La página MAFA leída el 2026-11-04, "
-                "https://mafade.alfing.de/en/products/hardening-machines/"
-                "induction-hardening-machines-for-crankshafts/"
-                "hardening-machine-for-truck-crankshafts-flex-15 , publica "
-                "longitud hasta 1,5 m, 300 kg y ciclo superior a 60 s, y no "
-                "repite el giro. El cigüeñal de estudio es de coche. "
+                "El cigüeñal de estudio es de coche. "
                 "https://mafade.alfing.de/en/products/hardening-machines/"
                 "induction-hardening-machines-for-crankshafts/"
                 "hardening-machine-for-automotive-crankshafts-baz-2-and-fast-ng , "
@@ -1175,18 +1161,16 @@ def main():
                 "y la longitud sale de 700 mm. Esas dos páginas no publican "
                 "giro. Alrededor de los ejes de muñequilla, en y = 0 y z = "
                 "±44 mm, la esquina de esa caja queda "
-                f"a {r3(swing_radius)} mm, diámetro {r3(2.0 * swing_radius)} mm, "
-                "dentro de los 340 mm de la ficha FLEX. La caja contiene el "
-                "sólido. Platos, inductor y ducha quedan fuera. La FLEX 1.5 "
-                "no se selecciona: su página de producto la presenta para "
-                "camión, autobús y agricultura. Que el cuerpo quepa no la "
-                "elige para este cigüeñal de coche. ROCHO QZCH150 también "
+                f"a {r3(swing_radius)} mm, diámetro {r3(2.0 * swing_radius)} mm. "
+                "La caja contiene el sólido. Platos, inductor y ducha quedan "
+                "fuera. La FLEX 1.5 queda descartada: su página de producto "
+                "la presenta para camión, autobús y agricultura. No aporta "
+                "envolvente, ciclo ni potencia de esta pieza. ROCHO QZCH150 "
                 "contiene longitud, giro y masa, publica 50–55 HRC y no tiene "
                 "frecuencia. GH publica unos 10 kHz y 100–400 kW instalados "
                 "y no publica la envolvente completa. Ninguna ficha selecciona "
-                "la máquina ni el ciclo. Los 60 s son un mínimo de ficha. "
-                "La potencia de zona no es la salida MF ni la potencia del "
-                "convertidor."
+                "la máquina ni el ciclo. La potencia de zona no es la potencia "
+                "del convertidor."
             ),
             "geometria_de_zona": {
                 "procedencia": (
@@ -1434,12 +1418,9 @@ def main():
                 "https://mafade.alfing.de/en/products/hardening-machines/"
                 "induction-hardening-machines-for-crankshafts/"
                 "hardening-machine-for-truck-crankshafts-flex-15 , leída el "
-                "2026-11-04. Longitud hasta 1,5 m, 300 kg y ciclo superior a "
-                "60 s. No repite el giro de 340 mm de la ficha archivada. "
-                "La página presenta la máquina para camión, autobús y "
-                "agricultura. La fila de portfolio la etiqueta también como "
-                "automóvil y vehículo comercial. Esa etiqueta no selecciona "
-                "la máquina. No es Exa."
+                "2026-11-04. La página presenta la máquina para camión, "
+                "autobús y agricultura. Queda descartada para este cigüeñal "
+                "de coche. No aporta envolvente ni ciclo. No es Exa."
             ),
             "mafa_baz2_fast_ng": (
                 "https://mafade.alfing.de/en/products/hardening-machines/"

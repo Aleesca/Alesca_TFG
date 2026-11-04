@@ -109,7 +109,7 @@ permanencia de ejemplo es de al menos 3.600 s a temperatura, dentro de
 0 s ni 7.200 s liberan el ciclo.
 
 El cigüeñal de estudio es de coche. BAZ-2 y FAST-NG publican hasta 0,7 m
-y 30 kg, y la caja mide 726,7 mm. La FLEX 1.5 no se selecciona: es máquina
+y 30 kg, y la caja mide 726,7 mm. La FLEX 1.5 queda descartada: es máquina
 de camión, autobús y agricultura. GH y ROCHO QZCH150 siguen como
 comparadores. Ninguna ficha selecciona la máquina.
 
@@ -125,7 +125,7 @@ anteriores. En CIG-DEB el estudio pide 40 N constantes en el talón, sin
 Siguen abiertos el montaje excéntrico, en lo que la intención 1 deja
 fuera de este plan, y los apoyos de inducción y rectificado. La inducción
 no tiene máquina seleccionada, así que el apoyo se comprueba sobre el
-útil funcional y no sobre la FLEX 1.5. Resolver con el
+útil funcional. Resolver con el
 modelo más sencillo suficiente equilibrio, separación, deslizamiento,
 presión y transmisión de esfuerzos. No confundir esos resultados con
 deformación ni con error de pieza tras descarga.

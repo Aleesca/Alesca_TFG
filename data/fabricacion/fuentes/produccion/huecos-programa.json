@@ -39,28 +39,6 @@
       "nota": "La página es de la serie GPM; la fila está identificada como GPM240. No publica potencia, banda de mantenimiento ni caudal. El texto «Coolantless processing saves energy» es cualitativo de la serie y no fija un caudal nulo. El cambio de fresa de GPM240 y GPM320 exige grúa; tampoco es una cota de reserva."
     },
     {
-      "referencia": "Alfing Flex 1.5",
-      "magnitud": "dimensiones (L × W × H) y altura total",
-      "valor": "6500 × 6600 × 4900",
-      "unidad": "mm",
-      "localizador": "Ficha de una página, filas Dimensions (L × W × H) y Total height.",
-      "url": "https://mafade.alfing.de/fileadmin/user_upload/pdf/haertemaschinen/ALFING_Haertemaschinen_Flex_1-5_Flyer_A4_EN.pdf",
-      "copia_local": "data/fabricacion/fuentes/produccion/alfing-flex-1-5-ficha.pdf",
-      "configuracion": "citada",
-      "nota": "La misma ficha da peso aproximado 20 t, pieza máxima 1 500 mm / volteo 340 mm / 250 kg y altura de carga 1 050 mm. No hay banda de mantenimiento en milímetros."
-    },
-    {
-      "referencia": "Alfing Flex 1.5",
-      "magnitud": "salida MF estándar",
-      "valor": "de 1 × 120 kW a 5 × 300 kW",
-      "unidad": "kW",
-      "localizador": "Ficha de una página, fila Standard MF output.",
-      "url": "https://mafade.alfing.de/fileadmin/user_upload/pdf/haertemaschinen/ALFING_Haertemaschinen_Flex_1-5_Flyer_A4_EN.pdf",
-      "copia_local": "data/fabricacion/fuentes/produccion/alfing-flex-1-5-ficha.pdf",
-      "configuracion": "citada",
-      "nota": "Rango publicado de salida de media frecuencia de la serie de ficha, no una potencia conectada única de una configuración. No sustituye la carga de conexión, que sigue sin fuente. El enfriador agua-agua o agua-aire es una opción sin kW ni litros. «Monitoring of quenching water quantity» y «Volume control with pump drive» no publican volumen ni caudal."
-    },
-    {
       "referencia": "Junker JUCRANK 6S",
       "magnitud": "dimensiones sin periféricos (ancho × fondo × alto)",
       "valor": "4100 × 3750 × 2450",
@@ -261,14 +239,6 @@
       "magnitudes": [
         "banda de mantenimiento",
         "potencia conectada o nominal",
-        "agua de proceso (llenado, reposición o purga)"
-      ]
-    },
-    {
-      "referencia": "Alfing Flex 1.5",
-      "magnitudes": [
-        "banda de mantenimiento",
-        "potencia conectada o nominal de una configuración",
         "agua de proceso (llenado, reposición o purga)"
       ]
     },

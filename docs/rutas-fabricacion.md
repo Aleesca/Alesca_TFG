@@ -1217,7 +1217,7 @@ físicos, la capacidad de proceso y los tiempos de producción no son medidas.
 | Operación | Solución de estudio y control |
 | --- | --- |
 | CIG-02 · desbarbado | Cuchilla radial especial UT-CIG-DEB-01, desde ambas bocas, con la condición pedida de 40 N constantes en el muelle, corte al retroceder, volumen recogido, filtro, silueta y aire con testigo seco. Esa fuerza no es el contacto medido. Una rebaba adherida fuera de la silueta no queda detectada. Las probetas de 75,342°, 83,509° y 87,441° se seccionan al preparar la cuchilla. Los píxeles de 0,15 mm son muestreo geométrico si hay contraste. El ciclo calculado no acredita que esas comprobaciones se hayan ejecutado. |
-| CIG-03 · inducción | Media caña por familia, giro a 60 rpm sobre el muñón tratado y temple de polímero en agua antes de 0,5 s. La hipótesis de baño sale de un cigüeñal de ejemplo en 42CrMo: PAG al 5–10 % y presión de ducha 0,45±0,05 MPa. Esa tabla no publica temperatura de baño ni caudal volumétrico. El cálculo es una pared plana a 10 kHz, 3,587 MW/m² y 13,102 s: profundidad austenizada 3,202 mm. No cubre acuerdo, boca ni muñón vecino, y no predice HRC ni d450. Los 17 acuerdos del sólido de estudio miden 1,500 mm. El cigüeñal de estudio es de coche. BAZ-2 y FAST-NG, leídas el 2026-11-04, publican longitud hasta 0,7 m y masa hasta 30 kg: la masa cabe y la caja de 726,7 mm no. Esas páginas no publican giro. La FLEX 1.5 no se selecciona. Su página la presenta para camión, autobús y agricultura, con hasta 1,5 m, 300 kg y ciclo superior a 60 s; la ficha archivada da 1500 mm, giro 340 mm y 250 kg, y el cuerpo cabe. Esa cabida no elige la máquina. Ninguna ficha queda seleccionada. GH publica unos 10 kHz y 100–400 kW instalados, sin envolvente completa. ROCHO QZCH150 publica 150 kW, 1500 mm, giro 50–400 mm y 300 kg, sin frecuencia, y 50–55 HRC no sustituye 54–58 HRC. Los 60 s y la potencia de zona no son el ciclo ni la potencia del convertidor. La búsqueda fue ordinaria, sin Exa. Una comparación de 2024 sobre polímero en 42CrMo4 no se abrió. THERMISOL QH18 del artículo de 34CrNi3MoA es aceite y no se adopta. El catálogo GlobalSpec del SMS Elotherm G-KWH no se abrió y no se copian sus cifras. Caer en 54–58 HRC no omite el revenido. La permanencia de ejemplo es de al menos 3.600 s a temperatura, dentro de 150–180 °C en aire. R sigue siendo carga, calentamiento, esa permanencia, enfriamiento y descarga, y no se reduce a un número. La probeta física no se ejecuta. |
+| CIG-03 · inducción | Media caña por familia, giro a 60 rpm sobre el muñón tratado y temple de polímero en agua antes de 0,5 s. La hipótesis de baño sale de un cigüeñal de ejemplo en 42CrMo: PAG al 5–10 % y presión de ducha 0,45±0,05 MPa. Esa tabla no publica temperatura de baño ni caudal volumétrico. El cálculo es una pared plana a 10 kHz, 3,587 MW/m² y 13,102 s: profundidad austenizada 3,202 mm. No cubre acuerdo, boca ni muñón vecino, y no predice HRC ni d450. Los 17 acuerdos del sólido de estudio miden 1,500 mm. El cigüeñal de estudio es de coche. BAZ-2 y FAST-NG, leídas el 2026-11-04, publican longitud hasta 0,7 m y masa hasta 30 kg: la masa cabe y la caja de 726,7 mm no. Esas páginas no publican giro. La FLEX 1.5 queda descartada: su página de producto la presenta para camión, autobús y agricultura, y este cigüeñal es de coche. Ninguna ficha queda seleccionada. GH publica unos 10 kHz y 100–400 kW instalados, sin envolvente completa. ROCHO QZCH150 publica 150 kW, 1500 mm, giro 50–400 mm y 300 kg, sin frecuencia, y 50–55 HRC no sustituye 54–58 HRC. La potencia de zona no es la potencia del convertidor. La búsqueda fue ordinaria, sin Exa. Una comparación de 2024 sobre polímero en 42CrMo4 no se abrió. THERMISOL QH18 del artículo de 34CrNi3MoA es aceite y no se adopta. El catálogo GlobalSpec del SMS Elotherm G-KWH no se abrió y no se copian sus cifras. Caer en 54–58 HRC no omite el revenido. La permanencia de ejemplo es de al menos 3.600 s a temperatura, dentro de 150–180 °C en aire. R sigue siendo carga, calentamiento, esa permanencia, enfriamiento y descarga, y no se reduce a un número. La probeta física no se ejecuta. |
 | CIG-04 · rectificado | Muela CBN vitrificada Ø650 mm, 45 m/s y avance inicial 0,004 mm/rev, sin invadir el acuerdo. El cálculo térmico es preliminar. La definición de aceptación incluye ataque metalográfico y el perfil de dureza; este trabajo no ejecuta esa probeta. |
 | CIG-05 · equilibrado | Medir dos planos y corregir dentro de las zonas comprobadas. Para el CAD nominal, la [corrección elegida](../data/fabricacion/equilibrado-estudio.json) emplea un bolsillo de fondo plano en el primer plano y tres en el segundo. El residual calculado no sustituye la medición física; comprobar geometría ante cambios de corrección y medir de nuevo. |
 | CIG-06 · lavado | Lote de seis cigüeñales con distribución y drenaje definidos por el estudio; el cálculo inicial de 202 s incluye carga y secado. La cesta PowerJet 960 publica cabida dimensional, pero no la carga ni ese ciclo para esta pieza. El caudal efectivo por cada red y la limpieza son requisitos del sistema, no resultados ensayados. |
@@ -1385,12 +1385,11 @@ escenario 90 s de temple y 180 s de enfriamiento vigilado. No se deduce
 temperatura segura ni HRC/d450 de esas duraciones. La caja archivada del
 cuerpo de estudio mide 726,7 mm y su masa nominal es 27,706 kg. Alrededor
 de los ejes de muñequilla, en y = 0 y z = ±44 mm, la esquina de esa caja
-queda a 145,437 mm, diámetro 290,875 mm, dentro del giro de 340 mm publicado
-por la FLEX 1.5. La caja contiene el sólido. Platos, inductor y ducha no
-entran en esa cuenta. El cigüeñal es de coche. BAZ-2 y FAST-NG publican
-hasta 0,7 m y 30 kg: la masa cabe y esta longitud no. La FLEX 1.5 no se selecciona: su página de producto la presenta
-para camión, autobús y agricultura. Que el cuerpo quepa en su envolvente
-no la elige. Ninguna ficha queda seleccionada. **R** es la residencia
+queda a 145,437 mm, diámetro 290,875 mm. La caja contiene el sólido.
+Platos, inductor y ducha no entran en esa cuenta. El cigüeñal es de coche.
+BAZ-2 y FAST-NG publican hasta 0,7 m y 30 kg: la masa cabe y esta longitud
+no. La FLEX 1.5 queda descartada: su página de producto la presenta para
+camión, autobús y agricultura. Ninguna ficha queda seleccionada. **R** es la residencia
 de carga, calentamiento, permanencia, enfriamiento y descarga. Caer en
 54–58 HRC no lo omite. La permanencia de ejemplo es de al menos 3.600 s
 a temperatura. Calentamiento, enfriamiento y carga compartida siguen sin cifra.
@@ -1971,9 +1970,8 @@ temperatura ni tiempo; sus ciclos de instalación no se copian.
 [ROCHO QZCH150](https://www.rochoinduction.com/products/induction-hardening-system/crankshaft-hardening-system.html)
 publica 150 kW, 1500 mm, giro 50–400 mm y 300 kg, sin frecuencia, y una
 dureza comercial de 50–55 HRC que no sustituye 54–58 HRC. El cigüeñal de estudio es de coche. BAZ-2 y FAST-NG publican hasta 0,7 m
-y 30 kg, así que la masa cabe y la caja de 726,7 mm no. La FLEX 1.5 no se selecciona. Su página de producto la presenta para
-camión, autobús y agricultura, y que el cuerpo quepa en su envolvente no
-la elige. GH y ROCHO quedan como comparadores. Ninguna ficha selecciona
+y 30 kg, así que la masa cabe y la caja de 726,7 mm no. La FLEX 1.5 queda descartada: su página de producto la presenta para
+camión, autobús y agricultura, y este cigüeñal es de coche. GH y ROCHO quedan como comparadores. Ninguna ficha selecciona
 la máquina. Caer en 54–58 HRC no omite el revenido.
 R comprende carga, calentamiento, permanencia, enfriamiento y descarga.
 La permanencia de ejemplo, tomada de la práctica general de revenido de

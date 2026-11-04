@@ -184,22 +184,19 @@ def study_modules(config, frontier):
             )["sensibilidad_banda_lateral_compartida"]
             dimensions[key] = (variant["ancho_banco_m"], variant["fondo_banco_m"])
         mill_w, mill_d = dimensions["KOMATSU-GPM240"]
-        heat_w, heat_d = dimensions["ALFING-FLEX1.5"]
         grind_w, grind_d = dimensions["JUNKER-JUCRANK6S"]
-        left_width = max(mill_w, heat_w)
         rectangles = [
-            {"funcion": "CIG-03", "caja_m": [0, 0, heat_w, heat_d]},
             {
                 "funcion": "CIG-02-fresado",
-                "caja_m": [0, heat_d, mill_w, heat_d + mill_d],
+                "caja_m": [0, 0, mill_w, mill_d],
             },
             {
                 "funcion": "CIG-04",
-                "caja_m": [left_width, 0, left_width + grind_d, grind_w],
+                "caja_m": [mill_w, 0, mill_w + grind_d, grind_w],
             },
         ]
-        banks_area = sum(w * d for w, d in dimensions.values())
-        bounds = [left_width + grind_d, max(heat_d + mill_d, grind_w)]
+        banks_area = mill_w * mill_d + grind_w * grind_d
+        bounds = [mill_w + grind_d, max(mill_d, grind_w)]
         compact_banks.append(
             {
                 "recursos_por_funcion_homogenea": count,
@@ -217,14 +214,14 @@ def study_modules(config, frontier):
         "modulos_por_funcion": modules,
         "alternativa_bancos_compactos_ciguenal": {
             "estado": "sensibilidad_de_distribucion_parcial_no_adoptada_como_programa",
-            "criterio": "Dos bancos apilados en planta y el tercero girado90grados; se mantiene el cuerpo publicado y la banda frontal/posterior de cada banco. Solo se comparte una banda lateral entre recursos homogéneos dentro de un mismo banco; no se suman otros pasillos4,2m ni nuevos stocks locales.",
+            "criterio": "Fresado en planta y rectificado girado 90 grados a su lado. La inducción no entra: no hay cuerpo de máquina citado. Se mantiene el cuerpo publicado y la banda frontal/posterior de cada banco. Solo se comparte una banda lateral entre recursos homogéneos dentro de un mismo banco; no se suman otros pasillos de 4,2 m ni nuevos stocks locales.",
             "variantes": compact_banks,
             "limite": "Faltan referencias/extremos, taladrado y desbarbado, equilibrado, lavado y control. La geometría no selecciona integración de operaciones, valida mantenimiento, demuestra trayectoria robótica ni acredita que toda la línea quepa en la reserva vigente. Los intersticios no son crecimiento.",
         },
         "variante_tres_por_funcion": {
             "modulos": cells,
             "envolvente_rectangular_m": extent,
-            "superficie_nueve_modulos_m2": sum(c["superficie_m2"] for c in cells),
+            "superficie_modulos_dispuestos_m2": sum(c["superficie_m2"] for c in cells),
             "superficie_cuerpos_documentados_m2": body_area,
             "superficie_bandas_de_proyecto_en_modulos_m2": cell_area - body_area,
             "superficie_intersticios_de_caja_m2": extent[0] * extent[1] - cell_area,
@@ -249,6 +246,8 @@ def study_routes(config, module_result, product_envelopes, crank_wash):
         for count in counts:
             stages = []
             for stage in family_spec["ruta"]:
+                if not stage.get("referencia"):
+                    continue
                 resources = count if stage["recursos"] == "segun_escenario" else stage["recursos"]
                 module = modules[stage["referencia"]]
                 row = next(
@@ -487,7 +486,7 @@ def calculate(config):
         "superficie_total_produccion_m2": None,
         "oee_adoptado": None,
         "planta_dimensionada": False,
-        "limite": "Los bloques agrupados no son una maquina ni un grupo de recursos intercambiables. La frontera se aplica a cada grupo homogeneo de operaciones; sumar capacidades de etapas secuenciales no da capacidad de linea. Deben comprobarse tambien bloqueo, falta de material y rendimientos posteriores: son condiciones necesarias, no capacidad efectiva acreditada. Un recurso paralelo no equivale automaticamente a una estacion interna FLEX o un husillo MAG. Referencias de cuerpo sin completar auxiliares, automatizacion, mantenimiento y circulacion; no se suman como linea completa ni se validan notas o admisibilidad.",
+        "limite": "Los bloques agrupados no son una maquina ni un grupo de recursos intercambiables. La frontera se aplica a cada grupo homogeneo de operaciones; sumar capacidades de etapas secuenciales no da capacidad de linea. Deben comprobarse tambien bloqueo, falta de material y rendimientos posteriores: son condiciones necesarias, no capacidad efectiva acreditada. Un recurso paralelo no equivale automaticamente a un husillo MAG. Referencias de cuerpo sin completar auxiliares, automatizacion, mantenimiento y circulacion; no se suman como linea completa ni se validan notas o admisibilidad.",
         "huellas_sha256": {
             path: hashlib.sha256(ruta_fuente(path).read_bytes()).hexdigest()
             for path in [

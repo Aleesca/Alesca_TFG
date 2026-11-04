@@ -39,10 +39,8 @@
   },
   "induccion": {
     "referencia": "RC-25",
-    "equipo": "ALFING FLEX",
-    "longitud_publicada_max_mm": 1500,
-    "longitud_final_bajo_limite_publicado": true,
-    "ciclo_catalogo_s": 60,
+    "equipo": null,
+    "descarte": "La FLEX 1.5 queda descartada: su página de producto es de camión, autobús y agricultura, y el cigüeñal de estudio es de coche. No hay cuerpo ni ciclo citados.",
     "tiempo_adoptado_por_pieza_s": null
   },
   "producto_final_ciguenal": {

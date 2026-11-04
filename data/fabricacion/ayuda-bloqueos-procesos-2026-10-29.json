@@ -139,10 +139,10 @@
   },
   "procesos_posteriores": {
     "induccion": {
-      "estado": "Definición preliminar impedida en la receta y en la entrada. La FLEX 1.5 es referencia de equipo, no ciclo validado.",
+      "estado": "Definición preliminar impedida en la receta y en la entrada. La FLEX 1.5 queda descartada: su página de producto es de camión, autobús y agricultura, y el cigüeñal de estudio es de coche.",
       "entrada": "CIG-02 liberado, incluida la comprobación interior. Hoy esa liberación no existe. Material de estudio: 42CrMo4 forjado recibido +QT. La hipótesis 270–320 HBW es anterior al temple y no es dureza de lote ni de la capa.",
-      "zonas": "Apoyos CIG-1 y muñequillas CIG-2, localizados. La ficha archivada alfing-flex-1-5-ficha.pdf dice inductor de media caña para main/pin bearing y, como opción, unidades para extremos. No se añaden los extremos a la ruta.",
-      "apoyos_de_estudio": "docs/rutas-fabricacion.md propone centrar por apoyos y localizar axialmente por la cara de extremo, dejando libre la zona tratada mediante cambios de apoyo. El útil no está cualificado. La ficha publica «Three-jaw chuck/tailstock centre» y orientación horizontal: es la referencia de equipo, no este amarre.",
+      "zonas": "Apoyos CIG-1 y muñequillas CIG-2, localizados. La media caña es hipótesis de estudio de la ruta y no sale de una máquina descartada. No se añaden los extremos a la ruta.",
+      "apoyos_de_estudio": "docs/rutas-fabricacion.md propone centrar por apoyos y localizar axialmente por la cara de extremo, dejando libre la zona tratada mediante cambios de apoyo. El útil no está cualificado.",
       "variables_de_receta_sin_valor": [
         "Inductor, entrehierro y secuencia de zonas",
         "Salida de media frecuencia, tiempo de calentamiento y giro",
@@ -150,12 +150,12 @@
         "Revenido, si el ensayo lo exige",
         "Distorsión y referencia después del temple"
       ],
-      "lo_que_la_ficha_si_publica_y_no_se_adopta": "Salida MF estándar de 1 × 120 kW a 5 × 300 kW, que no es potencia conectada. Ciclo mínimo 60 s. Longitud 1500 mm, diámetro de giro 340 mm y masa 250 kg. Una o dos estaciones, hasta 9 inductores, giro publicado 30–90 r/min. Temple por calor residual, lavadora separada y vigilancia de la cantidad de agua de temple figuran como opciones. huecos-programa.json registra que el volumen y el caudal de temple no están publicados.",
+      "lo_que_la_ficha_si_publica_y_no_se_adopta": "La FLEX 1.5 queda descartada porque su página de producto es de camión, autobús y agricultura. No se adoptan su cuerpo, su ciclo ni su salida.",
       "capa": "Objetivo 54–58 HRC y d450 final ≥2,0 mm. d450 es la profundidad hasta 450 HV y no se deduce de HRC. La capa previa 2,60–3,50 mm es presupuesto geométrico: con retirada local extrema 0,15–0,45 mm deja 2,15–3,35 mm. No predice el tratamiento. Fuente: docs/diseno-fabricacion-estudio.md y estudio-fabricacion.json, rectificado_induccion.",
       "controles": "Dureza superficial, perfil de microdureza hasta el cruce de 450 HV, integridad y una capa que siga cumpliendo después de quitar la reserva 0,30±0,05 mm. Procedimientos no cualificados.",
       "plan_de_cualificacion": "Probetas o muñones representativos, con la reserva de estudio, para fijar las variables de arriba y medir HRC, d450 e integridad antes y después del rectificado. No está hecho. Un resultado dentro de 54–58 HRC y d450 final ≥2,0 mm, con la arista, la intersección y los residuos ya comprobados, sería la condición de autorización. No se finge.",
       "dependencia": "Depende de que la arista, la intersección y los residuos puedan comprobarse. Si no, la pieza no entra.",
-      "alternativa": "Mantener CIG-03 como objetivo de estudio sin receta y sin ciclo de 60 s.",
+      "alternativa": "Mantener CIG-03 como objetivo de estudio sin receta y sin ciclo de catálogo.",
       "criterio_de_comprobacion": "54–58 HRC y d450 final ≥2,0 mm tras la reserva, medidos con procedimiento cualificado, y entrada interior ya liberada."
     },
     "rectificado": {
@@ -205,7 +205,7 @@
         "pieza": "La hipótesis de planta pone una visita de lavado final por cigüeñal. No es el tiempo de residencia ni el tiempo de los conductos.",
         "lote": "Seis cigüeñales y un intervalo de 240 s entre lotes lavados y secos, manipulación incluida, una línea. produccion-preliminar.json y propuesta-lavado-lotes.json coinciden en esas tres cifras. No es la residencia y no son tres salidas por tener tres cámaras.",
         "ocupacion": "Esos 240 s serían la ocupación de la línea solo si el lote de esta pieza cupiera y drenara. El drenaje no está validado, así que no se usan como ciclo.",
-        "otra_pieza": "15 s por palé de EcoCvelox y el mínimo de 60 s de la FLEX no entran en el lavado."
+        "otra_pieza": "15 s por palé de EcoCvelox no entran en el lavado."
       },
       "alternativa": "Mantener lavado individual de culata y lavado por lotes de cigüeñal, con el objetivo del documento dueño, sin convertir el caso LPW ni el intervalo de 240 s en capacidad demostrada.",
       "criterio_de_comprobacion": "m_corregida + U dentro del límite de masa, blanco, recuperación y decaimiento, y ninguna partícula por encima de su umbral. Método todavía no ensayado."
@@ -224,7 +224,7 @@
     "hay_tiempo_nuevo": false,
     "desbarbado": "No. Faltan herramienta, recorrido y un ensayo. El ejemplo de programación COFA-X está prohibido.",
     "asientos": "No. ALLOW 0,1 mm y los tiempos de catálogo no son condiciones. La fila sin hombro no cubre el fondo ni el R0,08.",
-    "induccion": "No. El mínimo de 60 s de la FLEX 1.5 no es el ciclo de esta pieza. Haría falta la receta cualificada y el número de zonas realmente templadas.",
+    "induccion": "No. La FLEX 1.5 queda descartada porque es de camión, autobús y agricultura, y su mínimo de catálogo no es el ciclo de esta pieza. Haría falta la receta cualificada y el número de zonas realmente templadas.",
     "rectificado": "No. Haría falta la muela identificada y una base de ciclo a 54–58 HRC.",
     "equilibrado": "No. Haría falta el tiempo de medida de un rotor de esta masa y longitud en un apoyo comprobado, y no hay residual que convertir en tiempo de corrección.",
     "lavado": "No se crea otro tiempo. El intervalo de 240 s y las seis piezas por lote ya están en la hipótesis de planta; el drenaje de CIG-5 no está validado, así que no se convierten en ciclo de esta pieza. La culata no tiene intervalo."

@@ -59,29 +59,7 @@
     "fraccion_efectiva_minima_requerida": 0.5910165484633569,
     "capacidad_acreditada": false
   },
-  "casos_condicionales": [
-    {
-      "bloque": "CIG-03",
-      "referencia": "ALFING-FLEX1.5",
-      "condicion": "Si el intervalo entre salidas fuese de 60 s y cada salida contuviese una pieza",
-      "comparacion": [
-        {
-          "recursos_paralelos": 1,
-          "fraccion_efectiva_minima_requerida": 0.8865248226950354
-        },
-        {
-          "recursos_paralelos": 2,
-          "fraccion_efectiva_minima_requerida": 0.4432624113475177
-        },
-        {
-          "recursos_paralelos": 3,
-          "fraccion_efectiva_minima_requerida": 0.29550827423167847
-        }
-      ],
-      "ciclo_del_caso_adoptado_s": null,
-      "limite": "El dato Cycle time Min 60 s no demuestra esta hipotesis ni fija receta, tiempos auxiliares, perdida o capacidad real; no reemplaza los nulos del bloque."
-    }
-  ],
+  "casos_condicionales": [],
   "referencias_espaciales": [
     {
       "id": "MAG-SPECHT450DUO",
@@ -151,47 +129,6 @@
         "diagonal_caja_transversal_mm": 220.68982765863947,
         "longitud_limite_cribado_mm": 950,
         "giro_limite_cribado_mm": 240,
-        "bajo_limite_longitud": true,
-        "bajo_limite_giro_con_eje_supuesto": true,
-        "condicion": "Solo caja final y eje longitudinal supuesto por el centro de la caja transversal; no valida eje mecanico real, bruto, amarre, accesibilidad ni proceso."
-      },
-      "superficie_celula_completa_m2": null
-    },
-    {
-      "id": "ALFING-FLEX1.5",
-      "huella_referencia_m2": 42.9,
-      "base_huella": "Producto de dos cotas de maquina",
-      "dimensiones_cuerpo_m": [
-        6.5,
-        6.6,
-        4.9
-      ],
-      "dimensiones_aproximadas": false,
-      "envolvente_instalacion_publicada_m": null,
-      "servicios_publicados": null,
-      "potencia_conexion_publicada_kva": null,
-      "capacidad_publicada": null,
-      "integracion_publicada": null,
-      "limite": "Dimensiones 6500 × 6600 × 4900 mm de la ficha FLEX 1.5. El intervalo de salida MF no es potencia conectada; esa carga sigue sin fuente. No hay banda de mantenimiento ni caudal de agua de temple. El mínimo de 60 s no acredita intervalo de salida, receta ni rendimiento. Referencia no seleccionada.",
-      "huella_para_cantidades_exploradas": [
-        {
-          "unidades": 1,
-          "huella_referencia_m2": 42.9
-        },
-        {
-          "unidades": 2,
-          "huella_referencia_m2": 85.8
-        },
-        {
-          "unidades": 3,
-          "huella_referencia_m2": 128.7
-        }
-      ],
-      "cribado_caja_ciguenal": {
-        "longitud_final_mm": 726.7,
-        "diagonal_caja_transversal_mm": 220.68982765863947,
-        "longitud_limite_cribado_mm": 1500,
-        "giro_limite_cribado_mm": 340,
         "bajo_limite_longitud": true,
         "bajo_limite_giro_con_eje_supuesto": true,
         "condicion": "Solo caja final y eje longitudinal supuesto por el centro de la caja transversal; no valida eje mecanico real, bruto, amarre, accesibilidad ni proceso."
@@ -965,75 +902,6 @@
         "intervalo_de_salida_adoptado_s": null
       },
       {
-        "bloque": "CIG-03",
-        "funcion": "Inducción; receta y refrigeración por definir",
-        "referencia": "ALFING-FLEX1.5",
-        "fuente_cuerpo": "https://mafade.alfing.de/fileadmin/user_upload/pdf/haertemaschinen/ALFING_Haertemaschinen_Flex_1-5_Flyer_A4_EN.pdf",
-        "dimensiones_cuerpo_m": [
-          6.5,
-          6.6
-        ],
-        "bandas_laterales_m": [
-          1.5,
-          1.5
-        ],
-        "bandas_frontal_posterior_m": [
-          2.0,
-          2.0
-        ],
-        "modulo_dimensiones_m": [
-          9.5,
-          10.6
-        ],
-        "modulo_superficie_m2": 100.7,
-        "potencia_conectada_publicada_kva": null,
-        "cantidades_de_estudio": [
-          {
-            "recursos_paralelos": 1,
-            "superficie_modulos_m2": 100.7,
-            "maximo_t_sobre_b_r_s": 67.68,
-            "potencia_conectada_publicada_para_n_recursos_kva": null,
-            "sensibilidad_banda_lateral_compartida": {
-              "estado": "alternativa_de_diseno_sin_validacion_de_accesos_ni_puertas",
-              "ancho_banco_m": 9.5,
-              "fondo_banco_m": 10.6,
-              "superficie_banco_m2": 100.7,
-              "ahorro_frente_modulos_aislados_m2": 0.0,
-              "limite": "Se estudia una banda lateral común en lugar de dos bandas superpuestas en la función de acceso; no se reduce cuerpo ni zona frontal/posterior. Solo es utilizable si fabricante, puertas, tareas y simultaneidad de mantenimiento lo permiten. No se adopta como implantación validada ni cambia las reservas vigentes."
-            }
-          },
-          {
-            "recursos_paralelos": 2,
-            "superficie_modulos_m2": 201.4,
-            "maximo_t_sobre_b_r_s": 135.36,
-            "potencia_conectada_publicada_para_n_recursos_kva": null,
-            "sensibilidad_banda_lateral_compartida": {
-              "estado": "alternativa_de_diseno_sin_validacion_de_accesos_ni_puertas",
-              "ancho_banco_m": 17.5,
-              "fondo_banco_m": 10.6,
-              "superficie_banco_m2": 185.5,
-              "ahorro_frente_modulos_aislados_m2": 15.900000000000006,
-              "limite": "Se estudia una banda lateral común en lugar de dos bandas superpuestas en la función de acceso; no se reduce cuerpo ni zona frontal/posterior. Solo es utilizable si fabricante, puertas, tareas y simultaneidad de mantenimiento lo permiten. No se adopta como implantación validada ni cambia las reservas vigentes."
-            }
-          },
-          {
-            "recursos_paralelos": 3,
-            "superficie_modulos_m2": 302.09999999999997,
-            "maximo_t_sobre_b_r_s": 203.04000000000002,
-            "potencia_conectada_publicada_para_n_recursos_kva": null,
-            "sensibilidad_banda_lateral_compartida": {
-              "estado": "alternativa_de_diseno_sin_validacion_de_accesos_ni_puertas",
-              "ancho_banco_m": 25.5,
-              "fondo_banco_m": 10.6,
-              "superficie_banco_m2": 270.3,
-              "ahorro_frente_modulos_aislados_m2": 31.799999999999955,
-              "limite": "Se estudia una banda lateral común en lugar de dos bandas superpuestas en la función de acceso; no se reduce cuerpo ni zona frontal/posterior. Solo es utilizable si fabricante, puertas, tareas y simultaneidad de mantenimiento lo permiten. No se adopta como implantación validada ni cambia las reservas vigentes."
-            }
-          }
-        ],
-        "intervalo_de_salida_adoptado_s": null
-      },
-      {
         "bloque": "CIG-04",
         "funcion": "Rectificado; configuración de superficies y amarres pendiente",
         "referencia": "JUNKER-JUCRANK6S",
@@ -1105,46 +973,37 @@
     ],
     "alternativa_bancos_compactos_ciguenal": {
       "estado": "sensibilidad_de_distribucion_parcial_no_adoptada_como_programa",
-      "criterio": "Dos bancos apilados en planta y el tercero girado90grados; se mantiene el cuerpo publicado y la banda frontal/posterior de cada banco. Solo se comparte una banda lateral entre recursos homogéneos dentro de un mismo banco; no se suman otros pasillos4,2m ni nuevos stocks locales.",
+      "criterio": "Fresado en planta y rectificado girado 90 grados a su lado. La inducción no entra: no hay cuerpo de máquina citado. Se mantiene el cuerpo publicado y la banda frontal/posterior de cada banco. Solo se comparte una banda lateral entre recursos homogéneos dentro de un mismo banco; no se suman otros pasillos de 4,2 m ni nuevos stocks locales.",
       "variantes": [
         {
           "recursos_por_funcion_homogenea": 1,
           "bancos": [
             {
-              "funcion": "CIG-03",
-              "caja_m": [
-                0,
-                0,
-                9.5,
-                10.6
-              ]
-            },
-            {
               "funcion": "CIG-02-fresado",
               "caja_m": [
                 0,
-                10.6,
+                0,
                 9.4,
-                18.6
+                8.0
               ]
             },
             {
               "funcion": "CIG-04",
               "caja_m": [
-                9.5,
+                9.4,
                 0,
-                17.25,
+                17.15,
                 7.1
               ]
             }
           ],
           "caja_dimensiones_m": [
-            17.25,
-            18.6
+            17.15,
+            8.0
           ],
-          "superficie_bancos_m2": 230.925,
-          "superficie_caja_m2": 320.85,
-          "superficie_intersticios_m2": 89.92500000000001,
+          "superficie_bancos_m2": 130.225,
+          "superficie_caja_m2": 137.2,
+          "superficie_intersticios_m2": 6.974999999999994,
           "cuerpos_y_bancos_sin_solape": true,
           "resto_ruta_capacidad_y_trayectorias_validadas": false
         },
@@ -1152,40 +1011,31 @@
           "recursos_por_funcion_homogenea": 2,
           "bancos": [
             {
-              "funcion": "CIG-03",
-              "caja_m": [
-                0,
-                0,
-                17.5,
-                10.6
-              ]
-            },
-            {
               "funcion": "CIG-02-fresado",
               "caja_m": [
                 0,
-                10.6,
+                0,
                 17.3,
-                18.6
+                8.0
               ]
             },
             {
               "funcion": "CIG-04",
               "caja_m": [
-                17.5,
+                17.3,
                 0,
-                25.25,
+                25.05,
                 12.7
               ]
             }
           ],
           "caja_dimensiones_m": [
-            25.25,
-            18.6
+            25.05,
+            12.7
           ],
-          "superficie_bancos_m2": 422.325,
-          "superficie_caja_m2": 469.65000000000003,
-          "superficie_intersticios_m2": 47.325000000000045,
+          "superficie_bancos_m2": 236.825,
+          "superficie_caja_m2": 318.135,
+          "superficie_intersticios_m2": 81.31,
           "cuerpos_y_bancos_sin_solape": true,
           "resto_ruta_capacidad_y_trayectorias_validadas": false
         },
@@ -1193,40 +1043,31 @@
           "recursos_por_funcion_homogenea": 3,
           "bancos": [
             {
-              "funcion": "CIG-03",
-              "caja_m": [
-                0,
-                0,
-                25.5,
-                10.6
-              ]
-            },
-            {
               "funcion": "CIG-02-fresado",
               "caja_m": [
                 0,
-                10.6,
+                0,
                 25.200000000000003,
-                18.6
+                8.0
               ]
             },
             {
               "funcion": "CIG-04",
               "caja_m": [
-                25.5,
+                25.200000000000003,
                 0,
-                33.25,
+                32.95,
                 18.299999999999997
               ]
             }
           ],
           "caja_dimensiones_m": [
-            33.25,
-            18.6
+            32.95,
+            18.299999999999997
           ],
-          "superficie_bancos_m2": 613.725,
-          "superficie_caja_m2": 618.45,
-          "superficie_intersticios_m2": 4.725000000000023,
+          "superficie_bancos_m2": 343.425,
+          "superficie_caja_m2": 602.985,
+          "superficie_intersticios_m2": 259.56,
           "cuerpos_y_bancos_sin_solape": true,
           "resto_ruta_capacidad_y_trayectorias_validadas": false
         }
@@ -1239,9 +1080,9 @@
           "referencia": "KOMATSU-GPM240",
           "caja_m": [
             0,
-            10.6,
+            0,
             9.4,
-            18.6
+            8.0
           ],
           "superficie_m2": 75.2
         },
@@ -1249,9 +1090,9 @@
           "referencia": "KOMATSU-GPM240",
           "caja_m": [
             9.4,
-            10.6,
+            0,
             18.8,
-            18.6
+            8.0
           ],
           "superficie_m2": 75.2
         },
@@ -1259,48 +1100,18 @@
           "referencia": "KOMATSU-GPM240",
           "caja_m": [
             18.8,
-            10.6,
+            0,
             28.200000000000003,
-            18.6
+            8.0
           ],
           "superficie_m2": 75.2
-        },
-        {
-          "referencia": "ALFING-FLEX1.5",
-          "caja_m": [
-            0,
-            0,
-            9.5,
-            10.6
-          ],
-          "superficie_m2": 100.7
-        },
-        {
-          "referencia": "ALFING-FLEX1.5",
-          "caja_m": [
-            9.5,
-            0,
-            19.0,
-            10.6
-          ],
-          "superficie_m2": 100.7
-        },
-        {
-          "referencia": "ALFING-FLEX1.5",
-          "caja_m": [
-            19,
-            0,
-            28.5,
-            10.6
-          ],
-          "superficie_m2": 100.7
         },
         {
           "referencia": "JUNKER-JUCRANK6S",
           "caja_m": [
-            28.5,
+            28.2,
             0,
-            35.6,
+            35.3,
             7.75
           ],
           "superficie_m2": 55.025
@@ -1308,9 +1119,9 @@
         {
           "referencia": "JUNKER-JUCRANK6S",
           "caja_m": [
-            28.5,
+            28.2,
             7.75,
-            35.6,
+            35.3,
             15.5
           ],
           "superficie_m2": 55.025
@@ -1318,22 +1129,22 @@
         {
           "referencia": "JUNKER-JUCRANK6S",
           "caja_m": [
-            28.5,
+            28.2,
             15.5,
-            35.6,
+            35.3,
             23.25
           ],
           "superficie_m2": 55.025
         }
       ],
       "envolvente_rectangular_m": [
-        35.6,
+        35.3,
         23.25
       ],
-      "superficie_nueve_modulos_m2": 692.775,
-      "superficie_cuerpos_documentados_m2": 251.625,
-      "superficie_bandas_de_proyecto_en_modulos_m2": 441.15,
-      "superficie_intersticios_de_caja_m2": 134.92500000000007,
+      "superficie_modulos_dispuestos_m2": 390.675,
+      "superficie_cuerpos_documentados_m2": 122.92500000000001,
+      "superficie_bandas_de_proyecto_en_modulos_m2": 267.75,
+      "superficie_intersticios_de_caja_m2": 430.0499999999999,
       "circulacion_troncal_adicional_contada_m2": 0,
       "limite_contabilidad": "Las bandas frontales y posteriores de 2 m ya reservan carga, automatización y servicio local. No se suma por defecto otro pasillo de carretilla de 4,2 m entre cada fila. Los intersticios de la caja no son necesidad industrial ni ampliación. WIP y pasillos comunes permanecen en sus bloques vigentes; no se añaden dos posiciones por etapa sin hipótesis expresa.",
       "modulos_sin_solape": true,
@@ -1476,19 +1287,6 @@
               "limite_banco": "Se estudia una banda lateral común en lugar de dos bandas superpuestas en la función de acceso; no se reduce cuerpo ni zona frontal/posterior. Solo es utilizable si fabricante, puertas, tareas y simultaneidad de mantenimiento lo permiten. No se adopta como implantación validada ni cambia las reservas vigentes."
             },
             {
-              "etapa": "Temple por inducción",
-              "bloque": "CIG-03",
-              "referencia": "ALFING-FLEX1.5",
-              "recursos": 2,
-              "banco_dimensiones_m": [
-                17.5,
-                10.6
-              ],
-              "superficie_banco_m2": 185.5,
-              "estado_banco": "alternativa_de_diseno_sin_validacion_de_accesos_ni_puertas",
-              "limite_banco": "Se estudia una banda lateral común en lugar de dos bandas superpuestas en la función de acceso; no se reduce cuerpo ni zona frontal/posterior. Solo es utilizable si fabricante, puertas, tareas y simultaneidad de mantenimiento lo permiten. No se adopta como implantación validada ni cambia las reservas vigentes."
-            },
-            {
               "etapa": "Un grupo funcional de rectificado; apoyos principales y muñequillas publicados en un amarre",
               "bloque": "CIG-04",
               "referencia": "JUNKER-JUCRANK6S",
@@ -1515,10 +1313,11 @@
               "limite_banco": "Se estudia una banda lateral común en lugar de dos bandas superpuestas en la función de acceso; no se reduce cuerpo ni zona frontal/posterior. Solo es utilizable si fabricante, puertas, tareas y simultaneidad de mantenimiento lo permiten. No se adopta como implantación validada ni cambia las reservas vigentes."
             }
           ],
-          "superficie_suma_bancos_con_referencia_m2": 595.187,
+          "superficie_suma_bancos_con_referencia_m2": 409.687,
           "reserva_estandar_m2": 1100,
-          "residuo_aritmetico_sin_ubicacion_m2": 504.813,
+          "residuo_aritmetico_sin_ubicacion_m2": 690.313,
           "funciones_sin_huella_acreditable": [
+            "Temple por inducción (CIG-03): no hay cuerpo de máquina citado. La FLEX 1.5 queda descartada porque su página de producto es de camión, autobús y agricultura, y el cigüeñal de estudio es de coche.",
             "Una línea de lavado final por lotes aceptada como hipótesis: LPW PowerJet 960 T3 Triple, 6 piezas/240 s; huella global, potencia y caudales ND.",
             "Control de liberación, identificación, bastidores, transferencia y auxiliares no incluidos en los módulos."
           ],
@@ -1577,19 +1376,6 @@
               "limite_banco": "Se estudia una banda lateral común en lugar de dos bandas superpuestas en la función de acceso; no se reduce cuerpo ni zona frontal/posterior. Solo es utilizable si fabricante, puertas, tareas y simultaneidad de mantenimiento lo permiten. No se adopta como implantación validada ni cambia las reservas vigentes."
             },
             {
-              "etapa": "Temple por inducción",
-              "bloque": "CIG-03",
-              "referencia": "ALFING-FLEX1.5",
-              "recursos": 3,
-              "banco_dimensiones_m": [
-                25.5,
-                10.6
-              ],
-              "superficie_banco_m2": 270.3,
-              "estado_banco": "alternativa_de_diseno_sin_validacion_de_accesos_ni_puertas",
-              "limite_banco": "Se estudia una banda lateral común en lugar de dos bandas superpuestas en la función de acceso; no se reduce cuerpo ni zona frontal/posterior. Solo es utilizable si fabricante, puertas, tareas y simultaneidad de mantenimiento lo permiten. No se adopta como implantación validada ni cambia las reservas vigentes."
-            },
-            {
               "etapa": "Un grupo funcional de rectificado; apoyos principales y muñequillas publicados en un amarre",
               "bloque": "CIG-04",
               "referencia": "JUNKER-JUCRANK6S",
@@ -1616,10 +1402,11 @@
               "limite_banco": "Se estudia una banda lateral común en lugar de dos bandas superpuestas en la función de acceso; no se reduce cuerpo ni zona frontal/posterior. Solo es utilizable si fabricante, puertas, tareas y simultaneidad de mantenimiento lo permiten. No se adopta como implantación validada ni cambia las reservas vigentes."
             }
           ],
-          "superficie_suma_bancos_con_referencia_m2": 847.45,
+          "superficie_suma_bancos_con_referencia_m2": 577.15,
           "reserva_estandar_m2": 1100,
-          "residuo_aritmetico_sin_ubicacion_m2": 252.55,
+          "residuo_aritmetico_sin_ubicacion_m2": 522.85,
           "funciones_sin_huella_acreditable": [
+            "Temple por inducción (CIG-03): no hay cuerpo de máquina citado. La FLEX 1.5 queda descartada porque su página de producto es de camión, autobús y agricultura, y el cigüeñal de estudio es de coche.",
             "Una línea de lavado final por lotes aceptada como hipótesis: LPW PowerJet 960 T3 Triple, 6 piezas/240 s; huella global, potencia y caudales ND.",
             "Control de liberación, identificación, bastidores, transferencia y auxiliares no incluidos en los módulos."
           ],
@@ -1715,7 +1502,7 @@
       "consulta": "2026-10-25",
       "estado": "incorporado_solo_configuracion_citada",
       "programa_no_modificado": true,
-      "motivo": "Se registran las cotas publicadas de la configuración citada. No se convierten en capacidad de planta, simultaneidad ni suficiencia de la nave. Siguen en null las bandas de mantenimiento no publicadas, la potencia conectada de Komatsu, Alfing, Junker, Haas, CEMB, EcoCflex y LPW, y el agua de proceso de todas las referencias."
+      "motivo": "Se registran las cotas publicadas de la configuración citada. No se convierten en capacidad de planta, simultaneidad ni suficiencia de la nave. Siguen en null las bandas de mantenimiento no publicadas, la potencia conectada de Komatsu, Junker, Haas, CEMB, EcoCflex y LPW, y el agua de proceso de todas las referencias."
     }
   },
   "fuente_arquitectura": "data/emplazamiento/produccion-preliminar.json",
@@ -1723,7 +1510,7 @@
   "superficie_total_produccion_m2": null,
   "oee_adoptado": null,
   "planta_dimensionada": false,
-  "limite": "Los bloques agrupados no son una maquina ni un grupo de recursos intercambiables. La frontera se aplica a cada grupo homogeneo de operaciones; sumar capacidades de etapas secuenciales no da capacidad de linea. Deben comprobarse tambien bloqueo, falta de material y rendimientos posteriores: son condiciones necesarias, no capacidad efectiva acreditada. Un recurso paralelo no equivale automaticamente a una estacion interna FLEX o un husillo MAG. Referencias de cuerpo sin completar auxiliares, automatizacion, mantenimiento y circulacion; no se suman como linea completa ni se validan notas o admisibilidad.",
+  "limite": "Los bloques agrupados no son una maquina ni un grupo de recursos intercambiables. La frontera se aplica a cada grupo homogeneo de operaciones; sumar capacidades de etapas secuenciales no da capacidad de linea. Deben comprobarse tambien bloqueo, falta de material y rendimientos posteriores: son condiciones necesarias, no capacidad efectiva acreditada. Un recurso paralelo no equivale automaticamente a un husillo MAG. Referencias de cuerpo sin completar auxiliares, automatizacion, mantenimiento y circulacion; no se suman como linea completa ni se validan notas o admisibilidad.",
   "huellas_sha256": {
     "results/emplazamiento/cadencia-objetivo.json": "31a724c3c303b1869b2399526856f25b190a000ba8cd29afb5ca482531fe6180",
     "results/emplazamiento/componentes/propuesta-lavado-lotes.json": "f15271f21e24f3dec7b068f0a5165518504dd125a7a061bab7431f1eca0db765",
@@ -1735,7 +1522,7 @@
     "data/fabricacion/fuentes/produccion/cemb-catalogo-equilibrado-ciguenales.pdf": "5aaac2a580d96e6b48fc6efecdefcd13cf9b122526c0cc7a0100c64d2d95099f",
     "data/fabricacion/fuentes/produccion/lpw-casos-especiales-more-than-cleaning.pdf": "80b001ec14964643ad52f73959e4e7fc4128da4819ae8def665e27b4c0d42d2e",
     "data/emplazamiento/identificacion-inmuebles.json": "69e48fbf4453a04bb24c40cf2bc46246bbf51d78c9bd0ad60944b46b5756c6cb",
-    "data/emplazamiento/produccion-preliminar.json": "e282da91f8856e94e0de6b2928b9f69c3214f5bf143045e1f9a1b7820388d102",
-    "scripts/calcular_produccion_preliminar.py": "2d8f638fbc542b2115a30f8fe665b3f64d0d792a5f004aa93cfae2643a02f32c"
+    "data/emplazamiento/produccion-preliminar.json": "ea4c4594b52916f0777fdd2b426ef8615e75cf5107f9b8e43fcb7ba6688297bc",
+    "scripts/calcular_produccion_preliminar.py": "85375ae44449ff49b7b72d5dd4e4ee463cda993f0808b47c3744ccdda54ee4d0"
   }
 }
