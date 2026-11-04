@@ -1217,8 +1217,8 @@ físicos, la capacidad de proceso y los tiempos de producción no son medidas.
 | Operación | Solución de estudio y control |
 | --- | --- |
 | CIG-02 · desbarbado | Cuchilla radial especial UT-CIG-DEB-01, desde ambas bocas, con la condición pedida de 40 N constantes en el muelle, corte al retroceder, volumen recogido, filtro, silueta y aire con testigo seco. Esa fuerza no es el contacto medido. Una rebaba adherida fuera de la silueta no queda detectada. Las probetas de 75,342°, 83,509° y 87,441° se seccionan al preparar la cuchilla. Los píxeles de 0,15 mm son muestreo geométrico si hay contraste. El ciclo calculado no acredita que esas comprobaciones se hayan ejecutado. |
-| CIG-03 · inducción | Media caña por familia, giro a 60 rpm sobre el muñón tratado y temple de polímero en agua como hipótesis, sin caudal ni concentración. El cálculo es una pared plana a 10 kHz, 3,587 MW/m² y 13,102 s: profundidad austenizada 3,202 mm. No cubre acuerdo, boca ni muñón vecino, y no predice HRC ni d450. Los 17 acuerdos del sólido de estudio miden 1,500 mm. La caja del cuerpo cabe en el giro de 340 mm de la FLEX 1.5. GH publica unos 10 kHz y 100–400 kW instalados; ROCHO QZCH150 publica 150 kW, 1500 mm, giro 50–400 mm y 300 kg, sin frecuencia. Ninguna ficha selecciona la máquina. La búsqueda web ordinaria del 2026-11-04, sin Exa, no fija concentración, caudal, temperatura ni permanencia de R. Una comparación de 2024 sobre polímero en 42CrMo4 no se abrió y no se adopta. La página ROCHO lista agua, aceite, sal o álcali y una alarma de agua a 40 °C; no fija el baño ni sustituye 54–58 HRC. El catálogo GlobalSpec del SMS Elotherm G-KWH no se abrió y no se copian sus cifras. Caer en 54–58 HRC no omite el revenido, y R sigue sin cota. |
-| CIG-04 · rectificado | Muela CBN vitrificada Ø650 mm, 45 m/s y avance inicial 0,004 mm/rev, sin invadir el acuerdo. El cálculo térmico es preliminar; añadir control metalográfico en probeta para el daño térmico y medir la capa final. |
+| CIG-03 · inducción | Media caña por familia, giro a 60 rpm sobre el muñón tratado y temple de polímero en agua antes de 0,5 s. La hipótesis de baño sale de un cigüeñal de ejemplo en 42CrMo: PAG al 5–10 % y presión de ducha 0,45±0,05 MPa. Esa tabla no publica temperatura de baño ni caudal volumétrico. El cálculo es una pared plana a 10 kHz, 3,587 MW/m² y 13,102 s: profundidad austenizada 3,202 mm. No cubre acuerdo, boca ni muñón vecino, y no predice HRC ni d450. Los 17 acuerdos del sólido de estudio miden 1,500 mm. Se selecciona la FLEX 1.5 como máquina de estudio: la ficha archivada da 1500 mm, giro 340 mm y 250 kg, y la página MAFA del 2026-11-04 da hasta 1,5 m, 300 kg y ciclo superior a 60 s. La caja del cuerpo cabe. BAZ-2 queda en 700 mm. GH publica unos 10 kHz y 100–400 kW instalados, sin envolvente completa. ROCHO QZCH150 publica 150 kW, 1500 mm, giro 50–400 mm y 300 kg, sin frecuencia, y 50–55 HRC no sustituye 54–58 HRC. Los 60 s y la potencia de zona no son el ciclo ni la potencia del convertidor. La búsqueda fue ordinaria, sin Exa. Una comparación de 2024 sobre polímero en 42CrMo4 no se abrió. THERMISOL QH18 del artículo de 34CrNi3MoA es aceite y no se adopta. El catálogo GlobalSpec del SMS Elotherm G-KWH no se abrió y no se copian sus cifras. Caer en 54–58 HRC no omite el revenido. La permanencia de ejemplo es de al menos 3.600 s a temperatura, dentro de 150–180 °C en aire. R sigue siendo carga, calentamiento, esa permanencia, enfriamiento y descarga, y no se reduce a un número. La probeta física no se ejecuta. |
+| CIG-04 · rectificado | Muela CBN vitrificada Ø650 mm, 45 m/s y avance inicial 0,004 mm/rev, sin invadir el acuerdo. El cálculo térmico es preliminar. La definición de aceptación incluye ataque metalográfico y el perfil de dureza; este trabajo no ejecuta esa probeta. |
 | CIG-05 · equilibrado | Medir dos planos y corregir dentro de las zonas comprobadas. Para el CAD nominal, la [corrección elegida](../data/fabricacion/equilibrado-estudio.json) emplea un bolsillo de fondo plano en el primer plano y tres en el segundo. El residual calculado no sustituye la medición física; comprobar geometría ante cambios de corrección y medir de nuevo. |
 | CIG-06 · lavado | Lote de seis cigüeñales con distribución y drenaje definidos por el estudio; el cálculo inicial de 202 s incluye carga y secado. La cesta PowerJet 960 publica cabida dimensional, pero no la carga ni ese ciclo para esta pieza. El caudal efectivo por cada red y la limpieza son requisitos del sistema, no resultados ensayados. |
 
@@ -1966,11 +1966,15 @@ sitúa unos 10 kHz en muñequillas y apoyos y un revenido posterior sin
 temperatura ni tiempo; sus ciclos de instalación no se copian.
 [ROCHO QZCH150](https://www.rochoinduction.com/products/induction-hardening-system/crankshaft-hardening-system.html)
 publica 150 kW, 1500 mm, giro 50–400 mm y 300 kg, sin frecuencia, y una
-dureza comercial de 50–55 HRC que no sustituye 54–58 HRC. Esas páginas no
-seleccionan equipo. Caer en 54–58 HRC no omite el revenido.
-R comprende carga, calentamiento, permanencia, enfriamiento y descarga;
-7.200 s sería solo la permanencia de la hipótesis de 2 h. Sin permanencia y carga B
-definidas no hay cota superior fundada de R ni ocupación R/B adoptable.
+dureza comercial de 50–55 HRC que no sustituye 54–58 HRC. La máquina de
+estudio es la FLEX 1.5, porque su envolvente publicada contiene el cuerpo.
+GH y ROCHO quedan como comparadores. Caer en 54–58 HRC no omite el revenido.
+R comprende carga, calentamiento, permanencia, enfriamiento y descarga.
+La permanencia de ejemplo, tomada de la práctica general de revenido de
+inducción, es de al menos 3.600 s a temperatura dentro de la banda Ovako.
+7.200 s sería solo la hipótesis de 2 h y no se adopta. Calentamiento y
+enfriamiento de horno siguen sin coeficiente, así que R no tiene una sola
+cifra ni una ocupación R/B adoptable.
 Los 9×10 s de temple y 180 s de enfriamiento continúan como hipótesis; no
 demuestran manipulación segura. Tras el tratamiento se retiene si la retirada
 necesaria sale de 0,15–0,45 mm; la profundidad austenizada no acredita d450.

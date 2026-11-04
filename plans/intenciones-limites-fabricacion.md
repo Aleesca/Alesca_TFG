@@ -89,12 +89,15 @@ de estudio miden 1,500 mm; el plongée no entra en ellos. Los 9×10 s de
 temple y los 180 s de enfriamiento siguen como hipótesis de tiempo. Ovako
 recomienda un alivio a 150–180 °C en aire, sin permanencia. No se adopta
 170 °C durante 2 h. Salir en 54–58 HRC no omite el revenido. R sigue siendo
-carga, calentamiento, permanencia, enfriamiento y descarga, sin cota
-superior, y R = 0 no libera el ciclo. FLEX 1.5, GH y ROCHO QZCH150 no
-seleccionan la máquina. La pieza no pasa a rectificado si la retirada sale
-de 0,15–0,45 mm. La profundidad austenizada no acredita d450. No se añade
-un horno de obtención del +QT. Falta la probeta que demuestre capa, núcleo
-y distorsión.
+carga, calentamiento, permanencia, enfriamiento y descarga. La
+permanencia de ejemplo es de al menos 3.600 s a temperatura, dentro de
+150–180 °C en aire, y R = 0 no libera el ciclo. La máquina de estudio es
+la FLEX 1.5. GH y ROCHO QZCH150 siguen como comparadores. La pieza no pasa
+a rectificado si la retirada sale de 0,15–0,45 mm. La profundidad
+austenizada no acredita d450. No se añade un horno de obtención del +QT.
+La probeta física queda fuera de este trabajo. La hipótesis de baño del
+cigüeñal de ejemplo es PAG al 5–10 % y 0,45±0,05 MPa; temperatura de baño
+y caudal volumétrico siguen abiertos.
 
 ### 4. Comprobar los amarres afectados y actualizar la ruta de cigüeñal
 

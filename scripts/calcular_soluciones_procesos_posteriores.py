@@ -718,7 +718,8 @@ def main():
         for y in (y0, y1)
         for z in (z0, z1)
     )
-    # Límites publicados en la ficha FLEX 1.5 ya citada. No son una selección.
+    # Límites de la ficha archivada FLEX 1.5. El cuerpo cabe en los tres.
+    # La selección de máquina está en el texto de la envolvente.
     published_swing_mm = 340.0
     published_length_mm = 1500.0
     published_mass_kg = 250.0
@@ -832,7 +833,7 @@ def main():
             "El mínimo de 60 s de la FLEX 1.5, el amarre publicado de la JUCRANK y el ciclo LPW no son recetas de estas piezas.",
             "La comunicación abierta no equivale a arista vista ni a residuo ausente.",
             "GH Induction y ROCHO QZCH150 no seleccionan máquina, potencia acoplada ni ciclo. 50–55 HRC no sustituye 54–58 HRC.",
-            "Búsqueda web ordinaria del 2026-11-04, sin Exa. No publica juntos concentración, caudal y temperatura de polímero para este cigüeñal, ni permanencia del alivio a 150–180 °C en aire. Una comparación de 2024 sobre polímero en 42CrMo4 no se abrió y no se adopta. La página ROCHO lista agua, aceite, sal o álcali y una alarma de agua a 40 °C; no fija el baño. El catálogo GlobalSpec del SMS Elotherm G-KWH no se abrió y no se copian sus cifras. Ninguna ficha selecciona la máquina.",
+            "Búsqueda web ordinaria del 2026-11-04, sin Exa. La FLEX 1.5 queda como máquina de estudio: la ficha archivada y la página MAFA contienen el cuerpo. BAZ-2 queda en 700 mm, por debajo de la caja. GH no publica la envolvente completa. ROCHO contiene longitud, giro y masa, publica 50–55 HRC y no sustituye la selección. La página de la Asociación de Fundición de Shandong, 2014-11-19, da para un cigüeñal de ejemplo en 42CrMo un PAG al 5–10 % y 0,45±0,05 MPa de presión de ducha. No publica temperatura de baño ni caudal volumétrico. El calor residual de 180–220 °C de esa tabla es autorevenido y no entra en el baño ni en R. THERMISOL QH18 del artículo de 34CrNi3MoA es aceite de temple y no se adopta. Una comparación de 2024 sobre polímero en 42CrMo4 no se abrió. El catálogo GlobalSpec del SMS Elotherm G-KWH no se abrió y no se copian sus cifras. La permanencia de ejemplo es de al menos 3600 s a temperatura, dentro de 150–180 °C en aire. R sigue sumando carga, calentamiento, esa permanencia, enfriamiento y descarga.",
             "CoroPlus, sesión posterior del 2026-11-04: ToolGuide en sandvik.coromant.cn redirigió al inicio de sesión y no renovó la ficha. En www.sandvik.coromant.com, misma fecha y sesión Helicoptero Apache sin empresa vinculada, sí renovó F.8232-42CrMo4 P2.5.Z.HT a 311 HB de catálogo. Rotación: agujero en componente rotativo, rosca, exterior, interior, tronzado y ranurado. No rotativo: agujero, rosca, superficie plana y escuadra, ranura, cavidad y superficie del perfil. No aparecen inducción, revenido, rectificado, desbarbado, lavado ni inspección. No se pidió Obtener resultados; el botón seguía deshabilitado en la tarea no rotativa. Tool Library, misma sesión, recorrió el catálogo de conjuntos hasta el final. Tres familias y doce grupos, y las cuentas cierran. Plaquita (14761): definición ISO (7956) y concepto específico (6805). Herramienta (25315): torneado (8365), broca (7933), fresa (5717), macho (2800), cartucho (331) y escariador (169). Elemento adaptador (5090): rotación simétrico (2263), unidades de sujeción y adaptadores estáticos (1985), pinza (572) y adaptador para mandrinar (270). No hay cuarta familia. La búsqueda devolvió cero resultados para rectificado, muela, inducción, revenido, desbarbado, lavado y equilibrado. CBN devolvió 617 productos: plaquita (592) y herramienta de torneado (25). La palabra temple devolvió 4336 productos de corte: plaquita (2455) y herramienta (1881, broca, fresa, torneado y macho), sin familia de tratamiento térmico. No se seleccionó herramienta ni conjunto.",
         ],
         "restricciones_duras": {
@@ -1071,31 +1072,53 @@ def main():
                 ),
                 "temple": (
                     "Polímero en agua, inicio antes de 0,5 s tras cortar la "
-                    "potencia. Caudal, concentración y temperatura del medio "
-                    "se cierran con la probeta, no con este modelo. Las fichas "
-                    "abiertas de GH y ROCHO no publican juntas polímero, "
-                    "concentración y demora. La búsqueda web ordinaria del "
-                    "2026-11-04, sin Exa, tampoco. Una comparación de 2024 "
-                    "sobre polímero en 42CrMo4 no se abrió y no se adopta. "
-                    "La página ROCHO lista agua, aceite, sal o álcali y una "
-                    "alarma de agua a 40 °C; no fija el baño."
+                    "potencia. Este cigüeñal no tiene ficha de baño. La página "
+                    "de la Asociación de Fundición de Shandong, "
+                    "«发动机曲轴感应淬火工艺», 2014-11-19, "
+                    "https://www.foundry-sd.com/jishuluntandetail/6245255.html , "
+                    "publica para un cigüeñal de ejemplo en 42CrMo, como tabla "
+                    "de referencia, PAG al 5–10 % y presión de ducha "
+                    "0,45±0,05 MPa. Esa concentración y esa presión quedan "
+                    "como hipótesis de estudio. La tabla no publica "
+                    "temperatura de baño ni caudal en L/min, y esas dos "
+                    "siguen abiertas. Los 100±10 kW, 7–12 s de calor y 4–8 s "
+                    "de ducha de la misma tabla no sustituyen 10 kHz, "
+                    "3,587 MW/m² ni 13,102 s. Shi et al., Front. Mater. 10 "
+                    "(2023) 1240087, usan THERMISOL QH18 a 25 °C y 12 % en "
+                    "una probeta en H de 34CrNi3MoA; la serie QH de Fuchs es "
+                    "aceite de temple y no se adopta. Una comparación de 2024 "
+                    "sobre polímero en 42CrMo4 no se abrió. ROCHO lista agua, "
+                    "aceite, sal o álcali y una alarma de agua a 40 °C. Este "
+                    "trabajo no ejecuta la probeta física."
                 ),
                 "revenido": (
-                    "Salir en 54–58 HRC no omite el revenido. R es la "
-                    "residencia de carga, calentamiento, permanencia, "
-                    "enfriamiento y descarga. La ficha Ovako del 42CrMo4, "
-                    "revisada el 2026-11-02, recomienda tras la inducción un "
-                    "alivio a 150–180 °C en aire y no publica permanencia ni "
-                    "demora. Esa banda no adopta 170 °C durante 2 h: 7200 s "
-                    "sería solo esa permanencia. Sin permanencia, recurso y "
-                    "piezas que compartan el ciclo no hay cota superior. "
-                    "R = 0 no libera el ciclo. La búsqueda web ordinaria del "
-                    "2026-11-04, sin Exa, no encontró permanencia para esa banda."
+                    "Salir en 54–58 HRC no omite el revenido. R es carga, "
+                    "calentamiento, permanencia, enfriamiento y descarga. "
+                    "La ficha Ovako del 42CrMo4, revisada el 2026-11-02, "
+                    "recomienda tras la inducción un alivio a 150–180 °C en "
+                    "aire y no publica permanencia. Gregory Fett, Gear "
+                    "Solutions, 2026-07-14, "
+                    "https://gearsolutions.com/features/tempering-of-induction-hardened-components/ , "
+                    "escribe que el revenido de piezas de inducción se hace "
+                    "normalmente entre 138 y 232 °C, que 177 °C es la "
+                    "temperatura más usada y que el tiempo suele ser de "
+                    "aproximadamente 1 h o más a temperatura. La permanencia "
+                    "de estudio queda en al menos 3600 s dentro de la banda "
+                    "Ovako. 177 °C cae en la banda y no se fija como consigna "
+                    "única. Esa hora es tiempo a temperatura: calentamiento "
+                    "y enfriamiento de horno siguen sin coeficiente citado, "
+                    "así que R no se reduce a un número. R = 0 no libera el "
+                    "ciclo. 7200 s sería solo la hipótesis de 2 h y no se "
+                    "adopta. La tabla del cigüeñal de ejemplo pone 180–220 °C "
+                    "de calor residual para autorevenido y pide revenir antes "
+                    "de 4–8 h; eso no es la permanencia ni se suma a R."
                 ),
             },
             "controles": {
                 "probeta": (
-                    "Mismo diámetro y la misma reserva. Tres HRC y un perfil "
+                    "Este trabajo es teórico y no ejecuta la probeta. La "
+                    "definición de aceptación sigue siendo la misma: mismo "
+                    "diámetro y la misma reserva. Tres HRC y un perfil "
                     "hasta el cruce de 450 HV, antes y después de rectificar "
                     "la retirada extrema de la probeta. Ese cruce y los 2,0 mm "
                     "son el límite del estudio. La magnitud de inducción en "
@@ -1117,8 +1140,9 @@ def main():
                 ),
                 "nucleo": (
                     "En la receta elegida el nudo de cálculo a 6 mm queda a "
-                    "menos de 15 K del tope de 700 °C. Si la probeta muestra "
-                    "el núcleo reaustenizado, se ensaya mayor flujo y menor tiempo, "
+                    "menos de 15 K del tope de 700 °C. Si una medición "
+                    "posterior mostrara el núcleo reaustenizado, se ensaya "
+                    "mayor flujo y menor tiempo, "
                     "respetando el tope superficial de 1050 °C; no se extrapola sin recalcular."
                 ),
                 "distorsion": (
@@ -1134,14 +1158,28 @@ def main():
                 "limite": "No usa los 60 s mínimos de la FLEX.",
             },
             "envolvente_publicada_de_referencia": (
-                "La ficha FLEX 1.5 publica 1500 mm, giro 340 mm y 250 kg. "
+                "La ficha archivada FLEX 1.5 publica 1500 mm, giro 340 mm y "
+                "250 kg. La página MAFA leída el 2026-11-04, "
+                "https://mafade.alfing.de/en/products/hardening-machines/"
+                "induction-hardening-machines-for-crankshafts/"
+                "hardening-machine-for-truck-crankshafts-flex-15 , publica "
+                "longitud hasta 1,5 m, 300 kg y ciclo superior a 60 s, y no "
+                "repite el giro. "
                 f"La caja archivada del cuerpo de estudio mide {r3(length_mm)} mm "
                 f"y la masa nominal es {r3(mass_kg)} kg. Alrededor de los ejes de "
                 "muñequilla, en y = 0 y z = ±44 mm, la esquina de esa caja queda "
                 f"a {r3(swing_radius)} mm, diámetro {r3(2.0 * swing_radius)} mm, "
-                "dentro de los 340 mm publicados. La caja contiene el sólido, así "
-                "que el cuerpo también. No incluye platos, inductor ni ducha, y "
-                "no selecciona la máquina ni su ciclo."
+                "dentro de los 340 mm de la ficha. La caja contiene el sólido. "
+                "Platos, inductor y ducha quedan fuera. Con esa envolvente se "
+                "selecciona la FLEX 1.5 como máquina de estudio. La misma "
+                "página limita BAZ-2 a cigüeñales de hasta 700 mm, por debajo "
+                "de esta caja. ROCHO QZCH150 también contiene longitud, giro "
+                "y masa, publica 50–55 HRC y no tiene frecuencia, y sigue "
+                "como comparador. GH publica unos 10 kHz y 100–400 kW "
+                "instalados y no publica la envolvente completa. La selección "
+                "no trae 10 kHz, polímero ni el ciclo de esta pieza. Los 60 s "
+                "son un mínimo de ficha. La potencia de zona no es la salida "
+                "MF ni la potencia del convertidor."
             ),
             "geometria_de_zona": {
                 "procedencia": (
@@ -1215,8 +1253,10 @@ def main():
                 "Diámetros, redondez, cilindricidad, excentricidad, fase, "
                 "Ra ≤ 0,20 µm y d450 final ≥ 2,0 mm en la probeta rectificada "
                 "con la misma retirada. La alza calculada no demuestra que no "
-                "haya quemado: se incluye ataque metalográfico binario en la probeta, "
-                "además del perfil de dureza; si aparecen daños se revisa el proceso."
+                "haya quemado: la definición incluye ataque metalográfico "
+                "binario en la probeta, además del perfil de dureza. Este "
+                "trabajo no ejecuta esa probeta; si una medición posterior "
+                "mostrara daños se revisa el proceso."
             ),
             "d450_si_la_profundidad_termica_fuera_la_capa": {
                 "aviso": (
@@ -1350,7 +1390,8 @@ def main():
             "k, cp, resistividad, μr y 880/770/1050/700 °C del modelo de inducción.",
             "kc = 3000 MPa y 700 MPa de tensión admisible de la cuchilla.",
             "50 J/mm³, partición 0,15 y coeficiente 1,13 del rectificado.",
-            "Permanencia y demora del alivio tras la inducción del 42CrMo4. Ovako publica 150–180 °C en aire, sin tiempo.",
+            "Temperatura de baño y caudal volumétrico del polímero. La tabla del cigüeñal de ejemplo publica concentración y presión de ducha.",
+            "Calentamiento y enfriamiento de horno dentro de R. La permanencia de ejemplo es de al menos 3600 s a temperatura, dentro de 150–180 °C en aire.",
             "El bloque parametros-induccion-rectificado-ciguenal del registro de Gemini no tiene página archivada y no se usa.",
         ],
         "fuentes_abiertas_ademas_del_calculo": {
@@ -1382,11 +1423,36 @@ def main():
                 "100–400 kW. Revenido posterior sin temperatura ni tiempo. "
                 "Los ciclos de 40,5 a 109 s son de sus instalaciones. No es Exa."
             ),
+            "mafa_flex_15": (
+                "https://mafade.alfing.de/en/products/hardening-machines/"
+                "induction-hardening-machines-for-crankshafts/"
+                "hardening-machine-for-truck-crankshafts-flex-15 , leída el "
+                "2026-11-04. Longitud hasta 1,5 m, 300 kg y ciclo superior a "
+                "60 s. No repite el giro de 340 mm de la ficha archivada. "
+                "BAZ-2 y FAST-NG quedan en cigüeñales de hasta 700 mm. No es Exa."
+            ),
+            "ciguenal_ejemplo_42crmo": (
+                "https://www.foundry-sd.com/jishuluntandetail/6245255.html , "
+                "Asociación de Fundición de Shandong, 2014-11-19. Tabla de "
+                "referencia para cigüeñal de 42CrMo: PAG 5–10 % y presión de "
+                "ducha 0,45±0,05 MPa. Sin temperatura de baño ni caudal "
+                "volumétrico. 180–220 °C es calor residual de autorevenido. "
+                "No es Exa y no es este cigüeñal."
+            ),
+            "fett_revenido_induccion": (
+                "https://gearsolutions.com/features/tempering-of-induction-hardened-components/ , "
+                "Gregory Fett, Gear Solutions, 2026-07-14. Revenido normal "
+                "138–232 °C, 177 °C la temperatura más usada, tiempo de "
+                "aproximadamente 1 h o más a temperatura. No es Exa, no es "
+                "42CrMo4 y no incluye calentamiento ni enfriamiento de horno."
+            ),
             "rocho_qzch150": (
                 "https://www.rochoinduction.com/products/induction-hardening-system/crankshaft-hardening-system.html . "
                 "QZCH150: 150 kW, longitud 1500 mm, giro 50–400 mm, masa 300 kg, "
                 "sin frecuencia numérica. Dureza comercial 50–55 HRC. Medios "
-                "de temple: agua, aceite, sal o álcali. No es Exa y no selecciona la máquina."
+                "de temple: agua, aceite, sal o álcali. No es Exa. Contiene "
+                "la caja y no sustituye la FLEX 1.5: publica 50–55 HRC y no "
+                "da frecuencia."
             ),
             "vj3": (
                 "Sigue fuera. El registro de Gemini dice que el folleto tampoco "

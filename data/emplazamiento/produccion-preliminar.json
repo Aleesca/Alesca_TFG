@@ -316,7 +316,7 @@
       },
       "banda_mantenimiento_publicada_m": null,
       "agua_proceso": null,
-      "limite": "Dimensiones 6500 × 6600 × 4900 mm de la ficha FLEX 1.5. El intervalo de salida MF no es potencia conectada; esa carga sigue sin fuente. No hay banda de mantenimiento ni caudal de agua de temple. El mínimo de 60 s no acredita intervalo de salida, receta ni rendimiento. Referencia no seleccionada."
+      "limite": "Dimensiones 6500 × 6600 × 4900 mm de la ficha FLEX 1.5. El estudio de inducción selecciona esta máquina porque la envolvente publicada contiene el cuerpo. El intervalo de salida MF no es potencia conectada ni potencia de zona; esa carga sigue sin fuente. No hay banda de mantenimiento ni caudal de agua de temple. El mínimo de 60 s no acredita intervalo de salida, receta ni rendimiento."
     },
     {
       "id": "JUNKER-JUCRANK6S",
