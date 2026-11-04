@@ -6,6 +6,7 @@
     "temperatura_consigna_C": 30.0,
     "temperatura_max_inicio_bloque_C": 30.7,
     "banda_entrada_C": [25.0, 35.0],
+    "alcance_banda_entrada": "Ventana de dimensionamiento. Su máximo es el techo del tanque, cinco kelvin sobre la consigna, y deja otros cinco kelvin hasta el retorno medio de 40 °C. No autoriza a iniciar el bloque de nueve zonas. Ese inicio es temperatura_max_inicio_bloque_C.",
     "retorno_medio_10s_max_C": 40.0,
     "presion_ducha_MPa": [0.40, 0.50],
     "duracion_ducha_por_munon_s": 10.0,
@@ -33,7 +34,7 @@
     "redondeo_caudal_L_min": 10.0,
     "redondeo_tanque_L": 50.0,
     "redondeo_enfriador_kW": 5.0,
-    "fundamento_temperatura": "FUCHS, Quenching: Selection Criteria and Influencing Parameters, p. 7, sección 2.2.3: aplicación habitual PAG 25–40 °C. La consigna de 30 °C y la banda de entrada 25–35 °C son elecciones dentro de esa recomendación; los 5 K restantes se reservan al calentamiento MEDIO de retorno durante los 10 s. El balance no acota el pico instantáneo de retorno.",
+    "fundamento_temperatura": "FUCHS, Quenching: Selection Criteria and Influencing Parameters, p. 7, sección 2.2.3: aplicación habitual PAG 25–40 °C. La consigna vigente es 30 °C. La ventana 25–35 °C dimensiona el tanque hasta 35 °C y reserva 5 K al retorno medio hasta 40 °C; no es el arranque del bloque. El inicio vigente es 30,7 °C. El balance de caudal no acota el pico instantáneo de retorno.",
     "fundamento_propiedades": "Se conserva la envolvente de diseño rho>=980 kg/m³ y cp>=3500 J/(kg K). La referencia UCON A al 10 % vol aporta límites gráficos redondeados de 990 kg/m³ y 4000 J/(kg K), que permiten comprobar el margen del balance. Esa comparación no certifica cualquier PAG al 5–10 % ni ratifica su compatibilidad con la presión de ducha.",
     "fundamento_margen": "Elección de dimensionamiento: 25 % sobre la energía del modelo de inducción, sin descontar la que queda en el núcleo. El balance atribuye toda esa energía al baño; no es una curva de enfriamiento ni incluye una transformación metalúrgica validada."
   },

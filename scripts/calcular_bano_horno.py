@@ -520,6 +520,7 @@ def calcular(zonas, flujo_MW_m2, tiempo_calor_s, condiciones=None, geometria=Non
             "comprobacion_propiedades_referencia": reference,
             "consigna_C": bath["temperatura_consigna_C"],
             "banda_entrada_C": bath["banda_entrada_C"],
+            "alcance_banda_entrada": bath["alcance_banda_entrada"],
             "retorno_medio_10s_max_C": bath["retorno_medio_10s_max_C"],
             "zonas": rows,
             "energia_nueve_munones_modelo_J": total_energy / bath["margen_energia"],

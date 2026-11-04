@@ -2037,8 +2037,11 @@ ducha 0,45±0,05 MPa del ejemplo de Shandong. FUCHS recomienda 25–40 °C
 para medios PAG en *Quenching: Selection Criteria and Influencing
 Parameters*, p. 7, sección 2.2.3; el original está registrado en C6 con
 ID `6418f81b8b609575312d91f68777950d7cf9c8c83397ad6762c7958ab9cbcc83`.
-Dentro de esa recomendación se eligen **30 °C de consigna y 25–35 °C
-de entrada**, reservando 5 K de subida media del retorno durante la ducha.
+Dentro de esa recomendación la consigna vigente es **30 °C**. El
+dimensionamiento conserva dos ventanas de 5 K: el tanque no supera
+**35 °C** y el retorno medio de 10 s no supera **40 °C**. Esas cotas
+fijan el volumen y el caudal. No autorizan a iniciar el bloque de nueve
+zonas a 35 °C. El inicio vigente de ese bloque es **30,7 °C como máximo**.
 No se atribuyen al PAG los 30–35 °C que A3TS cita para PVP.
 
 La energía por muñón es `E = q'' π D L t`, con el diámetro previo al
@@ -2082,8 +2085,10 @@ de área y la cobertura axial requerida `L + 3 mm`: llano y 1,5 mm a cada
 lado. Este último margen de cobertura no se añade a la energía del llano;
 en el extremo con cono es holgado respecto a los 17 acuerdos medidos.
 Diez segundos a 60 rpm son diez vueltas, sin que eso demuestre película
-continua ni homogeneidad de impacto. No queda diseñado un número de
-boquillas ni se obtiene h(T) de estas longitudes.
+continua ni homogeneidad de impacto. Este reparto no obtiene h(T). La
+referencia de estudio usa cuatro salidas en un solo cabezal activo; está
+especificada en la configuración de catálogo de abajo y no cualifica la
+película.
 
 La peor zona exige **287,805 L/min realmente entregados** frente a
 290 L/min del redondeo. Solo queda un **0,757 % de déficit admisible de
@@ -2133,12 +2138,12 @@ El retorno medio se acopla a la temperatura media del tanque durante cada
 ducha: `Tret,media = Ttanque,media + E/(rho cp Q · 10 s)`. No basta sumar
 la subida de retorno a una entrada supuesta constante. El contraejemplo
 de la zona 1 abriendo a 35 °C, con aporte uniforme y 25 kW útiles, da
-**35,557 °C en el tanque y 40,240 °C de retorno medio**: incumple ambos
-límites aunque abra dentro de la banda inicial 25–35 °C. Aumentar solo
+**35,557 °C en el tanque y 40,240 °C de retorno medio**: supera el techo
+de tanque usado para dimensionar y el retorno de diseño. Aumentar solo
 el caudal no elimina el calentamiento del tanque.
 
-Se restringe por ello el **inicio del bloque de nueve zonas a 30,7 °C
-como máximo**, manteniendo la consigna a 30 °C. El límite teórico
+El balance mantiene el inicio del bloque en **30,7 °C como máximo**, con
+la consigna en 30 °C. El límite teórico
 adiabático es 30,7236 °C y se redondea hacia abajo. Esta condición se
 refiere a temperatura real: el límite superior resultante de la lectura
 y su incertidumbre debe quedar por debajo de 30,7 °C. Con ese inicio,
