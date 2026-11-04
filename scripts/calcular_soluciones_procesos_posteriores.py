@@ -495,11 +495,19 @@ def main():
         points = curve_samples(2.525, gamma, count=180)
         uncovered = [(s1, s2) for s1, s2 in points if s1 > available and s2 > available]
         both_cover = all(item["cubre_con_esta_boca"] for item in hole_reports)
+        extent_min = axial_half_extent_mm(4.95 / 2.0, gamma)
+        extent_max = axial_half_extent_mm(5.05 / 2.0, gamma)
+        require(extent_max <= available, "Ø5,05 supera el recorrido útil")
+        require(extent_min <= extent_max, "La semiextensión no crece con el diámetro")
         network_reports.append(
             {
                 "red": network["red"],
                 "angulo_entre_ejes_grados": r3(math.degrees(gamma)),
                 "extension_max_mm": r3(max(extents)),
+                "extension_ideal_mm": {
+                    "en_diametro_4_95_mm": r3(extent_min),
+                    "en_diametro_5_05_mm": r3(extent_max),
+                },
                 "cada_boca_cubre_la_curva_entera": both_cover,
                 "puntos_no_cubiertos_por_ninguna_boca": len(uncovered),
                 "esfera_comun_min_archivada_mm": r3(
@@ -770,6 +778,7 @@ def main():
         ),
         "no_adoptado": [
             "HEULE COFA-X: el archivo empieza en Ø5,0 mm y no publica el ángulo de estas bocas.",
+            "CoroPlus ToolGuide, 2026-11-04, con F.8232-42CrMo4 P2.5.Z.HT y 311 HB de catálogo: pieza en rotación ofrece Hole in rotation component, Thread, External, Internal y Parting and Groove. No ofrece desbarbado, lavado ni inspección. 311 HB no es la dureza del lote y no se pidió Get results.",
             "HEULE CBD: desarrollo a medida sin diámetro, ángulo ni recorrido.",
             "VJ-3 de Ø2,2 mm: cabe, y el hueco radial centrado es menor que el enfoque publicado de 3 mm. No es el instrumento de aceptación.",
             "Flujo abrasivo y desbarbado térmico: los pasajes no cubren estas bocas y el medio o la seguridad quedan fuera de la parada.",

@@ -6,6 +6,7 @@
   "como_recalcular": "scripts/uv.ps1 run --locked python scripts/calcular_soluciones_procesos_posteriores.py",
   "no_adoptado": [
     "HEULE COFA-X: el archivo empieza en Ø5,0 mm y no publica el ángulo de estas bocas.",
+    "CoroPlus ToolGuide, 2026-11-04, con F.8232-42CrMo4 P2.5.Z.HT y 311 HB de catálogo: pieza en rotación ofrece Hole in rotation component, Thread, External, Internal y Parting and Groove. No ofrece desbarbado, lavado ni inspección. 311 HB no es la dureza del lote y no se pidió Get results.",
     "HEULE CBD: desarrollo a medida sin diámetro, ángulo ni recorrido.",
     "VJ-3 de Ø2,2 mm: cabe, y el hueco radial centrado es menor que el enfoque publicado de 3 mm. No es el instrumento de aceptación.",
     "Flujo abrasivo y desbarbado térmico: los pasajes no cubren estas bocas y el medio o la seguridad quedan fuera de la parada.",
@@ -83,6 +84,10 @@
         "red": 1,
         "angulo_entre_ejes_grados": 83.509,
         "extension_max_mm": 2.829,
+        "extension_ideal_mm": {
+          "en_diametro_4_95_mm": 2.773,
+          "en_diametro_5_05_mm": 2.829
+        },
         "cada_boca_cubre_la_curva_entera": true,
         "puntos_no_cubiertos_por_ninguna_boca": 0,
         "esfera_comun_min_archivada_mm": 2.168,
@@ -129,6 +134,10 @@
         "red": 2,
         "angulo_entre_ejes_grados": 75.342,
         "extension_max_mm": 3.27,
+        "extension_ideal_mm": {
+          "en_diametro_4_95_mm": 3.206,
+          "en_diametro_5_05_mm": 3.27
+        },
         "cada_boca_cubre_la_curva_entera": true,
         "puntos_no_cubiertos_por_ninguna_boca": 0,
         "esfera_comun_min_archivada_mm": 2.168,
@@ -175,6 +184,10 @@
         "red": 3,
         "angulo_entre_ejes_grados": 87.441,
         "extension_max_mm": 2.64,
+        "extension_ideal_mm": {
+          "en_diametro_4_95_mm": 2.588,
+          "en_diametro_5_05_mm": 2.64
+        },
         "cada_boca_cubre_la_curva_entera": true,
         "puntos_no_cubiertos_por_ninguna_boca": 0,
         "esfera_comun_min_archivada_mm": 2.185,
@@ -221,6 +234,10 @@
         "red": 4,
         "angulo_entre_ejes_grados": 75.342,
         "extension_max_mm": 3.27,
+        "extension_ideal_mm": {
+          "en_diametro_4_95_mm": 3.206,
+          "en_diametro_5_05_mm": 3.27
+        },
         "cada_boca_cubre_la_curva_entera": true,
         "puntos_no_cubiertos_por_ninguna_boca": 0,
         "esfera_comun_min_archivada_mm": 2.168,
@@ -930,6 +947,6 @@
     "results/definicion-piezas/longitudes-cule02.json": "b4933764dc02ee984db2ad8512b7e7ac109d358a13cc949f01e3de167c588314",
     "data/emplazamiento/produccion-preliminar.json": "7e73af77e63e3e5f57a0c6771ae0169f485f337da2550e24a0396ff278d85cf2",
     "data/fabricacion/cobertura-desbarbado-redes-2026-11-04.json": "1cf987841ca89afdd25fb61977450da366498fc8bfb04d0c229cfac1c43efd09",
-    "scripts/calcular_soluciones_procesos_posteriores.py": "757b7fd47c90edf1dccb56ac1f17fb1a3338ce208ad6311f27cfe481f17bc5b1"
+    "scripts/calcular_soluciones_procesos_posteriores.py": "c954f5865f6e2c1f9e4ff8c86a82dbddd2edeb464f00ebfec96d6745a4dd659b"
   }
 }
