@@ -50,13 +50,19 @@ en `geometria-montaje-excentrico-fusion.json` y en
 referencias, no cambia los requisitos de pieza y no cualifica máquina,
 taller ni el caso elástico.
 
-Sigue abierto contrastar una máquina comercial o completar la especificación
-funcional con carcasas, torreta y sincronismo físico, ejecutar el FEM de
-CIG-EXC y adoptar tiempos solo después de esa cualificación. No atribuir al
-torno comparador funciones excéntricas que no estén demostradas. Los casos
-CIG-EXT, CIG-TOR y CIG-EXC no se sustituyen por el caso entre V. Si el
-concepto falla en esa cualificación, formular una alternativa de proceso
-sin cambiar los requisitos de pieza.
+El contraste comercial del 2026-11-04 está en la ruta. HELLER RFK,
+NILES-SIMMONS N20/N30 CM y el fresado en duro quedan por debajo del relevo
+de 497,1 mm o no publican la corredera excéntrica de este conjunto. Ninguna
+ficha selecciona la máquina. La especificación funcional queda en el cierre
+del área E: entre platos ≥900 mm, volteo sobre bancada ≥520 mm y sobre
+carro ≥380 mm. No se atribuye al torno comparador.
+
+Sigue abierto el FEM de CIG-EXC. Este plan no lo ejecuta. Antes de
+seleccionar máquina, la propuesta de proveedor identifica agarres sin
+centros, retirada de huellas, soportes, cargas, sincronismo, envolvente y
+curva de par. Los casos CIG-EXT, CIG-TOR y CIG-EXC no se sustituyen por el
+caso entre V. Si el concepto falla en esa cualificación, se formula una
+alternativa de proceso sin cambiar los requisitos de pieza.
 
 ### 2. Fundamentar el desbarbado, la limpieza y el control interior
 
@@ -72,8 +78,8 @@ La óptica acepta una silueta de 0,15 mm si hay contraste. Una rebaba
 adherida fuera de esa silueta no queda detectada en la pieza. Cada sentido
 de purga se acepta con 0,385 L recogidos en 10 s, y
 el secado con papel seco tras 5 s de aire. La probeta de preparación, el
-volumen recogido, la silueta de cada pieza y el papel seco no están
-ejecutados: sin ellos la pieza no entra en inducción. Los 40 s de aire ya
+volumen recogido, la silueta de cada pieza y el papel seco siguen siendo
+la condición de entrada a inducción. Este trabajo no los ejecuta. Los 40 s de aire ya
 están en el banco, 1014,133 s por pieza. No se añade tercera boca ni tapón.
 COFA-X, la piedra Ø5 y AFM siguen fuera del tiempo base. No repetir la
 comprobación completa de conductos salvo que cambie la geometría o se
@@ -81,26 +87,34 @@ identifique un error.
 
 ### 3. Receta térmica y término de tiempo R
 
-La receta de estudio queda en `induccion` de
-[soluciones de procesos posteriores](../data/fabricacion/soluciones-procesos-posteriores.json):
-pared plana a 10 kHz, 3,587 MW/m² y 13,102 s por muñón. No cubre acuerdo,
-boca ni muñón vecino, y no predice HRC ni d450. Los 17 acuerdos del sólido
-de estudio miden 1,500 mm; el plongée no entra en ellos. Los 9×10 s de
-temple y los 180 s de enfriamiento siguen como hipótesis de tiempo. Ovako
-recomienda un alivio a 150–180 °C en aire, sin permanencia. No se adopta
-170 °C durante 2 h. Salir en 54–58 HRC no omite el revenido. R sigue siendo
-carga, calentamiento, permanencia, enfriamiento y descarga. La
+La receta vigente está en `induccion` de
+[soluciones de procesos posteriores](../data/fabricacion/soluciones-procesos-posteriores.json).
+Lo que ese registro fija no se reabre aquí.
+
+El cálculo sigue siendo una pared plana a 10 kHz, 3,587 MW/m² y 13,102 s
+por muñón. No cubre acuerdo, boca ni muñón vecino, y no predice HRC ni
+d450. Los 17 acuerdos del sólido miden 1,500 mm y el plongée no entra en
+ellos. La pieza no pasa a rectificado si la retirada sale de 0,15–0,45 mm.
+La profundidad austenizada no acredita d450. No se añade un horno de
+obtención del +QT. La probeta física queda fuera de este trabajo. Los
+9×10 s de temple y los 180 s de enfriamiento siguen como hipótesis de
+tiempo.
+
+El temple de estudio es polímero en agua, con inicio antes de 0,5 s. La
+hipótesis de baño del cigüeñal de ejemplo es PAG al 5–10 % y presión de
+ducha 0,45±0,05 MPa. Salir en 54–58 HRC no omite el revenido. R sigue
+siendo carga, calentamiento, permanencia, enfriamiento y descarga. La
 permanencia de ejemplo es de al menos 3.600 s a temperatura, dentro de
-150–180 °C en aire, y R = 0 no libera el ciclo. El cigüeñal de estudio es de coche. BAZ-2 y FAST-NG publican hasta 0,7 m
+150–180 °C en aire. Ovako publica esa banda y no publica permanencia. Ni
+0 s ni 7.200 s liberan el ciclo.
+
+El cigüeñal de estudio es de coche. BAZ-2 y FAST-NG publican hasta 0,7 m
 y 30 kg, y la caja mide 726,7 mm. La FLEX 1.5 no se selecciona: es máquina
 de camión, autobús y agricultura. GH y ROCHO QZCH150 siguen como
-comparadores. Ninguna ficha selecciona la máquina. La pieza no pasa
-a rectificado si la retirada sale de 0,15–0,45 mm. La profundidad
-austenizada no acredita d450. No se añade un horno de obtención del +QT.
-La probeta física queda fuera de este trabajo. La hipótesis de baño del
-cigüeñal de ejemplo es PAG al 5–10 % y 0,45±0,05 MPa. La temperatura del
-baño, el caudal volumétrico y el calentamiento y el enfriamiento de horno
-dentro de R se planifican en
+comparadores. Ninguna ficha selecciona la máquina.
+
+La temperatura del baño, el caudal volumétrico y el calentamiento y el
+enfriamiento de horno dentro de R se planifican en
 [intenciones-bano-y-horno.md](intenciones-bano-y-horno.md).
 
 ### 4. Comprobar los amarres afectados y actualizar la ruta de cigüeñal
@@ -108,8 +122,10 @@ dentro de R se planifican en
 Revisar las cargas y contactos de los casos afectados por las soluciones
 anteriores. En CIG-DEB el estudio pide 40 N constantes en el talón, sin
 área ni presión de contacto y sin mecanismo que produzca esa fuerza.
-Siguen abiertos el montaje excéntrico y los apoyos
-de inducción y rectificado. Resolver con el
+Siguen abiertos el montaje excéntrico, en lo que la intención 1 deja
+fuera de este plan, y los apoyos de inducción y rectificado. La inducción
+no tiene máquina seleccionada, así que el apoyo se comprueba sobre el
+útil funcional y no sobre la FLEX 1.5. Resolver con el
 modelo más sencillo suficiente equilibrio, separación, deslizamiento,
 presión y transmisión de esfuerzos. No confundir esos resultados con
 deformación ni con error de pieza tras descarga.
@@ -131,10 +147,14 @@ no cubren una colisión ni sustituyen una entrada ausente.
 
 ## Dependencias, entrega y límites
 
-Las intenciones 1 a 3 pueden desarrollarse independientemente. La definición
-del método de control interior condiciona la liberación a inducción; la
-receta térmica condiciona la reserva y el rectificado. La intención 4 sigue
-las propuestas elegidas y debe preceder a cualquier adopción en planta.
+Las intenciones 1 a 3 pueden desarrollarse independientemente. El contraste
+comercial del torno excéntrico ya está en la ruta y no selecciona máquina.
+La definición del método de control interior condiciona la liberación a
+inducción; este trabajo no ejecuta esa probeta. La receta térmica
+condiciona la reserva y el rectificado. Lo que queda de la intención 3
+está en [intenciones-bano-y-horno.md](intenciones-bano-y-horno.md). La
+intención 4 sigue las propuestas elegidas y debe preceder a cualquier
+adopción en planta.
 
 Incorporar conclusiones en las fichas de `docs/rutas-fabricacion.md`, datos
 y procedencia una sola vez en `data/fabricacion/`, y cálculos en los scripts
