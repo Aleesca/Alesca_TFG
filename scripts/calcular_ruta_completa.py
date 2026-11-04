@@ -171,6 +171,21 @@ def main():
         "operaciones": results,
         "totales": totals,
     }
+    thermal = process["bano_horno"]["horno"]
+    output["escenario_bano_horno_calculado"] = {
+        "fuente": "data/fabricacion/soluciones-procesos-posteriores.json#/bano_horno",
+        "condiciones": "data/fabricacion/condiciones-bano-horno.json",
+        "tramos_R_s": thermal["tramos_R_s"],
+        "R_estudio_s": round(thermal["R_estudio_s"], 3),
+        "naturaleza_R": thermal["naturaleza_R"],
+        "base_tabla_CIG_s": totals["CIG"]["residencia_secuencial_s_sin_colas"],
+        "residencia_tabla_CIG_con_R_estudio_s": round(
+            totals["CIG"]["residencia_secuencial_s_sin_colas"]
+            + thermal["R_estudio_s"], 3
+        ),
+        "limite": "Sustitución de R en la tabla de referencia, con sus hipótesis previas; no sustituye CIG-02M por la propuesta excéntrica desarrollada ni incluye colas o retenciones. No es ciclo medido ni capacidad industrial.",
+        "transferido_a_planta": False,
+    }
     # CIG-02M: conservar el escenario anterior como antecedente y enlazar además
     # el cierre de estudio desarrollado de las áreas A–F (comprobacion-montaje-excentrico.json).
     eccentric = next(x for x in results if x["id"] == "CIG-02M")

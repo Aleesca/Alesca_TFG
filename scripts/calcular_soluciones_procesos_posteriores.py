@@ -14,6 +14,8 @@ import json
 import math
 from pathlib import Path
 
+from calcular_bano_horno import CONDICIONES, GEOMETRIA, calcular
+
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "data" / "fabricacion" / "soluciones-procesos-posteriores.json"
 
@@ -799,6 +801,11 @@ def main():
             }
         )
 
+    thermal_design = calcular(
+        journals,
+        r3(recipe["flujo_equivalente_MW_m2"]),
+        r3(recipe["tiempo_s"]),
+    )
     document = {
         "fecha": "2026-10-29",
         "papel": (
@@ -1009,6 +1016,7 @@ def main():
                 "secado_aire": 4 * secado_s_red,
             },
         },
+        "bano_horno": thermal_design,
         "induccion": {
             "estado": "receta_inicial_de_estudio",
             "liberado": False,
@@ -1069,21 +1077,20 @@ def main():
                     "de referencia, PAG al 5–10 % y presión de ducha "
                     "0,45±0,05 MPa. Esa concentración y esa presión quedan "
                     "como hipótesis de estudio. La tabla no publica "
-                    "temperatura de baño ni caudal en L/min. La búsqueda de "
-                    "temperatura se cierra en negativo para las páginas abiertas "
-                    "con Exa el 2026-11-04: el parámetro sigue sin cifra. A3TS "
-                    "da orientación general sobre baños acuosos y aplicaciones "
-                    "PAG a cigüeñales, sin temperatura de un caso de cigüeñal. "
-                    "Los resúmenes YTC-1 y AQ251 y la página Hengjin tampoco "
-                    "publican esa temperatura. Los 26 °C de Kadanik et al. son "
-                    "de una probeta para anillos y no se adoptan. La búsqueda "
-                    "de caudal volumétrico también se cierra en negativo para "
-                    "las páginas abiertas con Exa el 2026-11-04: no dan caudal "
-                    "ni área de paso para la ducha de un cigüeñal. Hengjin "
-                    "monitoriza el caudal sin publicar su valor. Los "
-                    "10,8–13,1 L/min de Kadanik et al. son de la probeta para "
-                    "anillos y no se adoptan. La presión no se convierte a "
-                    "L/min; se conservan los 9×10 s de temple y los 180 s de "
+                    "temperatura de baño ni caudal en L/min. El bloque "
+                    "bano_horno calcula el dimensionamiento con consigna "
+                    f"{thermal_design['bano']['consigna_C']:g} °C, entrada "
+                    "25–35 °C y retorno medio de diseño hasta 40 °C, dentro "
+                    "de los 25–40 °C recomendados para PAG por FUCHS. El "
+                    "caudal térmico de diseño es "
+                    f"{thermal_design['bano']['caudal_termico_de_diseno_L_min']:g} "
+                    "L/min por muñón activo, calculado desde la energía de "
+                    "inducción con margen del 25 %, no desde la presión. "
+                    "Las propiedades mínimas del fluido son requisitos de "
+                    "diseño declarados, no una ficha de mezcla certificada. "
+                    "Ese caudal no demuestra la severidad del temple; "
+                    "distribución de ducha y h(T) siguen por cualificar. "
+                    "Se conservan los 9×10 s de temple y los 180 s de "
                     "enfriamiento. Los 100±10 kW, 7–12 s de calor y 4–8 s "
                     "de ducha de la misma tabla no sustituyen 10 kHz, "
                     "3,587 MW/m² ni 13,102 s. Shi et al., Front. Mater. 10 "
@@ -1107,15 +1114,16 @@ def main():
                     "temperatura más usada y que el tiempo suele ser de "
                     "aproximadamente 1 h o más a temperatura. La permanencia "
                     "de estudio queda en al menos 3600 s dentro de la banda "
-                    "Ovako. 177 °C cae en la banda y no se fija como consigna "
-                    "única. Esa hora es tiempo a temperatura: calentamiento "
-                    "y enfriamiento de horno siguen sin cifra. Su búsqueda "
-                    "se cierra en negativo para las páginas abiertas con Exa "
-                    "el 2026-11-04. Fett solo da permanencia; el alivio de "
-                    "1.2083 de West Yorkshire Steel es a 650 °C, fuera de "
-                    "150–180 °C. No se encontraron tiempos separados ni "
-                    "coeficiente de horno aplicable para calcular subida y "
-                    "bajada, así que R no se reduce a un número. R = 0 no libera el "
+                    "Ovako. Se elige aire a 177±3 °C, pieza a 160 °C para "
+                    "arrancar la permanencia y enfriamiento hasta 50 °C como "
+                    "fin de proceso, sin afirmar seguridad de contacto manual. "
+                    "El bloque bano_horno calcula calentamiento y enfriamiento "
+                    "por convección forzada con masa y área reales, aire de "
+                    "5 m/s y condiciones y márgenes explícitos. R de estudio "
+                    f"resulta {thermal_design['horno']['R_estudio_s']:.3f} s; "
+                    "no es un ciclo medido ni se transfiere a planta. El "
+                    "reloj de la hora empieza tras alcanzar 160 °C, no desde "
+                    "la carga. R = 0 no libera el "
                     "ciclo. 7200 s sería solo la hipótesis de 2 h y no se "
                     "adopta. La tabla del cigüeñal de ejemplo pone 180–220 °C "
                     "de calor residual para autorevenido y pide revenir antes "
@@ -1400,8 +1408,8 @@ def main():
             "k, cp, resistividad, μr y 880/770/1050/700 °C del modelo de inducción.",
             "kc = 3000 MPa y 700 MPa de tensión admisible de la cuchilla.",
             "50 J/mm³, partición 0,15 y coeficiente 1,13 del rectificado.",
-            "Temperatura de baño y caudal volumétrico del polímero sin cifra: ambas búsquedas cerradas en negativo para las páginas abiertas con Exa el 2026-11-04. La tabla del cigüeñal de ejemplo publica concentración y presión de ducha, sin caudal ni área de paso. El caudal de la probeta para anillos no se adopta.",
-            "Calentamiento y enfriamiento de horno dentro de R sin cifra: búsqueda cerrada en negativo para las páginas abiertas con Exa el 2026-11-04, sin tiempos separados ni coeficiente aplicable. La permanencia de ejemplo sigue en al menos 3600 s a temperatura, dentro de 150–180 °C en aire.",
+            "bano_horno tiene temperatura y caudal térmico calculados. Falta cualificar las propiedades de la mezcla PAG y la transferencia local de la ducha; el balance de energía no acredita HRC ni d450.",
+            "bano_horno calcula los cinco tramos de R con condiciones de diseño. La uniformidad del horno y los tiempos de manipulación no están medidos; no se adopta capacidad de planta.",
             "El bloque parametros-induccion-rectificado-ciguenal del registro de Gemini no tiene página archivada y no se usa.",
         ],
         "fuentes_abiertas_ademas_del_calculo": {
@@ -1496,10 +1504,9 @@ def main():
                 "https://doi.org/10.1515/htm-2021-0007 , Kadanik et al., "
                 "Experimental Determination of Heat Transfer using a Polymer "
                 "Solution Shower during Induction Hardening, HTM, 2021. "
-                "Abierto con Exa el 2026-11-04. PAG a 26 °C, 18,1–20,3 % en "
-                "peso y 10,8–13,1 L/min en probeta AISI 304 con ducha orientada "
-                "a anillos de rodamiento. No es un cigüeñal; no se adoptan "
-                "temperatura ni caudal."
+                "Consultado con Exa el 2026-11-04. Estudio experimental de "
+                "transferencia por ducha de polímero, no del cigüeñal. No se "
+                "utilizan sus cifras en el cálculo de este baño."
             ),
             "fett_revenido_induccion": (
                 "https://gearsolutions.com/features/tempering-of-induction-hardened-components/ , "
@@ -1577,6 +1584,11 @@ def main():
             LONGITUDES: longitudes_sha,
             PRODUCCION: produccion_sha,
             COBERTURA: cobertura_sha,
+            CONDICIONES: digest(ROOT / CONDICIONES),
+            GEOMETRIA: digest(ROOT / GEOMETRIA),
+            "scripts/calcular_bano_horno.py": digest(
+                ROOT / "scripts/calcular_bano_horno.py"
+            ),
             "scripts/calcular_soluciones_procesos_posteriores.py": digest(
                 Path(__file__)
             ),

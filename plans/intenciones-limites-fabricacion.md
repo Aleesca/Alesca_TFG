@@ -113,10 +113,10 @@ y 30 kg, y la caja mide 726,7 mm. La FLEX 1.5 queda descartada: es máquina
 de camión, autobús y agricultura. GH y ROCHO QZCH150 siguen como
 comparadores. Ninguna ficha selecciona la máquina.
 
-Las búsquedas de temperatura del baño, caudal volumétrico y calentamiento
-y enfriamiento de horno dentro de R están cerradas en negativo para las
-páginas abiertas. Los parámetros siguen sin cifra; el alcance y las
-fuentes están en [la ruta de fabricación](../docs/rutas-fabricacion.md#datos-del-baño-y-del-horno).
+El dimensionamiento térmico del baño y los cinco tramos de R están
+calculados con condiciones de diseño explícitas. Los valores, fuentes y
+pendientes de cualificación están en
+[la ruta de fabricación](../docs/rutas-fabricacion.md#datos-del-baño-y-del-horno).
 
 ### 4. Comprobar los amarres afectados y actualizar la ruta de cigüeñal
 
@@ -152,8 +152,8 @@ Las intenciones 1 a 3 pueden desarrollarse independientemente. El contraste
 comercial del torno excéntrico ya está en la ruta y no selecciona máquina.
 La definición del método de control interior condiciona la liberación a
 inducción; este trabajo no ejecuta esa probeta. La receta térmica
-condiciona la reserva y el rectificado. Las búsquedas de datos de baño y
-horno de la intención 3 están resueltas en negativo, con sus límites en
+condiciona la reserva y el rectificado. El dimensionamiento térmico de
+baño y horno de la intención 3 está calculado, con sus condiciones y límites en
 [la ruta de fabricación](../docs/rutas-fabricacion.md#datos-del-baño-y-del-horno).
 La intención 4 sigue las propuestas elegidas y debe preceder a cualquier
 adopción en planta.

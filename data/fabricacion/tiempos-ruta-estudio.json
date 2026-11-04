@@ -6,7 +6,7 @@
     "factor_minimo": 0.8,
     "factor_maximo": 1.5,
     "significado": "Factores sobre cada duración nominal, no confianza estadística; las limitaciones geométricas no quedan cubiertas por variar tiempo.",
-    "revenido": "Total cigüeñal = suma publicada + R. Salir en 54–58 HRC no omite el revenido. R incluye carga, calentamiento, permanencia, enfriamiento y descarga. La banda Ovako de 150–180 °C en aire no trae permanencia. R=0 no es escenario liberado. Dos horas de permanencia no equivalen a R.",
+    "revenido": "Total cigüeñal = suma publicada + R. Salir en 54–58 HRC no omite el revenido. R incluye carga, calentamiento, permanencia, enfriamiento y descarga. La permanencia de ejemplo es de al menos 3600 s a temperatura, dentro de 150–180 °C en aire. R=0 no es escenario liberado. Dos horas de permanencia no equivalen a R. Calentamiento y enfriamiento de horno siguen fuera de esa hora.",
     "espera_lote": "Para llegadas equiespaciadas cada a segundos, lote seis: espera media 2,5a, máxima 5a; no se fija a ni se simula planta."
   },
   "operaciones": [
@@ -548,6 +548,23 @@
         "torno_munones": 457.069
       }
     }
+  },
+  "escenario_bano_horno_calculado": {
+    "fuente": "data/fabricacion/soluciones-procesos-posteriores.json#/bano_horno",
+    "condiciones": "data/fabricacion/condiciones-bano-horno.json",
+    "tramos_R_s": {
+      "carga_s": 60.8,
+      "calentamiento_s": 13954.717153889545,
+      "permanencia_s": 3600.0,
+      "enfriamiento_s": 8988.545735958862,
+      "descarga_s": 60.8
+    },
+    "R_estudio_s": 26664.863,
+    "naturaleza_R": "Suma envolvente de tramos bajo las condiciones de diseño, no una trayectoria térmica única. La subida y permanencia usan aire mínimo a 174 °C; la bajada parte del máximo admisible de 180 °C, aunque la permanencia anterior termina por debajo. No es una cota superior validada para cualquier instalación.",
+    "base_tabla_CIG_s": 6631.741,
+    "residencia_tabla_CIG_con_R_estudio_s": 33296.604,
+    "limite": "Sustitución de R en la tabla de referencia, con sus hipótesis previas; no sustituye CIG-02M por la propuesta excéntrica desarrollada ni incluye colas o retenciones. No es ciclo medido ni capacidad industrial.",
+    "transferido_a_planta": false
   },
   "ciguenal_sin_montaje_excentrico_acreditado": {
     "operacion_excluida": "CIG-02M",

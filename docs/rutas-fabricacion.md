@@ -1217,7 +1217,7 @@ físicos, la capacidad de proceso y los tiempos de producción no son medidas.
 | Operación | Solución de estudio y control |
 | --- | --- |
 | CIG-02 · desbarbado | Cuchilla radial especial UT-CIG-DEB-01, desde ambas bocas, con la condición pedida de 40 N constantes en el muelle, corte al retroceder, volumen recogido, filtro, silueta y aire con testigo seco. Esa fuerza no es el contacto medido. Una rebaba adherida fuera de la silueta no queda detectada. Las probetas de 75,342°, 83,509° y 87,441° se seccionan al preparar la cuchilla. Los píxeles de 0,15 mm son muestreo geométrico si hay contraste. El ciclo calculado no acredita que esas comprobaciones se hayan ejecutado. |
-| CIG-03 · inducción | Media caña por familia, giro a 60 rpm sobre el muñón tratado y temple de polímero en agua antes de 0,5 s. La hipótesis de baño sale de un cigüeñal de ejemplo en 42CrMo: PAG al 5–10 % y presión de ducha 0,45±0,05 MPa. Esa tabla no publica temperatura de baño ni caudal volumétrico. El cálculo es una pared plana a 10 kHz, 3,587 MW/m² y 13,102 s: profundidad austenizada 3,202 mm. No cubre acuerdo, boca ni muñón vecino, y no predice HRC ni d450. Los 17 acuerdos del sólido de estudio miden 1,500 mm. El cigüeñal de estudio es de coche. BAZ-2 y FAST-NG, leídas el 2026-11-04, publican longitud hasta 0,7 m y masa hasta 30 kg: la masa cabe y la caja de 726,7 mm no. Esas páginas no publican giro. La FLEX 1.5 queda descartada: su página de producto la presenta para camión, autobús y agricultura, y este cigüeñal es de coche. Ninguna ficha queda seleccionada. GH publica unos 10 kHz y 100–400 kW instalados, sin envolvente completa. ROCHO QZCH150 publica 150 kW, 1500 mm, giro 50–400 mm y 300 kg, sin frecuencia, y 50–55 HRC no sustituye 54–58 HRC. La potencia de zona no es la potencia del convertidor. La búsqueda fue ordinaria, sin Exa. Una comparación de 2024 sobre polímero en 42CrMo4 no se abrió. THERMISOL QH18 del artículo de 34CrNi3MoA es aceite y no se adopta. El catálogo GlobalSpec del SMS Elotherm G-KWH no se abrió y no se copian sus cifras. Caer en 54–58 HRC no omite el revenido. La permanencia de ejemplo es de al menos 3.600 s a temperatura, dentro de 150–180 °C en aire. R sigue siendo carga, calentamiento, esa permanencia, enfriamiento y descarga, y no se reduce a un número. La probeta física no se ejecuta. |
+| CIG-03 · inducción | Media caña por familia, giro a 60 rpm sobre el muñón tratado y temple de polímero en agua antes de 0,5 s. La hipótesis de baño sale de un cigüeñal de ejemplo en 42CrMo: PAG al 5–10 % y presión de ducha 0,45±0,05 MPa. Esa tabla no publica temperatura de baño ni caudal volumétrico. El cálculo es una pared plana a 10 kHz, 3,587 MW/m² y 13,102 s: profundidad austenizada 3,202 mm. No cubre acuerdo, boca ni muñón vecino, y no predice HRC ni d450. Los 17 acuerdos del sólido de estudio miden 1,500 mm. El cigüeñal de estudio es de coche. BAZ-2 y FAST-NG, leídas el 2026-11-04, publican longitud hasta 0,7 m y masa hasta 30 kg: la masa cabe y la caja de 726,7 mm no. Esas páginas no publican giro. La FLEX 1.5 queda descartada: su página de producto la presenta para camión, autobús y agricultura, y este cigüeñal es de coche. Ninguna ficha queda seleccionada. GH publica unos 10 kHz y 100–400 kW instalados, sin envolvente completa. ROCHO QZCH150 publica 150 kW, 1500 mm, giro 50–400 mm y 300 kg, sin frecuencia, y 50–55 HRC no sustituye 54–58 HRC. La potencia de zona no es la potencia del convertidor. La búsqueda fue ordinaria, sin Exa. Una comparación de 2024 sobre polímero en 42CrMo4 no se abrió. THERMISOL QH18 del artículo de 34CrNi3MoA es aceite y no se adopta. El catálogo GlobalSpec del SMS Elotherm G-KWH no se abrió y no se copian sus cifras. Caer en 54–58 HRC no omite el revenido. La permanencia de ejemplo es de al menos 3.600 s a temperatura, dentro de 150–180 °C en aire. R conserva sus cinco tramos; el [dimensionamiento térmico](#datos-del-baño-y-del-horno) calcula un R de estudio con condiciones explícitas. La probeta física no se ejecuta. |
 | CIG-04 · rectificado | Muela CBN vitrificada Ø650 mm, 45 m/s y avance inicial 0,004 mm/rev, sin invadir el acuerdo. El cálculo térmico es preliminar. La definición de aceptación incluye ataque metalográfico y el perfil de dureza; este trabajo no ejecuta esa probeta. |
 | CIG-05 · equilibrado | Medir dos planos y corregir dentro de las zonas comprobadas. Para el CAD nominal, la [corrección elegida](../data/fabricacion/equilibrado-estudio.json) emplea un bolsillo de fondo plano en el primer plano y tres en el segundo. El residual calculado no sustituye la medición física; comprobar geometría ante cambios de corrección y medir de nuevo. |
 | CIG-06 · lavado | Lote de seis cigüeñales con distribución y drenaje definidos por el estudio; el cálculo inicial de 202 s incluye carga y secado. La cesta PowerJet 960 publica cabida dimensional, pero no la carga ni ese ciclo para esta pieza. El caudal efectivo por cada red y la limpieza son requisitos del sistema, no resultados ensayados. |
@@ -1392,7 +1392,9 @@ no. La FLEX 1.5 queda descartada: su página de producto la presenta para
 camión, autobús y agricultura. Ninguna ficha queda seleccionada. **R** es la residencia
 de carga, calentamiento, permanencia, enfriamiento y descarga. Caer en
 54–58 HRC no lo omite. La permanencia de ejemplo es de al menos 3.600 s
-a temperatura. Calentamiento, enfriamiento y carga compartida siguen sin cifra.
+a temperatura. El [dimensionamiento del baño y horno](#datos-del-baño-y-del-horno)
+calcula los cinco tramos de R para una pieza con condiciones de estudio;
+la carga compartida y la capacidad industrial siguen sin adoptarse.
 El total queda parametrizado, no se
 presenta el subtotal sin R como ciclo completo. El rectificado no invade
 acuerdos y conserva control de daño térmico y capa final. La corrección de
@@ -1976,11 +1978,10 @@ la máquina. Caer en 54–58 HRC no omite el revenido.
 R comprende carga, calentamiento, permanencia, enfriamiento y descarga.
 La permanencia de ejemplo, tomada de la práctica general de revenido de
 inducción, es de al menos 3.600 s a temperatura dentro de la banda Ovako.
-7.200 s sería solo la hipótesis de 2 h y no se adopta. La
-[búsqueda de los tramos de horno](#datos-del-baño-y-del-horno) queda
-cerrada en negativo; calentamiento y enfriamiento siguen sin cifra ni
-coeficiente aplicable, así que R no tiene una sola cifra ni una ocupación
-R/B adoptable.
+7.200 s sería solo la hipótesis de 2 h y no se adopta. El
+[cálculo de los tramos de horno](#datos-del-baño-y-del-horno) da
+R de estudio = 26.664,863 s bajo sus condiciones explícitas. No es un
+ciclo medido ni permite adoptar una ocupación R/B sin lote y recurso.
 Los 9×10 s de temple y 180 s de enfriamiento continúan como hipótesis; no
 demuestran manipulación segura. Tras el tratamiento se retiene si la retirada
 necesaria sale de 0,15–0,45 mm; la profundidad austenizada no acredita d450.
@@ -1998,44 +1999,121 @@ y los tiempos no se transfieren a planta.
 
 ## Datos del baño y del horno
 
-La búsqueda de temperatura del baño de polímero se cierra en negativo
-para las páginas abiertas con Exa el 2026-11-04; el parámetro sigue sin
-cifra. La tabla de Shandong del cigüeñal de ejemplo conserva PAG al
-5–10 % y presión de ducha 0,45±0,05 MPa. A3TS ofrece orientación general
-para baños acuosos y menciona aplicaciones PAG a cigüeñales, pero no
-publica la temperatura de un caso de cigüeñal. Los resúmenes de YTC-1 y
-AQ251 y la página de Hengjin tampoco la publican. Shenghua trata los
-efectos de los parámetros y un ejemplo de rodillo; los 26 °C de Kadanik
-et al. corresponden a una probeta orientada a anillos de rodamiento.
-Ninguno se adopta como temperatura del baño de este estudio.
-
-La búsqueda de caudal volumétrico se cierra también en negativo para esas
-páginas: no publican caudal ni área de paso para la ducha de inducción de
-un cigüeñal. Hengjin describe su monitorización sin dar valor. Kadanik
-et al. sí publican 10,8–13,1 L/min, pero para la probeta orientada a
-anillos; no se traslada ese intervalo al cigüeñal. La presión de ducha
-no se convierte a L/min. El caudal queda sin cifra y se conservan los
-9×10 s de temple y los 180 s de enfriamiento.
-
-La búsqueda de calentamiento y enfriamiento del horno se cierra en
-negativo para las páginas abiertas. Fett publica una permanencia de
-aproximadamente una hora o más a temperatura, sin tiempos separados de
-subida y bajada ni coeficiente de horno para calcularlos. West Yorkshire
-Steel describe un alivio de 1.2083 a 650 °C y enfriamiento en horno hasta
-500 °C, fuera de la banda de este estudio. Se conserva el suelo de
-3.600 s de permanencia a temperatura, dentro de 150–180 °C en aire;
-177 °C pertenece a esa banda y no se fija como consigna única.
-Calentamiento y enfriamiento siguen sin cifra. R conserva carga,
-calentamiento, permanencia, enfriamiento y descarga, y el total del
-cigüeñal sigue en 6.631,741 s + R, sin trasladarlo al modelo de planta.
-Los 180–220 °C de autorevenido y las 4–8 h de espera máxima del ejemplo
-no se suman a R. No se añade un horno de obtención del +QT.
-
-Las páginas abiertas y el alcance de cada una están identificados en
-`fuentes_abiertas_ademas_del_calculo` de
+El [cálculo de baño y horno](../scripts/calcular_bano_horno.py) dimensiona
+la capacidad térmica del baño y los cinco tramos de R. Las
+[condiciones](../data/fabricacion/condiciones-bano-horno.json) distinguen
+datos de fuentes y elecciones de diseño; el resultado reproducible está
+en `bano_horno` de
 [soluciones-procesos-posteriores.json](../data/fabricacion/soluciones-procesos-posteriores.json).
-El cierre negativo se limita a esas páginas; no acredita que el dato no
-exista en otras fuentes ni completa una receta de producción.
+Es un escenario calculado de una pieza aislada, sin seleccionar máquina
+ni introducirlo en el modelo de planta.
+
+**Baño.** Se conservan PAG al 5–10 %, inicio antes de 0,5 s y presión de
+ducha 0,45±0,05 MPa del ejemplo de Shandong. FUCHS recomienda 25–40 °C
+para medios PAG en *Quenching: Selection Criteria and Influencing
+Parameters*, p. 7, sección 2.2.3; el original está registrado en C6 con
+ID `6418f81b8b609575312d91f68777950d7cf9c8c83397ad6762c7958ab9cbcc83`.
+Dentro de esa recomendación se eligen **30 °C de consigna y 25–35 °C
+de entrada**, reservando 5 K de subida media del retorno durante la ducha.
+No se atribuyen al PAG los 30–35 °C que A3TS cita para PVP.
+
+La energía por muñón es `E = q'' π D L t`, con el diámetro previo al
+rectificado, 3,587 MW/m² y 13,102 s. Los nueve suman **3,520 MJ**.
+Se dimensiona con 25 % de margen, **4,400 MJ**, sin descontar el calor
+que retenga el núcleo. Se prescribe que el fluido tenga al menos
+980 kg/m³ y 3.500 J/(kg·K): son límites de diseño asumidos, no propiedades
+certificadas de una mezcla comercial. Para la peor zona y una ducha de
+10 s se calcula `Q ≥ 1,25 E / (ρ cp · 5 K · 10 s)` y se redondea al
+siguiente múltiplo de 10 L/min: **290 L/min por muñón activo**.
+El salto medio de retorno de esa zona resulta 4,962 K; no se ha calculado
+el pico instantáneo. La presión no se convierte en caudal.
+
+El volumen útil sale de `V ≥ 1,25 ΣE / (ρ cp · 5 K)`: **256,583 L
+mínimos y 300 L de diseño**. Aun sin enfriador, una pieza elevaría el
+tanque bien mezclado 4,276 K desde 30 °C, por debajo de 35 °C. Se exige
+**25 kW útiles de extracción térmica**, frente a 24,447 kW calculados
+para recuperar los 4,400 MJ en 180 s. Son capacidad útil de tanque y
+potencia térmica, no volumen geométrico con resguardos ni consumo
+eléctrico de un equipo seleccionado. Se conservan los 9×10 s y los
+180 s del escenario; el balance no demuestra que sean una curva de
+temple suficiente para obtener HRC o d450.
+
+**Horno.** La [medición de Fusion](../data/fabricacion/geometria-termica-ciguenal.json)
+da 3,552 litros de cuerpo y 0,377 m² de superficie exterior de modelo,
+sin contar los cilindros y conos de radio ≤10 mm de los taladros.
+Al añadir la reserva cilíndrica y descontar conservadoramente sus coronas en ambos hombros se obtienen **27,880 kg y
+0,376609 m²**. Se incluye hasta 5 kg de útiles en la capacidad térmica,
+sin añadir su superficie. El aire se prescribe a **177±3 °C y 5 m/s**
+en dirección transversal al eje longitudinal. El reloj de permanencia
+empieza al alcanzar **160 °C de modelo**, con margen respecto al suelo
+Ovako de 150 °C, y dura **3.600 s** dentro de 150–180 °C. Se termina el
+enfriamiento a **50 °C**; es un objetivo de proceso, no un umbral de
+seguridad de contacto manual.
+
+Se integra `C dT/dt = h(T) A (Taire − T)`, con `C = (mpieza + 5 kg) cp`.
+La masa usa densidad típica Ovako de 7.800 kg/m³, no una pesada.
+Se mantienen como hipótesis cp = 600 J/(kg·K) y k = 30 W/(m·K), más
+desfavorables que los valores típicos Ovako citados en las condiciones.
+cp alarga las duraciones; k solo interviene en la comprobación de Biot.
+El útil comparte idealmente el nodo de la pieza, su cp y su temperatura
+inicial de 20 °C; no es un cálculo de conducción a través de los apoyos.
+Churchill–Bernstein proporciona h para flujo cruzado de aire sobre un
+cilindro usando propiedades aproximadas a temperatura de película y
+0,220690 m de diámetro, la diagonal de la caja transversal. La masa
+procede del sólido, no de ese cilindro. La correlación da 17,557–20,419
+W/(m²·K); se reduce su conductancia al **50 % como margen de diseño**
+por exposición y apoyos. Ese factor no es una medición del cigüeñal.
+Bi con V/A y el h máximo sin reducir vale **0,00646 < 0,1**: admite la
+aproximación capacitiva bajo ese contorno, sin demostrar uniformidad de
+aire real entre brazos. El horno está precalentado, con aire y paredes
+entre 174 y 180 °C; su arranque en frío no es tiempo de esta pieza. La
+bajada se hace fuera del horno, en un puesto con aire y alrededores a
+20 °C. Se omiten radiación y convección natural bajo esos contornos; no
+se supone que unas paredes calientes se enfríen instantáneamente.
+
+La subida se calcula desde 20 hasta 160 °C con aire a 174 °C, el extremo
+inferior prescrito. Tras la hora, el modelo llega a 166,370 °C en ese
+caso. La bajada se calcula desde 180 °C, el máximo permitido, hasta
+50 °C con aire de 20 °C. No se utiliza la menor temperatura final del
+caso de calentamiento para acortar el enfriamiento. **R es una suma
+envolvente de tramos de dimensionamiento, no una trayectoria térmica
+única**: no se afirma que después de esa hora la pieza pase a 180 °C.
+Tampoco es una cota superior validada para cualquier instalación.
+
+| Tramo de R de estudio | Duración, s | Fundamento |
+| --- | ---: | --- |
+| Carga | 60,800 | Asignación elemental mecanizada |
+| Calentamiento | 13.954,717 | Integración térmica hasta 160 °C |
+| Permanencia | 3.600,000 | Una hora a temperatura |
+| Enfriamiento | 8.988,546 | Integración térmica desde 180 hasta 50 °C |
+| Descarga | 60,800 | Asignación elemental mecanizada |
+| **R de estudio** | **26.664,863** | **Suma de los cinco tramos** |
+
+Cada carga o descarga asigna 44 s a puerta, toma/suelta, posicionamiento
+y comprobación, más dos trayectos de 0,8 m a 0,1 m/s con aceleración
+0,25 m/s², 8,4 s por trayecto. Son elecciones de secuencia, no un
+cronometraje. La descarga incluye el traslado en caliente al puesto de
+enfriamiento y la liberación final: su término agrupa acciones anteriores
+y posteriores al enfriamiento, no una espera adicional dentro del horno.
+El refinamiento de 0,25 a 0,125 K cambia las rampas menos
+de 0,001 s; se comprueban además el balance del baño y la solución
+analítica de Newton con conductancia constante. El JSON conserva la
+sensibilidad a cp, velocidad de aire y factor de transferencia: la
+precisión de integración no elimina la incertidumbre física de estos
+parámetros.
+
+La expresión de referencia sigue siendo **6.631,741 s + R**. Al sustituir
+este R de estudio resulta **33.296,604 s**, sin colas ni retenciones,
+con las hipótesis de esa tabla y sin convertirlo en capacidad industrial.
+No se suman los 180–220 °C de autorevenido ni las 4–8 h de espera máxima
+del ejemplo, ni se añade un horno de obtención del +QT.
+
+Quedan por cualificar las propiedades de la mezcla PAG, la distribución
+de ducha y h(T) de temple, la uniformidad del horno cargado y los tiempos
+de manipulación en la instalación elegida. Estos pendientes impiden
+declarar una receta industrial completa. No dejan vacíos numéricos en
+este dimensionamiento térmico, cuyas condiciones están prescritas, pero
+sí condicionan su validez física y su transferencia a producción.
 
 ## Esperas, calidad y retornos comunes
 
