@@ -1227,7 +1227,10 @@ Las referencias de equipo y sus límites están en
 En las [soluciones de procesos posteriores](../data/fabricacion/soluciones-procesos-posteriores.json)
 quedan pendientes la presión de contacto del talón de UT-CIG-DEB-01 y la
 envolvente de giro alrededor del eje de muñequilla para contrastar el encaje
-en la FLEX 1.5.
+en la FLEX 1.5. La medición nominal del 2026-11-04 deja la semiextensión
+máxima de arista en 3,238 mm, cubierta por los 4,2 mm pasados el nudo, y el
+cono de 0,910 mm solo en el apoyo de la red 1. Las ocho bocas dan 0 mm de
+curva oculta en la muestra, y eso no prueba la detección. No libera la parada.
 Estas estimaciones no habilitan por sí solas la producción ni garantizan una
 pieza conforme.
 ## Fichas de operación y escenario de ruta completa

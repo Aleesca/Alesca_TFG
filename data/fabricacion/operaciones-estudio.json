@@ -471,7 +471,7 @@
       },
       "preparacion_s_lote": 1800,
       "lote": 1,
-      "limite": "Se elige el especial existente frente a AFM/COFA-X; falta presión del talón, barrido, filo y prueba de cobertura óptica. Retención antes de inducción hasta validar; no se adopta capacidad."
+      "limite": "Se elige el especial existente frente a AFM/COFA-X. La semiextensión nominal medida queda cubierta por los 4,2 mm pasados el nudo; el cono de 0,910 mm solo fija la parada del tubo en el apoyo de la red 1. La muestra de ocultación es 0 mm en las ocho bocas y no prueba la detección. Falta presión del talón, barrido en la ventana y filo. Retención antes de inducción; no se adopta capacidad."
     },
     {
       "id": "CIG-03",

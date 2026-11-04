@@ -23,6 +23,7 @@ ESTUDIO = "data/fabricacion/estudio-fabricacion.json"
 CALCULOS = "results/definicion-piezas/estudio-fabricacion-calculos.json"
 LONGITUDES = "results/definicion-piezas/longitudes-cule02.json"
 PRODUCCION = "data/emplazamiento/produccion-preliminar.json"
+COBERTURA = "data/fabricacion/cobertura-desbarbado-redes-2026-11-04.json"
 
 # Decisiones de estudio. No son datos de fabricante ni resultados de ensayo.
 CUERPO_OD_MM = 4.10
@@ -95,6 +96,55 @@ def load(name):
 def require(condition, message):
     if not condition:
         raise ValueError(message)
+
+
+def nominal_edge_measurement():
+    data, sha = load(COBERTURA)
+    ref = data["referencia"]
+    require(
+        ref["cuerpo"] == "P-CIG-5-C estudio: nudos interiores y puntas 140 grados",
+        "La medición nominal no es el cuerpo de estudio",
+    )
+    require(ref["caras"] == 176, "La medición nominal no tiene 176 caras")
+    require(ref["guardado"] is False, "La medición nominal figura como guardada")
+    stations = []
+    missing = []
+    for item in data["medidas"]:
+        start = float(item["inicio_arista_axial_mm"])
+        end = float(item["fin_arista_axial_mm"])
+        hidden = item.get("longitud_oculta_muestreada_mm")
+        span = round((end - start) * 1000.0)
+        half = ((span + (span & 1)) // 2) / 1000.0
+        stations.append(
+            {
+                "red": item["red"],
+                "boca": item["boca"],
+                "inicio_arista_axial_mm": start,
+                "fin_arista_axial_mm": end,
+                "semiextension_mm": half,
+                "ocultacion_muestreada_mm": hidden,
+            }
+        )
+        if hidden is None:
+            missing.append(f"red {item['red']} {item['boca']}")
+    half_max = max(item["semiextension_mm"] for item in stations)
+    require(half_max <= 4.2, "La semiextensión medida supera el recorrido útil")
+    cone = data["fondo_nominal"]
+    require(
+        cone["red"] == 1 and cone["boca"] == "apoyo" and cone["cara_existe"] is True,
+        "El cono medido no es el apoyo de la red 1",
+    )
+    cone_mm = round(float(cone["longitud_axial_mm"]) * 1000.0) / 1000.0
+    return {
+        "fuente": COBERTURA,
+        "semiextension_max_mm": half_max,
+        "recorrido_util_pasado_el_nudo_mm": 4.2,
+        "estaciones": stations,
+        "cono_apoyo_red_1_mm": cone_mm,
+        "cono_solo_esa_boca": True,
+        "bocas_sin_ocultacion": missing,
+        "liberado": False,
+    }, sha
 
 
 def r4(value):
@@ -355,6 +405,7 @@ def main():
     calculos, calculos_sha = load(CALCULOS)
     longitudes, longitudes_sha = load(LONGITUDES)
     _produccion, produccion_sha = load(PRODUCCION)
+    nominal, cobertura_sha = nominal_edge_measurement()
 
     rectificado = estudio["rectificado_induccion"]
     stock = rectificado["reserva_radial_nominal_mm"]
@@ -759,6 +810,7 @@ def main():
                 "No cierra la prueba de lazo finito que Terra tiene aparte."
             ),
             "redes": network_reports,
+            "medicion_nominal_2026_11_04": nominal,
             "herramienta_UT_CIG_DEB_01": {
                 "cuerpo_mm": CUERPO_OD_MM,
                 "excentricidad_de_entrada_mm": EXCENTRICIDAD_ENTRADA_MM,
@@ -803,8 +855,11 @@ def main():
                 ),
                 "cono": (
                     f"Tubo rígido de Ø{TUBO_LAVADO_OD_MM} mm hasta el tramo "
-                    f"cilíndrico, sin entrar en la punta de {r3(cone_h)} mm. "
-                    f"El cono mide {r3(cone_mm3)} mm³. Tres pulsos de 2 s por boca."
+                    f"cilíndrico. El cono analítico de Ø5,05 mm mide {r3(cone_h)} mm "
+                    f"y {r3(cone_mm3)} mm³, y no es una cara medida. En el apoyo de "
+                    f"la red 1 la cara cónica nominal mide "
+                    f"{nominal['cono_apoyo_red_1_mm']:.3f} mm y esa cifra fija la parada "
+                    "del tubo solo en esa boca. Tres pulsos de 2 s por boca."
                 ),
                 "holgura_del_tubo_mm": r3(inscribed - tube_radius - lateral),
                 "seccion_anular_mm2": r3(annulus_mm2),
@@ -845,7 +900,8 @@ def main():
                 ),
                 "probeta": (
                     "Al preparar cada cuchilla se seccionan probetas representativas de las redes "
-                    "de 75,3° y 87,4°. A 20 aumentos, la rotura queda entre "
+                    "de 75,342°, 83,509° y 87,441°. No hay prueba de monotonía entre "
+                    "esos ángulos. A 20 aumentos, la rotura queda entre "
                     "0,05 y 0,25 mm, sin grieta. La probeta no sustituye la "
                     "silueta ni el filtro de esa pieza."
                 ),
@@ -1173,6 +1229,7 @@ def main():
             MEDICIONES,
             LONGITUDES,
             "data/fabricacion/fuentes/planificacion-procesos/desbarbado-conductos/cita-permitida-2026-10-28.json",
+            COBERTURA,
             "data/emplazamiento/produccion-preliminar.json",
             "data/fabricacion/fuentes/planificacion-procesos/soluciones-procesos/hawkeye-pro-microslim.html",
             "data/fabricacion/fuentes/planificacion-procesos/soluciones-procesos/emag-ecm-deburring.html",
@@ -1185,6 +1242,7 @@ def main():
             CALCULOS: calculos_sha,
             LONGITUDES: longitudes_sha,
             PRODUCCION: produccion_sha,
+            COBERTURA: cobertura_sha,
             "scripts/calcular_soluciones_procesos_posteriores.py": digest(
                 Path(__file__)
             ),
