@@ -98,8 +98,10 @@ comparadores. Ninguna ficha selecciona la máquina. La pieza no pasa
 a rectificado si la retirada sale de 0,15–0,45 mm. La profundidad
 austenizada no acredita d450. No se añade un horno de obtención del +QT.
 La probeta física queda fuera de este trabajo. La hipótesis de baño del
-cigüeñal de ejemplo es PAG al 5–10 % y 0,45±0,05 MPa; temperatura de baño
-y caudal volumétrico siguen abiertos.
+cigüeñal de ejemplo es PAG al 5–10 % y 0,45±0,05 MPa. La temperatura del
+baño, el caudal volumétrico y el calentamiento y el enfriamiento de horno
+dentro de R se planifican en
+[intenciones-bano-y-horno.md](intenciones-bano-y-horno.md).
 
 ### 4. Comprobar los amarres afectados y actualizar la ruta de cigüeñal
 
