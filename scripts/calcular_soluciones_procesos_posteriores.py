@@ -873,10 +873,10 @@ def main():
                 "holgura_del_filo_cuando_el_talon_apoya_mm": HOLGURA_FILO_APOYADO_MM,
                 "rotura_radial_mm": {key: r3(value) for key, value in breaks.items()},
                 "por_que_no_marca_la_pared": (
-                    "Con el talón apoyado, el filo queda 0,05 mm por dentro de "
-                    "la pared. Solo avanza al tope libre cuando el talón pierde "
-                    "la pared en la intersección. El diámetro de aceptación "
-                    "sigue siendo 4,95–5,05 mm."
+                    "Si el talón apoya como pide el útil, el filo queda 0,05 mm "
+                    "por dentro de la pared. Solo avanza al tope libre cuando "
+                    "el talón pierde la pared en la intersección. El diámetro "
+                    "de aceptación sigue siendo 4,95–5,05 mm."
                 ),
                 "fuerza_de_corte_N": r3(force_n),
                 "tension_de_flexion_MPa": r3(stress),
@@ -884,11 +884,14 @@ def main():
                 "muelle": (
                     f"Muelle de fuerza constante {FUERZA_MUELLE_LIBRE_N:g} N "
                     f"desde el tope libre hasta {r3(retraccion_mm)} mm de "
-                    "retracción. Es especificación del útil: una rigidez positiva "
-                    "aumentaría la fuerza por encima del único valor conocido. "
-                    "La fuerza del talón es esa cifra en todo el apoyo. No se "
-                    "calcula p = N/A: el área del talón no es una cota del "
-                    "estudio y no se elige para aparentar un límite."
+                    "retracción. Es la condición pedida al útil: una rigidez "
+                    "positiva aumentaría la fuerza por encima del único valor "
+                    "conocido. Guía, rozamiento y apoyo del talón no están "
+                    "definidos, así que esa cifra no es la fuerza de contacto. "
+                    "No se calcula p = N/A: el área del talón no es una cota "
+                    "del estudio y no se elige para aparentar un límite. El "
+                    "calibre y la probeta, cuando se hagan, dirán si la pared "
+                    "y el filo salen bien; no demuestran esa cadena de fuerza."
                 ),
                 "entrada_y_retirada": (
                     f"Antes de la boca el filo se retiene {r3(retraccion_mm)} mm "
@@ -901,7 +904,9 @@ def main():
                     "lleva el filo al tope libre y corta al retroceder. Al "
                     "recuperar la pared, el filo vuelve a la holgura y sale sin "
                     "el tope libre. La carrera axial ya comprobada cubre la "
-                    "semiextensión de las cuatro redes."
+                    "semiextensión de las cuatro redes. Esta relación es la "
+                    "geometría pedida al útil; no demuestra el mecanismo ni "
+                    "un recorrido en pieza."
                 ),
                 "helice_mm_por_vuelta": AVANCE_HELICE_MM_REV,
                 "rpm": RPM_DESBARBADO,
@@ -976,8 +981,8 @@ def main():
                     "silueta. Eso es resolución geométrica si el contraste existe. "
                     "Por debajo de 0,15 mm, la textura de la pared y una rebaba "
                     "adherida que no entre en la silueta no se dan por detectadas. "
-                    "Esas zonas las cierran la probeta de preparación y el filtro, "
-                    "no la óptica de la pieza."
+                    "La probeta es otra muestra y el filtro recoge lo extraído: "
+                    "ninguno detecta esa rebaba en la pieza."
                 ),
                 "probeta": (
                     "Al preparar cada cuchilla, y otra vez si el husillo alcanza "
@@ -987,7 +992,8 @@ def main():
                     "sin grieta ni marca que saque el conducto de Ø4,95–5,05 mm. "
                     "La entalla de 0,15 mm tiene que verse en la óptica; la menor "
                     "se registra como no aceptada por silueta. La probeta no "
-                    "sustituye la silueta ni el filtro de esa pieza. El disparo "
+                    "sustituye la silueta ni el filtro de esa pieza, ni detecta "
+                    "una rebaba adherida que no entre en su silueta. El disparo "
                     "de par anula la pasada."
                 ),
                 "par_de_husillo_Nm": r4(force_n * 0.0025),

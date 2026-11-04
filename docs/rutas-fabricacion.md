@@ -1216,7 +1216,7 @@ físicos, la capacidad de proceso y los tiempos de producción no son medidas.
 
 | Operación | Solución de estudio y control |
 | --- | --- |
-| CIG-02 · desbarbado | Cuchilla radial especial UT-CIG-DEB-01, desde ambas bocas, con muelle de 40 N constantes, corte al retroceder, volumen recogido, filtro, silueta y aire con testigo seco. Las probetas de 75,342°, 83,509° y 87,441° se seccionan al preparar la cuchilla. Los píxeles de 0,15 mm son muestreo geométrico si hay contraste. El ciclo calculado no acredita que esas comprobaciones se hayan ejecutado. |
+| CIG-02 · desbarbado | Cuchilla radial especial UT-CIG-DEB-01, desde ambas bocas, con la condición pedida de 40 N constantes en el muelle, corte al retroceder, volumen recogido, filtro, silueta y aire con testigo seco. Esa fuerza no es el contacto medido. Una rebaba adherida fuera de la silueta no queda detectada. Las probetas de 75,342°, 83,509° y 87,441° se seccionan al preparar la cuchilla. Los píxeles de 0,15 mm son muestreo geométrico si hay contraste. El ciclo calculado no acredita que esas comprobaciones se hayan ejecutado. |
 | CIG-03 · inducción | Inductores por familia de muñón, rotación y temple posterior. El cálculo térmico unidimensional usa 10 kHz, propiedades elegidas y un calentamiento inicial de 13,1 s por muñón. La caja del cuerpo cabe en el giro de 340 mm publicado por la FLEX 1.5; no selecciona la máquina. No predice HRC ni d450; la capa e integridad requieren control de probeta y el ciclo incluye hipótesis de indexado. |
 | CIG-04 · rectificado | Muela CBN vitrificada Ø650 mm, 45 m/s y avance inicial 0,004 mm/rev, sin invadir el acuerdo. El cálculo térmico es preliminar; añadir control metalográfico en probeta para el daño térmico y medir la capa final. |
 | CIG-05 · equilibrado | Medir dos planos y corregir dentro de las zonas comprobadas. Para el CAD nominal, la [corrección elegida](../data/fabricacion/equilibrado-estudio.json) emplea un bolsillo de fondo plano en el primer plano y tres en el segundo. El residual calculado no sustituye la medición física; comprobar geometría ante cambios de corrección y medir de nuevo. |
@@ -1225,8 +1225,10 @@ físicos, la capacidad de proceso y los tiempos de producción no son medidas.
 Las referencias de equipo y sus límites están en
 [producción preliminar](../data/emplazamiento/produccion-preliminar.json).
 En las [soluciones de procesos posteriores](../data/fabricacion/soluciones-procesos-posteriores.json)
-el talón de UT-CIG-DEB-01 queda definido como 40 N constantes en 0,275 mm de
-retracción; la marca se juzga con el calibre y la probeta. La medición nominal del 2026-11-04 deja la semiextensión
+el talón de UT-CIG-DEB-01 se pide a 40 N constantes en 0,275 mm de
+retracción. Guía, rozamiento y apoyo no están definidos, así que esa cifra
+no es la fuerza de contacto. El calibre y la probeta juzgarán pared y filo.
+La medición nominal del 2026-11-04 deja la semiextensión
 máxima de arista en 3,238 mm, cubierta por los 4,2 mm pasados el nudo. Esa
 misma carrera cubre la semiextensión analítica en Ø4,95 mm y en Ø5,05 mm; el
 sólido medido sigue siendo el nominal. El cono de 0,910 mm vale solo para el
@@ -1355,8 +1357,9 @@ fundamenta esa alternativa, sin cualificarla para esta pieza.
 es otro candidato a aplicación; su campo publicado no demuestra este acceso.
 Una piedra nominal Ø5 no se considera introducible en Ø4,95. El especial
 entra con el filo retenido 0,275 mm, deja 0,125 mm entre el cuerpo y la pared
-en Ø4,95, apoya el talón a 40 N y corta al retroceder. La misma relación vale
-en las cuatro redes. La probeta de preparación, en los tres ángulos de cruce,
+en Ø4,95 y corta al retroceder si el talón apoya como pide el útil. Los
+40 N son esa condición, no una fuerza de contacto medida. La misma relación
+vale en las cuatro redes. La probeta de preparación, en los tres ángulos de cruce,
 recibe el filo: rotura 0,05–0,25 mm, sin marca que saque el conducto de la
 ventana. El disparo a 0,135 N·m anula la pasada y pide otra probeta. Esa
 entrada no está recorrida en pieza.
@@ -1367,8 +1370,9 @@ seco por sentido. Cada sentido de purga dura 10 s y se acepta si se recogen
 al menos 0,385 L en la boca abierta. El papel de salida tiene que seguir seco
 y la óptica no puede ver película. Una protrusión de 0,15 mm debe ocupar al
 menos cuatro píxeles si hay contraste; por debajo de ese tamaño, la textura
-y una rebaba que no entre en la silueta quedan en la probeta y el filtro.
-La probeta no sustituye la silueta ni el filtro de esa pieza. Si falla
+y una rebaba que no entre en la silueta no se dan por detectadas. La
+probeta es otra muestra y el filtro recoge lo extraído: ninguno detecta
+esa rebaba en la pieza. Si falla
 cualquiera de esas comprobaciones, la pieza no entra en inducción.
 No se incorpora tercera boca ni tapón. No hay liberación industrial implícita.
 
@@ -1907,21 +1911,26 @@ esta pieza ni permite seleccionar máquina o tiempo. Las rpm calculadas no
 son un límite admisible. Los estados intermedios, contrapesado en dos planos,
 sincronismo y barridos del útil siguen condicionando CIG-02M.
 
-UT-CIG-DEB-01 sigue como candidato, sin liberar inducción. El talón es un
-muelle de fuerza constante de 40 N desde el tope libre hasta 0,275 mm de
-retracción. El área del talón no es cota del estudio: la marca la aceptan el
-calibre Ø4,95–5,05 y la probeta seccionada. La entrada retiene el filo esos
+UT-CIG-DEB-01 sigue como candidato, sin liberar inducción. El estudio pide
+un muelle de fuerza constante de 40 N desde el tope libre hasta 0,275 mm de
+retracción. Guía, rozamiento y apoyo del talón no están definidos, así que
+esa cifra no es la fuerza de contacto. El área del talón no es cota del
+estudio. El calibre Ø4,95–5,05 y la probeta seccionada juzgarán pared y
+filo; no demuestran esa cadena de fuerza. La entrada retiene el filo esos
 0,275 mm, de modo que queda 0,05 mm dentro de la pared en Ø4,95 y el cuerpo
 deja 0,125 mm en el lado excéntrico. En el cruce el talón pierde la pared, el
 muelle lleva el filo al tope libre y el corte es al retroceder; al recuperar
-la pared el filo vuelve a la holgura y sale. La carrera axial cubierta por
+la pared el filo vuelve a la holgura y sale. Esa relación es la geometría
+pedida al útil; no está recorrida en pieza. La carrera axial cubierta por
 4,2 mm vale para las cuatro redes y para los dos extremos de diámetro. Al
 preparar cada cuchilla, y de nuevo si el husillo alcanza 0,135 N·m, la probeta
 secciona 75,342°, 83,509° y 87,441°, con una entalla de 0,15 mm que la óptica
 tiene que ver y otra menor que queda fuera de la silueta. La óptica pedida
 enfoca 19,325–78,564 mm. Sus 5,319 píxeles teóricos para 0,15 mm cuentan el
-muestreo si el contraste existe. Cada sentido exige al menos 0,385 L recogidos
-en 10 s; el aire filtrado ocupa los 5 s siguientes y el papel seco es el
+muestreo si el contraste existe. Una rebaba adherida que no entre en la
+silueta de esa pieza no la detectan ni la probeta ni el filtro. Cada
+sentido exige al menos 0,385 L recogidos en 10 s; el aire filtrado ocupa
+los 5 s siguientes y el papel seco es el
 testigo. Esas comprobaciones añaden 40 s al banco y no están ejecutadas. El
 tiempo de banco queda en 1014,133 s/pieza, auxiliares incluidos, sin duración
 de retención. Un fallo de silueta, filtro, calibre, volumen, testigo o probeta

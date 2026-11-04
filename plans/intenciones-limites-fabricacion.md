@@ -63,11 +63,14 @@ sin cambiar los requisitos de pieza.
 El método de estudio está en `desbarbado_inspeccion_evacuacion` de
 [soluciones de procesos posteriores](../data/fabricacion/soluciones-procesos-posteriores.json),
 en CIG-02D, en CIG-DEB y en la ficha de la ruta. UT-CIG-DEB-01 y el piloto
-corto se mantienen. El talón es un muelle de 40 N constantes en 0,275 mm de
-retracción; la marca la cierran el calibre y la probeta. La entrada retiene
-el filo, el corte es al retroceder y la carrera de 4,2 mm cubre las cuatro
-redes en Ø4,95 y Ø5,05. La óptica acepta una silueta de 0,15 mm si hay
-contraste. Cada sentido de purga se acepta con 0,385 L recogidos en 10 s, y
+corto se mantienen. El estudio pide un muelle de 40 N constantes en
+0,275 mm de retracción. Guía, rozamiento y apoyo del talón no están
+definidos, así que esa cifra no es la fuerza de contacto. El calibre y la
+probeta juzgarán pared y filo. La entrada retiene el filo, el corte es al
+retroceder y la carrera de 4,2 mm cubre las cuatro redes en Ø4,95 y Ø5,05.
+La óptica acepta una silueta de 0,15 mm si hay contraste. Una rebaba
+adherida fuera de esa silueta no queda detectada en la pieza. Cada sentido
+de purga se acepta con 0,385 L recogidos en 10 s, y
 el secado con papel seco tras 5 s de aire. La probeta de preparación, el
 volumen recogido, la silueta de cada pieza y el papel seco no están
 ejecutados: sin ellos la pieza no entra en inducción. Los 40 s de aire ya
@@ -92,8 +95,9 @@ austenizada no acredita d450. No se añade un horno de obtención del +QT.
 ### 4. Comprobar los amarres afectados y actualizar la ruta de cigüeñal
 
 Revisar las cargas y contactos de los casos afectados por las soluciones
-anteriores. El talón del desbarbador queda en CIG-DEB como 40 N constantes,
-sin presión de contacto. Siguen abiertos el montaje excéntrico y los apoyos
+anteriores. En CIG-DEB el estudio pide 40 N constantes en el talón, sin
+área ni presión de contacto y sin mecanismo que produzca esa fuerza.
+Siguen abiertos el montaje excéntrico y los apoyos
 de inducción y rectificado. Resolver con el
 modelo más sencillo suficiente equilibrio, separación, deslizamiento,
 presión y transmisión de esfuerzos. No confundir esos resultados con
