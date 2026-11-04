@@ -2028,6 +2028,51 @@ siguiente múltiplo de 10 L/min: **290 L/min por muñón activo**.
 El salto medio de retorno de esa zona resulta 4,962 K; no se ha calculado
 el pico instantáneo. La presión no se convierte en caudal.
 
+La envolvente de propiedades se comprueba ahora contra una dilución
+identificada: **UCON Quenchant A al 10 % en volumen**. Su manual de Dow,
+p. 32 impresa (PDF 33), contiene curvas de calor específico y gravedad
+específica de la solución. En 25–40 °C se leen límites gráficos
+conservadores de 0,97 Btu/(lb·°F) y 0,995 de gravedad específica respecto
+al agua a 60 °F. Tras convertir y redondear de nuevo hacia abajo, se usan
+**4.000 J/(kg·K) y 990 kg/m³** para esta comprobación. Su capacidad
+volumétrica mínima de referencia, **3,96 MJ/(m³·K)**, supera los
+3,43 MJ/(m³·K) empleados para dimensionar. Se mantienen 290 L/min,
+300 L y 25 kW; no se recorta el equipo con una lectura gráfica. El
+manual está archivado en C6 con ID
+`47f5859f73986b9efbb1a4c05c66a6b2da0b2f51dea69f5da827e9ad8e46b856`.
+
+Esto fundamenta el balance para una referencia de dilución, sin
+certificar cualquier PAG genérico ni seleccionar UCON A para el proceso.
+La tabla 11 del mismo manual, p. 22, recomienda generalmente menos de
+20 psig (0,138 MPa) para spray abierto indirecto y advierte que la presión
+excesiva puede retirar la película. El propio texto permite variaciones
+según instalación, pero **no ratifica 0,40–0,50 MPa para este producto**.
+Esa compatibilidad debe resolverse antes de adoptarlo como fluido; no se
+cambia silenciosamente la presión del estudio. Las recomendaciones de
+tanque de 5–8 minutos de caudal se refieren allí a inmersión, no a esta
+ducha abierta.
+
+El reparto calculado mantiene **una sola zona activa**. Cada fila de
+`bano_horno.bano.zonas` identifica su caudal mínimo, el caudal por unidad
+de área y la cobertura axial requerida `L + 3 mm`: llano y 1,5 mm a cada
+lado. Este último margen de cobertura no se añade a la energía del llano;
+en el extremo con cono es holgado respecto a los 17 acuerdos medidos.
+Diez segundos a 60 rpm son diez vueltas, sin que eso demuestre película
+continua ni homogeneidad de impacto. No queda diseñado un número de
+boquillas ni se obtiene h(T) de estas longitudes.
+
+La peor zona exige **287,805 L/min realmente entregados** frente a
+290 L/min del redondeo. Solo queda un **0,757 % de déficit admisible de
+caudal total** bajo las propiedades conservadoras del dimensionamiento;
+no es una tolerancia de desuniformidad local. La capacidad volumétrica
+mínima necesaria a 290 L/min es 3,404 MJ/(m³·K). Si la indicación de caudal
+tuviera un 5 % de incertidumbre relativa, habría que prescribir al menos
+`287,805 / 0,95 = 302,952 L/min`, redondeados a **310 L/min nominales**.
+Ese ejemplo no modifica el caudal mínimo térmico ni selecciona bomba o
+caudalímetro: especifica qué prestación debe demostrarse en la ducha
+activa. Un caudal indicado de 290 L/min sin su incertidumbre no acredita
+el mínimo entregado.
+
 El volumen útil sale de `V ≥ 1,25 ΣE / (ρ cp · 5 K)`: **256,583 L
 mínimos y 300 L de diseño**. Aun sin enfriador, una pieza elevaría el
 tanque bien mezclado 4,276 K desde 30 °C, por debajo de 35 °C. Se exige
@@ -2080,6 +2125,20 @@ envolvente de tramos de dimensionamiento, no una trayectoria térmica
 única**: no se afirma que después de esa hora la pieza pase a 180 °C.
 Tampoco es una cota superior validada para cualquier instalación.
 
+La inversión del mismo modelo alcanza 150 °C en **10.767,691 s**,
+3.187,026 s antes del tiempo asignado hasta 160 °C. Manteniendo C/A,
+aire, propiedades y correlación, el factor de conductancia mínimo para
+alcanzar 150 °C al final de ese calentamiento es **0,385808**, frente
+al 0,5 del escenario. Esto cuantifica un margen del nodo térmico; no
+es un mapa de temperaturas ni una fracción de superficie libre medida.
+El reloj de permanencia debe arrancar cuando el mínimo de carga
+representativa alcance 160 °C y exige 3.600 s continuos dentro de
+150–180 °C. Una salida de banda no completa la permanencia prescrita.
+Una uniformidad de catálogo medida en cámara vacía no verifica ese
+criterio con el cigüeñal cargado. Se prescriben por separado 5 m/s en
+el horno y 5 m/s en el puesto exterior de enfriamiento; la segunda
+velocidad no queda implícitamente heredada de la primera.
+
 | Tramo de R de estudio | Duración, s | Fundamento |
 | --- | ---: | --- |
 | Carga | 60,800 | Asignación elemental mecanizada |
@@ -2089,10 +2148,16 @@ Tampoco es una cota superior validada para cualquier instalación.
 | Descarga | 60,800 | Asignación elemental mecanizada |
 | **R de estudio** | **26.664,863** | **Suma de los cinco tramos** |
 
-Cada carga o descarga asigna 44 s a puerta, toma/suelta, posicionamiento
+Cada carga o descarga asigna un presupuesto máximo de 44 s a puerta, toma/suelta, posicionamiento
 y comprobación, más dos trayectos de 0,8 m a 0,1 m/s con aceleración
 0,25 m/s², 8,4 s por trayecto. Son elecciones de secuencia, no un
-cronometraje. La descarga incluye el traslado en caliente al puesto de
+cronometraje. Los plazos son abrir 10 s, tomar/soltar 10 s, posicionar
+8 s, cerrar 10 s y comprobar 6 s. Cada maniobra debe quedar confirmada
+dentro de su plazo; si no, la secuencia se detiene y no acredita un ciclo
+de 60,8 s. El cálculo distingue los **16,8 s cinemáticos** de los
+**44 s de presupuesto de actuadores y control**. Los tiempos de garras
+base vacías de un catálogo no verifican ese presupuesto con la pieza,
+los dedos, las válvulas y el PLC. La descarga incluye el traslado en caliente al puesto de
 enfriamiento y la liberación final: su término agrupa acciones anteriores
 y posteriores al enfriamiento, no una espera adicional dentro del horno.
 El refinamiento de 0,25 a 0,125 K cambia las rampas menos
@@ -2108,9 +2173,11 @@ con las hipótesis de esa tabla y sin convertirlo en capacidad industrial.
 No se suman los 180–220 °C de autorevenido ni las 4–8 h de espera máxima
 del ejemplo, ni se añade un horno de obtención del +QT.
 
-Quedan por cualificar las propiedades de la mezcla PAG, la distribución
-de ducha y h(T) de temple, la uniformidad del horno cargado y los tiempos
-de manipulación en la instalación elegida. Estos pendientes impiden
+El balance del líquido queda respaldado para la referencia UCON A al
+10 % vol; faltan el fluido definitivo y su compatibilidad con la presión
+de la ducha. Siguen sin verificarse la distribución local y h(T) de
+temple, el campo térmico del horno cargado y el cumplimiento de los
+plazos de manipulación en la instalación elegida. Estos pendientes impiden
 declarar una receta industrial completa. No dejan vacíos numéricos en
 este dimensionamiento térmico, cuyas condiciones están prescritas, pero
 sí condicionan su validez física y su transferencia a producción.

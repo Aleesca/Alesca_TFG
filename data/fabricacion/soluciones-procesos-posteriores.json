@@ -431,6 +431,18 @@
     "condiciones": "data/fabricacion/condiciones-bano-horno.json",
     "geometria": "data/fabricacion/geometria-termica-ciguenal.json",
     "bano": {
+      "comprobacion_propiedades_referencia": {
+        "producto": "UCON Quenchant A",
+        "concentracion_vol_pct": 10.0,
+        "cp_lectura_inferior_J_kgK": 4061.196,
+        "rho_lectura_inferior_kg_m3": 993.01,
+        "rho_cp_inferior_referencia_J_m3K": 3960000.0,
+        "rho_cp_de_diseno_J_m3K": 3430000.0,
+        "factor_capacidad_referencia_sobre_diseno": 1.154518950437318,
+        "envolvente_sostenida_por_esta_referencia": true,
+        "adoptado_como_fluido_de_proceso": false,
+        "limite": "Referencia bibliográfica de propiedades de una dilución concreta, no certificado de la mezcla genérica ni selección del fluido. El manual p. 22, tabla 11, recomienda generalmente menos de 20 psig (0,138 MPa) para spray abierto indirecto y advierte del desprendimiento de película por exceso de presión; no ratifica los 0,40–0,50 MPa del estudio. No se cambia esa presión ni se da por compatible UCON A a ella. La recomendación 5–8 minutos de volumen de tanque de la misma página es para inmersión y no se traslada a esta ducha abierta."
+      },
       "consigna_C": 30.0,
       "banda_entrada_C": [
         25.0,
@@ -444,7 +456,10 @@
           "area_calentada_m2": 0.014003335094111145,
           "energia_modelo_J": 658112.9749977196,
           "energia_diseno_J": 822641.2187471496,
-          "caudal_termico_min_L_min": 287.8045080164955
+          "caudal_termico_min_L_min": 287.8045080164955,
+          "cobertura_axial_requerida_mm": 72.0,
+          "vueltas_durante_ducha": 10.0,
+          "caudal_especifico_min_L_min_m2": 20552.568804664726
         },
         {
           "zona": 2,
@@ -452,7 +467,10 @@
           "area_calentada_m2": 0.007234459562686576,
           "energia_modelo_J": 339996.9845256761,
           "energia_diseno_J": 424996.23065709515,
-          "caudal_termico_min_L_min": 148.68672792668053
+          "caudal_termico_min_L_min": 148.68672792668053,
+          "cobertura_axial_requerida_mm": 41.0,
+          "vueltas_durante_ducha": 10.0,
+          "caudal_especifico_min_L_min_m2": 20552.568804664726
         },
         {
           "zona": 3,
@@ -460,7 +478,10 @@
           "area_calentada_m2": 0.006291353448078919,
           "energia_modelo_J": 295673.9452888305,
           "energia_diseno_J": 369592.4316110381,
-          "caudal_termico_min_L_min": 129.30347461610663
+          "caudal_termico_min_L_min": 129.30347461610663,
+          "cobertura_axial_requerida_mm": 34.0,
+          "vueltas_durante_ducha": 10.0,
+          "caudal_especifico_min_L_min_m2": 20552.568804664723
         },
         {
           "zona": 4,
@@ -468,7 +489,10 @@
           "area_calentada_m2": 0.007234459562686565,
           "energia_modelo_J": 339996.9845256756,
           "energia_diseno_J": 424996.2306570945,
-          "caudal_termico_min_L_min": 148.68672792668028
+          "caudal_termico_min_L_min": 148.68672792668028,
+          "cobertura_axial_requerida_mm": 40.99999999999994,
+          "vueltas_durante_ducha": 10.0,
+          "caudal_especifico_min_L_min_m2": 20552.56880466472
         },
         {
           "zona": 5,
@@ -476,7 +500,10 @@
           "area_calentada_m2": 0.00629135344807893,
           "energia_modelo_J": 295673.945288831,
           "energia_diseno_J": 369592.43161103874,
-          "caudal_termico_min_L_min": 129.30347461610685
+          "caudal_termico_min_L_min": 129.30347461610685,
+          "cobertura_axial_requerida_mm": 34.00000000000006,
+          "vueltas_durante_ducha": 10.0,
+          "caudal_especifico_min_L_min_m2": 20552.568804664723
         },
         {
           "zona": 6,
@@ -484,7 +511,10 @@
           "area_calentada_m2": 0.007234459562686576,
           "energia_modelo_J": 339996.9845256761,
           "energia_diseno_J": 424996.23065709515,
-          "caudal_termico_min_L_min": 148.68672792668053
+          "caudal_termico_min_L_min": 148.68672792668053,
+          "cobertura_axial_requerida_mm": 41.0,
+          "vueltas_durante_ducha": 10.0,
+          "caudal_especifico_min_L_min_m2": 20552.568804664726
         },
         {
           "zona": 7,
@@ -492,7 +522,10 @@
           "area_calentada_m2": 0.006291353448078919,
           "energia_modelo_J": 295673.9452888305,
           "energia_diseno_J": 369592.4316110381,
-          "caudal_termico_min_L_min": 129.30347461610663
+          "caudal_termico_min_L_min": 129.30347461610663,
+          "cobertura_axial_requerida_mm": 34.0,
+          "vueltas_durante_ducha": 10.0,
+          "caudal_especifico_min_L_min_m2": 20552.568804664723
         },
         {
           "zona": 8,
@@ -500,7 +533,10 @@
           "area_calentada_m2": 0.007234459562686576,
           "energia_modelo_J": 339996.9845256761,
           "energia_diseno_J": 424996.23065709515,
-          "caudal_termico_min_L_min": 148.68672792668053
+          "caudal_termico_min_L_min": 148.68672792668053,
+          "cobertura_axial_requerida_mm": 41.0,
+          "vueltas_durante_ducha": 10.0,
+          "caudal_especifico_min_L_min_m2": 20552.568804664726
         },
         {
           "zona": 9,
@@ -508,7 +544,10 @@
           "area_calentada_m2": 0.013090074109712649,
           "energia_modelo_J": 615192.5635848276,
           "energia_diseno_J": 768990.7044810345,
-          "caudal_termico_min_L_min": 269.03464879802954
+          "caudal_termico_min_L_min": 269.03464879802954,
+          "cobertura_axial_requerida_mm": 67.5000000000003,
+          "vueltas_durante_ducha": 10.0,
+          "caudal_especifico_min_L_min_m2": 20552.568804664723
         }
       ],
       "energia_nueve_munones_modelo_J": 3520315.3125517434,
@@ -520,6 +559,14 @@
       "enfriador_util_diseno_kW": 25.0,
       "alza_media_retorno_en_10s_peor_zona_K": 4.962146689939576,
       "alza_tanque_sin_enfriador_por_pieza_K": 4.27637914547102,
+      "distribucion": {
+        "circuitos_activos_simultaneos": 1,
+        "caudal_peor_zona_min_L_min": 287.8045080164955,
+        "deficit_fraccional_max_del_caudal_en_peor_zona": 0.00757066201208445,
+        "capacidad_volumetrica_min_a_caudal_seleccionado_J_m3K": 3404032.62929855,
+        "ejemplo_nominal_con_incertidumbre_5pct_L_min": 310.0,
+        "alcance": "Reparto de demanda energética y cobertura axial requerida, no diseño ni validación de boquillas. El déficit se refiere a caudal total de la zona activa: no es un permiso de desuniformidad local de la película."
+      },
       "potencia_hidraulica_ducha_a_0_5MPa_kW": 2.416666666666667,
       "limite": "Caudal mínimo de capacidad térmica, no caudal metalúrgicamente cualificado. La presión debe existir a la entrada de la ducha; no se deduce caudal de ella ni se dimensiona bomba sin pérdidas y rendimiento. La distribución del chorro y h(T) de temple siguen sin validar."
     },
@@ -529,12 +576,22 @@
       "area_exterior_con_reserva_m2": 0.37660896004822875,
       "diametro_reynolds_m": 0.22068982758613956,
       "masa_util_incluida_kg": 5.0,
+      "velocidad_aire_calentamiento_m_s": 5.0,
+      "velocidad_aire_enfriamiento_m_s": 5.0,
       "h_cilindro_min_W_m2K": 17.55717151455445,
       "h_cilindro_max_W_m2K": 20.419106084448362,
       "factor_transferencia": 0.5,
       "Biot_V_A_con_h_max_sin_reduccion": 0.006459924144007748,
       "temperatura_fin_permanencia_aire_min_C": 166.37017855744358,
       "error_refinamiento_temporal_s": 0.0005681483453372493,
+      "margen_hasta_150_en_calentamiento_s": 3187.0260830554416,
+      "factor_conductancia_min_para_150_al_fin_calentamiento": 0.38580828805379497,
+      "alcance_margen_conductancia": "Inversión del modelo capacitivo con el mismo C/A, aire y correlación; no es prueba de uniformidad espacial ni fracción de superficie descubierta medida.",
+      "manipulacion": {
+        "tiempo_cinematico_por_carga_o_descarga_s": 16.8,
+        "presupuesto_auxiliar_por_carga_o_descarga_s": 44.0,
+        "naturaleza": "Cota de presupuesto condicionada a confirmación de cada maniobra dentro de sus plazos; no tiempos medidos. El incumplimiento detiene la secuencia, no demuestra un ciclo de 60,8 s."
+      },
       "tramos_R_s": {
         "carga_s": 60.8,
         "calentamiento_s": 13954.717153889545,
@@ -548,38 +605,44 @@
         {
           "cp_J_kgK": 460,
           "velocidad_aire_m_s": 5,
+          "velocidad_aire_enfriamiento_m_s": 5,
           "factor_transferencia": 0.5,
           "calentamiento_s": 10698.616484648648,
           "permanencia_s": 3600.0,
           "enfriamiento_s": 6891.2183975684575,
           "temperatura_fin_permanencia_aire_min_C": 167.65561039895806,
+          "llegada_150_C_s": 8255.22982097281,
           "R_s": 21311.434882217105
         },
         {
           "cp_J_kgK": 600,
           "velocidad_aire_m_s": 2,
+          "velocidad_aire_enfriamiento_m_s": 2,
           "factor_transferencia": 0.5,
           "calentamiento_s": 23937.08641624978,
           "permanencia_s": 3600.0,
           "enfriamiento_s": 15707.769505029308,
           "temperatura_fin_permanencia_aire_min_C": 164.18809584264125,
+          "llegada_150_C_s": 18489.2341114521,
           "R_s": 43366.455921279085
         },
         {
           "cp_J_kgK": 600,
           "velocidad_aire_m_s": 5,
+          "velocidad_aire_enfriamiento_m_s": 5,
           "factor_transferencia": 1.0,
           "calentamiento_s": 6977.358576944773,
           "permanencia_s": 3600.0,
           "enfriamiento_s": 4494.272867979431,
           "temperatura_fin_permanencia_aire_min_C": 169.83734855844062,
+          "llegada_150_C_s": 5383.845535417052,
           "R_s": 15193.231444924204
         }
       ],
       "limite": "Modelo capacitivo de pieza aislada y útil térmicamente acoplado, con condiciones prescritas de aire y factor de transferencia elegido. Bi pequeño comprueba la aproximación interna bajo ese contorno; no prueba que el aire llegue uniformemente a todas las caras. No es un ciclo de horno medido ni una ocupación por lote."
     },
     "pendientes_de_cualificacion": [
-      "Ficha o medición de rho y cp de la mezcla PAG para comprobar la envolvente de diseño.",
+      "Propiedades de la mezcla finalmente elegida y compatibilidad producto-presión. La envolvente térmica está contrastada con UCON A al 10 % vol, que no queda seleccionado para la ducha a 0,40–0,50 MPa.",
       "Distribución de ducha, coeficiente h(T), curva de enfriamiento y transformación del 42CrMo4: el balance no demuestra HRC ni d450.",
       "Uniformidad térmica del horno cargado, velocidad local de aire y exposición efectiva: el h del cigüeñal no está medido.",
       "Validación de los tiempos elementales de carga y descarga en el equipo que se seleccione."
@@ -1264,9 +1327,9 @@
     "results/definicion-piezas/longitudes-cule02.json": "b4933764dc02ee984db2ad8512b7e7ac109d358a13cc949f01e3de167c588314",
     "data/emplazamiento/produccion-preliminar.json": "ea4c4594b52916f0777fdd2b426ef8615e75cf5107f9b8e43fcb7ba6688297bc",
     "data/fabricacion/cobertura-desbarbado-redes-2026-11-04.json": "1cf987841ca89afdd25fb61977450da366498fc8bfb04d0c229cfac1c43efd09",
-    "data/fabricacion/condiciones-bano-horno.json": "a92a02871c8679f41d682568de7ec09628a46bd33ea0479871b9171876995651",
+    "data/fabricacion/condiciones-bano-horno.json": "68d705ef55773f467ad329b1901a12c3427c77eea0923929d238be414ea468b2",
     "data/fabricacion/geometria-termica-ciguenal.json": "7f9724692189f965f6ba0c7dedfd1b9fb1c6cd0b69a0959d14913a66361f963b",
-    "scripts/calcular_bano_horno.py": "fb2be9bdb8bceb451729b73ca4a8dc456f884b38b8a93c900274d5ffc7a9407a",
+    "scripts/calcular_bano_horno.py": "808c47612e394d1bb00299d3fa66cd23bf39be9eb1ead3a7701d83646e984dff",
     "scripts/calcular_soluciones_procesos_posteriores.py": "1faefc3dfac837ed26dfec8abafe1cc0a86067e849734e67d2a0ab499aab25b9"
   }
 }

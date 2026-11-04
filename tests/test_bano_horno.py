@@ -1,5 +1,6 @@
 """Balances físicos y límites del cálculo térmico de baño y horno."""
 
+import copy
 import importlib.util
 import math
 from pathlib import Path
@@ -10,6 +11,19 @@ SCRIPT = Path(__file__).resolve().parents[1] / "scripts/calcular_bano_horno.py"
 SPEC = importlib.util.spec_from_file_location("bano_horno", SCRIPT)
 thermal = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(thermal)
+
+
+def test_dilution_reference_supports_capacity_and_rejects_invalid_conversion():
+    bath = copy.deepcopy(thermal.leer(thermal.CONDICIONES)["bano"])
+    ref = thermal.comprobar_referencia_fluido(bath)
+    assert ref["rho_cp_inferior_referencia_J_m3K"] == pytest.approx(3960000)
+    assert ref["factor_capacidad_referencia_sobre_diseno"] > 1.15
+    bath["referencia_propiedades"]["cp_inferior_redondeado_J_kgK"] = 4200
+    with pytest.raises(ValueError, match="redondeo"):
+        thermal.comprobar_referencia_fluido(bath)
+    bath["referencia_propiedades"]["cp_inferior_redondeado_J_kgK"] = 3000
+    with pytest.raises(ValueError, match="capacidad"):
+        thermal.comprobar_referencia_fluido(bath)
 
 
 def zones():
@@ -78,3 +92,41 @@ def test_air_heat_transfer_increases_with_velocity_and_low_re_is_rejected():
     assert high["h_W_m2K"] > low["h_W_m2K"] > 0
     with pytest.raises(ValueError, match="Re Pr"):
         thermal.transferencia(100, 174, 0.22, 1e-8, air)
+
+
+def test_cooling_station_speed_does_not_change_the_furnace_heating():
+    conditions = copy.deepcopy(thermal.leer(thermal.CONDICIONES))
+    base = thermal.calcular(zones(), 3.587, 13.102, condiciones=conditions)["horno"]
+    conditions["horno"]["velocidad_aire_enfriamiento_m_s"] = 2.0
+    slow = thermal.calcular(zones(), 3.587, 13.102, condiciones=conditions)["horno"]
+    assert (
+        slow["tramos_R_s"]["calentamiento_s"] == base["tramos_R_s"]["calentamiento_s"]
+    )
+    assert slow["tramos_R_s"]["enfriamiento_s"] > base["tramos_R_s"]["enfriamiento_s"]
+
+
+def test_inverse_heating_margin_reaches_150_at_the_allocated_time():
+    conditions = thermal.leer(thermal.CONDICIONES)
+    oven, air = conditions["horno"], conditions["aire"]
+    result = thermal.calcular(zones(), 3.587, 13.102, condiciones=conditions)
+    h = result["horno"]
+    critical = h["factor_conductancia_min_para_150_al_fin_calentamiento"]
+    capacity = (h["masa_pieza_con_reserva_kg"] + 5) * oven["cp_diseno_J_kgK"]
+    arrival = thermal.tiempo_rampa(
+        20,
+        150,
+        174,
+        capacity,
+        lambda t: (
+            thermal.transferencia(t, 174, h["diametro_reynolds_m"], 5, air)["h_W_m2K"]
+            * h["area_exterior_con_reserva_m2"]
+            * critical
+        ),
+    )
+    assert 0 < critical < oven["factor_transferencia"]
+    assert arrival == pytest.approx(h["tramos_R_s"]["calentamiento_s"], rel=1e-12)
+    distribution = result["bano"]["distribucion"]
+    assert (
+        distribution["ejemplo_nominal_con_incertidumbre_5pct_L_min"] * 0.95
+        >= distribution["caudal_peor_zona_min_L_min"]
+    )

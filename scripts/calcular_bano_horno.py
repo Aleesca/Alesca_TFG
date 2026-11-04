@@ -30,6 +30,41 @@ def subir_escalon(value, step):
     return math.ceil(value / step) * step
 
 
+def comprobar_referencia_fluido(bath):
+    """Compara propiedades de la dilución, sin tratar el concentrado como baño."""
+    ref = bath["referencia_propiedades"]
+    cp_reading = (
+        ref["cp_lectura_inferior_Btu_lb_F"] * ref["conversion_Btu_lb_F_a_J_kgK"]
+    )
+    rho_reading = (
+        ref["gravedad_especifica_inferior"] * ref["rho_agua_referencia_inferior_kg_m3"]
+    )
+    cp = ref["cp_inferior_redondeado_J_kgK"]
+    rho = ref["rho_inferior_redondeada_kg_m3"]
+    if min(cp, rho) <= 0 or cp > cp_reading or rho > rho_reading:
+        raise ValueError("El redondeo de propiedades debe ser positivo y hacia abajo")
+    if (
+        ref["temperatura_C"][0] > min(bath["banda_entrada_C"])
+        or ref["temperatura_C"][1] < bath["retorno_medio_10s_max_C"]
+    ):
+        raise ValueError("Las propiedades no cubren la banda del líquido")
+    design = bath["rho_min_diseno_kg_m3"] * bath["cp_min_diseno_J_kgK"]
+    if rho * cp < design:
+        raise ValueError("La referencia de mezcla no sostiene la capacidad de diseño")
+    return {
+        "producto": ref["producto"],
+        "concentracion_vol_pct": ref["concentracion_vol_pct"],
+        "cp_lectura_inferior_J_kgK": cp_reading,
+        "rho_lectura_inferior_kg_m3": rho_reading,
+        "rho_cp_inferior_referencia_J_m3K": rho * cp,
+        "rho_cp_de_diseno_J_m3K": design,
+        "factor_capacidad_referencia_sobre_diseno": rho * cp / design,
+        "envolvente_sostenida_por_esta_referencia": True,
+        "adoptado_como_fluido_de_proceso": False,
+        "limite": ref["limite_aplicacion"],
+    }
+
+
 def transferencia(temperatura_pieza, temperatura_aire, diametro, velocidad, aire):
     """Churchill–Bernstein; propiedades aproximadas a temperatura de película."""
     film = (temperatura_pieza + temperatura_aire) / 2 + 273.15
@@ -105,6 +140,7 @@ def calcular(zonas, flujo_MW_m2, tiempo_calor_s, condiciones=None, geometria=Non
     if len(zonas) != 9 or flujo_MW_m2 <= 0 or tiempo_calor_s <= 0:
         raise ValueError("Se requieren nueve muñones y una receta positiva")
     bath = conditions["bano"]
+    reference = comprobar_referencia_fluido(bath)
     oven = conditions["horno"]
     air = conditions["aire"]
     liquid_capacity = bath["rho_min_diseno_kg_m3"] * bath["cp_min_diseno_J_kgK"]
@@ -135,6 +171,9 @@ def calcular(zonas, flujo_MW_m2, tiempo_calor_s, condiciones=None, geometria=Non
                 "energia_modelo_J": energy,
                 "energia_diseno_J": design_energy,
                 "caudal_termico_min_L_min": flow * 60000,
+                "cobertura_axial_requerida_mm": zone["ancho_mm"] + 3.0,
+                "vueltas_durante_ducha": 60.0 / 60 * bath["duracion_ducha_por_munon_s"],
+                "caudal_especifico_min_L_min_m2": flow * 60000 / area,
             }
         )
         extra_volume += math.pi * (d * d - nominal * nominal) * width / 4
@@ -157,6 +196,7 @@ def calcular(zonas, flujo_MW_m2, tiempo_calor_s, condiciones=None, geometria=Non
         flow_selected / 60000 * liquid_capacity * bath["duracion_ducha_por_munon_s"]
     )
     tank_rise = total_energy / (liquid_capacity * tank / 1000)
+    required_flow = max(row["caudal_termico_min_L_min"] for row in rows)
     if return_rise > delta_return or tank_rise > delta_tank:
         raise ValueError("El caudal o tanque seleccionados no cumplen el balance")
 
@@ -173,12 +213,14 @@ def calcular(zonas, flujo_MW_m2, tiempo_calor_s, condiciones=None, geometria=Non
     if not 0 < oven["factor_transferencia"] <= 1:
         raise ValueError("Factor de transferencia en (0,1]")
 
-    def cycle(cp, speed, factor, paso):
+    def cycle(cp, speed, factor, paso, cooling_speed=None):
         capacity = (mass + oven["masa_util_max_kg"]) * cp
+        cooling_speed = speed if cooling_speed is None else cooling_speed
 
         def conductance(part_t, air_t):
+            velocity = cooling_speed if air_t == oven["aire_enfriamiento_C"] else speed
             return (
-                transferencia(part_t, air_t, diameter, speed, air)["h_W_m2K"]
+                transferencia(part_t, air_t, diameter, velocity, air)["h_W_m2K"]
                 * area
                 * factor
             )
@@ -186,6 +228,14 @@ def calcular(zonas, flujo_MW_m2, tiempo_calor_s, condiciones=None, geometria=Non
         heating = tiempo_rampa(
             oven["temperatura_inicial_calculo_C"],
             start_hold,
+            heat_air,
+            capacity,
+            lambda t: conductance(t, heat_air),
+            paso,
+        )
+        arrival_150 = tiempo_rampa(
+            oven["temperatura_inicial_calculo_C"],
+            150.0,
             heat_air,
             capacity,
             lambda t: conductance(t, heat_air),
@@ -213,6 +263,7 @@ def calcular(zonas, flujo_MW_m2, tiempo_calor_s, condiciones=None, geometria=Non
             "permanencia_s": oven["permanencia_s"],
             "enfriamiento_s": cooling,
             "temperatura_fin_permanencia_aire_min_C": final_hold,
+            "llegada_150_C_s": arrival_150,
         }
 
     base = cycle(
@@ -220,12 +271,14 @@ def calcular(zonas, flujo_MW_m2, tiempo_calor_s, condiciones=None, geometria=Non
         oven["velocidad_aire_m_s"],
         oven["factor_transferencia"],
         oven["paso_integracion_K"],
+        oven["velocidad_aire_enfriamiento_m_s"],
     )
     refined = cycle(
         oven["cp_diseno_J_kgK"],
         oven["velocidad_aire_m_s"],
         oven["factor_transferencia"],
         oven["paso_integracion_K"] / 2,
+        oven["velocidad_aire_enfriamiento_m_s"],
     )
     mesh_error = max(
         abs(base[key] - refined[key]) for key in ("calentamiento_s", "enfriamiento_s")
@@ -233,8 +286,11 @@ def calcular(zonas, flujo_MW_m2, tiempo_calor_s, condiciones=None, geometria=Non
     if mesh_error > 0.1:
         raise ValueError("La integración no converge a 0,1 s")
     samples = [
-        transferencia(t, ambient, diameter, oven["velocidad_aire_m_s"], air)
-        for ambient in (heat_air, oven["aire_enfriamiento_C"])
+        transferencia(t, ambient, diameter, velocity, air)
+        for ambient, velocity in (
+            (heat_air, oven["velocidad_aire_m_s"]),
+            (oven["aire_enfriamiento_C"], oven["velocidad_aire_enfriamiento_m_s"]),
+        )
         for t in (20, 50, 100, 160, 180)
     ]
     h_min = min(row["h_W_m2K"] for row in samples)
@@ -277,6 +333,7 @@ def calcular(zonas, flujo_MW_m2, tiempo_calor_s, condiciones=None, geometria=Non
             {
                 "cp_J_kgK": cp,
                 "velocidad_aire_m_s": speed,
+                "velocidad_aire_enfriamiento_m_s": speed,
                 "factor_transferencia": factor,
                 **alternate,
                 "R_s": manipulation * 2
@@ -285,11 +342,17 @@ def calcular(zonas, flujo_MW_m2, tiempo_calor_s, condiciones=None, geometria=Non
                 + alternate["enfriamiento_s"],
             }
         )
+    all_hold_ends = [base["temperatura_fin_permanencia_aire_min_C"]] + [
+        row["temperatura_fin_permanencia_aire_min_C"] for row in sensitivity
+    ]
+    if not all(start_hold <= temperature <= maximum for temperature in all_hold_ends):
+        raise ValueError("La permanencia calculada sale de la banda prescrita")
     return {
         "estado": "dimensionamiento_termico_calculado_con_condiciones_de_diseno",
         "condiciones": CONDICIONES,
         "geometria": GEOMETRIA,
         "bano": {
+            "comprobacion_propiedades_referencia": reference,
             "consigna_C": bath["temperatura_consigna_C"],
             "banda_entrada_C": bath["banda_entrada_C"],
             "retorno_medio_10s_max_C": bath["retorno_medio_10s_max_C"],
@@ -303,6 +366,19 @@ def calcular(zonas, flujo_MW_m2, tiempo_calor_s, condiciones=None, geometria=Non
             "enfriador_util_diseno_kW": cooler,
             "alza_media_retorno_en_10s_peor_zona_K": return_rise,
             "alza_tanque_sin_enfriador_por_pieza_K": tank_rise,
+            "distribucion": {
+                "circuitos_activos_simultaneos": 1,
+                "caudal_peor_zona_min_L_min": required_flow,
+                "deficit_fraccional_max_del_caudal_en_peor_zona": 1
+                - required_flow / flow_selected,
+                "capacidad_volumetrica_min_a_caudal_seleccionado_J_m3K": liquid_capacity
+                * required_flow
+                / flow_selected,
+                "ejemplo_nominal_con_incertidumbre_5pct_L_min": subir_escalon(
+                    required_flow / 0.95, bath["redondeo_caudal_L_min"]
+                ),
+                "alcance": "Reparto de demanda energética y cobertura axial requerida, no diseño ni validación de boquillas. El déficit se refiere a caudal total de la zona activa: no es un permiso de desuniformidad local de la película.",
+            },
             "potencia_hidraulica_ducha_a_0_5MPa_kW": flow_selected
             / 60000
             * 500000
@@ -315,6 +391,8 @@ def calcular(zonas, flujo_MW_m2, tiempo_calor_s, condiciones=None, geometria=Non
             "area_exterior_con_reserva_m2": area,
             "diametro_reynolds_m": diameter,
             "masa_util_incluida_kg": oven["masa_util_max_kg"],
+            "velocidad_aire_calentamiento_m_s": oven["velocidad_aire_m_s"],
+            "velocidad_aire_enfriamiento_m_s": oven["velocidad_aire_enfriamiento_m_s"],
             "h_cilindro_min_W_m2K": h_min,
             "h_cilindro_max_W_m2K": h_max,
             "factor_transferencia": oven["factor_transferencia"],
@@ -323,6 +401,21 @@ def calcular(zonas, flujo_MW_m2, tiempo_calor_s, condiciones=None, geometria=Non
                 "temperatura_fin_permanencia_aire_min_C"
             ],
             "error_refinamiento_temporal_s": mesh_error,
+            "margen_hasta_150_en_calentamiento_s": base["calentamiento_s"]
+            - base["llegada_150_C_s"],
+            "factor_conductancia_min_para_150_al_fin_calentamiento": oven[
+                "factor_transferencia"
+            ]
+            * base["llegada_150_C_s"]
+            / base["calentamiento_s"],
+            "alcance_margen_conductancia": "Inversión del modelo capacitivo con el mismo C/A, aire y correlación; no es prueba de uniformidad espacial ni fracción de superficie descubierta medida.",
+            "manipulacion": {
+                "tiempo_cinematico_por_carga_o_descarga_s": travel
+                * handling["trayectos_por_carga_o_descarga"],
+                "presupuesto_auxiliar_por_carga_o_descarga_s": manipulation
+                - travel * handling["trayectos_por_carga_o_descarga"],
+                "naturaleza": "Cota de presupuesto condicionada a confirmación de cada maniobra dentro de sus plazos; no tiempos medidos. El incumplimiento detiene la secuencia, no demuestra un ciclo de 60,8 s.",
+            },
             "tramos_R_s": segments,
             "R_estudio_s": sum(segments.values()),
             "naturaleza_R": "Suma envolvente de tramos bajo las condiciones de diseño, no una trayectoria térmica única. La subida y permanencia usan aire mínimo a 174 °C; la bajada parte del máximo admisible de 180 °C, aunque la permanencia anterior termina por debajo. No es una cota superior validada para cualquier instalación.",
@@ -330,7 +423,7 @@ def calcular(zonas, flujo_MW_m2, tiempo_calor_s, condiciones=None, geometria=Non
             "limite": "Modelo capacitivo de pieza aislada y útil térmicamente acoplado, con condiciones prescritas de aire y factor de transferencia elegido. Bi pequeño comprueba la aproximación interna bajo ese contorno; no prueba que el aire llegue uniformemente a todas las caras. No es un ciclo de horno medido ni una ocupación por lote.",
         },
         "pendientes_de_cualificacion": [
-            "Ficha o medición de rho y cp de la mezcla PAG para comprobar la envolvente de diseño.",
+            "Propiedades de la mezcla finalmente elegida y compatibilidad producto-presión. La envolvente térmica está contrastada con UCON A al 10 % vol, que no queda seleccionado para la ducha a 0,40–0,50 MPa.",
             "Distribución de ducha, coeficiente h(T), curva de enfriamiento y transformación del 42CrMo4: el balance no demuestra HRC ni d450.",
             "Uniformidad térmica del horno cargado, velocidad local de aire y exposición efectiva: el h del cigüeñal no está medido.",
             "Validación de los tiempos elementales de carga y descarga en el equipo que se seleccione.",

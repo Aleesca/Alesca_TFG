@@ -203,6 +203,21 @@
         "estado": "pendiente",
         "id": null
       }
+    },
+    {
+      "id": "47f5859f73986b9efbb1a4c05c66a6b2da0b2f51dea69f5da827e9ad8e46b856",
+      "titulo": "UCON Quenchants User's Manual",
+      "origen": "Manual de Dow, copia publica archivada en https://datasheet.datasheetarchive.com/originals/crawler/chemtool.com/baeb26577b3f0c71eca3299457562852.pdf",
+      "cuaderno": "C6",
+      "revision": "",
+      "nombre_original": "ucon-quenchants.pdf",
+      "archivo": "pdfs/47f5859f73986b9efbb1a4c05c66a6b2da0b2f51dea69f5da827e9ad8e46b856--ucon-quenchants-user-s-manual.pdf",
+      "incorporada": "2026-11-04T19:44:36+00:00",
+      "sustituye": null,
+      "notebooklm": {
+        "estado": "pendiente",
+        "id": null
+      }
     }
   ]
 }
