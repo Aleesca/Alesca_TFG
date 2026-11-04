@@ -91,8 +91,10 @@ recomienda un alivio a 150–180 °C en aire, sin permanencia. No se adopta
 170 °C durante 2 h. Salir en 54–58 HRC no omite el revenido. R sigue siendo
 carga, calentamiento, permanencia, enfriamiento y descarga. La
 permanencia de ejemplo es de al menos 3.600 s a temperatura, dentro de
-150–180 °C en aire, y R = 0 no libera el ciclo. La máquina de estudio es
-la FLEX 1.5. GH y ROCHO QZCH150 siguen como comparadores. La pieza no pasa
+150–180 °C en aire, y R = 0 no libera el ciclo. El cigüeñal de estudio es de coche. BAZ-2 y FAST-NG publican hasta 0,7 m
+y 30 kg, y la caja mide 726,7 mm. La máquina de estudio sigue siendo
+la FLEX 1.5 porque su envolvente contiene el cuerpo. GH y ROCHO QZCH150
+siguen como comparadores. La pieza no pasa
 a rectificado si la retirada sale de 0,15–0,45 mm. La profundidad
 austenizada no acredita d450. No se añade un horno de obtención del +QT.
 La probeta física queda fuera de este trabajo. La hipótesis de baño del
