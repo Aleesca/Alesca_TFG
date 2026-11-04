@@ -832,6 +832,7 @@ def main():
             "El mínimo de 60 s de la FLEX 1.5, el amarre publicado de la JUCRANK y el ciclo LPW no son recetas de estas piezas.",
             "La comunicación abierta no equivale a arista vista ni a residuo ausente.",
             "GH Induction y ROCHO QZCH150 no seleccionan máquina, potencia acoplada ni ciclo. 50–55 HRC no sustituye 54–58 HRC.",
+            "Búsqueda web ordinaria del 2026-11-04, sin Exa. No publica juntos concentración, caudal y temperatura de polímero para este cigüeñal, ni permanencia del alivio a 150–180 °C en aire. Una comparación de 2024 sobre polímero en 42CrMo4 no se abrió y no se adopta. La página ROCHO lista agua, aceite, sal o álcali y una alarma de agua a 40 °C; no fija el baño. El catálogo GlobalSpec del SMS Elotherm G-KWH no se abrió y no se copian sus cifras. Ninguna ficha selecciona la máquina.",
             "CoroPlus, sesión posterior del 2026-11-04: ToolGuide en sandvik.coromant.cn redirigió al inicio de sesión y no renovó la ficha. En www.sandvik.coromant.com, misma fecha y sesión Helicoptero Apache sin empresa vinculada, sí renovó F.8232-42CrMo4 P2.5.Z.HT a 311 HB de catálogo. Rotación: agujero en componente rotativo, rosca, exterior, interior, tronzado y ranurado. No rotativo: agujero, rosca, superficie plana y escuadra, ranura, cavidad y superficie del perfil. No aparecen inducción, revenido, rectificado, desbarbado, lavado ni inspección. No se pidió Obtener resultados; el botón seguía deshabilitado en la tarea no rotativa. Tool Library, misma sesión, recorrió el catálogo de conjuntos hasta el final. Tres familias y doce grupos, y las cuentas cierran. Plaquita (14761): definición ISO (7956) y concepto específico (6805). Herramienta (25315): torneado (8365), broca (7933), fresa (5717), macho (2800), cartucho (331) y escariador (169). Elemento adaptador (5090): rotación simétrico (2263), unidades de sujeción y adaptadores estáticos (1985), pinza (572) y adaptador para mandrinar (270). No hay cuarta familia. La búsqueda devolvió cero resultados para rectificado, muela, inducción, revenido, desbarbado, lavado y equilibrado. CBN devolvió 617 productos: plaquita (592) y herramienta de torneado (25). La palabra temple devolvió 4336 productos de corte: plaquita (2455) y herramienta (1881, broca, fresa, torneado y macho), sin familia de tratamiento térmico. No se seleccionó herramienta ni conjunto.",
         ],
         "restricciones_duras": {
@@ -1073,7 +1074,11 @@ def main():
                     "potencia. Caudal, concentración y temperatura del medio "
                     "se cierran con la probeta, no con este modelo. Las fichas "
                     "abiertas de GH y ROCHO no publican juntas polímero, "
-                    "concentración y demora."
+                    "concentración y demora. La búsqueda web ordinaria del "
+                    "2026-11-04, sin Exa, tampoco. Una comparación de 2024 "
+                    "sobre polímero en 42CrMo4 no se abrió y no se adopta. "
+                    "La página ROCHO lista agua, aceite, sal o álcali y una "
+                    "alarma de agua a 40 °C; no fija el baño."
                 ),
                 "revenido": (
                     "Salir en 54–58 HRC no omite el revenido. R es la "
@@ -1084,7 +1089,8 @@ def main():
                     "demora. Esa banda no adopta 170 °C durante 2 h: 7200 s "
                     "sería solo esa permanencia. Sin permanencia, recurso y "
                     "piezas que compartan el ciclo no hay cota superior. "
-                    "R = 0 no libera el ciclo."
+                    "R = 0 no libera el ciclo. La búsqueda web ordinaria del "
+                    "2026-11-04, sin Exa, no encontró permanencia para esa banda."
                 ),
             },
             "controles": {
