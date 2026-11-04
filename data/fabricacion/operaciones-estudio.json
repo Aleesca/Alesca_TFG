@@ -77,7 +77,7 @@
   "recursos": {
     "centro_culata": "VF-4SS comparador; función necesaria BT40, ≥12000 rpm, útil indexable para ejes inclinados y lateral; recorridos y espacio con útil por verificar.",
     "torno_extremos": "ST-30LY-EU comparador dimensional, BMT65; sin demostrar curva de par ni accesos.",
-    "torno_munones": "Máquina funcional doble plato, ≥900 mm útil, ≥350 mm giro; lunetas retráctiles sobre zonas fuera de corte.",
+    "torno_munones": "Máquina funcional doble plato, ≥900 mm entre platos, volteo sobre bancada ≥520 mm y sobre carro ≥380 mm. El relevo medido pide ≥497,1 mm de giro libre; 350 mm era la cota de la pieza sola y no contiene el conjunto. Lunetas de anillo Ø180 mm. Ninguna ficha comercial queda seleccionada.",
     "torno_excentrico": "Máquina funcional según ficha, no función atribuida al torno comparador.",
     "centro_conductos": "Centro funcional BT40, ≥5000 rpm, refrigeración interna, indexado de las ocho direcciones y útil de V.",
     "induccion": "Equipo funcional según receta existente. FLEX 1.5, GH y ROCHO QZCH150 son comparadores de ficha. La caja del cuerpo cabe en 1500 mm y 340 mm de giro de la FLEX; ninguna ficha selecciona la máquina ni publica la potencia acoplada de esta pieza.",

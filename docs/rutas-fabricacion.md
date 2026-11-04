@@ -1330,8 +1330,12 @@ sus límites; no se vuelve a adoptar CoroBore de radio incompatible.
 
 El torno ST-30LY es comparador para extremos, sin atribuirle la capacidad de
 mecanizar muñequillas excéntricas. Para ellas se propone doble plato
-sincronizado desplazado 44 mm, contrapesado, longitud útil ≥900 mm y giro
-libre ≥350 mm, con acceso de herramienta y lunetas pendientes. Las dos pasadas
+sincronizado desplazado 44 mm, contrapesado, longitud útil ≥900 mm, volteo
+sobre bancada ≥520 mm y sobre carro ≥380 mm. El relevo medido pide 497,1 mm
+de giro libre. Los 350 mm eran la cota de la pieza sola y no contienen
+platos, contrapesos ni la estación M-R1. Las lunetas de anillo Ø180 mm y el
+acceso de herramienta siguen pendientes. Ninguna ficha comercial queda
+seleccionada. Las dos pasadas
 de premecanizado son hipótesis de stock y no sustituyen su comprobación en
 cada estado. Se conserva el contorno autorizado de brazos/contrapesos y
 no se inventan roscas o centros. La broca consultada está en retirada:
@@ -1831,9 +1835,22 @@ platos hidráulicos sincronizados para rotación y unidades de fresado que
 siguen mediante interpolación lineal, con fresado exterior e interior de
 muñequillas. Sustenta comparar ese proceso conservando el giro sobre el eje
 principal; no demuestra la configuración para esta pieza ni la ausencia
-de centros. La [serie N20/N30 CM](https://niles-simmons.de/en/products/specialmachines/n20cm-n30cm/)
-declara sujeción personalizada y apoyos; sus límites generales de tamaño no
-acreditan los contactos y el acceso de esta preforma.
+de centros. La ficha del fabricante, consultada el 2026-11-04, publica
+longitud y volteo máximos: RFK 10, 500 mm y 200 mm; RFK 15, 600 mm y 200 mm;
+RFK 30, 1 250 mm y 290 mm; RFK 30-2-2000, 2 000 mm y 350 mm; RFK 30-2-4500,
+4 500 mm y 485 mm. El fresado interior RFK 100/150/300 repite 500/600/1 250 mm
+y 200/200/290 mm. Todas quedan por debajo de los 497,1 mm de giro libre en
+relevo. La [serie N20/N30 CM](https://niles-simmons.de/en/products/specialmachines/n20cm-n30cm/)
+declara husillos sincronizados, hasta dos lunetas de CN y sujeción
+personalizada. En la misma ficha, N20 CM admite pieza de 500 o 850 mm y
+650 mm sobre la guía del carro; N30 CM admite hasta 2 400 mm y 780 mm sobre
+esa guía. 850 mm de pieza no cubre los 900 mm entre platos. 780 mm de
+volteo de bancada no publica corredera excéntrica de 44 mm, anillos Ø180 mm
+ni la estación M-R1. El [fresado en duro](https://niles-simmons.de/en/substitution-of-grinding-processes-in-crankshaft-machining-niles-simmons-industrieanlagen-gmbh-introduces-new-technology-hard-milling/)
+descrito por el mismo fabricante para N20 CM y N30 CM limita el círculo de
+vuelo a 310 mm y la longitud a 1 350 mm, por debajo del relevo de este
+conjunto. Ninguna de esas fichas
+selecciona la máquina.
 
 El [catálogo RÖHM](https://www.roehm.biz/fileadmin/content/pdf/products/en/06_Power_chucks_cylinders_steady_rests_2020.01_en_web.pdf)
 describe el plato combinado KKHFR para cigüeñales, con mordazas retráctiles
