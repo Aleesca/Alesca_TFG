@@ -832,7 +832,7 @@ def main():
             "El mínimo de 60 s de la FLEX 1.5, el amarre publicado de la JUCRANK y el ciclo LPW no son recetas de estas piezas.",
             "La comunicación abierta no equivale a arista vista ni a residuo ausente.",
             "GH Induction y ROCHO QZCH150 no seleccionan máquina, potencia acoplada ni ciclo. 50–55 HRC no sustituye 54–58 HRC.",
-            "CoroPlus, sesión posterior del 2026-11-04: ToolGuide en sandvik.coromant.cn redirigió al inicio de sesión y no renovó la ficha. Tool Library mostró el montador ISO 13399, sin familias comprobadas.",
+            "CoroPlus, sesión posterior del 2026-11-04: ToolGuide en sandvik.coromant.cn redirigió al inicio de sesión y no renovó la ficha. En www.sandvik.coromant.com, misma fecha y sesión Helicoptero Apache sin empresa vinculada, sí renovó F.8232-42CrMo4 P2.5.Z.HT a 311 HB de catálogo. Rotación: agujero en componente rotativo, rosca, exterior, interior, tronzado y ranurado. No rotativo: agujero, rosca, superficie plana y escuadra, ranura, cavidad y superficie del perfil. No aparecen inducción, revenido, rectificado, desbarbado, lavado ni inspección. No se pidió Obtener resultados. Tool Library abrió el catálogo de corte en la primera pantalla: plaquita, torneado, broca, fresa, macho, cartucho, escariador y adaptadores. El resto del catálogo no se recorrió y no selecciona herramienta.",
         ],
         "restricciones_duras": {
             "dureza_HRC": [54, 58],
