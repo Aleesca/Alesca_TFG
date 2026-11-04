@@ -1976,9 +1976,11 @@ la máquina. Caer en 54–58 HRC no omite el revenido.
 R comprende carga, calentamiento, permanencia, enfriamiento y descarga.
 La permanencia de ejemplo, tomada de la práctica general de revenido de
 inducción, es de al menos 3.600 s a temperatura dentro de la banda Ovako.
-7.200 s sería solo la hipótesis de 2 h y no se adopta. Calentamiento y
-enfriamiento de horno siguen sin coeficiente, así que R no tiene una sola
-cifra ni una ocupación R/B adoptable.
+7.200 s sería solo la hipótesis de 2 h y no se adopta. La
+[búsqueda de los tramos de horno](#datos-del-baño-y-del-horno) queda
+cerrada en negativo; calentamiento y enfriamiento siguen sin cifra ni
+coeficiente aplicable, así que R no tiene una sola cifra ni una ocupación
+R/B adoptable.
 Los 9×10 s de temple y 180 s de enfriamiento continúan como hipótesis; no
 demuestran manipulación segura. Tras el tratamiento se retiene si la retirada
 necesaria sale de 0,15–0,45 mm; la profundidad austenizada no acredita d450.
@@ -2014,6 +2016,20 @@ et al. sí publican 10,8–13,1 L/min, pero para la probeta orientada a
 anillos; no se traslada ese intervalo al cigüeñal. La presión de ducha
 no se convierte a L/min. El caudal queda sin cifra y se conservan los
 9×10 s de temple y los 180 s de enfriamiento.
+
+La búsqueda de calentamiento y enfriamiento del horno se cierra en
+negativo para las páginas abiertas. Fett publica una permanencia de
+aproximadamente una hora o más a temperatura, sin tiempos separados de
+subida y bajada ni coeficiente de horno para calcularlos. West Yorkshire
+Steel describe un alivio de 1.2083 a 650 °C y enfriamiento en horno hasta
+500 °C, fuera de la banda de este estudio. Se conserva el suelo de
+3.600 s de permanencia a temperatura, dentro de 150–180 °C en aire;
+177 °C pertenece a esa banda y no se fija como consigna única.
+Calentamiento y enfriamiento siguen sin cifra. R conserva carga,
+calentamiento, permanencia, enfriamiento y descarga, y el total del
+cigüeñal sigue en 6.631,741 s + R, sin trasladarlo al modelo de planta.
+Los 180–220 °C de autorevenido y las 4–8 h de espera máxima del ejemplo
+no se suman a R. No se añade un horno de obtención del +QT.
 
 Las páginas abiertas y el alcance de cada una están identificados en
 `fuentes_abiertas_ademas_del_calculo` de

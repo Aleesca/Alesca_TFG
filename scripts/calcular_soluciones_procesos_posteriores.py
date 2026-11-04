@@ -1109,8 +1109,13 @@ def main():
                     "de estudio queda en al menos 3600 s dentro de la banda "
                     "Ovako. 177 °C cae en la banda y no se fija como consigna "
                     "única. Esa hora es tiempo a temperatura: calentamiento "
-                    "y enfriamiento de horno siguen sin coeficiente citado, "
-                    "así que R no se reduce a un número. R = 0 no libera el "
+                    "y enfriamiento de horno siguen sin cifra. Su búsqueda "
+                    "se cierra en negativo para las páginas abiertas con Exa "
+                    "el 2026-11-04. Fett solo da permanencia; el alivio de "
+                    "1.2083 de West Yorkshire Steel es a 650 °C, fuera de "
+                    "150–180 °C. No se encontraron tiempos separados ni "
+                    "coeficiente de horno aplicable para calcular subida y "
+                    "bajada, así que R no se reduce a un número. R = 0 no libera el "
                     "ciclo. 7200 s sería solo la hipótesis de 2 h y no se "
                     "adopta. La tabla del cigüeñal de ejemplo pone 180–220 °C "
                     "de calor residual para autorevenido y pide revenir antes "
@@ -1396,7 +1401,7 @@ def main():
             "kc = 3000 MPa y 700 MPa de tensión admisible de la cuchilla.",
             "50 J/mm³, partición 0,15 y coeficiente 1,13 del rectificado.",
             "Temperatura de baño y caudal volumétrico del polímero sin cifra: ambas búsquedas cerradas en negativo para las páginas abiertas con Exa el 2026-11-04. La tabla del cigüeñal de ejemplo publica concentración y presión de ducha, sin caudal ni área de paso. El caudal de la probeta para anillos no se adopta.",
-            "Calentamiento y enfriamiento de horno dentro de R. La permanencia de ejemplo es de al menos 3600 s a temperatura, dentro de 150–180 °C en aire.",
+            "Calentamiento y enfriamiento de horno dentro de R sin cifra: búsqueda cerrada en negativo para las páginas abiertas con Exa el 2026-11-04, sin tiempos separados ni coeficiente aplicable. La permanencia de ejemplo sigue en al menos 3600 s a temperatura, dentro de 150–180 °C en aire.",
             "El bloque parametros-induccion-rectificado-ciguenal del registro de Gemini no tiene página archivada y no se usa.",
         ],
         "fuentes_abiertas_ademas_del_calculo": {
@@ -1500,8 +1505,18 @@ def main():
                 "https://gearsolutions.com/features/tempering-of-induction-hardened-components/ , "
                 "Gregory Fett, Gear Solutions, 2026-07-14. Revenido normal "
                 "138–232 °C, 177 °C la temperatura más usada, tiempo de "
-                "aproximadamente 1 h o más a temperatura. No es Exa, no es "
-                "42CrMo4 y no incluye calentamiento ni enfriamiento de horno."
+                "aproximadamente 1 h o más a temperatura. Consulta original "
+                "sin Exa; página reabierta con Exa el 2026-11-04. No es "
+                "42CrMo4 ni incluye tiempos de calentamiento/enfriamiento "
+                "o coeficiente de horno para calcularlos."
+            ),
+            "west_yorkshire_12083": (
+                "https://www.westyorkssteel.com/steel-specifications/werkstoff-standards/tool-steel-w-nr/1-2083/ , "
+                "West Yorkshire Steel, 1.2083. Abierta con Exa el 2026-11-04. "
+                "Alivio a 650 °C, permanencia según espesor y enfriamiento "
+                "en horno hasta 500 °C, después al aire. Fuera de la banda "
+                "150–180 °C; no aporta tiempos de subida y bajada ni "
+                "coeficiente aplicable al alivio de este estudio."
             ),
             "rocho_qzch150": (
                 "https://www.rochoinduction.com/products/induction-hardening-system/crankshaft-hardening-system.html . "
