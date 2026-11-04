@@ -29,14 +29,41 @@ consecutivamente. No hay búsqueda por sinónimos ni garantía de encontrar toda
 las menciones. Las listas de números no se indexan. Reducir o cambiar términos
 puede ser necesario; una búsqueda sin resultados no demuestra ausencia de datos.
 
-El índice es una caché regenerable en `.cache/contexto-fabricacion/`, excluida
-de Git. Cada consulta vuelve a examinar los JSON y compara sus SHA-256; actualiza
+En Windows, la tarea programada `TFG-ActualizarIndiceFabricacion` ejecuta
+`scripts/actualizar_indice_contexto.ps1` al iniciar sesión y cada 15 minutos
+durante diez años desde su instalación, solo mientras el usuario tiene la sesión
+abierta. Actualiza el índice mediante
+Python, sin llamar a un modelo ni generar consultas. Si el equipo está apagado
+o la unidad del proyecto no está disponible, la actualización se hará en una
+ejecución posterior. Se puede revisar el último resultado en el Programador de
+tareas de Windows. En otra copia o equipo hay que configurar su propia tarea.
+Para instalarla desde PowerShell 7, ejecutar
+`.\scripts\instalar_actualizacion_indice.ps1`; el instalador no sustituye una
+tarea del mismo nombre. Se puede deshabilitar desde el Programador de tareas.
+
+El índice es una caché regenerable fuera del repositorio, en Windows bajo
+`%LOCALAPPDATA%/alesca-tfg/contexto/` y en otros sistemas bajo `~/.cache/alesca-tfg/contexto/`.
+Cada copia del repositorio tiene una subcarpeta distinta. La caché anterior en
+`.cache/contexto-fabricacion/` ya no se usa. Cada actualización y cada consulta
+vuelve a examinar los JSON y compara sus SHA-256; actualiza
 los nuevos o modificados y retira los eliminados en una transacción. Si una
 fuente no se puede leer o tiene JSON inválido o claves duplicadas, la consulta
 falla en lugar de devolver resultados como si el índice estuviera actualizado.
-Se puede borrar esa carpeta de caché y la siguiente consulta la reconstruirá.
+La tarea también falla y el siguiente intento volverá a comprobar los archivos.
+Se puede borrar la caché local y la siguiente actualización la reconstruirá.
 No borra ni modifica las fuentes, y la huella no demuestra la vigencia de un
 resultado respecto a sus dependencias.
+
+Para actualizar sin buscar, se puede ejecutar manualmente:
+
+```powershell
+.\scripts\uv.ps1 run --locked python scripts/buscar_contexto.py --actualizar
+```
+
+La actualización automática prepara el índice; las búsquedas siguen siendo
+explícitas y no se envían extractos a la IA al actualizarlo. La consulta vuelve
+a verificar las fuentes para evitar depender únicamente de la ejecución
+periódica.
 
 La recuperación se limita a descubrimiento; no reemplaza el lector de
 emplazamiento ni su comprobación `vigencia`. Para cambiar este alcance, probar

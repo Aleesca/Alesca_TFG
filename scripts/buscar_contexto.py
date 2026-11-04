@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import os
 import re
 import sqlite3
 import sys
@@ -12,6 +13,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 AREAS = ("data/fabricacion", "results/definicion-piezas")
 VERSION = 1
+
+
+def index_path(root):
+    """Usa una caché local distinta por copia, fuera de la carpeta sincronizada."""
+    base = Path(os.environ.get("LOCALAPPDATA") or Path.home() / ".cache")
+    identity = hashlib.sha256(str(root.resolve()).encode("utf-8")).hexdigest()[:16]
+    return base / "alesca-tfg" / "contexto" / identity / "indice.sqlite"
 
 
 def pointer_child(pointer, key):
@@ -49,7 +57,7 @@ def unique_object(pairs):
 
 def connect(path):
     path.parent.mkdir(parents=True, exist_ok=True)
-    db = sqlite3.connect(path)
+    db = sqlite3.connect(path, timeout=30)
     version = db.execute("PRAGMA user_version").fetchone()[0]
     if version not in (0, VERSION):
         db.close()
@@ -76,9 +84,11 @@ def refresh(db, root):
             if path.is_symlink() or not path.resolve().is_relative_to(root):
                 raise ValueError(f"Ruta no admitida: {path}")
             files[path.relative_to(root).as_posix()] = path
-    old = dict(db.execute("SELECT path, hash FROM files"))
     updated = removed = 0
     with db:
+        # Serializa el cálculo de diferencias con cualquier otro actualizador.
+        db.execute("BEGIN IMMEDIATE")
+        old = dict(db.execute("SELECT path, hash FROM files"))
         for name in sorted(old.keys() - files.keys()):
             db.execute("DELETE FROM fragments WHERE path = ?", (name,))
             db.execute("DELETE FROM files WHERE path = ?", (name,))
@@ -132,16 +142,26 @@ def search(db, query, limit=10):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("consulta", help="Palabras que deben coincidir en un fragmento")
+    parser.add_argument("consulta", nargs="?", help="Palabras de búsqueda")
+    parser.add_argument(
+        "--actualizar", action="store_true", help="Solo actualizar índice"
+    )
     parser.add_argument("--limite", type=int, default=10)
     args = parser.parse_args()
+    if args.actualizar == bool(args.consulta):
+        parser.error("Indique una consulta o --actualizar")
     try:
-        with closing(connect(ROOT / ".cache/contexto-fabricacion/indice.sqlite")) as db:
+        with closing(connect(index_path(ROOT))) as db:
             status = refresh(db, ROOT)
-            found = search(db, args.consulta, args.limite)
+            found = None if args.actualizar else search(db, args.consulta, args.limite)
         print(
             json.dumps(
-                {"indice": status, "resultados": found}, ensure_ascii=False, indent=2
+                {
+                    "indice": status,
+                    **({} if args.actualizar else {"resultados": found}),
+                },
+                ensure_ascii=False,
+                indent=2,
             )
         )
     except (OSError, sqlite3.Error, ValueError) as exc:

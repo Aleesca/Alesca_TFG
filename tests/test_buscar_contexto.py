@@ -42,10 +42,13 @@ def test_json_invalido_aborta_actualizacion(tmp_path):
     source.write_text('{"estado":"vigente"}', encoding="utf-8")
     with module.connect(tmp_path / "cache/indice.sqlite") as db:
         module.refresh(db, tmp_path)
+        added = source.with_name("a-nuevo.json")
+        added.write_text('{"estado":"nuevo"}', encoding="utf-8")
         source.write_text('{"estado":1,"estado":2}', encoding="utf-8")
         with pytest.raises(ValueError, match="duplicada"):
             module.refresh(db, tmp_path)
         assert module.search(db, "vigente")
+        assert not module.search(db, "nuevo")
 
 
 def test_pointer_y_limite(tmp_path):
@@ -62,3 +65,21 @@ def test_pointer_y_limite(tmp_path):
         assert result["extracto_recortado"]
         with pytest.raises(ValueError):
             module.search(db, "nada", 31)
+
+
+def test_actualizacion_independiente(tmp_path, monkeypatch, capsys):
+    for area in module.AREAS:
+        (tmp_path / area).mkdir(parents=True)
+    source = tmp_path / module.AREAS[0] / "entrada.json"
+    source.write_text('{"estado":"provisional"}', encoding="utf-8")
+    monkeypatch.setattr(module, "ROOT", tmp_path)
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path / "local"))
+    monkeypatch.setattr(module.sys, "argv", ["buscar_contexto.py", "--actualizar"])
+    assert module.main() == 0
+    assert json.loads(capsys.readouterr().out)["indice"]["actualizados"] == 1
+    source.write_text('{"estado":"revisado"}', encoding="utf-8")
+    assert module.main() == 0
+    assert json.loads(capsys.readouterr().out)["indice"]["actualizados"] == 1
+    with module.connect(module.index_path(tmp_path)) as db:
+        assert module.search(db, "revisado")
+        assert not module.search(db, "provisional")
