@@ -6,7 +6,7 @@
     "factor_minimo": 0.8,
     "factor_maximo": 1.5,
     "significado": "Factores sobre cada duración nominal, no confianza estadística; las limitaciones geométricas no quedan cubiertas por variar tiempo.",
-    "revenido": "Total cigüeñal = suma publicada + R. R incluye carga, calentamiento, permanencia, enfriamiento y descarga. No acotado con evidencia disponible; R=0 no es escenario liberado. Dos horas de permanencia no equivalen a R.",
+    "revenido": "Total cigüeñal = suma publicada + R. Salir en 54–58 HRC no omite el revenido. R incluye carga, calentamiento, permanencia, enfriamiento y descarga. La banda Ovako de 150–180 °C en aire no trae permanencia. R=0 no es escenario liberado. Dos horas de permanencia no equivalen a R.",
     "espera_lote": "Para llegadas equiespaciadas cada a segundos, lote seis: espera media 2,5a, máxima 5a; no se fija a ni se simula planta."
   },
   "operaciones": [
@@ -690,6 +690,6 @@
     "par_corte_nominal_Nm": 90.9,
     "margen_par_frente_carga_doble_Nm": -37.80000000000001,
     "limite": "Densidad uniforme 7800 kg/m3; centro de volumen próximo al eje principal. Cota de giro por caja de preforma, sin útil. Fricción 0,15 y radio eficaz 32 mm supuestos, reparto ideal de par. No acredita giro, sincronismo ni rpm admisibles.",
-    "revenido": "R = carga + calentamiento + permanencia + enfriamiento + descarga; ocupación equivalente R/B solo con B piezas simultáneas y recurso definido. 7200 s sería únicamente la permanencia de la hipótesis 170 °C/2 h, no R completo ni receta ratificada."
+    "revenido": "Salir en 54–58 HRC no omite el revenido. R = carga + calentamiento + permanencia + enfriamiento + descarga; ocupación equivalente R/B solo con B piezas simultáneas y recurso definido. 7200 s sería únicamente la permanencia de la hipótesis 170 °C/2 h, no R completo ni receta ratificada."
   }
 }

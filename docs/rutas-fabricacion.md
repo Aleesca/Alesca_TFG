@@ -1217,7 +1217,7 @@ físicos, la capacidad de proceso y los tiempos de producción no son medidas.
 | Operación | Solución de estudio y control |
 | --- | --- |
 | CIG-02 · desbarbado | Cuchilla radial especial UT-CIG-DEB-01, desde ambas bocas, con la condición pedida de 40 N constantes en el muelle, corte al retroceder, volumen recogido, filtro, silueta y aire con testigo seco. Esa fuerza no es el contacto medido. Una rebaba adherida fuera de la silueta no queda detectada. Las probetas de 75,342°, 83,509° y 87,441° se seccionan al preparar la cuchilla. Los píxeles de 0,15 mm son muestreo geométrico si hay contraste. El ciclo calculado no acredita que esas comprobaciones se hayan ejecutado. |
-| CIG-03 · inducción | Inductores por familia de muñón, rotación y temple posterior. El cálculo térmico unidimensional usa 10 kHz, propiedades elegidas y un calentamiento inicial de 13,1 s por muñón. La caja del cuerpo cabe en el giro de 340 mm publicado por la FLEX 1.5; no selecciona la máquina. No predice HRC ni d450; la capa e integridad requieren control de probeta y el ciclo incluye hipótesis de indexado. |
+| CIG-03 · inducción | Media caña por familia, giro a 60 rpm sobre el muñón tratado y temple de polímero en agua como hipótesis, sin caudal ni concentración. El cálculo es una pared plana a 10 kHz, 3,587 MW/m² y 13,102 s: profundidad austenizada 3,202 mm. No cubre acuerdo, boca ni muñón vecino, y no predice HRC ni d450. Los 17 acuerdos del sólido de estudio miden 1,500 mm. La caja del cuerpo cabe en el giro de 340 mm de la FLEX 1.5. GH publica unos 10 kHz y 100–400 kW instalados; ROCHO QZCH150 publica 150 kW, 1500 mm, giro 50–400 mm y 300 kg, sin frecuencia. Ninguna ficha selecciona la máquina. Caer en 54–58 HRC no omite el revenido, y R sigue sin cota. |
 | CIG-04 · rectificado | Muela CBN vitrificada Ø650 mm, 45 m/s y avance inicial 0,004 mm/rev, sin invadir el acuerdo. El cálculo térmico es preliminar; añadir control metalográfico en probeta para el daño térmico y medir la capa final. |
 | CIG-05 · equilibrado | Medir dos planos y corregir dentro de las zonas comprobadas. Para el CAD nominal, la [corrección elegida](../data/fabricacion/equilibrado-estudio.json) emplea un bolsillo de fondo plano en el primer plano y tres en el segundo. El residual calculado no sustituye la medición física; comprobar geometría ante cambios de corrección y medir de nuevo. |
 | CIG-06 · lavado | Lote de seis cigüeñales con distribución y drenaje definidos por el estudio; el cálculo inicial de 202 s incluye carga y secado. La cesta PowerJet 960 publica cabida dimensional, pero no la carga ni ese ciclo para esta pieza. El caudal efectivo por cada red y la limpieza son requisitos del sistema, no resultados ensayados. |
@@ -1384,8 +1384,9 @@ de los ejes de muñequilla, en y = 0 y z = ±44 mm, la esquina de esa caja
 queda a 145,437 mm, diámetro 290,875 mm, dentro del giro de 340 mm publicado
 por la FLEX 1.5. La caja contiene el sólido. Platos, inductor y ducha no
 entran en esa cuenta y la ficha no queda seleccionada. **R** es la residencia
-adicional que imponga el revenido de la receta térmica aprobada, si corresponde;
-no se dispone de base para fijarla. El total queda parametrizado, no se
+de carga, calentamiento, permanencia, enfriamiento y descarga. Caer en
+54–58 HRC no lo omite. No hay permanencia ni carga compartida para fijarlo.
+El total queda parametrizado, no se
 presenta el subtotal sin R como ciclo completo. El rectificado no invade
 acuerdos y conserva control de daño térmico y capa final. La corrección de
 cuatro bolsillos es el escenario CAD nominal: medir el rotor físico y añadir
@@ -1941,9 +1942,17 @@ retirada de medio definidos.
 
 El [revenido descrito por Bodycote](https://www.bodycote.com/what-we-do/precision-heat-treatment/hardening-and-tempering-atmosphere-vacuum/tempering/)
 fundamenta ajustar propiedades después del temple, pero no ratifica 170 °C/2 h
-para esta inducción localizada. Se elimina la omisión basada solo en HRC.
+para esta inducción localizada. La [ficha Ovako del 42CrMo4](https://steelnavigator.ovako.com/steel-grades/42crmo4/),
+revisada el 2026-11-02, recomienda tras la inducción un alivio a 150–180 °C
+en aire y no publica permanencia. [GH](https://www.gh-ia.com/processes/hardening/steel-crankshafts)
+sitúa unos 10 kHz en muñequillas y apoyos y un revenido posterior sin
+temperatura ni tiempo; sus ciclos de instalación no se copian.
+[ROCHO QZCH150](https://www.rochoinduction.com/products/induction-hardening-system/crankshaft-hardening-system.html)
+publica 150 kW, 1500 mm, giro 50–400 mm y 300 kg, sin frecuencia, y una
+dureza comercial de 50–55 HRC que no sustituye 54–58 HRC. Esas páginas no
+seleccionan equipo. Caer en 54–58 HRC no omite el revenido.
 R comprende carga, calentamiento, permanencia, enfriamiento y descarga;
-7.200 s sería solo la permanencia de esa hipótesis. Sin receta y carga B
+7.200 s sería solo la permanencia de la hipótesis de 2 h. Sin permanencia y carga B
 definidas no hay cota superior fundada de R ni ocupación R/B adoptable.
 Los 9×10 s de temple y 180 s de enfriamiento continúan como hipótesis; no
 demuestran manipulación segura. Tras el tratamiento se retiene si la retirada

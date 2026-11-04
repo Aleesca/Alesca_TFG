@@ -79,18 +79,22 @@ COFA-X, la piedra Ø5 y AFM siguen fuera del tiempo base. No repetir la
 comprobación completa de conductos salvo que cambie la geometría o se
 identifique un error.
 
-### 3. Concretar la receta térmica y el término de tiempo R
+### 3. Receta térmica y término de tiempo R
 
-La receta de estudio está en `induccion` de
+La receta de estudio queda en `induccion` de
 [soluciones de procesos posteriores](../data/fabricacion/soluciones-procesos-posteriores.json):
-10 kHz, 3,587 MW/m² y 13,1 s por muñón. No predice HRC ni d450. Los 9×10 s
-de temple y los 180 s de enfriamiento son hipótesis de tiempo. No se adopta
-170 °C durante 2 h: 7.200 s sería solo la permanencia de esa hipótesis. R
-sigue siendo carga, calentamiento, permanencia, enfriamiento y descarga del
-revenido cualificado si la probeta sale de 54–58 HRC. Sin receta ni carga
-simultánea no hay cota superior, y R = 0 no libera el ciclo. La pieza no
-pasa a rectificado si la retirada sale de 0,15–0,45 mm. La profundidad
-austenizada no acredita d450. No se añade un horno de obtención del +QT.
+pared plana a 10 kHz, 3,587 MW/m² y 13,102 s por muñón. No cubre acuerdo,
+boca ni muñón vecino, y no predice HRC ni d450. Los 17 acuerdos del sólido
+de estudio miden 1,500 mm; el plongée no entra en ellos. Los 9×10 s de
+temple y los 180 s de enfriamiento siguen como hipótesis de tiempo. Ovako
+recomienda un alivio a 150–180 °C en aire, sin permanencia. No se adopta
+170 °C durante 2 h. Salir en 54–58 HRC no omite el revenido. R sigue siendo
+carga, calentamiento, permanencia, enfriamiento y descarga, sin cota
+superior, y R = 0 no libera el ciclo. FLEX 1.5, GH y ROCHO QZCH150 no
+seleccionan la máquina. La pieza no pasa a rectificado si la retirada sale
+de 0,15–0,45 mm. La profundidad austenizada no acredita d450. No se añade
+un horno de obtención del +QT. Falta la probeta que demuestre capa, núcleo
+y distorsión.
 
 ### 4. Comprobar los amarres afectados y actualizar la ruta de cigüeñal
 

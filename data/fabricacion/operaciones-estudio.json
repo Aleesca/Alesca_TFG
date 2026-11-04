@@ -71,7 +71,7 @@
     "factor_minimo": 0.8,
     "factor_maximo": 1.5,
     "significado": "Factores sobre cada duración nominal, no confianza estadística; las limitaciones geométricas no quedan cubiertas por variar tiempo.",
-    "revenido": "Total cigüeñal = suma publicada + R. R incluye carga, calentamiento, permanencia, enfriamiento y descarga. No acotado con evidencia disponible; R=0 no es escenario liberado. Dos horas de permanencia no equivalen a R.",
+    "revenido": "Total cigüeñal = suma publicada + R. Salir en 54–58 HRC no omite el revenido. R incluye carga, calentamiento, permanencia, enfriamiento y descarga. La banda Ovako de 150–180 °C en aire no trae permanencia. R=0 no es escenario liberado. Dos horas de permanencia no equivalen a R.",
     "espera_lote": "Para llegadas equiespaciadas cada a segundos, lote seis: espera media 2,5a, máxima 5a; no se fija a ni se simula planta."
   },
   "recursos": {
@@ -80,7 +80,7 @@
     "torno_munones": "Máquina funcional doble plato, ≥900 mm útil, ≥350 mm giro; lunetas retráctiles sobre zonas fuera de corte.",
     "torno_excentrico": "Máquina funcional según ficha, no función atribuida al torno comparador.",
     "centro_conductos": "Centro funcional BT40, ≥5000 rpm, refrigeración interna, indexado de las ocho direcciones y útil de V.",
-    "induccion": "Equipo funcional según receta existente; FLEX 1.5 comparador. La caja del cuerpo cabe en 1500 mm, 340 mm de giro y 250 kg; no selecciona la máquina.",
+    "induccion": "Equipo funcional según receta existente. FLEX 1.5, GH y ROCHO QZCH150 son comparadores de ficha. La caja del cuerpo cabe en 1500 mm y 340 mm de giro de la FLEX; ninguna ficha selecciona la máquina ni publica la potencia acoplada de esta pieza.",
     "rectificadora": "Equipo orbital funcional; JUCRANK comparador, amarre sin centros aún por validar."
   },
   "fuentes": {
@@ -490,7 +490,7 @@
       },
       "preparacion_s_lote": 2400,
       "lote": 1,
-      "limite": "No predice dureza/capa. El tiempo de revenido, si lo exige la receta cualificada, queda como variable R adicional; no se fija ni se omite del total condicionado."
+      "limite": "No predice dureza ni d450. Salir en 54–58 HRC no omite el revenido. R sigue sin cota y no entra en los segundos de esta fila. 170 °C durante 2 h no está adoptado."
     },
     {
       "id": "CIG-04",

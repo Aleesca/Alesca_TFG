@@ -831,6 +831,8 @@ def main():
             "EcoCvelox: la envolvente publicada de 200 mm no contiene el cigüeñal.",
             "El mínimo de 60 s de la FLEX 1.5, el amarre publicado de la JUCRANK y el ciclo LPW no son recetas de estas piezas.",
             "La comunicación abierta no equivale a arista vista ni a residuo ausente.",
+            "GH Induction y ROCHO QZCH150 no seleccionan máquina, potencia acoplada ni ciclo. 50–55 HRC no sustituye 54–58 HRC.",
+            "CoroPlus, sesión posterior del 2026-11-04: ToolGuide en sandvik.coromant.cn redirigió al inicio de sesión y no renovó la ficha. Tool Library mostró el montador ISO 13399, sin familias comprobadas.",
         ],
         "restricciones_duras": {
             "dureza_HRC": [54, 58],
@@ -852,8 +854,9 @@ def main():
             "limpieza_mg": {"culata": 5, "ciguenal": 1},
             "radios": (
                 "El rectificado en plongée termina en el llano cilíndrico "
-                "medido y no entra en el acuerdo. El radio de acuerdo no está "
-                "en el filtro de cilindros y no se inventa."
+                "medido y no entra en el acuerdo. Los 17 acuerdos del sólido "
+                "de estudio miden 1,500 mm; ese radio no sale del filtro de "
+                "cilindros."
             ),
             "capa_frente_a_retiro": shortfall_rows,
         },
@@ -1022,8 +1025,10 @@ def main():
             "zonas": journals,
             "modelo": {
                 "que_es": (
-                    "Pared plana, fuente volumétrica con profundidad de piel. "
-                    "μr pasa de 40 a 1 al superar 770 °C. No es d450 ni HRC."
+                    "Pared plana del llano, fuente volumétrica con profundidad "
+                    "de piel. μr pasa de 40 a 1 al superar 770 °C. No cubre "
+                    "el acuerdo, la boca ni el calor acumulado del muñón "
+                    "vecino. No es d450 ni HRC."
                 ),
                 "hipotesis": {
                     "k_W_mK": K_W_MK,
@@ -1065,16 +1070,21 @@ def main():
                 ),
                 "temple": (
                     "Polímero en agua, inicio antes de 0,5 s tras cortar la "
-                    "potencia. Caudal y concentración se cierran con la probeta, "
-                    "no con este modelo."
+                    "potencia. Caudal, concentración y temperatura del medio "
+                    "se cierran con la probeta, no con este modelo. Las fichas "
+                    "abiertas de GH y ROCHO no publican juntas polímero, "
+                    "concentración y demora."
                 ),
                 "revenido": (
-                    "R es la residencia del revenido cualificado cuando la "
-                    "probeta sale de 54–58 HRC: carga, calentamiento, "
-                    "permanencia, enfriamiento y descarga. 7200 s sería solo "
-                    "la permanencia de 170 °C durante 2 h, y esa cifra no está "
-                    "ratificada para esta inducción. Sin receta ni carga "
-                    "simultánea no hay cota superior. R = 0 no libera el ciclo."
+                    "Salir en 54–58 HRC no omite el revenido. R es la "
+                    "residencia de carga, calentamiento, permanencia, "
+                    "enfriamiento y descarga. La ficha Ovako del 42CrMo4, "
+                    "revisada el 2026-11-02, recomienda tras la inducción un "
+                    "alivio a 150–180 °C en aire y no publica permanencia ni "
+                    "demora. Esa banda no adopta 170 °C durante 2 h: 7200 s "
+                    "sería solo esa permanencia. Sin permanencia, recurso y "
+                    "piezas que compartan el ciclo no hay cota superior. "
+                    "R = 0 no libera el ciclo."
                 ),
             },
             "controles": {
@@ -1117,6 +1127,47 @@ def main():
                 "que el cuerpo también. No incluye platos, inductor ni ducha, y "
                 "no selecciona la máquina ni su ciclo."
             ),
+            "geometria_de_zona": {
+                "procedencia": (
+                    "Importación temporal de data/cad/estudio/ciguenal-estudio.f3d "
+                    "el 2026-11-04 mediante Fusion MCP, sin guardar ni exportar. "
+                    "Cuerpo P-CIG-5-C estudio: nudos interiores y puntas 140 grados, "
+                    "176 caras y 3552030,853 mm³. close(False). Los índices de "
+                    "esa importación no se conservan."
+                ),
+                "acuerdos": (
+                    "17 toros entre llano y hombro, radio 1,500 mm y extensión "
+                    "axial 1,500 mm."
+                ),
+                "radio_1_2_mm": (
+                    "El r_menor de 1,2 mm en "
+                    "geometria-montaje-excentrico-fusion.json, "
+                    "enlaces_H4_toro_inferior, es el collar de mecanizado H4 "
+                    "de la muñequilla M1. No es el acuerdo del sólido de estudio."
+                ),
+                "cono_ultimo_apoyo": (
+                    "De X = −78 a −76 mm, de Ø64 a Ø60 mm, semiángulo 45°. "
+                    "No hay segundo toro. El hombro plano de ese apoyo está "
+                    "solo en X = −144 mm."
+                ),
+                "bocas_arista_x_mm": [
+                    {"llano_x_mm": [-636.5, -567.5], "hombros_x_mm": [-638.0, -566.0], "arista_x_mm": None},
+                    {"llano_x_mm": [-545.0, -507.0], "hombros_x_mm": [-546.5, -505.5], "arista_x_mm": [-529.535, -522.448]},
+                    {"llano_x_mm": [-484.5, -453.5], "hombros_x_mm": [-486.0, -452.0], "arista_x_mm": [-471.640, -466.362]},
+                    {"llano_x_mm": [-431.0, -393.0], "hombros_x_mm": [-432.5, -391.5], "arista_x_mm": [-415.279, -408.711]},
+                    {"llano_x_mm": [-370.5, -339.5], "hombros_x_mm": [-372.0, -338.0], "arista_x_mm": [-358.483, -351.573]},
+                    {"llano_x_mm": [-317.0, -279.0], "hombros_x_mm": [-318.5, -277.5], "arista_x_mm": [-301.535, -294.448]},
+                    {"llano_x_mm": [-256.5, -225.5], "hombros_x_mm": [-258.0, -224.0], "arista_x_mm": [-243.640, -238.362]},
+                    {"llano_x_mm": [-203.0, -165.0], "hombros_x_mm": [-204.5, -163.5], "arista_x_mm": [-187.535, -180.448]},
+                    {"llano_x_mm": [-142.5, -78.0], "hombros_x_mm": [-144.0], "arista_x_mm": [-116.214, -109.017]},
+                ],
+                "limite": (
+                    "Cada arista_x_mm es la caja axial de la arista compartida "
+                    "con un cilindro de Ø5,000 mm. No es distancia mínima ni "
+                    "espesor de pared. El primer apoyo no comparte arista con "
+                    "un conducto de ese diámetro."
+                ),
+            },
         },
         "rectificado": {
             "estado": "receta_inicial_de_estudio",
@@ -1126,8 +1177,12 @@ def main():
                 "especificacion": "CBN vitrificado, Ø650 mm, ancho igual al llano del muñón, velocidad 45 m/s.",
                 "no_es": "No es una muela identificada en el folleto JUCRANK.",
                 "acuerdo": (
-                    "El plongée no invade el acuerdo. Falta medir su radio en "
-                    "CAD antes de un perfil que sí lo rectifique."
+                    "El plongée no invade el acuerdo. En el sólido de estudio "
+                    "los 17 acuerdos entre llano y hombro miden 1,500 mm de "
+                    "radio. El radio 1,2 mm es el toro inferior del collar H4 "
+                    "de la muñequilla M1 en el montaje excéntrico. El extremo "
+                    "positivo del último apoyo es un cono de Ø64 a Ø60 mm, "
+                    "no un segundo acuerdo."
                 ),
             },
             "condiciones": {
@@ -1279,7 +1334,7 @@ def main():
             "k, cp, resistividad, μr y 880/770/1050/700 °C del modelo de inducción.",
             "kc = 3000 MPa y 700 MPa de tensión admisible de la cuchilla.",
             "50 J/mm³, partición 0,15 y coeficiente 1,13 del rectificado.",
-            "Un acuerdo de austenización y de revenido para 42CrMo4 en capa.",
+            "Permanencia y demora del alivio tras la inducción del 42CrMo4. Ovako publica 150–180 °C en aire, sin tiempo.",
             "El bloque parametros-induccion-rectificado-ciguenal del registro de Gemini no tiene página archivada y no se usa.",
         ],
         "fuentes_abiertas_ademas_del_calculo": {
@@ -1298,6 +1353,25 @@ def main():
                 "Cestas 530, 670 y 960 con las medidas de arriba. Métodos de "
                 "lavado y de secado como integración posible, no como receta."
             ),
+            "ovako_42crmo4": (
+                "https://steelnavigator.ovako.com/steel-grades/42crmo4/ , "
+                "revisada el 2026-11-02. Tras la inducción, alivio a 150–180 °C "
+                "en aire, sin permanencia. Dureza superficial mínima 53 HRC. "
+                "Barra +QT de 40 a 100 mm: 270–320 HB. No es certificado del "
+                "lote ni permanencia de R. La búsqueda no fue Exa."
+            ),
+            "gh_ciguenal": (
+                "https://www.gh-ia.com/processes/hardening/steel-crankshafts . "
+                "Unos 10 kHz para muñequillas y apoyos; potencia instalada "
+                "100–400 kW. Revenido posterior sin temperatura ni tiempo. "
+                "Los ciclos de 40,5 a 109 s son de sus instalaciones. No es Exa."
+            ),
+            "rocho_qzch150": (
+                "https://www.rochoinduction.com/products/induction-hardening-system/crankshaft-hardening-system.html . "
+                "QZCH150: 150 kW, longitud 1500 mm, giro 50–400 mm, masa 300 kg, "
+                "sin frecuencia numérica. Dureza comercial 50–55 HRC. Medios "
+                "de temple: agua, aceite, sal o álcali. No es Exa y no selecciona la máquina."
+            ),
             "vj3": (
                 "Sigue fuera. El registro de Gemini dice que el folleto tampoco "
                 "trae radio de curvatura ni diámetro mínimo de articulación; "
@@ -1308,7 +1382,7 @@ def main():
             {
                 "tema": "Acuerdo de los muñones",
                 "decision_de_este_diseno": "El plongée no lo corta.",
-                "opcion_si_hace_falta_rectificarlo": "Medir el radio en el CAD y reperfilar la muela por debajo de ese radio. No cambia el diámetro ni la reserva.",
+                "opcion_si_hace_falta_rectificarlo": "El radio del sólido de estudio mide 1,500 mm. Reperfilar por debajo de ese radio. No cambia el diámetro ni la reserva.",
             },
             {
                 "tema": "240 s de lavado de cigüeñal",
