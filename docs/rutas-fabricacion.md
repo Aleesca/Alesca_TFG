@@ -1217,7 +1217,7 @@ físicos, la capacidad de proceso y los tiempos de producción no son medidas.
 | Operación | Solución de estudio y control |
 | --- | --- |
 | CIG-02 · desbarbado | Cuchilla radial especial UT-CIG-DEB-01, desde ambas bocas, con muelle de 40 N constantes, corte al retroceder, volumen recogido, filtro, silueta y aire con testigo seco. Las probetas de 75,342°, 83,509° y 87,441° se seccionan al preparar la cuchilla. Los píxeles de 0,15 mm son muestreo geométrico si hay contraste. El ciclo calculado no acredita que esas comprobaciones se hayan ejecutado. |
-| CIG-03 · inducción | Inductores por familia de muñón, rotación y temple posterior. El cálculo térmico unidimensional usa 10 kHz, propiedades elegidas y un calentamiento inicial de 13,1 s por muñón. No predice HRC ni d450; la capa e integridad requieren control de probeta y el ciclo incluye hipótesis de indexado. |
+| CIG-03 · inducción | Inductores por familia de muñón, rotación y temple posterior. El cálculo térmico unidimensional usa 10 kHz, propiedades elegidas y un calentamiento inicial de 13,1 s por muñón. La caja del cuerpo cabe en el giro de 340 mm publicado por la FLEX 1.5; no selecciona la máquina. No predice HRC ni d450; la capa e integridad requieren control de probeta y el ciclo incluye hipótesis de indexado. |
 | CIG-04 · rectificado | Muela CBN vitrificada Ø650 mm, 45 m/s y avance inicial 0,004 mm/rev, sin invadir el acuerdo. El cálculo térmico es preliminar; añadir control metalográfico en probeta para el daño térmico y medir la capa final. |
 | CIG-05 · equilibrado | Medir dos planos y corregir dentro de las zonas comprobadas. Para el CAD nominal, la [corrección elegida](../data/fabricacion/equilibrado-estudio.json) emplea un bolsillo de fondo plano en el primer plano y tres en el segundo. El residual calculado no sustituye la medición física; comprobar geometría ante cambios de corrección y medir de nuevo. |
 | CIG-06 · lavado | Lote de seis cigüeñales con distribución y drenaje definidos por el estudio; el cálculo inicial de 202 s incluye carga y secado. La cesta PowerJet 960 publica cabida dimensional, pero no la carga ni ese ciclo para esta pieza. El caudal efectivo por cada red y la limpieza son requisitos del sistema, no resultados ensayados. |
@@ -1226,9 +1226,7 @@ Las referencias de equipo y sus límites están en
 [producción preliminar](../data/emplazamiento/produccion-preliminar.json).
 En las [soluciones de procesos posteriores](../data/fabricacion/soluciones-procesos-posteriores.json)
 el talón de UT-CIG-DEB-01 queda definido como 40 N constantes en 0,275 mm de
-retracción; la marca se juzga con el calibre y la probeta. Sigue pendiente la
-envolvente de giro alrededor del eje de muñequilla para contrastar el encaje
-en la FLEX 1.5. La medición nominal del 2026-11-04 deja la semiextensión
+retracción; la marca se juzga con el calibre y la probeta. La medición nominal del 2026-11-04 deja la semiextensión
 máxima de arista en 3,238 mm, cubierta por los 4,2 mm pasados el nudo. Esa
 misma carrera cubre la semiextensión analítica en Ø4,95 mm y en Ø5,05 mm; el
 sólido medido sigue siendo el nominal. El cono de 0,910 mm vale solo para el
@@ -1376,7 +1374,12 @@ No se incorpora tercera boca ni tapón. No hay liberación industrial implícita
 
 El tiempo de inducción conserva calor/indexado y añade como supuestos de
 escenario 90 s de temple y 180 s de enfriamiento vigilado. No se deduce
-temperatura segura ni HRC/d450 de esas duraciones. **R** es la residencia
+temperatura segura ni HRC/d450 de esas duraciones. La caja archivada del
+cuerpo de estudio mide 726,7 mm y su masa nominal es 27,706 kg. Alrededor
+de los ejes de muñequilla, en y = 0 y z = ±44 mm, la esquina de esa caja
+queda a 145,437 mm, diámetro 290,875 mm, dentro del giro de 340 mm publicado
+por la FLEX 1.5. La caja contiene el sólido. Platos, inductor y ducha no
+entran en esa cuenta y la ficha no queda seleccionada. **R** es la residencia
 adicional que imponga el revenido de la receta térmica aprobada, si corresponde;
 no se dispone de base para fijarla. El total queda parametrizado, no se
 presenta el subtotal sin R como ciclo completo. El rectificado no invade

@@ -80,7 +80,7 @@
     "torno_munones": "Máquina funcional doble plato, ≥900 mm útil, ≥350 mm giro; lunetas retráctiles sobre zonas fuera de corte.",
     "torno_excentrico": "Máquina funcional según ficha, no función atribuida al torno comparador.",
     "centro_conductos": "Centro funcional BT40, ≥5000 rpm, refrigeración interna, indexado de las ocho direcciones y útil de V.",
-    "induccion": "Equipo funcional según receta existente; FLEX 1.5 comparador, giro excéntrico pendiente.",
+    "induccion": "Equipo funcional según receta existente; FLEX 1.5 comparador. La caja del cuerpo cabe en 1500 mm, 340 mm de giro y 250 kg; no selecciona la máquina.",
     "rectificadora": "Equipo orbital funcional; JUCRANK comparador, amarre sin centros aún por validar."
   },
   "fuentes": {

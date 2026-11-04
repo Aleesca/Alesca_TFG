@@ -695,6 +695,39 @@ def main():
     grind_time = sum(item["tiempo_rectificado_s"] for item in journals)
     heat_time = len(journals) * recipe["tiempo_s"]
     index_time = len(journals) * 20.0
+    crank_box = None
+    for design in mediciones["disenos"]:
+        if not str(design.get("archivo", "")).replace("\\", "/").endswith(
+            "ciguenal-estudio.f3d"
+        ):
+            continue
+        for body in design["cuerpos"]:
+            if "P-CIG-5-C" in body.get("cuerpo", ""):
+                crank_box = body["caja_mm"]
+    require(crank_box is not None, "Falta la caja del cigüeñal de estudio")
+    (x0, y0, z0), (x1, y1, z1) = crank_box
+    length_mm = x1 - x0
+    pin_axes = {
+        (journal["origen_mm"][1], journal["origen_mm"][2])
+        for journal in journals
+        if journal["familia"] == "munequilla"
+    }
+    swing_radius = max(
+        math.hypot(y - axis_y, z - axis_z)
+        for axis_y, axis_z in pin_axes
+        for y in (y0, y1)
+        for z in (z0, z1)
+    )
+    # Límites publicados en la ficha FLEX 1.5 ya citada. No son una selección.
+    published_swing_mm = 340.0
+    published_length_mm = 1500.0
+    published_mass_kg = 250.0
+    require(
+        2.0 * swing_radius < published_swing_mm,
+        "La caja del cigüeñal sale del giro publicado",
+    )
+    require(length_mm < published_length_mm, "La caja sale de la longitud publicada")
+    require(mass_kg < published_mass_kg, "La masa nominal sale del límite publicado")
     zones = pocket_capacity(
         fusion["aproximaciones_ciguenal"]["zonas_correccion_equilibrado"]
     )
@@ -1063,11 +1096,13 @@ def main():
             },
             "envolvente_publicada_de_referencia": (
                 "La ficha FLEX 1.5 publica 1500 mm, giro 340 mm y 250 kg. "
-                "La longitud de unos 733 mm y la masa nominal de 27,71 kg "
-                "quedan dentro de esos dos límites. Falta comprobar en CAD "
-                "la envolvente de giro alrededor del eje de muñequilla frente "
-                "al diámetro de giro publicado; no se declara el encaje "
-                "completo. No selecciona la máquina ni su ciclo."
+                f"La caja archivada del cuerpo de estudio mide {r3(length_mm)} mm "
+                f"y la masa nominal es {r3(mass_kg)} kg. Alrededor de los ejes de "
+                "muñequilla, en y = 0 y z = ±44 mm, la esquina de esa caja queda "
+                f"a {r3(swing_radius)} mm, diámetro {r3(2.0 * swing_radius)} mm, "
+                "dentro de los 340 mm publicados. La caja contiene el sólido, así "
+                "que el cuerpo también. No incluye platos, inductor ni ducha, y "
+                "no selecciona la máquina ni su ciclo."
             ),
         },
         "rectificado": {

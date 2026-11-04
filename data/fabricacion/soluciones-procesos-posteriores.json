@@ -746,7 +746,7 @@
       "total_sin_revenido_ni_manipulacion": 297.914,
       "limite": "No usa los 60 s mínimos de la FLEX."
     },
-    "envolvente_publicada_de_referencia": "La ficha FLEX 1.5 publica 1500 mm, giro 340 mm y 250 kg. La longitud de unos 733 mm y la masa nominal de 27,71 kg quedan dentro de esos dos límites. Falta comprobar en CAD la envolvente de giro alrededor del eje de muñequilla frente al diámetro de giro publicado; no se declara el encaje completo. No selecciona la máquina ni su ciclo."
+    "envolvente_publicada_de_referencia": "La ficha FLEX 1.5 publica 1500 mm, giro 340 mm y 250 kg. La caja archivada del cuerpo de estudio mide 726.7 mm y la masa nominal es 27.706 kg. Alrededor de los ejes de muñequilla, en y = 0 y z = ±44 mm, la esquina de esa caja queda a 145.437 mm, diámetro 290.875 mm, dentro de los 340 mm publicados. La caja contiene el sólido, así que el cuerpo también. No incluye platos, inductor ni ducha, y no selecciona la máquina ni su ciclo."
   },
   "rectificado": {
     "estado": "receta_inicial_de_estudio",
@@ -955,6 +955,6 @@
     "results/definicion-piezas/longitudes-cule02.json": "b4933764dc02ee984db2ad8512b7e7ac109d358a13cc949f01e3de167c588314",
     "data/emplazamiento/produccion-preliminar.json": "7e73af77e63e3e5f57a0c6771ae0169f485f337da2550e24a0396ff278d85cf2",
     "data/fabricacion/cobertura-desbarbado-redes-2026-11-04.json": "1cf987841ca89afdd25fb61977450da366498fc8bfb04d0c229cfac1c43efd09",
-    "scripts/calcular_soluciones_procesos_posteriores.py": "0ff1e7bd4b3ff3ebd868d11787808af78ae3415b3ad5598fdb2097117bf2eb4d"
+    "scripts/calcular_soluciones_procesos_posteriores.py": "0b8d6ea66c4ddca9874b64fe14f288b8ac404c12b0730e769db9f024cc36943d"
   }
 }
