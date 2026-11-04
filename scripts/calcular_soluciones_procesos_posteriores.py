@@ -1091,7 +1091,17 @@ def main():
                 "probeta": (
                     "Mismo diámetro y la misma reserva. Tres HRC y un perfil "
                     "hasta el cruce de 450 HV, antes y después de rectificar "
-                    "la retirada extrema de la probeta."
+                    "la retirada extrema de la probeta. Ese cruce y los 2,0 mm "
+                    "son el límite del estudio. La magnitud de inducción en "
+                    "UNE-EN ISO 18203:2022 es la profundidad de endurecimiento "
+                    "superficial, leída en la curva de dureza sobre una sección "
+                    "normal a la superficie. Su tabla, solo en HV, recomienda "
+                    "450 HV cuando la dureza superficial mínima es 550–575 HV. "
+                    "EN ISO 18203:2026 sustituye a EN ISO 18203:2022 y avisa de "
+                    "que su tabla no convierte durezas. Para una dureza "
+                    "superficial mínima de 54 HRC recomienda 475 HV; 450 HV es "
+                    "la fila de 53 HRC. La adopción nacional de 2026 sigue como "
+                    "PNE-EN ISO 18203. No se adopta 475 HV ni se archiva el PDF."
                 ),
                 "pieza": (
                     "No se hace un HRC en el llano: la huella es incompatible "

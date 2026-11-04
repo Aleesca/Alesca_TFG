@@ -61,7 +61,7 @@
       "afirmaciones_respaldadas": [
         "ISO 18203:2026 establece método para medir profundidad de endurecimiento superficial, incluido el producido por inducción"
       ],
-      "limites": "La ficha pública informa el alcance, no proporciona íntegro el método ni fija un valor requerido para esta pieza. La página oficial bloqueó descarga directa (HTTP 403); consultar/obtener la norma antes de fijar método contractual.",
+      "limites": "La ficha pública informa el alcance y no fija la profundidad de esta pieza. El 2026-11-04 se leyó el visor suscrito de UNE-EN ISO 18203:2022 y de EN ISO 18203:2026; el PDF no se archivó.",
       "tipo": "norma primaria ISO"
     },
     {
@@ -342,15 +342,16 @@
       "limites": "No fija límites de aceptación para el diseño."
     },
     {
-      "localizador": "ficha AENOR: fecha 2026-01-27, ISO En Vigor; equivalencia listada como PNE-EN",
+      "localizador": "visor AENORmas, 2026-11-04: UNE/N0070595 y CEN/79449; PDF no archivado",
       "afirmaciones_respaldadas": [
-        "ISO 18203:2026 trata medición de profundidad de capas endurecidas por inducción; en la ficha consultada la adopción UNE aún figura como PNE, por lo que no se presenta como UNE vigente."
+        "UNE-EN ISO 18203:2022 define la profundidad de endurecimiento superficial como la distancia normal a la superficie hasta un límite de dureza especificado. Su tabla, solo en HV, recomienda 450 HV si la dureza superficial mínima es 550–575 HV.",
+        "EN ISO 18203:2026 sustituye a EN ISO 18203:2022. Su tabla recomienda 475 HV si la dureza superficial mínima es 54 HRC y asigna 450 HV a 53 HRC. Advierte que no sirve para convertir durezas. La adopción nacional de 2026 sigue como PNE-EN ISO 18203."
       ],
       "url": "https://tienda.aenor.com/p/norma-iso-18203-2026-089021",
       "archivo_local": "aenor-une-en-iso-18203-2026.html",
-      "cita": "ISO 18203:2026; Identidad PNE-EN ISO 18203",
+      "cita": "UNE-EN ISO 18203:2022, definición de SHD y tabla 1; EN ISO 18203:2026, tabla 1",
       "id": "aenor-18203-status",
-      "limites": "Antes de emitir requisito UNE, verificar publicación y ratificación UNE posterior. El método no fija la profundidad requerida."
+      "limites": "No se archiva el articulado. 450 HV y 2,0 mm siguen siendo el límite del estudio. No se adopta el límite recomendado de 475 HV ni se usa la tabla como conversión HRC–HV."
     }
   ],
   "comprobaciones_adicionales": [

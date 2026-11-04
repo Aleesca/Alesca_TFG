@@ -737,7 +737,7 @@
       "revenido": "Salir en 54–58 HRC no omite el revenido. R es la residencia de carga, calentamiento, permanencia, enfriamiento y descarga. La ficha Ovako del 42CrMo4, revisada el 2026-11-02, recomienda tras la inducción un alivio a 150–180 °C en aire y no publica permanencia ni demora. Esa banda no adopta 170 °C durante 2 h: 7200 s sería solo esa permanencia. Sin permanencia, recurso y piezas que compartan el ciclo no hay cota superior. R = 0 no libera el ciclo."
     },
     "controles": {
-      "probeta": "Mismo diámetro y la misma reserva. Tres HRC y un perfil hasta el cruce de 450 HV, antes y después de rectificar la retirada extrema de la probeta.",
+      "probeta": "Mismo diámetro y la misma reserva. Tres HRC y un perfil hasta el cruce de 450 HV, antes y después de rectificar la retirada extrema de la probeta. Ese cruce y los 2,0 mm son el límite del estudio. La magnitud de inducción en UNE-EN ISO 18203:2022 es la profundidad de endurecimiento superficial, leída en la curva de dureza sobre una sección normal a la superficie. Su tabla, solo en HV, recomienda 450 HV cuando la dureza superficial mínima es 550–575 HV. EN ISO 18203:2026 sustituye a EN ISO 18203:2022 y avisa de que su tabla no convierte durezas. Para una dureza superficial mínima de 54 HRC recomienda 475 HV; 450 HV es la fila de 53 HRC. La adopción nacional de 2026 sigue como PNE-EN ISO 18203. No se adopta 475 HV ni se archiva el PDF.",
       "pieza": "No se hace un HRC en el llano: la huella es incompatible con Ra ≤ 0,20 µm y con la redondez. Cada pieza conserva la identidad de receta y la retirada medida. La dureza de esa pieza no queda medida.",
       "nucleo": "En la receta elegida el nudo de cálculo a 6 mm queda a menos de 15 K del tope de 700 °C. Si la probeta muestra el núcleo reaustenizado, se ensaya mayor flujo y menor tiempo, respetando el tope superficial de 1050 °C; no se extrapola sin recalcular.",
       "distorsion": "Tras el temple, la retirada necesaria para limpiar el muñón tiene que seguir dentro de 0,15–0,45 mm. Si no, se retiene antes de rectificar."
@@ -1091,6 +1091,6 @@
     "results/definicion-piezas/longitudes-cule02.json": "b4933764dc02ee984db2ad8512b7e7ac109d358a13cc949f01e3de167c588314",
     "data/emplazamiento/produccion-preliminar.json": "7e73af77e63e3e5f57a0c6771ae0169f485f337da2550e24a0396ff278d85cf2",
     "data/fabricacion/cobertura-desbarbado-redes-2026-11-04.json": "1cf987841ca89afdd25fb61977450da366498fc8bfb04d0c229cfac1c43efd09",
-    "scripts/calcular_soluciones_procesos_posteriores.py": "132e40a95637eb1cf6b8ef7471fb458a27f6ca9be555bf83682a5a5cd6c03e83"
+    "scripts/calcular_soluciones_procesos_posteriores.py": "f40ba99bbd2d6b8e970606fc57193a75590c260241cd5d4c62aa79cc08084620"
   }
 }
