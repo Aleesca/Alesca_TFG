@@ -1747,7 +1747,7 @@
     "data/emplazamiento/produccion-preliminar.json": "ea4c4594b52916f0777fdd2b426ef8615e75cf5107f9b8e43fcb7ba6688297bc",
     "data/fabricacion/cobertura-desbarbado-redes-2026-11-04.json": "1cf987841ca89afdd25fb61977450da366498fc8bfb04d0c229cfac1c43efd09",
     "data/fabricacion/condiciones-bano-horno.json": "4f3a545fae005eff547e118ee45d174db5d00823f91a98ae00e7a7c05a8f5edd",
-    "data/fabricacion/geometria-termica-ciguenal.json": "7f9724692189f965f6ba0c7dedfd1b9fb1c6cd0b69a0959d14913a66361f963b",
+    "data/fabricacion/geometria-termica-ciguenal.json": "45102fb758bfeff29ef8ff00ed32f7acfed454149326c276c745ee294e6f2adf",
     "scripts/calcular_bano_horno.py": "97657c28086dfe635479469f391400159906a2bdcca0c0ab20da288e56e07a16",
     "scripts/calcular_soluciones_procesos_posteriores.py": "1faefc3dfac837ed26dfec8abafe1cc0a86067e849734e67d2a0ab499aab25b9"
   }

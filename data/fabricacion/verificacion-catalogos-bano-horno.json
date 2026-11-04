@@ -1,0 +1,552 @@
+{
+  "estado": "referencias_de_estudio_comprobadas_con_limites_explicitos",
+  "ducha": {
+    "modelo": "AAU 2780 B31",
+    "boquillas_activas": 4,
+    "caudal_agua_interpolado_a_4bar_L_min": 360.2665679743265,
+    "caudal_agua_tabla_a_5bar_L_min": 404.0,
+    "caudal_inferior_con_reserva_L_min": 342.25323957561017,
+    "caudal_termico_requerido_L_min": 287.8045080164955,
+    "margen_fraccional_sobre_requerido": 0.18918651390962204,
+    "cumple_caudal_con_reserva_de_estudio": true,
+    "caida_caudal_max_desde_agua_a_4bar_fraccion": 0.2011345664552333,
+    "cota_retorno_medio_C_inicio_30_7_sin_enfriador": 39.18093405886453,
+    "fundamento_cota_retorno": "Máximo del tanque con toda la energía de diseño y sin enfriador, más la subida media de la peor zona al caudal inferior de catálogo. Combina máximos aunque ocurran en zonas distintas. Conserva tanque perfectamente mezclado, arranque <=30,7 °C y excluye calor auxiliar no medido. Condicionada a que el PAG entregue al menos este caudal y conserve la capacidad térmica de diseño.",
+    "interfaz_bomba_en_5bar_L_min": 404.0,
+    "potencia_hidraulica_ideal_5bar_kW": 3.3666666666666667,
+    "holgura_min_cuerpos_a_caja_global_mm": 6.300000000000011,
+    "zonas": [
+      {
+        "zona": 1,
+        "centro_xyz_mm": [
+          -602.0,
+          0,
+          0
+        ],
+        "angulo_cono_requerido_grados": 42.56092042357382,
+        "sector_visible_sin_autoocultacion_cilindro": true,
+        "cumple_cono_ideal": true,
+        "posiciones_boquillas": [
+          {
+            "azimut_grados": 0.0,
+            "salida_xyz_mm": [
+              -602.0,
+              132.3,
+              0.0
+            ],
+            "holgura_separacion_caja_global_mm": 56.30000000000001
+          },
+          {
+            "azimut_grados": 90.0,
+            "salida_xyz_mm": [
+              -602.0,
+              8.101038576359742e-15,
+              132.3
+            ],
+            "holgura_separacion_caja_global_mm": 52.30000000000001
+          },
+          {
+            "azimut_grados": 180.0,
+            "salida_xyz_mm": [
+              -602.0,
+              -132.3,
+              1.6202077152719484e-14
+            ],
+            "holgura_separacion_caja_global_mm": 56.30000000000001
+          },
+          {
+            "azimut_grados": 270.0,
+            "salida_xyz_mm": [
+              -602.0,
+              -2.4303115729079226e-14,
+              -132.3
+            ],
+            "holgura_separacion_caja_global_mm": 52.30000000000001
+          }
+        ]
+      },
+      {
+        "zona": 2,
+        "centro_xyz_mm": [
+          -526.0,
+          0,
+          44
+        ],
+        "angulo_cono_requerido_grados": 30.470870165641728,
+        "sector_visible_sin_autoocultacion_cilindro": true,
+        "cumple_cono_ideal": true,
+        "posiciones_boquillas": [
+          {
+            "azimut_grados": 0.0,
+            "salida_xyz_mm": [
+              -526.0,
+              130.3,
+              44.0
+            ],
+            "holgura_separacion_caja_global_mm": 54.30000000000001
+          },
+          {
+            "azimut_grados": 90.0,
+            "salida_xyz_mm": [
+              -526.0,
+              7.978573896445007e-15,
+              174.3
+            ],
+            "holgura_separacion_caja_global_mm": 94.30000000000001
+          },
+          {
+            "azimut_grados": 180.0,
+            "salida_xyz_mm": [
+              -526.0,
+              -130.3,
+              44.000000000000014
+            ],
+            "holgura_separacion_caja_global_mm": 54.30000000000001
+          },
+          {
+            "azimut_grados": 270.0,
+            "salida_xyz_mm": [
+              -526.0,
+              -2.3935721689335018e-14,
+              -86.30000000000001
+            ],
+            "holgura_separacion_caja_global_mm": 6.300000000000011
+          }
+        ]
+      },
+      {
+        "zona": 3,
+        "centro_xyz_mm": [
+          -469.0,
+          0,
+          0
+        ],
+        "angulo_cono_requerido_grados": 29.16030791562229,
+        "sector_visible_sin_autoocultacion_cilindro": true,
+        "cumple_cono_ideal": true,
+        "posiciones_boquillas": [
+          {
+            "azimut_grados": 0.0,
+            "salida_xyz_mm": [
+              -469.0,
+              132.3,
+              0.0
+            ],
+            "holgura_separacion_caja_global_mm": 56.30000000000001
+          },
+          {
+            "azimut_grados": 90.0,
+            "salida_xyz_mm": [
+              -469.0,
+              8.101038576359742e-15,
+              132.3
+            ],
+            "holgura_separacion_caja_global_mm": 52.30000000000001
+          },
+          {
+            "azimut_grados": 180.0,
+            "salida_xyz_mm": [
+              -469.0,
+              -132.3,
+              1.6202077152719484e-14
+            ],
+            "holgura_separacion_caja_global_mm": 56.30000000000001
+          },
+          {
+            "azimut_grados": 270.0,
+            "salida_xyz_mm": [
+              -469.0,
+              -2.4303115729079226e-14,
+              -132.3
+            ],
+            "holgura_separacion_caja_global_mm": 52.30000000000001
+          }
+        ]
+      },
+      {
+        "zona": 4,
+        "centro_xyz_mm": [
+          -412.0,
+          0,
+          -44
+        ],
+        "angulo_cono_requerido_grados": 30.470870165641703,
+        "sector_visible_sin_autoocultacion_cilindro": true,
+        "cumple_cono_ideal": true,
+        "posiciones_boquillas": [
+          {
+            "azimut_grados": 0.0,
+            "salida_xyz_mm": [
+              -412.0,
+              130.3,
+              -44.0
+            ],
+            "holgura_separacion_caja_global_mm": 54.30000000000001
+          },
+          {
+            "azimut_grados": 90.0,
+            "salida_xyz_mm": [
+              -412.0,
+              7.978573896445007e-15,
+              86.30000000000001
+            ],
+            "holgura_separacion_caja_global_mm": 6.300000000000011
+          },
+          {
+            "azimut_grados": 180.0,
+            "salida_xyz_mm": [
+              -412.0,
+              -130.3,
+              -43.999999999999986
+            ],
+            "holgura_separacion_caja_global_mm": 54.30000000000001
+          },
+          {
+            "azimut_grados": 270.0,
+            "salida_xyz_mm": [
+              -412.0,
+              -2.3935721689335018e-14,
+              -174.3
+            ],
+            "holgura_separacion_caja_global_mm": 94.30000000000001
+          }
+        ]
+      },
+      {
+        "zona": 5,
+        "centro_xyz_mm": [
+          -355.0,
+          0,
+          0
+        ],
+        "angulo_cono_requerido_grados": 29.160307915622305,
+        "sector_visible_sin_autoocultacion_cilindro": true,
+        "cumple_cono_ideal": true,
+        "posiciones_boquillas": [
+          {
+            "azimut_grados": 0.0,
+            "salida_xyz_mm": [
+              -355.0,
+              132.3,
+              0.0
+            ],
+            "holgura_separacion_caja_global_mm": 56.30000000000001
+          },
+          {
+            "azimut_grados": 90.0,
+            "salida_xyz_mm": [
+              -355.0,
+              8.101038576359742e-15,
+              132.3
+            ],
+            "holgura_separacion_caja_global_mm": 52.30000000000001
+          },
+          {
+            "azimut_grados": 180.0,
+            "salida_xyz_mm": [
+              -355.0,
+              -132.3,
+              1.6202077152719484e-14
+            ],
+            "holgura_separacion_caja_global_mm": 56.30000000000001
+          },
+          {
+            "azimut_grados": 270.0,
+            "salida_xyz_mm": [
+              -355.0,
+              -2.4303115729079226e-14,
+              -132.3
+            ],
+            "holgura_separacion_caja_global_mm": 52.30000000000001
+          }
+        ]
+      },
+      {
+        "zona": 6,
+        "centro_xyz_mm": [
+          -298.0,
+          0,
+          -44
+        ],
+        "angulo_cono_requerido_grados": 30.470870165641728,
+        "sector_visible_sin_autoocultacion_cilindro": true,
+        "cumple_cono_ideal": true,
+        "posiciones_boquillas": [
+          {
+            "azimut_grados": 0.0,
+            "salida_xyz_mm": [
+              -298.0,
+              130.3,
+              -44.0
+            ],
+            "holgura_separacion_caja_global_mm": 54.30000000000001
+          },
+          {
+            "azimut_grados": 90.0,
+            "salida_xyz_mm": [
+              -298.0,
+              7.978573896445007e-15,
+              86.30000000000001
+            ],
+            "holgura_separacion_caja_global_mm": 6.300000000000011
+          },
+          {
+            "azimut_grados": 180.0,
+            "salida_xyz_mm": [
+              -298.0,
+              -130.3,
+              -43.999999999999986
+            ],
+            "holgura_separacion_caja_global_mm": 54.30000000000001
+          },
+          {
+            "azimut_grados": 270.0,
+            "salida_xyz_mm": [
+              -298.0,
+              -2.3935721689335018e-14,
+              -174.3
+            ],
+            "holgura_separacion_caja_global_mm": 94.30000000000001
+          }
+        ]
+      },
+      {
+        "zona": 7,
+        "centro_xyz_mm": [
+          -241.0,
+          0,
+          0
+        ],
+        "angulo_cono_requerido_grados": 29.16030791562229,
+        "sector_visible_sin_autoocultacion_cilindro": true,
+        "cumple_cono_ideal": true,
+        "posiciones_boquillas": [
+          {
+            "azimut_grados": 0.0,
+            "salida_xyz_mm": [
+              -241.0,
+              132.3,
+              0.0
+            ],
+            "holgura_separacion_caja_global_mm": 56.30000000000001
+          },
+          {
+            "azimut_grados": 90.0,
+            "salida_xyz_mm": [
+              -241.0,
+              8.101038576359742e-15,
+              132.3
+            ],
+            "holgura_separacion_caja_global_mm": 52.30000000000001
+          },
+          {
+            "azimut_grados": 180.0,
+            "salida_xyz_mm": [
+              -241.0,
+              -132.3,
+              1.6202077152719484e-14
+            ],
+            "holgura_separacion_caja_global_mm": 56.30000000000001
+          },
+          {
+            "azimut_grados": 270.0,
+            "salida_xyz_mm": [
+              -241.0,
+              -2.4303115729079226e-14,
+              -132.3
+            ],
+            "holgura_separacion_caja_global_mm": 52.30000000000001
+          }
+        ]
+      },
+      {
+        "zona": 8,
+        "centro_xyz_mm": [
+          -184.0,
+          0,
+          44
+        ],
+        "angulo_cono_requerido_grados": 30.470870165641728,
+        "sector_visible_sin_autoocultacion_cilindro": true,
+        "cumple_cono_ideal": true,
+        "posiciones_boquillas": [
+          {
+            "azimut_grados": 0.0,
+            "salida_xyz_mm": [
+              -184.0,
+              130.3,
+              44.0
+            ],
+            "holgura_separacion_caja_global_mm": 54.30000000000001
+          },
+          {
+            "azimut_grados": 90.0,
+            "salida_xyz_mm": [
+              -184.0,
+              7.978573896445007e-15,
+              174.3
+            ],
+            "holgura_separacion_caja_global_mm": 94.30000000000001
+          },
+          {
+            "azimut_grados": 180.0,
+            "salida_xyz_mm": [
+              -184.0,
+              -130.3,
+              44.000000000000014
+            ],
+            "holgura_separacion_caja_global_mm": 54.30000000000001
+          },
+          {
+            "azimut_grados": 270.0,
+            "salida_xyz_mm": [
+              -184.0,
+              -2.3935721689335018e-14,
+              -86.30000000000001
+            ],
+            "holgura_separacion_caja_global_mm": 6.300000000000011
+          }
+        ]
+      },
+      {
+        "zona": 9,
+        "centro_xyz_mm": [
+          -110.24999999999986,
+          0,
+          0
+        ],
+        "angulo_cono_requerido_grados": 40.840278748130956,
+        "sector_visible_sin_autoocultacion_cilindro": true,
+        "cumple_cono_ideal": true,
+        "posiciones_boquillas": [
+          {
+            "azimut_grados": 0.0,
+            "salida_xyz_mm": [
+              -110.24999999999986,
+              132.3,
+              0.0
+            ],
+            "holgura_separacion_caja_global_mm": 56.30000000000001
+          },
+          {
+            "azimut_grados": 90.0,
+            "salida_xyz_mm": [
+              -110.24999999999986,
+              8.101038576359742e-15,
+              132.3
+            ],
+            "holgura_separacion_caja_global_mm": 52.30000000000001
+          },
+          {
+            "azimut_grados": 180.0,
+            "salida_xyz_mm": [
+              -110.24999999999986,
+              -132.3,
+              1.6202077152719484e-14
+            ],
+            "holgura_separacion_caja_global_mm": 56.30000000000001
+          },
+          {
+            "azimut_grados": 270.0,
+            "salida_xyz_mm": [
+              -110.24999999999986,
+              -2.4303115729079226e-14,
+              -132.3
+            ],
+            "holgura_separacion_caja_global_mm": 52.30000000000001
+          }
+        ]
+      }
+    ],
+    "alcance": "Caudales de agua a presión en cada boquilla, un cabezal de cuatro salidas activo por zona. Cobertura de cilindro ideal; no asegura flujo incidente uniforme, ángulo con PAG ni cobertura real de radios. La holgura es de los cuerpos de boquilla, sin colector, racores, soporte o inductor. A 100 mm existe sobrepulverización: no se supone que todo el caudal moja el llano. La demanda térmica es del retorno recogido."
+  },
+  "horno": {
+    "modelo": "LGP 4/500",
+    "holguras_totales_H_W_D_mm": [
+      550.0,
+      600.0,
+      73.29999999999995
+    ],
+    "margen_carga_por_balda_kg": 17.1197156677666,
+    "cumple_camara_y_carga_por_balda": true,
+    "balda_a_incorporar": true,
+    "alcance": "Ajuste a cámara nominal y carga publicada. La envolvente del útil es una condición de diseño; no se conocen intrusiones de guías, balda y puerta ni dimensiones útiles de la balda.",
+    "uniformidad_a_temperatura_proceso_garantizada_por_esta_ficha": false,
+    "velocidad_aire_proceso_publicada": false,
+    "potencia_catalogo_kW": 9.0,
+    "alcance_termico": "No se convierte el calentamiento vacío de 60 min ni ±5 °C a 250 °C en ciclo cargado o uniformidad a 177 °C. El R térmico sigue condicionado al contorno prescrito en condiciones-bano-horno.json."
+  },
+  "manipulacion": {
+    "modelo_eje": "ELGA-TB-RF-120-1000-20H-L",
+    "modelo_motor_referencia": "EMMT-AS-100-L-HS-RS",
+    "masa_movil_max_kg": 32.8802843322334,
+    "centro_masa_pieza_con_reserva_xyz_mm": [
+      -369.01860541432336,
+      -0.011729776500218935,
+      -0.002115178365650763
+    ],
+    "guia": {
+      "peso_N": 322.44544034669667,
+      "fuerza_inercial_N": 8.22007108305835,
+      "momentos_Nm": {
+        "Mx": 1.6122272017334833,
+        "My": 195.1112784246297,
+        "Mz": 0.04110035541529175
+      },
+      "factor_combinado_con_coeficiente": 0.9645411680690069,
+      "cumple_carga_combinada_catalogo": true
+    },
+    "inercia_eje_y_carga_kg_m2": 0.02891439618924105,
+    "inercia_motor_y_freno_incluida_kg_m2": 0.000577,
+    "inercia_adaptador_kg_m2": 0.000147,
+    "par_con_coeficiente_Nm": 6.564313743832142,
+    "velocidad_motor_rpm": 36.36363636363636,
+    "cumple_limite_par_eje": true,
+    "cumple_limite_par_adaptador": true,
+    "interfaz_motor_adaptador": {
+      "codigo_motor": "100A",
+      "codigo_adaptador": "100A",
+      "coinciden_codigos_publicados": true,
+      "combinacion_exacta_en_tabla_fabricante": false,
+      "combinacion_homologada_acreditada": false,
+      "limite": "Coincidencia de códigos documentados por separado; no acredita la combinación exacta ni el montaje integral. Comprobar planos e interfaz del conjunto antes de su adopción definitiva."
+    },
+    "par_calculado_sin_coeficiente_Nm": 3.282156871916071,
+    "margen_par_nominal_motor_Nm": 0.6356862561678582,
+    "margen_par_reposo_motor_Nm": 4.235686256167859,
+    "ambiente_motor_estudio_C": 20.0,
+    "ambiente_prescrito_dentro_de_limite_ficha": true,
+    "condiciones_instalacion_motor_verificadas_fisicamente": false,
+    "condiciones_instalacion_motor": "Ambiente 20 °C, altitud <=1000 m y montaje térmico equivalente a placa de acero 300x300x20 mm: condiciones prescritas, no mediciones ni montaje comprobado.",
+    "carrera_min_para_franquear_pieza_mm": 786.7,
+    "cumple_carrera_geometrica_minima": true,
+    "tiempo_por_trayecto_s": 10.4,
+    "carga_o_descarga_s": 64.8,
+    "alcance": "Transferencia horizontal a cota común, masa total móvil incluyendo útiles <=32,881 kg, ex<=0,6 m, |ey|<=0,005 m, ez<=0,2 m. Factor de carga 2 aplicado a la suma combinada de guía y al par. El par incluye las inercias de eje, carga, motor y adaptador; este motor no lleva freno y su término de inercia de freno es cero. No incluye fuerzas de proceso o choques. Motor fijo exterior: no se añade su masa al carro. Comparación de pares de ficha, sin curva continua del conjunto, disponibilidad o accionamiento eléctrico cualificados. Los 44 s auxiliares siguen siendo presupuesto, no cronometraje."
+  },
+  "escenario_carrera_catalogo": {
+    "tramos_R_s": {
+      "carga_s": 64.8,
+      "calentamiento_s": 13954.717153889545,
+      "permanencia_s": 3600.0,
+      "enfriamiento_s": 8988.545735958862,
+      "descarga_s": 64.8
+    },
+    "R_condicionado_s": 26672.862889848406,
+    "cambio_sobre_R_base_s": 8.0,
+    "adoptado_como_R_base": false,
+    "limite": "Solo sustituye recorridos de 0,8 por 1 m; conserva las hipótesis térmicas prescritas y 44 s auxiliares. No acredita el R del Carbolite."
+  },
+  "pendientes_concretos": [
+    "Mezcla PAG concreta: curva de caudal y ángulo de las cuatro boquillas con esa dilución a 4–5 bar; curva h(T) y respuesta metalúrgica.",
+    "Colector, accesorios e inductor: comprobar la envolvente conjunta; la holgura mínima de 6,3 mm solo corresponde al cuerpo de boquilla.",
+    "Horno: balda y soporte dentro de la envolvente prescrita; mapa cargado a 177 °C y velocidad local que respalden el R.",
+    "Manipulación: plano de útil dentro de 5 kg y de la envolvente de carga; puerta/agarre/control dentro de 44 s; montaje térmico y compatibilidad eléctrica del EMMT antes de compra."
+  ],
+  "entradas_sha256": {
+    "data/fabricacion/catalogos-bano-horno.json": "62c6bfa3b7172d8913cec7d5695046dacdf955baac98fcea73d50e532853531d",
+    "data/fabricacion/soluciones-procesos-posteriores.json": "655ed8eb9ed04689ededd30748976c7daea54e78d3251e2f0f9894f74d7fb063",
+    "data/fabricacion/geometria-termica-ciguenal.json": "45102fb758bfeff29ef8ff00ed32f7acfed454149326c276c745ee294e6f2adf",
+    "scripts/calcular_catalogos_bano_horno.py": "8b6c4e300dc958b4757dbc75669bd35643c3e98491ddbd383e4741168106c216"
+  }
+}

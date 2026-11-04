@@ -2230,11 +2230,11 @@ Si se traslada también el útil de 5 kg, la masa movida considerada es
 32,880 kg. Newton da un mínimo de **8,220 N inerciales** a 0,25 m/s²,
 sin rozamiento. Para una elevación vertical con esa aceleración hacia
 arriba se necesitan al menos **330,666 N**, y a 0,1 m/s la potencia
-gravitatoria es **32,245 W**. Son demandas mínimas del cuerpo trasladado,
-no una verificación de un actuador: faltan la masa de sus mecanismos,
-fricción, transmisión, pérdidas, carrera real y coeficiente de seguridad.
-La cinemática prescrita y estos mínimos pueden calcularse; no prueban
-que una puerta, pinza o robot todavía no definido los cumpla.
+gravitatoria es **32,245 W**. Son demandas mínimas del cuerpo trasladado.
+La comprobación de un eje concreto, con inercia, resistencia en vacío,
+transmisión, carrera y coeficiente de carga, se desarrolla en la
+configuración de catálogo de abajo. La capacidad del eje no verifica
+por sí sola la puerta, el agarre o los plazos auxiliares.
 El refinamiento de 0,25 a 0,125 K cambia las rampas menos
 de 0,001 s; se comprueban además el balance del baño y la solución
 analítica de Newton con conductancia constante. El JSON conserva la
@@ -2256,6 +2256,141 @@ plazos de manipulación en la instalación elegida. Estos pendientes impiden
 declarar una receta industrial completa. No dejan vacíos numéricos en
 este dimensionamiento térmico, cuyas condiciones están prescritas, pero
 sí condicionan su validez física y su transferencia a producción.
+
+### Configuración de referencia con catálogos europeos
+
+La [configuración de equipos](../data/fabricacion/catalogos-bano-horno.json)
+y su [verificación calculada](../data/fabricacion/verificacion-catalogos-bano-horno.json)
+concretan las interfaces del estudio. Se reproducen con
+`scripts/uv.ps1 run --locked python scripts/calcular_catalogos_bano_horno.py`.
+Las fichas originales están en el almacén externo C8, identificadas en el
+JSON de configuración. Son referencias para diseñar; no constituyen una
+compra ni una cualificación del proceso.
+
+**Ducha: cuatro PNR Italia AAU 2780 B31**, cono lleno de 90°, conexión
+1″ BSP y AISI 316L. Se prescribe un único cabezal activo con cuatro salidas
+cardinales alrededor del muñón, centradas axialmente y a 100 mm de la
+superficie. El cabezal sigue los nueve centros medidos, incluidas las
+muñequillas excéntricas de ±44 mm. El resultado guarda las 36 posiciones
+de salida que debe alcanzar el cabezal; no representa 36 boquillas activas.
+
+La fila AAx 2780 de la p. 19 del
+[catálogo PNR](https://www.pnr.eu/wp-content/uploads/2024/06/PNR-ITALIA-catalogue-nozzles-accessories.pdf)
+da 63,7, 78 y 101 L/min por salida a 2, 3 y 5 bar **con agua**.
+Interpolando `Q=k√p` con el menor coeficiente de esas filas se obtienen
+**360,267 L/min a 4 bar** para las cuatro salidas; a 5 bar la tabla da
+**404 L/min**. Después de reservar un 5 % quedan **342,253 L/min**,
+un **18,92 %** por encima de los 287,805 L/min térmicos requeridos.
+El 5 % es una reserva de estudio, no una corrección certificada para PAG.
+La presión debe existir en las cuatro entradas: a 5 bar la interfaz de
+bomba exige **404 L/min más las pérdidas del circuito**, con potencia
+hidráulica ideal de **3,367 kW**, sin rendimiento ni pérdidas añadidos.
+No se selecciona una bomba a partir de esa potencia ideal.
+Con el caudal inferior de 342,253 L/min, el máximo de tanque del caso sin
+enfriador que arranca a 30,7 °C (34,976 °C) más la subida media de la
+peor zona da una **cota de retorno medio de 39,181 °C**, inferior a 40 °C.
+Esta combinación de máximos es conservadora dentro del balance de tanque
+mezclado, con la energía de diseño y sin calor auxiliar; sigue condicionada
+al caudal y capacidad térmica reales de la mezcla.
+
+Para cada sector de ±45°, el cono necesario se obtiene maximizando
+`tan²θ=(s²+r² sin²δ)/(R−r cosδ)²`, con `s=(ancho+3)/2`,
+`R=r+100 mm` y visibilidad `R cosδ>r`. El caso mayor exige
+**42,561° de apertura completa**, frente a los 90° nominales.
+Así queda comprobada la cobertura geométrica del cilindro ideal, incluido
+el margen axial de 1,5 mm por extremo. No demuestra densidad uniforme de
+impacto ni la cobertura real de los radios. La distancia de 100 mm genera
+sobrepulverización: el caudal total recogido no se identifica con el que
+incide en el llano ni demuestra el coeficiente de temple `h(T)`.
+
+El cuerpo BSP mide 27 mm de largo y 45 mm de diámetro, con llave de
+40 mm; se envuelve también el hexágono en el cálculo de interferencias.
+La separación mínima entre esos cuerpos y la caja global del cigüeñal es
+**6,3 mm**. Esta comprobación excluye colector, racores, soportes e
+inductor, cuyos volúmenes deberán respetar ese espacio. No se confunde el
+diámetro exterior de 45 mm con un orificio de salida.
+
+**Horno: Carbolite Gero LGP 4/500**, referencia europea con cámara
+800 × 800 × 800 mm y 9 kW eléctricos. La
+[ficha oficial, p. 4](https://www.carbolite.com/files/450711/product-data-sheet-lgp.pdf)
+admite **50 kg por balda**: la pieza con reserva y el máximo de 5 kg de
+útiles suman **32,880 kg**, dejando **17,120 kg** de margen.
+Se prescribe para pieza y soportes una envolvente máxima H × W × D de
+250 × 200 × 726,7 mm; las holguras totales respecto a la cámara son
+550, 600 y **73,3 mm**. Esa envolvente es un requisito del útil, no un útil
+ya construido. Debe incorporarse una balda apropiada: la dotación de
+catálogo es cero. La cámara nominal no acredita las intrusiones de balda,
+guías y puerta ni sus dimensiones útiles.
+
+La estabilidad publicada es ±0,5 °C y la uniformidad **±5 °C a 250 °C**.
+Ninguna garantiza el contorno 177±3 °C del cálculo. Tampoco se publica la
+velocidad local del aire. Por tanto queda comprobado el encaje nominal y
+la carga, pero **no se sustituye R por los 60 min de calentamiento del
+catálogo** ni se presenta el horno como térmicamente cualificado a 177 °C.
+El mapa cargado y la velocidad local son condiciones concretas de
+aceptación del horno, junto con el criterio de temperatura de pieza ya
+definido arriba. El ciclo sigue exigiendo medir carga representativa.
+
+**Transferencia: Festo ELGA-TB-RF-120-1000-20H-L**, horizontal, a cota
+común y exterior al horno. Se usa el carro largo **L** y la guía **RF**
+del [catálogo 2013/09, pp. 24–28](https://ftp.festo.com/public/pneumatic/SOFTWARE_SERVICE/Documentation/2013/EN/ELGA-TB_EN.PDF).
+El carro estándar tiene la mitad de capacidad My/Mz y no pasa esta
+comprobación. La carrera de 1.000 mm supera los **786,7 mm** mínimos
+obtenidos de la longitud de pieza más 30 mm de separación en cada extremo;
+el montaje completo debe mantener esa carrera libre.
+
+Se limita la masa móvil, incluyendo todos los útiles y adaptadores, a
+32,880 kg, y la posición de su centro de carga respecto al carro a
+`ex≤0,6 m`, `|ey|≤0,005 m`, `ez≤0,2 m`. La medición de Fusion y la
+reserva de mecanizado sitúan el centro de masa de la pieza en
+`x=−369,019 mm`, prácticamente sobre el eje nominal transversal.
+Con 0,25 m/s² resultan 322,445 N de peso y momentos máximos
+Mx=1,612, My=195,111 y Mz=0,041 N·m. Aplicando coeficiente 2 a la suma
+de utilizaciones publicada por Festo resulta **0,96454≤1**.
+Este margen exige respetar el voladizo y el centrado prescritos; no admite
+añadir útiles fuera de los 5 kg ni fuerzas de proceso no calculadas.
+
+El avance de 165 mm/vuelta exige **36,36 rpm** a 0,1 m/s.
+La fórmula de inercia del fabricante incorpora carro, correa, carrera y
+carga; añadiendo motor y adaptador, el par de dimensionamiento con
+coeficiente 2 es **6,564 N·m**, inferior a los 34,1 N·m del eje.
+Se adopta como referencia de motor **EMMT-AS-100-L-HS-RS, 5255534**:
+su [ficha 2026](https://ftp.festo.com/public/PNEUMATIC/SOFTWARE_SERVICE/DataSheet/EN_GB/5255534.pdf)
+publica 7,2 N·m nominales, 10,8 N·m en reposo e inercia de salida
+5,77 kg·cm². La comparación no sustituye una curva continua del conjunto.
+El adaptador **EAMM-A-N80-100A, 8063607**, ofrece interfaz N80 para
+ELGA-TB-...-120 y 100A en el lado motor, coincidente con la interfaz
+100A de la ficha EMMT. El [catálogo EAMM-A 2026](https://ftp.festo.com/Public/PNEUMATIC/SOFTWARE_SERVICE/Documentation/2026/EN_US/EAMM-A_ENUS.PDF)
+publica 47 N·m transmisibles y 147 kg·mm² de inercia, incluida en el
+cálculo. La tabla de combinación ELGA-120 rotula 100A como motor de
+terceros: se comprueba la coincidencia de interfaces publicadas por separado,
+sin acreditar una combinación homologada ni el montaje integral. El encaje
+completo queda sujeto a los planos de eje, adaptador y motor.
+
+Se prescribe motor fijo exterior a horno y ducha, ambiente 20 °C y
+altitud ≤1.000 m, dentro del intervalo sin reducción de prestaciones.
+El montaje térmico debe equivaler a la placa de acero de medición de
+300 × 300 × 20 mm de la ficha; motor y placa no gravan el carro.
+Quedan el variador y el cableado del conjunto. La ficha actual no lleva
+marca de retirada, pero no acredita existencias inmediatas. Se descarta
+el EMMS-AS-140-LK-HS-RSB 560905 inicialmente examinado porque su ficha
+sí lo marca en retirada. El catálogo histórico del eje tampoco acredita
+existencias actuales.
+
+Con 1 m de recorrido, 0,1 m/s y 0,25 m/s² cada trayecto dura **10,4 s**.
+Dos trayectos más los 44 s auxiliares presupuestados dan **64,8 s por
+carga o descarga**. La variante de recorrido produciría
+**R=26.672,863 s**, 8 s más que la referencia; el JSON la conserva aparte
+y **no la convierte en un ciclo verificado del Carbolite**. Puerta,
+agarre y comprobaciones siguen sujetos a sus plazos y confirmaciones.
+
+Estas referencias resuelven el dimensionamiento de caudal nominal,
+cobertura ideal, capacidad por balda, carrera, carga combinada de guía y
+par. Para transferirlas al proceso quedan identificadas comprobaciones
+de producto y montaje: caudal/ángulo con el PAG elegido y `h(T)`, volumen
+del cabezal completo, balda y soporte reales, mapa térmico cargado y
+maniobras auxiliares. No se reconstruyen esas garantías a partir de
+fichas que no las publican.
 
 ## Esperas, calidad y retornos comunes
 

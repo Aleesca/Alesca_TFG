@@ -11,6 +11,10 @@
   "area_excluida_mm2": 11803.150643862287,
   "area_exterior_modelo_mm2": 376956.1688683035,
   "caja_mm": [726.7, 152.0, 160.0],
+  "min_mm": [-656.7, -76.0, -80.0],
+  "max_mm": [70.0, 76.0, 80.0],
+  "centro_volumen_mm": [-369.0854311292894, -0.011803630434831895, -0.002128496116820969],
+  "procedencia_centro": "Medición de physicalProperties.centerOfMass mediante Fusion MCP el 2026-11-04, sobre la misma importación temporal de 176 caras y 3552030,853 mm³. Sin guardar, restituyendo el documento original. La densidad uniforme hace coincidir centro de masa y centro de volumen.",
   "guardado": false,
   "limite": "Geometría nominal del cuerpo de estudio. El cálculo añade por separado la reserva cilíndrica de los nueve muñones; la superficie no acredita exposición uniforme al aire."
 }

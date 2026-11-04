@@ -218,6 +218,96 @@
         "estado": "pendiente",
         "id": null
       }
+    },
+    {
+      "id": "c20f4a3c2ac97607190b64ce56e52ea00da8c83a75ba8df5945fe4be7d74cb9d",
+      "titulo": "PNR Italia spray nozzles and assembly fittings catalogue",
+      "origen": "https://www.pnr.eu/wp-content/uploads/2024/06/PNR-ITALIA-catalogue-nozzles-accessories.pdf",
+      "cuaderno": "C8",
+      "revision": "",
+      "nombre_original": "pnr-nozzles.pdf",
+      "archivo": "pdfs/c20f4a3c2ac97607190b64ce56e52ea00da8c83a75ba8df5945fe4be7d74cb9d--pnr-italia-spray-nozzles-and-assembly-fittings-catalogue.pdf",
+      "incorporada": "2026-11-04T20:40:55+00:00",
+      "sustituye": null,
+      "notebooklm": {
+        "estado": "pendiente",
+        "id": null
+      }
+    },
+    {
+      "id": "1c2c0cf9e11b70e00ebc3728ba34de409c854535ff224858248977561ee4ff6f",
+      "titulo": "Festo toothed belt axes ELGA-TB 2013-09",
+      "origen": "https://ftp.festo.com/public/pneumatic/SOFTWARE_SERVICE/Documentation/2013/EN/ELGA-TB_EN.PDF",
+      "cuaderno": "C8",
+      "revision": "",
+      "nombre_original": "festo-elga.pdf",
+      "archivo": "pdfs/1c2c0cf9e11b70e00ebc3728ba34de409c854535ff224858248977561ee4ff6f--festo-toothed-belt-axes-elga-tb-2013-09.pdf",
+      "incorporada": "2026-11-04T20:40:55+00:00",
+      "sustituye": null,
+      "notebooklm": {
+        "estado": "pendiente",
+        "id": null
+      }
+    },
+    {
+      "id": "b27c945ef9d28409573ffda86a4e7119ba9bf907bac5ebae439c599808999ed1",
+      "titulo": "Carbolite Gero LGP 4 industrial ovens product data sheet",
+      "origen": "https://www.carbolite.com/files/450711/product-data-sheet-lgp.pdf",
+      "cuaderno": "C8",
+      "revision": "",
+      "nombre_original": "carbolite-lgp.pdf",
+      "archivo": "pdfs/b27c945ef9d28409573ffda86a4e7119ba9bf907bac5ebae439c599808999ed1--carbolite-gero-lgp-4-industrial-ovens-product-data-sheet.pdf",
+      "incorporada": "2026-11-04T20:46:02+00:00",
+      "sustituye": null,
+      "notebooklm": {
+        "estado": "pendiente",
+        "id": null
+      }
+    },
+    {
+      "id": "724dd522f729794eddcd600d4d8a4b82073f08ee6adbdc18d7e3e2528559b061",
+      "titulo": "Festo EMMS-AS-140-LK-HS-RSB 560905: servo reference data sheet",
+      "origen": "https://ftp.festo.com/public/PNEUMATIC/SOFTWARE_SERVICE/DataSheet/EN_GB/560905.pdf",
+      "cuaderno": "C8",
+      "revision": "",
+      "nombre_original": "festo-motor.pdf",
+      "archivo": "pdfs/724dd522f729794eddcd600d4d8a4b82073f08ee6adbdc18d7e3e2528559b061--festo-emms-as-140-lk-hs-rsb-560905-servo-reference-data-sheet.pdf",
+      "incorporada": "2026-11-04T20:53:53+00:00",
+      "sustituye": null,
+      "notebooklm": {
+        "estado": "pendiente",
+        "id": null
+      }
+    },
+    {
+      "id": "500364cc391a2f0ccd544fea34540add81ae2c72f9b410a401f9a18a2c9c7242",
+      "titulo": "Festo EMMT-AS-100-L-HS-RS 5255534 servo data sheet 2026",
+      "origen": "https://ftp.festo.com/public/PNEUMATIC/SOFTWARE_SERVICE/DataSheet/EN_GB/5255534.pdf",
+      "cuaderno": "C8",
+      "revision": "",
+      "nombre_original": "festo-motor-current.pdf",
+      "archivo": "pdfs/500364cc391a2f0ccd544fea34540add81ae2c72f9b410a401f9a18a2c9c7242--festo-emmt-as-100-l-hs-rs-5255534-servo-data-sheet-2026.pdf",
+      "incorporada": "2026-11-04T21:03:15+00:00",
+      "sustituye": null,
+      "notebooklm": {
+        "estado": "pendiente",
+        "id": null
+      }
+    },
+    {
+      "id": "5cf879444ce1246906a5bb7eb199afe11f6dc07c127a5e1920379770735661a7",
+      "titulo": "Festo EAMM-A axial kits 2026",
+      "origen": "https://ftp.festo.com/Public/PNEUMATIC/SOFTWARE_SERVICE/Documentation/2026/EN_US/EAMM-A_ENUS.PDF",
+      "cuaderno": "C8",
+      "revision": "",
+      "nombre_original": "festo-eamm.pdf",
+      "archivo": "pdfs/5cf879444ce1246906a5bb7eb199afe11f6dc07c127a5e1920379770735661a7--festo-eamm-a-axial-kits-2026.pdf",
+      "incorporada": "2026-11-04T21:03:16+00:00",
+      "sustituye": null,
+      "notebooklm": {
+        "estado": "pendiente",
+        "id": null
+      }
     }
   ]
 }
