@@ -5,10 +5,10 @@ if (Get-ScheduledTask -TaskName $taskName -ErrorAction SilentlyContinue) {
     throw "La tarea $taskName ya existe. Revise su configuración antes de sustituirla."
 }
 
-$runner = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot 'actualizar_indice_contexto.ps1')).Path
-$pwsh = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
-$arguments = '-NoProfile -NonInteractive -WindowStyle Hidden -File "' + $runner + '"'
-$action = New-ScheduledTaskAction -Execute $pwsh -Argument $arguments
+$runner = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot 'actualizar_indice_contexto.vbs')).Path
+$wscript = Join-Path $env:SystemRoot 'System32\wscript.exe'
+$arguments = '//B //NoLogo "' + $runner + '"'
+$action = New-ScheduledTaskAction -Execute $wscript -Argument $arguments
 $periodic = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(1) `
     -RepetitionInterval (New-TimeSpan -Minutes 15) -RepetitionDuration (New-TimeSpan -Days 3650)
 $logon = New-ScheduledTaskTrigger -AtLogOn -User ([System.Security.Principal.WindowsIdentity]::GetCurrent().Name)

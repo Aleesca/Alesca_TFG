@@ -30,10 +30,11 @@ las menciones. Las listas de números no se indexan. Reducir o cambiar términos
 puede ser necesario; una búsqueda sin resultados no demuestra ausencia de datos.
 
 En Windows, la tarea programada `TFG-ActualizarIndiceFabricacion` ejecuta
-`scripts/actualizar_indice_contexto.ps1` al iniciar sesión y cada 15 minutos
+`scripts/actualizar_indice_contexto.vbs` al iniciar sesión y cada 15 minutos
 durante diez años desde su instalación, solo mientras el usuario tiene la sesión
-abierta. Actualiza el índice mediante
-Python, sin llamar a un modelo ni generar consultas. Si el equipo está apagado
+abierta. El lanzador inicia PowerShell oculto y devuelve el resultado de la
+actualización al Programador de tareas. Actualiza el índice mediante Python,
+sin llamar a un modelo ni generar consultas. Si el equipo está apagado
 o la unidad del proyecto no está disponible, la actualización se hará en una
 ejecución posterior. Se puede revisar el último resultado en el Programador de
 tareas de Windows. En otra copia o equipo hay que configurar su propia tarea.
