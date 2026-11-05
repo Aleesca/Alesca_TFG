@@ -16,6 +16,8 @@ En el momento de realizar decisiones operativas, consulte al user si buscar fuen
 
 Si eres GPT 6.1 Sol y recibes directamente del usuario la solicitud de buscar en la web, delega la búsqueda en un subagente con GPT 6 Luna (effort medio) para que te reporte la información de la manera más adecuada.
 
+Al hacer consultas con Exa, especialmente en temas de normativas, organismos y catálogos de máquinas o herramientas, da prioridad a la búsqueda de fuentes de España o de Europa, ya que por naturaleza se tiende a buscar en Estados Unidos o Norteamérica (lo que no significa que las fuentes norteamericanas sean incorrectas para otras materias, pero sí que para este ámbito normativo, institucional y de catálogo técnico deben primar las europeas y españolas).
+
 El agente principal resuelve el trabajo habitual y formula las preguntas al usuario. Delega además cuando se pida un contraste independiente o cuando una tarea separable justifique aislar contexto. Cada encargo lleva solo los archivos y hechos necesarios, un resultado concreto y una respuesta breve con referencias. No delegues un paso solo por ser auxiliar de la tarea pedida.
 
 En el caso de que haya que analizar la geometría de la culata y el cigüeñal, activa el MCP de Fusion para realizar esa tarea.
