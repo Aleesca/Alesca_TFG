@@ -1,0 +1,164 @@
+{
+  "procedencia": {
+    "servidor": "Autodesk Fusion MCP",
+    "operacion": "script readOnly=true; importToNewDocument; copias TemporaryBRepManager; close(False) de cada importación; sin guardar ni exportar",
+    "unidades": "mm, mm², mm³",
+    "identidad_verificada": true,
+    "fuentes": [
+      {
+        "archivo": "data/cad/estudio/preforma-culata-estudio.f3d",
+        "cuerpo": "Estudio PF-CUL-02",
+        "caras": 791,
+        "volumen_mm3": 5882129.18477822,
+        "sha256": "5808f4387d98d696856ec83776472fa871c7a73da5772229bdcdf9362ab0be0f"
+      },
+      {
+        "archivo": "data/cad/estudio/culata-radios-estudio.f3d",
+        "cuerpo": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+        "caras": 817,
+        "volumen_mm3": 5335771.687254947,
+        "sha256": "68caa5d6f3058122ef2d5806cda5477b77caeefb45a4429e8ae5cc3ffbe6517e"
+      },
+      {
+        "archivo": "data/cad/estudio/preforma-ciguenal-estudio.f3d",
+        "cuerpo": "Estudio PF-CIG-02",
+        "caras": 133,
+        "volumen_mm3": 3886231.6946771373,
+        "sha256": "29826255c14387203ca063c0939e7a353c38e2d8bfcbeec84ce7be72e74dd2ad"
+      },
+      {
+        "archivo": "data/cad/estudio/ciguenal-estudio.f3d",
+        "cuerpo": "P-CIG-5-C estudio: nudos interiores y puntas 140 grados",
+        "caras": 176,
+        "volumen_mm3": 3552030.8532235133,
+        "sha256": "65f218f8c021fa3fd5007036ee61768d31c059fa3b9a80285312c5e5a4ebcc0c"
+      }
+    ]
+  },
+  "intencion_2": {
+    "cuerpo": "Intermedio PF-CUL-02: inferior, laterales y cierres terminados; guías, cajas y prenúcleos sin mecanizar",
+    "metodo": "S=PF−final. Restar de PF las intersecciones de S con las bandas y=[−92,−90],[90,92], z=[−3,0],[80.55914617237852,83.55914617237852] mm. Las cajas abarcan x=[−1000,100] mm; las laterales z=[−100,200] y las horizontales y=[−200,200]. Proteger todo el sólido final conserva paredes de conducto. Operaciones temporales exactas; no se aplican índices de otra importación.",
+    "envolvente": "Seis cilindros Ø12 mm de 20 mm hacia la normal exterior desde cada punto fijo (sin separación numérica); disco sobre la cara obtenido intersectando copia de esa cara con cilindro de −0,1 a +0,1 mm.",
+    "volumen_mm3": 5342378.637835638,
+    "caras": 793,
+    "reservas": [
+      {
+        "reserva": "lateral_menos",
+        "retirada_mm3": 66926.01076561678
+      },
+      {
+        "reserva": "lateral_mas",
+        "retirada_mm3": 68534.50620425493
+      },
+      {
+        "reserva": "inferior",
+        "retirada_mm3": 285834.0784435831
+      },
+      {
+        "reserva": "cierres",
+        "retirada_mm3": 118455.95152912755
+      }
+    ],
+    "contactos": [
+      {
+        "id": "A1",
+        "punto_mm": [
+          -550,
+          -80,
+          80.55914617237852
+        ],
+        "normal": [
+          0,
+          0,
+          1
+        ],
+        "area_disco_sobre_cara_mm2": 113.09733552923255,
+        "interseccion_zapata_mm3": 0,
+        "caras_interseccion": 0
+      },
+      {
+        "id": "A2",
+        "punto_mm": [
+          -80,
+          -80,
+          80.55914617237852
+        ],
+        "normal": [
+          0,
+          0,
+          1
+        ],
+        "area_disco_sobre_cara_mm2": 113.09733552923255,
+        "interseccion_zapata_mm3": 0,
+        "caras_interseccion": 0
+      },
+      {
+        "id": "A3",
+        "punto_mm": [
+          -350,
+          80,
+          80.55914617237852
+        ],
+        "normal": [
+          0,
+          0,
+          1
+        ],
+        "area_disco_sobre_cara_mm2": 113.09733552923255,
+        "interseccion_zapata_mm3": 0,
+        "caras_interseccion": 0
+      },
+      {
+        "id": "B1",
+        "punto_mm": [
+          -550,
+          90,
+          30
+        ],
+        "normal": [
+          0,
+          1,
+          0
+        ],
+        "area_disco_sobre_cara_mm2": 113.09733552923255,
+        "interseccion_zapata_mm3": 0,
+        "caras_interseccion": 0
+      },
+      {
+        "id": "B2",
+        "punto_mm": [
+          -320,
+          90,
+          30
+        ],
+        "normal": [
+          0,
+          1,
+          0
+        ],
+        "area_disco_sobre_cara_mm2": 113.09733552923255,
+        "interseccion_zapata_mm3": 0,
+        "caras_interseccion": 0
+      },
+      {
+        "id": "C",
+        "punto_mm": [
+          -591.418878305483,
+          0,
+          25
+        ],
+        "normal": [
+          -1,
+          0,
+          0
+        ],
+        "area_disco_sobre_cara_mm2": 113.09733552923255,
+        "interseccion_zapata_mm3": 0,
+        "caras_interseccion": 0
+      }
+    ],
+    "objetivo_fuera_estado_mm3": 0,
+    "verificacion": "Repetición independiente desde importaciones nuevas: idénticos volumen, caras y seis áreas/intersecciones.",
+    "limites": "Geometría nominal; no acredita capacidad mecánica, tolerancias físicas ni recorrido del útil."
+  }
+}

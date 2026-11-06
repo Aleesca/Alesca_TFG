@@ -56,9 +56,13 @@ huellas superiores Ø12 mm quedan completas y las zapatas exteriores de
 20 mm no interfieren. La preforma nominal contiene el objetivo final y una
 [cota conservadora de los seis apoyos](../data/fabricacion/mediciones-cad-operaciones-fusion.json#/envolvente_apoyos_preforma_culata_2026_11_02)
 permite usarlos en el paso 5 si al terminar cierres y lateral se retira la
-reserva local que invade cada zapata sobre su huella. La cota no reconstruye
-el sólido intermedio completo ni demuestra el recorrido del útil, contacto
-efectivo o capacidad mecánica.
+reserva local que invade cada zapata sobre su huella. El
+[sólido intermedio medido](../data/fabricacion/cierre-geometria-proceso.json#/intencion_2),
+con inferior, laterales y cierres terminados y sin mecanizar guías, cajas ni
+prenúcleos, tiene 5.342.378,637836 mm³ y 793 caras: las seis huellas Ø12
+miden 113,097336 mm² cada una y las seis zapatas exteriores de 20 mm
+intersectan 0 mm³, en sus puntos fijos. Conserva íntegro el objetivo final;
+no demuestra recorrido del útil, contacto físico ni capacidad mecánica.
 
 La comprobación de tapa y junta usa la culata suelta
 `data/cad/CAD - Piezas/Culata.step`, no el ensamblaje homónimo de la raíz.
@@ -1286,8 +1290,9 @@ Las guías y cajas se terminan por conjunto en la misma referencia; las filas
 
 La transferencia conserva A inferior, B lateral y C extremo hasta invertir
 sobre cierres. Antes de esa inversión se terminan las huellas y se retira
-la reserva local que invade las seis zapatas; las cotas conservadoras ya
-guardadas no representan el sólido intermedio completo. Los apoyos regulables
+la reserva local que invade las seis zapatas; el
+[intermedio medido](../data/fabricacion/cierre-geometria-proceso.json#/intencion_2)
+conserva las seis huellas completas y deja libres sus zapatas. Los apoyos regulables
 del primer amarre corresponden a zonas de la parte superior en bruto:
 no se les asigna la altura final de los cierres. Comprobar contacto real,
 repetibilidad y acceso de bridas antes de cortar. CUL-5/CUL-6 siguen excluidas
