@@ -1438,6 +1438,18 @@ extremo libre. Los 5 000 N y el chorro de 200 N no entran: 0,45 MPa no es
 una fuerza y el peso no se reparte. CIG-EXC conserva su cierre y no se
 recalcula. Esos casos elásticos están escritos y no se ejecutan.
 
+La búsqueda de fichas del 2026-11-06 está en
+[busqueda-huecos-catalogo-2026-11-06.json](../data/fabricacion/busqueda-huecos-catalogo-2026-11-06.json).
+No cierra el área de luneta, la ducha, el diámetro del bruto, el contacto
+del talón ni la tasa de electroerosión. Atling da a la luneta AX7 un agarre
+de 45–320 mm y un rodillo de Ø62 mm; eso no es el contacto con el muñón.
+Röhm da a la mordaza blanda AB de plato 125 una longitud de 62 mm, una
+altura de 38 mm y un ancho de 26,5 mm; es la cota de la mordaza, no el
+agarre de esta forja. Kempf, en el GMO, deja que la fuerza del muelle
+determine en gran parte la rebaba y publica conductos desde Ø0,8 mm; no da
+40 N ni guía ni rozamiento. La residencia de electroerosión lateral sigue
+vacía. El peso y la deformación tras la descarga quedan para otra parte.
+
 La deformación de la característica que queda tras descargar sigue sin
 calcular. El protocolo del JSON fija propósito del FEM donde haga falta,
 estados, condiciones de contorno, salidas, equilibrio, refinamiento y
