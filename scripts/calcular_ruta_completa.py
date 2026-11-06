@@ -52,9 +52,12 @@ def main():
             )
             assert t > 12, "No se localizaron consultas de cierres"
         elif model == "laterales":
-            vf = 1000 * 100 / (math.pi * 5) * 2 * 0.02
-            # Dos caras, tres capas a paso 1 y una capa a paso 0,1.
-            t = 60 * 2 * 567 * (3 * math.ceil(81 / 1) + math.ceil(81 / 0.1)) / vf
+            lateral = read("data/fabricacion/cierre-geometria-proceso.json")["intencion_1"]
+            # Solo los dominios medidos de la esfera; queda reserva fuera.
+            t = 60 * lateral["area_barrida_centros_mm2"] * (
+                lateral["capas_desbaste"] / lateral["pasos_mm"][0]
+                + 1 / lateral["pasos_mm"][1]
+            ) / lateral["avance_mm_min"]
         elif model == "recorrido":
             t = feed_time(
                 base["L_mm"], base["D_mm"], base["vc"], base["z"] * base["fz"]
@@ -162,7 +165,7 @@ def main():
                 "Excluye el antecedente axial y el acabado a Ø60,0 mm. "
                 "R y la espera de lote van aparte. No es tiempo adoptable."
                 if family == "CIG"
-                else "Suma la referencia rectangular de CUL-01.3. "
+                else "Suma los dominios parciales medidos de la esfera de CUL-01.3; queda reserva sin retirar. "
                 "No es la alternativa lateral CNC+EDM: esa deja la residencia "
                 "de electroerosión abierta y no la sustituye por cero."
             ),
@@ -292,8 +295,8 @@ def main():
         - area_f_cig02m["residencia_premecanizado_D60_6_s_pieza"]
         - finish_cut
     ) < 1e-6
-    # Alternativa en estudio: no sumar EDM al barrido rectangular, que ya
-    # pretende cubrir toda la cara pero no tiene cobertura demostrada.
+    # La alternativa CNC+EDM sustituye el barrido parcial de la esfera;
+    # no se suman escenarios laterales distintos.
     lateral = read("data/fabricacion/tiempos-laterales-desarrollados.json")
     edm = read("data/fabricacion/comprobacion-edm-laterales.json")
     cnc = lateral["CNC_conocido"]
@@ -308,9 +311,9 @@ def main():
     output["alternativa_laterales_sin_ciclo_cerrado"] = {
         "evidencia": "data/fabricacion/tiempos-laterales-desarrollados.json",
         "continuacion": "data/fabricacion/comprobacion-edm-laterales.json",
-        "operacion_rectangular_excluida": replaced["id"],
+        "operacion_base_excluida": replaced["id"],
         "orden_operaciones_CUL": proposed_order,
-        "precedencia": "Inferior CUL-01.1 antes de laterales CUL-01.3(CNC+EDM), conservando cierres brutos para sus aprietes; despues retorno y CUL-01.2, distribucion y alojamientos. No cambiar el orden numerico de identificadores ni sumar el rectangular.",
+        "precedencia": "Inferior CUL-01.1 antes de laterales CUL-01.3(CNC+EDM), conservando cierres brutos para sus aprietes; despues retorno y CUL-01.2, distribucion y alojamientos. No cambiar el orden numerico de identificadores ni sumar la esfera parcial.",
         "retorno_EDM_a_cierres": return_transfer,
         "tiempo_total_s": None,
         "CNC_laterales": cnc,
@@ -330,7 +333,7 @@ def main():
         "expresion_residencia_culata": "subtotal_conocido_culata.residencia_secuencial_s_sin_EDM_ni_colas + T_residencia_EDM + T_esperas_recursos",
         "tiempo_edm_s": edm["tiempo"]["valor_s"],
         "planificacion_EDM": "data/fabricacion/comprobacion-edm-laterales.json#/planificacion_temporal",
-        "criterio": "La tabla numérica conserva el rectangular como referencia. Esta alternativa lo excluye una sola vez y enlaza el CNC desarrollado. T_EDM_laterales agrupa trabajo de varios recursos; no sumarlo íntegro como residencia de pieza ni duplicar transferencia, preparación o fabricación de electrodos. El subtotal no es una reducción de ciclo demostrada; los términos desconocidos no son cero.",
+        "criterio": "La tabla numérica usa el barrido parcial medido de la esfera como referencia. Esta alternativa lo excluye una sola vez y enlaza el CNC desarrollado. T_EDM_laterales agrupa trabajo de varios recursos; no sumarlo íntegro como residencia de pieza ni duplicar transferencia, preparación o fabricación de electrodos. El subtotal no es una reducción de ciclo demostrada; los términos desconocidos no son cero.",
     }
     # Cribas de viabilidad: no sustituyen tiempos por trayectorias no verificadas.
     limits = inputs["limites_esenciales"]

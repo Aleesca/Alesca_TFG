@@ -35,6 +35,167 @@
       }
     ]
   },
+  "intencion_1": {
+    "cuerpo": "PF-CUL-02 con solo las reservas laterales retiradas y todo el objetivo final protegido",
+    "volumen_estado_mm3": 5746668.667808348,
+    "caras_estado": 825,
+    "herramienta": "Esfera Ø5; mango Ø5 hasta 35 mm y porta Ø12 entre 35 y 70 mm del centro. Eje normal o inclinado 35° hacia −Z; salida axial 20 mm.",
+    "metodo_reserva": "(PF−final) ∩ bandas y=[−92,−90],[90,92] mm; x=[−1000,100], z=[−100,200] mm. Se conservan todas las paredes pertenecientes al final.",
+    "metodo_barrido": "Barrido continuo exacto de la esfera sobre cada dominio rectangular de centros documentado: unión de prisma central, cuatro cilindros de arista y cuatro esferas de esquina. Centros |y|=92.501 mm según ficha de acceso; no se elimina su separación numérica de 0.001 mm. Restar secuencialmente los barridos de cada reserva. Son envolventes de cobertura continua, no residuo de la cresta de un raster discreto.",
+    "metodo_mango_porta": "Cotas superiores mediante cajas axiales de 1 mm, con proyección del radio perpendicular al eje inclinado y salida axial de 20 mm. Todas vacías contra final e intermedio: acreditan intersección real nula, sin sustituir la esfera cortante por cilindro.",
+    "interseccion_paredes_conducto_mm3": 0,
+    "fundamento_conductos": "Las paredes conservadas son un subconjunto del sólido final; la intersección nula de cada componente con el final completo prueba la nulidad con esas paredes. No se mide el volumen vacío de los conductos.",
+    "lados": [
+      {
+        "envolventes_mango_porta": [
+          {
+            "orientacion": "normal",
+            "componente": "mango",
+            "interseccion_final_cota_superior_maxima_mm3": 0,
+            "interseccion_estado_cota_superior_maxima_mm3": 0
+          },
+          {
+            "orientacion": "normal",
+            "componente": "portaherramientas",
+            "interseccion_final_cota_superior_maxima_mm3": 0,
+            "interseccion_estado_cota_superior_maxima_mm3": 0
+          },
+          {
+            "orientacion": "inclinado",
+            "componente": "mango",
+            "interseccion_final_cota_superior_maxima_mm3": 0,
+            "interseccion_estado_cota_superior_maxima_mm3": 0
+          },
+          {
+            "orientacion": "inclinado",
+            "componente": "portaherramientas",
+            "interseccion_final_cota_superior_maxima_mm3": 0,
+            "interseccion_estado_cota_superior_maxima_mm3": 0
+          }
+        ],
+        "lado": -1,
+        "reserva_mm3": 66926.01076561703,
+        "reserva_no_alcanzada_mm3": 23861.52907628032,
+        "barridos": [
+          {
+            "orientacion": "normal",
+            "centros_xz_mm": [
+              [
+                -560,
+                7.5
+              ],
+              [
+                -50,
+                62.5
+              ]
+            ],
+            "centro_y_mm": -92.501,
+            "area_dominio_centros_mm2": 28050,
+            "reserva_alcanzada_mm3": 42429.78164277594,
+            "interseccion_esfera_final_mm3": 0,
+            "interseccion_esfera_estado_laterales_mm3": 0
+          },
+          {
+            "orientacion": "inclinado",
+            "centros_xz_mm": [
+              [
+                -560,
+                76
+              ],
+              [
+                -522,
+                80
+              ]
+            ],
+            "centro_y_mm": -92.501,
+            "area_dominio_centros_mm2": 152,
+            "reserva_alcanzada_mm3": 634.7000465607744,
+            "interseccion_esfera_final_mm3": 0,
+            "interseccion_esfera_estado_laterales_mm3": 0
+          }
+        ]
+      },
+      {
+        "envolventes_mango_porta": [
+          {
+            "orientacion": "normal",
+            "componente": "mango",
+            "interseccion_final_cota_superior_maxima_mm3": 0,
+            "interseccion_estado_cota_superior_maxima_mm3": 0
+          },
+          {
+            "orientacion": "normal",
+            "componente": "portaherramientas",
+            "interseccion_final_cota_superior_maxima_mm3": 0,
+            "interseccion_estado_cota_superior_maxima_mm3": 0
+          },
+          {
+            "orientacion": "inclinado",
+            "componente": "mango",
+            "interseccion_final_cota_superior_maxima_mm3": 0,
+            "interseccion_estado_cota_superior_maxima_mm3": 0
+          },
+          {
+            "orientacion": "inclinado",
+            "componente": "portaherramientas",
+            "interseccion_final_cota_superior_maxima_mm3": 0,
+            "interseccion_estado_cota_superior_maxima_mm3": 0
+          }
+        ],
+        "lado": 1,
+        "reserva_mm3": 68534.50620425504,
+        "reserva_no_alcanzada_mm3": 23862.333324000254,
+        "barridos": [
+          {
+            "orientacion": "normal",
+            "centros_xz_mm": [
+              [
+                -560,
+                7.5
+              ],
+              [
+                -50,
+                62.5
+              ]
+            ],
+            "centro_y_mm": 92.501,
+            "area_dominio_centros_mm2": 28050,
+            "reserva_alcanzada_mm3": 44037.47283369402,
+            "interseccion_esfera_final_mm3": 0,
+            "interseccion_esfera_estado_laterales_mm3": 0
+          },
+          {
+            "orientacion": "inclinado",
+            "centros_xz_mm": [
+              [
+                -560,
+                76
+              ],
+              [
+                -522,
+                80
+              ]
+            ],
+            "centro_y_mm": 92.501,
+            "area_dominio_centros_mm2": 152,
+            "reserva_alcanzada_mm3": 634.7000465607707,
+            "interseccion_esfera_final_mm3": 0,
+            "interseccion_esfera_estado_laterales_mm3": 0
+          }
+        ]
+      }
+    ],
+    "area_barrida_centros_mm2": 56404,
+    "avance_mm_min": 254.64790894703256,
+    "pasos_mm": [
+      1,
+      0.1
+    ],
+    "capas_desbaste": 3,
+    "tiempo_corte_s": 172768.4322322517,
+    "modelo_tiempo": "60 A (3/1 + 1/0.1) / vf; A=56404 mm² de dominios de centros, incluidos huecos y aire, sin enlaces. vc=100 m/min, z=2, fz=0.02 mm; no se descuenta el aire como si existiesen recorridos recortados.",
+    "limites": "Tiempo geométrico parcial A/p, no trayectoria CAM ni ciclo completo. Reserva fuera de la envolvente continua no alcanzada: no incluye la cresta entre pasadas ni resuelve bordes, transiciones, stock en aproximación, husillo o amarre. Las tres capas conservan la hipótesis temporal anterior y no certifican cargas."
+  },
   "intencion_2": {
     "cuerpo": "Intermedio PF-CUL-02: inferior, laterales y cierres terminados; guías, cajas y prenúcleos sin mecanizar",
     "metodo": "S=PF−final. Restar de PF las intersecciones de S con las bandas y=[−92,−90],[90,92], z=[−3,0],[80.55914617237852,83.55914617237852] mm. Las cajas abarcan x=[−1000,100] mm; las laterales z=[−100,200] y las horizontales y=[−200,200]. Proteger todo el sólido final conserva paredes de conducto. Operaciones temporales exactas; no se aplican índices de otra importación.",

@@ -271,7 +271,7 @@ fresa, husillo, amarre, orientación inclinada ni enlaces. Las comprobaciones
 del conjunto y los casos CUL-LAT-DESB y CUL-LAT-EDM que siguen son evidencia
 adicional, con sus propios límites. La reserva medida por sí sola no
 fundamenta número de pasadas, avances o tiempos. La tabla base de CUL-01.3
-conserva el rectangular como referencia; la alternativa desarrollada enlaza
+usa la esfera parcial medida como referencia; la alternativa desarrollada enlaza
 los recorridos CNC y el modelo EDM sin sumar ambos escenarios.
 El inventario BRep identifica los contornos completos de ambos planos,
 incluidos los huecos y las superficies adyacentes. Los estados de retirada
@@ -300,8 +300,8 @@ La primera alternativa local requiere electrodo compensado por gap y desgaste,
 acceso del cabezal y dieléctrico, fijación y capacidad para la culata completa,
 y controles de geometría, textura e integridad superficial. Su tiempo
 `T_EDM_esquinas` permanece sin valor hasta disponer de tecnología de descarga
-y tasa de retirada para el material y electrodo definidos. No se suma a las
-78 horas como si el escenario rectangular fuera una etapa previa demostrada;
+y tasa de retirada para el material y electrodo definidos. No se suma a
+la referencia histórica de 78 horas como si fuera una etapa previa demostrada;
 tampoco se absorbe en sus factores de sensibilidad ni se toma como cero.
 El desarrollo posterior amplía la continuación al residuo de los planos
 con cuatro electrodos y poses: se describe en «Continuación EDM del residuo
@@ -482,7 +482,7 @@ El barrido queda en el resultado del recorrido. El tiempo se recalcula con
 Se verificaron firmas, caras y volúmenes;
 las importaciones se cierran sin guardar y se conserva el documento inicial.
 Este tiempo parcial de la ALB larga no sustituye CUL-01.3 ni se suma a
-sus 78 horas. El acabado, los dominios externos y el EDM con sus auxiliares
+la referencia histórica de 78 horas. El acabado, los dominios externos y el EDM con sus auxiliares
 pertenecen a la continuación CNC–EDM conformada desarrollada más abajo;
 no se consideran cubiertos por este barrido parcial.
 
@@ -770,11 +770,11 @@ reúnen las fases CNC conocidas: 63,445 h de residencia secuencial y
 63,862 h de ocupación con preparación. Se mantienen los cambios,
 controles, giro y preparaciones de sus fichas; no se descuenta simultaneidad.
 Son el término CNC parcial de esta alternativa, no el tiempo completo de
-laterales ni una sustitución de las 78 h rectangulares.
+laterales ni una sustitución automática del escenario base.
 
 El cálculo de [ruta](../data/fabricacion/tiempos-ruta-estudio.json), en
 `alternativa_laterales_sin_ciclo_cerrado`, incorpora ya ese término CNC y
-excluye CUL-01.3 rectangular de su subtotal alternativo. Conserva las demás
+excluye CUL-01.3 base de su subtotal alternativo. Conserva las demás
 operaciones de culata y separa residencia, preparación y fabricación de
 electrodos. El trabajo EDM de varios recursos no se suma íntegro como
 residencia de pieza; los términos sin tecnología o secuencia temporal
@@ -940,7 +940,7 @@ de laterales. Los scripts de captura se retiraron. Se sigue con
 La propuesta lateral queda delimitada como CNC parcial más continuación
 EDM conformada. Los estados, destinos de superficies, montajes, recorridos,
 cargas de estudio y tiempo paramétrico están incorporados en sus fichas.
-La tabla numérica base conserva el rectangular como referencia; el cálculo
+La tabla numérica base usa la esfera parcial medida como referencia; el cálculo
 alternativo lo excluye una vez. No se adopta el ejemplo temporal ni se
 presenta el cierre nominal como cualificación de la pieza o de una máquina.
 
@@ -1274,7 +1274,7 @@ manualmente por mango, salida y bloque de torreta en las entradas.
 | Recepción CUL-R | Durómetro y control del suministro; puesto de recepción | MAN-CUL | 120 / 210 |
 | 1 · CUL-01.1 | CoroMill Dura Ø25 H10F, Weldon Ø25; centro BT40, VF-4SS como comparador | CUL-BRUTO | 178,7 / 410,7 |
 | 2 · CUL-01.2 | CoroMill 245 Ø125 y Ø76 con árboles correspondientes; fresa Ø10 para despeje local | CUL-A | 32,7 / 276,7 |
-| 3 · CUL-01.3 | Fresa esférica funcional Ø5, mango largo y pinza delgada; útil indexable en centro | CUL-A | 281353,7 / 281845,7 |
+| 3 · CUL-01.3 | Fresa esférica funcional Ø5, mango largo y pinza delgada; dominios parciales medidos | CUL-A | 172768,4 / 173260,4 |
 | 4 · CUL-01.4 | Misma fresa Ø5, interpolación de las catorce superficies parciales | CUL-A | 395,8 / 587,8 |
 | 5 · CUL-01.5G | Broca Ø5,8 y escariador especial Ø6,005 en pinza de precisión | CUL-CIERRES | 114,1 / 560,1 |
 | 5 · CUL-01.5C | Apertura Ø20 y perfiladores UT-CUL-P31/P35 en sus pinzas definidas | CUL-CIERRES | 117,4 / 473,4 |
@@ -1301,14 +1301,16 @@ del mecanizado por función no acreditada; permanecen en limpieza y control.
 Para los laterales se descarta el recorrido de CoroMill cuya primera pasada
 colisiona. Se elige una herramienta funcional pequeña con el acceso parcial
 guardado: Ø5, mango hasta 35 mm y portaherramientas Ø12 hasta 70 mm del
-centro esférico. El escenario cubre dos rectángulos de 567×81 mm mediante
-tres capas a paso transversal 1 mm y acabado a paso 0,10 mm, vc=100 m/min,
-dos labios y fz=0,02 mm. Da unas 78 horas de corte, antes de auxiliares.
-No es un ciclo productivo defendido ni una trayectoria completa comprobada:
-faltan el resto de la cara, transiciones, stock, husillo y amarres. Se conserva
-esta consecuencia temporal en vez de reutilizar los 50,7 s de la estrategia
-que colisiona. La cresta geométrica teórica no demuestra Ra ni la resistencia
-del voladizo. Este límite impide adoptar el escenario en planta.
+centro esférico. El [barrido continuo medido de esa esfera](../data/fabricacion/cierre-geometria-proceso.json#/intencion_1)
+en las dos orientaciones documentadas deja fuera 23.861,529076 mm³ en −Y y
+23.862,333324 mm³ en +Y de la reserva lateral; la esfera y las cotas
+conservadoras del mango y porta intersectan 0 mm³ con el final y, por tanto,
+con sus paredes de conducto. Los dominios de centros suman 56.404 mm²,
+incluidos huecos y aire: con tres capas a paso 1 mm y acabado a 0,10 mm,
+vc=100 m/min, dos labios y fz=0,02 mm, el modelo A/p da 172.768,432232 s
+de corte parcial, antes de auxiliares. Sustituye la referencia rectangular
+anterior; no cubre la reserva restante ni mide la cresta de pasadas
+discretas, enlaces, husillo, amarres, Ra o resistencia del voladizo.
 
 En guías, el escariador especial y su recepción sustituyen la falsa equivalencia
 entre una broca nominal Ø6 y una guía conforme. El diámetro nominal elegido
@@ -1480,7 +1482,7 @@ para recursos individuales; en lavado CIG el lote es seis. Se conserva
 preparación independiente incluso cuando compartirla pudiera reducirla.
 El resultado calculado no selecciona número de máquinas ni personal.
 
-La suma que consume el rectangular de culata es 285474,4 s. No es la
+La suma que consume el barrido parcial medido de culata es 176889,146 s; queda reserva lateral sin retirar. No es la
 alternativa lateral: su subtotal conocido queda en el resultado, sin
 residencia de electroerosión, y ese término sigue abierto. La suma del
 cigüeñal que consume el premecanizado desarrollado de CIG-02M es 12028,885 s.
@@ -1968,11 +1970,10 @@ un resultado de corte nuevo. Se conservan las consultas anteriores: no se
 declara transferencia a Fusion ni compatibilidad de la esfera funcional Ø5.
 
 En CUL-E-02, los planos en y = ±90 mm tienen 30.830,978 y 30.026,730 mm².
-Son áreas recortadas de cara, sin los huecos; no son el rectángulo de 567×81.
+Son áreas recortadas de cara, sin los huecos; no son un dominio rectangular de centros de herramienta.
 Con paso 0,1 mm y vf = 254,648 mm/min, A/p da 143.392,597 s de acabado
 plano ideal. No incluye retirada de la reserva, contorneado, aceleraciones,
-entradas ni transiciones. Por eso no sustituye las 78 h del escenario
-rectangular por un tiempo pretendidamente comprobado. Sigue elegida como
+entradas ni transiciones. Este cálculo ideal no sustituye el tiempo parcial del barrido medido. Sigue elegida como
 candidata la esfera Ø5 con las dos orientaciones documentadas; la cobertura
 parcial no permite liberar el lateral ni su voladizo resistente. Completar
 el sólido intermedio y las envolventes de husillo y amarre es desarrollo

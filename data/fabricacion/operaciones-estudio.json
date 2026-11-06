@@ -165,11 +165,11 @@
       },
       "preparacion_s_lote": 1200,
       "lote": 1,
-      "limite": "Escenario de cobertura rectangular 567×81 mm por cara: no es trayectoria liberada. Dominios y transiciones restantes, preforma y voladizo pendientes. No se reutiliza tiempo de CoroMill que colisiona.",
+      "limite": "Barrido continuo parcial de la esfera Ø5 en cierre-geometria-proceso.json#/intencion_1: reserva no alcanzada cuantificada. Tiempo A/p de los dominios de centros, no ciclo completo ni trayectoria liberada. Transiciones, husillo, amarre y voladizo pendientes.",
       "desarrollo_parcial": {
         "evidencia": "data/fabricacion/recorrido-alb225-paso-18-fusion.json",
         "caso": "CUL-LAT-DESB",
-        "alcance": "Desbaste32filas3capas,paso1.8,reserva0.7; propuesta academica condicionada. Semiacabado/acabado nominal reconstruido; criba direccional separa error normal y cobertura. No descartar ALB225 solo por flexion transversal ni acreditar Ra con fuerza escalar. Planos/bordes pendientes del CNC y rebajesR6 se asignan a continuacionEDM; tabla rectangular conservada solo como referencia y excluida del subtotal alternativo.",
+        "alcance": "Desbaste32filas3capas,paso1.8,reserva0.7; propuesta academica condicionada. Semiacabado/acabado nominal reconstruido; criba direccional separa error normal y cobertura. No descartar ALB225 solo por flexion transversal ni acreditar Ra con fuerza escalar. Planos/bordes pendientes del CNC y rebajesR6 se asignan a continuacionEDM; tiempo base de esfera parcial excluido del subtotal alternativo.",
         "acabado_nominal_y_criba": "data/fabricacion/acabado-alb225-fusion.json",
         "propuesta_estandar_parcial": "data/fabricacion/recorrido-alb225-estandar-fusion.json",
         "alcance_estandar": "Semiacabado y acabado academico parcial ambos lados,z8.1..62.5; -Yx-560..-50,+Yx-513.9..-50,ALB225estandar salida40,HDC. Estados y tiempo incremental reproducibles. Momento referido a origen(-330,0,0) con brazo3D y reserva20%. Resto fuera del CNC asignado a EDM; no sumar el rectangular. Alternativa cuello25: fila50 solo referencia contextual, sin adopcion automatica.",
