@@ -956,25 +956,37 @@
       "verificacion": "Reimportación del final y reconstrucción de las ocho sombras, 4 caras cada una. Volumen222.011448729 mm³ por hombro e intersección0 mm³ en los ocho."
     },
     "consulta_comercial": {
-      "resultado": "No se encontró documentación pública suficiente para verificar una torreta comercial compatible con M-R1 sin modificar su arquitectura. Se mide el concepto funcional definido, no un producto de fabricante.",
-      "fuentes_primarias": [
+      "resultado": "Consulta del 2026-11-06, vía no-Exa: Exa no estaba configurado en ese entorno. Ninguna página abierta trae el plano del disco exterior, el espesor axial y el portaherramientas 12×12 juntos. No se selecciona torreta comercial y no se adopta un diámetro exterior que la página no acota.",
+      "paginas": [
         {
-          "fabricante": "Sauter",
-          "url": "https://www.sauter-feinmechanik.com/fileadmin/user_upload/downloads/kataloge/PI-01_e_view.pdf",
-          "alcance": "Cabezal 0.5.320 de4/6/8 estaciones, interfaz/envolvente distintas; no se adopta."
+          "url": "http://www.ciessetrade.cz/soubory/duplomatic/dn-dv.pdf",
+          "sitio": "Duplomatic, copia Ciessetrade",
+          "fecha": "2026-11-06",
+          "consta": "División D = 160 mm en BSV-N 100 / VDI 16 y D = 240 mm en BSV-N 120 / VDI 20; amarre central Ø30 Js6.",
+          "falta": "Diámetro exterior del disco mecanizado y espesor axial del conjunto con útil 12×12."
         },
         {
-          "fabricante": "Baruffaldi",
-          "url": "https://www.baruffaldi.it/cataloghi/catalogo%20TB-TBMA.pdf",
-          "alcance": "Torretas disco multiherramienta; cotas generales orientativas y plano específico no disponible públicamente en la consulta."
+          "url": "https://www.macoser.com/pdf/BSV-N_25.pdf",
+          "sitio": "Duplomatic / Macoser",
+          "fecha": "2026-11-06",
+          "consta": "Nada: la página respondió HTTP 404.",
+          "falta": "El plano."
         },
         {
-          "fabricante": "Duplomatic",
-          "url": "https://www.duplomaticautomation.com/en/catalog/direct-motor-turrets/40194-19107-194909/dm.aspx?view=1",
-          "alcance": "Familia de torretas multiherramienta; no se obtuvo CAD de una estación M-R1 equivalente."
+          "url": "https://www.sauter-feinmechanik.com",
+          "sitio": "Sauter Feinmechanik, serie 0.5.480.5xx / 0.5.473.5xx",
+          "fecha": "2026-11-06",
+          "consta": "Agujero d1 = 16 mm, radio de división x = 78 mm, centrado Ø70 mm y huella 140×120 mm.",
+          "falta": "Diámetro exterior de la Werkzeugscheibe y espesor axial con portaherramientas radial."
+        },
+        {
+          "url": "https://www.baruffaldi.it",
+          "sitio": "Baruffaldi, series TAN / TB / TBMA",
+          "fecha": "2026-11-06",
+          "consta": "TAN 120 para mango 12×12, TB 100 en VDI 16, altura de centro 50 mm y placa base 144×188 mm.",
+          "falta": "Plano acotado del cabezal con el portaherramientas 12×12 montado."
         }
-      ],
-      "alcance_busqueda": "Contraste y búsqueda encargados a GPT-6 Luna. Sin compra ni contacto con fabricantes; no se incorporan PDF al repositorio."
+      ]
     },
     "limites": "Cierre de medición geométrica nominal, con radios anteriores corregidos por el sólido medido. No selecciona torreta o torno comercial, no modifica carcasas/estación y no cualifica mecánica, tolerancias ni la pieza física. Los estados de corte C1–C4 mantienen su evidencia y límites propios."
   },
