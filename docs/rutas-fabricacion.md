@@ -1338,8 +1338,8 @@ sus límites; no se vuelve a adoptar CoroBore de radio incompatible.
 El torno ST-30LY es comparador para extremos, sin atribuirle la capacidad de
 mecanizar muñequillas excéntricas. Para ellas se propone doble plato
 sincronizado desplazado 44 mm, contrapesado, longitud útil ≥900 mm, volteo
-sobre bancada ≥520 mm y sobre carro ≥380 mm. El relevo medido pide 497,1 mm
-de giro libre. Los 350 mm eran la cota de la pieza sola y no contienen
+sobre bancada ≥520 mm y sobre carro ≥380 mm. El relevo medido del sólido
+completo pide más de Ø523,555195 mm de giro libre. Los 350 mm eran la cota de la pieza sola y no contienen
 platos, contrapesos ni la estación M-R1. Las lunetas de anillo Ø180 mm y el
 acceso de herramienta siguen pendientes. Ninguna ficha comercial queda
 seleccionada. Las dos pasadas de los apoyos siguen siendo una hipótesis de
@@ -1906,8 +1906,8 @@ de centros. La ficha del fabricante, consultada el 2026-11-04, publica
 longitud y volteo máximos: RFK 10, 500 mm y 200 mm; RFK 15, 600 mm y 200 mm;
 RFK 30, 1 250 mm y 290 mm; RFK 30-2-2000, 2 000 mm y 350 mm; RFK 30-2-4500,
 4 500 mm y 485 mm. El fresado interior RFK 100/150/300 repite 500/600/1 250 mm
-y 200/200/290 mm. Todas quedan por debajo de los 497,1 mm de giro libre en
-relevo. La [serie N20/N30 CM](https://niles-simmons.de/en/products/specialmachines/n20cm-n30cm/)
+y 200/200/290 mm. Todas quedan por debajo de los 523,555195 mm de giro
+libre medidos en el relevo. La [serie N20/N30 CM](https://niles-simmons.de/en/products/specialmachines/n20cm-n30cm/)
 declara husillos sincronizados, hasta dos lunetas de CN y sujeción
 personalizada. En la misma ficha, N20 CM admite pieza de 500 o 850 mm y
 650 mm sobre la guía del carro; N30 CM admite hasta 2 400 mm y 780 mm sobre
