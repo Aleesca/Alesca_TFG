@@ -452,6 +452,15 @@
         "procedencia": "Autodesk Fusion, script readOnly, importToNewDocument y close(False). Diferencia booleana del conjunto no cortante con el cilindro Y²+Z²≤260². El volumen fuera de la brida aislada coincide."
       }
     },
+    "brida_dentro_de_260": {
+      "diametro_mm": 69.65,
+      "radio_maximo_mm": 259.999875,
+      "volumen_fuera_mm3": 0.0,
+      "espesor_mm": 20.0,
+      "centro_cara_exterior_m2_mm": [-412.0, 245.0, -52.209102],
+      "centro_cara_exterior_m3_mm": [-298.0, 245.0, -52.209102],
+      "procedencia": "Autodesk Fusion, script readOnly, importToNewDocument y close(False). Diferencia booleana con el cilindro Y²+Z²≤260²."
+    },
     "lunetas": {
       "intervalos_x_mm": [
         [
