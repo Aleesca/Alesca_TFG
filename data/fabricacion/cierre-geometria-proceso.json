@@ -435,7 +435,22 @@
         261.7776036262512
       ],
       "consecuencia": "El giro completo necesita diámetro geométrico libre >523.555195 mm; Ø520 nominal de la especificación previa no lo contiene. No se cambia la estación, la brida ni la carcasa para reducirlo. Se cierra la medición con esta discrepancia; no se acredita compatibilidad de una máquina.",
-      "metodo_radios": "Bisección de 25 pasos: cuerpo menos cilindro coaxial al eje principal, X=[−1000,200] mm, radio inicial [150,350] mm. Radio de corte con Rc=32.875 mm de apertura. En relevo, Rc=100 y ψ en [0,π]; el extremo transversal de brida se alcanza en ψ=π−atan2(5.60262113,6)=2.3904301684861027 rad para Zpin=−44. El disco Ø80 domina la envolvente radial; el resto queda dentro."
+      "metodo_radios": "Bisección de 25 pasos: cuerpo menos cilindro coaxial al eje principal, X=[−1000,200] mm, radio inicial [150,350] mm. Radio de corte con Rc=32.875 mm de apertura. En relevo, Rc=100 y ψ en [0,π]; el extremo transversal de brida se alcanza en ψ=π−atan2(5.60262113,6)=2.3904301684861027 rad para Zpin=−44. El disco Ø80 domina la envolvente radial; el resto queda dentro.",
+      "exceso_radio_260": {
+        "cuerpo": "P-CIG-5-C estudio: nudos interiores y puntas 140 grados",
+        "caras": 176,
+        "volumen_cuerpo_mm3": 3552030.8532235133,
+        "solido": "Brida cilíndrica Ø80 mm y espesor 20 mm del conjunto no cortante de M-R1. El mango, el cuello 12×12 y el bloque 3-2-1 quedan dentro del radio 260 mm.",
+        "volumen_conjunto_no_cortante_mm3": 148826.801602,
+        "caras_conjunto": 35,
+        "volumen_fuera_mm3": 103.73827567403559,
+        "caras_fuera": 3,
+        "radio_maximo_mm": 261.777598,
+        "exceso_radial_mm": 1.777598,
+        "centro_cara_exterior_m2_mm": [-412.0, 245.0, -52.209102],
+        "centro_cara_exterior_m3_mm": [-298.0, 245.0, -52.209102],
+        "procedencia": "Autodesk Fusion, script readOnly, importToNewDocument y close(False). Diferencia booleana del conjunto no cortante con el cilindro Y²+Z²≤260². El volumen fuera de la brida aislada coincide."
+      }
     },
     "lunetas": {
       "intervalos_x_mm": [
