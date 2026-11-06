@@ -52,7 +52,7 @@
         "longitud_agarre_bruto_estado": "supuesta"
       },
       "pendientes": "Diámetro medido del apoyo de forja, coeficiente de fricción medido y mordazas modeladas. Sin ese diámetro no hay presión ni par del primer agarre. La mordaza de catálogo no sustituye esa cota: busqueda-huecos-catalogo-2026-11-06.json.",
-      "integracion": "Las fuerzas siguen siendo las hipótesis de este caso. No se trasladan las fuerzas Kienzle de CIG-EXC ni la fuerza tangencial ideal de cargas-torneado-ciguenal-preliminares.json. El equilibrio rígido está en equilibrio-amarres-ciguenal.json: el bruto queda sin presión y sin par; los extremos preparados reutilizan el Ø154 y el Ø34 ya medidos. No acredita capacidad.",
+      "integracion": "Las fuerzas siguen siendo las hipótesis de este caso. No se trasladan las fuerzas Kienzle de CIG-EXC ni la fuerza tangencial ideal de cargas-torneado-ciguenal-preliminares.json. El equilibrio rígido está en equilibrio-amarres-ciguenal.json. El forjado del proveedor sigue sin diámetro. El asiento de PF-CIG-02 tiene presión media de diseño y el par de ese asiento sigue abierto. No acredita capacidad.",
       "caso_elastico_definido_sin_ejecutar": "Para cada extremo y cada inversión, con la geometría intermedia real de agarre cuando exista: material de estudio 42CrMo4+QT, E=210 GPa y nu=0,30; contacto unilateral en las mordazas o en la pinza; precargas escritas; fuerza de corte de la herramienta de ese estado, aplicada una sola vez en el filo. Secuencia: asentar, precargar, cortar, reconstruir la superficie cargada y descargar. Salida: error de la referencia cilíndrica y de la cara tras la descarga. Sin longitud real de agarre el caso no se resuelve. No se malla ni se ejecuta en este encargo.",
       "capacidad_acreditada": false
     },
@@ -72,7 +72,7 @@
         "Fa_N": 1000,
         "mayoracion": 2
       },
-      "pendientes": "Área de luneta, picos de piel de forja, fricción medida y estado por pasada. La precarga de 1500 N no se sube. El rodillo de catálogo no es esa área: busqueda-huecos-catalogo-2026-11-06.json.",
+      "pendientes": "Picos de piel de forja, fricción medida y estado por pasada. La precarga de 1500 N no se sube. El patín de 20 mm es de estudio, no un patín medido.",
       "integracion": "Sigue siendo el caso de los cinco apoyos, distinto de CIG-EXC. Sus fuerzas hipotéticas no se sustituyen por la Kienzle del mango 12×12 ni por la Fc de categoría 330 HB. El equilibrio rígido está en equilibrio-amarres-ciguenal.json: el radio es el del apoyo de premecanizado Ø64,6 mm. A μ=0,10 los dos platos no cubren el par mayorado; a μ=0,15 sí. Las dos lunetas igualan la radial mayorada y no dejan reserva. La presión de luneta queda vacía. No acredita capacidad.",
       "caso_elastico_definido_sin_ejecutar": "Para cada apoyo, con las dos lunetas en la luz real y los dos platos sobre los extremos ya preparados: mismo material de estudio; contacto unilateral; precargas escritas; fuerza del conjunto DSDNN+SNMG de CIG-02A, no la del premecanizado excéntrico. Comprobar ambos sentidos y la separación al mover una luneta. Salida: error de eje y ovalización tras descargar. No se malla ni se ejecuta en este encargo.",
       "capacidad_acreditada": false
@@ -123,7 +123,7 @@
         "precarga_V_N": 4800
       },
       "pendientes": "Faltan el mecanismo que produzca los 40 N, la probeta de preparación, el volumen recogido por sentido y el papel seco. La ficha Kempf GMO no declara ese contacto: busqueda-huecos-catalogo-2026-11-06.json. Una rebaba adherida fuera de la silueta de esa pieza no queda detectada. Sin las comprobaciones de pieza, no entra en inducción. El tiempo de banco no libera la parada.",
-      "integracion": "El contacto del talón sigue pendiente: los 40 N son la condición pedida al muelle, no una fuerza de contacto, y no entran en el cálculo. El corte de 27 N con sensibilidad ×2 y el chorro supuesto de 50 N por boca se comparan por separado con la fricción de una V en equilibrio-amarres-ciguenal.json. A μ=0,10 esa fricción los cubre. No es el equilibrio de seis reacciones y no libera la operación.",
+      "integracion": "La guía de estudio alinea el muelle con el contacto. Los 40 N siguen siendo la consigna del muelle: el rozamiento no está medido y no entran como contacto medido. El corte de 27 N con sensibilidad ×2 y el chorro supuesto de 50 N por boca se comparan por separado con la fricción de una V en equilibrio-amarres-ciguenal.json. A μ=0,10 esa fricción los cubre. No es el equilibrio de seis reacciones y no libera la operación.",
       "capacidad_acreditada": false
     },
     "CIG-TERM": {
@@ -158,7 +158,7 @@
         "Fa_N": 200,
         "mayoracion": 2
       },
-      "pendientes": "Número de lunetas, área de cada una, curvas de fuerza, rigidez máquina/muela y reserva después de temple. La precarga de 1000 N no se sube. El rodillo de catálogo no es esa área: busqueda-huecos-catalogo-2026-11-06.json.",
+      "pendientes": "Número de lunetas, curvas de fuerza, rigidez máquina/muela y reserva después de temple. La precarga de 1000 N no se sube. El patín de 20 mm es de un solo apoyo de estudio.",
       "integracion": "Las fuerzas Ft 500 N, Fn 1500 N y Fa ±200 N, con sensibilidad ×2, siguen identificadas como hipótesis. No son curvas de muela ni se deducen de la temperatura. El equilibrio rígido está en equilibrio-amarres-ciguenal.json: el radio es el nominal de rectificado, Ø64 mm en apoyos y Ø60 mm en muñequillas. Una luneta de 1000 N no cubre ni la normal sin mayorar. El caso no fija cuántas lunetas hay, así que no se suma un par. La operación permanece condicionada a la aceptación térmica y al caso elástico.",
       "caso_elastico_definido_sin_ejecutar": "Tras la liberación térmica, en cada muñón y en los dos extremos del llano: contactos en los extremos verificados y en las lunetas situadas fuera del corte; precargas escritas; fuerza de rectificado solo si procede de una curva de la muela, aplicada una vez. Comprobar el estado antes y después de mover cada luneta. Salida: redondez, cilindricidad y eje tras descargar, además de la capa restante por ensayo. No se malla ni se ejecuta en este encargo.",
       "capacidad_acreditada": false

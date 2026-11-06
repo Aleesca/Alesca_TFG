@@ -38,6 +38,100 @@ def senses(value):
     return {"positivo": value, "negativo": -value}
 
 
+def _step_entities(path):
+    import re
+
+    text = path.read_text(encoding="utf-8", errors="replace")
+    return {
+        int(match.group(1)): (match.group(2), match.group(3))
+        for match in re.finditer(r"#(\d+)=([A-Z0-9_]+)\((.*)\)\s*;", text)
+    }
+
+
+def _face_xs(entities, face_id):
+    import re
+
+    seen = set()
+    points = []
+
+    def walk(entity_id):
+        if entity_id in seen or entity_id not in entities:
+            return
+        seen.add(entity_id)
+        kind, body = entities[entity_id]
+        if kind == "CARTESIAN_POINT":
+            numbers = re.findall(r"[-+]?\d+(?:\.\d+)?(?:E[-+]?\d+)?", body)
+            points.append(float(numbers[-3]))
+            return
+        for ref in (int(item) for item in re.findall(r"#(\d+)", body)):
+            walk(ref)
+
+    walk(face_id)
+    return min(points), max(points)
+
+
+def asiento_preforma():
+    """Cilindros de extremo de PF-CIG-02, no el forjado del proveedor.
+
+    La cara Ø156 está entre x = −659,7 y −640 mm. La cara Ø36 llega de
+    x = −76 a 73 mm; el asiento de nariz usa solo los 40 mm ya definidos
+    para el agarre preparado, contados desde la cara x = 73 mm.
+    """
+
+    entities = _step_entities(
+        DATA.parent / "cad/estudio/preforma-ciguenal-estudio.step"
+    )
+    flange_x = _face_xs(entities, 2100)
+    nose_x = _face_xs(entities, 2157)
+    assert flange_x == (-659.7, -640.0)
+    assert nose_x == (-76.0, 73.0)
+    nose_length = 40.0
+    assert nose_x[1] - nose_length >= nose_x[0]
+    return {
+        "brida": {
+            "diametro_mm": 156.0,
+            "longitud_mm": round(flange_x[1] - flange_x[0], 3),
+            "intervalo_x_mm": [flange_x[0], flange_x[1]],
+        },
+        "nariz": {
+            "diametro_mm": 36.0,
+            "longitud_mm": nose_length,
+            "intervalo_x_mm": [round(nose_x[1] - nose_length, 3), nose_x[1]],
+            "cilindro_medido_mm": [nose_x[0], nose_x[1]],
+        },
+    }
+
+
+def presion_de_mordaza(normal_total, mordazas, diameter_mm, length_mm):
+    """Cada mordaza ocupa 90°: tres arcos cubren el factor 0,75 ya usado."""
+
+    normal_one = normal_total / mordazas
+    arc = COBERTURA_MORDAZAS * math.pi * diameter_mm / mordazas
+    area = arc * length_mm
+    return normal_one / area, area
+
+
+def lado_patin_mm():
+    text = (ROOT / "scripts/calcular_montaje_excentrico.py").read_text(encoding="utf-8")
+    assert "64.6 * 20.0" in text
+    return 20.0
+
+
+def patin(precarga_n):
+    side = lado_patin_mm()
+    area = side * side
+    return {
+        "lado_mm": side,
+        "area_mm2": area,
+        "presion_media_MPa": round(precarga_n / area, 3),
+        "que_es": (
+            "Cuadrado de estudio. El lado es el ancho axial de 20 mm ya "
+            "usado en el anillo del montaje excéntrico. No es el rodillo "
+            "Atling ni un patín medido. La precarga no se sube."
+        ),
+    }
+
+
 def holds(capacity, demand):
     """Sin deslizamiento solo si la capacidad supera la demanda.
 
@@ -133,6 +227,20 @@ def calcular():
     fa_ext = ext["Fa_N"] * ext["mayoracion"]
     fr_ext = ext["Fr_N"] * ext["mayoracion"]
     normal_jaw = ext["normal_total_N"] / ext["mordazas"]
+    seat = asiento_preforma()
+    seat_rows = {}
+    for name, item in seat.items():
+        pressure, area = presion_de_mordaza(
+            ext["normal_total_N"],
+            ext["mordazas"],
+            item["diametro_mm"],
+            item["longitud_mm"],
+        )
+        seat_rows[name] = {
+            **item,
+            "area_de_una_mordaza_mm2": round(area, 3),
+            "presion_media_MPa": round(pressure, 3),
+        }
     ext_result = {
         "agarre_bruto": {
             "longitud_mm": ext["longitud_agarre_bruto_mm"],
@@ -179,6 +287,16 @@ def calcular():
             "sigue_compresiva_si_toda_la_fuerza_cae_en_una": holds(normal_jaw, fr_ext),
             "alcance": "Cota, no el reparto real entre las tres mordazas.",
         },
+        "asiento_PF_CIG_02": {
+            "que_es": (
+                "Asiento de estudio en la preforma PF-CIG-02. No es el "
+                "forjado del proveedor PF-CIG-01 y no demuestra que esa "
+                "forja tenga material. Cada mordaza cubre 90° del "
+                "cilindro. El par sigue "
+                "abierto: el rozamiento no está medido."
+            ),
+            "extremos": seat_rows,
+        },
     }
 
     ft_tor = tor["Ft_N"] * tor["mayoracion"]
@@ -211,11 +329,7 @@ def calcular():
             "fuerza_radial_mayorada_N": senses(fr_tor),
             "reserva_N": round(lunette_sum - fr_tor, 3),
             "el_par_supera_la_radial_mayorada": holds(lunette_sum, fr_tor),
-            "presion_MPa": None,
-            "motivo_presion": (
-                "No hay área de luneta. No se sube la precarga de 1500 N. "
-                "Igualar la fuerza mayorada no deja reserva compresiva."
-            ),
+            "patin_de_estudio": patin(tor["luneta_N"]),
         },
     }
 
@@ -259,10 +373,7 @@ def calcular():
                 rect["luneta_N"], rect["Fn_N"]
             ),
             "una_luneta_cubre_la_fuerza_mayorada": holds(rect["luneta_N"], fn_rect),
-            "presion_MPa": None,
-            "motivo_presion": (
-                "La precarga escrita no se aumenta. Sin área no hay presión."
-            ),
+            "patin_de_estudio": patin(rect["luneta_N"]),
         },
         "presion_mordazas_MPa": {
             "brida": round(
@@ -303,7 +414,10 @@ def calcular():
         "chorro_N": senses(deb["chorro_por_boca_N"]),
         "comprobaciones_separadas": deb_rows,
         "talon_40_N": (
-            "No entra. Sigue sin mecanismo, guía ni rozamiento, así que no es contacto."
+            "La guía de estudio pone la línea del muelle en la dirección "
+            "del contacto. 40 N es la consigna del muelle. El rozamiento "
+            "no está medido, así que no es un contacto medido ni libera "
+            "la inducción."
         ),
         "modelo": (
             "Comparación escalar contra la precarga de una V. No es el "
@@ -445,6 +559,11 @@ def main():
     assert result["CIG-TAL"]["friccion"][0]["dos_V_cubren_el_modulo_de_avance"] is False
     assert result["CIG-DEB"]["comprobaciones_separadas"][0]["cubre_el_corte_mayorado"]
     assert result["CIG-EXT"]["agarre_bruto"]["presion_MPa"] is None
+    seat = result["CIG-EXT"]["asiento_PF_CIG_02"]["extremos"]
+    assert seat["brida"]["presion_media_MPa"] == 2.072
+    assert seat["nariz"]["presion_media_MPa"] == 4.421
+    assert result["CIG-TOR"]["lunetas"]["patin_de_estudio"]["presion_media_MPa"] == 3.75
+    assert result["CIG-RECT"]["lunetas"]["patin_de_estudio"]["presion_media_MPa"] == 2.5
     assert result["CIG-TERM"]["reacciones_de_peso"] is None
     assert all(
         row["reaccion_axial_del_extremo_libre_N"] == 0

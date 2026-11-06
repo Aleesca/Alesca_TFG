@@ -30,5 +30,11 @@ def test_unfavorable_hypotheses_stay_unfavorable_and_rough_pressure_stays_open()
     deb = result["CIG-DEB"]["comprobaciones_separadas"][0]
     assert deb["cubre_el_corte_mayorado"] is True
     assert result["CIG-EXT"]["agarre_bruto"]["presion_MPa"] is None
+    seat = result["CIG-EXT"]["asiento_PF_CIG_02"]["extremos"]
+    assert seat["brida"]["longitud_mm"] == 19.7
+    assert seat["brida"]["presion_media_MPa"] == 2.072
+    assert seat["nariz"]["presion_media_MPa"] == 4.421
+    assert result["CIG-TOR"]["lunetas"]["patin_de_estudio"]["presion_media_MPa"] == 3.75
+    assert result["CIG-RECT"]["lunetas"]["patin_de_estudio"]["presion_media_MPa"] == 2.5
     assert result["CIG-TERM"]["reacciones_de_peso"] is None
     assert result["CIG-TERM"]["precarga_no_usada_N"] == 5000

@@ -1415,15 +1415,20 @@ CIG-EXT y CIG-TOR conservan sus hipótesis de fuerza y no reciben las de
 CIG-EXC ni la fuerza específica de 330 HB. El equilibrio rígido de esas
 hipótesis, junto con CIG-DEB, CIG-TAL, CIG-TERM y CIG-RECT, está en
 [equilibrio-amarres-ciguenal.json](../data/fabricacion/equilibrio-amarres-ciguenal.json).
-No acredita capacidad. En el bruto de CIG-EXT faltan el diámetro de agarre
-y, con él, la presión y el par. Sobre los extremos ya medidos, el tope de
+No acredita capacidad. El contorno de forja del proveedor sigue sin medir.
+El asiento de estudio está en la preforma PF-CIG-02: brida Ø156×19,7 mm,
+presión media 2,072 MPa, y nariz Ø36×40 mm, presión media 4,421 MPa. Cada
+mordaza cubre 90°. El par de ese asiento sigue abierto. Sobre los extremos
+ya mecanizados, el tope de
 2 500 N cubre la axial mayorada de 1 000 N y la fricción a μ = 0,10 cubre
 el sentido opuesto. En CIG-TOR el par mayorado es 193,8 N·m sobre el apoyo
 de premecanizado Ø64,6 mm. A μ = 0,10 los dos platos suman 141,0 N·m y no
 lo cubren; a μ = 0,15 suman 211,5 N·m y sí. Un plato a μ = 0,10 aporta
 1 500 N axiales y no cubre los 2 000 N mayorados; los dos platos sí. Las
-dos lunetas igualan la radial mayorada de 3 000 N y no dejan reserva. Sin
-área de luneta no hay presión, y la precarga de 1 500 N no se sube. En
+dos lunetas igualan la radial mayorada de 3 000 N y no dejan reserva. El
+patín de estudio es un cuadrado de 20 mm, el ancho del anillo excéntrico:
+3,75 MPa con 1 500 N y 2,5 MPa con 1 000 N. No es un patín medido y la
+precarga no se sube. En
 CIG-RECT el par mayorado es 32,0 N·m en el Ø64 mm nominal y 30,0 N·m en el
 Ø60 mm. A μ = 0,10 los dos platos suman 94,0 N·m; la nariz sola aporta
 17,0 N·m y no cubre el par del apoyo. Una luneta de 1 000 N no cubre la
@@ -1431,8 +1436,10 @@ normal de muela de 1 500 N. El caso no fija cuántas lunetas hay, así que
 no se suma un par. En CIG-TAL las dos V a μ = 0,10 suman 960 N y no cubren
 el avance escrito de 1 358 N. El tope de 2 500 N cubre la componente X
 máxima, 926,412 N. En CIG-DEB la fricción de una V a μ = 0,10 es 480 N y
-cubre, por separado, el corte mayorado de 54 N y el chorro de 50 N. Los
-40 N del talón de UT-CIG-DEB-01 siguen sin contacto demostrado. CIG-TERM
+cubre, por separado, el corte mayorado de 54 N y el chorro de 50 N. La
+guía de UT-CIG-DEB-01 se diseña con el muelle en la dirección del contacto.
+Los 40 N son la consigna del muelle: el rozamiento no está medido y la
+inducción no se libera. CIG-TERM
 deja en cada secuencia ocho apoyos radiales y reacción axial nula en el
 extremo libre. Los 5 000 N y el chorro de 200 N no entran: 0,45 MPa no es
 una fuerza y el peso no se reparte. CIG-EXC conserva su cierre y no se
@@ -1440,8 +1447,8 @@ recalcula. Esos casos elásticos están escritos y no se ejecutan.
 
 La búsqueda de fichas del 2026-11-06 está en
 [busqueda-huecos-catalogo-2026-11-06.json](../data/fabricacion/busqueda-huecos-catalogo-2026-11-06.json).
-No cierra el área de luneta, la ducha, el diámetro del bruto, el contacto
-del talón ni la tasa de electroerosión. Atling da a la luneta AX7 un agarre
+Esas fichas no miden el forjado del proveedor, el patín ni el rozamiento
+del talón, y no dan la ducha ni la tasa de electroerosión. Atling da a la luneta AX7 un agarre
 de 45–320 mm y un rodillo de Ø62 mm; eso no es el contacto con el muñón.
 Röhm da a la mordaza blanda AB de plato 125 una longitud de 62 mm, una
 altura de 38 mm y un ancho de 26,5 mm; es la cota de la mordaza, no el

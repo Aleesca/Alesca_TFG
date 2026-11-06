@@ -59,6 +59,35 @@
       "normal_de_una_mordaza_N": 5000.0,
       "sigue_compresiva_si_toda_la_fuerza_cae_en_una": true,
       "alcance": "Cota, no el reparto real entre las tres mordazas."
+    },
+    "asiento_PF_CIG_02": {
+      "que_es": "Asiento de estudio en la preforma PF-CIG-02. No es el forjado del proveedor PF-CIG-01 y no demuestra que esa forja tenga material. Cada mordaza cubre 90° del cilindro. El par sigue abierto: el rozamiento no está medido.",
+      "extremos": {
+        "brida": {
+          "diametro_mm": 156.0,
+          "longitud_mm": 19.7,
+          "intervalo_x_mm": [
+            -659.7,
+            -640.0
+          ],
+          "area_de_una_mordaza_mm2": 2413.686,
+          "presion_media_MPa": 2.072
+        },
+        "nariz": {
+          "diametro_mm": 36.0,
+          "longitud_mm": 40.0,
+          "intervalo_x_mm": [
+            33.0,
+            73.0
+          ],
+          "cilindro_medido_mm": [
+            -76.0,
+            73.0
+          ],
+          "area_de_una_mordaza_mm2": 1130.973,
+          "presion_media_MPa": 4.421
+        }
+      }
     }
   },
   "CIG-TOR": {
@@ -131,8 +160,12 @@
       },
       "reserva_N": 0,
       "el_par_supera_la_radial_mayorada": false,
-      "presion_MPa": null,
-      "motivo_presion": "No hay área de luneta. No se sube la precarga de 1500 N. Igualar la fuerza mayorada no deja reserva compresiva."
+      "patin_de_estudio": {
+        "lado_mm": 20.0,
+        "area_mm2": 400.0,
+        "presion_media_MPa": 3.75,
+        "que_es": "Cuadrado de estudio. El lado es el ancho axial de 20 mm ya usado en el anillo del montaje excéntrico. No es el rodillo Atling ni un patín medido. La precarga no se sube."
+      }
     }
   },
   "CIG-RECT": {
@@ -261,8 +294,12 @@
       },
       "una_luneta_cubre_la_fuerza_sin_mayoracion": false,
       "una_luneta_cubre_la_fuerza_mayorada": false,
-      "presion_MPa": null,
-      "motivo_presion": "La precarga escrita no se aumenta. Sin área no hay presión."
+      "patin_de_estudio": {
+        "lado_mm": 20.0,
+        "area_mm2": 400.0,
+        "presion_media_MPa": 2.5,
+        "que_es": "Cuadrado de estudio. El lado es el ancho axial de 20 mm ya usado en el anillo del montaje excéntrico. No es el rodillo Atling ni un patín medido. La precarga no se sube."
+      }
     },
     "presion_mordazas_MPa": {
       "brida": 1.65,
@@ -309,7 +346,7 @@
         "cubre_el_chorro": true
       }
     ],
-    "talon_40_N": "No entra. Sigue sin mecanismo, guía ni rozamiento, así que no es contacto.",
+    "talon_40_N": "La guía de estudio pone la línea del muelle en la dirección del contacto. 40 N es la consigna del muelle. El rozamiento no está medido, así que no es un contacto medido ni libera la inducción.",
     "modelo": "Comparación escalar contra la precarga de una V. No es el equilibrio de seis reacciones ni libera la inducción."
   },
   "CIG-TAL": {
