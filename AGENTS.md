@@ -8,7 +8,7 @@ No inventes datos, fuentes ni resultados. Lo que se presenta es la memoria en `T
 
 Los nombres de archivos son funcionales. El historial lo lleva Git. Un plan, si hace falta, va en `plans/` y se retira cuando el trabajo ya está en el archivo. No dejes bitácoras de ejecución.
 
-Durante el trabajo, crea commits sin pedir confirmación al completar cada decisión o fase que constituya una unidad coherente y verificable. Sigue la skill `crear-commits-pequenos` y espera a que terminen las comprobaciones y operaciones que puedan afectar al contenido antes de crear el commit. Incluye solo los cambios correspondientes a esa unidad y respeta los cambios preexistentes o ajenos. No fuerces commits de trabajo incompleto ni hagas `push` salvo que se solicite. Al finalizar, informa de los commits creados y de los cambios que queden pendientes.
+Durante el trabajo, crea commits sin pedir confirmación al completar cada decisión o fase que constituya una unidad coherente y verificable. Sigue la skill `crear-commits-pequenos` y espera a que terminen las comprobaciones y operaciones que puedan afectar al contenido antes de crear el commit. Incluye solo los cambios correspondientes a esa unidad y respeta los cambios preexistentes o ajenos. No fuerces commits de trabajo incompleto ni hagas `push` salvo que se solicite. Al finalizar, informa de los commits creados como indica la skill `crear-commits-pequenos`.
 
 Python se lanza con `scripts/uv.ps1` en PowerShell o `scripts/uv.sh` en Unix, y con `--locked`.
 

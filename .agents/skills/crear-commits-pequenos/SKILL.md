@@ -18,3 +18,5 @@ chore(emplazamiento): record auxiliary-equipment screening
 
 Record the preliminary screening of auxiliary equipment against the final component bodies. The screening does not select process equipment.
 ```
+
+Al informar, di el commit y la decisión que guarda. No repitas avisos de `commit-graph` o `packed-refs` si el commit está creado. No enumeres en cada fase los archivos ajenos que siguen fuera. Menciónalos solo si el encargo trata de ellos o si un archivo nuevo quedó fuera por error.
