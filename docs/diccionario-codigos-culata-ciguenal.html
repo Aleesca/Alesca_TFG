@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Diccionario de códigos · Culata y cigüeñal</title>
+<title>Diccionario de códigos · Culata, cigüeñal y tapa de culata</title>
 <style>
   :root{
     --bg:#050506;
@@ -15,6 +15,7 @@
     --line-strong:rgba(255,255,255,.3);
     --culata:#8ed8c9;
     --ciguenal:#ddb27d;
+    --tapa:#a5c4d4;
     --comun:#a6acb8;
     --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
     --display:"Bahnschrift","DIN Alternate","Roboto Condensed","Arial Narrow","Helvetica Neue",Arial,sans-serif;
@@ -68,22 +69,47 @@
       radial-gradient(58% 52% at 82% 14%,rgba(142,216,201,.09),transparent 66%),
       linear-gradient(180deg,rgba(5,5,6,0) 45%,rgba(5,5,6,.88) 100%);
   }
-  .hero-ghost{
+  .hero-cad{
     position:absolute;
-    top:.04em;
-    right:-.04em;
+    inset:0;
+    pointer-events:none;
+    overflow:hidden;
     z-index:0;
-    font-family:var(--display);
-    font-size:clamp(9rem,26vw,24rem);
-    font-weight:700;
-    line-height:.72;
-    letter-spacing:-.07em;
+  }
+  .hero-cad-img{
+    position:absolute;
+    top:50%;
+    right:-2%;
+    transform:translateY(-50%);
+    width:min(960px,66vw);
+    max-height:86vh;
+    object-fit:contain;
+    opacity:.32;
+    filter:drop-shadow(0 0 40px rgba(142,216,201,.12)) contrast(1.15);
+    mask-image:radial-gradient(ellipse 85% 80% at 65% 50%,#000 35%,transparent 85%);
+    -webkit-mask-image:radial-gradient(ellipse 85% 80% at 65% 50%,#000 35%,transparent 85%);
+    user-select:none;
+    pointer-events:none;
+    transition:opacity .4s var(--ease);
+  }
+  .hero-cad-label{
+    position:absolute;
+    right:36px;
+    bottom:24px;
+    display:flex;
+    gap:18px;
+    font:500 .62rem/1 var(--mono);
+    letter-spacing:.2em;
     text-transform:uppercase;
-    color:transparent;
-    -webkit-text-stroke:1px rgba(255,255,255,.07);
+    color:rgba(255,255,255,.34);
     user-select:none;
     pointer-events:none;
   }
+  .hero-cad-label span{display:flex;align-items:center;gap:6px}
+  .hero-cad-label span::before{content:"";width:5px;height:5px;border-radius:50%}
+  .hero-cad-label .c-tap::before{background:var(--tapa)}
+  .hero-cad-label .c-cul::before{background:var(--culata)}
+  .hero-cad-label .c-cig::before{background:var(--ciguenal)}
   .hero .wrap{position:relative;z-index:1}
   .kicker{
     display:flex;
@@ -122,7 +148,7 @@
   }
   .stats{
     display:grid;
-    grid-template-columns:repeat(4,1fr);
+    grid-template-columns:repeat(5,1fr);
     margin-top:76px;
     border-top:1px solid var(--line-strong);
   }
@@ -218,6 +244,7 @@
   }
   .chip[data-family="culata"] .dot{background:var(--culata);color:var(--culata)}
   .chip[data-family="ciguenal"] .dot{background:var(--ciguenal);color:var(--ciguenal)}
+  .chip[data-family="tapa"] .dot{background:var(--tapa);color:var(--tapa)}
   .chip[data-family="comun"] .dot{background:var(--comun);color:var(--comun)}
   .visible-count{
     font-size:.62rem;
@@ -308,6 +335,7 @@
   }
   .big-code.culata{color:var(--culata)}
   .big-code.ciguenal{color:var(--ciguenal)}
+  .big-code.tapa{color:var(--tapa)}
   .vs{
     display:grid;
     place-items:center;
@@ -321,7 +349,28 @@
   }
   .small{font-size:.8rem!important;color:#84848b!important}
 
-  .section{margin:0;padding:104px 0 0}
+  .section{position:relative;margin:0;padding:104px 0 0}
+  .section-cad-bg{
+    position:absolute;
+    top:90px;
+    right:-10px;
+    width:clamp(260px,34vw,460px);
+    height:280px;
+    pointer-events:none;
+    background-repeat:no-repeat;
+    background-position:right center;
+    background-size:contain;
+    opacity:.075;
+    mask-image:radial-gradient(circle at 60% 50%,#000 30%,transparent 85%);
+    -webkit-mask-image:radial-gradient(circle at 60% 50%,#000 30%,transparent 85%);
+    transition:opacity .35s var(--ease),transform .35s var(--ease);
+    z-index:0;
+  }
+  .section:hover .section-cad-bg{opacity:.16;transform:scale(1.02)}
+  .section[data-family="culata"] .section-cad-bg{background-image:url("vistas/culata-3d.webp")}
+  .section[data-family="ciguenal"] .section-cad-bg{background-image:url("vistas/ciguenal-3d.webp")}
+  .section[data-family="tapa"] .section-cad-bg{background-image:url("vistas/tapa-culata-3d.webp")}
+  .section-head,.grid{position:relative;z-index:1}
   .section-head{
     display:grid;
     grid-template-columns:88px 1fr auto;
@@ -369,6 +418,7 @@
   }
   .entry[data-family="culata"]{--accent:var(--culata)}
   .entry[data-family="ciguenal"]{--accent:var(--ciguenal)}
+  .entry[data-family="tapa"]{--accent:var(--tapa)}
   .entry-head{
     display:flex;
     align-items:center;
@@ -573,14 +623,22 @@
 <body>
 
 <header class="hero" id="top">
-  <div class="hero-ghost" aria-hidden="true">CUL<br>CIG</div>
+  <div class="hero-cad" aria-hidden="true">
+    <img src="vistas/hero-cad-composite.webp" alt="" class="hero-cad-img" loading="eager">
+    <div class="hero-cad-label">
+      <span class="c-tap">Tapa culata</span>
+      <span class="c-cul">Culata</span>
+      <span class="c-cig">Cigüeñal</span>
+    </div>
+  </div>
   <div class="wrap">
-    <p class="kicker">TFG · Mecanizado de culata y cigüeñal</p>
-    <h1>Diccionario de códigos<span>Culata y cigüeñal</span></h1>
+    <p class="kicker">TFG · Mecanizado de culata, cigüeñal y tapa de culata</p>
+    <h1>Diccionario de códigos<span>Culata, cigüeñal y tapa de culata</span></h1>
     <p class="lead">
       Traducción de los identificadores que aparecen en el diseño geométrico, las rutas,
-      los amarres y el control de las dos piezas. Incluye la distinción entre zonas de la pieza
-      (una cifra), bloques de proceso (dos cifras), preformas, revisiones, útiles y claves de aceptación.
+      los amarres y el control de las tres familias de piezas: culata, cigüeñal y tapa de culata.
+      Incluye la distinción entre zonas de la pieza (una cifra), bloques de proceso (dos cifras),
+      preformas, revisiones, útiles y claves de aceptación.
     </p>
     <div class="stats" id="stats"></div>
   </div>
@@ -598,6 +656,7 @@
         <button class="chip active" data-family="all" type="button" aria-pressed="true">Todo</button>
         <button class="chip" data-family="culata" type="button" aria-pressed="false"><span class="dot"></span>Culata</button>
         <button class="chip" data-family="ciguenal" type="button" aria-pressed="false"><span class="dot"></span>Cigüeñal</button>
+        <button class="chip" data-family="tapa" type="button" aria-pressed="false"><span class="dot"></span>Tapa culata</button>
         <button class="chip" data-family="comun" type="button" aria-pressed="false"><span class="dot"></span>Común</button>
       </div>
       <span class="visible-count"><b id="visible">0</b> entradas</span>
@@ -634,8 +693,19 @@
           <p>Bloque de ruta: medición de desequilibrio, corrección y nueva medida.</p>
         </div>
       </div>
+      <div class="distinction">
+        <div>
+          <span class="big-code tapa">TAP-1</span>
+          <p>Zona geométrica: plano inferior de unión y asiento perimetral con la culata.</p>
+        </div>
+        <div class="vs" aria-hidden="true">≠</div>
+        <div>
+          <span class="big-code tapa">TAP-01</span>
+          <p>Bloque de ruta: planeado de cara de apoyo y ranura de junta de estanqueidad.</p>
+        </div>
+      </div>
     </div>
-    <p class="small">La misma lógica se repite en CUL-2/CUL-02, CUL-3/CUL-03, CUL-4/CUL-04, CIG-1/CIG-01, CIG-2/CIG-02, CIG-3/CIG-03, CIG-4/CIG-04 y CIG-6/CIG-06.</p>
+    <p class="small">La misma lógica se repite en CUL-2/CUL-02, CUL-3/CUL-03, CUL-4/CUL-04, CIG-1/CIG-01, CIG-2/CIG-02, CIG-3/CIG-03, CIG-4/CIG-04, CIG-6/CIG-06 y TAP-1/TAP-01.</p>
   </section>
 
   <section class="section" aria-labelledby="prefijos">
@@ -652,7 +722,8 @@
         <tbody>
           <tr><td class="td-code">CUL</td><td>Culata.</td><td class="mono">CUL-1 · CUL-01 · CUL-E-02</td></tr>
           <tr><td class="td-code">CIG</td><td>Cigüeñal.</td><td class="mono">CIG-5 · CIG-05 · CIG-02M</td></tr>
-          <tr><td class="td-code">PF-</td><td>Preforma de entrada.</td><td class="mono">PF-CUL-02 · PF-CIG-02</td></tr>
+          <tr><td class="td-code">TAP</td><td>Tapa de culata.</td><td class="mono">TAP-1 · TAP-01 · UTIL-TAP-01</td></tr>
+          <tr><td class="td-code">PF-</td><td>Preforma de entrada.</td><td class="mono">PF-CUL-02 · PF-CIG-02 · PF-TAP-01</td></tr>
           <tr><td class="td-code">P-</td><td>Pieza o diseño de pieza.</td><td class="mono">P-CIG-5-C</td></tr>
           <tr><td class="td-code">UTIL-</td><td>Útil o amarre de fabricación.</td><td class="mono">UTIL-CUL-02 · UTIL-CIG-03</td></tr>
           <tr><td class="td-code">UT-</td><td>Útil de corte.</td><td class="mono">UT-CUL-P31 · UT-CIG-DEB-01</td></tr>
@@ -704,6 +775,8 @@
           <tr><td class="td-code">M1–M4 / M-R1</td><td>Muñequillas frente a estación</td><td><span class="mono">M1–M4</span>: las cuatro muñequillas. <span class="mono">M-R1</span>: estación indexable del torno.</td></tr>
           <tr><td class="td-code">-R</td><td>Dos lecturas</td><td><span class="mono">CUL-R</span>: recepción. <span class="mono">UTIL-CUL-01R</span>: revisión del útil.</td></tr>
           <tr><td class="td-code">A/B/C</td><td>Tres lecturas</td><td>Referencias geométricas, grupos de apoyo del amarre o variantes de diseño. El contexto lo decide.</td></tr>
+          <tr><td class="td-code">TAP-1 / TAP-01</td><td>Una cifra frente a dos</td><td><span class="mono">TAP-1</span>: plano perimetral de junta. <span class="mono">TAP-01</span>: bloque de mecanizado del cuerpo de la tapa.</td></tr>
+          <tr><td class="td-code">PF-TAP-01 / TAP-01</td><td>Preforma frente a proceso</td><td><span class="mono">PF-TAP-01</span> es la preforma colada; <span class="mono">TAP-01</span> es el bloque que la mecaniza.</td></tr>
         </tbody>
       </table>
     </div>
@@ -721,6 +794,7 @@
       <li>Los útiles calculados se presentan con su estado: calculados, históricos o no adoptados como capaces.</li>
       <li>Los índices <span class="mono">Fxxx</span> solo valen para la revisión medida; no se trasladan entre CUL-E-01, CUL-E-02, P-CIG-5-B y P-CIG-5-C.</li>
       <li>Las masas, volúmenes y límites son nominales de estudio. La correspondencia exacta T5 ↔ EN AC-45500 y las propiedades de suministro siguen pendientes.</li>
+      <li>La tapa de culata se integra como tercera familia de fabricación (300.000 piezas/año) con sólido nominal de partida <span class="mono">Tapa Culata.step</span> de 143 caras; sus tolerancias de ensamble y apriete con la culata quedan condicionadas a la definición del plano de junta conjunto.</li>
       <li>Fuentes internas principales: <span class="mono">docs/definicion-tecnica-piezas.md</span>, <span class="mono">docs/rutas-fabricacion.md</span>, <span class="mono">docs/diseno-fabricacion-estudio.md</span>, <span class="mono">data/fabricacion/operaciones-estudio.json</span> y <span class="mono">data/fabricacion/estudio-fabricacion.json</span>.</li>
     </ul>
   </div>
@@ -745,6 +819,8 @@ const sections = [
   {id:"ciguenal-operacion", family:"ciguenal", short:"Cigüeñal · operaciones", title:"Cigüeñal · bloques y operaciones CIG-xx", intro:"Dos cifras: bloques y pasos del proceso."},
   {id:"ciguenal-amarre", family:"ciguenal", short:"Cigüeñal · amarres", title:"Cigüeñal · amarres, montajes y casos", intro:"Casos de mecanizado, útiles y arquitecturas del torno excéntrico."},
   {id:"ciguenal-herramienta", family:"ciguenal", short:"Cigüeñal · puestos", title:"Cigüeñal · puestos, herramientas y criterios", intro:"Estaciones, muñequillas, estados, criterios C1–C6 y la cuchilla de desbarbado."},
+  {id:"tapa-pieza", family:"tapa", short:"Tapa · pieza", title:"Tapa de culata · pieza, preforma y alcance", intro:"Tercera familia del estudio (300.000 piezas buenas/año). Sólido de estudio Tapa Culata.step, preforma de fundición y reservas de sellado."},
+  {id:"tapa-operacion", family:"tapa", short:"Tapa · operaciones", title:"Tapa de culata · bloques de proceso TAP-xx", intro:"Ruta de mecanizado de la tapa: plano de junta inferior, garganta de estanqueidad, fijaciones y lavado."},
   {id:"materiales", family:"comun", short:"Materiales", title:"Materiales, estados y símbolos", intro:"Designaciones y abreviaturas que aparecen junto a los códigos."},
   {id:"convenciones", family:"comun", short:"Convenciones", title:"Convenciones y referencias", intro:"Cómo se leen los índices de cara, las referencias A/B/C y los códigos de fuente."},
   {id:"controles", family:"comun", short:"Controles", title:"Claves de aceptación", intro:"Nombres de las características de control del diseño de estudio. No son códigos de pieza."}
@@ -873,6 +949,22 @@ const entries = [
   {code:"H0–H4", name:"Estados de material de CIG-02M", section:"ciguenal-herramienta", family:"ciguenal", tag:"Estado", desc:"H0: entrada; H1: tras M1; H2: tras M4; H3: tras M2; H4: tras M3. Se usan para comprobar la evolución del material y del desequilibrio.", note:"Son estados hipotéticos de estudio, no piezas fabricadas."},
   {code:"C1–C6", name:"Criterios de cierre del montaje excéntrico", section:"ciguenal-herramienta", family:"ciguenal", tag:"Criterio", desc:"C1 superficies; C2 conjunto; C3 acabado; C4 desbaste; C5 montaje; C6 corte. Ordenan las comprobaciones de CIG-02M.", note:"No confundir con los cabezales C1/C2 del torno."},
   {code:"C1/C2", name:"Cabezales del torno de doble plato", section:"ciguenal-herramienta", family:"ciguenal", tag:"Puesto", desc:"Los dos cabezales sincronizados del torno excéntrico; el sincronismo C1–C2 se controla con encoders y bloqueo hidráulico.", note:"No son los criterios C1–C6."},
+  // ── TAPA DE CULATA · PIEZA, PREFORMA Y ALCANCE ────────────────────────
+  {code:"TAP-E-01", name:"Tapa de culata · sólido de estudio", section:"tapa-pieza", family:"tapa", tag:"Pieza", desc:"Sólido final de estudio a partir de Tapa Culata.step. 143 caras BRep, volumen nominal 2.029,33 cm³ y masa de 5,40 kg (AlSi7MgCu0.5, 2.660 kg/m³).", note:"Tercera familia de fabricación a 300.000 piezas anuales."},
+  {code:"PF-TAP-01", name:"Preforma colada de tapa de culata", section:"tapa-pieza", family:"tapa", tag:"Preforma", desc:"Preforma nominal de fundición con sobreespesor perimetral de 2,0 mm en la cara inferior de sellado y núcleos de fijación cerrados.", note:"No confundir con el bloque de mecanizado TAP-01."},
+  {code:"TAP-1", name:"Zona 1 · plano inferior de junta", section:"tapa-pieza", family:"tapa", tag:"Zona", desc:"Plano inferior de asiento y cierre con la culata (conecta con las caras superiores F255/F258 de CUL-1 en z = 80,56 mm).", note:"La tolerancia de estanqueidad requiere plano conjugado de culata y junta."},
+  {code:"TAP-2", name:"Zona 2 · ranura perimetral de estanqueidad", section:"tapa-pieza", family:"tapa", tag:"Zona", desc:"Garganta maquinada para alojamiento de elastómero de sellado contra fugas de aceite de distribución.", note:"Profundidad y anchura nominal según especificación de junta."},
+  {code:"TAP-3", name:"Zona 3 · taladros y fijaciones perimetrales", section:"tapa-pieza", family:"tapa", tag:"Zona", desc:"Taladros de paso y apoyos de tornillería para apriete elástico sobre la culata.", note:"Reparto de precargas según secuencia de apriete."},
+  {code:"TAP-4", name:"Zona 4 · bóveda, nervaduras y exterior", section:"tapa-pieza", family:"tapa", tag:"Zona", desc:"Superficie exterior colada, nervaduras de rigidez dinámica y boca de llenado de lubricante.", note:"Se conserva en estado de fundición sin mecanizar salvo bocas."},
+
+  // ── TAPA DE CULATA · PROCESO Y BLOQUES ────────────────────────────────
+  {code:"TAP-R", name:"Recepción y control de preforma de tapa", section:"tapa-operacion", family:"tapa", tag:"Operación", desc:"Inspección de preforma colada: verificación de defectos visuales de desmoldeo, control de dureza y dimensiones brutas.", note:"Operación de entrada de material."},
+  {code:"TAP-01", name:"Bloque · plano de junta inferior y ranura", section:"tapa-operacion", family:"tapa", tag:"Bloque", desc:"Planeado de la cara inferior de apoyo contra culata y fresado continuo de la garganta de estanqueidad perimetral.", note:"TAP-01 es el bloque de mecanizado; TAP-1 es la zona geométrica."},
+  {code:"TAP-02", name:"Bloque · taladrado y roscado de fijaciones", section:"tapa-operacion", family:"tapa", tag:"Bloque", desc:"Taladrado simultáneo de los orificios perimetrales de amarre y orificios de posicionamiento.", note:"Garantiza alineación con la bancada superior de la culata."},
+  {code:"TAP-03", name:"Bloque · desbarbado y lavado en caliente", section:"tapa-operacion", family:"tapa", tag:"Bloque", desc:"Retirada de rebabas en aristas mecanizadas y lavado por aspersión para eliminación de virutas y emulsión.", note:"Exigencia de limpieza previa a control y montaje."},
+  {code:"TAP-04", name:"Bloque · control final y prueba de fugas", section:"tapa-operacion", family:"tapa", tag:"Bloque", desc:"Verificación geométrica de planitud de junta en MMC y ensayo neumático de hermeticidad a presión de prueba.", note:"Control unitario de salida de línea."},
+  {code:"UTIL-TAP-01", name:"Útil de amarre para mecanizado de tapa", section:"tapa-operacion", family:"tapa", tag:"Útil", desc:"Dispositivo de amarre con apoyos isostáticos bajo nervaduras principales y bridas neumáticas de bajo par para evitar deformaciones en pieza de pared delgada.", note:"Diseño específico para la fijación en centro de mecanizado vertical."},
+
 
   // ── MATERIALES, ESTADOS Y SÍMBOLOS ──────────────────────────────────
   {code:"AlSi7MgCu0.5", name:"Aleación de aluminio de la culata", section:"materiales", family:"comun", tag:"Material", desc:"Aleación de aluminio para moldeo elegida para la culata, en condición T5 y fundición por gravedad. La correspondencia exacta con EN AC-45500 sigue pendiente.", note:"No se declara equivalencia por parecido del nombre."},
@@ -941,6 +1033,7 @@ const stats = [
   {label:"Entradas", value: entries.length},
   {label:"Culata", value: entries.filter(e => e.family === "culata").length},
   {label:"Cigüeñal", value: entries.filter(e => e.family === "ciguenal").length},
+  {label:"Tapa culata", value: entries.filter(e => e.family === "tapa").length},
   {label:"Común", value: entries.filter(e => e.family === "comun").length}
 ];
 document.getElementById("stats").innerHTML = stats.map(s =>
@@ -954,6 +1047,7 @@ entries.forEach(e => {
 
 const sectionHTML = sections.map((s, index) => `
   <section class="section" id="${s.id}" data-family="${s.family}">
+    ${["culata", "ciguenal", "tapa"].includes(s.family) ? '<div class="section-cad-bg" aria-hidden="true"></div>' : ""}
     <div class="section-head">
       <span class="section-index">${String(index + 1).padStart(2, "0")}</span>
       <div>
