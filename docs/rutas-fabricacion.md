@@ -1318,7 +1318,7 @@ sus límites; no se vuelve a adoptar CoroBore de radio incompatible.
 | Recepción CIG-R | Durómetro, documentación +QT y metrología de recepción | MAN-CIG | 120 / 210 |
 | 1 · CIG-01 | SDJCR 2020K 07 y DCMT PM 4335; torno de extremos con mordazas blandas | CIG-EXT | 161,9 / 465,9 |
 | 2 · CIG-02A | DSDNN 2020K 12 y SNMG PR 4425; doble plato y lunetas | CIG-TOR | 105,1 / 457,1 |
-| 2 · CIG-02M | Mismo conjunto; máquina funcional de doble plato excéntrico sincronizado | CIG-EXC | 144,7 / 576,7 |
+| 2 · CIG-02M | SDJCR 1212K 07-S y DCMT 07 02 04-PM 4335; doble plato excéntrico a 240 rpm, solo hasta Ø60,6 mm | CIG-EXC | 4773,8 / 5973,8 |
 | 3 · CIG-02E | Conjunto DCMT, inversión sobre apoyos premecanizados | CIG-EXT | 121,4 / 425,4 |
 | 4 · CIG-02T | CoroDrill 861 Ø5 y 930-V40-S-06-068; centro indexable con refrigeración interior | CIG-TAL | 39,8 / 461,8 |
 | 5 · CIG-02D | UT-CIG-DEB-01, piloto corto, óptica funcional, purga, filtro y aire seco; banco de conductos | CIG-DEB | 610,1 / 1014,1 |
@@ -1335,9 +1335,10 @@ sobre bancada ≥520 mm y sobre carro ≥380 mm. El relevo medido pide 497,1 mm
 de giro libre. Los 350 mm eran la cota de la pieza sola y no contienen
 platos, contrapesos ni la estación M-R1. Las lunetas de anillo Ø180 mm y el
 acceso de herramienta siguen pendientes. Ninguna ficha comercial queda
-seleccionada. Las dos pasadas
-de premecanizado son hipótesis de stock y no sustituyen su comprobación en
-cada estado. Se conserva el contorno autorizado de brazos/contrapesos y
+seleccionada. Las dos pasadas de los apoyos siguen siendo una hipótesis de
+stock. Las muñequillas consumen las capas del premecanizado desarrollado
+hasta Ø60,6 mm; el acabado a Ø60,0 mm no forma parte de esa residencia.
+Ninguna de las dos sustituye la comprobación en cada estado. Se conserva el contorno autorizado de brazos/contrapesos y
 no se inventan roscas o centros. La broca consultada está en retirada:
 la sustitución funcional deberá respetar envolvente, punta y suministro,
 y comprobar de nuevo lo que cambie; no se afirma disponibilidad comercial.
@@ -1410,6 +1411,14 @@ con componentes axiales/radiales/tangenciales, no fuerzas medidas ni un kc
 trasladado de barra a forja. Las componentes se proyectan a ejes globales;
 se suma r×F una sola vez. Se conserva sensibilidad a ambos sentidos,
 fricción y precarga. El caso V no representa torneado, rectificado o voladizos.
+CIG-EXT y CIG-TOR conservan sus hipótesis de fuerza y no reciben las de
+CIG-EXC ni la fuerza específica de 330 HB. Sin agarre real, su presión sigue
+abierta. CIG-TERM usa el útil funcional de inducción: giro en el muñón
+tratado, zona caliente libre y tope en la brida; los 5 000 N y el chorro de
+200 N no quedan ratificados, y 0,45 MPa no es una fuerza. El talón de
+UT-CIG-DEB-01 sigue sin contacto demostrado. CIG-RECT conserva sus fuerzas
+como hipótesis y no como curva de muela. Esos casos elásticos están
+escritos y no se ejecutan.
 
 Primero resolver equilibrio, separación, deslizamiento y presión de contacto;
 después deformación de la característica que queda tras descargar. El
@@ -1426,8 +1435,12 @@ para recursos individuales; en lavado CIG el lote es seis. Se conserva
 preparación independiente incluso cuando compartirla pudiera reducirla.
 El resultado calculado no selecciona número de máquinas ni personal.
 
-La suma secuencial sin colas es 285474,4 s para culata y 6631,7 s + R para
-cigüeñal. La preparación amortizada añade respectivamente 465 y 1020 s/pieza
+La suma que consume el rectangular de culata es 285474,4 s. No es la
+alternativa lateral: su subtotal conocido queda en el resultado, sin
+residencia de electroerosión, y ese término sigue abierto. La suma del
+cigüeñal que consume el premecanizado desarrollado de CIG-02M es 12028,9 s
++ R. No incluye las 576,7 s del antecedente axial ni las 6732,1 s del
+acabado a Ø60,0 mm. La preparación amortizada añade respectivamente 465 y 1020 s/pieza
 de ocupación equivalente distribuida entre recursos, no residencia de cada
 pieza en la primera tanda. El lavado CIG ocupa 202 s por ciclo de seis:
 residencia de cada pieza 202 s y ocupación específica 33,67 s/pieza. Para
@@ -1877,17 +1890,19 @@ de torneado. Esto sustituye la limitación anterior de sesión en Tool Library;
 no demuestra una selección para muñequillas ni exportación a Fusion. La
 búsqueda exacta del portaherramientas devuelve una fila Released; sus
 dimensiones de catálogo se conservan en CIG-02M de `operaciones-estudio.json`.
-Se
-conserva como candidato DSDNN 2020K 12 + SNMG 12 04 16-PR 4425 de CIG-02A/M;
-la consulta guardada de un apoyo no acredita acceso a hombros de muñequilla.
+Se conserva como candidato de los apoyos CIG-02A el conjunto DSDNN 2020K 12
++ SNMG 12 04 16-PR 4425. La consulta guardada de un apoyo no acredita acceso
+a hombros de muñequilla. CIG-02M usa el conjunto verificado SDJCR 1212K 07-S
++ DCMT 07 02 04-PM 4335. La plaquita R0,8 no entra en esa residencia.
 
-El script de ruta conserva el antecedente numérico, pero añade
-`ciguenal_sin_montaje_excentrico_acreditado`: residencia del resto del
-escenario 6.055,052 s más la residencia de estudio de CIG-02M, R y
-esperas/retenciones. Preparación del resto: 900 s/pieza. Las antiguas
-144,689 s de corte y 576,689 s de residencia no se adoptan. El desarrollo
-A–F registra 5.973,833 s hasta Ø60,6 mm y 6.732,099 s con acabado R0,8,
-a 240 rpm, sin cualificar la máquina ni ejecutar el FEM.
+El total del cigüeñal consume una vez la residencia de estudio hasta Ø60,6 mm,
+5.973,833 s, dentro de `ciguenal_sin_montaje_excentrico_acreditado`. El resto
+del escenario aporta 6.055,052 s. R y las esperas siguen aparte. El tiempo
+adoptable de CIG-02M sigue vacío. El antecedente axial, 144,689 s de corte y
+576,689 s de residencia, no se suma. Los 6.732,099 s con acabado a Ø60,0 mm
+tampoco: 5.532,099 s es el corte total con ese acabado, no un suplemento, y
+esa pasada gasta la reserva que CIG-04 rectifica después de la inducción.
+La máquina no queda cualificada y el FEM del montaje no se ejecuta.
 
 ## Cribas de los límites esenciales
 

@@ -313,21 +313,21 @@
       "id": "CIG-02M",
       "recurso": "torno_excentrico",
       "caso": "CIG-EXC",
-      "proceso_s": 144.689,
+      "proceso_s": 4773.833,
       "auxiliares_s": {
-        "aproximacion": 120,
-        "cambios": 12,
-        "manipulacion": 120,
-        "control": 180
+        "aproximacion": 240,
+        "cambios": 180,
+        "manipulacion": 420,
+        "control": 360
       },
-      "residencia_s_pieza": 576.689,
+      "residencia_s_pieza": 5973.833,
       "intervalo_escenario_s": [
-        461.351,
-        865.034
+        4779.066,
+        8960.749
       ],
       "piezas_simultaneas": 1,
-      "ocupacion_s_ciclo": 576.689,
-      "ocupacion_equivalente_s_pieza": 576.689,
+      "ocupacion_s_ciclo": 5973.833,
+      "ocupacion_equivalente_s_pieza": 5973.833,
       "preparacion_s_lote": 2400,
       "piezas_lote_preparacion": 20,
       "preparacion_amortizada_s_pieza": 120.0
@@ -522,6 +522,7 @@
       "residencia_secuencial_s_sin_colas": 285474.369,
       "preparacion_amortizada_s_pieza": 465.0,
       "adicion_no_resuelta": "esperas por recursos",
+      "consumo": "Suma la referencia rectangular de CUL-01.3. No es la alternativa lateral CNC+EDM: esa deja la residencia de electroerosión abierta y no la sustituye por cero.",
       "ocupacion_por_recurso_s_pieza": {
         "banco_culata": 280.0,
         "centro_culata": 284154.369,
@@ -531,9 +532,10 @@
       }
     },
     "CIG": {
-      "residencia_secuencial_s_sin_colas": 6631.741,
+      "residencia_secuencial_s_sin_colas": 12028.885,
       "preparacion_amortizada_s_pieza": 1020.0,
       "adicion_no_resuelta": "R de receta térmica y espera de lote",
+      "consumo": "Incluye la residencia de estudio de CIG-02M hasta Ø60,6 mm. Excluye el antecedente axial y el acabado a Ø60,0 mm. R y la espera de lote van aparte. No es tiempo adoptable.",
       "ocupacion_por_recurso_s_pieza": {
         "banco_conductos": 1014.133,
         "centro_conductos": 461.754,
@@ -543,7 +545,7 @@
         "metrologia_ciguenal": 540.0,
         "recepcion": 210.0,
         "rectificadora": 971.54,
-        "torno_excentrico": 576.689,
+        "torno_excentrico": 5973.833,
         "torno_extremos": 891.376,
         "torno_munones": 457.069
       }
@@ -561,13 +563,13 @@
     },
     "R_estudio_s": 26664.863,
     "naturaleza_R": "Suma envolvente de tramos bajo las condiciones de diseño, no una trayectoria térmica única. La subida y permanencia usan aire mínimo a 174 °C; la bajada parte del máximo admisible de 180 °C, aunque la permanencia anterior termina por debajo. No es una cota superior validada para cualquier instalación.",
-    "base_tabla_CIG_s": 6631.741,
-    "residencia_tabla_CIG_con_R_estudio_s": 33296.604,
-    "limite": "Sustitución de R en la tabla de referencia, con sus hipótesis previas; no sustituye CIG-02M por la propuesta excéntrica desarrollada ni incluye colas o retenciones. No es ciclo medido ni capacidad industrial.",
+    "base_tabla_CIG_s": 12028.885,
+    "residencia_tabla_CIG_con_R_estudio_s": 38693.748,
+    "limite": "R se suma a la residencia que ya consume el premecanizado desarrollado de CIG-02M hasta Ø60,6 mm. No incluye el antecedente axial, ni el acabado a Ø60,0 mm, ni colas ni retenciones. No es ciclo medido, tiempo adoptable ni capacidad industrial.",
     "transferido_a_planta": false
   },
   "ciguenal_sin_montaje_excentrico_acreditado": {
-    "operacion_excluida": "CIG-02M",
+    "operacion_sin_tiempo_adoptable": "CIG-02M",
     "evidencia": "data/fabricacion/comprobacion-montaje-excentrico.json",
     "residencia_resto_escenario_s": 6055.052,
     "preparacion_resto_escenario_s_pieza": 900.0,
@@ -583,10 +585,7 @@
       "torno_extremos": 891.376,
       "torno_munones": 457.069
     },
-    "antecedente_CIG_02M": {
-      "id": "CIG-02M",
-      "recurso": "torno_excentrico",
-      "caso": "CIG-EXC",
+    "antecedente_CIG_02M_no_sumado": {
       "proceso_s": 144.689,
       "auxiliares_s": {
         "aproximacion": 120,
@@ -595,22 +594,22 @@
         "control": 180
       },
       "residencia_s_pieza": 576.689,
-      "intervalo_escenario_s": [
-        461.351,
-        865.034
-      ],
-      "piezas_simultaneas": 1,
-      "ocupacion_s_ciclo": 576.689,
-      "ocupacion_equivalente_s_pieza": 576.689,
-      "preparacion_s_lote": 2400,
-      "piezas_lote_preparacion": 20,
-      "preparacion_amortizada_s_pieza": 120.0
+      "herramienta": "DSDNN 2020K 12 + SNMG 12 04 16-PR 4425, conjunto de CIG-02A y no de esta operación",
+      "condiciones": "vc 120, fn 0,20 y dos pasadas axiales ideales hasta Ø60,6 mm",
+      "criterio": "Referencia histórica de avance ideal. No se suma a la residencia desarrollada ni sustituye el premecanizado a 240 rpm."
     },
-    "residencia_CIG_02M_s": null,
-    "ocupacion_CIG_02M_s": null,
-    "preparacion_CIG_02M_s_lote": null,
-    "expresion_residencia_s": "residencia_resto_escenario_s + T_CIG_02M + R + esperas_y_retenciones",
-    "criterio": "El resto conserva sus hipótesis y limitaciones. La tabla principal mantiene el antecedente rápido (451,959 s) como referencia histórica sin cualificación industrial; el desarrollo completo de estudio A–F (SDJCR 1212K 07-S a 240 rpm) se reporta en propuesta_excentrica_desarrollada_A_F.",
+    "residencia_CIG_02M_consumida_s": 5973.833,
+    "ocupacion_CIG_02M_consumida_s": 5973.833,
+    "preparacion_CIG_02M_s_lote": 2400,
+    "tiempo_adoptable_CIG_02M_s": null,
+    "expresion_residencia_s": "residencia_resto_escenario_s + residencia_CIG_02M_premecanizado_D60_6 + R + esperas_y_retenciones",
+    "criterio": "Los totales del cigüeñal consumen una sola vez la residencia de premecanizado hasta Ø60,6 mm. El antecedente axial no se suma. El acabado a Ø60,0 mm queda en alternativa_excluida_acabado_D60_0. tiempo_adoptable_CIG_02M_s sigue vacío.",
+    "alternativa_excluida_acabado_D60_0": {
+      "corte_total_con_acabado_s": 5532.099,
+      "residencia_s_pieza": 6732.099,
+      "lectura": "5532,099 s es el corte total de las cuatro muñequillas con el acabado incluido, no un suplemento que se sume a 4773,833 s.",
+      "motivo": "Ese acabado retira la reserva radial de 0,30 mm que la secuencia vigente deja para CIG-04 después de la inducción."
+    },
     "propuesta_excentrica_desarrollada_A_F": {
       "evidencia_geometrica": "data/fabricacion/geometria-montaje-excentrico-fusion.json#/c_pendientes_c1_c6_1212",
       "evidencia_mecanica_y_tiempos": "data/fabricacion/comprobacion-montaje-excentrico.json#/cierre_areas_B_D_E_F",
@@ -633,6 +632,7 @@
       "preparacion_CIG_02M_amortizada_s_pieza": 120.0,
       "residencia_secuencial_CIG_con_premecanizado_1212_s_sin_R": 12028.885,
       "residencia_secuencial_CIG_con_acabado_1212_s_sin_R": 12787.151,
+      "acabado_D60_0_consumido_por_totales": false,
       "preparacion_total_CIG_amortizada_s_pieza": 1020.0
     }
   },
@@ -706,7 +706,7 @@
     "par_friccion_dos_platos_Nm": 144.0,
     "par_corte_nominal_Nm": 90.9,
     "margen_par_frente_carga_doble_Nm": -37.80000000000001,
-    "limite": "Densidad uniforme 7800 kg/m3; centro de volumen próximo al eje principal. Cota de giro por caja de preforma, sin útil. Fricción 0,15 y radio eficaz 32 mm supuestos, reparto ideal de par. No acredita giro, sincronismo ni rpm admisibles.",
+    "limite": "Densidad uniforme 7800 kg/m3; centro de volumen próximo al eje principal. Cota de giro por caja de preforma, sin útil. Fricción 0,15 y radio eficaz 32 mm supuestos, reparto ideal de par. El par de corte de esta criba usa la hipótesis histórica de 3000 N, no las fuerzas Kienzle del premecanizado desarrollado. No acredita giro, sincronismo ni rpm admisibles.",
     "revenido": "Salir en 54–58 HRC no omite el revenido. R = carga + calentamiento + permanencia + enfriamiento + descarga; ocupación equivalente R/B solo con B piezas simultáneas y recurso definido. 7200 s sería únicamente la permanencia de la hipótesis 170 °C/2 h, no R completo ni receta ratificada."
   }
 }

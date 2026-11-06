@@ -67,16 +67,22 @@ def main():
             t = read("data/fabricacion/tiempos-cajas-preliminares.json")[
                 "tiempo_corte_ocho_cajas_s"
             ]
-        elif model in ("apoyos", "munequillas"):
-            family = "apoyo" if model == "apoyos" else "munequilla"
-            vc, fn, diameter = (
-                (175, 0.30, 64.6) if family == "apoyo" else (120, 0.20, 60.6)
-            )
+        elif model == "apoyos":
             t = 2 * sum(
-                feed_time(z["longitud_mm"], diameter, vc, fn)
+                feed_time(z["longitud_mm"], 64.6, 175, 0.30)
                 for z in journals
-                if z["familia"] == family
+                if z["familia"] == "apoyo"
             )
+        elif model == "excentrico_desarrollado":
+            pins = read("data/fabricacion/comprobacion-montaje-excentrico.json")[
+                "cierre_areas_B_D_E_F"
+            ]["area_F_secuencia_y_tiempos"]["cuatro_munequillas_CIG_02M"]
+            t = pins["corte_premecanizado_D60_6_s"]
+            assert op["auxiliares_s"] == pins["auxiliares_desglosados_s"]
+            assert abs(
+                t + pins["auxiliares_total_s"]
+                - pins["residencia_premecanizado_D60_6_s_pieza"]
+            ) < 1e-6
         elif model == "taladros":
             t = sum(
                 x["tiempo_avance_nominal_s"]
@@ -151,6 +157,15 @@ def main():
             "adicion_no_resuelta": "R de receta térmica y espera de lote"
             if family == "CIG"
             else "esperas por recursos",
+            "consumo": (
+                "Incluye la residencia de estudio de CIG-02M hasta Ø60,6 mm. "
+                "Excluye el antecedente axial y el acabado a Ø60,0 mm. "
+                "R y la espera de lote van aparte. No es tiempo adoptable."
+                if family == "CIG"
+                else "Suma la referencia rectangular de CUL-01.3. "
+                "No es la alternativa lateral CNC+EDM: esa deja la residencia "
+                "de electroerosión abierta y no la sustituye por cero."
+            ),
             "ocupacion_por_recurso_s_pieza": {
                 resource: round(
                     sum(
@@ -183,19 +198,30 @@ def main():
             totals["CIG"]["residencia_secuencial_s_sin_colas"]
             + thermal["R_estudio_s"], 3
         ),
-        "limite": "Sustitución de R en la tabla de referencia, con sus hipótesis previas; no sustituye CIG-02M por la propuesta excéntrica desarrollada ni incluye colas o retenciones. No es ciclo medido ni capacidad industrial.",
+        "limite": "R se suma a la residencia que ya consume el premecanizado desarrollado de CIG-02M hasta Ø60,6 mm. No incluye el antecedente axial, ni el acabado a Ø60,0 mm, ni colas ni retenciones. No es ciclo medido, tiempo adoptable ni capacidad industrial.",
         "transferido_a_planta": False,
     }
-    # CIG-02M: conservar el escenario anterior como antecedente y enlazar además
-    # el cierre de estudio desarrollado de las áreas A–F (comprobacion-montaje-excentrico.json).
+    # CIG-02M integrado: premecanizado desarrollado hasta Ø60,6 mm.
+    # El avance axial ideal y el acabado a Ø60,0 mm no entran en la suma.
     eccentric = next(x for x in results if x["id"] == "CIG-02M")
     remaining_cig = [x for x in results if x["id"].startswith("CIG") and x["id"] != "CIG-02M"]
+    exc_input = next(x for x in inputs["operaciones"] if x["id"] == "CIG-02M")
+    antecedent = exc_input["antecedente_no_sumado"]
+    antecedent_cut = 2 * sum(
+        feed_time(z["longitud_mm"], 60.6, 120, 0.20)
+        for z in journals
+        if z["familia"] == "munequilla"
+    )
+    antecedent_residence = antecedent_cut + sum(antecedent["auxiliares_s"].values())
     exc_closure = read("data/fabricacion/comprobacion-montaje-excentrico.json")
     area_f_cig02m = exc_closure["cierre_areas_B_D_E_F"]["area_F_secuencia_y_tiempos"]["cuatro_munequillas_CIG_02M"]
+    assert exc_closure["tiempo_adoptable_CIG_02M_s"] is None
+    assert abs(eccentric["proceso_s"] - area_f_cig02m["corte_premecanizado_D60_6_s"]) < 1e-6
+    assert abs(eccentric["residencia_s_pieza"] - area_f_cig02m["residencia_premecanizado_D60_6_s_pieza"]) < 1e-6
     residencia_resto_s = round(sum(x["residencia_s_pieza"] for x in remaining_cig), 3)
     prep_resto_s = sum(x["preparacion_amortizada_s_pieza"] for x in remaining_cig)
     output["ciguenal_sin_montaje_excentrico_acreditado"] = {
-        "operacion_excluida": "CIG-02M",
+        "operacion_sin_tiempo_adoptable": "CIG-02M",
         "evidencia": "data/fabricacion/comprobacion-montaje-excentrico.json",
         "residencia_resto_escenario_s": residencia_resto_s,
         "preparacion_resto_escenario_s_pieza": prep_resto_s,
@@ -203,12 +229,26 @@ def main():
             resource: round(sum(x["ocupacion_equivalente_s_pieza"] for x in remaining_cig if x["recurso"] == resource), 3)
             for resource in sorted({x["recurso"] for x in remaining_cig})
         },
-        "antecedente_CIG_02M": eccentric,
-        "residencia_CIG_02M_s": None,
-        "ocupacion_CIG_02M_s": None,
-        "preparacion_CIG_02M_s_lote": None,
-        "expresion_residencia_s": "residencia_resto_escenario_s + T_CIG_02M + R + esperas_y_retenciones",
-        "criterio": "El resto conserva sus hipótesis y limitaciones. La tabla principal mantiene el antecedente rápido (451,959 s) como referencia histórica sin cualificación industrial; el desarrollo completo de estudio A–F (SDJCR 1212K 07-S a 240 rpm) se reporta en propuesta_excentrica_desarrollada_A_F.",
+        "antecedente_CIG_02M_no_sumado": {
+            "proceso_s": round(antecedent_cut, 3),
+            "auxiliares_s": antecedent["auxiliares_s"],
+            "residencia_s_pieza": round(antecedent_residence, 3),
+            "herramienta": antecedent["herramienta"],
+            "condiciones": antecedent["condiciones"],
+            "criterio": antecedent["criterio"],
+        },
+        "residencia_CIG_02M_consumida_s": eccentric["residencia_s_pieza"],
+        "ocupacion_CIG_02M_consumida_s": eccentric["ocupacion_equivalente_s_pieza"],
+        "preparacion_CIG_02M_s_lote": eccentric["preparacion_s_lote"],
+        "tiempo_adoptable_CIG_02M_s": None,
+        "expresion_residencia_s": "residencia_resto_escenario_s + residencia_CIG_02M_premecanizado_D60_6 + R + esperas_y_retenciones",
+        "criterio": "Los totales del cigüeñal consumen una sola vez la residencia de premecanizado hasta Ø60,6 mm. El antecedente axial no se suma. El acabado a Ø60,0 mm queda en alternativa_excluida_acabado_D60_0. tiempo_adoptable_CIG_02M_s sigue vacío.",
+        "alternativa_excluida_acabado_D60_0": {
+            "corte_total_con_acabado_s": area_f_cig02m["corte_con_acabado_D60_0_s"],
+            "residencia_s_pieza": area_f_cig02m["residencia_con_acabado_D60_0_s_pieza"],
+            "lectura": "5532,099 s es el corte total de las cuatro muñequillas con el acabado incluido, no un suplemento que se sume a 4773,833 s.",
+            "motivo": "Ese acabado retira la reserva radial de 0,30 mm que la secuencia vigente deja para CIG-04 después de la inducción.",
+        },
         "propuesta_excentrica_desarrollada_A_F": {
             "evidencia_geometrica": "data/fabricacion/geometria-montaje-excentrico-fusion.json#/c_pendientes_c1_c6_1212",
             "evidencia_mecanica_y_tiempos": "data/fabricacion/comprobacion-montaje-excentrico.json#/cierre_areas_B_D_E_F",
@@ -227,9 +267,14 @@ def main():
             "residencia_secuencial_CIG_con_acabado_1212_s_sin_R": round(
                 residencia_resto_s + area_f_cig02m["residencia_con_acabado_D60_0_s_pieza"], 3
             ),
+            "acabado_D60_0_consumido_por_totales": False,
             "preparacion_total_CIG_amortizada_s_pieza": prep_resto_s + area_f_cig02m["preparacion_amortizada_s_pieza"],
         },
     }
+    assert abs(
+        output["totales"]["CIG"]["residencia_secuencial_s_sin_colas"]
+        - (residencia_resto_s + eccentric["residencia_s_pieza"])
+    ) < 1e-6
     # Alternativa en estudio: no sumar EDM al barrido rectangular, que ya
     # pretende cubrir toda la cara pero no tiene cobertura demostrada.
     lateral = read("data/fabricacion/tiempos-laterales-desarrollados.json")
@@ -289,7 +334,7 @@ def main():
         "par_friccion_dos_platos_Nm": friction_torque,
         "par_corte_nominal_Nm": cutting_torque,
         "margen_par_frente_carga_doble_Nm": friction_torque - 2 * cutting_torque,
-        "limite": "Densidad uniforme 7800 kg/m3; centro de volumen próximo al eje principal. Cota de giro por caja de preforma, sin útil. Fricción 0,15 y radio eficaz 32 mm supuestos, reparto ideal de par. No acredita giro, sincronismo ni rpm admisibles.",
+        "limite": "Densidad uniforme 7800 kg/m3; centro de volumen próximo al eje principal. Cota de giro por caja de preforma, sin útil. Fricción 0,15 y radio eficaz 32 mm supuestos, reparto ideal de par. El par de corte de esta criba usa la hipótesis histórica de 3000 N, no las fuerzas Kienzle del premecanizado desarrollado. No acredita giro, sincronismo ni rpm admisibles.",
         "revenido": "Salir en 54–58 HRC no omite el revenido. R = carga + calentamiento + permanencia + enfriamiento + descarga; ocupación equivalente R/B solo con B piezas simultáneas y recurso definido. 7200 s sería únicamente la permanencia de la hipótesis 170 °C/2 h, no R completo ni receta ratificada.",
     }
     (DATA / "tiempos-ruta-estudio.json").write_text(

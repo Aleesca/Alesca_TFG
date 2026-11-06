@@ -354,6 +354,20 @@
       "recurso": "torno_munones",
       "caso": "CIG-TOR",
       "herramienta": "DSDNN 2020K 12 + SNMG 12 04 16-PR 4425; mango 20×20, salida 35 mm",
+      "consulta_tool_library": {
+        "fecha": "2026-11-03",
+        "procedencia": "Aplicación real https://toollibrary.sandvik.coromant.com/#/home/v2, perfil default autenticado; selector Turning tool, búsqueda exacta DSDNN 2020K 12, tabla con un resultado.",
+        "portaherramientas": "DSDNN 2020K 12",
+        "fabricante": "Sandvik Coromant",
+        "estado_catalogo": "Released",
+        "altura_funcional_mm": 20,
+        "longitud_funcional_mm": 125,
+        "longitud_total_mm": 125,
+        "anchura_funcional_mm": 10.3,
+        "masa_kg": 0.39,
+        "conexion": "VKT01A2020$$$$",
+        "limite": "Fila de catálogo del portaherramientas de los apoyos. No acredita conjunto con plaquita, radios, salida efectiva, torreta, acceso ni exportación a Fusion. No es la herramienta de CIG-02M."
+      },
       "condiciones": "vc 175, fn 0,30 reducido por ingeniería frente a 0,707 de consulta; 2 pasadas axiales hipotéticas desde la preforma hasta Ø64,6; verificar stock real",
       "modelo": "apoyos",
       "base": null,
@@ -369,32 +383,30 @@
     },
     {
       "id": "CIG-02M",
-      "funcion": "Cuatro muñequillas excéntricas",
+      "funcion": "Cuatro muñequillas excéntricas, premecanizado hasta Ø60,6 mm",
       "recurso": "torno_excentrico",
       "caso": "CIG-EXC",
-      "herramienta": "Mismo conjunto SNMG; portapieza excéntrico doble sincronizado y contrapesado, sin centros nuevos",
-      "consulta_tool_library": {
-        "fecha": "2026-11-03",
-        "procedencia": "Aplicación real https://toollibrary.sandvik.coromant.com/#/home/v2, perfil default autenticado; selector Turning tool, búsqueda exacta DSDNN 2020K 12, tabla con un resultado.",
-        "portaherramientas": "DSDNN 2020K 12",
-        "fabricante": "Sandvik Coromant",
-        "estado_catalogo": "Released",
-        "altura_funcional_mm": 20,
-        "longitud_funcional_mm": 125,
-        "longitud_total_mm": 125,
-        "anchura_funcional_mm": 10.3,
-        "masa_kg": 0.39,
-        "conexion": "VKT01A2020$$$$",
-        "limite": "Fila de catálogo del portaherramientas. No acredita conjunto con plaquita, radios, salida efectiva, torreta, acceso ni exportación a Fusion."
-      },
-      "condiciones": "vc 120, fn 0,20 por ingeniería; 2 pasadas hasta Ø60,6, giro alrededor del eje de muñequilla; no atribuir esta función al ST-30LY",
-      "modelo": "munequillas",
+      "herramienta": "Sandvik CoroTurn 107 SDJCR 1212K 07-S + DCMT 07 02 04-PM 4335; portapieza excéntrico doble sincronizado y contrapesado, sin centros nuevos. DCMT 07 02 08-PM 4335 queda solo en la alternativa excluida de acabado a Ø60,0 mm",
+      "condiciones": "240 rpm dentro de 180–300 rpm; capas radiales del desarrollo hasta Ø60,6 mm. No usa el avance axial ideal ni el conjunto SNMG de los apoyos. El acabado R0,8 a Ø60,0 mm no entra en esta residencia. No se atribuye al ST-30LY",
+      "modelo": "excentrico_desarrollado",
       "base": null,
       "auxiliares_s": {
-        "aproximacion": 120,
-        "cambios": 12,
-        "manipulacion": 120,
-        "control": 180
+        "aproximacion": 240,
+        "cambios": 180,
+        "manipulacion": 420,
+        "control": 360
+      },
+      "antecedente_no_sumado": {
+        "modelo": "munequillas",
+        "herramienta": "DSDNN 2020K 12 + SNMG 12 04 16-PR 4425, conjunto de CIG-02A y no de esta operación",
+        "condiciones": "vc 120, fn 0,20 y dos pasadas axiales ideales hasta Ø60,6 mm",
+        "auxiliares_s": {
+          "aproximacion": 120,
+          "cambios": 12,
+          "manipulacion": 120,
+          "control": 180
+        },
+        "criterio": "Referencia histórica de avance ideal. No se suma a la residencia desarrollada ni sustituye el premecanizado a 240 rpm."
       },
       "preparacion_s_lote": 2400,
       "lote": 1,
@@ -415,7 +427,7 @@
       "funcion": "Acabar brida y extremo sobre apoyos premecanizados",
       "recurso": "torno_extremos",
       "caso": "CIG-EXT",
-      "herramienta": "Conjunto DCMT anterior, pinzas partidas sobre apoyos y tope axial",
+      "herramienta": "SDJCR 2020K 07 + DCMT 07 02 08-PM 4335, el mismo conjunto de CIG-01; pinzas partidas sobre apoyos y tope axial",
       "condiciones": "vc 149, fn 0,15; recorrido supuesto 180 mm equivalente Ø80; no añadir roscas ni mecanizado de fijaciones de función desconocida",
       "modelo": "torneado",
       "base": {

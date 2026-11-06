@@ -41,6 +41,8 @@
       "posiciones_criticas": "Máximo voladizo en cada extremo y cada inversión; dos estados no equivalentes.",
       "salidas": "Deslizamiento/par transmitido, presión, flexión y ovalización descargada de referencias.",
       "pendientes": "Longitudes reales de agarre, coeficiente fricción, transmisión, stock y mordazas modeladas.",
+      "integracion": "Las fuerzas siguen siendo las hipótesis de este caso. No se trasladan las fuerzas Kienzle de CIG-EXC ni la fuerza tangencial ideal de cargas-torneado-ciguenal-preliminares.json. Los 30 mm de agarre son supuestos, así que la presión de contacto no se cierra y el equilibrio hipotético no acredita capacidad.",
+      "caso_elastico_definido_sin_ejecutar": "Para cada extremo y cada inversión, con la geometría intermedia real de agarre cuando exista: material de estudio 42CrMo4+QT, E=210 GPa y nu=0,30; contacto unilateral en las mordazas o en la pinza; precargas escritas; fuerza de corte de la herramienta de ese estado, aplicada una sola vez en el filo. Secuencia: asentar, precargar, cortar, reconstruir la superficie cargada y descargar. Salida: error de la referencia cilíndrica y de la cara tras la descarga. Sin longitud real de agarre el caso no se resuelve. No se malla ni se ejecuta en este encargo.",
       "capacidad_acreditada": false
     },
     "CIG-TOR": {
@@ -51,6 +53,8 @@
       "posiciones_criticas": "Cada apoyo con filo en ambos bordes axiales y cuatro fases angulares; máxima luz entre lunetas.",
       "salidas": "Flexión/torsión y error relativo de eje, ovalización local, contacto y transmisión de par.",
       "pendientes": "Mordazas/lunetas completas, picos de piel de forja, fricción y estado por pasada.",
+      "integracion": "Sigue siendo el caso de los cinco apoyos, distinto de CIG-EXC. Sus fuerzas hipotéticas no se sustituyen por la Kienzle del mango 12×12 ni por la Fc de categoría 330 HB. Sin mordazas y lunetas modeladas, la presión y el par transmitido no se cierran.",
+      "caso_elastico_definido_sin_ejecutar": "Para cada apoyo, con las dos lunetas en la luz real y los dos platos sobre los extremos ya preparados: mismo material de estudio; contacto unilateral; precargas escritas; fuerza del conjunto DSDNN+SNMG de CIG-02A, no la del premecanizado excéntrico. Comprobar ambos sentidos y la separación al mover una luneta. Salida: error de eje y ovalización tras descargar. No se malla ni se ejecuta en este encargo.",
       "capacidad_acreditada": false
     },
     "CIG-EXC": {
@@ -84,16 +88,19 @@
       "posiciones_criticas": "Cruces 75,342°, 83,509° y 87,441°, entrada con filo retenido 0,275 mm y retorno; ocho accesos.",
       "salidas": "Calibre Ø4,95–5,05, probeta seccionada, silueta, filtro, volumen recogido y testigo de secado. La flexión del útil queda en 400 MPa de estudio.",
       "pendientes": "Faltan el mecanismo que produzca los 40 N, la probeta de preparación, el volumen recogido por sentido y el papel seco. Una rebaba adherida fuera de la silueta de esa pieza no queda detectada. Sin las comprobaciones de pieza, no entra en inducción. El tiempo de banco no libera la parada.",
+      "integracion": "El contacto del talón sigue pendiente: los 40 N son la condición pedida al muelle, no una fuerza de contacto. El corte de 27 N y el chorro supuesto de 50 N por boca pueden comprobarse aparte, con la sensibilidad ×2 del corte, y no liberan la operación.",
       "capacidad_acreditada": false
     },
     "CIG-TERM": {
       "estado_pieza": "Premecanizado Ø64,6/60,6 durante calentamiento/temple",
-      "referencias_y_apoyos": "Doble sujeción por extremos y apoyos retráctiles, dejando libre cada muñón tratado; apoyo axial permite dilatación.",
-      "aprietes_de_estudio": "Normal total supuesta 5000 N por extremo, un extremo con libertad axial; no bloquear térmicamente ambos.",
-      "cargas_hipoteticas": "Gravedad, inercia de giro según receta, chorro supuesto 200 N, campo térmico del modelo previo como escenario, no predicción HRC.",
+      "referencias_y_apoyos": "Útil funcional de soluciones-procesos-posteriores.json: el eje de giro es el del muñón tratado, con descentrado de 44 mm en las muñequillas; el tope axial es la cara de brida; el muñón al rojo queda libre. Un extremo conserva libertad axial. No se hereda la capacidad de los platos de torneado ni se elige máquina.",
+      "aprietes_de_estudio": "Los 5000 N por extremo escritos antes siguen siendo una hipótesis independiente: el útil funcional no los ratifica. Un extremo con libertad axial; no bloquear térmicamente ambos.",
+      "cargas_hipoteticas": "Gravedad e inercia de giro a 60 rpm según la receta. El chorro de 200 N sigue siendo hipótesis de este caso. Los 0,45 MPa de la ducha no tienen área y no se convierten en fuerza. El campo térmico del modelo previo es escenario, no predicción de HRC.",
       "posiciones_criticas": "Nueve zonas y secuencias de retirada de apoyo; caliente, temple y frío.",
       "salidas": "Distorsión, rectitud y reserva local disponible tras enfriar; contactos y dilatación.",
-      "pendientes": "Receta/campo térmico 3D, ley material/transformación, tiempo de revenido R y licencia solver. No declarar capa a partir de temperatura.",
+      "pendientes": "Receta/campo térmico 3D, ley material/transformación y licencia solver. R ya tiene un valor de estudio y no se anula; ese valor no cierra la distorsión. No declarar capa a partir de temperatura.",
+      "integracion": "La libertad de dilatación y el muñón caliente libre quedan descritos en el útil funcional. Sin máquina seleccionada no hay reacciones de un equipo real. La distorsión que condiciona la reserva de rectificado es el caso elástico, no un resultado.",
+      "caso_elastico_definido_sin_ejecutar": "Para cada una de las nueve zonas, en caliente, durante el temple y en frío: sólido del premecanizado Ø64,6/Ø60,6; giro sobre el muñón tratado; apoyos solo en zonas frías y retiro del apoyo que libera la zona al rojo; tope en la cara de brida y un extremo axialmente libre. Cargas: gravedad, inercia a 60 rpm y la fuerza de ducha solo cuando tenga área. No usar los 15000 N ni el par de CIG-EXC. Salida: cambio de reserva local y rectitud al enfriar, frente a 0,15–0,45 mm de retirada. No se malla ni se ejecuta en este encargo.",
       "capacidad_acreditada": false
     },
     "CIG-RECT": {
@@ -104,6 +111,8 @@
       "posiciones_criticas": "Nueve muñones, extremos del llano y máxima luz libre; antes/después de mover lunetas.",
       "salidas": "Redondez, cilindricidad y eje tras descarga; contacto, daño térmico y capa restante por ensayo.",
       "pendientes": "Curvas de fuerza, rigidez máquina/muela, apoyos, reserva después de temple.",
+      "integracion": "Las fuerzas Ft 500 N, Fn 1500 N y Fa ±200 N, con sensibilidad ×2, siguen identificadas como hipótesis. No son curvas de muela ni se deducen de la temperatura. La operación permanece condicionada a la aceptación térmica y a este caso elástico.",
+      "caso_elastico_definido_sin_ejecutar": "Tras la liberación térmica, en cada muñón y en los dos extremos del llano: contactos en los extremos verificados y en las lunetas situadas fuera del corte; precargas escritas; fuerza de rectificado solo si procede de una curva de la muela, aplicada una vez. Comprobar el estado antes y después de mover cada luneta. Salida: redondez, cilindricidad y eje tras descargar, además de la capa restante por ensayo. No se malla ni se ejecuta en este encargo.",
       "capacidad_acreditada": false
     },
     "CIG-EQ": {
