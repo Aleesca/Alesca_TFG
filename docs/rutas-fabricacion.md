@@ -1454,7 +1454,11 @@ Röhm da a la mordaza blanda AB de plato 125 una longitud de 62 mm, una
 altura de 38 mm y un ancho de 26,5 mm; es la cota de la mordaza, no el
 agarre de esta forja. Kempf, en el GMO, deja que la fuerza del muelle
 determine en gran parte la rebaba y publica conductos desde Ø0,8 mm; no da
-40 N ni guía ni rozamiento. La residencia de electroerosión lateral sigue
+40 N ni guía ni rozamiento. Una segunda búsqueda con Exa abre el
+folleto ALFING BAZ-2: vigila el caudal de temple y publica 700 mm, 200 mm
+y 30 kg, sin orificios ni dirección, y esa longitud no cubre la caja de
+726,7 mm. El catálogo ONA CS-HS muestra cobre sobre acero y Ra 1,00 µm,
+no esta culata ni una tasa. La residencia de electroerosión lateral sigue
 vacía. El peso y la deformación tras la descarga quedan para otra parte.
 
 La deformación de la característica que queda tras descargar sigue sin

@@ -20,7 +20,16 @@
   },
   "ducha_induccion": {
     "cierra_la_fuerza": false,
-    "motivo": "Ninguna ficha reabierta publica orificios, caudal, área o fuerza del anillo de una muñequilla de este cigüeñal. 0,45 MPa no pasa a newton."
+    "motivo": "Ninguna ficha reabierta publica juntos el número de orificios, el diámetro de salida y la dirección del chorro. 0,45 MPa no pasa a newton.",
+    "alfing_baz2": {
+      "url": "https://mafade.alfing.de/fileadmin/user_upload/pdf/haertemaschinen/ALFING_Haertemaschinen_BAZ-2_Flyer_A4_EN.pdf",
+      "fuente": "Exa",
+      "longitud_maxima_mm": 700,
+      "volteo_maximo_mm": 200,
+      "masa_maxima_kg": 30,
+      "inductor": "Media carcasa en apoyos y muñequillas; media carcasa o anillo en extremos.",
+      "que_es": "La máquina vigila el caudal del medio de temple. No publica orificios ni dirección. La longitud máxima de 700 mm no cubre la caja de 726,7 mm. No se selecciona."
+    }
   },
   "agarre_bruto": {
     "cierra_el_diametro": false,
@@ -50,6 +59,12 @@
     "tiempo_s": null,
     "ona_qx_url_consultada": "https://www.tmh.si/uploads/5f98807c20c1e_OnaQX.pdf",
     "ona_qx_respuesta": "404 al reabrirla. La tasa citada en la búsqueda no se conserva.",
+    "ona_cs_hs": {
+      "url": "https://www.cottandco.com/files/4240/180793/Catalogue_ONA_CS-HS.pdf",
+      "fuente": "Exa",
+      "ejemplo": "Electrodo de cobre, pieza de acero, superficie 225 cm², Ra pedida 1,00 µm. Otro ejemplo es grafito sobre acero y Ra 1,26 µm.",
+      "que_es": "No nombra AlSi7MgCu0.5 T5 ni publica una tasa de ese ensayo."
+    },
     "motivo": "No hay una tasa publicada para AlSi7MgCu0.5 T5 con el electrodo, el dieléctrico y la Ra del mismo ensayo. Shikur y Kuo no son esta culata."
   }
 }
