@@ -171,6 +171,35 @@ No resulta necesario unir las familias mediante una operación productiva
 común para representar estas relaciones. Esto mantiene la hipótesis de dos
 flujos como alternativa de trabajo, sin acreditar su rendimiento.
 
+## Puestos de las rutas
+
+Las [rutas](rutas-fabricacion.md) nombran los puestos que hay que poder
+colocar. No fijan cuántas máquinas iguales hacen falta, ni el transporte, ni
+la carga y la descarga como tiempos nuevos. Tampoco eligen marca.
+
+El torno excéntrico de muñequillas es un solo puesto. Su caja es la envolvente
+que contiene la estación M-R1 medida, con la brida de Ø80 mm: entre platos
+≥900 mm, volteo sobre bancada mayor que Ø523,555195 mm, volteo sobre carro
+≥380 mm, dos lunetas de anillo Ø180 mm con carcasa Ø240 mm y la estación
+M-R1. El mínimo previo de Ø520 mm no contiene esa estación. La brida de
+Ø69,650 mm no la sustituye.
+
+Los demás puestos entran con la función que su fila ya tiene. Esa fila no
+fija una caja de puesto. Un comparador comercial no es esa caja ni una
+máquina seleccionada.
+
+| Puesto | Función ya escrita en la ruta | Envolvente para el dibujo |
+| --- | --- | --- |
+| Centro de culata | Mecanizado del cuerpo, de CUL-01.1 a CUL-01.5 | La fila no fija caja de puesto. El VF-4SS es comparador |
+| Torno de extremos | CIG-01 y CIG-02E | La fila no fija caja de puesto. El ST-30LY es comparador de extremos y no mecaniza las muñequillas |
+| Torno excéntrico | CIG-02M, muñequillas con la estación M-R1 | Entre platos ≥900 mm, volteo sobre bancada mayor que Ø523,555195 mm, volteo sobre carro ≥380 mm, dos lunetas Ø180 mm con carcasa Ø240 mm y M-R1 |
+| Centro de taladrado | CIG-02T | La fila no fija caja de puesto |
+| Banco de conductos | CIG-02D | La fila no fija caja de puesto |
+| Inducción | CIG-03 | La fila no fija caja de puesto. Ninguna ficha queda seleccionada |
+| Rectificadora orbital | CIG-04 | La fila no fija caja de puesto. Ø650 mm es la muela |
+| Equilibradora | CIG-05 | La fila no fija caja de puesto |
+| Lavado | CUL-03 en la culata, cámara individual; CIG-06 en el cigüeñal, lote de seis | La fila no fija la cifra de la caja. EcoCflex 3L y PowerJet 960 son comparadores |
+
 ## Forma del flujo y orientación
 
 Se propone **I como esquema inicial** por la claridad de la relación

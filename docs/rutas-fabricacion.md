@@ -1336,13 +1336,21 @@ sus límites; no se vuelve a adoptar CoroBore de radio incompatible.
 | 9 · CIG-07 y salida | Metrología final, extracción, identificación y protección | MAN-CIG | 0 / 540 |
 
 El torno ST-30LY es comparador para extremos, sin atribuirle la capacidad de
-mecanizar muñequillas excéntricas. Para ellas se propone doble plato
-sincronizado desplazado 44 mm, contrapesado, longitud útil ≥900 mm, volteo
-sobre bancada ≥520 mm y sobre carro ≥380 mm. El relevo medido del sólido
-completo pide más de Ø523,555195 mm de giro libre. Los 350 mm eran la cota de la pieza sola y no contienen
-platos, contrapesos ni la estación M-R1. Las lunetas de anillo Ø180 mm y el
-acceso de herramienta siguen pendientes. Ninguna ficha comercial queda
-seleccionada. Las dos pasadas de los apoyos siguen siendo una hipótesis de
+mecanizar muñequillas excéntricas. Esas muñequillas quedan en un solo torno
+excéntrico, de doble plato sincronizado y desplazado 44 mm, contrapesado.
+Su envolvente es la que contiene la estación M-R1 medida con la brida de
+Ø80 mm: entre platos ≥900 mm, volteo sobre bancada mayor que Ø523,555195 mm,
+volteo sobre carro ≥380 mm, dos lunetas de anillo Ø180 mm con carcasa
+Ø240 mm y la estación M-R1. El mínimo previo de volteo sobre bancada ≥520 mm
+no contiene ese relevo. El sólido completo pide más de Ø523,555195 mm de giro
+libre y deja 103,738276 mm³ de la brida Ø80 fuera del cilindro de radio
+260 mm, según el [exceso medido](../data/fabricacion/cierre-geometria-proceso.json#/intencion_3/exceso_radio_260).
+Una lectura del mismo sólido en Fusion 2706.1.17 da un radio de 261,777613 mm,
+dentro de la tolerancia de punto del modelador, y no cambia esa cota. Una
+brida de Ø69,650 mm cabría en el cilindro de radio 260 mm y no sustituye la
+brida medida. Los 350 mm eran la cota de la pieza sola y no contienen platos,
+contrapesos ni la estación M-R1. El acceso de herramienta sigue pendiente.
+Ninguna ficha comercial queda seleccionada. Las dos pasadas de los apoyos siguen siendo una hipótesis de
 stock. Las muñequillas consumen las capas del premecanizado desarrollado
 hasta Ø60,6 mm; el acabado a Ø60,0 mm no forma parte de esa residencia.
 Ninguna de las dos sustituye la comprobación en cada estado. Se conserva el contorno autorizado de brazos/contrapesos y
@@ -3092,7 +3100,7 @@ y enlazada en [`casos-comprobacion-amarres.json`](../data/fabricacion/casos-comp
 
 3. **Área E · Envolvente de giro completo y especificación funcional de máquina:**
    - **Antecedente anterior al cierre de carcasas:** el barrido alrededor del eje activo registraba radio máximo de contrapesos de pieza $128,95\text{ mm}$ ($\varnothing = 257,9\text{ mm}$), anillos excéntricos $\varnothing 180\text{ mm}$ (carcasa de luneta $\varnothing \approx 240\text{ mm}$), platos con contrapeso $\varnothing 320\text{ mm}$ y radio máximo de la unidad indexable `M-R1` respecto al eje principal de bancada de $182,63\text{ mm}$ en corte y $248,53\text{ mm}$ en el punto de relevo $R_c = 100\text{ mm}$ (**diámetro de volteo libre requerido $\ge 497,1\text{ mm}$**, holgura 3D a anillos activos $\ge 27,407\text{ mm}$ y a pieza en relevo $\ge 60,042\text{ mm}$). Los radios de M-R1 y el diámetro libre de este antecedente quedan sustituidos por la medición del sólido completo enlazada en C5.
-   - La especificación funcional previa del torno excéntrico (sin atribuirla al Haas ST-30LY estándar): distancia útil entre platos $\ge 900\text{ mm}$, volteo sobre bancada $\ge 520\text{ mm}$ y sobre carro $\ge 380\text{ mm}$, sincronismo electrónico `C1–C2` ($\le \pm 0,002^\circ$) con bloqueo hidráulico en $\theta = 0^\circ$, dos lunetas de rodamiento anular $\varnothing 180\text{ mm}$ y estación indexable `M-R1` ($0^\circ / 180^\circ$ en $R_c = 100\text{ mm}$). El mínimo previo de Ø520 mm sobre bancada no contiene por sí solo la envolvente medida de M-R1, superior a Ø523,555195 mm. La diferencia booleana deja 103,738276 mm³ fuera del cilindro de radio 260 mm, y ese volumen es solo de la brida Ø80. El mango, el cuello y el bloque 3-2-1 quedan dentro. Una brida de Ø69,650 mm cabe dentro del radio de 260 mm con 0 mm³ fuera ([`cierre-geometria-proceso.json`](../data/fabricacion/cierre-geometria-proceso.json#/intencion_3/brida_dentro_de_260)); no se selecciona torreta comercial.
+   - La envolvente única del torno excéntrico, la que contiene la estación M-R1 medida con brida Ø80 mm y sin atribuirla al Haas ST-30LY: distancia útil entre platos $\ge 900\text{ mm}$, volteo sobre bancada mayor que $\varnothing 523{,}555195\text{ mm}$ y sobre carro $\ge 380\text{ mm}$, sincronismo electrónico `C1–C2` ($\le \pm 0,002^\circ$) con bloqueo hidráulico en $\theta = 0^\circ$, dos lunetas de rodamiento anular $\varnothing 180\text{ mm}$ con carcasa $\varnothing 240\text{ mm}$ y estación indexable `M-R1` ($0^\circ / 180^\circ$ en $R_c = 100\text{ mm}$). El mínimo previo de Ø520 mm sobre bancada no contiene por sí solo la envolvente medida de M-R1, superior a Ø523,555195 mm. La diferencia booleana deja 103,738276 mm³ fuera del cilindro de radio 260 mm, y ese volumen es solo de la brida Ø80. El mango, el cuello y el bloque 3-2-1 quedan dentro. Una brida de Ø69,650 mm cabe dentro del radio de 260 mm con 0 mm³ fuera ([`cierre-geometria-proceso.json`](../data/fabricacion/cierre-geometria-proceso.json#/intencion_3/brida_dentro_de_260)); no sustituye la brida medida y no se selecciona torreta comercial.
 
 4. **Área F · Secuencia reproducible y tiempos de operación para `CIG-02M` a $240\text{ rpm}$:**
    - Por cada muñequilla a $n = 240\text{ rpm}$ ($4\text{ rev/s}$):
