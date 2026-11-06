@@ -2,12 +2,11 @@
 
 ## Encargo
 
-Cerrar tres geometrías de proceso con los sólidos de estudio que ya existen.
-Cada intención termina cuando el barrido o el sólido intermedio está medido,
-la intersección que corresponde es nula y la frase abierta de la ruta ha
-sido sustituida por ese resultado. Si el primer útil o la primera envolvente
-corta material que tiene que seguir, el mismo encargo cambia el útil, el
-paso o la envolvente y repite la medición hasta dejarla nula.
+Medir tres geometrías de proceso con los sólidos y los útiles ya escritos.
+Cada intención termina cuando esa medición está en el JSON y la ruta cita
+el volumen, el área o la intersección obtenidos. El resultado es el que
+salga de la medición. No se mueve una zapata, no se encoge una carcasa y
+no se cambia de útil para conseguir una intersección nula.
 
 Este archivo es el encargo. Se retira cuando las tres intenciones están
 escritas en [rutas-fabricacion.md](../docs/rutas-fabricacion.md) y en
@@ -50,20 +49,12 @@ conducto. Barrer sobre ese sólido la fresa esférica Ø5 ya usada en la ficha,
 con mango hasta 35 mm y portaherramientas Ø12 hasta 70 mm del centro
 esférico, en las dos orientaciones ya documentadas.
 
-El barrido termina cuando se cumplen las tres medidas a la vez:
-
-- el material entre y = ±92 mm y la cara y = ±90 mm que queda dentro de la
-  herramienta es inferior a 0,05 mm³;
-- la herramienta, el mango y el portaherramientas no intersectan el sólido
-  final ni un conducto;
-- el tiempo de corte sale del área barrida, del paso y del avance, y
-  sustituye a 281.353,7 s en la ficha y en la suma de la ruta.
-
-Si la esfera Ø5 deja más de 0,05 mm³ o corta un conducto, cambiar en este
-mismo encargo el paso, la orientación o el útil de desbaste ya recorrido
-(ALB225 con su portaherramientas) y repetir el barrido. El rectángulo de
-567 × 81 mm sale de la ruta. Recalcular con
-`scripts/calcular_ruta_completa.py`.
+Registrar el volumen de reserva que el barrido no alcanza, la intersección
+de la herramienta con el sólido final y con los conductos, y el tiempo de
+corte calculado con el área barrida, el paso y el avance. Ese tiempo
+sustituye a 281.353,7 s solo cuando el barrido es el de la esfera Ø5
+documentada. El rectángulo de 567 × 81 mm sale de la ruta en ese momento.
+Recalcular con `scripts/calcular_ruta_completa.py`.
 
 ## 2. Sólido intermedio de los seis apoyos
 
@@ -80,11 +71,10 @@ Colocar en ese sólido las seis zapatas del diseño de estudio:
 - dos laterales en x = −550 y x = −320 mm, z = 30 mm;
 - una longitudinal en (−591,418878; 0; 25) mm.
 
-Cada disco queda entero sobre su cara y cada zapata de 20 mm deja
-intersección nula con el sólido. Si una zapata corta, moverla sobre la
-misma cara de referencia hasta una zona libre y guardar el punto nuevo.
-Sustituir en la ruta la frase que dice que la cota no reconstruye el sólido
-por el volumen, las caras y las seis intersecciones de este cuerpo.
+Medir el área de cada disco que cae sobre su cara y la intersección de cada
+zapata de 20 mm con el sólido. Sustituir en la ruta la frase que dice que
+la cota no reconstruye el sólido por el volumen, las caras y esas seis
+intersecciones. Las zapatas permanecen en los puntos escritos.
 
 ## 3. Carcasas, torreta y sombra del hombro
 
@@ -98,18 +88,13 @@ Modelar las carcasas con las cifras ya fijadas: anillo Ø180 mm, carcasa
 unidad M-R1 ya medida: radio 182,63 mm en corte y 248,53 mm en el relevo
 Rc = 100 mm, más el conjunto plaquita, mango y bloque 3-2-1.
 
-Barrer ese conjunto en M1, M4, M2 y M3. La intersección con la pieza, con
-los anillos activos y con las carcasas tiene que ser nula. Si no lo es,
-mover la estación o reducir la carcasa en este mismo encargo, repetir el
-barrido y escribir los diámetros y la holgura finales en el área E.
+Barrer ese conjunto en M1, M4, M2 y M3. Registrar la intersección con la
+pieza, con los anillos activos y con las carcasas, y la holgura mínima.
+Las carcasas y la estación se quedan en las cifras ya escritas.
 
 Construir el sólido de la sombra de 222,011449 mm³ e intersectarlo con
-P-CIG-5-C. Si la intersección es nula, ese volumen queda en la preforma,
-fuera de la pieza de entrega, y desaparece de la ruta la condición de abrir
-la ventana de preforma. Si la intersección es positiva, prolongar en este
-mismo encargo el recorrido del 1212 o la ventana de la preforma hasta dejar
-esa intersección en cero, y sustituir los 222,011449 mm³ por el volumen
-final medido.
+P-CIG-5-C. Escribir ese volumen de intersección en la ruta, en el lugar de
+la condición de abrir la ventana de preforma.
 
 ## Cierre del archivo
 
