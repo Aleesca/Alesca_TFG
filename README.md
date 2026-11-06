@@ -22,7 +22,7 @@ de procesos, la simulación y la evaluación económica siguen abiertos según e
 
 La fase de definición de operaciones y comprobación de amarres se rige por el
 [contexto de fabricación](docs/contexto-fabricacion.md). El encargo en curso
-está en las [intenciones de geometría de proceso](plans/intenciones-geometria-proceso.md).
+está en las [intenciones de puestos de fabricación](plans/intenciones-puestos-fabricacion.md).
 
 ## Dónde está cada cosa
 
