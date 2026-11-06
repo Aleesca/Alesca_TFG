@@ -1438,9 +1438,11 @@ El resultado calculado no selecciona número de máquinas ni personal.
 La suma que consume el rectangular de culata es 285474,4 s. No es la
 alternativa lateral: su subtotal conocido queda en el resultado, sin
 residencia de electroerosión, y ese término sigue abierto. La suma del
-cigüeñal que consume el premecanizado desarrollado de CIG-02M es 12028,9 s
-+ R. No incluye las 576,7 s del antecedente axial ni las 6732,1 s del
-acabado a Ø60,0 mm. La preparación amortizada añade respectivamente 465 y 1020 s/pieza
+cigüeñal que consume el premecanizado desarrollado de CIG-02M es 12028,885 s.
+Con el R de estudio, 26664,863 s, da 38693,748 s. El antecedente secuencial
+que todavía llevaba la fila axial es 6631,741 s y no se suma. Tampoco entra
+la residencia de 6732,099 s del acabado a Ø60,0 mm: su corte de más es
+758,266 s, no un segundo premecanizado. La preparación amortizada añade respectivamente 465 y 1020 s/pieza
 de ocupación equivalente distribuida entre recursos, no residencia de cada
 pieza en la primera tanda. El lavado CIG ocupa 202 s por ciclo de seis:
 residencia de cada pieza 202 s y ocupación específica 33,67 s/pieza. Para
@@ -1889,7 +1891,7 @@ en la aplicación `#/home/v2`: bienvenida de usuario y dos conjuntos guardados
 de torneado. Esto sustituye la limitación anterior de sesión en Tool Library;
 no demuestra una selección para muñequillas ni exportación a Fusion. La
 búsqueda exacta del portaherramientas devuelve una fila Released; sus
-dimensiones de catálogo se conservan en CIG-02M de `operaciones-estudio.json`.
+dimensiones de catálogo se conservan en CIG-02A de `operaciones-estudio.json`.
 Se conserva como candidato de los apoyos CIG-02A el conjunto DSDNN 2020K 12
 + SNMG 12 04 16-PR 4425. La consulta guardada de un apoyo no acredita acceso
 a hombros de muñequilla. CIG-02M usa el conjunto verificado SDJCR 1212K 07-S
@@ -1897,12 +1899,14 @@ a hombros de muñequilla. CIG-02M usa el conjunto verificado SDJCR 1212K 07-S
 
 El total del cigüeñal consume una vez la residencia de estudio hasta Ø60,6 mm,
 5.973,833 s, dentro de `ciguenal_sin_montaje_excentrico_acreditado`. El resto
-del escenario aporta 6.055,052 s. R y las esperas siguen aparte. El tiempo
-adoptable de CIG-02M sigue vacío. El antecedente axial, 144,689 s de corte y
-576,689 s de residencia, no se suma. Los 6.732,099 s con acabado a Ø60,0 mm
-tampoco: 5.532,099 s es el corte total con ese acabado, no un suplemento, y
-esa pasada gasta la reserva que CIG-04 rectifica después de la inducción.
-La máquina no queda cualificada y el FEM del montaje no se ejecuta.
+del escenario aporta 6.055,052 s y la suma integrada sin R es 12.028,885 s.
+R de estudio, 26.664,863 s, la deja en 38.693,748 s. El tiempo adoptable de
+CIG-02M sigue vacío. El antecedente secuencial de 6.631,741 s conserva la
+fila axial de 144,689 s de corte y 576,689 s de residencia, y no se suma.
+Los 6.732,099 s con acabado a Ø60,0 mm tampoco. Esos 5.532,099 s son el corte
+total con acabado; la diferencia contra el premecanizado es el corte de
+758,266 s. Esa pasada gasta la reserva que CIG-04 rectifica después de la
+inducción. La máquina no queda cualificada y el FEM del montaje no se ejecuta.
 
 ## Cribas de los límites esenciales
 

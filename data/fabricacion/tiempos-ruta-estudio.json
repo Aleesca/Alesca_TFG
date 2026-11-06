@@ -604,10 +604,12 @@
     "tiempo_adoptable_CIG_02M_s": null,
     "expresion_residencia_s": "residencia_resto_escenario_s + residencia_CIG_02M_premecanizado_D60_6 + R + esperas_y_retenciones",
     "criterio": "Los totales del cigüeñal consumen una sola vez la residencia de premecanizado hasta Ø60,6 mm. El antecedente axial no se suma. El acabado a Ø60,0 mm queda en alternativa_excluida_acabado_D60_0. tiempo_adoptable_CIG_02M_s sigue vacío.",
+    "antecedente_secuencial_con_fila_axial_s": 6631.741,
     "alternativa_excluida_acabado_D60_0": {
       "corte_total_con_acabado_s": 5532.099,
+      "corte_acabado_respecto_del_premecanizado_s": 758.266,
       "residencia_s_pieza": 6732.099,
-      "lectura": "5532,099 s es el corte total de las cuatro muñequillas con el acabado incluido, no un suplemento que se sume a 4773,833 s.",
+      "lectura": "5532,099 s es el corte total con el acabado incluido. La diferencia contra 4773,833 s es solo el corte de acabado; no se suma otra vez el premecanizado ni los auxiliares.",
       "motivo": "Ese acabado retira la reserva radial de 0,30 mm que la secuencia vigente deja para CIG-04 después de la inducción."
     },
     "propuesta_excentrica_desarrollada_A_F": {

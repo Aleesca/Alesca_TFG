@@ -243,10 +243,18 @@ def main():
         "tiempo_adoptable_CIG_02M_s": None,
         "expresion_residencia_s": "residencia_resto_escenario_s + residencia_CIG_02M_premecanizado_D60_6 + R + esperas_y_retenciones",
         "criterio": "Los totales del cigüeñal consumen una sola vez la residencia de premecanizado hasta Ø60,6 mm. El antecedente axial no se suma. El acabado a Ø60,0 mm queda en alternativa_excluida_acabado_D60_0. tiempo_adoptable_CIG_02M_s sigue vacío.",
+        "antecedente_secuencial_con_fila_axial_s": round(
+            residencia_resto_s + antecedent_residence, 3
+        ),
         "alternativa_excluida_acabado_D60_0": {
             "corte_total_con_acabado_s": area_f_cig02m["corte_con_acabado_D60_0_s"],
+            "corte_acabado_respecto_del_premecanizado_s": round(
+                area_f_cig02m["corte_con_acabado_D60_0_s"]
+                - area_f_cig02m["corte_premecanizado_D60_6_s"],
+                3,
+            ),
             "residencia_s_pieza": area_f_cig02m["residencia_con_acabado_D60_0_s_pieza"],
-            "lectura": "5532,099 s es el corte total de las cuatro muñequillas con el acabado incluido, no un suplemento que se sume a 4773,833 s.",
+            "lectura": "5532,099 s es el corte total con el acabado incluido. La diferencia contra 4773,833 s es solo el corte de acabado; no se suma otra vez el premecanizado ni los auxiliares.",
             "motivo": "Ese acabado retira la reserva radial de 0,30 mm que la secuencia vigente deja para CIG-04 después de la inducción.",
         },
         "propuesta_excentrica_desarrollada_A_F": {
@@ -274,6 +282,15 @@ def main():
     assert abs(
         output["totales"]["CIG"]["residencia_secuencial_s_sin_colas"]
         - (residencia_resto_s + eccentric["residencia_s_pieza"])
+    ) < 1e-6
+    finish_cut = (
+        area_f_cig02m["corte_con_acabado_D60_0_s"]
+        - area_f_cig02m["corte_premecanizado_D60_6_s"]
+    )
+    assert abs(
+        area_f_cig02m["residencia_con_acabado_D60_0_s_pieza"]
+        - area_f_cig02m["residencia_premecanizado_D60_6_s_pieza"]
+        - finish_cut
     ) < 1e-6
     # Alternativa en estudio: no sumar EDM al barrido rectangular, que ya
     # pretende cubrir toda la cara pero no tiene cobertura demostrada.
