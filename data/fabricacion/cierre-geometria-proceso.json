@@ -953,71 +953,7 @@
         }
       ],
       "interseccion_total_final_mm3": 0,
-      "verificacion": "Reimportación del final y reconstrucción de las ocho sombras, 4 caras cada una. Volumen222.011448729 mm³ por hombro e intersección0 mm³ en los ocho.",
-      "mediciones_anteriores_conservadas": {
-        "alcance": "Medición previa en coordenadas Xmid [−526,−94,−382,−238] mm. M4/M2/M3 no estaban sobre los ejes axiales del CAD. Se conservan sus cifras, pero no describen sombras de esas tres muñequillas ni material protegido de la ruta.",
-        "metodo": "Por muñequilla, Xmid=[−526,−94,−382,−238], Zpin=[44,44,−44,−44] mm, Ypin=0. En ambos hombros Xbase=Xmid±19, xi=±(X−Xbase). Cilindro r=32.6, xi=[sqrt(0.29),1.2], menos cono r(xi)=32.6−(xi−sqrt(0.29))/tan(3°). Para r<31.5 conservar solo su intersección con toro R=31.5, r=1.2 centrado en Xbase; unir con la corona r≥31.5. Cuatro caras por sombra. Intersección booleana con copia temporal del final; no se presupone simetría de las intersecciones.",
-        "mediciones": [
-          {
-            "munequilla": "M1",
-            "signo": -1,
-            "volumen_sombra_mm3": 222.01144872946568,
-            "interseccion_final_mm3": 0,
-            "caras_sombra": 4
-          },
-          {
-            "munequilla": "M1",
-            "signo": 1,
-            "volumen_sombra_mm3": 222.01144872946082,
-            "interseccion_final_mm3": 0,
-            "caras_sombra": 4
-          },
-          {
-            "munequilla": "M4",
-            "signo": -1,
-            "volumen_sombra_mm3": 222.01144872944943,
-            "interseccion_final_mm3": 53.35199688212385,
-            "caras_sombra": 4
-          },
-          {
-            "munequilla": "M4",
-            "signo": 1,
-            "volumen_sombra_mm3": 222.01144872945423,
-            "interseccion_final_mm3": 19.370209873284132,
-            "caras_sombra": 4
-          },
-          {
-            "munequilla": "M2",
-            "signo": -1,
-            "volumen_sombra_mm3": 222.0114487294795,
-            "interseccion_final_mm3": 0,
-            "caras_sombra": 4
-          },
-          {
-            "munequilla": "M2",
-            "signo": 1,
-            "volumen_sombra_mm3": 222.01144872946998,
-            "interseccion_final_mm3": 57.4490912945883,
-            "caras_sombra": 4
-          },
-          {
-            "munequilla": "M3",
-            "signo": -1,
-            "volumen_sombra_mm3": 222.01144872946682,
-            "interseccion_final_mm3": 60.90679250316821,
-            "caras_sombra": 4
-          },
-          {
-            "munequilla": "M3",
-            "signo": 1,
-            "volumen_sombra_mm3": 222.0114487294543,
-            "interseccion_final_mm3": 222.0114487294543,
-            "caras_sombra": 4
-          }
-        ],
-        "interseccion_total_final_mm3": 413.0895392826188,
-        "verificacion": "Segunda importación y reconstrucción: mismos ocho volúmenes e intersecciones."
-      }
+      "verificacion": "Reimportación del final y reconstrucción de las ocho sombras, 4 caras cada una. Volumen222.011448729 mm³ por hombro e intersección0 mm³ en los ocho."
     },
     "consulta_comercial": {
       "resultado": "No se encontró documentación pública suficiente para verificar una torreta comercial compatible con M-R1 sin modificar su arquitectura. Se mide el concepto funcional definido, no un producto de fabricante.",
