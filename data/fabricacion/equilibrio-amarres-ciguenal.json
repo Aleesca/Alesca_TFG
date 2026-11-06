@@ -1,0 +1,460 @@
+{
+  "estado": "equilibrio_rigido_de_hipotesis_ejecutado",
+  "capacidad_acreditada": false,
+  "deformacion_tras_descarga": "No calculada. Este encargo no ejecuta FEM ni genera mallas.",
+  "friccion": "Sensibilidad 0,10, 0,15, 0,20 y 0,30. El protocolo escribe 0,10/0,20/0,30 y el cierre excéntrico añade 0,15. No es un coeficiente medido.",
+  "criterio_sin_deslizamiento": "La capacidad tiene que superar la demanda. Igualarla no deja reserva.",
+  "generador": "scripts/calcular_equilibrio_amarres_ciguenal.py",
+  "CIG-EXT": {
+    "agarre_bruto": {
+      "longitud_mm": 30,
+      "estado_longitud": "supuesta",
+      "presion_MPa": null,
+      "par": null,
+      "motivo": "No hay diámetro medido del apoyo de forja. Con 30 mm supuestos la presión seguiría inventando el área. No se usa el Ø80 equivalente del tiempo."
+    },
+    "extremos_preparados": {
+      "geometria": "La de CIG-01 ya usada por el montaje excéntrico: Ø154×16,7 mm y Ø34×40 mm.",
+      "presion_con_15000_N_MPa": {
+        "brida": 2.475,
+        "nariz": 4.681
+      },
+      "comparacion_80_MPa": "Esas presiones quedan por debajo de 80 MPa. Ese límite solo está justificado donde el diseño ya lo aplica; no es el admisible medido de la mordaza."
+    },
+    "axial": {
+      "fuerza_mayorada_N": {
+        "positivo": 1000,
+        "negativo": -1000
+      },
+      "hacia_el_tope": true,
+      "tope_N": 2500,
+      "sentido_opuesto_por_friccion": [
+        {
+          "mu": 0.1,
+          "capacidad_N": 1500.0,
+          "cubre": true
+        },
+        {
+          "mu": 0.15,
+          "capacidad_N": 2250.0,
+          "cubre": true
+        },
+        {
+          "mu": 0.2,
+          "capacidad_N": 3000.0,
+          "cubre": true
+        },
+        {
+          "mu": 0.3,
+          "capacidad_N": 4500.0,
+          "cubre": true
+        }
+      ]
+    },
+    "radial_contra_una_mordaza": {
+      "fuerza_mayorada_N": {
+        "positivo": 2000,
+        "negativo": -2000
+      },
+      "normal_de_una_mordaza_N": 5000.0,
+      "sigue_compresiva_si_toda_la_fuerza_cae_en_una": true,
+      "alcance": "Cota, no el reparto real entre las tres mordazas."
+    }
+  },
+  "CIG-TOR": {
+    "radio_de_filo_m": 0.0323,
+    "diametro_premecanizado_mm": 64.6,
+    "par_mayorado_Nm": 193.8,
+    "sentidos": "El par cambia de signo con Ft. La fricción se compara con su módulo; no se suma otra vez r×F.",
+    "transmision": [
+      {
+        "mu": 0.1,
+        "par_brida_Nm": 115.5,
+        "par_nariz_Nm": 25.5,
+        "par_dos_extremos_Nm": 141.0,
+        "nariz_sola_cubre_el_par": false,
+        "dos_extremos_cubren_el_par": false,
+        "axial_un_extremo_N": 1500.0,
+        "axial_dos_extremos_N": 3000.0,
+        "un_extremo_cubre_el_axial": false,
+        "dos_extremos_cubren_el_axial": true
+      },
+      {
+        "mu": 0.15,
+        "par_brida_Nm": 173.25,
+        "par_nariz_Nm": 38.25,
+        "par_dos_extremos_Nm": 211.5,
+        "nariz_sola_cubre_el_par": false,
+        "dos_extremos_cubren_el_par": true,
+        "axial_un_extremo_N": 2250.0,
+        "axial_dos_extremos_N": 4500.0,
+        "un_extremo_cubre_el_axial": true,
+        "dos_extremos_cubren_el_axial": true
+      },
+      {
+        "mu": 0.2,
+        "par_brida_Nm": 231.0,
+        "par_nariz_Nm": 51.0,
+        "par_dos_extremos_Nm": 282.0,
+        "nariz_sola_cubre_el_par": false,
+        "dos_extremos_cubren_el_par": true,
+        "axial_un_extremo_N": 3000.0,
+        "axial_dos_extremos_N": 6000.0,
+        "un_extremo_cubre_el_axial": true,
+        "dos_extremos_cubren_el_axial": true
+      },
+      {
+        "mu": 0.3,
+        "par_brida_Nm": 346.5,
+        "par_nariz_Nm": 76.5,
+        "par_dos_extremos_Nm": 423.0,
+        "nariz_sola_cubre_el_par": false,
+        "dos_extremos_cubren_el_par": true,
+        "axial_un_extremo_N": 4500.0,
+        "axial_dos_extremos_N": 9000.0,
+        "un_extremo_cubre_el_axial": true,
+        "dos_extremos_cubren_el_axial": true
+      }
+    ],
+    "presion_mordazas_MPa": {
+      "brida": 2.475,
+      "nariz": 4.681,
+      "normal_N": 15000
+    },
+    "lunetas": {
+      "numero": 2,
+      "precarga_de_una_N": 1500,
+      "precarga_par_N": 3000,
+      "fuerza_radial_mayorada_N": {
+        "positivo": 3000,
+        "negativo": -3000
+      },
+      "reserva_N": 0,
+      "el_par_supera_la_radial_mayorada": false,
+      "presion_MPa": null,
+      "motivo_presion": "No hay área de luneta. No se sube la precarga de 1500 N. Igualar la fuerza mayorada no deja reserva compresiva."
+    }
+  },
+  "CIG-RECT": {
+    "familias": [
+      {
+        "familia": "apoyo",
+        "diametro_nominal_mm": 64,
+        "radio_de_filo_m": 0.032,
+        "par_mayorado_Nm": 32.0,
+        "transmision": [
+          {
+            "mu": 0.1,
+            "par_brida_Nm": 77.0,
+            "par_nariz_Nm": 17.0,
+            "par_dos_extremos_Nm": 94.0,
+            "nariz_sola_cubre_el_par": false,
+            "dos_extremos_cubren_el_par": true,
+            "axial_un_extremo_N": 1000.0,
+            "axial_dos_extremos_N": 2000.0,
+            "un_extremo_cubre_el_axial": true,
+            "dos_extremos_cubren_el_axial": true
+          },
+          {
+            "mu": 0.15,
+            "par_brida_Nm": 115.5,
+            "par_nariz_Nm": 25.5,
+            "par_dos_extremos_Nm": 141.0,
+            "nariz_sola_cubre_el_par": false,
+            "dos_extremos_cubren_el_par": true,
+            "axial_un_extremo_N": 1500.0,
+            "axial_dos_extremos_N": 3000.0,
+            "un_extremo_cubre_el_axial": true,
+            "dos_extremos_cubren_el_axial": true
+          },
+          {
+            "mu": 0.2,
+            "par_brida_Nm": 154.0,
+            "par_nariz_Nm": 34.0,
+            "par_dos_extremos_Nm": 188.0,
+            "nariz_sola_cubre_el_par": true,
+            "dos_extremos_cubren_el_par": true,
+            "axial_un_extremo_N": 2000.0,
+            "axial_dos_extremos_N": 4000.0,
+            "un_extremo_cubre_el_axial": true,
+            "dos_extremos_cubren_el_axial": true
+          },
+          {
+            "mu": 0.3,
+            "par_brida_Nm": 231.0,
+            "par_nariz_Nm": 51.0,
+            "par_dos_extremos_Nm": 282.0,
+            "nariz_sola_cubre_el_par": true,
+            "dos_extremos_cubren_el_par": true,
+            "axial_un_extremo_N": 3000.0,
+            "axial_dos_extremos_N": 6000.0,
+            "un_extremo_cubre_el_axial": true,
+            "dos_extremos_cubren_el_axial": true
+          }
+        ]
+      },
+      {
+        "familia": "munequilla",
+        "diametro_nominal_mm": 60,
+        "radio_de_filo_m": 0.03,
+        "par_mayorado_Nm": 30.0,
+        "transmision": [
+          {
+            "mu": 0.1,
+            "par_brida_Nm": 77.0,
+            "par_nariz_Nm": 17.0,
+            "par_dos_extremos_Nm": 94.0,
+            "nariz_sola_cubre_el_par": false,
+            "dos_extremos_cubren_el_par": true,
+            "axial_un_extremo_N": 1000.0,
+            "axial_dos_extremos_N": 2000.0,
+            "un_extremo_cubre_el_axial": true,
+            "dos_extremos_cubren_el_axial": true
+          },
+          {
+            "mu": 0.15,
+            "par_brida_Nm": 115.5,
+            "par_nariz_Nm": 25.5,
+            "par_dos_extremos_Nm": 141.0,
+            "nariz_sola_cubre_el_par": false,
+            "dos_extremos_cubren_el_par": true,
+            "axial_un_extremo_N": 1500.0,
+            "axial_dos_extremos_N": 3000.0,
+            "un_extremo_cubre_el_axial": true,
+            "dos_extremos_cubren_el_axial": true
+          },
+          {
+            "mu": 0.2,
+            "par_brida_Nm": 154.0,
+            "par_nariz_Nm": 34.0,
+            "par_dos_extremos_Nm": 188.0,
+            "nariz_sola_cubre_el_par": true,
+            "dos_extremos_cubren_el_par": true,
+            "axial_un_extremo_N": 2000.0,
+            "axial_dos_extremos_N": 4000.0,
+            "un_extremo_cubre_el_axial": true,
+            "dos_extremos_cubren_el_axial": true
+          },
+          {
+            "mu": 0.3,
+            "par_brida_Nm": 231.0,
+            "par_nariz_Nm": 51.0,
+            "par_dos_extremos_Nm": 282.0,
+            "nariz_sola_cubre_el_par": true,
+            "dos_extremos_cubren_el_par": true,
+            "axial_un_extremo_N": 3000.0,
+            "axial_dos_extremos_N": 6000.0,
+            "un_extremo_cubre_el_axial": true,
+            "dos_extremos_cubren_el_axial": true
+          }
+        ]
+      }
+    ],
+    "lunetas": {
+      "numero": null,
+      "motivo_numero": "El caso dice lunetas en plural y 1000 N, sin fijar cuántas. No se inventa un par ni se suma su precarga.",
+      "precarga_de_una_N": 1000,
+      "fuerza_normal_de_muela_sin_mayoracion_N": 1500,
+      "fuerza_normal_de_muela_mayorada_N": {
+        "positivo": 3000,
+        "negativo": -3000
+      },
+      "una_luneta_cubre_la_fuerza_sin_mayoracion": false,
+      "una_luneta_cubre_la_fuerza_mayorada": false,
+      "presion_MPa": null,
+      "motivo_presion": "La precarga escrita no se aumenta. Sin área no hay presión."
+    },
+    "presion_mordazas_MPa": {
+      "brida": 1.65,
+      "nariz": 3.121,
+      "normal_N": 10000
+    },
+    "axial_mayorado_N": {
+      "positivo": 400,
+      "negativo": -400
+    }
+  },
+  "CIG-DEB": {
+    "corte_mayorado_N": {
+      "positivo": 54,
+      "negativo": -54
+    },
+    "chorro_N": {
+      "positivo": 50,
+      "negativo": -50
+    },
+    "comprobaciones_separadas": [
+      {
+        "mu": 0.1,
+        "capacidad_de_una_V_N": 480.0,
+        "cubre_el_corte_mayorado": true,
+        "cubre_el_chorro": true
+      },
+      {
+        "mu": 0.15,
+        "capacidad_de_una_V_N": 720.0,
+        "cubre_el_corte_mayorado": true,
+        "cubre_el_chorro": true
+      },
+      {
+        "mu": 0.2,
+        "capacidad_de_una_V_N": 960.0,
+        "cubre_el_corte_mayorado": true,
+        "cubre_el_chorro": true
+      },
+      {
+        "mu": 0.3,
+        "capacidad_de_una_V_N": 1440.0,
+        "cubre_el_corte_mayorado": true,
+        "cubre_el_chorro": true
+      }
+    ],
+    "talon_40_N": "No entra. Sigue sin mecanismo, guía ni rozamiento, así que no es contacto.",
+    "modelo": "Comparación escalar contra la precarga de una V. No es el equilibrio de seis reacciones ni libera la inducción."
+  },
+  "CIG-TAL": {
+    "avance_escrito_N": 1358,
+    "componente_X_maxima_N": 926.412,
+    "tope_axial_N": 2500,
+    "el_tope_cubre_la_componente_X_maxima": true,
+    "friccion": [
+      {
+        "mu": 0.1,
+        "capacidad_una_V_N": 480.0,
+        "capacidad_dos_V_N": 960.0,
+        "dos_V_cubren_el_modulo_de_avance": false
+      },
+      {
+        "mu": 0.15,
+        "capacidad_una_V_N": 720.0,
+        "capacidad_dos_V_N": 1440.0,
+        "dos_V_cubren_el_modulo_de_avance": true
+      },
+      {
+        "mu": 0.2,
+        "capacidad_una_V_N": 960.0,
+        "capacidad_dos_V_N": 1920.0,
+        "dos_V_cubren_el_modulo_de_avance": true
+      },
+      {
+        "mu": 0.3,
+        "capacidad_una_V_N": 1440.0,
+        "capacidad_dos_V_N": 2880.0,
+        "dos_V_cubren_el_modulo_de_avance": true
+      }
+    ],
+    "lateral_hipotesis_N": {
+      "positivo": 200,
+      "negativo": -200
+    },
+    "modelo": "Condición necesaria sobre el módulo. No reparte las seis reacciones ni proyecta de nuevo r×F: ese momento ya está en las bocas y no se suma otra vez. El par de consulta no se vuelve a multiplicar.",
+    "bocas": 8
+  },
+  "CIG-TERM": {
+    "secuencias": [
+      {
+        "zona": 1,
+        "familia": "apoyo",
+        "llano_excluido_mm": [
+          -636.5,
+          -567.5
+        ],
+        "apoyos_radiales_restantes": 8,
+        "reaccion_axial_del_extremo_libre_N": 0
+      },
+      {
+        "zona": 2,
+        "familia": "munequilla",
+        "llano_excluido_mm": [
+          -545,
+          -507
+        ],
+        "apoyos_radiales_restantes": 8,
+        "reaccion_axial_del_extremo_libre_N": 0
+      },
+      {
+        "zona": 3,
+        "familia": "apoyo",
+        "llano_excluido_mm": [
+          -484.5,
+          -453.5
+        ],
+        "apoyos_radiales_restantes": 8,
+        "reaccion_axial_del_extremo_libre_N": 0
+      },
+      {
+        "zona": 4,
+        "familia": "munequilla",
+        "llano_excluido_mm": [
+          -431,
+          -393.00000000000006
+        ],
+        "apoyos_radiales_restantes": 8,
+        "reaccion_axial_del_extremo_libre_N": 0
+      },
+      {
+        "zona": 5,
+        "familia": "apoyo",
+        "llano_excluido_mm": [
+          -370.50000000000006,
+          -339.5
+        ],
+        "apoyos_radiales_restantes": 8,
+        "reaccion_axial_del_extremo_libre_N": 0
+      },
+      {
+        "zona": 6,
+        "familia": "munequilla",
+        "llano_excluido_mm": [
+          -317,
+          -279
+        ],
+        "apoyos_radiales_restantes": 8,
+        "reaccion_axial_del_extremo_libre_N": 0
+      },
+      {
+        "zona": 7,
+        "familia": "apoyo",
+        "llano_excluido_mm": [
+          -256.5,
+          -225.5
+        ],
+        "apoyos_radiales_restantes": 8,
+        "reaccion_axial_del_extremo_libre_N": 0
+      },
+      {
+        "zona": 8,
+        "familia": "munequilla",
+        "llano_excluido_mm": [
+          -203,
+          -165
+        ],
+        "apoyos_radiales_restantes": 8,
+        "reaccion_axial_del_extremo_libre_N": 0
+      },
+      {
+        "zona": 9,
+        "familia": "apoyo",
+        "llano_excluido_mm": [
+          -142.5,
+          -77.9999999999997
+        ],
+        "apoyos_radiales_restantes": 8,
+        "reaccion_axial_del_extremo_libre_N": 0
+      }
+    ],
+    "rpm": 60,
+    "tope_axial": "Cara de brida del útil funcional. El otro extremo queda con reacción axial nula para no bloquear la dilatación. Ese cero es la condición de contorno, no una reacción calculada.",
+    "precarga_no_usada_N": 5000,
+    "chorro_no_usado_N": 200,
+    "uso_de_esas_hipotesis": "Los 5000 N por extremo no son reacción del útil funcional. El chorro de 200 N no tiene dirección y no se obtiene de 0,45 MPa. Ninguno entra en el equilibrio.",
+    "reacciones_de_peso": null,
+    "motivo_peso": "Ocho apoyos para un peso dan un problema hiperestático. No se reparte el peso a partes iguales y no se usa el centro de masas del cuerpo ya mecanizado.",
+    "hereda_platos_de_torneado": false
+  },
+  "CIG-EXC": {
+    "equilibrio_rigido": "Ya calculado en data/fabricacion/comprobacion-montaje-excentrico.json. No se repite.",
+    "deformacion_tras_descarga": "Caso definido y no ejecutado.",
+    "tiempo_adoptable_s": null
+  }
+}

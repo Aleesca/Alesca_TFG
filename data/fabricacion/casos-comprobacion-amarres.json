@@ -40,8 +40,19 @@
       "cargas_hipoteticas": "Tangencial 2000 N, radial 1000 N, axial ±500 N, mayoradas ×2. Aplicar al punto de filo; no añadir su par equivalente otra vez.",
       "posiciones_criticas": "Máximo voladizo en cada extremo y cada inversión; dos estados no equivalentes.",
       "salidas": "Deslizamiento/par transmitido, presión, flexión y ovalización descargada de referencias.",
-      "pendientes": "Longitudes reales de agarre, coeficiente fricción, transmisión, stock y mordazas modeladas.",
-      "integracion": "Las fuerzas siguen siendo las hipótesis de este caso. No se trasladan las fuerzas Kienzle de CIG-EXC ni la fuerza tangencial ideal de cargas-torneado-ciguenal-preliminares.json. Los 30 mm de agarre son supuestos, así que la presión de contacto no se cierra y el equilibrio hipotético no acredita capacidad.",
+      "hipotesis_numericas": {
+        "normal_total_N": 15000,
+        "mordazas": 3,
+        "tope_axial_N": 2500,
+        "Ft_N": 2000,
+        "Fr_N": 1000,
+        "Fa_N": 500,
+        "mayoracion": 2,
+        "longitud_agarre_bruto_mm": 30,
+        "longitud_agarre_bruto_estado": "supuesta"
+      },
+      "pendientes": "Diámetro medido del apoyo de forja, coeficiente de fricción medido y mordazas modeladas. Sin ese diámetro no hay presión ni par del primer agarre.",
+      "integracion": "Las fuerzas siguen siendo las hipótesis de este caso. No se trasladan las fuerzas Kienzle de CIG-EXC ni la fuerza tangencial ideal de cargas-torneado-ciguenal-preliminares.json. El equilibrio rígido está en equilibrio-amarres-ciguenal.json: el bruto queda sin presión y sin par; los extremos preparados reutilizan el Ø154 y el Ø34 ya medidos. No acredita capacidad.",
       "caso_elastico_definido_sin_ejecutar": "Para cada extremo y cada inversión, con la geometría intermedia real de agarre cuando exista: material de estudio 42CrMo4+QT, E=210 GPa y nu=0,30; contacto unilateral en las mordazas o en la pinza; precargas escritas; fuerza de corte de la herramienta de ese estado, aplicada una sola vez en el filo. Secuencia: asentar, precargar, cortar, reconstruir la superficie cargada y descargar. Salida: error de la referencia cilíndrica y de la cara tras la descarga. Sin longitud real de agarre el caso no se resuelve. No se malla ni se ejecuta en este encargo.",
       "capacidad_acreditada": false
     },
@@ -52,8 +63,17 @@
       "cargas_hipoteticas": "Ft 3000 N, Fr ±1500 N, Fa ±1000 N, ×2 para sensibilidad. Son hipótesis de caso, no derivación kc de barra.",
       "posiciones_criticas": "Cada apoyo con filo en ambos bordes axiales y cuatro fases angulares; máxima luz entre lunetas.",
       "salidas": "Flexión/torsión y error relativo de eje, ovalización local, contacto y transmisión de par.",
-      "pendientes": "Mordazas/lunetas completas, picos de piel de forja, fricción y estado por pasada.",
-      "integracion": "Sigue siendo el caso de los cinco apoyos, distinto de CIG-EXC. Sus fuerzas hipotéticas no se sustituyen por la Kienzle del mango 12×12 ni por la Fc de categoría 330 HB. Sin mordazas y lunetas modeladas, la presión y el par transmitido no se cierran.",
+      "hipotesis_numericas": {
+        "normal_por_plato_N": 15000,
+        "luneta_N": 1500,
+        "lunetas": 2,
+        "Ft_N": 3000,
+        "Fr_N": 1500,
+        "Fa_N": 1000,
+        "mayoracion": 2
+      },
+      "pendientes": "Área de luneta, picos de piel de forja, fricción medida y estado por pasada. La precarga de 1500 N no se sube.",
+      "integracion": "Sigue siendo el caso de los cinco apoyos, distinto de CIG-EXC. Sus fuerzas hipotéticas no se sustituyen por la Kienzle del mango 12×12 ni por la Fc de categoría 330 HB. El equilibrio rígido está en equilibrio-amarres-ciguenal.json: el radio es el del apoyo de premecanizado Ø64,6 mm. A μ=0,10 los dos platos no cubren el par mayorado; a μ=0,15 sí. Las dos lunetas igualan la radial mayorada y no dejan reserva. La presión de luneta queda vacía. No acredita capacidad.",
       "caso_elastico_definido_sin_ejecutar": "Para cada apoyo, con las dos lunetas en la luz real y los dos platos sobre los extremos ya preparados: mismo material de estudio; contacto unilateral; precargas escritas; fuerza del conjunto DSDNN+SNMG de CIG-02A, no la del premecanizado excéntrico. Comprobar ambos sentidos y la separación al mover una luneta. Salida: error de eje y ovalización tras descargar. No se malla ni se ejecuta en este encargo.",
       "capacidad_acreditada": false
     },
@@ -75,9 +95,18 @@
       "referencias_y_apoyos": "CIG-REACCIONES-V; V de 90° en x −610/−110, cara brida y fase por muñequilla. Ajustar V a Ø64,6 de premecanizado, no al Ø64 final.",
       "aprietes_de_estudio": "4800 N por V, 2300 N de fase, 2500 N axial; hipótesis del diseño.",
       "cargas_hipoteticas": "Por eje: avance 2×679 N, par 2×2,17 Nm y lateral ±200 N añadido como hipótesis. Proyectar ejes guardados y r×F una sola vez.",
+      "hipotesis_numericas": {
+        "factor_ya_escrito": 2,
+        "par_de_consulta_Nm": 2.17,
+        "precarga_V_N": 4800,
+        "numero_V": 2,
+        "tope_axial_N": 2500,
+        "lateral_N": 200
+      },
       "posiciones_criticas": "Las ocho entradas, fondo y cruce; ambos sentidos laterales y de par, gravedad según indexado.",
       "salidas": "Seis reacciones positivas, presión/contacto y cambio de entrada/dirección bajo carga.",
-      "pendientes": "Huellas en estado Ø64,6, soporte del tramo de cruce, fuerza de entrada oblicua, picos y rigidez.",
+      "pendientes": "Huellas en estado Ø64,6, soporte del tramo de cruce, reparto real de las seis reacciones, picos y rigidez. La condición de fricción no sustituye ese reparto.",
+      "integracion": "El factor 2 ya está en el avance y en el par escritos. No se aplica otra vez sobre las bocas de cargas-taladrado-candidatas.json ni se suma de nuevo r×F. El equilibrio necesario está en equilibrio-amarres-ciguenal.json: a μ=0,10 las dos V no cubren el módulo 2×679 N. El caso entre V no sustituye al torneado ni a la excentricidad. No acredita capacidad.",
       "capacidad_acreditada": false
     },
     "CIG-DEB": {
@@ -87,8 +116,14 @@
       "cargas_hipoteticas": "Cuchilla 27 N de corte. El estudio pide 40 N constantes en el talón; guía, rozamiento y apoyo no están definidos, así que no es fuerza de contacto medida. No hay área de talón ni presión de contacto. Sensibilidad ×2 del corte. Chorro máximo supuesto 50 N por boca.",
       "posiciones_criticas": "Cruces 75,342°, 83,509° y 87,441°, entrada con filo retenido 0,275 mm y retorno; ocho accesos.",
       "salidas": "Calibre Ø4,95–5,05, probeta seccionada, silueta, filtro, volumen recogido y testigo de secado. La flexión del útil queda en 400 MPa de estudio.",
+      "hipotesis_numericas": {
+        "corte_N": 27,
+        "chorro_por_boca_N": 50,
+        "mayoracion_corte": 2,
+        "precarga_V_N": 4800
+      },
       "pendientes": "Faltan el mecanismo que produzca los 40 N, la probeta de preparación, el volumen recogido por sentido y el papel seco. Una rebaba adherida fuera de la silueta de esa pieza no queda detectada. Sin las comprobaciones de pieza, no entra en inducción. El tiempo de banco no libera la parada.",
-      "integracion": "El contacto del talón sigue pendiente: los 40 N son la condición pedida al muelle, no una fuerza de contacto. El corte de 27 N y el chorro supuesto de 50 N por boca pueden comprobarse aparte, con la sensibilidad ×2 del corte, y no liberan la operación.",
+      "integracion": "El contacto del talón sigue pendiente: los 40 N son la condición pedida al muelle, no una fuerza de contacto, y no entran en el cálculo. El corte de 27 N con sensibilidad ×2 y el chorro supuesto de 50 N por boca se comparan por separado con la fricción de una V en equilibrio-amarres-ciguenal.json. A μ=0,10 esa fricción los cubre. No es el equilibrio de seis reacciones y no libera la operación.",
       "capacidad_acreditada": false
     },
     "CIG-TERM": {
@@ -96,10 +131,15 @@
       "referencias_y_apoyos": "Útil funcional de soluciones-procesos-posteriores.json: el eje de giro es el del muñón tratado, con descentrado de 44 mm en las muñequillas; el tope axial es la cara de brida; el muñón al rojo queda libre. Un extremo conserva libertad axial. No se hereda la capacidad de los platos de torneado ni se elige máquina.",
       "aprietes_de_estudio": "Los 5000 N por extremo escritos antes siguen siendo una hipótesis independiente: el útil funcional no los ratifica. Un extremo con libertad axial; no bloquear térmicamente ambos.",
       "cargas_hipoteticas": "Gravedad e inercia de giro a 60 rpm según la receta. El chorro de 200 N sigue siendo hipótesis de este caso. Los 0,45 MPa de la ducha no tienen área y no se convierten en fuerza. El campo térmico del modelo previo es escenario, no predicción de HRC.",
+      "hipotesis_numericas": {
+        "normal_por_extremo_hipotesis_no_ratificada_N": 5000,
+        "chorro_hipotesis_N": 200,
+        "rpm": 60
+      },
       "posiciones_criticas": "Nueve zonas y secuencias de retirada de apoyo; caliente, temple y frío.",
       "salidas": "Distorsión, rectitud y reserva local disponible tras enfriar; contactos y dilatación.",
-      "pendientes": "Receta/campo térmico 3D, ley material/transformación y licencia solver. R ya tiene un valor de estudio y no se anula; ese valor no cierra la distorsión. No declarar capa a partir de temperatura.",
-      "integracion": "La libertad de dilatación y el muñón caliente libre quedan descritos en el útil funcional. Sin máquina seleccionada no hay reacciones de un equipo real. La distorsión que condiciona la reserva de rectificado es el caso elástico, no un resultado.",
+      "pendientes": "Dirección y área de la ducha, reacciones de peso del problema hiperestático, receta/campo térmico 3D, ley material/transformación y licencia solver. R ya tiene un valor de estudio y no se anula; ese valor no cierra la distorsión. No declarar capa a partir de temperatura.",
+      "integracion": "La libertad de dilatación y el muñón caliente libre quedan descritos en el útil funcional. El equilibrio de apoyo está en equilibrio-amarres-ciguenal.json: cada zona deja fuera su propio llano, conserva los otros ocho apoyos radiales y fija en cero la reacción axial del extremo libre. Los 5000 N y el chorro de 200 N no entran. El peso no se reparte. Sin máquina seleccionada no hay reacciones de un equipo real. La distorsión que condiciona la reserva de rectificado es el caso elástico, no un resultado.",
       "caso_elastico_definido_sin_ejecutar": "Para cada una de las nueve zonas, en caliente, durante el temple y en frío: sólido del premecanizado Ø64,6/Ø60,6; giro sobre el muñón tratado; apoyos solo en zonas frías y retiro del apoyo que libera la zona al rojo; tope en la cara de brida y un extremo axialmente libre. Cargas: gravedad, inercia a 60 rpm y la fuerza de ducha solo cuando tenga área. No usar los 15000 N ni el par de CIG-EXC. Salida: cambio de reserva local y rectitud al enfriar, frente a 0,15–0,45 mm de retirada. No se malla ni se ejecuta en este encargo.",
       "capacidad_acreditada": false
     },
@@ -110,8 +150,16 @@
       "cargas_hipoteticas": "Ft 500 N, Fn 1500 N, Fa ±200 N, ×2 sensibilidad; no deducir fuerza de la temperatura calculada.",
       "posiciones_criticas": "Nueve muñones, extremos del llano y máxima luz libre; antes/después de mover lunetas.",
       "salidas": "Redondez, cilindricidad y eje tras descarga; contacto, daño térmico y capa restante por ensayo.",
-      "pendientes": "Curvas de fuerza, rigidez máquina/muela, apoyos, reserva después de temple.",
-      "integracion": "Las fuerzas Ft 500 N, Fn 1500 N y Fa ±200 N, con sensibilidad ×2, siguen identificadas como hipótesis. No son curvas de muela ni se deducen de la temperatura. La operación permanece condicionada a la aceptación térmica y a este caso elástico.",
+      "hipotesis_numericas": {
+        "normal_por_extremo_N": 10000,
+        "luneta_N": 1000,
+        "Ft_N": 500,
+        "Fn_N": 1500,
+        "Fa_N": 200,
+        "mayoracion": 2
+      },
+      "pendientes": "Número de lunetas, área de cada una, curvas de fuerza, rigidez máquina/muela y reserva después de temple. La precarga de 1000 N no se sube.",
+      "integracion": "Las fuerzas Ft 500 N, Fn 1500 N y Fa ±200 N, con sensibilidad ×2, siguen identificadas como hipótesis. No son curvas de muela ni se deducen de la temperatura. El equilibrio rígido está en equilibrio-amarres-ciguenal.json: el radio es el nominal de rectificado, Ø64 mm en apoyos y Ø60 mm en muñequillas. Una luneta de 1000 N no cubre ni la normal sin mayorar. El caso no fija cuántas lunetas hay, así que no se suma un par. La operación permanece condicionada a la aceptación térmica y al caso elástico.",
       "caso_elastico_definido_sin_ejecutar": "Tras la liberación térmica, en cada muñón y en los dos extremos del llano: contactos en los extremos verificados y en las lunetas situadas fuera del corte; precargas escritas; fuerza de rectificado solo si procede de una curva de la muela, aplicada una vez. Comprobar el estado antes y después de mover cada luneta. Salida: redondez, cilindricidad y eje tras descargar, además de la capa restante por ensayo. No se malla ni se ejecuta en este encargo.",
       "capacidad_acreditada": false
     },
@@ -187,7 +235,7 @@
     "fem": "Donde el modelo rígido/viga no cierre deformación: sólido completo del estado intermedio, apoyos y bridas con contacto unilateral y fricción; precarga antes de corte, gravedad y cargas aplicadas en huella de corte, un extremo deslizante en térmico. Extraer reacciones, presión/deslizamiento y geometría cargada/descargada en planos, ejes y perfiles. Verificar residuo de equilibrio <1 % de carga aplicada como criterio de cálculo, no de producto; ausencia de penetración espuria; al menos dos refinamientos locales y cambio <5 % de la magnitud que decide, y sensibilidad de fricción/precarga ±20 %. Si la magnitud está cerca del límite, estrechar error numérico. No ejecutar FEM ni mallar en este encargo.",
     "medios": "Disponibilidad local ya comprobada en docs/contexto-fabricacion.md: CalculiX 2.22 y Ansys Student v261, ~31,4 GiB físicos. Licencia Ansys/contacto/límite tamaño no acreditados. No trasladar mallas CUL-E-01 a CUL-E-02."
   },
-  "alcance": "Definición operativa de montajes en definicion_operativa y protocolo_comprobacion. cobertura_ruta y casos conservan fundamento y verificaciones previas con sus límites. CUL-LAT-DESB y CUL-LAT-EDM enlazan cálculos rígidos ejecutados de equilibrio, contacto y presión; no se extienden sus resultados a otros casos. Los casos elásticos están definidos sin mallar ni ejecutar FEM. No se adopta ningún útil como capaz ni se presentan hipótesis como resultados físicos.",
+  "alcance": "Definición operativa de montajes en definicion_operativa y protocolo_comprobacion. cobertura_ruta y casos conservan fundamento y verificaciones previas con sus límites. CUL-LAT-DESB y CUL-LAT-EDM enlazan cálculos rígidos ejecutados de equilibrio, contacto y presión; no se extienden sus resultados a otros casos. El equilibrio rígido de las hipótesis del cigüeñal está ejecutado en equilibrio-amarres-ciguenal.json y no acredita capacidad. Los casos elásticos están definidos sin mallar ni ejecutar FEM. No se adopta ningún útil como capaz ni se presentan hipótesis como resultados físicos.",
   "cobertura_ruta": [
     {
       "operacion": "CUL-01 paso 1, plano inferior sobre preforma",

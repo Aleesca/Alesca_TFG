@@ -1412,19 +1412,36 @@ trasladado de barra a forja. Las componentes se proyectan a ejes globales;
 se suma r×F una sola vez. Se conserva sensibilidad a ambos sentidos,
 fricción y precarga. El caso V no representa torneado, rectificado o voladizos.
 CIG-EXT y CIG-TOR conservan sus hipótesis de fuerza y no reciben las de
-CIG-EXC ni la fuerza específica de 330 HB. Sin agarre real, su presión sigue
-abierta. CIG-TERM usa el útil funcional de inducción: giro en el muñón
-tratado, zona caliente libre y tope en la brida; los 5 000 N y el chorro de
-200 N no quedan ratificados, y 0,45 MPa no es una fuerza. El talón de
-UT-CIG-DEB-01 sigue sin contacto demostrado. CIG-RECT conserva sus fuerzas
-como hipótesis y no como curva de muela. Esos casos elásticos están
-escritos y no se ejecutan.
+CIG-EXC ni la fuerza específica de 330 HB. El equilibrio rígido de esas
+hipótesis, junto con CIG-DEB, CIG-TAL, CIG-TERM y CIG-RECT, está en
+[equilibrio-amarres-ciguenal.json](../data/fabricacion/equilibrio-amarres-ciguenal.json).
+No acredita capacidad. En el bruto de CIG-EXT faltan el diámetro de agarre
+y, con él, la presión y el par. Sobre los extremos ya medidos, el tope de
+2 500 N cubre la axial mayorada de 1 000 N y la fricción a μ = 0,10 cubre
+el sentido opuesto. En CIG-TOR el par mayorado es 193,8 N·m sobre el apoyo
+de premecanizado Ø64,6 mm. A μ = 0,10 los dos platos suman 141,0 N·m y no
+lo cubren; a μ = 0,15 suman 211,5 N·m y sí. Un plato a μ = 0,10 aporta
+1 500 N axiales y no cubre los 2 000 N mayorados; los dos platos sí. Las
+dos lunetas igualan la radial mayorada de 3 000 N y no dejan reserva. Sin
+área de luneta no hay presión, y la precarga de 1 500 N no se sube. En
+CIG-RECT el par mayorado es 32,0 N·m en el Ø64 mm nominal y 30,0 N·m en el
+Ø60 mm. A μ = 0,10 los dos platos suman 94,0 N·m; la nariz sola aporta
+17,0 N·m y no cubre el par del apoyo. Una luneta de 1 000 N no cubre la
+normal de muela de 1 500 N. El caso no fija cuántas lunetas hay, así que
+no se suma un par. En CIG-TAL las dos V a μ = 0,10 suman 960 N y no cubren
+el avance escrito de 1 358 N. El tope de 2 500 N cubre la componente X
+máxima, 926,412 N. En CIG-DEB la fricción de una V a μ = 0,10 es 480 N y
+cubre, por separado, el corte mayorado de 54 N y el chorro de 50 N. Los
+40 N del talón de UT-CIG-DEB-01 siguen sin contacto demostrado. CIG-TERM
+deja en cada secuencia ocho apoyos radiales y reacción axial nula en el
+extremo libre. Los 5 000 N y el chorro de 200 N no entran: 0,45 MPa no es
+una fuerza y el peso no se reparte. CIG-EXC conserva su cierre y no se
+recalcula. Esos casos elásticos están escritos y no se ejecutan.
 
-Primero resolver equilibrio, separación, deslizamiento y presión de contacto;
-después deformación de la característica que queda tras descargar. El
-protocolo del JSON fija propósito del FEM donde haga falta, estados,
-condiciones de contorno, salidas, equilibrio, refinamiento y sensibilidad.
-No se han generado mallas ni resuelto esos modelos. Los medios disponibles
+La deformación de la característica que queda tras descargar sigue sin
+calcular. El protocolo del JSON fija propósito del FEM donde haga falta,
+estados, condiciones de contorno, salidas, equilibrio, refinamiento y
+sensibilidad. No se han generado mallas ni resuelto esos modelos. Los medios disponibles
 y la licencia Ansys no acreditada constan en el contexto; no se trasladan
 mallas de la culata anterior. Ningún útil se declara capaz.
 
@@ -1943,11 +1960,12 @@ contrapesos. No demuestra que el conjunto quepa en 350 mm.
 El montaje excéntrico requiere lunetas de seguimiento orbital; una luneta
 fija sobre el eje principal impide ese giro. Antes de cada cambio se detiene
 el giro y se sostiene la pieza con ambos extremos; el muñón en corte queda
-libre. Con μ = 0,15, radio eficaz supuesto 32 mm y 15.000 N por plato, el par
-ideal disponible es 144 N·m, inferior a 2×3.000×0,0303 = 181,8 N·m.
-Por tanto, la transmisión por fricción propuesta no pasa la carga mayorada.
-Se requiere arrastre positivo comprobado sin cambiar las superficies de
-pieza, o un proceso alternativo. El [torneado excéntrico de CMZ](https://www.cmz.com/en/eccentric-turning/)
+libre. La criba con Ft = 3 000 N, radio eficaz supuesto 32 mm y 15 000 N
+por plato dejaba 144 N·m disponibles a μ = 0,15, por debajo de
+2×3 000×0,0303 = 181,8 N·m. Ese contraste queda como antecedente. El cierre
+vigente está en `comprobacion-montaje-excentrico.json`: el par de diseño de
+las pasadas de C6 es 16,133 N·m y la fricción de un solo extremo a μ = 0,10
+lo cubre, sin subir el apriete. La máquina no queda seleccionada. El [torneado excéntrico de CMZ](https://www.cmz.com/en/eccentric-turning/)
 ofrece un principio alternativo de seguimiento de herramienta; no acredita
 esta pieza ni permite seleccionar máquina o tiempo. Las rpm calculadas no
 son un límite admisible. Los estados intermedios, contrapesado en dos planos,
@@ -2005,16 +2023,19 @@ Los 9×10 s de temple y 180 s de enfriamiento continúan como hipótesis; no
 demuestran manipulación segura. Tras el tratamiento se retiene si la retirada
 necesaria sale de 0,15–0,45 mm; la profundidad austenizada no acredita d450.
 
-Las sumas reproducidas siguen siendo 285.474,369 s de residencia secuencial
-CUL y 6.631,741 s + R para CIG, sin colas ni retenciones. Preparación separada:
-465 y 1.020 s/pieza respectivamente. No se descuentan preparaciones compartidas:
-no está definida una agrupación que conserve referencias y herramienta.
-Los casos propios de extremos, torneado y excentricidad se conservan; el
-equilibrio entre V no los sustituye. La comprobación elástica permanece bajo
-el protocolo de [rigidez](rigidez-amarres.md), sin ejecutar FEM. Estas cribas
-no completan las intenciones del plan: faltan soluciones geométricas y de
-contacto que requieren desarrollo adicional considerable. El plan se conserva
-y los tiempos no se transfieren a planta.
+Las sumas reproducidas son 285.474,369 s de residencia secuencial CUL y
+12.028,885 s de CIG sin R, sin colas ni retenciones. Con R de estudio,
+26.664,863 s, el cigüeñal queda en 38.693,748 s. El antecedente de
+6.631,741 s no se suma. Preparación separada: 465 y 1.020 s/pieza
+respectivamente. No se descuentan preparaciones compartidas: no está
+definida una agrupación que conserve referencias y herramienta. Los casos
+propios de extremos, torneado y excentricidad se conservan; el equilibrio
+entre V no los sustituye. Su equilibrio rígido de hipótesis está calculado
+y no acredita capacidad. La comprobación elástica permanece bajo el
+protocolo de [rigidez](rigidez-amarres.md), sin ejecutar FEM. El diámetro
+de agarre en bruto, el talón, el área de luneta, la ducha y la cualificación
+de máquina siguen fuera de este cálculo. Esas dependencias impiden trasladar
+los tiempos a planta.
 
 ## Datos del baño y del horno
 
