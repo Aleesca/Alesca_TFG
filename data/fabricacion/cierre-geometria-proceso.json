@@ -196,6 +196,852 @@
     "modelo_tiempo": "60 A (3/1 + 1/0.1) / vf; A=56404 mm² de dominios de centros, incluidos huecos y aire, sin enlaces. vc=100 m/min, z=2, fz=0.02 mm; no se descuenta el aire como si existiesen recorridos recortados.",
     "limites": "Tiempo geométrico parcial A/p, no trayectoria CAM ni ciclo completo. Reserva fuera de la envolvente continua no alcanzada: no incluye la cresta entre pasadas ni resuelve bordes, transiciones, stock en aproximación, husillo o amarre. Las tres capas conservan la hipótesis temporal anterior y no certifican cargas."
   },
+  "intencion_3": {
+    "estado": "medicion cerrada; unidad funcional nominal M-R1, sin torreta comercial seleccionada",
+    "tolerancia_punto_modelador_mm": 0.00001,
+    "version_Fusion": "2706.1.17",
+    "cuerpo": "P-CIG-5-C estudio: nudos interiores y puntas 140 grados",
+    "volumen_cuerpo_mm3": 3552030.8532235133,
+    "procedencia": "Autodesk Fusion MCP, script readOnly=true; cuatro F3D reimportados y verificados por nombre/caras/volumen/SHA-256. STEP comerciales importados a documento nuevo y copiados temporalmente; close(False) en cada importación. Repetición desde importaciones nuevas: mismas cotas de holgura con diferencia <1e-8 mm. Sin guardar ni exportar CAD.",
+    "fuentes_geometria": [
+      "docs/rutas-fabricacion.md",
+      "data/fabricacion/geometria-montaje-excentrico-fusion.json#/c4_enlaces_retirada_relevo_1212",
+      "data/fabricacion/geometria-montaje-excentrico-fusion.json#/c_pendientes_c1_c6_1212"
+    ],
+    "envolvente_fijada": {
+      "anillo_diametro_mm": 180,
+      "carcasa_diametro_mm": 240,
+      "ancho_mm": 20,
+      "parejas_activas": [
+        [
+          1,
+          2
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          4
+        ]
+      ],
+      "radio_MR1_en_corte_mm": 182.63,
+      "radio_MR1_relevo_mm": 248.53,
+      "Rc_relevo_mm": 100
+    },
+    "unidad_MR1": {
+      "definicion": "Unión temporal de mango STEP, cuello guiado estrecho, bloque 3-2-1 y brida; la plaquita se conserva como cuerpo independiente. Envolvente funcional del conjunto nominal escrito, no geometría de una máquina de catálogo.",
+      "volumen_no_cortante_mm3": 148826.801602105,
+      "caras_no_cortante": 35,
+      "herramientas": [
+        {
+          "archivo": "data/cad/estudio/estados-ciguenal-propuesta-A/reserva-local/SDJCR-1212K07-S-fabricante.stp",
+          "sha256": "7d6eaf5602b865d4e9186618892f36fe11e19f934132e5d77e3e5e17d1c4016c",
+          "caras_mango": 23,
+          "volumen_mango_mm3": 17037.212849903306,
+          "volumen_plaquita_R04_mm3": 86.15026943956937
+        },
+        {
+          "archivo": "data/cad/estudio/estados-ciguenal-propuesta-A/reserva-local/DCMT-070208-PM-4335-fabricante.stp",
+          "sha256": "2e7c7b9e3987d7680fd92742703788a16fcf2a8a1d8a288143342a3297efb460",
+          "caras": 14,
+          "volumen_mm3": 84.67191663676839
+        }
+      ],
+      "sistema": "Coordenadas locales del mango en mm; Zrel=Zlocal−NOSE04_Z. Transformación rígida Xlocal→sign·X, Ylocal→−sign·Z, Zlocal→Y; trasladar el centro de punta activo a (Xc,Rc,Zpin). Determinante +1; no reflexión. Plaquita R08 montada con la transformación real de la ocurrencia IsoTurningInsert del STEP del mango.",
+      "NOSE04_mm": [
+        -11.60262113,
+        12,
+        -124.60323325
+      ],
+      "NOSE08_mm": [
+        -11.16638963,
+        12,
+        -123.86265913
+      ],
+      "cuello": {
+        "caja_local_xy_mm": [
+          [
+            -12,
+            0
+          ],
+          [
+            0,
+            12
+          ]
+        ],
+        "Zrel_mm": [
+          60,
+          98
+        ],
+        "volumen_mm3": 5471.999999999999,
+        "alcance": "Envolvente estrecha de la sección guiada del mango 12×12; no diseño de espesor de pared o de un bastidor."
+      },
+      "bloque": {
+        "caja_local_xy_mm": [
+          [
+            -24,
+            -12
+          ],
+          [
+            12,
+            24
+          ]
+        ],
+        "Zrel_mm": [
+          98,
+          125
+        ],
+        "volumen_mm3": 34992.00000000001
+      },
+      "brida": {
+        "centro_local_xy_mm": [
+          -6,
+          6
+        ],
+        "diametro_mm": 80,
+        "Zrel_mm": [
+          125,
+          145
+        ],
+        "volumen_mm3": 100530.96491487768
+      },
+      "radios_publicados_mm": {
+        "corte": 182.63,
+        "relevo": 248.53,
+        "estado": "Antecedente conservado. La fórmula publicada omite la extensión transversal de la brida; no contiene el sólido completo."
+      },
+      "radios_medidos": [
+        {
+          "munequilla": "M1",
+          "estado": "corte",
+          "angulo_rad": 0,
+          "radio_maximo_intervalo_mm": [
+            199.34771060943604,
+            199.3477165699005
+          ]
+        },
+        {
+          "munequilla": "M1",
+          "estado": "relevo_inicio",
+          "angulo_rad": 0,
+          "radio_maximo_intervalo_mm": [
+            261.00764870643616,
+            261.00765466690063
+          ]
+        },
+        {
+          "munequilla": "M1",
+          "estado": "relevo_extremo_transversal",
+          "angulo_rad": 2.3904301684861027,
+          "radio_maximo_intervalo_mm": [
+            256.45517110824585,
+            256.4551770687103
+          ]
+        },
+        {
+          "munequilla": "M4",
+          "estado": "corte",
+          "angulo_rad": 0,
+          "radio_maximo_intervalo_mm": [
+            199.34771060943604,
+            199.3477165699005
+          ]
+        },
+        {
+          "munequilla": "M4",
+          "estado": "relevo_inicio",
+          "angulo_rad": 0,
+          "radio_maximo_intervalo_mm": [
+            261.00764870643616,
+            261.00765466690063
+          ]
+        },
+        {
+          "munequilla": "M4",
+          "estado": "relevo_extremo_transversal",
+          "angulo_rad": 2.3904301684861027,
+          "radio_maximo_intervalo_mm": [
+            256.45517110824585,
+            256.4551770687103
+          ]
+        },
+        {
+          "munequilla": "M2",
+          "estado": "corte",
+          "angulo_rad": 0,
+          "radio_maximo_intervalo_mm": [
+            199.34771060943604,
+            199.3477165699005
+          ]
+        },
+        {
+          "munequilla": "M2",
+          "estado": "relevo_inicio",
+          "angulo_rad": 0,
+          "radio_maximo_intervalo_mm": [
+            257.1166932582855,
+            257.11669921875
+          ]
+        },
+        {
+          "munequilla": "M2",
+          "estado": "relevo_extremo_transversal",
+          "angulo_rad": 2.3904301684861027,
+          "radio_maximo_intervalo_mm": [
+            261.77759766578674,
+            261.7776036262512
+          ]
+        },
+        {
+          "munequilla": "M3",
+          "estado": "corte",
+          "angulo_rad": 0,
+          "radio_maximo_intervalo_mm": [
+            199.34771060943604,
+            199.3477165699005
+          ]
+        },
+        {
+          "munequilla": "M3",
+          "estado": "relevo_inicio",
+          "angulo_rad": 0,
+          "radio_maximo_intervalo_mm": [
+            257.1166932582855,
+            257.11669921875
+          ]
+        },
+        {
+          "munequilla": "M3",
+          "estado": "relevo_extremo_transversal",
+          "angulo_rad": 2.3904301684861027,
+          "radio_maximo_intervalo_mm": [
+            261.77759766578674,
+            261.7776036262512
+          ]
+        }
+      ],
+      "radio_maximo_corte_intervalo_mm": [
+        199.34771060943604,
+        199.3477165699005
+      ],
+      "radio_maximo_relevo_intervalo_mm": [
+        261.77759766578674,
+        261.7776036262512
+      ],
+      "consecuencia": "El giro completo necesita diámetro geométrico libre >523.555195 mm; Ø520 nominal de la especificación previa no lo contiene. No se cambia la estación, la brida ni la carcasa para reducirlo. Se cierra la medición con esta discrepancia; no se acredita compatibilidad de una máquina.",
+      "metodo_radios": "Bisección de 25 pasos: cuerpo menos cilindro coaxial al eje principal, X=[−1000,200] mm, radio inicial [150,350] mm. Radio de corte con Rc=32.875 mm de apertura. En relevo, Rc=100 y ψ en [0,π]; el extremo transversal de brida se alcanza en ψ=π−atan2(5.60262113,6)=2.3904301684861027 rad para Zpin=−44. El disco Ø80 domina la envolvente radial; el resto queda dentro."
+    },
+    "lunetas": {
+      "intervalos_x_mm": [
+        [
+          -612,
+          -592
+        ],
+        [
+          -479,
+          -459
+        ],
+        [
+          -365,
+          -345
+        ],
+        [
+          -251,
+          -231
+        ],
+        [
+          -121.54289321881524,
+          -101.54289321881524
+        ]
+      ],
+      "anillo": "Cilindro exterior Ø180 centrado en (Y=0,Z=Zpin), menos agujero Ø64.7 en el eje principal Y=Z=0, ancho20. Para certificar todo giro del agujero excéntrico se usa también el cilindro exterior Ø180 macizo: cota superior de ocupación, sin reducir el anillo.",
+      "volumen_cada_anillo_mm3": 443183.061925237,
+      "caras_cada_anillo": 4,
+      "carcasa": "Corona Ø240 exterior/Ø180 interior, ancho20, coaxial al exterior del anillo en las cinco posiciones. Se comprueban las cinco carcasas, aunque solo dos anillos estén activos.",
+      "volumen_cada_carcasa_mm3": 395840.6743522924,
+      "caras_cada_carcasa": 4
+    },
+    "recorridos": {
+      "orden": [
+        "M1",
+        "M4",
+        "M2",
+        "M3"
+      ],
+      "origenes_Xmid_Zpin_mm": [
+        [
+          -526,
+          44
+        ],
+        [
+          -184,
+          44
+        ],
+        [
+          -412,
+          -44
+        ],
+        [
+          -298,
+          -44
+        ]
+      ],
+      "identificacion": "Centros Xmid obtenidos de los límites axiales de los cilindros Ø60 del F3D final: [−545,−507], [−203,−165], [−431,−393], [−317,−279]. Los orígenes arbitrarios de ejes cilíndricos no se usan como centro axial.",
+      "etapas": "Ambos signos: apertura Rc32.875→32.55 en Xmid; E1 |Xc−Xmid|18→18.6 a Rc32.55; E2 18.6→19.14, Rc32.55→32.766; R1 hasta33 y R2 a Xmid. Nueve capas: Rc=32.646875−0.25k para k0..7 y Rc30.696875 en capa9; desde Xmid hasta ±(19+xi_barrera), xi_barrera=sqrt(.29)+tan3°(32.6−Rc)−.396875/cos3° (xi=0 en capa9). Acuerdo H4: xi=.803125 sinθ, Rc=31.5−.803125 cosθ, θ0..32.743647°. Acabado R08: cilindro Rc30.79375 hasta xi=sqrt(.29)+tan3°(32.6−30.79375)−.79375/cos3°; acuerdo xi=.70625 sinφ, Rc=31.5−.70625 cosφ, φ0..90°. R1 de acabado a33 y R2 al centro. Corredor Rc33→100 a Xmid; relevo ψ0..π alrededor +Y por (Xmid,100,Zpin), husillo parado en fase cero.",
+      "regla_signos": "Xc=Xmid−sign·(19+xi). El giro de relevo solo se ejecuta en Rc100 y Xmid."
+    },
+    "certificacion": {
+      "metodo": "Distancias mínimas BRep de unidad no cortante y plaquita a cada obstáculo. Para cada intervalo de trayectoria de longitud máxima LΔt se usa min(d(a),d(b))−LΔt/2 como cota inferior válida en todo el intervalo. Subdivisión adaptativa hasta encerrar el mínimo global con anchura ≤0.1 mm para anillos/carcasas y ≤0.01 mm para la parte no cortante frente a pieza. Arcos: L=radio×ángulo; traslaciones: norma del desplazamiento; relevo: L=150 mm/rad×π, conservador respecto al radio transversal del conjunto. Una cota inferior estrictamente positiva certifica intersección continua 0 mm³, no solo muestras vacías.",
+      "pieza_rotando": "Se construye una envolvente de revolución conservadora de P-CIG-5-C alrededor de cada muñequilla. Se verifica final−envolvente vacío, sin caras; por invariancia de revolución contiene la pieza para toda fase angular. Radio30 en Xmid±19; acuerdos interiores: cilindro R31.5 menos toro R31.5/r1.5 hasta ±20.5; cilindro R37 entre ±20.5 y ±22.5; bandas hasta ±34 con radio superior medido124.001; fuera de ±34, cilindro R130 hasta X−1000/100. No se mecaniza ni sustituye la pieza por esta envolvente: se usa solo como cota de ocupación.",
+      "contencion_pieza": [
+        {
+          "munequilla": "M1",
+          "radio_bandas_contrapeso": [
+            {
+              "signo": -1,
+              "x_mm": [
+                -560,
+                -548.5
+              ],
+              "radio_superior_mm": 124.001
+            },
+            {
+              "signo": 1,
+              "x_mm": [
+                -503.5,
+                -492
+              ],
+              "radio_superior_mm": 124.001
+            }
+          ],
+          "volumen_final_fuera_envolvente_mm3": 0,
+          "caras_residuo": 0
+        },
+        {
+          "munequilla": "M4",
+          "radio_bandas_contrapeso": [
+            {
+              "signo": -1,
+              "x_mm": [
+                -218,
+                -206.5
+              ],
+              "radio_superior_mm": 124.001
+            },
+            {
+              "signo": 1,
+              "x_mm": [
+                -161.5,
+                -150
+              ],
+              "radio_superior_mm": 124.001
+            }
+          ],
+          "volumen_final_fuera_envolvente_mm3": 0,
+          "caras_residuo": 0
+        },
+        {
+          "munequilla": "M2",
+          "radio_bandas_contrapeso": [
+            {
+              "signo": -1,
+              "x_mm": [
+                -446,
+                -434.5
+              ],
+              "radio_superior_mm": 124.001
+            },
+            {
+              "signo": 1,
+              "x_mm": [
+                -389.5,
+                -378
+              ],
+              "radio_superior_mm": 124.001
+            }
+          ],
+          "volumen_final_fuera_envolvente_mm3": 0,
+          "caras_residuo": 0
+        },
+        {
+          "munequilla": "M3",
+          "radio_bandas_contrapeso": [
+            {
+              "signo": -1,
+              "x_mm": [
+                -332,
+                -320.5
+              ],
+              "radio_superior_mm": 124.001
+            },
+            {
+              "signo": 1,
+              "x_mm": [
+                -275.5,
+                -264
+              ],
+              "radio_superior_mm": 124.001
+            }
+          ],
+          "volumen_final_fuera_envolvente_mm3": 0,
+          "caras_residuo": 0
+        }
+      ],
+      "plaquita": "C1–C4 se conservan con su alcance de la evidencia dueña. Se añade comprobación booleana de nueve poses por cada una de 45 etapas frente a la envolvente que contiene toda fase de la pieza: todas dan0 mm³. Estas muestras no se presentan como certificación continua adicional del filo tangente; la certificación continua nueva frente a pieza corresponde a la parte no cortante.",
+      "comprobacion_plaquita": [
+        {
+          "munequilla": "M1",
+          "interseccion_maxima_plaquita_en_poses_mm3": 0,
+          "testigo": null,
+          "poses_por_etapa": 9,
+          "etapas": 45
+        },
+        {
+          "munequilla": "M4",
+          "interseccion_maxima_plaquita_en_poses_mm3": 0,
+          "testigo": null,
+          "poses_por_etapa": 9,
+          "etapas": 45
+        },
+        {
+          "munequilla": "M2",
+          "interseccion_maxima_plaquita_en_poses_mm3": 0,
+          "testigo": null,
+          "poses_por_etapa": 9,
+          "etapas": 45
+        },
+        {
+          "munequilla": "M3",
+          "interseccion_maxima_plaquita_en_poses_mm3": 0,
+          "testigo": null,
+          "poses_por_etapa": 9,
+          "etapas": 45
+        }
+      ],
+      "resultados_anillos_carcasas": [
+        {
+          "munequilla": "M1",
+          "Xmid_mm": -526,
+          "Zpin_mm": 44,
+          "anillos_activos": [
+            1,
+            2
+          ],
+          "carcasas_comprobadas": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "holgura_anillos_minima_acotada_mm": [
+            26.39080369838751,
+            26.460139629999944
+          ],
+          "holgura_carcasas_minima_acotada_mm": [
+            16.740174133459757,
+            16.80951006507219
+          ],
+          "testigos_minimo": [
+            {
+              "Xc_mm": -506.29375,
+              "Rc_mm": 31.5,
+              "signo": -1,
+              "plaquita": "08",
+              "angulo_relevo_rad": 0
+            },
+            {
+              "Xc_mm": -506.41277458631134,
+              "Rc_mm": 31.107628522929907,
+              "signo": -1,
+              "plaquita": "08",
+              "angulo_relevo_rad": 0
+            }
+          ],
+          "poses_evaluadas": 188,
+          "intervalos_certificados": 151,
+          "interseccion_barrido_anillos_mm3": 0,
+          "interseccion_barrido_carcasas_mm3": 0,
+          "numero_etapas": 45
+        },
+        {
+          "munequilla": "M4",
+          "Xmid_mm": -184,
+          "Zpin_mm": 44,
+          "anillos_activos": [
+            4,
+            5
+          ],
+          "carcasas_comprobadas": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "holgura_anillos_minima_acotada_mm": [
+            26.390803698387582,
+            26.460139630000015
+          ],
+          "holgura_carcasas_minima_acotada_mm": [
+            16.74017413345973,
+            16.80951006507216
+          ],
+          "testigos_minimo": [
+            {
+              "Xc_mm": -203.70625,
+              "Rc_mm": 31.5,
+              "signo": 1,
+              "plaquita": "08",
+              "angulo_relevo_rad": 0
+            },
+            {
+              "Xc_mm": -203.58722541368866,
+              "Rc_mm": 31.107628522929907,
+              "signo": 1,
+              "plaquita": "08",
+              "angulo_relevo_rad": 0
+            }
+          ],
+          "poses_evaluadas": 178,
+          "intervalos_certificados": 141,
+          "interseccion_barrido_anillos_mm3": 0,
+          "interseccion_barrido_carcasas_mm3": 0,
+          "numero_etapas": 45
+        },
+        {
+          "munequilla": "M2",
+          "Xmid_mm": -412,
+          "Zpin_mm": -44,
+          "anillos_activos": [
+            2,
+            3
+          ],
+          "carcasas_comprobadas": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "holgura_anillos_minima_acotada_mm": [
+            26.39080369838751,
+            26.460139629999944
+          ],
+          "holgura_carcasas_minima_acotada_mm": [
+            16.72611597868461,
+            16.80951006507219
+          ],
+          "testigos_minimo": [
+            {
+              "Xc_mm": -431.70625,
+              "Rc_mm": 31.5,
+              "signo": 1,
+              "plaquita": "08",
+              "angulo_relevo_rad": 0
+            },
+            {
+              "Xc_mm": -431.58722541368866,
+              "Rc_mm": 31.107628522929907,
+              "signo": 1,
+              "plaquita": "08",
+              "angulo_relevo_rad": 0
+            }
+          ],
+          "poses_evaluadas": 237,
+          "intervalos_certificados": 203,
+          "interseccion_barrido_anillos_mm3": 0,
+          "interseccion_barrido_carcasas_mm3": 0,
+          "numero_etapas": 45
+        },
+        {
+          "munequilla": "M3",
+          "Xmid_mm": -298,
+          "Zpin_mm": -44,
+          "anillos_activos": [
+            3,
+            4
+          ],
+          "carcasas_comprobadas": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "holgura_anillos_minima_acotada_mm": [
+            26.390803698387582,
+            26.460139630000015
+          ],
+          "holgura_carcasas_minima_acotada_mm": [
+            16.72611597868461,
+            16.80951006507216
+          ],
+          "testigos_minimo": [
+            {
+              "Xc_mm": -317.70625,
+              "Rc_mm": 31.5,
+              "signo": 1,
+              "plaquita": "08",
+              "angulo_relevo_rad": 0
+            },
+            {
+              "Xc_mm": -278.41277458631134,
+              "Rc_mm": 31.107628522929907,
+              "signo": -1,
+              "plaquita": "08",
+              "angulo_relevo_rad": 0
+            }
+          ],
+          "poses_evaluadas": 237,
+          "intervalos_certificados": 203,
+          "interseccion_barrido_anillos_mm3": 0,
+          "interseccion_barrido_carcasas_mm3": 0,
+          "numero_etapas": 45
+        }
+      ],
+      "resultados_pieza_no_cortante": [
+        {
+          "munequilla": "M1",
+          "holgura_minima_no_cortante_a_envolvente_rotacion_final_mm": [
+            0.6206796832381828,
+            0.6303695763039485
+          ],
+          "testigo": {
+            "Xc_mm": -506.29375,
+            "Rc_mm": 31.5,
+            "signo": -1,
+            "plaquita": "08",
+            "angulo_relevo_rad": 0
+          },
+          "poses_evaluadas": 412,
+          "intervalos_certificados": 378,
+          "interseccion_continua_no_cortante_final_mm3": 0
+        },
+        {
+          "munequilla": "M4",
+          "holgura_minima_no_cortante_a_envolvente_rotacion_final_mm": [
+            0.6206796832381117,
+            0.6303695763038419
+          ],
+          "testigo": {
+            "Xc_mm": -203.70625,
+            "Rc_mm": 31.5,
+            "signo": 1,
+            "plaquita": "08",
+            "angulo_relevo_rad": 0
+          },
+          "poses_evaluadas": 412,
+          "intervalos_certificados": 378,
+          "interseccion_continua_no_cortante_final_mm3": 0
+        },
+        {
+          "munequilla": "M2",
+          "holgura_minima_no_cortante_a_envolvente_rotacion_final_mm": [
+            0.6206796832382538,
+            0.6303695763039485
+          ],
+          "testigo": {
+            "Xc_mm": -431.70625,
+            "Rc_mm": 31.5,
+            "signo": 1,
+            "plaquita": "08",
+            "angulo_relevo_rad": 0
+          },
+          "poses_evaluadas": 412,
+          "intervalos_certificados": 378,
+          "interseccion_continua_no_cortante_final_mm3": 0
+        },
+        {
+          "munequilla": "M3",
+          "holgura_minima_no_cortante_a_envolvente_rotacion_final_mm": [
+            0.6206796832381473,
+            0.630369576303913
+          ],
+          "testigo": {
+            "Xc_mm": -317.70625,
+            "Rc_mm": 31.5,
+            "signo": 1,
+            "plaquita": "08",
+            "angulo_relevo_rad": 0
+          },
+          "poses_evaluadas": 412,
+          "intervalos_certificados": 378,
+          "interseccion_continua_no_cortante_final_mm3": 0
+        }
+      ],
+      "interseccion_barrido_no_cortante_pieza_mm3": 0,
+      "interseccion_barrido_conjunto_anillos_mm3": 0,
+      "interseccion_barrido_conjunto_carcasas_mm3": 0,
+      "holgura_minima_no_cortante_pieza_intervalo_mm": [
+        0.6206796832381117,
+        0.6303695763038419
+      ],
+      "holgura_minima_anillos_intervalo_mm": [
+        26.39080369838751,
+        26.460139629999944
+      ],
+      "holgura_minima_carcasas_intervalo_mm": [
+        16.72611597868461,
+        16.80951006507216
+      ]
+    },
+    "sombra": {
+      "metodo": "Por muñequilla, Xmid=[−526,−184,−412,−298], Zpin=[44,44,−44,−44] mm, Ypin=0. En ambos hombros Xbase=Xmid±19, xi=±(X−Xbase). Cilindro r=32.6, xi=[sqrt(0.29),1.2], menos cono r(xi)=32.6−(xi−sqrt(0.29))/tan(3°). Para r<31.5 conservar solo su intersección con toro R=31.5, r=1.2 centrado en Xbase; unir con la corona r≥31.5. Cuatro caras por sombra. Intersección booleana con copia temporal del final; no se presupone simetría de las intersecciones.",
+      "mediciones": [
+        {
+          "munequilla": "M1",
+          "signo": -1,
+          "volumen_sombra_mm3": 222.01144872946568,
+          "interseccion_final_mm3": 0,
+          "caras_sombra": 4
+        },
+        {
+          "munequilla": "M1",
+          "signo": 1,
+          "volumen_sombra_mm3": 222.01144872946082,
+          "interseccion_final_mm3": 0,
+          "caras_sombra": 4
+        },
+        {
+          "munequilla": "M4",
+          "signo": -1,
+          "volumen_sombra_mm3": 222.01144872944712,
+          "interseccion_final_mm3": 0,
+          "caras_sombra": 4
+        },
+        {
+          "munequilla": "M4",
+          "signo": 1,
+          "volumen_sombra_mm3": 222.01144872945318,
+          "interseccion_final_mm3": 0,
+          "caras_sombra": 4
+        },
+        {
+          "munequilla": "M2",
+          "signo": -1,
+          "volumen_sombra_mm3": 222.0114487294795,
+          "interseccion_final_mm3": 0,
+          "caras_sombra": 4
+        },
+        {
+          "munequilla": "M2",
+          "signo": 1,
+          "volumen_sombra_mm3": 222.01144872946998,
+          "interseccion_final_mm3": 0,
+          "caras_sombra": 4
+        },
+        {
+          "munequilla": "M3",
+          "signo": -1,
+          "volumen_sombra_mm3": 222.01144872946682,
+          "interseccion_final_mm3": 0,
+          "caras_sombra": 4
+        },
+        {
+          "munequilla": "M3",
+          "signo": 1,
+          "volumen_sombra_mm3": 222.0114487294543,
+          "interseccion_final_mm3": 0,
+          "caras_sombra": 4
+        }
+      ],
+      "interseccion_total_final_mm3": 0,
+      "verificacion": "Reimportación del final y reconstrucción de las ocho sombras, 4 caras cada una. Volumen222.011448729 mm³ por hombro e intersección0 mm³ en los ocho.",
+      "mediciones_anteriores_conservadas": {
+        "alcance": "Medición previa en coordenadas Xmid [−526,−94,−382,−238] mm. M4/M2/M3 no estaban sobre los ejes axiales del CAD. Se conservan sus cifras, pero no describen sombras de esas tres muñequillas ni material protegido de la ruta.",
+        "metodo": "Por muñequilla, Xmid=[−526,−94,−382,−238], Zpin=[44,44,−44,−44] mm, Ypin=0. En ambos hombros Xbase=Xmid±19, xi=±(X−Xbase). Cilindro r=32.6, xi=[sqrt(0.29),1.2], menos cono r(xi)=32.6−(xi−sqrt(0.29))/tan(3°). Para r<31.5 conservar solo su intersección con toro R=31.5, r=1.2 centrado en Xbase; unir con la corona r≥31.5. Cuatro caras por sombra. Intersección booleana con copia temporal del final; no se presupone simetría de las intersecciones.",
+        "mediciones": [
+          {
+            "munequilla": "M1",
+            "signo": -1,
+            "volumen_sombra_mm3": 222.01144872946568,
+            "interseccion_final_mm3": 0,
+            "caras_sombra": 4
+          },
+          {
+            "munequilla": "M1",
+            "signo": 1,
+            "volumen_sombra_mm3": 222.01144872946082,
+            "interseccion_final_mm3": 0,
+            "caras_sombra": 4
+          },
+          {
+            "munequilla": "M4",
+            "signo": -1,
+            "volumen_sombra_mm3": 222.01144872944943,
+            "interseccion_final_mm3": 53.35199688212385,
+            "caras_sombra": 4
+          },
+          {
+            "munequilla": "M4",
+            "signo": 1,
+            "volumen_sombra_mm3": 222.01144872945423,
+            "interseccion_final_mm3": 19.370209873284132,
+            "caras_sombra": 4
+          },
+          {
+            "munequilla": "M2",
+            "signo": -1,
+            "volumen_sombra_mm3": 222.0114487294795,
+            "interseccion_final_mm3": 0,
+            "caras_sombra": 4
+          },
+          {
+            "munequilla": "M2",
+            "signo": 1,
+            "volumen_sombra_mm3": 222.01144872946998,
+            "interseccion_final_mm3": 57.4490912945883,
+            "caras_sombra": 4
+          },
+          {
+            "munequilla": "M3",
+            "signo": -1,
+            "volumen_sombra_mm3": 222.01144872946682,
+            "interseccion_final_mm3": 60.90679250316821,
+            "caras_sombra": 4
+          },
+          {
+            "munequilla": "M3",
+            "signo": 1,
+            "volumen_sombra_mm3": 222.0114487294543,
+            "interseccion_final_mm3": 222.0114487294543,
+            "caras_sombra": 4
+          }
+        ],
+        "interseccion_total_final_mm3": 413.0895392826188,
+        "verificacion": "Segunda importación y reconstrucción: mismos ocho volúmenes e intersecciones."
+      }
+    },
+    "consulta_comercial": {
+      "resultado": "No se encontró documentación pública suficiente para verificar una torreta comercial compatible con M-R1 sin modificar su arquitectura. Se mide el concepto funcional definido, no un producto de fabricante.",
+      "fuentes_primarias": [
+        {
+          "fabricante": "Sauter",
+          "url": "https://www.sauter-feinmechanik.com/fileadmin/user_upload/downloads/kataloge/PI-01_e_view.pdf",
+          "alcance": "Cabezal 0.5.320 de4/6/8 estaciones, interfaz/envolvente distintas; no se adopta."
+        },
+        {
+          "fabricante": "Baruffaldi",
+          "url": "https://www.baruffaldi.it/cataloghi/catalogo%20TB-TBMA.pdf",
+          "alcance": "Torretas disco multiherramienta; cotas generales orientativas y plano específico no disponible públicamente en la consulta."
+        },
+        {
+          "fabricante": "Duplomatic",
+          "url": "https://www.duplomaticautomation.com/en/catalog/direct-motor-turrets/40194-19107-194909/dm.aspx?view=1",
+          "alcance": "Familia de torretas multiherramienta; no se obtuvo CAD de una estación M-R1 equivalente."
+        }
+      ],
+      "alcance_busqueda": "Contraste y búsqueda encargados a GPT-6 Luna. Sin compra ni contacto con fabricantes; no se incorporan PDF al repositorio."
+    },
+    "limites": "Cierre de medición geométrica nominal, con radios anteriores corregidos por el sólido medido. No selecciona torreta o torno comercial, no modifica carcasas/estación y no cualifica mecánica, tolerancias ni la pieza física. Los estados de corte C1–C4 mantienen su evidencia y límites propios."
+  },
   "intencion_2": {
     "cuerpo": "Intermedio PF-CUL-02: inferior, laterales y cierres terminados; guías, cajas y prenúcleos sin mecanizar",
     "metodo": "S=PF−final. Restar de PF las intersecciones de S con las bandas y=[−92,−90],[90,92], z=[−3,0],[80.55914617237852,83.55914617237852] mm. Las cajas abarcan x=[−1000,100] mm; las laterales z=[−100,200] y las horizontales y=[−200,200]. Proteger todo el sólido final conserva paredes de conducto. Operaciones temporales exactas; no se aplican índices de otra importación.",
