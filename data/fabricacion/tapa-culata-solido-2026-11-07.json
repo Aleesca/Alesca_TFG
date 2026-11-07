@@ -1,0 +1,829 @@
+{
+  "fecha": "2026-11-07",
+  "metodo": "Fusion MCP HTTP (http://127.0.0.1:27182/mcp); herramienta fusion_mcp_execute con featureType='script' y readOnly=True; importManager.importToNewDocument sobre data/cad/CAD - Piezas/Tapa Culata.step; consulta BRep directa de propiedades físicas, caras, aristas, vértices, cilindros y planos; cierre con doc.close(False) sin guardar ni exportar.",
+  "version_fusion": "2706.1.17",
+  "archivo": "data/cad/CAD - Piezas/Tapa Culata.step",
+  "documento_nombre": "Sin título",
+  "cuerpo": {
+    "nombre": "Cuerpo1",
+    "es_solido": true,
+    "lumps": 1,
+    "caras": 143,
+    "aristas": 368,
+    "vertices": 234,
+    "volumen_cm3": 2029.334423997413,
+    "propiedades_fisicas": {
+      "volumen_cm3": 2029.334423997413,
+      "area_superficial_cm2": 3611.3922817883063,
+      "area_superficial_mm2": 361139.22817883064,
+      "densidad_g_cm3": 0.00785,
+      "masa_g": 15.930275228379692,
+      "centro_masa_cm": [
+        -8.220936936290437,
+        3.8461456800567975,
+        10.69765425466547
+      ],
+      "centro_masa_mm": [
+        -82.20936936290437,
+        38.46145680056797,
+        106.97654254665468
+      ]
+    },
+    "caja_mm": {
+      "min": [
+        -375.024608947964,
+        -89.9477167925245,
+        58.013017482998706
+      ],
+      "max": [
+        191.87539105203598,
+        178.81639277729994,
+        141.8924427346618
+      ]
+    },
+    "material_y_apariencia": {
+      "material": "Acero",
+      "apariencia": "Opaque(160,160,160)",
+      "nota": "Asignado por defecto por Autodesk Fusion 360 al importar STEP; no define el material de fabricación del proyecto."
+    },
+    "recuento_por_tipo_superficie": {
+      "plane": 115,
+      "cylinder": 28,
+      "cone": 0,
+      "sphere": 0,
+      "torus": 0,
+      "elliptical_cylinder": 0,
+      "elliptical_cone": 0,
+      "nurbs": 0,
+      "others": 0
+    },
+    "cilindros": [
+      {
+        "identificador_no_persistente": "face_0",
+        "indice_base_cero": 0,
+        "diametro_mm": 11.0,
+        "normal": "interior (hole)",
+        "eje": [
+          1.0,
+          -1.83690953073357e-16,
+          1.84889274661175e-32
+        ],
+        "origen_mm": [
+          -92.2346089517732,
+          69.17043142496081,
+          73.2229817662821
+        ],
+        "area_mm2": 190.63166474720083
+      },
+      {
+        "identificador_no_persistente": "face_4",
+        "indice_base_cero": 4,
+        "diametro_mm": 180.0,
+        "normal": "exterior (boss)",
+        "eje": [
+          1.0,
+          -1.83690953073357e-16,
+          1.84889274661175e-32
+        ],
+        "origen_mm": [
+          -82.1846089498929,
+          30.1394730685102,
+          51.8924427346618
+        ],
+        "area_mm2": 113453.49162215869
+      },
+      {
+        "identificador_no_persistente": "face_8",
+        "indice_base_cero": 8,
+        "diametro_mm": 9.99999999999492,
+        "normal": "interior (hole)",
+        "eje": [
+          2.556483955752891e-17,
+          0.13917310096006505,
+          0.9902680687415704
+        ],
+        "origen_mm": [
+          -83.52460894796421,
+          -67.4659537754097,
+          97.4792868648028
+        ],
+        "area_mm2": 314.15926535883165
+      },
+      {
+        "identificador_no_persistente": "face_9",
+        "indice_base_cero": 9,
+        "diametro_mm": 10.00000000000146,
+        "normal": "interior (hole)",
+        "eje": [
+          2.556483955752891e-17,
+          0.13917310096006505,
+          0.9902680687415704
+        ],
+        "origen_mm": [
+          179.375391052036,
+          -67.46595377540982,
+          97.4792868648028
+        ],
+        "area_mm2": 314.159265359037
+      },
+      {
+        "identificador_no_persistente": "face_10",
+        "indice_base_cero": 10,
+        "diametro_mm": 10.00000000000002,
+        "normal": "interior (hole)",
+        "eje": [
+          2.556483955752891e-17,
+          0.13917310096006505,
+          0.9902680687415704
+        ],
+        "origen_mm": [
+          -320.024608947964,
+          -79.3491706003086,
+          99.14936407632361
+        ],
+        "area_mm2": 314.159265358967
+      },
+      {
+        "identificador_no_persistente": "face_13",
+        "indice_base_cero": 13,
+        "diametro_mm": 11.0,
+        "normal": "interior (hole)",
+        "eje": [
+          1.0,
+          -1.83690953073357e-16,
+          1.84889274661175e-32
+        ],
+        "origen_mm": [
+          -92.2346089517732,
+          69.17043142496081,
+          73.2229817662821
+        ],
+        "area_mm2": 156.95420993145018
+      },
+      {
+        "identificador_no_persistente": "face_14",
+        "indice_base_cero": 14,
+        "diametro_mm": 11.0,
+        "normal": "interior (hole)",
+        "eje": [
+          1.0,
+          -1.83690953073357e-16,
+          1.84889274661175e-32
+        ],
+        "origen_mm": [
+          -92.2346089517732,
+          4.819163378972051e-14,
+          82.9484275446207
+        ],
+        "area_mm2": 157.029367197016
+      },
+      {
+        "identificador_no_persistente": "face_20",
+        "indice_base_cero": 20,
+        "diametro_mm": 160.0,
+        "normal": "interior (hole)",
+        "eje": [
+          1.0,
+          -1.83690953073357e-16,
+          1.84889274661175e-32
+        ],
+        "origen_mm": [
+          -82.1846089498929,
+          30.1394730685102,
+          51.8924427346618
+        ],
+        "area_mm2": 6784.496631851836
+      },
+      {
+        "identificador_no_persistente": "face_33",
+        "indice_base_cero": 33,
+        "diametro_mm": 11.0,
+        "normal": "interior (hole)",
+        "eje": [
+          1.0,
+          -1.83690953073357e-16,
+          1.84889274661175e-32
+        ],
+        "origen_mm": [
+          -92.2346089517732,
+          69.17043142496081,
+          73.2229817662821
+        ],
+        "area_mm2": 190.6383247609088
+      },
+      {
+        "identificador_no_persistente": "face_34",
+        "indice_base_cero": 34,
+        "diametro_mm": 11.0,
+        "normal": "interior (hole)",
+        "eje": [
+          1.0,
+          -1.83690953073357e-16,
+          1.84889274661175e-32
+        ],
+        "origen_mm": [
+          -92.2346089517732,
+          69.17043142496081,
+          73.2229817662821
+        ],
+        "area_mm2": 156.9608699452099
+      },
+      {
+        "identificador_no_persistente": "face_35",
+        "indice_base_cero": 35,
+        "diametro_mm": 11.0,
+        "normal": "interior (hole)",
+        "eje": [
+          1.0,
+          -1.83690953073357e-16,
+          1.84889274661175e-32
+        ],
+        "origen_mm": [
+          -92.2346089517732,
+          69.17043142496081,
+          73.2229817662821
+        ],
+        "area_mm2": 330.098040477264
+      },
+      {
+        "identificador_no_persistente": "face_36",
+        "indice_base_cero": 36,
+        "diametro_mm": 11.0,
+        "normal": "interior (hole)",
+        "eje": [
+          1.0,
+          -1.83690953073357e-16,
+          1.84889274661175e-32
+        ],
+        "origen_mm": [
+          -92.2346089517732,
+          69.17043142496081,
+          73.2229817662821
+        ],
+        "area_mm2": 330.09804047719393
+      },
+      {
+        "identificador_no_persistente": "face_37",
+        "indice_base_cero": 37,
+        "diametro_mm": 11.0,
+        "normal": "interior (hole)",
+        "eje": [
+          1.0,
+          -1.83690953073357e-16,
+          1.84889274661175e-32
+        ],
+        "origen_mm": [
+          -92.2346089517732,
+          69.17043142496081,
+          73.2229817662821
+        ],
+        "area_mm2": 330.09804047712714
+      },
+      {
+        "identificador_no_persistente": "face_38",
+        "indice_base_cero": 38,
+        "diametro_mm": 10.00000000000002,
+        "normal": "interior (hole)",
+        "eje": [
+          2.556483955752891e-17,
+          0.13917310096006505,
+          0.9902680687415704
+        ],
+        "origen_mm": [
+          179.375391052036,
+          136.529268385354,
+          68.8096280670293
+        ],
+        "area_mm2": 314.1592653589808
+      },
+      {
+        "identificador_no_persistente": "face_39",
+        "indice_base_cero": 39,
+        "diametro_mm": 9.99999999999418,
+        "normal": "interior (hole)",
+        "eje": [
+          2.556483955752891e-17,
+          0.13917310096006505,
+          0.9902680687415704
+        ],
+        "origen_mm": [
+          -83.5246089479641,
+          136.529268385354,
+          68.8096280670293
+        ],
+        "area_mm2": 314.15926535879805
+      },
+      {
+        "identificador_no_persistente": "face_40",
+        "indice_base_cero": 40,
+        "diametro_mm": 9.99999999997672,
+        "normal": "interior (hole)",
+        "eje": [
+          2.556483955752891e-17,
+          0.13917310096006505,
+          0.9902680687415704
+        ],
+        "origen_mm": [
+          -365.024608947964,
+          168.21784658508403,
+          64.3560888363072
+        ],
+        "area_mm2": 314.1592653582486
+      },
+      {
+        "identificador_no_persistente": "face_41",
+        "indice_base_cero": 41,
+        "diametro_mm": 10.00000000001162,
+        "normal": "interior (hole)",
+        "eje": [
+          2.556483955752891e-17,
+          0.13917310096006505,
+          0.9902680687415704
+        ],
+        "origen_mm": [
+          -320.0246089479651,
+          168.21784658508403,
+          64.3560888363072
+        ],
+        "area_mm2": 314.1592653593407
+      },
+      {
+        "identificador_no_persistente": "face_45",
+        "indice_base_cero": 45,
+        "diametro_mm": 160.0,
+        "normal": "interior (hole)",
+        "eje": [
+          1.0,
+          -1.83690953073357e-16,
+          1.84889274661175e-32
+        ],
+        "origen_mm": [
+          -82.1846089498929,
+          30.1394730685102,
+          51.8924427346618
+        ],
+        "area_mm2": 6784.4966318518445
+      },
+      {
+        "identificador_no_persistente": "face_49",
+        "indice_base_cero": 49,
+        "diametro_mm": 160.0,
+        "normal": "interior (hole)",
+        "eje": [
+          1.0,
+          -1.83690953073357e-16,
+          1.84889274661175e-32
+        ],
+        "origen_mm": [
+          -82.1846089498929,
+          30.1394730685102,
+          51.8924427346618
+        ],
+        "area_mm2": 13330.248952952054
+      },
+      {
+        "identificador_no_persistente": "face_51",
+        "indice_base_cero": 51,
+        "diametro_mm": 11.0,
+        "normal": "interior (hole)",
+        "eje": [
+          1.0,
+          -1.83690953073357e-16,
+          1.84889274661175e-32
+        ],
+        "origen_mm": [
+          -92.2346089517732,
+          4.819163378972051e-14,
+          82.9484275446207
+        ],
+        "area_mm2": 190.72961160969692
+      },
+      {
+        "identificador_no_persistente": "face_53",
+        "indice_base_cero": 53,
+        "diametro_mm": 11.0,
+        "normal": "interior (hole)",
+        "eje": [
+          1.0,
+          -1.83690953073357e-16,
+          1.84889274661175e-32
+        ],
+        "origen_mm": [
+          -92.2346089517732,
+          4.819163378972051e-14,
+          82.9484275446207
+        ],
+        "area_mm2": 157.03603039994698
+      },
+      {
+        "identificador_no_persistente": "face_54",
+        "indice_base_cero": 54,
+        "diametro_mm": 11.0,
+        "normal": "interior (hole)",
+        "eje": [
+          1.0,
+          -1.83690953073357e-16,
+          1.84889274661175e-32
+        ],
+        "origen_mm": [
+          -92.2346089517732,
+          4.819163378972051e-14,
+          82.9484275446207
+        ],
+        "area_mm2": 330.2561073817535
+      },
+      {
+        "identificador_no_persistente": "face_55",
+        "indice_base_cero": 55,
+        "diametro_mm": 11.0,
+        "normal": "interior (hole)",
+        "eje": [
+          1.0,
+          -1.83690953073357e-16,
+          1.84889274661175e-32
+        ],
+        "origen_mm": [
+          -92.2346089517732,
+          4.819163378972051e-14,
+          82.9484275446207
+        ],
+        "area_mm2": 330.2561073817451
+      },
+      {
+        "identificador_no_persistente": "face_58",
+        "indice_base_cero": 58,
+        "diametro_mm": 11.0,
+        "normal": "interior (hole)",
+        "eje": [
+          1.0,
+          -1.83690953073357e-16,
+          1.84889274661175e-32
+        ],
+        "origen_mm": [
+          -92.2346089517732,
+          4.819163378972051e-14,
+          82.9484275446207
+        ],
+        "area_mm2": 330.2561073817449
+      },
+      {
+        "identificador_no_persistente": "face_59",
+        "indice_base_cero": 59,
+        "diametro_mm": 160.0,
+        "normal": "interior (hole)",
+        "eje": [
+          1.0,
+          -1.83690953073357e-16,
+          1.84889274661175e-32
+        ],
+        "origen_mm": [
+          -82.1846089498929,
+          30.1394730685102,
+          51.8924427346618
+        ],
+        "area_mm2": 11206.143924212165
+      },
+      {
+        "identificador_no_persistente": "face_60",
+        "indice_base_cero": 60,
+        "diametro_mm": 160.0,
+        "normal": "interior (hole)",
+        "eje": [
+          1.0,
+          -1.83690953073357e-16,
+          1.84889274661175e-32
+        ],
+        "origen_mm": [
+          -82.1846089498929,
+          30.1394730685102,
+          51.8924427346618
+        ],
+        "area_mm2": 13330.248952951984
+      },
+      {
+        "identificador_no_persistente": "face_61",
+        "indice_base_cero": 61,
+        "diametro_mm": 160.0,
+        "normal": "interior (hole)",
+        "eje": [
+          1.0,
+          -1.83690953073357e-16,
+          1.84889274661175e-32
+        ],
+        "origen_mm": [
+          -82.1846089498929,
+          30.1394730685102,
+          51.8924427346618
+        ],
+        "area_mm2": 11206.143924212232
+      },
+      {
+        "identificador_no_persistente": "face_137",
+        "indice_base_cero": 137,
+        "diametro_mm": 11.0,
+        "normal": "interior (hole)",
+        "eje": [
+          1.0,
+          -1.83690953073357e-16,
+          1.84889274661175e-32
+        ],
+        "origen_mm": [
+          -92.2346089517732,
+          4.819163378972051e-14,
+          82.9484275446207
+        ],
+        "area_mm2": 190.72294840679967
+      }
+    ],
+    "caras_plano_cierre": {
+      "indices_base_cero": [
+        2,
+        5,
+        12,
+        44,
+        46,
+        47,
+        48,
+        50,
+        142
+      ],
+      "siguen_siendo_las_mismas_caras": true,
+      "normal_superficie": [
+        0.0,
+        0.13917310096006544,
+        0.9902680687415704
+      ],
+      "normal_cuerpo": [
+        0.0,
+        -0.13917310096006544,
+        -0.9902680687415704
+      ],
+      "origen_plano_mm": [
+        0.0,
+        11.431842618788602,
+        81.3417868407897
+      ],
+      "area_total_cierre_mm2": 46689.19808715699,
+      "caras_individuales": [
+        {
+          "identificador_no_persistente": "face_2",
+          "indice_base_cero": 2,
+          "area_mm2": 649.5950370491068,
+          "superficie_normal": [
+            2.556483955752891e-17,
+            0.13917310096006505,
+            0.9902680687415704
+          ],
+          "cuerpo_normal": [
+            -2.556483955752891e-17,
+            -0.13917310096006505,
+            -0.9902680687415704
+          ],
+          "origen_plano_mm": [
+            2.09992606602989e-15,
+            11.4318426187886,
+            81.3417868407897
+          ]
+        },
+        {
+          "identificador_no_persistente": "face_5",
+          "indice_base_cero": 5,
+          "area_mm2": 20136.041396783294,
+          "superficie_normal": [
+            2.556483955752891e-17,
+            0.13917310096006505,
+            0.9902680687415704
+          ],
+          "cuerpo_normal": [
+            -2.556483955752891e-17,
+            -0.13917310096006505,
+            -0.9902680687415704
+          ],
+          "origen_plano_mm": [
+            2.09992606602989e-15,
+            11.4318426187886,
+            81.3417868407897
+          ]
+        },
+        {
+          "identificador_no_persistente": "face_12",
+          "indice_base_cero": 12,
+          "area_mm2": 534.8359935402863,
+          "superficie_normal": [
+            2.556483955752891e-17,
+            0.13917310096006505,
+            0.9902680687415704
+          ],
+          "cuerpo_normal": [
+            -2.556483955752891e-17,
+            -0.13917310096006505,
+            -0.9902680687415704
+          ],
+          "origen_plano_mm": [
+            2.09992606602989e-15,
+            11.4318426187886,
+            81.3417868407897
+          ]
+        },
+        {
+          "identificador_no_persistente": "face_44",
+          "indice_base_cero": 44,
+          "area_mm2": 649.6177316572795,
+          "superficie_normal": [
+            2.556483955752891e-17,
+            0.13917310096006505,
+            0.9902680687415704
+          ],
+          "cuerpo_normal": [
+            -2.556483955752891e-17,
+            -0.13917310096006505,
+            -0.9902680687415704
+          ],
+          "origen_plano_mm": [
+            2.09992606602989e-15,
+            11.4318426187886,
+            81.3417868407897
+          ]
+        },
+        {
+          "identificador_no_persistente": "face_46",
+          "indice_base_cero": 46,
+          "area_mm2": 534.8586881530247,
+          "superficie_normal": [
+            2.556483955752891e-17,
+            0.13917310096006505,
+            0.9902680687415704
+          ],
+          "cuerpo_normal": [
+            -2.556483955752891e-17,
+            -0.13917310096006505,
+            -0.9902680687415704
+          ],
+          "origen_plano_mm": [
+            2.09992606602989e-15,
+            11.4318426187886,
+            81.3417868407897
+          ]
+        },
+        {
+          "identificador_no_persistente": "face_47",
+          "indice_base_cero": 47,
+          "area_mm2": 1124.839617372172,
+          "superficie_normal": [
+            2.556483955752891e-17,
+            0.13917310096006505,
+            0.9902680687415704
+          ],
+          "cuerpo_normal": [
+            -2.556483955752891e-17,
+            -0.13917310096006505,
+            -0.9902680687415704
+          ],
+          "origen_plano_mm": [
+            2.09992606602989e-15,
+            11.4318426187886,
+            81.3417868407897
+          ]
+        },
+        {
+          "identificador_no_persistente": "face_48",
+          "indice_base_cero": 48,
+          "area_mm2": 1124.8396173710614,
+          "superficie_normal": [
+            2.556483955752891e-17,
+            0.13917310096006505,
+            0.9902680687415704
+          ],
+          "cuerpo_normal": [
+            -2.556483955752891e-17,
+            -0.13917310096006505,
+            -0.9902680687415704
+          ],
+          "origen_plano_mm": [
+            2.09992606602989e-15,
+            11.4318426187886,
+            81.3417868407897
+          ]
+        },
+        {
+          "identificador_no_persistente": "face_50",
+          "indice_base_cero": 50,
+          "area_mm2": 1124.8396173699227,
+          "superficie_normal": [
+            2.556483955752891e-17,
+            0.13917310096006505,
+            0.9902680687415704
+          ],
+          "cuerpo_normal": [
+            -2.556483955752891e-17,
+            -0.13917310096006505,
+            -0.9902680687415704
+          ],
+          "origen_plano_mm": [
+            2.09992606602989e-15,
+            11.4318426187886,
+            81.3417868407897
+          ]
+        },
+        {
+          "identificador_no_persistente": "face_142",
+          "indice_base_cero": 142,
+          "area_mm2": 20809.73038786084,
+          "superficie_normal": [
+            2.556483955752891e-17,
+            0.13917310096006505,
+            0.9902680687415704
+          ],
+          "cuerpo_normal": [
+            -2.556483955752891e-17,
+            -0.13917310096006505,
+            -0.9902680687415704
+          ],
+          "origen_plano_mm": [
+            2.09992606602989e-15,
+            11.4318426187886,
+            81.3417868407897
+          ]
+        }
+      ]
+    }
+  },
+  "contraste_con_lectura_2026_10_28": {
+    "fecha_archivada": "2026-10-28",
+    "clave": "tapa.step",
+    "cuerpo_nombre_igual": true,
+    "es_solido_igual": true,
+    "caras": {
+      "archivado": 143,
+      "actual": 143,
+      "diferencia": 0,
+      "coincide": true
+    },
+    "volumen_cm3": {
+      "archivado": 2029.334423997413,
+      "actual": 2029.334423997413,
+      "diferencia_numerica": 0.0,
+      "coincide": true
+    },
+    "caja_mm": {
+      "min_archivado": [
+        -375.024608947964,
+        -89.9477167925245,
+        58.013017482998706
+      ],
+      "min_actual": [
+        -375.024608947964,
+        -89.9477167925245,
+        58.013017482998706
+      ],
+      "diferencia_min": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "max_archivado": [
+        191.87539105203598,
+        178.81639277729994,
+        141.8924427346618
+      ],
+      "max_actual": [
+        191.87539105203598,
+        178.81639277729994,
+        141.8924427346618
+      ],
+      "diferencia_max": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "coincide": true
+    },
+    "caras_cierre": {
+      "indices_archivados": [
+        2,
+        5,
+        12,
+        44,
+        46,
+        47,
+        48,
+        50,
+        142
+      ],
+      "indices_actuales": [
+        2,
+        5,
+        12,
+        44,
+        46,
+        47,
+        48,
+        50,
+        142
+      ],
+      "coinciden": true
+    },
+    "conclusion": "Coincidencia exacta con la lectura de 2026-10-28 sin ninguna desviación numérica."
+  },
+  "error": null
+}

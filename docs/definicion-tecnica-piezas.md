@@ -1,6 +1,6 @@
 # Definición técnica de culata y cigüeñal
 
-Estas fichas caracterizan las piezas del caso y separan lo medido, las decisiones de material y las propuestas de requisitos. No constituyen planos de fabricación liberados. Se mantienen piezas genéricas, sin asignar marca, modelo de motor o prestaciones.
+Estas fichas caracterizan las piezas del caso y separan lo medido, las decisiones de material y las propuestas de requisitos. No constituyen planos de fabricación liberados. Se mantienen piezas genéricas, sin asignar marca, modelo de motor o prestaciones. La tapa de culata entra con el sólido medido; su designación, sus caras mecanizadas y su preforma siguen sin valor.
 
 El [diseño de fabricación de estudio](diseno-fabricacion-estudio.md) fija
 preformas nominales, referencias físicas de proceso, cargas y objetivos
@@ -146,6 +146,16 @@ La [revisión P-CIG-5-B, geométrica 2](../results/definicion-piezas/revision-ci
 | Inducción | Mapa de zonas y transiciones; dureza, profundidad endurecida y condición residual tras acabado; criterios de fisuras y deformación. | Dimensionamiento de fatiga/desgaste, sección efectiva, validación de tratamiento y ensayos. La aptitud general del 42CrMo4 para inducción no prescribe su dureza o capa. |
 | Caras, extremos y radios | Posición axial, orientación, ajustes, transiciones y aristas. | Uniones conjugadas, empuje y tensiones locales. |
 | Equilibrado y entrega | Estado de equilibrio, zonas/límites de corrección, limpieza de galerías, secado y protección. | Conjunto rotativo, velocidad de referencia, criterio de aceptación, contaminante admisible y conservación. |
+
+## Ficha de tapa de culata
+
+Fusion 2706.1.17 importó en solo lectura [Tapa Culata.step](../data/cad/CAD%20-%20Piezas/Tapa%20Culata.step) y cerró el documento sin guardarlo. Devuelve un sólido, «Cuerpo1», de 143 caras y 2.029,334423997413 cm³. La caja coincide con la lectura del 2026-10-28. Ese sólido es la pieza mecanizada de partida. La medición está en [tapa-culata-solido-2026-11-07.json](../data/fabricacion/tapa-culata-solido-2026-11-07.json). Los índices de cara pertenecen a esa importación y no son persistentes.
+
+El material sigue sin designación. El nombre «Acero» del STEP y de la importación es el material genérico del archivo. Las propiedades físicas de esa importación rotulan 0,00785 g/cm³ y 15,93 g. 7.850 kg/m³ equivalen a 7,85 g/cm³, y el volumen por 7,85 g/cm³ da unos 15,93 kg. Esa masa es la del material genérico y queda fuera de la ficha.
+
+La lectura del 2026-11-07 en AENORmás está en [tapa-culata-aenor-2026-11-07.json](../data/fabricacion/fuentes/definicion-piezas/tapa-culata-aenor-2026-11-07.json). UNE-EN 1706:2020+A1:2022, N0069733, vigente desde el 2022-06-01, es idéntica a EN 1706:2020+A1:2021 y anula UNE-EN 1706:2020. No nombra esta pieza. El anexo C no le asigna aleación. El ejemplo EN 1706 AC-42000-K-T6 es el ejemplo de la norma. UNE-EN ISO 8062-3:2023, N0072273, vigente desde el 2023-12-20, anula UNE-EN ISO 8062-3:2009. Define las clases de sobremedida RMAG para toda la pieza en bruto, en la tabla 12, según la mayor dimensión. La tabla no se copia y no se elige clase.
+
+La preforma y la lista de caras mecanizadas siguen abiertas: la norma no nombra esta pieza ni fija una sobremedida. Las caras coplanarias usadas para alinear la tapa con la culata siguen siendo caras de ese encaje. Las búsquedas del mismo día, [Grok](../data/fabricacion/fuentes/definicion-piezas/tapa-culata-busqueda-grok-2026-11-07.json) y [Gemini](../data/fabricacion/fuentes/definicion-piezas/tapa-culata-busqueda-gemini-2026-11-07.json), dejan abiertos la aleación, el proceso, el estado y la sobremedida. Las propiedades que la búsqueda de Gemini atribuye a EN AC-46000 no se han leído en el visor y quedan fuera de esta ficha.
 
 ## Normas UNE y correspondencia europea
 

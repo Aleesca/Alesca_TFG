@@ -1,0 +1,234 @@
+{
+  "fecha": "2026-11-07",
+  "pieza": "tapa de culata",
+  "alcance": "Búsqueda. No adopta aleación, condición de entrada ni lista de caras de esta pieza.",
+  "limites": [
+    "No se abre el CATPart.",
+    "No se abre ToolGuide.",
+    "No se descarga el PDF de UNE-EN 1706 ni se lee su anexo C.",
+    "No se asigna marca, modelo de motor ni prestaciones.",
+    "AlSi7MgCu0.5 T5 de la culata y 42CrMo4 +QT del cigüeñal no son el material de la tapa."
+  ],
+  "exa": {
+    "disponible": false,
+    "consulta": "search_tool con query exa, una vez",
+    "resultado": "results vacío, status ready, total_hidden_tools 145. No hay servidor Exa. No se simula su uso. La búsqueda externa es la búsqueda web disponible."
+  },
+  "preguntas": {
+    "1_aleacion_nombrada_en_cad_o_repositorio": "El STEP nombra un material genérico, «Acero», con densidad 7850 y un estilo de relleno «Acero - Satinado». No nombra una aleación (no hay AlSi, EN AC ni designación UNE). El repositorio no tiene ficha de aleación de esta tapa. El plan deja el material por escribir. Las fichas existentes son de culata y cigüeñal.",
+    "2_designaciones_y_procesos": "Ninguna fuente europea consultada asigna una designación UNE-EN 1706 a una tapa de culata. Line Up y Formkon citan EN AC-46000 y EN AC-44300, y Formkon además EN AC-47100, EN AC-43400 y AN AC-43500, para inyección (Druckguss) en general, sin nombrar la tapa. Heunisch cita coquilla por gravedad, basculante y baja presión según DIN EN 1706, sin nombrar la tapa. Herms (Barcelona) define el estado T5 para probetas de coquilla según EN 1706:2010, sin nombrar la tapa. La patente de Volkswagen describe la tapa de aluminio como ejemplo de Druckguss y no da designación EN. Todo eso queda como candidato no adoptado.",
+    "3_caras": "No se convierte ninguna práctica en la lista de caras de esta pieza. La patente de Volkswagen dice que las Sitzflächen de las tapas metálicas se repasan en general por arranque de viruta. EMP, en China, describe el mecanizado CNC de la ranura de junta y da una tolerancia en bruto de la fundición inyectada; no habla de apoyos de tornillo. Ninguna fuente europea consultada dice que los apoyos de tornillo de una tapa fundida se mecanicen y el resto quede en bruto."
+  },
+  "hecho_repositorio": {
+    "plan": {
+      "archivo": "plans/intenciones-tapa-culata.md",
+      "hecho": "La tapa entra como tercera familia, a 300.000 piezas buenas al año. El sólido de partida es data/cad/CAD - Piezas/Tapa Culata.step. El material, la condición de entrada y la lista de caras mecanizadas quedan por escribir. Culata y cigüeñal no se vuelven a definir. La pieza se mantiene genérica."
+    },
+    "definicion_tecnica": {
+      "archivo": "docs/definicion-tecnica-piezas.md",
+      "encabezado": "El título es «Definición técnica de culata y cigüeñal». Las fichas separan lo medido, las decisiones de material y las propuestas de requisitos. Se mantienen piezas genéricas, sin marca, modelo de motor o prestaciones.",
+      "ficha_de_material_de_la_tapa": "No hay ficha de material de la tapa. La ficha de culata elige AlSi7MgCu0.5 T5, fundición por gravedad, recibida del proveedor en esa condición. La ficha de cigüeñal elige 42CrMo4 (1.7225), forjado, recibido +QT. La tapa aparece como componente no instalado en la pieza final de culata.",
+      "acero_generico": "El mismo documento dice, para los modelos de culata y cigüeñal, que el material genérico «Acero» almacenado en Fusion no se adopta como especificación del material del caso. Esa frase no es una ficha de la tapa."
+    },
+    "mediciones": {
+      "archivo": "data/fabricacion/mediciones-cad-operaciones-fusion.json",
+      "clave": "tapa",
+      "hecho": "La clave tapa mide geometría del STEP: un sólido, 143 caras, volumen 2029,334 cm³. No nombra aleación. Las caras de apoyo registradas (índices 2, 5, 12, 44, 46, 47, 48, 50 y 142) son caras coplanarias de cierre usadas para alinear tapa y culata. No son una lista de caras mecanizadas."
+    },
+    "otras_menciones": [
+      {
+        "archivo": "results/emplazamiento/componentes/culata-volumen-fusion.json",
+        "hecho": "Lista el componente «Tapa Culata» con un cuerpo. No nombra material."
+      },
+      {
+        "archivo": "results/definicion-piezas/interfaces-fusion.json",
+        "hecho": "Incluye «Tapa Culata» entre los nombres del ensamblaje. No nombra material."
+      }
+    ],
+    "busqueda_en_repositorio": "La cadena «Tapa Culata» y la de material de tapa no devuelven una aleación de esta pieza fuera del nombre genérico del STEP."
+  },
+  "step": {
+    "archivo": "data/cad/CAD - Piezas/Tapa Culata.step",
+    "nombra_material": true,
+    "nombra_aleacion": false,
+    "entidades": [
+      {
+        "id": "#4562",
+        "texto": "PRODUCT('Tapa Culata','Tapa Culata v1',$,(#4561))",
+        "lectura": "El producto se llama Tapa Culata. La descripción está vacía. No lleva aleación."
+      },
+      {
+        "id": "#4556",
+        "texto": "PRODUCT_DEFINITION('Tapa Culata','Tapa Culata v1',#4557,#4555)",
+        "lectura": "Definición de pieza. Sin aleación."
+      },
+      {
+        "id": "#2773",
+        "texto": "DESCRIPTIVE_REPRESENTATION_ITEM('Acero','Acero')",
+        "lectura": "Nombre de material genérico. No es una designación de aleación."
+      },
+      {
+        "id": "#2774",
+        "texto": "PROPERTY_DEFINITION('material property','material name',#4556)",
+        "lectura": "La propiedad «material name» cuelga de la definición de Tapa Culata y apunta al ítem Acero."
+      },
+      {
+        "id": "#2768",
+        "texto": "MEASURE_REPRESENTATION_ITEM('density measure', POSITIVE_RATIO_MEASURE(7850.),#2767)",
+        "lectura": "Densidad 7850 en la unidad derivada de kilogramo por metro cúbico (#2766 SI_UNIT kilo gramo y #4549 metro a la menos tres)."
+      },
+      {
+        "id": "#2775",
+        "texto": "PROPERTY_DEFINITION('material property','density of part',#4556)",
+        "lectura": "La densidad cuelga de la misma definición de pieza."
+      },
+      {
+        "id": "#4571",
+        "texto": "FILL_AREA_STYLE('Acero - Satinado',(#4573))",
+        "lectura": "Estilo de presentación, no especificación de aleación."
+      }
+    ],
+    "sin_entidad": "No aparece una entidad MATERIAL ni una cadena AlSi, EN AC o UNE en el archivo.",
+    "adopcion": "No se adopta «Acero» ni la densidad 7850 como material de la tapa."
+  },
+  "citas": [
+    {
+      "id": "aenor-une-en-1706",
+      "ambito": "España",
+      "url": "https://tienda.aenor.com/norma-une-en-1706-2020-a1-2022-n0069733",
+      "frase": "UNE-EN 1706:2020+A1:2022. Aluminio y aleaciones de aluminio. Piezas moldeadas. Composición química y características mecánicas. Idéntica a EN 1706:2020+A1:2021.",
+      "que_no_dice": "La ficha de tienda no nombra tapa de culata, valve cover, rocker cover ni Zylinderkopfhaube, y no lista una aleación para esa pieza. El texto de pago no se ha abierto."
+    },
+    {
+      "id": "cen-en-1706",
+      "ambito": "Europa",
+      "url": "https://standards.cencenelec.eu/ords/f?p=205:110:::::FSP_PROJECT:74117&cs=10F52497A229C83A2A1A69C2EDEF95A00",
+      "frase": "EN 1706:2020+A1:2021. Aluminium and aluminium alloys - Castings - Chemical composition and mechanical properties. This document specifies the chemical composition limits for aluminium casting alloys and mechanical properties of separately cast test pieces for these alloys. Annex C is included as a guide to the selection of alloys for a specific use or process.",
+      "que_no_dice": "El resumen público no asigna una aleación a la tapa. El anexo C no se ha leído."
+    },
+    {
+      "id": "lineup-druckguss",
+      "ambito": "Alemania",
+      "url": "https://www.lineup.de/beitrag/aluminium-druckguss-prozess-bauteile/",
+      "frase": "Für Aluminium-Druckguss haben sich in Europa vor allem zwei Legierungen etabliert: AlSi9Cu3 (EN AC-46000) und AlSi12 (EN AC-44300).",
+      "que_no_dice": "No nombra tapa de culata, Ventildeckel ni Zylinderkopfhaube. La tabla de ejemplos cita Zylinderkopf, que es la culata, no la tapa. No se traslada esa fila a esta pieza."
+    },
+    {
+      "id": "formkon-en-1706",
+      "ambito": "Dinamarca",
+      "url": "https://formkon.com/de/prototypen-und-serien/aluminium-druckguss",
+      "frase": "Tabla «Standard Legierungen» con «Bezeichnung nach EN 1706»: AL 226 D AlSi9CU3(Fe) EN AC-46000; AL 230 D AlSi12(Fe) EN AC-44300; AL 231 D AlSi12Cu(Fe) EN AC-47100; AL 239 D AlSi10Mg(Fe) EN AC-43400; Silafont 36 AlSi10MnMg AN AC-43500 con valores F 200 y T5 270.",
+      "que_no_dice": "Catálogo general de inyección. No nombra la tapa. La grafía AN AC-43500 es la de la página. No se corrige ni se adopta el T5 de Silafont 36."
+    },
+    {
+      "id": "heunisch-kokille",
+      "ambito": "Alemania",
+      "url": "https://www.heunisch.eu/produkte/aluminium-kokillenguss",
+      "frase": "HEUNISCH fertigt Aluminium-Kokillenguss nach DIN EN 1706. Je nach Bauteilgeometrie und Anforderung kommen Schwerkraftkokillenguss, Kippkokillenguss oder Niederdruckkokillenguss zum Einsatz.",
+      "que_no_dice": "Los ejemplos de la página no incluyen tapa de culata. No cita una designación EN AC concreta en el pasaje leído."
+    },
+    {
+      "id": "herms-t5",
+      "ambito": "España",
+      "url": "http://www.h-herms.es/wp-content/uploads/2013/11/CARACTERISTICAS-MECANICAS-ALEACIONES-ALUMINIO-FUNDIDAS-EN-COQUILLA.pdf",
+      "frase": "Características mecánicas de aleaciones moldeadas en coquilla para probetas coladas aparte (s/norma EN 1706 : 2010). T5: enfriamiento controlado durante la fundición, y maduración artificial.",
+      "que_no_dice": "Es la edición 2010, no UNE-EN 1706:2020+A1:2022. No nombra tapa de culata. No se adopta T5 para esta pieza."
+    },
+    {
+      "id": "vw-de102015202336a1",
+      "ambito": "Alemania",
+      "url": "https://patents.google.com/patent/DE102015202336A1/en",
+      "solicitante": "Volkswagen AG",
+      "fecha_solicitud": "2015-02-10",
+      "frase_alemana": "Üblicherweise besteht eine auch als Ventilhaube bezeichnete Zylinderkopfhaube [...] aus Aluminium und wird beispielsweise durch Druckguss hergestellt. [...] Außerdem müssen die Sitzflächen der hergestellten Metallhauben in der Regel mechanisch, insbesondere zerspanend nachgearbeitet werden.",
+      "frase_traducida_en_la_pagina": "Usually, there is a cylinder head cover, also referred to as a valve cover, [...] made of aluminum and is produced, for example, by die casting. [...] In addition, the seats of the metal covers produced must be reworked mechanically, in particular cutting, as a rule.",
+      "que_no_dice": "No da designación UNE-EN 1706 ni estado de tratamiento. Sitzflächen no se desglosa en plano de junta y apoyos de tornillo. La patente propone una tapa de plástico; el pasaje es la práctica usual que describe, no un plano de esta pieza."
+    },
+    {
+      "id": "de8717964u1",
+      "ambito": "Alemania",
+      "url": "https://patents.google.com/patent/DE8717964U1/de",
+      "frase": "Der dargestellte Ventildeckel besteht aus Aluminium. [...] eine Oberflächenbearbeitung der Randfläche 1 und der Nut 2 zur Erzielung einer möglichst hohen Glätte [...] entfällt.",
+      "que_no_dice": "Describe un procedimiento en el que el elastómero moldeado en la ranura del borde hace innecesaria la mecanización de esa cara y de esa ranura. No es una lista de caras en bruto de esta pieza y no nombra aleación EN."
+    },
+    {
+      "id": "emp-cylinder-head-cover",
+      "ambito": "China, no Europa",
+      "url": "https://empcasting.com/automotive-parts/cylinder-head-cover",
+      "frase": "Alloys: ADC12, A380. Core Process: Thin-Wall HPDC & Precision Gasket Groove Machining. We utilize multi-axis CNC machining to achieve strict flatness and precise surface roughness (Ra) within the gasket grooves. Die Casting Tolerance: As-cast up to ±0.05 mm (ISO 2768-m).",
+      "que_no_dice": "No usa UNE-EN 1706. No dice que los apoyos de tornillo se mecanicen. La tolerancia en bruto no es la lista de caras en bruto de esta pieza. Teléfono y dirección de la página: Zhaoqing, Guangdong."
+    }
+  ],
+  "candidatos_no_adoptados": [
+    {
+      "id": "cand-en-ac-46000-44300-druckguss",
+      "designacion": "EN AC-46000, EN AC-AlSi9Cu3(Fe); EN AC-44300, EN AC-AlSi12(Fe)",
+      "proceso": "inyección, Druckguss",
+      "condicion": "no citada para una tapa",
+      "aplica_a": "aleaciones establecidas en Europa para aluminio inyectado, según Line Up; repetidas por Formkon en su tabla EN 1706",
+      "no_es": "aleación de esta tapa",
+      "fuentes": ["lineup-druckguss", "formkon-en-1706"]
+    },
+    {
+      "id": "cand-otras-en-ac-formkon",
+      "designacion": "EN AC-47100 AlSi12Cu(Fe); EN AC-43400 AlSi10Mg(Fe); AN AC-43500 AlSi10MnMg, con fila F y T5",
+      "proceso": "inyección, Druckguss",
+      "condicion": "T5 aparece solo en la fila Silafont 36 de Formkon, como valor de catálogo, no como condición de una tapa",
+      "aplica_a": "tabla general de Formkon",
+      "no_es": "aleación ni condición de esta tapa",
+      "fuentes": ["formkon-en-1706"]
+    },
+    {
+      "id": "cand-kokillenguss-sin-tapa",
+      "designacion": "aleaciones según DIN EN 1706, sin designación concreta en el pasaje",
+      "proceso": "gravedad en coquilla, coquilla basculante y coquilla a baja presión",
+      "condicion": "no citada",
+      "aplica_a": "producción de Heunisch, no a una tapa de culata",
+      "no_es": "proceso elegido para esta tapa",
+      "fuentes": ["heunisch-kokille"]
+    },
+    {
+      "id": "cand-t5-herms",
+      "designacion": "no una de tapa",
+      "proceso": "coquilla, probetas coladas aparte",
+      "condicion": "T5 definido como enfriamiento controlado durante la fundición y maduración artificial, EN 1706:2010",
+      "aplica_a": "vocabulario de estado en una fundición de Barcelona",
+      "no_es": "condición de entrada de esta tapa",
+      "fuentes": ["herms-t5"]
+    },
+    {
+      "id": "cand-vw-druckguss-sitzflaechen",
+      "designacion": "aluminio, sin EN AC",
+      "proceso": "Druckguss, como ejemplo de la práctica usual",
+      "condicion": "no citada",
+      "caras_descritas": "Sitzflächen de la tapa metálica, repasadas en general por arranque de viruta. El mismo pasaje dice que los cojinetes de leva pueden montarse después o repasarse mecánicamente.",
+      "no_es": "lista de caras de esta pieza ni aleación adoptada",
+      "fuentes": ["vw-de102015202336a1"]
+    },
+    {
+      "id": "cand-emp-adc12-a380",
+      "designacion": "ADC12 y A380, no UNE-EN 1706",
+      "proceso": "HPDC de pared delgada",
+      "condicion": "no citada",
+      "caras_descritas": "ranura de junta mecanizada por CNC; la fundición se presenta además con tolerancia en bruto",
+      "no_es": "lista de caras de esta pieza; fuente fuera de Europa",
+      "fuentes": ["emp-cylinder-head-cover"]
+    },
+    {
+      "id": "cand-sin-mecanizar-borde",
+      "designacion": "aluminio, sin EN AC",
+      "proceso": "no especificado en el pasaje",
+      "caras_descritas": "la cara de borde y la ranura de junta pueden quedar sin mecanizar si la junta se moldea sobre ellas",
+      "no_es": "decisión de caras en bruto de esta pieza",
+      "fuentes": ["de8717964u1"]
+    }
+  ],
+  "no_adoptado": [
+    "Aleación de la tapa",
+    "Condición de entrada de la tapa",
+    "Proceso de fundición de la tapa",
+    "Lista de caras mecanizadas y de caras en bruto de esta pieza",
+    "El «Acero» y la densidad 7850 del STEP",
+    "AlSi7MgCu0.5 T5 y 42CrMo4 +QT"
+  ]
+}

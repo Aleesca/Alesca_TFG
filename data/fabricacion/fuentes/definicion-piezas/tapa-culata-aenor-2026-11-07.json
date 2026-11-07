@@ -1,0 +1,56 @@
+{
+  "fecha": "2026-11-07",
+  "acceso": "AENORmás, sesión de la Universidad de León, https://plataforma-aenormas-aenor-com.unileon.idm.oclc.org/. Lectura en el visor. No se descarga el PDF al repositorio.",
+  "adopcion": "No se adopta aleación, proceso, estado de tratamiento ni sobremedida de la tapa.",
+  "une_en_1706": {
+    "codigo": "UNE-EN 1706:2020+A1:2022",
+    "identificador": "N0069733",
+    "estado": "Vigente 01/06/2022",
+    "identica_a": "EN 1706:2020+A1:2021",
+    "anula": "UNE-EN 1706:2020",
+    "titulo": "Aluminio y aleaciones de aluminio. Piezas moldeadas. Composición química y características mecánicas.",
+    "ics": ["77.150.10", "77.120.10"],
+    "ctn": "CTN 38 Metales ligeros y sus aleaciones",
+    "paginas_leidas": 40,
+    "objeto": "Límites de composición química de las aleaciones de aluminio para moldeo y características mecánicas de probetas coladas aparte. El anexo C es una guía de selección para un uso o un proceso. El apartado 1 dice que el documento se ha de emplear juntamente con EN 576, EN 1559-1, EN 1559-4, EN 1676 y EN ISO 8062-3.",
+    "procesos_5_4": {
+      "S": "moldeo en arena",
+      "K": "moldeo en coquilla",
+      "D": "moldeo a alta presión (moldeo por inyección)",
+      "L": "moldeo de precisión (moldeo a la cera perdida)"
+    },
+    "estados_5_3": {
+      "F": "bruto de moldeo",
+      "T5": "enfriamiento controlado desde moldeo y maduración artificial o sobremaduración",
+      "T6": "tratamiento de solución y maduración artificial"
+    },
+    "ejemplo_de_designacion_5_5": "EN 1706 AC-42000-K-T6. Es el ejemplo de la norma, no la designación de esta tapa.",
+    "designaciones_vistas_en_tabla": [
+      "EN AC-44300 EN AC-Al Si12(Fe)",
+      "EN AC-45500 EN AC-Al Si7Cu0,5Mg",
+      "EN AC-46000 EN AC-Al Si9Cu3(Fe)"
+    ],
+    "anexo_c": "Informativo. Compara características de moldeo y otras propiedades y pretende indicar los métodos de moldeo usuales. No nombra tapa de culata, culata, cárter, cubierta ni válvula. El texto del visor mezcla las columnas, así que no se asigna una marca de proceso a una aleación.",
+    "busqueda_de_pieza": "No hay coincidencia de culata, cárter, cubierta, rocker ni Ventildeckel. La única aparición de «tapa» es un fragmento de otra palabra. «Junta» aparece dentro de «conjuntamente»."
+  },
+  "une_en_iso_8062_3": {
+    "codigo": "UNE-EN ISO 8062-3:2023",
+    "identificador": "N0072273",
+    "estado": "Vigente 20/12/2023",
+    "iso": "ISO 8062-3:2023",
+    "ctn": "CTN-UNE 78 Industrias de la fundición, secretaría FEAF",
+    "anulada": "UNE-EN ISO 8062-3:2009, anulada 20/12/2023",
+    "titulo": "Especificación geométrica de producto (GPS). Tolerancias dimensionales y geométricas para piezas moldeadas. Parte 3: Tolerancias dimensionales y geométricas generales y sobremedidas de mecanizado para piezas moldeadas empleando tolerancias ± para las dimensiones indicadas.",
+    "paginas": 48,
+    "objeto_leido": "Especifica las tolerancias dimensionales y geométricas generales y las clases de sobremedidas de mecanizado para piezas moldeadas, tal como se entregan al comprador de acuerdo con ISO/TS 8062-2. Se aplica a piezas moldeadas en todos los metales fundidos y sus aleaciones. No se aplica a los modelos CAD 3D utilizados sin las dimensiones indicadas.",
+    "rma_10_1": "Como condición general, las clases de RMAG se aplican a toda la pieza en bruto: un solo valor para todas las superficies a mecanizar, elegido según la mayor dimensión de la pieza en la tabla 12. La tabla 12 se ha visto y no se copia. No se elige clase ni se asigna una sobremedida a esta tapa.",
+    "busqueda_de_pieza": "No nombra tapa de culata ni culata."
+  },
+  "lo_que_sigue_sin_valor": [
+    "Aleación de esta tapa",
+    "Proceso S, K, D o L",
+    "Estado F, T5 o T6",
+    "Lista de caras mecanizadas",
+    "Clase RMAG y sobremedida en milímetros"
+  ]
+}
