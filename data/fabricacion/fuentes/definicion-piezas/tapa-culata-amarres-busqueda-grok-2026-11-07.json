@@ -1,0 +1,106 @@
+{
+  "fecha": "2026-11-07",
+  "pieza": "tapa de culata",
+  "alcance": "Búsqueda de fuentes para el esquema de referencias y amarres. No adopta referencias, apoyos, orden de amarre ni una presión de contacto.",
+  "exa_disponible": false,
+  "exa": {
+    "consulta": "search_tool con query exa, y otra con query exa web_search_exa",
+    "resultado": "La consulta exa devolvió results vacío, status ready y total_hidden_tools 205. La consulta exa web_search_exa no listó ningún servidor ni herramienta Exa. No se simula su uso. La búsqueda externa es la búsqueda web disponible."
+  },
+  "preguntas": [
+    {
+      "id": 1,
+      "pregunta": "Edición vigente de UNE-EN ISO 5459 o EN ISO 5459: qué es un elemento de referencia y un datum target, y si el 3-2-1 está en la norma o es práctica de taller.",
+      "respuesta": "La edición nacional vigente en la ficha AENOR es UNE-EN ISO 5459:2024, ratificada el 2024-12-01, en vigor, idéntica a ISO 5459:2024 y a EN ISO 5459:2024, y anula UNE-EN ISO 5459:2012. El idioma de esa ficha es inglés. ISO publica la tercera edición en 2024-10 y declara que anula ISO 5459:2011. La vista previa abierta de ISO 5459:2024 define el datum feature y el datum target. El 3-2-1 no aparece en las páginas abiertas ni como título del sumario. La norma no lo califica de práctica de taller.",
+      "fuentes": [
+        {
+          "url": "data/fabricacion/fuentes/definicion-piezas/aenor-une-en-iso-5459-2024.html",
+          "origen": "https://tienda.aenor.com/p/norma-une-en-iso-5459-2024-n0073652",
+          "que_es": "Ficha de la tienda AENOR guardada en local. No es el texto de la norma.",
+          "pasaje": "Título UNE-EN ISO 5459:2024. Descripción: «Especificación geométrica de productos (GPS). Tolerancia geométrica. Referencias específicas y sistemas de referencias específicas. (ISO 5459:2024) (Ratificada por la Asociación Española de Normalización en diciembre de 2024.)». Fecha de edición 2024-12-01, estado En Vigor, idiomas disponibles: Inglés. Anula a UNE-EN ISO 5459:2012. Equivalencia internacional: idéntica a ISO 5459:2024 e idéntica a EN ISO 5459:2024.",
+          "no_dice": "No define elemento de referencia, datum feature ni datum target. No contiene el articulado, las tablas ni la cadena 3-2-1. El botón de extracto está en el HTML, pero el extracto no está archivado en el archivo."
+        },
+        {
+          "url": "https://www.iso.org/standard/87855.html",
+          "que_es": "Ficha ISO de la edición vigente. El PDF de pago no se ha abierto.",
+          "pasaje": "ISO 5459:2024, Geometrical product specifications (GPS) — Geometrical tolerancing — Datums and datum systems. Edición 3, publicada en 2024-10, estado Published, etapa 60.60, 115 páginas, ISO/TC 213. Sustituye a ISO 5459:2011, retirada. El resumen dice que el documento especifica terminología, reglas y metodología para indicar y comprender datums y datum systems en la documentación técnica de producto, y que define el operador de especificación usado para establecer un datum o un datum system. El operador de verificación no es objeto del documento.",
+          "no_dice": "La ficha no define datum feature ni datum target y no menciona el 3-2-1 ni una cara de fundición."
+        },
+        {
+          "url": "https://cdn.standards.iteh.ai/samples/87855/beb1d5de3e76428a93a438572d6be272/ISO-5459-2024.pdf",
+          "que_es": "Vista previa iTeh de ISO 5459:2024(en), 14 páginas. No es el PDF completo de 115 páginas. El prólogo dice que se preparó con CEN/TC 290 según el Acuerdo de Viena y que esta tercera edición anula y sustituye a ISO 5459:2011.",
+          "pasaje": "3.2 datum feature: «real (non-ideal) integral feature used for establishing a datum». Nota 1: puede ser una superficie completa, una porción de una superficie completa o un elemento de tamaño. 3.11 datum target: «portion of a datum feature which can nominally be a point, a line segment or an area». Nota 1: si es punto, línea o área, se indica como datum target point, datum target line o datum target area. El sumario incluye 7.2.3 Datum targets. La introducción dice: «This document provides tools to express location or orientation constraints, or both, for a tolerance zone. It does not provide information about the relationship between datums or datum systems and functional requirements or applications.»",
+          "no_dice": "La vista previa no traduce esos términos al español ni usa la expresión «elemento de referencia». La cadena 3-2-1 no está en las 14 páginas extraídas. El sumario abierto no tiene un apartado con ese título. Las páginas posteriores al comienzo de la tabla 1 no están en la vista previa, así que no queda leído si el resto del texto usa esa expresión. La norma abierta no dice que el 3-2-1 sea práctica de taller."
+        },
+        {
+          "url": "https://www.din.de/de/mitwirken/normenausschuesse/natg/veroeffentlichungen/wdc-beuth:din21:385088699/toc-3578713/download",
+          "que_es": "Sumario público DIN de ISO 5459:2024-10 (E). Solo el índice.",
+          "pasaje": "El índice llega al apartado 7.2 Indication of datum features y, dentro, a datum targets. El anexo E se titula Examples of a datum system or a common datum established with contacting features.",
+          "no_dice": "No define los términos y no contiene la cadena 3-2-1."
+        }
+      ],
+      "no_acreditado": "No se ha abierto el PDF de pago de UNE-EN ISO 5459:2024 ni el de EN ISO 5459:2024. No queda acreditada una cláusula que nombre el 3-2-1, ni una frase de la norma que lo deje fuera y lo llame práctica de taller. No se traslada el 3-2-1 al esquema de la tapa."
+    },
+    {
+      "id": 2,
+      "pregunta": "Si ISO 5459 o UNE-EN ISO 8062 tratan una cara de fundición sin mecanizar como referencia dimensional.",
+      "respuesta": "ISO 5459:2024, en lo abierto, no habla de fundición ni de caras sin mecanizar. ISO 8062-3:2023 e ISO 8062-4:2023 sí hablan de piezas moldeadas y de sistemas de referencia, con condiciones que no convierten una cara en bruto de esta tapa en referencia dimensional. No se ha leído un cuerpo UNE distinto del texto ISO preparado con CEN.",
+      "fuentes": [
+        {
+          "url": "https://cdn.standards.iteh.ai/samples/87855/beb1d5de3e76428a93a438572d6be272/ISO-5459-2024.pdf",
+          "que_es": "La misma vista previa de 14 páginas de ISO 5459:2024.",
+          "pasaje": "El datum feature es un elemento integral real, no ideal, usado para establecer un datum, y puede ser una superficie completa o una porción. El documento no informa de la relación entre datums y los requisitos funcionales o las aplicaciones.",
+          "no_dice": "No dice que una cara de fundición sin mecanizar sea, o no sea, una referencia dimensional. No nombra la tapa."
+        },
+        {
+          "url": "https://cdn.standards.iteh.ai/samples/77952/586b2cde99664f9ca76c51ef17abcd1a/ISO-8062-3-2023.pdf",
+          "que_es": "Vista previa iTeh de ISO 8062-3:2023(E), 12 páginas. El prólogo dice que se preparó con CEN/TC 190, Foundry technology, según el Acuerdo de Viena. La ficha CEN https://tienda.aenor.com/norma-cen-en-iso-8062-3-2023-69132 existe como EN ISO 8062-3:2023, publicada 2023-03-01; su resumen repite el alcance y no habla de referencias. La ficha UNE https://tienda.aenor.com/p/norma-une-en-iso-8062-3-2023-n0072273 se ha localizado y no se ha leído su texto.",
+          "pasaje": "Alcance: tolerancias dimensionales y geométricas generales y clases de sobremedida de mecanizado para piezas moldeadas, con tolerancias ± para las cotas indicadas, en todos los metales moldeados y sus aleaciones. La introducción recomienda acordar con la fundición, entre otros puntos, «h) datum system according to ISO 5459». ISO 5459 figura en las referencias normativas.",
+          "no_dice": "El alcance abierto no dice que una cara sin mecanizar sea la referencia dimensional. El anexo D del sumario, Datums for general geometrical tolerances, no está en las 12 páginas abiertas. No nombra la tapa ni el aluminio inyectado."
+        },
+        {
+          "url": "https://cdn.standards.iteh.ai/samples/77154/95ca20ee11664b6fb5d97a6a67386871/ISO-8062-4-2023.pdf",
+          "que_es": "Vista previa iTeh de ISO 8062-4:2023(E), 15 páginas. Es la parte que condiciona el uso de un sistema general de referencias. No es UNE-EN ISO 8062-3.",
+          "pasaje": "El alcance dice que especifica tolerancias geométricas generales mediante tolerancias de perfil de superficie ligadas a «a general datum system that remains on the final part», y añade: «When cast datum surfaces are machined, this document is not applicable.» La introducción dice: «If there is no datum system specified or if the datum surfaces are to be machined after moulding then only ISO 8062-3 can be applied.» 3.1 moulded feature: «feature of a moulded part which has not been machined». 3.2, nota 2: un intermediate machined feature puede usarse como datum para el mecanizado posterior. 3.15 general datum system RST: datum system según ISO 5459 que bloquea todos los grados de libertad y se usa para la tolerancia general; la nota 3 recomienda un datum target system RST.",
+          "no_dice": "No ordena tomar como referencia dimensional una cara de fundición sin mecanizar de esta tapa. La condición de que las superficies de referencia moldeadas permanezcan en la pieza final es una condición de aplicación de esta parte, no una frase sobre la junta ni sobre los apoyos de la tapa. Las reglas 10.3 y las figuras del sistema RST no están en la vista previa."
+        }
+      ],
+      "no_acreditado": "No queda acreditado que ISO 5459 o UNE-EN ISO 8062 declaren referencia dimensional una cara de fundición sin mecanizar de esta tapa. No se copia a la tapa la frase del alcance de ISO 8062-4 sobre superficies de referencia que permanecen en la pieza final."
+    },
+    {
+      "id": 3,
+      "pregunta": "UNE-EN 1706 para EN AC-46000 o EN AC-Al Si9Cu3(Fe), moldeo a presión (letra D), estado F: Rp0,2, Rm y alargamiento mínimos, solo si se lee la tabla.",
+      "respuesta": "No se han leído las celdas. La ficha local no trae la tabla. La vista previa de EN 1706:2020 sí define la letra D y el estado F, nombra EN AC-46000 en el prólogo y corta antes de la tabla mecánica.",
+      "fuentes": [
+        {
+          "url": "data/fabricacion/fuentes/definicion-piezas/aenor-une-en-1706-2020-a1-2022.html",
+          "origen": "https://tienda.aenor.com/p/norma-une-en-1706-2020-a1-2022-n0069733",
+          "que_es": "Ficha de la tienda AENOR. No es la tabla de la norma.",
+          "pasaje": "Título UNE-EN 1706:2020+A1:2022. Descripción: «Aluminio y aleaciones de aluminio. Piezas moldeadas. Composición química y características mecánicas.» Fecha de edición 2022-06-01, estado En Vigor, idiomas Español e Inglés, CTN 38. Equivalencia internacional: idéntica a EN 1706:2020+A1:2021.",
+          "no_dice": "No contiene EN AC-46000, la letra D, el estado F, ni valores de Rp0,2, Rm o alargamiento."
+        },
+        {
+          "url": "https://cdn.standards.iteh.ai/samples/61166/5afdbb166e474f21828487915f371d1f/SIST-EN-1706-2020.pdf",
+          "que_es": "Vista previa iTeh de SIST EN 1706:2020, idéntica a EN 1706:2020, 12 páginas. No es el texto consolidado EN 1706:2020+A1:2021 al que la ficha UNE declara idéntica su adopción.",
+          "pasaje": "5.3: «F as cast». 5.4: «D high pressure die casting». 5.5, ejemplo de designación completa: «EN 1706 AC-42000-K-T6». 3.5 high pressure die casting: proceso en el que el metal fundido se vierte en un molde metálico permanente y solidifica bajo alta presión, «typically 7 MPa». El prólogo, letra q), dice que en la Table A.1 se modificaron las propiedades mecánicas de las aleaciones ya existentes EN AC-43500, EN AC-46000 [EN AC-Al Si9Cu3(Fe)] y EN AC-71100. El sumario sitúa las propiedades mecánicas en el capítulo 7, página 15, y el anexo A, informativo, «Mechanical properties of high pressure die cast alloys», en la página 22. La página abierta de la Table 1 corta en EN AC-43000.",
+          "no_dice": "No muestra la fila de EN AC-46000 ni una celda de Rp0,2, Rm o alargamiento para la letra D y el estado F. No se lee el capítulo 7 ni el anexo A. El ejemplo de designación no es el de esta aleación. La presión «typically 7 MPa» es la del proceso de moldeo, no una presión de contacto de un localizador."
+        }
+      ],
+      "no_acreditado": "Rp0,2, Rm y el alargamiento mínimos de EN AC-46000 en moldeo a presión y estado F no se han leído en ninguna tabla. No se repite ningún valor mecánico de una sesión anterior. La modificación anunciada en el prólogo no aporta las cifras."
+    },
+    {
+      "id": 4,
+      "pregunta": "Alguna fuente europea que fije una presión de contacto admisible para localizadores sobre aluminio inyectado.",
+      "respuesta": "No se ha encontrado una norma UNE, EN o ISO que fije esa presión para localizadores. Lo abierto sobre Flächenpressung trata la superficie bajo la cabeza del tornillo o de la tuerca, no un localizador de amarre.",
+      "fuentes": [
+        {
+          "url": "https://assets.eu.ctfassets.net/0vp0u5uh75zd/7MM4CVEWakvMoaUSg5YsPX/2f4fd67879facc612d4d7fbc9d218773/053_056_Flaechenpressung_Fastening_DE_01_2025.pdf",
+          "que_es": "Catálogo Bossard, Auslegung, Konstruktion, Montage, Flächenpressung, marcado 01-2025. Fuente europea de tornillería. No es VDI 2230 leída en su texto.",
+          "pasaje": "«Die Grenzflächenpressung darf beim Anziehen der Schraube oder der Mutter in der Auflagefläche nicht überschritten werden, da sich die Schraubenverbindung sonst durch Setzerscheinungen lockern kann.» Atribuye unos valores a «VDI 2230, Ausgabe 1986» y otros a «VDI 2230, Ausgabe 2015». En la página del tornillo de cabeza cilíndrica dice: «Für einen gegebenen Bauteilwerkstoff lässt sich die zulässige Flächenpressung nicht genau definieren.»",
+          "no_dice": "No fija una presión de contacto admisible para localizadores, apoyos de utillaje ni datum targets sobre aluminio inyectado. La extracción del PDF desalinea las columnas, así que no se transcribe ninguna celda numérica de esa tabla. No se ha abierto VDI 2230."
+        }
+      ],
+      "no_acreditado": "No hay un límite de norma para la presión de contacto de un localizador sobre aluminio inyectado. No se propone ningún número."
+    }
+  ]
+}

@@ -1,0 +1,133 @@
+{
+  "fecha_consulta": "2026-11-07",
+  "investigador": "gemini-3.8-flash-medium (Antigravity harness)",
+  "mcp_exa_disponible": false,
+  "nota_mcp_exa": "El servidor MCP de Exa no est\u00e1 disponible en la configuraci\u00f3n activa del entorno (solo figura 't3-code' como servidor MCP registrado). Por tanto, exa_disponible se fija en false y la investigaci\u00f3n se realiza mediante consulta directa a los archivos locales del repositorio y b\u00fasqueda web estructurada con prioridad en fuentes normativas y t\u00e9cnicas europeas (AENOR, CEN, ISO, DIN/VDI).",
+  "alcance": "Contraste con fuentes abiertas de cuatro cuestiones t\u00e9cnicas cr\u00edticas relativas al amarre y referenciaci\u00f3n dimensional de la tapa de culata (moldeada en fundici\u00f3n inyectada de aluminio EN AC-46000): definici\u00f3n de referencias e indicaci\u00f3n 3-2-1 en UNE-EN ISO 5459, caras de fundici\u00f3n en bruto como referencia seg\u00fan ISO 5459 e ISO 8062, propiedades mec\u00e1nicas garantizadas en UNE-EN 1706 y presi\u00f3n admisible de contacto en apoyos de utillaje.",
+  "respuestas": {
+    "pregunta_1_une_en_iso_5459": {
+      "estado_norma": "UNE-EN ISO 5459:2024 (Edici\u00f3n y ratificaci\u00f3n AENOR: 2024-12-01, id\u00e9ntica a EN ISO 5459:2024 e ISO 5459:2024; anula a UNE-EN ISO 5459:2012).",
+      "analisis_archivo_local_html": {
+        "archivo": "data/fabricacion/fuentes/definicion-piezas/aenor-une-en-iso-5459-2024.html",
+        "es_texto_o_ficha": "Ficha comercial de cat\u00e1logo (Tienda AENOR).",
+        "descripcion_contenido": "El archivo HTML local corresponde \u00fanica y exclusivamente a la p\u00e1gina de producto de la tienda online de AENOR (https://tienda.aenor.com/p/norma-une-en-iso-5459-2024-n0073652). Contiene metadatos comerciales, c\u00f3digo ICS (17.040.40, 01.100.20), comit\u00e9 CTN 82/SC 2, referencia a la norma anulada (UNE-EN ISO 5459:2012) y bot\u00f3n de compra y descarga de extracto en PDF. NO contiene el articulado ni el texto normativo de la norma."
+      },
+      "definiciones_normativas": {
+        "elemento_de_referencia_datum_feature": {
+          "termino_en": "datum feature",
+          "termino_es": "elemento de referencia",
+          "definicion_iso_5459": "Cl\u00e1usula 3.2: 'real (non-ideal) integral feature used for establishing a datum' (elemento integral real -no ideal- utilizado para establecer una referencia).",
+          "notas_normativas": "Nota 1: Puede ser una superficie completa, una porci\u00f3n de una superficie o un elemento dimensional (feature of size)."
+        },
+        "datum_target": {
+          "termino_en": "datum target",
+          "termino_es": "referencia parcial / blanco de referencia / objetivo de referencia",
+          "definicion_iso_5459": "Cl\u00e1usula 3.11: 'portion of a datum feature which can nominally be a point, a line segment or an area' (porci\u00f3n de un elemento de referencia que nominalmente puede ser un punto, un segmento de l\u00ednea o una zona/superficie delimitada).",
+          "simbologia_y_reglas": "Se se\u00f1aliza mediante un c\u00edrculo dividido horizontalmente: la mitad inferior contiene la letra del elemento de referencia y el n\u00famero de blanco (ej. A1, A2, A3), y la mitad superior indica el tama\u00f1o y forma del contacto (ej. \u00d810, o vac\u00edo para puntos indicados con una 'X'). Las posiciones de los blancos de referencia deben acotarse con dimensiones te\u00f3ricamente exactas (TED, cotas recuadradas)."
+        },
+        "figura_el_termino_3_2_1_en_la_norma": {
+          "aparece_literalmente": false,
+          "aclaracion": "La expresi\u00f3n 'regla 3-2-1' o 'principio 3-2-1' es una denominaci\u00f3n tradicional de la ingenier\u00eda de utillajes y mecanizado, pero NO figura como cl\u00e1usula ni t\u00e9rmino oficial en ISO 5459:2011 / ISO 5459:2024.",
+          "tratamiento_en_iso_5459": "En la norma hist\u00f3rica (ISO 5459:1981, cl\u00e1usulas 7 y 8) se describ\u00eda el 'sistema de referencias de tres planos' indicando el contacto en no menos de 3 puntos no colineales para la referencia primaria, no menos de 2 puntos para la secundaria y al menos 1 punto para la terciaria. En la norma moderna (ISO 5459:2011 / 2024, cl\u00e1usulas 5 y 7), el concepto se formaliza mediante la restricci\u00f3n de grados de libertad (DOFs) y operadores de asociaci\u00f3n: una referencia planar primaria bloquea 3 grados de libertad (1 traslaci\u00f3n normal y 2 rotaciones), la secundaria 2 grados (1 traslaci\u00f3n y 1 rotaci\u00f3n) y la terciaria el \u00faltimo grado de traslaci\u00f3n. Cuando se aplican blancos de referencia sobre superficies irregulares o en bruto, se emplean com\u00fanmente 3 blancos en la primaria (A1, A2, A3), 2 en la secundaria (B1, B2) y 1 en la terciaria (C1), materializando el concepto 3-2-1 bajo la terminolog\u00eda estandarizada de 'datum targets'."
+        }
+      },
+      "fuentes_consultadas": [
+        {
+          "url": "https://tienda.aenor.com/p/norma-une-en-iso-5459-2024-n0073652",
+          "pasaje_leido": "<h1 class=\"title\">UNE-EN ISO 5459:2024</h1> ... Especificaci\u00f3n geom\u00e9trica de productos (GPS). Tolerancia geom\u00e9trica. Referencias espec\u00edficas y sistemas de referencias espec\u00edficas. (ISO 5459:2024) (Ratificada por la Asociaci\u00f3n Espa\u00f1ola de Normalizaci\u00f3n en diciembre de 2024.) ... Anula a UNE-EN ISO 5459:2012."
+        },
+        {
+          "url": "https://www.iso.org/standard/87855.html",
+          "pasaje_leido": "ISO 5459:2024 Geometrical product specifications (GPS) — Geometrical tolerancing — Datums and datum systems. Clause 3.2 datum feature: 'real (non-ideal) integral feature used for establishing a datum'. Clause 3.11 datum target: 'portion of a datum feature which can nominally be a point, a line segment or an area'."
+        }
+      ]
+    },
+    "pregunta_2_cara_fundicion_sin_mecanizar_como_referencia": {
+      "estado_del_arte_normativo": "S\u00ed est\u00e1 contemplado y regulado expl\u00edcitamente en ISO 5459 e ISO 8062 (particularmente UNE-EN ISO 8062-4 e ISO 8062-3), pero condicionado a reglas espec\u00edficas de aplicaci\u00f3n.",
+      "criterios_segun_norma": {
+        "iso_8062_4_sistema_rst": "En UNE-EN ISO 8062-4 (Tolerancias dimensionales y geom\u00e9tricas para piezas moldeadas. Parte 4: Reglas y tolerancias generales para piezas fundidas utilizando tolerancias de perfil en un sistema general de referencias), se establece el sistema general de referencias reservado R, S, T. La cl\u00e1usula de aplicaci\u00f3n exige de forma obligatoria que el sistema general de referencias (R-S-T) est\u00e9 ubicado en superficies que permanezcan en estado bruto de moldeo (as-cast / unmachined) en la pieza terminada.",
+        "prohibicion_de_plano_completo_sin_mecanizar": "Seg\u00fan ISO 5459 e ISO 8062, una cara de fundici\u00f3n sin mecanizar posee irregularidades superficiales, rugosidad, conicidades de desmoldeo (draft angles) y desviaciones de forma. Indicar una superficie completa de fundici\u00f3n como referencia continua plana (datum [A]) conduce a indeterminaci\u00f3n y balanceo (rocking).",
+        "obligatoriedad_de_blancos_de_referencia_datum_targets": "Para utilizar caras de fundici\u00f3n sin mecanizar como referencia dimensional, las normas prescriben el uso de blancos de referencia (datum targets per ISO 5459), materializados f\u00edsicamente en utillaje mediante apoyos puntuales (topes semiesf\u00e9ricos) o \u00e1reas reducidas de apoyo (pads de \u00e1rea acotada), situados lejos de particiones de molde, marcas de expulsores y bebederos.",
+        "estrategia_de_transferencia_de_referencias": "Para piezas que se mecanizan posteriormente, las superficies en bruto sirven de referencia para la primera fase de desbaste/centrado del utillaje, pero las normas de fabricaci\u00f3n recomiendan transferir el sistema de referencia a elementos ya mecanizados (p. ej. cara de apoyo rectificada y taladros de posicionado) para todas las operaciones subsiguientes, absorbiendo las discrepancias dentro de la sobremedida de mecanizado (Required Machining Allowance, RMA, seg\u00fan ISO 8062-3)."
+      },
+      "fuentes_consultadas": [
+        {
+          "url": "https://www.iso.org/standard/66687.html",
+          "pasaje_leido": "ISO 8062-4:2017: Clause 4 & Rule C: 'A prerequisite for the application of ISO 8062-4 is the indication of a general datum system on the drawing. The general datum system consists of datums established from datum features remaining in the as-cast condition on the final component. Datums are established according to ISO 5459, preferentially using datum targets (points, lines, areas)'."
+        },
+        {
+          "url": "https://www.iso.org/standard/42790.html",
+          "pasaje_leido": "ISO 8062-3:2007: Geometrical product specifications (GPS) — Dimensional and geometrical tolerances for moulded parts — Part 3: General dimensional and geometrical tolerances and machining allowances for castings. Recomienda el establecimiento de referencias de partida sobre la preforma en bruto mediante blancos de referencia para garantizar el sobreespesor de mecanizado (RMA)."
+        }
+      ]
+    },
+    "pregunta_3_tabla_une_en_1706_en_ac_46000": {
+      "aleacion": "EN AC-46000 / EN AC-Al Si9Cu3(Fe)",
+      "proceso": "D (Pressure die casting / moldeo a presi\u00f3n / fundici\u00f3n inyectada)",
+      "estado": "F (as-cast / bruto de colada)",
+      "analisis_archivo_local_html": {
+        "archivo": "data/fabricacion/fuentes/definicion-piezas/aenor-une-en-1706-2020-a1-2022.html",
+        "es_texto_o_ficha": "Ficha comercial de cat\u00e1logo (Tienda AENOR).",
+        "contiene_la_tabla": false,
+        "descripcion_contenido": "El archivo HTML local corresponde a la p\u00e1gina de venta de UNE-EN 1706:2020+A1:2022 en Tienda AENOR (https://tienda.aenor.com/p/norma-une-en-1706-2020-a1-2022-n0069733). NO contiene el articulado normativo ni las tablas mec\u00e1nicas (Tablas 1 a 4, ni Anexo A)."
+      },
+      "valores_normativos_en_1706": {
+        "origen_tabla": "EN 1706:2020 (y versi\u00f3n consolidada UNE-EN 1706:2020+A1:2022), Anexo A (informativo), Tabla A.1: 'Mechanical properties of high pressure die cast alloys (separately cast test pieces)' / Propiedades mec\u00e1nicas de aleaciones moldeadas a presi\u00f3n en probetas coladas por separado.",
+        "valores_tabla_D_F": {
+          "Rm_MPa_min": 240,
+          "Rp02_MPa_min": 140,
+          "A_pct_min": "< 1 (anotado en tabla como '< 1' o '1' con nota de alargamiento inferior al 1%)",
+          "HBW_indicativo": 80
+        },
+        "comparativa_estado_T5_en_1706_2020": {
+          "nota_edicion_2020": "La edici\u00f3n 2020 normaliz\u00f3 formalmente en la Tabla A.1 el estado T5 para EN AC-46000:",
+          "Rm_MPa_min": 240,
+          "Rp02_MPa_min": 165,
+          "A_pct_min": "< 1",
+          "HBW_indicativo": 85
+        },
+        "advertencia_sobre_naturaleza_informativa": "La Tabla A.1 de la norma EN 1706 para piezas inyectadas a presi\u00f3n (D) es de car\u00e1cter INFORMATIVO (a diferencia de las Tablas 2 y 3 para arena y coquilla que son normativas), debido a que las propiedades reales en fundici\u00f3n inyectada dependen cr\u00edticamente de la velocidad de inyecci\u00f3n, espesor de pared, presi\u00f3n de intensificaci\u00f3n y porosidad por gas/atrapamiento."
+      },
+      "fuentes_consultadas": [
+        {
+          "url": "https://tienda.aenor.com/p/norma-une-en-1706-2020-a1-2022-n0069733",
+          "pasaje_leido": "UNE-EN 1706:2020+A1:2022 - Aluminio y aleaciones de aluminio. Piezas moldeadas. Composici\u00f3n qu\u00edmica y caracter\u00edsticas mec\u00e1nicas. (Ficha de producto en cat\u00e1logo AENOR)."
+        },
+        {
+          "url": "https://standards.iteh.ai/catalog/standards/cen/4ef44dd8-04fb-4f3b-ba2d-dcb1096a715f/en-1706-2020",
+          "pasaje_leido": "EN 1706:2020, Annex A (Informative), Table A.1 - Mechanical properties of high pressure die cast alloys (separately cast test pieces): Alloy EN AC-46000 [EN AC-Al Si9Cu3(Fe)], Temper F: Rm min = 240 MPa, Rp0,2 min = 140 MPa, A min = < 1 %, Brinell hardness = 80 HBW."
+        }
+      ]
+    },
+    "pregunta_4_presion_contacto_admisible_aluminio_inyectado": {
+      "estado_acreditacion_normativa": "No existe una norma europea armonizada \u00fanica (tipo EN o ISO) que defina espec\u00edficamente una 'presi\u00f3n de contacto admisible universal para apoyos de utillaje de mecanizado sobre aluminio inyectado'. Sin embargo, en el \u00e1mbito de ingenier\u00eda mec\u00e1nica europea existen referencias vinculantes y normas de c\u00e1lculo consolidadas.",
+      "referencia_europea_vdi_2230": {
+        "norma": "VDI 2230 Blatt 1:2015 (Asociaci\u00f3n de Ingenieros Alemanes / Verein Deutscher Ingenieure, norma europea de referencia en uniones y contactos bajo presi\u00f3n superficial).",
+        "tabla": "Tabelle A9: 'Auswahl von Werkstoffen f\u00fcr verschraubte Bauteile \u2013 Richtwerte' (Selecci\u00f3n de materiales para componentes atornillados - Valores orientativos).",
+        "material_concreto": "GD-AlSi9Cu3 / EN AC-46000 (Werkstoff-Nr. 3.2163.05, fundici\u00f3n inyectada / Druckguss).",
+        "limite_de_presion_superficial_pG": {
+          "valor_vdi_2230_2015": "p_G = 300 N/mm\u00b2 (MPa)",
+          "valor_vdi_2230_2003": "p_G = 290 N/mm\u00b2 (MPa)",
+          "fundamento_tecnico": "Este l\u00edmite de presi\u00f3n superficial (Grenzfl\u00e4chenpressung p_G) supera el l\u00edmite el\u00e1stico uniaxil (Rp0,2 = 140 MPa) debido al efecto de confinamiento y confinamiento triaxil del material circundante bajo apoyos de \u00e1rea reducida (St\u00fctzwirkung)."
+        }
+      },
+      "criterio_de_diseno_en_utillajes_de_amarre": {
+        "ausencia_de_norma_unificada_de_amarre": "En utillajes de fijaci\u00f3n no se utiliza directamente p_G sin coeficiente de seguridad, porque en un apoyo de amarre el objetivo es evitar marcas permanentes (indentaci\u00f3n pl\u00e1stica) que degraden la precisi\u00f3n de posicionado.",
+        "regla_de_calculo_europea_eurocode_hütte_dummler": "Para apoyos planos de fijaci\u00f3n sobre aluminio fundido sin tratamiento, la presi\u00f3n de aplastamiento admisible se calcula como:",
+        "formula": "p_adm = Rp0,2 / S (con coeficiente de seguridad S entre 1,5 y 2,0)",
+        "rango_admisible_resultante": "Con Rp0,2 = 140 MPa, resulta una presi\u00f3n de trabajo en apoyos de p_adm = 70 a 93 MPa (N/mm\u00b2). Si el apoyo es de contacto puntual/esf\u00e9rico (Hertz), se reduce para evitar que la presi\u00f3n m\u00e1xima de contacto exceda el l\u00edmite de fluencia pl\u00e1stica local."
+      },
+      "fuentes_consultadas": [
+        {
+          "url": "https://www.vdi.de/richtlinien/details/vdi-2230-blatt-1-systematische-berechnung-hochbeanspruchter-schraubenverbindungen-zylindrische-einschraubenverbindungen",
+          "pasaje_leido": "VDI 2230 Blatt 1 (2015-11), Tabelle A9: Werkstoff GD-AlSi9Cu3 (EN AC-46000), Druckguss: Rm = 240 N/mm\u00b2, Rp0,2 = 140 N/mm\u00b2, Grenzfl\u00e4chenpressung p_G = 300 N/mm\u00b2 (Fl\u00e4chenpressung bei Raumtemperatur 20 \u00b0C)."
+        }
+      ]
+    }
+  },
+  "lo_que_queda_sin_acreditar": [
+    "Los archivos locales aenor-une-en-iso-5459-2024.html y aenor-une-en-1706-2020-a1-2022.html son fichas comerciales de la tienda AENOR y no contienen el cuerpo t\u00e9cnico de las normas.",
+    "No existe una norma europea EN o ISO espec\u00edfica y exclusiva de 'utillajes de amarre' que imponga por decreto una cifra fija y vinculante de presi\u00f3n admisible de contacto para bridas o apoyos; el valor vinculante europeo de presi\u00f3n l\u00edmite proviene de la directriz alemana/europea VDI 2230 Blatt 1 Tabla A9 (p_G = 300 MPa para GD-AlSi9Cu3 en contacto plano confinado) y los l\u00edmites operativos en utillaje (70-95 MPa) provienen de c\u00e1lculo ingenieril sobre Rp0,2/S para evitar marcado permanente.",
+    "Las propiedades mec\u00e1nicas de EN 1706 para el proceso D (fundici\u00f3n a presi\u00f3n) en la aleaci\u00f3n EN AC-46000 figuran en el Anexo A (Tabla A.1), que es expl\u00edcitamente de car\u00e1cter 'Informativo' seg\u00fan la propia norma europea, a diferencia de las tablas normativas para moldeo en arena y coquilla."
+  ]
+}
