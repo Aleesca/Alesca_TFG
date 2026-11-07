@@ -157,6 +157,63 @@ un apoyo ajustable próximo al corte; **no prueba la rigidez real del
 cigüeñal**. Tampoco la presión media prueba deformación global de culata.
 No se atribuyen ensayos de repetibilidad o rigidez a útiles inexistentes.
 
+La tapa de culata usa el sólido de entrada ya cerrado. El amarre deja libres
+las nueve caras de la junta y los siete cilindros que pasan de Ø7 mm a
+Ø10 mm. Los apoyos están en caras de entrada que no pertenecen a esas dos
+familias. Cada huella es un disco Ø12 mm contenido en su cara y una zapata
+de 20 mm fuera del sólido. Esas huellas y el equilibrio están en
+[amarres-tapa-culata-2026-11-07.json](../data/fabricacion/amarres-tapa-culata-2026-11-07.json).
+
+La referencia A tiene tres contactos en el plano de entrada
+N·x = 92,141 mm, con normal exterior (0; sen 8°; cos 8°):
+(−349; 124; 75,620) mm, (173; −53; 100,495) mm y
+(−349; −81; 104,431) mm. La referencia B tiene dos contactos en la cara
+de entrada de normal exterior −X, en x = −355,025 mm:
+(−355,025; −16; 92) mm y (−355,025; 109,011; 74,192) mm. La referencia C
+tiene un contacto de normal exterior (0; −cos 8°; sen 8°) en
+(−26,525; 96,399; 81,030) mm.
+
+UNE-EN ISO 5459:2024, leída en AENORmás, define en el apartado 3.2 el
+elemento de referencia como el elemento integral real usado para establecer
+la referencia, y en el 3.11 el blanco como la porción de ese elemento que
+nominalmente es un punto, un segmento o un área. Estos discos son esos
+blancos. El reparto de tres, dos y uno es el criterio de estudio ya usado
+en la culata.
+
+En el amarre de los taladros hay tres aprietes de 2.500 N sobre la junta,
+alineados con A, en (−349; 122,400; 64,232) mm,
+(173; −54,600; 89,107) mm y (−349; −82,600; 93,042) mm. Hay dos aprietes
+de 3.000 N en la cara de normal exterior +X, en x = 191,875 mm y con la
+misma YZ que B. Hay un apriete de 2.000 N opuesto a C, en
+(−26,525; −25,521; 98,165) mm. El modelo es el de la culata,
+`A = [n; r × n]`, sin corte, sin peso y sin fricción. El rango es seis.
+Con esos aprietes no queda una traslación de separación y las reacciones
+reproducen las precargas. Las presiones medias son 22,10 MPa en A,
+26,53 MPa en B y 17,68 MPa en C.
+
+El límite de compresión de estudio sigue siendo 80 MPa, el ya elegido para
+la culata de aluminio. No es el límite elástico de esta tapa. La tabla A.1
+de UNE-EN 1706:2020+A1:2022, anexo A informativo, da para EN AC-46000 en
+estado F un Rp0,2 de 140 MPa y un Rm de 240 MPa; el apartado 7.3.2.5 los
+declara informativos para probetas coladas aparte. No se adoptan como
+presión admisible de la huella.
+
+Primero se mecanizan los siete taladros. El centro de cada huella queda a
+más de 15 mm del eje Ø7 mm más cercano, y ningún apoyo cae en la junta. Los
+tres aprietes de 2.500 N sí ocupan la junta. Para mecanizarla se retiran.
+La pieza sigue tomada por A, B y C. Un apriete de 7.500 N, la misma fuerza
+total de asiento, pasa a (−114,100; −39,250; 86,950) mm, todavía en la
+junta y dentro del triángulo de A. Las reacciones de A quedan en 1.125 N,
+3.375 N y 3.000 N. La presión de ese apriete es 66,31 MPa. La zona bajo
+ese disco se termina después de trasladar el apriete a
+(−9,700; −33,650; 86,163) mm, también en la junta. La referencia de retoma
+es A, B y C.
+
+Sin un apriete que empuje hacia A, la traslación según la normal de la
+junta separa el modelo. Las únicas caras de entrada con normal exterior
+opuesta a A son las nueve de la junta. El equilibrio no incluye fuerza de
+corte y no acredita anclaje ni elasticidad.
+
 ## Comunicaciones y acceso de herramientas
 
 Se adopta **P-CIG-5-C, revisión 1 de estudio**, en
