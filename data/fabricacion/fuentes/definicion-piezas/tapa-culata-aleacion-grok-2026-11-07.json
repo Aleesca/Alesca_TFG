@@ -1,0 +1,148 @@
+{
+  "fecha": "2026-11-07",
+  "pieza": "tapa de culata",
+  "pregunta": "¿La tapa de este caso tiene que llevar la misma aleación y el mismo proceso que la culata, o una aleación de moldeo distinta?",
+  "adopcion": "No se adopta aleación, proceso, estado, lista de caras ni sobremedida de esta tapa. La recomendación final queda expresamente no adoptada.",
+  "exa": {
+    "disponible": false,
+    "consulta": "search_tool con query exa",
+    "resultado": "La primera llamada devolvió results vacío y status partial, con servidores MCP aún conectando. Repetida al quedar los servidores listos, devolvió results vacío, status ready y total_hidden_tools 205. No hay servidor Exa. No se simula ninguna consulta Exa. La búsqueda externa es la búsqueda web."
+  },
+  "hechos_respetados": [
+    "La culata del caso es AlSi7MgCu0.5 T5, fundición por gravedad, recibida en esa condición. Su correspondencia UNE-EN exacta sigue abierta.",
+    "EN AC-45500-K-T6 es una comparación no aprobada de la culata, no la aleación de la tapa.",
+    "La tapa es genérica, sin marca ni modelo. Tapa Culata.step es la pieza mecanizada. «Acero» y 7850 kg/m³ no son la aleación.",
+    "UNE-EN 1706:2020+A1:2022 (N0069733), leída en AENORmás, no nombra esta tapa. El anexo C no le asigna aleación. AC-42000-K-T6 es el ejemplo de la norma.",
+    "UNE-EN ISO 8062-3:2023 leída es N0072273. El enlace de tienda N0071375 no es ese documento. No se copia la tabla 12 ni se elige clase RMAG.",
+    "Los mínimos 240 MPa, 140 MPa, 1 % y 80 HBW no se han leído en la celda de la norma y no se repiten como valores de UNE-EN 1706."
+  ],
+  "respuesta": "No. Ninguna fuente europea leída exige que la tapa lleve la misma aleación ni el mismo proceso que la culata. European Aluminium trata la culata y la tapa como piezas distintas: la culata se moldea en general por gravedad o por baja presión, y la inyección a alta presión queda excluida para la culata por los noyos de arena; la tapa de aluminio que el mismo manual ilustra es otra pieza, producida por inyección a alta presión, y el manual no le pone designación EN 1706 ni estado. Ninguna fuente leída nombra una designación EN 1706 para una tapa de culata.",
+  "fuentes": [
+    {
+      "id": "eaa-culata-2011",
+      "ambito": "Europa",
+      "titulo": "Aluminium Automotive Manual, Applications — Power train — 4 Cylinder heads, versión 2011",
+      "url": "https://european-aluminium.eu/wp-content/uploads/2022/11/aam-applications-power-train-4-cylinder-head.pdf",
+      "localizador": "Apartado 4.1, página 2; apartado 4.4, páginas 8-9; apartado 4.5, páginas 9-10. Pie de European Aluminium Association, auto@eaa.be.",
+      "frase": "Thus cylinder heads are generally produced by gravity or low-pressure die casting. [...] the high-pressure die casting cannot be used because the sand cores are fragile and would not endure the high injection pressure of molten aluminium. [...] new Cu- or Ni-containing alloys have been developed specifically for high performance diesel cylinder heads (e.g. AlSi7MgCu0.5, AlSi9Cu1Mg and AlSi7MgCuFeNi). [...] Cylinder heads produced with these alloys are usually applied in the T6 condition. [...] For moderately loaded cylinder heads of gasoline engines, also foundry alloys like AlSi8Cu3 or AlSi6Cu4 [...] The T4 and T5 conditions are favoured. [...] HDI diesel cylinder head produced by gravity die casting, alloy EN-AC-AlSi7Mg0.3, T6 temper.",
+      "que_dice_de_la_pregunta": "La culata es una pieza moldeada con canales de gas, refrigerante y aceite, y el manual le asigna gravedad o baja presión, no inyección. Nombra AlSi7MgCu0.5 entre las aleaciones de culata diésel de altas prestaciones y dice que esas culatas se aplican usualmente en T6. Para culatas de gasolina de carga moderada, en aleaciones distintas, favorece T4 y T5. No habla de la tapa.",
+      "limite": "Habla de la culata, no de la tapa. No cierra la correspondencia UNE-EN de la culata del caso ni convierte su T5 recibido en el T6 que el manual llama usual para AlSi7MgCu0.5. EN-AC-AlSi7Mg0.3 T6 es el pie de una culata PSA, no de esta tapa. No usa las letras S, K, D o L."
+    },
+    {
+      "id": "eaa-tapa-2011",
+      "ambito": "Europa",
+      "titulo": "Aluminium Automotive Manual, Applications — Power train — 8 Miscellaneous engine components, versión 2011",
+      "url": "https://european-aluminium.eu/wp-content/uploads/2022/11/aam-applications-power-train-8-miscellaneous-engine-components.pdf",
+      "localizador": "Apartado 8.1, página 2; apartado 8.2 Cylinder head covers, página 3, pie de figura. European Aluminium Association, auto@eaa.be.",
+      "frase": "The cylinder head covers seal the oil-pressurized camshaft space externally. [...] Aluminium cylinder head cover produced by high pressure die casting. Source: BDW. [...] parts integration [...] is also a strength of the aluminium high pressure die casting technology. [...] appropriate aluminium solutions will remain also in future, in particular for components where exposure to higher temperatures is a determining factor (improved strength and dimensional stability in the temperature range 150 °C and above).",
+      "que_dice_de_la_pregunta": "La tapa es una pieza distinta de la culata: cierra por fuera el espacio de las levas. La única tapa de aluminio que el capítulo muestra está producida por inyección a alta presión. El apartado 8.1 dice que el aluminio inyectado compite con magnesio inyectado y con plásticos, y que el aluminio se mantiene sobre todo si la temperatura pasa de unos 150 °C.",
+      "proceso_cuando_lo_dice": "Inyección a alta presión para la tapa de aluminio de la figura. El manual no escribe la letra D. Esa letra es el código de moldeo a alta presión del apartado 5.4 de UNE-EN 1706, leído antes, y no una marca que este manual ponga en la tapa.",
+      "estado_cuando_lo_dice": "No dice F, T5, T6 ni otro estado para la tapa.",
+      "designacion_en_1706": "No nombra ninguna.",
+      "caras": "No dice qué caras se mecanizan ni cuáles quedan en bruto.",
+      "limite": "El pie acredita la foto a BDW y no desarrolla la sigla, la aleación, el estado ni el mecanizado. No dice que toda tapa de aluminio sea inyectada. No es un plano de Tapa Culata.step."
+    },
+    {
+      "id": "cen-en-1706",
+      "ambito": "Europa",
+      "titulo": "Proyecto CEN 00132328, FSP_PROJECT 74117. Aluminium and aluminium alloys - Castings - Chemical composition and mechanical properties",
+      "url": "https://standards.cencenelec.eu/ords/f?p=205:110:::::FSP_PROJECT:74117&cs=10F52497A229C83A2A1A69C2EDEF95A00",
+      "localizador": "Ficha pública del proyecto, bloque Project, texto de objeto. Ratificación 2021-08-18. ICS 77.150.10.",
+      "frase": "This document specifies the chemical composition limits for aluminium casting alloys and mechanical properties of separately cast test pieces for these alloys. Annex C is included as a guide to the selection of alloys for a specific use or process.",
+      "que_dice_de_la_pregunta": "La ficha pública no asigna aleación ni proceso a una tapa. El anexo C, en este resumen, es una guía de selección, no una asignación a esta pieza.",
+      "designacion_en_1706": "La ficha no nombra una designación para una tapa. El ejemplo AC-42000-K-T6 sigue siendo el ejemplo de la norma, no la tapa.",
+      "limite": "Esta consulta no ha reabierto el PDF de pago. La lectura ya hecha de UNE-EN 1706:2020+A1:2022 (N0069733) en AENORmás no nombra la tapa y el anexo C no le asigna aleación. La ficha CEN no sustituye esa lectura ni añade una aleación."
+    },
+    {
+      "id": "aenor-1706-tienda",
+      "ambito": "España",
+      "titulo": "UNE-EN 1706:2020+A1:2022, ficha de tienda N0069733",
+      "url": "https://tienda.aenor.com/norma-une-en-1706-2020-a1-2022-n0069733",
+      "localizador": "Ficha de catálogo AENOR del identificador N0069733. El texto de la norma es el ya leído en el visor de AENORmás, no esta ficha.",
+      "frase": "La ficha identifica la norma vigente de piezas moldeadas de aluminio. No contiene el anexo C ni una tabla de selección por pieza.",
+      "que_dice_de_la_pregunta": "No exige que la tapa repita la aleación de la culata. No nombra la tapa.",
+      "limite": "La ficha de tienda no es la lectura del anexo. La lectura del visor ya consta: no hay tapa de culata, y las letras S, K, D y L y los estados F, T5 y T6 son el vocabulario del apartado 5, no una elección para esta pieza."
+    },
+    {
+      "id": "iso-8062-3-2023",
+      "ambito": "Europa, por la adopción EN, e internacional",
+      "titulo": "ISO 8062-3:2023, vista pública del objeto",
+      "url": "https://www.iso.org/obp/ui/en/#!iso:std:77952:en",
+      "localizador": "Introducción y apartado 1 Scope de la vista pública ISO. La adopción española leída es UNE-EN ISO 8062-3:2023, identificador N0072273, tienda https://tienda.aenor.com/p/norma-une-en-iso-8062-3-2023-n0072273. N0071375 no es ese documento.",
+      "frase": "This document specifies general dimensional and geometrical tolerances as well as machining allowance grades for castings using ± tolerances for indicated dimensions as delivered to the purchaser according to ISO/TS 8062-2. [...] This document does not apply to 3D CAD models used without indicated dimensions. [...] Information on typical required machining allowance grades is given in Annex B.",
+      "como_se_fija_la_sobremedida": "La sobremedida se fija como clase de sobremedida de mecanizado de la pieza moldeada tal como se entrega, para cotas indicadas, y se invoca en el cuadro de título o junto a él salvo que el plano diga otra cosa. La guía de aplicación está en ISO/TS 8062-2. La vista pública remite las clases típicas al anexo B y no lo reproduce. La lectura ya hecha de N0072273, apartado 10.1, añade que la clase RMAG se aplica a toda la pieza en bruto, con un solo valor para todas las superficies a mecanizar, elegido según la mayor dimensión de la pieza. La tabla 12 se vio y no se copia. No se elige clase.",
+      "limite": "No nombra tapa de culata ni culata. No da milímetros para esta geometría. El STEP mecanizado no es, por sí solo, el plano de la preforma con cotas indicadas al que la norma aplica las tolerancias generales."
+    },
+    {
+      "id": "lineup-druckguss",
+      "ambito": "Alemania",
+      "titulo": "Line Up, Aluminium-Druckguss: Prozess, Legierungen & Bauteile",
+      "url": "https://www.lineup.de/beitrag/aluminium-druckguss-prozess-bauteile/",
+      "localizador": "Sección «Welche Aluminiumlegierungen kommen beim Druckguss zum Einsatz?» y tabla de la sección «Für welche Bauteile wird Aluminium-Druckguss eingesetzt?». Página leída el 2026-11-07; el pie muestra 9/11/2026, Max Silanoglu. Line Up Handels GmbH.",
+      "frase": "Für Aluminium-Druckguss haben sich in Europa vor allem zwei Legierungen etabliert: AlSi9Cu3 (EN AC-46000) und AlSi12 (EN AC-44300). [...] Für die allgemeine Tolerierung von Gussteilen gilt die Norm DIN EN ISO 8062-3. [...] kritische Maße direkt mit der Gießerei abzustimmen, statt sich allein auf allgemeine Toleranzklassen zu verlassen. [...] Diese Gasporosität macht Aluminium-Druckguss ungeeignet für eine nachträgliche Lösungsglühung. [...] Struktur- und Karosserieteile | Zylinderkopf, Integralträger.",
+      "que_dice_de_la_pregunta": "Para el aluminio inyectado en Europa nombra dos aleaciones, EN AC-46000 y EN AC-44300, sin asignarlas a una tapa. La fila que dice Zylinderkopf es la culata, dentro de piezas de estructura, y no se traslada a la tapa. Dice que la porosidad de gas del inyección hace inadecuada la solubilización posterior, sin declarar un estado F, T5 o T6 de una tapa.",
+      "proceso_cuando_lo_dice": "Inyección, Kaltkammer, para aluminio en general. No dice que esta tapa sea D.",
+      "designacion_en_1706": "EN AC-46000 y EN AC-44300 para el Druckguss europeo en general. No para una tapa de culata.",
+      "como_se_fija_la_sobremedida": "Remite la tolerancia general a DIN EN ISO 8062-3 y pide acordar las cotas críticas con la fundición. No copia tablas ni elige clase.",
+      "limite": "Artículo comercial de aprovisionamiento, no norma ni ficha de fundición de una tapa. No nombra Ventildeckel ni Zylinderkopfhaube. La fila Zylinderkopf no es la tapa. No se adoptan EN AC-46000 ni EN AC-44300."
+    },
+    {
+      "id": "vw-de102015202336a1",
+      "ambito": "Alemania",
+      "titulo": "DE102015202336A1, Volkswagen, solicitud 2015-02-10, publicación 2016-08-11",
+      "url": "https://patents.google.com/patent/DE102015202336A1/en",
+      "localizador": "Descripción, estado de la técnica, párrafo que empieza «Üblicherweise besteht eine auch als Ventilhaube bezeichnete Zylinderkopfhaube».",
+      "frase": "Üblicherweise besteht eine auch als Ventilhaube bezeichnete Zylinderkopfhaube [...] aus Aluminium und wird beispielsweise durch Druckguss hergestellt. Die Lagerung für die Nockenwellen kann im Druckgussverfahren zumindest teilweise mit ausgebildet werden, wobei die eigentlichen Lager entweder nachmontiert oder mechanisch nachgearbeitet werden. [...] Außerdem müssen die Sitzflächen der hergestellten Metallhauben in der Regel mechanisch, insbesondere zerspanend nachgearbeitet werden.",
+      "que_dice_de_la_pregunta": "Describe la práctica usual de una tapa metálica como aluminio inyectado, puesta sobre la culata, no colada con ella. No da designación EN 1706 ni estado.",
+      "proceso_cuando_lo_dice": "Druckguss, como ejemplo de lo usual («beispielsweise»). No escribe la letra D.",
+      "estado_cuando_lo_dice": "No lo dice.",
+      "caras": "Dice que las Sitzflächen de las tapas metálicas se repasan en general por arranque de viruta, y que los cojinetes de leva formados en el inyección se montan después o se repasan. No dice que el resto quede en bruto ni separa plano de junta y apoyos de tornillo.",
+      "limite": "La patente propone una tapa de plástico termoestable. El pasaje es la práctica que contrapone, no un plano de esta geometría. Sitzflächen no es una lista de caras del STEP."
+    },
+    {
+      "id": "mann-hummel-ep1884629",
+      "ambito": "Europa",
+      "titulo": "EP 1 884 629 B1, MANN+HUMMEL GmbH, Ludwigsburg. Concesión 2009-06-24",
+      "url": "https://data.epo.org/publication-server/rest/v1.2/patents/EP1884629NWB1/document.html",
+      "localizador": "Descripción [0002] y [0007]-[0008]. Estados designados incluyen ES.",
+      "frase": "Es sind Zylinderkopfhauben bekannt, welche aus Aluminium bestehen. [...] Diese Passung kann entsprechend der Anforderungen bearbeitet werden. [...] Das Aufnahmeteil kann z. B. aus einem Aluminiumdruckgussteil bestehen.",
+      "que_dice_de_la_pregunta": "Da por conocidas tapas de culata de aluminio, distintas de la culata a la que se unen de forma estanca. La invención es una tapa híbrida: carcasa de plástico y un inserto metálico, que puede ser aluminio inyectado, para el alojamiento del componente.",
+      "caras": "La pasada del alojamiento del componente funcional puede mecanizarse. El texto de la solicitud relacionada menciona la tolerancia de agujero H7 como forma usual de esas tolerancias estrechas. No dice qué cara de cierre de una tapa fundida queda en bruto.",
+      "limite": "No nombra EN 1706, estado ni sobremedida. El inserto inyectado no es la tapa completa de este caso. H7 no se adopta."
+    },
+    {
+      "id": "amc-nules",
+      "ambito": "España",
+      "titulo": "Amadeo Martí Carbonell S.A., Nules, y ficha AVIA",
+      "url": "https://www.spainautoparts.com/proveedor-componentes-automocion/amc",
+      "url_proceso": "https://avia.com.es/socio/amc/",
+      "localizador": "spainautoparts, bloque «Gama de productos», «Elementos externos»: Culatas y Tapas de balancín. AVIA, «Productos / Servicios»: fundición de aluminio por gravedad e inyección de aluminio de alta presión. Sede Ctra. Villavieja 76, Nules.",
+      "frase": "La ficha de producto lista por separado «Culatas» y «Tapas de balancín». La ficha AVIA dice: «Fundición de aluminio por gravedad e inyección de aluminio de alta presión.»",
+      "que_dice_de_la_pregunta": "Un fundidor español de culatas ofrece también tapas de balancín y declara los dos procesos, gravedad e inyección. No dice que la tapa use la aleación ni el proceso de la culata.",
+      "proceso_cuando_lo_dice": "No asigna S, K, D ni L a la tapa. La empresa declara gravedad e inyección de alta presión para su fundición de aluminio, sin repartirlos entre culata y tapa.",
+      "designacion_en_1706": "No nombra ninguna para la tapa.",
+      "limite": "Catálogo comercial. No hay ficha de aleación, estado, caras ni sobremedida de una tapa. No es la pieza genérica de este caso."
+    }
+  ],
+  "sintesis": {
+    "se_moldea_aparte": "Sí en las fuentes que describen la tapa. European Aluminium la define como cierre exterior del espacio de levas y la ilustra como una pieza inyectada distinta. Volkswagen la describe puesta y fijada sobre la culata, no colada con ella. AMC lista culatas y tapas de balancín como productos distintos. Ninguna fuente leída cuela la tapa en la misma colada que la culata.",
+    "proceso_usual_cuando_la_fuente_lo_dice": "Para una tapa de aluminio, inyección a alta presión: pie de European Aluminium y ejemplo «Druckguss» de Volkswagen. Eso corresponde a la letra D de UNE-EN 1706, que el manual y la patente no escriben. No hay fuente leída que diga que la tapa usual sea S, K o L. La culata, en el mismo manual, es gravedad o baja presión, y la inyección queda excluida para ella.",
+    "estado_cuando_la_fuente_lo_dice": "Ninguna fuente leída dice F, T5, T6 u otro estado de una tapa de culata. Line Up dice que el aluminio inyectado, en general, no admite bien una solubilización posterior por la porosidad de gas. Eso no es un estado de esta tapa ni un valor de UNE-EN 1706.",
+    "designacion_en_1706_nombrada_para_una_tapa": "Ninguna. EN AC-46000 y EN AC-44300 aparecen en Line Up como las dos aleaciones establecidas en Europa para aluminio inyectado, no como aleación de una tapa. El anexo C de EN 1706, en la ficha CEN y en la lectura ya hecha, no asigna aleación a esta tapa.",
+    "caras": "Solo Volkswagen lo dice de tapas metálicas: las Sitzflächen se mecanizan en general por arranque de viruta, y los cojinetes de leva del propio inyección se montan después o se repasan. MANN+HUMMEL dice que puede mecanizarse la pasada del alojamiento de un componente. Ninguna fuente dice qué caras de una tapa de culata quedan en bruto, ni habla de los apoyos de tornillo de esta geometría.",
+    "sobremedida": "ISO 8062-3:2023 fija clases de sobremedida de la pieza entregada, sobre cotas indicadas, invocadas en el plano. La lectura de N0072273 usa una sola clase RMAG para toda la pieza en bruto, según la mayor dimensión, sin que esta búsqueda copie la tabla 12 ni elija clase. Line Up añade que las cotas críticas se acuerdan con la fundición. No hay milímetros para esta tapa."
+  },
+  "recomendacion_no_adoptada": "No se adopta. La tapa no tiene que repetir AlSi7MgCu0.5 T5 ni la fundición por gravedad de la culata. Si esta tapa genérica se funde en aluminio, la práctica que las fuentes sí muestran es moldearla aparte por inyección a alta presión, sin designación EN 1706 y sin estado declarado. EN AC-46000 y EN AC-44300 quedan solo como aleaciones europeas habituales del aluminio inyectado, no como aleación de esta tapa. No se elige letra de proceso, estado, cara ni clase RMAG.",
+  "lo_que_la_fuente_no_alcanza": [
+    "No dice que esta geometría, el sólido de Tapa Culata.step, tenga que ser aluminio, plástico o híbrido.",
+    "No nombra una designación EN 1706, un estado F, T5 o T6, ni un proceso S, K, D o L para esta tapa.",
+    "No dice qué caras de las 143 de este sólido se mecanizan y cuáles quedan en bruto.",
+    "No da la clase RMAG ni la sobremedida en milímetros de esta preforma. La tabla 12 no se copia.",
+    "No identifica la marca ni el modelo de motor, que este caso mantiene genéricos.",
+    "No cierra la correspondencia UNE-EN de la culata AlSi7MgCu0.5 T5. EN AC-45500-K-T6 sigue siendo una comparación no aprobada de la culata.",
+    "No convierte el pie «Source: BDW» en un fundidor, una aleación o un tratamiento.",
+    "No autoriza a copiar a la tapa el T6 usual que el manual cita para culatas de AlSi7MgCu0.5, ni el T5 de las culatas de gasolina de otras aleaciones.",
+    "No lee en la celda de UNE-EN 1706 los mínimos 240 MPa, 140 MPa, 1 % y 80 HBW, y por eso no los usa.",
+    "No alcanza el plano de preforma: el STEP es la pieza mecanizada y la norma de sobremedidas no se aplica a un modelo 3D sin cotas indicadas."
+  ]
+}

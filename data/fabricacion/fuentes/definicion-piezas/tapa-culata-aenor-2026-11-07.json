@@ -1,7 +1,7 @@
 {
   "fecha": "2026-11-07",
   "acceso": "AENORmás, sesión de la Universidad de León, https://plataforma-aenormas-aenor-com.unileon.idm.oclc.org/. Lectura en el visor. No se descarga el PDF al repositorio.",
-  "adopcion": "No se adopta aleación, proceso, estado de tratamiento ni sobremedida de la tapa.",
+  "adopcion": "No se adopta designación EN 1706, estado de tratamiento ni sobremedida en milímetros de la tapa. El apartado 11.2 queda como ejemplo de indicación, no como clase de esta pieza.",
   "une_en_1706": {
     "codigo": "UNE-EN 1706:2020+A1:2022",
     "identificador": "N0069733",
@@ -44,13 +44,15 @@
     "paginas": 48,
     "objeto_leido": "Especifica las tolerancias dimensionales y geométricas generales y las clases de sobremedidas de mecanizado para piezas moldeadas, tal como se entregan al comprador de acuerdo con ISO/TS 8062-2. Se aplica a piezas moldeadas en todos los metales fundidos y sus aleaciones. No se aplica a los modelos CAD 3D utilizados sin las dimensiones indicadas.",
     "rma_10_1": "Como condición general, las clases de RMAG se aplican a toda la pieza en bruto: un solo valor para todas las superficies a mecanizar, elegido según la mayor dimensión de la pieza en la tabla 12. La tabla 12 se ha visto y no se copia. No se elige clase ni se asigna una sobremedida a esta tapa.",
+    "clases_a_y_b": "Las clases A y B solo valen para casos especiales acordados.",
+    "ejemplo_11_2": "El apartado 11.2 indica la sobremedida en el plano o junto al cuadro de rotulación. El ejemplo, no una clase de esta tapa, es una RMA de 6 mm en clase H para una pieza del tramo de más de 400 mm a 630 mm, escrita «RMA 6 (RMAG H)» junto a un DCTG 12 de ejemplo. No se adoptan 6 mm, RMAG H ni DCTG 12. La tabla 12 no se copia.",
+    "anexo_b": "Informativo. La celda de aleaciones ligeras y moldeo a presión no se ha leído.",
     "busqueda_de_pieza": "No nombra tapa de culata ni culata."
   },
   "lo_que_sigue_sin_valor": [
-    "Aleación de esta tapa",
-    "Proceso S, K, D o L",
+    "Designación EN 1706 de esta tapa",
     "Estado F, T5 o T6",
-    "Lista de caras mecanizadas",
-    "Clase RMAG y sobremedida en milímetros"
+    "Clase RMAG y sobremedida en milímetros",
+    "Celda del anexo B para aleaciones ligeras y moldeo a presión"
   ]
 }
