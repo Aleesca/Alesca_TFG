@@ -1,6 +1,6 @@
 # Definición técnica de culata y cigüeñal
 
-Estas fichas caracterizan las piezas del caso y separan lo medido, las decisiones de material y las propuestas de requisitos. No constituyen planos de fabricación liberados. Se mantienen piezas genéricas, sin asignar marca, modelo de motor o prestaciones. La tapa de culata entra como EN 1706 AC-46000-D-F, aluminio inyectado a alta presión en estado F. La ficha cierra la junta con la culata, los taladros de fijación y una sobremedida de 1,5 mm.
+Estas fichas caracterizan las piezas del caso y separan lo medido, las decisiones de material y las propuestas de requisitos. No constituyen planos de fabricación liberados. Se mantienen piezas genéricas, sin asignar marca, modelo de motor o prestaciones. La tapa de culata entra como EN 1706 AC-46000-D-F, aluminio inyectado a alta presión en estado F. La ficha cierra la junta con la culata, los taladros de fijación, una sobremedida de 1,5 mm y el sólido de entrada que contiene la entrega. La pieza que apoya en la culata sigue siendo el sólido de entrega.
 
 El [diseño de fabricación de estudio](diseno-fabricacion-estudio.md) fija
 preformas nominales, referencias físicas de proceso, cargas y objetivos
@@ -169,7 +169,11 @@ Los siete cilindros interiores de Ø10 mm, con eje paralelo a esa normal, son lo
 
 Permanecen en la condición de entrada, con reserva nula. El cilindro exterior de Ø180 mm es la envolvente. Los seis arcos interiores de Ø160 mm son la cavidad. Los dos planos paralelos al cierre, a 10 mm, son el dorso de esa pestaña. Los 104 planos no paralelos son paredes de la pieza de entrega. Los catorce cilindros de Ø11 mm con eje X son orificios longitudinales de la pieza de entrega: no entran en la lista mecanizada y no se nombran como bujía, aceite o sensor.
 
-La preforma es la entrega más 1,5 mm de material en las caras mecanizadas. En la junta, esos 1,5 mm se añaden hacia el exterior del sólido. En cada taladro de Ø10 mm, el bruto tiene Ø7,0 mm: el radio crece 1,5 mm al mecanizar. El resto de caras coincide con la entrega. La entrada contiene así la entrega, y la reserva es esa diferencia. La mayor extensión de la caja es 566,90 mm. El sólido de esa entrada todavía no está en CAD, así que permanece [intenciones-tapa-culata.md](../plans/intenciones-tapa-culata.md).
+La preforma es la entrega más 1,5 mm de material en las caras mecanizadas. Fusion 2706.1.17 importó el STEP de entrega en un documento nuevo, desplazó esas caras y exportó el resultado sin guardar el documento. No modificó [Tapa Culata.step](../data/cad/CAD%20-%20Piezas/Tapa%20Culata.step) ni la culata. El sólido de entrada es [preforma-tapa-culata-estudio.step](../data/cad/estudio/preforma-tapa-culata-estudio.step) y la medición está en [tapa-culata-preforma-2026-11-07.json](../data/fabricacion/tapa-culata-preforma-2026-11-07.json).
+
+En la junta, los 1,5 mm se añaden hacia el exterior del sólido. El plano pasa de N·x = 82,141 mm a 80,641 mm y el volumen añadido es 70,494591715252 cm³. En cada taladro de Ø10 mm, el bruto queda a Ø7,0 mm: el radio crece 1,5 mm al mecanizar. Ese anillo, sobre los 10 mm de la pestaña, añade 2,8038714433266705 cm³. Con la junta desplazada, el cilindro de Ø7 mm se alarga de 10 mm a 11,5 mm. El dorso de la pestaña sigue en N·x = 92,141 mm.
+
+Los diámetros de 11 mm, 160 mm y 180 mm se mantienen, igual que las áreas de 160 mm y de 180 mm. El área de los cilindros de Ø11 mm pasa de 3.371,765470575058 mm² a 3.964,805148570173 mm², sin cambio de diámetro. El sólido de entrada mide 2.102,6328871559917 cm³ y tiene 143 caras. La entrega menos la entrada tiene volumen 0 y la intersección reproduce el volumen de entrega: la pieza mecanizada está contenida. Esa pieza es la que apoya en la culata. La reserva es la diferencia entre las dos. La mayor extensión de la caja de entrega sigue siendo 566,90 mm.
 
 ## Normas UNE y correspondencia europea
 

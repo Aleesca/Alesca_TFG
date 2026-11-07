@@ -24,8 +24,8 @@ La fase de definición de operaciones y comprobación de amarres se rige por el
 [contexto de fabricación](docs/contexto-fabricacion.md). Los puestos y la
 envolvente única del torno excéntrico están en la
 [distribución](docs/distribucion-planta.md) y en las
-[rutas](docs/rutas-fabricacion.md). El encargo en curso está en las
-[intenciones de la tapa de culata](plans/intenciones-tapa-culata.md).
+[rutas](docs/rutas-fabricacion.md). La tapa de culata queda definida en la
+[definición técnica de las piezas](docs/definicion-tecnica-piezas.md).
 
 ## Dónde está cada cosa
 

@@ -14,6 +14,15 @@ no una selección por fecha del archivo ni por el nombre «entrega».
 | Cigüeñal: entrada de material | PF-CIG-02 | [preforma-ciguenal-estudio.step](estudio/preforma-ciguenal-estudio.step) | [preforma-ciguenal-estudio.f3d](estudio/preforma-ciguenal-estudio.f3d) |
 | Cigüeñal: objetivo final | P-CIG-5-C, revisión 1 de estudio | [ciguenal-estudio.step](estudio/ciguenal-estudio.step) | [ciguenal-estudio.f3d](estudio/ciguenal-estudio.f3d) |
 
+La tapa de culata no entra en esos pares. Su entrega sigue en
+[Tapa Culata.step](<CAD%20-%20Piezas/Tapa%20Culata.step>) y su entrada de
+estudio está en
+[preforma-tapa-culata-estudio.step](estudio/preforma-tapa-culata-estudio.step):
+la junta queda 1,5 mm por fuera y los taladros de fijación, a Ø7 mm. No hay
+F3D de esa entrada. La pieza que apoya en la culata es la entrega. La ficha
+está en la
+[definición técnica de las piezas](../../docs/definicion-tecnica-piezas.md).
+
 El F3D conserva la copia de trabajo de Fusion y el STEP permite intercambiar
 su geometría; tener ambos formatos no constituye una duplicación sin función.
 Cada operación debe representar el estado de material que realmente mecaniza.

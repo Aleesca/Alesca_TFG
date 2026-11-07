@@ -1,0 +1,141 @@
+{
+  "fecha": "2026-11-07",
+  "archivo_entrega": "data/cad/CAD - Piezas/Tapa Culata.step",
+  "archivo_entrada": "data/cad/estudio/preforma-tapa-culata-estudio.step",
+  "reserva_mm": 1.5,
+  "aceptado": true,
+  "version_fusion": "2706.1.17",
+  "caras_entrega": 143,
+  "volumen_entrega_cm3": 2029.334423997413,
+  "censo_entrega": {
+    "planos_paralelos_al_cierre": [
+      {
+        "N_dot_x_mm": 82.141,
+        "area_mm2": 46689.19808715698,
+        "caras": 9
+      },
+      {
+        "N_dot_x_mm": 92.141,
+        "area_mm2": 13888.034597981534,
+        "caras": 2
+      }
+    ],
+    "cilindros": [
+      {
+        "diametro_mm": 11.0,
+        "area_mm2": 3371.765470575058,
+        "caras": 14
+      },
+      {
+        "diametro_mm": 180.0,
+        "area_mm2": 113453.49162215869,
+        "caras": 1
+      },
+      {
+        "diametro_mm": 10.0,
+        "area_mm2": 2199.1148575122043,
+        "caras": 7
+      },
+      {
+        "diametro_mm": 160.0,
+        "area_mm2": 62641.77901803212,
+        "caras": 6
+      }
+    ]
+  },
+  "caras_junta_seleccionadas": 9,
+  "caras_taladros_seleccionadas": 7,
+  "taladros": {
+    "signo": 1.0,
+    "delta_cm3": 2.8038714433266705,
+    "volumen_cm3": 2032.1382954407397,
+    "errores": []
+  },
+  "censo_tras_taladros": {
+    "planos_paralelos_al_cierre": [
+      {
+        "N_dot_x_mm": 82.141,
+        "area_mm2": 46969.58523148978,
+        "caras": 9
+      },
+      {
+        "N_dot_x_mm": 92.141,
+        "area_mm2": 14168.421742314322,
+        "caras": 2
+      }
+    ],
+    "cilindros": [
+      {
+        "diametro_mm": 11.0,
+        "area_mm2": 3371.765470575058,
+        "caras": 14
+      },
+      {
+        "diametro_mm": 180.0,
+        "area_mm2": 113453.49162215869,
+        "caras": 1
+      },
+      {
+        "diametro_mm": 7.0,
+        "area_mm2": 1539.380400258337,
+        "caras": 7
+      },
+      {
+        "diametro_mm": 160.0,
+        "area_mm2": 62641.77901803212,
+        "caras": 6
+      }
+    ]
+  },
+  "junta": {
+    "signo": 1.0,
+    "delta_cm3": 70.494591715252,
+    "volumen_cm3": 2102.6328871559917,
+    "errores": []
+  },
+  "volumen_entrada_cm3": 2102.6328871559917,
+  "censo_entrada": {
+    "planos_paralelos_al_cierre": [
+      {
+        "N_dot_x_mm": 80.641,
+        "area_mm2": 47050.74803320452,
+        "caras": 9
+      },
+      {
+        "N_dot_x_mm": 92.141,
+        "area_mm2": 14168.421742314322,
+        "caras": 2
+      }
+    ],
+    "cilindros": [
+      {
+        "diametro_mm": 11.0,
+        "area_mm2": 3964.805148570173,
+        "caras": 14
+      },
+      {
+        "diametro_mm": 180.0,
+        "area_mm2": 113453.49162215869,
+        "caras": 1
+      },
+      {
+        "diametro_mm": 7.0,
+        "area_mm2": 1770.2874602970878,
+        "caras": 7
+      },
+      {
+        "diametro_mm": 160.0,
+        "area_mm2": 62641.77901803212,
+        "caras": 6
+      }
+    ]
+  },
+  "caras_entrada": 143,
+  "volumen_entrega_menos_entrada_cm3": 0.0,
+  "volumen_interseccion_cm3": 2029.334423997413,
+  "booleanos_validos": true,
+  "entrega_contenida": true,
+  "sha256_entrada": "90eb9daab4a5b69358fbcccfcd1f7aa03ea2e61f98ef1a07c50a5260fb381c2a",
+  "metodo": "Fusion MCP HTTP; importToNewDocument del STEP de entrega; OffsetFaces de 1,5 mm sobre una copia importada, signo elegido por aumento de volumen, primero los siete cilindros de diametro 10 mm y despues las nueve caras coplanarias de la junta. El STEP de entrega y la culata no se modifican. Diferencia e interseccion temporal de la entrega contra la entrada; exportacion STEP y close(False) sin guardar el documento.",
+  "no_certifica": "No es un plano de fundicion, ni una masa pesada, ni una operacion, amarre, maquina o tiempo."
+}
