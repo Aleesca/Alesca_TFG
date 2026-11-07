@@ -50,7 +50,7 @@
     "fila_400_a_630": "La mayor extensión de la tapa, 566,90 mm, cae en más de 400 mm y hasta 630 mm. En esa fila, leída por la posición del texto, RMAG B es 0,8 mm, RMAG C es 1,1 mm y RMAG D es 1,5 mm. Se adopta RMAG D, 1,5 mm: es la mayor clase del tramo B a D que no queda reservada a un caso especial.",
     "busqueda_de_pieza": "No nombra tapa de culata ni culata."
   },
-  "designacion": "Sin número EN 1706. Decisión del caso: ninguna fuente leída asigna una designación a esta tapa.",
+  "designacion": "EN 1706 AC-46000-D-F. La norma no nombra la tapa. El número sale de la ficha Raffmetal de inyección para la industria del motor, estado F. Véase tapa-culata-raffmetal-2026-11-07.json.",
   "lo_que_sigue_sin_valor": [
     "Estado F, T5 o T6"
   ]
