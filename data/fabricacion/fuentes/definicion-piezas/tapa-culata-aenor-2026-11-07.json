@@ -43,16 +43,15 @@
     "titulo": "Especificación geométrica de producto (GPS). Tolerancias dimensionales y geométricas para piezas moldeadas. Parte 3: Tolerancias dimensionales y geométricas generales y sobremedidas de mecanizado para piezas moldeadas empleando tolerancias ± para las dimensiones indicadas.",
     "paginas": 48,
     "objeto_leido": "Especifica las tolerancias dimensionales y geométricas generales y las clases de sobremedidas de mecanizado para piezas moldeadas, tal como se entregan al comprador de acuerdo con ISO/TS 8062-2. Se aplica a piezas moldeadas en todos los metales fundidos y sus aleaciones. No se aplica a los modelos CAD 3D utilizados sin las dimensiones indicadas.",
-    "rma_10_1": "Como condición general, las clases de RMAG se aplican a toda la pieza en bruto: un solo valor para todas las superficies a mecanizar, elegido según la mayor dimensión de la pieza en la tabla 12. La tabla 12 se ha visto y no se copia. No se elige clase ni se asigna una sobremedida a esta tapa.",
+    "rma_10_1": "Como condición general, las clases de RMAG se aplican a toda la pieza en bruto: un solo valor para todas las superficies a mecanizar, elegido según la mayor dimensión de la pieza en la tabla 12. La tabla 12 no se copia.",
     "clases_a_y_b": "Las clases A y B solo valen para casos especiales acordados.",
-    "ejemplo_11_2": "El apartado 11.2 indica la sobremedida en el plano o junto al cuadro de rotulación. El ejemplo, no una clase de esta tapa, es una RMA de 6 mm en clase H para una pieza del tramo de más de 400 mm a 630 mm, escrita «RMA 6 (RMAG H)» junto a un DCTG 12 de ejemplo. No se adoptan 6 mm, RMAG H ni DCTG 12. La tabla 12 no se copia.",
-    "anexo_b": "Informativo. La celda de aleaciones ligeras y moldeo a presión no se ha leído.",
+    "ejemplo_11_2": "El apartado 11.2 indica la sobremedida en el plano o junto al cuadro de rotulación. El ejemplo, no una clase de esta tapa, es una RMA de 6 mm en clase H para una pieza del tramo de más de 400 mm a 630 mm, escrita «RMA 6 (RMAG H)» junto a un DCTG 12 de ejemplo. No se adoptan 6 mm, RMAG H ni DCTG 12. La celda H de esa fila, leída por posición, es 6 mm y coincide con el ejemplo.",
+    "anexo_b": "Informativo. En la tabla B.1, la fila de moldeo a presión y la columna de aleaciones ligeras dicen B a D. No es un acuerdo con una fundición.",
+    "fila_400_a_630": "La mayor extensión de la tapa, 566,90 mm, cae en más de 400 mm y hasta 630 mm. En esa fila, leída por la posición del texto, RMAG B es 0,8 mm, RMAG C es 1,1 mm y RMAG D es 1,5 mm. Se adopta RMAG D, 1,5 mm: es la mayor clase del tramo B a D que no queda reservada a un caso especial.",
     "busqueda_de_pieza": "No nombra tapa de culata ni culata."
   },
+  "designacion": "Sin número EN 1706. Decisión del caso: ninguna fuente leída asigna una designación a esta tapa.",
   "lo_que_sigue_sin_valor": [
-    "Designación EN 1706 de esta tapa",
-    "Estado F, T5 o T6",
-    "Clase RMAG y sobremedida en milímetros",
-    "Celda del anexo B para aleaciones ligeras y moldeo a presión"
+    "Estado F, T5 o T6"
   ]
 }
