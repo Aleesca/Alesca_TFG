@@ -14,4 +14,5 @@ No pidas al agente que relea el gobierno, las specs y los planes antes de la tar
 
 Si un dato no está, el agente para y lo dice. No inventa fuentes ni resultados.
 
-Los commits, solo si los pides, en el estilo del historial.
+Los commits se crean al cerrar una unidad coherente y verificada, sin pedir
+confirmación, en el estilo del historial. No se hace push salvo que se pida.
