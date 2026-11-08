@@ -3601,6 +3601,6 @@
   "limite": "Sin elección hasta disponer de candidaturas con admisibilidad preliminar resuelta y comparación homogénea.",
   "preseleccion": "data/emplazamiento/preseleccion.json",
   "modo": "seleccion_academica_con_condiciones",
-  "procedencia_notas": "Notas y estados del registro Git 93b5ffacbef97b174b33d85639e16d5912507f8d, unidos por identidad y criterio a evidencia_criterios actual, salvo Carga impositiva y Acceso a mano de obra cualificada de ESP-CYL-04, que aplican la rúbrica a valcorba-criterios-pendientes.json. Se conservan medidas y fuentes actuales; precio de Aragón queda desconocido, logística usa BASE puntual y restricciones ambientales [0,100].",
+  "procedencia_notas": "Notas y estados del registro Git 93b5ffacbef97b174b33d85639e16d5912507f8d, unidos por identidad y criterio a evidencia_criterios actual, salvo Carga impositiva y Acceso a mano de obra cualificada de ESP-CYL-04, que aplican la rúbrica a valcorba-criterios-pendientes.json. Se conservan medidas y fuentes actuales; Precio Suelo de Aragón usa la media de muestra provincial guardada en medida, logística usa BASE puntual y restricciones ambientales [0,100].",
   "escenario_produccion": "V300000"
 }

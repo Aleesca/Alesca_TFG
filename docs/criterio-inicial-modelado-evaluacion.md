@@ -27,12 +27,12 @@ El caso representará una planta hipotética para un motor genérico, sin asigna
 una marca ni un modelo comercial, reales o inventados. Las piezas, dimensiones,
 procesos y parámetros serán representativos y deberán identificarse como
 procedentes de una fuente, derivados o supuestos; no se presentarán como datos
-de un fabricante concreto. La demanda se definirá como un escenario
-explícito, con la base y los supuestos pendientes de concretar. Está previsto
-consultar JATO como referencia sobre fabricantes y contexto del sector. Esa
-consulta no asignará una marca o modelo al motor genérico. El acceso, las
-condiciones de uso y cualquier posible uso de datos JATO para construir la
-demanda del caso siguen pendientes.
+de un fabricante concreto. La demanda de estudio del emplazamiento es el
+escenario V300000 de la [definición del emplazamiento](definicion-emplazamiento.md).
+Está previsto consultar JATO como referencia sobre fabricantes y contexto del
+sector. Esa consulta no asignará una marca o modelo al motor genérico. El acceso,
+las condiciones de uso y cualquier uso de datos JATO para sustituir ese escenario
+siguen pendientes.
 
 La selección de emplazamiento mediante AHP será, si se conserva al concretar el
 caso, un bloque previo y acotado. No tendrá la misma profundidad que el diseño y
@@ -125,11 +125,12 @@ recuperación apoyarán esa verificación; una animación espacial será opciona
 
 ## Decisiones todavía pendientes
 
-Quedan por concretar la base y el valor del escenario de demanda, la
-compatibilidad de cualquier fuente de mercado con el caso genérico y las
-condiciones de uso de esas fuentes; no se seleccionará fabricante ni modelo
-comercial. También siguen pendientes las operaciones y rutas, los datos y
-parámetros, las distribuciones concretas, las
+Siguen pendientes la compatibilidad de cualquier fuente de mercado con el caso
+genérico y las condiciones de uso de esas fuentes; no se seleccionará fabricante
+ni modelo comercial. La demanda de referencia del emplazamiento y las rutas de
+estudio están en la [definición del emplazamiento](definicion-emplazamiento.md)
+y en las [rutas de fabricación](rutas-fabricacion.md). También siguen pendientes
+los datos y parámetros de simulación, las distribuciones concretas, las
 alternativas exactas de capacidad y layout, la biblioteca y las versiones de
 simulación, los umbrales, las réplicas, la función económica y la pregunta
 verificable final.

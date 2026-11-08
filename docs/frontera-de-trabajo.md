@@ -11,9 +11,12 @@ el bloque motor queda excluido. Se mantienen en la frontera general la
 incorporación de los componentes comprados que correspondan, el montaje del
 motor y su ensayo final.
 
-Esta frontera no define todavía las características técnicas del motor
-genérico, las operaciones y controles de culata y cigüeñal, las rutas, los
-datos, la base y el valor de la demanda ni las exclusiones detalladas.
+El marco de septiembre no fijó características, operaciones, rutas ni demanda.
+Esas concreciones de estudio están en la [definición técnica](definicion-tecnica-piezas.md),
+el [diseño de fabricación](diseno-fabricacion-estudio.md),
+las [rutas](rutas-fabricacion.md) y la
+[definición del emplazamiento](definicion-emplazamiento.md).
+No convierten esta frontera en un ciclo de planta ni en una pieza certificada.
 
 ## Alcance del emplazamiento: revisión del 2026-10-13
 
@@ -23,5 +26,7 @@ montaje y ensayo del motor completo quedan fuera del dimensionado de espacio
 y de la comparación de alternativas de esta fase. Esta delimitación específica
 no altera por sí sola la frontera general del TFG, que conserva la decisión
 anterior hasta que el usuario reabra expresamente su planificación. La
-referencia de 300.000 motores equivalentes/año es un dato de capacidad anual;
-el calendario productivo y cualquier ritmo por hora siguen pendientes.
+referencia de 300.000 motores equivalentes/año quedó, para el emplazamiento,
+como V300000: 300.000 piezas buenas/año por familia. El calendario de esa
+comparación está en [calendario-2025.json](../data/emplazamiento/calendario-2025.json).
+No es un ritmo medido de la planta.
