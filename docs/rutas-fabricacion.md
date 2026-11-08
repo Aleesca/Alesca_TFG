@@ -1049,6 +1049,47 @@ La [ocupación preliminar de lavado](../data/fabricacion/ocupacion-lavado-prelim
 distingue la residencia de la pieza de la ocupación específica del recurso y
 conserva las hipótesis del ciclo; no incluye formación de lote.
 
+## Tapa de culata
+
+Esta ruta define la secuencia de mecanizado de la tapa de culata a partir de la preforma inyectada a alta presión (`preforma-tapa-culata-estudio.step`), respetando la geometría final (`Tapa Culata.step`), el isostatismo y amarres cerrados en [`docs/diseno-fabricacion-estudio.md`](diseno-fabricacion-estudio.md) y los datos de corte de [`data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-tapa-culata-2026-11-08.json`](../data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-tapa-culata-2026-11-08.json).
+
+### Material y consulta ToolGuide
+
+- **Material prescrito:** EN 1706 AC-46000-D-F, EN AC-Al Si9Cu3(Fe), inyección a alta presión, estado F.
+- **Rótulo en CoroPlus ToolGuide:** `L-2630` bajo `Estándares de materiales → Nacional → UNE`, grupo `N1.3.C.AG`, dureza nominal `80 HB` (alias unívocos en pantalla: `EN AC-46000`, `AlSi9Cu3` y `G-AlSi9Cu3`).
+- **Lista guardada en CoroPlus Tool Library:** lista única en la cuenta denominada:
+  $$\text{«Tapa culata estudio 2026-11-08»}$$
+  (identificador `436d6a16-3877-4797-803f-f397b254e29b`, captura [`toollibrary-tapa-culata-lista-2026-11-08.png`](../data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toollibrary-tapa-culata-lista-2026-11-08.png)).
+
+### Operaciones y parámetros de corte
+
+1. **Ampliación y mandrinado de los 7 taladros pasantes ($\varnothing 7\text{ mm} \to \varnothing 10\text{ mm}$, profundidad $11,5\text{ mm}$):**
+   - ToolGuide evaluó las tareas de ampliación de agujero en componente no rotativo y devolvió *«No se encontraron resultados»*.
+   - Se cierra con herramienta de mandrinado de precisión de catálogo Sandvik: cabeza micrométrica **CoroBore® 824 XS `C3-R824XS06-016`** con adaptador de barra **`CXS-06-06 030TC05`** (cuerpo de mango $\varnothing 6\text{ mm}$ que entra en el $\varnothing 7\text{ mm}$ bruto y mandrina hasta $\varnothing 10\text{ mm}$) y plaquita **`TCEX 05 01 01L-F H10`** (metal duro sin recubrimiento para ISO N).
+   - ToolGuide no devolvió máquina; no se adopta la universal de 200 kW.
+   - Parámetros: $v_c = 300\text{ m/min}$, $n = 9.549\text{ rpm}$, $f_n = 0,10\text{ mm/rev}$, $v_f = 955\text{ mm/min}$, $a_p = 1,5\text{ mm}$ radial. Con longitud de corte de $12,5\text{ mm}$ (incluyendo aproximación), el tiempo neto por taladro es $0,785\text{ s}$.
+   - **Residencia de corte de los 7 taladros:** **$5,50\text{ s}$** ($5,495\text{ s}$).
+
+2. **Planeado de la junta sobre las 9 caras coplanarias (sobreespesor $1,5\text{ mm}$):**
+   - El metal a mecanizar sobre las 9 caras suma un área de $47.050,75\text{ mm}^2$, lo que representa un volumen de corte efectivo de:
+     $$V = 47.050,75\text{ mm}^2 \times 1,5\text{ mm} = 70.576,1\text{ mm}^3 = 70,576\text{ cm}^3$$
+   - Con la tasa de arranque de viruta $Q = 1.270\text{ cm}^3\text{/min}$ ($21,167\text{ cm}^3\text{/s}$) obtenida en ToolGuide para la fresa **CoroMill® 245 `R245-160Q40-12H`** con 16 plaquitas **`R245-12 T3 E-AL H10`** ($v_c = 830\text{ m/min}$, $v_f = 6.260\text{ mm/min}$, centro de mecanizado universal 28 kW, 18000 1/min), la **residencia de corte del metal es $3,33\text{ s}$** ($70,576 / 21,167 = 3,334\text{ s}$). Los $9,344\text{ s}$ corresponden al hueco del rectángulo envolvente ($566,9 \times 270\text{ mm}$) recorrido a avance de trabajo ($6.260\text{ mm/min}$), no al aire entre caras. *(Segunda recomendación de contraste: CoroMill® 200 `RA200-114R38-13M` con 10 plaquitas `RCKT 13 04 00-WM H10F`).*
+   - La pasada es única, de $1,5\text{ mm}$, repartida en el plano para librar el apriete central de $7.500\text{ N}$ reubicado entre la posición 1 y la posición 2: **Zona 1 libre ($2,83\text{ s}$)** y **Zona 2 bajo disco 1 ($0,50\text{ s}$)**, sumando los **$3,33\text{ s}$** de corte. El traslado manual del apriete entre ambas posiciones ocupa su fila independiente de **$30,0\text{ s}$**.
+
+### Ruta de fabricación de la tapa de culata
+
+| Fase / Op. | Operación | Referencia y amarre | Herramienta | Plaquita | Máquina | Condiciones de corte | Residencia (s) |
+| :---: | :--- | :--- | :--- | :--- | :--- | :--- | :---: |
+| 1 | Amarre en útil de mecanizado | Apoyo A (3 puntos brutos), centrado B (taladro preforma) y orientación C; 3 aprietes de junta en orejetas | — | — | Centro de mecanizado | Manual | 60,0 |
+| 2 | Ampliación y mandrinado de 7 taladros pasantes ($\varnothing 7 \to \varnothing 10\text{ mm}$, $L=11,5\text{ mm}$) | Referencias A, B y C cerradas; 3 aprietes de junta activos | CoroBore® 824 XS `C3-R824XS06-016` + `CXS-06-06 030TC05` | `TCEX 05 01 01L-F H10` | — *(ToolGuide sin máquina)* | $v_c = 300\text{ m/min}$, $n = 9.549\text{ rpm}$, $f_n = 0,10\text{ mm/rev}$, $v_f = 955\text{ mm/min}$ | 5,50 |
+| 3 | Retirada de 3 aprietes de junta y colocación de apriete central 7.500 N en pos. 1 | Brida central 7.500 N en $(−114,100; −39,250; 86,950)\text{ mm}$; referencias A, B y C mantenidas | — | — | Centro de mecanizado | Manual | 45,0 |
+| 4 | Planeado de junta — Zona 1 libre ($a_p = 1,5\text{ mm}$, pasada repartida) | 1ª rec.: CoroMill® 245 `R245-160Q40-12H` *(2ª rec.: CoroMill® 200 `RA200-114R38-13M`)* | 16× `R245-12 T3 E-AL H10` *(2ª rec.: 10× `RCKT 13 04 00-WM H10F`)* | Centro de mecanizado universal 28 kW, 18000 1/min | $v_c = 830\text{ m/min}$, $n = 1.620\text{ rpm}$, $f_z = 0,242\text{ mm/diente}$, $v_f = 6.260\text{ mm/min}$, $a_e = 135\text{ mm}$ (2 pasadas) | 2,83 |
+| 5 | Traslado de apriete central de 7.500 N a posición 2 | Traslado de brida a $(−9,700; −33,650; 86,163)\text{ mm}$; referencias A, B y C intactas | — | — | Centro de mecanizado | Manual | 30,0 |
+| 6 | Planeado de junta — Zona 2 bajo disco 1 (terminación de pasada única) | CoroMill® 245 `R245-160Q40-12H` | 16× `R245-12 T3 E-AL H10` | Centro de mecanizado universal 28 kW, 18000 1/min | $v_c = 830\text{ m/min}$, $n = 1.620\text{ rpm}$, $f_z = 0,242\text{ mm/diente}$, $v_f = 6.260\text{ mm/min}$, $a_e = 135\text{ mm}$ | 0,50 |
+| 7 | Desamarre, descarga de pieza y soplado | Desmontaje de aprietes y descarga de la tapa terminada | — | — | Puesto de descarga | Manual | 30,0 |
+
+$$\sum \text{Residencias de la tapa de culata} = 60,0 + 5,50 + 45,0 + 2,83 + 30,0 + 0,50 + 30,0 = \mathbf{173,83\text{ s}} \approx \mathbf{173,8\text{ s}}$$
+
 ## Cigüeñal
 
 ```mermaid

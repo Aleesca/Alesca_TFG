@@ -27,9 +27,9 @@ envolvente única del torno excéntrico están en la
 [rutas](docs/rutas-fabricacion.md). La tapa de culata queda definida en la
 [definición técnica de las piezas](docs/definicion-tecnica-piezas.md). Sus
 referencias y amarres están en el
-[diseño de estudio](docs/diseno-fabricacion-estudio.md). El encargo en curso
-está en las
-[intenciones de operaciones de la tapa](plans/intenciones-operaciones-tapa-culata.md).
+[diseño de estudio](docs/diseno-fabricacion-estudio.md) y su ruta de mecanizado
+en las
+[rutas de fabricación](docs/rutas-fabricacion.md#tapa-de-culata).
 
 ## Dónde está cada cosa
 
