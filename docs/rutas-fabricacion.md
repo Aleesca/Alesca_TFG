@@ -111,8 +111,9 @@ conserva el alcance de las alternativas descartadas. Los tiempos aislados
 de ToolGuide no constituyen tiempos de la ruta completa.
 Los [subtotales parciales de tiempos](../data/fabricacion/subtotales-tiempos-preliminares.json)
 combinan únicamente componentes documentados y separan la residencia del
-lavado por lote de la ocupación específica. No son ciclos completos ni se
-trasladan todavía a la simulación.
+lavado por lote de la ocupación específica. El tiempo rectangular de laterales
+queda fuera de esa suma. No son ciclos completos ni se trasladan todavía a la
+simulación.
 Los [casos de comprobación de amarres](../data/fabricacion/casos-comprobacion-amarres.json)
 relacionan las operaciones y montajes con los casos existentes y los casos
 que aún necesitan definición; sus cargas genéricas no acreditan todos los

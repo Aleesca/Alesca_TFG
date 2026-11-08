@@ -19,11 +19,6 @@
         "fuente": "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-2026-10-28.json"
       },
       {
-        "concepto": "dos laterales secuenciales",
-        "tiempo_s": 50.738,
-        "fuente": "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-lateral-ra-2026-11-02.json"
-      },
-      {
         "concepto": "corte de apertura y perfilado de ocho cajas",
         "tiempo_s": 117.35731761793507,
         "fuente": "data/fabricacion/tiempos-cajas-preliminares.json"
@@ -34,7 +29,7 @@
         "fuente": "data/fabricacion/ocupacion-lavado-preliminar.json"
       }
     ],
-    "subtotal_residencia_s": 537.528317617935
+    "subtotal_residencia_s": 486.79031761793505
   },
   "ciguenal": {
     "componentes_secuenciales": [
@@ -69,5 +64,5 @@
     "ocupacion_lavadora_s_pieza_lote_completo": 33.666666666666664
   },
   "criterio": "Suma de componentes de una misma pieza en el orden de la ruta, con seis cigüeñales lavados simultáneamente. No se multiplica por seis la residencia de lavado; no se suman tiempos de recursos distintos como capacidad de una sola máquina.",
-  "limites": "No son ciclos completos ni cotas inferiores verificadas: combinan hipótesis y consultas que pueden cambiar. Los tiempos de laterales proceden de una estrategia rectangular cuya primera pasada supuesta colisiona con ambos adaptadores ensayados; deben revisarse con otra solución. Faltan operaciones, tiempos no cortantes, controles, maniobras, temple y revenido cuando corresponda, equilibrado, espera por lote y preparaciones. Cada cifra conserva las dependencias e incertidumbres de su fuente. No adoptar en simulación de planta hasta completar la ruta y comprobar sus procesos y amarres."
+  "limites": "No son ciclos completos ni cotas inferiores verificadas: combinan hipótesis y consultas que pueden cambiar. El tiempo rectangular de dos laterales secuenciales queda fuera de la suma: la ruta lo descarta porque la primera pasada colisiona con los adaptadores ensayados. El corte parcial de la esfera Ø5 permanece en docs/rutas-fabricacion.md y no se añade aquí. Faltan operaciones, tiempos no cortantes, controles, maniobras, temple y revenido cuando corresponda, equilibrado, espera por lote y preparaciones. Cada cifra conserva las dependencias e incertidumbres de su fuente. No adoptar en simulación de planta hasta completar la ruta y comprobar sus procesos y amarres."
 }

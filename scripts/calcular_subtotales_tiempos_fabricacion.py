@@ -22,20 +22,18 @@ def toolguide_seconds(consultas, prefix):
 
 
 def main():
-    lateral_path = "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-lateral-ra-2026-11-02.json"
     box_path = "data/fabricacion/tiempos-cajas-preliminares.json"
     hole_path = "data/fabricacion/tiempos-taladros-ciguenal-preliminares.json"
     journals_path = "data/fabricacion/tiempos-munones-previos-ideales.json"
     process_path = "data/fabricacion/soluciones-procesos-posteriores.json"
     wash_path = "data/fabricacion/ocupacion-lavado-preliminar.json"
     guide_path = "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-2026-10-28.json"
-    lateral, boxes, holes, journals, process, wash, guide = (read(p) for p in (lateral_path, box_path, hole_path, journals_path, process_path, wash_path, guide_path))
+    boxes, holes, journals, process, wash, guide = (read(p) for p in (box_path, hole_path, journals_path, process_path, wash_path, guide_path))
     consultas = guide["consultas"]
     head = [
         {"concepto": "plano inferior en caja rectangular de consulta", "tiempo_s": toolguide_seconds(consultas, "Planeado del plano inferior de culata"), "fuente": guide_path},
         {"concepto": "cierre superior con dos huellas, caja de consulta", "tiempo_s": toolguide_seconds(consultas, "Planeado del cierre superior que contiene las huellas"), "fuente": guide_path},
         {"concepto": "cierre superior con una huella, caja de consulta", "tiempo_s": toolguide_seconds(consultas, "Planeado del cierre superior que contiene la huella"), "fuente": guide_path},
-        {"concepto": "dos laterales secuenciales", "tiempo_s": 2 * lateral["resultado"]["tiempo_s_por_lateral"], "fuente": lateral_path},
         {"concepto": "corte de apertura y perfilado de ocho cajas", "tiempo_s": boxes["tiempo_corte_ocho_cajas_s"], "fuente": box_path},
         {"concepto": "residencia de lavado individual", "tiempo_s": wash["culata"]["residencia_s_pieza"], "fuente": wash_path},
     ]
@@ -54,7 +52,7 @@ def main():
                      "ocupacion_lavadora_s_lote": wash["ciguenal"]["ocupacion_recurso_s_lote"],
                      "ocupacion_lavadora_s_pieza_lote_completo": wash["ciguenal"]["ocupacion_recurso_equivalente_s_pieza"]},
         "criterio": "Suma de componentes de una misma pieza en el orden de la ruta, con seis cigüeñales lavados simultáneamente. No se multiplica por seis la residencia de lavado; no se suman tiempos de recursos distintos como capacidad de una sola máquina.",
-        "limites": "No son ciclos completos ni cotas inferiores verificadas: combinan hipótesis y consultas que pueden cambiar. Los tiempos de laterales proceden de una estrategia rectangular cuya primera pasada supuesta colisiona con ambos adaptadores ensayados; deben revisarse con otra solución. Faltan operaciones, tiempos no cortantes, controles, maniobras, temple y revenido cuando corresponda, equilibrado, espera por lote y preparaciones. Cada cifra conserva las dependencias e incertidumbres de su fuente. No adoptar en simulación de planta hasta completar la ruta y comprobar sus procesos y amarres.",
+        "limites": "No son ciclos completos ni cotas inferiores verificadas: combinan hipótesis y consultas que pueden cambiar. El tiempo rectangular de dos laterales secuenciales queda fuera de la suma: la ruta lo descarta porque la primera pasada colisiona con los adaptadores ensayados. El corte parcial de la esfera Ø5 permanece en docs/rutas-fabricacion.md y no se añade aquí. Faltan operaciones, tiempos no cortantes, controles, maniobras, temple y revenido cuando corresponda, equilibrado, espera por lote y preparaciones. Cada cifra conserva las dependencias e incertidumbres de su fuente. No adoptar en simulación de planta hasta completar la ruta y comprobar sus procesos y amarres.",
     }
     path = ROOT / "data/fabricacion/subtotales-tiempos-preliminares.json"
     path.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
