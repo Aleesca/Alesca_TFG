@@ -143,10 +143,12 @@
         "posicion_1_apriete_mm": [-114.100, -39.250, 86.950],
         "posicion_2_apriete_mm": [-9.700, -33.650, 86.163],
         "reparto_corte": {
-          "zona_1_libre_s": 2.83,
+          "zona_1_fuera_del_disco_s": 3.326,
+          "area_disco_mm2": 113.1,
+          "zona_2_huella_disco_s": 0.008,
           "tiempo_traslado_apriete_s": 30.0,
-          "zona_2_bajo_disco_1_s": 0.50,
-          "suma_corte_junta_s": 3.33
+          "tiempo_manipulacion_manual_s": 30.0,
+          "suma_corte_junta_s": 3.334
         }
       }
     }

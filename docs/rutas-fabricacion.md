@@ -1074,21 +1074,23 @@ Esta ruta define la secuencia de mecanizado de la tapa de culata a partir de la 
    - El metal a mecanizar sobre las 9 caras suma un área de $47.050,75\text{ mm}^2$, lo que representa un volumen de corte efectivo de:
      $$V = 47.050,75\text{ mm}^2 \times 1,5\text{ mm} = 70.576,1\text{ mm}^3 = 70,576\text{ cm}^3$$
    - Con la tasa de arranque de viruta $Q = 1.270\text{ cm}^3\text{/min}$ ($21,167\text{ cm}^3\text{/s}$) obtenida en ToolGuide para la fresa **CoroMill® 245 `R245-160Q40-12H`** con 16 plaquitas **`R245-12 T3 E-AL H10`** ($v_c = 830\text{ m/min}$, $v_f = 6.260\text{ mm/min}$, centro de mecanizado universal 28 kW, 18000 1/min), la **residencia de corte del metal es $3,33\text{ s}$** ($70,576 / 21,167 = 3,334\text{ s}$). Los $9,344\text{ s}$ corresponden al hueco del rectángulo envolvente ($566,9 \times 270\text{ mm}$) recorrido a avance de trabajo ($6.260\text{ mm/min}$), no al aire entre caras. *(Segunda recomendación de contraste: CoroMill® 200 `RA200-114R38-13M` con 10 plaquitas `RCKT 13 04 00-WM H10F`).*
-   - La pasada es única, de $1,5\text{ mm}$, repartida en el plano para librar el apriete central de $7.500\text{ N}$ reubicado entre la posición 1 y la posición 2: **Zona 1 libre ($2,83\text{ s}$)** y **Zona 2 bajo disco 1 ($0,50\text{ s}$)**, sumando los **$3,33\text{ s}$** de corte. El traslado manual del apriete entre ambas posiciones ocupa su fila independiente de **$30,0\text{ s}$**.
+   - La pasada es única, de $1,5\text{ mm}$. El disco del apriete de $7.500\text{ N}$ mide $\varnothing 12\text{ mm}$ ($113\text{ mm}^2$). A la misma tasa, esa huella son $0,008\text{ s}$ y el resto de las nueve caras, $3,326\text{ s}$. El traslado de ese apriete ocupa $30\text{ s}$. Cada manipulación manual de amarre de esta ruta usa ese mismo tiempo de estudio.
 
 ### Ruta de fabricación de la tapa de culata
 
 | Fase / Op. | Operación | Referencia y amarre | Herramienta | Plaquita | Máquina | Condiciones de corte | Residencia (s) |
 | :---: | :--- | :--- | :--- | :--- | :--- | :--- | :---: |
-| 1 | Amarre en útil de mecanizado | Apoyo A (3 puntos brutos), centrado B (taladro preforma) y orientación C; 3 aprietes de junta en orejetas | — | — | Centro de mecanizado | Manual | 60,0 |
-| 2 | Ampliación y mandrinado de 7 taladros pasantes ($\varnothing 7 \to \varnothing 10\text{ mm}$, $L=11,5\text{ mm}$) | Referencias A, B y C cerradas; 3 aprietes de junta activos | CoroBore® 824 XS `C3-R824XS06-016` + `CXS-06-06 030TC05` | `TCEX 05 01 01L-F H10` | — *(ToolGuide sin máquina)* | $v_c = 300\text{ m/min}$, $n = 9.549\text{ rpm}$, $f_n = 0,10\text{ mm/rev}$, $v_f = 955\text{ mm/min}$ | 5,50 |
-| 3 | Retirada de 3 aprietes de junta y colocación de apriete central 7.500 N en pos. 1 | Brida central 7.500 N en $(−114,100; −39,250; 86,950)\text{ mm}$; referencias A, B y C mantenidas | — | — | Centro de mecanizado | Manual | 45,0 |
-| 4 | Planeado de junta — Zona 1 libre ($a_p = 1,5\text{ mm}$, pasada repartida) | 1ª rec.: CoroMill® 245 `R245-160Q40-12H` *(2ª rec.: CoroMill® 200 `RA200-114R38-13M`)* | 16× `R245-12 T3 E-AL H10` *(2ª rec.: 10× `RCKT 13 04 00-WM H10F`)* | Centro de mecanizado universal 28 kW, 18000 1/min | $v_c = 830\text{ m/min}$, $n = 1.620\text{ rpm}$, $f_z = 0,242\text{ mm/diente}$, $v_f = 6.260\text{ mm/min}$, $a_e = 135\text{ mm}$ (2 pasadas) | 2,83 |
-| 5 | Traslado de apriete central de 7.500 N a posición 2 | Traslado de brida a $(−9,700; −33,650; 86,163)\text{ mm}$; referencias A, B y C intactas | — | — | Centro de mecanizado | Manual | 30,0 |
-| 6 | Planeado de junta — Zona 2 bajo disco 1 (terminación de pasada única) | CoroMill® 245 `R245-160Q40-12H` | 16× `R245-12 T3 E-AL H10` | Centro de mecanizado universal 28 kW, 18000 1/min | $v_c = 830\text{ m/min}$, $n = 1.620\text{ rpm}$, $f_z = 0,242\text{ mm/diente}$, $v_f = 6.260\text{ mm/min}$, $a_e = 135\text{ mm}$ | 0,50 |
-| 7 | Desamarre, descarga de pieza y soplado | Desmontaje de aprietes y descarga de la tapa terminada | — | — | Puesto de descarga | Manual | 30,0 |
+| 1 | Amarre | A, tres contactos en el plano de entrada; B, dos contactos en la cara de normal exterior −X; C, un contacto. Tres aprietes de 2.500 N sobre la junta | — | — | — | Manual, 30 s por manipulación | 30,0 |
+| 2 | Ampliación de 7 taladros ($\varnothing 7 \to \varnothing 10\text{ mm}$, $L=11,5\text{ mm}$) | A, B y C. Los tres aprietes de 2.500 N siguen puestos | CoroBore® 824 XS `C3-R824XS06-016` + `CXS-06-06 030TC05` | `TCEX 05 01 01L-F H10` | — ToolGuide no devolvió máquina | $v_c = 300\text{ m/min}$, $n = 9.549\text{ rpm}$, $f_n = 0,10\text{ mm/rev}$, $v_f = 955\text{ mm/min}$ | 5,50 |
+| 3 | Retirar los tres aprietes y poner el de 7.500 N en la posición 1 | $(−114,100; −39,250; 86,950)\text{ mm}$. A, B y C se mantienen | — | — | — | Manual, 30 s por manipulación | 30,0 |
+| 4 | Planeado de la junta fuera del disco de la posición 1 | Pasada única de 1,5 mm. La segunda recomendación es CoroMill® 200 `RA200-114R38-13M` | CoroMill® 245 `R245-160Q40-12H` | `R245-12 T3 E-AL H10`. Segunda: `RCKT 13 04 00-WM H10F` | Centro de mecanizado universal 28 kW, 18 000 1/min | $v_c = 830\text{ m/min}$, $n = 1.620\text{ rpm}$, $f_z = 0,242\text{ mm}$, $v_f = 6.260\text{ mm/min}$, $a_e = 135\text{ mm}$ | 3,32 |
+| 5 | Traslado del apriete de 7.500 N a la posición 2 | $(−9,700; −33,650; 86,163)\text{ mm}$. A, B y C se mantienen | — | — | — | Manual, 30 s por manipulación | 30,0 |
+| 6 | Planeado de la huella $\varnothing 12\text{ mm}$ de la posición 1 | Misma pasada de 1,5 mm. Huella $113\text{ mm}^2$ | CoroMill® 245 `R245-160Q40-12H` | `R245-12 T3 E-AL H10` | Centro de mecanizado universal 28 kW, 18 000 1/min | Las de la fila 4 | 0,01 |
+| 7 | Desamarre y descarga | Se retiran los aprietes | — | — | — | Manual, 30 s por manipulación | 30,0 |
 
-$$\sum \text{Residencias de la tapa de culata} = 60,0 + 5,50 + 45,0 + 2,83 + 30,0 + 0,50 + 30,0 = \mathbf{173,83\text{ s}} \approx \mathbf{173,8\text{ s}}$$
+El ensamblaje guardado en Tool Library contiene la fresa `R245-160Q40-12H` y la plaquita `R245-12 T3 E-AL H10`. No contiene el mandrino.
+
+$$\sum = 30,0 + 5,50 + 30,0 + 3,32 + 30,0 + 0,01 + 30,0 = \mathbf{128,83\text{ s}}$$
 
 ## Cigüeñal
 
