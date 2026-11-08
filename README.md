@@ -29,7 +29,9 @@ envolvente única del torno excéntrico están en la
 referencias y amarres están en el
 [diseño de estudio](docs/diseno-fabricacion-estudio.md) y su ruta de mecanizado
 en las
-[rutas de fabricación](docs/rutas-fabricacion.md#tapa-de-culata).
+[rutas de fabricación](docs/rutas-fabricacion.md#tapa-de-culata). El encargo
+en curso está en las
+[intenciones de puesto y recuento](plans/intenciones-puesto-recuento.md).
 
 ## Dónde está cada cosa
 
