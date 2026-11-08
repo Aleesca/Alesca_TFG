@@ -29,11 +29,26 @@
     ]
   },
   "lista_tool_library": {
-    "nombre_lista": "Tapa culata estudio 2026-11-08",
-    "descripcion": "Tapa culata: mandrinado 7x Ø10 mm y planeado junta 1.5 mm",
-    "id_ensamblaje": "436d6a16-3877-4797-803f-f397b254e29b",
     "espacio_trabajo": "My workspace",
-    "captura_pantalla": "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toollibrary-tapa-culata-lista-2026-11-08.png"
+    "captura_pantalla": "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toollibrary-tapa-culata-lista-2026-11-08.png",
+    "nota": "Tool Library no mezcla fresa y mandrino en un ensamblaje. La captura muestra abierto el ensamblaje de la barra CXS-06-06, con cabezal y plaquita 1125, y el nombre del ensamblaje de la barra CXS-06-08.",
+    "ensamblajes": [
+      {
+        "nombre": "Tapa culata estudio 2026-11-08",
+        "id": "436d6a16-3877-4797-803f-f397b254e29b",
+        "componentes": ["R245-160Q40-12H", "R245-12 T3 E-AL H10"]
+      },
+      {
+        "nombre": "Tapa culata mandrinado 2026-11-08",
+        "id": "fa8324fd-8fa2-4ec0-89ff-5074a84ca717",
+        "componentes": ["C3-R824XS06-016", "CXS-06-06 030TC05", "TCEX 05 01 01L-F 1125"]
+      },
+      {
+        "nombre": "Tapa culata mandrinado CXS-06-08 030TC05",
+        "id": "a1b70265-1aff-4f37-a823-d4adc880fec3",
+        "componentes": ["C3-R824XS06-016", "CXS-06-08 030TC05", "TCEX 05 01 01L-F 1125"]
+      }
+    ]
   },
   "operaciones": [
     {

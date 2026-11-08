@@ -1057,9 +1057,7 @@ Esta ruta define la secuencia de mecanizado de la tapa de culata a partir de la 
 
 - **Material prescrito:** EN 1706 AC-46000-D-F, EN AC-Al Si9Cu3(Fe), inyección a alta presión, estado F.
 - **Rótulo en CoroPlus ToolGuide:** `L-2630` bajo `Estándares de materiales → Nacional → UNE`, grupo `N1.3.C.AG`, dureza nominal `80 HB` (alias unívocos en pantalla: `EN AC-46000`, `AlSi9Cu3` y `G-AlSi9Cu3`).
-- **Lista guardada en CoroPlus Tool Library:** lista única en la cuenta denominada:
-  $$\text{«Tapa culata estudio 2026-11-08»}$$
-  (identificador `436d6a16-3877-4797-803f-f397b254e29b`, captura [`toollibrary-tapa-culata-lista-2026-11-08.png`](../data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toollibrary-tapa-culata-lista-2026-11-08.png)).
+- **Tool Library:** la cuenta no admite fresa y mandrino en un mismo ensamblaje. En *My workspace* quedan tres ensamblajes: `Tapa culata estudio 2026-11-08` (`436d6a16-3877-4797-803f-f397b254e29b`, fresa `R245-160Q40-12H` y plaquita `R245-12 T3 E-AL H10`); `Tapa culata mandrinado 2026-11-08` (`fa8324fd-8fa2-4ec0-89ff-5074a84ca717`, cabezal `C3-R824XS06-016`, barra `CXS-06-06 030TC05` y plaquita `TCEX 05 01 01L-F 1125`); y `Tapa culata mandrinado CXS-06-08 030TC05` (`a1b70265-1aff-4f37-a823-d4adc880fec3`). La captura [`toollibrary-tapa-culata-lista-2026-11-08.png`](../data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toollibrary-tapa-culata-lista-2026-11-08.png) muestra el segundo abierto y el nombre del tercero.
 
 ### Operaciones y parámetros de corte
 
@@ -1089,7 +1087,7 @@ Esta ruta define la secuencia de mecanizado de la tapa de culata a partir de la 
 | 10 | Planeado de la huella $\varnothing 12\text{ mm}$ de la posición 1 | Misma pasada de 1,5 mm. Huella $113\text{ mm}^2$ | CoroMill® 245 `R245-160Q40-12H` | `R245-12 T3 E-AL H10` | Centro de mecanizado universal 28 kW, 18 000 1/min | Las de la fila 8 | 0,01 |
 | 11 | Desamarre y descarga | Se retiran los aprietes | — | — | — | Manual, 30 s | 30,0 |
 
-El ensamblaje guardado en Tool Library contiene la fresa `R245-160Q40-12H` y la plaquita `R245-12 T3 E-AL H10`. No contiene todavía el cabezal ni las dos barras.
+La captura de Tool Library enseña el cabezal, la barra `CXS-06-06 030TC05` y la plaquita `1125` montados en `Tapa culata mandrinado 2026-11-08`. La barra `CXS-06-08 030TC05` está en el ensamblaje de al lado.
 
 $$\sum = 30 + 13,20 + 30 + 15,83 + 30 + 16,49 + 30 + 3,32 + 30 + 0,01 + 30 = \mathbf{228,85\text{ s}}$$
 
