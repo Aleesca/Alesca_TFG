@@ -76,9 +76,11 @@ def main():
                     'nose_cylindrical_extent_mm':gf['F069']['bbox_mm'][1][0]-gf['F069']['bbox_mm'][0][0],
                     'oil_cylindrical_faces_5mm':['F071','F072','F074','F077','F078','F081','F084','F087','F088','F090','F091','F093'],
                     'functional_limit':'Extensiones de caras cilíndricas, no anchuras útiles de cojinete; 12 caras de pasos Ø5 no demuestran 12 taladros independientes ni continuidad hidráulica.'},
-        'preformas':{'culata':'Sin geometría localizada: fundición por gravedad en condición T5 según decisión del caso.',
-                     'ciguenal':'Sin geometría localizada: forjado recibido +QT según decisión del caso.',
-                     'pending':['Revisión del bruto','Cotas y tolerancias de recepción','Sobrematerial local','Masa','Diferencia de volumen y material retirado']},
+        'preformas':{
+            'culata':'PF-CUL-02 en data/cad/estudio/preforma-culata-estudio.step: sólido nominal de estudio, fundición por gravedad AlSi7MgCu0.5 T5 como hipótesis de suministro. Masa de entrada y volumen retirado en docs/diseno-fabricacion-estudio.md. No hay lote recibido.',
+            'ciguenal':'PF-CIG-02 en data/cad/estudio/preforma-ciguenal-estudio.step: sólido nominal de estudio, forja 42CrMo4 +QT como hipótesis de suministro. Masa de entrada y volumen retirado en docs/diseno-fabricacion-estudio.md. No hay lote recibido.',
+            'pending':['Acuerdo de suministro','Cotas y tolerancias de recepción','Certificados, piezas y END'],
+        },
         'huellas_sha256':{p:hashlib.sha256((ROOT/p).read_bytes()).hexdigest() for p in paths+[
             'scripts/derivar_definicion_piezas.py',
             'data/cad/Culata.step','data/cad/Ciguenal.step']}

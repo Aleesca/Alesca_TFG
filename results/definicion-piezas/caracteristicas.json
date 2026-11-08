@@ -246,14 +246,12 @@
     "functional_limit": "Extensiones de caras cilíndricas, no anchuras útiles de cojinete; 12 caras de pasos Ø5 no demuestran 12 taladros independientes ni continuidad hidráulica."
   },
   "preformas": {
-    "culata": "Sin geometría localizada: fundición por gravedad en condición T5 según decisión del caso.",
-    "ciguenal": "Sin geometría localizada: forjado recibido +QT según decisión del caso.",
+    "culata": "PF-CUL-02 en data/cad/estudio/preforma-culata-estudio.step: sólido nominal de estudio, fundición por gravedad AlSi7MgCu0.5 T5 como hipótesis de suministro. Masa de entrada y volumen retirado en docs/diseno-fabricacion-estudio.md. No hay lote recibido.",
+    "ciguenal": "PF-CIG-02 en data/cad/estudio/preforma-ciguenal-estudio.step: sólido nominal de estudio, forja 42CrMo4 +QT como hipótesis de suministro. Masa de entrada y volumen retirado en docs/diseno-fabricacion-estudio.md. No hay lote recibido.",
     "pending": [
-      "Revisión del bruto",
+      "Acuerdo de suministro",
       "Cotas y tolerancias de recepción",
-      "Sobrematerial local",
-      "Masa",
-      "Diferencia de volumen y material retirado"
+      "Certificados, piezas y END"
     ]
   },
   "huellas_sha256": {
@@ -261,9 +259,13 @@
     "results/definicion-piezas/ciguenal-fusion.json": "40a62bbeccadac71e83d93be7aba622f1a576c43ff46117554442324e7bfbc7f",
     "results/emplazamiento/componentes/masa-culata-nominal.json": "c855fb9bce2046f5b5f94c57b3b7c7e61b545015c4af2fa6f7ad24420466d749",
     "results/emplazamiento/componentes/masa-ciguenal-nominal-revisada.json": "3a55d0d4825709b0ddad3b36fb049a05c044be2fc0f917af8be2a8793e495c0f",
-    "scripts/derivar_definicion_piezas.py": "fd3fce05a63da1cdd1b0ba5cf822385d3cc2019503d5402672c8d264ade19cc3",
-    "scripts/fusion_definicion_piezas.py": "7ce4413dc8b9a88f877c8ce8ea61e4e74eb4e226c3c28a3830552d5f4eed612f",
+    "scripts/derivar_definicion_piezas.py": "468b3fa2af762c9cae747c6531f76808d9a4808f2d0eb2c141aaeb444204bb27",
     "data/cad/Culata.step": "22d2cd814e7c40317683569456debc35926d34db4b56090cc27424a4a83f54b2",
     "data/cad/Ciguenal.step": "e9eb888a9c65774c80baf6cd9ce2c836f8f3cb75e2c498be157e1a37f189d2ae"
+  },
+  "codigo_fusion_historico": {
+    "archivo": "scripts/fusion_definicion_piezas.py",
+    "sha256": "7ce4413dc8b9a88f877c8ce8ea61e4e74eb4e226c3c28a3830552d5f4eed612f",
+    "limite": "Huella registrada en la medición; el código ya no está en el conjunto de trabajo y no se comprueba."
   }
 }
