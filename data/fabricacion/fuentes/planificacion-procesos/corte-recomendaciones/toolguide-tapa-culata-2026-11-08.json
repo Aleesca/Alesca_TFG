@@ -53,28 +53,41 @@
           "Ampliación del agujero con requisitos en la escuadra"
         ],
         "resultado_pantalla": "No se encontraron resultados",
-        "observacion": "ToolGuide no ofrece herramientas estándar para esta tarea dimensional en componente no rotativo (DMS=7 mm, DME=10 mm, DEPTHMF=11.5 mm). Se cierra la fila con herramienta de mandrinado de catálogo Sandvik Coromant cuyo cuerpo entra en Ø7 mm y mandrina a Ø10 mm. ToolGuide no devolvió máquina; no se adopta la máquina de 200 kW.",
+        "observacion": "ToolGuide no ofrece herramienta para DMS=7 mm, DME=10 mm y DEPTHMF=11,5 mm. El cierre usa CoroBore 824 XS. El cabezal C3-R824XS06-016 ajusta 1 mm en radio. CXS-06-06 030TC05 corta hasta Ø8 mm. CXS-06-08 030TC05 parte de Ø8 mm y llega a Ø10 mm. La plaquita del asiento es TCEX 05 01 01L-F 1125; no existe en H10. ToolGuide no devolvió máquina.",
         "captura_pantalla": "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-tapa-culata-taladrado-ampliacion-sin-resultados-2026-11-08.png"
       },
       "herramienta_cierre": {
         "tipo": "Herramienta de mandrinado de precisión / cabezal micrométrico con barra de mandrinar",
         "sistema": "CoroBore® 824 XS",
-        "cuerpo_barra": "Cabeza micrométrica CoroBore® 824 XS C3-R824XS06-016 (acoplamiento Coromant Capto® C3) con adaptador de barra CXS-06-06 030TC05 (mango Ø6 mm, cuerpo que entra en Ø7 mm y corta hasta Ø10 mm)",
-        "plaquita": "TCEX 05 01 01L-F H10",
-        "calidad": "H10 (metal duro sin recubrimiento para ISO N)",
+        "cabezal": "C3-R824XS06-016",
+        "id_material_cabezal": "6424091",
+        "barras": [
+          "CXS-06-06 030TC05",
+          "CXS-06-08 030TC05"
+        ],
+        "id_material_barras": ["6424094", "6424095"],
+        "plaquita": "TCEX 05 01 01L-F 1125",
+        "id_material_plaquita": "5752349",
+        "calidad": "1125",
         "maquina_consulta": null,
+        "fuentes": [
+          "https://www.sandvik.coromant.com/es-es/product-details?c=cxs-06-06%20030tc05",
+          "https://www.sandvik.coromant.com/en-us/tools/boring-and-reaming-tools/fine-boring-tools/corobore-824-xs"
+        ],
         "condiciones_corte": {
-          "vc_m_min": 300.0,
-          "n_rpm": 9549,
-          "fn_mm_rev": 0.10,
-          "vf_mm_min": 955.0,
-          "ap_mm": 1.5
+          "vc_m_min": 200.0,
+          "fn_mm_rev": 0.05,
+          "ap_max_mm": 0.8,
+          "origen_vc": "Valor inicial publicado en la ficha de TCEX 05 01 01L-F 1125 para el grupo ISO M. La ficha no publica un valor ISO N y la calidad H10 no existe en este asiento."
         },
+        "pasadas": [
+          {"de_mm": 7.0, "a_mm": 8.0, "ap_mm": 0.5, "barra": "CXS-06-06 030TC05", "siete_taladros_s": 13.2},
+          {"de_mm": 8.0, "a_mm": 9.6, "ap_mm": 0.8, "barra": "CXS-06-08 030TC05", "siete_taladros_s": 15.83},
+          {"de_mm": 9.6, "a_mm": 10.0, "ap_mm": 0.2, "barra": "CXS-06-08 030TC05", "siete_taladros_s": 16.49}
+        ],
         "tiempos": {
-          "tc_por_taladro_s": 0.785,
           "longitud_corte_con_aproximacion_mm": 12.5,
-          "tc_total_7_taladros_s": 5.50,
-          "residencia_corte_operacion_s": 5.50
+          "residencia_corte_operacion_s": 45.52
         }
       }
     },
