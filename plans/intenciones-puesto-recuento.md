@@ -11,12 +11,10 @@ tapa. Usa la residencia de estudio de cada puesto. La de la tapa es
 
 ## Puesto
 
-El puesto de la tapa es el centro de mecanizado universal de 28 kW y
-18.000 1/min que la ruta deja en el planeado. En ese puesto se hacen el
-mandrinado y el planeado. Antes del recuento, las filas de mandrinado de
-la ruta nombran ese mismo centro. ToolGuide no devolvió máquina para el
-mandrinado y esta intención no le busca otra: el cabezal y las barras ya
-elegidos trabajan en el centro del planeado.
+El puesto de la tapa es un solo centro de mecanizado universal de 28 kW y
+18.000 1/min. Ahí se hacen el planeado y el mandrinado. No hay máquina de
+mandrinar aparte: el cabezal y las barras ya elegidos van en ese centro.
+Antes del recuento, las filas de mandrinado de la ruta nombran ese centro.
 
 La herramienta, la plaquita y la máquina que cada fila ya deja siguen en
 CoroPlus Tool Library, en los tres ensamblajes de *My workspace* del
