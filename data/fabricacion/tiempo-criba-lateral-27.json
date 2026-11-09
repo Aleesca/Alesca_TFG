@@ -28,5 +28,14 @@
     "unidades_EDM": 1105,
     "hipotesis": "Misma tasa 6061, cuatro poses, auxiliares, intercambios y preparacion del escenario liberacion; disponibilidad 85% y salida buena 98%. Volumen cilindrico Ø27 se considera retirado idealmente.",
     "limites": "Las franjas no representan filos reales y los prismas EDM no prueban cobertura por electrodos. No se cuantifican otras pasadas, desgaste ni recursos externos. No usar como dimensionamiento final ni sumar con escenario EDM anterior."
+  },
+  "EDM_ideal_con_z60": {
+    "fuente_geometria": "data/fabricacion/planeado-27-z60-edm-laterales-fusion.json",
+    "volumen_ideal_mm3": 29326.321060138755,
+    "tasa_unica_supuesta_mm3_min": 78.971,
+    "ocupacion_s_pieza": 35031.334459590544,
+    "unidades_EDM": 622,
+    "hipotesis": "Misma tasa, cuatro poses, auxiliares, intercambios, disponibilidad y salida buena del escenario previo; los tramos Ø27 se consideran retirados idealmente.",
+    "limites": "Comparacion exploratoria, sin capacidad de corte real de herramienta, cobertura de electrodos, vida ni mecanizados faltantes. No sumar con otras alternativas ni dimensionar compra."
   }
 }

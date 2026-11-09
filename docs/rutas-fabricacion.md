@@ -1044,6 +1044,15 @@ una herramienta real ni la banda representa toda la reserva.
 Con el avance hipotético usado para los dos primeros recorridos, añadir esos
 tramos lleva la [duración recta ideal](../data/fabricacion/tiempo-criba-lateral-27.json#/con_tramos_z60)
 a 18,89 s por capa, sin enlaces ni resto de operaciones.
+Al encadenar idealmente esos tramos con las cuatro formas EDM, Fusion
+obtiene el mismo estado EDM ideal de referencia y conserva los contactos; la retirada
+EDM pasa a 29.326 mm³. Con las hipótesis anteriores, la [sensibilidad de
+carga](../data/fabricacion/tiempo-criba-lateral-27.json#/EDM_ideal_con_z60)
+da 622 EDM. Es una alternativa a las otras sensibilidades, no una suma;
+el corte efectivo, las conexiones entre tramos, la cobertura de electrodos
+y la calidad siguen sin estar demostrados. La [criba de electrodos](../data/fabricacion/acceso-planeado-27-z60-edm-fusion.json)
+deja 259,749 mm³ del objetivo sin intersección con sus barridos; el gap no
+está modelado y no se concluye que ese residuo sea imposible de erosionar.
 Como referencia cinemática, si se aplica el avance por diente de la
 herramienta especial de catálogo a 12.000 rpm, los cuatro tramos ideales
 tardan 13,14 s por capa. El [cálculo](../data/fabricacion/tiempo-criba-lateral-27.json)
