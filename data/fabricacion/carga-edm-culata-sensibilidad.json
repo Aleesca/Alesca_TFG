@@ -145,5 +145,17 @@
     "unidades_sin_acabado_CNC": 819,
     "suma_rectangulos_sin_acabado_CNC_m2": 7046.020800000001,
     "alcance": "Suma aritmetica de rectangulos de catalogo sin solapamiento para el escenario de intercambio hipotetico. No es superficie de nave: el catalogo no aclara que accesos o mantenimiento incluye. Manipulacion, esperas, metrologia, servicios y fabricacion de electrodos requieren estudio; sumar solo superficies adicionales tras comprobar solapes. La configuracion de estudio no esta validada."
+  },
+  "huella_comparadora_CNC": {
+    "maquina": "HELLER HF 5500 FLEX, carga a mesa",
+    "fuente_catalogo_id": "fe9a13139172bf9c965baf13fc3c978dbc250b9fd0950237caa8e74e23467e6c",
+    "pagina_impresa": 25,
+    "configuracion": "Maquina base, almacen de herramientas de cadena estandar, refrigerante con filtro de banda de papel y plataformas si se requieren; dimensiones exteriores aproximadas de catalogo.",
+    "largo_m": 7.08,
+    "ancho_m": 3.18,
+    "rectangulo_m2_por_equipo": 22.514400000000002,
+    "unidades_sin_acabado_CNC": 2559,
+    "suma_rectangulos_m2": 57614.34960000001,
+    "alcance": "Suma de rectangulos sin solape para CNC lateral solamente; no es huella de linea ni nave. Accesos, mantenimiento, manipulacion y zonas compartidas requieren comprobarse sin duplicacion. Otras operaciones, configuracion exacta y viabilidad del cabezal no estan incorporadas."
   }
 }

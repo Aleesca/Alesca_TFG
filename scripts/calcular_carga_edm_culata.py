@@ -148,5 +148,19 @@ out["huella_comparadora_EDM"] = {
     "suma_rectangulos_sin_acabado_CNC_m2": unit_floor_m2 * out["alternativa_sin_acabado_cnc"]["unidades_EDM"],
     "alcance": "Suma aritmetica de rectangulos de catalogo sin solapamiento para el escenario de intercambio hipotetico. No es superficie de nave: el catalogo no aclara que accesos o mantenimiento incluye. Manipulacion, esperas, metrologia, servicios y fabricacion de electrodos requieren estudio; sumar solo superficies adicionales tras comprobar solapes. La configuracion de estudio no esta validada.",
 }
+cnc_length_m, cnc_width_m = 7.080, 3.180
+cnc_rectangle = cnc_length_m * cnc_width_m
+out["huella_comparadora_CNC"] = {
+    "maquina": "HELLER HF 5500 FLEX, carga a mesa",
+    "fuente_catalogo_id": "fe9a13139172bf9c965baf13fc3c978dbc250b9fd0950237caa8e74e23467e6c",
+    "pagina_impresa": 25,
+    "configuracion": "Maquina base, almacen de herramientas de cadena estandar, refrigerante con filtro de banda de papel y plataformas si se requieren; dimensiones exteriores aproximadas de catalogo.",
+    "largo_m": cnc_length_m,
+    "ancho_m": cnc_width_m,
+    "rectangulo_m2_por_equipo": cnc_rectangle,
+    "unidades_sin_acabado_CNC": out["alternativa_sin_acabado_cnc"]["unidades_CNC_lateral"],
+    "suma_rectangulos_m2": cnc_rectangle * out["alternativa_sin_acabado_cnc"]["unidades_CNC_lateral"],
+    "alcance": "Suma de rectangulos sin solape para CNC lateral solamente; no es huella de linea ni nave. Accesos, mantenimiento, manipulacion y zonas compartidas requieren comprobarse sin duplicacion. Otras operaciones, configuracion exacta y viabilidad del cabezal no estan incorporadas.",
+}
 target = ROOT / "data/fabricacion/carga-edm-culata-sensibilidad.json"
 target.write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

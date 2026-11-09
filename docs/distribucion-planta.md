@@ -349,6 +349,12 @@ añadir la erosión del volumen adicional da 2.559 centros CNC laterales y
 819 EDM. El [balance de la alternativa](../data/fabricacion/carga-edm-culata-sensibilidad.json#/alternativa_sin_acabado_cnc)
 conserva el resto de movimientos; no confirma el acceso, la tasa ni el
 acabado reales. Son recursos secuenciales y no se sustituyen entre sí.
+Para esta alternativa, el catálogo HELLER da aproximadamente 7,080 × 3,180 m
+para la HF 5500 FLEX con almacén de herramientas de cadena y filtro de banda de papel,
+incluidas plataformas cuando sean necesarias. Los 2.559 rectángulos suman
+57.614 m²; es una [referencia de dimensiones exteriores](../data/fabricacion/carga-edm-culata-sensibilidad.json#/huella_comparadora_CNC),
+no una implantación ni la superficie total del taller. Faltan el resto de
+operaciones y la comprobación de accesos y zonas compartidas sin duplicarlos.
 
 La inducción cuenta 807,914 s **sin R**. La [ruta térmica](rutas-fabricacion.md#datos-del-baño-y-del-horno)
 conserva **R de estudio = 26.664,863 s**, suma de carga, calentamiento,
