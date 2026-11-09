@@ -111,5 +111,13 @@
       "puestos_control_EDM_equivalentes": 32,
       "excluye": "Fabricacion y reposicion de electrodos, preparacion por lote de 90 min, retorno al CNC, transporte adicional, esperas, descansos y cualquier solape que requiera mas de una persona. Los puestos pueden compartir recursos con otras operaciones solo tras comprobar capacidad y horarios."
     }
+  },
+  "carga_CNC_laterales": {
+    "fuente": "data/fabricacion/tiempos-laterales-desarrollados.json#/CNC_conocido",
+    "ocupacion_s_pieza": 229902.81180080492,
+    "disponibilidad_hipotesis": 0.85,
+    "salida_buena_desde_CNC_hasta_entrega_hipotesis": 0.98,
+    "unidades_paralelas_CNC_laterales": 4078,
+    "alcance": "Solo CNC de laterales y su preparacion, sin otras operaciones CNC, retorno, espera ni carga de EDM. El 98% acumulado desde CNC es hipotesis de comparacion, no tasa medida y puede ser distinto del rendimiento desde EDM. Centros secuenciales con EDM, no restarlos ni contarlos como la misma maquina."
   }
 }

@@ -12,6 +12,7 @@ def read(path):
 
 edm = read("data/fabricacion/comprobacion-edm-laterales.json")["planificacion_temporal"]
 proxy = read("data/fabricacion/reserva-laterales-fusion.json")["alternativas_comerciales_exa"]["comparador_experimental_edm"]
+cnc = read("data/fabricacion/tiempos-laterales-desarrollados.json")["CNC_conocido"]
 calendar = read("results/emplazamiento/cadencia-objetivo.json")["cadencias"]
 annual = {row["piezas_buenas_objetivo_anuales_por_familia"] for row in calendar}
 assert len(annual) == 1
@@ -98,6 +99,15 @@ out["alternativa_liberacion_entre_poses"]["recursos_auxiliares"] = {
     "control_EDM_min_pieza": inspection_minutes,
     "puestos_control_EDM_equivalentes": math.ceil(good / yield_fraction * inspection_minutes / 60 / (hours * availability)),
     "excluye": "Fabricacion y reposicion de electrodos, preparacion por lote de 90 min, retorno al CNC, transporte adicional, esperas, descansos y cualquier solape que requiera mas de una persona. Los puestos pueden compartir recursos con otras operaciones solo tras comprobar capacidad y horarios.",
+}
+cnc_occupation = cnc["ocupacion_incluyendo_preparacion_s"]
+out["carga_CNC_laterales"] = {
+    "fuente": "data/fabricacion/tiempos-laterales-desarrollados.json#/CNC_conocido",
+    "ocupacion_s_pieza": cnc_occupation,
+    "disponibilidad_hipotesis": availability,
+    "salida_buena_desde_CNC_hasta_entrega_hipotesis": yield_fraction,
+    "unidades_paralelas_CNC_laterales": math.ceil(good * cnc_occupation / (yield_fraction * hours * 3600 * availability)),
+    "alcance": "Solo CNC de laterales y su preparacion, sin otras operaciones CNC, retorno, espera ni carga de EDM. El 98% acumulado desde CNC es hipotesis de comparacion, no tasa medida y puede ser distinto del rendimiento desde EDM. Centros secuenciales con EDM, no restarlos ni contarlos como la misma maquina.",
 }
 target = ROOT / "data/fabricacion/carga-edm-culata-sensibilidad.json"
 target.write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

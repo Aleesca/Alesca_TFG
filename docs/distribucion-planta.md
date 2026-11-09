@@ -316,6 +316,17 @@ preparación por lote, fabricación de electrodos, transporte adicional y
 esperas. Una posible asignación compartida debe comprobarse con las demás
 operaciones y horarios.
 
+La carga del [CNC lateral desarrollado](../data/fabricacion/carga-edm-culata-sensibilidad.json#/carga_CNC_laterales)
+es otro límite del mismo escenario: 229.903 s/pieza con preparación, que
+equivalen a 4.078 centros paralelos con disponibilidad del 85 % y salida
+buena acumulada desde CNC del 98 %. Esa última cifra es una hipótesis de
+comparación, no una tasa medida; se usa la misma que desde EDM sin añadir
+rechazos entre ambas. La cifra comprende solo el mecanizado lateral, no
+los demás pasos del centro ni el retorno tras EDM. Es una carga en recursos
+secuenciales respecto de la EDM; mejorar solo las esperas exteriores de EDM
+no resuelve el tiempo de corte lateral. Hay que revisar la estrategia de
+mecanizado antes de usarla para fijar la implantación.
+
 La inducción cuenta 807,914 s **sin R**. La [ruta térmica](rutas-fabricacion.md#datos-del-baño-y-del-horno)
 conserva **R de estudio = 26.664,863 s**, suma de carga, calentamiento,
 permanencia, enfriamiento exterior y descarga para una pieza. No se añade
