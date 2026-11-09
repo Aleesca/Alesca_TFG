@@ -132,6 +132,80 @@ out["alternativa_sin_acabado_cnc"] = {
     "hipotesis": "Mismos auxiliares, preparacion, intercambio, disponibilidad 85%, salida buena 98% y tasa unica 6061. Solo se elimina barrido segmentado de dos acabados y se suma el volumen EDM adicional; no se descuentan otros movimientos. No se atribuye distinta calidad a la ruta.",
     "limites": "Comparacion exploratoria con solidos ideales equivalentes y contactos conservados; la cobertura con barridos de conductores deja 728,333 mm3 del objetivo sin solapamiento (ver acceso-sin-acabado-lateral-fusion.json), sin representar gap. La secuencia no esta cerrada y puede necesitar otras pasadas. Descarga, rugosidad, desgaste, vida de electrodos y rigidez siguen pendientes. Las tasas experimentales no proceden del material ni geometria de esta pieza. No suma operaciones CNC adicionales, esperas o recursos de electrodos.",
 }
+cut_baseline = cnc["barrido_desbaste_s"] + cnc["barrido_estandar_s"] - saved_cnc
+noncut_baseline = new_cnc - cut_baseline
+assert noncut_baseline >= 0
+regions = read("data/fabricacion/reserva-objetivo-laterales-fusion.json")["regiones_aire_acreditadas"]
+
+
+def duration(length, feed):
+    if length < 1e-10:
+        return 0.0
+    speed = feed / 60
+    return length / speed + speed / 100 if length >= speed * speed / 100 else 2 * math.sqrt(length / 100)
+
+
+def segment_duration(a, b, feed, side):
+    axis = 0 if a[0] != b[0] else 1
+    lo, hi = sorted((a[axis], b[axis]))
+    intervals = []
+    for region in regions:
+        lower, upper = region["centros_xz_mm"]
+        if region["lado"] == side and lower[1-axis] <= a[1-axis] <= upper[1-axis]:
+            start, end = max(lo, lower[axis]), min(hi, upper[axis])
+            if end > start:
+                intervals.append((start, end))
+    merged = []
+    for start, end in sorted(intervals):
+        if merged and start <= merged[-1][1]:
+            merged[-1] = (merged[-1][0], max(end, merged[-1][1]))
+        else:
+            merged.append((start, end))
+    cursor, split = lo, 0.0
+    for start, end in merged:
+        split += duration(start - cursor, feed) + duration(end - start, 3000)
+        cursor = end
+    split += duration(hi - cursor, feed)
+    return min(split, duration(hi - lo, feed))
+
+
+fast_cut = 0.0
+for name, path in (("desbaste", "data/fabricacion/recorrido-alb225-paso-18-fusion.json"),
+                   ("estandar", "data/fabricacion/recorrido-alb225-estandar-fusion.json")):
+    geometry = read(path)
+    for side_data in geometry["resultados"]:
+        side = side_data["lado"]
+        states = side_data["estados"] if name == "desbaste" else side_data["estados"][3:]
+        for state in states:
+            tip = state["punta_abs_y_mm"]
+            if name == "estandar" and abs(tip - 90.001) < 1e-8:
+                continue
+            if name == "desbaste":
+                rows = geometry["parametros_barrido"]["filas_z_mm"]
+                x0, x1 = geometry["parametros_barrido"]["centros_x_mm"]
+                feed = geometry["escenario_corte"]["eleccion"]["vf_mm_min"]
+            else:
+                rows, (x0, x1) = state["filas_z_mm"], state["centros_x_mm"]
+                feed = next(layer["vf_mm_min"] for layer in geometry["propuesta_parcial"]["capas"]
+                            if layer["lado"] == side and abs(layer["punta_abs_y_mm"] - tip) < 1e-8)
+            nodes = [(x, z) for index, z in enumerate(rows)
+                     for x in ((x0, x1) if index % 2 == 0 else (x1, x0))]
+            fast_cut += sum(segment_duration(a, b, 2 * feed, side) for a, b in zip(nodes, nodes[1:]))
+fast_occupation = noncut_baseline + fast_cut
+out["sensibilidad_CNC_doble_velocidad"] = {
+    "comparador": "Makino a500iR, husillo HSK-A63 opcional 24000 rpm",
+    "fuente": "https://www.makino.eu/es-es/machine-technology/machines/horizontal-5-axis/a500ir",
+    "base": "alternativa_sin_acabado_cnc",
+    "rpm_desbaste_antes_y_despues": [5000, 10000],
+    "rpm_semiacabado_antes_y_despues": [12000, 24000],
+    "hipotesis": "Avances de corte al doble con igual avance por diente; mismas trayectorias, enlaces de aire a 3000 mm/min, aceleracion 100 mm/s2 y preparacion sin reducir. Escenario matematico, no recomendacion de corte.",
+    "barridos_actuales_s": cut_baseline,
+    "resto_ocupacion_s": noncut_baseline,
+    "barridos_doble_avance_s": fast_cut,
+    "ocupacion_CNC_s_pieza": fast_occupation,
+    "unidades_CNC_lateral": math.ceil(good * fast_occupation / (yield_fraction * hours * 3600 * availability)),
+    "limites": "Ficha Makino publica 24000 rpm opcionales, no garantiza compatibilidad del util. La tabla NS de desbaste de largo alcance usa 5000 rpm; la tabla de semiacabado de la herramienta estandar usa 12000 rpm con salida 40 mm. Antes de seleccionar, comprobar herramienta, agarre, estabilidad y fuerzas, cabezal, accesos, pallet y giro. No actualiza residencia EDM ni corrige su cobertura pendiente.",
+}
 floor_width_m, floor_depth_m = 3.040, 2.830
 unit_floor_m2 = floor_width_m * floor_depth_m
 out["huella_comparadora_EDM"] = {

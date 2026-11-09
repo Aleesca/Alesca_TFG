@@ -367,6 +367,19 @@ esas parcelas aun antes de añadir EDM u otras funciones. Es una consecuencia
 de este escenario de proceso y sus hipótesis, no una descalificación definitiva
 de las parcelas ni una comprobación de la alternativa que sustituya el proceso.
 
+Se explora también duplicar velocidad y avance de corte manteniendo la carga
+por diente: desbaste de 5.000 a 10.000 rpm y semiacabado de 12.000 a
+24.000 rpm, sin reducir preparación ni tiempos no cortantes. La [sensibilidad](../data/fabricacion/carga-edm-culata-sensibilidad.json#/sensibilidad_CNC_doble_velocidad)
+recalcula los enlaces de aire a 3.000 mm/min y da 74.636 s/pieza y 1.324
+centros laterales, con el mismo objetivo y pérdidas.
+El [Makino a500iR](https://www.makino.eu/es-es/machine-technology/machines/horizontal-5-axis/a500ir)
+ofrece opcionalmente husillo HSK-A63 a 24.000 rpm como comparador. No se
+ha comprobado la compatibilidad del útil ni la estabilidad de la herramienta
+a esas velocidades; la tabla NS del desbaste de largo alcance usa 5.000 rpm,
+y la de la herramienta estándar de semiacabado usa 12.000 rpm con salida
+de 40 mm. Es una sensibilidad de avance, no una receta ni una máquina elegida,
+y no resuelve la cobertura EDM pendiente.
+
 La inducción cuenta 807,914 s **sin R**. La [ruta térmica](rutas-fabricacion.md#datos-del-baño-y-del-horno)
 conserva **R de estudio = 26.664,863 s**, suma de carga, calentamiento,
 permanencia, enfriamiento exterior y descarga para una pieza. No se añade
