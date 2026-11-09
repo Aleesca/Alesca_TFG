@@ -1024,6 +1024,17 @@ en el [catálogo de fuentes](../data/fuentes/catalogo.json). Antes de asignar
 un ciclo hay que comprobar la geometría y el acceso de una herramienta
 propuesta sobre los estados de estudio.
 
+Como primera [criba geométrica Ø27](../data/fabricacion/criba-planeado-lateral-27-fusion.json),
+Fusion ha barrido una envolvente cilíndrica hipotética en dos franjas de
+cada lateral. Su unión intersecta 57.809 mm³ de reserva en las bandas
+definidas sin invadir nominal ni útil modelados; una tercera franja invade
+el nominal y se excluye de esta envolvente. El cilindro no representa los
+filos ni demuestra la retirada real, ni la intersección del cilindro prueba
+por sí sola que toda herramienta real choque. Los cuatro tramos suman
+1.840 mm por capa; faltan herramienta, acceso del conjunto, enlaces,
+capas y mecanizado del resto. La criba parte de preforma con base planeada,
+no del estado de la alternativa CNC–EDM: no se suman sus volúmenes.
+
 ### Acabado de las ocho cajas con perfilador especial
 
 Se define UT-CUL-P31 para escape y UT-CUL-P35 para admisión: perfiladores
