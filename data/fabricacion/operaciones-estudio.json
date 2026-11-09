@@ -153,36 +153,23 @@
       "funcion": "Ambos laterales F004/F251",
       "recurso": "centro_culata",
       "caso": "CUL-A",
-      "herramienta": "Fresa esférica funcional Ø5, 2 labios, mango Ø5 hasta 35 mm del centro; pinza exterior Ø12 de 35 a 70 mm; BT40 detrás",
-      "condiciones": "vc 100 m/min, fz 0,02; paso transversal 0,10 mm de acabado, ae 1 mm en 3 capas de desbaste. Eje normal y 35° según acceso parcial. Altura teórica de cresta 0,0005 mm no prueba Ra",
-      "modelo": "laterales",
+      "herramienta": "CoroMill 245 RA245-076R25-12H con ocho plaquitas R245-12 T3 E-AL H10; desahogo local complementario si se requiere",
+      "condiciones": "ToolGuide lateral Ra: desbaste vc=877 m/min, fz=0.241, ap=1.5 mm; acabado vc=916 m/min, fz=0.193, ap=0.5 mm",
+      "modelo": "fresado_laterales",
       "base": null,
       "auxiliares_s": {
-        "aproximacion": 120,
-        "cambios": 12,
-        "manipulacion": 180,
-        "control": 180
+        "aproximacion": 60,
+        "cambios": 24,
+        "manipulacion": 90,
+        "control": 90
       },
-      "preparacion_s_lote": 1200,
+      "preparacion_s_lote": 900,
       "lote": 1,
-      "limite": "Barrido continuo parcial de la esfera Ø5 en cierre-geometria-proceso.json#/intencion_1: reserva no alcanzada cuantificada. Tiempo A/p de los dominios de centros, no ciclo completo ni trayectoria liberada. Transiciones, husillo, amarre y voladizo pendientes.",
-      "desarrollo_parcial": {
-        "evidencia": "data/fabricacion/recorrido-alb225-paso-18-fusion.json",
-        "caso": "CUL-LAT-DESB",
-        "alcance": "Desbaste32filas3capas,paso1.8,reserva0.7; propuesta academica condicionada. Semiacabado/acabado nominal reconstruido; criba direccional separa error normal y cobertura. No descartar ALB225 solo por flexion transversal ni acreditar Ra con fuerza escalar. Planos/bordes pendientes del CNC y rebajesR6 se asignan a continuacionEDM; tiempo base de esfera parcial excluido del subtotal alternativo.",
-        "acabado_nominal_y_criba": "data/fabricacion/acabado-alb225-fusion.json",
-        "propuesta_estandar_parcial": "data/fabricacion/recorrido-alb225-estandar-fusion.json",
-        "alcance_estandar": "Semiacabado y acabado academico parcial ambos lados,z8.1..62.5; -Yx-560..-50,+Yx-513.9..-50,ALB225estandar salida40,HDC. Estados y tiempo incremental reproducibles. Momento referido a origen(-330,0,0) con brazo3D y reserva20%. Resto fuera del CNC asignado a EDM; no sumar el rectangular. Alternativa cuello25: fila50 solo referencia contextual, sin adopcion automatica.",
-        "integracion_CNC_EDM": "data/fabricacion/tiempos-laterales-desarrollados.json",
-        "estado_propuesta_lateral": "Incorporada como propuesta academica condicionada; cobertura nominal y destinos de adyacentes completos, acceso propio y limites comerciales explicitos. Dependencias de adopcion y tiempo parametrico en docs/rutas-fabricacion.md, sin liberar maquina ni pieza.",
-        "orden_alternativo": "data/fabricacion/tiempos-ruta-estudio.json#/alternativa_laterales_sin_ciclo_cerrado/orden_operaciones_CUL",
-        "continuacion_EDM": {
-          "caso": "CUL-LAT-EDM",
-          "evidencia": "data/fabricacion/comprobacion-edm-laterales.json",
-          "tiempo_s": null,
-          "alcance": "Cuatro poses con planos, bordes y rebajesR6 conformados; equilibrio y contactos. Tecnologia T5/cobre y prestaciones reales condicionan adopcion. Tiempo parametrico y sensibilidad de planificacion en evidencia: null no es cero y el ejemplo no reemplaza el escenario base como capacidad acreditada.",
-          "cobertura_adyacentes": "data/fabricacion/cobertura-adyacentes-laterales-fusion.json"
-        }
+      "limite": "Consulta ToolGuide 25,369 s por lateral sobre envolvente de estudio (50,738 s ambos laterales). Hipótesis de preforma con rebajes R6 conservados de fundición y reserva localizada en planos de junta F004/F251. La alternativa previa de microfresado Ø5 y EDM queda como antecedente de contraste.",
+      "antecedente_cnc_edm": {
+        "evidencia": "data/fabricacion/tiempos-laterales-desarrollados.json",
+        "edm": "data/fabricacion/comprobacion-edm-laterales.json",
+        "motivo_descarte": "Ciclos desproporcionados (48 h / 19288 s y 78 h EDM) y sobreingeniería frente a la hipótesis de fundición con rebajes R6 y fresado de planos de junta."
       }
     },
     {

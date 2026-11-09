@@ -48,28 +48,28 @@
         "CUL-01.5G",
         "CUL-01.5C"
       ],
-      "residencia_equivalente_s_pieza": 175569.146,
-      "unidades_nominales": 2595,
+      "residencia_equivalente_s_pieza": 2623.452,
+      "unidades_nominales": 39,
       "unidades_por_calendario": [
         {
           "espacio_id": "ESP-CYL-01",
           "horas_nominales": 5664,
-          "unidades": 2584
+          "unidades": 39
         },
         {
           "espacio_id": "ESP-ARA-01",
           "horas_nominales": 5640,
-          "unidades": 2595
+          "unidades": 39
         },
         {
           "espacio_id": "ESP-ARA-03",
           "horas_nominales": 5640,
-          "unidades": 2595
+          "unidades": 39
         },
         {
           "espacio_id": "ESP-CYL-04",
           "horas_nominales": 5640,
-          "unidades": 2595
+          "unidades": 39
         }
       ]
     },
@@ -524,15 +524,15 @@
   "limites": [
     "Apertura BASE nominal más exigente entre los calendarios existentes; no elige emplazamiento ni actualiza sus resultados.",
     "Sin pérdidas de disponibilidad, velocidad o calidad ni preparación amortizada. El nominal supone que las 300000 piezas procesadas son buenas; no demuestra esa producción.",
-    "CUL-01.3 usa el barrido parcial de la esfera de la tabla vigente. Queda reserva lateral sin retirar; el recuento del centro no representa una culata completa. CNC+EDM es alternativa excluida y su residencia EDM sigue vacía.",
+    "CUL-01.3 dimensiona el planeado de los dos planos de junta laterales F004/F251 según ToolGuide con la hipótesis de suministro de preforma con rebajes R6 conservados de fundición y reserva localizada en planos de junta. La alternativa previa de microfresado Ø5 y EDM queda como antecedente de contraste.",
     "CIG-02M consume 5973,833 s hasta Ø60,6 mm; no incorpora el antecedente axial ni el acabado a Ø60,0 mm. Su tiempo adoptable sigue vacío.",
     "Lavado CIG: 202 s por lote de seis; no añade espera de formación de lote. Recepción común suma CUL-R y CIG-R antes del techo; la tapa no tiene recepción separada cuantificada.",
     "Las unidades de bancos y controles son puestos equivalentes, no máquinas seleccionadas ni operarios. No se fijan cajas en metros, superficies, transporte o montaje."
   ],
   "huellas_sha256": {
-    "data/fabricacion/tiempos-ruta-estudio.json": "d69e3552df3d482b3caa7cc020a2dcfba5acdf71e4d2dbba5b526fbe310100ab",
+    "data/fabricacion/tiempos-ruta-estudio.json": "5402c992fb736bd122e9a2f56aadd3444ee8cf50f547e74768d0a13940df8715",
     "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-tapa-culata-2026-11-08.json": "20ef687a2e47d1a77e56f735f3eb2cc28377423de39439a643860764a659fffe",
     "results/emplazamiento/cadencia-objetivo.json": "31a724c3c303b1869b2399526856f25b190a000ba8cd29afb5ca482531fe6180",
-    "scripts/calcular_recuento_puestos.py": "eaa910ceb5f3f728341acd2786cd564499a368e0461cae489b14a0c5b7dee48c"
+    "scripts/calcular_recuento_puestos.py": "3d93fa05c836e69ec77c4c0c1f6698e1ddcb8d8458146a32ff83a47c3657dbc2"
   }
 }

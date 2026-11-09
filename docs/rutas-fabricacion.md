@@ -1463,7 +1463,7 @@ manualmente por mango, salida y bloque de torreta en las entradas.
 | Recepción CUL-R | Durómetro y control del suministro; puesto de recepción | MAN-CUL | 120 / 210 |
 | 1 · CUL-01.1 | CoroMill Dura Ø25 H10F, Weldon Ø25; centro BT40, VF-4SS como comparador | CUL-BRUTO | 178,7 / 410,7 |
 | 2 · CUL-01.2 | CoroMill 245 Ø125 y Ø76 con árboles correspondientes; fresa Ø10 para despeje local | CUL-A | 32,7 / 276,7 |
-| 3 · CUL-01.3 | Fresa esférica funcional Ø5, mango largo y pinza delgada; dominios parciales medidos | CUL-A | 172768,4 / 173260,4 |
+| 3 · CUL-01.3 | CoroMill 245 RA245-076R25-12H (8 plaquitas R245-12 T3 E-AL H10); desahogo local en CUL-A si se requiere | CUL-A | 50,7 / 314,7 |
 | 4 · CUL-01.4 | Misma fresa Ø5, interpolación de las catorce superficies parciales | CUL-A | 395,8 / 587,8 |
 | 5 · CUL-01.5G | Broca Ø5,8 y escariador especial Ø6,005 en pinza de precisión | CUL-CIERRES | 114,1 / 560,1 |
 | 5 · CUL-01.5C | Apertura Ø20 y perfiladores UT-CUL-P31/P35 en sus pinzas definidas | CUL-CIERRES | 117,4 / 473,4 |
@@ -1487,19 +1487,19 @@ no se les asigna la altura final de los cierres. Comprobar contacto real,
 repetibilidad y acceso de bridas antes de cortar. CUL-5/CUL-6 siguen excluidas
 del mecanizado por función no acreditada; permanecen en limpieza y control.
 
-Para los laterales se descarta el recorrido de CoroMill cuya primera pasada
-colisiona. Se elige una herramienta funcional pequeña con el acceso parcial
-guardado: Ø5, mango hasta 35 mm y portaherramientas Ø12 hasta 70 mm del
-centro esférico. El [barrido continuo medido de esa esfera](../data/fabricacion/cierre-geometria-proceso.json#/intencion_1)
-en las dos orientaciones documentadas deja fuera 23.861,529076 mm³ en −Y y
-23.862,333324 mm³ en +Y de la reserva lateral; la esfera y las cotas
-conservadoras del mango y porta intersectan 0 mm³ con el final y, por tanto,
-con sus paredes de conducto. Los dominios de centros suman 56.404 mm²,
-incluidos huecos y aire: con tres capas a paso 1 mm y acabado a 0,10 mm,
-vc=100 m/min, dos labios y fz=0,02 mm, el modelo A/p da 172.768,432232 s
-de corte parcial, antes de auxiliares. Sustituye la referencia rectangular
-anterior; no cubre la reserva restante ni mide la cresta de pasadas
-discretas, enlaces, husillo, amarres, Ra o resistencia del voladizo.
+Para los **laterales**, se dimensiona el proceso sobre la hipótesis de suministro
+en que la fundición conserva los rebajes R6 y las reservas quedan localizadas
+en los planos de junta de las bocas de gases F004 y F251. El planeado se calcula
+a partir de la recomendación de [ToolGuide con Ra de estudio](../data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-lateral-ra-2026-11-02.json)
+(CoroMill 245 Ø76 mm, 25,369 s de corte por lateral para desbaste y acabado,
+sumando 50,738 s de corte para ambos lados y 314,738 s de residencia con
+aproximación, rotación de mesa B 180°, cambios de herramienta y control en proceso).
+Si el perfil de una arista o esquina exige desahogo local, se complementa con fresa
+de mango en el mismo amarre CUL-A. El barrido microscópico anterior con esfera Ø5 (172.768 s)
+y la electroerosión EDM completa de laterales quedan como antecedentes de contraste
+descartados por sobreingeniería frente a un proceso automotriz viable.
+Las comprobaciones geométricas de acceso previas se conservan como referencia histórica;
+no dimensionan la ruta de entrega ni la dotación de la planta.
 
 En guías, el escariador especial y su recepción sustituyen la falsa equivalencia
 entre una broca nominal Ø6 y una guía conforme. El diámetro nominal elegido

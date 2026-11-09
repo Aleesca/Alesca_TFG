@@ -51,6 +51,11 @@ def main():
                 + 12
             )
             assert t > 12, "No se localizaron consultas de cierres"
+        elif model == "fresado_laterales":
+            lateral_toolguide = read(
+                "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-lateral-ra-2026-11-02.json"
+            )
+            t = 2 * lateral_toolguide["resultado"]["tiempo_s_por_lateral"]
         elif model == "laterales":
             lateral = read("data/fabricacion/cierre-geometria-proceso.json")["intencion_1"]
             # Solo los dominios medidos de la esfera; queda reserva fuera.
@@ -165,9 +170,7 @@ def main():
                 "Excluye el antecedente axial y el acabado a Ø60,0 mm. "
                 "R y la espera de lote van aparte. No es tiempo adoptable."
                 if family == "CIG"
-                else "Suma los dominios parciales medidos de la esfera de CUL-01.3; queda reserva sin retirar. "
-                "No es la alternativa lateral CNC+EDM: esa deja la residencia "
-                "de electroerosión abierta y no la sustituye por cero."
+                else "Dimensiona el planeado de los dos planos de junta laterales F004/F251 según ToolGuide con preforma de rebajes fundidos R6 y reserva localizada en juntas. La alternativa previa de microfresado Ø5 y EDM queda como antecedente de contraste."
             ),
             "ocupacion_por_recurso_s_pieza": {
                 resource: round(

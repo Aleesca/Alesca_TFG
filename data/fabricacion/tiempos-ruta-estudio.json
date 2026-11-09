@@ -83,24 +83,24 @@
       "id": "CUL-01.3",
       "recurso": "centro_culata",
       "caso": "CUL-A",
-      "proceso_s": 172768.432,
+      "proceso_s": 50.738,
       "auxiliares_s": {
-        "aproximacion": 120,
-        "cambios": 12,
-        "manipulacion": 180,
-        "control": 180
+        "aproximacion": 60,
+        "cambios": 24,
+        "manipulacion": 90,
+        "control": 90
       },
-      "residencia_s_pieza": 173260.432,
+      "residencia_s_pieza": 314.738,
       "intervalo_escenario_s": [
-        138608.346,
-        259890.648
+        251.79,
+        472.107
       ],
       "piezas_simultaneas": 1,
-      "ocupacion_s_ciclo": 173260.432,
-      "ocupacion_equivalente_s_pieza": 173260.432,
-      "preparacion_s_lote": 1200,
+      "ocupacion_s_ciclo": 314.738,
+      "ocupacion_equivalente_s_pieza": 314.738,
+      "preparacion_s_lote": 900,
       "piezas_lote_preparacion": 20,
-      "preparacion_amortizada_s_pieza": 60.0
+      "preparacion_amortizada_s_pieza": 45.0
     },
     {
       "id": "CUL-01.4",
@@ -519,13 +519,13 @@
   ],
   "totales": {
     "CUL": {
-      "residencia_secuencial_s_sin_colas": 176889.146,
-      "preparacion_amortizada_s_pieza": 465.0,
+      "residencia_secuencial_s_sin_colas": 3943.452,
+      "preparacion_amortizada_s_pieza": 450.0,
       "adicion_no_resuelta": "esperas por recursos",
-      "consumo": "Suma los dominios parciales medidos de la esfera de CUL-01.3; queda reserva sin retirar. No es la alternativa lateral CNC+EDM: esa deja la residencia de electroerosión abierta y no la sustituye por cero.",
+      "consumo": "Dimensiona el planeado de los dos planos de junta laterales F004/F251 según ToolGuide con preforma de rebajes fundidos R6 y reserva localizada en juntas. La alternativa previa de microfresado Ø5 y EDM queda como antecedente de contraste.",
       "ocupacion_por_recurso_s_pieza": {
         "banco_culata": 280.0,
-        "centro_culata": 175569.146,
+        "centro_culata": 2623.452,
         "lavadora_culata": 170.0,
         "metrologia_culata": 660.0,
         "recepcion": 210.0

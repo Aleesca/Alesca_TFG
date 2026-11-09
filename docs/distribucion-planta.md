@@ -233,7 +233,7 @@ significa puestos equivalentes; no número de operarios.
 | Puesto | Operaciones | Residencia equivalente, s/pieza | Unidades iguales |
 | --- | --- | ---: | ---: |
 | Recepción común de culata y cigüeñal | CUL-R, CIG-R | 420,000 | 7 |
-| Centro de culata | CUL-01.1, CUL-01.2, CUL-01.3, CUL-01.4, CUL-01.5G, CUL-01.5C | 175569,146 | 2595 |
+| Centro de culata | CUL-01.1, CUL-01.2, CUL-01.3, CUL-01.4, CUL-01.5G, CUL-01.5C | 2623,452 | 39 |
 | Banco de desbarbado de culata | CUL-02 | 280,000 | 5 |
 | Lavado de culata | CUL-03 | 170,000 | 3 |
 | Control final de culata | CUL-04 | 660,000 | 10 |
@@ -256,13 +256,15 @@ cuenta aparte del torno excéntrico y no hereda su envolvente M-R1.
 Los controles auxiliares de cada operación ya están en su residencia;
 las filas de control final cuentan solamente CUL-04 y CIG-07.
 
-El centro de culata consume el **barrido parcial** de CUL-01.3 de la tabla
-vigente, 173.260,432 s. Queda reserva lateral sin retirar: sus unidades no
-demuestran la fabricación de una culata completa. La alternativa CNC+EDM
-excluye esa esfera y conserva la residencia de EDM abierta; no se suma a
-esta base ni se toma como cero. CIG-02M consume **5.973,833 s hasta Ø60,6 mm**,
-sin el antecedente axial ni el acabado a Ø60,0 mm. Su tiempo adoptable
-sigue vacío.
+El centro de culata consume **2.623,452 s de residencia equivalente por pieza**
+con la hipótesis de suministro de preforma con rebajes R6 conservados de fundición
+y reserva localizada en planos de junta F004/F251, dimensionando **39 centros de mecanizado**
+nominales para la cadencia de 300.000 piezas/año en apertura base (5.640 h).
+La alternativa previa de microfresado Ø5 (173.260 s) y EDM (con 1.692 a 5.361 unidades)
+queda documentada a continuación como antecedente de contraste descartado por sobreingeniería
+y desproporción de ciclo frente a un proceso de fabricación automotriz viable.
+CIG-02M consume **5.973,833 s hasta Ø60,6 mm**, sin el antecedente axial ni el acabado
+a Ø60,0 mm. Su tiempo adoptable sigue vacío.
 
 Para la alternativa lateral CNC+EDM, la [sensibilidad de carga EDM](../data/fabricacion/carga-edm-culata-sensibilidad.json)
 aplica las nueve parejas de tasas hipotéticas de la ficha EDM al mismo
