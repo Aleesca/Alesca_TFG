@@ -265,14 +265,31 @@ ensayada. Son consecuencias aritméticas de una malla arbitraria, no un
 intervalo de capacidad ni una dotación seleccionable. La ocupación incluye
 la reserva exclusiva y la preparación hipotética de la ficha, pero deja
 sin cuantificar reposiciones, espera y fabricación de electrodos. La
-sensibilidad no sustituye el recuento base ni determina superficie; necesita
-tasas y equipos compatibles antes de alimentar el programa de planta.
+sensibilidad no sustituye el recuento base ni determina superficie; sirve
+para explorar el programa, no para fijar la dotación definitiva.
 Se reproduce con `scripts/calcular_carga_edm_culata.py`.
 Solo los 283 min de auxiliares y los 270 s de preparación por pieza,
 con esa reserva exclusiva y las mismas hipótesis ideales, implicarían
 255 unidades paralelas aunque la duración de erosión tendiera a cero.
 Es una cota del modelo, no un mínimo físico: cambia si se modifica la
 secuencia o la máquina queda libre durante trabajos externos.
+
+Para predimensionar sin esperar una coincidencia exacta de ensayo, se
+plantea además la FORM P600 con la interfaz propia de estudio y se utiliza
+como aproximación una tasa única de 78,971 mm³/min, medida con cobre en una
+probeta pequeña de aluminio 6061; la [fuente y sus condiciones](../data/fabricacion/reserva-laterales-fusion.json#/alternativas_comerciales_exa/comparador_experimental_edm)
+no corresponden a la culata. Para 300.000 buenas al año se suponen un 98 %
+de salida buena desde esta operación hasta la entrega y una disponibilidad
+del 85 %: son hipótesis de cálculo, no tasas medidas. El resultado es una
+ocupación de 47.388 s por pieza procesada y 841 máquinas EDM paralelas de
+estudio, con los auxiliares y preparación anteriores. La tasa se aplica a
+todo el volumen como una sola aproximación; no acredita las fases, Ra ni
+la integridad del AlSi T5. Los electrodos y sus reposiciones siguen sin
+cuantificar y la disponibilidad no vuelve a descontarse dentro del ciclo.
+Es un predimensionamiento exploratorio, no una dotación de compra: la gran
+demanda resultante exige revisar el proceso y actualizar el balance cuando
+se disponga de datos más próximos. El [resultado reproducible](../data/fabricacion/carga-edm-culata-sensibilidad.json#/predimensionamiento_comparador_6061)
+conserva las hipótesis y la configuración elegida.
 
 La inducción cuenta 807,914 s **sin R**. La [ruta térmica](rutas-fabricacion.md#datos-del-baño-y-del-horno)
 conserva **R de estudio = 26.664,863 s**, suma de carga, calentamiento,

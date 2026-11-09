@@ -983,6 +983,13 @@ cuatro poses; tampoco definen la huella instalada ni el ciclo para esta
 aleación. Falta contrastar la cadena completa, recorridos, servicios y
 condiciones de proceso antes de considerarla compatible.
 
+Para el programa de planta se usa la FORM P600 como configuración de
+estudio, con la interfaz propia no rotativa descrita arriba. El
+[predimensionamiento](distribucion-planta.md#recuento-nominal-de-puestos)
+explora una tasa del ensayo 6061 como aproximación explícita; no cambia
+la falta de una tecnología T5/cobre cualificada ni la necesidad de verificar
+el acceso y la cadena axial de la configuración propuesta.
+
 ### Acabado de las ocho cajas con perfilador especial
 
 Se define UT-CUL-P31 para escape y UT-CUL-P35 para admisión: perfiladores
