@@ -1041,6 +1041,9 @@ retirada de las dos franjas anteriores y dejan 17.582 mm³ por lado en la
 banda estudiada. Las tres alturas suman 2.644 mm de tramos rectos por
 capa. No se han medido holguras ni comprobado enlaces; el cilindro no es
 una herramienta real ni la banda representa toda la reserva.
+Con el avance hipotético usado para los dos primeros recorridos, añadir esos
+tramos lleva la [duración recta ideal](../data/fabricacion/tiempo-criba-lateral-27.json#/con_tramos_z60)
+a 18,89 s por capa, sin enlaces ni resto de operaciones.
 Como referencia cinemática, si se aplica el avance por diente de la
 herramienta especial de catálogo a 12.000 rpm, los cuatro tramos ideales
 tardan 13,14 s por capa. El [cálculo](../data/fabricacion/tiempo-criba-lateral-27.json)

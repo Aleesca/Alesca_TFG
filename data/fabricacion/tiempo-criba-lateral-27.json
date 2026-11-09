@@ -14,6 +14,12 @@
   "longitud_cuatro_tramos_mm": 1840,
   "tiempo_recto_una_capa_s": 13.142857142857142,
   "limites": "Transferencia cinematica exploratoria de una herramienta de conducto AlSi10 a una envolvente funcional distinta; la fuente no aporta recomendacion para el planeado lateral estudiado. No modela filos reales, carga radial, entrada, aceleracion, enlaces, otras capas, cambios o el material restante. No acredita tiempo de operacion ni compatibilidad de herramienta/amarre ni acabado. No sustituye CNC+EDM.",
+  "con_tramos_z60": {
+    "fuente": "data/fabricacion/criba-tramos-z60-lateral-27-fusion.json#/longitudes",
+    "longitud_tramos_mm": 2644,
+    "tiempo_recto_una_capa_s": 18.885714285714286,
+    "limites": "Misma hipotesis de avance; tramos rectos sin enlaces, aceleraciones, aproximacion, capas ni resto. Envolvente ideal, no herramienta ni ciclo validados."
+  },
   "EDM_ideal_posterior": {
     "fuente_geometria": "data/fabricacion/planeado-27-edm-laterales-fusion.json",
     "volumen_ideal_mm3": 65187.287616869435,

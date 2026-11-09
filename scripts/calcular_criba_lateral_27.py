@@ -5,6 +5,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 geometry = json.loads((ROOT / "data/fabricacion/criba-planeado-lateral-27-fusion.json").read_text(encoding="utf-8"))
+upper = json.loads((ROOT / "data/fabricacion/criba-tramos-z60-lateral-27-fusion.json").read_text(encoding="utf-8"))
 sequence = json.loads((ROOT / "data/fabricacion/planeado-27-edm-laterales-fusion.json").read_text(encoding="utf-8"))
 capacity = json.loads((ROOT / "data/fabricacion/carga-edm-culata-sensibilidad.json").read_text(encoding="utf-8"))
 diameter = 27.0
@@ -30,6 +31,13 @@ out = {
     "longitud_cuatro_tramos_mm": distance,
     "tiempo_recto_una_capa_s": distance / feed * 60,
     "limites": "Transferencia cinematica exploratoria de una herramienta de conducto AlSi10 a una envolvente funcional distinta; la fuente no aporta recomendacion para el planeado lateral estudiado. No modela filos reales, carga radial, entrada, aceleracion, enlaces, otras capas, cambios o el material restante. No acredita tiempo de operacion ni compatibilidad de herramienta/amarre ni acabado. No sustituye CNC+EDM.",
+}
+upper_distance = upper["longitudes"]["total_una_capa_mm"]
+out["con_tramos_z60"] = {
+    "fuente": "data/fabricacion/criba-tramos-z60-lateral-27-fusion.json#/longitudes",
+    "longitud_tramos_mm": upper_distance,
+    "tiempo_recto_una_capa_s": upper_distance / feed * 60,
+    "limites": "Misma hipotesis de avance; tramos rectos sin enlaces, aceleraciones, aproximacion, capas ni resto. Envolvente ideal, no herramienta ni ciclo validados.",
 }
 rate = capacity["predimensionamiento_comparador_6061"]["tasa_unica_supuesta_mm3_min"]
 previous_volume = json.loads((ROOT / "data/fabricacion/comprobacion-edm-laterales.json").read_text(encoding="utf-8"))["volumen_total_retirada_nominal_mm3"]
