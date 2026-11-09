@@ -207,6 +207,13 @@ máquina seleccionada.
 
 ## Recuento nominal de puestos
 
+El replanteamiento de los laterales descrito en la [ruta de culata](rutas-fabricacion.md#culata)
+usa otra hipótesis de suministro. Los recuentos y superficies de las
+alternativas CNC–EDM que siguen corresponden a PF-CUL-02 y sirven como
+contraste de aquella alternativa; no dimensionan la nueva ruta ni deben
+interpretarse como equipos seleccionados para la planta. Su actualización
+requiere definir el fresado y cualquier operación local que resulte necesaria.
+
 Se calculan unidades iguales de cada puesto para **300.000 piezas buenas
 al año de culata, de cigüeñal y de tapa**. La apertura BASE ya documentada
 en [cadencia-objetivo.json](../results/emplazamiento/cadencia-objetivo.json)

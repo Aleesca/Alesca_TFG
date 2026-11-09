@@ -262,6 +262,15 @@ superficies permanecen de forja y su integridad aceptable.
 | Cigüeñal CIG-5 | Propuesta de zonas macizas. | Cuatro redes de dos taladros según P-CIG-5-C de estudio. P-CIG-5-B, revisión geométrica 2, queda como antecedente de la copia de entrega. | La distancia del nudo a la cara más próxima está medida: 10,00 mm y 2,00 mm. No se adopta espesor mínimo. Hidráulica y fatiga siguen fuera. Ø5 de comparación, sin sobrematerial asignado. |
 | Cigüeñal CIG-6 | El nominal de estudio conserva el contorno de brazos y contrapesos. El plano de matriz no existe. | Mantener las superficies autorizadas. La corrección de desequilibrio es de proceso y no es una recuperación de calidad. | Flujo de fibra, radios de matriz y fatiga siguen fuera. No se adopta un catálogo de zonas de defecto. |
 
+Para replantear los laterales de culata se propone, como alternativa a la
+preforma PF-CUL-02, que el proveedor conserve fundidos los rebajes R6 en la
+geometría requerida y deje reserva localizada en los planos de junta. La
+propuesta no modifica las reservas de las otras zonas ni supone que los R6
+se obtengan sin variación. El plano de suministro debe definir tolerancias,
+enlace con la reserva y aceptación; la factibilidad de fundición queda por
+contrastar. La [ruta](rutas-fabricacion.md#culata) conserva la operación
+complementaria local si el acceso al plano lo exige.
+
 ### Criterio para dimensionar las reservas
 
 ISO 8062-3:2023, §1, exige dimensiones indicadas y declara que no se aplica

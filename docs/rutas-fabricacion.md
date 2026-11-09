@@ -121,6 +121,23 @@ cortes de la ruta.
 
 ## Culata
 
+**Criterio actual para replantear los laterales.** Se estudiará primero el
+fresado de los planos de junta de las bocas, con sobrematerial localizado
+en esos planos. Como hipótesis de suministro, la fundición conservaría los
+rebajes R6 y las paredes con la geometría requerida, sin desplazar los R6
+como hace la preforma PF-CUL-02. Esto no cambia el nominal de entrega ni
+las reservas de las demás zonas de la culata. El enlace entre sobrematerial
+y rebajes, las tolerancias de fundición y su recepción deben definirse con
+el proveedor; no se presupone una fundición exacta.
+
+La esquina inferior izquierda conserva la decisión de mantener su geometría:
+se estudiará una operación complementaria local si el fresado no la alcanza.
+La ampliación a EDM de todos los laterales se conserva más abajo como
+alternativa anterior, no como requisito de la ruta principal. Sus montajes,
+volúmenes, tiempos y recuentos pertenecen a PF-CUL-02 y no se trasladan a
+esta hipótesis de suministro. Tampoco se ha demostrado todavía el acceso
+completo de una fresa ni la eliminación de toda operación complementaria.
+
 ```mermaid
 flowchart TD
     R[Recepción: identificación y comprobación de preforma] --> A{¿Entrada liberada?}
