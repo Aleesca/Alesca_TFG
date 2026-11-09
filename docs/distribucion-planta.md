@@ -380,6 +380,24 @@ y la de la herramienta estándar de semiacabado usa 12.000 rpm con salida
 de 40 mm. Es una sensibilidad de avance, no una receta ni una máquina elegida,
 y no resuelve la cobertura EDM pendiente.
 
+El [balance preliminar por función de culata](../data/fabricacion/carga-edm-culata-sensibilidad.json#/balance_funciones_culata)
+incorpora las preparaciones amortizadas de la ruta y la alternativa sin
+acabado CNC, con disponibilidad del 85 % y salida buena acumulada del
+98 % desde cada función. Para ese escenario resultan 5 puestos equivalentes
+de recepción, 2.604 centros CNC, 6 bancos de desbarbado, 4 lavadoras,
+13 puestos de control final y 819 EDM. La recepción representa solo la
+culata, aunque pueda compartirse con otras familias; lo mismo ocurre con
+otros apoyos compartidos. Las cargas de manipulación y control intermedio EDM
+se conservan aparte. Si el mismo recurso asume el retorno EDM–CNC de 900 s,
+la carga combinada de manipulación y palpado equivale a 222 puestos; si
+además la preparación EDM requiere una persona durante sus 270 s por pieza,
+la sensibilidad sube a 227. Falta el trabajo de electrodos. El 98 % común
+supone que todas las funciones procesan el mismo volumen y el 2 % se pierde
+después de la última función contabilizada; no introduce rechazo adicional
+entre etapas. Los
+tiempos son hipótesis de estudio y la cobertura lateral aún no está cerrada;
+el balance no sustituye los cálculos de capacidades conjuntas de planta.
+
 La inducción cuenta 807,914 s **sin R**. La [ruta térmica](rutas-fabricacion.md#datos-del-baño-y-del-horno)
 conserva **R de estudio = 26.664,863 s**, suma de carga, calentamiento,
 permanencia, enfriamiento exterior y descarga para una pieza. No se añade

@@ -206,6 +206,36 @@ out["sensibilidad_CNC_doble_velocidad"] = {
     "unidades_CNC_lateral": math.ceil(good * fast_occupation / (yield_fraction * hours * 3600 * availability)),
     "limites": "Ficha Makino publica 24000 rpm opcionales, no garantiza compatibilidad del util. La tabla NS de desbaste de largo alcance usa 5000 rpm; la tabla de semiacabado de la herramienta estandar usa 12000 rpm con salida 40 mm. Antes de seleccionar, comprobar herramienta, agarre, estabilidad y fuerzas, cabezal, accesos, pallet y giro. No actualiza residencia EDM ni corrige su cobertura pendiente.",
 }
+route = read("data/fabricacion/tiempos-ruta-estudio.json")
+other_cul = [row for row in route["operaciones"]
+             if row["id"].startswith("CUL") and row["id"] != "CUL-01.3"]
+resources = {}
+for row in other_cul:
+    entry = resources.setdefault(row["recurso"], {"operaciones": [], "ocupacion_s_pieza": 0.0})
+    entry["operaciones"].append(row["id"])
+    entry["ocupacion_s_pieza"] += row["ocupacion_equivalente_s_pieza"] + row["preparacion_amortizada_s_pieza"]
+resources["centro_culata"]["operaciones"].insert(1, "CUL-01.3 CNC sin acabado")
+resources["centro_culata"]["ocupacion_s_pieza"] += new_cnc
+for entry in resources.values():
+    entry["unidades_equivalentes"] = math.ceil(good * entry["ocupacion_s_pieza"] / (yield_fraction * hours * 3600 * availability))
+out["balance_funciones_culata"] = {
+    "fuente_ruta": "data/fabricacion/tiempos-ruta-estudio.json#/operaciones",
+    "recursos": resources,
+    "edm": {"ocupacion_s_pieza": new_edm, "unidades_equivalentes": out["alternativa_sin_acabado_cnc"]["unidades_EDM"]},
+    "apoyos_EDM": "alternativa_liberacion_entre_poses.recursos_auxiliares",
+    "disponibilidad_hipotesis": availability,
+    "salida_buena_acumulada_desde_cada_funcion_hipotesis": yield_fraction,
+    "alcance": "Se sustituye una sola vez CUL-01.3 base por CNC lateral alternativo y EDM separada. Cada funcion procesa el mismo volumen: rendimiento acumulado 98% con perdida hipotetica tras la ultima funcion contabilizada, sin rechazos adicionales entre etapas. Los identificadores por recurso son agrupacion, no secuencia completa. Recepcion y metrologia pueden compartirse con otras familias, cuyas cargas no se incluyen. Retorno EDM-CNC es manipulacion externa, no tiempo de maquina. Faltan electrodos y esperas; las cifras son escenarios, no dimensionamiento final.",
+}
+return_seconds = lateral_timing["continuacion"]["retorno_EDM_a_cierres"]["duracion_s"]
+operator_combined_s = operator_minutes * 60 + return_seconds
+out["balance_funciones_culata"]["manipulacion_EDM_y_retorno"] = {
+    "duracion_s_pieza": operator_combined_s,
+    "unidades_equivalentes": math.ceil(good * operator_combined_s / (yield_fraction * hours * 3600 * availability)),
+    "preparacion_EDM_humana_s_pieza": edm["preparacion"]["amortizada_s_pieza"],
+    "unidades_si_preparacion_requiere_una_persona": math.ceil(good * (operator_combined_s + edm["preparacion"]["amortizada_s_pieza"]) / (yield_fraction * hours * 3600 * availability)),
+    "criterio": "Retorno 900s se asigna al mismo recurso de las maniobras EDM, no a CNC ni a EDM. La preparacion es sensibilidad adicional suponiendo una persona durante 270s/pieza; no esta acreditado. No sumar esta carga a los 206 puestos base ni sumar redondeos parciales. No incorpora electrodos ni esperas.",
+}
 floor_width_m, floor_depth_m = 3.040, 2.830
 unit_floor_m2 = floor_width_m * floor_depth_m
 out["huella_comparadora_EDM"] = {
