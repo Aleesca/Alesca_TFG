@@ -109,5 +109,19 @@ out["carga_CNC_laterales"] = {
     "unidades_paralelas_CNC_laterales": math.ceil(good * cnc_occupation / (yield_fraction * hours * 3600 * availability)),
     "alcance": "Solo CNC de laterales y su preparacion, sin otras operaciones CNC, retorno, espera ni carga de EDM. El 98% acumulado desde CNC es hipotesis de comparacion, no tasa medida y puede ser distinto del rendimiento desde EDM. Centros secuenciales con EDM, no restarlos ni contarlos como la misma maquina.",
 }
+floor_width_m, floor_depth_m = 3.040, 2.830
+unit_floor_m2 = floor_width_m * floor_depth_m
+out["huella_comparadora_EDM"] = {
+    "maquina": "GF AgieCharmilles FORM P 600",
+    "fuente_catalogo_id": "2ec4e4273a6f5dc41db539898dfc304d78a0f84f4cf07646d6c02a5a2da64918",
+    "pagina_impresa": 20,
+    "tipo_cota": "Floor space, ancho por fondo; dimensiones de maquina distintas: 2265 x 2110 mm",
+    "ancho_m": floor_width_m,
+    "fondo_m": floor_depth_m,
+    "superficie_rectangular_m2_por_equipo": unit_floor_m2,
+    "unidades_escenario_intercambio": out["alternativa_liberacion_entre_poses"]["unidades_paralelas_estudio"],
+    "suma_rectangulos_m2": unit_floor_m2 * out["alternativa_liberacion_entre_poses"]["unidades_paralelas_estudio"],
+    "alcance": "Suma aritmetica de rectangulos de catalogo sin solapamiento para el escenario de intercambio hipotetico. No es superficie de nave: el catalogo no aclara que accesos o mantenimiento incluye. Manipulacion, esperas, metrologia, servicios y fabricacion de electrodos requieren estudio; sumar solo superficies adicionales tras comprobar solapes. La configuracion de estudio no esta validada.",
+}
 target = ROOT / "data/fabricacion/carga-edm-culata-sensibilidad.json"
 target.write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

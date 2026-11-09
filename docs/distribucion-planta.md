@@ -316,6 +316,17 @@ preparación por lote, fabricación de electrodos, transporte adicional y
 esperas. Una posible asignación compartida debe comprobarse con las demás
 operaciones y horarios.
 
+Como referencia espacial para esa sensibilidad, el catálogo de la FORM P600
+publica `floor space` de 3,040 × 2,830 m, distinto de las dimensiones de la
+máquina de 2,265 × 2,110 m. La [suma de los rectángulos publicados](../data/fabricacion/carga-edm-culata-sensibilidad.json#/huella_comparadora_EDM)
+para 761 unidades es 6.547 m². No es superficie de nave: el catálogo no
+aclara qué accesos o mantenimiento cubre. Hay que estudiar manipulación,
+esperas, metrología y servicios, y sumar solo las superficies adicionales
+tras comprobar los solapes con la huella publicada y las zonas compartidas.
+La configuración de estudio y el número de equipos siguen sujetos al cambio
+de proceso. La fuente archivada es el catálogo GF, página impresa 20,
+identificado en el resultado por su huella de catálogo.
+
 La carga del [CNC lateral desarrollado](../data/fabricacion/carga-edm-culata-sensibilidad.json#/carga_CNC_laterales)
 es otro límite del mismo escenario: 229.903 s/pieza con preparación, que
 equivalen a 4.078 centros paralelos con disponibilidad del 85 % y salida
@@ -467,8 +478,9 @@ sin superficie asignada por área ni comprobación de suficiencia.
 
 Los pendientes propios de cada operación y de calidad se detallan en las
 rutas. El recuento nominal de puestos no acredita capacidad industrial.
-No se han calculado superficies, consumos o costes nuevos ni se han
-actualizado los resultados del emplazamiento.
+La suma de huellas EDM es una sensibilidad parcial, no un programa completo;
+no se han calculado consumos o costes nuevos ni actualizado los resultados
+del emplazamiento.
 
 ## Fuentes y alcance de la consulta
 

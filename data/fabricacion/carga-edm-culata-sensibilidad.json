@@ -119,5 +119,17 @@
     "salida_buena_desde_CNC_hasta_entrega_hipotesis": 0.98,
     "unidades_paralelas_CNC_laterales": 4078,
     "alcance": "Solo CNC de laterales y su preparacion, sin otras operaciones CNC, retorno, espera ni carga de EDM. El 98% acumulado desde CNC es hipotesis de comparacion, no tasa medida y puede ser distinto del rendimiento desde EDM. Centros secuenciales con EDM, no restarlos ni contarlos como la misma maquina."
+  },
+  "huella_comparadora_EDM": {
+    "maquina": "GF AgieCharmilles FORM P 600",
+    "fuente_catalogo_id": "2ec4e4273a6f5dc41db539898dfc304d78a0f84f4cf07646d6c02a5a2da64918",
+    "pagina_impresa": 20,
+    "tipo_cota": "Floor space, ancho por fondo; dimensiones de maquina distintas: 2265 x 2110 mm",
+    "ancho_m": 3.04,
+    "fondo_m": 2.83,
+    "superficie_rectangular_m2_por_equipo": 8.603200000000001,
+    "unidades_escenario_intercambio": 761,
+    "suma_rectangulos_m2": 6547.035200000001,
+    "alcance": "Suma aritmetica de rectangulos de catalogo sin solapamiento para el escenario de intercambio hipotetico. No es superficie de nave: el catalogo no aclara que accesos o mantenimiento incluye. Manipulacion, esperas, metrologia, servicios y fabricacion de electrodos requieren estudio; sumar solo superficies adicionales tras comprobar solapes. La configuracion de estudio no esta validada."
   }
 }
