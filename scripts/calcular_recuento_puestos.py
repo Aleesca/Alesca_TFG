@@ -1,0 +1,161 @@
+"""Recuento nominal por puesto, sin adoptar capacidad industrial ni superficies."""
+
+import hashlib
+import json
+from decimal import ROUND_CEILING, Decimal
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+ENTRADAS = {
+    "ruta": "data/fabricacion/tiempos-ruta-estudio.json",
+    "tapa": "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-tapa-culata-2026-11-08.json",
+    "calendario": "results/emplazamiento/cadencia-objetivo.json",
+}
+NOMBRES = {
+    "recepcion": "Recepción común de culata y cigüeñal",
+    "centro_culata": "Centro de culata",
+    "banco_culata": "Banco de desbarbado de culata",
+    "lavadora_culata": "Lavado de culata",
+    "metrologia_culata": "Control final de culata",
+    "torno_extremos": "Torno de extremos",
+    "torno_munones": "Torno de CIG-02A (apoyos)",
+    "torno_excentrico": "Torno excéntrico",
+    "centro_conductos": "Centro de taladrado",
+    "banco_conductos": "Banco de conductos",
+    "induccion": "Inducción, sin R",
+    "rectificadora": "Rectificadora orbital",
+    "equilibrado": "Equilibradora",
+    "lavadora_ciguenal": "Lavado de cigüeñal (lote de seis)",
+    "metrologia_ciguenal": "Control final de cigüeñal",
+    "centro_tapa": "Centro de tapa",
+}
+VOLUMEN = 300_000
+
+
+def decimal(value):
+    return Decimal(str(value))
+
+
+def numero_unidades(carga_s_pieza, horas):
+    if carga_s_pieza <= 0 or horas <= 0:
+        raise ValueError("Carga y apertura deben ser positivas")
+    return int(
+        (VOLUMEN * decimal(carga_s_pieza) / (decimal(horas) * 3600)).to_integral_value(
+            rounding=ROUND_CEILING
+        )
+    )
+
+
+def calcular(ruta, tapa, calendario):
+    calendarios = calendario["cadencias"]
+    if not calendarios or any(
+        c["escenario_calendario"] != "BASE"
+        or c["piezas_buenas_objetivo_anuales_por_familia"] != VOLUMEN
+        for c in calendarios
+    ):
+        raise ValueError("Se requiere el calendario BASE de V300000")
+    horas = min(c["horas_nominales"] for c in calendarios)
+    grupos = {}
+    for op in ruta["operaciones"]:
+        grupo = grupos.setdefault(
+            op["recurso"], {"operaciones": [], "carga": Decimal(0)}
+        )
+        grupo["operaciones"].append(op["id"])
+        # Usar la residencia original y el lote, sin redondear antes 202/6.
+        grupo["carga"] += decimal(op["residencia_s_pieza"]) / op["piezas_simultaneas"]
+    puesto = tapa["puesto_estudio"]
+    residencia_tapa = sum(map(decimal, puesto["residencias_filas_s"]))
+    if residencia_tapa != decimal(puesto["residencia_total_s"]):
+        raise ValueError("La suma de filas de tapa no coincide con su residencia")
+    grupos[puesto["recurso"]] = {
+        "operaciones": ["Tapa (filas 1–11)"],
+        "carga": residencia_tapa,
+    }
+    if set(grupos) != set(NOMBRES):
+        raise ValueError("Revisar los puestos: las operaciones han cambiado de recurso")
+    filas = [
+        {
+            "recurso": recurso,
+            "puesto": NOMBRES[recurso],
+            "operaciones": grupo["operaciones"],
+            "residencia_equivalente_s_pieza": float(grupo["carga"]),
+            "unidades_nominales": numero_unidades(grupo["carga"], horas),
+            "unidades_por_calendario": [
+                {
+                    "espacio_id": c["espacio_id"],
+                    "horas_nominales": c["horas_nominales"],
+                    "unidades": numero_unidades(grupo["carga"], c["horas_nominales"]),
+                }
+                for c in calendarios
+            ],
+        }
+        for recurso, grupo in grupos.items()
+    ]
+    return {
+        "estado": "recuento_nominal_de_estudio_no_dotacion_industrial",
+        "piezas_buenas_anuales_por_familia": VOLUMEN,
+        "horas_nominales_comunes": horas,
+        "intervalo_objetivo_s": horas * 3600 / VOLUMEN,
+        "formula": "techo(300000 * suma(residencia_s_pieza / piezas_simultaneas) / (3600 * horas_nominales))",
+        "puestos": filas,
+        "R": {
+            "residencia_estudio_s": ruta["escenario_bano_horno_calculado"][
+                "R_estudio_s"
+            ],
+            "tramos": ruta["escenario_bano_horno_calculado"]["tramos_R_s"],
+            "numero_hornos": None,
+            "criterio": "R incluye carga, calentamiento, permanencia, enfriamiento exterior y descarga. No ocupa íntegramente el horno. La carga compartida y la ocupación por recurso siguen sin adoptarse; no dividir R por un lote inventado ni sumarlo a la ocupación de inducción.",
+        },
+        "limites": [
+            "Apertura BASE nominal más exigente entre los calendarios existentes; no elige emplazamiento ni actualiza sus resultados.",
+            "Sin pérdidas de disponibilidad, velocidad o calidad ni preparación amortizada. El nominal supone que las 300000 piezas procesadas son buenas; no demuestra esa producción.",
+            "CUL-01.3 usa el barrido parcial de la esfera de la tabla vigente. Queda reserva lateral sin retirar; el recuento del centro no representa una culata completa. CNC+EDM es alternativa excluida y su residencia EDM sigue vacía.",
+            "CIG-02M consume 5973,833 s hasta Ø60,6 mm; no incorpora el antecedente axial ni el acabado a Ø60,0 mm. Su tiempo adoptable sigue vacío.",
+            "Lavado CIG: 202 s por lote de seis; no añade espera de formación de lote. Recepción común suma CUL-R y CIG-R antes del techo; la tapa no tiene recepción separada cuantificada.",
+            "Las unidades de bancos y controles son puestos equivalentes, no máquinas seleccionadas ni operarios. No se fijan cajas en metros, superficies, transporte o montaje.",
+        ],
+    }
+
+
+def tabla(resultado):
+    lineas = [
+        "| Puesto | Operaciones | Residencia equivalente, s/pieza | Unidades iguales |",
+        "| --- | --- | ---: | ---: |",
+    ]
+    for fila in resultado["puestos"]:
+        tiempo = f"{fila['residencia_equivalente_s_pieza']:.3f}".replace(".", ",")
+        lineas.append(
+            f"| {fila['puesto']} | {', '.join(fila['operaciones'])} | {tiempo} | {fila['unidades_nominales']} |"
+        )
+    return "\n".join(lineas)
+
+
+def main():
+    datos = {
+        clave: json.loads((ROOT / ruta).read_text(encoding="utf-8"))
+        for clave, ruta in ENTRADAS.items()
+    }
+    resultado = calcular(**datos)
+    resultado["huellas_sha256"] = {
+        ruta: hashlib.sha256((ROOT / ruta).read_bytes()).hexdigest()
+        for ruta in [*ENTRADAS.values(), "scripts/calcular_recuento_puestos.py"]
+    }
+    destino = ROOT / "results/fabricacion/recuento-puestos.json"
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    destino.write_text(
+        json.dumps(resultado, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+    documento = ROOT / "docs/distribucion-planta.md"
+    texto = documento.read_text(encoding="utf-8")
+    inicio, fin = "<!-- recuento-puestos:inicio -->", "<!-- recuento-puestos:fin -->"
+    antes, resto = texto.split(inicio)
+    _, despues = resto.split(fin)
+    documento.write_text(
+        antes + inicio + "\n" + tabla(resultado) + "\n" + fin + despues,
+        encoding="utf-8",
+    )
+    print(tabla(resultado))
+
+
+if __name__ == "__main__":
+    main()

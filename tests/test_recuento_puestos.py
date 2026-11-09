@@ -1,0 +1,63 @@
+"""Comprobaciones del balance nominal y sus límites de agrupación."""
+
+import importlib.util
+import json
+from decimal import Decimal
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SPEC = importlib.util.spec_from_file_location(
+    "recuento", ROOT / "scripts/calcular_recuento_puestos.py"
+)
+MOD = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(MOD)
+
+
+def resultado():
+    datos = {
+        clave: json.loads((ROOT / ruta).read_text(encoding="utf-8"))
+        for clave, ruta in MOD.ENTRADAS.items()
+    }
+    return MOD.calcular(**datos), datos
+
+
+def test_cada_operacion_ocupa_un_solo_puesto():
+    calculo, datos = resultado()
+    ids = [op for fila in calculo["puestos"] for op in fila["operaciones"]]
+    assert len(ids) == len(set(ids))
+    assert set(ids) == {op["id"] for op in datos["ruta"]["operaciones"]} | {
+        "Tapa (filas 1–11)"
+    }
+    filas = {f["recurso"]: f for f in calculo["puestos"]}
+    assert filas["recepcion"]["unidades_nominales"] == 7
+    assert set(filas["torno_extremos"]["operaciones"]) == {"CIG-01", "CIG-02E"}
+    assert filas["centro_tapa"]["unidades_nominales"] == 4
+    assert filas["centro_culata"]["unidades_nominales"] == 2595
+
+
+def test_lote_y_redondeo_son_suficientes_y_minimos():
+    calculo, _ = resultado()
+    for fila in calculo["puestos"]:
+        for calendario in fila["unidades_por_calendario"]:
+            carga = 300000 * fila["residencia_equivalente_s_pieza"]
+            apertura = 3600 * calendario["horas_nominales"]
+            n = calendario["unidades"]
+            assert (n - 1) * apertura < carga <= n * apertura
+    lavado = next(f for f in calculo["puestos"] if f["recurso"] == "lavadora_ciguenal")
+    assert lavado["residencia_equivalente_s_pieza"] == 202 / 6
+    assert lavado["unidades_nominales"] == 1
+    # En un cociente entero no se debe añadir otra máquina.
+    assert MOD.numero_unidades(Decimal("67.68"), 5640) == 1
+    assert MOD.numero_unidades(Decimal("67.680001"), 5640) == 2
+
+
+def test_terminos_abiertos_no_se_convierten_en_capacidad():
+    calculo, datos = resultado()
+    assert calculo["R"]["numero_hornos"] is None
+    assert calculo["R"]["residencia_estudio_s"] == 26664.863
+    filas = {f["recurso"]: f for f in calculo["puestos"]}
+    assert filas["induccion"]["residencia_equivalente_s_pieza"] == 807.914
+    assert filas["torno_excentrico"]["residencia_equivalente_s_pieza"] == 5973.833
+    assert (
+        datos["ruta"]["alternativa_laterales_sin_ciclo_cerrado"]["tiempo_edm_s"] is None
+    )

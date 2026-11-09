@@ -3,12 +3,15 @@
 Esta propuesta organiza el mecanizado y el control de culatas y cigüeñales,
 sus almacenes y sus servicios. Conserva una conexión futura con montaje y
 ensayo del motor, que quedan fuera del desarrollo de esta fase. No incluye
-gimnasio, dimensionado de espacios o recursos ni detalle de instalaciones
-contra incendios. Es una propuesta de relaciones entre áreas; no fija una
+gimnasio, dimensionado de espacios o dotación industrial ni detalle de
+instalaciones contra incendios. Es una propuesta de relaciones entre áreas; no fija una
 implantación aprobada ni sustituye la elección del emplazamiento.
 
 Las [rutas preliminares](rutas-fabricacion.md) desarrollan las precedencias,
 los controles, las esperas y las decisiones de calidad de cada familia.
+La tapa se incorpora como puesto propio de mecanizado y en el recuento;
+su montaje sobre la culata queda fuera. Los recorridos iniciales de culata
+y cigüeñal se conservan como esquema de esas dos familias.
 El [esquema consultable](../results/distribucion-planta/esquema-general.html)
 reúne los bloques y los dos diagramas de recorrido.
 
@@ -174,8 +177,9 @@ flujos como alternativa de trabajo, sin acreditar su rendimiento.
 ## Puestos de las rutas
 
 Las [rutas](rutas-fabricacion.md) nombran los puestos que hay que poder
-colocar. No fijan cuántas máquinas iguales hacen falta, ni el transporte, ni
-la carga y la descarga como tiempos nuevos. Tampoco eligen marca.
+colocar. El recuento de estudio que sigue calcula cuántas unidades iguales
+requiere cada puesto. No añade transporte, carga o descarga a las
+residencias ya escritas ni elige marca.
 
 El torno excéntrico de muñequillas es un solo puesto. Su caja es la envolvente
 que contiene la estación M-R1 medida, con la brida de Ø80 mm: entre platos
@@ -191,6 +195,7 @@ máquina seleccionada.
 | Puesto | Función ya escrita en la ruta | Envolvente para el dibujo |
 | --- | --- | --- |
 | Centro de culata | Mecanizado del cuerpo, de CUL-01.1 a CUL-01.5 | La fila no fija caja de puesto. El VF-4SS es comparador |
+| Centro de tapa | Mandrinado y planeado en un solo centro de mecanizado universal de 28 kW y 18.000 1/min | La ruta no fija caja de puesto. Cabezal, barras y fresa trabajan en ese centro; no se añade mandrinadora |
 | Torno de extremos | CIG-01 y CIG-02E | La fila no fija caja de puesto. El ST-30LY es comparador de extremos y no mecaniza las muñequillas |
 | Torno excéntrico | CIG-02M, muñequillas con la estación M-R1 | Entre platos ≥900 mm, volteo sobre bancada mayor que Ø523,555195 mm, volteo sobre carro ≥380 mm, dos lunetas Ø180 mm con carcasa Ø240 mm y M-R1 |
 | Centro de taladrado | CIG-02T | La fila no fija caja de puesto |
@@ -199,6 +204,88 @@ máquina seleccionada.
 | Rectificadora orbital | CIG-04 | La fila no fija caja de puesto. Ø650 mm es la muela |
 | Equilibradora | CIG-05 | La fila no fija caja de puesto |
 | Lavado | CUL-03 en la culata, cámara individual; CIG-06 en el cigüeñal, lote de seis | La fila no fija la cifra de la caja. EcoCflex 3L y PowerJet 960 son comparadores |
+
+## Recuento nominal de puestos
+
+Se calculan unidades iguales de cada puesto para **300.000 piezas buenas
+al año de culata, de cigüeñal y de tapa**. La apertura BASE ya documentada
+en [cadencia-objetivo.json](../results/emplazamiento/cadencia-objetivo.json)
+es de 5.640–5.664 h/año: tres turnos nominales de ocho horas. Se usa como
+referencia común la menor apertura, **5.640 h/año**, equivalente a
+**67,68 s por pieza buena objetivo**. Esta elección no selecciona municipio
+ni modifica el estudio de emplazamiento.
+
+Para cada puesto se suma la residencia de las operaciones que lo ocupan y
+se divide entre las piezas simultáneas de su ciclo. El número es
+`techo(300.000 × residencia equivalente / (5.640 × 3.600))`.
+Se suman antes del redondeo las dos operaciones del torno de extremos y
+las dos recepciones del recurso común. En bancos y control, «unidades»
+significa puestos equivalentes; no número de operarios.
+
+<!-- recuento-puestos:inicio -->
+| Puesto | Operaciones | Residencia equivalente, s/pieza | Unidades iguales |
+| --- | --- | ---: | ---: |
+| Recepción común de culata y cigüeñal | CUL-R, CIG-R | 420,000 | 7 |
+| Centro de culata | CUL-01.1, CUL-01.2, CUL-01.3, CUL-01.4, CUL-01.5G, CUL-01.5C | 175569,146 | 2595 |
+| Banco de desbarbado de culata | CUL-02 | 280,000 | 5 |
+| Lavado de culata | CUL-03 | 170,000 | 3 |
+| Control final de culata | CUL-04 | 660,000 | 10 |
+| Torno de extremos | CIG-01, CIG-02E | 891,376 | 14 |
+| Torno de CIG-02A (apoyos) | CIG-02A | 457,069 | 7 |
+| Torno excéntrico | CIG-02M | 5973,833 | 89 |
+| Centro de taladrado | CIG-02T | 461,754 | 7 |
+| Banco de conductos | CIG-02D | 1014,133 | 15 |
+| Inducción, sin R | CIG-03 | 807,914 | 12 |
+| Rectificadora orbital | CIG-04 | 971,540 | 15 |
+| Equilibradora | CIG-05 | 499,266 | 8 |
+| Lavado de cigüeñal (lote de seis) | CIG-06 | 33,667 | 1 |
+| Control final de cigüeñal | CIG-07 | 540,000 | 8 |
+| Centro de tapa | Tapa (filas 1–11) | 228,850 | 4 |
+<!-- recuento-puestos:fin -->
+
+La residencia del centro de tapa suma las once filas de su ruta: 228,85 s.
+Cada una de sus cuatro unidades hace mandrinado y planeado. CIG-02A se
+cuenta aparte del torno excéntrico y no hereda su envolvente M-R1.
+Los controles auxiliares de cada operación ya están en su residencia;
+las filas de control final cuentan solamente CUL-04 y CIG-07.
+
+El centro de culata consume el **barrido parcial** de CUL-01.3 de la tabla
+vigente, 173.260,432 s. Queda reserva lateral sin retirar: sus unidades no
+demuestran la fabricación de una culata completa. La alternativa CNC+EDM
+excluye esa esfera y conserva la residencia de EDM abierta; no se suma a
+esta base ni se toma como cero. CIG-02M consume **5.973,833 s hasta Ø60,6 mm**,
+sin el antecedente axial ni el acabado a Ø60,0 mm. Su tiempo adoptable
+sigue vacío.
+
+La inducción cuenta 807,914 s **sin R**. La [ruta térmica](rutas-fabricacion.md#datos-del-baño-y-del-horno)
+conserva **R de estudio = 26.664,863 s**, suma de carga, calentamiento,
+permanencia, enfriamiento exterior y descarga para una pieza. No se añade
+íntegro a la máquina de inducción ni se convierte en número de hornos:
+no es su ocupación, y la carga compartida sigue sin adoptarse. El resultado
+mantiene los cinco tramos y el número de hornos sin determinar.
+
+El lavado de cigüeñal usa 202 s por ciclo de seis, es decir, 202/6 s por
+pieza antes de redondear. El lote no significa seis lavadoras. No se añade
+la espera de formación de lote, cuyo intervalo de llegada no está fijado.
+La tapa no tiene recepción, lavado ni control separado cuantificado en su ruta.
+
+Este es un **recuento nominal con residencias de estudio**, sin preparación
+amortizada, pérdidas de disponibilidad, velocidad o rechazo. Supone que las
+300.000 piezas procesadas son buenas; no acredita esa producción. Preparación,
+pérdidas y los términos abiertos deberán incorporarse al dimensionamiento
+industrial. Tampoco asigna cajas en metros ni superficies.
+
+El contraste externo del criterio usa [Cesarotti y otros, diseño de sistemas con OEE](https://doi.org/10.5772/56089):
+carga anual dividida entre tiempo disponible por equipo, con las pérdidas
+que correspondan. La [OPC Foundation](https://reference.opcfoundation.org/specs/OPC-40501-1/c-2-4)
+distingue disponibilidad, efectividad y calidad; ninguna de esas fuentes
+justifica introducir un factor universal en este caso. Los factores 0,8–1,5
+de las rutas son sensibilidad de duración, no OEE.
+
+El [resultado reproducible](../results/fabricacion/recuento-puestos.json)
+conserva los recuentos por calendario y las huellas de las entradas.
+Se recalcula la tabla y el JSON con
+`scripts/uv.ps1 run --locked python scripts/calcular_recuento_puestos.py`.
 
 ## Forma del flujo y orientación
 
@@ -303,8 +390,9 @@ sin superficie asignada por área ni comprobación de suficiencia.
 | Encaje del mismo programa en las dos cajas | Medir recorridos, cruces y acceso a equipos sin duplicar superficies | Forma y dimensiones de la nave; no se conservará la caja a costa de omitir funciones |
 
 Los pendientes propios de cada operación y de calidad se detallan en las
-rutas. No se han calculado superficies, capacidad, recursos, consumos o
-costes nuevos, ni se han actualizado los resultados del emplazamiento.
+rutas. El recuento nominal de puestos no acredita capacidad industrial.
+No se han calculado superficies, consumos o costes nuevos ni se han
+actualizado los resultados del emplazamiento.
 
 ## Fuentes y alcance de la consulta
 

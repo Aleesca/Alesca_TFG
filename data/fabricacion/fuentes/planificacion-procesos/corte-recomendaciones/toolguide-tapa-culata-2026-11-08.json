@@ -1,6 +1,15 @@
 {
   "fecha": "2026-11-08",
   "pieza": "Tapa culata",
+  "puesto_estudio": {
+    "recurso": "centro_tapa",
+    "maquina": "Centro de mecanizado universal 28 kW, 18000 1/min",
+    "operaciones": ["mandrinado", "planeado"],
+    "criterio": "Un único tipo de puesto para las once filas de la ruta. La asignación al mandrinado es decisión de estudio; maquina_consulta conserva la respuesta original de ToolGuide.",
+    "residencias_filas_s": [30, 13.20, 30, 15.83, 30, 16.49, 30, 3.32, 30, 0.01, 30],
+    "residencia_total_s": 228.85,
+    "fuente_residencia": "docs/rutas-fabricacion.md#ruta-de-fabricación-de-la-tapa-de-culata"
+  },
   "material_pieza": {
     "especificacion_consulta": "EN 1706 AC-46000-D-F, EN AC-Al Si9Cu3(Fe), inyección a alta presión, estado F",
     "estandar_toolguide": "Estándares de materiales -> Nacional -> UNE",
@@ -30,6 +39,12 @@
   },
   "lista_tool_library": {
     "espacio_trabajo": "My workspace",
+    "maquina_en_descripcion_ensamblajes": {
+      "fecha": "2026-11-09",
+      "maquina": "Centro de mecanizado universal 28 kW, 18000 1/min",
+      "alcance": "Asignación de estudio añadida a Description en los tres ensamblajes existentes. No es un componente de herramienta ni una selección de marca. Se conserva la lista en la cuenta para obtener los PDF después.",
+      "aviso_guardado_fresado": "Tool Library avisa de parámetros obligatorios sin definir que impiden usar correctamente el ensamblaje en una exportación a un sistema consumidor. Se confirma el guardado de la descripción; no se completan esos parámetros ni se acredita la exportación."
+    },
     "captura_pantalla": "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toollibrary-tapa-culata-lista-2026-11-08.png",
     "nota": "Tool Library no mezcla fresa y mandrino en un ensamblaje. La captura muestra abierto el ensamblaje de la barra CXS-06-06, con cabezal y plaquita 1125, y el nombre del ensamblaje de la barra CXS-06-08.",
     "ensamblajes": [

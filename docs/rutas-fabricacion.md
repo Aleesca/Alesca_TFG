@@ -1062,6 +1062,12 @@ Esta ruta define la secuencia de mecanizado de la tapa de culata a partir de la 
 
 ### Operaciones y parámetros de corte
 
+El puesto de la tapa es un centro de mecanizado universal de 28 kW y
+18.000 1/min. Hace tanto el mandrinado como el planeado con el cabezal,
+las barras y la fresa ya elegidos; no hay una mandrinadora aparte.
+La máquina del mandrinado es una asignación de este estudio, no una
+recomendación devuelta por ToolGuide.
+
 1. **Ampliación y mandrinado de los 7 taladros pasantes ($\varnothing 7\text{ mm} \to \varnothing 10\text{ mm}$, profundidad $11,5\text{ mm}$):**
    - ToolGuide no devolvió herramienta. El cierre es CoroBore® 824 XS. El cabezal `C3-R824XS06-016` ajusta 1 mm en radio. La barra `CXS-06-06 030TC05` tiene mango de 6 mm, $D_\min = 6\text{ mm}$ y anchura funcional 3 mm, así que corta de $\varnothing 6\text{ mm}$ a $\varnothing 8\text{ mm}$. La barra `CXS-06-08 030TC05` tiene el mismo mango y $D_\min = 8\text{ mm}$, y con el mismo ajuste llega a $\varnothing 10\text{ mm}$. El asiento admite `TCEX 05 01 01L-F`; esa plaquita no existe en H10. Se usa `TCEX 05 01 01L-F 1125`.
    - La ficha de la 1125 publica, para el grupo que muestra, $a_p = 0,05\text{–}0,80\text{ mm}$, $f_n = 0,05\text{ mm/rev}$ y $v_c = 200\text{ m/min}$. Con $a_p \le 0,80\text{ mm}$ hacen falta tres pasadas: $\varnothing 7 \to 8\text{ mm}$ ($0,50\text{ mm}$), $\varnothing 8 \to 9,6\text{ mm}$ ($0,80\text{ mm}$) y $\varnothing 9,6 \to 10\text{ mm}$ ($0,20\text{ mm}$). La longitud de corte es 12,5 mm. Los siete taladros de cada pasada suman 13,20 s, 15,83 s y 16,49 s. El cambio de barra y el segundo ajuste del cabezal usan los mismos 30 s de manipulación. ToolGuide no devolvió máquina.
@@ -1077,11 +1083,11 @@ Esta ruta define la secuencia de mecanizado de la tapa de culata a partir de la 
 | Fase / Op. | Operación | Referencia y amarre | Herramienta | Plaquita | Máquina | Condiciones de corte | Residencia (s) |
 | :---: | :--- | :--- | :--- | :--- | :--- | :--- | :---: |
 | 1 | Amarre | A, tres contactos en el plano de entrada; B, dos contactos en la cara de normal exterior −X; C, un contacto. Tres aprietes de 2.500 N sobre la junta | — | — | — | Manual, 30 s por manipulación | 30,0 |
-| 2 | Mandrinado $\varnothing 7 \to 8\text{ mm}$, siete taladros | A, B y C. Los tres aprietes de 2.500 N siguen puestos | `C3-R824XS06-016` + `CXS-06-06 030TC05` | `TCEX 05 01 01L-F 1125` | — ToolGuide no devolvió máquina | $v_c = 200\text{ m/min}$, $f_n = 0,05\text{ mm/rev}$, $a_p = 0,50\text{ mm}$ | 13,20 |
+| 2 | Mandrinado $\varnothing 7 \to 8\text{ mm}$, siete taladros | A, B y C. Los tres aprietes de 2.500 N siguen puestos | `C3-R824XS06-016` + `CXS-06-06 030TC05` | `TCEX 05 01 01L-F 1125` | Centro de mecanizado universal 28 kW, 18 000 1/min | $v_c = 200\text{ m/min}$, $f_n = 0,05\text{ mm/rev}$, $a_p = 0,50\text{ mm}$ | 13,20 |
 | 3 | Cambio a la barra de $\varnothing 8\text{ mm}$ | Mismo amarre | `CXS-06-08 030TC05` en el mismo cabezal | La misma plaquita | — | Manual, 30 s | 30,0 |
-| 4 | Mandrinado $\varnothing 8 \to 9,6\text{ mm}$, siete taladros | Mismo amarre | `C3-R824XS06-016` + `CXS-06-08 030TC05` | `TCEX 05 01 01L-F 1125` | — | $v_c = 200\text{ m/min}$, $f_n = 0,05\text{ mm/rev}$, $a_p = 0,80\text{ mm}$ | 15,83 |
+| 4 | Mandrinado $\varnothing 8 \to 9,6\text{ mm}$, siete taladros | Mismo amarre | `C3-R824XS06-016` + `CXS-06-08 030TC05` | `TCEX 05 01 01L-F 1125` | Centro de mecanizado universal 28 kW, 18 000 1/min | $v_c = 200\text{ m/min}$, $f_n = 0,05\text{ mm/rev}$, $a_p = 0,80\text{ mm}$ | 15,83 |
 | 5 | Ajuste del cabezal a $\varnothing 10\text{ mm}$ | Mismo amarre | El mismo | La misma plaquita | — | Manual, 30 s | 30,0 |
-| 6 | Mandrinado $\varnothing 9,6 \to 10\text{ mm}$, siete taladros | Mismo amarre | `C3-R824XS06-016` + `CXS-06-08 030TC05` | `TCEX 05 01 01L-F 1125` | — | $v_c = 200\text{ m/min}$, $f_n = 0,05\text{ mm/rev}$, $a_p = 0,20\text{ mm}$ | 16,49 |
+| 6 | Mandrinado $\varnothing 9,6 \to 10\text{ mm}$, siete taladros | Mismo amarre | `C3-R824XS06-016` + `CXS-06-08 030TC05` | `TCEX 05 01 01L-F 1125` | Centro de mecanizado universal 28 kW, 18 000 1/min | $v_c = 200\text{ m/min}$, $f_n = 0,05\text{ mm/rev}$, $a_p = 0,20\text{ mm}$ | 16,49 |
 | 7 | Retirar los tres aprietes y poner el de 7.500 N en la posición 1 | $(−114,100; −39,250; 86,950)\text{ mm}$. A, B y C se mantienen | — | — | — | Manual, 30 s | 30,0 |
 | 8 | Planeado de la junta fuera del disco de la posición 1 | Pasada única de 1,5 mm. La segunda recomendación es CoroMill® 200 `RA200-114R38-13M` | CoroMill® 245 `R245-160Q40-12H` | `R245-12 T3 E-AL H10`. Segunda: `RCKT 13 04 00-WM H10F` | Centro de mecanizado universal 28 kW, 18 000 1/min | $v_c = 830\text{ m/min}$, $n = 1.620\text{ rpm}$, $f_z = 0,242\text{ mm}$, $v_f = 6.260\text{ mm/min}$, $a_e = 135\text{ mm}$ | 3,32 |
 | 9 | Traslado del apriete de 7.500 N a la posición 2 | $(−9,700; −33,650; 86,163)\text{ mm}$. A, B y C se mantienen | — | — | — | Manual, 30 s | 30,0 |
@@ -1531,7 +1537,9 @@ veces el nominal exploran duración, sin cubrir colisiones ni errores de modelo.
 Preparación se reserva por fila y se amortiza en lotes de lanzamiento de 20
 para recursos individuales; en lavado CIG el lote es seis. Se conserva
 preparación independiente incluso cuando compartirla pudiera reducirla.
-El resultado calculado no selecciona número de máquinas ni personal.
+El resultado de tiempos no selecciona dotación industrial ni personal.
+El [recuento de estudio por puesto](distribucion-planta.md#recuento-nominal-de-puestos)
+usa estas residencias y conserva sus términos abiertos.
 
 La suma que consume el barrido parcial medido de culata es 176889,146 s; queda reserva lateral sin retirar. No es la
 alternativa lateral: su subtotal conocido queda en el resultado, sin
