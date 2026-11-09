@@ -83,21 +83,22 @@
       "id": "CUL-01.3",
       "recurso": "centro_culata",
       "caso": "CUL-A",
-      "proceso_s": 50.738,
+      "proceso_s": 62.738,
       "auxiliares_s": {
-        "aproximacion": 60,
+        "aproximacion": 40,
+        "indexado_b180": 20,
         "cambios": 24,
-        "manipulacion": 90,
-        "control": 90
+        "manipulacion": 0,
+        "control": 60
       },
-      "residencia_s_pieza": 314.738,
+      "residencia_s_pieza": 206.738,
       "intervalo_escenario_s": [
-        251.79,
-        472.107
+        165.39,
+        310.107
       ],
       "piezas_simultaneas": 1,
-      "ocupacion_s_ciclo": 314.738,
-      "ocupacion_equivalente_s_pieza": 314.738,
+      "ocupacion_s_ciclo": 206.738,
+      "ocupacion_equivalente_s_pieza": 206.738,
       "preparacion_s_lote": 900,
       "piezas_lote_preparacion": 20,
       "preparacion_amortizada_s_pieza": 45.0
@@ -519,13 +520,13 @@
   ],
   "totales": {
     "CUL": {
-      "residencia_secuencial_s_sin_colas": 3943.452,
+      "residencia_secuencial_s_sin_colas": 3835.452,
       "preparacion_amortizada_s_pieza": 450.0,
       "adicion_no_resuelta": "esperas por recursos",
       "consumo": "Dimensiona el planeado de los dos planos de junta laterales F004/F251 según ToolGuide con preforma de rebajes fundidos R6 y reserva localizada en juntas. La alternativa previa de microfresado Ø5 y EDM queda como antecedente de contraste.",
       "ocupacion_por_recurso_s_pieza": {
         "banco_culata": 280.0,
-        "centro_culata": 2623.452,
+        "centro_culata": 2515.452,
         "lavadora_culata": 170.0,
         "metrologia_culata": 660.0,
         "recepcion": 210.0
@@ -698,7 +699,7 @@
     "expresion_residencia_culata": "subtotal_conocido_culata.residencia_secuencial_s_sin_EDM_ni_colas + T_residencia_EDM + T_esperas_recursos",
     "tiempo_edm_s": null,
     "planificacion_EDM": "data/fabricacion/comprobacion-edm-laterales.json#/planificacion_temporal",
-    "criterio": "La tabla numérica usa el barrido parcial medido de la esfera como referencia. Esta alternativa lo excluye una sola vez y enlaza el CNC desarrollado. T_EDM_laterales agrupa trabajo de varios recursos; no sumarlo íntegro como residencia de pieza ni duplicar transferencia, preparación o fabricación de electrodos. El subtotal no es una reducción de ciclo demostrada; los términos desconocidos no son cero."
+    "criterio": "Antecedente PF-CUL-02 descartado por sobreingeniería e inviabilidad de ciclo (microfresado de 172.768 s / 229.903 s y EDM de 78 h con 1.692 a 5.361 máquinas). Se conserva documentado como contraste de la hipótesis anterior, sin sumar a la ruta adoptada ni sustituir términos pendientes por cero."
   },
   "cribas_limites_esenciales": {
     "acabado_plano_por_area_s": 143392.597,

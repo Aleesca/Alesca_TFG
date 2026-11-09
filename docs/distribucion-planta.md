@@ -208,11 +208,11 @@ máquina seleccionada.
 ## Recuento nominal de puestos
 
 El replanteamiento de los laterales descrito en la [ruta de culata](rutas-fabricacion.md#culata)
-usa otra hipótesis de suministro. Los recuentos y superficies de las
-alternativas CNC–EDM que siguen corresponden a PF-CUL-02 y sirven como
-contraste de aquella alternativa; no dimensionan la nueva ruta ni deben
-interpretarse como equipos seleccionados para la planta. Su actualización
-requiere definir el fresado y cualquier operación local que resulte necesaria.
+incorpora la hipótesis de suministro de preforma con rebajes R6 conservados de fundición
+y mecanizado enfocado a los planos de junta F004/F251 (CoroMill 245 Ø76 mm) junto con
+desahogo local de extremo (CoroMill Dura Ø25 mm). Los recuentos y superficies de las
+alternativas CNC–EDM masivas anteriores corresponden a la preforma PF-CUL-02 y quedan
+documentados como antecedente de contraste descartado; no dimensionan la ruta adoptada.
 
 Se calculan unidades iguales de cada puesto para **300.000 piezas buenas
 al año de culata, de cigüeñal y de tapa**. La apertura BASE ya documentada
@@ -233,7 +233,7 @@ significa puestos equivalentes; no número de operarios.
 | Puesto | Operaciones | Residencia equivalente, s/pieza | Unidades iguales |
 | --- | --- | ---: | ---: |
 | Recepción común de culata y cigüeñal | CUL-R, CIG-R | 420,000 | 7 |
-| Centro de culata | CUL-01.1, CUL-01.2, CUL-01.3, CUL-01.4, CUL-01.5G, CUL-01.5C | 2623,452 | 39 |
+| Centro de culata | CUL-01.1, CUL-01.2, CUL-01.3, CUL-01.4, CUL-01.5G, CUL-01.5C | 2515,452 | 38 |
 | Banco de desbarbado de culata | CUL-02 | 280,000 | 5 |
 | Lavado de culata | CUL-03 | 170,000 | 3 |
 | Control final de culata | CUL-04 | 660,000 | 10 |
@@ -256,17 +256,20 @@ cuenta aparte del torno excéntrico y no hereda su envolvente M-R1.
 Los controles auxiliares de cada operación ya están en su residencia;
 las filas de control final cuentan solamente CUL-04 y CIG-07.
 
-El centro de culata consume **2.623,452 s de residencia equivalente por pieza**
-con la hipótesis de suministro de preforma con rebajes R6 conservados de fundición
-y reserva localizada en planos de junta F004/F251, dimensionando **39 centros de mecanizado**
-nominales para la cadencia de 300.000 piezas/año en apertura base (5.640 h).
-La alternativa previa de microfresado Ø5 (173.260 s) y EDM (con 1.692 a 5.361 unidades)
-queda documentada a continuación como antecedente de contraste descartado por sobreingeniería
-y desproporción de ciclo frente a un proceso de fabricación automotriz viable.
+El centro de culata consume **2.515,452 s de residencia equivalente por pieza**
+con la hipótesis de preforma con rebajes R6 conservados de fundición y reserva localizada
+en planos de junta F004/F251, dimensionando **38 centros de mecanizado** nominales
+(100 % disponibilidad y calidad) para la cadencia de 300.000 piezas/año en apertura base (5.640 h).
+Bajo hipótesis industriales típicas de OEE (disponibilidad del 85 % y salida buena del 98 %,
+factor global 0,833), la dotación requerida es de **45 centros de mecanizado**.
+El equipo requiere cinemática de 4 ejes (centro horizontal con pallet indexable B o centro
+vertical con mesa rotativa 4º eje) para permitir el indexado B 180° y las familias inclinadas de guías/asientos.
 CIG-02M consume **5.973,833 s hasta Ø60,6 mm**, sin el antecedente axial ni el acabado
 a Ø60,0 mm. Su tiempo adoptable sigue vacío.
 
-Para la alternativa lateral CNC+EDM, la [sensibilidad de carga EDM](../data/fabricacion/carga-edm-culata-sensibilidad.json)
+### Antecedente PF-CUL-02 de laterales (descartado)
+
+Para la alternativa lateral CNC+EDM de PF-CUL-02, la [sensibilidad de carga EDM](../data/fabricacion/carga-edm-culata-sensibilidad.json)
 aplica las nueve parejas de tasas hipotéticas de la ficha EDM al mismo
 objetivo anual y calendario. Con disponibilidad y salida buena ideales del
 100 %, arroja entre 1.692 y 5.361 unidades EDM paralelas según la pareja

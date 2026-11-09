@@ -48,28 +48,28 @@
         "CUL-01.5G",
         "CUL-01.5C"
       ],
-      "residencia_equivalente_s_pieza": 2623.452,
-      "unidades_nominales": 39,
+      "residencia_equivalente_s_pieza": 2515.452,
+      "unidades_nominales": 38,
       "unidades_por_calendario": [
         {
           "espacio_id": "ESP-CYL-01",
           "horas_nominales": 5664,
-          "unidades": 39
+          "unidades": 38
         },
         {
           "espacio_id": "ESP-ARA-01",
           "horas_nominales": 5640,
-          "unidades": 39
+          "unidades": 38
         },
         {
           "espacio_id": "ESP-ARA-03",
           "horas_nominales": 5640,
-          "unidades": 39
+          "unidades": 38
         },
         {
           "espacio_id": "ESP-CYL-04",
           "horas_nominales": 5640,
-          "unidades": 39
+          "unidades": 38
         }
       ]
     },
@@ -530,7 +530,7 @@
     "Las unidades de bancos y controles son puestos equivalentes, no máquinas seleccionadas ni operarios. No se fijan cajas en metros, superficies, transporte o montaje."
   ],
   "huellas_sha256": {
-    "data/fabricacion/tiempos-ruta-estudio.json": "5402c992fb736bd122e9a2f56aadd3444ee8cf50f547e74768d0a13940df8715",
+    "data/fabricacion/tiempos-ruta-estudio.json": "850fc734053f0f84f1b4356f70560bf0cf373c1ac038feb655f8e3a2967b9fcc",
     "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-tapa-culata-2026-11-08.json": "20ef687a2e47d1a77e56f735f3eb2cc28377423de39439a643860764a659fffe",
     "results/emplazamiento/cadencia-objetivo.json": "31a724c3c303b1869b2399526856f25b190a000ba8cd29afb5ca482531fe6180",
     "scripts/calcular_recuento_puestos.py": "3d93fa05c836e69ec77c4c0c1f6698e1ddcb8d8458146a32ff83a47c3657dbc2"

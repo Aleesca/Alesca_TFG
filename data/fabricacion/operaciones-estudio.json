@@ -75,7 +75,7 @@
     "espera_lote": "Para llegadas equiespaciadas cada a segundos, lote seis: espera media 2,5a, máxima 5a; no se fija a ni se simula planta."
   },
   "recursos": {
-    "centro_culata": "VF-4SS comparador; función necesaria BT40, ≥12000 rpm, útil indexable para ejes inclinados y lateral; recorridos y espacio con útil por verificar.",
+    "centro_culata": "Centro de mecanizado horizontal con pallet indexable (eje B) o centro vertical con 4º eje indexador integrado para giro B180° y mecanizado de laterales y ejes inclinados; cono BT40, ≥12000 rpm. VF-4SS actúa como comparador de envolvente y husillo; el indexado de laterales y familias inclinadas requiere eje B.",
     "torno_extremos": "ST-30LY-EU comparador dimensional, BMT65; sin demostrar curva de par ni accesos.",
     "torno_munones": "Máquina funcional de doble plato. La envolvente vigente está en docs/rutas-fabricacion.md: entre platos ≥900 mm, volteo sobre bancada mayor que Ø523,555195 mm, sobre carro ≥380 mm, dos lunetas de anillo Ø180 mm con carcasa Ø240 mm y estación M-R1. El mínimo previo de Ø520 mm y el giro ≥497,1 mm no contienen ese relevo. La brida de Ø69,650 mm no sustituye la medida. Ninguna ficha comercial queda seleccionada.",
     "torno_excentrico": "Máquina funcional según ficha, no función atribuida al torno comparador.",
@@ -85,6 +85,7 @@
   },
   "fuentes": {
     "toolguide": "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-2026-10-28.json",
+    "toolguide_lateral_ra": "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-lateral-ra-2026-11-02.json",
     "perfilador": "data/fabricacion/perfilador-cajas.json",
     "procesos": "data/fabricacion/soluciones-procesos-posteriores.json",
     "acceso_lateral": "data/fabricacion/acceso-parcial-fresa-esferica-laterales.json",
@@ -153,23 +154,24 @@
       "funcion": "Ambos laterales F004/F251",
       "recurso": "centro_culata",
       "caso": "CUL-A",
-      "herramienta": "CoroMill 245 RA245-076R25-12H con ocho plaquitas R245-12 T3 E-AL H10; desahogo local complementario si se requiere",
-      "condiciones": "ToolGuide lateral Ra: desbaste vc=877 m/min, fz=0.241, ap=1.5 mm; acabado vc=916 m/min, fz=0.193, ap=0.5 mm",
+      "herramienta": "CoroMill 245 RA245-076R25-12H (8 plaquitas R245-12 T3 E-AL H10) en tramo de bocas F004/F251 (X=-510..-50 mm) y fresa de mango CoroMill Dura Ø25 (1K233-2500-200-NB H10F) en desahogo local del extremo (X=-566..-510 mm)",
+      "condiciones": "ToolGuide lateral Ra: desbaste vc=877 m/min, fz=0.241, ap=1.5 mm; acabado vc=916 m/min, fz=0.193, ap=0.5 mm (50,738 s total ambos lados). Desahogo local Ø25 mm: 2 pasadas a vf=4000 mm/min (12 s total ambos lados).",
       "modelo": "fresado_laterales",
       "base": null,
       "auxiliares_s": {
-        "aproximacion": 60,
+        "aproximacion": 40,
+        "indexado_b180": 20,
         "cambios": 24,
-        "manipulacion": 90,
-        "control": 90
+        "manipulacion": 0,
+        "control": 60
       },
       "preparacion_s_lote": 900,
       "lote": 1,
-      "limite": "Consulta ToolGuide 25,369 s por lateral sobre envolvente de estudio (50,738 s ambos laterales). Hipótesis de preforma con rebajes R6 conservados de fundición y reserva localizada en planos de junta F004/F251. La alternativa previa de microfresado Ø5 y EDM queda como antecedente de contraste.",
+      "limite": "Planeado de bocas según consulta ToolGuide 25,369 s/lateral (50,738 s total) sin colisión en el tramo de bocas X=-510..-50 mm comprobado en muestreo, más 12,0 s de desahogo local con fresa Ø25 en el extremo X=-566..-510 mm donde el plato Ø76 interferiría. Auxiliares justifican 144 s sin doble cómputo de amarre (manipulación 0 por compartir CUL-A con CUL-01.2 y CUL-01.4). Hipótesis de suministro: fundición con rebajes R6 y reserva localizada en planos de junta F004/F251. Pendiente plano de suministro definitivo y validación de Ra e incertidumbre.",
       "antecedente_cnc_edm": {
-        "evidencia": "data/fabricacion/tiempos-laterales-desarrollados.json",
-        "edm": "data/fabricacion/comprobacion-edm-laterales.json",
-        "motivo_descarte": "Ciclos desproporcionados (48 h / 19288 s y 78 h EDM) y sobreingeniería frente a la hipótesis de fundición con rebajes R6 y fresado de planos de junta."
+        "motivo_descarte": "Cambio de hipótesis de suministro hacia preforma con rebajes R6 conservados de fundición y reserva en juntas. Los antecedentes exploratorios quedan descartados por desproporción de ciclo e inviabilidad industrial frente a una línea automotriz: esfera Ø5 (172.768,432 s de corte parcial), CNC lateral desarrollado ALB225 (229.903 s de residencia equivalente, 4.078 centros) y electroerosión masiva (78 h de ciclo, 1.692 a 5.361 unidades EDM en sensibilidad o 761 a 841 en predimensionamiento).",
+        "evidencia_cnc": "data/fabricacion/tiempos-laterales-desarrollados.json",
+        "evidencia_edm": "data/fabricacion/comprobacion-edm-laterales.json"
       }
     },
     {

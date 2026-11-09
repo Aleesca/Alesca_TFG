@@ -288,9 +288,12 @@ obtenidos por retirada de material de ella; ese ensayo aislado no comprueba
 fresa, husillo, amarre, orientación inclinada ni enlaces. Las comprobaciones
 del conjunto y los casos CUL-LAT-DESB y CUL-LAT-EDM que siguen son evidencia
 adicional, con sus propios límites. La reserva medida por sí sola no
-fundamenta número de pasadas, avances o tiempos. La tabla base de CUL-01.3
-usa la esfera parcial medida como referencia; la alternativa desarrollada enlaza
-los recorridos CNC y el modelo EDM sin sumar ambos escenarios.
+fundamenta número de pasadas, avances o tiempos. En la hipótesis anterior
+de PF-CUL-02, la tabla base de CUL-01.3 usaba la esfera parcial medida y la
+alternativa enlazaba los recorridos CNC ALB225 y EDM. Con la hipótesis refocalizada,
+CUL-01.3 dimensiona el planeado CoroMill 245 en el tramo de bocas F004/F251 y el
+desahogo local CoroMill Dura Ø25 en el extremo, quedando la esfera y la EDM como
+antecedentes descartados.
 El inventario BRep identifica los contornos completos de ambos planos,
 incluidos los huecos y las superficies adyacentes. Los estados de retirada
 por capas son objetivos geométricos ideales, cada lado desde la preforma;
@@ -1463,8 +1466,8 @@ manualmente por mango, salida y bloque de torreta en las entradas.
 | Recepción CUL-R | Durómetro y control del suministro; puesto de recepción | MAN-CUL | 120 / 210 |
 | 1 · CUL-01.1 | CoroMill Dura Ø25 H10F, Weldon Ø25; centro BT40, VF-4SS como comparador | CUL-BRUTO | 178,7 / 410,7 |
 | 2 · CUL-01.2 | CoroMill 245 Ø125 y Ø76 con árboles correspondientes; fresa Ø10 para despeje local | CUL-A | 32,7 / 276,7 |
-| 3 · CUL-01.3 | CoroMill 245 RA245-076R25-12H (8 plaquitas R245-12 T3 E-AL H10); desahogo local en CUL-A si se requiere | CUL-A | 50,7 / 314,7 |
-| 4 · CUL-01.4 | Misma fresa Ø5, interpolación de las catorce superficies parciales | CUL-A | 395,8 / 587,8 |
+| 3 · CUL-01.3 | CoroMill 245 Ø76 en bocas F004/F251 y fresa de mango Ø25 en extremo; amarre CUL-A | CUL-A | 62,7 / 206,7 |
+| 4 · CUL-01.4 | Fresa esférica funcional Ø5, interpolación de las catorce superficies parciales | CUL-A | 395,8 / 587,8 |
 | 5 · CUL-01.5G | Broca Ø5,8 y escariador especial Ø6,005 en pinza de precisión | CUL-CIERRES | 114,1 / 560,1 |
 | 5 · CUL-01.5C | Apertura Ø20 y perfiladores UT-CUL-P31/P35 en sus pinzas definidas | CUL-CIERRES | 117,4 / 473,4 |
 | 6 · CUL-02 | Rascador, fresa rotativa Ø3 y cepillo sin abrasivo desprendible; banco | MAN-CUL | 120 / 280 |
@@ -1489,15 +1492,20 @@ del mecanizado por función no acreditada; permanecen en limpieza y control.
 
 Para los **laterales**, se dimensiona el proceso sobre la hipótesis de suministro
 en que la fundición conserva los rebajes R6 y las reservas quedan localizadas
-en los planos de junta de las bocas de gases F004 y F251. El planeado se calcula
-a partir de la recomendación de [ToolGuide con Ra de estudio](../data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-lateral-ra-2026-11-02.json)
-(CoroMill 245 Ø76 mm, 25,369 s de corte por lateral para desbaste y acabado,
-sumando 50,738 s de corte para ambos lados y 314,738 s de residencia con
-aproximación, rotación de mesa B 180°, cambios de herramienta y control en proceso).
-Si el perfil de una arista o esquina exige desahogo local, se complementa con fresa
-de mango en el mismo amarre CUL-A. El barrido microscópico anterior con esfera Ø5 (172.768 s)
-y la electroerosión EDM completa de laterales quedan como antecedentes de contraste
-descartados por sobreingeniería frente a un proceso automotriz viable.
+en los planos de junta de las bocas de gases F004 y F251. La comprobación geométrica
+de acceso en Fusion demostró que el planeado con CoroMill 245 Ø76 mm (`RA245-076R25-12H`)
+no presenta colisiones en el tramo de bocas (X = −510…−50 mm, pasadas 2 a 8), con
+25,369 s de corte por lateral según [ToolGuide con Ra de estudio](../data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-lateral-ra-2026-11-02.json)
+(50,738 s total ambos lados para desbaste y acabado). En el extremo izquierdo (X = −566…−510 mm),
+donde la proximidad a la pared de distribución impide la entrada del plato Ø76 mm,
+el desahogo local se ejecuta con fresa de mango CoroMill Dura Ø25 mm (`1K233-2500-200-NB H10F`)
+en dos pasadas (12,0 s total para ambos lados), sumando 62,738 s de proceso.
+Los auxiliares en el amarre CUL-A suman 144 s (aproximación 40 s, rotación B 180° 20 s,
+cambios de herramienta 24 s, palpado 60 s, sin manipulación adicional al estar ya
+fijada la culata desde CUL-01.2), resultando en 206,738 s de residencia por pieza.
+El barrido microscópico anterior con esfera Ø5 (172.768 s) y la electroerosión EDM completa
+de laterales quedan como antecedentes de contraste descartados por sobreingeniería frente
+a un proceso automotriz viable.
 Las comprobaciones geométricas de acceso previas se conservan como referencia histórica;
 no dimensionan la ruta de entrega ni la dotación de la planta.
 

@@ -52,10 +52,9 @@ def main():
             )
             assert t > 12, "No se localizaron consultas de cierres"
         elif model == "fresado_laterales":
-            lateral_toolguide = read(
-                "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-lateral-ra-2026-11-02.json"
-            )
-            t = 2 * lateral_toolguide["resultado"]["tiempo_s_por_lateral"]
+            lateral_toolguide = read(inputs["fuentes"]["toolguide_lateral_ra"])
+            # Planeado de bocas (25,369 s * 2) + desahogo local extremo con fresa Ø25 (6 s * 2 = 12 s)
+            t = 2 * lateral_toolguide["resultado"]["tiempo_s_por_lateral"] + 12.0
         elif model == "laterales":
             lateral = read("data/fabricacion/cierre-geometria-proceso.json")["intencion_1"]
             # Solo los dominios medidos de la esfera; queda reserva fuera.
@@ -338,7 +337,7 @@ def main():
         "expresion_residencia_culata": "subtotal_conocido_culata.residencia_secuencial_s_sin_EDM_ni_colas + T_residencia_EDM + T_esperas_recursos",
         "tiempo_edm_s": edm["tiempo"]["valor_s"],
         "planificacion_EDM": "data/fabricacion/comprobacion-edm-laterales.json#/planificacion_temporal",
-        "criterio": "La tabla numérica usa el barrido parcial medido de la esfera como referencia. Esta alternativa lo excluye una sola vez y enlaza el CNC desarrollado. T_EDM_laterales agrupa trabajo de varios recursos; no sumarlo íntegro como residencia de pieza ni duplicar transferencia, preparación o fabricación de electrodos. El subtotal no es una reducción de ciclo demostrada; los términos desconocidos no son cero.",
+        "criterio": "Antecedente PF-CUL-02 descartado por sobreingeniería e inviabilidad de ciclo (microfresado de 172.768 s / 229.903 s y EDM de 78 h con 1.692 a 5.361 máquinas). Se conserva documentado como contraste de la hipótesis anterior, sin sumar a la ruta adoptada ni sustituir términos pendientes por cero.",
     }
     # Cribas de viabilidad: no sustituyen tiempos por trayectorias no verificadas.
     limits = inputs["limites_esenciales"]
