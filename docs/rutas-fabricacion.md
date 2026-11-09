@@ -1049,7 +1049,9 @@ obtiene el mismo estado EDM ideal de referencia y conserva los contactos; la ret
 EDM pasa a 29.326 mm³. Con las hipótesis anteriores, la [sensibilidad de
 carga](../data/fabricacion/tiempo-criba-lateral-27.json#/EDM_ideal_con_z60)
 da 622 EDM. Es una alternativa a las otras sensibilidades, no una suma;
-el corte efectivo, las conexiones entre tramos, la cobertura de electrodos
+los rectángulos publicados de la FORM P600 sumarían 5.351 m², antes de
+comprobar accesos y servicios sin duplicar. No es una superficie de nave.
+El corte efectivo, las conexiones entre tramos, la cobertura de electrodos
 y la calidad siguen sin estar demostrados. La [criba de electrodos](../data/fabricacion/acceso-planeado-27-z60-edm-fusion.json)
 deja 259,749 mm³ del objetivo sin intersección con sus barridos; el gap no
 está modelado y no se concluye que ese residuo sea imposible de erosionar.

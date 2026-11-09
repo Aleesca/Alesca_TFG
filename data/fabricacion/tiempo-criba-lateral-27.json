@@ -36,6 +36,8 @@
     "ocupacion_s_pieza": 35031.334459590544,
     "unidades_EDM": 622,
     "hipotesis": "Misma tasa, cuatro poses, auxiliares, intercambios, disponibilidad y salida buena del escenario previo; los tramos Ø27 se consideran retirados idealmente.",
-    "limites": "Comparacion exploratoria, sin capacidad de corte real de herramienta, cobertura de electrodos, vida ni mecanizados faltantes. No sumar con otras alternativas ni dimensionar compra."
+    "limites": "Comparacion exploratoria, sin capacidad de corte real de herramienta, cobertura de electrodos, vida ni mecanizados faltantes. No sumar con otras alternativas ni dimensionar compra.",
+    "suma_rectangulos_comparador_m2": 5351.1904,
+    "limite_superficie": "Suma de rectangulos publicados FORM P600, no superficie de nave; accesos, mantenimiento y zonas compartidas requieren verificarse sin duplicar."
   }
 }

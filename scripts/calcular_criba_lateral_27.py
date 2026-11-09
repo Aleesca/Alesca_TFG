@@ -62,4 +62,8 @@ out["EDM_ideal_con_z60"] = {
     "hipotesis": "Misma tasa, cuatro poses, auxiliares, intercambios, disponibilidad y salida buena del escenario previo; los tramos Ø27 se consideran retirados idealmente.",
     "limites": "Comparacion exploratoria, sin capacidad de corte real de herramienta, cobertura de electrodos, vida ni mecanizados faltantes. No sumar con otras alternativas ni dimensionar compra.",
 }
+out["EDM_ideal_con_z60"]["suma_rectangulos_comparador_m2"] = (
+    out["EDM_ideal_con_z60"]["unidades_EDM"] * capacity["huella_comparadora_EDM"]["superficie_rectangular_m2_por_equipo"]
+)
+out["EDM_ideal_con_z60"]["limite_superficie"] = "Suma de rectangulos publicados FORM P600, no superficie de nave; accesos, mantenimiento y zonas compartidas requieren verificarse sin duplicar."
 (ROOT / "data/fabricacion/tiempo-criba-lateral-27.json").write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
