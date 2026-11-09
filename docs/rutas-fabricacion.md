@@ -963,6 +963,18 @@ Las dependencias externas se conservan con esta consecuencia concreta:
 | Tecnología T5/cobre con Q netas, gap, lavado, desgaste y acabado, y control superficial tras EDM | Adoptar Qg/Qf o demostrar Ra ≤1,6 µm, geometría e integridad superficial en la pieza | Tiempo EDM paramétrico y aceptación de laterales; los comparadores de 6061 y el Ra de catálogo no los sustituyen |
 | Fabricación/control, disponibilidad y vida del juego de electrodos | Dar por disponibles los medios antes de transferir o amortizar su fabricación por una vida no comprobada | Recurso de electrodos separado; esperas y reposiciones explícitas, adicionales a la residencia base cuando procedan |
 
+Como contraste tecnológico, [Tsai, Lui y Chen (2002)](https://doi.org/10.2320/matertrans.43.199)
+estudian la influencia de las partículas de silicio en la tasa de retirada,
+la rugosidad y el desgaste durante la electroerosión de aleaciones Al–Si.
+Sus condiciones experimentales no acreditan tasas para la culata T5 ni su
+acabado. El [catálogo ONA QXF](https://metalteam.pl/wp-content/uploads/2024/01/qx3.pdf)
+anuncia un eje C opcional de hasta 50 kg; la tabla específica de la QX3F
+indica, sin embargo, un máximo de electrodo de 25 kg con eje C y 50 kg
+sin él. No demuestra que esa máquina admita el electrodo, el portaelectrodo
+y la interfaz aquí modelados. Hay que aclarar la discrepancia y comprobar
+el conjunto y la configuración concretos con el proveedor antes de adoptar
+una máquina.
+
 ### Acabado de las ocho cajas con perfilador especial
 
 Se define UT-CUL-P31 para escape y UT-CUL-P35 para admisión: perfiladores
