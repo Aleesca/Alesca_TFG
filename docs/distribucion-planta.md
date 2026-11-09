@@ -347,8 +347,11 @@ con el anterior y la reserva EDM aumenta 4.252,292 mm³. Con las mismas
 hipótesis del escenario de intercambio, descontar solo esos barridos CNC y
 añadir la erosión del volumen adicional da 2.559 centros CNC laterales y
 819 EDM. El [balance de la alternativa](../data/fabricacion/carga-edm-culata-sensibilidad.json#/alternativa_sin_acabado_cnc)
-conserva el resto de movimientos; no confirma el acceso, la tasa ni el
-acabado reales. Son recursos secuenciales y no se sustituyen entre sí.
+conserva el resto de movimientos. La comprobación de los conductores deja
+728,333 mm³ sin solapar respecto al objetivo ideal; como el gap no está
+modelado, la secuencia y el tiempo adicional necesario siguen abiertos.
+Tampoco confirma la tasa ni el acabado reales. Son recursos secuenciales
+y no se sustituyen entre sí.
 Para esta alternativa, el catálogo HELLER da aproximadamente 7,080 × 3,180 m
 para la HF 5500 FLEX con almacén de herramientas de cadena y filtro de banda de papel,
 incluidas plataformas cuando sean necesarias. Los 2.559 rectángulos suman

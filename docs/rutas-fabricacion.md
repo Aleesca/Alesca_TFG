@@ -999,6 +999,14 @@ retiraría 43.919,396 mm³, 4.252,292 mm³ más que antes. Es una opción de
 estudio; quedan por verificar la entrada del electrodo en la reserva nueva,
 la tecnología de descarga, el desgaste y la deformación. El resultado
 nominal no sustituye estos contrastes ni modifica los CAD de entrega.
+La [comprobación de acceso](../data/fabricacion/acceso-sin-acabado-lateral-fusion.json)
+no detecta invasión de la entrega ni del útil en las envolventes modeladas;
+sin embargo, tras sustraer los barridos de los cuatro conductores quedan
+728,333 mm³ del objetivo sin solapar. El modelo no incluye el gap: este
+resultado no prueba que sea imposible erosionarlos, pero tampoco acredita
+su retirada. Solo 13,353 mm³ del residuo intersectan las cajas R6. La
+unión de extremos se contrasta con tres posiciones intermedias, sin probar
+continuidad completa; el cabezal sigue siendo una envolvente funcional.
 
 ### Acabado de las ocho cajas con perfilador especial
 

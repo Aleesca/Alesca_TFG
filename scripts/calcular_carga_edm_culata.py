@@ -130,7 +130,7 @@ out["alternativa_sin_acabado_cnc"] = {
     "ocupacion_EDM_s_pieza": new_edm,
     "unidades_EDM": math.ceil(good * new_edm / (yield_fraction * hours * 3600 * availability)),
     "hipotesis": "Mismos auxiliares, preparacion, intercambio, disponibilidad 85%, salida buena 98% y tasa unica 6061. Solo se elimina barrido segmentado de dos acabados y se suma el volumen EDM adicional; no se descuentan otros movimientos. No se atribuye distinta calidad a la ruta.",
-    "limites": "Comparacion exploratoria con solidos ideales equivalentes y contactos conservados. El acceso del electrodo al estado modificado, descarga, rugosidad, desgaste, vida de electrodos y rigidez siguen pendientes. Las tasas experimentales no proceden del material ni geometria de esta pieza. No suma operaciones CNC adicionales, esperas o recursos de electrodos.",
+    "limites": "Comparacion exploratoria con solidos ideales equivalentes y contactos conservados; la cobertura con barridos de conductores deja 728,333 mm3 del objetivo sin solapamiento (ver acceso-sin-acabado-lateral-fusion.json), sin representar gap. La secuencia no esta cerrada y puede necesitar otras pasadas. Descarga, rugosidad, desgaste, vida de electrodos y rigidez siguen pendientes. Las tasas experimentales no proceden del material ni geometria de esta pieza. No suma operaciones CNC adicionales, esperas o recursos de electrodos.",
 }
 floor_width_m, floor_depth_m = 3.040, 2.830
 unit_floor_m2 = floor_width_m * floor_depth_m

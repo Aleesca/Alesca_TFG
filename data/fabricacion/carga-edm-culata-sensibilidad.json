@@ -130,7 +130,7 @@
     "ocupacion_EDM_s_pieza": 46118.752803472096,
     "unidades_EDM": 819,
     "hipotesis": "Mismos auxiliares, preparacion, intercambio, disponibilidad 85%, salida buena 98% y tasa unica 6061. Solo se elimina barrido segmentado de dos acabados y se suma el volumen EDM adicional; no se descuentan otros movimientos. No se atribuye distinta calidad a la ruta.",
-    "limites": "Comparacion exploratoria con solidos ideales equivalentes y contactos conservados. El acceso del electrodo al estado modificado, descarga, rugosidad, desgaste, vida de electrodos y rigidez siguen pendientes. Las tasas experimentales no proceden del material ni geometria de esta pieza. No suma operaciones CNC adicionales, esperas o recursos de electrodos."
+    "limites": "Comparacion exploratoria con solidos ideales equivalentes y contactos conservados; la cobertura con barridos de conductores deja 728,333 mm3 del objetivo sin solapamiento (ver acceso-sin-acabado-lateral-fusion.json), sin representar gap. La secuencia no esta cerrada y puede necesitar otras pasadas. Descarga, rugosidad, desgaste, vida de electrodos y rigidez siguen pendientes. Las tasas experimentales no proceden del material ni geometria de esta pieza. No suma operaciones CNC adicionales, esperas o recursos de electrodos."
   },
   "huella_comparadora_EDM": {
     "maquina": "GF AgieCharmilles FORM P 600",

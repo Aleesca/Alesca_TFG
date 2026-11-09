@@ -1,0 +1,327 @@
+{
+  "version_fusion": "2706.1.17",
+  "stock_fuera_de_preforma_mm3": 0,
+  "volumen_objetivo_diferencia_BRep_mm3": 43911.957623318514,
+  "volumen_objetivo_balance_volumetrico_mm3": 43919.39629404992,
+  "diferencia_BRep_menos_balance_mm3": -7.438670731404272,
+  "volumen_no_cubierto_por_union_conductores_mm3": 728.332617695561,
+  "intersecciones_residuo_cajas_R6": [
+    {
+      "lado": 1,
+      "caja_objetivo_mm": [
+        [
+          -332.418878305483,
+          90,
+          70.5591461723785
+        ],
+        [
+          -307.418878305483,
+          98,
+          76.55914617237852
+        ]
+      ],
+      "residuo_interseccion_mm3": 3.3422645689210606
+    },
+    {
+      "lado": 1,
+      "caja_objetivo_mm": [
+        [
+          -69.5188783054833,
+          90,
+          70.5591461723785
+        ],
+        [
+          -44.5188783054833,
+          98,
+          76.55914617237852
+        ]
+      ],
+      "residuo_interseccion_mm3": 3.334144015914583
+    },
+    {
+      "lado": -1,
+      "caja_objetivo_mm": [
+        [
+          -69.5188783054833,
+          -98,
+          70.5591461723785
+        ],
+        [
+          -44.5188783054833,
+          -90,
+          76.55914617237852
+        ]
+      ],
+      "residuo_interseccion_mm3": 3.3341440159140867
+    },
+    {
+      "lado": -1,
+      "caja_objetivo_mm": [
+        [
+          -332.418878305483,
+          -98,
+          70.5591461723785
+        ],
+        [
+          -307.418878305483,
+          -90,
+          76.55914617237852
+        ]
+      ],
+      "residuo_interseccion_mm3": 3.3422645689335506
+    }
+  ],
+  "envolvente_residuo_mm": [
+    [
+      -566.418878305483,
+      -97.99999999999997,
+      4.99999999999994
+    ],
+    [
+      -44.5188783054833,
+      97.99999999999997,
+      80.55914617237852
+    ]
+  ],
+  "particion_residuo_por_lado_z": [
+    {
+      "lado": -1,
+      "franja_z": "inferior",
+      "z_mm": [
+        -100,
+        7.5
+      ],
+      "volumen_mm3": 24.83189319998047
+    },
+    {
+      "lado": -1,
+      "franja_z": "centro",
+      "z_mm": [
+        7.5,
+        62.5
+      ],
+      "volumen_mm3": 219.95393115110318
+    },
+    {
+      "lado": -1,
+      "franja_z": "superior",
+      "z_mm": [
+        62.5,
+        200
+      ],
+      "volumen_mm3": 114.95712204052433
+    },
+    {
+      "lado": 1,
+      "franja_z": "inferior",
+      "z_mm": [
+        -100,
+        7.5
+      ],
+      "volumen_mm3": 24.831893199972985
+    },
+    {
+      "lado": 1,
+      "franja_z": "centro",
+      "z_mm": [
+        7.5,
+        62.5
+      ],
+      "volumen_mm3": 228.80065606359867
+    },
+    {
+      "lado": 1,
+      "franja_z": "superior",
+      "z_mm": [
+        62.5,
+        200
+      ],
+      "volumen_mm3": 114.95712204052323
+    }
+  ],
+  "bastidor_con_estado_alternativo_max_mm3": 0,
+  "poses": [
+    {
+      "lado": 1,
+      "dominio": "principal",
+      "conductor_estacion_20mm_con_reserva_mm3": 0,
+      "conductor_posicion_final_con_reserva_mm3": 22063.486200819978,
+      "conductor_barrido_con_reserva_mm3": 22063.486200819978,
+      "conductor_barrido_invasion_entrega_mm3": 0,
+      "conductor_barrido_util_bastidor_max_mm3": 0,
+      "volumen_objetivo_cubierto_secuencial_mm3": 22062.637718445425,
+      "muestras_5_10_15_fuera_union_extremos_mm3": [
+        0,
+        0,
+        0
+      ],
+      "separacion_Y_placa_preforma_util_bastidor_mm": 50.010999999999996,
+      "separacion_Z_cabezal_montaje_mm": 78.01099999999997,
+      "partes_no_cortantes_posicion_final": [
+        {
+          "parte": "placa_electrodo",
+          "preforma_mm3": 0,
+          "estado_alternativo_mm3": 0,
+          "util_y_bastidor_max_mm3": 0
+        },
+        {
+          "parte": "mango",
+          "preforma_mm3": 0,
+          "estado_alternativo_mm3": 0,
+          "util_y_bastidor_max_mm3": 0
+        },
+        {
+          "parte": "cabezal_requisito",
+          "preforma_mm3": 0,
+          "estado_alternativo_mm3": 0,
+          "util_y_bastidor_max_mm3": 0
+        }
+      ]
+    },
+    {
+      "lado": 1,
+      "dominio": "superior_oblicuo",
+      "conductor_estacion_20mm_con_reserva_mm3": 0,
+      "conductor_posicion_final_con_reserva_mm3": 478.5533999999991,
+      "conductor_barrido_con_reserva_mm3": 478.5533999999991,
+      "conductor_barrido_invasion_entrega_mm3": 0,
+      "conductor_barrido_util_bastidor_max_mm3": 0,
+      "volumen_objetivo_cubierto_secuencial_mm3": 438.03185416277483,
+      "muestras_5_10_15_fuera_union_extremos_mm3": [
+        0,
+        0,
+        0
+      ],
+      "separacion_Y_placa_preforma_util_bastidor_mm": 50.010999999999996,
+      "separacion_Z_cabezal_montaje_mm": 38.707217003071264,
+      "partes_no_cortantes_posicion_final": [
+        {
+          "parte": "placa_electrodo",
+          "preforma_mm3": 0,
+          "estado_alternativo_mm3": 0,
+          "util_y_bastidor_max_mm3": 0
+        },
+        {
+          "parte": "mango",
+          "preforma_mm3": 0,
+          "estado_alternativo_mm3": 0,
+          "util_y_bastidor_max_mm3": 0
+        },
+        {
+          "parte": "cabezal_requisito",
+          "preforma_mm3": 0,
+          "estado_alternativo_mm3": 0,
+          "util_y_bastidor_max_mm3": 0
+        }
+      ]
+    },
+    {
+      "lado": -1,
+      "dominio": "principal",
+      "conductor_estacion_20mm_con_reserva_mm3": 0,
+      "conductor_posicion_final_con_reserva_mm3": 20248.476729745104,
+      "conductor_barrido_con_reserva_mm3": 20248.476729745104,
+      "conductor_barrido_invasion_entrega_mm3": 0,
+      "conductor_barrido_util_bastidor_max_mm3": 0,
+      "volumen_objetivo_cubierto_secuencial_mm3": 20244.923578851955,
+      "muestras_5_10_15_fuera_union_extremos_mm3": [
+        0,
+        0,
+        0
+      ],
+      "separacion_Y_placa_preforma_util_bastidor_mm": 50.010999999999996,
+      "separacion_Z_cabezal_montaje_mm": 78.01099999999997,
+      "partes_no_cortantes_posicion_final": [
+        {
+          "parte": "placa_electrodo",
+          "preforma_mm3": 0,
+          "estado_alternativo_mm3": 0,
+          "util_y_bastidor_max_mm3": 0
+        },
+        {
+          "parte": "mango",
+          "preforma_mm3": 0,
+          "estado_alternativo_mm3": 0,
+          "util_y_bastidor_max_mm3": 0
+        },
+        {
+          "parte": "cabezal_requisito",
+          "preforma_mm3": 0,
+          "estado_alternativo_mm3": 0,
+          "util_y_bastidor_max_mm3": 0
+        }
+      ]
+    },
+    {
+      "lado": -1,
+      "dominio": "superior_oblicuo",
+      "conductor_estacion_20mm_con_reserva_mm3": 0,
+      "conductor_posicion_final_con_reserva_mm3": 478.55339999999956,
+      "conductor_barrido_con_reserva_mm3": 478.55339999999956,
+      "conductor_barrido_invasion_entrega_mm3": 0,
+      "conductor_barrido_util_bastidor_max_mm3": 0,
+      "volumen_objetivo_cubierto_secuencial_mm3": 438.0318541627995,
+      "muestras_5_10_15_fuera_union_extremos_mm3": [
+        0,
+        0,
+        0
+      ],
+      "separacion_Y_placa_preforma_util_bastidor_mm": 50.010999999999996,
+      "separacion_Z_cabezal_montaje_mm": 38.707217003071264,
+      "partes_no_cortantes_posicion_final": [
+        {
+          "parte": "placa_electrodo",
+          "preforma_mm3": 0,
+          "estado_alternativo_mm3": 0,
+          "util_y_bastidor_max_mm3": 0
+        },
+        {
+          "parte": "mango",
+          "preforma_mm3": 0,
+          "estado_alternativo_mm3": 0,
+          "util_y_bastidor_max_mm3": 0
+        },
+        {
+          "parte": "cabezal_requisito",
+          "preforma_mm3": 0,
+          "estado_alternativo_mm3": 0,
+          "util_y_bastidor_max_mm3": 0
+        }
+      ]
+    }
+  ],
+  "limites": "El contacto entre conductor y reserva es intencional. Se usa la union de extremos en 20 mm y se comprueban tres posiciones intermedias, lo que no demuestra continuidad completa. Placa y mango se comprueban en posicion final y se alejan hacia fuera; cabezal queda sobre montaje y asciende con las envolventes de estudio. La diferencia booleana y el balance volumetrico no coinciden y se conservan sin atribuir causa. No es simulacion de descarga, gap, deformacion, vibracion ni certificacion de maquina.",
+  "script": "scripts/fusion_comprobar_acceso_lateral_sin_acabado.py",
+  "fuentes": [
+    {
+      "archivo": "data/fabricacion/alternativa-sin-acabado-lateral-fusion.json",
+      "sha256": "cc40aeb28df396571cc7b10a5836758d31472be67ed191b485e19ae64d9f92e6"
+    },
+    {
+      "archivo": "data/fabricacion/montaje-edm-laterales-fusion.json",
+      "sha256": "41c083f5d112eec8a56ddefd6177822f33144f4280adc951dea7cf7989df5e36"
+    },
+    {
+      "archivo": "data/fabricacion/amarre-laterales-fusion.json",
+      "sha256": "e4e475953cbb9b9a1c557d10cc148d5965d6d37e6069c36c48c37d8f111a5f2b"
+    },
+    {
+      "archivo": "data/fabricacion/reserva-laterales-fusion.json",
+      "sha256": "2d340f7a75262aed1227ba19e4cfdf47742aeb4c4c426a0e6a918ee96a2d5401"
+    },
+    {
+      "archivo": "data/fabricacion/electrodos-laterales-fusion.json",
+      "sha256": "fe359c4f82b3ae05463ce7e610f2c70eae1bf5cc3bf4640719f5bfef76b0bb6f"
+    },
+    {
+      "archivo": "data/fabricacion/recorrido-alb225-estandar-fusion.json",
+      "sha256": "2a70b00a99c1ba0f64c3d657f9ac85360a63ea7e9aa317965df718d26d6ee0f4"
+    }
+  ],
+  "fuentes_geometria": "data/fabricacion/alternativa-sin-acabado-lateral-fusion.json#/fuentes",
+  "sha256_script": "e17eda727b02fbffb7e800ebf966decb28d13735f430db29393a0fc206e6d69a",
+  "metodo": "Reconstruir estado CNC y leer SAT final ideal producido por fusion_comparar_alternativa_lateral.py; validar huellas y volumenes; restar SAT al stock y sustraer sucesivamente los barridos de conductor. Intersectar residuo con cajas R6 y franjas. Intersecciones con reserva inicial no son aditivas ni tiempos EDM. Falta asignar la diferencia no contenida en R6 y explicar la discrepancia booleana frente al balance. La cobertura del conductor geometrico no incluye holgura de descarga y no acredita capacidad EDM.",
+  "prerrequisito": "Ejecutar scripts/fusion_comparar_alternativa_lateral.py en Fusion para recrear SAT temporal y despues este script, con las fuentes verificadas.",
+  "advertencia_cobertura": "El residuo indica diferencia respecto a solidos conductores y sus barridos, no demuestra por si solo volumen imposible de erosionar. Los prismas de retirada son ideales y no una simulacion de gap. No declarar cierre de cobertura ni ausencia de brecha hasta resolverla.",
+  "limite_reproduccion": "El SAT temporal se comprueba por volumen y numero de solidos, no por huella; recrearlo con el productor y las entradas indicadas antes de ejecutar. La salida temporal numerica no genera automaticamente los metadatos de esta ficha."
+}
