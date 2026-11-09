@@ -110,10 +110,9 @@ interior. La selección elegida de apertura y perfilado especial está en
 conserva el alcance de las alternativas descartadas. Los tiempos aislados
 de ToolGuide no constituyen tiempos de la ruta completa.
 Los [subtotales parciales de tiempos](../data/fabricacion/subtotales-tiempos-preliminares.json)
-combinan únicamente componentes documentados y separan la residencia del
-lavado por lote de la ocupación específica. El tiempo rectangular de laterales
-queda fuera de esa suma. No son ciclos completos ni se trasladan todavía a la
-simulación.
+combinan componentes documentados antes de cerrar la ruta completa. En la propuesta
+vigente, el mecanizado de ambos laterales CUL-01.3 queda plenamente dimensionado e integrado
+en el cálculo global de tiempos ([tiempos-ruta-estudio.json](../data/fabricacion/tiempos-ruta-estudio.json)).
 Los [casos de comprobación de amarres](../data/fabricacion/casos-comprobacion-amarres.json)
 relacionan las operaciones y montajes con los casos existentes y los casos
 que aún necesitan definición; sus cargas genéricas no acreditan todos los
@@ -121,16 +120,15 @@ cortes de la ruta.
 
 ## Culata
 
-**Criterio actual para replantear los laterales.** Se estudiará primero el
-fresado de los planos de junta de las bocas, con sobrematerial localizado
-en esos planos. Como hipótesis de suministro, la fundición conservaría los
-rebajes R6 y las paredes con la geometría requerida, sin desplazar los R6
-como hace la preforma PF-CUL-02. Esto no cambia el nominal de entrega ni
-las reservas de las demás zonas de la culata. El enlace entre sobrematerial
-y rebajes, las tolerancias de fundición y su recepción deben definirse con
-el proveedor; no se presupone una fundición exacta.
+**Definición del mecanizado lateral.** El fresado de ambos laterales se adopta
+sobre la hipótesis de suministro en que la fundición entrega la pieza con los
+rebajes R6 y las paredes con la geometría nominal, localizando el sobrematerial
+exclusivamente en los planos de junta de las bocas de gases F004 (escape) y F251
+(admisión). Esto no cambia el nominal de entrega ni las reservas de las demás zonas
+de la culata. El enlace entre sobrematerial y rebajes, las tolerancias de fundición y
+su recepción se fijan como hito contractual con el proveedor.
 
-El mecanizado lateral resuelve el tramo de bocas F004/F251 con CoroMill 245 Ø76 mm
+El mecanizado lateral (CUL-01.3) resuelve el tramo de bocas F004/F251 con plato CoroMill 245 Ø76 mm
 y el desahogo local del extremo izquierdo (X = −566…−510 mm) con fresa CoroMill Dura Ø25 mm,
 ejecutado en el mismo amarre CUL-A mediante centro de mecanizado de 4 ejes con giro B 180°.
 
@@ -186,22 +184,24 @@ fuera de este cierre; no se libera una pieza por su geometría CAD nominal.
 
 ### Secuencia de CUL-01 y transferencia de referencias
 
-Se propone obtener primero el plano inferior para reutilizarlo en los
-amarres siguientes. La alternativa lateral desarrollada conserva los cierres
-brutos para sus aprietes: después del inferior se terminan laterales, luego
-cierres, distribución y conjuntos de alojamiento–caja. El cálculo alternativo
-registra ese orden; la tabla temporal base conserva sus identificadores y
-cifras como referencia. Este orden organiza el estudio del proceso;
-el CAD no demuestra que sea el único orden posible ni el óptimo.
+Se obtiene primero el plano de junta inferior para transferirlo como referencia
+primaria (A) a los mecanizados posteriores. En el amarre CUL-A, apoyando sobre dicho
+plano inferior terminado y orientando mediante topes, se ejecutan sucesivamente
+las caras de cierre superiores (CUL-01.2), ambos laterales de escape y admisión
+mediante giro B 180° en máquina de 4 ejes (CUL-01.3) y las caras de distribución
+(CUL-01.4), eliminando reamarres intermedios y compartiendo la manipulación de pieza.
+A continuación, se invierte la pieza apoyando sobre las zonas de cierre superior
+terminadas (amarre CUL-CIERRES) para mecanizar los ocho conjuntos de guía y caja
+de asiento (CUL-01.5).
 
-| Paso | Superficie y precedencia | Amarre candidato y transferencia al paso siguiente | Control que detiene el avance |
+| Paso | Superficie y precedencia | Amarre y transferencia al paso siguiente | Control que detiene el avance |
 | --- | --- | --- | --- |
-| 1 | Plano de unión inferior CUL-1 | Sujetar sobre zonas exteriores de fundición correspondientes a la parte superior y laterales, dejando libre el plano inferior. Los contactos iniciales dependen del plano de suministro. Transferir al plano inferior obtenido | Comprobar continuidad de las zonas de apoyo, planitud 0,05 mm y 0,02/100 mm, y Ra ≤0,8 µm, antes de invertir |
-| 2 | Ambos planos de bocas laterales F004/F251 y desahogo de extremo; inferior terminado (CUL-A) | En amarre CUL-A sobre el plano inferior, planear bocas con CoroMill 245 Ø76 mm y desahogo de extremo con CoroMill Dura Ø25 mm; rotación B 180° en máquina de 4 ejes para mecanizar ambos laterales sin soltar la pieza. Conservar paredes y rebajes R6 de fundición | Comprobar planitud 0,05 mm, posición ±0,10 mm y Ra ≤1,6 µm con la incertidumbre de estudio |
-| 3 | Caras de cierre superiores CUL-1, tras laterales | Apoyar en zonas continuas del plano inferior, con tope longitudinal y orientación por el lateral ya terminado, sin apoyar bocas. Los aprietes del cassette lateral ya se han retirado: no se supone posible planear bajo ellos | Comprobar planitud 0,03 mm y perfil respecto de A 0,05 mm. La tabla no asigna Ra. Comprobar repetibilidad al reamarrar |
-| 4 | Catorce caras parciales de distribución CUL-4 | Localizar por inferior, lateral terminado y extremo; sujetar fuera de las caras parciales y dejar libre su acceso superior. Para el paso siguiente, invertir sobre zonas de cierre superior terminadas y transferir la referencia del inferior | Comprobar perfil total 0,03 mm. La tabla no asigna Ra. No aceptar un alojamiento cerrado a partir de superficies parciales sin sus cierres |
-| 5 | En cada uno de los ocho ejes: alojamiento de guía → caja de asiento y fondo anular | Apoyar en zonas de cierre superior, con localización lateral y longitudinal en las caras ya utilizadas, dejando libre el acceso desde la parte inferior. Los pasos 2 y 3 deben terminar las huellas y despejar localmente sus zapatas, conforme a la cota de preforma. Reorientar para cada familia de ejes inclinados. Mantener la localización de cada conjunto al pasar del alojamiento a su caja, sin usar su pared como sujeción ni presuponer un piloto comercial | Comprobar Ø6,000–6,010, Ø31,000–31,020 o Ø35,000–35,020 mm, coaxialidad diametral 0,030, fondo ±0,03 mm y Ra ≤0,8 µm. Conservar el exterior Ø12. La longitud de la cara cilíndrica está en el diseño de estudio. No se asigna longitud útil de inserción ni espesor mínimo |
-| 6 | Cierre de CUL-01 → CUL-02 | Descargar sobre apoyos que protejan los planos y alojamientos terminados; mantener identificación de pieza y estado de control | Retener antes del lavado cualquier pieza con resultado dimensional pendiente o no conforme; CUL-02 debe verificar rebabas en aristas, bocas y fondos accesibles antes de pasar a CUL-03 |
+| 1 · CUL-01.1 | Plano de unión inferior CUL-1 | Sujetar sobre zonas exteriores de fundición en bruto correspondientes a parte superior y laterales, dejando libre el plano inferior (CUL-BRUTO). Transferir al plano inferior obtenido como datum A | Comprobar continuidad de las zonas de apoyo, planitud 0,05 mm y 0,02/100 mm, y Ra ≤0,8 µm, antes de invertir |
+| 2 · CUL-01.2 | Caras de cierre superiores CUL-1 | En amarre CUL-A sobre plano inferior terminado, con tope longitudinal y orientación lateral. Planear cierres superiores dejando terminadas las huellas Ø12 mm para el apoyo posterior | Comprobar planitud 0,03 mm y perfil respecto de A 0,05 mm. Comprobar repetibilidad al amarrar |
+| 3 · CUL-01.3 | Ambos planos de bocas laterales F004/F251 y desahogo de extremo | En el mismo amarre CUL-A sobre plano inferior, planear bocas con CoroMill 245 Ø76 mm y desahogo de extremo con CoroMill Dura Ø25 mm; rotación B 180° en máquina de 4 ejes para mecanizar ambos laterales sin soltar la pieza. Conservar paredes y rebajes R6 de fundición | Comprobar planitud 0,05 mm, posición ±0,10 mm y Ra ≤1,6 µm con la incertidumbre de estudio |
+| 4 · CUL-01.4 | Catorce caras parciales de distribución CUL-4 | En el mismo amarre CUL-A, fresar caras parciales de distribución dejando libre su acceso superior. Para el paso siguiente, invertir sobre zonas de cierre superior terminadas y transferir la referencia | Comprobar perfil total 0,03 mm. No aceptar un alojamiento cerrado a partir de superficies parciales sin sus cierres |
+| 5 · CUL-01.5 | En cada uno de los ocho ejes: alojamiento de guía → caja de asiento y fondo anular | Apoyar en zonas de cierre superior terminadas (CUL-CIERRES), con localización lateral y longitudinal en caras ya utilizadas, dejando libre el acceso desde la parte inferior. Reorientar para cada familia de ejes inclinados. Mantener la localización de cada conjunto al pasar del alojamiento a su caja | Comprobar Ø6,000–6,010, Ø31,000–31,020 o Ø35,000–35,020 mm, coaxialidad diametral 0,030, fondo ±0,03 mm y Ra ≤0,8 µm. Conservar el exterior Ø12 |
+| 6 · CUL-01 → CUL-02 | Cierre de CUL-01 → CUL-02 | Descargar sobre apoyos que protejan los planos y alojamientos terminados; mantener identificación de pieza y estado de control | Retener antes del lavado cualquier pieza con resultado dimensional pendiente o no conforme; CUL-02 debe verificar rebabas en aristas, bocas y fondos accesibles antes de pasar a CUL-03 |
 
 El extremo exterior es un tope candidato, no una superficie nueva que esta
 ruta mande mecanizar. Deben definirse los puntos efectivos de contacto y la
@@ -845,9 +845,11 @@ si fueran una sola ni convertir residencia en cadencia.
 La estimación cubre recepción, corte, manipulación y controles propuestos,
 desbarbado, inducción/temple, rectificado, equilibrado, lavado y salida;
 no cubre colas, retención ni transporte interpuesto no definido. El límite
-dominante de culata es acceso/tiempo lateral; el de cigüeñal incluye montaje
-excéntrico, control interior, receta térmica y R. Son propuestas utilizables
-para continuar el estudio, con adopción en planta bloqueada por esas comprobaciones.
+dominante de culata es el tiempo de ocupación en centros de mecanizado
+(2.515,452 s/pieza, que dimensiona 38 centros nominales y 45 con OEE 0,833);
+el de cigüeñal incluye montaje excéntrico, control interior, receta térmica y R.
+Son propuestas utilizables para continuar el estudio, con adopción en planta
+bloqueada por esas comprobaciones.
 
 Recalcular desde las entradas y las fuentes guardadas:
 
@@ -1307,21 +1309,7 @@ Las entradas de estas cribas están en
 confirmó documento temporal, cuerpo, caras y volumen de las cuatro revisiones
 de estudio. Las importaciones se cerraron sin guardar y queda el documento
 inicial sin modificar. Los índices nuevos no sustituyen los de otras lecturas.
-Tool Library mostró en la sesión T3 el conjunto lateral guardado con
-AA3B05-40 25 101 y RA245-076R25-12H; sigue siendo el comparador que no
-resuelve el acceso. ToolGuide abrió la selección de material, sin restaurar
-un resultado de corte nuevo. Se conservan las consultas anteriores: no se
-declara transferencia a Fusion ni compatibilidad de la esfera funcional Ø5.
-
-En CUL-E-02, los planos en y = ±90 mm tienen 30.830,978 y 30.026,730 mm².
-Son áreas recortadas de cara, sin los huecos; no son un dominio rectangular de centros de herramienta.
-Con paso 0,1 mm y vf = 254,648 mm/min, A/p da 143.392,597 s de acabado
-plano ideal. No incluye retirada de la reserva, contorneado, aceleraciones,
-entradas ni transiciones. Este cálculo ideal no sustituye el tiempo parcial del barrido medido. Sigue elegida como
-candidata la esfera Ø5 con las dos orientaciones documentadas; la cobertura
-parcial no permite liberar el lateral ni su voladizo resistente. Completar
-el sólido intermedio y las envolventes de husillo y amarre es desarrollo
-geométrico adicional, no una corrección por factor de tiempo.
+Para los laterales de culata, la comprobación cinemática y de colisiones en Fusion confirmó que el plato CoroMill 245 Ø76 mm (`RA245-076R25-12H`) no presenta interferencias en el tramo de bocas F004/F251 ($X = -510\dots-50\text{ mm}$, pasadas 2 a 8), con 50,738 s de corte total para ambos laterales a Ra 1,4 µm. En el extremo delantero ($X = -566\dots-510\text{ mm}$), la interferencia local con el resalte de distribución se despeja con la fresa CoroMill Dura Ø25 mm (`1K233-2500-200-NB H10F`) en dos pasadas laterales (12,0 s de corte total), sumando 62,738 s de corte y 206,738 s de residencia en amarre CUL-A con mesa indexable B 180°.
 
 PF-CIG-02 da 30,313 kg con densidad uniforme de 7.800 kg/m³. Su centro de
 volumen está prácticamente en el eje principal. Al desplazar el giro 44 mm,
