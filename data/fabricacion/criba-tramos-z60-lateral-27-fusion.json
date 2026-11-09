@@ -1,0 +1,101 @@
+{
+  "version_fusion": "2706.1.17",
+  "script": "scripts/fusion_cribar_tramos_z60_lateral_27.py",
+  "sha256_script": "013ae75b998ef0427680b1f95422b5635354ccd31cf6404245c338257e85c7cf",
+  "fuentes_cad": [
+    {
+      "archivo": "data\\cad\\estudio\\preforma-culata-estudio.f3d",
+      "sha256": "5808f4387d98d696856ec83776472fa871c7a73da5772229bdcdf9362ab0be0f",
+      "cuerpo": "Estudio PF-CUL-02",
+      "caras": 791,
+      "volumen_mm3": 5882129.18477822
+    },
+    {
+      "archivo": "data\\cad\\estudio\\culata-radios-estudio.f3d",
+      "sha256": "68caa5d6f3058122ef2d5806cda5477b77caeefb45a4429e8ae5cc3ffbe6517e",
+      "cuerpo": "CUL-E-02 R exterior 0.08 interior 0.02 llano 0.39999999999999997 nominal",
+      "caras": 817,
+      "volumen_mm3": 5335771.687254947
+    }
+  ],
+  "fuentes_datos": [
+    {
+      "archivo": "data/fabricacion/amarre-laterales-fusion.json",
+      "sha256": "e4e475953cbb9b9a1c557d10cc148d5965d6d37e6069c36c48c37d8f111a5f2b"
+    },
+    {
+      "archivo": "data/fabricacion/criba-planeado-lateral-27-fusion.json",
+      "sha256": "21ebb29dbe50567573d588cba706cd660d3699f1d925192c04a7b3890ef4bb2f"
+    }
+  ],
+  "diametro_envolvente_mm": 27,
+  "centros_z_mm": 60,
+  "alcance_axial_envolvente_mm": 100,
+  "tramos_por_lado": [
+    {
+      "lado": -1,
+      "reserva_tras_z20_z40_mm3": 35512.29019138542,
+      "tramos_z60": [
+        {
+          "centros_x_mm": [
+            -540,
+            -347
+          ],
+          "barrido_nominal_mm3": 0,
+          "barrido_util_max_mm3": 0,
+          "admisible_modelo": true,
+          "retirada_adicional_si_admisible_mm3": 8655.848199762404
+        },
+        {
+          "centros_x_mm": [
+            -293,
+            -84
+          ],
+          "barrido_nominal_mm3": 0,
+          "barrido_util_max_mm3": 0,
+          "admisible_modelo": true,
+          "retirada_adicional_si_admisible_mm3": 9274.635078605264
+        }
+      ],
+      "reserva_despues_z60_mm3": 17581.806913021835,
+      "diferencia_balance_mm3": -4.081812221556902e-09
+    },
+    {
+      "lado": 1,
+      "reserva_tras_z20_z40_mm3": 35512.29019138543,
+      "tramos_z60": [
+        {
+          "centros_x_mm": [
+            -540,
+            -347
+          ],
+          "barrido_nominal_mm3": 0,
+          "barrido_util_max_mm3": 0,
+          "admisible_modelo": true,
+          "retirada_adicional_si_admisible_mm3": 8655.84819975961
+        },
+        {
+          "centros_x_mm": [
+            -293,
+            -84
+          ],
+          "barrido_nominal_mm3": 0,
+          "barrido_util_max_mm3": 0,
+          "admisible_modelo": true,
+          "retirada_adicional_si_admisible_mm3": 9274.635078603402
+        }
+      ],
+      "reserva_despues_z60_mm3": 17581.80691302183,
+      "diferencia_balance_mm3": 5.893525667488575e-10
+    }
+  ],
+  "longitudes": {
+    "previa_z20_z40_mm": 1840,
+    "adicional_z60_mm": 804,
+    "total_una_capa_mm": 2644,
+    "tiempo_min": "2644 / vf_mm_min",
+    "limites": "Recorridos rectos completos con vf constante, incluidos tramos en aire, sin enlaces, entradas, salidas, inversiones, cambios ni capas adicionales. No es tiempo de ciclo."
+  },
+  "limites": "Cilindro ideal de 27 mm, no geometria ni filos reales. La reserva es la banda de 1,999 mm limitada a X=[-612,-44] y Z=[-3,84] sobre preforma con base planeada, no toda la pieza. Se ensayan dos tramos separados: no se mide holgura ni se comprueban enlaces, husillo, potencia, capacidad de corte o acabado.",
+  "limite_reproduccion": "La salida Fusion numerica requiere incorporar manualmente longitud adicional de 804 mm y metadatos; no verifica hash de amarre ni reserva-laterales. No mide precision BRep ni distancia minima; umbral de interseccion 0,001 mm3."
+}

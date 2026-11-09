@@ -1034,6 +1034,13 @@ por sí sola que toda herramienta real choque. Los cuatro tramos suman
 1.840 mm por capa; faltan herramienta, acceso del conjunto, enlaces,
 capas y mecanizado del resto. La criba parte de preforma con base planeada,
 no del estado de la alternativa CNC–EDM: no se suman sus volúmenes.
+En Z = 60 mm, dos [tramos separados](../data/fabricacion/criba-tramos-z60-lateral-27-fusion.json)
+evitan la intersección volumétrica del cilindro con el nominal: centros X
+de −540 a −347 y de −293 a −84 mm. Añaden idealmente 35.861 mm³ a la
+retirada de las dos franjas anteriores y dejan 17.582 mm³ por lado en la
+banda estudiada. Las tres alturas suman 2.644 mm de tramos rectos por
+capa. No se han medido holguras ni comprobado enlaces; el cilindro no es
+una herramienta real ni la banda representa toda la reserva.
 Como referencia cinemática, si se aplica el avance por diente de la
 herramienta especial de catálogo a 12.000 rpm, los cuatro tramos ideales
 tardan 13,14 s por capa. El [cálculo](../data/fabricacion/tiempo-criba-lateral-27.json)
