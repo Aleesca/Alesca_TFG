@@ -355,6 +355,14 @@ incluidas plataformas cuando sean necesarias. Los 2.559 rectángulos suman
 57.614 m²; es una [referencia de dimensiones exteriores](../data/fabricacion/carga-edm-culata-sensibilidad.json#/huella_comparadora_CNC),
 no una implantación ni la superficie total del taller. Faltan el resto de
 operaciones y la comprobación de accesos y zonas compartidas sin duplicarlos.
+La comparación de orden de magnitud con las cuatro candidaturas activas
+muestra que esos 57.614 m² superan incluso la mayor superficie de parcela
+publicada en la [definición de emplazamiento](definicion-emplazamiento.md),
+38.719 m² catastrales de Valcorba. Bajo el supuesto de máquinas en una sola
+planta y rectángulos no superpuestos, el escenario CNC lateral no cabe en
+esas parcelas aun antes de añadir EDM u otras funciones. Es una consecuencia
+de este escenario de proceso y sus hipótesis, no una descalificación definitiva
+de las parcelas ni una comprobación de la alternativa que sustituya el proceso.
 
 La inducción cuenta 807,914 s **sin R**. La [ruta térmica](rutas-fabricacion.md#datos-del-baño-y-del-horno)
 conserva **R de estudio = 26.664,863 s**, suma de carga, calentamiento,
