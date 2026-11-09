@@ -1,0 +1,17 @@
+{
+  "fuente_geometria": "data/fabricacion/criba-planeado-lateral-27-fusion.json#/tiempo_geometrico",
+  "fuente_herramienta": "data/fuentes/catalogo.json#93a20691e5a55d58e156aa94524258d140d527db536f3abe8b75682a02b8e800",
+  "fuente_condiciones": "Pagina impresa 23: herramienta especial de dos insertos PCD 10 ajustables y reemplazables, diametro 27 mm ajustable, puerto de admision en AlSi10 y profundidad de 3 mm en avance y retroceso.",
+  "diametro_mm": 27.0,
+  "filos": 2,
+  "fz_comparador_mm_diente": 0.35,
+  "vc_comparador_m_min": 1357.0,
+  "rpm_calculadas_condiciones_publicadas": 15998.019094496443,
+  "rpm_hipotesis": 12000.0,
+  "fuente_rpm": "data/fabricacion/recorrido-alb225-estandar-fusion.json#/propuesta_parcial/husillo_propuesto: opcion HELLER PC63i a 12000 rpm; no valida la herramienta de conducto.",
+  "vc_hipotesis_m_min": 1017.8760197630929,
+  "vf_hipotesis_mm_min": 8400.0,
+  "longitud_cuatro_tramos_mm": 1840,
+  "tiempo_recto_una_capa_s": 13.142857142857142,
+  "limites": "Transferencia cinematica exploratoria de una herramienta de conducto AlSi10 a una envolvente funcional distinta; la fuente no aporta recomendacion para el planeado lateral estudiado. No modela filos reales, carga radial, entrada, aceleracion, enlaces, otras capas, cambios o el material restante. No acredita tiempo de operacion ni compatibilidad de herramienta/amarre ni acabado. No sustituye CNC+EDM."
+}

@@ -1034,6 +1034,12 @@ por sí sola que toda herramienta real choque. Los cuatro tramos suman
 1.840 mm por capa; faltan herramienta, acceso del conjunto, enlaces,
 capas y mecanizado del resto. La criba parte de preforma con base planeada,
 no del estado de la alternativa CNC–EDM: no se suman sus volúmenes.
+Como referencia cinemática, si se aplica el avance por diente de la
+herramienta especial de catálogo a 12.000 rpm, los cuatro tramos ideales
+tardan 13,14 s por capa. El [cálculo](../data/fabricacion/tiempo-criba-lateral-27.json)
+no incluye aceleraciones, enlaces ni otras pasadas; las condiciones publicadas
+corresponden a mecanizar un conducto de AlSi10, no estos planos. No es un
+ciclo ni acredita la herramienta para esta operación.
 
 ### Acabado de las ocho cajas con perfilador especial
 
