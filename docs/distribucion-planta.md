@@ -326,6 +326,12 @@ los demás pasos del centro ni el retorno tras EDM. Es una carga en recursos
 secuenciales respecto de la EDM; mejorar solo las esperas exteriores de EDM
 no resuelve el tiempo de corte lateral. Hay que revisar la estrategia de
 mecanizado antes de usarla para fijar la implantación.
+En particular, los dos barridos CNC de acabado a |Y| = 90,001 mm suman
+85.682,737 s, unas 23,80 h, en la [segmentación existente](../data/fabricacion/tiempos-laterales-desarrollados.json#/segmentacion/capas).
+Es una oportunidad de revisión porque la EDM termina después las superficies,
+no un ahorro ya conseguido. Eliminar esas pasadas cambia el material previo
+a EDM; hace falta reconstruir el estado conjunto de ambas caras y medir su
+reserva, accesos y consecuencias antes de sustituir los tiempos actuales.
 
 La inducción cuenta 807,914 s **sin R**. La [ruta térmica](rutas-fabricacion.md#datos-del-baño-y-del-horno)
 conserva **R de estudio = 26.664,863 s**, suma de carga, calentamiento,
