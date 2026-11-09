@@ -684,12 +684,14 @@
       ],
       "residencia_secuencial_s_sin_EDM_ni_colas": 232931.52580080493,
       "preparacion_amortizada_s_sin_EDM": 1905.0,
+      "preparacion_EDM_amortizada_s_pieza": 270.0,
+      "preparacion_amortizada_s_con_EDM": 2175.0,
+      "condicion_preparacion_EDM": "Hipotesis de 90 min por lote de 20 piezas; no incluye fabricacion ni control de electrodos.",
       "alcance": "Subtotal de la alternativa: otras operaciones CUL del escenario mas CNC lateral desarrollado y900s de retorno EDM-CNC hipotetico. No incluye residencia EDM ni acredita cobertura/capacidad de las otras operaciones. No es tiempo total de pieza ni dato medido."
     },
     "terminos_no_resueltos": {
       "residencia_EDM_s": null,
       "ocupacion_EDM_s": null,
-      "preparacion_EDM_amortizada_s": null,
       "fabricacion_control_electrodos_amortizada_s": null,
       "esperas_por_recursos_s": null
     },
