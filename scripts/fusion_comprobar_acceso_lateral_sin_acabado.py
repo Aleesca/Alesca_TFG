@@ -219,6 +219,7 @@ def comprobar(stock, final, initial, record):
     electrodes=json.loads((ROOT/'data/fabricacion/electrodos-laterales-fusion.json').read_text(encoding='utf-8-sig'))
     mount=json.loads((ROOT/'data/fabricacion/montaje-edm-laterales-fusion.json').read_text(encoding='utf-8-sig'))
     poses=[]
+    swept_tools=[]
     for row in electrodes['resultados']:
       side=row['lado']
       for name in ('principal','superior_oblicuo'):
@@ -237,6 +238,7 @@ def comprobar(stock, final, initial, record):
         end=tm.copy(electrode);tr=adsk.core.Matrix3D.create();tr.translation=adsk.core.Vector3D.create(0,side*2*co,-2*si)
         assert tm.transform(end,tr)
         swept=tm.copy(electrode);assert tm.booleanOperation(swept,end,union)
+        swept_tools.append({'lado':side,'dominio':name,'cuerpo':tm.copy(swept),'direccion':direction})
         if name=='superior_oblicuo': assert abs(swept.volume/electrode.volume-(1+20/(110/co)))<1e-6
         sample_differences=[]
         for offset in (5,10,15):
@@ -288,6 +290,22 @@ def comprobar(stock, final, initial, record):
         assert tm.booleanOperation(probe,remaining,intersection)
         r6.append({'lado':notch['lado'],'caja_objetivo_mm':notch['caja_objetivo_mm'],'residuo_interseccion_mm3':probe.volume*1000 if probe.faces.count else 0})
     missing=remaining.volume*1000 if remaining.faces.count else 0
+    axial_shifts=[]
+    for shift_mm in (.01,.1):
+        remaining_shift=tm.copy(remaining)
+        captures=[]
+        for item in swept_tools:
+            shifted=tm.copy(item['cuerpo'])
+            tr=adsk.core.Matrix3D.create()
+            tr.translation=adsk.core.Vector3D.create(*[-v*shift_mm/10 for v in item['direccion']])
+            assert tm.transform(shifted,tr)
+            before=remaining_shift.volume*1000 if remaining_shift.faces.count else 0
+            assert tm.booleanOperation(remaining_shift,shifted,difference)
+            after=remaining_shift.volume*1000 if remaining_shift.faces.count else 0
+            captures.append({'lado':item['lado'],'dominio':item['dominio'],'captura_secuencial_mm3':before-after})
+        residual=remaining_shift.volume*1000 if remaining_shift.faces.count else 0
+        axial_shifts.append({'desplazamiento_hacia_pieza_mm':shift_mm,'captura_mm3':missing-residual,
+            'residuo_no_intersectado_mm3':residual,'capturas_secuenciales':captures})
     partitions=[]
     for side,y0,y1 in [(-1,-500,0),(1,0,500)]:
         for name,z0,z1 in [('inferior',-100,7.5),('centro',7.5,62.5),('superior',62.5,200)]:
@@ -301,9 +319,10 @@ def comprobar(stock, final, initial, record):
       'diferencia_BRep_menos_balance_mm3':target_volume-reference['sin_acabado']['retirada_edm_ideal_mm3'],
       'volumen_no_cubierto_por_union_conductores_mm3':missing,
       'intersecciones_residuo_cajas_R6':r6,
+      'sensibilidad_traslacion_axial':axial_shifts,
       'envolvente_residuo_mm':missing_bbox,'particion_residuo_por_lado_z':partitions,
       'bastidor_con_estado_alternativo_max_mm3':stand_intersection,'poses':poses,
-      'limites':'El contacto entre conductor y reserva es intencional. Se usa la union de extremos en 20 mm y se comprueban tres posiciones intermedias, lo que no demuestra continuidad completa. Placa y mango se comprueban en posicion final y se alejan hacia fuera; cabezal queda sobre montaje y asciende con las envolventes de estudio. La diferencia booleana y el balance volumetrico no coinciden y se conservan sin atribuir causa. No es simulacion de descarga, gap, deformacion, vibracion ni certificacion de maquina.'}
+      'limites':'El contacto entre conductor y reserva es intencional. Se usa la union de extremos en 20 mm y se comprueban tres posiciones intermedias, lo que no demuestra continuidad completa. Las traslaciones son solo prueba geometrica axial: la parte capturada dista no mas que esa traslacion de algun punto del conductor, pero no acredita gap ni tecnologia. La parte no capturada podria estar cerca en otra direccion. Placa y mango se comprueban en posicion final y se alejan hacia fuera; cabezal queda sobre montaje y asciende con las envolventes de estudio. La diferencia booleana y el balance volumetrico no coinciden y se conservan sin atribuir causa. No es simulacion de descarga, gap, deformacion, vibracion ni certificacion de maquina.'}
     (Path(tempfile.gettempdir())/'culata_sin_acabado_acceso_fusion.json').write_text(json.dumps(output,ensure_ascii=False,indent=2),encoding='utf-8')
     print(json.dumps(output))
 

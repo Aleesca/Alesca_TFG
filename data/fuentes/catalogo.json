@@ -308,6 +308,21 @@
         "estado": "pendiente",
         "id": null
       }
+    },
+    {
+      "id": "93a20691e5a55d58e156aa94524258d140d527db536f3abe8b75682a02b8e800",
+      "titulo": "Guhring Hollfelder herramientas especiales para mecanizado de culatas",
+      "origen": "https://guehring.com/wp-content/uploads/2018/dokumente/Hollfelder/Hollfelder_Katalog_kundenspezifisch_EN.pdf",
+      "cuaderno": "C7",
+      "revision": "",
+      "nombre_original": "tfg-hollfelder.pdf",
+      "archivo": "pdfs/93a20691e5a55d58e156aa94524258d140d527db536f3abe8b75682a02b8e800--guhring-hollfelder-herramientas-especiales-para-mecanizado-de-culatas.pdf",
+      "incorporada": "2026-11-09T18:27:29+00:00",
+      "sustituye": null,
+      "notebooklm": {
+        "estado": "pendiente",
+        "id": null
+      }
     }
   ]
 }

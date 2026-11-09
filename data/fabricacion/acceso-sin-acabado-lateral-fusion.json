@@ -71,6 +71,62 @@
       "residuo_interseccion_mm3": 3.3422645689335506
     }
   ],
+  "sensibilidad_traslacion_axial": [
+    {
+      "desplazamiento_hacia_pieza_mm": 0.01,
+      "captura_mm3": 613.1608409439324,
+      "residuo_no_intersectado_mm3": 115.17177675162864,
+      "capturas_secuenciales": [
+        {
+          "lado": 1,
+          "dominio": "principal",
+          "captura_secuencial_mm3": 309.1881519059555
+        },
+        {
+          "lado": 1,
+          "dominio": "superior_oblicuo",
+          "captura_secuencial_mm3": 1.4135071626952822
+        },
+        {
+          "lado": -1,
+          "dominio": "principal",
+          "captura_secuencial_mm3": 301.14567471260045
+        },
+        {
+          "lado": -1,
+          "dominio": "superior_oblicuo",
+          "captura_secuencial_mm3": 1.4135071626810713
+        }
+      ]
+    },
+    {
+      "desplazamiento_hacia_pieza_mm": 0.1,
+      "captura_mm3": 679.1307196777648,
+      "residuo_no_intersectado_mm3": 49.201898017796175,
+      "capturas_secuenciales": [
+        {
+          "lado": 1,
+          "dominio": "principal",
+          "captura_secuencial_mm3": 341.7898211951732
+        },
+        {
+          "lado": 1,
+          "dominio": "superior_oblicuo",
+          "captura_secuencial_mm3": 2.1989010999803327
+        },
+        {
+          "lado": -1,
+          "dominio": "principal",
+          "captura_secuencial_mm3": 332.9430962826123
+        },
+        {
+          "lado": -1,
+          "dominio": "superior_oblicuo",
+          "captura_secuencial_mm3": 2.1989010999989844
+        }
+      ]
+    }
+  ],
   "envolvente_residuo_mm": [
     [
       -566.418878305483,
@@ -290,7 +346,7 @@
       ]
     }
   ],
-  "limites": "El contacto entre conductor y reserva es intencional. Se usa la union de extremos en 20 mm y se comprueban tres posiciones intermedias, lo que no demuestra continuidad completa. Placa y mango se comprueban en posicion final y se alejan hacia fuera; cabezal queda sobre montaje y asciende con las envolventes de estudio. La diferencia booleana y el balance volumetrico no coinciden y se conservan sin atribuir causa. No es simulacion de descarga, gap, deformacion, vibracion ni certificacion de maquina.",
+  "limites": "El contacto entre conductor y reserva es intencional. Se usa la union de extremos en 20 mm y se comprueban tres posiciones intermedias, lo que no demuestra continuidad completa. Las traslaciones son solo prueba geometrica axial: la parte capturada dista no mas que esa traslacion de algun punto del conductor, pero no acredita gap ni tecnologia. La parte no capturada podria estar cerca en otra direccion. Placa y mango se comprueban en posicion final y se alejan hacia fuera; cabezal queda sobre montaje y asciende con las envolventes de estudio. La diferencia booleana y el balance volumetrico no coinciden y se conservan sin atribuir causa. No es simulacion de descarga, gap, deformacion, vibracion ni certificacion de maquina.",
   "script": "scripts/fusion_comprobar_acceso_lateral_sin_acabado.py",
   "fuentes": [
     {
@@ -319,9 +375,10 @@
     }
   ],
   "fuentes_geometria": "data/fabricacion/alternativa-sin-acabado-lateral-fusion.json#/fuentes",
-  "sha256_script": "e17eda727b02fbffb7e800ebf966decb28d13735f430db29393a0fc206e6d69a",
   "metodo": "Reconstruir estado CNC y leer SAT final ideal producido por fusion_comparar_alternativa_lateral.py; validar huellas y volumenes; restar SAT al stock y sustraer sucesivamente los barridos de conductor. Intersectar residuo con cajas R6 y franjas. Intersecciones con reserva inicial no son aditivas ni tiempos EDM. Falta asignar la diferencia no contenida en R6 y explicar la discrepancia booleana frente al balance. La cobertura del conductor geometrico no incluye holgura de descarga y no acredita capacidad EDM.",
   "prerrequisito": "Ejecutar scripts/fusion_comparar_alternativa_lateral.py en Fusion para recrear SAT temporal y despues este script, con las fuentes verificadas.",
   "advertencia_cobertura": "El residuo indica diferencia respecto a solidos conductores y sus barridos, no demuestra por si solo volumen imposible de erosionar. Los prismas de retirada son ideales y no una simulacion de gap. No declarar cierre de cobertura ni ausencia de brecha hasta resolverla.",
+  "sha256_script": "7d55e10a97daecc7be4964481172853069fbc1d4e2c9ffe62fe948e9585ca1d1",
+  "metodo_traslaciones": "Para cada caso y por separado, desplazar axialmente hacia la pieza cada union de extremos de conductor y restar secuencialmente del residuo. No es dilatacion tridimensional ni calculo de distancia minima: lo capturado esta a no mas que el desplazamiento de algun punto de la envolvente, mientras lo no capturado podria estar cerca en otra direccion. Los casos no son clases disjuntas ni necesariamente anidadas. No demuestra que el material se erosione con gap nominal.",
   "limite_reproduccion": "El SAT temporal se comprueba por volumen y numero de solidos, no por huella; recrearlo con el productor y las entradas indicadas antes de ejecutar. La salida temporal numerica no genera automaticamente los metadatos de esta ficha."
 }

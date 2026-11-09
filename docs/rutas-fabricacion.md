@@ -1007,6 +1007,22 @@ resultado no prueba que sea imposible erosionarlos, pero tampoco acredita
 su retirada. Solo 13,353 mm³ del residuo intersectan las cajas R6. La
 unión de extremos se contrasta con tres posiciones intermedias, sin probar
 continuidad completa; el cabezal sigue siendo una envolvente funcional.
+Al desplazar axialmente las envolventes 0,01 mm hacia la pieza se intersectan
+613,161 mm³ del residuo y quedan 115,172 mm³ sin intersectar; a 0,1 mm, en
+una sensibilidad independiente, se intersectan 679,131 y quedan 49,202 mm³.
+No son pruebas de gap tridimensional ni demuestran que el remanente sea
+inaccesible. La resta BRep del objetivo difiere 7,439 mm³ del balance de
+volúmenes; la causa no está identificada y se conservan ambas cifras.
+
+Para buscar una ruta de mayor producción, el catálogo de Gühring/Hollfelder
+documenta en su página 23 una herramienta especial de dos filos PCD, diámetro
+ajustable Ø27 mm, para conductos de una culata de AlSi10. Es un precedente
+para estudiar herramientas de forma por boca; no define el perfil ni los
+radios R6 de esta pieza, y no autoriza a mecanizar sus paredes. La fuente
+está archivada con la huella `93a20691e5a55d58e156aa94524258d140d527db536f3abe8b75682a02b8e800`
+en el [catálogo de fuentes](../data/fuentes/catalogo.json). Antes de asignar
+un ciclo hay que comprobar la geometría y el acceso de una herramienta
+propuesta sobre los estados de estudio.
 
 ### Acabado de las ocho cajas con perfilador especial
 
