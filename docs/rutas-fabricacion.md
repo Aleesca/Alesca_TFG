@@ -878,8 +878,10 @@ El término `T_EDM_laterales` conserva volumen y montaje por dominio y
 separa preparación, fabricación/control de electrodos, transferencia,
 erosión por fases, limpieza, aproximaciones y control final. Las tasas Q
 de desbaste y acabado permanecen sin valor hasta seleccionar tecnología
-para T5/cobre, área de descarga y lavado. No se trasladan las tasas del
-comparador 6061 a este frente. Tampoco se suma dos veces la transferencia
+para T5/cobre, área de descarga y lavado. No se adoptan las tasas del
+comparador 6061 como tecnología para este frente; el programa de planta
+las usa únicamente en una sensibilidad explícita de predimensionamiento.
+Tampoco se suma dos veces la transferencia
 o preparación ni se interpreta ese término como cero. Si el electrodo
 descarga sobre superficies previamente fresadas, su textura y geometría
 deben controlarse tras EDM: el acabado CNC anterior no libera ese resultado.
@@ -989,6 +991,14 @@ estudio, con la interfaz propia no rotativa descrita arriba. El
 explora una tasa del ensayo 6061 como aproximación explícita; no cambia
 la falta de una tecnología T5/cobre cualificada ni la necesidad de verificar
 el acceso y la cadena axial de la configuración propuesta.
+
+Fusion reconstruyó también una [alternativa sin los dos acabados CNC](../data/fabricacion/alternativa-sin-acabado-lateral-fusion.json):
+los estados finales ideales tras cuatro retiradas EDM tienen diferencias
+booleanas nulas en ambos sentidos y conservan los seis contactos. La EDM
+retiraría 43.919,396 mm³, 4.252,292 mm³ más que antes. Es una opción de
+estudio; quedan por verificar la entrada del electrodo en la reserva nueva,
+la tecnología de descarga, el desgaste y la deformación. El resultado
+nominal no sustituye estos contrastes ni modifica los CAD de entrega.
 
 ### Acabado de las ocho cajas con perfilador especial
 

@@ -120,6 +120,18 @@
     "unidades_paralelas_CNC_laterales": 4078,
     "alcance": "Solo CNC de laterales y su preparacion, sin otras operaciones CNC, retorno, espera ni carga de EDM. El 98% acumulado desde CNC es hipotesis de comparacion, no tasa medida y puede ser distinto del rendimiento desde EDM. Centros secuenciales con EDM, no restarlos ni contarlos como la misma maquina."
   },
+  "alternativa_sin_acabado_cnc": {
+    "geometria": "data/fabricacion/alternativa-sin-acabado-lateral-fusion.json",
+    "tiempos_CNC": "data/fabricacion/tiempos-laterales-desarrollados.json#/segmentacion/capas",
+    "volumen_edm_adicional_mm3": 4252.291912201792,
+    "barrido_CNC_retirado_s": 85682.73718381878,
+    "ocupacion_CNC_lateral_s_pieza": 144220.07461698615,
+    "unidades_CNC_lateral": 2559,
+    "ocupacion_EDM_s_pieza": 46118.752803472096,
+    "unidades_EDM": 819,
+    "hipotesis": "Mismos auxiliares, preparacion, intercambio, disponibilidad 85%, salida buena 98% y tasa unica 6061. Solo se elimina barrido segmentado de dos acabados y se suma el volumen EDM adicional; no se descuentan otros movimientos. No se atribuye distinta calidad a la ruta.",
+    "limites": "Comparacion exploratoria con solidos ideales equivalentes y contactos conservados. El acceso del electrodo al estado modificado, descarga, rugosidad, desgaste, vida de electrodos y rigidez siguen pendientes. Las tasas experimentales no proceden del material ni geometria de esta pieza. No suma operaciones CNC adicionales, esperas o recursos de electrodos."
+  },
   "huella_comparadora_EDM": {
     "maquina": "GF AgieCharmilles FORM P 600",
     "fuente_catalogo_id": "2ec4e4273a6f5dc41db539898dfc304d78a0f84f4cf07646d6c02a5a2da64918",
@@ -130,6 +142,8 @@
     "superficie_rectangular_m2_por_equipo": 8.603200000000001,
     "unidades_escenario_intercambio": 761,
     "suma_rectangulos_m2": 6547.035200000001,
+    "unidades_sin_acabado_CNC": 819,
+    "suma_rectangulos_sin_acabado_CNC_m2": 7046.020800000001,
     "alcance": "Suma aritmetica de rectangulos de catalogo sin solapamiento para el escenario de intercambio hipotetico. No es superficie de nave: el catalogo no aclara que accesos o mantenimiento incluye. Manipulacion, esperas, metrologia, servicios y fabricacion de electrodos requieren estudio; sumar solo superficies adicionales tras comprobar solapes. La configuracion de estudio no esta validada."
   }
 }

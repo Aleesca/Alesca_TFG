@@ -1,0 +1,250 @@
+{
+  "metodo": "Reconstruir en Fusion las fases guardadas, eliminando en una copia ambas fases acabado_estandar; aplicar en ambas los cuatro prismas EDM, rebajes R6 y conductores de la ficha existente; exportar temporalmente y comprobar diferencias BRep en ambos sentidos.",
+  "fusion_version": "2706.1.17",
+  "fuentes": [
+    {
+      "archivo": "data/cad/estudio/preforma-culata-estudio.f3d",
+      "sha256": "5808f4387d98d696856ec83776472fa871c7a73da5772229bdcdf9362ab0be0f"
+    },
+    {
+      "archivo": "data/cad/estudio/culata-radios-estudio.f3d",
+      "sha256": "68caa5d6f3058122ef2d5806cda5477b77caeefb45a4429e8ae5cc3ffbe6517e"
+    },
+    {
+      "archivo": "data/cad/herramientas/edm-laterales/electrodo-lateral-masY-principal.step",
+      "sha256": "158388e9a0c1d6ac471a1b1c97afd6187bb460e34d697bd1b8f2292473f3b6c0"
+    },
+    {
+      "archivo": "data/cad/herramientas/edm-laterales/electrodo-lateral-masY-superior-oblicuo.step",
+      "sha256": "c5b2f1adbb79dfba4226d3578a6fd4fff24c930da03291f81b46fc649f6b2683"
+    },
+    {
+      "archivo": "data/cad/herramientas/edm-laterales/electrodo-lateral-menosY-principal.step",
+      "sha256": "d3427ee5ebc0993b6708e611466e3e918e15d0f894e00fbfa33a9d6beb57f9b3"
+    },
+    {
+      "archivo": "data/cad/herramientas/edm-laterales/electrodo-lateral-menosY-superior-oblicuo.step",
+      "sha256": "b2ff17144f06a83f1a39a445452d55eb018f9f73492d4e5d585123f2909e5678"
+    },
+    {
+      "archivo": "data/fabricacion/recorrido-alb225-estandar-fusion.json",
+      "sha256": "2a70b00a99c1ba0f64c3d657f9ac85360a63ea7e9aa317965df718d26d6ee0f4"
+    },
+    {
+      "archivo": "data/fabricacion/cobertura-adyacentes-laterales-fusion.json",
+      "sha256": "24447374375f3850c5bf8bd98f279ce2585ec93343bd95ae1d1fee8b2df985f0"
+    },
+    {
+      "archivo": "data/fabricacion/amarre-laterales-fusion.json",
+      "sha256": "e4e475953cbb9b9a1c557d10cc148d5965d6d37e6069c36c48c37d8f111a5f2b"
+    },
+    {
+      "archivo": "data/fabricacion/reserva-laterales-fusion.json",
+      "sha256": "2d340f7a75262aed1227ba19e4cfdf47742aeb4c4c426a0e6a918ee96a2d5401"
+    },
+    {
+      "archivo": "data/fabricacion/electrodos-laterales-fusion.json",
+      "sha256": "fe359c4f82b3ae05463ce7e610f2c70eae1bf5cc3bf4640719f5bfef76b0bb6f"
+    }
+  ],
+  "reproduccion": {
+    "git_commit_scripts": "38096f3461a0f98eb87516e497da32392c570236",
+    "scripts": [
+      "scripts/fusion_recorrido_alb225_laterales.py",
+      "scripts/fusion_reserva_objetivo_laterales.py"
+    ],
+    "adaptaciones": "Importaciones de fuente conservadas abiertas sin guardar ni cerrar; salidas a ficheros temporales. En inspect usar box del primer script, quitar asercion de volumen CNC anterior para alternativa, comprobar volumen R6, exportar after en SAT. Ejecutar secuencia original y secuencia filtrada, comparar solidos mediante diferencias temporales bidireccionales. El control adyacente previo es de geometria original, no nueva verificacion de acceso fisico.",
+    "script_ejecutado": "scripts/fusion_comparar_alternativa_lateral.py",
+    "sha256_script_ejecutado": "61e94185c8f032f59d900c2b17247f299c49835d983d1b168dad19789c5e9c75",
+    "nota_script": "Texto del script ejecutado; pese a la cabecera historica, las importaciones quedan abiertas sin guardar. Las salidas se escriben en el directorio temporal."
+  },
+  "sin_acabado": {
+    "volumen_cnc_mm3": 5510655.424838558,
+    "volumen_final_edm_ideal_mm3": 5466736.028544508,
+    "retirada_edm_ideal_mm3": 43919.39629404992,
+    "dominios_edm": [
+      {
+        "lado": 1,
+        "dominio": "principal_normal",
+        "retirada_objetivo_mm3": 22431.705981528386,
+        "retirada_objetivo_plano_mm3": 21831.70598145388,
+        "retirada_rebajes_R6_mm3": 600.0000000745058,
+        "retirada_adicional_acceso_mm3": 0.0,
+        "reserva_objetivo_nominal_restante_mm3": 0,
+        "reserva_R6_nominal_restante_mm3": 0.0,
+        "volumen_estado_mm3": 5488223.718857029
+      },
+      {
+        "lado": 1,
+        "dominio": "superior_izquierdo",
+        "retirada_objetivo_mm3": 400.0,
+        "retirada_objetivo_plano_mm3": 400.0,
+        "retirada_rebajes_R6_mm3": 0.0,
+        "retirada_adicional_acceso_mm3": 40.43055526353419,
+        "reserva_objetivo_nominal_restante_mm3": 0,
+        "reserva_R6_nominal_restante_mm3": 0.0,
+        "volumen_estado_mm3": 5487783.288301766
+      },
+      {
+        "lado": -1,
+        "dominio": "principal_normal",
+        "retirada_objetivo_mm3": 20606.829201995395,
+        "retirada_objetivo_plano_mm3": 20006.82920192182,
+        "retirada_rebajes_R6_mm3": 600.0000000735745,
+        "retirada_adicional_acceso_mm3": 0.0,
+        "reserva_objetivo_nominal_restante_mm3": 0,
+        "reserva_R6_nominal_restante_mm3": 0.0,
+        "volumen_estado_mm3": 5467176.4590997705
+      },
+      {
+        "lado": -1,
+        "dominio": "superior_izquierdo",
+        "retirada_objetivo_mm3": 400.0,
+        "retirada_objetivo_plano_mm3": 400.0,
+        "retirada_rebajes_R6_mm3": 0.0,
+        "retirada_adicional_acceso_mm3": 40.430555262602866,
+        "reserva_objetivo_nominal_restante_mm3": 0,
+        "reserva_R6_nominal_restante_mm3": 0.0,
+        "volumen_estado_mm3": 5466736.028544508
+      }
+    ],
+    "reservas_banda": [
+      {
+        "lado": -1,
+        "reserva_mm3": 23994.294805518315
+      },
+      {
+        "lado": 1,
+        "reserva_mm3": 25820.816964439706
+      }
+    ]
+  },
+  "original": {
+    "volumen_cnc_mm3": 5506403.132926356,
+    "volumen_final_edm_ideal_mm3": 5466736.028544508,
+    "retirada_edm_ideal_mm3": 39667.10438184813,
+    "dominios_edm": [
+      {
+        "lado": 1,
+        "dominio": "principal_normal",
+        "retirada_objetivo_mm3": 20406.94310259167,
+        "retirada_objetivo_plano_mm3": 19806.943102519028,
+        "retirada_rebajes_R6_mm3": 600.0000000726432,
+        "retirada_adicional_acceso_mm3": 0.0,
+        "reserva_objetivo_nominal_restante_mm3": 0,
+        "reserva_R6_nominal_restante_mm3": 0.0,
+        "volumen_estado_mm3": 5485996.189823764
+      },
+      {
+        "lado": 1,
+        "dominio": "superior_izquierdo",
+        "retirada_objetivo_mm3": 400.0000000009313,
+        "retirada_objetivo_plano_mm3": 400.0000000009313,
+        "retirada_rebajes_R6_mm3": 0.0,
+        "retirada_adicional_acceso_mm3": 40.430555262602866,
+        "reserva_objetivo_nominal_restante_mm3": 0,
+        "reserva_R6_nominal_restante_mm3": 0.0,
+        "volumen_estado_mm3": 5485555.759268501
+      },
+      {
+        "lado": -1,
+        "dominio": "principal_normal",
+        "retirada_objetivo_mm3": 18379.30016873032,
+        "retirada_objetivo_plano_mm3": 17779.300168656744,
+        "retirada_rebajes_R6_mm3": 600.0000000735745,
+        "retirada_adicional_acceso_mm3": 0.0,
+        "reserva_objetivo_nominal_restante_mm3": 0,
+        "reserva_R6_nominal_restante_mm3": 0.0,
+        "volumen_estado_mm3": 5467176.4590997705
+      },
+      {
+        "lado": -1,
+        "dominio": "superior_izquierdo",
+        "retirada_objetivo_mm3": 400.0,
+        "retirada_objetivo_plano_mm3": 400.0,
+        "retirada_rebajes_R6_mm3": 0.0,
+        "retirada_adicional_acceso_mm3": 40.430555262602866,
+        "reserva_objetivo_nominal_restante_mm3": 0,
+        "reserva_R6_nominal_restante_mm3": 0.0,
+        "volumen_estado_mm3": 5466736.028544508
+      }
+    ],
+    "reservas_banda": [
+      {
+        "lado": -1,
+        "reserva_mm3": 21768.112190460917
+      },
+      {
+        "lado": 1,
+        "reserva_mm3": 23793.836073621558
+      }
+    ]
+  },
+  "contactos_sin_acabado": [
+    {
+      "tipo": "base",
+      "centro_xy_mm": [
+        -550,
+        -80
+      ],
+      "area_mm2": 113.09733552923755
+    },
+    {
+      "tipo": "apriete",
+      "centro_xy_mm": [
+        -550,
+        -80
+      ],
+      "area_mm2": 113.09733552921507
+    },
+    {
+      "tipo": "base",
+      "centro_xy_mm": [
+        -80,
+        -80
+      ],
+      "area_mm2": 113.09733552923736
+    },
+    {
+      "tipo": "apriete",
+      "centro_xy_mm": [
+        -80,
+        -80
+      ],
+      "area_mm2": 113.09733552921487
+    },
+    {
+      "tipo": "base",
+      "centro_xy_mm": [
+        -350,
+        80
+      ],
+      "area_mm2": 113.09733552923755
+    },
+    {
+      "tipo": "apriete",
+      "centro_xy_mm": [
+        -350,
+        80
+      ],
+      "area_mm2": 113.09733552921507
+    }
+  ],
+  "diferencia_reserva_cnc_mm3": 4252.291912201792,
+  "diferencia_retirada_edm_mm3": 4252.291912201792,
+  "comparacion_final_edm_BRep": {
+    "original_menos_nuevo_mm3": 0,
+    "nuevo_menos_original_mm3": 0,
+    "caras": [
+      807,
+      807
+    ]
+  },
+  "limites": "Equivalencia de solidos nominales y contactos, no verificacion de tecnologia, gap, rugosidad, desgaste, trayectoria de penetracion en estado modificado, flexion ni conformidad fisica. Los prismas representan descarga ideal; las condiciones de generador no se han comprobado para el volumen adicional.",
+  "contraste_reservas_banda": {
+    "suma_incrementos_banda_mm3": 4253.163505875549,
+    "incremento_global_mm3": 4252.291912201792,
+    "diferencia_bandas_menos_global_mm3": 0.871593673757161,
+    "alcance": "Diferencia observada entre dos salidas BRep; se conserva sin atribuir causa ni corregir resultados."
+  }
+}

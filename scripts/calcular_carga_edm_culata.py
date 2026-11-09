@@ -13,6 +13,8 @@ def read(path):
 edm = read("data/fabricacion/comprobacion-edm-laterales.json")["planificacion_temporal"]
 proxy = read("data/fabricacion/reserva-laterales-fusion.json")["alternativas_comerciales_exa"]["comparador_experimental_edm"]
 cnc = read("data/fabricacion/tiempos-laterales-desarrollados.json")["CNC_conocido"]
+lateral_timing = read("data/fabricacion/tiempos-laterales-desarrollados.json")
+geometry_alternative = read("data/fabricacion/alternativa-sin-acabado-lateral-fusion.json")
 calendar = read("results/emplazamiento/cadencia-objetivo.json")["cadencias"]
 annual = {row["piezas_buenas_objetivo_anuales_por_familia"] for row in calendar}
 assert len(annual) == 1
@@ -109,6 +111,27 @@ out["carga_CNC_laterales"] = {
     "unidades_paralelas_CNC_laterales": math.ceil(good * cnc_occupation / (yield_fraction * hours * 3600 * availability)),
     "alcance": "Solo CNC de laterales y su preparacion, sin otras operaciones CNC, retorno, espera ni carga de EDM. El 98% acumulado desde CNC es hipotesis de comparacion, no tasa medida y puede ser distinto del rendimiento desde EDM. Centros secuenciales con EDM, no restarlos ni contarlos como la misma maquina.",
 }
+finish_passes = [layer for layer in lateral_timing["segmentacion"]["capas"]
+                 if layer["fase"] == "estandar" and layer["punta_abs_y_mm"] == 90.001]
+assert len(finish_passes) == 2 and {layer["lado"] for layer in finish_passes} == {-1, 1}
+saved_cnc = sum(layer["barrido_segmentado_s"] for layer in finish_passes)
+additional_volume = geometry_alternative["diferencia_retirada_edm_mm3"]
+assert abs(geometry_alternative["original"]["retirada_edm_ideal_mm3"] - volume) < 0.001
+assert abs(geometry_alternative["sin_acabado"]["retirada_edm_ideal_mm3"] - volume - additional_volume) < 0.001
+new_cnc = cnc_occupation - saved_cnc
+new_edm = occupation_split + 60 * additional_volume / q
+out["alternativa_sin_acabado_cnc"] = {
+    "geometria": "data/fabricacion/alternativa-sin-acabado-lateral-fusion.json",
+    "tiempos_CNC": "data/fabricacion/tiempos-laterales-desarrollados.json#/segmentacion/capas",
+    "volumen_edm_adicional_mm3": additional_volume,
+    "barrido_CNC_retirado_s": saved_cnc,
+    "ocupacion_CNC_lateral_s_pieza": new_cnc,
+    "unidades_CNC_lateral": math.ceil(good * new_cnc / (yield_fraction * hours * 3600 * availability)),
+    "ocupacion_EDM_s_pieza": new_edm,
+    "unidades_EDM": math.ceil(good * new_edm / (yield_fraction * hours * 3600 * availability)),
+    "hipotesis": "Mismos auxiliares, preparacion, intercambio, disponibilidad 85%, salida buena 98% y tasa unica 6061. Solo se elimina barrido segmentado de dos acabados y se suma el volumen EDM adicional; no se descuentan otros movimientos. No se atribuye distinta calidad a la ruta.",
+    "limites": "Comparacion exploratoria con solidos ideales equivalentes y contactos conservados. El acceso del electrodo al estado modificado, descarga, rugosidad, desgaste, vida de electrodos y rigidez siguen pendientes. Las tasas experimentales no proceden del material ni geometria de esta pieza. No suma operaciones CNC adicionales, esperas o recursos de electrodos.",
+}
 floor_width_m, floor_depth_m = 3.040, 2.830
 unit_floor_m2 = floor_width_m * floor_depth_m
 out["huella_comparadora_EDM"] = {
@@ -121,6 +144,8 @@ out["huella_comparadora_EDM"] = {
     "superficie_rectangular_m2_por_equipo": unit_floor_m2,
     "unidades_escenario_intercambio": out["alternativa_liberacion_entre_poses"]["unidades_paralelas_estudio"],
     "suma_rectangulos_m2": unit_floor_m2 * out["alternativa_liberacion_entre_poses"]["unidades_paralelas_estudio"],
+    "unidades_sin_acabado_CNC": out["alternativa_sin_acabado_cnc"]["unidades_EDM"],
+    "suma_rectangulos_sin_acabado_CNC_m2": unit_floor_m2 * out["alternativa_sin_acabado_cnc"]["unidades_EDM"],
     "alcance": "Suma aritmetica de rectangulos de catalogo sin solapamiento para el escenario de intercambio hipotetico. No es superficie de nave: el catalogo no aclara que accesos o mantenimiento incluye. Manipulacion, esperas, metrologia, servicios y fabricacion de electrodos requieren estudio; sumar solo superficies adicionales tras comprobar solapes. La configuracion de estudio no esta validada.",
 }
 target = ROOT / "data/fabricacion/carga-edm-culata-sensibilidad.json"

@@ -319,7 +319,8 @@ operaciones y horarios.
 Como referencia espacial para esa sensibilidad, el catálogo de la FORM P600
 publica `floor space` de 3,040 × 2,830 m, distinto de las dimensiones de la
 máquina de 2,265 × 2,110 m. La [suma de los rectángulos publicados](../data/fabricacion/carga-edm-culata-sensibilidad.json#/huella_comparadora_EDM)
-para 761 unidades es 6.547 m². No es superficie de nave: el catálogo no
+para 761 unidades es 6.547 m²; para las 819 de la alternativa sin acabado
+CNC, 7.046 m². No es superficie de nave: el catálogo no
 aclara qué accesos o mantenimiento cubre. Hay que estudiar manipulación,
 esperas, metrología y servicios, y sumar solo las superficies adicionales
 tras comprobar los solapes con la huella publicada y las zonas compartidas.
@@ -340,9 +341,14 @@ mecanizado antes de usarla para fijar la implantación.
 En particular, los dos barridos CNC de acabado a |Y| = 90,001 mm suman
 85.682,737 s, unas 23,80 h, en la [segmentación existente](../data/fabricacion/tiempos-laterales-desarrollados.json#/segmentacion/capas).
 Es una oportunidad de revisión porque la EDM termina después las superficies,
-no un ahorro ya conseguido. Eliminar esas pasadas cambia el material previo
-a EDM; hace falta reconstruir el estado conjunto de ambas caras y medir su
-reserva, accesos y consecuencias antes de sustituir los tiempos actuales.
+no un ahorro físico ya demostrado. Fusion ha reconstruido el estado conjunto
+sin ambas pasadas y las cuatro retiradas EDM ideales: el sólido final coincide
+con el anterior y la reserva EDM aumenta 4.252,292 mm³. Con las mismas
+hipótesis del escenario de intercambio, descontar solo esos barridos CNC y
+añadir la erosión del volumen adicional da 2.559 centros CNC laterales y
+819 EDM. El [balance de la alternativa](../data/fabricacion/carga-edm-culata-sensibilidad.json#/alternativa_sin_acabado_cnc)
+conserva el resto de movimientos; no confirma el acceso, la tasa ni el
+acabado reales. Son recursos secuenciales y no se sustituyen entre sí.
 
 La inducción cuenta 807,914 s **sin R**. La [ruta térmica](rutas-fabricacion.md#datos-del-baño-y-del-horno)
 conserva **R de estudio = 26.664,863 s**, suma de carga, calentamiento,
