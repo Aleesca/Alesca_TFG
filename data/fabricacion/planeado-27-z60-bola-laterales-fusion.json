@@ -1,0 +1,176 @@
+{
+  "script": "scripts/fusion_planeado_27_z60_y_bola_lateral.py",
+  "sha256_script": "9229ff8732ba18717173655046ab558cb738d94f2392f4211284362bdee1e17f",
+  "version_fusion": "2706.1.17",
+  "fuentes_sha256": [
+    {
+      "archivo": "data/fabricacion/planeado-27-z60-edm-laterales-fusion.json",
+      "sha256": "424f262b0074b94d46e89acbf657282a5ef2eb46afce6bfc4ff4fcb7fe881135"
+    },
+    {
+      "archivo": "data/fabricacion/alternativa-sin-acabado-lateral-fusion.json",
+      "sha256": "cc40aeb28df396571cc7b10a5836758d31472be67ed191b485e19ae64d9f92e6"
+    },
+    {
+      "archivo": "data/fabricacion/recorrido-alb225-estandar-fusion.json",
+      "sha256": "2a70b00a99c1ba0f64c3d657f9ac85360a63ea7e9aa317965df718d26d6ee0f4"
+    },
+    {
+      "archivo": "data/fabricacion/reserva-laterales-fusion.json",
+      "sha256": "2d340f7a75262aed1227ba19e4cfdf47742aeb4c4c426a0e6a918ee96a2d5401"
+    },
+    {
+      "archivo": "data/fabricacion/amarre-laterales-fusion.json",
+      "sha256": "e4e475953cbb9b9a1c557d10cc148d5965d6d37e6069c36c48c37d8f111a5f2b"
+    }
+  ],
+  "fuentes_cad": "data/fabricacion/reserva-laterales-fusion.json#/fuentes",
+  "volumen_inicial_tras_planeado_27_mm3": 5496062.349604646,
+  "volumen_final_tras_esfera_mm3": 5488808.607472349,
+  "retirada_adicional_esfera_mm3": 7253.742132296786,
+  "retirada_esfera_sin_planeado_27_mm3": 79076.88149609137,
+  "comparacion": "La retirada cambia porque la esfera actua sobre un estado ya desbastado, no implica reduccion equivalente de tiempo ni de recorrido. El escenario sin planeado es geometria de estudio y omite las dos pasadas finas, igual que esta comparacion.",
+  "bandas": [
+    {
+      "lado": -1,
+      "reserva_banda_inicial_mm3": 17613.477996075966,
+      "reserva_banda_final_mm3": 13793.192837539906,
+      "capas": [
+        {
+          "fase": "desbaste",
+          "punta_abs_y_mm": 91.5,
+          "retirada_incremental_mm3": 786.3759572533891,
+          "invasion_nominal_mm3": 0
+        },
+        {
+          "fase": "desbaste",
+          "punta_abs_y_mm": 91.0,
+          "retirada_incremental_mm3": 1089.1903887409717,
+          "invasion_nominal_mm3": 0
+        },
+        {
+          "fase": "desbaste",
+          "punta_abs_y_mm": 90.7,
+          "retirada_incremental_mm3": 722.6966666951776,
+          "invasion_nominal_mm3": 0
+        },
+        {
+          "fase": "semiacabado_estandar",
+          "punta_abs_y_mm": 90.4,
+          "retirada_incremental_mm3": 625.8465882241726,
+          "invasion_nominal_mm3": 0
+        },
+        {
+          "fase": "semiacabado_estandar",
+          "punta_abs_y_mm": 90.2,
+          "retirada_incremental_mm3": 389.4647739082575,
+          "invasion_nominal_mm3": 0
+        },
+        {
+          "fase": "semiacabado_estandar",
+          "punta_abs_y_mm": 90.1,
+          "retirada_incremental_mm3": 207.0544811207801,
+          "invasion_nominal_mm3": 0
+        }
+      ]
+    },
+    {
+      "lado": 1,
+      "reserva_banda_inicial_mm3": 17614.282243794834,
+      "reserva_banda_final_mm3": 14181.225388215627,
+      "capas": [
+        {
+          "fase": "desbaste",
+          "punta_abs_y_mm": 91.5,
+          "retirada_incremental_mm3": 786.3759572533891,
+          "invasion_nominal_mm3": 0
+        },
+        {
+          "fase": "desbaste",
+          "punta_abs_y_mm": 91.0,
+          "retirada_incremental_mm3": 1089.1951522817835,
+          "invasion_nominal_mm3": 0
+        },
+        {
+          "fase": "desbaste",
+          "punta_abs_y_mm": 90.7,
+          "retirada_incremental_mm3": 722.6919031534344,
+          "invasion_nominal_mm3": 0
+        },
+        {
+          "fase": "semiacabado_estandar",
+          "punta_abs_y_mm": 90.4,
+          "retirada_incremental_mm3": 424.3458711290732,
+          "invasion_nominal_mm3": 0
+        },
+        {
+          "fase": "semiacabado_estandar",
+          "punta_abs_y_mm": 90.2,
+          "retirada_incremental_mm3": 266.38883210439235,
+          "invasion_nominal_mm3": 0
+        },
+        {
+          "fase": "semiacabado_estandar",
+          "punta_abs_y_mm": 90.1,
+          "retirada_incremental_mm3": 144.1155604319647,
+          "invasion_nominal_mm3": 0
+        }
+      ]
+    }
+  ],
+  "contactos_finales": [
+    {
+      "tipo": "base",
+      "centro_xy_mm": [
+        -550,
+        -80
+      ],
+      "area_mm2": 113.09733552923755
+    },
+    {
+      "tipo": "apriete",
+      "centro_xy_mm": [
+        -550,
+        -80
+      ],
+      "area_mm2": 113.09733552921507
+    },
+    {
+      "tipo": "base",
+      "centro_xy_mm": [
+        -80,
+        -80
+      ],
+      "area_mm2": 113.09733552923736
+    },
+    {
+      "tipo": "apriete",
+      "centro_xy_mm": [
+        -80,
+        -80
+      ],
+      "area_mm2": 113.09733552921487
+    },
+    {
+      "tipo": "base",
+      "centro_xy_mm": [
+        -350,
+        80
+      ],
+      "area_mm2": 113.09733552923755
+    },
+    {
+      "tipo": "apriete",
+      "centro_xy_mm": [
+        -350,
+        80
+      ],
+      "area_mm2": 113.09733552921507
+    }
+  ],
+  "limites": "Las franjas Ø27 son sustracciones de envolvente ideal, no filos comerciales ni proceso ejecutado. Las 12 capas de esfera reproducen barridos existentes sin recortar enlaces ni asumir movimientos al aire. Las bandas se miden entre |Y|=90 y 92 mm y no son el total de pieza. No mide acceso de cabezal ni deformacion o rugosidad; no actualiza EDM ni demuestra ciclo productivo.",
+  "sha256_script_ejecutado_original": "ed8ad22f8c29d237966550c0b6f63783f4d5277da58bfd95912ecc23df149fb7",
+  "nota_revision": "La cabecera se corrigio tras medir sin repetir Fusion. El script genera salida temporal con otro esquema, no genera este resumen ni metadatos; requiere transformacion manual. Los cotejos de cuello, transicion y HDC no exigen interseccion nula; la herramienta frente al util no se verifica de nuevo. Los apoyos conservados no demuestran acceso del conjunto.",
+  "diferencia_retirada_global_menos_bandas_mm3": 0.4001181815183372,
+  "interpretacion_diferencia": "La diferencia entre retirada global y reduccion de reservas en bandas se conserva sin atribuir causa."
+}

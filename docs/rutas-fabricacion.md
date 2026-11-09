@@ -1055,6 +1055,15 @@ El corte efectivo, las conexiones entre tramos, la cobertura de electrodos
 y la calidad siguen sin estar demostrados. La [criba de electrodos](../data/fabricacion/acceso-planeado-27-z60-edm-fusion.json)
 deja 259,749 mm³ del objetivo sin intersección con sus barridos; el gap no
 está modelado y no se concluye que ese residuo sea imposible de erosionar.
+Como alternativa combinada, las doce capas de esfera Ø5 existentes se han
+aplicado en Fusion después de las franjas Ø27 ideales: retiran 7.254 mm³
+adicionales, frente a 79.077 mm³ en la secuencia esférica sin esas franjas.
+La [ficha](../data/fabricacion/planeado-27-z60-bola-laterales-fusion.json)
+conserva el detalle y una diferencia de 0,400 mm³ entre retirada global y
+reducción de reservas en bandas, sin causa atribuida. Menor volumen no
+demuestra menor tiempo: no se han omitido trayectorias ni enlaces. Las
+interferencias del conjunto contra el útil y la calidad del corte requieren
+comprobación; las seis huellas conservadas no las sustituyen.
 Como referencia cinemática, si se aplica el avance por diente de la
 herramienta especial de catálogo a 12.000 rpm, los cuatro tramos ideales
 tardan 13,14 s por capa. El [cálculo](../data/fabricacion/tiempo-criba-lateral-27.json)
