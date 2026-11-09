@@ -1,0 +1,75 @@
+{
+  "fuente_tiempos": "data/fabricacion/comprobacion-edm-laterales.json#/planificacion_temporal",
+  "fuente_calendario": "results/emplazamiento/cadencia-objetivo.json",
+  "piezas_buenas_ano": 300000,
+  "horas_nominales_ano_equipo": 5640,
+  "disponibilidad_hipotesis": 1.0,
+  "salida_buena_hipotesis": 1.0,
+  "formula": "ceil(piezas_buenas * ocupacion_EDM_s / (salida_buena * horas_nominales * 3600 * disponibilidad))",
+  "escenarios": [
+    {
+      "Qg_mm3_min": 10.0,
+      "Qf_mm3_min": 2.0,
+      "ocupacion_EDM_s_pieza": 362800.2242231413,
+      "carga_EDM_h_ano": 30233352.01859511,
+      "unidades_nominales": 5361
+    },
+    {
+      "Qg_mm3_min": 10.0,
+      "Qf_mm3_min": 5.0,
+      "ocupacion_EDM_s_pieza": 282139.52577410196,
+      "carga_EDM_h_ano": 23511627.14784183,
+      "unidades_nominales": 4169
+    },
+    {
+      "Qg_mm3_min": 10.0,
+      "Qf_mm3_min": 10.0,
+      "ocupacion_EDM_s_pieza": 255252.6262910888,
+      "carga_EDM_h_ano": 21271052.190924063,
+      "unidades_nominales": 3772
+    },
+    {
+      "Qg_mm3_min": 20.0,
+      "Qf_mm3_min": 2.0,
+      "ocupacion_EDM_s_pieza": 257242.36081910352,
+      "carga_EDM_h_ano": 21436863.401591957,
+      "unidades_nominales": 3801
+    },
+    {
+      "Qg_mm3_min": 20.0,
+      "Qf_mm3_min": 5.0,
+      "ocupacion_EDM_s_pieza": 176581.6623700641,
+      "carga_EDM_h_ano": 14715138.530838674,
+      "unidades_nominales": 2610
+    },
+    {
+      "Qg_mm3_min": 20.0,
+      "Qf_mm3_min": 10.0,
+      "ocupacion_EDM_s_pieza": 149694.76288705098,
+      "carga_EDM_h_ano": 12474563.573920915,
+      "unidades_nominales": 2212
+    },
+    {
+      "Qg_mm3_min": 30.0,
+      "Qf_mm3_min": 2.0,
+      "ocupacion_EDM_s_pieza": 222056.4063510909,
+      "carga_EDM_h_ano": 18504700.529257577,
+      "unidades_nominales": 3281
+    },
+    {
+      "Qg_mm3_min": 30.0,
+      "Qf_mm3_min": 5.0,
+      "ocupacion_EDM_s_pieza": 141395.70790205148,
+      "carga_EDM_h_ano": 11782975.658504289,
+      "unidades_nominales": 2090
+    },
+    {
+      "Qg_mm3_min": 30.0,
+      "Qf_mm3_min": 10.0,
+      "ocupacion_EDM_s_pieza": 114508.80841903835,
+      "carga_EDM_h_ano": 9542400.70158653,
+      "unidades_nominales": 1692
+    }
+  ],
+  "alcance": "Malla de tasas arbitrarias heredada, sin receta ni garantia de capacidad; ocupacion conserva reserva exclusiva, auxiliares y preparacion de la ficha EDM. No incluye reposiciones, espera o fabricacion de electrodos; disponibilidad y salida buena perfectas son cotas ideales del escenario, no resultados medidos. Unidades paralelas para EDM, no lineas completas ni dotacion seleccionada. No determina superficie ni compatibilidad de equipo."
+}

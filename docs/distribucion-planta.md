@@ -257,6 +257,18 @@ esta base ni se toma como cero. CIG-02M consume **5.973,833 s hasta Ø60,6 mm**,
 sin el antecedente axial ni el acabado a Ø60,0 mm. Su tiempo adoptable
 sigue vacío.
 
+Para la alternativa lateral CNC+EDM, la [sensibilidad de carga EDM](../data/fabricacion/carga-edm-culata-sensibilidad.json)
+aplica las nueve parejas de tasas hipotéticas de la ficha EDM al mismo
+objetivo anual y calendario. Con disponibilidad y salida buena ideales del
+100 %, arroja entre 1.692 y 5.361 unidades EDM paralelas según la pareja
+ensayada. Son consecuencias aritméticas de una malla arbitraria, no un
+intervalo de capacidad ni una dotación seleccionable. La ocupación incluye
+la reserva exclusiva y la preparación hipotética de la ficha, pero deja
+sin cuantificar reposiciones, espera y fabricación de electrodos. La
+sensibilidad no sustituye el recuento base ni determina superficie; necesita
+tasas y equipos compatibles antes de alimentar el programa de planta.
+Se reproduce con `scripts/calcular_carga_edm_culata.py`.
+
 La inducción cuenta 807,914 s **sin R**. La [ruta térmica](rutas-fabricacion.md#datos-del-baño-y-del-horno)
 conserva **R de estudio = 26.664,863 s**, suma de carga, calentamiento,
 permanencia, enfriamiento exterior y descarga para una pieza. No se añade

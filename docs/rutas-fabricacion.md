@@ -975,6 +975,14 @@ y la interfaz aquí modelados. Hay que aclarar la discrepancia y comprobar
 el conjunto y la configuración concretos con el proveedor antes de adoptar
 una máquina.
 
+La [ONA NX4F](https://onaedm.com/products/die-sinking-edm/compact-nx4f/)
+es otro comparador para estudiar la masa: publica 75 kg de peso máximo de
+electrodo, mesa de 800 × 600 mm y cuba interior de 1.250 × 780 × 490 mm.
+Estas cotas no acreditan la conexión ni la admisión del cassette en sus
+cuatro poses; tampoco definen la huella instalada ni el ciclo para esta
+aleación. Falta contrastar la cadena completa, recorridos, servicios y
+condiciones de proceso antes de considerarla compatible.
+
 ### Acabado de las ocho cajas con perfilador especial
 
 Se define UT-CUL-P31 para escape y UT-CUL-P35 para admisión: perfiladores
