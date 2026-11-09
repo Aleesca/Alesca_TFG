@@ -302,8 +302,19 @@ la residencia secuencial sin colas es 48.318 s, sin la preparación previa.
 No implica que la pieza termine antes: la reducción exige ocupar cada EDM
 con otra pieza durante las tareas externas. El [balance alternativo](../data/fabricacion/carga-edm-culata-sensibilidad.json#/alternativa_liberacion_entre_poses)
 requiere cassettes y electrodos disponibles, manipulación, esperas y espacio
-exterior; sus capacidades aún no están cuantificadas. Los 5 min son una
+exterior; sus capacidades físicas y la coordinación aún no están comprobadas.
+Los 5 min son una
 hipótesis nueva, pendiente de comprobar con la maniobra y el montaje.
+Para no hacer desaparecer el trabajo desplazado, se asigna una persona
+durante las maniobras y palpados: 193 min/pieza, incluidos los intercambios.
+Con disponibilidad hipotética del 85 % también para estos recursos resultan
+206 puestos equivalentes de manipulación y palpado. El control intermedio
+de 30 min añade 32 puestos equivalentes de metrología; no incluye el control
+final CUL-04. Son cargas equivalentes, no personal por turno. Se supone que
+el llenado y vaciado no requieren vigilancia continua y quedan fuera la
+preparación por lote, fabricación de electrodos, transporte adicional y
+esperas. Una posible asignación compartida debe comprobarse con las demás
+operaciones y horarios.
 
 La inducción cuenta 807,914 s **sin R**. La [ruta térmica](rutas-fabricacion.md#datos-del-baño-y-del-horno)
 conserva **R de estudio = 26.664,863 s**, suma de carga, calentamiento,

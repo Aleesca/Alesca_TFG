@@ -101,6 +101,15 @@
     "residencia_secuencial_s_sin_esperas": 48317.97802878129,
     "preparacion_EDM_s_pieza": 270.0,
     "condiciones": "Exige cassettes y electrodos preparados, espacio externo, medios de elevacion y reorientacion, y suficientes piezas disponibles para reutilizar la maquina durante los 95 min externos. El palpado permanece en cada pose. La residencia secuencial no incluye preparacion previa ni esperas; la ocupacion si incluye preparacion. No se contabilizan como cero ni se suponen gratis los recursos externos o sus colas.",
-    "limite": "Usa la misma tasa 6061, disponibilidad y salida buena del escenario comparador. No valida transferencia, choque, repetibilidad ni capacidad de recursos auxiliares; cambio de tiempos, cassettes o electrodos puede alterar el resultado."
+    "limite": "Usa la misma tasa 6061, disponibilidad y salida buena del escenario comparador. No valida transferencia, choque, repetibilidad ni capacidad de recursos auxiliares; cambio de tiempos, cassettes o electrodos puede alterar el resultado.",
+    "recursos_auxiliares": {
+      "disponibilidad_hipotesis": 0.85,
+      "criterio": "Disponibilidad del 85% aplicada tambien a puestos auxiliares solo como hipotesis de dimensionamiento. Una persona atiende cada maniobra y palpado por su duracion completa; llenado/vaciado sin vigilancia continua. El control EDM es intermedio y no incluye CUL-04. No suma puestos a maquinas ni acredita el numero de personas por turno.",
+      "manipulacion_y_palpado_min_pieza": 193,
+      "puestos_manipulacion_y_palpado_equivalentes": 206,
+      "control_EDM_min_pieza": 30,
+      "puestos_control_EDM_equivalentes": 32,
+      "excluye": "Fabricacion y reposicion de electrodos, preparacion por lote de 90 min, retorno al CNC, transporte adicional, esperas, descansos y cualquier solape que requiera mas de una persona. Los puestos pueden compartir recursos con otras operaciones solo tras comprobar capacidad y horarios."
+    }
   }
 }

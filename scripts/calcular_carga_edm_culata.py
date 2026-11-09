@@ -86,5 +86,18 @@ out["alternativa_liberacion_entre_poses"] = {
     "condiciones": "Exige cassettes y electrodos preparados, espacio externo, medios de elevacion y reorientacion, y suficientes piezas disponibles para reutilizar la maquina durante los 95 min externos. El palpado permanece en cada pose. La residencia secuencial no incluye preparacion previa ni esperas; la ocupacion si incluye preparacion. No se contabilizan como cero ni se suponen gratis los recursos externos o sus colas.",
     "limite": "Usa la misma tasa 6061, disponibilidad y salida buena del escenario comparador. No valida transferencia, choque, repetibilidad ni capacidad de recursos auxiliares; cambio de tiempos, cassettes o electrodos puede alterar el resultado.",
 }
+operator_minutes = sum(events[name] for name in (
+    "transferencia inicial", "instalar/retirar electrodo y aproximaciones externas",
+    "reorientar cassette fuera del tanque", "palpar referencias", "limpieza externa")) + extra_transfer_minutes
+inspection_minutes = events["control final"]
+out["alternativa_liberacion_entre_poses"]["recursos_auxiliares"] = {
+    "disponibilidad_hipotesis": availability,
+    "criterio": "Disponibilidad del 85% aplicada tambien a puestos auxiliares solo como hipotesis de dimensionamiento. Una persona atiende cada maniobra y palpado por su duracion completa; llenado/vaciado sin vigilancia continua. El control EDM es intermedio y no incluye CUL-04. No suma puestos a maquinas ni acredita el numero de personas por turno.",
+    "manipulacion_y_palpado_min_pieza": operator_minutes,
+    "puestos_manipulacion_y_palpado_equivalentes": math.ceil(good / yield_fraction * operator_minutes / 60 / (hours * availability)),
+    "control_EDM_min_pieza": inspection_minutes,
+    "puestos_control_EDM_equivalentes": math.ceil(good / yield_fraction * inspection_minutes / 60 / (hours * availability)),
+    "excluye": "Fabricacion y reposicion de electrodos, preparacion por lote de 90 min, retorno al CNC, transporte adicional, esperas, descansos y cualquier solape que requiera mas de una persona. Los puestos pueden compartir recursos con otras operaciones solo tras comprobar capacidad y horarios.",
+}
 target = ROOT / "data/fabricacion/carga-edm-culata-sensibilidad.json"
 target.write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
