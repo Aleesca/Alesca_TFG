@@ -1049,6 +1049,12 @@ da 1.105 EDM. No se añade al escenario previo: lo sustituye como comparación.
 El tiempo CNC de 13,14 s cubre solo tramos rectos ideales, y el modelo no
 demuestra que el conductor cubra el nuevo objetivo ni la identidad del SAT
 temporal en el instante de la medición. La secuencia sigue sin cerrar.
+La [comprobación posterior de cobertura](../data/fabricacion/acceso-planeado-27-edm-fusion.json)
+deja 439,143 mm³ del objetivo sin intersección con los barridos de los
+cuatro conductores. De ese residuo, 13,353 mm³ intersectan las cajas R6;
+la comprobación no modela el gap y no concluye que el resto sea imposible
+de erosionar. Una traslación axial de 0,01 mm captura 323,971 mm³ del
+residuo, pero no equivale a una prueba de descarga eléctrica.
 
 ### Acabado de las ocho cajas con perfilador especial
 
