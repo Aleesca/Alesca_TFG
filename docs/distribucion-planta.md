@@ -291,6 +291,20 @@ demanda resultante exige revisar el proceso y actualizar el balance cuando
 se disponga de datos más próximos. El [resultado reproducible](../data/fabricacion/carga-edm-culata-sensibilidad.json#/predimensionamiento_comparador_6061)
 conserva las hipótesis y la configuración elegida.
 
+Como alternativa organizativa, se estudia liberar la EDM durante los
+95 min de transferencia inicial, reorientación, limpieza y control externo,
+manteniendo en máquina los otros 188 min auxiliares. Se añaden como hipótesis
+cuatro intercambios de cassette de 5 min por pose, para entrada y salida
+con fijación y liberación, además de las maniobras ya contabilizadas. Con
+las mismas tasas, disponibilidad y salida buena,
+la ocupación baja a 42.888 s por pieza y el recuento a 761 EDM paralelas;
+la residencia secuencial sin colas es 48.318 s, sin la preparación previa.
+No implica que la pieza termine antes: la reducción exige ocupar cada EDM
+con otra pieza durante las tareas externas. El [balance alternativo](../data/fabricacion/carga-edm-culata-sensibilidad.json#/alternativa_liberacion_entre_poses)
+requiere cassettes y electrodos disponibles, manipulación, esperas y espacio
+exterior; sus capacidades aún no están cuantificadas. Los 5 min son una
+hipótesis nueva, pendiente de comprobar con la maniobra y el montaje.
+
 La inducción cuenta 807,914 s **sin R**. La [ruta térmica](rutas-fabricacion.md#datos-del-baño-y-del-horno)
 conserva **R de estudio = 26.664,863 s**, suma de carga, calentamiento,
 permanencia, enfriamiento exterior y descarga para una pieza. No se añade

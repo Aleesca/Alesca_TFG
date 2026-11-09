@@ -41,7 +41,7 @@ out = {
     "formula": "ceil(piezas_buenas * ocupacion_EDM_s / (salida_buena * horas_nominales * 3600 * disponibilidad))",
     "escenarios": rows,
     "predimensionamiento_comparador_6061": {},
-    "alcance": "Malla de tasas arbitrarias heredada, sin receta ni garantia de capacidad; ocupacion conserva reserva exclusiva, auxiliares y preparacion de la ficha EDM. No incluye reposiciones, espera o fabricacion de electrodos; disponibilidad y salida buena perfectas son cotas ideales del escenario, no resultados medidos. Unidades paralelas para EDM, no lineas completas ni dotacion seleccionada. No determina superficie ni compatibilidad de equipo.",
+    "alcance": "La malla de tasas arbitrarias heredada conserva reserva exclusiva, auxiliares y preparacion de la ficha EDM, con disponibilidad y salida buena ideales; los otros escenarios declaran sus propias hipotesis. Ninguno incluye reposiciones, espera o fabricacion de electrodos ni acredita capacidad. Las unidades son EDM paralelas, no lineas completas. No determina superficie ni compatibilidad de equipo.",
 }
 test = proxy["ensayos_publicados"][0]
 q = test["MRR_mm3_min"]
@@ -62,6 +62,29 @@ out["predimensionamiento_comparador_6061"] = {
     "carga_EDM_h_ano": good / yield_fraction * occupation / 3600,
     "unidades_paralelas_estudio": math.ceil(good * occupation / (yield_fraction * hours * 3600 * availability)),
     "limites": "Extrapolacion exploratoria de ensayo en 6061 y cavidad pequena a AlSi7MgCu0.5 T5 y cuatro frentes. No incorpora fabricacion ni reposicion de electrodos ni demuestra acceso, integridad o rugosidad. La disponibilidad incluye perdidas de tiempo, no volver a incluirlas en la ocupacion. Preparacion y auxiliares reservan EDM segun hipotesis previa. No es capacidad contratada ni dotacion definitiva.",
+}
+events = {event["evento"]: event["cantidad"] * event["min_por_evento"]
+          for event in edm["eventos_auxiliares"]}
+inside_minutes = sum(events[name] for name in (
+    "instalar/retirar electrodo y aproximaciones externas",
+    "palpar referencias", "llenar/vaciar cuba"))
+outside_minutes = edm["auxiliares_min"] - inside_minutes
+assert inside_minutes == 188 and outside_minutes == 95
+extra_transfer_minutes = 4 * 5
+occupation_split = 60 * (volume / q + inside_minutes + extra_transfer_minutes) + edm["preparacion"]["amortizada_s_pieza"]
+out["alternativa_liberacion_entre_poses"] = {
+    "estado": "sensibilidad de organizacion, no secuencia validada",
+    "auxiliares_en_maquina_min": inside_minutes,
+    "auxiliares_fuera_maquina_min": outside_minutes,
+    "intercambios": 4,
+    "minutos_adicionales_por_intercambio": 5,
+    "criterio_intercambio": "Hipotesis nueva por pose: cinco minutos para entrada y salida del cassette, incluidas fijacion y liberacion, adicionales a instalacion del electrodo y aproximaciones ya contadas. Requiere medios y maniobra compatibles.",
+    "ocupacion_EDM_s_pieza": occupation_split,
+    "unidades_paralelas_estudio": math.ceil(good * occupation_split / (yield_fraction * hours * 3600 * availability)),
+    "residencia_secuencial_s_sin_esperas": 60 * (volume / q + edm["auxiliares_min"] + extra_transfer_minutes),
+    "preparacion_EDM_s_pieza": edm["preparacion"]["amortizada_s_pieza"],
+    "condiciones": "Exige cassettes y electrodos preparados, espacio externo, medios de elevacion y reorientacion, y suficientes piezas disponibles para reutilizar la maquina durante los 95 min externos. El palpado permanece en cada pose. La residencia secuencial no incluye preparacion previa ni esperas; la ocupacion si incluye preparacion. No se contabilizan como cero ni se suponen gratis los recursos externos o sus colas.",
+    "limite": "Usa la misma tasa 6061, disponibilidad y salida buena del escenario comparador. No valida transferencia, choque, repetibilidad ni capacidad de recursos auxiliares; cambio de tiempos, cassettes o electrodos puede alterar el resultado.",
 }
 target = ROOT / "data/fabricacion/carga-edm-culata-sensibilidad.json"
 target.write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
