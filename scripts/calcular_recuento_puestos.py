@@ -109,7 +109,7 @@ def calcular(ruta, tapa, calendario):
         "limites": [
             "Apertura BASE nominal más exigente entre los calendarios existentes; no elige emplazamiento ni actualiza sus resultados.",
             "Sin pérdidas de disponibilidad, velocidad o calidad ni preparación amortizada. El nominal supone que las 300000 piezas procesadas son buenas; no demuestra esa producción.",
-            "CUL-01.3 dimensiona el planeado de los dos planos de junta laterales F004/F251 según ToolGuide con la hipótesis de suministro de preforma con rebajes R6 conservados de fundición y reserva localizada en planos de junta. La alternativa previa de microfresado Ø5 y EDM queda como antecedente de contraste.",
+            "CUL-01.3 dimensiona el planeado de los dos planos de junta laterales F004/F251 según ToolGuide con la hipótesis de preforma con rebajes R6 conservados de fundición, reserva localizada en planos de junta y desahogo local de extremo.",
             "CIG-02M consume 5973,833 s hasta Ø60,6 mm; no incorpora el antecedente axial ni el acabado a Ø60,0 mm. Su tiempo adoptable sigue vacío.",
             "Lavado CIG: 202 s por lote de seis; no añade espera de formación de lote. Recepción común suma CUL-R y CIG-R antes del techo; la tapa no tiene recepción separada cuantificada.",
             "Las unidades de bancos y controles son puestos equivalentes, no máquinas seleccionadas ni operarios. No se fijan cajas en metros, superficies, transporte o montaje.",

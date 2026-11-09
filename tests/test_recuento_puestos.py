@@ -32,7 +32,8 @@ def test_cada_operacion_ocupa_un_solo_puesto():
     assert filas["recepcion"]["unidades_nominales"] == 7
     assert set(filas["torno_extremos"]["operaciones"]) == {"CIG-01", "CIG-02E"}
     assert filas["centro_tapa"]["unidades_nominales"] == 4
-    assert filas["centro_culata"]["unidades_nominales"] == 2595
+    assert filas["centro_culata"]["unidades_nominales"] == 38
+    assert filas["centro_culata"]["residencia_equivalente_s_pieza"] == 2515.452
 
 
 def test_lote_y_redondeo_son_suficientes_y_minimos():
@@ -58,6 +59,3 @@ def test_terminos_abiertos_no_se_convierten_en_capacidad():
     filas = {f["recurso"]: f for f in calculo["puestos"]}
     assert filas["induccion"]["residencia_equivalente_s_pieza"] == 807.914
     assert filas["torno_excentrico"]["residencia_equivalente_s_pieza"] == 5973.833
-    assert (
-        datos["ruta"]["alternativa_laterales_sin_ciclo_cerrado"]["tiempo_edm_s"] is None
-    )

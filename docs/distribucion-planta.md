@@ -210,9 +210,7 @@ máquina seleccionada.
 El replanteamiento de los laterales descrito en la [ruta de culata](rutas-fabricacion.md#culata)
 incorpora la hipótesis de suministro de preforma con rebajes R6 conservados de fundición
 y mecanizado enfocado a los planos de junta F004/F251 (CoroMill 245 Ø76 mm) junto con
-desahogo local de extremo (CoroMill Dura Ø25 mm). Los recuentos y superficies de las
-alternativas CNC–EDM masivas anteriores corresponden a la preforma PF-CUL-02 y quedan
-documentados como antecedente de contraste descartado; no dimensionan la ruta adoptada.
+desahogo local de extremo (CoroMill Dura Ø25 mm).
 
 Se calculan unidades iguales de cada puesto para **300.000 piezas buenas
 al año de culata, de cigüeñal y de tapa**. La apertura BASE ya documentada
@@ -266,149 +264,6 @@ El equipo requiere cinemática de 4 ejes (centro horizontal con pallet indexable
 vertical con mesa rotativa 4º eje) para permitir el indexado B 180° y las familias inclinadas de guías/asientos.
 CIG-02M consume **5.973,833 s hasta Ø60,6 mm**, sin el antecedente axial ni el acabado
 a Ø60,0 mm. Su tiempo adoptable sigue vacío.
-
-### Antecedente PF-CUL-02 de laterales (descartado)
-
-Para la alternativa lateral CNC+EDM de PF-CUL-02, la [sensibilidad de carga EDM](../data/fabricacion/carga-edm-culata-sensibilidad.json)
-aplica las nueve parejas de tasas hipotéticas de la ficha EDM al mismo
-objetivo anual y calendario. Con disponibilidad y salida buena ideales del
-100 %, arroja entre 1.692 y 5.361 unidades EDM paralelas según la pareja
-ensayada. Son consecuencias aritméticas de una malla arbitraria, no un
-intervalo de capacidad ni una dotación seleccionable. La ocupación incluye
-la reserva exclusiva y la preparación hipotética de la ficha, pero deja
-sin cuantificar reposiciones, espera y fabricación de electrodos. La
-sensibilidad no sustituye el recuento base ni determina superficie; sirve
-para explorar el programa, no para fijar la dotación definitiva.
-Se reproduce con `scripts/calcular_carga_edm_culata.py`.
-Solo los 283 min de auxiliares y los 270 s de preparación por pieza,
-con esa reserva exclusiva y las mismas hipótesis ideales, implicarían
-255 unidades paralelas aunque la duración de erosión tendiera a cero.
-Es una cota del modelo, no un mínimo físico: cambia si se modifica la
-secuencia o la máquina queda libre durante trabajos externos.
-
-Para predimensionar sin esperar una coincidencia exacta de ensayo, se
-plantea además la FORM P600 con la interfaz propia de estudio y se utiliza
-como aproximación una tasa única de 78,971 mm³/min, medida con cobre en una
-probeta pequeña de aluminio 6061; la [fuente y sus condiciones](../data/fabricacion/reserva-laterales-fusion.json#/alternativas_comerciales_exa/comparador_experimental_edm)
-no corresponden a la culata. Para 300.000 buenas al año se suponen un 98 %
-de salida buena desde esta operación hasta la entrega y una disponibilidad
-del 85 %: son hipótesis de cálculo, no tasas medidas. El resultado es una
-ocupación de 47.388 s por pieza procesada y 841 máquinas EDM paralelas de
-estudio, con los auxiliares y preparación anteriores. La tasa se aplica a
-todo el volumen como una sola aproximación; no acredita las fases, Ra ni
-la integridad del AlSi T5. Los electrodos y sus reposiciones siguen sin
-cuantificar y la disponibilidad no vuelve a descontarse dentro del ciclo.
-Es un predimensionamiento exploratorio, no una dotación de compra: la gran
-demanda resultante exige revisar el proceso y actualizar el balance cuando
-se disponga de datos más próximos. El [resultado reproducible](../data/fabricacion/carga-edm-culata-sensibilidad.json#/predimensionamiento_comparador_6061)
-conserva las hipótesis y la configuración elegida.
-
-Como alternativa organizativa, se estudia liberar la EDM durante los
-95 min de transferencia inicial, reorientación, limpieza y control externo,
-manteniendo en máquina los otros 188 min auxiliares. Se añaden como hipótesis
-cuatro intercambios de cassette de 5 min por pose, para entrada y salida
-con fijación y liberación, además de las maniobras ya contabilizadas. Con
-las mismas tasas, disponibilidad y salida buena,
-la ocupación baja a 42.888 s por pieza y el recuento a 761 EDM paralelas;
-la residencia secuencial sin colas es 48.318 s, sin la preparación previa.
-No implica que la pieza termine antes: la reducción exige ocupar cada EDM
-con otra pieza durante las tareas externas. El [balance alternativo](../data/fabricacion/carga-edm-culata-sensibilidad.json#/alternativa_liberacion_entre_poses)
-requiere cassettes y electrodos disponibles, manipulación, esperas y espacio
-exterior; sus capacidades físicas y la coordinación aún no están comprobadas.
-Los 5 min son una
-hipótesis nueva, pendiente de comprobar con la maniobra y el montaje.
-Para no hacer desaparecer el trabajo desplazado, se asigna una persona
-durante las maniobras y palpados: 193 min/pieza, incluidos los intercambios.
-Con disponibilidad hipotética del 85 % también para estos recursos resultan
-206 puestos equivalentes de manipulación y palpado. El control intermedio
-de 30 min añade 32 puestos equivalentes de metrología; no incluye el control
-final CUL-04. Son cargas equivalentes, no personal por turno. Se supone que
-el llenado y vaciado no requieren vigilancia continua y quedan fuera la
-preparación por lote, fabricación de electrodos, transporte adicional y
-esperas. Una posible asignación compartida debe comprobarse con las demás
-operaciones y horarios.
-
-Como referencia espacial para esa sensibilidad, el catálogo de la FORM P600
-publica `floor space` de 3,040 × 2,830 m, distinto de las dimensiones de la
-máquina de 2,265 × 2,110 m. La [suma de los rectángulos publicados](../data/fabricacion/carga-edm-culata-sensibilidad.json#/huella_comparadora_EDM)
-para 761 unidades es 6.547 m²; para las 819 de la alternativa sin acabado
-CNC, 7.046 m². No es superficie de nave: el catálogo no
-aclara qué accesos o mantenimiento cubre. Hay que estudiar manipulación,
-esperas, metrología y servicios, y sumar solo las superficies adicionales
-tras comprobar los solapes con la huella publicada y las zonas compartidas.
-La configuración de estudio y el número de equipos siguen sujetos al cambio
-de proceso. La fuente archivada es el catálogo GF, página impresa 20,
-identificado en el resultado por su huella de catálogo.
-
-La carga del [CNC lateral desarrollado](../data/fabricacion/carga-edm-culata-sensibilidad.json#/carga_CNC_laterales)
-es otro límite del mismo escenario: 229.903 s/pieza con preparación, que
-equivalen a 4.078 centros paralelos con disponibilidad del 85 % y salida
-buena acumulada desde CNC del 98 %. Esa última cifra es una hipótesis de
-comparación, no una tasa medida; se usa la misma que desde EDM sin añadir
-rechazos entre ambas. La cifra comprende solo el mecanizado lateral, no
-los demás pasos del centro ni el retorno tras EDM. Es una carga en recursos
-secuenciales respecto de la EDM; mejorar solo las esperas exteriores de EDM
-no resuelve el tiempo de corte lateral. Hay que revisar la estrategia de
-mecanizado antes de usarla para fijar la implantación.
-En particular, los dos barridos CNC de acabado a |Y| = 90,001 mm suman
-85.682,737 s, unas 23,80 h, en la [segmentación existente](../data/fabricacion/tiempos-laterales-desarrollados.json#/segmentacion/capas).
-Es una oportunidad de revisión porque la EDM termina después las superficies,
-no un ahorro físico ya demostrado. Fusion ha reconstruido el estado conjunto
-sin ambas pasadas y las cuatro retiradas EDM ideales: el sólido final coincide
-con el anterior y la reserva EDM aumenta 4.252,292 mm³. Con las mismas
-hipótesis del escenario de intercambio, descontar solo esos barridos CNC y
-añadir la erosión del volumen adicional da 2.559 centros CNC laterales y
-819 EDM. El [balance de la alternativa](../data/fabricacion/carga-edm-culata-sensibilidad.json#/alternativa_sin_acabado_cnc)
-conserva el resto de movimientos. La comprobación de los conductores deja
-728,333 mm³ sin solapar respecto al objetivo ideal; como el gap no está
-modelado, la secuencia y el tiempo adicional necesario siguen abiertos.
-Tampoco confirma la tasa ni el acabado reales. Son recursos secuenciales
-y no se sustituyen entre sí.
-Para esta alternativa, el catálogo HELLER da aproximadamente 7,080 × 3,180 m
-para la HF 5500 FLEX con almacén de herramientas de cadena y filtro de banda de papel,
-incluidas plataformas cuando sean necesarias. Los 2.559 rectángulos suman
-57.614 m²; es una [referencia de dimensiones exteriores](../data/fabricacion/carga-edm-culata-sensibilidad.json#/huella_comparadora_CNC),
-no una implantación ni la superficie total del taller. Faltan el resto de
-operaciones y la comprobación de accesos y zonas compartidas sin duplicarlos.
-La comparación de orden de magnitud con las cuatro candidaturas activas
-muestra que esos 57.614 m² superan incluso la mayor superficie de parcela
-publicada en la [definición de emplazamiento](definicion-emplazamiento.md),
-38.719 m² catastrales de Valcorba. Bajo el supuesto de máquinas en una sola
-planta y rectángulos no superpuestos, el escenario CNC lateral no cabe en
-esas parcelas aun antes de añadir EDM u otras funciones. Es una consecuencia
-de este escenario de proceso y sus hipótesis, no una descalificación definitiva
-de las parcelas ni una comprobación de la alternativa que sustituya el proceso.
-
-Se explora también duplicar velocidad y avance de corte manteniendo la carga
-por diente: desbaste de 5.000 a 10.000 rpm y semiacabado de 12.000 a
-24.000 rpm, sin reducir preparación ni tiempos no cortantes. La [sensibilidad](../data/fabricacion/carga-edm-culata-sensibilidad.json#/sensibilidad_CNC_doble_velocidad)
-recalcula los enlaces de aire a 3.000 mm/min y da 74.636 s/pieza y 1.324
-centros laterales, con el mismo objetivo y pérdidas.
-El [Makino a500iR](https://www.makino.eu/es-es/machine-technology/machines/horizontal-5-axis/a500ir)
-ofrece opcionalmente husillo HSK-A63 a 24.000 rpm como comparador. No se
-ha comprobado la compatibilidad del útil ni la estabilidad de la herramienta
-a esas velocidades; la tabla NS del desbaste de largo alcance usa 5.000 rpm,
-y la de la herramienta estándar de semiacabado usa 12.000 rpm con salida
-de 40 mm. Es una sensibilidad de avance, no una receta ni una máquina elegida,
-y no resuelve la cobertura EDM pendiente.
-
-El [balance preliminar por función de culata](../data/fabricacion/carga-edm-culata-sensibilidad.json#/balance_funciones_culata)
-incorpora las preparaciones amortizadas de la ruta y la alternativa sin
-acabado CNC, con disponibilidad del 85 % y salida buena acumulada del
-98 % desde cada función. Para ese escenario resultan 5 puestos equivalentes
-de recepción, 2.604 centros CNC, 6 bancos de desbarbado, 4 lavadoras,
-13 puestos de control final y 819 EDM. La recepción representa solo la
-culata, aunque pueda compartirse con otras familias; lo mismo ocurre con
-otros apoyos compartidos. Las cargas de manipulación y control intermedio EDM
-se conservan aparte. Si el mismo recurso asume el retorno EDM–CNC de 900 s,
-la carga combinada de manipulación y palpado equivale a 222 puestos; si
-además la preparación EDM requiere una persona durante sus 270 s por pieza,
-la sensibilidad sube a 227. Falta el trabajo de electrodos. El 98 % común
-supone que todas las funciones procesan el mismo volumen y el 2 % se pierde
-después de la última función contabilizada; no introduce rechazo adicional
-entre etapas. Los
-tiempos son hipótesis de estudio y la cobertura lateral aún no está cerrada;
-el balance no sustituye los cálculos de capacidades conjuntas de planta.
 
 La inducción cuenta 807,914 s **sin R**. La [ruta térmica](rutas-fabricacion.md#datos-del-baño-y-del-horno)
 conserva **R de estudio = 26.664,863 s**, suma de carga, calentamiento,
@@ -543,8 +398,7 @@ sin superficie asignada por área ni comprobación de suficiencia.
 | Encaje del mismo programa en las dos cajas | Medir recorridos, cruces y acceso a equipos sin duplicar superficies | Forma y dimensiones de la nave; no se conservará la caja a costa de omitir funciones |
 
 Los pendientes propios de cada operación y de calidad se detallan en las
-rutas. El recuento nominal de puestos no acredita capacidad industrial.
-La suma de huellas EDM es una sensibilidad parcial, no un programa completo;
+rutas. El recuento nominal de puestos no acredita capacidad industrial;
 no se han calculado consumos o costes nuevos ni actualizado los resultados
 del emplazamiento.
 

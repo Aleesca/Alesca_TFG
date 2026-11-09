@@ -167,12 +167,7 @@
       },
       "preparacion_s_lote": 900,
       "lote": 1,
-      "limite": "Planeado de bocas según consulta ToolGuide 25,369 s/lateral (50,738 s total) sin colisión en el tramo de bocas X=-510..-50 mm comprobado en muestreo, más 12,0 s de desahogo local con fresa Ø25 en el extremo X=-566..-510 mm donde el plato Ø76 interferiría. Auxiliares justifican 144 s sin doble cómputo de amarre (manipulación 0 por compartir CUL-A con CUL-01.2 y CUL-01.4). Hipótesis de suministro: fundición con rebajes R6 y reserva localizada en planos de junta F004/F251. Pendiente plano de suministro definitivo y validación de Ra e incertidumbre.",
-      "antecedente_cnc_edm": {
-        "motivo_descarte": "Cambio de hipótesis de suministro hacia preforma con rebajes R6 conservados de fundición y reserva en juntas. Los antecedentes exploratorios quedan descartados por desproporción de ciclo e inviabilidad industrial frente a una línea automotriz: esfera Ø5 (172.768,432 s de corte parcial), CNC lateral desarrollado ALB225 (229.903 s de residencia equivalente, 4.078 centros) y electroerosión masiva (78 h de ciclo, 1.692 a 5.361 unidades EDM en sensibilidad o 761 a 841 en predimensionamiento).",
-        "evidencia_cnc": "data/fabricacion/tiempos-laterales-desarrollados.json",
-        "evidencia_edm": "data/fabricacion/comprobacion-edm-laterales.json"
-      }
+      "limite": "Planeado de bocas según consulta ToolGuide 25,369 s/lateral (50,738 s total) sin colisión en el tramo de bocas X=-510..-50 mm comprobado en muestreo, más 12,0 s de desahogo local con fresa Ø25 en el extremo X=-566..-510 mm donde el plato Ø76 interferiría. Auxiliares justifican 144 s sin doble cómputo de amarre (manipulación 0 por compartir CUL-A con CUL-01.2 y CUL-01.4). Hipótesis de suministro: fundición con rebajes R6 y reserva localizada en planos de junta F004/F251. Pendiente plano de suministro definitivo y validación de Ra e incertidumbre."
     },
     {
       "id": "CUL-01.4",

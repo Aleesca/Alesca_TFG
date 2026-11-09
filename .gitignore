@@ -35,3 +35,6 @@ dist/
 /data/fabricacion/fuentes/definicion-piezas/calculix-2.22/CalculiX/
 # Extracción local anterior, fuera del conjunto de fuentes versionadas
 /data/emplazamiento/fuentes/definicion-piezas/calculix-2.22/CalculiX/
+
+#arquitectura de datos 
+/docs/arquitectura-datos.html

@@ -183,9 +183,9 @@
   "limitacion_prueba_de_dos": "Los factores continuos escalan vectores de bolsillos completos. No son profundidades de taladro exactas ni una prueba exhaustiva de todas las profundidades parciales sobre una superficie curva. El fallo de esta relajación identifica insuficiencia del modelo de dos bolsillos; la opción de tres se contrasta directamente con los volúmenes máximos conocidos.",
   "decision": "Si la opción exige tres bolsillos donde el estudio limita dos, presentar la revisión concreta antes de adoptarla. No cambiar límites históricos ni atribuir autorización por ejecutar este cálculo.",
   "huellas_sha256": {
-    "data/fabricacion/conductos-y-equilibrado-nominal.json": "1eff74914fbbf267c0ca1abe267a971b13706708044d346f319f43c073e977ea",
+    "data/fabricacion/conductos-y-equilibrado-nominal.json": "ef21debb507ea9d881aef2324b99eb83efd59baccb84ef28c6c439fa447ac0e7",
     "results/definicion-piezas/estudio-fabricacion-fusion.json": "67c9a941f7cb92c3101fd4c3de108cad6d0445beb4fa97c197f736732c22e51c",
-    "data/fabricacion/soluciones-procesos-posteriores.json": "e07641bcfb4422baab01aa56a7146b47b8be61fcdb46dc22236540f6162c1ef5",
-    "scripts/calcular_correccion_equilibrado_nominal.py": "b55df5816c84fb9c140c2a55026117abc0666a4f34d7441d8b9a11d3102aa80c"
+    "data/fabricacion/soluciones-procesos-posteriores.json": "0490ddaa81aa1f35d57972ef2a0cc66fbb07246d8127a04a3ed86ef33668ef68",
+    "scripts/calcular_correccion_equilibrado_nominal.py": "18eed5e8556bdaa981f07361b0498525686f8b317690cb2134241a871f0a01d4"
   }
 }

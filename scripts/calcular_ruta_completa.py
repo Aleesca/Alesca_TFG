@@ -169,7 +169,7 @@ def main():
                 "Excluye el antecedente axial y el acabado a Ø60,0 mm. "
                 "R y la espera de lote van aparte. No es tiempo adoptable."
                 if family == "CIG"
-                else "Dimensiona el planeado de los dos planos de junta laterales F004/F251 según ToolGuide con preforma de rebajes fundidos R6 y reserva localizada en juntas. La alternativa previa de microfresado Ø5 y EDM queda como antecedente de contraste."
+                else "Dimensiona el planeado de los dos planos de junta laterales F004/F251 según ToolGuide con preforma de rebajes fundidos R6 y desahogo local de extremo."
             ),
             "ocupacion_por_recurso_s_pieza": {
                 resource: round(
@@ -297,48 +297,6 @@ def main():
         - area_f_cig02m["residencia_premecanizado_D60_6_s_pieza"]
         - finish_cut
     ) < 1e-6
-    # La alternativa CNC+EDM sustituye el barrido parcial de la esfera;
-    # no se suman escenarios laterales distintos.
-    lateral = read("data/fabricacion/tiempos-laterales-desarrollados.json")
-    edm = read("data/fabricacion/comprobacion-edm-laterales.json")
-    cnc = lateral["CNC_conocido"]
-    replaced = next(x for x in results if x["id"] == "CUL-01.3")
-    others = [x for x in results if x["id"].startswith("CUL") and x != replaced]
-    return_transfer = lateral["continuacion"]["retorno_EDM_a_cierres"]
-    known_residence = sum(x["residencia_s_pieza"] for x in others) + cnc["residencia_secuencial_s"] + return_transfer["duracion_s"]
-    known_setup = sum(x["preparacion_amortizada_s_pieza"] for x in others) + cnc["preparacion_amortizada_s"]
-    proposed_order=[x["id"] for x in results if x["id"].startswith("CUL")]
-    closures=proposed_order.index("CUL-01.2");laterals=proposed_order.index("CUL-01.3")
-    proposed_order[closures],proposed_order[laterals]=proposed_order[laterals],proposed_order[closures]
-    output["alternativa_laterales_sin_ciclo_cerrado"] = {
-        "evidencia": "data/fabricacion/tiempos-laterales-desarrollados.json",
-        "continuacion": "data/fabricacion/comprobacion-edm-laterales.json",
-        "operacion_base_excluida": replaced["id"],
-        "orden_operaciones_CUL": proposed_order,
-        "precedencia": "Inferior CUL-01.1 antes de laterales CUL-01.3(CNC+EDM), conservando cierres brutos para sus aprietes; despues retorno y CUL-01.2, distribucion y alojamientos. No cambiar el orden numerico de identificadores ni sumar la esfera parcial.",
-        "retorno_EDM_a_cierres": return_transfer,
-        "tiempo_total_s": None,
-        "CNC_laterales": cnc,
-        "subtotal_conocido_culata": {
-            "operaciones_restantes": [x["id"] for x in others],
-            "residencia_secuencial_s_sin_EDM_ni_colas": known_residence,
-            "preparacion_amortizada_s_sin_EDM": known_setup,
-            "preparacion_EDM_amortizada_s_pieza": edm["planificacion_temporal"]["preparacion"]["amortizada_s_pieza"],
-            "preparacion_amortizada_s_con_EDM": known_setup + edm["planificacion_temporal"]["preparacion"]["amortizada_s_pieza"],
-            "condicion_preparacion_EDM": "Hipotesis de 90 min por lote de 20 piezas; no incluye fabricacion ni control de electrodos.",
-            "alcance": "Subtotal de la alternativa: otras operaciones CUL del escenario mas CNC lateral desarrollado y900s de retorno EDM-CNC hipotetico. No incluye residencia EDM ni acredita cobertura/capacidad de las otras operaciones. No es tiempo total de pieza ni dato medido.",
-        },
-        "terminos_no_resueltos": {
-            "residencia_EDM_s": None,
-            "ocupacion_EDM_s": None,
-            "fabricacion_control_electrodos_amortizada_s": None,
-            "esperas_por_recursos_s": None,
-        },
-        "expresion_residencia_culata": "subtotal_conocido_culata.residencia_secuencial_s_sin_EDM_ni_colas + T_residencia_EDM + T_esperas_recursos",
-        "tiempo_edm_s": edm["tiempo"]["valor_s"],
-        "planificacion_EDM": "data/fabricacion/comprobacion-edm-laterales.json#/planificacion_temporal",
-        "criterio": "Antecedente PF-CUL-02 descartado por sobreingeniería e inviabilidad de ciclo (microfresado de 172.768 s / 229.903 s y EDM de 78 h con 1.692 a 5.361 máquinas). Se conserva documentado como contraste de la hipótesis anterior, sin sumar a la ruta adoptada ni sustituir términos pendientes por cero.",
-    }
     # Cribas de viabilidad: no sustituyen tiempos por trayectorias no verificadas.
     limits = inputs["limites_esenciales"]
     area = sum(limits["lateral"]["areas_planas_mm2"])
