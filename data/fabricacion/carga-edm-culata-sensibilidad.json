@@ -5,6 +5,9 @@
   "horas_nominales_ano_equipo": 5640,
   "disponibilidad_hipotesis": 1.0,
   "salida_buena_hipotesis": 1.0,
+  "ocupacion_fija_hipotetica_s_pieza": 17250.0,
+  "unidades_nominales_por_ocupacion_fija": 255,
+  "alcance_cota_fija": "Cota aritmetica del modelo de reserva exclusiva y auxiliares hipoteticos, incluso si la erosion tendiera a cero. No es minimo fisico ni aplica si cambia la secuencia o se libera la maquina en tareas externas.",
   "formula": "ceil(piezas_buenas * ocupacion_EDM_s / (salida_buena * horas_nominales * 3600 * disponibilidad))",
   "escenarios": [
     {

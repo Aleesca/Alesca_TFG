@@ -268,6 +268,11 @@ sin cuantificar reposiciones, espera y fabricación de electrodos. La
 sensibilidad no sustituye el recuento base ni determina superficie; necesita
 tasas y equipos compatibles antes de alimentar el programa de planta.
 Se reproduce con `scripts/calcular_carga_edm_culata.py`.
+Solo los 283 min de auxiliares y los 270 s de preparación por pieza,
+con esa reserva exclusiva y las mismas hipótesis ideales, implicarían
+255 unidades paralelas aunque la duración de erosión tendiera a cero.
+Es una cota del modelo, no un mínimo físico: cambia si se modifica la
+secuencia o la máquina queda libre durante trabajos externos.
 
 La inducción cuenta 807,914 s **sin R**. La [ruta térmica](rutas-fabricacion.md#datos-del-baño-y-del-horno)
 conserva **R de estudio = 26.664,863 s**, suma de carga, calentamiento,
