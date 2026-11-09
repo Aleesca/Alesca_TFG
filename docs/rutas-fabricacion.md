@@ -1040,6 +1040,15 @@ tardan 13,14 s por capa. El [cálculo](../data/fabricacion/tiempo-criba-lateral-
 no incluye aceleraciones, enlaces ni otras pasadas; las condiciones publicadas
 corresponden a mecanizar un conducto de AlSi10, no estos planos. No es un
 ciclo ni acredita la herramienta para esta operación.
+Fusion encadenó las cuatro franjas ideales con los prismas y conductores EDM:
+el [sólido final](../data/fabricacion/planeado-27-edm-laterales-fusion.json)
+coincide nominalmente con la referencia y mantiene los seis contactos; la
+retirada EDM ideal asciende a 65.187 mm³. Con la tasa y los auxiliares de
+la sensibilidad anterior, el [balance exploratorio](../data/fabricacion/tiempo-criba-lateral-27.json#/EDM_ideal_posterior)
+da 1.105 EDM. No se añade al escenario previo: lo sustituye como comparación.
+El tiempo CNC de 13,14 s cubre solo tramos rectos ideales, y el modelo no
+demuestra que el conductor cubra el nuevo objetivo ni la identidad del SAT
+temporal en el instante de la medición. La secuencia sigue sin cerrar.
 
 ### Acabado de las ocho cajas con perfilador especial
 

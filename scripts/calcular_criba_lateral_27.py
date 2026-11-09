@@ -5,6 +5,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 geometry = json.loads((ROOT / "data/fabricacion/criba-planeado-lateral-27-fusion.json").read_text(encoding="utf-8"))
+sequence = json.loads((ROOT / "data/fabricacion/planeado-27-edm-laterales-fusion.json").read_text(encoding="utf-8"))
+capacity = json.loads((ROOT / "data/fabricacion/carga-edm-culata-sensibilidad.json").read_text(encoding="utf-8"))
 diameter = 27.0
 teeth = 2
 feed_per_tooth = 0.35
@@ -28,5 +30,17 @@ out = {
     "longitud_cuatro_tramos_mm": distance,
     "tiempo_recto_una_capa_s": distance / feed * 60,
     "limites": "Transferencia cinematica exploratoria de una herramienta de conducto AlSi10 a una envolvente funcional distinta; la fuente no aporta recomendacion para el planeado lateral estudiado. No modela filos reales, carga radial, entrada, aceleracion, enlaces, otras capas, cambios o el material restante. No acredita tiempo de operacion ni compatibilidad de herramienta/amarre ni acabado. No sustituye CNC+EDM.",
+}
+rate = capacity["predimensionamiento_comparador_6061"]["tasa_unica_supuesta_mm3_min"]
+previous_volume = json.loads((ROOT / "data/fabricacion/comprobacion-edm-laterales.json").read_text(encoding="utf-8"))["volumen_total_retirada_nominal_mm3"]
+edm_occupation = capacity["alternativa_liberacion_entre_poses"]["ocupacion_EDM_s_pieza"] + 60 * (sequence["volumen_retirada_edm_mm3"] - previous_volume) / rate
+out["EDM_ideal_posterior"] = {
+    "fuente_geometria": "data/fabricacion/planeado-27-edm-laterales-fusion.json",
+    "volumen_ideal_mm3": sequence["volumen_retirada_edm_mm3"],
+    "tasa_unica_supuesta_mm3_min": rate,
+    "ocupacion_s_pieza": edm_occupation,
+    "unidades_EDM": math.ceil(capacity["piezas_buenas_ano"] * edm_occupation / (capacity["predimensionamiento_comparador_6061"]["salida_buena_supuesta"] * capacity["horas_nominales_ano_equipo"] * 3600 * capacity["predimensionamiento_comparador_6061"]["disponibilidad_supuesta"])),
+    "hipotesis": "Misma tasa 6061, cuatro poses, auxiliares, intercambios y preparacion del escenario liberacion; disponibilidad 85% y salida buena 98%. Volumen cilindrico Ø27 se considera retirado idealmente.",
+    "limites": "Las franjas no representan filos reales y los prismas EDM no prueban cobertura por electrodos. No se cuantifican otras pasadas, desgaste ni recursos externos. No usar como dimensionamiento final ni sumar con escenario EDM anterior.",
 }
 (ROOT / "data/fabricacion/tiempo-criba-lateral-27.json").write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

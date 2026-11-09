@@ -13,5 +13,14 @@
   "vf_hipotesis_mm_min": 8400.0,
   "longitud_cuatro_tramos_mm": 1840,
   "tiempo_recto_una_capa_s": 13.142857142857142,
-  "limites": "Transferencia cinematica exploratoria de una herramienta de conducto AlSi10 a una envolvente funcional distinta; la fuente no aporta recomendacion para el planeado lateral estudiado. No modela filos reales, carga radial, entrada, aceleracion, enlaces, otras capas, cambios o el material restante. No acredita tiempo de operacion ni compatibilidad de herramienta/amarre ni acabado. No sustituye CNC+EDM."
+  "limites": "Transferencia cinematica exploratoria de una herramienta de conducto AlSi10 a una envolvente funcional distinta; la fuente no aporta recomendacion para el planeado lateral estudiado. No modela filos reales, carga radial, entrada, aceleracion, enlaces, otras capas, cambios o el material restante. No acredita tiempo de operacion ni compatibilidad de herramienta/amarre ni acabado. No sustituye CNC+EDM.",
+  "EDM_ideal_posterior": {
+    "fuente_geometria": "data/fabricacion/planeado-27-edm-laterales-fusion.json",
+    "volumen_ideal_mm3": 65187.287616869435,
+    "tasa_unica_supuesta_mm3_min": 78.971,
+    "ocupacion_s_pieza": 62277.513353157054,
+    "unidades_EDM": 1105,
+    "hipotesis": "Misma tasa 6061, cuatro poses, auxiliares, intercambios y preparacion del escenario liberacion; disponibilidad 85% y salida buena 98%. Volumen cilindrico Ø27 se considera retirado idealmente.",
+    "limites": "Las franjas no representan filos reales y los prismas EDM no prueban cobertura por electrodos. No se cuantifican otras pasadas, desgaste ni recursos externos. No usar como dimensionamiento final ni sumar con escenario EDM anterior."
+  }
 }
