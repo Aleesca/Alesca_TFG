@@ -11,10 +11,12 @@ Desde la raíz, en PowerShell:
 ```powershell
 .\scripts\uv.ps1 run --locked python scripts/buscar_contexto.py "CUL-01.1" --limite 5
 .\scripts\uv.ps1 run --locked python scripts/buscar_contexto.py "amarre culata"
+.\scripts\uv.ps1 run --locked python scripts/buscar_contexto.py "amarre culata" --verificar
 ```
 
 En Unix, sustituir el comienzo por `bash scripts/uv.sh run --locked python`.
-La salida JSON incluye ruta, JSON Pointer, SHA-256 y extracto. El extracto es
+La salida JSON incluye ruta, JSON Pointer, SHA-256 de la versión indexada y
+extracto. El extracto es
 una ayuda para descubrir, no una respuesta técnica completa: hay que abrir la
 ubicación original y ampliar al contexto necesario, incluidas condiciones,
 unidades, limitaciones y fuentes. Los campos de un objeto que contienen otras
@@ -45,12 +47,24 @@ tarea del mismo nombre. Se puede deshabilitar desde el Programador de tareas.
 El índice es una caché regenerable fuera del repositorio, en Windows bajo
 `%LOCALAPPDATA%/alesca-tfg/contexto/` y en otros sistemas bajo `~/.cache/alesca-tfg/contexto/`.
 Cada copia del repositorio tiene una subcarpeta distinta. La caché anterior en
-`.cache/contexto-fabricacion/` ya no se usa. Cada actualización y cada consulta
-vuelve a examinar los JSON y compara sus SHA-256; actualiza
-los nuevos o modificados y retira los eliminados en una transacción. Si una
-fuente no se puede leer o tiene JSON inválido o claves duplicadas, la consulta
-falla en lugar de devolver resultados como si el índice estuviera actualizado.
-La tarea también falla y el siguiente intento volverá a comprobar los archivos.
+`.cache/contexto-fabricacion/` ya no se usa. Cada actualización y consulta enumera
+los JSON y compara su identidad, tamaño y fechas de modificación y creación o
+cambio. Solo relee y calcula SHA-256 si esos metadatos cambian o no constan en
+la caché. Actualiza los nuevos o modificados y retira los eliminados en una
+transacción. La caché de versión anterior se adapta automáticamente y verifica
+sus fuentes una vez. La salida declara `comprobacion`, `archivos_leidos` y
+`bytes_leidos`, además de los recuentos de actualización.
+
+El modo habitual sirve para descubrir información: los metadatos no prueban
+igualdad de contenido. Una restauración o sincronización que conserve todos
+ellos puede pasar inadvertida; tampoco se comprueba la legibilidad del contenido
+de los archivos omitidos. Usa `--verificar` para releer todas las fuentes y
+comparar todas sus huellas, por ejemplo tras restaurar datos o para comprobar el
+índice antes de una revisión exhaustiva. Este modo no verifica las dependencias
+de los resultados. En ambos modos, una fuente que se intenta leer y resulta
+inaccesible, inválida, con claves duplicadas o cambia durante la lectura hace
+fallar la operación y revierte sus cambios. La tarea periódica usa el modo
+habitual y no implica una comprobación completa de contenido.
 Se puede borrar la caché local y la siguiente actualización la reconstruirá.
 No borra ni modifica las fuentes, y la huella no demuestra la vigencia de un
 resultado respecto a sus dependencias.
@@ -62,9 +76,10 @@ Para actualizar sin buscar, se puede ejecutar manualmente:
 ```
 
 La actualización automática prepara el índice; las búsquedas siguen siendo
-explícitas y no se envían extractos a la IA al actualizarlo. La consulta vuelve
-a verificar las fuentes para evitar depender únicamente de la ejecución
-periódica.
+explícitas y no se envían extractos a la IA al actualizarlo. Las consultas
+comprueban los metadatos de las fuentes sin depender únicamente de la ejecución
+periódica. Los hallazgos se comprueban en los originales antes de usarlos como
+evidencia técnica.
 
 La recuperación se limita a descubrimiento; no reemplaza el lector de
 emplazamiento ni su comprobación `vigencia`. Para cambiar este alcance, probar

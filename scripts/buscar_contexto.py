@@ -12,7 +12,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 AREAS = ("data/fabricacion", "results/definicion-piezas")
-VERSION = 1
+VERSION = 2
 
 
 def index_path(root):
@@ -59,10 +59,12 @@ def connect(path):
     path.parent.mkdir(parents=True, exist_ok=True)
     db = sqlite3.connect(path, timeout=30)
     version = db.execute("PRAGMA user_version").fetchone()[0]
-    if version not in (0, VERSION):
+    if version not in (0, 1, VERSION):
         db.close()
         raise ValueError("Versión de índice desconocida; elimine solo esta caché")
     db.execute("CREATE TABLE IF NOT EXISTS files (path TEXT PRIMARY KEY, hash TEXT)")
+    if "signature" not in {row[1] for row in db.execute("PRAGMA table_info(files)")}:
+        db.execute("ALTER TABLE files ADD COLUMN signature TEXT")
     db.execute(
         "CREATE VIRTUAL TABLE IF NOT EXISTS fragments USING fts5("
         "path UNINDEXED, pointer UNINDEXED, terms, content, tokenize='unicode61')"
@@ -72,8 +74,14 @@ def connect(path):
     return db
 
 
-def refresh(db, root):
-    """Actualiza por huella en una transacción; no escribe en los originales."""
+def signature(path):
+    """Detecta cambios ordinarios; no sustituye una comprobación de contenido."""
+    stat = path.stat()
+    return f"{stat.st_dev}:{stat.st_ino}:{stat.st_size}:{stat.st_mtime_ns}:{stat.st_ctime_ns}"
+
+
+def refresh(db, root, verify=False):
+    """Relee cambios de metadatos; verify comprueba todas las huellas."""
     root = root.resolve()
     files = {}
     for area in AREAS:
@@ -84,26 +92,45 @@ def refresh(db, root):
             if path.is_symlink() or not path.resolve().is_relative_to(root):
                 raise ValueError(f"Ruta no admitida: {path}")
             files[path.relative_to(root).as_posix()] = path
-    updated = removed = 0
+    updated = removed = bytes_read = checked = 0
     with db:
         # Serializa el cálculo de diferencias con cualquier otro actualizador.
         db.execute("BEGIN IMMEDIATE")
-        old = dict(db.execute("SELECT path, hash FROM files"))
+        old = {
+            name: (digest, sig)
+            for name, digest, sig in db.execute(
+                "SELECT path, hash, signature FROM files"
+            )
+        }
         for name in sorted(old.keys() - files.keys()):
             db.execute("DELETE FROM fragments WHERE path = ?", (name,))
             db.execute("DELETE FROM files WHERE path = ?", (name,))
             removed += 1
         for name, path in files.items():
+            current = signature(path)
+            previous_hash, previous_signature = old.get(name, (None, None))
+            if not verify and current == previous_signature:
+                continue
             raw = path.read_bytes()
+            bytes_read += len(raw)
+            checked += 1
+            if signature(path) != current:
+                raise ValueError(f"La fuente cambió durante la lectura: {name}")
             digest = hashlib.sha256(raw).hexdigest()
-            if old.get(name) == digest:
+            if previous_hash == digest:
+                db.execute(
+                    "UPDATE files SET signature = ? WHERE path = ?", (current, name)
+                )
                 continue
             try:
                 value = json.loads(raw, object_pairs_hook=unique_object)
             except (ValueError, UnicodeError) as exc:
                 raise ValueError(f"No se puede indexar {name}: {exc}") from exc
             db.execute("DELETE FROM fragments WHERE path = ?", (name,))
-            db.execute("INSERT OR REPLACE INTO files VALUES (?, ?)", (name, digest))
+            db.execute(
+                "INSERT OR REPLACE INTO files (path, hash, signature) VALUES (?, ?, ?)",
+                (name, digest, current),
+            )
             db.executemany(
                 "INSERT INTO fragments VALUES (?, ?, ?, ?)",
                 (
@@ -112,7 +139,14 @@ def refresh(db, root):
                 ),
             )
             updated += 1
-    return {"archivos": len(files), "actualizados": updated, "retirados": removed}
+    return {
+        "archivos": len(files),
+        "actualizados": updated,
+        "retirados": removed,
+        "archivos_leidos": checked,
+        "bytes_leidos": bytes_read,
+        "comprobacion": "huellas_completas" if verify else "metadatos",
+    }
 
 
 def search(db, query, limit=10):
@@ -147,12 +181,17 @@ def main():
         "--actualizar", action="store_true", help="Solo actualizar índice"
     )
     parser.add_argument("--limite", type=int, default=10)
+    parser.add_argument(
+        "--verificar",
+        action="store_true",
+        help="Relee todas las fuentes y verifica sus huellas",
+    )
     args = parser.parse_args()
     if args.actualizar == bool(args.consulta):
         parser.error("Indique una consulta o --actualizar")
     try:
         with closing(connect(index_path(ROOT))) as db:
-            status = refresh(db, ROOT)
+            status = refresh(db, ROOT, verify=args.verificar)
             found = None if args.actualizar else search(db, args.consulta, args.limite)
         print(
             json.dumps(
