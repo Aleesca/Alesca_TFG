@@ -6,7 +6,6 @@ reacciones de precarga. No aplica fuerza de corte, no abre Fusion y no
 escribe el STEP.
 """
 
-import json
 import math
 from pathlib import Path
 
@@ -17,14 +16,15 @@ from OCP.BRepClass import BRepClass_FaceClassifier
 from OCP.BRepGProp import BRepGProp
 from OCP.BRepPrimAPI import BRepPrimAPI_MakeCylinder
 from OCP.GeomAbs import GeomAbs_Plane
+from OCP.gp import gp_Ax2, gp_Dir, gp_Pnt
 from OCP.GProp import GProp_GProps
 from OCP.IFSelect import IFSelect_RetDone
 from OCP.STEPControl import STEPControl_Reader
 from OCP.TopAbs import TopAbs_FACE, TopAbs_IN, TopAbs_ON, TopAbs_REVERSED, TopAbs_SOLID
 from OCP.TopExp import TopExp_Explorer
 from OCP.TopoDS import TopoDS
-from OCP.gp import gp_Ax2, gp_Dir, gp_Pnt
 
+import almacen_datos as _datos_sqlite
 from calcular_amarres_estudio import separating_translations, wrench
 
 RAIZ = Path(__file__).resolve().parents[1]
@@ -249,7 +249,7 @@ def huella(nombre, punto, normal, fuerza):
 
 
 def main():
-    medido = json.loads(MEDIDO.read_text(encoding="utf-8"))
+    medido = _datos_sqlite.load(MEDIDO)
     ejes = medido["censo_ejes_cilindros_7mm"]["cilindros"]
     solido = cargar_solido()
     caras, recuento = caras_planas(solido)
@@ -345,10 +345,7 @@ def main():
             "El cálculo no incluye corte ni acredita anclaje o elasticidad."
         ),
     }
-    SALIDA.write_text(
-        json.dumps(resultado, indent=2, ensure_ascii=False) + "\n",
-        encoding="utf-8",
-    )
+    _datos_sqlite.save(SALIDA, resultado, indent=2, ensure_ascii=False, encoding="utf-8", suffix='\n')
 
 
 if __name__ == "__main__":

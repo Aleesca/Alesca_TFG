@@ -1,10 +1,11 @@
 """El desconocimiento no debe generar notas bajas ni pesos redistribuidos."""
 
 import importlib.util
-import json
 from pathlib import Path
 
 import pytest
+
+import almacen_datos as _datos_sqlite
 
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location(
@@ -119,8 +120,8 @@ def test_modo_desconocido_no_relaja_cribado():
 
 
 def test_notas_actuales_separan_base_logistica_precio_y_aptitud():
-    matrix = json.loads((ROOT / M.MATRIX).read_text(encoding="utf-8"))
-    criteria = json.loads((ROOT / M.CRITERIA).read_text(encoding="utf-8"))
+    matrix = _datos_sqlite.load(ROOT / M.MATRIX)
+    criteria = _datos_sqlite.load(ROOT / M.CRITERIA)
     result = M.evaluate(criteria, matrix)
     assert len(result["parcelas"]) == 4
     assert len(result["pendientes_de_admisibilidad"]) == 4
@@ -215,9 +216,7 @@ def test_reabrir_decision_retira_la_eleccion_anterior():
 def test_inventario_programa_economia_y_cribado_comparten_candidaturas():
     def read(name):
         """Lee un registro del caso para contrastar sus identidades."""
-        return json.loads(
-            (ROOT / f"data/emplazamiento/{name}.json").read_text(encoding="utf-8")
-        )
+        return _datos_sqlite.load(ROOT / f"data/emplazamiento/{name}.json")
 
     inventory = read("identificacion-inmuebles")
     ids = {

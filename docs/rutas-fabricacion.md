@@ -38,7 +38,7 @@ apartados de materiales y tratamientos, registra las decisiones del usuario:
   rolado quedan fuera del BASE. No se añade un horno para obtener el +QT.
 
 Los identificadores CUL y CIG remiten a los bloques de
-[producción preliminar](../data/emplazamiento/produccion-preliminar.json).
+producción preliminar (`data/emplazamiento/produccion-preliminar.json`).
 Ese archivo registra una línea final dedicada de lavado individual para
 culata y otra por lotes para cigüeñal. No se transfieren aquí sus referencias
 de máquinas como equipos seleccionados ni sus hipótesis como capacidad probada.
@@ -64,18 +64,18 @@ CUL-5 y CUL-6 siguen fuera del mecanizado de entrega salvo justificación de
 otra función; les corresponden limpieza y control. CUL-01.3 consume PF-CUL-J
 y el plato funcional Ø63, sin el recorrido de extremo incompatible anterior.
 
-Las [mediciones CAD](../data/fabricacion/mediciones-cad-operaciones-fusion.json)
-y el [estado intermedio de culata](../data/fabricacion/cierre-geometria-proceso.json#/intencion_2)
+Las mediciones CAD (`data/fabricacion/mediciones-cad-operaciones-fusion.json`)
+y el estado intermedio de culata (`data/fabricacion/cierre-geometria-proceso.json#/intencion_2`)
 respaldan referencias y accesos. Para el montaje invertido hay que retirar
 la reserva local que invade cada zapata antes de usarla. Los índices de cara
 pertenecen a la revisión medida, no identifican caras de otra importación.
 
-Las [consultas de corte](../data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-2026-10-28.json),
-los [comparadores de máquinas](../data/emplazamiento/fuentes/maquinas-candidatas-mecanizado.json)
-y la [estimación inicial de planeado](../data/fabricacion/fuerzas-planeado-preliminares.json)
+Las consultas de corte (`data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-2026-10-28.json`),
+los comparadores de máquinas (`data/emplazamiento/fuentes/maquinas-candidatas-mecanizado.json`)
+y la estimación inicial de planeado (`data/fabricacion/fuerzas-planeado-preliminares.json`)
 conservan sus entradas y límites. Catálogo no significa propiedad medida,
 equipo elegido ni fuerza completa del caso. Las operaciones y tiempos de la
-tapa están en su apartado; los [subtotales preliminares](../data/fabricacion/subtotales-tiempos-preliminares.json)
+tapa están en su apartado; los subtotales preliminares (`data/fabricacion/subtotales-tiempos-preliminares.json`)
 son antecedentes y no se suman a la ruta vigente.
 
 ## Culata
@@ -128,9 +128,9 @@ mecánicos anteriores conservan su propio alcance y no son una lista de
 tareas que reabrir.
 
 Los ensayos anteriores de
-[cilindros](../data/fabricacion/comprobacion-desahogo-lateral-culata.json),
-[disco fino](../data/fabricacion/acceso-junta-lateral-culata.json) y
-[cepillado](../data/fabricacion/cepillado-junta-lateral-culata.json)
+cilindros (`data/fabricacion/comprobacion-desahogo-lateral-culata.json`),
+disco fino (`data/fabricacion/acceso-junta-lateral-culata.json`) y
+cepillado (`data/fabricacion/cepillado-junta-lateral-culata.json`)
 conservan las configuraciones y sus límites. No se usan para dimensionar:
 la combinación Ø76/Ø25 y sus 12 s de desahogo quedan sustituidos por la
 interfaz funcional y el recorrido descritos arriba.
@@ -165,7 +165,7 @@ sujeta a decisión, sin tasa de recuperación ni autorización automática.
 
 La tabla reúne secuencia, herramienta, amarre y parada. Los valores son
 escenarios nominales, sin colas. El [diseño](diseno-fabricacion-estudio.md#objetivos-de-aceptación-y-controles)
-es dueño de los requisitos de entrega; los [tiempos](../data/fabricacion/tiempos-ruta-estudio.json)
+es dueño de los requisitos de entrega; los tiempos (`data/fabricacion/tiempos-ruta-estudio.json`)
 conservan el desglose. No instalar guías/asientos ni mecanizar sus conjugados
 externos en esta planta. CUL-5/CUL-6 no reciben operaciones por inferencia de su forma.
 Los cierres y caras parciales de distribución no reciben el Ra de otra zona.
@@ -190,14 +190,14 @@ Se elige apertura helicoidal coaxial con fresa funcional Ø20 R0,2, dejando
 El perfilado comparte eje con la guía y termina pared, fondo y transiciones
 R0,080 exterior/R0,020 interior. Las condiciones iniciales de estudio son
 120 m/min y 0,02 mm/rev para perfilado; no son recomendaciones medidas.
-El [diseño del perfilador](../data/fabricacion/perfilador-cajas.json) conserva
+El diseño del perfilador (`data/fabricacion/perfilador-cajas.json`) conserva
 geometría, precorte, condiciones y comprobaciones. Sus modelos de
 [escape](../data/cad/herramientas/perfilador-cajas-31.step) y
 [admisión](../data/cad/herramientas/perfilador-cajas-35.step) no son herramientas comerciales.
 
 CoroBore 825/BR20 queda como contraste descartado: el radio de su plaquita
-no reproduce las transiciones elegidas. Los [límites de catálogo](../data/fabricacion/acceso-cajas.json#/dictamen_catalogo)
-y la [selección](../data/fabricacion/seleccion-herramientas-cajas.json)
+no reproduce las transiciones elegidas. Los límites de catálogo (`data/fabricacion/acceso-cajas.json#/dictamen_catalogo`)
+y la selección (`data/fabricacion/seleccion-herramientas-cajas.json`)
 conservan el fundamento. No reducir una herramienta comercial ni extrapolar
 condiciones para declarar el acceso. La capacidad de fabricación, corte y
 control del perfilador debe sostenerse antes de adoptar su proceso.
@@ -221,7 +221,7 @@ la demostración de limpieza de esta pieza. La extracción, la masa y la
 clasificación de partículas se evalúan con los criterios del
 [diseño de estudio](diseno-fabricacion-estudio.md); la limpieza de máquina
 no sustituye la validación del método de extracción, blanco y recuperación.
-La [ocupación preliminar de lavado](../data/fabricacion/ocupacion-lavado-preliminar.json)
+La ocupación preliminar de lavado (`data/fabricacion/ocupacion-lavado-preliminar.json`)
 distingue la residencia de la pieza de la ocupación específica del recurso y
 conserva las hipótesis del ciclo; no incluye formación de lote.
 
@@ -236,7 +236,7 @@ centro de mecanizado. El montaje posterior de tapa y culata no forma parte de es
 La [ficha de la tapa](definicion-tecnica-piezas.md#ficha-de-tapa-de-culata)
 identifica la pieza de entrada y la geometría final. El
 [diseño de estudio](diseno-fabricacion-estudio.md) define cómo localizarla y
-sujetarla durante el corte. La [consulta de herramientas de la tapa](../data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-tapa-culata-2026-11-08.json)
+sujetarla durante el corte. La consulta de herramientas de la tapa (`data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-tapa-culata-2026-11-08.json`)
 conserva las recomendaciones de catálogo y sus límites.
 
 ### Material y consulta ToolGuide
@@ -354,10 +354,10 @@ si se necesita limpieza intermedia, debe justificarse por separado.
 
 ### Comprobación continua de las cuatro redes
 
-La [comprobación continua de P-CIG-5-C](../data/fabricacion/conductos-y-equilibrado-nominal.json)
+La comprobación continua de P-CIG-5-C (`data/fabricacion/conductos-y-equilibrado-nominal.json`)
 completa el cribado discreto: bajo la envolvente de errores considerada y
 punta nominal de 140°, las redes comunican sin salidas exteriores adicionales.
-La [sensibilidad con punta ideal de al menos 120°](../data/fabricacion/envolvente-punta-120-fusion.json)
+La sensibilidad con punta ideal de al menos 120° (`data/fabricacion/envolvente-punta-120-fusion.json`)
 conserva los márgenes geométricos de esa hipótesis. No es una tolerancia de
 fabricante ni una validación de la broca o del proceso real.
 
@@ -373,7 +373,7 @@ sin volver a copiarlos en esta ruta.
 ### Desarrollo preliminar de desbarbado y CIG-03 a CIG-06
 
 Las propuestas, sus hipótesis, los recursos funcionales y los cálculos están
-registrados en [soluciones de procesos posteriores](../data/fabricacion/soluciones-procesos-posteriores.json).
+registrados en soluciones de procesos posteriores (`data/fabricacion/soluciones-procesos-posteriores.json`).
 Son condiciones iniciales de ingeniería para el estudio; los resultados
 físicos, la capacidad de proceso y los tiempos de producción no son medidas.
 
@@ -382,12 +382,12 @@ físicos, la capacidad de proceso y los tiempos de producción no son medidas.
 | CIG-02 · desbarbado | Cuchilla radial especial UT-CIG-DEB-01, desde ambas bocas, con la condición pedida de 40 N constantes en el muelle, corte al retroceder, volumen recogido, filtro, silueta y aire con testigo seco. Esa fuerza no es el contacto medido. Una rebaba adherida fuera de la silueta no queda detectada. Las probetas de 75,342°, 83,509° y 87,441° se seccionan al preparar la cuchilla. Los píxeles de 0,15 mm son muestreo geométrico si hay contraste. El ciclo calculado no acredita que esas comprobaciones se hayan ejecutado. |
 | CIG-03 · inducción | Media caña por familia, giro a 60 rpm sobre el muñón tratado y temple de polímero en agua antes de 0,5 s. La hipótesis de baño sale de un cigüeñal de ejemplo en 42CrMo: PAG al 5–10 % y presión de ducha 0,45±0,05 MPa. Esa tabla no publica temperatura de baño ni caudal volumétrico. El cálculo es una pared plana a 10 kHz, 3,587 MW/m² y 13,102 s: profundidad austenizada 3,202 mm. No cubre acuerdo, boca ni muñón vecino, y no predice HRC ni d450. Los 17 acuerdos del sólido de estudio miden 1,500 mm. El cigüeñal de estudio es de coche. BAZ-2 y FAST-NG, leídas el 2026-11-04, publican longitud hasta 0,7 m y masa hasta 30 kg: la masa cabe y la caja de 726,7 mm no. Esas páginas no publican giro. La FLEX 1.5 queda descartada: su página de producto la presenta para camión, autobús y agricultura, y este cigüeñal es de coche. Ninguna ficha queda seleccionada. GH publica unos 10 kHz y 100–400 kW instalados, sin envolvente completa. ROCHO QZCH150 publica 150 kW, 1500 mm, giro 50–400 mm y 300 kg, sin frecuencia, y 50–55 HRC no sustituye 54–58 HRC. La potencia de zona no es la potencia del convertidor. La búsqueda fue ordinaria, sin Exa. Una comparación de 2024 sobre polímero en 42CrMo4 no se abrió. THERMISOL QH18 del artículo de 34CrNi3MoA es aceite y no se adopta. El catálogo GlobalSpec del SMS Elotherm G-KWH no se abrió y no se copian sus cifras. Caer en 54–58 HRC no omite el revenido. La permanencia de ejemplo es de al menos 3.600 s a temperatura, dentro de 150–180 °C en aire. R conserva sus cinco tramos; el [dimensionamiento térmico](#datos-del-baño-y-del-horno) calcula un R de estudio con condiciones explícitas. La probeta física no se ejecuta. |
 | CIG-04 · rectificado | Muela CBN vitrificada Ø650 mm, 45 m/s y avance inicial 0,004 mm/rev, sin invadir el acuerdo. El cálculo térmico es preliminar. La definición de aceptación incluye ataque metalográfico y el perfil de dureza; este trabajo no ejecuta esa probeta. |
-| CIG-05 · equilibrado | Medir dos planos y corregir dentro de las zonas comprobadas. Para el CAD nominal, la [corrección elegida](../data/fabricacion/equilibrado-estudio.json) emplea un bolsillo de fondo plano en el primer plano y tres en el segundo. El residual calculado no sustituye la medición física; comprobar geometría ante cambios de corrección y medir de nuevo. |
+| CIG-05 · equilibrado | Medir dos planos y corregir dentro de las zonas comprobadas. Para el CAD nominal, la corrección elegida (`data/fabricacion/equilibrado-estudio.json`) emplea un bolsillo de fondo plano en el primer plano y tres en el segundo. El residual calculado no sustituye la medición física; comprobar geometría ante cambios de corrección y medir de nuevo. |
 | CIG-06 · lavado | Lote de seis cigüeñales con distribución y drenaje definidos por el estudio; el cálculo inicial de 202 s incluye carga y secado. La cesta PowerJet 960 publica cabida dimensional, pero no la carga ni ese ciclo para esta pieza. El caudal efectivo por cada red y la limpieza son requisitos del sistema, no resultados ensayados. |
 
 Las referencias de equipo y sus límites están en
-[producción preliminar](../data/emplazamiento/produccion-preliminar.json).
-En las [soluciones de procesos posteriores](../data/fabricacion/soluciones-procesos-posteriores.json)
+producción preliminar (`data/emplazamiento/produccion-preliminar.json`).
+En las soluciones de procesos posteriores (`data/fabricacion/soluciones-procesos-posteriores.json`)
 el talón de UT-CIG-DEB-01 se pide a 40 N constantes en 0,275 mm de
 retracción. Guía, rozamiento y apoyo no están definidos, así que esa cifra
 no es la fuerza de contacto. El calibre y la probeta juzgarán pared y filo.
@@ -405,7 +405,7 @@ pieza conforme.
 Las tablas de [culata](#secuencia-de-cul-01-y-transferencia-de-referencias),
 [tapa](#ruta-de-fabricación-de-la-tapa-de-culata) y
 [cigüeñal](#secuencia-de-cig-01cig-02-y-controles-posteriores) son las fichas
-únicas de cada ruta. Las [entradas de operación](../data/fabricacion/operaciones-estudio.json)
+únicas de cada ruta. Las entradas de operación (`data/fabricacion/operaciones-estudio.json`)
 contienen condiciones, auxiliares, comparadores y limitaciones por fila.
 Los requisitos se consultan en el diseño, sin convertir una ficha de catálogo
 en máquina seleccionada o propiedades de lote.
@@ -417,7 +417,7 @@ de extremos, sin atribuirle el montaje excéntrico. Si se sustituye la broca
 en retirada comercial, hay que respetar envolvente, punta y suministro,
 y comprobar de nuevo lo que cambie. No se afirma disponibilidad actual.
 
-El [protocolo de conductos](../data/fabricacion/soluciones-procesos-posteriores.json)
+El protocolo de conductos (`data/fabricacion/soluciones-procesos-posteriores.json`)
 es dueño del desbarbado, purga, secado, óptica, filtro, probeta y criterios
 de retención. UT-CIG-DEB-01 y su piloto son candidatos; la consigna de muelle
 no es una fuerza de contacto medida. La óptica y la probeta no detectan
@@ -435,9 +435,9 @@ medir, comprobar las correcciones necesarias y volver a medir.
 
 ### Casos mecánicos, tiempos y condiciones de adopción
 
-Los [casos de amarre](../data/fabricacion/casos-comprobacion-amarres.json#/definicion_operativa)
+Los casos de amarre (`data/fabricacion/casos-comprobacion-amarres.json#/definicion_operativa`)
 son dueños de estados, contactos, cargas, posiciones y condiciones de contorno.
-El [equilibrio del cigüeñal](../data/fabricacion/equilibrio-amarres-ciguenal.json)
+El equilibrio del cigüeñal (`data/fabricacion/equilibrio-amarres-ciguenal.json`)
 comprueba sus hipótesis rígidas; no acredita capacidad ni deformación tras descargar.
 CIG-EXT, CIG-TOR, CIG-TAL, CIG-DEB, CIG-TERM y CIG-RECT conservan casos propios:
 el equilibrio entre V no sustituye el torneado, rectificado o montaje excéntrico.
@@ -447,11 +447,11 @@ los registros dueños y en [rigidez de amarres](diseno-fabricacion-estudio.md#es
 Los modelos elásticos escritos no se han ejecutado. El cierre nominal de
 culata excluye cargas, rigidez y FEM según el [alcance de la fase](diseno-fabricacion-estudio.md#alcance-del-cierre-nominal-de-culata).
 
-Los [totales de ruta](../data/fabricacion/tiempos-ruta-estudio.json#/totales)
+Los totales de ruta (`data/fabricacion/tiempos-ruta-estudio.json#/totales`)
 son la referencia numérica de residencia y ocupación por recurso. Culata
 consume CUL-01.3 con PF-CUL-J; cigüeñal consume el premecanizado desarrollado
 de CIG-02M hasta Ø60,6, excluyendo el antecedente axial y el acabado a Ø60,0.
-El [escenario térmico](../data/fabricacion/tiempos-ruta-estudio.json#/escenario_bano_horno_calculado)
+El escenario térmico (`data/fabricacion/tiempos-ruta-estudio.json#/escenario_bano_horno_calculado`)
 añade R por separado. No se suman de nuevo subtotales históricos.
 
 Cada fila separa corte, aproximación, cambios, manipulación y control.
@@ -474,9 +474,9 @@ Reproducción de los tiempos desde las entradas guardadas:
 ## Desarrollo pendiente del montaje excéntrico CIG-02M
 
 Este apartado distingue el cierre nominal de estudio de su cualificación física.
-La [geometría](../data/fabricacion/geometria-montaje-excentrico-fusion.json)
+La geometría (`data/fabricacion/geometria-montaje-excentrico-fusion.json`)
 conserva estados, transformaciones y pruebas; la
-[comprobación reproducible](../data/fabricacion/comprobacion-montaje-excentrico.json#/cierre_areas_B_D_E_F)
+comprobación reproducible (`data/fabricacion/comprobacion-montaje-excentrico.json#/cierre_areas_B_D_E_F`)
 conserva el cierre B/D/E/F y sus hipótesis. Se reproduce con
 `scripts/calcular_montaje_excentrico.py`. Las firmas identifican la revisión
 medida; no acreditan revisiones posteriores ni permiten reutilizar Fxxx sin contraste.
@@ -489,18 +489,18 @@ sobre el eje principal impide el giro excéntrico: se requieren apoyos orbitales
 
 | Área | Decisión y límite de estudio | Evidencia dueña |
 | --- | --- | --- |
-| A · referencias | Conservar ejes, excentricidad y fase entre estados; medir antes y después de transferencia y descarga | [Presupuesto A/C](../data/fabricacion/geometria-montaje-excentrico-fusion.json#/transferencia_referencias_AC) |
-| B · agarre y apoyos | El cierre con las cargas de C6 sustituye el déficit de par del corte pesado hipotético. No se aumenta el apriete para hacer cumplir. El reparto torsional y los cambios de anillos están calculados, sin cualificación física | [Cierre B/D/E/F](../data/fabricacion/comprobacion-montaje-excentrico.json#/cierre_areas_B_D_E_F) |
-| C · acceso y corte | SDJCR 1212K 07-S: 04-PM para premecanizado; 08-PM para el escenario de acabado. Invertir la orientación requiere retirar al corredor y relevar con M-R1; una orientación fija no cubre el cilindro | [C1–C6](../data/fabricacion/geometria-montaje-excentrico-fusion.json#/c_pendientes_c1_c6_1212) |
-| D · contrapesado | Dos planos y estados H0–H4, con nominal de 240 rpm en intervalo de estudio 180–300 rpm. No interpretar las rpm calculadas sin contrapeso como velocidad admisible | [Cierre B/D/E/F](../data/fabricacion/comprobacion-montaje-excentrico.json#/cierre_areas_B_D_E_F) |
-| E · envolvente | Unidad funcional M-R1 con brida Ø80; no es una torreta comercial seleccionada ni se atribuye al Haas ST-30LY | [Montaje completo](../data/fabricacion/cierre-geometria-proceso.json#/intencion_3) |
-| F · tiempos | El total consume solo el premecanizado a Ø60,6, dejando reserva para inducción y rectificado. El acabado a Ø60,0 se conserva como escenario separado | [Tiempos desarrollados](../data/fabricacion/tiempos-ruta-estudio.json#/ciguenal_sin_montaje_excentrico_acreditado/propuesta_excentrica_desarrollada_A_F) |
+| A · referencias | Conservar ejes, excentricidad y fase entre estados; medir antes y después de transferencia y descarga | Presupuesto A/C (`data/fabricacion/geometria-montaje-excentrico-fusion.json#/transferencia_referencias_AC`) |
+| B · agarre y apoyos | El cierre con las cargas de C6 sustituye el déficit de par del corte pesado hipotético. No se aumenta el apriete para hacer cumplir. El reparto torsional y los cambios de anillos están calculados, sin cualificación física | Cierre B/D/E/F (`data/fabricacion/comprobacion-montaje-excentrico.json#/cierre_areas_B_D_E_F`) |
+| C · acceso y corte | SDJCR 1212K 07-S: 04-PM para premecanizado; 08-PM para el escenario de acabado. Invertir la orientación requiere retirar al corredor y relevar con M-R1; una orientación fija no cubre el cilindro | C1–C6 (`data/fabricacion/geometria-montaje-excentrico-fusion.json#/c_pendientes_c1_c6_1212`) |
+| D · contrapesado | Dos planos y estados H0–H4, con nominal de 240 rpm en intervalo de estudio 180–300 rpm. No interpretar las rpm calculadas sin contrapeso como velocidad admisible | Cierre B/D/E/F (`data/fabricacion/comprobacion-montaje-excentrico.json#/cierre_areas_B_D_E_F`) |
+| E · envolvente | Unidad funcional M-R1 con brida Ø80; no es una torreta comercial seleccionada ni se atribuye al Haas ST-30LY | Montaje completo (`data/fabricacion/cierre-geometria-proceso.json#/intencion_3`) |
+| F · tiempos | El total consume solo el premecanizado a Ø60,6, dejando reserva para inducción y rectificado. El acabado a Ø60,0 se conserva como escenario separado | Tiempos desarrollados (`data/fabricacion/tiempos-ruta-estudio.json#/ciguenal_sin_montaje_excentrico_acreditado/propuesta_excentrica_desarrollada_A_F`) |
 
 C1–C6 comprueba superficies y reserva, conjunto comercial, acabado, pasadas
 intermedias, montaje y fuerzas/rigidez del mango en su frontera de estudio.
 Los barridos guardados distinguen muestreo, booleanos y holguras: una
 intersección nula en poses discretas no garantiza por sí sola un barrido continuo.
-La [sombra de los ocho hombros](../data/fabricacion/cierre-geometria-proceso.json#/intencion_3/sombra)
+La sombra de los ocho hombros (`data/fabricacion/cierre-geometria-proceso.json#/intencion_3/sombra`)
 queda fuera del objetivo final; no ordena cambiar la preforma.
 El rompevirutas -PM tiene límites de catálogo en pequeñas profundidades y
 avances: -PF queda como alternativa que requiere contraste, sin sustitución automática.
@@ -509,7 +509,7 @@ La envolvente funcional única exige entre platos ≥900 mm, volteo sobre bancad
 mayor que Ø523,555195 mm y sobre carro ≥380 mm; sincronismo C1–C2 ≤±0,002°,
 bloqueo en θ=0°, dos anillos Ø180 con carcasas Ø240 y estación M-R1 indexable
 0/180° en Rc=100 mm. El mínimo anterior Ø520 no contiene la brida Ø80 medida.
-La [brida Ø69,650](../data/fabricacion/cierre-geometria-proceso.json#/intencion_3/brida_dentro_de_260)
+La brida Ø69,650 (`data/fabricacion/cierre-geometria-proceso.json#/intencion_3/brida_dentro_de_260`)
 es una alternativa geométrica que no sustituye ese montaje. No hay margen
 físico añadido a la envolvente medida ni máquina comercial seleccionada.
 
@@ -522,7 +522,7 @@ obtuvo el cierre; sus tiempos y diagnósticos intermedios no son estados vigente
 
 ### Transferencia medible y aceptación de estudio A/C
 
-El [presupuesto A/C](../data/fabricacion/geometria-montaje-excentrico-fusion.json#/transferencia_referencias_AC)
+El presupuesto A/C (`data/fabricacion/geometria-montaje-excentrico-fusion.json#/transferencia_referencias_AC`)
 se reproduce con [calcular_transferencia_excentrico.py](../scripts/calcular_transferencia_excentrico.py).
 Suma límites absolutos y una sola banda de incertidumbre; no modifica la
 aceptación del diseño ni acredita repetibilidad de un instrumento.
@@ -546,16 +546,16 @@ transferencia nominal única. Contactos y repetibilidad siguen pendientes.
 
 R es la suma de cinco tramos para una pieza, no un ciclo medido ni una
 trayectoria térmica única. El [cálculo térmico](../scripts/calcular_bano_horno.py)
-usa las [condiciones de baño y horno](../data/fabricacion/condiciones-bano-horno.json);
-los [resultados](../data/fabricacion/soluciones-procesos-posteriores.json#/bano_horno)
-y el [escenario de ruta](../data/fabricacion/tiempos-ruta-estudio.json#/escenario_bano_horno_calculado)
+usa las condiciones de baño y horno (`data/fabricacion/condiciones-bano-horno.json`);
+los resultados (`data/fabricacion/soluciones-procesos-posteriores.json#/bano_horno`)
+y el escenario de ruta (`data/fabricacion/tiempos-ruta-estudio.json#/escenario_bano_horno_calculado`)
 son la referencia numérica, sin convertir R/B en ocupación industrial sin lote y recurso.
 La permanencia exige 3.600 s continuos en 150–180 °C desde que la carga
 representativa alcanza el mínimo prescrito. Una salida de banda no completa
 esa permanencia. Uniformidad en cámara vacía no verifica la carga real.
 
-La [configuración PNR/horno/Festo](../data/fabricacion/catalogos-bano-horno.json)
-y su [verificación](../data/fabricacion/verificacion-catalogos-bano-horno.json)
+La configuración PNR/horno/Festo (`data/fabricacion/catalogos-bano-horno.json`)
+y su verificación (`data/fabricacion/verificacion-catalogos-bano-horno.json`)
 conservan referencias e interfaces. Son comparadores de estudio, sin compra
 ni cualificación. Presión no es caudal; datos con agua no acreditan PAG;
 cobertura ideal no demuestra impacto ni transferencia térmica. Los plazos
@@ -580,14 +580,14 @@ No se adopta un catálogo de defectos ni una ruta de reparación. La pieza no co
 ## Fuentes y límites
 
 Los precedentes de JLR y GROB y su alcance están en el
-[registro de ejemplos industriales de distribución](../data/distribucion-planta/fuentes/fuentes.json).
+registro de ejemplos industriales de distribución (`data/distribucion-planta/fuentes/fuentes.json`).
 Respaldan estudiar mecanizado, lavado y control dentro de cada familia, pero
 no transfieren geometría, ciclo ni estaciones al caso. En particular, la
 instalación de asientos/guías del ejemplo GROB queda fuera de nuestra ruta.
 
 Se contrastan además cuatro fuentes primarias, abiertas el 2026-10-26. Las
 copias, citas y localizadores se conservan en
-[registro de fuentes de las rutas](../data/distribucion-planta/fuentes/rutas-fuentes.json).
+registro de fuentes de las rutas (`data/distribucion-planta/fuentes/rutas-fuentes.json`).
 
 | Fuente y pasaje | Aportación al recorrido | Límite de la aplicación |
 | --- | --- | --- |

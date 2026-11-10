@@ -4,12 +4,12 @@ Lee la muestra provincial y actualiza Precio Suelo. No lee ni copia el
 catálogo IAF archivado en el cuaderno C2 del almacén externo.
 """
 
-import json
 import math
 from collections import defaultdict
 from datetime import date
 from pathlib import Path
 
+import almacen_datos as _datos_sqlite
 from evaluar_comparacion_emplazamientos import price_score, reference_price
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -86,8 +86,8 @@ def provincial_benchmarks(sample):
 
 def main():
     """Actualiza solo precio y evidencia, conservando pesos y admisibilidad."""
-    prices = json.loads((ROOT / PRICES).read_text(encoding="utf-8"))
-    sample = json.loads((ROOT / SAMPLE).read_text(encoding="utf-8"))
+    prices = _datos_sqlite.load(ROOT / PRICES)
+    sample = _datos_sqlite.load(ROOT / SAMPLE)
     benchmarks = provincial_benchmarks(sample)
     for source in prices["inmuebles"]:
         province = source.get("provincia")
@@ -97,11 +97,9 @@ def main():
             and source.get("precio_base_publicado_eur") is None
         ):
             source["referencia_provincial_industrial"] = benchmarks[province]
-    (ROOT / PRICES).write_text(
-        json.dumps(prices, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-    )
+    _datos_sqlite.save(ROOT / PRICES, prices, ensure_ascii=False, indent=2, encoding="utf-8", suffix='\n')
     matrix_path = ROOT / MATRIX
-    matrix = json.loads(matrix_path.read_text(encoding="utf-8"))
+    matrix = _datos_sqlite.load(matrix_path)
     for parcel in matrix["parcelas"]:
         source = next(
             r for r in prices["inmuebles"] if r["espacio_id"] == parcel["espacio_id"]
@@ -131,9 +129,7 @@ def main():
         parcel["criterios_pendientes"] = [
             c for c in parcel.get("criterios_pendientes", []) if c != "Precio Suelo"
         ]
-    matrix_path.write_text(
-        json.dumps(matrix, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-    )
+    _datos_sqlite.save(matrix_path, matrix, ensure_ascii=False, indent=2, encoding="utf-8", suffix='\n')
 
 
 if __name__ == "__main__":

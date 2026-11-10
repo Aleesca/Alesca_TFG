@@ -7,6 +7,9 @@ import sys
 from pathlib import Path
 
 import matplotlib
+
+import almacen_datos as _datos_sqlite
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.patches import Polygon as PlotPolygon
@@ -32,7 +35,7 @@ POSE_SAVE_INTERVAL_M = 1.0
 
 def load(path: Path):
     """Lee un registro JSON."""
-    return json.loads(path.read_text(encoding="utf-8"))
+    return _datos_sqlite.load(path)
 
 
 def docks_for(case, config):
@@ -606,11 +609,9 @@ def main():
         "alternativas": reports,
     }
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-    OUTPUT.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    _datos_sqlite.save(OUTPUT, result, ensure_ascii=False, indent=2, encoding="utf-8", suffix='\n')
     summary = implantation_verdict(reports)
-    SUMMARY.write_text(
-        json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-    )
+    _datos_sqlite.save(SUMMARY, summary, ensure_ascii=False, indent=2, encoding="utf-8", suffix='\n')
     print(json.dumps(summary, ensure_ascii=False, indent=2))
 
 

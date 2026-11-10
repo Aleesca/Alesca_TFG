@@ -1,9 +1,10 @@
 """Recuento nominal por puesto, sin adoptar capacidad industrial ni superficies."""
 
 import hashlib
-import json
 from decimal import ROUND_CEILING, Decimal
 from pathlib import Path
+
+import almacen_datos as _datos_sqlite
 
 ROOT = Path(__file__).resolve().parents[1]
 ENTRADAS = {
@@ -155,28 +156,23 @@ def tabla(resultado):
 
 def main():
     datos = {
-        clave: json.loads((ROOT / ruta).read_text(encoding="utf-8"))
+        clave: _datos_sqlite.load(ROOT / ruta)
         for clave, ruta in ENTRADAS.items()
     }
     resultado = calcular(**datos)
     resultado["huellas_sha256"] = {
-        ruta: hashlib.sha256((ROOT / ruta).read_bytes()).hexdigest()
+        ruta: hashlib.sha256(_datos_sqlite.read_bytes(ROOT / ruta)).hexdigest()
         for ruta in [*ENTRADAS.values(), "scripts/calcular_recuento_puestos.py"]
     }
     destino = ROOT / "results/fabricacion/recuento-puestos.json"
     destino.parent.mkdir(parents=True, exist_ok=True)
-    destino.write_text(
-        json.dumps(resultado, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-    )
+    _datos_sqlite.save(destino, resultado, ensure_ascii=False, indent=2, encoding="utf-8", suffix='\n')
     documento = ROOT / "docs/distribucion-planta.md"
-    texto = documento.read_text(encoding="utf-8")
+    texto = _datos_sqlite.read_text(documento, encoding="utf-8")
     inicio, fin = "<!-- recuento-puestos:inicio -->", "<!-- recuento-puestos:fin -->"
     antes, resto = texto.split(inicio)
     _, despues = resto.split(fin)
-    documento.write_text(
-        antes + inicio + "\n" + tabla(resultado) + "\n" + fin + despues,
-        encoding="utf-8",
-    )
+    _datos_sqlite.write_text(documento, antes + inicio + "\n" + tabla(resultado) + "\n" + fin + despues, encoding="utf-8")
     print(tabla(resultado))
 
 

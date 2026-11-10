@@ -13,7 +13,6 @@ import argparse
 import csv
 import hashlib
 import itertools
-import json
 import math
 import subprocess
 from datetime import UTC, date, datetime
@@ -21,6 +20,8 @@ from pathlib import Path
 
 import numpy as np
 from openpyxl import load_workbook
+
+import almacen_datos as _datos_sqlite
 
 # Saaty (2008), EJPAM 1(1), tabla 5, p. 129. No mezclar series RI.
 RI = [0, 0, 0, 0.52, 0.89, 1.11, 1.25, 1.35, 1.40, 1.45, 1.49,
@@ -764,7 +765,7 @@ def digest(path):
     Raises:
         OSError: The path cannot be read.
     """
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    return hashlib.sha256(_datos_sqlite.read_bytes(path)).hexdigest()
 
 
 def main():
@@ -793,7 +794,7 @@ def main():
     args = parser.parse_args()
     model = read_book(args.entrada)
     if args.pesos_directos:
-        model["ponderacion_directa"] = json.loads(args.pesos_directos.read_text(encoding="utf-8"))
+        model["ponderacion_directa"] = _datos_sqlite.load(args.pesos_directos)
     result = evaluate(model)
     repo = Path(__file__).resolve().parents[1]
     entrada = args.entrada.resolve()
@@ -809,8 +810,7 @@ def main():
         "arbol_con_cambios": bool(status.stdout.strip()), "sha256_uv_lock": digest(repo / "uv.lock")}
     args.salida.mkdir(parents=True, exist_ok=False)
     for name, obj in (("resultados.json", result), ("entradas.json", model)):
-        (args.salida / name).write_text(json.dumps(obj, ensure_ascii=False, indent=2,
-                                                 default=json_default, allow_nan=False) + "\n", encoding="utf-8")
+        _datos_sqlite.save(args.salida / name, obj, ensure_ascii=False, indent=2, default=json_default, allow_nan=False, encoding="utf-8", suffix='\n')
     with (args.salida / "sensibilidad.csv").open("w", newline="", encoding="utf-8") as file:
         writer = csv.writer(file)
         writer.writerow(["variante", "escenario", "horizonte", "estabilidad", "seleccion", "impedimentos"])

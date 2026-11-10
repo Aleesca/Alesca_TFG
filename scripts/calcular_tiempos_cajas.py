@@ -3,9 +3,11 @@
 Ejecutar con scripts/uv.ps1 run --locked python scripts/calcular_tiempos_cajas.py.
 No estima tiempos de pieza o de recurso ni adopta condiciones de planta.
 """
-import json
+
 import math
 from pathlib import Path
+
+import almacen_datos as _datos_sqlite
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "data/fabricacion/perfilador-cajas.json"
@@ -13,7 +15,7 @@ OUTPUT = ROOT / "data/fabricacion/tiempos-cajas-preliminares.json"
 
 
 def main():
-    source = json.loads(SOURCE.read_text(encoding="utf-8-sig"))
+    source = _datos_sqlite.load(SOURCE)
     prep = source["preparacion"]
     cut = prep["condiciones_elegidas"]
     finish = source["condiciones_elegidas"]
@@ -45,7 +47,7 @@ def main():
                             "avance_efectivo_120_por_ciento": total / 1.2},
         "limites": "Las cifras no incluyen entrada radial a la hélice, aproximación, salida, cambios de herramienta, aceleración, reorientación, medición, limpieza ni manipulación. La sensibilidad es un escenario de velocidad, no un intervalo de confianza. Las trayectorias y avances reales dependen de capacidad de máquina y puesta a punto. No incluye mecanizado de guías ni tiempos de la ruta completa; condicionado a la comprobación del amarre y herramienta.",
     }
-    OUTPUT.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    _datos_sqlite.save(OUTPUT, result, ensure_ascii=False, indent=2, encoding="utf-8", suffix='\n')
     print(f"Corte parcial ocho cajas: {total:.3f} s")
 
 

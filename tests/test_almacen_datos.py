@@ -8,19 +8,6 @@ import pytest
 import almacen_datos as A
 
 
-@pytest.fixture
-def store(tmp_path, monkeypatch):
-    repo = tmp_path / "repo"
-    (repo / "data").mkdir(parents=True)
-    (repo / "results").mkdir()
-    database = tmp_path / "external/datos.sqlite"
-    monkeypatch.setattr(A, "ROOT", repo)
-    monkeypatch.setattr(A, "SNAPSHOT", repo / "data/almacen/datos.sqlite.gz")
-    monkeypatch.setattr(A, "database_path", lambda: database)
-    A._validated.clear()
-    return repo, database
-
-
 def test_importacion_equivalente_y_retirada(store):
     repo, database = store
     path = repo / "data/a.json"

@@ -7,10 +7,11 @@ de tres; sus volúmenes máximos vienen de booleanos Fusion ya archivados.
 import hashlib
 import itertools
 import json
-import math
 from pathlib import Path
 
 import numpy as np
+
+import almacen_datos as _datos_sqlite
 
 ROOT = Path(__file__).resolve().parents[1]
 MEASURED = ROOT / "data/fabricacion/conductos-y-equilibrado-nominal.json"
@@ -53,9 +54,9 @@ def segment_distance(first, second):
 
 
 def main():
-    measured = json.loads(MEASURED.read_text(encoding="utf-8-sig"))
-    zones = json.loads(ZONES.read_text(encoding="utf-8-sig"))["aproximaciones_ciguenal"]["zonas_correccion_equilibrado"]
-    limits = json.loads(LIMITS.read_text(encoding="utf-8-sig"))["equilibrado"]["planos"]
+    measured = _datos_sqlite.load(MEASURED)
+    zones = _datos_sqlite.load(ZONES)["aproximaciones_ciguenal"]["zonas_correccion_equilibrado"]
+    limits = _datos_sqlite.load(LIMITS)["equilibrado"]["planos"]
     reports = []
     for zone, plane, limit in zip(zones, measured["equilibrado_nominal"]["planos"], limits, strict=True):
         target = np.array(plane["U_YZ_g_mm"])
@@ -96,9 +97,9 @@ def main():
         "planos": reports,
         "limitacion_prueba_de_dos": "Los factores continuos escalan vectores de bolsillos completos. No son profundidades de taladro exactas ni una prueba exhaustiva de todas las profundidades parciales sobre una superficie curva. El fallo de esta relajación identifica insuficiencia del modelo de dos bolsillos; la opción de tres se contrasta directamente con los volúmenes máximos conocidos.",
         "decision": "Si la opción exige tres bolsillos donde el estudio limita dos, presentar la revisión concreta antes de adoptarla. No cambiar límites históricos ni atribuir autorización por ejecutar este cálculo.",
-        "huellas_sha256": {p.relative_to(ROOT).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in [MEASURED, ZONES, LIMITS, Path(__file__)]},
+        "huellas_sha256": {p.relative_to(ROOT).as_posix(): hashlib.sha256(_datos_sqlite.read_bytes(p)).hexdigest() for p in [MEASURED, ZONES, LIMITS, Path(__file__)]},
     }
-    OUT.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    _datos_sqlite.save(OUT, result, ensure_ascii=False, indent=2, encoding="utf-8", suffix='\n')
     for report in reports:
         choice = report["opcion_discreta_bolsillos_completos"]
         print(json.dumps({"plano": report["x_plano_mm"], "inicial": report["modulo_inicial_g_mm"],

@@ -4,6 +4,8 @@ import hashlib
 import json
 from pathlib import Path
 
+import almacen_datos as _datos_sqlite
+
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = "data/fabricacion/suministro-preformas.json"
 OUT = "results/definicion-piezas/suministro-preformas.json"
@@ -13,9 +15,8 @@ def main():
     hashes = {}
 
     def read(path):
-        raw = (ROOT / path).read_bytes()
-        hashes[path] = hashlib.sha256(raw).hexdigest()
-        return json.loads(raw)
+        hashes[path] = _datos_sqlite.digest(ROOT / path)
+        return _datos_sqlite.load(ROOT / path)
 
     spec = read(SPEC)
     study = read(spec["datos_geometria"])
@@ -69,9 +70,9 @@ def main():
     for piece in ["culata", "ciguenal"]:
         for key in ["geometria", "entrega"]:
             path = spec[piece][key]
-            hashes[path] = hashlib.sha256((ROOT / path).read_bytes()).hexdigest()
+            hashes[path] = hashlib.sha256(_datos_sqlite.read_bytes(ROOT / path)).hexdigest()
     script = "scripts/verificar_suministro_preformas.py"
-    hashes[script] = hashlib.sha256((ROOT / script).read_bytes()).hexdigest()
+    hashes[script] = hashlib.sha256(_datos_sqlite.read_bytes(ROOT / script)).hexdigest()
     result = {
         "revision": spec["revision"],
         "estado": spec["estado"],
@@ -86,9 +87,7 @@ def main():
         "suministro_cualificado": False,
         "huellas_sha256": hashes,
     }
-    (ROOT / OUT).write_text(
-        json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-    )
+    _datos_sqlite.save(ROOT / OUT, result, ensure_ascii=False, indent=2, encoding="utf-8", suffix='\n')
     print(
         json.dumps(
             {

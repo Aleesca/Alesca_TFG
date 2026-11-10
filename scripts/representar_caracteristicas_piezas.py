@@ -2,12 +2,14 @@
 
 No altera las capturas raster ni las geometrías. Ejecutar con uv --locked.
 """
+
 import base64
 import hashlib
 import html
-import json
 import xml.etree.ElementTree as ET
 from pathlib import Path
+
+import almacen_datos as _datos_sqlite
 
 ROOT = Path(__file__).resolve().parents[1]
 FOLDER = ROOT/'results/definicion-piezas/vistas'
@@ -22,7 +24,7 @@ def start(title, height):
 
 
 def panel(out, name, y):
-    data=base64.b64encode((FOLDER/name).read_bytes()).decode('ascii')
+    data=base64.b64encode(_datos_sqlite.read_bytes(FOLDER/name)).decode('ascii')
     out.append(f'<image x="50" y="{y}" width="900" height="475" href="data:image/png;base64,{data}"/>')
 
 
@@ -36,7 +38,7 @@ def save(out,name):
     out.append('</svg>')
     value='\n'.join(out)
     ET.fromstring(value)
-    (FOLDER/name).write_text(value,encoding='utf-8')
+    _datos_sqlite.write_text(FOLDER/name, value, encoding='utf-8')
 
 
 def main():
@@ -70,16 +72,16 @@ def main():
     save(cig,'ciguenal-caracteristicas.svg')
     dependencies=['culata-inferior.png','culata-iso.png','ciguenal-frontal.png']
     trace={'fuente':'Vistas de Fusion 2706.1.14 de las revisiones identificadas; rótulos vectoriales propios.',
-           'huellas_sha256':{'results/definicion-piezas/vistas/'+p:hashlib.sha256((FOLDER/p).read_bytes()).hexdigest() for p in dependencies}}
+           'huellas_sha256':{'results/definicion-piezas/vistas/'+p:hashlib.sha256(_datos_sqlite.read_bytes(FOLDER/p)).hexdigest() for p in dependencies}}
     previous = FOLDER/'procedencia.json'
-    if previous.exists():
-        past = json.loads(previous.read_text(encoding='utf-8-sig'))
+    if _datos_sqlite.exists(previous):
+        past = _datos_sqlite.load(previous)
         historical = past.get('huellas_sha256', {}).get('scripts/fusion_vistas_piezas.py') or past.get('codigo_fusion_historico', {}).get('sha256')
         if historical:
             trace['codigo_fusion_historico'] = {'archivo':'scripts/fusion_vistas_piezas.py', 'sha256':historical, 'limite':'Huella de la captura original; código retirado y no comprobado en esta ejecución.'}
     for p in ['scripts/representar_caracteristicas_piezas.py','results/definicion-piezas/caracteristicas.json']:
-        trace['huellas_sha256'][p]=hashlib.sha256((ROOT/p).read_bytes()).hexdigest()
-    (FOLDER/'procedencia.json').write_text(json.dumps(trace,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+        trace['huellas_sha256'][p]=hashlib.sha256(_datos_sqlite.read_bytes(ROOT/p)).hexdigest()
+    _datos_sqlite.save(FOLDER/'procedencia.json', trace, ensure_ascii=False, indent=2, encoding='utf-8', suffix='\n')
     print('Diagramas SVG creados y XML verificado: culata y cigüeñal.')
 
 

@@ -1,11 +1,13 @@
+
 import importlib
-import json
 import math
 import sys
 from itertools import pairwise
 from pathlib import Path
 
 import pytest
+
+import almacen_datos as _datos_sqlite
 
 pytest.importorskip("shapely", reason="requiere uv run --group geometria")
 ROOT = Path(__file__).resolve().parents[1]
@@ -15,11 +17,7 @@ model = importlib.import_module("calcular_maniobras_preliminares")
 
 @pytest.fixture
 def config():
-    return json.loads(
-        (ROOT / "data/emplazamiento/vehiculos-preliminares.json").read_text(
-            encoding="utf-8"
-        )
-    )
+    return _datos_sqlite.load(ROOT / "data/emplazamiento/vehiculos-preliminares.json")
 
 
 def test_longitudes_ensambladas_cierran_con_cotas_y_supuestos(config):

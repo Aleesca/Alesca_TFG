@@ -7,6 +7,8 @@ import math
 from datetime import date, timedelta
 from pathlib import Path
 
+import almacen_datos as _datos_sqlite
+
 ROOT = Path(__file__).resolve().parents[1]
 HUMIDITY = "data/emplazamiento/humedad-era5-1991-2020.json.gz"
 SECURITY = "data/emplazamiento/seguridad-provincial.json"
@@ -103,11 +105,7 @@ def humedades_activas(identities):
             records[identity] = (path, metadata, response)
     if set(identities) - records.keys():
         raise ValueError("Falta una serie propia de humedad para la candidatura")
-    register = json.loads(
-        (ROOT / "data/emplazamiento/identificacion-inmuebles.json").read_text(
-            encoding="utf-8"
-        )
-    )
+    register = _datos_sqlite.load(ROOT / "data/emplazamiento/identificacion-inmuebles.json")
     parcels = {row["id"]: row for row in register["inmuebles"]}
     for identity in identities:
         point = records[identity][2]["requested_point"]
@@ -126,7 +124,7 @@ def main():
     """Recalcula las notas nuevas y enlaza evidencia resoluble de cada parcela."""
 
     def read(path):
-        return json.loads((ROOT / path).read_text(encoding="utf-8"))
+        return _datos_sqlite.load(ROOT / path)
 
     security, government, waste = read(SECURITY), read(GOVERNMENT), read(WASTE)
     matrix = read("data/emplazamiento/comparacion-criterios.json")
@@ -228,15 +226,13 @@ def main():
         "scripts/actualizar_indicadores_reunion.py",
     ]
     result["huellas_sha256"] = {
-        p: hashlib.sha256((ROOT / p).read_bytes()).hexdigest() for p in paths
+        p: hashlib.sha256(_datos_sqlite.read_bytes(ROOT / p)).hexdigest() for p in paths
     }
     for path, value in (
         ("results/emplazamiento/indicadores-reunion.json", result),
         ("data/emplazamiento/comparacion-criterios.json", matrix),
     ):
-        (ROOT / path).write_text(
-            json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-        )
+        _datos_sqlite.save(ROOT / path, value, ensure_ascii=False, indent=2, encoding="utf-8", suffix='\n')
 
 
 if __name__ == "__main__":

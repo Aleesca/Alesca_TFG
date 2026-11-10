@@ -8,7 +8,6 @@ discos: acopla exclusivamente su desplazamiento normal medio por área.
 import argparse
 import ctypes
 import gzip
-import hashlib
 import json
 import math
 import os
@@ -21,6 +20,7 @@ from pathlib import Path
 
 import numpy as np
 
+import almacen_datos as _datos_sqlite
 from mecanica_conjunto_amarres import fixture_compliance
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -32,22 +32,16 @@ SUBTRI = ((0, 3, 5), (3, 1, 4), (5, 4, 2), (3, 4, 5))
 
 
 def load(path):
-    return json.loads(path.read_text(encoding="utf-8"))
+    return _datos_sqlite.load(path)
 
 
 def save(path, value):
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(
-        json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-    )
+    _datos_sqlite.save(path, value, ensure_ascii=False, indent=2, encoding="utf-8", suffix='\n')
 
 
 def sha(path):
-    digest = hashlib.sha256()
-    with path.open("rb") as stream:
-        for block in iter(lambda: stream.read(1024 * 1024), b""):
-            digest.update(block)
-    return digest.hexdigest()
+    return _datos_sqlite.digest(path)
 
 
 def read_mesh(name):
@@ -372,17 +366,14 @@ def solve(
     memory_limit_gib=32,
     system_reserve_gib=2,
 ):
-    inp = job.read_text(encoding="ascii")
+    inp = _datos_sqlite.read_text(job, encoding="ascii")
     assert solver in ("ITERATIVE SCALING", "ITERATIVE CHOLESKY", "PASTIX")
     if solver != "ITERATIVE SCALING":
         suffix = "pastix" if solver == "PASTIX" else "ichol"
         job = job.with_name(job.stem + f"-{suffix}.inp")
-        job.write_text(
-            inp.replace("SOLVER=ITERATIVE SCALING", f"SOLVER={solver}"),
-            encoding="ascii",
-        )
+        _datos_sqlite.write_text(job, inp.replace("SOLVER=ITERATIVE SCALING", f"SOLVER={solver}"), encoding="ascii")
     # Una repetición no puede conservar el estado terminado del ensayo anterior.
-    job.with_suffix(".resultado.json").unlink(missing_ok=True)
+    _datos_sqlite.unlink(job.with_suffix(".resultado.json"), missing_ok=True)
     started = time.monotonic()
     peak_working, peak_private = 0, 0
     env = {
@@ -448,9 +439,7 @@ def solve(
                     system_reserve = True
             if solver.startswith("ITERATIVE") and time.monotonic() - checked > 5:
                 checked = time.monotonic()
-                current = job.with_suffix(".stdout.txt").read_text(
-                    encoding="utf-8", errors="replace"
-                )
+                current = _datos_sqlite.read_text(job.with_suffix(".stdout.txt"), encoding="utf-8", errors="replace")
                 iterations = re.findall(
                     r"iteration=\s*(\d+), error=\s*([\deE+.-]+), limit=([\deE+.-]+)",
                     current,
@@ -466,12 +455,12 @@ def solve(
                         interrupted_iterations = True
                         process.terminate()
             time.sleep(1)
-    text = job.with_suffix(".stdout.txt").read_text(encoding="utf-8", errors="replace")
+    text = _datos_sqlite.read_text(job.with_suffix(".stdout.txt"), encoding="utf-8", errors="replace")
     dat = job.with_suffix(".dat")
     frd = job.with_suffix(".frd")
     displacement = (
-        dat.exists()
-        and "displacements" in dat.read_text(encoding="ascii", errors="replace").lower()
+        _datos_sqlite.exists(dat)
+        and "displacements" in _datos_sqlite.read_text(dat, encoding="ascii", errors="replace").lower()
     )
     result = {
         "solver": solver,
@@ -492,11 +481,11 @@ def solve(
         "compromiso_disponible_min_bytes": minimum_commit,
         "limite_compromiso_sistema_max_bytes": maximum_commit_limit,
         "dat_con_desplazamientos": displacement,
-        "frd_existe": frd.exists() and frd.stat().st_size > 0,
+        "frd_existe": _datos_sqlite.exists(frd) and frd.stat().st_size > 0,
         "resuelto": bool(
             process.returncode == 0
             and displacement
-            and frd.exists()
+            and _datos_sqlite.exists(frd)
             and "*ERROR" not in text.upper()
         ),
         "mensajes_finales": text.splitlines()[-35:],

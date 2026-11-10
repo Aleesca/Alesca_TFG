@@ -5,9 +5,10 @@ Ejecutar con scripts/uv.ps1 run --locked python scripts/calcular_catalogos_bano_
 """
 
 import hashlib
-import json
 import math
 from pathlib import Path
+
+import almacen_datos as _datos_sqlite
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = "data/fabricacion/catalogos-bano-horno.json"
@@ -17,7 +18,7 @@ OUTPUT = "data/fabricacion/verificacion-catalogos-bano-horno.json"
 
 
 def leer(path):
-    return json.loads((ROOT / path).read_text(encoding="utf-8-sig"))
+    return _datos_sqlite.load(ROOT / path)
 
 
 def cono_necesario(radio_mm, semilargo_mm, distancia_mm, semisector_grados=45):
@@ -276,7 +277,7 @@ def calcular(config, solutions, geometry):
 if __name__ == "__main__":
     result = calcular(leer(CONFIG), leer(SOLUTIONS), leer(GEOMETRY))
     result["entradas_sha256"] = {
-        path: hashlib.sha256((ROOT / path).read_bytes()).hexdigest()
+        path: hashlib.sha256(_datos_sqlite.read_bytes(ROOT / path)).hexdigest()
         for path in (
             CONFIG,
             SOLUTIONS,
@@ -284,7 +285,5 @@ if __name__ == "__main__":
             "scripts/calcular_catalogos_bano_horno.py",
         )
     }
-    (ROOT / OUTPUT).write_text(
-        json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-    )
+    _datos_sqlite.save(ROOT / OUTPUT, result, ensure_ascii=False, indent=2, encoding="utf-8", suffix='\n')
     print(OUTPUT)

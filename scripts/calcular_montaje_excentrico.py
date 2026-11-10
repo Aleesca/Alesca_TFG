@@ -7,17 +7,18 @@ giro completo y especificación funcional de máquina) y F (secuencia y tiempos 
 muñequilla con el conjunto comercial SDJCR 1212K 07-S + DCMT 07 02 04/08-PM 4335).
 """
 
-import json
 import math
 from pathlib import Path
+
+import almacen_datos as _datos_sqlite
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data/fabricacion"
 
 
 def main():
-    geometry = json.loads((DATA / "geometria-montaje-excentrico-fusion.json").read_text(encoding="utf-8"))
-    previous = json.loads((DATA / "mediciones-cad-operaciones-fusion.json").read_text(encoding="utf-8-sig"))
+    geometry = _datos_sqlite.load(DATA / "geometria-montaje-excentrico-fusion.json")
+    previous = _datos_sqlite.load(DATA / "mediciones-cad-operaciones-fusion.json")
     checks = []
     for item in geometry["disenos"]:
         old = next(
@@ -600,9 +601,7 @@ def main():
         "física de la máquina funcional especificada en el Área E."
     )
 
-    (DATA / "comprobacion-montaje-excentrico.json").write_text(
-        json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-    )
+    _datos_sqlite.save(DATA / "comprobacion-montaje-excentrico.json", result, ensure_ascii=False, indent=2, encoding="utf-8", suffix='\n')
     print(
         "Cierre A-F completado en comprobacion-montaje-excentrico.json: "
         f"n=240 rpm, residencia premecanizado CIG-02M = {t_residencia_reserva_s:.3f} s "

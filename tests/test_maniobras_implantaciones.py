@@ -1,9 +1,11 @@
-import json
+
 import math
 import sys
 from pathlib import Path
 
 import pytest
+
+import almacen_datos as _datos_sqlite
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -14,7 +16,7 @@ import diagnosticar_maniobras_implantaciones as diagnosis
 
 @pytest.fixture(scope="module")
 def full_diagnosis():
-    if not diagnosis.OUTPUT.is_file():
+    if not _datos_sqlite.is_file(diagnosis.OUTPUT):
         pytest.skip(
             "El diagnóstico completo es una salida local regenerable excluida de Git"
         )
@@ -23,7 +25,7 @@ def full_diagnosis():
 
 def test_resumen_de_maniobras_conserva_el_veredicto_base(full_diagnosis):
     full = full_diagnosis
-    saved = json.loads(diagnosis.SUMMARY.read_text(encoding="utf-8"))
+    saved = _datos_sqlite.load(diagnosis.SUMMARY)
     assert saved == diagnosis.implantation_verdict(full["alternativas"])
 
 

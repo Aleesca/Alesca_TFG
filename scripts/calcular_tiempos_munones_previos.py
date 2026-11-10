@@ -3,9 +3,11 @@
 Recalcular con scripts/uv.ps1 run --locked python scripts/calcular_tiempos_munones_previos.py.
 No incluye posicionamiento, entrada, salida ni verifica los amarres.
 """
-import json
+
 import math
 from pathlib import Path
+
+import almacen_datos as _datos_sqlite
 
 ROOT = Path(__file__).resolve().parents[1]
 GUIDE = "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-2026-10-28.json"
@@ -13,7 +15,7 @@ ZONES = "data/fabricacion/soluciones-procesos-posteriores.json"
 
 
 def read(path):
-    return json.loads((ROOT / path).read_text(encoding="utf-8-sig"))
+    return _datos_sqlite.load(ROOT / path)
 
 
 def query(consultas, prefix):
@@ -51,7 +53,7 @@ def main():
         "limites": "Solo avance axial ideal. No incluye entrada radial, desplazamientos, posicionamiento de muñequillas excéntricas, otras pasadas, tratamiento de extremos, cambios de amarre o herramienta, medición ni preparación. No acredita disponibilidad de fuerza, potencia, herramienta, accesibilidad o capacidad de amarre. La consulta representativa de ToolGuide con otra longitud no es una medida de ciclo. No usar como ciclo de producción ni entrada de simulación.",
     }
     path = ROOT / "data/fabricacion/tiempos-munones-previos-ideales.json"
-    path.write_text(json.dumps(output, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    _datos_sqlite.save(path, output, ensure_ascii=False, indent=2, encoding="utf-8", suffix='\n')
     print(f"Avance axial ideal, nueve muñones: {output['avance_axial_nueve_zonas_s']:.3f} s")
 
 

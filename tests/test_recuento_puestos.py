@@ -1,9 +1,10 @@
 """Comprobaciones del balance nominal y sus límites de agrupación."""
 
 import importlib.util
-import json
 from decimal import Decimal
 from pathlib import Path
+
+import almacen_datos as _datos_sqlite
 
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location(
@@ -15,7 +16,7 @@ SPEC.loader.exec_module(MOD)
 
 def resultado():
     datos = {
-        clave: json.loads((ROOT / ruta).read_text(encoding="utf-8"))
+        clave: _datos_sqlite.load(ROOT / ruta)
         for clave, ruta in MOD.ENTRADAS.items()
     }
     return MOD.calcular(**datos), datos

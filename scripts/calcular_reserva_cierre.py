@@ -2,11 +2,12 @@
 
 import argparse
 import hashlib
-import json
 from datetime import date, timedelta
 from fractions import Fraction
 from math import ceil
 from pathlib import Path
+
+import almacen_datos as _datos_sqlite
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -107,22 +108,20 @@ def main():
     parser.add_argument("entrada", type=Path)
     parser.add_argument("--salida", type=Path, required=True)
     args = parser.parse_args()
-    config = json.loads(args.entrada.read_text(encoding="utf-8"))
+    config = _datos_sqlite.load(args.entrada)
     calendario_path = ROOT / config["calendario_productivo"]
-    calendario = json.loads(calendario_path.read_text(encoding="utf-8"))
+    calendario = _datos_sqlite.load(calendario_path)
     resultado = calcular(config, calendario)
     resultado["trazabilidad"] = {
         "sha256_entradas": {
-            p.relative_to(ROOT).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
+            p.relative_to(ROOT).as_posix(): hashlib.sha256(_datos_sqlite.read_bytes(p)).hexdigest()
             for p in (args.entrada.resolve(), calendario_path)
         },
-        "sha256_codigo": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+        "sha256_codigo": hashlib.sha256(_datos_sqlite.read_bytes(Path(__file__))).hexdigest(),
         "fuentes_festivos": [config["fuente_local"], config["fuente_regional"]],
     }
     args.salida.parent.mkdir(parents=True, exist_ok=True)
-    args.salida.write_text(
-        json.dumps(resultado, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-    )
+    _datos_sqlite.save(args.salida, resultado, ensure_ascii=False, indent=2, encoding="utf-8", suffix='\n')
     for fila in resultado["escenarios"]:
         print(
             f"{fila['escenario']}: {fila['jornadas_entrega']} jornadas; "

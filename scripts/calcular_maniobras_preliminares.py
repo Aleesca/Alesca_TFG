@@ -1,12 +1,13 @@
 """Barridos cinemáticos 2D para maniobras de acceso de estudio."""
 
 import argparse
-import json
 import math
 from pathlib import Path
 
 from shapely.geometry import Polygon, mapping
 from shapely.ops import unary_union
+
+import almacen_datos as _datos_sqlite
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_INPUT = ROOT / "data/emplazamiento/vehiculos-preliminares.json"
@@ -436,12 +437,10 @@ def main():
     parser.add_argument("--ds", type=float, default=None)
     parser.add_argument("--radio", type=float, default=None)
     args = parser.parse_args()
-    config = json.loads(args.input.read_text(encoding="utf-8"))
+    config = _datos_sqlite.load(args.input)
     result = calculate(config, ds=args.ds, turn_radius_m=args.radio)
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(
-        json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-    )
+    _datos_sqlite.save(args.output, result, ensure_ascii=False, indent=2, encoding="utf-8", suffix='\n')
     print(f"Resultados escritos en {args.output.relative_to(ROOT)}")
 
 

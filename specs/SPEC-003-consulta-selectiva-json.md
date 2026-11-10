@@ -1,5 +1,11 @@
 # SPEC-003 — Consulta selectiva de JSON
 
+El nombre es histórico. Los identificadores `.json` de esta especificación
+se resuelven ahora en el [almacén canónico SQLite](../docs/almacen-datos.md).
+Los contadores de bytes conservados corresponden a representaciones lógicas,
+no a lecturas físicas de archivos ni páginas SQLite. Las reglas de filtros,
+resolución y vigencia siguen aplicándose a los valores almacenados.
+
 ## Contrato del lector
 
 `scripts/consultar_json.py` consulta sin modificar fuentes los cuatro IDs de
@@ -114,7 +120,7 @@ scripts/consultar_json.py evaluar --guardar
 ```
 
 `--catalogo` precede al subcomando y solo escribe en `.cache/consulta-json/`.
-`evaluar --guardar` regenera [la comparación](../results/consulta-json/evaluacion.json).
+`evaluar --guardar` regenera la comparación (`results/consulta-json/evaluacion.json`).
 Es una salida reproducible, no una bitácora. El lector sigue limitado al
 emplazamiento; otros dominios no se incorporan automáticamente.
 

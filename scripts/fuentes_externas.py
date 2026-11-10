@@ -5,9 +5,10 @@ La huella se calcula sobre el original, que vive en la carpeta de su cuaderno
 temático. Si el archivo sigue en el repositorio, se usa esa copia.
 """
 
-import json
 import sys
 from pathlib import Path
+
+import almacen_datos as _datos_sqlite
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = Path(".local/fuentes.json")
@@ -22,8 +23,8 @@ def ruta_almacen(root=None):
     """Elige el almacén de esta copia o la carpeta conocida del sistema."""
     root = ROOT if root is None else Path(root)
     config = root / CONFIG
-    if config.is_file():
-        data = json.loads(config.read_text(encoding="utf-8"))
+    if _datos_sqlite.is_file(config):
+        data = _datos_sqlite.load(config)
         raw = data.get("almacen")
         if not isinstance(raw, str) or not raw.strip():
             raise ValueError("La configuración local no indica el almacén.")
@@ -42,13 +43,13 @@ def ruta_fuente(relative):
     """Devuelve el original de una fuente: en el repositorio o en su cuaderno."""
     path = Path(relative)
     local = path if path.is_absolute() else ROOT / path
-    if local.is_file():
+    if _datos_sqlite.is_file(local):
         return local
     try:
         storage = ruta_almacen(ROOT)
     except FileNotFoundError as exc:
         raise FileNotFoundError(f"No se localiza {relative}. {exc}") from exc
-    matches = [p for p in (storage / "entrada").rglob(path.name) if p.is_file()]
+    matches = [p for p in (storage / "entrada").rglob(path.name) if _datos_sqlite.is_file(p)]
     if len(matches) != 1:
         raise FileNotFoundError(
             f"Original no localizado o ambiguo en el almacén externo: {relative}"

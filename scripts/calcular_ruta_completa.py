@@ -8,12 +8,14 @@ import json
 import math
 from pathlib import Path
 
+import almacen_datos as _datos_sqlite
+
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data/fabricacion"
 
 
 def read(path):
-    return json.loads((ROOT / path).read_text(encoding="utf-8-sig"))
+    return _datos_sqlite.load(ROOT / path)
 
 
 def main():
@@ -382,9 +384,7 @@ def main():
         "limite": "Densidad uniforme 7800 kg/m3; centro de volumen próximo al eje principal. Cota de giro por caja de preforma, sin útil. Fricción 0,15 y radio eficaz 32 mm supuestos, reparto ideal de par. El par de corte de esta criba usa la hipótesis histórica de 3000 N, no las fuerzas Kienzle del premecanizado desarrollado. No acredita giro, sincronismo ni rpm admisibles.",
         "revenido": "Salir en 54–58 HRC no omite el revenido. R = carga + calentamiento + permanencia + enfriamiento + descarga; ocupación equivalente R/B solo con B piezas simultáneas y recurso definido. 7200 s sería únicamente la permanencia de la hipótesis 170 °C/2 h, no R completo ni receta ratificada.",
     }
-    (DATA / "tiempos-ruta-estudio.json").write_text(
-        json.dumps(output, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-    )
+    _datos_sqlite.save(DATA / "tiempos-ruta-estudio.json", output, ensure_ascii=False, indent=2, encoding="utf-8", suffix='\n')
     print(json.dumps(totals, ensure_ascii=False, indent=2))
 
 

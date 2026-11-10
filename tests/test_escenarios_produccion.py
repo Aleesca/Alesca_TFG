@@ -1,10 +1,11 @@
 """Volumen variable sin convertir sensibilidad de recursos en capacidad probada."""
 
 import importlib
-import json
 from pathlib import Path
 
 import pytest
+
+import almacen_datos as _datos_sqlite
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -12,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def test_volumen_modifica_carga_y_almacen_sin_validar_encaje(monkeypatch):
     monkeypatch.syspath_prepend(str(ROOT / "scripts"))
     module = importlib.import_module("calcular_escenarios_produccion")
-    config = json.loads((ROOT / module.CONFIG).read_text(encoding="utf-8"))
+    config = _datos_sqlite.load(ROOT / module.CONFIG)
     low, base, high = module.calcular(config)["escenarios"]
     assert (
         low["capacidad"]["intervalo_comun_exigente_s"]

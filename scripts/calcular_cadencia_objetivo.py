@@ -2,9 +2,9 @@
 
 import argparse
 import hashlib
-import json
 from pathlib import Path
 
+import almacen_datos as _datos_sqlite
 from calcular_calendario_emplazamiento import calcular
 
 
@@ -48,21 +48,18 @@ def main():
     parser.add_argument("entrada", type=Path)
     parser.add_argument("--salida", type=Path, required=True)
     args = parser.parse_args()
-    resultado = derivar(json.loads(args.entrada.read_text(encoding="utf-8")))
+    resultado = derivar(_datos_sqlite.load(args.entrada))
     resultado["trazabilidad"] = {
         "entrada": args.entrada.as_posix(),
-        "sha256_entrada": hashlib.sha256(args.entrada.read_bytes()).hexdigest(),
-        "sha256_codigo": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+        "sha256_entrada": hashlib.sha256(_datos_sqlite.read_bytes(args.entrada)).hexdigest(),
+        "sha256_codigo": hashlib.sha256(_datos_sqlite.read_bytes(Path(__file__))).hexdigest(),
         "sha256_calendario": hashlib.sha256(
-            Path(__file__)
-            .with_name("calcular_calendario_emplazamiento.py")
-            .read_bytes()
+            _datos_sqlite.read_bytes(Path(__file__)
+            .with_name("calcular_calendario_emplazamiento.py"))
         ).hexdigest(),
     }
     args.salida.parent.mkdir(parents=True, exist_ok=True)
-    args.salida.write_text(
-        json.dumps(resultado, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-    )
+    _datos_sqlite.save(args.salida, resultado, ensure_ascii=False, indent=2, encoding="utf-8", suffix='\n')
     print(f"{len(resultado['cadencias'])} objetivos BASE; capacidad sin acreditar")
 
 

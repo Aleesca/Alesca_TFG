@@ -14,7 +14,7 @@ dimensionado de la fase de emplazamiento, que excluye el montaje y ensayo del
 motor completo.
 
 La elección del emplazamiento sigue reabierta. El
-[estado de la selección](data/emplazamiento/seleccion.json) y el
+estado de la selección (`data/emplazamiento/seleccion.json`) y el
 [balance de la memoria](TFG_Memoria/sections/emplazamiento/balance_decision.tex)
 recogen las alternativas y las comprobaciones pendientes. El diseño detallado
 de procesos, la simulación y la evaluación económica siguen abiertos según el
@@ -121,12 +121,13 @@ Para compilar la memoria necesitas LaTeX y `latexmk`. El comando está en las
 
 Para consultar datos sin abrir los archivos completos, usa la
 [consulta mediante SQLite](docs/busqueda-contexto.md), que abarca `data/` y
-`results/` y permite recuperar fragmentos con `--solo-base` sin abrir los JSON
-originales. Esa opción consulta una instantánea; actualizarla antes si se
-necesita comprobar cambios en las fuentes.
+`results/`. Sus documentos se leen y escriben en el
+[almacén canónico](docs/almacen-datos.md), con base activa fuera de Google Drive
+y una copia cerrada portable en Git. Las antiguas rutas `.json` son
+identificadores lógicos; los archivos han sido retirados.
 Para las vistas especializadas de emplazamiento se conserva la
 [consulta selectiva de JSON](specs/SPEC-003-consulta-selectiva-json.md). Su
-[evaluación](results/consulta-json/evaluacion.json) compara las consultas breves
+evaluación (`results/consulta-json/evaluacion.json`, identificador en SQLite) compara las consultas breves
 y completas. Los criterios sobre las entradas están en
 [datos del caso](docs/criterio-inicial-modelado-evaluacion.md#orientación-general).
 

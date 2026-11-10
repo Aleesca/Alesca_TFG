@@ -8,6 +8,8 @@ from pathlib import Path
 
 import matplotlib
 
+import almacen_datos as _datos_sqlite
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
@@ -241,8 +243,8 @@ def plot(result):
 
 def main():
     """Guarda las mediciones y huellas de las fuentes, sin imputar una oferta."""
-    record = json.loads((ROOT / RECORD).read_text(encoding="utf-8"))
-    config = json.loads((ROOT / CONFIG).read_text(encoding="utf-8"))
+    record = _datos_sqlite.load(ROOT / RECORD)
+    config = _datos_sqlite.load(ROOT / CONFIG)
     result = calculate(record, config)
     paths = [
         RECORD,
@@ -254,11 +256,9 @@ def main():
         Path(__file__).relative_to(ROOT).as_posix(),
     ]
     result["huellas_sha256"] = {
-        p: hashlib.sha256(ruta_fuente(p).read_bytes()).hexdigest() for p in paths
+        p: hashlib.sha256(_datos_sqlite.read_bytes(ruta_fuente(p))).hexdigest() for p in paths
     }
-    (ROOT / record["resultado_geometrico"]).write_text(
-        json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-    )
+    _datos_sqlite.save(ROOT / record["resultado_geometrico"], result, ensure_ascii=False, indent=2, encoding="utf-8", suffix='\n')
     plot(result)
     print(
         json.dumps(

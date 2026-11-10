@@ -1,12 +1,13 @@
 """Contención, balance sin duplicados y cota rectangular en giro libre."""
 
 import importlib.util
-import json
 import math
 import sys
 from pathlib import Path
 
 import pytest
+
+import almacen_datos as _datos_sqlite
 
 pytest.importorskip("shapely", reason="requiere uv run --group geometria")
 pytest.importorskip("matplotlib", reason="requiere uv run --group geometria")
@@ -24,18 +25,12 @@ SPEC.loader.exec_module(M)
 
 @pytest.fixture
 def config():
-    return json.loads((ROOT / M.CONFIG).read_text(encoding="utf-8"))
+    return _datos_sqlite.load(ROOT / M.CONFIG)
 
 
 def test_resumen_conserva_el_balance_auxiliar():
-    full = json.loads(
-        (ROOT / "results/emplazamiento/encaje-magaz.json").read_text(encoding="utf-8")
-    )
-    saved = json.loads(
-        (ROOT / "results/emplazamiento/encaje-magaz-resumen.json").read_text(
-            encoding="utf-8"
-        )
-    )
+    full = _datos_sqlite.load(ROOT / "results/emplazamiento/encaje-magaz.json")
+    saved = _datos_sqlite.load(ROOT / "results/emplazamiento/encaje-magaz-resumen.json")
     assert saved == M.magaz_summary(full)
 
 

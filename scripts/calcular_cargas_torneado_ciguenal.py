@@ -3,9 +3,11 @@
 Ejecutar con scripts/uv.ps1 run --locked python scripts/calcular_cargas_torneado_ciguenal.py.
 No resuelve reacciones ni deformaciones y no adopta condiciones de producción.
 """
-import json
+
 import math
 from pathlib import Path
+
+import almacen_datos as _datos_sqlite
 
 ROOT = Path(__file__).resolve().parents[1]
 TOOL = ROOT / "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-2026-10-28.json"
@@ -15,7 +17,7 @@ OUT = ROOT / "data/fabricacion/cargas-torneado-ciguenal-preliminares.json"
 
 
 def load(path):
-    return json.loads(path.read_text(encoding="utf-8-sig"))
+    return _datos_sqlite.load(path)
 
 
 def main():
@@ -72,7 +74,7 @@ def main():
         "familias": rows,
         "pendiente": "La recomendación parte de superficie premecanizada y el caso de muñequilla se consultó como simétrico; no demuestra mecanización excéntrica ni acceso real. Faltan componentes radial y axial, fuerzas de entrada y salida, picos de corte interrumpido, herramienta y soporte montados, precargas y desplazamientos efectivos de lunetas, orientación real del filo, par disponible de máquina, y sensibilidad del material. Se requiere definirlos antes de un caso mecánico ejecutable. No atribuye ensayo ni capacidad de amarre.",
     }
-    OUT.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    _datos_sqlite.save(OUT, result, ensure_ascii=False, indent=2, encoding="utf-8", suffix='\n')
     print(f"Fc media hipotética: {rows[0]['escenario_central']['fuerza_tangencial_media_N']:.1f} N; nueve estaciones")
 
 

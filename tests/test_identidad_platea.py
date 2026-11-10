@@ -1,10 +1,11 @@
 """La reconstrucción métrica no acredita un título ni sustituye la cabida del lote."""
 
 import importlib
-import json
 from pathlib import Path
 
 import pytest
+
+import almacen_datos as _datos_sqlite
 
 pytest.importorskip("shapely", reason="requiere --group geometria")
 pytest.importorskip("matplotlib", reason="requiere --group geometria")
@@ -15,8 +16,8 @@ ROOT = Path(__file__).resolve().parents[1]
 def inputs(monkeypatch):
     monkeypatch.syspath_prepend(str(ROOT / "scripts"))
     model = importlib.import_module("contrastar_identidad_platea")
-    record = json.loads((ROOT / model.RECORD).read_text(encoding="utf-8"))
-    config = json.loads((ROOT / model.CONFIG).read_text(encoding="utf-8"))
+    record = _datos_sqlite.load(ROOT / model.RECORD)
+    config = _datos_sqlite.load(ROOT / model.CONFIG)
     return model, record, config
 
 

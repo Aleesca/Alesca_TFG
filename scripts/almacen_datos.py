@@ -264,7 +264,7 @@ def _get(db, name, pointer=""):
         )
     )
     values = {}
-    for ptr, parent, key, kind, scalar in rows:
+    for ptr, _parent, _key, kind, scalar in rows:
         value = (
             {}
             if kind == "dict"
@@ -283,7 +283,7 @@ def _get(db, name, pointer=""):
             )
         )
         values[ptr] = value
-    for ptr, parent, key, kind, scalar in rows:
+    for ptr, parent, key, _kind, _scalar in rows:
         if ptr != pointer:
             container = values[parent]
             if isinstance(container, list):

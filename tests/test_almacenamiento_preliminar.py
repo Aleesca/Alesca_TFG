@@ -7,6 +7,8 @@ from pathlib import Path
 
 import pytest
 
+import almacen_datos as _datos_sqlite
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 SPEC = importlib.util.spec_from_file_location(
@@ -17,9 +19,7 @@ SPEC.loader.exec_module(MODULE)
 
 
 def config():
-    return json.loads(
-        (ROOT / "data/emplazamiento/almacenamiento-preliminar.json").read_text("utf-8")
-    )["disposicion"]
+    return _datos_sqlite.load(ROOT / "data/emplazamiento/almacenamiento-preliminar.json")["disposicion"]
 
 
 @pytest.mark.parametrize("cantidad", [1, 101, 1406, 1607])
@@ -58,11 +58,9 @@ def test_cero_reserva_no_crea_almacen_ficticio():
 
 
 def test_resultado_no_declara_admisibilidad_ni_inventa_catastral():
-    cfg = json.loads(
-        (ROOT / "data/emplazamiento/almacenamiento-preliminar.json").read_text("utf-8")
-    )
-    reserva = json.loads((ROOT / cfg["reserva"]).read_text("utf-8"))
-    inmuebles = json.loads((ROOT / cfg["inmuebles"]).read_text("utf-8"))
+    cfg = _datos_sqlite.load(ROOT / "data/emplazamiento/almacenamiento-preliminar.json")
+    reserva = _datos_sqlite.load(ROOT / cfg["reserva"])
+    inmuebles = _datos_sqlite.load(ROOT / cfg["inmuebles"])
     resultado = MODULE.calcular(cfg, reserva, inmuebles)
     assert len(resultado["resultados"]) == 36
     for fila in resultado["resultados"]:
@@ -71,11 +69,9 @@ def test_resultado_no_declara_admisibilidad_ni_inventa_catastral():
 
 
 def test_politica_cobertura_redondea_y_aplica_unidad_autorizada():
-    cfg = json.loads(
-        (ROOT / "data/emplazamiento/almacenamiento-preliminar.json").read_text("utf-8")
-    )
-    reserva = json.loads((ROOT / cfg["reserva"]).read_text("utf-8"))
-    cadencia = json.loads((ROOT / cfg["cadencia"]).read_text("utf-8"))
+    cfg = _datos_sqlite.load(ROOT / "data/emplazamiento/almacenamiento-preliminar.json")
+    reserva = _datos_sqlite.load(ROOT / cfg["reserva"])
+    cadencia = _datos_sqlite.load(ROOT / cfg["cadencia"])
     filas = [
         r
         for r in MODULE.calcular_politica_entrada(cfg, reserva, cadencia)[
@@ -114,9 +110,7 @@ def test_politica_cobertura_redondea_y_aplica_unidad_autorizada():
 
 
 def test_evidencia_operacion_deriva_pasillo_y_distingue_centros_de_carga():
-    cfg = json.loads(
-        (ROOT / "data/emplazamiento/almacenamiento-preliminar.json").read_text("utf-8")
-    )
+    cfg = _datos_sqlite.load(ROOT / "data/emplazamiento/almacenamiento-preliminar.json")
     evidencia = cfg["evidencia_operacion"]
     resultado = MODULE.calcular_evidencia_operacion(evidencia, [4.2])
     carga = resultado["carga_y_geometria"]
@@ -146,9 +140,7 @@ def test_evidencia_operacion_deriva_pasillo_y_distingue_centros_de_carga():
 
 
 def test_evidencia_operacion_no_da_por_acreditada_altura_de_nave():
-    cfg = json.loads(
-        (ROOT / "data/emplazamiento/almacenamiento-preliminar.json").read_text("utf-8")
-    )
+    cfg = _datos_sqlite.load(ROOT / "data/emplazamiento/almacenamiento-preliminar.json")
     resultado = MODULE.calcular_evidencia_operacion(cfg["evidencia_operacion"], [4.2])
     altura = resultado["carga_y_geometria"]["altura"]
 

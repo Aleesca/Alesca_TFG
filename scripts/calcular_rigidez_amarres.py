@@ -6,11 +6,12 @@ polar moment as torsion. Roundness is the radial residual after a circle fit.
 
 import argparse
 import hashlib
-import json
 import math
 from pathlib import Path
 
 import numpy as np
+
+import almacen_datos as _datos_sqlite
 
 ROOT = Path(__file__).resolve().parents[1]
 THICKNESS_FACTOR = 1e5
@@ -18,12 +19,12 @@ THICKNESS_FACTOR = 1e5
 
 def file_hash(path):
     """Return the SHA-256 hex digest of a file."""
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    return hashlib.sha256(_datos_sqlite.read_bytes(path)).hexdigest()
 
 
 def load_json(path):
     """Read a JSON object."""
-    return json.loads(path.read_text(encoding="utf-8-sig"))
+    return _datos_sqlite.load(path)
 
 
 def cuota(criterio, fraccion):
@@ -317,9 +318,7 @@ def main():
         path.resolve().relative_to(ROOT.resolve()).as_posix(): file_hash(path)
         for path in dependencies
     }
-    args.salida.write_text(
-        json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-    )
+    _datos_sqlite.save(args.salida, result, ensure_ascii=False, indent=2, encoding="utf-8", suffix='\n')
     print(args.salida)
 
 

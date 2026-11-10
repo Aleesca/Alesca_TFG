@@ -7,17 +7,19 @@ import hashlib
 import json
 from pathlib import Path
 
+import almacen_datos as _datos_sqlite
+
 ROOT = Path(__file__).resolve().parents[1]
 BASE = "results/definicion-piezas/"
 SOURCES = "data/fabricacion/fuentes/preformas-fabricabilidad/"
 
 
 def read(path):
-    return json.loads((ROOT / path).read_text(encoding="utf-8-sig"))
+    return _datos_sqlite.load(ROOT / path)
 
 
 def digest(path):
-    return hashlib.sha256((ROOT / path).read_bytes()).hexdigest()
+    return hashlib.sha256(_datos_sqlite.read_bytes(ROOT / path)).hexdigest()
 
 
 def zone(identity, received, transformed, delivered, stock_basis, references):
@@ -37,7 +39,7 @@ def main():
     measurement = read(BASE + "fabricabilidad-fusion.json")
     codigos_historicos = {}
     for path, expected in measurement["huellas_sha256"].items():
-        if path in {"scripts/fusion_interfaces_piezas.py", "scripts/fusion_preformas_fabricabilidad.py"} and not (ROOT / path).exists():
+        if path in {"scripts/fusion_interfaces_piezas.py", "scripts/fusion_preformas_fabricabilidad.py"} and not _datos_sqlite.exists(ROOT / path):
             codigos_historicos[path] = expected
             continue
         assert digest(path) == expected, path
@@ -237,9 +239,7 @@ def main():
         "huellas_sha256": {p: digest(p) for p in paths},
     }
     target = ROOT / BASE / "preformas.json"
-    target.write_text(
-        json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-    )
+    _datos_sqlite.save(target, summary, ensure_ascii=False, indent=2, encoding="utf-8", suffix='\n')
     print(
         json.dumps(
             {

@@ -1,11 +1,12 @@
 """Comprobaciones de direccion vial, datos ausentes y union de episodios."""
 
 import importlib.util
-import json
 from datetime import date, timedelta
 from pathlib import Path
 
 import pytest
+
+import almacen_datos as _datos_sqlite
 
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location(
@@ -129,12 +130,8 @@ def test_residuos_respeta_ambos_sentidos_a_90_minutos():
 
 
 def test_resumen_de_humedad_conserva_la_media():
-    full = json.loads(
-        (ROOT / "results/emplazamiento/indicadores-emplazamiento.json").read_text(
-            encoding="utf-8"
-        )
-    )
-    saved = json.loads((ROOT / M.HUMIDITY_SUMMARY).read_text(encoding="utf-8"))
+    full = _datos_sqlite.load(ROOT / "results/emplazamiento/indicadores-emplazamiento.json")
+    saved = _datos_sqlite.load(ROOT / M.HUMIDITY_SUMMARY)
     assert saved == M.humidity_reading(full["meteorologia"])
 
 

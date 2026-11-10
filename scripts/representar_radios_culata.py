@@ -1,17 +1,14 @@
 """Sección radial acotada del nominal medido en Fusion; salida SVG vectorial."""
 
-import json
 from pathlib import Path
+
+import almacen_datos as _datos_sqlite
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def main():
-    data = json.loads(
-        (ROOT / "results/definicion-piezas/radios-culata-fusion.json").read_text(
-            encoding="utf-8"
-        )
-    )
+    data = _datos_sqlite.load(ROOT / "results/definicion-piezas/radios-culata-fusion.json")
     rows = data["interfaces"]
     assert len(rows) == 8
     assert all(abs(r["llano_continuo_mm"] - 0.4) < 1e-6 for r in rows)
@@ -38,7 +35,7 @@ def main():
 <text x="65" y="695" font-size="17">Fuente: results/definicion-piezas/radios-culata-fusion.json · sección común a ambas familias</text>
 </g></svg>"""
     out = ROOT / "results/definicion-piezas/vistas/radios-culata-seccion.svg"
-    out.write_text(svg, encoding="utf-8")
+    _datos_sqlite.write_text(out, svg, encoding="utf-8")
     print(out.relative_to(ROOT))
 
 

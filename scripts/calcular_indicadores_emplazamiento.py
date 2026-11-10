@@ -1,10 +1,11 @@
 """Indicadores geograficos reproducibles del subconjunto con datos propios."""
 
 import hashlib
-import json
 import math
 from datetime import date, timedelta
 from pathlib import Path
+
+import almacen_datos as _datos_sqlite
 
 ROOT = Path(__file__).resolve().parents[1]
 REGISTER = "data/emplazamiento/identificacion-inmuebles.json"
@@ -267,9 +268,9 @@ def humidity_reading(humidity):
 
 def main():
     """Guarda medidas sin alterar notas, pesos ni declarar aptitud de la planta."""
-    register = json.loads((ROOT / REGISTER).read_text(encoding="utf-8"))
+    register = _datos_sqlite.load(ROOT / REGISTER)
     ids = [r["id"] for r in register["inmuebles"]]
-    roads = json.loads((ROOT / ROADS).read_text(encoding="utf-8-sig"))
+    roads = _datos_sqlite.load(ROOT / ROADS)
     from actualizar_indicadores_reunion import (
         HUMIDITY_SOURCES,
         humedad_media,
@@ -301,7 +302,7 @@ def main():
         "logistica": road_indicators(roads, ids),
         "meteorologia": humidity,
         "huellas_sha256": {
-            path: hashlib.sha256((ROOT / path).read_bytes()).hexdigest()
+            path: hashlib.sha256(_datos_sqlite.read_bytes(ROOT / path)).hexdigest()
             for path in [
                 REGISTER,
                 ROADS,
@@ -312,13 +313,8 @@ def main():
             ]
         },
     }
-    (ROOT / "results/emplazamiento/indicadores-emplazamiento.json").write_text(
-        json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-    )
-    (ROOT / HUMIDITY_SUMMARY).write_text(
-        json.dumps(humidity_reading(humidity), ensure_ascii=False, indent=2) + "\n",
-        encoding="utf-8",
-    )
+    _datos_sqlite.save(ROOT / "results/emplazamiento/indicadores-emplazamiento.json", result, ensure_ascii=False, indent=2, encoding="utf-8", suffix='\n')
+    _datos_sqlite.save(ROOT / HUMIDITY_SUMMARY, humidity_reading(humidity), ensure_ascii=False, indent=2, encoding="utf-8", suffix='\n')
 
 
 if __name__ == "__main__":

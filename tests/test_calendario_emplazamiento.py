@@ -1,8 +1,9 @@
 """Protect the current municipality-to-site calendar attribution."""
 
 import importlib.util
-import json
 from pathlib import Path
+
+import almacen_datos as _datos_sqlite
 
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location(
@@ -13,9 +14,7 @@ SPEC.loader.exec_module(MODULE)
 
 
 def configuracion():
-    return json.loads(
-        (ROOT / "data/emplazamiento/calendario-2025.json").read_text("utf-8")
-    )
+    return _datos_sqlite.load(ROOT / "data/emplazamiento/calendario-2025.json")
 
 
 def test_subconjunto_con_calendario_propio():

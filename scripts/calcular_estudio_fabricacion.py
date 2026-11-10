@@ -14,6 +14,7 @@ from pathlib import Path
 
 import numpy as np
 
+import almacen_datos as _datos_sqlite
 from calcular_amarres_estudio import crank_fixture, head_fixture
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -23,16 +24,15 @@ OUT = "results/definicion-piezas/estudio-fabricacion-calculos.json"
 
 
 def digest(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    return hashlib.sha256(_datos_sqlite.read_bytes(path)).hexdigest()
 
 
 def read_source(name, hashes):
     path = (ROOT / name).resolve()
     if not path.is_relative_to(ROOT):
         raise ValueError(f"Fuente fuera del repositorio: {name}")
-    raw = path.read_bytes()
-    hashes[name] = hashlib.sha256(raw).hexdigest()
-    return json.loads(raw)
+    hashes[name] = _datos_sqlite.digest(path)
+    return _datos_sqlite.load(path)
 
 
 def require(condition, message):
@@ -342,7 +342,7 @@ def fusion_calculations(data, confirmed_hash, hashes):
     scripts_posteriores = []
     codigo_fusion_historico = []
     for name, expected in fusion["huellas_sha256"].items():
-        if name == "scripts/fusion_estudio_fabricacion.py" and not (ROOT / name).exists():
+        if name == "scripts/fusion_estudio_fabricacion.py" and not _datos_sqlite.exists(ROOT / name):
             codigo_fusion_historico.append({"archivo": name, "sha256": expected, "limite": "Código retirado; huella histórica no comprobada."})
             continue
         actual = digest(ROOT / name)
@@ -558,15 +558,12 @@ def main():
         args.fusion_sha256
         or digest(
             ROOT
-            / json.loads((ROOT / DATA).read_text(encoding="utf8"))["fuentes"]["fusion"]
+            / _datos_sqlite.load(ROOT / DATA)["fuentes"]["fusion"]
         )
     )
     target = ROOT / OUT
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(
-        json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False) + "\n",
-        encoding="utf-8",
-    )
+    _datos_sqlite.save(target, result, ensure_ascii=False, indent=2, allow_nan=False, encoding="utf-8", suffix='\n')
     print(
         json.dumps(
             {

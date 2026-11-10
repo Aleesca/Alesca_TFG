@@ -1,9 +1,10 @@
 """Recalcula los pesos AHP y sincroniza sus entradas activas."""
 
 import hashlib
-import json
 import sys
 from pathlib import Path
+
+import almacen_datos as _datos_sqlite
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
@@ -15,9 +16,9 @@ SOURCE = "data/emplazamiento/juicios-ahp.json"
 def main():
     """Resuelve los juicios, sincroniza pesos y guarda sus matrices y huellas."""
     source = ROOT / SOURCE
-    result = ponderar(json.loads(source.read_text(encoding="utf-8")))
+    result = ponderar(_datos_sqlite.load(source))
     criteria_path = ROOT / "data/emplazamiento/criterios-usuario.json"
-    criteria = json.loads(criteria_path.read_text(encoding="utf-8"))
+    criteria = _datos_sqlite.load(criteria_path)
     if set(result["pesos"]) != {r["nombre"] for r in criteria["criterios"]}:
         raise ValueError("Los criterios del AHP no corresponden a las rubricas")
     for row in criteria["criterios"]:
@@ -27,29 +28,23 @@ def main():
         "metodo": result["metodo"],
         "estado": result["estado_juicios"],
     }
-    criteria_path.write_text(
-        json.dumps(criteria, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-    )
+    _datos_sqlite.save(criteria_path, criteria, ensure_ascii=False, indent=2, encoding="utf-8", suffix='\n')
     matrix_path = ROOT / "data/emplazamiento/comparacion-criterios.json"
-    matrix = json.loads(matrix_path.read_text(encoding="utf-8"))
+    matrix = _datos_sqlite.load(matrix_path)
     for parcel in matrix["parcelas"]:
         for key in ("evaluaciones", "evidencia_criterios"):
             for row in parcel[key]:
                 row["peso"] = result["pesos"][row["criterio"]]
-    matrix_path.write_text(
-        json.dumps(matrix, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-    )
+    _datos_sqlite.save(matrix_path, matrix, ensure_ascii=False, indent=2, encoding="utf-8", suffix='\n')
     result["huellas_sha256"] = {
-        path: hashlib.sha256((ROOT / path).read_bytes()).hexdigest()
+        path: hashlib.sha256(_datos_sqlite.read_bytes(ROOT / path)).hexdigest()
         for path in (
             SOURCE,
             "src/ponderacion_ahp.py",
             "scripts/calcular_ahp_criterios.py",
         )
     }
-    (ROOT / "results/emplazamiento/ponderaciones-ahp.json").write_text(
-        json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-    )
+    _datos_sqlite.save(ROOT / "results/emplazamiento/ponderaciones-ahp.json", result, ensure_ascii=False, indent=2, encoding="utf-8", suffix='\n')
 
 
 if __name__ == "__main__":

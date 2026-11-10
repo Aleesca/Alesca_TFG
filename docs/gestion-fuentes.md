@@ -1,6 +1,7 @@
 # Gestionar fuentes PDF
 
-Los originales se guardan fuera de Git; el [catálogo](../data/fuentes/catalogo.json)
+Los originales se guardan fuera de Git; el catálogo (`data/fuentes/catalogo.json`,
+identificador del [almacén SQLite](almacen-datos.md))
 conserva metadatos, huellas, revisiones e identificadores de NotebookLM.
 Los PDF históricos y las fuentes previas de los cuadernos no se registran
 retrospectivamente. La detección de duplicados cubre lo registrado en el catálogo.

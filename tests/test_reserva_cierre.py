@@ -1,10 +1,11 @@
 """Check annual balance, overlapping holidays and aggregate container rounding."""
 
 import importlib.util
-import json
 from pathlib import Path
 
 import pytest
+
+import almacen_datos as _datos_sqlite
 
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location(
@@ -15,10 +16,8 @@ SPEC.loader.exec_module(MODULE)
 
 
 def entradas():
-    config = json.loads(
-        (ROOT / "data/emplazamiento/entregas-cliente-2025.json").read_text("utf-8")
-    )
-    calendario = json.loads((ROOT / config["calendario_productivo"]).read_text("utf-8"))
+    config = _datos_sqlite.load(ROOT / "data/emplazamiento/entregas-cliente-2025.json")
+    calendario = _datos_sqlite.load(ROOT / config["calendario_productivo"])
     return config, calendario
 
 

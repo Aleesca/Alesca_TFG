@@ -9,6 +9,8 @@ from pathlib import Path
 
 import matplotlib
 
+import almacen_datos as _datos_sqlite
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
@@ -209,9 +211,7 @@ def calculate(config):
     building = Polygon(config["nave_vertices_locales_m"])
     if not building.is_valid or not envelope.buffer(TOL).covers(building):
         raise ValueError("La nave invade parcela o retranqueos de estudio")
-    storage_source = json.loads(
-        (ROOT / config["fuente_almacen"]).read_text(encoding="utf-8")
-    )
+    storage_source = _datos_sqlite.load(ROOT / config["fuente_almacen"])
     rows = [
         r
         for r in storage_source["resultados"]
@@ -223,9 +223,7 @@ def calculate(config):
     if len(rows) != 1:
         raise ValueError("Fila de almacenamiento no unívoca")
     row = rows[0]
-    envelope_source = json.loads(
-        (ROOT / config["fuente_envolvente"]).read_text(encoding="utf-8")
-    )
+    envelope_source = _datos_sqlite.load(ROOT / config["fuente_envolvente"])
     programme = envelope_source.get("programa_antecedente_distribuido", envelope_source)
     blocks = programme["bloques_funcionales_A"]
     expected_a = [
@@ -426,7 +424,7 @@ def calculate(config):
             for k, g in shapes.items()
         },
         "huellas_sha256": {
-            p: hashlib.sha256(ruta_fuente(p).read_bytes()).hexdigest() for p in paths
+            p: hashlib.sha256(_datos_sqlite.read_bytes(ruta_fuente(p))).hexdigest() for p in paths
         },
     }
     return result, shapes, parcels, fronts, bays, docks
@@ -765,25 +763,18 @@ def plot(result, shapes, parcels, fronts, bays, docks):
     for ext in ("svg", "pdf", "png"):
         fig.savefig(OUTPUT / f"encaje-magaz.{ext}", dpi=160)
     svg = OUTPUT / "encaje-magaz.svg"
-    svg.write_text(
-        "\n".join(line.rstrip() for line in svg.read_text().splitlines()) + "\n"
-    )
+    _datos_sqlite.write_text(svg, "\n".join(line.rstrip() for line in svg.read_text().splitlines()) + "\n")
     plt.close(fig)
 
 
 def main():
     """Regenera geometrías verificadas, balance y plano en tres formatos."""
-    config = json.loads((ROOT / CONFIG).read_text(encoding="utf-8"))
+    config = _datos_sqlite.load(ROOT / CONFIG)
     calculated = calculate(config)
     OUTPUT.mkdir(parents=True, exist_ok=True)
-    (OUTPUT / "encaje-magaz.json").write_text(
-        json.dumps(calculated[0], ensure_ascii=False, indent=2) + "\n",
-        encoding="utf-8",
-    )
+    _datos_sqlite.save(OUTPUT / "encaje-magaz.json", calculated[0], ensure_ascii=False, indent=2, encoding="utf-8", suffix='\n')
     summary = magaz_summary(calculated[0])
-    (OUTPUT / "encaje-magaz-resumen.json").write_text(
-        json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-    )
+    _datos_sqlite.save(OUTPUT / "encaje-magaz-resumen.json", summary, ensure_ascii=False, indent=2, encoding="utf-8", suffix='\n')
     plot(*calculated)
     print(json.dumps(summary["balance_m2"], ensure_ascii=False, indent=2))
 

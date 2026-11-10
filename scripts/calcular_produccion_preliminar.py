@@ -1,10 +1,10 @@
 """Balance inverso de capacidad y referencias espaciales por bloque de proceso."""
 
 import hashlib
-import json
 import math
 from pathlib import Path
 
+import almacen_datos as _datos_sqlite
 from fuentes_externas import ruta_fuente
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -347,10 +347,10 @@ def calculate(config):
     """Lee las fuentes funcionales y mantiene vacios los totales no justificados."""
     sources = config["fuentes_entrada"]
     loaded = {
-        key: json.loads((ROOT / path).read_text(encoding="utf-8"))
+        key: _datos_sqlite.load(ROOT / path)
         for key, path in sources.items()
     }
-    register = json.loads((ROOT / REGISTER).read_text(encoding="utf-8"))
+    register = _datos_sqlite.load(ROOT / REGISTER)
     ids = [r["id"] for r in register["inmuebles"]]
     counts = config["recursos_paralelos_de_estudio"]
     frontier = capacity_frontier(loaded["cadencia"], ids, counts)
@@ -488,7 +488,7 @@ def calculate(config):
         "planta_dimensionada": False,
         "limite": "Los bloques agrupados no son una maquina ni un grupo de recursos intercambiables. La frontera se aplica a cada grupo homogeneo de operaciones; sumar capacidades de etapas secuenciales no da capacidad de linea. Deben comprobarse tambien bloqueo, falta de material y rendimientos posteriores: son condiciones necesarias, no capacidad efectiva acreditada. Un recurso paralelo no equivale automaticamente a un husillo MAG. Referencias de cuerpo sin completar auxiliares, automatizacion, mantenimiento y circulacion; no se suman como linea completa ni se validan notas o admisibilidad.",
         "huellas_sha256": {
-            path: hashlib.sha256(ruta_fuente(path).read_bytes()).hexdigest()
+            path: hashlib.sha256(_datos_sqlite.read_bytes(ruta_fuente(path))).hexdigest()
             for path in [
                 *sources.values(),
                 *[
@@ -512,12 +512,10 @@ def calculate(config):
 
 def main():
     """Guarda el balance funcional para el subconjunto con calendario propio."""
-    config = json.loads((ROOT / CONFIG).read_text(encoding="utf-8"))
+    config = _datos_sqlite.load(ROOT / CONFIG)
     result = calculate(config)
     output = ROOT / "results/emplazamiento/produccion-preliminar.json"
-    output.write_text(
-        json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
-    )
+    _datos_sqlite.save(output, result, indent=2, ensure_ascii=False, encoding="utf-8", suffix='\n')
 
 
 if __name__ == "__main__":

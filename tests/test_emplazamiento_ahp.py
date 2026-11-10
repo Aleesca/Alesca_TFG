@@ -8,6 +8,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
+import almacen_datos as _datos_sqlite
 from emplazamiento_ahp import (
     ADMISSION_IDS,
     COST_ITEMS,
@@ -520,7 +521,7 @@ def test_cli_trace_does_not_publish_personal_directories(
     if ubicacion == "externa":
         entrada = tmp_path / "cuenta-privada" / "entradas.xlsx"
         entrada.parent.mkdir()
-        entrada.write_bytes((repo / relativa).read_bytes())
+        entrada.write_bytes(_datos_sqlite.read_bytes(repo / relativa))
         esperada = entrada.name
     salida = tmp_path / "salida"
     monkeypatch.chdir(repo)
@@ -530,15 +531,15 @@ def test_cli_trace_does_not_publish_personal_directories(
 
     main()
 
-    resultado = json.loads((salida / "resultados.json").read_text(encoding="utf-8"))
+    resultado = _datos_sqlite.load(salida / "resultados.json")
     traza = resultado.pop("trazabilidad")
     assert traza["entrada"] == esperada
-    assert traza["sha256_entrada"] == sha256(entrada.read_bytes()).hexdigest()
+    assert traza["sha256_entrada"] == sha256(_datos_sqlite.read_bytes(entrada)).hexdigest()
     assert (
         traza["sha256_codigo"]
-        == sha256((repo / "src/emplazamiento_ahp.py").read_bytes()).hexdigest()
+        == sha256(_datos_sqlite.read_bytes(repo / "src/emplazamiento_ahp.py")).hexdigest()
     )
     assert str(repo) not in json.dumps(traza)
     assert "cuenta-privada" not in json.dumps(traza)
-    modelo = json.loads((salida / "entradas.json").read_text(encoding="utf-8"))
+    modelo = _datos_sqlite.load(salida / "entradas.json")
     assert resultado == evaluate(modelo)

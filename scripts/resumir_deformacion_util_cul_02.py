@@ -4,6 +4,7 @@ import json
 import re
 from pathlib import Path
 
+import almacen_datos as _datos_sqlite
 from calcular_deformacion_util_cul_02 import OUT, ROOT, load, save, sha
 from calcular_rigidez_amarres import cuota
 
@@ -46,12 +47,12 @@ def main():
     for name in ("malla4-10mm", "malla6-4mm"):
         folder = OUT / name
         attempts = []
-        for path in sorted(folder.glob("*.resultado.json")):
+        for path in _datos_sqlite.glob_paths(folder, "*.resultado.json"):
             result = load(path)
             log = path.with_name(path.name.replace(".resultado.json", ".stdout.txt"))
             text = (
-                log.read_text(encoding="utf-8", errors="replace")
-                if log.exists()
+                _datos_sqlite.read_text(log, encoding="utf-8", errors="replace")
+                if _datos_sqlite.exists(log)
                 else ""
             )
             rejected = sorted(
@@ -70,16 +71,16 @@ def main():
                 }
             )
             dependencies.append(path)
-            if log.exists():
+            if _datos_sqlite.exists(log):
                 dependencies.append(log)
         original = audit["mallas"][name]
         validation_path = folder / "precarga-validacion.json"
-        validation = load(validation_path) if validation_path.exists() else None
+        validation = load(validation_path) if _datos_sqlite.exists(validation_path) else None
         validation_current = (
             validation is not None
             and bool(validation.get("huellas_sha256"))
             and all(
-                (ROOT / key).exists() and sha(ROOT / key) == expected
+                _datos_sqlite.exists(ROOT / key) and sha(ROOT / key) == expected
                 for key, expected in validation.get("huellas_sha256", {}).items()
             )
         )
@@ -87,10 +88,10 @@ def main():
             validation_current
             and validation.get("precarga_acreditada_en_modelo_lineal")
         )
-        if validation_path.exists():
+        if _datos_sqlite.exists(validation_path):
             dependencies.append(validation_path)
         cut = folder / "corte/cargas.json"
-        prepared = load(cut) if cut.exists() else None
+        prepared = load(cut) if _datos_sqlite.exists(cut) else None
         if prepared is not None:
             dependencies.append(cut)
         meshes[name] = {

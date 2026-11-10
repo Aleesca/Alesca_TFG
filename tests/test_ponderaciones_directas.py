@@ -1,10 +1,11 @@
 """Conservación de la importancia recibida al cambiar de jerarquía."""
 
-import json
 import runpy
 from pathlib import Path
 
 import pytest
+
+import almacen_datos as _datos_sqlite
 
 REPO = Path(__file__).resolve().parents[1]
 script = runpy.run_path(str(REPO / "scripts/calcular_ponderaciones_emplazamiento.py"))
@@ -13,9 +14,7 @@ actualizar_inmuebles = script["actualizar_inmuebles"]
 
 
 def test_priorities_are_allocated_once_and_unknowns_keep_their_weight():
-    texto = (REPO / "data/emplazamiento/mis_valoraciones.md").read_text(
-        encoding="utf-8-sig"
-    )
+    texto = _datos_sqlite.read_text(REPO / "data/emplazamiento/mis_valoraciones.md", encoding="utf-8-sig")
     result = calcular(texto)
     assert result["suma_valoraciones"] == 10
     assert result["masa_admisibilidad"] == pytest.approx(0.01942)
@@ -30,11 +29,7 @@ def test_priorities_are_allocated_once_and_unknowns_keep_their_weight():
 
 
 def test_replacement_does_not_inherit_old_capacity_price_or_admission():
-    registro = json.loads(
-        (REPO / "data/emplazamiento/identificacion-inmuebles.json").read_text(
-            encoding="utf-8"
-        )
-    )
+    registro = _datos_sqlite.load(REPO / "data/emplazamiento/identificacion-inmuebles.json")
     nueva = next(f for f in registro["inmuebles"] if f.get("sustituye"))
     registro["inmuebles"] = [nueva]
     original = nueva["sustituye"]

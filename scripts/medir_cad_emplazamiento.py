@@ -6,6 +6,7 @@ because density is not read from the file. A shape that passes the
 geometric checks does not establish datums, tolerances, or functional
 fitness.
 """
+
 import argparse
 import hashlib
 import importlib.metadata
@@ -26,6 +27,8 @@ from OCP.TDocStd import TDocStd_Document
 from OCP.TopAbs import TopAbs_SOLID
 from OCP.TopExp import TopExp_Explorer
 from OCP.XCAFDoc import XCAFDoc_DocumentTool, XCAFDoc_ShapeTool
+
+import almacen_datos as _datos_sqlite
 
 
 def nombre_etiqueta(etiqueta):
@@ -157,20 +160,20 @@ def main():
     parser.add_argument('--producto', required=True)
     parser.add_argument('--salida', required=True, type=Path)
     argumentos = parser.parse_args()
-    if argumentos.salida.exists():
+    if _datos_sqlite.exists(argumentos.salida):
         raise FileExistsError('La salida existente se conserva; elija otra ruta')
-    huella = hashlib.sha256(argumentos.entrada.read_bytes()).hexdigest()
+    huella = hashlib.sha256(_datos_sqlite.read_bytes(argumentos.entrada)).hexdigest()
     resultado = medir(argumentos.entrada, argumentos.producto)
-    if hashlib.sha256(argumentos.entrada.read_bytes()).hexdigest() != huella:
+    if hashlib.sha256(_datos_sqlite.read_bytes(argumentos.entrada)).hexdigest() != huella:
         raise RuntimeError('STEP alterado durante la lectura')
     resultado['trazabilidad'] = {
         'entrada': argumentos.entrada.as_posix(), 'sha256_entrada': huella,
-        'sha256_codigo': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
-        'sha256_uv_lock': hashlib.sha256(Path('uv.lock').read_bytes()).hexdigest(),
+        'sha256_codigo': hashlib.sha256(_datos_sqlite.read_bytes(Path(__file__))).hexdigest(),
+        'sha256_uv_lock': hashlib.sha256(_datos_sqlite.read_bytes(Path('uv.lock'))).hexdigest(),
         'lector': importlib.metadata.version('cadquery-ocp-novtk'),
     }
     argumentos.salida.parent.mkdir(parents=True, exist_ok=True)
-    argumentos.salida.write_text(json.dumps(resultado, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    _datos_sqlite.save(argumentos.salida, resultado, ensure_ascii=False, indent=2, encoding='utf-8', suffix='\n')
     print(json.dumps({clave: resultado[clave] for clave in
         ('producto_seleccionado', 'validez_brep_estandar', 'validez_brep_exacta', 'envolvente_ejes_del_producto_mm', 'volumen_mm3', 'masa_kg')},
         ensure_ascii=False, indent=2))

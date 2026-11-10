@@ -1,11 +1,11 @@
 """Pares, consistencia y proteccion de la propuesta frente a datos incompletos."""
 
-import json
 from copy import deepcopy
 from pathlib import Path
 
 import pytest
 
+import almacen_datos as _datos_sqlite
 from ponderacion_ahp import ponderar, resolver_matriz
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -44,9 +44,7 @@ def test_no_acepta_pares_ausentes_repetidos_ni_preferencias_sin_motivo():
 
 
 def test_jerarquia_conserva_criterios_y_reduce_prioridad_demanda():
-    config = json.loads(
-        (ROOT / "data/emplazamiento/juicios-ahp.json").read_text(encoding="utf-8")
-    )
+    config = _datos_sqlite.load(ROOT / "data/emplazamiento/juicios-ahp.json")
     r = ponderar(config)
     assert len(r["pesos"]) == 15
     assert sum(r["pesos"].values()) == pytest.approx(1)

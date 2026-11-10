@@ -1,10 +1,10 @@
 """Separa volumen, recursos y superficie con las mismas hipotesis por alternativa."""
 
 import hashlib
-import json
 from copy import deepcopy
 from pathlib import Path
 
+import almacen_datos as _datos_sqlite
 from calcular_almacenamiento_preliminar import calcular as almacenar
 from calcular_produccion_preliminar import capacity_frontier, required_fraction
 from calcular_reserva_cierre import calcular as reservar
@@ -17,7 +17,7 @@ def calcular(config):
     """Recalcula capacidad inversa y disposicion de almacen para cada volumen."""
 
     def read(path):
-        return json.loads((ROOT / path).read_text(encoding="utf-8"))
+        return _datos_sqlite.load(ROOT / path)
 
     inputs = config["entradas"]
     data = {key: read(path) for key, path in inputs.items()}
@@ -133,10 +133,10 @@ def calcular(config):
 
 def main():
     """Guarda escenarios comparables y huellas de las entradas consumidas."""
-    config = json.loads((ROOT / CONFIG).read_text(encoding="utf-8"))
+    config = _datos_sqlite.load(ROOT / CONFIG)
     result = calcular(config)
     result["huellas_sha256"] = {
-        p: hashlib.sha256((ROOT / p).read_bytes()).hexdigest()
+        p: hashlib.sha256(_datos_sqlite.read_bytes(ROOT / p)).hexdigest()
         for p in [
             CONFIG,
             *config["entradas"].values(),
@@ -147,9 +147,7 @@ def main():
             "scripts/calcular_envolvente_planta_preliminar.py",
         ]
     }
-    (ROOT / "results/emplazamiento/escenarios-produccion.json").write_text(
-        json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-    )
+    _datos_sqlite.save(ROOT / "results/emplazamiento/escenarios-produccion.json", result, ensure_ascii=False, indent=2, encoding="utf-8", suffix='\n')
 
 
 if __name__ == "__main__":

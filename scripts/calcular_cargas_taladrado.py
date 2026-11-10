@@ -3,9 +3,11 @@
 Ejecutar con scripts/uv.ps1 run --locked python scripts/calcular_cargas_taladrado.py.
 No resuelve reacciones, contactos ni deformaciones del amarre.
 """
-import json
+
 import math
 from pathlib import Path
+
+import almacen_datos as _datos_sqlite
 
 ROOT = Path(__file__).resolve().parents[1]
 GEOMETRY = ROOT / "data/fabricacion/comprobacion-conductos.json"
@@ -18,8 +20,8 @@ def cross(a, b):
 
 
 def main():
-    geometry = json.loads(GEOMETRY.read_text(encoding="utf-8-sig"))
-    catalog = json.loads(CATALOG.read_text(encoding="utf-8-sig"))
+    geometry = _datos_sqlite.load(GEOMETRY)
+    catalog = _datos_sqlite.load(CATALOG)
     detail = catalog["consultas"][1]["resultado_unico"]["detalle_consulta_2026-11-02"]
     force = detail["fuerza_avance_N"]
     torque = detail["par_corte_Nm"]
@@ -49,7 +51,7 @@ def main():
         "bocas": bores,
         "limites": "Fuerza de avance y par de una consulta de Ø5 × 80 mm, 42CrMo4 nominal 311 HB y condiciones favorables. No son mediciones de suministro, no demuestran picos de entrada inclinada o intersección ni componentes laterales, fricción, dispersión por dureza o desgaste. No se han aplicado factores de seguridad ni resuelto reacciones; se requieren apoyos, contacto y límites de incertidumbre para completar el caso. No añadir de nuevo el momento de la fuerza si se aplica ya en la boca.",
     }
-    OUTPUT.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    _datos_sqlite.save(OUTPUT, result, ensure_ascii=False, indent=2, encoding="utf-8", suffix='\n')
     print("Cargas candidatas proyectadas en ocho ejes; reacciones sin calcular")
 
 

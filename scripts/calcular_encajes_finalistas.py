@@ -8,6 +8,8 @@ from pathlib import Path
 
 import matplotlib
 
+import almacen_datos as _datos_sqlite
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_pdf import PdfPages
@@ -38,7 +40,7 @@ DRAWING_NAMES = {
 
 def read_json(path):
     """Lee una fuente local de la revisión."""
-    return json.loads((ROOT / path).read_text(encoding="utf-8"))
+    return _datos_sqlite.load(ROOT / path)
 
 
 def contraste_aparcamiento(case, config, building_area, future_area):
@@ -594,7 +596,7 @@ def calculate(config):
         "casos": results[:count],
         "variantes_magaz": results[count:],
         "huellas_sha256": {
-            p: hashlib.sha256(ruta_fuente(p).read_bytes()).hexdigest()
+            p: hashlib.sha256(_datos_sqlite.read_bytes(ruta_fuente(p))).hexdigest()
             for p in sorted(paths)
         },
     }, geometries
@@ -910,7 +912,7 @@ def plot(result, geometries):
             plt.close(fig)
     # Las antiguas imágenes de mosaico ya no representan las colecciones por hojas.
     for name in ("encajes-finalistas.png", "encaje-magaz-ampliacion.png"):
-        (OUTPUT / name).unlink(missing_ok=True)
+        _datos_sqlite.unlink(OUTPUT / name, missing_ok=True)
 
 
 def published_summary(result):
@@ -942,13 +944,9 @@ def main():
     """Actualiza el resultado común y su figura."""
     result, geometries = calculate(read_json(CONFIG))
     OUTPUT.mkdir(parents=True, exist_ok=True)
-    (OUTPUT / "encajes-finalistas.json").write_text(
-        json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-    )
+    _datos_sqlite.save(OUTPUT / "encajes-finalistas.json", result, ensure_ascii=False, indent=2, encoding="utf-8", suffix='\n')
     summary = published_summary(result)
-    (OUTPUT / "encajes-finalistas-resumen.json").write_text(
-        json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-    )
+    _datos_sqlite.save(OUTPUT / "encajes-finalistas-resumen.json", summary, ensure_ascii=False, indent=2, encoding="utf-8", suffix='\n')
     plot(result, geometries)
     print(json.dumps(summary, ensure_ascii=False, indent=2))
 

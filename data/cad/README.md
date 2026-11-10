@@ -20,13 +20,13 @@ reserva lateral al sellado definido y a las huellas de referencia necesarias.
 [junta-admision-estudio.step](estudio/junta-admision-estudio.step) concreta
 la interfaz conjugada nominal; no añade una familia fabricada en planta.
 Su geometría, contención y reimportación están en
-[interfaces-laterales-culata.json](../fabricacion/interfaces-laterales-culata.json).
+interfaces-laterales-culata.json (`data/fabricacion/interfaces-laterales-culata.json`).
 La variante lateral anterior, `estudio/preforma-culata-laterales.step`, se
 retiró del árbol. Sus ensayos quedan en
-[comprobacion-desahogo-lateral-culata.json](../fabricacion/comprobacion-desahogo-lateral-culata.json),
-[acceso-junta-lateral-culata.json](../fabricacion/acceso-junta-lateral-culata.json)
+comprobacion-desahogo-lateral-culata.json (`data/fabricacion/comprobacion-desahogo-lateral-culata.json`),
+acceso-junta-lateral-culata.json (`data/fabricacion/acceso-junta-lateral-culata.json`)
 y
-[cepillado-junta-lateral-culata.json](../fabricacion/cepillado-junta-lateral-culata.json).
+cepillado-junta-lateral-culata.json (`data/fabricacion/cepillado-junta-lateral-culata.json`).
 PF-CUL-J conserva las demás reservas, según la
 [definición técnica](../../docs/definicion-tecnica-piezas.md#interfaces-laterales-del-estudio).
 
@@ -47,16 +47,16 @@ intermedios, que se definirán cuando la operación los necesite.
 
 Los cinco estados hipotéticos de entrada CIG-02M y tras cada muñequilla
 están medidos en
-[`estados_hipoteticos`](../fabricacion/geometria-montaje-excentrico-fusion.json).
+`estados_hipoteticos` (`data/fabricacion/geometria-montaje-excentrico-fusion.json`).
 Sus STEP y su F3D se retiraron del árbol. Esa medida conserva los extremos
 y enlaces de la preforma: no constituye preparación vigente ni sustituye
 los originales. La limitación y transferencia se explican en
 [la ruta](../../docs/rutas-fabricacion.md#desarrollo-pendiente-del-montaje-excéntrico-cig-02m).
 
 Los archivos y sus comprobaciones están identificados en
-[estudio-fabricacion-fusion.json](../../results/definicion-piezas/estudio-fabricacion-fusion.json)
+estudio-fabricacion-fusion.json (`results/definicion-piezas/estudio-fabricacion-fusion.json`)
 y, para CUL-E-02, en
-[radios-culata-fusion.json](../../results/definicion-piezas/radios-culata-fusion.json).
+radios-culata-fusion.json (`results/definicion-piezas/radios-culata-fusion.json`).
 
 ## Originales y revisiones anteriores
 
@@ -76,22 +76,22 @@ revisiones.
 
 [ciguenal-equilibrado.step](estudio/ciguenal-equilibrado.step) es la copia
 corregida elegida para el CAD nominal; su geometría y límites están en
-[equilibrado-estudio.json](../fabricacion/equilibrado-estudio.json).
+equilibrado-estudio.json (`data/fabricacion/equilibrado-estudio.json`).
 
 Los dos STEP de [herramientas/](herramientas/) contienen los perfiladores
 propios de las cajas. Su definición y comprobaciones están en
-[perfilador-cajas.json](../fabricacion/perfilador-cajas.json).
+perfilador-cajas.json (`data/fabricacion/perfilador-cajas.json`).
 
 Los cuatro STEP de [edm-laterales/](herramientas/edm-laterales/) son
 electrodos propios: principal conformado R6 y rincón oblicuo para cada
 lado. Sus firmas y volúmenes vigentes están en
-[electrodos-laterales-fusion.json](../fabricacion/electrodos-laterales-fusion.json).
+electrodos-laterales-fusion.json (`data/fabricacion/electrodos-laterales-fusion.json`).
 El frente R6 y la cobertura de adyacentes están en
-[cobertura-adyacentes-laterales-fusion.json](../fabricacion/cobertura-adyacentes-laterales-fusion.json);
+cobertura-adyacentes-laterales-fusion.json (`data/fabricacion/cobertura-adyacentes-laterales-fusion.json`);
 el montaje y la reserva objetivo, en
-[montaje-edm-laterales-fusion.json](../fabricacion/montaje-edm-laterales-fusion.json)
+montaje-edm-laterales-fusion.json (`data/fabricacion/montaje-edm-laterales-fusion.json`)
 y
-[reserva-objetivo-laterales-fusion.json](../fabricacion/reserva-objetivo-laterales-fusion.json).
+reserva-objetivo-laterales-fusion.json (`data/fabricacion/reserva-objetivo-laterales-fusion.json`).
 Los scripts de captura se retiraron. Son geometrías funcionales de estudio,
 sin receta EDM acreditada.
 
@@ -99,7 +99,7 @@ El [DWG HAIMER 77.160.06](herramientas/haimer/77-160-06.dwg) es el plano
 descargado por el usuario de la ficha oficial de la alargadera Mini Shrink.
 Se conserva con su referencia comercial. Las cotas rotuladas y las medidas
 de su geometría se distinguen en `verificacion_montaje` de
-[recorrido-alb225-fusion.json](../fabricacion/recorrido-alb225-fusion.json);
+recorrido-alb225-fusion.json (`data/fabricacion/recorrido-alb225-fusion.json`);
 el dibujo no acredita por sí solo una longitud mínima de agarre.
 
 ## Componentes del conjunto original
@@ -142,7 +142,7 @@ ensamblaje de culata no se agregan como familias de fabricación. La decisión,
 materiales propuestos, medidas, métodos y límites se conservan en el
 [registro propietario del caso](../../TFG_Memoria/docs/emplazamiento-ahp-caso-datos.md#cad-de-referencia-y-contraste-de-materiales-bmwtoyota).
 
-Las [envolventes por producto](envolventes-productos.json) conservan las
+Las envolventes por producto (`data/cad/envolventes-productos.json`) conservan las
 cotas medidas, el método y las huellas de los STEP y de las mediciones en
 Git. Sirven para cribado geométrico y no incluyen bruto, útiles o apoyos.
 No añaden datums, tolerancias o una reparación del modelo.
@@ -152,7 +152,7 @@ El contraste del 2026-10-15 añade una
 y el [volumen de culata en Fusion](../../TFG_Memoria/docs/emplazamiento-ahp-caso-datos.md#volumen-de-culata-en-fusion),
 separados de una validación industrial. No se
 reparan los STEP, se cambia su material ni se guarda el documento temporal
-de Fusion. La [masa preliminar de culata](../../results/emplazamiento/componentes/masa-culata-nominal.json)
+de Fusion. La masa preliminar de culata (`results/emplazamiento/componentes/masa-culata-nominal.json`)
 es de 14,20 kg, calculada con ese volumen y la densidad de referencia de
 2.660 kg/m³ aceptada por el usuario. La ficha de densidad no acredita la
 identidad exacta del grado BMW en condición T5. Las masas de los brutos
@@ -174,7 +174,7 @@ puede recuperarse en Git. No se reinterpretan como una comprobación de
 archivos actuales ni se actualizan para aparentar una nueva ejecución.
 
 Los sondeos puntuales de conductos y equilibrado nominal se conservan en
-[conductos-y-equilibrado-nominal.json](../fabricacion/conductos-y-equilibrado-nominal.json).
+conductos-y-equilibrado-nominal.json (`data/fabricacion/conductos-y-equilibrado-nominal.json`).
 Los diseños nativos y los STEP conservan la geometría de estudio. Los scripts
 que construyeron o midieron las copias se retiraron del conjunto de trabajo;
 sus huellas registran las ejecuciones históricas y el código está en Git.

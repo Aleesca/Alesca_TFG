@@ -1,0 +1,115 @@
+"""Administra el almacén canónico sin volcar sus documentos al contexto."""
+
+import argparse
+import ast
+import hashlib
+import json
+import sys
+
+import almacen_datos as datos
+
+
+def inventory():
+    rows = []
+    for area in ("scripts", "src", "tests"):
+        for path in sorted((datos.ROOT / area).glob("*.py")):
+            tree = ast.parse(path.read_text(encoding="utf-8-sig"))
+            calls = {}
+            for node in ast.walk(tree):
+                if (
+                    isinstance(node, ast.Call)
+                    and isinstance(node.func, ast.Attribute)
+                    and node.func.attr
+                    in {
+                        "load",
+                        "save",
+                        "read_bytes",
+                        "read_text",
+                        "write_text",
+                        "digest",
+                        "exists",
+                        "glob_paths",
+                        "unlink",
+                    }
+                ):
+                    calls[node.func.attr] = calls.get(node.func.attr, 0) + 1
+            if calls:
+                rows.append(
+                    {
+                        "archivo": path.relative_to(datos.ROOT).as_posix(),
+                        "accesos": calls,
+                    }
+                )
+    return rows
+
+
+def verify():
+    with datos.connection() as db:
+        if db.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
+            raise ValueError("Integridad SQLite no válida")
+        if list(db.execute("PRAGMA foreign_key_check")):
+            raise ValueError("Relaciones SQLite no válidas")
+        documents = list(
+            db.execute(
+                "SELECT name,sha256,original,style,encoding,newline,suffix FROM documents ORDER BY name"
+            )
+        )
+        for name, digest, original, style, encoding, newline, suffix in documents:
+            value = datos._get(db, name)
+            raw = (
+                original
+                if original is not None
+                else (json.dumps(value, **json.loads(style)) + suffix)
+                .replace("\n", newline)
+                .encode(encoding)
+            )
+            if hashlib.sha256(raw).hexdigest() != digest:
+                raise ValueError(f"Huella no equivalente: {name}")
+            if json.loads(raw, object_pairs_hook=datos._unique) != value:
+                raise ValueError(f"Valores no equivalentes: {name}")
+        return {"documentos": len(documents), "integridad": "ok", "huellas": "ok"}
+
+
+def retire():
+    """Retira solo después de cotejar TODOS los originales presentes."""
+    verify()
+    paths = []
+    for area in ("data", "results"):
+        for path in sorted((datos.ROOT / area).rglob("*.json")):
+            if path.is_symlink() or datos.logical_name(path) is None:
+                raise ValueError(f"Ruta no permitida: {path}")
+            if hashlib.sha256(path.read_bytes()).hexdigest() != datos.digest(path):
+                raise ValueError(f"Original distinto del importado: {path}")
+            paths.append(path)
+    for path in paths:
+        path.unlink()
+    return {"json_retirados": len(paths)}
+
+
+def main():
+    sys.stdout.reconfigure(encoding="utf-8")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "accion", choices=("estado", "verificar", "inventario", "retirar")
+    )
+    args = parser.parse_args()
+    if args.accion == "inventario":
+        result = inventory()
+    elif args.accion == "verificar":
+        result = verify()
+    elif args.accion == "retirar":
+        result = retire()
+    else:
+        with datos.connection() as db:
+            result = {
+                "base": str(datos.database_path()),
+                "copia_portable": str(datos.SNAPSHOT),
+                "documentos": db.execute("SELECT count(*) FROM documents").fetchone()[
+                    0
+                ],
+            }
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+
+
+if __name__ == "__main__":
+    main()

@@ -2,8 +2,10 @@
 
 Ejecutar con scripts/uv.ps1 run --locked python scripts/calcular_ocupacion_lavado.py.
 """
-import json
+
 from pathlib import Path
+
+import almacen_datos as _datos_sqlite
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "data/fabricacion/soluciones-procesos-posteriores.json"
@@ -11,7 +13,7 @@ OUTPUT = ROOT / "data/fabricacion/ocupacion-lavado-preliminar.json"
 
 
 def main():
-    data = json.loads(SOURCE.read_text(encoding="utf-8-sig"))["lavado"]
+    data = _datos_sqlite.load(SOURCE)["lavado"]
     head = data["culata"]["tiempos_s"]["total"]
     crank = data["ciguenal"]["tiempos_s"]["residencia_de_una_pieza"]
     batch = 6
@@ -27,7 +29,7 @@ def main():
         "hipotesis": "Culata individual y seis cigüeñales procesados en paralelo; las duraciones de la fuente incluyen carga. La ocupación por pieza divide la ocupación del lote entre seis, no reduce la residencia de una pieza. Los componentes ya incluidos en cada ciclo no se suman de nuevo.",
         "limites": "Lote completo y sin solape entre ciclos. No incluye espera de formación de lote ni preparación compartida no contemplada en la fuente. No demuestra cabida con útil, carga admisible, caudal en cada pieza, limpieza o capacidad industrial; esas comprobaciones condicionan el uso en planta.",
     }
-    OUTPUT.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    _datos_sqlite.save(OUTPUT, result, ensure_ascii=False, indent=2, encoding="utf-8", suffix='\n')
     print(f"Lavado: {head:.1f} s/culata y {crank:.1f} s/lote de {batch}")
 
 

@@ -1,12 +1,13 @@
 """Comprueba fecha, uso, ponderación y separación entre referencia y oferta."""
 
 import importlib.util
-import json
 import sys
 from copy import deepcopy
 from pathlib import Path
 
 import pytest
+
+import almacen_datos as _datos_sqlite
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -19,7 +20,7 @@ SPEC.loader.exec_module(M)
 
 def sample():
     """Lee las ofertas primarias conservadas para el cálculo provincial."""
-    return json.loads((ROOT / M.SAMPLE).read_text(encoding="utf-8"))
+    return _datos_sqlite.load(ROOT / M.SAMPLE)
 
 
 def test_la_actualizacion_lee_la_muestra_y_no_el_catalogo():
@@ -87,9 +88,7 @@ def test_prioridad_oferta_y_rechazo_de_media_antigua():
 def test_estimacion_no_se_convierte_en_oferta_y_respeta_area_del_lote():
     from evaluar_comparacion_emplazamientos import acquisition_contrast
 
-    prices = json.loads(
-        (ROOT / "data/emplazamiento/precios-suelo.json").read_text(encoding="utf-8")
-    )
+    prices = _datos_sqlite.load(ROOT / "data/emplazamiento/precios-suelo.json")
     rows = {r["espacio_id"]: r for r in acquisition_contrast(prices)["parcelas"]}
     for key in ("ESP-ARA-01", "ESP-ARA-03"):
         assert rows[key]["desembolso_base_sin_iva_eur"] is None

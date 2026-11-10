@@ -2,10 +2,10 @@
 
 import argparse
 import hashlib
-import json
 from math import ceil
 from pathlib import Path
 
+import almacen_datos as _datos_sqlite
 from fuentes_externas import ruta_fuente
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -187,7 +187,7 @@ def calcular_evidencia_operacion(evidencia, pasillos):
 def calcular(config, reserva, inmuebles, cadencia=None):
     """Compara disposiciones por escenario y su area con las parcelas conocidas."""
     if cadencia is None:
-        cadencia = json.loads((ROOT / config["cadencia"]).read_text(encoding="utf-8"))
+        cadencia = _datos_sqlite.load(ROOT / config["cadencia"])
     disposicion = config["disposicion"]
     filas = []
     for escenario in reserva["escenarios"]:
@@ -264,21 +264,21 @@ def main():
     parser.add_argument("entrada", type=Path)
     parser.add_argument("--salida", type=Path, required=True)
     args = parser.parse_args()
-    config = json.loads(args.entrada.read_text(encoding="utf-8"))
+    config = _datos_sqlite.load(args.entrada)
     reserva_path, inmuebles_path = ROOT / config["reserva"], ROOT / config["inmuebles"]
     cadencia_path = ROOT / config["cadencia"]
-    reserva = json.loads(reserva_path.read_text(encoding="utf-8"))
-    inmuebles = json.loads(inmuebles_path.read_text(encoding="utf-8"))
+    reserva = _datos_sqlite.load(reserva_path)
+    inmuebles = _datos_sqlite.load(inmuebles_path)
     resultado = calcular(
         config,
         reserva,
         inmuebles,
-        json.loads(cadencia_path.read_text(encoding="utf-8")),
+        _datos_sqlite.load(cadencia_path),
     )
     resultado["trazabilidad"] = {
         "sha256_entradas": {
             p.as_posix().removeprefix(f"{ROOT.as_posix()}/"): hashlib.sha256(
-                ruta_fuente(p).read_bytes()
+                _datos_sqlite.read_bytes(ruta_fuente(p))
             ).hexdigest()
             for p in (
                 args.entrada,
@@ -288,12 +288,10 @@ def main():
                 Path(config["evidencia_operacion"]["fuente"]["archivo_local"]),
             )
         },
-        "sha256_codigo": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+        "sha256_codigo": hashlib.sha256(_datos_sqlite.read_bytes(Path(__file__))).hexdigest(),
     }
     args.salida.parent.mkdir(parents=True, exist_ok=True)
-    args.salida.write_text(
-        json.dumps(resultado, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-    )
+    _datos_sqlite.save(args.salida, resultado, ensure_ascii=False, indent=2, encoding="utf-8", suffix='\n')
     for fila in resultado["resultados"]:
         if (
             fila["entregas"] == "ENTREGAS_CONTINUADAS"

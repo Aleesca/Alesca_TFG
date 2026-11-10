@@ -10,6 +10,8 @@ import json
 import math
 from pathlib import Path
 
+import almacen_datos as _datos_sqlite
+
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data/fabricacion"
 MU = (0.10, 0.15, 0.20, 0.30)
@@ -18,7 +20,7 @@ COBERTURA_MORDAZAS = 0.75
 
 
 def read(path):
-    return json.loads((ROOT / path).read_text(encoding="utf-8-sig"))
+    return _datos_sqlite.load(ROOT / path)
 
 
 def pressure_mpa(normal_n, diameter_mm, length_mm):
@@ -41,7 +43,7 @@ def senses(value):
 def _step_entities(path):
     import re
 
-    text = path.read_text(encoding="utf-8", errors="replace")
+    text = _datos_sqlite.read_text(path, encoding="utf-8", errors="replace")
     return {
         int(match.group(1)): (match.group(2), match.group(3))
         for match in re.finditer(r"#(\d+)=([A-Z0-9_]+)\((.*)\)\s*;", text)
@@ -112,7 +114,7 @@ def presion_de_mordaza(normal_total, mordazas, diameter_mm, length_mm):
 
 
 def lado_patin_mm():
-    text = (ROOT / "scripts/calcular_montaje_excentrico.py").read_text(encoding="utf-8")
+    text = _datos_sqlite.read_text(ROOT / "scripts/calcular_montaje_excentrico.py", encoding="utf-8")
     assert "64.6 * 20.0" in text
     return 20.0
 
@@ -542,10 +544,7 @@ def calcular():
 
 def main():
     result = calcular()
-    (DATA / "equilibrio-amarres-ciguenal.json").write_text(
-        json.dumps(result, ensure_ascii=False, indent=2) + "\n",
-        encoding="utf-8",
-    )
+    _datos_sqlite.save(DATA / "equilibrio-amarres-ciguenal.json", result, ensure_ascii=False, indent=2, encoding="utf-8", suffix='\n')
     tor = result["CIG-TOR"]["transmision"]
     assert tor[0]["mu"] == 0.10
     assert tor[0]["dos_extremos_cubren_el_par"] is False

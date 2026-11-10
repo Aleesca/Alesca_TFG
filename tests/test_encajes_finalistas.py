@@ -1,11 +1,12 @@
 """El concepto mantiene almacén, separación de usos y crecimiento identificable."""
 
 import importlib
-import json
 import math
 from pathlib import Path
 
 import pytest
+
+import almacen_datos as _datos_sqlite
 
 pytest.importorskip("shapely", reason="requiere uv run --group geometria")
 pytest.importorskip("matplotlib", reason="requiere uv run --group geometria")
@@ -23,20 +24,12 @@ def model(monkeypatch):
 
 @pytest.fixture
 def config():
-    return json.loads((ROOT / "data/emplazamiento/encajes-finalistas.json").read_text())
+    return _datos_sqlite.load(ROOT / "data/emplazamiento/encajes-finalistas.json")
 
 
 def test_resumen_de_encajes_conserva_las_areas(model):
-    full = json.loads(
-        (ROOT / "results/emplazamiento/encajes-finalistas.json").read_text(
-            encoding="utf-8"
-        )
-    )
-    saved = json.loads(
-        (ROOT / "results/emplazamiento/encajes-finalistas-resumen.json").read_text(
-            encoding="utf-8"
-        )
-    )
+    full = _datos_sqlite.load(ROOT / "results/emplazamiento/encajes-finalistas.json")
+    saved = _datos_sqlite.load(ROOT / "results/emplazamiento/encajes-finalistas-resumen.json")
     assert saved == model.published_summary(full)
 
 

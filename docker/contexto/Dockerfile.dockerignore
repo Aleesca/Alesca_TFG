@@ -1,6 +1,7 @@
 **
 !scripts/
 !scripts/buscar_contexto.py
+!scripts/almacen_datos.py
 !docker/
 !docker/contexto/
 !docker/contexto/Dockerfile

@@ -3,10 +3,11 @@
 import hashlib
 import importlib.util
 import json
-import shutil
 from pathlib import Path
 
 import pytest
+
+import almacen_datos as _datos_sqlite
 
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location(
@@ -146,18 +147,18 @@ def test_cache_regenerates_and_original_bytes_unchanged(pilot, tmp_path):
     for name in pilot.source_names():
         target = tmp_path / name
         target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(ROOT / name, target)
+        target.write_bytes(_datos_sqlite.read_bytes(ROOT / name))
     names = pilot.source_names()
-    before = {name: (tmp_path / name).read_bytes() for name in names}
+    before = {name: _datos_sqlite.read_bytes(tmp_path / name) for name in names}
     cache = ".cache/consulta-json/catalogo.json"
     first = M.Pilot(tmp_path, cache)
     assert first.cache_state == "regenerado"
     assert M.Pilot(tmp_path, cache).cache_state == "vigente"
-    assert before == {name: (tmp_path / name).read_bytes() for name in names}
+    assert before == {name: _datos_sqlite.read_bytes(tmp_path / name) for name in names}
     path = tmp_path / M.SELECTION
-    changed = json.loads(path.read_bytes())
+    changed = _datos_sqlite.load(path)
     changed["motivo"] = "CASO ARTIFICIAL DE PRUEBA"
-    path.write_text(json.dumps(changed), encoding="utf-8")
+    _datos_sqlite.save(path, changed, encoding="utf-8", suffix='')
     updated = M.Pilot(tmp_path, cache)
     assert updated.cache_state == "regenerado"
     assert (
@@ -168,7 +169,7 @@ def test_cache_regenerates_and_original_bytes_unchanged(pilot, tmp_path):
     evidence_file = next(
         r["archivo"] for r in updated.relations if r["selector"] is not None
     )
-    (tmp_path / evidence_file).unlink()
+    _datos_sqlite.unlink(tmp_path / evidence_file)
     broken = M.Pilot(tmp_path, cache)
     assert broken.cache_state == "regenerado"
     assert any(
@@ -188,7 +189,7 @@ def test_evaluation_reads_less_than_the_full_closure(pilot):
         assert task["bytes_leidos"] < result["cierre_bytes"]
         assert task["bytes_respuesta"] < task["bytes_leidos"]
         assert task["bytes_leidos"] == sum(
-            (ROOT / name).stat().st_size for name in task["archivos_leidos"]
+            _datos_sqlite.size(ROOT / name) for name in task["archivos_leidos"]
         )
         assert task["despues"]["bytes_respuestas"] < task["antes"]["bytes_respuestas"]
         assert task["valores_y_estado_conservados"]
@@ -246,7 +247,7 @@ def test_brief_does_not_open_external_evidence_or_claim_it_is_verified(tmp_path)
     for name in (M.PRE, M.MATRIX, M.RULES, M.SELECTION):
         target = tmp_path / name
         target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(ROOT / name, target)
+        target.write_bytes(_datos_sqlite.read_bytes(ROOT / name))
     brief_reader = M.Pilot(tmp_path)
     brief = brief_reader.criterion("Precio Suelo", "ESP-CYL-01")
     assert set(brief_reader.files) == {M.PRE, M.MATRIX, M.RULES, M.SELECTION}
@@ -280,21 +281,21 @@ def test_brief_inventory_keeps_every_unresolved_reference(pilot):
 def test_freshness_detects_transitive_changes_without_rewriting(tmp_path):
     def write(name, document):
         path = tmp_path / name
-        path.write_text(json.dumps(document), encoding="utf-8")
-        return hashlib.sha256(path.read_bytes()).hexdigest()
+        _datos_sqlite.save(path, document, encoding="utf-8", suffix='')
+        return hashlib.sha256(_datos_sqlite.read_bytes(path)).hexdigest()
 
     source_hash = write("input.json", {"dato": None})
     child_hash = write("child.json", {"huellas_sha256": {"input.json": source_hash}})
     write("parent.json", {"huellas_sha256": {"child.json": child_hash}})
-    before = (tmp_path / "child.json").read_bytes()
+    before = _datos_sqlite.read_bytes(tmp_path / "child.json")
     assert M.Pilot(tmp_path).freshness("parent.json")["estado"] == "coinciden"
     write("input.json", {"dato": 3})
     changed = M.Pilot(tmp_path).freshness("parent.json")
     assert changed["estado"] == "requiere_revision"
     assert changed["diferencias"] == []
     assert changed["derivados"][0]["diferencias"][0]["estado"] == "cambiado"
-    assert (tmp_path / "child.json").read_bytes() == before
-    (tmp_path / "input.json").unlink()
+    assert _datos_sqlite.read_bytes(tmp_path / "child.json") == before
+    _datos_sqlite.unlink(tmp_path / "input.json")
     missing = M.Pilot(tmp_path).freshness("child.json")
     assert missing["diferencias"][0]["estado"] == "inaccesible"
     assert M.Pilot(tmp_path).freshness("parent.json")["estado"] == "requiere_revision"
@@ -302,10 +303,10 @@ def test_freshness_detects_transitive_changes_without_rewriting(tmp_path):
 
 def test_freshness_does_not_certify_unknowns_or_follow_outside_paths(tmp_path):
     path = tmp_path / "result.json"
-    path.write_text('{"huellas_sha256":{"../outside.json":"bad"}}', encoding="utf-8")
+    _datos_sqlite.write_text(path, '{"huellas_sha256":{"../outside.json":"bad"}}', encoding="utf-8")
     result = M.Pilot(tmp_path).freshness("result.json")
     assert result["diferencias"][0]["estado"] == "ruta_no_permitida"
-    path.write_text("{}", encoding="utf-8")
+    _datos_sqlite.write_text(path, "{}", encoding="utf-8")
     assert M.Pilot(tmp_path).freshness("result.json")["estado"] == "sin_huellas"
 
 
@@ -322,27 +323,27 @@ def test_cli_requires_a_nonempty_pointer(monkeypatch, capsys):
 @pytest.mark.parametrize("value", [None, 3, [], {}])
 def test_freshness_accepts_json_leaves_without_declared_dependencies(tmp_path, value):
     leaf = tmp_path / "leaf.json"
-    leaf.write_text(json.dumps(value), encoding="utf-8")
-    digest = hashlib.sha256(leaf.read_bytes()).hexdigest()
+    _datos_sqlite.save(leaf, value, encoding="utf-8", suffix='')
+    digest = hashlib.sha256(_datos_sqlite.read_bytes(leaf)).hexdigest()
     result = tmp_path / "result.json"
-    result.write_text(json.dumps({"huellas_sha256": {"leaf.json": digest}}))
+    _datos_sqlite.save(result, {"huellas_sha256": {"leaf.json": digest}}, suffix='')
     assert M.Pilot(tmp_path).freshness("result.json")["estado"] == "coinciden"
 
 
 def test_freshness_reports_invalid_hashes_json_and_cycles(tmp_path):
     leaf, result = tmp_path / "leaf.json", tmp_path / "result.json"
-    leaf.write_text("null")
-    result.write_text('{"huellas_sha256":{"leaf.json":"bad"}}')
+    _datos_sqlite.write_text(leaf, "null")
+    _datos_sqlite.write_text(result, '{"huellas_sha256":{"leaf.json":"bad"}}')
     report = M.Pilot(tmp_path).freshness("result.json", detail=True)
     assert report["diferencias"][0]["estado"] == "huella_invalida"
     assert report["diferencias"][0]["sha256_registrado"] == "bad"
-    leaf.write_text("not JSON")
-    digest = hashlib.sha256(leaf.read_bytes()).hexdigest()
-    result.write_text(json.dumps({"huellas_sha256": {"leaf.json": digest}}))
+    _datos_sqlite.write_text(leaf, "not JSON")
+    digest = hashlib.sha256(_datos_sqlite.read_bytes(leaf)).hexdigest()
+    _datos_sqlite.save(result, {"huellas_sha256": {"leaf.json": digest}}, suffix='')
     assert M.Pilot(tmp_path).freshness("result.json")["diferencias"][0]["estado"] == (
         "json_inaccesible"
     )
-    result.write_text(json.dumps({"huellas_sha256": {"result.json": "0" * 64}}))
+    _datos_sqlite.save(result, {"huellas_sha256": {"result.json": "0" * 64}}, suffix='')
     report = M.Pilot(tmp_path).freshness("result.json")
     assert report["estado"] == "requiere_revision"
     assert report["derivados"] == [{"archivo": "result.json", "estado": "ciclo"}]
@@ -371,7 +372,7 @@ def test_freshness_cli_exit_code_exposes_unverified_results(
     tmp_path, monkeypatch, capsys
 ):
     path = tmp_path / "result.json"
-    path.write_text("{}")
+    _datos_sqlite.write_text(path, "{}")
     pilot_type = M.Pilot
     monkeypatch.setattr(M, "Pilot", lambda **kwargs: pilot_type(tmp_path, **kwargs))
     monkeypatch.setattr("sys.argv", ["q", "vigencia", "result.json"])

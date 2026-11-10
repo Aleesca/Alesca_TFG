@@ -10,6 +10,8 @@ from pathlib import Path
 
 import pytest
 
+import almacen_datos as _datos_sqlite
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import fuentes_externas as F
@@ -74,14 +76,14 @@ def test_copy_outside_repo_and_deduplicate_changed_name(library, tmp_path):
     original = pdf(tmp_path)
     result = add(library, original)
     copied = library.archived(library.find(result["id"]))
-    assert copied.read_bytes() == original.read_bytes()
+    assert _datos_sqlite.read_bytes(copied) == _datos_sqlite.read_bytes(original)
     assert not copied.is_relative_to(library.root)
     other = tmp_path / "otro-nombre.pdf"
-    other.write_bytes(original.read_bytes())
+    other.write_bytes(_datos_sqlite.read_bytes(original))
     assert add(library, other)["resultado"] == "duplicada"
     assert len(library.catalog["fuentes"]) == 1
-    assert original.exists()
-    assert str(tmp_path) not in library.catalog_path.read_text(encoding="utf-8")
+    assert _datos_sqlite.exists(original)
+    assert str(tmp_path) not in _datos_sqlite.read_text(library.catalog_path, encoding="utf-8")
 
 
 def test_same_hash_cannot_silently_change_notebook(library, tmp_path):
@@ -93,7 +95,7 @@ def test_same_hash_cannot_silently_change_notebook(library, tmp_path):
 
 def test_invalid_pdf_and_internal_storage_are_rejected(library, tmp_path):
     original = tmp_path / "falso.pdf"
-    original.write_text("No es PDF")
+    _datos_sqlite.write_text(original, "No es PDF")
     with pytest.raises(ValueError, match="cabecera"):
         add(library, original)
     with pytest.raises(ValueError, match="fuera"):
@@ -138,7 +140,7 @@ def test_revision_requires_explicit_predecessor(library, tmp_path):
         add(library, original)
     second = add(library, original, revision="B", replaces=first["id"])
     assert library.find(second["id"])["sustituye"] == first["id"]
-    assert library.archived(library.find(first["id"])).is_file()
+    assert _datos_sqlite.is_file(library.archived(library.find(first["id"])))
     original = pdf(tmp_path, content=b"tercera revision")
     with pytest.raises(ValueError, match="sucesora"):
         add(library, original, replaces=first["id"])
@@ -266,7 +268,7 @@ def test_inbox_imports_metadata_and_skips_archived_files(library, descriptive):
     assert [r for r in results if r["resultado"] == "archivados"] == [
         {"carpeta": folder, "resultado": "archivados", "cantidad": 1}
     ]
-    assert original.exists()
+    assert _datos_sqlite.exists(original)
     assert any(r["resultado"] == "duplicada" for r in library.inbox())
 
 
@@ -312,20 +314,47 @@ def test_hook_checks_staged_catalog_not_worktree_and_blocks_new_pdf(library, tmp
         M.validate_staged(repo)
 
 
+def test_hook_lee_catalogo_de_snapshot_staged_y_rechaza_json(library, tmp_path):
+    import gzip
+    import sqlite3
+
+    repo = library.root
+    snapshot = repo / "data/almacen/datos.sqlite.gz"
+    snapshot.parent.mkdir()
+    temporary = tmp_path / "snapshot.sqlite"
+    db = sqlite3.connect(temporary)
+    try:
+        _datos_sqlite._schema(db)
+        raw = json.dumps(library.catalog).encode()
+        with db:
+            _datos_sqlite._put(db, M.CATALOG.as_posix(), library.catalog, raw, original=True)
+    finally:
+        db.close()
+    snapshot.write_bytes(gzip.compress(temporary.read_bytes()))
+    M.git(repo, "init", "-q")
+    M.git(repo, "add", "data/almacen/datos.sqlite.gz")
+    # La copia de trabajo rota no debe sustituir a la copia staged validada.
+    snapshot.write_bytes(b"copia de trabajo invalida")
+    assert M.validate_staged(repo)["resultado"] == "indice_valido"
+    M.git(repo, "add", M.CATALOG.as_posix())
+    with pytest.raises(ValueError, match="JSON recreados"):
+        M.validate_staged(repo)
+
+
 def test_hook_installation_preserves_existing_hook(library):
     M.git(library.root, "init", "-q")
     old = library.root / ".git/hooks/pre-commit"
-    old.write_text("#!/bin/sh\nexit 0\n")
+    _datos_sqlite.write_text(old, "#!/bin/sh\nexit 0\n")
     with pytest.raises(ValueError, match="Ya existe"):
         M.install_hook(library.root)
-    assert old.read_text() == "#!/bin/sh\nexit 0\n"
+    assert _datos_sqlite.read_text(old) == "#!/bin/sh\nexit 0\n"
 
 
 def test_hook_installation_is_idempotent_and_preserves_other_path(library):
     M.git(library.root, "init", "-q")
     hook = library.root / ".githooks/pre-commit"
     hook.parent.mkdir()
-    hook.write_text("#!/bin/sh\nexit 0\n")
+    _datos_sqlite.write_text(hook, "#!/bin/sh\nexit 0\n")
     assert M.install_hook(library.root) == {"hooksPath": ".githooks"}
     assert M.install_hook(library.root) == {"hooksPath": ".githooks"}
     M.git(library.root, "config", "--local", "core.hooksPath", "otra-ruta")

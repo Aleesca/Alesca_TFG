@@ -1,9 +1,10 @@
 """Balance de quince criterios con pesos AHP e incertidumbre conservada."""
 
 import hashlib
-import json
 import math
 from pathlib import Path
+
+import almacen_datos as _datos_sqlite
 
 ROOT = Path(__file__).resolve().parents[1]
 CRITERIA = "data/emplazamiento/criterios-usuario.json"
@@ -348,10 +349,10 @@ def incorporar_decision(result, decision, concepts):
 
 def main():
     """Guarda la comparación con el alcance y modo declarados en la entrada."""
-    criteria = json.loads((ROOT / CRITERIA).read_text(encoding="utf-8"))
+    criteria = _datos_sqlite.load(ROOT / CRITERIA)
     from calcular_ahp_criterios import SOURCE, ponderar
 
-    priorities = ponderar(json.loads((ROOT / SOURCE).read_text(encoding="utf-8")))
+    priorities = ponderar(_datos_sqlite.load(ROOT / SOURCE))
     if any(
         not math.isclose(
             r["peso"], priorities["pesos"].get(r["nombre"], -1), abs_tol=1e-12
@@ -359,9 +360,9 @@ def main():
         for r in criteria["criterios"]
     ):
         raise ValueError("Pesos desfasados respecto de los juicios AHP")
-    matrix = json.loads((ROOT / MATRIX).read_text(encoding="utf-8"))
+    matrix = _datos_sqlite.load(ROOT / MATRIX)
     result = evaluate(criteria, matrix)
-    prices = json.loads((ROOT / PRICES).read_text(encoding="utf-8"))
+    prices = _datos_sqlite.load(ROOT / PRICES)
     for parcel in matrix["parcelas"]:
         source = next(
             r for r in prices["inmuebles"] if r["espacio_id"] == parcel["espacio_id"]
@@ -384,7 +385,7 @@ def main():
         {
             "inmuebles": [
                 row
-                for row in json.loads((ROOT / PRICES).read_text(encoding="utf-8"))[
+                for row in _datos_sqlite.load(ROOT / PRICES)[
                     "inmuebles"
                 ]
                 if row["espacio_id"] in {p["espacio_id"] for p in matrix["parcelas"]}
@@ -393,8 +394,8 @@ def main():
     )
     if not result["parcelas"]:
         result["estado"] = "sin_candidaturas_con_admisibilidad_resuelta"
-    concepts = json.loads((ROOT / CONCEPTS).read_text(encoding="utf-8"))
-    decision = json.loads((ROOT / SELECTION).read_text(encoding="utf-8"))
+    concepts = _datos_sqlite.load(ROOT / CONCEPTS)
+    decision = _datos_sqlite.load(ROOT / SELECTION)
     incorporar_decision(result, decision, concepts)
     for row in result["contraste_adquisicion"]["parcelas"]:
         row["ampliacion_conceptual_ilustrada_m2"] = next(
@@ -403,7 +404,7 @@ def main():
             if c["espacio_id"] == row["espacio_id"]
         )
     result["huellas_sha256"] = {
-        path: hashlib.sha256((ROOT / path).read_bytes()).hexdigest()
+        path: hashlib.sha256(_datos_sqlite.read_bytes(ROOT / path)).hexdigest()
         for path in [
             CRITERIA,
             SOURCE,
@@ -417,9 +418,7 @@ def main():
             Path(__file__).relative_to(ROOT).as_posix(),
         ]
     }
-    (ROOT / "results/emplazamiento/balance-criterios.json").write_text(
-        json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
-    )
+    _datos_sqlite.save(ROOT / "results/emplazamiento/balance-criterios.json", result, indent=2, ensure_ascii=False, encoding="utf-8", suffix='\n')
 
 
 if __name__ == "__main__":

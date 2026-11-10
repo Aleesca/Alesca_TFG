@@ -1,7 +1,9 @@
 """Requisitos de estudio, no repetibilidad ni capacidad medidas."""
-import json
+
 import math
 from pathlib import Path
+
+import almacen_datos as _datos_sqlite
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -25,9 +27,9 @@ def main():
     assert math.isclose(sum(radial.values()), .02)
     assert math.isclose(sum(fase.values()), .05)
     p = ROOT/'data/fabricacion/geometria-montaje-excentrico-fusion.json'
-    data = json.loads(p.read_text(encoding='utf-8'))
+    data = _datos_sqlite.load(p)
     data['transferencia_referencias_AC'] = result
-    p.write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+    _datos_sqlite.save(p, data, ensure_ascii=False, indent=2, encoding='utf-8', suffix='\n')
     print('Presupuestos verificados: 0.020 mm y 0.050 grados; requisitos sin capacidad acreditada.')
 
 

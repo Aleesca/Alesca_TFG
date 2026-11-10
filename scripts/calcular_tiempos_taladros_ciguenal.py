@@ -2,9 +2,11 @@
 
 Ejecutar con scripts/uv.ps1 run --locked python scripts/calcular_tiempos_taladros_ciguenal.py.
 """
-import json
+
 import math
 from pathlib import Path
+
+import almacen_datos as _datos_sqlite
 
 ROOT = Path(__file__).resolve().parents[1]
 GEOMETRY = ROOT / "data/fabricacion/comprobacion-conductos.json"
@@ -13,8 +15,8 @@ OUTPUT = ROOT / "data/fabricacion/tiempos-taladros-ciguenal-preliminares.json"
 
 
 def main():
-    geom = json.loads(GEOMETRY.read_text(encoding="utf-8-sig"))
-    catalog = json.loads(CATALOG.read_text(encoding="utf-8-sig"))
+    geom = _datos_sqlite.load(GEOMETRY)
+    catalog = _datos_sqlite.load(CATALOG)
     recommendation = catalog["consultas"][1]["resultado_unico"]
     feed = recommendation["vf_mm_min"]
     assert recommendation["referencia"] == "861.1-0500-100A1-GM GC34" and feed > 0
@@ -43,7 +45,7 @@ def main():
         "sensibilidad": {"explicacion": "Hipótesis conjunta de punta 120°, radio 2,525 mm, fondo +0,20 mm y 80 % del avance nominal; no es tolerancia de fabricante ni intervalo estadístico.", "tiempo_s": maximum},
         "limites": "El avance de ToolGuide procede de una única consulta de 80 mm, no acredita estabilidad o selección para cada boca y su herramienta figura en retirada de catálogo. No incluye aproximación, entrada oblicua, ciclos de penetración, salida, control de viruta, indexado, cambio, inspección ni amarre. La distancia desde la boca terminada no representa el sobremetal previo. No es el tiempo de pieza ni la liberación de CIG-02.",
     }
-    OUTPUT.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    _datos_sqlite.save(OUTPUT, result, ensure_ascii=False, indent=2, encoding="utf-8", suffix='\n')
     print(f"Avance ideal ocho bocas: {total:.3f} s")
 
 

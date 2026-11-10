@@ -3,10 +3,11 @@
 import argparse
 import copy
 import hashlib
-import json
 import sys
 from decimal import Decimal
 from pathlib import Path
+
+import almacen_datos as _datos_sqlite
 
 # Correspondencia analítica del caso; los repartos iguales son hipótesis de método.
 DESTINOS = {
@@ -178,14 +179,11 @@ def main():
         parser.error("--libro y --comparacion deben indicarse juntos")
     if args.inmuebles and not args.libro:
         parser.error("--inmuebles requiere --libro y --comparacion")
-    result = calcular(args.entrada.read_text(encoding="utf-8-sig"))
+    result = calcular(_datos_sqlite.read_text(args.entrada, encoding="utf-8-sig"))
     result["fuente"] = args.entrada.as_posix()
-    result["sha256_fuente"] = hashlib.sha256(args.entrada.read_bytes()).hexdigest()
+    result["sha256_fuente"] = hashlib.sha256(_datos_sqlite.read_bytes(args.entrada)).hexdigest()
     args.salida.parent.mkdir(parents=True, exist_ok=True)
-    args.salida.write_text(
-        json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False) + "\n",
-        encoding="utf-8",
-    )
+    _datos_sqlite.save(args.salida, result, ensure_ascii=False, indent=2, allow_nan=False, encoding="utf-8", suffix='\n')
     if args.libro:
         sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
         from emplazamiento_ahp import evaluate, json_default, read_book
@@ -193,31 +191,21 @@ def main():
         model = read_book(args.libro)
         if args.inmuebles:
             model = actualizar_inmuebles(
-                model, json.loads(args.inmuebles.read_text(encoding="utf-8"))
+                model, _datos_sqlite.load(args.inmuebles)
             )
         model["ponderacion_directa"] = result
         evaluation = evaluate(model)
         evaluation["entrada_libro"] = {
             "ruta": args.libro.as_posix(),
-            "sha256": hashlib.sha256(args.libro.read_bytes()).hexdigest(),
+            "sha256": hashlib.sha256(_datos_sqlite.read_bytes(args.libro)).hexdigest(),
         }
         if args.inmuebles:
             evaluation["identificacion_inmuebles"] = {
                 "ruta": args.inmuebles.as_posix(),
-                "sha256": hashlib.sha256(args.inmuebles.read_bytes()).hexdigest(),
+                "sha256": hashlib.sha256(_datos_sqlite.read_bytes(args.inmuebles)).hexdigest(),
             }
         args.comparacion.parent.mkdir(parents=True, exist_ok=True)
-        args.comparacion.write_text(
-            json.dumps(
-                evaluation,
-                ensure_ascii=False,
-                indent=2,
-                default=json_default,
-                allow_nan=False,
-            )
-            + "\n",
-            encoding="utf-8",
-        )
+        _datos_sqlite.save(args.comparacion, evaluation, ensure_ascii=False, indent=2, default=json_default, allow_nan=False, encoding="utf-8", suffix='\n')
 
 
 if __name__ == "__main__":

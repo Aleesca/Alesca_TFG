@@ -13,6 +13,8 @@ from pathlib import Path
 
 import numpy as np
 
+import almacen_datos as _datos_sqlite
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
@@ -48,9 +50,8 @@ HASHES = {}
 
 
 def load(name):
-    raw = (ROOT / name).read_bytes()
-    HASHES[name] = hashlib.sha256(raw).hexdigest()
-    return json.loads(raw)
+    HASHES[name] = _datos_sqlite.digest(ROOT / name)
+    return _datos_sqlite.load(ROOT / name)
 
 
 def envelope_radius(row, responses, fn, ft, moment, normal):
@@ -803,8 +804,8 @@ def main():
     stale = [
         name
         for name, expected_hash in result["huellas_sha256"].items()
-        if not (name == "scripts/fusion_contornos_rigidez.py" and not (ROOT / name).exists())
-        if hashlib.sha256((ROOT / name).read_bytes()).hexdigest() != expected_hash
+        if not (name == "scripts/fusion_contornos_rigidez.py" and not _datos_sqlite.exists(ROOT / name))
+        if hashlib.sha256(_datos_sqlite.read_bytes(ROOT / name)).hexdigest() != expected_hash
     ]
     if stale:
         raise RuntimeError(f"Regenerar primero rigidez-amarres.json: {stale}")
@@ -815,7 +816,7 @@ def main():
         ROOT / "scripts/calcular_rigidez_amarres.py",
     ):
         HASHES[path.relative_to(ROOT).as_posix()] = hashlib.sha256(
-            path.read_bytes()
+            _datos_sqlite.read_bytes(path)
         ).hexdigest()
     steel = study["materiales_hipotesis"]["acero"]
     util = study["ciguenal_util"]
@@ -1168,15 +1169,12 @@ def main():
     changed = [
         name
         for name, expected_hash in HASHES.items()
-        if hashlib.sha256((ROOT / name).read_bytes()).hexdigest() != expected_hash
+        if hashlib.sha256(_datos_sqlite.read_bytes(ROOT / name)).hexdigest() != expected_hash
     ]
     if changed:
         raise RuntimeError(f"Entradas cambiadas durante el cálculo: {changed}")
     report["huellas_sha256"] = HASHES
-    OUT.write_text(
-        json.dumps(report, ensure_ascii=False, indent=2, default=encode),
-        encoding="utf-8",
-    )
+    _datos_sqlite.save(OUT, report, ensure_ascii=False, indent=2, default=encode, encoding="utf-8", suffix='')
     print("escrito", OUT, flush=True)
 
 

@@ -8,6 +8,8 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+import almacen_datos as _datos_sqlite
+
 ROOT = Path(__file__).resolve().parents[1]
 BASE = "data/emplazamiento/"
 MATRIX = BASE + "comparacion-criterios.json"
@@ -187,10 +189,9 @@ class Pilot:
             return
         digest = None
         try:
-            raw = self.safe_path(name).read_bytes()
-            self.bytes_read += len(raw)
-            digest = hashlib.sha256(raw).hexdigest()
-            document = json.loads(raw, object_pairs_hook=unique_object)
+            self.bytes_read += _datos_sqlite.size(self.safe_path(name))
+            digest = _datos_sqlite.digest(self.safe_path(name))
+            document = _datos_sqlite.load(self.safe_path(name), object_pairs_hook=unique_object)
         except (OSError, ValueError) as error:
             self.files[name] = {
                 "estado": "inaccesible",
@@ -255,7 +256,7 @@ class Pilot:
     def file_size(self, name):
         """Tamaño en disco, cero si el archivo citado ya no está."""
         path = self.safe_path(name)
-        return path.stat().st_size if path.is_file() else 0
+        return _datos_sqlite.size(path) if _datos_sqlite.is_file(path) else 0
 
     def indexed_file(self, name):
         """Añade estructura e identidades solo al catálogo persistido."""
@@ -294,15 +295,15 @@ class Pilot:
             raise ValueError("El catálogo debe estar en .cache/consulta-json/")
         body = self.catalog_body()
         previous = None
-        if destination.exists():
+        if _datos_sqlite.exists(destination):
             try:
-                previous = json.loads(destination.read_text(encoding="utf-8"))
+                previous = _datos_sqlite.load(destination)
             except ValueError, OSError:
                 pass
         self.cache_state = "vigente" if previous == body else "regenerado"
         if previous != body:
             destination.parent.mkdir(parents=True, exist_ok=True)
-            destination.write_text(encode(body) + "\n", encoding="utf-8")
+            _datos_sqlite.write_text(destination, encode(body) + "\n", encoding="utf-8")
 
     def fragment(self, name, pointer=""):
         """Devuelve el dato intacto con archivo, huella y puntero."""
@@ -533,8 +534,7 @@ class Pilot:
                 )
                 continue
             try:
-                with path.open("rb") as source:
-                    current = hashlib.file_digest(source, "sha256").hexdigest()
+                current = _datos_sqlite.digest(path)
                 if not isinstance(expected, str) or not re.fullmatch(
                     r"[0-9a-f]{64}", expected
                 ):
@@ -582,7 +582,7 @@ class Pilot:
         fingerprints = {}
         for name in names:
             path = survey.safe_path(name)
-            raw = path.read_bytes() if path.is_file() else None
+            raw = _datos_sqlite.read_bytes(path) if _datos_sqlite.is_file(path) else None
             fingerprints[name] = hashlib.sha256(raw).hexdigest() if raw else None
         tasks = (
             ("criterio_individual", "criterion", ("Precio Suelo", "ESP-CYL-01")),
@@ -660,7 +660,7 @@ class Pilot:
             "unidad": "bytes de archivo leídos y bytes UTF-8 de la respuesta; no tokens",
             "metodo": "SPEC-003; cada tarea parte sin archivos cargados",
             "codigo_sha256": hashlib.sha256(
-                (self.root / "scripts/consultar_json.py").read_bytes()
+                _datos_sqlite.read_bytes(self.root / "scripts/consultar_json.py")
             ).hexdigest(),
             "cierre_bytes": closure,
             "cierre_archivos": len(names),
@@ -735,10 +735,7 @@ def main():
             if not destination.is_relative_to(pilot.root / "results/consulta-json"):
                 raise ValueError("La salida debe permanecer en results/consulta-json/")
             destination.parent.mkdir(parents=True, exist_ok=True)
-            destination.write_text(
-                json.dumps(response, ensure_ascii=False, indent=2) + "\n",
-                encoding="utf-8",
-            )
+            _datos_sqlite.save(destination, response, ensure_ascii=False, indent=2, encoding="utf-8", suffix='\n')
     except (ValueError, TypeError, KeyError, IndexError, OSError) as error:
         print(encode({"error": str(error)}))
         return 2

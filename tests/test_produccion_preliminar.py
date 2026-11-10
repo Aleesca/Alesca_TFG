@@ -1,11 +1,12 @@
 """Balances analiticos y proteccion de las hipotesis del predimensionado."""
 
 import importlib.util
-import json
 import sys
 from pathlib import Path
 
 import pytest
+
+import almacen_datos as _datos_sqlite
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -18,7 +19,7 @@ SPEC.loader.exec_module(M)
 
 def config():
     """Carga las entradas funcionales sin modificarlas."""
-    return json.loads((ROOT / M.CONFIG).read_text(encoding="utf-8"))
+    return _datos_sqlite.load(ROOT / M.CONFIG)
 
 
 def test_balance_analitico_lotes_y_paralelismo():
@@ -42,9 +43,9 @@ def test_rechaza_recurso_fraccionario():
 
 def test_cadencia_no_puede_perder_un_inmueble():
     cfg = config()
-    cadence = json.loads((ROOT / cfg["fuentes_entrada"]["cadencia"]).read_text())
+    cadence = _datos_sqlite.load(ROOT / cfg["fuentes_entrada"]["cadencia"])
     cadence["cadencias"].pop()
-    ids = [r["id"] for r in json.loads((ROOT / M.REGISTER).read_text())["inmuebles"]]
+    ids = [r["id"] for r in _datos_sqlite.load(ROOT / M.REGISTER)["inmuebles"]]
     with pytest.raises(ValueError, match="inmuebles vigentes"):
         M.capacity_frontier(cadence, ids, [1, 2, 3])
 

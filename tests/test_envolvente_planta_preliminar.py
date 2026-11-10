@@ -2,10 +2,11 @@
 
 import copy
 import importlib.util
-import json
 from pathlib import Path
 
 import pytest
+
+import almacen_datos as _datos_sqlite
 
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location(
@@ -17,7 +18,7 @@ SPEC.loader.exec_module(M)
 
 def entradas():
     return [
-        json.loads((ROOT / p).read_text())
+        _datos_sqlite.load(ROOT / p)
         for p in (
             "data/emplazamiento/envolvente-planta-preliminar.json",
             "results/emplazamiento/almacenamiento-preliminar.json",

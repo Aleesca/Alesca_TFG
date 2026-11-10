@@ -2,9 +2,10 @@
 
 import argparse
 import hashlib
-import json
 import math
 from pathlib import Path
+
+import almacen_datos as _datos_sqlite
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -433,23 +434,21 @@ def main():
     parser.add_argument("entrada", type=Path)
     parser.add_argument("--salida", type=Path, required=True)
     args = parser.parse_args()
-    config = json.loads(args.entrada.read_text(encoding="utf-8"))
+    config = _datos_sqlite.load(args.entrada)
     almacen_path = ROOT / config["entradas_vinculadas"]["almacenamiento_preliminar"]
-    resultado = calcular(config, json.loads(almacen_path.read_text(encoding="utf-8")))
+    resultado = calcular(config, _datos_sqlite.load(almacen_path))
     paths = [args.entrada, almacen_path]
     resultado["trazabilidad"] = {
         "sha256_entradas": {
             p.resolve().relative_to(ROOT).as_posix(): hashlib.sha256(
-                p.read_bytes()
+                _datos_sqlite.read_bytes(p)
             ).hexdigest()
             for p in paths
         },
-        "sha256_codigo": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+        "sha256_codigo": hashlib.sha256(_datos_sqlite.read_bytes(Path(__file__))).hexdigest(),
     }
     args.salida.parent.mkdir(parents=True, exist_ok=True)
-    args.salida.write_text(
-        json.dumps(resultado, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-    )
+    _datos_sqlite.save(args.salida, resultado, ensure_ascii=False, indent=2, encoding="utf-8", suffix='\n')
     print(
         "Escenarios conceptuales recalculados; contraste escalar sin elección automática."
     )

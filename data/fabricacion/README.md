@@ -1,5 +1,9 @@
 # Datos y fuentes de fabricación
 
+Los registros `.json` citados son identificadores del
+[almacén SQLite](../../docs/almacen-datos.md); no son archivos de esta carpeta.
+Consultar con Python según la [guía](../../docs/busqueda-contexto.md).
+
 Los criterios de la fase están en el [contexto de fabricación](../../docs/diseno-fabricacion-estudio.md#método-de-definición-y-comprobación)
 y las operaciones en las [rutas](../../docs/rutas-fabricacion.md).
 Los diseños nativos y STEP se eligen desde [CAD](../cad/README.md).
@@ -17,12 +21,12 @@ Los diseños nativos y STEP se eligen desde [CAD](../cad/README.md).
 Para leer una parte sin volcar el registro completo, desde la raíz:
 
 ```powershell
-(Get-Content -Raw -Encoding UTF8 data/fabricacion/mediciones-cad-operaciones-fusion.json | ConvertFrom-Json).prenucleos.guia_escape | ConvertTo-Json -Depth 12
+.\scripts\uv.ps1 run --locked python scripts/buscar_contexto.py --leer data/fabricacion/mediciones-cad-operaciones-fusion.json --pointer /prenucleos/guia_escape
 ```
 
 Las referencias `archivo.json#/ruta` identifican un subárbol mediante JSON
 Pointer. El lector `consultar_json.py` mantiene su catálogo de emplazamiento;
-para estos registros se selecciona la propiedad con PowerShell, como arriba.
+para estos registros se usa la consulta Python por puntero, como arriba.
 Las huellas y las revisiones de una medición son históricas: una reorganización
 de sus registros no es otra medición ni acredita la vigencia geométrica de una
 revisión posterior. Los resultados mecánicos y sus límites se consultan en

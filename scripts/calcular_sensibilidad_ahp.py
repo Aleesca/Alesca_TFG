@@ -1,10 +1,11 @@
 """Sensibilidad de quince pesos y logística bajo el alcance declarado."""
 
 import hashlib
-import json
 import math
 from copy import deepcopy
 from pathlib import Path
+
+import almacen_datos as _datos_sqlite
 
 ROOT = Path(__file__).resolve().parents[1]
 BALANCE = "results/emplazamiento/balance-criterios.json"
@@ -301,19 +302,19 @@ def sensibilidad_juicios(config, notas):
 
 def main():
     """Calcula y guarda la sensibilidad del balance."""
-    balance = json.loads((ROOT / BALANCE).read_text(encoding="utf-8"))
+    balance = _datos_sqlite.load(ROOT / BALANCE)
     resultado = calcular(
         balance,
-        json.loads((ROOT / MATRIX).read_text(encoding="utf-8")),
+        _datos_sqlite.load(ROOT / MATRIX),
     )
     source = "data/emplazamiento/juicios-ahp.json"
     _, notas = cargar_balance(balance)
     resultado["sensibilidad_juicios"] = sensibilidad_juicios(
-        json.loads((ROOT / source).read_text(encoding="utf-8")), notas
+        _datos_sqlite.load(ROOT / source), notas
     )
     resultado["escenario_produccion"] = balance["escenario_produccion"]
     resultado["huellas_sha256"] = {
-        p: hashlib.sha256((ROOT / p).read_bytes()).hexdigest()
+        p: hashlib.sha256(_datos_sqlite.read_bytes(ROOT / p)).hexdigest()
         for p in (
             BALANCE,
             MATRIX,
@@ -322,9 +323,7 @@ def main():
             Path(__file__).relative_to(ROOT).as_posix(),
         )
     }
-    (ROOT / SALIDA).write_text(
-        json.dumps(resultado, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
-    )
+    _datos_sqlite.save(ROOT / SALIDA, resultado, indent=2, ensure_ascii=False, encoding="utf-8", suffix='\n')
 
 
 if __name__ == "__main__":

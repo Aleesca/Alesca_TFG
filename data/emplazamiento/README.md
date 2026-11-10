@@ -1,12 +1,17 @@
 # Entradas de emplazamiento
 
+Los registros `.json` citados son identificadores del
+[almacén SQLite](../../docs/almacen-datos.md); no son archivos de esta carpeta.
+Los comandos de cálculo conservan esos identificadores como argumentos y
+guardan sus resultados en la base. Consultar según la [guía](../../docs/busqueda-contexto.md).
+
 La elección está reabierta, sin emplazamiento definitivo; su estado está en
-[seleccion.json](seleccion.json).
+seleccion.json (`data/emplazamiento/seleccion.json`).
 El contrato está en [SPEC-001](../../specs/SPEC-001-evaluacion-emplazamientos-ahp.md).
 El estado de admisibilidad
 está en el [balance](../../TFG_Memoria/sections/emplazamiento/balance_decision.tex).
 El inventario interno conserva las candidaturas activas y sus antecedentes.
-[preseleccion.json](preseleccion.json) delimita cuatro candidaturas conceptuales
+preseleccion.json (`data/emplazamiento/preseleccion.json`) delimita cuatro candidaturas conceptuales
 activas para la memoria: Magaz, PLATEA LI-1.7, PLAZA ALI-30 y Valcorba
 2.6.B12. A Reigosa P-08 se retiró por decisión autoral para priorizar margen
 de ampliación; no se declaró incompatible.

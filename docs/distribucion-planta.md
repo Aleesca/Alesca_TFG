@@ -47,7 +47,7 @@ Los planos de Toyota no permiten medir edificios por píxeles; se usa su tabla.
 Las superficies computables de Baolide no son dos plantas útiles. En Wagnerplanung,
 BGF no equivale a superficie útil. Ninguna referencia documenta una distribución
 moderna completa del alcance del TFG. Las lecturas y localizadores están en el
-[registro de referencias de envolvente](../data/distribucion-planta/fuentes/envolvente-nave-fuentes.json).
+registro de referencias de envolvente (`data/distribucion-planta/fuentes/envolvente-nave-fuentes.json`).
 
 ## Criterio de organización
 
@@ -240,7 +240,7 @@ funcional Ø63. No consume el desahogo del escenario anterior.
 
 Se calculan unidades iguales de cada puesto para **300.000 piezas buenas
 al año de culata, de cigüeñal y de tapa**. La apertura BASE ya documentada
-en [cadencia-objetivo.json](../results/emplazamiento/cadencia-objetivo.json)
+en cadencia-objetivo.json (`results/emplazamiento/cadencia-objetivo.json`)
 es de 5.640–5.664 h/año: tres turnos nominales de ocho horas. Se usa como
 referencia común la menor apertura, **5.640 h/año**, equivalente a
 **67,68 s por pieza buena objetivo**. Esta elección no selecciona municipio
@@ -295,7 +295,7 @@ Se asigna como hipótesis de proyecto un cuerpo de centro e indexador de
 5×4 m. Las bandas explícitas, conservadas del criterio de implantación,
 son 1,5 m a cada lado y 2 m delante/detrás. El módulo es **8×8 m = 64 m²**;
 no se aplica un multiplicador de superficie ni se atribuye esta caja a
-un fabricante. Los resultados de [recuento-puestos.json](../results/fabricacion/recuento-puestos.json)
+un fabricante. Los resultados de recuento-puestos.json (`results/fabricacion/recuento-puestos.json`)
 dan **2.432 m² para 38 centros**, o **2.880 m² para la sensibilidad de 45**.
 Incluyen cuerpo, acceso, servicio y carga locales. Se cuentan aparte
 bancos, lavado, control, almacenes y pasillos troncales. La antigua
@@ -337,7 +337,7 @@ distingue disponibilidad, efectividad y calidad; ninguna de esas fuentes
 justifica introducir un factor universal en este caso. Los factores 0,8–1,5
 de las rutas son sensibilidad de duración, no OEE.
 
-El [resultado reproducible](../results/fabricacion/recuento-puestos.json)
+El resultado reproducible (`results/fabricacion/recuento-puestos.json`)
 conserva los recuentos por calendario y las huellas de las entradas.
 Se recalcula la tabla y el JSON con
 `scripts/uv.ps1 run --locked python scripts/calcular_recuento_puestos.py`.
@@ -426,7 +426,7 @@ del emplazamiento.
 ## Fuentes y alcance de la consulta
 
 Las fuentes utilizadas y sus localizadores están en
-[fuentes.json](../data/distribucion-planta/fuentes/fuentes.json).
+fuentes.json (`data/distribucion-planta/fuentes/fuentes.json`).
 
 El contraste técnico adicional de las rutas se documenta en
 [rutas preliminares](rutas-fabricacion.md#fuentes-y-límites).

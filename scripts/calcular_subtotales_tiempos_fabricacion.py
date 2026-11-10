@@ -4,14 +4,15 @@ Ejecutar con scripts/uv.ps1 run --locked python scripts/calcular_subtotales_tiem
 Los subtotales no son ciclos completos ni entradas de simulación.
 """
 
-import json
 from pathlib import Path
+
+import almacen_datos as _datos_sqlite
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def read(name):
-    return json.loads((ROOT / name).read_text(encoding="utf-8-sig"))
+    return _datos_sqlite.load(ROOT / name)
 
 
 def toolguide_seconds(consultas, prefix):
@@ -124,9 +125,7 @@ def main():
         "limites": "No son ciclos completos ni cotas inferiores verificadas: combinan hipótesis y consultas que pueden cambiar. El tiempo rectangular completo queda sustituido por la ruta nominal de juntas funcionales completas con plato D63 y preforma PF-CUL-J. Este subtotal no incluye el resto de operaciones, tiempos no cortantes, controles, maniobras, temple y revenido cuando corresponda, equilibrado, espera por lote ni preparaciones. Cada cifra conserva las dependencias e incertidumbres de su fuente. No es la entrada de la simulación; esa entrada es data/fabricacion/tiempos-ruta-estudio.json.",
     }
     path = ROOT / "data/fabricacion/subtotales-tiempos-preliminares.json"
-    path.write_text(
-        json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-    )
+    _datos_sqlite.save(path, result, ensure_ascii=False, indent=2, encoding="utf-8", suffix='\n')
     print("Subtotales parciales, no ciclos completos")
 
 

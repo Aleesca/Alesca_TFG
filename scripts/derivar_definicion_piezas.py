@@ -2,16 +2,19 @@
 
 Uso: scripts/uv.ps1 run --locked python scripts/derivar_definicion_piezas.py
 """
+
 import hashlib
 import json
 import math
 from pathlib import Path
 
+import almacen_datos as _datos_sqlite
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def read(path):
-    return json.loads((ROOT / path).read_text(encoding='utf-8-sig'))
+    return _datos_sqlite.load(ROOT / path)
 
 
 def main():
@@ -22,7 +25,7 @@ def main():
     cul, cig, cm, gm = [read(p) for p in paths]
     for data in (cul,cig):
         source = data['step_reference']
-        assert hashlib.sha256((ROOT/source['path']).read_bytes()).hexdigest() == source['sha256']
+        assert hashlib.sha256(_datos_sqlite.read_bytes(ROOT/source['path'])).hexdigest() == source['sha256']
     assert cul['script_sha256'] == cig['script_sha256']
     cf = {f['id']:f for f in cul['faces']}
     gf = {f['id']:f for f in cig['faces']}
@@ -81,7 +84,7 @@ def main():
             'ciguenal':'PF-CIG-02 en data/cad/estudio/preforma-ciguenal-estudio.step: sólido nominal de estudio, forja 42CrMo4 +QT como hipótesis de suministro. Masa de entrada y volumen retirado en docs/diseno-fabricacion-estudio.md. No hay lote recibido.',
             'pending':['Acuerdo de suministro','Cotas y tolerancias de recepción','Certificados, piezas y END'],
         },
-        'huellas_sha256':{p:hashlib.sha256((ROOT/p).read_bytes()).hexdigest() for p in paths+[
+        'huellas_sha256':{p:hashlib.sha256(_datos_sqlite.read_bytes(ROOT/p)).hexdigest() for p in paths+[
             'scripts/derivar_definicion_piezas.py',
             'data/cad/Culata.step','data/cad/Ciguenal.step']}
     }
@@ -96,7 +99,7 @@ def main():
     assert all(abs(gf[k]['diameter_mm']-60)<1e-6 for k in pins)
     assert all(abs(math.hypot(*gf[k]['origin_mm'][1:])-44)<1e-6 for k in pins)
     out=ROOT/folder/'caracteristicas.json'
-    out.write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+    _datos_sqlite.save(out, result, ensure_ascii=False, indent=2, encoding='utf-8', suffix='\n')
     print(json.dumps({'resultado':str(out.relative_to(ROOT)),
                       'masa_culata_kg':cul['new_mass']['mass_kg'],
                       'masa_ciguenal_kg':cig['new_mass']['mass_kg'],

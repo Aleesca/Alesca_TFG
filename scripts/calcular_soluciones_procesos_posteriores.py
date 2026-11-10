@@ -14,6 +14,7 @@ import json
 import math
 from pathlib import Path
 
+import almacen_datos as _datos_sqlite
 from calcular_bano_horno import CONDICIONES, GEOMETRIA, calcular
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -87,12 +88,12 @@ PASO_PROFUNDIDAD_MM = 0.05
 
 
 def digest(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    return hashlib.sha256(_datos_sqlite.read_bytes(path)).hexdigest()
 
 
 def load(name):
     path = ROOT / name
-    return json.loads(path.read_text(encoding="utf-8-sig")), digest(path)
+    return _datos_sqlite.load(path), digest(path)
 
 
 def require(condition, message):
@@ -1602,10 +1603,7 @@ def main():
     }
     # La huella del script se cierra después de escribir si el archivo ya existe.
     # Se recalcula al final, con el script ya leído antes de mutar la salida.
-    OUT.write_text(
-        json.dumps(document, ensure_ascii=False, indent=2) + "\n",
-        encoding="utf-8",
-    )
+    _datos_sqlite.save(OUT, document, ensure_ascii=False, indent=2, encoding="utf-8", suffix='\n')
     print(
         json.dumps(
             {

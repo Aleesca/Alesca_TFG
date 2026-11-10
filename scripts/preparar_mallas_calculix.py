@@ -1,11 +1,11 @@
 """Audita las dos mallas Tet10 exportadas y prepara su geometría para CalculiX."""
 
 import gzip
-import hashlib
-import json
 from pathlib import Path
 
 import numpy as np
+
+import almacen_datos as _datos_sqlite
 
 ROOT = Path(__file__).resolve().parents[1]
 DIR = ROOT / "results/definicion-piezas/mallas/export-calculix"
@@ -21,11 +21,7 @@ EDGES = ((0, 1), (1, 2), (0, 2), (0, 3), (1, 3), (2, 3))
 
 
 def sha(path):
-    h = hashlib.sha256()
-    with path.open("rb") as f:
-        for b in iter(lambda: f.read(1048576), b""):
-            h.update(b)
-    return h.hexdigest()
+    return _datos_sqlite.digest(path)
 
 
 def read(path, dtype):
@@ -48,7 +44,7 @@ def derivatives():
 
 
 def inventory(path, ids, xyz, axes):
-    groups = json.loads(path.read_text(encoding="utf-8"))["grupos"]
+    groups = _datos_sqlite.load(path)["grupos"]
     result = {}
     for group in ("guias_d6", "cajas_escape_d31", "cajas_admision_d35"):
         g = groups[group]
@@ -188,12 +184,12 @@ def process(name, face_name, expected_nodes, expected_elems, axes):
 
 
 def main():
-    axes = json.loads(AXES.read_text(encoding="utf-8"))["geometria_torsion"][
+    axes = _datos_sqlite.load(AXES)["geometria_torsion"][
         "cilindros_funcionales_culata"
     ]
     results = {name: process(name, face, nn, ne, axes) for name, face, nn, ne in MESHES}
-    fusion = json.loads(FUSION.read_text(encoding="utf-8"))["solido"]
-    mech = json.loads(MECH.read_text(encoding="utf-8"))["cuerpo"]
+    fusion = _datos_sqlite.load(FUSION)["solido"]
+    mech = _datos_sqlite.load(MECH)["cuerpo"]
     vf = float(fusion["volumen_mm3"])
     vm = float(mech["volumen_mm3"])
     comparison = {
@@ -230,9 +226,7 @@ def main():
     for mesh in results.values():
         result["huellas_sha256"].update(mesh["entrada_sha256"])
     path = DIR / "auditoria-mallas-calculix.json"
-    path.write_text(
-        json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-    )
+    _datos_sqlite.save(path, result, ensure_ascii=False, indent=2, encoding="utf-8", suffix='\n')
     print("Auditoría:", path, flush=True)
 
 
