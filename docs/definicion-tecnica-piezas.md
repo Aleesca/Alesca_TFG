@@ -86,6 +86,44 @@ En el [modelo CUL-E-02](../data/cad/estudio/culata-radios-estudio.f3d), cada pla
 
 Como referencia de la interfaz de escape, el ensamblaje de Fusion `Culata`, versión 4, contiene `Junta Colector:1` y `Colector Escape:1`. La cara de la junta que mira a la culata está en el plano F004; su contorno exterior ocupa X = −534,919…−104,919 mm y Z = 7,5…52,5 mm en coordenadas de la culata. La operación de solape de caras de Fusion devuelve 12 240,217 mm² de contacto coincidente, igual al área de esa cara de la junta; incluye cuatro contornos de bocas y otros huecos. Es una referencia geométrica del ensamblaje, no una comprobación de presión de contacto ni estanqueidad, y no define por sí sola la interfaz de admisión. El [estudio de Delprete y Rosso](https://saemobilus.sae.org/papers/exhaust-manifold-thermo-structural-simulation-methodology-2005-01-1076) ilustra que la unión de escape involucra colector, junta, culata y pretensión: su análisis no valida esta geometría ni proporciona una anchura universal de sellado.
 
+### Propuesta de interfaces laterales para el cierre
+
+La [definición geométrica de interfaces](../data/fabricacion/interfaces-laterales-culata.json)
+conserva íntegra la huella de la junta de escape existente y propone una
+junta de admisión con el mismo contorno y las cuatro aberturas adaptadas
+a Ø34 mm, en Z = 30,5 mm. La diferencia de 0,5 mm respecto de los centros
+de escape se mide en CUL-E-02. No es una junta de admisión existente ni
+una especificación del fabricante. La propuesta conserva un anillo nominal
+continuo de 5 mm alrededor de cada boca como criterio propio del estudio,
+sin atribuirle validación de estanqueidad en servicio.
+
+Fusion comprueba contacto nominal completo de ambas huellas: 12.240,22 mm²
+en escape y 11.435,97 mm² en admisión. El mecanizado propuesto cubre toda
+esa superficie y un margen de proceso: X = −535,919…−103,919 mm y
+Z = 7…53,5 mm. La reserva normal de 2 mm se limita a ese margen y a un
+disco Ø16 mm en X = −550, Z = 30 para conservar el apoyo B existente.
+El resto de F004/F251 se propone colado, conservando su nominal. Esta
+delimitación se fundamenta en la interfaz y en las referencias de proceso;
+no se obtiene del límite de una trayectoria que colisiona.
+
+La [preforma de esta alternativa](../data/cad/estudio/preforma-culata-juntas.step)
+contiene CUL-E-02 y conserva las demás reservas. La
+[junta de admisión](../data/cad/estudio/junta-admision-estudio.step)
+es un sólido separado de estudio. Ambos STEP superan la comparación
+bidireccional tras reimportar. Una pasada con envolvente de cabeza Ø63 mm,
+frente plano conservador Ø61,4, cuello Ø32, porta Ø50 y husillo Ø120
+retira la reserva de ambas zonas sin invadir el nominal. El mismo plato
+termina el disco del apoyo B; no requiere cepillado ni electroerosión.
+Se comprueban la aproximación desde la derecha, la retirada y el cuerpo
+no cortante frente a la preforma. La alternativa sigue propuesta hasta
+integrar holguras de conjugados, amarre, máquina, fuerzas y tiempos.
+
+La ficha de [CoroMill 390 R390-063Q22-17M](https://www.sandvik.coromant.com/en-gb/product-details?c=R390-063Q22-17M&m=5745554)
+aporta un comparador de Ø63 mm, cinco filos, ángulo de 90°, longitud de
+40 mm y montaje en árbol de 22 mm. La envolvente ensayada es una
+especificación funcional del estudio; no es el GTC de ese conjunto. No
+se transfieren las condiciones de la CoroMill 245 Ø76 del escenario anterior.
+
 ### Requisitos propuestos y pendientes
 
 | Zona | Propuesta fundamentada | Datos necesarios antes de fijar valores |

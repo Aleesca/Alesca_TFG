@@ -14,6 +14,17 @@ no una selección por fecha del archivo ni por el nombre «entrega».
 | Cigüeñal: entrada de material | PF-CIG-02 | [preforma-ciguenal-estudio.step](estudio/preforma-ciguenal-estudio.step) | [preforma-ciguenal-estudio.f3d](estudio/preforma-ciguenal-estudio.f3d) |
 | Cigüeñal: objetivo final | P-CIG-5-C, revisión 1 de estudio | [ciguenal-estudio.step](estudio/ciguenal-estudio.step) | [ciguenal-estudio.f3d](estudio/ciguenal-estudio.f3d) |
 
+Como alternativa propuesta para el cierre lateral de culata,
+[preforma-culata-juntas.step](estudio/preforma-culata-juntas.step) limita la
+reserva lateral al sellado definido y a las huellas de referencia necesarias.
+[junta-admision-estudio.step](estudio/junta-admision-estudio.step) concreta
+la interfaz conjugada propuesta; no añade una familia fabricada en planta.
+Su geometría, contención y reimportación están en
+[interfaces-laterales-culata.json](../fabricacion/interfaces-laterales-culata.json).
+No sustituyen todavía la entrada de la ruta: falta integrar y contrastar
+la solución de fabricación según la
+[definición técnica](../../docs/definicion-tecnica-piezas.md#propuesta-de-interfaces-laterales-para-el-cierre).
+
 La tapa de culata no entra en esos pares. Su entrega sigue en
 [Tapa Culata.step](<CAD%20-%20Piezas/Tapa%20Culata.step>) y su entrada de
 estudio está en
