@@ -34,6 +34,9 @@ def search(db, query, limit=10):
         + " ORDER BY n.document,n.pointer LIMIT ?",
         parameters,
     )
+    rows = list(rows)
+    for name, _pointer, _content, _digest in rows:
+        datos.check_conflict(db, name)
     return [
         {
             "archivo": datos.physical_path(datos.ROOT / name)
@@ -50,6 +53,7 @@ def search(db, query, limit=10):
 
 def read_fragment(db, name, pointer):
     name = datos.logical_identifier(name)
+    datos.check_conflict(db, name)
     if pointer and (not pointer.startswith("/") or re.search(r"~(?![01])", pointer)):
         raise ValueError("JSON Pointer inválido")
     row = db.execute("SELECT sha256 FROM documents WHERE name=?", (name,)).fetchone()

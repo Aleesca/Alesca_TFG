@@ -9,10 +9,10 @@ import sys
 import time
 import traceback
 
-STEP_PATH = r"G:\Mi unidad\00_Mecanica\00_TFG\data\cad\entrega\culata-entrega.step"
+STEP_PATH = r"G:\Mi unidad\00_Mecanica\00_TFG\Data\cad\entrega\culata-entrega.step"
 EXPECTED_SHA256 = "cd6e6f248249a9cfacb9287cdf86386c09533cfbaabe9b075b5a4d1eb9356aa4"
 EXEC_FILE = r"C:\Program Files\ANSYS Inc\ANSYS Student\v261\aisol\bin\winx64\AnsysWBU.exe"
-OUT_DIR = r"G:\Mi unidad\00_Mecanica\00_TFG\results\definicion-piezas\mallas\export-calculix"
+OUT_DIR = r"G:\Mi unidad\00_Mecanica\00_TFG\Data\definicion-piezas\resultados\mallas\export-calculix"
 
 os.makedirs(OUT_DIR, exist_ok=True)
 log_path = os.path.join(OUT_DIR, "_run_export.log")

@@ -86,11 +86,50 @@ def retire():
     return {"json_retirados": len(paths)}
 
 
+def import_export():
+    """Importa las salidas concretas de IronPython tras finalizar el exportador."""
+    folder = datos.ROOT / "Data/definicion-piezas/resultados/mallas/export-calculix"
+    names = (
+        "malla4-caras-estaciones.json",
+        "malla6-caras-estaciones.json",
+        "_raw_ironpython_report.json",
+        "informe-exportacion.json",
+    )
+    files = []
+    for filename in names:
+        path = folder / filename
+        if not path.is_file():
+            continue
+        if path.is_symlink() or not path.resolve().is_relative_to(datos.ROOT.resolve()):
+            raise ValueError(f"Ruta de exportación no admitida: {path}")
+        raw = path.read_bytes()
+        files.append((path, raw, json.loads(raw, object_pairs_hook=datos._unique)))
+    if not files:
+        raise ValueError("No hay salidas del exportador para importar")
+    with datos.mutation() as db:
+        for path, raw, value in files:
+            if path.read_bytes() != raw:
+                raise ValueError(f"La salida cambió durante la importación: {path}")
+            datos._put(db, datos.logical_name(path), value, raw, original=True)
+    for path, raw, _value in files:
+        if path.read_bytes() != raw:
+            raise ValueError(f"La salida cambió tras importarse; no se retira: {path}")
+        path.unlink()
+    return {"salidas_importadas": len(files)}
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "accion", choices=("estado", "verificar", "inventario", "retirar")
+        "accion",
+        choices=(
+            "estado",
+            "verificar",
+            "inventario",
+            "retirar",
+            "importar-exportacion",
+        ),
     )
     args = parser.parse_args()
     if args.accion == "inventario":
@@ -99,6 +138,8 @@ def main():
         result = verify()
     elif args.accion == "retirar":
         result = retire()
+    elif args.accion == "importar-exportacion":
+        result = import_export()
     else:
         with datos.connection() as db:
             result = {

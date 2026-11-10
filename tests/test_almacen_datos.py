@@ -6,6 +6,7 @@ import json
 import pytest
 
 import almacen_datos as A
+import gestionar_datos as G
 
 
 def test_rutas_por_ambito_y_referencias_historicas(store):
@@ -20,6 +21,22 @@ def test_rutas_por_ambito_y_referencias_historicas(store):
     folder.mkdir(parents=True)
     (folder / "parcela.gml").write_text("test")
     assert A.read_text(repo / "data/emplazamiento/geometria/parcela.gml") == "test"
+
+
+def test_exportador_conflicto_e_importacion(store):
+    repo, _ = store
+    A.import_repository()
+    folder = repo / "Data/definicion-piezas/resultados/mallas/export-calculix"
+    folder.mkdir(parents=True)
+    path = folder / "malla4-caras-estaciones.json"
+    A.save(path, {"revision": "anterior"})
+    path.write_text('{"revision":"nueva"}', encoding="utf-8")
+    for read in (A.load, A.digest, A.exists, A.read_bytes):
+        with pytest.raises(ValueError, match="JSON físico distinto"):
+            read(path)
+    assert G.import_export() == {"salidas_importadas": 1}
+    assert not path.exists()
+    assert A.load(path) == {"revision": "nueva"}
 
 
 def test_importacion_equivalente_y_retirada(store):

@@ -88,6 +88,15 @@ archivo no es el identificador de objeto Git. Cambiar un script puede hacer que
 las huellas de resultados históricos señalen revisión; no se actualizan para
 fingir que esos resultados se han recalculado.
 
+El exportador de mallas ejecutado en IronPython escribe temporalmente cuatro
+salidas JSON físicas. Tras finalizar por completo la exportación, ejecutar
+`scripts/uv.ps1 run --locked python scripts/gestionar_datos.py importar-exportacion`.
+El comando valida e incorpora las salidas presentes y retira cada archivo solo
+si sus bytes siguen siendo los importados. No ejecutar ambos procesos a la vez.
+Si una salida física difiere de la base, la lectura falla para evitar usar una
+versión antigua inadvertidamente. La exportación CAD/Mechanical no se ha
+ejecutado para probar esta adaptación de rutas.
+
 `gestionar_datos.py inventario` enumera estáticamente los accesos de los módulos.
 `retirar` es una operación de migración: verifica todos los originales presentes
 antes de retirar ninguno. Un original con huella diferente impide la retirada.

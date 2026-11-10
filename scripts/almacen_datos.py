@@ -342,6 +342,19 @@ def _get(db, name, pointer=""):
     return values[pointer]
 
 
+def check_conflict(db, name):
+    """No oculta una salida física nueva tras una fila antigua de SQLite."""
+    source = physical_path(ROOT / name)
+    if not source.is_file():
+        return
+    row = db.execute("SELECT sha256 FROM documents WHERE name=?", (name,)).fetchone()
+    if row is None or hashlib.sha256(source.read_bytes()).hexdigest() != row[0]:
+        raise ValueError(
+            f"Existe un JSON físico distinto del almacén: {source}. "
+            "Importe la salida del exportador antes de continuar."
+        )
+
+
 def load(path, *, pointer="", **options):
     """Lee valores tipados; solo los archivos externos usan el parser JSON."""
     name = logical_name(path)
@@ -350,6 +363,7 @@ def load(path, *, pointer="", **options):
             physical_path(path).read_text(encoding="utf-8-sig"), **options
         )
     with connection() as db:
+        check_conflict(db, name)
         return _get(db, name, pointer)
 
 
@@ -366,6 +380,9 @@ def save(path, value, *, encoding="utf-8", newline=None, suffix="\n", **options)
     line_ending = newline if newline is not None else os.linesep
     raw = text.replace("\n", line_ending).encode(encoding)
     with mutation() as db:
+        check_conflict(db, name)
+        if physical_path(ROOT / name).is_file():
+            raise ValueError("Retire el JSON físico verificado antes de escribir")
         _put(db, name, value, raw, json.dumps(style), encoding, line_ending, suffix)
     return len(text)
 
@@ -375,6 +392,7 @@ def read_bytes(path):
     if name is None:
         return physical_path(path).read_bytes()
     with connection() as db:
+        check_conflict(db, name)
         row = db.execute(
             "SELECT original,style,encoding,newline,suffix FROM documents WHERE name=?",
             (name,),
@@ -423,6 +441,7 @@ def exists(path):
     if name is None:
         return physical_path(path).exists()
     with connection() as db:
+        check_conflict(db, name)
         return (
             db.execute("SELECT 1 FROM documents WHERE name=?", (name,)).fetchone()
             is not None
@@ -442,6 +461,7 @@ def digest(path):
         with physical_path(path).open("rb") as stream:
             return hashlib.file_digest(stream, "sha256").hexdigest()
     with connection() as db:
+        check_conflict(db, logical_name(path))
         row = db.execute(
             "SELECT sha256 FROM documents WHERE name=?", (logical_name(path),)
         ).fetchone()
