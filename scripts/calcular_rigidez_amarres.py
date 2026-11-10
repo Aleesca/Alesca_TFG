@@ -241,11 +241,11 @@ def main():
 
     parser = argparse.ArgumentParser(description=__doc__)
     defaults = {
-        "definicion": "Data/fabricacion/rigidez-amarres.json",
-        "estudio": "Data/fabricacion/estudio-fabricacion.json",
-        "muestreo": "Data/definicion-piezas/resultados/muestreo-rigidez-cad.json",
-        "fuentes": "Data/fabricacion/fuentes/cierre-diseno/fuentes.json",
-        "salida": "Data/definicion-piezas/resultados/rigidez-amarres.json",
+        "definicion": "data/fabricacion/rigidez-amarres.json",
+        "estudio": "data/fabricacion/estudio-fabricacion.json",
+        "muestreo": "data/definicion-piezas/resultados/muestreo-rigidez-cad.json",
+        "fuentes": "data/fabricacion/fuentes/cierre-diseno/fuentes.json",
+        "salida": "data/definicion-piezas/resultados/rigidez-amarres.json",
     }
     for key, path in defaults.items():
         parser.add_argument("--" + key, type=Path, default=ROOT / path)

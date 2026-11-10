@@ -10,7 +10,7 @@ from calcular_produccion_preliminar import capacity_frontier, required_fraction
 from calcular_reserva_cierre import calcular as reservar
 
 ROOT = Path(__file__).resolve().parents[1]
-CONFIG = "Data/emplazamiento/escenarios-produccion.json"
+CONFIG = "data/emplazamiento/escenarios-produccion.json"
 
 
 def calcular(config):
@@ -147,7 +147,7 @@ def main():
             "scripts/calcular_envolvente_planta_preliminar.py",
         ]
     }
-    _datos_sqlite.save(ROOT / "Data/emplazamiento/resultados/escenarios-produccion.json", result, ensure_ascii=False, indent=2, encoding="utf-8", suffix='\n')
+    _datos_sqlite.save(ROOT / "data/emplazamiento/resultados/escenarios-produccion.json", result, ensure_ascii=False, indent=2, encoding="utf-8", suffix='\n')
 
 
 if __name__ == "__main__":

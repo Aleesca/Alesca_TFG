@@ -24,8 +24,8 @@ import almacen_datos as _datos_sqlite
 from mecanica_conjunto_amarres import fixture_compliance
 
 ROOT = Path(__file__).resolve().parents[1]
-EXPORT = ROOT / "Data/definicion-piezas/resultados/mallas/export-calculix"
-OUT = ROOT / "Data/definicion-piezas/resultados/deformacion-util-cul-02"
+EXPORT = ROOT / "data/definicion-piezas/resultados/mallas/export-calculix"
+OUT = ROOT / "data/definicion-piezas/resultados/deformacion-util-cul-02"
 # C3D10: cuatro caras con tres esquinas y los tres medios correspondientes.
 FACES = ((0, 1, 2, 4, 5, 6), (0, 1, 3, 4, 8, 7), (1, 2, 3, 5, 9, 8), (0, 2, 3, 6, 9, 7))
 SUBTRI = ((0, 3, 5), (3, 1, 4), (5, 4, 2), (3, 4, 5))
@@ -541,10 +541,10 @@ def main():
     folder.mkdir(parents=True, exist_ok=True)
     print(f"Leyendo {args.malla}", flush=True)
     node_ids, xyz, elements = read_mesh(args.malla)
-    definition = load(ROOT / "Data/fabricacion/rigidez-amarres.json")
-    study = load(ROOT / "Data/fabricacion/estudio-fabricacion.json")
-    sampling = load(ROOT / "Data/definicion-piezas/resultados/muestreo-rigidez-cad.json")
-    audit = load(ROOT / "Data/definicion-piezas/resultados/contactos-util-cul-02-step.json")
+    definition = load(ROOT / "data/fabricacion/rigidez-amarres.json")
+    study = load(ROOT / "data/fabricacion/estudio-fabricacion.json")
+    sampling = load(ROOT / "data/definicion-piezas/resultados/muestreo-rigidez-cad.json")
+    audit = load(ROOT / "data/definicion-piezas/resultados/contactos-util-cul-02-step.json")
     assert audit["todos_discos_validos"]
     pads = documented_pads(definition, sampling)
     for pad in pads:
@@ -559,12 +559,12 @@ def main():
     job = folder / f"{args.prefijo}.inp"
     model = write_preload(job, geometry, xyz, elements, pads, study, definition)
     paths = [
-        "Data/fabricacion/rigidez-amarres.json",
-        "Data/fabricacion/estudio-fabricacion.json",
-        "Data/definicion-piezas/resultados/contactos-util-cul-02-step.json",
+        "data/fabricacion/rigidez-amarres.json",
+        "data/fabricacion/estudio-fabricacion.json",
+        "data/definicion-piezas/resultados/contactos-util-cul-02-step.json",
         "scripts/calcular_deformacion_util_cul_02.py",
-        "Data/fabricacion/deformacion-util-cul-02.json",
-        "Data/definicion-piezas/resultados/muestreo-rigidez-cad.json",
+        "data/fabricacion/deformacion-util-cul-02.json",
+        "data/definicion-piezas/resultados/muestreo-rigidez-cad.json",
     ]
     paths.extend(
         str((EXPORT / f"{args.malla}-{kind}.csv.gz").relative_to(ROOT))

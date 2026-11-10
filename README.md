@@ -14,7 +14,7 @@ dimensionado de la fase de emplazamiento, que excluye el montaje y ensayo del
 motor completo.
 
 La elección del emplazamiento sigue reabierta. El
-estado de la selección (`Data/emplazamiento/seleccion.json`) y el
+estado de la selección (`data/emplazamiento/seleccion.json`) y el
 [balance de la memoria](TFG_Memoria/sections/emplazamiento/balance_decision.tex)
 recogen las alternativas y las comprobaciones pendientes. El diseño detallado
 de procesos, la simulación y la evaluación económica siguen abiertos según el
@@ -33,13 +33,13 @@ que respaldan sus decisiones.
 | Carpeta | Contenido |
 | --- | --- |
 | [TFG_Memoria/](TFG_Memoria/README.md) | Memoria en LaTeX, bibliografía y figuras. |
-| [Data/](Data/README.md) | Índice de materiales y resultados agrupados por ámbito. |
-| [Data/emplazamiento/](Data/emplazamiento/README.md) | Datos y fuentes de parcelas, criterios y cálculos de emplazamiento. |
-| [Data/fabricacion/](Data/fabricacion/README.md) | Entradas, mediciones y fuentes de piezas, procesos y útiles. |
-| [Data/distribucion-planta/fuentes/](Data/distribucion-planta/fuentes/) | Fuentes de distribución y organización espacial. |
-| [Data/cad/](Data/cad/README.md) | Archivos STEP, parámetros derivados y límites de uso. |
+| [data/](data/README.md) | Índice de materiales y resultados agrupados por ámbito. |
+| [data/emplazamiento/](data/emplazamiento/README.md) | Datos y fuentes de parcelas, criterios y cálculos de emplazamiento. |
+| [data/fabricacion/](data/fabricacion/README.md) | Entradas, mediciones y fuentes de piezas, procesos y útiles. |
+| [data/distribucion-planta/fuentes/](data/distribucion-planta/fuentes/) | Fuentes de distribución y organización espacial. |
+| [data/cad/](data/cad/README.md) | Archivos STEP, parámetros derivados y límites de uso. |
 | [scripts/](scripts/) y [src/](src/) | Cálculos auxiliares y evaluador heredado de emplazamientos. |
-| `Data/<ámbito>/resultados/` | Salidas de los cálculos de cada ámbito; las de emplazamiento se generan con los comandos indicados abajo. |
+| `data/<ámbito>/resultados/` | Salidas de los cálculos de cada ámbito; las de emplazamiento se generan con los comandos indicados abajo. |
 | [tests/](tests/) | Pruebas del código y de reproducción. |
 | [docs/](docs/) y [specs/](specs/ESPECIFICACION.md) | Alcance, decisiones técnicas y contratos de los cálculos. |
 
@@ -93,8 +93,8 @@ Encajes conceptuales de las alternativas, incluido el detalle de Magaz:
 .\scripts\uv.ps1 run --locked --group geometria python scripts/calcular_encajes_finalistas.py
 ```
 
-Estos comandos sobrescriben sus salidas en `Data/emplazamiento/resultados/`. El
-[README de emplazamiento](Data/emplazamiento/README.md#reproducción) explica las
+Estos comandos sobrescriben sus salidas en `data/emplazamiento/resultados/`. El
+[README de emplazamiento](data/emplazamiento/README.md#reproducción) explica las
 entradas, las salidas y los demás cálculos. El evaluador antiguo de diez
 indicadores y `calcular_encaje_magaz.py`, basado en tres parcelas, se conservan
 como auxiliares; sus salidas no representan la comparación actual.
@@ -122,13 +122,13 @@ Para compilar la memoria necesitas LaTeX y `latexmk`. El comando está en las
 
 Para consultar datos sin abrir los archivos completos, usa la
 [consulta mediante SQLite](docs/busqueda-contexto.md), que abarca los ámbitos de
-`Data/`. Sus documentos se leen y escriben en el
+`data/`. Sus documentos se leen y escriben en el
 [almacén canónico](docs/almacen-datos.md), con base activa fuera de Google Drive
 y una copia cerrada portable en Git. Las antiguas rutas `.json` son
 identificadores lógicos; los archivos han sido retirados.
 Para las vistas especializadas de emplazamiento se conserva la
 [consulta selectiva de JSON](specs/SPEC-003-consulta-selectiva-json.md). Su
-evaluación (`Data/consulta-json/resultados/evaluacion.json`, identificador en SQLite) compara las consultas breves
+evaluación (`data/consulta-json/resultados/evaluacion.json`, identificador en SQLite) compara las consultas breves
 y completas. Los criterios sobre las entradas están en
 [datos del caso](docs/criterio-inicial-modelado-evaluacion.md#orientación-general).
 

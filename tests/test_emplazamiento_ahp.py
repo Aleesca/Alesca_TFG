@@ -515,7 +515,7 @@ def test_cli_trace_does_not_publish_personal_directories(
     ubicacion, tmp_path, monkeypatch
 ):
     repo = Path(__file__).resolve().parents[1]
-    relativa = Path("Data/emplazamiento/entradas-ahp.xlsx")
+    relativa = Path("data/emplazamiento/entradas-ahp.xlsx")
     entrada = relativa if ubicacion == "relativa" else repo / relativa
     esperada = relativa.as_posix()
     if ubicacion == "externa":

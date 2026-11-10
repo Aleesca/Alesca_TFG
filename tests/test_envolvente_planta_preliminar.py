@@ -20,8 +20,8 @@ def entradas():
     return [
         _datos_sqlite.load(ROOT / p)
         for p in (
-            "Data/emplazamiento/envolvente-planta-preliminar.json",
-            "Data/emplazamiento/resultados/almacenamiento-preliminar.json",
+            "data/emplazamiento/envolvente-planta-preliminar.json",
+            "data/emplazamiento/resultados/almacenamiento-preliminar.json",
         )
     ]
 

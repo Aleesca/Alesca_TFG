@@ -6,9 +6,9 @@ deban abrirse ni volver a generarse. Se conservan campos, tipos, orden de listas
 y objetos, condiciones, fuentes y referencias; no se han descartado registros
 por considerarlos poco útiles ni recalculado resultados históricos.
 
-El material físico se agrupa por ámbito dentro de `Data/`. Cada ámbito tiene
+El material físico se agrupa por ámbito dentro de `data/`. Cada ámbito tiene
 su subcarpeta `resultados/` cuando corresponde; por ejemplo,
-`Data/emplazamiento/resultados/` y `Data/fabricacion/resultados/`. Las claves
+`data/emplazamiento/resultados/` y `data/fabricacion/resultados/`. Las claves
 históricas `data/` y `results/` siguen aceptándose en el almacén para conservar
 huellas y referencias; también se aceptan las rutas actuales por ámbito.
 
@@ -20,7 +20,7 @@ La ruta se calcula con el directorio del usuario y una identidad de la raíz del
 repositorio; otra copia utiliza su propia base. Nunca se abre como base activa
 un archivo bajo Google Drive.
 
-`Data/almacen/datos.sqlite.gz` es una copia SQLite cerrada, comprimida y
+`data/almacen/datos.sqlite.gz` es una copia SQLite cerrada, comprimida y
 versionada en Git. No contiene journals ni conexiones activas. Al faltar la
 base local o cambiar la copia portable (por ejemplo tras un checkout), Python
 la restaura y comprueba su integridad. La copia portable es la autoridad para
@@ -78,7 +78,7 @@ ambos añaden los módulos del proyecto al entorno del proceso.
 .\scripts\uv.ps1 run --locked python scripts/gestionar_datos.py estado
 .\scripts\uv.ps1 run --locked python scripts/gestionar_datos.py verificar
 .\scripts\uv.ps1 run --locked python scripts/buscar_contexto.py "CUL-01.1" --limite 5
-.\scripts\uv.ps1 run --locked python scripts/buscar_contexto.py --leer Data/fabricacion/resultados/recuento-puestos.json --pointer /puestos/0
+.\scripts\uv.ps1 run --locked python scripts/buscar_contexto.py --leer data/fabricacion/resultados/recuento-puestos.json --pointer /puestos/0
 ```
 
 La verificación contrasta integridad SQLite, relaciones declaradas, valores y

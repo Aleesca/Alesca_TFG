@@ -10,8 +10,8 @@ from pathlib import Path
 import almacen_datos as _datos_sqlite
 
 ROOT = Path(__file__).resolve().parents[1]
-BASE = "Data/definicion-piezas/resultados/"
-SOURCES = "Data/fabricacion/fuentes/preformas-fabricabilidad/"
+BASE = "data/definicion-piezas/resultados/"
+SOURCES = "data/fabricacion/fuentes/preformas-fabricabilidad/"
 
 
 def read(path):

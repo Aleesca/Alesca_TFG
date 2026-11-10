@@ -8,9 +8,9 @@ from pathlib import Path
 import almacen_datos as _datos_sqlite
 
 ROOT = Path(__file__).resolve().parents[1]
-BALANCE = "Data/emplazamiento/resultados/balance-criterios.json"
-SALIDA = "Data/emplazamiento/resultados/sensibilidad-ahp.json"
-MATRIX = "Data/emplazamiento/comparacion-criterios.json"
+BALANCE = "data/emplazamiento/resultados/balance-criterios.json"
+SALIDA = "data/emplazamiento/resultados/sensibilidad-ahp.json"
+MATRIX = "data/emplazamiento/comparacion-criterios.json"
 ACADEMIC_MODE = "seleccion_academica_con_condiciones"
 STRICT_MODE = "admisibilidad_previa_estricta"
 CAMBIOS = (-0.2, -0.1, 0.1, 0.2)
@@ -307,7 +307,7 @@ def main():
         balance,
         _datos_sqlite.load(ROOT / MATRIX),
     )
-    source = "Data/emplazamiento/juicios-ahp.json"
+    source = "data/emplazamiento/juicios-ahp.json"
     _, notas = cargar_balance(balance)
     resultado["sensibilidad_juicios"] = sensibilidad_juicios(
         _datos_sqlite.load(ROOT / source), notas

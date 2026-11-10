@@ -16,7 +16,7 @@ SPEC.loader.exec_module(MODULE)
 
 
 def entradas():
-    config = _datos_sqlite.load(ROOT / "Data/emplazamiento/entregas-cliente-2025.json")
+    config = _datos_sqlite.load(ROOT / "data/emplazamiento/entregas-cliente-2025.json")
     calendario = _datos_sqlite.load(ROOT / config["calendario_productivo"])
     return config, calendario
 

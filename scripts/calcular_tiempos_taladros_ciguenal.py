@@ -9,9 +9,9 @@ from pathlib import Path
 import almacen_datos as _datos_sqlite
 
 ROOT = Path(__file__).resolve().parents[1]
-GEOMETRY = ROOT / "Data/fabricacion/comprobacion-conductos.json"
-CATALOG = ROOT / "Data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-2026-10-28.json"
-OUTPUT = ROOT / "Data/fabricacion/tiempos-taladros-ciguenal-preliminares.json"
+GEOMETRY = ROOT / "data/fabricacion/comprobacion-conductos.json"
+CATALOG = ROOT / "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-2026-10-28.json"
+OUTPUT = ROOT / "data/fabricacion/tiempos-taladros-ciguenal-preliminares.json"
 
 
 def main():
@@ -37,7 +37,7 @@ def main():
     maximum = sum(60 * x["carrera_extrema_modelo_120_mm"] / (feed * 0.8) for x in bores)
     result = {
         "estado": "estimacion_parcial_candidata_no_adoptada",
-        "fuentes": ["Data/fabricacion/comprobacion-conductos.json", "Data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-2026-10-28.json"],
+        "fuentes": ["data/fabricacion/comprobacion-conductos.json", "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-2026-10-28.json"],
         "recalculo": "scripts/uv.ps1 run --locked python scripts/calcular_tiempos_taladros_ciguenal.py",
         "metodo": "Trasladar como hipótesis el avance de la consulta representativa de taladro largo a cada boca. Carrera desde la boca nominal hasta el extremo de punta: distancia al nudo + 5 mm de cilindro + radio/tan(ángulo/2). Tiempo de avance = carrera/avance lineal. Se suma cada boca secuencialmente.",
         "avance_nominal_mm_min": feed, "bocas": bores,

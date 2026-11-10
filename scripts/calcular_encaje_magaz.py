@@ -23,8 +23,8 @@ from shapely.ops import unary_union
 from fuentes_externas import ruta_fuente
 
 ROOT = Path(__file__).resolve().parents[1]
-CONFIG = "Data/emplazamiento/encaje-magaz.json"
-OUTPUT = ROOT / "Data/emplazamiento/resultados"
+CONFIG = "data/emplazamiento/encaje-magaz.json"
+OUTPUT = ROOT / "data/emplazamiento/resultados"
 NS = {
     "g": "http://www.opengis.net/gml/3.2",
     "cp": "http://inspire.ec.europa.eu/schemas/cp/4.0",
@@ -342,8 +342,8 @@ def calculate(config):
         config["fuente_almacen"],
         config["fuente_envolvente"],
         config["fuentes"],
-        "Data/emplazamiento/fuentes/magaz-ficha-icecyl.pdf",
-        "Data/emplazamiento/capturas/magaz-m2-agrupada-catastro.png",
+        "data/emplazamiento/fuentes/magaz-ficha-icecyl.pdf",
+        "data/emplazamiento/capturas/magaz-m2-agrupada-catastro.png",
         "pyproject.toml",
         "uv.lock",
         *[p["gml"] for p in config["parcelas"]],

@@ -1,4 +1,4 @@
-"""Consultas acotadas sobre el almacén SQLite canónico de Data/results."""
+"""Consultas acotadas sobre el almacén SQLite canónico de data/results."""
 
 import argparse
 import json

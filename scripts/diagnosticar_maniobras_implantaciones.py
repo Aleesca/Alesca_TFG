@@ -22,12 +22,12 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import calcular_encajes_finalistas as encajes
 import calcular_maniobras_preliminares as motor
 
-CONFIG = ROOT / "Data/emplazamiento/encajes-finalistas.json"
-VEHICLES = ROOT / "Data/emplazamiento/vehiculos-preliminares.json"
-OUTPUT = ROOT / "Data/emplazamiento/resultados/diagnostico-maniobras-implantaciones.json"
-SUMMARY = ROOT / "Data/emplazamiento/resultados/diagnostico-maniobras-implantaciones-resumen.json"
-ROUTES = ROOT / "Data/emplazamiento/trazados-maniobras-preliminares.json"
-FIGURE_PNG = ROOT / "Data/emplazamiento/resultados/figuras/maniobras-implantaciones-ems.png"
+CONFIG = ROOT / "data/emplazamiento/encajes-finalistas.json"
+VEHICLES = ROOT / "data/emplazamiento/vehiculos-preliminares.json"
+OUTPUT = ROOT / "data/emplazamiento/resultados/diagnostico-maniobras-implantaciones.json"
+SUMMARY = ROOT / "data/emplazamiento/resultados/diagnostico-maniobras-implantaciones-resumen.json"
+ROUTES = ROOT / "data/emplazamiento/trazados-maniobras-preliminares.json"
+FIGURE_PNG = ROOT / "data/emplazamiento/resultados/figuras/maniobras-implantaciones-ems.png"
 FIGURE_PDF = ROOT / "TFG_Memoria/Figuras/emplazamiento/maniobras-implantaciones-ems.pdf"
 POSITION_TOL = 0.1
 POSE_SAVE_INTERVAL_M = 1.0
@@ -603,8 +603,8 @@ def main():
         "estado": "comparación falsable de retrocesos a los frentes del almacén; no es validación de accesibilidad ni operación autorizada",
         "resolucion_m": 0.1,
         "tolerancia_posicional_m": POSITION_TOL,
-        "fuentes_geometricas": ["Data/emplazamiento/encajes-finalistas.json", "Data/emplazamiento/vehiculos-preliminares.json", "Data/emplazamiento/trazados-maniobras-preliminares.json"],
-        "figuras": ["Data/emplazamiento/resultados/figuras/maniobras-implantaciones-ems.png", "TFG_Memoria/Figuras/emplazamiento/maniobras-implantaciones-ems.pdf"],
+        "fuentes_geometricas": ["data/emplazamiento/encajes-finalistas.json", "data/emplazamiento/vehiculos-preliminares.json", "data/emplazamiento/trazados-maniobras-preliminares.json"],
+        "figuras": ["data/emplazamiento/resultados/figuras/maniobras-implantaciones-ems.png", "TFG_Memoria/Figuras/emplazamiento/maniobras-implantaciones-ems.pdf"],
         "nota_radio": "Se informa el menor radio de curvatura de tractor prescrito en estas trazas. Ninguna fuente de vehículo empleada publica radio mínimo del conjunto; no es radio reglamentario ni certificado.",
         "alternativas": reports,
     }

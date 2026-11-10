@@ -76,7 +76,7 @@ def retire():
     """Retira solo después de cotejar TODOS los originales presentes."""
     verify()
     paths = []
-    for area in ("Data",):
+    for area in ("data",):
         for path in sorted((datos.ROOT / area).rglob("*.json")):
             if path.is_symlink() or datos.logical_name(path) is None:
                 raise ValueError(f"Ruta no permitida: {path}")
@@ -90,7 +90,7 @@ def retire():
 
 def import_export():
     """Importa las salidas concretas de IronPython tras finalizar el exportador."""
-    folder = datos.ROOT / "Data/definicion-piezas/resultados/mallas/export-calculix"
+    folder = datos.ROOT / "data/definicion-piezas/resultados/mallas/export-calculix"
     names = (
         "malla4-caras-estaciones.json",
         "malla6-caras-estaciones.json",

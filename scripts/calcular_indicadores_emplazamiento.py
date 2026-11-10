@@ -8,10 +8,10 @@ from pathlib import Path
 import almacen_datos as _datos_sqlite
 
 ROOT = Path(__file__).resolve().parents[1]
-REGISTER = "Data/emplazamiento/identificacion-inmuebles.json"
-ROADS = "Data/emplazamiento/red-logistica.json"
-WEATHER = "Data/emplazamiento/humedad-era5-1991-2020.json.gz"
-HUMIDITY_SUMMARY = "Data/emplazamiento/humedad-era5-1991-2020-resumen.json"
+REGISTER = "data/emplazamiento/identificacion-inmuebles.json"
+ROADS = "data/emplazamiento/red-logistica.json"
+WEATHER = "data/emplazamiento/humedad-era5-1991-2020.json.gz"
+HUMIDITY_SUMMARY = "data/emplazamiento/humedad-era5-1991-2020-resumen.json"
 
 
 def road_indicators(data, ids):
@@ -313,7 +313,7 @@ def main():
             ]
         },
     }
-    _datos_sqlite.save(ROOT / "Data/emplazamiento/resultados/indicadores-emplazamiento.json", result, ensure_ascii=False, indent=2, encoding="utf-8", suffix='\n')
+    _datos_sqlite.save(ROOT / "data/emplazamiento/resultados/indicadores-emplazamiento.json", result, ensure_ascii=False, indent=2, encoding="utf-8", suffix='\n')
     _datos_sqlite.save(ROOT / HUMIDITY_SUMMARY, humidity_reading(humidity), ensure_ascii=False, indent=2, encoding="utf-8", suffix='\n')
 
 

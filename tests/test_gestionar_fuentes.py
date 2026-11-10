@@ -319,7 +319,7 @@ def test_hook_lee_catalogo_de_snapshot_staged_y_rechaza_json(library, tmp_path):
     import sqlite3
 
     repo = library.root
-    snapshot = repo / "Data/almacen/datos.sqlite.gz"
+    snapshot = repo / "data/almacen/datos.sqlite.gz"
     snapshot.parent.mkdir()
     temporary = tmp_path / "snapshot.sqlite"
     db = sqlite3.connect(temporary)
@@ -332,7 +332,7 @@ def test_hook_lee_catalogo_de_snapshot_staged_y_rechaza_json(library, tmp_path):
         db.close()
     snapshot.write_bytes(gzip.compress(temporary.read_bytes()))
     M.git(repo, "init", "-q")
-    M.git(repo, "add", "Data/almacen/datos.sqlite.gz")
+    M.git(repo, "add", "data/almacen/datos.sqlite.gz")
     # La copia de trabajo rota no debe sustituir a la copia staged validada.
     snapshot.write_bytes(b"copia de trabajo invalida")
     assert M.validate_staged(repo)["resultado"] == "indice_valido"
@@ -419,5 +419,5 @@ def test_ruta_fuente_busca_en_la_carpeta_del_sistema(tmp_path, monkeypatch):
     monkeypatch.setattr(F, "ROOT", tmp_path / "repo")
     monkeypatch.setattr(F.sys, "platform", "linux")
     monkeypatch.setitem(F.ALMACENES, "linux", store)
-    found = F.ruta_fuente("Data/fabricacion/fuentes/produccion/manual.pdf")
+    found = F.ruta_fuente("data/fabricacion/fuentes/produccion/manual.pdf")
     assert found == original

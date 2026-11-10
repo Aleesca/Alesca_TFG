@@ -8,8 +8,8 @@ import almacen_datos as _datos_sqlite
 from fuentes_externas import ruta_fuente
 
 ROOT = Path(__file__).resolve().parents[1]
-CONFIG = "Data/emplazamiento/produccion-preliminar.json"
-REGISTER = "Data/emplazamiento/identificacion-inmuebles.json"
+CONFIG = "data/emplazamiento/produccion-preliminar.json"
+REGISTER = "data/emplazamiento/identificacion-inmuebles.json"
 
 
 def positive(value, name):
@@ -514,7 +514,7 @@ def main():
     """Guarda el balance funcional para el subconjunto con calendario propio."""
     config = _datos_sqlite.load(ROOT / CONFIG)
     result = calculate(config)
-    output = ROOT / "Data/emplazamiento/resultados/produccion-preliminar.json"
+    output = ROOT / "data/emplazamiento/resultados/produccion-preliminar.json"
     _datos_sqlite.save(output, result, indent=2, ensure_ascii=False, encoding="utf-8", suffix='\n')
 
 

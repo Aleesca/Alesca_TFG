@@ -19,7 +19,7 @@ SPEC.loader.exec_module(MODULE)
 
 
 def config():
-    return _datos_sqlite.load(ROOT / "Data/emplazamiento/almacenamiento-preliminar.json")["disposicion"]
+    return _datos_sqlite.load(ROOT / "data/emplazamiento/almacenamiento-preliminar.json")["disposicion"]
 
 
 @pytest.mark.parametrize("cantidad", [1, 101, 1406, 1607])
@@ -58,7 +58,7 @@ def test_cero_reserva_no_crea_almacen_ficticio():
 
 
 def test_resultado_no_declara_admisibilidad_ni_inventa_catastral():
-    cfg = _datos_sqlite.load(ROOT / "Data/emplazamiento/almacenamiento-preliminar.json")
+    cfg = _datos_sqlite.load(ROOT / "data/emplazamiento/almacenamiento-preliminar.json")
     reserva = _datos_sqlite.load(ROOT / cfg["reserva"])
     inmuebles = _datos_sqlite.load(ROOT / cfg["inmuebles"])
     resultado = MODULE.calcular(cfg, reserva, inmuebles)
@@ -69,7 +69,7 @@ def test_resultado_no_declara_admisibilidad_ni_inventa_catastral():
 
 
 def test_politica_cobertura_redondea_y_aplica_unidad_autorizada():
-    cfg = _datos_sqlite.load(ROOT / "Data/emplazamiento/almacenamiento-preliminar.json")
+    cfg = _datos_sqlite.load(ROOT / "data/emplazamiento/almacenamiento-preliminar.json")
     reserva = _datos_sqlite.load(ROOT / cfg["reserva"])
     cadencia = _datos_sqlite.load(ROOT / cfg["cadencia"])
     filas = [
@@ -110,7 +110,7 @@ def test_politica_cobertura_redondea_y_aplica_unidad_autorizada():
 
 
 def test_evidencia_operacion_deriva_pasillo_y_distingue_centros_de_carga():
-    cfg = _datos_sqlite.load(ROOT / "Data/emplazamiento/almacenamiento-preliminar.json")
+    cfg = _datos_sqlite.load(ROOT / "data/emplazamiento/almacenamiento-preliminar.json")
     evidencia = cfg["evidencia_operacion"]
     resultado = MODULE.calcular_evidencia_operacion(evidencia, [4.2])
     carga = resultado["carga_y_geometria"]
@@ -140,7 +140,7 @@ def test_evidencia_operacion_deriva_pasillo_y_distingue_centros_de_carga():
 
 
 def test_evidencia_operacion_no_da_por_acreditada_altura_de_nave():
-    cfg = _datos_sqlite.load(ROOT / "Data/emplazamiento/almacenamiento-preliminar.json")
+    cfg = _datos_sqlite.load(ROOT / "data/emplazamiento/almacenamiento-preliminar.json")
     resultado = MODULE.calcular_evidencia_operacion(cfg["evidencia_operacion"], [4.2])
     altura = resultado["carga_y_geometria"]["altura"]
 

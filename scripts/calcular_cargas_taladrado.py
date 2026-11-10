@@ -10,9 +10,9 @@ from pathlib import Path
 import almacen_datos as _datos_sqlite
 
 ROOT = Path(__file__).resolve().parents[1]
-GEOMETRY = ROOT / "Data/fabricacion/comprobacion-conductos.json"
-CATALOG = ROOT / "Data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-2026-10-28.json"
-OUTPUT = ROOT / "Data/fabricacion/cargas-taladrado-candidatas.json"
+GEOMETRY = ROOT / "data/fabricacion/comprobacion-conductos.json"
+CATALOG = ROOT / "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-2026-10-28.json"
+OUTPUT = ROOT / "data/fabricacion/cargas-taladrado-candidatas.json"
 
 
 def cross(a, b):
@@ -43,7 +43,7 @@ def main():
     assert len(bores) == 8
     result = {
         "estado": "cargas_candidatas_no_adoptadas",
-        "fuentes": ["Data/fabricacion/comprobacion-conductos.json", "Data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-2026-10-28.json"],
+        "fuentes": ["data/fabricacion/comprobacion-conductos.json", "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-2026-10-28.json"],
         "recalculo": "scripts/uv.ps1 run --locked python scripts/calcular_cargas_taladrado.py",
         "origen_referencia_mm": origin,
         "consulta": {"fuerza_avance_N": force, "par_corte_Nm": torque, "potencia_corte_kW": detail["potencia_corte_kW"], "rpm": detail["n_rpm"]},

@@ -44,7 +44,7 @@ def test_no_acepta_pares_ausentes_repetidos_ni_preferencias_sin_motivo():
 
 
 def test_jerarquia_conserva_criterios_y_reduce_prioridad_demanda():
-    config = _datos_sqlite.load(ROOT / "Data/emplazamiento/juicios-ahp.json")
+    config = _datos_sqlite.load(ROOT / "data/emplazamiento/juicios-ahp.json")
     r = ponderar(config)
     assert len(r["pesos"]) == 15
     assert sum(r["pesos"].values()) == pytest.approx(1)

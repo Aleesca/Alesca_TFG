@@ -6,12 +6,12 @@ Los comandos de cálculo conservan esos identificadores como argumentos y
 guardan sus resultados en la base. Consultar según la [guía](../../docs/busqueda-contexto.md).
 
 La elección está reabierta, sin emplazamiento definitivo; su estado está en
-seleccion.json (`Data/emplazamiento/seleccion.json`).
+seleccion.json (`data/emplazamiento/seleccion.json`).
 El contrato está en [SPEC-001](../../specs/SPEC-001-evaluacion-emplazamientos-ahp.md).
 El estado de admisibilidad
 está en el [balance](../../TFG_Memoria/sections/emplazamiento/balance_decision.tex).
 El inventario interno conserva las candidaturas activas y sus antecedentes.
-preseleccion.json (`Data/emplazamiento/preseleccion.json`) delimita cuatro candidaturas conceptuales
+preseleccion.json (`data/emplazamiento/preseleccion.json`) delimita cuatro candidaturas conceptuales
 activas para la memoria: Magaz, PLATEA LI-1.7, PLAZA ALI-30 y Valcorba
 2.6.B12. A Reigosa P-08 se retiró por decisión autoral para priorizar margen
 de ampliación; no se declaró incompatible.
@@ -122,7 +122,7 @@ del cálculo:
 
 Los registros estructurados usados por los cálculos están en SQLite; sus
 rutas `.json` son identificadores lógicos. Los gráficos y las exportaciones
-auxiliares se generan en `Data/emplazamiento/resultados/` cuando se necesitan.
+auxiliares se generan en `data/emplazamiento/resultados/` cuando se necesitan.
 Las figuras incluidas en la memoria están en `TFG_Memoria/Figuras/`.
 
 `infraestructuras-inmuebles.json` distingue el uso publicado del contraste
@@ -143,11 +143,11 @@ bash scripts/uv.sh run --locked python scripts/actualizar_indicadores_reunion.py
 bash scripts/uv.sh run --locked python scripts/actualizar_precios_emplazamiento.py
 bash scripts/uv.sh run --locked python scripts/evaluar_comparacion_emplazamientos.py
 bash scripts/uv.sh run --locked python scripts/calcular_sensibilidad_ahp.py
-bash scripts/uv.sh run --locked python scripts/calcular_ponderaciones_emplazamiento.py Data/emplazamiento/mis_valoraciones.md --salida Data/emplazamiento/resultados/ponderaciones-directas.json --libro Data/emplazamiento/entradas-ahp.xlsx --inmuebles Data/emplazamiento/identificacion-inmuebles.json --comparacion Data/emplazamiento/resultados/comparacion-directa.json
-bash scripts/uv.sh run --locked python scripts/calcular_reserva_cierre.py Data/emplazamiento/entregas-cliente-2025.json --salida Data/emplazamiento/resultados/reserva-cierre.json
-bash scripts/uv.sh run --locked python scripts/calcular_cadencia_objetivo.py Data/emplazamiento/calendario-2025.json --salida Data/emplazamiento/resultados/cadencia-objetivo.json
+bash scripts/uv.sh run --locked python scripts/calcular_ponderaciones_emplazamiento.py data/emplazamiento/mis_valoraciones.md --salida data/emplazamiento/resultados/ponderaciones-directas.json --libro data/emplazamiento/entradas-ahp.xlsx --inmuebles data/emplazamiento/identificacion-inmuebles.json --comparacion data/emplazamiento/resultados/comparacion-directa.json
+bash scripts/uv.sh run --locked python scripts/calcular_reserva_cierre.py data/emplazamiento/entregas-cliente-2025.json --salida data/emplazamiento/resultados/reserva-cierre.json
+bash scripts/uv.sh run --locked python scripts/calcular_cadencia_objetivo.py data/emplazamiento/calendario-2025.json --salida data/emplazamiento/resultados/cadencia-objetivo.json
 bash scripts/uv.sh run --locked python scripts/calcular_escenarios_produccion.py
-bash scripts/uv.sh run --locked python src/emplazamiento_ahp.py Data/emplazamiento/entradas-ahp.xlsx --salida Data/emplazamiento/resultados/nueva-ejecucion
+bash scripts/uv.sh run --locked python src/emplazamiento_ahp.py data/emplazamiento/entradas-ahp.xlsx --salida data/emplazamiento/resultados/nueva-ejecucion
 ```
 
 La salida de `emplazamiento_ahp.py` reproduce el modelo anterior de diez indicadores.
@@ -167,7 +167,7 @@ ilustrados son 1.400 m² en Magaz, 4.556,29 m² en PLATEA, 2.444 m² en PLAZA y
 2.651 m² en Valcorba. En la variante auxiliar de Magaz con cuatro parcelas se
 ilustran 400 m², con distribución funcional pendiente. Las superficies no
 son máximos ni capacidad productiva acreditada.
-Guarda en SQLite `Data/emplazamiento/resultados/encajes-finalistas.json` y
+Guarda en SQLite `data/emplazamiento/resultados/encajes-finalistas.json` y
 `encajes-finalistas-resumen.json`, y genera los gráficos PDF y PNG en la carpeta
 de resultados. Las áreas de crecimiento comprobadas se
 leen en el resumen. El registro completo conserva los polígonos. No equivalen a toda la
@@ -175,7 +175,7 @@ superficie libre ni a capacidad máxima. El mismo cálculo exporta el detalle
 `encaje-magaz-ampliacion.{pdf,png}`. Las siluetas y la reserva circular
 no verifican barridos, capacidad de maniobra ni operación simultánea.
 `trazados-maniobras-preliminares.json` y
-`Data/emplazamiento/resultados/diagnostico-maniobras-implantaciones.json` miden el
+`data/emplazamiento/resultados/diagnostico-maniobras-implantaciones.json` miden el
 retroceso a los dos frentes del almacén y lo dejan como fallo. El veredicto
 de la variante base está en
 `diagnostico-maniobras-implantaciones-resumen.json`. Ese cálculo no
@@ -183,7 +183,7 @@ autoriza la operación ni certifica el barrido. La espera, el desacople, la
 emergencia y el enlace con la calle siguen abiertos.
 
 `calcular_encaje_magaz.py` y `encaje-magaz.*` conservan la base auxiliar de
-tres parcelas. `Data/emplazamiento/resultados/encaje-magaz-resumen.json` guarda el
+tres parcelas. `data/emplazamiento/resultados/encaje-magaz-resumen.json` guarda el
 balance de áreas. El registro completo conserva las coordenadas. Sus áreas, plano con anillo y cota rectangular no representan
 las configuraciones actuales. El contraste auxiliar de cuatro parcelas usa
 una nave en L de 10.395 m² y 400 m² de crecimiento; su distribución funcional

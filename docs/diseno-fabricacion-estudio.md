@@ -10,15 +10,15 @@ la inducción en planta y el montaje externo de guías y asientos.
 Los nominales de este documento no son una adopción de herramientas ni de
 condiciones de corte. Las rutas son dueñas de las secuencias y los tiempos.
 
-Los datos de cálculo (`Data/fabricacion/estudio-fabricacion.json`) son la
+Los datos de cálculo (`data/fabricacion/estudio-fabricacion.json`) son la
 definición numérica del estudio; los
-resultados geométricos (`Data/definicion-piezas/resultados/estudio-fabricacion-fusion.json`)
-y cálculos (`Data/definicion-piezas/resultados/estudio-fabricacion-calculos.json`)
+resultados geométricos (`data/definicion-piezas/resultados/estudio-fabricacion-fusion.json`)
+y cálculos (`data/definicion-piezas/resultados/estudio-fabricacion-calculos.json`)
 recogen las comprobaciones. Las [rutas](rutas-fabricacion.md)
 mantienen la secuencia y los puntos de parada.
 
 La ampliación de radios está en
-CUL-E-02 (`Data/definicion-piezas/resultados/radios-culata-fusion.json`), y los
+CUL-E-02 (`data/definicion-piezas/resultados/radios-culata-fusion.json`), y los
 requisitos de entrada y controles de lote en la
 [especificación de suministro](diseno-fabricacion-estudio.md#suministro-nominal-y-recepción).
 
@@ -44,13 +44,13 @@ etapa posterior del TFG. Montecarlo no convierte supuestos en medidas.
 ### Medios y modelos mecánicos
 
 La geometría se analiza mediante MCP Fusion, comprobando cuerpo, documento
-y revisión según la [base CAD](../Data/cad/README.md#base-para-las-operaciones-de-mecanizado).
+y revisión según la [base CAD](../data/cad/README.md#base-para-las-operaciones-de-mecanizado).
 ToolGuide aporta recomendaciones y Tool Library conjuntos que deben contrastarse.
-La cita permitida (`Data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/cita-permitida-2026-10-28.json`)
+La cita permitida (`data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/cita-permitida-2026-10-28.json`)
 fija los límites de las durezas de catálogo; no son durezas de suministro ni
 kc1 una fuerza del caso. La integración no soporta transferencia automática
 de torneado. Comprobar sesión y funciones cuando se ejecuten, sin presuponer
-su disponibilidad por una consulta histórica (`Data/fabricacion/fuentes/preformas-fabricabilidad/coroplus-preformas.json`).
+su disponibilidad por una consulta histórica (`data/fabricacion/fuentes/preformas-fabricabilidad/coroplus-preformas.json`).
 
 Para estudios mecánicos justificados, usar el modelo más sencillo que permita
 decidir: localización, equilibrio, contacto, esfuerzos y presiones en todos
@@ -89,9 +89,9 @@ Los balances siguientes de PF-CUL-02 conservan su alcance histórico.
 Fusion comprueba un sólido por preforma, contención completa de la entrega
 y diferencia booleana de material positivo. Los STEP se reimportan y se
 comparan en ambos sentidos. Los F3D y STEP están en
-[Data/cad/estudio](../Data/cad/estudio/).
+[data/cad/estudio](../data/cad/estudio/).
 
-Los balances geométricos (`Data/definicion-piezas/resultados/estudio-fabricacion-calculos.json`)
+Los balances geométricos (`data/definicion-piezas/resultados/estudio-fabricacion-calculos.json`)
 usaron densidades hipotéticas y sólidos identificados, no masas máximas de lote.
 La culata se comparó contra CUL-E-01: ese balance no se atribuye a CUL-E-02 ni
 PF-CUL-J. La columna de cigüeñal corresponde a P-CIG-5-C; el balance contra
@@ -134,8 +134,8 @@ cuerpo final para simular una preforma recibida.
 
 ## Referencias y amarres de estudio
 
-Los contactos y cargas nominales (`Data/fabricacion/estudio-fabricacion.json`)
-y su comprobación geométrica (`Data/definicion-piezas/resultados/estudio-fabricacion-fusion.json`)
+Los contactos y cargas nominales (`data/fabricacion/estudio-fabricacion.json`)
+y su comprobación geométrica (`data/definicion-piezas/resultados/estudio-fabricacion-fusion.json`)
 son la definición detallada. Localizar, apoyar y sujetar son funciones distintas;
 las referencias de proceso no son automáticamente datums de aceptación.
 
@@ -153,14 +153,14 @@ prueba deformación global y Hertz no cualifica el contacto rugoso real.
 El límite de compresión de 80 MPa es elección de estudio, no Rp0,2 de la tapa
 ni propiedad T5 medida. Los valores informativos de probetas EN 1706 no se
 convierten en presión admisible. El
-amarre de tapa (`Data/fabricacion/amarres-tapa-culata-2026-11-07.json`)
+amarre de tapa (`data/fabricacion/amarres-tapa-culata-2026-11-07.json`)
 contiene coordenadas y equilibrio sin corte, peso ni fricción; la
 [ruta de tapa](rutas-fabricacion.md#tapa-de-culata) concreta el orden y los traslados.
 
 ## Comunicaciones y acceso de herramientas
 
 Se adopta **P-CIG-5-C, revisión 1 de estudio**, en
-[ciguenal-estudio.f3d](../Data/cad/estudio/ciguenal-estudio.f3d). Conserva
+[ciguenal-estudio.f3d](../data/cad/estudio/ciguenal-estudio.f3d). Conserva
 las parejas y puntos de boca de P-CIG-5-B, pero cambia tres nudos para
 evitar salidas incidentales de la envolvente tolerada. No sobrescribe la
 copia anterior. Los nuevos ejes cambian la huella de boca; se aceptan aquí
@@ -185,7 +185,7 @@ rectificado es otra partida.
 Las envolventes solo encuentran la boca prevista y mantienen las redes separadas.
 Se descartaron nudos de las redes 1, 2 y 4 que cruzaban una cara vecina; la
 red 3 conserva el suyo. La conexión positiva incluye el recentrado en el
-cálculo (`Data/definicion-piezas/resultados/estudio-fabricacion-calculos.json`);
+cálculo (`data/definicion-piezas/resultados/estudio-fabricacion-calculos.json`);
 la esfera de una traza anterior que no lo descontaba no es el criterio vigente.
 Distancia a exterior no equivale a pared resistente, caudal o fatiga.
 
@@ -218,16 +218,16 @@ externo tendrá que comprobar el inserto real.
 
 PF-CUL-01 y PF-CIG-01 fueron definiciones por zonas, no los sólidos de entrada
 vigentes. Los códigos de zona y parámetros sin valor (`null`, no cero) están
-en preformas.json (`Data/definicion-piezas/resultados/preformas.json`), derivado por
+en preformas.json (`data/definicion-piezas/resultados/preformas.json`), derivado por
 [derivar_preformas_fabricabilidad.py](../scripts/derivar_preformas_fabricabilidad.py).
 CUL-E-01 añadió alojamientos y cajas; CUL-E-02 incorpora sus radios y llano.
 Las caras Fxxx solo valen para la revisión medida.
 
 | Antecedente | Resultado y razón para no adoptarlo | Evidencia |
 | --- | --- | --- |
-| P-CIG-5-A, un cilindro recto por pareja | Los cuatro candidatos cruzan caras incidentales. No mantienen solo las dos bocas previstas | Cribado histórico (`Data/definicion-piezas/resultados/fabricabilidad-fusion.json`) |
-| P-CIG-5-B inicial, tres tramos sobre ejes originales | El sondeo discreto no acredita acceso, cierre ni contención. En B-1 hay salidas ajenas; B-2 alcanza otra galería; B-4 incluye un acuerdo; B-3 no acredita el disco completo | Accesos (`Data/definicion-piezas/resultados/accesos-ciguenal-fusion.json`) |
-| P-CIG-5-B, revisión geométrica 2 | Dos taladros por red sustituyen el tramo intermedio y eliminan el acceso auxiliar, pero no incorporan la envolvente tolerada posterior | Revisión de diseño (`Data/definicion-piezas/resultados/revision-ciguenal-diseno.json`) |
+| P-CIG-5-A, un cilindro recto por pareja | Los cuatro candidatos cruzan caras incidentales. No mantienen solo las dos bocas previstas | Cribado histórico (`data/definicion-piezas/resultados/fabricabilidad-fusion.json`) |
+| P-CIG-5-B inicial, tres tramos sobre ejes originales | El sondeo discreto no acredita acceso, cierre ni contención. En B-1 hay salidas ajenas; B-2 alcanza otra galería; B-4 incluye un acuerdo; B-3 no acredita el disco completo | Accesos (`data/definicion-piezas/resultados/accesos-ciguenal-fusion.json`) |
+| P-CIG-5-B, revisión geométrica 2 | Dos taladros por red sustituyen el tramo intermedio y eliminan el acceso auxiliar, pero no incorporan la envolvente tolerada posterior | Revisión de diseño (`data/definicion-piezas/resultados/revision-ciguenal-diseno.json`) |
 
 Los rayos históricos se consultaron sobre el original con galerías curvas.
 La API solo devuelve el primer impacto por cara: no acredita contención
@@ -240,15 +240,15 @@ ciegos. Los booleanos contrastaron boca, solape e independencia; las particiones
 de caras no multiplican taladros. Su aproximación cilíndrica no incluía máquina
 ni portaherramientas elegido. P-CIG-5-C incorpora después envolventes de error.
 Hidráulica, fatiga, espesor resistente y limpieza física no quedan validados.
-Los antecedentes de fabricabilidad (`Data/definicion-piezas/resultados/fabricabilidad-fusion.json`)
-y las fuentes [FEUER y J-STAGE](../Data/fabricacion/fuentes/preformas-fabricabilidad/)
+Los antecedentes de fabricabilidad (`data/definicion-piezas/resultados/fabricabilidad-fusion.json`)
+y las fuentes [FEUER y J-STAGE](../data/fabricacion/fuentes/preformas-fabricabilidad/)
 conservan métodos, localizadores y límites, sin transferir resultados de probetas.
 
 ## Radios y llano de las cajas de culata
 
 Se define **CUL-E-02, revisión 1 de estudio**, en
-[culata-radios-estudio.f3d](../Data/cad/estudio/culata-radios-estudio.f3d) y
-[STEP](../Data/cad/estudio/culata-radios-estudio.step). Conserva los ocho
+[culata-radios-estudio.f3d](../data/cad/estudio/culata-radios-estudio.f3d) y
+[STEP](../data/cad/estudio/culata-radios-estudio.step). Conserva los ocho
 ejes, cajas Ø31/35 y planos de fondo de CUL-E-01. Añade R0,08 mm en la
 unión pared exterior–fondo y R0,02 mm en la transición interior hacia la
 cámara Ø30/34. La traza identifica las caras y tokens de ambas transiciones.
@@ -274,7 +274,7 @@ no se demuestra su retención.
 
 La longitud axial de la cara cilíndrica, leída en el mismo cuerpo el
 2026-10-27, está en
-longitudes-cule02.json (`Data/definicion-piezas/resultados/longitudes-cule02.json`).
+longitudes-cule02.json (`data/definicion-piezas/resultados/longitudes-cule02.json`).
 Los cuatro ejes de cada familia coinciden por debajo de 0,001 mm. Redondeadas
 a esa cifra:
 
@@ -309,7 +309,7 @@ misma regla de banda de guarda aplicada a sus máximos. La capacidad real
 de mecanizado y de esa medición aún no está demostrada.
 El nominal exterior de 0,080 mm reserva 0,020 mm frente a su máximo de
 0,100 mm, en lugar de situar el nominal en el límite de aceptación. Los
-parámetros de radios (`Data/fabricacion/radios-culata.json`) guardan estos
+parámetros de radios (`data/fabricacion/radios-culata.json`) guardan estos
 valores y las cuotas U de radio y ancho.
 
 Faltan el radio/chaflán del inserto conjugado, su zona de contacto, ajuste,
@@ -317,7 +317,7 @@ material y condiciones de montaje. Por ello el llano del cuerpo queda
 definido, pero no se acredita que el inserto apoye sobre él ni su retención.
 No se convierte el nominal CAD en una medida de pieza física.
 
-La verificación de revisiones (`Data/definicion-piezas/resultados/revision-entrega-fusion.json`)
+La verificación de revisiones (`data/definicion-piezas/resultados/revision-entrega-fusion.json`)
 registra la correspondencia comprobada el 2026-10-27 entre los originales
 Culata v3 y Ciguenal v1 y las copias de entrega. Esa correspondencia de
 cuerpos no acredita el ensamblaje completo ni la revisión actual de la nube.
@@ -342,7 +342,7 @@ de pieza conforme. La geometría CAD nominal no sustituye la metrología.
 | Limpieza final | Residuo extraíble ≤5 mg/culata y ≤1 mg/cigüeñal; ninguna partícula metálica ≥100 µm ni otra ≥200 µm | Extracción y medida, blanco ≤10 %, recuperación ≥90 % y decaimiento ≤10 %, elegidos como criterios de estudio. Secado y películas requieren comprobación separada |
 | Equilibrado | Rotor rígido desnudo, sin accesorios ni masas bob, G = 2,5 mm/s a 6.000 min⁻¹ como hipótesis | Medir desequilibrio residual en ambos planos; corregir solo dentro de las zonas autorizadas y volver a medir antes del lavado |
 
-El Ra ≤0,8 µm queda en el plano inferior y en guías y cajas. Para los dos laterales de gases se aplica Ra ≤1,6 µm con cuota U ≤0,2 µm: el usuario confirmó el criterio ya registrado al resolver la discrepancia entre este texto y los datos. Es una hipótesis de acabado e inspección para las futuras interfaces de colector y junta, no una especificación de fabricante ni una prueba de estanqueidad; se contrastará cuando se definan esas interfaces. Su criterio y regla de aceptación (`Data/fabricacion/estudio-fabricacion.json`) son los del estudio. El Ra ≤0,20 µm queda en apoyos y muñequillas. Cierres, distribución, extremos y taladros no reciben un Ra de familia: la tabla no se lo asigna, y copiar el de otra zona lo convertiría en objetivo.
+El Ra ≤0,8 µm queda en el plano inferior y en guías y cajas. Para los dos laterales de gases se aplica Ra ≤1,6 µm con cuota U ≤0,2 µm: el usuario confirmó el criterio ya registrado al resolver la discrepancia entre este texto y los datos. Es una hipótesis de acabado e inspección para las futuras interfaces de colector y junta, no una especificación de fabricante ni una prueba de estanqueidad; se contrastará cuando se definan esas interfaces. Su criterio y regla de aceptación (`data/fabricacion/estudio-fabricacion.json`) son los del estudio. El Ra ≤0,20 µm queda en apoyos y muñequillas. Cierres, distribución, extremos y taladros no reciben un Ra de familia: la tabla no se lo asigna, y copiar el de otra zona lo convertiría en objetivo.
 
 La reserva de rectificado es 0,30±0,05 mm radial y el recentrado máximo
 0,10 mm: retirada local extrema de 0,15–0,45 mm. Una capa previa hipotética
@@ -357,7 +357,7 @@ los máximos medidos son 53,08 y 46,13 g·mm. Esta asignación de tolerancias
 no simula el desequilibrio inicial ni demuestra comportamiento rígido.
 
 Para el CAD nominal se adopta la corrección de estudio de
-equilibrado-estudio.json (`Data/fabricacion/equilibrado-estudio.json`):
+equilibrado-estudio.json (`data/fabricacion/equilibrado-estudio.json`):
 un fresado radial de fondo plano Ø7,4 × 4 mm en el primer plano y tres en el
 segundo, con ángulos y centros registrados en ese archivo. El límite previo
 de dos era una elección de cribado, no una regla universal. Los cuatro
@@ -372,17 +372,17 @@ de cualquier variación y se vuelve a medir después de corregir.
 
 SUM-PF-01 es una especificación de estudio: no hay suministro cualificado,
 certificados ni ensayos del proyecto. Los
-datos de suministro (`Data/fabricacion/suministro-preformas.json`) conservan
+datos de suministro (`data/fabricacion/suministro-preformas.json`) conservan
 la especificación completa y sus muestras; la
-derivación de recepción (`Data/definicion-piezas/resultados/suministro-preformas.json`)
+derivación de recepción (`data/definicion-piezas/resultados/suministro-preformas.json`)
 relaciona zonas y reservas. La correspondencia EN y propiedades T5 se acuerdan
 con el proveedor, sin atribuir mínimos T6 a T5. No se adopta un catálogo de defectos.
 
 ## Definición lateral adoptada para la culata
 
-Se adopta PF-CUL-J, [preforma-culata-juntas.step](../Data/cad/estudio/preforma-culata-juntas.step),
+Se adopta PF-CUL-J, [preforma-culata-juntas.step](../data/cad/estudio/preforma-culata-juntas.step),
 para CUL-01.3. Contiene íntegramente CUL-E-02 y conserva las demás reservas.
-La definición de interfaces (`Data/fabricacion/interfaces-laterales-culata.json`)
+La definición de interfaces (`data/fabricacion/interfaces-laterales-culata.json`)
 limita los 2 mm normales de reserva al pad X=−535,919…−103,919,
 Z=7…53,5 mm y al disco Ø16 en X=−550, Z=30 de cada lado para el apoyo B.
 El resto de F004/F251 y los rebajes R6 conservan el nominal colado.
@@ -401,10 +401,10 @@ cualificación física pertenecen a la implantación industrial, fuera del TFG.
 ## Reserva local de la transición del quinto apoyo
 
 Como desarrollo autorizado del estudio se genera un
-[derivado separado](../Data/cad/estudio/estados-ciguenal-propuesta-A/preforma-reserva-local-cono.step)
+[derivado separado](../data/cad/estudio/estados-ciguenal-propuesta-A/preforma-reserva-local-cono.step)
 con reserva local para terminar por torneado el cono X=[−78;−76], R32→R30.
 Los originales PF-CIG-02 y el objetivo final permanecen intactos. El
-JSON geométrico (`Data/fabricacion/geometria-montaje-excentrico-fusion.json`),
+JSON geométrico (`data/fabricacion/geometria-montaje-excentrico-fusion.json`),
 `transicion_quinto_apoyo/reserva_local_autorizada`, contiene la comprobación.
 La unión prolonga R34,5 hasta X=−78,5 y coloca un cono de 45° hasta
 X=−75, R31. Ese milímetro axial de labio cubre la normal en el extremo
@@ -417,7 +417,7 @@ a recepción. Con U≤0,05, exigir medida normal ≥0,333 mm, incluidos extremos
 Ese margen permite saneado; no es reserva de rectificado ni capacidad
 demostrada del forjador. Comprobar además continuidad, piel y defectos tras
 retirar material. Los cinco estados preparados de propuesta A incorporan
-esta reserva en [reserva-local](../Data/cad/estudio/estados-ciguenal-propuesta-A/reserva-local/).
+esta reserva en [reserva-local](../data/cad/estudio/estados-ciguenal-propuesta-A/reserva-local/).
 Cada uno conserva el objetivo y supera las 21 normales antes y después de
 reimportar STEP. Esto no cualifica suministro o acabado.
 
@@ -433,7 +433,7 @@ conserva las equivalencias candidatas y la alternativa T6 sin aprobar. La
 fuente nueva de aluminio solo lista lingote para refundición: no garantiza
 una culata T5. Ovako publica propiedades dependientes de sección para
 barra +QT; tampoco garantiza este forjado. Véanse las copias y límites en
-el registro de fuentes (`Data/fabricacion/fuentes/cierre-diseno/fuentes.json`).
+el registro de fuentes (`data/fabricacion/fuentes/cierre-diseno/fuentes.json`).
 
 Se eligen los siguientes **objetivos de compra del estudio**, sujetos a
 viabilidad. No son propiedades medidas ni mínimos atribuidos a una norma:
@@ -540,9 +540,9 @@ interfaces y no se obtienen de esta recepción de preformas.
 Reproducción: `scripts/uv.ps1 run --locked python scripts/verificar_suministro_preformas.py`.
 ## Estado de las comprobaciones de rigidez
 
-Las entradas de rigidez (`Data/fabricacion/rigidez-amarres.json`), el
+Las entradas de rigidez (`data/fabricacion/rigidez-amarres.json`), el
 [cálculo reproducible](../scripts/calcular_rigidez_amarres.py) y sus
-resultados (`Data/definicion-piezas/resultados/rigidez-amarres.json`) sustituyen la
+resultados (`data/definicion-piezas/resultados/rigidez-amarres.json`) sustituyen la
 adopción anterior de UTIL-CUL-01/UTIL-CIG-01R. Son modelos, no ensayos.
 Usan módulos hipotéticos de 70 GPa para aluminio y 210 GPa para acero,
 sin atribuirlos a propiedades medidas T5 ni a una barra de catálogo.
@@ -567,13 +567,13 @@ estudio, no exigencia universal. Equilibrio y reacciones positivas no prueban ri
 | Límite de rigidez de contacto muy alta | No cierra el diámetro. No permite resolverlo engrosando la bancada ni bajar fuerzas para cumplir |
 | Elasticidad sólida de culata | Hay mallas auditadas, sin solución de corte acreditada ni comparación de deformaciones convergidas. No declara capacidad ni prueba imposibilidad de fabricación |
 
-Las lunetas y zapatas propuestas (`Data/definicion-piezas/resultados/revision-amarre-ciguenal.json`)
+Las lunetas y zapatas propuestas (`data/definicion-piezas/resultados/revision-amarre-ciguenal.json`)
 siguen como `propuesta_no_adoptada`, sin ensamblaje CAD comprobado. La viga
 no transmite entre islas ni resuelve pared local; no sustituye el sólido 3D.
-La auditoría de mallas (`Data/definicion-piezas/resultados/mallas/export-calculix/auditoria-mallas-calculix.json`)
+La auditoría de mallas (`data/definicion-piezas/resultados/mallas/export-calculix/auditoria-mallas-calculix.json`)
 comprueba conectividades/jacobianos, no elasticidad ni independencia de malla.
-El caso sólido (`Data/fabricacion/deformacion-util-cul-02.json`) y su
-resultado (`Data/definicion-piezas/resultados/deformacion-util-cul-02.json`) conservan
+El caso sólido (`data/fabricacion/deformacion-util-cul-02.json`) y su
+resultado (`data/definicion-piezas/resultados/deformacion-util-cul-02.json`) conservan
 precargas y reparto de corte supuesto. No hay repetibilidad ni medida de mesa,
 uniones, rugosidad o módulo real. Una estación no representa todas las demás.
 Estos antecedentes no encargan reanudar FEM ni condicionan el cierre nominal de culata.
@@ -585,7 +585,7 @@ servicio del motor, retención de insertos, sellado, hidráulica o fatiga.
 Planos de proveedor, capacidad de herramienta y cualificación física no se
 presentan como obtenidos. La recepción exige demostrar sus métodos y su U.
 
-Los diseños guardados están identificados en la [base CAD](../Data/cad/README.md).
+Los diseños guardados están identificados en la [base CAD](../data/cad/README.md).
 El código utilizado para construirlos se conserva en el historial de Git, no
 en el conjunto de trabajo. Los cálculos con las mediciones guardadas se ejecutan:
 
@@ -594,11 +594,11 @@ en el conjunto de trabajo. Los cálculos con las mediciones guardadas se ejecuta
 ```
 
 Las mediciones de CUL-E-02 se conservan en
-`Data/definicion-piezas/resultados/radios-culata-fusion.json`. Los scripts
+`data/definicion-piezas/resultados/radios-culata-fusion.json`. Los scripts
 `representar_radios_culata.py` y `verificar_suministro_preformas.py` usan
 los resultados guardados; no realizan una nueva medición en Fusion.
 
-El registro de fuentes (`Data/fabricacion/fuentes/estudio-fabricacion/fuentes.json`)
+El registro de fuentes (`data/fabricacion/fuentes/estudio-fabricacion/fuentes.json`)
 conserva páginas y pasajes. [Enerpac](https://www.enerpac.com/en-US/resources/education/the-321-locating-principle)
 fundamenta localizar, apoyar y sujetar como funciones distintas;
 la [guía FIA](https://www.forging.org/Common/Uploaded%20files/Design%20Engineering%20Center/Product%20Design%20Guide%20for%20Forging.pdf)
@@ -614,10 +614,10 @@ de esas fuentes prescribe las hipótesis numéricas elegidas aquí.
   PDF en el cuaderno C7 del almacén externo de fuentes.
 - [Lee y Haynes, NIST, 1987](https://www.nist.gov/publications/finite-element-analysis-flexible-fixturing-system):
   fuerzas, áreas y condiciones de contacto en utillajes;
-  [fuente conservada](../Data/fabricacion/fuentes/cierre-diseno/nist-flexible-fixturing.html).
+  [fuente conservada](../data/fabricacion/fuentes/cierre-diseno/nist-flexible-fixturing.html).
 - [Guía de convergencia de Mechanical](https://ansyshelp.ansys.com/public/Views/Secured/corp/v242/en/wb_sim/ds_Convergence.html):
   refinamiento ligado a resultados seleccionados;
-  [HTML conservado](../Data/fabricacion/fuentes/planificacion-procesos/ansys-convergencia-adaptativa.html).
+  [HTML conservado](../data/fabricacion/fuentes/planificacion-procesos/ansys-convergencia-adaptativa.html).
 - [Complemento CoroPlus para Fusion](https://apps.autodesk.com/FUSION/en/Detail/HelpDoc?appId=5686383698852266117&appLang=en&os=Win64):
   integración y limitación para torneado;
-  [HTML conservado](../Data/fabricacion/fuentes/planificacion-procesos/coroplus-integracion-fusion.html).
+  [HTML conservado](../data/fabricacion/fuentes/planificacion-procesos/coroplus-integracion-fusion.html).

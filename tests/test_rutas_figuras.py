@@ -22,14 +22,14 @@ def test_seccion_radial_crea_directorio_de_salida(tmp_path, monkeypatch):
     )
     module.main()
     assert (
-        tmp_path / "Data/definicion-piezas/resultados/vistas/radios-culata-seccion.svg"
+        tmp_path / "data/definicion-piezas/resultados/vistas/radios-culata-seccion.svg"
     ).is_file()
 
 
 def test_exportador_embebido_comparte_las_rutas_del_lanzador():
     root = Path(__file__).resolve().parents[1]
     source = (
-        root / "Data/definicion-piezas/resultados/mallas/export-calculix/_run_export.py"
+        root / "data/definicion-piezas/resultados/mallas/export-calculix/_run_export.py"
     )
     tree = ast.parse(source.read_text(encoding="utf-8"))
     assignments = {

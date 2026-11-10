@@ -24,12 +24,12 @@ def model(monkeypatch):
 
 @pytest.fixture
 def config():
-    return _datos_sqlite.load(ROOT / "Data/emplazamiento/encajes-finalistas.json")
+    return _datos_sqlite.load(ROOT / "data/emplazamiento/encajes-finalistas.json")
 
 
 def test_resumen_de_encajes_conserva_las_areas(model):
-    full = _datos_sqlite.load(ROOT / "Data/emplazamiento/resultados/encajes-finalistas.json")
-    saved = _datos_sqlite.load(ROOT / "Data/emplazamiento/resultados/encajes-finalistas-resumen.json")
+    full = _datos_sqlite.load(ROOT / "data/emplazamiento/resultados/encajes-finalistas.json")
+    saved = _datos_sqlite.load(ROOT / "data/emplazamiento/resultados/encajes-finalistas-resumen.json")
     assert saved == model.published_summary(full)
 
 

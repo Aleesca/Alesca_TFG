@@ -10,8 +10,8 @@ from pathlib import Path
 import almacen_datos as _datos_sqlite
 
 ROOT = Path(__file__).resolve().parents[1]
-GUIDE = "Data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-2026-10-28.json"
-ZONES = "Data/fabricacion/soluciones-procesos-posteriores.json"
+GUIDE = "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-2026-10-28.json"
+ZONES = "data/fabricacion/soluciones-procesos-posteriores.json"
 
 
 def read(path):
@@ -52,7 +52,7 @@ def main():
         "avance_axial_nueve_zonas_s": sum(v["avance_axial_ideal_s"] for v in values),
         "limites": "Solo avance axial ideal. No incluye entrada radial, desplazamientos, posicionamiento de muñequillas excéntricas, otras pasadas, tratamiento de extremos, cambios de amarre o herramienta, medición ni preparación. No acredita disponibilidad de fuerza, potencia, herramienta, accesibilidad o capacidad de amarre. La consulta representativa de ToolGuide con otra longitud no es una medida de ciclo. No usar como ciclo de producción ni entrada de simulación.",
     }
-    path = ROOT / "Data/fabricacion/tiempos-munones-previos-ideales.json"
+    path = ROOT / "data/fabricacion/tiempos-munones-previos-ideales.json"
     _datos_sqlite.save(path, output, ensure_ascii=False, indent=2, encoding="utf-8", suffix='\n')
     print(f"Avance axial ideal, nueve muñones: {output['avance_axial_nueve_zonas_s']:.3f} s")
 

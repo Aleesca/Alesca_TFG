@@ -11,7 +11,7 @@ import buscar_contexto as M
 def test_busqueda_y_punteros_sin_originales(store):
     repo, _ = store
     A.import_repository()
-    path = repo / "Data/operaciones.json"
+    path = repo / "data/operaciones.json"
     A.save(
         path,
         {
@@ -22,7 +22,7 @@ def test_busqueda_y_punteros_sin_originales(store):
     assert not path.exists()
     with A.connection() as db:
         found = M.search(db, "CUL-01.1", 1)[0]
-        assert found["archivo"] == "Data/operaciones.json"
+        assert found["archivo"] == "data/operaciones.json"
         assert found["pointer"] == "/operaciones/0/id"
         assert (
             M.read_fragment(db, found["archivo"], "/operaciones/0")["dato"]["estado"]
@@ -37,7 +37,7 @@ def test_busqueda_y_punteros_sin_originales(store):
 def test_busqueda_escapa_comodines(store):
     repo, _ = store
     A.import_repository()
-    A.save(repo / "Data/a.json", {"uno": "a_b", "dos": "axb", "tres": "100%"})
+    A.save(repo / "data/a.json", {"uno": "a_b", "dos": "axb", "tres": "100%"})
     with A.connection() as db:
         assert len(M.search(db, "a_b")) == 1
         assert len(M.search(db, "100%")) == 1
@@ -46,11 +46,11 @@ def test_busqueda_escapa_comodines(store):
 def test_cli_lee_sin_originales(store, monkeypatch, capsys):
     repo, _ = store
     A.import_repository()
-    A.save(repo / "Data/a.json", {"estado": "vigente"})
+    A.save(repo / "data/a.json", {"estado": "vigente"})
     monkeypatch.setattr(
         M.sys,
         "argv",
-        ["buscar_contexto.py", "--leer", "Data/a.json", "--pointer", "/estado"],
+        ["buscar_contexto.py", "--leer", "data/a.json", "--pointer", "/estado"],
     )
     assert M.main() == 0
     response = json.loads(capsys.readouterr().out)

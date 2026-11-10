@@ -13,7 +13,7 @@ from pathlib import Path
 import almacen_datos as _datos_sqlite
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA = ROOT / "Data/fabricacion"
+DATA = ROOT / "data/fabricacion"
 
 
 def main():

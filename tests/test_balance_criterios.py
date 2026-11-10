@@ -216,7 +216,7 @@ def test_reabrir_decision_retira_la_eleccion_anterior():
 def test_inventario_programa_economia_y_cribado_comparten_candidaturas():
     def read(name):
         """Lee un registro del caso para contrastar sus identidades."""
-        return _datos_sqlite.load(ROOT / f"Data/emplazamiento/{name}.json")
+        return _datos_sqlite.load(ROOT / f"data/emplazamiento/{name}.json")
 
     inventory = read("identificacion-inmuebles")
     ids = {

@@ -17,7 +17,7 @@ model = importlib.import_module("calcular_maniobras_preliminares")
 
 @pytest.fixture
 def config():
-    return _datos_sqlite.load(ROOT / "Data/emplazamiento/vehiculos-preliminares.json")
+    return _datos_sqlite.load(ROOT / "data/emplazamiento/vehiculos-preliminares.json")
 
 
 def test_longitudes_ensambladas_cierran_con_cotas_y_supuestos(config):

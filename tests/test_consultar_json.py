@@ -140,7 +140,7 @@ def test_missing_file_unknown_identity_and_criterion(pilot):
     with pytest.raises(ValueError, match="fuera"):
         pilot.safe_path("../outside.json")
     with pytest.raises(ValueError, match="catálogo"):
-        M.Pilot(cache="Data/emplazamiento/seleccion.json")
+        M.Pilot(cache="data/emplazamiento/seleccion.json")
 
 
 def test_cache_regenerates_and_original_bytes_unchanged(pilot, tmp_path):
@@ -400,7 +400,7 @@ def test_evaluacion_guardada_en_almacen_sin_directorio_fisico(
     monkeypatch.setattr(M, "Pilot", lambda **kwargs: PilotEvaluacion())
     monkeypatch.setattr("sys.argv", ["q", "evaluar", "--guardar"])
     assert M.main() == 0
-    destination = repo / "Data/consulta-json/resultados/evaluacion.json"
+    destination = repo / "data/consulta-json/resultados/evaluacion.json"
     assert _datos_sqlite.load(destination) == {"estado": "prueba"}
     assert not destination.parent.exists()
     assert json.loads(capsys.readouterr().out) == {"estado": "prueba"}

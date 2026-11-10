@@ -9,7 +9,7 @@ puntas de 140° y tres nudos desplazados frente a P-CIG-5-B. Las mediciones
 de cuerpos originales y revisiones geométricas 2 que siguen conservan su
 alcance histórico; no acreditan ensayos ni tolerancias de un lote industrial.
 
-Las revisiones geométricas de entrega (`Data/definicion-piezas/resultados/revision-entrega-fusion.json`) están modeladas y guardadas aparte en Fusion y en [Data/cad/entrega](../Data/cad/entrega/). CUL-E-01, revisión geométrica 2, y P-CIG-5-B, revisión geométrica 2, definen la propuesta de entrega. Los volúmenes y masas de las tablas siguientes corresponden a los cuerpos originales medidos; no se trasladan a las revisiones.
+Las revisiones geométricas de entrega (`data/definicion-piezas/resultados/revision-entrega-fusion.json`) están modeladas y guardadas aparte en Fusion y en [data/cad/entrega](../data/cad/entrega/). CUL-E-01, revisión geométrica 2, y P-CIG-5-B, revisión geométrica 2, definen la propuesta de entrega. Los volúmenes y masas de las tablas siguientes corresponden a los cuerpos originales medidos; no se trasladan a las revisiones.
 
 El [diseño de estudio](diseno-fabricacion-estudio.md) conserva sus revisiones
 posteriores P-CIG-5-C y CUL-E-02, esta última con radios y llano de las ocho
@@ -22,11 +22,11 @@ demostradas ni modifican las decisiones de material de esta ficha.
 
 La inspección se ha realizado mediante el MCP de Autodesk Fusion 2706.1.14 el 2026-10-26. Se seleccionan exclusivamente el cuerpo «Cuerpo1» del componente «Culata» de «Culata v2», revisión 2, y el cuerpo «Cuerpo1» del componente «Ciguenal v1» de «Ciguenal v1», revisión 1. El ensamblaje de culata contiene otros componentes que no se agregan al alcance ni a su masa.
 
-Las mediciones de culata (`Data/definicion-piezas/resultados/culata-fusion.json`) y cigüeñal (`Data/definicion-piezas/resultados/ciguenal-fusion.json`) conservan identificadores de documento, revisión, caras y huellas. Los originales STEP respaldan las mediciones históricas; para definir operaciones se usan los [pares de preforma y objetivo de estudio](../Data/cad/README.md#base-para-las-operaciones-de-mecanizado). La huella de un STEP no demuestra por sí sola identidad BRep con un documento de nube. F000 es la primera cara del recorrido, con índice cero; las referencias Fxxx solo corresponden a la revisión medida. Las coordenadas y envolventes pertenecen a la definición del componente, no a la posición del ensamblaje.
+Las mediciones de culata (`data/definicion-piezas/resultados/culata-fusion.json`) y cigüeñal (`data/definicion-piezas/resultados/ciguenal-fusion.json`) conservan identificadores de documento, revisión, caras y huellas. Los originales STEP respaldan las mediciones históricas; para definir operaciones se usan los [pares de preforma y objetivo de estudio](../data/cad/README.md#base-para-las-operaciones-de-mecanizado). La huella de un STEP no demuestra por sí sola identidad BRep con un documento de nube. F000 es la primera cara del recorrido, con índice cero; las referencias Fxxx solo corresponden a la revisión medida. Las coordenadas y envolventes pertenecen a la definición del componente, no a la posición del ensamblaje.
 
 Fusion reconoce un sólido de 785 caras en la culata y uno de 176 en el cigüeñal. Se conservan los límites de los [diagnósticos previos](../TFG_Memoria/docs/emplazamiento-ahp-caso-datos.md): la lectura no repara ni certifica la validez topológica o funcional de los modelos. El material genérico «Acero» almacenado en Fusion no se adopta como especificación del material del caso.
 
-La comprobación de interfaces (`Data/definicion-piezas/resultados/interfaces-fusion.json`) amplía esa inspección con la adyacencia de las paredes de los conductos del cigüeñal y la comparación de ejes entre culata y válvulas. Antes de reutilizar Fxxx contrasta documento, revisión, tipos de superficie, envolventes y áreas de todas las caras con la medición original. Los umbrales numéricos de esa comparación no son tolerancias de fabricación. La lectura no altera el estado de modificación de los documentos ni los guarda.
+La comprobación de interfaces (`data/definicion-piezas/resultados/interfaces-fusion.json`) amplía esa inspección con la adyacencia de las paredes de los conductos del cigüeñal y la comparación de ejes entre culata y válvulas. Antes de reutilizar Fxxx contrasta documento, revisión, tipos de superficie, envolventes y áreas de todas las caras con la medición original. Los umbrales numéricos de esa comparación no son tolerancias de fabricación. La lectura no altera el estado de modificación de los documentos ni los guarda.
 
 ## Ficha de culata
 
@@ -62,7 +62,7 @@ La comparación se realiza en un mismo contexto de ensamblaje, sin mezclar coord
 
 En cada eje existen además superficies Ø12 y Ø30/Ø34: por ejemplo, F696/F734/F594 en escape y F700/F735/F595 en admisión. La normal de las ocho caras Ø12 apunta radialmente hacia fuera del cilindro: **son superficies exteriores de salientes, no agujeros Ø12 para guías**. En las caras Ø3,5 y Ø30/Ø34 la orientación es interior. La colinealidad no acredita por sí sola un alojamiento de asiento o su ajuste. La definición previa al montaje requiere guía e inserto concretos y revisión del cuerpo. Las bocas laterales de CUL-3 tienen ejes a 90° de Z y son superficies distintas.
 
-La comprobación de adyacencia (`Data/definicion-piezas/resultados/entrega-culata-fusion.json`) relaciona cada una de las ocho paredes Ø3,5 con una transición tórica que también limita una boca lateral CUL-3 y la pared Ø30/Ø34 coaxial con la válvula. Cada una de estas últimas paredes linda con la transición y con una superficie cónica de cámara. Esta conexión por aristas identifica las superficies del modelo; no demuestra que la superficie cónica sea un apoyo de inserto ni define el mecanizado de la boca.
+La comprobación de adyacencia (`data/definicion-piezas/resultados/entrega-culata-fusion.json`) relaciona cada una de las ocho paredes Ø3,5 con una transición tórica que también limita una boca lateral CUL-3 y la pared Ø30/Ø34 coaxial con la válvula. Cada una de estas últimas paredes linda con la transición y con una superficie cónica de cámara. Esta conexión por aristas identifica las superficies del modelo; no demuestra que la superficie cónica sea un apoyo de inserto ni define el mecanizado de la boca.
 
 El mismo examen registra siete caras cilíndricas Ø11 en cada eje longitudinal CUL-4. En el eje de y = −34,168 mm son F736–F742; sus envolventes y caras adyacentes están en la traza. El recuento identifica caras parciales, no apoyos completos ni cierres.
 
@@ -72,19 +72,19 @@ El mismo examen registra siete caras cilíndricas Ø11 en cada eje longitudinal 
 | Alojamiento de asiento en el cuerpo | Diámetro, profundidad, apoyo axial, forma y relación con el eje correspondiente, textura y aristas. | Dimensiones y material del inserto, retención y operaciones posteriores. La banda de contacto con la válvula no se acepta como superficie del cuerpo de aluminio sin inserto. |
 | Cuerpo entregado | Identificación de revisión y lote, conformidad de las superficies mecanizadas, limpieza, secado y protección según criterios acordados. | Responsabilidad de instalación y acabado, controles posteriores y tratamiento de una no conformidad atribuible al alojamiento. |
 
-La revisión CUL-E-01, geométrica 2 (`Data/definicion-piezas/resultados/revision-culata-diseno.json`) representa ocho alojamientos nuevos de guía y ocho cajas con fondo anular plano. Fusion devuelve un único sólido cerrado y, en cada fondo, una cara plana con dos lazos. Los fondos se han creado por mecanizado en la revisión; no se reutilizan los extremos de los salientes como apoyos de asiento.
+La revisión CUL-E-01, geométrica 2 (`data/definicion-piezas/resultados/revision-culata-diseno.json`) representa ocho alojamientos nuevos de guía y ocho cajas con fondo anular plano. Fusion devuelve un único sólido cerrado y, en cada fondo, una cara plana con dos lazos. Los fondos se han creado por mecanizado en la revisión; no se reutilizan los extremos de los salientes como apoyos de asiento.
 
 El modelo utiliza Ø6 para las guías y Ø31/Ø35 para las cajas de escape/admisión como **cotas de estudio geométrico**, con anillos de 0,5 mm de ancho radial. No son dimensiones comerciales ni ajustes elegidos. Los diámetros conjugados, las longitudes útiles, la retención y los mínimos estructurales siguen sin valor. La adaptación a los componentes externos exige volver a comprobar la geometría.
 
-El alcance de entrega (`Data/definicion-piezas/resultados/alcance-culata-entrega.json`) identifica las ocho bocas de gases, los planos F004/F251 y las catorce superficies parciales de distribución. Conserva un censo de paredes cilíndricas interiores y contornos planos sin función acreditada: quedan excluidos del mecanizado de entrega. Las cavidades CUL-6 conservan su forma; no se les atribuye refrigeración o lubricación ni se añade ensayo de un circuito no identificado.
+El alcance de entrega (`data/definicion-piezas/resultados/alcance-culata-entrega.json`) identifica las ocho bocas de gases, los planos F004/F251 y las catorce superficies parciales de distribución. Conserva un censo de paredes cilíndricas interiores y contornos planos sin función acreditada: quedan excluidos del mecanizado de entrega. Las cavidades CUL-6 conservan su forma; no se les atribuye refrigeración o lubricación ni se añade ensayo de un circuito no identificado.
 
-En el [modelo CUL-E-02](../Data/cad/estudio/culata-radios-estudio.f3d), cada plano lateral es una cara continua cuyo contorno exterior alcanza X = −566,419 mm. Los lazos 1–4 de cada cara son bordes interiores de las bocas, no el contorno exterior de la superficie de junta. La boca extrema alcanza aproximadamente X = −505,919 mm en un lado y −507,919 mm en el otro. Estas cotas no definen la anchura necesaria de sellado ni justifican excluir el resto de la cara: la extensión funcional se concreta en las interfaces del estudio definidas abajo. La clasificación de los demás contornos por función desconocida tampoco excluye por sí sola el plano que los rodea.
+En el [modelo CUL-E-02](../data/cad/estudio/culata-radios-estudio.f3d), cada plano lateral es una cara continua cuyo contorno exterior alcanza X = −566,419 mm. Los lazos 1–4 de cada cara son bordes interiores de las bocas, no el contorno exterior de la superficie de junta. La boca extrema alcanza aproximadamente X = −505,919 mm en un lado y −507,919 mm en el otro. Estas cotas no definen la anchura necesaria de sellado ni justifican excluir el resto de la cara: la extensión funcional se concreta en las interfaces del estudio definidas abajo. La clasificación de los demás contornos por función desconocida tampoco excluye por sí sola el plano que los rodea.
 
 Como referencia de la interfaz de escape, el ensamblaje de Fusion `Culata`, versión 4, contiene `Junta Colector:1` y `Colector Escape:1`. La cara de la junta que mira a la culata está en el plano F004; su contorno exterior ocupa X = −534,919…−104,919 mm y Z = 7,5…52,5 mm en coordenadas de la culata. La operación de solape de caras de Fusion devuelve 12 240,217 mm² de contacto coincidente, igual al área de esa cara de la junta; incluye cuatro contornos de bocas y otros huecos. Es una referencia geométrica del ensamblaje, no una comprobación de presión de contacto ni estanqueidad, y no define por sí sola la interfaz de admisión. El [estudio de Delprete y Rosso](https://saemobilus.sae.org/papers/exhaust-manifold-thermo-structural-simulation-methodology-2005-01-1076) ilustra que la unión de escape involucra colector, junta, culata y pretensión: su análisis no valida esta geometría ni proporciona una anchura universal de sellado.
 
 ### Interfaces laterales del estudio
 
-La definición geométrica de interfaces (`Data/fabricacion/interfaces-laterales-culata.json`)
+La definición geométrica de interfaces (`data/fabricacion/interfaces-laterales-culata.json`)
 conserva íntegra la huella de la junta de escape existente y define una
 junta de admisión con el mismo contorno y las cuatro aberturas adaptadas
 a Ø34 mm, en Z = 30,5 mm. La diferencia de 0,5 mm respecto de los centros
@@ -94,7 +94,7 @@ continuo de 5 mm alrededor de cada boca como criterio propio del estudio,
 sin atribuirle validación de estanqueidad en servicio.
 
 La comprobación nominal de huellas, contención y reimportación está en el
-registro de interfaces (`Data/fabricacion/interfaces-laterales-culata.json`).
+registro de interfaces (`data/fabricacion/interfaces-laterales-culata.json`).
 El colector de escape conserva separación respecto al cuerpo colado; esa
 comprobación geométrica no valida estanqueidad en servicio.
 La [especificación de suministro](diseno-fabricacion-estudio.md#definición-lateral-adoptada-para-la-culata)
@@ -151,7 +151,7 @@ La adyacencia por aristas de las caras F070–F093 permite separar los siguiente
 
 En un punto de cada una de las 24 caras de pared se ha sondeado a ±0,1 mm de su normal: Fusion clasifica un lado como material y el otro como exterior al material. Es una comprobación local que complementa la adyacencia; no certifica sección mínima, caudal, pérdidas, limpieza o estanqueidad. No se ha acreditado una comunicación interior entre los cuatro conjuntos ni una alimentación desde F174.
 
-La revisión P-CIG-5-B, geométrica 2 (`Data/definicion-piezas/resultados/revision-ciguenal-diseno.json`) sustituye las galerías curvas en una copia mediante cuatro redes independientes de dos taladros ciegos intersectantes, Ø5 de comparación. Cada taladro entra por una boca funcional de su pareja; la disposición elimina el acceso auxiliar y el tapón. Cambian la posición circunferencial y la huella de las bocas. La [comprobación de fabricabilidad](diseno-fabricacion-estudio.md#revisión-geométrica-2-del-cigüeñal) contrasta los cilindros completos con el cuerpo curado, el solape y la independencia de las redes. La alimentación hidráulica, la fatiga y la aceptación industrial siguen pendientes; la [ruta](rutas-fabricacion.md#cigüeñal) conserva esas condiciones.
+La revisión P-CIG-5-B, geométrica 2 (`data/definicion-piezas/resultados/revision-ciguenal-diseno.json`) sustituye las galerías curvas en una copia mediante cuatro redes independientes de dos taladros ciegos intersectantes, Ø5 de comparación. Cada taladro entra por una boca funcional de su pareja; la disposición elimina el acceso auxiliar y el tapón. Cambian la posición circunferencial y la huella de las bocas. La [comprobación de fabricabilidad](diseno-fabricacion-estudio.md#revisión-geométrica-2-del-cigüeñal) contrasta los cilindros completos con el cuerpo curado, el solape y la independencia de las redes. La alimentación hidráulica, la fatiga y la aceptación industrial siguen pendientes; la [ruta](rutas-fabricacion.md#cigüeñal) conserva esas condiciones.
 
 ### Requisitos propuestos y pendientes
 
@@ -167,19 +167,19 @@ La revisión P-CIG-5-B, geométrica 2 (`Data/definicion-piezas/resultados/revisi
 
 | Característica | Definición del estudio |
 | --- | --- |
-| Entrega | [Tapa Culata.step](../Data/cad/CAD%20-%20Piezas/Tapa%20Culata.step), un sólido. Medición de referencia (`Data/fabricacion/tapa-culata-solido-2026-11-07.json`); sus índices solo valen para esa importación |
+| Entrega | [Tapa Culata.step](../data/cad/CAD%20-%20Piezas/Tapa%20Culata.step), un sólido. Medición de referencia (`data/fabricacion/tapa-culata-solido-2026-11-07.json`); sus índices solo valen para esa importación |
 | Material | EN 1706 AC-46000-D-F, aluminio inyectado a alta presión en estado F. Densidad nominal 2,75 kg/dm³, volumen de entrega 2.029,33 cm³ y masa nominal aproximada 5,58 kg |
-| Entrada | [Preforma de tapa](../Data/cad/estudio/preforma-tapa-culata-estudio.step): 1,5 mm de reserva en las caras mecanizadas. Medición de preforma (`Data/fabricacion/tapa-culata-preforma-2026-11-07.json`), con entrega contenida |
+| Entrada | [Preforma de tapa](../data/cad/estudio/preforma-tapa-culata-estudio.step): 1,5 mm de reserva en las caras mecanizadas. Medición de preforma (`data/fabricacion/tapa-culata-preforma-2026-11-07.json`), con entrega contenida |
 | Mecanizado de junta | Nueve caras coplanarias de unión con culata; su normal es (0; sen 8°; cos 8°). La reserva se añade hacia el exterior |
 | Fijaciones | Siete taladros pasantes de entrada Ø7 que se terminan a Ø10; profundidad de entrada 11,5 mm |
 | Superficies conservadas | Diámetros Ø11, Ø160 y Ø180 y restantes paredes conservan la geometría de entrega. No inferir funciones de bujía, aceite o sensor ni añadir ranuras o roscas |
 
-La ficha Raffmetal de AC-46000 (`Data/fabricacion/fuentes/definicion-piezas/tapa-culata-raffmetal-2026-11-07.json`)
+La ficha Raffmetal de AC-46000 (`data/fabricacion/fuentes/definicion-piezas/tapa-culata-raffmetal-2026-11-07.json`)
 respalda la densidad nominal; no identifica esta pieza ni convierte propiedades
 informativas en garantías del suministro. El material genérico «Acero» y sus propiedades de importación no son la
 especificación del caso. La reserva es decisión geométrica del estudio;
 los ejemplos de ISO 8062-3 no asignan automáticamente un grado a esta tapa.
-La consulta normativa archivada (`Data/fabricacion/fuentes/definicion-piezas/tapa-culata-aenor-2026-11-07.json`)
+La consulta normativa archivada (`data/fabricacion/fuentes/definicion-piezas/tapa-culata-aenor-2026-11-07.json`)
 conserva alcance, designación y límites, sin atribuirle a la norma la elección de pieza.
 La pieza de entrega es la que apoya en la culata; la reserva no forma parte
 de la interfaz final. La [ruta](rutas-fabricacion.md#tapa-de-culata) contiene
@@ -188,7 +188,7 @@ los contactos y la secuencia de amarre. No se acredita estanqueidad por contacto
 
 ## Normas UNE y correspondencia europea
 
-Se han abierto las fichas oficiales indicadas abajo. El mapa normativo con copias, pasajes y límites (`Data/fabricacion/fuentes/definicion-piezas/fuentes.json`) conserva el respaldo. Las fichas públicas permiten verificar título, ámbito y edición; no sustituyen las tablas completas necesarias para contratar material o emitir un plano.
+Se han abierto las fichas oficiales indicadas abajo. El mapa normativo con copias, pasajes y límites (`data/fabricacion/fuentes/definicion-piezas/fuentes.json`) conserva el respaldo. Las fichas públicas permiten verificar título, ámbito y edición; no sustituyen las tablas completas necesarias para contratar material o emitir un plano.
 
 Para la alternativa de culata se ha abierto además una copia de EN 1706:2020+A1:2021 alojada por Alu-Block, con portada de su adopción húngara. Es texto normativo reproducido por un tercero, no una descarga del organismo español; su procedencia se conserva en el registro. Se han comprobado las páginas de designación, tabla de propiedades y condiciones de ensayo.
 
@@ -233,9 +233,9 @@ La alternativa ofrece una vía normativa más concreta para el suministro del ca
 
 ## Consulta CoroPlus y estado de los requisitos
 
-Se comprobó en Fusion el comando integrado «Configuración de integración de CoroPlus®». La consulta se continuó en el [ToolGuide autenticado](https://www.sandvik.coromant.com/es-es/tools/coroplus-toolguide), mediante Computer Use. Se aplicó expresamente **Estándares de materiales → Nacional → UNE** y se seleccionó **F.8232-42CrMo4**, variante que ToolGuide identifica como P2.5.Z.HT, 311 HB nominales. La [captura del filtro](../Data/fabricacion/fuentes/definicion-piezas/toolguide-une-42crmo4-busqueda.png) y la [cabecera seleccionada](../Data/fabricacion/fuentes/definicion-piezas/toolguide-une-42crmo4-seleccion.png) permiten comprobarlo.
+Se comprobó en Fusion el comando integrado «Configuración de integración de CoroPlus®». La consulta se continuó en el [ToolGuide autenticado](https://www.sandvik.coromant.com/es-es/tools/coroplus-toolguide), mediante Computer Use. Se aplicó expresamente **Estándares de materiales → Nacional → UNE** y se seleccionó **F.8232-42CrMo4**, variante que ToolGuide identifica como P2.5.Z.HT, 311 HB nominales. La [captura del filtro](../data/fabricacion/fuentes/definicion-piezas/toolguide-une-42crmo4-busqueda.png) y la [cabecera seleccionada](../data/fabricacion/fuentes/definicion-piezas/toolguide-une-42crmo4-seleccion.png) permiten comprobarlo.
 
-La dureza de catálogo no se convierte en requisito ni acredita conformidad con UNE-EN ISO 683-2 del forjado. El prefijo F del catálogo tampoco reemplaza la especificación europea de suministro. Las capturas de aluminio muestran la cadena buscada con los filtros UNE y EU y un área de resultados sin filas visibles; la captura UNE conserva la cabecera del acero previamente seleccionado. Acreditan la consulta archivada, no una selección de aluminio ni una búsqueda exhaustiva del catálogo. Se conserva el material elegido y el pendiente normativo. Las observaciones se recogen en coroplus-materiales.json (`Data/fabricacion/fuentes/definicion-piezas/coroplus-materiales.json`). No se seleccionan herramientas, máquinas, amarres, parámetros de corte ni tiempos.
+La dureza de catálogo no se convierte en requisito ni acredita conformidad con UNE-EN ISO 683-2 del forjado. El prefijo F del catálogo tampoco reemplaza la especificación europea de suministro. Las capturas de aluminio muestran la cadena buscada con los filtros UNE y EU y un área de resultados sin filas visibles; la captura UNE conserva la cabecera del acero previamente seleccionado. Acreditan la consulta archivada, no una selección de aluminio ni una búsqueda exhaustiva del catálogo. Se conserva el material elegido y el pendiente normativo. Las observaciones se recogen en coroplus-materiales.json (`data/fabricacion/fuentes/definicion-piezas/coroplus-materiales.json`). No se seleccionan herramientas, máquinas, amarres, parámetros de corte ni tiempos.
 
 Las masas se calculan como m = V × ρ / 10⁹ con V en mm³, ρ en kg/m³ y m en kg. La [derivación](../scripts/derivar_definicion_piezas.py) comprueba coherencia de los ejes y pasos.
 

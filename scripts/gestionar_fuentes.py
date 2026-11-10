@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[1]
 _scripts = Path(__file__).resolve().parent
 if str(_scripts) not in sys.path:
     sys.path.insert(0, str(_scripts))
-CATALOG = Path("Data/fuentes/catalogo.json")
+CATALOG = Path("data/fuentes/catalogo.json")
 CONFIG = Path(".local/fuentes.json")
 STATES = {"pendiente", "enviando", "ambiguo", "procesando", "sincronizada"}
 
@@ -624,7 +624,7 @@ def validate_staged(root):
     added = [p.decode("utf-8") for p in paths.split(b"\0") if p]
     changed_paths = git(root, "diff", "--cached", "--name-only", "--diff-filter=ACMR", "-z")
     changed = [p.decode("utf-8") for p in changed_paths.split(b"\0") if p]
-    snapshot = "Data/almacen/datos.sqlite.gz"
+    snapshot = "data/almacen/datos.sqlite.gz"
     has_snapshot = bool(git(root, "ls-files", "--", snapshot).strip())
     recreated = [p for p in changed if p.lower().startswith(("data/", "results/", "resultados/")) and p.lower().endswith(".json")]
     if has_snapshot and recreated:

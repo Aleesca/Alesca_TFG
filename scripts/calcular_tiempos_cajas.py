@@ -10,8 +10,8 @@ from pathlib import Path
 import almacen_datos as _datos_sqlite
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / "Data/fabricacion/perfilador-cajas.json"
-OUTPUT = ROOT / "Data/fabricacion/tiempos-cajas-preliminares.json"
+SOURCE = ROOT / "data/fabricacion/perfilador-cajas.json"
+OUTPUT = ROOT / "data/fabricacion/tiempos-cajas-preliminares.json"
 
 
 def main():
@@ -38,7 +38,7 @@ def main():
     total = sum(x["apertura_corte_s"] + x["perfilado_corte_s"] for x in results)
     result = {
         "estado": "estimacion_parcial_candidata_no_adoptada",
-        "fuente": "Data/fabricacion/perfilador-cajas.json",
+        "fuente": "data/fabricacion/perfilador-cajas.json",
         "recalculo": "scripts/uv.ps1 run --locked python scripts/calcular_tiempos_cajas.py",
         "modelo": "Fresa Ø20: n=1000 vc/(πD), vf=n z fz. Hélice de paso constante desde la boca hasta el fondo de apertura; longitud=vueltas·sqrt((2πr)²+paso²), vueltas=profundidad/paso. Se supone vf programado en el centro de la fresa. Perfilador: avance axial desde el fondo de apertura hasta el plano final, más dos vueltas sin avance, a velocidad y avance constantes.",
         "fresa_n_rpm": rpm_mill, "fresa_vf_mm_min": feed_mill,

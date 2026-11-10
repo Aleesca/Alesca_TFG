@@ -11,7 +11,7 @@ from pathlib import Path
 import almacen_datos as _datos_sqlite
 
 ROOT = Path(__file__).resolve().parents[1]
-BASE = "Data/emplazamiento/"
+BASE = "data/emplazamiento/"
 MATRIX = BASE + "comparacion-criterios.json"
 RULES = BASE + "criterios-usuario.json"
 PRE = BASE + "preseleccion.json"
@@ -694,7 +694,7 @@ def main():
     evaluation.add_argument(
         "--guardar",
         action="store_true",
-        help="Guarda Data/consulta-json/resultados/evaluacion.json",
+        help="Guarda data/consulta-json/resultados/evaluacion.json",
     )
     criterion = commands.add_parser("criterio")
     criterion.add_argument("nombre")
@@ -731,9 +731,9 @@ def main():
             }[args.command]
             response = getattr(pilot, method)()
         if args.command == "evaluar" and args.guardar:
-            destination = pilot.safe_path("Data/consulta-json/resultados/evaluacion.json")
-            if not destination.is_relative_to(pilot.root / "Data/consulta-json/resultados"):
-                raise ValueError("La salida debe permanecer en Data/consulta-json/resultados/")
+            destination = pilot.safe_path("data/consulta-json/resultados/evaluacion.json")
+            if not destination.is_relative_to(pilot.root / "data/consulta-json/resultados"):
+                raise ValueError("La salida debe permanecer en data/consulta-json/resultados/")
             _datos_sqlite.save(destination, response, ensure_ascii=False, indent=2, encoding="utf-8", suffix='\n')
     except (ValueError, TypeError, KeyError, IndexError, OSError) as error:
         print(encode({"error": str(error)}))

@@ -15,7 +15,7 @@ def test_cli_limita_salida_real(store, monkeypatch, capsys, mode):
     assert len(json.dumps(result).encode()) < M.BRIEF_LIMIT
     monkeypatch.setattr(M, "read_fragment", lambda *a: result)
     monkeypatch.setattr(M, "search", lambda *a: [result])
-    action = ["--leer", "Data/a.json"] if mode == "leer" else ["consulta"]
+    action = ["--leer", "data/a.json"] if mode == "leer" else ["consulta"]
     monkeypatch.setattr(M.sys, "argv", ["buscar_contexto.py", *action])
     assert M.main() == 1
     captured = capsys.readouterr()

@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def main():
-    data = _datos_sqlite.load(ROOT / "Data/definicion-piezas/resultados/radios-culata-fusion.json")
+    data = _datos_sqlite.load(ROOT / "data/definicion-piezas/resultados/radios-culata-fusion.json")
     rows = data["interfaces"]
     assert len(rows) == 8
     assert all(abs(r["llano_continuo_mm"] - 0.4) < 1e-6 for r in rows)
@@ -32,9 +32,9 @@ def main():
 <text x="65" y="580" font-size="21">Escape: pared de cámara Ø30,000 · llano entre r=15,020 y r=15,420 · caja Ø31,000</text>
 <text x="65" y="615" font-size="21">Admisión: cámara Ø34,000 · llano entre r=17,020 y r=17,420 · caja Ø35,000</text>
 <text x="65" y="665" font-size="18">Nominal CAD: no representa una medición física ni demuestra ajuste o retención del inserto.</text>
-<text x="65" y="695" font-size="17">Fuente: Data/definicion-piezas/resultados/radios-culata-fusion.json · sección común a ambas familias</text>
+<text x="65" y="695" font-size="17">Fuente: data/definicion-piezas/resultados/radios-culata-fusion.json · sección común a ambas familias</text>
 </g></svg>"""
-    out = ROOT / "Data/definicion-piezas/resultados/vistas/radios-culata-seccion.svg"
+    out = ROOT / "data/definicion-piezas/resultados/vistas/radios-culata-seccion.svg"
     out.parent.mkdir(parents=True, exist_ok=True)
     _datos_sqlite.write_text(out, svg, encoding="utf-8")
     print(out.relative_to(ROOT))

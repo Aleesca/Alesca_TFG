@@ -16,15 +16,16 @@ from contextlib import contextmanager
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SNAPSHOT = ROOT / "Data/almacen/datos.sqlite.gz"
+SNAPSHOT = ROOT / "data/almacen/datos.sqlite.gz"
 VERSION = 1
 _validated = {}
 
 
 def logical_identifier(name):
     """Mantiene las claves históricas sin alterar fuentes ni huellas."""
-    if name.startswith("Data/"):
-        tail = name[len("Data/") :]
+    if name.startswith(("data/", "Data/")):
+        prefix = "data/" if name.startswith("data/") else "Data/"
+        tail = name[len(prefix) :]
         if tail.startswith("resultados/"):
             return "results/" + tail[len("resultados/") :]
         parts = tail.split("/", 2)
@@ -63,10 +64,11 @@ def physical_path(path):
             "distribucion-planta",
             "consulta-json",
         }:
-            return ROOT / "Data" / domain / "resultados" / rest
-        return ROOT / "Data/resultados" / domain
-    if name.startswith("data/"):
-        return ROOT / ("Data/" + name[len("data/") :])
+            return ROOT / "data" / domain / "resultados" / rest
+        return ROOT / "data/resultados" / domain
+    if name.startswith(("data/", "Data/")):
+        prefix = "data/" if name.startswith("data/") else "Data/"
+        return ROOT / ("data/" + name[len(prefix) :])
     return path
 
 
@@ -392,7 +394,7 @@ def load(path, *, pointer="", **options):
 
 
 def save(path, value, *, encoding="utf-8", newline=None, suffix="\n", **options):
-    """Escribe directamente en tablas; no crea un JSON en Data/results."""
+    """Escribe directamente en tablas; no crea un JSON en data/results."""
     name = logical_name(path)
     text = json.dumps(value, **options) + suffix
     if name is None:
@@ -538,7 +540,7 @@ def import_repository():
             _schema(db)
             count = 0
             with db:
-                for area in ("Data",):
+                for area in ("data",):
                     for path in sorted((ROOT / area).rglob("*.json")):
                         name = logical_name(path)
                         if name is None or path.is_symlink():

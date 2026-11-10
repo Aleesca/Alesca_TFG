@@ -14,10 +14,10 @@ import numpy as np
 import almacen_datos as _datos_sqlite
 
 ROOT = Path(__file__).resolve().parents[1]
-MEASURED = ROOT / "Data/fabricacion/conductos-y-equilibrado-nominal.json"
-ZONES = ROOT / "Data/definicion-piezas/resultados/estudio-fabricacion-fusion.json"
-LIMITS = ROOT / "Data/fabricacion/soluciones-procesos-posteriores.json"
-OUT = ROOT / "Data/fabricacion/correccion-equilibrado-nominal.json"
+MEASURED = ROOT / "data/fabricacion/conductos-y-equilibrado-nominal.json"
+ZONES = ROOT / "data/definicion-piezas/resultados/estudio-fabricacion-fusion.json"
+LIMITS = ROOT / "data/fabricacion/soluciones-procesos-posteriores.json"
+OUT = ROOT / "data/fabricacion/correccion-equilibrado-nominal.json"
 
 
 def bounded_minimum(A, target):

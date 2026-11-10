@@ -10,14 +10,14 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from ponderacion_ahp import ponderar
 
-SOURCE = "Data/emplazamiento/juicios-ahp.json"
+SOURCE = "data/emplazamiento/juicios-ahp.json"
 
 
 def main():
     """Resuelve los juicios, sincroniza pesos y guarda sus matrices y huellas."""
     source = ROOT / SOURCE
     result = ponderar(_datos_sqlite.load(source))
-    criteria_path = ROOT / "Data/emplazamiento/criterios-usuario.json"
+    criteria_path = ROOT / "data/emplazamiento/criterios-usuario.json"
     criteria = _datos_sqlite.load(criteria_path)
     if set(result["pesos"]) != {r["nombre"] for r in criteria["criterios"]}:
         raise ValueError("Los criterios del AHP no corresponden a las rubricas")
@@ -29,7 +29,7 @@ def main():
         "estado": result["estado_juicios"],
     }
     _datos_sqlite.save(criteria_path, criteria, ensure_ascii=False, indent=2, encoding="utf-8", suffix='\n')
-    matrix_path = ROOT / "Data/emplazamiento/comparacion-criterios.json"
+    matrix_path = ROOT / "data/emplazamiento/comparacion-criterios.json"
     matrix = _datos_sqlite.load(matrix_path)
     for parcel in matrix["parcelas"]:
         for key in ("evaluaciones", "evidencia_criterios"):
@@ -44,7 +44,7 @@ def main():
             "scripts/calcular_ahp_criterios.py",
         )
     }
-    _datos_sqlite.save(ROOT / "Data/emplazamiento/resultados/ponderaciones-ahp.json", result, ensure_ascii=False, indent=2, encoding="utf-8", suffix='\n')
+    _datos_sqlite.save(ROOT / "data/emplazamiento/resultados/ponderaciones-ahp.json", result, ensure_ascii=False, indent=2, encoding="utf-8", suffix='\n')
 
 
 if __name__ == "__main__":

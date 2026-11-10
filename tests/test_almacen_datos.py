@@ -13,12 +13,12 @@ import gestionar_datos as G
 def test_rutas_por_ambito_y_referencias_historicas(store):
     repo, _ = store
     A.import_repository()
-    current = repo / "Data/emplazamiento/resultados/ejemplo.json"
+    current = repo / "data/emplazamiento/resultados/ejemplo.json"
     old = repo / "results/emplazamiento/ejemplo.json"
     A.save(current, {"valor": 1})
     assert A.load(current) == A.load(old) == {"valor": 1}
     assert A.digest(current) == A.digest(old)
-    folder = repo / "Data/emplazamiento/geometria"
+    folder = repo / "data/emplazamiento/geometria"
     folder.mkdir(parents=True)
     (folder / "parcela.gml").write_text("test")
     assert A.read_text(repo / "data/emplazamiento/geometria/parcela.gml") == "test"
@@ -27,7 +27,7 @@ def test_rutas_por_ambito_y_referencias_historicas(store):
 def test_exportador_conflicto_e_importacion(store):
     repo, _ = store
     A.import_repository()
-    folder = repo / "Data/definicion-piezas/resultados/mallas/export-calculix"
+    folder = repo / "data/definicion-piezas/resultados/mallas/export-calculix"
     folder.mkdir(parents=True)
     path = folder / "malla4-caras-estaciones.json"
     A.save(path, {"revision": "anterior"})
@@ -50,14 +50,14 @@ def test_exportador_conflicto_e_importacion(store):
 
 def test_directorios_de_resultados_historicos(store):
     repo, _ = store
-    expected = repo / "Data/emplazamiento/resultados"
+    expected = repo / "data/emplazamiento/resultados"
     assert A.physical_path(repo / "results/emplazamiento") == expected
     assert A.physical_path(repo / "resultados/emplazamiento") == expected
 
 
 def test_importacion_equivalente_y_retirada(store):
     repo, database = store
-    path = repo / "Data/a.json"
+    path = repo / "data/a.json"
     raw = b'\xef\xbb\xbf{"long-key":[],"x":{"a/b~c":[true,null,12345678901234567890123,1.5]},"empty":{}}\r\n'
     path.write_bytes(raw)
     assert A.import_repository() == 1
@@ -75,7 +75,7 @@ def test_importacion_equivalente_y_retirada(store):
 def test_escritura_directa_y_restauracion(store):
     repo, database = store
     A.import_repository()
-    path = repo / "Data/resultados/nuevo.json"
+    path = repo / "data/resultados/nuevo.json"
     value = {"longer": [3, 1], "x": "á", "b": False}
     A.save(path, value, ensure_ascii=False, indent=2, newline="\n")
     assert not path.exists()
@@ -93,7 +93,7 @@ def test_escritura_directa_y_restauracion(store):
 def test_error_no_publica_cambios(store):
     repo, _ = store
     A.import_repository()
-    path = repo / "Data/a.json"
+    path = repo / "data/a.json"
     A.save(path, {"a": 1})
     previous = A.SNAPSHOT.read_bytes()
     with pytest.raises(TypeError):
@@ -105,7 +105,7 @@ def test_error_no_publica_cambios(store):
 def test_cambio_de_snapshot_restaura_version(store):
     repo, _ = store
     A.import_repository()
-    path = repo / "Data/a.json"
+    path = repo / "data/a.json"
     A.save(path, {"a": 1})
     previous = A.SNAPSHOT.read_bytes()
     A.save(path, {"a": 2})
@@ -116,7 +116,7 @@ def test_cambio_de_snapshot_restaura_version(store):
 def test_fallo_de_publicacion_recupera_copia_anterior(store, monkeypatch):
     repo, _ = store
     A.import_repository()
-    path = repo / "Data/a.json"
+    path = repo / "data/a.json"
     A.save(path, {"a": 1})
 
     def failed_publish(db, **kwargs):
@@ -131,7 +131,7 @@ def test_fallo_de_publicacion_recupera_copia_anterior(store, monkeypatch):
 def test_otra_sesion_sin_sello_obliga_a_recuperar_y_limpia_auxiliares(store):
     repo, database = store
     A.import_repository()
-    path = repo / "Data/a.json"
+    path = repo / "data/a.json"
     A.save(path, {"a": 1})
     assert A.load(path) == {"a": 1}  # Mantiene la caché local activa.
     database.with_suffix(".sha256").unlink()
@@ -152,6 +152,6 @@ def test_otra_sesion_sin_sello_obliga_a_recuperar_y_limpia_auxiliares(store):
 def test_saltos_de_linea_deterministas(store, newline):
     repo, _ = store
     A.import_repository()
-    path = repo / "Data/a.json"
+    path = repo / "data/a.json"
     A.save(path, {"valor": "á"}, indent=2, ensure_ascii=False, newline=newline)
     assert A.read_bytes(path) == b'{\n  "valor": "\xc3\xa1"\n}\n'
