@@ -154,10 +154,17 @@ def _ensure_locked():
     """Restaura también tras cambiar de rama o recibir otra copia de Drive."""
     target = database_path()
     signature = _snapshot_signature()
-    if target.is_file() and _validated.get(str(target)) == signature:
+    stamp = target.with_suffix(".sha256")
+    cached = _validated.get(str(target))
+    if (
+        target.is_file()
+        and stamp.is_file()
+        and cached is not None
+        and cached[0] == signature
+        and stamp.read_text() == cached[1]
+    ):
         return
     digest = hashlib.sha256(SNAPSHOT.read_bytes()).hexdigest()
-    stamp = target.with_suffix(".sha256")
     if not target.is_file() or not stamp.is_file() or stamp.read_text() != digest:
         target.parent.mkdir(parents=True, exist_ok=True)
         handle, temporary = tempfile.mkstemp(dir=target.parent, suffix=".sqlite")
@@ -171,11 +178,13 @@ def _ensure_locked():
                     raise ValueError("Copia portable corrupta")
             finally:
                 restored.close()
+            for suffix in ("-journal", "-wal", "-shm"):
+                Path(str(target) + suffix).unlink(missing_ok=True)
             os.replace(temporary, target)
             stamp.write_text(digest)
         finally:
             Path(temporary).unlink(missing_ok=True)
-    _validated[str(target)] = signature
+    _validated[str(target)] = (signature, digest)
 
 
 @contextmanager
@@ -202,23 +211,28 @@ def mutation():
                 yield db
             if _snapshot_signature() != signature:
                 raise RuntimeError("La copia portable cambió durante la escritura")
-            _publish(db)
+            _publish(db, expected_signature=signature)
         except BaseException:
             _validated.pop(str(database_path()), None)
             raise
 
 
-def _publish(db):
+def _publish(db, expected_signature=None):
     """Publica solo una copia completa; nunca sincroniza una base abierta."""
     SNAPSHOT.parent.mkdir(parents=True, exist_ok=True)
-    handle, temporary = tempfile.mkstemp(dir=SNAPSHOT.parent, suffix=".tmp")
-    backup_path = database_path().with_suffix(".backup.sqlite")
+    backup_handle, backup_name = tempfile.mkstemp(
+        dir=database_path().parent, suffix=".backup.sqlite"
+    )
+    os.close(backup_handle)
+    backup_path = Path(backup_name)
+    temporary = None
     try:
         backup = sqlite3.connect(backup_path)
         try:
             db.backup(backup)
         finally:
             backup.close()
+        handle, temporary = tempfile.mkstemp(dir=SNAPSHOT.parent, suffix=".tmp")
         with os.fdopen(handle, "wb") as output:
             with (
                 gzip.GzipFile(
@@ -230,12 +244,18 @@ def _publish(db):
                     packed.write(block)
             output.flush()
             os.fsync(output.fileno())
+        if (
+            expected_signature is not None
+            and _snapshot_signature() != expected_signature
+        ):
+            raise RuntimeError("La copia portable cambió durante la publicación")
         os.replace(temporary, SNAPSHOT)
         digest = hashlib.sha256(SNAPSHOT.read_bytes()).hexdigest()
         database_path().with_suffix(".sha256").write_text(digest)
-        _validated[str(database_path())] = _snapshot_signature()
+        _validated[str(database_path())] = (_snapshot_signature(), digest)
     finally:
-        Path(temporary).unlink(missing_ok=True)
+        if temporary is not None:
+            Path(temporary).unlink(missing_ok=True)
         backup_path.unlink(missing_ok=True)
 
 
@@ -377,7 +397,7 @@ def save(path, value, *, encoding="utf-8", newline=None, suffix="\n", **options)
     value = json.loads(text, object_pairs_hook=_unique)
     style = {key: val for key, val in options.items() if key != "default"}
     # Tras normalizar default ya no hace falta para reconstruir los bytes.
-    line_ending = newline if newline is not None else os.linesep
+    line_ending = "\n" if newline in (None, "") else newline
     raw = text.replace("\n", line_ending).encode(encoding)
     with mutation() as db:
         check_conflict(db, name)

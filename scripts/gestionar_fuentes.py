@@ -622,9 +622,11 @@ def validate_staged(root):
     """Comprueba el índice que se va a confirmar, sin usar el catálogo de trabajo."""
     paths = git(root, "diff", "--cached", "--name-only", "--diff-filter=A", "-z")
     added = [p.decode("utf-8") for p in paths.split(b"\0") if p]
+    changed_paths = git(root, "diff", "--cached", "--name-only", "--diff-filter=ACMR", "-z")
+    changed = [p.decode("utf-8") for p in changed_paths.split(b"\0") if p]
     snapshot = "Data/almacen/datos.sqlite.gz"
     has_snapshot = bool(git(root, "ls-files", "--", snapshot).strip())
-    recreated = [p for p in added if p.startswith(("Data/", "resultados/")) and p.endswith(".json")]
+    recreated = [p for p in changed if p.lower().startswith(("data/", "results/", "resultados/")) and p.lower().endswith(".json")]
     if has_snapshot and recreated:
         raise ValueError("JSON recreados; use el almacén SQLite: " + ", ".join(recreated))
     blocked = [
@@ -635,6 +637,8 @@ def validate_staged(root):
             "PDF nuevos en Git; use gestionar_fuentes.py anadir: " + ", ".join(blocked)
         )
     tracked = git(root, "ls-files", "--", CATALOG.as_posix()).strip()
+    if not tracked and not has_snapshot:
+        raise ValueError("Falta el catálogo y la copia portable en el índice de Git")
     if tracked:
         validate(
             json.loads(
@@ -652,6 +656,8 @@ def validate_staged(root):
                 try:
                     if db.execute("PRAGMA user_version").fetchone()[0] != _datos_sqlite.VERSION:
                         raise ValueError("Versión de almacén del índice desconocida")
+                    if db.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
+                        raise ValueError("Copia portable del índice corrupta")
                     validate(_datos_sqlite._get(db, _datos_sqlite.logical_identifier(CATALOG.as_posix())))
                 finally:
                     db.close()
@@ -808,6 +814,8 @@ def main(argv=None):
         KeyError,
         TypeError,
         subprocess.SubprocessError,
+        sqlite3.Error,
+        EOFError,
     ) as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return 1

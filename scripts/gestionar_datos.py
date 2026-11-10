@@ -65,7 +65,9 @@ def verify():
             )
             if hashlib.sha256(raw).hexdigest() != digest:
                 raise ValueError(f"Huella no equivalente: {name}")
-            if json.loads(raw, object_pairs_hook=datos._unique) != value:
+            if json.dumps(
+                json.loads(raw, object_pairs_hook=datos._unique), ensure_ascii=False
+            ) != json.dumps(value, ensure_ascii=False):
                 raise ValueError(f"Valores no equivalentes: {name}")
         return {"documentos": len(documents), "integridad": "ok", "huellas": "ok"}
 
@@ -111,6 +113,8 @@ def import_export():
             if path.read_bytes() != raw:
                 raise ValueError(f"La salida cambió durante la importación: {path}")
             datos._put(db, datos.logical_name(path), value, raw, original=True)
+            if datos._get(db, datos.logical_name(path)) != value:
+                raise ValueError(f"Valores no equivalentes: {path}")
     for path, raw, _value in files:
         if path.read_bytes() != raw:
             raise ValueError(f"La salida cambió tras importarse; no se retira: {path}")

@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import sqlite3
 
 import pytest
 
@@ -103,10 +104,39 @@ def test_fallo_de_publicacion_recupera_copia_anterior(store, monkeypatch):
     path = repo / "Data/a.json"
     A.save(path, {"a": 1})
 
-    def failed_publish(db):
+    def failed_publish(db, **kwargs):
         raise OSError("Disco lleno")
 
     monkeypatch.setattr(A, "_publish", failed_publish)
     with pytest.raises(OSError, match="Disco lleno"):
         A.save(path, {"a": 2})
     assert A.load(path) == {"a": 1}
+
+
+def test_otra_sesion_sin_sello_obliga_a_recuperar_y_limpia_auxiliares(store):
+    repo, database = store
+    A.import_repository()
+    path = repo / "Data/a.json"
+    A.save(path, {"a": 1})
+    assert A.load(path) == {"a": 1}  # Mantiene la caché local activa.
+    database.with_suffix(".sha256").unlink()
+    db = sqlite3.connect(database)
+    with db:
+        db.execute("UPDATE nodes SET value='2' WHERE pointer='/a'")
+    db.close()
+    for suffix in ("-journal", "-wal", "-shm"):
+        database.with_name(database.name + suffix).write_bytes(b"auxiliar huerfano")
+    assert A.load(path) == {"a": 1}
+    assert all(
+        not database.with_name(database.name + suffix).exists()
+        for suffix in ("-journal", "-wal", "-shm")
+    )
+
+
+@pytest.mark.parametrize("newline", [None, ""])
+def test_saltos_de_linea_deterministas(store, newline):
+    repo, _ = store
+    A.import_repository()
+    path = repo / "Data/a.json"
+    A.save(path, {"valor": "á"}, indent=2, ensure_ascii=False, newline=newline)
+    assert A.read_bytes(path) == b'{\n  "valor": "\xc3\xa1"\n}\n'
