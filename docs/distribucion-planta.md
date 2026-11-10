@@ -15,9 +15,39 @@ y cigüeñal se conservan como esquema de esas dos familias.
 El [esquema consultable](../results/distribucion-planta/esquema-general.html)
 reúne los bloques y los dos diagramas de recorrido.
 
-La [envolvente provisional](envolvente-nave.md) desarrolla por separado el
-programa funcional, las referencias gráficas y las cajas de comparación. Este
-esquema de relaciones no determina sus dimensiones.
+## Envolvente provisional de la nave
+
+Se comparan dos cajas propias de ensayo, **120 × 100 m** y **150 × 80 m**,
+ambas de **12.000 m²** de huella horizontal y una sola planta. La primera
+es el punto de partida compacto y la segunda contrasta una forma alargada.
+Mantener superficie permite estudiar forma sin añadir suelo cubierto.
+No se divide cada caja en dos mitades productivas ni se reserva montaje/ensayo.
+
+La huella no es superficie útil, superficie de parcela ni reserva de crecimiento.
+Pilares, cerramientos, circulación, recintos y equipos consumen caja. No hay
+suficiencia cuantitativa demostrada: se revisan dimensiones si el programa
+medido lo exige. Una entreplanta, si llegara a proponerse, exigiría distinguir
+huella y superficie construida. Los ejes de las cajas no fijan el norte.
+
+Estas cajas no sustituyen la plantilla de comparación de parcelas de la
+[definición del emplazamiento](definicion-emplazamiento.md#programa-y-encaje-conceptual),
+ni el módulo de centros de culata calculado aquí. Su encaje en las candidaturas
+necesita comprobar de nuevo patios, accesos, servicios y condiciones urbanísticas.
+
+Las tres referencias siguientes sirven para contrastar formas y distinguir
+superficies, sin escalar edificios por producción ni adoptar sus alturas:
+
+| Referencia primaria | Qué representa el documento | Qué puede trasladarse al estudio | Qué no permite deducir |
+| --- | --- | --- | --- |
+| [Toyota, Koromo](https://www.toyota-global.com/company/history_of_toyota/75years/text/taking_on_the_automotive_business/chapter2/section4/item4.html), instalaciones de 1938 y plano hacia abril de 1939 | Plano general de un complejo integrado y tabla de edificios. La tabla atribuye 5.544 m² al taller de mecanizado de piezas de motor y distingue el edificio de montaje y ensayo, de 4.158 m² | Diferenciar fabricación de brutos, mecanizado, montaje y apoyos; reconocer relaciones entre talleres, almacenes y servicios | Superficie de culatas o cigüeñales por separado, rendimiento moderno, capacidad comparable o dimensiones obtenidas midiendo el dibujo |
+| [Autoridad de planificación de Shenyang, Baolide](https://zrzyj.shenyang.gov.cn/zxbs/gsgg/jsxmfapqphgs/202208/t20220822_4105784.html), anuncio del 27-12-2021 | Propuesta de nave para fabricar 100.000 cigüeñales/año. Plano de parcela con cotas y tabla urbanística: parcela 7.209 m², huella 3.776 m² y superficie construida declarada 3.975 m² | Distinguir la caja cubierta, el suelo exterior y el acceso; disponer de una referencia geométrica compacta de 64 × 59 m | Producción efectivamente alcanzada, ruta y alcance exactos de fabricación, superficie útil, número de máquinas o suficiencia para el TFG |
+| [Wagnerplanung, Daimler Bau 148](https://wagnerplanung.de/project/produktionsgebaeude-bau-148-karossenhaus-bau-30/), obra de 2006–2007 | Ficha del proyectista estructural con fotografías y dimensiones publicadas de 175 × 49 × 18 m para producción de culatas y cárteres | Reconocer una forma alargada documentada en producción de componentes de motor; el producto de largo y ancho da 8.575 m² de caja rectangular | Plano interior, reparto de procesos, altura libre, superficie útil o número de plantas; la palabra «fabricación» no acredita por sí sola qué operaciones se realizan dentro |
+
+Los planos de Toyota no permiten medir edificios por píxeles; se usa su tabla.
+Las superficies computables de Baolide no son dos plantas útiles. En Wagnerplanung,
+BGF no equivale a superficie útil. Ninguna referencia documenta una distribución
+moderna completa del alcance del TFG. Las lecturas y localizadores están en el
+[registro de referencias de envolvente](../data/distribucion-planta/fuentes/envolvente-nave-fuentes.json).
 
 ## Criterio de organización
 
@@ -397,8 +427,6 @@ del emplazamiento.
 
 Las fuentes utilizadas y sus localizadores están en
 [fuentes.json](../data/distribucion-planta/fuentes/fuentes.json).
-
-
 
 El contraste técnico adicional de las rutas se documenta en
 [rutas preliminares](rutas-fabricacion.md#fuentes-y-límites).

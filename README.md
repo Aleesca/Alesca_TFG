@@ -9,7 +9,7 @@ también los datos, los cálculos en Python y los resultados que la apoyan.
 
 El caso es una planta hipotética para un motor genérico. El mecanizado y el
 control de calidad se limitan a la culata y el cigüeñal; el bloque queda fuera.
-El [alcance](docs/frontera-de-trabajo.md) distingue el estudio completo del
+El [alcance](docs/criterio-inicial-modelado-evaluacion.md#alcance-del-estudio) distingue el estudio completo del
 dimensionado de la fase de emplazamiento, que excluye el montaje y ensayo del
 motor completo.
 
@@ -20,16 +20,13 @@ recogen las alternativas y las comprobaciones pendientes. El diseño detallado
 de procesos, la simulación y la evaluación económica siguen abiertos según el
 [criterio de modelado](docs/criterio-inicial-modelado-evaluacion.md).
 
-La fase de definición de operaciones y comprobación de amarres se rige por el
-[contexto de fabricación](docs/contexto-fabricacion.md). Los puestos y la
-envolvente única del torno excéntrico están en la
-[distribución](docs/distribucion-planta.md) y en las
-[rutas](docs/rutas-fabricacion.md). La tapa de culata queda definida en la
-[definición técnica de las piezas](docs/definicion-tecnica-piezas.md). Sus
-referencias y amarres están en el
-[diseño de estudio](docs/diseno-fabricacion-estudio.md) y su ruta de mecanizado
-en las
-[rutas de fabricación](docs/rutas-fabricacion.md#tapa-de-culata).
+Para trabajar en fabricación, la [ficha de piezas](docs/definicion-tecnica-piezas.md)
+define culata, tapa y cigüeñal; el [diseño](docs/diseno-fabricacion-estudio.md)
+reúne preformas, suministro, amarres y aceptación; las
+[rutas](docs/rutas-fabricacion.md) reúnen operaciones, controles y tiempos.
+La [distribución](docs/distribucion-planta.md) contiene relaciones, cajas de
+ensayo y recuento de puestos. Cada documento enlaza las mediciones y cálculos
+que respaldan sus decisiones.
 
 ## Dónde está cada cosa
 
@@ -134,6 +131,6 @@ cuadernos temáticos de NotebookLM, usa el
 estaban versionados ya se trasladaron a las carpetas temáticas del almacén
 externo.
 
-Las [reglas de trabajo](AGENTS.md), las
-[notas para pedir cambios](docs/notas-trabajo.md) y las
-[skills del proyecto](.agents/skills/) recogen cómo trabajar en este repositorio.
+Las [reglas de trabajo](AGENTS.md) y las [skills del proyecto](.agents/skills/)
+recogen cómo trabajar aquí. Para pedir un cambio, indica el archivo o concepto
+y el resultado: no hace falta encargar releer todo el gobierno, las specs y los planes.

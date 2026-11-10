@@ -19,7 +19,7 @@ auxiliares. El volumen es una variable de escenario: V240000, V300000 y V360000
 representan 240.000, 300.000 y 360.000 piezas buenas/año por familia. V300000
 es la referencia actual, no una obligación para futuros escenarios. El montaje y el ensayo del
 motor quedan fuera del dimensionado y de la comparación, conforme a la
-[frontera de trabajo](frontera-de-trabajo.md).
+[frontera de trabajo](criterio-inicial-modelado-evaluacion.md#alcance-del-estudio).
 
 Quedan excluidos el proyecto de nave y el estudio de costes de construcción,
 edificación o adecuación y de plazos de obra. Se admiten parcelas sin nave

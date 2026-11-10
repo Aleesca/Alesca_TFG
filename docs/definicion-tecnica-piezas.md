@@ -13,7 +13,7 @@ Las [revisiones geométricas de entrega](../results/definicion-piezas/revision-e
 
 El [diseño de estudio](diseno-fabricacion-estudio.md) conserva sus revisiones
 posteriores P-CIG-5-C y CUL-E-02, esta última con radios y llano de las ocho
-cajas medidos. La [especificación de preformas](suministro-preformas.md)
+cajas medidos. La [especificación de preformas](diseno-fabricacion-estudio.md#suministro-nominal-y-recepción)
 define los requisitos nominales y el procedimiento de recepción. Sus
 objetivos propios no convierten las propiedades de suministro en garantías
 demostradas ni modifican las decisiones de material de esta ficha.
@@ -97,7 +97,7 @@ La comprobación nominal de huellas, contención y reimportación está en el
 [registro de interfaces](../data/fabricacion/interfaces-laterales-culata.json).
 El colector de escape conserva separación respecto al cuerpo colado; esa
 comprobación geométrica no valida estanqueidad en servicio.
-La [especificación de suministro](suministro-preformas.md#definición-lateral-adoptada-para-la-culata)
+La [especificación de suministro](diseno-fabricacion-estudio.md#definición-lateral-adoptada-para-la-culata)
 es dueña de la reserva PF-CUL-J y de sus controles de recepción.
 La [ruta CUL-01.3](rutas-fabricacion.md#culata) define herramienta, amarre
 conceptual, secuencia y tiempos. El cierre nominal excluye cargas, rigidez y FEM.
@@ -151,7 +151,7 @@ La adyacencia por aristas de las caras F070–F093 permite separar los siguiente
 
 En un punto de cada una de las 24 caras de pared se ha sondeado a ±0,1 mm de su normal: Fusion clasifica un lado como material y el otro como exterior al material. Es una comprobación local que complementa la adyacencia; no certifica sección mínima, caudal, pérdidas, limpieza o estanqueidad. No se ha acreditado una comunicación interior entre los cuatro conjuntos ni una alimentación desde F174.
 
-La [revisión P-CIG-5-B, geométrica 2](../results/definicion-piezas/revision-ciguenal-diseno.json) sustituye las galerías curvas en una copia mediante cuatro redes independientes de dos taladros ciegos intersectantes, Ø5 de comparación. Cada taladro entra por una boca funcional de su pareja; la disposición elimina el acceso auxiliar y el tapón. Cambian la posición circunferencial y la huella de las bocas. La [comprobación de fabricabilidad](preformas-fabricabilidad.md#revisión-geométrica-2-del-cigüeñal) contrasta los cilindros completos con el cuerpo curado, el solape y la independencia de las redes. La alimentación hidráulica, la fatiga y la aceptación industrial siguen pendientes; la [ruta](rutas-fabricacion.md#cigüeñal) conserva esas condiciones.
+La [revisión P-CIG-5-B, geométrica 2](../results/definicion-piezas/revision-ciguenal-diseno.json) sustituye las galerías curvas en una copia mediante cuatro redes independientes de dos taladros ciegos intersectantes, Ø5 de comparación. Cada taladro entra por una boca funcional de su pareja; la disposición elimina el acceso auxiliar y el tapón. Cambian la posición circunferencial y la huella de las bocas. La [comprobación de fabricabilidad](diseno-fabricacion-estudio.md#revisión-geométrica-2-del-cigüeñal) contrasta los cilindros completos con el cuerpo curado, el solape y la independencia de las redes. La alimentación hidráulica, la fatiga y la aceptación industrial siguen pendientes; la [ruta](rutas-fabricacion.md#cigüeñal) conserva esas condiciones.
 
 ### Requisitos propuestos y pendientes
 
@@ -165,31 +165,26 @@ La [revisión P-CIG-5-B, geométrica 2](../results/definicion-piezas/revision-ci
 
 ## Ficha de tapa de culata
 
-Fusion 2706.1.17 importó en solo lectura [Tapa Culata.step](../data/cad/CAD%20-%20Piezas/Tapa%20Culata.step) y cerró el documento sin guardarlo. Devuelve un sólido, «Cuerpo1», de 143 caras y 2.029,334423997413 cm³. La caja coincide con la lectura del 2026-10-28. Ese sólido es la pieza mecanizada de partida. La medición está en [tapa-culata-solido-2026-11-07.json](../data/fabricacion/tapa-culata-solido-2026-11-07.json). Los índices de cara pertenecen a esa importación y no son persistentes.
+| Característica | Definición del estudio |
+| --- | --- |
+| Entrega | [Tapa Culata.step](../data/cad/CAD%20-%20Piezas/Tapa%20Culata.step), un sólido. [Medición de referencia](../data/fabricacion/tapa-culata-solido-2026-11-07.json); sus índices solo valen para esa importación |
+| Material | EN 1706 AC-46000-D-F, aluminio inyectado a alta presión en estado F. Densidad nominal 2,75 kg/dm³, volumen de entrega 2.029,33 cm³ y masa nominal aproximada 5,58 kg |
+| Entrada | [Preforma de tapa](../data/cad/estudio/preforma-tapa-culata-estudio.step): 1,5 mm de reserva en las caras mecanizadas. [Medición de preforma](../data/fabricacion/tapa-culata-preforma-2026-11-07.json), con entrega contenida |
+| Mecanizado de junta | Nueve caras coplanarias de unión con culata; su normal es (0; sen 8°; cos 8°). La reserva se añade hacia el exterior |
+| Fijaciones | Siete taladros pasantes de entrada Ø7 que se terminan a Ø10; profundidad de entrada 11,5 mm |
+| Superficies conservadas | Diámetros Ø11, Ø160 y Ø180 y restantes paredes conservan la geometría de entrega. No inferir funciones de bujía, aceite o sensor ni añadir ranuras o roscas |
 
-El nombre «Acero» del STEP y de la importación es el material genérico del archivo. Las propiedades físicas de esa importación rotulan 0,00785 g/cm³ y 15,93 g. 7.850 kg/m³ equivalen a 7,85 g/cm³, y el volumen por 7,85 g/cm³ da unos 15,93 kg. Ese material genérico y esa masa quedan fuera de la ficha.
-
-La lectura del 2026-11-07 en AENORmás está en [tapa-culata-aenor-2026-11-07.json](../data/fabricacion/fuentes/definicion-piezas/tapa-culata-aenor-2026-11-07.json). UNE-EN 1706:2020+A1:2022, N0069733, vigente desde el 2022-06-01, es idéntica a EN 1706:2020+A1:2021 y anula UNE-EN 1706:2020. No nombra esta pieza. El anexo C no le asigna aleación. El ejemplo EN 1706 AC-42000-K-T6 es el ejemplo de la norma. La letra D del apartado 5.4 es el nombre que la norma da al moldeo a alta presión.
-
-UNE-EN ISO 8062-3:2023, N0072273, vigente desde el 2023-12-20, anula UNE-EN ISO 8062-3:2009. El apartado 10.1 aplica una sola clase de sobremedida a toda la pieza en bruto, para las superficies a mecanizar, elegida según la mayor dimensión. La tabla 12 no se copia. El apartado 11.2 es un ejemplo de indicación en el plano: una RMA de 6 mm en clase H para una pieza del tramo de más de 400 mm a 630 mm, escrita «RMA 6 (RMAG H)» junto a un DCTG 12 de ejemplo. No se adoptan 6 mm, RMAG H ni DCTG 12. La celda H de esa fila es 6 mm y coincide con el ejemplo. Las clases A y B solo valen para casos especiales acordados. El anexo B es informativo: para aleaciones ligeras y moldeo a presión indica RMAG B a D. No hay acuerdo con una fundición, así que B queda fuera. De lo que queda se toma RMAG D. En la fila de más de 400 mm a 630 mm, RMAG D es 1,5 mm. RMAG C, en la misma fila, es 1,1 mm y no se adopta.
-
-La tapa no lleva la aleación ni el proceso de la culata. La culata sigue siendo AlSi7MgCu0.5 T5 por gravedad. El [capítulo 8 del manual de European Aluminium, versión 2011](https://european-aluminium.eu/wp-content/uploads/2022/11/aam-applications-power-train-8-miscellaneous-engine-components.pdf), muestra la tapa de aluminio como otra pieza, inyectada a alta presión, y no le pone número. La letra D del apartado 5.4 es el nombre de ese proceso.
-
-La designación de esta tapa es **EN 1706 AC-46000-D-F**, EN AC-Al Si9Cu3(Fe). La [ficha Raffmetal de la 46000](https://www.raffmetal.com/wp-content/uploads/sites/4/EN-46000-AlSi9Cu3Fe-1.pdf) la da para inyección a alta presión en estado F y también en T5, y la sitúa en la industria del motor. No escribe «tapa de culata». Se toma el estado F, que es la fila de bruto. La [ficha de la 44300](https://www.raffmetal.com/wp-content/uploads/sites/4/EN-44300-AlSi12Fea-1.pdf), EN AC-Al Si12(Fe)(a), repite el mismo uso genérico de motor y dice que no se trata; no se elige. El registro está en [tapa-culata-raffmetal-2026-11-07.json](../data/fabricacion/fuentes/definicion-piezas/tapa-culata-raffmetal-2026-11-07.json). Los mínimos mecánicos de esas fichas no entran aquí: no se han leído en la celda de AENORmás. El peso específico aproximado de la ficha 46000 es 2,75 kg/dm³. Con el volumen medido da una masa nominal de unos 5,58 kg. No es una masa pesada. El «Acero» del STEP sigue fuera. Los recambios de plástico, de poliamida 66, son otra pieza.
-
-Las caras mecanizadas son solo las dos familias que siguen. El descriptor geométrico está en [tapa-culata-caras-2026-11-07.json](../data/fabricacion/tapa-culata-caras-2026-11-07.json). El índice de la importación no es la lista.
-
-Las nueve caras coplanarias del plano de cierre, de normal (0, sen 8°, cos 8°), son la junta con la culata. La paráfrasis que el contraste de Gemini conserva dice que las Sitzflächen de una tapa metálica inyectada se repasan.
-
-Los siete cilindros interiores de Ø10 mm, con eje paralelo a esa normal, son los taladros de fijación hacia la culata.
-
-Permanecen en la condición de entrada, con reserva nula. El cilindro exterior de Ø180 mm es la envolvente. Los seis arcos interiores de Ø160 mm son la cavidad. Los dos planos paralelos al cierre, a 10 mm, son el dorso de esa pestaña. Los 104 planos no paralelos son paredes de la pieza de entrega. Los catorce cilindros de Ø11 mm con eje X son orificios longitudinales de la pieza de entrega: no entran en la lista mecanizada y no se nombran como bujía, aceite o sensor.
-
-La preforma es la entrega más 1,5 mm de material en las caras mecanizadas. Fusion 2706.1.17 importó el STEP de entrega en un documento nuevo, desplazó esas caras y exportó el resultado sin guardar el documento. No modificó [Tapa Culata.step](../data/cad/CAD%20-%20Piezas/Tapa%20Culata.step) ni la culata. El sólido de entrada es [preforma-tapa-culata-estudio.step](../data/cad/estudio/preforma-tapa-culata-estudio.step) y la medición está en [tapa-culata-preforma-2026-11-07.json](../data/fabricacion/tapa-culata-preforma-2026-11-07.json).
-
-En la junta, los 1,5 mm se añaden hacia el exterior del sólido. El plano pasa de N·x = 82,141 mm a 80,641 mm y el volumen añadido es 70,494591715252 cm³. En cada taladro de Ø10 mm, el bruto queda a Ø7,0 mm: el radio crece 1,5 mm al mecanizar. Ese anillo, sobre los 10 mm de la pestaña, añade 2,8038714433266705 cm³. Con la junta desplazada, el cilindro de Ø7 mm se alarga de 10 mm a 11,5 mm. El dorso de la pestaña sigue en N·x = 92,141 mm.
-
-Los diámetros de 11 mm, 160 mm y 180 mm se mantienen, igual que las áreas de 160 mm y de 180 mm. El área de los cilindros de Ø11 mm pasa de 3.371,765470575058 mm² a 3.964,805148570173 mm², sin cambio de diámetro. El sólido de entrada mide 2.102,6328871559917 cm³ y tiene 143 caras. La entrega menos la entrada tiene volumen 0 y la intersección reproduce el volumen de entrega: la pieza mecanizada está contenida. Esa pieza es la que apoya en la culata. La reserva es la diferencia entre las dos. La mayor extensión de la caja de entrega sigue siendo 566,90 mm.
+La [ficha Raffmetal de AC-46000](../data/fabricacion/fuentes/definicion-piezas/tapa-culata-raffmetal-2026-11-07.json)
+respalda la densidad nominal; no identifica esta pieza ni convierte propiedades
+informativas en garantías del suministro. El material genérico «Acero» y sus propiedades de importación no son la
+especificación del caso. La reserva es decisión geométrica del estudio;
+los ejemplos de ISO 8062-3 no asignan automáticamente un grado a esta tapa.
+La [consulta normativa archivada](../data/fabricacion/fuentes/definicion-piezas/tapa-culata-aenor-2026-11-07.json)
+conserva alcance, designación y límites, sin atribuirle a la norma la elección de pieza.
+La pieza de entrega es la que apoya en la culata; la reserva no forma parte
+de la interfaz final. La [ruta](rutas-fabricacion.md#tapa-de-culata) contiene
+mandrinado y planeado, y el [diseño](diseno-fabricacion-estudio.md#referencias-y-amarres-de-estudio)
+los contactos y la secuencia de amarre. No se acredita estanqueidad por contacto CAD.
 
 ## Normas UNE y correspondencia europea
 
@@ -202,8 +197,8 @@ Para la alternativa de culata se ha abierto además una copia de EN 1706:2020+A1
 | Aluminio moldeado | [UNE-EN 1706:2020+A1:2022](https://tienda.aenor.com/p/norma-une-en-1706-2020-a1-2022-n0069733), idéntica a EN 1706:2020+A1:2021. | Composición y propiedades de piezas moldeadas. **Pendiente verificar la correspondencia exacta AlSi7MgCu0.5 T5 → EN AC y su condición de suministro**; no declarar equivalencia por parecido del nombre. EN AC-45500/AlSi7Cu0,5Mg de Raffmetal sigue siendo referencia de densidad, no sustitución aprobada. |
 | Suministro de fundición | [UNE-EN 1559-4:2015](https://tienda.aenor.com/p/norma-une-en-1559-4-2015-n0054789). | Requisitos adicionales para piezas moldeadas de aluminio. Requiere concretar el acuerdo de suministro. |
 | Acero para temple/revenido | [UNE-EN ISO 683-2:2019](https://tienda.aenor.com/p/norma-une-en-iso-683-2-2019-n0061368), idéntica a EN ISO 683-2:2018. | Referencia candidata para 42CrMo4 +QT. Comprobar forma de producto, sección, propiedades y suministro del forjado concreto. |
-| Modalidad de forja | [UNE-EN 10250-3:2022](https://tienda.aenor.com/p/norma-une-en-10250-3-2022-n0069938). | Es de **forja libre**. No trasladarla automáticamente a una preforma de forja en matriz. La modalidad de estudio se fija en [suministro](suministro-preformas.md#material-obtención-y-estado); no está cualificada industrialmente. |
-| Documentación de lote | [UNE-EN 10204:2006](https://tienda.aenor.com/p/norma-une-en-10204-2006-n0036595), EN 10204:2004. | Clasifica documentos de inspección. La norma clasifica los tipos sin elegir uno para el caso. El [suministro de estudio](suministro-preformas.md#lote-muestras-y-aceptación) exige 3.1 por decisión propia. |
+| Modalidad de forja | [UNE-EN 10250-3:2022](https://tienda.aenor.com/p/norma-une-en-10250-3-2022-n0069938). | Es de **forja libre**. No trasladarla automáticamente a una preforma de forja en matriz. La modalidad de estudio se fija en [suministro](diseno-fabricacion-estudio.md#material-obtención-y-estado); no está cualificada industrialmente. |
+| Documentación de lote | [UNE-EN 10204:2006](https://tienda.aenor.com/p/norma-une-en-10204-2006-n0036595), EN 10204:2004. | Clasifica documentos de inspección. La norma clasifica los tipos sin elegir uno para el caso. El [suministro de estudio](diseno-fabricacion-estudio.md#lote-muestras-y-aceptación) exige 3.1 por decisión propia. |
 | Geometría y referencias | [UNE-EN ISO 1101:2017](https://tienda.aenor.com/p/norma-une-en-iso-1101-2017-n0058030) y [UNE-EN ISO 5459:2024](https://tienda.aenor.com/p/norma-une-en-iso-5459-2024-n0073652). | Lenguaje para tolerancias geométricas y referencias del futuro plano; no eligen datums o límites por el diseñador. |
 | Textura de perfil | [UNE-EN ISO 21920-1:2023](https://tienda.aenor.com/p/norma-une-en-iso-21920-1-2023-n0071398), [parte 2:2023](https://tienda.aenor.com/p/norma-une-en-iso-21920-2-2023-n0071399) y [parte 3:2023](https://tienda.aenor.com/p/norma-une-en-iso-21920-3-2023-n0071400). | Indicación, parámetros y operadores. No proporcionan Ra/Rz universales para estas piezas. |
 | Profundidad endurecida | [ISO 18203:2026](https://tienda.aenor.com/p/norma-iso-18203-2026-089021). Lectura del 2026-11-04 en la suscripción AENORmas, sin archivar el PDF. | La definición, el umbral de dureza mantenido en el caso y el alcance de las ediciones consultadas se conservan en los [objetivos de aceptación](diseno-fabricacion-estudio.md#objetivos-de-aceptación-y-controles). |

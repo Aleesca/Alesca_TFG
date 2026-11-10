@@ -7,9 +7,8 @@ datos de un proveedor, resultados de ensayos ni una liberación industrial.
 Se mantienen la culata AlSi7MgCu0.5 T5, el cigüeñal 42CrMo4 recibido +QT,
 la inducción en planta y el montaje externo de guías y asientos.
 
-La revisión de operaciones y amarres sigue el
-[contexto de fabricación](contexto-fabricacion.md). Los nominales de este
-documento no son una adopción de herramientas ni de condiciones de corte.
+Los nominales de este documento no son una adopción de herramientas ni de
+condiciones de corte. Las rutas son dueñas de las secuencias y los tiempos.
 
 Los [datos de cálculo](../data/fabricacion/estudio-fabricacion.json) son la
 definición numérica del estudio; los
@@ -21,7 +20,48 @@ mantienen la secuencia y los puntos de parada.
 La ampliación de radios está en
 [CUL-E-02](../results/definicion-piezas/radios-culata-fusion.json), y los
 requisitos de entrada y controles de lote en la
-[especificación de suministro](suministro-preformas.md).
+[especificación de suministro](diseno-fabricacion-estudio.md#suministro-nominal-y-recepción).
+
+## Método de definición y comprobación
+
+Definir primero la operación: superficie y requisito, estado y material,
+referencias, amarre, máquina funcional, herramienta, condiciones y procedencia.
+Después comprobar acceso, estabilidad, contacto y deformación relevante;
+solo entonces adoptar condiciones y tiempos en el modelo de planta. Si una
+comprobación esencial falla, revisar proceso/amarre; si depende de un dato
+inaccesible, reformular o limitar la conclusión. No cerrar un FEM antes de
+conocer las operaciones que originan sus cargas ni reducir cargas/cuotas para cumplir.
+
+### Alcance del cierre nominal de culata
+
+El usuario limita ese cierre a geometría, operaciones, amarre conceptual,
+controles y tiempos para dimensionado y simulación. No exige cargas, rigidez,
+estructuras ni FEM. Los resultados mecánicos anteriores conservan su alcance:
+no reabren este encargo ni prueban imposibilidad de fabricación. La cualificación
+física, repetibilidad y capacidad estadística industrial no se prometen como
+etapa posterior del TFG. Montecarlo no convierte supuestos en medidas.
+
+### Medios y modelos mecánicos
+
+La geometría se analiza mediante MCP Fusion, comprobando cuerpo, documento
+y revisión según la [base CAD](../data/cad/README.md#base-para-las-operaciones-de-mecanizado).
+ToolGuide aporta recomendaciones y Tool Library conjuntos que deben contrastarse.
+La [cita permitida](../data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/cita-permitida-2026-10-28.json)
+fija los límites de las durezas de catálogo; no son durezas de suministro ni
+kc1 una fuerza del caso. La integración no soporta transferencia automática
+de torneado. Comprobar sesión y funciones cuando se ejecuten, sin presuponer
+su disponibilidad por una [consulta histórica](../data/fabricacion/fuentes/preformas-fabricabilidad/coroplus-preformas.json).
+
+Para estudios mecánicos justificados, usar el modelo más sencillo que permita
+decidir: localización, equilibrio, contacto, esfuerzos y presiones en todos
+los amarres. FEM se justifica donde ese modelo no resuelve la deformación
+relevante. Representar pieza completa y estado realmente mecanizado, refinando
+en superficies medidas y contactos; justificar simplificaciones. Antes de
+mallar fijar material, cargas, contactos, salidas, error y aceptación. Exigir
+solución terminada, equilibrio, contacto coherente, independencia de malla
+y sensibilidad a entradas inciertas. Convergencia del solver no basta.
+Comprobar licencia, memoria y funciones; no presuponer GPU ni software/datos de pago.
+Las acciones de resultados históricos no son órdenes de reanudar un solver.
 
 ## Preformas nominales
 
@@ -43,7 +83,7 @@ variación real de fundición o forja. No se escala el cuerpo completo.
 | Cigüeñal, comunicaciones y fijaciones | Zonas macizas | Crear cuatro redes y los diez taladros lisos de brida; no inferir roscas |
 
 La entrada de CUL-01.3 es la
-[PF-CUL-J definida en suministro](suministro-preformas.md#definición-lateral-adoptada-para-la-culata).
+[PF-CUL-J definida en suministro](diseno-fabricacion-estudio.md#definición-lateral-adoptada-para-la-culata).
 Los balances siguientes de PF-CUL-02 conservan su alcance histórico.
 
 Fusion comprueba un sólido por preforma, contención completa de la entrega
@@ -51,25 +91,11 @@ y diferencia booleana de material positivo. Los STEP se reimportan y se
 comparan en ambos sentidos. Los F3D y STEP están en
 [data/cad/estudio](../data/cad/estudio/).
 
-| Magnitud nominal | Culata comparada: CUL-E-01 | Cigüeñal P-CIG-5-C |
-| --- | --- | --- |
-| Volumen de preforma | 5.882,17 cm³ | 3.886,23 cm³ |
-| Volumen de la pieza comparada | 5.336,03 cm³ | 3.552,03 cm³, sólido P-CIG-5-C |
-| Volumen retirado, booleano | 546,14 cm³ | 334,20 cm³ |
-| Masa nominal de entrada | 15,65 kg | 30,31 kg |
-| Masa nominal de la pieza comparada | 14,19 kg | 27,71 kg |
-
-Las masas usan 2.660 y 7.800 kg/m³ como hipótesis de densidad; no son masas
-máximas de lote. La columna de culata conserva el balance calculado contra
-CUL-E-01; no es un balance recalculado contra CUL-E-02, el objetivo vigente
-con radios. En el cigüeñal, `volumen_entrega_cm3` es el sólido
-P-CIG-5-C. El balance anterior contra Cigüeñal entrega v3 queda en
-`balance_contra_entrega_v3`: 3.552,28 cm³ de entrega y 333,95 cm³
-retirados, también con la preforma conteniendo la entrega. La precisión
-de propiedades solicitada y devuelta por Fusion es VeryHigh; el pequeño
-residuo del balance está dentro del margen numérico documentado de la API.
-No se actualizan las masas históricas de los cuerpos originales ni se usan
-estos valores para dimensionar manutención.
+Los [balances geométricos](../results/definicion-piezas/estudio-fabricacion-calculos.json)
+usaron densidades hipotéticas y sólidos identificados, no masas máximas de lote.
+La culata se comparó contra CUL-E-01: ese balance no se atribuye a CUL-E-02 ni
+PF-CUL-J. La columna de cigüeñal corresponde a P-CIG-5-C; el balance contra
+entrega v3 es antecedente separado. No usar esas masas históricas para manutención.
 
 Para cada reserva se exige `s − variaciones − saneado − acabado ≥ 0`.
 Las partidas son distintas y se suman en peor caso. Por ejemplo, la caja
@@ -79,144 +105,57 @@ descentrado, 0,05 de localización, 0,10 de saneado y 0,05 de acabado dejan
 probada del suministro. La contención booleana acredita el nominal; no
 acredita automáticamente todos los brutos de una población variable.
 
+### Criterio para dimensionar las reservas
+
+ISO 8062-3:2023, §1, exige dimensiones indicadas y declara que no se aplica
+a modelos CAD 3D sin ellas. Sus grados de tolerancia y sobrematerial,
+incluida la orientación del anexo B, no eligen automáticamente el grado de
+esta culata. ISO 8062-4 ofrece un marco de perfil y referencias generales;
+su alcance excluye mecanizar las superficies datum de fundición. No se
+declara aplicable ese marco a las referencias mecanizadas propuestas.
+
+La guía FIA distingue modalidad de forja y trata las reservas de acabado,
+las salidas y el desarrollo de dimensiones para mecanizado. Sirve para
+preparar el acuerdo comprador–forjador. No proporciona una reserva
+transferible a este cigüeñal sin modalidad, sección y plano de recepción.
+
+En cada zona se deben enfrentar la envolvente extrema de recepción y la
+envolvente necesaria para obtener la entrega, incluyendo variación de
+forma/posición, material superficial que deba eliminarse y efectos de
+tratamientos. Debe comprobarse que no se cuentan dos veces las mismas
+desviaciones. Para un diámetro exterior, la relación nominal es
+`D_preforma = D_entrega + 2·s_radial`; para un alojamiento prenucleado,
+`D_prenúcleo = D_alojamiento − 2·s_radial`. Cada reserva axial se define
+por su cara. Son relaciones geométricas. Los valores de `s` elegidos para
+el estudio están en el diseño nominal; no son cadenas de tolerancia de un
+suministro ni una capacidad demostrada del proveedor. La contracción del molde o la matriz y los ángulos
+de salida pertenecen al diseño del proveedor; no se obtienen escalando el
+cuerpo final para simular una preforma recibida.
+
 ## Referencias y amarres de estudio
 
-En culata, A es el plano inferior en tres contactos, B el lateral terminado
-+Y en dos y C un contacto longitudinal del extremo existente. Antes de
-terminar B se usa el lateral opuesto disponible en el estado de mecanizado.
-El tope C es de proceso: palpar las cuatro cámaras y corregir el origen
-longitudinal respecto del nominal antes de mecanizar las interfaces evita
-tratar una cara colada como referencia dimensional precisa por defecto.
+Los [contactos y cargas nominales](../data/fabricacion/estudio-fabricacion.json)
+y su [comprobación geométrica](../results/definicion-piezas/estudio-fabricacion-fusion.json)
+son la definición detallada. Localizar, apoyar y sujetar son funciones distintas;
+las referencias de proceso no son automáticamente datums de aceptación.
 
-Los tres contactos primarios tienen XY = (−550; −80), (−80; −80) y
-(−350; 80) mm. Su z es 83,559146 en el primer amarre, 0 sobre el inferior
-terminado y 80,559146 al invertir sobre los cierres. Los dos laterales se
-sitúan en x = −550/−320, z = 30 mm; el longitudinal en
-(−591,418878; 0; 25) mm. Cada huella Ø12 se comprueba completa sobre su
-cara y cada apoyo de 20 mm queda fuera de la pieza. Se verifican los seis
-estados de la secuencia, con las capas de los planos ya retiradas donde
-corresponde. No se apoyan bocas, fondos ni caras parciales de distribución.
+| Pieza | Localización y sujeción de estudio | Condición de uso |
+| --- | --- | --- |
+| Culata | A: plano inferior en tres contactos; B: lateral terminado +Y en dos; C: contacto longitudinal. Antes de terminar B se usa el lateral opuesto. Precargas primarias de 2.500 N, laterales 3.000 N, axial 2.000 N y contrapunto 2.500 N | Palpar cámaras y corregir origen antes de tratar una cara colada como precisa. No apoyar bocas, fondos ni caras parciales; terminar las zonas ocupadas por aprietes tras reubicarlos y verificar referencia |
+| Cigüeñal | Dos V sobre apoyos exteriores; cara de brida fija X y muñequilla próxima fija fase. Aprietes de estudio: 4.800 N por V, 2.300 N en fase, 2.500 N axiales | No usar taladros de brida como centradores. El equilibrio entre V no cubre cortes en voladizo ni acredita rigidez; los extremos y CIG-EXC tienen sus propios casos |
+| Tapa | A/B/C en disposición 3-2-1 sobre caras de entrada; tres aprietes de 2.500 N para los siete taladros. Para planear se sustituyen por uno de 7.500 N, desplazado después para terminar su huella | Mantener A/B/C en el traslado. Sin empuje hacia A existe separación del modelo. Los apoyos no ocupan junta ni taladros; los aprietes sí ocupan junta y no pueden atravesarse con la fresa |
 
-Se eligen tres precargas de 2.500 N sobre los apoyos primarios, dos
-laterales de 3.000 N, una longitudinal de 2.000 N y 2.500 N en el
-contrapunto opuesto al plano primario. Fusion acepta cada disco Ø12 solo
-si la normal exterior medida en el centroide coincide con el cierre y la
-zapata de 20 mm no corta el sólido. `Plane.normal` puede apuntar al
-material: el fondo de la preforma, en z = −3 mm, tiene normal de plano +Z
-y normal de cara −Z. En el primer amarre el contrapunto queda en
-(−319,294; 0,662; −3) mm. En guías y cajas queda en
-(−319,282; 0,675; 0) mm, también con normal −Z. En los otros cuatro
-montajes la normal medida es +Z.
-
-El cálculo resuelve solo las seis reacciones de los localizadores,
-`A = [n; r × n]`. Los contrapuntos entran como llaves conocidas, no como
-incógnitas. Con esas normales el modelo unilateral no deja una traslación
-que se separe de todos los apoyos. Las cargas de estudio son 500 N en el
-plano, 300 N normales y 25 N·m de momento libre, simultáneas y mayoradas
-por 2. Con las precargas aplicadas no se pierde contacto. La presión media
-máxima es 57,34 MPa en el primer lateral +Y, frente al límite elegido de
-80 MPa. El rango de la matriz es seis en cada estado. El equilibrio supone
-que las precargas siguen aplicadas y no mide anclaje ni elasticidad.
-
-Los contactos y actuadores son una interfaz funcional de útil. Las zonas
-ocupadas por un apriete durante el planeado se terminan mediante su
-reubicación controlada y nueva comprobación de referencia; no se considera
-que un cortador pueda atravesar una brida. Las aproximaciones comprobadas
-en CAD son las de guía, caja y taladro, no una trayectoria CAM completa
-de planeado ni un diseño constructivo del bastidor.
-
-En cigüeñal se fijan dos V de 90° sobre los apoyos exteriores, en
-x = −610 y −110 mm; la cara de brida fija X y la muñequilla próxima a ella,
-F163 en la referencia original, fija la fase. Su contacto está en
-(−526; 30; 44) mm y se precarga desde el lado opuesto. El primer amarre
-usa las superficies correspondientes de la preforma nominal; los extremos
-preparados permiten mecanizar los apoyos antes de transferir a los V.
-Los diez taladros de brida no se usan como centradores.
-
-Se adoptan 4.800 N de apriete por V, 2.300 N en fase y 2.500 N axiales.
-Para fuerzas transversales de 1.000 N, axiales de 500 N y par de 44 N·m,
-con factor 2 y ambos sentidos de par, las seis reacciones se mantienen
-positivas mientras esas precargas siguen aplicadas. El par y la fuerza se
-expresan como un sistema equivalente sobre el eje, sin contar dos veces
-el momento de la fuerza excéntrica. Los extremos se mecanizan en sus
-amarres propios; el caso de carga entre V no se extiende a cortes en
-voladizo.
-
-Cada flanco guarda la normal medida, una generatriz útil de 36,00 mm y
-una zapata exterior que no corta el sólido. La normal medida coincide con
-la hipótesis de la V, el tope axial es −X y la fase es +Y. El cierre
-añade dos zapatas en la corona, normal medida +Z y la misma generatriz;
-un disco Ø12 en (−548,500; 0; −27,462) mm, normal medida +X; y la fase
-opuesta, normal medida −Y y generatriz de 30,00 mm. Los 4.800 N de cada
-V, los 2.300 N de fase y los 2.500 N axiales se aplican en esos puntos,
-hacia los localizadores. Con esas normales no queda una traslación de
-separación. Las reacciones mínimas del modelo siguen siendo positivas; en
-los flancos de x = −610 mm bajan hasta 120,39 N. Hertz usa el ancho de
-generatriz medido y da 454,31 MPa en el amarre de entrega, frente a
-500 MPa elegidos.
-
-La comparación de una barra maciza Ø60, E = 210 GPa, carga central de
-1.000 N y vano de 200 mm da 0,00125 mm de flecha. Justifica estudiar
-un apoyo ajustable próximo al corte; **no prueba la rigidez real del
-cigüeñal**. Tampoco la presión media prueba deformación global de culata.
-No se atribuyen ensayos de repetibilidad o rigidez a útiles inexistentes.
-
-La tapa de culata usa el sólido de entrada ya cerrado. El amarre deja libres
-las nueve caras de la junta y los siete cilindros que pasan de Ø7 mm a
-Ø10 mm. Los apoyos están en caras de entrada que no pertenecen a esas dos
-familias. Cada huella es un disco Ø12 mm contenido en su cara y una zapata
-de 20 mm fuera del sólido. Esas huellas y el equilibrio están en
-[amarres-tapa-culata-2026-11-07.json](../data/fabricacion/amarres-tapa-culata-2026-11-07.json).
-
-La referencia A tiene tres contactos en el plano de entrada
-N·x = 92,141 mm, con normal exterior (0; sen 8°; cos 8°):
-(−349; 124; 75,620) mm, (173; −53; 100,495) mm y
-(−349; −81; 104,431) mm. La referencia B tiene dos contactos en la cara
-de entrada de normal exterior −X, en x = −355,025 mm:
-(−355,025; −16; 92) mm y (−355,025; 109,011; 74,192) mm. La referencia C
-tiene un contacto de normal exterior (0; −cos 8°; sen 8°) en
-(−26,525; 96,399; 81,030) mm.
-
-UNE-EN ISO 5459:2024, leída en AENORmás, define en el apartado 3.2 el
-elemento de referencia como el elemento integral real usado para establecer
-la referencia, y en el 3.11 el blanco como la porción de ese elemento que
-nominalmente es un punto, un segmento o un área. Estos discos son esos
-blancos. El reparto de tres, dos y uno es el criterio de estudio ya usado
-en la culata.
-
-En el amarre de los taladros hay tres aprietes de 2.500 N sobre la junta,
-alineados con A, en (−349; 122,400; 64,232) mm,
-(173; −54,600; 89,107) mm y (−349; −82,600; 93,042) mm. Hay dos aprietes
-de 3.000 N en la cara de normal exterior +X, en x = 191,875 mm y con la
-misma YZ que B. Hay un apriete de 2.000 N opuesto a C, en
-(−26,525; −25,521; 98,165) mm. El modelo es el de la culata,
-`A = [n; r × n]`, sin corte, sin peso y sin fricción. El rango es seis.
-Con esos aprietes no queda una traslación de separación y las reacciones
-reproducen las precargas. Las presiones medias son 22,10 MPa en A,
-26,53 MPa en B y 17,68 MPa en C.
-
-El límite de compresión de estudio sigue siendo 80 MPa, el ya elegido para
-la culata de aluminio. No es el límite elástico de esta tapa. La tabla A.1
-de UNE-EN 1706:2020+A1:2022, anexo A informativo, da para EN AC-46000 en
-estado F un Rp0,2 de 140 MPa y un Rm de 240 MPa; el apartado 7.3.2.5 los
-declara informativos para probetas coladas aparte. No se adoptan como
-presión admisible de la huella.
-
-Primero se mecanizan los siete taladros. El centro de cada huella queda a
-más de 15 mm del eje Ø7 mm más cercano, y ningún apoyo cae en la junta. Los
-tres aprietes de 2.500 N sí ocupan la junta. Para mecanizarla se retiran.
-La pieza sigue tomada por A, B y C. Un apriete de 7.500 N, la misma fuerza
-total de asiento, pasa a (−114,100; −39,250; 86,950) mm, todavía en la
-junta y dentro del triángulo de A. Las reacciones de A quedan en 1.125 N,
-3.375 N y 3.000 N. La presión de ese apriete es 66,31 MPa. La zona bajo
-ese disco se termina después de trasladar el apriete a
-(−9,700; −33,650; 86,163) mm, también en la junta. La referencia de retoma
-es A, B y C.
-
-Sin un apriete que empuje hacia A, la traslación según la normal de la
-junta separa el modelo. Las únicas caras de entrada con normal exterior
-opuesta a A son las nueve de la junta. El equilibrio no incluye fuerza de
-corte y no acredita anclaje ni elasticidad.
+Cada huella Ø12 debe estar contenida en su cara y su zapata exterior de 20 mm
+quedar libre. Usar la normal exterior de cara, no la normal matemática del
+plano sin comprobarla. El equilibrio rígido de seis reacciones supone precargas
+aplicadas; no mide anclaje, elasticidad ni repetibilidad. Presión media no
+prueba deformación global y Hertz no cualifica el contacto rugoso real.
+El límite de compresión de 80 MPa es elección de estudio, no Rp0,2 de la tapa
+ni propiedad T5 medida. Los valores informativos de probetas EN 1706 no se
+convierten en presión admisible. El
+[amarre de tapa](../data/fabricacion/amarres-tapa-culata-2026-11-07.json)
+contiene coordenadas y equilibrio sin corte, peso ni fricción; la
+[ruta de tapa](rutas-fabricacion.md#tapa-de-culata) concreta el orden y los traslados.
 
 ## Comunicaciones y acceso de herramientas
 
@@ -243,33 +182,15 @@ Ese alargue es del modelo de la envolvente. La tolerancia de profundidad
 del cálculo de aceptación sigue siendo ±0,20 mm, y la reserva de
 rectificado es otra partida.
 
-El booleano de cada envolvente contra las caras exteriores del cuerpo
-saneado solo encuentra la boca prevista; las redes se mantienen separadas.
-Ese cruce de una cara demuestra que la envolvente no sale por otra cara
-indexada. No mide espesor de pared. Los nudos |z| = 20 mm de las redes 1,
-2 y 4 cruzaban además una cara vecina y se descartaron; el de la red 3,
-en z = −20 mm, no cruzaba otra cara y se conserva. En el sólido saneado,
-antes de taladrar, el nudo y el final cilíndrico quedan dentro, y un punto
-situado 2,5 mm fuera de la boca no queda dentro. El volumen de envolvente
-que sobresale del sólido queda entre 0,247 y 0,248 cm³, por debajo de
-1,25 veces el volumen de los dos tramos exteriores de 5 mm. La distancia
-a la región de cara más próxima es 10,00 mm en las redes 1, 2 y 4 y
-2,00 mm en la red 3. `measureMinimumDistance` puede devolver cero cuando
-el punto está en el plano infinito de una cara sin caer en su región; la
-traza usa entonces la distancia a las aristas. Esas cotas no imponen una
-pared mínima ni describen el taladro ya abierto.
-
-La esfera guardada en la traza, 2,475 mm menos el error lateral, queda
-entre 2,268 y 2,285 mm y no resta el recentrado de 0,10 mm incluido en la
-envolvente. El cálculo lo corrige a Ømín/2 − error − 0,10 mm: 2,168 mm
-en las redes 1, 2 y 4 y 2,185 mm en la red 3, con secciones de 14,77 y
-14,99 mm². Sigue siendo positivo. La sección de 16,1 mm² y el umbral de
-15,7 mm² se retiran: salían de la esfera sin ese recentrado. Es una cota
-geométrica de conexión, no un cálculo de caudal, fatiga o pared mínima.
+Las envolventes solo encuentran la boca prevista y mantienen las redes separadas.
+Se descartaron nudos de las redes 1, 2 y 4 que cruzaban una cara vecina; la
+red 3 conserva el suyo. La conexión positiva incluye el recentrado en el
+[cálculo](../results/definicion-piezas/estudio-fabricacion-calculos.json);
+la esfera de una traza anterior que no lo descontaba no es el criterio vigente.
+Distancia a exterior no equivale a pared resistente, caudal o fatiga.
 
 Los portaherramientas de estudio son cilindros Ø16 de 60 mm. La estación
-es la primera posición, desde 0,05 mm y por bisección, en la que ese
-cilindro no corta el sólido. El cuello Ø5,05 se admite en el labio de la
+es la primera posición comprobada en la que ese cilindro no corta el sólido. El cuello Ø5,05 se admite en el labio de la
 entrada oblicua y tiene que quedar libre desde ahí hasta la estación. Se
 comprueba el cuerpo saneado, la preforma y Cigüeñal entrega v3. La
 distancia adoptada es la mayor de las tres.
@@ -285,14 +206,43 @@ distancia adoptada es la mayor de las tres.
 | F155 | 46,60 | los tres, con el mismo valor |
 | F163 | 11,86 | preforma |
 
-El cribado anterior, que empezaba en 35 mm de 5 en 5 y solo miraba el
-portaherramientas contra la entrega, queda sustituido por esta estación.
+Estas estaciones sustituyen el cribado anterior limitado a la entrega.
 En culata se comprueban desde la cámara el paso del vástago no cortante
 Ø5,8 hasta la guía, el portaherramientas Ø20 y el acceso de la caja, sin
 choque con los seis apoyos ni con los contrapuntos del último montaje.
 Se usan las dos orientaciones de 8°. Ese acceso se calculó sobre CUL-E-01;
 la revisión de radios siguiente tiene su comprobación propia. El montaje
 externo tendrá que comprobar el inserto real.
+
+### Antecedentes geométricos
+
+PF-CUL-01 y PF-CIG-01 fueron definiciones por zonas, no los sólidos de entrada
+vigentes. Los códigos de zona y parámetros sin valor (`null`, no cero) están
+en [preformas.json](../results/definicion-piezas/preformas.json), derivado por
+[derivar_preformas_fabricabilidad.py](../scripts/derivar_preformas_fabricabilidad.py).
+CUL-E-01 añadió alojamientos y cajas; CUL-E-02 incorpora sus radios y llano.
+Las caras Fxxx solo valen para la revisión medida.
+
+| Antecedente | Resultado y razón para no adoptarlo | Evidencia |
+| --- | --- | --- |
+| P-CIG-5-A, un cilindro recto por pareja | Los cuatro candidatos cruzan caras incidentales. No mantienen solo las dos bocas previstas | [Cribado histórico](../results/definicion-piezas/fabricabilidad-fusion.json) |
+| P-CIG-5-B inicial, tres tramos sobre ejes originales | El sondeo discreto no acredita acceso, cierre ni contención. En B-1 hay salidas ajenas; B-2 alcanza otra galería; B-4 incluye un acuerdo; B-3 no acredita el disco completo | [Accesos](../results/definicion-piezas/accesos-ciguenal-fusion.json) |
+| P-CIG-5-B, revisión geométrica 2 | Dos taladros por red sustituyen el tramo intermedio y eliminan el acceso auxiliar, pero no incorporan la envolvente tolerada posterior | [Revisión de diseño](../results/definicion-piezas/revision-ciguenal-diseno.json) |
+
+Los rayos históricos se consultaron sobre el original con galerías curvas.
+La API solo devuelve el primer impacto por cara: no acredita contención
+continua ni acceso exterior. Otras redes se trataron como caras incidentales.
+
+#### Revisión geométrica 2 del cigüeñal
+
+P-CIG-5-B rellenó galerías antes de comprobar cuatro redes de dos taladros
+ciegos. Los booleanos contrastaron boca, solape e independencia; las particiones
+de caras no multiplican taladros. Su aproximación cilíndrica no incluía máquina
+ni portaherramientas elegido. P-CIG-5-C incorpora después envolventes de error.
+Hidráulica, fatiga, espesor resistente y limpieza física no quedan validados.
+Los [antecedentes de fabricabilidad](../results/definicion-piezas/fabricabilidad-fusion.json)
+y las fuentes [FEUER y J-STAGE](../data/fabricacion/fuentes/preformas-fabricabilidad/)
+conservan métodos, localizadores y límites, sin transferir resultados de probetas.
 
 ## Radios y llano de las cajas de culata
 
@@ -418,25 +368,222 @@ se mantiene. La elección no demuestra fatiga ni el equilibrado físico.
 Para una pieza física se mide el vector, se comprueba la geometría concreta
 de cualquier variación y se vuelve a medir después de corregir.
 
+## Suministro nominal y recepción
+
+SUM-PF-01 es una especificación de estudio: no hay suministro cualificado,
+certificados ni ensayos del proyecto. Los
+[datos de suministro](../data/fabricacion/suministro-preformas.json) conservan
+la especificación completa y sus muestras; la
+[derivación de recepción](../results/definicion-piezas/suministro-preformas.json)
+relaciona zonas y reservas. La correspondencia EN y propiedades T5 se acuerdan
+con el proveedor, sin atribuir mínimos T6 a T5. No se adopta un catálogo de defectos.
+
+## Definición lateral adoptada para la culata
+
+Se adopta PF-CUL-J, [preforma-culata-juntas.step](../data/cad/estudio/preforma-culata-juntas.step),
+para CUL-01.3. Contiene íntegramente CUL-E-02 y conserva las demás reservas.
+La [definición de interfaces](../data/fabricacion/interfaces-laterales-culata.json)
+limita los 2 mm normales de reserva al pad X=−535,919…−103,919,
+Z=7…53,5 mm y al disco Ø16 en X=−550, Z=30 de cada lado para el apoyo B.
+El resto de F004/F251 y los rebajes R6 conservan el nominal colado.
+Se mantiene la variación normal ±0,40 mm: 1,6 mm mínimos y 2,4 mm máximos
+presupuestados, frente a 2,0 mm en el sólido nominal. En recepción se exige
+reserva sobre toda la huella de junta y los discos B, no solo en el centro.
+El margen de proceso se comprueba respecto del contorno de la junta; no
+se admite que un desplazamiento de la reserva invada esa huella.
+
+Fusion comprueba contención, reimportación y acceso. La variante de reserva
+sobre las caras completas queda como antecedente de los ensayos anteriores.
+Las propiedades, el material T5 y los controles de recepción siguientes se
+conservan como especificación nominal. Coquilla, machos, suministro y
+cualificación física pertenecen a la implantación industrial, fuera del TFG.
+
+## Reserva local de la transición del quinto apoyo
+
+Como desarrollo autorizado del estudio se genera un
+[derivado separado](../data/cad/estudio/estados-ciguenal-propuesta-A/preforma-reserva-local-cono.step)
+con reserva local para terminar por torneado el cono X=[−78;−76], R32→R30.
+Los originales PF-CIG-02 y el objetivo final permanecen intactos. El
+[JSON geométrico](../data/fabricacion/geometria-montaje-excentrico-fusion.json),
+`transicion_quinto_apoyo/reserva_local_autorizada`, contiene la comprobación.
+La unión prolonga R34,5 hasta X=−78,5 y coloca un cono de 45° hasta
+X=−75, R31. Ese milímetro axial de labio cubre la normal en el extremo
+del cono final; también se retira al tornear la cara contigua.
+
+Los 2 mm radiales equivalen a 1,414 mm normales en el cono. Se presupuestan
+conservadoramente 0,60 radial de suministro, 0,40 de descentrado y 0,60
+axial, tomados de las cuotas vigentes: quedan 0,283 mm normales mínimos
+a recepción. Con U≤0,05, exigir medida normal ≥0,333 mm, incluidos extremos.
+Ese margen permite saneado; no es reserva de rectificado ni capacidad
+demostrada del forjador. Comprobar además continuidad, piel y defectos tras
+retirar material. Los cinco estados preparados de propuesta A incorporan
+esta reserva en [reserva-local](../data/cad/estudio/estados-ciguenal-propuesta-A/reserva-local/).
+Cada uno conserva el objetivo y supera las 21 normales antes y después de
+reimportar STEP. Esto no cualifica suministro o acabado.
+
+## Material, obtención y estado
+
+| Preforma | Requisito del caso | Condición que aún debe demostrar el suministro |
+| --- | --- | --- |
+| PF-CUL-02 | AlSi7MgCu0.5 T5, fundición por gravedad. Se concreta como hipótesis coquilla metálica con machos. | Composición certificable y correspondencia EN; ciclo T5 y propiedades sobre zonas representativas de la pieza. No se adopta T6 ni se trasladan sus propiedades. |
+| PF-CIG-02 | 42CrMo4 / 1.7225, forja en matriz cerrada, recortada y limpia, recibida +QT del proveedor. La inducción localizada sigue en planta. | Sección efectiva, reducción/fibra, tratamiento y propiedades de núcleo del forjado. La norma de forja libre no se aplica automáticamente a esta modalidad. |
+
+La [definición de materiales](definicion-tecnica-piezas.md#correspondencia-de-la-aleación-de-culata-y-condición-t5)
+conserva las equivalencias candidatas y la alternativa T6 sin aprobar. La
+fuente nueva de aluminio solo lista lingote para refundición: no garantiza
+una culata T5. Ovako publica propiedades dependientes de sección para
+barra +QT; tampoco garantiza este forjado. Véanse las copias y límites en
+el [registro de fuentes](../data/fabricacion/fuentes/cierre-diseno/fuentes.json).
+
+Se eligen los siguientes **objetivos de compra del estudio**, sujetos a
+viabilidad. No son propiedades medidas ni mínimos atribuidos a una norma:
+
+| Característica | Culata T5 | Cigüeñal +QT |
+| --- | --- | --- |
+| Rp0,2 | ≥160 MPa | ≥650 MPa |
+| Rm | ≥200 MPa | 900–1.100 MPa |
+| Alargamiento | ≥1 % | ≥12 % |
+| Estricción Z | Sin requisito propio de estudio | ≥50 % |
+| Charpy V2 longitudinal a 20 °C | Sin requisito propio de estudio | Cada una de tres probetas ≥35 J |
+| Dureza de entrada | 65–100 HBW | 270–320 HBW |
+
+En culata, 160 MPa es dos veces el límite de presión media de estudio de
+80 MPa. En cigüeñal, 650 MPa supera la criba `2 × 0,62 × 500 = 620 MPa`
+del contacto lineal elástico ideal. Estas relaciones no comprueban
+plasticidad local, fatiga ni servicio. Rm, ductilidad y dureza son objetivos
+adicionales elegidos: no se deducen de esas cribas. La ventana del acero
+coincide con la referencia de barra de 40–<100 mm de Ovako; se solicita su
+demostración independiente sobre la forja, cuya sección efectiva no se
+sustituye por el diámetro nominal de un apoyo. No se infiere Rp0,2 de HBW.
+
+## Geometría y variaciones
+
+Las reservas de [preformas nominales](#preformas-nominales), PF-CUL-J y
+la transición local del quinto apoyo son la base de las variaciones y mínimos
+siguientes. No son planos de coquilla/matriz, salidas o fibra.
+
+| Zona | Variación de entrada admisible, mm | Reserva mínima a recepción, mm |
+| --- | --- | --- |
+| Culata, inferior y cierres | Suministro ±0,60 | 2,40 |
+| Culata, planos de junta laterales F004/F251 | Suministro ±0,40 en planos; perfil ±0,50 en superficies conservadas | 1,60 en planos |
+| Culata, guías | Prenúcleo ±0,35 y descentrado ≤0,30 | 0,85 |
+| Culata, cajas | Prenúcleo ±0,10 y descentrado ≤0,10 | 0,30 |
+| Culata, distribución parcial | Prenúcleo ±0,20 y descentrado ≤0,20 | 0,60 |
+| Cigüeñal, apoyos/muñequillas | Suministro ±0,60 y descentrado ≤0,40 | 1,50 |
+| Cigüeñal, brida/nariz | Suministro ±0,50 y descentrado ≤0,30 | 1,20 |
+| Cigüeñal, extremos | Suministro ±0,60 | 2,40 |
+
+Son límites propios de entrada derivados del presupuesto ya elegido. Cada
+partida se verifica por separado; su suma no permite compensar un prenúcleo
+fuera de límite. Las cuotas de localización y transferencia quedan en el
+proceso, además del saneado y acabado. El margen mínimo tras todas esas
+partidas es 0,10 mm en cajas; no es una tolerancia adicional de suministro.
+
+Para superficies conservadas se fija inicialmente una banda de perfil
+±0,50 mm respecto al nominal, sin reducir la reserva de zonas mecanizadas
+ni dar por validada la función de las cavidades. Los datos especifican
+escaneado/CMM, alineamiento rígido con datums de proceso, control volumétrico
+de prenúcleos inaccesibles y temperatura de referencia de 20 °C. El objetivo
+de incertidumbre dimensional es U≤0,05 mm: una reserva mínima de 0,30 mm
+exige una medida ≥0,35 mm con esa U. También se verifican las huellas y
+generatrices de los apoyos, sin tomar una cara colada como datum preciso.
+
+## Lote, muestras y aceptación
+
+Un lote reúne una sola colada, revisión, modalidad y carga de tratamiento.
+El pedido de estudio exige documento de inspección 3.1 de EN 10204, por
+decisión propia, junto con informes dimensionales, tratamiento y END
+trazables. El certificado solo no cualifica el suministro.
+
+Documentación, identidad, visual, geometría y dureza se comprueban en todas
+las piezas. En culata se elige una pieza sacrificable por lote T5, con
+tracción en puente entre cámaras y zona maciza extrema; no se sustituyen
+esas zonas por probetas coladas separadamente sin correlación. En cigüeñal
+se exige prolongación representativa por colada/carga +QT, tracción y tres
+Charpy longitudinales; la homologación inicial compara además núcleo de
+contrapeso, apoyo y muñequilla de un forjado sacrificado. La extracción
+requiere coordenadas y orientación registradas y método de probeta acordado.
+
+Los datos fijan tres zonas de dureza por pieza, pads fuera del volumen
+final, preparación sin piel/cascarilla y perfiles hacia núcleo en la
+homologación. El método, su escala/carga, la geometría de probeta, la
+incertidumbre y la representatividad se deben demostrar antes de aceptar.
+
+La integridad se comprueba mediante visual y penetrantes en culata,
+partículas magnéticas en forja y examen interno por técnica cualificada.
+Se prohíben indicaciones lineales interpretables como grietas/pliegues.
+Como límites iniciales propios, la culata no admite poros resueltos >0,50 mm
+en la zona de influencia de 2 mm de guías/cajas ni discontinuidades que
+intercepten sus superficies finales; la resolución objetivo es ≤0,10 mm.
+La forja se examina con referencias UT equivalentes a fondo plano Ø2 mm y
+pérdida local de eco de fondo ≤50 %, con correcciones y zonas ciegas
+declaradas. Un reflector equivalente no es el tamaño real de un defecto.
+Estas cifras no se atribuyen a normas ni se presentan como técnicas ya
+cualificadas. Una cobertura insuficiente obliga a técnica complementaria
+o retención. La ficha oficial ASTM A275 fundamenta el método MT, pero
+expresamente no establece la aceptación del componente.
+
+Se aplica banda de guarda con la U real de cada característica: máximo
+`y + U ≤ T`, mínimo `y − U ≥ L` e intervalo `L + U ≤ y ≤ H − U`.
+Sin método y U demostrados no se emite conformidad. Un fallo retiene el lote;
+no se compensa con promedios ni con una sustitución silenciosa de muestra.
+Después del primer saneado se inspeccionan referencias, defectos abiertos y
+reserva antes del siguiente amarre.
+
+Continúan faltando el acuerdo de propiedades T5, las garantías de núcleo
+del forjado, los certificados, las piezas/probetas y la demostración de los
+END. Impiden cualificar un suministro real; no dejan sin definir los
+objetivos nominales y el procedimiento del caso. La retención funcional de
+insertos y la validación térmica/fatiga del motor requieren sus propias
+interfaces y no se obtienen de esta recepción de preformas.
+
+Reproducción: `scripts/uv.ps1 run --locked python scripts/verificar_suministro_preformas.py`.
+## Estado de las comprobaciones de rigidez
+
+Las entradas de [rigidez](../data/fabricacion/rigidez-amarres.json), el
+[cálculo reproducible](../scripts/calcular_rigidez_amarres.py) y sus
+[resultados](../results/definicion-piezas/rigidez-amarres.json) sustituyen la
+adopción anterior de UTIL-CUL-01/UTIL-CIG-01R. Son modelos, no ensayos.
+Usan módulos hipotéticos de 70 GPa para aluminio y 210 GPa para acero,
+sin atribuirlos a propiedades medidas T5 ni a una barra de catálogo.
+La cuota es el 20 % de T−U, o del semiancho bilateral tras U: elección del
+estudio, no exigencia universal. Equilibrio y reacciones positivas no prueban rigidez.
+
+| Característica | Cuota |
+| --- | --- |
+| Planitud global del inferior | 0,009 mm |
+| Planitud de cierres | 0,0052 mm |
+| Planitud de laterales | 0,009 mm |
+| Redondez de muñón | 0,0005 mm |
+| Aportación del eje a la cilindricidad | 0,0008 mm |
+| Variación de la excentricidad de 44 mm | 0,0032 mm |
+| Error de fase | 0,008° |
+
+| Caso | Dictamen y causa que se conserva |
+| --- | --- |
+| UTIL-CUL-02 | No adoptado: el incremento de corte supera las cuotas de forma y abre contactos en cierres, laterales y guías. La precarga sola entra; añadir cuatro discos no resuelve el corte. La hipótesis coaxial de 1.000 N es distinta y tampoco se adopta |
+| UTIL-CIG-03 | No adoptado: desplazamiento lateral agota excentricidad/fase; la cilindricidad entra, pero diámetro y redondez quedan fuera. Elevar precargas cierra contacto sin resolver esas cuotas |
+| Mordaza cóncava UTIL-CIG-02 y ruta de par por brida | No adoptadas por ovalización local o giro excesivo respectivamente. La pinza radial no transmite automáticamente el par |
+| Límite de rigidez de contacto muy alta | No cierra el diámetro. No permite resolverlo engrosando la bancada ni bajar fuerzas para cumplir |
+| Elasticidad sólida de culata | Hay mallas auditadas, sin solución de corte acreditada ni comparación de deformaciones convergidas. No declara capacidad ni prueba imposibilidad de fabricación |
+
+Las [lunetas y zapatas propuestas](../results/definicion-piezas/revision-amarre-ciguenal.json)
+siguen como `propuesta_no_adoptada`, sin ensamblaje CAD comprobado. La viga
+no transmite entre islas ni resuelve pared local; no sustituye el sólido 3D.
+La [auditoría de mallas](../results/definicion-piezas/mallas/export-calculix/auditoria-mallas-calculix.json)
+comprueba conectividades/jacobianos, no elasticidad ni independencia de malla.
+El [caso sólido](../data/fabricacion/deformacion-util-cul-02.json) y su
+[resultado](../results/definicion-piezas/deformacion-util-cul-02.json) conservan
+precargas y reparto de corte supuesto. No hay repetibilidad ni medida de mesa,
+uniones, rugosidad o módulo real. Una estación no representa todas las demás.
+Estos antecedentes no encargan reanudar FEM ni condicionan el cierre nominal de culata.
+
 ## Alcance del cierre y reproducción
 
-Quedan definidos para el estudio los nominales de entrada, las referencias,
-los contactos y contrapuntos medidos, las envolventes, las estaciones de
-portaherramientas, las cargas y los objetivos de control. El equilibrio
-rígido usa seis reacciones y cierra las tres traslaciones con las normales
-de esos contrapuntos. La contención del nudo está comprobada en el sólido
-saneado; la distancia a la cara más próxima queda registrada y no se adopta
-un espesor mínimo. Los radios, los llanos y las longitudes axiales de las
-caras cilíndricas de CUL-E-02 tienen su medición propia. La ruta de estudio
-usa ese cuerpo para los alojamientos y las cajas;
-los archivos de entrega de CUL-E-01 no se sustituyen. El contacto de fase de
-F163 es un contacto de estudio, no un útil adoptado. La especificación de
-recepción fija objetivos de suministro,
-muestras y criterios, cuya viabilidad y demostración física siguen sin
-acreditarse. El diseño de matrices, la capacidad de las herramientas y la
-cualificación física del proceso pertenecen a una validación posterior.
-El motor, la retención funcional de insertos, el sellado, la hidráulica y
-la fatiga no se presentan como resueltos por este diseño de mecanizado.
+Los nominales y controles permiten estudiar el mecanizado; no resuelven
+servicio del motor, retención de insertos, sellado, hidráulica o fatiga.
+Planos de proveedor, capacidad de herramienta y cualificación física no se
+presentan como obtenidos. La recepción exige demostrar sus métodos y su U.
 
 Los diseños guardados están identificados en la [base CAD](../data/cad/README.md).
 El código utilizado para construirlos se conserva en el historial de Git, no
@@ -459,3 +606,18 @@ respalda estudiar reservas según geometría y proceso.
 [ISO 16232](https://www.iso.org/standard/70267.html) describe inspección de
 partículas, pero no fija los límites de limpieza de estas piezas. Ninguna
 de esas fuentes prescribe las hipótesis numéricas elegidas aquí.
+
+## Fundamento consultado
+
+- [Sargent, 2013, §3.2](https://informs-sim.org/wsc13papers/includes/files/027.pdf):
+  adecuación al propósito y precisión requerida;
+  PDF en el cuaderno C7 del almacén externo de fuentes.
+- [Lee y Haynes, NIST, 1987](https://www.nist.gov/publications/finite-element-analysis-flexible-fixturing-system):
+  fuerzas, áreas y condiciones de contacto en utillajes;
+  [fuente conservada](../data/fabricacion/fuentes/cierre-diseno/nist-flexible-fixturing.html).
+- [Guía de convergencia de Mechanical](https://ansyshelp.ansys.com/public/Views/Secured/corp/v242/en/wb_sim/ds_Convergence.html):
+  refinamiento ligado a resultados seleccionados;
+  [HTML conservado](../data/fabricacion/fuentes/planificacion-procesos/ansys-convergencia-adaptativa.html).
+- [Complemento CoroPlus para Fusion](https://apps.autodesk.com/FUSION/en/Detail/HelpDoc?appId=5686383698852266117&appLang=en&os=Win64):
+  integración y limitación para torneado;
+  [HTML conservado](../data/fabricacion/fuentes/planificacion-procesos/coroplus-integracion-fusion.html).

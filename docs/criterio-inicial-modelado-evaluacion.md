@@ -9,10 +9,23 @@ El trabajo de campo de procesos de 2025 no transfiere al caso el apoyo móvil,
 el soporte de rodamiento, sus máquinas, tiempos ni costes, ni continúa su
 modelo de secuenciación. Si se cita, se contrasta el PDF original.
 
-## Orientación general
+## Alcance del estudio
 
-El alcance general y su delimitación por fase se consultan en la
-[frontera de trabajo](frontera-de-trabajo.md).
+La frontera general, confirmada en septiembre de 2026, comprende mecanizado
+y control de culata y cigüeñal, componentes comprados, montaje y ensayo del
+motor genérico. El bloque motor queda fuera. «Planta de ensamblaje» no reduce
+esa frontera. No se asigna marca ni modelo comercial, reales o inventados.
+
+Para el emplazamiento, el usuario delimitó el 2026-10-13 el dimensionado a
+culata, cigüeñal y auxiliares, excluyendo montaje y ensayo del motor completo.
+La tapa se mecaniza como pieza independiente; su montaje queda fuera de esa
+fase. Esta delimitación no cancela la frontera general del TFG. La demanda,
+su significado V300000 y el calendario pertenecen a la
+[definición del emplazamiento](definicion-emplazamiento.md#escenarios-de-producción).
+La fabricación nominal se concreta en el [diseño](diseno-fabricacion-estudio.md)
+y las [rutas](rutas-fabricacion.md), sin convertir el CAD en pieza certificada.
+
+## Orientación general
 
 La resiliencia ante averías y el dimensionamiento de buffers constituyen un
 foco experimental provisional. Podrán ganar, compartir o perder centralidad a
@@ -81,7 +94,7 @@ previo no depende de estos modelos.
 
 La definición de operaciones, el uso de Fusion y CoroPlus y el alcance de las
 comprobaciones mecánicas se concretan en el
-[contexto de la fase de fabricación](contexto-fabricacion.md).
+[contexto de la fase de fabricación](diseno-fabricacion-estudio.md#método-de-definición-y-comprobación).
 
 ## Simulación, averías y buffers
 

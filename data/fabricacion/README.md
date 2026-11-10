@@ -1,6 +1,6 @@
 # Datos y fuentes de fabricación
 
-Los criterios de la fase están en el [contexto de fabricación](../../docs/contexto-fabricacion.md)
+Los criterios de la fase están en el [contexto de fabricación](../../docs/diseno-fabricacion-estudio.md#método-de-definición-y-comprobación)
 y las operaciones en las [rutas](../../docs/rutas-fabricacion.md).
 Los diseños nativos y STEP se eligen desde [CAD](../cad/README.md).
 
@@ -26,5 +26,5 @@ para estos registros se selecciona la propiedad con PowerShell, como arriba.
 Las huellas y las revisiones de una medición son históricas: una reorganización
 de sus registros no es otra medición ni acredita la vigencia geométrica de una
 revisión posterior. Los resultados mecánicos y sus límites se consultan en
-[rigidez de amarres](../../docs/rigidez-amarres.md), junto con las entradas,
+[rigidez de amarres](../../docs/diseno-fabricacion-estudio.md#estado-de-las-comprobaciones-de-rigidez), junto con las entradas,
 los resultados y los comandos de reproducción de cada modelo.
