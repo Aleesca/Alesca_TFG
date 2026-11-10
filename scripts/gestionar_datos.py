@@ -101,13 +101,15 @@ def import_export():
     for filename in names:
         path = folder / filename
         if not path.is_file():
-            continue
+            raise ValueError(f"Exportación incompleta; falta {filename}")
         if path.is_symlink() or not path.resolve().is_relative_to(datos.ROOT.resolve()):
             raise ValueError(f"Ruta de exportación no admitida: {path}")
         raw = path.read_bytes()
         files.append((path, raw, json.loads(raw, object_pairs_hook=datos._unique)))
-    if not files:
-        raise ValueError("No hay salidas del exportador para importar")
+    reports = {path.name: value for path, _raw, value in files}
+    for name in ("_raw_ironpython_report.json", "informe-exportacion.json"):
+        if not isinstance(reports[name], dict) or reports[name].get("ok") is not True:
+            raise ValueError(f"Exportación no completada correctamente: {name}")
     with datos.mutation() as db:
         for path, raw, value in files:
             if path.read_bytes() != raw:

@@ -117,9 +117,9 @@ import os
 import time
 import traceback
 
-out_dir = r"G:\Mi unidad\00_Mecanica\00_TFG\results\definicion-piezas\mallas\export-calculix"
+out_dir = r"G:\Mi unidad\00_Mecanica\00_TFG\Data\definicion-piezas\resultados\mallas\export-calculix"
 raw_report_path = os.path.join(out_dir, "_raw_ironpython_report.json")
-step_path = r"G:\Mi unidad\00_Mecanica\00_TFG\data\cad\entrega\culata-entrega.step"
+step_path = r"G:\Mi unidad\00_Mecanica\00_TFG\Data\cad\entrega\culata-entrega.step"
 
 def save_progress(data):
     with open(raw_report_path, "wb") as f:

@@ -91,7 +91,8 @@ fingir que esos resultados se han recalculado.
 El exportador de mallas ejecutado en IronPython escribe temporalmente cuatro
 salidas JSON físicas. Tras finalizar por completo la exportación, ejecutar
 `scripts/uv.ps1 run --locked python scripts/gestionar_datos.py importar-exportacion`.
-El comando valida e incorpora las salidas presentes y retira cada archivo solo
+El comando exige las cuatro salidas y el estado correcto de ambos informes,
+valida e incorpora los datos y retira cada archivo solo
 si sus bytes siguen siendo los importados. No ejecutar ambos procesos a la vez.
 Si una salida física difiere de la base, la lectura falla para evitar usar una
 versión antigua inadvertidamente. La exportación CAD/Mechanical no se ha

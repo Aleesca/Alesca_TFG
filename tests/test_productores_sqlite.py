@@ -8,7 +8,7 @@ import almacen_datos as datos
 
 def referencias_historicas(value):
     if isinstance(value, str):
-        return value.replace("Data/", "data/").replace("resultados/", "results/")
+        return datos.logical_identifier(value)
     if isinstance(value, list):
         return [referencias_historicas(item) for item in value]
     if isinstance(value, dict):

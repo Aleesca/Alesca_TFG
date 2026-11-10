@@ -237,7 +237,9 @@ def plot(result):
     )
     fig.subplots_adjust(top=0.88, bottom=0.11, left=0.04, right=0.96)
     fig.savefig(ROOT / "TFG_Memoria/Figuras/emplazamiento/identidad-platea.pdf", dpi=200)
-    fig.savefig(ROOT / "Data/emplazamiento/resultados/identidad-platea.png", dpi=200)
+    image_path = ROOT / "Data/emplazamiento/resultados/identidad-platea.png"
+    image_path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(image_path, dpi=200)
     plt.close(fig)
 
 

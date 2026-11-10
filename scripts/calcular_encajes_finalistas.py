@@ -23,7 +23,7 @@ from fuentes_externas import ruta_fuente
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = "Data/emplazamiento/encajes-finalistas.json"
-OUTPUT = ROOT / "resultados/emplazamiento"
+OUTPUT = ROOT / "Data/emplazamiento/resultados"
 TOL = 1e-6
 SHEET_MM = (297, 210)
 DRAWING_RECT = (0.03, 0.105, 0.94, 0.82)
@@ -883,6 +883,7 @@ def figure(row, shapes, vehicles, compact=False):
 
 def plot(result, geometries):
     """Una alternativa activa por hoja, también en la colección de Magaz."""
+    OUTPUT.mkdir(parents=True, exist_ok=True)
     rows = [*result["casos"], *result["variantes_magaz"]]
     with (
         PdfPages(OUTPUT / "encajes-finalistas.pdf") as finalists,

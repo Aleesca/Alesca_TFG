@@ -732,9 +732,8 @@ def main():
             response = getattr(pilot, method)()
         if args.command == "evaluar" and args.guardar:
             destination = pilot.safe_path("Data/consulta-json/resultados/evaluacion.json")
-            if not destination.is_relative_to(pilot.root / "resultados/consulta-json"):
+            if not destination.is_relative_to(pilot.root / "Data/consulta-json/resultados"):
                 raise ValueError("La salida debe permanecer en Data/consulta-json/resultados/")
-            destination.parent.mkdir(parents=True, exist_ok=True)
             _datos_sqlite.save(destination, response, ensure_ascii=False, indent=2, encoding="utf-8", suffix='\n')
     except (ValueError, TypeError, KeyError, IndexError, OSError) as error:
         print(encode({"error": str(error)}))

@@ -158,7 +158,7 @@ def test_cache_regenerates_and_original_bytes_unchanged(pilot, tmp_path):
     path = tmp_path / M.SELECTION
     changed = _datos_sqlite.load(path)
     changed["motivo"] = "CASO ARTIFICIAL DE PRUEBA"
-    _datos_sqlite.save(path, changed, encoding="utf-8", suffix='')
+    _datos_sqlite.save(path, changed, encoding="utf-8", suffix="")
     updated = M.Pilot(tmp_path, cache)
     assert updated.cache_state == "regenerado"
     assert (
@@ -281,7 +281,7 @@ def test_brief_inventory_keeps_every_unresolved_reference(pilot):
 def test_freshness_detects_transitive_changes_without_rewriting(tmp_path):
     def write(name, document):
         path = tmp_path / name
-        _datos_sqlite.save(path, document, encoding="utf-8", suffix='')
+        _datos_sqlite.save(path, document, encoding="utf-8", suffix="")
         return hashlib.sha256(_datos_sqlite.read_bytes(path)).hexdigest()
 
     source_hash = write("input.json", {"dato": None})
@@ -303,7 +303,9 @@ def test_freshness_detects_transitive_changes_without_rewriting(tmp_path):
 
 def test_freshness_does_not_certify_unknowns_or_follow_outside_paths(tmp_path):
     path = tmp_path / "result.json"
-    _datos_sqlite.write_text(path, '{"huellas_sha256":{"../outside.json":"bad"}}', encoding="utf-8")
+    _datos_sqlite.write_text(
+        path, '{"huellas_sha256":{"../outside.json":"bad"}}', encoding="utf-8"
+    )
     result = M.Pilot(tmp_path).freshness("result.json")
     assert result["diferencias"][0]["estado"] == "ruta_no_permitida"
     _datos_sqlite.write_text(path, "{}", encoding="utf-8")
@@ -323,10 +325,10 @@ def test_cli_requires_a_nonempty_pointer(monkeypatch, capsys):
 @pytest.mark.parametrize("value", [None, 3, [], {}])
 def test_freshness_accepts_json_leaves_without_declared_dependencies(tmp_path, value):
     leaf = tmp_path / "leaf.json"
-    _datos_sqlite.save(leaf, value, encoding="utf-8", suffix='')
+    _datos_sqlite.save(leaf, value, encoding="utf-8", suffix="")
     digest = hashlib.sha256(_datos_sqlite.read_bytes(leaf)).hexdigest()
     result = tmp_path / "result.json"
-    _datos_sqlite.save(result, {"huellas_sha256": {"leaf.json": digest}}, suffix='')
+    _datos_sqlite.save(result, {"huellas_sha256": {"leaf.json": digest}}, suffix="")
     assert M.Pilot(tmp_path).freshness("result.json")["estado"] == "coinciden"
 
 
@@ -339,11 +341,11 @@ def test_freshness_reports_invalid_hashes_json_and_cycles(tmp_path):
     assert report["diferencias"][0]["sha256_registrado"] == "bad"
     _datos_sqlite.write_text(leaf, "not JSON")
     digest = hashlib.sha256(_datos_sqlite.read_bytes(leaf)).hexdigest()
-    _datos_sqlite.save(result, {"huellas_sha256": {"leaf.json": digest}}, suffix='')
+    _datos_sqlite.save(result, {"huellas_sha256": {"leaf.json": digest}}, suffix="")
     assert M.Pilot(tmp_path).freshness("result.json")["diferencias"][0]["estado"] == (
         "json_inaccesible"
     )
-    _datos_sqlite.save(result, {"huellas_sha256": {"result.json": "0" * 64}}, suffix='')
+    _datos_sqlite.save(result, {"huellas_sha256": {"result.json": "0" * 64}}, suffix="")
     report = M.Pilot(tmp_path).freshness("result.json")
     assert report["estado"] == "requiere_revision"
     assert report["derivados"] == [{"archivo": "result.json", "estado": "ciclo"}]
@@ -378,3 +380,27 @@ def test_freshness_cli_exit_code_exposes_unverified_results(
     monkeypatch.setattr("sys.argv", ["q", "vigencia", "result.json"])
     assert M.main() == 1
     assert json.loads(capsys.readouterr().out)["estado"] == "sin_huellas"
+
+
+def test_evaluacion_guardada_en_almacen_sin_directorio_fisico(
+    store, monkeypatch, capsys
+):
+    repo, _ = store
+    _datos_sqlite.import_repository()
+
+    class PilotEvaluacion:
+        root = repo
+
+        def safe_path(self, name):
+            return repo / name
+
+        def evaluate(self):
+            return {"estado": "prueba"}
+
+    monkeypatch.setattr(M, "Pilot", lambda **kwargs: PilotEvaluacion())
+    monkeypatch.setattr("sys.argv", ["q", "evaluar", "--guardar"])
+    assert M.main() == 0
+    destination = repo / "Data/consulta-json/resultados/evaluacion.json"
+    assert _datos_sqlite.load(destination) == {"estado": "prueba"}
+    assert not destination.parent.exists()
+    assert json.loads(capsys.readouterr().out) == {"estado": "prueba"}

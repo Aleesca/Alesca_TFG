@@ -56,11 +56,15 @@ def physical_path(path):
     if name.startswith("results/"):
         tail = name[len("results/") :]
         domain, separator, rest = tail.partition("/")
-        return ROOT / (
-            "Data/" + domain + "/resultados/" + rest
-            if separator
-            else "Data/resultados/" + domain
-        )
+        if separator or domain in {
+            "emplazamiento",
+            "fabricacion",
+            "definicion-piezas",
+            "distribucion-planta",
+            "consulta-json",
+        }:
+            return ROOT / "Data" / domain / "resultados" / rest
+        return ROOT / "Data/resultados" / domain
     if name.startswith("data/"):
         return ROOT / ("Data/" + name[len("data/") :])
     return path

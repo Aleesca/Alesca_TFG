@@ -33,6 +33,7 @@ que respaldan sus decisiones.
 | Carpeta | Contenido |
 | --- | --- |
 | [TFG_Memoria/](TFG_Memoria/README.md) | Memoria en LaTeX, bibliografía y figuras. |
+| [Data/](Data/README.md) | Índice de materiales y resultados agrupados por ámbito. |
 | [Data/emplazamiento/](Data/emplazamiento/README.md) | Datos y fuentes de parcelas, criterios y cálculos de emplazamiento. |
 | [Data/fabricacion/](Data/fabricacion/README.md) | Entradas, mediciones y fuentes de piezas, procesos y útiles. |
 | [Data/distribucion-planta/fuentes/](Data/distribucion-planta/fuentes/) | Fuentes de distribución y organización espacial. |

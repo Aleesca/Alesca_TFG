@@ -24,7 +24,7 @@ from fuentes_externas import ruta_fuente
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = "Data/emplazamiento/encaje-magaz.json"
-OUTPUT = ROOT / "resultados/emplazamiento"
+OUTPUT = ROOT / "Data/emplazamiento/resultados"
 NS = {
     "g": "http://www.opengis.net/gml/3.2",
     "cp": "http://inspire.ec.europa.eu/schemas/cp/4.0",

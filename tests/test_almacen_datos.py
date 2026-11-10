@@ -35,9 +35,24 @@ def test_exportador_conflicto_e_importacion(store):
     for read in (A.load, A.digest, A.exists, A.read_bytes):
         with pytest.raises(ValueError, match="JSON físico distinto"):
             read(path)
-    assert G.import_export() == {"salidas_importadas": 1}
+    with pytest.raises(ValueError, match="Exportación incompleta"):
+        G.import_export()
+    (folder / "malla6-caras-estaciones.json").write_text("{}")
+    (folder / "_raw_ironpython_report.json").write_text('{"ok":false}')
+    (folder / "informe-exportacion.json").write_text('{"ok":true}')
+    with pytest.raises(ValueError, match="no completada"):
+        G.import_export()
+    (folder / "_raw_ironpython_report.json").write_text('{"ok":true}')
+    assert G.import_export() == {"salidas_importadas": 4}
     assert not path.exists()
     assert A.load(path) == {"revision": "nueva"}
+
+
+def test_directorios_de_resultados_historicos(store):
+    repo, _ = store
+    expected = repo / "Data/emplazamiento/resultados"
+    assert A.physical_path(repo / "results/emplazamiento") == expected
+    assert A.physical_path(repo / "resultados/emplazamiento") == expected
 
 
 def test_importacion_equivalente_y_retirada(store):

@@ -12,7 +12,7 @@ los controles, las esperas y las decisiones de calidad de cada familia.
 La tapa se incorpora como puesto propio de mecanizado y en el recuento;
 su montaje sobre la culata queda fuera. Los recorridos iniciales de culata
 y cigüeñal se conservan como esquema de esas dos familias.
-El [esquema consultable](../resultados/distribucion-planta/esquema-general.html)
+El [esquema consultable](../Data/distribucion-planta/resultados/esquema-general.html)
 reúne los bloques y los dos diagramas de recorrido.
 
 ## Envolvente provisional de la nave

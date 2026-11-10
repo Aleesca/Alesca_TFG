@@ -35,6 +35,7 @@ def main():
 <text x="65" y="695" font-size="17">Fuente: Data/definicion-piezas/resultados/radios-culata-fusion.json · sección común a ambas familias</text>
 </g></svg>"""
     out = ROOT / "Data/definicion-piezas/resultados/vistas/radios-culata-seccion.svg"
+    out.parent.mkdir(parents=True, exist_ok=True)
     _datos_sqlite.write_text(out, svg, encoding="utf-8")
     print(out.relative_to(ROOT))
 
