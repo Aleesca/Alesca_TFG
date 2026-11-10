@@ -44,7 +44,7 @@ target-version = "py314"
 line-length = 88
 src = ["src", "scripts", "tests"]
 include = ["*.py"]
-extend-exclude = ["results"]
+extend-exclude = ["data/definicion-piezas/resultados/mallas/export-calculix"]
 
 [tool.ruff.lint]
 extend-select = ["I", "UP", "B"]

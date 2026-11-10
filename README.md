@@ -34,14 +34,16 @@ que respaldan sus decisiones.
 | --- | --- |
 | [TFG_Memoria/](TFG_Memoria/README.md) | Memoria en LaTeX, bibliografía y figuras. |
 | [data/](data/README.md) | Índice de materiales y resultados agrupados por ámbito. |
-| [data/emplazamiento/](data/emplazamiento/README.md) | Datos y fuentes de parcelas, criterios y cálculos de emplazamiento. |
-| [data/fabricacion/](data/fabricacion/README.md) | Entradas, mediciones y fuentes de piezas, procesos y útiles. |
-| [data/distribucion-planta/fuentes/](data/distribucion-planta/fuentes/) | Fuentes de distribución y organización espacial. |
-| [data/cad/](data/cad/README.md) | Archivos STEP, parámetros derivados y límites de uso. |
-| [scripts/](scripts/) y [src/](src/) | Cálculos auxiliares y evaluador heredado de emplazamientos. |
-| `data/<ámbito>/resultados/` | Salidas de los cálculos de cada ámbito; las de emplazamiento se generan con los comandos indicados abajo. |
-| [tests/](tests/) | Pruebas del código y de reproducción. |
-| [docs/](docs/) y [specs/](specs/ESPECIFICACION.md) | Alcance, decisiones técnicas y contratos de los cálculos. |
+| [data/almacen/](docs/almacen-datos.md) | Copia portable de la base SQLite (`datos.sqlite.gz`) con todos los registros estructurados. |
+| [data/emplazamiento/](data/emplazamiento/README.md) | Geometría, fuentes y salidas gráficas de parcelas, criterios y cálculos de emplazamiento. |
+| [data/fabricacion/](data/fabricacion/README.md) | Fuentes documentales de piezas, procesos, herramientas y útiles. |
+| `data/definicion-piezas/resultados/` | Mallas, vistas y salidas generadas para la definición y comprobación de las piezas. |
+| `data/distribucion-planta/` | Fuentes (`fuentes/`) y esquemas generados (`resultados/`) de distribución y organización espacial. |
+| [data/cad/](data/cad/README.md) | Modelos STEP y F3D, herramientas de estudio y límites de uso. |
+| [scripts/](scripts/) y [src/](src/) | Cálculos del estudio, gestión del almacén SQLite y evaluador heredado de emplazamientos. |
+| [docker/contexto/](docs/busqueda-contexto.md#contenedor-opcional) | Receta opcional de contenedor aislado en solo lectura para consultas sobre la base SQLite. |
+| [tests/](tests/) | Pruebas del código, del almacén de datos y de reproducción. |
+| [docs/](docs/) y [specs/](specs/ESPECIFICACION.md) | Alcance, decisiones técnicas, gobierno de datos y contratos de los cálculos. |
 
 Cada asunto tiene un registro dueño; los demás documentos lo enlazan.
 Las consultas puntuales se retiran cuando su información útil ya está
@@ -93,7 +95,8 @@ Encajes conceptuales de las alternativas, incluido el detalle de Magaz:
 .\scripts\uv.ps1 run --locked --group geometria python scripts/calcular_encajes_finalistas.py
 ```
 
-Estos comandos sobrescriben sus salidas en `data/emplazamiento/resultados/`. El
+Estos comandos actualizan los registros estructurados en el [almacén SQLite](docs/almacen-datos.md)
+y generan las figuras y exportaciones auxiliares en `data/emplazamiento/resultados/`. El
 [README de emplazamiento](data/emplazamiento/README.md#reproducción) explica las
 entradas, las salidas y los demás cálculos. El evaluador antiguo de diez
 indicadores y `calcular_encaje_magaz.py`, basado en tres parcelas, se conservan
@@ -104,10 +107,11 @@ solos la viabilidad industrial ni el cumplimiento integral. Los supuestos y
 las comprobaciones pendientes están en la
 [definición del estudio](docs/definicion-emplazamiento.md).
 
-## Comprobar el código
+## Comprobar el código y los datos
 
 ```powershell
 .\scripts\uv.ps1 run --locked --group geometria pytest
+.\scripts\uv.ps1 run --locked python scripts/gestionar_datos.py verificar
 .\scripts\uv.ps1 run --locked ruff check .
 .\scripts\uv.ps1 run --locked ruff format --check .
 ```
@@ -120,12 +124,19 @@ Las exclusiones de Ruff están en `pyproject.toml`.
 Para compilar la memoria necesitas LaTeX y `latexmk`. El comando está en las
 [instrucciones de compilación](TFG_Memoria/README.md#compilación).
 
-Para consultar datos sin abrir los archivos completos, usa la
+Para consultar datos sin abrir documentos completos, usa la
 [consulta mediante SQLite](docs/busqueda-contexto.md), que abarca los ámbitos de
-`data/`. Sus documentos se leen y escriben en el
+`data/`:
+
+```powershell
+.\scripts\uv.ps1 run --locked python scripts/buscar_contexto.py "CUL-01.1" --limite 5
+.\scripts\uv.ps1 run --locked python scripts/buscar_contexto.py --leer data/fabricacion/resultados/recuento-puestos.json --pointer /puestos/0
+```
+
+Sus documentos se leen y escriben en el
 [almacén canónico](docs/almacen-datos.md), con base activa fuera de Google Drive
-y una copia cerrada portable en Git. Las antiguas rutas `.json` son
-identificadores lógicos; los archivos han sido retirados.
+y una copia cerrada portable en Git (`data/almacen/datos.sqlite.gz`). Las antiguas rutas `.json` son
+identificadores lógicos; los archivos físicos han sido retirados.
 Para las vistas especializadas de emplazamiento se conserva la
 [consulta selectiva de JSON](specs/SPEC-003-consulta-selectiva-json.md). Su
 evaluación (`data/consulta-json/resultados/evaluacion.json`, identificador en SQLite) compara las consultas breves
