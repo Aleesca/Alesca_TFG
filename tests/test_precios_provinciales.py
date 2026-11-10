@@ -25,9 +25,9 @@ def sample():
 
 def test_la_actualizacion_lee_la_muestra_y_no_el_catalogo():
     assert M.INPUTS == (
-        "data/emplazamiento/precios-suelo.json",
-        "data/emplazamiento/precios-industriales-muestra-provincial.json",
-        "data/emplazamiento/comparacion-criterios.json",
+        "Data/emplazamiento/precios-suelo.json",
+        "Data/emplazamiento/precios-industriales-muestra-provincial.json",
+        "Data/emplazamiento/comparacion-criterios.json",
     )
     assert M.SAMPLE == M.INPUTS[1]
 
@@ -88,7 +88,7 @@ def test_prioridad_oferta_y_rechazo_de_media_antigua():
 def test_estimacion_no_se_convierte_en_oferta_y_respeta_area_del_lote():
     from evaluar_comparacion_emplazamientos import acquisition_contrast
 
-    prices = _datos_sqlite.load(ROOT / "data/emplazamiento/precios-suelo.json")
+    prices = _datos_sqlite.load(ROOT / "Data/emplazamiento/precios-suelo.json")
     rows = {r["espacio_id"]: r for r in acquisition_contrast(prices)["parcelas"]}
     for key in ("ESP-ARA-01", "ESP-ARA-03"):
         assert rows[key]["desembolso_base_sin_iva_eur"] is None

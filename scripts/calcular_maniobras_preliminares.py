@@ -10,8 +10,8 @@ from shapely.ops import unary_union
 import almacen_datos as _datos_sqlite
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_INPUT = ROOT / "data/emplazamiento/vehiculos-preliminares.json"
-DEFAULT_OUTPUT = ROOT / "results/emplazamiento/maniobras-preliminares.json"
+DEFAULT_INPUT = ROOT / "Data/emplazamiento/vehiculos-preliminares.json"
+DEFAULT_OUTPUT = ROOT / "Data/emplazamiento/resultados/maniobras-preliminares.json"
 TRACTOR_KINGPIN_AHEAD_OF_REAR_AXLE_M = 0.375
 TRACTOR_WIDTH_M = 2.5
 TRACTOR_REAR_OVERHANG_M = 0.825

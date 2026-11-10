@@ -25,7 +25,7 @@ sin heredar aptitud de los lotes por separado.
 Una extensión mayor no es automáticamente ineficiente. Una ampliación necesita
 un contorno y un aprovechamiento preliminar comprobables.
 
-El inventario `data/emplazamiento/identificacion-inmuebles.json` conserva las candidaturas activas y sus antecedentes como análisis interno. `preseleccion.json` recoge
+El inventario `Data/emplazamiento/identificacion-inmuebles.json` conserva las candidaturas activas y sus antecedentes como análisis interno. `preseleccion.json` recoge
 la regla documental y delimita las cuatro candidaturas activas de la memoria y de
 `comparacion-criterios.json`. La preselección prioriza parcelas individuales y
 contornos definidos mediante GML o plano oficial acotado, con Magaz como único
@@ -95,7 +95,7 @@ La reconstrucción cartográfica de elaboración propia se obtiene con
 sin cambiar de escala y distingue el límite interior tomado solo de la ficha.
 No se presenta como visor oficial ni como acreditación de segregación o venta.
 El antecedente de división urbanística, el archivo del instrumento de gestión
-y el inventario APL se conservan en `data/emplazamiento/identidad-platea.json`.
+y el inventario APL se conservan en `Data/emplazamiento/identidad-platea.json`.
 Los costes de eventual división/regularización y su reparto quedan desconocidos;
 no se imputan como cero ni se estiman usando la media de precio del parque.
 
@@ -219,7 +219,7 @@ y deriva el unitario medio con la cabida comercial. No multiplica medias de
 polígono para inventar ofertas individuales. La utilidad de reservas se expone
 aparte; no se añade un decimosexto criterio ni se redistribuyen prioridades.
 
-La referencia de Precio Suelo sigue la prioridad oferta individual, media industrial del polígono y muestra provincial industrial. Las medias requieren precios fechados desde 2023; se excluyen las referencias IAF de 2012 y el suelo urbano de usos mezclados. La muestra documentada en `data/emplazamiento/precios-industriales-muestra-provincial.json` suma bases públicas sin IVA y las divide por la superficie conjunta: Teruel 19,53 EUR/m² (cuatro lotes de dos municipios, 2024), Zaragoza 91,79 EUR/m² (dos lotes de dos municipios, 2023–2025) y Soria 13,81 EUR/m² (28 lotes de Los Rábanos, Navaleno y Vinuesa, 2024–2025; cociente 52.109.995/3.773.100). Son muestras limitadas de ofertas, sin media oficial del mercado provincial. La de Soria es la referencia sustituta de Valcorba: no es oferta de la parcela 2.6.B12 ni compra plena. El contraste de igual peso municipal, 18,58 EUR/m², no sustituye a la media ponderada. El canon de 1.552.000 EUR del pliego de 2024 queda fuera. Su producto por la superficie identificada produce un importe orientativo separado de la oferta real, que sigue pendiente para LI-1.7, ALI-30 y la compra de B12. No estima formalización, partición ni acometidas.
+La referencia de Precio Suelo sigue la prioridad oferta individual, media industrial del polígono y muestra provincial industrial. Las medias requieren precios fechados desde 2023; se excluyen las referencias IAF de 2012 y el suelo urbano de usos mezclados. La muestra documentada en `Data/emplazamiento/precios-industriales-muestra-provincial.json` suma bases públicas sin IVA y las divide por la superficie conjunta: Teruel 19,53 EUR/m² (cuatro lotes de dos municipios, 2024), Zaragoza 91,79 EUR/m² (dos lotes de dos municipios, 2023–2025) y Soria 13,81 EUR/m² (28 lotes de Los Rábanos, Navaleno y Vinuesa, 2024–2025; cociente 52.109.995/3.773.100). Son muestras limitadas de ofertas, sin media oficial del mercado provincial. La de Soria es la referencia sustituta de Valcorba: no es oferta de la parcela 2.6.B12 ni compra plena. El contraste de igual peso municipal, 18,58 EUR/m², no sustituye a la media ponderada. El canon de 1.552.000 EUR del pliego de 2024 queda fuera. Su producto por la superficie identificada produce un importe orientativo separado de la oferta real, que sigue pendiente para LI-1.7, ALI-30 y la compra de B12. No estima formalización, partición ni acometidas.
 
 El precio de Magaz se recalcula para cada configuración sumando los importes
 directos publicados y dividiendo por su cabida comercial conjunta. La tarifa

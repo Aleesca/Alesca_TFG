@@ -19,8 +19,8 @@ from shapely.geometry import Polygon
 from fuentes_externas import ruta_fuente
 
 ROOT = Path(__file__).resolve().parents[1]
-RECORD = "data/emplazamiento/identidad-platea.json"
-CONFIG = "data/emplazamiento/encajes-finalistas.json"
+RECORD = "Data/emplazamiento/identidad-platea.json"
+CONFIG = "Data/emplazamiento/encajes-finalistas.json"
 
 
 def area(points):
@@ -79,7 +79,7 @@ def calculate(record, config):
     if case["superficie_documental_m2"] != record["ficha"]["superficie_publicada_m2"]:
         raise ValueError("La cabida de ficha no se sustituye por la unidad catastral")
     local = case["vertices_locales_m"]
-    tree = ET.parse(ROOT / record["catastro"]["archivo"])
+    tree = ET.parse(_datos_sqlite.physical_path(ROOT / record["catastro"]["archivo"]))
     ns = {
         "g": "http://www.opengis.net/gml/3.2",
         "cp": "http://inspire.ec.europa.eu/schemas/cp/4.0",
@@ -237,7 +237,7 @@ def plot(result):
     )
     fig.subplots_adjust(top=0.88, bottom=0.11, left=0.04, right=0.96)
     fig.savefig(ROOT / "TFG_Memoria/Figuras/emplazamiento/identidad-platea.pdf", dpi=200)
-    fig.savefig(ROOT / "results/emplazamiento/identidad-platea.png", dpi=200)
+    fig.savefig(ROOT / "Data/emplazamiento/resultados/identidad-platea.png", dpi=200)
     plt.close(fig)
 
 

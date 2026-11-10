@@ -18,10 +18,10 @@ def read(path):
 
 
 def main():
-    folder = 'results/definicion-piezas/'
+    folder = 'Data/definicion-piezas/resultados/'
     paths = [folder+'culata-fusion.json', folder+'ciguenal-fusion.json',
-             'results/emplazamiento/componentes/masa-culata-nominal.json',
-             'results/emplazamiento/componentes/masa-ciguenal-nominal-revisada.json']
+             'Data/emplazamiento/resultados/componentes/masa-culata-nominal.json',
+             'Data/emplazamiento/resultados/componentes/masa-ciguenal-nominal-revisada.json']
     cul, cig, cm, gm = [read(p) for p in paths]
     for data in (cul,cig):
         source = data['step_reference']
@@ -80,13 +80,13 @@ def main():
                     'oil_cylindrical_faces_5mm':['F071','F072','F074','F077','F078','F081','F084','F087','F088','F090','F091','F093'],
                     'functional_limit':'Extensiones de caras cilíndricas, no anchuras útiles de cojinete; 12 caras de pasos Ø5 no demuestran 12 taladros independientes ni continuidad hidráulica.'},
         'preformas':{
-            'culata':'PF-CUL-02 en data/cad/estudio/preforma-culata-estudio.step: sólido nominal de estudio, fundición por gravedad AlSi7MgCu0.5 T5 como hipótesis de suministro. Masa de entrada y volumen retirado en docs/diseno-fabricacion-estudio.md. No hay lote recibido.',
-            'ciguenal':'PF-CIG-02 en data/cad/estudio/preforma-ciguenal-estudio.step: sólido nominal de estudio, forja 42CrMo4 +QT como hipótesis de suministro. Masa de entrada y volumen retirado en docs/diseno-fabricacion-estudio.md. No hay lote recibido.',
+            'culata':'PF-CUL-02 en Data/cad/estudio/preforma-culata-estudio.step: sólido nominal de estudio, fundición por gravedad AlSi7MgCu0.5 T5 como hipótesis de suministro. Masa de entrada y volumen retirado en docs/diseno-fabricacion-estudio.md. No hay lote recibido.',
+            'ciguenal':'PF-CIG-02 en Data/cad/estudio/preforma-ciguenal-estudio.step: sólido nominal de estudio, forja 42CrMo4 +QT como hipótesis de suministro. Masa de entrada y volumen retirado en docs/diseno-fabricacion-estudio.md. No hay lote recibido.',
             'pending':['Acuerdo de suministro','Cotas y tolerancias de recepción','Certificados, piezas y END'],
         },
         'huellas_sha256':{p:hashlib.sha256(_datos_sqlite.read_bytes(ROOT/p)).hexdigest() for p in paths+[
             'scripts/derivar_definicion_piezas.py',
-            'data/cad/Culata.step','data/cad/Ciguenal.step']}
+            'Data/cad/Culata.step','Data/cad/Ciguenal.step']}
     }
     result['codigo_fusion_historico'] = {
         'archivo': 'scripts/fusion_definicion_piezas.py',

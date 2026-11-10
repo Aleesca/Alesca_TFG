@@ -130,7 +130,7 @@ def test_residuos_respeta_ambos_sentidos_a_90_minutos():
 
 
 def test_resumen_de_humedad_conserva_la_media():
-    full = _datos_sqlite.load(ROOT / "results/emplazamiento/indicadores-emplazamiento.json")
+    full = _datos_sqlite.load(ROOT / "Data/emplazamiento/resultados/indicadores-emplazamiento.json")
     saved = _datos_sqlite.load(ROOT / M.HUMIDITY_SUMMARY)
     assert saved == M.humidity_reading(full["meteorologia"])
 

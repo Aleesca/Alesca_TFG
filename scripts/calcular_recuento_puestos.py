@@ -8,10 +8,10 @@ import almacen_datos as _datos_sqlite
 
 ROOT = Path(__file__).resolve().parents[1]
 ENTRADAS = {
-    "ruta": "data/fabricacion/tiempos-ruta-estudio.json",
-    "tapa": "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-tapa-culata-2026-11-08.json",
-    "calendario": "results/emplazamiento/cadencia-objetivo.json",
-    "operaciones": "data/fabricacion/operaciones-estudio.json",
+    "ruta": "Data/fabricacion/tiempos-ruta-estudio.json",
+    "tapa": "Data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-tapa-culata-2026-11-08.json",
+    "calendario": "Data/emplazamiento/resultados/cadencia-objetivo.json",
+    "operaciones": "Data/fabricacion/operaciones-estudio.json",
 }
 NOMBRES = {
     "recepcion": "Recepción común de culata y cigüeñal",
@@ -164,7 +164,7 @@ def main():
         ruta: hashlib.sha256(_datos_sqlite.read_bytes(ROOT / ruta)).hexdigest()
         for ruta in [*ENTRADAS.values(), "scripts/calcular_recuento_puestos.py"]
     }
-    destino = ROOT / "results/fabricacion/recuento-puestos.json"
+    destino = ROOT / "Data/fabricacion/resultados/recuento-puestos.json"
     destino.parent.mkdir(parents=True, exist_ok=True)
     _datos_sqlite.save(destino, resultado, ensure_ascii=False, indent=2, encoding="utf-8", suffix='\n')
     documento = ROOT / "docs/distribucion-planta.md"

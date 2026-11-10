@@ -12,7 +12,7 @@ from pathlib import Path
 import almacen_datos as _datos_sqlite
 
 ROOT = Path(__file__).resolve().parents[1]
-FOLDER = ROOT/'results/definicion-piezas/vistas'
+FOLDER = ROOT/'Data/definicion-piezas/resultados/vistas'
 
 
 def start(title, height):
@@ -72,14 +72,14 @@ def main():
     save(cig,'ciguenal-caracteristicas.svg')
     dependencies=['culata-inferior.png','culata-iso.png','ciguenal-frontal.png']
     trace={'fuente':'Vistas de Fusion 2706.1.14 de las revisiones identificadas; rótulos vectoriales propios.',
-           'huellas_sha256':{'results/definicion-piezas/vistas/'+p:hashlib.sha256(_datos_sqlite.read_bytes(FOLDER/p)).hexdigest() for p in dependencies}}
+           'huellas_sha256':{'Data/definicion-piezas/resultados/vistas/'+p:hashlib.sha256(_datos_sqlite.read_bytes(FOLDER/p)).hexdigest() for p in dependencies}}
     previous = FOLDER/'procedencia.json'
     if _datos_sqlite.exists(previous):
         past = _datos_sqlite.load(previous)
         historical = past.get('huellas_sha256', {}).get('scripts/fusion_vistas_piezas.py') or past.get('codigo_fusion_historico', {}).get('sha256')
         if historical:
             trace['codigo_fusion_historico'] = {'archivo':'scripts/fusion_vistas_piezas.py', 'sha256':historical, 'limite':'Huella de la captura original; código retirado y no comprobado en esta ejecución.'}
-    for p in ['scripts/representar_caracteristicas_piezas.py','results/definicion-piezas/caracteristicas.json']:
+    for p in ['scripts/representar_caracteristicas_piezas.py','Data/definicion-piezas/resultados/caracteristicas.json']:
         trace['huellas_sha256'][p]=hashlib.sha256(_datos_sqlite.read_bytes(ROOT/p)).hexdigest()
     _datos_sqlite.save(FOLDER/'procedencia.json', trace, ensure_ascii=False, indent=2, encoding='utf-8', suffix='\n')
     print('Diagramas SVG creados y XML verificado: culata y cigüeñal.')

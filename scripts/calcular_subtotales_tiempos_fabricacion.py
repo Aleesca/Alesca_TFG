@@ -26,12 +26,12 @@ def toolguide_seconds(consultas, prefix):
 
 
 def main():
-    box_path = "data/fabricacion/tiempos-cajas-preliminares.json"
-    hole_path = "data/fabricacion/tiempos-taladros-ciguenal-preliminares.json"
-    journals_path = "data/fabricacion/tiempos-munones-previos-ideales.json"
-    process_path = "data/fabricacion/soluciones-procesos-posteriores.json"
-    wash_path = "data/fabricacion/ocupacion-lavado-preliminar.json"
-    guide_path = "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-2026-10-28.json"
+    box_path = "Data/fabricacion/tiempos-cajas-preliminares.json"
+    hole_path = "Data/fabricacion/tiempos-taladros-ciguenal-preliminares.json"
+    journals_path = "Data/fabricacion/tiempos-munones-previos-ideales.json"
+    process_path = "Data/fabricacion/soluciones-procesos-posteriores.json"
+    wash_path = "Data/fabricacion/ocupacion-lavado-preliminar.json"
+    guide_path = "Data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-2026-10-28.json"
     boxes, holes, journals, process, wash, guide = (
         read(p)
         for p in (
@@ -122,9 +122,9 @@ def main():
             ],
         },
         "criterio": "Suma de componentes de una misma pieza en el orden de la ruta, con seis cigüeñales lavados simultáneamente. No se multiplica por seis la residencia de lavado; no se suman tiempos de recursos distintos como capacidad de una sola máquina.",
-        "limites": "No son ciclos completos ni cotas inferiores verificadas: combinan hipótesis y consultas que pueden cambiar. El tiempo rectangular completo queda sustituido por la ruta nominal de juntas funcionales completas con plato D63 y preforma PF-CUL-J. Este subtotal no incluye el resto de operaciones, tiempos no cortantes, controles, maniobras, temple y revenido cuando corresponda, equilibrado, espera por lote ni preparaciones. Cada cifra conserva las dependencias e incertidumbres de su fuente. No es la entrada de la simulación; esa entrada es data/fabricacion/tiempos-ruta-estudio.json.",
+        "limites": "No son ciclos completos ni cotas inferiores verificadas: combinan hipótesis y consultas que pueden cambiar. El tiempo rectangular completo queda sustituido por la ruta nominal de juntas funcionales completas con plato D63 y preforma PF-CUL-J. Este subtotal no incluye el resto de operaciones, tiempos no cortantes, controles, maniobras, temple y revenido cuando corresponda, equilibrado, espera por lote ni preparaciones. Cada cifra conserva las dependencias e incertidumbres de su fuente. No es la entrada de la simulación; esa entrada es Data/fabricacion/tiempos-ruta-estudio.json.",
     }
-    path = ROOT / "data/fabricacion/subtotales-tiempos-preliminares.json"
+    path = ROOT / "Data/fabricacion/subtotales-tiempos-preliminares.json"
     _datos_sqlite.save(path, result, ensure_ascii=False, indent=2, encoding="utf-8", suffix='\n')
     print("Subtotales parciales, no ciclos completos")
 

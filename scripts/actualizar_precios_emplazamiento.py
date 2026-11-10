@@ -13,9 +13,9 @@ import almacen_datos as _datos_sqlite
 from evaluar_comparacion_emplazamientos import price_score, reference_price
 
 ROOT = Path(__file__).resolve().parents[1]
-SAMPLE = "data/emplazamiento/precios-industriales-muestra-provincial.json"
-PRICES = "data/emplazamiento/precios-suelo.json"
-MATRIX = "data/emplazamiento/comparacion-criterios.json"
+SAMPLE = "Data/emplazamiento/precios-industriales-muestra-provincial.json"
+PRICES = "Data/emplazamiento/precios-suelo.json"
+MATRIX = "Data/emplazamiento/comparacion-criterios.json"
 INPUTS = (PRICES, SAMPLE, MATRIX)
 
 
@@ -119,7 +119,7 @@ def main():
         evidence.update(
             evidencia=[
                 {
-                    "archivo": "data/emplazamiento/precios-suelo.json",
+                    "archivo": "Data/emplazamiento/precios-suelo.json",
                     "selector": f"inmuebles[espacio_id={parcel['espacio_id']}]",
                 }
             ],

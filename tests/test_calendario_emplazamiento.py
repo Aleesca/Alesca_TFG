@@ -14,7 +14,7 @@ SPEC.loader.exec_module(MODULE)
 
 
 def configuracion():
-    return _datos_sqlite.load(ROOT / "data/emplazamiento/calendario-2025.json")
+    return _datos_sqlite.load(ROOT / "Data/emplazamiento/calendario-2025.json")
 
 
 def test_subconjunto_con_calendario_propio():

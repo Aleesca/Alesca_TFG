@@ -7,11 +7,11 @@ from pathlib import Path
 import almacen_datos as _datos_sqlite
 
 ROOT = Path(__file__).resolve().parents[1]
-CRITERIA = "data/emplazamiento/criterios-usuario.json"
-MATRIX = "data/emplazamiento/comparacion-criterios.json"
-PRICES = "data/emplazamiento/precios-suelo.json"
-SELECTION = "data/emplazamiento/seleccion.json"
-CONCEPTS = "results/emplazamiento/encajes-finalistas.json"
+CRITERIA = "Data/emplazamiento/criterios-usuario.json"
+MATRIX = "Data/emplazamiento/comparacion-criterios.json"
+PRICES = "Data/emplazamiento/precios-suelo.json"
+SELECTION = "Data/emplazamiento/seleccion.json"
+CONCEPTS = "Data/emplazamiento/resultados/encajes-finalistas.json"
 ACADEMIC_MODE = "seleccion_academica_con_condiciones"
 STRICT_MODE = "admisibilidad_previa_estricta"
 
@@ -411,14 +411,14 @@ def main():
             "src/ponderacion_ahp.py",
             MATRIX,
             PRICES,
-            "data/emplazamiento/precios-industriales-muestra-provincial.json",
+            "Data/emplazamiento/precios-industriales-muestra-provincial.json",
             "scripts/actualizar_precios_emplazamiento.py",
             SELECTION,
             CONCEPTS,
             Path(__file__).relative_to(ROOT).as_posix(),
         ]
     }
-    _datos_sqlite.save(ROOT / "results/emplazamiento/balance-criterios.json", result, indent=2, ensure_ascii=False, encoding="utf-8", suffix='\n')
+    _datos_sqlite.save(ROOT / "Data/emplazamiento/resultados/balance-criterios.json", result, indent=2, ensure_ascii=False, encoding="utf-8", suffix='\n')
 
 
 if __name__ == "__main__":

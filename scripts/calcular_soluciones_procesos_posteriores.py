@@ -18,15 +18,15 @@ import almacen_datos as _datos_sqlite
 from calcular_bano_horno import CONDICIONES, GEOMETRIA, calcular
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "data" / "fabricacion" / "soluciones-procesos-posteriores.json"
+OUT = ROOT / "Data" / "fabricacion" / "soluciones-procesos-posteriores.json"
 
-FUSION = "results/definicion-piezas/estudio-fabricacion-fusion.json"
-MEDICIONES = "data/fabricacion/mediciones-cad-operaciones-fusion.json"
-ESTUDIO = "data/fabricacion/estudio-fabricacion.json"
-CALCULOS = "results/definicion-piezas/estudio-fabricacion-calculos.json"
-LONGITUDES = "results/definicion-piezas/longitudes-cule02.json"
-PRODUCCION = "data/emplazamiento/produccion-preliminar.json"
-COBERTURA = "data/fabricacion/cobertura-desbarbado-redes-2026-11-04.json"
+FUSION = "Data/definicion-piezas/resultados/estudio-fabricacion-fusion.json"
+MEDICIONES = "Data/fabricacion/mediciones-cad-operaciones-fusion.json"
+ESTUDIO = "Data/fabricacion/estudio-fabricacion.json"
+CALCULOS = "Data/definicion-piezas/resultados/estudio-fabricacion-calculos.json"
+LONGITUDES = "Data/definicion-piezas/resultados/longitudes-cule02.json"
+PRODUCCION = "Data/emplazamiento/produccion-preliminar.json"
+COBERTURA = "Data/fabricacion/cobertura-desbarbado-redes-2026-11-04.json"
 
 # Decisiones de estudio. No son datos de fabricante ni resultados de ensayo.
 CUERPO_OD_MM = 4.10
@@ -1208,7 +1208,7 @@ def main():
             ),
             "geometria_de_zona": {
                 "procedencia": (
-                    "Importación temporal de data/cad/estudio/ciguenal-estudio.f3d "
+                    "Importación temporal de Data/cad/estudio/ciguenal-estudio.f3d "
                     "el 2026-11-04 mediante Fusion MCP, sin guardar ni exportar. "
                     "Cuerpo P-CIG-5-C estudio: nudos interiores y puntas 140 grados, "
                     "176 caras y 3552030,853 mm³. close(False). Los índices de "
@@ -1305,7 +1305,7 @@ def main():
             "planos": balance_planes,
             "correccion": (
                 "El tensor nominal exige corregir ambos planos; la solución geométrica "
-                "posterior está en data/fabricacion/equilibrado-estudio.json. "
+                "posterior está en Data/fabricacion/equilibrado-estudio.json. "
                 "No extrapolar su residual al rotor físico: medir, corregir y medir de nuevo."
             ),
             "medida": {
@@ -1570,18 +1570,18 @@ def main():
         "referencias": [
             "docs/diseno-fabricacion-estudio.md",
             "docs/rutas-fabricacion.md",
-            "data/fabricacion/estudio-fabricacion.json",
-            "data/fabricacion/decisiones-cierre-operaciones-2026-10-28.json",
-            "data/fabricacion/ayuda-bloqueos-procesos-2026-10-29.json",
+            "Data/fabricacion/estudio-fabricacion.json",
+            "Data/fabricacion/decisiones-cierre-operaciones-2026-10-28.json",
+            "Data/fabricacion/ayuda-bloqueos-procesos-2026-10-29.json",
             FUSION,
             MEDICIONES,
             LONGITUDES,
-            "data/fabricacion/fuentes/planificacion-procesos/desbarbado-conductos/cita-permitida-2026-10-28.json",
+            "Data/fabricacion/fuentes/planificacion-procesos/desbarbado-conductos/cita-permitida-2026-10-28.json",
             COBERTURA,
-            "data/emplazamiento/produccion-preliminar.json",
-            "data/fabricacion/fuentes/planificacion-procesos/soluciones-procesos/hawkeye-pro-microslim.html",
-            "data/fabricacion/fuentes/planificacion-procesos/soluciones-procesos/emag-ecm-deburring.html",
-            "data/fabricacion/fuentes/planificacion-procesos/soluciones-procesos/lpw-powerjet-de.html",
+            "Data/emplazamiento/produccion-preliminar.json",
+            "Data/fabricacion/fuentes/planificacion-procesos/soluciones-procesos/hawkeye-pro-microslim.html",
+            "Data/fabricacion/fuentes/planificacion-procesos/soluciones-procesos/emag-ecm-deburring.html",
+            "Data/fabricacion/fuentes/planificacion-procesos/soluciones-procesos/lpw-powerjet-de.html",
         ],
         "huellas_sha256": {
             FUSION: fusion_sha,

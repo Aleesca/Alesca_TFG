@@ -1,6 +1,6 @@
 # Gestionar fuentes PDF
 
-Los originales se guardan fuera de Git; el catálogo (`data/fuentes/catalogo.json`,
+Los originales se guardan fuera de Git; el catálogo (`Data/fuentes/catalogo.json`,
 identificador del [almacén SQLite](almacen-datos.md))
 conserva metadatos, huellas, revisiones e identificadores de NotebookLM.
 Los PDF históricos y las fuentes previas de los cuadernos no se registran
@@ -88,7 +88,7 @@ El servicio y el CLI pueden no estar disponibles.
 
 Con el almacén conocido ya disponible basta `instalar-hook`. El hook comprueba
 el catálogo del índice de Git sin necesitar almacén ni NotebookLM e impide
-nuevos PDF en `data/`; no restringe figuras de memoria o resultados. Se instala
+nuevos PDF en `Data/`; no restringe figuras de memoria o resultados. Se instala
 en cada copia, rechaza sustituir otra configuración y no es política de servidor.
 En Unix, sustituir `.\scripts\fuentes.ps1` por `bash scripts/fuentes.sh`.
 La [implementación del gestor](../scripts/fuentes_externas.py) conserva los detalles.

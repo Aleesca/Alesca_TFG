@@ -12,12 +12,12 @@ from calcular_rigidez_amarres import cuota
 def main():
     audit_path = (
         ROOT
-        / "results/definicion-piezas/mallas/export-calculix/auditoria-mallas-calculix.json"
+        / "Data/definicion-piezas/resultados/mallas/export-calculix/auditoria-mallas-calculix.json"
     )
-    contacts_path = ROOT / "results/definicion-piezas/contactos-util-cul-02-step.json"
-    definition_path = ROOT / "data/fabricacion/rigidez-amarres.json"
-    study_path = ROOT / "data/fabricacion/estudio-fabricacion.json"
-    hypothesis_path = ROOT / "data/fabricacion/deformacion-util-cul-02.json"
+    contacts_path = ROOT / "Data/definicion-piezas/resultados/contactos-util-cul-02-step.json"
+    definition_path = ROOT / "Data/fabricacion/rigidez-amarres.json"
+    study_path = ROOT / "Data/fabricacion/estudio-fabricacion.json"
+    hypothesis_path = ROOT / "Data/fabricacion/deformacion-util-cul-02.json"
     audit, contacts, definition, study = map(
         load, (audit_path, contacts_path, definition_path, study_path)
     )
@@ -146,7 +146,7 @@ def main():
             str(path.relative_to(ROOT)): sha(path) for path in dependencies
         },
     }
-    path = ROOT / "results/definicion-piezas/deformacion-util-cul-02.json"
+    path = ROOT / "Data/definicion-piezas/resultados/deformacion-util-cul-02.json"
     save(path, result)
     print(
         json.dumps(

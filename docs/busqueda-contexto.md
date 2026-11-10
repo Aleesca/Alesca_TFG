@@ -1,6 +1,6 @@
 ﻿# Consultar datos mediante SQLite
 
-Los documentos de data/ y results/ están en el [almacén canónico](almacen-datos.md).
+Los documentos de los ámbitos de Data/ están en el [almacén canónico](almacen-datos.md).
 Sus identificadores conservan la extensión .json para resolver las referencias
 históricas; no corresponden a archivos que deban abrirse ni generarse.
 
@@ -8,7 +8,7 @@ Desde la raíz, en PowerShell:
 
 ```powershell
 .\scripts\uv.ps1 run --locked python scripts/buscar_contexto.py "CUL-01.1" --limite 5
-.\scripts\uv.ps1 run --locked python scripts/buscar_contexto.py --leer results/fabricacion/recuento-puestos.json --pointer /puestos/0
+.\scripts\uv.ps1 run --locked python scripts/buscar_contexto.py --leer Data/fabricacion/resultados/recuento-puestos.json --pointer /puestos/0
 .\scripts\uv.ps1 run --locked python scripts/gestionar_datos.py verificar
 ```
 

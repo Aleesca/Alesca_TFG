@@ -18,9 +18,9 @@ import almacen_datos as _datos_sqlite
 from calcular_amarres_estudio import crank_fixture, head_fixture
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA = "data/fabricacion/estudio-fabricacion.json"
+DATA = "Data/fabricacion/estudio-fabricacion.json"
 SCRIPT = "scripts/calcular_estudio_fabricacion.py"
-OUT = "results/definicion-piezas/estudio-fabricacion-calculos.json"
+OUT = "Data/definicion-piezas/resultados/estudio-fabricacion-calculos.json"
 
 
 def digest(path):

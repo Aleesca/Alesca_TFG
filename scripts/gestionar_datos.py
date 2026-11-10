@@ -74,7 +74,7 @@ def retire():
     """Retira solo después de cotejar TODOS los originales presentes."""
     verify()
     paths = []
-    for area in ("data", "results"):
+    for area in ("Data",):
         for path in sorted((datos.ROOT / area).rglob("*.json")):
             if path.is_symlink() or datos.logical_name(path) is None:
                 raise ValueError(f"Ruta no permitida: {path}")

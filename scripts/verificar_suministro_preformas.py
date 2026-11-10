@@ -7,8 +7,8 @@ from pathlib import Path
 import almacen_datos as _datos_sqlite
 
 ROOT = Path(__file__).resolve().parents[1]
-SPEC = "data/fabricacion/suministro-preformas.json"
-OUT = "results/definicion-piezas/suministro-preformas.json"
+SPEC = "Data/fabricacion/suministro-preformas.json"
+OUT = "Data/definicion-piezas/resultados/suministro-preformas.json"
 
 
 def main():
@@ -21,8 +21,8 @@ def main():
     spec = read(SPEC)
     study = read(spec["datos_geometria"])
     read(spec["fuentes"])
-    geometry = read("results/definicion-piezas/radios-culata-fusion.json")
-    old = read("results/definicion-piezas/estudio-fabricacion-calculos.json")
+    geometry = read("Data/definicion-piezas/resultados/radios-culata-fusion.json")
+    old = read("Data/definicion-piezas/resultados/estudio-fabricacion-calculos.json")
     assert geometry["preforma_contiene_revision"]
     assert all(r["criterio_nominal_035_satisfecho"] for r in geometry["interfaces"])
     controls = []

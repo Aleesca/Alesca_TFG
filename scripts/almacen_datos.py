@@ -16,9 +16,54 @@ from contextlib import contextmanager
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SNAPSHOT = ROOT / "data/almacen/datos.sqlite.gz"
+SNAPSHOT = ROOT / "Data/almacen/datos.sqlite.gz"
 VERSION = 1
 _validated = {}
+
+
+def logical_identifier(name):
+    """Mantiene las claves históricas sin alterar fuentes ni huellas."""
+    if name.startswith("Data/"):
+        tail = name[len("Data/") :]
+        if tail.startswith("resultados/"):
+            return "results/" + tail[len("resultados/") :]
+        parts = tail.split("/", 2)
+        if len(parts) == 3 and parts[1] == "resultados":
+            return "results/" + parts[0] + "/" + parts[2]
+        return "data/" + tail
+    if name.startswith("resultados/"):
+        return "results/" + name[len("resultados/") :]
+    return name
+
+
+def physical_path(path):
+    """Resuelve archivos físicos citados con su ruta histórica."""
+    path = Path(path)
+    absolute = path.resolve()
+    try:
+        name = absolute.relative_to(ROOT.resolve()).as_posix()
+    except ValueError:
+        return path
+    relocated = {
+        "data/emplazamiento/capturas/platea-catastro-ficha.png": "TFG_Memoria/Figuras/emplazamiento/platea-catastro-ficha.png",
+        "data/emplazamiento/capturas/platea-unidad-catastro.png": "TFG_Memoria/Figuras/emplazamiento/platea-unidad-catastro.png",
+        "data/emplazamiento/capturas/platea-earth.jpg": "TFG_Memoria/Figuras/emplazamiento/platea-earth.jpg",
+        "results/emplazamiento/figuras/maniobras-implantaciones-ems.pdf": "TFG_Memoria/Figuras/emplazamiento/maniobras-implantaciones-ems.pdf",
+    }
+    name = logical_identifier(name)
+    if name in relocated:
+        return ROOT / relocated[name]
+    if name.startswith("results/"):
+        tail = name[len("results/") :]
+        domain, separator, rest = tail.partition("/")
+        return ROOT / (
+            "Data/" + domain + "/resultados/" + rest
+            if separator
+            else "Data/resultados/" + domain
+        )
+    if name.startswith("data/"):
+        return ROOT / ("Data/" + name[len("data/") :])
+    return path
 
 
 def database_path():
@@ -32,6 +77,7 @@ def logical_name(path):
         name = path.relative_to(ROOT.resolve()).as_posix()
     except ValueError:
         return None
+    name = logical_identifier(name)
     return (
         name
         if name.startswith(("data/", "results/")) and name.endswith(".json")
@@ -256,6 +302,7 @@ def _put(
 
 
 def _get(db, name, pointer=""):
+    name = logical_identifier(name)
     rows = list(
         db.execute(
             "SELECT pointer,parent,key,kind,value FROM nodes WHERE document=? "
@@ -299,17 +346,19 @@ def load(path, *, pointer="", **options):
     """Lee valores tipados; solo los archivos externos usan el parser JSON."""
     name = logical_name(path)
     if name is None:
-        return json.loads(Path(path).read_text(encoding="utf-8-sig"), **options)
+        return json.loads(
+            physical_path(path).read_text(encoding="utf-8-sig"), **options
+        )
     with connection() as db:
         return _get(db, name, pointer)
 
 
 def save(path, value, *, encoding="utf-8", newline=None, suffix="\n", **options):
-    """Escribe directamente en tablas; no crea un JSON en data/results."""
+    """Escribe directamente en tablas; no crea un JSON en Data/results."""
     name = logical_name(path)
     text = json.dumps(value, **options) + suffix
     if name is None:
-        return Path(path).write_text(text, encoding=encoding, newline=newline)
+        return physical_path(path).write_text(text, encoding=encoding, newline=newline)
     # Normaliza extensiones como fechas/default antes de validar los tipos.
     value = json.loads(text, object_pairs_hook=_unique)
     style = {key: val for key, val in options.items() if key != "default"}
@@ -324,7 +373,7 @@ def save(path, value, *, encoding="utf-8", newline=None, suffix="\n", **options)
 def read_bytes(path):
     name = logical_name(path)
     if name is None:
-        return Path(path).read_bytes()
+        return physical_path(path).read_bytes()
     with connection() as db:
         row = db.execute(
             "SELECT original,style,encoding,newline,suffix FROM documents WHERE name=?",
@@ -341,7 +390,7 @@ def read_bytes(path):
 
 def read_text(path, encoding="utf-8", errors=None):
     if logical_name(path) is None:
-        return Path(path).read_text(encoding=encoding, errors=errors)
+        return physical_path(path).read_text(encoding=encoding, errors=errors)
     return (
         read_bytes(path)
         .decode(encoding, errors or "strict")
@@ -352,7 +401,7 @@ def read_text(path, encoding="utf-8", errors=None):
 
 def write_text(path, text, encoding="utf-8", errors=None, newline=None):
     if logical_name(path) is None:
-        return Path(path).write_text(
+        return physical_path(path).write_text(
             text, encoding=encoding, errors=errors, newline=newline
         )
     return save(
@@ -366,13 +415,13 @@ def write_text(path, text, encoding="utf-8", errors=None, newline=None):
 
 
 def is_file(path):
-    return exists(path) if logical_name(path) else Path(path).is_file()
+    return exists(path) if logical_name(path) else physical_path(path).is_file()
 
 
 def exists(path):
     name = logical_name(path)
     if name is None:
-        return Path(path).exists()
+        return physical_path(path).exists()
     with connection() as db:
         return (
             db.execute("SELECT 1 FROM documents WHERE name=?", (name,)).fetchone()
@@ -381,12 +430,16 @@ def exists(path):
 
 
 def size(path):
-    return len(read_bytes(path)) if logical_name(path) else Path(path).stat().st_size
+    return (
+        len(read_bytes(path))
+        if logical_name(path)
+        else physical_path(path).stat().st_size
+    )
 
 
 def digest(path):
     if logical_name(path) is None:
-        with Path(path).open("rb") as stream:
+        with physical_path(path).open("rb") as stream:
             return hashlib.file_digest(stream, "sha256").hexdigest()
     with connection() as db:
         row = db.execute(
@@ -398,10 +451,12 @@ def digest(path):
 
 
 def glob_paths(folder, pattern):
-    folder = Path(folder)
+    folder = physical_path(folder)
     paths = set(folder.glob(pattern))
     try:
-        prefix = folder.resolve().relative_to(ROOT.resolve()).as_posix() + "/"
+        prefix = logical_identifier(
+            folder.resolve().relative_to(ROOT.resolve()).as_posix() + "/"
+        )
     except ValueError:
         return sorted(paths)
     with connection() as db:
@@ -410,14 +465,14 @@ def glob_paths(folder, pattern):
         ):
             tail = name[len(prefix) :]
             if "/" not in tail and fnmatch.fnmatchcase(tail, pattern):
-                paths.add(ROOT / name)
+                paths.add(physical_path(ROOT / name))
     return sorted(paths)
 
 
 def unlink(path, missing_ok=False):
     name = logical_name(path)
     if name is None:
-        return Path(path).unlink(missing_ok=missing_ok)
+        return physical_path(path).unlink(missing_ok=missing_ok)
     with mutation() as db:
         result = db.execute("DELETE FROM documents WHERE name=?", (name,))
         if result.rowcount == 0 and not missing_ok:
@@ -439,7 +494,7 @@ def import_repository():
             _schema(db)
             count = 0
             with db:
-                for area in ("data", "results"):
+                for area in ("Data",):
                     for path in sorted((ROOT / area).rglob("*.json")):
                         name = logical_name(path)
                         if name is None or path.is_symlink():

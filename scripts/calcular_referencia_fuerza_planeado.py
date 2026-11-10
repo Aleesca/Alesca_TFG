@@ -8,9 +8,9 @@ from pathlib import Path
 import almacen_datos as _datos_sqlite
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-2026-10-28.json"
-LATERAL = ROOT / "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-lateral-ra-2026-11-02.json"
-OUTPUT = ROOT / "data/fabricacion/fuerzas-planeado-preliminares.json"
+SOURCE = ROOT / "Data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-2026-10-28.json"
+LATERAL = ROOT / "Data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-lateral-ra-2026-11-02.json"
+OUTPUT = ROOT / "Data/fabricacion/fuerzas-planeado-preliminares.json"
 
 
 def main():
@@ -38,7 +38,7 @@ def main():
     rows.append({"operacion": lateral["operacion"], "diametro_mm": diameter,
                  "etapas": stages, "fuente": str(LATERAL.relative_to(ROOT)).replace("\\", "/")})
     result = {"estado": "referencia_preliminar_no_adoptada",
-              "fuente": "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-2026-10-28.json",
+              "fuente": "Data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-2026-10-28.json",
               "recalculo": "scripts/uv.ps1 run --locked python scripts/calcular_referencia_fuerza_planeado.py",
               "metodo": "F tangencial equivalente = 2·par / diámetro, con diámetro en metros; par y diámetro de la misma consulta. Equivalente en el radio exterior, no vector de fuerza medido.",
               "consultas": rows,

@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[1]
 _scripts = Path(__file__).resolve().parent
 if str(_scripts) not in sys.path:
     sys.path.insert(0, str(_scripts))
-CATALOG = Path("data/fuentes/catalogo.json")
+CATALOG = Path("Data/fuentes/catalogo.json")
 CONFIG = Path(".local/fuentes.json")
 STATES = {"pendiente", "enviando", "ambiguo", "procesando", "sincronizada"}
 
@@ -622,13 +622,13 @@ def validate_staged(root):
     """Comprueba el índice que se va a confirmar, sin usar el catálogo de trabajo."""
     paths = git(root, "diff", "--cached", "--name-only", "--diff-filter=A", "-z")
     added = [p.decode("utf-8") for p in paths.split(b"\0") if p]
-    snapshot = "data/almacen/datos.sqlite.gz"
+    snapshot = "Data/almacen/datos.sqlite.gz"
     has_snapshot = bool(git(root, "ls-files", "--", snapshot).strip())
-    recreated = [p for p in added if p.startswith(("data/", "results/")) and p.endswith(".json")]
+    recreated = [p for p in added if p.startswith(("Data/", "resultados/")) and p.endswith(".json")]
     if has_snapshot and recreated:
         raise ValueError("JSON recreados; use el almacén SQLite: " + ", ".join(recreated))
     blocked = [
-        p for p in added if p.lower().startswith("data/") and p.lower().endswith(".pdf")
+        p for p in added if p.lower().startswith("data/") and "/resultados/" not in p.lower() and p.lower().endswith(".pdf")
     ]
     if blocked:
         raise ValueError(
@@ -652,7 +652,7 @@ def validate_staged(root):
                 try:
                     if db.execute("PRAGMA user_version").fetchone()[0] != _datos_sqlite.VERSION:
                         raise ValueError("Versión de almacén del índice desconocida")
-                    validate(_datos_sqlite._get(db, CATALOG.as_posix()))
+                    validate(_datos_sqlite._get(db, _datos_sqlite.logical_identifier(CATALOG.as_posix())))
                 finally:
                     db.close()
     return {"resultado": "indice_valido"}

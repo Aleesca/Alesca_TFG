@@ -251,12 +251,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--malla", choices=("malla4-10mm", "malla6-4mm"), required=True)
     args = parser.parse_args()
-    definition = load(ROOT / "data/fabricacion/rigidez-amarres.json")
-    study = load(ROOT / "data/fabricacion/estudio-fabricacion.json")
-    interfaces = load(ROOT / "results/definicion-piezas/revision-culata-diseno.json")[
+    definition = load(ROOT / "Data/fabricacion/rigidez-amarres.json")
+    study = load(ROOT / "Data/fabricacion/estudio-fabricacion.json")
+    interfaces = load(ROOT / "Data/definicion-piezas/resultados/revision-culata-diseno.json")[
         "interfaces"
     ]
-    hypotheses = load(ROOT / "data/fabricacion/deformacion-util-cul-02.json")
+    hypotheses = load(ROOT / "Data/fabricacion/deformacion-util-cul-02.json")
     axes = definition["geometria_torsion"]["cilindros_funcionales_culata"]
     data = np.load(EXPORT / f"{args.malla}-calculix.npz")
     ids = data["node_ids"]
@@ -373,12 +373,12 @@ def main():
     paths = [
         faces_path,
         EXPORT / f"{args.malla}-calculix.npz",
-        ROOT / "data/fabricacion/rigidez-amarres.json",
-        ROOT / "data/fabricacion/estudio-fabricacion.json",
-        ROOT / "data/fabricacion/deformacion-util-cul-02.json",
+        ROOT / "Data/fabricacion/rigidez-amarres.json",
+        ROOT / "Data/fabricacion/estudio-fabricacion.json",
+        ROOT / "Data/fabricacion/deformacion-util-cul-02.json",
         Path(__file__),
         ROOT / "scripts/calcular_deformacion_util_cul_02.py",
-        ROOT / "results/definicion-piezas/revision-culata-diseno.json",
+        ROOT / "Data/definicion-piezas/resultados/revision-culata-diseno.json",
     ]
     save(
         folder / "cargas.json",

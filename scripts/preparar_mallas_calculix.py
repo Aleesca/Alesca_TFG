@@ -8,11 +8,11 @@ import numpy as np
 import almacen_datos as _datos_sqlite
 
 ROOT = Path(__file__).resolve().parents[1]
-DIR = ROOT / "results/definicion-piezas/mallas/export-calculix"
-AXES = ROOT / "data/fabricacion/rigidez-amarres.json"
-STEP = ROOT / "data/cad/entrega/culata-entrega.step"
-FUSION = ROOT / "results/definicion-piezas/contactos-util-cul-02-step.json"
-MECH = ROOT / "results/definicion-piezas/mallas/malla-culata-entrega.json"
+DIR = ROOT / "Data/definicion-piezas/resultados/mallas/export-calculix"
+AXES = ROOT / "Data/fabricacion/rigidez-amarres.json"
+STEP = ROOT / "Data/cad/entrega/culata-entrega.step"
+FUSION = ROOT / "Data/definicion-piezas/resultados/contactos-util-cul-02-step.json"
+MECH = ROOT / "Data/definicion-piezas/resultados/mallas/malla-culata-entrega.json"
 MESHES = [
     ("malla4-10mm", "malla4", 1914096, 1253529),
     ("malla6-4mm", "malla6", 2295167, 1506666),

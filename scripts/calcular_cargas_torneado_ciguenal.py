@@ -10,10 +10,10 @@ from pathlib import Path
 import almacen_datos as _datos_sqlite
 
 ROOT = Path(__file__).resolve().parents[1]
-TOOL = ROOT / "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-2026-10-28.json"
-MATERIAL = ROOT / "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/verificacion-paginas-2026-10-28.json"
-JOURNALS = ROOT / "data/fabricacion/soluciones-procesos-posteriores.json"
-OUT = ROOT / "data/fabricacion/cargas-torneado-ciguenal-preliminares.json"
+TOOL = ROOT / "Data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-2026-10-28.json"
+MATERIAL = ROOT / "Data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/verificacion-paginas-2026-10-28.json"
+JOURNALS = ROOT / "Data/fabricacion/soluciones-procesos-posteriores.json"
+OUT = ROOT / "Data/fabricacion/cargas-torneado-ciguenal-preliminares.json"
 
 
 def load(path):
@@ -66,8 +66,8 @@ def main():
         "entradas": {"consulta_corte": TOOL.relative_to(ROOT).as_posix(),
                      "datos_material": MATERIAL.relative_to(ROOT).as_posix(),
                      "geometria": JOURNALS.relative_to(ROOT).as_posix(),
-                     "catalogo_portaherramientas": "data/fuentes/catalogo.json: 81d5a0843f3eeb5d7baa2e32af422f9b667ca5c71d75741ed65bb3fc6229d29e, Sandvik T-Max P DSDNN A158, KAPR 45°",
-                     "formulas": "data/fuentes/catalogo.json: 92eadd2935e3b9619a5e1affea898a5f93d9f86b0fc496692f7fd27e03a77d1a, Sandvik H84"},
+                     "catalogo_portaherramientas": "Data/fuentes/catalogo.json: 81d5a0843f3eeb5d7baa2e32af422f9b667ca5c71d75741ed65bb3fc6229d29e, Sandvik T-Max P DSDNN A158, KAPR 45°",
+                     "formulas": "Data/fuentes/catalogo.json: 92eadd2935e3b9619a5e1affea898a5f93d9f86b0fc496692f7fd27e03a77d1a, Sandvik H84"},
         "recalculo": "scripts/uv.ps1 run --locked python scripts/calcular_cargas_torneado_ciguenal.py",
         "hipotesis": "kc1=2000 N/mm² y mc=0,25 son de la categoría Sandvik a 330 HB nominal, fuera de la ventana hipotética de compra 270–320 HBW; no son propiedades ni cotas del lote. ToolGuide consultó 42CrMo4 a 311 HB nominal, no medido. γ=0° es hipótesis para el filo y ±6° es sensibilidad, no ángulo efectivo verificado. Viruta ideal sin correcciones de radio de punta, desgaste ni corte interrumpido.",
         "modelo": "h=f·sin(45°); kc=kc1·h^(-mc)·(1−γ/100); Fc=kc·ap·f; Pc=vc·Fc/60000. Fc es media tangencial ideal, no resultante de tres componentes ni pico. Para referencia O=(centro X de estación,0,0), posición de contacto r=(x−O_x,y_e+R cosφ,z_e+R sinφ) mm y F=(0,−Fc sinφ,Fc cosφ) N. El momento equivalente es r×F/1000 N·m; Mx=Fc·(R+y_e cosφ+z_e sinφ)/1000. Cambiar signo de F invierte el momento; no añadirlo otra vez como par libre. Los límites de Mx varían φ y D independientemente y son rangos geométricos del modelo, no límites de carga física.",

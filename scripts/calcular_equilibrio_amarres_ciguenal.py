@@ -13,7 +13,7 @@ from pathlib import Path
 import almacen_datos as _datos_sqlite
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA = ROOT / "data/fabricacion"
+DATA = ROOT / "Data/fabricacion"
 MU = (0.10, 0.15, 0.20, 0.30)
 # Tres mordazas de 90°, la misma cobertura del montaje excéntrico.
 COBERTURA_MORDAZAS = 0.75
@@ -145,14 +145,14 @@ def holds(capacity, demand):
 
 
 def calcular():
-    cases = read("data/fabricacion/casos-comprobacion-amarres.json")
-    grips = read("data/fabricacion/comprobacion-montaje-excentrico.json")[
+    cases = read("Data/fabricacion/casos-comprobacion-amarres.json")
+    grips = read("Data/fabricacion/comprobacion-montaje-excentrico.json")[
         "cierre_areas_B_D_E_F"
     ]["area_B_amarre_transmision_y_apoyos"]["agarre_extremos_preparados"]
-    zones = read("data/fabricacion/soluciones-procesos-posteriores.json")["induccion"][
+    zones = read("Data/fabricacion/soluciones-procesos-posteriores.json")["induccion"][
         "zonas"
     ]
-    mouths = read("data/fabricacion/cargas-taladrado-candidatas.json")
+    mouths = read("Data/fabricacion/cargas-taladrado-candidatas.json")
     protocol = cases["protocolo_comprobacion"]["criterio_general"]
     assert "0,10/0,20/0,30" in protocol
 
@@ -533,7 +533,7 @@ def calcular():
         "CIG-EXC": {
             "equilibrio_rigido": (
                 "Ya calculado en "
-                "data/fabricacion/comprobacion-montaje-excentrico.json. "
+                "Data/fabricacion/comprobacion-montaje-excentrico.json. "
                 "No se repite."
             ),
             "deformacion_tras_descarga": "Caso definido y no ejecutado.",

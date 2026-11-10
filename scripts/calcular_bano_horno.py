@@ -14,8 +14,8 @@ from pathlib import Path
 import almacen_datos as _datos_sqlite
 
 ROOT = Path(__file__).resolve().parents[1]
-CONDICIONES = "data/fabricacion/condiciones-bano-horno.json"
-GEOMETRIA = "data/fabricacion/geometria-termica-ciguenal.json"
+CONDICIONES = "Data/fabricacion/condiciones-bano-horno.json"
+GEOMETRIA = "Data/fabricacion/geometria-termica-ciguenal.json"
 
 
 def leer(path):
@@ -633,7 +633,7 @@ def calcular(zonas, flujo_MW_m2, tiempo_calor_s, condiciones=None, geometria=Non
 
 
 def main():
-    process = leer("data/fabricacion/soluciones-procesos-posteriores.json")["induccion"]
+    process = leer("Data/fabricacion/soluciones-procesos-posteriores.json")["induccion"]
     result = calcular(
         process["zonas"],
         process["modelo"]["receta"]["flujo_MW_m2"],

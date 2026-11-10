@@ -42,7 +42,7 @@ from mecanica_conjunto_amarres import (
 )
 from mecanica_secciones_amarres import balanced_disk, flat_punch
 
-OUT = ROOT / "results/definicion-piezas/revision-amarre-ciguenal.json"
+OUT = ROOT / "Data/definicion-piezas/resultados/revision-amarre-ciguenal.json"
 THROW_MM = 44.0
 RIGID_K = 1.0e8
 SHOE_PRELOAD_N = 2300.0
@@ -797,10 +797,10 @@ def local_disk(steel, radius, length, forces, quota_round, quota_diameter):
 
 
 def main():
-    definition = load("data/fabricacion/rigidez-amarres.json")
-    study = load("data/fabricacion/estudio-fabricacion.json")
-    sampling = load("results/definicion-piezas/muestreo-rigidez-cad.json")
-    result = load("results/definicion-piezas/rigidez-amarres.json")
+    definition = load("Data/fabricacion/rigidez-amarres.json")
+    study = load("Data/fabricacion/estudio-fabricacion.json")
+    sampling = load("Data/definicion-piezas/resultados/muestreo-rigidez-cad.json")
+    result = load("Data/definicion-piezas/resultados/rigidez-amarres.json")
     stale = [
         name
         for name, expected_hash in result["huellas_sha256"].items()

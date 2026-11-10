@@ -8,8 +8,8 @@ from pathlib import Path
 import almacen_datos as _datos_sqlite
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / "data/fabricacion/soluciones-procesos-posteriores.json"
-OUTPUT = ROOT / "data/fabricacion/ocupacion-lavado-preliminar.json"
+SOURCE = ROOT / "Data/fabricacion/soluciones-procesos-posteriores.json"
+OUTPUT = ROOT / "Data/fabricacion/ocupacion-lavado-preliminar.json"
 
 
 def main():
@@ -19,7 +19,7 @@ def main():
     batch = 6
     result = {
         "estado": "estimaciones_candidatas_no_adoptadas",
-        "fuente": "data/fabricacion/soluciones-procesos-posteriores.json#/lavado",
+        "fuente": "Data/fabricacion/soluciones-procesos-posteriores.json#/lavado",
         "recalculo": "scripts/uv.ps1 run --locked python scripts/calcular_ocupacion_lavado.py",
         "culata": {"tamano_lote_piezas": 1, "residencia_s_pieza": head,
                    "ocupacion_recurso_s_pieza": head},

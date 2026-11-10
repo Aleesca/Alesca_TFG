@@ -16,25 +16,25 @@ dist/
 *.egg-info/
 
 # Resultado local del diagnóstico de maniobras: supera el límite de 100 MB de GitHub
-/results/emplazamiento/diagnostico-maniobras-implantaciones.json
+/Data/emplazamiento/resultados/diagnostico-maniobras-implantaciones.json
 
 
 # Geometrías y matrices de CalculiX regenerables desde los CSV.gz exportados
-/results/definicion-piezas/mallas/export-calculix/*-geometria.inp
-/results/definicion-piezas/mallas/export-calculix/*-calculix.npz
-/results/definicion-piezas/deformacion-util-cul-02/*/geometria*.inp
-/results/definicion-piezas/deformacion-util-cul-02/*/*.dat
-/results/definicion-piezas/deformacion-util-cul-02/*/*.frd
-/results/definicion-piezas/deformacion-util-cul-02/*/*.12d
-/results/definicion-piezas/deformacion-util-cul-02/*/*.sta
-/results/definicion-piezas/deformacion-util-cul-02/*/*.cvg
-/results/definicion-piezas/deformacion-util-cul-02/*/precarga*.inp
-/results/definicion-piezas/deformacion-util-cul-02/*/corte/*.npz
+/Data/definicion-piezas/resultados/mallas/export-calculix/*-geometria.inp
+/Data/definicion-piezas/resultados/mallas/export-calculix/*-calculix.npz
+/Data/definicion-piezas/resultados/deformacion-util-cul-02/*/geometria*.inp
+/Data/definicion-piezas/resultados/deformacion-util-cul-02/*/*.dat
+/Data/definicion-piezas/resultados/deformacion-util-cul-02/*/*.frd
+/Data/definicion-piezas/resultados/deformacion-util-cul-02/*/*.12d
+/Data/definicion-piezas/resultados/deformacion-util-cul-02/*/*.sta
+/Data/definicion-piezas/resultados/deformacion-util-cul-02/*/*.cvg
+/Data/definicion-piezas/resultados/deformacion-util-cul-02/*/precarga*.inp
+/Data/definicion-piezas/resultados/deformacion-util-cul-02/*/corte/*.npz
 
 # Se conserva el archivo fuente oficial y los pasajes usados, no su árbol extraído
-/data/fabricacion/fuentes/definicion-piezas/calculix-2.22/CalculiX/
+/Data/fabricacion/fuentes/definicion-piezas/calculix-2.22/CalculiX/
 # Extracción local anterior, fuera del conjunto de fuentes versionadas
-/data/emplazamiento/fuentes/definicion-piezas/calculix-2.22/CalculiX/
+/Data/emplazamiento/fuentes/definicion-piezas/calculix-2.22/CalculiX/
 
 #arquitectura de datos 
 /docs/arquitectura-datos.html

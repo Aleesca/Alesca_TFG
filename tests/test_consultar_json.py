@@ -140,7 +140,7 @@ def test_missing_file_unknown_identity_and_criterion(pilot):
     with pytest.raises(ValueError, match="fuera"):
         pilot.safe_path("../outside.json")
     with pytest.raises(ValueError, match="catálogo"):
-        M.Pilot(cache="data/emplazamiento/seleccion.json")
+        M.Pilot(cache="Data/emplazamiento/seleccion.json")
 
 
 def test_cache_regenerates_and_original_bytes_unchanged(pilot, tmp_path):

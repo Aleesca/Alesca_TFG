@@ -114,13 +114,13 @@ scripts/consultar_json.py criterio "Precio Suelo" --inmueble ESP-CYL-01
 scripts/consultar_json.py criterio "Carga impositiva" --detalle
 scripts/consultar_json.py seleccion
 scripts/consultar_json.py inventario
-scripts/consultar_json.py leer data/emplazamiento/precios-suelo.json --pointer /inmuebles/0
-scripts/consultar_json.py vigencia results/definicion-piezas/caracteristicas.json
+scripts/consultar_json.py leer Data/emplazamiento/precios-suelo.json --pointer /inmuebles/0
+scripts/consultar_json.py vigencia Data/definicion-piezas/resultados/caracteristicas.json
 scripts/consultar_json.py evaluar --guardar
 ```
 
 `--catalogo` precede al subcomando y solo escribe en `.cache/consulta-json/`.
-`evaluar --guardar` regenera la comparación (`results/consulta-json/evaluacion.json`).
+`evaluar --guardar` regenera la comparación (`Data/consulta-json/resultados/evaluacion.json`).
 Es una salida reproducible, no una bitácora. El lector sigue limitado al
 emplazamiento; otros dominios no se incorporan automáticamente.
 

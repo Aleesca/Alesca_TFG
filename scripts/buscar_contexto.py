@@ -1,4 +1,4 @@
-"""Consultas acotadas sobre el almacén SQLite canónico de data/results."""
+"""Consultas acotadas sobre el almacén SQLite canónico de Data/results."""
 
 import argparse
 import json
@@ -36,7 +36,9 @@ def search(db, query, limit=10):
     )
     return [
         {
-            "archivo": name,
+            "archivo": datos.physical_path(datos.ROOT / name)
+            .relative_to(datos.ROOT)
+            .as_posix(),
             "pointer": pointer,
             "sha256": digest,
             "extracto": (content or "")[:600],
@@ -47,13 +49,16 @@ def search(db, query, limit=10):
 
 
 def read_fragment(db, name, pointer):
+    name = datos.logical_identifier(name)
     if pointer and (not pointer.startswith("/") or re.search(r"~(?![01])", pointer)):
         raise ValueError("JSON Pointer inválido")
     row = db.execute("SELECT sha256 FROM documents WHERE name=?", (name,)).fetchone()
     if row is None:
         raise ValueError("Documento no disponible")
     return {
-        "archivo": name,
+        "archivo": datos.physical_path(datos.ROOT / name)
+        .relative_to(datos.ROOT)
+        .as_posix(),
         "pointer": pointer,
         "sha256": row[0],
         "dato": datos._get(db, name, pointer),

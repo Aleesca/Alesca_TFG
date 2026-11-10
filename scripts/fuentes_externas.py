@@ -44,7 +44,7 @@ def ruta_fuente(relative):
     path = Path(relative)
     local = path if path.is_absolute() else ROOT / path
     if _datos_sqlite.is_file(local):
-        return local
+        return _datos_sqlite.physical_path(local)
     try:
         storage = ruta_almacen(ROOT)
     except FileNotFoundError as exc:

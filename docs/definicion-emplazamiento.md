@@ -4,11 +4,11 @@ Este documento define el programa común de la revisión preliminar.
 El estado de admisibilidad y de la comparación está en la memoria
 ([balance](../TFG_Memoria/sections/emplazamiento/balance_decision.tex))
 y en
-balance-criterios.json (`results/emplazamiento/balance-criterios.json`).
+balance-criterios.json (`Data/emplazamiento/resultados/balance-criterios.json`).
 Los encajes de las cuatro candidaturas activas están en
-encajes-finalistas.json (`data/emplazamiento/encajes-finalistas.json`).
+encajes-finalistas.json (`Data/emplazamiento/encajes-finalistas.json`).
 La base auxiliar de tres parcelas de Magaz permanece en
-encaje-magaz.json (`data/emplazamiento/encaje-magaz.json`)
+encaje-magaz.json (`Data/emplazamiento/encaje-magaz.json`)
 y no es la configuración de estudio.
 Las hipótesis de estudio no son prestaciones verificadas.
 
@@ -28,13 +28,13 @@ completar preformas, CAM ni ciclos detallados. Sirve para comprobar si el
 programa cabe, sin añadir criterios de obra.
 
 Los pesos se obtienen por AHP jerárquico a partir de
-juicios-ahp.json (`data/emplazamiento/juicios-ahp.json`). Sus 33 juicios
+juicios-ahp.json (`Data/emplazamiento/juicios-ahp.json`). Sus 33 juicios
 proceden de una propuesta técnica cuyos 33 pares y rúbricas fueron ratificados
 por el autor el 25-10-2026; no se presentan como una elicitación original de
 preferencias personales. Las prioridades directas anteriores quedan como
 antecedente en `mis_valoraciones.md`. La demanda local pierde prioridad relativa.
 Las unidades y las rúbricas de 0–100 están en
-criterios-usuario.json (`data/emplazamiento/criterios-usuario.json`):
+criterios-usuario.json (`Data/emplazamiento/criterios-usuario.json`):
 son convenciones de cálculo ratificadas, no preferencias adicionales ni
 umbrales de aptitud industrial.
 
@@ -60,13 +60,13 @@ provincial ni de HORSE. La proximidad a una planta no basta para elegir.
   y suministros siguen en sus propios criterios.
 
 La evidencia y las notas de los quince criterios están en
-comparacion-criterios.json (`data/emplazamiento/comparacion-criterios.json`).
+comparacion-criterios.json (`Data/emplazamiento/comparacion-criterios.json`).
 
 ## Escenarios de producción
 
-escenarios-produccion.json (`data/emplazamiento/escenarios-produccion.json`)
+escenarios-produccion.json (`Data/emplazamiento/escenarios-produccion.json`)
 identifica volúmenes, entradas y recursos paralelos de estudio. Su
-resultado (`results/emplazamiento/escenarios-produccion.json`) recalcula
+resultado (`Data/emplazamiento/resultados/escenarios-produccion.json`) recalcula
 cadencia, fracción efectiva necesaria y almacén con las mismas hipótesis para
 las cuatro candidaturas. Conserva las reservas conceptuales de producción y
 auxiliares; no escala dotación ni superficie productiva por volumen sin ciclos
@@ -84,9 +84,9 @@ la parada. Las entregas suspendidas quedan como sensibilidad. Es una hipótesis
 del caso, no un calendario de HORSE.
 
 Las disposiciones, las huellas y la envolvente de planta están en
-almacenamiento-preliminar.json (`data/emplazamiento/almacenamiento-preliminar.json`),
-envolvente-planta-preliminar.json (`data/emplazamiento/envolvente-planta-preliminar.json`)
-y en `results/emplazamiento/`.
+almacenamiento-preliminar.json (`Data/emplazamiento/almacenamiento-preliminar.json`),
+envolvente-planta-preliminar.json (`Data/emplazamiento/envolvente-planta-preliminar.json`)
+y en `Data/emplazamiento/resultados/`.
 
 La hipótesis que sostiene el almacén de referencia es geométrica: bastidor de
 1,20 × 1,00 m, doce piezas, tres niveles incluido el suelo para el producto
@@ -119,7 +119,7 @@ Junker, Haas, CEMB, EcoCflex y LPW, y sin agua de proceso en todas las
 referencias. El husillo, el depósito y el aire de la ST-30L y los 75 kW
 de la opción de alta presión de la EcoCflex no son carga conectada.
 Los datos necesarios para derivarlas están junto a cada bloque en
-envolvente-planta-preliminar.json (`data/emplazamiento/envolvente-planta-preliminar.json`).
+envolvente-planta-preliminar.json (`Data/emplazamiento/envolvente-planta-preliminar.json`).
 No se adoptan cantidades de máquinas por una cita genérica o por la superficie
 de una parcela.
 
@@ -168,15 +168,15 @@ de admisión previa está en la [SPEC-001](../specs/SPEC-001-evaluacion-emplazam
 ## Preselección y candidaturas conceptuales activas
 
 El registro interno conserva las candidaturas activas y sus antecedentes. La
-preselección documental (`data/emplazamiento/preseleccion.json`) delimita los
+preselección documental (`Data/emplazamiento/preseleccion.json`) delimita los
 cuatro casos que se desarrollan en la memoria, priorizando parcelas
 individuales y contornos definidos mediante GML o plano oficial acotado.
 Magaz se conserva como único caso puntual de agrupación. Sus configuraciones
 de tres, cuatro y cinco parcelas se distinguen en
-configuraciones-magaz.json (`data/emplazamiento/configuraciones-magaz.json`).
+configuraciones-magaz.json (`Data/emplazamiento/configuraciones-magaz.json`).
 La de tres parcelas es una base auxiliar, no la configuración principal actual.
 Su anillo, su cota rectangular y su tabla de zonas quedan en
-encaje-magaz.json (`data/emplazamiento/encaje-magaz.json`) y en las salidas
+encaje-magaz.json (`Data/emplazamiento/encaje-magaz.json`) y en las salidas
 `encaje-magaz.*`. El rótulo «Producción y servicios: distribución pendiente»
 pertenece a esa base y no cubre el escenario holgado vigente. Esas cotas no
 se transfieren a las configuraciones de cuatro o cinco parcelas.
@@ -215,7 +215,7 @@ cada 100 m². Los otros tres esquemas reservan 32 plazas conceptuales de
 comprobación de la regla aplicable y su base de cómputo.
 
 La evidencia de identificación, oferta y condiciones está en
-identificacion-inmuebles.json (`data/emplazamiento/identificacion-inmuebles.json`).
+identificacion-inmuebles.json (`Data/emplazamiento/identificacion-inmuebles.json`).
 La ficha oficial acotada de PLATEA LI-1.7 (`platea-li17.pdf`, cuaderno C1 del
 almacén externo de fuentes) permite trabajar con su contorno propio y publica
 ocupación del 70 %, techo de 35.200,36 m² y retranqueos de 7,5 m. La unidad
@@ -223,7 +223,7 @@ catastral mayor no sustituye ese contorno. La ficha no acredita oferta actual ni
 precio de adquisición.
 El antecedente de división urbanística y el estado de su gestión, junto con la
 distinción entre ficha, inventario APL y Catastro, están en
-identidad-platea.json (`data/emplazamiento/identidad-platea.json`).
+identidad-platea.json (`Data/emplazamiento/identidad-platea.json`).
 La reconstrucción propia permite ilustrar la correspondencia de tres lados,
 pero no acredita un lindero interior catastral ni una finca vendible independiente.
 Se continúa con el concepto condicionado a aclarar qué se transmitiría y con
@@ -238,9 +238,9 @@ propuesta con el mismo programa, sin exigir distribución definitiva.
 El encaje no añade un criterio ni modifica los pesos.
 
 Los cuatro esquemas se reproducen desde
-`encajes-finalistas.json` (`data/emplazamiento/encajes-finalistas.json`).
+`encajes-finalistas.json` (`Data/emplazamiento/encajes-finalistas.json`).
 El script [calcular_encajes_finalistas.py](../scripts/calcular_encajes_finalistas.py)
-genera las figuras y las áreas en `results/emplazamiento/encajes-finalistas.json`.
+genera las figuras y las áreas en `Data/emplazamiento/resultados/encajes-finalistas.json`.
 El cálculo contrasta la implantación inicial holgada y el crecimiento separado
 en las cuatro candidaturas activas, con una comparación adicional de las configuraciones
 de cuatro y cinco parcelas de Magaz. Las áreas de crecimiento se consultan en
@@ -272,7 +272,7 @@ la nueva identidad física pueda alterar su aplicación.
 ## Lectura urbanística preliminar
 
 El contraste de cada candidatura está en
-infraestructuras-inmuebles.json (`data/emplazamiento/infraestructuras-inmuebles.json`),
+infraestructuras-inmuebles.json (`Data/emplazamiento/infraestructuras-inmuebles.json`),
 campo `lectura_tres_estados`. No hay incompatibilidad probada del mecanizado
 en las cuatro. El AHP no compensa las condiciones que siguen inconclusas.
 
@@ -292,7 +292,7 @@ comprobada sobre B12.
 
 Se sitúan los muelles en dos frentes del almacén, uno de entrada y otro de
 salida; la fachada de producción no tiene muelles. El
-resumen de maniobras (`results/emplazamiento/diagnostico-maniobras-implantaciones-resumen.json`)
+resumen de maniobras (`Data/emplazamiento/resultados/diagnostico-maniobras-implantaciones-resumen.json`)
 recoge el diagnóstico por candidatura; los barridos detallados se reproducen
 con el [cálculo de maniobras](../scripts/diagnosticar_maniobras_implantaciones.py).
 El retroceso y giro de estudio no quedan contenidos en todos los frentes;
@@ -307,7 +307,7 @@ preliminares no son una certificación de acceso.
 ## Servicios y redes publicadas
 
 Los totales de potencia, agua, efluente y residuos siguen en null en
-produccion-preliminar.json (`data/emplazamiento/produccion-preliminar.json`).
+produccion-preliminar.json (`Data/emplazamiento/produccion-preliminar.json`).
 El autor decide el 25-10-2026 no fijar esas demandas mientras falten la
 distribución de planta, las máquinas y el cálculo de producción. Esa
 comprobación queda para después y no bloquea el emplazamiento.
@@ -325,7 +325,7 @@ aceptación del efluente, se revisan la reserva y la candidatura.
 
 La jerarquía para estimar desembolso es oferta individual, media del polígono
 y, si faltan, muestra provincial de ofertas. No son fuentes de igual calidad.
-El registro de precios (`data/emplazamiento/precios-suelo.json`) conserva
+El registro de precios (`Data/emplazamiento/precios-suelo.json`) conserva
 importes de cada lote, cabidas, cocientes, periodos y limitaciones de los proxies.
 
 En Magaz se usan los importes publicados por lote; la tarifa unitaria
@@ -348,7 +348,7 @@ estado inconcluso. El contraste y sus fuentes están en
 tabla de calificación industrial de la memoria.
 
 La elección está reabierta, sin emplazamiento definitivo. El estado se recoge
-en seleccion.json (`data/emplazamiento/seleccion.json`). Se comparan las nuevas
+en seleccion.json (`Data/emplazamiento/seleccion.json`). Se comparan las nuevas
 configuraciones de Magaz y las tres parcelas individuales con el escenario
 holgado inicial y el crecimiento paramétrico separado, junto con los quince
 criterios, sus incertidumbres y el desembolso revisado. La sensibilidad no

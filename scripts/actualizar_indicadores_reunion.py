@@ -10,13 +10,13 @@ from pathlib import Path
 import almacen_datos as _datos_sqlite
 
 ROOT = Path(__file__).resolve().parents[1]
-HUMIDITY = "data/emplazamiento/humedad-era5-1991-2020.json.gz"
-SECURITY = "data/emplazamiento/seguridad-provincial.json"
-GOVERNMENT = "data/emplazamiento/facilidad-gubernamental.json"
-WASTE = "data/emplazamiento/residuos-seguridad.json"
+HUMIDITY = "Data/emplazamiento/humedad-era5-1991-2020.json.gz"
+SECURITY = "Data/emplazamiento/seguridad-provincial.json"
+GOVERNMENT = "Data/emplazamiento/facilidad-gubernamental.json"
+WASTE = "Data/emplazamiento/residuos-seguridad.json"
 HUMIDITY_SOURCES = [
     HUMIDITY,
-    "data/emplazamiento/humedad-valcorba-era5-1991-2020.json.gz",
+    "Data/emplazamiento/humedad-valcorba-era5-1991-2020.json.gz",
 ]
 POINT_IDENTITIES = {
     "Magaz": "ESP-CYL-01",
@@ -105,7 +105,7 @@ def humedades_activas(identities):
             records[identity] = (path, metadata, response)
     if set(identities) - records.keys():
         raise ValueError("Falta una serie propia de humedad para la candidatura")
-    register = _datos_sqlite.load(ROOT / "data/emplazamiento/identificacion-inmuebles.json")
+    register = _datos_sqlite.load(ROOT / "Data/emplazamiento/identificacion-inmuebles.json")
     parcels = {row["id"]: row for row in register["inmuebles"]}
     for identity in identities:
         point = records[identity][2]["requested_point"]
@@ -127,8 +127,8 @@ def main():
         return _datos_sqlite.load(ROOT / path)
 
     security, government, waste = read(SECURITY), read(GOVERNMENT), read(WASTE)
-    matrix = read("data/emplazamiento/comparacion-criterios.json")
-    identities = read("data/emplazamiento/preseleccion.json")["finalistas"]
+    matrix = read("Data/emplazamiento/comparacion-criterios.json")
+    identities = read("Data/emplazamiento/preseleccion.json")["finalistas"]
     if len(matrix["parcelas"]) != len(identities) or {
         p["espacio_id"] for p in matrix["parcelas"]
     } != set(identities):
@@ -193,7 +193,7 @@ def main():
             evidence.update(
                 evidencia=[
                     {
-                        "archivo": "results/emplazamiento/indicadores-reunion.json",
+                        "archivo": "Data/emplazamiento/resultados/indicadores-reunion.json",
                         "selector": f"{category}[espacio_id={site}]",
                         "entrada": path,
                         "consulta": "2026-10-25",
@@ -219,7 +219,7 @@ def main():
             evidence["medida"] = residual
     paths = [
         *HUMIDITY_SOURCES,
-        "data/emplazamiento/preseleccion.json",
+        "Data/emplazamiento/preseleccion.json",
         SECURITY,
         GOVERNMENT,
         WASTE,
@@ -229,8 +229,8 @@ def main():
         p: hashlib.sha256(_datos_sqlite.read_bytes(ROOT / p)).hexdigest() for p in paths
     }
     for path, value in (
-        ("results/emplazamiento/indicadores-reunion.json", result),
-        ("data/emplazamiento/comparacion-criterios.json", matrix),
+        ("Data/emplazamiento/resultados/indicadores-reunion.json", result),
+        ("Data/emplazamiento/comparacion-criterios.json", matrix),
     ):
         _datos_sqlite.save(ROOT / path, value, ensure_ascii=False, indent=2, encoding="utf-8", suffix='\n')
 

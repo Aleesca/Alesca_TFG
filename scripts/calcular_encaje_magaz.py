@@ -23,8 +23,8 @@ from shapely.ops import unary_union
 from fuentes_externas import ruta_fuente
 
 ROOT = Path(__file__).resolve().parents[1]
-CONFIG = "data/emplazamiento/encaje-magaz.json"
-OUTPUT = ROOT / "results/emplazamiento"
+CONFIG = "Data/emplazamiento/encaje-magaz.json"
+OUTPUT = ROOT / "resultados/emplazamiento"
 NS = {
     "g": "http://www.opengis.net/gml/3.2",
     "cp": "http://inspire.ec.europa.eu/schemas/cp/4.0",
@@ -34,7 +34,7 @@ TOL = 1e-6
 
 def read_parcel(item, origin, u, v):
     """Exige identidad, CRS, anillo único cerrado y geometría válida."""
-    tree = ET.parse(ROOT / item["gml"])
+    tree = ET.parse(_datos_sqlite.physical_path(ROOT / item["gml"]))
     if tree.findtext(".//cp:nationalCadastralReference", namespaces=NS) != item["rc"]:
         raise ValueError("Identidad catastral distinta de la configurada")
     crs = tree.find(".//g:MultiSurface", NS).get("srsName")
@@ -342,8 +342,8 @@ def calculate(config):
         config["fuente_almacen"],
         config["fuente_envolvente"],
         config["fuentes"],
-        "data/emplazamiento/fuentes/magaz-ficha-icecyl.pdf",
-        "data/emplazamiento/capturas/magaz-m2-agrupada-catastro.png",
+        "Data/emplazamiento/fuentes/magaz-ficha-icecyl.pdf",
+        "Data/emplazamiento/capturas/magaz-m2-agrupada-catastro.png",
         "pyproject.toml",
         "uv.lock",
         *[p["gml"] for p in config["parcelas"]],

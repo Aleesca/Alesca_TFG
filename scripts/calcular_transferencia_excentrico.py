@@ -26,7 +26,7 @@ def main():
         'alcance': 'No asigna tolerancias nuevas a extremos ni cotas axiales sin dueño. Redondez, cilindricidad y diámetro final se aceptan separadamente por la tabla dueña. Reservas de rectificado no prueban corrección de posición ni de fase.'}
     assert math.isclose(sum(radial.values()), .02)
     assert math.isclose(sum(fase.values()), .05)
-    p = ROOT/'data/fabricacion/geometria-montaje-excentrico-fusion.json'
+    p = ROOT/'Data/fabricacion/geometria-montaje-excentrico-fusion.json'
     data = _datos_sqlite.load(p)
     data['transferencia_referencias_AC'] = result
     _datos_sqlite.save(p, data, ensure_ascii=False, indent=2, encoding='utf-8', suffix='\n')

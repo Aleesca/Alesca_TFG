@@ -22,8 +22,8 @@ from calcular_envolvente_planta_preliminar import plantilla_distribucion
 from fuentes_externas import ruta_fuente
 
 ROOT = Path(__file__).resolve().parents[1]
-CONFIG = "data/emplazamiento/encajes-finalistas.json"
-OUTPUT = ROOT / "results/emplazamiento"
+CONFIG = "Data/emplazamiento/encajes-finalistas.json"
+OUTPUT = ROOT / "resultados/emplazamiento"
 TOL = 1e-6
 SHEET_MM = (297, 210)
 DRAWING_RECT = (0.03, 0.105, 0.94, 0.82)
@@ -78,7 +78,7 @@ def parcel(case):
     """Reconstruye el contorno acotado o transforma el GML a ejes locales."""
     if case["base"] == "plano_acotado":
         return Polygon(case["vertices_locales_m"])
-    tree = ET.parse(ROOT / case["fuente"])
+    tree = ET.parse(_datos_sqlite.physical_path(ROOT / case["fuente"]))
     ns = {
         "g": "http://www.opengis.net/gml/3.2",
         "cp": "http://inspire.ec.europa.eu/schemas/cp/4.0",

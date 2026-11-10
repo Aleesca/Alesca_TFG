@@ -11,7 +11,7 @@ from pathlib import Path
 import almacen_datos as _datos_sqlite
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA = ROOT / "data/fabricacion"
+DATA = ROOT / "Data/fabricacion"
 
 
 def read(path):
@@ -19,10 +19,10 @@ def read(path):
 
 
 def main():
-    inputs = read("data/fabricacion/operaciones-estudio.json")
+    inputs = read("Data/fabricacion/operaciones-estudio.json")
     guide = read(inputs["fuentes"]["toolguide"])["consultas"]
     process = read(inputs["fuentes"]["procesos"])
-    journals = read("data/fabricacion/tiempos-munones-previos-ideales.json")["zonas"]
+    journals = read("Data/fabricacion/tiempos-munones-previos-ideales.json")["zonas"]
 
     def guide_time(prefix):
         matches = [x for x in guide if x["operacion"].startswith(prefix)]
@@ -58,7 +58,7 @@ def main():
             # Planeado de bocas (25,369 s * 2) + desahogo local extremo con fresa Ø25 (6 s * 2 = 12 s)
             t = 2 * lateral_toolguide["resultado"]["tiempo_s_por_lateral"] + 12.0
         elif model == "fresado_juntas_nominal":
-            geometry = read("data/fabricacion/interfaces-laterales-culata.json")
+            geometry = read("Data/fabricacion/interfaces-laterales-culata.json")
             length = abs(
                 geometry["fresado"]["centros_x_mm"][1]
                 - geometry["fresado"]["centros_x_mm"][0]
@@ -74,7 +74,7 @@ def main():
                 / (base["rpm"] * base["filos"] * base["fz_mm"])
             )
         elif model == "laterales":
-            lateral = read("data/fabricacion/cierre-geometria-proceso.json")[
+            lateral = read("Data/fabricacion/cierre-geometria-proceso.json")[
                 "intencion_1"
             ]
             # Solo los dominios medidos de la esfera; queda reserva fuera.
@@ -96,7 +96,7 @@ def main():
         elif model == "guias":
             t = 8 * (feed_time(16, 5.8, 80, 0.1) + feed_time(16, 6.005, 30, 0.05))
         elif model == "cajas":
-            t = read("data/fabricacion/tiempos-cajas-preliminares.json")[
+            t = read("Data/fabricacion/tiempos-cajas-preliminares.json")[
                 "tiempo_corte_ocho_cajas_s"
             ]
         elif model == "apoyos":
@@ -106,7 +106,7 @@ def main():
                 if z["familia"] == "apoyo"
             )
         elif model == "excentrico_desarrollado":
-            pins = read("data/fabricacion/comprobacion-montaje-excentrico.json")[
+            pins = read("Data/fabricacion/comprobacion-montaje-excentrico.json")[
                 "cierre_areas_B_D_E_F"
             ]["area_F_secuencia_y_tiempos"]["cuatro_munequillas_CIG_02M"]
             t = pins["corte_premecanizado_D60_6_s"]
@@ -123,7 +123,7 @@ def main():
             t = sum(
                 x["tiempo_avance_nominal_s"]
                 for x in read(
-                    "data/fabricacion/tiempos-taladros-ciguenal-preliminares.json"
+                    "Data/fabricacion/tiempos-taladros-ciguenal-preliminares.json"
                 )["bocas"]
             )
         elif model == "desbarbado":
@@ -145,7 +145,7 @@ def main():
             t = 120 + feed_time(500, 10, 120, 3 * 0.03)
         elif model.startswith("lavado_"):
             family = "culata" if model.endswith("culata") else "ciguenal"
-            t = read("data/fabricacion/ocupacion-lavado-preliminar.json")[family][
+            t = read("Data/fabricacion/ocupacion-lavado-preliminar.json")[family][
                 "residencia_s_pieza"
             ]
         else:
@@ -173,7 +173,7 @@ def main():
             }
         )
     assert len({x["id"] for x in results}) == len(results)
-    cases = read("data/fabricacion/casos-comprobacion-amarres.json")[
+    cases = read("Data/fabricacion/casos-comprobacion-amarres.json")[
         "definicion_operativa"
     ]
     assert all(x["caso"] in cases for x in results)
@@ -211,7 +211,7 @@ def main():
         }
     output = {
         "estado": inputs["estado"],
-        "entrada": "data/fabricacion/operaciones-estudio.json",
+        "entrada": "Data/fabricacion/operaciones-estudio.json",
         "modelo": "Sumas secuenciales sin solape de una pieza; lavado CIG paralelo de seis. Ocupación dividida por lote solo en recurso compartido. Preparación separada.",
         "limites": inputs["escenarios"],
         "operaciones": results,
@@ -219,8 +219,8 @@ def main():
     }
     thermal = process["bano_horno"]["horno"]
     output["escenario_bano_horno_calculado"] = {
-        "fuente": "data/fabricacion/soluciones-procesos-posteriores.json#/bano_horno",
-        "condiciones": "data/fabricacion/condiciones-bano-horno.json",
+        "fuente": "Data/fabricacion/soluciones-procesos-posteriores.json#/bano_horno",
+        "condiciones": "Data/fabricacion/condiciones-bano-horno.json",
         "tramos_R_s": thermal["tramos_R_s"],
         "R_estudio_s": round(thermal["R_estudio_s"], 3),
         "naturaleza_R": thermal["naturaleza_R"],
@@ -246,7 +246,7 @@ def main():
         if z["familia"] == "munequilla"
     )
     antecedent_residence = antecedent_cut + sum(antecedent["auxiliares_s"].values())
-    exc_closure = read("data/fabricacion/comprobacion-montaje-excentrico.json")
+    exc_closure = read("Data/fabricacion/comprobacion-montaje-excentrico.json")
     area_f_cig02m = exc_closure["cierre_areas_B_D_E_F"]["area_F_secuencia_y_tiempos"][
         "cuatro_munequillas_CIG_02M"
     ]
@@ -266,7 +266,7 @@ def main():
     prep_resto_s = sum(x["preparacion_amortizada_s_pieza"] for x in remaining_cig)
     output["ciguenal_sin_montaje_excentrico_acreditado"] = {
         "operacion_sin_tiempo_adoptable": "CIG-02M",
-        "evidencia": "data/fabricacion/comprobacion-montaje-excentrico.json",
+        "evidencia": "Data/fabricacion/comprobacion-montaje-excentrico.json",
         "residencia_resto_escenario_s": residencia_resto_s,
         "preparacion_resto_escenario_s_pieza": prep_resto_s,
         "ocupacion_resto_por_recurso_s_pieza": {
@@ -309,8 +309,8 @@ def main():
             "motivo": "Ese acabado retira la reserva radial de 0,30 mm que la secuencia vigente deja para CIG-04 después de la inducción.",
         },
         "propuesta_excentrica_desarrollada_A_F": {
-            "evidencia_geometrica": "data/fabricacion/geometria-montaje-excentrico-fusion.json#/c_pendientes_c1_c6_1212",
-            "evidencia_mecanica_y_tiempos": "data/fabricacion/comprobacion-montaje-excentrico.json#/cierre_areas_B_D_E_F",
+            "evidencia_geometrica": "Data/fabricacion/geometria-montaje-excentrico-fusion.json#/c_pendientes_c1_c6_1212",
+            "evidencia_mecanica_y_tiempos": "Data/fabricacion/comprobacion-montaje-excentrico.json#/cierre_areas_B_D_E_F",
             "rpm_estudio": 240.0,
             "intervalo_rpm_estudio": [180.0, 300.0],
             "corte_premecanizado_D60_6_s": area_f_cig02m["corte_premecanizado_D60_6_s"],

@@ -11,10 +11,10 @@ from pathlib import Path
 import almacen_datos as _datos_sqlite
 
 ROOT = Path(__file__).resolve().parents[1]
-CONFIG = "data/fabricacion/catalogos-bano-horno.json"
-SOLUTIONS = "data/fabricacion/soluciones-procesos-posteriores.json"
-GEOMETRY = "data/fabricacion/geometria-termica-ciguenal.json"
-OUTPUT = "data/fabricacion/verificacion-catalogos-bano-horno.json"
+CONFIG = "Data/fabricacion/catalogos-bano-horno.json"
+SOLUTIONS = "Data/fabricacion/soluciones-procesos-posteriores.json"
+GEOMETRY = "Data/fabricacion/geometria-termica-ciguenal.json"
+OUTPUT = "Data/fabricacion/verificacion-catalogos-bano-horno.json"
 
 
 def leer(path):
