@@ -13,24 +13,23 @@ relaciona sus nueve zonas con los presupuestos de reserva.
 
 ## Definición lateral adoptada para la culata
 
-Para dimensionar CUL-01.3 se adopta fundición por gravedad en coquilla con
-machos, con los conductos y rebajes R6 conformados de fundición. En los laterales,
-los 2 mm de reserva nominal se aplican a los planos de junta F004/F251; los
-rebajes y paredes conservadas siguen la banda de perfil de estudio ±0,50 mm.
-Se mantienen la variación lateral de ±0,40 mm y las reservas de las demás zonas
-indicadas abajo. Son requisitos propuestos del suministro, no mediciones.
+Se adopta PF-CUL-J, [preforma-culata-juntas.step](../data/cad/estudio/preforma-culata-juntas.step),
+para CUL-01.3. Contiene íntegramente CUL-E-02 y conserva las demás reservas.
+La [definición de interfaces](../data/fabricacion/interfaces-laterales-culata.json)
+limita los 2 mm normales de reserva al pad X=−535,919…−103,919,
+Z=7…53,5 mm y al disco Ø16 en X=−550, Z=30 de cada lado para el apoyo B.
+El resto de F004/F251 y los rebajes R6 conservan el nominal colado.
+Se mantiene la variación normal ±0,40 mm: 1,6 mm mínimos y 2,4 mm máximos
+presupuestados, frente a 2,0 mm en el sólido nominal. En recepción se exige
+reserva sobre toda la huella de junta y los discos B, no solo en el centro.
+El margen de proceso se comprueba respecto del contorno de la junta; no
+se admite que un desplazamiento de la reserva invada esa huella.
 
-Esta definición documental es la entrada adoptada para la ruta y cierra la
-elección de preforma lateral en el TFG. La
-[preforma lateral STEP](../data/cad/estudio/preforma-culata-laterales.step) se ha
-generado en Fusion a partir de PF-CUL-02 y CUL-E-02: conserva las otras reservas,
-contiene la pieza final y supera la comparación tras reimportar STEP. La
-[comprobación](../data/fabricacion/comprobacion-desahogo-lateral-culata.json)
-separa esa contención de la accesibilidad del mecanizado.
-La justificación del proceso general de fundición está en la
-[ruta de culata](rutas-fabricacion.md#culata). El diseño de coquilla y machos,
-la contratación y los ensayos de lotes corresponden a la implantación industrial
-posterior; no se exige realizarlos para completar el estudio de implantación.
+Fusion comprueba contención, reimportación y acceso. La variante de reserva
+sobre las caras completas queda como antecedente de los ensayos anteriores.
+Las propiedades, el material T5 y los controles de recepción siguientes se
+conservan como especificación nominal. Coquilla, machos, suministro y
+cualificación física pertenecen a la implantación industrial, fuera del TFG.
 
 ## Reserva local de la transición del quinto apoyo
 

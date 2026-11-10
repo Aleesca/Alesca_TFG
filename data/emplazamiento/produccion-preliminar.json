@@ -662,7 +662,10 @@
   },
   "auditoria_rutas_estudio": {
     "estado": "contraste_de_ruta_por_funcion_sin_seleccion_de_equipo_ni_capacidad_acreditada",
-    "recursos_por_funcion_homogenea": [2, 3],
+    "recursos_por_funcion_homogenea": [
+      2,
+      3
+    ],
     "reservas_estandar_m2": {
       "culata": 720,
       "ciguenal": 1100
@@ -684,7 +687,11 @@
       ],
       "lavado_comparador": {
         "referencia": "ECOCLEAN-ECOCFLEX3L",
-        "piezas_maximas_publicadas_mm": [500, 400, 300],
+        "piezas_maximas_publicadas_mm": [
+          500,
+          400,
+          300
+        ],
         "estado_cribado": "La mayor cota axial disponible supera la mayor dimensión de pieza publicada; la referencia no acredita compatibilidad dimensional ni se contabiliza como huella de lavado aplicable. No es una declaración de incompatibilidad absoluta: fabricante debe confirmar orientación, útil y proceso."
       }
     },
@@ -817,5 +824,10 @@
   "regla_superficies": "Separar cuerpo, mantenimiento, automatización, periféricos y pasillos comunes. Registrar dimensiones no verificadas como pendientes; no aplicar un multiplicador general para suplirlas. Las referencias no están seleccionadas ni forman una línea completa; no sumarlas como dotación de planta. Las alturas publicadas no validan la nave, su estructura, izado o instalaciones.",
   "limite_global": "No acredita capacidad productiva, adecuacion de equipo, numero de operadores, necesidades completas de superficie ni admisibilidad de un emplazamiento. Las operaciones y superficies integradas deben contabilizarse una sola vez.",
   "escenario_produccion": "V300000",
-  "escenarios_produccion": "data/emplazamiento/escenarios-produccion.json"
+  "escenarios_produccion": "data/emplazamiento/escenarios-produccion.json",
+  "dimensionamiento_nominal_culata": {
+    "entrada": "results/fabricacion/recuento-puestos.json",
+    "ruta": "docs/rutas-fabricacion.md#culata",
+    "criterio": "CUL-01 usa los centros y modulos del cierre nominal. La referencia MAG y los escenarios auxiliares de uno a tres recursos no son otro parque que sumar. Resto de funciones y superficie total se estudian aparte."
+  }
 }

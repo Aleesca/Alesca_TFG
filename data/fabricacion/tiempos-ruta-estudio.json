@@ -83,22 +83,22 @@
       "id": "CUL-01.3",
       "recurso": "centro_culata",
       "caso": "CUL-A",
-      "proceso_s": 62.738,
+      "proceso_s": 74.16,
       "auxiliares_s": {
         "aproximacion": 40,
-        "indexado_b180": 20,
-        "cambios": 24,
+        "indexado_A": 40,
+        "cambios": 12,
         "manipulacion": 0,
         "control": 60
       },
-      "residencia_s_pieza": 206.738,
+      "residencia_s_pieza": 226.16,
       "intervalo_escenario_s": [
-        165.39,
-        310.107
+        180.928,
+        339.24
       ],
       "piezas_simultaneas": 1,
-      "ocupacion_s_ciclo": 206.738,
-      "ocupacion_equivalente_s_pieza": 206.738,
+      "ocupacion_s_ciclo": 226.16,
+      "ocupacion_equivalente_s_pieza": 226.16,
       "preparacion_s_lote": 900,
       "piezas_lote_preparacion": 20,
       "preparacion_amortizada_s_pieza": 45.0
@@ -520,13 +520,13 @@
   ],
   "totales": {
     "CUL": {
-      "residencia_secuencial_s_sin_colas": 3835.452,
+      "residencia_secuencial_s_sin_colas": 3854.874,
       "preparacion_amortizada_s_pieza": 450.0,
       "adicion_no_resuelta": "esperas por recursos",
-      "consumo": "Dimensiona el planeado de los dos planos de junta laterales F004/F251 según ToolGuide con preforma de rebajes fundidos R6 y desahogo local de extremo.",
+      "consumo": "Definicion nominal de culata para simulacion; CUL-01.3 usa huellas funcionales completas, PF-CUL-J y cuatro pasadas de estudio con plato funcional D63.",
       "ocupacion_por_recurso_s_pieza": {
         "banco_culata": 280.0,
-        "centro_culata": 2515.452,
+        "centro_culata": 2534.874,
         "lavadora_culata": 170.0,
         "metrologia_culata": 660.0,
         "recepcion": 210.0

@@ -11,7 +11,7 @@
     "estado_entrega": "T5",
     "obtencion": "Fundición por gravedad en coquilla metálica con machos para cavidades; hipótesis de suministro elegida. No se ha diseñado la coquilla ni se acredita llenado o desmoldeo.",
     "norma": "EN 1706 y EN 1559-4 como marco a contrastar; correspondencia exacta de la composición y condición particular T5 por acuerdo. EN AC-45500 es candidata, sin declarar equivalencia aprobada.",
-    "geometria": "data/cad/estudio/preforma-culata-estudio.step",
+    "geometria": "data/cad/estudio/preforma-culata-juntas.step",
     "entrega": "data/cad/estudio/culata-radios-estudio.step",
     "objetivos_propiedades": {
       "Rp02_min_MPa": 160,
@@ -34,7 +34,8 @@
       "Ciclo T5, historial térmico y relación entre testigo y lote",
       "Diseño de coquilla/machos y estabilidad de cavidades",
       "Demostración de resolución y cobertura de examen interno"
-    ]
+    ],
+    "definicion_lateral": "data/fabricacion/interfaces-laterales-culata.json"
   },
   "ciguenal": {
     "id": "PF-CIG-02",

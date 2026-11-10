@@ -17,11 +17,12 @@
       "cargas_hipoteticas": "Planeado: Fx/Fy ±2000 N, Fz ±1000 N, M libre ±160 Nm. Distribución/laterales pequeños: ±300 N por componente y ±10 Nm. Hipótesis de sensibilidad, no fuerza calculada por herramienta.",
       "posiciones_criticas": "Extremos longitudinales, máxima altura y entrada interrumpida; ambas orientaciones y sentidos de carga.",
       "salidas": "Equilibrio y contacto en cada orientación; diferencias de planos y perfil tras descarga y reamarre.",
-      "pendientes": "Cargas de herramienta pequeña y de cierres, barrido completo lateral y bridas.",
+      "pendientes": "Diseno constructivo, calculo de cargas/rigidez y cualificacion fisica fuera del alcance de este TFG; no son tareas que condicionen la planificacion nominal.",
       "capacidad_acreditada": false,
-      "montaje_laterales": "ALB225 directo en BIG HSK-A63-HDC6J-90; insercion y acceso hasta gauge en data/fabricacion/recorrido-alb225-fusion.json#/montaje_directo_hdc y acceso_montaje_directo_hdc. Separacion axial condicional y flexion ideal en separacion_axial_hsk y criba_parametrica del mismo archivo. Las cargas hipoteticas existentes no se convierten en fuerzas de este conjunto. Pendientes frente real de husillo, bridas, transferencia y retencion bajo cargas calculadas.",
-      "transferencia_laterales": "No usar el primer lateral solo desbastado como referencia acabada del segundo: conserva crestas y reserva. La cara basal preforma esta en z=-3 y la final en z=0; requiere primer planeado antes de referenciar sobre plano acabado. La medicion de caras no acredita huellas circulares contenidas, bridas ni estabilidad del estado intermedio. Equilibrio, deslizamiento, separacion y presion del montaje reorientado siguen sin demostrar.",
-      "subcaso_desbaste_lateral": "CUL-LAT-DESB: alternativa con huellas, puente y giro comprobados; capacidad acotada frente a envolvente de estudio en evidencia duena. No extiende esa capacidad al resto de CUL-A."
+      "montaje_laterales": "Definicion nominal de interfaces-laterales-culata.json: plato funcional D63, cuello D32, porta D50 y husillo D120; indexador A paralelo a X de culata.",
+      "transferencia_laterales": "Plano inferior A terminado, tope longitudinal y lateral opuesto al corte; retraer topes del lado trabajado. Tras acabar y controlar el primer lateral, usarlo para localizar el segundo. Bridas superiores fuera de las huellas laterales.",
+      "subcaso_desbaste_lateral": "CUL-LAT-DESB: alternativa con huellas, puente y giro comprobados; capacidad acotada frente a envolvente de estudio en evidencia duena. No extiende esa capacidad al resto de CUL-A.",
+      "alcance_TFG": "Amarre conceptual y acceso geometrico; no se ejecuta estudio de cargas o estructural."
     },
     "CUL-CIERRES": {
       "estado_pieza": "Paso 5 tras terminar cierres/laterales y despejar reservas locales",

@@ -48,7 +48,7 @@
         "CUL-01.5G",
         "CUL-01.5C"
       ],
-      "residencia_equivalente_s_pieza": 2515.452,
+      "residencia_equivalente_s_pieza": 2534.874,
       "unidades_nominales": 38,
       "unidades_por_calendario": [
         {
@@ -509,6 +509,32 @@
       ]
     }
   ],
+  "superficie_centros_culata": {
+    "procedencia": "Hipotesis espacial de proyecto, no dimensiones de una maquina seleccionada.",
+    "cuerpo_reservado_m": [
+      5.0,
+      4.0
+    ],
+    "bandas_laterales_m": [
+      1.5,
+      1.5
+    ],
+    "bandas_frontal_posterior_m": [
+      2.0,
+      2.0
+    ],
+    "modulo_m": [
+      8.0,
+      8.0
+    ],
+    "modulo_m2": 64.0,
+    "unidades_nominales": 38,
+    "total_nominal_m2": 2432.0,
+    "factor_sensibilidad_elegido": 0.833,
+    "unidades_sensibilidad": 45,
+    "total_sensibilidad_m2": 2880.0,
+    "limite": "Solo CUL-01: cuerpo, servicio y carga local. No incluye bancos, lavado, control, almacenes ni pasillos troncales. No sumar la celula anterior de MAG como otro parque. Sensibilidad elegida, no OEE medido."
+  },
   "R": {
     "residencia_estudio_s": 26664.863,
     "tramos": {
@@ -524,15 +550,16 @@
   "limites": [
     "Apertura BASE nominal más exigente entre los calendarios existentes; no elige emplazamiento ni actualiza sus resultados.",
     "Sin pérdidas de disponibilidad, velocidad o calidad ni preparación amortizada. El nominal supone que las 300000 piezas procesadas son buenas; no demuestra esa producción.",
-    "CUL-01.3 dimensiona el planeado de los dos planos de junta laterales F004/F251 según ToolGuide con la hipótesis de preforma con rebajes R6 conservados de fundición, reserva localizada en planos de junta y desahogo local de extremo.",
+    "CUL-01.3 usa las huellas funcionales completas de escape y admision, la preforma de juntas y cuatro pasadas de estudio con plato funcional de 63 mm; no consume los 12 s del desahogo antiguo ni el tiempo rectangular de ToolGuide.",
     "CIG-02M consume 5973,833 s hasta Ø60,6 mm; no incorpora el antecedente axial ni el acabado a Ø60,0 mm. Su tiempo adoptable sigue vacío.",
     "Lavado CIG: 202 s por lote de seis; no añade espera de formación de lote. Recepción común suma CUL-R y CIG-R antes del techo; la tapa no tiene recepción separada cuantificada.",
     "Las unidades de bancos y controles son puestos equivalentes, no máquinas seleccionadas ni operarios. No se fijan cajas en metros, superficies, transporte o montaje."
   ],
   "huellas_sha256": {
-    "data/fabricacion/tiempos-ruta-estudio.json": "4ced14044cbc8f7953aaa5dcd51a3804ef6527de5fe53c50e6d3781b807b771f",
+    "data/fabricacion/tiempos-ruta-estudio.json": "6d7ba32118a0754b6d6d62e0527f6b7eac366764e1d6a80b1b4f99cf0886f532",
     "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-tapa-culata-2026-11-08.json": "20ef687a2e47d1a77e56f735f3eb2cc28377423de39439a643860764a659fffe",
     "results/emplazamiento/cadencia-objetivo.json": "31a724c3c303b1869b2399526856f25b190a000ba8cd29afb5ca482531fe6180",
-    "scripts/calcular_recuento_puestos.py": "b654f2c75cecda2d9aad323a41557b3ff6c8d927bfd8e029405e0129a988c8b2"
+    "data/fabricacion/operaciones-estudio.json": "cf4942a6e7e18ea8ca36ff607e4a7582964095fa7510ea2e64cf32c851b2ac92",
+    "scripts/calcular_recuento_puestos.py": "07be885eeb12730455b38c18a8e73ed3d8abdc0773aa9b0e2ccaf3153763712e"
   }
 }

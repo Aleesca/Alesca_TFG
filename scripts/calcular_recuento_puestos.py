@@ -10,6 +10,7 @@ ENTRADAS = {
     "ruta": "data/fabricacion/tiempos-ruta-estudio.json",
     "tapa": "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-tapa-culata-2026-11-08.json",
     "calendario": "results/emplazamiento/cadencia-objetivo.json",
+    "operaciones": "data/fabricacion/operaciones-estudio.json",
 }
 NOMBRES = {
     "recepcion": "Recepción común de culata y cigüeñal",
@@ -46,7 +47,7 @@ def numero_unidades(carga_s_pieza, horas):
     )
 
 
-def calcular(ruta, tapa, calendario):
+def calcular(ruta, tapa, calendario, operaciones):
     calendarios = calendario["cadencias"]
     if not calendarios or any(
         c["escenario_calendario"] != "BASE"
@@ -91,6 +92,14 @@ def calcular(ruta, tapa, calendario):
         }
         for recurso, grupo in grupos.items()
     ]
+    culata = next(f for f in filas if f["recurso"] == "centro_culata")
+    module = operaciones["dimensionamiento_culata"]
+    width = module["cuerpo_reservado_m"][0] + sum(module["bandas_laterales_m"])
+    length = module["cuerpo_reservado_m"][1] + sum(module["bandas_frontal_posterior_m"])
+    factor = module["sensibilidad_disponibilidad"] * module["sensibilidad_salida_buena"]
+    sensitivity_units = numero_unidades(
+        culata["residencia_equivalente_s_pieza"] / factor, horas
+    )
     return {
         "estado": "recuento_nominal_de_estudio_no_dotacion_industrial",
         "piezas_buenas_anuales_por_familia": VOLUMEN,
@@ -98,6 +107,20 @@ def calcular(ruta, tapa, calendario):
         "intervalo_objetivo_s": horas * 3600 / VOLUMEN,
         "formula": "techo(300000 * suma(residencia_s_pieza / piezas_simultaneas) / (3600 * horas_nominales))",
         "puestos": filas,
+        "superficie_centros_culata": {
+            "procedencia": "Hipotesis espacial de proyecto, no dimensiones de una maquina seleccionada.",
+            "cuerpo_reservado_m": module["cuerpo_reservado_m"],
+            "bandas_laterales_m": module["bandas_laterales_m"],
+            "bandas_frontal_posterior_m": module["bandas_frontal_posterior_m"],
+            "modulo_m": [width, length],
+            "modulo_m2": width * length,
+            "unidades_nominales": culata["unidades_nominales"],
+            "total_nominal_m2": width * length * culata["unidades_nominales"],
+            "factor_sensibilidad_elegido": factor,
+            "unidades_sensibilidad": sensitivity_units,
+            "total_sensibilidad_m2": width * length * sensitivity_units,
+            "limite": "Solo CUL-01: cuerpo, servicio y carga local. No incluye bancos, lavado, control, almacenes ni pasillos troncales. No sumar la celula anterior de MAG como otro parque. Sensibilidad elegida, no OEE medido.",
+        },
         "R": {
             "residencia_estudio_s": ruta["escenario_bano_horno_calculado"][
                 "R_estudio_s"
@@ -109,7 +132,7 @@ def calcular(ruta, tapa, calendario):
         "limites": [
             "Apertura BASE nominal más exigente entre los calendarios existentes; no elige emplazamiento ni actualiza sus resultados.",
             "Sin pérdidas de disponibilidad, velocidad o calidad ni preparación amortizada. El nominal supone que las 300000 piezas procesadas son buenas; no demuestra esa producción.",
-            "CUL-01.3 dimensiona el planeado de los dos planos de junta laterales F004/F251 según ToolGuide con la hipótesis de preforma con rebajes R6 conservados de fundición, reserva localizada en planos de junta y desahogo local de extremo.",
+            "CUL-01.3 usa las huellas funcionales completas de escape y admision, la preforma de juntas y cuatro pasadas de estudio con plato funcional de 63 mm; no consume los 12 s del desahogo antiguo ni el tiempo rectangular de ToolGuide.",
             "CIG-02M consume 5973,833 s hasta Ø60,6 mm; no incorpora el antecedente axial ni el acabado a Ø60,0 mm. Su tiempo adoptable sigue vacío.",
             "Lavado CIG: 202 s por lote de seis; no añade espera de formación de lote. Recepción común suma CUL-R y CIG-R antes del techo; la tapa no tiene recepción separada cuantificada.",
             "Las unidades de bancos y controles son puestos equivalentes, no máquinas seleccionadas ni operarios. No se fijan cajas en metros, superficies, transporte o montaje.",

@@ -55,13 +55,36 @@ def main():
             lateral_toolguide = read(inputs["fuentes"]["toolguide_lateral_ra"])
             # Planeado de bocas (25,369 s * 2) + desahogo local extremo con fresa Ø25 (6 s * 2 = 12 s)
             t = 2 * lateral_toolguide["resultado"]["tiempo_s_por_lateral"] + 12.0
+        elif model == "fresado_juntas_nominal":
+            geometry = read("data/fabricacion/interfaces-laterales-culata.json")
+            length = abs(
+                geometry["fresado"]["centros_x_mm"][1]
+                - geometry["fresado"]["centros_x_mm"][0]
+            )
+            assert math.isclose(length, base["longitud_por_pasada_mm"])
+            assert all(
+                r["reserva_fuera_barrido_mm3"] < 1e-6 for r in geometry["resultados"]
+            )
+            t = (
+                60
+                * length
+                * base["pasadas_totales"]
+                / (base["rpm"] * base["filos"] * base["fz_mm"])
+            )
         elif model == "laterales":
-            lateral = read("data/fabricacion/cierre-geometria-proceso.json")["intencion_1"]
+            lateral = read("data/fabricacion/cierre-geometria-proceso.json")[
+                "intencion_1"
+            ]
             # Solo los dominios medidos de la esfera; queda reserva fuera.
-            t = 60 * lateral["area_barrida_centros_mm2"] * (
-                lateral["capas_desbaste"] / lateral["pasos_mm"][0]
-                + 1 / lateral["pasos_mm"][1]
-            ) / lateral["avance_mm_min"]
+            t = (
+                60
+                * lateral["area_barrida_centros_mm2"]
+                * (
+                    lateral["capas_desbaste"] / lateral["pasos_mm"][0]
+                    + 1 / lateral["pasos_mm"][1]
+                )
+                / lateral["avance_mm_min"]
+            )
         elif model == "recorrido":
             t = feed_time(
                 base["L_mm"], base["D_mm"], base["vc"], base["z"] * base["fz"]
@@ -86,10 +109,14 @@ def main():
             ]["area_F_secuencia_y_tiempos"]["cuatro_munequillas_CIG_02M"]
             t = pins["corte_premecanizado_D60_6_s"]
             assert op["auxiliares_s"] == pins["auxiliares_desglosados_s"]
-            assert abs(
-                t + pins["auxiliares_total_s"]
-                - pins["residencia_premecanizado_D60_6_s_pieza"]
-            ) < 1e-6
+            assert (
+                abs(
+                    t
+                    + pins["auxiliares_total_s"]
+                    - pins["residencia_premecanizado_D60_6_s_pieza"]
+                )
+                < 1e-6
+            )
         elif model == "taladros":
             t = sum(
                 x["tiempo_avance_nominal_s"]
@@ -99,12 +126,9 @@ def main():
             )
         elif model == "desbarbado":
             added = process["desbarbado_inspeccion_evacuacion"]["tiempos_anadidos_s"]
-            t = (
-                process["desbarbado_inspeccion_evacuacion"][
-                    "herramienta_UT_CIG_DEB_01"
-                ]["tiempo_de_las_ocho_bocas_s"]
-                + sum(added.values())
-            )
+            t = process["desbarbado_inspeccion_evacuacion"][
+                "herramienta_UT_CIG_DEB_01"
+            ]["tiempo_de_las_ocho_bocas_s"] + sum(added.values())
         elif model == "induccion":
             t = (
                 process["induccion"]["tiempo_preliminar_s"][
@@ -169,7 +193,7 @@ def main():
                 "Excluye el antecedente axial y el acabado a Ø60,0 mm. "
                 "R y la espera de lote van aparte. No es tiempo adoptable."
                 if family == "CIG"
-                else "Dimensiona el planeado de los dos planos de junta laterales F004/F251 según ToolGuide con preforma de rebajes fundidos R6 y desahogo local de extremo."
+                else "Definicion nominal de culata para simulacion; CUL-01.3 usa huellas funcionales completas, PF-CUL-J y cuatro pasadas de estudio con plato funcional D63."
             ),
             "ocupacion_por_recurso_s_pieza": {
                 resource: round(
@@ -200,8 +224,8 @@ def main():
         "naturaleza_R": thermal["naturaleza_R"],
         "base_tabla_CIG_s": totals["CIG"]["residencia_secuencial_s_sin_colas"],
         "residencia_tabla_CIG_con_R_estudio_s": round(
-            totals["CIG"]["residencia_secuencial_s_sin_colas"]
-            + thermal["R_estudio_s"], 3
+            totals["CIG"]["residencia_secuencial_s_sin_colas"] + thermal["R_estudio_s"],
+            3,
         ),
         "limite": "R se suma a la residencia que ya consume el premecanizado desarrollado de CIG-02M hasta Ø60,6 mm. No incluye el antecedente axial, ni el acabado a Ø60,0 mm, ni colas ni retenciones. No es ciclo medido, tiempo adoptable ni capacidad industrial.",
         "transferido_a_planta": False,
@@ -209,7 +233,9 @@ def main():
     # CIG-02M integrado: premecanizado desarrollado hasta Ø60,6 mm.
     # El avance axial ideal y el acabado a Ø60,0 mm no entran en la suma.
     eccentric = next(x for x in results if x["id"] == "CIG-02M")
-    remaining_cig = [x for x in results if x["id"].startswith("CIG") and x["id"] != "CIG-02M"]
+    remaining_cig = [
+        x for x in results if x["id"].startswith("CIG") and x["id"] != "CIG-02M"
+    ]
     exc_input = next(x for x in inputs["operaciones"] if x["id"] == "CIG-02M")
     antecedent = exc_input["antecedente_no_sumado"]
     antecedent_cut = 2 * sum(
@@ -219,10 +245,21 @@ def main():
     )
     antecedent_residence = antecedent_cut + sum(antecedent["auxiliares_s"].values())
     exc_closure = read("data/fabricacion/comprobacion-montaje-excentrico.json")
-    area_f_cig02m = exc_closure["cierre_areas_B_D_E_F"]["area_F_secuencia_y_tiempos"]["cuatro_munequillas_CIG_02M"]
+    area_f_cig02m = exc_closure["cierre_areas_B_D_E_F"]["area_F_secuencia_y_tiempos"][
+        "cuatro_munequillas_CIG_02M"
+    ]
     assert exc_closure["tiempo_adoptable_CIG_02M_s"] is None
-    assert abs(eccentric["proceso_s"] - area_f_cig02m["corte_premecanizado_D60_6_s"]) < 1e-6
-    assert abs(eccentric["residencia_s_pieza"] - area_f_cig02m["residencia_premecanizado_D60_6_s_pieza"]) < 1e-6
+    assert (
+        abs(eccentric["proceso_s"] - area_f_cig02m["corte_premecanizado_D60_6_s"])
+        < 1e-6
+    )
+    assert (
+        abs(
+            eccentric["residencia_s_pieza"]
+            - area_f_cig02m["residencia_premecanizado_D60_6_s_pieza"]
+        )
+        < 1e-6
+    )
     residencia_resto_s = round(sum(x["residencia_s_pieza"] for x in remaining_cig), 3)
     prep_resto_s = sum(x["preparacion_amortizada_s_pieza"] for x in remaining_cig)
     output["ciguenal_sin_montaje_excentrico_acreditado"] = {
@@ -231,7 +268,14 @@ def main():
         "residencia_resto_escenario_s": residencia_resto_s,
         "preparacion_resto_escenario_s_pieza": prep_resto_s,
         "ocupacion_resto_por_recurso_s_pieza": {
-            resource: round(sum(x["ocupacion_equivalente_s_pieza"] for x in remaining_cig if x["recurso"] == resource), 3)
+            resource: round(
+                sum(
+                    x["ocupacion_equivalente_s_pieza"]
+                    for x in remaining_cig
+                    if x["recurso"] == resource
+                ),
+                3,
+            )
             for resource in sorted({x["recurso"] for x in remaining_cig})
         },
         "antecedente_CIG_02M_no_sumado": {
@@ -270,33 +314,50 @@ def main():
             "corte_premecanizado_D60_6_s": area_f_cig02m["corte_premecanizado_D60_6_s"],
             "corte_con_acabado_R08_D60_0_s": area_f_cig02m["corte_con_acabado_D60_0_s"],
             "auxiliares_desglosados_s": area_f_cig02m["auxiliares_desglosados_s"],
-            "residencia_CIG_02M_premecanizado_D60_6_s": area_f_cig02m["residencia_premecanizado_D60_6_s_pieza"],
-            "residencia_CIG_02M_con_acabado_D60_0_s": area_f_cig02m["residencia_con_acabado_D60_0_s_pieza"],
+            "residencia_CIG_02M_premecanizado_D60_6_s": area_f_cig02m[
+                "residencia_premecanizado_D60_6_s_pieza"
+            ],
+            "residencia_CIG_02M_con_acabado_D60_0_s": area_f_cig02m[
+                "residencia_con_acabado_D60_0_s_pieza"
+            ],
             "preparacion_CIG_02M_s_lote": area_f_cig02m["preparacion_s_lote"],
-            "preparacion_CIG_02M_amortizada_s_pieza": area_f_cig02m["preparacion_amortizada_s_pieza"],
+            "preparacion_CIG_02M_amortizada_s_pieza": area_f_cig02m[
+                "preparacion_amortizada_s_pieza"
+            ],
             "residencia_secuencial_CIG_con_premecanizado_1212_s_sin_R": round(
-                residencia_resto_s + area_f_cig02m["residencia_premecanizado_D60_6_s_pieza"], 3
+                residencia_resto_s
+                + area_f_cig02m["residencia_premecanizado_D60_6_s_pieza"],
+                3,
             ),
             "residencia_secuencial_CIG_con_acabado_1212_s_sin_R": round(
-                residencia_resto_s + area_f_cig02m["residencia_con_acabado_D60_0_s_pieza"], 3
+                residencia_resto_s
+                + area_f_cig02m["residencia_con_acabado_D60_0_s_pieza"],
+                3,
             ),
             "acabado_D60_0_consumido_por_totales": False,
-            "preparacion_total_CIG_amortizada_s_pieza": prep_resto_s + area_f_cig02m["preparacion_amortizada_s_pieza"],
+            "preparacion_total_CIG_amortizada_s_pieza": prep_resto_s
+            + area_f_cig02m["preparacion_amortizada_s_pieza"],
         },
     }
-    assert abs(
-        output["totales"]["CIG"]["residencia_secuencial_s_sin_colas"]
-        - (residencia_resto_s + eccentric["residencia_s_pieza"])
-    ) < 1e-6
+    assert (
+        abs(
+            output["totales"]["CIG"]["residencia_secuencial_s_sin_colas"]
+            - (residencia_resto_s + eccentric["residencia_s_pieza"])
+        )
+        < 1e-6
+    )
     finish_cut = (
         area_f_cig02m["corte_con_acabado_D60_0_s"]
         - area_f_cig02m["corte_premecanizado_D60_6_s"]
     )
-    assert abs(
-        area_f_cig02m["residencia_con_acabado_D60_0_s_pieza"]
-        - area_f_cig02m["residencia_premecanizado_D60_6_s_pieza"]
-        - finish_cut
-    ) < 1e-6
+    assert (
+        abs(
+            area_f_cig02m["residencia_con_acabado_D60_0_s_pieza"]
+            - area_f_cig02m["residencia_premecanizado_D60_6_s_pieza"]
+            - finish_cut
+        )
+        < 1e-6
+    )
     # Cribas de viabilidad: no sustituyen tiempos por trayectorias no verificadas.
     limits = inputs["limites_esenciales"]
     area = sum(limits["lateral"]["areas_planas_mm2"])
@@ -311,7 +372,9 @@ def main():
         "alcance_area": "Solo A/p de acabado plano; excluye desbaste, bordes, entradas, huecos y transiciones. No es tiempo de operación ni cota rigurosa de trayectoria.",
         "masa_preforma_kg": mass,
         "rpm_a_vc120": rpm,
-        "fuerza_desequilibrio_sin_contrapeso_N": mass * eccentricity * (rpm * math.pi / 30) ** 2,
+        "fuerza_desequilibrio_sin_contrapeso_N": mass
+        * eccentricity
+        * (rpm * math.pi / 30) ** 2,
         "diametro_cota_giro_pieza_mm": 2 * math.hypot(78, 80 + 44),
         "par_friccion_dos_platos_Nm": friction_torque,
         "par_corte_nominal_Nm": cutting_torque,

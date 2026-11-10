@@ -49,6 +49,15 @@ condiciones de corte y procedencia de los datos. Su tiempo distinguirá corte,
 aproximaciones, cambios, manipulación, control y preparación por lote. Las
 propiedades o durezas de catálogo no son propiedades medidas del suministro.
 
+## Alcance del cierre nominal de culata
+
+Para el cierre de fabricación de culata rige el alcance confirmado por el
+usuario: geometría, operaciones, amarre conceptual, controles y tiempos
+estimados para dimensionar y alimentar la simulación de eventos discretos.
+No se desarrollan estudios de cargas, rigidez o estructurales ni FEM como
+condición para ese cierre. Los apartados mecánicos siguientes conservan
+criterios de otros estudios; no reabren las tareas de culata.
+
 ## Comprobaciones mecánicas y mallado
 
 Todos los amarres necesitan comprobar localización, acceso, equilibrio,

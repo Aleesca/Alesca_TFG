@@ -42,13 +42,12 @@ variación real de fundición o forja. No se escala el cuerpo completo.
 | Cigüeñal, brida y extremo | Ø156/36; extremos x = −659,7 y 73 mm | 2 mm radiales y 3 mm por cara extrema |
 | Cigüeñal, comunicaciones y fijaciones | Zonas macizas | Crear cuatro redes y los diez taladros lisos de brida; no inferir roscas |
 
-Para CUL-01.3, la ruta adopta la [variante lateral de suministro](suministro-preformas.md#definición-lateral-adoptada-para-la-culata):
-2 mm solo en F004/F251 y rebajes R6 conformados de fundición. PF-CUL-02 conserva
-el desfase lateral completo de la tabla. La variante tiene
-[STEP independiente](../data/cad/estudio/preforma-culata-laterales.step), con
-contención de CUL-E-02 y reimportación comprobadas en Fusion según la
-[comprobación lateral](../data/fabricacion/comprobacion-desahogo-lateral-culata.json).
-Las comprobaciones históricas de PF-CUL-02 que siguen conservan su propio alcance.
+Para CUL-01.3 se adopta [PF-CUL-J](../data/cad/estudio/preforma-culata-juntas.step),
+con reserva en las huellas funcionales y referencias B según la
+[definición de suministro](suministro-preformas.md#definición-lateral-adoptada-para-la-culata).
+Las demás reservas y el objetivo CUL-E-02 se conservan. Contención y
+reimportación están en [interfaces-laterales-culata.json](../data/fabricacion/interfaces-laterales-culata.json).
+Los balances siguientes de PF-CUL-02 conservan su alcance histórico.
 
 Fusion comprueba un sólido por preforma, contención completa de la entrega
 y diferencia booleana de material positivo. Los STEP se reimportan y se

@@ -113,8 +113,8 @@ Los [subtotales parciales de tiempos](../data/fabricacion/subtotales-tiempos-pre
 combinan componentes documentados antes de cerrar la ruta completa. En la propuesta
 vigente, el escenario de ambos laterales CUL-01.3 está integrado en el cálculo
 global de tiempos ([tiempos-ruta-estudio.json](../data/fabricacion/tiempos-ruta-estudio.json)),
-pero incluye un recorrido de extremo incompatible con el sólido final y no
-acredita la capacidad de la estación.
+y usa la definición nominal adoptada de huellas funcionales y plato Ø63.
+No consume el recorrido de extremo incompatible del escenario anterior.
 Los [casos de comprobación de amarres](../data/fabricacion/casos-comprobacion-amarres.json)
 relacionan las operaciones y montajes con los casos existentes y los casos
 que aún necesitan definición; sus cargas genéricas no acreditan todos los
@@ -122,89 +122,73 @@ cortes de la ruta.
 
 ## Culata
 
-**Definición del mecanizado lateral.** El fresado de ambos laterales se adopta
-sobre la hipótesis de suministro en que la fundición entrega la pieza con los
-rebajes R6 y las paredes con la geometría nominal, localizando el sobrematerial
-exclusivamente en los planos de junta de las bocas de gases F004 (escape) y F251
-(admisión). Esto no cambia el nominal de entrega ni las reservas de las demás zonas
-de la culata. La definición de suministro del estudio se recoge en
-[suministro-preformas.md](suministro-preformas.md#definición-lateral-adoptada-para-la-culata).
+**Definición lateral adoptada para el TFG.** Se mecanizan las huellas completas
+de las juntas de escape y admisión definidas en la
+[interfaz nominal](definicion-tecnica-piezas.md#interfaces-laterales-del-estudio).
+La preforma [PF-CUL-J](../data/cad/estudio/preforma-culata-juntas.step)
+conserva CUL-E-02 y las reservas de las otras operaciones. Los 2 mm normales
+se limitan al pad de sellado y al disco de referencia B; el resto de
+F004/F251 conserva el nominal colado. No se mecaniza una banda envolvente
+sin función ni se deja fuera parte de las juntas definidas.
 
-El escenario de mecanizado lateral (CUL-01.3) asigna el tramo de bocas F004/F251 al plato CoroMill 245 Ø76 mm
-y el desahogo local del extremo izquierdo (X = −566…−510 mm) a la fresa CoroMill Dura Ø25 mm,
-ejecutado en el mismo amarre CUL-A mediante centro de mecanizado de 4 ejes con giro B 180°.
-La comprobación continua del extremo descrita abajo detecta interferencias de
-esa propuesta; sus tiempos conservan el carácter de escenario.
-La [comprobación de disco fino](../data/fabricacion/acceso-junta-lateral-culata.json)
-ensaya la cobertura conservadora de los dos planos completos de CUL-E-02: 30.830,98 mm²
-en +Y y 30.026,73 mm² en −Y, entre X = −566,419 y −44,519 mm y
-Z = 5 y 80,559 mm. Es una hipótesis de ensayo, no una determinación de
-la extensión funcional de sellado ni una obligación de mecanizar toda
-esa área. La huella de la junta de escape aporta evidencia de su interfaz;
-no define la admisión ni justifica por sí sola excluir el resto.
+La herramienta es un plato funcional Ø63, cinco filos, esquina máxima
+0,8 mm, frente plano conservador Ø61,4, cuerpo de 50 mm, cuello Ø32,
+porta Ø50 y husillo Ø120. La ficha CoroMill 390 se usa como comparador;
+las envolventes son requisitos del conjunto de estudio, no un conjunto
+comercial seleccionado. Fusion comprueba cobertura de la reserva, cuerpo
+no cortante, aproximación y retirada. El colector de escape mantiene
+2 mm de separación respecto de la culata, o 1,5 mm tras descontar el
+perfil colado de 0,5 mm. No hay apoyo de brida omitido fuera de la junta.
 
-Para el cierre rige el [plan encargado](../plans/cierre-fabricacion-culata.md):
-resolver primero la extensión funcional y comparar soluciones completas a
-ese alcance. Los tiempos de 12 s y la combinación Ø76/Ø25 describen el
-escenario anterior, no decisiones que se deban conservar. Las colisiones
-y coberturas de los ensayos siguientes solo juzgan sus configuraciones;
-no convierten la herramienta ensayada ni sus verificaciones pendientes en
-requisitos de la solución que se elija.
+**Secuencia de CUL-01.3.** En CUL-A, sobre el plano inferior A terminado,
+localizar mediante el extremo y el lateral opuesto al corte. Mantener las
+bridas superiores fuera del barrido y retraer los topes del lado trabajado.
+Terminar y controlar el primer lateral antes de usarlo como referencia del
+segundo. Las dos huellas B existentes quedan terminadas por el mismo plato;
+no requieren cepillado, electroerosión ni una segunda herramienta lateral.
 
-En el extremo X = −566,419…−510 mm, un disco ideal Ø80 × 8 mm con
-cuello Ø16 y centro X = −526,419 mm puede barrerse desde Z = 45 hasta
-80,559 mm sin intersección volumétrica con el nominal. Sin embargo, deja
-723,69 mm³ por lado en la reserva interior comprobada, junto a la esquina
-inferior izquierda. Este residuo no se identifica automáticamente con
-material de una superficie funcional pendiente de acabado. La ventana
-rectangular de acceso entre |Y| = 90,001
-y 100 mm está libre, pero esa ventana no es una herramienta. El cálculo
-excluye una banda numérica de 0,001 mm en los límites de la reserva y no
-comprueba porta, husillo, amarre ni entradas y salidas. Las tangencias del
-disco no ofrecen margen de proceso. Por ello esta alternativa no sustituye
-el desahogo de 12 s ni cierra CUL-01.3. El siguiente desarrollo debe retirar
-también el residuo de esquina y verificar el conjunto completo; repetir el
-barrido normal anterior con otro diámetro no resuelve esa condición.
+Se concreta un centro vertical con indexador A paralelo a X de la culata:
+A=0 para cierres y distribución, A=+90°/−90° para los laterales. El recorrido
+se expresa en coordenadas de pieza: entrar en Y desde X=−70, Z=37,2 mm,
+cortar hacia X=−533,5 y retirar en Y. La reserva nominal es 2,0 mm;
+2,4 mm es el máximo presupuestado al sumar la variación de suministro de
+0,4 mm, no el espesor medido en el sólido. Se hacen dos capas por lado,
+de hasta 1,2 mm. Antes del indexado, retirar el frente a 500 mm del eje.
+La caja reservada al útil conceptual, 700×360 mm y Z=−60…100 mm,
+da radio de giro acotado de 205,9 mm y margen de parque de 294,1 mm.
+Son cotas de planificación, sin diseño constructivo ni estudio dinámico.
 
-Las referencias de fabricante consultadas distinguen el planeado frontal
-de [MAPAL](https://shop.mapal.com/en-int/Milling-cutters-with-replaceable-inserts/NeoMill%C2%AE-8-Face/p/000000000031002132)
-del retroplaneado [HEULE BSF](https://www.heule.com/en/tools/counterboring/bsf),
-que atraviesa un agujero y despliega una cuchilla para mecanizar un asiento
-local por detrás. Ninguna de estas referencias valida el acceso al plano
-completo de esta culata ni el disco ideal ensayado.
+**Tiempo nominal.** Se eligen 3.000 rpm y fz=0,10 mm con cinco filos:
+vf=1.500 mm/min. Las cuatro pasadas de 463,5 mm suman **74,16 s de corte**.
+Son condiciones de estudio, no recomendaciones transferidas de la 245 ni
+datos medidos. Se asignan 40 s a aproximaciones y retornos, 40 s al indexado
+0→+90→−90→0, 12 s al cambio de herramienta y 60 s al palpado/control.
+Sin duplicar la manipulación compartida con CUL-01.2, CUL-01.3 ocupa
+**226,16 s/pieza**. La preparación de lote se conserva separada.
+Los factores 0,8–1,5 son sensibilidad de tiempo, no confianza estadística.
 
-Se excluyen de esta solución el barrido de las caras laterales con fresa de bola
-Ø5 mm y la electroerosión masiva; ello no afecta a CUL-01.4.
+El objetivo de inspección conserva planitud 0,05 mm, posición ±0,10 mm y
+Ra≤1,6 µm. El control incluye las huellas y la relación con A antes de
+transferir. Son requisitos nominales de entrega; cualificar el proceso y
+medir piezas reales pertenece a la implantación industrial.
 
-La [alternativa de cepillado lineal](../data/fabricacion/cepillado-junta-lateral-culata.json)
-comprueba el extremo mediante ocho bandas de arista, corte en −X con
-husillo parado y penetraciones sucesivas de 0,01 mm en Y. La retirada
-elegida es |Y| = 92,5 mm: con el labio de 8 mm ocupa hasta 100,5 mm,
-frente al resalte de admisión que empieza en 105 mm. Retraer hasta
-99 mm ocuparía 107 mm y no se acepta como enlace libre. Los barridos
-continuos de labio, brazo, mango Ø16, porta Ø50 y husillo Ø120 no
-intersectan CUL-E-02 en las ocho bandas del extremo. Estas dos últimas
-envolventes son hipótesis cilíndricas de estudio; el amarre y el bloqueo
-del husillo no están comprobados.
+**Alcance del cierre.** Se adopta una definición nominal para alimentar la
+simulación de eventos discretos y el dimensionamiento. Se conservan las
+operaciones, herramientas, secuencias y controles ya definidos de inferior,
+cierres, distribución, guías/cajas, desbarbado, lavado y control final;
+CUL-01.3 sustituye el escenario incompatible. No se ejecutan ni se exigen
+para este cierre análisis de cargas, rigidez o FEM, diseño constructivo del
+útil, homologación de fundición ni cualificación industrial. Los resultados
+mecánicos anteriores conservan su propio alcance y no son una lista de
+tareas que reabrir.
 
-La misma alternativa ensaya el tramo derecho con plato ideal Ø63 en dos
-alturas. La pasada baja, con centro Z = 36,5 mm, queda libre. La alta,
-con centro Z = 49,059 mm, invade aproximadamente 4.758 mm³ del nominal
-por lado. Los resaltes en X = −332,419…−307,419 y −69,519…−44,519 mm
-ocupan parte de la envolvente rectangular superior; no pertenecen a la
-cara plana que se debe acabar. Debe desarrollarse el recorrido siguiendo
-el contorno real de la cara y conservando esos resaltes. Que la unión de
-los barridos cubra la reserva interior no salva esa interferencia. Por
-ello el conjunto sigue sin adoptarse y no modifica los tiempos.
-
-[REV](https://revtool.eu/en/rev-broaching-tool-on-milling-machines/assembly-on-milling-machines.html)
-documenta brochado en centro CNC con orientación del husillo y movimientos
-de ejes. Respalda la familia cinemática del candidato, pero su aplicación
-a chaveteros no valida esta arista acodada, sus cargas ni su acabado.
-
-La [European Aluminium Association](https://european-aluminium.eu/wp-content/uploads/2022/11/aam-applications-power-train-4-cylinder-head.pdf)
-describe culatas fundidas por gravedad o baja presión y el uso de machos para
-conductos: apoya la solución general de preforma, sin fijar los R6 de esta pieza.
+Los ensayos anteriores de
+[cilindros](../data/fabricacion/comprobacion-desahogo-lateral-culata.json),
+[disco fino](../data/fabricacion/acceso-junta-lateral-culata.json) y
+[cepillado](../data/fabricacion/cepillado-junta-lateral-culata.json)
+conservan las configuraciones y sus límites. No se usan para dimensionar:
+la combinación Ø76/Ø25 y sus 12 s de desahogo quedan sustituidos por la
+interfaz funcional y el recorrido descritos arriba.
 
 ```mermaid
 flowchart TD
@@ -262,7 +246,7 @@ Se obtiene primero el plano de junta inferior para transferirlo como referencia
 primaria (A) a los mecanizados posteriores. En el amarre CUL-A, apoyando sobre dicho
 plano inferior terminado y orientando mediante topes, se ejecutan sucesivamente
 las caras de cierre superiores (CUL-01.2), ambos laterales de escape y admisión
-mediante giro B 180° en máquina de 4 ejes (CUL-01.3) y las caras de distribución
+mediante indexado A entre +90° y −90° (CUL-01.3) y las caras de distribución
 (CUL-01.4), eliminando reamarres intermedios y compartiendo la manipulación de pieza.
 A continuación, se invierte la pieza apoyando sobre las zonas de cierre superior
 terminadas (amarre CUL-CIERRES) para mecanizar los ocho conjuntos de guía y caja
@@ -272,20 +256,18 @@ de asiento (CUL-01.5).
 | --- | --- | --- | --- |
 | 1 · CUL-01.1 | Plano de unión inferior CUL-1 | Sujetar sobre zonas exteriores de fundición en bruto correspondientes a parte superior y laterales, dejando libre el plano inferior (CUL-BRUTO). Transferir al plano inferior obtenido como datum A | Comprobar continuidad de las zonas de apoyo, planitud 0,05 mm y 0,02/100 mm, y Ra ≤0,8 µm, antes de invertir |
 | 2 · CUL-01.2 | Caras de cierre superiores CUL-1 | En amarre CUL-A sobre plano inferior terminado, con tope longitudinal y orientación lateral. Planear cierres superiores dejando terminadas las huellas Ø12 mm para el apoyo posterior | Comprobar planitud 0,03 mm y perfil respecto de A 0,05 mm. Comprobar repetibilidad al amarrar |
-| 3 · CUL-01.3 | Ambos planos de bocas laterales F004/F251 y desahogo de extremo | En el mismo amarre CUL-A sobre plano inferior, planear bocas con CoroMill 245 Ø76 mm y desahogo de extremo con CoroMill Dura Ø25 mm; rotación B 180° en máquina de 4 ejes para mecanizar ambos laterales sin soltar la pieza. Conservar paredes y rebajes R6 de fundición | Comprobar planitud 0,05 mm, posición ±0,10 mm y Ra ≤1,6 µm con la incertidumbre de estudio |
+| 3 · CUL-01.3 | Huellas completas de escape/admisión y referencias B | CUL-A sobre A; tope lateral opuesto y extremo. Plato funcional Ø63, dos capas por lado; A=+90°/−90°. El mismo plato termina el disco de referencia | Planitud 0,05 mm, posición ±0,10 mm y Ra≤1,6 µm; controlar antes de transferir |
 | 4 · CUL-01.4 | Catorce caras parciales de distribución CUL-4 | En el mismo amarre CUL-A, fresar caras parciales de distribución dejando libre su acceso superior. Para el paso siguiente, invertir sobre zonas de cierre superior terminadas y transferir la referencia | Comprobar perfil total 0,03 mm. No aceptar un alojamiento cerrado a partir de superficies parciales sin sus cierres |
 | 5 · CUL-01.5 | En cada uno de los ocho ejes: alojamiento de guía → caja de asiento y fondo anular | Apoyar en zonas de cierre superior terminadas (CUL-CIERRES), con localización lateral y longitudinal en caras ya utilizadas, dejando libre el acceso desde la parte inferior. Reorientar para cada familia de ejes inclinados. Mantener la localización de cada conjunto al pasar del alojamiento a su caja | Comprobar Ø6,000–6,010, Ø31,000–31,020 o Ø35,000–35,020 mm, coaxialidad diametral 0,030, fondo ±0,03 mm y Ra ≤0,8 µm. Conservar el exterior Ø12 |
 | 6 · CUL-01 → CUL-02 | Cierre de CUL-01 → CUL-02 | Descargar sobre apoyos que protejan los planos y alojamientos terminados; mantener identificación de pieza y estado de control | Retener antes del lavado cualquier pieza con resultado dimensional pendiente o no conforme; CUL-02 debe verificar rebabas en aristas, bocas y fondos accesibles antes de pasar a CUL-03 |
 
-El extremo exterior es un tope candidato, no una superficie nueva que esta
-ruta mande mecanizar. Deben definirse los puntos efectivos de contacto y la
-orientación completa sin basarse en contornos CUL-5/CUL-6 sin función.
-No se presupone que toda la envolvente del plano inferior sea apoyable:
-los contactos deben evitar cavidades, bocas y fondos de asiento. La
-deformación del amarre candidato está en
+El extremo exterior es el tope longitudinal del amarre nominal CUL-A; no es
+una superficie nueva que esta ruta mande mecanizar. La orientación no se
+apoya en contornos CUL-5/CUL-6 sin función. No se presupone que toda la
+envolvente del plano inferior sea apoyable: los contactos evitan cavidades,
+bocas y fondos de asiento. La deformación del amarre candidato está en
 [rigidez-amarres.md](rigidez-amarres.md): UTIL-CUL-02 no se adopta. Las mallas
-existentes no acreditan su deformación. Antes de ejecutar otra comprobación
-se definirán operación, cargas y criterio conforme al contexto de esta fase.
+existentes no acreditan su deformación y no condicionan este cierre.
 El paso del vástago, del portaherramientas y de
 la caja en ese montaje de CUL-E-02 está comprobado en el
 [diseño de estudio](diseno-fabricacion-estudio.md); no cubre una herramienta
@@ -303,49 +285,9 @@ es un comparador por comprobar. Faltan el portaherramientas completo, las
 fuerzas y el barrido para el montaje inicial. La aceptación del plano está en
 el diseño de estudio; el tiempo de ToolGuide no incluye la ruta completa.
 
-Para el **mecanizado de ambos laterales (CUL-01.3)**, el proceso se dimensiona sobre la hipótesis de suministro en que la fundición entrega la culata con los rebajes R6 y los huecos de bocas conservados con su geometría nominal, localizando el sobrematerial exclusivamente en los planos de junta de las bocas de gases F004 (escape) y F251 (admisión).
-
-La operación se divide en dos tramos cinemáticos y de herramienta complementarios:
-1. **Tramo de bocas F004/F251 ($X = -510\dots-50\text{ mm}$):**
-   Planeado frontal con plato CoroMill 245 de Ø76 mm (`RA245-076R25-12H`) y ocho plaquitas `R245-12 T3 E-AL H10`. La [consulta de corte ToolGuide](../data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-lateral-ra-2026-11-02.json) estima 25,369 s de corte por lateral para desbaste y acabado, con Ra 1,4 µm como entrada de consulta frente al objetivo de estudio Ra ≤1,6 µm; suma **50,738 s** para ambos laterales. El [muestreo en Fusion](../data/fabricacion/muestreo-portafresas-laterales-fusion.json) no detectó colisiones en las posiciones examinadas de las pasadas 2 a 8; no representa un barrido continuo.
-2. **Desahogo local de extremo ($X = -566\dots-510\text{ mm}$):**
-   En la zona delantera adyacente a la tapa de distribución, la proximidad del resalte frontal impide el paso del plato de Ø76 mm sin interferencia en el muestreo. Se propone el despeje local con fresa de mango CoroMill Dura de Ø25 mm (`1K233-2500-200-NB H10F`), compartida con CUL-01.1 y CUL-01.2. Se estiman dos pasadas laterales y **12,0 s de corte total** para ambos lados.
-
-El tiempo total de proceso de corte de CUL-01.3 asciende a **62,738 s por pieza**.
-
-La operación se realiza en el **amarre CUL-A**, apoyando la culata sobre el plano inferior mecanizado en CUL-01.1 y orientando por topes laterales y longitudinal. Al compartir este amarre con CUL-01.2 (cierres superiores) y CUL-01.4 (distribución), se asignan 0 s adicionales a la manipulación de amarre/desamarre para evitar duplicar la carga. La solución de estudio prevé un centro horizontal con mesa indexable o un centro vertical con divisor, capaz de orientar ambos laterales sin soltar la pieza.
-
-Los tiempos auxiliares suman **144 s por pieza**:
-- Aproximación y posicionamiento rápido: 40 s.
-- Rotación del 4º eje B 180°: 20 s.
-- Cambios de herramienta (entre plato Ø76 mm y fresa Ø25 mm): 24 s.
-- Control y palpado dimensional en máquina: 60 s.
-- Manipulación de amarre: 0 s (compartida en CUL-A).
-
-La residencia estimada de CUL-01.3 en máquina es de **206,738 s por pieza** ($62,738 + 144\text{ s}$). ToolGuide calcula sobre una caja envolvente completa, por lo que el tiempo puede solaparse con el desahogo añadido. El desahogo y los auxiliares son hipótesis de estudio; la preparación amortizada por lote de 20 piezas añade 45 s/pieza (900 s / 20), fuera del recuento nominal de puestos.
-
-Esta definición identifica las superficies, la preforma y un escenario de
-herramientas, amarre y secuencia, pero no cierra CUL-01.3 para dimensionar la
-implantación. Los aproximadamente 63 s de corte y 207 s de residencia por pieza
-son un escenario condicionado, pues incluyen el desahogo incompatible descrito
-abajo. Los requisitos de acabado son objetivos de entrega.
-En consecuencia, la suma de tiempos y el recuento de centros que consumen ese
-escenario son provisionales y deben recalcularse cuando exista un recorrido
-compatible; sus cifras actuales no cierran la capacidad ni la superficie.
-Los decimales conservados en los datos permiten reproducir las sumas, sin atribuir
-esa precisión al proceso real. La contratación del suministro y la puesta a punto
-de una línea física pertenecen a una implantación posterior, fuera del entregable
-del TFG; no constituyen tareas pendientes para este cierre.
-
-La [comprobación lateral en Fusion](../data/fabricacion/comprobacion-desahogo-lateral-culata.json)
-genera la preforma de reserva localizada y verifica contención y reimportación.
-También comprueba barridos continuos de cilindros de corte en el extremo:
-el Ø25 y el Ø10 interfieren con el resalte frontal y dejan parte de la reserva
-en los bordes de los barridos ensayados. Por tanto,
-los 12 s del desahogo se conservan únicamente como hipótesis de cálculo, sin
-trayectoria viable demostrada. La prueba descarta esos barridos, no todas las
-herramientas u orientaciones posibles. El resultado no requiere ensayos físicos
-para identificarse; corregirlo exige definir otro acceso o recorrido geométrico.
+CUL-01.3 se ejecuta según la [definición lateral adoptada](#culata), con
+74,16 s de corte y 226,16 s de residencia nominal. No se suma el desahogo
+del escenario anterior.
 
 ### Acabado de las ocho cajas con perfilador especial
 
@@ -707,7 +649,7 @@ manualmente por mango, salida y bloque de torreta en las entradas.
 | Recepción CUL-R | Durómetro y control del suministro; puesto de recepción | MAN-CUL | 120 / 210 |
 | 1 · CUL-01.1 | CoroMill Dura Ø25 H10F, Weldon Ø25; centro BT40, VF-4SS como comparador | CUL-BRUTO | 178,7 / 410,7 |
 | 2 · CUL-01.2 | CoroMill 245 Ø125 y Ø76 con árboles correspondientes; fresa Ø10 para despeje local | CUL-A | 32,7 / 276,7 |
-| 3 · CUL-01.3 | CoroMill 245 Ø76 en bocas F004/F251 y fresa de mango Ø25 en extremo; amarre CUL-A | CUL-A | 62,7 / 206,7 |
+| 3 · CUL-01.3 | Plato funcional Ø63, huellas de junta y B; indexador A | CUL-A | 74,2 / 226,2 |
 | 4 · CUL-01.4 | Fresa esférica funcional Ø5, interpolación de las catorce superficies parciales | CUL-A | 395,8 / 587,8 |
 | 5 · CUL-01.5G | Broca Ø5,8 y escariador especial Ø6,005 en pinza de precisión | CUL-CIERRES | 114,1 / 560,1 |
 | 5 · CUL-01.5C | Apertura Ø20 y perfiladores UT-CUL-P31/P35 en sus pinzas definidas | CUL-CIERRES | 117,4 / 473,4 |
@@ -731,21 +673,9 @@ no se les asigna la altura final de los cierres. Comprobar contacto real,
 repetibilidad y acceso de bridas antes de cortar. CUL-5/CUL-6 siguen excluidas
 del mecanizado por función no acreditada; permanecen en limpieza y control.
 
-Para los **laterales**, se dimensiona el proceso sobre la hipótesis de suministro
-en que la fundición conserva los rebajes R6 y las reservas quedan localizadas
-en los planos de junta de las bocas de gases F004 y F251. La comprobación geométrica
-de acceso en Fusion no detectó colisiones en las posiciones muestreadas del plato CoroMill 245 Ø76 mm (`RA245-076R25-12H`)
-en el tramo de bocas (X = −510…−50 mm, pasadas 2 a 8), con
-25,369 s de corte por lateral según [ToolGuide con Ra de estudio](../data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-lateral-ra-2026-11-02.json)
-(50,738 s total ambos lados para desbaste y acabado). En el extremo izquierdo (X = −566…−510 mm),
-donde la proximidad a la pared de distribución impide la entrada del plato Ø76 mm,
-el escenario asigna el desahogo local a la fresa de mango CoroMill Dura Ø25 mm (`1K233-2500-200-NB H10F`)
-con la hipótesis anterior de dos pasadas (12,0 s total para ambos lados), sumando
-62,738 s de proceso. Los barridos continuos posteriores detectan interferencias
-en el extremo; este total es un escenario, no un recorrido confirmado.
-Los auxiliares en el amarre CUL-A suman 144 s (aproximación 40 s, rotación B 180° 20 s,
-cambios de herramienta 24 s, palpado 60 s, sin manipulación adicional al estar ya
-fijada la culata desde CUL-01.2), resultando en 206,738 s de residencia por pieza.
+Los [laterales adoptados](#culata) usan las huellas funcionales completas,
+la preforma PF-CUL-J y una sola herramienta de planeado; los tiempos de
+la tabla se calculan con esa definición.
 
 En guías, el escariador especial y su recepción sustituyen la falsa equivalencia
 entre una broca nominal Ø6 y una guía conforme. El diámetro nominal elegido
@@ -909,10 +839,12 @@ folleto ALFING BAZ-2: vigila el caudal de temple y publica 700 mm, 200 mm
 y 30 kg, sin orificios ni dirección, y esa longitud no cubre la caja de
 726,7 mm.
 
-La deformación de la característica que queda tras descargar sigue sin
-calcular. El protocolo del JSON fija propósito del FEM donde haga falta,
-estados, condiciones de contorno, salidas, equilibrio, refinamiento y
-sensibilidad. No se han generado mallas ni resuelto esos modelos. Los medios disponibles
+Los modelos mecánicos anteriores no calculan la deformación que queda tras
+descargar. No condicionan el cierre nominal de culata: cargas, rigidez y
+estructuras están fuera de este encargo. El protocolo histórico del JSON
+conserva, para esos modelos, propósito, estados, condiciones de contorno,
+salidas, equilibrio, refinamiento y sensibilidad. No se han generado mallas
+ni resuelto esos modelos. Los medios disponibles
 y la licencia Ansys no acreditada constan en el contexto; no se trasladan
 mallas de la culata anterior. Ningún útil se declara capaz.
 
@@ -925,8 +857,8 @@ El resultado de tiempos no selecciona dotación industrial ni personal.
 El [recuento de estudio por puesto](distribucion-planta.md#recuento-nominal-de-puestos)
 usa estas residencias y conserva sus términos abiertos.
 
-La residencia secuencial sin colas de la culata es **3.835,452 s por pieza**
-(con 2.515,452 s de ocupación de centro de mecanizado y 450 s/pieza de preparación amortizada).
+La residencia secuencial sin colas de la culata es **3.854,874 s por pieza**
+(con 2.534,874 s de ocupación de centro de mecanizado y 450 s/pieza de preparación amortizada).
 La suma del
 cigüeñal que consume el premecanizado desarrollado de CIG-02M es 12028,885 s.
 Con el R de estudio, 26664,863 s, da 38693,748 s. El antecedente secuencial
@@ -945,7 +877,7 @@ La estimación cubre recepción, corte, manipulación y controles propuestos,
 desbarbado, inducción/temple, rectificado, equilibrado, lavado y salida;
 no cubre colas, retención ni transporte interpuesto no definido. El límite
 dominante de culata es el tiempo de ocupación en centros de mecanizado
-(2.515,452 s/pieza: 38 centros nominales y 45 como escenario con disponibilidad
+(2.534,874 s/pieza: 38 centros nominales y 45 como escenario con disponibilidad
 del 85 % y calidad del 98 %, suponiendo rendimiento de velocidad del 100 %).
 Estas cifras no incluyen la preparación amortizada; son puestos equivalentes,
 no una selección de máquinas ni una capacidad industrial demostrada.
@@ -1411,7 +1343,8 @@ Las entradas de estas cribas están en
 confirmó documento temporal, cuerpo, caras y volumen de las cuatro revisiones
 de estudio. Las importaciones se cerraron sin guardar y queda el documento
 inicial sin modificar. Los índices nuevos no sustituyen los de otras lecturas.
-Para los laterales de culata, el muestreo en Fusion no detectó interferencias del plato CoroMill 245 Ø76 mm (`RA245-076R25-12H`) en las posiciones examinadas de las pasadas 2 a 8. ToolGuide estima 50,738 s de corte para ambos laterales con Ra 1,4 µm como entrada, no como resultado medido. El desahogo del extremo con fresa CoroMill Dura Ø25 mm se estima en 12 s para ambos lados: el total de estudio es 62,738 s de corte y 206,738 s de residencia, con giro B 180° en CUL-A.
+Para los laterales de culata se consume la [definición nominal vigente](#culata);
+el muestreo de la 245 y el desahogo de 12 s son antecedentes sustituidos.
 
 PF-CIG-02 da 30,313 kg con densidad uniforme de 7.800 kg/m³. Su centro de
 volumen está prácticamente en el eje principal. Al desplazar el giro 44 mm,

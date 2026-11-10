@@ -262,16 +262,14 @@ superficies permanecen de forja y su integridad aceptable.
 | Cigüeñal CIG-5 | Propuesta de zonas macizas. | Cuatro redes de dos taladros según P-CIG-5-C de estudio. P-CIG-5-B, revisión geométrica 2, queda como antecedente de la copia de entrega. | La distancia del nudo a la cara más próxima está medida: 10,00 mm y 2,00 mm. No se adopta espesor mínimo. Hidráulica y fatiga siguen fuera. Ø5 de comparación, sin sobrematerial asignado. |
 | Cigüeñal CIG-6 | El nominal de estudio conserva el contorno de brazos y contrapesos. El plano de matriz no existe. | Mantener las superficies autorizadas. La corrección de desequilibrio es de proceso y no es una recuperación de calidad. | Flujo de fibra, radios de matriz y fatiga siguen fuera. No se adopta un catálogo de zonas de defecto. |
 
-Para los laterales de culata se adopta en el estudio una preforma con los
-rebajes R6 y conductos conformados de fundición y reserva localizada en los
-planos de junta. Esta definición sustituye la hipótesis lateral de PF-CUL-02
-para estimar la ruta; las reservas de las otras zonas se conservan. Su alcance
-y tolerancias están en el [suministro de estudio](suministro-preformas.md#definición-lateral-adoptada-para-la-culata).
-PF-CUL-02 sigue siendo el sólido de referencia de los cálculos anteriores;
-la variante dispone de [STEP propio](../data/cad/estudio/preforma-culata-laterales.step)
-y [comprobación de contención y acceso](../data/fabricacion/comprobacion-desahogo-lateral-culata.json).
-La [ruta](rutas-fabricacion.md#culata)
-incluye el desahogo local del extremo. El diseño de coquilla y machos pertenece
+Para los laterales se adopta PF-CUL-J con reserva en las huellas funcionales
+completas de las juntas y en el disco del apoyo B, conservando rebajes R6,
+conductos y restantes reservas. La geometría y sus controles están en
+[interfaces-laterales-culata.json](../data/fabricacion/interfaces-laterales-culata.json)
+y en el [suministro de estudio](suministro-preformas.md#definición-lateral-adoptada-para-la-culata).
+La [ruta nominal](rutas-fabricacion.md#culata) usa un solo plato funcional
+Ø63; no añade desahogo de extremo. PF-CUL-02 y la variante lateral anterior
+conservan el alcance de sus cálculos históricos. Coquilla y machos pertenecen
 a la fabricación de la preforma, fuera del alcance de esta planta y del TFG.
 
 ### Criterio para dimensionar las reservas

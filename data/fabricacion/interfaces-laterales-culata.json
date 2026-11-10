@@ -1,5 +1,5 @@
 {
-  "estado": "interfaz_nominal_propuesta_comprobacion_geometrica",
+  "estado": "definicion_nominal_adoptada_para_TFG",
   "entradas_sha256": {
     "data/cad/Culata.step": "22d2cd814e7c40317683569456debc35926d34db4b56090cc27424a4a83f54b2",
     "data/cad/estudio/culata-radios-estudio.f3d": "68caa5d6f3058122ef2d5806cda5477b77caeefb45a4429e8ae5cc3ffbe6517e",
@@ -32,6 +32,9 @@
   "preforma": {
     "volumen_mm3": 5798297.553563923,
     "final_fuera_preforma_mm3": 0.0,
+    "reserva_lateral_nominal_mm": 2.0,
+    "variacion_normal_suministro_mm": 0.4,
+    "reserva_lateral_maxima_presupuestada_mm": 2.4,
     "metodo": "Variante lateral anterior menos las dos extrusiones completas de F004/F251; union de sus reservas recortadas al pad y al datum local. Conserva restantes reservas y el nominal final."
   },
   "exportaciones": [
@@ -50,6 +53,13 @@
       ]
     }
   ],
+  "colector_escape": {
+    "interseccion_final_mm3": 0.0,
+    "distancia_minima_final_mm": 1.9999999999996199,
+    "perfil_fundicion_conservado_mm": 0.5,
+    "margen_geometrico_tras_perfil_mm": 1.4999999999996199,
+    "alcance": "Distancia minima de ambos solidos completos, no solo de sus cajas. No hay apoyo directo de brida omitido fuera de la junta. La junta ocupa la separacion entre culata y colector."
+  },
   "centros_bocas_x_mm": [
     -490.918878305483,
     -376.918878305483,
@@ -72,7 +82,7 @@
     "radio_esquina_maximo_mm": 0.8,
     "retranqueo_axial_cuerpo_no_cortante_mm": 3,
     "recorrido": "Aproximar por Y a la derecha, centro X=-70 Z=37.2 sin reserva delante; cortar en -X hasta -533.5 y retirar en Y. Por capa axial hasta 1.2 mm; dos capas cubren la reserva maxima de 2.4 mm. El frente anular barre toda la huella al recorrer mas de un diametro.",
-    "parque_indexado": "Frente de herramienta a |Y|=500 antes de girar el pallet; requiere verificar envolvente del amarre y movimiento de maquina.",
+    "parque_indexado": "Frente a 500 mm del eje A; la caja del util conceptual da radio 205.9 mm y margen de parque 294.1 mm. Cota geometrica de planificacion, no estudio dinamico.",
     "cuello_diametro_mm": 32,
     "cuello_y_abs_mm": [
       140,
@@ -115,7 +125,18 @@
         "retirada_izquierda": 0.0
       },
       "cuerpo_no_cortante_preforma_mm3": 0.0,
-      "aproximacion_derecha_preforma_mm3": 0.0
+      "aproximacion_derecha_preforma_mm3": 0.0,
+      "retirada_conjunto_estado_mecanizado_mm3": {
+        "cabeza": 0.0,
+        "cuello": 0.0,
+        "porta": 0.0,
+        "husillo": 0.0
+      },
+      "retirada_no_cortantes_preforma_mm3": {
+        "cuello": 0.0,
+        "porta": 0.0,
+        "husillo": 0.0
+      }
     },
     {
       "lado": -1,
@@ -142,7 +163,18 @@
         "retirada_izquierda": 0.0
       },
       "cuerpo_no_cortante_preforma_mm3": 0.0,
-      "aproximacion_derecha_preforma_mm3": 0.0
+      "aproximacion_derecha_preforma_mm3": 0.0,
+      "retirada_conjunto_estado_mecanizado_mm3": {
+        "cabeza": 0.0,
+        "cuello": 0.0,
+        "porta": 0.0,
+        "husillo": 0.0
+      },
+      "retirada_no_cortantes_preforma_mm3": {
+        "cuello": 0.0,
+        "porta": 0.0,
+        "husillo": 0.0
+      }
     }
   ],
   "transformacion_ensamblaje_a_culata_cm": [
@@ -169,5 +201,39 @@
     "datos_catalogo": "DC 63 mm, KAPR 90 grados, cinco filos, LF/OAL 40 mm, interfaz de arbol 22 mm.",
     "limite": "La envolvente ensayada es una especificacion funcional de estudio; no modelo GTC del conjunto. HTML no publica DCX. No se atribuye el cuello de 32 mm ni el porta de estudio al fabricante. No se transfieren condiciones de corte de la 245 de 76 mm."
   },
-  "limites": "No adopta preforma ni ruta; falta integrar entradas/salidas, amarre, fuerzas y tiempos. Las superficies de F004/F251 fuera del pad y del datum se proponen coladas, conservando nominal; su holgura respecto a conjugados debe comprobarse. El anillo y el contacto son comprobaciones geometricas, no presion, precarga, material de junta ni estanqueidad en servicio."
+  "limites": "Definicion nominal de fabricacion para estimar tiempos, recursos y superficie de la simulacion. La junta de admision y el conjunto de herramienta son disenos funcionales del estudio. Sin analisis de cargas, rigidez, FEM ni cualificacion industrial. El contacto y el anillo no demuestran estanqueidad del motor. Material, suministro fisico, construccion del util, compra de maquina y puesta a punto pertenecen a otros trabajos.",
+  "amarre_nominal": {
+    "referencia_primaria": "Plano inferior A terminado; tres apoyos y bridas en las zonas ya comprobadas.",
+    "localizacion": "Tope longitudinal existente y lateral opuesto al corte; el primer lateral terminado referencia el segundo. Los topes del lado en mecanizado se retraen.",
+    "apriete": "Bridas superiores sobre los apoyos; dejar libres el pad y el disco de referencia. Configuracion conceptual, sin calculo de cargas o estructural.",
+    "indexado": "Eje A paralelo a X de culata: 0 para cierres, +90 y -90 para laterales, regreso a 0 para distribucion. En CUL-CIERRES se invierte la pieza y se usan orientaciones de 8 grados de los ejes de guias.",
+    "envolvente_reservada_mm": [
+      [
+        -650,
+        -180,
+        -60
+      ],
+      [
+        50,
+        180,
+        100
+      ]
+    ],
+    "radio_cota_giro_mm": 205.91260281974002,
+    "parque_herramienta_distancia_eje_mm": 500,
+    "margen_parque_cota_giro_mm": 294.08739718026,
+    "alcance_giro": "Cota geometrica conservadora para la pieza y el util conceptual dentro de la caja; no dinamica ni construccion de mesa."
+  },
+  "maquina_funcional": {
+    "tipo": "Centro vertical CNC con indexador A paralelo a la longitud de la culata",
+    "recorridos_minimos_xyz_mm": [
+      900,
+      650,
+      800
+    ],
+    "giro_libre_minimo_mm": 450,
+    "mesa_longitud_util_mm": 700,
+    "husillo_min_rpm": 12000,
+    "alcance": "Especificacion funcional nominal para planificar. No selecciona VF-4SS ni MAG ni certifica una configuracion comercial."
+  }
 }

@@ -207,10 +207,9 @@ máquina seleccionada.
 
 ## Recuento nominal de puestos
 
-El replanteamiento de los laterales descrito en la [ruta de culata](rutas-fabricacion.md#culata)
-incorpora la hipótesis de suministro de preforma con rebajes R6 conservados de fundición
-y mecanizado enfocado a los planos de junta F004/F251 (CoroMill 245 Ø76 mm) junto con
-desahogo local de extremo (CoroMill Dura Ø25 mm).
+El recuento incorpora la [ruta nominal de culata](rutas-fabricacion.md#culata),
+con la preforma PF-CUL-J, las huellas funcionales completas y el plato
+funcional Ø63. No consume el desahogo del escenario anterior.
 
 Se calculan unidades iguales de cada puesto para **300.000 piezas buenas
 al año de culata, de cigüeñal y de tapa**. La apertura BASE ya documentada
@@ -231,7 +230,7 @@ significa puestos equivalentes; no número de operarios.
 | Puesto | Operaciones | Residencia equivalente, s/pieza | Unidades iguales |
 | --- | --- | ---: | ---: |
 | Recepción común de culata y cigüeñal | CUL-R, CIG-R | 420,000 | 7 |
-| Centro de culata | CUL-01.1, CUL-01.2, CUL-01.3, CUL-01.4, CUL-01.5G, CUL-01.5C | 2515,452 | 38 |
+| Centro de culata | CUL-01.1, CUL-01.2, CUL-01.3, CUL-01.4, CUL-01.5G, CUL-01.5C | 2534,874 | 38 |
 | Banco de desbarbado de culata | CUL-02 | 280,000 | 5 |
 | Lavado de culata | CUL-03 | 170,000 | 3 |
 | Control final de culata | CUL-04 | 660,000 | 10 |
@@ -254,14 +253,35 @@ cuenta aparte del torno excéntrico y no hereda su envolvente M-R1.
 Los controles auxiliares de cada operación ya están en su residencia;
 las filas de control final cuentan solamente CUL-04 y CIG-07.
 
-El centro de culata consume **2.515,452 s de residencia equivalente por pieza**
-con la hipótesis de preforma con rebajes R6 conservados de fundición y reserva localizada
-en planos de junta F004/F251, dimensionando **38 centros de mecanizado** nominales
-(100 % disponibilidad y calidad) para la cadencia de 300.000 piezas/año en apertura base (5.640 h).
-Bajo hipótesis industriales típicas de OEE (disponibilidad del 85 % y salida buena del 98 %,
-factor global 0,833), la dotación requerida es de **45 centros de mecanizado**.
-El equipo requiere cinemática de 4 ejes (centro horizontal con pallet indexable B o centro
-vertical con mesa rotativa 4º eje) para permitir el indexado B 180° y las familias inclinadas de guías/asientos.
+El centro de culata consume **2.534,874 s de residencia equivalente por pieza**.
+Con 300.000 piezas/año y 5.640 h/año se obtienen **38 centros nominales**.
+La sensibilidad elegida de disponibilidad 0,85 y salida buena 0,98
+(factor 0,833, sin presentarlo como OEE medido) da **45 centros**.
+El centro funcional es vertical con indexador A paralelo a la longitud
+de culata: acceso superior y orientación +90°/−90° para laterales, más
+las posiciones de las guías/cajas en su amarre invertido. Se reservan
+recorridos de 900×650×800 mm, mesa útil de 700 mm y giro libre Ø450 mm;
+no se selecciona una configuración comercial a partir del comparador.
+
+### Reserva espacial de CUL-01
+
+Se asigna como hipótesis de proyecto un cuerpo de centro e indexador de
+5×4 m. Las bandas explícitas, conservadas del criterio de implantación,
+son 1,5 m a cada lado y 2 m delante/detrás. El módulo es **8×8 m = 64 m²**;
+no se aplica un multiplicador de superficie ni se atribuye esta caja a
+un fabricante. Los resultados de [recuento-puestos.json](../results/fabricacion/recuento-puestos.json)
+dan **2.432 m² para 38 centros**, o **2.880 m² para la sensibilidad de 45**.
+Incluyen cuerpo, acceso, servicio y carga locales. Se cuentan aparte
+bancos, lavado, control, almacenes y pasillos troncales. La antigua
+referencia espacial MAG no se suma como otro parque de CUL-01.
+
+Esta es la reserva de un bloque, no la superficie total de planta ni una
+comprobación de encaje en una nave. Por sí sola ya supera una caja total
+de 1.100 m²: no se puede mantener aquella hipótesis de nave para este
+programa sin revisar el conjunto de funciones y su implantación. La
+simulación estudiará variabilidad, disponibilidad, colas y producción;
+no convierte la reserva espacial en una distribución construida.
+
 CIG-02M consume **5.973,833 s hasta Ø60,6 mm**, sin el antecedente axial ni el acabado
 a Ø60,0 mm. Su tiempo adoptable sigue vacío.
 
@@ -281,7 +301,8 @@ Este es un **recuento nominal con residencias de estudio**, sin preparación
 amortizada, pérdidas de disponibilidad, velocidad o rechazo. Supone que las
 300.000 piezas procesadas son buenas; no acredita esa producción. Preparación,
 pérdidas y los términos abiertos deberán incorporarse al dimensionamiento
-industrial. Tampoco asigna cajas en metros ni superficies.
+industrial. La reserva espacial de CUL-01 se calcula arriba; las demás funciones
+conservan sus propios alcances y no se convierten en una planta completa.
 
 El contraste externo del criterio usa [Cesarotti y otros, diseño de sistemas con OEE](https://doi.org/10.5772/56089):
 carga anual dividida entre tiempo disponible por equipo, con las pérdidas

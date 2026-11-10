@@ -75,7 +75,7 @@
     "espera_lote": "Para llegadas equiespaciadas cada a segundos, lote seis: espera media 2,5a, máxima 5a; no se fija a ni se simula planta."
   },
   "recursos": {
-    "centro_culata": "Centro de mecanizado horizontal con pallet indexable (eje B) o centro vertical con 4º eje indexador integrado para giro B180° y mecanizado de laterales y ejes inclinados; cono BT40, ≥12000 rpm. VF-4SS actúa como comparador de envolvente y husillo; el indexado de laterales y familias inclinadas requiere eje B.",
+    "centro_culata": "Centro vertical funcional, recorridos >=900x650x800 mm, indexador A paralelo a X de culata, longitud util 700 y giro libre >=450 mm; husillo >=12000 rpm. Util conceptual sobre A, topes opuestos al corte y bridas superiores. No maquina comercial seleccionada.",
     "torno_extremos": "ST-30LY-EU comparador dimensional, BMT65; sin demostrar curva de par ni accesos.",
     "torno_munones": "Máquina funcional de doble plato. La envolvente vigente está en docs/rutas-fabricacion.md: entre platos ≥900 mm, volteo sobre bancada mayor que Ø523,555195 mm, sobre carro ≥380 mm, dos lunetas de anillo Ø180 mm con carcasa Ø240 mm y estación M-R1. El mínimo previo de Ø520 mm y el giro ≥497,1 mm no contienen ese relevo. La brida de Ø69,650 mm no sustituye la medida. Ninguna ficha comercial queda seleccionada.",
     "torno_excentrico": "Máquina funcional según ficha, no función atribuida al torno comparador.",
@@ -89,7 +89,8 @@
     "perfilador": "data/fabricacion/perfilador-cajas.json",
     "procesos": "data/fabricacion/soluciones-procesos-posteriores.json",
     "acceso_lateral": "data/fabricacion/acceso-parcial-fresa-esferica-laterales.json",
-    "maquinas": "data/emplazamiento/fuentes/maquinas-candidatas-mecanizado.json"
+    "maquinas": "data/emplazamiento/fuentes/maquinas-candidatas-mecanizado.json",
+    "interfaces_laterales": "data/fabricacion/interfaces-laterales-culata.json"
   },
   "operaciones": [
     {
@@ -151,23 +152,29 @@
     },
     {
       "id": "CUL-01.3",
-      "funcion": "Ambos laterales F004/F251",
+      "funcion": "Huellas funcionales completas de escape y admision y referencias B",
       "recurso": "centro_culata",
       "caso": "CUL-A",
-      "herramienta": "CoroMill 245 RA245-076R25-12H (8 plaquitas R245-12 T3 E-AL H10) en tramo de bocas F004/F251 (X=-510..-50 mm) y fresa de mango CoroMill Dura Ø25 (1K233-2500-200-NB H10F) en desahogo local del extremo (X=-566..-510 mm)",
-      "condiciones": "ToolGuide lateral Ra: desbaste vc=877 m/min, fz=0.241, ap=1.5 mm; acabado vc=916 m/min, fz=0.193, ap=0.5 mm (50,738 s total ambos lados). Desahogo local Ø25 mm: 2 pasadas a vf=4000 mm/min (12 s total ambos lados).",
-      "modelo": "fresado_laterales",
-      "base": null,
+      "herramienta": "Plato funcional de escuadrar D63, cinco filos, esquina <=0.8, cuello D32 y porta D50; conjunto definido en interfaces-laterales-culata.json. CoroMill 390 es comparador, no conjunto comercial seleccionado.",
+      "condiciones": "Hipotesis de planificacion: 3000 rpm, cinco filos, fz=0.10 mm; vf=1500 mm/min. Dos capas por lado de hasta 1.2 mm; nominal 2.0 mm y presupuesto de suministro hasta 2.4 mm. No datos de corte medidos ni recomendacion transferida de la 245.",
+      "modelo": "fresado_juntas_nominal",
+      "base": {
+        "longitud_por_pasada_mm": 463.5,
+        "pasadas_totales": 4,
+        "rpm": 3000,
+        "filos": 5,
+        "fz_mm": 0.1
+      },
       "auxiliares_s": {
         "aproximacion": 40,
-        "indexado_b180": 20,
-        "cambios": 24,
+        "indexado_A": 40,
+        "cambios": 12,
         "manipulacion": 0,
         "control": 60
       },
       "preparacion_s_lote": 900,
       "lote": 1,
-      "limite": "Preforma lateral modelada y contenida según data/fabricacion/comprobacion-desahogo-lateral-culata.json. Los barridos continuos ensayados con Ø25 y Ø10 interfieren con material final en el extremo: no acreditan el desahogo. Se conservan 12 s solo como hipótesis del escenario, no como tiempo de una trayectoria viable. ToolGuide estima 50,738 s en caja envolvente; auxiliares 144 s, sin manipulación adicional en CUL-A. Contratación y ensayos físicos fuera del TFG."
+      "limite": "Tiempo nominal para el modelo de planta, con factores de escenario 0.8..1.5. Acceso, reserva y conjugado de escape comprobados en interfaces-laterales-culata.json. No incluye validacion estructural, cualificacion ni vida de herramienta. El margen temporal no se usa para cubrir colisiones."
     },
     {
       "id": "CUL-01.4",
@@ -601,5 +608,24 @@
     "cierre_B_D_E_F": "data/fabricacion/comprobacion-montaje-excentrico.json#/cierre_areas_B_D_E_F",
     "alcance": "CIG-01/CIG-02A/CIG-02M; estados H0–H4 en reserva-local, conjunto SDJCR 1212K 07-S + DCMT 07 02 04/08-PM 4335, equilibrio/transmisión B, contrapesado D (240 rpm), envolvente E y tiempos F calculados",
     "intervencion": "Desbaste por 9 capas con DCMT 07 02 04-PM y acabado de enlaces R1,50 + cilindro con DCMT 07 02 08-PM en estación indexable M-R1. Reserva local en cono del quinto apoyo incorporada para CIG-02E."
-  }
+  },
+  "dimensionamiento_culata": {
+    "cuerpo_reservado_m": [
+      5.0,
+      4.0
+    ],
+    "bandas_laterales_m": [
+      1.5,
+      1.5
+    ],
+    "bandas_frontal_posterior_m": [
+      2.0,
+      2.0
+    ],
+    "sensibilidad_disponibilidad": 0.85,
+    "sensibilidad_salida_buena": 0.98,
+    "procedencia": "Hipotesis explicita de reserva espacial de proyecto para centro e indexador funcional; bandas iguales a las de implantacion existentes. No dimensiones atribuidas a fabricante.",
+    "alcance": "CUL-01; servicio, carga y mantenimiento locales. Pasillos troncales y demas funciones se cuentan aparte. No sumar la antigua referencia MAG como otro parque."
+  },
+  "cierre_culata": "Definicion nominal para TFG de implantacion y simulacion de eventos discretos: se conservan operaciones, tiempos y controles de las otras fases y se sustituye CUL-01.3. Analisis de cargas, rigidez, FEM, diseno constructivo y cualificacion no condicionan este cierre academico."
 }
