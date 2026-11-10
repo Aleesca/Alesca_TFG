@@ -25,5 +25,6 @@ Pointer. El lector `consultar_json.py` mantiene su catálogo de emplazamiento;
 para estos registros se selecciona la propiedad con PowerShell, como arriba.
 Las huellas y las revisiones de una medición son históricas: una reorganización
 de sus registros no es otra medición ni acredita la vigencia geométrica de una
-revisión posterior. Los resultados mecánicos y las instrucciones de reproducción
-están en [results/definicion-piezas](../../results/definicion-piezas/README.md).
+revisión posterior. Los resultados mecánicos y sus límites se consultan en
+[rigidez de amarres](../../docs/rigidez-amarres.md), junto con las entradas,
+los resultados y los comandos de reproducción de cada modelo.

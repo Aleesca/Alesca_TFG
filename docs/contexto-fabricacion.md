@@ -101,33 +101,28 @@ los originales y las revisiones anteriores de entrega no la sustituyen. CoroPlus
 ToolGuide aportará candidatos y recomendaciones de corte; Tool Library,
 referencias y conjuntos para contrastar su acceso en Fusion.
 
-Las condiciones iniciales de corte se proponen en las fichas como hipótesis
-de estudio; su adopción sigue condicionada a las comprobaciones. Las únicas durezas de catálogo que pueden citarse junto a los materiales, y solo con su frase de límite, están en la [cita permitida del 2026-10-28](../data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/cita-permitida-2026-10-28.json): 330 HB es la nominal de P2.5.Z.HT y no es la del 42CrMo4 recibido +QT; 90 HB es la nominal de N1.3.C.AG y no es la de la culata T5. La página no nombra esas aleaciones ni el temple T5. El ensayo de fresa de roscar a 310 HB no entra en las fichas. Los valores kc1 de catálogo no son la fuerza de corte del caso. 311 HB no es la dureza de suministro.
+Las condiciones iniciales de corte son hipótesis de estudio y su adopción
+sigue condicionada a las comprobaciones. La
+[cita permitida](../data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/cita-permitida-2026-10-28.json)
+fija qué durezas de catálogo pueden usarse y con qué frase de límite.
+Ni dureza ni kc1 de catálogo equivalen a propiedades o fuerzas medidas del caso.
 
-El complemento CoroPlus Tool Library 1.2.2 está instalado y existe una
-[consulta anterior](preformas-fabricabilidad.md#consulta-de-coroplus).
-La sesión, conexión y funciones necesarias se comprobarán al ejecutar. La
-documentación del complemento indica que las herramientas de torneado no
-están soportadas en esa integración: no se presupone su transferencia
-automática. La consulta de catálogo y una definición manual del
-conjunto siguen siendo vías que comprobar.
+Al ejecutar, comprobar sesión, conexión y funciones de CoroPlus. La
+[consulta histórica](preformas-fabricabilidad.md#consulta-de-coroplus) no acredita
+su disponibilidad actual. La integración documentada no soporta herramientas
+de torneado: comprobar catálogo y definición manual del conjunto.
 
-Para un FEM justificado se comprobarán licencia, memoria y funciones del
-solver antes de construir un modelo grande. CalculiX ya está instalado;
-su disponibilidad no garantiza que cualquier modelo sea resoluble. No se
-presupone aceleración por GPU ni acceso a módulos, software o datos de pago.
-La comprobación local del 2 de noviembre de 2026 encontró CalculiX 2.22 en la
-ruta indicada en el [registro de resultados](../results/definicion-piezas/README.md)
-y los ejecutables de Ansys Student v261 y Workbench en `C:/Program Files/ANSYS Inc/ANSYS Student/v261`.
-El equipo informó de unos 31,4 GiB de memoria física total y 12,6 GiB libres
-en ese instante; la memoria libre cambia. La consulta de disponibilidad de
-licencia de Ansys devolvió que la acción STATUS no está admitida, por lo que
-no acredita licencia activa ni funciones disponibles. No se ejecutó el solver
-ni se han verificado el contacto, los límites de tamaño o la memoria necesaria
-de los modelos que se definan.
+Para un FEM justificado, comprobar licencia, memoria disponible y funciones
+del solver antes de construir el modelo. Una instalación no acredita licencia,
+contacto, límite de tamaño ni capacidad para resolverlo. No se presupone GPU
+ni acceso a software o datos de pago.
 
 ## Documentos de trabajo
 
+- [Definición de piezas](definicion-tecnica-piezas.md): identidad, materiales e interfaces.
+- [Suministro](suministro-preformas.md): reservas de recepción, variaciones y controles.
+- [Antecedentes de preformas](preformas-fabricabilidad.md): revisiones y descartes necesarios para interpretar las mediciones.
+- [Distribución](distribucion-planta.md): layout, puestos y recuento de estudio.
 - [Diseño de estudio](diseno-fabricacion-estudio.md): nominales, materiales,
   reservas, requisitos y contactos; no se copian aquí sus cifras.
 - [Rutas de fabricación](rutas-fabricacion.md): secuencias, operaciones y

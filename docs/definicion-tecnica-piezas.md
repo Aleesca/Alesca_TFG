@@ -22,7 +22,7 @@ demostradas ni modifican las decisiones de material de esta ficha.
 
 La inspección se ha realizado mediante el MCP de Autodesk Fusion 2706.1.14 el 2026-10-26. Se seleccionan exclusivamente el cuerpo «Cuerpo1» del componente «Culata» de «Culata v2», revisión 2, y el cuerpo «Cuerpo1» del componente «Ciguenal v1» de «Ciguenal v1», revisión 1. El ensamblaje de culata contiene otros componentes que no se agregan al alcance ni a su masa.
 
-Las [mediciones y magnitudes derivadas](../results/definicion-piezas/README.md) conservan identificadores de documento, revisión, caras y huellas. Los originales STEP respaldan las mediciones históricas; para definir operaciones se usan los [pares de preforma y objetivo de estudio](../data/cad/README.md#base-para-las-operaciones-de-mecanizado). La huella de un STEP no demuestra por sí sola identidad BRep con un documento de nube. F000 es la primera cara del recorrido, con índice cero; las referencias Fxxx solo corresponden a la revisión medida. Las coordenadas y envolventes pertenecen a la definición del componente, no a la posición del ensamblaje.
+Las [mediciones de culata](../results/definicion-piezas/culata-fusion.json) y [cigüeñal](../results/definicion-piezas/ciguenal-fusion.json) conservan identificadores de documento, revisión, caras y huellas. Los originales STEP respaldan las mediciones históricas; para definir operaciones se usan los [pares de preforma y objetivo de estudio](../data/cad/README.md#base-para-las-operaciones-de-mecanizado). La huella de un STEP no demuestra por sí sola identidad BRep con un documento de nube. F000 es la primera cara del recorrido, con índice cero; las referencias Fxxx solo corresponden a la revisión medida. Las coordenadas y envolventes pertenecen a la definición del componente, no a la posición del ensamblaje.
 
 Fusion reconoce un sólido de 785 caras en la culata y uno de 176 en el cigüeñal. Se conservan los límites de los [diagnósticos previos](../TFG_Memoria/docs/emplazamiento-ahp-caso-datos.md): la lectura no repara ni certifica la validez topológica o funcional de los modelos. El material genérico «Acero» almacenado en Fusion no se adopta como especificación del material del caso.
 
@@ -42,10 +42,6 @@ La [comprobación de interfaces](../results/definicion-piezas/interfaces-fusion.
 | Masa nominal derivada | **14,20 kg**, usando 2.660 kg/m³ como referencia preliminar ya aceptada. La ficha Raffmetal publica 2,66 kg/dm³ aproximados para EN AC-45500, AlSi7Cu0,5Mg; no acredita equivalencia exacta con la denominación elegida ni propiedades T5. |
 
 ### Características e interfaces
-
-![Características identificadas de la culata](../results/definicion-piezas/vistas/culata-caracteristicas.png)
-
-Las [vistas originales de Fusion](../results/definicion-piezas/vistas/culata-inferior.png) permiten ampliar la geometría. Los rótulos se relacionan con estas características:
 
 | ID | Geometría comprobada | Interpretación funcional y límite |
 |---|---|---|
@@ -97,34 +93,14 @@ una especificación del fabricante. La definición conserva un anillo nominal
 continuo de 5 mm alrededor de cada boca como criterio propio del estudio,
 sin atribuirle validación de estanqueidad en servicio.
 
-Fusion comprueba contacto nominal completo de ambas huellas: 12.240,22 mm²
-en escape y 11.435,97 mm² en admisión. El mecanizado adoptado cubre toda
-esa superficie y un margen de proceso: X = −535,919…−103,919 mm y
-Z = 7…53,5 mm. La reserva normal de 2 mm se limita a ese margen y a un
-disco Ø16 mm en X = −550, Z = 30 para conservar el apoyo B existente.
-El resto de F004/F251 se conserva colado, conservando su nominal. Esta
-delimitación se fundamenta en la interfaz y en las referencias de proceso;
-no se obtiene del límite de una trayectoria que colisiona.
-
-La [preforma adoptada](../data/cad/estudio/preforma-culata-juntas.step)
-contiene CUL-E-02 y conserva las demás reservas. La
-[junta de admisión](../data/cad/estudio/junta-admision-estudio.step)
-es un sólido separado de estudio. Ambos STEP superan la comparación
-bidireccional tras reimportar. Una pasada con envolvente de cabeza Ø63 mm,
-frente plano conservador Ø61,4, cuello Ø32, porta Ø50 y husillo Ø120
-retira la reserva de ambas zonas sin invadir el nominal. El mismo plato
-termina el disco del apoyo B; no requiere cepillado ni electroerosión.
-Se comprueban la aproximación desde la derecha, la retirada y el cuerpo
-no cortante frente a la preforma. El colector de escape queda a 2 mm del sólido de culata y a 1,5 mm tras
-descontar el perfil colado. El amarre conceptual, la máquina funcional y
-los tiempos se concretan en la [ruta](rutas-fabricacion.md#culata).
-No se realiza estudio de cargas, rigidez o estructural en este cierre.
-
-La ficha de [CoroMill 390 R390-063Q22-17M](https://www.sandvik.coromant.com/en-gb/product-details?c=R390-063Q22-17M&m=5745554)
-aporta un comparador de Ø63 mm, cinco filos, ángulo de 90°, longitud de
-40 mm y montaje en árbol de 22 mm. La envolvente ensayada es una
-especificación funcional del estudio; no es el GTC de ese conjunto. No
-se transfieren las condiciones de la CoroMill 245 Ø76 del escenario anterior.
+La comprobación nominal de huellas, contención y reimportación está en el
+[registro de interfaces](../data/fabricacion/interfaces-laterales-culata.json).
+El colector de escape conserva separación respecto al cuerpo colado; esa
+comprobación geométrica no valida estanqueidad en servicio.
+La [especificación de suministro](suministro-preformas.md#definición-lateral-adoptada-para-la-culata)
+es dueña de la reserva PF-CUL-J y de sus controles de recepción.
+La [ruta CUL-01.3](rutas-fabricacion.md#culata) define herramienta, amarre
+conceptual, secuencia y tiempos. El cierre nominal excluye cargas, rigidez y FEM.
 
 ### Requisitos propuestos y pendientes
 
@@ -150,10 +126,6 @@ se transfieren las condiciones de la CoroMill 245 Ø76 del escenario anterior.
 | Masa nominal derivada | **27,69 kg**, aproximadamente 27,7 kg, con densidad típica de referencia Ovako de 7.800 kg/m³. No es masa medida, de preforma o máxima de lote. |
 
 ### Características e interfaces
-
-![Características identificadas del cigüeñal](../results/definicion-piezas/vistas/ciguenal-caracteristicas.png)
-
-Se conserva también la [perspectiva ortográfica](../results/definicion-piezas/vistas/ciguenal-iso.png). Los términos apoyos principales y muñequillas de biela siguen la distinción funcional de Sandvik; la asignación concreta se apoya en los ejes medidos del modelo.
 
 | ID | Geometría comprobada | Función e interfaz por definir |
 |---|---|---|

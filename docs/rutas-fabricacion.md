@@ -2,8 +2,9 @@
 
 Estas rutas desarrollan los bloques de la [organización espacial](distribucion-planta.md).
 Son recorridos funcionales candidatos, con escenarios de tiempos por operación.
-La dotación de equipos, las capacidades de espera y las dimensiones de
-puestos no están definidas. Cada bloque puede contener varias operaciones
+El recuento nominal de puestos se consulta en la distribución; no selecciona
+equipos. Las capacidades de espera y las cajas de puesto siguen sin completar.
+Cada bloque puede contener varias operaciones
 y amarres; una flecha no representa un transportador elegido.
 
 Su desarrollo en fichas y la comprobación de los amarres siguen el
@@ -122,23 +123,10 @@ cortes de la ruta.
 
 ## Culata
 
-**Definición lateral adoptada para el TFG.** Se mecanizan las huellas completas
-de las juntas de escape y admisión definidas en la
-[interfaz nominal](definicion-tecnica-piezas.md#interfaces-laterales-del-estudio).
-La preforma [PF-CUL-J](../data/cad/estudio/preforma-culata-juntas.step)
-conserva CUL-E-02 y las reservas de las otras operaciones. Los 2 mm normales
-se limitan al pad de sellado y al disco de referencia B; el resto de
-F004/F251 conserva el nominal colado. No se mecaniza una banda envolvente
-sin función ni se deja fuera parte de las juntas definidas.
-
-La herramienta es un plato funcional Ø63, cinco filos, esquina máxima
-0,8 mm, frente plano conservador Ø61,4, cuerpo de 50 mm, cuello Ø32,
-porta Ø50 y husillo Ø120. La ficha CoroMill 390 se usa como comparador;
-las envolventes son requisitos del conjunto de estudio, no un conjunto
-comercial seleccionado. Fusion comprueba cobertura de la reserva, cuerpo
-no cortante, aproximación y retirada. El colector de escape mantiene
-2 mm de separación respecto de la culata, o 1,5 mm tras descontar el
-perfil colado de 0,5 mm. No hay apoyo de brida omitido fuera de la junta.
+La reserva y recepción de PF-CUL-J se definen en el
+[suministro nominal](suministro-preformas.md#definición-lateral-adoptada-para-la-culata);
+las huellas de junta pertenecen a la [definición de piezas](definicion-tecnica-piezas.md#interfaces-laterales-del-estudio).
+CUL-01.3 usa un único plato funcional Ø63 para ambas huellas y los apoyos B.
 
 **Secuencia de CUL-01.3.** En CUL-A, sobre el plano inferior A terminado,
 localizar mediante el extremo y el lateral opuesto al corte. Mantener las
@@ -477,12 +465,13 @@ aplica las condiciones de dos consultas representativas a las longitudes de
 las zonas, con una pasada y el estado premecanizado supuesto para cada familia.
 No demuestra que ese estado exista ni incluye las entradas radiales, cambios
 de amarre o posicionamiento excéntrico; no es un ciclo de mecanizado.
-La [estimación tangencial del torneado](../data/fabricacion/cargas-torneado-ciguenal-preliminares.json)
+La [estimación tangencial preliminar del torneado](../data/fabricacion/cargas-torneado-ciguenal-preliminares.json)
 incluye la excentricidad en el momento y explora el ángulo de desprendimiento.
 Usa como referencia una resistencia específica de una categoría nominal de
 330 HB, fuera de la ventana hipotética de compra: no es una propiedad del lote
-ni una cota de fuerza. Faltan las otras componentes, los picos y la definición
-del montaje para ejecutar los casos de amarre.
+ni una cota de fuerza. Ese antecedente no contiene las otras componentes,
+los picos ni la definición del montaje; no sustituye los casos y comprobaciones
+posteriores enlazados en [CIG-02M](#desarrollo-pendiente-del-montaje-excéntrico-cig-02m).
 
 El lavado final se propone después de la corrección de equilibrado para no
 considerar limpia una pieza sobre la que aún se retira material. Debe
@@ -703,19 +692,9 @@ sus límites; no se vuelve a adoptar CoroBore de radio incompatible.
 El torno ST-30LY es comparador para extremos, sin atribuirle la capacidad de
 mecanizar muñequillas excéntricas. Esas muñequillas quedan en un solo torno
 excéntrico, de doble plato sincronizado y desplazado 44 mm, contrapesado.
-Su envolvente es la que contiene la estación M-R1 medida con la brida de
-Ø80 mm: entre platos ≥900 mm, volteo sobre bancada mayor que Ø523,555195 mm,
-volteo sobre carro ≥380 mm, dos lunetas de anillo Ø180 mm con carcasa
-Ø240 mm y la estación M-R1. El mínimo previo de volteo sobre bancada ≥520 mm
-no contiene ese relevo. El sólido completo pide más de Ø523,555195 mm de giro
-libre y deja 103,738276 mm³ de la brida Ø80 fuera del cilindro de radio
-260 mm, según el [exceso medido](../data/fabricacion/cierre-geometria-proceso.json#/intencion_3/exceso_radio_260).
-Una lectura del mismo sólido en Fusion 2706.1.17 da un radio de 261,777613 mm,
-dentro de la tolerancia de punto del modelador, y no cambia esa cota. Una
-brida de Ø69,650 mm cabría en el cilindro de radio 260 mm y no sustituye la
-brida medida. Los 350 mm eran la cota de la pieza sola y no contienen platos,
-contrapesos ni la estación M-R1. El acceso de herramienta sigue pendiente.
-Ninguna ficha comercial queda seleccionada. Las dos pasadas de los apoyos siguen siendo una hipótesis de
+La [envolvente y límites del montaje](#desarrollo-pendiente-del-montaje-excéntrico-cig-02m)
+se definen una sola vez en el cierre CIG-02M; ninguna ficha comercial queda seleccionada.
+Las dos pasadas de los apoyos siguen siendo una hipótesis de
 stock. Las muñequillas consumen las capas del premecanizado desarrollado
 hasta Ø60,6 mm; el acabado a Ø60,0 mm no forma parte de esa residencia.
 Ninguna de las dos sustituye la comprobación en cada estado. Se conserva el contorno autorizado de brazos/contrapesos y
@@ -784,336 +763,92 @@ duración si exige otro número de correcciones.
 
 ### Casos mecánicos, tiempos y condiciones de adopción
 
-La [definición operativa de casos](../data/fabricacion/casos-comprobacion-amarres.json#/definicion_operativa)
-relaciona todas las filas con pieza/estado, localización, apoyos, aprietes,
-cargas y posiciones críticas. Las cargas nuevas son supuestos explícitos
-con componentes axiales/radiales/tangenciales, no fuerzas medidas ni un kc
-trasladado de barra a forja. Las componentes se proyectan a ejes globales;
-se suma r×F una sola vez. Se conserva sensibilidad a ambos sentidos,
-fricción y precarga. El caso V no representa torneado, rectificado o voladizos.
-CIG-EXT y CIG-TOR conservan sus hipótesis de fuerza y no reciben las de
-CIG-EXC ni la fuerza específica de 330 HB. El equilibrio rígido de esas
-hipótesis, junto con CIG-DEB, CIG-TAL, CIG-TERM y CIG-RECT, está en
-[equilibrio-amarres-ciguenal.json](../data/fabricacion/equilibrio-amarres-ciguenal.json).
-No acredita capacidad. El contorno de forja del proveedor sigue sin medir.
-El asiento de estudio está en la preforma PF-CIG-02: brida Ø156×19,7 mm,
-presión media 2,072 MPa, y nariz Ø36×40 mm, presión media 4,421 MPa. Cada
-mordaza cubre 90°. El par de ese asiento sigue abierto. Sobre los extremos
-ya mecanizados, el tope de
-2 500 N cubre la axial mayorada de 1 000 N y la fricción a μ = 0,10 cubre
-el sentido opuesto. En CIG-TOR el par mayorado es 193,8 N·m sobre el apoyo
-de premecanizado Ø64,6 mm. A μ = 0,10 los dos platos suman 141,0 N·m y no
-lo cubren; a μ = 0,15 suman 211,5 N·m y sí. Un plato a μ = 0,10 aporta
-1 500 N axiales y no cubre los 2 000 N mayorados; los dos platos sí. Las
-dos lunetas igualan la radial mayorada de 3 000 N y no dejan reserva. El
-patín de estudio es un cuadrado de 20 mm, el ancho del anillo excéntrico:
-3,75 MPa con 1 500 N y 2,5 MPa con 1 000 N. No es un patín medido y la
-precarga no se sube. En
-CIG-RECT el par mayorado es 32,0 N·m en el Ø64 mm nominal y 30,0 N·m en el
-Ø60 mm. A μ = 0,10 los dos platos suman 94,0 N·m; la nariz sola aporta
-17,0 N·m y no cubre el par del apoyo. Una luneta de 1 000 N no cubre la
-normal de muela de 1 500 N. El caso no fija cuántas lunetas hay, así que
-no se suma un par. En CIG-TAL las dos V a μ = 0,10 suman 960 N y no cubren
-el avance escrito de 1 358 N. El tope de 2 500 N cubre la componente X
-máxima, 926,412 N. En CIG-DEB la fricción de una V a μ = 0,10 es 480 N y
-cubre, por separado, el corte mayorado de 54 N y el chorro de 50 N. La
-guía de UT-CIG-DEB-01 se diseña con el muelle en la dirección del contacto.
-Los 40 N son la consigna del muelle: el rozamiento no está medido y la
-inducción no se libera. CIG-TERM
-deja en cada secuencia ocho apoyos radiales y reacción axial nula en el
-extremo libre. Los 5 000 N y el chorro de 200 N no entran: 0,45 MPa no es
-una fuerza y el peso no se reparte. CIG-EXC conserva su cierre y no se
-recalcula. Esos casos elásticos están escritos y no se ejecutan.
+Los [casos de amarre](../data/fabricacion/casos-comprobacion-amarres.json#/definicion_operativa)
+son dueños de estados, contactos, cargas, posiciones y condiciones de contorno.
+El [equilibrio del cigüeñal](../data/fabricacion/equilibrio-amarres-ciguenal.json)
+comprueba sus hipótesis rígidas; no acredita capacidad ni deformación tras descargar.
+CIG-EXT, CIG-TOR, CIG-TAL, CIG-DEB, CIG-TERM y CIG-RECT conservan casos propios:
+el equilibrio entre V no sustituye el torneado, rectificado o montaje excéntrico.
+Fricción, contactos de forja y luneta, fuerza real del talón y ducha no se
+obtienen de dimensiones o presiones de catálogo. Sus límites permanecen en
+los registros dueños y en [rigidez de amarres](rigidez-amarres.md).
+Los modelos elásticos escritos no se han ejecutado. El cierre nominal de
+culata excluye cargas, rigidez y FEM según el [alcance de la fase](contexto-fabricacion.md#alcance-del-cierre-nominal-de-culata).
 
-La búsqueda de fichas del 2026-11-06 está en
-[busqueda-huecos-catalogo-2026-11-06.json](../data/fabricacion/busqueda-huecos-catalogo-2026-11-06.json).
-Esas fichas no miden el forjado del proveedor, el patín ni el rozamiento
-del talón, y no dan la ducha. Atling da a la luneta AX7 un agarre
-de 45–320 mm y un rodillo de Ø62 mm; eso no es el contacto con el muñón.
-Röhm da a la mordaza blanda AB de plato 125 una longitud de 62 mm, una
-altura de 38 mm y un ancho de 26,5 mm; es la cota de la mordaza, no el
-agarre de esta forja. Kempf, en el GMO, deja que la fuerza del muelle
-determine en gran parte la rebaba y publica conductos desde Ø0,8 mm; no da
-40 N ni guía ni rozamiento. Una segunda búsqueda con Exa abre el
-folleto ALFING BAZ-2: vigila el caudal de temple y publica 700 mm, 200 mm
-y 30 kg, sin orificios ni dirección, y esa longitud no cubre la caja de
-726,7 mm.
+Los [totales de ruta](../data/fabricacion/tiempos-ruta-estudio.json#/totales)
+son la referencia numérica de residencia y ocupación por recurso. Culata
+consume CUL-01.3 con PF-CUL-J; cigüeñal consume el premecanizado desarrollado
+de CIG-02M hasta Ø60,6, excluyendo el antecedente axial y el acabado a Ø60,0.
+El [escenario térmico](../data/fabricacion/tiempos-ruta-estudio.json#/escenario_bano_horno_calculado)
+añade R por separado. No se suman de nuevo subtotales históricos.
 
-Los modelos mecánicos anteriores no calculan la deformación que queda tras
-descargar. No condicionan el cierre nominal de culata: cargas, rigidez y
-estructuras están fuera de este encargo. El protocolo histórico del JSON
-conserva, para esos modelos, propósito, estados, condiciones de contorno,
-salidas, equilibrio, refinamiento y sensibilidad. No se han generado mallas
-ni resuelto esos modelos. Los medios disponibles
-y la licencia Ansys no acreditada constan en el contexto; no se trasladan
-mallas de la culata anterior. Ningún útil se declara capaz.
+Cada fila separa corte, aproximación, cambios, manipulación y control.
+La preparación se amortiza por lote, sin descontar agrupaciones no definidas;
+la sensibilidad 0,8–1,5 explora duración y no cubre errores de modelo o colisiones.
+En lavado CIG, la residencia de cada pieza es la del ciclo de seis; la
+ocupación específica divide ese ciclo entre seis. La formación de lote añade
+espera: con llegadas equiespaciadas cada a segundos, media 2,5a y máximo 5a.
+No se fija a. Quedan fuera colas, retención y transporte interpuesto sin definir.
+Sumar residencias de recursos distintos no produce una cadencia de planta.
+El [recuento de puestos](distribucion-planta.md#recuento-nominal-de-puestos)
+consume las ocupaciones y mantiene los términos abiertos; no selecciona equipos.
 
-Cada operación tiene cuatro auxiliares separados. Los intervalos 0,8–1,5
-veces el nominal exploran duración, sin cubrir colisiones ni errores de modelo.
-Preparación se reserva por fila y se amortiza en lotes de lanzamiento de 20
-para recursos individuales; en lavado CIG el lote es seis. Se conserva
-preparación independiente incluso cuando compartirla pudiera reducirla.
-El resultado de tiempos no selecciona dotación industrial ni personal.
-El [recuento de estudio por puesto](distribucion-planta.md#recuento-nominal-de-puestos)
-usa estas residencias y conserva sus términos abiertos.
-
-La residencia secuencial sin colas de la culata es **3.854,874 s por pieza**
-(con 2.534,874 s de ocupación de centro de mecanizado y 450 s/pieza de preparación amortizada).
-La suma del
-cigüeñal que consume el premecanizado desarrollado de CIG-02M es 12028,885 s.
-Con el R de estudio, 26664,863 s, da 38693,748 s. El antecedente secuencial
-que todavía llevaba la fila axial es 6631,741 s y no se suma. Tampoco entra
-la residencia de 6732,099 s del acabado a Ø60,0 mm: su corte de más es
-758,266 s, no un segundo premecanizado. La preparación amortizada añade respectivamente 465 y 1020 s/pieza
-de ocupación equivalente distribuida entre recursos, no residencia de cada
-pieza en la primera tanda. El lavado CIG ocupa 202 s por ciclo de seis:
-residencia de cada pieza 202 s y ocupación específica 33,67 s/pieza. Para
-llegadas equiespaciadas cada a segundos, la espera de formación de lote es
-2,5a de media y 5a máxima; no se fija a ni se simula la planta. La ocupación
-por recurso se conserva en el resultado, sin sumar máquinas distintas como
-si fueran una sola ni convertir residencia en cadencia.
-
-La estimación cubre recepción, corte, manipulación y controles propuestos,
-desbarbado, inducción/temple, rectificado, equilibrado, lavado y salida;
-no cubre colas, retención ni transporte interpuesto no definido. El límite
-dominante de culata es el tiempo de ocupación en centros de mecanizado
-(2.534,874 s/pieza: 38 centros nominales y 45 como escenario con disponibilidad
-del 85 % y calidad del 98 %, suponiendo rendimiento de velocidad del 100 %).
-Estas cifras no incluyen la preparación amortizada; son puestos equivalentes,
-no una selección de máquinas ni una capacidad industrial demostrada.
-El tiempo de cigüeñal incluye montaje excéntrico, control interior, receta térmica y R.
-La definición lateral de culata queda adoptada para continuar el estudio de
-implantación. Su puesta a punto industrial pertenece a una fase posterior.
-
-Recalcular desde las entradas y las fuentes guardadas:
+Reproducción de los tiempos desde las entradas guardadas:
 
 ```powershell
 & scripts/uv.ps1 run --locked python scripts/calcular_ruta_completa.py
 ```
 
-Los subtotales parciales anteriores conservan su función de antecedente;
-no se suman otra vez al escenario. Este desarrollo incorpora las seis
-intenciones del encargo como propuestas y escenarios condicionados, sin
-atribuir resultados físicos, cerrar FEM o modificar los requisitos.
-
 ## Desarrollo pendiente del montaje excéntrico CIG-02M
 
-La [lectura específica en Fusion](../data/fabricacion/geometria-montaje-excentrico-fusion.json)
-reidentifica preforma y objetivo por cuerpo, caras y volumen; los originales
-no se modificaron. Hay dos fases de eje colineales, 0/180/180/0; las cuatro
-orientaciones de carga de CIG-EXC no son cuatro fases distintas. El tramo
-cilíndrico de cada muñequilla mide 38 mm; eso no acredita hombros, radios ni
-acceso del portaherramientas.
+Este apartado distingue el cierre nominal de estudio de su cualificación física.
+La [geometría](../data/fabricacion/geometria-montaje-excentrico-fusion.json)
+conserva estados, transformaciones y pruebas; la
+[comprobación reproducible](../data/fabricacion/comprobacion-montaje-excentrico.json#/cierre_areas_B_D_E_F)
+conserva el cierre B/D/E/F y sus hipótesis. Se reproduce con
+`scripts/calcular_montaje_excentrico.py`. Las firmas identifican la revisión
+medida; no acreditan revisiones posteriores ni permiten reutilizar Fxxx sin contraste.
 
-La [comprobación reproducible](../data/fabricacion/comprobacion-montaje-excentrico.json)
-compara las firmas y ordena las cuatro muñequillas por X.
+La secuencia de estudio es M1 → M4 → M2 → M3, con dos fases colineales
+0/180/180/0. Las cuatro orientaciones de carga de CIG-EXC no son cuatro fases
+distintas. El cambio se hace con husillo detenido y enclavado, manteniendo
+ambos extremos capturados y al menos tres apoyos cerrados. Una luneta fija
+sobre el eje principal impide el giro excéntrico: se requieren apoyos orbitales.
 
-Los estados hipotéticos de entrada CIG-02M y tras cada muñequilla están en
-`estados_hipoteticos`. Sus STEP y su F3D se retiraron del árbol. Esa medida
-conserva los extremos y enlaces de la preforma: no constituye preparación
-vigente ni sustituye los originales.
-
-La serie anterior de propuesta A, el F3D y los cinco STEP que estaban en la
-raíz de `estudio/estados-ciguenal-propuesta-A/`, se retiró del árbol. No es
-la serie medida en `estados_propuesta_A` ni se suma a sus masas.
-
-La propuesta A tiene cinco estados derivados con preparación y cajeras,
-entrada y salidas de muñequillas en orden 1→4→2→3. El conjunto vigente está en
-[reserva-local](../data/cad/estudio/estados-ciguenal-propuesta-A/reserva-local/estados-propuesta-A.f3d)
-y sus cinco STEP. Propiedades y pruebas están en `estados_propuesta_A` del JSON
-de geometría. Los H0–H4 de esa serie anterior quedan como antecedente funcional de la
-criba B y de sus masas, recuperables en el historial. No son los estados de
-esta propuesta ni se suman.
-Las masas nuevas usan 7.800 kg/m³ homogéneos; centros e inercias están en
-el JSON dueño. Cada reimportación devuelve un sólido conectado y conserva
-el objetivo por diferencia booleana vacía. La diferencia de volumen máxima
-es 17,356 mm³ (4,72×10⁻⁶ relativo); no se afirma identidad exacta del STEP.
-SHA-256 comprueba originales intactos.
-
-La preparación propuesta pasa a Ø154 en brida X=[−658,7;−642], cara
-X=−658,7, y Ø34 en nariz X=[−76;72]. Cuatro cajeras de 20×8×1,5 mm
-abiertas desde esa cara, con centros transversales a radio 60, conservan
-el objetivo. Son cotas de estudio, sin capacidad acreditada.
-La [reserva de recepción](suministro-preformas.md#geometría-y-variaciones)
-se mide respecto al objetivo: 1,20 radial y 2,40 axial después de descontar
-variación y descentrado; no exige conservarla después de preparar.
-Ø155/35 no garantiza limpieza en el bruto mínimo. Ø154/34 deja 0,20 mm
-radial de saneado respecto a la envolvente mínima Ø154,4/34,4; la cara
-−658,7 deja 0,40 axial frente al mínimo −659,1. Esto no demuestra limpieza
-física: verificar recepción, alineamiento, piel e incertidumbre antes del uso.
-La nariz deja 0,40 axial frente al mínimo 72,4. El tramo de contacto candidato
-[32;72] mide 40 mm; las huellas cargadas quedan para B. No se añaden centros.
-
-Los enlaces se recortan contra el offset exterior normal de 0,30 mm del
-objetivo existente, dentro de ventanas limitadas al cilindro medido y
-3,2 mm por lado en principales, 1,2 en muñequillas. Las ventanas exactas
-y las pruebas de disponibilidad y conservación de reserva están en el JSON.
-Los brazos fuera de ellas permanecen intactos. En cada ventana se prueba
-que no falta material de esa envolvente antes ni después de retirar y que
-la retirada no intersecta el objetivo. No se prolonga una pasada cilíndrica
-sobre los enlaces. El radio cóncavo del objetivo es 1,5 mm y el offset deja
-R1,2: SNMG r1,6 no puede terminar ese contorno. Intervención mínima de
-estudio: mantenerla para desbaste cilíndrico y usar punta r0,8 para enlaces;
-la geometría local permite el radio, pero mango, flancos y acceso completo
-siguen pendientes en C. No se adopta aún una referencia comercial nueva.
-
-Existe una excepción en la transición del quinto apoyo a nariz: al ampliar
-la ventana hasta X=−77,3 faltan ya en la preforma 66,991 mm³ del offset.
-La propuesta termina su ventana en X=−80,5 y conserva la transición para
-CIG-02E. El final sigue contenido; no se acredita 0,30 normal allí ni se
-modifica el requisito para aparentar cumplimiento. A cierra construcción,
-propiedades y conservación geométrica en las ventanas; sigue abierta la
-reserva/acabado de esa transición extrema y el presupuesto metrológico de
-transferencia. La comprobación `transicion_quinto_apoyo` del JSON dueño
-identifica un cono, no un acuerdo R1,5: preforma X=[−80,5;−76], R34,5→R30;
-objetivo X=[−78;−76], R32→R30. Ambos siguen r=−x−46 mm.
-La reserva normal nominal del cono final es cero. CIG-04 ordena no invadir
-acuerdos: no se extiende aquí la reserva radial 0,30±0,05 del muñón ni
-su Ra. El cilindro con reserva R32,3 encuentra ese cono en X=−78,3;
-esa intersección geométrica no acredita una salida de herramienta.
-Asignarlo a CIG-02E no resuelve el saneado: cualquier retirada sobre el
-cono coincidente elimina objetivo. El usuario autorizó resolverlo por
-criterio de ingeniería: se desarrolla reserva local para tornearlo, sin
-cambiar el objetivo final. El derivado y su presupuesto se definen en
-[suministro](suministro-preformas.md#reserva-local-de-la-transición-del-quinto-apoyo).
-Se cierra el diagnóstico de reserva y alcance de CIG-04; no el acabado
-físico ni A. La serie vigente de cinco estados incorpora ya esta reserva en
-`data/cad/estudio/estados-ciguenal-propuesta-A/reserva-local/`; la anterior
-se conserva. Se regeneran masas, centros e inercias en `estados_propuesta_A`
-del JSON dueño. Cada estado y su reimportación conservan objetivo íntegro,
-un sólido conectado y 21 puntos interiores de las normales del cono.
-Originales verificados por SHA. Los cinco anillos ideales se recomprueban
-contra los cinco STEP nuevos: las 25 intersecciones son vacías. Esta prueba
-no acredita fijaciones, capacidad ni transferencia de referencias.
-
-Tool Library, perfil default autenticado, permitió seleccionar SDJCR 2020K 07
-(catálogo 5749569) y añadir DCMT 07 02 08-PM 4335 mediante su conexión CSW;
-indica 1/1 insertos. La ficha del conjunto confirma RE=0,7938 mm,
-ángulo 55°, espesor 2,38125 mm, círculo inscrito 6,35 mm, incidencia 7°
-y ángulo de posición 93°. El catálogo del mango muestra sección 20×20,
-longitud 125 y anchura funcional 25 mm. Es un candidato real de radio
-nominal 0,8, compatible en tamaño con R1,2; no se hereda sin contraste
-el avance del desbaste. La exportación STEP básica y detallada aparece
-deshabilitada en esta sesión. No hay conjunto comercial importado ni
-prueba de acceso de sus flancos, mango y torreta en Fusion. La criba propia
-de envolventes, en `acceso_herramienta_local`, usa las cotas
-guardadas del catálogo y dejó `reserva-local/herramienta-envolventes.step`;
-no es CAD del fabricante. La esfera de punta r0,7938, separada 0,01 mm,
-no intersecta el objetivo en 21 puntos del cono, cuatro puntos de muñequillas
-y 28 de enlaces finales; tampoco la reserva en 17 puntos de enlaces R1,2
-de H4 reimportado. Son muestras locales, sin barrido continuo ni entrada/salida.
-Las cajas de plaquita y mango incluyen vacío por posición de punta y forma
-de cabeza desconocidas y presentan intersecciones: no permiten demostrar
-acceso ni concluir imposibilidad. Resultados y dimensiones en
-`acceso_herramienta_local` del JSON dueño. El siguiente paso es reducir esas
-envolventes con posición punta–cabeza comprobada y verificar recorridos sobre
-los estados; la torreta sigue sin dimensiones ni conclusión de acceso.
-
-#### Acceso con cabeza comercial y límite físico
-
-La sesión autenticada de ToolLibrary permite recuperar el STEP detallado
-del [SDJCR 2020K 07](https://toollibrary.sandvik.coromant.com/#/detail/catalog/5749569).
-Se conserva el archivo original descargado y su SHA-256 en
-`recorrido_sdjcr_comercial` del JSON dueño. Fusion verifica dos sólidos y
-la esquina activa: ya no se depende de las cajas simétricas anteriores.
-El STEP contiene una plaquita de referencia r0,396875; la elegida es
-r0,79375 (0,7938 redondeado en la consulta anterior). Se obtiene su centro
-conservando vértice teórico y tangentes. Esto ubica el mango; no demuestra
-la geometría completa de la plaquita elegida ni su asiento bajo carga.
-
-`recorrido_sdjcr_comercial` comprueba 6.960 poses de cabeza sobre
-los cinco estados: intervalo cilíndrico parcial, aproximación y
-retirada radial. No incluye los arcos de enlace ni pasadas de desbaste.
-El diagnóstico del mismo JSON aísla la intersección con el objetivo
-final, H4 y cinco anillos ideales y ensaya dos orientaciones físicas del
-mismo mango. El caso M1, X=−526 mm, radio del centro de punta 31,09375 mm,
-ángulo relativo 210°, intersecta el objetivo en 732,686 mm³ con la primera
-orientación. La segunda orientación tampoco resuelve el recorrido completo:
-el máximo contra objetivo sigue siendo 3.099,345 mm³ en cada muñequilla.
-Este choque es de cabeza real contra material final y no un falso positivo
-de caja ni una interferencia únicamente con bruto por retirar. El recorrido
-ensayado queda rechazado. No se afirma que toda orientación posible del
-conjunto sea imposible.
-
-En el diagnóstico no hay intersección cabeza/anillos ideales en las poses
-muestreadas. Los pasos son 30° y menos de 2 mm axiales; las entradas/salidas
-usan cinco radios discretos. Una colisión aislada basta para rechazar esa
-pose. La ausencia de colisión entre muestras no prueba barrido; no se
-asigna una holgura continua sin distancia mínima y cota de movimiento entre
-muestras. Faltan plaquita elegida, enlaces y montaje completo, incluida
-torreta; C sigue abierta por impedimento físico demostrado en esta solución.
-
-Corrección mínima propuesta: SDJCR/L 1212K 07, sección 12×12, WF16 y LF125,
-con el mismo tamaño de plaquita DC..0702.., identificado en la tabla de
-catálogo enlazada en el JSON. Reduce WF respecto al 2020 y permite estudiar
-ambos sentidos sin cambiar la pieza. Es candidato, no sustituto validado:
-requiere cotas de cabeza propias, acceso a ambos hombros y rigidez del mango
-menor. No se reduce arbitrariamente la cabeza del STEP 2020 para declararlo
-viable. La capacidad mecánica y los tiempos quedan condicionados.
-
-#### Definición vigente de C y causa del fallo
-
-La auditoría está en
-`redefinicion_C` del JSON geométrico.
-Sus entradas firmadas, pruebas y resultados únicos están ahí. Verifica transformaciones de ocurrencias
-identidad en el STEP y el objetivo, y comprueba la transformación del centro
-de punta en cada pose. No se ha encontrado un error de orientación o unidades
-que explique las colisiones anteriores.
-
-Sí se corrige su alcance: las caras cilíndricas objetivo miden 38 mm; los
-ensayos anteriores excluían 1,2 mm por extremo sin fundamento geométrico y
-sus aproximaciones partían de esos extremos interiores. Por tanto, eran
-recorridos parciales. El choque interior conserva validez. La auditoría
-recorre ahora M1 de X=−545 a −507 mm con paso de 0,5 mm y ambas orientaciones
-en cada posición, a 30° angulares. En nueve muestras, X=−528 a −524 mm,
-ninguna orientación queda libre durante la vuelta muestreada. No se afirma
-que esos extremos sean fronteras exactas de una zona continua.
-
-En X=−526 mm y 210°, la intersección de 732,686 mm³ queda en
-X=[−503,500;−501,483] mm: invade la mejilla situada al otro lado del cilindro,
-que acaba en X=−507. El mango se prolonga axialmente hacia esa mejilla cuando
-la punta alcanza el centro del tramo. El fallo afecta a la cabeza/mango;
-reducir solo el radio de punta no lo resuelve. La ubicación de punta r0,79375
-se infiere del arco r0,396875 y las tangentes conservadas: sigue pendiente
-confirmar la plaquita elegida como parte del conjunto, sin atribuir al STEP
-una plaquita que no contiene.
-
-La definición de cierre de C pasa a ser:
-
-| Comprobación | Qué debe demostrar | Diagnóstico vigente |
+| Área | Decisión y límite de estudio | Evidencia dueña |
 | --- | --- | --- |
-| C1 · superficies | Cilindros íntegros, ambos enlaces y reservas por operación; transición de CIG-02E separada | Cuatro cilindros identificados; en M1, rampa exterior (`E1+E2`), barrera neutra en las 9 capas radiales hasta H4, ascenso accesible por el acuerdo de H4 ($\theta \in [0^\circ,\,32,7436^\circ]$, $\xi^* = 0,649061\text{ mm}$) y volumen inaccesible en sombra bajo el techo $r = 32,60\text{ mm}$ ($222,011449\text{ mm}^3/\text{hombro}$) cuantificados en `c_pendientes_c1_c6_1212`, con traslación verificada a M4, M2 y M3 ($0,0\text{ mm}^3$ contra `state_out`) |
-| C2 · conjunto | Plaquita elegida, asiento, cabeza, mango, salida y sujeción en el mismo sistema, con mano y giro compatibles | Conjunto comercial `SDJCR 1212K 07-S` (`5749426`) + `DCMT 07 02 08-PM 4335` (`7080700`, STEP oficial del fabricante importado en `reserva-local`) + tornillo `5513 020-03` (`M2.5`, llave `5680 051-02` `7IP`, $TQ = 0,9\text{ N·m}$) y fijación 3-2-1 del mango $12\times 12\text{ mm}$ ($L = 60\text{ mm}$) verificados en BRep con holgura $0,000000\text{ mm}$ en asiento basal, paredes a $7^\circ$ y cono del tornillo (`c_pendientes_c1_c6_1212`) |
-| C3 · acabado | Acceso a cada punto para toda una vuelta y conexión segura entre corte, entrada y retirada | Con `DCMT 07 02 08-PM 4335` ($r_\varepsilon = 0,79375\text{ mm}$), cilindro $r = 30,00\text{ mm}$ hasta la barrera del collar de H4 ($\xi_{\text{prog}} = -0,161661\text{ mm}$) más conexión `R1+R2` al corredor $R_c = 33\text{–}100\text{ mm}$, y barrido completo $0^\circ\text{–}90^\circ$ del acuerdo $R = 1,50\text{ mm}$ frente a `ciguenal-estudio.f3d` ($0,0\text{ mm}^3$ de intersección en plaquita y mango) comprobados en `c_pendientes_c1_c6_1212` |
-| C4 · desbaste | Pasadas intermedias: filo dentro del volumen a retirar, resto libre y material protegido intacto | Apertura/avance (`c4_apertura_filo_completo_1212`), rampa `E1+E2`, retirada `R1+R2` y relevo 3-2-1 (`c4_enlaces_retirada_relevo_1212`), más las 9 capas radiales hasta la barrera dura de H4, tramo accesible del acuerdo de H4, descarte de guiñada $\psi \in [4^\circ,\,6^\circ]$ y traslación BRep a M1, M4, M2 y M3 (`c_pendientes_c1_c6_1212`) comprobados; la [sombra reconstruida sobre los ocho hombros reales](../data/fabricacion/cierre-geometria-proceso.json#/intencion_3/sombra) mide 222,011448729 mm³ por hombro e intersecta 0 mm³ con el final |
-| C5 · montaje | Paso frente a apoyos activos, carcasas, fijaciones y torreta; margen entre muestras o barrido | El [barrido medido de M-R1](../data/fabricacion/cierre-geometria-proceso.json#/intencion_3), con útil comercial, cuello, bloque 3-2-1 y brida Ø80 completos, da 0 mm³ frente a los anillos activos y las cinco carcasas Ø240×20 en M1/M4/M2/M3. Holguras mínimas acotadas: anillos 26,390804–26,460140 mm; carcasas 16,726116–16,809510 mm; parte no cortante frente a toda fase de la pieza final 0,620680–0,630370 mm. La plaquita conserva el cierre C1–C4 y añade 405 poses vacías por muñequilla. Unidad funcional nominal; no torreta comercial seleccionada. El [registro de páginas del 2026-11-06](../data/fabricacion/cierre-geometria-proceso.json#/intencion_3/consulta_comercial) no trae plano de disco exterior, espesor y útil 12×12; Exa no estaba disponible en esa consulta |
-| C6 · corte | Cargas y condiciones compatibles con material, perfil, salida y rigidez | Fuerzas de Kienzle en 3 componentes ($F_c, F_f, F_{p,\text{eff}}$ con efecto de radio de punta) y flexión del mango $12\times 12\text{ mm}$ ($E = 210\text{ GPa}$, $R_{p0,2} = 850\text{ MPa}$, $L = 60\text{ mm}$) cuantificadas en `c_pendientes_c1_c6_1212` ($\delta_b = 0,0185\text{–}0,0222\text{ mm}$, $\sigma_{\text{tot}} \le 24,09\text{ MPa}$, $SF \ge 35,3$ en $a_p = 0,25\text{–}0,30\text{ mm}$, y frontera del rompevirutas `-PM` frente a `-PF`) |
+| A · referencias | Conservar ejes, excentricidad y fase entre estados; medir antes y después de transferencia y descarga | [Presupuesto A/C](../data/fabricacion/geometria-montaje-excentrico-fusion.json#/transferencia_referencias_AC) |
+| B · agarre y apoyos | El cierre con las cargas de C6 sustituye el déficit de par del corte pesado hipotético. No se aumenta el apriete para hacer cumplir. El reparto torsional y los cambios de anillos están calculados, sin cualificación física | [Cierre B/D/E/F](../data/fabricacion/comprobacion-montaje-excentrico.json#/cierre_areas_B_D_E_F) |
+| C · acceso y corte | SDJCR 1212K 07-S: 04-PM para premecanizado; 08-PM para el escenario de acabado. Invertir la orientación requiere retirar al corredor y relevar con M-R1; una orientación fija no cubre el cilindro | [C1–C6](../data/fabricacion/geometria-montaje-excentrico-fusion.json#/c_pendientes_c1_c6_1212) |
+| D · contrapesado | Dos planos y estados H0–H4, con nominal de 240 rpm en intervalo de estudio 180–300 rpm. No interpretar las rpm calculadas sin contrapeso como velocidad admisible | [Cierre B/D/E/F](../data/fabricacion/comprobacion-montaje-excentrico.json#/cierre_areas_B_D_E_F) |
+| E · envolvente | Unidad funcional M-R1 con brida Ø80; no es una torreta comercial seleccionada ni se atribuye al Haas ST-30LY | [Montaje completo](../data/fabricacion/cierre-geometria-proceso.json#/intencion_3) |
+| F · tiempos | El total consume solo el premecanizado a Ø60,6, dejando reserva para inducción y rectificado. El acabado a Ø60,0 se conserva como escenario separado | [Tiempos desarrollados](../data/fabricacion/tiempos-ruta-estudio.json#/ciguenal_sin_montaje_excentrico_acreditado/propuesta_excentrica_desarrollada_A_F) |
 
-La unidad cilíndrica de desbaste de M1 ya está incorporada más adelante y
-no depende de repetir esta auditoría. Los subcriterios técnicos de C1–C6
-con el candidato `SDJCR 1212K 07-S` quedan cuantificados y cerrados en su
-frontera geométrica y mecánica en `c_pendientes_c1_c6_1212` (al final del
-bloque C4), conservando las verificaciones previas de estados y anillos sin
-regenerar preformas ni modificar los requisitos de la pieza.
+C1–C6 comprueba superficies y reserva, conjunto comercial, acabado, pasadas
+intermedias, montaje y fuerzas/rigidez del mango en su frontera de estudio.
+Los barridos guardados distinguen muestreo, booleanos y holguras: una
+intersección nula en poses discretas no garantiza por sí sola un barrido continuo.
+La [sombra de los ocho hombros](../data/fabricacion/cierre-geometria-proceso.json#/intencion_3/sombra)
+queda fuera del objetivo final; no ordena cambiar la preforma.
+El rompevirutas -PM tiene límites de catálogo en pequeñas profundidades y
+avances: -PF queda como alternativa que requiere contraste, sin sustitución automática.
 
-La alternativa concreta comprobada es **SDJCR 1212K 07-S**, catálogo
-[5749426 de ToolLibrary](https://toollibrary.sandvik.coromant.com/#/detail/catalog/5749426),
-con STEP detallado oficial conservado y firmado. Es distinta de la propuesta
-anterior sin sufijo; no se le asigna automáticamente su WF16. El nuevo STEP
-contiene una transformación de la plaquita respecto al mango, aplicada antes
-de obtener la esquina activa. No se escala la cabeza del 2020.
+La envolvente funcional única exige entre platos ≥900 mm, volteo sobre bancada
+mayor que Ø523,555195 mm y sobre carro ≥380 mm; sincronismo C1–C2 ≤±0,002°,
+bloqueo en θ=0°, dos anillos Ø180 con carcasas Ø240 y estación M-R1 indexable
+0/180° en Rc=100 mm. El mínimo anterior Ø520 no contiene la brida Ø80 medida.
+La [brida Ø69,650](../data/fabricacion/cierre-geometria-proceso.json#/intencion_3/brida_dentro_de_260)
+es una alternativa geométrica que no sustituye ese montaje. No hay margen
+físico añadido a la envolvente medida ni máquina comercial seleccionada.
 
-La criba del JSON geométrico comprueba su mango contra objetivo
-final en M1: 77 posiciones de paso 0,5 mm, 12 fases angulares y dos
-orientaciones, 1.848 poses. Cada posición tiene una orientación sin
-intersección en las muestras. Asignar una orientación a cada mitad, con
-cambio en X=−526, también da intersección nula; hay muestras con ambas
-orientaciones libres entre X=−537 y −515. Esto elimina el bloqueo de cabeza
-del 2020 en la prueba comparable y convierte al 1212K 07-S en candidato
-prioritario de C, cuyo cierre de detalle para C1–C6 se documenta en los
-apartados siguientes.
+Los ensayos SDJCR 2020, cabeza fija y M-R2 co-radial estrecho se conservan en
+el JSON geométrico como descartes: interferencia de cabeza/mango, falta de
+cobertura con orientación única o colisión de la estación pasiva. Las auditorías
+corrigieron recorridos parciales sin invalidar los choques realmente observados.
+Las referencias A/C y las pruebas C4 previas permiten interpretar cómo se
+obtuvo el cierre; sus tiempos y diagnósticos intermedios no son estados vigentes.
 
-#### Transferencia medible y aceptación de estudio A/C
+### Transferencia medible y aceptación de estudio A/C
 
 El presupuesto propuesto se calcula con
 `scripts/calcular_transferencia_excentrico.py` y se guarda únicamente en
@@ -1167,671 +902,77 @@ catálogo del instrumento por separado no acreditan esa capacidad. Quedan
 cerrados la formulación y las sumas del presupuesto propuesto; siguen
 abiertos su cumplimiento físico, contactos y repetibilidad.
 
-La transferencia propuesta para B mantiene ambos extremos sujetos y el
-giro parado mientras un soporte sustituto toma carga antes de retirar el
-anterior. Medir el eje principal sobre dos apoyos premecanizados separados,
-la posición axial respecto a la cara preparada y la fase por el vector del
-eje principal al centro de una muñequilla. Ajustar y verificar en ambos
-extremos la excentricidad y fase antes de girar; repetir tras indexar y
-tras descargar. Para CIG-02E, tomar primero ambos apoyos y el tope axial,
-verificar la transferencia y solo entonces liberar el extremo a cortar.
-Esta es una secuencia condicionada: faltan contactos que permitan ejecutarla
-y capacidad metrológica acreditada. El procedimiento y presupuesto propuestos
-se concretan arriba; no se acredita repetibilidad.
-
-La propuesta calculable de preparación y B está en `propuesta_contactos_B`
-del JSON de geometría y `propuesta_B` de la comprobación enlazados arriba.
-
-`propuesta_contactos_B` comprueba originales por SHA-256 y trabaja con cuerpos temporales. Sus
-cotas Ø155/35 y cara −659,2 quedan como antecedente nominal de B,
-sustituidas para los estados de A por la preparación anterior. No se
-trasladan sus contactos ni resultados resistentes a las nuevas huellas sin
-recomprobar. CIG-02E retira las cajeras antes de llegar al objetivo, después
-de transferir eje y fase a los apoyos. La geometría no demuestra resistencia
-del labio, saneado real ni repetibilidad.
-
-El contraste externo propone Ø154,4/34,4: coincide con la envolvente mínima,
-pero no deja saneado radial garantizado; por eso no se adopta. Tampoco se
-adoptan reparto entre tres perros, tensiones supuestas 100/65 MPa, apoyo
-único ni presupuesto de excentricidad con sumandos sin asignación unívoca.
-Se mantiene el contraste conservador de un diente a par total y las parejas
-de apoyo como hipótesis B, pendientes de equilibrio completo y resistencia.
-
-La variante B usa discos partidos con alojamiento excéntrico del apoyo
-principal: el rodamiento exterior gira sobre el eje de muñequilla y el
-casquillo interior acompaña al eje principal a radio 44. Una transmisión
-mecánica común impone fase con los platos; no se atribuye seguimiento a una
-luneta fija. Se concretan cinco posiciones de anillo, ancho 20 y radio
-exterior 90, con pared geométrica mínima y márgenes axiales guardados en
-el JSON. Fusion da intersección nula anillo/pieza en los 25 pares de estado
-y posición. Esto cubre solo los anillos ideales en posición nominal, sin
-carcasas, cierres, transmisión ni herramienta. El agujero geométrico Ø64,7
-deja 0,05 radial sobre Ø64,6: sirve para comprobar envolvente, **no es un
-ajuste funcional acreditado**. Requiere casquillo regulable y verificación
-del juego, deformación y fase; ese juego no puede adoptarse como error
-aceptable de posición.
-
-En orden 1→4→2→3, las parejas activas son apoyos 1–2, 4–5, 2–3 y 3–4.
-Los restantes permanecen capturados pero descargados radialmente; el cálculo
-no reparte la carga entre cinco restricciones rígidas. Las reacciones y
-presiones proyectadas se calculan para los 6 kN de corte mayorado, sin
-confundirlas con el equilibrio completo que incluirá peso, precarga e
-inercias. En cada traslado: parar, retirar herramienta, mantener las dos
-pinzas, cerrar la nueva pareja y verificar toma de carga antes de descargar
-la anterior. Para reindexar 180°, descargar los anillos, mantener ambas
-pinzas, ajustar solidariamente las excéntricas y volver a tomar carga;
-verificar fase y eje en ambos extremos antes del giro. El bloqueo y la
-medición de esa transmisión siguen sin representar: B permanece abierta.
-
-El arrastre propuesto utiliza dientes axiales en las cajeras, con flancos
-para ambos sentidos. Cada diente se contrasta con todo el par estático de
-corte, usando el radio mínimo de su huella, sin asumir reparto entre dientes
-ni platos. La presión media calculada no demuestra arrancamiento del labio,
-resistencia del diente, fijación, holgura ni par de aceleración y frenado.
-La precarga axial debe mantener el asiento en arranque y parada; no se
-dimensiona a partir de esta presión tangencial. La dependencia siguiente
-es resolver ese labio y la fijación junto con el ajuste del casquillo y la
-transmisión común; aumentar el apriete no sustituye esas comprobaciones.
-
-La fricción ideal sigue sin superar el corte supuesto: además de los
-181,8 N·m en Ø60,6, la primera pasada en Ø65 exige 195 N·m con la misma
-fuerza mayorada. Este último valor tampoco acredita el pico de entrada.
-Un extremo aporta solo 72 N·m ideales; no se puede suponer reparto uniforme
-durante arranque, frenado o pérdida de contacto. No queda descartada toda
-variante de doble plato, pero ninguna está acreditada. El arrastre positivo
-sobre exceso que retirará CIG-02E es una hipótesis que exige huella,
-resistencia, contacto y retirada completa demostrados; no autoriza marcar
-la pieza final ni añadir centros. No se aumenta el apriete para cerrar la
-desigualdad. El recorrido orbital de un apoyo al eje principal sería 88 mm
-en cada coordenada transversal, sin que ese recorrido dimensione su mecanismo.
-
-Para reducir cambios de fase, puede estudiarse el orden 1→4→2→3 (numeración
-por X creciente): dos cortes separados en fase A y dos en B, con una
-reindexación de 180°. No es un torneado axial continuo entre muñequillas.
-Cada traslado de apoyo y la reindexación requieren husillo detenido,
-herramienta retirada y pieza sostenida por ambos extremos; antes de retirar
-un apoyo debe estar establecido el soporte sustituto. Falta definir esos
-contactos, por lo que esta secuencia aún no es ejecutable. Conservar
-CIG-01→CIG-02A→CIG-02M→control y transferencia→CIG-02E. Antes de destruir
-las referencias de extremo en CIG-02E, transferir fase y eje a superficies
-premecanizadas verificadas. La reserva de rectificado no garantiza corregir
-errores de posición. ±0,05° de fase equivale a ±0,0384 mm tangenciales del
-centro de muñequilla a radio 44 mm; no es un presupuesto completo asignable
-al ajuste. El reparto propuesto entre sincronismo, transferencia y descarga
-está en `transferencia_referencias_AC`; falta acreditar su cumplimiento.
-
-El contrapesado debe resolver fuerza y momento en dos planos para cada
-estado, incluyendo platos móviles, mordazas y contrapesos. Igualar solo la
-fuerza centrífuga de la preforma deja sin comprobar el par dinámico. Sin
-desequilibrio residual, retención, contactos y curva de par no hay intervalo
-de rpm admisible. CIG-EXC concreta las comprobaciones de equilibrio y
-contacto previas al caso elástico; no se ha ejecutado FEM.
-
-La consulta autorizada de fuentes primarias mantiene como alternativa de
-estudio el giro sobre eje principal con seguimiento de herramienta:
-[CMZ](https://www.cmz.com/en/eccentric-turning/) publica el principio, sin
-límites que acrediten aquí excentricidad, aceleración, carga ni tiempo.
-Las [lunetas especiales Morari](https://www.morari.it/home/en/special-applications/steady-rests/-special-steady-rest-for-crankshaft-machining)
-no acreditan públicamente el seguimiento orbital requerido, y los centros
-de [fresado NILES-SIMMONS](https://nsh-usa.com/niles-cm-crankshaft-milling-machines/)
-son una familia a contrastar, sin compatibilidad demostrada con estos extremos.
-La patente [US6973861B2](https://patents.google.com/patent/US6973861B2/en)
-aporta un precedente conceptual, no un amarre comercial seleccionado.
-La ampliación de fuentes identifica [HELLER RFK](https://us.heller.biz/machines-and-solutions/crankshaft-camshaft-production-systems/):
-platos hidráulicos sincronizados para rotación y unidades de fresado que
-siguen mediante interpolación lineal, con fresado exterior e interior de
-muñequillas. Sustenta comparar ese proceso conservando el giro sobre el eje
-principal; no demuestra la configuración para esta pieza ni la ausencia
-de centros. La ficha del fabricante, consultada el 2026-11-04, publica
-longitud y volteo máximos: RFK 10, 500 mm y 200 mm; RFK 15, 600 mm y 200 mm;
-RFK 30, 1 250 mm y 290 mm; RFK 30-2-2000, 2 000 mm y 350 mm; RFK 30-2-4500,
-4 500 mm y 485 mm. El fresado interior RFK 100/150/300 repite 500/600/1 250 mm
-y 200/200/290 mm. Todas quedan por debajo de los 523,555195 mm de giro
-libre medidos en el relevo. La [serie N20/N30 CM](https://niles-simmons.de/en/products/specialmachines/n20cm-n30cm/)
-declara husillos sincronizados, hasta dos lunetas de CN y sujeción
-personalizada. En la misma ficha, N20 CM admite pieza de 500 o 850 mm y
-650 mm sobre la guía del carro; N30 CM admite hasta 2 400 mm y 780 mm sobre
-esa guía. 850 mm de pieza no cubre los 900 mm entre platos. 780 mm de
-volteo de bancada no publica corredera excéntrica de 44 mm, anillos Ø180 mm
-ni la estación M-R1. El [fresado en duro](https://niles-simmons.de/en/substitution-of-grinding-processes-in-crankshaft-machining-niles-simmons-industrieanlagen-gmbh-introduces-new-technology-hard-milling/)
-descrito por el mismo fabricante para N20 CM y N30 CM limita el círculo de
-vuelo a 310 mm y la longitud a 1 350 mm, por debajo del relevo de este
-conjunto. Ninguna de esas fichas
-selecciona la máquina.
-
-El [catálogo RÖHM](https://www.roehm.biz/fileadmin/content/pdf/products/en/06_Power_chucks_cylinders_steady_rests_2020.01_en_web.pdf)
-describe el plato combinado KKHFR para cigüeñales, con mordazas retráctiles
-y arrastre frontal, y platos de indexado para ejes excéntricos. Es una base
-para concretar el arrastre candidato, sin demostrar que su huella se quede
-en el material retirado ni que opere aquí sin centros. El balanceo en un
-plano del [plato excéntrico HAINBUCH](https://www.hainbuch.com/fileadmin/Mediendatenbank/English/Service/Downloads/Installation-manuals/Chucks/Eccentric-Chuck/HAINBUCH-Eccentric-chuck-Adjustable-via-C-Axis-Installation-manual.pdf)
-no se traslada al conjunto de dos platos y pieza. Ninguna referencia cierra
-el balanceo en dos planos por estado. Estas fuentes no justifican elegir
-entre las variantes por ciclo o coste. Antes de seleccionar, la propuesta
-de proveedor debe identificar agarres sin centros y retirada de sus huellas,
-soportes y cargas, movimiento y sincronismo, envolvente completa y curva
-de par a las rpm propuestas. No se ha solicitado una oferta ni un ensayo.
-
-Tool Library se comprobó autenticada el 3 de noviembre en el perfil default,
-en la aplicación `#/home/v2`: bienvenida de usuario y dos conjuntos guardados
-(broca de cigüeñal y lateral de culata), además del selector de herramientas
-de torneado. Esto sustituye la limitación anterior de sesión en Tool Library;
-no demuestra una selección para muñequillas ni exportación a Fusion. La
-búsqueda exacta del portaherramientas devuelve una fila Released; sus
-dimensiones de catálogo se conservan en CIG-02A de `operaciones-estudio.json`.
-Se conserva como candidato de los apoyos CIG-02A el conjunto DSDNN 2020K 12
-+ SNMG 12 04 16-PR 4425. La consulta guardada de un apoyo no acredita acceso
-a hombros de muñequilla. CIG-02M usa el conjunto verificado SDJCR 1212K 07-S
-+ DCMT 07 02 04-PM 4335. La plaquita R0,8 no entra en esa residencia.
-
-El total del cigüeñal consume una vez la residencia de estudio hasta Ø60,6 mm,
-5.973,833 s, dentro de `ciguenal_sin_montaje_excentrico_acreditado`. El resto
-del escenario aporta 6.055,052 s y la suma integrada sin R es 12.028,885 s.
-R de estudio, 26.664,863 s, la deja en 38.693,748 s. El tiempo adoptable de
-CIG-02M sigue vacío. El antecedente secuencial de 6.631,741 s conserva la
-fila axial de 144,689 s de corte y 576,689 s de residencia, y no se suma.
-Los 6.732,099 s con acabado a Ø60,0 mm tampoco. Esos 5.532,099 s son el corte
-total con acabado; la diferencia contra el premecanizado es el corte de
-758,266 s. Esa pasada gasta la reserva que CIG-04 rectifica después de la
-inducción. La máquina no queda cualificada y el FEM del montaje no se ejecuta.
 
 ## Cribas de los límites esenciales
 
-Las entradas de estas cribas están en
-[operaciones-estudio.json](../data/fabricacion/operaciones-estudio.json),
-`limites_esenciales`; el script de ruta reproduce sus resultados. Fusion MCP
-confirmó documento temporal, cuerpo, caras y volumen de las cuatro revisiones
-de estudio. Las importaciones se cerraron sin guardar y queda el documento
-inicial sin modificar. Los índices nuevos no sustituyen los de otras lecturas.
-Para los laterales de culata se consume la [definición nominal vigente](#culata);
-el muestreo de la 245 y el desahogo de 12 s son antecedentes sustituidos.
+Las [cribas](../data/fabricacion/tiempos-ruta-estudio.json#/cribas_limites_esenciales)
+se reproducen con la ruta desde `operaciones-estudio.json`. Conservan sus
+hipótesis y no transfieren tiempos a planta ni seleccionan máquina.
 
-PF-CIG-02 da 30,313 kg con densidad uniforme de 7.800 kg/m³. Su centro de
-volumen está prácticamente en el eje principal. Al desplazar el giro 44 mm,
-vc = 120 m/min en Ø60,6 implica 630,317 rpm y aproximadamente 5.811 N de
-desequilibrio sin contrapeso. La caja de la preforma da una cota conservadora
-de giro de 292,985 mm de diámetro para la pieza sola: no incluye platos ni
-contrapesos. No demuestra que el conjunto quepa en 350 mm.
-
-El montaje excéntrico requiere lunetas de seguimiento orbital; una luneta
-fija sobre el eje principal impide ese giro. Antes de cada cambio se detiene
-el giro y se sostiene la pieza con ambos extremos; el muñón en corte queda
-libre. La criba con Ft = 3 000 N, radio eficaz supuesto 32 mm y 15 000 N
-por plato dejaba 144 N·m disponibles a μ = 0,15, por debajo de
-2×3 000×0,0303 = 181,8 N·m. Ese contraste queda como antecedente. El cierre
-vigente está en `comprobacion-montaje-excentrico.json`: el par de diseño de
-las pasadas de C6 es 16,133 N·m y la fricción de un solo extremo a μ = 0,10
-lo cubre, sin subir el apriete. La máquina no queda seleccionada. El [torneado excéntrico de CMZ](https://www.cmz.com/en/eccentric-turning/)
-ofrece un principio alternativo de seguimiento de herramienta; no acredita
-esta pieza ni permite seleccionar máquina o tiempo. Las rpm calculadas no
-son un límite admisible. Los estados intermedios, contrapesado en dos planos,
-sincronismo y barridos del útil siguen condicionando CIG-02M.
-
-UT-CIG-DEB-01 sigue como candidato, sin liberar inducción. El estudio pide
-un muelle de fuerza constante de 40 N desde el tope libre hasta 0,275 mm de
-retracción. Guía, rozamiento y apoyo del talón no están definidos, así que
-esa cifra no es la fuerza de contacto. El área del talón no es cota del
-estudio. El calibre Ø4,95–5,05 y la probeta seccionada juzgarán pared y
-filo; no demuestran esa cadena de fuerza. La entrada retiene el filo esos
-0,275 mm, de modo que queda 0,05 mm dentro de la pared en Ø4,95 y el cuerpo
-deja 0,125 mm en el lado excéntrico. En el cruce el talón pierde la pared, el
-muelle lleva el filo al tope libre y el corte es al retroceder; al recuperar
-la pared el filo vuelve a la holgura y sale. Esa relación es la geometría
-pedida al útil; no está recorrida en pieza. La carrera axial cubierta por
-4,2 mm vale para las cuatro redes y para los dos extremos de diámetro. Al
-preparar cada cuchilla, y de nuevo si el husillo alcanza 0,135 N·m, la probeta
-secciona 75,342°, 83,509° y 87,441°, con una entalla de 0,15 mm que la óptica
-tiene que ver y otra menor que queda fuera de la silueta. La óptica pedida
-enfoca 19,325–78,564 mm. Sus 5,319 píxeles teóricos para 0,15 mm cuentan el
-muestreo si el contraste existe. Una rebaba adherida que no entre en la
-silueta de esa pieza no la detectan ni la probeta ni el filtro. Cada
-sentido exige al menos 0,385 L recogidos en 10 s; el aire filtrado ocupa
-los 5 s siguientes y el papel seco es el
-testigo. Esas comprobaciones añaden 40 s al banco y no están ejecutadas. El
-tiempo de banco queda en 1014,133 s/pieza, auxiliares incluidos, sin duración
-de retención. Un fallo de silueta, filtro, calibre, volumen, testigo o probeta
-vigente deja la pieza fuera de inducción.
-[COFA-X](https://www.heule.com/en/tools/deburring/x-bores/cofa-x) mantiene el
-mínimo publicado Ø5: no cubre toda la ventana. No se adopta AFM sin flujo y
-retirada de medio definidos.
-
-El [revenido descrito por Bodycote](https://www.bodycote.com/what-we-do/precision-heat-treatment/hardening-and-tempering-atmosphere-vacuum/tempering/)
-fundamenta ajustar propiedades después del temple, pero no ratifica 170 °C/2 h
-para esta inducción localizada. La [ficha Ovako del 42CrMo4](https://steelnavigator.ovako.com/steel-grades/42crmo4/),
-revisada el 2026-11-02, recomienda tras la inducción un alivio a 150–180 °C
-en aire y no publica permanencia. [GH](https://www.gh-ia.com/processes/hardening/steel-crankshafts)
-sitúa unos 10 kHz en muñequillas y apoyos y un revenido posterior sin
-temperatura ni tiempo; sus ciclos de instalación no se copian.
-[ROCHO QZCH150](https://www.rochoinduction.com/products/induction-hardening-system/crankshaft-hardening-system.html)
-publica 150 kW, 1500 mm, giro 50–400 mm y 300 kg, sin frecuencia, y una
-dureza comercial de 50–55 HRC que no sustituye 54–58 HRC. El cigüeñal de estudio es de coche. BAZ-2 y FAST-NG publican hasta 0,7 m
-y 30 kg, así que la masa cabe y la caja de 726,7 mm no. La FLEX 1.5 queda descartada: su página de producto la presenta para
-camión, autobús y agricultura, y este cigüeñal es de coche. GH y ROCHO quedan como comparadores. Ninguna ficha selecciona
-la máquina. Caer en 54–58 HRC no omite el revenido.
-R comprende carga, calentamiento, permanencia, enfriamiento y descarga.
-La permanencia de ejemplo, tomada de la práctica general de revenido de
-inducción, es de al menos 3.600 s a temperatura dentro de la banda Ovako.
-7.200 s sería solo la hipótesis de 2 h y no se adopta. El
-[cálculo de los tramos de horno](#datos-del-baño-y-del-horno) da
-R de estudio = 26.664,863 s bajo sus condiciones explícitas. No es un
-ciclo medido ni permite adoptar una ocupación R/B sin lote y recurso.
-Los 9×10 s de temple y 180 s de enfriamiento continúan como hipótesis; no
-demuestran manipulación segura. Tras el tratamiento se retiene si la retirada
-necesaria sale de 0,15–0,45 mm; la profundidad austenizada no acredita d450.
-
-Las sumas reproducidas son 285.474,369 s de residencia secuencial CUL y
-12.028,885 s de CIG sin R, sin colas ni retenciones. Con R de estudio,
-26.664,863 s, el cigüeñal queda en 38.693,748 s. El antecedente de
-6.631,741 s no se suma. Preparación separada: 465 y 1.020 s/pieza
-respectivamente. No se descuentan preparaciones compartidas: no está
-definida una agrupación que conserve referencias y herramienta. Los casos
-propios de extremos, torneado y excentricidad se conservan; el equilibrio
-entre V no los sustituye. Su equilibrio rígido de hipótesis está calculado
-y no acredita capacidad. La comprobación elástica permanece bajo el
-protocolo de [rigidez](rigidez-amarres.md), sin ejecutar FEM. El diámetro
-de agarre en bruto, el talón, el área de luneta, la ducha y la cualificación
-de máquina siguen fuera de este cálculo. Esas dependencias impiden trasladar
-los tiempos a planta.
+- **CIG-02D:** UT-CIG-DEB-01 sigue como candidato. La consigna del muelle
+  no equivale a fuerza real de contacto sin guía, rozamiento y talón definidos.
+  Calibre, probeta seccionada, silueta, filtro, volumen recogido y testigo seco
+  tienen que cumplir el protocolo de las entradas. Un fallo retiene la pieza
+  antes de inducción. La óptica no detecta una rebaba que quede fuera de su
+  silueta; ni COFA-X cubre toda la ventana ni se adopta AFM sin flujo y retirada
+  de medio definidos. Los controles presupuestados no están ejecutados.
+- **CIG-03:** dureza, profundidad y reserva tras rectificado se aceptan según
+  el diseño de estudio; la profundidad austenizada no acredita d450 final.
+  Si la retirada necesaria sale de la ventana prescrita, retener.
+  El revenido posterior no se omite por alcanzar dureza. La banda Ovako no
+  publica permanencia; una hora es hipótesis de estudio, no receta validada.
+  Los comparadores GH/ROCHO no seleccionan máquina; BAZ-2/FAST-NG no cubren
+  la longitud del caso y FLEX 1.5 corresponde a otras aplicaciones.
+- **Amarres:** el cierre propio CIG-EXC no sustituye las comprobaciones de
+  extremos, torneado, taladrado o rectificado. El [protocolo de rigidez](rigidez-amarres.md)
+  mantiene los estados no adoptados y las condiciones de sus modelos.
 
 ## Datos del baño y del horno
 
-El [cálculo de baño y horno](../scripts/calcular_bano_horno.py) dimensiona
-la capacidad térmica del baño y los cinco tramos de R. Las
-[condiciones](../data/fabricacion/condiciones-bano-horno.json) distinguen
-datos de fuentes y elecciones de diseño; el resultado reproducible está
-en `bano_horno` de
-[soluciones-procesos-posteriores.json](../data/fabricacion/soluciones-procesos-posteriores.json).
-Es un escenario calculado de una pieza aislada, sin seleccionar máquina
-ni introducirlo en el modelo de planta.
+El [cálculo](../scripts/calcular_bano_horno.py) usa las
+[condiciones](../data/fabricacion/condiciones-bano-horno.json) y conserva su
+resultado en [baño y horno](../data/fabricacion/soluciones-procesos-posteriores.json#/bano_horno).
+R suma carga, calentamiento, permanencia, enfriamiento y descarga. Es una
+suma envolvente de tramos con condiciones distintas, no una trayectoria térmica
+única ni una cota superior validada para cualquier instalación. Los
+[tramos y total](../data/fabricacion/tiempos-ruta-estudio.json#/escenario_bano_horno_calculado)
+son la referencia de tiempos; no se repiten aquí sus subtotales.
 
-**Identidad de la referencia y ámbito europeo.**
-[UCON Quenchant A](https://www.dow.com/en-us/pdp.ucon-quenchant-a.85938z.html)
-es un producto comercial de Dow, no un organismo norteamericano ni una
-norma. Su manual aporta datos del fabricante: la procedencia del documento
-no convierte esos datos en una aprobación regulatoria ni invalida por sí
-sola su uso bibliográfico. Las propiedades deben corresponder al producto,
-la dilución y la temperatura que se modelan, con unidades coherentes.
+El reloj de permanencia arranca al alcanzar 160 °C el mínimo de carga
+representativa y exige 3.600 s continuos en 150–180 °C. Una salida de banda
+no completa la permanencia. Se prescriben por separado las velocidades de
+aire en horno y enfriamiento exterior. Uniformidad en cámara vacía y tiempos
+de catálogo no verifican el ciclo cargado. R/B requiere lote y recurso definidos.
+Las maniobras auxiliares tienen plazos y confirmaciones; si fallan, detener.
 
-Hay referencias de fabricantes europeos, como
-[RENOQUENCH QZS de FUCHS España](https://www.fuchs.com/es/es/producto/product/22775-RENOQUENCH-QZS-SERIES-THERMISOL-QZS-SERIES/)
-y [THERMASOL de CONDAT](https://www.condat-lubricants.com/product/quenching-oils-polymers/heat-treatment-quenching-polymers/).
-La existencia de esas gamas no demuestra equivalencia de rho, cp,
-concentración o severidad con UCON A. No se trasladan las curvas de Dow
-a otro fabricante por compartir la denominación PAG.
-
-Para comprar, importar o utilizar el fluido en España deben revisarse
-la ficha de seguridad vigente y las obligaciones aplicables al producto
-y al papel de la empresa conforme a
-[REACH](https://echa.europa.eu/regulations/reach/understanding-reach) y
-[CLP](https://echa.europa.eu/support/mixture-classification).
-Esta comprobación es distinta de citar una fuente técnica extranjera.
-La referencia de propiedades no acredita el cumplimiento de un producto
-todavía no seleccionado ni constituye por sí sola una norma de proceso.
-
-**Baño.** Se conservan PAG al 5–10 %, inicio antes de 0,5 s y presión de
-ducha 0,45±0,05 MPa del ejemplo de Shandong. FUCHS recomienda 25–40 °C
-para medios PAG en *Quenching: Selection Criteria and Influencing
-Parameters*, p. 7, sección 2.2.3; el original está registrado en C6 con
-ID `6418f81b8b609575312d91f68777950d7cf9c8c83397ad6762c7958ab9cbcc83`.
-Dentro de esa recomendación la consigna vigente es **30 °C**. El
-dimensionamiento conserva dos ventanas de 5 K: el tanque no supera
-**35 °C** y el retorno medio de 10 s no supera **40 °C**. Esas cotas
-fijan el volumen y el caudal. No autorizan a iniciar el bloque de nueve
-zonas a 35 °C. El inicio vigente de ese bloque es **30,7 °C como máximo**.
-No se atribuyen al PAG los 30–35 °C que A3TS cita para PVP.
-
-La energía por muñón es `E = q'' π D L t`, con el diámetro previo al
-rectificado, 3,587 MW/m² y 13,102 s. Los nueve suman **3,520 MJ**.
-Se dimensiona con 25 % de margen, **4,400 MJ**, sin descontar el calor
-que retenga el núcleo. Se prescribe que el fluido tenga al menos
-980 kg/m³ y 3.500 J/(kg·K): son límites de diseño asumidos, no propiedades
-certificadas de una mezcla comercial. Para la peor zona y una ducha de
-10 s se calcula `Q ≥ 1,25 E / (ρ cp · 5 K · 10 s)` y se redondea al
-siguiente múltiplo de 10 L/min: **290 L/min por muñón activo**.
-El salto medio de retorno de esa zona resulta 4,962 K; no se ha calculado
-el pico instantáneo. La presión no se convierte en caudal.
-
-La envolvente de propiedades se comprueba ahora contra una dilución
-identificada: **UCON Quenchant A al 10 % en volumen**. Su manual de Dow,
-p. 32 impresa (PDF 33), contiene curvas de calor específico y gravedad
-específica de la solución. En 25–40 °C se leen límites gráficos
-conservadores de 0,97 Btu/(lb·°F) y 0,995 de gravedad específica respecto
-al agua a 60 °F. Tras convertir y redondear de nuevo hacia abajo, se usan
-**4.000 J/(kg·K) y 990 kg/m³** para esta comprobación. Su capacidad
-volumétrica mínima de referencia, **3,96 MJ/(m³·K)**, supera los
-3,43 MJ/(m³·K) empleados para dimensionar. Se mantienen 290 L/min,
-300 L y 25 kW; no se recorta el equipo con una lectura gráfica. El
-manual está archivado en C6 con ID
-`47f5859f73986b9efbb1a4c05c66a6b2da0b2f51dea69f5da827e9ad8e46b856`.
-
-Esto fundamenta el balance para una referencia de dilución, sin
-certificar cualquier PAG genérico ni seleccionar UCON A para el proceso.
-La tabla 11 del mismo manual, p. 22, recomienda generalmente menos de
-20 psig (0,138 MPa) para spray abierto indirecto y advierte que la presión
-excesiva puede retirar la película. El propio texto permite variaciones
-según instalación, pero **no ratifica 0,40–0,50 MPa para este producto**.
-Esa compatibilidad debe resolverse antes de adoptarlo como fluido; no se
-cambia silenciosamente la presión del estudio. Las recomendaciones de
-tanque de 5–8 minutos de caudal se refieren allí a inmersión, no a esta
-ducha abierta.
-
-El reparto calculado mantiene **una sola zona activa**. Cada fila de
-`bano_horno.bano.zonas` identifica su caudal mínimo, el caudal por unidad
-de área y la cobertura axial requerida `L + 3 mm`: llano y 1,5 mm a cada
-lado. Este último margen de cobertura no se añade a la energía del llano;
-en el extremo con cono es holgado respecto a los 17 acuerdos medidos.
-Diez segundos a 60 rpm son diez vueltas, sin que eso demuestre película
-continua ni homogeneidad de impacto. Este reparto no obtiene h(T). La
-referencia de estudio usa cuatro salidas en un solo cabezal activo; está
-especificada en la configuración de catálogo de abajo y no cualifica la
-película.
-
-La peor zona exige **287,805 L/min realmente entregados** frente a
-290 L/min del redondeo. Solo queda un **0,757 % de déficit admisible de
-caudal total** bajo las propiedades conservadoras del dimensionamiento;
-no es una tolerancia de desuniformidad local. La capacidad volumétrica
-mínima necesaria a 290 L/min es 3,404 MJ/(m³·K). Si la indicación de caudal
-tuviera un 5 % de incertidumbre relativa, habría que prescribir al menos
-`287,805 / 0,95 = 302,952 L/min`, redondeados a **310 L/min nominales**.
-Ese ejemplo no modifica el caudal mínimo térmico ni selecciona bomba o
-caudalímetro: especifica qué prestación debe demostrarse en la ducha
-activa. Un caudal indicado de 290 L/min sin su incertidumbre no acredita
-el mínimo entregado.
-
-El volumen útil sale de `V ≥ 1,25 ΣE / (ρ cp · 5 K)`: **256,583 L
-mínimos y 300 L de diseño**. Aun sin enfriador, una pieza elevaría el
-tanque bien mezclado 4,276 K desde 30 °C, por debajo de 35 °C. Se exige
-**25 kW útiles de extracción térmica**, frente a 24,447 kW calculados
-para recuperar los 4,400 MJ en 180 s. Son capacidad útil de tanque y
-potencia térmica, no volumen geométrico con resguardos ni consumo
-eléctrico de un equipo seleccionado. Se conservan los 9×10 s y los
-180 s del escenario; el balance no demuestra que sean una curva de
-temple suficiente para obtener HRC o d450.
-
-Se comprueba además el balance transitorio del tanque con las nueve
-energías, 13,102 s de calentamiento, 10 s de ducha y 20 s de indexado por
-zona. El nodo supone mezcla perfecta, consigna de 30 °C y enfriador
-termostático con 25 kW útiles mientras la temperatura supere la consigna.
-La aportación uniforme durante la ducha da **30,557 °C** de máximo. Un
-pulso con toda la energía de cada zona al inicio da la envolvente de
-**30,799 °C**. Sin enfriador durante toda la pieza, el máximo es
-**34,276 °C**. Se conserva el dimensionamiento adiabático de 300 L;
-el cálculo dinámico no se usa para reducir el tanque.
-
-El bloque dura 387,918 s con la receta redondeada y tiene una carga media
-de diseño de 11,344 kW. Quedan **13,656 kW de margen medio** hasta los
-25 kW útiles para cargas auxiliares, sin acreditar con ello sus picos.
-El calor de bomba, tuberías, paredes y ambiente no está medido ni se
-introduce como dato inventado: debe caber en ese margen y comprobarse
-su transitorio. El caso sin enfriador solo mantiene el tanque por debajo
-de 35 °C durante toda la pieza si arranca a **30,72 °C o menos**, bajo
-los mismos supuestos. Es una comprobación de reserva energética, no una
-autorización de producir con una avería. Estos resultados verifican la
-conservación de energía del nodo, no la mezcla efectiva ni la temperatura
-local del retorno o la distribución de chorros.
-
-El retorno medio se acopla a la temperatura media del tanque durante cada
-ducha: `Tret,media = Ttanque,media + E/(rho cp Q · 10 s)`. No basta sumar
-la subida de retorno a una entrada supuesta constante. El contraejemplo
-de la zona 1 abriendo a 35 °C, con aporte uniforme y 25 kW útiles, da
-**35,557 °C en el tanque y 40,240 °C de retorno medio**: supera el techo
-de tanque usado para dimensionar y el retorno de diseño. Aumentar solo
-el caudal no elimina el calentamiento del tanque.
-
-El balance mantiene el inicio del bloque en **30,7 °C como máximo**, con
-la consigna en 30 °C. El límite teórico
-adiabático es 30,7236 °C y se redondea hacia abajo. Esta condición se
-refiere a temperatura real: el límite superior resultante de la lectura
-y su incertidumbre debe quedar por debajo de 30,7 °C. Con ese inicio,
-el caso conservador de pulsos y enfriador parado alcanza **34,976 °C
-en el nodo del tanque y 39,615 °C de retorno medio máximo** en las
-nueve zonas. La comprobación es del balance acoplado bajo sus supuestos;
-no se presenta como ensayo de la instalación ni acota el retorno
-instantáneo de un pulso. La secuencia no se considera válida si arranca
-a 35 °C.
-
-**Horno.** La [medición de Fusion](../data/fabricacion/geometria-termica-ciguenal.json)
-da 3,552 litros de cuerpo y 0,377 m² de superficie exterior de modelo,
-sin contar los cilindros y conos de radio ≤10 mm de los taladros.
-Al añadir la reserva cilíndrica y descontar conservadoramente sus coronas en ambos hombros se obtienen **27,880 kg y
-0,376609 m²**. Se incluye hasta 5 kg de útiles en la capacidad térmica,
-sin añadir su superficie. El aire se prescribe a **177±3 °C y 5 m/s**
-en dirección transversal al eje longitudinal. El reloj de permanencia
-empieza al alcanzar **160 °C de modelo**, con margen respecto al suelo
-Ovako de 150 °C, y dura **3.600 s** dentro de 150–180 °C. Se termina el
-enfriamiento a **50 °C**; es un objetivo de proceso, no un umbral de
-seguridad de contacto manual.
-
-Se integra `C dT/dt = h(T) A (Taire − T)`, con `C = (mpieza + 5 kg) cp`.
-La masa usa densidad típica Ovako de 7.800 kg/m³, no una pesada.
-Se mantienen como hipótesis cp = 600 J/(kg·K) y k = 30 W/(m·K), más
-desfavorables que los valores típicos Ovako citados en las condiciones.
-cp alarga las duraciones; k solo interviene en la comprobación de Biot.
-El útil comparte idealmente el nodo de la pieza, su cp y su temperatura
-inicial de 20 °C; no es un cálculo de conducción a través de los apoyos.
-Churchill–Bernstein proporciona h para flujo cruzado de aire sobre un
-cilindro usando propiedades aproximadas a temperatura de película y
-0,220690 m de diámetro, la diagonal de la caja transversal. La masa
-procede del sólido, no de ese cilindro. La correlación da 17,557–20,419
-W/(m²·K); se reduce su conductancia al **50 % como margen de diseño**
-por exposición y apoyos. Ese factor no es una medición del cigüeñal.
-Bi con V/A y el h máximo sin reducir vale **0,00646 < 0,1**: admite la
-aproximación capacitiva bajo ese contorno, sin demostrar uniformidad de
-aire real entre brazos. El horno está precalentado, con aire y paredes
-entre 174 y 180 °C; su arranque en frío no es tiempo de esta pieza. La
-bajada se hace fuera del horno, en un puesto con aire y alrededores a
-20 °C. Se omiten radiación y convección natural bajo esos contornos; no
-se supone que unas paredes calientes se enfríen instantáneamente.
-
-La subida se calcula desde 20 hasta 160 °C con aire a 174 °C, el extremo
-inferior prescrito. Tras la hora, el modelo llega a 166,370 °C en ese
-caso. La bajada se calcula desde 180 °C, el máximo permitido, hasta
-50 °C con aire de 20 °C. No se utiliza la menor temperatura final del
-caso de calentamiento para acortar el enfriamiento. **R es una suma
-envolvente de tramos de dimensionamiento, no una trayectoria térmica
-única**: no se afirma que después de esa hora la pieza pase a 180 °C.
-Tampoco es una cota superior validada para cualquier instalación.
-
-La inversión del mismo modelo alcanza 150 °C en **10.767,691 s**,
-3.187,026 s antes del tiempo asignado hasta 160 °C. Manteniendo C/A,
-aire, propiedades y correlación, el factor de conductancia mínimo para
-alcanzar 150 °C al final de ese calentamiento es **0,385808**, frente
-al 0,5 del escenario. Esto cuantifica un margen del nodo térmico; no
-es un mapa de temperaturas ni una fracción de superficie libre medida.
-El reloj de permanencia debe arrancar cuando el mínimo de carga
-representativa alcance 160 °C y exige 3.600 s continuos dentro de
-150–180 °C. Una salida de banda no completa la permanencia prescrita.
-Una uniformidad de catálogo medida en cámara vacía no verifica ese
-criterio con el cigüeñal cargado. Se prescriben por separado 5 m/s en
-el horno y 5 m/s en el puesto exterior de enfriamiento; la segunda
-velocidad no queda implícitamente heredada de la primera.
-
-| Tramo de R de estudio | Duración, s | Fundamento |
-| --- | ---: | --- |
-| Carga | 60,800 | Asignación elemental mecanizada |
-| Calentamiento | 13.954,717 | Integración térmica hasta 160 °C |
-| Permanencia | 3.600,000 | Una hora a temperatura |
-| Enfriamiento | 8.988,546 | Integración térmica desde 180 hasta 50 °C |
-| Descarga | 60,800 | Asignación elemental mecanizada |
-| **R de estudio** | **26.664,863** | **Suma de los cinco tramos** |
-
-Cada carga o descarga asigna un presupuesto máximo de 44 s a puerta, toma/suelta, posicionamiento
-y comprobación, más dos trayectos de 0,8 m a 0,1 m/s con aceleración
-0,25 m/s², 8,4 s por trayecto. Son elecciones de secuencia, no un
-cronometraje. Los plazos son abrir 10 s, tomar/soltar 10 s, posicionar
-8 s, cerrar 10 s y comprobar 6 s. Cada maniobra debe quedar confirmada
-dentro de su plazo; si no, la secuencia se detiene y no acredita un ciclo
-de 60,8 s. El cálculo distingue los **16,8 s cinemáticos** de los
-**44 s de presupuesto de actuadores y control**. Los tiempos de garras
-base vacías de un catálogo no verifican ese presupuesto con la pieza,
-los dedos, las válvulas y el PLC. La descarga incluye el traslado en caliente al puesto de
-enfriamiento y la liberación final: su término agrupa acciones anteriores
-y posteriores al enfriamiento, no una espera adicional dentro del horno.
-Si se traslada también el útil de 5 kg, la masa movida considerada es
-32,880 kg. Newton da un mínimo de **8,220 N inerciales** a 0,25 m/s²,
-sin rozamiento. Para una elevación vertical con esa aceleración hacia
-arriba se necesitan al menos **330,666 N**, y a 0,1 m/s la potencia
-gravitatoria es **32,245 W**. Son demandas mínimas del cuerpo trasladado.
-La comprobación de un eje concreto, con inercia, resistencia en vacío,
-transmisión, carrera y coeficiente de carga, se desarrolla en la
-configuración de catálogo de abajo. La capacidad del eje no verifica
-por sí sola la puerta, el agarre o los plazos auxiliares.
-El refinamiento de 0,25 a 0,125 K cambia las rampas menos
-de 0,001 s; se comprueban además el balance del baño y la solución
-analítica de Newton con conductancia constante. El JSON conserva la
-sensibilidad a cp, velocidad de aire y factor de transferencia: la
-precisión de integración no elimina la incertidumbre física de estos
-parámetros.
-
-La expresión de referencia sigue siendo **6.631,741 s + R**. Al sustituir
-este R de estudio resulta **33.296,604 s**, sin colas ni retenciones,
-con las hipótesis de esa tabla y sin convertirlo en capacidad industrial.
-No se suman los 180–220 °C de autorevenido ni las 4–8 h de espera máxima
-del ejemplo, ni se añade un horno de obtención del +QT.
-
-El balance del líquido queda respaldado para la referencia UCON A al
-10 % vol; faltan el fluido definitivo y su compatibilidad con la presión
-de la ducha. Siguen sin verificarse la distribución local y h(T) de
-temple, el campo térmico del horno cargado y el cumplimiento de los
-plazos de manipulación en la instalación elegida. Estos pendientes impiden
-declarar una receta industrial completa. No dejan vacíos numéricos en
-este dimensionamiento térmico, cuyas condiciones están prescritas, pero
-sí condicionan su validez física y su transferencia a producción.
+En el baño, la consigna, el máximo al iniciar las nueve zonas y los límites
+de tanque/retorno son condiciones diferentes. Presión no es caudal; retorno
+medio no es pico instantáneo. La referencia UCON Quenchant A al 10 % permite
+contrastar propiedades, sin transferirlas a otro PAG. Las referencias europeas
+no acreditan equivalencia de mezcla. Mantener márgenes de dimensionado y
+comprobar producto, dilución, caudal, cobertura y h(T) reales antes de adoptar.
 
 ### Configuración de referencia con catálogos europeos
 
-La [configuración de equipos](../data/fabricacion/catalogos-bano-horno.json)
-y su [verificación calculada](../data/fabricacion/verificacion-catalogos-bano-horno.json)
-concretan las interfaces del estudio. Se reproducen con
-`scripts/uv.ps1 run --locked python scripts/calcular_catalogos_bano_horno.py`.
-Las fichas originales están en el almacén externo C8, identificadas en el
-JSON de configuración. Son referencias para diseñar; no constituyen una
-compra ni una cualificación del proceso.
+La [configuración](../data/fabricacion/catalogos-bano-horno.json) y su
+[verificación](../data/fabricacion/verificacion-catalogos-bano-horno.json)
+son dueñas de referencias, dimensiones, hipótesis y resultados. Se reproducen
+con `scripts/calcular_catalogos_bano_horno.py`; las fichas se identifican allí
+en el almacén externo. Son referencias de diseño, sin compra ni cualificación.
 
-**Ducha: cuatro PNR Italia AAU 2780 B31**, cono lleno de 90°, conexión
-1″ BSP y AISI 316L. Se prescribe un único cabezal activo con cuatro salidas
-cardinales alrededor del muñón, centradas axialmente y a 100 mm de la
-superficie. El cabezal sigue los nueve centros medidos, incluidas las
-muñequillas excéntricas de ±44 mm. El resultado guarda las 36 posiciones
-de salida que debe alcanzar el cabezal; no representa 36 boquillas activas.
-
-La fila AAx 2780 de la p. 19 del
-[catálogo PNR](https://www.pnr.eu/wp-content/uploads/2024/06/PNR-ITALIA-catalogue-nozzles-accessories.pdf)
-da 63,7, 78 y 101 L/min por salida a 2, 3 y 5 bar **con agua**.
-Interpolando `Q=k√p` con el menor coeficiente de esas filas se obtienen
-**360,267 L/min a 4 bar** para las cuatro salidas; a 5 bar la tabla da
-**404 L/min**. Después de reservar un 5 % quedan **342,253 L/min**,
-un **18,92 %** por encima de los 287,805 L/min térmicos requeridos.
-El 5 % es una reserva de estudio, no una corrección certificada para PAG.
-La presión debe existir en las cuatro entradas: a 5 bar la interfaz de
-bomba exige **404 L/min más las pérdidas del circuito**, con potencia
-hidráulica ideal de **3,367 kW**, sin rendimiento ni pérdidas añadidos.
-No se selecciona una bomba a partir de esa potencia ideal.
-Con el caudal inferior de 342,253 L/min, el máximo de tanque del caso sin
-enfriador que arranca a 30,7 °C (34,976 °C) más la subida media de la
-peor zona da una **cota de retorno medio de 39,181 °C**, inferior a 40 °C.
-Esta combinación de máximos es conservadora dentro del balance de tanque
-mezclado, con la energía de diseño y sin calor auxiliar; sigue condicionada
-al caudal y capacidad térmica reales de la mezcla.
-
-Para cada sector de ±45°, el cono necesario se obtiene maximizando
-`tan²θ=(s²+r² sin²δ)/(R−r cosδ)²`, con `s=(ancho+3)/2`,
-`R=r+100 mm` y visibilidad `R cosδ>r`. El caso mayor exige
-**42,561° de apertura completa**, frente a los 90° nominales.
-Así queda comprobada la cobertura geométrica del cilindro ideal, incluido
-el margen axial de 1,5 mm por extremo. No demuestra densidad uniforme de
-impacto ni la cobertura real de los radios. La distancia de 100 mm genera
-sobrepulverización: el caudal total recogido no se identifica con el que
-incide en el llano ni demuestra el coeficiente de temple `h(T)`.
-
-El cuerpo BSP mide 27 mm de largo y 45 mm de diámetro, con llave de
-40 mm; se envuelve también el hexágono en el cálculo de interferencias.
-La separación mínima entre esos cuerpos y la caja global del cigüeñal es
-**6,3 mm**. Esta comprobación excluye colector, racores, soportes e
-inductor, cuyos volúmenes deberán respetar ese espacio. No se confunde el
-diámetro exterior de 45 mm con un orificio de salida.
-
-**Horno: Carbolite Gero LGP 4/500**, referencia europea con cámara
-800 × 800 × 800 mm y 9 kW eléctricos. La
-[ficha oficial, p. 4](https://www.carbolite.com/files/450711/product-data-sheet-lgp.pdf)
-admite **50 kg por balda**: la pieza con reserva y el máximo de 5 kg de
-útiles suman **32,880 kg**, dejando **17,120 kg** de margen.
-Se prescribe para pieza y soportes una envolvente máxima H × W × D de
-250 × 200 × 726,7 mm; las holguras totales respecto a la cámara son
-550, 600 y **73,3 mm**. Esa envolvente es un requisito del útil, no un útil
-ya construido. Debe incorporarse una balda apropiada: la dotación de
-catálogo es cero. La cámara nominal no acredita las intrusiones de balda,
-guías y puerta ni sus dimensiones útiles.
-
-La estabilidad publicada es ±0,5 °C y la uniformidad **±5 °C a 250 °C**.
-Ninguna garantiza el contorno 177±3 °C del cálculo. Tampoco se publica la
-velocidad local del aire. Por tanto queda comprobado el encaje nominal y
-la carga, pero **no se sustituye R por los 60 min de calentamiento del
-catálogo** ni se presenta el horno como térmicamente cualificado a 177 °C.
-El mapa cargado y la velocidad local son condiciones concretas de
-aceptación del horno, junto con el criterio de temperatura de pieza ya
-definido arriba. El ciclo sigue exigiendo medir carga representativa.
-
-**Transferencia: Festo ELGA-TB-RF-120-1000-20H-L**, horizontal, a cota
-común y exterior al horno. Se usa el carro largo **L** y la guía **RF**
-del [catálogo 2013/09, pp. 24–28](https://ftp.festo.com/public/pneumatic/SOFTWARE_SERVICE/Documentation/2013/EN/ELGA-TB_EN.PDF).
-El carro estándar tiene la mitad de capacidad My/Mz y no pasa esta
-comprobación. La carrera de 1.000 mm supera los **786,7 mm** mínimos
-obtenidos de la longitud de pieza más 30 mm de separación en cada extremo;
-el montaje completo debe mantener esa carrera libre.
-
-Se limita la masa móvil, incluyendo todos los útiles y adaptadores, a
-32,880 kg, y la posición de su centro de carga respecto al carro a
-`ex≤0,6 m`, `|ey|≤0,005 m`, `ez≤0,2 m`. La medición de Fusion y la
-reserva de mecanizado sitúan el centro de masa de la pieza en
-`x=−369,019 mm`, prácticamente sobre el eje nominal transversal.
-Con 0,25 m/s² resultan 322,445 N de peso y momentos máximos
-Mx=1,612, My=195,111 y Mz=0,041 N·m. Aplicando coeficiente 2 a la suma
-de utilizaciones publicada por Festo resulta **0,96454≤1**.
-Este margen exige respetar el voladizo y el centrado prescritos; no admite
-añadir útiles fuera de los 5 kg ni fuerzas de proceso no calculadas.
-
-El avance de 165 mm/vuelta exige **36,36 rpm** a 0,1 m/s.
-La fórmula de inercia del fabricante incorpora carro, correa, carrera y
-carga; añadiendo motor y adaptador, el par de dimensionamiento con
-coeficiente 2 es **6,564 N·m**, inferior a los 34,1 N·m del eje.
-Se adopta como referencia de motor **EMMT-AS-100-L-HS-RS, 5255534**:
-su [ficha 2026](https://ftp.festo.com/public/PNEUMATIC/SOFTWARE_SERVICE/DataSheet/EN_GB/5255534.pdf)
-publica 7,2 N·m nominales, 10,8 N·m en reposo e inercia de salida
-5,77 kg·cm². La comparación no sustituye una curva continua del conjunto.
-El adaptador **EAMM-A-N80-100A, 8063607**, ofrece interfaz N80 para
-ELGA-TB-...-120 y 100A en el lado motor, coincidente con la interfaz
-100A de la ficha EMMT. El [catálogo EAMM-A 2026](https://ftp.festo.com/Public/PNEUMATIC/SOFTWARE_SERVICE/Documentation/2026/EN_US/EAMM-A_ENUS.PDF)
-publica 47 N·m transmisibles y 147 kg·mm² de inercia, incluida en el
-cálculo. La tabla de combinación ELGA-120 rotula 100A como motor de
-terceros: se comprueba la coincidencia de interfaces publicadas por separado,
-sin acreditar una combinación homologada ni el montaje integral. El encaje
-completo queda sujeto a los planos de eje, adaptador y motor.
-
-Se prescribe motor fijo exterior a horno y ducha, ambiente 20 °C y
-altitud ≤1.000 m, dentro del intervalo sin reducción de prestaciones.
-El montaje térmico debe equivaler a la placa de acero de medición de
-300 × 300 × 20 mm de la ficha; motor y placa no gravan el carro.
-Quedan el variador y el cableado del conjunto. La ficha actual no lleva
-marca de retirada, pero no acredita existencias inmediatas. Se descarta
-el EMMS-AS-140-LK-HS-RSB 560905 inicialmente examinado porque su ficha
-sí lo marca en retirada. El catálogo histórico del eje tampoco acredita
-existencias actuales.
-
-Con 1 m de recorrido, 0,1 m/s y 0,25 m/s² cada trayecto dura **10,4 s**.
-Dos trayectos más los 44 s auxiliares presupuestados dan **64,8 s por
-carga o descarga**. La variante de recorrido produciría
-**R=26.672,863 s**, 8 s más que la referencia; el JSON la conserva aparte
-y **no la convierte en un ciclo verificado del Carbolite**. Puerta,
-agarre y comprobaciones siguen sujetos a sus plazos y confirmaciones.
-
-Estas referencias resuelven el dimensionamiento de caudal nominal,
-cobertura ideal, capacidad por balda, carrera, carga combinada de guía y
-par. Para transferirlas al proceso quedan identificadas comprobaciones
-de producto y montaje: caudal/ángulo con el PAG elegido y `h(T)`, volumen
-del cabezal completo, balda y soporte reales, mapa térmico cargado y
-maniobras auxiliares. No se reconstruyen esas garantías a partir de
-fichas que no las publican.
+- Ducha PNR: un cabezal de cuatro salidas sigue los nueve centros; las
+  posiciones guardadas no representan 36 boquillas simultáneas. El caudal
+  publicado con agua y la cobertura cilíndrica ideal no acreditan distribución
+  de impacto, radios ni transferencia térmica con PAG. La bomba necesita
+  caudal y pérdidas reales, no solo la potencia hidráulica ideal.
+- Horno: encaje nominal y carga no garantizan balda, intrusiones, mapa térmico
+  cargado ni velocidad local. Los 60 min de catálogo no sustituyen R.
+- Transferencia Festo: solo el carro largo y las hipótesis de masa, centrado,
+  voladizo, motor/adaptador y montaje térmico del registro sostienen el cálculo.
+  No atribuir la compatibilidad de interfaces a una homologación del conjunto.
+  Variador, cableado y montaje siguen pendientes; no sumar útiles ni fuerzas
+  fuera del presupuesto. La variante de carrera tiene su propio R y no
+  sustituye automáticamente la referencia de ruta.
 
 ## Esperas, calidad y retornos comunes
 
@@ -1848,41 +989,6 @@ fichas que no las publican.
 No se adopta un catálogo de defectos ni una ruta de reparación. La pieza no conforme se retiene. No hay porcentajes de rechazo ni tiempos de decisión. Una corrección de desequilibrio prevista dentro del proceso no es una recuperación de calidad. El rechazo se segrega y recibe un destino autorizado; no se trata automáticamente como viruta de mecanizado.
 
 ## Fuentes y límites
-
-La lectura sin modificación mediante el MCP de Fusion del 2026-10-26
-se realizó sobre «Culata entrega v1» y «Ciguenal entrega v3», versiones de
-los documentos de entrega asociadas a las
-[copias locales verificadas](../results/definicion-piezas/revision-entrega-fusion.json).
-En la culata se
-comprueban el plano inferior en z = 0, los dos cierres superiores en
-z = 80,559 mm, los planos laterales en y = ±90 mm y la cara exterior de
-extremo en x = −591,419 mm. En esta copia sus índices son 800, 279/282,
-28/275 y 35 respectivamente; no sustituyen a los Fxxx de la referencia
-original. Se identifican catorce caras cilíndricas Ø11 de distribución y
-los ocho alojamientos inclinados. Estas posiciones describen el modelo,
-no son cotas ni datums de aceptación. La inversión del paso 5 deja la
-parte inferior orientada al acceso. Esa lectura no acredita por sí sola el
-paso de herramienta; el acceso de guía y caja de CUL-E-02 está en el diseño
-de estudio.
-
-En el cigüeñal se comprueban las caras extremas normales al eje principal,
-el cilindro de brida, el extremo opuesto y los cinco apoyos coaxiales.
-La muñequilla próxima a la brida, correspondiente a F163 de la referencia
-original, fija la fase del estudio. Su contacto y la precarga opuesta están
-en el [diseño de estudio](diseno-fabricacion-estudio.md). Ese contacto no
-convierte en adoptado el útil: [rigidez-amarres.md](rigidez-amarres.md)
-deja UTIL-CIG-03 fuera de la cuota. Las ocho superficies de muñón asociadas
-a las redes tienen una boca cada una; el apoyo correspondiente a F174 no
-tiene boca. La lectura no añade centros ni acredita una sujeción completa.
-Las estaciones del portaherramientas de P-CIG-5-C están en el diseño de
-estudio; la aproximación cilíndrica anterior, que no las incluía, no es el
-estado del acceso. Los documentos de entrega de aquella lectura permanecen
-sin modificar.
-
-Las decisiones de materiales y tratamientos se consultan en el documento del
-caso; los bloques y lavados aceptados, en producción preliminar. Aquí no se
-recalculan sus magnitudes: se utilizan sus funciones y decisiones del caso,
-sin presentar sus hipótesis numéricas como capacidad o encaje acreditados.
 
 Los precedentes de JLR y GROB y su alcance están en el
 [catálogo inicial](../data/distribucion-planta/fuentes/fuentes.json).
@@ -1909,563 +1015,6 @@ amarre de este documento son propuestas propias apoyadas en las superficies
 de entrega, no prescripciones de esas fuentes. La recuperación de
 calidad no está adoptada. La receta inicial de inducción es una propuesta de estudio; no está cualificada.
 
-El STEP comercial [SDJCR 1212K 07-S, catálogo 5749426](https://toollibrary.sandvik.coromant.com/#/detail/catalog/5749426)
-se ha recuperado en ToolLibrary autorizada e importado por MCP Fusion.
-La huella y resultados únicos están en `diagnostico_1212_comercial` y
-`diagnostico_1212_r04` del JSON geométrico. El segundo corresponde al
-conjunto comercial R0,396875. Respeta transformaciones de ocurrencias.
-Cada orientación fija falla: 42 poses de corte y 21 de entrada o salida
-por muñequilla contra el objetivo. M1: punta x=−512,156 mm, ángulo 0°,
-contacto axial −505,5 a −501,573 mm, en el hombro opuesto.
-
-La alternativa física ensayada divide el cilindrado: orientación +1 en
-mitad izquierda y −1 en derecha, rotación real 180° sobre radial. Exige
-estación y giro/corte compatibles, cambio con pieza parada y retirada.
-Con referencia R0,79375, cabeza/mango pasan 348 poses por muñequilla contra
-objetivo y H4. En H0 hay 228 poses de corte con intersección por muñequilla
-(máximo 6,723 mm³); desaparecen tras retirar la reserva correspondiente.
-No acredita desbaste. El conjunto íntegro con la plaquita STEP R0,396875
-pasa 468 poses por muñequilla contra objetivo y otras 468 contra H4,
-3744 total, incluyendo posiciones radiales junto al cambio central.
-Es muestreo sin holgura continua acreditada; no valida R0,79375 elegida.
-El siguiente área es desbaste de reserva y enlace R1,2 con orientación
-dividida, después barrido y montaje completo. Rigidez 12×12 sin demostrar.
-C sigue abierta; no cambian tiempos ni capacidad industrial.
-
-#### Desbaste candidato por capas con el conjunto real 1212
-
-El diagnóstico `diagnostico_desbaste_1212` del JSON geométrico mide sobre el STEP montado y sin desplazar
-la plaquita R0,396875.
-El alcance posterior de cabeza desde el centro de punta es 11,552621 mm;
-el labio delantero, 0,397379 mm. Sobre los 35,60 mm entre tangencias,
-el intervalo axial conservador común es [a+1,2+11,552621;
-b−1,2−11,552621], de anchura 12,494758 mm. Es un intervalo para estudiar
-el relevo; no acredita su movimiento, fijación ni espacio para girar.
-La rotación de 180° de este mismo SDJCR no lo convierte en un SDJCL.
-
-Se parametrizan AMBOS enlaces con centro de arco (a+1,2;31,2) y
-(b−1,2;31,2), radio de reserva cóncava 0,9 mm y trayectoria del centro
-de punta de radio 0,503125 mm. Las 1.824 poses (5° sobre enlace y 30°
-de fase) no intersectan el final con cabeza ni plaquita completa.
-Esto cierra la definición de esa trayectoria candidata, no su reserva,
-barrido ni ejecución. La fórmula de reserva debe contrastarse con el
-sólido offset antes de autorizar su retirada. Los enlaces permanecen
-sin retirar en los estados de capas.
-
-La entrada central directa a radio de superficie 30,3 mm queda rechazada
-sobre H0: la cabeza interfiere 3,222747 mm³ en cada orientación a fase cero.
-La intersección de plaquita, 9,185628 mm³, se registra aparte y NO se
-considera automáticamente viruta legítima. El choque de cabeza no puede
-resolverse restando toda la futura viruta antes de entrar.
-
-La corrección mínima comprobada para ese choque es reducir la penetración:
-primer radio de superficie 32,25 mm (0,25 mm de profundidad), centro de
-punta a 32,646875 mm. La cabeza no intersecta H0 en esa pose; el contacto
-de plaquita es 0,096255 mm³, pendiente de clasificar por filo activo.
-`capas_cilindricas_1212` construye 72 semipasadas ideales
-ordenadas: M1, M4, M2, M3; nueve capas radiales hasta 30,3 mm, izquierda
-y derecha en cada capa, desde el centro hacia cada tangencia. El último
-incremento radial es 0,20 mm. Los datos únicos están en
-`capas_cilindricas_1212`; se exportan ocho STEP candidatos en
-`data/cad/estudio/estados-ciguenal-propuesta-A/desbaste-candidato/`.
-Cada estado resta solo su semianillo cilíndrico al anterior; conserva
-el final (<0,01 mm³ de pérdida) y un único sólido conectado. La cabeza
-pasa tres poses axiales de cada semipasada, fase cero, contra el estado
-anterior sin haber restado todavía esa capa. No se ha validado la reserva
-completa por sólido offset ni la plaquita fuera del filo activo.
-
-Son sólidos candidatos, NO estados de desbaste ejecutable certificados.
-Las pruebas de 1.848 poses en M1, las 3.744 contra objetivo/H4 y estas
-pruebas de capas tienen coberturas distintas y no se suman. No hay cota
-de holgura que permita extenderlas entre muestras. El corredor central
-de M1 se mide en el apartado C4 siguiente; estos cinco radios no lo
-sustituyen. El cambio de orientación exige parar husillo, conservar el
-apoyo de pieza, retirar por ese corredor y fijar antes de reentrar. La
-fijación sigue sin acreditar. La entrada profunda rechazada no descarta
-las capas pequeñas con la 1212 ni exige otra herramienta.
-
-Los 72 estados quedan como candidatos ideales, con `estado`
-`candidato_ideal_sin_enlaces_ni_relevo`. El filo y la apertura del tramo
-cilíndrico de M1 están en los apartados C4 posteriores. De este candidato
-quedan los enlaces, la retirada hasta el corredor y el relevo. C2–C3
-conservan su alcance de muestreo. C5 y C6 quedan cuantificados en el cierre de estudio siguiente; a igual
-voladizo, la relación de inercia de sección 12/20 es 0,1296 y no acredita
-igual rigidez. El 2020 se rechaza solo en las orientaciones probadas. No se
-actualizan tiempos adoptables.
-
-#### C4: reserva completa y corredor libre de M1
-
-Los tres pasos siguientes al cierre de «C4: apertura central por filo completo desde H0» (recorrido de enlaces y hombros de M1 fuera del soporte cilíndrico desde X = −544 mm y X = −508 mm a radio de centro 32,55 mm, conexión de retirada hasta el corredor central 33–100 mm en fase cero y definición del mecanismo y fijación 3-2-1 del relevo con husillo parado) quedan resueltos y acotados en «C4: enlaces y hombros de M1, retirada conectada al corredor y fijación del relevo» (`c4_enlaces_retirada_relevo_1212`).
-
-No se reclasifica el filo recto ni se rehace la apertura desde H0. Los tres bloques pendientes del área C tras `c4_enlaces_retirada_relevo_1212` (bolsillo profundo bajo el techo $r = 32,60\text{ mm}$ de H4, las 9 capas radiales hasta H4 y traslación a M4/M2/M3 en `C1/C4`; conjunto comercial completo con plaquita `DCMT 07 02 08-PM 4335` y tornillo en `C2` más barrido de acabado y conexión `R1+R2` en `C3`; paso frente a los anillos activos de `propuesta_contactos_B` en `C5` y fuerzas de Kienzle en 3 componentes + rigidez del voladizo $12\times 12\text{ mm}$ en `C6`) quedan resueltos y acotados al final de esta sección en «C1–C6: bolsillo bajo collar de H4, traslación a M4/M2/M3, conjunto comercial R0,79375, acabado, holgura frente a anillos y rigidez 12×12» (`c_pendientes_c1_c6_1212`). Los apartados intermedios conservan la evidencia de cada prueba previa.
-
-La comprobación está en
-`c4_verificacion_1212` del JSON geométrico dueño. Reutiliza el importador y
-las transformaciones del diagnóstico anterior; no exporta estados nuevos.
-
-Se define como sólido protegido H4 completo de la serie `reserva-local`,
-no solo el final: conserva las reservas premecanizadas de esa propuesta,
-el cono y todo el material exterior a las ventanas. El volumen autorizado
-es H0 menos H4. En las 72 retiradas encadenadas, tanto la parte exterior
-a ese volumen como la intersección con H4 dan 0 mm³. H4 está contenido
-en H0 y en el resultado de las 72 retiradas, con diferencia vacía. Queda
-cerrado el subcriterio de conservación de reserva completa para esas
-retiradas ideales (umbral 0,01 mm³), bajo la definición nominal vigente
-de H0/H4. Esto no acredita que la plaquita genere esas retiradas.
-El residuo autorizado al terminar es 9.862,325 mm³: la secuencia no llega
-a H4. Los enlaces candidatos tampoco invaden H4 con cabeza o plaquita
-en 152 poses a fase cero; ese resultado es discreto y no acredita que
-retiren el residuo ni un barrido de corte.
-
-Se identifica físicamente el arco superior real R0,396875 y sus dos caras
-incidentes en el STEP: plano superior, normal local aproximadamente +Y,
-y flanco cónico con componente normal Y = −0,1218693434. Esta geometría
-ideal corresponde a incidencia de 7° y desprendimiento de 0° respecto
-al plano tangencial nominal. No describe el rompevirutas, hone ni la
-microgeometría del filo comercial. Con la transformación usada, en fase
-cero la normal superior pasa a (0,0,−signo): cambiar orientación exige
-invertir también la velocidad tangencial relativa para conservar la misma
-incidencia de corte. La orientación dividida no demuestra corte con un
-único sentido de husillo.
-
-La cara superior y el flanco delimitan el filo candidato activo; el resto
-de plaquita es cuerpo protegido y los otros bordes son inactivos hasta
-justificar su participación por avance y sentido de giro. No se ha
-separado todavía por sólidos esa zona activa durante la penetración.
-Por tanto los 0,096255 mm³ de contacto inicial con H0 siguen sin poder
-clasificarse como viruta: podrían incluir penetración de flanco o filo
-inactivo. No se resta material para hacer pasar la herramienta.
-
-Se cierra un corredor **libre**, reversible, en el centro de M1,
-X=−526 mm, fase cero y cada orientación fija: radio del centro de punta
-33→100 mm contra H0, usando cabeza/mango y plaquita reales. La API mide
-la distancia mínima de sólidos persistentes; se avanza como máximo
-`distancia − 0,001 mm`. Para traslación rígida, la distancia solo puede
-bajar como máximo el desplazamiento; así cada intervalo completo queda
-libre con guarda nominal de 0,001 mm, incluido el extremo 100 mm. La
-primera distancia es 0,103125 mm. La guarda es numérica, no una holgura
-industrial cualificada. El corredor también vale contra los estados
-posteriores que solo retiran material de H0. No incluye giro del sólido,
-otras fases, amarre ni torreta.
-
-El procedimiento condicionado de relevo es: parar husillo, mantener pieza
-sostenida por el montaje sin liberar sus referencias, retirar por el corredor
-hasta radio 100, cambiar orientación y fijarla, invertir el sentido de giro
-si se conserva esta transformación y reentrar por el corredor inverso.
-Solo están probados los dos tramos de traslación libre. Faltan la conexión
-del corte al radio 33 y el barrido físico del cambio a radio 100; no se
-autoriza girar allí por disponer de dos extremos libres. El sostén sigue
-condicionado al montaje B, cuya capacidad no se acredita aquí.
-
-La secuencia completa se **rechaza para adopción ejecutable** por prueba
-insuficiente de contacto cortante y relevo, sin descartar la herramienta.
-Quedan cerrados conservación de reserva de las 72 retiradas ideales y
-corredor libre continuo de M1 bajo las hipótesis anteriores. El avance,
-el sentido y el filo del tramo cilíndrico quedaron en la apertura central.
-Desde esta comprobación sigue abierta la conexión del corte con el radio
-33 mm, ya contada en el pendiente del principio de C4. La preparación de
-filo comercial, hone y rompevirutas sigue fuera del radio del STEP. No se
-actualizan rpm, tiempos, rigidez ni capacidad de montaje o torreta.
-
-##### C4: rechazo localizado del contacto y barrido geométrico de relevo
-
-La continuación está en `c4_contacto_relevo_1212`
-en el JSON geométrico dueño. No modifica originales ni final ni exporta CAD.
-Reproduce las 72 booleanas y examina el stock que dejan, sin atribuirles
-extracción por filo.
-
-Se reidentifica el arco superior por centro y radio y se recuperan sus
-caras incidentes reales. La cuña macroscópica entre plano superior y cono
-tiene 83° (incidencia 7°, desprendimiento 0°). Para velocidad material
-local unitaria −Y, el producto normal por velocidad es −1 en el plano
-y +0,121869 en el punto medido del cono: el material llega a la cara
-superior y se separa del flanco en esa cinemática tangencial ideal.
-En fase cero esto exige velocidad material global +signo Z y giro
-alrededor de +X con signo igual al de la orientación. El avance candidato
-desde el centro hacia cada extremo es −signo X. Esta convención define
-giro y avance, pero el producto en un punto no clasifica todos los bordes
-activos ni acredita contacto durante avance o penetración radial.
-El arco superior es candidato activo; el cono es incidencia y los demás
-bordes siguen protegidos hasta demostrar su participación en la extracción.
-
-El rechazo queda localizado: incluso después de retirar idealmente cada
-semicapa queda plaquita dentro del stock. En M1, capa 9, orientación +,
-X=−543,8 y radio de centro 30,696875 mm, hay 0,999948 mm³ de solape,
-incluyendo 0,976208 mm² de flanco cónico expuesto al stock. La caja del
-contacto es X=[−544,196875;−543,8], Y=[30,3;32,5], Z=[44;46,38125] mm.
-En el relevo central de la misma semicapa, X=−526, quedan 0,028884 mm³
-y 0,231990 mm² de flanco. Los contactos laterales se reproducen en las
-cuatro muñequillas y ambas orientaciones. La cabeza no intersecta en las
-48 comprobaciones guardadas. Estos contactos no demuestran imposibilidad
-de la herramienta: demuestran que la extracción ideal declarada no basta
-para alojar su cuña. Ampliar una booleana para eliminar esos contactos
-no constituye solución probada por corte.
-
-El residuo se define exactamente como `(H0 menos las 72 retiradas) menos
-H4`; el script lo reconstruye y localiza por las cuatro ventanas axiales,
-guardando volúmenes y cajas. Las ventanas no cubren todo el residuo: se
-guarda también el volumen exterior a ellas. No se declara imposible ese
-residuo ni se propone una herramienta nueva: falta un recorrido de filo
-que lo cubra conservando H4, incluyendo las bandas omitidas al recortar
-1,2 mm en cada extremo de las pasadas actuales. Los tramos medidos eran
-ya cilíndricos, según la auditoría anterior; ese recorte no prueba acceso
-ni acabado de sus extremos. Permanecen 9.862,325 mm³ autorizados por retirar.
-
-Se cierra un subcriterio adicional **solo geométrico**: el conjunto
-comercial puede pasar continuamente entre ambas orientaciones a radio
-100 en el centro de M1, girando π alrededor de Y global por el centro de
-punta, contra H0. La cota usa distancia de sólidos y desplazamiento máximo
-`R·Δángulo`; R se toma de las ocho esquinas de la caja del conjunto, de
-modo que incluye superficies curvas. Ocho mediciones adaptativas cubren
-el intervalo con guarda nominal de 1 mm. No se ha representado mecanismo
-de giro, fijación, apoyo ni torreta: este barrido no autoriza giro libre.
-El corredor 33–100 conserva su guarda anterior de 0,001 mm; la conexión
-corte–33 sigue sin probar, por lo que no hay retirada ejecutable completa.
-
-El requisito funcional de separación es que la cota inferior geométrica
-supere la suma peor caso de errores de posición, transferencia, geometría
-comercial/montaje y desplazamiento bajo carga, más el margen residual
-exigido. No hay valores acreditados para todos esos términos. Ni 0,001 mm
-ni el nuevo 1 mm se declaran holgura funcional cualificada. El segundo
-solo mejora el margen nominal del tramo de reorientación aislado.
-
-Se mantiene **rechazo de adopción de la secuencia**, ahora con penetración
-de incidencia localizada y barrido de relevo aislado resuelto. Para cualquier
-corrección se exige parar husillo antes de retirar para reorientar, mantener
-la pieza sostenida y sus referencias, cambiar mediante mecanismo definido,
-fijar funcionalmente y solo entonces establecer el sentido de giro nuevo.
-No se permite inversión en contacto. La clasificación del filo y el stock
-del tramo cilíndrico quedaron en la apertura central. Desde este rechazo
-siguen la conexión al corredor desde los extremos y la fijación del relevo,
-que son el pendiente del principio de C4. Esta prueba no los sustituye.
-
-##### C4: apertura desde H0 y límite del modelo de arco
-
-La evidencia `c4_secuencia_fisica_1212` del JSON geométrico parte de
-H0 sin restar los cilindros ideales. Conserva el stock por pertenencia a H0
-menos la unión acumulada de bandas barridas por el arco interior real.
-Concede una revolución completa a cada pose de traslación: es una cota
-optimista para buscar material residual, no una trayectoria física aprobada.
-
-En ambas orientaciones, la apertura central a X=−526 mm llega a radio de
-centro 32,825 mm y encuentra puntos de arista recta dentro de H0, fuera del
-barrido del arco y fuera de H4. La alternativa con incrementos radiales de
-0,005 mm y desplazamiento axial de 0,1 mm hasta 1 mm encuentra esa misma
-clase de contacto a radio 32,790 mm. Los puntos y poses están en el dato
-dueño. El contacto pertenece al filo recto contiguo al arco. No es choque
-inactivo ni rechazo del conjunto. El apartado siguiente incorpora ese filo
-y cierra la apertura central. Esta prueba no se repite. Los enlaces, la
-retirada y el relevo siguen en el pendiente del principio de C4. No se
-deduce una imposibilidad física de una limitación del simulador.
-
-##### C4: apertura central por filo completo desde H0
-
-La evidencia vigente para esta unidad es `c4_apertura_filo_completo_1212`
-del JSON geométrico.
-Reidentifica el plano de desprendimiento y sus ocho bordes periféricos
-por vecindad y normales de incidencia. En esta importación, el arco
-23/cara 8 y la recta 13/cara 2 comparten la cara superior 5. Los índices
-solo identifican esta reimportación: se guardan extremos, normales y firma.
-La recta de pendiente local 0,62486935 es tangente al arco R0,396875;
-su contacto corresponde al filo activo. La otra recta adyacente queda
-fuera del dominio engranado en esta unidad.
-
-Ambos signos parten independientemente de H0 a X=−526 mm. Se aproxima
-desde radio de centro 100 mm hasta la primera tangencia a 32,896875 mm;
-después se penetra en espiral a 0,005 mm por vuelta hasta 32,55 mm.
-El giro de pieza tiene signo X igual al de pose: material hacia signo Z.
-Sigue avance axial hacia menos signo X a 0,01 mm por vuelta, hasta
-X=−544 o −508 mm. No hay inversión en contacto ni revolución anticipada.
-Al terminar la apertura, el dominio local engranado del arco y la recta
-es u=[−0,393713; 0,668918] mm. El stock conserva su dependencia azimutal;
-no se presenta como un cilindro terminado.
-
-La prueba continua compara el retroceso de los flancos a incidencia 7°,
-tan(7°)=0,122785 por profundidad tangencial, con una cota 0,000418 de
-variación del perfil durante el retraso angular, incluyendo ambos avances.
-Las secciones del contorno exterior retroceden respecto al filo; el
-radio cilíndrico del punto situado detrás del filo aumenta además por
-curvatura. Así se separa la incidencia del material ya cortado. Delante
-del primer paso se conserva H0; el filo alcanza el material antes que
-su flanco. Solo el borde genera el perfil histórico: no se resta el
-volumen de la plaquita. Las caras se clasifican por sus superficies
-analíticas; puntos interiores o discretizaciones de aristas no se usan
-como prueba de libertad.
-
-Los booleanos verifican H0 contra el cilindro real R32,5 sobre todo el
-soporte axial ocupado por el conjunto durante el recorrido, con margen
-radial de 1 nm. La envolvente conservadora de todo el corte da 0 mm³
-contra H4 antes de cualquier recorte. La separación continua de cabeza
-queda acotada inferiormente en 0,862039 mm para todo ángulo. La definición
-del stock conserva H0 hasta cada paso de filo y después elimina solo por
-encima del mínimo histórico del perfil en ese azimut, dentro de H0.
-
-Queda comprobada esta unidad geométrica de apertura y avance recto para
-ambos signos. El avance llega junto a los enlaces y no los recorre. Los
-tres pasos que quedan están al principio de C4. No se acredita evacuación
-de viruta ni realización del montaje, ni se adopta CAM. Los 9.862,325 mm³
-anteriores pertenecen al diagnóstico de cilindros ideales; no son el
-residuo calculado de este recorrido.
-
-##### C4: causa del contacto postcilindro en ambos extremos de M1
-
-La evidencia `c4_barrido_filo_1212` del JSON geométrico
-separa el error de representación del posible choque durante el proceso.
-En M1 capa 9, X=−543,8 y −508,2 mm, la revolución del tramo interior del
-arco superior comercial alcanza material axialmente exterior al cilindro
-ideal. Su dominio local X respecto al centro es aproximadamente
-[−0,396865; +0,210302] mm. La transformación conserva orientación
-(determinante +1) y lleva el centro a (X, radio de centro, Z de muñequilla);
-el centro del arco no es el punto de contacto más interior.
-
-Se construye una envolvente conservadora con 48 anillos axiales: cada radio
-interior se toma como el mayor radio de la curva circular dentro de la
-franja, más 0,000001 mm. Por ello se deja material respecto al barrido del
-arco, sin ampliar arbitrariamente la retirada para alojar la cuña. Contra
-el estado ideal de M1, cada extremo permite retirar adicionalmente
-165,277883 mm³, sin invasión de H4. El solape de plaquita pasa de
-0,999948 mm³ a cero por diferencia de volúmenes; la cabeza tampoco penetra.
-Con 24 franjas se obtiene la misma ausencia de solape, retirando menos
-material (164,711624 mm³). Son cotas interiores de la envolvente de
-revolución, no una aproximación convergida del volumen de viruta.
-
-Así, el contacto anterior no constituye prueba de impedimento físico:
-el cilindro ideal omite la acción lateral de la punta. La historia desde
-H0 del tramo cilíndrico quedó después en la apertura central. Esta
-envolvente sigue siendo una revolución estacionaria en la posición final
-y no recorre enlaces ni retirada. No se exportan nuevos candidatos CAD ni
-se sustituyen los 72 estados ideales por estados supuestamente mecanizados.
-
-Para la cinemática tangencial se mantienen normal superior −signo Z,
-velocidad material +signo Z y avance hacia el extremo −signo X. Los 7°
-de incidencia y 0° de desprendimiento son efectivos solo sin componente
-de avance. Con avance axial f por revolución, la velocidad relativa
-normalizada por la tangencial incorpora signo·f/(2πr) en X. Cada normal
-de flanco de un movimiento nuevo se evalúa con esa velocidad.
-
-Desde los extremos de la apertura central, el pendiente del principio de
-C4 es recorrer cada enlace, retirar por el volumen cortado hasta el
-corredor 33–100 mm y, solo entonces, parar, sostener, reorientar y fijar.
-Se rechaza un movimiento que toque H4, un contacto entrante que no
-pertenezca al filo activo, un flanco o una cabeza sobre stock no retirado,
-o un corredor que pierda su guarda. No hay impedimento físico que
-justifique sustituir herramienta o modificar pieza. No se generaliza esta
-envolvente a otras muñequillas ni se atribuyen capacidad, rpm o tiempos.
-
-##### C4: enlaces y hombros de M1, retirada conectada al corredor y fijación del relevo
-
-La evidencia vigente para estos tres pasos de M1 es
-`c4_enlaces_retirada_relevo_1212` en
-[`geometria-montaje-excentrico-fusion.json`](../data/fabricacion/geometria-montaje-excentrico-fusion.json).
-Parte de los extremos $X_c = -544\text{ mm}$ ($\text{signo}=+1$)
-y $X_c = -508\text{ mm}$ ($\text{signo}=-1$), a radio de centro $R_c = 32,55\text{ mm}$,
-ya cerrados en `c4_apertura_filo_completo_1212`, sin reclasificar el filo ni
-rehacer la apertura desde H0.
-
-En BRep de M1 ($Y=0,\,Z=44\text{ mm}$), H0 presenta el cilindro $r = 32,50\text{ mm}$
-en $X \in [-545,0;\,-507,0]\text{ mm}$, los toros de enlace $R = 34,0\text{ mm},\,r = 1,5\text{ mm}$
-en $X \in [-546,5;\,-545,0]$ y $[-507,0;\,-505,5]\text{ mm}$ ($r \in [32,50;\,34,00]\text{ mm}$
-para excursión axial fuera del cilindro $\xi = |X + 526| - 19,0 \in [0;\,1,5]\text{ mm}$) y los
-hombros planos en $X = -546,5$ y $-505,5\text{ mm}$ ($r \in [34,00;\,35,50]\text{ mm}$, ya en la
-cota axial final del objetivo, con sobreespesor axial nulo en H0). En H4 de la
-serie `reserva-local`, el recorte dentro de la ventana cilíndrica de radio
-$32,60\text{ mm}$ deja el cilindro inferior $r = 30,30\text{ mm}$, el toro inferior
-$R = 31,5\text{ mm},\,r = 1,2\text{ mm}$ en $\xi \in [0;\,1,20]\text{ mm}$ ($r \in [30,30;\,31,50]\text{ mm}$)
-y el hombro plano en $X = -546,2$ y $-505,8\text{ mm}$ ($r \in [31,50;\,32,60]\text{ mm}$), pero
-conserva un techo cilíndrico en $r = 32,60\text{ mm}$ desde
-$\xi = \sqrt{1,5^2 - 1,4^2} = \sqrt{0,29} = 0,53851648\text{ mm}$ ($X = -545,538516$ y
-$-506,461484\text{ mm}$) hasta $\xi = 1,20\text{ mm}$ y coincide íntegramente con H0 para
-todo $r \ge 32,60\text{ mm}$ ($0,0\text{ mm}^3$ de $\text{H0}\setminus\text{H4}$ por encima de
-$r = 32,60\text{ mm}$).
-
-1. **Recorrido de los dos enlaces fuera del soporte cilíndrico y frontera con H4 en el resto del enlace y hombro:**
-   - **Tramo admisible fuera de $[-545,0;\,-507,0]\text{ mm}$ (`E1 + E2`):**
-     en ambos signos, el avance axial `E1` continúa desde $|X_c + 526| = 18,00\text{ mm}$ hasta
-     $18,60\text{ mm}$ ($X_c = -544,60$ y $-507,40\text{ mm}$) a $R_c = 32,55\text{ mm}$, $f_x = 0,01\text{ mm/rev}$
-     ($60$ vueltas), y enlaza con la rampa oblicua `E2` sobre el toro de enlace desde
-     $|X_c + 526| = 18,60\text{ mm},\,R_c = 32,55\text{ mm}$ hasta $|X_c + 526| = 19,14\text{ mm}$
-     ($X_c = -545,14$ y $-506,86\text{ mm},\,R_c = 32,766\text{ mm}$) con $f_x = 0,01\text{ mm/rev}$ y
-     $f_r = +0,004\text{ mm/rev}$ ($54$ vueltas, pendiente $dR_c/d|X_c| = 0,40 > \max_{\xi \le \sqrt{0,29}} dr_{\text{H0}}/d\xi = 0,384655$).
-     El labio del mango y el arco de punta salen $0,537379\text{ mm}$ y $0,536875\text{ mm}$ fuera del
-     cilindro $[-545,0;\,-507,0]\text{ mm}$. En todo el tramo solo engranan `arco_activo` y
-     `recta_activa` ($u \in [-0,387706;\,+0,664613]\text{ mm}$), mientras `otra_recta_adyacente`
-     permanece fuera de H0; se verifica $\max |f'(u)| = 4,571002 \le L = 20,118228$,
-     $(f_r + |f'|f_x)/(2\pi r_{\min}) \le 0,00024369 < \tan(7^\circ) = 0,12278456$, intersección de la
-     envolvente de revolución de corte con H4 igual a $0,0\text{ mm}^3$ ($0,478968\text{ mm}^3$ sobre H0
-     por signo) y holgura radial continua de $360^\circ$ del mango frente a H0 de al menos
-     $0,762040\text{ mm}$ sobre todo el soporte axial ocupado ($[-545,537379;\,-514,447379]$ y
-     $[-537,552621;\,-506,462621]\text{ mm}$).
-   - **Bloqueo geométrico del bolsillo profundo del enlace ($\xi \in [0,538516;\,1,20]\text{ mm}$) y del hombro:**
-     por el ángulo de posición de $93^\circ$ del `SDJCR 1212K 07-S`, el borde secundario
-     `otra_recta_adyacente` (`arista 16`) asciende desde $(u_0,\,v_0) = (-0,396331;\,+0,020771)\text{ mm}$
-     hasta $(-0,041340;\,+6,794404)\text{ mm}$ inclinado $3^\circ$ hacia la pared frontal ($du/dv = \tan 3^\circ$).
-     Cualquier pose con $R_c < 32,996875\text{ mm}$ que rebase $|X_c + 526| = 19,143729\text{ mm}$ a
-     $R_c = 32,55\text{ mm}$ (o $\theta > 16,512^\circ$ en el enlace real de H4 centrado en
-     $X = -545,0$ y $-507,0\text{ mm}$) hace que `otra_recta_adyacente` y su flanco (`cara 3`)
-     invadan el collar protegido de H4 en $r \in [32,60;\,35,50]\text{ mm}$: $0,027559\text{ mm}^3$ en
-     $X_c = -545,50\text{ mm},\,R_c = 32,55\text{ mm}$; $0,171564\text{ mm}^3$ en la tangencia
-     $X_c = -545,803125\text{ mm},\,R_c = 32,55\text{ mm}$; $0,834877\text{ mm}^3$ en
-     $X_c = -546,20\text{ mm},\,R_c = 32,55\text{ mm}$; y $0,133052\text{ mm}^3$ en el extremo de $90^\circ$
-     del enlace real de H4 ($X_c = -545,803125\text{ mm},\,R_c = 31,50\text{ mm}$), donde además el
-     mango invade H0 en $0,036399\text{ mm}^3$. El muestreo previo `enlaces_reserva_H4` de
-     `c4_verificacion_1212` dio $0,0\text{ mm}^3$ porque situó el centro del arco en
-     $a + 1,2 = -543,8\text{ mm}$ y $b - 1,2 = -508,2\text{ mm}$, dentro del cilindro.
-
-2. **Retirada conectada hasta el corredor central ($R_c = 33\text{–}100\text{ mm}$, fase cero):**
-   - **Retirada radial `R1` en el extremo del corte:** desde $X_c = -545,14$ y $-506,86\text{ mm}$,
-     el centro de punta se retira de $R_c = 32,766\text{ mm}$ a $R_c = 33,00\text{ mm}$ con
-     $f_r = +0,005\text{ mm/rev}$ y $f_x = 0$ ($46,8$ vueltas; también verificada desde
-     $X_c = -544,0$ y $-508,0\text{ mm}$, $R_c = 32,55 \to 33,00\text{ mm}$ en $90,0$ vueltas), con
-     $\tan\alpha_{\text{req}} = 2,475\times 10^{-5} \ll \tan(7^\circ)$, holgura mínima contra H4 al
-     inicio de $0,034833\text{ mm}$ y holgura al alcanzar $R_c = 33,00\text{ mm}$ de $0,093373\text{ mm}$
-     frente a H0 y frente a la cota superior conservadora del estado residual (`0,103125 mm`
-     desde $X_c = -544,0$ y $-508,0\text{ mm}$).
-   - **Retorno axial continuo `R2` al corredor central con husillo parado en fase cero ($\theta = 0$):**
-     tras detener y enclavar el husillo en $\theta = 0$, el conjunto completo se traslada
-     axialmente a $R_c = 33,00\text{ mm}$ desde $X_c = -545,14$ y $-506,86\text{ mm}$ hasta
-     $X_c = -526,00\text{ mm}$. Con cota de Lipschitz $|\Delta d| \le |\Delta X_c|$ y guarda de
-     $0,001\text{ mm}$ ($95$ pasos certificados por signo), la distancia mínima 3D del conjunto
-     completo es $0,093373\text{ mm}$ frente a H0 y frente al sólido residual conservador,
-     llegando a $(X_c = -526,00\text{ mm},\,R_c = 33,00\text{ mm})$ con $0,103125\text{ mm}$ frente a H0
-     y $0,450000\text{ mm}$ frente al cilindro residual ya abierto, donde empalma continuamente
-     con el corredor radial $R_c \in [33,0;\,100,0]\text{ mm}$ de `c4_verificacion_1212`
-     ($63,586939\text{ mm}$ y $61,202912\text{ mm}$ en $R_c = 100,0\text{ mm}$).
-
-3. **Mecanismo y fijación 3-2-1 del relevo con husillo parado, pieza sostenida y referencias conservadas:**
-   - **Condición de estado de la pieza:** el relevo se ejecuta exclusivamente en
-     $X_c = -526,0\text{ mm},\,R_c = 100,0\text{ mm}$ con el husillo principal detenido y enclavado
-     en fase cero ($\theta = 0$, freno/bloqueo de eje C activo) y el cigüeñal sostenido entre
-     el plato excéntrico ($e = 44\text{ mm}$) y el contrapunto sin abrir garras ni perder las
-     referencias axial ni angular.
-   - **Fijación 3-2-1 del mango $12\times 12\text{ mm}$ sobre caras BRep reales:**
-     1. *Apoyo primario basal (3 puntos, restringe $T_z,\,R_x,\,R_y$):* `Face 19` del mango
-        ($y_{\text{loc}} = 0,0\text{ mm}$, $y_{\text{rel}} = -12,0\text{ mm}$, área $1.429,373\text{ mm}^2$,
-        normal exterior $-\text{signo}\cdot Z$), con apriete superior sobre `Face 16`
-        ($y_{\text{loc}} = 11,95\text{ mm}$, área $1.341,994\text{ mm}^2$).
-     2. *Apoyo secundario lateral (2 puntos, restringe $T_x,\,R_z$):* `Face 17` trasera del mango,
-        opuesta al filo (`x_loc = -0,05 mm`, $x_{\text{rel}} = +11,552621\text{ mm}$, área
-        $1.399,013\text{ mm}^2$, normal exterior $+\text{signo}\cdot X$, que recibe la componente
-        axial de corte), con cuña lateral sobre `Face 20` ($x_{\text{loc}} = -12,0\text{ mm}$, área
-        $1.347,064\text{ mm}^2$).
-     3. *Tope terciario axial-radial (1 punto, restringe $T_y$ / radio $R_c$):* `Face 24` de cola
-        del mango ($z_{\text{loc}} = 0,0\text{ mm}$, $z_{\text{rel}} = +124,603233\text{ mm}$, área
-        $142,490\text{ mm}^2$, normal exterior $+Y$).
-   - **Cota de voladizo y envolvente BRep del portaherramientas:** se fija un voladizo libre
-     $L_{\text{voladizo}} = 60,0\text{ mm}$ desde el centro de punta, un cuello guiado estrecho en
-     $z_{\text{rel}} \in [60,0;\,98,0]\text{ mm}$ (contenido en $X \in [-545,54;\,-506,46] \subset [-548,5;\,-503,5]\text{ mm}$,
-     donde H0 tiene $r \le 35,50\text{ mm}$ frente a $r_{\text{cuello}} \ge 92,55\text{ mm}$) y un cuerpo de
-     amarre $36\times 36\text{ mm}$ en $z_{\text{rel}} \in [98,0;\,125,0]\text{ mm}$ más brida de indexación
-     $\varnothing 80\text{ mm}$ en $z_{\text{rel}} \in [125,0;\,145,0]\text{ mm}$ ($r_{\min} = 130,55\text{ mm}$ en
-     $R_c = 32,55\text{ mm}$, exterior al radio orbital máximo de $130,0\text{ mm}$ de los contrapesos
-     de H0 alrededor de M1, con $0,0\text{ mm}^3$ de H0 fuera de $r = 129,0\text{ mm}$). Durante el
-     corte, el conjunto no cortante (`holder + bloque`) mantiene holgura mínima 3D frente a H0
-     de $0,946915\text{ mm}$ en $X_c = -544,0$ y $-508,0\text{ mm}$ y de $1,162370\text{ mm}$ en
-     $X_c = -545,14$ y $-506,86\text{ mm}$.
-   - **Mecanismo de relevo verificado en $R_c = 100,0\text{ mm},\,X_c = -526,0\text{ mm}$:**
-     - *Alternativa `M-R1` (unidad indexable $0^\circ / 180^\circ$ alrededor de $+Y$ con topes rígidos y enclavamiento):*
-       el barrido continuo $\psi \in [0,\,\pi]$ del conjunto completo (`plaquita + mango + bloque + brida`),
-       certificado por cota de Lipschitz ($L_{\text{rot}} = 150\text{ mm/rad}$, guarda $10,0\text{ mm}$,
-       $6$ pasos), mantiene una distancia mínima 3D a H0 de $60,042173\text{ mm}$ si el eje de giro
-       pasa por el centro de punta $(-526,0;\,100,0;\,44,0)\text{ mm}$ y de $61,839341\text{ mm}$ si
-       pasa por el eje geométrico del mango $(-520,397379;\,100,0;\,50,0)\text{ mm}$, seguido en este
-       segundo caso de la compensación lineal del carro $\Delta X = -11,205242\text{ mm}$ y
-       $\Delta Z = -12,0\text{ mm}$ en $R_c = 100,0\text{ mm}$ (holgura final $61,202912\text{ mm}$).
-     - *Alternativa `M-R2` (bloque doble con dos estaciones 3-2-1 fijas a $180^\circ$):* dos
-       alojamientos 3-2-1 opuestos sobre el carro transversal separados $\ge 65,0\text{ mm}$ en $X$
-       ejecutan el relevo en $R_c = 100,0\text{ mm}$ por traslación lineal entre estaciones
-       precalibradas sin giro mecánico ($63,586939\text{ mm}$ de holgura en $R_c = 100,0\text{ mm}$ y
-       $0,103125\text{ mm}$ en $R_c = 33,0\text{ mm}$).
-   - Esta definición y comprobación geométrica del mecanismo y de la fijación 3-2-1 del mango no
-     acredita una torreta comercial concreta en máquina (`C5`) ni rigidez bajo carga de corte (`C6`).
-
-##### C1–C6: bolsillo bajo collar de H4, traslación a M4/M2/M3, conjunto comercial R0,79375, acabado, holgura frente a anillos y rigidez 12×12
-
-La evidencia reproducible de este bloque es `c_pendientes_c1_c6_1212` en
-[`geometria-montaje-excentrico-fusion.json`](../data/fabricacion/geometria-montaje-excentrico-fusion.json),
-sobre la serie de estados `reserva-local` intacta (9 archivos CAD verificados por SHA-256).
-
-1. **C1 / C4 · Barrera dura neutra ($\beta = 3^\circ,\,\psi = 0^\circ$) en las 9 capas radiales hasta H4, bolsillo en sombra bajo el techo $r = 32,60\text{ mm}$ y traslación a M4, M2 y M3:**
-   - **Ecuación exacta de la barrera frontal bajo el collar de H4:** con los extremos BRep medidos de `otra_recta_adyacente` (`arista 16`), $(u_0,\,v_0) = (-0,39633075;\,+0,02077087)\text{ mm}$ y $(u_3,\,v_3) = (-0,04134003;\,+6,79440423)\text{ mm}$, la pendiente respecto a la radial es exactamente $du/dv = \tan 3^\circ = 0,0524077793$ ($\beta = 3,000000^\circ$; el signo de $u_3$ que daba $3,697^\circ$ queda corregido en esta ecuación y en `c_pendientes_c1_c6_1212`). Para no invadir la esquina del collar protegido de H4 en $(r = 32,60\text{ mm},\,\xi_c = \sqrt{0,29} = 0,53851648\text{ mm})$, el centro del arco de punta debe cumplir:
-     $$\xi_{\text{prog}}(R_c) \le \xi_c + \tan 3^\circ\,(32,60 - R_c) - \frac{r_\varepsilon}{\cos 3^\circ}, \qquad \frac{r_\varepsilon}{\cos 3^\circ} = 0,39741965\text{ mm}\;\;(r_\varepsilon = 0,396875\text{ mm}),$$
-     lo que genera una envolvente meridiana máxima independiente del radio de punta:
-     $$\xi_{\max}(r) = \xi_c + \tan 3^\circ\,(32,60 - r),$$
-     desde $\xi_{\max}(32,60) = 0,538516\text{ mm}$ hasta $\xi_{\max}(30,30) = 0,659054\text{ mm}$, cortando el toro cóncavo de H4 ($\xi_{\text{H4}}(r) = \sqrt{1,44 - (31,50 - r)^2}$) en:
-     $$r^* = 30,490684\text{ mm}, \qquad \xi^* = 0,649061\text{ mm}, \qquad \theta^* = 32,743647^\circ.$$
-   - **Verificación BRep de las 9 capas radiales hasta H4 y del tramo accesible del acuerdo de H4:**
-     - En las **capas 1 a 8** ($r_{\text{cut}} \in [32,25;\,30,50]\text{ mm}$, $R_c \in [32,646875;\,30,896875]\text{ mm}$), cada semipasada avanza axialmente hasta $\xi_{\text{prog,barrera}}(R_c) \in [0,138640;\,0,230354]\text{ mm}$ ($|X_c - X_{\text{mid}}| \in [19,138640;\,19,230354]\text{ mm}$), donde el punto de tangencia inferior ya ha rebasado $\xi = 0$ y la arista a $3^\circ$ apoya exactamente sobre la frontera $\xi_{\max}(r)$ sin tocar H4 (**`0,0 mm³` de intersección de plaquita y `0,0 mm³` de mango contra H4** en las 8 capas, y holgura radial mínima del mango frente a H0 de $0,762040\text{ mm}$ en capa 1).
-     - En la **capa 9** ($r_{\text{cut}} = 30,30\text{ mm}$, $R_c = 30,696875\text{ mm}$), la pasada cilíndrica llega a $\xi_{\text{prog}} = 0,0\text{ mm}$ ($|X_c - X_{\text{mid}}| = 19,000000\text{ mm}$) y a continuación asciende por el arco de acuerdo de H4 ($R_{\text{tray}} = 1,20 - 0,396875 = 0,803125\text{ mm}$) para todo $\theta \in [0^\circ,\,32,743647^\circ]$ hasta $(\xi_{\text{prog}} = 0,434396\text{ mm},\,R_c = 30,824424\text{ mm})$, con **`0,0 mm³` de intersección de plaquita y mango contra H4** en todo el tramo ($0^\circ,\,16^\circ,\,32,7436^\circ$). Rebasar $\theta^*$ hace que `otra_recta_adyacente` invada el collar de H4 ($0,006743\text{ mm}^3$ en $\theta = 45^\circ$ y $0,133052\text{ mm}^3$ en $\theta = 90^\circ$).
-   - **Volumen del bolsillo bajo el techo $r = 32,60\text{ mm}$ y descarte cuantificado de guiñada $\psi \in [4^\circ,\,6^\circ]$:**
-     - Del volumen total del bolsillo entre $\xi_c = 0,538516\text{ mm}$ y el hombro de H4 en $\xi = 1,20\text{ mm}$ bajo $r \le 32,60\text{ mm}$ ($245,556773\text{ mm}^3$ por hombro), la envolvente neutra ($\beta = 3^\circ$) evacua **$23,545325\text{ mm}^3$ por hombro** y deja en sombra bajo el collar **$222,011449\text{ mm}^3$ por hombro** ($444,022898\text{ mm}^3$ por muñequilla; $1.776,091592\text{ mm}^3$ en las 4 muñequillas), desglosados en $132,377710\text{ mm}^3$ sobre la corona anular $r \in [31,50;\,32,60]\text{ mm}$ y $89,633739\text{ mm}^3$ sobre la enjuta del acuerdo $r \in [30,490684;\,31,50]\text{ mm}$.
-     - Una guiñada moderada $\psi \in [4^\circ,\,6^\circ]$ ($\beta = 3^\circ + \psi \in [7^\circ,\,9^\circ]$) **se descarta**: para alcanzar siquiera $(\xi = 1,20\text{ mm},\,r = 31,50\text{ mm})$ pasando bajo $(32,60;\,0,538516)$ se necesita $\beta \ge \arctan((1,20 - 0,538516)/1,10) = 31,0205^\circ \implies \psi \ge 28,0205^\circ$, lo que destruye la incidencia lateral de $7^\circ$ del flanco cónico ($\alpha_{\text{lat,eff}} = 7^\circ - \psi = -21,0205^\circ < 0$, talonamiento masivo). Con $\psi = 6^\circ$ ($\alpha_{\text{lat,eff}} = 1^\circ$ marginal), el límite sube solo a $\xi_{\max}(30,30) = 0,902839\text{ mm}$ ($\theta^* = 46,56^\circ$), dejando igualmente **$179,006129\text{ mm}^3$ por hombro** ($72,89\,\%$) sin vaciar, y el giro del mango $12\times 12\text{ mm}$ abate su esquina trasera $\Delta v \approx 11,55\sin 6^\circ - 12(1 - \cos 6^\circ) = 1,141\text{ mm}$ (o $0,887\text{ mm}$ en el extremo del cabezal), agotando la holgura radial de $0,762040\text{ mm}$ frente a H0.
-     - La [sombra reconstruida sobre los ejes confirmados en el BRep](../data/fabricacion/cierre-geometria-proceso.json#/intencion_3/sombra), en Xmid=−526/−184/−412/−298 mm para M1/M4/M2/M3, mide **222,011448729 mm³ por hombro** (4 caras) y su intersección con P-CIG-5-C es **0 mm³ en los ocho hombros**. El volumen sombreado pertenece al espacio exterior del objetivo final; esta medición no ordena cambiar la ventana de preforma ni modifica los estados de corte.
-   - **Traslación verificada en BRep a las cuatro muñequillas (`M1 -> M4 -> M2 -> M3`):**
-     aplicando la transformación de eje excéntrico $(Y_{\text{pin}},\,Z_{\text{pin}})$ y el intervalo axial $[a,\,b] = [X_{\text{mid}} - 19,\,X_{\text{mid}} + 19]\text{ mm}$ de cada muñequilla sobre los pares de estados `H0 -> H1` (`M1`, $X_{\text{mid}} = -526\text{ mm}$, $Y=0, Z=+44$), `H1 -> H2` (`M4`, $X_{\text{mid}} = -94\text{ mm}$, $Y=0, Z=+44$), `H2 -> H3` (`M2`, $X_{\text{mid}} = -382\text{ mm}$, $Y=0, Z=-44$) y `H3 -> H4` (`M3`, $X_{\text{mid}} = -238\text{ mm}$, $Y=0, Z=-44$), la comprobación booleana 3D en `Xc_capa9_cilindro` ($\xi_{\text{prog}} = 0$) y `Xc_capa9_cruce_acuerdo_barrera` ($\theta^* = 32,743647^\circ$) arroja **`0,0 mm³` de invasión de plaquita y `0,0 mm³` de mango contra el estado de salida `state_out`** en ambos signos (`+1` y `-1`) de las cuatro muñequillas.
-
-2. **C2 · Conjunto comercial completo `SDJCR 1212K 07-S` (`5749426`) + `DCMT 07 02 08-PM 4335` (`7080700`) + tornillo `5513 020-03`:**
-   - **STEP oficial del fabricante de la plaquita de acabado:** se incorpora y firma en
-     [`DCMT-070208-PM-4335-fabricante.stp`](../data/cad/estudio/estados-ciguenal-propuesta-A/reserva-local/DCMT-070208-PM-4335-fabricante.stp)
-     (`30.172` bytes, SHA-256 `2e7c7b9e3987d7680fd92742703788a16fcf2a8a1d8a288143342a3297efb460`, `1` sólido BRep, `14` caras, `29` aristas, volumen $84,671917\text{ mm}^3$, $IC = 6,35\text{ mm}$, espesor $S = 2,38125\text{ mm}$, agujero $D_1 = 2,80\text{ mm}$, radio de punta real $r_\varepsilon = 0,79375\text{ mm}$, incidencia $\alpha_n = 7^\circ$, ángulo de punta $55^\circ$, longitud de filo $LE = 6,9519\text{ mm}$).
-   - **Asiento CSW y posición exacta del centro de punta `NOSE_08`:** al aplicar la misma transformación rígida CSW de la ocurrencia `IsoTurningInsert:1` del STEP `SDJCR-1212K07-S-fabricante.stp` (sistema de coordenadas de asiento invariantemente referido al círculo inscrito $IC = 6,35\text{ mm}$), las caras de la plaquita `7080700` encajan sobre el alojamiento del mango con **distancia BRep $0,000000\text{ mm}$** en el apoyo basal (`Face 4` del mango, $y = 9,61875\text{ mm}$, área $29,9874\text{ mm}^2$ frente a $28,1173\text{ mm}^2$ de la base de plaquita) y **distancia BRep $0,000000\text{ mm}$** en las dos paredes laterales a $7^\circ$ del bolsillo (`Face 5`, normal $[-0,832541,\,-0,121869,\,-0,540392]$, y `Face 6`, normal $[0,051946,\,-0,121869,\,-0,991184]$). El centro del arco de punta activo ($r_\varepsilon = 0,79375\text{ mm}$) queda determinado sin inferencia en coordenadas locales del mango:
-     $$\text{NOSE}_{08} = (-11,16638963;\;12,00000000;\;-123,86265913)\text{ mm},$$
-     desplazado $0,85950436\text{ mm}$ desde $\text{NOSE}_{04} = (-11,60262135;\,12,0;\,-124,60323251)\text{ mm}$ sobre la bisectriz de $27,5^\circ$, situando las tangentes extremas del filo en $X_{\min} = -11,960140\text{ mm}$ ($WF = 5,960140\text{ mm}$) y $Z_{\min} = -124,656409\text{ mm}$ ($LF = 124,656409\text{ mm}$, $LPR = 14,656409\text{ mm}$).
-   - **Tornillo de sujeción y par de apriete de catálogo:** el repuesto oficial de Sandvik Coromant para `SDJCR 1212K 07-S` (`5749426`) es el tornillo avellanado **`5513 020-03`** (rosca métrica **`M2.5`**, llave Torx Plus **`5680 051-02`** tamaño **`7IP`**, par de apriete nominal **$TQ = 0,9\text{ N·m}$**). Su representación BRep coaxial con el taladro roscado del mango (`Face 2` / `Face 3`, eje $(X = -8,549001\text{ mm},\,Z = -119,419214\text{ mm})$, $R = 1,025\text{ mm}$) y con el avellanado cónico de la plaquita `7080700` verifica excentricidad $0,000000\text{ mm}$, contacto $0,000000\text{ mm}$ con asiento y plaquita, y cabeza enrasada en $Y_{\max} = 12,000000\text{ mm}$ (**saliente sobre la cara de desprendimiento igual a $0,000000\text{ mm}$**).
-
-3. **C3 · Barrido de acabado con `DCMT 07 02 08-PM 4335` ($r_\varepsilon = 0,79375\text{ mm}$) y conexión `R1 + R2` al corredor central:**
-   - **Acabado cilíndrico bajo el techo congelado de H4 ($r = 32,60\text{ mm}$):** para la pasada de acabado cilíndrico a $r_{\text{cut}} = 30,00\text{ mm}$ ($R_c = 30,79375\text{ mm}$), la barrera neutra bajo el collar de H4 vale $\xi_{\text{prog,barrera}}(30,79375) = \sqrt{0,29} + \tan 3^\circ(32,60 - 30,79375) - 0,79375/\cos 3^\circ = -0,161661\text{ mm}$ (en M1: $X_c \in [-544,838339;\,-507,161661]\text{ mm}$, dejando la tangencia del radio de punta en $\xi = -0,161661\text{ mm}$ y el borde frontal a $0,633178\text{ mm}$ dentro del acuerdo). En todo ese recorrido, la intersección BRep de la plaquita `7080700` y del mango contra el collar de H4 y contra `ciguenal-estudio.f3d` (`final`) es **`0,0 mm³`**, con distancia mínima del mango a H4 de $1,701475\text{ mm}$ y a `final` de $2,001475\text{ mm}$.
-   - **Barrido completo $0^\circ\text{–}90^\circ$ del acuerdo cóncavo $R = 1,50\text{ mm}$ frente a `ciguenal-estudio.f3d` (`final`):** en la geometría objetivo `final`, el acuerdo cóncavo ($R_{\text{toro}} = 31,50\text{ mm},\,r_{\text{acuerdo}} = 1,50\text{ mm}$) desemboca en el hombro plano $\xi = 1,50\text{ mm}$ abierto hasta $r = 35,50\text{ mm}$, donde la pared del contrapeso retrocede a $\xi = 3,50\text{ mm}$ para $r > 35,50\text{ mm}$. Frente a esa esquina $(r = 35,50\text{ mm},\,\xi = 1,50\text{ mm})$, el centro de punta en $R_c = 31,50\text{ mm}$ dispone de $\xi_{\text{prog,max}} = 1,50 + 4,00\tan 3^\circ - 0,79375/\cos 3^\circ = +0,951805\text{ mm} > \xi_{\text{prog}}(\varphi = 90^\circ) = 1,50 - 0,79375 = +0,706250\text{ mm}$ (holgura axial del flanco secundario al hombro de $+0,245555\text{ mm}$). La verificación BRep sobre el arco completo $\varphi \in \{0^\circ, 15^\circ, 30^\circ, 45^\circ, 60^\circ, 75^\circ, 90^\circ\}$ ($R_{\text{tray}} = 0,70625\text{ mm}$) confirma **`0,0 mm³` de intersección de la plaquita `7080700` y `0,0 mm³` del mango contra `final`** en ambos signos (`+1` y `-1`), con holgura mínima del mango a `final` de $1,656859\text{ mm}$ en $\varphi = 90^\circ$.
-   - **Conexión segura de entrada/salida `R1 + R2` al corredor central $R_c = 33\text{–}100\text{ mm}$:** desde el extremo de acabado bajo H4 ($\xi_{\text{prog}} = -0,161661\text{ mm}$), la retirada radial `R1` ($R_c = 30,79375 \to 33,00\text{ mm}$) llega a $R_c = 33,00\text{ mm}$ con $0,0\text{ mm}^3$ de intersección (holgura mínima del conjunto a `final` de $0,867911\text{ mm}$ y a H4 de $0,012630\text{ mm}$), y el retorno axial `R2` en fase cero a $R_c = 33,00\text{ mm}$ hasta $X_c = X_{\text{mid}}$ mantiene holgura mínima de $1,906250\text{ mm}$ frente a H4 y $2,206250\text{ mm}$ frente a `final`, empalmando en $(X_{\text{mid}},\,R_c = 100,0\text{ mm})$ con $60,695134\text{ mm}$ de holgura a H4 y $63,560744\text{ mm}$ a `final`.
-
-4. **C5 · Paso del conjunto completo `[plaquita + mango + bloque 3-2-1]` frente a las parejas de anillos activos de `propuesta_contactos_B` en M1, M4, M2 y M3:**
-   - **Verificación BRep 3D de `M-R1` frente a los apoyos activos en las cuatro muñequillas:** reconstruyendo en su posición global de cada muñequilla los dos anillos excéntricos ideales activos de `propuesta_contactos_B` ($\varnothing_{\text{ext}} = 216\text{ mm}$, anchura $16\text{ mm}$: anillos `1` y `2` en M1, `4` y `5` en M4, `2` y `3` en M2, `3` y `4` en M3), la distancia mínima 3D entre el conjunto completo `assy_relevo` (`plaquita + mango + cuello + bloque 36×36 + brida Ø80`) en configuración `M-R1` y los dos anillos activos es:
-     - **En corte capa 1** ($R_c = 32,646875\text{ mm},\,\xi_{\text{prog}} = 0,138640\text{ mm}$): **$27,462621\text{ mm}$** en las 4 muñequillas y ambos signos (`+1` y `-1`).
-     - **En corte capa 9 en acuerdo** ($R_c = 30,824424\text{ mm},\,\theta^* = 32,743647^\circ$): **$27,406875\text{ mm}$** en las 4 muñequillas y ambos signos, con holgura simultánea del bloque no cortante a la pieza `state_in` de $1,170604\text{ mm}$.
-     - **En el corredor central** ($X_c = X_{\text{mid}}$): **$35,447379\text{ mm}$** en $R_c = 33,00\text{ mm}$ y **$39,513554\text{ mm}$** en el punto de relevo $R_c = 100,00\text{ mm}$ para las 4 muñequillas.
-   - **Descarte de `M-R2` co-radial estrecho ($\Delta X = 65\text{ mm}$) y envolvente radial al eje principal:** cuando la estación activa de un bloque doble co-radial `M-R2` ($\Delta X = 65\text{ mm}$) corta en $\xi_{\text{prog}} = 0,434396\text{ mm}$ ($|X_{\text{act}} - X_{\text{mid}}| = 19,434396\text{ mm}$, $R_c = 30,824424\text{ mm}$), la estación pasiva desplazada $65\text{ mm}$ queda a $|X_{\text{inact}} - X_{\text{mid}}| = 45,565604\text{ mm}$ al mismo radio $R_c = 30,82\text{ mm}$, dentro del soporte axial del muñón/contrapeso adyacente (**distancia a pieza $0,000000\text{ mm}$ —colisión directa— y holgura al anillo activo de solo $0,648436\text{ mm}$**). Por tanto, `C5` selecciona como solución ejecutable **`M-R1`** (estación única indexable $0^\circ / 180^\circ$ alrededor de $+Y$ en $R_c = 100\text{ mm}$), mientras que `M-R2` exigiría retracción radial independiente de la estación pasiva a $R_c > 130\text{ mm}$ o separación axial $\Delta X \ge 155\text{ mm}$ fuera del cigüeñal. El [cierre medido con las carcasas y la unidad M-R1 completa](../data/fabricacion/cierre-geometria-proceso.json#/intencion_3) sustituye las cotas radiales anteriores de 182,63/248,53 mm: incluyendo la brida Ø80, el radio máximo queda en **199,347711–199,347717 mm en apertura de corte** y **261,777598–261,777604 mm durante el relevo**. Las cotas anteriores no contenían la extensión transversal de la brida. Se conserva la estación y sus dimensiones; la envolvente de giro supera Ø523,555195 mm, sin margen físico añadido. Las holguras e intersecciones frente a anillos, carcasas y pieza están en ese JSON; no se selecciona una torreta comercial.
-
-5. **C6 · Fuerzas de corte de Kienzle en 3 componentes, rigidez del mango $12\times 12\text{ mm}$ en voladizo $L = 60\text{ mm}$ y frontera del rompevirutas `-PM`:**
-   - **Parámetros mecánicos y triaxiales de corte (`42CrMo4+QT`, ~300 HB):** con los coeficientes específicos de Kienzle contrastados para `42CrMo4+QT` ($k_{c1.1} = 1.900\text{ N/mm}^2,\,m_c = 0,25$ de catálogo Sandvik ISO P / CMC 02.2; $k_{f1.1} = 334\text{ N/mm}^2,\,m_f = 0,67$ y $k_{p1.1} = 271\text{ N/mm}^2,\,m_p = 0,48$ de Klocke/König y Degner/Dubbel) más el factor de proyección radial y *ploughing* en el arco de punta cuando $a_p \le r_\varepsilon$ ($F_{p,\text{eff}} = \max(F_{p,\text{Kienzle}},\,\eta_{p/c} F_c)$ con $\eta_{p/c} \in [0,65;\,1,20]$) y las propiedades del mango de acero bonificado $12\times 12\text{ mm}$ ($A = 144\text{ mm}^2$, $I_x = I_z = 1.728\text{ mm}^4$, $W = 288\text{ mm}^3$, $E = 210\text{ GPa}$, $R_{p0,2} = 850\text{ MPa}$, rigidez en punta $k = 3EI/L^3 = 5.040,0\text{ N/mm}$ para $L = 60\text{ mm}$):
-
-     | Régimen evaluado | $a_p$ (mm) | $f_n$ (mm/rev) | $F_c$ (N) | $F_f$ (N) | $F_{p,\text{eff}}$ (N) | $F_b = \sqrt{F_c^2 + F_f^2}$ (N) | Deflexión $\delta_b$ ($L=60$, mm) | Deflexión radial $\delta_p$ (mm) | $\sigma_{\text{tot}}$ (MPa) | Factor $SF_{R_{p0,2}}$ | Par corte $M_{\text{corte}}$ (N·m) |
-     | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-     | Apertura / rampa `E1+E2` (`R0,4`) | 0,30 | 0,0100 | 18,07 | 22,04 | 19,88 | 28,50 | 0,005655 | 0,000040 | 6,076 | 139,89 | 0,588 |
-     | Desbaste por capas nominal (`R0,4`) | 0,25 | 0,1000 | 84,50 | 39,09 | 76,05 | 93,10 | 0,018473 | 0,000151 | 19,924 | 42,66 | 2,750 |
-     | Desbaste ligero (`R0,4`, $a_{p,\min}$ cat.) | 0,30 | 0,1000 | 101,40 | 46,91 | 86,19 | 111,72 | 0,022167 | 0,000171 | 23,874 | 35,60 | 3,301 |
-     | Desbaste medio (`R0,4`) | 0,50 | 0,1000 | 169,00 | 78,19 | 109,85 | 186,20 | 0,036945 | 0,000218 | 39,555 | 21,49 | 5,501 |
-     | Acabado reserva `0,30 mm` (`R0,8`, $Ra \le 0,8\,\mu\text{m}$) | 0,30 | 0,0836 | 88,68 | 44,19 | 106,38 | 99,07 | 0,019656 | 0,000211 | 21,377 | 39,76 | 2,660 |
-     | Acabado reserva `0,30 mm` (`R0,8`, $f_n = 0,10$) | 0,30 | 0,1000 | 101,40 | 46,91 | 116,61 | 111,72 | 0,022167 | 0,000231 | 24,085 | 35,29 | 3,042 |
-
-   - **Sensibilidad al voladizo $L \in [45,\,60]\text{ mm}$ y par sobre el amarre excéntrico:** aunque la inercia del mango $12\times 12\text{ mm}$ es $0,1296$ veces la del $20\times 20\text{ mm}$, en las profundidades del plan ($a_p = 0,25\text{–}0,30\text{ mm}$, $f_n \le 0,10\text{ mm/rev}$) la tensión máxima en el empotramiento es $\sigma_{\text{tot}} \le 24,09\text{ MPa}$ ($SF \ge 35,3$ frente a $R_{p0,2} = 850\text{ MPa}$) y la deflexión elástica en punta a $L = 60\text{ mm}$ es $\delta_b = 0,0185\text{–}0,0222\text{ mm}$ (que se reduce a $\delta_b = 0,0126\text{ mm}$ en $L = 50\text{ mm}$ y a $\delta_b = 0,0092\text{ mm}$ en $L = 45\text{ mm}$), mientras que el desplazamiento radial directo por compresión axial del mango bajo $F_{p,\text{eff}} \le 116,6\text{ N}$ es de solo $0,23\,\mu\text{m}$ (la desviación dimensional radial procede de la flexión del cigüeñal/apoyos en B y del rizado $\Delta r \approx \delta_b^2/(2R_c) < 0,01\,\mu\text{m}$). Además, el par de corte sobre el eje excéntrico cae a $M_{\text{corte}} = 2,66\text{–}5,50\text{ N·m}$, frente a los $181,8\text{ N·m}$ del desbaste pesado que saturaban los $144\text{ N·m}$ de fricción del doble plato.
-   - **Frontera operativa del rompevirutas `-PM` frente a `-PF`:** en `DCMT 07 02 04-PM 4335` (`7080699`, ventana de catálogo $a_p = 0,30\text{–}2,20\text{ mm}$, $f_n = 0,06\text{–}0,17\text{ mm/rev}$), el desbaste a $a_p = 0,30\text{–}0,50\text{ mm}$ y $f_n = 0,08\text{–}0,10\text{ mm/rev}$ entra en catálogo, mientras que en la apertura/rampa a $f_n = 0,01\text{ mm/rev}$ el espesor de viruta es inferior al redondeo de filo CVD ($r_\beta \approx 25\text{–}35\,\mu\text{m}$), dominando el frotamiento (*ploughing*) y la viruta continua sin rotura hasta alcanzar $f_n \ge 0,06\text{ mm/rev}$. En cambio, en `DCMT 07 02 08-PM 4335` (`7080700`, ventana de catálogo $a_p = 0,60\text{–}2,20\text{ mm}$, $f_n = 0,08\text{–}0,23\text{ mm/rev}$), la reserva de acabado de $a_p = 0,30\text{ mm}$ queda a la mitad del mínimo recomendado ($a_{p,\min} = 0,60\text{ mm}$), disparando $F_p/F_c \approx 1,15$ y generando viruta en cinta sin alcanzar la fosa deflectora `-PM`; si se prioriza control de viruta y menor fuerza pasiva en $a_p = 0,30\text{ mm}$ manteniendo el mismo asiento CoroTurn 107 tamaño 07, la alternativa directa de catálogo es el rompevirutas de acabado **`-PF`** (`DCMT 07 02 08-PF` / `04-PF`, $a_{p,\min} = 0,10\text{–}0,15\text{ mm}$).
-
-#### Cierre de estudio de las áreas B, D, E y F del montaje excéntrico CIG-02M
-
-La evidencia reproducible de este cierre conjunto es `cierre_areas_B_D_E_F` en
-[`comprobacion-montaje-excentrico.json`](../data/fabricacion/comprobacion-montaje-excentrico.json),
-generada por [`calcular_montaje_excentrico.py`](../scripts/calcular_montaje_excentrico.py)
-y enlazada en [`casos-comprobacion-amarres.json`](../data/fabricacion/casos-comprobacion-amarres.json) (`CIG-EXC`),
-[`operaciones-estudio.json`](../data/fabricacion/operaciones-estudio.json) (`CIG-02M`) y
-[`tiempos-ruta-estudio.json`](../data/fabricacion/tiempos-ruta-estudio.json) (`propuesta_excentrica_desarrollada_A_F`).
-
-1. **Área B · Platos, transmisión de par sin deslizamiento, reparto torsional y apoyos orbitales:**
-   - **Agarre y presiones sobre las superficies preparadas en `CIG-01`:** en el extremo de brida ($\varnothing 154,0\text{ mm}$, $X \in [-658,7;\,-642,0]\text{ mm}$, $L = 16,7\text{ mm}$, tope axial en $X = -658,7\text{ mm}$) y en el extremo de nariz ($\varnothing 34,0\text{ mm}$, $X \in [32,0;\,72,0]\text{ mm}$, $L = 40,0\text{ mm}$, tope en $X = 72,0\text{ mm}$), la fuerza normal de estudio $N = 15.000\text{ N}$ por plato produce presiones medias sobre mordazas envolventes ($270^\circ$) de **$2,473\text{ MPa}$ en brida** y **$4,681\text{ MPa}$ en nariz** ($\ll 80\text{ MPa}$).
-   - **Cierre del déficit de par con las cargas verificadas de `C6`:** sustituyendo el corte pesado hipotético del antecedente ($F_t = 3.000\text{ N} \implies M_{\text{may}} = 181,8\text{ N·m}$) por las fuerzas triaxiales de Kienzle del conjunto `SDJCR 1212K 07-S` ($M_{\text{corte,may}\times 2} = 5,493\text{ N·m}$ en $a_p = 0,25\text{ mm}$ y $10,985\text{ N·m}$ en $a_p = 0,50\text{ mm}$), más el par gravitatorio residual tras contrapesar ($0,122\text{ N·m}$) y el par de aceleración/frenado angular ($J_{\text{rot}} = 0,40\text{ kg·m}^2$, rampa de $2\text{ s}$ hasta $240\text{ rpm} \implies 5,027\text{ N·m}$), el **par envolvente total de diseño es $M_{\text{tot}} = 16,134\text{ N·m}$**. Incluso sin asumir reparto entre cabezales y con el coeficiente de fricción más desfavorable ($\mu = 0,10$), un solo extremo transmite por fricción **$25,50\text{ N·m}$ en nariz ($SF = 1,58$) y $115,50\text{ N·m}$ en brida ($SF = 7,16$)** (con $\mu = 0,15$: **$38,25\text{ N·m}$ en nariz y $173,25\text{ N·m}$ en brida**, suma $211,50\text{ N·m}$), sin necesidad de aumentar el apriete de $15\text{ kN}$. En las cuatro cajeras de arrastre positivo de brida ($20\times 8\times 1,5\text{ mm}$ a $r = 60\text{ mm}$), la fuerza tangencial bajo $M_{\text{tot}}$ es de $268,9\text{ N}$ y la presión cae de $130\text{ MPa}$ a **$8,96\text{ MPa}$ en un solo diente** ($2,24\text{ MPa}$ en 4 dientes).
-   - **Reparto torsional y sincronismo `C1–C2`:** con rigidez torsional equivalente del cigüeñal $k_\theta \approx 1,113\times 10^5\text{ N·m/rad}$ entre brida ($X = -650,35\text{ mm}$) y nariz ($X = +52,0\text{ mm}$), el cabezal de brida absorbe el $82,3\,\%$ del par en `M1`, el $61,8\,\%$ en `M2`, el $41,3\,\%$ en `M3` y el $20,8\,\%$ en `M4`, con un desfase torsional elástico máximo bajo corte mayorado de **$0,00138^\circ < 0,006^\circ$** (dentro de la cuota de sincronismo de `transferencia_referencias_AC`).
-   - **Reacciones y secuencia en las parejas de anillos excéntricos activos (`1-2`, `4-5`, `2-3`, `3-4`):** bajo $2 F_{yz}$ de `C6` ($227,35\text{ N}$ en $a_p = 0,25\text{ mm}$ y $403,11\text{ N}$ en $a_p = 0,50\text{ mm}$), las reacciones de corte en cada anillo activo son de $99,8\text{–}303,3\text{ N}$ (presión de corte $0,077\text{–}0,235\text{ MPa}$) y, sumando precarga de luneta ($1.500\text{ N}$) y mitad del peso propio ($142,8\text{ N}$), la presión proyectada total es de **$1,35\text{–}1,42\text{ MPa} \ll 80\text{ MPa}$**. Los cambios de pareja activa (`M1: 1-2 -> M4: 4-5 -> M2: 2-3 -> M3: 3-4`) y la única inversión de fase $0^\circ \to 180^\circ$ entre `M4` y `M2` se ejecutan con husillo detenido y enclavado en $\theta = 0^\circ$ manteniendo siempre $\ge 3$ apoyos cerrados.
-
-2. **Área D · Contrapesado dinámico en dos planos sobre `H0–H4` y velocidad admisible:**
-   - **Invarianza dentro de cada fase y evolución `H0 -> H4`:** a partir de las masas y centros de masas medidos en `estados_propuesta_A`, en la fase $0^\circ$ (eje $Z = +44\text{ mm}$, corte de `M1` y `M4`) el material retirado está centrado en el propio eje de giro ($r_{\text{loc}} \approx 0$), por lo que el desequilibrio estático respecto al eje activo permanece casi constante en **$U = 1,281798\text{ kg·m}$ (`H0`), $1,281828\text{ kg·m}$ (`H1`) y $1,281868\text{ kg·m}$ (`H2`)** (variación de solo $0,07\text{ g·m}$). Al pasar a la fase $180^\circ$ (eje $Z = -44\text{ mm}$, corte de `M2` y `M3`), las muñequillas `M1` y `M4` ya vaciadas quedan a $88\text{ mm}$ del nuevo eje y sitúan el desequilibrio en **$U = 1,256930\text{ kg·m}$ (`H2`), $1,256971\text{ kg·m}$ (`H3`) y $1,257006\text{ kg·m}$ (`H4`)**.
-   - **Contrapesos en dos planos ($X_{\text{CW,B}} = -670\text{ mm}$ y $X_{\text{CW,N}} = +80\text{ mm}$, $R_{\text{CW}} = 110\text{ mm}$):** para anular simultáneamente la fuerza centrífuga resultante y el momento dinámico de cabeceo respecto al centro de masas ($x_G \approx -371,0\text{ mm}$), el plano de brida toma el $60,13\,\%$ y el de nariz el $39,87\,\%$, dando masas de contrapeso de **$m_{\text{CW,B}} = 6,942\text{ kg}$ en brida** y **$m_{\text{CW,N}} = 4,598\text{ kg}$ en nariz** a $R_{\text{CW}} = 110\text{ mm}$ (fijados con 4 tornillos `M12` clase 10.9 y tope radial positivo). El desequilibrio residual máximo en los 5 estados es $U_{\text{res}} \le 0,012468\text{ kg·m}$ con contrapeso fijo (o $\le 0,0050\text{ kg·m}$ con tope de dos posiciones $0^\circ / 180^\circ$).
-   - **Intervalo de velocidad admisible adoptado ($180\text{–}300\text{ rpm}$, nominal $n = 240\text{ rpm}$):** a **$n = 240\text{ rpm}$** ($\omega = 25,133\text{ rad/s}$, $v_c = 45,69\text{ m/min}$ en $\varnothing 60,6\text{ mm}$ y $45,24\text{ m/min}$ en $\varnothing 60,0\text{ mm}$), la fuerza centrífuga residual cae de $5.584\text{ N}$ (a $630\text{ rpm}$ sin contrapesar) a solo **$7,88\text{ N}$** ($3,16\text{ N}$ con ajuste de 2 posiciones; $12,31\text{ N}$ a $300\text{ rpm}$), reduciendo la excitación dinámica en un **$99,86\,\%$**.
-
-3. **Área E · Envolvente de giro completo y especificación funcional de máquina:**
-   - **Antecedente anterior al cierre de carcasas:** el barrido alrededor del eje activo registraba radio máximo de contrapesos de pieza $128,95\text{ mm}$ ($\varnothing = 257,9\text{ mm}$), anillos excéntricos $\varnothing 180\text{ mm}$ (carcasa de luneta $\varnothing \approx 240\text{ mm}$), platos con contrapeso $\varnothing 320\text{ mm}$ y radio máximo de la unidad indexable `M-R1` respecto al eje principal de bancada de $182,63\text{ mm}$ en corte y $248,53\text{ mm}$ en el punto de relevo $R_c = 100\text{ mm}$ (**diámetro de volteo libre requerido $\ge 497,1\text{ mm}$**, holgura 3D a anillos activos $\ge 27,407\text{ mm}$ y a pieza en relevo $\ge 60,042\text{ mm}$). Los radios de M-R1 y el diámetro libre de este antecedente quedan sustituidos por la medición del sólido completo enlazada en C5.
-   - La envolvente única del torno excéntrico, la que contiene la estación M-R1 medida con brida Ø80 mm y sin atribuirla al Haas ST-30LY: distancia útil entre platos $\ge 900\text{ mm}$, volteo sobre bancada mayor que $\varnothing 523{,}555195\text{ mm}$ y sobre carro $\ge 380\text{ mm}$, sincronismo electrónico `C1–C2` ($\le \pm 0,002^\circ$) con bloqueo hidráulico en $\theta = 0^\circ$, dos lunetas de rodamiento anular $\varnothing 180\text{ mm}$ con carcasa $\varnothing 240\text{ mm}$ y estación indexable `M-R1` ($0^\circ / 180^\circ$ en $R_c = 100\text{ mm}$). El mínimo previo de Ø520 mm sobre bancada no contiene por sí solo la envolvente medida de M-R1, superior a Ø523,555195 mm. La diferencia booleana deja 103,738276 mm³ fuera del cilindro de radio 260 mm, y ese volumen es solo de la brida Ø80. El mango, el cuello y el bloque 3-2-1 quedan dentro. Una brida de Ø69,650 mm cabe dentro del radio de 260 mm con 0 mm³ fuera ([`cierre-geometria-proceso.json`](../data/fabricacion/cierre-geometria-proceso.json#/intencion_3/brida_dentro_de_260)); no sustituye la brida medida y no se selecciona torreta comercial.
-
-4. **Área F · Secuencia reproducible y tiempos de operación para `CIG-02M` a $240\text{ rpm}$:**
-   - Por cada muñequilla a $n = 240\text{ rpm}$ ($4\text{ rev/s}$):
-     - *Capa 1 ($r_{\text{cut}} = 32,25\text{ mm}$) + rampa exterior `E1+E2` (`04-PM`):* $1.076,913\text{ rev} = 269,228\text{ s}$.
-     - *Capas cilíndricas 2 a 8 ($r_{\text{cut}} = 32,00 \to 30,50\text{ mm}$, 14 semipasadas, `04-PM`):* $3.164,000\text{ rev} = 791,000\text{ s}$.
-     - *Capa 9 ($r_{\text{cut}} = 30,30\text{ mm}$) + ascenso acuerdo H4 ($\theta^* = 32,7436^\circ$, `04-PM`):* $532,920\text{ rev} = 133,230\text{ s}$.
-     - *Subtotal premecanizado a $\varnothing 60,6\text{ mm}$ (reserva para `CIG-03`/`CIG-04`):* **$4.773,833\text{ rev} = 1.193,458\text{ s}$ por muñequilla** (**$4.773,833\text{ s}$ en las 4 muñequillas**).
-     - *Escalón exterior $r \in [35,50;\,31,50]\text{ mm}$ + barrido $0^\circ\text{–}90^\circ$ del acuerdo $R = 1,50\text{ mm}$ y cilindrado a $\varnothing 60,0\text{ mm}$ con `DCMT 07 02 08-PM`:* $758,266\text{ rev} = 189,566\text{ s}$ por muñequilla (**$5.532,099\text{ s}$ de corte total en las 4 muñequillas**).
-   - Sumando los auxiliares desglosados para las 4 muñequillas (`aproximacion = 240 s`, `cambios = 180 s`, `manipulacion = 420 s`, `control = 360 s`; total $1.200\text{ s}$), la residencia de estudio de `CIG-02M` queda en **$5.973,833\text{ s/pieza}$ hasta la reserva $\varnothing 60,6\text{ mm}$** (o **$6.732,099\text{ s/pieza}$ incluyendo el acabado con `R0,8`**), más $2.400\text{ s/lote}$ de preparación ($120\text{ s/pieza}$ en lote de $20$), situando la residencia secuencial completa de la ruta de cigüeñal con este desarrollo en **$12.028,885\text{ s} + R$** (resto vigente del escenario $6.055,052\text{ s} + R$, ya con los $40\text{ s}$ de secado de conductos, más $5.973,833\text{ s}$ de `CIG-02M`). La tabla principal queda en $6.631,741\text{ s} + R$. Antes de ese secado la tabla era $6.591,741\text{ s} + R$; el texto citaba un resto de $6.041,219\text{ s}$ y una suma de $12.015,052\text{ s}$, calculados con una exclusión de `CIG-02M` que ya no es la del script.
+Los STEP comerciales y sus diagnósticos se identifican en el JSON geométrico
+del montaje excéntrico. Sus pruebas intermedias se interpretan con el cierre
+de estudio y los límites del [apartado CIG-02M](#desarrollo-pendiente-del-montaje-excéntrico-cig-02m).

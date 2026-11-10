@@ -42,11 +42,8 @@ variación real de fundición o forja. No se escala el cuerpo completo.
 | Cigüeñal, brida y extremo | Ø156/36; extremos x = −659,7 y 73 mm | 2 mm radiales y 3 mm por cara extrema |
 | Cigüeñal, comunicaciones y fijaciones | Zonas macizas | Crear cuatro redes y los diez taladros lisos de brida; no inferir roscas |
 
-Para CUL-01.3 se adopta [PF-CUL-J](../data/cad/estudio/preforma-culata-juntas.step),
-con reserva en las huellas funcionales y referencias B según la
-[definición de suministro](suministro-preformas.md#definición-lateral-adoptada-para-la-culata).
-Las demás reservas y el objetivo CUL-E-02 se conservan. Contención y
-reimportación están en [interfaces-laterales-culata.json](../data/fabricacion/interfaces-laterales-culata.json).
+La entrada de CUL-01.3 es la
+[PF-CUL-J definida en suministro](suministro-preformas.md#definición-lateral-adoptada-para-la-culata).
 Los balances siguientes de PF-CUL-02 conservan su alcance histórico.
 
 Fusion comprueba un sólido por preforma, contención completa de la entrega
@@ -304,10 +301,7 @@ Se define **CUL-E-02, revisión 1 de estudio**, en
 [STEP](../data/cad/estudio/culata-radios-estudio.step). Conserva los ocho
 ejes, cajas Ø31/35 y planos de fondo de CUL-E-01. Añade R0,08 mm en la
 unión pared exterior–fondo y R0,02 mm en la transición interior hacia la
-cámara Ø30/34. La [sección acotada](../results/definicion-piezas/vistas/radios-culata-seccion.svg)
-y las vistas de [escape](../results/definicion-piezas/vistas/radios-escape.png)
-y [admisión](../results/definicion-piezas/vistas/radios-admision.png)
-permiten situar ambas transiciones; la traza identifica las caras y tokens.
+cámara Ø30/34. La traza identifica las caras y tokens de ambas transiciones.
 
 Fusion comprueba cada una de las ocho cajas, sin extrapolar entre cámaras:
 

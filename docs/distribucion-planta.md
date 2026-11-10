@@ -181,12 +181,9 @@ colocar. El recuento de estudio que sigue calcula cuántas unidades iguales
 requiere cada puesto. No añade transporte, carga o descarga a las
 residencias ya escritas ni elige marca.
 
-El torno excéntrico de muñequillas es un solo puesto. Su caja es la envolvente
-que contiene la estación M-R1 medida, con la brida de Ø80 mm: entre platos
-≥900 mm, volteo sobre bancada mayor que Ø523,555195 mm, volteo sobre carro
-≥380 mm, dos lunetas de anillo Ø180 mm con carcasa Ø240 mm y la estación
-M-R1. El mínimo previo de Ø520 mm no contiene esa estación. La brida de
-Ø69,650 mm no la sustituye.
+El torno excéntrico de muñequillas es un solo puesto. Para dibujarlo se usa
+la [envolvente funcional de CIG-02M](rutas-fabricacion.md#desarrollo-pendiente-del-montaje-excéntrico-cig-02m),
+con la estación M-R1 y la brida medidas. Esa definición no selecciona un torno comercial.
 
 Los demás puestos entran con la función que su fila ya tiene. Esa fila no
 fija una caja de puesto. Un comparador comercial no es esa caja ni una
@@ -197,7 +194,7 @@ máquina seleccionada.
 | Centro de culata | Mecanizado del cuerpo, de CUL-01.1 a CUL-01.5 | La fila no fija caja de puesto. El VF-4SS es comparador |
 | Centro de tapa | Mandrinado y planeado en un solo centro de mecanizado universal de 28 kW y 18.000 1/min | La ruta no fija caja de puesto. Cabezal, barras y fresa trabajan en ese centro; no se añade mandrinadora |
 | Torno de extremos | CIG-01 y CIG-02E | La fila no fija caja de puesto. El ST-30LY es comparador de extremos y no mecaniza las muñequillas |
-| Torno excéntrico | CIG-02M, muñequillas con la estación M-R1 | Entre platos ≥900 mm, volteo sobre bancada mayor que Ø523,555195 mm, volteo sobre carro ≥380 mm, dos lunetas Ø180 mm con carcasa Ø240 mm y M-R1 |
+| Torno excéntrico | CIG-02M, muñequillas con la estación M-R1 | [Envolvente CIG-02M](rutas-fabricacion.md#desarrollo-pendiente-del-montaje-excéntrico-cig-02m) |
 | Centro de taladrado | CIG-02T | La fila no fija caja de puesto |
 | Banco de conductos | CIG-02D | La fila no fija caja de puesto |
 | Inducción | CIG-03 | La fila no fija caja de puesto. Ninguna ficha queda seleccionada |
