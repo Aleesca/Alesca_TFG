@@ -163,6 +163,33 @@ completo de esta culata ni el disco ideal ensayado.
 
 Se excluyen de esta solución el barrido de las caras laterales con fresa de bola
 Ø5 mm y la electroerosión masiva; ello no afecta a CUL-01.4.
+
+La [alternativa de cepillado lineal](../data/fabricacion/cepillado-junta-lateral-culata.json)
+comprueba el extremo mediante ocho bandas de arista, corte en −X con
+husillo parado y penetraciones sucesivas de 0,01 mm en Y. La retirada
+elegida es |Y| = 92,5 mm: con el labio de 8 mm ocupa hasta 100,5 mm,
+frente al resalte de admisión que empieza en 105 mm. Retraer hasta
+99 mm ocuparía 107 mm y no se acepta como enlace libre. Los barridos
+continuos de labio, brazo, mango Ø16, porta Ø50 y husillo Ø120 no
+intersectan CUL-E-02 en las ocho bandas del extremo. Estas dos últimas
+envolventes son hipótesis cilíndricas de estudio; el amarre y el bloqueo
+del husillo no están comprobados.
+
+La misma alternativa ensaya el tramo derecho con plato ideal Ø63 en dos
+alturas. La pasada baja, con centro Z = 36,5 mm, queda libre. La alta,
+con centro Z = 49,059 mm, invade aproximadamente 4.758 mm³ del nominal
+por lado. Los resaltes en X = −332,419…−307,419 y −69,519…−44,519 mm
+ocupan parte de la envolvente rectangular superior; no pertenecen a la
+cara plana que se debe acabar. Debe desarrollarse el recorrido siguiendo
+el contorno real de la cara y conservando esos resaltes. Que la unión de
+los barridos cubra la reserva interior no salva esa interferencia. Por
+ello el conjunto sigue sin adoptarse y no modifica los tiempos.
+
+[REV](https://revtool.eu/en/rev-broaching-tool-on-milling-machines/assembly-on-milling-machines.html)
+documenta brochado en centro CNC con orientación del husillo y movimientos
+de ejes. Respalda la familia cinemática del candidato, pero su aplicación
+a chaveteros no valida esta arista acodada, sus cargas ni su acabado.
+
 La [European Aluminium Association](https://european-aluminium.eu/wp-content/uploads/2022/11/aam-applications-power-train-4-cylinder-head.pdf)
 describe culatas fundidas por gravedad o baja presión y el uso de machos para
 conductos: apoya la solución general de preforma, sin fijar los R6 de esta pieza.
