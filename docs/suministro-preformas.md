@@ -21,8 +21,12 @@ Se mantienen la variación lateral de ±0,40 mm y las reservas de las demás zon
 indicadas abajo. Son requisitos propuestos del suministro, no mediciones.
 
 Esta definición documental es la entrada adoptada para la ruta y cierra la
-elección de preforma lateral en el TFG. PF-CUL-02 conserva la geometría de la
-hipótesis anterior: sus cálculos no se atribuyen automáticamente a esta variante.
+elección de preforma lateral en el TFG. La
+[preforma lateral STEP](../data/cad/estudio/preforma-culata-laterales.step) se ha
+generado en Fusion a partir de PF-CUL-02 y CUL-E-02: conserva las otras reservas,
+contiene la pieza final y supera la comparación tras reimportar STEP. La
+[comprobación](../data/fabricacion/comprobacion-desahogo-lateral-culata.json)
+separa esa contención de la accesibilidad del mecanizado.
 La justificación del proceso general de fundición está en la
 [ruta de culata](rutas-fabricacion.md#culata). El diseño de coquilla y machos,
 la contratación y los ensayos de lotes corresponden a la implantación industrial

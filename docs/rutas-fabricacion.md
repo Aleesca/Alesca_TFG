@@ -128,9 +128,11 @@ exclusivamente en los planos de junta de las bocas de gases F004 (escape) y F251
 de la culata. La definición de suministro del estudio se recoge en
 [suministro-preformas.md](suministro-preformas.md#definición-lateral-adoptada-para-la-culata).
 
-El mecanizado lateral (CUL-01.3) resuelve el tramo de bocas F004/F251 con plato CoroMill 245 Ø76 mm
-y el desahogo local del extremo izquierdo (X = −566…−510 mm) con fresa CoroMill Dura Ø25 mm,
+El escenario de mecanizado lateral (CUL-01.3) asigna el tramo de bocas F004/F251 al plato CoroMill 245 Ø76 mm
+y el desahogo local del extremo izquierdo (X = −566…−510 mm) a la fresa CoroMill Dura Ø25 mm,
 ejecutado en el mismo amarre CUL-A mediante centro de mecanizado de 4 ejes con giro B 180°.
+La comprobación continua del extremo descrita abajo detecta interferencias de
+esa propuesta; sus tiempos conservan el carácter de escenario.
 Se excluyen de esta solución el barrido de las caras laterales con fresa de bola
 Ø5 mm y la electroerosión masiva; ello no afecta a CUL-01.4.
 La [European Aluminium Association](https://european-aluminium.eu/wp-content/uploads/2022/11/aam-applications-power-train-4-cylinder-head.pdf)
@@ -264,11 +266,15 @@ esa precisión al proceso real. La contratación del suministro y la puesta a pu
 de una línea física pertenecen a una implantación posterior, fuera del entregable
 del TFG; no constituyen tareas pendientes para este cierre.
 
-El desahogo Ø25 es la solución adoptada para sustituir la pasada de extremo
-que colisiona en el muestreo del plato. Su cobertura no está demostrada por ese
-muestreo, realizado sobre el sólido final, ni existe un sólido actualizado de la
-variante de preforma. Este es el límite geométrico de la estimación, no una
-exigencia de contactar al proveedor ni de ensayar piezas para el TFG.
+La [comprobación lateral en Fusion](../data/fabricacion/comprobacion-desahogo-lateral-culata.json)
+genera la preforma de reserva localizada y verifica contención y reimportación.
+También comprueba barridos continuos de cilindros de corte en el extremo:
+el Ø25 y el Ø10 interfieren con el resalte frontal y dejan parte de la reserva
+en los bordes de los barridos ensayados. Por tanto,
+los 12 s del desahogo se conservan únicamente como hipótesis de cálculo, sin
+trayectoria viable demostrada. La prueba descarta esos barridos, no todas las
+herramientas u orientaciones posibles. El resultado no requiere ensayos físicos
+para identificarse; corregirlo exige definir otro acceso o recorrido geométrico.
 
 ### Acabado de las ocho cajas con perfilador especial
 
@@ -662,8 +668,10 @@ en el tramo de bocas (X = −510…−50 mm, pasadas 2 a 8), con
 25,369 s de corte por lateral según [ToolGuide con Ra de estudio](../data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-lateral-ra-2026-11-02.json)
 (50,738 s total ambos lados para desbaste y acabado). En el extremo izquierdo (X = −566…−510 mm),
 donde la proximidad a la pared de distribución impide la entrada del plato Ø76 mm,
-el desahogo local se ejecuta con fresa de mango CoroMill Dura Ø25 mm (`1K233-2500-200-NB H10F`)
-en dos pasadas (12,0 s total para ambos lados), sumando 62,738 s de proceso.
+el escenario asigna el desahogo local a la fresa de mango CoroMill Dura Ø25 mm (`1K233-2500-200-NB H10F`)
+con la hipótesis anterior de dos pasadas (12,0 s total para ambos lados), sumando
+62,738 s de proceso. Los barridos continuos posteriores detectan interferencias
+en el extremo; este total es un escenario, no un recorrido confirmado.
 Los auxiliares en el amarre CUL-A suman 144 s (aproximación 40 s, rotación B 180° 20 s,
 cambios de herramienta 24 s, palpado 60 s, sin manipulación adicional al estar ya
 fijada la culata desde CUL-01.2), resultando en 206,738 s de residencia por pieza.

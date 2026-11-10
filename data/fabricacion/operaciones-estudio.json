@@ -167,7 +167,7 @@
       },
       "preparacion_s_lote": 900,
       "lote": 1,
-      "limite": "Definición cerrada para planificación del TFG según docs/suministro-preformas.md: rebajes R6 y conductos de fundición, reserva lateral localizada en F004/F251. ToolGuide estima 50,738 s en caja envolvente; muestreo sin colisión en posiciones de pasadas 2 a 8, no barrido continuo. Desahogo Ø25 estimado en 12 s y auxiliares en 144 s; manipulación adicional cero por compartir CUL-A. Son estimaciones, no tiempos medidos. La contratación y puesta a punto industrial quedan fuera del entregable del TFG."
+      "limite": "Preforma lateral modelada y contenida según data/fabricacion/comprobacion-desahogo-lateral-culata.json. Los barridos continuos ensayados con Ø25 y Ø10 interfieren con material final en el extremo: no acreditan el desahogo. Se conservan 12 s solo como hipótesis del escenario, no como tiempo de una trayectoria viable. ToolGuide estima 50,738 s en caja envolvente; auxiliares 144 s, sin manipulación adicional en CUL-A. Contratación y ensayos físicos fuera del TFG."
     },
     {
       "id": "CUL-01.4",

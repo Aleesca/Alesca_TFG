@@ -267,8 +267,10 @@ rebajes R6 y conductos conformados de fundición y reserva localizada en los
 planos de junta. Esta definición sustituye la hipótesis lateral de PF-CUL-02
 para estimar la ruta; las reservas de las otras zonas se conservan. Su alcance
 y tolerancias están en el [suministro de estudio](suministro-preformas.md#definición-lateral-adoptada-para-la-culata).
-PF-CUL-02 sigue siendo el sólido de referencia de los cálculos anteriores,
-no un modelo actualizado de esta variante. La [ruta](rutas-fabricacion.md#culata)
+PF-CUL-02 sigue siendo el sólido de referencia de los cálculos anteriores;
+la variante dispone de [STEP propio](../data/cad/estudio/preforma-culata-laterales.step)
+y [comprobación de contención y acceso](../data/fabricacion/comprobacion-desahogo-lateral-culata.json).
+La [ruta](rutas-fabricacion.md#culata)
 incluye el desahogo local del extremo. El diseño de coquilla y machos pertenece
 a la fabricación de la preforma, fuera del alcance de esta planta y del TFG.
 

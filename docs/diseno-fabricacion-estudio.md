@@ -44,9 +44,11 @@ variación real de fundición o forja. No se escala el cuerpo completo.
 
 Para CUL-01.3, la ruta adopta la [variante lateral de suministro](suministro-preformas.md#definición-lateral-adoptada-para-la-culata):
 2 mm solo en F004/F251 y rebajes R6 conformados de fundición. PF-CUL-02 conserva
-el desfase lateral completo de la tabla. La variante es una definición documental
-sin sólido actualizado; no se le atribuyen las comprobaciones de contención de
-PF-CUL-02 que siguen.
+el desfase lateral completo de la tabla. La variante tiene
+[STEP independiente](../data/cad/estudio/preforma-culata-laterales.step), con
+contención de CUL-E-02 y reimportación comprobadas en Fusion según la
+[comprobación lateral](../data/fabricacion/comprobacion-desahogo-lateral-culata.json).
+Las comprobaciones históricas de PF-CUL-02 que siguen conservan su propio alcance.
 
 Fusion comprueba un sólido por preforma, contención completa de la entrega
 y diferencia booleana de material positivo. Los STEP se reimportan y se
