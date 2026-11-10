@@ -207,7 +207,7 @@
       "pendiente": "Geometría y carrera, cargas/fatiga, lubricación, cojinetes y holguras, disposición de zonas inductadas, especificación de forja y sección, criterio de dureza/capa, sobremetal/remoción y plan de control. No se transfieren durezas/profundidades de barras comerciales ni valores de otros cigüeñales."
     }
   ],
-  "nota_archivado": "Se guardaron copias HTML/PDF descargables de BMW, Sandvik, Aluminum Association y Bodycote. Ovako devolvió HTTP 500 e ISO HTTP 403 al descargar desde PowerShell; las fichas oficiales se abrieron y sus URLs, citas, localizadores y límites quedan registrados.",
+  "nota_archivado": "Se guardaron copias HTML/PDF descargables de BMW, Sandvik, Aluminum Association y Bodycote. Ovako devolvió HTTP 500 e ISO HTTP 403 al descargar desde PowerShell; las fichas oficiales se abrieron y sus URLs, citas, localizadores y límites quedan registrados. Las fichas HTML de la tienda AENOR citadas en mapa_normativo se retiraron del repositorio: archivo_local queda nulo y permanecen la URL, la cita y los límites. Esas fichas no contenían el articulado.",
   "mapa_normativo": [
     {
       "localizador": "título; ficha AENOR: edición 2019-01-23, En Vigor, idéntica EN ISO 683-2:2018",
@@ -215,7 +215,7 @@
         "UNE-EN ISO 683-2:2019 está vigente y es referencia candidata para acero 42CrMo4 en condición +QT cuando producto, forma de suministro y tamaño se ajusten al alcance/tablas de la norma."
       ],
       "url": "https://tienda.aenor.com/p/norma-une-en-iso-683-2-2019-n0061368",
-      "archivo_local": "aenor-une-en-iso-683-2-2019.html",
+      "archivo_local": null,
       "cita": "Aceros aleados para temple y revenido",
       "id": "aenor-683-2",
       "limites": "La ficha pública no acredita que el forjado concreto cumpla grado, propiedades, tamaño ni estado. Confirmar ruta de forja: ISO incluye hammer/drop forgings; revisar la edición licenciada y certificado."
@@ -237,7 +237,7 @@
         "UNE-EN 10250-3:2022 trata piezas de forja libre de aceros especiales aleados."
       ],
       "url": "https://tienda.aenor.com/p/norma-une-en-10250-3-2022-n0069938",
-      "archivo_local": "aenor-une-en-10250-3-2022.html",
+      "archivo_local": null,
       "cita": "Piezas de forja libre en acero para uso general. Parte 3: Aceros especiales aleados",
       "id": "aenor-10250-3",
       "limites": "No es una referencia automática para forja en matriz. Aplicabilidad a la pieza requiere confirmar que el proceso es forja libre y revisar parte 1, grado, dimensiones y estado de suministro en norma completa."
@@ -248,7 +248,7 @@
         "UNE-EN 1706:2020+A1:2022 es marco vigente para composición química y características mecánicas de piezas moldeadas de aluminio."
       ],
       "url": "https://tienda.aenor.com/p/norma-une-en-1706-2020-a1-2022-n0069733",
-      "archivo_local": "aenor-une-en-1706-2020-a1-2022.html",
+      "archivo_local": null,
       "cita": "Piezas moldeadas. Composición química y características mecánicas",
       "id": "aenor-1706",
       "limites": "El extracto público no verifica una designación EN AC equivalente a AlSi7MgCu0.5 ni prueba que T5 se haya especificado correctamente. Comparar química del certificado con tablas de la norma completa; no inferir equivalencia por semejanza de nombre."
@@ -259,7 +259,7 @@
         "UNE-EN 1559-4:2015 aporta requisitos adicionales de condiciones técnicas de suministro para piezas moldeadas de aleaciones de aluminio."
       ],
       "url": "https://tienda.aenor.com/p/norma-une-en-1559-4-2015-n0054789",
-      "archivo_local": "aenor-une-en-1559-4-2015.html",
+      "archivo_local": null,
       "cita": "Requisitos adicionales para piezas moldeadas de aleaciones de aluminio",
       "id": "aenor-1559-4",
       "limites": "No establece por sí sola criterios funcionales del diseño; requisitos específicos y acuerdos de suministro deben definirse."
@@ -270,7 +270,7 @@
         "UNE-EN 515:2017 cubre designación de estados de tratamiento de productos forjados; no usarla como base para asignar el temper a una pieza moldeada."
       ],
       "url": "https://tienda.aenor.com/p/norma-une-en-515-2017-n0058580",
-      "archivo_local": "aenor-une-en-515-2017.html",
+      "archivo_local": null,
       "cita": "Productos forjados. Designación de los estados de tratamiento",
       "id": "aenor-en515",
       "limites": "La exclusión de alcance para esta pieza se deduce de su propio título y ámbito “productos forjados”; no concluye que T5 sea inválido para fundición."
@@ -281,7 +281,7 @@
         "UNE-EN 10204:2006 clasifica documentos de inspección para productos metálicos y puede citarse al especificar documentación de suministro."
       ],
       "url": "https://tienda.aenor.com/p/norma-une-en-10204-2006-n0036595",
-      "archivo_local": "aenor-une-en-10204-2006.html",
+      "archivo_local": null,
       "cita": "Productos metálicos. Tipos de documentos de inspección",
       "id": "aenor-10204",
       "limites": "No decide automáticamente si corresponde 2.1, 2.2, 3.1 o 3.2; el nivel se debe acordar en el requisito/compra."
@@ -292,7 +292,7 @@
         "UNE-EN ISO 1101:2017 es marco GPS para indicar tolerancias geométricas."
       ],
       "url": "https://tienda.aenor.com/p/norma-une-en-iso-1101-2017-n0058030",
-      "archivo_local": "aenor-une-en-iso-1101-2017.html",
+      "archivo_local": null,
       "cita": "Tolerancias de forma, orientación, localización y alabeo",
       "id": "aenor-1101",
       "limites": "No establece tolerancias universales para la culata o cigüeñal; valores y rasgos dependen de requisitos funcionales y plano."
@@ -303,7 +303,7 @@
         "UNE-EN ISO 5459:2024 es la edición UNE vigente consultada para datums y sistemas de referencia GPS."
       ],
       "url": "https://tienda.aenor.com/p/norma-une-en-iso-5459-2024-n0073652",
-      "archivo_local": "aenor-une-en-iso-5459-2024.html",
+      "archivo_local": null,
       "cita": "Referencias específicas y sistemas de referencias específicas",
       "id": "aenor-5459",
       "limites": "No elige datums por el diseñador ni especifica referencias concretas de ninguna pieza."
@@ -314,7 +314,7 @@
         "UNE-EN ISO 21920-1:2023 cubre indicación de textura superficial por método de perfil."
       ],
       "url": "https://tienda.aenor.com/p/norma-une-en-iso-21920-1-2023-n0071398",
-      "archivo_local": "aenor-une-en-iso-21920-1-2023.html",
+      "archivo_local": null,
       "cita": "Calidad superficial: Método del perfil. Parte 1: Indicación",
       "id": "aenor-21920-1",
       "limites": "No da valores límite universales; la indicación debe asociarse a función y medición apropiada."
@@ -325,7 +325,7 @@
         "UNE-EN ISO 21920-2:2023 establece vocabulario y parámetros de textura superficial de perfil."
       ],
       "url": "https://tienda.aenor.com/p/norma-une-en-iso-21920-2-2023-n0071399",
-      "archivo_local": "aenor-une-en-iso-21920-2-2023.html",
+      "archivo_local": null,
       "cita": "Términos, definiciones y parámetros de la calidad superficial",
       "id": "aenor-21920-2",
       "limites": "No define la rugosidad requerida para estas piezas."
@@ -336,7 +336,7 @@
         "UNE-EN ISO 21920-3:2023 cubre operadores de especificación de textura superficial de perfil."
       ],
       "url": "https://tienda.aenor.com/p/norma-une-en-iso-21920-3-2023-n0071400",
-      "archivo_local": "aenor-une-en-iso-21920-3-2023.html",
+      "archivo_local": null,
       "cita": "Parte 3: Operadores de especificación",
       "id": "aenor-21920-3",
       "limites": "No fija límites de aceptación para el diseño."
@@ -348,7 +348,7 @@
         "EN ISO 18203:2026 sustituye a EN ISO 18203:2022. Su tabla recomienda 475 HV si la dureza superficial mínima es 54 HRC y asigna 450 HV a 53 HRC. Advierte que no sirve para convertir durezas. La adopción nacional de 2026 sigue como PNE-EN ISO 18203."
       ],
       "url": "https://tienda.aenor.com/p/norma-iso-18203-2026-089021",
-      "archivo_local": "aenor-une-en-iso-18203-2026.html",
+      "archivo_local": null,
       "cita": "UNE-EN ISO 18203:2022, definición de SHD y tabla 1; EN ISO 18203:2026, tabla 1",
       "id": "aenor-18203-status",
       "limites": "No se archiva el articulado. 450 HV y 2,0 mm siguen siendo el límite del estudio. No se adopta el límite recomendado de 475 HV ni se usa la tabla como conversión HRC–HV."
