@@ -67,3 +67,52 @@ def test_cli_instantanea_no_recorre_fuentes(tmp_path, monkeypatch, capsys):
     response = json.loads(capsys.readouterr().out)
     assert response["resultados"]["dato"] == "vigente"
     assert response["indice"]["archivos_leidos"] == 0
+
+
+@pytest.mark.parametrize("mode", ["leer", "buscar"])
+def test_cli_limita_salida_real(tmp_path, monkeypatch, capsys, mode):
+    base = tmp_path / "indice.sqlite"
+    with module.connect(base):
+        pass
+    # Cabe en la medida anterior del resultado, pero el sangrado y el sobre
+    # de main exceden el límite. Las búsquedas también deben quedar acotadas.
+    result = {"dato": [0] * 4000}
+    assert len(json.dumps(result).encode("utf-8")) < module.BRIEF_LIMIT
+    monkeypatch.setattr(module, "read_fragment", lambda *a: result)
+    monkeypatch.setattr(module, "search", lambda *a: [result])
+    action = ["--leer", "data/a.json"] if mode == "leer" else ["consulta"]
+    monkeypatch.setattr(
+        module.sys,
+        "argv",
+        [
+            "buscar_contexto.py",
+            "--base",
+            str(base),
+            "--solo-base",
+            *action,
+        ],
+    )
+    assert module.main() == 1
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert "24576" in captured.err
+
+
+def test_render_mide_utf8_y_salto_final():
+    response = {"dato": "á" * 100}
+    output = module.render_response(response)
+    assert output.endswith("\n")
+    assert len(output.encode("utf-8")) <= module.BRIEF_LIMIT
+    assert json.loads(output) == response
+
+
+def test_verificacion_repetida_no_actualiza(tmp_path):
+    for area in module.AREAS:
+        (tmp_path / area).mkdir()
+    (tmp_path / "data/a.json").write_text('{"valores":[1,2,3]}')
+    with module.connect(tmp_path / "indice.sqlite") as db:
+        assert module.refresh(db, tmp_path, verify=True)["actualizados"] == 1
+        second = module.refresh(db, tmp_path, verify=True)
+        assert second["archivos_leidos"] == 1
+        assert second["actualizados"] == 0
+        assert module.read_fragment(db, "data/a.json", "/valores")["dato"] == [1, 2, 3]

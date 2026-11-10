@@ -121,7 +121,9 @@ Para compilar la memoria necesitas LaTeX y `latexmk`. El comando está en las
 
 Para consultar datos sin abrir los archivos completos, usa la
 [consulta mediante SQLite](docs/busqueda-contexto.md), que abarca `data/` y
-`results/` y permite recuperar fragmentos sin abrir los JSON originales.
+`results/` y permite recuperar fragmentos con `--solo-base` sin abrir los JSON
+originales. Esa opción consulta una instantánea; actualizarla antes si se
+necesita comprobar cambios en las fuentes.
 Para las vistas especializadas de emplazamiento se conserva la
 [consulta selectiva de JSON](specs/SPEC-003-consulta-selectiva-json.md). Su
 [evaluación](results/consulta-json/evaluacion.json) compara las consultas breves

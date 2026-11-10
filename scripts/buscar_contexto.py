@@ -211,6 +211,16 @@ def read_fragment(db, name, pointer):
     return result
 
 
+def render_response(response):
+    """Acota los bytes UTF-8 realmente impresos, incluido el salto final."""
+    output = json.dumps(response, ensure_ascii=False, indent=2) + "\n"
+    if len(output.encode("utf-8")) > BRIEF_LIMIT:
+        raise ValueError(
+            "Salida superior a 24576 bytes; concrete el puntero o reduzca --limite"
+        )
+    return output
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("consulta", nargs="?", help="Palabras de búsqueda")
@@ -260,14 +270,13 @@ def main():
                 else search(db, args.consulta, args.limite)
             )
         print(
-            json.dumps(
+            render_response(
                 {
                     "indice": status,
                     **({} if args.actualizar else {"resultados": found}),
                 },
-                ensure_ascii=False,
-                indent=2,
-            )
+            ),
+            end="",
         )
     except (OSError, sqlite3.Error, ValueError) as exc:
         print(f"Error: {exc}", file=sys.stderr)
