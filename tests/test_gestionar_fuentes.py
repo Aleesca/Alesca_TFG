@@ -24,7 +24,9 @@ SPEC.loader.exec_module(M)
 @pytest.fixture
 def library(tmp_path):
     repo = tmp_path / "repo"
-    M.write_json(repo / M.CATALOG, M.read_json(ROOT / M.CATALOG))
+    catalog = M.read_json(ROOT / M.CATALOG)
+    catalog["fuentes"] = []
+    M.write_json(repo / M.CATALOG, catalog)
     result = M.Library(repo)
     result.initialize(tmp_path / "almacen")
     return result
