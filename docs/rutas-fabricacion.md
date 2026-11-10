@@ -111,8 +111,10 @@ conserva el alcance de las alternativas descartadas. Los tiempos aislados
 de ToolGuide no constituyen tiempos de la ruta completa.
 Los [subtotales parciales de tiempos](../data/fabricacion/subtotales-tiempos-preliminares.json)
 combinan componentes documentados antes de cerrar la ruta completa. En la propuesta
-vigente, el mecanizado de ambos laterales CUL-01.3 queda estimado e integrado
-en el cálculo global de tiempos ([tiempos-ruta-estudio.json](../data/fabricacion/tiempos-ruta-estudio.json)).
+vigente, el escenario de ambos laterales CUL-01.3 está integrado en el cálculo
+global de tiempos ([tiempos-ruta-estudio.json](../data/fabricacion/tiempos-ruta-estudio.json)),
+pero incluye un recorrido de extremo incompatible con el sólido final y no
+acredita la capacidad de la estación.
 Los [casos de comprobación de amarres](../data/fabricacion/casos-comprobacion-amarres.json)
 relacionan las operaciones y montajes con los casos existentes y los casos
 que aún necesitan definición; sus cargas genéricas no acreditan todos los
@@ -257,10 +259,14 @@ Los tiempos auxiliares suman **144 s por pieza**:
 
 La residencia estimada de CUL-01.3 en máquina es de **206,738 s por pieza** ($62,738 + 144\text{ s}$). ToolGuide calcula sobre una caja envolvente completa, por lo que el tiempo puede solaparse con el desahogo añadido. El desahogo y los auxiliares son hipótesis de estudio; la preparación amortizada por lote de 20 piezas añade 45 s/pieza (900 s / 20), fuera del recuento nominal de puestos.
 
-Con esta definición se fija CUL-01.3 para el estudio de implantación: superficies
-a mecanizar, preforma requerida, herramientas, amarre, secuencia y estimación de
-tiempos. Los requisitos de acabado son objetivos de entrega y los tiempos son
-estimaciones de planificación: unos 63 s de corte y 207 s de residencia por pieza.
+Esta definición identifica las superficies, la preforma y un escenario de
+herramientas, amarre y secuencia, pero no cierra CUL-01.3 para dimensionar la
+implantación. Los aproximadamente 63 s de corte y 207 s de residencia por pieza
+son un escenario condicionado, pues incluyen el desahogo incompatible descrito
+abajo. Los requisitos de acabado son objetivos de entrega.
+En consecuencia, la suma de tiempos y el recuento de centros que consumen ese
+escenario son provisionales y deben recalcularse cuando exista un recorrido
+compatible; sus cifras actuales no cierran la capacidad ni la superficie.
 Los decimales conservados en los datos permiten reproducir las sumas, sin atribuir
 esa precisión al proceso real. La contratación del suministro y la puesta a punto
 de una línea física pertenecen a una implantación posterior, fuera del entregable
