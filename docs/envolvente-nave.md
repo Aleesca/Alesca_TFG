@@ -27,34 +27,11 @@ encajes en comprobaciones de la nueva nave.
 
 ## Programa funcional anterior al encaje
 
-El programa identifica funciones, no departamentos obligatoriamente
-independientes. Algunas podrán integrarse o compartir recursos si los
-procesos, la calidad y la seguridad lo permiten. No se les asigna posición,
-forma ni superficie a partir del esquema previo.
-
-| Función que debe alojarse | Contenido y condición que debe comprobar la distribución |
-| --- | --- |
-| Producción de culatas | Mecanizado, lavado y controles que exija la ruta; carga, descarga, transferencias y acceso para conservación de equipos |
-| Producción de cigüeñales | Mecanizado, acabado, lavado y controles que exija la ruta; periféricos y acceso para conservación de equipos |
-| Recepción | Descarga, identificación, comprobación y liberación de entradas; retención de material pendiente |
-| Almacenamiento de entrada | Preformas y suministros, diferenciados por familia, identificación y estado |
-| Material en curso | Esperas, desacoplamientos y posibles retornos de calidad que resulten de las rutas |
-| Producto terminado y expedición | Protección, embalaje, reserva de producto liberado, preparación de cargas y salida |
-| Retornables | Recepción, inspección y almacenamiento de vacíos; relación con las unidades de carga reales |
-| Calidad y metrología | Control que no esté integrado en línea, patrones y equipos; condiciones ambientales y de vibración; cuarentena y no conformes |
-| Herramientas y útiles | Preparación, medición, conservación y almacenamiento de herramientas, amarres y repuestos de uso productivo |
-| Mantenimiento | Intervención, reparación y almacenamiento de repuestos; entrada y retirada de componentes de equipos |
-| Servicios técnicos | Electricidad, aire, fluidos y demás instalaciones que requieran los procesos; determinar qué equipos son interiores o exteriores |
-| Virutas, fluidos usados y residuos | Recogida y segregación de las corrientes reales; conservación temporal y retirada |
-| Administración y apoyo técnico | Recepción de visitas, oficinas, despachos, reuniones y trabajo técnico vinculado a producción |
-| Servicios al personal | Acceso, vestuarios, aseos, comedor, descanso y primeros auxilios, según dotación y necesidades que se definan |
-| Circulación y acceso a los recintos | Recorridos de materiales y personas, cruces controlados, conservación y evacuación; medirlos sin duplicar bandas ya incluidas en los equipos |
-| Interfaz futura | Entrega de culatas y cigüeñales liberados a un futuro montaje, sin reservar en esta nave superficies de montaje o ensayo |
-
-La circulación, las columnas, los recintos y las instalaciones consumen parte
-de la caja. Su presencia impide interpretar la huella nominal como una suma
-de áreas productivas disponibles. Tampoco se deduce una superficie por familia
-del volumen anual sin rutas, tiempos, disponibilidad y recursos.
+El [programa y las relaciones entre áreas](distribucion-planta.md#layout-general-propuesto)
+son la referencia de funciones que debe alojar cada caja. Compartir funciones
+no obliga a crear departamentos separados. Circulación, pilares, recintos e
+instalaciones consumen caja: la huella nominal no es superficie útil ni se
+deduce del volumen anual sin rutas, tiempos y recursos.
 
 ## Referencias comprobadas y selección
 

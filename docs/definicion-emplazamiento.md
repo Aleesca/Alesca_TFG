@@ -290,26 +290,19 @@ comprobada sobre B12.
 
 ## Accesos preliminares
 
-El autor sitúa los muelles en dos frentes del bloque de almacén: uno de
-entrada y otro de salida. La fachada de producción no tiene muelles. El
-diagnóstico ya mide el retroceso a esos frentes y lo deja como fallo. El
-conjunto de 16,49 m llega en retroceso recto donde el fondo alcanza. El giro
-de estudio de 15 m solo cabe en la playa oeste de Valcorba, y allí la cola
-articulada queda a 14,117 m, con 14,782 m² de barrido fuera y articulación de
-−27,544° a −72,057°. En Magaz de cinco parcelas los fondos son 12 m y 12 m,
-con 12,256 m² y 12,248 m² fuera. En PLATEA el sur de 27,5 m contiene el
-conjunto recto y el oeste de 15 m deja 12,266 m² fuera. En PLAZA el sur de
-15 m deja 12,265 m² fuera y el oeste de 22 m contiene el recto. En Magaz de
-cuatro parcelas los dos tramos del oeste miden 11 m y dejan 15,117 m² y
-15,118 m² fuera. En los retrocesos rectos la cola del B-double y del dúo entra
-8,76 m y 15,5 m en la nave. En el oeste de Valcorba los conjuntos largos quedan
-entre 19,112 m y 25,521 m, con 37,12 m² y 54,307 m² fuera. El fondo de
-referencia de 32 m falla en todos. El círculo de reserva de 14,5 m exige 29 m
-de diámetro y solo ese fondo oeste lo cubre; el diagnóstico no coloca el
-círculo. No hay polígono de espera ni de desenganche. El solape de 0 m² no
-valida la simultaneidad. La emergencia no tiene itinerario y el acceso público
-sigue sin modelo. La superficie de recepción sigue sin cifra. El fallo no es
-operación autorizada ni barrido certificado.
+Se sitúan los muelles en dos frentes del almacén, uno de entrada y otro de
+salida; la fachada de producción no tiene muelles. El
+[resumen de maniobras](../results/emplazamiento/diagnostico-maniobras-implantaciones-resumen.json)
+recoge el diagnóstico por candidatura; los barridos detallados se reproducen
+con el [cálculo de maniobras](../scripts/diagnosticar_maniobras_implantaciones.py).
+El retroceso y giro de estudio no quedan contenidos en todos los frentes;
+los conjuntos largos tampoco tienen espacio resuelto. El diagnóstico es
+insuficiente para autorizar la operación o cerrar la elección.
+
+No hay posiciones de espera/desenganche, itinerario de emergencia ni modelo
+del acceso público resueltos. Un solape nulo no acredita simultaneidad.
+El encaje debe resolver esos usos y el enlace con la calle; los barridos
+preliminares no son una certificación de acceso.
 
 ## Servicios y redes publicadas
 
@@ -330,26 +323,19 @@ aceptación del efluente, se revisan la reserva y la candidatura.
 
 ## Precio y utilidad del suelo
 
-Se muestra precio unitario y desembolso de la candidatura completa, sobre
-oferta base sin IVA, obras ni bonificaciones condicionadas. Los importes
-publicados se conservan con la superficie comercial de su fuente; la cabida
-catastral sirve para geometría. No se calcula una oferta de parcela con el
-precio medio de un polígono. Precio Suelo conserva su rúbrica unitaria y recibe el peso del AHP vigente;
-el balance deberá explicar también el desembolso y la utilidad de la reserva,
-sin añadir prioridades para favorecer una ubicación.
+La jerarquía para estimar desembolso es oferta individual, media del polígono
+y, si faltan, muestra provincial de ofertas. No son fuentes de igual calidad.
+El [registro de precios](../data/emplazamiento/precios-suelo.json) conserva
+importes de cada lote, cabidas, cocientes, periodos y limitaciones de los proxies.
 
-La referencia de Precio Suelo sigue la prioridad oferta individual, media industrial del polígono y muestra provincial industrial. Las medias requieren precios fechados desde 2023; se excluyen las referencias IAF de 2012 y el suelo urbano de usos mezclados. La muestra documentada en `data/emplazamiento/precios-industriales-muestra-provincial.json` suma bases públicas sin IVA y las divide por la superficie conjunta: Teruel 19,53 EUR/m² (cuatro lotes de dos municipios, 2024), Zaragoza 91,79 EUR/m² (dos lotes de dos municipios, 2023–2025) y Soria 13,81 EUR/m² (28 lotes de Los Rábanos, Navaleno y Vinuesa, 2024–2025; cociente 52.109.995/3.773.100). Son muestras limitadas de ofertas, sin media oficial del mercado provincial. La de Soria es la referencia sustituta de Valcorba: no es oferta de la parcela 2.6.B12 ni compra plena. El contraste de igual peso municipal, 18,58 EUR/m², no sustituye a la media ponderada. El canon de 1.552.000 EUR del pliego de 2024 queda fuera. Su producto por los 38.792,92 m² publicados de B12 es 535.766,05 EUR y sigue separado de la oferta real, pendiente también para LI-1.7 y ALI-30. No estima formalización, partición ni acometidas.
+En Magaz se usan los importes publicados por lote; la tarifa unitaria
+redondeada no los sustituye. Para Valcorba se conserva una referencia
+provincial sustituta: no es una oferta individual ni acredita compra plena.
+El canon de 2024 queda fuera. Las ofertas reales de LI-1.7 y ALI-30 siguen
+pendientes. No se estiman formalización, partición o acometidas sin datos.
 
-La tarifa 2026–2027 de Magaz suma 415.238,09 EUR y 23.566,59 m² comerciales
-para M2-09 a M2-12; con M2-08, 486.227,44 EUR y 27.663,39 m² comerciales.
-Se conservan los importes publicados de cada lote: la tarifa unitaria
-redondeada de 17,33 EUR/m² no sustituye esos importes directos. El promedio
-se deriva del desembolso y la cabida comercial conjunta. Las ofertas y
-las limitaciones de los proxies se conservan en el registro interno de
-[precios-suelo.json](../data/emplazamiento/precios-suelo.json).
-Una mayor extensión no es automáticamente ineficiente. La ampliación exige
-identificar una pieza utilizable, acceso y compatibilidad; no se equipara al
-suelo libre restante.
+Una mayor extensión no es automáticamente ineficiente. La ampliación requiere
+una pieza utilizable, acceso y compatibilidad; no equivale al suelo libre restante.
 
 ## Estado de la decisión
 

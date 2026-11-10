@@ -126,7 +126,7 @@ Para consultar datos sin abrir los archivos completos, usa la
 [consulta selectiva de JSON](specs/SPEC-003-consulta-selectiva-json.md). Su
 [evaluación](results/consulta-json/evaluacion.json) compara las consultas breves
 y completas. Los criterios sobre las entradas están en
-[datos del caso](docs/criterio-datos-caso.md).
+[datos del caso](docs/criterio-inicial-modelado-evaluacion.md#orientación-general).
 
 Para incorporar nuevas fuentes PDF fuera de Git y sincronizarlas con los
 cuadernos temáticos de NotebookLM, usa el

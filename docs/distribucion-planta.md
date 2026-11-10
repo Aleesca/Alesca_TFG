@@ -244,14 +244,13 @@ significa puestos equivalentes; no número de operarios.
 | Centro de tapa | Tapa (filas 1–11) | 228,850 | 4 |
 <!-- recuento-puestos:fin -->
 
-La residencia del centro de tapa suma las once filas de su ruta: 228,85 s.
-Cada una de sus cuatro unidades hace mandrinado y planeado. CIG-02A se
+Cada unidad del centro de tapa hace mandrinado y planeado; su residencia
+procede de las once filas de la ruta. CIG-02A se
 cuenta aparte del torno excéntrico y no hereda su envolvente M-R1.
 Los controles auxiliares de cada operación ya están en su residencia;
 las filas de control final cuentan solamente CUL-04 y CIG-07.
 
-El centro de culata consume **2.534,874 s de residencia equivalente por pieza**.
-Con 300.000 piezas/año y 5.640 h/año se obtienen **38 centros nominales**.
+El recuento anterior es la referencia nominal del centro de culata.
 La sensibilidad elegida de disponibilidad 0,85 y salida buena 0,98
 (factor 0,833, sin presentarlo como OEE medido) da **45 centros**.
 El centro funcional es vertical con indexador A paralelo a la longitud
@@ -364,35 +363,12 @@ no acredita un eje universal para la nave.
 
 ## Orden de desarrollo y estudio económico
 
-Conviene comenzar por este **esquema general de relaciones**, desarrollar
-después las rutas de ambas familias y volver sobre la distribución para
-ajustarla. No hace falta completar el coste unitario para decidir que la
-recepción debe estar vinculada al almacén de entrada o que el comedor debe
-conectarse al acceso del personal.
-
-La expresión «distribución por proceso centrada en el producto» reúne dos
-criterios diferentes:
-
-- **Por proceso:** se agrupan máquinas de función semejante y las piezas
-  recorren esos departamentos según su ruta.
-- **Por producto:** los recursos siguen la secuencia de una familia.
-
-Para este caso se propone desarrollar dos flujos por producto y evaluar qué
-servicios se comparten. Es una hipótesis de diseño que deberá contrastarse
-cuando se concreten las rutas.
-
-El estudio económico acompañará la comparación de alternativas. Se elaborará
-por separado para culata y cigüeñal y distinguirá inversión en equipos, coste
-de transformación y coste completo. La atención del personal dependerá de
-las tareas y del grado de automatización; no se equiparará automáticamente
-una máquina con un operario. Los gastos compartidos se asignarán mediante
-criterios relacionados con su uso, no por un reparto fijo a partes iguales.
-
-Las rutas preliminares desglosan esos bloques en operaciones candidatas y
-relaciones con los apoyos. Quedan por concretar sus condiciones, controles y
-recursos. El detalle económico servirá para
-comparar las soluciones que se obtengan, sin bloquear la organización
-espacial conceptual.
+Las rutas y el recuento nominal alimentan la revisión del encaje. El estudio
+económico comparará inversión, transformación y coste completo por familia.
+La atención del personal depende de las tareas y la automatización: una
+máquina no equivale a un operario. Los gastos compartidos se asignarán por
+uso, sin imponer un reparto a partes iguales. El coste unitario no bloquea
+las relaciones funcionales del esquema conceptual.
 
 ## Decisiones y datos pendientes
 
@@ -407,9 +383,6 @@ sin superficie asignada por área ni comprobación de suficiencia.
 
 | Pendiente | Qué debe resolver | Qué puede cambiar |
 | --- | --- | --- |
-| Operaciones condicionadas, amarres y plan de control | Conjugados y conductos aprobados, referencias, superficies, tolerancias, limpieza, controles integrados o separados y tratamiento de no conformes | Secuencia, retornos autorizados y cantidad de puestos de cada familia |
-| Condiciones de inducción y acabado | Zonas, receta, capa residual, deformación y eventual revenido; prelavado si procede | Orden detallado, auxiliares y puntos de espera del cigüeñal |
-| Unidades de carga y política de esperas | Preformas, lotes de lavado, retornables, WIP y cuarentena; distinguir posición de operación y de almacén | Transferencias, zonas de retención y forma del retorno en U |
 | Compatibilidad de apoyos | Fluidos, herramientas, metrología, limpieza y necesidades de atención simultánea | Centralización o apoyos locales y separación entre áreas |
 | Parcela y accesos | Frentes utilizables, maniobras, puertas, itinerarios peatonales y acceso de servicio | I/U, giro de la caja y posición de oficinas y áreas sociales |
 | Soleamiento y condiciones del lugar | Orientación de huecos, protección solar y relación de tomas de aire con focos y vientos | Fachadas, recintos sensibles y frente de servicio; sigue abierto el norte del esquema |
@@ -422,11 +395,7 @@ del emplazamiento.
 
 ## Fuentes y alcance de la consulta
 
-La investigación con Exa devolvió 105 resultados en tres frentes, incluida una
-ampliación sobre orientación. La propuesta conserva cinco fuentes primarias
-pertinentes a su alcance: JLR, GROB, FFG/MAG, HSE e IDAE. Los resultados de
-búsqueda no equivalen a fuentes validadas; las fuentes utilizadas se abrieron
-y sus copias y localizadores están en
+Las fuentes utilizadas y sus localizadores están en
 [fuentes.json](../data/distribucion-planta/fuentes/fuentes.json).
 
 

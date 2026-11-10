@@ -25,8 +25,8 @@ de esta etapa procesará y controlará culata y cigüeñal, con sus auxiliares; 
 montaje y ensayo del motor completo quedan fuera del dimensionado de espacio
 y de la comparación de alternativas de esta fase. Esta delimitación específica
 no altera por sí sola la frontera general del TFG, que conserva la decisión
-anterior hasta que el usuario reabra expresamente su planificación. La
-referencia de 300.000 motores equivalentes/año quedó, para el emplazamiento,
-como V300000: 300.000 piezas buenas/año por familia. El calendario de esa
-comparación está en [calendario-2025.json](../data/emplazamiento/calendario-2025.json).
-No es un ritmo medido de la planta.
+anterior hasta que el usuario reabra expresamente su planificación.
+La demanda y su interpretación pertenecen al escenario V300000 de la
+[definición del emplazamiento](definicion-emplazamiento.md#escenarios-de-producción).
+El [calendario de comparación](../data/emplazamiento/calendario-2025.json)
+es una entrada del estudio, no un ritmo medido de la planta.

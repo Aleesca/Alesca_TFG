@@ -11,12 +11,8 @@ modelo de secuenciación. Si se cita, se contrasta el PDF original.
 
 ## Orientación general
 
-El objetivo general es diseñar integralmente una planta de motorización. La
-frontera confirmada comprende mecanizado y controles de calidad de culata y
-cigüeñal, componentes comprados, montaje y ensayo final; el bloque motor queda
-fuera del alcance operativo. «Planta de ensamblaje» se considera una
-formulación imprecisa de la declaración original, no una reducción de esa
-frontera.
+El alcance general y su delimitación por fase se consultan en la
+[frontera de trabajo](frontera-de-trabajo.md).
 
 La resiliencia ante averías y el dimensionamiento de buffers constituyen un
 foco experimental provisional. Podrán ganar, compartir o perder centralidad a
@@ -33,6 +29,12 @@ Está previsto consultar JATO como referencia sobre fabricantes y contexto del
 sector. Esa consulta no asignará una marca o modelo al motor genérico. El acceso,
 las condiciones de uso y cualquier uso de datos JATO para sustituir ese escenario
 siguen pendientes.
+
+Si no se dispone de JATO o de datos industriales utilizables, se emplearán
+fuentes públicas, derivaciones y supuestos explícitos. La procedencia y los
+límites de cada entrada deben permitir reproducir el caso sin atribuir sus
+conclusiones a una planta real. Este criterio fue confirmado el 2026-09-24
+y precisado el 2026-10-01; no autoriza por sí solo otra recopilación o desarrollo.
 
 La selección de emplazamiento mediante AHP será, si se conserva al concretar el
 caso, un bloque previo y acotado. No tendrá la misma profundidad que el diseño y

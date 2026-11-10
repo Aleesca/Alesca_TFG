@@ -7,19 +7,16 @@ adopción en planta ni reanudar los cálculos anteriores.
 
 ## Propósito y límites
 
-El TFG estudia una planta hipotética para un motor genérico mediante
-planificación de procesos, capacidad y distribución en planta, con evaluación
-mediante simulación de eventos discretos y réplicas Montecarlo. La
-[frontera](frontera-de-trabajo.md) y el
-[criterio de modelado](criterio-inicial-modelado-evaluacion.md) conservan el
-alcance general y sus delimitaciones por fase.
+El [alcance general y por fase](frontera-de-trabajo.md) y el
+[criterio de modelado](criterio-inicial-modelado-evaluacion.md) fijan la
+frontera del estudio y la evaluación mediante simulación.
 
 Esta fase debe obtener operaciones, recursos y tiempos técnicamente
 justificados para culata y cigüeñal. El CAD representa la geometría; no
 determina por sí solo la duración ni demuestra la capacidad del proceso.
 No se dispone de datos empresariales que permitan presentar el caso como
 una planta real validada. Se emplearán fuentes técnicas, derivaciones y
-supuestos identificados conforme al [criterio de datos](criterio-datos-caso.md).
+supuestos identificados conforme al [criterio de datos](criterio-inicial-modelado-evaluacion.md#orientación-general).
 
 El carácter académico no permite adoptar un amarre que las comprobaciones
 no sostengan. Tampoco obliga a estudiar servicio del motor, fatiga o combustión,
