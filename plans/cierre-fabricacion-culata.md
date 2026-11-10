@@ -44,6 +44,13 @@ sucesión de pruebas locales que obligue a rehacer decisiones posteriores.
    actualizar los cálculos afectados de recursos y superficie. Los decimales de
    cálculo no representan precisión del proceso real.
 
+La definición de la extensión de sellado y la resolución de los accesos necesarios
+para mecanizarla forman parte de este encargo: son necesarias para obtener una
+ruta y tiempos fundamentados para dimensionar máquinas y superficie. Si una
+trayectoria ensayada es incompatible, desarrollar y comprobar una alternativa
+dentro del alcance del estudio; no detener el cierre por considerar esa decisión
+un trabajo adicional ajeno al plan.
+
 Examinar cada pendiente antes de conservarlo: qué decisión impide cerrar, qué
 evidencia permite resolverlo y si pertenece realmente al TFG. Buscar fuentes para
 dudas concretas, sin generar una cadena de nuevas acreditaciones, ensayos o tareas.
@@ -56,6 +63,20 @@ El entregable es la definición técnica del estudio y sus cálculos, con supues
 explícitos y comprobaciones proporcionadas. Contactar proveedores, contratar el
 suministro, fabricar piezas, realizar ensayos físicos u homologar una línea no
 son tareas pendientes del TFG.
+
+Se necesita una solución nominal coherente: superficies a mecanizar, acceso,
+preforma, herramientas, amarre y secuencia definidos; comprobación de retirada
+y de los obstáculos y movimientos decisivos; y tiempos estimados con márgenes
+y límites explícitos. Las comprobaciones deben cubrir también entradas, salidas
+y enlaces que puedan condicionar la viabilidad, sin exigir un programa CAM
+industrial completo ni la puesta a punto física de la línea.
+
+La ruta y los tiempos fundamentados alimentan el cálculo de recursos y superficie
+para la distribución de planta y, junto con las demás necesidades, el estudio
+del emplazamiento. La simulación de eventos discretos puede contrastar después
+ese dimensionamiento con turnos, variabilidad, averías, colas y producción;
+no demuestra el acceso de la herramienta ni corrige por sí sola un tiempo basado
+en un recorrido incompatible.
 
 Una limitación real no se oculta ni se elimina cambiando su nombre. Si requiere
 una decisión de diseño, se resuelve y justifica dentro del alcance del estudio.
@@ -83,6 +104,3 @@ y justificados para el TFG, y sus consecuencias estén incorporadas al
 dimensionamiento. Los supuestos aceptados y las actividades industriales fuera
 de alcance deben quedar identificados, sin presentarlos como tareas abiertas
 que impidan terminar el trabajo.
-
-Este archivo recoge la intención del encargo. Su redacción no autoriza a ejecutar
-el trabajo ahora; la ejecución se iniciará cuando lo indique el usuario.
