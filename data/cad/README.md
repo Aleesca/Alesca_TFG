@@ -61,7 +61,7 @@ y, para CUL-E-02, en
 ## Originales y revisiones anteriores
 
 Los STEP de la raíz respaldan las mediciones iniciales y de emplazamiento.
-Los de [entrega/](entrega/README.md) son las revisiones anteriores CUL-E-01
+Los de [entrega/](entrega/) son las revisiones anteriores CUL-E-01
 y P-CIG-5-B; sus F3D se utilizaron para construir los diseños de estudio.
 Se conservan por esas dependencias y no se usan como objetivo final de las
 operaciones de esta fase.
