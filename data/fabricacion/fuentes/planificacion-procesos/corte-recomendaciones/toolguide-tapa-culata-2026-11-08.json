@@ -45,8 +45,8 @@
       "alcance": "Asignación de estudio añadida a Description en los tres ensamblajes existentes. No es un componente de herramienta ni una selección de marca. Se conserva la lista en la cuenta para obtener los PDF después.",
       "aviso_guardado_fresado": "Tool Library avisa de parámetros obligatorios sin definir que impiden usar correctamente el ensamblaje en una exportación a un sistema consumidor. Se confirma el guardado de la descripción; no se completan esos parámetros ni se acredita la exportación."
     },
-    "captura_pantalla": "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toollibrary-tapa-culata-lista-2026-11-08.png",
-    "nota": "Tool Library no mezcla fresa y mandrino en un ensamblaje. La captura muestra abierto el ensamblaje de la barra CXS-06-06, con cabezal y plaquita 1125, y el nombre del ensamblaje de la barra CXS-06-08.",
+    "captura_pantalla": null,
+    "nota": "Tool Library no mezcla fresa y mandrino en un ensamblaje. La sesión mostró abierto el ensamblaje de la barra CXS-06-06, con cabezal y plaquita 1125, y el nombre del ensamblaje de la barra CXS-06-08. La captura se retiró del repositorio.",
     "ensamblajes": [
       {
         "nombre": "Tapa culata estudio 2026-11-08",
@@ -84,7 +84,7 @@
         ],
         "resultado_pantalla": "No se encontraron resultados",
         "observacion": "ToolGuide no ofrece herramienta para DMS=7 mm, DME=10 mm y DEPTHMF=11,5 mm. El cierre usa CoroBore 824 XS. El cabezal C3-R824XS06-016 ajusta 1 mm en radio. CXS-06-06 030TC05 corta hasta Ø8 mm. CXS-06-08 030TC05 parte de Ø8 mm y llega a Ø10 mm. La plaquita del asiento es TCEX 05 01 01L-F 1125; no existe en H10. ToolGuide no devolvió máquina.",
-        "captura_pantalla": "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-tapa-culata-taladrado-ampliacion-sin-resultados-2026-11-08.png"
+        "captura_pantalla": null
       },
       "herramienta_cierre": {
         "tipo": "Herramienta de mandrinado de precisión / cabezal micrométrico con barra de mandrinar",
@@ -169,7 +169,7 @@
           "hueco_rectangulo_avance_trabajo_s": 9.344,
           "nota_calculo": "Volumen 47 050,75 mm² × 1,5 mm = 70 576,1 mm³. Con Q = 1 270 cm³/min de la pantalla, la residencia de corte neta del metal es 3,33 s. Los 9,344 s corresponden al hueco del rectángulo recorrido a avance de trabajo (6 260 mm/min), no al aire entre caras."
         },
-        "captura_pantalla": "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-tapa-culata-planeado-2026-11-08.png"
+        "captura_pantalla": null
       },
       "segunda_recomendacion": {
         "familia": "CoroMill 200",
