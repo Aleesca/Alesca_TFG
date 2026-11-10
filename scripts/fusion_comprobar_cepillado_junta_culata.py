@@ -104,7 +104,7 @@ def run(_context: str):
     result = {
         'estado': 'candidato_geometrico_no_adoptado',
         'entradas_sha256': {p.relative_to(ROOT).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in (final_path, preform_path)},
-        'objetivo': 'Dos planos completos F004/F251 de CUL-E-02 sin cambiar el nominal.',
+        'objetivo': 'Ensayo conservador de cobertura de los dos planos completos F004/F251 de CUL-E-02; no determina la extension funcional de sellado ni adopta una ruta.',
         'planeado': {'diametro_mm': 63, 'cuerpo_largo_mm': 50, 'centros_x_mm': [-510, xright], 'centros_z_mm': [36.5, ztop-31.5]},
         'cepillado': {'giro_rpm': 0, 'direccion_corte': '-X', 'capas_z': 8, 'altura_arista_mm': height,
             'penetracion_por_carrera_mm': 0.01, 'carrera_x_mm': [-509.9, xleft], 'retirada_y_abs_mm': 92.5,

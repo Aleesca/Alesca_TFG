@@ -78,7 +78,7 @@ def run(_context: str):
             'reserva_sin_retirar_mm3': remaining.volume*1000,
             'interseccion_ventana_rectangular_final_mm3': boolean(window, final, ops.IntersectionBooleanType).volume*1000})
     result = {'estado': 'disco_fino_libre_pero_cobertura_incompleta',
-        'objetivo': 'Dos planos completos de CUL-E-02; no se recorta la junta por el contorno del colector de escape.',
+        'objetivo': 'Ensayo conservador de cobertura de los dos planos completos de CUL-E-02; no determina la extension funcional de sellado ni adopta una ruta.',
         'entradas_sha256': {str(p.relative_to(ROOT)).replace('\\', '/'): hashlib.sha256(p.read_bytes()).hexdigest() for p in (final_path, preform_path)},
         'volumen_final_mm3': final.volume*1000, 'caras_junta': faces,
         'disco': {'diametro_mm': 80, 'espesor_mm': 8, 'centro_x_mm': x0+40, 'centros_z_mm': [45, ztop],

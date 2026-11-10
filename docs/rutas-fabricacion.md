@@ -136,16 +136,28 @@ ejecutado en el mismo amarre CUL-A mediante centro de mecanizado de 4 ejes con g
 La comprobación continua del extremo descrita abajo detecta interferencias de
 esa propuesta; sus tiempos conservan el carácter de escenario.
 La [comprobación de disco fino](../data/fabricacion/acceso-junta-lateral-culata.json)
-mantiene como objetivo los dos planos completos de CUL-E-02: 30.830,98 mm²
+ensaya la cobertura conservadora de los dos planos completos de CUL-E-02: 30.830,98 mm²
 en +Y y 30.026,73 mm² en −Y, entre X = −566,419 y −44,519 mm y
-Z = 5 y 80,559 mm. El contorno del colector de escape no se usa para
-recortar la superficie de acabado de ninguno de los dos lados.
+Z = 5 y 80,559 mm. Es una hipótesis de ensayo, no una determinación de
+la extensión funcional de sellado ni una obligación de mecanizar toda
+esa área. La huella de la junta de escape aporta evidencia de su interfaz;
+no define la admisión ni justifica por sí sola excluir el resto.
+
+Para el cierre rige el [plan encargado](../plans/cierre-fabricacion-culata.md):
+resolver primero la extensión funcional y comparar soluciones completas a
+ese alcance. Los tiempos de 12 s y la combinación Ø76/Ø25 describen el
+escenario anterior, no decisiones que se deban conservar. Las colisiones
+y coberturas de los ensayos siguientes solo juzgan sus configuraciones;
+no convierten la herramienta ensayada ni sus verificaciones pendientes en
+requisitos de la solución que se elija.
 
 En el extremo X = −566,419…−510 mm, un disco ideal Ø80 × 8 mm con
 cuello Ø16 y centro X = −526,419 mm puede barrerse desde Z = 45 hasta
 80,559 mm sin intersección volumétrica con el nominal. Sin embargo, deja
 723,69 mm³ por lado en la reserva interior comprobada, junto a la esquina
-inferior izquierda. La ventana rectangular de acceso entre |Y| = 90,001
+inferior izquierda. Este residuo no se identifica automáticamente con
+material de una superficie funcional pendiente de acabado. La ventana
+rectangular de acceso entre |Y| = 90,001
 y 100 mm está libre, pero esa ventana no es una herramienta. El cálculo
 excluye una banda numérica de 0,001 mm en los límites de la reserva y no
 comprueba porta, husillo, amarre ni entradas y salidas. Las tangencias del
