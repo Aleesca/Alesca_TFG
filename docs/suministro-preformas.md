@@ -100,16 +100,20 @@ del cigüeñal corresponde a P-CIG-5-C en el
 [estudio geométrico](../results/definicion-piezas/estudio-fabricacion-fusion.json).
 Los nominales no sustituyen planos de coquilla/matriz, salidas o fibra.
 
-| Zona | Reserva nominal, mm | Variación de entrada admisible, mm | Reserva mínima a recepción, mm |
-| --- | --- | --- | --- |
-| Culata, inferior y cierres | 3 normal | Suministro ±0,60 | 2,40 |
-| Culata, planos de junta laterales F004/F251 | 2 normal; R6 y paredes conservadas sin reserva de mecanizado | Suministro ±0,40 en planos; perfil ±0,50 en superficies conservadas | 1,60 en planos |
-| Culata, guías | 1,50 radial | Prenúcleo ±0,35 y descentrado ≤0,30 | 0,85 |
-| Culata, cajas | 0,50 radial | Prenúcleo ±0,10 y descentrado ≤0,10 | 0,30 |
-| Culata, distribución parcial | 1 radial | Prenúcleo ±0,20 y descentrado ≤0,20 | 0,60 |
-| Cigüeñal, apoyos/muñequillas | 2,50 radial | Suministro ±0,60 y descentrado ≤0,40 | 1,50 |
-| Cigüeñal, brida/nariz | 2 radial | Suministro ±0,50 y descentrado ≤0,30 | 1,20 |
-| Cigüeñal, extremos | 3 axial | Suministro ±0,60 | 2,40 |
+Las [reservas nominales del diseño](diseno-fabricacion-estudio.md#preformas-nominales)
+y la definición PF-CUL-J anterior son la base de esta tabla de variaciones y
+mínimos de recepción; no se vuelven a especificar aquí.
+
+| Zona | Variación de entrada admisible, mm | Reserva mínima a recepción, mm |
+| --- | --- | --- |
+| Culata, inferior y cierres | Suministro ±0,60 | 2,40 |
+| Culata, planos de junta laterales F004/F251 | Suministro ±0,40 en planos; perfil ±0,50 en superficies conservadas | 1,60 en planos |
+| Culata, guías | Prenúcleo ±0,35 y descentrado ≤0,30 | 0,85 |
+| Culata, cajas | Prenúcleo ±0,10 y descentrado ≤0,10 | 0,30 |
+| Culata, distribución parcial | Prenúcleo ±0,20 y descentrado ≤0,20 | 0,60 |
+| Cigüeñal, apoyos/muñequillas | Suministro ±0,60 y descentrado ≤0,40 | 1,50 |
+| Cigüeñal, brida/nariz | Suministro ±0,50 y descentrado ≤0,30 | 1,20 |
+| Cigüeñal, extremos | Suministro ±0,60 | 2,40 |
 
 Son límites propios de entrada derivados del presupuesto ya elegido. Cada
 partida se verifica por separado; su suma no permite compensar un prenúcleo

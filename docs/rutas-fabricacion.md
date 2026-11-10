@@ -60,75 +60,23 @@ de datos pendientes incluyen definición aún incompleta y comprobaciones de cad
 los objetivos del estudio están en su documento dueño. Una operación
 situada y calculada no acredita una pieza fabricada conforme.
 
-Las [mediciones CAD de operaciones](../data/fabricacion/mediciones-cad-operaciones-fusion.json)
-identifican cuerpos, referencias y superficies. En CUL-E-02, las tres
-huellas superiores Ø12 mm quedan completas y las zapatas exteriores de
-20 mm no interfieren. La preforma nominal contiene el objetivo final y una
-[cota conservadora de los seis apoyos](../data/fabricacion/mediciones-cad-operaciones-fusion.json#/envolvente_apoyos_preforma_culata_2026_11_02)
-permite usarlos en el paso 5 si al terminar cierres y lateral se retira la
-reserva local que invade cada zapata sobre su huella. El
-[sólido intermedio medido](../data/fabricacion/cierre-geometria-proceso.json#/intencion_2),
-con inferior, laterales y cierres terminados y sin mecanizar guías, cajas ni
-prenúcleos, tiene 5.342.378,637836 mm³ y 793 caras: las seis huellas Ø12
-miden 113,097336 mm² cada una y las seis zapatas exteriores de 20 mm
-intersectan 0 mm³, en sus puntos fijos. Conserva íntegro el objetivo final;
-no demuestra recorrido del útil, contacto físico ni capacidad mecánica.
+CUL-5 y CUL-6 siguen fuera del mecanizado de entrega salvo justificación de
+otra función; les corresponden limpieza y control. CUL-01.3 consume PF-CUL-J
+y el plato funcional Ø63, sin el recorrido de extremo incompatible anterior.
 
-La comprobación de tapa y junta usa la culata suelta
-`data/cad/CAD - Piezas/Culata.step`, no el ensamblaje homónimo de la raíz.
-El montaje nominal ensayado cubre las tres huellas y no intersecta los
-sólidos de tapa y culata; no acredita tolerancias, apriete ni estanqueidad.
-Las mediciones y su alcance están en
-[la lectura de componentes](../data/fabricacion/mediciones-cad-operaciones-fusion.json#/tapa/step)
-y [la alineación](../data/fabricacion/mediciones-cad-operaciones-fusion.json#/tapa/alineacion).
-CUL-5 y CUL-6 conservan la exclusión del mecanizado de entrega mientras no
-se justifique otra función; siguen correspondiéndoles limpieza y control.
+Las [mediciones CAD](../data/fabricacion/mediciones-cad-operaciones-fusion.json)
+y el [estado intermedio de culata](../data/fabricacion/cierre-geometria-proceso.json#/intencion_2)
+respaldan referencias y accesos. Para el montaje invertido hay que retirar
+la reserva local que invade cada zapata antes de usarla. Los índices de cara
+pertenecen a la revisión medida, no identifican caras de otra importación.
 
-En el cigüeñal P-CIG-5-C, la comprobación continua de las cuatro redes
-sustituye al muestreo anterior para juzgar comunicación y salidas en el
-intervalo considerado, con la punta modelada a 140° nominales. Su alcance y la propuesta de desbarbado e
-inspección se detallan en las secciones correspondientes de este documento.
-Los índices de caras de una importación no identifican caras de otra
-revisión; la comunicación geométrica tampoco demuestra ausencia de rebabas.
-
-Las ventanas 65–100 HBW y 270–320 HBW son hipótesis de suministro, no
-medidas de lote. Las consultas de
-[ToolGuide](../data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-2026-10-28.json)
-conservan material, tarea, entradas, herramientas y condiciones recomendadas.
-Las máquinas y durezas nominales del formulario no se convierten en equipos
-de planta ni propiedades medidas. La consulta de torneado de muñequilla no
-representa su excentricidad y la consulta de broca Ø6 no resuelve por sí sola
-el acabado 6,000–6,010 mm de las guías.
-Los [comparadores de máquinas publicados](../data/emplazamiento/fuentes/maquinas-candidatas-mecanizado.json)
-aportan recorridos y límites de husillo para estudiar fresado y torneado; aún
-deben comprobarse las configuraciones, curvas de par, accesos y amarres de
-cada operación antes de seleccionar recursos.
-
-La [conversión del par de planeado](../data/fabricacion/fuerzas-planeado-preliminares.json)
-da referencias tangenciales medias para las consultas del plano inferior y
-un lateral. La consulta anterior sin Ra da una referencia de desbaste
-lateral superior en módulo a la hipótesis de 500 N en plano de CUL-EQUILIBRIO;
-la consulta posterior con Ra usa otra herramienta. Aún faltan dirección, picos de corte interrumpido,
-otras componentes y coherencia de la mayoración para definir la carga del caso;
-la comparación no acredita ni descarta por sí sola el amarre.
-
-Las CoroBore 825 estudiadas no se adoptan para el perfil de las cajas:
-sus plaquitas de radio 0,2 mm no reproducen el R0,080 exterior ni el R0,020
-interior. La selección elegida de apertura y perfilado especial está en
-«Acabado de las ocho cajas con perfilador especial». El
-[dictamen de catálogo](../data/fabricacion/acceso-cajas.json#/dictamen_catalogo)
-conserva el alcance de las alternativas descartadas. Los tiempos aislados
-de ToolGuide no constituyen tiempos de la ruta completa.
-Los [subtotales parciales de tiempos](../data/fabricacion/subtotales-tiempos-preliminares.json)
-combinan componentes documentados antes de cerrar la ruta completa. En la propuesta
-vigente, el escenario de ambos laterales CUL-01.3 está integrado en el cálculo
-global de tiempos ([tiempos-ruta-estudio.json](../data/fabricacion/tiempos-ruta-estudio.json)),
-y usa la definición nominal adoptada de huellas funcionales y plato Ø63.
-No consume el recorrido de extremo incompatible del escenario anterior.
-Los [casos de comprobación de amarres](../data/fabricacion/casos-comprobacion-amarres.json)
-relacionan las operaciones y montajes con los casos existentes y los casos
-que aún necesitan definición; sus cargas genéricas no acreditan todos los
-cortes de la ruta.
+Las [consultas de corte](../data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-2026-10-28.json),
+los [comparadores de máquinas](../data/emplazamiento/fuentes/maquinas-candidatas-mecanizado.json)
+y la [estimación inicial de planeado](../data/fabricacion/fuerzas-planeado-preliminares.json)
+conservan sus entradas y límites. Catálogo no significa propiedad medida,
+equipo elegido ni fuerza completa del caso. Las operaciones y tiempos de la
+tapa están en su apartado; los [subtotales preliminares](../data/fabricacion/subtotales-tiempos-preliminares.json)
+son antecedentes y no se suman a la ruta vigente.
 
 ## Culata
 
@@ -220,7 +168,7 @@ sujeta a decisión, sin tasa de recuperación ni autorización automática.
 | CUL-01 · bocas y cavidades | Terminar los planos laterales F004/F251 de las ocho bocas de gases CUL-3; conservar las paredes de los conductos. Las cavidades CUL-6 sin función acreditada quedan fuera del mecanizado de entrega | Interfaz de colectores/juntas; Ra ≤1,6 µm con cuota U ≤0,2 µm como criterio de estudio, además de referencias y dimensiones. Identificar los circuitos CUL-6 antes de asignarles mecanizado o ensayo |
 | CUL-01 · distribución | Acabar únicamente las catorce caras parciales Ø11 identificadas de CUL-4 | Perfil total 0,03 mm. La tabla no asigna Ra a estas caras. Las superficies parciales no constituyen un apoyo cerrado |
 | CUL-01 · fijaciones | Excluir del mecanizado de entrega los contornos sin función acreditada del inventario de CUL-5/CUL-6 | Definir función, unión y dimensiones antes de añadir una operación; un cilindro liso no acredita una rosca |
-| CUL-01 · guías y asientos | Después de distribución: alojamiento de guía → caja y fondo anular del mismo eje, para los ocho conjuntos de CUL-E-02 | Ø6/Ø31/Ø35, fondo, coaxialidad y Ra ≤0,8 µm son objetivos de estudio. No se asigna longitud útil de inserción ni un mínimo de pared. El inserto, su ajuste y su retención quedan en el montaje externo. La cara cilíndrica del alojamiento mide 11,424 mm en escape y 11,847 mm en admisión; la de la caja, 5,641 mm y 1,048 mm. Son medidas del sólido en el diseño de estudio, no una longitud de guía. La pieza física sigue fuera; se conserva el exterior Ø12 |
+| CUL-01 · guías y asientos | Después de distribución: alojamiento de guía → caja y fondo anular del mismo eje, para los ocho conjuntos de CUL-E-02 | Comprobar geometría, coaxialidad y acabado según el [diseño de cajas](diseno-fabricacion-estudio.md#radios-y-llano-de-las-cajas-de-culata) y los [objetivos de aceptación](diseno-fabricacion-estudio.md#objetivos-de-aceptación-y-controles). El inserto, ajuste y retención quedan en el montaje externo; las longitudes de cara medidas no son longitudes útiles de inserción ni un mínimo de pared |
 | CUL-02 | Desbarbar las zonas mecanizadas y accesibles, incluidas las bocas y pasos CUL-3/CUL-5/CUL-6 que correspondan, después de producir las rebabas | Acceso, características críticas y comprobación de rebabas, en particular interiores; puede integrarse en mecanizado o lavado si se demuestra compatible, sin crear otra estación por defecto |
 | CUL-03 | Tras las operaciones que generen contaminación: lavado individual final → aclarado → secado, incluida la limpieza de pasos y cavidades CUL-3/CUL-5/CUL-6 que exija la entrega | Objetivo de estudio: residuo extraíble ≤5 mg y límites de partícula del diseño. El método, el útil y el equipo no están cualificados. Lavados intermedios solo si el proceso los necesita |
 | CUL-04 | Comprobar los requisitos de entrega definidos para las zonas anteriores y la limpieza → identificar y liberar el cuerpo | Los valores de aceptación del cuerpo están en el diseño de estudio. La estanqueidad no forma parte de ellos. La conformidad de una pieza física no se deduce del nominal |
@@ -545,60 +493,21 @@ la distribución; su ubicación y capacidad siguen pendientes.
 
 ### Comprobación continua de las cuatro redes
 
-La [comprobación de caras finitas y comunicación](../data/fabricacion/conductos-y-equilibrado-nominal.json)
-completa los treinta casos discretos anteriores sobre una copia identificada
-de P-CIG-5-C en F3D. Incluye Ø4,95–5,05 mm, entrada 0,05 mm, recentrado
-adicional 0,10 mm, dirección 0,1°, profundidad 0,20 mm y punta de 140°.
-El cilindro que contiene todas esas perturbaciones amplía también sus
-tapas en 0,155407 mm; no se limita a aumentar su radio.
+La [comprobación continua de P-CIG-5-C](../data/fabricacion/conductos-y-equilibrado-nominal.json)
+completa el cribado discreto: bajo la envolvente de errores considerada y
+punta nominal de 140°, las redes comunican sin salidas exteriores adicionales.
+La [sensibilidad con punta ideal de al menos 120°](../data/fabricacion/envolvente-punta-120-fusion.json)
+conserva los márgenes geométricos de esa hipótesis. No es una tolerancia de
+fabricante ni una validación de la broca o del proceso real.
 
-En cada una de las ocho bocas, la envolvente intersecta exclusivamente la
-entrada exterior prevista y paredes o conos de la misma red. La
-clasificación compara ejes, radios, semiángulos y tramo exterior de las
-caras BRep; no traslada índices desde otra importación. Cada pareja
-contiene además una esfera común positiva bajo las tolerancias, con radio
-mínimo de aproximadamente 2,193 mm, o 2,209 mm en la red 3. Quedan
-comprobadas la comunicación y la ausencia de otras salidas en ese CAD
-final nominal para el intervalo considerado y una punta de 140° nominales.
-No se ha especificado una tolerancia para el ángulo de punta. El usuario ha
-aceptado limitar el criterio del ligamento a la ausencia geométrica de salidas
-adicionales, informando distancia mínima e incertidumbre, sin asignarle un
-espesor resistente ni evaluar el servicio. Esa distancia y su incertidumbre
-siguen pendientes.
-Una [comprobación de sensibilidad en Fusion](../data/fabricacion/envolvente-punta-120-fusion.json)
-usa un cilindro exterior que contiene una punta cónica ideal de ángulo
-incluido no menor de 120°, como hipótesis de estudio y no como especificación
-de la broca. En el sólido final sus ocho envolventes solo intersectan caras
-clasificadas como entrada prevista o conductos de la misma red. Cada envolvente
-queda separada de los bordes exteriores de su cara de entrada; el margen
-mínimo registrado es 7,744 mm. La distancia mínima a las caras que no
-intersecta es al menos 1,381 mm; incluye caras de la propia red y no es un
-espesor resistente. Son resultados del CAD nominal con la envolvente indicada:
-no se han cuantificado el error numérico de Fusion ni la variación de la
-superficie exterior. La prueba no acredita resistencia del ligamento.
-
-Esta conclusión no calcula pared mínima, caudal o fatiga, ni reconstruye
-el estado previo real de taladrado. La cualificación del proceso conserva
-la comprobación de entradas y fondos desde las referencias mecanizadas y
-el control interior posterior. El desbarbado, la inspección y la evacuación
-se especifican a continuación; no se pide al usuario una geometría nueva
-para definirlos.
-
-El [cálculo preliminar de taladrado](../data/fabricacion/tiempos-taladros-ciguenal-preliminares.json)
-estima únicamente el avance ideal de las ocho bocas, trasladando como hipótesis
-el avance de la consulta representativa de ToolGuide. No incluye indexado,
-aproximación, evacuación de viruta ni controles y no constituye el ciclo de
-CIG-02. La herramienta consultada figura en retirada de catálogo.
-La misma consulta aporta fuerza de avance y par; su [proyección en los ocho
-ejes](../data/fabricacion/cargas-taladrado-candidatas.json) prepara los casos
-mecánicos sin ejecutar reacciones. Aún faltan picos, cargas laterales y
-sensibilidad a la condición y desgaste de herramienta.
-Tool Library permitió formar el conjunto de la broca con el portaherramientas
-930-V40-S-06-068 y exportar su paquete GTC. En [Fusion](../data/fabricacion/acceso-conjunto-corodrill-861-fusion.json)
-se comprobó una cota cilíndrica del barrido coaxial de mango y portaherramientas
-frente a la preforma nominal en las ocho bocas. No cubre husillo, amarre,
-reorientación ni variaciones; tampoco demuestra transferencia automática del
-complemento. La broca figura en retirada de catálogo.
+El criterio de ligamento aceptado por el usuario se limita a informar
+salidas, distancia mínima e incertidumbre, sin imponer espesor resistente ni
+evaluar servicio. La distancia y su incertidumbre siguen pendientes. El CAD
+no calcula caudal o fatiga ni acredita ausencia de rebabas; la cualificación
+mantiene el control interior y la comprobación de entradas y fondos desde
+las referencias mecanizadas. Los nudos, estaciones y envolventes se consultan
+en el [diseño](diseno-fabricacion-estudio.md#comunicaciones-y-acceso-de-herramientas),
+sin volver a copiarlos en esta ruta.
 
 ### Desarrollo preliminar de desbarbado y CIG-03 a CIG-06
 
