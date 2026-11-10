@@ -82,6 +82,8 @@ El modelo utiliza Ø6 para las guías y Ø31/Ø35 para las cajas de escape/admis
 
 El [alcance de entrega](../results/definicion-piezas/alcance-culata-entrega.json) identifica las ocho bocas de gases, los planos F004/F251 y las catorce superficies parciales de distribución. Conserva un censo de paredes cilíndricas interiores y contornos planos sin función acreditada: quedan excluidos del mecanizado de entrega. Las cavidades CUL-6 conservan su forma; no se les atribuye refrigeración o lubricación ni se añade ensayo de un circuito no identificado.
 
+En el [modelo CUL-E-02](../data/cad/estudio/culata-radios-estudio.f3d), cada plano lateral es una cara continua cuyo contorno exterior alcanza X = −566,419 mm. Los lazos 1–4 de cada cara son bordes interiores de las bocas, no el contorno exterior de la superficie de junta. La boca extrema alcanza aproximadamente X = −505,919 mm en un lado y −507,919 mm en el otro. Estas cotas no definen la anchura necesaria de sellado ni justifican excluir el resto de la cara: la extensión funcional de la junta y su acceso siguen por resolver. La clasificación de los demás contornos por función desconocida tampoco excluye por sí sola el plano que los rodea.
+
 ### Requisitos propuestos y pendientes
 
 | Zona | Propuesta fundamentada | Datos necesarios antes de fijar valores |
