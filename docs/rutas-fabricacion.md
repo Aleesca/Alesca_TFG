@@ -1,4 +1,4 @@
-# Rutas preliminares de culata y cigüeñal
+# Rutas de fabricación de culata, tapa de culata y cigüeñal
 
 Estas rutas desarrollan los bloques de la [organización espacial](distribucion-planta.md).
 Son recorridos funcionales candidatos, con escenarios de tiempos por operación.
@@ -6,6 +6,15 @@ El recuento nominal de puestos se consulta en la distribución; no selecciona
 equipos. Las capacidades de espera y las cajas de puesto siguen sin completar.
 Cada bloque puede contener varias operaciones
 y amarres; una flecha no representa un transportador elegido.
+
+El documento reúne tres rutas: [culata](#culata), [tapa de culata](#tapa-de-culata)
+y [cigüeñal](#cigüeñal). La tapa se mecaniza como pieza independiente;
+montarla sobre la culata queda fuera de esta fase.
+
+Los enlaces remiten a datos, comprobaciones o fuentes que justifican lo escrito.
+La decisión y su límite se explican aquí; consultar una referencia permite
+comprobar su fundamento. Los códigos de herramienta son referencias comerciales
+para identificar el producto, no nombres de operaciones.
 
 Su desarrollo en fichas y la comprobación de los amarres siguen el
 [contexto de fabricación](contexto-fabricacion.md).
@@ -366,15 +375,33 @@ conserva las hipótesis del ciclo; no incluye formación de lote.
 
 ## Tapa de culata
 
-Esta ruta define la secuencia de mecanizado de la tapa de culata a partir de la preforma inyectada a alta presión (`preforma-tapa-culata-estudio.step`), respetando la geometría final (`Tapa Culata.step`), el isostatismo y amarres cerrados en [`docs/diseno-fabricacion-estudio.md`](diseno-fabricacion-estudio.md) y los datos de corte de [`data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-tapa-culata-2026-11-08.json`](../data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-tapa-culata-2026-11-08.json).
+La tapa llega como una pieza de aluminio obtenida por inyección a alta presión,
+con material adicional en las superficies que se mecanizan. La ruta amplía
+siete taladros pasantes de Ø7 a Ø10 mm y planea las nueve superficies que
+forman la junta con la culata. Ambas operaciones se realizan en el mismo
+centro de mecanizado. El montaje posterior de tapa y culata no forma parte de esta ruta.
+
+La [ficha de la tapa](definicion-tecnica-piezas.md#ficha-de-tapa-de-culata)
+identifica la pieza de entrada y la geometría final. El
+[diseño de estudio](diseno-fabricacion-estudio.md) define cómo localizarla y
+sujetarla durante el corte. La [consulta de herramientas de la tapa](../data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-tapa-culata-2026-11-08.json)
+conserva las recomendaciones de catálogo y sus límites.
 
 ### Material y consulta ToolGuide
 
 - **Material prescrito:** EN 1706 AC-46000-D-F, EN AC-Al Si9Cu3(Fe), inyección a alta presión, estado F.
 - **Rótulo en CoroPlus ToolGuide:** `L-2630` bajo `Estándares de materiales → Nacional → UNE`, grupo `N1.3.C.AG`, dureza nominal `80 HB` (alias unívocos en pantalla: `EN AC-46000`, `AlSi9Cu3` y `G-AlSi9Cu3`).
-- **Tool Library:** la cuenta no admite fresa y mandrino en un mismo ensamblaje. En *My workspace* quedan tres ensamblajes: `Tapa culata estudio 2026-11-08` (`436d6a16-3877-4797-803f-f397b254e29b`, fresa `R245-160Q40-12H` y plaquita `R245-12 T3 E-AL H10`); `Tapa culata mandrinado 2026-11-08` (`fa8324fd-8fa2-4ec0-89ff-5074a84ca717`, cabezal `C3-R824XS06-016`, barra `CXS-06-06 030TC05` y plaquita `TCEX 05 01 01L-F 1125`); y `Tapa culata mandrinado CXS-06-08 030TC05` (`a1b70265-1aff-4f37-a823-d4adc880fec3`). La sesión mostró el segundo abierto y el nombre del tercero; la captura se retiró del repositorio.
+- **Procedencia de las herramientas:** CoroPlus Tool Library es el catálogo
+  de conjuntos de herramienta. Se consultaron por separado la fresa de
+  planeado y el conjunto de mandrinado. Las referencias elegidas aparecen
+  en la tabla de operaciones; tenerlas en el catálogo no acredita por sí
+  solo su montaje físico o funcionamiento en la máquina.
 
 ### Operaciones y parámetros de corte
+
+Mandrinar es ampliar y terminar un agujero existente mediante una herramienta
+de corte. Planear es mecanizar una superficie plana; aquí, las caras de unión
+con la culata. La tabla siguiente separa cortes y manipulaciones del amarre.
 
 El puesto de la tapa es un centro de mecanizado universal de 28 kW y
 18.000 1/min. Hace tanto el mandrinado como el planeado con el cabezal,
@@ -407,8 +434,6 @@ recomendación devuelta por ToolGuide.
 | 9 | Traslado del apriete de 7.500 N a la posición 2 | $(−9,700; −33,650; 86,163)\text{ mm}$. A, B y C se mantienen | — | — | — | Manual, 30 s | 30,0 |
 | 10 | Planeado de la huella $\varnothing 12\text{ mm}$ de la posición 1 | Misma pasada de 1,5 mm. Huella $113\text{ mm}^2$ | CoroMill® 245 `R245-160Q40-12H` | `R245-12 T3 E-AL H10` | Centro de mecanizado universal 28 kW, 18 000 1/min | Las de la fila 8 | 0,01 |
 | 11 | Desamarre y descarga | Se retiran los aprietes | — | — | — | Manual, 30 s | 30,0 |
-
-La captura de Tool Library enseña el cabezal, la barra `CXS-06-06 030TC05` y la plaquita `1125` montados en `Tapa culata mandrinado 2026-11-08`. La barra `CXS-06-08 030TC05` está en el ensamblaje de al lado.
 
 $$\sum = 30 + 13,20 + 30 + 15,83 + 30 + 16,49 + 30 + 3,32 + 30 + 0,01 + 30 = \mathbf{228,85\text{ s}}$$
 
@@ -713,11 +738,12 @@ no se inventa una incertidumbre ni se pide medir físicamente el ángulo de punt
 
 Se conserva la cuchilla especial ya calculada para el cruce y el piloto corto
 para las bocas. COFA-X no cubre todo Ø4,95–5,05; CBD no tiene aplicación
-concretada. AFM requiere guiar el flujo y demostrar retirada del medio, protección
+concretada. El mecanizado por flujo abrasivo (AFM), que hace circular un medio abrasivo por
+los conductos, requiere guiar el flujo y demostrar retirada del medio, protección
 de muñones y limpieza; por ello no se usa para el tiempo base.
-[Extrude Hone](https://www.extrudehone.com/industry/deburring-the-art-of-removing-burrs/)
+[Explicación del desbarbado por el fabricante Extrude Hone](https://www.extrudehone.com/industry/deburring-the-art-of-removing-burrs/)
 fundamenta esa alternativa, sin cualificarla para esta pieza.
-[Kempf HSD](https://www.kempf-tools.de/en/Tools/Deburring-Tools/Force-Controlled-Deburring-Tools/HSD-High-Speed-Deburring/)
+[Herramienta de desbarbado con fuerza controlada Kempf HSD](https://www.kempf-tools.de/en/Tools/Deburring-Tools/Force-Controlled-Deburring-Tools/HSD-High-Speed-Deburring/)
 es otro candidato a aplicación; su campo publicado no demuestra este acceso.
 Una piedra nominal Ø5 no se considera introducible en Ø4,95. El especial
 entra con el filo retenido 0,275 mm, deja 0,125 mm entre el cuerpo y la pared
@@ -902,7 +928,6 @@ catálogo del instrumento por separado no acreditan esa capacidad. Quedan
 cerrados la formulación y las sumas del presupuesto propuesto; siguen
 abiertos su cumplimiento físico, contactos y repetibilidad.
 
-
 ## Cribas de los límites esenciales
 
 Las [cribas](../data/fabricacion/tiempos-ruta-estudio.json#/cribas_limites_esenciales)
@@ -991,21 +1016,21 @@ No se adopta un catálogo de defectos ni una ruta de reparación. La pieza no co
 ## Fuentes y límites
 
 Los precedentes de JLR y GROB y su alcance están en el
-[catálogo inicial](../data/distribucion-planta/fuentes/fuentes.json).
+[registro de ejemplos industriales de distribución](../data/distribucion-planta/fuentes/fuentes.json).
 Respaldan estudiar mecanizado, lavado y control dentro de cada familia, pero
 no transfieren geometría, ciclo ni estaciones al caso. En particular, la
 instalación de asientos/guías del ejemplo GROB queda fuera de nuestra ruta.
 
 Se contrastan además cuatro fuentes primarias, abiertas el 2026-10-26. Las
 copias, citas y localizadores se conservan en
-[rutas-fuentes.json](../data/distribucion-planta/fuentes/rutas-fuentes.json).
+[registro de fuentes de las rutas](../data/distribucion-planta/fuentes/rutas-fuentes.json).
 
 | Fuente y pasaje | Aportación al recorrido | Límite de la aplicación |
 | --- | --- | --- |
-| [Menon, Machine Shop](https://www.menon.in/machinshop.html), Features | Declara líneas de culata, taladrado robotizado y lavado, además de carga/descarga automatizada | La página reúne culatas y bloques; no permite asignar todos sus taladros a nuestra culata ni copiar sus capacidades |
-| [IIC, Cylinder Head Manufacturing and Assembly](https://www.oemsupplier.com/project/cylinder-head-manufacturing-and-assembly/), recepción, mecanizado, inspección y limpieza | Describe recepción e identificación de fundiciones, varias operaciones de mecanizado, verificación y limpieza de culatas | Incluye ensamblaje y pruebas de otra frontera; no obliga a instalar componentes ni a reproducir su plan de inspección |
-| [ALFING, Crankshafts for large engines](https://mafade.alfing.de/en/products/crankshafts/crankshafts-for-large-engines), Mechanical processing y Finishing and assembly | Enumera fresado, torneado, taladrado profundo, desbarbado, rectificado y equilibrado; describe lavado y comprobación de suciedad residual | Son cigüeñales grandes y procesos variables; no se transfieren tamaño, máquinas, dentado o montaje de accesorios al caso |
-| [AVL Schrick, The theory behind our expertise](https://www.avl.com/en/locations/avl-schrick-performance-components/theory-behind-our-expertise), Crankshafts | Sitúa tratamiento térmico, incluida inducción, antes de acabados como rectificado y desbarbado | Refuerza una precedencia ya elegida; no acredita la receta del caso ni obliga a incorporar nitruración |
+| [Menon: ejemplo de taller de mecanizado](https://www.menon.in/machinshop.html); apartado de características | Declara líneas de culata, taladrado robotizado y lavado, además de carga/descarga automatizada | La página reúne culatas y bloques; no permite asignar todos sus taladros a nuestra culata ni copiar sus capacidades |
+| [IIC: mecanizado y montaje de culatas](https://www.oemsupplier.com/project/cylinder-head-manufacturing-and-assembly/), recepción, mecanizado, inspección y limpieza | Describe recepción e identificación de fundiciones, varias operaciones de mecanizado, verificación y limpieza de culatas | Incluye ensamblaje y pruebas de otra frontera; no obliga a instalar componentes ni a reproducir su plan de inspección |
+| [ALFING: fabricación de cigüeñales grandes](https://mafade.alfing.de/en/products/crankshafts/crankshafts-for-large-engines); mecanizado, acabado y montaje | Enumera fresado, torneado, taladrado profundo, desbarbado, rectificado y equilibrado; describe lavado y comprobación de suciedad residual | Son cigüeñales grandes y procesos variables; no se transfieren tamaño, máquinas, dentado o montaje de accesorios al caso |
+| [AVL Schrick: procesos de fabricación de cigüeñales](https://www.avl.com/en/locations/avl-schrick-performance-components/theory-behind-our-expertise); apartado de cigüeñales | Sitúa tratamiento térmico, incluida inducción, antes de acabados como rectificado y desbarbado | Refuerza una precedencia ya elegida; no acredita la receta del caso ni obliga a incorporar nitruración |
 
 Estas evidencias respaldan las familias de operaciones y la precedencia
 tratamiento–acabado. La propuesta de posición relativa de los apoyos y la
