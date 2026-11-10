@@ -125,8 +125,8 @@ sobre la hipótesis de suministro en que la fundición entrega la pieza con los
 rebajes R6 y las paredes con la geometría nominal, localizando el sobrematerial
 exclusivamente en los planos de junta de las bocas de gases F004 (escape) y F251
 (admisión). Esto no cambia el nominal de entrega ni las reservas de las demás zonas
-de la culata. El enlace entre sobrematerial y rebajes, las tolerancias de fundición y
-su recepción se fijan como hito contractual con el proveedor.
+de la culata. La definición de suministro del estudio se recoge en
+[suministro-preformas.md](suministro-preformas.md#definición-lateral-adoptada-para-la-culata).
 
 El mecanizado lateral (CUL-01.3) resuelve el tramo de bocas F004/F251 con plato CoroMill 245 Ø76 mm
 y el desahogo local del extremo izquierdo (X = −566…−510 mm) con fresa CoroMill Dura Ø25 mm,
@@ -255,7 +255,20 @@ Los tiempos auxiliares suman **144 s por pieza**:
 
 La residencia estimada de CUL-01.3 en máquina es de **206,738 s por pieza** ($62,738 + 144\text{ s}$). ToolGuide calcula sobre una caja envolvente completa, por lo que el tiempo puede solaparse con el desahogo añadido. El desahogo y los auxiliares son hipótesis de estudio; la preparación amortizada por lote de 20 piezas añade 45 s/pieza (900 s / 20), fuera del recuento nominal de puestos.
 
-Para industrializar la solución, el proveedor debe acordar la preforma y sus tolerancias; la puesta a punto debe comprobar el acabado y el amarre sobre piezas reales. Estos hitos no impiden usar la ruta y sus tiempos como base del estudio de implantación.
+Con esta definición se fija CUL-01.3 para el estudio de implantación: superficies
+a mecanizar, preforma requerida, herramientas, amarre, secuencia y estimación de
+tiempos. Los requisitos de acabado son objetivos de entrega y los tiempos son
+estimaciones de planificación: unos 63 s de corte y 207 s de residencia por pieza.
+Los decimales conservados en los datos permiten reproducir las sumas, sin atribuir
+esa precisión al proceso real. La contratación del suministro y la puesta a punto
+de una línea física pertenecen a una implantación posterior, fuera del entregable
+del TFG; no constituyen tareas pendientes para este cierre.
+
+El desahogo Ø25 es la solución adoptada para sustituir la pasada de extremo
+que colisiona en el muestreo del plato. Su cobertura no está demostrada por ese
+muestreo, realizado sobre el sólido final, ni existe un sólido actualizado de la
+variante de preforma. Este es el límite geométrico de la estimación, no una
+exigencia de contactar al proveedor ni de ensayar piezas para el TFG.
 
 ### Acabado de las ocho cajas con perfilador especial
 
@@ -858,8 +871,8 @@ del 85 % y calidad del 98 %, suponiendo rendimiento de velocidad del 100 %).
 Estas cifras no incluyen la preparación amortizada; son puestos equivalentes,
 no una selección de máquinas ni una capacidad industrial demostrada.
 El tiempo de cigüeñal incluye montaje excéntrico, control interior, receta térmica y R.
-Son propuestas utilizables para continuar el estudio, con adopción en planta
-bloqueada por esas comprobaciones.
+La definición lateral de culata queda adoptada para continuar el estudio de
+implantación. Su puesta a punto industrial pertenece a una fase posterior.
 
 Recalcular desde las entradas y las fuentes guardadas:
 

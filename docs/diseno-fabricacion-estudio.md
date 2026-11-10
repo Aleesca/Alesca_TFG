@@ -34,13 +34,19 @@ variación real de fundición o forja. No se escala el cuerpo completo.
 | Zona | Entrada nominal elegida | Reserva o transformación |
 | --- | --- | --- |
 | Culata, inferior y cierres | z = −3 y 83,559146 mm | 3 mm normales a cada plano de entrega |
-| Culata, laterales de gases | y = ±92 mm | 2 mm por lateral hasta ±90 mm; conservar paredes de conductos |
+| Culata, laterales de gases en PF-CUL-02 | y = ±92 mm | 2 mm por lateral hasta ±90 mm; conservar paredes de conductos |
 | Culata, guías | Prenúcleos coaxiales Ø3 mm | Mecanizar a Ø6; exterior Ø12 conservado |
 | Culata, asientos | Cámaras Ø30/34 de la referencia | Cajas Ø31/35 y fondos modelados. La reserva radial de 0,5 mm es la semidiferencia de esos diámetros de estudio; las cámaras no se desplazan en la preforma |
 | Culata, distribución | Catorce superficies parciales Ø9 | Reserva radial de 1 mm hasta las catorce caras Ø11 |
 | Cigüeñal, apoyos y muñequillas | Ø69 y Ø65 | Reserva radial de 2,5 mm hasta Ø64/60 |
 | Cigüeñal, brida y extremo | Ø156/36; extremos x = −659,7 y 73 mm | 2 mm radiales y 3 mm por cara extrema |
 | Cigüeñal, comunicaciones y fijaciones | Zonas macizas | Crear cuatro redes y los diez taladros lisos de brida; no inferir roscas |
+
+Para CUL-01.3, la ruta adopta la [variante lateral de suministro](suministro-preformas.md#definición-lateral-adoptada-para-la-culata):
+2 mm solo en F004/F251 y rebajes R6 conformados de fundición. PF-CUL-02 conserva
+el desfase lateral completo de la tabla. La variante es una definición documental
+sin sólido actualizado; no se le atribuyen las comprobaciones de contención de
+PF-CUL-02 que siguen.
 
 Fusion comprueba un sólido por preforma, contención completa de la entrega
 y diferencia booleana de material positivo. Los STEP se reimportan y se

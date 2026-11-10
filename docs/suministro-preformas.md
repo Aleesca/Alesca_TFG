@@ -3,12 +3,30 @@
 SUM-PF-01, revisión 1 de estudio. Se especifica qué se pediría y cómo se
 comprobaría; **no hay suministro cualificado**, certificados de lote ni
 ensayos del proyecto. Los requisitos numéricos nuevos son hipótesis del
-caso. Su factibilidad debe contrastarse antes de emitir un pedido real.
+caso. Esos requisitos constituyen la especificación del estudio; contrastarlos
+con un pedido real pertenece a la implantación industrial posterior.
 
 Los [datos de suministro](../data/fabricacion/suministro-preformas.json)
 contienen la especificación completa y las zonas/muestras de ensayo. La
 [derivación de recepción](../results/definicion-piezas/suministro-preformas.json)
 relaciona sus nueve zonas con los presupuestos de reserva.
+
+## Definición lateral adoptada para la culata
+
+Para dimensionar CUL-01.3 se adopta fundición por gravedad en coquilla con
+machos, con los conductos y rebajes R6 conformados de fundición. En los laterales,
+los 2 mm de reserva nominal se aplican a los planos de junta F004/F251; los
+rebajes y paredes conservadas siguen la banda de perfil de estudio ±0,50 mm.
+Se mantienen la variación lateral de ±0,40 mm y las reservas de las demás zonas
+indicadas abajo. Son requisitos propuestos del suministro, no mediciones.
+
+Esta definición documental es la entrada adoptada para la ruta y cierra la
+elección de preforma lateral en el TFG. PF-CUL-02 conserva la geometría de la
+hipótesis anterior: sus cálculos no se atribuyen automáticamente a esta variante.
+La justificación del proceso general de fundición está en la
+[ruta de culata](rutas-fabricacion.md#culata). El diseño de coquilla y machos,
+la contratación y los ensayos de lotes corresponden a la implantación industrial
+posterior; no se exige realizarlos para completar el estudio de implantación.
 
 ## Reserva local de la transición del quinto apoyo
 
@@ -82,7 +100,7 @@ Los nominales no sustituyen planos de coquilla/matriz, salidas o fibra.
 | Zona | Reserva nominal, mm | Variación de entrada admisible, mm | Reserva mínima a recepción, mm |
 | --- | --- | --- | --- |
 | Culata, inferior y cierres | 3 normal | Suministro ±0,60 | 2,40 |
-| Culata, laterales | 2 normal | Suministro ±0,40 | 1,60 |
+| Culata, planos de junta laterales F004/F251 | 2 normal; R6 y paredes conservadas sin reserva de mecanizado | Suministro ±0,40 en planos; perfil ±0,50 en superficies conservadas | 1,60 en planos |
 | Culata, guías | 1,50 radial | Prenúcleo ±0,35 y descentrado ≤0,30 | 0,85 |
 | Culata, cajas | 0,50 radial | Prenúcleo ±0,10 y descentrado ≤0,10 | 0,30 |
 | Culata, distribución parcial | 1 radial | Prenúcleo ±0,20 y descentrado ≤0,20 | 0,60 |
