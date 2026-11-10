@@ -1,12 +1,12 @@
 {
   "unidad": "bytes de archivo leídos y bytes UTF-8 de la respuesta; no tokens",
   "metodo": "SPEC-003; cada tarea parte sin archivos cargados",
-  "codigo_sha256": "9b4c0e973c95bd85822794ba8f31e157e8f6835350d5443812ec6001c7f06f00",
-  "cierre_bytes": 668439,
+  "codigo_sha256": "707f59e5073e40cff327653ce6a376064cfc236c4a925da04fba0a859b2725f9",
+  "cierre_bytes": 668481,
   "cierre_archivos": 18,
   "fuentes_sha256": {
     "data/emplazamiento/preseleccion.json": "c1bc240f16475b8eeb231c087a3e0f7577e90e64264a70b36871ef5ac1548f04",
-    "data/emplazamiento/comparacion-criterios.json": "d6c9502077d98b7beaa15ed4b35b3e07977ecf91850bdb341c242e25fff52a07",
+    "data/emplazamiento/comparacion-criterios.json": "c291d852f3e76b62f67d489c4e41f6b42d58fa1b0f3c311dd9c815a5a11ccd29",
     "data/emplazamiento/criterios-usuario.json": "00ba856621501431ddd64ccdbab3d837c99a5e5c680364429355dfda04c8aa52",
     "data/emplazamiento/seleccion.json": "01f25d1f4caf761cf0ee1d657fea1ae4777c9c93631b95c703c0d53f9d96e70f",
     "data/emplazamiento/configuraciones-magaz.json": "025845095e081121f0299814d6d3528e1584f8b010472a88c2908ec8756cdc08",
@@ -27,85 +27,78 @@
   "tareas": [
     {
       "tarea": "criterio_individual",
-      "bytes_leidos": 298370,
-      "bytes_respuesta": 4711,
+      "bytes_leidos": 246683,
+      "bytes_respuesta": 4455,
       "archivos_leidos": [
         "data/emplazamiento/comparacion-criterios.json",
-        "data/emplazamiento/configuraciones-magaz.json",
         "data/emplazamiento/criterios-usuario.json",
-        "data/emplazamiento/precios-suelo.json",
         "data/emplazamiento/preseleccion.json",
         "data/emplazamiento/seleccion.json"
       ],
       "archivos_sin_selector": [],
       "antes": {
-        "bytes_leidos": 298370,
+        "bytes_leidos": 298412,
         "bytes_respuestas": 11045,
         "consultas": 1
       },
       "despues": {
-        "bytes_leidos": 298370,
-        "bytes_respuestas": 4711,
+        "bytes_leidos": 246683,
+        "bytes_respuestas": 4455,
         "consultas": 1
       },
       "valores_y_estado_conservados": true
     },
     {
       "tarea": "criterio_con_referencia_sin_selector",
-      "bytes_leidos": 354000,
-      "bytes_respuesta": 5473,
+      "bytes_leidos": 246683,
+      "bytes_respuesta": 5072,
       "archivos_leidos": [
         "data/emplazamiento/comparacion-criterios.json",
-        "data/emplazamiento/configuraciones-magaz.json",
         "data/emplazamiento/criterios-usuario.json",
         "data/emplazamiento/preseleccion.json",
-        "data/emplazamiento/seleccion.json",
-        "results/emplazamiento/indicadores-emplazamiento.json"
+        "data/emplazamiento/seleccion.json"
       ],
       "archivos_sin_selector": [
         "data/emplazamiento/ecosistema-industrial.json"
       ],
       "antes": {
-        "bytes_leidos": 354000,
+        "bytes_leidos": 354042,
         "bytes_respuestas": 9960,
         "consultas": 1
       },
       "despues": {
-        "bytes_leidos": 354000,
-        "bytes_respuestas": 5473,
+        "bytes_leidos": 246683,
+        "bytes_respuestas": 5072,
         "consultas": 1
       },
       "valores_y_estado_conservados": true
     },
     {
       "tarea": "comparar_criterio",
-      "bytes_leidos": 294276,
-      "bytes_respuesta": 19647,
+      "bytes_leidos": 246683,
+      "bytes_respuesta": 15916,
       "archivos_leidos": [
-        "data/emplazamiento/carga-impositiva-municipios.json",
         "data/emplazamiento/comparacion-criterios.json",
-        "data/emplazamiento/configuraciones-magaz.json",
         "data/emplazamiento/criterios-usuario.json",
-        "data/emplazamiento/fuentes/valcorba-criterios-pendientes.json",
         "data/emplazamiento/preseleccion.json",
         "data/emplazamiento/seleccion.json"
       ],
       "archivos_sin_selector": [],
       "antes": {
-        "bytes_leidos": 294276,
+        "bytes_leidos": 294318,
         "bytes_respuestas": 46097,
         "consultas": 1
       },
       "despues": {
-        "bytes_leidos": 294276,
-        "bytes_respuestas": 19647,
+        "bytes_leidos": 246683,
+        "bytes_respuestas": 15916,
         "consultas": 1
       },
       "valores_y_estado_conservados": true
     },
     {
       "tarea": "estado_eleccion",
-      "bytes_leidos": 213532,
+      "bytes_leidos": 213574,
       "bytes_respuesta": 2924,
       "archivos_leidos": [
         "data/emplazamiento/comparacion-criterios.json",
@@ -114,12 +107,12 @@
       ],
       "archivos_sin_selector": [],
       "antes": {
-        "bytes_leidos": 213532,
+        "bytes_leidos": 213574,
         "bytes_respuestas": 21317,
         "consultas": 1
       },
       "despues": {
-        "bytes_leidos": 213532,
+        "bytes_leidos": 213574,
         "bytes_respuestas": 2924,
         "consultas": 1
       },
@@ -128,13 +121,13 @@
     {
       "tarea": "justificar_con_ampliacion",
       "antes": {
-        "bytes_leidos": 294197,
+        "bytes_leidos": 294239,
         "bytes_respuestas": 52960,
         "consultas": 1
       },
       "despues": {
-        "bytes_leidos": 588394,
-        "bytes_respuestas": 59132,
+        "bytes_leidos": 540922,
+        "bytes_respuestas": 58927,
         "consultas": 2
       },
       "valores_y_estado_conservados": true

@@ -314,12 +314,16 @@ class Pilot:
             "dato": at(self.docs[name], pointer),
         }
 
-    def evidence(self, relation):
-        """Expone las partes de una referencia. Sin selector no abre el archivo."""
+    def evidence(self, relation, verify=True):
+        """Resuelve evidencias solo cuando se pide verificarlas."""
         name = relation["archivo"]
         result = dict(relation)
         if relation.get("selector") is None:
             result.update(estado="sin_selector", partes=[])
+            return result
+        if not verify:
+            self.safe_path(name)
+            result.update(estado="no_verificada", partes=[])
             return result
         self.load(name)
         if name not in self.docs:
@@ -434,13 +438,21 @@ class Pilot:
                 if ground_pointer
                 else {"estado": "ausente"},
                 "evidencias": [
-                    self.evidence(r)
+                    self.evidence(r, verify=detail)
                     for r in self.relations
                     if ground_pointer and r["origen"].startswith(ground_pointer + "/")
                 ],
             }
             if finalist == "ESP-CYL-01":
-                item["configuraciones"] = self.fragment(CONFIG, "/configuraciones")
+                item["configuraciones"] = (
+                    self.fragment(CONFIG, "/configuraciones")
+                    if detail
+                    else {
+                        "archivo": CONFIG,
+                        "pointer": "/configuraciones",
+                        "estado": "no_verificada",
+                    }
+                )
             result["parcelas"].append(item)
         if detail:
             return result
@@ -449,7 +461,8 @@ class Pilot:
         result["seleccion"] = project(result["seleccion"])
         result["limite"] = (
             "La valoración no acredita aptitud. Fundamento y evidencias se amplían "
-            "por sus punteros o con --detalle; las huellas de derivados no se han "
+            "con --detalle; las evidencias externas y configuraciones no se han "
+            "abierto ni verificado. Las huellas de derivados no se han "
             "comprobado en esta consulta."
         )
         for item in result["parcelas"]:

@@ -38,7 +38,7 @@ versionados como parte de una incorporación. Las revisiones se declaran con
 
 Para localizar información en JSON de fabricación y resultados de definición de piezas, puede usarse `scripts/buscar_contexto.py`; su alcance y límites están en `docs/busqueda-contexto.md`. Comprueba en los originales el contexto y las condiciones de los hallazgos.
 
-Para un criterio o una parcela, ejecuta `scripts/consultar_json.py`: la vista habitual conserva la valoración, los pendientes y las referencias. Usa `--detalle` cuando la pregunta requiera el fundamento completo, o `leer ARCHIVO --pointer /ruta` para ampliarlo. El script abre el JSON padre; la conversación recibe la respuesta. `inventario` muestra recuentos y referencias no resueltas; su detalle se pide expresamente.
+Para un criterio o una parcela, ejecuta `scripts/consultar_json.py`: la vista habitual conserva la valoración, los pendientes y las referencias, sin abrir ni verificar evidencias externas o configuraciones. Si el encargo pide justificar o comprobar evidencias, usa `--detalle` directamente para evitar una consulta breve seguida de otra completa. Usa `leer ARCHIVO --pointer /ruta` para ampliar un fragmento concreto. El script abre el JSON padre; la conversación recibe la respuesta. `inventario` muestra recuentos y referencias no resueltas; su detalle se pide expresamente.
 
 Usa consultas selectivas para responder preguntas concretas y amplía la lectura cuando haga falta el fundamento completo. Ejecuta un cálculo cuando el encargo requiera obtener o actualizar su resultado.
 

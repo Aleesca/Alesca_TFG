@@ -242,6 +242,25 @@ def test_brief_overflow_fails_instead_of_truncating_conditions(pilot):
         M.bounded({"seleccion": M.project(fragment)})
 
 
+def test_brief_does_not_open_external_evidence_or_claim_it_is_verified(tmp_path):
+    for name in (M.PRE, M.MATRIX, M.RULES, M.SELECTION):
+        target = tmp_path / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(ROOT / name, target)
+    brief_reader = M.Pilot(tmp_path)
+    brief = brief_reader.criterion("Precio Suelo", "ESP-CYL-01")
+    assert set(brief_reader.files) == {M.PRE, M.MATRIX, M.RULES, M.SELECTION}
+    assert brief["parcelas"][0]["configuraciones"]["estado"] == "no_verificada"
+    references = brief["parcelas"][0]["evidencias"]
+    assert references and all(r["estado"] == "no_verificada" for r in references)
+    assert all(r["partes"] == [] for r in references)
+    # El detalle sí comprueba las fuentes: informa la ausencia, no la oculta.
+    full = M.Pilot(tmp_path).criterion("Precio Suelo", "ESP-CYL-04", detail=True)
+    assert any(
+        r["estado"] == "archivo_inaccesible" for r in full["parcelas"][0]["evidencias"]
+    )
+
+
 def test_project_does_not_turn_a_null_leaf_into_an_empty_object():
     fragment = {"archivo": "f.json", "pointer": "/medida", "dato": None}
     assert M.project(fragment)["dato"] is None

@@ -12,20 +12,25 @@ habitual devuelve la valoración completa, los pendientes comunes y de parcela,
 los escalares del fundamento y de la medida, y referencias a la rúbrica,
 configuraciones y evidencias. Conserva los escalares de selección, incluidas
 sus condiciones y límites. Las colecciones de evidencia quedan en sus fuentes.
+La vista breve no abre las evidencias externas ni las configuraciones: conserva
+archivo y selector, o el puntero conocido, con estado `no_verificada`. No les
+atribuye una huella actual ni afirma que resuelvan o estén disponibles. Las
+referencias sin selector siguen identificadas como `sin_selector`.
 `seleccion` muestra esos escalares y el estado de aptitud de cada finalista;
 los requisitos completos deben revisarse antes de declarar admisibilidad.
 
-Una referencia lleva archivo, SHA-256 y JSON Pointer. `dato` es un subárbol
-intacto; `campos` es una proyección de sus escalares e intervalos numéricos,
+Una referencia comprobada lleva archivo, SHA-256 y JSON Pointer. `dato` es un
+subárbol intacto; `campos` es una proyección de sus escalares e intervalos numéricos,
 no el subárbol completo. No se recorta texto. Las vistas breves se rechazan
 si su JSON compacto supera 24.576 bytes UTF-8, sin contar el salto final.
 El límite permite comparar los cuatro finalistas actuales conservando sus
 condiciones; no es una estimación de tokens. Se puede concretar la consulta
 o pedir `--detalle` para ampliar.
 
-`criterio --detalle` conserva el fundamento completo, la rúbrica, las
-configuraciones de Magaz y las evidencias a un nivel. `seleccion --detalle`
-devuelve la selección y las aptitudes completas. Para justificar una nota con
+`criterio --detalle` abre y comprueba las evidencias y conserva el fundamento
+completo, la rúbrica, las configuraciones de Magaz y las evidencias a un nivel.
+Los fallos de resolución y archivos inaccesibles se informan en esa consulta.
+`seleccion --detalle` devuelve la selección y las aptitudes completas. Para justificar una nota con
 toda su evidencia, conviene pedir detalle directamente. `leer ARCHIVO
 --pointer /ruta` recupera un subárbol exacto del catálogo: exige un puntero
 no vacío y nunca vuelca el documento padre por omisión.
@@ -88,6 +93,9 @@ total de modelos y subagentes, las llamadas y las correcciones de agentes
 quedan `null` porque el ensayo no tiene esa telemetría. No estima dinero ni
 afirma un ahorro de tokens. Esa comparación requiere métricas reales de todas
 las llamadas de las sesiones contrastadas, con calidad equivalente.
+La vista breve de criterio evita ahora las lecturas de evidencias y
+configuraciones; la completa sigue comprobándolas. Su igualdad de valoraciones
+y estado de selección no significa igualdad de verificación de evidencias.
 
 ## Uso
 
