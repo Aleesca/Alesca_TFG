@@ -21,8 +21,13 @@ reserva lateral al sellado definido y a las huellas de referencia necesarias.
 la interfaz conjugada nominal; no añade una familia fabricada en planta.
 Su geometría, contención y reimportación están en
 [interfaces-laterales-culata.json](../fabricacion/interfaces-laterales-culata.json).
-La preforma sustituye la variante lateral anterior para CUL-01.3,
-conservando las demás reservas, según la
+La variante lateral anterior, `estudio/preforma-culata-laterales.step`, se
+retiró del árbol. Sus ensayos quedan en
+[comprobacion-desahogo-lateral-culata.json](../fabricacion/comprobacion-desahogo-lateral-culata.json),
+[acceso-junta-lateral-culata.json](../fabricacion/acceso-junta-lateral-culata.json)
+y
+[cepillado-junta-lateral-culata.json](../fabricacion/cepillado-junta-lateral-culata.json).
+PF-CUL-J conserva las demás reservas, según la
 [definición técnica](../../docs/definicion-tecnica-piezas.md#interfaces-laterales-del-estudio).
 
 La tapa de culata no entra en esos pares. Su entrega sigue en
@@ -40,15 +45,13 @@ Cada operación debe representar el estado de material que realmente mecaniza.
 Los dos extremos del proceso no sustituyen automáticamente sus estados
 intermedios, que se definirán cuando la operación los necesite.
 
-`estudio/estados-ciguenal-hipotesis/` contiene cinco STEP separados y un
-F3D con los estados hipotéticos de entrada CIG-02M y tras cada muñequilla.
-Esos archivos son la geometría guardada. La definición, propiedades y
-comprobación de reimportación están solo en
+Los cinco estados hipotéticos de entrada CIG-02M y tras cada muñequilla
+están medidos en
 [`estados_hipoteticos`](../fabricacion/geometria-montaje-excentrico-fusion.json).
-El script de captura se retiró; su huella queda en ese JSON.
-Conservan los extremos y enlaces de la preforma: no constituyen preparación
-vigente ni sustituyen los originales. La limitación y transferencia se
-explican en [la ruta](../../docs/rutas-fabricacion.md#desarrollo-pendiente-del-montaje-excéntrico-cig-02m).
+Sus STEP y su F3D se retiraron del árbol. Esa medida conserva los extremos
+y enlaces de la preforma: no constituye preparación vigente ni sustituye
+los originales. La limitación y transferencia se explican en
+[la ruta](../../docs/rutas-fabricacion.md#desarrollo-pendiente-del-montaje-excéntrico-cig-02m).
 
 Los archivos y sus comprobaciones están identificados en
 [estudio-fabricacion-fusion.json](../../results/definicion-piezas/estudio-fabricacion-fusion.json)

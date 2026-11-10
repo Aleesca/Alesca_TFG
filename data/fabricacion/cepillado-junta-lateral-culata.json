@@ -4,6 +4,7 @@
     "data/cad/estudio/culata-radios-estudio.f3d": "68caa5d6f3058122ef2d5806cda5477b77caeefb45a4429e8ae5cc3ffbe6517e",
     "data/cad/estudio/preforma-culata-laterales.step": "73d0f4accc346f23d8a5cf924e8f485433ff18dc9ba0820ae4b3a66f714166df"
   },
+  "entrada_retirada": "preforma-culata-laterales.step se retiró del árbol. El SHA-256 identifica esa entrada del ensayo.",
   "objetivo": "Ensayo conservador de cobertura de los dos planos completos F004/F251 de CUL-E-02; no determina la extension funcional de sellado ni adopta una ruta.",
   "planeado": {
     "diametro_mm": 63,

@@ -210,6 +210,12 @@ def run(_context: str):
             }
         )
     previous_path = ROOT / "data/cad/estudio/preforma-culata-laterales.step"
+    if not previous_path.is_file():
+        raise FileNotFoundError(
+            "preforma-culata-laterales.step was withdrawn from the tree. "
+            "The adopted preform is data/cad/estudio/preforma-culata-juntas.step. "
+            "Restore the retired STEP from Git to rebuild from this script."
+        )
     doc = app.importManager.importToNewDocument(
         app.importManager.createSTEPImportOptions(str(previous_path))
     )

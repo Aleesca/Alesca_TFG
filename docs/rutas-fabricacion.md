@@ -908,22 +908,22 @@ acceso del portaherramientas.
 La [comprobación reproducible](../data/fabricacion/comprobacion-montaje-excentrico.json)
 compara las firmas y ordena las cuatro muñequillas por X.
 
-`estudio/estados-ciguenal-hipotesis/` conserva cinco STEP y un F3D con los
-estados hipotéticos de entrada CIG-02M y tras cada muñequilla. Propiedades y
-pruebas están en `estados_hipoteticos`. Conservan los extremos y enlaces de
-la preforma: no constituyen preparación vigente ni sustituyen los originales.
+Los estados hipotéticos de entrada CIG-02M y tras cada muñequilla están en
+`estados_hipoteticos`. Sus STEP y su F3D se retiraron del árbol. Esa medida
+conserva los extremos y enlaces de la preforma: no constituye preparación
+vigente ni sustituye los originales.
 
-La serie anterior de propuesta A se conserva en
-[estados-ciguenal-propuesta-A](../data/cad/estudio/estados-ciguenal-propuesta-A/estados-propuesta-A.f3d)
-y en sus cinco STEP. No es la serie medida en `estados_propuesta_A` ni se suma
-a sus masas.
+La serie anterior de propuesta A, el F3D y los cinco STEP que estaban en la
+raíz de `estudio/estados-ciguenal-propuesta-A/`, se retiró del árbol. No es
+la serie medida en `estados_propuesta_A` ni se suma a sus masas.
 
 La propuesta A tiene cinco estados derivados con preparación y cajeras,
 entrada y salidas de muñequillas en orden 1→4→2→3. El conjunto vigente está en
 [reserva-local](../data/cad/estudio/estados-ciguenal-propuesta-A/reserva-local/estados-propuesta-A.f3d)
 y sus cinco STEP. Propiedades y pruebas están en `estados_propuesta_A` del JSON
-de geometría. H0–H4 anteriores se conservan como antecedente funcional de la
-criba B y de sus masas; no son los estados de esta propuesta ni se suman.
+de geometría. Los H0–H4 de esa serie anterior quedan como antecedente funcional de la
+criba B y de sus masas, recuperables en el historial. No son los estados de
+esta propuesta ni se suman.
 Las masas nuevas usan 7.800 kg/m³ homogéneos; centros e inercias están en
 el JSON dueño. Cada reimportación devuelve un sólido conectado y conserva
 el objetivo por diferencia booleana vacía. La diferencia de volumen máxima

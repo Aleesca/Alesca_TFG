@@ -87,6 +87,7 @@
     }
   ],
   "estados_hipoteticos": {
+    "solidos": "STEP y F3D retirados del árbol. Las rutas archivo identifican esa ejecución. Volúmenes, masas e inercias de este objeto siguen siendo la medida.",
     "script": "scripts/fusion_estados_montaje_excentrico.py",
     "densidad_kg_m3": 7800,
     "fuente_densidad": "docs/diseno-fabricacion-estudio.md; hipótesis homogénea",

@@ -2,6 +2,7 @@
   "estado": "preforma_modelada_desahogo_rectilineo_interfiere",
   "unidades": "mm y mm3",
   "preforma_step": "data/cad/estudio/preforma-culata-laterales.step",
+  "preforma_step_nota": "Ese STEP se retiró del árbol. La ruta identifica el ensayo. La preforma adoptada para CUL-01.3 es data/cad/estudio/preforma-culata-juntas.step.",
   "metodo_preforma": "PF-CUL-02 menos su reserva lateral en bandas y=+-90..92, mas extrusion normal 2 mm de los dos planos del final CUL-E-02; conserva las restantes reservas.",
   "metodo_barrido": "Envolvente continua de cilindro de corte y=+-90..140, trasladado en Z; union exacta de caja y cilindros de extremos. No incluye giro de filos, porta ni husillo.",
   "final_fuera_preforma_mm3": 0.0,

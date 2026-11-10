@@ -268,8 +268,9 @@ conductos y restantes reservas. La geometría y sus controles están en
 [interfaces-laterales-culata.json](../data/fabricacion/interfaces-laterales-culata.json)
 y en el [suministro de estudio](suministro-preformas.md#definición-lateral-adoptada-para-la-culata).
 La [ruta nominal](rutas-fabricacion.md#culata) usa un solo plato funcional
-Ø63; no añade desahogo de extremo. PF-CUL-02 y la variante lateral anterior
-conservan el alcance de sus cálculos históricos. Coquilla y machos pertenecen
+Ø63; no añade desahogo de extremo. PF-CUL-02 conserva el alcance de sus
+cálculos históricos. La variante lateral anterior se retiró del árbol; sus
+ensayos siguen en los JSON de desahogo, disco fino y cepillado. Coquilla y machos pertenecen
 a la fabricación de la preforma, fuera del alcance de esta planta y del TFG.
 
 ### Criterio para dimensionar las reservas
