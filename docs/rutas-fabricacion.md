@@ -111,7 +111,7 @@ conserva el alcance de las alternativas descartadas. Los tiempos aislados
 de ToolGuide no constituyen tiempos de la ruta completa.
 Los [subtotales parciales de tiempos](../data/fabricacion/subtotales-tiempos-preliminares.json)
 combinan componentes documentados antes de cerrar la ruta completa. En la propuesta
-vigente, el mecanizado de ambos laterales CUL-01.3 queda plenamente dimensionado e integrado
+vigente, el mecanizado de ambos laterales CUL-01.3 queda estimado e integrado
 en el cálculo global de tiempos ([tiempos-ruta-estudio.json](../data/fabricacion/tiempos-ruta-estudio.json)).
 Los [casos de comprobación de amarres](../data/fabricacion/casos-comprobacion-amarres.json)
 relacionan las operaciones y montajes con los casos existentes y los casos
@@ -131,6 +131,11 @@ su recepción se fijan como hito contractual con el proveedor.
 El mecanizado lateral (CUL-01.3) resuelve el tramo de bocas F004/F251 con plato CoroMill 245 Ø76 mm
 y el desahogo local del extremo izquierdo (X = −566…−510 mm) con fresa CoroMill Dura Ø25 mm,
 ejecutado en el mismo amarre CUL-A mediante centro de mecanizado de 4 ejes con giro B 180°.
+Se excluyen de esta solución el barrido de las caras laterales con fresa de bola
+Ø5 mm y la electroerosión masiva; ello no afecta a CUL-01.4.
+La [European Aluminium Association](https://european-aluminium.eu/wp-content/uploads/2022/11/aam-applications-power-train-4-cylinder-head.pdf)
+describe culatas fundidas por gravedad o baja presión y el uso de machos para
+conductos: apoya la solución general de preforma, sin fijar los R6 de esta pieza.
 
 ```mermaid
 flowchart TD
@@ -233,13 +238,13 @@ Para el **mecanizado de ambos laterales (CUL-01.3)**, el proceso se dimensiona s
 
 La operación se divide en dos tramos cinemáticos y de herramienta complementarios:
 1. **Tramo de bocas F004/F251 ($X = -510\dots-50\text{ mm}$):**
-   Planeado frontal con plato CoroMill 245 de Ø76 mm (`RA245-076R25-12H`) y ocho plaquitas `R245-12 T3 E-AL H10`. La [consulta de corte ToolGuide](../data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-lateral-ra-2026-11-02.json) dimensiona desbaste y acabado en 25,369 s de corte por lateral para una rugosidad calculada de Ra 1,4 µm (especificación de plano Ra ≤1,6 µm), sumando **50,738 s de corte total** para ambos laterales. El [muestreo de pasadas en Fusion](../data/fabricacion/muestreo-portafresas-laterales-fusion.json) confirma que en este tramo central de bocas (pasadas 2 a 8) no existe colisión del plato, cuerpo ni adaptador portaherramientas con las paredes de la culata.
+   Planeado frontal con plato CoroMill 245 de Ø76 mm (`RA245-076R25-12H`) y ocho plaquitas `R245-12 T3 E-AL H10`. La [consulta de corte ToolGuide](../data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-lateral-ra-2026-11-02.json) estima 25,369 s de corte por lateral para desbaste y acabado, con Ra 1,4 µm como entrada de consulta frente al objetivo de estudio Ra ≤1,6 µm; suma **50,738 s** para ambos laterales. El [muestreo en Fusion](../data/fabricacion/muestreo-portafresas-laterales-fusion.json) no detectó colisiones en las posiciones examinadas de las pasadas 2 a 8; no representa un barrido continuo.
 2. **Desahogo local de extremo ($X = -566\dots-510\text{ mm}$):**
-   En la zona delantera adyacente a la tapa de distribución, la proximidad del resalte frontal impide el paso del plato de Ø76 mm sin interferencia. Este despeje se realiza localmente con fresa de mango CoroMill Dura de Ø25 mm (`1K233-2500-200-NB H10F`) en dos pasadas laterales de desahogo (6,0 s de corte por lado), sumando **12,0 s de corte total** para ambos lados. Esta fresa se encuentra ya instalada en el almacén de herramientas de la máquina al ser compartida con las operaciones CUL-01.1 y CUL-01.2.
+   En la zona delantera adyacente a la tapa de distribución, la proximidad del resalte frontal impide el paso del plato de Ø76 mm sin interferencia en el muestreo. Se propone el despeje local con fresa de mango CoroMill Dura de Ø25 mm (`1K233-2500-200-NB H10F`), compartida con CUL-01.1 y CUL-01.2. Se estiman dos pasadas laterales y **12,0 s de corte total** para ambos lados.
 
 El tiempo total de proceso de corte de CUL-01.3 asciende a **62,738 s por pieza**.
 
-La operación se realiza en el **amarre CUL-A**, apoyando la culata sobre el plano de fuego inferior ya rectificado (transferido desde CUL-01.1) y orientando por topes laterales y longitudinal. Al compartir este amarre con CUL-01.2 (cierres superiores) y CUL-01.4 (distribución), la manipulación de amarre/desamarre es de 0 s (evitando duplicar tiempos de carga). El centro de mecanizado requiere cinemática de 4 ejes (centro horizontal HMC con mesa/pallet B indexable, o centro vertical VMC con 4º eje divisor integrado) para permitir la rotación B 180° que orienta sucesivamente el lateral de escape F004 y el lateral de admisión F251 sin soltar ni reamarrar la pieza.
+La operación se realiza en el **amarre CUL-A**, apoyando la culata sobre el plano inferior mecanizado en CUL-01.1 y orientando por topes laterales y longitudinal. Al compartir este amarre con CUL-01.2 (cierres superiores) y CUL-01.4 (distribución), se asignan 0 s adicionales a la manipulación de amarre/desamarre para evitar duplicar la carga. La solución de estudio prevé un centro horizontal con mesa indexable o un centro vertical con divisor, capaz de orientar ambos laterales sin soltar la pieza.
 
 Los tiempos auxiliares suman **144 s por pieza**:
 - Aproximación y posicionamiento rápido: 40 s.
@@ -248,7 +253,9 @@ Los tiempos auxiliares suman **144 s por pieza**:
 - Control y palpado dimensional en máquina: 60 s.
 - Manipulación de amarre: 0 s (compartida en CUL-A).
 
-La residencia secuencial de CUL-01.3 en máquina es de **206,738 s por pieza** ($62,738 + 144\text{ s}$). La preparación amortizada por lote de 20 piezas añade 45 s/pieza (900 s / 20).
+La residencia estimada de CUL-01.3 en máquina es de **206,738 s por pieza** ($62,738 + 144\text{ s}$). ToolGuide calcula sobre una caja envolvente completa, por lo que el tiempo puede solaparse con el desahogo añadido. El desahogo y los auxiliares son hipótesis de estudio; la preparación amortizada por lote de 20 piezas añade 45 s/pieza (900 s / 20), fuera del recuento nominal de puestos.
+
+Para industrializar la solución, el proveedor debe acordar la preforma y sus tolerancias; la puesta a punto debe comprobar el acabado y el amarre sobre piezas reales. Estos hitos no impiden usar la ruta y sus tiempos como base del estudio de implantación.
 
 ### Acabado de las ocho cajas con perfilador especial
 
@@ -637,8 +644,8 @@ del mecanizado por función no acreditada; permanecen en limpieza y control.
 Para los **laterales**, se dimensiona el proceso sobre la hipótesis de suministro
 en que la fundición conserva los rebajes R6 y las reservas quedan localizadas
 en los planos de junta de las bocas de gases F004 y F251. La comprobación geométrica
-de acceso en Fusion demostró que el planeado con CoroMill 245 Ø76 mm (`RA245-076R25-12H`)
-no presenta colisiones en el tramo de bocas (X = −510…−50 mm, pasadas 2 a 8), con
+de acceso en Fusion no detectó colisiones en las posiciones muestreadas del plato CoroMill 245 Ø76 mm (`RA245-076R25-12H`)
+en el tramo de bocas (X = −510…−50 mm, pasadas 2 a 8), con
 25,369 s de corte por lateral según [ToolGuide con Ra de estudio](../data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-lateral-ra-2026-11-02.json)
 (50,738 s total ambos lados para desbaste y acabado). En el extremo izquierdo (X = −566…−510 mm),
 donde la proximidad a la pared de distribución impide la entrada del plato Ø76 mm,
@@ -846,8 +853,11 @@ La estimación cubre recepción, corte, manipulación y controles propuestos,
 desbarbado, inducción/temple, rectificado, equilibrado, lavado y salida;
 no cubre colas, retención ni transporte interpuesto no definido. El límite
 dominante de culata es el tiempo de ocupación en centros de mecanizado
-(2.515,452 s/pieza, que dimensiona 38 centros nominales y 45 con OEE 0,833);
-el de cigüeñal incluye montaje excéntrico, control interior, receta térmica y R.
+(2.515,452 s/pieza: 38 centros nominales y 45 como escenario con disponibilidad
+del 85 % y calidad del 98 %, suponiendo rendimiento de velocidad del 100 %).
+Estas cifras no incluyen la preparación amortizada; son puestos equivalentes,
+no una selección de máquinas ni una capacidad industrial demostrada.
+El tiempo de cigüeñal incluye montaje excéntrico, control interior, receta térmica y R.
 Son propuestas utilizables para continuar el estudio, con adopción en planta
 bloqueada por esas comprobaciones.
 
@@ -1309,7 +1319,7 @@ Las entradas de estas cribas están en
 confirmó documento temporal, cuerpo, caras y volumen de las cuatro revisiones
 de estudio. Las importaciones se cerraron sin guardar y queda el documento
 inicial sin modificar. Los índices nuevos no sustituyen los de otras lecturas.
-Para los laterales de culata, la comprobación cinemática y de colisiones en Fusion confirmó que el plato CoroMill 245 Ø76 mm (`RA245-076R25-12H`) no presenta interferencias en el tramo de bocas F004/F251 ($X = -510\dots-50\text{ mm}$, pasadas 2 a 8), con 50,738 s de corte total para ambos laterales a Ra 1,4 µm. En el extremo delantero ($X = -566\dots-510\text{ mm}$), la interferencia local con el resalte de distribución se despeja con la fresa CoroMill Dura Ø25 mm (`1K233-2500-200-NB H10F`) en dos pasadas laterales (12,0 s de corte total), sumando 62,738 s de corte y 206,738 s de residencia en amarre CUL-A con mesa indexable B 180°.
+Para los laterales de culata, el muestreo en Fusion no detectó interferencias del plato CoroMill 245 Ø76 mm (`RA245-076R25-12H`) en las posiciones examinadas de las pasadas 2 a 8. ToolGuide estima 50,738 s de corte para ambos laterales con Ra 1,4 µm como entrada, no como resultado medido. El desahogo del extremo con fresa CoroMill Dura Ø25 mm se estima en 12 s para ambos lados: el total de estudio es 62,738 s de corte y 206,738 s de residencia, con giro B 180° en CUL-A.
 
 PF-CIG-02 da 30,313 kg con densidad uniforme de 7.800 kg/m³. Su centro de
 volumen está prácticamente en el eje principal. Al desplazar el giro 44 mm,
