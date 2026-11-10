@@ -1,0 +1,78 @@
+{
+  "estado": "disco_fino_libre_pero_cobertura_incompleta",
+  "objetivo": "Dos planos completos de CUL-E-02; no se recorta la junta por el contorno del colector de escape.",
+  "entradas_sha256": {
+    "data/cad/estudio/culata-radios-estudio.f3d": "68caa5d6f3058122ef2d5806cda5477b77caeefb45a4429e8ae5cc3ffbe6517e",
+    "data/cad/estudio/preforma-culata-laterales.step": "73d0f4accc346f23d8a5cf924e8f485433ff18dc9ba0820ae4b3a66f714166df"
+  },
+  "volumen_final_mm3": 5335771.687254947,
+  "caras_junta": [
+    {
+      "area_mm2": 30830.978029527392,
+      "bbox_mm": [
+        [
+          -566.418878305483,
+          90.0,
+          4.99999999999994
+        ],
+        [
+          -44.5188783054833,
+          90.0,
+          80.55914617237852
+        ]
+      ]
+    },
+    {
+      "area_mm2": 30026.730310208404,
+      "bbox_mm": [
+        [
+          -566.418878305483,
+          -90.0,
+          4.99999999999994
+        ],
+        [
+          -44.5188783054833,
+          -90.0,
+          80.55914617237852
+        ]
+      ]
+    }
+  ],
+  "disco": {
+    "diametro_mm": 80,
+    "espesor_mm": 8,
+    "centro_x_mm": -526.418878305483,
+    "centros_z_mm": [
+      45,
+      80.55914617237852
+    ],
+    "cuello_diametro_mm": 16,
+    "cuello_y_abs_mm": [
+      98,
+      180
+    ]
+  },
+  "metodo": "Barrido continuo exacto de cilindros en Z: caja mas cilindros de extremos. Booleanos contra CUL-E-02 y reserva lateral del extremo X=-566.418878..-510. Unidades internas Fusion cm; salida mm y mm3.",
+  "banda_numerica_excluida_mm": 0.001,
+  "alcance_reserva": "Se recorta 0.001 mm en X minimo, Z minimo y maximo e Y minimo y maximo para evitar caras coincidentes; la reserva medida es interior y no el total exacto. Se comprueba que el resultado queda dentro de la caja de consulta.",
+  "resultados": [
+    {
+      "lado": -1,
+      "reserva_extremo_mm3": 8438.56093144581,
+      "interseccion_cabeza_final_mm3": 0.0,
+      "interseccion_cuello_final_mm3": 0.0,
+      "reserva_sin_retirar_mm3": 723.6880924892608,
+      "interseccion_ventana_rectangular_final_mm3": 0.0
+    },
+    {
+      "lado": 1,
+      "reserva_extremo_mm3": 8438.56093144581,
+      "interseccion_cabeza_final_mm3": 0.0,
+      "interseccion_cuello_final_mm3": 0.0,
+      "reserva_sin_retirar_mm3": 723.6880924892608,
+      "interseccion_ventana_rectangular_final_mm3": 0.0
+    }
+  ],
+  "limites": "Cabeza y cuello ideales; no herramienta comercial, porta, husillo, amarre ni entradas/salidas. La ventana rectangular no constituye una herramienta ni una trayectoria. Tangencias nominales sin margen de proceso. No demuestra imposibilidad de otras estrategias.",
+  "conclusion": "El disco fino evita el resalte en este barrido pero deja reserva junto a la esquina inferior izquierda. No permite sustituir los 12 s por un tiempo de acabado demostrado."
+}

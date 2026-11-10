@@ -135,6 +135,32 @@ y el desahogo local del extremo izquierdo (X = −566…−510 mm) a la fresa Co
 ejecutado en el mismo amarre CUL-A mediante centro de mecanizado de 4 ejes con giro B 180°.
 La comprobación continua del extremo descrita abajo detecta interferencias de
 esa propuesta; sus tiempos conservan el carácter de escenario.
+La [comprobación de disco fino](../data/fabricacion/acceso-junta-lateral-culata.json)
+mantiene como objetivo los dos planos completos de CUL-E-02: 30.830,98 mm²
+en +Y y 30.026,73 mm² en −Y, entre X = −566,419 y −44,519 mm y
+Z = 5 y 80,559 mm. El contorno del colector de escape no se usa para
+recortar la superficie de acabado de ninguno de los dos lados.
+
+En el extremo X = −566,419…−510 mm, un disco ideal Ø80 × 8 mm con
+cuello Ø16 y centro X = −526,419 mm puede barrerse desde Z = 45 hasta
+80,559 mm sin intersección volumétrica con el nominal. Sin embargo, deja
+723,69 mm³ por lado en la reserva interior comprobada, junto a la esquina
+inferior izquierda. La ventana rectangular de acceso entre |Y| = 90,001
+y 100 mm está libre, pero esa ventana no es una herramienta. El cálculo
+excluye una banda numérica de 0,001 mm en los límites de la reserva y no
+comprueba porta, husillo, amarre ni entradas y salidas. Las tangencias del
+disco no ofrecen margen de proceso. Por ello esta alternativa no sustituye
+el desahogo de 12 s ni cierra CUL-01.3. El siguiente desarrollo debe retirar
+también el residuo de esquina y verificar el conjunto completo; repetir el
+barrido normal anterior con otro diámetro no resuelve esa condición.
+
+Las referencias de fabricante consultadas distinguen el planeado frontal
+de [MAPAL](https://shop.mapal.com/en-int/Milling-cutters-with-replaceable-inserts/NeoMill%C2%AE-8-Face/p/000000000031002132)
+del retroplaneado [HEULE BSF](https://www.heule.com/en/tools/counterboring/bsf),
+que atraviesa un agujero y despliega una cuchilla para mecanizar un asiento
+local por detrás. Ninguna de estas referencias valida el acceso al plano
+completo de esta culata ni el disco ideal ensayado.
+
 Se excluyen de esta solución el barrido de las caras laterales con fresa de bola
 Ø5 mm y la electroerosión masiva; ello no afecta a CUL-01.4.
 La [European Aluminium Association](https://european-aluminium.eu/wp-content/uploads/2022/11/aam-applications-power-train-4-cylinder-head.pdf)
