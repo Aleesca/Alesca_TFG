@@ -1,4 +1,4 @@
-"""Índice local reconstruible para descubrir registros del piloto de fabricación."""
+"""Consulta acotada de documentos de data/results mediante SQLite local."""
 
 import argparse
 import hashlib
@@ -11,8 +11,9 @@ from contextlib import closing
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-AREAS = ("data/fabricacion", "results/definicion-piezas")
-VERSION = 2
+AREAS = ("data", "results")
+VERSION = 3
+BRIEF_LIMIT = 24_576
 
 
 def index_path(root):
@@ -59,12 +60,15 @@ def connect(path):
     path.parent.mkdir(parents=True, exist_ok=True)
     db = sqlite3.connect(path, timeout=30)
     version = db.execute("PRAGMA user_version").fetchone()[0]
-    if version not in (0, 1, VERSION):
+    if version not in (0, 1, 2, VERSION):
         db.close()
         raise ValueError("Versión de índice desconocida; elimine solo esta caché")
     db.execute("CREATE TABLE IF NOT EXISTS files (path TEXT PRIMARY KEY, hash TEXT)")
     if "signature" not in {row[1] for row in db.execute("PRAGMA table_info(files)")}:
         db.execute("ALTER TABLE files ADD COLUMN signature TEXT")
+    if "raw" not in {row[1] for row in db.execute("PRAGMA table_info(files)")}:
+        db.execute("ALTER TABLE files ADD COLUMN raw BLOB")
+        db.execute("UPDATE files SET signature = NULL")
     db.execute(
         "CREATE VIRTUAL TABLE IF NOT EXISTS fragments USING fts5("
         "path UNINDEXED, pointer UNINDEXED, terms, content, tokenize='unicode61')"
@@ -119,7 +123,8 @@ def refresh(db, root, verify=False):
             digest = hashlib.sha256(raw).hexdigest()
             if previous_hash == digest:
                 db.execute(
-                    "UPDATE files SET signature = ? WHERE path = ?", (current, name)
+                    "UPDATE files SET signature = ?, raw = ? WHERE path = ?",
+                    (current, raw, name),
                 )
                 continue
             try:
@@ -128,8 +133,9 @@ def refresh(db, root, verify=False):
                 raise ValueError(f"No se puede indexar {name}: {exc}") from exc
             db.execute("DELETE FROM fragments WHERE path = ?", (name,))
             db.execute(
-                "INSERT OR REPLACE INTO files (path, hash, signature) VALUES (?, ?, ?)",
-                (name, digest, current),
+                "INSERT OR REPLACE INTO files (path, hash, signature, raw) "
+                "VALUES (?, ?, ?, ?)",
+                (name, digest, current, raw),
             )
             db.executemany(
                 "INSERT INTO fragments VALUES (?, ?, ?, ?)",
@@ -174,6 +180,37 @@ def search(db, query, limit=10):
     ]
 
 
+def read_fragment(db, name, pointer):
+    """Resuelve RFC 6901 desde SQLite, sin abrir el archivo fuente."""
+    row = db.execute("SELECT hash, raw FROM files WHERE path = ?", (name,)).fetchone()
+    if row is None or row[1] is None:
+        raise ValueError("Documento no disponible; ejecute --actualizar")
+    digest, raw = row
+    if hashlib.sha256(raw).hexdigest() != digest:
+        raise ValueError("La huella del documento almacenado no coincide")
+    value = json.loads(raw, object_pairs_hook=unique_object)
+    if pointer:
+        if not pointer.startswith("/"):
+            raise ValueError("El puntero debe comenzar por /")
+        for token in pointer[1:].split("/"):
+            if re.search(r"~(?![01])", token):
+                raise ValueError("Escape de puntero inválido")
+            key = token.replace("~1", "/").replace("~0", "~")
+            try:
+                if isinstance(value, list):
+                    if not re.fullmatch(r"0|[1-9][0-9]*", key):
+                        raise ValueError("Índice inválido")
+                    value = value[int(key)]
+                else:
+                    value = value[key]
+            except (KeyError, IndexError, TypeError) as exc:
+                raise ValueError("Puntero no disponible") from exc
+    result = {"archivo": name, "pointer": pointer, "sha256": digest, "dato": value}
+    if len(json.dumps(result, ensure_ascii=False).encode("utf-8")) > BRIEF_LIMIT:
+        raise ValueError("Respuesta superior a 24576 bytes; concrete el puntero")
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("consulta", nargs="?", help="Palabras de búsqueda")
@@ -181,18 +218,47 @@ def main():
         "--actualizar", action="store_true", help="Solo actualizar índice"
     )
     parser.add_argument("--limite", type=int, default=10)
+    parser.add_argument("--leer", metavar="RUTA", help="Leer documento desde SQLite")
+    parser.add_argument("--pointer", default="", help="JSON Pointer del fragmento")
+    parser.add_argument("--base", type=Path, help="Ruta alternativa de SQLite")
+    parser.add_argument(
+        "--solo-base",
+        action="store_true",
+        help="Consultar instantánea sin recorrer ni abrir fuentes",
+    )
     parser.add_argument(
         "--verificar",
         action="store_true",
         help="Relee todas las fuentes y verifica sus huellas",
     )
     args = parser.parse_args()
-    if args.actualizar == bool(args.consulta):
-        parser.error("Indique una consulta o --actualizar")
+    if sum((args.actualizar, bool(args.consulta), bool(args.leer))) != 1:
+        parser.error("Indique una consulta, --leer o --actualizar")
+    if args.solo_base and (args.actualizar or args.verificar):
+        parser.error("--solo-base no permite actualizar ni verificar fuentes")
     try:
-        with closing(connect(index_path(ROOT))) as db:
-            status = refresh(db, ROOT, verify=args.verificar)
-            found = None if args.actualizar else search(db, args.consulta, args.limite)
+        base = args.base or index_path(ROOT)
+        if args.solo_base:
+            db = sqlite3.connect(base.resolve().as_uri() + "?mode=ro", uri=True)
+        else:
+            db = connect(base)
+        with closing(db):
+            status = (
+                {
+                    "comprobacion": "instantanea_sin_verificar",
+                    "bytes_leidos": 0,
+                    "archivos_leidos": 0,
+                }
+                if args.solo_base
+                else refresh(db, ROOT, verify=args.verificar)
+            )
+            found = (
+                read_fragment(db, args.leer, args.pointer)
+                if args.leer
+                else None
+                if args.actualizar
+                else search(db, args.consulta, args.limite)
+            )
         print(
             json.dumps(
                 {

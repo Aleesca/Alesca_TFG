@@ -120,6 +120,9 @@ Para compilar la memoria necesitas LaTeX y `latexmk`. El comando está en las
 [instrucciones de compilación](TFG_Memoria/README.md#compilación).
 
 Para consultar datos sin abrir los archivos completos, usa la
+[consulta mediante SQLite](docs/busqueda-contexto.md), que abarca `data/` y
+`results/` y permite recuperar fragmentos sin abrir los JSON originales.
+Para las vistas especializadas de emplazamiento se conserva la
 [consulta selectiva de JSON](specs/SPEC-003-consulta-selectiva-json.md). Su
 [evaluación](results/consulta-json/evaluacion.json) compara las consultas breves
 y completas. Los criterios sobre las entradas están en

@@ -1,0 +1,7 @@
+**
+!scripts/
+!scripts/buscar_contexto.py
+!docker/
+!docker/contexto/
+!docker/contexto/Dockerfile
+!docker/contexto/Dockerfile.dockerignore
