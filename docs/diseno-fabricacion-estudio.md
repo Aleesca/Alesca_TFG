@@ -529,7 +529,35 @@ diente. Se pide Rp0,2 ≥650 MPa certificado para la sección real de suministro
 como objetivo de compra, no como propiedad medida. La ficha de
 [Saarstahl](https://en.saarstahl.com/app/uploads/2024/03/20160323013851-42CrMo4-42CrMoS4.pdf)
 recoge valores según sección para producto +QT; no garantiza los de esta corona.
-Su fijación al plato y su rigidez bajo carga siguen por diseñar y verificar.
+Para desarrollar su fijación se propone un anillo Ø144/Ø72 × 15 mm con
+cuatro dientes integrales, apoyado sobre una placa de respaldo de Ø144 × 25 mm.
+Un resalte del plato Ø72 × 4 mm centra la corona; cuatro tornillos M8 10.9
+en círculo Ø90, a 45° y cada 90°, la sujetan axialmente. Los alojamientos
+de cabeza se proponen Ø14 × 9 mm y las roscas en la placa con al menos 12 mm
+de longitud útil. Dos pasadores Ø10 en el mismo círculo, a 0° y 180°,
+transmiten el par; se propone 12 mm de apoyo en cada miembro. El ajuste,
+secuencia de montaje y apriete y el contacto con mordazas deben definirse
+en el diseño constructivo. Los pasadores no eliminan por sí solos el juego
+ni acreditan una fase repetible.
+
+En coordenadas de H0, el anillo liso ocupa X=[−673,7;−658,7] mm. La
+[criba en Fusion](../scripts/fusion_comprobar_corona_ciguenal.py) da volumen
+común nulo con la pieza nominal; deja 5 mm radiales hasta Ø154. No incluye
+dientes, placa, tornillos, mordazas ni tolerancias y no demuestra montaje.
+El [cálculo reproducible](../scripts/calcular_corona_arrastre.py), con un
+solo diente y un solo pasador y par C6 de 16,133 N·m, obtiene 296,02 N en el
+diente y 358,51 N en el pasador; los valores medios de cortante y aplastamiento
+del pasador son 4,56 y 2,99 MPa. Para el diente, el modelo elástico ideal de
+voladizo da 0,065 µm y 0,000068°; no incluye el resto del conjunto. Un juego
+tangencial de 0,001 mm en el pasador a radio 45 mm equivale a 0,00127°.
+Son cribas condicionadas, no límites de resistencia ni cumplimiento de fase.
+
+La rigidez total todavía no está acreditada: faltan contacto tangencial real
+de flanco, deformación de corona y plato, ajuste y deformación de pasadores,
+unión y apoyo del plato. El modelo de contacto normal de punzón plano no
+demuestra la rigidez tangencial. Exigir ensayo carga–descarga y repetibilidad
+en el montaje, además de verificar el diseño y apriete de la unión; sin esos
+datos no sumar el resultado ideal a la cuota de fase como si fuera completo.
 
 Como límites de estudio, el ancho tangencial de las cajeras es 8,000–8,020 mm;
 el diente maestro, 7,940–7,960 mm, y los otros tres, 7,490–7,510 mm. La
