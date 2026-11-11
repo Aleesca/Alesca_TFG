@@ -38,3 +38,19 @@ def test_unfavorable_hypotheses_stay_unfavorable_and_rough_pressure_stays_open()
     assert result["CIG-RECT"]["lunetas"]["patin_de_estudio"]["presion_media_MPa"] == 2.5
     assert result["CIG-TERM"]["reacciones_de_peso"] is None
     assert result["CIG-TERM"]["precarga_no_usada_N"] == 5000
+
+
+def test_rectificado_uses_finished_end_diameters_after_CIG_02E():
+    result = equilibrium.calcular()["CIG-RECT"]
+    # At mu=0.10 and 10 kN per end, Ø152/32 give 76/16 Nm.
+    # Ø154/34 from the earlier eccentric operation would give 77/17 Nm.
+    for family in result["familias"]:
+        row = family["transmision"][0]
+        assert row["par_brida_Nm"] == 76.0
+        assert row["par_nariz_Nm"] == 16.0
+    assert result["presion_mordazas_MPa"]["brida"] == round(
+        equilibrium.pressure_mpa(10000, 152, 16.7), 3
+    )
+    assert result["presion_mordazas_MPa"]["nariz"] == round(
+        equilibrium.pressure_mpa(10000, 32, 40), 3
+    )

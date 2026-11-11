@@ -1,6 +1,7 @@
-"""Comprueba capacidad real de las zonas cribadas frente al CAD nominal.
+"""Cribado histórico de capacidad de las zonas Ø8 frente al CAD nominal.
 
-No autoriza retirada ni cambia piezas. Compara dos bolsillos con una opción
+La solución vigente Ø7,4 está en equilibrado-estudio.json. No autoriza
+retirada ni cambia piezas. Compara dos bolsillos con una opción
 de tres; sus volúmenes máximos vienen de booleanos Fusion ya archivados.
 """
 
@@ -93,7 +94,8 @@ def main():
                         "dos_bolsillos_suficientes_en_esta_relajacion": best_two["residual_g_mm"] <= limit["maximo_medido_g_mm"],
                         "opcion_discreta_bolsillos_completos": proposal})
     result = {
-        "estado": "propuesta_de_correccion_CAD_no_autorizada_para_pieza",
+        "estado": "antecedente_cribado_D8_no_autorizado_para_pieza",
+        "solucion_vigente": "data/fabricacion/equilibrado-estudio.json: cuatro bolsillos Ø7,4 × 4 mm; no reinterpretar los volúmenes Ø8 de este antecedente.",
         "planos": reports,
         "limitacion_prueba_de_dos": "Los factores continuos escalan vectores de bolsillos completos. No son profundidades de taladro exactas ni una prueba exhaustiva de todas las profundidades parciales sobre una superficie curva. El fallo de esta relajación identifica insuficiencia del modelo de dos bolsillos; la opción de tres se contrasta directamente con los volúmenes máximos conocidos.",
         "decision": "Si la opción exige tres bolsillos donde el estudio limita dos, presentar la revisión concreta antes de adoptarla. No cambiar límites históricos ni atribuir autorización por ejecutar este cálculo.",

@@ -393,7 +393,7 @@ con ensayos, que no se presentan como realizados.
 Con la masa nominal de P-CIG-5-C, `Utotal = m·G/ω` resulta 110,24 g·mm.
 El reparto por distancia del centro de masa a los planos x = −556,25 y
 −153,75 mm da 58,98 y 51,26 g·mm. Con U de medida asignada del 10 %,
-los máximos medidos son 53,08 y 46,13 g·mm. Esta asignación de tolerancias
+los límites de aceptación de la lectura son 53,08 y 46,13 g·mm; no son resultados medidos. Esta asignación de tolerancias
 no simula el desequilibrio inicial ni demuestra comportamiento rígido.
 
 Para el CAD nominal se adopta la corrección de estudio de

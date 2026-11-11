@@ -204,11 +204,12 @@ def calcular():
     assert all(zone["diametro_nominal_mm"] == nominal_pin for zone in pins)
     radius_main = pregrind / 2000
 
-    def chuck_pair(normal_each, torque_nm):
+    def chuck_pair(normal_each, torque_nm, grip_radii=None):
+        rf, rn = grip_radii or (radius_flange, radius_nose)
         rows = []
         for mu in MU:
-            torque_flange = friction_nm(mu, normal_each, radius_flange)
-            torque_nose = friction_nm(mu, normal_each, radius_nose)
+            torque_flange = friction_nm(mu, normal_each, rf)
+            torque_nose = friction_nm(mu, normal_each, rn)
             axial_one = axial_n(mu, normal_each)
             rows.append(
                 {
@@ -345,7 +346,7 @@ def calcular():
     ):
         radius = diameter / 2000
         torque = ft_rect * radius
-        rows = chuck_pair(rect["normal_por_extremo_N"], torque)
+        rows = chuck_pair(rect["normal_por_extremo_N"], torque, (0.076, 0.016))
         for row in rows:
             row["un_extremo_cubre_el_axial"] = holds(row["axial_un_extremo_N"], fa_rect)
             row["dos_extremos_cubren_el_axial"] = holds(
@@ -361,6 +362,14 @@ def calcular():
             }
         )
     rect_result = {
+        "geometria_referencia": {
+            "estado": "Extremos terminados por CIG-02E, antes de CIG-03/CIG-04",
+            "brida_diametro_mm": 152.0,
+            "nariz_diametro_mm": 32.0,
+            "longitudes_agarre_hipoteticas_mm": [16.7, 40.0],
+            "limite": "Se conservan longitudes de contacto hipotéticas de 16,7 y 40 mm; verificar huellas y extremos tras tratamiento. No reutilizar Ø154/34 de CIG-02M.",
+            "fuente": "docs/definicion-tecnica-piezas.md, CIG-3 y CIG-4; docs/rutas-fabricacion.md, CIG-02E",
+        },
         "familias": rect_rows,
         "lunetas": {
             "numero": None,
@@ -381,7 +390,7 @@ def calcular():
             "brida": round(
                 pressure_mpa(
                     rect["normal_por_extremo_N"],
-                    flange["diametro_mm"],
+                    152.0,
                     flange["longitud_agarre_mm"],
                 ),
                 3,
@@ -389,7 +398,7 @@ def calcular():
             "nariz": round(
                 pressure_mpa(
                     rect["normal_por_extremo_N"],
-                    nose["diametro_mm"],
+                    32.0,
                     nose["longitud_agarre_mm"],
                 ),
                 3,

@@ -419,7 +419,7 @@ def main():
         F_con_cw_fijo = U_res_fijo_max_kgm * (omega ** 2)
         F_con_cw_2pos = U_res_dos_posiciones_kgm * (omega ** 2)
         # Fuerza centrífuga sobre los tornillos de fijación del contrapeso más pesado (brida, U_B = 0.7636 kg·m)
-        F_fijacion_cw_brida = (alpha_B_medio * U_fase0_medio) * (omega ** 2)
+        F_fijacion_cw_brida = m_CW_brida_kg * R_CW_m * (omega ** 2)
         tabla_rpm.append(
             {
                 "rpm": n_rpm,
@@ -454,7 +454,7 @@ def main():
             "masa_contrapeso_nariz_kg": round(m_CW_nariz_kg, 3),
             "fijacion_contrapeso": (
                 "Sector de acero guiado en ranura en T radial y fijado mediante 4 tornillos M12 clase 10.9 "
-                "(carga de corte admisible > 40 kN frente a 483 N a 240 rpm o 755 N a 300 rpm) más tope "
+                f"(carga de corte admisible > 40 kN frente a {m_CW_brida_kg * R_CW_m * (240 * math.pi / 30) ** 2:.2f} N a 240 rpm o {m_CW_brida_kg * R_CW_m * (300 * math.pi / 30) ** 2:.2f} N a 300 rpm) más tope "
                 "positivo trasero contra la fuerza centrífuga."
             ),
             "U_residual_max_contrapeso_fijo_kg_m": round(U_res_fijo_max_kgm, 6),
@@ -470,7 +470,7 @@ def main():
             "justificacion": (
                 "A 240 rpm (intervalo 180–300 rpm), la fuerza centrífuga residual con contrapesos es de "
                 "solo 7,88 N (frente a 5.584 N a 630 rpm sin contrapesar, reducción del 99,86 %), la "
-                "carga centrífuga sobre el contrapeso de brida es de 483 N y la potencia de corte es "
+                f"carga centrífuga sobre el contrapeso de brida es de {m_CW_brida_kg * R_CW_m * (240 * math.pi / 30) ** 2:.2f} N y la potencia de corte es "
                 "<= 0,13 kW, evitando excitación dinámica de las lunetas y permitiendo parar/enclavar "
                 "el husillo en 2 s para los relevos M-R1."
             ),
@@ -478,6 +478,9 @@ def main():
     }
 
     # --- ÁREA E: Giro completo, envolvente y especificación funcional de máquina ---
+    mr1 = _datos_sqlite.load(DATA / "cierre-geometria-proceso.json")["intencion_3"]["unidad_MR1"]
+    radio_corte = mr1["radio_maximo_corte_intervalo_mm"][1]
+    radio_relevo = mr1["radio_maximo_relevo_intervalo_mm"][1]
     area_E = {
         "estado": "Cerrado en estudio a nivel de envolvente BRep y especificación funcional de máquina.",
         "envolvente_giro_alrededor_eje_activo": {
@@ -487,9 +490,10 @@ def main():
             "diametro_exterior_carcasa_luneta_estimado_mm": 240.0,
             "radio_exterior_platos_con_contrapeso_mm": 160.0,
             "diametro_volteo_platos_mm": 320.0,
-            "radio_max_herramienta_y_brida_MR1_en_corte_mm": 177.25,
-            "radio_max_herramienta_y_brida_MR1_en_relevo_Rc100_mm": 244.603,
-            "diametro_volteo_libre_requerido_en_relevo_mm": 497.1,
+            "fuente_radios": "data/fabricacion/cierre-geometria-proceso.json#/intencion_3/unidad_MR1",
+            "radio_max_herramienta_y_brida_MR1_en_corte_mm": radio_corte,
+            "radio_max_herramienta_y_brida_MR1_en_relevo_Rc100_mm": radio_relevo,
+            "diametro_volteo_libre_requerido_en_relevo_mm": 2 * radio_relevo,
             "holgura_minima_3D_MR1_a_anillos_activos_mm": 27.406875,
             "holgura_minima_3D_MR1_a_pieza_en_relevo_mm": 60.042173,
         },
@@ -501,7 +505,8 @@ def main():
             ),
             "requisitos_minimos_justificados": {
                 "distancia_util_entre_platos_mm": 900.0,
-                "diametro_volteo_sobre_bancada_mm": 523.555195,
+                "diametro_volteo_sobre_bancada_mm": 2 * radio_relevo,
+                "criterio_volteo": "Diámetro libre estrictamente mayor que la envolvente geométrica; holgura constructiva por definir.",
                 "diametro_volteo_sobre_carro_mm": 380.0,
                 "carrera_axial_Z_util_mm": 600.0,
                 "carrera_radial_X_util_mm": 260.0,
@@ -547,7 +552,7 @@ def main():
 
     auxiliares_desarrollados_s = {
         "aproximacion": 240,   # entradas/salidas en corredor Rc=33..100 mm y retornos axiales R2 en fase cero
-        "cambios": 180,        # relevos M-R1 a 180° con husillo enclavado y cambio entre estaciones 04-PM / 08-PM
+        "cambios": 180,        # provisión heredada; sin desglose entre relevos M-R1 y cambio 04-PM / 08-PM excluido
         "manipulacion": 420,   # 3 cambios de pareja de anillos activos (1-2 -> 4-5 -> 2-3 -> 3-4) + 1 inversión de fase 0°->180° en platos
         "control": 360,        # palpado de fase (±0.008°), excentricidad (±0.003 mm) y diámetro en las 4 muñequillas
     }
@@ -556,7 +561,7 @@ def main():
     t_residencia_con_acabado_s = round(t_corte_cuatro_munequillas_s + t_aux_total_s, 3)  # 6732.099 s
 
     area_F = {
-        "estado": "Cerrado en estudio: secuencia de pasadas, auxiliares y tiempos reproducibles a 240 rpm.",
+        "estado": "Pasadas reproducibles a 240 rpm; auxiliares provisionales pendientes de separar relevos y cambio a acabado excluido.",
         "orden_munequillas": ["M1 (fase 0°, apoyos 1-2)", "M4 (fase 0°, apoyos 4-5)", "M2 (fase 180°, apoyos 2-3)", "M3 (fase 180°, apoyos 3-4)"],
         "rpm_operacion": n_rpm,
         "desglose_por_munequilla": {
@@ -574,6 +579,7 @@ def main():
             "total_con_acabado_fino_s": round(t_corte_una_munequilla_s, 3),
         },
         "cuatro_munequillas_CIG_02M": {
+            "limite_auxiliares": "Los 180 s de cambios son una provisión heredada sin desglose entre relevos M-R1 necesarios y cambio a 08-PM excluido. No se acredita el total como tiempo cerrado del premecanizado; se conserva provisionalmente sin descontar segundos no justificados.",
             "corte_premecanizado_D60_6_s": round(t_desbaste_reserva_cuatro_munequillas_s, 3),
             "corte_con_acabado_D60_0_s": round(t_corte_cuatro_munequillas_s, 3),
             "auxiliares_desglosados_s": auxiliares_desarrollados_s,
@@ -594,16 +600,16 @@ def main():
         "area_F_secuencia_y_tiempos": area_F,
     }
     result["limites"] = (
-        "Áreas A–F del plan de montaje excéntrico cerradas a nivel de estudio geométrico (MCP Fusion) "
+        "Áreas A–E del plan de montaje excéntrico comprobadas a nivel de estudio geométrico (MCP Fusion) "
         "y mecánico-analítico (Kienzle triaxial, Euler-Bernoulli, equilibrio de amarre, contrapesado "
-        "en dos planos y tiempos por capa). La cualificación industrial en taller sigue sujeta a la "
+        "en dos planos y tiempos por capa). El área F conserva auxiliares provisionales sin desglose; no se acredita el cierre de tiempos. La cualificación industrial en taller sigue sujeta a la "
         "ejecución del caso FEM definido en casos-comprobacion-amarres.json y a la disponibilidad "
         "física de la máquina funcional especificada en el Área E."
     )
 
     _datos_sqlite.save(DATA / "comprobacion-montaje-excentrico.json", result, ensure_ascii=False, indent=2, encoding="utf-8", suffix='\n')
     print(
-        "Cierre A-F completado en comprobacion-montaje-excentrico.json: "
+        "Estudio A-F actualizado; auxiliares pendientes en comprobacion-montaje-excentrico.json: "
         f"n=240 rpm, residencia premecanizado CIG-02M = {t_residencia_reserva_s:.3f} s "
         f"(con acabado R0,8 = {t_residencia_con_acabado_s:.3f} s)."
     )

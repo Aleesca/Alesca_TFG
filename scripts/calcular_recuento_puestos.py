@@ -124,6 +124,7 @@ def calcular(ruta, tapa, calendario, operaciones, balance_tapa):
     sensitivity_units = culata["unidades_con_calidad_y_disponibilidad_hipotesis"]
     return {
         "estado": "recuento_nominal_de_estudio_no_dotacion_industrial",
+        "limites_cierre_ciguenal": ruta.get("limites_cierre_ciguenal", []),
         "piezas_buenas_anuales_por_familia": VOLUMEN,
         "horas_nominales_comunes": horas,
         "intervalo_objetivo_s": horas * 3600 / VOLUMEN,

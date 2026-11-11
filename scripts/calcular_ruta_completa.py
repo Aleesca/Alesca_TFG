@@ -210,6 +210,11 @@ def main():
             },
         }
     output = {
+        "limites_cierre_ciguenal": [
+            "CIG-01 exige cuatro cajeras de arrastre 20×8×1,5 mm a r=60 mm: herramienta y tiempo de fresado pendientes, no incluidos en el torneado equivalente.",
+            "CIG-02E incluye retirar las cajeras y la reserva local del cono del quinto apoyo; su recorrido equivalente no acredita el tiempo específico de esa transición ni el amarre sobre apoyos Ø64,6.",
+            "CIG-02M conserva una provisión de 180 s sin desglose entre relevos necesarios y cambio a la plaquita de acabado excluida; no es un tiempo auxiliar cerrado.",
+        ],
         "estado": inputs["estado"],
         "entrada": "data/fabricacion/operaciones-estudio.json",
         "modelo": "Sumas secuenciales sin solape de una pieza; lavado CIG paralelo de seis. Ocupación dividida por lote solo en recurso compartido. Preparación separada.",

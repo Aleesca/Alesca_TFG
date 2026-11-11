@@ -1297,6 +1297,7 @@ def main():
         },
         "equilibrado": {
             "estado": "criterio_de_estudio_calculado",
+            "alcance_planos": "Cribado histórico de capacidad de bolsillos Ø8 mm. Los volúmenes proceden de ese CAD y no se reinterpretan como Ø7,4 mm. La corrección adoptada de cuatro bolsillos Ø7,4 × 4 mm y sus residuales están en data/fabricacion/equilibrado-estudio.json.",
             "liberado": False,
             "rotor": "Desnudo, rígido como hipótesis, sin accesorios ni masas bob.",
             "masa_nominal_kg": r4(mass_kg),
