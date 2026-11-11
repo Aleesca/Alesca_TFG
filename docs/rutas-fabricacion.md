@@ -593,7 +593,7 @@ forma parte del proceso, no es recuperación de calidad.
 | 10 · CIG-06 | Formar lote, lavar, aclarar y secar; proteger hasta control.<br>Cesta funcional de seis; PowerJet 960 comparador dimensional | Cargar con apoyos que protejan muñones y permitan acceso de limpieza y drenaje de CIG-5. La unidad de carga no está cualificada Caso MAN-CIG. | Comprobar el objetivo de limpieza del estudio, residuo ≤1 mg y límites de partícula, además del secado y la identificación. No se repiten los controles ya integrados | 202 / 202 por lote |
 | 10 · CIG-07 y salida | Control final e identificación tras el lavado; liberar sin repetir los controles integrados.<br>Metrología final CMM, rugosímetro, extracción, marcado y protección anticorrosión | Apoyar sobre muñones limpios y protegidos; verificación tridimensional de forma, posición, Ra ≤ 0,20 µm en apoyos/muñequillas y d450 final ≥ 2,0 mm tras rectificado. Caso MAN-CIG. | Inspección CMM y superficial de liberación, marcado trazable y transferencia a bastidor de producto terminado con cunas elastoméricas | 0 / 540 |
 
-El cierre de tiempos conserva tres límites pendientes: CIG-01 debe generar
+El cierre de tiempos conserva dos límites pendientes: CIG-01 debe generar
 las cuatro cajeras sacrificiales 20×8×1,5 mm a r=60 mm. El
 [desarrollo de cajeras y dientes](diseno-fabricacion-estudio.md#cajeras-y-dientes-de-arrastre-del-cigüeñal)
 con Plura HD Ø4 dispone de consulta ToolGuide, pero todavía no de acoplamiento,
@@ -795,7 +795,7 @@ sí mismos una trayectoria ni un tiempo de máquina. La descarga y la carga
 podrían solaparse con parte del retorno; el presupuesto siguiente los cuenta
 en serie para no depender de ese solape.
 
-La primera capa cuenta una sola penetración radial inicial por muñequilla.
+El cálculo anterior de la primera capa contaba una sola penetración radial por muñequilla.
 Tras retirar e invertir para la segunda semipasada también hay que volver
 desde Rc=33 mm hasta la profundidad de trabajo. Se presupuesta al mismo avance
 de 0,01 mm/vuelta que la primera, sin suponer recorrido en vacío: añade 35,313 s

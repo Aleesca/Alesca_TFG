@@ -567,6 +567,13 @@ del pasador son 4,56 y 2,99 MPa. Para el diente, el modelo elástico ideal de
 voladizo da 0,065 µm y 0,000068°; no incluye el resto del conjunto. Un juego
 tangencial de 0,001 mm en el pasador a radio 45 mm equivale a 0,00127°.
 Son cribas condicionadas, no límites de resistencia ni cumplimiento de fase.
+El par de 16,133 N·m suma corte mayorado, gravedad residual e inercia de
+arranque: esta última no coincide necesariamente con el corte y la suma es
+una envolvente de estudio. Con la hipótesis de fricción μ=0,10 y 15 kN, la
+nariz Ø34 aporta 25,50 N·m ideales por sí sola; esa comparación no demuestra
+fricción real ni elimina la función de orientar por el flanco maestro. El
+contacto de 20×1,5 mm usado en el cálculo previo de área B es otra hipótesis:
+para la corona prevalece la criba más localizada de 11×1 mm, sin sumar ambas.
 
 La rigidez total no queda determinada por este cálculo: faltan contacto tangencial real
 de flanco, deformación de corona y plato, ajuste y deformación de pasadores,
@@ -593,6 +600,12 @@ posición; requieren comprobación del patrón completo y del montaje real.
 En el ajuste, con mordazas bloqueadas, se exige
 |fase medida − fase nominal| + Uajuste ≤ 0,008°, con Uajuste ≤ 0,002° como
 requisito de estudio que debe demostrarse para el instrumento y montaje.
+Con Uajuste=0,002° quedan 0,006° para el error medido: a radio 45 mm equivalen
+a 0,0047 mm tangenciales. El giro ideal del diente no representa la holgura
+ni la deformación de las interfaces. Para el estudio se supone que el ajuste
+por el maestro y la sujeción mantienen la fase; si la pieza se fabrica, medir
+la fase bloqueada y comprobar su repetibilidad bajo carga distingue si esa
+hipótesis se cumple. No se exige ahora simular cada contacto o certificar el útil.
 La incertidumbre de hasta 0,010° reservada para la aceptación final no
 acredita por sí sola este control intermedio. Ni el contacto supuesto de
 11×1 mm ni la presión media demuestran contacto local o rigidez del conjunto.
