@@ -10,7 +10,7 @@ import almacen_datos as datos
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def test_demanda_unica_y_rendimiento_pendiente(monkeypatch):
+def test_demanda_unica_y_rendimiento_de_diseno(monkeypatch):
     monkeypatch.syspath_prepend(str(ROOT / "scripts"))
     module = importlib.import_module("calcular_escenarios_produccion")
     config = datos.load(ROOT / module.CONFIG)
@@ -20,7 +20,7 @@ def test_demanda_unica_y_rendimiento_pendiente(monkeypatch):
     assert calendario["volumenes_por_familia"] == [300000]
     fuentes = datos.load(ROOT / "data/fabricacion/fuentes/rendimiento-produccion.json")
     assert fuentes["media_adoptada"] is None
-    assert set(fuentes["rendimiento_adoptado"].values()) == {None}
+    assert set(fuentes["rendimiento_adoptado"].values()) == {1 - 164 / 17441}
     base = rows[0]
     assert base["dotacion_acreditada"] is None
     fractions = base["lavado_ciguenal_fraccion_requerida_por_recursos"]

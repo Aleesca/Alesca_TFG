@@ -1,7 +1,8 @@
 # Rendimiento de fabricación para el programa de producción
 
 La demanda vigente es de **300.000 piezas buenas al año de cada familia**:
-culata, tapa de culata y cigüeñal. Las entradas aún no están fijadas.
+culata, tapa de culata y cigüeñal. Se presupuestan 303.461 entradas por
+familia, incluida la reserva estadística descrita más abajo.
 Los escenarios de 240.000 y 360.000 eran demandas alternativas de salida,
 no cantidades de entrada obtenidas de un rendimiento. Se retiran del
 programa activo por decisión del alumno.
@@ -11,7 +12,8 @@ admitidas a la ruta interna que acaba como piezas buenas liberadas.
 Hay que distinguirlo del rechazo del proveedor, del rendimiento a primera
 pasada, del retrabajo y de disponibilidad o rendimiento de velocidad del
 OEE. Si existen retrabajos, su carga debe contabilizarse además de la
-fracción final de piezas buenas. No se adopta rendimiento 1 ni 0,98.
+fracción final de piezas buenas. Se adopta η = 0,9906 como hipótesis propia
+por autorización del alumno; no es una media industrial.
 
 La investigación no permite todavía fijar una media transferible a estas
 tres rutas. El registro canónico de fuentes y límites es
@@ -62,9 +64,82 @@ salidas buenas, rechazo y retrabajo de la ruta o un proxy cuya transferencia
 se justifique. Cuando se disponga de varias observaciones comparables, la
 media se calculará como total de buenas dividido por total de entradas si
 se conocen las poblaciones, conservando periodos y condiciones. Hasta
-entonces la media y los rendimientos por familia permanecen vacíos.
+entonces la media industrial permanece vacía; el rendimiento de diseño
+adoptado se registra por separado.
 
 Los ciclos y módulos unitarios del estudio siguen disponibles. Los
 nominales sin pérdidas son límites inferiores de carga, no una estimación
 de éxito 100 %. La dotación, la cobertura de preformas y las superficies
-que dependan del rechazo no se cierran antes de justificar ese dato.
+que dependan del rechazo usan ahora la hipótesis explícita de calidad.
+
+La [declaración de intenciones](../plans/declaracion-intenciones-cierre-tapa-culata.md)
+adopta η = 0,9906 como hipótesis propia extrapolada del caso Toyota,
+aplicada al balance canónico por autorización del alumno. No sustituye una
+media industrial ni mezcla el rechazo con contingencias de tiempo.
+
+## Consulta sobre Toyota, BMW y OEE
+
+El [texto completo de Arifianty y Rumita sobre la línea de culatas de PT
+Toyota Motor Manufacturing Indonesia](https://media.neliti.com/media/publications/183970-ID-none.pdf)
+sí desglosa A = 94,92 %, P = 100 %, Q = 99,06 % y OEE = 94,03 %.
+Estudia veinte jornadas de enero de 2014 y publica 17.441 unidades y 164
+rechazos: `(17.441 − 164) / 17.441` reproduce Q redondeada. Las páginas
+5–6 contienen el cálculo; hay una errata de unidad («ton») al describir el
+rechazo. No documenta suficientemente el retrabajo ni demuestra rendimiento
+final de nuestras rutas. Es un estudio académico de una línea y periodo,
+no una estadística corporativa publicada por Toyota. El original corrige
+la conclusión del resumen consultado por el subagente, que omitía desglose,
+periodo y población. Su mención de un OEE de referencia no constituye una
+exigencia normativa ni se adopta como estándar del TFG.
+
+La nota de proveedor sobre BMW localizada por Exa no pudo contrastarse en
+el original durante esta revisión; sus cifras no se usan para dimensionar.
+La búsqueda no demuestra una Q representativa de BMW ni una media industrial
+común. No se deduce Q a partir de un OEE aislado.
+
+OEE = A × P × Q requiere definiciones y fronteras compatibles. Para entradas
+se necesita η = buenas finales/preformas admitidas; buenas a la primera es
+otra métrica si existe retrabajo. Un 4 % de rechazo no es un 4 % de paradas
+ni una reserva de tiempo. La calidad alta por sí sola tampoco permite
+concluir que el coste sea anticompetitivo.
+
+## Extrapolación estadística al programa de 900.000 buenas
+
+Se usa el recuento documentado de 164 rechazos sobre 17.441, no 664.
+La proporción estimada de rechazo es `p = 164/17.441 = 0,00940313`;
+la calidad estimada es `1 − p = 0,99059687`. Los cálculos conservan el
+cociente sin redondear: el 99,06 % publicado es solo su presentación.
+
+Se propone el modelo `rechazos ~ Binomial(N, p)`, con tasa estable común
+y piezas independientes. Es la hipótesis que permite transferir el caso
+Toyota a las tres familias del TFG; no se ha medido en nuestra planta.
+No se confunden defectos con minutos perdidos ni se modela retrabajo.
+
+La mera extrapolación puntual exige 302.848 entradas por familia, pero no
+fija una probabilidad de cumplir la demanda. Para añadir un margen explícito
+se adopta un criterio conjunto de riesgo máximo del 5 % bajo el modelo:
+
+1. Calcular un límite superior unilateral exacto para p con confianza del
+   97,5 %, invirtiendo la distribución binomial. Resulta `p_U = 0,01094896`.
+   El procedimiento de intervalo está descrito en el
+   [manual estadístico del NIST](https://www.itl.nist.gov/div898/handbook/prc/section2/prc241.htm).
+2. Con p_U, buscar el menor N por familia tal que
+   `P(Binomial(N, p_U) ≤ N − 300.000) ≥ 1 − 0,025/3`.
+   El segundo presupuesto de riesgo del 2,5 % se reparte entre las tres
+   familias. La unión del riesgo de estimación y el de producción queda
+   acotada por el 5 % bajo las hipótesis declaradas.
+
+Resultado: **303.461 entradas por familia y 910.383 entradas totales**,
+para entregar 300.000 buenas de cada componente. La reserva estadística
+es de 613 entradas por familia sobre la extrapolación puntual. No se añade
+otro porcentaje arbitrario de defectos sobre esa cantidad.
+
+El cálculo reproducible está en `scripts/modelo_rechazo_produccion.py` y
+su resultado en `/modelo_estadistico` del registro canónico de rendimiento.
+La planificación de recursos y cobertura de entradas usa N con reserva;
+la estimación de calidad se conserva aparte. No se interpreta el cociente
+300.000/N como una nueva tasa observada de rechazo.
+
+El nivel de riesgo es una decisión de proyecto. El modelo no cubre cambios
+sistemáticos entre materiales, familias, lotes, herramientas o épocas,
+ni defectos agrupados por averías; requerirían datos propios y otro modelo.

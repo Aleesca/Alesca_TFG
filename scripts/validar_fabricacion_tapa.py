@@ -58,7 +58,27 @@ def calcular():
         for e in reserva["escenarios"]
         if e["escenario"] == "ENTREGAS_CONTINUADAS"
     )
-    escenarios_stock = {}
+    investigacion = datos.load(
+        ROOT / "data/fabricacion/fuentes/rendimiento-produccion.json"
+    )
+    eta_plan = (
+        300000
+        / investigacion["modelo_estadistico"]["entradas_planificadas_por_familia"]
+    )
+    rendimientos = dict.fromkeys(investigacion["rendimiento_adoptado"], eta_plan)
+    escenarios_stock = {
+        "hipotesis_adoptada": dimensionar_corrientes(
+            rendimientos, dias, dias_entrega, config["disposicion"]
+        )
+    }
+    stock = escenarios_stock["hipotesis_adoptada"]
+    stock["rendimientos_equivalentes_de_planificacion"] = stock.pop(
+        "rendimientos_hipotesis"
+    )
+    stock["calidad_estimada_por_familia"] = investigacion["rendimiento_adoptado"]
+    stock["entradas_anuales_por_familia_con_reserva"] = investigacion[
+        "modelo_estadistico"
+    ]["entradas_planificadas_por_familia"]
     capacidad_anterior = ampliacion["entrada_y_vacios_tres_familias"][
         "capacidad_bastidores"
     ]
@@ -73,6 +93,7 @@ def calcular():
                 "scripts/fusion_validar_fresa_tapa.py",
                 "scripts/validar_fabricacion_tapa.py",
                 "data/fabricacion/resultados/balance-tapa.json",
+                "data/fabricacion/fuentes/rendimiento-produccion.json",
                 "data/emplazamiento/resultados/almacenamiento-preliminar.json",
             )
         },
@@ -124,8 +145,8 @@ def calcular():
             "rol_vacios": "Retornables del flujo de producto terminado, conforme a calcular_politica_entrada: piezas_por_bastidor_final y jornadas_entrega. No escalan por rechazo interno. El retorno real permanece por validar.",
             "capacidad_disposicion_anterior": capacidad_anterior,
             "escenarios": escenarios_stock,
-            "estado": "pendiente_de_rendimientos_investigados_por_familia",
-            "limite": "No se ejecutan escenarios de rendimiento1 o0.98. Segregación por posición exclusiva; la alternativa de columna exclusiva queda disponible para recalcular con los rendimientos que se justifiquen. No valida tara, retorno ni implantación.",
+            "estado": "hipotesis_diseno_aplicada_a_tres_familias",
+            "limite": "Entradas del modelo binomial extrapolado, con reserva estadística. La calidad estimada y el cociente equivalente de planificación son magnitudes distintas. No valida tara, retorno ni implantación.",
         },
         "aceptacion": {
             "estado": "no_validable_sin_requisitos_de_producto_y_ensayos",
@@ -159,7 +180,7 @@ def main():
         indent=2,
     )
     print(resultado["cabezal_C3"]["resultado"])
-    print(resultado["entrada_y_vacios_con_rechazo_hipotetico"])
+    print(resultado["entrada_y_vacios_con_rechazo_hipotetico"]["estado"])
 
 
 if __name__ == "__main__":

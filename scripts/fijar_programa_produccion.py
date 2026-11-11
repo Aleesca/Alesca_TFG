@@ -1,10 +1,13 @@
-"""Programa vigente: 300000 piezas buenas por familia; rendimiento sin adoptar."""
+"""Programa de 300000 buenas y rendimiento de diseño extrapolado de Toyota."""
 
 from pathlib import Path
 
 import almacen_datos as datos
+from modelo_rechazo_produccion import calcular as modelo_rechazo
 
 ROOT = Path(__file__).resolve().parents[1]
+MODELO = modelo_rechazo()
+RENDIMIENTO = MODELO["calidad_estimada"]
 
 
 def main():
@@ -23,24 +26,41 @@ def main():
     ]
     assert len(valor["escenarios"]) == 1
     valor["escenarios"][0]["estado"] = "demanda_unica_requerida"
-    valor["estado"] = "programa_300000_por_familia_rendimiento_pendiente"
+    valor["estado"] = "programa_300000_por_familia_rendimiento_diseno"
     datos.save(escenarios, valor, ensure_ascii=False, indent=2)
     operaciones = ROOT / "data/fabricacion/operaciones-estudio.json"
     valor = datos.load(operaciones)
-    valor["dimensionamiento_culata"]["sensibilidad_salida_buena"] = None
+    valor["dimensionamiento_culata"]["sensibilidad_salida_buena"] = RENDIMIENTO
     valor["dimensionamiento_culata"]["estado_rendimiento"] = (
-        "Pendiente de evidencia; 0.98 anterior retirado como valor adoptable."
+        "Extrapolación binomial del recuento Toyota, con reserva estadística por separado; no OEE."
     )
     datos.save(operaciones, valor, ensure_ascii=False, indent=2)
     datos.save(
         ROOT / "data/fabricacion/fuentes/rendimiento-produccion.json",
         {
-            "estado": "evidencia_insuficiente_para_media_transferible",
+            "estado": "hipotesis_diseno_adoptada_por_el_alumno",
             "definicion_requerida": "Piezas buenas liberadas / preformas admitidas a la ruta interna; separar rechazo de proveedor, retrabajo, FPY, disponibilidad y OEE.",
             "demanda_buena_anual_por_familia": 300000,
-            "rendimiento_adoptado": {"culata": None, "tapa": None, "ciguenal": None},
+            "rendimiento_adoptado": dict.fromkeys(
+                ("culata", "tapa", "ciguenal"), RENDIMIENTO
+            ),
+            "criterio_adopcion": "Autorización del alumno: extrapolar como diseño propio la calidad 99.06% de la línea de culatas Toyota a las tres rutas, sin retrabajo modelado. No adoptar su OEE ni sus A y P.",
             "media_adoptada": None,
+            "modelo_estadistico": MODELO,
             "observaciones_contrastadas": [
+                {
+                    "url": "https://ejournal3.undip.ac.id/index.php/ieoj/article/download/11903/11557",
+                    "publicacion": "Arifianty y Rumita, Industrial Engineering Online Journal 5(2), 2016, pp. 5–6 del PDF",
+                    "proceso": "Cylinder Head Line PT Toyota Motor Manufacturing Indonesia",
+                    "periodo": "20 jornadas de enero 2014",
+                    "produccion_unidades": 17441,
+                    "rechazo_unidades": 164,
+                    "Q_publicada": 0.9906,
+                    "A_publicada": 0.9492,
+                    "P_publicada": 1.0,
+                    "OEE_publicado": 0.9403,
+                    "limite": "Caso de línea, no estadística corporativa. Q reproducible con los recuentos redondeada; errata de unidad ton en el rechazo. Retrabajo no suficientemente definido. Se extrapola como hipótesis, no como prueba de nuestras rutas.",
+                },
                 {
                     "url": "https://jurnal.um-palembang.ac.id/integrasi/article/view/7816",
                     "publicacion": "Integrasi, vol9 n1, 2024",
@@ -72,7 +92,7 @@ def main():
                     "limite": "La fórmula y los periodos sí están definidos, aunque el informe delegado los omitió. No acredita buenas finales/preformas admitidas ni separa retrabajo; no se transfiere como rendimiento de la ruta del TFG ni se promedian los dos periodos de intervención.",
                 },
             ],
-            "consecuencia": "No hay una media industrial comparable demostrada para las tres rutas. Mantener dotación con rechazo e inventario de entradas pendientes; un cálculo nominal es solo límite inferior y no adopta rendimiento1.",
+            "consecuencia": "Aplicar η=0.9906 como hipótesis propia a las tres rutas. No es OEE ni media industrial. Separar disponibilidad, velocidad y trabajo manual; no duplicar rechazo por operación ni en retornables de terminado.",
         },
         ensure_ascii=False,
         indent=2,

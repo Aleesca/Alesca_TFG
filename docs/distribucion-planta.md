@@ -254,27 +254,27 @@ las tres recepciones del recurso común. En bancos y control, «unidades»
 significa puestos equivalentes; no número de operarios.
 
 <!-- recuento-puestos:inicio -->
-| Puesto | Operaciones | Residencia equivalente, s/pieza | Unidades iguales |
-| --- | --- | ---: | ---: |
-| Recepción común de culata, cigüeñal y tapa | CUL-R, CIG-R, TAP-R | 510,600 | 8 |
-| Centro de culata | CUL-01.1, CUL-01.2, CUL-01.3, CUL-01.4, CUL-01.5G, CUL-01.5C | 2534,874 | 38 |
-| Banco de desbarbado de culata | CUL-02 | 280,000 | 5 |
-| Lavado de culata | CUL-03 | 170,000 | 3 |
-| Control final de culata | CUL-04 | 660,000 | 10 |
-| Torno de extremos | CIG-01, CIG-02E | 891,376 | 14 |
-| Torno de CIG-02A (apoyos) | CIG-02A | 457,069 | 7 |
-| Torno excéntrico | CIG-02M | 5973,833 | 89 |
-| Centro de taladrado | CIG-02T | 461,754 | 7 |
-| Banco de conductos | CIG-02D | 1014,133 | 15 |
-| Inducción, sin R | CIG-03 | 807,914 | 12 |
-| Rectificadora orbital | CIG-04 | 971,540 | 15 |
-| Equilibradora | CIG-05 | 499,266 | 8 |
-| Lavado de cigüeñal (lote de seis) | CIG-06 | 33,667 | 1 |
-| Control final de cigüeñal | CIG-07 | 540,000 | 8 |
-| Centro de tapa | TAP-01 (ciclo preliminar condicionado) | 443,272 | 7 |
-| Banco de desbarbado de tapa | TAP-02 | 192,295 | 3 |
-| Lavado de tapa (lote de cuatro) | TAP-03 | 53,100 | 1 |
-| Control y protección de tapa | TAP-04 | 135,600 | 3 |
+| Puesto | Operaciones | Residencia equivalente, s/pieza | Límite nominal | Hipótesis calidad y disponibilidad |
+| --- | --- | ---: | ---: | ---: |
+| Recepción común de culata, cigüeñal y tapa | CUL-R, CIG-R, TAP-R | 510,600 | 8 | 9 |
+| Centro de culata | CUL-01.1, CUL-01.2, CUL-01.3, CUL-01.4, CUL-01.5G, CUL-01.5C | 2534,874 | 38 | 45 |
+| Banco de desbarbado de culata | CUL-02 | 280,000 | 5 | 5 |
+| Lavado de culata | CUL-03 | 170,000 | 3 | 3 |
+| Control final de culata | CUL-04 | 660,000 | 10 | 12 |
+| Torno de extremos | CIG-01, CIG-02E | 891,376 | 14 | 16 |
+| Torno de CIG-02A (apoyos) | CIG-02A | 457,069 | 7 | 9 |
+| Torno excéntrico | CIG-02M | 5973,833 | 89 | 106 |
+| Centro de taladrado | CIG-02T | 461,754 | 7 | 9 |
+| Banco de conductos | CIG-02D | 1014,133 | 15 | 18 |
+| Inducción, sin R | CIG-03 | 807,914 | 12 | 15 |
+| Rectificadora orbital | CIG-04 | 971,540 | 15 | 18 |
+| Equilibradora | CIG-05 | 499,266 | 8 | 9 |
+| Lavado de cigüeñal (lote de seis) | CIG-06 | 33,667 | 1 | 1 |
+| Control final de cigüeñal | CIG-07 | 540,000 | 8 | 10 |
+| Centro de tapa | TAP-01 (ciclo preliminar condicionado) | 443,272 | 7 | 8 |
+| Banco de desbarbado de tapa | TAP-02 | 192,295 | 3 | 4 |
+| Lavado de tapa (lote de cuatro) | TAP-03 | 53,100 | 1 | 1 |
+| Control y protección de tapa | TAP-04 | 135,600 | 3 | 3 |
 <!-- recuento-puestos:fin -->
 
 Cada unidad del centro de tapa hace mandrinado y planeado; su residencia
@@ -286,8 +286,9 @@ las filas de control final cuentan CUL-04, CIG-07 y TAP-04; esta última
 incluye la protección y salida de tapa.
 
 El recuento anterior es la referencia nominal del centro de culata.
-La dotación con pérdidas queda pendiente del rendimiento interno investigado.
-Se retira la adopción anterior de salida buena 0,98 y sus 45 centros.
+La hipótesis propia de calidad es η = 0,9906, extrapolada del caso Toyota
+por decisión del alumno. Con disponibilidad 0,85 de estudio, el centro de
+culata requiere 45 unidades y 2.880 m² de módulo local.
 El centro funcional es vertical con indexador A paralelo a la longitud
 de culata: acceso superior y orientación +90°/−90° para laterales, más
 las posiciones de las guías/cajas en su amarre invertido. Se reservan
@@ -301,20 +302,21 @@ culata y cigüeñal**, sin escenarios alternativos de demanda. Se mantiene
 el calendario 2025, tres turnos nominales de ocho horas, sin fines de
 semana, cierre BASE del 1 al 21 de agosto y festivos ya descontados.
 
-El rendimiento interno está pendiente de evidencia comparable. Los
-valores 1 y 0,98 no se adoptan. El [estado de la investigación](rendimiento-produccion.md)
-explica por qué los casos de fundición, defectos particulares y operaciones
-aisladas no permiten calcular una media transferible a las tres rutas.
+Se adopta η = 0,9906 para las tres familias como hipótesis propia, no OEE
+ni media industrial. El [registro de evidencia](rendimiento-produccion.md)
+documenta el caso Toyota y los límites de la extrapolación.
 La disponibilidad de máquina y el tiempo manual utilizable son magnitudes
 independientes del rendimiento de piezas buenas.
 
 Se conserva el ciclo preliminar de tapa de 442,072 s y la preparación de
 1.200 s por campaña de 1.000 piezas: 443,272 s de ocupación por entrada.
 La dotación para entregar 300.000 buenas depende de las entradas que
-resulte necesario procesar y queda pendiente. Los nominales de la tabla
+resulte necesario procesar: 303.461 por familia con reserva binomial.
+Los nominales de la tabla
 son límites inferiores de carga; no constituyen una adopción de éxito 1.
-Las anteriores cifras de ocho centros, 14 equivalentes manuales y sus
-superficies totales con rechazo dejan de ser resultados adoptables.
+El balance revisado da ocho centros de tapa (512 m²), con 11,703 s por pieza
+de margen respecto del ciclo presupuestado y cinco equivalentes manuales
+del centro sin margen personal. No acredita atención simultánea ni plantilla.
 
 El recurso funcional sigue siendo un centro con cuna a 8°, recorridos de
 800×700×500 mm y mesa para pieza y útil. Su módulo reservado es 8×8=64 m²:
@@ -322,7 +324,8 @@ cuerpo 5×4 m, 1,5 m por lateral y 2 m delante/detrás, como hipótesis de
 proyecto. No selecciona una máquina comercial. Los módulos unitarios de
 operaciones finales siguen siendo banco 3×3=9 m²; lavado 7×7=49 m²,
 con cuerpo 4×3 m y bandas de 1,5/2 m; control y protección 3,5×3=10,5 m².
-No se multiplican por una dotación con rechazo mientras falte rendimiento.
+Con la hipótesis adoptada resultan cuatro bancos, una lavadora y tres
+puestos de control: 116,5 m², además de los centros.
 
 El lavado presupone 210 s por cesta de cuatro tapas y 0,6 s/pieza de
 preparación amortizada. Su tiempo real, la eficacia de limpieza y el secado
@@ -344,7 +347,8 @@ La viruta de AC-46000 conserva su segregación de las otras aleaciones.
 Recepción suma las cargas antes de redondear: 420 s de las otras familias
 y 90,6 s de tapa, incluida preparación, dan 510,6 s por juego de familias.
 El límite nominal pasa de siete a ocho puestos; la dotación con rechazo
-queda pendiente. Se reserva solo el incremento con módulo de 10,5 m²,
+con pérdidas usa el mismo rendimiento en las tres familias. Se reserva
+solo el incremento con módulo de 10,5 m²,
 sin duplicar recepción. El laboratorio recibe presupuestos marginales de
 15 s/pieza en CMM y 3 s/pieza en extracción; su absorción no está demostrada.
 La fracción manual utilizable de 0,85 sigue siendo una hipótesis independiente
@@ -368,15 +372,18 @@ Los vacíos del cálculo existente corresponden al flujo de producto
 terminado: el productor usa jornadas de entrega y piezas por bastidor final.
 No deben escalarse automáticamente por rechazo interno de preformas ni
 aplicar un segundo techo a un número de bastidores ya redondeado. El ciclo
-real de retorno sigue pendiente. El rechazo de cada familia se aplicará a
-las entradas de su propia ruta cuando exista una estimación sustentada.
+real de retorno sigue pendiente. La hipótesis de rechazo se aplica a las
+entradas de las tres familias de forma coherente.
 
 El almacén de terminado de tres familias conserva el presupuesto de
 7.023,96 m² (107,4×65,4 m) para 1.607 bastidores por familia: responde a
 la demanda buena y a la política de entregas, no al rendimiento interno.
-La cobertura de entradas y la ampliación productiva total quedan pendientes;
-la antigua disposición de entrada de 2.952 m² solo es un límite de piezas
-buenas equivalentes. No acredita suministro suficiente ni permite cerrar
+La cobertura de dos jornadas requiere 216 bastidores de preformas y 201
+vacíos de terminado por familia: 1.251 posiciones. La disposición de
+1.248 queda corta; se presupuesta la de 1.260 y 2.999,22 m². Si se exige
+columna vertical exclusiva, se consumen 1.254 posiciones, también cubiertas
+por ese presupuesto. El retorno y el encaje deben validarse;
+estos presupuestos no permiten cerrar
 la superficie total de la planta. El anexo canónico está en el balance de
 tapa y se vincula desde el programa común. Los encajes históricos de dos
 familias no validan la ampliación de tres familias.
@@ -388,7 +395,8 @@ Se asigna como hipótesis de proyecto un cuerpo de centro e indexador de
 son 1,5 m a cada lado y 2 m delante/detrás. El módulo es **8×8 m = 64 m²**;
 no se aplica un multiplicador de superficie ni se atribuye esta caja a
 un fabricante. Los resultados de recuento-puestos.json (`data/fabricacion/resultados/recuento-puestos.json`)
-dan **2.432 m² para el límite nominal de 38 centros**; la superficie con rechazo está pendiente.
+dan **2.432 m² para el límite nominal de 38 centros** y **2.880 m² para
+45 centros** con las hipótesis propias de calidad y disponibilidad.
 Incluyen cuerpo, acceso, servicio y carga locales. Se cuentan aparte
 bancos, lavado, control, almacenes y pasillos troncales. La antigua
 referencia espacial MAG no se suma como otro parque de CUL-01.

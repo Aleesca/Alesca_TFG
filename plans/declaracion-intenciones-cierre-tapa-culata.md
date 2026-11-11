@@ -10,8 +10,8 @@ La cualificación industrial en taller requiere pruebas que este estudio
 digital no puede sustituir.
 
 Este documento sustituye al plan anterior de validaciones pendientes.
-Su preparación no ejecuta los cambios de cálculo ni adopta todavía el valor
-numérico propuesto. No encarga redactar ni modificar la memoria en LaTeX.
+La hipótesis de calidad ya está adoptada y aplicada al presupuesto por
+decisión del alumno. No encarga redactar ni modificar la memoria en LaTeX.
 
 La demanda es **300.000 piezas buenas/año de cada familia**: culata, tapa de
 culata y cigüeñal. Se conserva el calendario canónico; no se reabren los
@@ -19,26 +19,38 @@ escenarios de 240.000 y 360.000 piezas.
 
 ## 1. Adoptar expresamente la hipótesis de diseño
 
-La primera decisión al ejecutar este plan será adoptar **η = 0,98 para las
-tres familias**, como hipótesis común de rendimiento final del proyecto.
-Es una elección de diseño que deberá quedar declarada antes de recalcular;
+Se adopta **η = 17.277/17.441** como estimación común de rendimiento final,
+con reserva estadística de planificación, por decisión del alumno.
+Se extrapola el recuento de calidad del caso Toyota como diseño propio;
 no es una media industrial obtenida de las fuentes. La investigación y sus
 límites se conservan en [rendimiento de producción](../docs/rendimiento-produccion.md).
 
 Definir η como piezas buenas liberadas entre preformas admitidas a la ruta
-interna. El 2 % restante representa rechazo interno final en el modelo;
+interna. El 0,94 % restante representa rechazo interno final en el modelo;
 no incluye rechazo del proveedor ni acredita una tasa de retrabajo. La ruta
 vigente no incorpora reparación: si se introduce, presupuestar su carga.
-No multiplicar 0,98 por sí mismo en cada operación: es un rendimiento de ruta.
+No multiplicar 0,9906 por sí mismo en cada operación: es un rendimiento de ruta.
 Si se desconoce dónde aparece el rechazo, declarar cómo se distribuye la
 carga; procesar todas las entradas en todas las etapas puede usarse como
 presupuesto conservador, sin presentarlo como flujo medido.
 
-Con esta hipótesis, cada familia requiere `techo(300.000 / 0,98) = 306.123`
-entradas/año. Mantener independientes la disponibilidad de máquina y la
+La extrapolación puntual requiere 302.848 entradas por familia. El modelo
+binomial documentado en [rendimiento de producción](../docs/rendimiento-produccion.md)
+eleva el presupuesto a **303.461 por familia, 910.383 en total**. Incluye
+613 entradas adicionales por familia sobre la estimación puntual.
+Mantener independientes la disponibilidad de máquina y la
 fracción de tiempo manual utilizable; las hipótesis anteriores de 0,85 para
 ambas deben identificarse por separado y no llamarse rendimiento de calidad
 ni OEE medido.
+
+El OEE combina disponibilidad A, rendimiento de velocidad P y calidad Q:
+`OEE = A × P × Q`, con fronteras compatibles. El η de ruta permite calcular
+preformas; no equivale automáticamente a Q de un equipo ni a buenas a la
+primera cuando existe retrabajo. El rechazo no absorbe paradas ni microparadas:
+esas pérdidas se presupuestan aparte, evitando duplicarlas entre factores
+y tiempos del ciclo. Una Q alta no demuestra por sí sola costes excesivos.
+No se adoptan el OEE, A o P del estudio Toyota. El 96 % de respaldo queda
+sustituido por esta hipótesis de calidad autorizada.
 
 Actualizar de forma conjunta los datos canónicos, productores de cálculo y
 documentos dueños de las tres familias. Los vacíos del flujo de terminado
@@ -119,8 +131,9 @@ de junta y embalaje que eviten daño y recontaminación.
 
 Una vez estabilizada la ruta, recalcular máquinas, carga manual, preparaciones
 y operaciones auxiliares con 300.000 buenas y la hipótesis de rendimiento
-adoptada. Identificar cuello de botella y margen; ocho centros y sus 512 m²
-no son una dotación vigente mientras no se rehaga ese balance.
+adoptada y su reserva estadística. El presupuesto recalculado mantiene
+ocho centros de tapa y 512 m²; su suficiencia sigue condicionada al ciclo
+y las comprobaciones mecánicas pendientes.
 
 Contrastar los módulos funcionales con máquina y útil completos. Verificar el
 retornable propuesto de doce tapas, separadores, tara, altura y estantería.

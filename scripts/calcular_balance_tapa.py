@@ -196,6 +196,10 @@ def main():
             op["ocupacion_s_pieza"] + op["preparacion_s_campana"] / LOTE_PREPARACION
         )
     escenarios = []
+    investigacion = datos.load(
+        ROOT / "data/fabricacion/fuentes/rendimiento-produccion.json"
+    )
+    calidad = investigacion["rendimiento_adoptado"]["tapa"]
     for volumen in datos.load(ROOT / "data/emplazamiento/calendario-2025.json")[
         "volumenes_por_familia"
     ]:
@@ -243,6 +247,41 @@ def main():
                 "limite": "Los nominales son límites inferiores de carga, no adopción de rendimiento1 ni dotación para la salida buena requerida.",
             }
         )
+        e = escenarios[-1]
+        entradas = investigacion["modelo_estadistico"][
+            "entradas_planificadas_por_familia"
+        ]
+        ocupacion = (
+            mecanizado["ciclo_s"] + preparacion_centro_s_campana / LOTE_PREPARACION
+        )
+        capacidad = horas * 3600 * 0.85 / entradas
+        n = math.ceil(ocupacion / capacidad)
+        e.update(
+            {
+                "rendimiento_adoptado": calidad,
+                "entradas_anuales": entradas,
+                "estado": "hipotesis_diseno_adoptada",
+                "centros_ciclo_preliminar_con_perdidas": n,
+                "superficie_centros_preliminar_m2": n * 64,
+                "ciclo_maximo_para_esos_centros_con_perdidas_s": n * capacidad,
+                "margen_sobre_ciclo_preliminar_s": n * capacidad - ocupacion,
+                "presencia_manual_centro_sin_margen_personal": math.ceil(
+                    entradas * mecanizado["manual_s"] / (horas * 3600)
+                ),
+                "limite": "Calidad del recuento Toyota más reserva binomial; disponibilidad0.85 de diseño. Todas las entradas reciben la ruta completa, sin factor de velocidad adicional ni duplicación de rechazo. No son resultados medidos.",
+            }
+        )
+        for op, fila in zip(
+            (o for o in finales if o["id"] != "TAP-R"),
+            e["operaciones_finales"],
+            strict=True,
+        ):
+            unidades = math.ceil(op["ocupacion_con_preparacion_s_pieza"] / capacidad)
+            fila["unidades_dedicadas_con_perdidas"] = unidades
+            fila["reserva_dedicada_con_perdidas_m2"] = unidades * op["modulo_m2"]
+        e["recepcion_comun"]["incremento_puestos_con_perdidas"] = math.ceil(
+            (420 + finales[0]["ocupacion_con_preparacion_s_pieza"]) / capacidad
+        ) - math.ceil(420 / capacidad)
     config_planta["programa_comun"]["ampliacion_tapa"] = {
         "estado": "presupuesto_preliminar_condicionado_sin_encaje_geometrico_de_parcela",
         "familias_del_programa_ampliado": ["culata", "cigüeñal", "tapa"],
@@ -257,7 +296,7 @@ def main():
         indent=2,
     )
     resultado = {
-        "estado": "pendiente_de_rendimiento_con_demanda_unica_300000",
+        "estado": "hipotesis_diseno_con_demanda_unica_300000",
         "fuentes": [fuente, calendario, "data/emplazamiento/calendario-2025.json"],
         "huellas_sha256": {
             p: datos.digest(ROOT / p)
@@ -273,6 +312,8 @@ def main():
                 "data/emplazamiento/almacenamiento-preliminar.json",
                 "data/emplazamiento/resultados/almacenamiento-preliminar.json",
                 "data/emplazamiento/envolvente-planta-preliminar.json",
+                "data/fabricacion/fuentes/rendimiento-produccion.json",
+                "scripts/modelo_rechazo_produccion.py",
             ]
         },
         "horas_nominales_base": horas,
@@ -298,7 +339,7 @@ def main():
         },
         "preparacion_centro_s_campana": preparacion_centro_s_campana,
         "sensibilidad_disponibilidad": 0.85,
-        "sensibilidad_salida_buena": None,
+        "sensibilidad_salida_buena": calidad,
         "fraccion_tiempo_manual_utilizable_hipotesis": 0.85,
         "operaciones_finales_hipotesis": finales,
         "campana_preparacion_piezas_hipotesis": LOTE_PREPARACION,
@@ -345,7 +386,7 @@ def main():
             "Son mínimos calculados con el subtotal anterior, no dotación suficiente.",
             "Factor elegido por analogía con sensibilidad de culata; no es OEE medido.",
             "El trabajo manual del ciclo preliminar es un presupuesto, sin cronometraje ni validacion de relevos y atencion simultanea.",
-            "Disponibilidad y tiempo manual utilizable son hipotesis independientes. No se adopta rendimiento ni se calcula dotacion con rechazo mientras falte evidencia comparable.",
+            "Disponibilidad y tiempo manual utilizable son hipotesis independientes. Calidad0.9906 es una hipotesis propia extrapolada y autorizada, no una media industrial ni OEE.",
             "Operaciones finales son presupuestos de proyecto. La carga de auditoria es marginal y no se supone absorbida por laboratorio existente.",
             "No se adoptan tolerancias de taladros, junta, arista ni limpieza sin especificacion; los tiempos de control son presupuestos sujetos al metodo finalmente requerido.",
             "Trayectoria funcional calculada con envolventes ideales; no certifica colision del conjunto real, fuerzas de corte ni programa NC. Las condiciones de envolvente pueden cambiar utillaje y dotacion.",
@@ -359,7 +400,11 @@ def main():
         indent=2,
     )
     for e in escenarios:
-        print(e)
+        print(
+            e["piezas_buenas_anuales"],
+            e["entradas_anuales"],
+            e["centros_ciclo_preliminar_con_perdidas"],
+        )
 
 
 if __name__ == "__main__":

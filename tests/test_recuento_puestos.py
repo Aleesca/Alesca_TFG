@@ -75,8 +75,20 @@ def test_superficie_culata_con_bandas_sin_duplicar_parques():
     assert area["modulo_m"] == [8, 8]
     assert area["modulo_m2"] == 64
     assert area["total_nominal_m2"] == 2432
-    assert area["unidades_sensibilidad"] is None
-    assert area["total_sensibilidad_m2"] is None
+    assert area["unidades_sensibilidad"] == 45
+    assert area["total_sensibilidad_m2"] == 2880
+
+
+def test_calidad_y_disponibilidad_no_se_aplican_dos_veces():
+    calculo, _ = resultado()
+    for fila in calculo["puestos"]:
+        entradas = fila["entradas_anuales_hipotesis"]
+        assert entradas == 303461
+        assert entradas * (1 - 164 / 17441) > 300000
+        n = fila["unidades_con_calidad_y_disponibilidad_hipotesis"]
+        carga = entradas * fila["residencia_equivalente_s_pieza"]
+        tiempo = 5640 * 3600 * 0.85
+        assert (n - 1) * tiempo < carga <= n * tiempo
 
 
 def test_exclusion_fresa_respeta_el_hallazgo_del_modelo_real():

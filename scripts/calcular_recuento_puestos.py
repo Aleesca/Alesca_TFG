@@ -109,8 +109,19 @@ def calcular(ruta, tapa, calendario, operaciones, balance_tapa):
     module = operaciones["dimensionamiento_culata"]
     width = module["cuerpo_reservado_m"][0] + sum(module["bandas_laterales_m"])
     length = module["cuerpo_reservado_m"][1] + sum(module["bandas_frontal_posterior_m"])
-    factor = None
-    sensitivity_units = None
+    calidad = decimal(module["sensibilidad_salida_buena"])
+    entradas = balance_tapa["escenarios"][0]["entradas_anuales"]
+    factor = float(decimal("0.85") * calidad)
+    for fila in filas:
+        fila["entradas_anuales_hipotesis"] = entradas
+        fila["unidades_con_calidad_y_disponibilidad_hipotesis"] = int(
+            (
+                decimal(entradas)
+                * decimal(fila["residencia_equivalente_s_pieza"])
+                / (decimal(horas) * 3600 * decimal("0.85"))
+            ).to_integral_value(rounding="ROUND_CEILING")
+        )
+    sensitivity_units = culata["unidades_con_calidad_y_disponibilidad_hipotesis"]
     return {
         "estado": "recuento_nominal_de_estudio_no_dotacion_industrial",
         "piezas_buenas_anuales_por_familia": VOLUMEN,
@@ -129,7 +140,7 @@ def calcular(ruta, tapa, calendario, operaciones, balance_tapa):
             "total_nominal_m2": width * length * culata["unidades_nominales"],
             "factor_sensibilidad_elegido": factor,
             "unidades_sensibilidad": sensitivity_units,
-            "total_sensibilidad_m2": None,
+            "total_sensibilidad_m2": width * length * sensitivity_units,
             "limite": "Solo CUL-01: cuerpo, servicio y carga local. No incluye bancos, lavado, control, almacenes ni pasillos troncales. No sumar la celula anterior de MAG como otro parque. Sensibilidad elegida, no OEE medido.",
         },
         "R": {
@@ -142,7 +153,7 @@ def calcular(ruta, tapa, calendario, operaciones, balance_tapa):
         },
         "limites": [
             "Apertura BASE nominal más exigente entre los calendarios existentes; no elige emplazamiento ni actualiza sus resultados.",
-            "Nominales como límites inferiores de carga, no adopción de rendimiento1. Dotación con rechazo pendiente de investigación empírica. Tapa incluye preparación por campaña de 1000 piezas; las demás filas conservan su contrato anterior.",
+            "Nominales como límites inferiores; segunda dotación con η=0.9906 y disponibilidad0.85 de diseño, sin factor adicional de velocidad. Todas las entradas recorren todas las etapas como presupuesto conservador. Los puestos manuales son equivalentes de recurso, no plantilla. Tapa incluye preparación por campaña de1000; demás filas conservan su contrato.",
             "CUL-01.3 usa las huellas funcionales completas de escape y admision, la preforma de juntas y cuatro pasadas de estudio con plato funcional de 63 mm; no consume los 12 s del desahogo antiguo ni el tiempo rectangular de ToolGuide.",
             "CIG-02M consume 5973,833 s hasta Ø60,6 mm; no incorpora el antecedente axial ni el acabado a Ø60,0 mm. Su tiempo adoptable sigue vacío.",
             "Lavado CIG: 202 s por lote de seis; tapa: 210 s por lote de cuatro. No añaden espera de formación a ocupación. Recepción común suma CUL-R, CIG-R y TAP-R antes del techo. Tiempos de tapa son hipótesis condicionadas a validación y a las envolventes de herramienta y útil.",
@@ -153,13 +164,13 @@ def calcular(ruta, tapa, calendario, operaciones, balance_tapa):
 
 def tabla(resultado):
     lineas = [
-        "| Puesto | Operaciones | Residencia equivalente, s/pieza | Unidades iguales |",
-        "| --- | --- | ---: | ---: |",
+        "| Puesto | Operaciones | Residencia equivalente, s/pieza | Límite nominal | Hipótesis calidad y disponibilidad |",
+        "| --- | --- | ---: | ---: | ---: |",
     ]
     for fila in resultado["puestos"]:
         tiempo = f"{fila['residencia_equivalente_s_pieza']:.3f}".replace(".", ",")
         lineas.append(
-            f"| {fila['puesto']} | {', '.join(fila['operaciones'])} | {tiempo} | {fila['unidades_nominales']} |"
+            f"| {fila['puesto']} | {', '.join(fila['operaciones'])} | {tiempo} | {fila['unidades_nominales']} | {fila['unidades_con_calidad_y_disponibilidad_hipotesis']} |"
         )
     return "\n".join(lineas)
 

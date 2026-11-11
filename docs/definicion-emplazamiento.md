@@ -17,7 +17,9 @@ Las hipótesis de estudio no son prestaciones verificadas.
 La planta procesa y controla culata, tapa de culata y cigüeñal, con sus
 auxiliares. La demanda exigida es de 300.000 piezas buenas/año por familia.
 Se retiran los escenarios alternativos de 240.000 y 360.000 piezas buenas.
-Las entradas dependen del rendimiento interno, aún pendiente de justificar.
+Las entradas se calculan con η = 0,9906 como hipótesis propia autorizada:
+303.461 preformas por familia, incluida reserva binomial, para entregar
+300.000 buenas. El recuento Toyota se extrapola como modelo de proyecto.
 El montaje y el ensayo del
 motor quedan fuera del dimensionado y de la comparación, conforme a la
 [frontera de trabajo](criterio-inicial-modelado-evaluacion.md#alcance-del-estudio).
@@ -72,7 +74,8 @@ cadencia, fracción efectiva necesaria y almacén con las mismas hipótesis para
 las cuatro candidaturas. Conserva las reservas conceptuales de producción y
 auxiliares; no escala dotación ni superficie productiva por volumen sin ciclos
 y equipos justificados. V300000 conserva los encajes conceptuales históricos;
-la ampliación a tres familias y las entradas con rechazo siguen pendientes.
+la implantación ampliada a tres familias sigue pendiente; las entradas con
+rechazo se presupuestan con la hipótesis de calidad adoptada.
 Las sensibilidades de recursos y almacenamiento mantienen la misma demanda.
 
 ## Almacenamiento
