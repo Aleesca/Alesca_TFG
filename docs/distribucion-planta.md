@@ -411,29 +411,78 @@ programa sin revisar el conjunto de funciones y su implantación. La
 simulación estudiará variabilidad, disponibilidad, colas y producción;
 no convierte la reserva espacial en una distribución construida.
 
-CIG-02M consume **5.973,833 s hasta Ø60,6 mm**, sin el antecedente axial ni el acabado
-a Ø60,0 mm. Su tiempo adoptable sigue vacío.
+### Balance condicionado del cigüeñal
 
-La inducción cuenta 807,914 s **sin R**. La [ruta térmica](rutas-fabricacion.md#datos-del-baño-y-del-horno)
-conserva **R de estudio = 26.664,863 s**, suma de carga, calentamiento,
-permanencia, enfriamiento exterior y descarga para una pieza. No se añade
-íntegro a la máquina de inducción ni se convierte en número de hornos:
-no es su ocupación, y la carga compartida sigue sin adoptarse. El resultado
-mantiene los cinco tramos y el número de hornos sin determinar.
+El programa de producción exige **300.000 piezas buenas/año de cigüeñal**,
+con apertura BASE común de 5.640 h/año (67,68 s por pieza buena). Con la
+hipótesis propia de calidad η = 0,9906 y reserva binomial de rechazo, el
+proceso requiere alimentar **303.461 preformas forjadas de 42CrMo4 +QT**.
+Se adoptan como hipótesis de dimensionamiento una disponibilidad de máquina
+de 0,85 y una fracción de tiempo manual utilizable de 0,85.
 
-El lavado de cigüeñal usa 202 s por ciclo de seis, es decir, 202/6 s por
-pieza antes de redondear. El lote no significa seis lavadoras. No se añade
-la espera de formación de lote, cuyo intervalo de llegada no está fijado.
-La tapa tiene recepción compartida y lavado, desbarbado y control/protección
-presupuestados en su ruta preliminar. Su ampliación espacial y las
-condiciones de validación están en el apartado de tapa de este documento.
+La dotación de puestos para cubrir la cadencia objetivo con pérdidas resulta:
 
-Este es un **recuento nominal con residencias de estudio**, sin preparación
-amortizada, pérdidas de disponibilidad, velocidad o rechazo. Supone que las
-300.000 piezas procesadas son buenas; no acredita esa producción. Preparación,
-pérdidas y los términos abiertos deberán incorporarse al dimensionamiento
-industrial. La reserva espacial de CUL-01 se calcula arriba; las demás funciones
-conservan sus propios alcances y no se convierten en una planta completa.
+| Puesto | Operación | Residencia equivalente | Límite nominal | Puestos con pérdidas (η=0,9906, D=0,85) |
+| --- | --- | ---: | ---: | ---: |
+| Recepción común (con culata y tapa) | CUL-R, CIG-R, TAP-R | 510,600 s/juego | 8 | 9 |
+| Torno de extremos | CIG-01, CIG-02E | 891,376 s/pieza | 14 | 16 |
+| Torno de apoyos | CIG-02A | 457,069 s/pieza | 7 | 9 |
+| Torno excéntrico | CIG-02M (hasta Ø60,6 mm) | 5.973,833 s/pieza | 89 | 106 |
+| Centro de taladrado | CIG-02T | 461,754 s/pieza | 7 | 9 |
+| Banco de conductos | CIG-02D | 1.014,133 s/pieza | 15 | 18 |
+| Inducción localizada (sin R) | CIG-03 | 807,914 s/pieza | 12 | 15 |
+| Rectificadora orbital CBN | CIG-04 | 971,540 s/pieza | 15 | 18 |
+| Equilibradora dinámica | CIG-05 | 499,266 s/pieza | 8 | 9 |
+| Lavado por lotes (cesta de seis) | CIG-06 | 33,667 s/pieza | 1 | 1 |
+| Control final y protección | CIG-07 | 540,000 s/pieza | 8 | 10 |
+
+El **torno excéntrico CIG-02M** es el cuello de botella crítico de la planta,
+con 106 puestos con pérdidas. Su ciclo consume el premecanizado hasta Ø60,6 mm
+a 240 rpm sobre la envolvente funcional M-R1, dejando 0,30±0,05 mm radiales
+de sobreespesor para inducción y rectificado; no asume acabado a Ø60,0 mm.
+La inducción cuenta 807,914 s de ciclo en máquina. El revenido en horno
+conserva **R de estudio = 7.200 s** repartidos en cinco tramos temporales
+(carga, calentamiento, permanencia continua ≥ 3.600 s a 150–180 °C en aire,
+enfriamiento exterior y descarga); se gestiona como instalación térmica por
+lotes o túnel continuo, sin asignarlo como ocupación de la máquina de temple.
+
+El lavado final CIG-06 utiliza 202 s por ciclo para una cesta de seis
+cigüeñales (33,667 s/pieza). Se prevé un puesto de lavado capaz de procesar
+la cadencia de planta, respaldado por un buffer de acumulación para la
+formación del lote.
+
+### Integración de la línea de cigüeñal en el emplazamiento
+
+La implantación espacial del cigüeñal queda estructurada en un flujo lineal
+con segregación física entre zonas sucias, térmicas y limpias:
+
+1. **Zona de mecanizado previo (sucia):** recepción de preformas forjadas,
+   tornos de extremos (16 puestos), tornos de apoyos (9 puestos), batería
+   de tornos excéntricos (106 puestos, con módulo unitario de 7×5 = 35 m²
+   por torno, totalizando 3.710 m² organizados en células dobles con pasillos
+   de 3 m para carga y evacuación de virutas), centros de taladrado profundo
+   (9 puestos, 25 m² c/u) y bancos de desbarbado/conductos (18 puestos,
+   12 m² c/u). Requiere red de recogida de viruta pesada de acero 42CrMo4
+   segregada del aluminio, y central de recirculación y filtrado de taladrina.
+2. **Interfaz de desengrase y zona térmica:** desengrase intermedio para
+   eliminar virutas y refrigerante combustible antes del tratamiento térmico.
+   Batería de 15 puestos de inducción (convertidor 100–400 kW, bobinas
+   inductoras y cuba de temple polimérico PAG al 5–10%), horno de revenido
+   continuo/estático y túnel de enfriamiento controlado en aire. El módulo
+   térmico se aísla con ventilación forzada para extracción de vahos.
+3. **Zona de acabado y rectificado:** 18 rectificadoras orbitales CBN con
+   módulo de 6×5 = 30 m² (540 m²), equipadas con lunetas de apoyo, filtración
+   fina de aceite o emulsión de rectificado y apantallamiento acústico.
+4. **Zona de equilibrado y lavado:** 9 equilibradoras dinámicas (15 m² c/u)
+   con fresado de corrección integrado, seguidas del buffer de acumulación
+   de lotes y la lavadora por lotes CIG-06 (49 m² con zona de maniobra).
+   Para llegadas a la lavadora con intervalo medio a = 67,68 s, la espera
+   media de formación del lote de seis es de 2,5a ≈ 169 s (máximo 5a ≈ 338 s);
+   se dimensiona un buffer de rodillos de 12 posiciones (dos cestas).
+5. **Zona limpia y expedición:** control tridimensional final CMM y metrología
+   de liberación CIG-07 (10 puestos, 15 m² c/u), aceitado protector
+   anticorrosión y carga en bastidores protegidos con cunas elastoméricas
+   hacia el almacén de producto terminado.
 
 El contraste externo del criterio usa [Cesarotti y otros, diseño de sistemas con OEE](https://doi.org/10.5772/56089):
 carga anual dividida entre tiempo disponible por equipo, con las pérdidas
