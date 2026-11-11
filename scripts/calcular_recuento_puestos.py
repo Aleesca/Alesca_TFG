@@ -156,7 +156,7 @@ def calcular(ruta, tapa, calendario, operaciones, balance_tapa):
             "Apertura BASE nominal más exigente entre los calendarios existentes; no elige emplazamiento ni actualiza sus resultados.",
             "Nominales como límites inferiores; segunda dotación con η=0.9906 y disponibilidad0.85 de diseño, sin factor adicional de velocidad. Todas las entradas recorren todas las etapas como presupuesto conservador. Los puestos manuales son equivalentes de recurso, no plantilla. Tapa incluye preparación por campaña de1000; demás filas conservan su contrato.",
             "CUL-01.3 usa las huellas funcionales completas de escape y admision, la preforma de juntas y cuatro pasadas de estudio con plato funcional de 63 mm; no consume los 12 s del desahogo antiguo ni el tiempo rectangular de ToolGuide.",
-            "CIG-02M consume 5973,833 s hasta Ø60,6 mm; no incorpora el antecedente axial ni el acabado a Ø60,0 mm. Su tiempo adoptable sigue vacío.",
+            "CIG-02M consume la estimación académica por eventos hasta Ø60,6 mm; no incorpora el antecedente axial ni el acabado a Ø60,0 mm. No es ciclo medido ni capacidad acreditada.",
             "Lavado CIG: 202 s por lote de seis; tapa: 210 s por lote de cuatro. No añaden espera de formación a ocupación. Recepción común suma CUL-R, CIG-R y TAP-R antes del techo. Tiempos de tapa son hipótesis condicionadas a validación y a las envolventes de herramienta y útil.",
             "Las unidades de bancos y controles son puestos equivalentes, no máquinas seleccionadas ni operarios. No se fijan cajas en metros, superficies, transporte o montaje.",
         ],

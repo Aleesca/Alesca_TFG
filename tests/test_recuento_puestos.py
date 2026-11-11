@@ -66,7 +66,7 @@ def test_terminos_abiertos_no_se_convierten_en_capacidad():
     assert calculo["R"]["residencia_estudio_s"] == 26664.863
     filas = {f["recurso"]: f for f in calculo["puestos"]}
     assert filas["induccion"]["residencia_equivalente_s_pieza"] == 807.914
-    assert filas["torno_excentrico"]["residencia_equivalente_s_pieza"] == 5973.833
+    assert filas["torno_excentrico"]["residencia_equivalente_s_pieza"] == 6736.345
 
 
 def test_superficie_culata_con_bandas_sin_duplicar_parques():

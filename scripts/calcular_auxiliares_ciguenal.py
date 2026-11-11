@@ -1,4 +1,4 @@
-"""Inventario de eventos CIG-02M; no asigna segundos sin datos de máquina.
+"""Inventario y presupuesto hipotético de eventos CIG-02M.
 
 La secuencia presupuestada alterna +/− en cada una de las nueve capas.
 R1 hasta Rc=33 ya está en el corte; R2, R3 e indexado son auxiliares.
@@ -10,6 +10,18 @@ from pathlib import Path
 import almacen_datos as datos
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def presupuesto():
+    """Tiempos académicos en serie, no prestaciones de una máquina elegida."""
+    radial = 144 * 67 / 3000 * 60
+    axial = (684 + 228) / 3000 * 60
+    return {
+        "aproximacion": round(radial + axial + 72 * 2, 3),
+        "cambios": 72 * (2 + 3 + 1 + 1) + 72 * 4,
+        "manipulacion": 3 * 60 + 2 * 90 + 60,
+        "control": 4 * 90,
+    }
 
 
 def inventario():
@@ -40,7 +52,7 @@ def inventario():
                 )
     n = len(secuencia)
     return {
-        "estado": "Secuencia explícita para presupuestar; duraciones sin cerrar",
+        "estado": "Secuencia y presupuesto académico; duraciones hipotéticas sin solapes",
         "orden": "M1 → M4 → M2 → M3; capas 1…9, signo + y después −",
         "semipasadas": secuencia,
         "eventos": {
@@ -77,25 +89,25 @@ def inventario():
         "cierre_ciclo_repetitivo": {
             "estado_final": "M3; fase 180 grados; anillos 3–4; signo M-R1 −",
             "estado_inicial_siguiente": "M1; fase 0 grados; anillos 1–2; signo M-R1 +",
-            "actuaciones": "Restablecer el signo M-R1, la fase, la disposición de anillos y la posición axial; coordinar con descarga y carga. El orden, solapes y duraciones no están definidos.",
+            "actuaciones": "Restablecer el signo M-R1, la fase, la disposición de anillos y la posición axial; presupuestar en serie con descarga y carga.",
             "distancia_axial_centros_interna_mm": 342 + 228 + 114,
             "distancia_axial_cierre_mm": 228,
-            "limite": "Distancias entre centros de muñequilla en el modelo, no recorrido ejecutado de máquina ni tiempo adicional. El relevo de retorno es distinto de los 71 entre semipasadas; no se suma aún a las provisiones.",
+            "limite": "Distancias entre centros nominales como recorrido académico; no son trayectoria ejecutada. El relevo de retorno se incluye una vez en cambios.",
         },
         "condiciones": [
             "En cada transferencia mantener al menos tres apoyos cerrados según la secuencia de estudio, sin añadir contrapunto.",
             "Palpar fase, excentricidad y diámetro por muñequilla; repetir referencia tras cada transferencia y antes de retirar referencias en CIG-02E.",
             "Cargas, umbrales y funciones de seguridad del enclavamiento requieren definición por el fabricante e integración; no se certifican.",
         ],
-        "duraciones_s": None,
+        "duraciones_s": presupuesto(),
         "sin_doble_consumo": {
-            "R1": "Dentro de las 4773,833 s de corte; no sumar como auxiliar.",
-            "R2_R3": "Dentro de aproximación provisional 240 s; no añadir el inventario otra vez.",
-            "indexado": "Dentro de cambios provisionales 180 s, aún sin duración por evento.",
-            "anillos_fase": "Dentro de manipulación provisional 420 s.",
-            "metrologia": "Dentro de control provisional 360 s.",
-            "08_PM": "Cambio y acabado excluidos; no descontar segundos de los 180 sin identificar su origen.",
-            "cierre_ciclo": "El retorno al estado inicial no tiene duración asignada ni puede darse por incluido en la provisión sin un desglose; no añadirlo por segunda vez si se incorpora en carga o preparación.",
+            "R1": "Dentro del subtotal de corte; no sumar como auxiliar.",
+            "R2_R3": "Dentro de aproximación estimada; no añadir el inventario otra vez.",
+            "indexado": "Dentro de cambios estimados, incluidos arranque, parada y enclavamientos.",
+            "anillos_fase": "Dentro de manipulación, incluidos el retorno de fase y carga/descarga supuestos.",
+            "metrologia": "Dentro de control.",
+            "08_PM": "Cambio y acabado excluidos.",
+            "cierre_ciclo": "Incluido una vez en aproximación, cambios y manipulación, sin solape supuesto.",
         },
         "distancia_radial_R3_total_mm": 2 * n * (100 - 33),
         "velocidad_radial_media_minima_si_solo_R3_en_240s_mm_min": 2
@@ -103,7 +115,7 @@ def inventario():
         * 67
         / 240
         * 60,
-        "limite": "Los 240 s incluyen también R2 y posicionamientos: 2412 mm/min es solo un límite inferior necesario para esta secuencia, no velocidad seleccionada. Los 2 s de rampa del cálculo de par no se convierten en tiempo medido ni prueban la parada orientada. La provisión no identifica el retorno al signo + ni incluye un cambio a acabado acreditado.",
+        "limite": "3000 mm/min de velocidad media de estudio y las duraciones de maniobra son hipótesis para presupuestar, no prestaciones medidas. El retorno se cuenta sin solaparlo con carga. No se acredita el recorrido real ni un ciclo industrial.",
         "normativa": {
             "referencia": "UNE-EN ISO 23125:2015, versión corregida 2016-03-15",
             "acceso": "https://catoute.unileon.es/view/action/uresolver.do?operation=resolveService&package_service_id=13081111650005772&institutionId=5772&customerId=5770&VE=true",

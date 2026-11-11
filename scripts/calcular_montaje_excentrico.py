@@ -11,7 +11,7 @@ import math
 from pathlib import Path
 
 import almacen_datos as _datos_sqlite
-from calcular_auxiliares_ciguenal import inventario
+from calcular_auxiliares_ciguenal import inventario, presupuesto
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data/fabricacion"
@@ -528,7 +528,9 @@ def main():
     # 1) Capa 1 (r_cut = 32.25 mm) + rampa exterior E1+E2 en ambos signos (+1 y -1)
     rev_c1_plunge = (33.00 - 32.646875) / 0.01  # 35.3125 rev
     rev_c1_semi = (18.00 / 0.05) + (0.60 / 0.01) + (0.54 / 0.01) + ((33.00 - 32.766) / 0.005)  # 360 + 60 + 54 + 46.8 = 520.8 rev
-    rev_capa1_total = rev_c1_plunge + 2.0 * rev_c1_semi  # 1076.9125 rev
+    # La segunda entrada se presupuesta al mismo avance conservador, sin
+    # presumir que todo su recorrido se hace en vacío por el canal abierto.
+    rev_capa1_total = 2.0 * rev_c1_plunge + 2.0 * rev_c1_semi
 
     # 2) Capas 2 a 8 (7 capas: r_cut = 32.00 down to 30.50 mm), 2 semipasadas por capa
     # Entrada radial 0.25 mm a fr=0.02 (12.5 rev) + avance 19.19 mm a fx=0.10 (191.9 rev) + R1 a Rc=33.0 a fr=0.05 (21.6 rev) = 226.0 rev/semipasada
@@ -542,27 +544,22 @@ def main():
     # Por signo: escalón (80.0 rev) + acuerdo 90° (1.1094/0.04 = 27.735 rev) + cilindro 19.00/0.0836 (227.273 rev) + R1 (44.125 rev) = 379.133 rev
     rev_acabado_total = 2.0 * (80.0 + 27.735 + 227.273 + 44.125)  # 758.266 rev
 
-    rev_por_munequilla = rev_capa1_total + rev_capas_2_8_total + rev_capa9_total + rev_acabado_total  # 5532.0985 rev
-    t_corte_una_munequilla_s = rev_por_munequilla / rev_per_s  # 1383.025 s
-    t_corte_cuatro_munequillas_s = 4.0 * t_corte_una_munequilla_s  # 5532.099 s
+    rev_por_munequilla = rev_capa1_total + rev_capas_2_8_total + rev_capa9_total + rev_acabado_total
+    t_corte_una_munequilla_s = rev_por_munequilla / rev_per_s
+    t_corte_cuatro_munequillas_s = 4.0 * t_corte_una_munequilla_s
 
     # Desglose solo hasta reserva de rectificado (capas 1..9 a Ø60,6 mm, cuando el acabado se difiere tras inducción)
-    rev_desbaste_reserva_por_munequilla = rev_capa1_total + rev_capas_2_8_total + rev_capa9_total  # 4773.8325 rev
-    t_desbaste_reserva_una_munequilla_s = rev_desbaste_reserva_por_munequilla / rev_per_s  # 1193.458 s
-    t_desbaste_reserva_cuatro_munequillas_s = 4.0 * t_desbaste_reserva_una_munequilla_s  # 4773.833 s
+    rev_desbaste_reserva_por_munequilla = rev_capa1_total + rev_capas_2_8_total + rev_capa9_total
+    t_desbaste_reserva_una_munequilla_s = rev_desbaste_reserva_por_munequilla / rev_per_s
+    t_desbaste_reserva_cuatro_munequillas_s = 4.0 * t_desbaste_reserva_una_munequilla_s
 
-    auxiliares_desarrollados_s = {
-        "aproximacion": 240,   # entradas/salidas en corredor Rc=33..100 mm y retornos axiales R2 en fase cero
-        "cambios": 180,        # provisión heredada; sin desglose entre relevos M-R1 y cambio 04-PM / 08-PM excluido
-        "manipulacion": 420,   # 3 cambios de pareja de anillos activos (1-2 -> 4-5 -> 2-3 -> 3-4) + 1 inversión de fase 0°->180° en platos
-        "control": 360,        # palpado de fase (±0.008°), excentricidad (±0.003 mm) y diámetro en las 4 muñequillas
-    }
-    t_aux_total_s = sum(auxiliares_desarrollados_s.values())  # 1200 s
-    t_residencia_reserva_s = round(t_desbaste_reserva_cuatro_munequillas_s + t_aux_total_s, 3)  # 5973.833 s
-    t_residencia_con_acabado_s = round(t_corte_cuatro_munequillas_s + t_aux_total_s, 3)  # 6732.099 s
+    auxiliares_desarrollados_s = presupuesto()
+    t_aux_total_s = sum(auxiliares_desarrollados_s.values())
+    t_residencia_reserva_s = round(t_desbaste_reserva_cuatro_munequillas_s + t_aux_total_s, 3)
+    t_residencia_con_acabado_s = round(t_corte_cuatro_munequillas_s + t_aux_total_s, 3)
 
     area_F = {
-        "estado": "Pasadas reproducibles a 240 rpm; auxiliares provisionales pendientes de separar relevos y cambio a acabado excluido.",
+        "estado": "Estimación académica a 240 rpm con auxiliares por evento; no es ciclo medido.",
         "inventario_auxiliares": inventario(),
         "orden_munequillas": ["M1 (fase 0°, apoyos 1-2)", "M4 (fase 0°, apoyos 4-5)", "M2 (fase 180°, apoyos 2-3)", "M3 (fase 180°, apoyos 3-4)"],
         "rpm_operacion": n_rpm,
@@ -581,7 +578,7 @@ def main():
             "total_con_acabado_fino_s": round(t_corte_una_munequilla_s, 3),
         },
         "cuatro_munequillas_CIG_02M": {
-            "limite_auxiliares": "Los 180 s de cambios son una provisión heredada sin desglose entre relevos M-R1 necesarios y cambio a 08-PM excluido. No se acredita el total como tiempo cerrado del premecanizado; se conserva provisionalmente sin descontar segundos no justificados.",
+            "limite_auxiliares": "Hipótesis de tiempos en serie por evento, incluidos retorno y carga/descarga; sin cambio a 08-PM. No acredita prestaciones de máquina ni ciclo medido.",
             "corte_premecanizado_D60_6_s": round(t_desbaste_reserva_cuatro_munequillas_s, 3),
             "corte_con_acabado_D60_0_s": round(t_corte_cuatro_munequillas_s, 3),
             "auxiliares_desglosados_s": auxiliares_desarrollados_s,
@@ -604,14 +601,19 @@ def main():
     result["limites"] = (
         "Áreas A–E del plan de montaje excéntrico comprobadas a nivel de estudio geométrico (MCP Fusion) "
         "y mecánico-analítico (Kienzle triaxial, Euler-Bernoulli, equilibrio de amarre, contrapesado "
-        "en dos planos y tiempos por capa). El área F conserva auxiliares provisionales sin desglose; no se acredita el cierre de tiempos. La cualificación industrial en taller sigue sujeta a la "
+        "en dos planos y tiempos por capa). El área F usa duraciones hipotéticas por evento, no medidas. La cualificación industrial en taller sigue sujeta a la "
         "ejecución del caso FEM definido en casos-comprobacion-amarres.json y a la disponibilidad "
         "física de la máquina funcional especificada en el Área E."
     )
 
     _datos_sqlite.save(DATA / "comprobacion-montaje-excentrico.json", result, ensure_ascii=False, indent=2, encoding="utf-8", suffix='\n')
+    operations = _datos_sqlite.load(DATA / "operaciones-estudio.json")
+    eccentric = next(op for op in operations["operaciones"] if op["id"] == "CIG-02M")
+    eccentric["auxiliares_s"] = auxiliares_desarrollados_s
+    eccentric["limite"] = "Estimación académica por eventos, sin solape supuesto ni acabado Ø60,0; no es ciclo medido ni capacidad de máquina."
+    _datos_sqlite.save(DATA / "operaciones-estudio.json", operations, ensure_ascii=False, indent=2, encoding="utf-8", suffix='\n')
     print(
-        "Estudio A-F actualizado; auxiliares pendientes en comprobacion-montaje-excentrico.json: "
+        "Estudio A-F actualizado; presupuesto hipotético en comprobacion-montaje-excentrico.json: "
         f"n=240 rpm, residencia premecanizado CIG-02M = {t_residencia_reserva_s:.3f} s "
         f"(con acabado R0,8 = {t_residencia_con_acabado_s:.3f} s)."
     )

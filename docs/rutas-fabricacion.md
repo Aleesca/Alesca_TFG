@@ -583,7 +583,7 @@ forma parte del proceso, no es recuperación de calidad.
 | Recepción CIG-R | Identificar y liberar la preforma.<br>Durómetro, documentación +QT y metrología de recepción | Sin amarre de mecanizado. Caso MAN-CIG. | Cumplir la [recepción](diseno-fabricacion-estudio.md#suministro-nominal-y-recepción) antes de abastecer. | 120 / 210 |
 | 1 · CIG-01 | Cara axial y diámetro exterior del extremo de brida CIG-3 → cara y diámetro del extremo opuesto CIG-4<br>SDJCR 2020K 07 y DCMT PM 4335; torno de extremos con mordazas blandas | Primera sujeción sobre zonas del forjado correspondientes a CIG-1, con orientación por un brazo, pendiente del plano de forja. Preparar la referencia de brida, invertir y sujetar sobre su cilindro y cara para preparar el extremo opuesto. No se presuponen centros de torno Caso CIG-EXT. | Comprobar forma y relación entre cilindros de referencia, posición de las caras axiales y repetibilidad al invertir. No usar una referencia sin control previo | 161,9 / 465,9 |
 | 2 · CIG-02A | Premecanizar los cinco apoyos antes de pasar a las muñequillas.<br>DSDNN 2020K 12 y SNMG PR 4425; doble plato y lunetas | Centrar y sujetar por las referencias preparadas de los extremos; apoyar adicionalmente donde se justifique para limitar flexión. Eje principal de giro de apoyos Caso CIG-TOR. | Comprobar forma, redondez y alineación de los cinco apoyos principales; diámetro premecanizado Ø64,6 mm y posición axial. La reserva de rectificado es 0,30±0,05 mm radial | 105,1 / 457,1 |
-| 3 · CIG-02M | Premecanizar las cuatro muñequillas tras los apoyos; conservar reserva para inducción y rectificado.<br>SDJCR 1212K 07-S y DCMT 07 02 04-PM 4335; doble plato excéntrico a 240 rpm, solo hasta Ø60,6 mm | Centrar y sujetar por las referencias preparadas de los extremos, con apoyo en lunetas orbitales sobre anillos excéntricos; orientar por fase angular excéntrica Caso CIG-EXC. | Comprobar transferencia excéntrica del utillaje, alineación, excentricidad nominal 44±0,02 mm, fase ±0,05° y reserva radial de rectificado 0,30±0,05 mm hasta Ø60,6 mm | 4773,8 / 5973,8 |
+| 3 · CIG-02M | Premecanizar las cuatro muñequillas tras los apoyos; conservar reserva para inducción y rectificado.<br>SDJCR 1212K 07-S y DCMT 07 02 04-PM 4335; doble plato excéntrico a 240 rpm, solo hasta Ø60,6 mm | Centrar y sujetar por las referencias preparadas de los extremos, con apoyo en lunetas orbitales sobre anillos excéntricos; orientar por fase angular excéntrica Caso CIG-EXC. | Comprobar transferencia excéntrica del utillaje, alineación, excentricidad nominal 44±0,02 mm, fase ±0,05° y reserva radial de rectificado 0,30±0,05 mm hasta Ø60,6 mm | 4809,1 / 6736,3 |
 | 4 · CIG-02E | Completar caras y diámetros de brida y extremo CIG-3/CIG-4 tras los muñones<br>Conjunto DCMT, inversión sobre apoyos premecanizados | Recentrar sobre apoyos principales ya mecanizados, con referencia axial en una cara de extremo; cambiar la sujeción para liberar cada extremo. Verificar la transferencia desde las referencias iniciales antes de retirar material en ellas Caso CIG-EXT. | Comprobar relación de caras y diámetros de los extremos con el eje de apoyos y las cotas axiales. Las fijaciones solo se mecanizan cuando su interfaz esté definida; no se deducen roscas | 121,4 / 425,4 |
 | 5 · CIG-02T | Redes 1 → 2 → 3 → 4 de CIG-5; en cada red: taladro ciego desde apoyo → taladro ciego desde muñequilla<br>CoroDrill 861 Ø5 y 930-V40-S-06-068; centro indexable con refrigeración interior | Sujetar sobre apoyos principales fuera de las bocas, localizar axialmente en la cara de brida y fijar la fase por una muñequilla. Reorientar para cada eje de taladrado sin perder esas referencias; los dos tramos parten de sus bocas funcionales Caso CIG-TAL. | Comprobar Ø4,95–5,05 mm, entrada, dirección, profundidad y comunicación. La tabla no asigna Ra. El fondo real exige nueva comprobación si cambia respecto del modelo | 39,8 / 461,8 |
 | 6 · CIG-02D | Tras completar los dos taladros de cada pareja: desbarbar su intersección y ambas bocas → completar desbarbado del resto de zonas mecanizadas<br>UT-CIG-DEB-01, piloto corto, óptica funcional, purga, filtro y aire seco; banco de conductos | Conservar acceso por las dos bocas funcionales mediante apoyo y orientación en las referencias anteriores. No añadir acceso auxiliar ni tapón. La orientación de manipulación no acredita un método de desbarbado interior Caso CIG-DEB. | Comprobar aristas e intersección y retirada de residuos con un método verificable aún por validar. Si no puede comprobarse el interior, retener antes de inducción; una comunicación abierta no demuestra ausencia de rebabas | 610,1 / 1014,1 |
@@ -601,10 +601,8 @@ recorrido y auxiliares completos; su corte no está incluido en el torneado equi
 CIG-02E retira esas cajeras y la reserva local del cono del quinto apoyo; el
 recorrido equivalente de 180 mm no acredita el tiempo específico de esa
 transición ni el amarre sobre apoyos Ø64,6 mm. La criba local de tres pasadas
-del mango no sustituye la comprobación del conjunto y del labio. CIG-02M mantiene provisionalmente
-180 s de cambios; el inventario separa los relevos M-R1 del cambio a 08-PM excluido,
-pero no identifica qué segundos de la provisión correspondían a cada concepto;
-no se deduce una reducción sin desglose. Los totales y recuentos derivados son
+del mango no sustituye la comprobación del conjunto y del labio. CIG-02M usa
+una estimación por eventos descrita abajo, sin cambio a 08-PM. Los totales y recuentos derivados son
 escenarios parciales de estudio, pendientes de completar estos conceptos.
 En CIG-04 se calculan los extremos terminados Ø152/32 mm, con longitudes de
 contacto hipotéticas de 16,7/40 mm por verificar después del tratamiento.
@@ -794,23 +792,31 @@ repetitivo necesita por tanto un relevo adicional de retorno, además de los
 71 internos, y restablecer fase, apoyos y posición. Los centros nominales
 recorren 684 mm entre muñequillas y distan 228 mm entre M3 y M1; no son por
 sí mismos una trayectoria ni un tiempo de máquina. La descarga y la carga
-pueden solaparse con parte del retorno, pero falta definir esa secuencia antes
-de asignar segundos y evitar duplicaciones.
+podrían solaparse con parte del retorno; el presupuesto siguiente los cuenta
+en serie para no depender de ese solape.
 
 La primera capa cuenta una sola penetración radial inicial por muñequilla.
 Tras retirar e invertir para la segunda semipasada también hay que volver
-desde Rc=33 mm hasta la profundidad de trabajo. Falta comprobar si esa
-entrada recorre íntegramente el canal ya abierto y a qué velocidad puede
-hacerse; el subtotal de corte no acredita ese segundo desplazamiento y no
-procede sumarlo de nuevo como corte sin verificarlo.
+desde Rc=33 mm hasta la profundidad de trabajo. Se presupuesta al mismo avance
+de 0,01 mm/vuelta que la primera, sin suponer recorrido en vacío: añade 35,313 s
+al corte de las cuatro muñequillas. No se afirma que toda esa entrada corte.
 
-Las 144 entradas/salidas radiales R3 suman 9.648 mm. Para caber por sí solas
-en los 240 s provisionales exigirían al menos 2.412 mm/min de media; R2 y
-los posicionamientos todavía añadirían tiempo. No se selecciona esa velocidad.
-Faltan duraciones de indexado, freno, enclavamiento, arranque y metrología.
-Se conservan 240/180/420/360 s como provisiones consumidas una sola vez;
-el inventario no se suma a ellas y no permite repartir o reducir los 180 s.
-La rampa de 2 s utilizada para calcular par no es una medición de ciclo.
+El [presupuesto reproducible](../scripts/calcular_auxiliares_ciguenal.py)
+sustituye las provisiones anteriores. Cuenta en serie:
+
+- Aproximación: 144 recorridos R3 de 67 mm y 912 mm entre centros, a una
+  velocidad media supuesta de 3000 mm/min, más 72 posicionamientos R2 de 2 s:
+  355,2 s. Los centros son una aproximación del recorrido, no un programa NC.
+- Cambios: 72 secuencias de arranque 2 s, parada orientada 3 s, bloqueo y
+  liberación C de 1 s cada uno, y 72 relevos M-R1 de 4 s, incluido el retorno:
+  792 s. Cada relevo incluye desbloqueo, giro, bloqueo y confirmación.
+- Manipulación: tres transferencias de apoyos de 60 s, dos cambios de fase
+  de 90 s (ida y retorno) y 60 s de carga y descarga: 420 s.
+- Control: cuatro controles de 90 s: 360 s. Total auxiliar: 1927,2 s.
+
+Son hipótesis de planificación, no tiempos medidos, límites garantizados ni
+prestaciones de un modelo comercial. El presupuesto incluye retorno y carga
+sin solapes; R1 ya está en corte. No añade el acabado ni un cambio de plaquita.
 
 Para desarrollar esa secuencia se elige como arquitectura de estudio un
 accionamiento eléctrico coordinado de C1–C2 con frenado controlado por el
@@ -829,7 +835,7 @@ Con la inercia supuesta de 0,400 kg·m² y 240 rpm, la energía cinética es
 Aplicarla también a 72 arranques y 72 paradas supondría 288 s, antes de
 asentamiento y confirmaciones. Es una comparación cinemática, no una duración
 acreditada ni un suplemento que deba sumarse a las provisiones actuales.
-Para seleccionar componentes concretos y cerrar tiempos faltan inercia y
+Para seleccionar componentes concretos y validar tiempos faltan inercia y
 envolvente reales del conjunto móvil, curva de par y frenado, movimiento
 de la corredera y tiempos de bloqueo, control y movimientos bajo carga.
 

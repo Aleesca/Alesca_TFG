@@ -263,7 +263,7 @@ significa puestos equivalentes; no número de operarios.
 | Control final de culata | CUL-04 | 660,000 | 10 | 12 |
 | Torno de extremos | CIG-01, CIG-02E | 891,376 | 14 | 16 |
 | Torno de CIG-02A (apoyos) | CIG-02A | 457,069 | 7 | 9 |
-| Torno excéntrico | CIG-02M | 5973,833 | 89 | 106 |
+| Torno excéntrico | CIG-02M | 6736,345 | 100 | 119 |
 | Centro de taladrado | CIG-02T | 461,754 | 7 | 9 |
 | Banco de conductos | CIG-02D | 1014,133 | 15 | 18 |
 | Inducción, sin R | CIG-03 | 807,914 | 12 | 15 |
@@ -428,7 +428,7 @@ La dotación de puestos para cubrir la cadencia objetivo con pérdidas resulta:
 | Recepción común (con culata y tapa) | CUL-R, CIG-R, TAP-R | 510,600 s/juego | 8 | 9 |
 | Torno de extremos | CIG-01, CIG-02E | 891,376 s/pieza | 14 | 16 |
 | Torno de apoyos | CIG-02A | 457,069 s/pieza | 7 | 9 |
-| Torno excéntrico | CIG-02M (hasta Ø60,6 mm) | 5.973,833 s/pieza | 89 | 106 |
+| Torno excéntrico | CIG-02M (hasta Ø60,6 mm) | 6.736,345 s/pieza | 100 | 119 |
 | Centro de taladrado | CIG-02T | 461,754 s/pieza | 7 | 9 |
 | Banco de conductos | CIG-02D | 1.014,133 s/pieza | 15 | 18 |
 | Inducción localizada (sin R) | CIG-03 | 807,914 s/pieza | 12 | 15 |
@@ -438,8 +438,8 @@ La dotación de puestos para cubrir la cadencia objetivo con pérdidas resulta:
 | Control final y protección | CIG-07 | 540,000 s/pieza | 8 | 10 |
 
 El **torno excéntrico CIG-02M** es el cuello de botella de la línea,
-con 106 puestos con pérdidas. Su tiempo consume la residencia de estudio de
-5.973,833 s del premecanizado hasta Ø60,6 mm a 240 rpm con la envolvente
+con 119 puestos con pérdidas. Su tiempo consume la residencia de estudio de
+6.736,345 s del premecanizado hasta Ø60,6 mm a 240 rpm con la envolvente
 funcional M-R1, dejando 0,30±0,05 mm radiales de sobreespesor para inducción
 y rectificado. Su tiempo adoptable permanece vacío; no se selecciona torno,
 no se sube el apriete para compensar déficit de par del corte pesado, no se

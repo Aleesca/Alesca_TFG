@@ -18,9 +18,9 @@ def test_transferencias_solo_entre_munequillas_y_una_inversion():
     assert all(a["signo"] != b["signo"] for a, b in pairwise(rows))
 
 
-def test_el_inventario_no_inventa_tiempos_ni_consume_acabado():
+def test_el_presupuesto_incluye_retorno_y_excluye_acabado():
     inv = inventario()
-    assert inv["duraciones_s"] is None
+    assert inv["duraciones_s"] == {"aproximacion": 355.2, "cambios": 792, "manipulacion": 420, "control": 360}
     assert inv["eventos"]["cambios_a_plaquita_08_PM_consumidos"] == 0
     assert inv["eventos"]["relevos_MR1_180_grados"] == 71
     assert inv["eventos"]["relevos_MR1_retorno_estado_inicial"] == 1
@@ -45,9 +45,9 @@ def test_corte_y_provisiones_se_consumen_una_vez_en_ruta_y_puestos():
     ]
     assert len(rows) == 1
     assert rows[0]["auxiliares_s"] == times["auxiliares_desglosados_s"]
-    assert sum(rows[0]["auxiliares_s"].values()) == 1200
+    assert sum(rows[0]["auxiliares_s"].values()) == 1927.2
     assert rows[0]["residencia_s_pieza"] == round(
-        times["corte_premecanizado_D60_6_s"] + 1200, 3
+        times["corte_premecanizado_D60_6_s"] + 1927.2, 3
     )
     puestos = datos.load("data/fabricacion/resultados/recuento-puestos.json")["puestos"]
     puesto = next(x for x in puestos if x["recurso"] == "torno_excentrico")

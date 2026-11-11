@@ -213,7 +213,7 @@ def main():
         "limites_cierre_ciguenal": [
             "CIG-01 exige cuatro cajeras de arrastre 20×8×1,5 mm a r=60 mm: herramienta y tiempo de fresado pendientes, no incluidos en el torneado equivalente.",
             "CIG-02E incluye retirar las cajeras y la reserva local del cono del quinto apoyo; su recorrido equivalente no acredita el tiempo específico de esa transición ni el amarre sobre apoyos Ø64,6.",
-            "CIG-02M conserva una provisión de 180 s sin desglose entre relevos necesarios y cambio a la plaquita de acabado excluida; no es un tiempo auxiliar cerrado.",
+            "CIG-02M usa un presupuesto académico de auxiliares por evento, no un ciclo medido ni capacidad de máquina.",
         ],
         "estado": inputs["estado"],
         "entrada": "data/fabricacion/operaciones-estudio.json",
@@ -310,7 +310,7 @@ def main():
                 3,
             ),
             "residencia_s_pieza": area_f_cig02m["residencia_con_acabado_D60_0_s_pieza"],
-            "lectura": "5532,099 s es el corte total con el acabado incluido. La diferencia contra 4773,833 s es solo el corte de acabado; no se suma otra vez el premecanizado ni los auxiliares.",
+            "lectura": "La diferencia entre el corte total y el premecanizado es solo el corte de acabado; no se suma otra vez el premecanizado ni los auxiliares.",
             "motivo": "Ese acabado retira la reserva radial de 0,30 mm que la secuencia vigente deja para CIG-04 después de la inducción.",
         },
         "propuesta_excentrica_desarrollada_A_F": {
