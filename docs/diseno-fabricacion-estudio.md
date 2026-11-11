@@ -486,9 +486,16 @@ independiente con la del `CUT`. Para orientaciones de 86° a 88° en pasos de
 0,1°, el máximo volumen común con `CUT` se obtiene a 87°: 84,672 mm³;
 esa pose interseca el cuerpo `NOCUT` en 0,163 mm³. La criba compara sólidos
 CAD nominales y una familia concreta de poses, no tolerancias ni todas las
-posiciones posibles. Esta pose no acredita el asiento; queda pendiente resolver
-la interferencia y comprobar el conjunto contra pieza, labio y amarre antes
-de asignar recorrido o tiempo.
+posiciones posibles. La interferencia de esa pose no demuestra que el montaje
+comercial sea imposible ni justifica rediseñar el asiento. La ficha de
+[Sandvik para SDJCR 2020K 07](https://www.sandvik.coromant.com/en-gb/product-details?c=SDJCR2020K07)
+identifica DCMT 070204 como plaquita de referencia; un
+[portaherramientas comercial SDJCR 2020K07](https://dcut.ee/en/product/sdjcr-2020k07/)
+declara la familia DCMT 0702 con radios 04 y 08. Esto apoya la compatibilidad
+de familia, pero no establece la pose exacta de esta combinación de modelos.
+Para comprobar el acceso hace falta una representación montada fiable y su
+recorrido respecto a pieza, labio y amarre: sin ella no se puede distinguir
+una trayectoria libre de una colisión real ni justificar un tiempo específico.
 
 ## Cajeras y dientes de arrastre del cigüeñal
 
@@ -552,12 +559,16 @@ voladizo da 0,065 µm y 0,000068°; no incluye el resto del conjunto. Un juego
 tangencial de 0,001 mm en el pasador a radio 45 mm equivale a 0,00127°.
 Son cribas condicionadas, no límites de resistencia ni cumplimiento de fase.
 
-La rigidez total todavía no está acreditada: faltan contacto tangencial real
+La rigidez total no queda determinada por este cálculo: faltan contacto tangencial real
 de flanco, deformación de corona y plato, ajuste y deformación de pasadores,
 unión y apoyo del plato. El modelo de contacto normal de punzón plano no
-demuestra la rigidez tangencial. Exigir ensayo carga–descarga y repetibilidad
-en el montaje, además de verificar el diseño y apriete de la unión; sin esos
-datos no sumar el resultado ideal a la cuota de fase como si fuera completo.
+demuestra la rigidez tangencial. Para este estudio se conserva como hipótesis
+el asiento contra el flanco maestro y el control de fase indicado abajo; no se
+exige un ensayo físico como condición para presentar la propuesta académica.
+Antes de fabricar, comprobar apriete y repetibilidad bajo carga: una pérdida
+de contacto o un desplazamiento angular excesivo invalidaría la fase ajustada.
+Sin esa evidencia no sumar el resultado ideal a la cuota de fase como si fuera
+la deformación completa del conjunto.
 
 Como límites de estudio, el ancho tangencial de las cajeras es 8,000–8,020 mm;
 el diente maestro, 7,940–7,960 mm, y los otros tres, 7,490–7,510 mm. La
