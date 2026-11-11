@@ -157,6 +157,13 @@ amarre de tapa (`data/fabricacion/amarres-tapa-culata-2026-11-07.json`)
 contiene coordenadas y equilibrio sin corte, peso ni fricción; la
 [ruta de tapa](rutas-fabricacion.md#tapa-de-culata) concreta el orden y los traslados.
 
+El [ciclo repetitivo preliminar de tapa](rutas-fabricacion.md#ciclo-repetitivo-preliminar-de-la-tapa)
+revisa JA2 a (160;−55) mm en el plano de junta para ampliar el paso del
+cabezal, manteniendo los apoyos y la precarga de 2.500 N. La huella y las
+reacciones recalculadas se conservan en `/revision_JA2` de
+`data/fabricacion/resultados/balance-tapa.json`. Es una variante del
+antecedente del 07-11; no acredita rigidez ni sujeción bajo fuerza de corte.
+
 ## Comunicaciones y acceso de herramientas
 
 Se adopta **P-CIG-5-C, revisión 1 de estudio**, en

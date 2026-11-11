@@ -16,8 +16,7 @@ SPEC.loader.exec_module(MOD)
 
 def resultado():
     datos = {
-        clave: _datos_sqlite.load(ROOT / ruta)
-        for clave, ruta in MOD.ENTRADAS.items()
+        clave: _datos_sqlite.load(ROOT / ruta) for clave, ruta in MOD.ENTRADAS.items()
     }
     return MOD.calcular(**datos), datos
 
@@ -27,12 +26,16 @@ def test_cada_operacion_ocupa_un_solo_puesto():
     ids = [op for fila in calculo["puestos"] for op in fila["operaciones"]]
     assert len(ids) == len(set(ids))
     assert set(ids) == {op["id"] for op in datos["ruta"]["operaciones"]} | {
-        "Tapa (filas 1–11)"
+        "TAP-01 (ciclo preliminar condicionado)",
+        "TAP-R",
+        "TAP-02",
+        "TAP-03",
+        "TAP-04",
     }
     filas = {f["recurso"]: f for f in calculo["puestos"]}
-    assert filas["recepcion"]["unidades_nominales"] == 7
+    assert filas["recepcion"]["unidades_nominales"] == 8
     assert set(filas["torno_extremos"]["operaciones"]) == {"CIG-01", "CIG-02E"}
-    assert filas["centro_tapa"]["unidades_nominales"] == 4
+    assert filas["centro_tapa"]["unidades_nominales"] == 7
     assert filas["centro_culata"]["unidades_nominales"] == 38
     assert filas["centro_culata"]["residencia_equivalente_s_pieza"] == 2534.874
 
@@ -48,6 +51,9 @@ def test_lote_y_redondeo_son_suficientes_y_minimos():
     lavado = next(f for f in calculo["puestos"] if f["recurso"] == "lavadora_ciguenal")
     assert lavado["residencia_equivalente_s_pieza"] == 202 / 6
     assert lavado["unidades_nominales"] == 1
+    lavado_tapa = next(f for f in calculo["puestos"] if f["recurso"] == "lavadora_tapa")
+    # Preparación de campaña no se divide entre las cuatro piezas de cada ciclo.
+    assert lavado_tapa["residencia_equivalente_s_pieza"] == 210 / 4 + 600 / 1000
     # En un cociente entero no se debe añadir otra máquina.
     assert MOD.numero_unidades(Decimal("67.68"), 5640) == 1
     assert MOD.numero_unidades(Decimal("67.680001"), 5640) == 2

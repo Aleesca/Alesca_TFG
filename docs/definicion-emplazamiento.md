@@ -77,6 +77,13 @@ que sea imposible otra distribución en la misma parcela.
 
 ## Almacenamiento
 
+La tapa dispone de un [anexo de ampliación del programa](distribucion-planta.md#ampliación-del-programa-de-emplazamiento-por-la-tapa),
+vinculado desde `/programa_comun/ampliacion_tapa` de la envolvente canónica.
+Contiene el presupuesto productivo, las cargas marginales y la disposición
+de almacenes para tres familias. Los encajes históricos de dos familias
+no incorporan automáticamente esa ampliación y deben revisarse antes de
+adoptar una superficie total de planta o declarar apta una parcela.
+
 Todo el almacenamiento queda dentro del emplazamiento, incluida la reserva de
 las entregas durante la parada de agosto cuando se usa esa hipótesis. La
 comprobación de encaje toma como referencia las entregas continuadas durante

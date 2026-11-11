@@ -341,8 +341,90 @@ al menos 86 mm de separación en proyección si sus alturas interfieren,
 antes de añadir holgura y considerar el cuerpo real del apriete y el
 portaherramientas. Este criterio geométrico no demuestra una colisión
 existente ni una trayectoria válida. El traslado entre JI1/JI2 exige
-comprobar el barrido completo y conservar A/B/C. Por ello no se adopta
-todavía un tiempo total ni se libera un programa de mecanizado.
+comprobar el barrido completo y conservar A/B/C. El cálculo funcional que
+sigue permite presupuestar el ciclo; no libera un programa de mecanizado.
+
+### Ciclo repetitivo preliminar de la tapa
+
+Se mantiene un cabezal con cambios de barra y reglajes por pieza. El útil
+orienta la pieza +8° alrededor de X, con transformación
+`xm=x; ym=y cos8°−z sen8°; zm=y sen8°+z cos8°`.
+Los ejes de taladro quedan paralelos a Z. La ruta abierta pasa por
+`(179,375;−80,376)`, `(179,375;125,624)`, `(−83,525;125,624)`,
+`(−83,525;−80,376)`, `(−320,025;−92,376)`, `(−320,025;157,624)` y
+`(−365,025;157,624)` mm: 1.206,704 mm. La segunda pasada invierte el
+orden; la tercera repite la primera. El avance va de z=80,141 a 92,641 mm,
+repartiendo el milímetro adicional entre 0,5 mm de entrada y 0,5 mm de salida.
+
+Se propone plano rápido z=55,641 y punto de acceso/cambio P=(0;0;0),
+como coordenadas funcionales relativas a esta definición, no coordenadas
+de máquina liberadas. El rápido supuesto es 40 m/min. Cada pasada vuelve
+a P para permitir la intervención manual. La comprobación de referencias
+es manual en el útil, presupuestada en 24 s; no supone una sonda montada
+en husillo con cambios de herramienta omitidos.
+
+El planeado se calcula por trayectoria a 6.260 mm/min, sin sumar V/Q.
+El centro describe cuatro rectas para las bandas superior, inferior a
+derecha/izquierda y resaltes, un círculo R90 alrededor de JI1 y, tras
+trasladar el apriete a JI2, un segmento perpendicular a JI1–JI2 de 640 mm.
+Las coordenadas y los enlaces se conservan en `scripts/calcular_ciclo_tapa.py`
+y en `/mecanizado_preliminar` del balance canónico. Las entradas de las
+rectas y del arco parten de fuera de la caja de material a la cota de
+corte; no se propone penetración axial de la fresa en metal.
+
+La exclusión R90 deja 4 mm entre fresa ideal Ø160 y zapata Ø12, y conserva
+un disco residual R10, mayor que la huella del apriete. El segundo segmento
+barre ese residual con distancia mínima de 104,553 mm a JI2. La longitud
+a avance es 3.259,830 mm. Se comprobó la cobertura ideal de tres bandas
+envolventes con malla de 2 mm: distancia máxima de 52,014 mm al recorrido,
+menor que 80 mm incluso añadiendo 1,415 mm de radio de celda. Es una
+comprobación geométrica de cobertura, no simulación física de colisiones.
+
+| Bloque de TAP-01 | Tiempo de estudio, s/pieza | Naturaleza |
+| --- | ---: | --- |
+| Seis manipulaciones originales | 180,000 | Hipótesis conservada |
+| Ajuste a Ø9,6, cambio a fresa y vuelta a barra/Ø8 | 120,000 | Cuatro intervenciones de 30 s; cierra el estado de la pieza siguiente |
+| Referencias en el útil | 24,000 | Presupuesto manual |
+| Mandrinado de tres pasadas | 45,522 | Fórmula con condiciones de corte aún por validar para ISO N |
+| Trayectorias de planeado, incluido residual | 31,244 | Longitud/avance supuesto |
+| Rápidos y accesos a P | 16,073 | Longitud/40 m/min, sin atribuir ese rápido a fabricante |
+| Aceleración y arranques de husillo | 25,000 | Reserva temporal explícita, pendiente de simulación o cronometraje |
+| **Ciclo repetitivo preliminar** | **441,839** | Ocupación del centro; incluye 324 s manuales |
+
+La preparación del útil por campaña se presupuesta aparte en 1.200 s por
+1.000 tapas, equivalente a 1,2 s/pieza; no sustituye los reglajes manuales
+por pieza ya incluidos. La ocupación para capacidad es 443,039 s/pieza.
+La variante de cuatro conjuntos preajustados queda como alternativa sin
+adoptar; requiere montajes y preparación propios.
+
+El ciclo revisa el contacto JA2 para evitar la estrecha condición de
+Ø18,6 mm de su posición anterior. Se propone JA2=(160;−55) mm en el plano
+de junta, equivalente a (160;−43,241661;87,510905) mm en el CAD de entrada,
+con los mismos 2.500 N. Fusion comprueba centro y 72 puntos del perímetro
+de su disco Ø12 sobre la cara 5, en su plano real z=80,641179 mm.
+Con los apoyos originales, el equilibrio de precarga da reacciones
+A1=2.647,026 N, A2=2.437,739 N y A3=2.415,234 N; las laterales permanecen
+3.000, 3.000 y 2.000 N. Todas son positivas y las presiones quedan por
+debajo de los 80 MPa de estudio. Se conserva el antecedente del 07-11;
+la variante vigente para este ciclo está en `/revision_JA2` del balance.
+No se ha aplicado fuerza de corte, peso, fricción ni deformación.
+
+La separación mínima entre un eje y las zapatas JA es ahora 29,072 mm:
+una envolvente hipotética Ø40 de cabezal deja 3,072 mm radiales ante la
+zapata Ø12. Para conservar el planeado, la envolvente radial real de fresa
+y portaherramientas en la altura del apriete debe ser como máximo 84 mm.
+Ninguna de esas envolventes se acredita solo con el código comercial o
+el mango Capto C3. Si no se
+cumplen, hay que cambiar herramienta, ubicación/forma del apriete o
+trayectoria y recalcular el ciclo. También quedan por comprobar los
+cuerpos completos de apoyos y aprietes laterales, el husillo y el traslado
+sin pérdida de referencias. No se declara el conjunto libre de colisiones.
+
+Se reserva funcionalmente centro con cuna a 8°, recorridos al menos
+800×700×500 mm y mesa útil para pieza, apoyos y aprietes. Las trayectorias
+incluyen entradas que exceden la caja de pieza; 567 mm de pieza no bastan
+para elegir carrera X. La referencia 28 kW/18.000 min⁻¹ no selecciona
+máquina; la interfaz del husillo exige adaptación comprobada al conjunto.
 
 Se establece la siguiente secuencia funcional posterior como propuesta de
 estudio. El presupuesto temporal se calcula en `scripts/calcular_balance_tapa.py`

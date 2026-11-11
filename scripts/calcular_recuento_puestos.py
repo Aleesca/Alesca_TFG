@@ -12,9 +12,10 @@ ENTRADAS = {
     "tapa": "data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-tapa-culata-2026-11-08.json",
     "calendario": "data/emplazamiento/resultados/cadencia-objetivo.json",
     "operaciones": "data/fabricacion/operaciones-estudio.json",
+    "balance_tapa": "data/fabricacion/resultados/balance-tapa.json",
 }
 NOMBRES = {
-    "recepcion": "Recepción común de culata y cigüeñal",
+    "recepcion": "Recepción común de culata, cigüeñal y tapa",
     "centro_culata": "Centro de culata",
     "banco_culata": "Banco de desbarbado de culata",
     "lavadora_culata": "Lavado de culata",
@@ -30,6 +31,9 @@ NOMBRES = {
     "lavadora_ciguenal": "Lavado de cigüeñal (lote de seis)",
     "metrologia_ciguenal": "Control final de cigüeñal",
     "centro_tapa": "Centro de tapa",
+    "banco_tapa": "Banco de desbarbado de tapa",
+    "lavadora_tapa": "Lavado de tapa (lote de cuatro)",
+    "control_tapa": "Control y protección de tapa",
 }
 VOLUMEN = 300_000
 
@@ -48,7 +52,7 @@ def numero_unidades(carga_s_pieza, horas):
     )
 
 
-def calcular(ruta, tapa, calendario, operaciones):
+def calcular(ruta, tapa, calendario, operaciones, balance_tapa):
     calendarios = calendario["cadencias"]
     if not calendarios or any(
         c["escenario_calendario"] != "BASE"
@@ -70,9 +74,17 @@ def calcular(ruta, tapa, calendario, operaciones):
     if residencia_tapa != decimal(puesto["residencia_total_s"]):
         raise ValueError("La suma de filas de tapa no coincide con su residencia")
     grupos[puesto["recurso"]] = {
-        "operaciones": ["Tapa (filas 1–11)"],
-        "carga": residencia_tapa,
+        "operaciones": ["TAP-01 (ciclo preliminar condicionado)"],
+        "carga": decimal(balance_tapa["ciclo_preliminar_s"])
+        + decimal(balance_tapa["preparacion_centro_s_campana"])
+        / balance_tapa["campana_preparacion_piezas_hipotesis"],
     }
+    for op in balance_tapa["operaciones_finales_hipotesis"]:
+        grupo = grupos.setdefault(
+            op["recurso"], {"operaciones": [], "carga": Decimal(0)}
+        )
+        grupo["operaciones"].append(op["id"])
+        grupo["carga"] += decimal(op["ocupacion_con_preparacion_s_pieza"])
     if set(grupos) != set(NOMBRES):
         raise ValueError("Revisar los puestos: las operaciones han cambiado de recurso")
     filas = [
@@ -132,10 +144,10 @@ def calcular(ruta, tapa, calendario, operaciones):
         },
         "limites": [
             "Apertura BASE nominal más exigente entre los calendarios existentes; no elige emplazamiento ni actualiza sus resultados.",
-            "Sin pérdidas de disponibilidad, velocidad o calidad ni preparación amortizada. El nominal supone que las 300000 piezas procesadas son buenas; no demuestra esa producción.",
+            "Sin pérdidas de disponibilidad, velocidad o calidad. Tapa incluye preparación por campaña de 1000 piezas; las demás filas conservan su contrato anterior. El nominal supone que las 300000 piezas procesadas son buenas; no demuestra esa producción.",
             "CUL-01.3 usa las huellas funcionales completas de escape y admision, la preforma de juntas y cuatro pasadas de estudio con plato funcional de 63 mm; no consume los 12 s del desahogo antiguo ni el tiempo rectangular de ToolGuide.",
             "CIG-02M consume 5973,833 s hasta Ø60,6 mm; no incorpora el antecedente axial ni el acabado a Ø60,0 mm. Su tiempo adoptable sigue vacío.",
-            "Lavado CIG: 202 s por lote de seis; no añade espera de formación de lote. Recepción común suma CUL-R y CIG-R antes del techo; la tapa no tiene recepción separada cuantificada.",
+            "Lavado CIG: 202 s por lote de seis; tapa: 210 s por lote de cuatro. No añaden espera de formación a ocupación. Recepción común suma CUL-R, CIG-R y TAP-R antes del techo. Tiempos de tapa son hipótesis condicionadas a validación y a las envolventes de herramienta y útil.",
             "Las unidades de bancos y controles son puestos equivalentes, no máquinas seleccionadas ni operarios. No se fijan cajas en metros, superficies, transporte o montaje.",
         ],
     }
@@ -155,10 +167,7 @@ def tabla(resultado):
 
 
 def main():
-    datos = {
-        clave: _datos_sqlite.load(ROOT / ruta)
-        for clave, ruta in ENTRADAS.items()
-    }
+    datos = {clave: _datos_sqlite.load(ROOT / ruta) for clave, ruta in ENTRADAS.items()}
     resultado = calcular(**datos)
     resultado["huellas_sha256"] = {
         ruta: hashlib.sha256(_datos_sqlite.read_bytes(ROOT / ruta)).hexdigest()
@@ -166,13 +175,19 @@ def main():
     }
     destino = ROOT / "data/fabricacion/resultados/recuento-puestos.json"
     destino.parent.mkdir(parents=True, exist_ok=True)
-    _datos_sqlite.save(destino, resultado, ensure_ascii=False, indent=2, encoding="utf-8", suffix='\n')
+    _datos_sqlite.save(
+        destino, resultado, ensure_ascii=False, indent=2, encoding="utf-8", suffix="\n"
+    )
     documento = ROOT / "docs/distribucion-planta.md"
     texto = _datos_sqlite.read_text(documento, encoding="utf-8")
     inicio, fin = "<!-- recuento-puestos:inicio -->", "<!-- recuento-puestos:fin -->"
     antes, resto = texto.split(inicio)
     _, despues = resto.split(fin)
-    _datos_sqlite.write_text(documento, antes + inicio + "\n" + tabla(resultado) + "\n" + fin + despues, encoding="utf-8")
+    _datos_sqlite.write_text(
+        documento,
+        antes + inicio + "\n" + tabla(resultado) + "\n" + fin + despues,
+        encoding="utf-8",
+    )
     print(tabla(resultado))
 
 
