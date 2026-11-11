@@ -11,6 +11,7 @@ import math
 from pathlib import Path
 
 import almacen_datos as _datos_sqlite
+from calcular_auxiliares_ciguenal import inventario
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data/fabricacion"
@@ -562,6 +563,7 @@ def main():
 
     area_F = {
         "estado": "Pasadas reproducibles a 240 rpm; auxiliares provisionales pendientes de separar relevos y cambio a acabado excluido.",
+        "inventario_auxiliares": inventario(),
         "orden_munequillas": ["M1 (fase 0°, apoyos 1-2)", "M4 (fase 0°, apoyos 4-5)", "M2 (fase 180°, apoyos 2-3)", "M3 (fase 180°, apoyos 3-4)"],
         "rpm_operacion": n_rpm,
         "desglose_por_munequilla": {

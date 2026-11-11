@@ -767,6 +767,39 @@ queda fuera del objetivo final; no ordena cambiar la preforma.
 El rompevirutas -PM tiene límites de catálogo en pequeñas profundidades y
 avances: -PF queda como alternativa que requiere contraste, sin sustitución automática.
 
+Para presupuestar auxiliares se fija el orden +/− de las dos semipasadas de
+cada una de las nueve capas, en M1→M4→M2→M3. El
+[inventario reproducible](../scripts/calcular_auxiliares_ciguenal.py) queda en
+`comprobacion-montaje-excentrico.json#/cierre_areas_B_D_E_F/area_F_secuencia_y_tiempos/inventario_auxiliares`:
+72 arranques, 72 paradas orientadas y enclavamientos en θ=0°, 71 relevos
+M-R1, tres transferencias de pareja de anillos y una inversión de fase.
+No es el mínimo teórico de indexados ni un programa NC. Cada relevo conserva
+la 04-PM; el cambio a 08-PM y el acabado Ø60,0 tienen consumo cero en esta ruta.
+
+Tras R1 hasta Rc=33 mm —ya contado en el corte—, parar y enclavar, retornar
+R2 al centro de la muñequilla y retirar R3 hasta Rc=100 mm; indexar M-R1 y
+confirmar bloqueo antes de volver por R3/R2. Liberar C y arrancar antes de
+la siguiente entrada de corte. Entre muñequillas, efectuar en ese corredor
+las transferencias de apoyos y el control de referencia; el apoyo sustituto
+toma carga antes de abrir el anterior, manteniendo los extremos capturados.
+Controlar fase, excentricidad y diámetro en cada muñequilla.
+
+Las 144 entradas/salidas radiales R3 suman 9.648 mm. Para caber por sí solas
+en los 240 s provisionales exigirían al menos 2.412 mm/min de media; R2 y
+los posicionamientos todavía añadirían tiempo. No se selecciona esa velocidad.
+Faltan duraciones de indexado, freno, enclavamiento, arranque y metrología.
+Se conservan 240/180/420/360 s como provisiones consumidas una sola vez;
+el inventario no se suma a ellas y no permite repartir o reducir los 180 s.
+La rampa de 2 s utilizada para calcular par no es una medición de ciclo.
+
+La [UNE-EN ISO 23125:2015, versión corregida 2016-03-15](https://plataforma-aenormas-aenor-com.unileon.idm.oclc.org/pdf/UNE/N0055172),
+consultada en español el 11-11-2026 mediante
+[Catoute](https://catoute.unileon.es/view/action/uresolver.do?operation=resolveService&package_service_id=13081111650005772&institutionId=5772&customerId=5770&VE=true),
+fundamenta la actuación manual del portapieza con husillos parados y la
+vigilancia del apriete/recorrido (5.2.3), la prevención de movimientos
+imprevistos (5.8) y la validación de velocidades al reiniciar (6.2.5).
+No fija duraciones ni certifica el útil, sus enclavamientos o su integración.
+
 La envolvente funcional única exige entre platos ≥900 mm, volteo sobre bancada
 mayor que Ø523,555208 mm y sobre carro ≥380 mm; sincronismo C1–C2 ≤±0,002°,
 bloqueo en θ=0°, dos anillos Ø180 con carcasas Ø240 y estación M-R1 indexable
