@@ -461,6 +461,55 @@ esta reserva en [reserva-local](../data/cad/estudio/estados-ciguenal-propuesta-A
 Cada uno conserva el objetivo y supera las 21 normales antes y después de
 reimportar STEP. Esto no cualifica suministro o acabado.
 
+La [criba local reproducible en Fusion](../scripts/fusion_comprobar_cierre_ciguenal.py)
+(`geometria-montaje-excentrico-fusion.json#/acceso_local_CIG02E`) comprueba
+el cuerpo comercial del mango SDJCR 2020K 07. Ponerlo directamente sobre el
+cono final contra H4 sin desbastar da 0,968–1,059 mm³ de interferencia.
+Al construir estados intermedios con desplazamientos radiales +1,4, +0,7
+y 0 mm, las 21 poses por pasada dan intersección nula con el estado anterior.
+La interferencia de la pose final no demuestra inviabilidad del proceso.
+Esta criba no incluye plaquita R0,8 montada, cilindro, labio, amarre ni barrido
+continuo; tampoco convierte esas tres pasadas ideales en tiempo de ruta.
+
+## Cajeras y dientes de arrastre del cigüeñal
+
+La solución de fresado en desarrollo es **CoroMill Plura HD
+`2S342-0400-050-PA P2BM`, Ø4 mm**. La consulta de
+[ToolGuide](https://www.sandvik.coromant.com/es-es/tools/coroplus-toolguide)
+para F.8232-42CrMo4, P2.5.Z.HT, 311 HB, superficie premecanizada y buena
+estabilidad, trata una cajera 20×8×1,5 mm con R3. Usa un centro universal
+28 kW/18.000 rpm como comparador; no demuestra ese husillo en CIG-01.
+La entrada helicoidal figura a 13.000 rpm, avance del centro 545 mm/min,
+diámetro inicial 7 mm y rampa 9,043°. El premecanizado figura a 11.700 rpm,
+148 m/min, 0,0277 mm/diente y avance periférico 1.300 mm/min.
+El tiempo calculado es 3,988 s por cajera, sin auxiliares ni enlaces entre
+las cuatro. Los 311 HB son una ficha de cálculo, no dureza medida del lote.
+Las entradas y ambas etapas están en
+`data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-cajeras-ciguenal.json`.
+
+R3 con Ø4 satisface el [criterio de acabado de esquinas interiores de Sandvik](https://www.sandvik.coromant.com/en-us/knowledge/milling/milling-inside-corners),
+D≤1,5R, y deja 14 mm de flanco recto. El
+[cálculo del acoplamiento](../scripts/calcular_cajeras_arrastre.py)
+(`data/fabricacion/cajeras-arrastre-ciguenal.json`) propone un diente
+11×7,95×1,2 mm, centrado a r=60 mm, con holgura nominal de fondo 0,30 mm.
+Con contacto útil supuesto 11×1 mm y el par C6 registrado de 16,133 N·m,
+un único diente cargado en el radio interior 54,5 mm recibe 296,02 N y
+26,91 MPa medios, sin descontar fricción ni repartir carga entre dientes.
+La comprobación nominal en Fusion obtiene una cajera de 228,412 mm³ y
+ningún volumen del prisma del diente fuera de ella. No representa el plato
+completo, tolerancias, aristas reales o deformación.
+
+La holgura tangencial total de 0,05 mm equivale a 0,04775° entre flancos,
+frente a una cuota de ajuste de 0,008°: no puede usarse como localizador de
+fase libre. Es necesario definir el asiento contra un flanco maestro,
+bloquear y medir la fase; el contacto de los otros dientes no se presume.
+Las tensiones de raíz calculadas no acreditan resistencia sin material,
+tratamiento, unión al plato y contacto efectivo definidos. Faltan además
+tolerancias, control del montaje y trayectoria completa de fresado.
+Por ello **R3 y el diente siguen como propuesta**, sin modificar las cajeras
+de esquina viva de los estados CAD vigentes ni incorporar los 15,952 s de
+corte calculado a la ruta. No hay dos soluciones operativas adoptadas.
+
 ## Material, obtención y estado
 
 | Preforma | Requisito del caso | Condición que aún debe demostrar el suministro |

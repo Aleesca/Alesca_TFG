@@ -594,12 +594,16 @@ forma parte del proceso, no es recuperación de calidad.
 | 10 · CIG-07 y salida | Control final e identificación tras el lavado; liberar sin repetir los controles integrados.<br>Metrología final CMM, rugosímetro, extracción, marcado y protección anticorrosión | Apoyar sobre muñones limpios y protegidos; verificación tridimensional de forma, posición, Ra ≤ 0,20 µm en apoyos/muñequillas y d450 final ≥ 2,0 mm tras rectificado. Caso MAN-CIG. | Inspección CMM y superficial de liberación, marcado trazable y transferencia a bastidor de producto terminado con cunas elastoméricas | 0 / 540 |
 
 El cierre de tiempos conserva tres límites pendientes: CIG-01 debe generar
-las cuatro cajeras sacrificiales 20×8×1,5 mm a r=60 mm, pero su herramienta y
-tiempo de fresado no están desarrollados ni incluidos en el torneado equivalente.
+las cuatro cajeras sacrificiales 20×8×1,5 mm a r=60 mm. El
+[desarrollo de cajeras y dientes](diseno-fabricacion-estudio.md#cajeras-y-dientes-de-arrastre-del-cigüeñal)
+con Plura HD Ø4 dispone de consulta ToolGuide, pero todavía no de acoplamiento,
+recorrido y auxiliares completos; su corte no está incluido en el torneado equivalente.
 CIG-02E retira esas cajeras y la reserva local del cono del quinto apoyo; el
 recorrido equivalente de 180 mm no acredita el tiempo específico de esa
-transición ni el amarre sobre apoyos Ø64,6 mm. CIG-02M mantiene provisionalmente
-180 s de cambios sin separar relevos M-R1 y cambio a 08-PM del acabado excluido;
+transición ni el amarre sobre apoyos Ø64,6 mm. La criba local de tres pasadas
+del mango no sustituye la comprobación del conjunto y del labio. CIG-02M mantiene provisionalmente
+180 s de cambios; el inventario separa los relevos M-R1 del cambio a 08-PM excluido,
+pero no identifica qué segundos de la provisión correspondían a cada concepto;
 no se deduce una reducción sin desglose. Los totales y recuentos derivados son
 escenarios parciales de estudio, pendientes de completar estos conceptos.
 En CIG-04 se calculan los extremos terminados Ø152/32 mm, con longitudes de

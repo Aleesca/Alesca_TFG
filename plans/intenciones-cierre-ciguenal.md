@@ -30,43 +30,41 @@ no como archivos físicos.
 
 1. **Cajeras y dientes de arrastre, CIG-01.** La definición actual contiene
    cuatro cajeras sacrificiales de 20 × 8 × 1,5 mm a radio 60 mm, con esquinas
-   interiores vivas. Antes de modificarlas, justificar con fuentes técnicas
-   la solución de mecanizado y el acoplamiento con los dientes. Si se adoptan
+   interiores vivas. Completar el acoplamiento con los dientes y el
+   [desarrollo con Plura HD Ø4](../docs/diseno-fabricacion-estudio.md#cajeras-y-dientes-de-arrastre-del-cigüeñal),
+   cuya consulta ToolGuide ya está disponible. Si se adoptan
    radios, definir holguras y contacto útil, comprobar montaje y resistencia
    con el caso conservador de un diente cargado y actualizar una sola
    definición en Fusion. Después, concretar herramienta, condiciones,
    recorrido, controles y tiempos de corte y auxiliares. No asumir reparto
    uniforme entre cuatro dientes ni dar por cualificado el útil.
 
-2. **Transición del quinto apoyo, CIG-02E.** Comprobar en Fusion el acceso del
-   conjunto de torneado a la reserva local del cono y al labio. Definir las
+2. **Transición del quinto apoyo, CIG-02E.** Completar en Fusion el acceso del
+   conjunto de torneado a la reserva local del cono y al labio. La criba
+   local del mango con tres estados previos está en el documento dueño;
+   faltan plaquita montada, cilindro, labio y amarre. Definir las
    pasadas y la transferencia del amarre sobre apoyos premecanizados,
    conservando las reservas previstas para las operaciones posteriores.
    Sustituir el recorrido equivalente supuesto solo cuando exista un
    desarrollo comprobable; evitar contar dos veces la retirada de material.
 
-3. **Auxiliares del montaje excéntrico, CIG-02M.** Desglosar los relevos M-R1,
-   las paradas, enclavamientos y arranques, los movimientos, las manipulaciones
-   y los controles de la secuencia vigente hasta Ø60,6 mm. Separar el cambio
-   a la plaquita del acabado excluido. Los 180 s actuales de cambios son una
-   provisión sin desglose, no una medición ni un tiempo cerrado. No descontar
+3. **Auxiliares del montaje excéntrico, CIG-02M.** Cerrar las duraciones del
+   [inventario de eventos ya definido](../docs/rutas-fabricacion.md#desarrollo-pendiente-del-montaje-excéntrico-cig-02m):
+   relevos M-R1, paradas, enclavamientos, arranques, movimientos,
+   manipulaciones y controles hasta Ø60,6 mm. El cambio a la plaquita de
+   acabado está separado y excluido. Los 180 s actuales de cambios son una
+   provisión sin asignación temporal por evento, no una medición ni un tiempo cerrado. No descontar
    ni reasignar segundos sin justificar la secuencia y sus hipótesis.
 
 ## Contraste técnico disponible
 
-La consulta web solicitada a GPT-Luna respalda el uso general de radios
-interiores para facilitar el fresado, pero no dimensiona este acoplamiento.
-Sandvik contempla fresas de extremo para
-[ranuras y cajeras cerradas](https://www.sandvik.coromant.com/en-us/knowledge/milling/groove-or-slot-milling).
-Para el acabado de [esquinas interiores](https://www.sandvik.coromant.com/en-us/knowledge/milling/milling-inside-corners),
-recomienda un diámetro de herramienta no superior a 1,5 veces el radio de
-esquina. La combinación inicialmente considerada Ø6/R3 no satisface esa
-recomendación y no está adoptada.
-
-La CoroMill Dura `1K333-0600-XB 1730`, Ø6 y tres filos, se localizó en Tool
-Library como candidata. Esa consulta no selecciona herramienta, radio,
-holgura ni condiciones de corte para la pieza. Las fuentes anteriores
-tampoco justifican las tolerancias o la capacidad de arrastre del útil.
+El [documento dueño de cajeras y dientes](../docs/diseno-fabricacion-estudio.md#cajeras-y-dientes-de-arrastre-del-cigüeñal)
+recoge la única solución de fresado en desarrollo, sus condiciones ToolGuide,
+el cálculo conservador de un diente y los límites de la propuesta R3.
+La [ruta](../docs/rutas-fabricacion.md#desarrollo-pendiente-del-montaje-excéntrico-cig-02m)
+recoge el inventario de auxiliares y la normativa de torneado consultada en
+AENORmas por el acceso Catoute indicado por el usuario. Estos contrastes no
+constituyen cualificación física ni cierre de las duraciones pendientes.
 
 ## Criterio de terminación
 
