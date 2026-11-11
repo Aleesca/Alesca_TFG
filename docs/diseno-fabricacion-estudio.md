@@ -471,6 +471,15 @@ La interferencia de la pose final no demuestra inviabilidad del proceso.
 Esta criba no incluye plaquita R0,8 montada, cilindro, labio, amarre ni barrido
 continuo; tampoco convierte esas tres pasadas ideales en tiempo de ruta.
 
+El STEP del portaherramientas SDJCR 2020 incluye un sólido `CUT`, pero sus
+caras de punta tienen radio CAD 0,396875 mm; la DCMT 070208 independiente
+tiene 0,79375 mm. La comparación se reproduce en Fusion con
+[`fusion_identificar_plaquitas_ciguenal.py`](../scripts/fusion_identificar_plaquitas_ciguenal.py).
+Por tanto, el `CUT` suministrado en ese conjunto no representa la punta R0,8
+de la comprobación pendiente: hay que colocar la plaquita independiente en
+el asiento y verificar su orientación y su interferencia antes de barrer el
+conjunto. La coincidencia del agujero nominal no prueba el montaje.
+
 ## Cajeras y dientes de arrastre del cigüeñal
 
 La solución de fresado en desarrollo es **CoroMill Plura HD
