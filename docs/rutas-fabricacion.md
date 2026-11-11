@@ -255,8 +255,8 @@ Mandrinar es ampliar y terminar un agujero existente mediante una herramienta
 de corte. Planear es mecanizar una superficie plana; aquí, las caras de unión
 con la culata. La tabla siguiente separa cortes y manipulaciones del amarre.
 
-El puesto de la tapa es un centro de mecanizado universal de 28 kW y
-18.000 1/min. Hace tanto el mandrinado como el planeado con el cabezal,
+La referencia funcional del puesto de tapa es un centro de mecanizado universal
+de 28 kW y 18.000 1/min. Hace tanto el mandrinado como el planeado con el cabezal,
 las barras y la fresa ya elegidos; no hay una mandrinadora aparte.
 La máquina del mandrinado es una asignación de este estudio, no una
 recomendación devuelta por ToolGuide.
@@ -288,6 +288,89 @@ recomendación devuelta por ToolGuide.
 | 11 | Desamarre y descarga | Se retiran los aprietes | — | — | — | Manual, 30 s | 30,0 |
 
 $$\sum = 30 + 13,20 + 30 + 15,83 + 30 + 16,49 + 30 + 3,32 + 30 + 0,01 + 30 = \mathbf{228,85\text{ s}}$$
+
+### Alcance del subtotal y operaciones de salida de la tapa
+
+Los **228,85 s son un subtotal de cortes y seis manipulaciones**, no el
+ciclo completo del centro. Los 180 s manuales incluyen el amarre inicial,
+el cambio de barra, el ajuste radial, los dos cambios de apriete y el
+desamarre con descarga. No añadir otra descarga. Se asigna al amarre inicial
+la colocación de la pieza en A/B/C; sus 30 s siguen siendo una hipótesis,
+pendiente de verificar para esa tarea completa. No contienen preparación
+del útil por lote, reglaje comprobado, palpado ni desplazamientos automáticos.
+Falta presupuestar el ajuste a Ø9,6 tras cambiar de barra y el cambio del
+conjunto de mandrinar a la fresa. El ciclo repetitivo debe incluir también
+el retorno desde fresa montada y cabezal a Ø10 hasta el estado inicial
+de mandrinado a Ø8 de la pieza siguiente. Son tiempos por pieza, salvo
+que una organización por lotes distinta se defina y compruebe expresamente.
+Los 12,5 mm ya contienen 1 mm adicional sobre los 11,5 mm de entrada;
+antes de añadir aproximación debe repartirse ese milímetro entre entrada
+y salida para evitar contarlo dos veces.
+
+Los 45,52 s de mandrinado dependen de las condiciones de partida
+200 m/min y 0,05 mm/rev. **No se ha verificado su transferencia del grupo
+ISO M de la ficha a ISO N AC-46000.** La descripción de
+[CoroBore 824 XS](https://www.sandvik.coromant.com/en-us/tools/boring-and-reaming-tools/fine-boring-tools/corobore-824-xs)
+y las [indicaciones de aplicación](https://www.sandvik.coromant.com/en-us/knowledge/boring/how-to-apply-boring)
+no certifican esos valores para esta combinación. Se conservan como hipótesis,
+sin convertirlos en recomendación de Sandvik.
+
+La lectura de la preforma en Fusion confirma 2.102,632887 cm³, 143 caras y
+siete cilindros Ø7 con ejes (0; 0,139173; 0,990268), paralelos a la normal
+de junta. CoroPlus Tool Library muestra el conjunto C3-R824XS06-016 con
+CXS-06-06 030TC05, calidad 1125 y longitud utilizable 30 mm. Esa lectura
+no valida alcance sin colisiones, refrigeración ni el acoplamiento al husillo.
+Hace falta orientar la pieza o el husillo para mecanizar según esos ejes;
+no basta prescribir un centro vertical sin esa orientación.
+
+Los parámetros de planeado conservados de catálogo no forman exactamente
+un mismo punto de corte: a Ø160 y 830 m/min corresponden 1.651,2 min⁻¹;
+1.620 min⁻¹, 16 dientes y 0,242 mm/diente dan 6.272,64 mm/min, frente a
+los 6.260 mm/min consignados. No corregir una recomendación por mezcla
+de redondeos sin recuperar su punto de pantalla. Para el cálculo futuro
+de trayectoria debe declararse qué avance se adopta. Tampoco los 9,344 s
+de hueco constituyen un barrido: dos tramos rectos de 566,9 mm sumarían
+10,867 s a 6.260 mm/min, incluso antes de entradas y enlaces. Este ejemplo
+aritmético no valida una trayectoria sobre los aprietes.
+
+El planeado debe calcularse con la longitud de trayectoria a avance de
+trabajo, incluidos los tramos en aire, y con las entradas, retiradas y
+enlaces correspondientes. El cociente V/Q no permite obtenerla. Para un
+disco de corte Ø160 y un apriete idealizado Ø12, sus centros requieren
+al menos 86 mm de separación en proyección si sus alturas interfieren,
+antes de añadir holgura y considerar el cuerpo real del apriete y el
+portaherramientas. Este criterio geométrico no demuestra una colisión
+existente ni una trayectoria válida. El traslado entre JI1/JI2 exige
+comprobar el barrido completo y conservar A/B/C. Por ello no se adopta
+todavía un tiempo total ni se libera un programa de mecanizado.
+
+Se establece la siguiente secuencia funcional posterior como propuesta de
+estudio. Los tiempos no disponibles permanecen pendientes; no se heredan
+los de culata por semejanza de material o dimensiones.
+
+| Operación | Recurso y método propuesto | Control y frecuencia propuesta | Tiempo y fundamento |
+| --- | --- | --- | --- |
+| Recepción | Área común, posición identificada de tapa; comprobar lote, material, reserva y daños | Documentación por lote y examen visual por pieza; reserva por muestreo de lote pendiente de definir | Pendiente; no incluida en las once filas |
+| Mecanizado | Centro único, A/B/C y herramientas de la tabla; pieza orientada 8° respecto de la configuración CAD | Referencias tras carga y tras traslado de aprietes; primera pieza tras reglaje y cambio de herramienta | Subtotal 228,85 s; ciclo y preparación por lote pendientes |
+| Desbarbado | Banco con soporte que preserve la junta; rascado localizado de las 14 bocas y bordes de las nueve caras, sin asignar chaflán dimensional | Visual por pieza de rebabas, rayas y aristas; criterio dimensional de arista pendiente | Pendiente de prueba de accesibilidad y cronometraje |
+| Lavado, aclarado y secado | Propuesta de cámara acuosa, drenaje y secado de ambas caras y taladros; química compatible con aluminio | Visual por pieza de viruta libre, humedad y manchas; ensayo particulado por lote como propuesta, frecuencia final pendiente | Pendiente; compatibilidad química, receta, extracción y capacidad conjunta sin validar |
+| Control final | Soporte de metrología, medición de siete diámetros y posiciones, plano común de junta y rugosidad; CMM, alesómetro y rugosímetro según magnitud | Primera pieza tras reglaje; visual por pieza; muestreo dimensional por lote pendiente. Sin tolerancias no se dimensionan calibres pasa/no pasa ni se declara conformidad | Pendiente del plan dimensional y del recorrido de medición |
+| Identificación y protección | Identificar lote, revisión y estado en portapiezas; separadores y cubierta limpia sin contacto con junta; bastidor de planta | Por pieza, comprobar identificación, sequedad, protección y estado de liberación | Pendiente; no incluye montaje sobre culata |
+
+El lavado sigue al desbarbado. Manipular después con guantes y apoyos limpios;
+si un control o retoque recontamina la pieza, repetir la limpieza necesaria
+antes de liberarla. Retener no conformes en posición segregada junto a su
+detección, con identificación y bloqueo de expedición; no se define reparación.
+
+La [limpieza acuosa industrial de tapas HPDC documentada por NOYEN](https://www.noyen.com/case-study/final-cleaning-of-aluminum-covers-and-housings-for-car-electronic-control-unit-ecu/)
+apoya estudiar lavado, aclarado y secado, pero corresponde a otras piezas.
+[ISO 16232:2018](https://www.iso.org/standard/70267.html) trata la inspección
+de contaminación particulada; no fija el límite de esta tapa. No se trasladan
+los 5 mg de culata ni se declara un umbral OEM. Antes de liberar la ruta
+deben fijarse tolerancias de diámetros/posición, junta y rugosidad, arista
+admisible y criterio de limpieza con método de extracción validado.
+Hasta entonces el control visual es un control de proceso, no prueba de
+estanqueidad o de conformidad dimensional.
 
 ## Cigüeñal
 

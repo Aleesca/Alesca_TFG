@@ -289,6 +289,52 @@ las posiciones de las guías/cajas en su amarre invertido. Se reservan
 recorridos de 900×650×800 mm, mesa útil de 700 mm y giro libre Ø450 mm;
 no se selecciona una configuración comercial a partir del comparador.
 
+### Balance condicionado de la tapa
+
+La tapa utiliza el programa existente: 300.000 piezas buenas/año, con
+sensibilidades 240.000 y 360.000, calendario 2025, tres turnos nominales de
+ocho horas, sin fines de semana y cierre BASE del 1 al 21 de agosto.
+Los festivos ya están incorporados en las aperturas por emplazamiento;
+no descontarlos de nuevo.
+
+El recuento de cuatro centros de la tabla anterior usa únicamente el
+subtotal de 228,85 s. **No constituye una dotación suficiente para el ciclo
+completo.** El balance canónico `data/fabricacion/resultados/balance-tapa.json`,
+reproducible con `scripts/calcular_balance_tapa.py`, aplica como sensibilidad
+0,85 de disponibilidad y 0,98 de salida buena, siguiendo el criterio de
+culata como hipótesis explícita. Con 5.640 h/año y 300.000 piezas buenas
+resultan al menos cinco centros para ese subtotal. Cinco centros admiten
+281,887 s de ocupación por pieza: quedan 53,037 s sobre el subtotal para
+todos los términos aún omitidos, incluida preparación amortizada.
+No es una reserva temporal demostrada; si se supera, cambia la dotación.
+
+Los 180 s manuales conocidos representan al menos cuatro equivalentes
+de trabajo por turno bajo ese mismo factor; faltan atención de desbarbado,
+lavado, controles, logística y preparación. No se convierten en plantilla
+ni en una asignación de un operario por centro. El cuello de botella de
+la ruta completa sigue indeterminado por faltar sus demás cargas.
+
+Flujo propuesto: recepción común con posición segregada de tapa → centro
+de tapa → banco de desbarbado → lavado/aclarado/secado → control → protección
+y almacenamiento de terminado → expedición. Las retenciones de calidad
+se ubican junto a la detección; no atraviesan el flujo de liberadas.
+La preparación de herramientas y útiles abastece lateralmente al centro.
+
+Para dibujar la implantación falta cerrar pieza orientada, útil completo,
+recorridos de herramienta y sus accesos de mantenimiento; 28 kW y 18.000
+min⁻¹ son una referencia funcional, no una máquina comercial seleccionada.
+No se asigna por analogía el módulo de 64 m² de culata. Recepción,
+laboratorio, cuarentena, redes y gestión de residuos pueden compartir
+función, pero deben recibir la carga adicional antes de considerarse
+capacidad disponible. No se suma una segunda superficie completa de esos
+servicios. Se mantiene segregada la viruta de AC-46000 de las otras aleaciones.
+
+El programa de emplazamiento conserva pendiente la superficie de tapa,
+incluidos útiles, banco, lavado, control local, esperas y bastidores.
+Su volumen por bastidor, cobertura y apilabilidad requieren definición;
+el bastidor 1,20×1,00 m de planta no prueba por sí solo su capacidad para
+tapas. La envolvente actual de planta no cubre todavía esta ampliación.
+
 ### Reserva espacial de CUL-01
 
 Se asigna como hipótesis de proyecto un cuerpo de centro e indexador de

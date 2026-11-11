@@ -27,8 +27,7 @@ de la herramienta.
    los recorridos entre taladros y caras, aproximaciones, retiradas, cambios
    de herramienta y comprobación de referencias. Verificar qué incluyen
    los tiempos de amarre y descarga antes de añadir carga o manipulación,
-   para evitar duplicidades. Mantener la trazabilidad de cada duración y
-   distinguir cálculo, dato documentado e hipótesis.
+   para evitar duplicidades. Distinguir cálculo, dato documentado e hipótesis.
 2. **Definir desbarbado y limpieza.** Identificar las aristas de taladros y
    caras mecanizadas que requieren actuación, elegir un método compatible
    con la entrega y establecer su precedencia. Definir lavado, secado y
@@ -42,9 +41,11 @@ de la herramienta.
    identificación, retención de no conformes, protección y embalaje que
    preserven las superficies terminadas. El montaje con la culata queda
    fuera de esta ruta.
-4. **Dimensionar los recursos preliminares.** Confirmar con el usuario el
-   volumen anual de tapas y el calendario aplicable antes de calcular la
-   dotación. Comprobar la configuración de máquina necesaria para pieza,
+4. **Dimensionar los recursos preliminares.** Aplicar el programa canónico ya
+   confirmado: 300.000 tapas buenas/año, sensibilidades 240.000/360.000 y
+   calendario BASE 2025, tres turnos de ocho horas y festivos del emplazamiento.
+   Completar el balance condicionado de la [distribución](../docs/distribucion-planta.md#balance-condicionado-de-la-tapa)
+   con el ciclo completo y las operaciones finales. Comprobar la configuración de máquina necesaria para pieza,
    útil y herramientas; los 28 kW y 18.000 min⁻¹ de la ruta no identifican
    por sí solos una máquina comercial seleccionada. Separar tiempo de
    pieza, ocupación de máquina, trabajo manual y preparación por lote.
