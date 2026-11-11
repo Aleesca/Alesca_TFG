@@ -21,7 +21,7 @@ def calcular():
     ]
     j1 = (-114.1, -50.969634)
     j2 = (-9.7, -45.314900)
-    radio_fresa, radio_exclusion = 80.0, 90.0
+    radio_fresa, radio_exclusion = 80.0, 100.0
     y_inferior = -59.605783
     dx = math.sqrt(radio_exclusion**2 - (y_inferior - j1[1]) ** 2)
     lineas = [
@@ -102,9 +102,9 @@ def calcular():
         "holgura_ideal_fresa_zapata_mm": radio_exclusion - radio_fresa - 6,
         "separacion_JI1_JI2_mm": separacion,
         "condiciones": [
-            "Fresa ideal Ø160 y zapata Ø12; exclusión R90 deja 4 mm. El residual es disco R10, no solo la huella R6.",
+            "Corte nominal Ø160 y zapata Ø12; exclusión revisada R100 tras detectar interferencia del modelo real en R90. El residual geométrico conservador es disco R20, no solo la huella R6.",
             "Tras traslado, segmento perpendicular a JI1-JI2; distancia mínima a JI2=104.553 mm. Entradas desde fuera de la caja material; no se propone penetración axial en metal.",
-            "Radio envolvente real de fresa y portaherramientas en altura de apriete <=84 mm para conservar R90 sin choque; verificar soportes y cuerpos completos.",
+            "R100 admite envolvente R90 más zapata R6 y margen4; el modelo de fresa no intersecta la zapata en 12 posiciones ensayadas. No valida barrido continuo ni portafresa.",
             "JA2 se revisa a (160,-55) en el plano de junta para no exigir el estrecho frontal Ø18.6 del contacto anterior. Envolvente del cabezal supuesta Ø40, pendiente de contrastar con modelo real.",
             "Rápido 40 m/min, intervenciones de 30 s, verificación manual 24 s y reserva dinámica/husillo 25 s son hipótesis, no datos medidos.",
             "Punto de acceso/cambio hipotético P=(0,0,0); plano rápido z55.641; z de avance taladros 80.141 a92.641. Palpado manual incluido, no sonda en husillo sin presupuestar cambio.",

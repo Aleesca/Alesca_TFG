@@ -271,7 +271,7 @@ significa puestos equivalentes; no número de operarios.
 | Equilibradora | CIG-05 | 499,266 | 8 |
 | Lavado de cigüeñal (lote de seis) | CIG-06 | 33,667 | 1 |
 | Control final de cigüeñal | CIG-07 | 540,000 | 8 |
-| Centro de tapa | TAP-01 (ciclo preliminar condicionado) | 443,039 | 7 |
+| Centro de tapa | TAP-01 (ciclo preliminar condicionado) | 443,272 | 7 |
 | Banco de desbarbado de tapa | TAP-02 | 192,295 | 3 |
 | Lavado de tapa (lote de cuatro) | TAP-03 | 53,100 | 1 |
 | Control y protección de tapa | TAP-04 | 135,600 | 3 |
@@ -305,7 +305,7 @@ no descontarlos de nuevo.
 El balance canónico `data/fabricacion/resultados/balance-tapa.json`,
 reproducible con `scripts/calcular_balance_tapa.py`, aplica como sensibilidad
 0,85 de disponibilidad y 0,98 de salida buena. El ciclo repetitivo de
-441,839 s más 1,2 s de preparación amortizada da **siete centros nominales
+442,072 s más 1,2 s de preparación amortizada da **siete centros nominales
 u ocho con pérdidas** en V300000. Cinco centros solo cubrían el subtotal
 anterior de 228,85 s y no se adoptan como dotación de esta ruta.
 
@@ -326,8 +326,8 @@ asignación demostrada de atención simultánea. No se reutiliza la
 disponibilidad de máquina como si midiera rendimiento del personal.
 
 Entre los recursos dedicados, el centro es el cuello de botella del
-escenario V300000: ocho centros admiten 451,020 s/pieza frente a 443,039 s
-presupuestados. El margen es solo 7,980 s/pieza; superar esa cifra obliga
+escenario V300000: ocho centros admiten 451,020 s/pieza frente a 443,272 s
+presupuestados. El margen es solo 7,748 s/pieza; superar esa cifra obliga
 a un noveno centro (+64 m²), antes de considerar otras alternativas de
 organización. No se certifica producción sin resolver las condiciones
 de envolvente y método indicadas en la ruta.
@@ -409,6 +409,20 @@ o pasillos troncales. Sus cargas marginales y el encaje geométrico de los
 bloques ampliados deben comprobarse antes de declarar apta una parcela.
 La cobertura de preformas conserva el contrato anterior de piezas buenas
 equivalentes; no demuestra suministro suficiente ante rechazo de fundición.
+
+La validación de sensibilidad al rendimiento detecta una consecuencia
+concreta: aplicando 0,98 a la entrada de tapa, dos jornadas con 235 días
+de apertura requieren 2.606 preformas, es decir, 218 bastidores frente
+a los 213 del caso de piezas buenas equivalentes. Escalar también los
+vacíos de tapa como sensibilidad conservadora da 206 bastidores. Con
+las cuatro corrientes anteriores conservadas, la carga conjunta es de
+1.252 posiciones frente a las 1.248 de la disposición anterior: faltan
+cuatro. La disposición recalculada reserva 2.999,22 m² y 1.260 posiciones,
+47,22 m² adicionales al caso de tres familias sin ese rechazo.
+Este caso se conserva en `data/fabricacion/resultados/validacion-tapa.json`;
+no demuestra rendimiento real de fundición ni ciclo de retorno de vacíos,
+ni sustituye silenciosamente el caso base. Su adopción exige mantener
+coherentes suministro, calidad y retornables de las tres familias.
 
 El anexo canónico de ampliación está en `/ampliacion_almacenamiento_V300000`
 del balance de tapa. La envolvente histórica de dos familias se conserva

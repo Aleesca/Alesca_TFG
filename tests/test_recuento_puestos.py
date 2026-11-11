@@ -5,6 +5,7 @@ from decimal import Decimal
 from pathlib import Path
 
 import almacen_datos as _datos_sqlite
+from calcular_ciclo_tapa import calcular as ciclo_tapa
 
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location(
@@ -76,3 +77,17 @@ def test_superficie_culata_con_bandas_sin_duplicar_parques():
     assert area["total_nominal_m2"] == 2432
     assert area["unidades_sensibilidad"] == 45
     assert area["total_sensibilidad_m2"] == 2880
+
+
+def test_exclusion_fresa_respeta_el_hallazgo_del_modelo_real():
+    validacion = _datos_sqlite.load(
+        ROOT / "data/fabricacion/resultados/validacion-tapa.json"
+    )
+    fresa = validacion["fresa_R245"]
+    modelo = fresa["modelo"]
+    assert _datos_sqlite.digest(ROOT / modelo) == validacion["fuentes_sha256"][modelo]
+    assert fresa["R90"]["poses_con_interseccion"] > 0
+    assert (
+        ciclo_tapa()["radio_arco_mm"]
+        >= fresa["radio_maximo_vertices_plaquitas_mm"] + 6 + 4
+    )

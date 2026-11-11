@@ -365,18 +365,18 @@ en husillo con cambios de herramienta omitidos.
 
 El planeado se calcula por trayectoria a 6.260 mm/min, sin sumar V/Q.
 El centro describe cuatro rectas para las bandas superior, inferior a
-derecha/izquierda y resaltes, un círculo R90 alrededor de JI1 y, tras
+derecha/izquierda y resaltes, un círculo R100 alrededor de JI1 y, tras
 trasladar el apriete a JI2, un segmento perpendicular a JI1–JI2 de 640 mm.
 Las coordenadas y los enlaces se conservan en `scripts/calcular_ciclo_tapa.py`
 y en `/mecanizado_preliminar` del balance canónico. Las entradas de las
 rectas y del arco parten de fuera de la caja de material a la cota de
 corte; no se propone penetración axial de la fresa en metal.
 
-La exclusión R90 deja 4 mm entre fresa ideal Ø160 y zapata Ø12, y conserva
-un disco residual R10, mayor que la huella del apriete. El segundo segmento
+La exclusión revisada R100 reserva 4 mm ante una envolvente R90 y zapata
+Ø12; respecto al corte nominal Ø160 conserva un residual R20. El segundo segmento
 barre ese residual con distancia mínima de 104,553 mm a JI2. La longitud
-a avance es 3.259,830 mm. Se comprobó la cobertura ideal de tres bandas
-envolventes con malla de 2 mm: distancia máxima de 52,014 mm al recorrido,
+a avance es 3.282,578 mm. Se comprobó la cobertura ideal de tres bandas
+envolventes con malla de 2 mm: distancia máxima de 53,353 mm al recorrido,
 menor que 80 mm incluso añadiendo 1,415 mm de radio de celda. Es una
 comprobación geométrica de cobertura, no simulación física de colisiones.
 
@@ -386,14 +386,14 @@ comprobación geométrica de cobertura, no simulación física de colisiones.
 | Ajuste a Ø9,6, cambio a fresa y vuelta a barra/Ø8 | 120,000 | Cuatro intervenciones de 30 s; cierra el estado de la pieza siguiente |
 | Referencias en el útil | 24,000 | Presupuesto manual |
 | Mandrinado de tres pasadas | 45,522 | Fórmula con condiciones de corte aún por validar para ISO N |
-| Trayectorias de planeado, incluido residual | 31,244 | Longitud/avance supuesto |
-| Rápidos y accesos a P | 16,073 | Longitud/40 m/min, sin atribuir ese rápido a fabricante |
+| Trayectorias de planeado, incluido residual | 31,462 | Longitud/avance supuesto |
+| Rápidos y accesos a P | 16,088 | Longitud/40 m/min, sin atribuir ese rápido a fabricante |
 | Aceleración y arranques de husillo | 25,000 | Reserva temporal explícita, pendiente de simulación o cronometraje |
-| **Ciclo repetitivo preliminar** | **441,839** | Ocupación del centro; incluye 324 s manuales |
+| **Ciclo repetitivo preliminar** | **442,072** | Ocupación del centro; incluye 324 s manuales |
 
 La preparación del útil por campaña se presupuesta aparte en 1.200 s por
 1.000 tapas, equivalente a 1,2 s/pieza; no sustituye los reglajes manuales
-por pieza ya incluidos. La ocupación para capacidad es 443,039 s/pieza.
+por pieza ya incluidos. La ocupación para capacidad es 443,272 s/pieza.
 La variante de cuatro conjuntos preajustados queda como alternativa sin
 adoptar; requiere montajes y preparación propios.
 
@@ -412,7 +412,8 @@ No se ha aplicado fuerza de corte, peso, fricción ni deformación.
 La separación mínima entre un eje y las zapatas JA es ahora 29,072 mm:
 una envolvente hipotética Ø40 de cabezal deja 3,072 mm radiales ante la
 zapata Ø12. Para conservar el planeado, la envolvente radial real de fresa
-y portaherramientas en la altura del apriete debe ser como máximo 84 mm.
+y portaherramientas en la altura del apriete debe quedar dentro de R90
+para conservar el margen de 4 mm con la nueva exclusión R100.
 Ninguna de esas envolventes se acredita solo con el código comercial o
 el mango Capto C3. Si no se
 cumplen, hay que cambiar herramienta, ubicación/forma del apriete o
@@ -425,6 +426,51 @@ Se reserva funcionalmente centro con cuna a 8°, recorridos al menos
 incluyen entradas que exceden la caja de pieza; 567 mm de pieza no bastan
 para elegir carrera X. La referencia 28 kW/18.000 min⁻¹ no selecciona
 máquina; la interfaz del husillo exige adaptación comprobada al conjunto.
+
+### Validación digital y alcance de los ensayos pendientes
+
+Se dispone del [modelo detallado de mandrinado exportado de CoroPlus](../data/cad/herramientas/tapa-mandrinado.stp),
+con C3-R824XS06-016, CXS-06-06 030TC05 y TCEX 05 01 01L-F 1125.
+Su procedencia, huella y mediciones están en
+`data/fabricacion/resultados/validacion-tapa.json`, producido por
+`scripts/validar_fabricacion_tapa.py`. Fusion mide la caja del cabezal
+entre (−16;−16;−36) y (16;16;19) mm en su referencia de ensamblaje;
+la punta de plaquita está en z=−66,999900 mm. Esa caja no se identifica
+con un cilindro completo ni con el volumen de giro del portaherramientas.
+
+La intersección de copias transitorias del cabezal con JA1, JA2 revisado
+y JA3 da volumen nulo en 63 posiciones: siete ejes, tres cotas axiales y
+tres zapatas. El cálculo desplaza conservadoramente el cabezal 1 mm hacia
+cada zapata para el primer montaje a Ø8. Este resultado verifica esas
+posiciones del modelo, sin certificar barrido continuo, rotación completa,
+segunda barra, husillo, fresa, portafresa ni cuerpos completos de apriete.
+No sustituye la comprobación de sujeción bajo fuerza de corte.
+
+La [fresa exportada de CoroPlus](../data/cad/herramientas/tapa-planeado.stp)
+incluye el cuerpo R245-160Q40-12H y sus 16 plaquitas H10, sin portafresa.
+Fusion encuentra vértices a radios 85,500 mm en el cuerpo y 86,444 mm
+en las plaquitas: el diámetro nominal de corte Ø160 no describe la
+envolvente completa. La intersección con JI1 en doce posiciones angulares
+del arco R90 es positiva en las doce, con máximo 0,072313 cm³, para la
+colocación descrita en el registro y reproducible mediante
+`scripts/fusion_validar_fresa_tapa.py` con el STEP de planeado activo.
+Ese arco queda invalidado. Las mismas
+doce posiciones en R100 no intersectan la zapata. La trayectoria vigente
+se revisa a R100 y se recalculan ciclo y capacidad, conservando pendiente
+el barrido continuo, el portafresa y el datum NC de corte. La posición
+axial del ensayo usa el vértice más adelantado del modelo, sin atribuirle
+una referencia de reglaje de fabricante todavía no contrastada.
+
+La ficha consultada en AENORmas identifica **UNE-EN ISO 13715:2019** como
+vigente y relativa a indicación/dimensionamiento de bordes de forma indefinida.
+Se ha comprobado la ficha, sin atribuir al texto completo una lectura no
+realizada ni obtener de ella un límite de arista para esta tapa.
+
+No se han realizado ensayos físicos de corte, lavado, extracción, secado,
+rigidez o cronometraje. Sin requisitos de producto y esas pruebas no se
+pueden validar tolerancias, eficacia de limpieza o tiempos manuales. Los
+presupuestos anteriores mantienen su naturaleza de hipótesis. El registro
+de validación distingue esas carencias del resultado geométrico obtenido.
 
 Se establece la siguiente secuencia funcional posterior como propuesta de
 estudio. El presupuesto temporal se calcula en `scripts/calcular_balance_tapa.py`

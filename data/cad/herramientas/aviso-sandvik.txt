@@ -1,0 +1,12 @@
+DISCLAIMER
+By downloading Sandvik Coromant's virtual tools and any related data or information, (collectively "Data") you agree to the following. 
+
+THE DATA IS PROVIDED "AS IS" AND DOES NOT CREATE ANY WARRANTY WHATSOEVER, WHETHER EXPRESSED, IMPLIED, STATUTORY OR ARISING FROM TRADE USAGE OR PRACTICE AND, WITHOUT LIMITING THE FOREGOING, NO WARRANTY OF FITNESS FOR SPECIFIC OR GENERAL PURPOSE OR MERCHANTABILITY IS GRANTED OR DEEMED GRANTED. SANDVIK COROMANT ACCEPTS NO LIABILITY WHATSOEVER FOR ANY DEFECT, ERROR OR IMPERFECTION IN THE DATA. 
+
+The Data may be changed, deleted or modified without notice. 
+
+Data may be subject to export restrictions according to applicable laws and regulations within the EU, the USA and in the country where such Data may be used. You are responsible for complying with such laws and regulations and for obtaining all required licenses to export, re-export and/or import such Data. 
+
+IF YOU DO NOT ACCEPT THESE TERMS, DO NOT OPEN OR SAVE ANY OF THE GRAPHIC FILES. 
+
+You are reminded that by accessing this web site you have also agreed to the terms of the Legal Notice
