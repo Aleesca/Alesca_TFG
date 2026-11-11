@@ -345,17 +345,44 @@ comprobar el barrido completo y conservar A/B/C. Por ello no se adopta
 todavía un tiempo total ni se libera un programa de mecanizado.
 
 Se establece la siguiente secuencia funcional posterior como propuesta de
-estudio. Los tiempos no disponibles permanecen pendientes; no se heredan
-los de culata por semejanza de material o dimensiones.
+estudio. El presupuesto temporal se calcula en `scripts/calcular_balance_tapa.py`
+y se conserva en `data/fabricacion/resultados/balance-tapa.json`. Son hipótesis
+de proyecto sujetas a cronometraje y prueba de proceso; no tiempos de proveedor
+ni valores heredados de culata. Se presupone una campaña de 1.000 tapas para
+amortizar preparación, separada del lote de cuatro tapas del lavado.
 
 | Operación | Recurso y método propuesto | Control y frecuencia propuesta | Tiempo y fundamento |
 | --- | --- | --- | --- |
-| Recepción | Área común, posición identificada de tapa; comprobar lote, material, reserva y daños | Documentación por lote y examen visual por pieza; reserva por muestreo de lote pendiente de definir | Pendiente; no incluida en las once filas |
+| Recepción TAP-R | Área común, posición identificada de tapa; comprobar lote, material, reserva y daños | Documentación por lote y examen visual por pieza; reserva por muestreo de lote pendiente de definir | 90 s/pieza: 20 manipulación + 45 visual/trazabilidad + 25 medición; preparación 600 s/campaña |
 | Mecanizado | Centro único, A/B/C y herramientas de la tabla; pieza orientada 8° respecto de la configuración CAD | Referencias tras carga y tras traslado de aprietes; primera pieza tras reglaje y cambio de herramienta | Subtotal 228,85 s; ciclo y preparación por lote pendientes |
-| Desbarbado | Banco con soporte que preserve la junta; rascado localizado de las 14 bocas y bordes de las nueve caras, sin asignar chaflán dimensional | Visual por pieza de rebabas, rayas y aristas; criterio dimensional de arista pendiente | Pendiente de prueba de accesibilidad y cronometraje |
-| Lavado, aclarado y secado | Propuesta de cámara acuosa, drenaje y secado de ambas caras y taladros; química compatible con aluminio | Visual por pieza de viruta libre, humedad y manchas; ensayo particulado por lote como propuesta, frecuencia final pendiente | Pendiente; compatibilidad química, receta, extracción y capacidad conjunta sin validar |
-| Control final | Soporte de metrología, medición de siete diámetros y posiciones, plano común de junta y rugosidad; CMM, alesómetro y rugosímetro según magnitud | Primera pieza tras reglaje; visual por pieza; muestreo dimensional por lote pendiente. Sin tolerancias no se dimensionan calibres pasa/no pasa ni se declara conformidad | Pendiente del plan dimensional y del recorrido de medición |
-| Identificación y protección | Identificar lote, revisión y estado en portapiezas; separadores y cubierta limpia sin contacto con junta; bastidor de planta | Por pieza, comprobar identificación, sequedad, protección y estado de liberación | Pendiente; no incluye montaje sobre culata |
+| Desbarbado TAP-02 | Banco con soporte que preserve la junta; rascado localizado de las 14 bocas y bordes de las nueve caras, sin asignar chaflán dimensional | Visual por pieza de rebabas, rayas y aristas; criterio dimensional de arista pendiente | 191,995 s/pieza: 25 manipulación + 35 bocas + 87,995 contorno + 9 aspiración + 5 cambios + 30 visual; preparación 300 s/campaña |
+| Lavado, aclarado y secado TAP-03 | Cámara acuosa dedicada, drenaje y secado de ambas caras y taladros; química compatible con aluminio | Visual por pieza de viruta libre, humedad y manchas; ensayo particulado propuesto cada 300 piezas, sujeto a validación | 210 s/lote de cuatro: 80 carga/descarga + 35 lavado + 20 aclarado + 15 drenaje + 60 secado; 52,5 s/pieza de ocupación, 20 s/pieza manual; preparación 600 s/campaña |
+| Control final TAP-04 | Soporte de metrología, medición de siete diámetros y posiciones, plano común de junta y rugosidad; CMM, alesómetro y rugosímetro según magnitud | Primera pieza tras reglaje; visual y comprobación rápida por pieza; auditoría CMM propuesta cada 20 piezas. Sin tolerancias no se dimensionan calibres pasa/no pasa ni se declara conformidad | 90 s/pieza de comprobaciones: 20 visual + 22 referencias/plano + 28 diámetros + 20 rugosidad; preparación 600 s/campaña para el conjunto TAP-04 |
+| Identificación y protección, incluida en TAP-04 | Identificar lote, revisión y estado en portapiezas; separadores y cubierta limpia sin contacto con junta; bastidor de planta | Por pieza, comprobar identificación, sequedad, protección y estado de liberación | 45 s/pieza de manipulación, identificación y protección; TAP-04 completo 135 s/pieza. No sumar de nuevo esos 45 s |
+
+El contorno exterior medido en Fusion sobre el STEP de entrega suma
+4.399,730 mm (nueve planos de junta, solo bucles exteriores; los taladros
+se cuentan por sus 14 bocas). La velocidad de rascado de 50 mm/s y los
+2,5 s/boca son hipótesis: el contorno exige 87,995 s, en lugar de asignar
+el mismo tiempo a caras de perímetro muy distinto. La accesibilidad del
+útil y el estado de arista deben comprobarse sin alterar la junta.
+
+Para lavado se estudian cuatro tapas de canto, inclinadas 15°, paso
+175 mm. Una caja conservadora de pieza 567×270×86 mm, con 50 mm libres
+por extremo de la envolvente del lote, cabe aritméticamente en una cámara
+800×800×600 mm. Esa comprobación no demuestra acceso de chorros, drenaje
+o secado. [NOYEN Compact 800](https://www.noyen.com/machines/compact-800/)
+publica cesta de esas dimensiones y cuerpo exterior 3.800×2.600×2.950 mm;
+no publica un ciclo que valide los 210 s propuestos. Se prevé transferir la
+cesta apoyada en carro, sin atribuir una elevación manual del lote al operario.
+Con llegada regular, la espera máxima de formación es tres intervalos
+entre tapas; no se añade esa espera a la ocupación de la lavadora.
+
+Las auditorías propuestas añaden 300 s CMM cada 20 piezas y 900 s de
+extracción cada 300 piezas: 15 y 3 s/pieza equivalentes, respectivamente.
+Son carga adicional del laboratorio; no se presume capacidad libre.
+El tiempo de extracción presupuestado no prueba recuperación o eficacia
+del método. Un cambio de frecuencia o método modifica la carga.
 
 El lavado sigue al desbarbado. Manipular después con guantes y apoyos limpios;
 si un control o retoque recontamina la pieza, repetir la limpieza necesaria

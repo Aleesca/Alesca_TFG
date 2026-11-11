@@ -329,7 +329,33 @@ función, pero deben recibir la carga adicional antes de considerarse
 capacidad disponible. No se suma una segunda superficie completa de esos
 servicios. Se mantiene segregada la viruta de AC-46000 de las otras aleaciones.
 
-El programa de emplazamiento conserva pendiente la superficie de tapa,
+El presupuesto de operaciones finales de la [ruta de tapa](rutas-fabricacion.md#alcance-del-subtotal-y-operaciones-de-salida-de-la-tapa)
+permite reservar, en V300000 y con las pérdidas supuestas, cuatro bancos
+de desbarbado de 9 m², una lavadora de 49 m² y tres puestos de control/protección
+de 10,5 m²: **116,5 m² adicionales dedicados**, antes de centros, almacenes
+y circulación general. Los módulos son reservas de proyecto: banco 3×3 m;
+lavadora cuerpo reservado 4×3 m más 1,5 m a cada lado y 2 m delante/detrás,
+7×7 m; control 3,5×3 m con posición de retención local. No acreditan una
+implantación comercial. El comparador NOYEN de la ruta justifica revisar
+al alza el cuerpo 3×2,5 m inicialmente propuesto para lavado.
+
+Recepción se dimensiona sumando antes del techo los 420 s de las otras
+familias y 90,6 s de tapa, incluida su preparación amortizada. La carga
+común pasa a 510,6 s por juego de familias: en V300000 son ocho puestos
+nominales frente a siete, o diez frente a ocho bajo pérdidas. Se reserva
+solo el incremento: 10,5 o 21 m² con ese módulo, sin añadir una recepción
+completa de tapa. Las auditorías de laboratorio reciben cargas marginales
+de 15 s/pieza en CMM y 3 s/pieza en extracción; su absorción sigue sin
+demostrarse. La disponibilidad de máquina no es disponibilidad del personal:
+el balance declara por separado una fracción de tiempo manual utilizable
+de 0,85, también hipotética, sin deducir una plantilla contractual.
+
+Se propone lavado dedicado a tapa: las lavadoras de culata y cigüeñal
+conservan su carga existente. No se afirma incompatibilidad química sin
+ensayo ni se utiliza su capacidad como si estuviera vacante. El montaje
+de cuatro tapas y el ciclo de 210 s son hipótesis que deben validarse.
+
+El programa de emplazamiento conserva pendiente la superficie total de tapa,
 incluidos útiles, banco, lavado, control local, esperas y bastidores.
 Su volumen por bastidor, cobertura y apilabilidad requieren definición;
 el bastidor 1,20×1,00 m de planta no prueba por sí solo su capacidad para
