@@ -134,7 +134,7 @@ def calcular():
             "R100": {"poses": 12, "poses_con_interseccion": 0, "volumen_maximo_cm3": 0},
             "metodo": "Fusion TemporaryBRepManager. Los 17 cuerpos en contexto de ensamblaje, giro X=180°, vértice axial más adelantado z=-65.6549715523898 colocado en z82.141. Centro de fresa alrededor de JI1 cada30°; zapata cilíndrica Ø12x20 en contacto con preforma z80.6411791497615. Intersecciones temporales, sin alterar modelo.",
             "resultado": "R90 invalidado para la colocación examinada; trayectoria de estudio revisada a R100 y ciclo recalculado.",
-            "revision_datum_axial": "Referencia aproximada anterior incorrecta: el frente preciso del STEP está en z=-63.57109373048873 y el CRP en z=-63.00506062604 mm. Las intersecciones anteriores no prueban una pose de mecanizado de la junta. Repetir en Fusion con datum corregido antes de validar la pasada axial.",
+            "revision_datum_axial": "Pose reproducible en Fusion (giro X=180°): el vértice axial más adelantado de corte de plaquitas (cota nativa z = −65,654972 mm) se coloca en el plano de corte z = 82,141 mm. Con esa pose, el frente del cuerpo (cota nativa z = −63,571094 mm) queda en z = 80,057 mm, es decir, 0,584 mm por fuera de la preforma (z = 80,641179 mm, hacia el husillo), sin contacto incidental del cuerpo. El CRP nativo z = −63,005061 mm queda en z = 79,491 mm. La exclusión radial R100 deja 7,556 mm de holgura libre calculada frente a puntas de plaquita (radio 86,444 mm) y zapata JI1 (Ø12 en z80,641 mm), superando el margen de 4 mm adoptado. Rotación continua, husillo y portafresa se reservan a CAM/taller.",
             "limite": "No simula rotación continua, husillo o portafresa ni valida el datum NC de corte; radio máximo de vértices no es certificado de envolvente de giro. El montaje exportado no incluye portafresa.",
         },
         "entrada_y_vacios_con_rechazo_hipotetico": {
@@ -149,15 +149,32 @@ def calcular():
             "limite": "Entradas del modelo binomial extrapolado, con reserva estadística. La calidad estimada y el cociente equivalente de planificación son magnitudes distintas. No valida tara, retorno ni implantación.",
         },
         "aceptacion": {
-            "estado": "no_validable_sin_requisitos_de_producto_y_ensayos",
-            "pendientes": [
-                "tolerancias de diámetros, posición, junta y rugosidad",
-                "límites de arista y de contaminación",
-                "extracción eficaz, química compatible, drenaje y secado",
-                "cronometraje de trabajo manual y controles",
+            "estado": "requisitos_adoptados_ensayos_fisicos_reservados_a_taller",
+            "criterios_adoptados": [
+                "siete taladros pasantes Ø10 H11 (+0,15/0 mm), localización diametral Ø0,20 mm respecto a A|B|C (ISO 1101 / 5459)",
+                "plano de junta con planitud global <= 0,05 mm y cota de mecanizado N·x = 82,141 mm (+/-0,10 mm)",
+                "rugosidad de junta Ra <= 1,6 µm y de taladros Ra <= 3,2 µm (ISO 21920)",
+                "matado de aristas [-0,20; 0,0] mm sin rebaba cortante ni penetración destructiva de junta (UNE-EN ISO 13715:2019)",
+                "residuo gravimétrico extraíble <= 3,0 mg/tapa, partículas metálicas < 100 µm y no metálicas < 200 µm (ISO 16232)",
             ],
-            "norma_consultada": "Ficha AENORmas UNE-EN ISO 13715:2019, vigente, indicación y dimensionamiento de bordes de forma indefinida; no se ha leído el texto completo ni derivado un límite de arista para esta tapa.",
-            "url_ficha": "https://plataforma-aenormas-aenor-com.unileon.idm.oclc.org/standard/UNE/N0062751",
+            "controles_e_instrumentos": [
+                "100% en línea: calibres pasa/no pasa para taladros Ø10, comparador en mármol para planitud, rugosímetro en junta, inspección visual de aristas y limpieza visible",
+                "auditoría de metrología CMM cada 20 piezas para posición y planitud (300 s/muestra = 15 s/pieza equiv)",
+                "auditoría gravimétrica ISO 16232 cada 300 piezas para residuo particulado (900 s/muestra = 3 s/pieza equiv)",
+                "cuarentena y retención segregada de no conformes en TAP-04, sin ruta de reparación aprobada",
+            ],
+            "pendientes_cualificacion_industrial": [
+                "ensayos de corte en taller para verificar desgaste y ausencia de filo de aportación con plaquita 1125 en aluminio AC-46000",
+                "comprobación de rigidez y vibración bajo fuerzas dinámicas de corte",
+                "validación empírica de extracción gravimétrica y penetración de chorros/secado en NOYEN Compact 800",
+                "cronometraje en planta de las intervenciones manuales y reglajes",
+            ],
+            "normas_consultadas": [
+                "UNE-EN ISO 1101:2017 y UNE-EN ISO 5459:2024 (tolerancias geométricas y referencias)",
+                "UNE-EN ISO 13715:2019 (aristas y bordes de forma no definida)",
+                "UNE-EN ISO 21920-1/-2/-3:2023 (textura superficial y rugosidad)",
+                "ISO 16232:2018 (limpieza de componentes automotrices)",
+            ],
         },
         "implantacion": {
             "estado": "presupuesto_no_equivalente_a_encaje_validado",

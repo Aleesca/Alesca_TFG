@@ -164,6 +164,38 @@ reacciones recalculadas se conservan en `/revision_JA2` de
 `data/fabricacion/resultados/balance-tapa.json`. Es una variante del
 antecedente del 07-11; no acredita rigidez ni sujeción bajo fuerza de corte.
 
+La comprobación geométrica de la herramienta de planeado CoroMill® 245
+(`data/cad/herramientas/tapa-planeado.stp`) en Fusion con giro de 180° alrededor de X
+sitúa el vértice axial más adelantado de corte de las plaquitas H10 (cota nativa
+z = −65,6549715523898 mm) en el plano de corte de junta z = 82,141 mm.
+Con esa orientación, el frente del cuerpo metálico de la fresa (cota nativa
+z = −63,57109373048873 mm) queda en z = 80,057 mm, es decir, 0,584 mm por fuera
+de la cara en bruto de la preforma (z = 80,641179 mm, hacia el husillo), garantizando
+que el cuerpo no penetra en el material y que la pasada axial de 1,5 mm se realiza
+exclusivamente por el filo de corte de las plaquitas (el CRP nativo z = −63,005061 mm
+queda en z = 79,491 mm).
+En el plano radial, la criba discreta a R90 mm alrededor de la zapata JI1 (radio 6 mm)
+arrojó colisión en sus 12 orientaciones (volumen máximo 0,0723 cm³), ya que las puntas
+de plaquita alcanzan un radio real de 86,444 mm (86,444 + 6 = 92,444 mm > 90 mm).
+El recorrido revisado a R100 mm proporciona una holgura libre calculada de
+100 − 86,444 − 6 = 7,556 mm, superando el margen de seguridad de 4 mm adoptado.
+El barrido continuo del conjunto y el cuerpo del portafresa se reservan a CAM y taller.
+
+Para el mandrinado, el modelo STEP disponible (`tapa-mandrinado.stp`) conserva la barra
+CXS-06-06 030TC05 en su configuración nominal a aprox. Ø6 mm; no se han reconstruido en CAD
+los sólidos reglado a Ø8 mm ni la segunda barra CXS-06-08 030TC05 reglada a Ø9,6 y Ø10 mm.
+La caja del cabezal mide 32 mm de diámetro exterior (radio 16 mm, envolvente supuesta Ø40 mm);
+frente a la distancia mínima de 29,072 mm entre los siete ejes de taladro y las zapatas JA1,
+JA2 y JA3 (radio 6 mm), la holgura radial libre es 29,072 − 16 − 6 = 7,072 mm
+(o 3,072 mm respecto a la envolvente supuesta Ø40 mm), manteniéndose como comprobación de
+estudio pendiente de contrastar con los montajes físicos reales.
+Durante el traslado del apriete central de JI1 a JI2, los contactos primarios A1, A2, A3
+y los topes B y C se conservan permanentemente apoyados bajo el modelo de precarga unilateral
+(reacción mínima en A1 de 1.125 N en ambas posiciones JI y presiones de 66,31 MPa bajo el
+apriete de 7.500 N y 43,10 MPa en A2, inferiores al límite de compresión de 80 MPa).
+Se declara expresamente que este equilibrio no incluye fuerzas dinámicas de corte, peso ni
+rozamiento, por lo que la estabilidad bajo arranque de viruta deberá verificarse en taller.
+
 ## Comunicaciones y acceso de herramientas
 
 Se adopta **P-CIG-5-C, revisión 1 de estudio**, en
@@ -346,10 +378,11 @@ de pieza conforme. La geometría CAD nominal no sustituye la metrología.
 | Apoyos y muñequillas | Ø63,990–64,000 y Ø59,990–60,000; redondez 0,003; cilindricidad 0,005 mm; excentricidad 44±0,02; fase ±0,05°; Ra ≤0,20 µm | Comprobar referencias antes de transferir; después de inducción y rectificado, repetir las relaciones que el tratamiento pueda alterar |
 | Taladros | Ø4,95–5,05 mm, errores de entrada/dirección/profundidad anteriores y comunicación de cada pareja | Medir desde referencias terminadas y comprobar cada red; desbarbar intersecciones después del segundo taladro; retener si no puede verificarse el interior |
 | Inducción y rectificado | 54–58 HRC; d450 final ≥2,0 mm | d450 se define para este estudio hasta el cruce de 450 HV del perfil; no se deduce de HRC. En UNE-EN ISO 18203:2022 ese cruce es una profundidad de endurecimiento superficial hasta un límite especificado. EN ISO 18203:2026, leída el 2026-11-04, recomienda 475 HV si la dureza superficial mínima es 54 HRC y reserva 450 HV para 53 HRC; la tabla no convierte durezas. No se adopta 475 HV. La adopción nacional de 2026 sigue como PNE. Verificar capa e integridad tras rectificar, con procedimientos de ensayo cualificados |
-| Limpieza final | Residuo extraíble ≤5 mg/culata y ≤1 mg/cigüeñal; ninguna partícula metálica ≥100 µm ni otra ≥200 µm | Extracción y medida, blanco ≤10 %, recuperación ≥90 % y decaimiento ≤10 %, elegidos como criterios de estudio. Secado y películas requieren comprobación separada |
+| Tapa, junta y taladros | Junta: planitud global 0,05 mm, posición nominal N·x = 82,141 mm (±0,10 mm), Ra ≤ 1,6 µm; taladros: Ø10,00–10,15 mm (H11), posición Ø0,20 mm respecto a A|B|C, Ra ≤ 3,2 µm; aristas [−0,2; 0,0] mm (ISO 13715); residuo ≤ 3,0 mg/tapa (ISO 16232), metálicas < 100 µm, no metálicas < 200 µm | Calibres pasa/no pasa Ø10 en puesto, mármol y comparadores para planitud, rugosímetro en junta, inspección visual 100 % de aristas y limpieza visible; auditoría metrológica CMM (cada 20 piezas) y gravimétrica (cada 300 piezas) |
+| Limpieza final | Residuo extraíble ≤5 mg/culata, ≤3 mg/tapa y ≤1 mg/cigüeñal; ninguna partícula metálica ≥100 µm ni otra ≥200 µm | Extracción y medida, blanco ≤10 %, recuperación ≥90 % y decaimiento ≤10 %, elegidos como criterios de estudio. Secado y películas requieren comprobación separada |
 | Equilibrado | Rotor rígido desnudo, sin accesorios ni masas bob, G = 2,5 mm/s a 6.000 min⁻¹ como hipótesis | Medir desequilibrio residual en ambos planos; corregir solo dentro de las zonas autorizadas y volver a medir antes del lavado |
 
-El Ra ≤0,8 µm queda en el plano inferior y en guías y cajas. Para los dos laterales de gases se aplica Ra ≤1,6 µm con cuota U ≤0,2 µm: el usuario confirmó el criterio ya registrado al resolver la discrepancia entre este texto y los datos. Es una hipótesis de acabado e inspección para las futuras interfaces de colector y junta, no una especificación de fabricante ni una prueba de estanqueidad; se contrastará cuando se definan esas interfaces. Su criterio y regla de aceptación (`data/fabricacion/estudio-fabricacion.json`) son los del estudio. El Ra ≤0,20 µm queda en apoyos y muñequillas. Cierres, distribución, extremos y taladros no reciben un Ra de familia: la tabla no se lo asigna, y copiar el de otra zona lo convertiría en objetivo.
+El Ra ≤0,8 µm queda en el plano inferior de culata y en guías y cajas. Para los dos laterales de gases se aplica Ra ≤1,6 µm con cuota U ≤0,2 µm: el usuario confirmó el criterio ya registrado al resolver la discrepancia entre este texto y los datos. En la tapa de culata, el plano de junta mecanizado con fresa R245 recibe Ra ≤1,6 µm (U ≤0,2 µm) para garantizar el cierre estanco con la junta elastomérica, y los siete taladros mandrinados con CoroBore 824 XS reciben Ra ≤3,2 µm (U ≤0,3 µm). Son hipótesis funcionales de estudio para definir acabado e inspección en puesto; se contrastarán físicamente si se dispone de especificación OEM. Los criterios y reglas de aceptación (`data/fabricacion/estudio-fabricacion.json`) aplican banda de guarda a todos los límites: en el plano de junta se exige `medida + U ≤ 0,05 mm` en planitud y `medida + U ≤ 1,6 µm` en Ra; en los taladros, `10,00 + U ≤ diámetro ≤ 10,15 − U` mm con U ≤ 0,005 mm y posición `medida + U ≤ 0,20 mm` con U ≤ 0,02 mm. Las aristas de las 14 bocas y el contorno de junta se desbarban en intervalo [−0,20; 0,0] mm conforme a UNE-EN ISO 13715:2019, asegurando bordes sin filo cortante ni desprendimiento de virutas hacia el tren de válvulas. Para la limpieza acuosa se adopta una masa residual extraíble ≤3,0 mg/tapa (conforme a ISO 16232), intermedia entre culata (5 mg) y cigüeñal (1 mg). El Ra ≤0,20 µm queda en apoyos y muñequillas del cigüeñal. Cierres, distribución, extremos y taladros de culata no reciben un Ra de familia: la tabla no se lo asigna, y copiar el de otra zona lo convertiría en objetivo.
 
 La reserva de rectificado es 0,30±0,05 mm radial y el recentrado máximo
 0,10 mm: retirada local extrema de 0,15–0,45 mm. Una capa previa hipotética

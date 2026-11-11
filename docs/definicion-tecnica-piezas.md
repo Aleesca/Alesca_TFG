@@ -170,15 +170,23 @@ La revisión P-CIG-5-B, geométrica 2 (`data/definicion-piezas/resultados/revisi
 | Entrega | [Tapa Culata.step](../data/cad/CAD%20-%20Piezas/Tapa%20Culata.step), un sólido. Medición de referencia (`data/fabricacion/tapa-culata-solido-2026-11-07.json`); sus índices solo valen para esa importación |
 | Material | EN 1706 AC-46000-D-F, aluminio inyectado a alta presión en estado F. Densidad nominal 2,75 kg/dm³, volumen de entrega 2.029,33 cm³ y masa nominal aproximada 5,58 kg |
 | Entrada | [Preforma de tapa](../data/cad/estudio/preforma-tapa-culata-estudio.step): 1,5 mm de reserva en las caras mecanizadas. Medición de preforma (`data/fabricacion/tapa-culata-preforma-2026-11-07.json`), con entrega contenida |
-| Mecanizado de junta | Nueve caras coplanarias de unión con culata; su normal es (0; sen 8°; cos 8°). La reserva se añade hacia el exterior |
-| Fijaciones | Siete taladros pasantes de entrada Ø7 que se terminan a Ø10; profundidad de entrada 11,5 mm |
-| Superficies conservadas | Diámetros Ø11, Ø160 y Ø180 y restantes paredes conservan la geometría de entrega. No inferir funciones de bujía, aceite o sensor ni añadir ranuras o roscas |
+| Mecanizado de junta | Nueve caras coplanarias de unión con culata; su normal es (0; sen 8°; cos 8°). Cota mecanizada N·x = 82,141 mm (sobreespesor 1,5 mm retirado). Tolerancia de planitud global ≤ 0,05 mm y posición nominal ±0,10 mm respecto a apoyos A |
+| Fijaciones | Siete taladros pasantes de entrada Ø7 terminados a Ø10 H11 (+0,15/0 mm), profundidad de corte 12,5 mm (11,5 mm de pieza más 0,5 mm de entrada y 0,5 mm de salida). Tolerancia geométrica de localización Ø0,20 mm respecto a A|B|C |
+| Textura y rugosidad | Plano de junta mecanizado con fresa R245: Ra ≤ 1,6 µm (U ≤ 0,2 µm). Paredes de los siete taladros mandrinados con CoroBore 824 XS: Ra ≤ 3,2 µm (U ≤ 0,3 µm) |
+| Aristas y desbarbado | Matado de bordes según UNE-EN ISO 13715:2019 en intervalo [−0,20; 0,0] mm, sin rebaba cortante, viruta adherida ni redondeo destructivo de las caras de junta |
+| Limpieza final | Residuo particulado extraíble según ISO 16232: masa total ≤ 3,0 mg/tapa (U ≤ 0,3 mg); ninguna partícula metálica ≥ 100 µm ni no metálica ≥ 200 µm |
+| Control y liberación | 100 % en línea: calibres pasa/no pasa Ø10, mármol/comparadores para planitud, rugosímetro en junta e inspección visual de aristas y secado. Auditoría CMM cada 20 piezas y gravimétrica cada 300 piezas |
+| Superficies conservadas | Diámetros Ø11, Ø160 y Ø180 y restantes paredes conservan la geometría de entrega en bruto HPDC, bajo tolerancias generales de fundición ISO 8062-3. No inferir funciones de bujía, aceite o sensor ni añadir ranuras o roscas |
 
 La ficha Raffmetal de AC-46000 (`data/fabricacion/fuentes/definicion-piezas/tapa-culata-raffmetal-2026-11-07.json`)
 respalda la densidad nominal; no identifica esta pieza ni convierte propiedades
 informativas en garantías del suministro. El material genérico «Acero» y sus propiedades de importación no son la
 especificación del caso. La reserva es decisión geométrica del estudio;
 los ejemplos de ISO 8062-3 no asignan automáticamente un grado a esta tapa.
+Los requisitos dimensionales, geométricos, de rugosidad, aristas y limpieza arriba tabulados
+son decisiones funcionales del TFG para garantizar estanqueidad con la junta elastomérica,
+paso libre de tornillería sin acuñamiento y ausencia de contaminantes hacia la distribución;
+no se atribuyen tolerancias OEM inexistentes.
 La consulta normativa archivada (`data/fabricacion/fuentes/definicion-piezas/tapa-culata-aenor-2026-11-07.json`)
 conserva alcance, designación y límites, sin atribuirle a la norma la elección de pieza.
 La pieza de entrega es la que apoya en la culata; la reserva no forma parte
