@@ -417,8 +417,9 @@ El programa de producción exige **300.000 piezas buenas/año de cigüeñal**,
 con apertura BASE común de 5.640 h/año (67,68 s por pieza buena). Con la
 hipótesis propia de calidad η = 0,9906 y reserva binomial de rechazo, el
 proceso requiere alimentar **303.461 preformas forjadas de 42CrMo4 +QT**.
-Se adoptan como hipótesis de dimensionamiento una disponibilidad de máquina
-de 0,85 y una fracción de tiempo manual utilizable de 0,85.
+Se adoptan como hipótesis de dimensionamiento de estudio una disponibilidad de
+máquina de 0,85 y una fracción de tiempo manual utilizable de 0,85. Este cálculo
+no acredita esa producción ni cualifica físicamente los equipos.
 
 La dotación de puestos para cubrir la cadencia objetivo con pérdidas resulta:
 
@@ -436,53 +437,54 @@ La dotación de puestos para cubrir la cadencia objetivo con pérdidas resulta:
 | Lavado por lotes (cesta de seis) | CIG-06 | 33,667 s/pieza | 1 | 1 |
 | Control final y protección | CIG-07 | 540,000 s/pieza | 8 | 10 |
 
-El **torno excéntrico CIG-02M** es el cuello de botella crítico de la planta,
-con 106 puestos con pérdidas. Su ciclo consume el premecanizado hasta Ø60,6 mm
-a 240 rpm sobre la envolvente funcional M-R1, dejando 0,30±0,05 mm radiales
-de sobreespesor para inducción y rectificado; no asume acabado a Ø60,0 mm.
-La inducción cuenta 807,914 s de ciclo en máquina. El revenido en horno
-conserva **R de estudio = 7.200 s** repartidos en cinco tramos temporales
-(carga, calentamiento, permanencia continua ≥ 3.600 s a 150–180 °C en aire,
-enfriamiento exterior y descarga); se gestiona como instalación térmica por
-lotes o túnel continuo, sin asignarlo como ocupación de la máquina de temple.
+El **torno excéntrico CIG-02M** es el cuello de botella de la línea,
+con 106 puestos con pérdidas. Su tiempo consume la residencia de estudio de
+5.973,833 s del premecanizado hasta Ø60,6 mm a 240 rpm con la envolvente
+funcional M-R1, dejando 0,30±0,05 mm radiales de sobreespesor para inducción
+y rectificado. Su tiempo adoptable permanece vacío; no se selecciona torno,
+no se sube el apriete para compensar déficit de par del corte pesado, no se
+toman las rpm sin contrapeso como velocidad admisible y se separa el escenario
+de acabado a Ø60,0 mm. La repetibilidad de transferencia y descarga queda
+como ensayo físico fuera de este cierre.
 
-El lavado final CIG-06 utiliza 202 s por ciclo para una cesta de seis
-cigüeñales (33,667 s/pieza). Se prevé un puesto de lavado capaz de procesar
-la cadencia de planta, respaldado por un buffer de acumulación para la
-formación del lote.
+La inducción cuenta 807,914 s de ciclo en máquina sin seleccionar ficha comercial.
+El revenido en horno conserva el **R de estudio = 26.664,863 s** (suma de carga,
+calentamiento, permanencia continua ≥ 3.600 s a 150–180 °C en aire, enfriamiento
+exterior y descarga para una pieza). R no es un ciclo medido, no ocupa la máquina
+de inducción y no fija el número de hornos.
+
+El lavado final CIG-06 utiliza 202 s por ciclo para una cesta de seis cigüeñales
+(ocupación equivalente 202/6 s = 33,667 s/pieza). Se prevé un puesto de lavado
+capaz de absorber la cadencia, sin que una cesta para seis signifique seis lavadoras.
 
 ### Integración de la línea de cigüeñal en el emplazamiento
 
-La implantación espacial del cigüeñal queda estructurada en un flujo lineal
-con segregación física entre zonas sucias, térmicas y limpias:
+La implantación espacial del cigüeñal estructura el flujo en un recorrido funcional
+lineal con separación entre áreas sucias, térmicas y limpias:
 
-1. **Zona de mecanizado previo (sucia):** recepción de preformas forjadas,
-   tornos de extremos (16 puestos), tornos de apoyos (9 puestos), batería
-   de tornos excéntricos (106 puestos, con módulo unitario de 7×5 = 35 m²
-   por torno, totalizando 3.710 m² organizados en células dobles con pasillos
-   de 3 m para carga y evacuación de virutas), centros de taladrado profundo
-   (9 puestos, 25 m² c/u) y bancos de desbarbado/conductos (18 puestos,
-   12 m² c/u). Requiere red de recogida de viruta pesada de acero 42CrMo4
-   segregada del aluminio, y central de recirculación y filtrado de taladrina.
-2. **Interfaz de desengrase y zona térmica:** desengrase intermedio para
-   eliminar virutas y refrigerante combustible antes del tratamiento térmico.
-   Batería de 15 puestos de inducción (convertidor 100–400 kW, bobinas
-   inductoras y cuba de temple polimérico PAG al 5–10%), horno de revenido
-   continuo/estático y túnel de enfriamiento controlado en aire. El módulo
-   térmico se aísla con ventilación forzada para extracción de vahos.
-3. **Zona de acabado y rectificado:** 18 rectificadoras orbitales CBN con
-   módulo de 6×5 = 30 m² (540 m²), equipadas con lunetas de apoyo, filtración
-   fina de aceite o emulsión de rectificado y apantallamiento acústico.
-4. **Zona de equilibrado y lavado:** 9 equilibradoras dinámicas (15 m² c/u)
-   con fresado de corrección integrado, seguidas del buffer de acumulación
-   de lotes y la lavadora por lotes CIG-06 (49 m² con zona de maniobra).
-   Para llegadas a la lavadora con intervalo medio a = 67,68 s, la espera
-   media de formación del lote de seis es de 2,5a ≈ 169 s (máximo 5a ≈ 338 s);
-   se dimensiona un buffer de rodillos de 12 posiciones (dos cestas).
+1. **Envolvente de CIG-02M y puestos de mecanizado previo:** solo el torno
+   excéntrico CIG-02M dispone de envolvente geométrica de dibujo (longitud entre
+   platos ≥ 900 mm, volteo sobre bancada mayor que Ø523,555 mm y sobre carro
+   ≥ 380 mm, dos anillos Ø180 mm con carcasas Ø240 mm y estación M-R1 con brida
+   Ø80 mm). Las demás filas de mecanizado (extremos, apoyos, taladrado profundo
+   y bancos de conductos) representan la función sin fijar caja de puesto; una
+   ficha de catálogo o comparador no aporta huella instalada ni carga admisible.
+   El sector previo requiere canaletas de evacuación de viruta pesada de acero
+   42CrMo4, segregada de las corrientes de viruta de fundición y aluminio.
+2. **Interfaz de desengrase y zona térmica:** parada de desengrase y secado
+   previo para garantizar ausencia total de viruta o refrigerante antes de entrar
+   a la zona térmica. Batería de puestos de inducción localizada y hornos de
+   revenido con extracción de humos y vahos, separada de las zonas de mecanizado.
+3. **Zona de acabado y rectificado CBN:** rectificadoras orbitales CIG-04
+   dispuestas en batería con lunetas y microfiltración dedicada de refrigerante,
+   sin que la muela Ø650 mm defina por sí sola la huella de la máquina.
+4. **Zona de equilibrado y lavado final:** equilibradoras dinámicas (manteniendo
+   como requisito conjunto de medida, sujeción y nueva medida, sin asumir que el
+   residual calculado sea el valor de liberación) y buffer de formación de lote
+   para la lavadora CIG-06. Con intervalo medio de llegada a = 67,68 s, la espera
+   media de formación del lote de seis piezas es 2,5a ≈ 169 s (máximo 5a ≈ 338 s).
 5. **Zona limpia y expedición:** control tridimensional final CMM y metrología
-   de liberación CIG-07 (10 puestos, 15 m² c/u), aceitado protector
-   anticorrosión y carga en bastidores protegidos con cunas elastoméricas
-   hacia el almacén de producto terminado.
+   de liberación CIG-07, aceitado anticorrosión y carga en bastidores protegidos.
 
 El contraste externo del criterio usa [Cesarotti y otros, diseño de sistemas con OEE](https://doi.org/10.5772/56089):
 carga anual dividida entre tiempo disponible por equipo, con las pérdidas
