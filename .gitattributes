@@ -1,3 +1,4 @@
 *.pdf binary
+/data/cad/herramientas/*.stp binary
 /.githooks/* text eol=lf
 /scripts/fuentes.sh text eol=lf
