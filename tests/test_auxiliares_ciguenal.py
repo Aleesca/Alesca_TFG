@@ -23,6 +23,9 @@ def test_el_inventario_no_inventa_tiempos_ni_consume_acabado():
     assert inv["duraciones_s"] is None
     assert inv["eventos"]["cambios_a_plaquita_08_PM_consumidos"] == 0
     assert inv["eventos"]["relevos_MR1_180_grados"] == 71
+    assert inv["eventos"]["relevos_MR1_retorno_estado_inicial"] == 1
+    assert inv["cierre_ciclo_repetitivo"]["distancia_axial_centros_interna_mm"] == 684
+    assert inv["cierre_ciclo_repetitivo"]["distancia_axial_cierre_mm"] == 228
     assert math.isclose(inv["distancia_radial_R3_total_mm"] / (240 / 60), 2412)
 
 

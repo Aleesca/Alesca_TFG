@@ -52,6 +52,7 @@ def inventario():
             "salidas_R3_de_Rc33_a_Rc100": n,
             "entradas_R3_de_Rc100_a_Rc33": n,
             "relevos_MR1_180_grados": sum(s["relevo_previo"] for s in secuencia),
+            "relevos_MR1_retorno_estado_inicial": 1,
             "transferencias_pareja_anillos": sum(
                 s["transferencia_anillos_previa"] for s in secuencia
             ),
@@ -73,6 +74,14 @@ def inventario():
             "M4→M2: transferir a 2–3; sostener antes de desbloquear correderas; cambiar +44→−44 mm, bloquear, ajustar contrapesos y comprobar ejes/fase.",
             "M2→M3: cerrar anillo 4 antes de abrir 2; quedan 3–4. Mantener ambos extremos capturados.",
         ],
+        "cierre_ciclo_repetitivo": {
+            "estado_final": "M3; fase 180 grados; anillos 3–4; signo M-R1 −",
+            "estado_inicial_siguiente": "M1; fase 0 grados; anillos 1–2; signo M-R1 +",
+            "actuaciones": "Restablecer el signo M-R1, la fase, la disposición de anillos y la posición axial; coordinar con descarga y carga. El orden, solapes y duraciones no están definidos.",
+            "distancia_axial_centros_interna_mm": 342 + 228 + 114,
+            "distancia_axial_cierre_mm": 228,
+            "limite": "Distancias entre centros de muñequilla en el modelo, no recorrido ejecutado de máquina ni tiempo adicional. El relevo de retorno es distinto de los 71 entre semipasadas; no se suma aún a las provisiones.",
+        },
         "condiciones": [
             "En cada transferencia mantener al menos tres apoyos cerrados según la secuencia de estudio, sin añadir contrapunto.",
             "Palpar fase, excentricidad y diámetro por muñequilla; repetir referencia tras cada transferencia y antes de retirar referencias en CIG-02E.",
@@ -86,6 +95,7 @@ def inventario():
             "anillos_fase": "Dentro de manipulación provisional 420 s.",
             "metrologia": "Dentro de control provisional 360 s.",
             "08_PM": "Cambio y acabado excluidos; no descontar segundos de los 180 sin identificar su origen.",
+            "cierre_ciclo": "El retorno al estado inicial no tiene duración asignada ni puede darse por incluido en la provisión sin un desglose; no añadirlo por segunda vez si se incorpora en carga o preparación.",
         },
         "distancia_radial_R3_total_mm": 2 * n * (100 - 33),
         "velocidad_radial_media_minima_si_solo_R3_en_240s_mm_min": 2
@@ -93,7 +103,7 @@ def inventario():
         * 67
         / 240
         * 60,
-        "limite": "Los 240 s incluyen también R2 y posicionamientos: 2412 mm/min es solo un límite inferior necesario para esta secuencia, no velocidad seleccionada. Los 2 s de rampa del cálculo de par no se convierten en tiempo medido. No hay indexado final de retorno al signo + ni cambio a acabado en esta residencia.",
+        "limite": "Los 240 s incluyen también R2 y posicionamientos: 2412 mm/min es solo un límite inferior necesario para esta secuencia, no velocidad seleccionada. Los 2 s de rampa del cálculo de par no se convierten en tiempo medido ni prueban la parada orientada. La provisión no identifica el retorno al signo + ni incluye un cambio a acabado acreditado.",
         "normativa": {
             "referencia": "UNE-EN ISO 23125:2015, versión corregida 2016-03-15",
             "acceso": "https://catoute.unileon.es/view/action/uresolver.do?operation=resolveService&package_service_id=13081111650005772&institutionId=5772&customerId=5770&VE=true",

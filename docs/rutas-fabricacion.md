@@ -788,6 +788,22 @@ las transferencias de apoyos y el control de referencia; el apoyo sustituto
 toma carga antes de abrir el anterior, manteniendo los extremos capturados.
 Controlar fase, excentricidad y diámetro en cada muñequilla.
 
+La última semipasada termina en M3, fase 180°, anillos 3–4 y signo M-R1 −;
+la siguiente pieza comienza en M1, fase 0°, anillos 1–2 y signo +. El ciclo
+repetitivo necesita por tanto un relevo adicional de retorno, además de los
+71 internos, y restablecer fase, apoyos y posición. Los centros nominales
+recorren 684 mm entre muñequillas y distan 228 mm entre M3 y M1; no son por
+sí mismos una trayectoria ni un tiempo de máquina. La descarga y la carga
+pueden solaparse con parte del retorno, pero falta definir esa secuencia antes
+de asignar segundos y evitar duplicaciones.
+
+La primera capa cuenta una sola penetración radial inicial por muñequilla.
+Tras retirar e invertir para la segunda semipasada también hay que volver
+desde Rc=33 mm hasta la profundidad de trabajo. Falta comprobar si esa
+entrada recorre íntegramente el canal ya abierto y a qué velocidad puede
+hacerse; el subtotal de corte no acredita ese segundo desplazamiento y no
+procede sumarlo de nuevo como corte sin verificarlo.
+
 Las 144 entradas/salidas radiales R3 suman 9.648 mm. Para caber por sí solas
 en los 240 s provisionales exigirían al menos 2.412 mm/min de media; R2 y
 los posicionamientos todavía añadirían tiempo. No se selecciona esa velocidad.
