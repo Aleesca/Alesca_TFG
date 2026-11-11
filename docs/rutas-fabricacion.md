@@ -812,6 +812,27 @@ Se conservan 240/180/420/360 s como provisiones consumidas una sola vez;
 el inventario no se suma a ellas y no permite repartir o reducir los 180 s.
 La rampa de 2 s utilizada para calcular par no es una medición de ciclo.
 
+Para desarrollar esa secuencia se elige como arquitectura de estudio un
+accionamiento eléctrico coordinado de C1–C2 con frenado controlado por el
+propio accionamiento y retención hidráulica una vez confirmada la parada.
+Para M-R1 se elige giro por motor y enclavamiento hidráulico con dentado
+frontal, con confirmación de las dos posiciones 0°/180°. La corredera de fase
+se mueve y enclava con C detenido. El principio de giro eléctrico y bloqueo
+hidráulico existe en [torretas SAUTER](https://www.sauter-feinmechanik.com/index.php?L=2&id=26);
+el [catálogo de torreta de corona](https://www.sauter-feinmechanik.com/fileadmin/user_upload/downloads/kataloge/PI-25.3_e_view.pdf)
+advierte que los tiempos dependen del motor, utillaje y transmisión. Estas
+referencias no identifican una torreta comercial compatible con M-R1 ni un
+freno o un accionamiento de husillo dimensionados para este montaje.
+
+Con la inercia supuesta de 0,400 kg·m² y 240 rpm, la energía cinética es
+126,3 J; una rampa lineal hipotética de 2 s requiere 5,027 N·m de par inercial.
+Aplicarla también a 72 arranques y 72 paradas supondría 288 s, antes de
+asentamiento y confirmaciones. Es una comparación cinemática, no una duración
+acreditada ni un suplemento que deba sumarse a las provisiones actuales.
+Para seleccionar componentes concretos y cerrar tiempos faltan inercia y
+envolvente reales del conjunto móvil, curva de par y frenado, movimiento
+de la corredera y tiempos de bloqueo, control y movimientos bajo carga.
+
 La [UNE-EN ISO 23125:2015, versión corregida 2016-03-15](https://plataforma-aenormas-aenor-com.unileon.idm.oclc.org/pdf/UNE/N0055172),
 consultada en español el 11-11-2026 mediante
 [Catoute](https://catoute.unileon.es/view/action/uresolver.do?operation=resolveService&package_service_id=13081111650005772&institutionId=5772&customerId=5770&VE=true),
