@@ -497,6 +497,15 @@ Para comprobar el acceso hace falta una representación montada fiable y su
 recorrido respecto a pieza, labio y amarre: sin ella no se puede distinguir
 una trayectoria libre de una colisión real ni justificar un tiempo específico.
 
+Una [criba exterior adicional en Fusion](../scripts/fusion_comprobar_plaquita_cig02e.py)
+usa esa pose de 87° y la misma referencia de nariz del ensayo del mango. En
+cinco posiciones del cono final entre X=−78 y −76 mm, la plaquita no invade el
+sólido objetivo; contra H4 sin desbastar interseca entre 3,764 y 4,372 mm³.
+Este último volumen incluye reserva que se pretende cortar y no identifica
+por sí solo una colisión indebida. Las muestras no comprueban el barrido ni
+las entradas, la retirada del labio o el amarre; tampoco verifican la pose
+comercial real. No se modifica el asiento a partir de esta criba.
+
 ## Cajeras y dientes de arrastre del cigüeñal
 
 La solución de fresado en desarrollo es **CoroMill Plura HD
