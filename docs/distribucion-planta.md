@@ -286,8 +286,8 @@ las filas de control final cuentan CUL-04, CIG-07 y TAP-04; esta última
 incluye la protección y salida de tapa.
 
 El recuento anterior es la referencia nominal del centro de culata.
-La sensibilidad elegida de disponibilidad 0,85 y salida buena 0,98
-(factor 0,833, sin presentarlo como OEE medido) da **45 centros**.
+La dotación con pérdidas queda pendiente del rendimiento interno investigado.
+Se retira la adopción anterior de salida buena 0,98 y sus 45 centros.
 El centro funcional es vertical con indexador A paralelo a la longitud
 de culata: acceso superior y orientación +90°/−90° para laterales, más
 las posiciones de las guías/cajas en su amarre invertido. Se reservan
@@ -296,139 +296,90 @@ no se selecciona una configuración comercial a partir del comparador.
 
 ### Balance condicionado de la tapa
 
-La tapa utiliza el programa existente: 300.000 piezas buenas/año, con
-sensibilidades 240.000 y 360.000, calendario 2025, tres turnos nominales de
-ocho horas, sin fines de semana y cierre BASE del 1 al 21 de agosto.
-Los festivos ya están incorporados en las aperturas por emplazamiento;
-no descontarlos de nuevo.
+El programa vigente exige **300.000 piezas buenas/año de culata, tapa de
+culata y cigüeñal**, sin escenarios alternativos de demanda. Se mantiene
+el calendario 2025, tres turnos nominales de ocho horas, sin fines de
+semana, cierre BASE del 1 al 21 de agosto y festivos ya descontados.
 
-El balance canónico `data/fabricacion/resultados/balance-tapa.json`,
-reproducible con `scripts/calcular_balance_tapa.py`, aplica como sensibilidad
-0,85 de disponibilidad y 0,98 de salida buena. El ciclo repetitivo de
-442,072 s más 1,2 s de preparación amortizada da **siete centros nominales
-u ocho con pérdidas** en V300000. Cinco centros solo cubrían el subtotal
-anterior de 228,85 s y no se adoptan como dotación de esta ruta.
+El rendimiento interno está pendiente de evidencia comparable. Los
+valores 1 y 0,98 no se adoptan. El [estado de la investigación](rendimiento-produccion.md)
+explica por qué los casos de fundición, defectos particulares y operaciones
+aisladas no permiten calcular una media transferible a las tres rutas.
+La disponibilidad de máquina y el tiempo manual utilizable son magnitudes
+independientes del rendimiento de piezas buenas.
 
-Se reserva como presupuesto espacial cuerpo de centro y cuna de 5×4 m,
-con 1,5 m por lateral y 2 m delante/detrás: módulo 8×8=64 m², **512 m²
-para ocho centros**. La caja es una elección conservadora de proyecto
-para los recorridos y accesos, no una dimensión de catálogo ni la copia
-de una máquina de culata seleccionada. Se descarta el cuerpo inicial
-3,5×3 m como fundamento de encaje sin comparador suficiente.
+Se conserva el ciclo preliminar de tapa de 442,072 s y la preparación de
+1.200 s por campaña de 1.000 piezas: 443,272 s de ocupación por entrada.
+La dotación para entregar 300.000 buenas depende de las entradas que
+resulte necesario procesar y queda pendiente. Los nominales de la tabla
+son límites inferiores de carga; no constituyen una adopción de éxito 1.
+Las anteriores cifras de ocho centros, 14 equivalentes manuales y sus
+superficies totales con rechazo dejan de ser resultados adoptables.
 
-Los 324 s manuales del centro representan cinco equivalentes por turno
-si se usa toda la apertura y la sobreproducción por calidad. Una fracción
-manual utilizable independiente de 0,85 eleva esa reserva a seis. Para la
-ruta de tapa completa, con operaciones finales, preparación y las cargas
-de auditoría presupuestadas como manuales, resultan 14 equivalentes por
-turno bajo ese margen. Es carga de cobertura; no plantilla contractual ni
-asignación demostrada de atención simultánea. No se reutiliza la
-disponibilidad de máquina como si midiera rendimiento del personal.
+El recurso funcional sigue siendo un centro con cuna a 8°, recorridos de
+800×700×500 mm y mesa para pieza y útil. Su módulo reservado es 8×8=64 m²:
+cuerpo 5×4 m, 1,5 m por lateral y 2 m delante/detrás, como hipótesis de
+proyecto. No selecciona una máquina comercial. Los módulos unitarios de
+operaciones finales siguen siendo banco 3×3=9 m²; lavado 7×7=49 m²,
+con cuerpo 4×3 m y bandas de 1,5/2 m; control y protección 3,5×3=10,5 m².
+No se multiplican por una dotación con rechazo mientras falte rendimiento.
 
-Entre los recursos dedicados, el centro es el cuello de botella del
-escenario V300000: ocho centros admiten 451,020 s/pieza frente a 443,272 s
-presupuestados. El margen es solo 7,748 s/pieza; superar esa cifra obliga
-a un noveno centro (+64 m²), antes de considerar otras alternativas de
-organización. No se certifica producción sin resolver las condiciones
-de envolvente y método indicadas en la ruta.
-
-Flujo propuesto: recepción común con posición segregada de tapa → centro
-de tapa → banco de desbarbado → lavado/aclarado/secado → control → protección
-y almacenamiento de terminado → expedición. Las retenciones de calidad
-se ubican junto a la detección; no atraviesan el flujo de liberadas.
-La preparación de herramientas y útiles abastece lateralmente al centro.
-
-La configuración funcional usa cuna a 8°, recorridos 800×700×500 mm y
-mesa para pieza y útil, pendientes de confrontar con el conjunto completo;
-28 kW y 18.000 min⁻¹ son una referencia funcional, no una máquina comercial
-seleccionada. Recepción,
-laboratorio, cuarentena, redes y gestión de residuos pueden compartir
-función, pero deben recibir la carga adicional antes de considerarse
-capacidad disponible. No se suma una segunda superficie completa de esos
-servicios. Se mantiene segregada la viruta de AC-46000 de las otras aleaciones.
-
-El presupuesto de operaciones finales de la [ruta de tapa](rutas-fabricacion.md#alcance-del-subtotal-y-operaciones-de-salida-de-la-tapa)
-permite reservar, en V300000 y con las pérdidas supuestas, cuatro bancos
-de desbarbado de 9 m², una lavadora de 49 m² y tres puestos de control/protección
-de 10,5 m²: **116,5 m² adicionales dedicados**, antes de centros, almacenes
-y circulación general. Los módulos son reservas de proyecto: banco 3×3 m;
-lavadora cuerpo reservado 4×3 m más 1,5 m a cada lado y 2 m delante/detrás,
-7×7 m; control 3,5×3 m con posición de retención local. No acreditan una
-implantación comercial. El comparador NOYEN de la ruta justifica revisar
-al alza el cuerpo 3×2,5 m inicialmente propuesto para lavado.
-
-Recepción se dimensiona sumando antes del techo los 420 s de las otras
-familias y 90,6 s de tapa, incluida su preparación amortizada. La carga
-común pasa a 510,6 s por juego de familias: en V300000 son ocho puestos
-nominales frente a siete, o diez frente a ocho bajo pérdidas. Se reserva
-solo el incremento: 10,5 o 21 m² con ese módulo, sin añadir una recepción
-completa de tapa. Las auditorías de laboratorio reciben cargas marginales
-de 15 s/pieza en CMM y 3 s/pieza en extracción; su absorción sigue sin
-demostrarse. La disponibilidad de máquina no es disponibilidad del personal:
-el balance declara por separado una fracción de tiempo manual utilizable
-de 0,85, también hipotética, sin deducir una plantilla contractual.
-
-Se propone lavado dedicado a tapa: las lavadoras de culata y cigüeñal
-conservan su carga existente. No se afirma incompatibilidad química sin
-ensayo ni se utiliza su capacidad como si estuviera vacante. El montaje
-de cuatro tapas y el ciclo de 210 s son hipótesis que deben validarse.
+El lavado presupone 210 s por cesta de cuatro tapas y 0,6 s/pieza de
+preparación amortizada. Su tiempo real, la eficacia de limpieza y el secado
+requieren contraste. La anterior unidad calculada con 0,98 tenía solo
+13,11 s/cesta de margen: era un escenario frágil, no capacidad demostrada.
+La distribución puede estudiar una segunda unidad (+49 m²) sin presentarla
+como selección realizada. La separación de cajas en la cesta y el acceso
+de los chorros deben verificarse junto con la receta, no solo por volumen.
 
 ### Ampliación del programa de emplazamiento por la tapa
 
-El programa incorpora una reserva preliminar `PROD-TAP` de **628,5 m²**:
-512 de centros y 116,5 de operaciones finales. Añade 21 m² marginales
-de recepción en el escenario con pérdidas, sin duplicar su bloque común.
-Las bandas locales ya están en los módulos; no volver a multiplicarlas
-como circulación general. Se reservan seis posiciones de bastidor en WIP
-de SUP-02 (dos antes del centro, dos para el lote de lavado y dos de
-reserva). Su encaje usa posiciones exclusivas dentro del bloque común,
-sin presumir que una posición esté libre ni sumar otro recinto completo.
+Flujo funcional: recepción común con posición identificada → centro de
+tapa → desbarbado → lavado/aclarado/secado → control → protección →
+almacenamiento de terminado → expedición. Las retenciones de calidad se
+sitúan junto a la detección. Laboratorio, herramientas, redes y residuos
+reciben cargas marginales; compartir función no prueba capacidad libre.
+La viruta de AC-46000 conserva su segregación de las otras aleaciones.
 
-Como hipótesis logística se conserva el estándar de 12 piezas/bastidor
-de 1,20×1,00 m, sin adoptar la variante de 24 tapas. Se estudian tres
-pisos de cuatro tapas, con separadores que apoyen en superficies
-conservadas y protejan la junta; deben verificarse tara, altura, geometría
-y carga de estantería. La masa neta de 12 tapas es aproximadamente 67 kg;
-esa masa no demuestra capacidad geométrica ni apilabilidad del retornable.
+Recepción suma las cargas antes de redondear: 420 s de las otras familias
+y 90,6 s de tapa, incluida preparación, dan 510,6 s por juego de familias.
+El límite nominal pasa de siete a ocho puestos; la dotación con rechazo
+queda pendiente. Se reserva solo el incremento con módulo de 10,5 m²,
+sin duplicar recepción. El laboratorio recibe presupuestos marginales de
+15 s/pieza en CMM y 3 s/pieza en extracción; su absorción no está demostrada.
+La fracción manual utilizable de 0,85 sigue siendo una hipótesis independiente
+de la disponibilidad de máquina y no determina una plantilla contractual.
+Se propone lavado dedicado; las otras lavadoras conservan su carga y no
+se presume capacidad libre ni incompatibilidad química sin ensayo.
 
-El cálculo reutiliza la política de entregas continuadas durante cierre,
-reserva más dos reposiciones, tres niveles de terminado, dos de entrada
-y vacíos y pasillos de 4,2 m. Para V300000 incorpora 1.607 bastidores de
-terminado, 213 de preformas y 201 vacíos de tapa. Recalcula la disposición
-conjunta en lugar de sumar un almacén aislado:
+Los seis bastidores propuestos para WIP requieren posiciones exclusivas
+en SUP-02, sin duplicar ese recinto. Se conserva la propuesta logística de
+12 tapas por bastidor de 1,20×1,00 m, tres pisos de cuatro, separadores
+sin contacto con la junta y masa neta de unas 67 kg. Tara, estructura,
+altura y estantería permanecen por validar.
 
-- Terminado de tres familias: **7.023,96 m²**, incremento de **2.212,90 m²**.
-- Entrada y vacíos con seis corrientes segregadas por posición: **2.952,00 m²**,
-  incremento de **866,28 m²**.
+La disposición selectiva segrega por posición identificada y permite
+compartir filas y columnas entre corrientes. La alternativa de columna
+completa por corriente se comprueba aparte: con dos niveles cada corriente
+consume 2×techo(bastidores/2) posiciones. No se presume capacidad útil
+por fila completa sin asignar las corrientes.
 
-Las dimensiones resultantes son 107,4×65,4 m y 65,6×45,0 m, respectivamente.
-El incremento conjunto de funciones productivas, recepción y almacenamiento
-es **3.728,68 m²** en este presupuesto. No es una nueva superficie total
-de planta: no vuelve a sumar laboratorios, herramientas, fluidos, oficinas
-o pasillos troncales. Sus cargas marginales y el encaje geométrico de los
-bloques ampliados deben comprobarse antes de declarar apta una parcela.
-La cobertura de preformas conserva el contrato anterior de piezas buenas
-equivalentes; no demuestra suministro suficiente ante rechazo de fundición.
+Los vacíos del cálculo existente corresponden al flujo de producto
+terminado: el productor usa jornadas de entrega y piezas por bastidor final.
+No deben escalarse automáticamente por rechazo interno de preformas ni
+aplicar un segundo techo a un número de bastidores ya redondeado. El ciclo
+real de retorno sigue pendiente. El rechazo de cada familia se aplicará a
+las entradas de su propia ruta cuando exista una estimación sustentada.
 
-La validación de sensibilidad al rendimiento detecta una consecuencia
-concreta: aplicando 0,98 a la entrada de tapa, dos jornadas con 235 días
-de apertura requieren 2.606 preformas, es decir, 218 bastidores frente
-a los 213 del caso de piezas buenas equivalentes. Escalar también los
-vacíos de tapa como sensibilidad conservadora da 206 bastidores. Con
-las cuatro corrientes anteriores conservadas, la carga conjunta es de
-1.252 posiciones frente a las 1.248 de la disposición anterior: faltan
-cuatro. La disposición recalculada reserva 2.999,22 m² y 1.260 posiciones,
-47,22 m² adicionales al caso de tres familias sin ese rechazo.
-Este caso se conserva en `data/fabricacion/resultados/validacion-tapa.json`;
-no demuestra rendimiento real de fundición ni ciclo de retorno de vacíos,
-ni sustituye silenciosamente el caso base. Su adopción exige mantener
-coherentes suministro, calidad y retornables de las tres familias.
-
-El anexo canónico de ampliación está en `/ampliacion_almacenamiento_V300000`
-del balance de tapa. La envolvente histórica de dos familias se conserva
-como antecedente; su plano no representa la ampliación hasta que se
-redibujen esos bloques. El presupuesto permite trasladar la tapa al
-emplazamiento sin presentar el encaje físico como ya validado.
+El almacén de terminado de tres familias conserva el presupuesto de
+7.023,96 m² (107,4×65,4 m) para 1.607 bastidores por familia: responde a
+la demanda buena y a la política de entregas, no al rendimiento interno.
+La cobertura de entradas y la ampliación productiva total quedan pendientes;
+la antigua disposición de entrada de 2.952 m² solo es un límite de piezas
+buenas equivalentes. No acredita suministro suficiente ni permite cerrar
+la superficie total de la planta. El anexo canónico está en el balance de
+tapa y se vincula desde el programa común. Los encajes históricos de dos
+familias no validan la ampliación de tres familias.
 
 ### Reserva espacial de CUL-01
 
@@ -437,7 +388,7 @@ Se asigna como hipótesis de proyecto un cuerpo de centro e indexador de
 son 1,5 m a cada lado y 2 m delante/detrás. El módulo es **8×8 m = 64 m²**;
 no se aplica un multiplicador de superficie ni se atribuye esta caja a
 un fabricante. Los resultados de recuento-puestos.json (`data/fabricacion/resultados/recuento-puestos.json`)
-dan **2.432 m² para 38 centros**, o **2.880 m² para la sensibilidad de 45**.
+dan **2.432 m² para el límite nominal de 38 centros**; la superficie con rechazo está pendiente.
 Incluyen cuerpo, acceso, servicio y carga locales. Se cuentan aparte
 bancos, lavado, control, almacenes y pasillos troncales. La antigua
 referencia espacial MAG no se suma como otro parque de CUL-01.

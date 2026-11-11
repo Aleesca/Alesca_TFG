@@ -9,6 +9,36 @@ from calcular_almacenamiento_preliminar import disponer
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def dimensionar_corrientes(rendimientos, dias_productivos, dias_entrega, disposicion):
+    """Vacíos del flujo de terminado; no aplicarles rechazo interno de preformas."""
+    corrientes = []
+    for familia, rendimiento in rendimientos.items():
+        if not 0 < rendimiento <= 1:
+            raise ValueError("El rendimiento debe estar entre cero y uno")
+        preformas = math.ceil(300000 / dias_productivos * 2 / rendimiento)
+        corrientes.extend(
+            [
+                {"id": f"preformas_{familia}", "bastidores": math.ceil(preformas / 12)},
+                {
+                    "id": f"vacios_terminado_{familia}",
+                    "bastidores": math.ceil(300000 / dias_entrega * 2 / 12),
+                },
+            ]
+        )
+    demanda = sum(c["bastidores"] for c in corrientes)
+    columnas = sum(math.ceil(c["bastidores"] / 2) for c in corrientes)
+    return {
+        "rendimientos_hipotesis": rendimientos,
+        "corrientes": corrientes,
+        "demanda_posiciones": demanda,
+        "por_posicion_exclusiva": disponer(demanda, 1, 2, 4.2, disposicion),
+        "posiciones_requeridas_si_columna_exclusiva": 2 * columnas,
+        "por_columna_exclusiva_sensibilidad": disponer(
+            2 * columnas, 1, 2, 4.2, disposicion
+        ),
+    }
+
+
 def calcular():
     balance = datos.load(ROOT / "data/fabricacion/resultados/balance-tapa.json")
     config = datos.load(ROOT / "data/emplazamiento/almacenamiento-preliminar.json")
@@ -21,18 +51,14 @@ def calcular():
         if f["entregas"] == "ENTREGAS_CONTINUADAS" and f["cobertura_jornadas"] == 2
     )
     ampliacion = balance["ampliacion_almacenamiento_V300000"]
-    calidad = balance["sensibilidad_salida_buena"]
     dias = entrada["jornadas_productivas_referencia"]
-    preformas = math.ceil(300000 / dias * 2 / calidad)
-    bastidores_preformas = math.ceil(preformas / 12)
-    # Sensibilidad conservadora; el ciclo real de retorno de vacíos no está medido.
-    vacios = math.ceil(ampliacion["vacios_bastidores_tapa"] / calidad)
-    corrientes_anteriores = 2 * (
-        entrada["preformas_bastidores_por_familia"]
-        + entrada["vacios_bastidores_por_familia"]
+    reserva = datos.load(ROOT / config["reserva"])
+    dias_entrega = next(
+        e["jornadas_entrega"]
+        for e in reserva["escenarios"]
+        if e["escenario"] == "ENTREGAS_CONTINUADAS"
     )
-    demanda = corrientes_anteriores + bastidores_preformas + vacios
-    nuevo = disponer(demanda, 1, 2, 4.2, config["disposicion"])
+    escenarios_stock = {}
     capacidad_anterior = ampliacion["entrada_y_vacios_tres_familias"][
         "capacidad_bastidores"
     ]
@@ -62,7 +88,7 @@ def calcular():
                 "volumen_interseccion_maximo_cm3": 0,
                 "metodo": "TemporaryBRepManager, copias transitorias del cabezal en contexto del ensamblaje. Giro X=180°, punta en z80.141/86.391/92.641 de cada uno de los siete ejes. Desplazamiento conservador del cabezal 1 mm hacia cada zapata JA; intersección con cilindros Ø12x20, JA2 revisado. No se modifica el documento.",
             },
-            "resultado": "Sin intersección en las posiciones examinadas del primer montaje CXS-06-06 ajustado a Ø8.",
+            "resultado": "Sin intersección en las muestras registradas del cabezal desplazado 1 mm hacia cada zapata. El STEP contiene CXS-06-06 aproximadamente a Ø6; este desplazamiento conservador no constituye un reglaje real a Ø8.",
             "no_cubre": [
                 "barrido continuo y rotación completa del conjunto",
                 "barra CXS-06-08 y sus dos reglajes",
@@ -87,25 +113,19 @@ def calcular():
             "R100": {"poses": 12, "poses_con_interseccion": 0, "volumen_maximo_cm3": 0},
             "metodo": "Fusion TemporaryBRepManager. Los 17 cuerpos en contexto de ensamblaje, giro X=180°, vértice axial más adelantado z=-65.6549715523898 colocado en z82.141. Centro de fresa alrededor de JI1 cada30°; zapata cilíndrica Ø12x20 en contacto con preforma z80.6411791497615. Intersecciones temporales, sin alterar modelo.",
             "resultado": "R90 invalidado para la colocación examinada; trayectoria de estudio revisada a R100 y ciclo recalculado.",
+            "revision_datum_axial": "Referencia aproximada anterior incorrecta: el frente preciso del STEP está en z=-63.57109373048873 y el CRP en z=-63.00506062604 mm. Las intersecciones anteriores no prueban una pose de mecanizado de la junta. Repetir en Fusion con datum corregido antes de validar la pasada axial.",
             "limite": "No simula rotación continua, husillo o portafresa ni valida el datum NC de corte; radio máximo de vértices no es certificado de envolvente de giro. El montaje exportado no incluye portafresa.",
         },
         "entrada_y_vacios_con_rechazo_hipotetico": {
             "volumen_bueno": 300000,
             "dias_apertura": dias,
+            "dias_entrega": dias_entrega,
             "cobertura_jornadas": 2,
-            "salida_buena": calidad,
-            "preformas_tapa": preformas,
-            "bastidores_preformas_tapa": bastidores_preformas,
-            "bastidores_vacios_tapa_sensibilidad": vacios,
-            "demanda_total_bastidores": demanda,
+            "rol_vacios": "Retornables del flujo de producto terminado, conforme a calcular_politica_entrada: piezas_por_bastidor_final y jornadas_entrega. No escalan por rechazo interno. El retorno real permanece por validar.",
             "capacidad_disposicion_anterior": capacidad_anterior,
-            "deficit_posiciones": max(0, demanda - capacidad_anterior),
-            "disposicion_recalculada": nuevo,
-            "incremento_sobre_disposicion_tres_familias_sin_rechazo_m2": nuevo[
-                "superficie_m2"
-            ]
-            - ampliacion["entrada_y_vacios_tres_familias"]["superficie_m2"],
-            "limite": "Sensibilidad de tapa sobre las cuatro corrientes anteriores conservadas. No valida rechazo real de fundición, rendimientos de otras familias, retorno o tara del bastidor. No cambia silenciosamente el caso de piezas buenas equivalentes.",
+            "escenarios": escenarios_stock,
+            "estado": "pendiente_de_rendimientos_investigados_por_familia",
+            "limite": "No se ejecutan escenarios de rendimiento1 o0.98. Segregación por posición exclusiva; la alternativa de columna exclusiva queda disponible para recalcular con los rendimientos que se justifiquen. No valida tara, retorno ni implantación.",
         },
         "aceptacion": {
             "estado": "no_validable_sin_requisitos_de_producto_y_ensayos",

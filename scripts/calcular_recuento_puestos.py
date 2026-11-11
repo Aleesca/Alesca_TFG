@@ -109,10 +109,8 @@ def calcular(ruta, tapa, calendario, operaciones, balance_tapa):
     module = operaciones["dimensionamiento_culata"]
     width = module["cuerpo_reservado_m"][0] + sum(module["bandas_laterales_m"])
     length = module["cuerpo_reservado_m"][1] + sum(module["bandas_frontal_posterior_m"])
-    factor = module["sensibilidad_disponibilidad"] * module["sensibilidad_salida_buena"]
-    sensitivity_units = numero_unidades(
-        culata["residencia_equivalente_s_pieza"] / factor, horas
-    )
+    factor = None
+    sensitivity_units = None
     return {
         "estado": "recuento_nominal_de_estudio_no_dotacion_industrial",
         "piezas_buenas_anuales_por_familia": VOLUMEN,
@@ -131,7 +129,7 @@ def calcular(ruta, tapa, calendario, operaciones, balance_tapa):
             "total_nominal_m2": width * length * culata["unidades_nominales"],
             "factor_sensibilidad_elegido": factor,
             "unidades_sensibilidad": sensitivity_units,
-            "total_sensibilidad_m2": width * length * sensitivity_units,
+            "total_sensibilidad_m2": None,
             "limite": "Solo CUL-01: cuerpo, servicio y carga local. No incluye bancos, lavado, control, almacenes ni pasillos troncales. No sumar la celula anterior de MAG como otro parque. Sensibilidad elegida, no OEE medido.",
         },
         "R": {
@@ -144,7 +142,7 @@ def calcular(ruta, tapa, calendario, operaciones, balance_tapa):
         },
         "limites": [
             "Apertura BASE nominal más exigente entre los calendarios existentes; no elige emplazamiento ni actualiza sus resultados.",
-            "Sin pérdidas de disponibilidad, velocidad o calidad. Tapa incluye preparación por campaña de 1000 piezas; las demás filas conservan su contrato anterior. El nominal supone que las 300000 piezas procesadas son buenas; no demuestra esa producción.",
+            "Nominales como límites inferiores de carga, no adopción de rendimiento1. Dotación con rechazo pendiente de investigación empírica. Tapa incluye preparación por campaña de 1000 piezas; las demás filas conservan su contrato anterior.",
             "CUL-01.3 usa las huellas funcionales completas de escape y admision, la preforma de juntas y cuatro pasadas de estudio con plato funcional de 63 mm; no consume los 12 s del desahogo antiguo ni el tiempo rectangular de ToolGuide.",
             "CIG-02M consume 5973,833 s hasta Ø60,6 mm; no incorpora el antecedente axial ni el acabado a Ø60,0 mm. Su tiempo adoptable sigue vacío.",
             "Lavado CIG: 202 s por lote de seis; tapa: 210 s por lote de cuatro. No añaden espera de formación a ocupación. Recepción común suma CUL-R, CIG-R y TAP-R antes del techo. Tiempos de tapa son hipótesis condicionadas a validación y a las envolventes de herramienta y útil.",

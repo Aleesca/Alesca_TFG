@@ -14,10 +14,11 @@ Las hipótesis de estudio no son prestaciones verificadas.
 
 ## Alcance
 
-La planta de esta comparación procesa y controla culata y cigüeñal, con sus
-auxiliares. El volumen es una variable de escenario: V240000, V300000 y V360000
-representan 240.000, 300.000 y 360.000 piezas buenas/año por familia. V300000
-es la referencia actual, no una obligación para futuros escenarios. El montaje y el ensayo del
+La planta procesa y controla culata, tapa de culata y cigüeñal, con sus
+auxiliares. La demanda exigida es de 300.000 piezas buenas/año por familia.
+Se retiran los escenarios alternativos de 240.000 y 360.000 piezas buenas.
+Las entradas dependen del rendimiento interno, aún pendiente de justificar.
+El montaje y el ensayo del
 motor quedan fuera del dimensionado y de la comparación, conforme a la
 [frontera de trabajo](criterio-inicial-modelado-evaluacion.md#alcance-del-estudio).
 
@@ -65,15 +66,14 @@ comparacion-criterios.json (`data/emplazamiento/comparacion-criterios.json`).
 ## Escenarios de producción
 
 escenarios-produccion.json (`data/emplazamiento/escenarios-produccion.json`)
-identifica volúmenes, entradas y recursos paralelos de estudio. Su
+identifica la única demanda vigente y recursos paralelos de estudio. Su
 resultado (`data/emplazamiento/resultados/escenarios-produccion.json`) recalcula
 cadencia, fracción efectiva necesaria y almacén con las mismas hipótesis para
 las cuatro candidaturas. Conserva las reservas conceptuales de producción y
 auxiliares; no escala dotación ni superficie productiva por volumen sin ciclos
-y equipos justificados. Solo V300000 tiene los encajes conceptuales actuales.
-Los otros escenarios contrastan áreas, sin heredar la comprobación geométrica.
-El volumen mayor requiere revisar la nave inicial: superar su área no acredita
-que sea imposible otra distribución en la misma parcela.
+y equipos justificados. V300000 conserva los encajes conceptuales históricos;
+la ampliación a tres familias y las entradas con rechazo siguen pendientes.
+Las sensibilidades de recursos y almacenamiento mantienen la misma demanda.
 
 ## Almacenamiento
 

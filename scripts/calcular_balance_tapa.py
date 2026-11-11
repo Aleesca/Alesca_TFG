@@ -107,7 +107,7 @@ def main():
         c["horas_nominales"] for c in cadencias if c["escenario_calendario"] == "BASE"
     )
     manual = sum(filas[i] for i in (0, 2, 4, 6, 8, 10))
-    factor = 0.85 * 0.98
+
     config_almacen = datos.load(
         ROOT / "data/emplazamiento/almacenamiento-preliminar.json"
     )
@@ -199,35 +199,29 @@ def main():
     for volumen in datos.load(ROOT / "data/emplazamiento/calendario-2025.json")[
         "volumenes_por_familia"
     ]:
+        if volumen != 300000:
+            raise ValueError("Solo se admite la demanda vigente de 300000 por familia")
         takt = horas * 3600 / volumen
-        nominal = math.ceil(subtotal / takt)
-        sensibilidad = math.ceil(subtotal / (takt * factor))
         escenarios.append(
             {
                 "piezas_buenas_anuales": volumen,
                 "intervalo_objetivo_s": takt,
-                "centros_minimos_con_subtotal_nominal": nominal,
-                "centros_minimos_con_subtotal_y_perdidas": sensibilidad,
-                "ciclo_maximo_para_esos_centros_con_perdidas_s": sensibilidad
-                * takt
-                * factor,
-                "margen_sobre_subtotal_s": sensibilidad * takt * factor - subtotal,
-                "trabajo_manual_minimo_equivalentes_por_turno": math.ceil(
-                    manual / (takt * 0.98 * 0.85)
-                ),
+                "rendimiento_adoptado": None,
+                "entradas_anuales": None,
+                "estado": "pendiente_de_rendimiento_empirico_comparable",
+                "centros_minimos_con_subtotal_nominal": math.ceil(subtotal / takt),
+                "centros_minimos_con_subtotal_y_perdidas": None,
+                "ciclo_maximo_para_esos_centros_con_perdidas_s": None,
+                "margen_sobre_subtotal_s": None,
+                "trabajo_manual_minimo_equivalentes_por_turno": None,
                 "operaciones_finales": [
                     {
                         "id": op["id"],
                         "unidades_dedicadas_nominales": math.ceil(
                             op["ocupacion_con_preparacion_s_pieza"] / takt
                         ),
-                        "unidades_dedicadas_con_perdidas": math.ceil(
-                            op["ocupacion_con_preparacion_s_pieza"] / (takt * factor)
-                        ),
-                        "reserva_dedicada_con_perdidas_m2": math.ceil(
-                            op["ocupacion_con_preparacion_s_pieza"] / (takt * factor)
-                        )
-                        * op["modulo_m2"],
+                        "unidades_dedicadas_con_perdidas": None,
+                        "reserva_dedicada_con_perdidas_m2": None,
                     }
                     for op in finales
                     if op["id"] != "TAP-R"
@@ -240,52 +234,13 @@ def main():
                         (420 + finales[0]["ocupacion_con_preparacion_s_pieza"]) / takt
                     )
                     - math.ceil(420 / takt),
-                    "incremento_puestos_con_perdidas": math.ceil(
-                        (420 + finales[0]["ocupacion_con_preparacion_s_pieza"])
-                        / (takt * factor)
-                    )
-                    - math.ceil(420 / (takt * factor)),
+                    "incremento_puestos_con_perdidas": None,
                 },
-                "manual_finales_s_pieza_con_preparacion": sum(
-                    op["manual_s_pieza"]
-                    + op["preparacion_s_campana"] / LOTE_PREPARACION
-                    for op in finales
-                ),
-                "centros_ciclo_preliminar_con_perdidas": math.ceil(
-                    (
-                        mecanizado["ciclo_s"]
-                        + preparacion_centro_s_campana / LOTE_PREPARACION
-                    )
-                    / (takt * factor)
-                ),
-                "superficie_centros_preliminar_m2": 64
-                * math.ceil(
-                    (
-                        mecanizado["ciclo_s"]
-                        + preparacion_centro_s_campana / LOTE_PREPARACION
-                    )
-                    / (takt * factor)
-                ),
-                "presencia_manual_centro_sin_margen_personal": math.ceil(
-                    (
-                        mecanizado["manual_s"]
-                        + preparacion_centro_s_campana / LOTE_PREPARACION
-                    )
-                    / (takt * 0.98)
-                ),
-                "equivalentes_manuales_ruta_con_margen_independiente": math.ceil(
-                    (
-                        mecanizado["manual_s"]
-                        + preparacion_centro_s_campana / LOTE_PREPARACION
-                        + sum(
-                            op["manual_s_pieza"]
-                            + op["preparacion_s_campana"] / LOTE_PREPARACION
-                            for op in finales
-                        )
-                        + 18
-                    )
-                    / (takt * 0.98 * 0.85)
-                ),
+                "centros_ciclo_preliminar_con_perdidas": None,
+                "superficie_centros_preliminar_m2": None,
+                "presencia_manual_centro_sin_margen_personal": None,
+                "equivalentes_manuales_ruta_con_margen_independiente": None,
+                "limite": "Los nominales son límites inferiores de carga, no adopción de rendimiento1 ni dotación para la salida buena requerida.",
             }
         )
     config_planta["programa_comun"]["ampliacion_tapa"] = {
@@ -302,7 +257,7 @@ def main():
         indent=2,
     )
     resultado = {
-        "estado": "dimensionamiento_preliminar_condicionado_a_validacion",
+        "estado": "pendiente_de_rendimiento_con_demanda_unica_300000",
         "fuentes": [fuente, calendario, "data/emplazamiento/calendario-2025.json"],
         "huellas_sha256": {
             p: datos.digest(ROOT / p)
@@ -343,7 +298,7 @@ def main():
         },
         "preparacion_centro_s_campana": preparacion_centro_s_campana,
         "sensibilidad_disponibilidad": 0.85,
-        "sensibilidad_salida_buena": 0.98,
+        "sensibilidad_salida_buena": None,
         "fraccion_tiempo_manual_utilizable_hipotesis": 0.85,
         "operaciones_finales_hipotesis": finales,
         "campana_preparacion_piezas_hipotesis": LOTE_PREPARACION,
@@ -389,8 +344,8 @@ def main():
         "limites": [
             "Son mínimos calculados con el subtotal anterior, no dotación suficiente.",
             "Factor elegido por analogía con sensibilidad de culata; no es OEE medido.",
-            "Trabajo manual mínimo solo de las seis manipulaciones, sin atención auxiliar, descansos ni relevos.",
-            "Disponibilidad de maquina y fraccion manual utilizable son hipotesis independientes aunque ambas valgan 0.85; calidad 0.98 implica sobreproduccion conservadora. No calcula plantilla contractual.",
+            "El trabajo manual del ciclo preliminar es un presupuesto, sin cronometraje ni validacion de relevos y atencion simultanea.",
+            "Disponibilidad y tiempo manual utilizable son hipotesis independientes. No se adopta rendimiento ni se calcula dotacion con rechazo mientras falte evidencia comparable.",
             "Operaciones finales son presupuestos de proyecto. La carga de auditoria es marginal y no se supone absorbida por laboratorio existente.",
             "No se adoptan tolerancias de taladros, junta, arista ni limpieza sin especificacion; los tiempos de control son presupuestos sujetos al metodo finalmente requerido.",
             "Trayectoria funcional calculada con envolventes ideales; no certifica colision del conjunto real, fuerzas de corte ni programa NC. Las condiciones de envolvente pueden cambiar utillaje y dotacion.",

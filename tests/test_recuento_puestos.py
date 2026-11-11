@@ -75,8 +75,8 @@ def test_superficie_culata_con_bandas_sin_duplicar_parques():
     assert area["modulo_m"] == [8, 8]
     assert area["modulo_m2"] == 64
     assert area["total_nominal_m2"] == 2432
-    assert area["unidades_sensibilidad"] == 45
-    assert area["total_sensibilidad_m2"] == 2880
+    assert area["unidades_sensibilidad"] is None
+    assert area["total_sensibilidad_m2"] is None
 
 
 def test_exclusion_fresa_respeta_el_hallazgo_del_modelo_real():
