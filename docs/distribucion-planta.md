@@ -481,8 +481,10 @@ lineal con separación entre áreas sucias, térmicas y limpias:
 4. **Zona de equilibrado y lavado final:** equilibradoras dinámicas (manteniendo
    como requisito conjunto de medida, sujeción y nueva medida, sin asumir que el
    residual calculado sea el valor de liberación) y buffer de formación de lote
-   para la lavadora CIG-06. Con intervalo medio de llegada a = 67,68 s, la espera
-   media de formación del lote de seis piezas es 2,5a ≈ 169 s (máximo 5a ≈ 338 s).
+   para la lavadora CIG-06. Bajo la hipótesis de cadencia de línea a = 67,68 s
+   (tiempo por pieza buena sin variabilidad), la espera teórica de formación
+   del lote de seis piezas resultaría 2,5a ≈ 169 s (máximo 5a ≈ 338 s); no se
+   fija un intervalo de llegada físico medido.
 5. **Zona limpia y expedición:** control tridimensional final CMM y metrología
    de liberación CIG-07, aceitado anticorrosión y carga en bastidores protegidos.
 

@@ -501,7 +501,7 @@ def main():
             ),
             "requisitos_minimos_justificados": {
                 "distancia_util_entre_platos_mm": 900.0,
-                "diametro_volteo_sobre_bancada_mm": 520.0,
+                "diametro_volteo_sobre_bancada_mm": 523.555195,
                 "diametro_volteo_sobre_carro_mm": 380.0,
                 "carrera_axial_Z_util_mm": 600.0,
                 "carrera_radial_X_util_mm": 260.0,
