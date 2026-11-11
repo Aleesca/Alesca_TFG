@@ -480,6 +480,16 @@ de la comprobación pendiente: hay que colocar la plaquita independiente en
 el asiento y verificar su orientación y su interferencia antes de barrer el
 conjunto. La coincidencia del agujero nominal no prueba el montaje.
 
+Una [criba adicional del asiento](../scripts/fusion_ensayar_asiento_dcmt08.py)
+alinea los ejes de los agujeros Ø2,8 mm y la cara superior de la plaquita
+independiente con la del `CUT`. Para orientaciones de 86° a 88° en pasos de
+0,1°, el máximo volumen común con `CUT` se obtiene a 87°: 84,672 mm³;
+esa pose interseca el cuerpo `NOCUT` en 0,163 mm³. La criba compara sólidos
+CAD nominales y una familia concreta de poses, no tolerancias ni todas las
+posiciones posibles. Esta pose no acredita el asiento; queda pendiente resolver
+la interferencia y comprobar el conjunto contra pieza, labio y amarre antes
+de asignar recorrido o tiempo.
+
 ## Cajeras y dientes de arrastre del cigüeñal
 
 La solución de fresado en desarrollo es **CoroMill Plura HD
