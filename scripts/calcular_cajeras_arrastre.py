@@ -31,6 +31,21 @@ def calcular():
     modulus = tooth_length * tooth_width**2 / 6
     shear = force / root_area
     bending = force * tooth_height / modulus
+    # Dimensiones límite de estudio, en mm. Los errores de posición tangencial
+    # individuales de cada cajera y cada diente se acotan en ±0,02 mm.
+    slot_width = (8.000, 8.020)
+    master_width = (7.940, 7.960)
+    follower_width = (7.490, 7.510)
+    position_error = 0.020
+    master_gap_min = slot_width[0] - master_width[1]
+    master_gap_max = slot_width[1] - master_width[0]
+    follower_clearance = (
+        (slot_width[0] - follower_width[1]) / 2
+        - master_gap_max / 2
+        - 4 * position_error
+    )
+    bottom_clearance_min = 1.45 - 1.25
+    assert master_gap_min > 0 and follower_clearance > 0 and bottom_clearance_min > 0
     return {
         "estado": "Cajera/diente propuestos con Plura HD Ø4; sin adopción CAD ni capacidad acreditada",
         "fuente_catalogos": SOURCE,
@@ -59,6 +74,22 @@ def calcular():
         "arco_a_60mm_para_cuota_ajuste_mm": 60
         * math.radians(phase["limites"]["ajuste"]),
         "condicion_asiento": "Asentar contra un único flanco maestro antes de cerrar mordazas y medir fase bajo bloqueo. La holgura libre no garantiza la cuota; no suponer contacto simultáneo ni reparto entre cuatro dientes.",
+        "definicion_estudio_diente": {
+            "estado": "Decisión de diseño para estudio; no adoptada en CAD ni cualificada",
+            "material_y_union": "Corona con dientes mecanizados integralmente en 42CrMo4 +QT; objetivo de suministro Rp0,2 >=650 MPa certificado para la sección real. La unión de la corona al plato sigue por diseñar y comprobar.",
+            "ancho_cajera_limites_mm": slot_width,
+            "ancho_diente_maestro_limites_mm": master_width,
+            "ancho_otros_dientes_limites_mm": follower_width,
+            "posicion_tangencial_individual_max_mm": position_error,
+            "hipotesis_posicion": "Cada error se refiere a su patrón nominal común, en la tangente de su cajera, tras fijación. Se presupuestan cuatro errores independientes desfavorables: cajera y diente maestros y cajera y diente considerados. No acredita el patrón real ni giro, deformación, forma o rebabas.",
+            "holgura_total_maestro_min_max_mm": [master_gap_min, master_gap_max],
+            "holgura_minima_flanco_de_otro_diente_mm": follower_clearance,
+            "altura_diente_limites_mm": [1.15, 1.25],
+            "profundidad_cajera_limites_mm": [1.45, 1.55],
+            "holgura_fondo_minima_mm": bottom_clearance_min,
+            "control_ajuste": "Con flanco maestro asentado y mordazas bloqueadas, exigir |fase medida - fase nominal| + Uajuste <= 0,008 grados. Se especifica Uajuste <= 0,002 grados como requisito de estudio; demostrar incertidumbre en el volumen y montaje reales. La U <= 0,010 grados de aceptación final no acredita este control intermedio.",
+            "limite": "Las holguras son aritméticas y condicionales a las cotas y errores especificados, no un análisis de tolerancias geométricas completo ni una prueba de rigidez o presión local. Validar montaje de cuatro dientes, corona al plato, flancos, carga y fase; medir repetibilidad y capacidad antes de adoptar.",
+        },
         "tiempo_corte_cuatro_cajeras_toolguide_s_sin_adoptar": 4
         * source["toolguide"]["primera_solucion"]["tiempo_una_cajera_s"],
         "restricciones": [

@@ -512,9 +512,35 @@ La holgura tangencial total de 0,05 mm equivale a 0,04775° entre flancos,
 frente a una cuota de ajuste de 0,008°: no puede usarse como localizador de
 fase libre. Es necesario definir el asiento contra un flanco maestro,
 bloquear y medir la fase; el contacto de los otros dientes no se presume.
+
+Para desarrollar el útil se elige una **corona de 42CrMo4 +QT con dientes
+integrales mecanizados**: no hay unión soldada ni tornillo en la raíz del
+diente. Se pide Rp0,2 ≥650 MPa certificado para la sección real de suministro,
+como objetivo de compra, no como propiedad medida. La ficha de
+[Saarstahl](https://en.saarstahl.com/app/uploads/2024/03/20160323013851-42CrMo4-42CrMoS4.pdf)
+recoge valores según sección para producto +QT; no garantiza los de esta corona.
+Su fijación al plato y su rigidez bajo carga siguen por diseñar y verificar.
+
+Como límites de estudio, el ancho tangencial de las cajeras es 8,000–8,020 mm;
+el diente maestro, 7,940–7,960 mm, y los otros tres, 7,490–7,510 mm. La
+posición tangencial de cada cajera y de cada diente respecto a su patrón
+nominal común se limita a ±0,020 mm. Con cuatro errores individuales
+desfavorables, el cálculo deja al menos 0,125 mm entre el flanco de cada
+diente no maestro y su cajera cuando el maestro está asentado; en el maestro
+la holgura total es 0,040–0,080 mm. La profundidad de cajera 1,45–1,55 mm y
+la altura de diente 1,15–1,25 mm dejan al menos 0,20 mm al fondo. Estos límites
+no incluyen forma, rebabas, deformación ni errores fuera de la hipótesis de
+posición; requieren comprobación del patrón completo y del montaje real.
+
+En el ajuste, con mordazas bloqueadas, se exige
+|fase medida − fase nominal| + Uajuste ≤ 0,008°, con Uajuste ≤ 0,002° como
+requisito de estudio que debe demostrarse para el instrumento y montaje.
+La incertidumbre de hasta 0,010° reservada para la aceptación final no
+acredita por sí sola este control intermedio. Ni el contacto supuesto de
+11×1 mm ni la presión media demuestran contacto local o rigidez del conjunto.
 Las tensiones de raíz calculadas no acreditan resistencia sin material,
-tratamiento, unión al plato y contacto efectivo definidos. Faltan además
-tolerancias, control del montaje y trayectoria completa de fresado.
+tratamiento certificado, unión de la corona al plato y contacto efectivo
+comprobados. Faltan el control del montaje y la trayectoria completa de fresado.
 Por ello **R3 y el diente siguen como propuesta**, sin modificar las cajeras
 de esquina viva de los estados CAD vigentes ni incorporar los 15,952 s de
 corte calculado a la ruta. No hay dos soluciones operativas adoptadas.
