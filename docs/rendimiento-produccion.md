@@ -35,6 +35,28 @@ y la cadena completa. Tampoco se considera media industrial una cifra de
 objetivo de mejora, una aceptación de experimento sin denominador claro
 o una media entre un periodo anterior y otro posterior a una intervención.
 
+La ampliación de la búsqueda aportó dos candidatos que se contrastaron
+en sus originales:
+
+- [Renishaw, H-2000-3804-01-B, septiembre de 2015](https://www.renishaw.com/resourcecentre/download/case-brief-motorcycle-cylinder-head-machining-reduce-scrap-and-increase-machine-productivity--81070?userLanguage=en)
+  trata mecanizado de culatas de motocicleta. Sus resultados típicos de
+  scrap por rotura de herramienta se calculan con una rotura semanal por
+  máquina, 42 semanas anuales y tres piezas perdidas sin detección. Es un
+  ejemplo basado en supuestos, no una muestra del rendimiento total.
+- [Sirisopha y Srithorn, WCSE 2022](https://www.wcse.org/WCSE%202022%20Spring/115.pdf)
+  sí define PPM como defectos entre cantidad producida y distingue los
+  semestres de 2021 anterior y posterior a la mejora. El contexto incluye
+  componentes de compresor de aire acondicionado; no acredita equivalencia
+  con el cigüeñal de motor de 42CrMo4. Tampoco concilia preformas admitidas,
+  buenas finales y retrabajo. El indicador de defectos no se adopta como
+  rendimiento final de nuestra ruta.
+
+Esta comprobación corrige la lectura inicial del informe delegado: el
+caso Renishaw no demuestra una media empírica de línea, y WCSE sí publica
+la definición del denominador y los periodos. Ninguno permite obtener la
+media común solicitada. Los originales PDF se registran mediante el gestor
+de fuentes en C7, sin enviarlos a NotebookLM.
+
 Para adoptar un rendimiento hacen falta datos comparables de entradas,
 salidas buenas, rechazo y retrabajo de la ruta o un proxy cuya transferencia
 se justifique. Cuando se disponga de varias observaciones comparables, la
