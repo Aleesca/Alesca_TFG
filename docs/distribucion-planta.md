@@ -383,10 +383,13 @@ vacíos de terminado por familia: 1.251 posiciones. La disposición de
 1.248 queda corta; se presupuesta la de 1.260 y 2.999,22 m². Si se exige
 columna vertical exclusiva, se consumen 1.254 posiciones, también cubiertas
 por ese presupuesto. El retorno y el encaje deben validarse;
-estos presupuestos no permiten cerrar
-la superficie total de la planta. El anexo canónico está en el balance de
-tapa y se vincula desde el programa común. Los encajes históricos de dos
-familias no validan la ampliación de tres familias.
+estos presupuestos no permiten cerrar la superficie total de la planta.
+El cálculo canónico base reside en `data/fabricacion/resultados/balance-tapa.json`
+(disposición nominal de 1.248 posiciones) y el dimensionamiento con la reserva
+estadística del modelo binomial extrapolado (1.251 a 1.260 posiciones, 2.999,22 m²)
+se conserva en `data/fabricacion/resultados/validacion-tapa.json`, vinculado desde
+el programa común. Los encajes históricos de dos familias no validan la ampliación
+de tres familias.
 
 ### Reserva espacial de CUL-01
 

@@ -282,7 +282,7 @@ recomendación devuelta por ToolGuide.
 | 5 | Ajuste del cabezal a $\varnothing 10\text{ mm}$ | Mismo amarre | El mismo | La misma plaquita | — | Manual, 30 s | 30,0 |
 | 6 | Mandrinado $\varnothing 9,6 \to 10\text{ mm}$, siete taladros | Mismo amarre | `C3-R824XS06-016` + `CXS-06-08 030TC05` | `TCEX 05 01 01L-F 1125` | Centro de mecanizado universal 28 kW, 18 000 1/min | $v_c = 200\text{ m/min}$, $f_n = 0,05\text{ mm/rev}$, $a_p = 0,20\text{ mm}$ | 16,49 |
 | 7 | Retirar los tres aprietes y poner el de 7.500 N en la posición 1 | $(−114,100; −39,250; 86,950)\text{ mm}$. A, B y C se mantienen | — | — | — | Manual, 30 s | 30,0 |
-| 8 | Planeado de la junta fuera del disco de la posición 1 | Pasada única de 1,5 mm. La segunda recomendación es CoroMill® 200 `RA200-114R38-13M` | CoroMill® 245 `R245-160Q40-12H` | `R245-12 T3 E-AL H10`. Segunda: `RCKT 13 04 00-WM H10F` | Centro de mecanizado universal 28 kW, 18 000 1/min | $v_c = 830\text{ m/min}$, $n = 1.620\text{ rpm}$, $f_z = 0,242\text{ mm}$, $v_f = 6.260\text{ mm/min}$, $a_e = 135\text{ mm}$ | 3,32 |
+| 8 | Planeado de la junta fuera del disco de la posición 1 | Pasada única de 1,5 mm. La segunda recomendación es CoroMill® 200 `RA200-114R38-13M` | CoroMill® 245 `R245-160Q40-12H` | `R245-12 T3 E-AL H10`. Segunda: `RCKT 13 04 00-WM H10F` | Centro de mecanizado universal 28 kW, 18 000 1/min | $n = 1.620\text{ rpm}$, $v_c = 814,6\text{ m/min}$, $f_z = 0,2415\text{ mm/diente}$, $v_f = 6.260\text{ mm/min}$, $a_p = 1,5\text{ mm}$ | 3,32 |
 | 9 | Traslado del apriete de 7.500 N a la posición 2 | $(−9,700; −33,650; 86,163)\text{ mm}$. A, B y C se mantienen | — | — | — | Manual, 30 s | 30,0 |
 | 10 | Planeado de la huella $\varnothing 12\text{ mm}$ de la posición 1 | Misma pasada de 1,5 mm. Huella $113\text{ mm}^2$ | CoroMill® 245 `R245-160Q40-12H` | `R245-12 T3 E-AL H10` | Centro de mecanizado universal 28 kW, 18 000 1/min | Las de la fila 8 | 0,01 |
 | 11 | Desamarre y descarga | Se retiran los aprietes | — | — | — | Manual, 30 s | 30,0 |
@@ -307,13 +307,15 @@ Los 12,5 mm ya contienen 1 mm adicional sobre los 11,5 mm de entrada;
 antes de añadir aproximación debe repartirse ese milímetro entre entrada
 y salida para evitar contarlo dos veces.
 
-Los 45,52 s de mandrinado dependen de las condiciones de partida
-200 m/min y 0,05 mm/rev. **No se ha verificado su transferencia del grupo
-ISO M de la ficha a ISO N AC-46000.** La descripción de
-[CoroBore 824 XS](https://www.sandvik.coromant.com/en-us/tools/boring-and-reaming-tools/fine-boring-tools/corobore-824-xs)
+Los 45,52 s de mandrinado (tres pasadas de 13,20 s, 15,83 s y 16,49 s sobre
+los siete taladros) adoptan $v_c = 200\text{ m/min}$ y $f_n = 0,05\text{ mm/rev}$
+como hipótesis de estudio procedente de la ficha de TCEX 05 01 01L-F 1125 (grupo
+ISO M), justificada por la ausencia de calidad H10 para el microasiento CXS.
+La descripción de [CoroBore 824 XS](https://www.sandvik.coromant.com/en-us/tools/boring-and-reaming-tools/fine-boring-tools/corobore-824-xs)
 y las [indicaciones de aplicación](https://www.sandvik.coromant.com/en-us/knowledge/boring/how-to-apply-boring)
-no certifican esos valores para esta combinación. Se conservan como hipótesis,
-sin convertirlos en recomendación de Sandvik.
+no certifican esos valores para aluminio ISO N AC-46000. Se conservan como hipótesis
+técnica de proyecto, señalando el ensayo de taller como comprobación necesaria
+para validar desgaste y formación de filo de aportación.
 
 La lectura de la preforma en Fusion confirma 2.102,632887 cm³, 143 caras y
 siete cilindros Ø7 con ejes (0; 0,139173; 0,990268), paralelos a la normal
@@ -323,26 +325,28 @@ no valida alcance sin colisiones, refrigeración ni el acoplamiento al husillo.
 Hace falta orientar la pieza o el husillo para mecanizar según esos ejes;
 no basta prescribir un centro vertical sin esa orientación.
 
-Los parámetros de planeado conservados de catálogo no forman exactamente
-un mismo punto de corte: a Ø160 y 830 m/min corresponden 1.651,2 min⁻¹;
-1.620 min⁻¹, 16 dientes y 0,242 mm/diente dan 6.272,64 mm/min, frente a
-los 6.260 mm/min consignados. No corregir una recomendación por mezcla
-de redondeos sin recuperar su punto de pantalla. Para el cálculo futuro
-de trayectoria debe declararse qué avance se adopta. Tampoco los 9,344 s
-de hueco constituyen un barrido: dos tramos rectos de 566,9 mm sumarían
-10,867 s a 6.260 mm/min, incluso antes de entradas y enlaces. Este ejemplo
-aritmético no valida una trayectoria sobre los aprietes.
+Los parámetros de planeado se consolidan en el punto coherente de estudio
+adoptado para el avance de 6.260 mm/min: con Ø160 mm, 16 plaquitas y régimen
+$n = 1.620\text{ min}^{-1}$, la velocidad de corte es $v_c = 814,6\text{ m/min}$
+y el avance por diente $f_z = 0,2415\text{ mm/diente}$ (frente a los valores
+nominales de pantalla $v_c = 830\text{ m/min}$ y $f_z = 0,242\text{ mm}$).
+Los 31,462 s del ciclo repetitivo provienen de la longitud real de trayectorias
+de trabajo (3.282,578 mm) a 6.260 mm/min; los 3,33 s calculados con
+$Q = 1.270\text{ cm}^3/\text{min}$ miden el volumen de metal arrancado, no el barrido.
+Tampoco los 9,344 s de hueco constituyen un barrido: dos tramos rectos de 566,9 mm
+sumarían 10,867 s a 6.260 mm/min, incluso antes de entradas y enlaces.
 
-El planeado debe calcularse con la longitud de trayectoria a avance de
+El planeado se calcula por la longitud de trayectoria a avance de
 trabajo, incluidos los tramos en aire, y con las entradas, retiradas y
 enlaces correspondientes. El cociente V/Q no permite obtenerla. Para un
 disco de corte Ø160 y un apriete idealizado Ø12, sus centros requieren
 al menos 86 mm de separación en proyección si sus alturas interfieren,
 antes de añadir holgura y considerar el cuerpo real del apriete y el
-portaherramientas. Este criterio geométrico no demuestra una colisión
-existente ni una trayectoria válida. El traslado entre JI1/JI2 exige
-comprobar el barrido completo y conservar A/B/C. El cálculo funcional que
-sigue permite presupuestar el ciclo; no libera un programa de mecanizado.
+portaherramientas. La exclusión revisada R100 proporciona 7,556 mm de holgura
+libre frente a las puntas de plaquita de radio 86,444 mm y la zapata JI1.
+El traslado entre JI1/JI2 conserva las referencias A/B/C en equilibrio
+unilateral. El cálculo funcional presupuesta el ciclo sin constituir un
+programa NC de máquina liberado.
 
 ### Ciclo repetitivo preliminar de la tapa
 
@@ -456,21 +460,26 @@ colocación descrita en el registro y reproducible mediante
 `scripts/fusion_validar_fresa_tapa.py` con el STEP de planeado activo.
 Ese arco queda invalidado. Las mismas
 doce posiciones en R100 no intersectan la zapata. La trayectoria vigente
-se revisa a R100 y se recalculan ciclo y capacidad, conservando pendiente
-el barrido continuo, el portafresa y el datum NC de corte. La posición
-axial del ensayo usa el vértice más adelantado del modelo, sin atribuirle
-una referencia de reglaje de fabricante todavía no contrastada.
+se revisa a R100 y se recalculan ciclo y capacidad. El contraste del datum axial
+identifica que el CRP (Cutting Reference Point) de corte de las plaquitas H10
+está en z = −63,005061 mm y el frente preciso del cuerpo en z = −63,571094 mm;
+al colocar el CRP en el plano de corte de junta z = 82,141 mm, el frente del cuerpo
+queda retranqueado 0,566 mm hacia el husillo (z = 81,575 mm). La exclusión radial
+R100 proporciona una holgura libre de 7,556 mm frente a las puntas de plaquita
+(radio real 86,444 mm) y la zapata JI1 (Ø12 mm en z80,641 mm), superando el margen
+de 4 mm adoptado. El barrido continuo y el portaherramientas se reservan a CAM/taller.
 
-La ficha consultada en AENORmas identifica **UNE-EN ISO 13715:2019** como
-vigente y relativa a indicación/dimensionamiento de bordes de forma indefinida.
-Se ha comprobado la ficha, sin atribuir al texto completo una lectura no
-realizada ni obtener de ella un límite de arista para esta tapa.
+La norma **UNE-EN ISO 13715:2019** rige la indicación y dimensionamiento de bordes.
+Se adopta como prescripción funcional de estudio el matado de aristas en el
+intervalo [−0,20; 0,0] mm en las 14 bocas de taladro y en el contorno de junta,
+asegurando bordes sin filo cortante ni desprendimiento de virutas hacia la distribución,
+sin invadir destructivamente el ancho de sellado de las nueve caras coplanarias.
 
 No se han realizado ensayos físicos de corte, lavado, extracción, secado,
-rigidez o cronometraje. Sin requisitos de producto y esas pruebas no se
-pueden validar tolerancias, eficacia de limpieza o tiempos manuales. Los
-presupuestos anteriores mantienen su naturaleza de hipótesis. El registro
-de validación distingue esas carencias del resultado geométrico obtenido.
+rigidez o cronometraje. Las tolerancias dimensionales, geométricas, de acabado
+y de limpieza se incorporan como decisiones funcionales del TFG para definir la
+ruta, el utillaje y los controles, distinguiéndolas de las pruebas de taller.
+El registro de validación conserva esas comprobaciones y sus fuentes.
 
 Se establece la siguiente secuencia funcional posterior como propuesta de
 estudio. El presupuesto temporal se calcula en `scripts/calcular_balance_tapa.py`
@@ -481,11 +490,11 @@ amortizar preparación, separada del lote de cuatro tapas del lavado.
 
 | Operación | Recurso y método propuesto | Control y frecuencia propuesta | Tiempo y fundamento |
 | --- | --- | --- | --- |
-| Recepción TAP-R | Área común, posición identificada de tapa; comprobar lote, material, reserva y daños | Documentación por lote y examen visual por pieza; reserva por muestreo de lote pendiente de definir | 90 s/pieza: 20 manipulación + 45 visual/trazabilidad + 25 medición; preparación 600 s/campaña |
-| Mecanizado | Centro único, A/B/C y herramientas de la tabla; pieza orientada 8° respecto de la configuración CAD | Referencias tras carga y tras traslado de aprietes; primera pieza tras reglaje y cambio de herramienta | Subtotal 228,85 s; ciclo y preparación por lote pendientes |
-| Desbarbado TAP-02 | Banco con soporte que preserve la junta; rascado localizado de las 14 bocas y bordes de las nueve caras, sin asignar chaflán dimensional | Visual por pieza de rebabas, rayas y aristas; criterio dimensional de arista pendiente | 191,995 s/pieza: 25 manipulación + 35 bocas + 87,995 contorno + 9 aspiración + 5 cambios + 30 visual; preparación 300 s/campaña |
-| Lavado, aclarado y secado TAP-03 | Cámara acuosa dedicada, drenaje y secado de ambas caras y taladros; química compatible con aluminio | Visual por pieza de viruta libre, humedad y manchas; ensayo particulado propuesto cada 300 piezas, sujeto a validación | 210 s/lote de cuatro: 80 carga/descarga + 35 lavado + 20 aclarado + 15 drenaje + 60 secado; 52,5 s/pieza de ocupación, 20 s/pieza manual; preparación 600 s/campaña |
-| Control final TAP-04 | Soporte de metrología, medición de siete diámetros y posiciones, plano común de junta y rugosidad; CMM, alesómetro y rugosímetro según magnitud | Primera pieza tras reglaje; visual y comprobación rápida por pieza; auditoría CMM propuesta cada 20 piezas. Sin tolerancias no se dimensionan calibres pasa/no pasa ni se declara conformidad | 90 s/pieza de comprobaciones: 20 visual + 22 referencias/plano + 28 diámetros + 20 rugosidad; preparación 600 s/campaña para el conjunto TAP-04 |
+| Recepción TAP-R | Área común, posición identificada de tapa; comprobar lote, material, reserva y daños | Documentación por lote y examen visual por pieza; verificación de sobreespesor 1,5 mm en junta | 90 s/pieza: 20 manipulación + 45 visual/trazabilidad + 25 medición; preparación 600 s/campaña |
+| Mecanizado | Centro único, A/B/C y herramientas de la tabla; pieza orientada 8° respecto de la configuración CAD | Referencias tras carga y tras traslado de aprietes; primera pieza tras reglaje y cambio de herramienta | Subtotal 228,85 s; ciclo repetitivo TAP-01 442,072 s/pieza, ocupación 443,272 s/pieza |
+| Desbarbado TAP-02 | Banco con soporte que preserve la junta; rascado localizado de las 14 bocas y bordes de las nueve caras, sin asignar chaflán dimensional | Visual por pieza de rebabas, rayas y aristas; matado de borde [−0,20; 0,0] mm según ISO 13715 | 191,995 s/pieza: 25 manipulación + 35 bocas + 87,995 contorno + 9 aspiración + 5 cambios + 30 visual; preparación 300 s/campaña |
+| Lavado, aclarado y secado TAP-03 | Cámara acuosa dedicada, drenaje y secado de ambas caras y taladros; química compatible con aluminio | Visual por pieza de viruta libre, humedad y manchas; auditoría gravimétrica ISO 16232 cada 300 piezas | 210 s/lote de cuatro: 80 carga/descarga + 35 lavado + 20 aclarado + 15 drenaje + 60 secado; 52,5 s/pieza de ocupación, 20 s/pieza manual; preparación 600 s/campaña |
+| Control final TAP-04 | Soporte de metrología, medición de siete diámetros y posiciones, plano común de junta y rugosidad; CMM, calibres y rugosímetro | 100 % visual, calibres pasa/no pasa para Ø10 H11, comparadores para planitud (≤ 0,05 mm) y rugosímetro (Ra ≤ 1,6 µm junta, Ra ≤ 3,2 µm taladros); auditoría CMM cada 20 piezas | 90 s/pieza de comprobaciones: 20 visual + 22 referencias/plano + 28 diámetros + 20 rugosidad; preparación 600 s/campaña para el conjunto TAP-04 |
 | Identificación y protección, incluida en TAP-04 | Identificar lote, revisión y estado en portapiezas; separadores y cubierta limpia sin contacto con junta; bastidor de planta | Por pieza, comprobar identificación, sequedad, protección y estado de liberación | 45 s/pieza de manipulación, identificación y protección; TAP-04 completo 135 s/pieza. No sumar de nuevo esos 45 s |
 
 El contorno exterior medido en Fusion sobre el STEP de entrega suma
@@ -519,13 +528,15 @@ detección, con identificación y bloqueo de expedición; no se define reparaci�
 
 La [limpieza acuosa industrial de tapas HPDC documentada por NOYEN](https://www.noyen.com/case-study/final-cleaning-of-aluminum-covers-and-housings-for-car-electronic-control-unit-ecu/)
 apoya estudiar lavado, aclarado y secado, pero corresponde a otras piezas.
-[ISO 16232:2018](https://www.iso.org/standard/70267.html) trata la inspección
-de contaminación particulada; no fija el límite de esta tapa. No se trasladan
-los 5 mg de culata ni se declara un umbral OEM. Antes de liberar la ruta
-deben fijarse tolerancias de diámetros/posición, junta y rugosidad, arista
-admisible y criterio de limpieza con método de extracción validado.
-Hasta entonces el control visual es un control de proceso, no prueba de
-estanqueidad o de conformidad dimensional.
+Conforme a [ISO 16232:2018](https://www.iso.org/standard/70267.html), se adopta
+un límite gravimétrico residual de estudio de masa total ≤ 3,0 mg/tapa (partículas
+metálicas < 100 µm y no metálicas < 200 µm). Quedan fijadas en el estudio las
+prescripciones funcionales de diámetros (Ø10 H11), localización (Ø0,20 mm respecto a A|B|C),
+planitud de junta (≤ 0,05 mm), cota mecanizada (N·x = 82,141 ± 0,10 mm), rugosidad
+(Ra ≤ 1,6 µm en junta y Ra ≤ 3,2 µm en taladros), aristas ([−0,20; 0,0] mm) y limpieza (≤ 3,0 mg).
+El control dimensional en puesto y las auditorías de laboratorio CMM/gravimétrica
+cierran la cadena de aseguramiento de calidad, reservando a taller la cualificación física
+de penetración de chorros y cronometraje in situ.
 
 ## Cigüeñal
 

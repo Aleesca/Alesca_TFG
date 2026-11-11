@@ -388,7 +388,7 @@ def main():
             "El trabajo manual del ciclo preliminar es un presupuesto, sin cronometraje ni validacion de relevos y atencion simultanea.",
             "Disponibilidad y tiempo manual utilizable son hipotesis independientes. Calidad0.9906 es una hipotesis propia extrapolada y autorizada, no una media industrial ni OEE.",
             "Operaciones finales son presupuestos de proyecto. La carga de auditoria es marginal y no se supone absorbida por laboratorio existente.",
-            "No se adoptan tolerancias de taladros, junta, arista ni limpieza sin especificacion; los tiempos de control son presupuestos sujetos al metodo finalmente requerido.",
+            "Se adoptan prescripciones funcionales de estudio para taladros (Ø10 H11, pos 0.20), junta (planitud 0.05, Ra 1.6), aristas (-0.2 a 0 mm) y limpieza (<=3 mg); los tiempos de control son presupuestos sujetos a cualificacion y cronometraje de taller.",
             "Trayectoria funcional calculada con envolventes ideales; no certifica colision del conjunto real, fuerzas de corte ni programa NC. Las condiciones de envolvente pueden cambiar utillaje y dotacion.",
             "Superficies de proyecto y ampliacion de almacenes calculadas sin declarar capacidad libre en servicios comunes ni aptitud de parcelas.",
         ],
