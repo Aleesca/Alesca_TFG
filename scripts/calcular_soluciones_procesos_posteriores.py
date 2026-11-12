@@ -796,6 +796,8 @@ def main():
         remaining = VENTANA_TERMICA_MM[0] - shortfall - retiro_max
         shortfall_rows.append(
             {
+                "profundidad_de_partida_mm": VENTANA_TERMICA_MM[0],
+                "base": "Suelo de la ventana térmica de estudio; sensibilidad conservadora, no profundidad de la receta.",
                 "retraso_de_la_dureza_respecto_de_lo_austenizado_mm": shortfall,
                 "d450_tras_retiro_max_mm": r3(remaining),
                 "cumple_2mm": remaining >= 2.0,
@@ -1286,7 +1288,8 @@ def main():
             "d450_si_la_profundidad_termica_fuera_la_capa": {
                 "aviso": (
                     "La profundidad austenizada no es d450. La tabla resta "
-                    "además un retraso de dureza hipotético."
+                    "un retraso de dureza hipotético desde el suelo de la ventana "
+                    "térmica (2,8 mm); el margen siguiente parte del objetivo de 3,2 mm."
                 ),
                 "filas": shortfall_rows,
                 "objetivo_termico_mm": PROFUNDIDAD_TERMICA_OBJETIVO_MM,

@@ -611,6 +611,12 @@ def main():
     eccentric = next(op for op in operations["operaciones"] if op["id"] == "CIG-02M")
     eccentric["auxiliares_s"] = auxiliares_desarrollados_s
     eccentric["limite"] = "Estimación académica por eventos, sin solape supuesto ni acabado Ø60,0; no es ciclo medido ni capacidad de máquina."
+    desarrollo = eccentric["desarrollo_estudio_CIG_02M"]
+    desarrollo["residencia_premecanizado_D60_6_s_pieza"] = t_residencia_reserva_s
+    desarrollo["residencia_con_acabado_D60_0_s_pieza"] = t_residencia_con_acabado_s
+    propuesta = operations["propuesta_geometrica_area_A"]
+    propuesta["alcance"] = "CIG-01/CIG-02A/CIG-02M; estados H0–H4 en reserva-local, SDJCR 1212K 07-S + DCMT 07 02 04-PM 4335 hasta Ø60,6 mm; 08-PM y acabado Ø60,0 son alternativa excluida. Equilibrio B, contrapesado D, envolvente E y tiempos F calculados."
+    propuesta["intervencion"] = "Premecanizado por nueve capas con DCMT 07 02 04-PM en estación indexable M-R1 hasta Ø60,6 mm; acabado con 08-PM y Ø60,0 solo como alternativa excluida. Reserva local en cono del quinto apoyo incorporada para CIG-02E."
     _datos_sqlite.save(DATA / "operaciones-estudio.json", operations, ensure_ascii=False, indent=2, encoding="utf-8", suffix='\n')
     print(
         "Estudio A-F actualizado; presupuesto hipotético en comprobacion-montaje-excentrico.json: "
