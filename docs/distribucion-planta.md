@@ -253,6 +253,10 @@ Se suman antes del redondeo las dos operaciones del torno de extremos y
 las tres recepciones del recurso común. En bancos y control, «unidades»
 significa puestos equivalentes; no número de operarios.
 
+La fila de equilibrado depende de un tiempo de CIG-05 incompatible con los
+bolsillos nominales; sus 8/9 puestos son provisionales hasta corregir la
+[herramienta y el recorrido](rutas-fabricacion.md#secuencia-de-cig-01cig-02-y-controles-posteriores).
+
 <!-- recuento-puestos:inicio -->
 | Puesto | Operaciones | Residencia equivalente, s/pieza | Límite nominal | Hipótesis calidad y disponibilidad |
 | --- | --- | ---: | ---: | ---: |

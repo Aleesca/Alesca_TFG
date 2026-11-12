@@ -593,6 +593,13 @@ forma parte del proceso, no es recuperación de calidad.
 | 10 · CIG-06 | Formar lote, lavar, aclarar y secar; proteger hasta control.<br>Cesta funcional de seis; PowerJet 960 comparador dimensional | Cargar con apoyos que protejan muñones y permitan acceso de limpieza y drenaje de CIG-5. La unidad de carga no está cualificada Caso MAN-CIG. | Comprobar el objetivo de limpieza del estudio, residuo ≤1 mg y límites de partícula, además del secado y la identificación. No se repiten los controles ya integrados | 202 / 202 por lote |
 | 10 · CIG-07 y salida | Control final e identificación tras el lavado; liberar sin repetir los controles integrados.<br>Metrología final CMM, extracción, marcado y protección anticorrosión | Apoyar sobre muñones limpios y protegidos; revisar los resultados de forma, posición, Ra y d450 obtenidos en CIG-04. Caso MAN-CIG. | Inspección final y revisión de registros para liberación, marcado trazable y transferencia a bastidor de producto terminado con cunas elastoméricas | 0 / 540 |
 
+El tiempo de CIG-05 conserva un recorrido supuesto de 500 mm con fresa Ø10 mm;
+esa herramienta no puede generar los bolsillos nominales Ø7,4 mm. Por ello,
+207,3/499,3 s y el recuento que los consume son provisionales: requieren una
+herramienta y un recorrido compatibles antes de usarlos como tiempo de la
+corrección nominal. La incompatibilidad no invalida el cálculo geométrico de
+desequilibrio ni determina por sí sola un tiempo sustitutivo.
+
 El [desarrollo de cajeras y dientes](diseno-fabricacion-estudio.md#cajeras-y-dientes-de-arrastre-del-cigüeñal)
 incorpora una vez 162,363 s de fresado y auxiliares de estudio en CIG-01,
 además del torneado equivalente. CIG-02E retira esas cajeras y la reserva local del cono del quinto apoyo; el
