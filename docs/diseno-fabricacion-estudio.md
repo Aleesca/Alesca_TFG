@@ -478,6 +478,25 @@ el objetivo; los volúmenes ideales retirados no lo intersecan. Esta extensión
 incluye el intervalo axial del labio, pero no demuestra que el filo lo retire
 ni comprueba entradas, barrido continuo o amarre; no asigna tiempo adicional.
 
+Una lectura adicional en Fusion identifica la cara del objetivo en X=−76 mm,
+entre el cono R30 y el cilindro R16. En H4 la cara exterior está en X=−75 mm
+y el cilindro de extremo tiene R17. La intersección de H4 con la franja
+X=[−76,−75] mm y 17<R<50 mm contiene 2.209,587 mm³ en un sólido;
+[`fusion_medir_labio_cig_02e.py`](../scripts/fusion_medir_labio_cig_02e.py)
+la reproduce e identifica el STEP por su huella. Es una región geométrica,
+no una retirada conseguida. La prolongación ideal del cono hasta X=−75
+no mecaniza por sí misma la cara X=−76. Además, la protección del objetivo
+final no basta: deben conservarse los apoyos premecanizados Ø64,6 mm y las
+reservas necesarias para rectificado y amarre durante la transferencia.
+
+En CoroPlus Tool Library se ha seleccionado SDJCR 2020K 07 con
+DCMT 07 02 08-PM 4335 entre las plaquitas ofrecidas para el asiento. Esa
+selección de catálogo no acredita por sí misma la pose de la plaquita en
+el STEP usado por la criba ni la holgura de corte; no se ha obtenido el
+STEP del conjunto montado. Siguen pendientes el barrido del filo, la cara,
+los enlaces, el amarre y la transferencia antes de adoptar la trayectoria
+o sustituir el recorrido equivalente de CIG-02E.
+
 El STEP del portaherramientas SDJCR 2020 incluye un sólido `CUT`, pero sus
 caras de punta tienen radio CAD 0,396875 mm; la DCMT 070208 independiente
 tiene 0,79375 mm. La comparación se reproduce en Fusion con
