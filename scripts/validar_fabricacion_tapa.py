@@ -83,20 +83,41 @@ def calcular():
         "capacidad_bastidores"
     ]
     modelo = "data/cad/herramientas/tapa-mandrinado.stp"
+    fusion_script = "scripts/fusion_validar_fresa_tapa.py"
+    fusion_sha256_historico = (
+        "cef4b653a8897dc68e30f092920d2e824f808928e0cd8436e962d8bdf9493fab"
+    )
+    fusion_presente = datos.exists(ROOT / fusion_script)
+    fuentes_sha256 = {
+        p: datos.digest(ROOT / p)
+        for p in (
+            modelo,
+            "data/cad/herramientas/tapa-planeado.stp",
+            "scripts/validar_fabricacion_tapa.py",
+            "data/fabricacion/resultados/balance-tapa.json",
+            "data/fabricacion/fuentes/rendimiento-produccion.json",
+            "data/emplazamiento/resultados/almacenamiento-preliminar.json",
+        )
+    }
+    fuentes_sha256[fusion_script] = (
+        datos.digest(ROOT / fusion_script)
+        if fusion_presente
+        else fusion_sha256_historico
+    )
     return {
         "estado": "validacion_digital_parcial_no_liberacion_del_proceso",
-        "fuentes_sha256": {
-            p: datos.digest(ROOT / p)
-            for p in (
-                modelo,
-                "data/cad/herramientas/tapa-planeado.stp",
-                "scripts/fusion_validar_fresa_tapa.py",
-                "scripts/validar_fabricacion_tapa.py",
-                "data/fabricacion/resultados/balance-tapa.json",
-                "data/fabricacion/fuentes/rendimiento-produccion.json",
-                "data/emplazamiento/resultados/almacenamiento-preliminar.json",
-            )
-        },
+        "fuentes_sha256": fuentes_sha256,
+        **(
+            {}
+            if fusion_presente
+            else {
+                "codigo_fusion_historico": {
+                    "archivo": fusion_script,
+                    "sha256": fusion_sha256_historico,
+                    "limite": "Código retirado; huella histórica no comprobada en esta ejecución.",
+                }
+            }
+        ),
         "cabezal_C3": {
             "modelo": modelo,
             "procedencia": "CoroPlus Tool Library, ensamblaje Tapa culata mandrinado 2026-11-08; exportación GTC detallada, entrada product_3d_models_detailed/Tapa culata mandrinado 2026-11-08.stp",

@@ -456,8 +456,7 @@ Fusion encuentra vértices a radios 85,500 mm en el cuerpo y 86,444 mm
 en las plaquitas: el diámetro nominal de corte Ø160 no describe la
 envolvente completa. La intersección con JI1 en doce posiciones angulares
 del arco R90 es positiva en las doce, con máximo 0,072313 cm³, para la
-colocación descrita en el registro y reproducible mediante
-`scripts/fusion_validar_fresa_tapa.py` con el STEP de planeado activo.
+colocación descrita en el registro (`data/fabricacion/resultados/validacion-tapa.json`; el script de captura `scripts/fusion_validar_fresa_tapa.py` se retiró tras registrar la huella).
 Ese arco queda invalidado. Las mismas
 doce posiciones en R100 no intersectan la zapata. La trayectoria vigente
 se revisa a R100 y se recalculan ciclo y capacidad. El contraste del datum axial
@@ -663,8 +662,8 @@ La [definición descriptiva](definicion-tecnica-piezas.md#ficha-de-cigüeñal) s
 la cara final F002 de brida y fija la fase C con la muñequilla F163. El tope
 preparado B0 que se pierde al mecanizar la brida está en X=−658,7 mm; B está
 en X=−656,7 mm. Como sustituta se propone la cara terminada de nariz B′ en
-X=70 mm. Fusion identifica las caras de H4 y objetivo y sus huellas en la
-[comprobación de referencias](../scripts/fusion_referencias_axiales_cig_02e.py).
+X=70 mm. Fusion identificó las caras de H4 y objetivo y sus huellas en la
+comprobación de referencias (script de captura retirado).
 Las distancias nominales B0–B′ y B–B′ serían 728,7 y 726,7 mm, respectivamente.
 Existe también una cara en X=−640 mm en ambos modelos, pero no se ha
 comprobado como alternativa de localización ni como superficie conservada.

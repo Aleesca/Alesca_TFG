@@ -461,8 +461,8 @@ esta reserva en [reserva-local](../data/cad/estudio/estados-ciguenal-propuesta-A
 Cada uno conserva el objetivo y supera las 21 normales antes y después de
 reimportar STEP. Esto no cualifica suministro o acabado.
 
-La [criba local reproducible en Fusion](../scripts/fusion_comprobar_cierre_ciguenal.py)
-(`geometria-montaje-excentrico-fusion.json#/acceso_local_CIG02E`) comprueba
+La criba local en Fusion
+(`geometria-montaje-excentrico-fusion.json#/acceso_local_CIG02E`; script de captura retirado) comprueba
 el cuerpo comercial del mango SDJCR 2020K 07. Ponerlo directamente sobre el
 cono final contra H4 sin desbastar da 0,968–1,059 mm³ de interferencia.
 Al construir estados intermedios con desplazamientos radiales +1,4, +0,7
@@ -482,8 +482,8 @@ Una lectura adicional en Fusion identifica la cara del objetivo en X=−76 mm,
 entre el cono R30 y el cilindro R16. En H4 la cara exterior está en X=−75 mm
 y el cilindro de extremo tiene R17. La intersección de H4 con la franja
 X=[−76,−75] mm y 17<R<50 mm contiene 2.209,587 mm³ en un sólido;
-[`fusion_medir_labio_cig_02e.py`](../scripts/fusion_medir_labio_cig_02e.py)
-la reproduce e identifica el STEP por su huella. Es una región geométrica,
+la comprobación en Fusion (script de captura retirado)
+identificó esa región y el STEP por su huella. Es una región geométrica,
 no una retirada conseguida. La prolongación ideal del cono hasta X=−75
 no mecaniza por sí misma la cara X=−76. Además, la protección del objetivo
 final no basta: deben conservarse los apoyos premecanizados Ø64,6 mm y las
@@ -501,7 +501,7 @@ de punta identificada en el conjunto tiene radio 0,79375 mm y extremos angulares
 125°. Incluye las direcciones normales a la cara y al cono de 45°, pero esa
 observación no comprueba por sí sola la generación de la pieza.
 
-Una [criba de la cara](../scripts/fusion_cribar_cara_cig_02e.py), con ese
+Una criba de la cara en Fusion (script de captura retirado), con ese
 conjunto y cuatro capas ideales X=−75,25, −75,50, −75,75 y −76 mm, no
 encuentra intersección del mango con el estado anterior ni de la plaquita
 con el objetivo en doce radios y doce ángulos por capa. Dos anillos de
@@ -511,7 +511,7 @@ no platos ni una comprobación de par o de transferencia. Los estados previos
 se restan idealmente: no se ha demostrado que el filo los genere. La criba
 no cubre las posiciones intermedias, los enlaces ni todas las reservas.
 
-Una [envolvente ideal de la nariz](../scripts/fusion_ensayar_nariz_cara_cig_02e.py)
+Una envolvente ideal de la nariz en Fusion (script de captura retirado)
 ensaya discos completos R0,79375 girados, no el filo activo. Con centro desde
 R34,4 hasta R17,8 mm quedan 15,756 mm³ de la franja a paso radial 0,05 mm;
 con centro hasta R17 quedan 0,303 mm³, frente a 4,860 y 1,213 mm³ con pasos
@@ -531,7 +531,7 @@ de herramienta. Esta orientación general no demuestra la holgura de la
 trayectoria ensayada.
 
 En la unión cara–cuello, Fusion identifica la cara X=−76 mm y el cilindro
-R16 del objetivo con arista viva. La [criba de esquina](../scripts/fusion_esquina_cig_02e.py)
+R16 del objetivo con arista viva. La criba de esquina en Fusion (script de captura retirado)
 comprueba que el punto (X,R)=(−75,9;16,1) mm pertenece a H4 y queda fuera del
 objetivo. Para el disco ideal R0,79375 tangente simultáneamente a ambas
 superficies, la distancia de ese punto al centro es 0,981 mm, mayor que el
@@ -549,7 +549,7 @@ rechaza cero e indica un mínimo de 0,794 mm. La consulta usa la máquina y
 condiciones predeterminadas de la herramienta y no demuestra por sí sola
 la imposibilidad de otra operación ni autoriza a modificar el objetivo.
 
-El [ensayo secuencial local](../scripts/fusion_secuencia_cara_cig_02e.py)
+El ensayo secuencial local en Fusion (script de captura retirado)
 evita el error de combinación encontrado al restar poses sobre el H4 completo:
 separa la zona X=[−76,−75] mm y R>16 mm y actualiza esa copia tras cada
 estación. Con cuatro capas, paso radial 0,2 mm y giro muestreado cada 30°,
@@ -572,7 +572,7 @@ R32,3 del H4, cuyo extremo más próximo está en X=−80,5 mm. Esa separación 
 comprueba el perfilado del cono ni todas las reservas o enlaces. El anillo de
 esta prueba es únicamente el cercano a la transición.
 
-La [criba de enlaces](../scripts/fusion_enlaces_cara_cig_02e.py) examina, para
+La criba de enlaces en Fusion (script de captura retirado) examina, para
 las mismas cuatro capas, aproximaciones desde R36, retiradas axiales de 1 mm
 y retornos radiales a R36, deteniendo el centro de nariz en R17,79375 para
 conservar el cilindro ideal R17. Emplea 83 posiciones y doce ángulos por
@@ -588,13 +588,12 @@ la entrada inicial al corredor, el cono, la sincronización ni un amarre real.
 
 El STEP del portaherramientas SDJCR 2020 incluye un sólido `CUT`, pero sus
 caras de punta tienen radio CAD 0,396875 mm; la DCMT 070208 independiente
-tiene 0,79375 mm. La comparación se reproduce en Fusion con
-[`fusion_identificar_plaquitas_ciguenal.py`](../scripts/fusion_identificar_plaquitas_ciguenal.py).
+tiene 0,79375 mm (comparación registrada en Fusion; script de captura retirado).
 Por tanto, el `CUT` suministrado en ese conjunto no representa la punta R0,8.
 La coincidencia del agujero nominal no prueba por sí sola el montaje; la
 comprobación posterior usa el conjunto detallado de Tool Library indicado arriba.
 
-Una [criba adicional del asiento](../scripts/fusion_ensayar_asiento_dcmt08.py)
+Una criba adicional del asiento en Fusion (script de captura retirado)
 alinea los ejes de los agujeros Ø2,8 mm y la cara superior de la plaquita
 independiente con la del `CUT`. Para orientaciones de 86° a 88° en pasos de
 0,1°, el máximo volumen común con `CUT` se obtiene a 87°: 84,672 mm³;
@@ -610,7 +609,7 @@ solos no establecían la pose; la exportación detallada posterior sí permite
 identificarla en su modelo CAD. El recorrido respecto a pieza, labio y amarre
 sigue sin comprobarse de forma completa ni justifica un tiempo específico.
 
-Una [criba exterior adicional en Fusion](../scripts/fusion_comprobar_plaquita_cig02e.py)
+Una criba exterior adicional en Fusion (script de captura retirado)
 usa esa pose de 87° y la misma referencia de nariz del ensayo del mango. En
 cinco posiciones del cono final entre X=−78 y −76 mm, la plaquita no invade el
 sólido objetivo; contra H4 sin desbastar interseca entre 3,764 y 4,372 mm³.
@@ -670,7 +669,7 @@ en el diseño constructivo. Los pasadores no eliminan por sí solos el juego
 ni acreditan una fase repetible.
 
 En coordenadas de H0, el anillo liso ocupa X=[−673,7;−658,7] mm. La
-[criba en Fusion](../scripts/fusion_comprobar_corona_ciguenal.py) da volumen
+criba en Fusion (script de captura retirado) da volumen
 común nulo con la pieza nominal; deja 5 mm radiales hasta Ø154. No incluye
 dientes, placa, tornillos, mordazas ni tolerancias y no demuestra montaje.
 El [cálculo reproducible](../scripts/calcular_corona_arrastre.py), con un
