@@ -538,6 +538,9 @@ superficies, la distancia de ese punto al centro es 0,981 mm, mayor que el
 radio: esa pose ideal no lo retira. Es una comprobación de una pose, no una
 prueba de que ninguna trayectoria o herramienta pueda mecanizar la esquina;
 tampoco autoriza a añadir un radio o una ranura al diseño.
+La cresta entre esa envolvente ideal y la esquina viva tiene 13,743 mm³;
+Fusion confirma que ese volumen está en H4. Su desviación sobre la bisectriz
+es 0,232 mm. No son una predicción del barrido real ni un criterio de aceptación.
 
 En la consulta integrada de [ToolGuide](https://www.sandvik.coromant.com/es-es/tools/coroplus-toolguide) del conjunto SDJCR 2020K 07 y DCMT
 07 02 08-PM 4335, con 42CrMo4 P2.5.Z.HT de referencia a 311 HB y tarea
