@@ -4,6 +4,7 @@ import math
 
 import almacen_datos as datos
 from calcular_recuento_puestos import ENTRADAS, calcular as calcular_recuento
+from calcular_chaflan_equilibrado import calcular as calcular_chaflan
 
 
 def test_ficha_excentrica_coincide_con_cierre_de_tiempos():
@@ -51,3 +52,11 @@ def test_equilibrado_usa_herramienta_y_recorrido_compatibles():
     row = next(item for item in calcular_recuento(**entries)["puestos"] if item["recurso"] == "equilibrado")
     assert math.isclose(row["residencia_equivalente_s_pieza"], stage["residencia_s_pieza"], abs_tol=0.001)
     assert (row["unidades_nominales"], row["unidades_con_calidad_y_disponibilidad_hipotesis"]) == (7, 8)
+
+
+def test_chaflan_conserva_margen_nominal_de_equilibrado():
+    result = calcular_chaflan()
+    assert all(row["dentro_limite"] for row in result["planos"])
+    assert [round(row["final_g_mm"], 3) for row in result["planos"]] == [26.174, 36.244]
+    assert all(math.isclose(item["volumen_mm3"], 0.115192, abs_tol=0.000001)
+               for row in result["planos"] for item in row["bolsillos"])

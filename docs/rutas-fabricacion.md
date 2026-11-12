@@ -602,6 +602,13 @@ del conjunto ni una recomendación de corte para este bolsillo. El chaflán deja
 material en la unión pared–fondo respecto al CAD de arista viva, de modo que
 los residuales del CAD no se atribuyen directamente al mecanizado con esta
 fresa. La verificación de desequilibrio tras corregir sigue siendo necesaria.
+Como sensibilidad, el [cálculo analítico del chaflán](../scripts/calcular_chaflan_equilibrado.py)
+supone una transición 0,1×45° completa y densidad homogénea del estudio:
+conserva 0,1152 mm³ por bolsillo respecto al cilindro ideal. Sumando su
+contribución a los vectores del CAD, los residuales serían 26,174 y
+36,244 g·mm, frente a límites de lectura de 53,08 y 46,134 g·mm. Son
+resultados nominales de sensibilidad, no una nueva medición ni un CAD
+corregido; no verifican el acceso ni el perfil real del bolsillo.
 
 Para estimar el tiempo se mantienen como hipótesis 10.000 rpm y avance del
 centro 400 mm/min; el cociente nominal de 0,01 mm/diente no acredita el avance
