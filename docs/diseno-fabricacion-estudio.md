@@ -572,6 +572,20 @@ R32,3 del H4, cuyo extremo más próximo está en X=−80,5 mm. Esa separación 
 comprueba el perfilado del cono ni todas las reservas o enlaces. El anillo de
 esta prueba es únicamente el cercano a la transición.
 
+La [criba de enlaces](../scripts/fusion_enlaces_cara_cig_02e.py) examina, para
+las mismas cuatro capas, aproximaciones desde R36, retiradas axiales de 1 mm
+y retornos radiales a R36, deteniendo el centro de nariz en R17,79375 para
+conservar el cilindro ideal R17. Emplea 83 posiciones y doce ángulos por
+posición; paso axial 0,25 mm y diez radios en cada retorno. El estado previo
+se construye restando toros ideales a paso radial 0,2 mm. En las posiciones
+resueltas no aparece volumen común del mango con material, ni de la plaquita
+con el objetivo, ni de la herramienta con los dos anillos conceptuales. El
+mayor volumen común plaquita–material resuelto es 1,81·10⁻⁷ mm³; una
+intersección en la última retirada y ángulo 0° fue indeterminada por fallo
+geométrico de Fusion. No se equipara ese fallo a ausencia de contacto ni el
+volumen pequeño a corte. La criba no valida el corte, los tramos entre muestras,
+la entrada inicial al corredor, el cono, la sincronización ni un amarre real.
+
 El STEP del portaherramientas SDJCR 2020 incluye un sólido `CUT`, pero sus
 caras de punta tienen radio CAD 0,396875 mm; la DCMT 070208 independiente
 tiene 0,79375 mm. La comparación se reproduce en Fusion con
