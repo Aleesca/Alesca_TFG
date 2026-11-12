@@ -254,8 +254,8 @@ las tres recepciones del recurso común. En bancos y control, «unidades»
 significa puestos equivalentes; no número de operarios.
 
 La fila de equilibrado consume el [recorrido de estudio](rutas-fabricacion.md#secuencia-de-cig-01cig-02-y-controles-posteriores)
-para los cuatro bolsillos con fresa funcional Ø4; no acredita una herramienta
-comercial ni un ciclo medido.
+para los cuatro bolsillos con una fresa comercial Ø4 candidata y avance
+supuesto; no acredita el acceso del conjunto ni un ciclo medido.
 
 <!-- recuento-puestos:inicio -->
 | Puesto | Operaciones | Residencia equivalente, s/pieza | Límite nominal | Hipótesis calidad y disponibilidad |

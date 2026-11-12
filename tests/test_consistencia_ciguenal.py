@@ -30,6 +30,9 @@ def test_equilibrado_usa_herramienta_y_recorrido_compatibles():
     operation = next(item for item in operations["operaciones"] if item["id"] == "CIG-05")
     pockets = datos.load("data/fabricacion/equilibrado-estudio.json")["bolsillos"]
     base = operation["base"]
+    assert base["codigo_herramienta"] == "2P342-0400-PA P2BM"
+    assert base["chaflan_mm"] == 0.1
+    assert base["angulo_chaflan_grados"] == 45
     assert len(pockets) == base["numero_bolsillos"] == 4
     length = 0.0
     for pocket in pockets:
