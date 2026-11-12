@@ -239,6 +239,11 @@ comprobación geométrica, sin invalidar por sí solo el proceso. La
 conserva además la retención antes de inducción por cobertura de inspección
 de rebabas no demostrada; una comunicación abierta no la resuelve.
 
+El [método de distancia e incertidumbre](verificacion-virtual-ciguenal.md#distancia-de-los-conductos-a-exterior)
+distingue el contacto global en las bocas previstas de los mínimos en dominios
+interiores declarados. Define la entrega necesaria sin asignar todavía una
+distancia positiva, una incertidumbre o un espesor resistente.
+
 Los portaherramientas de estudio son cilindros Ø16 de 60 mm. La estación
 es la primera posición comprobada en la que ese cilindro no corta el sólido. El cuello Ø5,05 se admite en el labio de la
 entrada oblicua y tiene que quedar libre desde ahí hasta la estación. Se

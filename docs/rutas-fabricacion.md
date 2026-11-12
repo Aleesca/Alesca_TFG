@@ -682,6 +682,11 @@ el mecanismo sustituto y su par transmisible también quedan por definir. Hasta
 resolver estos puntos y comprobar el filo activo, no se adopta la trayectoria
 ni se declara inviable el proceso.
 
+El [método de verificación virtual](verificacion-virtual-ciguenal.md) concreta
+las entregas geométricas, la criba condicional de arrastre sobre apoyos y el
+control de la cadena axial. No traslada el par C6 a CIG-02E ni adopta las
+pinzas o una incertidumbre sin evidencia.
+
 La entrada de CIG-02E conserva 180 mm equivalentes a Ø80 mm, vc=149 m/min y
 fn=0,15 mm/rev: 121,447 s de proceso más 304 s de auxiliares dan 425,447 s
 de residencia. La preparación se amortiza aparte en 60 s/pieza. El equivalente
