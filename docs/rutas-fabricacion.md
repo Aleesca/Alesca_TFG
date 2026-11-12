@@ -620,6 +620,17 @@ no demuestra que este amarre transmita el par o resista las cargas, ni define
 el dispositivo axial, su tolerancia ni la maniobra completa. La transferencia es una propuesta
 pendiente de comprobación, no un cambio de los tiempos adoptados.
 
+La [definición descriptiva](definicion-tecnica-piezas.md#ficha-de-cigüeñal) sitúa B en
+la cara final de brida F002 y fija la fase C con la muñequilla F163. Antes de
+retirar la referencia axial preparada debe medirse su relación con una
+superficie sustituta que permanezca accesible durante la toma; también debe
+conservarse y comprobarse la fase. No se ha identificado ni comprobado esa
+superficie sustituta ni se dispone de un límite axial de transferencia. Las
+cajeras de arrastre también desaparecen: el mecanismo de arrastre de la toma
+que las elimina y su par transmisible quedan por definir. Hasta resolver estos
+puntos y comprobar el filo activo, la secuencia es una propuesta de estudio,
+no una trayectoria adoptada ni una prueba de inviabilidad.
+
 La entrada de CIG-02E conserva 180 mm equivalentes a Ø80 mm, vc=149 m/min y
 fn=0,15 mm/rev: 121,447 s de proceso más 304 s de auxiliares dan 425,447 s
 de residencia. La preparación se amortiza aparte en 60 s/pieza. El equivalente

@@ -36,9 +36,10 @@ el material previo mezcla posible corte y contacto de zonas no cortantes. Los
 toros incluyen zonas que no son filo y el muestreo deja huecos: no demuestran
 retirada efectiva, enlaces, perfilado del cono ni transferencia.
 
-Quedan 4,860 mm³ en la franja R>17 y 39,729 mm³ en toda la región local R>16;
-de estos últimos, 34,869 mm³ son la corona 16<R≤17 del cilindro aún sin
-terminar. El cilindro R17 se invade en la alternativa ideal que acerca el
+En ese ensayo ideal a paso radial 0,2 mm quedan 4,860 mm³ en la franja R>17 y
+39,729 mm³ en toda la región local R>16. De estos últimos, 34,869 mm³ son la
+corona 16<R≤17 del cilindro aún sin terminar. Esos residuos no son una cota
+del material sin cortar por el filo real. El cilindro R17 se invade en la alternativa ideal que acerca el
 centro de nariz hasta R17, por lo que debe resolverse el orden respecto al amarre.
 Un ensayo anterior de quince poses de la plaquita completa en doce ángulos, sin
 traza reproducible, es solo antecedente exploratorio y no valida ni descarta
