@@ -93,6 +93,10 @@ def main():
             )
         elif model == "torneado":
             t = feed_time(base["L_mm"], base["D_mm"], base["vc"], base["fn"])
+            if op["id"] == "CIG-01":
+                milling = read("data/fabricacion/cajeras-arrastre-ciguenal.json")["fresado_estudio"]
+                t += milling["corte_cuatro_s"]
+                assert all(op["auxiliares_s"]["cajeras_" + k] == v for k, v in milling["auxiliares_s"].items())
         elif model == "guias":
             t = 8 * (feed_time(16, 5.8, 80, 0.1) + feed_time(16, 6.005, 30, 0.05))
         elif model == "cajas":
@@ -211,7 +215,7 @@ def main():
         }
     output = {
         "limites_cierre_ciguenal": [
-            "CIG-01 exige cuatro cajeras de arrastre 20×8×1,5 mm a r=60 mm: herramienta y tiempo de fresado pendientes, no incluidos en el torneado equivalente.",
+            "CIG-01 incluye una vez el fresado R3 y sus auxiliares de estudio, además del torneado equivalente; requiere eje C y herramienta motorizada axial.",
             "CIG-02E incluye retirar las cajeras y la reserva local del cono del quinto apoyo; su recorrido equivalente no acredita el tiempo específico de esa transición ni el amarre sobre apoyos Ø64,6.",
             "CIG-02M usa un presupuesto académico de auxiliares por evento, no un ciclo medido ni capacidad de máquina.",
         ],

@@ -581,7 +581,7 @@ forma parte del proceso, no es recuperación de calidad.
 | Paso | Operación y herramienta/recurso | Referencia y amarre | Control que detiene el avance | Proceso / residencia (s) |
 | --- | --- | --- | --- | --- |
 | Recepción CIG-R | Identificar y liberar la preforma.<br>Durómetro, documentación +QT y metrología de recepción | Sin amarre de mecanizado. Caso MAN-CIG. | Cumplir la [recepción](diseno-fabricacion-estudio.md#suministro-nominal-y-recepción) antes de abastecer. | 120 / 210 |
-| 1 · CIG-01 | Cara axial y diámetro exterior del extremo de brida CIG-3 → cara y diámetro del extremo opuesto CIG-4<br>SDJCR 2020K 07 y DCMT PM 4335; torno de extremos con mordazas blandas | Primera sujeción sobre zonas del forjado correspondientes a CIG-1, con orientación por un brazo, pendiente del plano de forja. Preparar la referencia de brida, invertir y sujetar sobre su cilindro y cara para preparar el extremo opuesto. No se presuponen centros de torno Caso CIG-EXT. | Comprobar forma y relación entre cilindros de referencia, posición de las caras axiales y repetibilidad al invertir. No usar una referencia sin control previo | 161,9 / 465,9 |
+| 1 · CIG-01 | Preparar extremos y fresar cuatro cajeras R3 sacrificiales<br>SDJCR 2020K 07 y DCMT PM 4335; Plura HD Ø4, torno de extremos con eje C y herramienta motorizada axial | Primera sujeción sobre zonas del forjado correspondientes a CIG-1, con orientación por un brazo, pendiente del plano de forja. Preparar la referencia de brida, invertir y sujetar sobre su cilindro y cara para preparar el extremo opuesto. No se presuponen centros de torno Caso CIG-EXT. | Comprobar forma y relación entre cilindros de referencia, posición de las caras axiales y repetibilidad al invertir; controlar las cajeras antes del montaje. | 173,3 / 628,3 |
 | 2 · CIG-02A | Premecanizar los cinco apoyos antes de pasar a las muñequillas.<br>DSDNN 2020K 12 y SNMG PR 4425; doble plato y lunetas | Centrar y sujetar por las referencias preparadas de los extremos; apoyar adicionalmente donde se justifique para limitar flexión. Eje principal de giro de apoyos Caso CIG-TOR. | Comprobar forma, redondez y alineación de los cinco apoyos principales; diámetro premecanizado Ø64,6 mm y posición axial. La reserva de rectificado es 0,30±0,05 mm radial | 105,1 / 457,1 |
 | 3 · CIG-02M | Premecanizar las cuatro muñequillas tras los apoyos; conservar reserva para inducción y rectificado.<br>SDJCR 1212K 07-S y DCMT 07 02 04-PM 4335; doble plato excéntrico a 240 rpm, solo hasta Ø60,6 mm | Centrar y sujetar por las referencias preparadas de los extremos, con apoyo en lunetas orbitales sobre anillos excéntricos; orientar por fase angular excéntrica Caso CIG-EXC. | Comprobar transferencia excéntrica del utillaje, alineación, excentricidad nominal 44±0,02 mm, fase ±0,05° y reserva radial de rectificado 0,30±0,05 mm hasta Ø60,6 mm | 4809,1 / 6736,3 |
 | 4 · CIG-02E | Completar caras y diámetros de brida y extremo CIG-3/CIG-4 tras los muñones<br>Conjunto DCMT, inversión sobre apoyos premecanizados | Recentrar sobre apoyos principales ya mecanizados, con referencia axial en una cara de extremo; cambiar la sujeción para liberar cada extremo. Verificar la transferencia desde las referencias iniciales antes de retirar material en ellas Caso CIG-EXT. | Comprobar relación de caras y diámetros de los extremos con el eje de apoyos y las cotas axiales. Las fijaciones solo se mecanizan cuando su interfaz esté definida; no se deducen roscas | 121,4 / 425,4 |
@@ -593,17 +593,14 @@ forma parte del proceso, no es recuperación de calidad.
 | 10 · CIG-06 | Formar lote, lavar, aclarar y secar; proteger hasta control.<br>Cesta funcional de seis; PowerJet 960 comparador dimensional | Cargar con apoyos que protejan muñones y permitan acceso de limpieza y drenaje de CIG-5. La unidad de carga no está cualificada Caso MAN-CIG. | Comprobar el objetivo de limpieza del estudio, residuo ≤1 mg y límites de partícula, además del secado y la identificación. No se repiten los controles ya integrados | 202 / 202 por lote |
 | 10 · CIG-07 y salida | Control final e identificación tras el lavado; liberar sin repetir los controles integrados.<br>Metrología final CMM, rugosímetro, extracción, marcado y protección anticorrosión | Apoyar sobre muñones limpios y protegidos; verificación tridimensional de forma, posición, Ra ≤ 0,20 µm en apoyos/muñequillas y d450 final ≥ 2,0 mm tras rectificado. Caso MAN-CIG. | Inspección CMM y superficial de liberación, marcado trazable y transferencia a bastidor de producto terminado con cunas elastoméricas | 0 / 540 |
 
-El cierre de tiempos conserva dos límites pendientes: CIG-01 debe generar
-las cuatro cajeras sacrificiales 20×8×1,5 mm a r=60 mm. El
-[desarrollo de cajeras y dientes](diseno-fabricacion-estudio.md#cajeras-y-dientes-de-arrastre-del-cigüeñal)
-con Plura HD Ø4 dispone de consulta ToolGuide, pero todavía no de acoplamiento,
-recorrido y auxiliares completos; su corte no está incluido en el torneado equivalente.
-CIG-02E retira esas cajeras y la reserva local del cono del quinto apoyo; el
+El [desarrollo de cajeras y dientes](diseno-fabricacion-estudio.md#cajeras-y-dientes-de-arrastre-del-cigüeñal)
+incorpora una vez 162,363 s de fresado y auxiliares de estudio en CIG-01,
+además del torneado equivalente. CIG-02E retira esas cajeras y la reserva local del cono del quinto apoyo; el
 recorrido equivalente de 180 mm no acredita el tiempo específico de esa
 transición ni el amarre sobre apoyos Ø64,6 mm. La criba local de tres pasadas
 del mango no sustituye la comprobación del conjunto y del labio. CIG-02M usa
 una estimación por eventos descrita abajo, sin cambio a 08-PM. Los totales y recuentos derivados son
-escenarios parciales de estudio, pendientes de completar estos conceptos.
+escenarios parciales de estudio, pendientes de completar la transición CIG-02E.
 En CIG-04 se calculan los extremos terminados Ø152/32 mm, con longitudes de
 contacto hipotéticas de 16,7/40 mm por verificar después del tratamiento.
 

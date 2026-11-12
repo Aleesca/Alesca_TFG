@@ -515,7 +515,7 @@ comercial real. No se modifica el asiento a partir de esta criba.
 
 ## Cajeras y dientes de arrastre del cigüeñal
 
-La solución de fresado en desarrollo es **CoroMill Plura HD
+La solución de fresado de estudio es **CoroMill Plura HD
 `2S342-0400-050-PA P2BM`, Ø4 mm**. La consulta de
 [ToolGuide](https://www.sandvik.coromant.com/es-es/tools/coroplus-toolguide)
 para F.8232-42CrMo4, P2.5.Z.HT, 311 HB, superficie premecanizada y buena
@@ -618,10 +618,33 @@ acredita por sí sola este control intermedio. Ni el contacto supuesto de
 11×1 mm ni la presión media demuestran contacto local o rigidez del conjunto.
 Las tensiones de raíz calculadas no acreditan resistencia sin material,
 tratamiento certificado, unión de la corona al plato y contacto efectivo
-comprobados. Faltan el control del montaje y la trayectoria completa de fresado.
-Por ello **R3 y el diente siguen como propuesta**, sin modificar las cajeras
-de esquina viva de los estados CAD vigentes ni incorporar los 15,952 s de
-corte calculado a la ruta. No hay dos soluciones operativas adoptadas.
+comprobados. Se adopta R3 en los cinco estados H0–H4 con reserva local:
+Fusion compara cada STEP con el archivo F3D y obtiene diferencia nula en ambos
+sentidos. Frente a los estados anteriores cada sólido conserva el material
+anterior y recupera 46,354 mm³ en las esquinas de las cuatro cajeras; la
+preforma anterior no necesita esa recuperación. El diente y su corona son
+definiciones de estudio; el montaje real no se ha ensayado.
+
+El contrapesado conserva las masas y centros de H0–H4 calculados para los
+estados anteriores a R3, con densidad homogénea de 7.800 kg/m³; no son una
+medición exacta de los STEP ahora vigentes. El redondeo recupera 46,354 mm³
+en total, unos 0,362 g. Su efecto estimado sobre el desequilibrio respecto al
+eje excéntrico es de 0,000016 kg·m, frente a 0,0050 kg·m de incertidumbre de
+reglaje ya considerada. La diferencia no cambia las decisiones del estudio;
+se conserva el cálculo anterior y su precisión debe interpretarse en ese marco.
+
+Para cada cajera, la fresa Ø4 entra mediante una vuelta helicoidal de centro
+Ø3 mm, desciende 1,5 mm y enlaza 0,5 mm con el contorno cerrado del dominio
+de centros 16×4 R1. El barrido cubre 20×8 R3. La hélice mide 9,543 mm y
+el contorno 38,283 mm; a 545 y 1.300 mm/min respectivamente resultan
+11,363 s de corte para cuatro cajeras. Se presupuestan 151 s adicionales:
+20 cambio de herramienta, 32 indexado, 24 aproximaciones y retiradas,
+15 limpieza y desbarbado, y 60 control. El total de 162,363 s es una
+estimación académica sin aceleraciones ni medición, con eje C y herramienta
+motorizada axial capaz de 13.000 rpm como requisito del recurso de estudio.
+El tiempo ToolGuide de 15,952 s para cuatro es una comparación, no se suma.
+Antes de fabricar deben verificarse el montaje, el portaherramientas y la
+estabilidad; esta hipótesis no acredita una máquina comercial concreta.
 
 ## Material, obtención y estado
 

@@ -261,7 +261,7 @@ significa puestos equivalentes; no número de operarios.
 | Banco de desbarbado de culata | CUL-02 | 280,000 | 5 | 5 |
 | Lavado de culata | CUL-03 | 170,000 | 3 | 3 |
 | Control final de culata | CUL-04 | 660,000 | 10 | 12 |
-| Torno de extremos | CIG-01, CIG-02E | 891,376 | 14 | 16 |
+| Torno de extremos | CIG-01, CIG-02E | 1053,739 | 16 | 19 |
 | Torno de CIG-02A (apoyos) | CIG-02A | 457,069 | 7 | 9 |
 | Torno excéntrico | CIG-02M | 6736,345 | 100 | 119 |
 | Centro de taladrado | CIG-02T | 461,754 | 7 | 9 |
@@ -426,7 +426,7 @@ La dotación de puestos para cubrir la cadencia objetivo con pérdidas resulta:
 | Puesto | Operación | Residencia equivalente | Límite nominal | Puestos con pérdidas (η=0,9906, D=0,85) |
 | --- | --- | ---: | ---: | ---: |
 | Recepción común (con culata y tapa) | CUL-R, CIG-R, TAP-R | 510,600 s/juego | 8 | 9 |
-| Torno de extremos | CIG-01, CIG-02E | 891,376 s/pieza | 14 | 16 |
+| Torno de extremos | CIG-01, CIG-02E | 1.053,739 s/pieza | 16 | 19 |
 | Torno de apoyos | CIG-02A | 457,069 s/pieza | 7 | 9 |
 | Torno excéntrico | CIG-02M (hasta Ø60,6 mm) | 6.736,345 s/pieza | 100 | 119 |
 | Centro de taladrado | CIG-02T | 461,754 s/pieza | 7 | 9 |

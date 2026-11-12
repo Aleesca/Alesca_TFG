@@ -403,8 +403,8 @@ def main():
     alpha_B_medio = sum(x["fraccion_plano_brida"] for x in estados_desequilibrio) / len(estados_desequilibrio)
     alpha_N_medio = 1.0 - alpha_B_medio
 
-    m_CW_brida_kg = (alpha_B_medio * U_compromiso_fijo) / R_CW_m  # 6.942 kg a R=110 mm
-    m_CW_nariz_kg = (alpha_N_medio * U_compromiso_fijo) / R_CW_m  # 4.598 kg a R=110 mm
+    m_CW_brida_kg = (alpha_B_medio * U_compromiso_fijo) / R_CW_m  # ~6.939 kg a R=110 mm
+    m_CW_nariz_kg = (alpha_N_medio * U_compromiso_fijo) / R_CW_m  # ~4.601 kg a R=110 mm
 
     # Desequilibrio residual con contrapeso fijo (1.2694 kg·m) y con tope de 2 posiciones (fase 0° / 180°)
     U_res_fijo_max_kgm = max(abs(x["desequilibrio_pieza_U_kg_m"] - U_compromiso_fijo) for x in estados_desequilibrio)

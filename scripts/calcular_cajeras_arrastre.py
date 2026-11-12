@@ -1,4 +1,4 @@
-"""Dimensionado preliminar de la cajera R3 y diente; no adopta geometría.
+"""Dimensionado de estudio de la cajera R3, diente y fresado.
 
 Usa el par C6 registrado y conserva nulas las comprobaciones sin entradas.
 """
@@ -46,8 +46,15 @@ def calcular():
     )
     bottom_clearance_min = 1.45 - 1.25
     assert master_gap_min > 0 and follower_clearance > 0 and bottom_clearance_min > 0
+    # Centro de fresa: hélice Ø3 y una vuelta hasta 1,5; enlace 0,5 mm
+    # y perímetro del dominio de centros 16×4 R1. Longitudes en mm.
+    helix_length = math.hypot(math.pi * 3, depth)
+    contour_length = 2 * (16 + 4 - 4) + 2 * math.pi
+    cut_time = 4 * 60 * (helix_length / 545 + (0.5 + contour_length) / 1300)
+    auxiliaries = {"cambio_herramienta": 20, "indexado_cuatro_posiciones": 32,
+                   "aproximaciones_retiradas": 24, "limpieza": 15, "control_cajeras": 60}
     return {
-        "estado": "Cajera/diente propuestos con Plura HD Ø4; sin adopción CAD ni capacidad acreditada",
+        "estado": "R3 adoptado en estados de estudio; tiempos hipotéticos, sin capacidad acreditada",
         "fuente_catalogos": SOURCE,
         "cajera_mm": [length, width, depth],
         "radio_planta_mm": radius,
@@ -75,7 +82,7 @@ def calcular():
         * math.radians(phase["limites"]["ajuste"]),
         "condicion_asiento": "Asentar contra un único flanco maestro antes de cerrar mordazas y medir fase bajo bloqueo. La holgura libre no garantiza la cuota; no suponer contacto simultáneo ni reparto entre cuatro dientes.",
         "definicion_estudio_diente": {
-            "estado": "Decisión de diseño para estudio; no adoptada en CAD ni cualificada",
+            "estado": "Definición de estudio del diente; no cualificada físicamente",
             "material_y_union": "Corona con dientes mecanizados integralmente en 42CrMo4 +QT; objetivo de suministro Rp0,2 >=650 MPa certificado para la sección real. La unión de la corona al plato sigue por diseñar y comprobar.",
             "ancho_cajera_limites_mm": slot_width,
             "ancho_diente_maestro_limites_mm": master_width,
@@ -92,11 +99,22 @@ def calcular():
         },
         "tiempo_corte_cuatro_cajeras_toolguide_s_sin_adoptar": 4
         * source["toolguide"]["primera_solucion"]["tiempo_una_cajera_s"],
+        "fresado_estudio": {
+            "geometria": "Centro de fresa: hélice de diámetro 3 mm centrada en (−6,0) de la cajera; una vuelta desciende 1,5 mm. Enlazar 0,5 mm al contorno de centros 16×4 R1 y recorrerlo completo en el fondo. El barrido de Ø4 cubre la cajera 20×8 R3.",
+            "longitud_helice_mm": helix_length,
+            "longitud_contorno_mm": contour_length,
+            "avance_helice_centro_mm_min": 545,
+            "avance_contorno_mm_min": 1300,
+            "corte_cuatro_s": cut_time,
+            "auxiliares_s": auxiliaries,
+            "total_s": cut_time + sum(auxiliaries.values()),
+            "recurso": "Torno de extremos con eje C y herramienta motorizada axial de estudio, 13000 rpm; no se acredita máquina comercial.",
+            "limite": "Estimación geométrica con avances ToolGuide, sin aceleraciones ni medición; desbarbado y control de cotas incluidos en auxiliares. Helice y contorno requieren verificar ejecución, portaherramientas y estabilidad antes de fabricar."
+        },
         "restricciones": [
             "El contacto útil 11x1.0 es una hipótesis de apoyo plano; radios, errores de orientación y presiones locales requieren contraste, no se deducen de la presión media.",
             "El modelo de raíz solo calcula tensiones de una sección rectangular maciza. Faltan material y tratamiento del diente, unión al plato y rigidez; no declara resistencia admisible.",
-            "ToolGuide calcula 3.988 s por cajera para Plura HD. No acredita recorrido ni auxiliares ni el recurso de fresado de CIG-01.",
-            "No sumar este tiempo al recorrido equivalente vigente ni adoptar radios hasta completar el conjunto cajera/diente, montaje, controles y herramienta en Fusion.",
+            "ToolGuide calcula 3.988 s por cajera; se conserva como comparación, no se suma al recorrido de estudio.",
         ],
     }
 
