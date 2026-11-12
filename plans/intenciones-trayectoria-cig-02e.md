@@ -15,42 +15,66 @@ ni autoriza a desarrollar la memoria.
 
 ## Qué se sabe
 
-La [criba en Fusion](../scripts/fusion_comprobar_cierre_ciguenal.py) evalúa
-posiciones discretas del mango y la plaquita sobre estados intermedios ideales.
-No demuestra que el filo genere esos estados ni comprueba la trayectoria completa
-y la transferencia de amarre. La extensión del cono de ensayo no equivale por
-sí sola a mecanizar la cara del labio.
+Fusion identifica la cara objetivo en X=−76 mm y la cara exterior de H4 en
+X=−75 mm. La [franja del labio medida](../scripts/fusion_medir_labio_cig_02e.py),
+entre esas caras y fuera del cilindro R17, contiene 2.209,587 mm³. La
+prolongación ideal del cono no mecaniza por sí sola la cara.
 
-En un ensayo exploratorio se restaron de la zona examinada quince poses de la
-plaquita en doce posiciones angulares: quedaron aproximadamente 2.263,7 mm³
-de 2.313,3 mm³ iniciales. Se usó el cuerpo completo de la plaquita con giro
-muestreado, sin barrido continuo ni comprobación de colisiones durante el avance.
-El resultado no valida ni descarta la trayectoria. La pose de montaje del modelo
-de plaquita es una hipótesis; su solape aislado con el mango no demuestra
-incompatibilidad comercial ni justifica rediseñar el asiento por sí solo.
+El [conjunto detallado de Tool Library](../data/cad/estudio/estados-ciguenal-propuesta-A/reserva-local/SDJCR-DCMT08-conjunto-detallado.stp)
+identifica en su modelo CAD la pose a 87° de la DCMT R0,8 en el SDJCR. El
+solape nominal de 0,163 mm³ entre sus sólidos no demuestra incompatibilidad
+comercial. La arista de punta incluye las direcciones normales a la cara y al
+cono, sin que ello demuestre la generación de la pieza.
+
+El [ensayo secuencial local](../scripts/fusion_secuencia_cara_cig_02e.py)
+examina cuatro capas de refrentado con retirada ideal de toros de nariz y giro
+muestreado. En las posiciones comprobadas no detecta intersección del mango con
+el material previo, de la plaquita con el objetivo ni del conjunto con el anillo
+de apoyo próximo. La plaquita queda axialmente separada al menos 4,5 mm de las
+caras cilíndricas Ø64,6 de H4 en ese ensayo. La intersección de la plaquita con
+el material previo mezcla posible corte y contacto de zonas no cortantes. Los
+toros incluyen zonas que no son filo y el muestreo deja huecos: no demuestran
+retirada efectiva, enlaces, perfilado del cono ni transferencia.
+
+Quedan 4,860 mm³ en la franja R>17 y 39,729 mm³ en toda la región local R>16;
+de estos últimos, 34,869 mm³ son la corona 16<R≤17 del cilindro aún sin
+terminar. El cilindro R17 se invade en la alternativa ideal que acerca el
+centro de nariz hasta R17, por lo que debe resolverse el orden respecto al amarre.
+Un ensayo anterior de quince poses de la plaquita completa en doce ángulos, sin
+traza reproducible, es solo antecedente exploratorio y no valida ni descarta
+la trayectoria. Los detalles y límites vigentes están en el
+[diseño de estudio](../docs/diseno-fabricacion-estudio.md#reserva-local-de-la-transición-del-quinto-apoyo).
+
+La [propuesta de transferencia](../docs/rutas-fabricacion.md#cigüeñal) usa
+dos apoyos Ø64,6 y plantea liberar primero el extremo opuesto a la brida. Antes
+de retirar la cara de brida y las cajeras debe definirse una referencia axial
+sustituta, conservarla y medir su relación con la inicial. El presupuesto A/C
+trata excentricidad y fase; no fija una tolerancia axial para esta transferencia.
+Los anillos cribados no acreditan transmisión de par, resistencia del amarre ni
+la maniobra completa.
 
 ## Trabajo previsto
 
-1. Usar el MCP de Fusion para identificar el material que debe retirarse y el
-   que debe conservarse, incluidos el objetivo y las reservas de los apoyos
-   premecanizados. Comprobar las referencias y las unidades de los modelos.
-2. Definir una secuencia con entrada, pasadas del cono, mecanizado de la cara
-   del labio, enlaces y salida. Representar el giro de la pieza y el avance del
-   filo de forma que se pueda comprobar la retirada, distinguiéndola de una
-   envolvente ideal o de una colisión. Indicar el alcance y la precisión de la
-   comprobación si se emplea un muestreo.
-3. Comprobar el mango y la plaquita contra el material aún presente y contra un
-   amarre representativo; proteger las superficies que deben quedar. Definir la
-   transferencia entre tomas sobre apoyos premecanizados y los controles de
-   referencia antes de retirar las cajeras y otras referencias iniciales.
+1. Completar en Fusion la definición del material que debe retirarse y del que
+   debe conservarse durante cada toma, incluidas las reservas de rectificado y
+   las superficies que se usan como apoyo o referencia.
+2. Comprobar una secuencia con entrada, pasadas del cono, mecanizado de la cara,
+   enlaces y salida. Representar el giro y el avance del filo activo para
+   distinguir la retirada del contacto de las zonas no cortantes, y actualizar
+   el material entre pasadas. Indicar el alcance y la precisión del muestreo.
+3. Comprobar mango y plaquita contra el material presente y un amarre
+   representativo, incluida la protección de reservas. Definir la referencia
+   axial sustituta, su criterio de control y la transferencia entre tomas antes
+   de retirar las cajeras. Justificar también la sujeción y el par de corte.
 4. Si falla, identificar el obstáculo y ensayar una alternativa proporcionada,
    como separar las pasadas, cambiar su orden o modificar la orientación de la
    herramienta o la posición del amarre. No dar por inviable el proceso por una
    criba insuficiente ni darlo por viable sin comprobar la retirada y el acceso.
 5. Contrastar las decisiones operativas con fuentes técnicas. Determinar el
-   recorrido y tiempo de estudio y su relación con los 180 mm equivalentes ya
-   previstos en CIG-02E; evitar contar dos veces corte o auxiliares. Propagar
-   cualquier cambio justificado a la ruta y al recuento de puestos.
+   recorrido y tiempo de estudio y desglosar su relación con los 180 mm
+   equivalentes de CIG-02E, que también incluyen los extremos y las cajeras;
+   evitar contar dos veces corte, auxiliares o preparación. Propagar cualquier
+   cambio justificado a la ruta y al recuento de puestos.
 
 ## Criterio de terminación
 
