@@ -490,12 +490,37 @@ final no basta: deben conservarse los apoyos premecanizados Ø64,6 mm y las
 reservas necesarias para rectificado y amarre durante la transferencia.
 
 En CoroPlus Tool Library se ha seleccionado SDJCR 2020K 07 con
-DCMT 07 02 08-PM 4335 entre las plaquitas ofrecidas para el asiento. Esa
-selección de catálogo no acredita por sí misma la pose de la plaquita en
-el STEP usado por la criba ni la holgura de corte; no se ha obtenido el
-STEP del conjunto montado. Siguen pendientes el barrido del filo, la cara,
-los enlaces, el amarre y la transferencia antes de adoptar la trayectoria
-o sustituir el recorrido equivalente de CIG-02E.
+DCMT 07 02 08-PM 4335 entre las plaquitas ofrecidas para el asiento. El
+[STEP detallado montado](../data/cad/estudio/estados-ciguenal-propuesta-A/reserva-local/SDJCR-DCMT08-conjunto-detallado.stp)
+confirma la orientación de 87° de esa plaquita respecto al mango nativo.
+Aplicando las transformaciones del conjunto, Fusion obtiene 0,163 mm³ de
+intersección nominal entre sus sólidos. Ese solape CAD no demuestra una
+incompatibilidad comercial ni acredita holgura de corte. La arista circular
+de punta identificada en el conjunto tiene radio 0,79375 mm y extremos angulares
+−58° y 177° en el plano XZ del modelo; su longitud corresponde a un arco de
+125°. Incluye las direcciones normales a la cara y al cono de 45°, pero esa
+observación no comprueba por sí sola la generación de la pieza.
+
+Una [criba de la cara](../scripts/fusion_cribar_cara_cig_02e.py), con ese
+conjunto y cuatro capas ideales X=−75,25, −75,50, −75,75 y −76 mm, no
+encuentra intersección del mango con el estado anterior ni de la plaquita
+con el objetivo en doce radios y doce ángulos por capa. Dos anillos de
+estudio, X=[−135,−120] y [−625,−610] mm, radios 32,3–40 mm, tampoco
+intersecan H4 ni la herramienta en esas poses. Son envolventes conceptuales,
+no platos ni una comprobación de par o de transferencia. Los estados previos
+se restan idealmente: no se ha demostrado que el filo los genere. La criba
+no cubre las posiciones intermedias, los enlaces ni todas las reservas.
+
+Una [envolvente ideal de la nariz](../scripts/fusion_ensayar_nariz_cara_cig_02e.py)
+ensaya discos completos R0,79375 girados, no el filo activo. Con centro desde
+R34,4 hasta R17,8 mm quedan 15,756 mm³ de la franja a paso radial 0,05 mm;
+con centro hasta R17 quedan 0,303 mm³, frente a 4,860 y 1,213 mm³ con pasos
+0,2 y 0,1 mm. En este modelo, la posición de centro R17 interseca el cilindro
+R17 de H4 en 68,696 mm³; por tanto no conserva íntegra esa zona. El residuo
+discreto y esa intersección no prueban por sí solos el resultado del filo real
+ni prohíben una secuencia que mecanice antes parte del cilindro tras transferir
+el amarre. Siguen pendientes el barrido del filo, enlaces, amarre y transferencia
+antes de adoptar la trayectoria o sustituir el recorrido equivalente de CIG-02E.
 
 El STEP del portaherramientas SDJCR 2020 incluye un sólido `CUT`, pero sus
 caras de punta tienen radio CAD 0,396875 mm; la DCMT 070208 independiente
