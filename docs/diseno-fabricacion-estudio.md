@@ -470,8 +470,15 @@ Los 2 mm radiales equivalen a 1,414 mm normales en el cono. Se presupuestan
 conservadoramente 0,60 radial de suministro, 0,40 de descentrado y 0,60
 axial, tomados de las cuotas vigentes: quedan 0,283 mm normales mínimos
 a recepción. Con U≤0,05, exigir medida normal ≥0,333 mm, incluidos extremos.
-Ese margen permite saneado; no es reserva de rectificado ni capacidad
-demostrada del forjador. Comprobar además continuidad, piel y defectos tras
+Ese valor es una hipótesis de recepción local, no demuestra por sí mismo
+saneado ni es reserva de rectificado o capacidad del forjador. La tabla de
+[variaciones](#geometría-y-variaciones) da 1,50 mm para apoyos y muñequillas,
+sin especificar cómo aplicar esa reserva al cono ni si se mide radialmente o
+en su normal. Ese valor no se equipara directamente a 0,283 mm normales; la
+relación entre ambos criterios y el margen de saneado del cono siguen sin
+resolver. El término axial de 0,60 mm es una hipótesis adicional de esta
+transición, no una cuota axial explícita de la fila de apoyos. El umbral de
+0,333 mm no sustituye esa resolución. Comprobar además continuidad, piel y defectos tras
 retirar material. Los cinco estados preparados de propuesta A incorporan
 esta reserva en [reserva-local](../data/cad/estudio/estados-ciguenal-propuesta-A/reserva-local/).
 Cada uno conserva el objetivo y supera las 21 normales antes y después de
