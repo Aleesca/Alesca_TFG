@@ -60,3 +60,15 @@ def test_chaflan_conserva_margen_nominal_de_equilibrado():
     assert [round(row["final_g_mm"], 3) for row in result["planos"]] == [26.174, 36.244]
     assert all(math.isclose(item["volumen_mm3"], 0.115192, abs_tol=0.000001)
                for row in result["planos"] for item in row["bolsillos"])
+
+
+def test_consulta_equilibrado_corresponde_a_la_cavidad():
+    operations = datos.load("data/fabricacion/operaciones-estudio.json")
+    base = next(item for item in operations["operaciones"] if item["id"] == "CIG-05")["base"]
+    guide = datos.load(base["consulta_toolguide"])
+    assert guide["entrada"]["diametro_cavidad_mm"] == 7.4
+    assert guide["entrada"]["profundidad_mm"] == 4.0
+    assert guide["primera_solucion"]["herramienta"] == base["codigo_herramienta"]
+    radius = (guide["entrada"]["diametro_cavidad_mm"] - base["diametro_fresa_mm"]) / 2
+    angle = math.degrees(math.atan(base["paso_helice_mm"] / (2 * math.pi * radius)))
+    assert angle < 7.0 < guide["primera_solucion"]["angulo_rampa_grados"]

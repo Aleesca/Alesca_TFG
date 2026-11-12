@@ -589,16 +589,23 @@ forma parte del proceso, no es recuperación de calidad.
 | 6 · CIG-02D | Tras completar los dos taladros de cada pareja: desbarbar su intersección y ambas bocas → completar desbarbado del resto de zonas mecanizadas<br>UT-CIG-DEB-01, piloto corto, óptica funcional, purga, filtro y aire seco; banco de conductos | Conservar acceso por las dos bocas funcionales mediante apoyo y orientación en las referencias anteriores. No añadir acceso auxiliar ni tapón. La orientación de manipulación no acredita un método de desbarbado interior Caso CIG-DEB. | Comprobar aristas e intersección y retirada de residuos con un método verificable aún por validar. Si no puede comprobarse el interior, retener antes de inducción; una comunicación abierta no demuestra ausencia de rebabas | 610,1 / 1014,1 |
 | 7 · CIG-03 | Tras liberar el mecanizado previo y la condición de limpieza: inducción localizada → temple, refrigeración y controles → autorización para rectificar<br>Inductores por familia, fuente y giro funcionales de la receta preliminar | Proponer centrado por apoyos y localización axial por cara de extremo, dejando libres las zonas que deban tratarse mediante cambios de apoyo. El útil de inducción no está cualificado Caso CIG-TERM. | Comprobar 54–58 HRC y dejar capa para un d450 final ≥2,0 mm tras retirada local de 0,15–0,45 mm, que incluye reserva radial 0,30±0,05 mm y recentrado máximo 0,10 mm. La receta y el ensayo no se cualifican. Retener si el resultado impide el acabado | 567,9 / 807,9 + R |
 | 8 · CIG-04 | Rectificado de apoyos y muñequillas autorizado tras CIG-03<br>CBN Ø650, 45 m/s; rectificadora orbital y lunetas, sin centros añadidos | Retomar las referencias de extremos verificadas después del tratamiento; cambiar apoyos para acceder a cada superficie conservando el eje y la fase. No se presupone rectificado entre centros Caso CIG-RECT. | Comprobar diámetros, forma, posición, Ra ≤0,20 µm y d450 final ≥2,0 mm. Retener antes de equilibrar si el resultado no está aceptado | 611,5 / 971,5 |
-| 9 · CIG-05 | Medida de desequilibrio → corrección autorizada en CIG-6 → nueva medida cuando se retire material<br>Equilibradora funcional y fresa Sandvik 2P342-0400-PA P2BM Ø4 como candidata para cuatro bolsillos nominales Ø7,4 × 4 mm (1 en plano 1, 3 en plano 2) | Apoyar sobre los apoyos rectificados autorizados y localizar axialmente sin dañarlos; sujeción y conjunto de medida pendientes. Mantener identificación y referencia angular para la corrección Caso CIG-EQ. | Comprobar desequilibrio residual y respeto de zonas y límites de retirada; no pasar a formación de lote con corrección o comprobación pendientes | 153,2 / 445,2 |
+| 9 · CIG-05 | Medida de desequilibrio → corrección autorizada en CIG-6 → nueva medida cuando se retire material<br>Equilibradora funcional y fresa Sandvik 2P342-0400-PA P2BM Ø4 para cuatro bolsillos nominales Ø7,4 × 4 mm (1 en plano 1, 3 en plano 2) | Apoyar sobre los apoyos rectificados autorizados y localizar axialmente sin dañarlos; sujeción y conjunto de medida pendientes. Mantener identificación y referencia angular para la corrección Caso CIG-EQ. | Comprobar desequilibrio residual y respeto de zonas y límites de retirada; no pasar a formación de lote con corrección o comprobación pendientes | 153,2 / 445,2 |
 | 10 · CIG-06 | Formar lote, lavar, aclarar y secar; proteger hasta control.<br>Cesta funcional de seis; PowerJet 960 comparador dimensional | Cargar con apoyos que protejan muñones y permitan acceso de limpieza y drenaje de CIG-5. La unidad de carga no está cualificada Caso MAN-CIG. | Comprobar el objetivo de limpieza del estudio, residuo ≤1 mg y límites de partícula, además del secado y la identificación. No se repiten los controles ya integrados | 202 / 202 por lote |
 | 10 · CIG-07 y salida | Control final e identificación tras el lavado; liberar sin repetir los controles integrados.<br>Metrología final CMM, extracción, marcado y protección anticorrosión | Apoyar sobre muñones limpios y protegidos; revisar los resultados de forma, posición, Ra y d450 obtenidos en CIG-04. Caso MAN-CIG. | Inspección final y revisión de registros para liberación, marcado trazable y transferencia a bastidor de producto terminado con cunas elastoméricas | 0 / 540 |
 
-Para el escenario de CIG-05 se selecciona como candidata la CoroMill Plura
+Para el escenario de CIG-05 se selecciona la CoroMill Plura
 2P342-0400-PA P2BM: [Sandvik](https://epublications.sandvik.coromant.com/frontend/mvc/elementVersion/doublePage?elementId=1261361&pageNumbers=60%2C61&type=save&versionNumber=11)
 indica Ø4, cuatro labios, longitud útil 9 mm, mango Ø6 y chaflán de esquina
 0,1 mm a 45°. La [familia](https://www.sandvik.coromant.com/en-gb/tools/milling-tools/solid-carbide-end-mills/coromill-plura/solid-carbide-end-mill-for-heavy-duty-milling/how-to-use-plurahd)
-admite corte al centro e indica rampa máxima 7°; no se ha demostrado el acceso
-del conjunto ni una recomendación de corte para este bolsillo. El chaflán deja
+admite corte al centro e indica rampa máxima 7°. La consulta ToolGuide de
+cavidad redonda Ø7,4 × 4 mm en 42CrMo4 de referencia a 311 HB presenta esta
+fresa como primera solución, con fresado helicoidal a 12.500 rpm, avance de
+centro 567 mm/min y dos pasadas axiales de 2 mm. Su rampa indicada de 10,61°
+supera los 7° de la guía de familia; no se traslada esa rampa al escenario.
+La consulta y sus condiciones se conservan en `data/fabricacion/fuentes/planificacion-procesos/corte-recomendaciones/toolguide-equilibrado-cig-05.json`.
+El centro de mecanizado de 28 kW y 18.000 rpm usado por ToolGuide es un
+comparador, no la equilibradora seleccionada. No se ha demostrado el acceso
+del conjunto. El chaflán deja
 material en la unión pared–fondo respecto al CAD de arista viva, de modo que
 los residuales del CAD no se atribuyen directamente al mecanizado con esta
 fresa. La verificación de desequilibrio tras corregir sigue siendo necesaria.
@@ -610,16 +617,19 @@ contribución a los vectores del CAD, los residuales serían 26,174 y
 resultados nominales de sensibilidad, no una nueva medición ni un CAD
 corregido; no verifican el acceso ni el perfil real del bolsillo.
 
-Para estimar el tiempo se mantienen como hipótesis 10.000 rpm y avance del
-centro 400 mm/min; el cociente nominal de 0,01 mm/diente no acredita el avance
-de corte efectivo en la interpolación interior. En cada bolsillo se
+Para estimar el tiempo se mantienen 10.000 rpm y avance del centro de
+400 mm/min como hipótesis de estudio, inferiores a los valores de la consulta;
+el cociente nominal de 0,01 mm/diente no acredita el avance de corte efectivo
+en la interpolación interior. En cada bolsillo se
 entra radialmente 1,7 mm a la superficie, se baja 4 mm en cuatro vueltas
 helicoidales de paso 1 mm y se completa una vuelta al fondo. El radio del
 centro es 1,7 mm y el ángulo de la hélice es 5,35°. Los cuatro recorridos
 suman 221,176 mm y 33,176 s de corte, más dos medidas de 60 s y 292 s de
 auxiliares: 445,176 s de residencia. Los retornos, indexaciones y control
-siguen en los auxiliares, sin sumarse al recorrido de corte. No es un ciclo
-medido ni una recomendación de Sandvik para esta operación. El tiempo anterior
+siguen en los auxiliares, sin sumarse al recorrido de corte. El tiempo propio
+de ToolGuide (2,260 s por cavidad) corresponde a su estrategia y no se suma.
+El escenario de 445,176 s no es un ciclo medido ni una recomendación directa
+de Sandvik. El tiempo anterior
 con fresa Ø10 no era compatible con los bolsillos Ø7,4.
 
 El [desarrollo de cajeras y dientes](diseno-fabricacion-estudio.md#cajeras-y-dientes-de-arrastre-del-cigüeñal)
