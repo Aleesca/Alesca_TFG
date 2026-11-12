@@ -530,11 +530,20 @@ refinado a 15° en los radios de centro 34,4, 32, 28, 24, 20 y 17 mm,
 el mango no interseca el material previo en las poses comprobadas; tampoco
 intersecan el objetivo la plaquita ni la herramienta el anillo de apoyo
 X=[−135,−120] mm. En la franja R>17 mm quedan 4,860 mm³; en el volumen local
-R>16 mm quedan 39,729 mm³. El cálculo resta en cada estación el toro completo
+R>16 mm quedan 39,729 mm³, de los cuales 34,869 mm³ corresponden a la corona
+16<R≤17 del cilindro de extremo aún sin terminar. No se atribuye esa corona
+al residuo entre estaciones del labio. El cálculo resta en cada estación el toro completo
 de la nariz R0,79375, incluidas zonas que no son filo; el paso discreto deja
 además material entre estaciones. Es un ensayo ideal y discreto, no una medida
 de viruta ni una trayectoria validada; no cubre entrada, enlaces, salida o
-transferencia.
+transferencia. El volumen máximo común entre plaquita y estado previo, en los
+cuatro ángulos 0°, 90°, 180° y 270°, es 1,628 mm³ en la primera capa y
+0,733 mm³ en la última; incluye tanto corte posible como superficies no
+cortantes y no permite separar ambos efectos. En esas posiciones de refrentado
+la cota X mínima de la plaquita deja al menos 4,5 mm hasta las caras cilíndricas
+R32,3 del H4, cuyo extremo más próximo está en X=−80,5 mm. Esa separación no
+comprueba el perfilado del cono ni todas las reservas o enlaces. El anillo de
+esta prueba es únicamente el cercano a la transición.
 
 El STEP del portaherramientas SDJCR 2020 incluye un sólido `CUT`, pero sus
 caras de punta tienen radio CAD 0,396875 mm; la DCMT 070208 independiente

@@ -607,15 +607,17 @@ contacto hipotéticas de 16,7/40 mm por verificar después del tratamiento.
 Para estudiar la transferencia de CIG-02E se proponen dos sujeciones sobre los
 apoyos Ø64,6, centradas en las bandas X=[−625,−610] y [−135,−120] mm. Con
 los extremos todavía capturados se mide eje y origen axial; los nuevos apoyos
-toman carga antes de soltar el extremo que va a mecanizarse. Tras bloquear se
-repiten las medidas y se contrasta la transferencia con el presupuesto A/C.
-La cara de brida preparada sirve inicialmente de referencia axial; antes de
-retirarla o eliminar las cajeras debe establecerse y medirse una referencia
-axial alternativa en el extremo ya accesible. Después se libera el segundo
-extremo y se repite el control. La criba geométrica de dos anillos asociada al
+toman carga antes de soltar el extremo opuesto a la brida. Tras bloquear se
+repiten las medidas. La cara de brida preparada sirve inicialmente de referencia
+axial; antes de retirarla o eliminar las cajeras se debe definir un elemento
+conservado que la sustituya y medir su relación con ella. El presupuesto A/C
+corresponde a excentricidad y fase: no establece un límite axial ni acepta por
+sí mismo esta transferencia de extremos. Después se liberaría la brida y se
+repetiría el control, siempre que la referencia alternativa quede definida y
+conservada. La criba geométrica de dos anillos asociada al
 [diseño de estudio](diseno-fabricacion-estudio.md#reserva-local-de-la-transición-del-quinto-apoyo)
 no demuestra que este amarre transmita el par o resista las cargas, ni define
-el dispositivo axial o la maniobra completa. La transferencia es una propuesta
+el dispositivo axial, su tolerancia ni la maniobra completa. La transferencia es una propuesta
 pendiente de comprobación, no un cambio de los tiempos adoptados.
 
 La entrada de CIG-02E conserva 180 mm equivalentes a Ø80 mm, vc=149 m/min y

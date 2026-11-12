@@ -37,6 +37,17 @@ def run(_context: str):
         return bodies[0]
 
     stock = one(load("h4"))
+    supports = []
+    for face in stock.faces:
+        geometry = face.geometry
+        if (geometry.objectType == "adsk::core::Cylinder"
+                and abs(geometry.radius * 10 - 32.3) < .001
+                and abs(geometry.axis.x) > .999999
+                and abs(geometry.origin.y) < .0001 and abs(geometry.origin.z) < .0001):
+            bounds = face.boundingBox
+            supports.append([bounds.minPoint.x * 10, bounds.maxPoint.x * 10])
+    assert len(supports) == 5
+    support_end = max(interval[1] for interval in supports)
     assembly = load("conjunto")
     parts = {}
     for occurrence in assembly.rootComponent.allOccurrences:
@@ -87,6 +98,8 @@ def run(_context: str):
         max_holder = 0.0
         max_goal = 0.0
         max_ring = 0.0
+        max_insert_stock = 0.0
+        insert_min_x = float("inf")
         worst = None
         for n in range(88):
             radius = 34.4 - n * .2  # de 34,4 hasta 17 mm
@@ -96,21 +109,31 @@ def run(_context: str):
             for angle in range(0, 360, angle_step):
                 h = placed(holder, face, radius, angle)
                 i = placed(insert, face, radius, angle)
+                insert_min_x = min(insert_min_x, i.boundingBox.minPoint.x * 10)
                 amount = overlap(h, fixed) + overlap(h, local)
                 if amount > max_holder:
                     max_holder, worst = amount, [radius, angle]
                 max_goal = max(max_goal, overlap(i, target))
+                if angle % 90 == 0:
+                    # Contacto total del sólido: incluye corte y posibles
+                    # zonas no cortantes; no es diagnóstico de colisión.
+                    max_insert_stock = max(max_insert_stock, overlap(i, fixed) + overlap(i, local))
                 max_ring = max(max_ring, overlap(h, ring), overlap(i, ring))
             torus = manager.createTorus(point((face + .79375) / 10, 0, 0), axis, radius / 10, .79375 / 10)
             assert manager.booleanOperation(local, torus, adsk.fusion.BooleanTypes.DifferenceBooleanType)
         rows.append({"cara_x_mm": face, "mango_max_mm3": max_holder, "peor_r_angulo": worst,
                      "plaquita_objetivo_max_mm3": max_goal, "herramienta_anillo_max_mm3": max_ring,
+                     "plaquita_vs_estado_max_mm3_4_angulos": max_insert_stock,
+                     "plaquita_x_min_mm": insert_min_x,
+                     "distancia_axial_a_apoyos_mm": insert_min_x - support_end,
                      "material_local_restante_mm3": local.volume * 1000,
                      "franja_R_mayor_17_restante_mm3": overlap(local, lip_region)})
     print(json.dumps({"sha256": {k: hashlib.sha256((ROOT / v).read_bytes()).hexdigest() for k, v in FILES.items()},
                       "material_local_inicial_mm3": initial, "paso_radial_mm": .2,
                       "paso_angular_grados": 30,
                       "radios_refinados_15_grados_mm": [34.4, 32, 28, 24, 20, 17], "capas": rows,
+                      "apoyos_R32_3_intervalos_x_mm": supports,
+                      "alcance_apoyos": "Distancia axial a caras cilíndricas R32,3; no valida cono, enlaces ni amarre.",
                       "limite": "Toro de disco completo y estaciones discretas; pieza local ideal, giro muestreado; no modela filo activo, enlaces ni transferencia."}, ensure_ascii=False))
     for doc in reversed(docs):
         doc.close(False)
