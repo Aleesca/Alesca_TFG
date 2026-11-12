@@ -40,7 +40,10 @@ def run(_context: str):
         torus = manager.createTorus(point((-76 + 0.79375) / 10, 0, 0), axis, radius / 10, 0.79375 / 10)
         guard = manager.copy(core)
         assert manager.booleanOperation(guard, torus, adsk.fusion.BooleanTypes.IntersectionBooleanType)
-        cuts.append({"radio_centro_mm": radius, "interseccion_R17_mm3": guard.volume * 1000})
+        guard_h4 = manager.copy(guard)
+        assert manager.booleanOperation(guard_h4, bodies[0], adsk.fusion.BooleanTypes.IntersectionBooleanType)
+        cuts.append({"radio_centro_mm": radius, "interseccion_R17_mm3": guard.volume * 1000,
+                     "interseccion_R17_en_H4_mm3": guard_h4.volume * 1000})
     print(json.dumps({"sha256_H4": hashlib.sha256(PATH.read_bytes()).hexdigest(),
                       "unidades": design.unitsManager.defaultLengthUnits, "cuerpos": len(bodies),
                       "residuos": rows, "intersecciones": cuts,

@@ -522,6 +522,13 @@ ni prohíben una secuencia que mecanice antes parte del cilindro tras transferir
 el amarre. Siguen pendientes el barrido del filo, enlaces, amarre y transferencia
 antes de adoptar la trayectoria o sustituir el recorrido equivalente de CIG-02E.
 
+La intersección del toro con el cilindro ideal R17 y su intersección adicional
+con H4 son ambas 68,696 mm³ en esa posición; el cálculo distingue ambas
+envolventes. Según la [guía de torneado exterior de Sandvik](https://www.sandvik.coromant.com/en-us/knowledge/general-turning/external-turning),
+en perfilado debe comprobarse un ángulo libre mínimo de 2° entre pieza y
+plaquita; recomienda 7° por acabado y vida de herramienta. Esta orientación
+general no demuestra la holgura de la trayectoria ensayada.
+
 El [ensayo secuencial local](../scripts/fusion_secuencia_cara_cig_02e.py)
 evita el error de combinación encontrado al restar poses sobre el H4 completo:
 separa la zona X=[−76,−75] mm y R>16 mm y actualiza esa copia tras cada
