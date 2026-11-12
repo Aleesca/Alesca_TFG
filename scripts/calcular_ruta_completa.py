@@ -146,7 +146,22 @@ def main():
         elif model == "rectificado":
             t = process["rectificado"]["tiempo_de_los_nueve_munones_s"]
         elif model == "equilibrado":
-            t = 120 + feed_time(500, 10, 120, 3 * 0.03)
+            pockets = read("data/fabricacion/equilibrado-estudio.json")["bolsillos"]
+            diameter = base["diametro_fresa_mm"]
+            pitch = base["paso_helice_mm"]
+            feed = base["avance_centro_mm_min"]
+            assert diameter > 0 and pitch > 0 and feed > 0
+            assert math.isclose(feed, base["rpm"] * base["filos"] * base["fz_mm"])
+            assert len(pockets) == base["numero_bolsillos"]
+            length = 0.0
+            for pocket in pockets:
+                assert 0 < diameter < pocket["diametro_mm"]
+                radius = (pocket["diametro_mm"] - diameter) / 2
+                turns = pocket["profundidad_mm"] / pitch
+                assert math.isclose(turns, round(turns))
+                circumference = 2 * math.pi * radius
+                length += radius + turns * math.hypot(circumference, pitch) + circumference
+            t = base["mediciones_s"] + 60 * length / feed
         elif model.startswith("lavado_"):
             family = "culata" if model.endswith("culata") else "ciguenal"
             t = read("data/fabricacion/ocupacion-lavado-preliminar.json")[family][

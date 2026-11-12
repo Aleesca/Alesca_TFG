@@ -253,9 +253,9 @@ Se suman antes del redondeo las dos operaciones del torno de extremos y
 las tres recepciones del recurso común. En bancos y control, «unidades»
 significa puestos equivalentes; no número de operarios.
 
-La fila de equilibrado depende de un tiempo de CIG-05 incompatible con los
-bolsillos nominales; sus 8/9 puestos son provisionales hasta corregir la
-[herramienta y el recorrido](rutas-fabricacion.md#secuencia-de-cig-01cig-02-y-controles-posteriores).
+La fila de equilibrado consume el [recorrido de estudio](rutas-fabricacion.md#secuencia-de-cig-01cig-02-y-controles-posteriores)
+para los cuatro bolsillos con fresa funcional Ø4; no acredita una herramienta
+comercial ni un ciclo medido.
 
 <!-- recuento-puestos:inicio -->
 | Puesto | Operaciones | Residencia equivalente, s/pieza | Límite nominal | Hipótesis calidad y disponibilidad |
@@ -272,7 +272,7 @@ bolsillos nominales; sus 8/9 puestos son provisionales hasta corregir la
 | Banco de conductos | CIG-02D | 1014,133 | 15 | 18 |
 | Inducción, sin R | CIG-03 | 807,914 | 12 | 15 |
 | Rectificadora orbital | CIG-04 | 971,540 | 15 | 18 |
-| Equilibradora | CIG-05 | 499,266 | 8 | 9 |
+| Equilibradora | CIG-05 | 445,176 | 7 | 8 |
 | Lavado de cigüeñal (lote de seis) | CIG-06 | 33,667 | 1 | 1 |
 | Control final de cigüeñal | CIG-07 | 540,000 | 8 | 10 |
 | Centro de tapa | TAP-01 (ciclo preliminar condicionado) | 443,272 | 7 | 8 |
@@ -437,7 +437,7 @@ La dotación de puestos para cubrir la cadencia objetivo con pérdidas resulta:
 | Banco de conductos | CIG-02D | 1.014,133 s/pieza | 15 | 18 |
 | Inducción localizada (sin R) | CIG-03 | 807,914 s/pieza | 12 | 15 |
 | Rectificadora orbital CBN | CIG-04 | 971,540 s/pieza | 15 | 18 |
-| Equilibradora dinámica | CIG-05 | 499,266 s/pieza | 8 | 9 |
+| Equilibradora dinámica | CIG-05 | 445,176 s/pieza | 7 | 8 |
 | Lavado por lotes (cesta de seis) | CIG-06 | 33,667 s/pieza | 1 | 1 |
 | Control final y protección | CIG-07 | 540,000 s/pieza | 8 | 10 |
 

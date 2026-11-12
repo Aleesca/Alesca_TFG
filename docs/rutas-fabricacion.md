@@ -589,16 +589,23 @@ forma parte del proceso, no es recuperación de calidad.
 | 6 · CIG-02D | Tras completar los dos taladros de cada pareja: desbarbar su intersección y ambas bocas → completar desbarbado del resto de zonas mecanizadas<br>UT-CIG-DEB-01, piloto corto, óptica funcional, purga, filtro y aire seco; banco de conductos | Conservar acceso por las dos bocas funcionales mediante apoyo y orientación en las referencias anteriores. No añadir acceso auxiliar ni tapón. La orientación de manipulación no acredita un método de desbarbado interior Caso CIG-DEB. | Comprobar aristas e intersección y retirada de residuos con un método verificable aún por validar. Si no puede comprobarse el interior, retener antes de inducción; una comunicación abierta no demuestra ausencia de rebabas | 610,1 / 1014,1 |
 | 7 · CIG-03 | Tras liberar el mecanizado previo y la condición de limpieza: inducción localizada → temple, refrigeración y controles → autorización para rectificar<br>Inductores por familia, fuente y giro funcionales de la receta preliminar | Proponer centrado por apoyos y localización axial por cara de extremo, dejando libres las zonas que deban tratarse mediante cambios de apoyo. El útil de inducción no está cualificado Caso CIG-TERM. | Comprobar 54–58 HRC y dejar capa para un d450 final ≥2,0 mm tras retirada local de 0,15–0,45 mm, que incluye reserva radial 0,30±0,05 mm y recentrado máximo 0,10 mm. La receta y el ensayo no se cualifican. Retener si el resultado impide el acabado | 567,9 / 807,9 + R |
 | 8 · CIG-04 | Rectificado de apoyos y muñequillas autorizado tras CIG-03<br>CBN Ø650, 45 m/s; rectificadora orbital y lunetas, sin centros añadidos | Retomar las referencias de extremos verificadas después del tratamiento; cambiar apoyos para acceder a cada superficie conservando el eje y la fase. No se presupone rectificado entre centros Caso CIG-RECT. | Comprobar diámetros, forma, posición, Ra ≤0,20 µm y d450 final ≥2,0 mm. Retener antes de equilibrar si el resultado no está aceptado | 611,5 / 971,5 |
-| 9 · CIG-05 | Medida de desequilibrio → corrección autorizada en CIG-6 → nueva medida cuando se retire material<br>Equilibradora funcional y fresado para cuatro bolsillos nominales Ø7,4 × 4 mm (1 en plano 1, 3 en plano 2); nueva medida | Apoyar sobre los apoyos rectificados autorizados y localizar axialmente sin dañarlos; sujeción y conjunto de medida pendientes. Mantener identificación y referencia angular para la corrección Caso CIG-EQ. | Comprobar desequilibrio residual y respeto de zonas y límites de retirada; no pasar a formación de lote con corrección o comprobación pendientes | 207,3 / 499,3 |
+| 9 · CIG-05 | Medida de desequilibrio → corrección autorizada en CIG-6 → nueva medida cuando se retire material<br>Equilibradora funcional y fresa funcional Ø4 para cuatro bolsillos nominales Ø7,4 × 4 mm (1 en plano 1, 3 en plano 2); nueva medida | Apoyar sobre los apoyos rectificados autorizados y localizar axialmente sin dañarlos; sujeción y conjunto de medida pendientes. Mantener identificación y referencia angular para la corrección Caso CIG-EQ. | Comprobar desequilibrio residual y respeto de zonas y límites de retirada; no pasar a formación de lote con corrección o comprobación pendientes | 153,2 / 445,2 |
 | 10 · CIG-06 | Formar lote, lavar, aclarar y secar; proteger hasta control.<br>Cesta funcional de seis; PowerJet 960 comparador dimensional | Cargar con apoyos que protejan muñones y permitan acceso de limpieza y drenaje de CIG-5. La unidad de carga no está cualificada Caso MAN-CIG. | Comprobar el objetivo de limpieza del estudio, residuo ≤1 mg y límites de partícula, además del secado y la identificación. No se repiten los controles ya integrados | 202 / 202 por lote |
 | 10 · CIG-07 y salida | Control final e identificación tras el lavado; liberar sin repetir los controles integrados.<br>Metrología final CMM, extracción, marcado y protección anticorrosión | Apoyar sobre muñones limpios y protegidos; revisar los resultados de forma, posición, Ra y d450 obtenidos en CIG-04. Caso MAN-CIG. | Inspección final y revisión de registros para liberación, marcado trazable y transferencia a bastidor de producto terminado con cunas elastoméricas | 0 / 540 |
 
-El tiempo de CIG-05 conserva un recorrido supuesto de 500 mm con fresa Ø10 mm;
-esa herramienta no puede generar los bolsillos nominales Ø7,4 mm. Por ello,
-207,3/499,3 s y el recuento que los consume son provisionales: requieren una
-herramienta y un recorrido compatibles antes de usarlos como tiempo de la
-corrección nominal. La incompatibilidad no invalida el cálculo geométrico de
-desequilibrio ni determina por sí sola un tiempo sustitutivo.
+Para el escenario de CIG-05 se supone una fresa funcional Ø4 de cuatro labios,
+frente plano y arista nominal viva, a 10.000 rpm y 0,01 mm/diente: avance del
+centro 400 mm/min. En cada bolsillo se
+entra radialmente 1,7 mm a la superficie, se baja 4 mm en cuatro vueltas
+helicoidales de paso 1 mm y se completa una vuelta al fondo. El radio del
+centro es 1,7 mm y el ángulo de la hélice es 5,35°. Los cuatro recorridos
+suman 221,176 mm y 33,176 s de corte, más dos medidas de 60 s y 292 s de
+auxiliares: 445,176 s de residencia. Los retornos, indexaciones y control
+siguen en los auxiliares, sin sumarse al recorrido de corte. El avance y la
+herramienta son hipótesis de estudio; no se ha seleccionado una fresa comercial
+ni se atribuye al caso la recomendación de otra herramienta. La arista viva
+es nominal y el acceso del conjunto no está comprobado. El tiempo anterior
+con fresa Ø10 no era compatible con los bolsillos Ø7,4.
 
 El [desarrollo de cajeras y dientes](diseno-fabricacion-estudio.md#cajeras-y-dientes-de-arrastre-del-cigüeñal)
 incorpora una vez 162,363 s de fresado y auxiliares de estudio en CIG-01,

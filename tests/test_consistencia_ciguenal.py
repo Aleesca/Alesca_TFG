@@ -3,6 +3,7 @@
 import math
 
 import almacen_datos as datos
+from calcular_recuento_puestos import ENTRADAS, calcular as calcular_recuento
 
 
 def test_ficha_excentrica_coincide_con_cierre_de_tiempos():
@@ -22,3 +23,28 @@ def test_sensibilidad_d450_declara_su_profundidad_de_partida():
         expected = row["profundidad_de_partida_mm"] - row["retraso_de_la_dureza_respecto_de_lo_austenizado_mm"] - 0.45
         assert math.isclose(row["d450_tras_retiro_max_mm"], expected, abs_tol=0.001)
         assert row["cumple_2mm"] == (expected >= 2.0)
+
+
+def test_equilibrado_usa_herramienta_y_recorrido_compatibles():
+    operations = datos.load("data/fabricacion/operaciones-estudio.json")
+    operation = next(item for item in operations["operaciones"] if item["id"] == "CIG-05")
+    pockets = datos.load("data/fabricacion/equilibrado-estudio.json")["bolsillos"]
+    base = operation["base"]
+    assert len(pockets) == base["numero_bolsillos"] == 4
+    length = 0.0
+    for pocket in pockets:
+        assert base["diametro_fresa_mm"] < pocket["diametro_mm"]
+        radius = (pocket["diametro_mm"] - base["diametro_fresa_mm"]) / 2
+        circumference = 2 * math.pi * radius
+        turns = pocket["profundidad_mm"] / base["paso_helice_mm"]
+        length += radius + turns * math.hypot(circumference, base["paso_helice_mm"]) + circumference
+    assert math.isclose(length, 221.176, abs_tol=0.001)
+    route = datos.load("data/fabricacion/tiempos-ruta-estudio.json")
+    stage = next(item for item in route["operaciones"] if item["id"] == "CIG-05")
+    expected_process = base["mediciones_s"] + 60 * length / base["avance_centro_mm_min"]
+    assert math.isclose(stage["proceso_s"], expected_process, abs_tol=0.001)
+    assert math.isclose(stage["residencia_s_pieza"], expected_process + sum(operation["auxiliares_s"].values()), abs_tol=0.001)
+    entries = {key: datos.load(path) for key, path in ENTRADAS.items()}
+    row = next(item for item in calcular_recuento(**entries)["puestos"] if item["recurso"] == "equilibrado")
+    assert math.isclose(row["residencia_equivalente_s_pieza"], stage["residencia_s_pieza"], abs_tol=0.001)
+    assert (row["unidades_nominales"], row["unidades_con_calidad_y_disponibilidad_hipotesis"]) == (7, 8)
