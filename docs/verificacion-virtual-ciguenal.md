@@ -20,7 +20,7 @@ El cálculo consulta el almacén mediante `almacen_datos` y devuelve las huellas
 de los documentos consumidos; imprime el resultado sin modificar datos ni
 tiempos de ruta. Las huellas identifican antecedentes, no validan sus valores.
 Las posiciones y el diámetro de apoyo proceden de la propuesta documental;
-su contraste con la revisión geométrica actual queda pendiente.
+su contraste geométrico nominal en H4 se describe más abajo.
 
 Hay dos antecedentes de cargas que no deben confundirse:
 
@@ -53,6 +53,20 @@ reacciones opuestas: no interpretar ambas como compresión de lunetas
 unilaterales. Faltan geometría real de pinzas, reparto de normal, área y
 presión de contacto, rigidez y ovalización cargada y descargada. No se aplica
 automáticamente el límite de 80 MPa de otros contactos.
+
+En el STEP `H4-tras-M3.step` importado en Fusion, SHA-256
+`b17782e0e0e65d44019a2bb3aea6b33b17246fc28510e2d43b7f79e1202e45a5`,
+las cinco caras cilíndricas R32,3 tienen intervalos X=[−636,5;−567,5],
+[−484,5;−453,5], [−370,5;−339,5], [−256,5;−225,5] y [−142,5;−80,5] mm.
+Las bandas propuestas [−625;−610] y [−135;−120] están dentro de la primera
+y la última, respectivamente. La primera no presenta bucles interiores en
+esta cara; la segunda tiene un bucle de boca entre X=−115,4635 y −109,1401,
+fuera de la banda, con separación axial nominal mínima de 4,5365 mm.
+[fusion_medir_bandas_cig02e.py](../scripts/fusion_medir_bandas_cig02e.py)
+reproduce la lectura e informa todos los bucles y sus extremos. Es una
+comprobación topológica nominal de H4: no comprueba el amarre real, las
+interferencias del útil, la carga, el par ni la transferencia. La huella y la
+firma parcial del cuerpo no establecen identidad BRep completa por sí solas.
 
 La cadena nominal documental B0=−658,7, B′=70 y B=−656,7 mm da
 B0–B′=728,7 mm, B–B′=726,7 mm y retirada de brida de 2 mm. El residuo

@@ -1,7 +1,7 @@
 """Criba condicional de CIG-02E; no mide CAD ni adopta amarre o cargas.
 
 Ejecutar con scripts/uv.ps1 run --locked python scripts/calcular_verificaciones_cig02e.py.
-Las coordenadas son la propuesta documental previa, pendiente de contraste.
+Las coordenadas son la propuesta documental; las bandas se contrastaron en H4 nominal.
 """
 
 import json
@@ -90,7 +90,7 @@ def calcular():
         "estado": "criba_condicional_sin_amarre_adoptado",
         "fuentes": {CASOS: datos.digest(CASOS), MONTAJE: datos.digest(MONTAJE)},
         "fuente_nominales": "docs/rutas-fabricacion.md, transferencia CIG-02E; "
-        "contraste geométrico actual pendiente",
+        "bandas contrastadas en H4 nominal; geometría real y carga pendientes",
         "hipotesis": {
             "bandas_x_mm": bandas,
             "centros_x_mm": centros,
