@@ -194,6 +194,68 @@ Esa lectura no establece la distancia a la cara recortada
 ni la red más próxima al exterior. Los registros históricos se conservan;
 no se extrapola esta observación a otras mediciones sin comprobarlas.
 
+### Contraste nominal de los cuatro pares
+
+La repetición en una importación temporal nueva del mismo STEP, en Fusion
+2706.1.17, conserva 2,142012052 mm en las redes 1, 2 y 4 y 5,942964512 mm
+en la red 3. La medida entre copias temporales de las caras y la distancia
+euclídea entre los XYZ coinciden con la medida original en los dígitos
+devueltos. Todos los extremos pasan pertenencia con 0,00001 mm y la prueba
+paramétrica. Esta concordancia del mismo kernel es un contraste, no una
+validación independiente ni una cota de error.
+
+[fusion_contrastar_pares_ligamento.py](../scripts/fusion_contrastar_pares_ligamento.py)
+se ejecuta mediante MCP sobre una importación nueva del STEP indicado arriba.
+La evidencia íntegra está en el almacén como
+`data/fabricacion/resultados/contraste-pares-ligamento.json`: conserva XYZ,
+ejes, radios, bocas adyacentes, versión y resultados crudos. No crea ni
+modifica geometría. Antes de ejecutarlo se importa el STEP con
+`ImportManager.importToNewDocument`; se cierra únicamente ese documento
+temporal sin guardar al finalizar. Las caras exteriores son toros de radios
+mayor 33,5 y menor 1,5 mm, con eje X.
+
+La recta de cada segmento se intersectó con las 176 superficies subyacentes,
+filtrando por pertenencia a la cara finita y parámetro entre sus extremos.
+No aparecieron cruces a más de 0,00001 mm de los extremos. Los cruces
+devueltos junto a algunos extremos distan menos de 4·10⁻¹⁴ mm de ellos;
+se conservan sin borrarlos. Los cuatro puntos medios están dentro del sólido
+(`PointInsidePointContainment=0`). Esto mejora el muestreo anterior para esos
+segmentos, pero depende del mismo kernel y no acredita una cota de completitud
+de intersecciones ni continuidad certificada.
+
+El juicio crítico independiente de Grok 4.7 high confirma que son separaciones
+locales alcanzables, no mínimos de la red, y exige conservar puntos y
+contrastar el segmento. Gemini 4 Hydrogen high coincide en la cobertura
+incompleta y advierte que `getParameterAtPoint` puede proyectar sobre la
+superficie: `isParameterOnFace` comprueba ese parámetro, no la pertenencia 3D
+del punto original. Se incorporan el contraste de segmentos y el residuo de
+reconstrucción XYZ desde UV; la pertenencia sigue comprobándose con
+`isPointOnFace`. Los ocho residuos de reconstrucción son menores de
+4·10⁻¹⁴ mm: se conservan como diagnóstico, no como precisión acreditada.
+Ambas revisiones son documentales, sin ejecución independiente
+de Fusion. Sus dictámenes se conservan resumidos en el registro de evidencia.
+
+La [documentación de getParameterAtPoint](https://help.autodesk.com/cloudhelp/ENU/Fusion-360-API/files/SurfaceEvaluator_getParameterAtPoint.htm)
+explica la proyección al punto más próximo; la de
+[isPointOnFace](https://help.autodesk.com/cloudhelp/ENU/Fusion-360-API/files/BRepFace_isPointOnFace.htm)
+describe la comprobación con recortes y tolerancia. No se adopta la propuesta
+de Gemini de tratar una discrepancia con un cálculo analítico como cota del
+error del kernel: esa discrepancia sería un diagnóstico hasta demostrar las
+cotas de ambos métodos. Tampoco se califica el margen nominal como estrecho
+sin un criterio de aceptación y una envolvente completa.
+
+El resultado proporcionado de esta fase es por tanto parcial: el global de
+pared completa frente a exterior tiene distancia cero por las bocas previstas;
+los cuatro pares tienen la evidencia nominal anterior. Un mínimo positivo
+general requiere definir una exclusión con frontera geométrica y comprobar
+todo su dominio, incluido el otro taladro y el resto del exterior. Excluir
+solo la arista de boca conserva ínfimo cero. El dominio nudo–fondo sigue siendo
+una propuesta distinta, no el dominio de estos cuatro pares. No hay cotas
+acreditadas de importación, optimización ni geometría tolerada, ni presupuesto
+metrológico: **U permanece sin determinar**. Completar esos elementos excede
+una repetición local proporcionada; no se declara cerrada la comprobación,
+no se impone espesor resistente y no se inicia CIG-02E por este resultado.
+
 ### Cotas numéricas e incertidumbre
 
 Sin medición validada y sin presupuesto no se informa U. Registrar tolerancias
