@@ -539,6 +539,13 @@ radio: esa pose ideal no lo retira. Es una comprobación de una pose, no una
 prueba de que ninguna trayectoria o herramienta pueda mecanizar la esquina;
 tampoco autoriza a añadir un radio o una ranura al diseño.
 
+En la consulta integrada de [ToolGuide](https://www.sandvik.coromant.com/es-es/tools/coroplus-toolguide) del conjunto SDJCR 2020K 07 y DCMT
+07 02 08-PM 4335, con 42CrMo4 P2.5.Z.HT de referencia a 311 HB y tarea
+«cylindrical surface with shoulder», el campo de radio máximo de esquina
+rechaza cero e indica un mínimo de 0,794 mm. La consulta usa la máquina y
+condiciones predeterminadas de la herramienta y no demuestra por sí sola
+la imposibilidad de otra operación ni autoriza a modificar el objetivo.
+
 El [ensayo secuencial local](../scripts/fusion_secuencia_cara_cig_02e.py)
 evita el error de combinación encontrado al restar poses sobre el H4 completo:
 separa la zona X=[−76,−75] mm y R>16 mm y actualiza esa copia tras cada
