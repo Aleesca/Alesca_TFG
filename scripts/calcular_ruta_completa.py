@@ -233,6 +233,9 @@ def main():
             "CIG-01 incluye una vez el fresado R3 y sus auxiliares de estudio, además del torneado equivalente; requiere eje C y herramienta motorizada axial.",
             "CIG-02E incluye retirar las cajeras y la reserva local del cono del quinto apoyo; su recorrido equivalente no acredita el tiempo específico de esa transición ni el amarre sobre apoyos Ø64,6.",
             "CIG-02M usa un presupuesto académico de auxiliares por evento, no un ciclo medido ni capacidad de máquina.",
+            process["desbarbado_inspeccion_evacuacion"]["paso_a_induccion"]["consecuencia"],
+            "La presión 0,45±0,05 MPa del ejemplo no está ratificada por el manual UCON para ducha abierta; mezcla y ducha no cualificadas. No cambia el tiempo térmico de estudio ni acredita HRC o d450.",
+            "R es residencia térmica de estudio separada de inducción. Ocupación compartida, lote y carga de horno no definidos: número de hornos sin determinar y capacidad térmica total de planta sin cerrar.",
         ],
         "estado": inputs["estado"],
         "entrada": "data/fabricacion/operaciones-estudio.json",
@@ -240,6 +243,7 @@ def main():
         "limites": inputs["escenarios"],
         "operaciones": results,
         "totales": totals,
+        "paso_desbarbado_a_induccion": process["desbarbado_inspeccion_evacuacion"]["paso_a_induccion"],
     }
     thermal = process["bano_horno"]["horno"]
     output["escenario_bano_horno_calculado"] = {

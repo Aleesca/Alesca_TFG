@@ -633,7 +633,7 @@ con fresa Ø10 no era compatible con los bolsillos Ø7,4.
 
 El [desarrollo de cajeras y dientes](diseno-fabricacion-estudio.md#cajeras-y-dientes-de-arrastre-del-cigüeñal)
 incorpora una vez 162,363 s de fresado y auxiliares de estudio en CIG-01,
-además del torneado equivalente. CIG-02E retira esas cajeras y la reserva local del cono del quinto apoyo; el
+además del torneado equivalente. CIG-02E prevé retirar esas cajeras y la reserva local del cono del quinto apoyo; el
 recorrido equivalente de 180 mm no acredita el tiempo específico de esa
 transición ni el amarre sobre apoyos Ø64,6 mm. La criba local de tres pasadas
 del mango no sustituye la comprobación del conjunto y del labio. CIG-02M usa
@@ -663,7 +663,8 @@ la cara final F002 de brida y fija la fase C con la muñequilla F163. El tope
 preparado B0 que se pierde al mecanizar la brida está en X=−658,7 mm; B está
 en X=−656,7 mm. Como sustituta se propone la cara terminada de nariz B′ en
 X=70 mm. Fusion identificó las caras de H4 y objetivo y sus huellas en la
-comprobación de referencias (script de captura retirado).
+comprobación histórica de referencias (script de captura retirado; alcance
+de reproducción en el [diseño](diseno-fabricacion-estudio.md#alcance-del-cierre-y-reproducción)).
 Las distancias nominales B0–B′ y B–B′ serían 728,7 y 726,7 mm, respectivamente.
 Existe también una cara en X=−640 mm en ambos modelos, pero no se ha
 comprobado como alternativa de localización ni como superficie conservada.
@@ -707,7 +708,11 @@ fabricante ni una validación de la broca o del proceso real.
 
 El criterio de ligamento aceptado por el usuario se limita a informar
 salidas, distancia mínima e incertidumbre, sin imponer espesor resistente ni
-evaluar servicio. La distancia y su incertidumbre siguen pendientes. El CAD
+evaluar servicio. La distancia mínima a exterior y su incertidumbre siguen
+sin determinar: la comunicación positiva entre taladros y la ausencia de
+salidas adicionales no proporcionan esa distancia. Las distancias de caras
+del cribado anterior tampoco se aceptan como ligamento. Por ello la ruta
+conserva la geometría de estudio sin declarar cerrada esa comprobación. El CAD
 no calcula caudal o fatiga ni acredita ausencia de rebabas; la cualificación
 mantiene el control interior y la comprobación de entradas y fondos desde
 las referencias mecanizadas. Los nudos, estaciones y envolventes se consultan
@@ -740,8 +745,17 @@ máxima de arista en 3,238 mm, cubierta por los 4,2 mm pasados el nudo. Esa
 misma carrera cubre la semiextensión analítica en Ø4,95 mm y en Ø5,05 mm; el
 sólido medido sigue siendo el nominal. El cono de 0,910 mm vale solo para el
 apoyo de la red 1. Las ocho bocas dan 0 mm de curva oculta en la muestra, y
-eso no prueba la detección. La parada sigue retenida hasta la probeta, el
-volumen recogido y el testigo seco.
+eso no prueba la detección. Probeta, volumen recogido, filtro, calibre y
+testigo seco son controles necesarios, pero no suficientes para liberar la
+parada: la pieza queda retenida aunque pasen, porque no se ha justificado la
+cobertura de rebabas adheridas fuera de silueta en las cuatro intersecciones.
+UT-CIG-DEB-01 se conserva como propuesta de estudio. Para levantar la retención
+se necesita justificar un método de eliminación y comprobación que cubra la
+arista completa de cada cruce, además de la evacuación y secado de las cuatro
+redes. Los casos de aplicación HEULE y XEBEC aportados no validan esta geometría
+ni su inspección. No se añaden accesos ni se exige ejecutar ensayos físicos para
+documentar este límite. El tiempo calculado no incluye resolver esa retención
+y el banco no acredita capacidad de paso a CIG-03.
 Estas estimaciones no habilitan por sí solas la producción ni garantizan una
 pieza conforme.
 ## Fichas de operación y escenario de ruta completa
@@ -766,7 +780,8 @@ es dueño del desbarbado, purga, secado, óptica, filtro, probeta y criterios
 de retención. UT-CIG-DEB-01 y su piloto son candidatos; la consigna de muelle
 no es una fuerza de contacto medida. La óptica y la probeta no detectan
 por sí solas una rebaba fuera de silueta. Un fallo de cualquiera de esos
-controles deja la pieza fuera de inducción. No se añade boca auxiliar ni tapón.
+controles deja la pieza fuera de inducción; que todos pasen tampoco levanta
+la retención por cobertura interior no demostrada descrita arriba. No se añade boca auxiliar ni tapón.
 COFA-X no cubre toda la ventana; no se adopta flujo abrasivo sin flujo guiado,
 retirada de medio y limpieza definidos.
 
@@ -972,9 +987,23 @@ usa las condiciones de baño y horno (`data/fabricacion/condiciones-bano-horno.j
 los resultados (`data/fabricacion/soluciones-procesos-posteriores.json#/bano_horno`)
 y el escenario de ruta (`data/fabricacion/tiempos-ruta-estudio.json#/escenario_bano_horno_calculado`)
 son la referencia numérica, sin convertir R/B en ocupación industrial sin lote y recurso.
+La suma es una envolvente de tramos: subida y permanencia usan aire mínimo
+a 174 °C; el enfriamiento parte de 180 °C aunque el tramo previo termine por
+debajo. No representa una evolución térmica continua ni una cota superior
+validada para cualquier instalación.
 La permanencia exige 3.600 s continuos en 150–180 °C desde que la carga
 representativa alcanza el mínimo prescrito. Una salida de banda no completa
 esa permanencia. Uniformidad en cámara vacía no verifica la carga real.
+
+El manual UCON, p. 22, tabla 11, distingue ducha abierta (generalmente
+<20 psig, 0,138 MPa) y sumergida (>40 psig), con variación según el diseño.
+Esas condiciones no son intercambiables ni demuestran equivalencia con
+0,45±0,05 MPa del ejemplo. El registro de
+`condiciones-bano-horno.json#/bano/referencia_propiedades` conserva la
+referencia de propiedades al 10 % vol y su límite de aplicación. Se mantiene
+la hipótesis de presión del ejemplo sin seleccionar UCON A para ella ni
+deducir h(T), HRC o d450 del caudal térmico calculado. La mezcla y ducha
+permanecen sin cualificar; no se cambia el tiempo de estudio por esta comparación.
 
 La configuración PNR/horno/Festo (`data/fabricacion/catalogos-bano-horno.json`)
 y su verificación (`data/fabricacion/verificacion-catalogos-bano-horno.json`)

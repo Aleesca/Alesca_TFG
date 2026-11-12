@@ -456,6 +456,13 @@ El revenido en horno conserva el **R de estudio = 26.664,863 s** (suma de carga,
 calentamiento, permanencia continua ≥ 3.600 s a 150–180 °C en aire, enfriamiento
 exterior y descarga para una pieza). R no es un ciclo medido, no ocupa la máquina
 de inducción y no fija el número de hornos.
+La ocupación compartida, el lote y la carga efectiva de horno no están definidos;
+el número de hornos y la capacidad del conjunto térmico quedan sin determinar.
+No se divide R por un lote supuesto ni se suma íntegro a inducción. La presión
+de ducha del ejemplo tampoco cualifica el fluido de estudio. El paso desde el
+banco de conductos a inducción conserva la
+[retención por cobertura interior no demostrada](rutas-fabricacion.md#desarrollo-preliminar-de-desbarbado-y-cig-03-a-cig-06):
+los puestos equivalentes calculados no garantizan la continuidad de esa ruta.
 
 El lavado final CIG-06 utiliza 202 s por ciclo para una cesta de seis cigüeñales
 (ocupación equivalente 202/6 s = 33,667 s/pieza). Se prevé un puesto de lavado

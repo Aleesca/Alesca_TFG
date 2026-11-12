@@ -228,6 +228,17 @@ cálculo (`data/definicion-piezas/resultados/estudio-fabricacion-calculos.json`)
 la esfera de una traza anterior que no lo descontaba no es el criterio vigente.
 Distancia a exterior no equivale a pared resistente, caudal o fatiga.
 
+Para el criterio de ligamento se informa ausencia de salidas adicionales bajo
+esa envolvente; la distancia mínima a exterior y su incertidumbre permanecen
+sin determinar. Las lecturas `distancias_caras` de
+`data/fabricacion/envolvente-conductos-extremos-2026-10-28.json` no son un
+ligamento válido, como advierte su propio registro. No se adopta un espesor
+resistente ni se evalúa servicio. Este límite impide declarar completa esa
+comprobación geométrica, sin invalidar por sí solo el proceso. La
+[ruta](rutas-fabricacion.md#desarrollo-preliminar-de-desbarbado-y-cig-03-a-cig-06)
+conserva además la retención antes de inducción por cobertura de inspección
+de rebabas no demostrada; una comunicación abierta no la resuelve.
+
 Los portaherramientas de estudio son cilindros Ø16 de 60 mm. La estación
 es la primera posición comprobada en la que ese cilindro no corta el sólido. El cuello Ø5,05 se admite en el labio de la
 entrada oblicua y tiene que quedar libre desde ahí hasta la estación. Se
@@ -448,7 +459,7 @@ JSON geométrico (`data/fabricacion/geometria-montaje-excentrico-fusion.json`),
 `transicion_quinto_apoyo/reserva_local_autorizada`, contiene la comprobación.
 La unión prolonga R34,5 hasta X=−78,5 y coloca un cono de 45° hasta
 X=−75, R31. Ese milímetro axial de labio cubre la normal en el extremo
-del cono final; también se retira al tornear la cara contigua.
+del cono final; debe retirarse al tornear la cara contigua.
 
 Los 2 mm radiales equivalen a 1,414 mm normales en el cono. Se presupuestan
 conservadoramente 0,60 radial de suministro, 0,40 de descentrado y 0,60
@@ -491,6 +502,9 @@ reservas necesarias para rectificado y amarre durante la transferencia.
 
 En CoroPlus Tool Library se ha seleccionado SDJCR 2020K 07 con
 DCMT 07 02 08-PM 4335 entre las plaquitas ofrecidas para el asiento. El
+conjunto guardado `TFG CIG-02E SDJCR DCMT R08`, comprobado en Tool Library,
+reúne ese mango y esa plaquita montada; confirma la composición del conjunto,
+sin validar su trayectoria ni el corte. El
 [STEP detallado montado](../data/cad/estudio/estados-ciguenal-propuesta-A/reserva-local/SDJCR-DCMT08-conjunto-detallado.stp)
 confirma la orientación de 87° de esa plaquita respecto al mango nativo.
 Aplicando las transformaciones del conjunto, Fusion obtiene 0,163 mm³ de
@@ -922,6 +936,28 @@ en el conjunto de trabajo. Los cálculos con las mediciones guardadas se ejecuta
 ```powershell
 & scripts/uv.ps1 run --locked python scripts/calcular_estudio_fabricacion.py
 ```
+
+Las cribas iniciales de CIG-02E están en el registro lógico
+`data/fabricacion/geometria-montaje-excentrico-fusion.json`, punteros
+`/acceso_local_CIG02E` y `/transicion_quinto_apoyo/reserva_local_autorizada`, consultable con
+`scripts/buscar_contexto.py --leer IDENTIFICADOR --pointer PUNTERO` mediante
+el mismo lanzador. Las cribas posteriores de labio, esquina, secuencia y
+enlaces, y la lectura B0–B′, conservan arriba el resumen numérico y sus límites;
+no se ha localizado su salida detallada en ese registro. Sus scripts imprimían
+los resultados, sin incorporarlos al almacén. El código retirado se consulta
+sin restaurarlo con `git show e6bff3a^:scripts/fusion_secuencia_cara_cig_02e.py`
+y, para los otros casos, `fusion_medir_labio_cig_02e.py`,
+`fusion_esquina_cig_02e.py`, `fusion_enlaces_cara_cig_02e.py` y
+`fusion_referencias_axiales_cig_02e.py` en el mismo directorio y revisión.
+Ese código permite revisar el método, pero no sustituye la salida de una
+ejecución ni demuestra correspondencia con los CAD actuales. La reproducción
+íntegra de esas cribas queda limitada por esa falta de registro detallado.
+Los STEP y F3D conservados permiten inspeccionar la geometría; los
+cálculos Python que consumen sus mediciones no repiten las operaciones de
+Fusion ni acreditan el filo, los contactos o la transferencia pendientes.
+Una nueva medición requiere comprobar primero la identidad y revisión del
+documento CAD; un documento recuperado y modificado sin identidad verificada
+no aporta una nueva evidencia del sólido citado.
 
 Las mediciones de CUL-E-02 se conservan en
 `data/definicion-piezas/resultados/radios-culata-fusion.json`. Los scripts

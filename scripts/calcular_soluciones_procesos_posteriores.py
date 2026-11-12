@@ -866,8 +866,39 @@ def main():
             "liberado": False,
             "geometria_usada": (
                 "Ejes nominales de P-CIG-5-C en estudio-fabricacion-fusion.json. "
-                "No cierra la prueba de lazo finito que Terra tiene aparte."
+                "La cobertura nominal no acredita detección ni eliminación "
+                "de toda rebaba en las intersecciones."
             ),
+            "paso_a_induccion": {
+                "estado": "retenido_por_cobertura_de_inspeccion_no_demostrada",
+                "redes": [1, 2, 3, 4],
+                "controles_necesarios_no_suficientes": [
+                    "Aristas e intersección observadas desde ambas bocas; calibre de boca y probeta vigente.",
+                    "Volumen recogido por sentido, filtro y testigo de secado conforme al protocolo.",
+                ],
+                "limitacion": (
+                    "Una rebaba adherida fuera de silueta o menor que la resolución "
+                    "declarada puede permanecer aunque pasen esos controles. La "
+                    "probeta caracteriza otra muestra y el filtro solo lo extraído. "
+                    "Los casos de aplicación HEULE y XEBEC aportados no validan "
+                    "estas redes ni su inspección."
+                ),
+                "condicion_para_levantar_retencion": (
+                    "Definir y justificar un método de eliminación y comprobación "
+                    "que cubra la arista completa de cada intersección, incluida "
+                    "la rebaba adherida no visible en silueta, y la evacuación y "
+                    "secado de las cuatro redes. Ese método no está establecido "
+                    "en el estudio; no se exige ejecutar ensayos físicos para "
+                    "documentar esta limitación."
+                ),
+                "consecuencia": (
+                    "UT-CIG-DEB-01 sigue como propuesta, sin accesos auxiliares. "
+                    "No se libera CIG-03 aunque los controles propuestos pasen. "
+                    "El tiempo de banco excluye la resolución de esta retención; "
+                    "la capacidad de ruta sigue condicionada. El límite de "
+                    "limpieza final de 1 mg no es umbral de entrada a inducción."
+                ),
+            },
             "redes": network_reports,
             "medicion_nominal_2026_11_04": nominal,
             "herramienta_UT_CIG_DEB_01": {
@@ -1010,6 +1041,7 @@ def main():
                 "Chorro en los dos sentidos y pulsos del tubo en los dos conos.",
                 "Filtro, silueta desde las dos bocas y aire hasta el testigo seco.",
                 "Si fallan la silueta, el filtro, el calibre, el volumen recogido, el testigo de secado o la probeta vigente, la pieza no entra en inducción.",
+                "Aunque pasen, mantener la retención descrita en paso_a_induccion hasta justificar la cobertura de rebabas adheridas en las cuatro intersecciones.",
             ],
             "calibre_de_boca": "Después del desbarbado, Ø4,95–5,05 mm en cada boca.",
             "tiempos_anadidos_s": {
@@ -1079,7 +1111,13 @@ def main():
                     "publica para un cigüeñal de ejemplo en 42CrMo, como tabla "
                     "de referencia, PAG al 5–10 % y presión de ducha "
                     "0,45±0,05 MPa. Esa concentración y esa presión quedan "
-                    "como hipótesis de estudio. La tabla no publica "
+                    "como hipótesis de estudio. El manual UCON, p. 22, tabla 11, "
+                    "recomienda en general menos de 20 psig (0,138 MPa) para "
+                    "ducha abierta y más de 40 psig para sumergida, con variación "
+                    "según diseño. No son condiciones intercambiables ni "
+                    "demuestran equivalencia con este ejemplo. UCON A se usa "
+                    "solo como referencia de propiedades al 10 % vol, no como "
+                    "fluido adoptado a 0,40–0,50 MPa. La tabla del ejemplo no publica "
                     "temperatura de baño ni caudal en L/min. El bloque "
                     "bano_horno calcula el dimensionamiento con consigna "
                     f"{thermal_design['bano']['consigna_C']:g} °C. La ventana "
@@ -1567,8 +1605,8 @@ def main():
             },
             {
                 "tema": "Bolsillos de equilibrado",
-                "decision_de_este_diseno": "Usar los ya cribados, uno por plano y profundidad parcial.",
-                "texto_a_alinear": "estudio-fabricacion.json dice que aquel reparto escalar no autoriza la retirada. La criba geométrica está en la traza Fusion. No se abre otro bolsillo.",
+                "decision_de_este_diseno": "Corrección CAD adoptada: un bolsillo en el primer plano y tres en el segundo, todos Ø7,4 × 4 mm, según data/fabricacion/equilibrado-estudio.json. El cribado histórico Ø8 de equilibrado/planos no define esta corrección.",
+                "texto_a_alinear": "El reparto escalar previo no autoriza la retirada. La solución geométrica de cuatro bolsillos y sus residuales son nominales; no sustituyen medir, corregir y volver a medir el rotor físico.",
             },
         ],
         "referencias": [
