@@ -530,6 +530,15 @@ plaquita; recomienda un ángulo de posición de al menos 7° por acabado y vida
 de herramienta. Esta orientación general no demuestra la holgura de la
 trayectoria ensayada.
 
+En la unión cara–cuello, Fusion identifica la cara X=−76 mm y el cilindro
+R16 del objetivo con arista viva. La [criba de esquina](../scripts/fusion_esquina_cig_02e.py)
+comprueba que el punto (X,R)=(−75,9;16,1) mm pertenece a H4 y queda fuera del
+objetivo. Para el disco ideal R0,79375 tangente simultáneamente a ambas
+superficies, la distancia de ese punto al centro es 0,981 mm, mayor que el
+radio: esa pose ideal no lo retira. Es una comprobación de una pose, no una
+prueba de que ninguna trayectoria o herramienta pueda mecanizar la esquina;
+tampoco autoriza a añadir un radio o una ranura al diseño.
+
 El [ensayo secuencial local](../scripts/fusion_secuencia_cara_cig_02e.py)
 evita el error de combinación encontrado al restar poses sobre el H4 completo:
 separa la zona X=[−76,−75] mm y R>16 mm y actualiza esa copia tras cada
