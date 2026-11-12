@@ -115,6 +115,43 @@ certificación del taladro real. Comprobar identidad y condiciones de cada
 antecedente antes de reutilizarlo. Ni ausencia de caras ajenas en un ensayo
 anterior ni comunicación positiva dan el mínimo de distancia actual.
 
+### Criba nominal de caras posteriores al cruce
+
+Se importó en un documento nuevo de Fusion `ciguenal-estudio.step`, SHA-256
+`ce74995434d7b111fb24bddace6e8ac4be44984560e83a24ed0d108d7399ba44`.
+El sólido importado contiene 176 caras y 3.552,029499 cm³. En esa importación,
+las 24 primeras caras representan los ocho taladros y sus puntas: las
+adyacencias de las caras cilíndricas exteriores identifican ocho bocas en las
+caras 95, 103, 111, 125, 139, 147, 155 y 163. Los índices son locales a
+esta importación y no deben trasladarse a otra revisión.
+
+Se midieron las caras cilíndricas posteriores a cada cruce y los conos de
+punta completos frente a cada una de las 152 caras restantes, 608 pares por
+red. Fusion devolvió los siguientes mínimos nominales:
+
+| Red | Caras de conducto de esta importación | Mínimo local, mm |
+| --- | --- | ---: |
+| 1 | 19, 20, 22, 23 | 13,839 |
+| 2 | 13, 14, 16, 17 | 13,815 |
+| 3 | 7, 8, 10, 11 | 9,820 |
+| 4 | 1, 2, 4, 5 | 13,815 |
+
+[fusion_medir_fondos_conductos.py](../scripts/fusion_medir_fondos_conductos.py)
+reproduce la consulta mediante MCP Fusion sobre el STEP importado, comprueba
+la huella del archivo, la firma del cuerpo y las adyacencias de boca, y emite
+los dos puntos y las caras de cada mínimo. En cada segmento entre esos puntos,
+999 muestras interiores resultaron dentro del sólido. El muestreo no demuestra
+continuidad entre muestras. La huella del archivo y la firma del cuerpo tampoco
+prueban por sí solas identidad BRep completa con el documento activo.
+
+Este dominio está definido por caras topológicas posteriores al cruce, no por
+el plano de nudo propuesto arriba; incluye las puntas completas y no cubre el
+trayecto entre cada boca y el cruce. Por ello no es el mínimo de la red completa
+ni constituye un espesor resistente. La medida es nominal, sin envolvente de
+fabricación ni incertidumbre numérica determinada. Las ocho adyacencias
+identifican bocas en este CAD, no verifican las salidas de una pieza real ni
+de todas las geometrías toleradas.
+
 ### Cotas numéricas e incertidumbre
 
 Sin medición validada y sin presupuesto no se informa U. Registrar tolerancias
