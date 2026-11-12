@@ -141,8 +141,7 @@ esta importación y no deben trasladarse a otra revisión.
 
 Se consultaron las caras cilíndricas posteriores a cada cruce y los conos de
 punta completos frente a cada una de las 152 caras restantes, 608 pares por
-red. Fusion devolvió los siguientes candidatos nominales, cuya pertenencia
-a las caras finitas no ha quedado acreditada:
+red. Fusion devolvió los siguientes candidatos nominales:
 
 | Red | Caras de conducto de esta importación | Candidato local, mm |
 | --- | --- | ---: |
@@ -155,9 +154,11 @@ a las caras finitas no ha quedado acreditada:
 reproduce la consulta mediante MCP Fusion sobre el STEP importado, comprueba
 la huella del archivo, la firma del cuerpo y las adyacencias de boca, y emite
 los dos puntos y las caras de cada candidato. La consulta posterior
-`isPointOnFace` rechaza algunos puntos devueltos por `measureMinimumDistance`,
-incluidos puntos de borde. Esto exige resolver su pertenencia y tolerancia antes
-de adoptar las distancias. En cada segmento entre esos puntos,
+`isPointOnFace` sin tolerancia explícita rechaza algunos puntos devueltos por
+`measureMinimumDistance`, incluidos puntos de borde. Con la tolerancia de
+punto comunicada por Fusion, 0,00001 mm, los acepta y su evaluador sitúa los
+parámetros dentro de las caras. Esto contrasta la pertenencia con esa tolerancia,
+pero no demuestra el mínimo global ni la cota de error. En cada segmento entre esos puntos,
 999 muestras interiores resultaron dentro del sólido. El muestreo no demuestra
 continuidad entre muestras. La huella del archivo y la firma del cuerpo tampoco
 prueban por sí solas identidad BRep completa con el documento activo.
@@ -178,16 +179,18 @@ muñequilla y el acuerdo exterior del apoyo. La consulta de los pares de caras
 2,142; 5,943 y 2,142 mm para las redes 1 a 4. El script
 [fusion_medir_proximidad_cruces.py](../scripts/fusion_medir_proximidad_cruces.py)
 repite esos pares y guarda en su salida coordenadas y comprobaciones. Sus
-999 muestras interiores por segmento quedan dentro del sólido, pero la
-consulta de pertenencia a las caras finitas rechaza uno o ambos puntos en
-cada par. Los valores son candidatos, no mínimos validados; tampoco cubren
+999 muestras interiores por segmento quedan dentro del sólido. La consulta
+sin tolerancia explícita rechaza uno o ambos puntos; al indicar la tolerancia
+de punto de Fusion, 0,00001 mm, los acepta, y los parámetros obtenidos están
+dentro de ambas caras. Los valores son candidatos, no mínimos globales validados; tampoco cubren
 todas las parejas ni incluyen incertidumbre. Identifican una zona que la
 criba de fondos anterior no estudia.
 
 La lectura antigua de 10 mm en las redes 1, 2 y 4 y 2 mm en la red 3 para
 el nudo frente a ciertas caras planas debe tratarse con cautela: Fusion
-devuelve esos puntos en el plano subyacente, pero `isPointOnFace` los rechaza
-en las caras finitas. Esa lectura no establece la distancia a la cara recortada
+devuelve esos puntos en el plano subyacente, pero `isPointOnFace` con la
+tolerancia de punto y la prueba paramétrica los rechazan en las caras finitas.
+Esa lectura no establece la distancia a la cara recortada
 ni la red más próxima al exterior. Los registros históricos se conservan;
 no se extrapola esta observación a otras mediciones sin comprobarlas.
 

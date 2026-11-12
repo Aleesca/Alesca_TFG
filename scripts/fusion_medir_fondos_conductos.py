@@ -47,6 +47,8 @@ def run(_context: str):
                     raise RuntimeError(f"Mínimo indeterminado en caras {i}, {j}")
                 candidates.append((result.value, i, j, result.positionOne, result.positionTwo))
         distance, i, j, p, q = min(candidates, key=lambda row: row[0])
+        p_ok, p_uv = body.faces.item(i).evaluator.getParameterAtPoint(p)
+        q_ok, q_uv = body.faces.item(j).evaluator.getParameterAtPoint(q)
         counts = {}
         for k in range(1, 1000):
             t = k / 1000
@@ -60,6 +62,10 @@ def run(_context: str):
             "contencion_muestras": counts,
             "p_en_cara": body.faces.item(i).isPointOnFace(p),
             "q_en_cara": body.faces.item(j).isPointOnFace(q),
+            "p_en_cara_tolerancia_modelo": body.faces.item(i).isPointOnFace(p, app.pointTolerance),
+            "q_en_cara_tolerancia_modelo": body.faces.item(j).isPointOnFace(q, app.pointTolerance),
+            "p_parametro_en_cara": p_ok and body.faces.item(i).evaluator.isParameterOnFace(p_uv),
+            "q_parametro_en_cara": q_ok and body.faces.item(j).evaluator.isParameterOnFace(q_uv),
         }
     report["limite"] = ("Caras posteriores al cruce y conos completos, no toda la red ni el dominio exacto nudo-fondo. "
         "Validar pertenencia a caras finitas. Las 999 muestras de contención no demuestran continuidad; incertidumbre y envolvente tolerada no determinadas. "

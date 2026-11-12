@@ -40,10 +40,16 @@ def run(_context: str):
             point = adsk.core.Point3D.create(p.x+t*(q.x-p.x), p.y+t*(q.y-p.y), p.z+t*(q.z-p.z))
             key = str(body.pointContainment(point))
             counts[key] = counts.get(key, 0)+1
+        p_ok, p_uv = inside.evaluator.getParameterAtPoint(p)
+        q_ok, q_uv = outside.evaluator.getParameterAtPoint(q)
         resultados[red] = {"caras": [i, j], "distancia_mm": r.value*10,
                            "p_mm": [v*10 for v in p.asArray()],
                            "q_mm": [v*10 for v in q.asArray()], "muestras_contencion": counts,
                            "p_en_cara": inside.isPointOnFace(p),
-                           "q_en_cara": outside.isPointOnFace(q)}
-    print(json.dumps({"sha256_step": sha, "resultados": resultados,
+                           "q_en_cara": outside.isPointOnFace(q),
+                           "p_en_cara_tolerancia_modelo": inside.isPointOnFace(p, app.pointTolerance),
+                           "q_en_cara_tolerancia_modelo": outside.isPointOnFace(q, app.pointTolerance),
+                           "p_parametro_en_cara": p_ok and inside.evaluator.isParameterOnFace(p_uv),
+                           "q_parametro_en_cara": q_ok and outside.evaluator.isParameterOnFace(q_uv)}
+    print(json.dumps({"sha256_step": sha, "tolerancia_punto_mm": app.pointTolerance*10, "resultados": resultados,
                       "limite": "Pares seleccionados, no mínimo global de toda la red; validar pertenencia a caras finitas. 999 muestras no garantizan continuidad ni incertidumbre. La firma no acredita identidad BRep completa."}, ensure_ascii=False, indent=2))
