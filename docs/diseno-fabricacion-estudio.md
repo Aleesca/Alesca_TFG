@@ -468,8 +468,15 @@ cono final contra H4 sin desbastar da 0,968–1,059 mm³ de interferencia.
 Al construir estados intermedios con desplazamientos radiales +1,4, +0,7
 y 0 mm, las 21 poses por pasada dan intersección nula con el estado anterior.
 La interferencia de la pose final no demuestra inviabilidad del proceso.
-Esta criba no incluye plaquita R0,8 montada, cilindro, labio, amarre ni barrido
+La criba inicial no incluye plaquita R0,8 montada, cilindro, labio, amarre ni barrido
 continuo; tampoco convierte esas tres pasadas ideales en tiempo de ruta.
+
+Al extender la misma criba del mango de X=−78 a −75 mm, con 31 poses por
+pasada, el volumen común máximo con cada estado previo ideal sigue siendo nulo.
+En las mismas posiciones la plaquita de la pose ensayada a 87° tampoco invade
+el objetivo; los volúmenes ideales retirados no lo intersecan. Esta extensión
+incluye el intervalo axial del labio, pero no demuestra que el filo lo retire
+ni comprueba entradas, barrido continuo o amarre; no asigna tiempo adicional.
 
 El STEP del portaherramientas SDJCR 2020 incluye un sólido `CUT`, pero sus
 caras de punta tienen radio CAD 0,396875 mm; la DCMT 070208 independiente

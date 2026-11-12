@@ -43,6 +43,31 @@ def run(_context: str):
         if c.name == "NOCUT"
         for b in c.bRepBodies
     )
+    insert_design = load(f"{FOLDER}/DCMT-070208-PM-4335-fabricante.stp")
+    insert = next(b for c in insert_design.allComponents if c.name == "IsoTurningInsert" for b in c.bRepBodies)
+    angle = math.radians(87)
+    ux, uz, vx, vz = math.cos(angle), math.sin(angle), math.sin(angle), -math.cos(angle)
+    seat = adsk.core.Matrix3D.create()
+    seat.setWithArray([
+        ux, vx, 0, (-21.8995045359955 - ux * 6.099118253133451 - vx * 3.175) / 10,
+        0, 0, 1, 2,
+        uz, vz, 0, (-120.76910615784 - uz * 6.099118253133451 - vz * 3.175) / 10,
+        0, 0, 0, 1,
+    ])
+    seated = manager.copy(insert)
+    assert manager.transform(seated, seat)
+
+    def placed_insert(x, delta):
+        r = -x - 46 + delta
+        xc = x + 0.79375 / math.sqrt(2)
+        rc = r + 0.79375 / math.sqrt(2)
+        matrix = adsk.core.Matrix3D.create()
+        matrix.translation = adsk.core.Vector3D.create(
+            (xc + 24.51689350514221) / 10, -2, (rc + 125.21255087969145) / 10
+        )
+        copy = manager.copy(seated)
+        assert manager.transform(copy, matrix)
+        return copy
 
     def placed_holder(x, delta):
         r = -x - 46 + delta
@@ -77,13 +102,17 @@ def run(_context: str):
     passes = []
     for delta in [1.4, 0.7, 0]:
         volumes = [
-            overlap(placed_holder(-78 + i / 10, delta), stage) for i in range(21)
+            overlap(placed_holder(-78 + i / 10, delta), stage) for i in range(31)
         ]
         passes.append(
             {
                 "offset_radial_mm": delta,
-                "poses": 21,
+                "poses": 31,
                 "mango_vs_estado_previo_max_mm3": max(volumes),
+                "plaquita_vs_objetivo_max_mm3": max(
+                    overlap(placed_insert(-78 + i / 10, delta), target)
+                    for i in range(31)
+                ),
             }
         )
         # Retirada ideal local para construir el estado anterior de la siguiente
@@ -98,6 +127,7 @@ def run(_context: str):
         assert manager.booleanOperation(
             cut, core, adsk.fusion.BooleanTypes.DifferenceBooleanType
         )
+        passes[-1]["retirada_ideal_vs_objetivo_mm3"] = overlap(cut, target)
         assert manager.booleanOperation(
             stage, cut, adsk.fusion.BooleanTypes.DifferenceBooleanType
         )
@@ -150,7 +180,7 @@ def run(_context: str):
                     "limite": "Prismas nominales; no incluye tolerancias, rebaba, radio de fondo real de la fresa, plato, deformación ni ensayo. Propuesta sin adopción en CAD vigente.",
                 },
                 "lectura": "La interferencia inicial del mango se evita en esta criba con tres estados previos; no se rechaza el proceso por el volumen aislado.",
-                "limite": "Solo cuerpo NOCUT del mango comercial y posición de nariz R0.79375 según referencia guardada. Falta plaquita R08 montada, cilindro, labio, utillaje y transferencia. Retirada ideal entre poses: no trayectoria CAM ni barrido continuo. No cambia CAD o tiempos vigentes.",
+                "limite": "Mango NOCUT y plaquita R08 en la pose ensayada de 87 grados, sin acreditar asiento. Retirada ideal entre poses: no demuestra que el filo la realice, ni barrido continuo, entradas, amarre o transferencia. No cambia CAD o tiempos vigentes.",
             }
         )
     )
