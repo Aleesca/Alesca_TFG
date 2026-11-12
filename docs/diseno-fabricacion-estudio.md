@@ -238,6 +238,11 @@ comprobación geométrica, sin invalidar por sí solo el proceso. La
 [ruta](rutas-fabricacion.md#desarrollo-preliminar-de-desbarbado-y-cig-03-a-cig-06)
 conserva además la retención antes de inducción por cobertura de inspección
 de rebabas no demostrada; una comunicación abierta no la resuelve.
+La [revisión de proximidad](verificacion-virtual-ciguenal.md#candidatos-en-el-trayecto-bocacruce)
+identifica puntos candidatos junto a los acuerdos y cuestiona la lectura
+antigua de distancia nudo–cara: los puntos devueltos en los planos subyacentes
+no superan la comprobación de pertenencia a las caras finitas. No se establece
+por esa lectura qué red tiene la menor distancia a exterior.
 
 El [método de distancia e incertidumbre](verificacion-virtual-ciguenal.md#distancia-de-los-conductos-a-exterior)
 distingue el contacto global en las bocas previstas de los mínimos en dominios

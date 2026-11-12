@@ -58,8 +58,10 @@ def run(_context: str):
             "distancia_mm": distance*10, "p_mm": [v*10 for v in p.asArray()],
             "q_mm": [v*10 for v in q.asArray()], "pares": len(candidates),
             "contencion_muestras": counts,
+            "p_en_cara": body.faces.item(i).isPointOnFace(p),
+            "q_en_cara": body.faces.item(j).isPointOnFace(q),
         }
     report["limite"] = ("Caras posteriores al cruce y conos completos, no toda la red ni el dominio exacto nudo-fondo. "
-        "Las 999 muestras de contención no demuestran continuidad; incertidumbre y envolvente tolerada no determinadas. "
+        "Validar pertenencia a caras finitas. Las 999 muestras de contención no demuestran continuidad; incertidumbre y envolvente tolerada no determinadas. "
         "La huella del archivo y la firma del cuerpo no demuestran por sí solas identidad BRep completa.")
     print(json.dumps(report, ensure_ascii=False, indent=2))

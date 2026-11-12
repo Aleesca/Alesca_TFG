@@ -139,11 +139,12 @@ adyacencias de las caras cilíndricas exteriores identifican ocho bocas en las
 caras 95, 103, 111, 125, 139, 147, 155 y 163. Los índices son locales a
 esta importación y no deben trasladarse a otra revisión.
 
-Se midieron las caras cilíndricas posteriores a cada cruce y los conos de
+Se consultaron las caras cilíndricas posteriores a cada cruce y los conos de
 punta completos frente a cada una de las 152 caras restantes, 608 pares por
-red. Fusion devolvió los siguientes mínimos nominales:
+red. Fusion devolvió los siguientes candidatos nominales, cuya pertenencia
+a las caras finitas no ha quedado acreditada:
 
-| Red | Caras de conducto de esta importación | Mínimo local, mm |
+| Red | Caras de conducto de esta importación | Candidato local, mm |
 | --- | --- | ---: |
 | 1 | 19, 20, 22, 23 | 13,839 |
 | 2 | 13, 14, 16, 17 | 13,815 |
@@ -153,7 +154,10 @@ red. Fusion devolvió los siguientes mínimos nominales:
 [fusion_medir_fondos_conductos.py](../scripts/fusion_medir_fondos_conductos.py)
 reproduce la consulta mediante MCP Fusion sobre el STEP importado, comprueba
 la huella del archivo, la firma del cuerpo y las adyacencias de boca, y emite
-los dos puntos y las caras de cada mínimo. En cada segmento entre esos puntos,
+los dos puntos y las caras de cada candidato. La consulta posterior
+`isPointOnFace` rechaza algunos puntos devueltos por `measureMinimumDistance`,
+incluidos puntos de borde. Esto exige resolver su pertenencia y tolerancia antes
+de adoptar las distancias. En cada segmento entre esos puntos,
 999 muestras interiores resultaron dentro del sólido. El muestreo no demuestra
 continuidad entre muestras. La huella del archivo y la firma del cuerpo tampoco
 prueban por sí solas identidad BRep completa con el documento activo.
@@ -165,6 +169,27 @@ ni constituye un espesor resistente. La medida es nominal, sin envolvente de
 fabricación ni incertidumbre numérica determinada. Las ocho adyacencias
 identifican bocas en este CAD, no verifican las salidas de una pieza real ni
 de todas las geometrías toleradas.
+
+### Candidatos en el trayecto boca–cruce
+
+Una revisión independiente señaló proximidad entre la pared de entrada de
+muñequilla y el acuerdo exterior del apoyo. La consulta de los pares de caras
+18–96, 12–112, 6–140 y 0–156 en Fusion devuelve, respectivamente, 2,142;
+2,142; 5,943 y 2,142 mm para las redes 1 a 4. El script
+[fusion_medir_proximidad_cruces.py](../scripts/fusion_medir_proximidad_cruces.py)
+repite esos pares y guarda en su salida coordenadas y comprobaciones. Sus
+999 muestras interiores por segmento quedan dentro del sólido, pero la
+consulta de pertenencia a las caras finitas rechaza uno o ambos puntos en
+cada par. Los valores son candidatos, no mínimos validados; tampoco cubren
+todas las parejas ni incluyen incertidumbre. Identifican una zona que la
+criba de fondos anterior no estudia.
+
+La lectura antigua de 10 mm en las redes 1, 2 y 4 y 2 mm en la red 3 para
+el nudo frente a ciertas caras planas debe tratarse con cautela: Fusion
+devuelve esos puntos en el plano subyacente, pero `isPointOnFace` los rechaza
+en las caras finitas. Esa lectura no establece la distancia a la cara recortada
+ni la red más próxima al exterior. Los registros históricos se conservan;
+no se extrapola esta observación a otras mediciones sin comprobarlas.
 
 ### Cotas numéricas e incertidumbre
 
