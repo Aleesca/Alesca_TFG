@@ -522,14 +522,27 @@ ni prohíben una secuencia que mecanice antes parte del cilindro tras transferir
 el amarre. Siguen pendientes el barrido del filo, enlaces, amarre y transferencia
 antes de adoptar la trayectoria o sustituir el recorrido equivalente de CIG-02E.
 
+El [ensayo secuencial local](../scripts/fusion_secuencia_cara_cig_02e.py)
+evita el error de combinación encontrado al restar poses sobre el H4 completo:
+separa la zona X=[−76,−75] mm y R>16 mm y actualiza esa copia tras cada
+estación. Con cuatro capas, paso radial 0,2 mm y giro muestreado cada 30°,
+refinado a 15° en los radios de centro 34,4, 32, 28, 24, 20 y 17 mm,
+el mango no interseca el material previo en las poses comprobadas; tampoco
+intersecan el objetivo la plaquita ni la herramienta el anillo de apoyo
+X=[−135,−120] mm. En la franja R>17 mm quedan 4,860 mm³; en el volumen local
+R>16 mm quedan 39,729 mm³. El cálculo resta en cada estación el toro completo
+de la nariz R0,79375, incluidas zonas que no son filo; el paso discreto deja
+además material entre estaciones. Es un ensayo ideal y discreto, no una medida
+de viruta ni una trayectoria validada; no cubre entrada, enlaces, salida o
+transferencia.
+
 El STEP del portaherramientas SDJCR 2020 incluye un sólido `CUT`, pero sus
 caras de punta tienen radio CAD 0,396875 mm; la DCMT 070208 independiente
 tiene 0,79375 mm. La comparación se reproduce en Fusion con
 [`fusion_identificar_plaquitas_ciguenal.py`](../scripts/fusion_identificar_plaquitas_ciguenal.py).
-Por tanto, el `CUT` suministrado en ese conjunto no representa la punta R0,8
-de la comprobación pendiente: hay que colocar la plaquita independiente en
-el asiento y verificar su orientación y su interferencia antes de barrer el
-conjunto. La coincidencia del agujero nominal no prueba el montaje.
+Por tanto, el `CUT` suministrado en ese conjunto no representa la punta R0,8.
+La coincidencia del agujero nominal no prueba por sí sola el montaje; la
+comprobación posterior usa el conjunto detallado de Tool Library indicado arriba.
 
 Una [criba adicional del asiento](../scripts/fusion_ensayar_asiento_dcmt08.py)
 alinea los ejes de los agujeros Ø2,8 mm y la cara superior de la plaquita
@@ -542,11 +555,10 @@ comercial sea imposible ni justifica rediseñar el asiento. La ficha de
 [Sandvik para SDJCR 2020K 07](https://www.sandvik.coromant.com/en-gb/product-details?c=SDJCR2020K07)
 identifica DCMT 070204 como plaquita de referencia; un
 [portaherramientas comercial SDJCR 2020K07](https://dcut.ee/en/product/sdjcr-2020k07/)
-declara la familia DCMT 0702 con radios 04 y 08. Esto apoya la compatibilidad
-de familia, pero no establece la pose exacta de esta combinación de modelos.
-Para comprobar el acceso hace falta una representación montada fiable y su
-recorrido respecto a pieza, labio y amarre: sin ella no se puede distinguir
-una trayectoria libre de una colisión real ni justificar un tiempo específico.
+declara la familia DCMT 0702 con radios 04 y 08. Esos datos de familia por sí
+solos no establecían la pose; la exportación detallada posterior sí permite
+identificarla en su modelo CAD. El recorrido respecto a pieza, labio y amarre
+sigue sin comprobarse de forma completa ni justifica un tiempo específico.
 
 Una [criba exterior adicional en Fusion](../scripts/fusion_comprobar_plaquita_cig02e.py)
 usa esa pose de 87° y la misma referencia de nariz del ensayo del mango. En
@@ -554,8 +566,8 @@ cinco posiciones del cono final entre X=−78 y −76 mm, la plaquita no invade 
 sólido objetivo; contra H4 sin desbastar interseca entre 3,764 y 4,372 mm³.
 Este último volumen incluye reserva que se pretende cortar y no identifica
 por sí solo una colisión indebida. Las muestras no comprueban el barrido ni
-las entradas, la retirada del labio o el amarre; tampoco verifican la pose
-comercial real. No se modifica el asiento a partir de esta criba.
+las entradas, la retirada del labio o el amarre. La pose se contrastó después
+con la exportación detallada. No se modifica el asiento a partir de esta criba.
 
 ## Cajeras y dientes de arrastre del cigüeñal
 

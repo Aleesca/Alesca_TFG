@@ -604,6 +604,26 @@ escenarios parciales de estudio, pendientes de completar la transición CIG-02E.
 En CIG-04 se calculan los extremos terminados Ø152/32 mm, con longitudes de
 contacto hipotéticas de 16,7/40 mm por verificar después del tratamiento.
 
+Para estudiar la transferencia de CIG-02E se proponen dos sujeciones sobre los
+apoyos Ø64,6, centradas en las bandas X=[−625,−610] y [−135,−120] mm. Con
+los extremos todavía capturados se mide eje y origen axial; los nuevos apoyos
+toman carga antes de soltar el extremo que va a mecanizarse. Tras bloquear se
+repiten las medidas y se contrasta la transferencia con el presupuesto A/C.
+La cara de brida preparada sirve inicialmente de referencia axial; antes de
+retirarla o eliminar las cajeras debe establecerse y medirse una referencia
+axial alternativa en el extremo ya accesible. Después se libera el segundo
+extremo y se repite el control. La criba geométrica de dos anillos asociada al
+[diseño de estudio](diseno-fabricacion-estudio.md#reserva-local-de-la-transición-del-quinto-apoyo)
+no demuestra que este amarre transmita el par o resista las cargas, ni define
+el dispositivo axial o la maniobra completa. La transferencia es una propuesta
+pendiente de comprobación, no un cambio de los tiempos adoptados.
+
+La entrada de CIG-02E conserva 180 mm equivalentes a Ø80 mm, vc=149 m/min y
+fn=0,15 mm/rev: 121,447 s de proceso más 304 s de auxiliares dan 425,447 s
+de residencia. La preparación se amortiza aparte en 60 s/pieza. El equivalente
+abarca también los extremos y la retirada de cajeras; una estimación de la sola
+transición no puede añadirse íntegra ni sustituirlo sin separar esos recorridos.
+
 
 El primer taladro desde el apoyo es una convención de proceso. El segundo
 crea la intersección y debe preceder a su desbarbado. La numeración de redes
