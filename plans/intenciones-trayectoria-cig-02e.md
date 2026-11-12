@@ -47,9 +47,10 @@ la trayectoria. Los detalles y límites vigentes están en el
 [diseño de estudio](../docs/diseno-fabricacion-estudio.md#reserva-local-de-la-transición-del-quinto-apoyo).
 
 La [propuesta de transferencia](../docs/rutas-fabricacion.md#cigüeñal) usa
-dos apoyos Ø64,6 y plantea liberar primero el extremo opuesto a la brida. Antes
-de retirar la cara de brida y las cajeras debe definirse una referencia axial
-sustituta, conservarla y medir su relación con la inicial. El presupuesto A/C
+dos apoyos Ø64,6 y plantea liberar primero el extremo opuesto a la brida. Se
+propone como referencia axial sustituta la cara terminada de nariz, cuya relación
+con el tope preparado de brida debe medirse antes de liberar este último. Falta
+comprobar el contacto, la maniobra y el arrastre al retirar las cajeras. El presupuesto A/C
 trata excentricidad y fase; no fija una tolerancia axial para esta transferencia.
 Los anillos cribados no acreditan transmisión de par, resistencia del amarre ni
 la maniobra completa.

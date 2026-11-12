@@ -621,15 +621,27 @@ el dispositivo axial, su tolerancia ni la maniobra completa. La transferencia es
 pendiente de comprobación, no un cambio de los tiempos adoptados.
 
 La [definición descriptiva](definicion-tecnica-piezas.md#ficha-de-cigüeñal) sitúa B en
-la cara final de brida F002 y fija la fase C con la muñequilla F163. Antes de
-retirar la referencia axial preparada debe medirse su relación con una
-superficie sustituta que permanezca accesible durante la toma; también debe
-conservarse y comprobarse la fase. No se ha identificado ni comprobado esa
-superficie sustituta ni se dispone de un límite axial de transferencia. Las
-cajeras de arrastre también desaparecen: el mecanismo de arrastre de la toma
-que las elimina y su par transmisible quedan por definir. Hasta resolver estos
-puntos y comprobar el filo activo, la secuencia es una propuesta de estudio,
-no una trayectoria adoptada ni una prueba de inviabilidad.
+la cara final F002 de brida y fija la fase C con la muñequilla F163. El tope
+preparado B0 que se pierde al mecanizar la brida está en X=−658,7 mm; B está
+en X=−656,7 mm. Como sustituta se propone la cara terminada de nariz B′ en
+X=70 mm. Fusion identifica las caras de H4 y objetivo y sus huellas en la
+[comprobación de referencias](../scripts/fusion_referencias_axiales_cig_02e.py).
+Las distancias nominales B0–B′ y B–B′ serían 728,7 y 726,7 mm, respectivamente.
+Existe también una cara en X=−640 mm en ambos modelos, pero no se ha
+comprobado como alternativa de localización ni como superficie conservada.
+
+Para estudiar la transferencia, medir eje A, B0 y fase C con ambos extremos
+capturados; cargar las dos sujeciones sobre apoyos y repetir la medida bajo
+apriete. Liberar la nariz, volver a medir y mecanizar su cara B′; registrar la
+relación B′–B0 y la fase antes de liberar la brida. Situar entonces el tope
+axial en B′, comprobar A, B′ y C, terminar la brida y medir B–B′ y C antes
+de descargar. La medida de B′ debe ser independiente del contacto del tope.
+Esta secuencia es una propuesta: faltan acceso, rigidez y presión del tope,
+incertidumbre y límite axial para juzgar el resultado. El presupuesto A/C no
+los proporciona. Las cajeras dejan de arrastrar antes de terminar el refrentado;
+el mecanismo sustituto y su par transmisible también quedan por definir. Hasta
+resolver estos puntos y comprobar el filo activo, no se adopta la trayectoria
+ni se declara inviable el proceso.
 
 La entrada de CIG-02E conserva 180 mm equivalentes a Ø80 mm, vc=149 m/min y
 fn=0,15 mm/rev: 121,447 s de proceso más 304 s de auxiliares dan 425,447 s
