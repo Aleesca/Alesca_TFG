@@ -883,8 +883,15 @@ Esa intersección nula no comprueba si queda material de la preforma o de un
 estado intermedio en la sombra, ni asigna su retirada: falta contrastar esos
 estados y, si contienen material, definir y verificar la operación que
 genere cada hombro antes de dar por cerrada la geometría de proceso.
-El rompevirutas -PM tiene límites de catálogo en pequeñas profundidades y
-avances: -PF queda como alternativa que requiere contraste, sin sustitución automática.
+El contraste registrado para 04-PM sitúa la pasada axial por capas de 0,25 mm
+y la capa final de 0,20 mm por debajo de su profundidad mínima de referencia;
+la apertura también usa un avance inferior al mínimo registrado. El modelo
+estima para la apertura 18,03 N y 9,986 µm, y para la pasada axial de 0,25 mm
+84,50 N y 99,863 µm. Estas cifras no determinan la forma de la viruta. La
+velocidad a 240 rpm queda por debajo del intervalo de referencia registrado,
+cuya fuente específica requiere contraste. -PF queda como alternativa
+documental que requiere revisar referencia, calidad y radio de punta, sin
+sustitución automática de la plaquita.
 
 Para presupuestar auxiliares se fija el orden +/− de las dos semipasadas de
 cada una de las nueve capas, en M1→M4→M2→M3. El

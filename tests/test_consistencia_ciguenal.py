@@ -30,6 +30,18 @@ def test_caso_excentrico_distingue_regimenes_y_salida_vigente():
     assert caso["capacidad_acreditada"] is False
 
 
+def test_diagnostico_rompevirutas_distingue_las_filas_c6():
+    geometria = datos.load("data/fabricacion/geometria-montaje-excentrico-fusion.json")
+    c6 = geometria["c_pendientes_c1_c6_1212"]["c6_cargas_corte_y_rigidez_mango_12x12"]
+    filas = {fila["regimen"]: fila for fila in c6["tabla_regimenes_corte_y_deflexion_L60"]}
+    apertura = filas["apertura_y_rampa_enlace_E1_E2"]
+    capas = filas["desbaste_por_capas_paso_025"]
+    texto = c6["diagnostico_rompevirutas_PM_vs_PF"]["DCMT_070204_PM_4335"]["evaluacion"]
+    assert (apertura["Fc_N"], apertura["h_mm"]) == (18.03, 0.009986)
+    assert (capas["Fc_N"], capas["h_mm"]) == (84.5, 0.099863)
+    assert all(valor in texto for valor in ("18,03 N", "9,986 µm", "84,50 N", "99,863 µm"))
+
+
 def test_sensibilidad_d450_declara_su_profundidad_de_partida():
     process = datos.load("data/fabricacion/soluciones-procesos-posteriores.json")
     table = process["rectificado"]["d450_si_la_profundidad_termica_fuera_la_capa"]
