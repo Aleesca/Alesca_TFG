@@ -441,8 +441,11 @@ La dotación de puestos para cubrir la cadencia objetivo con pérdidas resulta:
 | Lavado por lotes (cesta de seis) | CIG-06 | 33,667 s/pieza | 1 | 1 |
 | Control final y protección | CIG-07 | 540,000 s/pieza | 8 | 10 |
 
-El **torno excéntrico CIG-02M** es el cuello de botella de la línea,
-con 119 puestos con pérdidas. Su tiempo consume la residencia de estudio de
+El **torno excéntrico CIG-02M** presenta la mayor carga unitaria de los
+recursos tabulados y requiere 119 puestos con pérdidas en este escenario.
+El cuello de botella de la línea no está determinado: faltan, entre otras,
+la capacidad efectiva del conjunto térmico y la validación de la ruta.
+Su tiempo consume la residencia de estudio de
 6.736,345 s del premecanizado hasta Ø60,6 mm a 240 rpm con la envolvente
 funcional M-R1, dejando 0,30±0,05 mm radiales de sobreespesor para inducción
 y rectificado. Su tiempo adoptable permanece vacío; no se selecciona torno,
