@@ -874,6 +874,10 @@ Los barridos guardados distinguen muestreo, booleanos y holguras: una
 intersección nula en poses discretas no garantiza por sí sola un barrido continuo.
 La sombra de los ocho hombros (`data/fabricacion/cierre-geometria-proceso.json#/intencion_3/sombra`)
 queda fuera del objetivo final; no ordena cambiar la preforma.
+Esa intersección nula no comprueba si queda material de la preforma o de un
+estado intermedio en la sombra, ni asigna su retirada: falta contrastar esos
+estados y, si contienen material, definir y verificar la operación que
+genere cada hombro antes de dar por cerrada la geometría de proceso.
 El rompevirutas -PM tiene límites de catálogo en pequeñas profundidades y
 avances: -PF queda como alternativa que requiere contraste, sin sustitución automática.
 
