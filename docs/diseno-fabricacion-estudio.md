@@ -573,8 +573,10 @@ radio: esa pose ideal no lo retira. Es una comprobación de una pose, no una
 prueba de que ninguna trayectoria o herramienta pueda mecanizar la esquina;
 tampoco autoriza a añadir un radio o una ranura al diseño.
 La cresta entre esa envolvente ideal y la esquina viva tiene 13,743 mm³;
-Fusion confirma que ese volumen está en H4. Su desviación sobre la bisectriz
-es 0,232 mm. No son una predicción del barrido real ni un criterio de aceptación.
+Fusion confirma que ese volumen está en H4. Su desviación por coordenada en
+la bisectriz es 0,232 mm; la distancia sobre ella es 0,329 mm, según el
+[contraste analítico posterior](verificacion-virtual-ciguenal.md#propuesta-parcial-p1-contacto-de-nariz-y-transferencia-sin-perder-arrastre).
+No son una predicción del barrido real ni un criterio de aceptación.
 
 En la consulta integrada de [ToolGuide](https://www.sandvik.coromant.com/es-es/tools/coroplus-toolguide) del conjunto SDJCR 2020K 07 y DCMT
 07 02 08-PM 4335, con 42CrMo4 P2.5.Z.HT de referencia a 311 HB y tarea
@@ -624,6 +626,11 @@ El STEP del portaherramientas SDJCR 2020 incluye un sólido `CUT`, pero sus
 caras de punta tienen radio CAD 0,396875 mm; la DCMT 070208 independiente
 tiene 0,79375 mm (comparación registrada en Fusion; script de captura retirado).
 Por tanto, el `CUT` suministrado en ese conjunto no representa la punta R0,8.
+El [contraste posterior P1](verificacion-virtual-ciguenal.md#propuesta-parcial-p1-contacto-de-nariz-y-transferencia-sin-perder-arrastre)
+reimporta el conjunto detallado y el H4 actual, identifica el arco candidato y
+concreta contacto nominal y separación axial continua local. Conserva pendientes
+filo efectivo, material previo, rincón vivo, amarre, arrastre y aceptación axial;
+no traslada los ceros de la criba histórica a la revisión actual ni cambia CAD.
 La coincidencia del agujero nominal no prueba por sí sola el montaje; la
 comprobación posterior usa el conjunto detallado de Tool Library indicado arriba.
 

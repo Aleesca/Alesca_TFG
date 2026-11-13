@@ -687,6 +687,13 @@ las entregas geométricas, la criba condicional de arrastre sobre apoyos y el
 control de la cadena axial. No traslada el par C6 a CIG-02E ni adopta las
 pinzas o una incertidumbre sin evidencia.
 
+La [propuesta parcial P1](verificacion-virtual-ciguenal.md#propuesta-parcial-p1-contacto-de-nariz-y-transferencia-sin-perder-arrastre)
+concreta el contacto nominal del arco de nariz y una separación axial continua
+local respecto a las bandas. Mantiene el rincón vivo sin resolver y condiciona
+la liberación de cada extremo a disponer de apoyo, arrastre y referencia
+sustitutos comprobados. No adopta trayectoria ni útil, no acredita capacidad
+en giro ni aceptación axial y no añade ni sustituye tiempos equivalentes.
+
 La entrada de CIG-02E conserva 180 mm equivalentes a Ø80 mm, vc=149 m/min y
 fn=0,15 mm/rev: 121,447 s de proceso más 304 s de auxiliares dan 425,447 s
 de residencia. La preparación se amortiza aparte en 60 s/pieza. El equivalente

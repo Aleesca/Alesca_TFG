@@ -95,6 +95,219 @@ La [ruta](rutas-fabricacion.md) conserva 121,447 s de proceso y 425,447 s de
 residencia como equivalente de 180 mm. Ningún tiempo local se añade mientras
 no se separe el recorrido que ya comprende extremos, cajeras y transición.
 
+### Propuesta parcial P1: contacto de nariz y transferencia sin perder arrastre
+
+El contraste de 13-11-2026 usa importaciones temporales nuevas de H4,
+objetivo y conjunto comercial, sin modificar los documentos abiertos ni los
+archivos CAD. [fusion_inspeccionar_transicion_cig02e.py](../scripts/fusion_inspeccionar_transicion_cig02e.py)
+registra huellas, transformaciones, cajas y arcos en
+`data/fabricacion/resultados/transicion-cig02e.json#/cad`. Son las revisiones
+H4 `b17782e0…`, objetivo `ce749954…` y conjunto `38e6a961…`; las huellas
+completas están en el registro. La criba antigua `/acceso_local_CIG02E` cita
+H4 `380e82cd…`: sus ceros de interferencia no se trasladan como resultados
+repetidos sobre el H4 actual. La importación nueva conserva 262/176 caras y
+3.662,919064/3.552,029499 cm³ en H4/objetivo.
+
+Se confirman el cono objetivo X=[−78;−76], R32→30, la cara X=−76 y el
+cuello R16; H4 entrega cono X=[−78,5;−75], R34,5→31, cara X=−75 y cuello
+R17 desde −75 hasta 72. El frente preparado llega a X=73, frente a B′=70
+final: no confundir esa retirada de 3 mm con los 2 mm de B0→B. La cara
+X=−640 está presente en ambos, con contornos distintos; su presencia no
+acredita un tope alternativo. Las bandas Ø64,6 se repiten en esta importación,
+incluida la boca exterior a la banda próxima. Se conserva la reserva local y
+su limitación de saneado descrita en el diseño.
+
+La nariz candidata de menor Z de la plaquita montada tiene centro nativo
+(−14,579394;0,125;−16,573090) mm y ρ=0,79375 mm. Tras situar su Y en cero,
+su arco superior recorre −58°→−183° en el plano XZ, 125° continuos. Contiene
+los contactos de cara −180°, cono −135° y cuello −90°. Los márgenes hasta el
+extremo de arco son 3°, 48° y 32°; **no son ángulos de incidencia** ni prueban
+que el flanco, rompevirutas y filo comercial trabajen correctamente.
+Para un redondeo convexo tangente a las dos aristas del rombo, el ángulo
+interior es 180° menos el barrido del arco: 125° de arco corresponden a un
+vértice de 55°, no a uno obtuso. La longitud 1,731694 mm y los puntos
+inicio/medio/fin contrastan ese barrido. Se comprueba este criterio además
+de seleccionar la nariz por su posición; permanece candidata hasta acreditar
+la función cortante y el montaje efectivo.
+
+[calcular_transicion_cig02e.py](../scripts/calcular_transicion_cig02e.py)
+contrasta las huellas y define, sin discos ni toros sustraídos, el contacto
+continuo ideal en sección meridional, con X y R en mm.
+El inicio/final del cono, sus radios, cara, cuello y B′ se extraen del registro
+del objetivo y se comprueba su unión nominal; no basta con contrastar la huella
+del STEP y usar cotas independientes del resultado medido.
+Los contactos son:
+
+- Cono: `C=(x+ρ/√2, −x−46+ρ/√2)`, con x de −78 a −76.
+- Enlace convexo cono–cara: `C=(−76,30)+ρ(cos α,sin α)`, α de 45° a 0°.
+  El contacto recorre −135°→−180° dentro del arco identificado.
+- Cara: centro X=−75,20625; detener su radio en 17,79375 mientras se conserve
+  R17. Solo después de terminar el cuello a R16 se estudiaría llegar a
+  16,79375. Esta segunda condición deja el rincón redondeado ideal, sin
+  terminar la arista viva exigida.
+
+La alternativa P1 separa cono y cara, deja el rincón pendiente y conserva el
+cuello durante el primer refrentado. Propone capas de cara −75,25/−75,50/
+−75,75/−76, corredor de centro R36, entrada axial desde X+1 en ese corredor,
+retirada hacia +X de 1 mm antes del retorno a R36, y enlace entre capas allí.
+Esos parámetros se conservan en el cálculo como **candidatos sin comprobar**.
+En R36 la caja del conjunto da radio ≥35,20625 mm, pero esa cota por sí sola
+no comprueba el resto del retorno ni los estados de material y sus contactos.
+Los desplazamientos de desbaste del cono +1,4/+0,7/0 siguen siendo candidatos,
+no estados cuya generación se haya demostrado. La llegada inicial al corredor,
+el cilindrado completo, la brida y la retirada de cajeras requieren sus propios
+tramos. No se emite NC ni se adopta P1 como trayectoria de fabricación.
+
+Para las traslaciones con centro X≥−77,438734 de ese dominio y cualquier
+giro alrededor de X, la caja del conjunto tiene X mínimo ≥−78,232484.
+Por separación de intervalos, queda a ≥2,267516 mm del extremo X=−80,5 del
+apoyo Ø64,6 y a ≥41,767516 mm del anillo conceptual que termina en −120.
+El material preparado contiguo incluye además el collar R34,5 hasta
+X=−78,5: su separación axial de cajas es solo ≥0,267516 mm. Los extremos
+del collar y del apoyo se leen del registro CAD, no se confunden entre sí.
+El tramo de cono preparado −78,5→−78 y el resto de material local no quedan
+validados por estas separaciones.
+En particular falta definir la retirada del collar y su enlace con el apoyo
+premecanizado entre −80,5 y −78: iniciar el perfil ideal en −78 no mecaniza
+ese tramo. Conservar Ø64,6 no significa que todo el material contiguo esté
+acabado.
+En la pose inicial del acabado, el punto de nariz a −180° tiene
+(X,R)=(−78,232484;32,561266). La sección analítica del cono H4 da allí
+R=34,232484: hay 1,671218 mm radiales de penetración en el sobremetal.
+No es una pose de llegada libre sobre H4. Ese punto está en el arco candidato;
+su penetración no distingue corte posible de colisión de partes no cortantes.
+La separación axial al collar sigue siendo una cota entre intervalos, pero no
+acredita retirada previa del cono ni aceptación con tolerancias, deflexión o U
+sin determinar. No se asigna una tolerancia genérica de plaquita para aceptarla.
+Es una comprobación continua axial, independiente del paso de muestreo.
+Solo cubre el conjunto importado y anillos contenidos en las bandas: no
+carcasas, tornillos, acceso de montaje, otras reservas, giro de orientación,
+ni herramienta contra material local previo. No resuelve la intersección
+indeterminada de la antigua criba de retirada. Falta verificar mango y partes
+no cortantes en entrada/corte/enlace/salida contra estados realmente generados;
+el giro ideal no representa el avance helicoidal por revolución.
+
+Para el rincón, el modelo ideal tangente deja en `u=X+76, v=R−16` la región
+de `[0;ρ]²` exterior al círculo de centro `(ρ,ρ)`. Su área es
+`ρ²(1−π/4)` y su primer momento en v es `ρ³(5/6−π/4)`; al girar resulta
+`2π[16·área+momento]=13,743165 mm³`. La desviación es 0,232484 mm **en cada
+coordenada**, o 0,328782 mm de distancia sobre la bisectriz. Se precisa así
+el antiguo texto de 0,232 mm. Es un diagnóstico del modelo de nariz circular
+tangente, no viruta real ni prueba universal contra otras herramientas o
+poses. P1 no termina el rincón vivo con esta envolvente. Una operación o
+herramienta diferente precisa definición y comprobación propias; reducir el
+radio solo reduciría este residuo ideal, sin convertirlo en cero. No se
+autoriza radio, ranura ni otra modificación del objetivo.
+
+La transferencia propuesta queda organizada por estados, sin retirar un
+contacto antes de disponer de su sustituto:
+
+| Estado propuesto | Referencias, apoyo y transmisión que deben conservarse |
+| --- | --- |
+| T0 · H4 con extremos capturados | Medir A, B0 y C; las cajeras y el arrastre inicial siguen íntegros |
+| T1 · capturar ambas bandas | Pinzas partidas de 15 mm estrictamente en X=[−625;−610] y [−135;−120], fuera de los bucles de boca; medir A/B0/C bajo apriete. Definir accionamiento de ambas o reparto real de par: una pinza pasiva no aporta par motor por ser apoyo |
+| T2 · liberar nariz | Las dos bandas deben soportar las reacciones y el arrastre sustituto debe estar efectivo antes de perder cajeras de nariz. Medir tras liberar; se propone acabar B′ y estudiar cono/cara preservando primero R17, sin dar por comprobado el acceso a B′. Todavía no hay tope derecho B′ activo; no terminar el rincón por suposición |
+| T3 · transferencia axial | Registrar B0–B′ con medición independiente del tope, colocar contacto en B′ sin mover A/C y repetir bajo carga. B0 sigue disponible hasta comprobar la transferencia |
+| T4 · liberar brida y retirarla | Las bandas y el arrastre sustituto siguen efectivos antes de perder sus cajeras. Comprobar A/B′/C y después B–B′; medir al descargar y registrar cambio elástico |
+
+Las pinzas son una arquitectura de estudio pendiente de diseño constructivo,
+no un útil seleccionado. El anillo de radios 32,3–40 solo delimita la criba.
+Faltan apertura/cierre alrededor de la pieza, acceso y presión de B′,
+envolvente de husillos/carcasas, reparto y sincronización de arrastre y
+contactos capaces de reacciones transversales de ambos signos. El tope en la
+derecha B′ solo puede reaccionar hacia −X: una Fa hacia −X puede separarlo.
+Hasta definir precarga y contacto se mantiene la criba sin ayuda axial del
+tope, con ambos signos de Fa. No se retira el arrastre anterior hasta comprobar
+el sustituto bajo la carga de diseño aún pendiente; esta condición no equivale
+a una prueba física realizada.
+En T2 tampoco se presume que B0 tenga retención axial bilateral. Faltan el
+acceso y colisiones de la herramienta al refrentar X=73→70 y las caras de la
+transición X=72→73: el filtro local del script no las cubre completamente.
+El cálculo de la cadena axial y los escenarios de fuerza no suplen esa falta.
+
+El cálculo local conserva **solo como hipótesis** Ft=4.000 N y |Fa|=1.000 N
+ya mayoradas, ΣN=15 kN total. Los radios preparados 34,5/31/17 mm dan
+138/124/68 N·m de corte, sin inercia. En cono, la utilización de Coulomb
+conjunta es 0,975 para μ=0,30 y supera 1 para μ=0,10/0,20. Esto no valida
+15 kN efectivos en giro ni permite elegir μ=0,30; la brida sigue sin reserva
+en el escenario heredado de 308 N·m. Las cargas son inciertas y no se aumenta
+apriete para satisfacerlas por aritmética. Faltan equilibrio local, peso,
+Fr, presión, rigidez y ovalización; no se cuenta dos veces la normal ni la
+capacidad axial y torsional. El límite axial y U siguen sin determinar;
+728,7−726,7−2=0 continúa siendo solo la cadena nominal.
+Las reacciones tangenciales firmadas son [400;−4.400] N en cono y
+[428,571;−4.428,571] N en cara/cuello. La utilización global de Coulomb no
+resuelve ese contacto local ni es margen de la pinza próxima. En cuello la
+misma aritmética da 0,777 con μ=0,20; tampoco convierte ese coeficiente en
+dato de diseño ni acredita estabilidad.
+Ambas utilizaciones presuponen que las dos bandas son motrices y pueden
+repartirse idealmente las tracciones. Si una es pasiva, su normal no aporta
+capacidad de par motor: con un reparto meramente hipotético 50/50, μ=0,30 y
+7,5 kN en la motriz, la capacidad de **solo par** sería 72,675 N·m, inferior
+a 138/124 N·m. Pasar esa condición necesaria no resuelve la carga axial ni los
+contactos. No se fija reparto real o límite de descarga N/2 sin la geometría
+de mordazas y su equilibrio.
+
+Se añaden los escenarios de borde de B′ preparado (X=73, R18) y final
+(X=70, R16), con 72 y 64 N·m bajo la misma Ft hipotética. En X=73 las
+reacciones tangenciales son [1.636,735;−5.636,735] N; el segundo apoyo está
+a 200,5 mm del corte. Son escenarios puntuales extremos, no una trayectoria
+ni fuerzas reales de ese refrentado. El registro conserva también las
+reacciones de Fr y la criba de solo par con una banda motriz hipotética.
+
+La búsqueda autorizada con GPT 6 Luna medium y el contraste directo de las
+fuentes oficiales aportan tres referencias, consultadas el 13-11-2026:
+
+- [Sandvik, External turning, Profile turning](https://www.sandvik.coromant.com/en-us/knowledge/general-turning/external-turning):
+  exige estudiar acceso y ángulo libre; no acredita este filo ni el rincón.
+- [HAINBUCH HYDROK, §2.10.5, p. 23](https://www.hainbuch.com/fileadmin/Mediendatenbank/English/Service/Downloads/Installation-manuals/Stationary-clamping-devices/HAINBUCH-HYDROK-force-operated-Installation-manual.pdf):
+  comprobar fuerzas y momentos externos frente al dispositivo. Es un equipo
+  estacionario; no transfiere sus capacidades a estas pinzas giratorias.
+- [HAINBUCH B-Top, §5.2.3, pp. 32–33](https://www.hainbuch.com/fileadmin/Mediendatenbank/English/Service/Downloads/Installation-manuals/Chucks/Jaw-Chucks/B-Top_with_quick_change-over_adapter_centroteX_M.pdf):
+  distingue fuerza inicial y efectiva en giro; no aporta masas, fuerza o
+  capacidad para nuestro amarre. Sus factores y ejemplos no se adoptan.
+
+Los originales HAINBUCH se incorporan con el gestor a C7, fuera del repositorio,
+SHA-256 `31ab1f4d…` (HYDROK) y `475c7880…` (B-Top), registrados en
+`data/fuentes/catalogo.json`. Quedan pendientes de sincronización; no se ha
+consultado NotebookLM para este resultado.
+
+**Resultado parcial:** se concreta contacto nominal y separación axial
+continua local, con una secuencia de transferencia y sus condiciones de
+parada. No se acredita el barrido efectivo, el rincón vivo, el útil cargado,
+el arrastre ni la aceptación axial. Completar herramienta alternativa y útil
+real excede esta comprobación local proporcionada. Se conservan los estados
+CAD, las reservas y los tiempos equivalentes: no hay suplemento ni sustitución
+del recorrido de 180 mm, ni nuevo tiempo local contabilizado.
+Los tiempos se mantienen porque P1 no se adopta. Una adopción posterior exigiría
+descomponer y recalcular corte, enlaces, controles y operación del rincón,
+retirando del equivalente lo que ya estuviera incluido.
+
+Las revisiones independientes de Grok 4.7 high (proveedor grok) y Gemini 4
+Hydrogen high (proveedor antigravity) son documentales, sin ejecutar Fusion.
+Se incorporan collar, reacciones, hipótesis de bandas motrices, casos B′,
+lectura del objetivo y límites de entradas/tiempos. Se rebate la interpretación
+de Grok de que el arco de 125° sería el vértice obtuso: confunde barrido e
+interior; Gemini confirma la relación 125°/55°. Se conserva la objeción de
+acceso pendiente sobre H4 señalada por Gemini, sin identificar automáticamente
+penetración de un arco candidato con colisión no cortante. No se adoptan sus
+cuotas genéricas de tolerancia o descarga N/2 sin datos del útil. Los hallazgos
+y su resolución están en `/revision_grok` y `/revision_gemini` del registro.
+
+Reproducir la lectura geométrica mediante MCP Fusion con el script anterior;
+después de incorporar su salida en `/cad` mediante `almacen_datos.save`, ejecutar:
+
+```powershell
+.\scripts\uv.ps1 run --locked python scripts/calcular_transicion_cig02e.py
+.\scripts\uv.ps1 run --locked python -m pytest tests/test_transicion_cig02e.py tests/test_verificaciones_cig02e.py
+```
+
+`calcular_transicion_cig02e.py --guardar` incorpora el cálculo y las huellas
+del código conservado al mismo registro; no repite Fusion ni escribe los STEP.
+La evidencia de lectura procede de la ejecución MCP anterior a su formato con
+Ruff. Al reanudar no está disponible Fusion MCP: no se han repetido las medidas
+ni se ha ejecutado un nuevo barrido contra el collar o las entradas.
+
 ## Distancia de los conductos a exterior
 
 Definir primero los conjuntos medidos. Para la pared completa de un conducto
