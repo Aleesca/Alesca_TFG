@@ -879,10 +879,16 @@ Los barridos guardados distinguen muestreo, booleanos y holguras: una
 intersección nula en poses discretas no garantiza por sí sola un barrido continuo.
 La sombra de los ocho hombros (`data/fabricacion/cierre-geometria-proceso.json#/intencion_3/sombra`)
 queda fuera del objetivo final; no ordena cambiar la preforma.
-Esa intersección nula no comprueba si queda material de la preforma o de un
-estado intermedio en la sombra, ni asigna su retirada: falta contrastar esos
-estados y, si contienen material, definir y verificar la operación que
-genere cada hombro antes de dar por cerrada la geometría de proceso.
+El contraste de los STEP actuales con las ocho sombras se reproduce en Fusion
+con [fusion_comprobar_sombras_ciguenal.py](../scripts/fusion_comprobar_sombras_ciguenal.py)
+y se registra en `data/fabricacion/resultados/sombras-hombros-estados.json`.
+En H0 cada sombra contiene 222,011449 mm³ de material; en H1 se anulan las
+dos de M1, en H2 las de M4, en H3 las de M2 y en H4 las de M3. Las ocho
+intersecciones con H4 y con el objetivo son nulas al redondear a 0,000001 mm³.
+Esos estados son sólidos ideales: la desaparición booleana del material no
+demuestra que el barrido de la herramienta de la ruta pueda retirarlo. La
+formación del hombro requiere contrastar el recorrido con el material inicial
+y la reserva del acuerdo; no basta con el diámetro cilíndrico de H4.
 El contraste registrado para 04-PM sitúa la pasada axial por capas de 0,25 mm
 y la capa final de 0,20 mm por debajo de su profundidad mínima de referencia;
 la apertura también usa un avance inferior al mínimo registrado. El modelo
