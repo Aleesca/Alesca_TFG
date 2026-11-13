@@ -889,12 +889,23 @@ Esos estados son sólidos ideales: la desaparición booleana del material no
 demuestra que el barrido de la herramienta de la ruta pueda retirarlo. La
 formación del hombro requiere contrastar el recorrido con el material inicial
 y la reserva del acuerdo; no basta con el diámetro cilíndrico de H4.
-En la revisión geométrica anterior, la tabla de poses de la capa 9 registra
-intersección de plaquita con H4 de 0,004563 mm³ a 32,7438°, mientras otra
-comprobación sitúa el límite de no invasión en 16,512°. Estas pruebas usan
-una revisión anterior de H4 y no bastan para aceptar el ascenso completo
-como trayectoria sobre el STEP actual. El tiempo de estudio que lo presupone
-no resuelve esa discrepancia ni asigna la retirada de las sombras.
+La comprobación en Fusion de los STEP actuales y el conjunto comercial
+([script](../scripts/fusion_comprobar_ascenso_ciguenal.py), resultado
+`data/fabricacion/resultados/ascenso-hombros-ciguenal.json`) muestrea ocho
+ángulos en cada uno de los ocho hombros. En las poses de 16,512° la plaquita
+no intersecta el estado previsto; a 20° intersecta 0,000025 mm³ y a 32,7438°,
+0,004563 mm³. El portaherramientas da intersección nula en las poses muestreadas.
+El volumen positivo en la plaquita impide considerar el ascenso hasta 32,7438°
+compatible con la forma H1–H4 que se pretende conservar.
+
+Una segunda criba sustrae de una sombra de M1 el sólido completo de la plaquita
+en seis ángulos de ascenso y doce giros de pieza por ángulo: de 222,011449 mm³
+quedan 218,186188 mm³. Es un muestreo discreto del sólido entero, no un barrido
+continuo de la arista ni una simulación de arranque. El recorrido actual no
+justifica la retirada ideal de la sombra ni permite asignarla al rectificado;
+el tiempo de estudio que presupuesta el ascenso debe interpretarse con este
+límite. Falta definir y comprobar un recorrido o herramienta que resuelva el
+hombro conservando la geometría requerida.
 El contraste registrado para 04-PM sitúa la pasada axial por capas de 0,25 mm
 y la capa final de 0,20 mm por debajo de su profundidad mínima de referencia;
 la apertura también usa un avance inferior al mínimo registrado. El modelo
