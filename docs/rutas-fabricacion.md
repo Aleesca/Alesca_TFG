@@ -835,7 +835,8 @@ espera: con llegadas equiespaciadas cada a segundos, media 2,5a y máximo 5a.
 No se fija a. Quedan fuera colas, retención y transporte interpuesto sin definir.
 Sumar residencias de recursos distintos no produce una cadencia de planta.
 El [recuento de puestos](distribucion-planta.md#recuento-nominal-de-puestos)
-consume las ocupaciones y mantiene los términos abiertos; no selecciona equipos.
+consume las ocupaciones sin la preparación amortizada de cigüeñal y culata;
+en tapa sí la incorpora. Mantiene los términos abiertos y no selecciona equipos.
 
 Reproducción de los tiempos desde las entradas guardadas:
 

@@ -425,7 +425,14 @@ Se adoptan como hipótesis de dimensionamiento de estudio una disponibilidad de
 máquina de 0,85 y una fracción de tiempo manual utilizable de 0,85. Este cálculo
 no acredita esa producción ni cualifica físicamente los equipos.
 
-La dotación de puestos para cubrir la cadencia objetivo con pérdidas resulta:
+El recuento siguiente es una cota de estudio para la cadencia objetivo. En
+las operaciones de cigüeñal y culata usa la residencia sin preparación
+amortizada; las filas de tapa sí la incluyen. Por ello no representa una
+dotación completa ni permite comparar directamente todas las cargas. La ruta
+de cigüeñal registra 1.020 s/pieza de preparación amortizada bajo sus hipótesis
+de lote; su frecuencia y ocupación efectiva por recurso necesitan revisión,
+en particular la preparación de lavado. El recuento debe revisarse antes de
+dimensionar la planta con esos tiempos.
 
 | Puesto | Operación | Residencia equivalente | Límite nominal | Puestos con pérdidas (η=0,9906, D=0,85) |
 | --- | --- | ---: | ---: | ---: |
