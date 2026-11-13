@@ -62,8 +62,8 @@ Las bandas propuestas [−625;−610] y [−135;−120] están dentro de la prim
 y la última, respectivamente. La primera no presenta bucles interiores en
 esta cara; la segunda tiene un bucle de boca entre X=−115,4635 y −109,1401,
 fuera de la banda, con separación axial nominal mínima de 4,5365 mm.
-[fusion_medir_bandas_cig02e.py](../scripts/fusion_medir_bandas_cig02e.py)
-reproduce la lectura e informa todos los bucles y sus extremos. Es una
+La medición topológica en Fusion (script de captura retirado)
+reproduce la lectura de partida e informa todos los bucles y sus extremos. Es una
 comprobación topológica nominal de H4: no comprueba el amarre real, las
 interferencias del útil, la carga, el par ni la transferencia. La huella y la
 firma parcial del cuerpo no establecen identidad BRep completa por sí solas.
@@ -99,7 +99,7 @@ no se separe el recorrido que ya comprende extremos, cajeras y transición.
 
 El contraste de 13-11-2026 usa importaciones temporales nuevas de H4,
 objetivo y conjunto comercial, sin modificar los documentos abiertos ni los
-archivos CAD. [fusion_inspeccionar_transicion_cig02e.py](../scripts/fusion_inspeccionar_transicion_cig02e.py)
+archivos CAD. La inspección en Fusion (script de captura retirado)
 registra huellas, transformaciones, cajas y arcos en
 `data/fabricacion/resultados/transicion-cig02e.json#/cad`. Son las revisiones
 H4 `b17782e0…`, objetivo `ce749954…` y conjunto `38e6a961…`; las huellas
@@ -363,7 +363,7 @@ red. Fusion devolvió los siguientes candidatos nominales:
 | 3 | 7, 8, 10, 11 | 9,820 |
 | 4 | 1, 2, 4, 5 | 13,815 |
 
-[fusion_medir_fondos_conductos.py](../scripts/fusion_medir_fondos_conductos.py)
+La medición en Fusion (script de captura retirado)
 reproduce la consulta mediante MCP Fusion sobre el STEP importado, comprueba
 la huella del archivo, la firma del cuerpo y las adyacencias de boca, y emite
 los dos puntos y las caras de cada candidato. La consulta posterior
@@ -389,8 +389,8 @@ de todas las geometrías toleradas.
 Una revisión independiente señaló proximidad entre la pared de entrada de
 muñequilla y el acuerdo exterior del apoyo. La consulta de los pares de caras
 18–96, 12–112, 6–140 y 0–156 en Fusion devuelve, respectivamente, 2,142;
-2,142; 5,943 y 2,142 mm para las redes 1 a 4. El script
-[fusion_medir_proximidad_cruces.py](../scripts/fusion_medir_proximidad_cruces.py)
+2,142; 5,943 y 2,142 mm para las redes 1 a 4. La medición en Fusion
+(script de captura retirado)
 repite esos pares y guarda en su salida coordenadas y comprobaciones. Sus
 999 muestras interiores por segmento quedan dentro del sólido. La consulta
 sin tolerancia explícita rechaza uno o ambos puntos; al indicar la tolerancia
@@ -417,8 +417,8 @@ devueltos. Todos los extremos pasan pertenencia con 0,00001 mm y la prueba
 paramétrica. Esta concordancia del mismo kernel es un contraste, no una
 validación independiente ni una cota de error.
 
-[fusion_contrastar_pares_ligamento.py](../scripts/fusion_contrastar_pares_ligamento.py)
-se ejecuta mediante MCP sobre una importación nueva del STEP indicado arriba.
+El contraste en Fusion (script de captura retirado)
+se ejecutó mediante MCP sobre una importación nueva del STEP indicado arriba.
 La evidencia íntegra está en el almacén como
 `data/fabricacion/resultados/contraste-pares-ligamento.json`: conserva XYZ,
 ejes, radios, bocas adyacentes, versión y resultados crudos. No crea ni

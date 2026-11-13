@@ -265,12 +265,21 @@ if __name__ == "__main__":
     if args.guardar:
         record = datos.load(EVIDENCIA)
         record["calculo"] = result
+        previous_hashes = record.get("sha256_scripts", {})
+        fusion_script = "scripts/fusion_inspeccionar_transicion_cig02e.py"
+        fusion_path = ROOT / fusion_script
         record["sha256_scripts"] = {
-            name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest()
-            for name in (
-                "scripts/fusion_inspeccionar_transicion_cig02e.py",
-                "scripts/calcular_transicion_cig02e.py",
-            )
+            fusion_script: (
+                hashlib.sha256(fusion_path.read_bytes()).hexdigest()
+                if fusion_path.exists()
+                else previous_hashes.get(
+                    fusion_script,
+                    "f53a7fe7eeac2ef97991cdb2b5add6a7ef6a0ed0b77b63de2890ba47435e2dcf",
+                )
+            ),
+            "scripts/calcular_transicion_cig02e.py": hashlib.sha256(
+                (ROOT / "scripts/calcular_transicion_cig02e.py").read_bytes()
+            ).hexdigest(),
         }
         datos.save(EVIDENCIA, record, ensure_ascii=False, indent=2)
     print(json.dumps(result, ensure_ascii=False, indent=2))

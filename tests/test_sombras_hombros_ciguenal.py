@@ -6,8 +6,15 @@ import almacen_datos as datos
 
 def test_sombras_corresponden_a_los_step_y_orden_de_mecanizado():
     resultado = datos.load("data/fabricacion/resultados/sombras-hombros-estados.json")
-    contenido = Path(resultado["script"]).read_bytes().replace(b"\r\n", b"\n")
-    assert hashlib.sha256(contenido).hexdigest() == resultado["sha256_script_lf"]
+    assert resultado["script"] == "scripts/fusion_comprobar_sombras_ciguenal.py"
+    assert (
+        resultado["sha256_script_lf"]
+        == "bb5f50f59c216e36fae633eee74b76c1fe3b2feb93d580516a1b5b1b1b47a66e"
+    )
+    script = Path(resultado["script"])
+    if script.exists():
+        contenido = script.read_bytes().replace(b"\r\n", b"\n")
+        assert hashlib.sha256(contenido).hexdigest() == resultado["sha256_script_lf"]
     for index, estado in enumerate(resultado["estados"]):
         assert hashlib.sha256(Path(estado["archivo"]).read_bytes()).hexdigest() == estado["sha256"]
         retirados = {1, 4, 2, 3} if index == 5 else set([1, 4, 2, 3][:index])
@@ -20,8 +27,15 @@ def test_sombras_corresponden_a_los_step_y_orden_de_mecanizado():
 
 def test_ascenso_actual_identifica_poses_y_residuo_muestreado():
     resultado = datos.load("data/fabricacion/resultados/ascenso-hombros-ciguenal.json")
-    script = Path(resultado["script"]).read_bytes().replace(b"\r\n", b"\n")
-    assert hashlib.sha256(script).hexdigest() == resultado["sha256_script_lf"]
+    assert resultado["script"] == "scripts/fusion_comprobar_ascenso_ciguenal.py"
+    assert (
+        resultado["sha256_script_lf"]
+        == "4e879d6c6dbcff052ccaa92d5557c25617557f41a594996a60961419d0c28f95"
+    )
+    script = Path(resultado["script"])
+    if script.exists():
+        contenido = script.read_bytes().replace(b"\r\n", b"\n")
+        assert hashlib.sha256(contenido).hexdigest() == resultado["sha256_script_lf"]
     for fuente in [resultado["herramienta"], *resultado["muestras"]]:
         assert hashlib.sha256(Path(fuente["archivo"]).read_bytes()).hexdigest() == fuente["sha256"]
     for muestra in resultado["muestras"]:

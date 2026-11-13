@@ -879,8 +879,8 @@ Los barridos guardados distinguen muestreo, booleanos y holguras: una
 intersección nula en poses discretas no garantiza por sí sola un barrido continuo.
 La sombra de los ocho hombros (`data/fabricacion/cierre-geometria-proceso.json#/intencion_3/sombra`)
 queda fuera del objetivo final; no ordena cambiar la preforma.
-El contraste de los STEP actuales con las ocho sombras se reproduce en Fusion
-con [fusion_comprobar_sombras_ciguenal.py](../scripts/fusion_comprobar_sombras_ciguenal.py)
+El contraste de los STEP actuales con las ocho sombras se realizó en Fusion
+(script de captura retirado)
 y se registra en `data/fabricacion/resultados/sombras-hombros-estados.json`.
 En H0 cada sombra contiene 222,011449 mm³ de material; en H1 se anulan las
 dos de M1, en H2 las de M4, en H3 las de M2 y en H4 las de M3. Las ocho
@@ -890,7 +890,7 @@ demuestra que el barrido de la herramienta de la ruta pueda retirarlo. La
 formación del hombro requiere contrastar el recorrido con el material inicial
 y la reserva del acuerdo; no basta con el diámetro cilíndrico de H4.
 La comprobación en Fusion de los STEP actuales y el conjunto comercial
-([script](../scripts/fusion_comprobar_ascenso_ciguenal.py), resultado
+(script de captura retirado, resultado
 `data/fabricacion/resultados/ascenso-hombros-ciguenal.json`) muestrea ocho
 ángulos en cada uno de los ocho hombros. En las poses de 16,512° la plaquita
 no intersecta el estado previsto; a 20° intersecta 0,000025 mm³ y a 32,7438°,
