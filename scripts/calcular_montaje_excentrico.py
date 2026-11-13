@@ -164,14 +164,14 @@ def main():
 
     # Par de corte mayorado x2 (en r_max = 32,50 mm = 0,0325 m), par gravitatorio residual y par de rampa angular
     M_corte_nom_x2 = 2.0 * (reg_nom["Fc_N"] * 0.0325)  # 5.493 Nm
-    M_corte_med_x2 = 2.0 * (reg_med["Fc_N"] * 0.0325)  # 10.985 Nm
+    M_corte_med_x2 = 2.0 * (reg_med["Fc_N"] * 0.0325)
     U_res_fijo_kgm = 0.012468  # desequilibrio máximo con contrapeso fijo entre fases 0° y 180°
     M_grav_residual_Nm = U_res_fijo_kgm * 9.80665  # 0.1223 Nm
     # Inercia polar total respecto al eje de giro activo (pieza ~0.115 kg·m² + platos/contrapesos ~0.285 kg·m²)
     J_rot_total_kgm2 = 0.400
     alpha_rampa_rad_s2 = (240.0 * math.pi / 30.0) / 2.0  # rampa de 0 a 240 rpm en 2.0 s -> 12.566 rad/s²
     M_inercia_arranque_Nm = J_rot_total_kgm2 * alpha_rampa_rad_s2  # 5.027 Nm
-    M_total_diseno_Nm = M_corte_med_x2 + M_grav_residual_Nm + M_inercia_arranque_Nm  # 16.151 Nm
+    M_total_diseno_Nm = M_corte_med_x2 + M_grav_residual_Nm + M_inercia_arranque_Nm
 
     # Superficies preparadas en CIG-01 (estados_propuesta_A)
     R_brida_m = 0.077  # Ø154 mm en X in [-658.7, -642.0] mm (L = 16.7 mm)
@@ -199,12 +199,12 @@ def main():
             "cumple_sin_deslizamiento_un_solo_extremo": min(T_brida, T_nariz) > M_total_diseno_Nm,
         }
 
-    # Cajeras de arrastre positivo en cara de brida X = -658.7 mm (4 cajeras 20x8x1.5 mm a r = 60 mm)
+    # Antecedente de contacto medio 20x1,5; la corona usa la criba local 11x1.
     r_cajera_m = 0.060
     area_flanco_cajera_mm2 = 20.0 * 1.5  # 30 mm² por diente
-    F_un_diente_diseno_N = M_total_diseno_Nm / r_cajera_m  # 269.18 N
-    p_un_diente_diseno_MPa = F_un_diente_diseno_N / area_flanco_cajera_mm2  # 8.97 MPa
-    p_cuatro_dientes_diseno_MPa = p_un_diente_diseno_MPa / 4.0  # 2.24 MPa
+    F_un_diente_diseno_N = M_total_diseno_Nm / r_cajera_m
+    p_un_diente_diseno_MPa = F_un_diente_diseno_N / area_flanco_cajera_mm2
+    p_cuatro_dientes_diseno_MPa = p_un_diente_diseno_MPa / 4.0
 
     # Reparto torsional elástico entre cabezal de brida (X_B = -650.35 mm) y cabezal de nariz (X_N = +52.0 mm)
     X_agarre_B = -650.35
@@ -228,7 +228,7 @@ def main():
         L_N = X_agarre_N - xp
         frac_B = L_N / L_torsion_mm
         frac_N = L_B / L_torsion_mm
-        # Desfase angular elástico en la muñequilla bajo M_corte_med_x2 (11.002 Nm)
+        # Desfase de la barra equivalente bajo M_corte_med_x2.
         k_pin_Nm_rad = k_torsion_total_Nm_rad / (frac_B * frac_N)
         desfase_elastico_deg = math.degrees(M_corte_med_x2 / k_pin_Nm_rad)
         reparto_por_munequilla.append(
@@ -272,7 +272,6 @@ def main():
                     round((precarga_luneta_N + 0.5 * F_peso_N + ra_med) / area_proy_anillo_mm2, 3),
                     round((precarga_luneta_N + 0.5 * F_peso_N + rb_med) / area_proy_anillo_mm2, 3),
                 ],
-                "cumple_limite_80MPa": True,
             }
         )
 
@@ -287,6 +286,7 @@ def main():
                 "fuerza_normal_total_N": N_plato_N,
                 "presion_media_mordazas_MPa": round(p_mordaza_brida_MPa, 3),
                 "cajeras_arrastre": {
+                    "alcance": "Hipótesis anterior de contacto medio 20×1,5 mm. Para el diente de la corona prevalece la criba local 11×1 mm; el reparto entre cuatro dientes es solo ideal.",
                     "numero": 4,
                     "dimensiones_mm": [1.5, 20.0, 8.0],
                     "radio_centro_mm": 60.0,
@@ -313,11 +313,12 @@ def main():
             "sensibilidad_friccion": friccion_sensibilidad,
             "conclusion_transmision": (
                 "Al sustituir el corte hipotético de 3000 N (181,8 Nm) por las pasadas verificadas "
-                "en C6 (Fc = 84,5–169,0 N, par mayorado x2 = 5,50–11,00 Nm; total con inercia y "
-                "gravedad residual = 16,15 Nm), incluso el extremo más estrecho (nariz Ø34 mm) "
-                "transmite por fricción 25,50 Nm con mu=0,10 y 38,25 Nm con mu=0,15 (brida Ø154 mm: "
-                "115,50–173,25 Nm), superando el par total sin aumentar el apriete de 15 kN y "
-                "reduciendo la presión en el labio de cajera de 130 MPa a 8,97 MPa (un diente) o 2,24 MPa (4 dientes)."
+                f"en C6 (par mayorado x2 = {M_corte_nom_x2:.3f} Nm para capas de 0,25 mm y "
+                f"{M_corte_med_x2:.3f} Nm para el escenario de 0,50 mm; envolvente con inercia y "
+                f"gravedad residual = {M_total_diseno_Nm:.3f} Nm), la capacidad ideal de la nariz "
+                "Ø34 mm es 25,50 Nm con mu supuesto 0,10 y apriete de 15 kN. La criba de "
+                "contacto medio 20×1,5 mm se conserva como antecedente; para la corona se usa "
+                "el contacto local 11×1 mm y un solo diente, sin suponer reparto uniforme."
             ),
         },
         "reparto_torsional_y_sincronismo": {

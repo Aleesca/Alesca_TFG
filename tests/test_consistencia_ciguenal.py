@@ -17,6 +17,19 @@ def test_ficha_excentrica_coincide_con_cierre_de_tiempos():
     assert "alternativa excluida" in operations["propuesta_geometrica_area_A"]["intervencion"]
 
 
+def test_caso_excentrico_distingue_regimenes_y_salida_vigente():
+    caso = datos.load("data/fabricacion/casos-comprobacion-amarres.json")["definicion_operativa"]["CIG-EXC"]
+    montaje = datos.load("data/fabricacion/comprobacion-montaje-excentrico.json")["cierre_areas_B_D_E_F"]
+    par = montaje["area_B_amarre_transmision_y_apoyos"]["transmision_par_con_fuerzas_C6"]
+    tiempos = montaje["area_F_secuencia_y_tiempos"]["cuatro_munequillas_CIG_02M"]
+    assert par["par_total_diseno_envolvente_Nm"] == 16.133
+    assert "16,133" in caso["cargas_hipoteticas"]
+    assert str(tiempos["residencia_premecanizado_D60_6_s_pieza"]).replace('.', ',') in caso["salidas"]
+    assert str(tiempos["residencia_con_acabado_D60_0_s_pieza"]).replace('.', ',') in caso["salidas"]
+    assert "0,018473" in caso["salidas"] and "0,036945" in caso["salidas"]
+    assert caso["capacidad_acreditada"] is False
+
+
 def test_sensibilidad_d450_declara_su_profundidad_de_partida():
     process = datos.load("data/fabricacion/soluciones-procesos-posteriores.json")
     table = process["rectificado"]["d450_si_la_profundidad_termica_fuera_la_capa"]

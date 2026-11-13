@@ -65,4 +65,6 @@ def test_recorrido_y_consumo_unico_en_ruta_y_recuento():
     assert math.isclose(salida["residencia_s_pieza"], salida["proceso_s"] + sum(entrada["auxiliares_s"].values()), abs_tol=0.001)
     fila = next(x for x in recuento(**entradas)["puestos"] if x["recurso"] == "torno_extremos")
     extremo = next(o for o in entradas["ruta"]["operaciones"] if o["id"] == "CIG-02E")
-    assert math.isclose(fila["residencia_equivalente_s_pieza"], salida["residencia_s_pieza"] + extremo["residencia_s_pieza"])
+    assert math.isclose(fila["residencia_equivalente_s_pieza"],
+                        salida["residencia_s_pieza"] + extremo["residencia_s_pieza"]
+                        + salida["preparacion_amortizada_s_pieza"] + extremo["preparacion_amortizada_s_pieza"])
