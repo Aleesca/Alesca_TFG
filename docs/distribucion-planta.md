@@ -434,6 +434,19 @@ de lote; su frecuencia y ocupación efectiva por recurso necesitan revisión,
 en particular la preparación de lavado. El recuento debe revisarse antes de
 dimensionar la planta con esos tiempos.
 
+Como contraste reproducible, `scripts/comparar_preparacion_ciguenal.py` suma
+una sola vez por operación la preparación CIG ya amortizada y la asigna al
+recurso de esa operación, suponiendo que ocupa el puesto. Conserva las demás
+cargas y el horno R. Con las frecuencias registradas, la preparación añadida
+eleva el torno excéntrico de 100 a 102 puestos nominales (119 a 121 con
+pérdidas) y el lavado de 1 a 3 (1 a 4 con pérdidas). La recepción compartida
+pasa de 8 a 9 (9 a 10 con pérdidas). En particular, los 900 s de lavado se
+dividen por seis por la regla actual, no porque se haya establecido que cada
+cesta exija una preparación nueva. Este contraste muestra la sensibilidad a
+esa hipótesis y no sustituye el recuento base ni establece una campaña real.
+Las frecuencias, el contenido y la ocupación de las preparaciones deben
+definirse antes de adoptar una dotación que las incluya.
+
 | Puesto | Operación | Residencia equivalente | Límite nominal | Puestos con pérdidas (η=0,9906, D=0,85) |
 | --- | --- | ---: | ---: | ---: |
 | Recepción común (con culata y tapa) | CUL-R, CIG-R, TAP-R | 510,600 s/juego | 8 | 9 |
