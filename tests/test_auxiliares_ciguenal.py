@@ -51,4 +51,4 @@ def test_corte_y_provisiones_se_consumen_una_vez_en_ruta_y_puestos():
     )
     puestos = datos.load("data/fabricacion/resultados/recuento-puestos.json")["puestos"]
     puesto = next(x for x in puestos if x["recurso"] == "torno_excentrico")
-    assert puesto["residencia_equivalente_s_pieza"] == rows[0]["residencia_s_pieza"]
+    assert puesto["residencia_equivalente_s_pieza"] == rows[0]["residencia_s_pieza"] + rows[0]["preparacion_amortizada_s_pieza"]

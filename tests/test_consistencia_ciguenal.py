@@ -50,8 +50,8 @@ def test_equilibrado_usa_herramienta_y_recorrido_compatibles():
     assert math.isclose(stage["residencia_s_pieza"], expected_process + sum(operation["auxiliares_s"].values()), abs_tol=0.001)
     entries = {key: datos.load(path) for key, path in ENTRADAS.items()}
     row = next(item for item in calcular_recuento(**entries)["puestos"] if item["recurso"] == "equilibrado")
-    assert math.isclose(row["residencia_equivalente_s_pieza"], stage["residencia_s_pieza"], abs_tol=0.001)
-    assert (row["unidades_nominales"], row["unidades_con_calidad_y_disponibilidad_hipotesis"]) == (7, 8)
+    assert math.isclose(row["residencia_equivalente_s_pieza"], stage["residencia_s_pieza"] + stage["preparacion_amortizada_s_pieza"], abs_tol=0.001)
+    assert (row["unidades_nominales"], row["unidades_con_calidad_y_disponibilidad_hipotesis"]) == (8, 9)
 
 
 def test_chaflan_conserva_margen_nominal_de_equilibrado():

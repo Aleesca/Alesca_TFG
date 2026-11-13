@@ -258,23 +258,23 @@ para los cuatro bolsillos con la fresa comercial Ø4 de estudio y avance
 supuesto; no acredita el acceso del conjunto ni un ciclo medido.
 
 <!-- recuento-puestos:inicio -->
-| Puesto | Operaciones | Residencia equivalente, s/pieza | Límite nominal | Hipótesis calidad y disponibilidad |
+| Puesto | Operaciones | Carga equivalente, s/pieza | Límite nominal | Hipótesis calidad y disponibilidad |
 | --- | --- | ---: | ---: | ---: |
-| Recepción común de culata, cigüeñal y tapa | CUL-R, CIG-R, TAP-R | 510,600 | 8 | 9 |
+| Recepción común de culata, cigüeñal y tapa | CUL-R, CIG-R, TAP-R | 555,600 | 9 | 10 |
 | Centro de culata | CUL-01.1, CUL-01.2, CUL-01.3, CUL-01.4, CUL-01.5G, CUL-01.5C | 2534,874 | 38 | 45 |
 | Banco de desbarbado de culata | CUL-02 | 280,000 | 5 | 5 |
 | Lavado de culata | CUL-03 | 170,000 | 3 | 3 |
 | Control final de culata | CUL-04 | 660,000 | 10 | 12 |
-| Torno de extremos | CIG-01, CIG-02E | 1053,739 | 16 | 19 |
-| Torno de CIG-02A (apoyos) | CIG-02A | 457,069 | 7 | 9 |
-| Torno excéntrico | CIG-02M | 6736,345 | 100 | 119 |
-| Centro de taladrado | CIG-02T | 461,754 | 7 | 9 |
-| Banco de conductos | CIG-02D | 1014,133 | 15 | 18 |
-| Inducción, sin R | CIG-03 | 807,914 | 12 | 15 |
-| Rectificadora orbital | CIG-04 | 971,540 | 15 | 18 |
-| Equilibradora | CIG-05 | 445,176 | 7 | 8 |
-| Lavado de cigüeñal (lote de seis) | CIG-06 | 33,667 | 1 | 1 |
-| Control final de cigüeñal | CIG-07 | 540,000 | 8 | 10 |
+| Torno de extremos | CIG-01, CIG-02E | 1173,739 | 18 | 21 |
+| Torno de CIG-02A (apoyos) | CIG-02A | 547,069 | 9 | 10 |
+| Torno excéntrico | CIG-02M | 6856,345 | 102 | 121 |
+| Centro de taladrado | CIG-02T | 521,754 | 8 | 10 |
+| Banco de conductos | CIG-02D | 1104,133 | 17 | 20 |
+| Inducción, sin R | CIG-03 | 927,914 | 14 | 17 |
+| Rectificadora orbital | CIG-04 | 1091,540 | 17 | 20 |
+| Equilibradora | CIG-05 | 505,176 | 8 | 9 |
+| Lavado de cigüeñal (lote de seis) | CIG-06 | 71,167 | 2 | 2 |
+| Control final de cigüeñal | CIG-07 | 585,000 | 9 | 11 |
 | Centro de tapa | TAP-01 (ciclo preliminar condicionado) | 443,272 | 7 | 8 |
 | Banco de desbarbado de tapa | TAP-02 | 192,295 | 3 | 4 |
 | Lavado de tapa (lote de cuatro) | TAP-03 | 53,100 | 1 | 1 |
@@ -348,10 +348,10 @@ sitúan junto a la detección. Laboratorio, herramientas, redes y residuos
 reciben cargas marginales; compartir función no prueba capacidad libre.
 La viruta de AC-46000 conserva su segregación de las otras aleaciones.
 
-Recepción suma las cargas antes de redondear: 420 s de las otras familias
-y 90,6 s de tapa, incluida preparación, dan 510,6 s por juego de familias.
-El límite nominal pasa de siete a ocho puestos; la dotación con rechazo
-con pérdidas usa el mismo rendimiento en las tres familias. Se reserva
+Recepción suma las cargas antes de redondear: 210 s de culata, 255 s de
+cigüeñal incluida preparación y 90,6 s de tapa dan 555,6 s por juego.
+El recuento común resulta en nueve puestos nominales y diez con pérdidas;
+usa el mismo rendimiento en las tres familias. Se reserva
 solo el incremento con módulo de 10,5 m²,
 sin duplicar recepción. El laboratorio recibe presupuestos marginales de
 15 s/pieza en CMM y 3 s/pieza en extracción; su absorción no está demostrada.
@@ -425,44 +425,32 @@ Se adoptan como hipótesis de dimensionamiento de estudio una disponibilidad de
 máquina de 0,85 y una fracción de tiempo manual utilizable de 0,85. Este cálculo
 no acredita esa producción ni cualifica físicamente los equipos.
 
-El recuento siguiente es una cota de estudio para la cadencia objetivo. En
-las operaciones de cigüeñal y culata usa la residencia sin preparación
-amortizada; las filas de tapa sí la incluyen. Por ello no representa una
-dotación completa ni permite comparar directamente todas las cargas. La ruta
-de cigüeñal registra 1.020 s/pieza de preparación amortizada bajo sus hipótesis
-de lote; su frecuencia y ocupación efectiva por recurso necesitan revisión,
-en particular la preparación de lavado. El recuento debe revisarse antes de
-dimensionar la planta con esos tiempos.
+El recuento incluye una vez la preparación amortizada de cada operación de
+cigüeñal, suponiendo que ocupa su puesto. Para el lavado se adoptan 900 s por
+24 piezas, cuatro cestas completas, como hipótesis de planificación próxima al
+lote de 20 piezas del resto de la ruta. La capacidad de cesta y la frecuencia
+de preparación son conceptos distintos; la relación entre preparación, lote
+y capacidad se explica en [Hopp, *Batching*](https://personal.utdallas.edu/~metin/Or6302/Folios/ombatch.pdf).
+La preparación total de cigüeñal es 907,5 s/pieza; no es una medición. El
+recuento conserva la preparación de tapa y excluye la de culata, por lo que
+esa diferencia debe tenerse en cuenta al comparar cargas entre familias.
 
-Como contraste reproducible, `scripts/comparar_preparacion_ciguenal.py` suma
-una sola vez por operación la preparación CIG ya amortizada y la asigna al
-recurso de esa operación, suponiendo que ocupa el puesto. Conserva las demás
-cargas y el horno R. Con las frecuencias registradas, la preparación añadida
-eleva el torno excéntrico de 100 a 102 puestos nominales (119 a 121 con
-pérdidas) y el lavado de 1 a 3 (1 a 4 con pérdidas). La recepción compartida
-pasa de 8 a 9 (9 a 10 con pérdidas). En particular, los 900 s de lavado se
-dividen por seis por la regla actual, no porque se haya establecido que cada
-cesta exija una preparación nueva. Este contraste muestra la sensibilidad a
-esa hipótesis y no sustituye el recuento base ni establece una campaña real.
-Las frecuencias, el contenido y la ocupación de las preparaciones deben
-definirse antes de adoptar una dotación que las incluya.
-
-| Puesto | Operación | Residencia equivalente | Límite nominal | Puestos con pérdidas (η=0,9906, D=0,85) |
+| Puesto | Operación | Carga equivalente | Límite nominal | Puestos con pérdidas (η=0,9906, D=0,85) |
 | --- | --- | ---: | ---: | ---: |
-| Recepción común (con culata y tapa) | CUL-R, CIG-R, TAP-R | 510,600 s/juego | 8 | 9 |
-| Torno de extremos | CIG-01, CIG-02E | 1.053,739 s/pieza | 16 | 19 |
-| Torno de apoyos | CIG-02A | 457,069 s/pieza | 7 | 9 |
-| Torno excéntrico | CIG-02M (hasta Ø60,6 mm) | 6.736,345 s/pieza | 100 | 119 |
-| Centro de taladrado | CIG-02T | 461,754 s/pieza | 7 | 9 |
-| Banco de conductos | CIG-02D | 1.014,133 s/pieza | 15 | 18 |
-| Inducción localizada (sin R) | CIG-03 | 807,914 s/pieza | 12 | 15 |
-| Rectificadora orbital CBN | CIG-04 | 971,540 s/pieza | 15 | 18 |
-| Equilibradora dinámica | CIG-05 | 445,176 s/pieza | 7 | 8 |
-| Lavado por lotes (cesta de seis) | CIG-06 | 33,667 s/pieza | 1 | 1 |
-| Control final y protección | CIG-07 | 540,000 s/pieza | 8 | 10 |
+| Recepción común (con culata y tapa) | CUL-R, CIG-R, TAP-R | 555,600 s/juego | 9 | 10 |
+| Torno de extremos | CIG-01, CIG-02E | 1.173,739 s/pieza | 18 | 21 |
+| Torno de apoyos | CIG-02A | 547,069 s/pieza | 9 | 10 |
+| Torno excéntrico | CIG-02M (hasta Ø60,6 mm) | 6.856,345 s/pieza | 102 | 121 |
+| Centro de taladrado | CIG-02T | 521,754 s/pieza | 8 | 10 |
+| Banco de conductos | CIG-02D | 1.104,133 s/pieza | 17 | 20 |
+| Inducción localizada (sin R) | CIG-03 | 927,914 s/pieza | 14 | 17 |
+| Rectificadora orbital CBN | CIG-04 | 1.091,540 s/pieza | 17 | 20 |
+| Equilibradora dinámica | CIG-05 | 505,176 s/pieza | 8 | 9 |
+| Lavado por lotes (cesta de seis) | CIG-06 | 71,167 s/pieza | 2 | 2 |
+| Control final y protección | CIG-07 | 585,000 s/pieza | 9 | 11 |
 
 El **torno excéntrico CIG-02M** presenta la mayor carga unitaria de los
-recursos tabulados y requiere 119 puestos con pérdidas en este escenario.
+recursos tabulados y requiere 121 puestos con pérdidas en este escenario.
 El cuello de botella de la línea no está determinado: faltan, entre otras,
 la capacidad efectiva del conjunto térmico y la validación de la ruta.
 Su tiempo consume la residencia de estudio de
@@ -487,9 +475,9 @@ banco de conductos a inducción conserva la
 [retención por cobertura interior no demostrada](rutas-fabricacion.md#desarrollo-preliminar-de-desbarbado-y-cig-03-a-cig-06):
 los puestos equivalentes calculados no garantizan la continuidad de esa ruta.
 
-El lavado final CIG-06 utiliza 202 s por ciclo para una cesta de seis cigüeñales
-(ocupación equivalente 202/6 s = 33,667 s/pieza). Se prevé un puesto de lavado
-capaz de absorber la cadencia, sin que una cesta para seis signifique seis lavadoras.
+El lavado final CIG-06 utiliza 202 s por cesta de seis cigüeñales. Su ocupación
+de estudio es 202/6 + 900/24 = 71,167 s/pieza, incluida la preparación; se
+presupuestan dos puestos, sin que seis piezas por cesta signifiquen seis lavadoras.
 
 ### Integración de la línea de cigüeñal en el emplazamiento
 

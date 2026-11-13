@@ -172,7 +172,9 @@ def main():
         assert math.isfinite(t) and t >= 0
         residence = t + sum(op["auxiliares_s"].values())
         batch = op["lote"]
-        preparation_batch = batch if batch > 1 else 20
+        # CIG-06: cuatro cestas completas, próximas al lote de 20 de la ruta.
+        # Es una hipótesis de planificación independiente de la carga de cesta.
+        preparation_batch = 24 if op["id"] == "CIG-06" else (batch if batch > 1 else 20)
         results.append(
             {
                 "id": op["id"],

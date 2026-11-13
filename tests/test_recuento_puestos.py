@@ -1,6 +1,7 @@
 """Comprobaciones del balance nominal y sus límites de agrupación."""
 
 import importlib.util
+import math
 from decimal import Decimal
 from pathlib import Path
 
@@ -34,7 +35,7 @@ def test_cada_operacion_ocupa_un_solo_puesto():
         "TAP-04",
     }
     filas = {f["recurso"]: f for f in calculo["puestos"]}
-    assert filas["recepcion"]["unidades_nominales"] == 8
+    assert filas["recepcion"]["unidades_nominales"] == 9
     assert set(filas["torno_extremos"]["operaciones"]) == {"CIG-01", "CIG-02E"}
     assert filas["centro_tapa"]["unidades_nominales"] == 7
     assert filas["centro_culata"]["unidades_nominales"] == 38
@@ -42,7 +43,7 @@ def test_cada_operacion_ocupa_un_solo_puesto():
 
 
 def test_lote_y_redondeo_son_suficientes_y_minimos():
-    calculo, _ = resultado()
+    calculo, datos = resultado()
     for fila in calculo["puestos"]:
         for calendario in fila["unidades_por_calendario"]:
             carga = 300000 * fila["residencia_equivalente_s_pieza"]
@@ -50,8 +51,11 @@ def test_lote_y_redondeo_son_suficientes_y_minimos():
             n = calendario["unidades"]
             assert (n - 1) * apertura < carga <= n * apertura
     lavado = next(f for f in calculo["puestos"] if f["recurso"] == "lavadora_ciguenal")
-    assert lavado["residencia_equivalente_s_pieza"] == 202 / 6
-    assert lavado["unidades_nominales"] == 1
+    assert math.isclose(lavado["residencia_equivalente_s_pieza"], 202 / 6 + 900 / 24)
+    assert lavado["unidades_nominales"] == 2
+    lavado_op = next(op for op in datos["ruta"]["operaciones"] if op["id"] == "CIG-06")
+    assert lavado_op["piezas_simultaneas"] == 6
+    assert lavado_op["piezas_lote_preparacion"] == 24
     lavado_tapa = next(f for f in calculo["puestos"] if f["recurso"] == "lavadora_tapa")
     # Preparación de campaña no se divide entre las cuatro piezas de cada ciclo.
     assert lavado_tapa["residencia_equivalente_s_pieza"] == 210 / 4 + 600 / 1000
@@ -65,8 +69,8 @@ def test_terminos_abiertos_no_se_convierten_en_capacidad():
     assert calculo["R"]["numero_hornos"] is None
     assert calculo["R"]["residencia_estudio_s"] == 26664.863
     filas = {f["recurso"]: f for f in calculo["puestos"]}
-    assert filas["induccion"]["residencia_equivalente_s_pieza"] == 807.914
-    assert filas["torno_excentrico"]["residencia_equivalente_s_pieza"] == 6736.345
+    assert filas["induccion"]["residencia_equivalente_s_pieza"] == 807.914 + 120
+    assert filas["torno_excentrico"]["residencia_equivalente_s_pieza"] == 6736.345 + 120
 
 
 def test_superficie_culata_con_bandas_sin_duplicar_parques():

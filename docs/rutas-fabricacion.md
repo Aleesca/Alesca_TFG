@@ -827,16 +827,20 @@ El escenario térmico (`data/fabricacion/tiempos-ruta-estudio.json#/escenario_ba
 añade R por separado. No se suman de nuevo subtotales históricos.
 
 Cada fila separa corte, aproximación, cambios, manipulación y control.
-La preparación se amortiza por lote, sin descontar agrupaciones no definidas;
-la sensibilidad 0,8–1,5 explora duración y no cubre errores de modelo o colisiones.
+La preparación se amortiza por lote, sin descontar agrupaciones no definidas.
+en CIG-06 se presupuestan 900 s cada 24 piezas (cuatro cestas), hipótesis
+de planificación próxima al lote de 20 piezas de las operaciones individuales.
+Esta preparación se añade una vez a la ocupación del puesto y es distinta de
+la carga y descarga ya incluidas en los 202 s de cada cesta.
+La sensibilidad 0,8–1,5 explora duración y no cubre errores de modelo o colisiones.
 En lavado CIG, la residencia de cada pieza es la del ciclo de seis; la
 ocupación específica divide ese ciclo entre seis. La formación de lote añade
 espera: con llegadas equiespaciadas cada a segundos, media 2,5a y máximo 5a.
 No se fija a. Quedan fuera colas, retención y transporte interpuesto sin definir.
 Sumar residencias de recursos distintos no produce una cadencia de planta.
 El [recuento de puestos](distribucion-planta.md#recuento-nominal-de-puestos)
-consume las ocupaciones sin la preparación amortizada de cigüeñal y culata;
-en tapa sí la incorpora. Mantiene los términos abiertos y no selecciona equipos.
+incluye la preparación amortizada de cigüeñal y tapa, pero no la de culata.
+Mantiene los términos abiertos y no selecciona equipos.
 
 Reproducción de los tiempos desde las entradas guardadas:
 
