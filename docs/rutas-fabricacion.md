@@ -889,6 +889,12 @@ Esos estados son sólidos ideales: la desaparición booleana del material no
 demuestra que el barrido de la herramienta de la ruta pueda retirarlo. La
 formación del hombro requiere contrastar el recorrido con el material inicial
 y la reserva del acuerdo; no basta con el diámetro cilíndrico de H4.
+En la revisión geométrica anterior, la tabla de poses de la capa 9 registra
+intersección de plaquita con H4 de 0,004563 mm³ a 32,7438°, mientras otra
+comprobación sitúa el límite de no invasión en 16,512°. Estas pruebas usan
+una revisión anterior de H4 y no bastan para aceptar el ascenso completo
+como trayectoria sobre el STEP actual. El tiempo de estudio que lo presupone
+no resuelve esa discrepancia ni asigna la retirada de las sombras.
 El contraste registrado para 04-PM sitúa la pasada axial por capas de 0,25 mm
 y la capa final de 0,20 mm por debajo de su profundidad mínima de referencia;
 la apertura también usa un avance inferior al mínimo registrado. El modelo
