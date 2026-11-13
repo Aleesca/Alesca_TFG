@@ -974,6 +974,11 @@ cobertura con orientación única o colisión de la estación pasiva. Las audito
 corrigieron recorridos parciales sin invalidar los choques realmente observados.
 Las referencias A/C y las pruebas C4 previas permiten interpretar cómo se
 obtuvo el cierre; sus tiempos y diagnósticos intermedios no son estados vigentes.
+En particular, las salidas de CIG-EXC en `casos-comprobacion-amarres.json`
+conservan los tiempos anteriores de 5.973,833 s y 6.732,099 s; no son los
+tiempos de la secuencia vigente. Para el balance se usa el desarrollo de
+tiempos enlazado en el área F y su residencia de 6.736,345 s hasta Ø60,6 mm.
+El registro de CIG-EXC necesita reconciliarse con esa revisión.
 
 ### Transferencia medible y aceptación de estudio A/C
 
