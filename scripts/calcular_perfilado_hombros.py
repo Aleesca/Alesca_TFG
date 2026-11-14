@@ -13,7 +13,7 @@ def calcular():
     avance = 0.05  # mm/vuelta, hipótesis de estudio
     pasadas = 4
     longitud = 1.5  # mm de recorrido axial por pasada y hombro
-    radial = 2.5  # mm acumulados de entrada por hombro, aproximación conservadora
+    radial = 2.5  # mm acumulados de entrada por hombro, hipótesis de sensibilidad
     avance_radial = 0.025  # mm/vuelta, hipótesis al 50 % del axial
     radio_trayectoria = 0.2  # R1,2 del perfil menos R1,0 de la plaquita
     vueltas_s = rpm / 60
