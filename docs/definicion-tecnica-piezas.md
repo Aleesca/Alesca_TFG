@@ -117,18 +117,25 @@ entre L + U y H − U; para un máximo, si medida + U no supera el límite.
 
 | Característica | Límite de estudio | Cuota U | Control previsto |
 |---|---:|---:|---|
-| Diámetro de apoyos | 63,975–64,000 mm | 0,002 mm | Micrómetro o medición equivalente en varias secciones y direcciones. |
-| Diámetro de muñequillas | 59,975–60,000 mm | 0,002 mm | Igual que los apoyos. |
-| Redondez | ≤ 0,005 mm | 0,001 mm | Medición de forma en varias secciones de cada cilindro. |
+| Diámetro de apoyos | 63,9875–64,0125 mm | 0,002 mm | Micrómetro o medición equivalente en varias secciones y direcciones. |
+| Diámetro de muñequillas | 59,9875–60,0125 mm | 0,002 mm | Igual que los apoyos. |
+| Redondez | Zona radial ≤ 0,005 mm | 0,001 mm | Medición de forma en varias secciones de cada cilindro. |
+| Conicidad | Diferencia de diámetros entre secciones extremas ≤ 0,010 mm | 0,002 mm | Comparar diámetros en ambos extremos de cada cilindro. |
 | Textura | Ra ≤ 0,25 µm | 0,03 µm | Rugosímetro sobre cada cilindro, con procedimiento y filtro definidos para la inspección. |
 
 [MAHLE](https://www.mahle-aftermarket.com/media/local-media-north-america/pdfs-%26-thumbnails/catalogs-and-literature/engine-parts-hd/ep-30jd-06web.pdf)
-recomienda para muñones de 38 a 250 mm una amplitud diametral de 0,025 mm y,
-para aplicaciones de alta carga, redondez máxima de 0,005 mm y Ra de 10
-micropulgadas, aproximadamente 0,254 µm. La posición del intervalo bajo el
-diámetro nominal y el redondeo a Ra 0,25 µm son elecciones del estudio; no se
-ha supuesto una categoría de carga del motor. La fuente trata el rectificado y
-pulido: alcanzar el valor de textura mediante rectificado solo no se presupone.
+recomienda para muñones de 38 a 250 mm una amplitud diametral de 0,025 mm;
+para aplicaciones de alta carga indica una diferencia de diámetros por falta de
+redondez de 0,005 mm y Ra de 10 micropulgadas, aproximadamente 0,254 µm. Centrar
+el intervalo en el nominal, usar una zona radial de redondez de 0,005 mm y
+redondear Ra a 0,25 µm son elecciones del estudio: la zona radial no equivale
+directamente a la diferencia de diámetros de la fuente. Se adopta esa textura
+como objetivo conservador sin atribuir al motor una categoría de carga. Para la
+conicidad se usa como hipótesis 0,010 mm en toda la cara cilíndrica; la fuente
+asocia ese valor a longitudes de 25 a 50 mm. Las cuotas U son hipótesis para
+planificar la metrología. La guía de [rectificado y pulido de MAHLE](https://www.mahle-aftermarket.com/na/en/support/installation-tips/crank-grinding-and-polishing.jsp)
+trata el acabado de muñones; alcanzar el valor de textura mediante rectificado
+solo no se presupone.
 Los criterios y su procedencia se registran en
 `data/definicion-piezas/resultados/requisitos-apoyos-ciguenal.json`, generado
 por `scripts/registrar_requisitos_ciguenal.py`.

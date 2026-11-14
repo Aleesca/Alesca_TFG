@@ -16,12 +16,13 @@ def main():
         "referencia_tecnica": "https://www.mahle-aftermarket.com/media/local-media-north-america/pdfs-%26-thumbnails/catalogs-and-literature/engine-parts-hd/ep-30jd-06web.pdf",
         "condiciones": "20 °C; U es cuota máxima de incertidumbre expandida del método. Intervalo: L+U <= medida <= H-U; máximo: medida+U <= límite.",
         "criterios": [
-            {"id": "apoyos_diametro", "caras": ["F174", "F155", "F139", "F111", "F095"], "unidad": "mm", "intervalo": [63.975, 64.0], "U": 0.002},
-            {"id": "munequillas_diametro", "caras": ["F163", "F147", "F125", "F103"], "unidad": "mm", "intervalo": [59.975, 60.0], "U": 0.002},
-            {"id": "redondez", "aplicacion": "cada sección controlada de apoyos y muñequillas", "unidad": "mm", "maximo": 0.005, "U": 0.001},
+            {"id": "apoyos_diametro", "caras": ["F174", "F155", "F139", "F111", "F095"], "unidad": "mm", "intervalo": [63.9875, 64.0125], "U": 0.002},
+            {"id": "munequillas_diametro", "caras": ["F163", "F147", "F125", "F103"], "unidad": "mm", "intervalo": [59.9875, 60.0125], "U": 0.002},
+            {"id": "redondez", "aplicacion": "anchura radial de zona de redondez en cada sección controlada de apoyos y muñequillas", "unidad": "mm", "maximo": 0.005, "U": 0.001},
+            {"id": "conicidad", "aplicacion": "diferencia absoluta de diámetros entre secciones extremas de cada cilindro", "unidad": "mm", "maximo": 0.01, "U": 0.002},
             {"id": "rugosidad_Ra", "aplicacion": "apoyos y muñequillas", "unidad": "µm", "maximo": 0.25, "U": 0.03},
         ],
-        "fundamento": "El intervalo de 0,025 mm toma la amplitud de la recomendación general de MAHLE para muñones de 38 a 250 mm; su posición bajo el nominal es hipótesis. La redondez adopta su valor orientativo para cargas elevadas y Ra 0,25 µm aproxima 10 micropulgadas. No se acredita que el motor pertenezca a esa categoría ni que el acabado se alcance sin pulido.",
+        "fundamento": "El intervalo de 0,025 mm toma la amplitud de la recomendación general de MAHLE para muñones de 38 a 250 mm; centrarlo en el nominal es hipótesis. La redondez de zona radial es una hipótesis distinta de la diferencia de diámetros del catálogo. Conicidad 0,010 mm es una elección de estudio y coincide numéricamente con la recomendación para longitudes de 25 a 50 mm; se aplica aquí a toda la cara cilíndrica. Ra 0,25 µm aproxima 10 micropulgadas, recomendadas para carga elevada: se adopta conservadoramente sin atribuir esa categoría al motor. Las cuotas U son hipótesis para planificar metrología, no incertidumbres demostradas.",
     }
     datos.save(DEST, resultado, ensure_ascii=False, indent=2)
     print(f"Guardado {DEST.relative_to(ROOT).as_posix()}")
