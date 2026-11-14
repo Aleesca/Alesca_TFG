@@ -106,41 +106,7 @@ es dueña de la reserva PF-CUL-J y de sus controles de recepción.
 La [ruta CUL-01.3](rutas-fabricacion.md#culata) define herramienta, amarre
 conceptual, secuencia y tiempos. El cierre nominal excluye cargas, rigidez y FEM.
 
-### Requisitos de estudio para apoyos y muñequillas
-
-Para dimensionar el acabado y su control se adoptan las siguientes hipótesis
-en las nueve superficies cilíndricas CIG-1 y CIG-2. No son tolerancias del
-fabricante del motor ni establecen holgura de cojinete. La temperatura de
-referencia es 20 °C; U es una cuota máxima de incertidumbre expandida del
-método, no una incertidumbre medida. Para un intervalo se acepta la medida
-entre L + U y H − U; para un máximo, si medida + U no supera el límite.
-
-| Característica | Límite de estudio | Cuota U | Control previsto |
-|---|---:|---:|---|
-| Diámetro de apoyos | 63,9875–64,0125 mm | 0,002 mm | Micrómetro o medición equivalente en varias secciones y direcciones. |
-| Diámetro de muñequillas | 59,9875–60,0125 mm | 0,002 mm | Igual que los apoyos. |
-| Redondez | Zona radial ≤ 0,005 mm | 0,001 mm | Medición de forma en varias secciones de cada cilindro. |
-| Conicidad | Diferencia de diámetros entre secciones extremas ≤ 0,010 mm | 0,002 mm | Comparar diámetros en ambos extremos de cada cilindro. |
-| Textura | Ra ≤ 0,25 µm | 0,03 µm | Rugosímetro sobre cada cilindro, con procedimiento y filtro definidos para la inspección. |
-
-[MAHLE](https://www.mahle-aftermarket.com/media/local-media-north-america/pdfs-%26-thumbnails/catalogs-and-literature/engine-parts-hd/ep-30jd-06web.pdf)
-recomienda para muñones de 38 a 250 mm una amplitud diametral de 0,025 mm;
-para aplicaciones de alta carga indica una diferencia de diámetros por falta de
-redondez de 0,005 mm y Ra de 10 micropulgadas, aproximadamente 0,254 µm. Centrar
-el intervalo en el nominal, usar una zona radial de redondez de 0,005 mm y
-redondear Ra a 0,25 µm son elecciones del estudio: la zona radial no equivale
-directamente a la diferencia de diámetros de la fuente. Se adopta esa textura
-como objetivo conservador sin atribuir al motor una categoría de carga. Para la
-conicidad se usa como hipótesis 0,010 mm en toda la cara cilíndrica; la fuente
-asocia ese valor a longitudes de 25 a 50 mm. Las cuotas U son hipótesis para
-planificar la metrología. La guía de [rectificado y pulido de MAHLE](https://www.mahle-aftermarket.com/na/en/support/installation-tips/crank-grinding-and-polishing.jsp)
-trata el acabado de muñones; alcanzar el valor de textura mediante rectificado
-solo no se presupone.
-Los criterios y su procedencia se registran en
-`data/definicion-piezas/resultados/requisitos-apoyos-ciguenal.json`, generado
-por `scripts/registrar_requisitos_ciguenal.py`.
-
-### Otros requisitos de estudio
+### Requisitos propuestos y pendientes
 
 | Zona | Propuesta fundamentada | Datos necesarios antes de fijar valores |
 |---|---|---|
@@ -168,7 +134,7 @@ por `scripts/registrar_requisitos_ciguenal.py`.
 | ID | Geometría comprobada | Función e interfaz por definir |
 |---|---|---|
 | CIG-1 | Cinco apoyos Ø64 mm sobre y = z = 0: F174, F155, F139, F111 y F095. Extensiones cilíndricas axiales 69,0; 31,0; 31,0; 31,0; 64,5 mm. | Giro respecto al bloque mediante cojinetes. Las extensiones de las caras no son anchuras útiles de cojinete. Faltan contacto, holgura, apoyo axial y lubricación. |
-| CIG-2 | Cuatro muñequillas Ø60 mm: F163, F147, F125 y F103. Extensión axial 38,0 mm; paso 114,0 mm; excentricidad 44,0 mm. Disposición +Z, −Z, −Z, +Z en X creciente. | Articulación con las bielas. La carrera cinemática derivada es **88,0 mm**, s = 2e. No determina cargas, régimen o prestaciones. Faltan cojinetes, holgura lateral y tolerancias de carrera/fase. Los acuerdos se detallan abajo. |
+| CIG-2 | Cuatro muñequillas Ø60 mm: F163, F147, F125 y F103. Extensión axial 38,0 mm; paso 114,0 mm; excentricidad 44,0 mm. Disposición +Z, −Z, −Z, +Z en X creciente. | Articulación con las bielas. La carrera cinemática derivada es **88,0 mm**, s = 2e. No determina cargas, régimen o prestaciones. Faltan cojinetes y holgura lateral; los acuerdos y los criterios de estudio se detallan abajo. |
 | CIG-3 | Brida F003 Ø152 mm, espesor 16,7 mm; diez agujeros Ø10 mm sobre circunferencia Ø119 mm; cara extrema F002. | Unión al elemento que recibe el par. No acredita rosca, centrado o compatibilidad con una unión comercial. |
 | CIG-4 | Extremo F069 Ø32 mm, extensión cilíndrica 146,0 mm. | Accionamiento/accesorios: faltan elementos conjugados, ajustes y detalles de transmisión de par. |
 | CIG-5 | Doce caras cilíndricas Ø5 mm agrupadas con transiciones tóricas y NURBS en **cuatro conjuntos conexos de paredes**, con dos bocas sobre apoyos/muñequillas en cada conjunto. | Geometría de comunicación entre las parejas de superficies indicadas abajo. No son doce taladros independientes ni se ha validado una ruta de taladrado, capacidad de lubricación o caudal. |
@@ -233,12 +199,52 @@ con captura por `scripts/medir_galerias_ciguenal_fusion.py` y registro por
 
 En un punto de cada una de las 24 caras de pared se ha sondeado a ±0,1 mm de su normal: Fusion clasifica un lado como material y el otro como exterior al material. Es una comprobación local que complementa la adyacencia; no certifica sección mínima, caudal, pérdidas, limpieza o estanqueidad. No se ha acreditado una comunicación interior entre los cuatro conjuntos ni una alimentación desde F174.
 
+### Requisitos de estudio para apoyos y muñequillas
+
+Para dimensionar el acabado y su control se adoptan las siguientes hipótesis
+en las nueve superficies cilíndricas CIG-1 y CIG-2. No son tolerancias del
+fabricante del motor ni establecen holgura de cojinete. La temperatura de
+referencia es 20 °C; U es una cuota máxima de incertidumbre expandida del
+método, no una incertidumbre medida. Para un intervalo se acepta la medida
+entre L + U y H − U; para un máximo, si medida + U no supera el límite.
+
+| Característica | Límite de estudio | Cuota U | Control previsto |
+|---|---:|---:|---|
+| Diámetro de apoyos | 63,9875–64,0125 mm | 0,002 mm | Micrómetro o medición equivalente en varias secciones y direcciones. |
+| Diámetro de muñequillas | 59,9875–60,0125 mm | 0,002 mm | Igual que los apoyos. |
+| Redondez | Zona radial ≤ 0,005 mm | 0,001 mm | Medición de forma en varias secciones de cada cilindro. |
+| Conicidad | Diferencia de diámetros entre secciones extremas ≤ 0,010 mm | 0,002 mm | Comparar diámetros en ambos extremos de cada cilindro. |
+| Excentricidad de muñequillas | 44,00 ± 0,02 mm respecto a A | 0,004 mm | Medir los ejes de muñequillas respecto al eje de estudio A. |
+| Fase de muñequillas | 0°, 180°, 180°, 0° ± 0,05° respecto a C, en el orden F163, F147, F125, F103 | 0,01° | Medir orientación de los ejes respecto al plano C. |
+| Textura | Ra ≤ 0,25 µm | 0,03 µm | Rugosímetro sobre cada cilindro, con procedimiento y filtro definidos para la inspección. |
+
+[MAHLE](https://www.mahle-aftermarket.com/media/local-media-north-america/pdfs-%26-thumbnails/catalogs-and-literature/engine-parts-hd/ep-30jd-06web.pdf)
+recomienda para muñones de 38 a 250 mm una amplitud diametral de 0,025 mm;
+para aplicaciones de alta carga indica una diferencia de diámetros por falta de
+redondez de 0,005 mm y Ra de 10 micropulgadas, aproximadamente 0,254 µm. Centrar
+el intervalo en el nominal, usar una zona radial de redondez de 0,005 mm y
+redondear Ra a 0,25 µm son elecciones del estudio: la zona radial no equivale
+directamente a la diferencia de diámetros de la fuente. Se adopta esa textura
+como objetivo conservador sin atribuir al motor una categoría de carga. Para la
+conicidad se usa como hipótesis 0,010 mm en toda la cara cilíndrica; la fuente
+asocia ese valor a longitudes de 25 a 50 mm. Las cuotas U son hipótesis para
+planificar la metrología. La guía de [rectificado y pulido de MAHLE](https://www.mahle-aftermarket.com/na/en/support/installation-tips/crank-grinding-and-polishing.jsp)
+trata el acabado de muñones; alcanzar el valor de textura mediante rectificado
+solo no se presupone.
+Para el control de estudio, A se materializa con los ejes de F174 y F095 y C
+contiene A y el eje de F163. Las bandas de excentricidad y fase son hipótesis
+de planificación, no datos de servicio: implican una carrera cinemática de
+88,00 ± 0,04 mm y un arco de aproximadamente 0,038 mm para 0,05° a 44 mm.
+Los criterios y su procedencia se registran en
+`data/definicion-piezas/resultados/requisitos-apoyos-ciguenal.json`, generado
+por `scripts/registrar_requisitos_ciguenal.py`.
+
 ### Requisitos propuestos y pendientes
 
 | Zona | Propuesta fundamentada | Datos necesarios antes de fijar valores |
 |---|---|---|
 | Forjado recibido | Identidad 42CrMo4, +QT, propiedades por sección, integridad y sobrematerial. | Norma aplicable a la modalidad de forja, plano de entrada y documentación del lote. |
-| Apoyos y muñequillas | Los criterios dimensionales, redondez y textura de estudio figuran arriba; definir relaciones entre ejes, carrera, fase y orientación de acabado. | Cojinetes, lubricación, cargas, régimen y análisis de fatiga para establecer requisitos de servicio. |
+| Apoyos y muñequillas | Los criterios de tamaño, redondez, conicidad, excentricidad, fase y textura de estudio figuran arriba; definir las demás relaciones entre ejes y orientación de acabado. | Cojinetes, lubricación, cargas, régimen y análisis de fatiga para establecer requisitos de servicio. |
 | Inducción | Mapa de zonas y transiciones; dureza, profundidad endurecida y condición residual tras acabado; criterios de fisuras y deformación. | Dimensionamiento de fatiga/desgaste, sección efectiva, validación de tratamiento y ensayos. La aptitud general del 42CrMo4 para inducción no prescribe su dureza o capa. |
 | Caras, extremos y radios | Posición axial, orientación, ajustes, transiciones y aristas. | Uniones conjugadas, empuje y tensiones locales. |
 | Equilibrado y entrega | Estado de equilibrio, zonas/límites de corrección, limpieza de galerías, secado y protección. | Conjunto rotativo, velocidad de referencia, criterio de aceptación, contaminante admisible y conservación. |
