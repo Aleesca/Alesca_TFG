@@ -74,6 +74,21 @@ en el almacén bajo
 captura por `scripts/medir_reserva_nariz_fusion.py` y registro por
 `scripts/registrar_reserva_nariz.py`.
 
+Para examinar el acceso al rincón vivo F068–F069 se ha contrastado una única
+posición de punta ideal en (−76; 0; 16) mm. El inserto prismático ocupa
+X = [−76; −73], Y = [−1; 1], Z = [16; 19] mm, y su soporte ocupa el mismo
+intervalo X e Y y Z = [19; 29] mm. Sobre la preforma inicial, la intersección
+con el soporte es **20,000 mm³**; sobre la pieza terminada es cero. Una
+preparación geométrica ideal que retira el anillo X = [−76; −75] mm, radios
+18–30 mm, elimina **1.809,557 mm³** de la preforma sin intersección volumétrica
+con el acabado y reduce a cero el solape del soporte en esa posición. El inserto
+aún interseca 11,944 mm³ del estado intermedio, interpretados como material de
+corte. La comparación muestra la influencia del estado previo; no selecciona
+una herramienta ni comprueba giro o trayectoria. Los datos están en
+`data/definicion-piezas/resultados/acceso-rincon-nariz-ciguenal-fusion.json`,
+generados por `scripts/evaluar_rincon_nariz_fusion.py` y registrados con
+`scripts/registrar_rincon_nariz.py`.
+
 En Fusion se importaron los dos STEP en documentos temporales. Las diferencias
 en ambos sentidos entre el original importado y el cuerpo abierto «Ciguenal»
 devolvieron 0 mm³ y ninguna región. La diferencia `original − preforma`,
