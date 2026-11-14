@@ -11,8 +11,11 @@ como entrada geométrica, sin sustituir el objetivo. La culata mantiene el par d
 | --- | --- | --- | --- |
 | Culata: entrada de material | PF-CUL-02 | [preforma-culata-estudio.step](estudio/preforma-culata-estudio.step) | [preforma-culata-estudio.f3d](estudio/preforma-culata-estudio.f3d) |
 | Culata: objetivo final | CUL-E-02, revisión 1 de estudio | [culata-radios-estudio.step](estudio/culata-radios-estudio.step) | [culata-radios-estudio.f3d](estudio/culata-radios-estudio.f3d) |
-| Cigüeñal: entrada nominal de estudio | Preforma con reserva local en el cono | [preforma-ciguenal-estudio.step](estudio/preforma-ciguenal-estudio.step) | Sin F3D |
+| Cigüeñal: entrada nominal de estudio | Preforma con reservas de cono y hombros | [preforma-ciguenal-reservas-axiales.step](estudio/preforma-ciguenal-reservas-axiales.step) | Sin F3D |
 | Cigüeñal: objetivo de fabricación | Original indicado por el usuario | [Ciguenal.step](Ciguenal.step) | Sin revisión de entrega derivada |
+
+La preforma anterior [preforma-ciguenal-estudio.step](estudio/preforma-ciguenal-estudio.step)
+se conserva como entrada reproducible de la variante con reservas axiales.
 
 La entrada adoptada para el mecanizado lateral de culata es
 [preforma-culata-juntas.step](estudio/preforma-culata-juntas.step), que limita

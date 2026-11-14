@@ -279,10 +279,9 @@ no acredita por sí sola fatiga o desgaste de servicio. Sus datos se registran
 en `data/fabricacion/resultados/especificacion-induccion-ciguenal.json` mediante
 `scripts/registrar_induccion_ciguenal.py`.
 
-Para los diez agujeros de brida se adopta taladrar después de refrentar la cara
-exterior hasta F002: la entrada se realiza sobre una cara mecanizada y se dispone
-de la referencia axial B. La cara interior F170 se conserva en su posición
-nominal de preforma. Como
+Para los diez agujeros de brida se adopta taladrar después de refrentar las dos
+caras hasta F002 y F170: la entrada se realiza sobre una cara mecanizada y se
+dispone de la referencia axial B. Como
 referencia de herramienta se usa la broca de metal duro Nachi AQRVDS
 `9198601000`, Ø10 mm, punta de 135° y longitud de corte 43 mm. El
 [catálogo](https://www.nachi.de/media/2023-05-02_ne-23016_tool_aquarevo_micro_bro_en_web.pdf)

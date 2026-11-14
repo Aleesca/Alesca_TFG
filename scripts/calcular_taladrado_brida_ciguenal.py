@@ -6,7 +6,7 @@ from pathlib import Path
 import almacen_datos as datos
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / "data/definicion-piezas/resultados/acceso-taladros-brida-fusion.json"
+SOURCE = ROOT / "data/definicion-piezas/resultados/reservas-axiales-ciguenal-fusion.json"
 DEST = ROOT / "data/fabricacion/resultados/taladrado-brida-ciguenal.json"
 
 
@@ -27,7 +27,7 @@ def main():
         "herramienta": "Nachi AquaREVO AQRVDS 9198601000; Ø10 mm, punta 135°, longitud de corte 43 mm",
         "condicion": "42CrMo4 20–30 HRC como hipótesis de estudio, lubricación soluble; valores de catálogo sin acreditación de dureza del lote",
         "numero_agujeros": 10,
-        "estado_previo": "Cara exterior refrentada hasta F002; cara interior F170 conservada nominal",
+        "estado_previo": "Caras exterior F002 e interior F170 refrentadas a su posición final sobre la preforma con reservas axiales",
         "espesor_brida_mm": espesor,
         "longitud_punta_ideal_mm": punta,
         "salida_adicional_hipotesis_mm": salida,

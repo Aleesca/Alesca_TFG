@@ -123,7 +123,7 @@ conceptual, secuencia y tiempos. El cierre nominal excluye cargas, rigidez y FEM
 | Característica | Estado y fundamento |
 |---|---|
 | Material elegido | **42CrMo4 (1.7225), forjado, recibido +QT**. Se conserva la condición de suministro; no se asigna el «Acero» genérico de Fusion. |
-| Preforma de estudio | [Preforma nominal](../data/cad/estudio/preforma-ciguenal-estudio.step), comprobada por contención frente al sólido abierto de referencia. Su [alcance y reservas](diseno-fabricacion-estudio.md#preforma-nominal-de-cigüeñal) no validan matriz ni suministro. |
+| Preforma de estudio | [Preforma nominal con reservas axiales](../data/cad/estudio/preforma-ciguenal-reservas-axiales.step), comprobada por contención frente al sólido abierto de referencia. Su [alcance y reservas](diseno-fabricacion-estudio.md#preforma-nominal-de-cigüeñal) no validan matriz ni suministro. |
 | Pieza final | Sólido de referencia [Ciguenal.step](../data/cad/Ciguenal.step), sin modelo de entrega derivado aparte. No se añaden nitrocarburizado, rolado ni tratamiento general para conseguir el +QT de entrada. |
 | Envolvente XYZ medida | **726,70 × 152,00 × 160,00 mm**. |
 | Volumen de Fusion | **3.549,812 cm³**, precisión solicitada y devuelta VeryHigh. |

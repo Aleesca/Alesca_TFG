@@ -37,17 +37,17 @@ conocer las operaciones que originan sus cargas ni reducir cargas/cuotas para cu
 
 ## Preforma nominal de cigüeñal
 
-La entrada geométrica de estudio es
-[preforma-ciguenal-estudio.step](../data/cad/estudio/preforma-ciguenal-estudio.step),
-recuperada del historial y comprobada frente al sólido original abierto en
-Fusion. Representa un forjado nominal 42CrMo4 +QT con las galerías y los
+La entrada geométrica adoptada es
+[preforma-ciguenal-reservas-axiales.step](../data/cad/estudio/preforma-ciguenal-reservas-axiales.step),
+derivada de [preforma-ciguenal-estudio.step](../data/cad/estudio/preforma-ciguenal-estudio.step)
+mediante la adición nominal descrita abajo. Representa un forjado 42CrMo4 +QT con las galerías y los
 taladros de brida macizos. La pieza final sigue siendo
 [Ciguenal.step](../data/cad/Ciguenal.step); rellenar los huecos en la entrada
 no resuelve cómo producir después las galerías curvas.
 
-La preforma tiene un sólido, 133 caras, envolvente **732,7 × 156 × 160 mm**
-y volumen **3.889.769,652 mm³**. Con 7.800 kg/m³ resulta una masa nominal de
-**30,34 kg**, sin rebaba ni variaciones. Son reservas geométricas de estudio,
+La preforma adoptada tiene un sólido, envolvente **732,7 × 156 × 160 mm**
+y volumen **3.899.069,054 mm³**. Con 7.800 kg/m³ resulta una masa nominal de
+**30,413 kg**, sin rebaba ni variaciones. Son reservas geométricas de estudio,
 no una oferta de forjador ni masa máxima para manipulación.
 
 | Zona | Cota nominal de entrada | Referencia final y reserva nominal |
@@ -57,10 +57,11 @@ no una oferta de forjador ni masa máxima para manipulación.
 | Brida y nariz | Ø156 y Ø36 mm | Ø152 y Ø32 mm; 2 mm radiales |
 | Extremos | X = −659,7 y +73 mm | X = −656,7 y +70 mm; 3 mm axiales por extremo |
 | Cono y hombro de la nariz | Reserva local añadida | Permite estudiar el saneado del cono; su espesor normal y acceso deben verificarse sobre toda la superficie |
+| Hombros de apoyos y muñequillas; cara interior de brida | Anillos añadidos de 0,5 mm axiales | Reserva nominal de estudio, evaluada por muestras interiores |
 | Brazos y contrapesos | Contorno nominal conservado | Idealización geométrica sin tolerancia ni salida de matriz |
 
 La reserva local de la nariz se ha muestreado en Fusion sobre el objetivo y
-la preforma nominal. En 56 puntos interiores del cono F067 (siete posiciones
+la preforma anterior. En 56 puntos interiores del cono F067 (siete posiciones
 axiales y ocho ángulos), la primera salida de la normal exterior está a
 **1,414 mm**. En el hombro F068 se han tomado ocho radios y ocho ángulos:
 para radios de 18,01 a 29,99 mm, esa distancia es **1,000 mm**. En los radios
@@ -77,7 +78,7 @@ captura por `scripts/medir_reserva_nariz_fusion.py` y registro por
 Para examinar el acceso al rincón vivo F068–F069 se ha contrastado una única
 posición de punta ideal en (−76; 0; 16) mm. El inserto prismático ocupa
 X = [−76; −73], Y = [−1; 1], Z = [16; 19] mm, y su soporte ocupa el mismo
-intervalo X e Y y Z = [19; 29] mm. Sobre la preforma inicial, la intersección
+intervalo X e Y y Z = [19; 29] mm. Sobre la preforma anterior, la intersección
 con el soporte es **20,000 mm³**; sobre la pieza terminada es cero. Una
 preparación geométrica ideal que retira el anillo X = [−76; −75] mm, radios
 18–30 mm, elimina **1.809,557 mm³** de la preforma sin intersección volumétrica
@@ -89,7 +90,7 @@ una herramienta ni comprueba giro o trayectoria. Los datos están en
 generados por `scripts/evaluar_rincon_nariz_fusion.py` y registrados con
 `scripts/registrar_rincon_nariz.py`.
 
-En Fusion se importaron los dos STEP en documentos temporales. Las diferencias
+Para la preforma anterior, en Fusion se importaron los dos STEP en documentos temporales. Las diferencias
 en ambos sentidos entre el original importado y el cuerpo abierto «Ciguenal»
 devolvieron 0 mm³ y ninguna región. La diferencia `original − preforma`,
 calculada también con copias BRep temporales, devolvió **0 mm³ y ninguna
@@ -98,10 +99,22 @@ anterior también contiene volumétricamente el objetivo, pero esa prueba no
 garantiza reserva positiva: el cono necesita la reserva local de la variante
 adoptada. La comparación no acredita espesor mínimo, condiciones de corte,
 ángulos de desmoldeo, integridad ni propiedades de suministro. El archivo
-original no se modificó. La huella SHA-256 de la preforma es
+original no se modificó. La huella SHA-256 de esa preforma anterior es
 `38c0d3b49cfb4187d19411456a11eda5d266831fcc6b4aa48bc5e38f5f28f2b2`.
 
-Para los diez agujeros de brida se ha comparado en Fusion un cilindro ideal
+En 184 puntos interiores de nueve hombros de apoyos, ocho de muñequillas y
+F170, la variante añade 18 anillos de **0,5 mm** axiales. Las muestras quedan
+dentro del material a 0,499 mm de la cara; no establecen un mínimo global ni
+una tolerancia de forja. La adición neta es 9.299,403 mm³. Tras exportar y
+reimportar el STEP adoptado, las diferencias en ambos sentidos con la variante
+temporal y la diferencia `original − preforma` son 0 mm³, sin regiones. Su
+SHA-256 es `caa68cf97f3b4bece2ac7556ea0c5fcff1bbcce615f745c1b36f521f6d89b32e`.
+El método, las muestras y las comprobaciones se registran en
+`data/definicion-piezas/resultados/reservas-axiales-ciguenal-fusion.json`
+mediante `scripts/evaluar_reservas_hombros_fusion.py` y
+`scripts/registrar_reservas_hombros.py`.
+
+Sobre la preforma anterior se comparó en Fusion un cilindro ideal
 Ø10 mm por posición, axial en +X desde x = −661,7 hasta −635 mm. Cada uno
 atraviesa en la preforma maciza **19,7 mm** y corta **1.547,234 mm³**;
 las posiciones tienen radio 59,5 mm y paso angular 36°. En el acabado los
@@ -112,7 +125,7 @@ en `data/definicion-piezas/resultados/acceso-taladros-brida-fusion.json`,
 mediante `scripts/evaluar_taladros_brida_fusion.py` y
 `scripts/registrar_taladros_brida.py`.
 
-Para la broca de estudio Ø10 mm con punta ideal de 135° y 43 mm desde la
+Sobre esa misma preforma anterior, para la broca de estudio Ø10 mm con punta ideal de 135° y 43 mm desde la
 punta hasta el portabroca se ha ensayado, en las diez posiciones, un soporte
 coaxial supuesto Ø20 × 30 mm. Durante el avance axial de 22,771 mm desde la
 cara inicial de la preforma, el barrido del soporte no interseca la preforma;
@@ -123,10 +136,13 @@ sin incluir máquina ni amarre. Sus resultados están en
 `data/definicion-piezas/resultados/acceso-broca-brida-fusion.json` y se
 obtienen mediante `scripts/evaluar_broca_brida_fusion.py` y
 `scripts/registrar_broca_brida.py`.
-La ruta adopta refrentar la cara exterior antes de taladrar: la punta
-entra 3 mm más adelante y alcanza la misma posición final. Ese avance es un
-subconjunto del barrido del soporte comprobado sobre la preforma completa;
-la eliminación de esa reserva no añade material al entorno de la herramienta.
+La preforma adoptada desplaza F170 0,5 mm hacia +X: la brida maciza mide
+20,2 mm antes de refrentar. La ruta adopta refrentar ambas caras a su posición
+final antes de taladrar. En ese estado intermedio ideal, la broca recorre
+19,771 mm desde la cara frontal y el barrido del portabroca supuesto no
+interseca material en las diez posiciones; la punta supera 1 mm con diámetro
+completo la cara de salida. La comprobación usa el registro de reservas axiales
+citado arriba y no incluye el útil de amarre.
 
 Los 2,5, 2 y 3 mm son hipótesis nominales recuperadas del estudio, no valores
 universales de forja ni tolerancias de proveedor. Faltan tolerancias de entrada,
