@@ -302,6 +302,15 @@ residuales; no estudian galerías curvas. Estas referencias justifican evaluar
 la tecnología y sus efectos superficiales, pero no seleccionan un proceso ni
 demuestran la geometría, el estado +QT o la productividad de este caso.
 
+[Yamaguchi et al. (2015)](https://www.jstage.jst.go.jp/article/jsmelem/2015.8/0/2015.8__1104-1_/_pdf)
+ensayan en una aleación de zinc un electrodo esférico suspendido: con bola
+Ø3 mm obtienen agujeros de aproximadamente Ø3,5 mm y muestran curvas de
+hasta 45° mediante inclinación de la pieza. Para estas curvas parten de un
+tramo recto de 15 mm y comunican tiempos posteriores a la inclinación de
+5.100 a 6.970 s. Son resultados experimentales en otro material y geometría;
+no acreditan la accesibilidad ni la reproducción de las cuatro redes del
+cigüeñal y no se trasladan como tiempos de producción.
+
 Como alternativa de investigación, las patentes
 [US2419408A](https://patents.google.com/patent/US2419408/en) y
 [JP2817319B2](https://patents.google.com/patent/JP2817319B2/en) describen
