@@ -9,8 +9,9 @@ Estas fichas caracterizan las piezas del caso y separan lo medido, las decisione
 
 El [diseño de fabricación de estudio](diseno-fabricacion-estudio.md) fija
 preformas nominales, referencias físicas de proceso, cargas y objetivos
-numéricos de aceptación. En cigüeñal adopta P-CIG-5-C de estudio, con
-puntas de 140° y tres nudos desplazados frente a P-CIG-5-B. Las mediciones
+numéricos de aceptación. En cigüeñal desarrolló P-CIG-5-C, con puntas de
+140° y tres nudos desplazados frente a P-CIG-5-B; esa revisión se conserva
+como antecedente y el objetivo actual es el original. Las mediciones
 de cuerpos originales y revisiones geométricas 2 que siguen conservan su
 alcance histórico; no acreditan ensayos ni tolerancias de un lote industrial.
 

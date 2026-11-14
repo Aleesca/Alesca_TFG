@@ -203,12 +203,14 @@ rozamiento, por lo que la estabilidad bajo arranque de viruta deberá verificars
 
 ## Comunicaciones y acceso de herramientas
 
-Se adopta **P-CIG-5-C, revisión 1 de estudio**, en
+El desarrollo anterior adoptó **P-CIG-5-C, revisión 1 de estudio**, en
 [ciguenal-estudio.f3d](../data/cad/estudio/ciguenal-estudio.f3d). Conserva
 las parejas y puntos de boca de P-CIG-5-B, pero cambia tres nudos para
 evitar salidas incidentales de la envolvente tolerada. No sobrescribe la
-copia anterior. Los nuevos ejes cambian la huella de boca; se aceptan aquí
-como geometría de estudio, sin validar su interacción con el cojinete.
+copia anterior. Los nuevos ejes cambian la huella de boca. Esta revisión ya
+no es el objetivo de fabricación: el original conserva las galerías curvas.
+Lo que sigue documenta la revisión anterior y no valida su interacción con
+el cojinete ni su aplicación al original.
 
 | Red | Nudo XYZ, mm | Pareja original |
 | --- | --- | --- |
