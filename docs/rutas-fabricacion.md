@@ -249,10 +249,35 @@ una ruta ejecutable, ni incorporan los tiempos o equipos del cribado preliminar.
 | 1 | Recibir forjado 42CrMo4 +QT, identificar lote, condición e integridad y verificar la reserva en las superficies a mecanizar. | Retener si no se acredita material, estado, geometría de entrada o integridad. La preforma es nominal; sus variaciones y zonas de apoyo aún no se han establecido. |
 | 2 | Crear referencias de proceso y desbastar las superficies exteriores, apoyos, muñequillas, extremos y caras según la reserva disponible. | Definir apoyos y sujeción sobre zonas accesibles del forjado; comprobar transferencia y reserva para acabado. La excentricidad de las muñequillas exige acceso y posicionamiento propios. |
 | 3 | Semiacabar las superficies funcionales y mecanizar los agujeros de brida; resolver la obtención de las comunicaciones de lubricación. | Verificar geometría, acceso y rebabas. La geometría de las galerías se trata en la restricción siguiente: no se asigna una broca recta a sus paredes curvas. |
-| 4 | Aplicar el endurecimiento local por inducción elegido para el caso; controlar su efecto sobre la pieza. | El +QT es condición de entrada y no sustituye una especificación de capa. La extensión, profundidad, dureza, deformación y control de fisuras requieren definición y validación. |
+| 4 | Aplicar el endurecimiento local por inducción elegido para el caso; controlar su efecto sobre la pieza. | El +QT es condición de entrada y no sustituye una especificación de capa. Se fijan abajo objetivos de estudio para la capa acabada y los controles; la extensión, el presupuesto de rectificado y la receta necesitan desarrollarse. |
 | 5 | Acabar las superficies funcionales, incluidos apoyos y muñequillas, y controlar diámetros, forma, posición y radios. | Elegir rectificado y secuencia de acabado una vez definidas tolerancias, sobrematerial y acceso a hombros y acuerdos. No se infiere capacidad de máquina de la longitud de la pieza. |
 | 6 | Desbarbar, lavar, aclarar, drenar y secar; inspeccionar también las comunicaciones internas accesibles. | Definir acceso, extracción y límites de limpieza; la inspección exterior no acredita limpieza interior. Retener si no se puede verificar. |
 | 7 | Control final y equilibrado según especificación, identificación y protección para entrega. | Definir referencias metrológicas, conjunto y régimen de equilibrado, zonas autorizadas de corrección y límites de aceptación antes de liberar. |
+
+El tratamiento local elegido para el caso se orienta a endurecer las pistas de
+los cinco apoyos y las cuatro muñequillas después del mecanizado previo y antes
+del rectificado. Como hipótesis nominal de estudio se adopta, después del
+acabado, dureza superficial **≥53 HRC** y profundidad **0,7–1,5 mm hasta
+450 HV**, medida desde la superficie en una sección perpendicular. No se
+atribuye por defecto la misma capa a los acuerdos. Tras la inducción se incluye
+un alivio a **150–180 °C durante 60 min de meseta**, seguido de enfriamiento en aire.
+
+[Ovako](https://steelnavigator.ovako.com/steel-grades/42crmo4/pdf?variantIDs=50)
+indica para su 42CrMo4 aptitud para inducción y una dureza superficial mínima de
+53 HRC, y recomienda el alivio en ese intervalo de temperatura. Adoptar ese
+valor para el forjado acabado, los 60 min de meseta y la banda residual con
+umbral 450 HV son hipótesis propias de estudio, no propiedades garantizadas.
+Como antecedente general, la
+[patente US20190143398A1](https://patents.google.com/patent/US20190143398A1/en)
+describe 1,5–3 mm antes de rectificado y al menos 0,5 mm tras acabado, sin
+prescribir un umbral HV ni valores para este acero o esta pieza. La capa previa
+debe presupuestar la retirada y distorsión del acabado.
+La dureza superficial y la ausencia de fisuras se controlan por pieza; el
+perfil de microdureza se mide en sección de una pieza o probeta representativa
+tras el acabado. Se mide la deformación antes de rectificar. La especificación
+no acredita por sí sola fatiga o desgaste de servicio. Sus datos se registran
+en `data/fabricacion/resultados/especificacion-induccion-ciguenal.json` mediante
+`scripts/registrar_induccion_ciguenal.py`.
 
 Para los diez agujeros de brida se adopta taladrar después de refrentar la cara
 exterior hasta F002: la entrada se realiza sobre una cara mecanizada y se dispone

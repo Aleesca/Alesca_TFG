@@ -245,7 +245,7 @@ por `scripts/registrar_requisitos_ciguenal.py`.
 |---|---|---|
 | Forjado recibido | Identidad 42CrMo4, +QT, propiedades por sección, integridad y sobrematerial. | Norma aplicable a la modalidad de forja, plano de entrada y documentación del lote. |
 | Apoyos y muñequillas | Los criterios de tamaño, redondez, conicidad, excentricidad, fase y textura de estudio figuran arriba; definir las demás relaciones entre ejes y orientación de acabado. | Cojinetes, lubricación, cargas, régimen y análisis de fatiga para establecer requisitos de servicio. |
-| Inducción | Mapa de zonas y transiciones; dureza, profundidad endurecida y condición residual tras acabado; criterios de fisuras y deformación. | Dimensionamiento de fatiga/desgaste, sección efectiva, validación de tratamiento y ensayos. La aptitud general del 42CrMo4 para inducción no prescribe su dureza o capa. |
+| Inducción | La [ruta de estudio](rutas-fabricacion.md#cigüeñal) fija dureza superficial y profundidad residual nominales para las pistas de apoyos y muñequillas. | Delimitar la extensión efectiva y transiciones con los acuerdos; la especificación de estudio no acredita fatiga ni desgaste en servicio. |
 | Caras, extremos y radios | Posición axial, orientación, ajustes, transiciones y aristas. | Uniones conjugadas, empuje y tensiones locales. |
 | Equilibrado y entrega | Estado de equilibrio, zonas/límites de corrección, limpieza de galerías, secado y protección. | Conjunto rotativo, velocidad de referencia, criterio de aceptación, contaminante admisible y conservación. |
 
