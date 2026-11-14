@@ -155,6 +155,17 @@ un déficit de 0,65 mm. El cálculo reproducible está en
 `data/fabricacion/resultados/presupuesto-reservas-ciguenal.json`, generado por
 `scripts/calcular_reservas_ciguenal.py`.
 
+Para estudiar la primera localización sobre el bruto se han comprobado dos
+envolventes anulares ideales coaxiales, de anchura 20 mm y radios 34,5–45 mm,
+centradas en x = −602 y −110 mm sobre los dos apoyos extremos Ø69. Cada una
+contacta únicamente con el cilindro previsto, con área ideal 4.335,398 mm² y
+sin intersección volumétrica con la preforma; la envolvente es invariante al
+giro alrededor del eje X. Esta geometría orienta la ubicación de apoyos y
+sujeción, sin representar patas, apertura o fuerzas de un útil real. El registro
+es `data/definicion-piezas/resultados/apoyos-preforma-ciguenal-fusion.json`,
+obtenido con `scripts/evaluar_apoyos_ciguenal_fusion.py` y
+`scripts/registrar_apoyos_ciguenal.py`.
+
 Sobre la preforma anterior se comparó en Fusion un cilindro ideal
 Ø10 mm por posición, axial en +X desde x = −661,7 hasta −635 mm. Cada uno
 atraviesa en la preforma maciza **19,7 mm** y corta **1.547,234 mm³**;
