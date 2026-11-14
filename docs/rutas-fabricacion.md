@@ -947,24 +947,37 @@ punta menor que R1,2 permite plantear el perfil sin equiparar los dos radios.
 Las fichas de Sandvik identifican el [portaherramientas](https://www.sandvik.coromant.com/en-gb/product-details?c=C2R-RS12-LE12DB)
 y la [plaquita](https://www.sandvik.coromant.com/en-gb/product-details?c=C2I-E2N-0200-RO%201225).
 El modelo comercial y sus dimensiones no acreditan por sí solos el acceso al
-conjunto del cigüeñal: una primera pose ensayada en Fusion presenta
-interferencias y no se adopta. La orientación, el acceso a ambos lados y los
-enlaces son hipótesis pendientes de definición, no fallos demostrados de la
-herramienta. La calidad y las condiciones deben contrastarse para 42CrMo4 +QT.
+conjunto del cigüeñal. Una primera pose ensayada en Fusion usaba un eje de
+plaquita equivocado y no se adopta. Con la orientación corregida, la
+[comprobación reproducible](../scripts/fusion_comprobar_perfilador_hombros.py)
+sitúa el mango y la plaquita en ambos lados de las cuatro muñequillas: para
+cuatro posiciones sobre el acuerdo y cuatro fases de pieza, no encuentra
+intersección con el objetivo. Las distancias mínimas observadas son 0,55 mm
+para el mango y 0,296 mm para la plaquita. Las poses son discretas; no incluyen
+el material intermedio, la máquina ni los enlaces y no demuestran por sí
+solas el acceso completo. La calidad y las condiciones deben contrastarse para
+42CrMo4 +QT.
 
 Para evaluar su efecto en la planta sin atribuir a Sandvik un ciclo calculado,
-el [presupuesto exploratorio](../scripts/calcular_perfilado_hombros.py) añade
-ocho hombros con cuatro recorridos axiales de 1,5 mm y una entrada radial
-acumulada de 2,5 mm por hombro, repartida en cuatro incrementos de 0,625 mm.
-Usa 240 rpm, 0,05 mm/vuelta axial y
-0,025 mm/vuelta radial, además de retornos, posicionamientos y dos cambios de
-herramienta hipotéticos. Resultan 641 s/pieza adicionales y una carga de
-7.497 s/pieza con la preparación ya incluida: 111 puestos nominales o 132
-en la hipótesis de entradas y disponibilidad usada por el recuento. Se
-conserva además el ascenso de la estimación anterior como redundancia, de modo
-que no se presenta esta cifra como tiempo optimizado. Los recorridos, tiempos
-de maniobra y compatibilidad del conjunto con M-R1 no están verificados;
-el escenario no sustituye todavía los datos ni el recuento vigente.
+Fusion ha generado dos trayectorias de ranurado local para M1 a partir de capa
+9 y del objetivo H1, mediante una representación CAM aproximada del conjunto
+R1 × 2 mm; la ventana recortada no representa los demás elementos del montaje.
+Con 240 rpm y 0,05 mm/vuelta para corte, entrada y salida —hipótesis, no
+recomendaciones de Sandvik para el material— sus avances suman 102,36 mm y
+511,82 s para los dos lados. El
+[script](../scripts/fusion_generar_perfilado_hombro.py) los reproduce y genera
+ambas operaciones con la opción de fallo ante colisión, sin errores de
+generación. La simulación local mostró una advertencia de colisión: el
+resultado de generación no la resuelve ni acredita una secuencia completa.
+
+El [presupuesto exploratorio](../scripts/calcular_perfilado_hombros.py)
+repite esos recorridos de M1 en las cuatro muñequillas, supone rápidos a
+3.000 mm/min y añade 140 s de maniobras y cambios. El incremento es 2.206
+s/pieza y la carga, con preparación, 9.062 s/pieza: 134 puestos nominales o
+160 con la hipótesis de entradas y disponibilidad del recuento. Incluye el
+ascenso ya presupuestado, parte de recorridos en vacío y maniobras supuestas;
+no es un tiempo optimizado ni un ciclo adoptado. El escenario no sustituye
+todavía los datos ni el recuento vigente.
 
 #### SDJCR inclinada 30° (descartada)
 

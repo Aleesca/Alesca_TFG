@@ -1,7 +1,8 @@
-"""Presupuesto exploratorio de perfilado previo a inducción, en segundos.
+"""Sensibilidad temporal basada en recorridos CAM locales de M1.
 
 No sustituye el ciclo vigente ni acredita el acceso del conjunto CoroCut 2.
-Las longitudes, avance y auxiliares son hipótesis de estudio.
+La geometría CAM es aproximada, su comparación está recortada y el avance,
+la extrapolación a cuatro muñequillas y los auxiliares son hipótesis.
 """
 import json
 import math
@@ -9,21 +10,17 @@ import math
 
 def calcular():
     hombros = 8
+    munequillas = 4
     rpm = 240
     avance = 0.05  # mm/vuelta, hipótesis de estudio
-    pasadas = 4
-    longitud = 1.5  # mm de recorrido axial por pasada y hombro
-    radial = 2.5  # mm acumulados de entrada por hombro, hipótesis de sensibilidad
-    avance_radial = 0.025  # mm/vuelta, hipótesis al 50 % del axial
-    radio_trayectoria = 0.2  # R1,2 del perfil menos R1,0 de la plaquita
-    vueltas_s = rpm / 60
-    corte_lineal = hombros * pasadas * longitud / avance / vueltas_s
-    corte_radial = hombros * radial / avance_radial / vueltas_s
-    corte_arco = hombros * (math.pi * radio_trayectoria / 2) / avance / vueltas_s
+    # Trayectorias locales A y B: salida de fusion_generar_perfilado_hombro.py.
+    feed_mm = 58.17840218112434 + 44.18492316371599
+    rapid_mm = 79.63068199157715 + 150.06356811523438
+    feed_s = munequillas * feed_mm / (rpm * avance) * 60
+    rapid_s = munequillas * rapid_mm / 50  # 3000 mm/min, supuesto anterior
     eventos = hombros * 10  # posicionamiento, arranque y parada; hipótesis
-    retornos = hombros * (pasadas - 1) * 2
     cambios = 2 * 30  # cambiar al conjunto y restablecer el anterior
-    incremento = corte_lineal + corte_radial + corte_arco + eventos + retornos + cambios
+    incremento = feed_s + rapid_s + eventos + cambios
     # Mantener el ascenso del presupuesto base como redundancia conservadora.
     base_residencia = 6736.3
     preparacion = 120.0
@@ -33,15 +30,16 @@ def calcular():
     entradas = 303461
     disponibilidad = 0.85
     return {
-        "corte_lineal_s": corte_lineal,
-        "corte_radial_s": corte_radial,
-        "corte_arco_s": corte_arco,
-        "auxiliares_s": eventos + retornos + cambios,
+        "recorrido_avance_m1_mm": feed_mm,
+        "recorrido_rapido_m1_mm": rapid_mm,
+        "tiempo_avance_cuatro_munequillas_s": feed_s,
+        "tiempo_rapido_cuatro_munequillas_s": rapid_s,
+        "auxiliares_adicionales_s": eventos + cambios,
         "incremento_s": incremento,
         "carga_equivalente_s_pieza": carga,
         "puestos_nominales": math.ceil(piezas * carga / (horas * 3600)),
         "puestos_con_perdidas": math.ceil(entradas * carga / (horas * 3600 * disponibilidad)),
-        "limite": "Escenario de sensibilidad, no trayectoria comprobada ni tiempo adoptado; incluye el ascenso anterior.",
+        "limite": "Cuatro repeticiones de M1 con herramienta CAM aproximada; incluye el ascenso anterior. No es ciclo adoptado ni verifica la máquina.",
     }
 
 
