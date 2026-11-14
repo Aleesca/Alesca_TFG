@@ -889,6 +889,30 @@ Esos estados son sólidos ideales: la desaparición booleana del material no
 demuestra que el barrido de la herramienta de la ruta pueda retirarlo. La
 formación del hombro requiere contrastar el recorrido con el material inicial
 y la reserva del acuerdo; no basta con el diámetro cilíndrico de H4.
+
+El contraste local en Fusion (script de captura retirado)
+importa la preforma de estudio, H0, H4 y el objetivo actuales e identifica sus
+huellas en la salida. En cada muñequilla usa una ventana coaxial de radio 40 mm
+y longitud 50 mm: las diferencias preforma−H0 y H0−preforma son vacías, igual
+que objetivo−H4. La coincidencia se limita a esas ventanas y a las booleanas
+calculadas; no demuestra por sí sola una trayectoria ni la contención global.
+En los ocho hombros se reconocen superficies tóricas con el mismo centro y
+radio mayor 31,5 mm: el radio menor es 1,2 mm en H4 y 1,5 mm en el objetivo.
+La diferencia nominal entre las superficies completas es 0,3 mm normal; aún
+deben comprobarse sus recortes, transiciones y reserva útil de rectificado.
+La cifra de seis decimales de la sombra es redondeo, no tolerancia del método:
+el cierre de volumen de las restas locales presenta diferencias de hasta
+0,386 mm³ con la propiedad de volumen empleada. Por tanto, esas restas no
+justifican seis decimales de precisión en mm³ ni reparten el material del
+hombro. H0 y H4 son estados ideales, no estados obtenidos por corte.
+La [API de Fusion](https://help.autodesk.com/cloudhelp/ENU/Fusion-360-API/files/BRepBody_getPhysicalProperties.htm)
+distingue niveles de precisión para las propiedades físicas; no establece con
+ellos una tolerancia dimensional de fabricación. Como referencia de escala,
+0,386 mm³ es aproximadamente el 0,013 % de los 2.951 mm³ de diferencia
+calculada H4−objetivo en la ventana de M3; esa relación no determina el
+espesor local. La reserva nominal 0,30±0,05 mm es una hipótesis del proceso
+de estudio y se contrasta dimensionalmente.
+
 La comprobación en Fusion de los STEP actuales y el conjunto comercial
 (script de captura retirado, resultado
 `data/fabricacion/resultados/ascenso-hombros-ciguenal.json`) muestrea ocho
