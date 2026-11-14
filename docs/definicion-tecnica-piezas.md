@@ -1,8 +1,9 @@
 # Definición técnica de culata, tapa de culata y cigüeñal
 
 **Objetivo del cigüeñal:** la pieza válida de referencia es el sólido original
-[Ciguenal.step](../data/cad/Ciguenal.step). Su definición de preforma y ruta
-detallada de mecanizado no están desarrolladas en esta fase.
+[Ciguenal.step](../data/cad/Ciguenal.step). La preforma nominal se describe en
+el [diseño de estudio](diseno-fabricacion-estudio.md#preforma-nominal-de-cigüeñal);
+la ruta detallada de mecanizado no está desarrollada en esta fase.
 
 Estas fichas caracterizan las piezas del caso y separan lo medido, las decisiones de material y las propuestas de requisitos. No constituyen planos de fabricación liberados. Se mantienen piezas genéricas, sin asignar marca, modelo de motor o prestaciones. La tapa de culata entra como EN 1706 AC-46000-D-F, aluminio inyectado a alta presión en estado F. La ficha cierra la junta con la culata, los taladros de fijación, una sobremedida de 1,5 mm y el sólido de entrada que contiene la entrega. La pieza que apoya en la culata sigue siendo el sólido de entrega.
 
@@ -122,7 +123,7 @@ conceptual, secuencia y tiempos. El cierre nominal excluye cargas, rigidez y FEM
 | Característica | Estado y fundamento |
 |---|---|
 | Material elegido | **42CrMo4 (1.7225), forjado, recibido +QT**. Se conserva la condición de suministro; no se asigna el «Acero» genérico de Fusion. |
-| Preforma de estudio | Pendiente de definir sobre la pieza de referencia [Ciguenal.step](../data/cad/Ciguenal.step). Matriz y propiedades de suministro no quedan validadas. |
+| Preforma de estudio | [Preforma nominal](../data/cad/estudio/preforma-ciguenal-estudio.step), comprobada por contención frente al sólido abierto de referencia. Su [alcance y reservas](diseno-fabricacion-estudio.md#preforma-nominal-de-cigüeñal) no validan matriz ni suministro. |
 | Pieza final | Sólido de referencia [Ciguenal.step](../data/cad/Ciguenal.step), sin modelo de entrega derivado aparte. No se añaden nitrocarburizado, rolado ni tratamiento general para conseguir el +QT de entrada. |
 | Envolvente XYZ medida | **726,70 × 152,00 × 160,00 mm**. |
 | Volumen de Fusion | **3.549,812 cm³**, precisión solicitada y devuelta VeryHigh. |

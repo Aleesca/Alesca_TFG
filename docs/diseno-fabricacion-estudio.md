@@ -7,8 +7,8 @@ y tapa de culata. No son datos de un proveedor, resultados de ensayos ni una
 liberación industrial. Se mantienen la culata AlSi7MgCu0.5 T5 y el montaje
 externo de guías y asientos; para el cigüeñal, la referencia de partida es
 [Ciguenal.step](../data/cad/Ciguenal.step) en 42CrMo4 +QT. Hay una
-[secuencia conceptual](rutas-fabricacion.md#cigüeñal), sin preforma ni ruta
-de mecanizado detallada desarrolladas en este estudio.
+[secuencia conceptual](rutas-fabricacion.md#cigüeñal) y una preforma nominal;
+la ruta de mecanizado detallada sigue sin desarrollarse.
 
 Los nominales de este documento no son una adopción de herramientas ni de
 condiciones de corte. Las rutas son dueñas de las secuencias y los tiempos.
@@ -34,6 +34,51 @@ solo entonces adoptar condiciones y tiempos en el modelo de planta. Si una
 comprobación esencial falla, revisar proceso/amarre; si depende de un dato
 inaccesible, reformular o limitar la conclusión. No cerrar un FEM antes de
 conocer las operaciones que originan sus cargas ni reducir cargas/cuotas para cumplir.
+
+## Preforma nominal de cigüeñal
+
+La entrada geométrica de estudio es
+[preforma-ciguenal-estudio.step](../data/cad/estudio/preforma-ciguenal-estudio.step),
+recuperada del historial y comprobada frente al sólido original abierto en
+Fusion. Representa un forjado nominal 42CrMo4 +QT con las galerías y los
+taladros de brida macizos. La pieza final sigue siendo
+[Ciguenal.step](../data/cad/Ciguenal.step); rellenar los huecos en la entrada
+no resuelve cómo producir después las galerías curvas.
+
+La preforma tiene un sólido, 133 caras, envolvente **732,7 × 156 × 160 mm**
+y volumen **3.889.769,652 mm³**. Con 7.800 kg/m³ resulta una masa nominal de
+**30,34 kg**, sin rebaba ni variaciones. Son reservas geométricas de estudio,
+no una oferta de forjador ni masa máxima para manipulación.
+
+| Zona | Cota nominal de entrada | Referencia final y reserva nominal |
+| --- | --- | --- |
+| Cinco apoyos | Ø69 mm | Ø64 mm; 2,5 mm radiales |
+| Cuatro muñequillas | Ø65 mm | Ø60 mm; 2,5 mm radiales |
+| Brida y nariz | Ø156 y Ø36 mm | Ø152 y Ø32 mm; 2 mm radiales |
+| Extremos | X = −659,7 y +73 mm | X = −656,7 y +70 mm; 3 mm axiales por extremo |
+| Cono y hombro de la nariz | Reserva local añadida | Permite estudiar el saneado del cono; su espesor normal y acceso deben verificarse sobre toda la superficie |
+| Brazos y contrapesos | Contorno nominal conservado | Idealización geométrica sin tolerancia ni salida de matriz |
+
+En Fusion se importaron los dos STEP en documentos temporales. Las diferencias
+en ambos sentidos entre el original importado y el cuerpo abierto «Ciguenal»
+devolvieron 0 mm³ y ninguna región. La diferencia `original − preforma`,
+calculada también con copias BRep temporales, devolvió **0 mm³ y ninguna
+región**. La preforma base
+anterior también contiene volumétricamente el objetivo, pero esa prueba no
+garantiza reserva positiva: el cono necesita la reserva local de la variante
+adoptada. La comparación no acredita espesor mínimo, condiciones de corte,
+ángulos de desmoldeo, integridad ni propiedades de suministro. El archivo
+original no se modificó. La huella SHA-256 de la preforma es
+`38c0d3b49cfb4187d19411456a11eda5d266831fcc6b4aa48bc5e38f5f28f2b2`.
+
+Los 2,5, 2 y 3 mm son hipótesis nominales recuperadas del estudio, no valores
+universales de forja ni tolerancias de proveedor. Faltan tolerancias de entrada,
+descentrado, saneado y reserva de acabado para comprobar el presupuesto en
+peor caso; la geometría exacta de los brazos es una simplificación. El artículo
+sobre [materiales para cigüeñales de motor](https://iris.uniroma3.it/bitstream/11590/437488/1/1-s2.0-S2452321617305413-main.pdf)
+documenta una secuencia industrial con forja y mecanizado, pero no prescribe
+estos sobremateriales. No se considera la preforma cualificada ni se trasladan
+automáticamente operaciones, tiempos o colisiones del estudio retirado.
 
 ### Alcance del cierre nominal de culata
 

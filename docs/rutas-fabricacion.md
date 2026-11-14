@@ -36,8 +36,9 @@ apartados de materiales y tratamientos, registra las decisiones del usuario:
   guías, válvulas, levas, tapa ni colector. Fundición y condición térmica de
   entrada pertenecen al proveedor.
 - **Cigüeñal:** la pieza de referencia es [Ciguenal.step](../data/cad/Ciguenal.step)
-  en acero forjado 42CrMo4 +QT; la secuencia conceptual no define todavía
-  preforma, utillaje, parámetros ni tiempos.
+  en acero forjado 42CrMo4 +QT; la secuencia conceptual parte de una
+  [preforma nominal](diseno-fabricacion-estudio.md#preforma-nominal-de-cigüeñal),
+  sin utillaje, parámetros ni tiempos definidos.
 
 Los identificadores CUL remiten a los bloques de
 producción preliminar (`data/emplazamiento/produccion-preliminar.json`).
@@ -245,7 +246,7 @@ una ruta ejecutable, ni incorporan los tiempos o equipos del cribado preliminar.
 
 | Orden | Función de proceso | Transferencia y control antes de continuar |
 | --- | --- | --- |
-| 1 | Recibir forjado 42CrMo4 +QT, identificar lote, condición e integridad y verificar la reserva en las superficies a mecanizar. | Retener si no se acredita material, estado, geometría de entrada o integridad. La preforma, sus zonas de apoyo y reservas siguen sin definirse. |
+| 1 | Recibir forjado 42CrMo4 +QT, identificar lote, condición e integridad y verificar la reserva en las superficies a mecanizar. | Retener si no se acredita material, estado, geometría de entrada o integridad. La preforma es nominal; sus variaciones y zonas de apoyo aún no se han establecido. |
 | 2 | Crear referencias de proceso y desbastar las superficies exteriores, apoyos, muñequillas, extremos y caras según la reserva disponible. | Definir apoyos y sujeción sobre zonas accesibles del forjado; comprobar transferencia y reserva para acabado. La excentricidad de las muñequillas exige acceso y posicionamiento propios. |
 | 3 | Semiacabar las superficies funcionales y mecanizar los agujeros de brida; resolver la obtención de las comunicaciones de lubricación. | Verificar geometría, acceso y rebabas. La geometría de las galerías se trata en la restricción siguiente: no se asigna una broca recta a sus paredes curvas. |
 | 4 | Aplicar, si se especifica, endurecimiento por inducción local; controlar su efecto sobre la pieza. | El +QT es condición de entrada y no sustituye una especificación de capa. La extensión, profundidad, dureza, deformación y control de fisuras requieren definición y validación. |

@@ -2,16 +2,17 @@
 
 ## Base para las operaciones de mecanizado
 
-Para el cigüeñal, el único diseño válido y objetivo de fabricación es el original
-[Ciguenal.step](Ciguenal.step), sin preforma ni revisiones derivadas en
-`entrega/` ni en `estudio/`. La culata mantiene el par de estudio definido en
+Para el cigüeñal, el objetivo de fabricación es el original
+[Ciguenal.step](Ciguenal.step); se conserva una preforma nominal de estudio
+como entrada geométrica, sin sustituir el objetivo. La culata mantiene el par definido en
 [diseno-fabricacion-estudio.md](../../docs/diseno-fabricacion-estudio.md).
 
 | Pieza y función | Diseño | STEP de intercambio | Fusion editable |
 | --- | --- | --- | --- |
 | Culata: entrada de material | PF-CUL-02 | [preforma-culata-estudio.step](estudio/preforma-culata-estudio.step) | [preforma-culata-estudio.f3d](estudio/preforma-culata-estudio.f3d) |
 | Culata: objetivo final | CUL-E-02, revisión 1 de estudio | [culata-radios-estudio.step](estudio/culata-radios-estudio.step) | [culata-radios-estudio.f3d](estudio/culata-radios-estudio.f3d) |
-| Cigüeñal: diseño único y objetivo de fabricación | Original indicado por el usuario | [Ciguenal.step](Ciguenal.step) | Sin preforma ni revisiones derivadas en `entrega/` ni `estudio/` |
+| Cigüeñal: entrada nominal de estudio | Preforma con reserva local en el cono | [preforma-ciguenal-estudio.step](estudio/preforma-ciguenal-estudio.step) | Sin F3D |
+| Cigüeñal: objetivo de fabricación | Original indicado por el usuario | [Ciguenal.step](Ciguenal.step) | Sin revisión de entrega derivada |
 
 La entrada adoptada para el mecanizado lateral de culata es
 [preforma-culata-juntas.step](estudio/preforma-culata-juntas.step), que limita
