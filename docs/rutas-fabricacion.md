@@ -1030,6 +1030,51 @@ parada en posición segura. La prueba usa fases y pasos discretos, sin incluir
 los anillos ni la pieza con su material intermedio real; no acredita la
 entrada completa.
 
+#### Muela perfilada y sensibilidad en CIG-04 (criba condicional)
+
+Para examinar esa transferencia sin cambiar aún CIG-04, una criba de muela
+perfilada en Fusion (script de captura retirado) supone la muela Ø650 mm ya
+contemplada, con un llano de 38 mm y bordes R1,5 mm. En las cuatro muñequillas,
+el sólido de revolución ideal del perfil no intersecta el objetivo y retira
+unos 2.683–2.684 mm³ por ventana local de H4; la muela completa tampoco
+intersecta el objetivo en las fases muestreadas cada 30°. El sólido ideal es
+un barrido geométrico del perfil, no una simulación de rectificado ni una
+comprobación continua de la muela completa. Queda una diferencia local
+H4−objetivo de unos 139–152 mm³, de los que unos 123–134 mm³ están dentro
+del cilindro final R30. En cada muñequilla, ese volumen interior coincide con
+la prolongación del cilindro Ø5 mm de un conducto del objetivo; el taladrado
+corresponde a CIG-02T, después de CIG-02M. No debe atribuirse esa diferencia
+interior a material exterior del acuerdo ni a la muela. El resto de la
+diferencia local no queda asignado por esta coincidencia.
+
+El [folleto de Berco RTM 270](https://www.yumpu.com/en/document/view/47040769/rtm-270-b-berco-spa)
+describe el rectificado de diámetros y acuerdos mediante un accesorio y el
+perfilado de la muela; no verifica esta geometría ni identifica una máquina
+adecuada al montaje. La asignación, muela real, sujeción, enlaces y tiempos
+del rectificado de acuerdos siguen sin decidir.
+
+En las cuatro posiciones y fases cada 30°, la muela supuesta aún intersecta
+H4 cuando su centro está 2,0 mm radialmente por fuera de la posición final;
+a 2,5 mm no da intersección en esas muestras. Por ello la aproximación radial
+y su tiempo no pueden reducirse sin más a los 0,30 mm del llano. La distancia
+de desplazamiento de la muela no equivale al espesor local retirado ni
+demuestra que haya que rectificar 2 mm de profundidad normal. Deben
+comprobarse la secuencia, la carga de los bordes y su efecto térmico.
+
+Como sensibilidad, si los cuatro recorridos perfilados de 2,5 mm se hicieran
+completos al avance de partida vigente de 0,004 mm/vuelta y a la velocidad de
+pieza de 0,35 m/s sobre Ø60,6, sustituyendo los cuatro recorridos de 0,30 mm
+ya presupuestados, el incremento cinemático sería aproximadamente 1.197 s
+por cigüeñal. Con los demás términos sin cambios, la carga de CIG-04 pasaría
+de 1.092 a unos 2.288 s/pieza, incluida preparación amortizada: 34 puestos
+nominales frente a 17, o 40 frente a 20 con la misma hipótesis de pérdidas.
+Es una comparación condicionada, no el ciclo ni el recuento adoptados: incluye
+al avance de trabajo el tramo inicialmente libre y no define avance de bordes,
+perfilado de muela, calor ni auxiliares nuevos. No se añade a los cuatro
+plongées existentes otra retirada completa del llano.
+
+### Condiciones de corte y auxiliares de CIG-02M
+
 El contraste registrado para 04-PM sitúa la pasada axial por capas de 0,25 mm
 y la capa final de 0,20 mm por debajo de su profundidad mínima de referencia;
 la apertura también usa un avance inferior al mínimo registrado. El modelo
