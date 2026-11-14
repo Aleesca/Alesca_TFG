@@ -199,6 +199,19 @@ con captura por `scripts/medir_galerias_ciguenal_fusion.py` y registro por
 
 En un punto de cada una de las 24 caras de pared se ha sondeado a ±0,1 mm de su normal: Fusion clasifica un lado como material y el otro como exterior al material. Es una comprobación local que complementa la adyacencia; no certifica sección mínima, caudal, pérdidas, limpieza o estanqueidad. No se ha acreditado una comunicación interior entre los cuatro conjuntos ni una alimentación desde F174.
 
+#### Concesión geométrica aprobada para fabricación (`CIG-5`)
+
+Por decisión del usuario ante la ausencia de capacidad industrial de serie para conductos curvos `R12–R15 mm` a `Ø5 mm` en acero `42CrMo4 +QT` y el rechazo booleano de las alternativas ciegas o con tapón, la ruta nominal adopta **cuatro taladros rectos pasantes `Ø5 mm` sin tapones** (uno por red), conservando las cuatro comunicaciones `apoyo ↔ muñequilla` y reubicando `180°` cuatro de las ocho bocas sobre sus respectivos cilindros (`y = 0`):
+
+| Red | Entrada en muñequilla (mm) | Salida en apoyo (mm) | Boca reubicada `180°` | Longitud entre bocas (acabado / semiacabado), mm | Ángulo vs. normal | Ligamento mínimo a exterior |
+| --- | --- | --- | --- | ---: | ---: | --- |
+| `CIG-5-1` | `(−184,0; 0; +74,0)` [`F103`] | `(−112,6; 0; −32,0)` [`F095`] | `F095`: `z = +32 → −32` | `127,804 / 128,769` | `33,964°` | `7,794 mm` (`F096`) |
+| `CIG-5-2` | `(−298,0; 0; −74,0)` [`F125`] | `(−241,0; 0; +32,0)` [`F111`] | `F125`: `z = −14 → −74` | `120,354 / 121,262` | `28,269°` | `8,393 mm` (`F123`) |
+| `CIG-5-3` | `(−412,0; 0; −74,0)` [`F147`] | `(−355,0; 0; +32,0)` [`F139`] | `F147`: `z = −14 → −74` | `120,354 / 121,262` | `28,269°` | `8,393 mm` (`F145`) |
+| `CIG-5-4` | `(−526,0; 0; +74,0)` [`F163`] | `(−469,0; 0; −32,0)` [`F155`] | `F155`: `z = +32 → −32` | `120,354 / 121,262` | `28,269°` | `8,541 mm` (`F161`) |
+
+Frente a las cuatro redes curvas originales (`10.434,907 mm³` totales), la intersección compartida de los nuevos conductos es `1.645,294 mm³`, se rellenan `8.789,612 mm³` de tramo curvo original y se perforan `7.952,268 mm³` de metal nuevo, lo que supone una variación neta de pieza de **`+837,345 mm³` (`+6,531 g` a `7.800 kg/m³`)**. La separación mínima entre redes es `53,701 mm` (`0,0 mm³` de solape) y las distancias mínimas de boca a borde circular de cara son `12,662–26,886 mm` (`≥ 3,0 mm`). El respaldo completo está en `data/definicion-piezas/resultados/concesion-galerias-ciguenal-fusion.json`, generado por `scripts/evaluar_concesion_galerias_ciguenal_fusion.py` y `scripts/registrar_concesion_galerias_ciguenal.py`. La reubicación angular de las cuatro bocas exige confirmar el engrase de los cojinetes y la concentración de tensiones en el diseño del motor.
+
 ### Requisitos de estudio para apoyos y muñequillas
 
 Para dimensionar el acabado y su control se adoptan las siguientes hipótesis

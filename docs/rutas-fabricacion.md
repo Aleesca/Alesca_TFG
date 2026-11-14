@@ -401,19 +401,17 @@ aceptación funcional de cualquier geometría distinta. El catálogo de
 ilustra operaciones de taladro de aceite de cigüeñal; no prescribe condiciones
 para esta pieza ni acredita el mecanizado de sus codos.
 
-Como cribado se ha comparado en Fusion una red de tres cilindros rectos Ø5 mm
+Como cribado previo se había comparado en Fusion una red de tres cilindros rectos Ø5 mm
 por cada comunicación, con dos entradas por las bocas originales y una entrada
-diagonal adicional. Las cuatro redes de cilindros son conexas y no se cortan
-entre sí. Las entradas adicionales caen en tres muñequillas y en la cara F014;
-requerirían resolver su cierre y el acabado de esas superficies. La intersección
-de los cilindros con el material del original suma **5.804,000 mm³**: es solo
-material adicional retirado, no el cambio neto, pues no incluye el volumen de
-las galerías originales que se rellenaría. El resultado geométrico y las
-coordenadas están en el almacén bajo
-`data/definicion-piezas/resultados/candidata-taladros-ciguenal-fusion.json`,
-con captura por `scripts/evaluar_taladros_rectos_ciguenal_fusion.py` y registro
-por `scripts/registrar_taladros_rectos_ciguenal.py`. La candidata no modifica
-el objetivo ni constituye todavía una concesión geométrica adoptada.
+diagonal adicional (`data/definicion-piezas/resultados/candidata-taladros-ciguenal-fusion.json`,
+`scripts/evaluar_taladros_rectos_ciguenal_fusion.py` y `scripts/registrar_taladros_rectos_ciguenal.py`). Ese ensayo prolongaba `200 mm` la diagonal hasta abrir salidas no admisibles sobre muñequillas acabadas y sobre el cilindro `Ø72 mm` de contrapeso `F014`, y su suma de `5.804,000 mm³` no descontaba el relleno de los codos originales.
+
+Sobre el estado realmente taladrado (semiacabado `Ø64,8 / Ø60,8 mm` derivado de `preforma-ciguenal-reservas-axiales.step`), la comprobación BRep en Fusion (`scripts/evaluar_concesion_galerias_ciguenal_fusion.py` y `scripts/registrar_concesion_galerias_ciguenal.py`, registro `data/definicion-piezas/resultados/concesion-galerias-ciguenal-fusion.json`) cierra la frontera de `CIG-5` en dos pasos:
+
+1. **Rechazo geométrico de dos taladros ciegos secantes y de una tercera boca en cara de brazo:** en las cuatro redes, la entrada por las bocas originales con porta `Ø16 × 60 mm` y vástago `Ø5 mm` colisiona con los brazos/contrapesos en el estado semiacabado (`44,0–690,6 mm³` de interferencia del propio vástago `Ø5` y `1.359,8–8.401,5 mm³` del porta `Ø16 × 60`, especialmente en `F125/F147` a `z = −14 mm` frente al contrapeso `R80`); la variante de tercer taladro diagonal exige salida por cara de brazo (`F060/F119/F038/F022`), donde el vano de `45 mm` tampoco aloja un porta `Ø16 × 60 mm` sin interferir el brazo opuesto, y deja un tapón adicional no presente en el objetivo.
+2. **Concesión geométrica aprobada por el usuario (4 taladros rectos pasantes `Ø5 mm`, 0 tapones):** se sustituye cada red curva por un taladro recto pasante desde la generatriz exterior de la muñequilla hasta la generatriz opuesta del apoyo principal (`y = 0`), reubicando `180°` cuatro bocas (`F095 z = +32 → −32`, `F125 z = −14 → −74`, `F147 z = −14 → −74` y `F155 z = +32 → −32`). Las cuatro perforaciones dejan exactamente dos cuerpos exteriores en el booleano contra preforma y semiacabado, tocan solo las dos caras cilíndricas previstas (márgenes circulares `12,662–26,886 mm ≥ 3,0 mm`), conservan ligamentos mínimos `7,794–8,541 mm` frente al resto del exterior, presentan `0,0 mm³` de interferencia con un porta `Ø16 × 60 mm` a `8` y `10 mm` de vuelo fuera de `Ø60,8 mm` y mantienen `≥ 53,701 mm` entre redes (`0,0 mm³` de solape). El balance volumétrico exacto frente a los `10.434,907 mm³` de huecos originales suma `1.645,294 mm³` compartidos, `8.789,612 mm³` de codo relleno y `7.952,268 mm³` de metal nuevo perforado (`+837,345 mm³` o `+6,531 g` netos en la pieza).
+
+La operación de taladrado se asigna a `OP-60` en el centro de taladrado mediante broca de metal duro integral para agujeros inclinados tipo [Sandvik CoroDrill® 865 Ø5 mm](https://www.industrysourcing.com/article/boosting-production-inclined-oil-holes-crankshafts?email=%5BEMAIL%5D), con condiciones nominales de partida de catálogo para acero ISO P (`vc = 80 m/min`, `f = 0,20–0,28 mm/rev`, adoptando `0,22 mm/rev` como hipótesis nominal de ciclo). La fuente documenta capacidad industrial en producción en serie de cigüeñales para agujeros inclinados de `Ø5–8 mm`, pero el caso concreto a `Ø5 mm` citado en el artículo corresponde a fundición `GGG80`, por lo que las condiciones de corte sobre `42CrMo4 +QT`, la vida de herramienta y el fresado/chaflanado previo de entrada en plano inclinado (`28,269°` / `33,964°`) requieren validación de proceso, así como la verificación hidráulica y de fatiga de las bocas reubicadas en el motor.
 
 ## Tapa de culata
 
