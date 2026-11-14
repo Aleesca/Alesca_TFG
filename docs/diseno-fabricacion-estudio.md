@@ -166,7 +166,7 @@ es `data/definicion-piezas/resultados/apoyos-preforma-ciguenal-fusion.json`,
 obtenido con `scripts/evaluar_apoyos_ciguenal_fusion.py` y
 `scripts/registrar_apoyos_ciguenal.py`.
 
-Como apoyo de transferencia se ha estudiado además una pista central sobre
+Como comparación geométrica inicial se estudió una pista central sobre
 F139, entre x = −365 y −345 mm. La retirada cilíndrica ideal de Ø69 a Ø64,6 mm
 elimina 9.233,769 mm³ sin invadir el objetivo. Sobre ese estado, una envolvente
 anular ideal de 18 mm de ancho y radios 32,3–45 mm, centrada en x = −355 mm,
@@ -177,6 +177,21 @@ por sí sola el presupuesto frente a distorsión. La comprobación no representa
 crea la pista ni las fuerzas o la apertura del apoyo. Se registra en
 `data/definicion-piezas/resultados/apoyo-central-ciguenal-fusion.json`, mediante
 `scripts/evaluar_apoyo_central_fusion.py` y `scripts/registrar_apoyo_central.py`.
+
+Para la secuencia nominal de transferencia se adoptan tres pistas ideales de
+20 mm de ancho a **Ø64,8 mm**, centradas en x = −355, −602 y −110 mm. Se crean
+en ese orden: durante la primera se conservan los dos apoyos extremos brutos;
+durante la segunda se apoyan la pista central y el extremo bruto de x = −110;
+durante la tercera se apoyan la pista central y el extremo mecanizado de
+x = −602. Los apoyos mecanizados se representan con anillos de 18 mm de ancho
+y 1 mm libre por lado. Cada retirada ideal elimina 8.827,247 mm³, sin invadir
+el objetivo ni las envolventes activas; el objetivo sigue contenido en los tres
+estados. Los 0,4 mm radiales nominales que quedan hasta Ø64 se asignan a
+0,3 mm de acabado y 0,1 mm de distorsión postinducción, según el presupuesto
+de estudio. Se trata de estados y apoyos ideales, sin trayectoria ni esfuerzos.
+El registro es `data/definicion-piezas/resultados/secuencia-pistas-ciguenal-fusion.json`,
+con `scripts/evaluar_secuencia_pistas_fusion.py` y
+`scripts/registrar_secuencia_pistas.py`.
 
 Sobre la preforma anterior se comparó en Fusion un cilindro ideal
 Ø10 mm por posición, axial en +X desde x = −661,7 hasta −635 mm. Cada uno
