@@ -933,6 +933,39 @@ hombro conservando la geometría requerida.
 
 ### Cribas de alternativas para acuerdos y hombros
 
+#### Perfilado comercial previo a inducción (escenario de estudio)
+
+Como alternativa de proceso se propone perfilar ambos lados de cada muñequilla
+antes de CIG-03 y reservar a CIG-04 el acabado del llano y del acuerdo. En
+CoroPlus Tool Library se ha formado un conjunto de perfilado con mango
+`C2R-RS12-LE12DB` y plaquita `C2I-E2N-0200-RO 1225`; la biblioteca ofrece
+la plaquita en el asiento del mango. El modelo detallado exportado está en
+`data/cad/estudio/estados-ciguenal-propuesta-A/reserva-local/CoroCut2-C2R-RS12-E2N-0200-RO.stp`.
+La biblioteca indica sección del mango de 12 mm, ancho de corte de 2 mm,
+radio de punta 1 mm y profundidad máxima de corte de 12 mm. Un radio de
+punta menor que R1,2 permite plantear el perfil sin equiparar los dos radios.
+Las fichas de Sandvik identifican el [portaherramientas](https://www.sandvik.coromant.com/en-gb/product-details?c=C2R-RS12-LE12DB)
+y la [plaquita](https://www.sandvik.coromant.com/en-gb/product-details?c=C2I-E2N-0200-RO%201225).
+El modelo comercial y sus dimensiones no acreditan por sí solos el acceso al
+conjunto del cigüeñal: una primera pose ensayada en Fusion presenta
+interferencias y no se adopta. La orientación, el acceso a ambos lados y los
+enlaces son hipótesis pendientes de definición, no fallos demostrados de la
+herramienta. La calidad y las condiciones deben contrastarse para 42CrMo4 +QT.
+
+Para evaluar su efecto en la planta sin atribuir a Sandvik un ciclo calculado,
+el [presupuesto exploratorio](../scripts/calcular_perfilado_hombros.py) añade
+ocho hombros con cuatro recorridos axiales de 1,5 mm y una entrada radial
+acumulada de 2,5 mm por hombro, repartida en cuatro incrementos de 0,625 mm.
+Usa 240 rpm, 0,05 mm/vuelta axial y
+0,025 mm/vuelta radial, además de retornos, posicionamientos y dos cambios de
+herramienta hipotéticos. Resultan 641 s/pieza adicionales y una carga de
+7.497 s/pieza con la preparación ya incluida: 111 puestos nominales o 132
+en la hipótesis de entradas y disponibilidad usada por el recuento. Se
+conserva además el ascenso de la estimación anterior como redundancia, de modo
+que no se presenta esta cifra como tiempo optimizado. Los recorridos, tiempos
+de maniobra y compatibilidad del conjunto con M-R1 no están verificados;
+el escenario no sustituye todavía los datos ni el recuento vigente.
+
 #### SDJCR inclinada 30° (descartada)
 
 Una criba alternativa en Fusion (script de captura retirado)
