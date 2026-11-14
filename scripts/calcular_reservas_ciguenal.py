@@ -20,6 +20,13 @@ def caso(nominal, variacion, localizacion, distorsion, saneado, acabado):
 
 def main():
     axial = datos.load(SOURCE, pointer="/nominal_axial_addition_mm")
+    volumen = datos.load(SOURCE, pointer="/candidate_volume_mm3")
+    caja = datos.load(SOURCE, pointer="/candidate_bbox_mm")
+    dimensiones = [caja[1][i] - caja[0][i] for i in range(3)]
+    volumen_envolvente = dimensiones[0] * dimensiones[1] * dimensiones[2]
+    relacion_forma = volumen / volumen_envolvente
+    if not 0.16 < relacion_forma <= 0.32:
+        raise ValueError("La relación de forma ha salido del intervalo S3 estudiado")
     diametro_objetivo = datos.load(TARGET, pointer="/ciguenal/main_journals/0/diameter_mm")
     diametro_munequilla = datos.load(TARGET, pointer="/ciguenal/crankpins/0/diameter_mm")
     diametro_preforma = 69.0  # Dimensión nominal de la preforma documentada.
@@ -43,6 +50,9 @@ def main():
             "correccion": "UNE-EN 10243-1:2000/AC:2005",
             "ficha_correccion": "https://plataforma-aenormas-aenor-com.unileon.idm.oclc.org/standard/UNE/N0034229",
             "estado": "Ambas fichas figuran vigentes en AENORmás; el visor de la corrección abrió el texto base y no permitió identificar sus cambios.",
+            "relacion_volumen_caja_cad": relacion_forma,
+            "volumen_caja_cad_mm3": volumen_envolvente,
+            "clasificacion_forma_estudio": "S3 para caja alineada con ejes CAD; no se ha demostrado que sea el paralelepípedo mínimo ni se ha definido matriz y partición.",
             "ejemplo_anexo_A3": "Cigüeñal de 28Mn6 y 18 kg, grupo S3, acero M1; para una distancia entre centros de 48 mm el ejemplo usa ±0,25 mm en grado E. No es tolerancia del caso ni sobrematerial.",
         },
         "apoyos_y_munequillas_radial": caso(radial, 0.3, 0.2, 0.1, 0.2, 0.3),

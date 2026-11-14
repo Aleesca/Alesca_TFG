@@ -165,6 +165,13 @@ sobrematerial ni la tolerancia de nuestro forjado de 42CrMo4. La ficha de la
 corrección aparece vigente, pero su lector abrió el texto base y no permitió
 identificar qué apartado modifica.
 
+Como clasificación geométrica de estudio, la preforma ocupa 3.899.069 mm³
+frente a 18.288.192 mm³ de su caja alineada con los ejes CAD; la relación
+0,213 cae en el intervalo S3 descrito en el apartado 4.4 de la norma base.
+La caja utilizada es una aproximación: no se ha demostrado que sea el
+paralelepípedo mínimo ni se ha definido la matriz o su partición. Por ello
+la clasificación no asigna automáticamente tolerancias a los hombros.
+
 Para estudiar la primera localización sobre el bruto se han comprobado dos
 envolventes anulares ideales coaxiales, de anchura 20 mm y radios 34,5–45 mm,
 centradas en x = −602 y −110 mm sobre los dos apoyos extremos Ø69. Cada una
