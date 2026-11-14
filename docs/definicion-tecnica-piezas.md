@@ -1,9 +1,10 @@
 # Definición técnica de culata, tapa de culata y cigüeñal
 
 **Objetivo del cigüeñal:** la pieza válida de referencia es el sólido original
-[Ciguenal.step](../data/cad/Ciguenal.step). La preforma nominal se describe en
-el [diseño de estudio](diseno-fabricacion-estudio.md#preforma-nominal-de-cigüeñal);
-la ruta detallada de mecanizado no está desarrollada en esta fase.
+[Ciguenal.step](../data/cad/Ciguenal.step). La preforma nominal y sus comprobaciones
+están en el [diseño de estudio](diseno-fabricacion-estudio.md#preforma-nominal-de-cigüeñal),
+y su ruta detallada `OP-10..OP-140` con concesión aprobada de galerías (`CIG-5`) y
+autorización de equilibrado (`CIG-6`) en [rutas de fabricación](rutas-fabricacion.md#cigüeñal).
 
 Estas fichas caracterizan las piezas del caso y separan lo medido, las decisiones de material y las propuestas de requisitos. No constituyen planos de fabricación liberados. Se mantienen piezas genéricas, sin asignar marca, modelo de motor o prestaciones. La tapa de culata entra como EN 1706 AC-46000-D-F, aluminio inyectado a alta presión en estado F. La ficha cierra la junta con la culata, los taladros de fijación, una sobremedida de 1,5 mm y el sólido de entrada que contiene la entrega. La pieza que apoya en la culata sigue siendo el sólido de entrega.
 

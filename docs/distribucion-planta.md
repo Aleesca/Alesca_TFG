@@ -1,21 +1,23 @@
 # Propuesta de organización espacial de la planta
 
-Esta propuesta organiza el mecanizado y el control de culatas y tapas de
-culata, sus almacenes y sus servicios. El cigüeñal permanece en el programa
-de producción, sin ruta detallada ni recuento de puestos en este documento.
-Conserva una conexión futura con montaje y ensayo del motor, que quedan
-fuera del desarrollo de esta fase. No incluye gimnasio, dimensionado de
-espacios o dotación industrial ni detalle de instalaciones contra incendios.
-Es una propuesta de relaciones entre áreas; no fija una implantación
-aprobada ni sustituye la elección del emplazamiento.
+Esta propuesta organiza el mecanizado, el tratamiento térmico local, el
+lavado y el control de culatas, tapas de culata y cigüeñales, sus almacenes
+y sus servicios. El bloque automático de `recuento-puestos.json` conserva el
+desglose de culata y tapa, mientras que las entradas de dimensionamiento del
+cigüeñal (`OP-10..OP-140`) se incorporan desde `ruta-tiempos-ciguenal.json`
+en la sección dedicada de este documento. Conserva una conexión futura con
+montaje y ensayo del motor, que quedan fuera del desarrollo de esta fase. No
+incluye gimnasio, dimensionado definitivo de espacios o dotación industrial
+ni detalle de instalaciones contra incendios. Es una propuesta de relaciones
+entre áreas; no fija una implantación aprobada ni sustituye la elección del
+emplazamiento.
 
-Las [rutas preliminares](rutas-fabricacion.md) desarrollan las precedencias,
-los controles, las esperas y las decisiones de calidad de culata y tapa.
-La tapa se incorpora como puesto propio de mecanizado y en el recuento;
-su montaje sobre la culata queda fuera. El esquema de este paso reúne esas
-dos familias.
-El [esquema consultable](../data/distribucion-planta/resultados/esquema-general.html)
-reúne los bloques y los dos diagramas de recorrido.
+Las [rutas de fabricación](rutas-fabricacion.md) desarrollan las precedencias,
+los controles, las esperas y las decisiones de calidad de culata, tapa y
+cigüeñal. La tapa y el cigüeñal entran como familias propias de mecanizado
+y recuento de puestos; su montaje conjunto sobre el motor queda fuera. El
+[esquema consultable](../data/distribucion-planta/resultados/esquema-general.html)
+conserva los bloques y recorridos base de la fase previa de dos familias.
 
 ## Envolvente provisional de la nave
 
@@ -53,13 +55,15 @@ registro de referencias de envolvente (`data/distribucion-planta/fuentes/envolve
 
 ## Criterio de organización
 
-Se propone una **distribución por familias de producto**. En este paso el
-esquema y el recuento desarrollan culata y tapa de culata. El cigüeñal sigue
-en el programa de 300.000 piezas buenas/año, sin puestos en este recuento.
-Los servicios de apoyo se comparten donde resulte conveniente. Dentro de cada
-familia desarrollada, los puestos seguirán la secuencia de sus operaciones.
-Las rutas fijan el orden de estudio, las transferencias de amarre y los
-controles de parada. Siguen abiertos los equipos, los tiempos y la implantación.
+Se propone una **distribución por familias de producto**. Las tres familias del
+programa (culata, tapa de culata y cigüeñal) operan para **300.000 piezas
+buenas/año por familia**, conservando `recuento-puestos.json` para culata y tapa
+e incorporando los puestos y cargas del cigüeñal (`OP-10..OP-140`) desde
+`ruta-tiempos-ciguenal.json`. Los servicios de apoyo se comparten donde resulte
+conveniente, manteniendo segregación estricta entre aluminio y acero. Dentro de
+cada familia, los puestos siguen la secuencia de sus operaciones; las rutas fijan
+precedencias, transferencias de amarre y controles de parada. Siguen abiertos
+los proveedores de equipos y la implantación detallada de planta.
 
 La búsqueda con Exa encontró precedentes que apoyan estudiar esta arquitectura:
 
@@ -83,17 +87,16 @@ afirmar que una forma geométrica sea siempre la mejor.
 ## Layout general propuesto
 
 Como primera alternativa se adopta un flujo legible de entrada a salida, con
-las dos familias en paralelo. Se distinguen cuatro relaciones principales:
+las tres familias en paralelo. Se distinguen cuatro relaciones principales:
 
 1. **Entrada de materiales:** descarga, recepción, identificación, comprobación
    y liberación; después, almacenamiento de preformas por familia.
-2. **Transformación:** producción de culatas y de tapas de culata, con
-   lavado y controles donde los requiera cada ruta. La familia de cigüeñal
-   permanece en el programa y no tiene bloque de puestos en este esquema.
+2. **Transformación:** producción de culatas, tapas de culata y cigüeñales,
+   con tratamiento local, lavado y controles donde los requiera cada ruta.
 3. **Salida:** liberación del producto, protección y embalaje, almacén de
    producto terminado y preparación de expediciones.
 4. **Personas y apoyo:** acceso público y de personal separado del movimiento
-   de mercancías; servicios técnicos conectados con ambas familias.
+   de mercancías; servicios técnicos conectados con las tres familias.
 
 El esquema es funcional y se puede girar o adaptar a la parcela. Su dibujo no
 representa norte geográfico ni proporciones de superficie.
@@ -101,10 +104,10 @@ representa norte geográfico ni proporciones de superficie.
 | Área | Ubicación relativa propuesta | Relación que interesa conservar |
 | --- | --- | --- |
 | Recepción de materiales | En el extremo de entrada del flujo industrial, junto al acceso de mercancías | Conectar descarga, comprobación y almacén de preformas sin atravesar producto terminado |
-| Preformas y suministros | Entre recepción y entradas de las dos familias | Posiciones identificadas por familia y estado; abastecimiento sencillo a producción |
+| Preformas y suministros | Entre recepción y entradas de las tres familias | Posiciones identificadas por familia y estado; abastecimiento sencillo a producción |
 | Retornables | Próximos a recepción y a la devolución al transporte | Recorrido propio de inspección y acondicionamiento; separar vacíos de piezas disponibles |
-| Producción de culatas | Un bloque longitudinal propio | Secuencia coherente y accesos a herramientas, mantenimiento y controles |
-| Producción de cigüeñales | Sin bloque en este esquema | La ruta detallada no está desarrollada; no se dibuja una línea ni se le asignan puestos |
+| Producción de culatas | Un bloque longitudinal propio (aluminio) | Secuencia coherente y accesos a herramientas, mantenimiento y controles |
+| Producción de cigüeñales | Un bloque longitudinal propio (acero +QT) en paralelo, separado del aluminio | Flujo `OP-20..OP-140` con inducción/CBN/equilibrado, cunas no abrasivas sobre apoyos rectificados y segregación de viruta y fluidos ferrosos |
 | Lavado y control de liberación | En cada ruta, próximos a su salida cuando se trate del lavado o control final | Proteger la pieza limpia antes de almacenarla o expedirla; no duplicar controles integrados |
 | Metrología y calidad | Próximas a ambas familias, en un recinto protegido | Reducir desplazamientos de muestras y alejar la medición de vibraciones, suciedad y perturbaciones térmicas |
 | No conformes y cuarentena | Posiciones controladas junto al punto donde se detecta el material | Separar estados de calidad; impedir que se consuma o expida material pendiente de decisión |
@@ -144,20 +147,26 @@ flowchart LR
     R[Recepción y comprobación] --> A[Preformas liberadas por familia]
     A --> C[Culata: mecanizado, desbarbado, lavado y control]
     A --> K[Tapa de culata: mecanizado, desbarbado, lavado y control]
+    A --> CG["Cigüeñal (acero +QT): OP-20..OP-140 (torno, taladrado, inducción, CBN, equilibrado y control)"]
     C --> P[Producto liberado, protección y almacén]
     K --> P
+    CG --> P
     P --> E[Expedición]
     P -. Interfaz futura .-> F[Montaje y ensayo fuera de esta fase]
     T[Herramientas, mantenimiento y salas técnicas] -. Apoyo .-> C
     T -. Apoyo .-> K
+    T -. Apoyo .-> CG
     C -. Muestras .-> Q[Calidad y metrología protegida]
     K -. Muestras .-> Q
-    C -. Corrientes segregadas .-> W[Virutas, fluidos y residuos: borde de servicio]
-    K -. Corrientes segregadas .-> W
+    CG -. Muestras .-> Q
+    C -. Corrientes aluminio .-> W[Virutas, fluidos y residuos segregados: borde de servicio]
+    K -. Corrientes aluminio .-> W
+    CG -. Corrientes acero y aceite CBN .-> W
     V[Acceso público] --> O[Recepción de visitas, oficinas y despachos]
     H[Acceso de personal] --> S[Vestuarios, aseos, comedor y primeros auxilios]
     S -. Circulación peatonal y accesos controlados .-> C
     S -. Circulación peatonal y accesos controlados .-> K
+    S -. Circulación peatonal y accesos controlados .-> CG
 ```
 
 Las rutas de fabricación desarrollan las retenciones y retornos omitidos en
@@ -186,27 +195,28 @@ punto y su tratamiento; el esquema no acredita que esos cruces estén resueltos.
 
 ## Apoyos compartidos y efectos de las rutas
 
-Las rutas conservan dos flujos productivos. Compartir una función auxiliar no
-convierte máquinas de funciones distintas en recursos intercambiables.
+Las rutas conservan tres flujos productivos separados por familia (culata,
+tapa y cigüeñal). Compartir una función auxiliar no convierte máquinas de
+funciones distintas ni corrientes de aluminio y acero en recursos intercambiables.
 
 | Función | Propuesta para este paso | Condición o efecto sobre los bloques |
 | --- | --- | --- |
 | Recepción, expedición y administración logística | Servicios comunes con posiciones diferenciadas por familia y estado | Entrada y salida pueden pertenecer a un mismo conjunto logístico; deben tener recorridos y zonas de preparación distinguibles |
-| Metrología, auditorías y gestión de calidad | Apoyo común protegido; controles de proceso junto a su operación | El transporte de muestras no obliga a llevar cada pieza al laboratorio; los controles integrados se contabilizan una sola vez |
+| Metrología, auditorías y gestión de calidad | Apoyo común protegido; controles de proceso junto a su operación | El transporte de muestras no obliga a llevar cada pieza al laboratorio; los controles integrados (p. ej. paso brida en OP-140) se contabilizan una sola vez |
 | Herramientas, útiles, repuestos y mantenimiento | Organización común, con preparación específica por familia | Comprobar demanda de atención y acceso de intervención; no se fija plantilla ni se presupone que todos los útiles sean comunes |
-| Lavado final | Líneas dedicadas de las rutas desarrolladas: individual para culata y por lotes de cuatro para la tapa | No fusionarlas por proximidad. El lavado por lotes de tapa introduce una espera candidata de formación de lote y una descarga agrupada antes del control |
-| Limpieza de conductos | Incluir la limpieza interior en la función de lavado y su comprobación antes de liberar | Resolver accesos y método para los conductos aprobados; no dar por limpia la pieza solo por lavar su exterior ni asignar una estación nueva |
-| Inducción y rectificado del cigüeñal | Fuera de las rutas desarrolladas de este paso | No se colocan puestos ni se fija aquí la precedencia mientras la ruta del cigüeñal siga abierta |
-| Electricidad, aire, refrigeración, fluidos y filtración | Estudiar redes comunes y auxiliares locales por separado | La compatibilidad de fluidos, contaminación, cargas y mantenimiento decide qué se centraliza; todavía no se selecciona una central de fluidos común |
-| Virutas, residuos, retornables y cuarentena | Gestión común, con segregación física e identificación | Aluminio, acero, corrientes de fluidos y estados de calidad conservan su separación; la cuarentena puede estar distribuida junto a los puntos de detección |
-| Servicios al personal y oficinas | Bloque común ligado a accesos peatonales | La relación con ambas familias se realiza por circulación protegida y accesos controlados |
+| Lavado final | Líneas dedicadas por familia: individual para culata, lote de cuatro para tapa y lavado dirigido para cigüeñal (`OP-120`) | No fusionar aluminio y acero por proximidad ni mezclar baños. El lavado por lotes de tapa introduce espera de formación de lote |
+| Limpieza de conductos | Incluir la limpieza interior en la función de lavado y su comprobación antes de liberar | Resolver accesos y boquillas dirigidas en galerías `CIG-5` (`≤ 1,5 mg` residual); no dar por limpia la pieza solo por lavar su exterior |
+| Inducción, revenido, CBN y equilibrado del cigüeñal | Células dedicadas en la secuencia del cigüeñal (`OP-70`, `OP-80`, `OP-90`, `OP-130`) | Requieren extracción térmica/vapores de temple polimérico, filtración dedicada de aceite/lodos CBN y cunas no abrasivas; `OP-95` superacabado queda como reserva condicional si `Ra > 0,25 µm` |
+| Electricidad, aire, refrigeración, fluidos y filtración | Estudiar redes comunes y auxiliares locales por separado | La compatibilidad de fluidos (aceite CBN vs. taladrina de aluminio), contaminación y cargas decide qué se centraliza; todavía no se selecciona una central común |
+| Virutas, residuos, retornables y cuarentena | Gestión común, con segregación física e identificación | Aluminio, acero +QT, lodos de rectificado y estados de calidad conservan su separación; la cuarentena puede estar distribuida junto a los puntos de detección |
+| Servicios al personal y oficinas | Bloque común ligado a accesos peatonales | La relación con las tres familias se realiza por circulación protegida y accesos controlados |
 
-El contraste de rutas añade al esquema las retenciones de calidad de culata
-y tapa. En culata no aparece una estación de instalación de asientos o guías.
-No resulta necesario unir las familias mediante una operación productiva
-común. El lavado por lotes y la inducción del cigüeñal no entran en este
-esquema: su ruta detallada queda abierta. Esto mantiene flujos separados por
-familia desarrollada, sin acreditar su rendimiento.
+El contraste de rutas añade al esquema las retenciones de calidad (`PC-CIG-1` a
+`PC-CIG-8`, culata y tapa). No resulta necesario unir las familias mediante una
+operación productiva común. Todas las familias tienen ruta desarrollada (`culata`,
+`tapa`, `cigüeñal`); esto mantiene flujos separados por familia para alimentar la
+simulación y la implantación detallada, sin acreditar todavía la capacidad final
+de la nave.
 
 ## Puestos de las rutas
 
@@ -391,6 +401,32 @@ programa sin revisar el conjunto de funciones y su implantación. La
 simulación estudiará variabilidad, disponibilidad, colas y producción;
 no convierte la reserva espacial en una distribución construida.
 
+## Entradas de dimensionamiento para el cigüeñal
+
+El bloque automático anterior pertenece exclusivamente al script de culata y tapa (`recuento-puestos.json`). Las entradas equivalentes para dimensionar el bloque del cigüeñal proceden de `data/fabricacion/resultados/ruta-tiempos-ciguenal.json` y `data/fabricacion/resultados/mecanica-ciguenal.json` (`300.000` buenas/año, apertura `5.640 h/año`, takt `67,68 s/pz`, `η = 0,9906`, `A = 0,85`, `303.461` entradas/año):
+
+| Recurso funcional | Operaciones | Carga eq., s/pz | Operario, s/pz | Nominal | Condicionado (`η, A`) | Rango `[0,80×..1,35×]` |
+| --- | --- | ---: | ---: | ---: | ---: | --- |
+| `recepcion_ciguenal` | OP-10 | 124,50 | 110,0 | 2 | 3 | `2..3` |
+| `torno_pistas_OP20` | OP-20 | 55,20 | 18,0 | 1 | 1 | `1..2` |
+| `turn_mill_OP30_40_50` | OP-30, OP-40, OP-50 | 215,80 | 27,0 | 4 | 4 | `4..6` |
+| `centro_taladrado_OP60_110` | OP-60, OP-110 | 173,39 | 30,0 | 3 | 4 | `3..5` |
+| `celda_induccion_OP70` | OP-70 | 77,20 | 15,0 | 2 | 2 | `2..2` |
+| `horno_revenido_OP80` | OP-80 (`36` pz/cesta) | 140,60 | 10,0 | 3 | 3 | `2..4` |
+| `rectificadora_cbn_OP90` | OP-90 | 191,50 | 18,0 | 3 | 4 | `3..5` |
+| `torno_extremos_OP100` | OP-100 | 68,90 | 15,0 | 2 | 2 | `1..2` |
+| `desbarbado_lavado_OP120` | OP-120 | 150,60 | 75,0 | 3 | 3 | `3..4` |
+| `equilibradora_OP130` | OP-130 | 64,90 | 15,0 | 1 | 2 | `1..2` |
+| `control_final_OP140` | OP-140 (incl. 30 s brida) | 97,50 | 96,0 | 2 | 2 | `2..3` |
+| **Total línea cigüeñal** | **OP-10..OP-140** | **1.360,09** | **429,0** | **26** | **30** | **`22..40`** |
+
+Condiciones mecánicas y físicas de implantación para la fase de simulación y selección de máquinas:
+
+- **Cuellos de botella y reserva condicional:** `turn_mill_OP30_40_50` (`215,80 s/pz`), `rectificadora_cbn_OP90` (`191,50 s/pz`) y `centro_taladrado_OP60_110` (`173,39 s/pz`). Si `OP-90` no garantiza de forma estable `Ra ≤ 0,25 µm`, se incorpora `OP-95` superacabado (`+1` unidad condicional) sin consumir los `0,30 mm` de rectificado ni duplicar tiempo en `OP-90`.
+- **Envolventes geométricas de giro y pieza:** sólido acabado `726,70 × 152 × 160 mm` (`27,69 kg`; entrada forjada `30,413 kg`). El sólido de revolución de la preforma exige volteo mínimo libre de **Ø160 mm** sobre eje principal y **Ø248 mm** sobre ejes excéntricos de muñequilla (`z = ±44 mm`), al que deberá sumarse el voladizo radial de garras y útiles cuando se seleccionen torno y rectificadora.
+- **Segregación y manipulación:** virutas y taladrinas ferrosas de acero `42CrMo4 +QT`, vapores/extracción de inducción (`OP-70`), aceite/lodos CBN (`OP-90`) y lavado de alta presión de galerías `CIG-5` (`OP-120`, objetivo `≤ 5 mg` pieza / `≤ 1,5 mg` galerías) permanecen físicamente separados de los circuitos de aluminio de culata y tapa; tras `OP-90` el transporte y almacenamiento intermedio usan cunas no abrasivas sobre apoyos principales.
+- **Equilibrado y hornos:** `OP-80` opera por cestas de `36` piezas (`5.040,6 s/cesta` en ciclo de horno, `6.260,09 s` / `104,33 min` de residencia física total de serie); `OP-130` ejecuta medición bifásica (`≤ 15,0 g·mm/plano`) y corrección radial autorizada (`Ø8–Ø12 mm`) exclusivamente sobre los arcos exteriores `Ø160 mm` de contrapesos (`F017/F027/F055/F065` y `F029/F039/F045/F048`, ligamento `≥ 8 mm` a galerías).
+
 ## Forma del flujo y orientación
 
 Se propone **I como esquema inicial** por la claridad de la relación
@@ -407,7 +443,7 @@ de su forma el número de máquinas o trabajadores.
 | Relación que se compara | I: avance de entrada a salida | U: retorno hacia un mismo frente logístico |
 | --- | --- | --- |
 | Recepción y expedición | Extremos funcionales distintos; requieren conexión exterior entre ambos o un conjunto logístico que los atienda | Próximas en un frente, con descarga, carga y preparación separadas |
-| Dos familias | Secuencias en paralelo con salida al extremo de liberación | Cada familia necesita su propio retorno; no se propone cruzar una con la otra para cerrar la U |
+| Familias en paralelo | Secuencias separadas con salida al extremo de liberación | Cada familia necesita su propio retorno; no se propone cruzar aluminio y acero ni líneas distintas para cerrar la U |
 | Producto limpio y entrada | La separación entre extremos facilita distinguirlos en el esquema | La proximidad exige resolver entradas, terminado, retornables y esperas sin invadir zonas ajenas |
 | Apoyos | Acceso lateral a lo largo de las secuencias; comprobar distancia a operaciones alejadas | La posición interior o exterior de los apoyos debe mantener accesos y retirada de equipos; no se supone que el hueco interior esté disponible |
 | Calidad y residuos | Retenciones locales y recogida hacia el borde técnico | Retenciones y recogida deben conservar un acceso que no quede encerrado por los dos brazos |
@@ -425,7 +461,7 @@ parcela elegida. Se propone resolverla por este orden:
 
 1. Situar el frente logístico hacia el acceso de mercancías y el frente de
    personas hacia el acceso peatonal.
-2. Mantener las dos familias conectadas a entrada y salida y conservar la
+2. Mantener las tres familias conectadas a entrada y salida y conservar la
    interfaz futura de productos liberados.
 3. Ajustar oficinas, comedor y huecos de iluminación a soleamiento, vistas y
    confort; separar tomas de aire de focos contaminantes según los vientos
@@ -452,14 +488,16 @@ las relaciones funcionales del esquema conceptual.
 ## Decisiones y datos pendientes
 
 **Decisiones del caso que se conservan:** alcance, materiales y condición de
-entrada de culata y tapa, y exclusión del montaje de la culata. El cigüeñal
-conserva el sólido de referencia y el material 42CrMo4 +QT; su ruta detallada
-no está desarrollada. Sus documentos dueños están enlazados en las
-[rutas](rutas-fabricacion.md#base-del-caso).
-**Propuestas de este paso:** dos flujos por familia, I inicial, U como
-contraste, apoyos comunes condicionados y frentes logístico, público y de
-servicio diferenciados. **Supuesto espacial:** la envolvente provisional,
-sin superficie asignada por área ni comprobación de suficiencia.
+entrada de culata, tapa y cigüeñal (`42CrMo4 +QT`), y exclusión del montaje del
+motor. Las tres familias disponen de ruta desarrollada y recuento de puestos
+reproducible (`recuento-puestos.json` para culata y tapa; `ruta-tiempos-ciguenal.json`
+para los `26` nominales / `30` condicionados `[22..40]` de `OP-10..OP-140`).
+Sus documentos dueños están enlazados en las [rutas](rutas-fabricacion.md#base-del-caso).
+**Propuestas de este paso:** tres flujos separados por familia (con segregación de
+aluminio y acero), I inicial, U como contraste, apoyos comunes condicionados y
+frentes logístico, público y de servicio diferenciados. **Supuesto espacial:**
+la envolvente provisional, sin superficie definitiva asignada por área ni simulación
+de planta cerrada.
 
 | Pendiente | Qué debe resolver | Qué puede cambiar |
 | --- | --- | --- |

@@ -9,10 +9,11 @@ Cada bloque puede contener varias operaciones
 y amarres; una flecha no representa un transportador elegido.
 
 El documento reúne las rutas de [culata](#culata), [tapa de culata](#tapa-de-culata)
-y la secuencia conceptual de [cigüeñal](#cigüeñal). La tapa se mecaniza como pieza independiente;
-montarla sobre la culata queda fuera de esta fase. La definición de ruta
-del cigüeñal sobre [Ciguenal.step](../data/cad/Ciguenal.step) se desarrolla
-abajo como secuencia conceptual, aún sin ciclo ni capacidad acreditados.
+y [cigüeñal](#cigüeñal). La tapa se mecaniza como pieza independiente;
+montarla sobre la culata queda fuera de esta fase. La ruta del cigüeñal sobre
+[Ciguenal.step](../data/cad/Ciguenal.step) y la concesión de galerías `CIG-5`
+aprobada por el usuario desarrollan abajo la secuencia `OP-10` a `OP-140`,
+controles, tiempos y sensibilidad reproducibles.
 
 Los enlaces remiten a datos, comprobaciones o fuentes que justifican lo escrito.
 La decisión y su límite se explican aquí; consultar una referencia permite
@@ -36,9 +37,10 @@ apartados de materiales y tratamientos, registra las decisiones del usuario:
   guías, válvulas, levas, tapa ni colector. Fundición y condición térmica de
   entrada pertenecen al proveedor.
 - **Cigüeñal:** la pieza de referencia es [Ciguenal.step](../data/cad/Ciguenal.step)
-  en acero forjado 42CrMo4 +QT; la secuencia conceptual parte de una
-  [preforma nominal](diseno-fabricacion-estudio.md#preforma-nominal-de-cigüeñal),
-  sin utillaje, parámetros ni tiempos definidos.
+  en acero forjado 42CrMo4 +QT; la ruta nominal `OP-10` a `OP-140` parte de la
+  [preforma nominal adoptada](diseno-fabricacion-estudio.md#preforma-nominal-de-cigüeñal)
+  e incorpora la concesión de cuatro taladros rectos pasantes `Ø5 mm` en `CIG-5`
+  y corrección radial de equilibrado en los arcos `Ø160 mm` de contrapesos (`OP-130`).
 
 Los identificadores CUL remiten a los bloques de
 producción preliminar (`data/emplazamiento/produccion-preliminar.json`).
@@ -240,19 +242,84 @@ entre el archivo y el documento abierto. La masa del acabado no es la del
 forjado. Las referencias A, B y C de la ficha describen la geometría; no son
 datums de fabricación o inspección aprobados.
 
-La secuencia siguiente organiza las funciones y sus precedencias para estudiar
-la pieza. Los pasos pueden requerir varios amarres o máquinas. No representan
-una ruta ejecutable, ni incorporan los tiempos o equipos del cribado preliminar.
+La ruta nominal `OP-10` a `OP-140` cubre las 176 caras del sólido (`60` mecanizadas,
+`24` interiores bajo la concesión aprobada de cuatro taladros rectos pasantes `Ø5 mm`
+sin tapones y `92` conservadas del forjado incluidos los 17 collares `Ø71 mm`).
+Cada operación parte de un estado previo verificado y solo utiliza referencias ya creadas:
 
-| Orden | Función de proceso | Transferencia y control antes de continuar |
-| --- | --- | --- |
-| 1 | Recibir forjado 42CrMo4 +QT, identificar lote, condición e integridad y verificar la reserva en las superficies a mecanizar. | Retener si no se acredita material, estado, geometría de entrada o integridad. La preforma es nominal; sus variaciones y zonas de apoyo aún no se han establecido. |
-| 2 | Crear referencias de proceso y desbastar las superficies exteriores, apoyos, muñequillas, extremos y caras según la reserva disponible. | Definir apoyos y sujeción sobre zonas accesibles del forjado; comprobar transferencia y reserva para acabado. La excentricidad de las muñequillas exige acceso y posicionamiento propios. |
-| 3 | Semiacabar las superficies funcionales y mecanizar los agujeros de brida; resolver la obtención de las comunicaciones de lubricación. | Verificar geometría, acceso y rebabas. La geometría de las galerías se trata en la restricción siguiente: no se asigna una broca recta a sus paredes curvas. |
-| 4 | Aplicar el endurecimiento local por inducción elegido para el caso; controlar su efecto sobre la pieza. | El +QT es condición de entrada y no sustituye una especificación de capa. Se fijan abajo objetivos de estudio para la capa acabada y los controles; la extensión, el presupuesto de rectificado y la receta necesitan desarrollarse. |
-| 5 | Acabar las superficies funcionales, incluidos apoyos y muñequillas, y controlar diámetros, forma, posición y radios. | Elegir rectificado y secuencia de acabado una vez definidas tolerancias, sobrematerial y acceso a hombros y acuerdos. No se infiere capacidad de máquina de la longitud de la pieza. |
-| 6 | Desbarbar, lavar, aclarar, drenar y secar; inspeccionar también las comunicaciones internas accesibles. | Definir acceso, extracción y límites de limpieza; la inspección exterior no acredita limpieza interior. Retener si no se puede verificar. |
-| 7 | Control final y equilibrado según especificación, identificación y protección para entrega. | Definir referencias metrológicas, conjunto y régimen de equilibrado, zonas autorizadas de corrección y límites de aceptación antes de liberar. |
+### Fichas de operaciones y transferencias (`OP-10` a `OP-140`)
+
+| OP | Máquina funcional | Estado previo → posterior | Referencias, sujeción y arrastre | Herramienta, condiciones y secuencia | Control de transferencia |
+| :---: | --- | --- | --- | --- | --- |
+| `OP-10` | Puesto de recepción y END (`CIG-R`) | Bruto `42CrMo4 +QT` (`30,413 kg`, `3.899.069 mm³`) → Preforma liberada | Sin amarre de corte; cuna de recepción por colada y lote (`UNE-EN 10204:2006 3.1`). | Control documental, dureza `HBW 100 %`, reservas (`CIG-R`), END MT/UT y probeta sacrificable por lote. | **PC-CIG-1:** retener lote si falla `+QT`, integridad o reserva mínima (`L+U ≤ y ≤ H−U`). |
+| `OP-20` | Torno de preparación de pistas | Bruto `Ø69 mm` en apoyos → Tres pistas `Ø64,8 × 20 mm` en `x = −355, −602, −110 mm` | Garras sobre bruto `Ø69` en `−602` y `−110` para `−355`; luego sobre pista `−355` y bruto `−110` para `−602`; finalmente sobre `−355` y `−602` para `−110`. | Placa de torneado `ISO P` (`P2.5.Z.HT` hipótesis `vc = 180 m/min`, `ap = 2,1 mm`, `fn = 0,25 mm/rev`). Entrada radial/axial, desbaste de pista de `20 mm`, retirada. | Comprobar diámetro `Ø64,8 ± 0,05 mm` y salto de pistas (`0,40 mm` radiales conservados para distorsión y CBN). |
+| `OP-30` | Torno multi-eje / turn-mill *(compartido con `OP-40` y `OP-50`)* | Tres pistas `Ø64,8 mm` → Resto de 5 apoyos a `Ø64,8 mm`, hombros `0,5 mm` axial y acuerdos `R1,5` con reserva | Amarre sobre pistas `Ø64,8` de `−602` y `−110` con luneta en pista central `−355` (flecha `1,295 µm` vs `10,238 µm` sin luneta). | Torneado en eje principal (`vc = 180 m/min`, `fn = 0,25 mm/rev`); desbaste y semiacabado sin tocar los `0,40 mm` finales de pistas ni los collares `Ø71`. | Verificar anchuras previas de hombros y reserva radial `≥ 0,40 mm` en los 5 apoyos. |
+| `OP-40` | El mismo turn-mill *(2 fases excéntricas, husillo parado al indexar)* | Apoyos `Ø64,8 mm`; muñequillas `Ø65 mm` → 4 muñequillas a `Ø60,8 mm` y acuerdos/hombros con reserva; eje `C` fijado | Apoyos `Ø64,8` en extremos; **arrastre mecánico positivo obligatorio** en brazo/contrapeso o doble agarre sincronizado (`177,59 N·m` peor caso en `e = 44 mm`). | Fresado exterior por disco (`ap = 2,1 mm`, `fz = 0,18 mm`, corredores `34 mm` verificados en Fusion sin colisión). Secuencia: fase `0°` (`F163/F103`), parada, indexado `180°` (`F147/F125`), retirada. | **PC-CIG-2:** comprobar `Ø60,8 mm`, excentricidad `44,0 mm` y fase `0°/180°` antes de `OP-50`. |
+| `OP-50` | El mismo turn-mill *(eje principal, sin desmontar)* | Apoyos `Ø64,8`, muñequillas `Ø60,8` → Brida `F003`, nariz `F069`, cono `F067` y hombro `F068` a cota de semiacabado (`0,30 mm` acabado); extremos con reserva `3 mm` | Apoyos `Ø64,8`; eje de fase ya materializado en muñequillas semiacabadas. | Torneado CNC con despeje previo del anillo `x ∈ [−76; −75]`, `r ∈ [18; 30] mm` en `F068` (elimina colisión de soporte en `F068–F069`); descarga final del turn-mill. | Verificar `0,30 mm` de acabado en brida/nariz/cono y despeje en `F068` antes de liberar del torno. |
+| `OP-60` | Centro de taladrado *(compartido con `OP-110`)* | Semiacabado `Ø64,8 / Ø60,8 mm` → 4 taladros rectos pasantes `CIG-5` `Ø5 mm` sin tapones | Pistas `Ø64,8`, tope axial provisional y una muñequilla para fase `C`. Bocas en material que `OP-90` rebajará `0,40 mm`. | Fresado breve de 4 asientos planos en muñequilla (`12 s`), broca integral [CoroDrill® 865 `Ø5 mm`](https://www.industrysourcing.com/article/boosting-production-inclined-oil-holes-crankshafts?email=%5BEMAIL%5D) (`vc = 80 m/min`, `f = 0,22 mm/rev`, recorrido `128,8 / 121,3 mm` + `6,5 mm`). | **PC-CIG-3:** verificar paso libre con galga/aire en las 4 redes y ausencia de desviación/rotura de broca; retener si falla. |
+| `OP-70` | Celda de inducción *(útil propio)* | Semiacabado con galerías taladradas → Capa endurecida en 9 pistas (`F174, F155, F139, F111, F095, F163, F147, F125, F103`) | Muñones libres en caliente sobre útil dedicado de inducción (no reutiliza amarre de torno ni suma peso a lunetas). | Inductores dedicados con guarda `1,5–2,5 mm` respecto a acuerdos `R1,5` y ducha polimérica; brida y nariz fuera de inducción. | **PC-CIG-4:** control de receta/energía por pista y ausencia de grietas térmicas antes del horno. |
+| `OP-80` | Horno de revenido *(lote de 36 piezas)* | Piezas templadas superficialmente → Tensiones aliviadas (`≥53 HRC` final objetivo) | Cestas de 36 piezas con separadores que protegen apoyos. | Ciclo térmico `150–180 °C`, `60 min` de meseta (`4.500 s` horno + `540 s` carga/descarga = `140,6 s/pz` eq.) y enfriamiento en aire. | **PC-CIG-5:** dureza por pieza (`≥53 HRC` objetivo tras rectificado), ausencia de fisuras y alabeo pre-rectificado (`< 0,10 mm` presupuesto). |
+| `OP-90` | Rectificadora CNC CBN *(+ `OP-95` condicional si `Ra > 0,25 µm`)* | Semiacabado `Ø64,8 / Ø60,8 mm` revenido → Apoyos `Ø64,000`, muñequillas `Ø60,000`, hombros y `17` acuerdos `R1,5` | Arrastre y puntos de amarre sobre pistas con **luneta obligatoria** sobre apoyo existente. | Muela CBN `Ø500 mm` con esquinas perfiladas `R1,5 mm` (ancho `34 / 41 mm` verificado en Fusion). Secuencia `US6878043B1`: desbaste apoyos → desbaste muñequillas → acabado muñequillas → acabado apoyos los últimos. | **PC-CIG-6:** diámetro, redondez `≤ 0,005`, conicidad `≤ 0,010`, excentricidad `44±0,02`, fase `±0,05°`, `R1,5` y `Ra ≤ 0,25 µm` (`OP-95` superacabado aparte si supera `0,25 µm`, sin consumir los `0,30 mm`). |
+| `OP-100` | Torno de acabado de extremos | Apoyos y muñequillas rectificados; extremos con `3 mm` → Longitud `726,70 mm`, brida `Ø152`, nariz `Ø32`, cono `F067`, rincón `F068–F069` | Amarre en pinzas protegidas sobre apoyos rectificados `F174/F095` (`Ø64,000`) y cara axial intermedia. | Refrentado a `x = −656,7` y `+70 mm` (`3 mm` por extremo); acabado de brida, nariz, cono y rincón vivo `F068–F069` con placa `r_ε = 0,20 mm` (`ISO 13715 [0;+0,20] mm`). | Comprobar longitud total `726,70 ± 0,20 mm`, perfil de cono `F067`, `F068` y ausencia de rebaba/intrusion en `F069`. |
+| `OP-110` | El mismo centro de `OP-60` *(2.º programa, mismo útil si brida y bocas libres)* | Brida refrentada a `16,70 mm` (`F002/F170`) → 10 agujeros pasantes `Ø10 ± 0,075 mm` en `Ø119 mm` | Datum `A` en apoyos rectificados `F174/F095`, `B` en `F002` y `C` en `F163` (libre acceso de 10 entradas/salidas). | Broca Nachi `AQRVDS Ø10 mm` (`2.500 rpm`, `840 mm/min`, soluble). Reutiliza `46,122 s` incrementales de `taladrado-brida-ciguenal.json` + `25 s` carga/palpado. | Auditoría primera pieza y c/20 piezas (`Ø10`, posición `Ø0,20 mm`, `Ra ≤ 3,2 µm`); `30 s` de paso manual contabilizados en `OP-140`. |
+| `OP-120` | Puesto de desbarbado + lavadora técnica | Pieza mecanizada completa → Aristas `ISO 13715`, bocas `[−0,30;−0,05] mm`, residuo `≤ 5,0 mg` | Cuna de apoyo protegido sin contacto metálico en muñones acabados. | Desbarbado mecánico/cepillado de `8` bocas `CIG-5`, `20` bocas de brida y aristas exteriores; lavado dirigido por boquillas en galerías, aclarado y secado térmico. | **PC-CIG-7:** inspección visual exterior e interior por boroscopio `100 %`; auditoría gravimétrica/granulométrica `ISO 16232` por lote (`≤ 1,5 mg` en galerías). |
+| `OP-130` | Equilibradora dinámica bifásica + taladro radial | Pieza limpia y seca → Desequilibrio residual `≤ 15,0 g·mm/plano` | Apoyo sobre rodillos protegidos en apoyos `F174/F095` y lectura angular de fase `C`. | Medición en 2 planos + taladrado radial autorizado `Ø8–12 mm` solo en arcos exteriores `Ø160 mm` de contrapesos (`F017/F027/F055/F065`, `F029/F039/F045/F048`, ligamento `≥ 8 mm` a `CIG-5`), desbarbado y re-lavado puntual. | Repetir medición bifásica tras corrección; retener si no alcanza `≤ 15,0 g·mm/plano` o invade zona prohibida. |
+| `OP-140` | Puesto de control final y protección | Pieza equilibrada y limpia → Pieza liberada, aceitada y en bastidor (o retenida/rechazada) | Cunas no abrasivas conservando trazabilidad de lote y pieza. | Incluye los `30 s` manuales de paso/aspecto de los 10 taladros de brida, comprobación final `100 %` en línea, marcaje láser/punteado en brazo autorizado, aceite anticorrosivo y capuchones en apoyos y bocas. | **PC-CIG-8:** liberación formal si todos los `PC-CIG` y auditorías CMM/metalografía/limpieza del lote están conformes; segregar no conformes. |
+
+### Controles de parada, cuarentena y flujo de calidad (`PC-CIG-1` a `PC-CIG-8`)
+
+Toda parada separa inmediatamente pieza **conforme**, **retenida** (cuarentena física identificada junto al punto de detección) o **rechazada** (segregada fuera del flujo). No se autoriza recuperación silenciosa ni liberación por promedio:
+
+```mermaid
+flowchart TD
+    IN[Preforma 42CrMo4 +QT y cert. 3.1] --> PC1{PC-CIG-1: Recepción OP-10\nHBW 100%, reservas, MT/UT}
+    PC1 -- Conforme --> M1[OP-20 a OP-50: Pistas y semiacabado]
+    PC1 -- No conforme --> Q1[Retención/Rechazo de lote en recepción]
+    M1 --> PC2{PC-CIG-2: Pistas, Ø60,8, fase C}
+    PC2 -- Conforme --> OP60[OP-60: 4 galerías CIG-5 Ø5]
+    PC2 -- Desviado --> Q2[Cuarentena / ajuste previo]
+    OP60 --> PC3{PC-CIG-3: Paso libre galerías}
+    PC3 -- Conforme --> OP70[OP-70 y OP-80: Inducción + Revenido]
+    PC3 -- Obstruida / rotura --> REJ[Rechazo / análisis de causa]
+    OP70 --> PC4{PC-CIG-4 y PC-CIG-5:\nReceta, >=53 HRC, sin fisuras, alabeo}
+    PC4 -- Conforme --> OP90[OP-90: Rectificado CBN]
+    PC4 -- Fisura o alabeo > límite --> REJ
+    OP90 --> PC6{PC-CIG-6: Ø64/Ø60, redondez,\nexcentricidad, fase, R1,5, Ra<=0,25}
+    PC6 -- Ra > 0,25 um con Ø en cota --> OP95[OP-95 condicional: Superacabado]
+    OP95 --> PC6
+    PC6 -- Conforme --> OP100[OP-100 y OP-110: Extremos y brida]
+    PC6 -- Fuera de cota --> REJ
+    OP100 --> OP120[OP-120: Desbarbado y lavado]
+    OP120 --> PC7{PC-CIG-7: Boroscopio bocas\ny residuo ISO 16232}
+    PC7 -- Rebaba o suciedad --> OP120
+    PC7 -- Conforme --> OP130[OP-130: Equilibrado y corrección arcos Ø160]
+    OP130 --> PC8{PC-CIG-8: <=15 g·mm/plano,\npaso brida 30 s, control final}
+    PC8 -- Conforme --> OUT[Protección apoyos/bocas y bastidor terminado]
+    PC8 -- No conforme --> Q3[Retención de calidad: rechazar o re-lavar si procede]
+```
+
+### Tiempos reproducibles, recursos compartidos y sensibilidad
+
+El cálculo reproducible (`scripts/calcular_ruta_ciguenal.py`, registro `data/fabricacion/resultados/ruta-tiempos-ciguenal.json`) separa tiempo de proceso, auxiliares, preparación amortizada por lote, residencia física de pieza, trabajo directo de operario y ocupación equivalente de máquina para **300.000 piezas buenas/año** en `5.640 h/año` (`takt nominal = 67,68 s`), con la misma hipótesis de calidad `η = 0,9906` (`303.461` entradas) y disponibilidad `0,85` (`takt efectivo = 56,87 s`):
+
+| Recurso funcional (sin duplicación) | Operaciones asignadas | Ocupación eq. (`s/pz`) | Operario (`s/pz`) | Unidades nom. | Unidades (`η, A`) | Sensibilidad `[0,80×..1,35×]` |
+| --- | --- | ---: | ---: | ---: | ---: | --- |
+| Recepción y END (`recepcion_ciguenal`) | `OP-10` | 124,50 | 110,0 | 2 | 3 | `2..3` |
+| Torno de pistas (`torno_pistas_OP20`) | `OP-20` | 55,20 | 18,0 | 1 | 1 | `1..2` |
+| Turn-mill principal (`turn_mill_OP30_40_50`) | `OP-30, OP-40, OP-50` | **215,80** | 27,0 | **4** | **4** | **`4..6` (cuello)** |
+| Centro de taladrado (`centro_taladrado_OP60_110`) | `OP-60, OP-110` | 173,39 | 30,0 | 3 | 4 | `3..5` |
+| Celda de inducción (`celda_induccion_OP70`) | `OP-70` | 77,20 | 15,0 | 2 | 2 | `2..2` |
+| Horno revenido 36 pz/cesta (`horno_revenido_OP80`) | `OP-80` (`5.040,6 s` pieza) | 140,60 | 10,0 | 3 | 3 | `2..4` |
+| Rectificadora CBN (`rectificadora_cbn_OP90`) | `OP-90` (`OP-95` aparte si entra) | 191,50 | 18,0 | 3 | 4 | `3..5` |
+| Torno de extremos (`torno_extremos_OP100`) | `OP-100` | 68,90 | 15,0 | 2 | 2 | `1..2` |
+| Desbarbado y lavado (`desbarbado_lavado_OP120`) | `OP-120` | 150,60 | 75,0 | 3 | 3 | `3..4` |
+| Equilibradora (`equilibradora_OP130`) | `OP-130` | 64,90 | 15,0 | 1 | 2 | `1..2` |
+| Control final y protección (`control_final_OP140`) | `OP-140` (incl. `30 s` brida) | 97,50 | 96,0 | 2 | 2 | `2..3` |
+| **Total familia cigüeñal** | **`OP-10`..`OP-140`** | **1.360,09** | **429,0** | **26** | **30** | **Residencia física: `6.260,09 s` (`104,33 min`)** |
+
+La diferencia entre residencia física en serie (`6.260,09 s`) y ocupación equivalente de máquinas (`1.360,09 s/pieza`) procede del horno de revenido por cestas de `36` piezas (`5.040,6 s` de residencia frente a `140,60 s/pieza` de carga). Los tiempos de torneado, fresado de muñequillas, inducción, CBN y desbarbado son hipótesis explícitas de estudio: la banda `0,80×..1,35×` muestra que una variación del `+35 %` desplaza el parque condicionado de `30` a `40` unidades equivalentes, con sensibilidad máxima en el cuello `turn_mill_OP30_40_50` (`4..6`), `rectificadora_cbn_OP90` (`3..5`) y `centro_taladrado_OP60_110` (`3..5`). Si el rectificado CBN no mantiene `Ra ≤ 0,25 µm` en serie, se añade una unidad de superacabado (`OP-95 condicional`, `~40 s/pieza`, `1` puesto) sin alterar el stock de `0,30 mm`.
+
+### Notas de soporte de proceso (inducción, brida, rectificado y superacabado)
 
 El tratamiento local elegido para el caso se orienta a endurecer las pistas de
 los cinco apoyos y las cuatro muñequillas después del mecanizado previo y antes

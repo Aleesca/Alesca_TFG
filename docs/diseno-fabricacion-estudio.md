@@ -6,9 +6,9 @@ documento son hipótesis elegidas para calcular y comparar el proceso de culata
 y tapa de culata. No son datos de un proveedor, resultados de ensayos ni una
 liberación industrial. Se mantienen la culata AlSi7MgCu0.5 T5 y el montaje
 externo de guías y asientos; para el cigüeñal, la referencia de partida es
-[Ciguenal.step](../data/cad/Ciguenal.step) en 42CrMo4 +QT. Hay una
-[secuencia conceptual](rutas-fabricacion.md#cigüeñal) y una preforma nominal;
-la ruta de mecanizado detallada sigue sin desarrollarse.
+[Ciguenal.step](../data/cad/Ciguenal.step) en 42CrMo4 +QT. Su preforma nominal,
+reservas, controles mecánicos y comprobaciones de acceso respaldan la ruta detallada
+`OP-10..OP-140` desarrollada en [rutas de fabricación](rutas-fabricacion.md#cigüeñal).
 
 Los nominales de este documento no son una adopción de herramientas ni de
 condiciones de corte. Las rutas son dueñas de las secuencias y los tiempos.
