@@ -241,14 +241,41 @@ completo la cara de salida. La comprobación usa el registro de reservas axiales
 citado arriba y no incluye el útil de amarre.
 
 Los 2,5, 2 y 3 mm son hipótesis nominales recuperadas del estudio, no valores
-universales de forja ni tolerancias de proveedor. El presupuesto anterior usa
-límites supuestos para apoyos, muñequillas y hombros; las reservas de brida,
-nariz, extremos, cono y acuerdos no quedan cubiertas por esa tabla. La
-geometría exacta de los brazos es una simplificación. El artículo
-sobre [materiales para cigüeñales de motor](https://iris.uniroma3.it/bitstream/11590/437488/1/1-s2.0-S2452321617305413-main.pdf)
-documenta una secuencia industrial con forja y mecanizado, pero no prescribe
-estos sobremateriales. No se considera la preforma cualificada ni se trasladan
-automáticamente operaciones, tiempos o colisiones del estudio retirado.
+universales de forja ni tolerancias de proveedor. El presupuesto completo de
+estudio (`data/fabricacion/resultados/presupuesto-reservas-ciguenal.json`,
+`scripts/calcular_reservas_ciguenal.py`) amplía el reparto (`nominal − variación − localización − distorsión − saneado − acabado`, usando `0,30 / 0,20 / 0,10 / 0,20 / 0,30 mm` radiales o normales y `0,10 / 0,10 / 0,05 / 0,10 / 0,10 mm` axiales como hipótesis explícitas no prescritas por UNE-EN 10243-1) a todas las zonas mecanizadas y conservadas:
+
+| Zona de la preforma adoptada | Dirección | Nominal (mm) | Suma hipótesis (mm) | Resto / margen (mm) | Alcance y límite |
+| --- | --- | ---: | ---: | ---: | --- |
+| Apoyos y muñequillas | Radial | 2,500 | 1,100 | 1,400 | Desbaste previo a pistas `Ø64,8 / Ø60,8 mm` (`0,40 mm` dejan `0,10` distorsión + `0,30` rectificado CBN). |
+| Hombros de apoyos/muñequillas y `F170` | Axial | 0,500 | 0,450 | 0,050 | Sensible a entrada: si variación axial sube de `0,10` a `0,15 mm`, el margen se anula. |
+| Brida exterior `F003` y nariz `F069` | Radial | 2,000 | 1,100 | 0,900 | Sin inducción; los `0,30 mm` de acabado corresponden a pase final de torno. |
+| Extremos `F000` y `F002` (cada uno) | Axial | 3,000 | 0,450 | 2,550 | Material eliminable antes de refrentado de acabado (`3,00 − 0,10 − 0,10 − 0,05 = 2,75 mm`). |
+| Cono `F067` (45°) | Normal | 1,414 | 1,100 | 0,314 | Muestra de 56 puntos; si la variación sube de `0,30` a `0,62 mm`, el resto normal se anula. |
+| Hombro `F068` (`r = 18,01–29,99 mm`) | Axial | 1,000 | 0,450 | 0,550 | Para `r = 16,01–17,99 mm` la normal atraviesa longitudinalmente hasta `x = +73 mm`. |
+| 17 acuerdos `R1,5` (`CIG-1`, `CIG-2`) | Normal | 2,552–4,736 | 1,100 | 1,452–3,636 | Muestreo Fusion en preforma adoptada; `1,5 mm` es el radio acabado, no el sobrematerial. |
+| 17 collares `Ø71 mm` y 11 toros `R=37,0` | Radial | 0,000 | — | 0,000 | Conservados en estado de forja (`CIG-6`); sin mecanizado en la ruta nominal. |
+
+**Justificación de ausencia de taladros de centrado en extremos:** bajo las
+hipótesis axiales anteriores, el material siempre eliminable antes de acabar cada
+cara extrema es `2,75 mm`. Un taladro de centrado contenido en `≤ 2,75 mm` no
+arrastra una preforma de `30,413 kg`, y cualquier centro más profundo dejaría
+vestigio en `x = −656,7` o `+70 mm`. Por ello la ruta prescinde de centros
+(referencia normativa de representación `UNE-EN ISO 6411:1998`) y utiliza las tres
+pistas `Ø64,8 × 20 mm` en `x = −355, −602 y −110 mm`.
+
+#### Comprobación geométrica de zonas difíciles y modelos mecánicos sin FEM
+
+Sobre la preforma adoptada y su estado semiacabado (`Ø64,8 / Ø60,8 mm`), la
+verificación BRep en Fusion (`scripts/evaluar_zonas_dificiles_ciguenal_fusion.py`,
+registro `data/definicion-piezas/resultados/zonas-dificiles-ciguenal-fusion.json`)
+y los cálculos analíticos conservadores (`scripts/calcular_mecanica_ciguenal.py`,
+`data/fabricacion/resultados/mecanica-ciguenal.json`) establecen:
+
+1. **Corredores entre contrapesos y muela CBN (`Ø500 mm`):** sobre la preforma bruta un disco de revolución de `34 mm` centrado en las cuatro muñequillas (`r ∈ [30,4; 130] mm`) interseca `14.109,081 mm³` de material, y uno de `30/60 mm` en los apoyos interseca `13.240,871–26.481,741 mm³`; sobre el estado semiacabado (`Ø64,8 / Ø60,8 mm`) ambos corredores dan **`0,000 mm³` de colisión en los 360°** en todas las posiciones. Una muela CBN `Ø500 mm` de ancho `30,8 mm` en apoyo central `F139` y `37,8 mm` en muñequilla `F103` (`+Z` y `−Z`) tampoco interseca el acabado (`0,000 mm³`), mientras que con esquina viva sin redondear (`33,8 / 40,8 mm`) muerde `5,170 / 5,026 mm³` en los acuerdos `R1,5`: se requiere perfilado de esquina de muela a `R1,5 mm` (anchura total `34,0 / 41,0 mm` entre hombros).
+2. **Rincón vivo de nariz `F068–F069`:** el soporte girado alrededor de `X` (`x ∈ [−76; −73]`, `r ∈ [19; 29] mm`) interseca `1.507,965 mm³` en la preforma, pero cae a **`0,000 mm³`** tras el desbaste previo del anillo `x ∈ [−76; −75]`, `r ∈ [18; 30] mm` (dejando `127,963 mm³` de corte al inserto antes de acabar `F068–F069`), con `0,000 mm³` de intrusión en el objetivo. Un radio de punta de placa `r_ε = 0,20 mm` deja un residuo de esquina de `0,863 mm³`, compatible con la especificación `ISO 13715 [0,0; +0,20] mm` sin añadir un acuerdo no pedido.
+3. **Volteo de giro:** los diámetros máximos de revolución de la preforma son **`Ø160,0 mm`** alrededor del eje principal y **`Ø248,0 mm`** alrededor de ambos ejes de muñequilla (`z = ±44 mm`), cifras a las que habrá que sumar el voladizo radial de las garras y el útil antes de seleccionar torno o rectificadora.
+4. **Par de corte frente a amarre y flecha elástica (sin FEM):** usando como hipótesis explícita de catálogo Sandvik `P2.5.Z.HT` (`330 HB` nominal de catálogo, `kc1 = 2.000 N/mm²`, `mc = 0,25`; **no** dureza medida del lote), el desbaste de apoyos (`ap = 2,1 mm`, `fn = 0,25 mm/rev`) genera `Fc = 1.486,3 N` y `51,28 N·m`, exigiendo `12,7–21,1 kN` de fuerza normal en amarre `Ø64,8 mm` (`μ = 0,25–0,15`, `SF = 2,0`). En `OP-40` (muñequillas, peor brazo excéntrico `76,5 mm` con `Fc = 2.321,4 N`), el par resuelto alcanza `177,59 N·m` y requeriría `43,8–73,1 kN` normales por fricción pura: sin incrementar artificialmente las fuerzas de apriete, esto demuestra que el útil de `OP-40` debe incorporar arrastre mecánico positivo o doble agarre sincronizado en ambos extremos (a dimensionar en la ingeniería del útil). Como viga biapoyada `Ø64,8 mm` (`I = 865.505,7 mm⁴`, `E = 210 GPa` típico de acero), bajo `Fr = 750 N` en torneado la flecha es `1,295 µm` en vano `247 mm` y `1,264 µm` en `245 mm` (`0,43 %` de la reserva de rectificado `0,30 mm` y `25,9 %` de la redondez `0,005 mm`), mientras que sin apoyo central (`492 mm`) ascendería a **`10,238 µm`** (`> 5 µm`), justificando la pista central `x = −355 mm` y el uso de luneta en `OP-30` y `OP-90` (`0,345 µm` bajo `200 N` en CBN). La geometría exacta de brazos es una idealización y ninguna de estas comprobaciones acredita por sí sola el útil físico ni el suministro.
 
 ### Alcance del cierre nominal de culata
 
@@ -650,6 +677,19 @@ insertos y la validación térmica/fatiga del motor requieren sus propias
 interfaces y no se obtienen de esta recepción de preformas.
 
 Reproducción: `scripts/uv.ps1 run --locked python scripts/verificar_suministro_preformas.py`.
+
+### Suministro y recepción nominal del cigüeñal (`CIG-R`)
+
+La recepción del forjado `42CrMo4 +QT` (`1.7225`, masa nominal `30,413 kg`, preforma
+`preforma-ciguenal-reservas-axiales.step`) se gobierna por colada única, revisión y
+carga de tratamiento térmico bajo certificado de inspección `3.1` (`UNE-EN 10204:2006`)
+e informes dimensionales, metalúrgicos y END trazables, sin que el certificado sustituya
+a la comprobación física:
+
+- **Material y tratamiento (`UNE-EN ISO 683-2:2019`):** verificación documental de colada y condición `+QT` del lote, más comprobación de dureza superficial al `100 %` en apoyos brutos tras limpieza de cascarilla (sin adoptar el `311/330 HB` de catálogo ToolGuide como límite contractual sin acuerdo con el forjador) y ensayo de tracción + metalografía sobre una pieza sacrificable por colada/carga térmica para comprobar homogeneidad de temple y revenido en núcleo y muñón.
+- **Geometría y reservas (`UNE-EN 10243-1` como marco de forja en estampa):** comprobación por muestreo/escaneado o plantilla en recepción de las reservas mínimas de presupuesto frente a variaciones de entrada (`±0,30 mm` radiales/normales y `±0,10 mm` axiales como hipótesis exigida en apoyos, muñequillas, hombros, cono `F067` y acuerdos `R1,5`), ausencia de desplazamiento de matriz que invada los collares `Ø71 mm` o los planos de brazo, y verificación de masa nominal de lote.
+- **Integridad superficial e interna:** inspección visual `100 %` y ensayo no destructivo por partículas magnéticas (MT) superficial e ultrasonidos (UT) volumétrico en zonas críticas (`CIG-1`, `CIG-2`, `CIG-3`, `CIG-4`), con rechazo automático ante grietas, pliegues de forja o discontinuidades internas que intercepten las superficies finales o el corredor de galerías `CIG-5`. Toda desviación en banda de guarda (`L + U ≤ y ≤ H − U`) retiene el lote en cuarentena sin liberación por promedio.
+
 ## Estado de las comprobaciones de rigidez
 
 Las entradas de rigidez (`data/fabricacion/rigidez-amarres.json`), el
