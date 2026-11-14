@@ -1032,6 +1032,24 @@ entrada completa.
 
 #### Muela perfilada y sensibilidad en CIG-04 (criba condicional)
 
+La misma muela de estudio se ha contrastado también directamente con los cuatro
+STEP candidatos de capa 9, sin suponer que el torneado haya producido H4. El
+[script de Fusion](../scripts/fusion_comparar_muela_capa9.py) compara una
+ventana local de 41 mm y radio 35 mm por muñequilla. La envolvente ideal del
+perfil retira unos 4.689 mm³ por ventana y no intersecta el objetivo. El
+exceso local respecto al objetivo tras esa resta es de 589–643 mm³: unos
+546–596 mm³ están dentro de R30, donde el objetivo incluye conductos que se
+taladran posteriormente a CIG-02M; quedan unos 43–47 mm³ fuera de ese cilindro
+sin identificar en esta comparación. Estos volúmenes son indicativos, no
+tolerancias ni prueba de un ciclo de rectificado.
+
+Con la muela completa idealizada, en los cuatro candidatos y las fases cada
+30°, hay intersección con el material a 2,0 mm de la posición final y no se
+detecta a 2,5 mm. Esa distancia es de desplazamiento radial del centro de la
+muela: no es espesor de capa templada ni profundidad local de corte. Los STEP
+de capa 9 son estados geométricos propuestos, no material obtenido mediante un
+programa CNC; la comprobación tampoco acredita la máquina ni la carga térmica.
+
 Para examinar esa transferencia sin cambiar aún CIG-04, una criba de muela
 perfilada en Fusion (script de captura retirado) supone la muela Ø650 mm ya
 contemplada, con un llano de 38 mm y bordes R1,5 mm. En las cuatro muñequillas,
