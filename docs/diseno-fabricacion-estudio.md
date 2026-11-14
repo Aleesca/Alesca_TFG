@@ -166,6 +166,18 @@ es `data/definicion-piezas/resultados/apoyos-preforma-ciguenal-fusion.json`,
 obtenido con `scripts/evaluar_apoyos_ciguenal_fusion.py` y
 `scripts/registrar_apoyos_ciguenal.py`.
 
+Como apoyo de transferencia se ha estudiado además una pista central sobre
+F139, entre x = −365 y −345 mm. La retirada cilíndrica ideal de Ø69 a Ø64,6 mm
+elimina 9.233,769 mm³ sin invadir el objetivo. Sobre ese estado, una envolvente
+anular ideal de 18 mm de ancho y radios 32,3–45 mm, centrada en x = −355 mm,
+contacta solo con la pista y no interseca volumen de la pieza; quedan 1 mm
+axiales libres a cada lado dentro de la pista. El diámetro deja 0,3 mm radiales
+nominales sobre el Ø64 terminado; esta cifra geométrica no consume ni acredita
+por sí sola el presupuesto frente a distorsión. La comprobación no representa la herramienta que
+crea la pista ni las fuerzas o la apertura del apoyo. Se registra en
+`data/definicion-piezas/resultados/apoyo-central-ciguenal-fusion.json`, mediante
+`scripts/evaluar_apoyo_central_fusion.py` y `scripts/registrar_apoyo_central.py`.
+
 Sobre la preforma anterior se comparó en Fusion un cilindro ideal
 Ø10 mm por posición, axial en +X desde x = −661,7 hasta −635 mm. Cada uno
 atraviesa en la preforma maciza **19,7 mm** y corta **1.547,234 mm³**;
