@@ -211,22 +211,17 @@ def series(*stiffnesses):
 
 def fixture_compliance(family, revised, steel, part, radius, normal, definition):
     """Compression, smooth indentation, post bending, base strip and closed joint."""
+    if family != "culata":
+        raise ValueError(f"Unsupported fixture family: {family}")
     modulus = steel["E_MPa"]
     nu = steel["nu"]
-    if family == "culata":
-        width, thickness, span = (120, 60, 140) if revised else (120, 40, 280)
-        diameter, height = (50, 35) if revised else (40, 70)
-        lateral_width, lateral_depth, lateral_height = (
-            (60, 40, 35) if revised else (30, 40, 50)
-        )
-        area = math.pi * diameter**2 / 4
-        post_inertia = math.pi * diameter**4 / 64
-    else:
-        width, thickness, span = (120, 60, 100) if revised else (80, 50, 500)
-        diameter, height = (70, 45) if revised else (60, 80)
-        lateral_width, lateral_depth, lateral_height = diameter, diameter, height
-        area = diameter**2
-        post_inertia = diameter**4 / 12
+    width, thickness, span = (120, 60, 140) if revised else (120, 40, 280)
+    diameter, height = (50, 35) if revised else (40, 70)
+    lateral_width, lateral_depth, lateral_height = (
+        (60, 40, 35) if revised else (30, 40, 50)
+    )
+    area = math.pi * diameter**2 / 4
+    post_inertia = math.pi * diameter**4 / 64
     post_axial = modulus * area / height
     post_lateral = (
         3
@@ -264,7 +259,8 @@ def elastic_fixture(
     stations, torsions, setup, part, steel, definition, revised, j_factor=1
 ):
     """Grounded normal springs; closed-contact solution must be checked for lift."""
-    family = "culata" if setup["familia"] == "amarres_culata" else "ciguenal"
+    if setup["familia"] != "amarres_culata":
+        raise ValueError(f"Unsupported setup family: {setup['familia']}")
     stiffness = coupled_beam(stations, torsions, part["E_MPa"], part["nu"], j_factor)
     locators = [entry for entry in setup["contactos"] if entry["grupo"] == "contactos"]
     maps, rigid_maps, compliance = [], [], []
@@ -274,32 +270,8 @@ def elastic_fixture(
         point = original["punto_mm"]
         radius = original.get("diametro_contacto_mm", 12) / 2
         spring = fixture_compliance(
-            family, revised, steel, part, radius, normal, definition
+            "culata", revised, steel, part, radius, normal, definition
         )
-        # V: replace flat-punch compliance by tangent Hertz stiffness around
-        # the actual normal preload in elastic_fixture_preload below.
-        if family == "ciguenal" and abs(normal[0]) < 0.1:
-            from calcular_rigidez_amarres import hertz_line
-
-            force = 4800 / math.sqrt(2) if abs(normal[2]) > 0.2 else 2300
-            length = (contact.get("zona_contacto") or {}).get(
-                "generatriz_guardada_mm"
-            ) or 30
-            hertz = hertz_line(force, 32, length, part["E_MPa"], part["nu"])
-            # d(delta)/dF = [log(4R/b)-1]/(pi E*L). Do not use a secant
-            # stiffness as a measured tangent rough-interface stiffness.
-            equivalent = part["E_MPa"] / (2 * (1 - part["nu"] ** 2))
-            tangent = (
-                math.pi * equivalent * length / (math.log(4 * 32 / hertz["b_mm"]) - 1)
-            )
-            spring["k_N_mm"] = series(
-                spring["k_poste_N_mm"],
-                spring["k_base_N_mm"],
-                spring["k_union_cerrada_N_mm"],
-                tangent,
-            )
-            spring["hertz_precarga"] = hertz
-            spring["k_hertz_tangente_N_mm"] = tangent
         row = normal @ point_matrix(stations, point)
         stiffness += spring["k_N_mm"] * np.outer(row, row)
         maps.append(row)
@@ -308,14 +280,14 @@ def elastic_fixture(
     # No fictitious torsion spring or tied multi-node rigid journal is added.
     contact_matrix = np.asarray(maps)
     rigid_reference = np.linalg.pinv(np.asarray(rigid_maps)) @ contact_matrix
-    if revised and family == "culata":
+    if revised:
         state = definition["culata"]["estados"][setup["montaje"]]
         for pad in definition["geometria_torsion"]["apoyos_adicionales_culata"][state]:
             if not pad["valido"] or not pad.get("brida_coaxial_valida"):
                 raise ValueError("Extra support or coaxial clamp not valid in CAD")
             normal = np.asarray(pad["normal_exterior"])
             spring = fixture_compliance(
-                family, True, steel, part, 6, normal, definition
+                "culata", True, steel, part, 6, normal, definition
             )
             row = normal @ point_matrix(stations, pad["punto_mm"])
             stiffness += spring["k_N_mm"] * np.outer(row, row)
@@ -447,16 +419,12 @@ def construct_checks(definition, study):
     for family, force, height, width, thickness, span in [
         ("CUL base", 10000, 70, 120, 40, 280),
         ("CUL revisión", 10000, 35, 120, 60, 140),
-        ("CIG base", 12000, 80, 80, 50, 500),
-        ("CIG revisión", 12000, 45, 80, 50, 100),
     ]:
-        shear_force = 6000 if family.startswith("CUL") else 8000
+        shear_force = 6000
         bending = shear_force * height + 88000
-        diameter = 50 if family.startswith("CUL") else 70
-        area = math.pi * diameter**2 / 4 if family.startswith("CUL") else diameter**2
-        inertia = (
-            math.pi * diameter**4 / 64 if family.startswith("CUL") else diameter**4 / 12
-        )
+        diameter = 50
+        area = math.pi * diameter**2 / 4
+        inertia = math.pi * diameter**4 / 64
         section_modulus = 2 * inertia / diameter
         stress = force / area + bending / section_modulus
         yield_required = 2 * stress
@@ -528,22 +496,21 @@ def preload_and_incremental(
     flange_override=None,
 ):
     """Preserve applied preload when an actuator is mechanically locked."""
-    from calcular_rigidez_amarres import crank_clamps, head_clamps, sampling_contacts
+    from calcular_rigidez_amarres import head_clamps, sampling_contacts
 
     locators, clamps = sampling_contacts(setup)
-    head = setup["familia"] == "amarres_culata"
-    util = study["culata_util" if head else "ciguenal_util"]
-    if revised and head:
+    util = study["culata_util"]
+    if revised:
         util = dict(util)
         util["apriete_opuesto_primario_N"] = definition["construccion"]["revision_culata"]["precarga_contrapunto_primario_N"]
-    loads = head_clamps(locators, clamps, util) if head else crank_clamps(clamps, util)
+    loads = head_clamps(locators, clamps, util)
     stiffness, contact_map, reference, compliance = elastic_fixture(
         stations, torsions, setup, part, steel, definition, revised, j_factor
     )
     force = np.zeros(len(stations) * 6)
     for point, vector in loads:
         force += point_matrix(stations, point).T @ vector
-    if revised and head:
+    if revised:
         for row in contact_map[6:]:
             coaxial = (
                 definition["construccion"]["revision_culata"]["apoyos_adicionales"][
@@ -558,7 +525,7 @@ def preload_and_incremental(
         contact_map @ initial
     )
     height_sensitivity = None
-    if revised and head:
+    if revised:
         height_loads = np.array(
             [
                 entry["k_N_mm"] * row
@@ -582,7 +549,7 @@ def preload_and_incremental(
             normal = np.asarray(clamp["normal_exterior"])
             row = normal @ point_matrix(stations, clamp["punto_mm"])
             spring = fixture_compliance(
-                "culata" if head else "ciguenal",
+                "culata",
                 True,
                 steel,
                 part,
@@ -645,725 +612,6 @@ def face_points(stations, setup, name):
         ]
         planar = [[point[0], point[1]] for point in points]
     return points, np.asarray(planar), normal
-
-
-def crank_lands(definition, state):
-    """Exact cylindrical face extents, retaining every distinct journal."""
-    output = []
-    for face in definition["geometria_torsion"]["cilindros_funcionales"][state]:
-        axis = np.asarray(face["direccion_eje"])
-        origin = np.asarray(face["origen_eje_mm"])
-        length = np.ptp(face["intervalo_axial_mm"])
-        radius = face["radio_mm"]
-        if (
-            abs(axis[0]) < 0.999
-            or not 29 < radius < 35.1
-            or length < 15
-            or abs(origin[1]) > 0.01
-        ):
-            continue
-        if min(abs(origin[2] - nominal) for nominal in [0, -44, 44]) > 0.01:
-            continue
-        xs = sorted(origin[0] + axis[0] * np.asarray(face["intervalo_axial_mm"]))
-        output.append(
-            {
-                "cara_indice_0": face["cara_indice_0"],
-                "x0": float(xs[0]),
-                "x1": float(xs[1]),
-                "x": float(np.mean(xs)),
-                "y": float(origin[1]),
-                "z": float(origin[2]),
-                "radio_mm": radius,
-                "longitud_mm": float(length),
-            }
-        )
-    return sorted(output, key=lambda item: item["x"])
-
-
-def phase_shoe_stiffness(definition, steel, radius):
-    """Positive normal drive, with bar/joint/base and concave Hertz contact."""
-    from calcular_rigidez_amarres import hertz_line
-
-    phase = definition["construccion"]["revision_ciguenal"]["fase"]
-    e, nu = steel["E_MPa"], steel["nu"]
-    g = e / (2 * (1 + nu))
-    j = 0.140577014955 * phase["lado_barra_mm"] ** 4
-    arm = phase["brazo_mm"]
-    k_bar = g * j / phase["longitud_barra_mm"] / arm**2
-    load_max = phase["precarga_N"] + 88000 / arm
-    shoe_radius = radius + phase["radio_cavidad_menos_radio_pieza_mm"]
-    effective_radius = 1 / (1 / radius - 1 / shoe_radius)
-    contact = hertz_line(
-        load_max, effective_radius, phase["longitud_contacto_mm"], e, nu
-    )
-    # The line-contact approach depends on the finite body's remote datum.
-    # Preserve an explicit sensitivity using the +/- reference term.
-    delta = contact["delta_mm"] + contact["incertidumbre_referencia_mm"]
-    k_contact_secant = load_max / delta
-    k_joint = flat_punch(1, 40, e, nu, e, nu)["k_N_mm"]
-    k_base = 8400000.0
-    k = series(k_bar, k_contact_secant, k_joint, k_base)
-    return {
-        "k_N_mm": k,
-        "k_barra_N_mm": k_bar,
-        "k_contacto_cota_estudio_N_mm": k_contact_secant,
-        "k_pie_N_mm": k_joint,
-        "k_base_N_mm": k_base,
-        "J_barra_mm4": j,
-        "carga_contacto_max_N": load_max,
-        "radio_equivalente_mm": effective_radius,
-        "hertz": contact,
-        "geometria_contacto": "Cavidad cóncava Rpieza+1mm, L10mm. Geometría propuesta, accesibilidad/transferencia aún requieren CAD.",
-        "giro_por_delta_contacto_y_barra_grados": math.degrees((88000 / arm) / k / arm),
-        "capacidad_friccion_2300N_dos_caras_Nm": 2 * 0.15 * 2300 * radius / 1000,
-        "transmision": "Reacción normalY a brazo44mm; el par no lo transmite la fricción.",
-    }
-
-
-def web_drive(definition, state, target, steel):
-    """Two opposite CAD normals on an adjacent web; no contact on cut journal."""
-    from calcular_rigidez_amarres import hertz_line
-
-    by_x = {}
-    for face in definition["geometria_torsion"]["accionamientos_almas"][state]:
-        for contact in face["candidatos_contacto"]:
-            normal = contact["normal_exterior"]
-            if abs(normal[2]) > 1e-6 or abs(abs(normal[1]) - 1) > 1e-6:
-                continue
-            by_x.setdefault(round(face["x_contacto_mm"], 5), []).append(
-                {**contact, "cara_indice_0": face["cara_indice_0"]}
-            )
-    options = []
-    for x, contacts in by_x.items():
-        if len(contacts) != 2:
-            continue
-        z_pair = contacts[0]["punto_mm"][2] * contacts[1]["punto_mm"][2]
-        same_web = z_pair > 0 and abs(
-            abs(contacts[0]["punto_mm"][2]) - abs(contacts[1]["punto_mm"][2])
-        ) <= 0.05
-        opposite_arms = (
-            contacts[0]["brazo_torsor_con_signo_mm"]
-            * contacts[1]["brazo_torsor_con_signo_mm"]
-            < 0
-        )
-        if same_web and opposite_arms:
-            options.append((x, contacts))
-    if not options:
-        raise ValueError("No valid opposing web drive surfaces")
-    x, contacts = min(options, key=lambda entry: abs(entry[0] - target["x"]))
-    geometry = definition["construccion"]["fase_almas_ciguenal"]
-    lever = min(abs(contact["brazo_torsor_con_signo_mm"]) for contact in contacts)
-    e, nu = steel["E_MPa"], steel["nu"]
-    preload = geometry["precarga_por_lado_N"]
-    max_force = preload + 88000 / (2 * lever)
-    radius_eff = 1 / (1 / 15 - 1 / geometry["radio_cavidad_zapata_mm"])
-    hertz = hertz_line(max_force, radius_eff, geometry["longitud_contacto_mm"], e, nu)
-    sensitivity = []
-    for cavity in (15.5, 16.0, 16.5):
-        equivalent_radius = 1 / (1 / 15 - 1 / cavity)
-        probe = hertz_line(
-            max_force, equivalent_radius, geometry["longitud_contacto_mm"], e, nu
-        )
-        sensitivity.append(
-            {
-                "radio_cavidad_mm": cavity,
-                "R_estrella_mm": equivalent_radius,
-                "delta_mm": probe["delta_mm"],
-                "p0_MPa": probe["p0_MPa"],
-                "k_secante_N_mm": probe["k_N_mm"],
-            }
-        )
-    spans = [
-        abs(face["intervalo_axial_mm"][1] - face["intervalo_axial_mm"][0])
-        for face in definition["geometria_torsion"]["accionamientos_almas"][state]
-        if abs(face["x_contacto_mm"] - x) < 1e-6
-    ]
-    web_span = min(spans) if spans else None
-    margin = (
-        None
-        if web_span is None
-        else (web_span - geometry["longitud_contacto_mm"]) / 2
-    )
-    # Closed-contact conservative secant at1N includes the uncertain remote
-    # datum term. It is not a measured rough-contact stiffness.
-    small = hertz_line(1, radius_eff, geometry["longitud_contacto_mm"], e, nu)
-    k_contact = 1 / (small["delta_mm"] + small["incertidumbre_referencia_mm"])
-    k_rod = (
-        e
-        * math.pi
-        * geometry["portazapata_diametro_mm"] ** 2
-        / (4 * geometry["longitud_elastica_mm"])
-    )
-    height = geometry["altura_eje_sobre_base_mm"] + contacts[0]["punto_mm"][2]
-    inertia = (
-        geometry["montantes_seccion_X_Y_mm"][0]
-        * geometry["montantes_seccion_X_Y_mm"][1] ** 3
-        / 12
-    )
-    k_post = 3 * e * inertia / height**3
-    e_star = e / (2 * (1 - nu**2))
-    k_foot_rotation = (
-        8 / 3 * e_star * geometry["pie_radio_contacto_mm"] ** 3
-    ) / height**2
-    b, t, span = geometry["banda_base_mm"]
-    k_base_rotation = (12 * e * b * t**3 / 12 / span) / height**2
-    k = series(k_contact, k_rod, k_post, k_foot_rotation, k_base_rotation)
-    contact_hertz_radius = hertz["b_mm"] / 15
-    return {
-        "id": geometry["id"],
-        "x_alma_mm": x,
-        "contactos": contacts,
-        "brazo_efectivo_mm": lever,
-        "distancia_alma_corte_mm": abs(x - target["x"]),
-        "k_N_mm_por_lado": k,
-        "k_contacto_estudio_N_mm": k_contact,
-        "k_portazapata_N_mm": k_rod,
-        "k_montante_N_mm": k_post,
-        "k_giro_pie_equivalente_N_mm": k_foot_rotation,
-        "k_giro_banda_equivalente_N_mm": k_base_rotation,
-        "altura_real_montante_mm": height,
-        "Hertz_fuerza_max": hertz,
-        "R_estrella_nominal_mm": radius_eff,
-        "sensibilidad_R15_R16": sensitivity,
-        "intervalo_axial_alma_mm": web_span,
-        "margen_contacto_por_lado_mm": margin,
-        "semiancho_contacto_angular_grados": math.degrees(contact_hertz_radius),
-        "precarga_por_lado_N": preload,
-        "fuerza_max_por_par_mayorado_N": max_force,
-        "presion_limite_elegida_MPa": 500,
-        "presion_Hertz_en_limite": hertz["p0_MPa"] <= 500,
-        "giro_util_solo_T_grados": math.degrees(88000 / (2 * k * lever**2)),
-        "sigma_compresion_rodillo_MPa": max_force / (math.pi * 14**2 / 4),
-        "sigma_montante_MPa": 6 * max_force * height / (60 * 140**2),
-        "reserva_cierre_pie_sin_mesa_MPa": 4 * 45000 / (math.pi * 60**2)
-        - 4 * max_force * height / (math.pi * 60**3),
-        "referencia": geometry["referencia"],
-        "contacto_no_sobre_munequilla": True,
-        "limite": "Cilindro exteriorD14L30 libre comprobado; no es ensamblaje completo CAD ni cálculo local3D del alma. Pie sin abrir y mesa rígida son condiciones de estudio.",
-    }
-
-
-def torsion_path(torsions, start, end, torque, steel, j_factor=1):
-    """Integrate compliance of linearly varying CAD J, free Saint-Venant warp."""
-    low, high = sorted([start, end])
-    shear = steel["E_MPa"] / (2 * (1 + steel["nu"]))
-    angle = 0.0
-    for first, last in itertools.pairwise(torsions):
-        a, b = max(first["x_mm"], low), min(last["x_mm"], high)
-        if b <= a:
-            continue
-        ja, jb = (
-            np.interp(
-                [a, b],
-                [first["x_mm"], last["x_mm"]],
-                [first["J_estudio_mm4"], last["J_estudio_mm4"]],
-            )
-            * j_factor
-        )
-        integral = (
-            (b - a) * math.log(jb / ja) / (jb - ja)
-            if abs(jb / ja - 1) > 1e-8
-            else (b - a) / ((ja + jb) / 2)
-        )
-        angle += torque / shear * integral
-    return math.degrees(angle)
-
-
-def generated_journal_profile(stations, target, initial, reference, responses, fn, ft, torque):
-    """Springback of a nominal circular cutter path, with an explicit load law.
-
-    The cutting force is radial and rotates with the angular cutting position;
-    its equivalent wrench is specified at the main X axis. Fixed rigid motion
-    is removed by the final circle fit, never counted directly as roundness.
-    The section beam has no local 3D diametric compression, reported separately.
-    """
-    from mecanica_secciones_amarres import fit_circle_metrics
-
-    meshes = []
-    for count in [64, 128]:
-        worst = {"redondez_pv_mm": 0.0}
-        diameter_max = 0.0
-        for axial_sign, radial_sign, torque_sign in itertools.product([-1, 1], repeat=3):
-            points = []
-            for angle in np.linspace(0, 2 * math.pi, count, endpoint=False):
-                radial = np.array([math.cos(angle), math.sin(angle)])
-                point = [target["x"], *(np.array([target["y"], target["z"]]) + target["radio_mm"] * radial)]
-                load_values = np.r_[axial_sign * fn, radial_sign * ft * radial, torque_sign * torque, 0, 0]
-                displacement = relative_point(stations, point, reference) @ initial + point_matrix(stations, point) @ responses @ load_values
-                points.append(np.array(point[1:]) - displacement[1:] - [target["y"], target["z"]])
-            metrics = fit_circle_metrics(points, target["radio_mm"])
-            diameter_max = max(diameter_max, abs(metrics["cambio_diametro_mm"]))
-            if metrics["redondez_pv_mm"] >= worst["redondez_pv_mm"]:
-                worst = metrics
-        meshes.append({"puntos": count, "diametro_error_abs_max_mm": diameter_max, **worst})
-    return {"mallas": meshes, "redondez_generacion_componente_mm": meshes[-1]["redondez_pv_mm"],
-            "diametro_generacion_componente_mm": meshes[-1]["diametro_error_abs_max_mm"],
-            "ley_de_carga": "Ftransversal radial de magnitud fija, rotando con la posición angular de corte; Fax y Tx constantes por contorno, ambos signos. Fuerza y par equivalentes referidos al eje principal, sin duplicar brazo44.",
-            "limite": "Componente de error generado al cortar en marco máquina y descargar. No incluye ovalización local3D ni demuestra esa historia real de esfuerzo. Traslación de centro constante desaparece del ajuste de círculo.",
-            "conformidad_redondez": False}
-
-
-def crank_cases(definition, study, sampling, torsions, allowances):
-    """Both crank states with axial, transverse and torsional load simultaneous."""
-    from calcular_rigidez_amarres import x_stations
-
-    steel = study["materiales_hipotesis"]["acero"]
-    util = study["ciguenal_util"]
-    fn = util["FS_cargas"] * util["fuerza_axial_servicio_N"]
-    ft = util["FS_cargas"] * util["fuerza_transversal_servicio_N"]
-    moment = [util["FS_cargas"] * util["torque_Nm"] * 1000, 0, 0]
-    normal = [1, 0, 0]
-    output = []
-    for setup in sampling["contactos"]:
-        if setup["familia"] != "amarres_ciguenal":
-            continue
-        state = definition["ciguenal"]["estados"][setup["montaje"]]
-        stations = x_stations(sampling["secciones"][state], None)
-        lands = crank_lands(definition, state)
-        main = [land for land in lands if abs(land["z"]) < 1]
-        datums = [
-            min(main, key=lambda land: abs(land["x"] - x)) for x in util["apoyos_x_mm"]
-        ]
-        intermediate = [land for land in main if land not in datums]
-        targets = [
-            land for land in lands if -610 < land["x"] < -110 and land not in datums
-        ]
-        variants = []
-        for revised, j_factor in ((False, 1), (True, 1), (True, 0.5)):
-            (
-                base,
-                initial,
-                locator_map,
-                reference,
-                compliance,
-                reactions,
-                locked,
-                _heights,
-            ) = preload_and_incremental(
-                stations,
-                torsions[state],
-                setup,
-                steel,
-                steel,
-                study,
-                definition,
-                revised,
-                j_factor,
-            )
-            cases = []
-            for target in targets:
-                stiffness = base.copy()
-                active = (
-                    [land for land in intermediate if land is not target]
-                    if revised
-                    else []
-                )
-                steady_contacts = []
-                lunette_preload = definition["construccion"]["revision_ciguenal"][
-                    "precarga_luneta_por_contacto_N"
-                ]
-                for land in active:
-                    # Two opposed shoes for each transverse direction. Equal
-                    # preloads cancel in the beam resultant. Local distortion
-                    # is assessed with the same preload, not with the cutting force.
-                    for direction in [1, 2]:
-                        point = [land["x"], 0, 0]
-                        row = point_matrix(stations, point)[direction]
-                        spring = fixture_compliance(
-                            "ciguenal",
-                            True,
-                            steel,
-                            steel,
-                            6,
-                            np.eye(3)[direction],
-                            definition,
-                        )
-                        k = spring["k_N_mm"]
-                        stiffness += 2 * k * np.outer(row, row)
-                        steady_contacts.append((row, k))
-                phase = None
-                if revised and abs(target["z"]) > 1:
-                    phase = web_drive(definition, state, target, steel)
-                    stiffness -= compliance[5]["k_N_mm"] * np.outer(
-                        locator_map[5], locator_map[5]
-                    )
-                    for closure in locked:
-                        if closure["tipo"] == "fase_opuesta":
-                            stiffness -= closure["k"] * np.outer(
-                                closure["map"], closure["map"]
-                            )
-                    for contact in phase["contactos"]:
-                        row = np.asarray(contact["normal_exterior"]) @ point_matrix(
-                            stations, contact["punto_mm"]
-                        )
-                        stiffness += phase["k_N_mm_por_lado"] * np.outer(row, row)
-                point = [target["x"], target["y"], target["z"]]
-                load = np.column_stack(
-                    (
-                        point_matrix(stations, [point[0], 0, 0]).T,
-                        rotation_matrix(stations, point[0]).T,
-                    )
-                )
-                responses = np.linalg.solve(stiffness, load)
-                relative = relative_point(stations, point, reference)
-                center_bound, _ = scalar_envelope(
-                    relative @ initial,
-                    point_matrix(stations, point) @ responses,
-                    fn,
-                    ft,
-                    moment,
-                    normal,
-                )
-                dy, dz = center_bound[1:]
-                eccentricity = max(
-                    float(dz), math.hypot(44 + float(dz), float(dy)) - 44
-                )
-                phase_error = (
-                    math.degrees(math.atan2(float(dy), max(44 - float(dz), 1e-9)))
-                    if abs(target["z"]) > 1
-                    else None
-                )
-                # The axial deviation of the section is not its non-planar warp.
-                # Saint-Venant non-planar warping is theta' * omega, reported as
-                # a separate axial contribution near faces/webs.
-                nearest_t = min(
-                    torsions[state], key=lambda row: abs(row["x_mm"] - target["x"])
-                )
-                warp = (
-                    moment[0]
-                    / (
-                        steel["E_MPa"]
-                        / (2 * (1 + steel["nu"]))
-                        * nearest_t["J_estudio_mm4"]
-                        * j_factor
-                    )
-                    * nearest_t["alabeo_no_plano_pv_mm2"]
-                )
-                axis_points = [
-                    [x, target["y"], target["z"]]
-                    for x in np.linspace(
-                        max(target["x0"], stations[0]["x"]),
-                        min(target["x1"], stations[-1]["x"]),
-                        9,
-                    )
-                ]
-                xs = np.asarray(axis_points)[:, 0]
-                design = np.column_stack((np.ones(len(xs)), xs))
-                moving_loads = np.column_stack(
-                    [
-                        np.column_stack(
-                            (
-                                point_matrix(stations, [p[0], 0, 0]).T,
-                                rotation_matrix(stations, p[0]).T,
-                            )
-                        )
-                        for p in axis_points
-                    ]
-                )
-                moving_responses = np.linalg.solve(stiffness, moving_loads)
-                residuals = []
-                for direction in [1, 2]:
-                    field = np.array(
-                        [
-                            relative_point(stations, p, reference)[direction]
-                            for p in axis_points
-                        ]
-                    )
-                    pre_values = field @ initial
-                    cut_values = np.array(
-                        [
-                            point_matrix(stations, p)[direction]
-                            @ moving_responses[:, 6 * i : 6 * i + 6]
-                            for i, p in enumerate(axis_points)
-                        ]
-                    )
-                    pre_values -= (
-                        design @ np.linalg.lstsq(design, pre_values, rcond=None)[0]
-                    )
-                    cut_values -= (
-                        design @ np.linalg.lstsq(design, cut_values, rcond=None)[0]
-                    )
-                    value, _, _ = field_variation(
-                        pre_values, cut_values, fn, ft, moment, normal
-                    )
-                    residuals.append(value)
-                cylinder_axis = 2 * math.hypot(*residuals)
-                reaction_transfer = np.asarray(
-                    [entry["k_N_mm"] for entry in compliance]
-                )[:, None] * (locator_map @ responses)
-                active_reactions = reactions.copy()
-                if phase:
-                    active_reactions[5] = 0
-                    reaction_transfer[5] = 0
-                _, reaction_change = scalar_envelope(
-                    active_reactions, reaction_transfer, fn, ft, moment, normal
-                )
-                min_active_reaction = float(
-                    np.min(
-                        (active_reactions - reaction_change)[:5]
-                        if phase
-                        else active_reactions - reaction_change
-                    )
-                )
-                min_steady = math.inf
-                for row, k in steady_contacts:
-                    _, change = scalar_envelope(
-                        np.zeros(1),
-                        np.array([k * row @ responses]),
-                        fn,
-                        ft,
-                        moment,
-                        normal,
-                    )
-                    min_steady = min(min_steady, lunette_preload - float(change[0]))
-                phase_min = None
-                if phase:
-                    phase_min = math.inf
-                    for contact in phase["contactos"]:
-                        row = np.asarray(contact["normal_exterior"]) @ point_matrix(
-                            stations, contact["punto_mm"]
-                        )
-                        _, phase_change = scalar_envelope(
-                            np.zeros(1),
-                            np.array([phase["k_N_mm_por_lado"] * row @ responses]),
-                            fn,
-                            ft,
-                            moment,
-                            normal,
-                        )
-                        phase_min = min(
-                            phase_min,
-                            phase["precarga_por_lado_N"] - float(phase_change[0]),
-                        )
-                lateral = None
-                if phase:
-                    net = 0.0
-                    for contact in phase["contactos"]:
-                        row = np.asarray(contact["normal_exterior"]) @ point_matrix(
-                            stations, contact["punto_mm"]
-                        )
-                        # Compression pushes the part opposite the outward normal.
-                        net = net - contact["normal_exterior"][1] * (
-                            phase["k_N_mm_por_lado"] * row
-                        )
-                    _, lateral_radius = scalar_envelope(
-                        np.zeros(1),
-                        np.atleast_2d(net @ responses),
-                        fn,
-                        ft,
-                        moment,
-                        normal,
-                    )
-                    lateral = {
-                        "precarga_resultante_Y_N": 0.0,
-                        "incremento_max_N": float(lateral_radius[0]),
-                        "sentidos_par": "La envolvente usa los dos signos de Tx, de Fax y de la fuerza transversal.",
-                        "equilibrio": "La diferencia de las dos zapatas es fuerza lateral de la viga, junto con las V y el resto de cargas.",
-                    }
-                generation = generated_journal_profile(stations, target, initial, reference, responses, fn, ft, moment[0])
-                finish = None
-                if revised:
-                    pre_center = relative @ initial
-                    _, center_increment = scalar_envelope(np.zeros(3), point_matrix(stations, point) @ responses, fn, ft, moment, normal)
-                    def position_ok(factor):
-                        by, bz = np.abs(pre_center[1:]) + factor * center_increment[1:]
-                        er = max(float(bz), math.hypot(44 + float(bz), float(by)) - 44)
-                        ep = math.degrees(math.atan2(float(by), max(44 - float(bz), 1e-9)))
-                        return er <= allowances["CIG_excentricidad"]["cuota"] and ep <= allowances["CIG_error_fase"]["cuota"]
-                    upper = 1.0
-                    if abs(target["z"]) > 1:
-                        if not position_ok(0):
-                            upper = 0.0
-                        else:
-                            lo, hi = 0.0, 1.0
-                            for _ in range(40):
-                                mid = (lo + hi) / 2
-                                if position_ok(mid):
-                                    lo = mid
-                                else:
-                                    hi = mid
-                            upper = lo
-                    for value, quota in [(generation["redondez_generacion_componente_mm"], allowances["CIG_redondez"]["cuota"]), (generation["diametro_generacion_componente_mm"], allowances["CIG_apoyos_diametro"]["cuota"]), (cylinder_axis, allowances["CIG_cilindricidad"]["cuota"])]:
-                        if value > 1e-14:
-                            upper = min(upper, quota / value)
-                    factor = 0.8 * max(min(upper, 1), 0)
-                    generated_finish = generated_journal_profile(stations, target, initial, reference, responses, factor * fn, factor * ft, factor * moment[0])
-                    finish = {"factor_estudio_con_margen20porciento": factor,
-                              "Ftransversal_mayorada_N": factor * ft, "Faxial_mayorada_N": factor * fn, "par_mayorado_Nm": factor * moment[0] / 1000,
-                              "generacion_contorno": generated_finish,
-                              "limite": "Propuesta condicional de acabado calculada en componente de viga y ley radial de corte declarada; no sustituye ovalización local3D, restricción de alabeo, medición de fuerzas o transferencia. No se declara límite operativo validado."}
-                cases.append(
-                    {
-                        "objetivo": target,
-                        "desplazamiento_centro_cota_xyz_mm": center_bound.tolist(),
-                        "variacion_excentricidad_cota_mm": eccentricity
-                        if abs(target["z"]) > 1
-                        else None,
-                        "error_fase_cota_grados": phase_error,
-                        "cilindricidad_solo_linea_eje_cota_mm": cylinder_axis,
-                        "alabeo_SaintVenant_axial_pv_mm": warp,
-                        "reaccion_min_localizadores_N": min_active_reaction,
-                        "reaccion_max_localizadores_N": float(
-                            np.max(active_reactions + reaction_change)
-                        ),
-                        "reserva_lunetas_N": min_steady if steady_contacts else None,
-                        "reserva_contacto_fase_N": phase_min,
-                        "fuerza_lateral_zapatas": lateral,
-                        "sin_apertura": min(
-                            min_active_reaction,
-                            min_steady,
-                            phase_min if phase_min is not None else math.inf,
-                        )
-                        > 0,
-                        "lunetas_activas_x_mm": [land["x"] for land in active],
-                        "fase_positiva": phase,
-                        "giro_SV_ruta_remota_desde_x610_grados": torsion_path(
-                            torsions[state],
-                            -610,
-                            target["x"],
-                            moment[0],
-                            steel,
-                            j_factor,
-                        ),
-                        "giro_SV_alma_a_corte_grados": torsion_path(
-                            torsions[state],
-                            phase["x_alma_mm"],
-                            target["x"],
-                            moment[0],
-                            steel,
-                            j_factor,
-                        )
-                        if phase
-                        else None,
-                        "F163_contactos_retirados_durante_corte": bool(phase),
-                        "generacion_contorno_bajo_corte": generation,
-                        "ventana_acabado_propuesta_componente": finish,
-                        "en_cuota_excentricidad_componente": eccentricity
-                        <= allowances["CIG_excentricidad"]["cuota"]
-                        if abs(target["z"]) > 1
-                        else None,
-                        "en_cuota_fase_componente": phase_error
-                        <= allowances["CIG_error_fase"]["cuota"]
-                        if phase_error is not None
-                        else None,
-                        "residuo_relativo_equilibrio": float(
-                            np.linalg.norm(stiffness @ responses - load)
-                            / np.linalg.norm(load)
-                        ),
-                        "conformidad_3d": False,
-                    }
-                )
-            variants.append(
-                {
-                    "util": "UTIL-CIG-03" if revised else "UTIL-CIG-01",
-                    "factor_J_sensibilidad": j_factor,
-                    "reacciones_precarga_N": reactions.tolist(),
-                    "casos": cases,
-                }
-            )
-        output.append(
-            {
-                "montaje": setup["montaje"],
-                "estado": state,
-                "caras": setup["cuerpo"]["caras"],
-                "casos": variants,
-            }
-        )
-    return output
-
-
-def roundness_contact_cases(definition, study, allowances):
-    """Contact loads are preload/reaction, not automatically the cutting force."""
-    from calcular_rigidez_amarres import hertz_line
-    from mecanica_secciones_amarres import balanced_disk
-
-    steel = study["materiales_hipotesis"]["acero"]
-    e, nu = steel["E_MPa"], steel["nu"]
-    output = []
-    for state in ["ciguenal_preforma", "ciguenal_entrega_PCIG5C"]:
-        lands = crank_lands(definition, state)
-        main = min(
-            (land for land in lands if abs(land["z"]) < 1),
-            key=lambda land: abs(land["x"] + 610),
-        )
-        pin = min(
-            (land for land in lands if abs(land["z"]) > 1),
-            key=lambda land: abs(land["x"] + 526),
-        )
-        lunette = definition["construccion"]["revision_ciguenal"][
-            "precarga_luneta_por_contacto_N"
-        ]
-        for kind, land, normal_load, length in [
-            ("V90_precarga4800", main, 4800, min(36, main["longitud_mm"])),
-            ("fase_opuesta_precarga2300", pin, 2300, 30),
-            ("fase_positiva_concava2300", pin, 2300, 10),
-            ("luneta_cuatro_contactos", main, lunette, min(30, main["longitud_mm"])),
-        ]:
-            radius = land["radio_mm"]
-            if kind.startswith("V90"):
-                centers_forces = [
-                    (math.pi / 2, normal_load),
-                    (-math.pi / 4, normal_load / math.sqrt(2)),
-                    (-3 * math.pi / 4, normal_load / math.sqrt(2)),
-                ]
-            elif kind.startswith("luneta"):
-                centers_forces = [
-                    (index * math.pi / 2, normal_load) for index in range(4)
-                ]
-            else:
-                centers_forces = [(0, normal_load), (math.pi, normal_load)]
-            contacts, hertz = [], []
-            for angle, force in centers_forces:
-                effective = radius * (radius + 1) if "concava" in kind else radius
-                contact = hertz_line(force, effective, length, e, nu)
-                contacts.append((angle, force / length, contact["b_mm"] / radius))
-                hertz.append(contact)
-            for plane in ["stress", "strain"]:
-                meshes = [
-                    balanced_disk(radius, e, nu, contacts, plane, n_theta=n, n_radial=r)
-                    for n, r in [(96, 16), (192, 24), (256, 32)]
-                ]
-                change = abs(
-                    meshes[-1]["redondez_pv_mm"] / meshes[-2]["redondez_pv_mm"] - 1
-                )
-                # Keep an explicit convergence flag. Do not infer an admissible
-                # cutting force by scaling preload-only or unconverged results.
-                value = meshes[-1]["redondez_pv_mm"]
-                diameter = abs(meshes[-1]["cambio_diametro_ajustado_mm"])
-                output.append(
-                    {
-                        "estado": state,
-                        "caso": kind,
-                        "plano": plane,
-                        "radio_mm": radius,
-                        "longitud_contacto_mm": length,
-                        "carga_contacto_N": normal_load,
-                        "contactos_angulos_cargas": [list(entry) for entry in contacts],
-                        "hertz_contactos": hertz,
-                        "mallas": meshes,
-                        "variacion_ultimo_refinamiento": change,
-                        "convergencia_5porciento": change <= 0.05,
-                        "redondez_modelo_mm": value,
-                        "cambio_diametro_modelo_mm": diameter,
-                        "cuota_redondez_mm": allowances["CIG_redondez"]["cuota"],
-                        "cuota_diametro_mm": allowances["CIG_apoyos_diametro"]["cuota"],
-                        "componente_precarga_en_cuota_redondez": value
-                        <= allowances["CIG_redondez"]["cuota"],
-                        "componente_precarga_en_cuota_diametro": diameter
-                        <= allowances["CIG_apoyos_diametro"]["cuota"],
-                        "uso": (
-                            "Ovalización local de la muñequilla bajo la mordaza cóncava. No se adopta. No es la redondez libre de una superficie que no se está cortando."
-                            if "concava" in kind
-                            else "Deformación local bajo la precarga periférica de la V. No es la redondez libre de una superficie que no se está cortando bajo esa V, ni un límite de fuerza de corte."
-                            if kind.startswith("V90")
-                            else "Deformación local reversible por precarga periférica. Retorno de signo opuesto al descargar. No incluye fuerza de corte desequilibrada ni geometría3D entre apoyos."
-                        ),
-                        "adoptada": False if "concava" in kind else None,
-                        "fuerza_corte_admisible_N": None,
-                        "conformidad_redondez": False,
-                    }
-                )
-    return output
 
 
 def local_bore_cases(definition, study, allowances):
@@ -1429,164 +677,6 @@ def local_bore_cases(definition, study, allowances):
             }
         )
     return output
-
-
-def end_cases(definition, study, torsions, allowances):
-    """Develop distinct end fixtures for raw/delivery, without borrowing phase tolerance."""
-    steel = study["materiales_hipotesis"]["acero"]
-    e, nu = steel["E_MPa"], steel["nu"]
-    fn, transverse, torque = 1000, 2000, 88000
-    expected = definition["construccion"]["extremos_ciguenal"]
-    rows = []
-    for state in ["ciguenal_preforma", "ciguenal_entrega_PCIG5C"]:
-        features = definition["geometria_torsion"]["cilindros_funcionales"][state]
-        axial = []
-        for feature in features:
-            axis = feature["direccion_eje"]
-            origin = feature["origen_eje_mm"]
-            if abs(axis[0]) < 0.999 or math.hypot(origin[1], origin[2]) > 1e-4:
-                continue
-            xs = sorted(origin[0] + axis[0] * np.asarray(feature["intervalo_axial_mm"]))
-            axial.append({**feature, "x0": float(xs[0]), "x1": float(xs[1])})
-        nose = max(
-            (
-                face
-                for face in axial
-                if 15.9 <= face["radio_mm"] <= 18.1 and face["x1"] > 50
-            ),
-            key=lambda face: face["x1"],
-        )
-        flange = min(
-            (
-                face
-                for face in axial
-                if 70 < face["radio_mm"] < 79 and face["x0"] < -640
-            ),
-            key=lambda face: face["x0"],
-        )
-        radius = nose["radio_mm"]
-        length = nose["x1"] - 60
-        # A 6mm axial hole is conservatively retained in both end analogs.
-        inertia = math.pi * ((2 * radius) ** 4 - 6**4) / 64
-        polar = 2 * inertia  # Here the proposed circular annulus has analytic J.
-        area = math.pi * (radius**2 - 3**2)
-        bending = transverse * length**3 / (3 * e * inertia)
-        shear = transverse * length / (0.85 * e / (2 * (1 + nu)) * area)
-        twist = math.degrees(torque * length / (e / (2 * (1 + nu)) * polar))
-        normal_total = 80000
-        pressure = normal_total / (2 * math.pi * radius * 30)
-        contraction = 2 * pressure * radius * (1 - nu) / e
-        mu_required = math.hypot(torque / radius, fn) / normal_total
-        stress_bend = transverse * length * radius / inertia
-        tau_torsion = torque * radius / polar
-        vm = math.sqrt((fn / area + stress_bend + pressure) ** 2 + 3 * tau_torsion**2)
-        flange_thickness = flange["x1"] - flange["x0"]
-        radial_span_no_ring = flange["radio_mm"] - 32
-        radial_span_ring = max(flange["radio_mm"] - 66, 0)
-        strip_width = 10
-        plate_i = strip_width * flange_thickness**3 / 12
-        no_ring = fn * radial_span_no_ring**3 / (3 * e * plate_i)
-        backed = fn * radial_span_ring**3 / (3 * e * plate_i)
-        ring_area = math.pi * (72**2 - 66**2)
-        ring_compression = fn * 20 / (e * ring_area)
-        rows.append(
-            {
-                "estado": state,
-                "nariz": {
-                    "cara_cilindrica_0": nose["cara_indice_0"],
-                    "radio_mm": radius,
-                    "intervalo_real_x_mm": [nose["x0"], nose["x1"]],
-                    "pinza_x_mm": [30, 60],
-                    "voladizo_mm": length,
-                    "voladizo_definido_mm": expected[
-                        "voladizo_preforma_mm"
-                        if state == "ciguenal_preforma"
-                        else "voladizo_entrega_mm"
-                    ],
-                    "voladizo_coincide": abs(
-                        length
-                        - expected[
-                            "voladizo_preforma_mm"
-                            if state == "ciguenal_preforma"
-                            else "voladizo_entrega_mm"
-                        ]
-                    )
-                    <= 0.05,
-                    "ID": "UTIL-CIG-NARIZ-01",
-                    "apoyo": "Pinza partida de longitud30mm, cavidad adaptada al diámetro de este estado, pared radial20mm, carcasa80x80x50, cuatroM16 clase8.8 y empuje normal total80kN de hipótesis; tope axial positivo.",
-                    "cargas_simultaneas": {
-                        "axial_N": fn,
-                        "transversal_N": transverse,
-                        "par_Nmm": torque,
-                    },
-                    "flecha_flexion_mm": bending,
-                    "flecha_cortante_mm": shear,
-                    "giro_tramo_voladizo_grados": twist,
-                    "presion_pinza_media_MPa": pressure,
-                    "contraccion_diametro_pinza_mm": contraction,
-                    "mu_min_transmitir_sistema_mayorado": mu_required,
-                    "mu_estudio": 0.15,
-                    "par_transmisible_mu015_Nm": 0.15 * normal_total * radius / 1000,
-                    "par_transmisible_mu0_Nm": 0,
-                    "sigma_VM_analoga_MPa": vm,
-                    "Rp02_requerido_FS2_MPa": 2 * vm,
-                    "sin_deslizamiento_demostrado": False,
-                    "limite": "La pinza necesita coeficiente de fricción real al menos mu_min y validación de holgura/contacto. Su apoyo radial no prueba transmisión. El giro no se compara con fase de muñequillas: no hay característica de nariz con esa tolerancia. Si la operación requiere fase, esta ruta puede resultar insuficiente.",
-                    "cuota_aceptacion_extremo": None,
-                },
-                "brida": {
-                    "cara_cilindrica_0": flange["cara_indice_0"],
-                    "radio_mm": flange["radio_mm"],
-                    "intervalo_real_x_mm": [flange["x0"], flange["x1"]],
-                    "espesor_mm": flange_thickness,
-                    "ID": "UTIL-CIG-BRIDA-01",
-                    "respaldo": {
-                        "plano_contacto_x_mm": flange["x1"],
-                        "radio_interior_mm": 66,
-                        "radio_exterior_mm": 72,
-                        "altura_mm": 20,
-                        "datos_CAD": definition["geometria_torsion"][
-                            "respaldo_brida_preforma"
-                            if state == "ciguenal_preforma"
-                            else "respaldo_brida_ciguenal"
-                        ],
-                    },
-                    "tira_radial_efectiva_mm": strip_width,
-                    "flecha_axial_sin_respaldo_mm": no_ring,
-                    "flecha_axial_con_respaldo_mm": backed,
-                    "compresion_anillo_acero_mm": ring_compression,
-                    "reaccion_tangencial_positiva_a_radio59_5_N": torque / 59.5,
-                    "ruta_par": "Entrega: dos pasadoresØ10 ajustados en taladros existentes a R59.5, cortante/aplastamiento. Bruto macizo: mordaza de contorno positivo sobre contrapeso próximo; no se inventan taladros existentes ni se usa anillo axial como transmisión de par.",
-                    "tau_pasador_dos_D10_MPa": torque
-                    / 59.5
-                    / 2
-                    / (math.pi * 10**2 / 4),
-                    "presion_aplastamiento_pasador_MPa": torque
-                    / 59.5
-                    / 2
-                    / (10 * flange_thickness),
-                    "ruta_par_por_almas": {
-                        "desde_x_mm": -640.0,
-                        "hasta_x_mm": -110.0,
-                        "par_Nmm": torque,
-                        "giro_grados": (
-                            flange_angle := torsion_path(
-                                torsions[state], -640.0, -110.0, torque, steel
-                            )
-                        ),
-                        "cuota_grados": allowances["CIG_error_fase"]["cuota"],
-                        "supera_cuota": flange_angle
-                        > allowances["CIG_error_fase"]["cuota"],
-                        "adoptada": flange_angle
-                        <= allowances["CIG_error_fase"]["cuota"],
-                        "motivo": "Giro acumulado con J de las secciones entre el plano de la brida y x=-110 mm. El anillo axial no es esta ruta.",
-                    },
-                    "limite": "Tira radial10mm es sensibilidad de placa, no solución3D de brida. Deben incluirse junta, postes y base; apoyo anular axial no recibe automáticamente fuerzas transversales/par. Cargas completas se conservan para dimensionar rutas separadas.",
-                    "cuota_aceptacion_extremo": None,
-                },
-            }
-        )
-    return rows
 
 
 def field_variation(preload, transfer, fn, ft, moment, normal):
@@ -1919,11 +1009,8 @@ def head_cases(definition, study, sampling, torsions, allowances):
     return output
 
 
-def closure_decision(head, crank, roundness, ends, allowances):
+def closure_decision(head):
     """Separate a calculated proposal from an adoption. Beam quota is not 3D proof."""
-    phase_quota = allowances["CIG_error_fase"]["cuota"]
-    ecc_quota = allowances["CIG_excentricidad"]["cuota"]
-    round_quota = allowances["CIG_redondez"]["cuota"]
     head_rows = []
     for setup in head:
         chosen = next(
@@ -1940,106 +1027,39 @@ def closure_decision(head, crank, roundness, ends, allowances):
                 "sin_apertura": chosen["sin_apertura_en_envolvente"],
             }
         )
-    crank_rows = []
-    for setup in crank:
-        chosen = next(
-            row
-            for row in setup["casos"]
-            if row["util"] == "UTIL-CIG-03" and row["factor_J_sensibilidad"] == 1
-        )
-        pins = [
-            case
-            for case in chosen["casos"]
-            if case.get("error_fase_cota_grados") is not None
-        ]
-        crank_rows.append(
-            {
-                "montaje": setup["montaje"],
-                "excentricidad_max_mm": max(
-                    case["variacion_excentricidad_cota_mm"] for case in pins
-                ),
-                "fase_max_grados": max(case["error_fase_cota_grados"] for case in pins),
-                "sin_apertura": all(case["sin_apertura"] for case in chosen["casos"]),
-                "giro_alma_corte_max_grados": max(
-                    case["giro_SV_alma_a_corte_grados"] for case in pins
-                ),
-            }
-        )
-    concave = max(
-        row["redondez_modelo_mm"]
-        for row in roundness
-        if "concava" in row["caso"] and row["plano"] == "stress"
-    )
     head_beam_ok = all(row["en_cuota"] and row["sin_apertura"] for row in head_rows)
-    crank_beam_ok = all(
-        row["excentricidad_max_mm"] <= ecc_quota
-        and row["fase_max_grados"] <= phase_quota
-        and row["sin_apertura"]
-        for row in crank_rows
-    )
     return {
         "culata": (
             "UTIL-CUL-02: la componente de viga cabe en la cuota y el contacto no abre. No adopta la planitud 3D."
             if head_beam_ok
             else "UTIL-CUL-02 calculada y no adoptada: la componente de viga o el contacto no cierra la cuota."
         ),
-        "ciguenal": (
-            "UTIL-CIG-03: la componente de viga cabe en fase y excentricidad. No es un útil validado."
-            if crank_beam_ok
-            else "UTIL-CIG-03 calculada y no adoptada: fase, excentricidad o contacto no cierran la cuota."
-        ),
-        "mordaza_concava_munequilla": {
-            "id": "UTIL-CIG-02",
-            "adoptada": False,
-            "redondez_max_tension_plana_mm": concave,
-            "cuota_mm": round_quota,
-        },
-        "ruta_brida": [
-            {
-                "estado": row["estado"],
-                "giro_grados": row["brida"]["ruta_par_por_almas"]["giro_grados"],
-                "adoptada": row["brida"]["ruta_par_por_almas"]["adoptada"],
-                "voladizo_mm": row["nariz"]["voladizo_mm"],
-                "voladizo_coincide": row["nariz"]["voladizo_coincide"],
-            }
-            for row in ends
-        ],
         "culata_componente": head_rows,
-        "ciguenal_componente": crank_rows,
         "planitud_3d_demostrada": False,
-        "redondez_no_usa_traslacion": True,
-        "limites_2214_y_633_N_retirados": True,
-        "motivo_retirada": "El disco de centro fijo solo separa forma y traslación. 2214 N y 633 N no valen con la reacción en la V o en una luneta del mismo muñón.",
-        "historico": "La adopción anterior de UTIL-CUL-01 y UTIL-CIG-01R era la del modelo de vigas previo. Este cálculo la sustituye y no la presenta como el útil vigente.",
+        "historico": "La adopción anterior de UTIL-CUL-01 era la del modelo de vigas previo. Este cálculo la sustituye y no la presenta como el útil vigente.",
         "estado_plan": "Siguen abiertos la transferencia 3D, el contacto rugoso medido y el suministro real.",
     }
 
 
 def calculate(definition, study, sampling, allowances):
     """One authoritative result; no closure from an unverified reduced model."""
-    print("Calculando J/alabeo en 186 contornos CAD", flush=True)
+    print("Calculando J/alabeo en contornos CAD de culata", flush=True)
     torsions = section_torsions(definition)
     print("Calculando seis amarres culata y cargas simultáneas", flush=True)
     head = head_cases(definition, study, sampling, torsions, allowances)
-    print("Calculando ambos estados cigüeñal y revisiones", flush=True)
-    crank = crank_cases(definition, study, sampling, torsions, allowances)
-    print("Calculando discos con tracciones periféricas y refinamiento", flush=True)
-    roundness = roundness_contact_cases(definition, study, allowances)
     local = local_bore_cases(definition, study, allowances)
-    ends = end_cases(definition, study, torsions, allowances)
     construction = construct_checks(definition, study)
     return {
         "version": 2,
-        "decision": closure_decision(head, crank, roundness, ends, allowances),
+        "decision": closure_decision(head),
         "modelo": {
-            "pieza": "Viga acoplada6DOF/sección: área, centroides, Iyy/Izz/Iyz CAD, extensión y dos flexiones, Saint-Venant GJ de raster. No rigidiza varios nodos del muñón mediante penalización ni usa polar como J salvo anillo circular analítico.",
+            "pieza": "Viga acoplada6DOF/sección: área, centroides, Iyy/Izz/Iyz CAD, extensión y dos flexiones, Saint-Venant GJ de raster.",
             "contornos": "Tapa x+1mm de clip2mm. Preserva huecos/islas y saltoentrecurvas. Raster Q4 Neumann con una constante por componente y BC natural libre en todos contornos. Minimo entre dos desfases es valor de estudio, no cota rigurosa CAD.",
-            "cargas": "CUL: Fn±600N y Ft de norma1000N tangente a cara, simultáneos con momento libre norma50000Nmm. CIG: Fax±1000N, Ft norma2000N en YZ y Tx±88000Nmm simultáneos, fuerza en eje del muñón sin duplicar Tx por brazo44. Cada normal se conserva en el caso analizado.",
+            "cargas": "CUL: Fn±600N y Ft de norma1000N tangente a cara, simultáneos con momento libre norma50000Nmm. Cada normal se conserva en el caso analizado.",
             "envolvente": "Envolvente exacta de cada funcional lineal sobre intervalo/disco/bola de cargas; PV máximo entre pares de puntos. Rectángulos de cara incluyen huecos y acotan el campo de viga, no superficies CAD3D.",
-            "contactos": "Precarga antes del bloqueo mecánico; incremento de fuerza en muelles cerrados después. Punzon plano liso en serie con poste/botón/pie/base; V tangente de Hertz. Muelles no son curva medida de rugosidad. Apertura prevista invalida la solución bilateral; no se sigue llamando conformidad.",
+            "contactos": "Precarga antes del bloqueo mecánico; incremento de fuerza en muelles cerrados después. Punzon plano liso en serie con poste/botón/pie/base. Muelles no son curva medida de rugosidad. Apertura prevista invalida la solución bilateral; no se sigue llamando conformidad.",
             "base": "Bandas locales de viga simplemente apoyada; revisión especifica travesaños reales a mesa por apoyo. Interacción entre bandas, flexibilidad mesa, ranuras y tuercas no se inventan. Uniones cerradas por precarga y pasadores transmiten cortante a mu0.",
             "alabeo": "Se calcula omega variacional y T*PV(omega)/(GJ). Alabeo libre prismático; uniones/almas restringen omega y generan tensiones3D que el modelo de sección no resuelve.",
-            "redondez": "Disco CST con tracciones Hertz-shaped periféricas autoequilibradas; centro y un giro son gauges con reacción comprobada≈0. Contacto de ancho físico fijo al refinar. PV radial tras círculo ajustado; diámetro ajustado y traslación se informan aparte. Casos de precarga local, no fuerza de corte confundida con reacción.",
             "descarga": "Retorno elástico reversible de signo contrario a la deformación cargada. Se conserva cada característica/cuota propia; no se atribuye residuo plástico, relajación de fundición, histéresis o repetibilidad a ensayo inexistente.",
             "materiales": definition["materiales"],
             "sensibilidad": "Se calcula además J×0.5 en las revisiones. Es sensibilidad declarada, no factor normativo ni sustituto de convergencia geométrica/3D.",
@@ -2047,10 +1067,7 @@ def calculate(definition, study, sampling, allowances):
         "cuotas": allowances,
         "torsion_secciones": torsions,
         "culata": head,
-        "ciguenal": crank,
-        "redondez_contactos": roundness,
         "culata_interfaces_locales": local,
-        "extremos_ciguenal": ends,
         "resistencias_uniones_base": construction,
         "dependencias_internas": [
             {
@@ -2068,15 +1085,10 @@ def calculate(definition, study, sampling, allowances):
                 "conclusion_impedida": "Rigidez completa de bandas compartidas, montaje de zapatas positivas y recuperación al trasladarlas.",
                 "accion": "Verificar accesibilidad y contacto del útil propuesto y analizar transferencia con las mismas precargas/cargas.",
             },
-            {
-                "tema": "extremos",
-                "conclusion_impedida": "Aceptación de nariz/brida sin tolerancias propias de esas superficies y sin cerrar ruta positiva del bruto.",
-                "accion": "Definir características de extremo si la función las necesita; no copiar fase/diámetro de muñequillas a nariz.",
-            },
         ],
         "dependencias_externas": [
-            "Propiedades reales de AlSi7MgCu0.5 T5 y forja42CrMo4+QT, sin sustituir aleación/tratamiento ni tomar mínimos T6.",
-            "Curvas carga-descarga y asentamiento de contacto real, coeficiente de fricción mínimo de pinza de nariz y holgura/repetibilidad del útil, cuando exista.",
+            "Propiedades reales de AlSi7MgCu0.5 T5, sin sustituir aleación/tratamiento ni tomar mínimos T6.",
+            "Curvas carga-descarga y asentamiento de contacto real, y holgura/repetibilidad del útil, cuando exista.",
             "Rigidez y resistencia reales de mesa/ranuras/tuercas; certificados de acero y tornillería frente a los mínimos propuestos.",
         ],
     }

@@ -1,17 +1,19 @@
 # Propuesta de organización espacial de la planta
 
-Esta propuesta organiza el mecanizado y el control de culatas y cigüeñales,
-sus almacenes y sus servicios. Conserva una conexión futura con montaje y
-ensayo del motor, que quedan fuera del desarrollo de esta fase. No incluye
-gimnasio, dimensionado de espacios o dotación industrial ni detalle de
-instalaciones contra incendios. Es una propuesta de relaciones entre áreas; no fija una
-implantación aprobada ni sustituye la elección del emplazamiento.
+Esta propuesta organiza el mecanizado y el control de culatas y tapas de
+culata, sus almacenes y sus servicios. El cigüeñal permanece en el programa
+de producción, sin ruta detallada ni recuento de puestos en este documento.
+Conserva una conexión futura con montaje y ensayo del motor, que quedan
+fuera del desarrollo de esta fase. No incluye gimnasio, dimensionado de
+espacios o dotación industrial ni detalle de instalaciones contra incendios.
+Es una propuesta de relaciones entre áreas; no fija una implantación
+aprobada ni sustituye la elección del emplazamiento.
 
 Las [rutas preliminares](rutas-fabricacion.md) desarrollan las precedencias,
-los controles, las esperas y las decisiones de calidad de cada familia.
+los controles, las esperas y las decisiones de calidad de culata y tapa.
 La tapa se incorpora como puesto propio de mecanizado y en el recuento;
-su montaje sobre la culata queda fuera. Los recorridos iniciales de culata
-y cigüeñal se conservan como esquema de esas dos familias.
+su montaje sobre la culata queda fuera. El esquema de este paso reúne esas
+dos familias.
 El [esquema consultable](../data/distribucion-planta/resultados/esquema-general.html)
 reúne los bloques y los dos diagramas de recorrido.
 
@@ -51,12 +53,13 @@ registro de referencias de envolvente (`data/distribucion-planta/fuentes/envolve
 
 ## Criterio de organización
 
-Se propone una **distribución por familias de producto**, con un flujo para
-culatas y otro para cigüeñales, y servicios de apoyo compartidos donde resulte
-conveniente. Dentro de cada familia, los puestos seguirán la secuencia de sus
-operaciones. Las rutas fijan el orden de estudio, las transferencias de
-amarre y los controles de parada. Siguen abiertos los equipos, los tiempos
-y la implantación.
+Se propone una **distribución por familias de producto**. En este paso el
+esquema y el recuento desarrollan culata y tapa de culata. El cigüeñal sigue
+en el programa de 300.000 piezas buenas/año, sin puestos en este recuento.
+Los servicios de apoyo se comparten donde resulte conveniente. Dentro de cada
+familia desarrollada, los puestos seguirán la secuencia de sus operaciones.
+Las rutas fijan el orden de estudio, las transferencias de amarre y los
+controles de parada. Siguen abiertos los equipos, los tiempos y la implantación.
 
 La búsqueda con Exa encontró precedentes que apoyan estudiar esta arquitectura:
 
@@ -84,8 +87,9 @@ las dos familias en paralelo. Se distinguen cuatro relaciones principales:
 
 1. **Entrada de materiales:** descarga, recepción, identificación, comprobación
    y liberación; después, almacenamiento de preformas por familia.
-2. **Transformación:** producción de culatas y producción de cigüeñales, con
-   lavado y controles donde los requiera cada ruta.
+2. **Transformación:** producción de culatas y de tapas de culata, con
+   lavado y controles donde los requiera cada ruta. La familia de cigüeñal
+   permanece en el programa y no tiene bloque de puestos en este esquema.
 3. **Salida:** liberación del producto, protección y embalaje, almacén de
    producto terminado y preparación de expediciones.
 4. **Personas y apoyo:** acceso público y de personal separado del movimiento
@@ -100,7 +104,7 @@ representa norte geográfico ni proporciones de superficie.
 | Preformas y suministros | Entre recepción y entradas de las dos familias | Posiciones identificadas por familia y estado; abastecimiento sencillo a producción |
 | Retornables | Próximos a recepción y a la devolución al transporte | Recorrido propio de inspección y acondicionamiento; separar vacíos de piezas disponibles |
 | Producción de culatas | Un bloque longitudinal propio | Secuencia coherente y accesos a herramientas, mantenimiento y controles |
-| Producción de cigüeñales | Bloque paralelo al anterior | Mantener su ruta independiente y la recogida de residuos correspondiente |
+| Producción de cigüeñales | Sin bloque en este esquema | La ruta detallada no está desarrollada; no se dibuja una línea ni se le asignan puestos |
 | Lavado y control de liberación | En cada ruta, próximos a su salida cuando se trate del lavado o control final | Proteger la pieza limpia antes de almacenarla o expedirla; no duplicar controles integrados |
 | Metrología y calidad | Próximas a ambas familias, en un recinto protegido | Reducir desplazamientos de muestras y alejar la medición de vibraciones, suciedad y perturbaciones térmicas |
 | No conformes y cuarentena | Posiciones controladas junto al punto donde se detecta el material | Separar estados de calidad; impedir que se consuma o expida material pendiente de decisión |
@@ -139,21 +143,21 @@ edificio ni los muelles de una parcela.
 flowchart LR
     R[Recepción y comprobación] --> A[Preformas liberadas por familia]
     A --> C[Culata: mecanizado, desbarbado, lavado y control]
-    A --> G[Cigüeñal: mecanizado, inducción, rectificado, equilibrado, lavado y control]
+    A --> K[Tapa de culata: mecanizado, desbarbado, lavado y control]
     C --> P[Producto liberado, protección y almacén]
-    G --> P
+    K --> P
     P --> E[Expedición]
     P -. Interfaz futura .-> F[Montaje y ensayo fuera de esta fase]
     T[Herramientas, mantenimiento y salas técnicas] -. Apoyo .-> C
-    T -. Apoyo .-> G
+    T -. Apoyo .-> K
     C -. Muestras .-> Q[Calidad y metrología protegida]
-    G -. Muestras .-> Q
+    K -. Muestras .-> Q
     C -. Corrientes segregadas .-> W[Virutas, fluidos y residuos: borde de servicio]
-    G -. Corrientes segregadas .-> W
+    K -. Corrientes segregadas .-> W
     V[Acceso público] --> O[Recepción de visitas, oficinas y despachos]
     H[Acceso de personal] --> S[Vestuarios, aseos, comedor y primeros auxilios]
     S -. Circulación peatonal y accesos controlados .-> C
-    S -. Circulación peatonal y accesos controlados .-> G
+    S -. Circulación peatonal y accesos controlados .-> K
 ```
 
 Las rutas de fabricación desarrollan las retenciones y retornos omitidos en
@@ -190,32 +194,28 @@ convierte máquinas de funciones distintas en recursos intercambiables.
 | Recepción, expedición y administración logística | Servicios comunes con posiciones diferenciadas por familia y estado | Entrada y salida pueden pertenecer a un mismo conjunto logístico; deben tener recorridos y zonas de preparación distinguibles |
 | Metrología, auditorías y gestión de calidad | Apoyo común protegido; controles de proceso junto a su operación | El transporte de muestras no obliga a llevar cada pieza al laboratorio; los controles integrados se contabilizan una sola vez |
 | Herramientas, útiles, repuestos y mantenimiento | Organización común, con preparación específica por familia | Comprobar demanda de atención y acceso de intervención; no se fija plantilla ni se presupone que todos los útiles sean comunes |
-| Lavado final | Conservar las líneas dedicadas ya aceptadas: individual para culata y por lotes para cigüeñal | No fusionarlas por proximidad. El lavado por lotes introduce una espera candidata de formación de lote y una descarga agrupada antes del control |
+| Lavado final | Líneas dedicadas de las rutas desarrolladas: individual para culata y por lotes de cuatro para la tapa | No fusionarlas por proximidad. El lavado por lotes de tapa introduce una espera candidata de formación de lote y una descarga agrupada antes del control |
 | Limpieza de conductos | Incluir la limpieza interior en la función de lavado y su comprobación antes de liberar | Resolver accesos y método para los conductos aprobados; no dar por limpia la pieza solo por lavar su exterior ni asignar una estación nueva |
-| Inducción y rectificado del cigüeñal | Permanecen en su ruta, con refrigeración y controles asociados | La inducción precede al rectificado final; se necesita relación con el borde técnico, sin enviar la pieza a la familia de culata |
+| Inducción y rectificado del cigüeñal | Fuera de las rutas desarrolladas de este paso | No se colocan puestos ni se fija aquí la precedencia mientras la ruta del cigüeñal siga abierta |
 | Electricidad, aire, refrigeración, fluidos y filtración | Estudiar redes comunes y auxiliares locales por separado | La compatibilidad de fluidos, contaminación, cargas y mantenimiento decide qué se centraliza; todavía no se selecciona una central de fluidos común |
 | Virutas, residuos, retornables y cuarentena | Gestión común, con segregación física e identificación | Aluminio, acero, corrientes de fluidos y estados de calidad conservan su separación; la cuarentena puede estar distribuida junto a los puntos de detección |
 | Servicios al personal y oficinas | Bloque común ligado a accesos peatonales | La relación con ambas familias se realiza por circulación protegida y accesos controlados |
 
-El contraste de rutas añade al esquema inicial la inducción y sus controles,
-las esperas de formación de lote de lavado del cigüeñal y las retenciones de
-calidad. En culata no aparece una estación de instalación de asientos o guías.
+El contraste de rutas añade al esquema las retenciones de calidad de culata
+y tapa. En culata no aparece una estación de instalación de asientos o guías.
 No resulta necesario unir las familias mediante una operación productiva
-común para representar estas relaciones. Esto mantiene la hipótesis de dos
-flujos como alternativa de trabajo, sin acreditar su rendimiento.
+común. El lavado por lotes y la inducción del cigüeñal no entran en este
+esquema: su ruta detallada queda abierta. Esto mantiene flujos separados por
+familia desarrollada, sin acreditar su rendimiento.
 
 ## Puestos de las rutas
 
 Las [rutas](rutas-fabricacion.md) nombran los puestos que hay que poder
 colocar. El recuento de estudio que sigue calcula cuántas unidades iguales
-requiere cada puesto. No añade transporte, carga o descarga a las
-residencias ya escritas ni elige marca.
+requiere cada puesto de culata y tapa de culata. No añade transporte, carga o
+descarga a las residencias ya escritas ni elige marca.
 
-El torno excéntrico de muñequillas es un solo puesto. Para dibujarlo se usa
-la [envolvente funcional de CIG-02M](rutas-fabricacion.md#desarrollo-pendiente-del-montaje-excéntrico-cig-02m),
-con la estación M-R1 y la brida medidas. Esa definición no selecciona un torno comercial.
-
-Los demás puestos entran con la función que su fila ya tiene. Esa fila no
+Los puestos entran con la función que su fila ya tiene. Esa fila no
 fija una caja de puesto. Un comparador comercial no es esa caja ni una
 máquina seleccionada.
 
@@ -223,14 +223,7 @@ máquina seleccionada.
 | --- | --- | --- |
 | Centro de culata | Mecanizado del cuerpo, de CUL-01.1 a CUL-01.5 | La fila no fija caja de puesto. El VF-4SS es comparador |
 | Centro de tapa | Mandrinado y planeado en un solo centro de mecanizado universal de 28 kW y 18.000 1/min | La ruta no fija caja de puesto. Cabezal, barras y fresa trabajan en ese centro; no se añade mandrinadora |
-| Torno de extremos | CIG-01 y CIG-02E | La fila no fija caja de puesto. El ST-30LY es comparador de extremos y no mecaniza las muñequillas |
-| Torno excéntrico | CIG-02M, muñequillas con la estación M-R1 | [Envolvente CIG-02M](rutas-fabricacion.md#desarrollo-pendiente-del-montaje-excéntrico-cig-02m) |
-| Centro de taladrado | CIG-02T | La fila no fija caja de puesto |
-| Banco de conductos | CIG-02D | La fila no fija caja de puesto |
-| Inducción | CIG-03 | La fila no fija caja de puesto. Ninguna ficha queda seleccionada |
-| Rectificadora orbital | CIG-04 | La fila no fija caja de puesto. Ø650 mm es la muela |
-| Equilibradora | CIG-05 | La fila no fija caja de puesto |
-| Lavado | CUL-03 en la culata, cámara individual; CIG-06 en el cigüeñal, lote de seis | La fila no fija la cifra de la caja. EcoCflex 3L y PowerJet 960 son comparadores |
+| Lavado | CUL-03 en la culata, cámara individual; TAP-03 en la tapa, lote de cuatro | La fila no fija la cifra de la caja. EcoCflex 3L y NOYEN Compact 800 son comparadores |
 
 ## Recuento nominal de puestos
 
@@ -239,7 +232,7 @@ con la preforma PF-CUL-J, las huellas funcionales completas y el plato
 funcional Ø63. No consume el desahogo del escenario anterior.
 
 Se calculan unidades iguales de cada puesto para **300.000 piezas buenas
-al año de culata, de cigüeñal y de tapa**. La apertura BASE ya documentada
+al año de culata y de tapa**. La apertura BASE ya documentada
 en cadencia-objetivo.json (`data/emplazamiento/resultados/cadencia-objetivo.json`)
 es de 5.640–5.664 h/año: tres turnos nominales de ocho horas. Se usa como
 referencia común la menor apertura, **5.640 h/año**, equivalente a
@@ -249,32 +242,17 @@ ni modifica el estudio de emplazamiento.
 Para cada puesto se suma la residencia de las operaciones que lo ocupan y
 se divide entre las piezas simultáneas de su ciclo. El número es
 `techo(300.000 × residencia equivalente / (5.640 × 3.600))`.
-Se suman antes del redondeo las dos operaciones del torno de extremos y
-las tres recepciones del recurso común. En bancos y control, «unidades»
-significa puestos equivalentes; no número de operarios.
-
-La fila de equilibrado consume el [recorrido de estudio](rutas-fabricacion.md#secuencia-de-cig-01cig-02-y-controles-posteriores)
-para los cuatro bolsillos con la fresa comercial Ø4 de estudio y avance
-supuesto; no acredita el acceso del conjunto ni un ciclo medido.
+Se suman antes del redondeo las recepciones de culata y tapa del recurso común.
+En bancos y control, «unidades» significa puestos equivalentes; no número de operarios.
 
 <!-- recuento-puestos:inicio -->
 | Puesto | Operaciones | Carga equivalente, s/pieza | Límite nominal | Hipótesis calidad y disponibilidad |
 | --- | --- | ---: | ---: | ---: |
-| Recepción común de culata, cigüeñal y tapa | CUL-R, CIG-R, TAP-R | 555,600 | 9 | 10 |
+| Recepción común de culata y tapa | CUL-R, TAP-R | 300,600 | 5 | 6 |
 | Centro de culata | CUL-01.1, CUL-01.2, CUL-01.3, CUL-01.4, CUL-01.5G, CUL-01.5C | 2534,874 | 38 | 45 |
 | Banco de desbarbado de culata | CUL-02 | 280,000 | 5 | 5 |
 | Lavado de culata | CUL-03 | 170,000 | 3 | 3 |
 | Control final de culata | CUL-04 | 660,000 | 10 | 12 |
-| Torno de extremos | CIG-01, CIG-02E | 1173,739 | 18 | 21 |
-| Torno de CIG-02A (apoyos) | CIG-02A | 547,069 | 9 | 10 |
-| Torno excéntrico | CIG-02M | 6856,345 | 102 | 121 |
-| Centro de taladrado | CIG-02T | 521,754 | 8 | 10 |
-| Banco de conductos | CIG-02D | 1104,133 | 17 | 20 |
-| Inducción, sin R | CIG-03 | 927,914 | 14 | 17 |
-| Rectificadora orbital | CIG-04 | 1091,540 | 17 | 20 |
-| Equilibradora | CIG-05 | 505,176 | 8 | 9 |
-| Lavado de cigüeñal (lote de seis) | CIG-06 | 71,167 | 2 | 2 |
-| Control final de cigüeñal | CIG-07 | 585,000 | 9 | 11 |
 | Centro de tapa | TAP-01 (ciclo preliminar condicionado) | 443,272 | 7 | 8 |
 | Banco de desbarbado de tapa | TAP-02 | 192,295 | 3 | 4 |
 | Lavado de tapa (lote de cuatro) | TAP-03 | 53,100 | 1 | 1 |
@@ -283,10 +261,8 @@ supuesto; no acredita el acceso del conjunto ni un ciclo medido.
 
 Cada unidad del centro de tapa hace mandrinado y planeado; su residencia
 usa el ciclo repetitivo preliminar y la preparación amortizada de la ruta.
-Las once filas anteriores quedan como antecedente del subtotal. CIG-02A se
-cuenta aparte del torno excéntrico y no hereda su envolvente M-R1.
 Los controles auxiliares de cada operación ya están en su residencia;
-las filas de control final cuentan CUL-04, CIG-07 y TAP-04; esta última
+las filas de control final cuentan CUL-04 y TAP-04; esta última
 incluye la protección y salida de tapa.
 
 El recuento anterior es la referencia nominal del centro de culata.
@@ -348,11 +324,11 @@ sitúan junto a la detección. Laboratorio, herramientas, redes y residuos
 reciben cargas marginales; compartir función no prueba capacidad libre.
 La viruta de AC-46000 conserva su segregación de las otras aleaciones.
 
-Recepción suma las cargas antes de redondear: 210 s de culata, 255 s de
-cigüeñal incluida preparación y 90,6 s de tapa dan 555,6 s por juego.
-El recuento común resulta en nueve puestos nominales y diez con pérdidas;
-usa el mismo rendimiento en las tres familias. Se reserva
-solo el incremento con módulo de 10,5 m²,
+Recepción suma las cargas de culata y tapa antes de redondear: 210 s de
+culata y 90,6 s de tapa dan 300,6 s por juego en `recuento-puestos.json`.
+El recuento común resulta en cinco puestos nominales y seis con pérdidas,
+usando el mismo rendimiento. Se reserva
+solo el incremento de tapa con módulo de 10,5 m²,
 sin duplicar recepción. El laboratorio recibe presupuestos marginales de
 15 s/pieza en CMM y 3 s/pieza en extracción; su absorción no está demostrada.
 La fracción manual utilizable de 0,85 sigue siendo una hipótesis independiente
@@ -415,113 +391,6 @@ programa sin revisar el conjunto de funciones y su implantación. La
 simulación estudiará variabilidad, disponibilidad, colas y producción;
 no convierte la reserva espacial en una distribución construida.
 
-### Balance condicionado del cigüeñal
-
-El programa de producción exige **300.000 piezas buenas/año de cigüeñal**,
-con apertura BASE común de 5.640 h/año (67,68 s por pieza buena). Con la
-hipótesis propia de calidad η = 0,9906 y reserva binomial de rechazo, el
-proceso requiere alimentar **303.461 preformas forjadas de 42CrMo4 +QT**.
-Se adoptan como hipótesis de dimensionamiento de estudio una disponibilidad de
-máquina de 0,85 y una fracción de tiempo manual utilizable de 0,85. Este cálculo
-no acredita esa producción ni cualifica físicamente los equipos.
-
-El recuento incluye una vez la preparación amortizada de cada operación de
-cigüeñal, suponiendo que ocupa su puesto. Para el lavado se adoptan 900 s por
-24 piezas, cuatro cestas completas, como hipótesis de planificación próxima al
-lote de 20 piezas del resto de la ruta. La capacidad de cesta y la frecuencia
-de preparación son conceptos distintos; la relación entre preparación, lote
-y capacidad se explica en [Hopp, *Batching*](https://personal.utdallas.edu/~metin/Or6302/Folios/ombatch.pdf).
-La preparación total de cigüeñal es 907,5 s/pieza; no es una medición. El
-recuento conserva la preparación de tapa y excluye la de culata, por lo que
-esa diferencia debe tenerse en cuenta al comparar cargas entre familias.
-
-| Puesto | Operación | Carga equivalente | Límite nominal | Puestos con pérdidas (η=0,9906, D=0,85) |
-| --- | --- | ---: | ---: | ---: |
-| Recepción común (con culata y tapa) | CUL-R, CIG-R, TAP-R | 555,600 s/juego | 9 | 10 |
-| Torno de extremos | CIG-01, CIG-02E | 1.173,739 s/pieza | 18 | 21 |
-| Torno de apoyos | CIG-02A | 547,069 s/pieza | 9 | 10 |
-| Torno excéntrico | CIG-02M (hasta Ø60,6 mm) | 6.856,345 s/pieza | 102 | 121 |
-| Centro de taladrado | CIG-02T | 521,754 s/pieza | 8 | 10 |
-| Banco de conductos | CIG-02D | 1.104,133 s/pieza | 17 | 20 |
-| Inducción localizada (sin R) | CIG-03 | 927,914 s/pieza | 14 | 17 |
-| Rectificadora orbital CBN | CIG-04 | 1.091,540 s/pieza | 17 | 20 |
-| Equilibradora dinámica | CIG-05 | 505,176 s/pieza | 8 | 9 |
-| Lavado por lotes (cesta de seis) | CIG-06 | 71,167 s/pieza | 2 | 2 |
-| Control final y protección | CIG-07 | 585,000 s/pieza | 9 | 11 |
-
-El **torno excéntrico CIG-02M** presenta la mayor carga unitaria de los
-recursos tabulados y requiere 121 puestos con pérdidas en este escenario.
-El cuello de botella de la línea no está determinado: faltan, entre otras,
-la capacidad efectiva del conjunto térmico y la validación de la ruta.
-Su tiempo consume la residencia de estudio de
-6.736,345 s del premecanizado hasta Ø60,6 mm a 240 rpm con la envolvente
-funcional M-R1, dejando 0,30±0,05 mm radiales de sobreespesor para inducción
-y rectificado. Su tiempo adoptable permanece vacío; no se selecciona torno,
-no se sube el apriete para compensar déficit de par del corte pesado, no se
-toman las rpm sin contrapeso como velocidad admisible y se separa el escenario
-de acabado a Ø60,0 mm. La repetibilidad de transferencia y descarga queda
-como ensayo físico fuera de este cierre.
-
-La inducción cuenta 807,914 s de ciclo en máquina sin seleccionar ficha comercial.
-El revenido en horno conserva el **R de estudio = 26.664,863 s** (suma de carga,
-calentamiento, permanencia continua ≥ 3.600 s a 150–180 °C en aire, enfriamiento
-exterior y descarga para una pieza). R no es un ciclo medido, no ocupa la máquina
-de inducción y no fija el número de hornos.
-La ocupación compartida, el lote y la carga efectiva de horno no están definidos;
-el número de hornos y la capacidad del conjunto térmico quedan sin determinar.
-No se divide R por un lote supuesto ni se suma íntegro a inducción. La presión
-de ducha del ejemplo tampoco cualifica el fluido de estudio. El paso desde el
-banco de conductos a inducción conserva la
-[retención por cobertura interior no demostrada](rutas-fabricacion.md#desarrollo-preliminar-de-desbarbado-y-cig-03-a-cig-06):
-los puestos equivalentes calculados no garantizan la continuidad de esa ruta.
-
-El lavado final CIG-06 utiliza 202 s por cesta de seis cigüeñales. Su ocupación
-de estudio es 202/6 + 900/24 = 71,167 s/pieza, incluida la preparación; se
-presupuestan dos puestos, sin que seis piezas por cesta signifiquen seis lavadoras.
-
-### Integración de la línea de cigüeñal en el emplazamiento
-
-La implantación espacial del cigüeñal estructura el flujo en un recorrido funcional
-lineal con separación entre áreas sucias, térmicas y limpias:
-
-1. **Envolvente de CIG-02M y puestos de mecanizado previo:** solo el torno
-   excéntrico CIG-02M dispone de envolvente geométrica de dibujo (longitud entre
-   platos ≥ 900 mm, volteo sobre bancada mayor que Ø523,555 mm y sobre carro
-   ≥ 380 mm, dos anillos Ø180 mm con carcasas Ø240 mm y estación M-R1 con brida
-   Ø80 mm). Las demás filas de mecanizado (extremos, apoyos, taladrado profundo
-   y bancos de conductos) representan la función sin fijar caja de puesto; una
-   ficha de catálogo o comparador no aporta huella instalada ni carga admisible.
-   El sector previo requiere canaletas de evacuación de viruta pesada de acero
-   42CrMo4, segregada de las corrientes de viruta de fundición y aluminio.
-2. **Interfaz de desengrase y zona térmica:** parada de desengrase y secado
-   previo para garantizar ausencia total de viruta o refrigerante antes de entrar
-   a la zona térmica. Batería de puestos de inducción localizada y hornos de
-   revenido con extracción de humos y vahos, separada de las zonas de mecanizado.
-3. **Zona de acabado y rectificado CBN:** rectificadoras orbitales CIG-04
-   dispuestas en batería con lunetas y microfiltración dedicada de refrigerante,
-   sin que la muela Ø650 mm defina por sí sola la huella de la máquina.
-4. **Zona de equilibrado y lavado final:** equilibradoras dinámicas (manteniendo
-   como requisito conjunto de medida, sujeción y nueva medida, sin asumir que el
-   residual calculado sea el valor de liberación) y buffer de formación de lote
-   para la lavadora CIG-06. Bajo la hipótesis de cadencia de línea a = 67,68 s
-   (tiempo por pieza buena sin variabilidad), la espera teórica de formación
-   del lote de seis piezas resultaría 2,5a ≈ 169 s (máximo 5a ≈ 338 s); no se
-   fija un intervalo de llegada físico medido.
-5. **Zona limpia y expedición:** control tridimensional final CMM y metrología
-   de liberación CIG-07, aceitado anticorrosión y carga en bastidores protegidos.
-
-El contraste externo del criterio usa [Cesarotti y otros, diseño de sistemas con OEE](https://doi.org/10.5772/56089):
-carga anual dividida entre tiempo disponible por equipo, con las pérdidas
-que correspondan. La [OPC Foundation](https://reference.opcfoundation.org/specs/OPC-40501-1/c-2-4)
-distingue disponibilidad, efectividad y calidad; ninguna de esas fuentes
-justifica introducir un factor universal en este caso. Los factores 0,8–1,5
-de las rutas son sensibilidad de duración, no OEE.
-
-El resultado reproducible (`data/fabricacion/resultados/recuento-puestos.json`)
-conserva los recuentos por calendario y las huellas de las entradas.
-Se recalcula la tabla y el JSON con
-`scripts/uv.ps1 run --locked python scripts/calcular_recuento_puestos.py`.
-
 ## Forma del flujo y orientación
 
 Se propone **I como esquema inicial** por la claridad de la relación
@@ -583,8 +452,9 @@ las relaciones funcionales del esquema conceptual.
 ## Decisiones y datos pendientes
 
 **Decisiones del caso que se conservan:** alcance, materiales y condición de
-entrada, exclusión de montaje de culata, inducción del cigüeñal anterior al
-rectificado y lavados dedicados. Sus documentos dueños están enlazados en las
+entrada de culata y tapa, y exclusión del montaje de la culata. El cigüeñal
+conserva el sólido de referencia y el material 42CrMo4 +QT; su ruta detallada
+no está desarrollada. Sus documentos dueños están enlazados en las
 [rutas](rutas-fabricacion.md#base-del-caso).
 **Propuestas de este paso:** dos flujos por familia, I inicial, U como
 contraste, apoyos comunes condicionados y frentes logístico, público y de

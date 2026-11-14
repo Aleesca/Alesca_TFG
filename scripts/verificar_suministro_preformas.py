@@ -37,8 +37,6 @@ def main():
         process = {k: v for k, v in variations.items() if k not in incoming}
         remaining = item["reserva"] - sum(incoming.values())
         finish = item["acabado_asignado"]
-        if isinstance(finish, str):
-            finish = old["rectificado_y_capa"]["retiro_local_mm"][1]
         margin = remaining - sum(process.values()) - item["saneado_minimo"] - finish
         assert margin >= -1e-12
         assert all(v >= u for v in incoming.values())
@@ -58,16 +56,11 @@ def main():
             }
         )
     aluminium = spec["culata"]["objetivos_propiedades"]
-    steel = spec["ciguenal"]["objetivos_propiedades"]
     assert (
         aluminium["Rp02_min_MPa"]
         >= 2 * study["culata_util"]["limite_compresion_elegido_MPa"]
     )
-    assert (
-        steel["Rp02_min_MPa"]
-        >= 2 * 0.62 * study["ciguenal_util"]["limite_Hertz_elegido_MPa"]
-    )
-    for piece in ["culata", "ciguenal"]:
+    for piece in ["culata"]:
         for key in ["geometria", "entrega"]:
             path = spec[piece][key]
             hashes[path] = hashlib.sha256(_datos_sqlite.read_bytes(ROOT / path)).hexdigest()
@@ -79,9 +72,6 @@ def main():
         "controles_reserva": controls,
         "criba_Rp02_culata_MPa": 2
         * study["culata_util"]["limite_compresion_elegido_MPa"],
-        "criba_Rp02_ciguenal_MPa": 2
-        * 0.62
-        * study["ciguenal_util"]["limite_Hertz_elegido_MPa"],
         "limite_cribas": "Objetivos de suministro, no resistencia demostrada de piezas, contacto, fatiga o servicio.",
         "sin_medidas_fisicas": True,
         "suministro_cualificado": False,

@@ -13,10 +13,9 @@ Los diseños nativos y STEP se eligen desde [CAD](../cad/README.md).
 | `estudio-fabricacion.json`, `suministro-preformas.json` y `radios-culata.json` | Hipótesis y requisitos nominales de diseño, recepción y radios. |
 | `mediciones-cad-operaciones-fusion.json` | Mediciones de operaciones. `prenucleos` reúne las cuatro lecturas y el criterio de consulta de la guía de escape; `tapa` reúne importación, lectura STEP y alineación. Cada lectura conserva su fecha, cuerpo, método y límites. |
 | `acceso-cajas.json` | Envolventes nominales de las cajas. `consulta_inicial` y `dictamen_catalogo` conservan los antecedentes necesarios para interpretar la comparación; no acreditan una operación liberada. |
-| `comprobacion-conductos.json` | Caracterización de conductos y `dictamen_discreto`. Los registros de lazos y salidas contienen las mediciones que sustentan ese dictamen. |
 | `rigidez-amarres.json`, `deformacion-util-cul-02.json` y `casos-comprobacion-amarres.json` | Entradas y alcance de las comprobaciones mecánicas. |
-| `perfilador-cajas.json`, `seleccion-herramientas-cajas.json` y registros de equilibrado y procesos posteriores | Definiciones y resultados de estudio de esas soluciones; sus estados no equivalen a cualificación física. |
-| `fuentes/` | Bibliografía, catálogos, normas y pasajes usados en fabricación, agrupados por tema. La guía FIA de forja tiene una sola copia en `preformas-fabricabilidad/`. |
+| `perfilador-cajas.json`, `seleccion-herramientas-cajas.json` y `soluciones-procesos-posteriores.json` | Definiciones y resultados de estudio de esas soluciones; sus estados no equivalen a cualificación física. |
+| `fuentes/` | Bibliografía, catálogos, normas y pasajes usados en fabricación, agrupados por tema. |
 
 Para leer una parte sin volcar el registro completo, desde la raíz:
 

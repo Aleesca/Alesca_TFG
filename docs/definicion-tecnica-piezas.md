@@ -1,25 +1,22 @@
-# Definición técnica de culata y cigüeñal
+# Definición técnica de culata, tapa de culata y cigüeñal
 
-**Objetivo del cigüeñal:** el usuario ha aclarado que la pieza válida es el
-original [Ciguenal.step](../data/cad/Ciguenal.step). Las revisiones y rutas
-P-CIG-5-B y P-CIG-5-C que se describen más abajo son antecedentes distintos;
-sus galerías y operaciones no se atribuyen al original sin comprobarlas.
+**Objetivo del cigüeñal:** la pieza válida de referencia es el sólido original
+[Ciguenal.step](../data/cad/Ciguenal.step). Su definición de preforma y ruta
+detallada de mecanizado no están desarrolladas en esta fase.
 
 Estas fichas caracterizan las piezas del caso y separan lo medido, las decisiones de material y las propuestas de requisitos. No constituyen planos de fabricación liberados. Se mantienen piezas genéricas, sin asignar marca, modelo de motor o prestaciones. La tapa de culata entra como EN 1706 AC-46000-D-F, aluminio inyectado a alta presión en estado F. La ficha cierra la junta con la culata, los taladros de fijación, una sobremedida de 1,5 mm y el sólido de entrada que contiene la entrega. La pieza que apoya en la culata sigue siendo el sólido de entrega.
 
 El [diseño de fabricación de estudio](diseno-fabricacion-estudio.md) fija
 preformas nominales, referencias físicas de proceso, cargas y objetivos
-numéricos de aceptación. En cigüeñal desarrolló P-CIG-5-C, con puntas de
-140° y tres nudos desplazados frente a P-CIG-5-B; esa revisión se conserva
-como antecedente y el objetivo actual es el original. Las mediciones
+numéricos de aceptación para culata y tapa de culata. Las mediciones
 de cuerpos originales y revisiones geométricas 2 que siguen conservan su
 alcance histórico; no acreditan ensayos ni tolerancias de un lote industrial.
 
-Las revisiones geométricas de entrega (`data/definicion-piezas/resultados/revision-entrega-fusion.json`) están modeladas y guardadas aparte en Fusion y en [data/cad/entrega](../data/cad/entrega/). CUL-E-01, revisión geométrica 2, y P-CIG-5-B, revisión geométrica 2, definen la propuesta de entrega. Los volúmenes y masas de las tablas siguientes corresponden a los cuerpos originales medidos; no se trasladan a las revisiones.
+La revisión geométrica de entrega de culata (`data/definicion-piezas/resultados/revision-entrega-fusion.json`) está modelada y guardada aparte en Fusion y en [data/cad/entrega](../data/cad/entrega/). CUL-E-01, revisión geométrica 2, define la propuesta de entrega de la culata. Los volúmenes y masas de las tablas siguientes corresponden a los cuerpos originales medidos; no se trasladan a las revisiones.
 
-El [diseño de estudio](diseno-fabricacion-estudio.md) conserva sus revisiones
-posteriores P-CIG-5-C y CUL-E-02, esta última con radios y llano de las ocho
-cajas medidos. La [especificación de preformas](diseno-fabricacion-estudio.md#suministro-nominal-y-recepción)
+El [diseño de estudio](diseno-fabricacion-estudio.md) conserva la revisión
+posterior CUL-E-02, con radios y llano de las ocho cajas medidos. La
+[especificación de preformas](diseno-fabricacion-estudio.md#suministro-nominal-y-recepción)
 define los requisitos nominales y el procedimiento de recepción. Sus
 objetivos propios no convierten las propiedades de suministro en garantías
 demostradas ni modifican las decisiones de material de esta ficha.
@@ -28,7 +25,7 @@ demostradas ni modifican las decisiones de material de esta ficha.
 
 La inspección se ha realizado mediante el MCP de Autodesk Fusion 2706.1.14 el 2026-10-26. Se seleccionan exclusivamente el cuerpo «Cuerpo1» del componente «Culata» de «Culata v2», revisión 2, y el cuerpo «Cuerpo1» del componente «Ciguenal v1» de «Ciguenal v1», revisión 1. El ensamblaje de culata contiene otros componentes que no se agregan al alcance ni a su masa.
 
-Las mediciones de culata (`data/definicion-piezas/resultados/culata-fusion.json`) y cigüeñal (`data/definicion-piezas/resultados/ciguenal-fusion.json`) conservan identificadores de documento, revisión, caras y huellas. Los originales STEP respaldan las mediciones históricas; para definir operaciones se usan los [pares de preforma y objetivo de estudio](../data/cad/README.md#base-para-las-operaciones-de-mecanizado). La huella de un STEP no demuestra por sí sola identidad BRep con un documento de nube. F000 es la primera cara del recorrido, con índice cero; las referencias Fxxx solo corresponden a la revisión medida. Las coordenadas y envolventes pertenecen a la definición del componente, no a la posición del ensamblaje.
+Las mediciones de culata (`data/definicion-piezas/resultados/culata-fusion.json`) y cigüeñal (`data/definicion-piezas/resultados/ciguenal-fusion.json`) conservan identificadores de documento, revisión, caras y huellas. Los originales STEP respaldan las mediciones históricas. Las operaciones de culata usan los [pares de preforma y objetivo de estudio](../data/cad/README.md#base-para-las-operaciones-de-mecanizado); el cigüeñal usa solo el sólido original. La huella de un STEP no demuestra por sí sola identidad BRep con un documento de nube. F000 es la primera cara del recorrido, con índice cero; las referencias Fxxx solo corresponden a la revisión medida. Las coordenadas y envolventes pertenecen a la definición del componente, no a la posición del ensamblaje.
 
 Fusion reconoce un sólido de 785 caras en la culata y uno de 176 en el cigüeñal. Se conservan los límites de los [diagnósticos previos](../TFG_Memoria/docs/emplazamiento-ahp-caso-datos.md): la lectura no repara ni certifica la validez topológica o funcional de los modelos. El material genérico «Acero» almacenado en Fusion no se adopta como especificación del material del caso.
 
@@ -125,8 +122,8 @@ conceptual, secuencia y tiempos. El cierre nominal excluye cargas, rigidez y FEM
 | Característica | Estado y fundamento |
 |---|---|
 | Material elegido | **42CrMo4 (1.7225), forjado, recibido +QT**. Se conserva la condición de suministro; no se asigna el «Acero» genérico de Fusion. |
-| Preforma de estudio | [PF-CIG-02](diseno-fabricacion-estudio.md#preformas-nominales), sólido nominal con reservas locales y masa de estudio 30,31 kg. PF-CIG-01 queda como antecedente por zonas. Matriz y propiedades de suministro no quedan validadas. |
-| Pieza final | Cuerpo mecanizado con inducción localizada en planta y acabado posterior. No se añaden nitrocarburizado, rolado ni tratamiento general para conseguir el +QT de entrada. |
+| Preforma de estudio | Pendiente de definir sobre la pieza de referencia [Ciguenal.step](../data/cad/Ciguenal.step). Matriz y propiedades de suministro no quedan validadas. |
+| Pieza final | Sólido de referencia [Ciguenal.step](../data/cad/Ciguenal.step), sin modelo de entrega derivado aparte. No se añaden nitrocarburizado, rolado ni tratamiento general para conseguir el +QT de entrada. |
 | Envolvente XYZ medida | **726,70 × 152,00 × 160,00 mm**. |
 | Volumen de Fusion | **3.549,812 cm³**, precisión solicitada y devuelta VeryHigh. |
 | Masa nominal derivada | **27,69 kg**, aproximadamente 27,7 kg, con densidad típica de referencia Ovako de 7.800 kg/m³. No es masa medida, de preforma o máxima de lote. |
@@ -156,8 +153,6 @@ La adyacencia por aristas de las caras F070–F093 permite separar los siguiente
 | CIG-5-4 | F155 | F163 | F090, F091, F093 | F089 y F092, tóricas. |
 
 En un punto de cada una de las 24 caras de pared se ha sondeado a ±0,1 mm de su normal: Fusion clasifica un lado como material y el otro como exterior al material. Es una comprobación local que complementa la adyacencia; no certifica sección mínima, caudal, pérdidas, limpieza o estanqueidad. No se ha acreditado una comunicación interior entre los cuatro conjuntos ni una alimentación desde F174.
-
-La revisión P-CIG-5-B, geométrica 2 (`data/definicion-piezas/resultados/revision-ciguenal-diseno.json`) sustituye las galerías curvas en una copia mediante cuatro redes independientes de dos taladros ciegos intersectantes, Ø5 de comparación. Cada taladro entra por una boca funcional de su pareja; la disposición elimina el acceso auxiliar y el tapón. Cambian la posición circunferencial y la huella de las bocas. La [comprobación de fabricabilidad](diseno-fabricacion-estudio.md#revisión-geométrica-2-del-cigüeñal) contrasta los cilindros completos con el cuerpo curado, el solape y la independencia de las redes. La alimentación hidráulica, la fatiga y la aceptación industrial siguen pendientes; la [ruta](rutas-fabricacion.md#cigüeñal) conserva esas condiciones.
 
 ### Requisitos propuestos y pendientes
 
@@ -253,7 +248,7 @@ La dureza de catálogo no se convierte en requisito ni acredita conformidad con 
 
 Las masas se calculan como m = V × ρ / 10⁹ con V en mm³, ρ en kg/m³ y m en kg. La [derivación](../scripts/derivar_definicion_piezas.py) comprueba coherencia de los ejes y pasos.
 
-Las copias de entrega representan los alojamientos y fondos de la culata y las cuatro redes rectas del cigüeñal. Permanecen abiertos los planos y ajustes de los componentes conjugados, los planos de suministro de las preformas, la equivalencia normalizada exacta de culata y T5, el suministro de ambos materiales y la validación hidráulica, estructural y de aceptación. Las cotas de estudio permiten revisar la forma; no sustituyen esos datos.
+Las copias de entrega representan los alojamientos y fondos de la culata. Permanecen abiertos los planos y ajustes de los componentes conjugados, los planos de suministro de las preformas, la equivalencia normalizada exacta de culata y T5, el suministro de ambos materiales y la validación estructural y de aceptación. Las cotas de estudio permiten revisar la forma; no sustituyen esos datos.
 
 ## Fuentes técnicas
 

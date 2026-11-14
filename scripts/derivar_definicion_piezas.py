@@ -81,7 +81,6 @@ def main():
                     'functional_limit':'Extensiones de caras cilíndricas, no anchuras útiles de cojinete; 12 caras de pasos Ø5 no demuestran 12 taladros independientes ni continuidad hidráulica.'},
         'preformas':{
             'culata':'PF-CUL-02 en data/cad/estudio/preforma-culata-estudio.step: sólido nominal de estudio, fundición por gravedad AlSi7MgCu0.5 T5 como hipótesis de suministro. Masa de entrada y volumen retirado en docs/diseno-fabricacion-estudio.md. No hay lote recibido.',
-            'ciguenal':'PF-CIG-02 en data/cad/estudio/preforma-ciguenal-estudio.step: sólido nominal de estudio, forja 42CrMo4 +QT como hipótesis de suministro. Masa de entrada y volumen retirado en docs/diseno-fabricacion-estudio.md. No hay lote recibido.',
             'pending':['Acuerdo de suministro','Cotas y tolerancias de recepción','Certificados, piezas y END'],
         },
         'huellas_sha256':{p:hashlib.sha256(_datos_sqlite.read_bytes(ROOT/p)).hexdigest() for p in paths+[

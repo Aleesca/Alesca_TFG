@@ -108,57 +108,6 @@ def main():
             ["F000", "F006", "F015"],
         ),
     ]
-    crank_zones = [
-        zone(
-            "PF-CIG-01/CIG-1-2",
-            "Apoyos y muñequillas con reserva radial y axial diferenciadas",
-            "Mecanizar, aplicar inducción localizada y acabar según requisitos pendientes",
-            "Nominales Ø64/Ø60, e=44 mm; tamaño, textura, capa y deformación admisible pendientes",
-            "Variación de forja/+QT, capa a retirar y reserva para acabado posterior a inducción, sin sumar desviaciones dos veces",
-            [
-                "F095",
-                "F111",
-                "F139",
-                "F155",
-                "F174",
-                "F103",
-                "F125",
-                "F147",
-                "F163",
-                "fia-product-design-guide-for-forging",
-            ],
-        ),
-        zone(
-            "PF-CIG-01/CIG-3-4",
-            "Brida y extremo con reserva radial/axial local; fijaciones propuestas macizas",
-            "Transformar caras, diámetros y fijaciones tras cerrar conjugados",
-            "Brida, extremo y uniones con ajustes/tolerancias pendientes",
-            "Centrado y transmisión de par, dimensiones útiles, variación de forja y +QT",
-            ["F002", "F003", "F069"],
-        ),
-        zone(
-            "PF-CIG-01/CIG-5",
-            "Propuesta: preforma maciza en las zonas de los futuros conductos",
-            "Crear comunicación según revisión de conductos que se apruebe; eliminar rebabas y residuos",
-            "Cuatro comunicaciones independientes apoyo-muñequilla; geometría candidata, integridad y limpieza sin validar",
-            "El conducto es volumen por crear, no un espesor uniforme de stock; exige comprobar paredes, accesos y función",
-            [
-                "CIG-5-1",
-                "CIG-5-2",
-                "CIG-5-3",
-                "CIG-5-4",
-                "feuer-powertrain-oil-gallery-drilling",
-            ],
-        ),
-        zone(
-            "PF-CIG-01/CIG-6",
-            "Brazos y contrapesos según contorno de forja, partición, salidas y radios pendientes",
-            "Conservar superficies de forja solo donde se autorice; correcciones de equilibrio por definir",
-            "Contorno, integridad, radios y equilibrio por especificar",
-            "Modalidad de forja, flujo de fibra, desmoldeo, +QT y fatiga; no se convierten todos los radios finales en radios de matriz",
-            ["CIG-6", "fia-product-design-guide-for-forging"],
-        ),
-    ]
     paths = [
         BASE + "fabricabilidad-fusion.json",
         SOURCES + "fuentes.json",
@@ -181,54 +130,6 @@ def main():
                 "masa_entrada_kg": None,
                 "volumen_retirado_mm3": None,
             },
-            {
-                "id": "PF-CIG-01",
-                "revision": 1,
-                "material_vigente": "42CrMo4 (1.7225), forjado, recibido +QT",
-                "condicion": "Modalidad de forja, sección efectiva y propiedades por sección pendientes; inducción localizada en planta",
-                "geometria": "Definición por zonas y parámetros abiertos; sólido no generado",
-                "zonas": crank_zones,
-                "masa_entrada_kg": None,
-                "volumen_retirado_mm3": None,
-            },
-        ],
-        "conductos_directos_rechazados": [
-            {
-                "id": "P-" + g["id"],
-                "estado": g["straight_candidate"]["screening_status"],
-                "bocas": g["mouths"],
-                "extremos_mm": g["straight_candidate"]["endpoints_mm"],
-                "diametro_candidato_mm": 5,
-                "longitud_entre_extremos_mm": g["straight_candidate"][
-                    "length_between_endpoints_mm"
-                ],
-                "caras_incidentales_detectadas": g["straight_candidate"][
-                    "incidental_boundary_faces"
-                ],
-                "limite": g["straight_candidate"]["screening_limit"],
-            }
-            for g in measurement["ciguenal"]
-        ],
-        "conductos_propuestos": [
-            {
-                "id": "P-" + g["id"] + "-B",
-                "estado": "Propuesta condicionada a revisión de acceso y cierre en zona autorizada",
-                "vertices_mm": g["segmented_candidate"]["vertices_mm"],
-                "longitudes_tramos_mm": [
-                    s["length_between_endpoints_mm"]
-                    for s in g["segmented_candidate"]["segments"]
-                ],
-                "primeros_impactos_sobre_eje_no_son_accesos_acreditados": g[
-                    "segmented_candidate"
-                ]["middle_axis_boundary_hits"],
-                "rayos_con_discrepancias_por_tramo": [
-                    s["rays_with_control_differences"]
-                    for s in g["segmented_candidate"]["segments"]
-                ],
-                "cierre": g["segmented_candidate"]["closure_requirement"],
-                "limite": g["segmented_candidate"]["limit"],
-            }
-            for g in measurement["ciguenal"]
         ],
         "sobrematerial": {
             "valores_numericos_adoptados": False,
@@ -245,8 +146,7 @@ def main():
             {
                 "resultado": target.relative_to(ROOT).as_posix(),
                 "preformas_condicionadas": len(summary["preformas"]),
-                "zonas": len(head_zones) + len(crank_zones),
-                "conductos_candidatos": len(summary["conductos_propuestos"]),
+                "zonas": len(head_zones),
                 "sobremateriales_numericos": False,
                 "masas_preforma": None,
             },

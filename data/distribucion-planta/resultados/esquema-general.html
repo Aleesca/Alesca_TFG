@@ -52,8 +52,8 @@ h1{font-size:25px;margin:0 0 8px}h2{font-size:21px;margin:0 0 12px}h3{font-size:
 <body>
 <main id="plant-layout">
 <h1>Distribución general y rutas preliminares</h1>
-<p class="scope">Culata y cigüeñal · Esquema de relaciones, sin escala ni orientación geográfica</p>
-<nav class="page-nav" aria-label="Contenido"><a href="#general">Bloques y flujos</a><a href="#culata">Culata</a><a href="#ciguenal">Cigüeñal</a><a href="#formas">I y U</a></nav>
+<p class="scope">Culata y tapa de culata · Esquema de relaciones, sin escala ni orientación geográfica</p>
+<nav class="page-nav" aria-label="Contenido"><a href="#general">Bloques y flujos</a><a href="#culata">Culata</a><a href="#tapa">Tapa de culata</a><a href="#formas">I y U</a></nav>
 <section id="general" aria-label="Esquema general de bloques">
 <nav class="controls" aria-label="Destacar recorridos">
 <button class="filter" data-layer="all" aria-pressed="true">Conjunto</button>
@@ -72,7 +72,7 @@ h1{font-size:25px;margin:0 0 8px}h2{font-size:21px;margin:0 0 12px}h3{font-size:
 <button class="block in" data-key="incoming" data-group="material" aria-pressed="true"><strong>Recepción y almacén de entrada</strong><small>Comprobación · preformas · retornables</small></button>
 <span class="a a1" aria-hidden="true">→</span><span class="a a2" aria-hidden="true">→</span>
 <button class="block cul" data-key="head" data-group="material" aria-pressed="false"><strong>Culatas</strong><small>Cuerpo mecanizado → desbarbado → lavado individual → control</small></button>
-<button class="block cig" data-key="crank" data-group="material" aria-pressed="false"><strong>Cigüeñales</strong><small>Mecanizado → inducción → rectificado → equilibrado → lavado y control</small></button>
+<button class="block cig" data-key="cover" data-group="material" aria-pressed="false"><strong>Tapas de culata</strong><small>Junta y taladros → desbarbado → lavado por lotes → control</small></button>
 <span class="a a3" aria-hidden="true">→</span><span class="a a4" aria-hidden="true">→</span>
 <button class="block out" data-key="outgoing" data-group="material" aria-pressed="false"><strong>Producto terminado y expedición</strong><small>Protección · pedidos · carga</small></button>
 </div>
@@ -91,7 +91,7 @@ h1{font-size:25px;margin:0 0 8px}h2{font-size:21px;margin:0 0 12px}h3{font-size:
 <li><strong>En proceso · Operación → espera o control → operación siguiente de la misma familia</strong><small>Identificación de pieza y estado. Las retenciones de calidad bloquean la continuidad.</small></li>
 <li><strong>Producto liberado · Control conforme → protección → terminado → expedición</strong><small>Interfaz futura de montaje y ensayo desde la salida liberada; sin desarrollar esas actividades.</small></li>
 <li><strong>Retornables · Descarga o consumo → inspección/acondicionamiento → vacíos disponibles → uso o devolución</strong><small>Vacíos, dañados y unidades con piezas mantienen posiciones diferenciadas.</small></li>
-<li><strong>Residuos · Punto generador → recogida segregada → borde de servicio → retirada</strong><small>Separar aluminio, acero y corrientes de fluidos. Evitar producto limpio, metrología y zonas sociales.</small></li>
+<li><strong>Residuos · Punto generador → recogida segregada → borde de servicio → retirada</strong><small>Separar aleaciones (AlSi7MgCu0.5 y AC-46000) y corrientes de fluidos. Evitar producto limpio, metrología y zonas sociales.</small></li>
 <li><strong>Personas · Acceso público → oficinas; acceso de personal → vestuarios → circulación protegida → puesto</strong><small>Comedor y primeros auxilios conectados al recorrido peatonal. Visitas a producción por acceso controlado.</small></li>
 </ul>
 <p>Se pretende evitar los cruces de descarga con peatones, entrada con expedición y residuos con producto limpio. Los cruces que resulten inevitables deben localizarse y resolverse en el plano posterior.</p>
@@ -114,24 +114,21 @@ h1{font-size:25px;margin:0 0 8px}h2{font-size:21px;margin:0 0 12px}h3{font-size:
 <aside class="policy"><strong>Calidad y retornos</strong><p>Una desviación en cualquier control puede detener el avance y derivar a retención. Calidad decide aceptación documentada, recuperación autorizada o rechazo con destino autorizado.</p><p>Si se autoriza recuperación, se define su punto de reincorporación y las comprobaciones que se repiten. No se presupone un retorno al inicio ni una tasa de recuperación.</p></aside>
 </section>
 
-<section id="ciguenal" class="chapter" aria-labelledby="title-ciguenal">
-<h2 id="title-ciguenal">Recorrido de cigüeñal</h2>
-<p>Forjado de 42CrMo4 recibido en condición +QT. La inducción localizada interior precede al rectificado final. Rolado y nitrocarburizado quedan fuera del BASE.</p>
-<p class="route-key">Orden preliminar revisable · Sin ciclos, número de máquinas ni superficies asignadas</p>
-<ol class="route" aria-label="Secuencia funcional preliminar de cigüeñal">
-<li class="decision"><strong>Recepción e identificación · ¿Entrada liberada?</strong><small>Comprobar condición de entrega, documentación y estado del forjado.</small><span class="branch">No o pendiente → retención de recepción. Solo la aceptación habilita el almacén de disponible.</span></li>
-<li><strong>Almacén de preformas de cigüeñal → abastecimiento</strong><small>Identificación y separación por estado.</small></li>
-<li><strong>CIG-01 · Referencias, centrado y extremos</strong><small>Preparar los amarres necesarios para el mecanizado posterior.</small></li>
-<li><strong>CIG-02 · Mecanizado y desbarbado local</strong><small>Taladrado de aceite condicionado a geometría aprobada; secuencia interna y controles pendientes. Limpieza previa a inducción si procede.</small></li>
-<li class="decision"><strong>CIG-03 · Inducción, temple, refrigeración y controles · ¿Apto para acabado?</strong><small>Zonas, receta, eventual revenido, capa, fisuras y deformación por especificar; no se fija una espera térmica arbitraria.</small><span class="branch">No o pendiente → retención y decisión de calidad. Apto → rectificado final.</span></li>
-<li><strong>CIG-04 · Rectificado final y control pertinente</strong><small>Conservar la capa residual requerida. Superficies, tolerancias y amarres pendientes.</small></li>
-<li><strong>CIG-05 · Medida de desequilibrio y corrección autorizada</strong><small>Verificación tras corregir. Zonas y límites de retirada de material por definir; medida y corrección pueden estar integradas.</small></li>
-<li class="wait"><strong>Espera candidata de formación de lote</strong><small>Identificar piezas aptas y completar la unidad de lavado. Capacidad y regla de despacho pendientes.</small></li>
-<li><strong>CIG-06 · Lavado final por lotes, aclarado y secado</strong><small>Línea dedicada aceptada. La espera de lote se distingue de la duración del proceso.</small></li>
-<li class="decision"><strong>CIG-07 · Control e identificación · ¿Conforme y liberado?</strong><small>No duplicar controles ya integrados en inducción o rectificado.</small><span class="branch">No o pendiente → retención y decisión de calidad. Conforme y liberado → protección.</span></li>
-<li><strong>Protección y bastidor → almacén de terminado → expedición</strong><small>Salida diferenciada del material sucio y de las piezas pendientes.</small></li>
+<section id="tapa" class="chapter" aria-labelledby="title-tapa">
+<h2 id="title-tapa">Recorrido de tapa de culata</h2>
+<p>Preforma inyectada HPDC de EN AC-46000-D-F recibida del proveedor, con 1,5 mm de reserva en las caras mecanizadas de junta y fijación.</p>
+<p class="route-key">Bloques funcionales candidatos · Sin asignación de área en planta construida</p>
+<ol class="route" aria-label="Secuencia funcional preliminar de tapa de culata">
+<li class="decision"><strong>TAP-R · Recepción e identificación · ¿Entrada liberada?</strong><small>Comprobar material, estado F, documentación y geometría de entrada.</small><span class="branch">No o pendiente → retención de recepción. Solo la aceptación habilita el almacén de disponible.</span></li>
+<li><strong>Almacén de preformas de tapa → abastecimiento</strong><small>Identificación y separación por estado.</small></li>
+<li><strong>TAP-01 · Planeado de junta y taladrado/mandrinado Ø10 H11</strong><small>Centro con cuna a 8° y útil UTIL-TAP-01: junta en una pasada R245 y siete alojamientos de fijación.</small></li>
+<li><strong>TAP-02 · Desbarbado de aristas y taladros</strong><small>Matado de bordes según ISO 13715 [−0,20; 0,0] mm en contorno de junta y 14 bocas.</small></li>
+<li class="wait"><strong>Espera candidata de formación de lote</strong><small>Agrupación en cestas de cuatro unidades manteniendo la separación entre piezas.</small></li>
+<li><strong>TAP-03 · Lavado acuoso por lotes de cuatro, aclarado y secado</strong><small>Línea dedicada con control de residuo extraíble conforme a ISO 16232 (≤3,0 mg/tapa).</small></li>
+<li class="decision"><strong>TAP-04 · Control, protección y salida · ¿Conforme y liberada?</strong><small>Planitud, Ra de junta y taladros, calibres Ø10 y limpieza visible; auditoría CMM y gravimétrica.</small><span class="branch">No o pendiente → retención y decisión de calidad. Conforme y liberada → protección.</span></li>
+<li><strong>Protección y bastidor → almacén de terminado → expedición</strong><small>Separación de producto limpio frente a retorno de bandejas.</small></li>
 </ol>
-<aside class="policy"><strong>Calidad y retornos</strong><p>Cualquier control intermedio puede detener la ruta. La reincorporación tras aceptación o recuperación la determina calidad según el defecto, la capa residual y las comprobaciones exigibles.</p><p>La corrección prevista dentro del equilibrado se distingue de recuperar una pieza retenida. Si hace falta limpieza intermedia para medir o tratar, debe definirse; no sustituye automáticamente el lavado final.</p></aside>
+<aside class="policy"><strong>Calidad y retornos</strong><p>Cualquier control intermedio puede detener la ruta. La reincorporación tras aceptación o recuperación la determina calidad según el defecto y las comprobaciones exigibles.</p></aside>
 </section>
 
 <section id="formas" class="chapter" aria-labelledby="title-formas">
@@ -144,7 +141,7 @@ h1{font-size:25px;margin:0 0 8px}h2{font-size:21px;margin:0 0 12px}h3{font-size:
 <rect class="box" x="5" y="50" width="105" height="120" rx="5"/><text x="57" y="110" text-anchor="middle">Recepción</text>
 <rect class="box" x="345" y="50" width="110" height="120" rx="5"/><text x="400" y="110" text-anchor="middle">Expedición</text>
 <path class="path" d="M110 80 H340 M110 145 H340" marker-end="url(#arrow-i)"/>
-<text x="225" y="69" text-anchor="middle">Culata</text><text x="225" y="134" text-anchor="middle">Cigüeñal</text>
+<text x="225" y="69" text-anchor="middle">Culata</text><text x="225" y="134" text-anchor="middle">Tapa de culata</text>
 <text x="230" y="207" text-anchor="middle">Apoyos accesibles desde ambas rutas</text>
 </svg><p>Hace legible el avance hacia producto liberado. Requiere resolver el acceso logístico de ambos extremos y el servicio a operaciones alejadas.</p></article>
 <article class="variant"><h3>U · Entrada y salida en un mismo frente</h3>
@@ -171,11 +168,11 @@ h1{font-size:25px;margin:0 0 8px}h2{font-size:21px;margin:0 0 12px}h3{font-size:
 const root=document.getElementById('plant-layout');
 const details={
 waste:['Fluidos, residuos y salas técnicas','En el perímetro de servicio, próximos a los puntos generadores. Recogida separada de las piezas limpias y del comedor; salas técnicas accesibles desde el exterior de servicio.'],
-tools:['Herramientas y mantenimiento','Conexión práctica con culatas y cigüeñales, espacio funcional para útiles y repuestos y acceso de servicio para retirar componentes o equipos. Su posición exacta se ajustará a las rutas.'],
+tools:['Herramientas y mantenimiento','Conexión práctica con culatas y tapas de culata, espacio funcional para útiles y repuestos y acceso de servicio para retirar componentes o equipos. Su posición exacta se ajustará a las rutas.'],
 quality:['Metrología y calidad','Accesible desde las dos familias y protegida frente a suciedad, vibración y perturbaciones térmicas. Los controles de proceso y liberación que lo requieran permanecen junto a su operación.'],
 incoming:['Recepción y almacén de entrada','Junto al acceso de mercancías. Identificar y comprobar las entradas antes de liberar las preformas a cada familia. Retornables y cuarentena mantienen posiciones diferenciadas.'],
 head:['Flujo propio de culatas','Mecanizado del cuerpo y alojamientos, desbarbado, lavado individual dedicado y control. No se instalan asientos, guías ni los restantes componentes excluidos. Las desviaciones se retienen antes de liberar.'],
-crank:['Flujo propio de cigüeñales','Mecanizado previo, inducción localizada y controles, rectificado final, equilibrado con corrección autorizada, lavado dedicado por lotes y control de liberación. Formación de lote y retenciones son puntos candidatos de espera.'],
+cover:['Flujo propio de tapas de culata','Planeado del plano de junta y taladrado/mandrinado de los siete alojamientos Ø10 H11, desbarbado de aristas, lavado dedicado por lotes de cuatro y control de liberación.'],
 outgoing:['Producto terminado y expedición','Después de la liberación de calidad. Separar las piezas disponibles, la protección y preparación de pedidos y la carga. Evitar retornos a través de mecanizado.'],
 admin:['Recepción, oficinas y despachos','En el frente público. Las visitas llegan desde el acceso peatonal sin atravesar producción. Oficinas técnicas conectadas con calidad y fabricación mediante acceso controlado.'],
 social:['Vestuarios, aseos, comedor y descanso','Vestuarios en la transición hacia producción; comedor protegido del ambiente industrial. Acceso por recorrido peatonal, separado de descarga y residuos. Aseos para personal y visitas según sus zonas.'],

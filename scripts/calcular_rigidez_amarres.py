@@ -178,22 +178,6 @@ def sampling_contacts(setup):
     return locators, clamps
 
 
-def crank_clamps(clamps, util):
-    """Known clamp forces of the crank fixture, following the rigid study."""
-    forces = {
-        "superior_v": util["brida_por_apoyo_N"],
-        "axial_opuesto": util["precarga_axial_N"],
-        "fase_opuesta": util["precarga_fase_N"],
-    }
-    return [
-        (
-            clamp["punto_mm"],
-            -np.asarray(clamp["normal_exterior"], dtype=float) * forces[clamp["tipo"]],
-        )
-        for clamp in clamps
-    ]
-
-
 def head_clamps(locators, clamps, util):
     """Known clamp forces of one head setup, following the rigid study."""
     loads = [

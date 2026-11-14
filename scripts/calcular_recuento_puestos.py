@@ -15,21 +15,11 @@ ENTRADAS = {
     "balance_tapa": "data/fabricacion/resultados/balance-tapa.json",
 }
 NOMBRES = {
-    "recepcion": "Recepción común de culata, cigüeñal y tapa",
+    "recepcion": "Recepción común de culata y tapa",
     "centro_culata": "Centro de culata",
     "banco_culata": "Banco de desbarbado de culata",
     "lavadora_culata": "Lavado de culata",
     "metrologia_culata": "Control final de culata",
-    "torno_extremos": "Torno de extremos",
-    "torno_munones": "Torno de CIG-02A (apoyos)",
-    "torno_excentrico": "Torno excéntrico",
-    "centro_conductos": "Centro de taladrado",
-    "banco_conductos": "Banco de conductos",
-    "induccion": "Inducción, sin R",
-    "rectificadora": "Rectificadora orbital",
-    "equilibrado": "Equilibradora",
-    "lavadora_ciguenal": "Lavado de cigüeñal (lote de seis)",
-    "metrologia_ciguenal": "Control final de cigüeñal",
     "centro_tapa": "Centro de tapa",
     "banco_tapa": "Banco de desbarbado de tapa",
     "lavadora_tapa": "Lavado de tapa (lote de cuatro)",
@@ -67,11 +57,7 @@ def calcular(ruta, tapa, calendario, operaciones, balance_tapa):
             op["recurso"], {"operaciones": [], "carga": Decimal(0)}
         )
         grupo["operaciones"].append(op["id"])
-        # Usar la residencia original y el lote, sin redondear antes 202/6.
         grupo["carga"] += decimal(op["residencia_s_pieza"]) / op["piezas_simultaneas"]
-        # La preparación CIG amortizada ya está expresada por pieza.
-        if op["id"].startswith("CIG-"):
-            grupo["carga"] += decimal(op["preparacion_amortizada_s_pieza"])
     puesto = tapa["puesto_estudio"]
     residencia_tapa = sum(map(decimal, puesto["residencias_filas_s"]))
     if residencia_tapa != decimal(puesto["residencia_total_s"]):
@@ -127,11 +113,10 @@ def calcular(ruta, tapa, calendario, operaciones, balance_tapa):
     sensitivity_units = culata["unidades_con_calidad_y_disponibilidad_hipotesis"]
     return {
         "estado": "recuento_nominal_de_estudio_no_dotacion_industrial",
-        "limites_cierre_ciguenal": ruta.get("limites_cierre_ciguenal", []),
         "piezas_buenas_anuales_por_familia": VOLUMEN,
         "horas_nominales_comunes": horas,
         "intervalo_objetivo_s": horas * 3600 / VOLUMEN,
-        "formula": "techo(300000 * carga_por_recurso / (3600 * horas_nominales)); CIG incluye preparación amortizada, CUL no; tapa según su balance",
+        "formula": "techo(300000 * carga_por_recurso / (3600 * horas_nominales)); CUL excluye preparación; tapa según su balance",
         "puestos": filas,
         "superficie_centros_culata": {
             "procedencia": "Hipotesis espacial de proyecto, no dimensiones de una maquina seleccionada.",
@@ -147,20 +132,11 @@ def calcular(ruta, tapa, calendario, operaciones, balance_tapa):
             "total_sensibilidad_m2": width * length * sensitivity_units,
             "limite": "Solo CUL-01: cuerpo, servicio y carga local. No incluye bancos, lavado, control, almacenes ni pasillos troncales. No sumar la celula anterior de MAG como otro parque. Sensibilidad elegida, no OEE medido.",
         },
-        "R": {
-            "residencia_estudio_s": ruta["escenario_bano_horno_calculado"][
-                "R_estudio_s"
-            ],
-            "tramos": ruta["escenario_bano_horno_calculado"]["tramos_R_s"],
-            "numero_hornos": None,
-            "criterio": "R incluye carga, calentamiento, permanencia, enfriamiento exterior y descarga. No ocupa íntegramente el horno. La carga compartida y la ocupación por recurso siguen sin adoptarse; no dividir R por un lote inventado ni sumarlo a la ocupación de inducción.",
-        },
         "limites": [
             "Apertura BASE nominal más exigente entre los calendarios existentes; no elige emplazamiento ni actualiza sus resultados.",
-            "Nominales como límites inferiores; segunda dotación con η=0.9906 y disponibilidad0.85 de diseño, sin factor adicional de velocidad. Todas las entradas recorren todas las etapas como presupuesto conservador. Los puestos manuales son equivalentes de recurso, no plantilla. CIG incluye preparación amortizada por operación; CUL la excluye; tapa incluye preparación por campaña de 1000.",
+            "Nominales como límites inferiores; segunda dotación con η=0.9906 y disponibilidad 0.85 de diseño, sin factor adicional de velocidad. Todas las entradas recorren todas las etapas como presupuesto conservador. Los puestos manuales son equivalentes de recurso, no plantilla. CUL excluye preparación; tapa incluye preparación por campaña de 1000.",
             "CUL-01.3 usa las huellas funcionales completas de escape y admision, la preforma de juntas y cuatro pasadas de estudio con plato funcional de 63 mm; no consume los 12 s del desahogo antiguo ni el tiempo rectangular de ToolGuide.",
-            "CIG-02M consume la estimación académica por eventos hasta Ø60,6 mm; no incorpora el antecedente axial ni el acabado a Ø60,0 mm. No es ciclo medido ni capacidad acreditada.",
-            "Lavado CIG: 202 s por cesta de seis y preparación de 900 s por 24 piezas como hipótesis; tapa: 210 s por lote de cuatro. No añaden espera de formación a ocupación. Recepción común suma CUL-R, CIG-R y TAP-R antes del techo. Tiempos de tapa son hipótesis condicionadas a validación y a las envolventes de herramienta y útil.",
+            "Tapa: lavado de 210 s por lote de cuatro. Recepción común suma CUL-R y TAP-R antes del techo. Tiempos de tapa son hipótesis condicionadas a validación y a las envolventes de herramienta y útil.",
             "Las unidades de bancos y controles son puestos equivalentes, no máquinas seleccionadas ni operarios. No se fijan cajas en metros, superficies, transporte o montaje.",
         ],
     }
