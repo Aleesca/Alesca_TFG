@@ -50,6 +50,23 @@ y volumen **3.899.069,054 mm³**. Con 7.800 kg/m³ resulta una masa nominal de
 **30,413 kg**, sin rebaba ni variaciones. Son reservas geométricas de estudio,
 no una oferta de forjador ni masa máxima para manipulación.
 
+El sólido original de automóvil representa **27,69 kg** con la misma densidad:
+la diferencia geométrica nominal es **2,72 kg**, aproximadamente el **9,0 %**
+de la masa de entrada. La preforma conserva de forma idealizada los contornos
+de brazos y contrapesos, por lo que esa diferencia no incluye rebaba ni
+variaciones reales de forja y no debe tomarse como rendimiento de proveedor.
+[Bharat Forge CDP](https://bharatforge.eu/produkt/crankshafts/?lang=en) publica
+un intervalo de 12–25 kg para sus brutos de cigüeñales de automóvil de dos a
+seis cilindros; es una referencia de otra gama, no un límite universal ni una
+masa medida de esta pieza. La masa calculada del original es superior al extremo
+de esa gama y se conserva porque procede del sólido elegido para el proyecto.
+La densidad empleada coincide con el valor típico del
+[42CrMo4 de Ovako](https://steelnavigator.ovako.com/steel-grades/42crmo4/);
+[Nippon Steel](https://www.nipponsteel.com/en/news/20151104.html) documenta
+la fabricación de cigüeñales de acero forjado para automóviles. Esas fuentes
+respaldan el material y la densidad del estudio, pero no identifican el motor
+del modelo ni prueban que esta masa corresponda a un componente comercial.
+
 | Zona | Cota nominal de entrada | Referencia final y reserva nominal |
 | --- | --- | --- |
 | Cinco apoyos | Ø69 mm | Ø64 mm; 2,5 mm radiales |
