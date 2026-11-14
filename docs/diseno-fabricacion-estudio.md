@@ -155,6 +155,16 @@ un déficit de 0,65 mm. El cálculo reproducible está en
 `data/fabricacion/resultados/presupuesto-reservas-ciguenal.json`, generado por
 `scripts/calcular_reservas_ciguenal.py`.
 
+En AENORmás figuran vigentes [UNE-EN 10243-1:2000](https://plataforma-aenormas-aenor-com.unileon.idm.oclc.org/standard/UNE/N0023246)
+y su [corrección AC:2005](https://plataforma-aenormas-aenor-com.unileon.idm.oclc.org/standard/UNE/N0034229),
+para piezas de acero forjadas en estampa en caliente en martillos o prensas
+verticales. El anexo informativo A.3 de la norma base estudia un cigüeñal de
+28Mn6 y 18 kg y calcula individualmente las cotas menores; por ejemplo, para
+48 mm entre centros utiliza ±0,25 mm en grado E. Ese ejemplo no fija el
+sobrematerial ni la tolerancia de nuestro forjado de 42CrMo4. La ficha de la
+corrección aparece vigente, pero su lector abrió el texto base y no permitió
+identificar qué apartado modifica.
+
 Para estudiar la primera localización sobre el bruto se han comprobado dos
 envolventes anulares ideales coaxiales, de anchura 20 mm y radios 34,5–45 mm,
 centradas en x = −602 y −110 mm sobre los dos apoyos extremos Ø69. Cada una
