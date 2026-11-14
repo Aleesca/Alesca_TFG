@@ -134,13 +134,37 @@ conceptual, secuencia y tiempos. El cierre nominal excluye cargas, rigidez y FEM
 | ID | Geometría comprobada | Función e interfaz por definir |
 |---|---|---|
 | CIG-1 | Cinco apoyos Ø64 mm sobre y = z = 0: F174, F155, F139, F111 y F095. Extensiones cilíndricas axiales 69,0; 31,0; 31,0; 31,0; 64,5 mm. | Giro respecto al bloque mediante cojinetes. Las extensiones de las caras no son anchuras útiles de cojinete. Faltan contacto, holgura, apoyo axial y lubricación. |
-| CIG-2 | Cuatro muñequillas Ø60 mm: F163, F147, F125 y F103. Extensión axial 38,0 mm; paso 114,0 mm; excentricidad 44,0 mm. Disposición +Z, −Z, −Z, +Z en X creciente. | Articulación con las bielas. La carrera cinemática derivada es **88,0 mm**, s = 2e. No determina cargas, régimen o prestaciones. Faltan cojinetes, holgura lateral, radios y tolerancias de carrera/fase. |
+| CIG-2 | Cuatro muñequillas Ø60 mm: F163, F147, F125 y F103. Extensión axial 38,0 mm; paso 114,0 mm; excentricidad 44,0 mm. Disposición +Z, −Z, −Z, +Z en X creciente. | Articulación con las bielas. La carrera cinemática derivada es **88,0 mm**, s = 2e. No determina cargas, régimen o prestaciones. Faltan cojinetes, holgura lateral y tolerancias de carrera/fase. Los acuerdos se detallan abajo. |
 | CIG-3 | Brida F003 Ø152 mm, espesor 16,7 mm; diez agujeros Ø10 mm sobre circunferencia Ø119 mm; cara extrema F002. | Unión al elemento que recibe el par. No acredita rosca, centrado o compatibilidad con una unión comercial. |
 | CIG-4 | Extremo F069 Ø32 mm, extensión cilíndrica 146,0 mm. | Accionamiento/accesorios: faltan elementos conjugados, ajustes y detalles de transmisión de par. |
 | CIG-5 | Doce caras cilíndricas Ø5 mm agrupadas con transiciones tóricas y NURBS en **cuatro conjuntos conexos de paredes**, con dos bocas sobre apoyos/muñequillas en cada conjunto. | Geometría de comunicación entre las parejas de superficies indicadas abajo. No son doce taladros independientes ni se ha validado una ruta de taladrado, capacidad de lubricación o caudal. |
 | CIG-6 | Brazos, masas de compensación y transiciones entre diámetros. | Esfuerzos y compensación de masas: faltan análisis de fatiga y zonas autorizadas de corrección de desequilibrio. |
 
 **Referencias descriptivas propuestas:** A = eje común de los cinco apoyos; B = cara F002, x = −656,70 mm; C = plano que contiene A y el eje de la muñequilla F163 en +Z. A expresa las excentricidades, B sitúa las cotas axiales y C fija la fase. El apoyo axial funcional y el sistema de referencias de inspección siguen pendientes. No se eligen sujeciones.
+
+### Extremos, hombros y acuerdos del cigüeñal
+
+En el documento abierto «Ciguenal», cuerpo «Cuerpo1», se han contrastado las
+176 caras con la medición original por tipo, área y caja: las diferencias
+máximas de área y coordenadas de caja son cero con umbrales de identificación
+de 0,001 mm² y 0,001 mm. Esos umbrales no son tolerancias de fabricación.
+Las coordenadas siguientes están en milímetros y corresponden al componente.
+La lectura y sus adyacencias están en el almacén bajo
+`data/definicion-piezas/resultados/censo-exterior-ciguenal-fusion.json`;
+se obtiene con `scripts/inspeccionar_ciguenal_fusion.py` y se registra con
+`scripts/registrar_inspeccion_ciguenal.py`.
+
+| Zona | Geometría nominal medida |
+|---|---|
+| Nariz | F000 es la cara circular completa Ø32 en x = +70; F069 es el cilindro Ø32 entre x = −76 y +70. F068 es el hombro plano en x = −76, entre Ø32 y Ø60. Su unión con F069 es una arista viva en el modelo, sin superficie de acuerdo interpuesta. |
+| Transición de nariz | F067 es una superficie cónica de 45° entre x = −78 y −76, de Ø64 a Ø60, contigua al apoyo F095. |
+| Brida | F002 y F170 son las caras en x = −656,7 y −640; F003 es el exterior Ø152. Las paredes F001 y F004–F012 forman diez agujeros pasantes Ø10, entre esas caras y con centros a 59,5 del eje. |
+| Acuerdos de muñequillas | Los pares F101/F104, F123/F126, F145/F148 y F161/F164, contiguos respectivamente a F103, F125, F147 y F163, son toros de radio menor 1,5. |
+| Acuerdos de apoyos | Los pares F109/F112, F137/F140, F153/F156 y F166/F175, contiguos respectivamente a F111, F139, F155 y F174, son toros de radio menor 1,5. En F095, F096 es el acuerdo de radio menor 1,5 por el lado del brazo y F067 la transición por el lado de la nariz. |
+
+El radio menor del toro describe aquí el acuerdo; no debe confundirse con su
+radio mayor. Estas medidas describen el modelo y no designan una cara de
+empuje funcional ni especifican tolerancias o acabado.
 
 ### Comunicaciones internas comprobadas
 
