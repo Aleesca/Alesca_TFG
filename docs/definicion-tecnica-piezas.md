@@ -106,7 +106,34 @@ es dueña de la reserva PF-CUL-J y de sus controles de recepción.
 La [ruta CUL-01.3](rutas-fabricacion.md#culata) define herramienta, amarre
 conceptual, secuencia y tiempos. El cierre nominal excluye cargas, rigidez y FEM.
 
-### Requisitos propuestos y pendientes
+### Requisitos de estudio para apoyos y muñequillas
+
+Para dimensionar el acabado y su control se adoptan las siguientes hipótesis
+en las nueve superficies cilíndricas CIG-1 y CIG-2. No son tolerancias del
+fabricante del motor ni establecen holgura de cojinete. La temperatura de
+referencia es 20 °C; U es una cuota máxima de incertidumbre expandida del
+método, no una incertidumbre medida. Para un intervalo se acepta la medida
+entre L + U y H − U; para un máximo, si medida + U no supera el límite.
+
+| Característica | Límite de estudio | Cuota U | Control previsto |
+|---|---:|---:|---|
+| Diámetro de apoyos | 63,975–64,000 mm | 0,002 mm | Micrómetro o medición equivalente en varias secciones y direcciones. |
+| Diámetro de muñequillas | 59,975–60,000 mm | 0,002 mm | Igual que los apoyos. |
+| Redondez | ≤ 0,005 mm | 0,001 mm | Medición de forma en varias secciones de cada cilindro. |
+| Textura | Ra ≤ 0,25 µm | 0,03 µm | Rugosímetro sobre cada cilindro, con procedimiento y filtro definidos para la inspección. |
+
+[MAHLE](https://www.mahle-aftermarket.com/media/local-media-north-america/pdfs-%26-thumbnails/catalogs-and-literature/engine-parts-hd/ep-30jd-06web.pdf)
+recomienda para muñones de 38 a 250 mm una amplitud diametral de 0,025 mm y,
+para aplicaciones de alta carga, redondez máxima de 0,005 mm y Ra de 10
+micropulgadas, aproximadamente 0,254 µm. La posición del intervalo bajo el
+diámetro nominal y el redondeo a Ra 0,25 µm son elecciones del estudio; no se
+ha supuesto una categoría de carga del motor. La fuente trata el rectificado y
+pulido: alcanzar el valor de textura mediante rectificado solo no se presupone.
+Los criterios y su procedencia se registran en
+`data/definicion-piezas/resultados/requisitos-apoyos-ciguenal.json`, generado
+por `scripts/registrar_requisitos_ciguenal.py`.
+
+### Otros requisitos de estudio
 
 | Zona | Propuesta fundamentada | Datos necesarios antes de fijar valores |
 |---|---|---|
@@ -184,7 +211,7 @@ En un punto de cada una de las 24 caras de pared se ha sondeado a ±0,1 mm de su
 | Zona | Propuesta fundamentada | Datos necesarios antes de fijar valores |
 |---|---|---|
 | Forjado recibido | Identidad 42CrMo4, +QT, propiedades por sección, integridad y sobrematerial. | Norma aplicable a la modalidad de forja, plano de entrada y documentación del lote. |
-| Apoyos y muñequillas | Tamaño, forma, relaciones entre ejes, carrera, fase, textura y orientación de acabado. | Cojinetes, lubricación, cargas, régimen y análisis de fatiga. |
+| Apoyos y muñequillas | Los criterios dimensionales, redondez y textura de estudio figuran arriba; definir relaciones entre ejes, carrera, fase y orientación de acabado. | Cojinetes, lubricación, cargas, régimen y análisis de fatiga para establecer requisitos de servicio. |
 | Inducción | Mapa de zonas y transiciones; dureza, profundidad endurecida y condición residual tras acabado; criterios de fisuras y deformación. | Dimensionamiento de fatiga/desgaste, sección efectiva, validación de tratamiento y ensayos. La aptitud general del 42CrMo4 para inducción no prescribe su dureza o capa. |
 | Caras, extremos y radios | Posición axial, orientación, ajustes, transiciones y aristas. | Uniones conjugadas, empuje y tensiones locales. |
 | Equilibrado y entrega | Estado de equilibrio, zonas/límites de corrección, limpieza de galerías, secado y protección. | Conjunto rotativo, velocidad de referencia, criterio de aceptación, contaminante admisible y conservación. |
