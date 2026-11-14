@@ -263,6 +263,44 @@ No se modifica el objetivo ni se incorporan tapones o perforaciones auxiliares
 por hipótesis. La obtención exacta de estas superficies permanece sin resolver;
 sin ella la secuencia no demuestra la fabricación completa del STEP.
 
+La inspección de las caras tóricas en el documento abierto de Fusion da los
+siguientes radios de la superficie matemática, en milímetros:
+
+| Conjunto | Cara | Radio mayor | Radio menor |
+| --- | --- | ---: | ---: |
+| CIG-5-1 | F070 | 12,0695 | 2,5 |
+| CIG-5-1 | F073 | 15,0 | 2,5 |
+| CIG-5-4 | F089 | 12,0 | 2,5 |
+| CIG-5-4 | F092 | 15,0 | 2,5 |
+
+La lectura corresponde al cuerpo de 176 caras del documento abierto; se ha
+contrastado F070 con su tipo, caja y radios registrados en
+`data/definicion-piezas/resultados/interfaces-fusion.json#/ciguenal/wall_faces/F070`.
+Las otras transiciones de CIG-5-2 y CIG-5-3 son NURBS: no se les atribuye
+un radio de curvatura constante. Los radios matemáticos no son tolerancias ni
+demuestran acceso, guiado, evacuación o acabado de un electrodo.
+
+El cribado geométrico guardado en
+`data/definicion-piezas/resultados/fabricabilidad-fusion.json#/ciguenal`
+rechaza un cilindro recto Ø5 entre las bocas de cada conjunto por impactos
+intermedios en caras ajenas: F097, F119, F038 y F157, respectivamente. La
+comprobación usó un rayo central y 16 periféricos; no es una comprobación
+continua del volumen ni del ligamento. Las prolongaciones de tres tramos
+rectos tampoco reproducen los codos y pueden necesitar accesos y cierres que
+no figuran en el objetivo. Estas alternativas no son una ruta para el STEP.
+
+La electroerosión curva es una vía experimental a estudiar. [Ota et al. (2018)](https://doi.org/10.1299/jsmemmt.2018.12.B07)
+describen conductos de alrededor de 5 mm con electrodo esférico y vibración en
+aluminio y carburo cementado; el resumen accesible no fija un radio aplicable
+a esta pieza. [Ota et al. (2015)](https://www.jstage.jst.go.jp/article/pscjspe/2015A/0/2015A_5/_pdf)
+ensayan un conducto curvo en acero SKD11 con esfera Ø7 mm: no cabe extrapolar
+ese electrodo al Ø5 del objetivo. Para 42CrMo4 martensítico,
+[Zander et al.](https://doi.org/10.1002/maco.201910928) estudian la
+integridad superficial tras electroerosión, con capa refundida y tensiones
+residuales; no estudian galerías curvas. Estas referencias justifican evaluar
+la tecnología y sus efectos superficiales, pero no seleccionan un proceso ni
+demuestran la geometría, el estado +QT o la productividad de este caso.
+
 Como alternativa de investigación, las patentes
 [US2419408A](https://patents.google.com/patent/US2419408/en) y
 [JP2817319B2](https://patents.google.com/patent/JP2817319B2/en) describen
