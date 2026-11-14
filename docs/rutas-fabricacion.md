@@ -968,6 +968,68 @@ con el mango completo queda descartada para el giro de pieza planteado. No
 la resuelve eliminar solo material sobrante ni el relevo de la estación.
 El rectificado del acuerdo y una trayectoria alternativa siguen pendientes.
 
+#### Soporte acodado y extensión cilíndrica previa (criba preliminar)
+
+Para eliminar el roce del mango sobre el candidato de capa 9 antes de entrar al
+acuerdo, una extensión cilíndrica en Fusion (script de captura retirado)
+ensaya retirar idealmente, después de capa 9, la corona exterior a R30,3 mm
+hasta los extremos del llano, a 19 mm de cada centro: 1,2 mm adicionales por
+lado respecto a los 17,8 mm del estado candidato. La corona no intersecta
+el estado posterior ideal. Con la SDJCR neutra y el material ideal actualizado
+en cada avance, las muestras cada 0,1 mm y cada 30° de giro no muestran
+intersección del mango con ese material ni de plaquita o mango con el estado
+posterior, en los ocho lados. La banda de 1,2 mm contiene aproximadamente
+521 mm³ por hombro en la capa 9 ideal y debe retirarse por capas, no
+atribuirse a una única pasada ligera. Una criba adicional de nueve radios
+entre 32,25 y 30,30 mm en los ocho hombros, con material ideal actualizado,
+paso axial 0,2 mm y fases 0°, 90°, 180° y 270°, no encuentra solape de mango
+con stock ni de mango o plaquita con el estado posterior. No comprueba los
+enlaces entre capas ni demuestra que el filo real genere la retirada ideal;
+capa 9 es un estado candidato sin enlaces ni relevo, no una pasada ya
+acreditada. El presupuesto existente ya cuenta 19,00 mm de cilindrado en la
+capa 9 y 19,19 mm en las capas 2–8; cualquier revisión de tiempos debe
+comparar los recorridos realmente incluidos antes de añadir longitud o
+auxiliares.
+
+Como alternativa preliminar para el perfilado del hombro sobre ese stock
+despejado, una criba de soporte acodado en Fusion (script de captura retirado)
+recorta geométricamente la cabeza del mismo STEP a 60 mm de la nariz y
+añade una conexión transversal, un mango radial, un bloque de 36 mm y una
+brida Ø80 mediante sólidos simples. En ambos hombros de las cuatro
+muñequillas, para ángulos del acuerdo 0°, 30°, 60° y 90° y fases de pieza
+cada 30°, esos cuerpos no intersectan los estados posteriores ideales ni el
+sólido resultante de la extensión cilíndrica. Las envolventes se solapan
+entre sí en la unión, sin que eso defina una unión fabricable. Contra los
+STEP candidatos de capa 9 sin extender, la cabeza todavía intersecta hasta
+unos 3,9 mm³ en esas muestras; los demás cuerpos no dan intersección.
+Tampoco intersectan los cuerpos las envolventes cilíndricas llenas Ø240 × 20 mm
+de las cinco posiciones de luneta en las cuatro poses del acuerdo; esas
+envolventes abarcan anillos y carcasas idealizados, no la luneta completa.
+Es una hipótesis geométrica, no un portaherramientas comercial ni una
+selección: faltan comprobar filo e incidencia, estación completa, entrada,
+retirada, rigidez y comportamiento entre muestras.
+
+El relevo de esa envolvente (script de captura retirado) se ha muestreado en
+Rc=100 mm, con la pieza detenida y los estados posteriores ideales, cada 15°
+de giro de la estación. Plaquita, cabeza, conexión, mango, bloque y brida no
+intersectan la pieza ni los cilindros llenos Ø240 × 20 mm de las cinco lunetas
+en esas muestras para las cuatro posiciones. No se han comprobado los estados
+reales durante cada relevo, otros componentes de la máquina ni la holgura
+entre muestras; tampoco se acredita la construcción. En la criba de entrada
+correspondiente (script de captura retirado), la pieza permanece primero en
+la fase 0°: se ensaya el movimiento radial Rc100→33 en el centro y el
+desplazamiento axial hasta el hombro. Para los ocho lados las muestras no dan
+intersección con el stock ideal despejado ni con el estado posterior. Si se
+gira la pieza durante esos enlaces aparecen interferencias importantes; por
+tanto, esa entrada se plantea con el husillo detenido. Ya en el hombro, la
+bajada Rc33→30,697 muestra intersección de la plaquita con el stock, pero no
+de los demás cuerpos, y no da intersección con el estado posterior en las
+cuatro fases muestreadas. Se trata de una posible entrada de corte: debe
+identificarse el filo que retira el material y comprobarse el arranque y la
+parada en posición segura. La prueba usa fases y pasos discretos, sin incluir
+los anillos ni la pieza con su material intermedio real; no acredita la
+entrada completa.
+
 El contraste registrado para 04-PM sitúa la pasada axial por capas de 0,25 mm
 y la capa final de 0,20 mm por debajo de su profundidad mínima de referencia;
 la apertura también usa un avance inferior al mínimo registrado. El modelo
