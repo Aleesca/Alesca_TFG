@@ -101,6 +101,17 @@ adoptada. La comparación no acredita espesor mínimo, condiciones de corte,
 original no se modificó. La huella SHA-256 de la preforma es
 `38c0d3b49cfb4187d19411456a11eda5d266831fcc6b4aa48bc5e38f5f28f2b2`.
 
+Para los diez agujeros de brida se ha comparado en Fusion un cilindro ideal
+Ø10 mm por posición, axial en +X desde x = −661,7 hasta −635 mm. Cada uno
+atraviesa en la preforma maciza **19,7 mm** y corta **1.547,234 mm³**;
+las posiciones tienen radio 59,5 mm y paso angular 36°. En el acabado los
+cilindros no intersecan material y solo coinciden con sus respectivas paredes.
+El ensayo comprende el diámetro ideal y 5 mm de prolongación respecto de cada
+cara terminada; no incluye la punta ni el portabroca. Los resultados se guardan
+en `data/definicion-piezas/resultados/acceso-taladros-brida-fusion.json`,
+mediante `scripts/evaluar_taladros_brida_fusion.py` y
+`scripts/registrar_taladros_brida.py`.
+
 Los 2,5, 2 y 3 mm son hipótesis nominales recuperadas del estudio, no valores
 universales de forja ni tolerancias de proveedor. Faltan tolerancias de entrada,
 descentrado, saneado y reserva de acabado para comprobar el presupuesto en
