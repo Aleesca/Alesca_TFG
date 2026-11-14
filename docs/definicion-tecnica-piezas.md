@@ -259,6 +259,44 @@ El registro reproducible es
 `data/definicion-piezas/resultados/requisitos-brida-ciguenal.json`, generado
 por `scripts/registrar_requisitos_brida_ciguenal.py`.
 
+#### Cobertura completa de las 176 caras y requisitos extendidos de estudio
+
+La partición exhaustiva de las 176 caras del sólido `Ciguenal.step` (`Cuerpo1`: 1 cono, 82 cilindros, 8 NURBS, 53 planos y 32 toros) distingue tres tratamientos de estudio, verificados frente a `preforma-ciguenal-reservas-axiales.step`:
+
+| Familia | Subzonas cubiertas (F000–F175) | Tratamiento | N.º caras |
+| --- | --- | --- | ---: |
+| CIG-1 | 5 apoyos (`F095, F111, F139, F155, F174`), 9 acuerdos `R1,5` y 9 hombros planos | Mecanizada | 23 |
+| CIG-2 | 4 muñequillas (`F103, F125, F147, F163`), 8 acuerdos `R1,5` y 8 hombros planos | Mecanizada | 20 |
+| CIG-3 | Brida (`F002, F003, F170`) y 10 agujeros pasantes Ø10 (`F001, F004–F012`) | Mecanizada | 13 |
+| CIG-4 | Nariz (`F000, F069, F068`) y cono 45° (`F067`) | Mecanizada | 4 |
+| CIG-5 | 4 redes de galerías Ø5 (`F070–F093`, incluidas transiciones tóricas/NURBS) | Interior | 24 |
+| CIG-6 | 17 collares cilíndricos Ø71 mm (`0,000 mm` de reserva radial), 11 toros exteriores `R=37,0 mm` y 64 caras de brazos/contrapesos | Conservada de forja | 92 |
+| **Total** | **F000–F175 sin solapamientos ni omisiones** | **60 mec. / 24 int. / 92 forja** | **176** |
+
+En el muestreo sobre `preforma-ciguenal-reservas-axiales.step`, los 17 acuerdos interiores `R1,5` (`R = 33,5 mm` en apoyos y `R = 31,5 mm` en muñequillas) disponen de reserva normal positiva (`2,582–4,113 mm`), mientras que los 17 collares cilíndricos Ø71 mm (`R = 35,5 mm`) y sus 11 toros exteriores (`R = 37,0; r = 1,5 mm`) tienen reserva radial nula y se conservan en estado de forja. Sobre los ocho arcos exteriores Ø160 mm de los contrapesos (`F017/F027/F055/F065` en `−Z` y `F029/F039/F045/F048` en `+Z`) queda autorizada, por decisión del usuario, la corrección puntual de equilibrado mediante taladrado radial.
+
+Como hipótesis de planificación para cerrar la ruta nominal (20 °C y banda de guarda con cuota `U`, no cotas de fabricante de motor), se añaden:
+
+| Característica extendida | Criterio nominal de estudio | Cuota U | Control previsto |
+|---|---|---:|---|
+| Coaxialidad de apoyos intermedios `F155/F139/F111` | `≤ 0,015 mm` respecto a A | 0,003 mm | Comparador / CMM sobre apoyos |
+| Paralelismo de muñequillas `F163/F147/F125/F103` | `≤ 0,010 mm` en 38 mm respecto a A | 0,002 mm | CMM respecto a A |
+| Anchura de hombros: empuje `F138/F136` | `34,00 ± 0,04 mm`; salto axial `≤ 0,015 mm`; `Ra ≤ 0,8 µm` | 0,006 mm | Galga / CMM y rugosímetro |
+| Anchura de hombros: apoyos `F155/F111` y `F174` | `34,00 ± 0,06 mm` y `72,00 ± 0,08 mm`; salto `≤ 0,030 mm`; `Ra ≤ 1,6 µm` | 0,006 mm | Calibre / CMM |
+| Anchura de hombros de muñequillas (4 pares) | `41,00 ± 0,05 mm`; perpendicularidad `≤ 0,025 mm`; `Ra ≤ 0,8 µm` | 0,006 mm | Calibre / CMM y rugosímetro |
+| 17 acuerdos `R1,5` (`CIG-1` y `CIG-2`) | `R = 1,50 ± 0,15 mm`; escalón tangencia `≤ 0,010 mm`; `Ra ≤ 0,8 µm`; guarda inducción `1,5–2,5 mm` | 0,020 mm | Proyector / perfilómetro |
+| Nariz `F069` y frente `F000` | `F069`: `Ø31,984–32,000 mm`, redond. `0,005`, conic. `0,010`, coax. `0,020 mm`, `Ra ≤ 0,8 µm`. `F000`: long. total `726,70 ± 0,20 mm`, perp. `0,050 mm`, `Ra ≤ 3,2 µm` | 0,002 / 0,030 mm | Micrómetro / medidor de longitud |
+| Hombro `F068`, rincón vivo `F068–F069` y cono `F067` | `F068`: pos. B `580,70 ± 0,10 mm`, salto `≤ 0,020 mm`, `Ra ≤ 1,6 µm`; arista interior `ISO 13715 [0,0; +0,20] mm`. `F067`: `45,0° ± 0,5°`, perfil `≤ 0,10 mm`, `Ra ≤ 1,6 µm` | 0,030 / 0,015 mm | Perfilómetro / plantilla óptica / CMM |
+| Brida `F003`, `F002` y `F170` | `F003`: `Ø152,00 ± 0,05 mm`, coax. `0,030 mm`. `F002`: planitud `0,015`, salto `0,020 mm`, `Ra ≤ 0,8 µm`. Espesor `16,70 ± 0,05 mm`, paral. `F170 ≤ 0,040 mm`, `Ra ≤ 3,2 µm` | — | Micrómetro, comparador y rugosímetro |
+| Aristas exteriores y bocas `CIG-5` | Exteriores y brida: `ISO 13715 [-0,20; 0,0] mm`; bocas `CIG-5`: `[-0,30; -0,05] mm` sin rebaba | 0,050 mm | Inspección visual / boroscopio y galga |
+| Equilibrado dinámico (2 planos) | Desequilibrio residual `≤ 15,0 g·mm/plano` (referencia metodológica `ISO 21940-11`, no dato OEM); corrección por taladro radial Ø8–12 mm en arcos Ø160 mm (ligamento `≥ 8,0 mm` a `CIG-5` y `≥ 3,0 mm` a caras laterales) | 1,5 g·mm | Equilibradora dinámica bifásica |
+| Limpieza técnica (`ISO 16232`) | Residuo total `≤ 5,0 mg/pieza` (subcuota galerías `≤ 1,5 mg`); partículas metálicas `< 100 µm`, no metálicas `< 200 µm`; blanco `≤ 10 %`, recuperación `≥ 90 %`, decaimiento `≤ 10 %` | 0,5 mg / 10 µm | Extracción gravimétrica y granulométrica por lote |
+
+Los registros reproducibles de cobertura y requisitos completos se almacenan bajo
+`data/definicion-piezas/resultados/cobertura-caras-ciguenal.json` y
+`data/definicion-piezas/resultados/requisitos-completos-ciguenal.json`, generados
+por `scripts/registrar_cobertura_requisitos_ciguenal.py`.
+
 ## Ficha de tapa de culata
 
 | Característica | Definición del estudio |
@@ -305,7 +343,12 @@ Para la alternativa de culata se ha abierto además una copia de EN 1706:2020+A1
 | Documentación de lote | [UNE-EN 10204:2006](https://tienda.aenor.com/p/norma-une-en-10204-2006-n0036595), EN 10204:2004. | Clasifica documentos de inspección. La norma clasifica los tipos sin elegir uno para el caso. El [suministro de estudio](diseno-fabricacion-estudio.md#lote-muestras-y-aceptación) exige 3.1 por decisión propia. |
 | Geometría y referencias | [UNE-EN ISO 1101:2017](https://tienda.aenor.com/p/norma-une-en-iso-1101-2017-n0058030) y [UNE-EN ISO 5459:2024](https://tienda.aenor.com/p/norma-une-en-iso-5459-2024-n0073652). | Lenguaje para tolerancias geométricas y referencias del futuro plano; no eligen datums o límites por el diseñador. |
 | Textura de perfil | [UNE-EN ISO 21920-1:2023](https://tienda.aenor.com/p/norma-une-en-iso-21920-1-2023-n0071398), [parte 2:2023](https://tienda.aenor.com/p/norma-une-en-iso-21920-2-2023-n0071399) y [parte 3:2023](https://tienda.aenor.com/p/norma-une-en-iso-21920-3-2023-n0071400). | Indicación, parámetros y operadores. No proporcionan Ra/Rz universales para estas piezas. |
-| Profundidad endurecida | [ISO 18203:2026](https://tienda.aenor.com/p/norma-iso-18203-2026-089021). Lectura del 2026-11-04 en la suscripción AENORmas, sin archivar el PDF. | La definición, el umbral de dureza mantenido en el caso y el alcance de las ediciones consultadas se conservan en los [objetivos de aceptación](diseno-fabricacion-estudio.md#objetivos-de-aceptación-y-controles). |
+| Profundidad endurecida | [ISO 18203:2026](https://tienda.aenor.com/p/norma-iso-18203-2026-089021) (vigente ISO; UNE-EN ISO 18203:2022 vigente en UNE). Lectura del 2026-11-04 en la suscripción AENORmás, sin archivar el PDF. | La definición, el umbral de dureza mantenido en el caso y el alcance de las ediciones consultadas se conservan en los [objetivos de aceptación](diseno-fabricacion-estudio.md#objetivos-de-aceptación-y-controles). |
+| Aristas de forma no definida | UNE-EN ISO 13715:2019 (`ISO 13715:2017`, vigente en AENORmás). | Notación de aristas exteriores `[-0,20; 0,0] mm`, bocas `[-0,30; -0,05] mm` y rincón interior vivo `F068–F069` `[0,0; +0,20] mm`. |
+| Tolerancias generales GPS | UNE-EN ISO 22081:2023 (`ISO 22081:2021`, vigente en AENORmás). | Sustituye a UNE-EN 22768-2:1994 (anulada 08/02/2023) y evita usar ISO 2768-1:1989 (anulada 09/11/2026); no asigna grados sin acotación en plano. |
+| Limpieza de componentes | ISO 16232:2018 (vigente en AENORmás). | Marco metodológico de extracción gravimétrica y granulométrica de residuos particulados en automoción (no confundir con UNE-EN 16232 de columpios). |
+| Equilibrado de rotores rígidos | ISO 21940-11:2016 + Amd 1:2022 (vigente en catálogo AENORmás). | Marco de referencia para el estudio bifásico de equilibrado; la cota `15,0 g·mm/plano` es hipótesis del estudio, no grado OEM demostrado. |
+| Agujeros de centrado | UNE-EN ISO 6411:1998 (`ISO 6411:1982`, vigente en AENORmás). | Referencia de representación de centros; la ruta nominal de cigüeñal prescinde de ellos mediante pistas `Ø64,8 mm`. |
 
 [UNE-EN 515:2017](https://tienda.aenor.com/p/norma-une-en-515-2017-n0058580) se refiere a estados de productos forjados de aluminio: no se utiliza como fundamento del estado T5 de la culata moldeada. Ello no demuestra que T5 sea inválido, sino que debe justificarse con la norma de producto y suministro apropiada.
 
