@@ -930,6 +930,44 @@ justifica la retirada ideal de la sombra ni permite asignarla al rectificado;
 el tiempo de estudio que presupuesta el ascenso debe interpretarse con este
 límite. Falta definir y comprobar un recorrido o herramienta que resuelva el
 hombro conservando la geometría requerida.
+
+### Cribas de alternativas para acuerdos y hombros
+
+#### SDJCR inclinada 30° (descartada)
+
+Una criba alternativa en Fusion (script de captura retirado)
+gira el conjunto SDJCR R0,4 30° en el plano axial-radial alrededor del centro
+de nariz, con signo opuesto para cada lado. No es el índice 0/180° de M-R1
+ni la guiñada ensayada alrededor del mango. Para cada hombro, con pasos de
+5° sobre el arco H1–H4, el máximo solape calculado de la plaquita con el
+estado posterior es aproximadamente 0,000005 mm³ y el mango no da volumen
+de intersección. Los puntos teóricos de contacto están en un arco del STEP
+de radio 0,396875 mm, entre una cara plana y una cónica, en las poses de
+los ocho hombros. Esa identificación geométrica de la nariz no asegura por
+sí sola incidencia ni arranque. Contra el estado de entrada a cada muñequilla
+el mango intersecta entre aproximadamente 18 y 85 mm³: debe retirarse ese
+material antes de las poses correspondientes. Con los STEP candidatos de la
+novena capa la intersección se reduce a unos 1,6–4,2 mm³ en las poses
+muestreadas, sin desaparecer. Esos sólidos son estados de estudio y la
+intersección no prueba que se hayan alcanzado ni que una pasada adicional sea
+inviable. Son pruebas discretas, no un barrido continuo, una secuencia viable
+ni una nueva orientación de M-R1 acreditada.
+
+En el centro del corredor de M1 (Rc=100 mm), el giro de relevo de 180°
+alrededor de +Y lleva la plaquita y el mango de una de esas poses inclinadas
+a la otra: las diferencias booleanas entre ambos sólidos son vacías en ambos
+sentidos. La prueba acredita esa correspondencia cinemática de extremos, no
+el asiento inclinado, la trayectoria de giro ni la holgura de la estación.
+
+Al girar la pieza alrededor del eje de cada muñequilla, con la herramienta
+en la pose inicial del arco, el mango intersecta el estado posterior ideal en
+unos 4.273 mm³ por hombro: a 90° de giro para M1 y M4 y a 270° para M2 y M3.
+Se comprobaron ambos lados y las fases 0°, 90°, 180° y 270°. Esta colisión
+afecta al material que debe conservarse, por lo que la orientación de 30°
+con el mango completo queda descartada para el giro de pieza planteado. No
+la resuelve eliminar solo material sobrante ni el relevo de la estación.
+El rectificado del acuerdo y una trayectoria alternativa siguen pendientes.
+
 El contraste registrado para 04-PM sitúa la pasada axial por capas de 0,25 mm
 y la capa final de 0,20 mm por debajo de su profundidad mínima de referencia;
 la apertura también usa un avance inferior al mínimo registrado. El modelo
