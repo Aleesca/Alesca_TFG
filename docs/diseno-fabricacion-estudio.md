@@ -1,5 +1,10 @@
 # Diseño de estudio de preformas, amarres y aceptación
 
+**Cigüeñal: objetivo actualizado.** El usuario ha aclarado que la pieza
+válida es [Ciguenal.step](../data/cad/Ciguenal.step). Las referencias a
+P-CIG-5-C y sus galerías describen el desarrollo anterior; no equivalen al
+original ni autorizan trasladar sus operaciones o tiempos sin revisión.
+
 El caso se concreta como **diseño nominal de estudio para el TFG**, por
 decisión del usuario. Las reservas, cargas, tolerancias y límites de este
 documento son hipótesis elegidas para calcular y comparar el proceso. No son

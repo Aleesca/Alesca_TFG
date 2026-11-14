@@ -12,7 +12,7 @@ import adsk.fusion
 
 ROOT = Path(r"G:\Mi unidad\00_Mecanica\00_TFG\data\cad\estudio")
 TOOL = ROOT / "estados-ciguenal-propuesta-A/reserva-local/CoroCut2-C2R-RS12-E2N-0200-RO.stp"
-TARGET = ROOT / "ciguenal-estudio.step"
+TARGET = ROOT.parent / "Ciguenal.step"
 PINS = [(1, -526, 44), (4, -184, 44), (2, -412, -44), (3, -298, -44)]
 
 

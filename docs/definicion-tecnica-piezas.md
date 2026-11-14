@@ -1,5 +1,10 @@
 # Definición técnica de culata y cigüeñal
 
+**Objetivo del cigüeñal:** el usuario ha aclarado que la pieza válida es el
+original [Ciguenal.step](../data/cad/Ciguenal.step). Las revisiones y rutas
+P-CIG-5-B y P-CIG-5-C que se describen más abajo son antecedentes distintos;
+sus galerías y operaciones no se atribuyen al original sin comprobarlas.
+
 Estas fichas caracterizan las piezas del caso y separan lo medido, las decisiones de material y las propuestas de requisitos. No constituyen planos de fabricación liberados. Se mantienen piezas genéricas, sin asignar marca, modelo de motor o prestaciones. La tapa de culata entra como EN 1706 AC-46000-D-F, aluminio inyectado a alta presión en estado F. La ficha cierra la junta con la culata, los taladros de fijación, una sobremedida de 1,5 mm y el sólido de entrada que contiene la entrega. La pieza que apoya en la culata sigue siendo el sólido de entrega.
 
 El [diseño de fabricación de estudio](diseno-fabricacion-estudio.md) fija

@@ -539,6 +539,17 @@ de penetración de chorros y cronometraje in situ.
 
 ## Cigüeñal
 
+**Base geométrica aclarada por el usuario:** la pieza objetivo es
+[`data/cad/Ciguenal.step`](../data/cad/Ciguenal.step). Las rutas y cifras que
+siguen se desarrollaron con P-CIG-5-C, que difiere del original en las cuatro
+redes internas; son antecedentes hasta contrastar su aplicación al original.
+En particular, la secuencia y el tiempo de los taladros CIG-02T no se dan
+por válidos para las galerías originales. Fusion confirma que la preforma de
+estudio contiene el original y que las posiciones y radios nominales de los
+ocho acuerdos de muñequilla coinciden; esto no demuestra la equivalencia del
+resto de la pieza ni valida por sí solo la fabricación. La comparación se
+reproduce con [el script de Fusion](../scripts/fusion_comparar_original_ciguenal.py).
+
 ```mermaid
 flowchart TD
     R[Recepción: identificación de forjado y condición +QT] --> A{¿Entrada liberada?}

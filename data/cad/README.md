@@ -2,17 +2,20 @@
 
 ## Base para las operaciones de mecanizado
 
-Para definir operaciones, herramientas, amarres y tiempos se usan estos pares
-de preforma y objetivo final. Son los diseños de estudio definidos en
-[diseno-fabricacion-estudio.md](../../docs/diseno-fabricacion-estudio.md),
-no una selección por fecha del archivo ni por el nombre «entrega».
+Para definir las operaciones de cigüeñal, el usuario ha aclarado que el
+objetivo válido es el original [Ciguenal.step](Ciguenal.step). La preforma
+de estudio lo contiene según la diferencia booleana en Fusion. Las revisiones
+P-CIG-5-B y P-CIG-5-C son antecedentes distintos y sus operaciones y tiempos
+no se trasladan automáticamente al original, especialmente en conductos.
+La culata mantiene el par de estudio definido en
+[diseno-fabricacion-estudio.md](../../docs/diseno-fabricacion-estudio.md).
 
 | Pieza y función | Diseño | STEP de intercambio | Fusion editable |
 | --- | --- | --- | --- |
 | Culata: entrada de material | PF-CUL-02 | [preforma-culata-estudio.step](estudio/preforma-culata-estudio.step) | [preforma-culata-estudio.f3d](estudio/preforma-culata-estudio.f3d) |
 | Culata: objetivo final | CUL-E-02, revisión 1 de estudio | [culata-radios-estudio.step](estudio/culata-radios-estudio.step) | [culata-radios-estudio.f3d](estudio/culata-radios-estudio.f3d) |
 | Cigüeñal: entrada de material | PF-CIG-02 | [preforma-ciguenal-estudio.step](estudio/preforma-ciguenal-estudio.step) | [preforma-ciguenal-estudio.f3d](estudio/preforma-ciguenal-estudio.f3d) |
-| Cigüeñal: objetivo final | P-CIG-5-C, revisión 1 de estudio | [ciguenal-estudio.step](estudio/ciguenal-estudio.step) | [ciguenal-estudio.f3d](estudio/ciguenal-estudio.f3d) |
+| Cigüeñal: objetivo final | Original indicado por el usuario | [Ciguenal.step](Ciguenal.step) | No se asigna una copia editable equivalente |
 
 La entrada adoptada para el mecanizado lateral de culata es
 [preforma-culata-juntas.step](estudio/preforma-culata-juntas.step) limita la
@@ -60,11 +63,11 @@ radios-culata-fusion.json (`data/definicion-piezas/resultados/radios-culata-fusi
 
 ## Originales y revisiones anteriores
 
-Los STEP de la raíz respaldan las mediciones iniciales y de emplazamiento.
+Los STEP de la raíz respaldan las mediciones iniciales y de emplazamiento;
+el original del cigüeñal es también el objetivo de fabricación indicado.
 Los de [entrega/](entrega/) son las revisiones anteriores CUL-E-01
 y P-CIG-5-B; sus F3D se utilizaron para construir los diseños de estudio.
-Se conservan por esas dependencias y no se usan como objetivo final de las
-operaciones de esta fase.
+Se conservan por esas dependencias y no sustituyen al original del cigüeñal.
 
 Las mallas de culata existentes se generaron sobre
 `entrega/culata-entrega.step`, correspondiente a CUL-E-01. No acreditan por
