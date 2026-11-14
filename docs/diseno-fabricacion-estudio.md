@@ -59,6 +59,21 @@ no una oferta de forjador ni masa máxima para manipulación.
 | Cono y hombro de la nariz | Reserva local añadida | Permite estudiar el saneado del cono; su espesor normal y acceso deben verificarse sobre toda la superficie |
 | Brazos y contrapesos | Contorno nominal conservado | Idealización geométrica sin tolerancia ni salida de matriz |
 
+La reserva local de la nariz se ha muestreado en Fusion sobre el objetivo y
+la preforma nominal. En 56 puntos interiores del cono F067 (siete posiciones
+axiales y ocho ángulos), la primera salida de la normal exterior está a
+**1,414 mm**. En el hombro F068 se han tomado ocho radios y ocho ángulos:
+para radios de 18,01 a 29,99 mm, esa distancia es **1,000 mm**. En los radios
+de 16,01 a 17,99 mm la normal atraviesa longitudinalmente la nariz de la
+preforma hasta x = +73 mm; los 149 mm resultantes no representan una reserva
+útil de acabado. Se verificaron pertenencia a las caras y estado de material a
+ambos lados del primer cruce. Son muestras nominales, no un mínimo global ni
+un presupuesto que incluya variación de entrada. Los datos y condiciones están
+en el almacén bajo
+`data/definicion-piezas/resultados/reserva-nariz-ciguenal-fusion.json`, con
+captura por `scripts/medir_reserva_nariz_fusion.py` y registro por
+`scripts/registrar_reserva_nariz.py`.
+
 En Fusion se importaron los dos STEP en documentos temporales. Las diferencias
 en ambos sentidos entre el original importado y el cuerpo abierto «Ciguenal»
 devolvieron 0 mm³ y ninguna región. La diferencia `original − preforma`,
