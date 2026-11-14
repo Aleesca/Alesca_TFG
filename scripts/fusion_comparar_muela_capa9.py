@@ -61,6 +61,16 @@ def run(_context):
     for pin, mid, z in PINS:
         stock = load(STATES / f"M{pin}-capa9.step")
 
+        # Sección puntual para dimensionar la reserva que recibiría inducción.
+        def section_radius(body):
+            inside = []
+            for step in range(580, 701):
+                radius = step * 0.05
+                p = point((mid + 18.5) / 10, radius / 10, z / 10)
+                if body.pointContainment(p) != adsk.fusion.PointContainment.PointOutsidePointContainment:
+                    inside.append(radius)
+            return max(inside) if inside else None
+
         def cyl(x1, x2, radius):
             return manager.createCylinderOrCone(
                 point(x1 / 10, 0, z / 10), radius / 10,
@@ -109,6 +119,7 @@ def run(_context):
             samples.append({"desplazamiento_mm": offset, "maximo_mm3": max(overlaps)})
         result["muestras"].append({
             "munequilla": pin,
+            "seccion_x_centro_mas_18_5_mas_y_radios_mm": [section_radius(stock), section_radius(target)],
             "retirada_ideal_local_mm3": volume(boolean(before, swept, intersection)),
             "objetivo_envolvente_mm3": volume(boolean(target, swept, intersection)),
             "exceso_restante_local_mm3": volume(boolean(after, goal, difference)),

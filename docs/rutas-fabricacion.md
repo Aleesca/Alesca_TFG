@@ -1049,6 +1049,12 @@ detecta a 2,5 mm. Esa distancia es de desplazamiento radial del centro de la
 muela: no es espesor de capa templada ni profundidad local de corte. Los STEP
 de capa 9 son estados geométricos propuestos, no material obtenido mediante un
 programa CNC; la comprobación tampoco acredita la máquina ni la carga térmica.
+Como contraste puntual en M1, a 18,5 mm del centro de la muñequilla y hacia
++Y, el candidato llega aproximadamente a R32,5 mm frente a R30,0 mm del
+objetivo. Si ese estado se mantuviera hasta después de la inducción, la
+retirada local en esa sección superaría la reserva radial de 0,30 mm del
+llano. Por ello no se debe adoptar el plongée perfilado posterior al temple
+con el tiempo anterior sin definir primero el perfil que recibe la inducción.
 
 Para examinar esa transferencia sin cambiar aún CIG-04, una criba de muela
 perfilada en Fusion (script de captura retirado) supone la muela Ø650 mm ya
