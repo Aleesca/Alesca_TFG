@@ -1,0 +1,50 @@
+"""Presupuesta las reservas nominales de estudio del cigüeñal."""
+
+from pathlib import Path
+
+import almacen_datos as datos
+
+ROOT = Path(__file__).resolve().parents[1]
+SOURCE = ROOT / "data/definicion-piezas/resultados/reservas-axiales-ciguenal-fusion.json"
+TARGET = ROOT / "data/definicion-piezas/resultados/caracteristicas.json"
+DEST = ROOT / "data/fabricacion/resultados/presupuesto-reservas-ciguenal.json"
+
+
+def caso(nominal, variacion, localizacion, distorsion, saneado, acabado):
+    restante = round(nominal - variacion - localizacion - distorsion - saneado - acabado, 6)
+    return {"nominal_mm": nominal, "variacion_entrada_mm": variacion,
+            "localizacion_mm": localizacion, "distorsion_postinduccion_mm": distorsion, "saneado_mm": saneado,
+            "acabado_mm": acabado,
+            "remanente_mm": restante if restante else 0.0}
+
+
+def main():
+    axial = datos.load(SOURCE, pointer="/nominal_axial_addition_mm")
+    diametro_objetivo = datos.load(TARGET, pointer="/ciguenal/main_journals/0/diameter_mm")
+    diametro_munequilla = datos.load(TARGET, pointer="/ciguenal/crankpins/0/diameter_mm")
+    diametro_preforma = 69.0  # Dimensión nominal de la preforma documentada.
+    radial = (diametro_preforma - diametro_objetivo) / 2
+    if abs((65.0 - diametro_munequilla) / 2 - radial) > 1e-9:
+        raise ValueError("La reserva nominal de muñequilla difiere de la de apoyo")
+    datos.save(DEST, {
+        "alcance": "Presupuesto de estudio en dirección normal; cantidades supuestas, no tolerancias de proveedor.",
+        "geometria": SOURCE.relative_to(ROOT).as_posix(),
+        "geometria_sha256": datos.digest(SOURCE),
+        "objetivo": TARGET.relative_to(ROOT).as_posix(),
+        "objetivo_sha256": datos.digest(TARGET),
+        "diametro_preforma_apoyo_mm": diametro_preforma,
+        "diametro_objetivo_apoyo_mm": diametro_objetivo,
+        "diametro_preforma_munequilla_mm": 65.0,
+        "diametro_objetivo_munequilla_mm": diametro_munequilla,
+        "referencia_metodo": "https://www.forging.org/Common/Uploaded%20files/Design%20Engineering%20Center/Product%20Design%20Guide%20for%20Forging.pdf",
+        "apoyos_y_munequillas_radial": caso(radial, 0.3, 0.2, 0.1, 0.2, 0.3),
+        "hombros_y_brida_axial": caso(axial, 0.10, 0.10, 0.05, 0.10, 0.10),
+        "sensibilidad_axial_variacion_0_15": caso(axial, 0.15, 0.10, 0.05, 0.10, 0.10),
+        "sensibilidad_axial_variacion_0_80": caso(axial, 0.80, 0.10, 0.05, 0.10, 0.10),
+        "interpretacion": "La reserva nominal se reparte en variación de entrada, localización, distorsión, saneado y acabado. El remanente radial es material disponible para desbaste; el remanente axial es margen. Los resultados requieren que las cotas y cotas de variación se cumplan en cada zona; el muestreo CAD no demuestra mínimo global.",
+    }, ensure_ascii=False, indent=2)
+    print(f"Guardado {DEST.relative_to(ROOT).as_posix()}")
+
+
+if __name__ == "__main__":
+    main()

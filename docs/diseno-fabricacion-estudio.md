@@ -131,6 +131,30 @@ El método, las muestras y las comprobaciones se registran en
 mediante `scripts/evaluar_reservas_hombros_fusion.py` y
 `scripts/registrar_reservas_hombros.py`.
 
+Para dimensionar las reservas se usa la suma de variación de entrada,
+localización, distorsión, saneado y acabado. La [Forging Industry Association](https://www.forging.org/Common/Uploaded%20files/Design%20Engineering%20Center/Product%20Design%20Guide%20for%20Forging.pdf)
+propone acumular las tolerancias de forja y el corte mínimo; el desglose y las cifras
+siguientes son **hipótesis del estudio**, no tolerancias publicadas por esa
+fuente ni garantizadas por un forjador:
+
+| Zona y dirección | Nominal | Variación de entrada | Localización | Distorsión postinducción | Saneado | Acabado | Resto |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Apoyos y muñequillas, radial | 2,50 | 0,30 | 0,20 | 0,10 | 0,20 | 0,30 | 1,40 |
+| Hombros y cara de brida, axial | 0,50 | 0,10 | 0,10 | 0,05 | 0,10 | 0,10 | 0,05 |
+
+Todas las cifras están en mm por superficie. El resto radial es material para
+desbastar; el axial es margen. Si la variación axial fuese 0,15 mm, el margen
+nominal sería cero con las demás hipótesis constantes. La asignación axial es
+por tanto exigente y requiere que entrada, localización y distorsión cumplan
+esos límites en cada zona; el muestreo geométrico no acredita tolerancia de
+suministro ni mínimo global. Como contraste, la guía FIA emplea ±0,8 mm como
+mínimo en sus tolerancias generales de longitud/anchura para el procedimiento
+que describe; no es una tolerancia asignada automáticamente a estos hombros.
+Si se supusiera una pérdida axial local de 0,80 mm, el mismo presupuesto daría
+un déficit de 0,65 mm. El cálculo reproducible está en
+`data/fabricacion/resultados/presupuesto-reservas-ciguenal.json`, generado por
+`scripts/calcular_reservas_ciguenal.py`.
+
 Sobre la preforma anterior se comparó en Fusion un cilindro ideal
 Ø10 mm por posición, axial en +X desde x = −661,7 hasta −635 mm. Cada uno
 atraviesa en la preforma maciza **19,7 mm** y corta **1.547,234 mm³**;
@@ -162,9 +186,10 @@ completo la cara de salida. La comprobación usa el registro de reservas axiales
 citado arriba y no incluye el útil de amarre.
 
 Los 2,5, 2 y 3 mm son hipótesis nominales recuperadas del estudio, no valores
-universales de forja ni tolerancias de proveedor. Faltan tolerancias de entrada,
-descentrado, saneado y reserva de acabado para comprobar el presupuesto en
-peor caso; la geometría exacta de los brazos es una simplificación. El artículo
+universales de forja ni tolerancias de proveedor. El presupuesto anterior usa
+límites supuestos para apoyos, muñequillas y hombros; las reservas de brida,
+nariz, extremos, cono y acuerdos no quedan cubiertas por esa tabla. La
+geometría exacta de los brazos es una simplificación. El artículo
 sobre [materiales para cigüeñales de motor](https://iris.uniroma3.it/bitstream/11590/437488/1/1-s2.0-S2452321617305413-main.pdf)
 documenta una secuencia industrial con forja y mecanizado, pero no prescribe
 estos sobremateriales. No se considera la preforma cualificada ni se trasladan
