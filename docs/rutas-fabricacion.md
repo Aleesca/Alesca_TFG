@@ -254,6 +254,17 @@ una ruta ejecutable, ni incorporan los tiempos o equipos del cribado preliminar.
 | 6 | Desbarbar, lavar, aclarar, drenar y secar; inspeccionar también las comunicaciones internas accesibles. | Definir acceso, extracción y límites de limpieza; la inspección exterior no acredita limpieza interior. Retener si no se puede verificar. |
 | 7 | Control final y equilibrado según especificación, identificación y protección para entrega. | Definir referencias metrológicas, conjunto y régimen de equilibrado, zonas autorizadas de corrección y límites de aceptación antes de liberar. |
 
+Para desarrollar el acabado, la patente [US6878043B1](https://patents.google.com/patent/US6878043B1/en)
+describe el rectificado de un cigüeñal de acero tratado en un amarre: desbaste
+de apoyos, desbaste de muñequillas cuando procede, acabado de muñequillas y,
+después, acabado de apoyos. Plantea un apoyo de luneta sobre un muñón y una
+muela CBN como opción. Es un precedente para ordenar el estudio; no acredita
+el amarre, el acceso a los acuerdos R1,5 ni los tiempos de esta pieza. Para
+la textura de estudio se considera también un superacabado posterior: existen
+[cabezales de piedra o cinta para cigüeñales](https://attachments.supfina.com/en/werkstuecke-en/51-workpieces/345-kurbelwelle-en.html).
+La elección y el tiempo deben corresponder a las condiciones concretas del
+proceso y al control de Ra.
+
 ### Restricción de las galerías
 
 Los cuatro conjuntos de paredes del STEP contienen tramos Ø5 mm con
