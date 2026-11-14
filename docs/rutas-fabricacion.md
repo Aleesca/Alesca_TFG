@@ -286,8 +286,9 @@ pase se retiene para revisión.
 Para estudiar la ocupación incremental se añaden como hipótesis 2 s por agujero
 para posicionamiento, aproximación y retirada, y 12 s para cambio de herramienta
 como en CUL-01.3: **46,1 s por pieza** incluyendo los 14,1 s de avance. Se
-reservan además **30 s de trabajo manual** para comprobar el paso y el aspecto
-de los diez agujeros; las mediciones de auditoría se contabilizan aparte.
+reservan además **30 s de trabajo manual** en un puesto de control separado,
+tras liberar la máquina, para comprobar el paso y el aspecto de los diez
+agujeros; las mediciones de auditoría se contabilizan aparte.
 Estas cifras no incluyen carga, amarre, palpado ni preparación de lote compartidos;
 un ciclo con retiradas adicionales para evacuar viruta requiere sumarlas. La
 comprobación geométrica de los cilindros y su alcance figuran

@@ -39,7 +39,7 @@ def main():
                                   "cambio_herramienta_s": cambio,
                                   "control_pasante_visual_diez_agujeros_s": 30.0},
         "ocupacion_incremental_maquina_s": tiempo_corte + tiempo_posicionado + cambio,
-        "alcance_ocupacion": "Excluye carga, amarre, palpado y preparación de lote compartidos, además del control manual separado; no es tiempo de ciclo completo.",
+        "alcance_ocupacion": "Excluye carga, amarre, palpado y preparación de lote compartidos; el control manual se realiza después en puesto separado. No es tiempo de ciclo completo.",
         "sensibilidad": "Con avance reducido a la mitad, el tiempo axial básico se duplica; no incluye las retiradas y reentradas de un ciclo de desahogo.",
         "tiempo_avance_mitad_s": 10 * recorrido / (avance / 2) * 60,
     }
