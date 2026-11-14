@@ -204,6 +204,26 @@ La adyacencia por aristas de las caras F070–F093 permite separar los siguiente
 | CIG-5-3 | F139 | F147 | F084, F087, F088 | F082, F083, F085 y F086, NURBS. |
 | CIG-5-4 | F155 | F163 | F090, F091, F093 | F089 y F092, tóricas. |
 
+Las coordenadas de intersección de los ejes de los tramos extremos con las
+superficies de apoyo y muñequilla, y las longitudes obtenidas en Fusion, son:
+
+| Red | Boca en apoyo (x, y, z), mm | Boca en muñequilla (x, y, z), mm | Longitudes de tramos rectos, mm | Longitud estimada de recorrido, mm |
+|---|---|---|---|---:|
+| CIG-5-1 | (−112,6; 0; 32) | (−184; 0; 74) | 19,930; 72,458; 4,540 | 136,893 |
+| CIG-5-2 | (−241; 0; 32) | (−298; 0; −14) | 22,807; 50,247; 18,773 | ≈131,699 |
+| CIG-5-3 | (−355; 0; 32) | (−412; 0; −14) | 22,807; 50,247; 18,773 | ≈131,699 |
+| CIG-5-4 | (−469; 0; 32) | (−526; 0; 74) | 20,000; 50,247; 21,580 | 131,621 |
+
+En CIG-5-1 y CIG-5-4 el recorrido suma rectas y arcos centrales de los toros;
+en CIG-5-2 y CIG-5-3 usa la media de los dos arcos de costura de cada transición
+NURBS como aproximación, sin demostrar una línea central de toda la pared.
+Los ocho rayos centrales exteriores en dirección +Z no encuentran otra cara;
+no incluyen diámetro ni portaherramientas. Las medidas, condiciones e
+identificación de las caras están en el almacén bajo
+`data/definicion-piezas/resultados/trayectorias-galerias-ciguenal-fusion.json`,
+con captura por `scripts/medir_galerias_ciguenal_fusion.py` y registro por
+`scripts/registrar_galerias_ciguenal.py`.
+
 En un punto de cada una de las 24 caras de pared se ha sondeado a ±0,1 mm de su normal: Fusion clasifica un lado como material y el otro como exterior al material. Es una comprobación local que complementa la adyacencia; no certifica sección mínima, caudal, pérdidas, limpieza o estanqueidad. No se ha acreditado una comunicación interior entre los cuatro conjuntos ni una alimentación desde F174.
 
 ### Requisitos propuestos y pendientes
