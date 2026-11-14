@@ -334,6 +334,20 @@ aceptación funcional de cualquier geometría distinta. El catálogo de
 ilustra operaciones de taladro de aceite de cigüeñal; no prescribe condiciones
 para esta pieza ni acredita el mecanizado de sus codos.
 
+Como cribado se ha comparado en Fusion una red de tres cilindros rectos Ø5 mm
+por cada comunicación, con dos entradas por las bocas originales y una entrada
+diagonal adicional. Las cuatro redes de cilindros son conexas y no se cortan
+entre sí. Las entradas adicionales caen en tres muñequillas y en la cara F014;
+requerirían resolver su cierre y el acabado de esas superficies. La intersección
+de los cilindros con el material del original suma **5.804,000 mm³**: es solo
+material adicional retirado, no el cambio neto, pues no incluye el volumen de
+las galerías originales que se rellenaría. El resultado geométrico y las
+coordenadas están en el almacén bajo
+`data/definicion-piezas/resultados/candidata-taladros-ciguenal-fusion.json`,
+con captura por `scripts/evaluar_taladros_rectos_ciguenal_fusion.py` y registro
+por `scripts/registrar_taladros_rectos_ciguenal.py`. La candidata no modifica
+el objetivo ni constituye todavía una concesión geométrica adoptada.
+
 ## Tapa de culata
 
 La tapa llega como una pieza de aluminio obtenida por inyección a alta presión,
