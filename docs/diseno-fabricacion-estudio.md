@@ -112,6 +112,18 @@ en `data/definicion-piezas/resultados/acceso-taladros-brida-fusion.json`,
 mediante `scripts/evaluar_taladros_brida_fusion.py` y
 `scripts/registrar_taladros_brida.py`.
 
+Para la broca de estudio Ø10 mm con punta ideal de 135° y 43 mm desde la
+punta hasta el portabroca se ha ensayado, en las diez posiciones, un soporte
+coaxial supuesto Ø20 × 30 mm. Durante el avance axial de 22,771 mm desde la
+cara inicial de la preforma, el barrido del soporte no interseca la preforma;
+en la posición final queda una separación axial de 20,229 mm entre el frente
+del soporte y el extremo de la preforma. El diámetro completo de la broca
+rebasa 1 mm la cara de salida. La comprobación utiliza una envolvente ideal,
+sin incluir máquina ni amarre. Sus resultados están en
+`data/definicion-piezas/resultados/acceso-broca-brida-fusion.json` y se
+obtienen mediante `scripts/evaluar_broca_brida_fusion.py` y
+`scripts/registrar_broca_brida.py`.
+
 Los 2,5, 2 y 3 mm son hipótesis nominales recuperadas del estudio, no valores
 universales de forja ni tolerancias de proveedor. Faltan tolerancias de entrada,
 descentrado, saneado y reserva de acabado para comprobar el presupuesto en
