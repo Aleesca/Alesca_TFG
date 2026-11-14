@@ -162,9 +162,10 @@ zonas, profundidad residual tras rectificado, receta de temple, refrigeración
 y revenido posterior si procede. No se suma un horno genérico ni se adoptan
 tiempos, durezas o potencias sin esa definición. Nitrocarburizado y rolado
 quedan excluidos del BASE, sin afirmar que sean técnicamente innecesarios
-para cualquier motor. La célula y sus auxiliares forman parte del programa
-de necesidades del emplazamiento, cuyo dimensionado se recoge en el
-[plan de cierre](../../plans/cierre-emplazamiento.md).
+para cualquier motor. La célula y sus auxiliares quedaron registradas como necesidad del programa.
+El programa vigente y las condiciones abiertas están en la
+[definición del emplazamiento](../../docs/definicion-emplazamiento.md#estado-de-la-decisión).
+Esta ficha no dimensiona esa célula ni desarrolla la ruta de mecanizado.
 
 Para culata, GROB [CD16] acredita montaje de asientos/guías en la línea
 Daimler Mannheim de 2017. El caso adopta otra frontera: el usuario deja

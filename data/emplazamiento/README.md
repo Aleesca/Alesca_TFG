@@ -38,8 +38,8 @@ Para consultar valoraciones y datos sin abrir archivos completos, usa el
 [lector de JSON](../../specs/SPEC-003-consulta-selectiva-json.md).
 
 Los JSON, el libro `entradas-ahp.xlsx` y `mis_valoraciones.md` contienen las
-entradas y valoraciones. El trabajo pendiente se recoge en el
-[plan de cierre](../../plans/cierre-emplazamiento.md).
+entradas y valoraciones. El estado de la comparación está en la
+[definición del emplazamiento](../../docs/definicion-emplazamiento.md#estado-de-la-decisión).
 `geometria/` guarda los GML de las candidaturas activas, el contorno de Reigosa
 conservado como antecedente y la unidad mayor consultada en PLATEA, que no
 sustituye al lote LI-1.7. Valcorba 2.6.B12 se identifica por la referencia
