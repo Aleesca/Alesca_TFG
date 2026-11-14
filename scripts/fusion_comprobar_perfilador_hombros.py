@@ -11,7 +11,10 @@ import adsk.core
 import adsk.fusion
 
 ROOT = Path(r"G:\Mi unidad\00_Mecanica\00_TFG\data\cad\estudio")
-TOOL = ROOT / "estados-ciguenal-propuesta-A/reserva-local/CoroCut2-C2R-RS12-E2N-0200-RO.stp"
+TOOLS = {
+    1: ROOT / "estados-ciguenal-propuesta-A/reserva-local/CoroCut2-C2R-RS12-E2N-0200-RO.stp",
+    -1: ROOT / "estados-ciguenal-propuesta-A/reserva-local/CoroCut2-C2R-RS12-RE12DB-E2N-0200-RO.stp",
+}
 TARGET = ROOT.parent / "Ciguenal.step"
 PINS = [(1, -526, 44), (4, -184, 44), (2, -412, -44), (3, -298, -44)]
 
@@ -38,11 +41,12 @@ def run(_context):
         finally:
             doc.close(False)
 
-    parts = imported(TOOL, True)
+    tools = {side: imported(path, True) for side, path in TOOLS.items()}
     goal = imported(TARGET)
     results = []
     for pin, mid, axis_z in PINS:
         for side in (-1, 1):
+            parts = tools[side]
             min_distance = [float("inf"), float("inf")]
             max_overlap = [0.0, 0.0]
             for theta in (0, 30, 60, 90):
@@ -51,8 +55,8 @@ def run(_context):
                 z = axis_z + 31.5 - 0.2 * math.cos(angle)
                 transform = adsk.core.Matrix3D.create()
                 transform.setWithArray([
-                    side, 0, 0, (x - side * 6.0625) / 10,
-                    0, side, 0, -side * 0.018,
+                    1, 0, 0, (x - side * 6.0625) / 10,
+                    0, 1, 0, -0.018,
                     0, 0, 1, (z + 42.201) / 10,
                     0, 0, 0, 1,
                 ])

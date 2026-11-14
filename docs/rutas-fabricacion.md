@@ -948,11 +948,12 @@ hombro conservando la geometría requerida.
 
 Como alternativa de proceso se propone perfilar ambos lados de cada muñequilla
 antes de CIG-03 y reservar a CIG-04 el acabado del llano y del acuerdo. En
-CoroPlus Tool Library se ha formado un conjunto de perfilado con mango
-`C2R-RS12-LE12DB` y plaquita `C2I-E2N-0200-RO 1225`; la biblioteca ofrece
-la plaquita en el asiento del mango. El modelo detallado exportado está en
-`data/cad/estudio/estados-ciguenal-propuesta-A/reserva-local/CoroCut2-C2R-RS12-E2N-0200-RO.stp`.
-La biblioteca indica sección del mango de 12 mm, ancho de corte de 2 mm,
+CoroPlus Tool Library se han formado dos conjuntos de perfilado con mangos
+`C2R-RS12-LE12DB` y `C2R-RS12-RE12DB`, ambos con la plaquita
+`C2I-E2N-0200-RO 1225`; la biblioteca ofrece la plaquita en ambos asientos.
+Los modelos detallados exportados están en
+`data/cad/estudio/estados-ciguenal-propuesta-A/reserva-local/`.
+La biblioteca indica sección de mango de 12 mm, ancho de corte de 2 mm,
 radio de punta 1 mm y profundidad máxima de corte de 12 mm. Un radio de
 punta menor que R1,2 permite plantear el perfil sin equiparar los dos radios.
 Las fichas de Sandvik identifican el [portaherramientas](https://www.sandvik.coromant.com/en-gb/product-details?c=C2R-RS12-LE12DB)
@@ -962,7 +963,8 @@ conjunto del cigüeñal. Una primera pose ensayada en Fusion usaba un eje de
 plaquita equivocado y no se adopta. Con la orientación corregida, la
 [comprobación reproducible](../scripts/fusion_comprobar_perfilador_hombros.py)
 sitúa el mango y la plaquita en ambos lados de las cuatro muñequillas: para
-cuatro posiciones sobre el acuerdo y cuatro fases de pieza, no encuentra
+cuatro posiciones sobre el acuerdo y cuatro fases de pieza, usando el mango
+correspondiente a cada lado y el objetivo original, no encuentra
 intersección con el objetivo. Las distancias mínimas observadas son 0,55 mm
 para el mango y 0,296 mm para la plaquita. Las poses son discretas; no incluyen
 el material intermedio, la máquina ni los enlaces y no demuestran por sí
@@ -983,9 +985,11 @@ resultado de generación no la resuelve ni acredita una secuencia completa.
 
 El [presupuesto exploratorio](../scripts/calcular_perfilado_hombros.py)
 repite esos recorridos de M1 en las cuatro muñequillas, supone rápidos a
-3.000 mm/min y añade 140 s de maniobras y cambios. El incremento es 2.206
-s/pieza y la carga, con preparación, 9.062 s/pieza: 134 puestos nominales o
-160 con la hipótesis de entradas y disponibilidad del recuento. Incluye el
+3.000 mm/min y añade 440 s de maniobras y cambios: por cada muñequilla se
+supone cambiar del torno a un perfilador, pasar al perfilador opuesto y
+restablecer el del torno. El incremento es 2.506 s/pieza y la carga, con
+preparación, 9.362 s/pieza: 139 puestos nominales o 165 con la hipótesis de
+entradas y disponibilidad del recuento. Incluye el
 ascenso ya presupuestado, parte de recorridos en vacío y maniobras supuestas;
 no es un tiempo optimizado ni un ciclo adoptado. El escenario no sustituye
 todavía los datos ni el recuento vigente.

@@ -19,7 +19,7 @@ def calcular():
     feed_s = munequillas * feed_mm / (rpm * avance) * 60
     rapid_s = munequillas * rapid_mm / 50  # 3000 mm/min, supuesto anterior
     eventos = hombros * 10  # posicionamiento, arranque y parada; hipótesis
-    cambios = 2 * 30  # cambiar al conjunto y restablecer el anterior
+    cambios = munequillas * 3 * 30  # torneado → lado 1 → lado 2 → torneado
     incremento = feed_s + rapid_s + eventos + cambios
     # Mantener el ascenso del presupuesto base como redundancia conservadora.
     base_residencia = 6736.3
