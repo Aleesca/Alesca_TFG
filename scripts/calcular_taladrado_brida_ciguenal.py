@@ -16,6 +16,9 @@ def main():
     salida = 1.0
     recorrido = espesor + punta + salida
     avance = 840.0
+    tiempo_corte = 10 * recorrido / avance * 60
+    tiempo_posicionado = 10 * 2.0
+    cambio = 12.0
     resultado = {
         "alcance": "Tiempo básico de avance axial programado, sin movimientos auxiliares ni tiempo de ciclo completo.",
         "geometria": SOURCE.relative_to(ROOT).as_posix(),
@@ -31,7 +34,12 @@ def main():
         "recorrido_por_agujero_mm": recorrido,
         "giro_rpm": 2500,
         "avance_mm_min": avance,
-        "tiempo_avance_s": 10 * recorrido / avance * 60,
+        "tiempo_avance_s": tiempo_corte,
+        "auxiliares_hipotesis": {"posicion_aproximacion_retirada_s_por_agujero": 2.0,
+                                  "cambio_herramienta_s": cambio,
+                                  "control_pasante_visual_diez_agujeros_s": 30.0},
+        "ocupacion_incremental_maquina_s": tiempo_corte + tiempo_posicionado + cambio,
+        "alcance_ocupacion": "Excluye carga, amarre, palpado y preparación de lote compartidos, además del control manual separado; no es tiempo de ciclo completo.",
         "sensibilidad": "Con avance reducido a la mitad, el tiempo axial básico se duplica; no incluye las retiradas y reentradas de un ciclo de desahogo.",
         "tiempo_avance_mitad_s": 10 * recorrido / (avance / 2) * 60,
     }

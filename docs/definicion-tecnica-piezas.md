@@ -249,6 +249,16 @@ por `scripts/registrar_requisitos_ciguenal.py`.
 | Caras, extremos y radios | Posición axial, orientación, ajustes, transiciones y aristas. | Uniones conjugadas, empuje y tensiones locales. |
 | Equilibrado y entrega | Estado de equilibrio, zonas/límites de corrección, limpieza de galerías, secado y protección. | Conjunto rotativo, velocidad de referencia, criterio de aceptación, contaminante admisible y conservación. |
 
+Para los diez agujeros pasantes de brida se adoptan como hipótesis de estudio
+Ø10 ± 0,075 mm, posición diametral máxima 0,20 mm respecto a A|B|C sobre la
+circunferencia nominal Ø119 mm y Ra ≤ 3,2 µm. Las cuotas U para la regla de
+aceptación anterior son respectivamente 0,005 mm, 0,020 mm y 0,3 µm. Se
+desbarban ambas bocas sin dejar rebaba visible. Son valores para planificar
+taladrado y control, no definen rosca, ajuste de pasador ni una unión conjugada.
+El registro reproducible es
+`data/definicion-piezas/resultados/requisitos-brida-ciguenal.json`, generado
+por `scripts/registrar_requisitos_brida_ciguenal.py`.
+
 ## Ficha de tapa de culata
 
 | Característica | Definición del estudio |

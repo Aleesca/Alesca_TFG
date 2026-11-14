@@ -249,7 +249,7 @@ una ruta ejecutable, ni incorporan los tiempos o equipos del cribado preliminar.
 | 1 | Recibir forjado 42CrMo4 +QT, identificar lote, condición e integridad y verificar la reserva en las superficies a mecanizar. | Retener si no se acredita material, estado, geometría de entrada o integridad. La preforma es nominal; sus variaciones y zonas de apoyo aún no se han establecido. |
 | 2 | Crear referencias de proceso y desbastar las superficies exteriores, apoyos, muñequillas, extremos y caras según la reserva disponible. | Definir apoyos y sujeción sobre zonas accesibles del forjado; comprobar transferencia y reserva para acabado. La excentricidad de las muñequillas exige acceso y posicionamiento propios. |
 | 3 | Semiacabar las superficies funcionales y mecanizar los agujeros de brida; resolver la obtención de las comunicaciones de lubricación. | Verificar geometría, acceso y rebabas. La geometría de las galerías se trata en la restricción siguiente: no se asigna una broca recta a sus paredes curvas. |
-| 4 | Aplicar, si se especifica, endurecimiento por inducción local; controlar su efecto sobre la pieza. | El +QT es condición de entrada y no sustituye una especificación de capa. La extensión, profundidad, dureza, deformación y control de fisuras requieren definición y validación. |
+| 4 | Aplicar el endurecimiento local por inducción elegido para el caso; controlar su efecto sobre la pieza. | El +QT es condición de entrada y no sustituye una especificación de capa. La extensión, profundidad, dureza, deformación y control de fisuras requieren definición y validación. |
 | 5 | Acabar las superficies funcionales, incluidos apoyos y muñequillas, y controlar diámetros, forma, posición y radios. | Elegir rectificado y secuencia de acabado una vez definidas tolerancias, sobrematerial y acceso a hombros y acuerdos. No se infiere capacidad de máquina de la longitud de la pieza. |
 | 6 | Desbarbar, lavar, aclarar, drenar y secar; inspeccionar también las comunicaciones internas accesibles. | Definir acceso, extracción y límites de limpieza; la inspección exterior no acredita limpieza interior. Retener si no se puede verificar. |
 | 7 | Control final y equilibrado según especificación, identificación y protección para entrega. | Definir referencias metrológicas, conjunto y régimen de equilibrado, zonas autorizadas de corrección y límites de aceptación antes de liberar. |
@@ -271,9 +271,26 @@ es 19,771 mm por agujero. Los diez avances suman
 `10 × 19,771 / 840 × 60 = 14,1 s`. El nominal previo de 16,3 s correspondía
 al taladrado de la preforma antes de refrentar y ya no se usa para esta
 secuencia. Reducir a la mitad el avance duplica la nueva partida a 28,2 s.
-Son tiempos básicos de avance, no de ciclo: faltan en el
-cálculo posicionamiento, entradas y retiradas para evacuar viruta, control y
-manipulación. La comprobación geométrica de los cilindros y su alcance figuran
+Para la transferencia se plantea localizar el eje A sobre los apoyos extremos
+premecanizados F174 y F095, tomar la posición axial en F002 refrentada y
+orientar la pieza mediante F163 para materializar C. El amarre debe dejar libres
+las diez entradas y salidas; la envolvente de broca y soporte supuesto se ha
+comprobado contra la pieza, no contra el útil. Tras posicionar cada agujero se
+avanza, se atraviesa la brida y se retira la broca; se desbarban ambas caras.
+El [criterio de estudio](definicion-tecnica-piezas.md#requisitos-propuestos-y-pendientes-1)
+incluye diámetro, posición, textura y ausencia de rebaba. Se controla el paso
+y las bocas en cada pieza y se comprueban diámetro, posición y textura en la
+primera pieza de cada lote y cada 20 piezas como hipótesis; una pieza que no
+pase se retiene para revisión.
+
+Para estudiar la ocupación incremental se añaden como hipótesis 2 s por agujero
+para posicionamiento, aproximación y retirada, y 12 s para cambio de herramienta
+como en CUL-01.3: **46,1 s por pieza** incluyendo los 14,1 s de avance. Se
+reservan además **30 s de trabajo manual** para comprobar el paso y el aspecto
+de los diez agujeros; las mediciones de auditoría se contabilizan aparte.
+Estas cifras no incluyen carga, amarre, palpado ni preparación de lote compartidos;
+un ciclo con retiradas adicionales para evacuar viruta requiere sumarlas. La
+comprobación geométrica de los cilindros y su alcance figuran
 en el [diseño de estudio](diseno-fabricacion-estudio.md#preforma-nominal-de-cigüeñal);
 el cálculo reproducible se registra en
 `data/fabricacion/resultados/taladrado-brida-ciguenal.json` mediante
