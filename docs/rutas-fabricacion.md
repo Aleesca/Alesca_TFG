@@ -1,17 +1,18 @@
-# Rutas de fabricación de culata y tapa de culata
+# Rutas de fabricación de culata, tapa y cigüeñal
 
-Estas rutas desarrollan los bloques de la [organización espacial](distribucion-planta.md).
-Son recorridos funcionales candidatos, con escenarios de tiempos por operación.
+Las rutas de culata y tapa desarrollan los bloques de la
+[organización espacial](distribucion-planta.md). Son recorridos funcionales
+candidatos, con escenarios de tiempos por operación.
 El recuento nominal de puestos se consulta en la distribución; no selecciona
 equipos. Las capacidades de espera y las cajas de puesto siguen sin completar.
 Cada bloque puede contener varias operaciones
 y amarres; una flecha no representa un transportador elegido.
 
-El documento reúne las rutas desarrolladas de [culata](#culata) y
-[tapa de culata](#tapa-de-culata). La tapa se mecaniza como pieza independiente;
+El documento reúne las rutas de [culata](#culata), [tapa de culata](#tapa-de-culata)
+y la secuencia conceptual de [cigüeñal](#cigüeñal). La tapa se mecaniza como pieza independiente;
 montarla sobre la culata queda fuera de esta fase. La definición de ruta
-detallada del cigüeñal sobre [Ciguenal.step](../data/cad/Ciguenal.step) queda
-abierta y fuera de estas fichas operativas.
+del cigüeñal sobre [Ciguenal.step](../data/cad/Ciguenal.step) se desarrolla
+abajo como secuencia conceptual, aún sin ciclo ni capacidad acreditados.
 
 Los enlaces remiten a datos, comprobaciones o fuentes que justifican lo escrito.
 La decisión y su límite se explican aquí; consultar una referencia permite
@@ -35,8 +36,8 @@ apartados de materiales y tratamientos, registra las decisiones del usuario:
   guías, válvulas, levas, tapa ni colector. Fundición y condición térmica de
   entrada pertenecen al proveedor.
 - **Cigüeñal:** la pieza de referencia es [Ciguenal.step](../data/cad/Ciguenal.step)
-  en acero forjado 42CrMo4 +QT; su ruta detallada de operaciones y utillaje
-  no está desarrollada en esta fase.
+  en acero forjado 42CrMo4 +QT; la secuencia conceptual no define todavía
+  preforma, utillaje, parámetros ni tiempos.
 
 Los identificadores CUL remiten a los bloques de
 producción preliminar (`data/emplazamiento/produccion-preliminar.json`).
@@ -224,6 +225,55 @@ no sustituye la validación del método de extracción, blanco y recuperación.
 La ocupación preliminar de lavado (`data/fabricacion/ocupacion-lavado-preliminar.json`)
 distingue la residencia de la pieza de la ocupación específica del recurso y
 conserva las hipótesis del ciclo; no incluye formación de lote.
+
+## Cigüeñal
+
+La [ficha de la pieza](definicion-tecnica-piezas.md#ficha-de-cigüeñal) es
+dueña de la geometría y del estado de sus requisitos. El objetivo es el STEP
+original, no una revisión con galerías distintas. En Fusion se ha comprobado
+un cuerpo sólido de 176 caras, envolvente 726,70 × 152,00 × 160,00 mm y
+volumen 3.549,812 cm³; el STEP tiene SHA-256
+`e9eb888a9c65774c80baf6cd9ce2c836f8f3cb75e2c498be157e1a37f189d2ae`.
+La coincidencia de estas magnitudes no establece por sí sola identidad BRep
+entre el archivo y el documento abierto. La masa del acabado no es la del
+forjado. Las referencias A, B y C de la ficha describen la geometría; no son
+datums de fabricación o inspección aprobados.
+
+La secuencia siguiente organiza las funciones y sus precedencias para estudiar
+la pieza. Los pasos pueden requerir varios amarres o máquinas. No representan
+una ruta ejecutable, ni incorporan los tiempos o equipos del cribado preliminar.
+
+| Orden | Función de proceso | Transferencia y control antes de continuar |
+| --- | --- | --- |
+| 1 | Recibir forjado 42CrMo4 +QT, identificar lote, condición e integridad y verificar la reserva en las superficies a mecanizar. | Retener si no se acredita material, estado, geometría de entrada o integridad. La preforma, sus zonas de apoyo y reservas siguen sin definirse. |
+| 2 | Crear referencias de proceso y desbastar las superficies exteriores, apoyos, muñequillas, extremos y caras según la reserva disponible. | Definir apoyos y sujeción sobre zonas accesibles del forjado; comprobar transferencia y reserva para acabado. La excentricidad de las muñequillas exige acceso y posicionamiento propios. |
+| 3 | Semiacabar las superficies funcionales y mecanizar los agujeros de brida; resolver la obtención de las comunicaciones de lubricación. | Verificar geometría, acceso y rebabas. La geometría de las galerías se trata en la restricción siguiente: no se asigna una broca recta a sus paredes curvas. |
+| 4 | Aplicar, si se especifica, endurecimiento por inducción local; controlar su efecto sobre la pieza. | El +QT es condición de entrada y no sustituye una especificación de capa. La extensión, profundidad, dureza, deformación y control de fisuras requieren definición y validación. |
+| 5 | Acabar las superficies funcionales, incluidos apoyos y muñequillas, y controlar diámetros, forma, posición y radios. | Elegir rectificado y secuencia de acabado una vez definidas tolerancias, sobrematerial y acceso a hombros y acuerdos. No se infiere capacidad de máquina de la longitud de la pieza. |
+| 6 | Desbarbar, lavar, aclarar, drenar y secar; inspeccionar también las comunicaciones internas accesibles. | Definir acceso, extracción y límites de limpieza; la inspección exterior no acredita limpieza interior. Retener si no se puede verificar. |
+| 7 | Control final y equilibrado según especificación, identificación y protección para entrega. | Definir referencias metrológicas, conjunto y régimen de equilibrado, zonas autorizadas de corrección y límites de aceptación antes de liberar. |
+
+### Restricción de las galerías
+
+Los cuatro conjuntos de paredes del STEP contienen tramos Ø5 mm con
+transiciones curvas. La continuidad superficial descrita en la ficha no
+demuestra un procedimiento de fabricación, caudal o limpieza. Una broca
+convencional de eje recto no reproduce por sí sola una trayectoria curva.
+No se modifica el objetivo ni se incorporan tapones o perforaciones auxiliares
+por hipótesis. La obtención exacta de estas superficies permanece sin resolver;
+sin ella la secuencia no demuestra la fabricación completa del STEP.
+
+Como alternativa de investigación, las patentes
+[US2419408A](https://patents.google.com/patent/US2419408/en) y
+[JP2817319B2](https://patents.google.com/patent/JP2817319B2/en) describen
+taladros rectos inclinados o combinados para lubricación de cigüeñales. Son
+precedentes, no prueba de compatibilidad con este sólido ni autorización para
+cambiarlo. Antes de elegir esa alternativa hay que comprobar la envolvente de
+la herramienta, salida, ligamentos e intersecciones en la pieza, y resolver la
+aceptación funcional de cualquier geometría distinta. El catálogo de
+[Gühring](https://guhring.com/media/catalogs/PCD_Automotive_2018_EN_Internet.pdf)
+ilustra operaciones de taladro de aceite de cigüeñal; no prescribe condiciones
+para esta pieza ni acredita el mecanizado de sus codos.
 
 ## Tapa de culata
 
