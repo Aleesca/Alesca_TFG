@@ -123,6 +123,10 @@ sin incluir máquina ni amarre. Sus resultados están en
 `data/definicion-piezas/resultados/acceso-broca-brida-fusion.json` y se
 obtienen mediante `scripts/evaluar_broca_brida_fusion.py` y
 `scripts/registrar_broca_brida.py`.
+La ruta adopta refrentar la cara exterior antes de taladrar: la punta
+entra 3 mm más adelante y alcanza la misma posición final. Ese avance es un
+subconjunto del barrido del soporte comprobado sobre la preforma completa;
+la eliminación de esa reserva no añade material al entorno de la herramienta.
 
 Los 2,5, 2 y 3 mm son hipótesis nominales recuperadas del estudio, no valores
 universales de forja ni tolerancias de proveedor. Faltan tolerancias de entrada,

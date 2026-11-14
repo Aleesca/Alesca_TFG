@@ -254,8 +254,10 @@ una ruta ejecutable, ni incorporan los tiempos o equipos del cribado preliminar.
 | 6 | Desbarbar, lavar, aclarar, drenar y secar; inspeccionar también las comunicaciones internas accesibles. | Definir acceso, extracción y límites de limpieza; la inspección exterior no acredita limpieza interior. Retener si no se puede verificar. |
 | 7 | Control final y equilibrado según especificación, identificación y protección para entrega. | Definir referencias metrológicas, conjunto y régimen de equilibrado, zonas autorizadas de corrección y límites de aceptación antes de liberar. |
 
-Para los diez agujeros de brida se calcula una primera partida de avance sobre
-la preforma maciza, antes de retirar la reserva axial de la cara exterior. Como
+Para los diez agujeros de brida se adopta taladrar después de refrentar la cara
+exterior hasta F002: la entrada se realiza sobre una cara mecanizada y se dispone
+de la referencia axial B. La cara interior F170 se conserva en su posición
+nominal de preforma. Como
 referencia de herramienta se usa la broca de metal duro Nachi AQRVDS
 `9198601000`, Ø10 mm, punta de 135° y longitud de corte 43 mm. El
 [catálogo](https://www.nachi.de/media/2023-05-02_ne-23016_tool_aquarevo_micro_bro_en_web.pdf)
@@ -263,11 +265,13 @@ indica para la columna de 42CrMo4 a 20–30 HRC 2.500 rpm y 840 mm/min con
 refrigerante soluble; esa dureza se toma como hipótesis de cálculo, no como
 propiedad certificada del lote.
 
-El espesor nominal de preforma medido es 19,7 mm. Una punta cónica ideal añade
+El espesor nominal entre las caras es 16,7 mm. Una punta cónica ideal añade
 `5/tan(67,5°) = 2,071 mm`; con 1 mm adicional de salida supuesto, el avance
-es 22,771 mm por agujero. Los diez avances suman
-`10 × 22,771 / 840 × 60 = 16,3 s`. Reducir a la mitad el avance duplica esa
-partida a 32,5 s. Son tiempos básicos de avance, no de ciclo: faltan en el
+es 19,771 mm por agujero. Los diez avances suman
+`10 × 19,771 / 840 × 60 = 14,1 s`. El nominal previo de 16,3 s correspondía
+al taladrado de la preforma antes de refrentar y ya no se usa para esta
+secuencia. Reducir a la mitad el avance duplica la nueva partida a 28,2 s.
+Son tiempos básicos de avance, no de ciclo: faltan en el
 cálculo posicionamiento, entradas y retiradas para evacuar viruta, control y
 manipulación. La comprobación geométrica de los cilindros y su alcance figuran
 en el [diseño de estudio](diseno-fabricacion-estudio.md#preforma-nominal-de-cigüeñal);

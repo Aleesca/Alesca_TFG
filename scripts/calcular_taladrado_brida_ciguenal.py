@@ -11,7 +11,7 @@ DEST = ROOT / "data/fabricacion/resultados/taladrado-brida-ciguenal.json"
 
 
 def main():
-    diametro, angulo, espesor = 10.0, 135.0, 19.7
+    diametro, angulo, espesor = 10.0, 135.0, 16.7
     punta = (diametro / 2) / math.tan(math.radians(angulo / 2))
     salida = 1.0
     recorrido = espesor + punta + salida
@@ -24,7 +24,8 @@ def main():
         "herramienta": "Nachi AquaREVO AQRVDS 9198601000; Ø10 mm, punta 135°, longitud de corte 43 mm",
         "condicion": "42CrMo4 20–30 HRC como hipótesis de estudio, lubricación soluble; valores de catálogo sin acreditación de dureza del lote",
         "numero_agujeros": 10,
-        "espesor_preforma_mm": espesor,
+        "estado_previo": "Cara exterior refrentada hasta F002; cara interior F170 conservada nominal",
+        "espesor_brida_mm": espesor,
         "longitud_punta_ideal_mm": punta,
         "salida_adicional_hipotesis_mm": salida,
         "recorrido_por_agujero_mm": recorrido,
