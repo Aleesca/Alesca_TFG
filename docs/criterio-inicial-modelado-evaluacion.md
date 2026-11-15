@@ -1,17 +1,14 @@
 # Criterio inicial de modelado y evaluación
 
-**Estado:** confirmado por el usuario el 2026-09-24 como orientación del
+**Estado:** confirmado por el usuario como orientación del
 diseño de la planta. El emplazamiento de esta etapa ya tiene cálculo; el resto
 de la cadena sigue abierto.
 
 Los ejemplos numéricos del borrador inicial no se adoptan como parámetros.
-El trabajo de campo de procesos de 2025 no transfiere al caso el apoyo móvil,
-el soporte de rodamiento, sus máquinas, tiempos ni costes, ni continúa su
-modelo de secuenciación. Si se cita, se contrasta el PDF original.
 
 ## Alcance del estudio
 
-La frontera general, confirmada en septiembre de 2026, comprende mecanizado
+La frontera general comprende mecanizado
 y control de culata y cigüeñal, componentes comprados, montaje y ensayo del
 motor genérico. El bloque motor queda fuera. «Planta de ensamblaje» no reduce
 esa frontera. No se asigna marca ni modelo comercial, reales o inventados.
@@ -46,8 +43,7 @@ siguen pendientes.
 Si no se dispone de JATO o de datos industriales utilizables, se emplearán
 fuentes públicas, derivaciones y supuestos explícitos. La procedencia y los
 límites de cada entrada deben permitir reproducir el caso sin atribuir sus
-conclusiones a una planta real. Este criterio fue confirmado el 2026-09-24
-y precisado el 2026-10-01; no autoriza por sí solo otra recopilación o desarrollo.
+conclusiones a una planta real. Este criterio no autoriza por sí solo otra recopilación o desarrollo.
 
 La selección de emplazamiento mediante AHP será, si se conserva al concretar el
 caso, un bloque previo y acotado. No tendrá la misma profundidad que el diseño y

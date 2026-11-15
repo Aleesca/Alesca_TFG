@@ -2,9 +2,7 @@
 
 Los datos que antes ocupaban archivos `.json` en `data/` y `results/` viven en
 SQLite. Sus rutas antiguas son identificadores lógicos: no son archivos que
-deban abrirse ni volver a generarse. Se conservan campos, tipos, orden de listas
-y objetos, condiciones, fuentes y referencias; no se han descartado registros
-por considerarlos poco útiles ni recalculado resultados históricos.
+deban abrirse ni volver a generarse.
 
 El material físico se agrupa por ámbito dentro de `data/`. Cada ámbito tiene
 su subcarpeta `resultados/` cuando corresponde; por ejemplo,
@@ -26,7 +24,7 @@ base local o cambiar la copia portable (por ejemplo tras un checkout), Python
 la restaura y comprueba su integridad. La copia portable es la autoridad para
 recuperación y sincronización; no editar la base local con SQL externo.
 
-Cada escritura del módulo publica atómicamente una copia portable completa.
+Cada escritura del módulo publica una copia portable completa.
 Un bloqueo local entre procesos cubre restauración, lectura, escritura y
 publicación. Si una escritura no llega a publicarse, el acceso siguiente
 restaura la copia cerrada anterior. No trabajar simultáneamente sobre la misma
