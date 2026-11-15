@@ -46,6 +46,8 @@ def nominal_allowances(data):
     boxes = [(hi - lo) / 2 for lo, hi in c["cajas_diametros_mm"]]
     dist = c["distribucion_parcial_diametros_mm"]
     require(math.isclose(boxes[0], boxes[1]), "Cajas con reservas distintas")
+    t = data["preformas"]["tapa"]
+    tap_d = t["taladros_diametros_mm"]
     values = {
         "culata_inferior": c["inferior_mm"],
         "culata_cierres": c["cierres_mm"],
@@ -53,6 +55,8 @@ def nominal_allowances(data):
         "culata_guias_radial": (guide[1] - guide[0]) / 2,
         "culata_cajas_radial": boxes[0],
         "culata_distribucion_radial": (dist[1] - dist[0]) / 2,
+        "tapa_junta_axial": t["junta_axial_mm"],
+        "tapa_taladros_radial": (tap_d[1] - tap_d[0]) / 2,
     }
     for item in data["presupuestos_mm"]:
         require(
