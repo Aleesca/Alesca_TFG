@@ -14,10 +14,10 @@ numéricos de aceptación para culata y tapa de culata. Las mediciones
 de cuerpos originales y revisiones geométricas 2 que siguen conservan su
 alcance histórico; no acreditan ensayos ni tolerancias de un lote industrial.
 
-La revisión geométrica de entrega de culata (`data/definicion-piezas/resultados/revision-entrega-fusion.json`) está modelada y guardada aparte en Fusion y en [data/cad/entrega](../data/cad/entrega/). CUL-E-01, revisión geométrica 2, define la propuesta de entrega de la culata. Los volúmenes y masas de las tablas siguientes corresponden a los cuerpos originales medidos; no se trasladan a las revisiones.
+La revisión geométrica previa de entrega de culata (`data/definicion-piezas/resultados/revision-entrega-fusion.json`) está modelada y guardada aparte en Fusion y en [data/cad/entrega](../data/cad/entrega/); `CUL-E-01`, revisión geométrica 2, queda como antecedente histórico de la propuesta de entrega. Las mediciones de los cuerpos originales conservan su alcance histórico y no se trasladan automáticamente entre revisiones.
 
-El [diseño de estudio](diseno-fabricacion-estudio.md) conserva la revisión
-posterior CUL-E-02, con radios y llano de las ocho cajas medidos. La
+El [diseño de estudio](diseno-fabricacion-estudio.md) y la ficha siguiente adoptan la revisión posterior
+`CUL-E-02` (`culata-radios-estudio.step`, con radios y llano de las ocho cajas medidos) sobre la preforma nominal `PF-CUL-J`, mientras que la ficha de cigüeñal mantiene el sólido original [Ciguenal.step](../data/cad/Ciguenal.step). La
 [especificación de preformas](diseno-fabricacion-estudio.md#suministro-nominal-y-recepción)
 define los requisitos nominales y el procedimiento de recepción. Sus
 objetivos propios no convierten las propiedades de suministro en garantías
@@ -40,11 +40,11 @@ La comprobación de interfaces (`data/definicion-piezas/resultados/interfaces-fu
 | Característica | Estado y fundamento |
 |---|---|
 | Material elegido | **AlSi7MgCu0.5 T5**, fundición por gravedad, recibida del proveedor en esa condición. Decisión del caso; correspondencia UNE-EN exacta pendiente de cerrar. |
-| Preforma de estudio | [PF-CUL-02](diseno-fabricacion-estudio.md#preformas-nominales), sólido nominal con reservas locales y masa de estudio 15,65 kg. PF-CUL-01 queda como antecedente por zonas. No hay suministro real caracterizado. |
-| Pieza final | Cuerpo con ocho alojamientos de guía y ocho cajas de asiento en la revisión geométrica de entrega, sin instalar guías, asientos, válvulas, levas, tapa ni colector. Se conservan los ocho ejes a 8° de Z. Las cotas de estudio no fijan los ajustes ni la retención. |
+| Preforma de estudio | [`PF-CUL-J`](diseno-fabricacion-estudio.md#definición-lateral-adoptada-para-la-culata) (`preforma-culata-juntas.step`). Volumen almacenado `5.798.297,554 mm³` (`data/fabricacion/interfaces-laterales-culata.json`, `/preforma/volumen_mm3`). Con `2.660 kg/m³` salen `15,4235 kg` y, frente al volumen de `CUL-E-02`, un arranque de `1,2303 kg` (`7,977 %`). `PF-CUL-02` (`5.882.129,185 mm³`, `15,65 kg`) y `PF-CUL-01` quedan como antecedentes geométricos. No hay suministro real caracterizado. |
+| Pieza final | Cuerpo `CUL-E-02`, con ocho alojamientos de guía y ocho cajas de asiento, sin instalar guías, asientos, válvulas, levas, tapa ni colector. Se conservan los ocho ejes a 8° de Z. Las cotas de estudio no fijan los ajustes ni la retención. `CUL-E-01` no es esta pieza. |
 | Envolvente XYZ medida | **566,90 × 270,00 × 80,56 mm**. No incluye útiles, apoyos o preforma. |
-| Volumen de Fusion | **5.338,608 cm³**, precisión solicitada y devuelta VeryHigh. No es una medida de pieza física. |
-| Masa nominal derivada | **14,20 kg**, usando 2.660 kg/m³ como referencia preliminar ya aceptada. La ficha Raffmetal publica 2,66 kg/dm³ aproximados para EN AC-45500, AlSi7Cu0,5Mg; no acredita equivalencia exacta con la denominación elegida ni propiedades T5. |
+| Volumen de `CUL-E-02` | **`5.335.771,687 mm³`**, `817` caras, en `data/fabricacion/acceso-alb225-estandar-fusion.json` (`/fuentes/1/volumen_mm3`) sobre `culata-radios-estudio.f3d`. La consulta Fusion del cuerpo original sigue en **`5.338,608 cm³`**. No es una medida de pieza física. |
+| Masa nominal derivada | **`14,1932 kg`**, con `2.660 kg/m³` sobre ese volumen. La ficha Raffmetal publica `2,66 kg/dm³` aproximados para `EN AC-45500`, `AlSi7Cu0,5Mg`; no acredita equivalencia exacta con la denominación elegida ni propiedades T5. |
 
 ### Características e interfaces
 
