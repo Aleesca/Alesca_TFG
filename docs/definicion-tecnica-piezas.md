@@ -117,6 +117,8 @@ conceptual, secuencia y tiempos. El cierre nominal excluye cargas, rigidez y FEM
 | Fijaciones | Posiciones respecto de referencias, profundidades, roscas donde correspondan y aristas. | Función de cada taladro y plano de interfaces. |
 | Circuitos y entrega | Criterios de rebaba, partículas, secado y protección; estanqueidad donde se requiera. | Circuitos identificados, contaminante admisible, método y condiciones de ensayo. No se presupone una prueba ni presión de ensayo concreta. |
 
+La partición de las 817 caras de `CUL-E-02` está en `data/definicion-piezas/resultados/cobertura-caras-cylinder-head.json`, generada por `scripts/registrar_cobertura_requisitos_cylinder_head.py`. Cubre `F000–F816` sin solapes: 448 planos, 335 cilindros, 4 conos y 30 toros; 67 caras mecanizadas por completo, 2 laterales parciales y 748 conservadas en bruto. El espesor radial guía–saliente es 3,0 mm en los ocho ejes. El ligamento mínimo entre cajas es 16,153 mm, el mínimo al plano inferior es 4,551 mm y la separación mínima a `CUL-4` es 67,304 mm. Los 19 criterios siguen en `data/fabricacion/estudio-fabricacion.json` y se reúnen en `data/definicion-piezas/resultados/requisitos-completos-cylinder-head.json`. Ese registro no adopta `EN AC-45500` ni asigna un grado de ISO 8062-3 a `PF-CUL-J`.
+
 ## Ficha de cigüeñal
 
 ### Entrada, salida y magnitudes
@@ -389,6 +391,8 @@ Para la alternativa de culata se ha abierto además una copia de EN 1706:2020+A1
 | Profundidad endurecida | [ISO 18203:2026](https://tienda.aenor.com/p/norma-iso-18203-2026-089021) (vigente ISO; UNE-EN ISO 18203:2022 vigente en UNE). Lectura del 2026-11-04 en la suscripción AENORmás, sin archivar el PDF. | La definición, el umbral de dureza mantenido en el caso y el alcance de las ediciones consultadas se conservan en los [objetivos de aceptación](diseno-fabricacion-estudio.md#objetivos-de-aceptación-y-controles). |
 | Aristas de forma no definida | UNE-EN ISO 13715:2019 (`ISO 13715:2017`, vigente en AENORmás). | Notación de aristas exteriores `[-0,20; 0,0] mm`, bocas `[-0,30; -0,05] mm` y rincón interior vivo `F068–F069` `[0,0; +0,20] mm`. |
 | Tolerancias generales GPS | UNE-EN ISO 22081:2023 (`ISO 22081:2021`, vigente en AENORmás). | Sustituye a UNE-EN 22768-2:1994 (anulada 08/02/2023) y evita usar ISO 2768-1:1989 (anulada 09/11/2026); no asigna grados sin acotación en plano. |
+| Tolerancias de fundición | UNE-EN ISO 8062-3:2023 (`N0072273`). | Marco ya identificado para la tapa. No asigna un grado a `PF-CUL-J` ni gobierna los criterios mecanizados de culata. |
+| Tolerancias dimensionales ISO | UNE-EN ISO 286-2:2010. | En la tapa fija `Ø10 H11` del tramo `>6..10 mm`. En la culata, `Ø6,000–6,010` y `Ø31/Ø35` con `+0,020` son límites de estudio, no un ajuste H6 o H7. |
 | Limpieza de componentes | ISO 16232:2018 (vigente en AENORmás). | Marco metodológico de extracción gravimétrica y granulométrica de residuos particulados en automoción (no confundir con UNE-EN 16232 de columpios). |
 | Equilibrado de rotores rígidos | ISO 21940-11:2016 + Amd 1:2022 (vigente en catálogo AENORmás). | Marco de referencia para el estudio bifásico de equilibrado; la cota `15,0 g·mm/plano` es hipótesis del estudio, no grado OEM demostrado. |
 | Agujeros de centrado | UNE-EN ISO 6411:1998 (`ISO 6411:1982`, vigente en AENORmás). | Referencia de representación de centros; la ruta nominal de cigüeñal prescinde de ellos mediante pistas `Ø64,8 mm`. |
