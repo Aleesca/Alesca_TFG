@@ -39,22 +39,27 @@ NORMAL_C = (0.0, -math.cos(math.radians(8.0)), math.sin(math.radians(8.0)))
 
 
 def resta(a, b):
+    """Resta dos vectores tridimensionales."""
     return tuple(x - y for x, y in zip(a, b))
 
 
 def suma(a, b):
+    """Suma dos vectores tridimensionales."""
     return tuple(x + y for x, y in zip(a, b))
 
 
 def escala(a, k):
+    """Multiplica un vector por un escalar."""
     return tuple(x * k for x in a)
 
 
 def producto(a, b):
+    """Calcula el producto escalar de dos vectores."""
     return sum(x * y for x, y in zip(a, b))
 
 
 def cruz(a, b):
+    """Calcula el producto vectorial de dos vectores 3D."""
     return (
         a[1] * b[2] - a[2] * b[1],
         a[2] * b[0] - a[0] * b[2],
@@ -63,10 +68,12 @@ def cruz(a, b):
 
 
 def modulo(a):
+    """Devuelve la norma euclídea de un vector."""
     return math.sqrt(producto(a, a))
 
 
 def unitario(a):
+    """Normaliza un vector no nulo."""
     return escala(a, 1.0 / modulo(a))
 
 
@@ -90,6 +97,7 @@ def cargar_solido():
 
 
 def caras_planas(solido):
+    """Extrae las caras planas BRep del sólido y el recuento total de caras."""
     explorador = TopExp_Explorer(solido, TopAbs_FACE)
     caras = []
     recuento = 0
@@ -103,6 +111,7 @@ def caras_planas(solido):
 
 
 def normal_exterior(cara):
+    """Devuelve la normal exterior unitaria de una cara plana."""
     direccion = BRepAdaptor_Surface(cara).Plane().Axis().Direction()
     normal = (direccion.X(), direccion.Y(), direccion.Z())
     if cara.Orientation() == TopAbs_REVERSED:
@@ -111,11 +120,13 @@ def normal_exterior(cara):
 
 
 def en_cara(cara, punto):
+    """Comprueba si un punto 3D pertenece a una cara BRep dentro de 0,05 mm."""
     estado = BRepClass_FaceClassifier(cara, gp_Pnt(*punto), 0.05).State()
     return estado in (TopAbs_IN, TopAbs_ON)
 
 
 def puntos_disco(centro, normal):
+    """Genera ocho puntos perimetrales sobre un disco de radio 6 mm."""
     eje = (1.0, 0.0, 0.0) if abs(normal[0]) < 0.9 else (0.0, 1.0, 0.0)
     tangente = unitario(cruz(normal, eje))
     bitangente = cruz(normal, tangente)
@@ -135,10 +146,12 @@ def puntos_disco(centro, normal):
 
 
 def distancia_eje(punto, origen, direccion):
+    """Distancia mínima de un punto 3D a un eje definido por origen y dirección."""
     return modulo(cruz(resta(punto, origen), direccion)) / modulo(direccion)
 
 
 def volumen_cm3(forma):
+    """Calcula el volumen en cm3 de un sólido OpenCASCADE."""
     propiedades = GProp_GProps()
     BRepGProp.VolumeProperties_s(forma, propiedades, True, True, False)
     return propiedades.Mass() / 1000.0
@@ -240,6 +253,7 @@ def equilibrio(contactos, aprietes):
 
 
 def huella(nombre, punto, normal, fuerza):
+    """Construye el diccionario de un contacto o apriete."""
     return {
         "nombre": nombre,
         "punto_mm": [float(valor) for valor in punto],
@@ -249,6 +263,7 @@ def huella(nombre, punto, normal, fuerza):
 
 
 def main():
+    """Calcula las huellas y el equilibrio base del amarre de la tapa."""
     medido = _datos_sqlite.load(MEDIDO)
     ejes = medido["censo_ejes_cilindros_7mm"]["cilindros"]
     solido = cargar_solido()
@@ -342,8 +357,16 @@ def main():
             "Las precargas son las de estudio de la culata, no una medición del útil. "
             "80 MPa es el límite de compresión ya elegido para el aluminio de la culata. "
             "No es el Rp0,2 de la tabla A.1 de UNE-EN 1706. "
-            "El cálculo no incluye corte ni acredita anclaje o elasticidad."
+            "El cálculo no incluye corte ni acredita anclaje o elasticidad; la extensión "
+            "con fuerza de corte, rozamiento, colisión axial de B1/B2, flexión OCCT y el "
+            "rediseño estabilizado con contrapuntos CP1/CP2 se recogen en "
+            "data/fabricacion/resultados/mecanica-tapa.json."
         ),
+        "referencia_mecanica_y_revision": {
+            "mecanica_ampliada": "data/fabricacion/resultados/mecanica-tapa.json",
+            "revision_JA2_fuente": "data/fabricacion/amarres-tapa-culata-2026-11-07.json",
+            "estado_base": "requiere_revision_estabilizada_por_colision_zapata_y_flexion_JI",
+        },
     }
     _datos_sqlite.save(SALIDA, resultado, indent=2, ensure_ascii=False, encoding="utf-8", suffix='\n')
 
