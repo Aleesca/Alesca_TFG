@@ -29,10 +29,12 @@ VOLUMEN = 300_000
 
 
 def decimal(value):
+    """Convierte un valor numérico o cadena en Decimal exacto."""
     return Decimal(str(value))
 
 
 def numero_unidades(carga_s_pieza, horas):
+    """Calcula el techo de unidades para 300.000 buenas y apertura dada."""
     if carga_s_pieza <= 0 or horas <= 0:
         raise ValueError("Carga y apertura deben ser positivas")
     return int(
@@ -43,6 +45,7 @@ def numero_unidades(carga_s_pieza, horas):
 
 
 def calcular(ruta, tapa, calendario, operaciones, balance_tapa):
+    """Agrupa las operaciones por puesto y calcula dotación nominal y condicionada."""
     calendarios = calendario["cadencias"]
     if not calendarios or any(
         c["escenario_calendario"] != "BASE"
@@ -143,6 +146,7 @@ def calcular(ruta, tapa, calendario, operaciones, balance_tapa):
 
 
 def tabla(resultado):
+    """Formatea la tabla Markdown del bloque automático de puestos."""
     lineas = [
         "| Puesto | Operaciones | Carga equivalente, s/pieza | Límite nominal | Hipótesis calidad y disponibilidad |",
         "| --- | --- | ---: | ---: | ---: |",
@@ -156,6 +160,7 @@ def tabla(resultado):
 
 
 def main():
+    """Genera recuento-puestos.json y actualiza el bloque de distribución-planta.md."""
     datos = {clave: _datos_sqlite.load(ROOT / ruta) for clave, ruta in ENTRADAS.items()}
     resultado = calcular(**datos)
     resultado["huellas_sha256"] = {

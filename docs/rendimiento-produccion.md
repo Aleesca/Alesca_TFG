@@ -72,10 +72,12 @@ nominales sin pérdidas son límites inferiores de carga, no una estimación
 de éxito 100 %. La dotación, la cobertura de preformas y las superficies
 que dependan del rechazo usan ahora la hipótesis explícita de calidad.
 
-La [declaración de intenciones](../plans/declaracion-intenciones-cierre-tapa-culata.md)
-adopta η = 0,9906 como hipótesis propia extrapolada del caso Toyota,
-aplicada al balance canónico por autorización del alumno. No sustituye una
-media industrial ni mezcla el rechazo con contingencias de tiempo.
+La hipótesis de diseño adoptada por autorización del alumno
+(`data/fabricacion/fuentes/rendimiento-produccion.json`) toma η = 0,9906
+como rendimiento propio extrapolado del caso Toyota, aplicado al [balance
+condicionado de la tapa](distribucion-planta.md#balance-condicionado-de-la-tapa)
+y a las tres familias del programa. No sustituye una media industrial ni
+mezcla el rechazo con contingencias de tiempo.
 
 ## Consulta sobre Toyota, BMW y OEE
 

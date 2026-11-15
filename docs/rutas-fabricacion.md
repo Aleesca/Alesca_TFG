@@ -546,21 +546,25 @@ $$\sum = 30 + 13,20 + 30 + 15,83 + 30 + 16,49 + 30 + 3,32 + 30 + 0,01 + 30 = \ma
 
 ### Alcance del subtotal y operaciones de salida de la tapa
 
-Los **228,85 s son un subtotal de cortes y seis manipulaciones**, no el
-ciclo completo del centro. Los 180 s manuales incluyen el amarre inicial,
-el cambio de barra, el ajuste radial, los dos cambios de apriete y el
-desamarre con descarga. No añadir otra descarga. Se asigna al amarre inicial
-la colocación de la pieza en A/B/C; sus 30 s siguen siendo una hipótesis,
-pendiente de verificar para esa tarea completa. No contienen preparación
-del útil por lote, reglaje comprobado, palpado ni desplazamientos automáticos.
-Falta presupuestar el ajuste a Ø9,6 tras cambiar de barra y el cambio del
-conjunto de mandrinar a la fresa. El ciclo repetitivo debe incluir también
-el retorno desde fresa montada y cabezal a Ø10 hasta el estado inicial
-de mandrinado a Ø8 de la pieza siguiente. Son tiempos por pieza, salvo
-que una organización por lotes distinta se defina y compruebe expresamente.
-Los 12,5 mm ya contienen 1 mm adicional sobre los 11,5 mm de entrada;
-antes de añadir aproximación debe repartirse ese milímetro entre entrada
-y salida para evitar contarlo dos veces.
+Los **228,85 s son únicamente un subtotal histórico de corte efectivo (`V/Q`) y seis
+manipulaciones** (`180 s`), no el ciclo activo ni el usado para dimensionar puestos. El ciclo
+repetitivo preliminar vigente de `TAP-01` (**`442,072 s/pieza`**, o **`443,272 s/pieza`** de
+ocupación equivalente incluida la preparación amortizada de `1,200 s/pieza`), etiquetado
+explícitamente como **`ciclo_preliminar_no_liberado`**, incorpora las cuatro intervenciones
+adicionales hasta cerrar el estado inicial (`120,000 s`), el reglaje manual de referencias (`24,000 s`),
+las trayectorias reales de planeado por longitud a avance (`31,462 s`), los rápidos a `40 m/min`
+(`16,088 s`) y la reserva de aceleración/arranques (`25,000 s`), como se desglosa abajo en
+[ciclo repetitivo preliminar](#ciclo-repetitivo-preliminar-de-la-tapa). Los `180 s` manuales iniciales
+incluyen el amarre inicial, el cambio de barra, el ajuste radial, los dos cambios de apriete y el
+desamarre con descarga. No añadir otra descarga. Se asigna al amarre inicial la colocación de la
+pieza en A/B/C; sus `30 s` siguen siendo una hipótesis pendiente de verificar para esa tarea completa.
+Ese subtotal histórico no contenía preparación del útil por lote (`1,200 s/pieza`),
+reglaje comprobado (`24,000 s`), desplazamientos rápidos (`16,088 s`), ajuste a `Ø9,6`,
+cambio a la fresa ni retorno de la pieza siguiente (`120,000 s`), todos ellos sí incorporados
+en el ciclo preliminar vigente de `442,072 s`. Son tiempos por pieza, salvo que una organización
+por lotes distinta se defina y compruebe expresamente. Los `12,5 mm` ya contienen `1 mm` adicional
+sobre los `11,5 mm` de entrada; antes de añadir aproximación debe repartirse ese milímetro entre
+entrada y salida para evitar contarlo dos veces.
 
 Los 45,52 s de mandrinado (tres pasadas de 13,20 s, 15,83 s y 16,49 s sobre
 los siete taladros) adoptan $v_c = 200\text{ m/min}$ y $f_n = 0,05\text{ mm/rev}$
@@ -715,13 +719,19 @@ colocación descrita en el registro (`data/fabricacion/resultados/validacion-tap
 Ese arco queda invalidado. Las mismas
 doce posiciones en R100 no intersectan la zapata. La trayectoria vigente
 se revisa a R100 y se recalculan ciclo y capacidad. El contraste del datum axial
-identifica que el CRP (Cutting Reference Point) de corte de las plaquitas H10
-está en z = −63,005061 mm y el frente preciso del cuerpo en z = −63,571094 mm;
-al colocar el CRP en el plano de corte de junta z = 82,141 mm, el frente del cuerpo
-queda retranqueado 0,566 mm hacia el husillo (z = 81,575 mm). La exclusión radial
+con giro de 180° alrededor de X identifica que el vértice más adelantado de corte de
+las plaquitas H10 (cota nativa `z = −65,654972 mm`) se sitúa sobre el plano de corte de
+junta `z = 82,141 mm`; en esa postura, el frente metálico del cuerpo (`z_nat = −63,571094 mm`)
+queda en **`z = 80,057 mm` (`0,584 mm` libre por fuera de la preforma bruta `80,641 mm` hacia el
+husillo, con el `CRP` en `z = 79,491 mm`)**. La exclusión radial
 R100 proporciona una holgura libre de 7,556 mm frente a las puntas de plaquita
 (radio real 86,444 mm) y la zapata JI1 (Ø12 mm en z80,641 mm), superando el margen
-de 4 mm adoptado. El barrido continuo y el portaherramientas se reservan a CAM/taller.
+de 4 mm adoptado. Por el contrario, la auditoría OCCT completa (`data/fabricacion/resultados/mecanica-tapa.json`)
+detecta colisión de `1,001221 cm³` (`−3,263 mm`) de la zapata lateral base `B1_base_D20` con el cilindro
+de la fresa y una flecha de flexión de `269,22 µm` (`I_min`) / `243,00 µm` (`EI(x)`) bajo `JI1 = 7.500 N`,
+por lo que el amarre base queda marcado para aplicar `revision_estabilizada` (`B1/XB1` a `zm = 104`,
+`B2/XB2` a `ym = 80, zm = 102`, secuencia solapada `JI1+JI2` y dos contrapuntos `CP1/CP2` en `F139/F140`)
+antes de liberar CAM o fabricación. El barrido continuo y el portaherramientas se reservan a CAM/taller.
 
 La norma **UNE-EN ISO 13715:2019** rige la indicación y dimensionamiento de bordes.
 Se adopta como prescripción funcional de estudio el matado de aristas en el
@@ -737,19 +747,20 @@ El registro de validación conserva esas comprobaciones y sus fuentes.
 
 Se establece la siguiente secuencia funcional posterior como propuesta de
 estudio. El presupuesto temporal se calcula en `scripts/calcular_balance_tapa.py`
-y se conserva en `data/fabricacion/resultados/balance-tapa.json`. Son hipótesis
+y se conserva en `data/fabricacion/resultados/balance-tapa.json` con estado explícito
+**`ciclo_preliminar_no_liberado`**. Son hipótesis
 de proyecto sujetas a cronometraje y prueba de proceso; no tiempos de proveedor
 ni valores heredados de culata. Se presupone una campaña de 1.000 tapas para
 amortizar preparación, separada del lote de cuatro tapas del lavado.
 
 | Operación | Recurso y método propuesto | Control y frecuencia propuesta | Tiempo y fundamento |
 | --- | --- | --- | --- |
-| Recepción TAP-R | Área común, posición identificada de tapa; comprobar lote, material, reserva y daños | Documentación por lote y examen visual por pieza; verificación de sobreespesor 1,5 mm en junta | 90 s/pieza: 20 manipulación + 45 visual/trazabilidad + 25 medición; preparación 600 s/campaña |
-| Mecanizado | Centro único, A/B/C y herramientas de la tabla; pieza orientada 8° respecto de la configuración CAD | Referencias tras carga y tras traslado de aprietes; primera pieza tras reglaje y cambio de herramienta | Subtotal 228,85 s; ciclo repetitivo TAP-01 442,072 s/pieza, ocupación 443,272 s/pieza |
-| Desbarbado TAP-02 | Banco con soporte que preserve la junta; rascado localizado de las 14 bocas y bordes de las nueve caras, sin asignar chaflán dimensional | Visual por pieza de rebabas, rayas y aristas; matado de borde [−0,20; 0,0] mm según ISO 13715 | 191,995 s/pieza: 25 manipulación + 35 bocas + 87,995 contorno + 9 aspiración + 5 cambios + 30 visual; preparación 300 s/campaña |
-| Lavado, aclarado y secado TAP-03 | Cámara acuosa dedicada, drenaje y secado de ambas caras y taladros; química compatible con aluminio | Visual por pieza de viruta libre, humedad y manchas; auditoría gravimétrica ISO 16232 cada 300 piezas | 210 s/lote de cuatro: 80 carga/descarga + 35 lavado + 20 aclarado + 15 drenaje + 60 secado; 52,5 s/pieza de ocupación, 20 s/pieza manual; preparación 600 s/campaña |
-| Control final TAP-04 | Soporte de metrología, medición de siete diámetros y posiciones, plano común de junta y rugosidad; CMM, calibres y rugosímetro | 100 % visual, calibres pasa/no pasa para Ø10 H11, comparadores para planitud (≤ 0,05 mm) y rugosímetro (Ra ≤ 1,6 µm junta, Ra ≤ 3,2 µm taladros); auditoría CMM cada 20 piezas | 90 s/pieza de comprobaciones: 20 visual + 22 referencias/plano + 28 diámetros + 20 rugosidad; preparación 600 s/campaña para el conjunto TAP-04 |
-| Identificación y protección, incluida en TAP-04 | Identificar lote, revisión y estado en portapiezas; separadores y cubierta limpia sin contacto con junta; bastidor de planta | Por pieza, comprobar identificación, sequedad, protección y estado de liberación | 45 s/pieza de manipulación, identificación y protección; TAP-04 completo 135 s/pieza. No sumar de nuevo esos 45 s |
+| Recepción TAP-R | Área común, posición identificada de tapa; comprobar lote, material, reserva y daños | Documentación por lote y examen visual por pieza; verificación de sobreespesor 1,5 mm en junta (`s_min − U ≥ 1,10 mm`) | 90 s/pieza: 20 manipulación + 45 visual/trazabilidad + 25 medición; preparación 600 s/campaña (`90,6 s` eq.) |
+| Mecanizado `TAP-01` | Centro único, A/B/C y herramientas de la tabla; pieza orientada 8° respecto de la configuración CAD | Referencias tras carga y tras traslado de aprietes; primera pieza tras reglaje y cambio de herramienta | Subtotal histórico 228,85 s; **ciclo repetitivo activo `442,072 s/pieza`**, **ocupación `443,272 s/pieza`** (`ciclo_preliminar_no_liberado`) |
+| Desbarbado TAP-02 | Banco con soporte que preserve la junta; rascado localizado de las 14 bocas y bordes de las nueve caras, sin asignar chaflán dimensional | Visual por pieza de rebabas, rayas y aristas; matado de borde [−0,20; 0,0] mm según ISO 13715 | 191,995 s/pieza: 25 manipulación + 35 bocas + 87,995 contorno + 9 aspiración + 5 cambios + 30 visual; preparación 300 s/campaña (`192,295 s` eq.) |
+| Lavado, aclarado y secado TAP-03 | Cámara acuosa dedicada, drenaje y secado de ambas caras y taladros; química compatible con aluminio | Visual por pieza de viruta libre, humedad y manchas; auditoría gravimétrica ISO 16232 cada 300 piezas | 210 s/lote de cuatro: 80 carga/descarga + 35 lavado + 20 aclarado + 15 drenaje + 60 secado; `53,1 s/pieza` de ocupación, `20 s/pieza` manual (`376,827 s` residencia incl. `166,227 s` espera de lote); preparación 600 s/campaña |
+| Control final TAP-04 | Soporte de metrología, medición de siete diámetros y posiciones, plano común de junta y rugosidad; CMM, calibres y rugosímetro | 100 % visual, calibres pasa/no pasa para Ø10 H11 (`+0,090/0,000 mm`), comparadores para planitud (≤ 0,05 mm) y rugosímetro (Ra ≤ 1,6 µm junta, Ra ≤ 3,2 µm taladros); auditoría CMM cada 20 piezas | 90 s/pieza de comprobaciones: 20 visual + 22 referencias/plano + 28 diámetros + 20 rugosidad; preparación 600 s/campaña para el conjunto TAP-04 |
+| Identificación y protección, incluida en TAP-04 | Identificar lote, revisión y estado en portapiezas; separadores y cubierta limpia sin contacto con junta; bastidor de planta | Por pieza, comprobar identificación, sequedad, protección y estado de liberación | 45 s/pieza de manipulación, identificación y protección; **TAP-04 completo `135,6 s/pieza`** eq. (`135 s` proceso + `0,6 s` prep.). No sumar de nuevo esos 45 s |
 
 El contorno exterior medido en Fusion sobre el STEP de entrega suma
 4.399,730 mm (nueve planos de junta, solo bucles exteriores; los taladros
@@ -767,11 +778,14 @@ publica cesta de esas dimensiones y cuerpo exterior 3.800×2.600×2.950 mm;
 no publica un ciclo que valide los 210 s propuestos. Se prevé transferir la
 cesta apoyada en carro, sin atribuir una elevación manual del lote al operario.
 Con llegada regular, la espera máxima de formación es tres intervalos
-entre tapas; no se añade esa espera a la ocupación de la lavadora.
+entre tapas (`166,227 s` en `56,87 s` de takt efectivo con `η = 0,9906, A = 0,85`);
+no se añade esa espera a la ocupación de la lavadora, pero sí computa en la
+residencia física total en serie (**`1.238,593 s`** = `20,64 min`).
 
-Las auditorías propuestas añaden 300 s CMM cada 20 piezas y 900 s de
-extracción cada 300 piezas: 15 y 3 s/pieza equivalentes, respectivamente.
-Son carga adicional del laboratorio; no se presume capacidad libre.
+Las auditorías propuestas añaden `300 s` CMM cada 20 piezas (`15 s/pieza`) y `900 s`
+de extracción cada 300 piezas (`3 s/pieza`), equivalente sobre `303.461 entradas/año`
+a **`1.264,4 h/año` de CMM y `252,9 h/año` de extracción (`1.517,3 h/año` de laboratorio)**.
+Son carga adicional compartida del laboratorio; no se presume capacidad libre.
 El tiempo de extracción presupuestado no prueba recuperación o eficacia
 del método. Un cambio de frecuencia o método modifica la carga.
 
@@ -785,17 +799,63 @@ apoya estudiar lavado, aclarado y secado, pero corresponde a otras piezas.
 Conforme a [ISO 16232:2018](https://www.iso.org/standard/70267.html), se adopta
 un límite gravimétrico residual de estudio de masa total ≤ 3,0 mg/tapa (partículas
 metálicas < 100 µm y no metálicas < 200 µm). Quedan fijadas en el estudio las
-prescripciones funcionales de diámetros (Ø10 H11), localización (Ø0,20 mm respecto a A|B|C),
+prescripciones funcionales de diámetros (**Ø10 H11, `+0,090 / 0,000 mm` según ISO 286-2**), localización (Ø0,20 mm respecto a A|B|C),
 planitud de junta (≤ 0,05 mm), cota mecanizada (N·x = 82,141 ± 0,10 mm), rugosidad
 (Ra ≤ 1,6 µm en junta y Ra ≤ 3,2 µm en taladros), aristas ([−0,20; 0,0] mm) y limpieza (≤ 3,0 mg).
 El control dimensional en puesto y las auditorías de laboratorio CMM/gravimétrica
 cierran la cadena de aseguramiento de calidad, reservando a taller la cualificación física
 de penetración de chorros y cronometraje in situ.
 
+#### Controles de parada, cuarentena y flujo de calidad de la tapa (`PC-TAP-1` a `PC-TAP-5`)
+
+```mermaid
+flowchart TD
+    IN[Preforma AC-46000 HPDC] --> PC1{"PC-TAP-1: Recepción TAP-R\nReserva s_min−U≥1,10 mm, Ø7≤7,50"}
+    PC1 -- Conforme --> OP1[TAP-01: Mandrinado Ø7→Ø10 H11 + Planeado R245]
+    PC1 -- No conforme --> QT1[Q-TAP-1: Retención lote recepción]
+    OP1 --> PC2{"PC-TAP-2: Primera pieza / ajuste\nPlanitud ≤0,05, N·x=82,141±0,10, P/NP Ø10 H11"}
+    PC2 -- Desviado --> AJ[Reajuste / parada amarre]
+    AJ --> OP1
+    PC2 -- Conforme --> OP2[TAP-02: Desbarbado 14 bocas y 4.399,7 mm]
+    OP2 --> PC3{"PC-TAP-3: Visual rebabas / aristas\nISO 13715 [−0,20; 0,0] mm, sin rayado junta"}
+    PC3 -- Rebaba / defecto leve --> OP2
+    PC3 -- Daño en junta --> REJ[REJ-TAP: Cuarentena / segregación rechazo]
+    PC3 -- Conforme --> OP3[TAP-03: Lavado acuoso lote 4 tapas]
+    OP3 --> PC4{"PC-TAP-4: Secado + Auditoría ISO 16232\nResiduo ≤3,0 mg, <100/<200 µm c/300 pz"}
+    PC4 -- Humedad o residuo alto --> OP3
+    PC4 -- Conforme --> OP4[TAP-04: Control final, Ra, CMM c/20 pz y protección]
+    PC4 -- Lote fuera de límite --> QT2[Q-TAP-2: Cuarentena lote lavado]
+    OP4 --> PC5{"PC-TAP-5: Liberación final\n100 % P/NP, planitud, Ra, trazabilidad"}
+    PC5 -- Conforme --> OUT[Bastidor terminado liberado]
+    PC5 -- No conforme --> QT3[Q-TAP-3: Segregación no conforme]
+```
+
+#### Resumen reproducible de recursos, residencia, sensibilidad y escenarios de `TAP-01`
+
+Para `300.000` buenas/año (`303.461` entradas con `η = 0,9906`), apertura `5.640 h/año` y disponibilidad `A = 0,85`:
+
+| Operación | Ocupación eq. (`s/pz`) | Residencia física (`s/pz`) | Operario (`s/pz`) | Unidades nom. | Unidades (`η, A`) | Sensibilidad `[0,80×..1,35×]` | Superficie (`m²`) |
+| --- | ---: | ---: | ---: | ---: | ---: | --- | ---: |
+| `TAP-R` | `90,600` | `90,600` | `90,000` | `2` | `2` *(en común: 6)* | `2..3` | `21,0` *(incremento `10,5`)* |
+| `TAP-01` (`ciclo_preliminar_no_liberado`) | **`443,272`** | `443,272` | `324,000` | **`7`** | **`8`** | **`7..11`** | **`512,0`** |
+| `TAP-02` | `192,295` | `192,295` | `191,995` | `3` | `4` | `3..5` | `36,0` |
+| `TAP-03` (lote `4`) | `53,100` | `376,827` | `20,000` | `1` | `1` *(+7,1 % margen)* | `1..2` | `49,0` |
+| `TAP-04` | `135,600` | `135,600` | `135,000` | `3` | `3` | `2..4` | `31,5` |
+| **Total familia tapa** | **914,867** | **1.238,593** | **760,995** | **16** | **18** | — | **`1.517,3 h/año` lab. (`CMM` + ext.)** |
+
+El baseline activo mantiene el Escenario 0 (`7` nominales / `8` condicionados, `512 m²`) para preservar trazabilidad con `recuento-puestos.json`, pero `balance-tapa.json#/comparativa_escenarios_TAP_01` cuantifica la sensibilidad frente a automatización y estabilización de amarres sin activar cambios silenciosos:
+
+| Escenario `TAP-01` | Estado | Ciclo (`s`) | Ocupación (`s`) | Manual (`s`) | CNCs nom / cond | Superficie (`m²`) | Alcance técnico |
+| :---: | --- | ---: | ---: | ---: | :---: | ---: | --- |
+| **0 (Activo)** | **`ciclo_preliminar_no_liberado`** | **`442,072`** | **`443,272`** | **`324,0`** | **`7 / 8`** | **`512`** | 1 cabezal + cambios/reglajes manuales (`amarres` base con salvedades). |
+| 1 | Cuantificado (sin activar) | `310,072` | `311,272` | `144,0` | `5 / 6` | `384` *(−128)* | ATC `4` conjuntos preajustados (`−180 s` manual, `+48 s` ATC); `3` operarios/centro. |
+| 2 | Cuantificado (sin activar) | `260,072` | `261,272` | `84,0` | `4 / 5` | `320` *(−192)* | ATC `4` conjuntos + doble actuador automático `JI1/JI2` solapado. |
+| 3 | Cuantificado (sin activar) | `248,072` | `249,272` | `60,0` | `4 / 5` | `320` *(−192)* | Escenario 2 + palpado por sonda (`12 s`) + contrapuntos `CP1/CP2` (`F139/F140`). |
+
 ## Fichas de operación y escenario de ruta completa
 
 Las tablas de [culata](#secuencia-de-cul-01-y-transferencia-de-referencias) y
-[tapa](#ruta-de-fabricación-de-la-tapa-de-culata) son las fichas
+[tapa](#ruta-de-fabricacion-de-la-tapa-de-culata) son las fichas
 únicas de cada ruta. Las entradas de operación (`data/fabricacion/operaciones-estudio.json`)
 contienen condiciones, auxiliares, comparadores y limitaciones por fila.
 Los requisitos se consultan en el diseño, sin convertir una ficha de catálogo

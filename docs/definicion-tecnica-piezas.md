@@ -316,14 +316,14 @@ por `scripts/registrar_cobertura_requisitos_ciguenal.py`.
 | Característica | Definición del estudio |
 | --- | --- |
 | Entrega | [Tapa Culata.step](../data/cad/CAD%20-%20Piezas/Tapa%20Culata.step), un sólido. Medición de referencia (`data/fabricacion/tapa-culata-solido-2026-11-07.json`); sus índices solo valen para esa importación |
-| Material | EN 1706 AC-46000-D-F, aluminio inyectado a alta presión en estado F. Densidad nominal 2,75 kg/dm³, volumen de entrega 2.029,33 cm³ y masa nominal aproximada 5,58 kg |
-| Entrada | [Preforma de tapa](../data/cad/estudio/preforma-tapa-culata-estudio.step): 1,5 mm de reserva en las caras mecanizadas. Medición de preforma (`data/fabricacion/tapa-culata-preforma-2026-11-07.json`), con entrega contenida |
+| Material | EN 1706 AC-46000-D-F, aluminio inyectado a alta presión en estado F. Densidad nominal 2,75 kg/dm³, volumen de entrega 2.029,3344 cm³ y masa nominal aproximada 5,5807 kg |
+| Entrada | [Preforma de tapa](../data/cad/estudio/preforma-tapa-culata-estudio.step): 1,5 mm de reserva en las caras mecanizadas (`2.102,6329 cm³`, `5,7822 kg`, arranque `3,486 %`). Medición de preforma (`data/fabricacion/tapa-culata-preforma-2026-11-07.json`), con entrega contenida |
 | Mecanizado de junta | Nueve caras coplanarias de unión con culata; su normal es (0; sen 8°; cos 8°). Cota mecanizada N·x = 82,141 mm (sobreespesor 1,5 mm retirado). Tolerancia de planitud global ≤ 0,05 mm y posición nominal ±0,10 mm respecto a apoyos A |
-| Fijaciones | Siete taladros pasantes de entrada Ø7 terminados a Ø10 H11 (+0,15/0 mm), profundidad de corte 12,5 mm (11,5 mm de pieza más 0,5 mm de entrada y 0,5 mm de salida). Tolerancia geométrica de localización Ø0,20 mm respecto a A|B|C |
+| Fijaciones | Siete taladros pasantes de entrada Ø7 terminados a Ø10 H11 (+0,090 / 0,000 mm según ISO 286-2:2010 en tramo >6..10 mm), profundidad de corte 12,5 mm (11,5 mm de pieza más 0,5 mm de entrada y 0,5 mm de salida; 10,0 mm acabados). Tolerancia geométrica de localización Ø0,20 mm respecto a A\|B\|C |
 | Textura y rugosidad | Plano de junta mecanizado con fresa R245: Ra ≤ 1,6 µm (U ≤ 0,2 µm). Paredes de los siete taladros mandrinados con CoroBore 824 XS: Ra ≤ 3,2 µm (U ≤ 0,3 µm) |
 | Aristas y desbarbado | Matado de bordes según UNE-EN ISO 13715:2019 en intervalo [−0,20; 0,0] mm, sin rebaba cortante, viruta adherida ni redondeo destructivo de las caras de junta |
 | Limpieza final | Residuo particulado extraíble según ISO 16232: masa total ≤ 3,0 mg/tapa (U ≤ 0,3 mg); ninguna partícula metálica ≥ 100 µm ni no metálica ≥ 200 µm |
-| Control y liberación | 100 % en línea: calibres pasa/no pasa Ø10, mármol/comparadores para planitud, rugosímetro en junta e inspección visual de aristas y secado. Auditoría CMM cada 20 piezas y gravimétrica cada 300 piezas |
+| Control y liberación | 100 % en línea: calibres pasa/no pasa Ø10 H11, mármol/comparadores para planitud, rugosímetro en junta e inspección visual de aristas y secado. Auditoría CMM cada 20 piezas y gravimétrica cada 300 piezas |
 | Superficies conservadas | Diámetros Ø11, Ø160 y Ø180 y restantes paredes conservan la geometría de entrega en bruto HPDC, bajo tolerancias generales de fundición ISO 8062-3. No inferir funciones de bujía, aceite o sensor ni añadir ranuras o roscas |
 
 La ficha Raffmetal de AC-46000 (`data/fabricacion/fuentes/definicion-piezas/tapa-culata-raffmetal-2026-11-07.json`)
@@ -341,6 +341,35 @@ La pieza de entrega es la que apoya en la culata; la reserva no forma parte
 de la interfaz final. La [ruta](rutas-fabricacion.md#tapa-de-culata) contiene
 mandrinado y planeado, y el [diseño](diseno-fabricacion-estudio.md#referencias-y-amarres-de-estudio)
 los contactos y la secuencia de amarre. No se acredita estanqueidad por contacto CAD.
+
+#### Cobertura de las 143 caras, ligamentos y requisitos completos de la tapa
+
+La partición exhaustiva en OpenCASCADE de las 143 caras del sólido de entrega `Tapa Culata.step` (`F000–F142`: `115` planos, `28` cilindros y `0` otras superficies) asigna todas las caras sin omisiones ni solapamientos mediante `scripts/registrar_cobertura_requisitos_tapa.py`:
+
+| Familia | Subzonas cubiertas (`F000–F142`) | Tipo geométrico | Tratamiento | N.º caras |
+| --- | --- | --- | --- | ---: |
+| `TAP-1` | Plano de junta (`2` largueros `F005/F142` + `7` puentes coplanarios `N·x = 82,141 mm`; `46.689,2 mm²`) | Plane | Mecanizada (`TAP-01` planeado `R245`, `−1,5 mm`) | 9 |
+| `TAP-2` | `7` taladros pasantes de fijación `Ø7 → Ø10 H11` (`L = 10,0 mm` acabado / `11,5 mm` bruto) | Cylinder | Mecanizada (`TAP-01` mandrinado `CoroBore`, `+1,5 mm` radial) | 7 |
+| `TAP-3` | `2` bandas traseras de apoyo datum `A` (`N·x = 92,141 mm`, `13.888,03 mm²`; alojan `A1–A3` y contrapunto) | Plane | Conservada HPDC (referencia primaria `A`) | 2 |
+| `TAP-4` | `73` caras frontales longitudinales (`±X`) y nervios (incluye datum `B1/B2` en `F001/F007` y `XB` en `F031`) | Plane | Conservada HPDC (incluye datum `B`) | 73 |
+| `TAP-5` | `31` caras laterales transversales (`±ym`; incluye datum `C` en `F138` y apriete `OC` en `F086`) | Plane | Conservada HPDC (incluye datum `C`) | 31 |
+| `TAP-6` | `7` bóvedas cilíndricas (`1×Ø180 F004 + 6×Ø160`) y `14` conductos cilíndricos `Ø11 mm` | Cylinder | Conservada HPDC (sin función de inyector/sensor atribuida) | 21 |
+| **Total** | **`F000–F142` sin solapamientos ni omisiones** | **115 Plane / 28 Cylinder** | **16 mec. / 127 HPDC** | **143** |
+
+Sobre las nueve caras coplanarias de `TAP-1`, la comprobación BRep 2D en malla de `1 mm` (`46.674` puntos muestreados) verifica una cobertura del **`97,842 %`** antes del traslado a `JI2` (`distancia_maxima_previa = 99,561 mm`) y del **`100,0 %`** tras el segmento de `JI2`, con distancia máxima **`54,062 mm < 80,0 mm`** (margen radial residual `25,938 mm`). En los siete taladros `TAP-2`, la separación mínima entre ejes es **`45,0 mm`** y los ligamentos mínimos de pared al contorno exterior medidos en `BRepExtrema` son **`7,0 mm`** en `F008, F009, F038, F039` y **`5,0 mm`** en `F010, F040, F041`.
+
+El inventario de requisitos y cuotas de incertidumbre `U` (`data/definicion-piezas/resultados/requisitos-completos-tapa.json`, derivado de `data/definicion-piezas/resultados/cobertura-caras-tapa.json`) aplica la regla de aceptación con banda de guarda (`[L + U; H − U]` o `medida + U ≤ T`):
+
+| Característica de la tapa | Criterio nominal de estudio | Cuota `U` | Control y norma de referencia |
+| --- | --- | ---: | --- |
+| Diámetro `7` taladros (`TAP-2`) | `Ø10 H11` (`[10,000; 10,090] mm`, ISO 286-2 tramo `>6..10 mm`) | `0,005 mm` | Calibre P/NP en puesto + CMM c/20 pz (`ISO 286-2`) |
+| Localización de taladros | `Ø0,20 mm` respecto a `A\|B\|C` | `0,020 mm` | Auditoría CMM c/20 pz (`ISO 1101 / ISO 5459`) |
+| Planitud global de junta (`TAP-1`) | `≤ 0,05 mm` sobre `9` caras coplanarias (incl. huella `JI1`) | `0,005 mm` | Mármol/comparadores `100 %` + CMM c/20 pz |
+| Cota de plano de junta | `N·x = 82,141 ± 0,10 mm` respecto a `A` (espesor `10,00 ± 0,10 mm`) | `0,020 mm` | Galga/comparador respecto a `A` + CMM c/20 pz |
+| Rugosidad `Ra` junta / taladros | Junta `≤ 1,6 µm`; taladros `≤ 3,2 µm` (validar BUE en `1125`) | `0,2 / 0,3 µm` | Rugosímetro (`UNE-EN ISO 21920-1/-2/-3:2023`) |
+| Matado de aristas (`14` bocas y junta) | `[−0,20; 0,0] mm` sin rebaba desprendible ni rayado | `0,050 mm` | Visual `100 %` (`UNE-EN ISO 13715:2019`) |
+| Limpieza técnica | Residuo `≤ 3,0 mg/tapa`; metálicas `< 100 µm`, no met. `< 200 µm` | `0,3 mg / 10 µm` | Gravimetría/granulometría c/300 pz (`ISO 16232:2018`) |
+| `127` superficies HPDC conservadas | `DCTG 9 = 3,6 mm` (`>400..630 mm`), `GCTG 3 = 0,9 mm`, pared `DCTG 10 = 2,2 mm` | — | Control de recepción de lote (`UNE-EN ISO 8062-3:2023`) |
 
 ## Normas UNE y correspondencia europea
 

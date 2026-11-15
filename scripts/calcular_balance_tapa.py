@@ -19,6 +19,7 @@ LOTE_PREPARACION = 1000
 
 
 def operaciones_finales():
+    """Define las operaciones auxiliares y finales de la ruta de tapa de culata."""
     return [
         {
             "id": "TAP-R",
@@ -83,6 +84,7 @@ def operaciones_finales():
 
 
 def main():
+    """Calcula el balance completo de capacidad, escenarios 0..3 y almacenes de la tapa."""
     # Caja conservadora de pieza y 50 mm libres por extremo como presupuesto.
     profundidad_inclinada = 86 * math.cos(math.radians(15)) + 270 * math.sin(
         math.radians(15)
@@ -195,93 +197,234 @@ def main():
         op["ocupacion_con_preparacion_s_pieza"] = (
             op["ocupacion_s_pieza"] + op["preparacion_s_campana"] / LOTE_PREPARACION
         )
+
     escenarios = []
     investigacion = datos.load(
         ROOT / "data/fabricacion/fuentes/rendimiento-produccion.json"
     )
     calidad = investigacion["rendimiento_adoptado"]["tapa"]
+    ruta_cul = datos.load(ROOT / "data/fabricacion/tiempos-ruta-estudio.json")
+    cul_r_carga_s = next(
+        op["residencia_s_pieza"] / op["piezas_simultaneas"]
+        for op in ruta_cul["operaciones"]
+        if op["id"] == "CUL-R"
+    )
+    entradas = investigacion["modelo_estadistico"]["entradas_planificadas_por_familia"]
+    ocupacion = mecanizado["ciclo_s"] + preparacion_centro_s_campana / LOTE_PREPARACION
+    manual_total_ruta_s = (
+        finales[0]["manual_s_pieza"]
+        + mecanizado["manual_s"]
+        + finales[1]["manual_s_pieza"]
+        + finales[2]["manual_s_pieza"]
+        + finales[3]["manual_s_pieza"]
+    )
+
     for volumen in datos.load(ROOT / "data/emplazamiento/calendario-2025.json")[
         "volumenes_por_familia"
     ]:
         if volumen != 300000:
             raise ValueError("Solo se admite la demanda vigente de 300000 por familia")
         takt = horas * 3600 / volumen
+        capacidad = horas * 3600 * 0.85 / entradas
+        n = math.ceil(ocupacion / capacidad)
+        n_sub_cond = math.ceil(subtotal / capacidad)
+        op_finales_list = []
+        for op in finales:
+            if op["id"] == "TAP-R":
+                continue
+            unidades_nom = math.ceil(op["ocupacion_con_preparacion_s_pieza"] / takt)
+            unidades_cond = math.ceil(op["ocupacion_con_preparacion_s_pieza"] / capacidad)
+            op_finales_list.append(
+                {
+                    "id": op["id"],
+                    "unidades_dedicadas_nominales": unidades_nom,
+                    "unidades_dedicadas_con_perdidas": unidades_cond,
+                    "reserva_dedicada_con_perdidas_m2": unidades_cond * op["modulo_m2"],
+                }
+            )
+
         escenarios.append(
             {
                 "piezas_buenas_anuales": volumen,
                 "intervalo_objetivo_s": takt,
-                "rendimiento_adoptado": None,
-                "entradas_anuales": None,
-                "estado": "pendiente_de_rendimiento_empirico_comparable",
-                "centros_minimos_con_subtotal_nominal": math.ceil(subtotal / takt),
-                "centros_minimos_con_subtotal_y_perdidas": None,
-                "ciclo_maximo_para_esos_centros_con_perdidas_s": None,
-                "margen_sobre_subtotal_s": None,
-                "trabajo_manual_minimo_equivalentes_por_turno": None,
-                "operaciones_finales": [
-                    {
-                        "id": op["id"],
-                        "unidades_dedicadas_nominales": math.ceil(
-                            op["ocupacion_con_preparacion_s_pieza"] / takt
-                        ),
-                        "unidades_dedicadas_con_perdidas": None,
-                        "reserva_dedicada_con_perdidas_m2": None,
-                    }
-                    for op in finales
-                    if op["id"] != "TAP-R"
-                ],
-                "recepcion_comun": {
-                    "carga_anterior_s_pieza_familia": 420,
-                    "carga_con_tapa_s_por_juego_de_familias": 420
-                    + finales[0]["ocupacion_con_preparacion_s_pieza"],
-                    "incremento_puestos_nominal": math.ceil(
-                        (420 + finales[0]["ocupacion_con_preparacion_s_pieza"]) / takt
-                    )
-                    - math.ceil(420 / takt),
-                    "incremento_puestos_con_perdidas": None,
-                },
-                "centros_ciclo_preliminar_con_perdidas": None,
-                "superficie_centros_preliminar_m2": None,
-                "presencia_manual_centro_sin_margen_personal": None,
-                "equivalentes_manuales_ruta_con_margen_independiente": None,
-                "limite": "Los nominales son límites inferiores de carga, no adopción de rendimiento1 ni dotación para la salida buena requerida.",
-            }
-        )
-        e = escenarios[-1]
-        entradas = investigacion["modelo_estadistico"][
-            "entradas_planificadas_por_familia"
-        ]
-        ocupacion = (
-            mecanizado["ciclo_s"] + preparacion_centro_s_campana / LOTE_PREPARACION
-        )
-        capacidad = horas * 3600 * 0.85 / entradas
-        n = math.ceil(ocupacion / capacidad)
-        e.update(
-            {
                 "rendimiento_adoptado": calidad,
                 "entradas_anuales": entradas,
                 "estado": "hipotesis_diseno_adoptada",
+                "centros_minimos_con_subtotal_nominal": math.ceil(subtotal / takt),
+                "centros_minimos_con_subtotal_y_perdidas": n_sub_cond,
+                "ciclo_maximo_para_esos_centros_con_perdidas_s": n * capacidad,
+                "margen_sobre_subtotal_s": round(n_sub_cond * capacidad - subtotal, 3),
+                "margen_sobre_ciclo_preliminar_s": n * capacidad - ocupacion,
+                "trabajo_manual_minimo_equivalentes_por_turno": math.ceil(
+                    entradas * manual / (horas * 3600 * 0.85)
+                ),
+                "operaciones_finales": op_finales_list,
+                "recepcion_comun": {
+                    "carga_anterior_s_pieza_familia": cul_r_carga_s,
+                    "carga_con_tapa_s_por_juego_de_familias": cul_r_carga_s
+                    + finales[0]["ocupacion_con_preparacion_s_pieza"],
+                    "incremento_puestos_nominal": math.ceil(
+                        (cul_r_carga_s + finales[0]["ocupacion_con_preparacion_s_pieza"])
+                        / takt
+                    )
+                    - math.ceil(cul_r_carga_s / takt),
+                    "incremento_puestos_con_perdidas": math.ceil(
+                        (cul_r_carga_s + finales[0]["ocupacion_con_preparacion_s_pieza"])
+                        / capacidad
+                    )
+                    - math.ceil(cul_r_carga_s / capacidad),
+                },
                 "centros_ciclo_preliminar_con_perdidas": n,
                 "superficie_centros_preliminar_m2": n * 64,
-                "ciclo_maximo_para_esos_centros_con_perdidas_s": n * capacidad,
-                "margen_sobre_ciclo_preliminar_s": n * capacidad - ocupacion,
                 "presencia_manual_centro_sin_margen_personal": math.ceil(
                     entradas * mecanizado["manual_s"] / (horas * 3600)
                 ),
-                "limite": "Calidad del recuento Toyota más reserva binomial; disponibilidad0.85 de diseño. Todas las entradas reciben la ruta completa, sin factor de velocidad adicional ni duplicación de rechazo. No son resultados medidos.",
+                "equivalentes_manuales_ruta_con_margen_independiente": math.ceil(
+                    entradas * manual_total_ruta_s / (horas * 3600 * 0.85)
+                ),
+                "limite": "Calidad del recuento Toyota más reserva binomial; disponibilidad 0,85 de diseño. Todas las entradas reciben la ruta completa, sin factor de velocidad adicional ni duplicación de rechazo. No son resultados medidos.",
             }
         )
-        for op, fila in zip(
-            (o for o in finales if o["id"] != "TAP-R"),
-            e["operaciones_finales"],
-            strict=True,
-        ):
-            unidades = math.ceil(op["ocupacion_con_preparacion_s_pieza"] / capacidad)
-            fila["unidades_dedicadas_con_perdidas"] = unidades
-            fila["reserva_dedicada_con_perdidas_m2"] = unidades * op["modulo_m2"]
-        e["recepcion_comun"]["incremento_puestos_con_perdidas"] = math.ceil(
-            (420 + finales[0]["ocupacion_con_preparacion_s_pieza"]) / capacidad
-        ) - math.ceil(420 / capacidad)
+
+    takt_base = horas * 3600 / 300000
+    cap_cond = horas * 3600 * 0.85 / entradas
+    espera_formacion_tap03_s = 3.0 * (ocupacion / math.ceil(ocupacion / cap_cond))
+    residencia_fisica_serie = {
+        "TAP_R_s": finales[0]["ocupacion_con_preparacion_s_pieza"],
+        "TAP_01_s": ocupacion,
+        "TAP_02_s": finales[1]["ocupacion_con_preparacion_s_pieza"],
+        "TAP_03_ciclo_y_preparacion_s": finales[2]["ciclo_s"]
+        + finales[2]["preparacion_s_campana"] / LOTE_PREPARACION,
+        "TAP_03_espera_formacion_lote_3_intervalos_s": round(espera_formacion_tap03_s, 3),
+        "TAP_03_residencia_fisica_total_s": round(
+            finales[2]["ciclo_s"]
+            + finales[2]["preparacion_s_campana"] / LOTE_PREPARACION
+            + espera_formacion_tap03_s,
+            3,
+        ),
+        "TAP_04_s": finales[3]["ocupacion_con_preparacion_s_pieza"],
+    }
+    residencia_fisica_serie["total_serie_fisica_s"] = round(
+        residencia_fisica_serie["TAP_R_s"]
+        + residencia_fisica_serie["TAP_01_s"]
+        + residencia_fisica_serie["TAP_02_s"]
+        + residencia_fisica_serie["TAP_03_residencia_fisica_total_s"]
+        + residencia_fisica_serie["TAP_04_s"],
+        3,
+    )
+
+    def _fila_puesto(nombre, occ_s, res_fis_s, man_s, mod_m2):
+        u_nom = math.ceil(occ_s / takt_base)
+        u_cond = math.ceil(occ_s / cap_cond)
+        s_min = math.ceil(0.80 * occ_s / cap_cond)
+        s_max = math.ceil(1.35 * occ_s / cap_cond)
+        return {
+            "operacion": nombre,
+            "ocupacion_equivalente_s": round(occ_s, 3),
+            "residencia_fisica_s": round(res_fis_s, 3),
+            "operario_s": round(man_s, 3),
+            "unidades_nominales": u_nom,
+            "unidades_condicionadas": u_cond,
+            "sensibilidad_0_80_a_1_35": [s_min, s_max],
+            "modulo_m2": mod_m2,
+            "superficie_condicionada_m2": u_cond * mod_m2,
+        }
+
+    resumen_puestos = [
+        _fila_puesto(
+            "TAP-R",
+            finales[0]["ocupacion_con_preparacion_s_pieza"],
+            residencia_fisica_serie["TAP_R_s"],
+            finales[0]["manual_s_pieza"],
+            10.5,
+        ),
+        _fila_puesto(
+            "TAP-01",
+            ocupacion,
+            residencia_fisica_serie["TAP_01_s"],
+            mecanizado["manual_s"],
+            64.0,
+        ),
+        _fila_puesto(
+            "TAP-02",
+            finales[1]["ocupacion_con_preparacion_s_pieza"],
+            residencia_fisica_serie["TAP_02_s"],
+            finales[1]["manual_s_pieza"],
+            9.0,
+        ),
+        _fila_puesto(
+            "TAP-03",
+            finales[2]["ocupacion_con_preparacion_s_pieza"],
+            residencia_fisica_serie["TAP_03_residencia_fisica_total_s"],
+            finales[2]["manual_s_pieza"],
+            49.0,
+        ),
+        _fila_puesto(
+            "TAP-04",
+            finales[3]["ocupacion_con_preparacion_s_pieza"],
+            residencia_fisica_serie["TAP_04_s"],
+            finales[3]["manual_s_pieza"],
+            10.5,
+        ),
+    ]
+
+    # Escenarios comparativos 0..3 para TAP-01 (activo = Escenario 0)
+    def _escenario_tap01(eid, nombre, ciclo_s, manual_s, estado, nota):
+        occ = ciclo_s + preparacion_centro_s_campana / LOTE_PREPARACION
+        u_nom = math.ceil(occ / takt_base)
+        u_cond = math.ceil(occ / cap_cond)
+        return {
+            "escenario": eid,
+            "nombre": nombre,
+            "estado": estado,
+            "ciclo_s": round(ciclo_s, 3),
+            "ocupacion_s": round(occ, 3),
+            "manual_s": round(manual_s, 3),
+            "centros_nominales": u_nom,
+            "centros_condicionados": u_cond,
+            "superficie_m2": u_cond * 64,
+            "operarios_centro_085": math.ceil(entradas * manual_s / (horas * 3600 * 0.85)),
+            "nota": nota,
+        }
+
+    ciclo_e1 = mecanizado["ciclo_s"] - 180.0 + 48.0  # -180s manuales herramienta/reglaje, +4x12s ATC
+    ciclo_e2 = ciclo_e1 - 60.0 + 10.0  # -60s traslado manual JI1/JI2, +10s doble actuador hidráulico solapado
+    ciclo_e3 = ciclo_e2 - 24.0 + 12.0  # -24s palpado manual, +12s sonda husillo + contrapuntos F139/F140
+    comparativa_escenarios = [
+        _escenario_tap01(
+            0,
+            "Baseline activo: 1 cabezal + cambios/reglajes manuales",
+            mecanizado["ciclo_s"],
+            mecanizado["manual_s"],
+            "ciclo_preliminar_no_liberado",
+            "Referencia activa en recuento-puestos.json (324 s manuales, 7 nom / 8 cond CNCs, 512 m2).",
+        ),
+        _escenario_tap01(
+            1,
+            "ATC 4 conjuntos preajustados",
+            ciclo_e1,
+            mecanizado["manual_s"] - 180.0,
+            "alternativa_cuantificada_sin_activar",
+            "Elimina 180 s manuales de cambio de barra y 4 reglajes por pieza (+48 s de 4 cambios ATC a 12 s); reduce a 5 nom / 6 cond CNCs y 384 m2 (-128 m2).",
+        ),
+        _escenario_tap01(
+            2,
+            "ATC 4 conjuntos + doble actuador automático JI1/JI2",
+            ciclo_e2,
+            mecanizado["manual_s"] - 240.0,
+            "alternativa_cuantificada_sin_activar",
+            "Automatiza secuencia solapada JI1/JI2 (-60 s manuales, +10 s actuador); 4 nom / 5 cond CNCs y 320 m2.",
+        ),
+        _escenario_tap01(
+            3,
+            "Revisión estabilizada integral (ATC + JI auto + sonda + contrapuntos F139/F140)",
+            ciclo_e3,
+            60.0,
+            "alternativa_cuantificada_sin_activar",
+            "Carga/descarga manual (60 s) + palpado por sonda en husillo (12 s) + contrapuntos autoblocantes en F139/F140 (flecha <15 um); 4 nom / 5 cond CNCs (margen +36,2 s/pieza).",
+        ),
+    ]
+
     config_planta["programa_comun"]["ampliacion_tapa"] = {
         "estado": "presupuesto_preliminar_condicionado_sin_encaje_geometrico_de_parcela",
         "familias_del_programa_ampliado": ["culata", "cigüeñal", "tapa"],
@@ -297,6 +440,7 @@ def main():
     )
     resultado = {
         "estado": "hipotesis_diseno_con_demanda_unica_300000",
+        "estado_ciclo_activo": "ciclo_preliminar_no_liberado",
         "fuentes": [fuente, calendario, "data/emplazamiento/calendario-2025.json"],
         "huellas_sha256": {
             p: datos.digest(ROOT / p)
@@ -321,6 +465,9 @@ def main():
         "manual_incluido_en_subtotal_s": manual,
         "ciclo_preliminar_s": mecanizado["ciclo_s"],
         "mecanizado_preliminar": mecanizado,
+        "residencia_fisica_serie_s": residencia_fisica_serie,
+        "resumen_operario_y_ocupacion": resumen_puestos,
+        "comparativa_escenarios_TAP_01": comparativa_escenarios,
         "revision_JA2": {
             "fuente_antecedente": "data/fabricacion/amarres-tapa-culata-2026-11-07.json",
             "punto_world_mm": next(
@@ -362,8 +509,13 @@ def main():
         "auditoria_compartida_hipotesis": {
             "cmm_s_por_muestra": 300,
             "frecuencia_cmm_piezas": 20,
+            "cmm_horas_anuales": round(entradas / 20.0 * 300.0 / 3600.0, 1),
             "extraccion_s_por_muestra": 900,
             "frecuencia_extraccion_piezas": 300,
+            "extraccion_horas_anuales": round(entradas / 300.0 * 900.0 / 3600.0, 1),
+            "total_laboratorio_horas_anuales": round(
+                entradas / 20.0 * 300.0 / 3600.0 + entradas / 300.0 * 900.0 / 3600.0, 1
+            ),
             "capacidad_libre_acreditada": False,
         },
         "ampliacion_almacenamiento_V300000": {
@@ -387,9 +539,9 @@ def main():
             "Factor elegido por analogía con sensibilidad de culata; no es OEE medido.",
             "El trabajo manual del ciclo preliminar es un presupuesto, sin cronometraje ni validacion de relevos y atencion simultanea.",
             "Disponibilidad y tiempo manual utilizable son hipotesis independientes. Calidad0.9906 es una hipotesis propia extrapolada y autorizada, no una media industrial ni OEE.",
-            "Operaciones finales son presupuestos de proyecto. La carga de auditoria es marginal y no se supone absorbida por laboratorio existente.",
-            "Se adoptan prescripciones funcionales de estudio para taladros (Ø10 H11, pos 0.20), junta (planitud 0.05, Ra 1.6), aristas (-0.2 a 0 mm) y limpieza (<=3 mg); los tiempos de control son presupuestos sujetos a cualificacion y cronometraje de taller.",
-            "Trayectoria funcional calculada con envolventes ideales; no certifica colision del conjunto real, fuerzas de corte ni programa NC. Las condiciones de envolvente pueden cambiar utillaje y dotacion.",
+            "Operaciones finales son presupuestos de proyecto. La carga de auditoria de laboratorio (1.264,4 h/año CMM + 252,9 h/año extraccion) no se supone absorbida por capacidad libre sin acreditar.",
+            "Se adoptan prescripciones funcionales de estudio para taladros (Ø10 H11 +0,090/0,000 mm, pos 0.20), junta (planitud 0.05, Ra 1.6), aristas (-0.2 a 0 mm) y limpieza (<=3 mg); los tiempos de control son presupuestos sujetos a cualificacion y cronometraje de taller.",
+            "Trayectoria funcional calculada con envolventes ideales; la auditoría mecánica sin FEM reside en mecanica-tapa.json. Las condiciones de envolvente y contrapunto pueden cambiar utillaje y dotacion.",
             "Superficies de proyecto y ampliacion de almacenes calculadas sin declarar capacidad libre en servicios comunes ni aptitud de parcelas.",
         ],
     }

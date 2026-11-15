@@ -298,32 +298,39 @@ documenta el caso Toyota y los límites de la extrapolación.
 La disponibilidad de máquina y el tiempo manual utilizable son magnitudes
 independientes del rendimiento de piezas buenas.
 
-Se conserva el ciclo preliminar de tapa de 442,072 s y la preparación de
-1.200 s por campaña de 1.000 piezas: 443,272 s de ocupación por entrada.
+Se conserva activo como Escenario 0 (`ciclo_preliminar_no_liberado`) el ciclo preliminar de tapa
+de 442,072 s y la preparación de 1.200 s por campaña de 1.000 piezas: 443,272 s de ocupación por entrada
+(`324,0 s` manuales por pieza; sensibilidad `[0,80×..1,35×]` de `7..11` centros).
 La dotación para entregar 300.000 buenas depende de las entradas que
 resulte necesario procesar: 303.461 por familia con reserva binomial.
-Los nominales de la tabla
+Los nominales de la tabla (`7` centros)
 son límites inferiores de carga; no constituyen una adopción de éxito 1.
-El balance revisado da ocho centros de tapa (512 m²), con 11,703 s por pieza
-de margen respecto del ciclo presupuestado y cinco equivalentes manuales
-del centro sin margen personal. No acredita atención simultánea ni plantilla.
+El balance revisado da **ocho centros de tapa (512 m²)**, con 11,703 s por pieza
+de margen respecto del ciclo presupuestado y **seis operarios equivalentes en centro**
+(`324,0 s / (56,87 s × 0,85)` con fracción manual `0,85`, sin margen personal ni atención
+simultánea acreditada). Como alternativa cuantificada sin activar en `balance-tapa.json`,
+el **Escenario 1 (ATC de 4 conjuntos preajustados)** reduce el ciclo a **`310,072 s`** (`311,272 s`
+ocupación, `144,0 s` manuales), bajando la dotación a **`5` nominales / `6` condicionados (`384 m²`,
+`−128 m²` y `3` operarios/centro)**.
 
 El recurso funcional sigue siendo un centro con cuna a 8°, recorridos de
-800×700×500 mm y mesa para pieza y útil. Su módulo reservado es 8×8=64 m²:
+800×700×500 mm y mesa para pieza y útil; en la ingeniería de amarre será obligatorio incorporar la
+`revision_estabilizada` (contrapuntos autoblocantes `CP1/CP2` en caras traseras `F139/F140` y zapatas
+`B1/B2` desplazadas) antes de la liberación CAM. Su módulo reservado es 8×8=64 m²:
 cuerpo 5×4 m, 1,5 m por lateral y 2 m delante/detrás, como hipótesis de
 proyecto. No selecciona una máquina comercial. Los módulos unitarios de
 operaciones finales siguen siendo banco 3×3=9 m²; lavado 7×7=49 m²,
 con cuerpo 4×3 m y bandas de 1,5/2 m; control y protección 3,5×3=10,5 m².
-Con la hipótesis adoptada resultan cuatro bancos, una lavadora y tres
-puestos de control: 116,5 m², además de los centros.
+Con la hipótesis adoptada resultan cuatro bancos (sensibilidad `3..5`), una lavadora (`1..2`) y tres
+puestos de control (`2..4`): 116,5 m², además de los centros.
 
 El lavado presupone 210 s por cesta de cuatro tapas y 0,6 s/pieza de
-preparación amortizada. Su tiempo real, la eficacia de limpieza y el secado
-requieren contraste. La anterior unidad calculada con 0,98 tenía solo
-13,11 s/cesta de margen: era un escenario frágil, no capacidad demostrada.
-La distribución puede estudiar una segunda unidad (+49 m²) sin presentarla
-como selección realizada. La separación de cajas en la cesta y el acceso
-de los chorros deben verificarse junto con la receta, no solo por volumen.
+preparación amortizada (`53,1 s/pieza` equivalente; residencia física `376,827 s` incluyendo
+`166,227 s` de espera máxima de formación de lote). Su tiempo real, la eficacia de limpieza y el secado
+requieren contraste. Con `η = 0,9906` y `A = 0,85`, la única unidad dispone solo de **`+7,1 %` de margen**
+(`15,0 s/cesta` o `3,77 s/pieza`), y una desviación al alza en la sensibilidad `0,80×..1,35×` (`[1..2]`)
+exigiría una segunda unidad (+49 m²), sin presentarla como selección realizada. La separación de cajas
+en la cesta y el acceso de los chorros deben verificarse junto con la receta, no solo por volumen.
 
 ### Ampliación del programa de emplazamiento por la tapa
 
@@ -331,16 +338,18 @@ Flujo funcional: recepción común con posición identificada → centro de
 tapa → desbarbado → lavado/aclarado/secado → control → protección →
 almacenamiento de terminado → expedición. Las retenciones de calidad se
 sitúan junto a la detección. Laboratorio, herramientas, redes y residuos
-reciben cargas marginales; compartir función no prueba capacidad libre.
-La viruta de AC-46000 conserva su segregación de las otras aleaciones.
+reciben cargas adicionales que deben dimensionarse explícitamente; compartir función no prueba capacidad libre.
+La viruta de AC-46000 (`0,2015 kg/pieza`, `~61,1 t/año` sobre `303.461` entradas) conserva su segregación de las otras aleaciones.
 
 Recepción suma las cargas de culata y tapa antes de redondear: 210 s de
 culata y 90,6 s de tapa dan 300,6 s por juego en `recuento-puestos.json`.
 El recuento común resulta en cinco puestos nominales y seis con pérdidas,
 usando el mismo rendimiento. Se reserva
 solo el incremento de tapa con módulo de 10,5 m²,
-sin duplicar recepción. El laboratorio recibe presupuestos marginales de
-15 s/pieza en CMM y 3 s/pieza en extracción; su absorción no está demostrada.
+sin duplicar recepción. **El laboratorio compartido asume una carga adicional de
+`15 s/pieza` en CMM (c/20 piezas) y `3 s/pieza` en extracción (c/300 piezas), equivalentes a
+`1.264,4 h/año` de CMM y `252,9 h/año` de extracción gravimétrica (`1.517,3 h/año` totales)**;
+no es una carga marginal y su absorción junto con culata y cigüeñal no está demostrada sin dotación dedicada.
 La fracción manual utilizable de 0,85 sigue siendo una hipótesis independiente
 de la disponibilidad de máquina y no determina una plantilla contractual.
 Se propone lavado dedicado; las otras lavadoras conservan su carga y no
@@ -349,7 +358,8 @@ se presume capacidad libre ni incompatibilidad química sin ensayo.
 Los seis bastidores propuestos para WIP requieren posiciones exclusivas
 en SUP-02, sin duplicar ese recinto. Se conserva la propuesta logística de
 12 tapas por bastidor de 1,20×1,00 m, tres pisos de cuatro, separadores
-sin contacto con la junta y masa neta de unas 67 kg. Tara, estructura,
+sin contacto con la junta, con masa neta de **`~69,4 kg`** por bastidor de entrada
+(`5,7822 kg/preforma`) y **`~67,0 kg`** neto terminado (`5,5807 kg/pieza`). Tara, estructura,
 altura y estantería permanecen por validar.
 
 La disposición selectiva segrega por posición identificada y permite

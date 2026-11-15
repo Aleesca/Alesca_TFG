@@ -428,8 +428,74 @@ Durante el traslado del apriete central de JI1 a JI2, los contactos primarios A1
 y los topes B y C se conservan permanentemente apoyados bajo el modelo de precarga unilateral
 (reacción mínima en A1 de 1.125 N en ambas posiciones JI y presiones de 66,31 MPa bajo el
 apriete de 7.500 N y 43,10 MPa en A2, inferiores al límite de compresión de 80 MPa).
-Se declara expresamente que este equilibrio no incluye fuerzas dinámicas de corte, peso ni
-rozamiento, por lo que la estabilidad bajo arranque de viruta deberá verificarse en taller.
+Ese antecedente base (`amarres-tapa-culata-2026-11-07.json`) no incorporaba corte, peso,
+rozamiento, envolventes de zapata en B1/B2 ni flexión de la carcasa; su extensión completa se
+recoge a continuación.
+
+### Presupuesto de reservas y tolerancias HPDC de la tapa
+
+El cálculo reproducible de propiedades másicas y reservas (`scripts/calcular_reservas_tapa.py`,
+`data/fabricacion/resultados/presupuesto-reservas-tapa.json`) mide sobre los STEP de estudio
+(`AC-46000`, densidad nominal `2,75 kg/dm³`) **`2.102,6329 cm³` (`5,7822 kg`, `56,704 N`)** para
+la preforma (`CG_CAD = (−82,576; 38,413; 105,939) mm`) y **`2.029,3344 cm³` (`5,5807 kg`)** para
+la entrega, con **`73,2985 cm³` (`0,2015 kg`, `3,486 %`)** de arranque nominal de viruta.
+
+La consulta directa de **UNE-EN ISO 8062-3:2023 (`N0072273`)** para la mayor dimensión
+(`566,90 mm`, tramo `> 400..630 mm`) fija como referencia general de fundición a presión en
+aleaciones ligeras `DCTG 9 = 3,6 mm` / `DCTG 10 = 5,0 mm` (Anexo A.1), planitud `GCTG 3 = 0,9 mm`
+(`> 300..1000 mm`, Anexo A.3 / Tabla 9) y sobrematerial `RMAG D = 1,5 mm` (Anexo B.1 / Tabla 12),
+limitando la pasada nominal a `≤ 1,5 mm` para no perforar la piel densa superficial HPDC.
+Para el espesor de pared (`11,50 mm` brutos en junta, tramo `> 10..16 mm`), el capítulo 9
+incrementa la clase en +1 hasta `DCTG 10 = 2,2 mm`: con disposición simétrica (`±1,10 mm`),
+el extremo inferior (`10,40 mm`, reserva `0,40 mm`) no garantizaría el saneado completo tras
+localización y planitud, por lo que **conforme a §7.2 Nota 4 se especifica disposición
+asimétrica `+1,10 / −0,40 mm`** sobre los `11,50 mm` (`s_min = 1,10 mm` desde datum `A`):
+
+| Zona de la tapa | Nominal (`mm`) | Variación entrada (`mm`) | Localización 3-2-1 (`mm`) | Alabeo / flexión (`mm`) | Saneado piel (`mm`) | Acabado (`mm`) | Margen (`mm`) | Reserva mín. recepción (`mm`) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `TAP-1`: junta axial (`N·x = 82,141`) | `1,50` | `0,40` | `0,25` | `0,25` | `0,20` | `0,15` | **`0,25`** | **`1,10`** |
+| `TAP-2`: 7 taladros radial (`Ø7 → Ø10`) | `1,50` | `0,25` | `0,25` | `0,20` | `0,20` | `0,20` | **`0,40`** | **`1,25`** |
+
+En recepción (`PC-TAP-1`), se exige **`s_min_medido − U ≥ 1,10 mm`** (`≥ 1,15 mm` con `U ≤ 0,05 mm`)
+y prenúcleos `Ø7 ≤ 7,50 mm`, sin liberación por promedio de lote.
+
+### Auditoría mecánica del amarre base, colisiones y revisión estabilizada
+
+El modelo mecánico reproducible (`scripts/calcular_mecanica_tapa.py`,
+`data/fabricacion/resultados/mecanica-tapa.json`) audita fuerzas de corte, equilibrio 6-DOF con
+rozamiento, geometría BRep de zapatas en OpenCASCADE y flexión continua sobre **53 secciones
+transversales OCCT** (`X = −349..173 mm`, `A = 2.719,1..9.306,0 mm²`,
+`I_min = 1.155.828,7 mm⁴`, `I_media = 1.418.344,9 mm⁴`, `L = 522,0 mm`, `E = 70.000 MPa` supuesto):
+
+1. **Fuerzas de corte y rigidez de barra (`ISO N1.3.C.AG`, sin medida en taller):** usando la lectura
+   ToolGuide de `R245` (`15,2 kW`, `89,3 N·m` → `Fc_tang = 1.116,25 N` a `R = 80 mm`) y una banda
+   Kienzle explícita de estudio (`mc = 0,25`, `kc1 = 700..800 N/mm²`), se obtienen `394,46..450,81 N/diente`
+   en planeado (`hm = 0,1708 mm`) y `37,01..42,29 N` (`P1`), `59,21..67,67 N` (`P2`), `14,80..16,92 N`
+   (`P3`) en mandrinado. En voladizo `D6 × L30 mm` de carburo (`580 GPa`) bajo `Fp = 0,5·Fc`, la flecha
+   pasiva de barra es `5,16 µm` (`P1`), `8,25 µm` (`P2`) y **`2,06 µm` en acabado `P3`**
+   (`4,61 µm` resultante; `5,70 µm` si fuera vástago de acero a `210 GPa`).
+2. **Equilibrio 6-DOF y rozamiento (`μ`):** el mandrinado `P2` mantiene todas las reacciones positivas
+   (`mín. 1.932,33 N`). En planeado sin rozamiento (`μ = 0`), una fuerza tangencial `Fc = ±1.116,25 N`
+   aplicada en `±Y` a `x = −435 mm` **descarga `B1` o `B2` hasta `−610,93 N`**; además, soltar `JI1`
+   antes de cerrar `JI2` abre los apoyos `A` (`sin_apriete_de_junta`). Sobre los `15.000 N` del par axial `Z`,
+   la fricción de Coulomb ofrece **`SF = 2,02`** (`μ = 0,15`, `2.250 N`) a **`SF = 3,36`** (`μ = 0,25`, `3.750 N`),
+   exigiendo secuencia solapada (`JI1 + JI2` o pinza auxiliar) durante la transferencia.
+3. **Colisión axial de zapatas `B1/B2` en el amarre base:** sobre la preforma girada `+8°`, la zapata base
+   `B1_base_D20` (`zm = 88,878 mm`) invade **`−3,263 mm`** por debajo del plano nominal de corte
+   (`zm = 82,141 mm`) con **`1,001221 cm³` de colisión volumétrica** frente al cilindro envolvente de la
+   fresa (`R = 86,444 mm`), mientras `B2_base_D12` solo conserva `+0,500 mm` axiales (`−3,500 mm` en `D20`).
+4. **Flexión estructural OCCT y rediseño estabilizado (`revision_estabilizada`):** bajo `JI1 = 7.500 N`
+   (`x = −114,1 mm`) o `JI2 = 7.500 N` (`x = −9,7 mm`) sobre el vano `A3–A2` (`522,0 mm`), el apoyo base
+   sin contrapunto flexa **`269,22 µm`** (`I_min`) / **`243,00 µm`** (`EI(x)` variable) en `JI1` y
+   **`227,47 µm`** / **`205,99 µm`** en `JI2`, superando unas cinco veces la tolerancia global de planitud
+   (`50 µm`). El rediseño **`revision_estabilizada`** desplaza `B1/XB1` a `zm = 104,0 mm` (`ym = −28,648 mm`)
+   y `B2/XB2` a `ym = 80,0, zm = 102,0 mm` (`≥ 9,859 mm` libres hasta para `Ø20×30 mm`, `0,000 cm³` de choque)
+   e incorpora **dos contrapuntos autoblocantes `Ø12 mm` (`CP1` en cara trasera `F139` en `(−83,52; −67,25; 92,141) mm`
+   y `CP2` en `F140` en `(−83,52; 112,50; 92,141) mm` máquina; `+4,0 mm` de holgura axial y `0,000 cm³` de choque)**
+   antes de aplicar `JI1/JI2`: la flecha máxima en vano cae a **`6,22 µm` (`2,97 µm` en carga)** para `JI1` y
+   **`14,69 µm` (`12,52 µm` en carga)** para `JI2` (`< 20 µm`), con reacción máxima de contrapunto `7.417,9 N`
+   (`65,59 MPa` en 1 apoyo `Ø12` o `32,79 MPa` repartidos `< 80 MPa`). El utillaje base registrado queda
+   marcado como `requiere_revision_estabilizada` antes de fabricación o liberación CAM.
 
 ## Acceso de herramientas en culata
 
@@ -545,10 +611,10 @@ de pieza conforme. La geometría CAD nominal no sustituye la metrología.
 | Cierres y laterales | Cierres: planitud 0,03 y perfil respecto de A 0,05 mm; laterales: planitud 0,05, error de posición ±0,10 mm y Ra ≤1,6 µm | Comprobar relación entre referencias antes de invertir o terminar el lateral opuesto; aplicar la cuota de incertidumbre del criterio de laterales |
 | Distribución | Perfil total 0,03 mm de las catorce caras parciales | Medir cada superficie respecto del sistema; no aceptar un alojamiento completo sin cierres |
 | Guías y cajas | Ø6,000–6,010; Ø31,000–31,020; Ø35,000–35,020 mm; coaxialidad diametral 0,030; fondo ±0,03 mm; Ra ≤0,8 µm | Medición dimensional, eje y fondo anular antes de desbarbado y lavado |
-| Tapa, junta y taladros | Junta: planitud global 0,05 mm, posición nominal N·x = 82,141 mm (±0,10 mm), Ra ≤ 1,6 µm; taladros: Ø10,00–10,15 mm (H11), posición Ø0,20 mm respecto a A\|B\|C, Ra ≤ 3,2 µm; aristas [−0,2; 0,0] mm (ISO 13715); residuo ≤ 3,0 mg/tapa (ISO 16232), metálicas < 100 µm, no metálicas < 200 µm | Calibres pasa/no pasa Ø10 en puesto, mármol y comparadores para planitud, rugosímetro en junta, inspección visual 100 % de aristas y limpieza visible; auditoría metrológica CMM (cada 20 piezas) y gravimétrica (cada 300 piezas) |
+| Tapa, junta y taladros | Junta: planitud global 0,05 mm, posición nominal N·x = 82,141 mm (±0,10 mm), Ra ≤ 1,6 µm; taladros: Ø10,000–10,090 mm (H11, ISO 286-2 +0,090/0,000), posición Ø0,20 mm respecto a A\|B\|C, Ra ≤ 3,2 µm; aristas [−0,2; 0,0] mm (ISO 13715); residuo ≤ 3,0 mg/tapa (ISO 16232), metálicas < 100 µm, no metálicas < 200 µm | Calibres pasa/no pasa Ø10 H11 en puesto, mármol y comparadores para planitud, rugosímetro en junta, inspección visual 100 % de aristas y limpieza visible; auditoría metrológica CMM (cada 20 piezas) y gravimétrica (cada 300 piezas) |
 | Limpieza final | Residuo extraíble ≤5 mg/culata y ≤3 mg/tapa; ninguna partícula metálica ≥100 µm ni otra ≥200 µm | Extracción y medida, blanco ≤10 %, recuperación ≥90 % y decaimiento ≤10 %, elegidos como criterios de estudio. Secado y películas requieren comprobación separada |
 
-El Ra ≤0,8 µm queda en el plano inferior de culata y en guías y cajas. Para los dos laterales de gases se aplica Ra ≤1,6 µm con cuota U ≤0,2 µm: el usuario confirmó el criterio ya registrado al resolver la discrepancia entre este texto y los datos. En la tapa de culata, el plano de junta mecanizado con fresa R245 recibe Ra ≤1,6 µm (U ≤0,2 µm) para garantizar el cierre estanco con la junta elastomérica, y los siete taladros mandrinados con CoroBore 824 XS reciben Ra ≤3,2 µm (U ≤0,3 µm). Son hipótesis funcionales de estudio para definir acabado e inspección en puesto; se contrastarán físicamente si se dispone de especificación OEM. Los criterios y reglas de aceptación (`data/fabricacion/estudio-fabricacion.json`) aplican banda de guarda a todos los límites: en el plano de junta se exige `medida + U ≤ 0,05 mm` en planitud y `medida + U ≤ 1,6 µm` en Ra; en los taladros, `10,00 + U ≤ diámetro ≤ 10,15 − U` mm con U ≤ 0,005 mm y posición `medida + U ≤ 0,20 mm` con U ≤ 0,02 mm. Las aristas de las 14 bocas y el contorno de junta se desbarban en intervalo [−0,20; 0,0] mm conforme a UNE-EN ISO 13715:2019, asegurando bordes sin filo cortante ni desprendimiento de virutas hacia el tren de válvulas. Para la limpieza acuosa se adopta una masa residual extraíble ≤3,0 mg/tapa (conforme a ISO 16232). Cierres, distribución y taladros de culata no reciben un Ra de familia: la tabla no se lo asigna, y copiar el de otra zona lo convertiría en objetivo.
+El Ra ≤0,8 µm queda en el plano inferior de culata y en guías y cajas. Para los dos laterales de gases se aplica Ra ≤1,6 µm con cuota U ≤0,2 µm: el usuario confirmó el criterio ya registrado al resolver la discrepancia entre este texto y los datos. En la tapa de culata, el plano de junta mecanizado con fresa R245 recibe Ra ≤1,6 µm (U ≤0,2 µm) para garantizar el cierre estanco con la junta elastomérica, y los siete taladros mandrinados con CoroBore 824 XS reciben Ra ≤3,2 µm (U ≤0,3 µm). Son hipótesis funcionales de estudio para definir acabado e inspección en puesto; se contrastarán físicamente si se dispone de especificación OEM. Los criterios y reglas de aceptación (`data/fabricacion/estudio-fabricacion.json`) aplican banda de guarda a todos los límites: en el plano de junta se exige `medida + U ≤ 0,05 mm` en planitud y `medida + U ≤ 1,6 µm` en Ra; en los taladros, `10,000 + U ≤ diámetro ≤ 10,090 − U` mm con U ≤ 0,005 mm y posición `medida + U ≤ 0,20 mm` con U ≤ 0,02 mm. Las aristas de las 14 bocas y el contorno de junta se desbarban en intervalo [−0,20; 0,0] mm conforme a UNE-EN ISO 13715:2019, asegurando bordes sin filo cortante ni desprendimiento de virutas hacia el tren de válvulas. Para la limpieza acuosa se adopta una masa residual extraíble ≤3,0 mg/tapa (conforme a ISO 16232). Cierres, distribución y taladros de culata no reciben un Ra de familia: la tabla no se lo asigna, y copiar el de otra zona lo convertiría en objetivo.
 
 ## Suministro nominal y recepción
 

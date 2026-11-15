@@ -40,6 +40,7 @@ def dimensionar_corrientes(rendimientos, dias_productivos, dias_entrega, disposi
 
 
 def calcular():
+    """Consolida la validación digital parcial de herramientas, stock, mecánica y cobertura de la tapa."""
     balance = datos.load(ROOT / "data/fabricacion/resultados/balance-tapa.json")
     config = datos.load(ROOT / "data/emplazamiento/almacenamiento-preliminar.json")
     almacen = datos.load(
@@ -95,6 +96,8 @@ def calcular():
             "data/cad/herramientas/tapa-planeado.stp",
             "scripts/validar_fabricacion_tapa.py",
             "data/fabricacion/resultados/balance-tapa.json",
+            "data/fabricacion/resultados/mecanica-tapa.json",
+            "data/definicion-piezas/resultados/cobertura-caras-tapa.json",
             "data/fabricacion/fuentes/rendimiento-produccion.json",
             "data/emplazamiento/resultados/almacenamiento-preliminar.json",
         )
@@ -104,6 +107,8 @@ def calcular():
         if fusion_presente
         else fusion_sha256_historico
     )
+    mecanica = datos.load(ROOT / "data/fabricacion/resultados/mecanica-tapa.json")
+    cobertura = datos.load(ROOT / "data/definicion-piezas/resultados/cobertura-caras-tapa.json")
     return {
         "estado": "validacion_digital_parcial_no_liberacion_del_proceso",
         "fuentes_sha256": fuentes_sha256,
@@ -158,6 +163,16 @@ def calcular():
             "revision_datum_axial": "Pose reproducible en Fusion (giro X=180°): el vértice axial más adelantado de corte de plaquitas (cota nativa z = −65,654972 mm) se coloca en el plano de corte z = 82,141 mm. Con esa pose, el frente del cuerpo (cota nativa z = −63,571094 mm) queda en z = 80,057 mm, es decir, 0,584 mm por fuera de la preforma (z = 80,641179 mm, hacia el husillo), sin contacto incidental del cuerpo. El CRP nativo z = −63,005061 mm queda en z = 79,491 mm. La exclusión radial R100 deja 7,556 mm de holgura libre calculada frente a puntas de plaquita (radio 86,444 mm) y zapata JI1 (Ø12 en z80,641 mm), superando el margen de 4 mm adoptado. Rotación continua, husillo y portafresa se reservan a CAM/taller.",
             "limite": "No simula rotación continua, husillo o portafresa ni valida el datum NC de corte; radio máximo de vértices no es certificado de envolvente de giro. El montaje exportado no incluye portafresa.",
         },
+        "mecanica_y_cobertura_resumen": {
+            "total_caras_cubiertas": cobertura["total_caras"],
+            "cobertura_2d_junta_pct": cobertura["cobertura_malla_1mm"]["cobertura_total_con_JI2_pct"],
+            "flecha_base_max_um": max(c["sin_contrapunto_Imin_um"] for c in mecanica["flexion_y_rediseno_estabilizado"]["flexion_occt"]["casos"]),
+            "flecha_rediseno_estabilizado_max_um": max(c["con_contrapunto_flecha_max_vano_var_um"] for c in mecanica["flexion_y_rediseno_estabilizado"]["flexion_occt"]["casos"]),
+            "SF_friccion_Z": [
+                mecanica["equilibrio_base_auditado"]["friccion_coulomb"]["SF_friccion_Z_mu_015"],
+                mecanica["equilibrio_base_auditado"]["friccion_coulomb"]["SF_friccion_Z_mu_025"],
+            ],
+        },
         "entrada_y_vacios_con_rechazo_hipotetico": {
             "volumen_bueno": 300000,
             "dias_apertura": dias,
@@ -172,25 +187,27 @@ def calcular():
         "aceptacion": {
             "estado": "requisitos_adoptados_ensayos_fisicos_reservados_a_taller",
             "criterios_adoptados": [
-                "siete taladros pasantes Ø10 H11 (+0,15/0 mm), localización diametral Ø0,20 mm respecto a A|B|C (ISO 1101 / 5459)",
+                "siete taladros pasantes Ø10 H11 (+0,090/0,000 mm según UNE-EN ISO 286-2, tramo >6..10 mm), localización diametral Ø0,20 mm respecto a A|B|C (ISO 1101 / 5459)",
                 "plano de junta con planitud global <= 0,05 mm y cota de mecanizado N·x = 82,141 mm (+/-0,10 mm)",
                 "rugosidad de junta Ra <= 1,6 µm y de taladros Ra <= 3,2 µm (ISO 21920)",
                 "matado de aristas [-0,20; 0,0] mm sin rebaba cortante ni penetración destructiva de junta (UNE-EN ISO 13715:2019)",
                 "residuo gravimétrico extraíble <= 3,0 mg/tapa, partículas metálicas < 100 µm y no metálicas < 200 µm (ISO 16232)",
             ],
             "controles_e_instrumentos": [
-                "100% en línea: calibres pasa/no pasa para taladros Ø10, comparador en mármol para planitud, rugosímetro en junta, inspección visual de aristas y limpieza visible",
-                "auditoría de metrología CMM cada 20 piezas para posición y planitud (300 s/muestra = 15 s/pieza equiv)",
-                "auditoría gravimétrica ISO 16232 cada 300 piezas para residuo particulado (900 s/muestra = 3 s/pieza equiv)",
+                "100% en línea: calibres pasa/no pasa para taladros Ø10 H11, comparador en mármol para planitud, rugosímetro en junta, inspección visual de aristas y limpieza visible",
+                "auditoría de metrología CMM cada 20 piezas para posición y planitud (300 s/muestra = 15 s/pieza equiv; 1.264,4 h/año)",
+                "auditoría gravimétrica ISO 16232 cada 300 piezas para residuo particulado (900 s/muestra = 3 s/pieza equiv; 252,9 h/año)",
                 "cuarentena y retención segregada de no conformes en TAP-04, sin ruta de reparación aprobada",
             ],
             "pendientes_cualificacion_industrial": [
                 "ensayos de corte en taller para verificar desgaste y ausencia de filo de aportación con plaquita 1125 en aluminio AC-46000",
-                "comprobación de rigidez y vibración bajo fuerzas dinámicas de corte",
+                "comprobación de rigidez, fricción real y contrapuntos F139/F140 bajo fuerzas dinámicas de corte",
                 "validación empírica de extracción gravimétrica y penetración de chorros/secado en NOYEN Compact 800",
                 "cronometraje en planta de las intervenciones manuales y reglajes",
             ],
             "normas_consultadas": [
+                "UNE-EN ISO 286-2 (tolerancias ISO H11 tramo >6..10 mm: +0,090/0,000 mm)",
+                "UNE-EN ISO 8062-3:2023 (N0072273: DCTG 9, GCTG 3, RMAG D y §7.2 Nota 4)",
                 "UNE-EN ISO 1101:2017 y UNE-EN ISO 5459:2024 (tolerancias geométricas y referencias)",
                 "UNE-EN ISO 13715:2019 (aristas y bordes de forma no definida)",
                 "UNE-EN ISO 21920-1/-2/-3:2023 (textura superficial y rugosidad)",
@@ -200,16 +217,17 @@ def calcular():
         "implantacion": {
             "estado": "presupuesto_no_equivalente_a_encaje_validado",
             "pendientes": [
-                "modelo de máquina y útil completo",
+                "modelo de máquina y útil completo (incl. contrapuntos y zapatas B/XB revisadas)",
                 "plano de implantación ampliado",
                 "tara, estructura y altura de retornable y estantería",
-                "capacidad conjunta de servicios y laboratorio",
+                "capacidad conjunta de servicios y laboratorio (1.517,3 h/año de auditoría de tapa)",
             ],
         },
     }
 
 
 def main():
+    """Ejecuta la consolidación de validación digital parcial de la tapa y guarda el JSON."""
     resultado = calcular()
     datos.save(
         ROOT / "data/fabricacion/resultados/validacion-tapa.json",
