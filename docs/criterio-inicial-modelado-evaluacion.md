@@ -70,10 +70,10 @@ transporte. Los layouts se tratarán como alternativas físicamente viables que
 se comparan bajo métricas comunes; no se promete ahora una optimización global
 ni una metaheurística concreta.
 
-### Modelos CAD de culata y cigüeñal
+### Modelos CAD de culata, cigüeñal y tapa de culata
 
 En el caso base se modelarán en Autodesk Fusion una preforma y una pieza final
-representativas para la culata y el cigüeñal del motor genérico. No se les
+representativas para la culata, la tapa de la culata y el cigüeñal del motor genérico. No se les
 asignará marca ni modelo comercial ni se presentarán como geometría exacta de un
 fabricante: cada dimensión tendrá fuente, derivación o supuesto identificado.
 Los archivos editables se versionarán en el repositorio junto con las
