@@ -307,7 +307,7 @@ Los nominales de la tabla (`7` centros)
 son límites inferiores de carga; no constituyen una adopción de éxito 1.
 El balance revisado da **ocho centros de tapa (512 m²)**, con 11,703 s por pieza
 de margen respecto del ciclo presupuestado y **seis operarios equivalentes en centro**
-(`324,0 s / (56,87 s × 0,85)` con fracción manual `0,85`, sin margen personal ni atención
+(`techo(303.461 × 324,0 / (5.640 × 3.600 × 0,85))`, con fracción manual `0,85`, sin margen personal ni atención
 simultánea acreditada). Como alternativa cuantificada sin activar en `balance-tapa.json`,
 el **Escenario 1 (ATC de 4 conjuntos preajustados)** reduce el ciclo a **`310,072 s`** (`311,272 s`
 ocupación, `144,0 s` manuales), bajando la dotación a **`5` nominales / `6` condicionados (`384 m²`,
@@ -326,7 +326,7 @@ puestos de control (`2..4`): 116,5 m², además de los centros.
 
 El lavado presupone 210 s por cesta de cuatro tapas y 0,6 s/pieza de
 preparación amortizada (`53,1 s/pieza` equivalente; residencia física `376,827 s` incluyendo
-`166,227 s` de espera máxima de formación de lote). Su tiempo real, la eficacia de limpieza y el secado
+`166,227 s` de espera de formación bajo la hipótesis de llegada regular indicada en la ruta). Su tiempo real, la eficacia de limpieza y el secado
 requieren contraste. Con `η = 0,9906` y `A = 0,85`, la única unidad dispone solo de **`+7,1 %` de margen**
 (`15,0 s/cesta` o `3,77 s/pieza`), y una desviación al alza en la sensibilidad `0,80×..1,35×` (`[1..2]`)
 exigiría una segunda unidad (+49 m²), sin presentarla como selección realizada. La separación de cajas
@@ -428,14 +428,14 @@ El bloque automático anterior pertenece exclusivamente al script de culata y ta
 | `desbarbado_lavado_OP120` | OP-120 | 150,60 | 75,0 | 3 | 3 | `3..4` |
 | `equilibradora_OP130` | OP-130 | 64,90 | 15,0 | 1 | 2 | `1..2` |
 | `control_final_OP140` | OP-140 (incl. 30 s brida) | 97,50 | 96,0 | 2 | 2 | `2..3` |
-| **Total línea cigüeñal** | **OP-10..OP-140** | **1.360,09** | **429,0** | **26** | **30** | **`22..40`** |
+| **Total línea cigüeñal** | **OP-10..OP-140** | **1.360,09** | **429,0** | **26** | **30** | **`24..38`** |
 
 Condiciones mecánicas y físicas de implantación para la fase de simulación y selección de máquinas:
 
-- **Cuellos de botella y reserva condicional:** `turn_mill_OP30_40_50` (`215,80 s/pz`), `rectificadora_cbn_OP90` (`191,50 s/pz`) y `centro_taladrado_OP60_110` (`173,39 s/pz`). Si `OP-90` no garantiza de forma estable `Ra ≤ 0,25 µm`, se incorpora `OP-95` superacabado (`+1` unidad condicional) sin consumir los `0,30 mm` de rectificado ni duplicar tiempo en `OP-90`.
+- **Carga y reserva condicional:** el torno `OP-20` tiene la mayor utilización estática de este parque condicionado: `55,20 / 56,872 ≈ 97,1 %` para una unidad, frente a `215,80 / (4 × 56,872) ≈ 94,9 %` para el turn-mill. El campo histórico de cuello del registro selecciona la mayor carga total, sin dividir por unidades, y no identifica esa utilización. Si `OP-90` no garantiza de forma estable `Ra ≤ 0,25 µm`, se incorpora `OP-95` superacabado (`+1` unidad condicional) sin consumir los `0,30 mm` de rectificado ni duplicar tiempo en `OP-90`.
 - **Envolventes geométricas de giro y pieza:** sólido acabado `726,70 × 152 × 160 mm` (`27,69 kg`; entrada forjada `30,413 kg`). El sólido de revolución de la preforma exige volteo mínimo libre de **Ø160 mm** sobre eje principal y **Ø248 mm** sobre ejes excéntricos de muñequilla (`z = ±44 mm`), al que deberá sumarse el voladizo radial de garras y útiles cuando se seleccionen torno y rectificadora.
 - **Segregación y manipulación:** virutas y taladrinas ferrosas de acero `42CrMo4 +QT`, vapores/extracción de inducción (`OP-70`), aceite/lodos CBN (`OP-90`) y lavado de alta presión de galerías `CIG-5` (`OP-120`, objetivo `≤ 5 mg` pieza / `≤ 1,5 mg` galerías) permanecen físicamente separados de los circuitos de aluminio de culata y tapa; tras `OP-90` el transporte y almacenamiento intermedio usan cunas no abrasivas sobre apoyos principales.
-- **Equilibrado y hornos:** `OP-80` opera por cestas de `36` piezas (`5.040,6 s/cesta` en ciclo de horno, `6.260,09 s` / `104,33 min` de residencia física total de serie); `OP-130` ejecuta medición bifásica (`≤ 15,0 g·mm/plano`) y corrección radial autorizada (`Ø8–Ø12 mm`) exclusivamente sobre los arcos exteriores `Ø160 mm` de contrapesos (`F017/F027/F055/F065` y `F029/F039/F045/F048`, ligamento `≥ 8 mm` a galerías).
+- **Equilibrado y hornos:** `OP-80` opera por cestas de `36` piezas: el ciclo es `5.040 s/cesta` y su preparación amortizada es `0,6 s/pieza`. Los `6.260,09 s` de serie del registro suman ciclos y preparaciones amortizadas; excluyen espera de formación de cesta y enfriamiento exterior y no son residencia física completa. `OP-130` ejecuta medición bifásica (`≤ 15,0 g·mm/plano`) y corrección radial autorizada (`Ø8–Ø12 mm`) exclusivamente sobre los arcos exteriores `Ø160 mm` de contrapesos (`F017/F027/F055/F065` y `F029/F039/F045/F048`, ligamento `≥ 8 mm` a galerías).
 
 ## Forma del flujo y orientación
 
@@ -501,7 +501,7 @@ las relaciones funcionales del esquema conceptual.
 entrada de culata, tapa y cigüeñal (`42CrMo4 +QT`), y exclusión del montaje del
 motor. Las tres familias disponen de ruta desarrollada y recuento de puestos
 reproducible (`recuento-puestos.json` para culata y tapa; `ruta-tiempos-ciguenal.json`
-para los `26` nominales / `30` condicionados `[22..40]` de `OP-10..OP-140`).
+para los `26` nominales / `30` condicionados `[24..38]` de `OP-10..OP-140`).
 Sus documentos dueños están enlazados en las [rutas](rutas-fabricacion.md#base-del-caso).
 **Propuestas de este paso:** tres flujos separados por familia (con segregación de
 aluminio y acero), I inicial, U como contraste, apoyos comunes condicionados y

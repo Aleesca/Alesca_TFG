@@ -301,24 +301,24 @@ flowchart TD
 
 ### Tiempos reproducibles, recursos compartidos y sensibilidad
 
-El cálculo reproducible (`scripts/calcular_ruta_ciguenal.py`, registro `data/fabricacion/resultados/ruta-tiempos-ciguenal.json`) separa tiempo de proceso, auxiliares, preparación amortizada por lote, residencia física de pieza, trabajo directo de operario y ocupación equivalente de máquina para **300.000 piezas buenas/año** en `5.640 h/año` (`takt nominal = 67,68 s`), con la misma hipótesis de calidad `η = 0,9906` (`303.461` entradas) y disponibilidad `0,85` (`takt efectivo = 56,87 s`):
+El cálculo reproducible (`scripts/calcular_ruta_ciguenal.py`, registro `data/fabricacion/resultados/ruta-tiempos-ciguenal.json`) separa tiempo de proceso, auxiliares, preparación amortizada por lote, suma convencional de ciclo y preparación, trabajo directo de operario y ocupación equivalente de máquina para **300.000 piezas buenas/año** en `5.640 h/año` (`takt nominal = 67,68 s`), con la misma hipótesis de calidad `η = 0,9906` (`303.461` entradas) y disponibilidad `0,85` (`takt efectivo = 56,87 s`):
 
 | Recurso funcional (sin duplicación) | Operaciones asignadas | Ocupación eq. (`s/pz`) | Operario (`s/pz`) | Unidades nom. | Unidades (`η, A`) | Sensibilidad `[0,80×..1,35×]` |
 | --- | --- | ---: | ---: | ---: | ---: | --- |
 | Recepción y END (`recepcion_ciguenal`) | `OP-10` | 124,50 | 110,0 | 2 | 3 | `2..3` |
 | Torno de pistas (`torno_pistas_OP20`) | `OP-20` | 55,20 | 18,0 | 1 | 1 | `1..2` |
-| Turn-mill principal (`turn_mill_OP30_40_50`) | `OP-30, OP-40, OP-50` | **215,80** | 27,0 | **4** | **4** | **`4..6` (cuello)** |
+| Turn-mill principal (`turn_mill_OP30_40_50`) | `OP-30, OP-40, OP-50` | **215,80** | 27,0 | **4** | **4** | **`4..6`** |
 | Centro de taladrado (`centro_taladrado_OP60_110`) | `OP-60, OP-110` | 173,39 | 30,0 | 3 | 4 | `3..5` |
 | Celda de inducción (`celda_induccion_OP70`) | `OP-70` | 77,20 | 15,0 | 2 | 2 | `2..2` |
-| Horno revenido 36 pz/cesta (`horno_revenido_OP80`) | `OP-80` (`5.040,6 s` pieza) | 140,60 | 10,0 | 3 | 3 | `2..4` |
+| Horno revenido 36 pz/cesta (`horno_revenido_OP80`) | `OP-80` (`5.040 s` ciclo/cesta) | 140,60 | 10,0 | 3 | 3 | `2..4` |
 | Rectificadora CBN (`rectificadora_cbn_OP90`) | `OP-90` (`OP-95` aparte si entra) | 191,50 | 18,0 | 3 | 4 | `3..5` |
 | Torno de extremos (`torno_extremos_OP100`) | `OP-100` | 68,90 | 15,0 | 2 | 2 | `1..2` |
 | Desbarbado y lavado (`desbarbado_lavado_OP120`) | `OP-120` | 150,60 | 75,0 | 3 | 3 | `3..4` |
 | Equilibradora (`equilibradora_OP130`) | `OP-130` | 64,90 | 15,0 | 1 | 2 | `1..2` |
 | Control final y protección (`control_final_OP140`) | `OP-140` (incl. `30 s` brida) | 97,50 | 96,0 | 2 | 2 | `2..3` |
-| **Total familia cigüeñal** | **`OP-10`..`OP-140`** | **1.360,09** | **429,0** | **26** | **30** | **Residencia física: `6.260,09 s` (`104,33 min`)** |
+| **Total familia cigüeñal** | **`OP-10`..`OP-140`** | **1.360,09** | **429,0** | **26** | **30** | **Suma convencional: `6.260,09 s` (`104,33 min`)** |
 
-La diferencia entre residencia física en serie (`6.260,09 s`) y ocupación equivalente de máquinas (`1.360,09 s/pieza`) procede del horno de revenido por cestas de `36` piezas (`5.040,6 s` de residencia frente a `140,60 s/pieza` de carga). Los tiempos de torneado, fresado de muñequillas, inducción, CBN y desbarbado son hipótesis explícitas de estudio: la banda `0,80×..1,35×` muestra que una variación del `+35 %` desplaza el parque condicionado de `30` a `40` unidades equivalentes, con sensibilidad máxima en el cuello `turn_mill_OP30_40_50` (`4..6`), `rectificadora_cbn_OP90` (`3..5`) y `centro_taladrado_OP60_110` (`3..5`). Si el rectificado CBN no mantiene `Ra ≤ 0,25 µm` en serie, se añade una unidad de superacabado (`OP-95 condicional`, `~40 s/pieza`, `1` puesto) sin alterar el stock de `0,30 mm`.
+La suma convencional en serie (`6.260,09 s`) incluye preparación amortizada y no incluye espera de formación de cesta ni enfriamiento exterior; no representa la residencia física completa. La diferencia respecto de la ocupación equivalente (`1.360,09 s/pieza`) procede principalmente del horno de revenido: `5.040 s` de ciclo por cesta de `36`, más `0,6 s/pieza` de preparación amortizada, frente a `140,60 s/pieza` de carga. Los tiempos son hipótesis de estudio: con la banda `0,80×..1,35×`, la suma de las unidades por recurso pasa de `30` a `38` en el extremo alto (`24` en el bajo). La mayor utilización estática del parque condicionado corresponde a `OP-20` (aproximadamente `97,1 %`), no a la mayor carga bruta del turn-mill (`94,9 %` con cuatro unidades). Si el rectificado CBN no mantiene `Ra ≤ 0,25 µm` en serie, se añade una unidad de superacabado (`OP-95 condicional`, `~40 s/pieza`, `1` puesto) sin alterar el stock de `0,30 mm`.
 
 ### Notas de soporte de proceso (inducción, brida, rectificado y superacabado)
 
