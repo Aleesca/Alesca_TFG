@@ -42,6 +42,33 @@ inventar datos. Cada tiempo debe tener un significado identificable y cada
 operación debe poder situarse en su ruta. No se exige disponer ya de una
 distribución estadística ni de ensayos físicos.
 
+### Impedimentos concretos para cerrarlo
+
+- **Atención manual de culata:** no está desglosada por operación. Identificar
+  qué tareas consumen atención y sus posibles solapes, o dejar expresamente sin
+  cuantificar las que no puedan estimarse. Sin ello no se obtiene su carga manual.
+- **Atención de cigüeñal:** los `429 s/entrada` agregados no establecen el
+  reparto por tarea ni los solapes. Conciliar ese total con las operaciones y
+  señalar los intervalos que necesiten atención simultánea; no convertirlo por
+  sí solo en número de operarios.
+- **Preparaciones:** los grupos y el lote de 20 piezas de culata son una
+  hipótesis, no eventos acreditados. Contrastar qué cambios de referencia y
+  reglajes ocupan cada recurso y evitar duplicarlos con los auxiliares. Si no
+  se pueden verificar aún, mantener la agrupación como escenario condicionado
+  y dejar identificados los reglajes o solapes sin resolver.
+- **Controles y recursos auxiliares:** desglosar, cuando sea posible, qué parte
+  de CUL-04 y OP-140 ocupa CMM, extracción u otros apoyos; identificar sus
+  frecuencias y liberación o retención. La auditoría adicional de tapa ya está
+  cuantificada aparte y no debe volver a sumarse como parte de esos ciclos.
+- **Relación entre las filas y las rutas:** completar las relaciones de
+  precedencia, recurso y lote que falten, enlazando los registros dueños y
+  dejando explícitas las ausencias. Un guion en la vista no representa cero.
+
+El ciclo de tapa puede mantenerse como preliminar condicionado. El cierre de
+esta consolidación exige que los vacíos anteriores estén identificados y que
+sus consecuencias sean visibles; no exige presentar estimaciones sin respaldo
+como mediciones ni esperar su validación industrial.
+
 ## 2. Revisar el balance estático conjunto
 
 La [vista del balance](../docs/distribucion-planta.md#recuento-nominal-de-puestos)
@@ -79,6 +106,33 @@ compartidos, hipótesis y limitaciones. Debe permitir explicar qué recursos
 condicionan la producción objetivo y qué queda pendiente. El resultado es de
 estudio: no acredita por sí solo la producción dinámica ni la viabilidad final
 de la implantación.
+
+### Impedimentos concretos para cerrarlo
+
+- **Carga manual conjunta:** faltan el desglose de culata y la conciliación de
+  tareas y solapes de cigüeñal indicados en el paso 1. Sin ellos no puede
+  calcularse una necesidad conjunta de atención ni comprobar concurrencias;
+  la carga de tapa no resuelve la de las otras familias.
+- **Capacidad de apoyos compartidos:** falta sumar las cargas compatibles de
+  las tres familias por equipo y disponer de una capacidad de estudio por CMM,
+  extracción y demás apoyo aplicable. Los `1.264,4 h/año` de CMM y
+  `252,9 h/año` de extracción de tapa son cargas adicionales, no capacidad
+  disponible ni carga total. Sin los desgloses de CUL-04 y OP-140 no puede
+  cerrarse el margen de esos apoyos.
+- **Recepción de cigüeñal:** sigue separada de la recepción común de culata y
+  tapa. Antes de agregarla hay que justificar compatibilidad y reparto de
+  recursos; hasta entonces mantener recursos separados, sin presumir capacidad
+  libre ni sumar las recepciones como si compartieran el mismo puesto.
+- **Preparaciones y ocupaciones:** comprobar la hipótesis de agrupación de
+  culata y la equivalencia de criterios de carga entre familias, incluido el
+  lavado por lote. Si persisten incertidumbres, dar el balance como condicionado
+  y mostrar qué márgenes o recuentos cambian; no considerarlo validado.
+
+La base nominal ya utilizada es de 300.000 piezas buenas por familia,
+303.461 entradas bajo la hipótesis de calidad, 5.640 h/año y disponibilidad
+0,85. Reproducirla y comprobar su aplicación una sola vez; no tratar su
+confirmación como un dato todavía ausente. La variabilidad estocástica y la
+validación industrial quedan fuera de estos dos pasos.
 
 ## Base documental y límites de estos encargos
 
