@@ -132,8 +132,8 @@ def test_mecanica_tapa_colision_base_y_revision_estabilizada():
     ]
 
 
-def test_balance_tapa_sin_nulos_recepcion_210_escenarios_y_cmm():
-    """El balance de tapa elimina nulos, fija 210 s en culata, escenarios 0..3 y carga CMM."""
+def test_balance_tapa_sin_nulos_recepcion_255_escenarios_y_cmm():
+    """El balance incluye la preparación de recepción de culata una sola vez."""
     bal = _datos_sqlite.load(ROOT / "data/fabricacion/resultados/balance-tapa.json")
     assert bal["estado_ciclo_activo"] == "ciclo_preliminar_no_liberado"
     assert _sin_nulos(bal["escenarios"])
@@ -142,8 +142,10 @@ def test_balance_tapa_sin_nulos_recepcion_210_escenarios_y_cmm():
     assert _sin_nulos(bal["comparativa_escenarios_TAP_01"])
 
     for esc in bal["escenarios"]:
-        assert esc["recepcion_comun"]["carga_anterior_s_pieza_familia"] == 210.0
-        assert esc["recepcion_comun"]["carga_con_tapa_s_por_juego_de_familias"] == 300.6
+        assert esc["recepcion_comun"]["carga_anterior_s_pieza_familia"] == 255.0
+        assert esc["recepcion_comun"]["carga_con_tapa_s_por_juego_de_familias"] == 345.6
+        assert esc["recepcion_comun"]["incremento_puestos_nominal"] == 2
+        assert esc["recepcion_comun"]["incremento_puestos_con_perdidas"] == 2
 
     comp = {c["escenario"]: c for c in bal["comparativa_escenarios_TAP_01"]}
     assert set(comp) == {0, 1, 2, 3}

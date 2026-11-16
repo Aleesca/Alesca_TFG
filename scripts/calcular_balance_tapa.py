@@ -206,6 +206,7 @@ def main():
     ruta_cul = datos.load(ROOT / "data/fabricacion/tiempos-ruta-estudio.json")
     cul_r_carga_s = next(
         op["residencia_s_pieza"] / op["piezas_simultaneas"]
+        + op["preparacion_s_lote"] / op["piezas_lote_preparacion"]
         for op in ruta_cul["operaciones"]
         if op["id"] == "CUL-R"
     )
