@@ -809,7 +809,7 @@ publica cesta de esas dimensiones y cuerpo exterior 3.800×2.600×2.950 mm;
 no publica un ciclo que valide los 210 s propuestos. Se prevé transferir la
 cesta apoyada en carro, sin atribuir una elevación manual del lote al operario.
 Con llegada regular, la espera máxima de formación es tres intervalos
-entre tapas (`166,227 s` en `56,87 s` de takt efectivo con `η = 0,9906, A = 0,85`);
+entre tapas (`166,227 s` para una llegada regular con intervalo `443,272 / 8 = 55,409 s`);
 no se añade esa espera a la ocupación de la lavadora, pero sí computa en la
 residencia física total en serie (**`1.238,593 s`** = `20,64 min`).
 
@@ -867,7 +867,7 @@ Para `300.000` buenas/año (`303.461` entradas con `η = 0,9906`), apertura `5.6
 
 | Operación | Ocupación eq. (`s/pz`) | Residencia física (`s/pz`) | Operario (`s/pz`) | Unidades nom. | Unidades (`η, A`) | Sensibilidad `[0,80×..1,35×]` | Superficie (`m²`) |
 | --- | ---: | ---: | ---: | ---: | ---: | --- | ---: |
-| `TAP-R` | `90,600` | `90,600` | `90,000` | `2` | `2` *(en común: 6)* | `2..3` | `21,0` *(incremento `10,5`)* |
+| `TAP-R` | `90,600` | `90,600` | `90,000` | `2` | `2` *(en común: 7)* | `2..3` | `21,0` *(incremento `21,0`)* |
 | `TAP-01` (`ciclo_preliminar_no_liberado`) | **`443,272`** | `443,272` | `324,000` | **`7`** | **`8`** | **`7..11`** | **`512,0`** |
 | `TAP-02` | `192,295` | `192,295` | `191,995` | `3` | `4` | `3..5` | `36,0` |
 | `TAP-03` (lote `4`) | `53,100` | `376,827` | `20,000` | `1` | `1` *(+7,1 % margen)* | `1..2` | `49,0` |
@@ -879,7 +879,7 @@ El baseline activo mantiene el Escenario 0 (`7` nominales / `8` condicionados, `
 | Escenario `TAP-01` | Estado | Ciclo (`s`) | Ocupación (`s`) | Manual (`s`) | CNCs nom / cond | Superficie (`m²`) | Alcance técnico |
 | :---: | --- | ---: | ---: | ---: | :---: | ---: | --- |
 | **0 (Activo)** | **`ciclo_preliminar_no_liberado`** | **`442,072`** | **`443,272`** | **`324,0`** | **`7 / 8`** | **`512`** | 1 cabezal + cambios/reglajes manuales (`amarres` base con salvedades). |
-| 1 | Cuantificado (sin activar) | `310,072` | `311,272` | `144,0` | `5 / 6` | `384` *(−128)* | ATC `4` conjuntos preajustados (`−180 s` manual, `+48 s` ATC); `3` operarios/centro. |
+| 1 | Cuantificado (sin activar) | `310,072` | `311,272` | `144,0` | `5 / 6` | `384` *(−128)* | ATC `4` conjuntos preajustados (`−180 s` manual, `+48 s` ATC); `3` equivalentes manuales para el conjunto de centros. |
 | 2 | Cuantificado (sin activar) | `260,072` | `261,272` | `84,0` | `4 / 5` | `320` *(−192)* | ATC `4` conjuntos + doble actuador automático `JI1/JI2` solapado. |
 | 3 | Cuantificado (sin activar) | `248,072` | `249,272` | `60,0` | `4 / 5` | `320` *(−192)* | Escenario 2 + palpado por sonda (`12 s`) + contrapuntos `CP1/CP2` (`F139/F140`). |
 

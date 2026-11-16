@@ -354,7 +354,7 @@ de margen respecto del ciclo presupuestado y **seis operarios equivalentes en ce
 simultánea acreditada). Como alternativa cuantificada sin activar en `balance-tapa.json`,
 el **Escenario 1 (ATC de 4 conjuntos preajustados)** reduce el ciclo a **`310,072 s`** (`311,272 s`
 ocupación, `144,0 s` manuales), bajando la dotación a **`5` nominales / `6` condicionados (`384 m²`,
-`−128 m²` y `3` operarios/centro)**.
+`−128 m²` y `3` equivalentes de trabajo manual para el conjunto de centros)**.
 
 El recurso funcional sigue siendo un centro con cuna a 8°, recorridos de
 800×700×500 mm y mesa para pieza y útil; en la ingeniería de amarre será obligatorio incorporar la
