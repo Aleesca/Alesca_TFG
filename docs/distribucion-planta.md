@@ -237,6 +237,35 @@ máquina seleccionada.
 
 ## Recuento nominal de puestos
 
+La vista conjunta `scripts/vista_balance_fabricacion.py` reúne los recursos de
+los dos resultados vigentes y calcula su utilización y margen respecto del
+parque condicionado, sin crear un segundo registro. Se ejecuta con
+`scripts/uv.ps1 run --locked python scripts/vista_balance_fabricacion.py`
+en PowerShell o `scripts/uv.sh run --locked python scripts/vista_balance_fabricacion.py`
+en Unix. Usa `303.461` entradas por familia y `5.640 h` con disponibilidad
+`0,85`: capacidad unitaria `56,872 s/entrada`; margen = unidades por esta
+capacidad menos carga. Las entradas ya incluyen la reserva de calidad y no
+deben dividirse otra vez por η. La disponibilidad se aplica una sola vez.
+Todas las entradas recorren todas las etapas como presupuesto conservador.
+
+Con estos datos el lavado de culata usa aproximadamente `99,64 %` de tres
+unidades y conserva `0,616 s/entrada`; el centro de culata usa `99,05 %` de
+45 y el banco `98,47 %` de cinco. Esos valores excluyen la preparación de
+culata y no acreditan capacidad dinámica. La tapa y el cigüeñal sí incluyen
+su preparación; por tanto, la clasificación entre familias está condicionada
+por esa diferencia. La recepción de culata y tapa se agrega antes del techo;
+la de cigüeñal permanece separada hasta acreditar compatibilidad y reparto.
+
+La atención manual no equivale al número de máquinas. Para tapa se conservan
+`324 s/entrada` en el centro y los tiempos manuales de sus operaciones finales;
+para cigüeñal el registro suma `429 s/entrada`, con reparto y solapes por
+verificar. Culata no dispone de un desglose manual completo. El laboratorio
+recibe al menos las cargas adicionales de tapa descritas más abajo; CUL-04 y
+OP-140 ya incluyen controles y no desglosan qué parte ocupa cada equipo común.
+No hay capacidad total acreditada por CMM, extracción u otros apoyos y no
+puede cerrarse su margen sin ese desglose. Estos pendientes y el criterio de
+preparación impiden dar por cerrado el balance conjunto.
+
 El recuento incorpora la [ruta nominal de culata](rutas-fabricacion.md#culata),
 con la preforma PF-CUL-J, las huellas funcionales completas y el plato
 funcional Ø63. No consume el desahogo del escenario anterior.

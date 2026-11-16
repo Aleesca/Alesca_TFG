@@ -1,0 +1,25 @@
+"""Comprueba el margen sobre recursos y la base de producción compartida."""
+
+from pathlib import Path
+import sys
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+import almacen_datos as datos
+import vista_balance_fabricacion as balance
+
+
+def test_margen_condicionado_y_recepcion_agrupada():
+    recuento, ciguenal = [datos.load(balance.ROOT / ruta) for ruta in (balance.RECUENTO, balance.CIG)]
+    filas = {fila[0]: fila for fila in balance.filas(recuento, ciguenal)}
+    assert filas["recepcion"][1:3] == (300.6, 6)
+    assert filas["lavadora_culata"][3] == pytest.approx(0.615664, abs=0.001)
+    assert filas["torno_pistas_OP20"][4] > filas["turn_mill_OP30_40_50"][4]
+
+
+def test_rechaza_calendarios_distintos():
+    recuento, ciguenal = [datos.load(balance.ROOT / ruta) for ruta in (balance.RECUENTO, balance.CIG)]
+    ciguenal["programa"]["horas_nominales_anuales"] += 1
+    with pytest.raises(ValueError, match="calendarios"):
+        balance.filas(recuento, ciguenal)

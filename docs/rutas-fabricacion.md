@@ -322,6 +322,13 @@ Las esperas de formación de lote y enfriamiento no se suman a la ocupación.
 La auditoría adicional de tapa figura aparte en `balance-tapa.json` y la de
 `OP-140` ya está incluida sin desglose: no se deben sumar como cargas iguales.
 
+Como referencia para completar ese criterio, la cualificación profesional
+`UC0593_3`, recogida en el anexo IV de la [Orden PRA/1879/2016](https://www.boe.es/eli/es/o/2016/12/09/pra1879),
+contempla la puesta a punto junto con la operación y la máquina al calcular
+tiempos. Es un criterio de competencia profesional, no una regla que establezca
+el número de reglajes de esta ruta ni una campaña de 20 piezas. La agrupación
+de preparaciones requiere identificar los eventos reales y sus recursos.
+
 ### Tiempos reproducibles, recursos compartidos y sensibilidad
 
 El cálculo reproducible (`scripts/calcular_ruta_ciguenal.py`, registro `data/fabricacion/resultados/ruta-tiempos-ciguenal.json`) separa tiempo de proceso, auxiliares, preparación amortizada por lote, suma convencional de ciclo y preparación, trabajo directo de operario y ocupación equivalente de máquina para **300.000 piezas buenas/año** en `5.640 h/año` (`takt nominal = 67,68 s`), con la misma hipótesis de calidad `η = 0,9906` (`303.461` entradas) y disponibilidad `0,85` (`takt efectivo = 56,87 s`):
