@@ -89,9 +89,10 @@ Consultar selectivamente los registros canónicos siguiendo la
 citados en esos documentos pertenecen al almacén SQLite; no se deben recrear
 como archivos sueltos.
 
-El estudio de variabilidad se mantiene en
-[intenciones-tiempos.md](intenciones-tiempos.md) como asunto separado. Estos dos
-pasos no seleccionan distribuciones, no ejecutan Montecarlo ni desarrollan la
+El [criterio de variabilidad de tiempos](../docs/criterio-inicial-modelado-evaluacion.md#variabilidad-de-los-tiempos-de-fabricación)
+sitúa su estudio en la fase estocástica posterior a la verificación determinista,
+sin bloquear estos dos pasos ni exigir esperar mediciones de taller. Estos
+encargos no seleccionan distribuciones, no ejecutan Montecarlo ni desarrollan la
 simulación. Tampoco cierran buffers, transporte o layout, seleccionan equipos,
 abren montaje y ensayo del motor ni encargan redacción de la memoria.
 

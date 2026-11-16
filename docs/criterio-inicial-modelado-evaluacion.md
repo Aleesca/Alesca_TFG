@@ -100,6 +100,52 @@ no un segundo modelo independiente. Las distribuciones se elegirán por fenómen
 y evidencia para llegadas, procesos, transporte, fallos y reparación. Poisson
 solo se empleará cuando su variable y sus supuestos sean adecuados.
 
+### Variabilidad de los tiempos de fabricación
+
+**Estado:** pendiente para la fase estocástica. La elección de distribuciones
+y parámetros no bloquea la consolidación de entradas, el balance estático ni
+la verificación determinista del modelo. Se retomará después de esos pasos,
+al concretar qué decisiones de capacidad, colas o buffers necesitan representar
+variación entre ciclos; no queda condicionada a esperar mediciones de taller
+que este TFG no contempla obtener.
+
+Los tiempos nominales de las [rutas de fabricación](rutas-fabricacion.md)
+combinan cálculos, recomendaciones técnicas y supuestos; no constituyen series
+de ciclos medidos. Antes del balance corresponde comprobar qué incluye cada
+tiempo y corregir inconsistencias relevantes. Adoptar después un nominal como
+media de una distribución exigirá declarar esa hipótesis.
+
+Al preparar la fase estocástica se distinguirán la incertidumbre de la media
+estimada y la variación entre repeticiones de una misma operación. Se separarán
+corte automático, atención manual, procesos por lote y operaciones condicionales,
+sin imponer una dispersión común. Averías, preparación, rechazos y formación de
+lotes se tratarán sin duplicar efectos incluidos en otras entradas. Las bandas
+de sensibilidad del dimensionado no son desviaciones estándar ni intervalos
+de confianza.
+
+La distribución de Poisson para recuentos no determina una lognormal de tiempos.
+No se ha elegido una distribución ni un coeficiente de variación. Si se
+encuentran datos externos de operaciones repetidas, habrá que comprobar su
+comparabilidad y qué componentes temporales contienen. Si no son transferibles,
+se podrán plantear escenarios explícitos de variabilidad y estudiar su efecto,
+sin presentarlos como una calibración empírica de esta planta ni como una
+variabilidad media de la industria.
+
+Se conservan dos referencias para orientar esa revisión posterior:
+
+- [Armillotta, *On the role of complexity in machining time estimation*](https://d-nb.info/1230382232/34):
+  la regresión se construye sobre tiempos estimados de piezas diferentes. Su
+  dispersión y su error de predicción no proporcionan la desviación entre ciclos
+  repetidos de una misma operación. Sirve como antecedente sobre estimación de
+  tiempos, no como fuente directa de esa desviación.
+- [Martinez y colaboradores, *Production Data Set for five-Axis CNC Milling with multiple Changeovers*](https://pmc.ncbi.nlm.nih.gov/articles/PMC12185752/):
+  contiene repeticiones y registros de mecanizado y cambios de preparación en
+  laboratorio para tres productos. Es un candidato para examinar, separando
+  fases comparables; no aporta parámetros ya adoptados para culata, tapa o
+  cigüeñal.
+
+### Implementación y comportamiento del modelo
+
 Python será la plataforma principal del modelo reproducible. Simio queda como
 ampliación opcional para contraste o visualización si está disponible y aporta
 valor. En Python se usará un diseño híbrido: objetos para entidades con identidad
