@@ -298,6 +298,14 @@ Como contraste, contar cada preparación de las seis filas del centro daría
 `300 s/pieza` y 50 centros condicionados; el recuento anterior excluía toda
 preparación y daba 45. Ninguno es una cota general demostrada.
 
+La vista conjunta muestra también la sensibilidad del centro de culata con
+`0,8×..1,5×` sobre el ciclo repetitivo y los `150 s/pieza` de preparación
+agrupada fijos: `39..70` centros condicionados. El punto adicional `1,35×`
+da `63` centros. Mantener fija la preparación es una hipótesis, no un dato
+medido. Las bandas de tapa y cigüeñal usan `0,8×..1,35×` sobre la carga que
+incluye preparación; por tanto, sus extremos no son directamente equivalentes.
+Estas bandas no son distribuciones de probabilidad.
+
 <!-- recuento-puestos:inicio -->
 | Puesto | Operaciones | Carga equivalente, s/pieza | Límite nominal | Hipótesis calidad y disponibilidad |
 | --- | --- | ---: | ---: | ---: |

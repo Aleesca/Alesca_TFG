@@ -27,3 +27,10 @@ def test_rechaza_calendarios_distintos():
     ciguenal["programa"]["horas_nominales_anuales"] += 1
     with pytest.raises(ValueError, match="calendarios"):
         balance.filas(recuento, ciguenal)
+
+
+def test_sensibilidad_culata_no_escala_preparacion():
+    recuento, ciguenal = [datos.load(balance.ROOT / ruta) for ruta in (balance.RECUENTO, balance.CIG)]
+    escenarios = balance.sensibilidad_centro_culata(recuento, ciguenal)
+    assert [fila[2] for fila in escenarios] == [39, 48, 63, 70]
+    assert escenarios[0][1] == pytest.approx(2534.874 * 0.8 + 150)
