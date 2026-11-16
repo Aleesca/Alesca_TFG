@@ -70,5 +70,5 @@ y [bloqueos de SQLite](https://www.sqlite.org/howtocorrupt.html).
 
 La tarea histórica TFG-ActualizarIndiceFabricacion, si está instalada, ahora
 solo comprueba la base; ya no es necesaria para mantener resultados al día.
-Se puede deshabilitar en el Programador de tareas. El instalador conserva el
-nombre por compatibilidad. No se ha modificado ninguna tarea del sistema.
+Se puede deshabilitar en el Programador de tareas. Se conservan los ejecutables
+de la tarea mientras siga instalada. No se ha modificado ninguna tarea del sistema.
