@@ -299,6 +299,29 @@ flowchart TD
     PC8 -- No conforme --> Q3[Retención de calidad: rechazar o re-lavar si procede]
 ```
 
+### Consulta común de tiempos
+
+La vista `scripts/vista_entradas_fabricacion.py` consulta directamente los
+resultados canónicos de las tres familias. Se ejecuta desde la raíz con
+`scripts/uv.ps1 run --locked python scripts/vista_entradas_fabricacion.py`
+en PowerShell o `scripts/uv.sh run --locked python scripts/vista_entradas_fabricacion.py`
+en Unix. Cada fila indica su origen y puntero; el orden de impresión no define
+precedencias, que se consultan en los diagramas de ruta de este documento.
+
+La columna de ciclo es por estación o lote; la carga es por pieza. En culata
+la carga excluye la preparación mostrada, como el recuento vigente; en tapa y
+cigüeñal la incluye. La preparación no debe sumarse otra vez. Los 20 por lote
+de culata son una hipótesis del cálculo, no una campaña demostrada: falta
+determinar qué preparaciones por fila son eventos independientes en amarres
+compartidos. Las cifras de atención de culata no están desglosadas y un guion
+no significa cero. La tapa es un ciclo preliminar no liberado; las cifras de
+operario de cigüeñal y su solape requieren aclaración. Las rutas y los registros
+dueños contienen el detalle de controles, supuestos, retenciones y recursos
+auxiliares; la vista no sustituye esos antecedentes ni determina personal.
+Las esperas de formación de lote y enfriamiento no se suman a la ocupación.
+La auditoría adicional de tapa figura aparte en `balance-tapa.json` y la de
+`OP-140` ya está incluida sin desglose: no se deben sumar como cargas iguales.
+
 ### Tiempos reproducibles, recursos compartidos y sensibilidad
 
 El cálculo reproducible (`scripts/calcular_ruta_ciguenal.py`, registro `data/fabricacion/resultados/ruta-tiempos-ciguenal.json`) separa tiempo de proceso, auxiliares, preparación amortizada por lote, suma convencional de ciclo y preparación, trabajo directo de operario y ocupación equivalente de máquina para **300.000 piezas buenas/año** en `5.640 h/año` (`takt nominal = 67,68 s`), con la misma hipótesis de calidad `η = 0,9906` (`303.461` entradas) y disponibilidad `0,85` (`takt efectivo = 56,87 s`):
