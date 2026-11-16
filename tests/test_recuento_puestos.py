@@ -6,6 +6,7 @@ from decimal import Decimal
 from pathlib import Path
 
 import almacen_datos as _datos_sqlite
+import pytest
 from calcular_ciclo_tapa import calcular as ciclo_tapa
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -35,12 +36,24 @@ def test_cada_operacion_ocupa_un_solo_puesto():
         "TAP-04",
     }
     filas = {f["recurso"]: f for f in calculo["puestos"]}
-    assert filas["recepcion"]["unidades_nominales"] == 5
+    assert filas["recepcion"]["unidades_nominales"] == 6
     assert set(filas["recepcion"]["operaciones"]) == {"CUL-R", "TAP-R"}
-    assert filas["recepcion"]["residencia_equivalente_s_pieza"] == 300.6
+    assert filas["recepcion"]["residencia_equivalente_s_pieza"] == 345.6
     assert filas["centro_tapa"]["unidades_nominales"] == 7
-    assert filas["centro_culata"]["unidades_nominales"] == 38
-    assert filas["centro_culata"]["residencia_equivalente_s_pieza"] == 2534.874
+    assert filas["centro_culata"]["unidades_nominales"] == 40
+    assert filas["centro_culata"]["residencia_equivalente_s_pieza"] == 2684.874
+    grupos = {p["caso"]: p for p in calculo["preparaciones_culata_hipotesis"] if p["recurso"] == "centro_culata"}
+    assert grupos["CUL-A"]["operaciones"] == ["CUL-01.2", "CUL-01.3", "CUL-01.4"]
+    assert grupos["CUL-CIERRES"]["operaciones"] == ["CUL-01.5G", "CUL-01.5C"]
+    assert sum(g["preparacion_amortizada_s_pieza"] for g in grupos.values()) == 150
+
+
+def test_grupos_de_preparacion_exigen_revision_si_cambia_el_lote():
+    _, datos = resultado()
+    operacion = next(op for op in datos["ruta"]["operaciones"] if op["id"] == "CUL-01.3")
+    operacion["piezas_lote_preparacion"] = 40
+    with pytest.raises(ValueError, match="Preparaciones incompatibles"):
+        MOD.calcular(**datos)
 
 
 def test_lote_y_redondeo_son_suficientes_y_minimos():
@@ -64,9 +77,9 @@ def test_superficie_culata_con_bandas_sin_duplicar_parques():
     area = calculo["superficie_centros_culata"]
     assert area["modulo_m"] == [8, 8]
     assert area["modulo_m2"] == 64
-    assert area["total_nominal_m2"] == 2432
-    assert area["unidades_sensibilidad"] == 45
-    assert area["total_sensibilidad_m2"] == 2880
+    assert area["total_nominal_m2"] == 2560
+    assert area["unidades_sensibilidad"] == 48
+    assert area["total_sensibilidad_m2"] == 3072
 
 
 def test_calidad_y_disponibilidad_no_se_aplican_dos_veces():

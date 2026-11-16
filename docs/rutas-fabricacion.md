@@ -308,12 +308,13 @@ en PowerShell o `scripts/uv.sh run --locked python scripts/vista_entradas_fabric
 en Unix. Cada fila indica su origen y puntero; el orden de impresión no define
 precedencias, que se consultan en los diagramas de ruta de este documento.
 
-La columna de ciclo es por estación o lote; la carga es por pieza. En culata
-la carga excluye la preparación mostrada, como el recuento vigente; en tapa y
-cigüeñal la incluye. La preparación no debe sumarse otra vez. Los 20 por lote
-de culata son una hipótesis del cálculo, no una campaña demostrada: falta
-determinar qué preparaciones por fila son eventos independientes en amarres
-compartidos. Las cifras de atención de culata no están desglosadas y un guion
+La columna de ciclo es por estación o lote; la carga es por pieza. En esta
+vista de origen la carga de culata excluye la preparación mostrada; el recuento
+la añade una vez por grupo explícito de operaciones, mientras que las cargas
+de tapa y cigüeñal ya la incluyen. No debe sumarse dos veces. Los 20 por lote
+de culata y la agrupación de reglajes son hipótesis de estudio, no hechos
+demostrados; el [recuento](distribucion-planta.md#recuento-nominal-de-puestos)
+explica el criterio y sus límites. Las cifras de atención de culata no están desglosadas y un guion
 no significa cero. La tapa es un ciclo preliminar no liberado; las cifras de
 operario de cigüeñal y su solape requieren aclaración. Las rutas y los registros
 dueños contienen el detalle de controles, supuestos, retenciones y recursos
@@ -908,12 +909,13 @@ son la referencia numérica de residencia y ocupación por recurso. Culata
 consume CUL-01.3 con PF-CUL-J. No se suman de nuevo subtotales históricos.
 
 Cada fila separa corte, aproximación, cambios, manipulación y control.
-La preparación se amortiza por lote, sin descontar agrupaciones no definidas.
+El registro conserva preparación por fila; el recuento agrupa los reglajes
+compartidos como hipótesis explícita y los prorratea por campaña.
 La sensibilidad 0,8–1,5 explora duración y no cubre errores de modelo o colisiones.
 Quedan fuera colas, retención y transporte interpuesto sin definir.
 Sumar residencias de recursos distintos no produce una cadencia de planta.
 El [recuento de puestos](distribucion-planta.md#recuento-nominal-de-puestos)
-incluye la preparación amortizada de tapa, pero no la de culata.
+incluye la preparación amortizada de tapa y la preparación agrupada de culata.
 Mantiene los términos abiertos y no selecciona equipos.
 
 Reproducción de los tiempos desde las entradas guardadas:

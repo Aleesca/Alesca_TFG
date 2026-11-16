@@ -5,15 +5,16 @@ la base común que permita estudiar después el funcionamiento de la planta.
 La intención es aprovechar las rutas y los recuentos existentes, comprobar que
 sus cifras se pueden utilizar juntas y dejar claras sus condiciones y límites.
 
-Este archivo plantea dos pasos para ejecutar en encargos separados. Su redacción
-no significa que la consolidación ni el balance estén realizados. El paso 2
-parte de las entradas revisadas en el paso 1.
+Las vistas comunes y la hipótesis de preparación de culata ya están incorporadas
+en los documentos dueños. Permanecen pendientes las comprobaciones indicadas a
+continuación; el balance todavía no está cerrado.
 
 ## 1. Consolidar las entradas existentes
 
-Quiero reunir las entradas de las tres familias en una tabla común, trazable a
-sus registros dueños. Antes de crear otro registro, habrá que comprobar si basta
-con una vista de las entradas existentes para evitar mantener copias divergentes.
+La [vista común](../docs/rutas-fabricacion.md#consulta-común-de-tiempos) consulta
+los registros dueños sin mantener otra copia. Falta completar sus relaciones y
+desgloses cuando existan datos suficientes, especialmente atención manual,
+recursos auxiliares, controles compartidos y condiciones de liberación.
 
 Para cada operación y recurso interesa identificar:
 
@@ -36,15 +37,16 @@ Una entrada condicionada puede conservarse como escenario; no debe pasar a
 presentarse como tiempo medido o proceso industrial liberado. Los datos que
 falten se dejarán identificados, indicando qué cálculo impiden o condicionan.
 
-**Resultado de este paso:** una tabla o vista común con referencias a las
-entradas canónicas, las diferencias resueltas y los pendientes que afecten al
-balance. Cada tiempo debe tener un significado identificable y cada operación
-debe poder situarse en su ruta. No se exige disponer ya de una distribución
-estadística ni de ensayos físicos.
+**Pendiente de este paso:** completar las relaciones y límites de la vista sin
+inventar datos. Cada tiempo debe tener un significado identificable y cada
+operación debe poder situarse en su ruta. No se exige disponer ya de una
+distribución estadística ni de ensayos físicos.
 
 ## 2. Revisar el balance estático conjunto
 
-Con las entradas anteriores, quiero comprobar si el dimensionado nominal de las
+La [vista del balance](../docs/distribucion-planta.md#recuento-nominal-de-puestos)
+reproduce cargas y márgenes condicionados de las tres familias. Con las entradas
+anteriores, queda por comprobar si el dimensionado nominal de las
 tres familias es coherente bajo una misma base de producción. No se trata de
 volver a definir todo el mecanizado, sino de revisar las cargas ya calculadas y
 sus efectos al compartir servicios.

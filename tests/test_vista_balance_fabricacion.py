@@ -13,8 +13,8 @@ import vista_balance_fabricacion as balance
 def test_margen_condicionado_y_recepcion_agrupada():
     recuento, ciguenal = [datos.load(balance.ROOT / ruta) for ruta in (balance.RECUENTO, balance.CIG)]
     filas = {fila[0]: fila for fila in balance.filas(recuento, ciguenal)}
-    assert filas["recepcion"][1:3] == (300.6, 6)
-    assert filas["lavadora_culata"][3] == pytest.approx(0.615664, abs=0.001)
+    assert filas["recepcion"][1:3] == (345.6, 7)
+    assert filas["lavadora_culata"][3] == pytest.approx(27.487552, abs=0.001)
     assert filas["torno_pistas_OP20"][4] > filas["turn_mill_OP30_40_50"][4]
     assert ciguenal["resumen_pieza"]["recurso_cuello_de_botella"] == max(
         ciguenal["puestos_funcionales"],

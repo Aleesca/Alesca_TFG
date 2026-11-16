@@ -248,12 +248,11 @@ capacidad menos carga. Las entradas ya incluyen la reserva de calidad y no
 deben dividirse otra vez por η. La disponibilidad se aplica una sola vez.
 Todas las entradas recorren todas las etapas como presupuesto conservador.
 
-Con estos datos el lavado de culata usa aproximadamente `99,64 %` de tres
-unidades y conserva `0,616 s/entrada`; el centro de culata usa `99,05 %` de
-45 y el banco `98,47 %` de cinco. Esos valores excluyen la preparación de
-culata y no acreditan capacidad dinámica. La tapa y el cigüeñal sí incluyen
-su preparación; por tanto, la clasificación entre familias está condicionada
-por esa diferencia. La recepción de culata y tapa se agrega antes del techo;
+Con la preparación de culata incluida según la hipótesis descrita abajo, el
+centro usa aproximadamente `98,35 %` de 48 unidades y conserva `44,977 s`
+por entrada. El centro de tapa usa `97,42 %` de ocho y el torno de pistas
+del cigüeñal `97,06 %` de uno. Estos valores no acreditan capacidad dinámica.
+La recepción de culata y tapa se agrega antes del techo;
 la de cigüeñal permanece separada hasta acreditar compatibilidad y reparto.
 
 La atención manual no equivale al número de máquinas. Para tapa se conservan
@@ -263,8 +262,8 @@ verificar. Culata no dispone de un desglose manual completo. El laboratorio
 recibe al menos las cargas adicionales de tapa descritas más abajo; CUL-04 y
 OP-140 ya incluyen controles y no desglosan qué parte ocupa cada equipo común.
 No hay capacidad total acreditada por CMM, extracción u otros apoyos y no
-puede cerrarse su margen sin ese desglose. Estos pendientes y el criterio de
-preparación impiden dar por cerrado el balance conjunto.
+puede cerrarse su margen sin ese desglose. Estos pendientes y la validación de
+las preparaciones impiden dar por cerrado el balance conjunto.
 
 El recuento incorpora la [ruta nominal de culata](rutas-fabricacion.md#culata),
 con la preforma PF-CUL-J, las huellas funcionales completas y el plato
@@ -279,19 +278,34 @@ referencia común la menor apertura, **5.640 h/año**, equivalente a
 ni modifica el estudio de emplazamiento.
 
 Para cada puesto se suma la residencia de las operaciones que lo ocupan y
-se divide entre las piezas simultáneas de su ciclo. El número es
+se divide entre las piezas simultáneas de su ciclo; se añade la preparación
+amortizada de cada grupo de culata. El número es
 `techo(300.000 × residencia equivalente / (5.640 × 3.600))`.
 Se suman antes del redondeo las recepciones de culata y tapa del recurso común.
 En bancos y control, «unidades» significa puestos equivalentes; no número de operarios.
 
+Para culata se adopta como hipótesis de estudio un reglaje para cada uno de
+los grupos explícitos `CUL-R`, `CUL-01.1`, `CUL-01.2/.3/.4`, `CUL-01.5G/.5C`,
+`CUL-02`, `CUL-03` y `CUL-04`. Los dos grupos de varias operaciones conservan
+respectivamente el amarre `CUL-A` y la localización `CUL-CIERRES`; cambios,
+indexado y controles por pieza siguen en sus ciclos. Se supone que cada
+preparación ocupa el recurso y no está ya incluida en auxiliares. Se prorratea
+la cifra del registro sobre 20 piezas: en centro son `45 + 45 + 60 = 150 s`
+por pieza, adicionales a `2.534,874 s`. Ni el número de reglajes ni el lote
+son mediciones; requieren validación CAM y de taller. El prorrateo continuo
+no cuenta lotes parciales ni demuestra una secuencia viable entre máquinas.
+Como contraste, contar cada preparación de las seis filas del centro daría
+`300 s/pieza` y 50 centros condicionados; el recuento anterior excluía toda
+preparación y daba 45. Ninguno es una cota general demostrada.
+
 <!-- recuento-puestos:inicio -->
 | Puesto | Operaciones | Carga equivalente, s/pieza | Límite nominal | Hipótesis calidad y disponibilidad |
 | --- | --- | ---: | ---: | ---: |
-| Recepción común de culata y tapa | CUL-R, TAP-R | 300,600 | 5 | 6 |
-| Centro de culata | CUL-01.1, CUL-01.2, CUL-01.3, CUL-01.4, CUL-01.5G, CUL-01.5C | 2534,874 | 38 | 45 |
-| Banco de desbarbado de culata | CUL-02 | 280,000 | 5 | 5 |
-| Lavado de culata | CUL-03 | 170,000 | 3 | 3 |
-| Control final de culata | CUL-04 | 660,000 | 10 | 12 |
+| Recepción común de culata y tapa | CUL-R, TAP-R | 345,600 | 6 | 7 |
+| Centro de culata | CUL-01.1, CUL-01.2, CUL-01.3, CUL-01.4, CUL-01.5G, CUL-01.5C | 2684,874 | 40 | 48 |
+| Banco de desbarbado de culata | CUL-02 | 310,000 | 5 | 6 |
+| Lavado de culata | CUL-03 | 200,000 | 3 | 4 |
+| Control final de culata | CUL-04 | 705,000 | 11 | 13 |
 | Centro de tapa | TAP-01 (ciclo preliminar condicionado) | 443,272 | 7 | 8 |
 | Banco de desbarbado de tapa | TAP-02 | 192,295 | 3 | 4 |
 | Lavado de tapa (lote de cuatro) | TAP-03 | 53,100 | 1 | 1 |
@@ -307,7 +321,7 @@ incluye la protección y salida de tapa.
 El recuento anterior es la referencia nominal del centro de culata.
 La hipótesis propia de calidad es η = 0,9906, extrapolada del caso Toyota
 por decisión del alumno. Con disponibilidad 0,85 de estudio, el centro de
-culata requiere 45 unidades y 2.880 m² de módulo local.
+culata requiere 48 unidades y 3.072 m² de módulo local bajo esta hipótesis.
 El centro funcional es vertical con indexador A paralelo a la longitud
 de culata: acceso superior y orientación +90°/−90° para laterales, más
 las posiciones de las guías/cajas en su amarre invertido. Se reservan
@@ -370,12 +384,13 @@ sitúan junto a la detección. Laboratorio, herramientas, redes y residuos
 reciben cargas adicionales que deben dimensionarse explícitamente; compartir función no prueba capacidad libre.
 La viruta de AC-46000 (`0,2015 kg/pieza`, `~61,1 t/año` sobre `303.461` entradas) conserva su segregación de las otras aleaciones.
 
-Recepción suma las cargas de culata y tapa antes de redondear: 210 s de
-culata y 90,6 s de tapa dan 300,6 s por juego en `recuento-puestos.json`.
-El recuento común resulta en cinco puestos nominales y seis con pérdidas,
-usando el mismo rendimiento. Se reserva
-solo el incremento de tapa con módulo de 10,5 m²,
-sin duplicar recepción. **El laboratorio compartido asume una carga adicional de
+Recepción suma las cargas de culata y tapa antes de redondear: 255 s de
+culata (incluidos 45 de preparación) y 90,6 s de tapa dan 345,6 s por juego
+en `recuento-puestos.json`. El recuento común resulta en seis puestos nominales y siete con pérdidas,
+usando el mismo rendimiento. Frente a cinco puestos condicionados para culata
+sola, el incremento es de dos puestos: `21 m²` con módulo de `10,5 m²` por
+puesto, sin duplicar la recepción de culata. Es una reserva de estudio, no un
+encaje validado. **El laboratorio compartido asume una carga adicional de
 `15 s/pieza` en CMM (c/20 piezas) y `3 s/pieza` en extracción (c/300 piezas), equivalentes a
 `1.264,4 h/año` de CMM y `252,9 h/año` de extracción gravimétrica (`1.517,3 h/año` totales)**;
 no es una carga marginal y su absorción junto con culata y cigüeñal no está demostrada sin dotación dedicada.
@@ -427,8 +442,8 @@ Se asigna como hipótesis de proyecto un cuerpo de centro e indexador de
 son 1,5 m a cada lado y 2 m delante/detrás. El módulo es **8×8 m = 64 m²**;
 no se aplica un multiplicador de superficie ni se atribuye esta caja a
 un fabricante. Los resultados de recuento-puestos.json (`data/fabricacion/resultados/recuento-puestos.json`)
-dan **2.432 m² para el límite nominal de 38 centros** y **2.880 m² para
-45 centros** con las hipótesis propias de calidad y disponibilidad.
+dan **2.560 m² para el límite nominal de 40 centros** y **3.072 m² para
+48 centros** con las hipótesis propias de preparación, calidad y disponibilidad.
 Incluyen cuerpo, acceso, servicio y carga locales. Se cuentan aparte
 bancos, lavado, control, almacenes y pasillos troncales. La antigua
 referencia espacial MAG no se suma como otro parque de CUL-01.

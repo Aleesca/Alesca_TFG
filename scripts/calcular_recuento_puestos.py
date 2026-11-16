@@ -26,6 +26,10 @@ NOMBRES = {
     "control_tapa": "Control y protección de tapa",
 }
 VOLUMEN = 300_000
+PREPARACIONES_CULATA = (
+    ("CUL-R",), ("CUL-01.1",), ("CUL-01.2", "CUL-01.3", "CUL-01.4"),
+    ("CUL-01.5G", "CUL-01.5C"), ("CUL-02",), ("CUL-03",), ("CUL-04",),
+)
 
 
 def decimal(value):
@@ -55,12 +59,28 @@ def calcular(ruta, tapa, calendario, operaciones, balance_tapa):
         raise ValueError("Se requiere el calendario BASE de V300000")
     horas = min(c["horas_nominales"] for c in calendarios)
     grupos = {}
+    preparaciones = []
+    operaciones_culata = {op["id"]: op for op in ruta["operaciones"]}
+    ids_preparacion = [identificador for grupo in PREPARACIONES_CULATA for identificador in grupo]
+    if len(ids_preparacion) != len(set(ids_preparacion)) or set(ids_preparacion) != set(operaciones_culata):
+        raise ValueError("Revisar los grupos de preparación de culata")
     for op in ruta["operaciones"]:
         grupo = grupos.setdefault(
             op["recurso"], {"operaciones": [], "carga": Decimal(0)}
         )
         grupo["operaciones"].append(op["id"])
         grupo["carga"] += decimal(op["residencia_s_pieza"]) / op["piezas_simultaneas"]
+    for ids in PREPARACIONES_CULATA:
+        ops = [operaciones_culata[identificador] for identificador in ids]
+        claves = {(op["recurso"], op["caso"], op["preparacion_s_lote"], op["piezas_lote_preparacion"]) for op in ops}
+        if len(claves) != 1:
+            raise ValueError(f"Preparaciones incompatibles en {ids}; revisar agrupación")
+        recurso, caso, tiempo, lote = claves.pop()
+        importe = decimal(tiempo) / decimal(lote)
+        grupos[recurso]["carga"] += importe
+        preparaciones.append({"recurso": recurso, "caso": caso, "preparacion_s_lote": tiempo,
+                              "piezas_lote_preparacion": lote, "preparacion_amortizada_s_pieza": float(importe),
+                              "operaciones": list(ids)})
     puesto = tapa["puesto_estudio"]
     residencia_tapa = sum(map(decimal, puesto["residencias_filas_s"]))
     if residencia_tapa != decimal(puesto["residencia_total_s"]):
@@ -119,7 +139,8 @@ def calcular(ruta, tapa, calendario, operaciones, balance_tapa):
         "piezas_buenas_anuales_por_familia": VOLUMEN,
         "horas_nominales_comunes": horas,
         "intervalo_objetivo_s": horas * 3600 / VOLUMEN,
-        "formula": "techo(300000 * carga_por_recurso / (3600 * horas_nominales)); CUL excluye preparación; tapa según su balance",
+        "formula": "techo(300000 * carga_por_recurso / (3600 * horas_nominales)); CUL incluye una preparación por grupo explícito, prorrateada en 20 piezas; tapa según su balance",
+        "preparaciones_culata_hipotesis": preparaciones,
         "puestos": filas,
         "superficie_centros_culata": {
             "procedencia": "Hipotesis espacial de proyecto, no dimensiones de una maquina seleccionada.",
@@ -137,7 +158,7 @@ def calcular(ruta, tapa, calendario, operaciones, balance_tapa):
         },
         "limites": [
             "Apertura BASE nominal más exigente entre los calendarios existentes; no elige emplazamiento ni actualiza sus resultados.",
-            "Nominales como límites inferiores; segunda dotación con η=0.9906 y disponibilidad 0.85 de diseño, sin factor adicional de velocidad. Todas las entradas recorren todas las etapas como presupuesto conservador. Los puestos manuales son equivalentes de recurso, no plantilla. CUL excluye preparación; tapa incluye preparación por campaña de 1000.",
+            "Nominales como límites inferiores; segunda dotación con η=0.9906 y disponibilidad 0.85 de diseño, sin factor adicional de velocidad. Todas las entradas recorren todas las etapas como presupuesto conservador. Los puestos manuales son equivalentes de recurso, no plantilla. CUL supone que cada preparación por grupo explícito ocupa el recurso y no está incluida en los auxiliares; se prorratea en 20 piezas, sin modelar lotes parciales. No es una medición ni demuestra que no haya reajustes. Tapa incluye preparación por campaña de 1000.",
             "CUL-01.3 usa las huellas funcionales completas de escape y admision, la preforma de juntas y cuatro pasadas de estudio con plato funcional de 63 mm; no consume los 12 s del desahogo antiguo ni el tiempo rectangular de ToolGuide.",
             "Tapa: lavado de 210 s por lote de cuatro. Recepción común suma CUL-R y TAP-R antes del techo. Tiempos de tapa son hipótesis condicionadas a validación y a las envolventes de herramienta y útil.",
             "Las unidades de bancos y controles son puestos equivalentes, no máquinas seleccionadas ni operarios. No se fijan cajas en metros, superficies, transporte o montaje.",
