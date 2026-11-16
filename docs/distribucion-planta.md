@@ -246,6 +246,9 @@ en Unix. Usa `303.461` entradas por familia y `5.640 h` con disponibilidad
 `0,85`: capacidad unitaria `56,872 s/entrada`; margen = unidades por esta
 capacidad menos carga. Las entradas ya incluyen la reserva de calidad y no
 deben dividirse otra vez por η. La disponibilidad se aplica una sola vez.
+En concreto, la capacidad usa `5.640 × 3.600 × 0,85 / 303.461`;
+no se reduce otra vez la carga ni el calendario efectivo. Una simulación
+posterior debe evitar descontar de nuevo esas pérdidas ya incorporadas.
 Todas las entradas recorren todas las etapas como presupuesto conservador.
 
 Con la preparación de culata incluida según la hipótesis descrita abajo, el
@@ -257,13 +260,47 @@ la de cigüeñal permanece separada hasta acreditar compatibilidad y reparto.
 
 La atención manual no equivale al número de máquinas. Para tapa se conservan
 `324 s/entrada` en el centro y los tiempos manuales de sus operaciones finales;
-para cigüeñal el registro suma `429 s/entrada`, con reparto y solapes por
-verificar. Culata no dispone de un desglose manual completo. El laboratorio
+para cigüeñal los `operario_s` de las 14 operaciones ya suman los
+`429 s/entrada` de `trabajo_operario_directo_s_pieza`. No hay intervalos de
+atención simultánea: esa suma no se convierte en dotación. En culata,
+`tiempos-ruta-estudio.json` no tiene campos de atención ni de solape;
+`auxiliares_s` no es atención y no permite calcular su carga manual.
+No puede calcularse la necesidad conjunta de atención ni comprobarse la
+concurrencia entre familias; los datos de tapa no resuelven esa carencia. El laboratorio
 recibe al menos las cargas adicionales de tapa descritas más abajo; CUL-04 y
 OP-140 ya incluyen controles y no desglosan qué parte ocupa cada equipo común.
 No hay capacidad total acreditada por CMM, extracción u otros apoyos y no
 puede cerrarse su margen sin ese desglose. Estos pendientes y la validación de
 las preparaciones impiden dar por cerrado el balance conjunto.
+
+La vista reproduce las cargas y recuentos vigentes sin diferencias que
+requieran sustituirlos. Todos los márgenes del parque condicionado son
+positivos bajo sus hipótesis. Los candidatos limitantes por utilización son
+el centro de culata, el centro de tapa y el torno de pistas OP-20; sus
+márgenes son respectivamente `44,977`, `11,703` y `1,672 s/entrada`.
+La lavadora de tapa conserva `3,772 s/entrada` con una unidad (93,4 % de uso).
+Estos márgenes son capacidad equivalente restante frente a la carga, no
+tiempos de espera admisibles ni capacidad libre de servicios compartidos.
+La recepción común conserva `345,6 s` por juego y siete unidades
+(margen `52,503 s`); `recepcion_ciguenal`, `124,5 s` por entrada y tres
+unidades (margen `46,116 s`). No se suman ni se presume capacidad transferible.
+
+La auditoría de tapa añade `1.264,4 h/año` de CMM y `252,9 h/año` de
+extracción, según `balance-tapa.json#/auditoria_compartida_hipotesis`, donde
+`capacidad_libre_acreditada` es falso. Son cargas adicionales de tapa,
+no carga total ni capacidad disponible. Sin el reparto de CUL-04 y OP-140,
+las cargas compatibles totales y la capacidad por equipo, el margen de
+esos apoyos queda abierto. No se suma otra vez esa auditoría dentro de
+los ciclos de control.
+
+El balance es condicionado, no validado. El lote agrupado de 20 de culata,
+la campaña de 1.000 de tapa y los `lote_prep` de 200 o 1.000 de cigüeñal
+no son criterios equivalentes; tampoco el lavado de tapa en lotes de cuatro
+y el de culata pieza a pieza. La preparación agrupada no acredita una sola
+ocupación por grupo ni sus solapes. Las filas no tienen campo de precedencia:
+su orden en la vista no define la ruta. Este resultado de estudio no acredita
+producción dinámica ni viabilidad de la implantación; no activa automatización
+ni cambios de ruta y no cierra buffers, transporte o layout.
 
 El recuento incorpora la [ruta nominal de culata](rutas-fabricacion.md#culata),
 con la preforma PF-CUL-J, las huellas funcionales completas y el plato
