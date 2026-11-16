@@ -321,7 +321,10 @@ def main():
         })
 
     # Cuellos de botella y totales
-    cuello = max(puestos, key=lambda p: p["carga_equivalente_s_pieza"])
+    cuello = max(
+        puestos,
+        key=lambda p: p["carga_equivalente_s_pieza"] / p["unidades_condicionadas_eta_A"],
+    )
     payload = {
         "alcance": "Balance nominal reproducible de ruta OP-10..OP-140 para el cigüeñal; tiempos de corte/inducción/CBN/desbarbado son hipótesis explícitas de estudio sujetas a validación.",
         "fuentes": {
@@ -350,6 +353,8 @@ def main():
             "total_unidades_equivalentes_condicionadas": sum(p["unidades_condicionadas_eta_A"] for p in puestos),
             "recurso_cuello_de_botella": cuello["recurso"],
             "carga_cuello_s_pieza": cuello["carga_equivalente_s_pieza"],
+            "criterio_cuello": "Mayor carga por unidad del parque condicionado, con igual disponibilidad y calendario; candidato estático, no capacidad dinámica.",
+            "limite_residencia": "Suma de ciclos y preparación amortizada; no incluye espera de formación de cesta ni enfriamiento exterior.",
         },
         "operaciones": operaciones,
         "puestos_funcionales": puestos,
@@ -361,7 +366,7 @@ def main():
     }
     datos.save(DEST, payload, ensure_ascii=False, indent=2)
     print(f"Guardado {DEST.relative_to(ROOT).as_posix()}")
-    print(f"Residencia fisica total: {payload['resumen_pieza']['residencia_pieza_total_s']} s ({payload['resumen_pieza']['residencia_pieza_total_min']} min) | Ocupacion eq.: {payload['resumen_pieza']['ocupacion_equivalente_total_s_pieza']} s")
+    print(f"Suma convencional de ciclos y preparacion: {payload['resumen_pieza']['residencia_pieza_total_s']} s ({payload['resumen_pieza']['residencia_pieza_total_min']} min) | Ocupacion eq.: {payload['resumen_pieza']['ocupacion_equivalente_total_s_pieza']} s")
     for p in puestos:
         print(
             f"  {p['recurso']:26s} | ops={','.join(p['operaciones']):18s} | {p['carga_equivalente_s_pieza']:7.2f} s/pz | "

@@ -16,6 +16,10 @@ def test_margen_condicionado_y_recepcion_agrupada():
     assert filas["recepcion"][1:3] == (300.6, 6)
     assert filas["lavadora_culata"][3] == pytest.approx(0.615664, abs=0.001)
     assert filas["torno_pistas_OP20"][4] > filas["turn_mill_OP30_40_50"][4]
+    assert ciguenal["resumen_pieza"]["recurso_cuello_de_botella"] == max(
+        ciguenal["puestos_funcionales"],
+        key=lambda p: p["carga_equivalente_s_pieza"] / p["unidades_condicionadas_eta_A"],
+    )["recurso"]
 
 
 def test_rechaza_calendarios_distintos():
