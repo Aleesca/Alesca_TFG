@@ -80,7 +80,8 @@ y la estimación inicial de planeado (`data/fabricacion/fuerzas-planeado-prelimi
 conservan sus entradas y límites. Catálogo no significa propiedad medida,
 equipo elegido ni fuerza completa del caso. Las operaciones y tiempos de la
 tapa están en su apartado; los subtotales preliminares (`data/fabricacion/subtotales-tiempos-preliminares.json`)
-son antecedentes y no se suman a la ruta vigente.
+son antecedentes y no se suman a la ruta vigente. Su cálculo se conserva en el
+historial Git.
 
 ## Culata
 
@@ -470,8 +471,7 @@ para esta pieza ni acredita el mecanizado de sus codos.
 
 Como cribado previo se había comparado en Fusion una red de tres cilindros rectos Ø5 mm
 por cada comunicación, con dos entradas por las bocas originales y una entrada
-diagonal adicional (`data/definicion-piezas/resultados/candidata-taladros-ciguenal-fusion.json`,
-`scripts/evaluar_taladros_rectos_ciguenal_fusion.py` y `scripts/registrar_taladros_rectos_ciguenal.py`). Ese ensayo prolongaba `200 mm` la diagonal hasta abrir salidas no admisibles sobre muñequillas acabadas y sobre el cilindro `Ø72 mm` de contrapeso `F014`, y su suma de `5.804,000 mm³` no descontaba el relleno de los codos originales.
+diagonal adicional (`data/definicion-piezas/resultados/candidata-taladros-ciguenal-fusion.json`). El código del ensayo se conserva en el historial Git. Ese ensayo prolongaba `200 mm` la diagonal hasta abrir salidas no admisibles sobre muñequillas acabadas y sobre el cilindro `Ø72 mm` de contrapeso `F014`, y su suma de `5.804,000 mm³` no descontaba el relleno de los codos originales.
 
 Sobre el estado realmente taladrado (semiacabado `Ø64,8 / Ø60,8 mm` derivado de `preforma-ciguenal-reservas-axiales.step`), la comprobación BRep en Fusion (`scripts/evaluar_concesion_galerias_ciguenal_fusion.py` y `scripts/registrar_concesion_galerias_ciguenal.py`, registro `data/definicion-piezas/resultados/concesion-galerias-ciguenal-fusion.json`) cierra la frontera de `CIG-5` en dos pasos:
 

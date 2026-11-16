@@ -25,7 +25,6 @@ def test_productores_escriben_y_consumidores_leen_sin_json(tmp_path, monkeypatch
     datos._validated.clear()
     flows = (
         ("calcular_ocupacion_lavado.py", "ocupacion-lavado-preliminar.json"),
-        ("calcular_subtotales_tiempos_fabricacion.py", "subtotales-tiempos-preliminares.json"),
         ("calcular_ruta_completa.py", "tiempos-ruta-estudio.json"),
     )
     for script, name in flows:
