@@ -308,10 +308,11 @@ en PowerShell o `scripts/uv.sh run --locked python scripts/vista_entradas_fabric
 en Unix. Cada fila indica su origen y puntero; el orden de impresión no define
 precedencias, que se consultan en los diagramas de ruta de este documento.
 
-La columna de ciclo es por estación o lote; la carga es por pieza. En esta
-vista de origen la carga de culata excluye la preparación mostrada; el recuento
-la añade una vez por grupo explícito de operaciones, mientras que las cargas
-de tapa y cigüeñal ya la incluyen. No debe sumarse dos veces. Los 20 por lote
+La primera tabla muestra el ciclo físico por estación o lote y su carga por
+pieza, siempre sin preparación. La segunda identifica cada preparación por
+grupo y su reparto hipotético por pieza; el recuento la suma una sola vez.
+Los grupos compartidos de culata no reparten el reglaje entre sus operaciones.
+No debe sumarse la preparación de nuevo. Los 20 por lote
 de culata y la agrupación de reglajes son hipótesis de estudio, no hechos
 demostrados; el [recuento](distribucion-planta.md#recuento-nominal-de-puestos)
 explica el criterio y sus límites. Las cifras de atención de culata no están desglosadas y un guion

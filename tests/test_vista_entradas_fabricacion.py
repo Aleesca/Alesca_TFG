@@ -11,11 +11,25 @@ import vista_entradas_fabricacion as vista
 
 
 def test_vista_reproduce_cargas_y_separa_lotes():
-    registros = [datos.load(vista.ROOT / ruta) for ruta in (vista.CUL, vista.TAP, vista.CIG)]
-    por_id = {fila[1]: fila for fila in vista.filas(*registros)}
+    registros = [datos.load(vista.ROOT / ruta) for ruta in (vista.CUL, vista.TAP, vista.CIG, vista.RECUENTO)]
+    operaciones, grupos = vista.filas(*registros)
+    por_id = {fila[1]: fila for fila in operaciones}
     assert len(por_id) == 29
-    assert por_id["CUL-R"][5:10] == (210, None, 900, 20, 45)
-    assert por_id["TAP-01"][5] == pytest.approx(443.272)
-    assert por_id["TAP-03"][3:7] == pytest.approx((210, 4, 53.1, 20))
-    assert por_id["OP-80"][3:7] == pytest.approx((5040, 36, 140.6, 10))
+    assert por_id["CUL-R"][5:7] == (210, None)
+    assert por_id["TAP-01"][5] == pytest.approx(442.072)
+    assert por_id["TAP-03"][3:7] == pytest.approx((210, 4, 52.5, 20))
+    assert por_id["OP-80"][3:7] == pytest.approx((5040, 36, 140, 10))
+    assert len({por_id[x][7] for x in ("CUL-01.2", "CUL-01.3", "CUL-01.4")}) == 1
+    assert sum(g[6] for g in grupos if g[0] == "CUL" and g[2] == "centro_culata") == 150
+    for recurso, carga in (("centro_culata", 2684.874), ("centro_tapa", 443.272), ("horno_revenido_OP80", 140.6)):
+        ciclo = sum(op[5] for op in operaciones if op[2] == recurso)
+        preparacion = sum(g[6] for g in grupos if g[2] == recurso)
+        assert ciclo + preparacion == pytest.approx(carga)
     assert all("#/" in fila[-1] for fila in por_id.values())
+
+
+def test_rechaza_grupo_desactualizado():
+    registros = [datos.load(vista.ROOT / ruta) for ruta in (vista.CUL, vista.TAP, vista.CIG, vista.RECUENTO)]
+    registros[0]["operaciones"][0]["piezas_lote_preparacion"] += 1
+    with pytest.raises(ValueError, match="desactualizado"):
+        vista.filas(*registros)
