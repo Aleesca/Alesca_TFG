@@ -555,6 +555,17 @@ atribuye menor recorrido, menos transportes ni superioridad económica a
 ninguna. Las cajas de 120 × 100 m y 150 × 80 m siguen siendo hipótesis de la
 envolvente: este contraste no demuestra el encaje de una I o una U en ellas.
 
+Los esquemas I y U comparan relaciones de recorrido. No sitúan cada puesto,
+apoyo o buffer, y de ellos no se deriva un tiempo de transporte ni un número
+de medios. El almacén conserva una plantilla geométrica anterior en
+`data/emplazamiento/envolvente-planta-preliminar.json`, con estado
+`antecedente_distribuido_con_stock_recepcion_950_no_programa_vigente`, que no
+representa el programa vigente. Sus coordenadas y superficies no son distancias
+de estas alternativas. Sumar los módulos locales ya escritos y los presupuestos
+de almacén no demuestra que las cajas de 12.000 m² basten o no basten: los
+módulos incluyen sus bandas de servicio, esos presupuestos no cierran la
+superficie total y faltan huellas de puestos.
+
 Todavía no puede afirmarse una orientación cardinal óptima porque no hay
 parcela elegida. Se propone resolverla por este orden:
 

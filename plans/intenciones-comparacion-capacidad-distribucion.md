@@ -11,9 +11,10 @@ El trabajo se realizará por pasos:
    [criterio](../docs/criterio-inicial-modelado-evaluacion.md). Siguen abiertos
    los umbrales, la regla de decisión y las alternativas exactas de capacidad
    y de layout.
-2. **Definir las alternativas I/U:** situar puestos, apoyos y buffers; comprobar
-   superficies, accesos, segregación de flujos y recorridos. Derivar tiempos y
-   necesidades de transporte a partir de esos esquemas.
+2. **Definir las alternativas I/U:** la comparación funcional está en la
+   [distribución en planta](../docs/distribucion-planta.md). Sigue bloqueada la
+   situación de puestos, apoyos y buffers y, con ella, cualquier tiempo o
+   necesidad cuantificada de transporte.
 3. **Plantear cambios de capacidad:** ajustar máquinas paralelas, atención del
    personal, medios de transporte y almacenamiento intermedio según las
    limitaciones observadas, identificando datos e hipótesis de cada propuesta.
