@@ -34,7 +34,8 @@ El resultado esperado es un modelo ampliado y reproducible, escenarios trazables
 y una comparación que identifique qué factores y configuraciones condicionan
 la producción y la continuidad del sistema.
 
-Las referencias de partida son el [modelo determinista](../scripts/simulacion_determinista.py),
+Las referencias de partida son el
+[modelo determinista](../scripts/simulacion_determinista/simulacion_determinista.py),
 sus [pruebas](../tests/test_simulacion_determinista.py), el
 [criterio de modelado y variabilidad](../docs/criterio-inicial-modelado-evaluacion.md)
 y la [distribución en planta](../docs/distribucion-planta.md).

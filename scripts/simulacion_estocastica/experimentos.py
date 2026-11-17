@@ -9,7 +9,7 @@ descontar.
 
 from __future__ import annotations
 
-import simulacion_determinista as determinista
+from simulacion_determinista import simulacion_determinista as determinista
 
 from .escenarios import (
     HIPOTESIS_CV_CICLO_BAJA,

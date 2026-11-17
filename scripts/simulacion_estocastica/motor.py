@@ -11,7 +11,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from heapq import heappush
 
-import simulacion_determinista as determinista
+from simulacion_determinista import simulacion_determinista as determinista
 
 from .escenarios import MAX_EVENTOS, Politica, validar_politica
 from .muestreo import duracion, exige_ciclo, exige_fallo, exponencial

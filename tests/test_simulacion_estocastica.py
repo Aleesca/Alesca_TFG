@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-import simulacion_determinista as det
+from simulacion_determinista import simulacion_determinista as det
 from simulacion_estocastica.escenarios import (
     HIPOTESIS_CV_CICLO_BAJA,
     FalloExplicito,

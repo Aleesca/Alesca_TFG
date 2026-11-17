@@ -18,7 +18,7 @@ from pathlib import Path
 
 import almacen_datos as datos
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 CUL = "data/fabricacion/tiempos-ruta-estudio.json"
 TAP = "data/fabricacion/resultados/balance-tapa.json"
 CIG = "data/fabricacion/resultados/ruta-tiempos-ciguenal.json"

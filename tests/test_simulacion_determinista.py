@@ -2,7 +2,7 @@
 
 import pytest
 
-import simulacion_determinista as sim
+from simulacion_determinista import simulacion_determinista as sim
 
 
 def _paso(recurso, proceso, piezas=1, preparacion=0, lote=1, grupo="g"):
