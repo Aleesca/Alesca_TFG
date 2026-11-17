@@ -72,6 +72,16 @@ class Recuperacion:
     deficit_final: int
 
 
+def critico_ic95(n: int) -> float:
+    """Valor crítico bilateral al 95 % para ``n`` réplicas."""
+    if n < 2:
+        raise ValueError("critico")
+    grados = n - 1
+    if grados < len(_T95):
+        return _T95[grados]
+    return 1.96
+
+
 def estimar(valores: list[float]) -> Estimacion:
     if not valores:
         raise ValueError("sin replicas")
@@ -80,9 +90,7 @@ def estimar(valores: list[float]) -> Estimacion:
     if n == 1:
         return Estimacion(media, n, 0.0, None, None)
     desviacion = statistics.stdev(valores)
-    grados = n - 1
-    critico = _T95[grados] if grados < len(_T95) else 1.96
-    mitad = critico * desviacion / math.sqrt(n)
+    mitad = critico_ic95(n) * desviacion / math.sqrt(n)
     return Estimacion(media, n, desviacion, media - mitad, media + mitad)
 
 

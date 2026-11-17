@@ -102,12 +102,14 @@ solo se empleará cuando su variable y sus supuestos sean adecuados.
 
 ### Variabilidad de los tiempos de fabricación
 
-**Estado:** pendiente para la fase estocástica. La elección de distribuciones
-y parámetros no bloquea la consolidación de entradas, el balance estático ni
-la verificación determinista del modelo. Se retomará después de esos pasos,
-al concretar qué decisiones de capacidad, colas o buffers necesitan representar
-variación entre ciclos; no queda condicionada a esperar mediciones de taller
-que este TFG no contempla obtener.
+**Estado:** la ventana reproducible está en
+[campana.py](../scripts/simulacion_estocastica/campana.py). Son 540 entradas
+por familia, planta vacía y vaciado, con el parque condicionado y el intervalo
+efectivo. No calibra una distribución. El año de 303461 entradas y el
+contraste de 9000 quedan fuera del tope de 2000 piezas de esa capa. La
+elección de una distribución de planta no bloquea el balance estático ni la
+verificación determinista, y no depende de mediciones de taller que este TFG
+no contempla obtener.
 
 Los tiempos nominales de las [rutas de fabricación](rutas-fabricacion.md)
 combinan cálculos, recomendaciones técnicas y supuestos; no constituyen series
@@ -124,12 +126,40 @@ de sensibilidad del dimensionado no son desviaciones estándar ni intervalos
 de confianza.
 
 La distribución de Poisson para recuentos no determina una lognormal de tiempos.
-No se ha elegido una distribución ni un coeficiente de variación. Si se
-encuentran datos externos de operaciones repetidas, habrá que comprobar su
-comparabilidad y qué componentes temporales contienen. Si no son transferibles,
-se podrán plantear escenarios explícitos de variabilidad y estudiar su efecto,
-sin presentarlos como una calibración empírica de esta planta ni como una
+No se ha elegido una distribución ni un coeficiente de variación para la planta.
+La ventana aplica, como hipótesis, la lognormal de ciclo ya implementada con
+coeficientes 0,10 y 0,30, el mismo coeficiente en todos los tramos, y un fallo
+explícito de la unidad 0 del centro de culata desde la residencia en serie de
+la culata y durante la carga de modelo de ese puesto. La preparación no varía.
+Esos escenarios no separan corte, atención manual, lote y operación
+condicional, y no repiten la disponibilidad ni la calidad ya contenidas en el
+parque y en el intervalo. Si se encuentran datos externos de operaciones
+repetidas, habrá que comprobar su comparabilidad y qué componentes temporales
+contienen. Si no son transferibles, el efecto se estudia con escenarios
+explícitos, sin presentarlos como calibración de esta planta ni como
 variabilidad media de la industria.
+
+Con la semilla 20261116 el caso sin variación termina las 540 piezas de cada
+familia a los 38643,838 s. La estancia media es 4257,919 s en culata, 1346,394 s
+en tapa y 9144,001 s en cigüeñal. El trabajo en curso medio, con el llenado y
+el vaciado, es 59,499, 18,814 y 127,776 piezas. La utilización de reloj del
+centro de culata es 0,781621; la del banco, 0,721978; la de la lavadora,
+0,698688, y la de metrología, 0,757808. Ese reloj incluye el arranque en vacío
+y el vaciado, así que no sustituye la utilización del balance estático. Nueve
+réplicas, fijadas por la estancia del cigüeñal, dejan la semiamplitud de ese
+escenario de coeficiente 0,30 dentro del 5 % de la media del piloto. La
+estancia media con coeficiente 0,10 es 4323,201 s, 1379,841 s y 9412,344 s; con
+0,30 es 4417,175 s, 1516,339 s y 10134,852 s. La proporción de réplicas cuya
+estancia no supera la de referencia es, con 0,10, nula en culata y 1/9 en tapa
+y cigüeñal; con 0,30 es nula en las tres. El fallo ocupa el intervalo
+[3854,874, 6539,748) s y la reparación acumulada es 2684,874 s. La absorción
+del atraso queda en 26543,787 s, 6594,682 s y 10744,762 s, con déficit final
+nulo. El retorno de ritmo por huecos iguales al takt se observa en culata a
+los 8008,966 s. En tapa y cigüeñal no se observa: el indicador exige
+separaciones idénticas al intervalo y esas salidas van en cestas. El detalle
+se reproduce con
+`scripts/uv.ps1 run --locked python -m simulacion_estocastica.campana`.
+Esta ventana no estima la probabilidad de alcanzar 300000 piezas buenas al año.
 
 Se conservan dos referencias para orientar esa revisión posterior:
 
