@@ -16,6 +16,7 @@ Los diseños nativos y STEP se eligen desde [CAD](../cad/README.md).
 | `rigidez-amarres.json`, `deformacion-util-cul-02.json` y `casos-comprobacion-amarres.json` | Entradas y alcance de las comprobaciones mecánicas. |
 | `perfilador-cajas.json`, `seleccion-herramientas-cajas.json` y `soluciones-procesos-posteriores.json` | Definiciones y resultados de estudio de esas soluciones; sus estados no equivalen a cualificación física. |
 | `fuentes/` | Bibliografía, catálogos, normas y pasajes usados en fabricación, agrupados por tema. |
+| `resultados/dimensionado-plantilla.json` | Cotas parciales de carga humana, plantilla de entrada con bloqueos explícitos y ensayo sintético. El [informe](../../docs/dimensionado-plantilla.md) conserva método, límites y reproducción. |
 
 Para leer una parte sin volcar el registro completo, desde la raíz:
 

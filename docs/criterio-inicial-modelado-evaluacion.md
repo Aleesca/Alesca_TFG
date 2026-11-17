@@ -176,6 +176,11 @@ Se conservan dos referencias para orientar esa revisión posterior:
 
 ### Implementación y comportamiento del modelo
 
+El [dimensionado de plantilla](dimensionado-plantilla.md) reúne las cargas
+manuales calculables, los bloques sin datos suficientes y el contrato de fases
+de atención. Su ensayo sintético comprueba contención de operarios por separado;
+la incorporación de personal directo al motor de planta sigue sin implementar.
+
 Python será la plataforma principal del modelo reproducible. Simio queda como
 ampliación opcional para contraste o visualización si está disponible y aporta
 valor. En Python se usará un diseño híbrido: objetos para entidades con identidad

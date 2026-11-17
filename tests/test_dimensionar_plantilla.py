@@ -1,0 +1,79 @@
+"""Comprueba contabilidad humana, cobertura y contención entre máquinas."""
+
+import math
+from itertools import pairwise
+
+import pytest
+
+from dimensionar_plantilla import (
+    calcular,
+    cota_carga,
+    ensayo_atencion,
+    equivalencia_nomina,
+)
+
+
+def test_carga_no_repite_rechazo_disponibilidad_ni_cesta():
+    carga = cota_carga(360, 10, 1, 0.5)
+    assert carga["carga_h_anuales"] == 1
+    assert carga["techo_inferior_por_carga"] == 2
+    assert carga["dotacion_validada"] is None
+
+
+@pytest.mark.parametrize("fraccion", [0, -1, 1.01, math.nan, math.inf, True])
+def test_rechaza_fraccion_invalida(fraccion):
+    with pytest.raises(ValueError):
+        cota_carga(360, 10, 1, fraccion)
+
+
+def test_cobertura_anual_no_triplica_turnos_ni_aplica_suplemento():
+    # Caso inventado de 6.000 h de apertura y 2.000 h individuales.
+    assert equivalencia_nomina(2, 6000, 2000)["personas_techo"] == 6
+    assert equivalencia_nomina(2, 6000, 2000, 0.25)["personas_techo"] == 8
+
+
+def test_concurrencia_sintetica_cambia_cuello_y_conserva_trabajo():
+    casos = [ensayo_atencion(n) for n in (1, 2, 3)]
+    assert [c["fin_s"] for c in casos] == [490, 360, 360]
+    assert casos[0]["espera_manual_maquina_s"] == 240
+    assert casos[1]["espera_manual_maquina_s"] == 0
+    ampliado = ensayo_atencion(1, 3, 8)
+    assert ampliado["fin_s"] == 490
+    assert ampliado["espera_manual_maquina_s"] == 690
+    for caso in [*casos, ampliado]:
+        assert caso["piezas_terminadas"] == 24
+        assert caso["trabajo_manual_s"] == 480
+        for persona in range(caso["operarios"]):
+            tramos = [t for t in caso["traza"] if t["operario"] == persona]
+            assert all(a["fin_manual_s"] <= b["inicio_s"] for a, b in pairwise(tramos))
+        for maquina in range(caso["maquinas"]):
+            tramos = [t for t in caso["traza"] if t["maquina"] == maquina]
+            assert all(a["fin_s"] <= b["inicio_s"] for a, b in pairwise(tramos))
+
+
+def test_datos_vigentes_cuadran_sin_liberar_plantilla():
+    resultado = calcular()
+    tapa, alternativa, cig = resultado["cargas"]
+    assert tapa["con_fraccion_manual"]["manual_s_entrada"] == pytest.approx(
+        760.9946015524
+    )
+    assert alternativa["con_fraccion_manual"]["manual_s_entrada"] == pytest.approx(
+        580.9946015524
+    )
+    assert cig["con_fraccion_manual"]["manual_s_entrada"] == 429
+    assert [
+        b["sin_suplemento"]["techo_inferior_por_carga"] for b in resultado["cargas"]
+    ] == [12, 9, 7]
+    assert [
+        b["con_fraccion_manual"]["techo_inferior_por_carga"]
+        for b in resultado["cargas"]
+    ] == [14, 11, 8]
+    assert not resultado["plantilla_entrada"]["lista_para_simular"]
+    assert all(
+        r["personas_simultaneas_por_turno"] is None
+        for r in resultado["plantilla_entrada"]["recursos"]
+    )
+    assert cig["alcance_fraccion"] == "sensibilidad_no_adoptada_para_ciguenal"
+    jornadas = resultado["equivalencias_cobertura_condicionadas"]
+    assert jornadas[0]["equivalentes_por_puesto_5640_h"] == pytest.approx(5640 / 1752)
+    assert jornadas[1]["equivalentes_por_puesto_5640_h"] == pytest.approx(5640 / 1748)

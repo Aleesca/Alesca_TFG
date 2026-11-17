@@ -28,6 +28,10 @@ La [distribución](docs/distribucion-planta.md) contiene relaciones, cajas de
 ensayo y recuento de puestos. Cada documento enlaza las mediciones y cálculos
 que respaldan sus decisiones.
 
+El [dimensionado de plantilla](docs/dimensionado-plantilla.md) distingue carga
+manual, dotación simultánea y nómina; reúne los cálculos disponibles y las
+entradas pendientes del personal para la simulación.
+
 ## Dónde está cada cosa
 
 | Carpeta | Contenido |

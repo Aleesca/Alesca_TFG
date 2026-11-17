@@ -1,0 +1,303 @@
+# Dimensionado de la plantilla de la simulación
+
+El cálculo distingue **carga de trabajo conocida**, **dotación simultánea
+factible** y **plantilla total en nómina**. Se han calculado las cargas de tapa y
+cigüeñal y sus cotas enteras. No permiten liberar una plantilla completa: faltan
+el desglose humano de culata, las preparaciones humanas, los cronogramas de
+atención, la carga humana del laboratorio, la fiabilidad y los transportes.
+Los valores pendientes permanecen en `null`; no significan cero personas.
+
+El resultado estructurado es
+`data/fabricacion/resultados/dimensionado-plantilla.json`, identificador del
+[almacén canónico](almacen-datos.md). Este documento conserva el método, las
+decisiones y el contrato de entrada; no abre otro plan de trabajo ni cambia la
+memoria, las rutas o el parque de referencia.
+
+## Dependencia del emplazamiento
+
+Para ejecutar este dimensionado se conserva la apertura común de **5.640 h/año**
+y el programa vigente. No se exige elegir antes una parcela, diseñar los muelles
+ni completar los costes por pieza. La posición de las máquinas se necesita
+cuando se calculan desplazamientos o se acredita atención compartida; la
+geografía interviene al fijar calendario individual y disponibilidad de personal.
+El cierre de estos bloques se trata dentro de sus entradas, sin convertirlos en
+un encargo completo de emplazamiento.
+
+El manual de [UNIDO, *Manual for the Preparation of Industrial Feasibility
+Studies*](https://www.unido.org/sites/default/files/files/2021-02/manual_for_the_preparation_of_industrial_feasibility_studies.pdf)
+describe un estudio iterativo, con relaciones entre localización, ingeniería y
+recursos humanos. Distingue el esquema preliminar de la distribución detallada
+previa a la implantación (capítulos V, VI y VIII; especialmente VI.D, p. 179).
+El modelo [NIST, *Factory Design and Improvement*](https://tsapps.nist.gov/publication/get_pdf.cfm?pub_id=918224)
+trata la localización como una decisión difícil y costosa de cambiar y distingue
+el diseño de líneas de su integración espacial y comprobación conjunta
+(§3.3.1–3.3.2). La iteración del estudio no equivale a cambiar continuamente de
+terreno una vez implantada la planta.
+
+Como criterio de este encargo, se vuelve únicamente a una entrada que impida
+calcular personal. El transporte queda sin dimensionar si faltan recorridos; esa
+ausencia no impide publicar las cargas manuales de las operaciones. Una futura
+elección definitiva de emplazamiento deberá acreditar sus propios requisitos;
+este informe no la elige ni reduce su grado de cierre.
+
+## Método y requisitos mínimos
+
+El diagrama de actividad múltiple representa personas y máquinas en una escala
+temporal común y permite distinguir trabajo y espera. Esa función se describe
+en [IGNOU, *Work Design*, unidad 7, §7.7](https://egyankosh.ac.in/bitstream/123456789/7217/1/Unit-7.pdf).
+La separación de trabajo secuencial y solapable con el ciclo automático aparece
+en [Çankaya University, *Introduction to Time Study*, ejemplo 2.10](https://ie202.cankaya.edu.tr/uploads/files/Ch12-Intro%20Time%20Study.pdf).
+Sus ejemplos y suplementos no se transfieren numéricamente a esta planta.
+
+Se usará una ficha por operación con fases ordenadas: carga, mecanizado,
+intervenciones intercaladas, descarga, control, preparación y desplazamiento
+cuando existan. Cada fase necesita duración, base por pieza o lote, frecuencia,
+persona y equipo requeridos, precedencias, posibilidad de solape y procedencia.
+Se distinguirá expresamente **máquina parada**, **máquina automática con persona
+libre** y **trabajo humano solapable**. Los términos «interno/externo» cambian de
+significado entre algunas convenciones de estudio de tiempos y preparación;
+no sustituyen estos atributos físicos.
+
+El [NISTIR 6154, §4.2.11–4.2.12](https://nvlpubs.nist.gov/nistpubs/Legacy/IR/nistir6154.pdf)
+separa recursos, cantidades y tiempos de carga, proceso, preparación y descarga;
+incluye operarios y transporte. Se adopta esa separación para el contrato, sin
+adoptar su software ni afirmar que proporciona los tiempos de este caso.
+
+| Requisito | Para qué hace falta | Estado de los datos |
+| --- | --- | --- |
+| Entradas, mezcla y apertura | Convertir segundos por entrada en carga anual | Disponibles para las tres familias |
+| Tiempo humano separado del ciclo de equipo | Calcular carga de atención | Tapa y cigüeñal parciales; culata sin total |
+| Orden y frecuencia de las intervenciones | Comprobar colisiones y acoplamiento multimáquina | Sin cronogramas completos |
+| Preparaciones por grupo y participación humana | No contar varios reglajes ni omitir personal | Ocupación registrada, parte humana pendiente |
+| Desplazamientos, habilitaciones y reglas de reparto | Acreditar pools compartidos | No resueltos |
+| Calendarios, descansos y relevos | Convertir carga en cobertura real por turno | Apertura conocida; organización pendiente |
+| Fallos y reparación activa por especialidad | Dimensionar mantenedores y sus esperas | Sin parámetros de planta trazables |
+| Viajes, unidades de carga y recorridos | Dimensionar medios y conductores | Sin matriz de transporte |
+
+No hace falta un cronometraje físico para formular una hipótesis de diseño del
+caso académico, pero debe existir una hipótesis explícita y justificable por
+tarea. Un porcentaje general no crea el reparto temporal que falta. No se han
+inventado tiempos para completar una cifra total.
+
+### Carga, suplementos y dotación
+
+Para un bloque con entradas anuales `N`, trabajo humano conocido `t` en
+segundos por entrada, apertura `H` y fracción manual utilizable `f`:
+
+`L = N × t / 3.600` horas anuales;
+`n_carga = techo(L / (H × f))`.
+
+Es una condición necesaria de carga de un grupo idealmente repartible, no una
+asignación factible. No acredita que las personas estén libres cuando las
+máquinas las solicitan. Las cotas de operaciones solo se agregan antes del techo
+si compartir personal es admisible. Si cada puesto exige un grupo dedicado,
+sus techos se calculan por separado. No se adopta polivalencia entre familias.
+
+Las **303.461 entradas por familia** ya incorporan la hipótesis de calidad y la
+reserva del programa de 300.000 buenas. Todas reciben la ruta completa: no se
+divide otra vez por rendimiento. La disponibilidad de máquina `A = 0,85` no
+entra en el denominador humano. La fracción manual `f = 0,85`, preexistente en
+tapa, se calcula una sola vez y tiene otro significado; para cigüeñal se muestra
+solo como sensibilidad, sin adoptarla. El caso `f = 1` permite ver la carga sin
+ese descuento. No se añaden otros suplementos de fatiga, absentismo o velocidad.
+
+Al llevar estas pérdidas a eventos de calendario o descansos habrá que conciliar
+qué cubre `f`, evitando descontar lo mismo de nuevo. Tampoco se infiere una
+plantilla de mantenimiento a partir de `A`.
+
+## Cálculos ejecutados y suficiencia por familia
+
+Las entradas canónicas consultadas por puntero son:
+
+- `balance-tapa.json#/operaciones_finales_hipotesis`,
+  `#/comparativa_escenarios_TAP_01`, `#/escenarios/0`,
+  `#/horas_nominales_base` y `#/fraccion_tiempo_manual_utilizable_hipotesis`.
+- `ruta-tiempos-ciguenal.json#/programa`, `#/operaciones` y
+  `#/resumen_pieza/trabajo_operario_directo_s_pieza`.
+- `tiempos-ruta-estudio.json#/operaciones` para verificar la ausencia de un
+  campo de atención humana. Los tres registros pertenecen al ámbito fabricación;
+  sus resultados están en `data/fabricacion/resultados/`, salvo la ruta de culata
+  en `data/fabricacion/`. La salida conserva las huellas SHA-256.
+
+| Bloque | Manual conocido, s/entrada | Carga, h/año | Equivalentes con f = 1 → techo | Equivalentes con f = 0,85 → techo |
+| --- | ---: | ---: | ---: | ---: |
+| Tapa, E0 activo preliminar | 760,994602 | 64.147,829 | 11,3737 → 12 | 13,3809 → 14 |
+| Tapa, E1 alternativo sin activar | 580,994602 | 48.974,779 | 8,6835 → 9 | 10,2158 → 11 |
+| Cigüeñal, ruta vigente de estudio | 429,000000 | 36.162,436 | 6,4118 → 7 | 7,5433 → 8, solo sensibilidad |
+| Culata | ND | ND | ND | ND |
+
+Los valores enteros son **cotas parciales por carga**, no dotaciones adoptadas
+por turno. No se suman para publicar una plantilla de planta.
+
+**Tapa.** E0 suma `90 + 324 + 191,9946015524 + 20 + 135 s/entrada`
+de recepción, centro, desbarbado, lavado y control. Se usa la precisión del
+desglose de desbarbado, no su resumen redondeado a 191,995. E1 sustituye solo los
+324 s del centro por 144 s y sigue siendo una alternativa sin activar. Los
+20 s de lavado ya son por pieza; no se dividen otra vez por la cesta de cuatro.
+La preparación de campaña registra `600/1.200/300/600/600 s` por 1.000 piezas,
+pero no distingue su parte humana: queda fuera de esta carga conocida.
+
+Los campos históricos de tapa `5`, `6`, `4` y `14` tienen numeradores o
+denominadores diferentes: centro de 324 s sin descuento, centro con `f = 0,85`,
+subtotal anterior de 180 s con ese factor y ruta completa con ese factor.
+No se suman ni se tratan como cuatro propuestas de dotación. Los seis
+equivalentes de centro no acreditan una asignación a ocho centros.
+
+**Cigüeñal.** Las catorce filas concilian los 429 s de trabajo humano por
+entrada. `operario_s` no se divide por piezas simultáneas: el horno OP-80 ya
+registra 10 s por pieza. Su descripción de 15 s por pieza de carga/descarga
+no concilia con esos 10 s; se conserva el dato canónico para la cota y se
+señala la discrepancia, sin sumarlos. Los 30 s de control de brida ya están en
+OP-140. OP-95 es condicional y no se incorpora sin frecuencia ni trabajo humano
+definidos. Preparaciones y atención intercalada siguen pendientes.
+
+**Culata.** El [desglose documentado en las rutas](rutas-fabricacion.md#atención-manual-de-culata-nd)
+permite identificar tareas, pero no su total humano: los 720 s de control del
+centro y los 600 s de control final no separan automático y manual. La fuente
+de lavado distingue 30 s de carga y 140 s automáticos, sin resolver la descarga
+frente a la siguiente operación. No se igualan auxiliares, residencia o tiempo
+de preparación a atención humana. Este es el retroceso mínimo que aún falta
+para cerrar la carga de esa familia; no requiere elegir una parcela.
+
+## Roles y plantilla formal de entrada
+
+La salida `/plantilla_entrada` fija `lista_para_simular = false`. Cada fila de
+`recursos` contiene identificador, familias, personas simultáneas por turno,
+calendario, habilitaciones, asignación de operaciones, fases ordenadas, medios
+físicos cuando proceda, estado y requisito pendiente. Los campos sin dato son
+`null`, y cada fila conserva el motivo; el motor no debe consumirlos como una
+configuración de personal limitada.
+
+| Función de flujo | Frontera y regla | Dotación simultánea |
+| --- | --- | --- |
+| Producción de culata | Recepción, centros, banco, lavado y control; sin total humano | ND |
+| Producción de tapa | Incluye TAP-R una vez, centros, banco, lavado y control | ND; cotas calculadas arriba |
+| Producción de cigüeñal | Incluye OP-10, mecanizado, tratamientos, lavado y control | ND; cotas calculadas arriba |
+| Metrología y auditoría compartidas | Separar equipo y persona, muestreo y controles ya incluidos | ND |
+| Mantenimiento | Reparación activa por especialidad, desplazamiento y calendario de cobertura | ND |
+| Manutención | Conductores y medios físicos separados; no convertir flota en personas | ND |
+
+La recepción común culata–tapa es una agrupación de recurso del parque,
+no prueba de que una persona pueda compartir todas las tareas. TAP-R ya está
+en la carga de tapa y no se suma como otro bloque; OP-10 permanece separado.
+Las `1.517,3 h/año` de auditoría de tapa son carga de procesos de laboratorio,
+no horas humanas acreditadas. CUL-04 y OP-140 ya incorporan controles; el
+laboratorio solo añadirá intervención que no esté contada en ellos.
+
+Ingeniería, administración, dirección, recepción de visitas, limpieza y
+servicios generales quedan fuera de los eventos de mecanizado. Su dimensionado
+organizativo y espacial se conserva como necesidad distinta en la
+[distribución en planta](distribucion-planta.md); no se les asigna personal en
+este informe.
+
+### Mantenedores y manutención
+
+El [motor actual](../scripts/simulacion_estocastica/motor.py) admite colas de
+mantenimiento y de medios. Sus valores por defecto son configuraciones de
+código, no resultados: `mantenedores = 1` no dimensiona el taller y
+`medios = None` significa capacidad no limitada, no cero vehículos.
+
+Para mantenimiento hacen falta fallos por equipo y exposición temporal,
+reparación activa frente a espera, especialidades, prioridad, prevención y
+cobertura. `LeyFallo` usa reloj, no horas operativas; no se renombra su media
+como MTBF operativo. Se compararán enteros de mantenedores con demanda y
+recuperación del flujo y espera de reparación; todavía no hay umbrales de
+aceptación adoptados. [NIST Simantha](https://www.nist.gov/services-resources/software/simantha-simulation-manufacturing)
+proporciona un precedente de simulación con mantenedor y políticas alternativas,
+no parámetros de fiabilidad transferibles a esta planta.
+
+Para manutención hacen falta demandas origen–destino, piezas por viaje,
+carga/descarga, trayectos cargados y vacíos, velocidades, disponibilidad y
+conductor. La cota de carga de un medio será `viajes × tiempo de servicio /
+tiempo disponible`, seguida de comprobación de colas y bloqueo; la flota no se
+deduce del número de máquinas. El motor actual retrasa cada pieza con un
+escalar entre operaciones: no representa una misión por cesta, distancias,
+viaje vacío ni transporte de recepción/expedición. Convertirlo en logística
+de planta exige esas entradas; no se diseña ahora la nave para rellenarlas.
+
+## Equivalencia en nómina
+
+Para cobertura uniforme de `n` personas simultáneas durante `H` horas abiertas,
+jornada individual `J` y ausencias adicionales `a` no incluidas en ella:
+
+`P_equivalente = n × H / (J × (1 − a))`;
+`P_entero = techo(P_equivalente)`.
+
+Si varía la dotación entre turnos, el numerador será la suma de personas por
+horas de cada turno. Las 5.640 h ya contienen los tres turnos: no se multiplica
+otra vez por tres. La fracción manual `f` no sustituye a la jornada individual.
+No se descuentan dos veces descansos o ausencias ya incorporados. El techo
+anual no demuestra por sí solo que exista un cuadrante de relevos factible.
+
+El cálculo recupera evidencia ya registrada, sin actualizar ni certificar su
+vigencia legal: `coste-laboral.json#/provincias/0/fuentes/1` recoge 1.748 h para
+Palencia y `comparacion-criterios.json#/parcelas/1/evidencia_criterios/13/medida`
+recoge 1.752 h para Teruel, ambos en `data/emplazamiento/`. Para la apertura
+común dan respectivamente **3,2265 y 3,2192 equivalentes anuales por puesto
+simultáneo**, sin ausencias adicionales. Son conversiones condicionadas, no
+selección de provincia ni nómina cerrada. No se redondea cada puesto antes de
+sumar una cobertura agrupable. La nómina total sigue ND porque la dotación
+simultánea y la jornada aplicable al caso no están cerradas.
+
+## Integración especificada y ensayo controlado
+
+La salida `/integracion_motor_productivo` conserva el contrato de extensión,
+con estado `especificado_sin_implementar`. No se modifica la referencia de
+planta publicada. La extensión deberá:
+
+1. Descomponer cada suboperación en fases ordenadas con duración, base pieza o
+   lote, frecuencia, recursos retenidos y fuente o hipótesis identificada. La
+   suma conciliará con el ciclo existente y las preparaciones por grupo; el
+   manual ya incluido no se añadirá sobre `proceso_s`.
+2. Adquirir persona habilitada y equipo cuando la fase lo requiera. La espera
+   de persona se contará aparte del trabajo y declarará si retiene máquina.
+   El tramo automático liberará a la persona. No se concentrarán los 324 s de
+   tapa al inicio para inventar un cronograma.
+3. Definir calendarios, relevos, asignaciones, prioridad y desempate, bloqueo,
+   interrupción por avería y liberación de recursos. Una persona no ejecutará
+   dos fases a la vez; un fallo invalidará los eventos anteriores afectados.
+4. Publicar trabajo humano activo, espera de atención, cola, retención de
+   máquina, caudal y WIP. Sin activar recursos humanos conservará la referencia
+   actual; con entradas incompletas rechazará el modo limitado.
+
+Como comprobación ejecutada del mecanismo se usa un **ensayo sintético
+separado**: 24 piezas, 20 s manuales seguidos de 10 s automáticos por pieza,
+dos máquinas con 12 piezas cada una, solicitudes FCFS y empate por índice.
+La máquina espera a su operario; este se libera durante el automático.
+
+| Caso | Fin del vaciado, s | Trabajo humano total, s | Espera acumulada de máquina por persona, s |
+| --- | ---: | ---: | ---: |
+| 2 máquinas, 1 operario | 490 | 480 | 240 |
+| 2 máquinas, 2 operarios | 360 | 480 | 0 |
+| 2 máquinas, 3 operarios | 360 | 480 | 0 |
+| 3 máquinas, 1 operario, 8 piezas por máquina | 490 | 480 | 690 |
+
+El último caso conserva las mismas 24 piezas. Con una persona, añadir máquina
+no reduce el fin; añadir una segunda persona sí. Desde dos personas, una
+tercera no mejora el resultado. Se comprueban conservación, precedencias y
+ausencia de solapes de persona y máquina. Esto verifica contención y liberación
+en el prototipo; **no valida el motor productivo ni dimensiona personal de las
+tres familias**. Su ventana propia tampoco reemplaza las 540 entradas de la
+campaña estocástica de referencia.
+
+La comparación futura de plantilla mantendrá entradas, parque, calendario,
+buffers y reglas comunes al variar solo la dotación. Una espera positiva por sí
+sola no identifica el cuello: se contrastará su efecto en caudal o vaciado y la
+respuesta a añadir persona frente a añadir máquina. No se afirma un umbral
+industrial a partir de este ensayo.
+
+## Reproducción
+
+Desde la raíz, sin crear archivos JSON físicos:
+
+```powershell
+.\scripts\uv.ps1 run --locked python scripts/dimensionar_plantilla.py
+.\scripts\uv.ps1 run --locked python scripts/buscar_contexto.py --leer data/fabricacion/resultados/dimensionado-plantilla.json --pointer /cargas/0
+.\scripts\uv.ps1 run --locked python scripts/buscar_contexto.py --leer data/fabricacion/resultados/dimensionado-plantilla.json --pointer /plantilla_entrada
+.\scripts\uv.ps1 run --locked pytest tests/test_dimensionar_plantilla.py -q
+.\scripts\uv.ps1 run --locked python scripts/gestionar_datos.py verificar
+```
+
+Las fuentes técnicas anteriores se consultaron el 17-11-2026. No se incorpora
+un PDF nuevo al repositorio ni se atribuye a esas fuentes una cifra de
+atención o suplemento propia de esta planta.

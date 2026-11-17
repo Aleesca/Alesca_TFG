@@ -273,6 +273,11 @@ No hay capacidad total acreditada por CMM, extracción u otros apoyos y no
 puede cerrarse su margen sin ese desglose. Estos pendientes y la validación de
 las preparaciones impiden dar por cerrado el balance conjunto.
 
+El [dimensionado de plantilla](dimensionado-plantilla.md) calcula las cotas
+parciales de carga humana, distingue cobertura por turno y nómina y especifica
+la entrada de personal al simulador. No requiere elegir antes el emplazamiento;
+las dotaciones que no pueden justificarse permanecen sin cifra.
+
 La vista reproduce las cargas y recuentos vigentes sin diferencias que
 requieran sustituirlos. Todos los márgenes del parque condicionado son
 positivos bajo sus hipótesis. Los candidatos limitantes por utilización son
