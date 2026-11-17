@@ -7,6 +7,12 @@ el desglose humano de culata, las preparaciones humanas, los cronogramas de
 atención, la carga humana del laboratorio, la fiabilidad y los transportes.
 Los valores pendientes permanecen en `null`; no significan cero personas.
 
+Para avanzar con el modelo existe además una **cobertura conservadora
+ejecutable H-RES-01**: reserva personas durante todo el ciclo y la preparación,
+incluidos los tramos automáticos. Se verifica abajo sobre las rutas reales del
+modelo. No convierte esa presencia reservada en trabajo humano activo ni en
+plantilla industrial adoptada.
+
 El resultado estructurado es
 `data/fabricacion/resultados/dimensionado-plantilla.json`, identificador del
 [almacén canónico](almacen-datos.md). Este documento conserva el método, las
@@ -241,9 +247,10 @@ simultánea y la jornada aplicable al caso no están cerradas.
 
 ## Integración especificada y ensayo controlado
 
-La salida `/integracion_motor_productivo` conserva el contrato de extensión,
-con estado `especificado_sin_implementar`. No se modifica la referencia de
-planta publicada. La extensión deberá:
+La salida `/integracion_motor_productivo` conserva el contrato completo de
+extensión. Las fases y pools por recurso están implementados en el modo
+determinista; quedan fuera de ese modo las averías y los relevos individuales.
+El contrato completo exige:
 
 1. Descomponer cada suboperación en fases ordenadas con duración, base pieza o
    lote, frecuencia, recursos retenidos y fuente o hipótesis identificada. La
@@ -286,15 +293,102 @@ sola no identifica el cuello: se contrastará su efecto en caudal o vaciado y la
 respuesta a añadir persona frente a añadir máquina. No se afirma un umbral
 industrial a partir de este ensayo.
 
+## Cobertura conservadora ejecutada sobre las rutas
+
+El resultado `data/fabricacion/resultados/cobertura-plantilla.json` conserva
+una configuración ejecutable sin inventar el desglose humano pendiente.
+**H-RES-01 reserva una persona durante todo el ciclo de cada puesto y toda
+preparación.** Es una decisión de cobertura para este escenario, no una
+medición ni una recomendación de contratación. La persona queda reservada
+incluso en automático; no se acredita atención compartida entre puestos.
+Se supone que cada intervención modelada puede hacerla una sola persona.
+
+El [motor con personal](../scripts/simulacion_estocastica/personal_planta.py)
+conserva las rutas, el parque, el orden de amarres, las cestas de cuatro tapas
+y 36 cigüeñales, y los contadores de preparación por grupo de planta. No suma
+atención sobre el ciclo. Retiene la máquina si falta persona y registra esa
+espera aparte. Cuando se suministran fases descompuestas válidas, el tramo
+automático libera a la persona; la suma debe conciliar con el ciclo original.
+Una configuración incompleta se rechaza. Este modo admite pools habilitados
+para su propio recurso, sin movilidad entre recursos.
+
+La cobertura continua de los **124 puestos de referencia** reproduce la
+ventana de **540 entradas por familia**, con **540 terminadas de cada una**,
+sin WIP al acabar, **38.643,837624 s de vaciado** y **cero espera de atención**.
+Las preparaciones y los ciclos concilian con el determinista original; las
+trazas conservan tiempos y unidades, salvo redondeo flotante. El pico de
+intervalos reservados coincide con el parque de cada recurso: siete personas
+en recepción común, 71 en los recursos propios de culata, 16 en los de tapa y
+30 en los de cigüeñal. No se suman a estas reservas las cargas manuales
+calculadas en los apartados anteriores.
+
+Ese pico es el mínimo para reproducir **esos intervalos reservados sin
+demora**, con pools dedicados y H-RES-01. No es el mínimo que conserva el caudal,
+el mínimo de trabajo manual ni una plantilla económica: incluye presencia
+durante operaciones automáticas. Tampoco acredita cobertura anual ni tareas
+ausentes de las rutas. El objetivo de este caso es proporcionar una entrada
+ejecutable y una referencia conservadora para posteriores alternativas.
+
+La cobertura se expresa en tiempo abierto neto, con presencia continua. No se
+aplican otra vez disponibilidad, calidad ni `f = 0,85`. Para trasladarla a
+turnos reales habría que garantizar relevos y pausas sin romper esa cobertura.
+La jornada individual y el cuadrante siguen sin adoptarse; **124 no es nómina**.
+
+### Ensayos de servicios y límites del cierre
+
+El ensayo de mantenimiento reutiliza el fallo explícito S3: una reparación
+de **2.684,874 s**. Una persona cubre ese evento sin espera. **H-MANT-01**
+duplica el evento simultáneamente en otra unidad del mismo recurso: con una
+persona hay **2.684,874 s de espera**; con dos, cero. Los dos casos conservan
+**5.369,748 s de reparación activa total**. El mínimo se refiere al criterio
+elegido de cero espera en esos eventos, no a mantener el caudal: el vaciado
+global no cambia en este ensayo. No se deducen tasas de fallo de `A = 0,85`,
+ni se dimensionan prevención o especialidades. Se ejecuta con el motor
+estocástico existente, separado de la limitación de personal de producción.
+
+**H-TRANS-01** hace explícita una sensibilidad de servicio: demanda congelada
+de los 21 enlaces entre pasos de las rutas, una misión por cuatro salidas del
+mismo enlace, solicitada al salir la cuarta. Las 540 piezas por familia
+producen **2.835 misiones hipotéticas**. Cuatro piezas es un parámetro de ensayo,
+no la unidad de carga seleccionada ni una capacidad física acreditada. Cada
+servicio retiene un medio y un conductor hasta terminar, incluido su retorno.
+Con servicios totales hipotéticos de 30, 60 y 120 s, los picos para cero espera
+son respectivamente **16, 18 y 25 pares medio–conductor**. Las ráfagas de salida,
+no solo la carga media, explican esos picos. El ensayo verifica las asignaciones
+con el [motor de servicios](../scripts/simulacion_estocastica/personal.py).
+Incluye enlaces entre amarres del mismo recurso y divide las 36 salidas
+simultáneas del horno en nueve solicitudes de cuatro. Ambas son reglas de
+esta demanda hipotética; no acreditan nueve carretillas en el horno ni
+recorridos físicos entre centros.
+
+Estos valores no seleccionan flota. No hay distancias, capacidad física de
+contenedores ni entregas que retroalimenten producción; tampoco se incluyen
+recepción, expedición o residuos. El bastidor de almacén no se convierte por
+ello en unidad de transferencia entre máquinas. **No se suman producción,
+mantenimiento y transporte de estos ensayos para anunciar un total de planta.**
+
+Quedan resueltos el mecanismo de personas limitadas, la cobertura conservadora
+de las operaciones modeladas y los ensayos de contención de servicios.
+El cierre de una plantilla industrial eficiente necesita el método humano por
+tarea, las auditorías de laboratorio adicionales, la fiabilidad, la logística
+y los relevos. La investigación no proporciona sus valores para estas piezas;
+cerrarlos requeriría definir nuevos métodos y parámetros de proceso. La
+configuración industrial conjunta permanece incompleta. No se abre otro plan
+ni se elige emplazamiento para ocultar esa limitación.
+
 ## Reproducción
 
 Desde la raíz, sin crear archivos JSON físicos:
+La salida publicada fija 540 entradas por familia para mantener comparables
+los tres ensayos; otra ventana no puede sobrescribirla con bloques omitidos.
 
 ```powershell
 .\scripts\uv.ps1 run --locked python scripts/dimensionar_plantilla.py
+.\scripts\uv.ps1 run --locked python scripts/dimensionar_cobertura.py
 .\scripts\uv.ps1 run --locked python scripts/buscar_contexto.py --leer data/fabricacion/resultados/dimensionado-plantilla.json --pointer /cargas/0
 .\scripts\uv.ps1 run --locked python scripts/buscar_contexto.py --leer data/fabricacion/resultados/dimensionado-plantilla.json --pointer /plantilla_entrada
 .\scripts\uv.ps1 run --locked pytest tests/test_dimensionar_plantilla.py -q
+.\scripts\uv.ps1 run --locked pytest tests/test_dimensionar_cobertura.py tests/test_personal.py tests/test_personal_planta.py -q
 .\scripts\uv.ps1 run --locked python scripts/gestionar_datos.py verificar
 ```
 

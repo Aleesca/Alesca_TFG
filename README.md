@@ -30,7 +30,8 @@ que respaldan sus decisiones.
 
 El [dimensionado de plantilla](docs/dimensionado-plantilla.md) distingue carga
 manual, dotación simultánea y nómina; reúne los cálculos disponibles y las
-entradas pendientes del personal para la simulación.
+entradas pendientes del personal para la simulación. Incluye una cobertura
+conservadora ejecutable con fases y personas limitadas; no adopta una nómina.
 
 ## Dónde está cada cosa
 

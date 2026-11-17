@@ -306,7 +306,10 @@ def calcular():
             )
         ],
         "integracion_motor_productivo": {
-            "estado": "especificado_sin_implementar",
+            "estado": "implementado_determinista_sin_averias_ni_relevos",
+            "escenario_ejecutable": "data/fabricacion/resultados/cobertura-plantilla.json",
+            "motor": "scripts/simulacion_estocastica/personal_planta.py",
+            "limite_implementacion": "Fases y pools dedicados por recurso en el motor determinista; no integra fallos, habilitaciones cruzadas ni relevos individuales. La plantilla industrial incompleta sigue rechazada.",
             "contrato_fase": [
                 "operacion",
                 "orden",

@@ -1,0 +1,218 @@
+"""Atención limitada sobre las rutas y cestas del motor determinista.
+
+Las fases descomponen el ciclo; nunca se añaden al ciclo publicado. Este modo
+no admite averías ni cortes de calendario: no sustituye la capa estocástica.
+"""
+
+from __future__ import annotations
+
+import math
+from collections import defaultdict, deque
+from dataclasses import dataclass
+
+from simulacion_determinista import simulacion_determinista as base
+
+
+@dataclass(frozen=True)
+class FaseAtencion:
+    duracion_s: float
+    manual: bool
+    fundamento: str
+
+
+class MotorPersonal(base.Motor):
+    """Pools dedicados a cada recurso, FCFS; retención de máquina al esperar.
+
+    La preparación completa solicita una persona del mismo pool. Los contadores
+    de preparación son los de planta del motor original, no por máquina.
+    """
+
+    def __init__(self, rutas, parque, dotacion, fases, cola_max=None):
+        super().__init__(rutas, parque, cola_max)
+        if set(dotacion) != set(parque):
+            raise ValueError("dotacion incompleta")
+        for n in dotacion.values():
+            if isinstance(n, bool) or not isinstance(n, int) or n < 1:
+                raise ValueError("dotacion entera positiva obligatoria")
+        for ruta in rutas.values():
+            for paso in ruta:
+                for sub in paso.suboperaciones:
+                    lista = fases.get(sub.id)
+                    if not lista:
+                        raise ValueError(f"faltan fases: {sub.id}")
+                    for fase in lista:
+                        if (
+                            isinstance(fase.duracion_s, bool)
+                            or not isinstance(fase.duracion_s, int | float)
+                            or not math.isfinite(fase.duracion_s)
+                            or fase.duracion_s < 0
+                            or not isinstance(fase.manual, bool)
+                            or not isinstance(fase.fundamento, str)
+                            or not fase.fundamento.strip()
+                        ):
+                            raise ValueError("fase incompleta")
+                    if not math.isclose(
+                        sum(f.duracion_s for f in lista),
+                        sub.proceso_s,
+                        rel_tol=1e-9,
+                        abs_tol=1e-6,
+                    ):
+                        raise ValueError(f"fases no concilian ciclo: {sub.id}")
+        self.fases = fases
+        self.libres = {r: list(range(n)) for r, n in dotacion.items()}
+        self.peticiones = {r: deque() for r in parque}
+        self.traza_personal = []
+        self.espera_personal_s = defaultdict(float)
+        self.reserva_personal_s = defaultdict(float)
+
+    def correr(self, llegadas, paradas=(), **kwargs):
+        if paradas:
+            raise ValueError(
+                "usar cobertura continua; calendarios pendientes de relevo"
+            )
+        return super().correr(llegadas, **kwargs)
+
+    def _ocupar(self, nombre, indice, familia, paso, piezas):
+        recurso = self.recursos[nombre]
+        unidad = recurso.parque[indice]
+        definicion = self.rutas[familia][paso]
+        unidad.estado = base.OCUPADA
+        unidad.inicio = self.ahora
+        unidad.preparacion = 0.0
+        unidad.proceso = 0.0
+        unidad.trabajo = (familia, paso, piezas, [])
+        pendientes = deque()
+        for sub in definicion.suboperaciones:
+            contador = recurso.contadores.get(sub.grupo, 0)
+            cobro = (
+                base._inicios_de_lote(contador, len(piezas), sub.lote_preparacion)
+                * sub.preparacion_s
+            )
+            recurso.contadores[sub.grupo] = contador + len(piezas)
+            unidad.preparacion += cobro
+            unidad.proceso += sub.proceso_s
+            pendientes.append((sub.id, cobro, self.fases[sub.id]))
+        self._suboperacion(nombre, indice, pendientes)
+
+    def _suboperacion(self, nombre, indice, pendientes):
+        unidad = self.recursos[nombre].parque[indice]
+        if not pendientes:
+            unidad.fin_trabajo = self.ahora
+            super()._terminar(nombre, indice)
+            return
+        op, prep, fases = pendientes.popleft()
+        inicio = self.ahora - unidad.inicio
+
+        def despues_preparacion():
+            fin_prep = self.ahora - unidad.inicio
+
+            def acabar():
+                unidad.trabajo[3].append(
+                    (op, inicio, fin_prep, self.ahora - unidad.inicio)
+                )
+                self._suboperacion(nombre, indice, pendientes)
+
+            self._fases(nombre, indice, op, deque(fases), acabar)
+
+        if prep:
+            self._solicitar(nombre, indice, op + ":prep", prep, despues_preparacion)
+        else:
+            despues_preparacion()
+
+    def _fases(self, nombre, indice, op, pendientes, acabar):
+        if not pendientes:
+            acabar()
+            return
+        fase = pendientes.popleft()
+
+        def siguiente():
+            self._fases(nombre, indice, op, pendientes, acabar)
+
+        if fase.manual and fase.duracion_s:
+            self._solicitar(nombre, indice, op, fase.duracion_s, siguiente)
+        else:
+            self._programar_fin(nombre, indice, fase.duracion_s, siguiente)
+
+    def _programar_fin(self, nombre, indice, duracion, accion):
+        unidad = self.recursos[nombre].parque[indice]
+        familia, paso, piezas, _tramos = unidad.trabajo
+        # Conservar las prioridades del motor publicado también en los
+        # finales de fase: la liberación simultánea de una cesta crea varios
+        # FIN y su orden decide qué pieza toma cada unidad aguas abajo.
+        self.programar(
+            self.ahora + duracion, base.FIN, familia, piezas[0][0], paso, accion
+        )
+
+    def _solicitar(self, nombre, indice, op, duracion, siguiente):
+        self.peticiones[nombre].append((self.ahora, indice, op, duracion, siguiente))
+        self._despachar_personal(nombre)
+
+    def _despachar_personal(self, nombre):
+        while self.libres[nombre] and self.peticiones[nombre]:
+            persona = min(self.libres[nombre])
+            self.libres[nombre].remove(persona)
+            solicitud, indice, op, duracion, siguiente = self.peticiones[
+                nombre
+            ].popleft()
+            inicio = self.ahora
+            self.espera_personal_s[nombre] += inicio - solicitud
+            unidad = self.recursos[nombre].parque[indice]
+            familia, _paso, piezas, _tramos = unidad.trabajo
+            for identificador, _desde in piezas:
+                self.piezas[(familia, identificador)]["sobre_recurso"] += (
+                    inicio - solicitud
+                )
+            self.reserva_personal_s[nombre] += duracion
+            self.traza_personal.append(
+                {
+                    "recurso": nombre,
+                    "persona": persona,
+                    "unidad": indice,
+                    "operacion": op,
+                    "solicitud_s": solicitud,
+                    "inicio_s": inicio,
+                    "fin_s": inicio + duracion,
+                }
+            )
+
+            def liberar(persona=persona, siguiente=siguiente, nombre=nombre):
+                self.libres[nombre].append(persona)
+                # Peticiones anteriores tienen precedencia sobre la nueva fase.
+                self._despachar_personal(nombre)
+                siguiente()
+
+            self._programar_fin(nombre, indice, duracion, liberar)
+
+
+def fases_reserva(rutas):
+    """H-RES-01: presencia reservada durante todo proceso, incluido automático.
+
+    No estima trabajo humano activo ni habilita compartir familias/puestos.
+    Cada preparación también retiene una persona por su duración completa.
+    """
+    return {
+        sub.id: (
+            FaseAtencion(sub.proceso_s, True, "H-RES-01: cobertura de ciclo completo"),
+        )
+        for ruta in rutas.values()
+        for paso in ruta
+        for sub in paso.suboperaciones
+    }
+
+
+def pico_reserva(traza, recursos):
+    """Mínimo exacto de personas para reproducir intervalos fijos sin demora."""
+    eventos = {r: [] for r in recursos}
+    for fila in traza:
+        if fila["fin_s"] > fila["inicio_s"]:
+            eventos[fila["recurso"]].extend(
+                ((fila["inicio_s"], 1), (fila["fin_s"], -1))
+            )
+    picos = {}
+    for r, lista in eventos.items():
+        actual = pico = 0
+        for _instante, cambio in sorted(lista):
+            actual += cambio
+            pico = max(pico, actual)
+        picos[r] = pico
+    return picos
