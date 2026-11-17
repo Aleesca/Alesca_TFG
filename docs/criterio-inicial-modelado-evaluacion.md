@@ -204,6 +204,22 @@ cumplan se harán explícitos los compromisos entre coste, superficie, trabajo e
 curso y robustez antes de elegir una configuración. Los umbrales y la regla de
 decisión definitiva siguen pendientes.
 
+La comparación dinámica usa la ventana ya publicada de 540 entradas por
+familia, con planta vacía, vaciado, la semilla 20261116, las rutas y el parque
+condicionado de la referencia y el intervalo efectivo. No estima la
+probabilidad de alcanzar 300000 piezas buenas al año. Sin datos nuevos, el
+modelo puede cambiar el número de unidades de un recurso, el tope de cola, el
+coeficiente de ciclo y un fallo explícito. La campaña publicada solo cambia el
+coeficiente, con los valores 0, 0,10 y 0,30, y añade un fallo explícito de la
+unidad 0 del centro de culata. La forma I o U, descrita en la
+[distribución en planta](distribucion-planta.md), todavía no entra en esa
+campaña: el transporte permanece nulo y, sin distancias, no se atribuye menor
+recorrido ni ventaja económica. La precisión publicada es la semiamplitud al
+95 % de la estancia media de la familia de diseño en el escenario de
+coeficiente 0,30, dentro del 5 % de la media del piloto de ocho, con nueve
+réplicas. No es un umbral de cumplimiento ni la precisión de una diferencia
+entre alternativas.
+
 Antes de usar réplicas estocásticas para decidir, el modelo deberá superar casos
 deterministas y extremos que comprueben balance de materiales, precedencias,
 unidades, ausencia de fallos, buffers nulo y amplio, fallo crítico y capacidad
@@ -216,8 +232,10 @@ Siguen pendientes la compatibilidad de cualquier fuente de mercado con el caso
 genérico y las condiciones de uso de esas fuentes; no se seleccionará fabricante
 ni modelo comercial. La demanda de referencia del emplazamiento y las rutas de
 estudio están en la [definición del emplazamiento](definicion-emplazamiento.md)
-y en las [rutas de fabricación](rutas-fabricacion.md). También siguen pendientes
-los datos y parámetros de simulación, las distribuciones concretas, las
-alternativas exactas de capacidad y layout, la biblioteca y las versiones de
-simulación, los umbrales, las réplicas, la función económica y la pregunta
-verificable final.
+y en las [rutas de fabricación](rutas-fabricacion.md). Las nueve réplicas
+publicadas cierran el diseño de la estancia en la ventana de referencia.
+También siguen pendientes los datos y parámetros de simulación que esa ventana
+no fija, las distribuciones concretas, las alternativas exactas de capacidad y
+layout, la biblioteca y las versiones de simulación, los umbrales, las
+réplicas necesarias para distinguir alternativas, la función económica y la
+pregunta verificable final.

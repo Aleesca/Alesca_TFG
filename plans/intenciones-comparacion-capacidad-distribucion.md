@@ -6,9 +6,11 @@ culata y cigüeñal, y valorar los costes de las configuraciones viables.
 
 El trabajo se realizará por pasos:
 
-1. **Fijar la comparación:** definir alternativas, criterios de cumplimiento,
-   demanda, calendario y horizonte común. Elegir métricas que el horizonte
-   simulado permita estimar y justificar la precisión necesaria.
+1. **Fijar la comparación:** el marco de la ventana, las métricas que estima y
+   el límite de su precisión están en el
+   [criterio](../docs/criterio-inicial-modelado-evaluacion.md). Siguen abiertos
+   los umbrales, la regla de decisión y las alternativas exactas de capacidad
+   y de layout.
 2. **Definir las alternativas I/U:** situar puestos, apoyos y buffers; comprobar
    superficies, accesos, segregación de flujos y recorridos. Derivar tiempos y
    necesidades de transporte a partir de esos esquemas.
