@@ -2,6 +2,8 @@
 
 El user o usuario es el que está realizando el TFG, el alumno, el que dictamina lo que se quiere hacer.
 
+Las comprobaciones de este proyecto se realizan mediante documentación, cálculos y herramientas digitales. La validación física en el laboratorio o en la planta de motorización corresponde a una fase ajena al alcance del trabajo. 
+
 Haz el cambio mínimo necesario para resolver la petición, con las comprobaciones que correspondan, y evita ampliar el trabajo. Si encuentras una limitación cuya resolución requiera una cantidad considerable de trabajo adicional, no la abordes en ese turno: completa lo que puedas y explica la limitación y sus consecuencias al finalizar.
 
 Conserva los antecedentes que aporten información necesaria para comprender decisiones, interpretar resultados o continuar el trabajo. Al retirar contenido duplicado o desactualizado, integra su información válida y necesaria en el documento dueño.
