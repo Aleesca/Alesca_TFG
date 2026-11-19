@@ -1,15 +1,14 @@
 ﻿# Consultar datos mediante SQLite
 
-Los documentos de los ámbitos de data/ están en el [almacén canónico](almacen-datos.md).
-Sus identificadores conservan la extensión .json para resolver las referencias
-históricas; no corresponden a archivos que deban abrirse ni generarse.
+Los documentos estructurados de `data/` están en el
+[almacén canónico](almacen-datos.md). Se consultan mediante sus identificadores
+`.json`.
 
 Desde la raíz, en PowerShell:
 
 ```powershell
 .\scripts\uv.ps1 run --locked python scripts/buscar_contexto.py "CUL-01.1" --limite 5
 .\scripts\uv.ps1 run --locked python scripts/buscar_contexto.py --leer data/fabricacion/resultados/recuento-puestos.json --pointer /puestos/0
-.\scripts\uv.ps1 run --locked python scripts/gestionar_datos.py verificar
 ```
 
 En Unix usar `bash scripts/uv.sh run --locked python` y los mismos argumentos.
@@ -17,7 +16,8 @@ En Unix usar `bash scripts/uv.sh run --locked python` y los mismos argumentos.
 La búsqueda consulta valores escalares, punteros e identificadores en tablas
 SQLite. Exige todas las palabras en un mismo valor y su ubicación; no reconoce
 sinónimos ni agrupa los escalares hermanos como el antiguo índice FTS5.
-Devuelve hasta 30 resultados, con extractos de 600 caracteres y aviso de recorte.
+Devuelve hasta 10 resultados por defecto. `--limite` admite de 1 a 30. Los
+extractos se limitan a 600 caracteres y se indica el recorte.
 También permite encontrar números. Ausencia de resultados no demuestra ausencia
 de información. Ampliar con --leer usando el puntero del registro padre para
 consultar condiciones, unidades y fuentes juntas.
@@ -28,13 +28,12 @@ incluidos metadatos, sangrado y salto final. Si se supera, no imprime datos:
 concretar el puntero o reducir --limite. El puntero vacío representa el documento;
 `/` representa una clave vacía. SHA-256 identifica los bytes históricos o la
 representación de intercambio reconstruible, no un objeto de Git ni vigencia
-técnica de dependencias. `gestionar_datos.py verificar` contrasta valores y huellas.
+técnica de dependencias. La [verificación del almacén](almacen-datos.md#consulta-y-administración)
+contrasta valores y huellas.
 
-Ya no hay caché que actualizar desde JSON. --solo-base se acepta por compatibilidad.
---actualizar y --verificar comprueban integridad de la base canónica, sin releer
-originales. La base local se restaura automáticamente desde la copia portable
-cuando esta cambia. Una escritura del productor pasa a estar disponible tras
-publicarse su transacción y copia cerrada.
+`--actualizar` ejecuta por sí solo la comprobación de integridad SQLite.
+`--verificar` añade esa comprobación a una búsqueda o lectura. `--solo-base`
+se conserva por compatibilidad.
 
 Las [vistas de emplazamiento](../specs/SPEC-003-consulta-selectiva-json.md)
 conservan sus filtros y comprobaciones mediante consultar_json.py; también usan
@@ -43,8 +42,8 @@ conservan para interpretar las evaluaciones previas, no para medir E/S física.
 
 ## Contenedor opcional
 
-Docker no está instalado en el equipo de migración: esta receta sigue sin prueba
-de ejecución. Preparar un contexto pequeño, sin enviar el repositorio a Docker:
+La receta queda pendiente de una prueba de ejecución. Desde la raíz, prepara
+un contexto con el Dockerfile y los dos scripts que usa la imagen.
 
 ```powershell
 $contexto = Join-Path $env:TEMP ([guid]::NewGuid().ToString())
@@ -68,7 +67,6 @@ acotadas, sin acceso directo al repositorio, SQLite o Docker. Las reglas del
 agente no constituyen una barrera de permisos. Véanse [seguridad de Docker](https://docs.docker.com/engine/security/)
 y [bloqueos de SQLite](https://www.sqlite.org/howtocorrupt.html).
 
-La tarea histórica TFG-ActualizarIndiceFabricacion, si está instalada, ahora
-solo comprueba la base; ya no es necesaria para mantener resultados al día.
-Se puede deshabilitar en el Programador de tareas. Se conservan los ejecutables
-de la tarea mientras siga instalada. No se ha modificado ninguna tarea del sistema.
+Si está instalada la tarea histórica `TFG-ActualizarIndiceFabricacion`, sus
+lanzadores solo comprueban la integridad SQLite. El almacén publica los resultados
+independientemente de esa tarea.

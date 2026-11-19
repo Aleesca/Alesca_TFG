@@ -12,11 +12,9 @@ huellas y referencias; también se aceptan las rutas actuales por ámbito.
 
 ## Ubicación y recuperación
 
-La base activa de esta copia está bajo
-`C:\Users\alber\TFG\datos\40093b6e07916f62\datos.sqlite`.
-La ruta se calcula con el directorio del usuario y una identidad de la raíz del
-repositorio; otra copia utiliza su propia base. Nunca se abre como base activa
-un archivo bajo Google Drive.
+La base activa se calcula con el directorio del usuario y una identidad de la
+raíz del repositorio. Cada copia utiliza una base propia fuera de Google Drive.
+`gestionar_datos.py estado` muestra la ubicación efectiva.
 
 `data/almacen/datos.sqlite.gz` es una copia SQLite cerrada, comprimida y
 versionada en Git. No contiene journals ni conexiones activas. Al faltar la
@@ -75,8 +73,6 @@ ambos añaden los módulos del proyecto al entorno del proceso.
 ```powershell
 .\scripts\uv.ps1 run --locked python scripts/gestionar_datos.py estado
 .\scripts\uv.ps1 run --locked python scripts/gestionar_datos.py verificar
-.\scripts\uv.ps1 run --locked python scripts/buscar_contexto.py "CUL-01.1" --limite 5
-.\scripts\uv.ps1 run --locked python scripts/buscar_contexto.py --leer data/fabricacion/resultados/recuento-puestos.json --pointer /puestos/0
 ```
 
 La verificación contrasta integridad SQLite, relaciones declaradas, valores y
