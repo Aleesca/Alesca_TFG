@@ -131,10 +131,10 @@ correspondencia parcelaria y condiciones pendientes. Las copias primarias
 están en `fuentes/urbanismo/`; la calificación industrial no se acredita
 por Catastro ni por la sola pertenencia a un polígono.
 
-Desde la raíz:
+Desde la raíz, ejecuta los productores necesarios para actualizar el registro
+que vas a usar. Los comandos publican resultados y leen las entradas guardadas.
 
 ```bash
-bash scripts/uv.sh run --locked --group geometria python scripts/calcular_encaje_magaz.py
 bash scripts/uv.sh run --locked --group geometria python scripts/contrastar_identidad_platea.py
 bash scripts/uv.sh run --locked --group geometria python scripts/calcular_encajes_finalistas.py
 bash scripts/uv.sh run --locked python scripts/calcular_ahp_criterios.py
@@ -143,17 +143,25 @@ bash scripts/uv.sh run --locked python scripts/actualizar_indicadores_reunion.py
 bash scripts/uv.sh run --locked python scripts/actualizar_precios_emplazamiento.py
 bash scripts/uv.sh run --locked python scripts/evaluar_comparacion_emplazamientos.py
 bash scripts/uv.sh run --locked python scripts/calcular_sensibilidad_ahp.py
-bash scripts/uv.sh run --locked python scripts/calcular_ponderaciones_emplazamiento.py data/emplazamiento/mis_valoraciones.md --salida data/emplazamiento/resultados/ponderaciones-directas.json --libro data/emplazamiento/entradas-ahp.xlsx --inmuebles data/emplazamiento/identificacion-inmuebles.json --comparacion data/emplazamiento/resultados/comparacion-directa.json
 bash scripts/uv.sh run --locked python scripts/calcular_reserva_cierre.py data/emplazamiento/entregas-cliente-2025.json --salida data/emplazamiento/resultados/reserva-cierre.json
 bash scripts/uv.sh run --locked python scripts/calcular_cadencia_objetivo.py data/emplazamiento/calendario-2025.json --salida data/emplazamiento/resultados/cadencia-objetivo.json
 bash scripts/uv.sh run --locked python scripts/calcular_escenarios_produccion.py
+```
+
+### Cálculos auxiliares e históricos
+
+El encaje de tres parcelas de Magaz, las ponderaciones directas y el modelo
+de diez indicadores conservan antecedentes distintos del balance vigente de
+quince criterios. La salida `nueva-ejecucion` del evaluador de diez indicadores
+debe ser una carpeta que todavía no exista.
+
+```bash
+bash scripts/uv.sh run --locked --group geometria python scripts/calcular_encaje_magaz.py
+bash scripts/uv.sh run --locked python scripts/calcular_ponderaciones_emplazamiento.py data/emplazamiento/mis_valoraciones.md --salida data/emplazamiento/resultados/ponderaciones-directas.json --libro data/emplazamiento/entradas-ahp.xlsx --inmuebles data/emplazamiento/identificacion-inmuebles.json --comparacion data/emplazamiento/resultados/comparacion-directa.json
 bash scripts/uv.sh run --locked python src/emplazamiento_ahp.py data/emplazamiento/entradas-ahp.xlsx --salida data/emplazamiento/resultados/nueva-ejecucion
 ```
 
-La salida de `emplazamiento_ahp.py` reproduce el modelo anterior de diez indicadores.
-El balance de quince criterios conserva las condiciones pendientes y la
-ausencia de elección definitiva. `nueva-ejecucion` tiene que ser una carpeta
-que todavía no exista.
+### Encajes y maniobras
 
 `encajes-finalistas.json` define posiciones y supuestos de las cuatro
 candidaturas activas. El programa actualizado suma reservas funcionales
@@ -199,5 +207,7 @@ las configuraciones actuales. El contraste auxiliar de cuatro parcelas usa
 una nave en L de 10.395 m² y 400 m² de crecimiento; su distribución funcional
 completa está pendiente. La configuración principal de cinco parcelas se
 estudia con 149 × 80 m (11.920 m²) y 1.400 m² de crecimiento ilustrado.
+
+### Precios provinciales
 
 `precios-industriales-muestra-provincial.json` conserva 34 ofertas públicas industriales de 2023 en adelante, en Teruel, Zaragoza y Soria, con siete documentos fuente en `fuentes/precio-provincial/`. `actualizar_precios_emplazamiento.py` lee esa muestra, obtiene referencias provinciales por importe conjunto/superficie conjunta y actualiza solo Precio Suelo. No lee ni copia `fuentes/precio-provincial/aragon-iaf-poligonos-industriales.json`, que conserva la respuesta archivada del catálogo. Una oferta nueva se añade como fila de la muestra, con su PDF en el cuaderno C2 del almacén externo. No son medias oficiales ni ofertas de las candidaturas. `precios-suelo.json` conserva aparte las ofertas reales y las referencias IAF de 2012, excluidas del cálculo. El balance distingue importes orientativos de desembolsos ofertados.

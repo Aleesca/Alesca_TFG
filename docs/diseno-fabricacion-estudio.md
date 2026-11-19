@@ -809,6 +809,10 @@ Fusion retirados.
 .\scripts\uv.ps1 run --locked python scripts/calcular_estudio_fabricacion.py
 ```
 
+`--fusion-sha256` permite indicar la huella esperada de la medición. Por
+omisión se calcula la huella del registro actual. Las capturas `*_fusion.py`
+requieren una sesión de Autodesk Fusion con acceso a sus documentos.
+
 Las mediciones de CUL-E-02 se conservan en
 `data/definicion-piezas/resultados/radios-culata-fusion.json`. Los scripts
 `representar_radios_culata.py` y `verificar_suministro_preformas.py` usan

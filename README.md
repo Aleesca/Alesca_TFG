@@ -83,7 +83,9 @@ entorno entre proyectos o checkouts.
 
 El grupo `geometria` incluye Shapely y Matplotlib para los encajes y sus pruebas.
 El grupo `optimizacion` aporta OR-Tools para las pruebas del solver CP-SAT.
-La dependencia opcional `cad` solo hace falta para los scripts que usan OCP.
+Para los scripts que importan OCP, añade `--extra cad` a `run --locked`.
+Los scripts de captura `*_fusion.py` se ejecutan dentro de Autodesk Fusion y
+requieren acceso al documento y a la revisión que mide cada captura.
 El proyecto no se instala como paquete.
 
 ## Ejecutar los cálculos

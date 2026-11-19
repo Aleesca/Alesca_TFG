@@ -136,8 +136,12 @@ para entregar 300.000 buenas de cada componente. La reserva estadística
 es de 613 entradas por familia sobre la extrapolación puntual. No se añade
 otro porcentaje arbitrario de defectos sobre esa cantidad.
 
-El cálculo reproducible está en `scripts/modelo_rechazo_produccion.py` y
-su resultado en `/modelo_estadistico` del registro canónico de rendimiento.
+`scripts/modelo_rechazo_produccion.py` calcula y muestra el resultado. El
+registro canónico de rendimiento lo conserva en `/modelo_estadistico`.
+`scripts/fijar_programa_produccion.py` aplica la decisión de `V300000`: reescribe
+en SQLite `calendario-2025.json`, `escenarios-produccion.json`,
+`operaciones-estudio.json` y `data/fabricacion/fuentes/rendimiento-produccion.json`.
+Para comprobar el cálculo sin publicar cambios, usa `modelo_rechazo_produccion.py`.
 La planificación de recursos y cobertura de entradas usa N con reserva;
 la estimación de calidad se conserva aparte. No se interpreta el cociente
 300.000/N como una nueva tasa observada de rechazo.

@@ -252,9 +252,17 @@ no se reduce otra vez la carga ni el calendario efectivo. Una simulación
 posterior debe evitar descontar de nuevo esas pérdidas ya incorporadas.
 Todas las entradas recorren todas las etapas como presupuesto conservador.
 
-`scripts/calcular_recuento_puestos.py` regenera `recuento-puestos.json` en
-SQLite y actualiza la tabla de culata y tapa de esta página. Usa la vista
-conjunta para consultar el balance sin publicar cambios.
+Para regenerar el recuento, comprueba que los tiempos de ruta,
+`cadencia-objetivo.json` y `balance-tapa.json` correspondan al caso que se quiere
+dimensionar. Si cambian las entradas, recalcula primero el registro afectado.
+
+```powershell
+.\scripts\uv.ps1 run --locked python scripts/calcular_recuento_puestos.py
+```
+
+El comando publica `recuento-puestos.json` en SQLite y actualiza la tabla de
+culata y tapa de esta página. Usa la vista conjunta para consultar el balance
+sin publicar cambios.
 
 Con la preparación de culata incluida según la hipótesis descrita abajo, el
 centro usa aproximadamente `98,35 %` de 48 unidades y conserva `44,977 s`

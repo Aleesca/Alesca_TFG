@@ -554,6 +554,9 @@ Desde la raíz, los cuatro cálculos y el generador del catálogo publican sus
 resultados en SQLite. Regenera el catálogo antes de los contrastes de fases
 y ejecuta el contraste determinista antes del estocástico. Los contrastes y
 la cobertura publicada usan la ventana de 540 entradas por familia.
+Para reproducir la campaña base, usa
+`python -m simulacion_estocastica.campana` con el lanzador. El módulo
+`python -m simulacion_estocastica` ejecuta la demostración sintética.
 
 ```powershell
 .\scripts\uv.ps1 run --locked python scripts/dimensionar_plantilla.py

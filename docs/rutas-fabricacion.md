@@ -769,8 +769,9 @@ El planeado se calcula por trayectoria a 6.260 mm/min, sin sumar V/Q.
 El centro describe cuatro rectas para las bandas superior, inferior a
 derecha/izquierda y resaltes, un círculo R100 alrededor de JI1 y, tras
 trasladar el apriete a JI2, un segmento perpendicular a JI1–JI2 de 640 mm.
-Las coordenadas y los enlaces se conservan en `scripts/calcular_ciclo_tapa.py`
-y en `/mecanizado_preliminar` del balance canónico. Las entradas de las
+Las coordenadas y los enlaces se conservan en el módulo de cálculo interno
+`scripts/calcular_ciclo_tapa.py` y en `/mecanizado_preliminar` del balance
+canónico. Las entradas de las
 rectas y del arco parten de fuera de la caja de material a la cota de
 corte; no se propone penetración axial de la fresa en metal.
 
@@ -835,7 +836,14 @@ Se dispone del [modelo detallado de mandrinado exportado de CoroPlus](../data/ca
 con C3-R824XS06-016, CXS-06-06 030TC05 y TCEX 05 01 01L-F 1125.
 Su procedencia, huella y mediciones están en
 `data/fabricacion/resultados/validacion-tapa.json`, producido por
-`scripts/validar_fabricacion_tapa.py`. Fusion mide la caja del cabezal
+`scripts/validar_fabricacion_tapa.py`, que publica las comprobaciones a partir
+de las capturas guardadas. Para actualizar ese registro en SQLite:
+
+```powershell
+.\scripts\uv.ps1 run --locked python scripts/validar_fabricacion_tapa.py
+```
+
+Fusion midió la caja del cabezal
 entre (−16;−16;−36) y (16;16;19) mm en su referencia de ensamblaje;
 la punta de plaquita está en z=−66,999900 mm. Esa caja no se identifica
 con un cilindro completo ni con el volumen de giro del portaherramientas.
@@ -887,7 +895,9 @@ El registro de validación conserva esas comprobaciones y sus fuentes.
 Se establece la siguiente secuencia funcional posterior como propuesta de
 estudio. El presupuesto temporal se calcula en `scripts/calcular_balance_tapa.py`
 y se conserva en `data/fabricacion/resultados/balance-tapa.json` con estado explícito
-**`ciclo_preliminar_no_liberado`**. Son hipótesis
+**`ciclo_preliminar_no_liberado`**. Esa ejecución también actualiza
+`/programa_comun/ampliacion_tapa` en `data/emplazamiento/envolvente-planta-preliminar.json`.
+Son hipótesis
 de proyecto sujetas a cronometraje y prueba de proceso; no tiempos de proveedor
 ni valores heredados de culata. Se presupone una campaña de 1.000 tapas para
 amortizar preparación, separada del lote de cuatro tapas del lavado.

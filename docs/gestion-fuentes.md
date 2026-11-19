@@ -67,6 +67,9 @@ por sí sola un hecho comprobado.
 .\scripts\fuentes.ps1 sincronizar --id ID_COMPLETO
 ```
 
+Con `--simular`, el comando enumera las fuentes candidatas a partir del
+catálogo local. La simulación no contacta con NotebookLM ni reconcilia envíos.
+
 Ante una interrupción o envío ambiguo, ejecutar `sincronizar` para reconciliar;
 no repetir la subida. Una fuente en procesamiento o con error requiere revisión.
 Solo después de comprobar en el cuaderno que la fuente no existe:
