@@ -209,7 +209,7 @@ def calcular_cobertura(piezas=540):
         },
         "plantilla_entrada": {
             "lista_para_motor_determinista_personal": True,
-            "lista_para_motor_estocastico_con_personal": False,
+            "lista_para_motor_estocastico_con_personal": True,
             "personas_simultaneas_reservadas": sum(picos.values()),
             "recursos": [
                 {

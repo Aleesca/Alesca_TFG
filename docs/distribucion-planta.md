@@ -273,11 +273,12 @@ puede cerrarse su margen sin ese desglose. Estos pendientes y la validación de
 las preparaciones impiden dar por cerrado el balance conjunto.
 
 El [dimensionado de plantilla](dimensionado-plantilla.md) calcula las cotas
-parciales de carga humana y distingue cobertura por turno y nómina. Su escenario
-conservador permite ejecutar atención limitada en las rutas deterministas;
-reserva presencia durante todo ciclo sin estimar trabajo humano activo.
-No requiere elegir antes el emplazamiento. Las dotaciones industriales que
-no pueden justificarse permanecen sin cifra.
+parciales de carga humana y distingue cobertura por turno y nómina. Reúne la
+cobertura conservadora (`H-RES-01`) y los contrastes determinista y estocástico
+de perfiles candidatos con fases de atención y grupos de personal, sin
+convertir esas reservas en plantilla industrial adoptada. No requiere elegir
+antes el emplazamiento. Las dotaciones industriales que no pueden justificarse
+permanecen sin cifra.
 
 La vista reproduce las cargas y recuentos vigentes sin diferencias que
 requieran sustituirlos. Todos los márgenes del parque condicionado son

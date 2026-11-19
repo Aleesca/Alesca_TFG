@@ -362,10 +362,12 @@ def calcular():
             )
         ],
         "integracion_motor_productivo": {
-            "estado": "implementado_determinista_sin_averias_ni_relevos",
+            "estado": "implementado_determinista_y_estocastico_sin_relevos_ni_desplazamientos",
             "escenario_ejecutable": "data/fabricacion/resultados/cobertura-plantilla.json",
-            "motor": "scripts/simulacion_estocastica/personal_planta.py",
-            "limite_implementacion": "Fases y pools dedicados por recurso en el motor determinista; no integra fallos, habilitaciones cruzadas ni relevos individuales. La plantilla industrial incompleta sigue rechazada.",
+            "contraste_estocastico": "data/fabricacion/resultados/contraste-personal-estocastico.json",
+            "motor": "scripts/simulacion_estocastica/motor.py",
+            "motor_determinista": "scripts/simulacion_estocastica/personal_planta.py",
+            "limite_implementacion": "Fases ordenadas, grupos dedicados o polivalentes por recurso e interrupcion preempt-resume ante averias integrados en modo determinista y estocastico; no integra relevos individuales, desplazamientos fisicos ni laboratorio compartido. La plantilla industrial incompleta sigue rechazada.",
             "contrato_fase": [
                 "operacion",
                 "orden",

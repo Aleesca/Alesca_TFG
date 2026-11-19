@@ -249,9 +249,14 @@ simultánea y la jornada aplicable al caso no están cerradas.
 ## Integración especificada y ensayo controlado
 
 La salida `/integracion_motor_productivo` conserva el contrato completo de
-extensión. Las fases y pools por recurso están implementados en el modo
-determinista; quedan fuera de ese modo las averías y los relevos individuales.
-El contrato completo exige:
+extensión. Las fases ordenadas, los grupos de personal por recurso y la
+interrupción por avería (`preempt-resume`) están integrados tanto en el modo
+determinista ([`MotorPersonal`](../scripts/simulacion_estocastica/personal_planta.py))
+como en el motor estocástico
+([`MotorEstocastico`](../scripts/simulacion_estocastica/motor.py) y
+[campana.py](../scripts/simulacion_estocastica/campana.py)). Quedan fuera los
+relevos individuales y calendarios de turno, los desplazamientos físicos entre
+puestos y la cola del laboratorio compartido. El contrato completo exige:
 
 1. Descomponer cada suboperación en fases ordenadas con duración, base pieza o
    lote, frecuencia, recursos retenidos y fuente o hipótesis identificada. La
@@ -377,10 +382,126 @@ La espera de personal se publica por petición y por pieza. En una cesta,
 una petición puede afectar a todas las piezas. Para conciliar la estancia,
 el contraste separa la espera de personal del agregado `sobre_recurso`.
 La cola fuera del recurso conserva su métrica y la formación de cesta se
-identifica dentro de esa espera. La integración estocástica deberá mantener
-estas identidades, resolver habilitaciones, relevos e interrupciones e invalidar
-los eventos afectados al parar o liberar recursos. Deberá distinguir también
-la ocupación de laboratorio, su atención efectiva y la retención por calidad.
+identifica dentro de esa espera. La integración estocástica ya implementada
+conserva estas identidades e invalida los eventos afectados por averías;
+siguen pendientes los relevos individuales, los desplazamientos físicos,
+la ocupación y atención efectiva del laboratorio compartido y la retención
+por calidad.
+
+### Contraste estocástico de perfiles candidatos
+
+El [motor estocástico](../scripts/simulacion_estocastica/motor.py),
+[`ejecutar`](../scripts/simulacion_estocastica/experimentos.py) y
+[`correr_perfiles`](../scripts/simulacion_estocastica/campana.py) integran
+las fases de atención y los grupos de personal junto con la variabilidad de
+ciclo y las averías. El modo sin personal (`dotacion = None`) y la campaña de
+referencia [`correr()`](../scripts/simulacion_estocastica/campana.py) permanecen
+intactos. El [productor](../scripts/contrastar_personal_estocastico.py) publica
+el resultado verificado en
+`data/fabricacion/resultados/contraste-personal-estocastico.json` dentro del
+[almacén canónico](almacen-datos.md).
+
+Se adoptan tres decisiones de modelado para este contraste:
+
+1. **Variabilidad sobre fases (`cv_proceso > 0`):** cada suboperación muestrea
+   un único factor aleatorio (`proceso_unitario / sub.proceso_s`) y escala por
+   igual todas sus fases. Se conserva la lognormal del ciclo, el orden de
+   semillas frente al modo sin personal y la equivalencia exacta
+   `H-RES-01 == ilimitado`.
+2. **Reanudación manual tras avería (`preempt-resume`):** un fallo en máquina
+   ocupada invalida el evento pendiente mediante `unidad.token`, libera de
+   inmediato al operario retenido o cancela su petición en cola, retiene la
+   pieza en estado averiado y solicita operario FCFS solo por el tiempo manual
+   restante tras la reparación. Se cierra la identidad de estancia por pieza
+   en cuatro términos separados:
+   `estancia = sobre_recurso + espera_personal + averia + espera_fuera_de_recurso`.
+3. **Regla secuencial de réplicas en `S2`:** a partir de un piloto de `8`
+   réplicas en `S2`, se añaden réplicas por tramos (`flujos_rango`) hasta que
+   las `12` combinaciones `(perfil, familia)` cumplen semiamplitud IC95
+   marginal `<= 5 %` de la media o se alcanza `MAX_REPLICAS = 128`. `S1`
+   reutiliza ese tamaño común con semilla compartida por índice de réplica.
+   Los IC95 publicados son marginales (sin ajuste simultáneo ni por parada
+   opcional).
+
+El cierre en `S2` se alcanza en **13 réplicas comunes**. El cuello de precisión
+es `ilimitado` / `H-RES-01` en cigüeñal (`CIG`): media `10.365,720 s` y
+semiamplitud `485,170 s` (`4,68 %` de la media, frente al `5 %` objetivo).
+
+Los resultados de los cuatro perfiles sobre la ventana de `540` entradas por
+familia (`TAP-01 E0`, semilla `20261116`) se resumen abajo:
+
+| Perfil | Puestos | Escenario | Réplicas | Makespan, s | Estancia CUL / TAP / CIG, s/pza | Espera personal por petición, s (dem.) | Espera personal CUL / TAP / CIG, s/pza | Reserva, h-persona |
+| --- | ---: | --- | ---: | ---: | --- | ---: | --- | ---: |
+| `ilimitado` | — | `R0` | 1 | 38.643,838 | 4.269,877 / 1.346,394 / 9.144,001 | 0,000 (0) | 0 / 0 / 0 | — |
+| `H-RES-01` | 124 | `R0` | 1 | 38.643,838 | 4.269,877 / 1.346,394 / 9.144,001 | 0,000 (0) | 0 / 0 / 0 | 966,300 |
+| `dedicado_96` | 96 | `R0` | 1 | 38.643,838 | 4.269,877 / 1.346,394 / 9.144,001 | 0,000 (0) | 0 / 0 / 0 | 554,499 |
+| `polivalente_89` | 89 | `R0` | 1 | 38.643,838 | 4.269,877 / 1.346,394 / 9.144,001 | 0,000 (0) | 0 / 0 / 0 | 554,499 |
+| `ilimitado` | — | `S1` (`cv = 0,10`) | 13 | 39.076,192 | 4.347,146 / 1.365,187 / 9.476,395 | 0,000 (0,0) | 0 / 0 / 0 | — |
+| `H-RES-01` | 124 | `S1` (`cv = 0,10`) | 13 | 39.076,192 | 4.347,146 / 1.365,187 / 9.476,395 | 0,000 (0,0) | 0 / 0 / 0 | 966,826 |
+| `dedicado_96` | 96 | `S1` (`cv = 0,10`) | 13 | 39.232,227 | 4.347,182 / 1.383,040 / 9.555,111 | 2.525,227 (337,2) | 4,080 / 0 / 10,107 | 554,589 |
+| `polivalente_89` | 89 | `S1` (`cv = 0,10`) | 13 | 39.036,819 | 4.339,102 / 1.370,441 / 9.429,516 | 366,980 (101,3) | 0,679 / 0 / < 0,001 | 554,491 |
+| `ilimitado` | — | `S2` (`cv = 0,30`) | 13 | 40.187,290 | 4.488,932 / 1.539,063 / 10.365,720 | 0,000 (0,0) | 0 / 0 / 0 | — |
+| `H-RES-01` | 124 | `S2` (`cv = 0,30`) | 13 | 40.187,290 | 4.488,932 / 1.539,063 / 10.365,720 | 0,000 (0,0) | 0 / 0 / 0 | 965,786 |
+| `dedicado_96` | 96 | `S2` (`cv = 0,30`) | 13 | 41.319,590 | 4.512,482 / 1.512,920 / 10.140,615 | 4.071,976 (423,5) | 5,646 / 0 / 45,720 | 554,566 |
+| `polivalente_89` | 89 | `S2` (`cv = 0,30`) | 13 | 40.411,224 | 4.476,596 / 1.527,850 / 10.526,312 | 384,117 (100,8) | 0,711 / 0 / < 0,001 | 555,136 |
+| `ilimitado` | — | `S3` (fallo CUL) | 1 | 38.643,838 | 4.292,563 / 1.346,394 / 9.144,001 | 0,000 (0) | 0 / 0 / 0 | — |
+| `H-RES-01` | 124 | `S3` (fallo CUL) | 1 | 38.643,838 | 4.292,563 / 1.346,394 / 9.144,001 | 0,000 (0) | 0 / 0 / 0 | 966,300 |
+| `dedicado_96` | 96 | `S3` (fallo CUL) | 1 | 38.643,838 | 4.293,219 / 1.346,394 / 9.144,001 | 155,982 (25) | 0,289 / 0 / 0 | 554,499 |
+| `polivalente_89` | 89 | `S3` (fallo CUL) | 1 | 38.643,838 | 4.292,977 / 1.346,394 / 9.144,001 | 6,352 (4) | 0,012 / 0 / 0 | 554,499 |
+
+En `ilimitado`, el campo JSON de reserva humana guarda `0,0` por homogeneidad
+numérica porque no se activa el modelo de fases; en la tabla se indica «—»
+para no confundirlo con trabajo humano nulo.
+
+Hallazgos verificados y alcance estadístico del contraste:
+
+- **Equivalencia de `R0` y `H-RES-01`:** en `R0`, los cuatro perfiles repiten
+  exactamente el determinista (`38.643,838 s` y cero espera de personal).
+  `H-RES-01` (`124` puestos) coincide con `ilimitado` en los cuatro escenarios
+  (`R0`, `S1`, `S2` y `S3`) con cero espera de personal en todas las réplicas.
+- **Contención bajo variabilidad (`S1` y `S2`):** `dedicado_96` acumula
+  `2.525,227 s` de espera media por petición en `S1` (`337,2` demoras) y
+  `4.071,976 s` en `S2` (`423,5` demoras), concentradas en los cuatro puestos
+  cuya dotación bajó del parque (`centro_culata`, `lavadora_culata`,
+  `horno_revenido_OP80` y `turn_mill_OP30_40_50`). En `S2`, ese cuello de
+  personal eleva el makespan de `dedicado_96` en `+1.132,300 s` frente a
+  `ilimitado` (IC95 `[+493,034, +1.771,566]`, efecto resuelto por encima de
+  cero) y añade `45,720 s/pza` de espera de personal en cigüeñal (las demoras
+  en cesta de 36 piezas del horno repercuten sobre toda la cesta). Con
+  `polivalente_89` (desplazamiento nulo e igual habilitación dentro de cada
+  familia), la espera media baja a `366,980 s` en `S1` y `384,117 s` en `S2`,
+  casi toda en culata (`0,679` y `0,711 s/pza`), sin espera en tapa y con
+  espera residual despreciable en cigüeñal (`0,0002` y `0,0004 s/pza`; `0,114`
+  y `0,203 s` por petición, con IC95 que incluye el cero); su diferencia de
+  makespan en `S2` frente a `ilimitado` (`+223,934 s`, IC95
+  `[-828,170, +1.276,038]`) incluye el cero.
+- **Alcance del emparejamiento por semilla:** las réplicas comparten semilla
+  por índice sobre el flujo global `rng_ciclos` del motor, sin sincronización
+  por operación o familia. En `H-RES-01` el orden de eventos coincide con
+  `ilimitado`, pero en `dedicado_96` y `polivalente_89` la primera demora de
+  personal desincroniza las extracciones posteriores incluso en familias sin
+  contención. Así, `TAP` tiene `0,0 s` de espera de personal en todas las
+  réplicas de los cuatro perfiles y, sin embargo, presenta `Δ = +5,254 s/pza`
+  (`[+0,699, +9,808]`) en `polivalente_89/S1` por puro desfase de `rng_ciclos`.
+  De forma análoga, en `S2` los intervalos de `delta_estancia_vs_ilimitado_s_pieza`
+  de `dedicado_96` y `polivalente_89` incluyen el cero en las tres familias. Por
+  ello, las diferencias emparejadas deben leerse junto con `espera_personal_*`
+  y no como diferencias con reducción óptima de varianza.
+- **Respuesta al fallo explícito `S3`:** los cuatro perfiles terminan las 540
+  piezas por familia en `38.643,838 s`, con `2.684,874 s` de reparación
+  (`4,972 s/pza` de avería en culata), absorción idéntica (`26.513,787 s` en
+  culata, `6.594,682 s` en tapa y `10.744,762 s` en cigüeñal), retorno de ritmo
+  en culata a los `8.008,966 s` y déficit final nulo. El desfase posterior al
+  fallo genera contención puntual de personal en culata (`155,982 s` y `25`
+  peticiones demoradas en `dedicado_96`; `6,352 s` y `4` demoras en
+  `polivalente_89`), con un aumento de estancia media en culata de `+0,656 s/pza`
+  y `+0,413 s/pza` (redondeo de cada campo) frente a `ilimitado` (`4.293,219`
+  y `4.292,977 s` frente a `4.292,563 s`).
+
+Este contraste compara perfiles bajo hipótesis de sensibilidad (`cv = 0,10`,
+`0,30` y fallo explícito `S3`); **no elige una plantilla industrial ni cierra
+la nómina**, ni modela desplazamientos en polivalencia, relevos de turno ni
+laboratorio compartido.
 
 ### Ensayos de servicios y límites del cierre
 
@@ -415,11 +536,14 @@ recepción, expedición o residuos. El bastidor de almacén no se convierte por
 ello en unidad de transferencia entre máquinas. **No se suman producción,
 mantenimiento y transporte de estos ensayos para anunciar un total de planta.**
 
-Quedan resueltos el mecanismo de personas limitadas, la cobertura conservadora
-de las operaciones modeladas y los ensayos de contención de servicios.
-El cierre de una plantilla industrial eficiente necesita el método humano por
-tarea, las auditorías de laboratorio adicionales, la fiabilidad, la logística
-y los relevos. La investigación no proporciona sus valores para estas piezas;
+Quedan resueltos el mecanismo de personas limitadas en modo determinista y
+estocástico, la cobertura conservadora de las operaciones modeladas, el
+contraste estocástico de perfiles candidatos (`124`, `96` y `89` frente a
+personal ilimitado) y los ensayos de contención de servicios. El cierre de una
+plantilla industrial eficiente necesita el método humano por tarea (incluidos
+los `1.500 s` de controles de culata), las auditorías de laboratorio
+adicionales, la fiabilidad, los desplazamientos físicos, la logística y los
+relevos. La investigación no proporciona sus valores para estas piezas;
 cerrarlos requeriría definir nuevos métodos y parámetros de proceso. La
 configuración industrial conjunta permanece incompleta. No se abre otro plan
 ni se elige emplazamiento para ocultar esa limitación.
@@ -428,14 +552,18 @@ ni se elige emplazamiento para ocultar esa limitación.
 
 Desde la raíz, sin crear archivos JSON físicos:
 La salida publicada fija 540 entradas por familia para mantener comparables
-los tres ensayos; otra ventana no puede sobrescribirla con bloques omitidos.
+los ensayos; otra ventana no puede sobrescribirla con bloques omitidos.
 
 ```powershell
 .\scripts\uv.ps1 run --locked python scripts/dimensionar_plantilla.py
 .\scripts\uv.ps1 run --locked python scripts/dimensionar_cobertura.py
+.\scripts\uv.ps1 run --locked python scripts/contrastar_fases_atencion.py
+.\scripts\uv.ps1 run --locked python scripts/contrastar_personal_estocastico.py
 .\scripts\uv.ps1 run --locked python scripts/buscar_contexto.py --leer data/fabricacion/resultados/dimensionado-plantilla.json --pointer /cargas/0
 .\scripts\uv.ps1 run --locked python scripts/buscar_contexto.py --leer data/fabricacion/resultados/dimensionado-plantilla.json --pointer /plantilla_entrada
+.\scripts\uv.ps1 run --locked python scripts/buscar_contexto.py --leer data/fabricacion/resultados/contraste-personal-estocastico.json --pointer /diseno_s2
 .\scripts\uv.ps1 run --locked pytest tests/test_dimensionar_plantilla.py -q
-.\scripts\uv.ps1 run --locked pytest tests/test_dimensionar_cobertura.py tests/test_personal.py tests/test_personal_planta.py -q
+.\scripts\uv.ps1 run --locked pytest tests/test_dimensionar_cobertura.py tests/test_personal.py tests/test_personal_planta.py tests/test_contrastar_fases_atencion.py -q
+.\scripts\uv.ps1 run --locked pytest tests/test_motor_estocastico_personal.py tests/test_contrastar_personal_estocastico.py -q
 .\scripts\uv.ps1 run --locked python scripts/gestionar_datos.py verificar
 ```

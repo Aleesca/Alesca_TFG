@@ -29,9 +29,10 @@ ensayo y recuento de puestos. Cada documento enlaza las mediciones y cálculos
 que respaldan sus decisiones.
 
 El [dimensionado de plantilla](docs/dimensionado-plantilla.md) distingue carga
-manual, dotación simultánea y nómina; reúne los cálculos disponibles y las
-entradas pendientes del personal para la simulación. Incluye una cobertura
-conservadora ejecutable con fases y personas limitadas; no adopta una nómina.
+manual, dotación simultánea y nómina; reúne los cálculos disponibles, la
+cobertura conservadora ejecutable (`H-RES-01`) y los contrastes determinista y
+estocástico de perfiles candidatos (`124`, `96` y `89` frente a personal
+ilimitado). No adopta una plantilla industrial ni una nómina.
 
 ## Dónde está cada cosa
 

@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import math
 import statistics
+from dataclasses import dataclass
 from itertools import pairwise
 
 from simulacion_determinista import simulacion_determinista as determinista
@@ -25,11 +26,15 @@ from simulacion_determinista import simulacion_determinista as determinista
 from .escenarios import (
     HIPOTESIS_CV_CICLO_ALTA,
     HIPOTESIS_CV_CICLO_BAJA,
+    MAX_EVENTOS,
     MAX_REPLICAS,
     FalloExplicito,
     Politica,
+    validate_run_limits,
 )
 from .experimentos import ejecutar
+from .motor import MotorEstocastico, ResultadoEstocastico
+from .muestreo import flujos_rango
 from .resultados import critico_ic95, estimar, fines_de, proporcion, recuperacion
 
 PIEZAS_POR_FAMILIA = 540
@@ -45,11 +50,25 @@ RECURSOS_CULATA_CERRADOS = (
 )
 
 
+@dataclass(frozen=True)
+class PerfilPersonal:
+    """Perfil candidato de dotación, fases y agrupación de personal."""
+
+    nombre: str
+    puestos: int | None
+    dotacion: dict[str, int] | None
+    fases: dict | None
+    grupo_por_recurso: dict[str, str] | None = None
+    regla_fases: str = ""
+
+
 def caso_referencia():
+    """Construye el caso de referencia determinista de la planta."""
     return determinista.construir_referencia()
 
 
 def llegadas_de(caso):
+    """Genera las llegadas de la ventana de 540 piezas por familia."""
     if PIEZAS_POR_FAMILIA % LOTE_CERRADO:
         raise ValueError("la ventana no cierra los lotes de 20, 4 y 36")
     if PIEZAS_POR_FAMILIA * len(determinista.FAMILIAS) > 2000:
@@ -68,6 +87,7 @@ def residencia_serie_culata(caso) -> float:
 
 
 def fallo_centro_culata(caso) -> FalloExplicito:
+    """Define el fallo explícito S3 sobre la unidad 0 de ``centro_culata``."""
     return FalloExplicito(
         "centro_culata",
         0,
@@ -77,6 +97,7 @@ def fallo_centro_culata(caso) -> FalloExplicito:
 
 
 def politica_de(caso, escenario: str) -> Politica:
+    """Devuelve la política estocástica asociada a un identificador de escenario."""
     if escenario == "R0":
         return Politica()
     if escenario == "S1":
@@ -88,7 +109,18 @@ def politica_de(caso, escenario: str) -> Politica:
     raise ValueError("escenario")
 
 
-def lanzar(caso, politica: Politica, replicas: int, *, comprobar: bool = False):
+def lanzar(
+    caso,
+    politica: Politica,
+    replicas: int,
+    *,
+    comprobar: bool = False,
+    dotacion: dict[str, int] | None = None,
+    fases=None,
+    grupo_por_recurso: dict[str, str] | None = None,
+    registrar_traza: bool = True,
+):
+    """Ejecuta ``replicas`` réplicas desde el inicio con la semilla de campaña."""
     return ejecutar(
         caso["rutas"],
         caso["parque"],
@@ -97,7 +129,69 @@ def lanzar(caso, politica: Politica, replicas: int, *, comprobar: bool = False):
         semilla=SEMILLA,
         replicas=replicas,
         comprobar=comprobar,
+        dotacion=dotacion,
+        fases=fases,
+        grupo_por_recurso=grupo_por_recurso,
+        registrar_traza=registrar_traza,
     )
+
+
+def lanzar_rango(
+    caso,
+    politica: Politica,
+    desde: int,
+    hasta: int,
+    *,
+    comprobar: bool = False,
+    dotacion: dict[str, int] | None = None,
+    fases=None,
+    grupo_por_recurso: dict[str, str] | None = None,
+    registrar_traza: bool = True,
+    llegadas=None,
+) -> list[ResultadoEstocastico]:
+    """Ejecuta las réplicas ``[desde, hasta)`` conservando la semilla por ordinal."""
+    if (
+        isinstance(desde, bool)
+        or not isinstance(desde, int)
+        or isinstance(hasta, bool)
+        or not isinstance(hasta, int)
+        or not 0 <= desde < hasta
+    ):
+        raise ValueError("rango")
+    llegadas_activas = llegadas_de(caso) if llegadas is None else llegadas
+    if not llegadas_activas:
+        raise ValueError("llegadas")
+    piezas = sum(llegada.piezas for llegada in llegadas_activas)
+    validate_run_limits(
+        replicas=hasta,
+        piezas=piezas,
+        horizonte_s=None,
+        limite_eventos=MAX_EVENTOS,
+    )
+    salidas: list[ResultadoEstocastico] = []
+    for rng_ciclos, rng_fallos, _rng_transporte in flujos_rango(SEMILLA, desde, hasta):
+        motor = MotorEstocastico(
+            caso["rutas"],
+            caso["parque"],
+            None,
+            politica,
+            rng_ciclos=rng_ciclos,
+            rng_fallos=rng_fallos,
+            horizonte_s=None,
+            dotacion=dotacion,
+            fases=fases,
+            grupo_por_recurso=grupo_por_recurso,
+            registrar_traza=registrar_traza,
+        )
+        salidas.append(
+            motor.correr(
+                llegadas_activas,
+                (),
+                comprobar=comprobar,
+                limite_eventos=MAX_EVENTOS,
+            )
+        )
+    return salidas
 
 
 def tiempo_flujo_medio(fines: list[float], intervalo_s: float, piezas: int) -> float:
@@ -110,12 +204,14 @@ def tiempo_flujo_medio(fines: list[float], intervalo_s: float, piezas: int) -> f
 def wip_medio(
     fines: list[float], intervalo_s: float, piezas: int, makespan_s: float
 ) -> float:
+    """Calcula el inventario medio en curso por la ley de Little sobre la ventana."""
     if not makespan_s > 0:
         raise ValueError("wip")
     return piezas * tiempo_flujo_medio(fines, intervalo_s, piezas) / makespan_s
 
 
 def flujos_por_familia(resultado, intervalo_s: float) -> dict[str, float]:
+    """Calcula la estancia media por familia en la ventana de referencia."""
     return {
         familia: tiempo_flujo_medio(
             fines_de(resultado.base.intervalos, familia),
@@ -127,6 +223,7 @@ def flujos_por_familia(resultado, intervalo_s: float) -> dict[str, float]:
 
 
 def wip_por_familia(resultado, intervalo_s: float) -> dict[str, float]:
+    """Calcula el WIP medio por familia en la ventana de referencia."""
     return {
         familia: wip_medio(
             fines_de(resultado.base.intervalos, familia),
@@ -139,6 +236,7 @@ def wip_por_familia(resultado, intervalo_s: float) -> dict[str, float]:
 
 
 def utilizacion(resultado, parque) -> dict[str, float]:
+    """Calcula la utilización de reloj (proceso + preparación) por recurso."""
     reloj = resultado.base.makespan_s
     if not reloj > 0:
         raise ValueError("utilizacion")
@@ -188,10 +286,12 @@ def familia_de_diseno(replicas, intervalo_s: float):
 
 
 def ids_de(ruta) -> list[str]:
+    """Devuelve la secuencia ordenada de identificadores de suboperación de ``ruta``."""
     return [sub.id for paso in ruta for sub in paso.suboperaciones]
 
 
 def precedencias_cumplidas(resultado, rutas) -> bool:
+    """Comprueba el orden y la no superposición de operaciones en todas las piezas."""
     for (familia, _identificador), tramos in resultado.base.intervalos.items():
         if [op for op, *_resto in tramos] != ids_de(rutas[familia]):
             return False
@@ -201,6 +301,7 @@ def precedencias_cumplidas(resultado, rutas) -> bool:
 
 
 def amarre_turnmill_continuo(resultado) -> bool:
+    """Verifica que OP-30, OP-40 y OP-50 de cigüeñal compartan unidad sin huecos."""
     for (familia, _identificador), tramos in resultado.base.intervalos.items():
         if familia != "CIG":
             continue
@@ -214,6 +315,7 @@ def amarre_turnmill_continuo(resultado) -> bool:
 
 
 def grupos_de(resultado, familia: str, operacion: str) -> dict:
+    """Agrupa piezas que comparten tramo ``(inicio, fin, unidad)`` en ``operacion``."""
     grupos: dict[tuple, list] = {}
     for (clave, identificador), tramos in resultado.base.intervalos.items():
         if clave != familia:
@@ -225,6 +327,7 @@ def grupos_de(resultado, familia: str, operacion: str) -> dict:
 
 
 def _estimar_familia(replicas, intervalo_s: float) -> dict:
+    """Estima la estancia media por familia entre réplicas de la ventana."""
     return {
         familia: estimar(
             [
@@ -241,6 +344,7 @@ def _estimar_familia(replicas, intervalo_s: float) -> dict:
 
 
 def _proporcion_no_mayor(replicas, intervalo_s: float, referencia: dict) -> dict:
+    """Calcula la proporción de réplicas cuya estancia no supera ``referencia``."""
     return {
         familia: proporcion(
             sum(
@@ -255,6 +359,211 @@ def _proporcion_no_mayor(replicas, intervalo_s: float, referencia: dict) -> dict
             len(replicas),
         )
         for familia in determinista.FAMILIAS
+    }
+
+
+def correr_perfiles(
+    caso,
+    perfiles: tuple[PerfilPersonal, ...] | list[PerfilPersonal],
+    *,
+    cerrar_precision: bool = True,
+    comprobar_muestra: bool = True,
+    llegadas=None,
+    fallo_s3: FalloExplicito | None = None,
+) -> dict:
+    """Evalúa perfiles de personal en R0, S1, S2 y S3 con cierre secuencial en S2."""
+    if not perfiles:
+        raise ValueError("perfiles")
+    nombres = [perfil.nombre for perfil in perfiles]
+    if len(set(nombres)) != len(nombres):
+        raise ValueError("perfiles duplicados")
+    llegadas_activas = llegadas_de(caso) if llegadas is None else list(llegadas)
+    if not llegadas_activas:
+        raise ValueError("llegadas")
+    programa_familias: dict[str, tuple[int, float]] = {}
+    for llegada in llegadas_activas:
+        if llegada.familia in programa_familias:
+            raise ValueError(f"familia duplicada en llegadas: {llegada.familia}")
+        if getattr(llegada, "inicio_s", 0.0) != 0.0:
+            raise ValueError(
+                f"correr_perfiles requiere inicio_s == 0 (recibido {llegada.inicio_s})"
+            )
+        programa_familias[llegada.familia] = (llegada.piezas, llegada.intervalo_s)
+    familias = tuple(programa_familias)
+
+    pol_r0 = politica_de(caso, "R0")
+    pol_s1 = politica_de(caso, "S1")
+    pol_s2 = politica_de(caso, "S2")
+    if fallo_s3 is None:
+        fallo_objetivo = fallo_centro_culata(caso)
+        pol_s3 = politica_de(caso, "S3")
+    else:
+        fallo_objetivo = fallo_s3
+        pol_s3 = Politica(fallos=(fallo_objetivo,))
+
+    r0_por_perfil: dict[str, ResultadoEstocastico] = {}
+    s3_por_perfil: dict[str, ResultadoEstocastico] = {}
+    s2_por_perfil: dict[str, list[ResultadoEstocastico]] = {}
+    for perfil in perfiles:
+        r0_por_perfil[perfil.nombre] = lanzar_rango(
+            caso,
+            pol_r0,
+            0,
+            1,
+            comprobar=comprobar_muestra,
+            dotacion=perfil.dotacion,
+            fases=perfil.fases,
+            grupo_por_recurso=perfil.grupo_por_recurso,
+            registrar_traza=True,
+            llegadas=llegadas_activas,
+        )[0]
+        s3_por_perfil[perfil.nombre] = lanzar_rango(
+            caso,
+            pol_s3,
+            0,
+            1,
+            comprobar=comprobar_muestra,
+            dotacion=perfil.dotacion,
+            fases=perfil.fases,
+            grupo_por_recurso=perfil.grupo_por_recurso,
+            registrar_traza=True,
+            llegadas=llegadas_activas,
+        )[0]
+        rep0 = lanzar_rango(
+            caso,
+            pol_s2,
+            0,
+            1,
+            comprobar=comprobar_muestra,
+            dotacion=perfil.dotacion,
+            fases=perfil.fases,
+            grupo_por_recurso=perfil.grupo_por_recurso,
+            registrar_traza=True,
+            llegadas=llegadas_activas,
+        )
+        resto = lanzar_rango(
+            caso,
+            pol_s2,
+            1,
+            PILOTO,
+            comprobar=False,
+            dotacion=perfil.dotacion,
+            fases=perfil.fases,
+            grupo_por_recurso=perfil.grupo_por_recurso,
+            registrar_traza=False,
+            llegadas=llegadas_activas,
+        )
+        s2_por_perfil[perfil.nombre] = rep0 + resto
+
+    n = PILOTO
+    while True:
+        evaluaciones = []
+        for perfil in perfiles:
+            reps = s2_por_perfil[perfil.nombre]
+            for familia, (piezas, intervalo_s) in programa_familias.items():
+                est = estimar(
+                    [
+                        tiempo_flujo_medio(
+                            fines_de(item.base.intervalos, familia),
+                            intervalo_s,
+                            piezas,
+                        )
+                        for item in reps
+                    ]
+                )
+                semiamplitud_s = (
+                    (est.ic95_sup - est.ic95_inf) / 2
+                    if est.ic95_sup is not None and est.ic95_inf is not None
+                    else 0.0
+                )
+                semiamplitud_rel = semiamplitud_s / est.media if est.media > 0 else 0.0
+                evaluaciones.append(
+                    {
+                        "perfil": perfil.nombre,
+                        "familia": familia,
+                        "estimacion": est,
+                        "semiamplitud_s": semiamplitud_s,
+                        "semiamplitud_relativa": semiamplitud_rel,
+                    }
+                )
+        cuello = max(evaluaciones, key=lambda item: item["semiamplitud_relativa"])
+        precision_global = all(
+            item["semiamplitud_s"] <= FRACCION_PRECISION * item["estimacion"].media
+            for item in evaluaciones
+        )
+        if precision_global or not cerrar_precision or n >= MAX_REPLICAS:
+            break
+        n_req = max(
+            replicas_necesarias(item["estimacion"].desviacion, item["estimacion"].media)
+            for item in evaluaciones
+        )
+        n_nuevo = min(MAX_REPLICAS, max(n + 1, n_req))
+        for perfil in perfiles:
+            s2_por_perfil[perfil.nombre].extend(
+                lanzar_rango(
+                    caso,
+                    pol_s2,
+                    n,
+                    n_nuevo,
+                    comprobar=False,
+                    dotacion=perfil.dotacion,
+                    fases=perfil.fases,
+                    grupo_por_recurso=perfil.grupo_por_recurso,
+                    registrar_traza=False,
+                    llegadas=llegadas_activas,
+                )
+            )
+        n = n_nuevo
+
+    s1_por_perfil: dict[str, list[ResultadoEstocastico]] = {}
+    for perfil in perfiles:
+        rep0 = lanzar_rango(
+            caso,
+            pol_s1,
+            0,
+            1,
+            comprobar=comprobar_muestra,
+            dotacion=perfil.dotacion,
+            fases=perfil.fases,
+            grupo_por_recurso=perfil.grupo_por_recurso,
+            registrar_traza=True,
+            llegadas=llegadas_activas,
+        )
+        resto = lanzar_rango(
+            caso,
+            pol_s1,
+            1,
+            n,
+            comprobar=False,
+            dotacion=perfil.dotacion,
+            fases=perfil.fases,
+            grupo_por_recurso=perfil.grupo_por_recurso,
+            registrar_traza=False,
+            llegadas=llegadas_activas,
+        )
+        s1_por_perfil[perfil.nombre] = rep0 + resto
+
+    return {
+        "caso": caso,
+        "llegadas": tuple(llegadas_activas),
+        "familias": familias,
+        "perfiles": tuple(perfiles),
+        "fallo_s3": fallo_objetivo,
+        "replicas_comunes": n,
+        "precision_alcanzada_global": precision_global,
+        "perfil_cuello_precision": cuello["perfil"],
+        "familia_cuello_precision": cuello["familia"],
+        "semiamplitud_relativa_max_s2": cuello["semiamplitud_relativa"],
+        "semiamplitud_s_cuello_s2": cuello["semiamplitud_s"],
+        "resultados": {
+            perfil.nombre: {
+                "R0": r0_por_perfil[perfil.nombre],
+                "S1": s1_por_perfil[perfil.nombre],
+                "S2": s2_por_perfil[perfil.nombre],
+                "S3": s3_por_perfil[perfil.nombre],
+            }
+            for perfil in perfiles
+        },
     }
 
 
@@ -311,6 +620,7 @@ def correr():
 
 
 def informar() -> None:
+    """Imprime por pantalla un resumen de la ventana de referencia."""
     tabla = correr()
     r0 = tabla["r0"]
     print(
@@ -364,6 +674,7 @@ def informar() -> None:
 
 
 def main():
+    """Punto de entrada CLI de la campaña de referencia sin personal."""
     informar()
 
 

@@ -161,6 +161,18 @@ se reproduce con
 `scripts/uv.ps1 run --locked python -m simulacion_estocastica.campana`.
 Esta ventana no estima la probabilidad de alcanzar 300000 piezas buenas al año.
 
+Sobre esa misma ventana y semilla, el contraste estocástico de perfiles de
+personal ([`correr_perfiles`](../scripts/simulacion_estocastica/campana.py) y
+[contrastar_personal_estocastico.py](../scripts/contrastar_personal_estocastico.py))
+conserva intacta la campaña base de diez réplicas y amplía secuencialmente
+`S2` desde un piloto de ocho hasta cerrar la semiamplitud marginal al 95 %
+por debajo del 5 % en las doce combinaciones `(perfil, familia)`. El cierre se
+alcanza en **13 réplicas comunes** (cuello `ilimitado`/`H-RES-01` en cigüeñal:
+media `10365,720 s`, semiamplitud `485,170 s`, `4,68 %`). El resultado
+verificado se publica en
+`data/fabricacion/resultados/contraste-personal-estocastico.json` y se resume
+en [dimensionado-plantilla.md](dimensionado-plantilla.md#contraste-estocástico-de-perfiles-candidatos).
+
 Se conservan dos referencias para orientar esa revisión posterior:
 
 - [Armillotta, *On the role of complexity in machining time estimation*](https://d-nb.info/1230382232/34):
@@ -180,11 +192,21 @@ El [dimensionado de plantilla](dimensionado-plantilla.md) reúne las cargas
 manuales calculables, los bloques sin datos suficientes y el contrato de fases
 de atención. El ensayo sintético comprueba la contención de operarios en un
 prototipo separado. [MotorPersonal](../scripts/simulacion_estocastica/personal_planta.py)
-ejecuta fases ordenadas con grupos de operarios dedicados por recurso sobre el
-motor determinista. La cobertura continua `H-RES-01` reserva personal durante
-todo el ciclo. Sigue pendiente integrar el personal directo de producción en
-el [motor estocástico](../scripts/simulacion_estocastica/motor.py) y en la
-[campaña de referencia](../scripts/simulacion_estocastica/campana.py).
+ejecuta fases ordenadas con grupos de operarios sobre el motor determinista, y
+la cobertura continua `H-RES-01` reserva personal durante todo el ciclo. El
+personal directo de producción (fases del catálogo, grupos dedicados o
+polivalentes, interrupción y reanudación `preempt-resume` ante averías y
+esperas separadas de `sobre_recurso`) ya está integrado en el
+[motor estocástico](../scripts/simulacion_estocastica/motor.py), en
+[experimentos.py](../scripts/simulacion_estocastica/experimentos.py) y en
+[campana.py](../scripts/simulacion_estocastica/campana.py), con resultados
+publicados en `data/fabricacion/resultados/contraste-personal-estocastico.json`
+y analizados en
+[dimensionado-plantilla.md](dimensionado-plantilla.md#contraste-estocástico-de-perfiles-candidatos).
+Siguen pendientes la elección de plantilla industrial y su conversión a nómina,
+los relevos y turnos (`paradas`), los desplazamientos físicos en polivalencia,
+la cola del laboratorio compartido, las leyes generales de fallo (`LeyFallo`) y
+la logística asociada al layout.
 
 Python será la plataforma principal del modelo reproducible. Simio queda como
 ampliación opcional para contraste o visualización si está disponible y aporta
@@ -219,16 +241,20 @@ familia, con planta vacía, vaciado, la semilla 20261116, las rutas y el parque
 condicionado de la referencia y el intervalo efectivo. No estima la
 probabilidad de alcanzar 300000 piezas buenas al año. Sin datos nuevos, el
 modelo puede cambiar el número de unidades de un recurso, el tope de cola, el
-coeficiente de ciclo y un fallo explícito. La campaña publicada solo cambia el
-coeficiente, con los valores 0, 0,10 y 0,30, y añade un fallo explícito de la
-unidad 0 del centro de culata. La forma I o U, descrita en la
-[distribución en planta](distribucion-planta.md), todavía no entra en esa
-campaña: el transporte permanece nulo y, sin distancias, no se atribuye menor
-recorrido ni ventaja económica. La precisión publicada es la semiamplitud al
-95 % de la estancia media de la familia de diseño en el escenario de
-coeficiente 0,30, dentro del 5 % de la media del piloto de ocho, con nueve
-réplicas. No es un umbral de cumplimiento ni la precisión de una diferencia
-entre alternativas.
+coeficiente de ciclo, un fallo explícito y la dotación o agrupación del
+personal directo. La campaña base publicada (`campana.correr()`) cambia solo el
+coeficiente (0, 0,10 y 0,30) y el fallo explícito de la unidad 0 del centro de
+culata, quedando en diez réplicas por encima del 5 % en cigüeñal (`595,864 s`);
+el contraste de perfiles (`contraste-personal-estocastico.json`) incorpora
+`ilimitado`, `124` (`H-RES-01`), `96` (dedicados) y `89` (polivalencia
+intrafamilia) y cierra la semiamplitud marginal al 95 % dentro del 5 % en trece
+réplicas comunes. Esa cota es un criterio operativo sobre cada estancia media,
+no un umbral de cumplimiento ni la precisión garantizada para diferencias entre
+alternativas (el flujo global `rng_ciclos` se desincroniza cuando aparecen
+demoras de personal). La forma I o U, descrita en la
+[distribución en planta](distribucion-planta.md), todavía no entra en esas
+campañas: el transporte permanece nulo y, sin distancias, no se atribuye menor
+recorrido ni ventaja económica.
 
 Antes de usar réplicas estocásticas para decidir, el modelo deberá superar casos
 deterministas y extremos que comprueben balance de materiales, precedencias,
@@ -242,10 +268,12 @@ Siguen pendientes la compatibilidad de cualquier fuente de mercado con el caso
 genérico y las condiciones de uso de esas fuentes; no se seleccionará fabricante
 ni modelo comercial. La demanda de referencia del emplazamiento y las rutas de
 estudio están en la [definición del emplazamiento](definicion-emplazamiento.md)
-y en las [rutas de fabricación](rutas-fabricacion.md). Las nueve réplicas
-publicadas cierran el diseño de la estancia en la ventana de referencia.
-También siguen pendientes los datos y parámetros de simulación que esa ventana
-no fija, las distribuciones concretas, las alternativas exactas de capacidad y
-layout, la biblioteca y las versiones de simulación, los umbrales, las
-réplicas necesarias para distinguir alternativas, la función económica y la
-pregunta verificable final.
+y en las [rutas de fabricación](rutas-fabricacion.md). Las trece réplicas
+comunes del contraste estocástico de personal cierran la semiamplitud marginal
+del 5 % en `S2` sobre la ventana de referencia (mientras la campaña base sin
+personal conserva diez réplicas). También siguen pendientes los datos y
+parámetros de simulación que esa ventana no fija, las distribuciones concretas,
+la plantilla industrial definitiva y su nómina, las alternativas exactas de
+capacidad y layout, la biblioteca y las versiones de simulación, los umbrales,
+las réplicas necesarias para distinguir diferencias entre alternativas, la
+función económica y la pregunta verificable final.

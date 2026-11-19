@@ -20,7 +20,7 @@ def test_cobertura_reproduce_flujo_y_no_libera_nomina(cobertura):
     assert contraste["espera_personal_s"] == 0
     entrada = cobertura["plantilla_entrada"]
     assert entrada["lista_para_motor_determinista_personal"]
-    assert not entrada["lista_para_motor_estocastico_con_personal"]
+    assert entrada["lista_para_motor_estocastico_con_personal"]
     assert entrada["personas_simultaneas_reservadas"] == sum(
         r["personas"] for r in entrada["recursos"]
     )
