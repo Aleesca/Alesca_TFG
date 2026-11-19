@@ -16,16 +16,33 @@ from .escenarios import Politica
 
 def flujos(semilla: int, replicas: int):
     """Devuelve, por réplica, generadores de ciclo, fallo y transporte."""
-    if semilla < 0 or isinstance(semilla, bool):
+    return flujos_rango(semilla, 0, replicas)
+
+
+def flujos_rango(semilla: int, desde: int, hasta: int):
+    """Devuelve generadores de ciclo, fallo y transporte para el rango [desde, hasta)."""
+    if isinstance(semilla, bool) or not isinstance(semilla, int) or semilla < 0:
         raise ValueError("semilla")
-    hijos = np.random.SeedSequence(semilla).spawn(replicas)
-    for hijo in hijos:
-        ciclo, fallo, transporte = hijo.spawn(3)
-        yield (
-            np.random.default_rng(ciclo),
-            np.random.default_rng(fallo),
-            np.random.default_rng(transporte),
-        )
+    if (
+        isinstance(desde, bool)
+        or not isinstance(desde, int)
+        or isinstance(hasta, bool)
+        or not isinstance(hasta, int)
+        or not 0 <= desde <= hasta
+    ):
+        raise ValueError("rango")
+
+    def _generar():
+        hijos = np.random.SeedSequence(semilla).spawn(hasta)[desde:]
+        for hijo in hijos:
+            ciclo, fallo, transporte = hijo.spawn(3)
+            yield (
+                np.random.default_rng(ciclo),
+                np.random.default_rng(fallo),
+                np.random.default_rng(transporte),
+            )
+
+    return _generar()
 
 
 def duracion(rng, media: float, cv: float) -> float:

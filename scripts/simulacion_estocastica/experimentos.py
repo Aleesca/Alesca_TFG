@@ -35,7 +35,12 @@ def ejecutar(
     replicas: int = 1,
     comprobar: bool = False,
     limite_eventos: int = 2_000_000,
+    dotacion: dict[str, int] | None = None,
+    fases=None,
+    grupo_por_recurso: dict[str, str] | None = None,
+    registrar_traza: bool = True,
 ) -> list[ResultadoEstocastico]:
+    """Ejecuta réplicas independientes del modelo estocástico con semilla común."""
     politica = Politica() if politica is None else politica
     if not llegadas:
         raise ValueError("llegadas")
@@ -56,6 +61,10 @@ def ejecutar(
             rng_ciclos=rng_ciclos,
             rng_fallos=rng_fallos,
             horizonte_s=horizonte_s,
+            dotacion=dotacion,
+            fases=fases,
+            grupo_por_recurso=grupo_por_recurso,
+            registrar_traza=registrar_traza,
         )
         salidas.append(
             motor.correr(
