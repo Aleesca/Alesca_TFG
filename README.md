@@ -7,8 +7,8 @@ simulación de eventos discretos.
 La [memoria](TFG_Memoria/README.md) es el documento que se presenta. Aquí están
 también los datos, los cálculos en Python y los resultados que la apoyan.
 
-El caso es una planta hipotética para un motor genérico. El mecanizado y el
-control de calidad se limitan a la culata y el cigüeñal; el bloque queda fuera.
+El caso es una planta hipotética para un motor genérico. El estudio de mecanizado
+y control de calidad abarca culata, tapa de culata y cigüeñal. El bloque queda fuera.
 El [alcance](docs/criterio-inicial-modelado-evaluacion.md#alcance-del-estudio) distingue el estudio completo del
 dimensionado de la fase de emplazamiento, que excluye el montaje y ensayo del
 motor completo.
@@ -29,10 +29,8 @@ ensayo y recuento de puestos. Cada documento enlaza las mediciones y cálculos
 que respaldan sus decisiones.
 
 El [dimensionado de plantilla](docs/dimensionado-plantilla.md) distingue carga
-manual, dotación simultánea y nómina; reúne los cálculos disponibles, la
-cobertura conservadora ejecutable (`H-RES-01`) y los contrastes determinista y
-estocástico de perfiles candidatos (`124`, `96` y `89` frente a personal
-ilimitado). No adopta una plantilla industrial ni una nómina.
+manual, dotación simultánea y nómina. Reúne la cobertura conservadora y los
+contrastes determinista y estocástico de perfiles candidatos.
 
 ## Dónde está cada cosa
 
@@ -84,6 +82,7 @@ en los scripts. Esas rutas se reservan a la copia principal: no compartas el
 entorno entre proyectos o checkouts.
 
 El grupo `geometria` incluye Shapely y Matplotlib para los encajes y sus pruebas.
+El grupo `optimizacion` aporta OR-Tools para las pruebas del solver CP-SAT.
 La dependencia opcional `cad` solo hace falta para los scripts que usan OCP.
 El proyecto no se instala como paquete.
 
@@ -116,7 +115,7 @@ las comprobaciones pendientes están en la
 ## Comprobar el código y los datos
 
 ```powershell
-.\scripts\uv.ps1 run --locked --group geometria pytest
+.\scripts\uv.ps1 run --locked --group geometria --group optimizacion pytest -rs
 .\scripts\uv.ps1 run --locked python scripts/gestionar_datos.py verificar
 .\scripts\uv.ps1 run --locked ruff check .
 .\scripts\uv.ps1 run --locked ruff format --check .
@@ -126,27 +125,23 @@ En Bash, sustituye `.\scripts\uv.ps1` por `bash scripts/uv.sh` y conserva los
 argumentos de todos los comandos anteriores.
 
 Las exclusiones de Ruff están en `pyproject.toml`.
+`pytest -rs` indica las pruebas omitidas. Tres pruebas de maniobras requieren
+el [diagnóstico completo regenerable](data/emplazamiento/README.md#reproducción).
+
+Para inventariar las docstrings de `src/` y `scripts/`, ejecuta
+`.\scripts\uv.ps1 run --locked python -X utf8 scripts/auditar_documentacion.py`.
+El auditor indica las definiciones sin docstring, salvo las anidadas dentro de
+funciones. La vigencia de la documentación se comprueba contrastándola con
+el comportamiento del código y sus pruebas.
 
 Para compilar la memoria necesitas LaTeX y `latexmk`. El comando está en las
 [instrucciones de compilación](TFG_Memoria/README.md#compilación).
 
-Para consultar datos sin abrir documentos completos, usa la
-[consulta mediante SQLite](docs/busqueda-contexto.md), que abarca los ámbitos de
-`data/`:
-
-```powershell
-.\scripts\uv.ps1 run --locked python scripts/buscar_contexto.py "CUL-01.1" --limite 5
-.\scripts\uv.ps1 run --locked python scripts/buscar_contexto.py --leer data/fabricacion/resultados/recuento-puestos.json --pointer /puestos/0
-```
-
-Sus documentos se leen y escriben en el
-[almacén canónico](docs/almacen-datos.md), con base activa fuera de Google Drive
-y una copia cerrada portable en Git (`data/almacen/datos.sqlite.gz`). Las antiguas rutas `.json` son
-identificadores lógicos; los archivos físicos han sido retirados.
-Para las vistas especializadas de emplazamiento se conserva la
-[consulta selectiva de JSON](specs/SPEC-003-consulta-selectiva-json.md). Su
-evaluación (`data/consulta-json/resultados/evaluacion.json`, identificador en SQLite) compara las consultas breves
-y completas. Los criterios sobre las entradas están en
+La [guía de consulta mediante SQLite](docs/busqueda-contexto.md) explica cómo
+buscar en `data/` y leer un fragmento de un documento por su identificador
+`.json`. Para comparar criterios y profundizar en sus evidencias, usa las
+[vistas de emplazamiento](specs/SPEC-003-consulta-selectiva-json.md).
+Los criterios sobre las entradas están en
 [datos del caso](docs/criterio-inicial-modelado-evaluacion.md#orientación-general).
 
 Para incorporar nuevas fuentes PDF fuera de Git y sincronizarlas con los

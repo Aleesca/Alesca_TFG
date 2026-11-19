@@ -18,7 +18,7 @@ import diagnosticar_maniobras_implantaciones as diagnosis
 def full_diagnosis():
     if not _datos_sqlite.is_file(diagnosis.OUTPUT):
         pytest.skip(
-            "El diagnóstico completo es una salida local regenerable excluida de Git"
+            "Falta en SQLite el registro regenerable del diagnóstico completo de maniobras"
         )
     return diagnosis.load(diagnosis.OUTPUT)
 

@@ -182,6 +182,16 @@ de la variante base está en
 autoriza la operación ni certifica el barrido. La espera, el desacople, la
 emergencia y el enlace con la calle siguen abiertos.
 
+Las pruebas que necesitan el diagnóstico completo se omiten cuando falta su
+registro. Para regenerarlo desde la raíz:
+
+```bash
+bash scripts/uv.sh run --locked --group geometria python scripts/diagnosticar_maniobras_implantaciones.py
+```
+
+El comando publica el diagnóstico y su resumen en SQLite y actualiza el PNG
+de resultados y el PDF de la memoria.
+
 `calcular_encaje_magaz.py` y `encaje-magaz.*` conservan la base auxiliar de
 tres parcelas. `data/emplazamiento/resultados/encaje-magaz-resumen.json` guarda el
 balance de áreas. El registro completo conserva las coordenadas. Sus áreas, plano con anillo y cota rectangular no representan
