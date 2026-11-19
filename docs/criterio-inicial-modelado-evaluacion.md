@@ -204,7 +204,10 @@ Python será la plataforma principal del modelo reproducible. Simio queda como
 ampliación opcional para contraste o visualización si está disponible y aporta
 valor. En Python se usará un diseño híbrido: objetos para entidades con identidad
 y estado, y contratos de datos y configuración para entradas, escenarios y
-resultados. La biblioteca y las versiones concretas siguen pendientes.
+resultados. Los motores actuales usan `heapq` de la biblioteca estándar y el
+muestreo usa NumPy; las versiones del entorno reproducible están en
+[uv.lock](../uv.lock). La elección de herramientas para ampliar el modelo sigue
+abierta.
 
 Las averías se expresarán mediante tiempos hasta fallo y tiempos de reparación,
 con fuentes o escenarios identificados. La espera para recibir mantenimiento se
@@ -260,6 +263,6 @@ del 5 % en `S2` sobre la ventana de referencia (mientras la campaña base sin
 personal conserva diez réplicas). También siguen pendientes los datos y
 parámetros de simulación que esa ventana no fija, las distribuciones concretas,
 la plantilla industrial definitiva y su nómina, las alternativas exactas de
-capacidad y layout, la biblioteca y las versiones de simulación, los umbrales,
+capacidad y layout, las herramientas para ampliar la simulación, los umbrales,
 las réplicas necesarias para distinguir diferencias entre alternativas, la
 función económica y la pregunta verificable final.
