@@ -140,20 +140,20 @@ explícitos, sin presentarlos como calibración de esta planta ni como
 variabilidad media de la industria.
 
 Con la semilla 20261116 el caso sin variación termina las 540 piezas de cada
-familia a los 38643,838 s. La estancia media es 4257,919 s en culata, 1346,394 s
+familia a los 38643,838 s. La estancia media es 4269,877 s en culata, 1346,394 s
 en tapa y 9144,001 s en cigüeñal. El trabajo en curso medio, con el llenado y
-el vaciado, es 59,499, 18,814 y 127,776 piezas. La utilización de reloj del
+el vaciado, es 59,666, 18,814 y 127,776 piezas. La utilización de reloj del
 centro de culata es 0,781621; la del banco, 0,721978; la de la lavadora,
-0,698688, y la de metrología, 0,757808. Ese reloj incluye el arranque en vacío
-y el vaciado, así que no sustituye la utilización del balance estático. Nueve
-réplicas, fijadas por la estancia del cigüeñal, dejan la semiamplitud de ese
-escenario de coeficiente 0,30 dentro del 5 % de la media del piloto. La
-estancia media con coeficiente 0,10 es 4323,201 s, 1379,841 s y 9412,344 s; con
-0,30 es 4417,175 s, 1516,339 s y 10134,852 s. La proporción de réplicas cuya
-estancia no supera la de referencia es, con 0,10, nula en culata y 1/9 en tapa
-y cigüeñal; con 0,30 es nula en las tres. El fallo ocupa el intervalo
+0,642793, y la de metrología, 0,786024. Ese reloj incluye el arranque en vacío
+y el vaciado. La campaña alcanza su tope de diez réplicas con una
+semiamplitud de 595,864 s para la estancia del cigüeñal con coeficiente 0,30,
+por encima del objetivo del 5 %. La estancia media con coeficiente 0,10 es
+4351,810 s, 1366,687 s y 9501,056 s. Con 0,30 es 4469,023 s, 1540,545 s y
+10418,130 s. La proporción de réplicas cuya estancia no supera la de referencia
+es nula en las tres familias con 0,10. Con 0,30 es 1/10 en cigüeñal y nula en
+culata y tapa. El fallo ocupa el intervalo
 [3854,874, 6539,748) s y la reparación acumulada es 2684,874 s. La absorción
-del atraso queda en 26543,787 s, 6594,682 s y 10744,762 s, con déficit final
+del atraso queda en 26513,787 s, 6594,682 s y 10744,762 s, con déficit final
 nulo. El retorno de ritmo por huecos iguales al takt se observa en culata a
 los 8008,966 s. En tapa y cigüeñal no se observa: el indicador exige
 separaciones idénticas al intervalo y esas salidas van en cestas. El detalle

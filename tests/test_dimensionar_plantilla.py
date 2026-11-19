@@ -60,7 +60,7 @@ def test_datos_vigentes_cuadran_sin_liberar_plantilla():
     assert alternativa["con_fraccion_manual"]["manual_s_entrada"] == pytest.approx(
         580.9946015524
     )
-    assert cig["con_fraccion_manual"]["manual_s_entrada"] == 429
+    assert cig["con_fraccion_manual"]["manual_s_entrada"] == 434
     assert [
         b["sin_suplemento"]["techo_inferior_por_carga"] for b in resultado["cargas"]
     ] == [12, 9, 7]

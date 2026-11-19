@@ -129,7 +129,7 @@ Las entradas canónicas consultadas por puntero son:
 | --- | ---: | ---: | ---: | ---: |
 | Tapa, E0 activo preliminar | 760,994602 | 64.147,829 | 11,3737 → 12 | 13,3809 → 14 |
 | Tapa, E1 alternativo sin activar | 580,994602 | 48.974,779 | 8,6835 → 9 | 10,2158 → 11 |
-| Cigüeñal, ruta vigente de estudio | 429,000000 | 36.162,436 | 6,4118 → 7 | 7,5433 → 8, solo sensibilidad |
+| Cigüeñal, ruta vigente de estudio | 434,000000 | 36.583,909 | 6,4865 → 7 | 7,6312 → 8, solo sensibilidad |
 | Culata | ND | ND | ND | ND |
 
 Los valores enteros son **cotas parciales por carga**, no dotaciones adoptadas
@@ -149,19 +149,20 @@ subtotal anterior de 180 s con ese factor y ruta completa con ese factor.
 No se suman ni se tratan como cuatro propuestas de dotación. Los seis
 equivalentes de centro no acreditan una asignación a ocho centros.
 
-**Cigüeñal.** Las catorce filas concilian los 429 s de trabajo humano por
-entrada. `operario_s` no se divide por piezas simultáneas: el horno OP-80 ya
-registra 10 s por pieza. Su descripción de 15 s por pieza de carga/descarga
-no concilia con esos 10 s; se conserva el dato canónico para la cota y se
-señala la discrepancia, sin sumarlos. Los 30 s de control de brida ya están en
+**Cigüeñal.** Las catorce filas concilian 434 s de trabajo humano por
+entrada. `operario_s` ya se expresa por pieza. En OP-80 los 15 s corresponden a
+la hipótesis de atención durante los 540 s de carga y descarga por cesta de 36.
+El supuesto previo de 10 s por pieza queda como sensibilidad, con 429 s por
+entrada y los mismos techos por carga. Los 30 s de control de brida ya están en
 OP-140. OP-95 es condicional y no se incorpora sin frecuencia ni trabajo humano
 definidos. Preparaciones y atención intercalada siguen pendientes.
 
 **Culata.** El [desglose documentado en las rutas](rutas-fabricacion.md#atención-manual-de-culata-nd)
 permite identificar tareas, pero no su total humano: los 720 s de control del
 centro y los 600 s de control final no separan automático y manual. La fuente
-de lavado distingue 30 s de carga y 140 s automáticos, sin resolver la descarga
-frente a la siguiente operación. No se igualan auxiliares, residencia o tiempo
+de lavado distingue 30 s de carga y 140 s automáticos. La ruta asigna 30 s
+hipotéticos a la descarga y los descuenta de la manipulación de CUL-04.
+No se igualan auxiliares, residencia o tiempo
 de preparación a atención humana. Este es el retroceso mínimo que aún falta
 para cerrar la carga de esa familia; no requiere elegir una parcela.
 
@@ -353,7 +354,7 @@ producen **2.835 misiones hipotéticas**. Cuatro piezas es un parámetro de ensa
 no la unidad de carga seleccionada ni una capacidad física acreditada. Cada
 servicio retiene un medio y un conductor hasta terminar, incluido su retorno.
 Con servicios totales hipotéticos de 30, 60 y 120 s, los picos para cero espera
-son respectivamente **16, 18 y 25 pares medio–conductor**. Las ráfagas de salida,
+son respectivamente **17, 18 y 25 pares medio–conductor**. Las ráfagas de salida,
 no solo la carga media, explican esos picos. El ensayo verifica las asignaciones
 con el [motor de servicios](../scripts/simulacion_estocastica/personal.py).
 Incluye enlaces entre amarres del mismo recurso y divide las 36 salidas

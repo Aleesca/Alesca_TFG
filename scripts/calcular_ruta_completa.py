@@ -12,6 +12,7 @@ import almacen_datos as _datos_sqlite
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data/fabricacion"
+DESCARGA_CULATA_S_HIPOTESIS = 30.0
 
 
 def read(path):
@@ -34,8 +35,13 @@ def main():
     results = []
     for op in inputs["operaciones"]:
         model, base = op["modelo"], op["base"]
+        auxiliares = dict(op["auxiliares_s"])
+        desglose = {}
         if model == "manual":
             t = base
+            if op["id"] == "CUL-04":
+                auxiliares["manipulacion"] -= DESCARGA_CULATA_S_HIPOTESIS
+                assert auxiliares["manipulacion"] >= 0
         elif model == "inferior":
             t = guide_time("Planeado del plano inferior de culata")
         elif model == "cierres":
@@ -96,13 +102,22 @@ def main():
                 "tiempo_corte_ocho_cajas_s"
             ]
         elif model == "lavado_culata":
-            t = read("data/fabricacion/ocupacion-lavado-preliminar.json")["culata"][
-                "residencia_s_pieza"
-            ]
+            fuente = "data/fabricacion/soluciones-procesos-posteriores.json"
+            puntero = "/lavado/culata/tiempos_s"
+            lavado = _datos_sqlite.load(ROOT / fuente, pointer=puntero)
+            carga = lavado["carga"]
+            t = lavado["total"] - carga
+            auxiliares["manipulacion"] += carga + DESCARGA_CULATA_S_HIPOTESIS
+            desglose["manipulacion_lavado"] = {
+                "carga_s": carga,
+                "fuente_carga": f"{fuente}#{puntero}/carga",
+                "descarga_s": DESCARGA_CULATA_S_HIPOTESIS,
+                "criterio_descarga": "Hipótesis de simetría con la carga, trasladada desde la manipulación de CUL-04 (operaciones-estudio.json#/operaciones/9).",
+            }
         else:
             raise ValueError(model)
         assert math.isfinite(t) and t >= 0
-        residence = t + sum(op["auxiliares_s"].values())
+        residence = t + sum(auxiliares.values())
         batch = op["lote"]
         preparation_batch = batch if batch > 1 else 20
         results.append(
@@ -111,7 +126,8 @@ def main():
                 "recurso": op["recurso"],
                 "caso": op["caso"],
                 "proceso_s": round(t, 3),
-                "auxiliares_s": op["auxiliares_s"],
+                "auxiliares_s": auxiliares,
+                **desglose,
                 "residencia_s_pieza": round(residence, 3),
                 "intervalo_escenario_s": [round(residence * f, 3) for f in (0.8, 1.5)],
                 "piezas_simultaneas": batch,

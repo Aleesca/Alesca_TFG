@@ -95,6 +95,9 @@ def filas(culata, tapa, ciguenal, recuento):
     if sum(op[1] == "TAP-01" for op in operaciones) != 1:
         raise ValueError("No se encontró la posición de TAP-01 en la ruta")
     for i, op in enumerate(ciguenal["operaciones"]):
+        grupo_cig = op["op"]
+        if op["recurso"] == "turn_mill_OP30_40_50":
+            grupo_cig = op["recurso"]
         estado_cig = "hipotesis_ruta_ciguenal"
         if op["op"] == "OP-80":
             estado_cig = "excluye espera cesta y enfriamiento"
@@ -102,11 +105,14 @@ def filas(culata, tapa, ciguenal, recuento):
             estado_cig = "OP-95 condicional aparte si Ra > 0,25 um"
         operaciones.append(("CIG", op["op"], op["recurso"], op["ciclo_estacion_s"],
                             op["piezas_simultaneas"], op["ciclo_estacion_s"] / op["piezas_simultaneas"],
-                            op["operario_s"], op["op"],
+                            op["operario_s"], grupo_cig,
                             compartidos.get(op["op"], "ND"), op["estado_previo"],
                             op["proceso_s"], op["auxiliares_s"], None, estado_cig,
                             f"{CIG}#/operaciones/{i}"))
-        grupos.append(("CIG", op["op"], op["recurso"], op["op"], op["prep_lote_s"], op["lote_prep"],
+        if not op["prep_lote_s"]:
+            continue
+        grupo_ops = "OP-30, OP-40, OP-50" if grupo_cig != op["op"] else op["op"]
+        grupos.append(("CIG", grupo_cig, op["recurso"], grupo_ops, op["prep_lote_s"], op["lote_prep"],
                        op["preparacion_amortizada_s_pieza"],
                        f"hipotesis_lote_{op['lote_prep']}",
                        f"{CIG}#/operaciones/{i}"))

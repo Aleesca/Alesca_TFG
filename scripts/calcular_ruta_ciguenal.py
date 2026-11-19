@@ -51,6 +51,9 @@ def main():
     t_proceso_op110 = round(brida["tiempo_avance_s"], 2)  # 14,12 s
     t_aux_op110 = round(brida["ocupacion_incremental_maquina_s"] - brida["tiempo_avance_s"] + 25.0, 2)
     # 32,0 s (posicionado + cambio) + 25,0 s carga/palpado/descarga sobre apoyos rectificados
+    t_control_paso_brida = brida["auxiliares_hipotesis"][
+        "control_pasante_visual_diez_agujeros_s"
+    ]
 
     operaciones = [
         {
@@ -95,7 +98,8 @@ def main():
             "auxiliares_s": 22.0,
             "operario_s": 15.0,
             "lote_prep": 1000,
-            "prep_lote_s": 600.0,
+            "prep_lote_s": 1800.0,
+            "criterio_preparacion": "Hipótesis de campaña: reúne al inicio del único amarre los tres presupuestos anteriores de 600 s.",
             "base": "Carga sobre pistas Ø64,8 con luneta central en x=−355; torneado de apoyos, hombros y acuerdos previos sin rectificar.",
         },
         {
@@ -110,7 +114,7 @@ def main():
             "auxiliares_s": 24.0,
             "operario_s": 0.0,
             "lote_prep": 1000,
-            "prep_lote_s": 600.0,
+            "prep_lote_s": 0.0,
             "base": "Fresado exterior de 4 muñequillas (e=44 mm, 2 fases ±Z, arrastre positivo obligatorio en útil). Mismo amarre secuencial del turn-mill.",
         },
         {
@@ -125,7 +129,7 @@ def main():
             "auxiliares_s": 18.0,
             "operario_s": 12.0,
             "lote_prep": 1000,
-            "prep_lote_s": 600.0,
+            "prep_lote_s": 0.0,
             "base": "Mismo turn-mill sin desmontar de OP-40; incluye despeje del anillo r∈[18;30] en F068 y descarga final de la máquina.",
         },
         {
@@ -168,7 +172,9 @@ def main():
             "piezas_simultaneas": 36,
             "proceso_s": 4500.0,  # 15 min subida + 60 min meseta = 4500 s por cesta de 36 piezas (enfriamiento al aire fuera de cámara o en descarga)
             "auxiliares_s": 540.0,  # carga/descarga de cesta de 36 piezas (15 s/pieza)
-            "operario_s": 10.0,     # equivalente por pieza manipulada en cesta y medida alabeo
+            "operario_s": 15.0,
+            "operario_s_sensibilidad_antecedente": 10.0,
+            "criterio_operario": "Hipótesis conservadora de atención durante los 540 s auxiliares de carga y descarga por cesta. El alabeo carece de cronometraje separado.",
             "lote_prep": 1000,
             "prep_lote_s": 600.0,
             "base": "Meseta obligatoria 60 min Ovako (4.500 s horno / cesta de 36 piezas = 125 s/pieza + 15 s/pieza carga/descarga); enfriamiento en aire fuera de cámara.",
@@ -256,12 +262,16 @@ def main():
             "estado_previo": "Pieza equilibrada y limpia",
             "estado_posterior": "Pieza liberada, aceitada y protegida en bastidor (o retenida/rechazada)",
             "piezas_simultaneas": 1,
-            "proceso_s": 78.0,  # incluye 30 s control paso brida + 48 s control dimensional/textura/boroscopio/protección
+            "proceso_s": 78.0,
+            "desglose_proceso_s": {
+                "control_paso_brida": t_control_paso_brida,
+                "resto_control_final_y_proteccion": 78.0 - t_control_paso_brida,
+            },
             "auxiliares_s": 18.0,
             "operario_s": 96.0,
             "lote_prep": 200,
             "prep_lote_s": 300.0,
-            "base": "Incluye los 30 s de taladrado-brida-ciguenal.json (sin duplicar), metrología 100 % en línea, amortización CMM/ISO 16232 y protecciones.",
+            "base": "El control de paso de brida de taladrado-brida-ciguenal.json está incluido en proceso_s. El resto agrupa metrología en línea, protecciones y la imputación de laboratorio aún pendiente de separar.",
         },
     ]
 

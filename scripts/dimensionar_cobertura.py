@@ -197,7 +197,7 @@ def calcular_cobertura(piezas=540):
         "hipotesis": {
             "H-RES-01": "Reservar una persona habilitada durante todo ciclo, incluido automatico, y toda preparacion. Pools por recurso, sin polivalencia entre puestos. Atencion reservada no es trabajo humano activo.",
             "cobertura": "Continuidad de puestos en tiempo abierto neto; exige relevo externo al modelo. No hay desplazamientos, descansos adicionales ni calendario individual.",
-            "tareas": "Una persona basta para cada fase modelada. No se comprueban manipulaciones a dos personas, descarga omitida, OP-95, laboratorio adicional, prevencion ni logistica.",
+            "tareas": "Una persona basta para cada fase modelada. No se comprueban manipulaciones a dos personas, OP-95, laboratorio adicional, prevencion ni logistica.",
         },
         "programa": {
             "piezas_por_familia": piezas,

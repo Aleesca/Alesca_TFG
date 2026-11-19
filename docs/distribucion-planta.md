@@ -261,7 +261,7 @@ la de cigüeñal permanece separada hasta acreditar compatibilidad y reparto.
 La atención manual no equivale al número de máquinas. Para tapa se conservan
 `324 s/entrada` en el centro y los tiempos manuales de sus operaciones finales;
 para cigüeñal los `operario_s` de las 14 operaciones ya suman los
-`429 s/entrada` de `trabajo_operario_directo_s_pieza`. No hay intervalos de
+`434 s/entrada` de `trabajo_operario_directo_s_pieza`. No hay intervalos de
 atención simultánea: esa suma no se convierte en dotación. En culata,
 `tiempos-ruta-estudio.json` no tiene campos de atención ni de solape;
 `auxiliares_s` no es atención y no permite calcular su carga manual.
@@ -283,8 +283,13 @@ no pueden justificarse permanecen sin cifra.
 La vista reproduce las cargas y recuentos vigentes sin diferencias que
 requieran sustituirlos. Todos los márgenes del parque condicionado son
 positivos bajo sus hipótesis. Los candidatos limitantes por utilización son
-el centro de culata, el centro de tapa y el torno de pistas OP-20; sus
-márgenes son respectivamente `44,977`, `11,703` y `1,672 s/entrada`.
+el control final de culata (`98,91 %`), el centro de tapa y el torno de
+pistas OP-20. Sus márgenes son `7,463`, `11,703` y `1,672 s/entrada`,
+respectivamente. El centro de culata conserva un margen de `44,977 s/entrada`.
+La descarga imputada a CUL-03 eleva su carga a `230 s/entrada`. Cuatro
+lavadoras ofrecerían `227,488 s/entrada` al takt efectivo, con un déficit de
+`2,512 s/entrada`. El recuento de estudio usa cinco lavadoras y doce puestos
+de control final, cuya carga se reduce al trasladar la descarga.
 La lavadora de tapa conserva `3,772 s/entrada` con una unidad (93,4 % de uso).
 Estos márgenes son capacidad equivalente restante frente a la carga, no
 tiempos de espera admisibles ni capacidad libre de servicios compartidos.
@@ -356,8 +361,8 @@ Estas bandas no son distribuciones de probabilidad.
 | Recepción común de culata y tapa | CUL-R, TAP-R | 345,600 | 6 | 7 |
 | Centro de culata | CUL-01.1, CUL-01.2, CUL-01.3, CUL-01.4, CUL-01.5G, CUL-01.5C | 2684,874 | 40 | 48 |
 | Banco de desbarbado de culata | CUL-02 | 310,000 | 5 | 6 |
-| Lavado de culata | CUL-03 | 200,000 | 3 | 4 |
-| Control final de culata | CUL-04 | 705,000 | 11 | 13 |
+| Lavado de culata | CUL-03 | 230,000 | 4 | 5 |
+| Control final de culata | CUL-04 | 675,000 | 10 | 12 |
 | Centro de tapa | TAP-01 (ciclo preliminar condicionado) | 443,272 | 7 | 8 |
 | Banco de desbarbado de tapa | TAP-02 | 192,295 | 3 | 4 |
 | Lavado de tapa (lote de cuatro) | TAP-03 | 53,100 | 1 | 1 |
@@ -518,13 +523,13 @@ El bloque automático anterior pertenece exclusivamente al script de culata y ta
 | `turn_mill_OP30_40_50` | OP-30, OP-40, OP-50 | 215,80 | 27,0 | 4 | 4 | `4..6` |
 | `centro_taladrado_OP60_110` | OP-60, OP-110 | 173,39 | 30,0 | 3 | 4 | `3..5` |
 | `celda_induccion_OP70` | OP-70 | 77,20 | 15,0 | 2 | 2 | `2..2` |
-| `horno_revenido_OP80` | OP-80 (`36` pz/cesta) | 140,60 | 10,0 | 3 | 3 | `2..4` |
+| `horno_revenido_OP80` | OP-80 (`36` pz/cesta) | 140,60 | 15,0 | 3 | 3 | `2..4` |
 | `rectificadora_cbn_OP90` | OP-90 | 191,50 | 18,0 | 3 | 4 | `3..5` |
 | `torno_extremos_OP100` | OP-100 | 68,90 | 15,0 | 2 | 2 | `1..2` |
 | `desbarbado_lavado_OP120` | OP-120 | 150,60 | 75,0 | 3 | 3 | `3..4` |
 | `equilibradora_OP130` | OP-130 | 64,90 | 15,0 | 1 | 2 | `1..2` |
 | `control_final_OP140` | OP-140 (incl. 30 s brida) | 97,50 | 96,0 | 2 | 2 | `2..3` |
-| **Total línea cigüeñal** | **OP-10..OP-140** | **1.360,09** | **429,0** | **26** | **30** | **`24..38`** |
+| **Total línea cigüeñal** | **OP-10..OP-140** | **1.360,09** | **434,0** | **26** | **30** | **`24..38`** |
 
 Condiciones mecánicas y físicas de implantación para la fase de simulación y selección de máquinas:
 

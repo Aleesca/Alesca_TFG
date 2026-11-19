@@ -142,28 +142,28 @@ def test_una_replica_de_cada_coeficiente_conserva_las_piezas():
 
 def test_la_campana_sembrada_mantiene_el_resultado_publicado():
     tabla = correr()
-    assert tabla["replicas"] == 9
+    assert tabla["replicas"] == 10
     assert tabla["familia_diseno"] == "CIG"
-    assert tabla["precision_alcanzada"] is True
+    assert tabla["precision_alcanzada"] is False
     assert tabla["r0"].base.makespan_s == pytest.approx(38643.838, abs=0.0005)
     assert tabla["flujo_r0"] == pytest.approx(
         {
-            "CUL": 4257.918777056282,
+            "CUL": 4269.8774077930575,
             "TAP": 1346.393865828355,
             "CIG": 9144.00112494851,
         }
     )
-    assert tabla["estimacion_s1"]["CIG"].media == pytest.approx(9412.34424221476)
-    assert tabla["estimacion_s2"]["CIG"].media == pytest.approx(10134.851511341521)
-    assert tabla["proporcion_s1"] == {"CUL": 0.0, "TAP": 1 / 9, "CIG": 1 / 9}
-    assert tabla["proporcion_s2"] == {"CUL": 0.0, "TAP": 0.0, "CIG": 0.0}
+    assert tabla["estimacion_s1"]["CIG"].media == pytest.approx(9501.05569897006)
+    assert tabla["estimacion_s2"]["CIG"].media == pytest.approx(10418.129925436622)
+    assert tabla["proporcion_s1"] == {"CUL": 0.0, "TAP": 0.0, "CIG": 0.0}
+    assert tabla["proporcion_s2"] == {"CUL": 0.0, "TAP": 0.0, "CIG": 0.1}
     assert tabla["recuperacion"]["CUL"].deficit_final == 0
     assert tabla["recuperacion"]["TAP"].deficit_final == 0
     assert tabla["recuperacion"]["CIG"].deficit_final == 0
     assert tabla["recuperacion"]["CUL"].ritmo_s == pytest.approx(8008.966478776514)
     assert tabla["recuperacion"]["TAP"].ritmo_s is None
     assert tabla["recuperacion"]["CIG"].ritmo_s is None
-    assert tabla["recuperacion"]["CUL"].absorcion_s == pytest.approx(26543.78668294772)
+    assert tabla["recuperacion"]["CUL"].absorcion_s == pytest.approx(26513.78668294772)
     assert tabla["s3"].reparacion_s == pytest.approx(2684.874)
 
 
