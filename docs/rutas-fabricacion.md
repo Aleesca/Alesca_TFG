@@ -344,6 +344,37 @@ las tareas y sus solapes posibles quedan acotados así:
 - **Lavadora (`CUL-03`, `200 s`):** `soluciones-procesos-posteriores.json#/lavado/culata/tiempos_s` identifica **`30 s` de carga** manual y `140 s` de ciclo automático desatendido (`40+5+20+15+60 s`). Por simetría de maniobra, la ruta imputa **`30 s` de descarga** como hipótesis de diseño y los descuenta de los `60 s` de manipulación del registro de origen de `CUL-04`. Las preparaciones amortizadas fila a fila suman `450,0 s/pz` (`tiempos-ruta-estudio.json#/totales/CUL/preparacion_amortizada_s_pieza`) y tampoco separan intervención manual. Esa suma repite el lote en las filas que comparten caso; el recuento por grupo está más abajo.
 - **Consecuencia:** sin esos desgloses **no existe carga manual cuantificada de culata** (`ND`), lo que impide dimensionar sus operarios y cerrar el balance manual conjunto entre las tres familias.
 
+#### Catálogo de fases de atención
+
+El [generador de fases](../scripts/catalogar_fases_atencion.py) publica en
+SQLite `data/fabricacion/resultados/fases-atencion.json`. El catálogo ordena
+las fases de las 29 operaciones vigentes y reúne las preparaciones en sus 24
+grupos. Las fases de `TAP-03` y `OP-80` se expresan por cesta física. Los
+tiempos de preparación y formación de cesta se gestionan por separado.
+`OP-95` conserva su condición de rama opcional fuera del ciclo nominal.
+Para regenerar el catálogo se usa
+`scripts/uv.ps1 run --locked python scripts/catalogar_fases_atencion.py`.
+
+`TAP-01` conserva E0 como referencia activa (324 s manuales) e incluye E1
+como alternativa condicionada (144 s manuales). E1 mantiene manuales los
+amarres y las referencias e introduce cuatro cambios ATC de 12 s como
+hipótesis. Está sujeto a la revisión estabilizada del amarre y a verificar el
+preajuste y la envolvente de los cuatro conjuntos. Cada cronograma concilia
+con su propio ciclo sin redondear. El catálogo guarda aparte la diferencia
+con el ciclo a tres decimales que usa el motor de referencia.
+
+La reserva de una persona se declara en `manual`. Cada fase conserva la
+fuente, la categoría de evidencia y el criterio de reparto cuando procede.
+Los controles agregados de culata y las preparaciones se representan con
+reserva íntegra para el modelo de estudio. Su atención efectiva sigue por
+determinar. El control final de culata y el resto de control y protección de
+`OP-140` identifican sus bloques pendientes de deslinde con el laboratorio.
+
+Las sesiones experimentales de Martinez y colaboradores orientan la
+separación entre preparación, ejecución NC e interrupciones. Los repartos
+del catálogo se justifican con los presupuestos y la secuencia del estudio.
+[Martinez et al., datos de mecanizado con cambios de preparación](https://pmc.ncbi.nlm.nih.gov/articles/PMC12185752/)
+
 #### Atención de cigüeñal (`434,0 s/entrada`)
 
 La suma `434,0 s/entrada` de `ruta-tiempos-ciguenal.json#/resumen_pieza/trabajo_operario_directo_s_pieza`
