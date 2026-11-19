@@ -8,10 +8,10 @@ Los ejemplos numéricos del borrador inicial no se adoptan como parámetros.
 
 ## Alcance del estudio
 
-La frontera general comprende mecanizado
-y control de culata y cigüeñal, componentes comprados, montaje y ensayo del
-motor genérico. El bloque motor queda fuera. «Planta de ensamblaje» no reduce
-esa frontera. No se asigna marca ni modelo comercial, reales o inventados.
+La frontera general comprende el mecanizado y control de culata, tapa de
+culata y cigüeñal, los componentes comprados y el montaje y ensayo del motor
+genérico. «Planta de ensamblaje» se refiere a esa frontera general. El bloque
+motor queda fuera del estudio. El caso prescinde de marca y modelo comercial.
 
 Para el emplazamiento, el usuario delimitó el 2026-10-13 el dimensionado a
 culata, cigüeñal y auxiliares, excluyendo montaje y ensayo del motor completo.
@@ -105,11 +105,11 @@ solo se empleará cuando su variable y sus supuestos sean adecuados.
 **Estado:** la ventana reproducible está en
 [campana.py](../scripts/simulacion_estocastica/campana.py). Son 540 entradas
 por familia, planta vacía y vaciado, con el parque condicionado y el intervalo
-efectivo. No calibra una distribución. El año de 303461 entradas y el
-contraste de 9000 quedan fuera del tope de 2000 piezas de esa capa. La
-elección de una distribución de planta no bloquea el balance estático ni la
-verificación determinista, y no depende de mediciones de taller que este TFG
-no contempla obtener.
+efectivo. No calibra una distribución. El año de 303.461 entradas por familia y
+el contraste de 9.000 por familia superan el tope de 2.000 entradas totales de
+esa capa. El balance estático y la verificación determinista pueden avanzar
+mientras se elige la distribución de planta. El TFG no contempla obtener
+mediciones de taller.
 
 Los tiempos nominales de las [rutas de fabricación](rutas-fabricacion.md)
 combinan cálculos, recomendaciones técnicas y supuestos; no constituyen series
@@ -161,17 +161,9 @@ se reproduce con
 `scripts/uv.ps1 run --locked python -m simulacion_estocastica.campana`.
 Esta ventana no estima la probabilidad de alcanzar 300000 piezas buenas al año.
 
-Sobre esa misma ventana y semilla, el contraste estocástico de perfiles de
-personal ([`correr_perfiles`](../scripts/simulacion_estocastica/campana.py) y
-[contrastar_personal_estocastico.py](../scripts/contrastar_personal_estocastico.py))
-conserva intacta la campaña base de diez réplicas y amplía secuencialmente
-`S2` desde un piloto de ocho hasta cerrar la semiamplitud marginal al 95 %
-por debajo del 5 % en las doce combinaciones `(perfil, familia)`. El cierre se
-alcanza en **13 réplicas comunes** (cuello `ilimitado`/`H-RES-01` en cigüeñal:
-media `10365,720 s`, semiamplitud `485,170 s`, `4,68 %`). El resultado
-verificado se publica en
-`data/fabricacion/resultados/contraste-personal-estocastico.json` y se resume
-en [dimensionado-plantilla.md](dimensionado-plantilla.md#contraste-estocástico-de-perfiles-candidatos).
+El [contraste estocástico de perfiles de personal](dimensionado-plantilla.md#contraste-estocástico-de-perfiles-candidatos)
+usa la misma ventana y semilla. Su diseño de réplicas y sus resultados se
+describen en el dimensionado de plantilla.
 
 Se conservan dos referencias para orientar esa revisión posterior:
 
@@ -242,16 +234,10 @@ condicionado de la referencia y el intervalo efectivo. No estima la
 probabilidad de alcanzar 300000 piezas buenas al año. Sin datos nuevos, el
 modelo puede cambiar el número de unidades de un recurso, el tope de cola, el
 coeficiente de ciclo, un fallo explícito y la dotación o agrupación del
-personal directo. La campaña base publicada (`campana.correr()`) cambia solo el
-coeficiente (0, 0,10 y 0,30) y el fallo explícito de la unidad 0 del centro de
-culata, quedando en diez réplicas por encima del 5 % en cigüeñal (`595,864 s`);
-el contraste de perfiles (`contraste-personal-estocastico.json`) incorpora
-`ilimitado`, `124` (`H-RES-01`), `96` (dedicados) y `89` (polivalencia
-intrafamilia) y cierra la semiamplitud marginal al 95 % dentro del 5 % en trece
-réplicas comunes. Esa cota es un criterio operativo sobre cada estancia media,
-no un umbral de cumplimiento ni la precisión garantizada para diferencias entre
-alternativas (el flujo global `rng_ciclos` se desincroniza cuando aparecen
-demoras de personal). La forma I o U, descrita en la
+personal directo. La semiamplitud objetivo de los contrastes se aplica a cada
+estancia media. Para medir diferencias entre perfiles hay que considerar que
+el flujo global `rng_ciclos` se desincroniza cuando aparecen demoras de
+personal. La forma I o U, descrita en la
 [distribución en planta](distribucion-planta.md), todavía no entra en esas
 campañas: el transporte permanece nulo y, sin distancias, no se atribuye menor
 recorrido ni ventaja económica.

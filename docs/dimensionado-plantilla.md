@@ -550,20 +550,22 @@ ni se elige emplazamiento para ocultar esa limitación.
 
 ## Reproducción
 
-Desde la raíz, sin crear archivos JSON físicos:
-La salida publicada fija 540 entradas por familia para mantener comparables
-los ensayos; otra ventana no puede sobrescribirla con bloques omitidos.
+Desde la raíz, los cuatro cálculos y el generador del catálogo publican sus
+resultados en SQLite. Regenera el catálogo antes de los contrastes de fases
+y ejecuta el contraste determinista antes del estocástico. Los contrastes y
+la cobertura publicada usan la ventana de 540 entradas por familia.
 
 ```powershell
 .\scripts\uv.ps1 run --locked python scripts/dimensionar_plantilla.py
 .\scripts\uv.ps1 run --locked python scripts/dimensionar_cobertura.py
+.\scripts\uv.ps1 run --locked python scripts/catalogar_fases_atencion.py
 .\scripts\uv.ps1 run --locked python scripts/contrastar_fases_atencion.py
 .\scripts\uv.ps1 run --locked python scripts/contrastar_personal_estocastico.py
 .\scripts\uv.ps1 run --locked python scripts/buscar_contexto.py --leer data/fabricacion/resultados/dimensionado-plantilla.json --pointer /cargas/0
 .\scripts\uv.ps1 run --locked python scripts/buscar_contexto.py --leer data/fabricacion/resultados/dimensionado-plantilla.json --pointer /plantilla_entrada
 .\scripts\uv.ps1 run --locked python scripts/buscar_contexto.py --leer data/fabricacion/resultados/contraste-personal-estocastico.json --pointer /diseno_s2
 .\scripts\uv.ps1 run --locked pytest tests/test_dimensionar_plantilla.py -q
-.\scripts\uv.ps1 run --locked pytest tests/test_dimensionar_cobertura.py tests/test_personal.py tests/test_personal_planta.py tests/test_contrastar_fases_atencion.py -q
+.\scripts\uv.ps1 run --locked pytest tests/test_dimensionar_cobertura.py tests/test_personal.py tests/test_personal_planta.py tests/test_catalogar_fases_atencion.py tests/test_contrastar_fases_atencion.py -q
 .\scripts\uv.ps1 run --locked pytest tests/test_motor_estocastico_personal.py tests/test_contrastar_personal_estocastico.py -q
 .\scripts\uv.ps1 run --locked python scripts/gestionar_datos.py verificar
 ```
