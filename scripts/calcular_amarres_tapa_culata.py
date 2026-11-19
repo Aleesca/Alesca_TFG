@@ -28,9 +28,9 @@ import almacen_datos as _datos_sqlite
 from calcular_amarres_estudio import separating_translations, wrench
 
 RAIZ = Path(__file__).resolve().parents[1]
-STEP = RAIZ / "Data" / "cad" / "estudio" / "preforma-tapa-culata-estudio.step"
-MEDIDO = RAIZ / "Data" / "fabricacion" / "amarres-tapa-culata-medicion-2026-11-07.json"
-SALIDA = RAIZ / "Data" / "fabricacion" / "amarres-tapa-culata-2026-11-07.json"
+STEP = RAIZ / "data" / "cad" / "estudio" / "preforma-tapa-culata-estudio.step"
+MEDIDO = RAIZ / "data" / "fabricacion" / "amarres-tapa-culata-medicion-2026-11-07.json"
+SALIDA = RAIZ / "data" / "fabricacion" / "amarres-tapa-culata-2026-11-07.json"
 VOLUMEN_ESPERADO_CM3 = 2102.6328871559917
 LIMITE_MPA = 80.0
 AREA_MM2 = math.pi * 6.0**2
