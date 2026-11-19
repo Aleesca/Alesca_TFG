@@ -261,13 +261,12 @@ la de cigüeñal permanece separada hasta acreditar compatibilidad y reparto.
 La atención manual no equivale al número de máquinas. Para tapa se conservan
 `324 s/entrada` en el centro y los tiempos manuales de sus operaciones finales;
 para cigüeñal los `operario_s` de las 14 operaciones ya suman los
-`434 s/entrada` de `trabajo_operario_directo_s_pieza`. No hay intervalos de
-atención simultánea: esa suma no se convierte en dotación. En culata,
-`tiempos-ruta-estudio.json` no tiene campos de atención ni de solape;
-`auxiliares_s` no es atención y no permite calcular su carga manual.
-No puede calcularse la necesidad conjunta de atención ni comprobarse la
-concurrencia entre familias; los datos de tapa no resuelven esa carencia. El laboratorio
-recibe al menos las cargas adicionales de tapa descritas más abajo; CUL-04 y
+`434 s/entrada` de `trabajo_operario_directo_s_pieza`. Para culata, la reserva
+se obtiene del catálogo de fases, con 2.170 s-persona por entrada para el
+ciclo y 300 s-persona de preparación amortizada. El contraste determinista
+comprueba la concurrencia bajo esas hipótesis en una ventana de 540 entradas
+por familia. El laboratorio recibe las cargas adicionales de tapa descritas
+más abajo. CUL-04 y
 OP-140 ya incluyen controles y no desglosan qué parte ocupa cada equipo común.
 No hay capacidad total acreditada por CMM, extracción u otros apoyos y no
 puede cerrarse su margen sin ese desglose. Estos pendientes y la validación de

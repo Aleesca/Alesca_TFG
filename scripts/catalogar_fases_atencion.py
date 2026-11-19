@@ -888,6 +888,15 @@ def calcular():
     return catalogo
 
 
+def leer_catalogo():
+    catalogo = datos.load(DESTINO)
+    for ruta, huella in catalogo["fuentes_sha256"].items():
+        if datos.digest(ruta) != huella:
+            raise ValueError(f"Regenerar el catálogo de fases: cambió {ruta}")
+    validar(catalogo)
+    return catalogo
+
+
 def main():
     catalogo = calcular()
     datos.save(DESTINO, catalogo, ensure_ascii=False, indent=2)

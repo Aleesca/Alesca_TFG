@@ -1,10 +1,10 @@
 # Dimensionado de la plantilla de la simulación
 
 El cálculo distingue **carga de trabajo conocida**, **dotación simultánea
-factible** y **plantilla total en nómina**. Se han calculado las cargas de tapa y
-cigüeñal y sus cotas enteras. No permiten liberar una plantilla completa: faltan
-el desglose humano de culata, las preparaciones humanas, los cronogramas de
-atención, la carga humana del laboratorio, la fiabilidad y los transportes.
+factible** y **plantilla total en nómina**. Las cotas de las tres familias
+usan el catálogo de fases y las hipótesis de reserva documentadas. La atención
+efectiva en controles y preparaciones, la carga humana del laboratorio, los
+relevos, la fiabilidad y el transporte siguen pendientes para dimensionar la planta.
 Los valores pendientes permanecen en `null`; no significan cero personas.
 
 Para avanzar con el modelo existe además una **cobertura conservadora
@@ -72,8 +72,8 @@ adoptar su software ni afirmar que proporciona los tiempos de este caso.
 | Requisito | Para qué hace falta | Estado de los datos |
 | --- | --- | --- |
 | Entradas, mezcla y apertura | Convertir segundos por entrada en carga anual | Disponibles para las tres familias |
-| Tiempo humano separado del ciclo de equipo | Calcular carga de atención | Tapa y cigüeñal parciales; culata sin total |
-| Orden y frecuencia de las intervenciones | Comprobar colisiones y acoplamiento multimáquina | Sin cronogramas completos |
+| Tiempo humano separado del ciclo de equipo | Calcular carga de atención | Catálogo disponible; culata incluye reservas de estudio |
+| Orden y frecuencia de las intervenciones | Comprobar colisiones y acoplamiento multimáquina | Cronogramas de estudio con hipótesis documentadas |
 | Preparaciones por grupo y participación humana | No contar varios reglajes ni omitir personal | Ocupación registrada, parte humana pendiente |
 | Desplazamientos, habilitaciones y reglas de reparto | Acreditar pools compartidos | No resueltos |
 | Calendarios, descansos y relevos | Convertir carga en cobertura real por turno | Apertura conocida; organización pendiente |
@@ -130,7 +130,7 @@ Las entradas canónicas consultadas por puntero son:
 | Tapa, E0 activo preliminar | 760,994602 | 64.147,829 | 11,3737 → 12 | 13,3809 → 14 |
 | Tapa, E1 alternativo sin activar | 580,994602 | 48.974,779 | 8,6835 → 9 | 10,2158 → 11 |
 | Cigüeñal, ruta vigente de estudio | 434,000000 | 36.583,909 | 6,4865 → 7 | 7,6312 → 8, solo sensibilidad |
-| Culata | ND | ND | ND | ND |
+| Culata, reserva de ciclo de estudio | 2.170,000000 | 182.919,547 | 32,4325 → 33 | 38,1559 → 39, solo sensibilidad |
 
 Los valores enteros son **cotas parciales por carga**, no dotaciones adoptadas
 por turno. No se suman para publicar una plantilla de planta.
@@ -157,14 +157,14 @@ entrada y los mismos techos por carga. Los 30 s de control de brida ya están en
 OP-140. OP-95 es condicional y no se incorpora sin frecuencia ni trabajo humano
 definidos. Preparaciones y atención intercalada siguen pendientes.
 
-**Culata.** El [desglose documentado en las rutas](rutas-fabricacion.md#atención-manual-de-culata-nd)
-permite identificar tareas, pero no su total humano: los 720 s de control del
-centro y los 600 s de control final no separan automático y manual. La fuente
-de lavado distingue 30 s de carga y 140 s automáticos. La ruta asigna 30 s
-hipotéticos a la descarga y los descuenta de la manipulación de CUL-04.
-No se igualan auxiliares, residencia o tiempo
-de preparación a atención humana. Este es el retroceso mínimo que aún falta
-para cerrar la carga de esa familia; no requiere elegir una parcela.
+**Culata.** El [catálogo de fases](rutas-fabricacion.md#catálogo-de-fases-de-atención)
+imputa **2.170 s-persona por entrada** de reserva de ciclo. De ellos, 360 s
+proceden de partidas registradas, 310 s de hipótesis de reparto e imputación y 1.500 s de
+reservar íntegramente los controles cuya atención efectiva se desconoce. Los
+reglajes añaden **300 s-persona por entrada** como reserva amortizada separada.
+En conjunto son 2.470 s-persona por entrada y 208.207,964 h-persona/año. El
+techo por carga pasa de 33 a 37 equivalentes al incluir las preparaciones con
+`f = 1`, y de 39 a 44 en la sensibilidad con `f = 0,85`.
 
 ## Roles y plantilla formal de entrada
 
@@ -177,7 +177,7 @@ configuración de personal limitada.
 
 | Función de flujo | Frontera y regla | Dotación simultánea |
 | --- | --- | --- |
-| Producción de culata | Recepción, centros, banco, lavado y control; sin total humano | ND |
+| Producción de culata | Recepción, centros, banco, lavado y control con reserva de estudio | ND |
 | Producción de tapa | Incluye TAP-R una vez, centros, banco, lavado y control | ND; cotas calculadas arriba |
 | Producción de cigüeñal | Incluye OP-10, mecanizado, tratamientos, lavado y control | ND; cotas calculadas arriba |
 | Metrología y auditoría compartidas | Separar equipo y persona, muestreo y controles ya incluidos | ND |
@@ -310,8 +310,9 @@ y 36 cigüeñales, y los contadores de preparación por grupo de planta. No suma
 atención sobre el ciclo. Retiene la máquina si falta persona y registra esa
 espera aparte. Cuando se suministran fases descompuestas válidas, el tramo
 automático libera a la persona; la suma debe conciliar con el ciclo original.
-Una configuración incompleta se rechaza. Este modo admite pools habilitados
-para su propio recurso, sin movilidad entre recursos.
+Una configuración incompleta se rechaza. Por defecto cada recurso usa un grupo
+dedicado. El contraste admite agrupar recursos con una asignación explícita de
+habilitaciones para evaluar la polivalencia idealizada.
 
 La cobertura continua de los **124 puestos de referencia** reproduce la
 ventana de **540 entradas por familia**, con **540 terminadas de cada una**,
@@ -334,6 +335,52 @@ La cobertura se expresa en tiempo abierto neto, con presencia continua. No se
 aplican otra vez disponibilidad, calidad ni `f = 0,85`. Para trasladarla a
 turnos reales habría que garantizar relevos y pausas sin romper esa cobertura.
 La jornada individual y el cuadrante siguen sin adoptarse; **124 no es nómina**.
+
+### Contraste con las fases del catálogo
+
+El [contraste determinista](../scripts/contrastar_fases_atencion.py) publica
+`data/fabricacion/resultados/contraste-fases-atencion.json`. Usa TAP-01 E0,
+540 entradas por familia, el parque vigente y el intervalo de 56,871888 s.
+El adaptador aplica el residuo de redondeo de TAP-01 al último tramo
+automático en el reloj del motor. El catálogo conserva su precisión original.
+
+| Escenario | Puestos | Reserva total, h-persona | Espera total por petición, s |
+| --- | ---: | ---: | ---: |
+| H-RES-01 | 124 | 966,300 | 0 |
+| Fases con grupos dedicados | 96 | 554,499 | 0 |
+| Fases, una persona menos en el centro de culata | 95 | 554,499 | 73,017 |
+| Fases con polivalencia dentro de cada familia | 89 | 554,499 | 0 |
+
+Los cuatro casos completan las 540 piezas de cada familia y vacían a los
+38.643,838 s. Al entrar la última pieza han terminado 464 culatas, 519 tapas
+y 392 cigüeñales. Con 95 puestos se demoran 26 peticiones de personal. Los
+96 puestos se obtienen calculando el pico por recurso y
+repitiendo la simulación con esa asignación. Los cuatro grupos que bajan son
+el centro de culata (48 a 26), la lavadora de culata (5 a 3), el turn-mill
+de amarre continuo (4 a 2) y el horno de revenido (3 a 1). La sensibilidad de
+89 conserva un grupo de recepción común de siete, con otros 47, 16 y 19
+para culata, tapa y cigüeñal. La reducción adicional se concentra en el
+cigüeñal, cuyo grupo baja de 26 personas dedicadas a 19 que pueden atender
+los distintos puestos de acero. Culata y tapa conservan sus totales. La
+sensibilidad supone habilitación completa dentro de familia y desplazamiento
+nulo. Las cifras corresponden a esta ventana y sus hipótesis.
+
+La cota por carga al takt es el techo del trabajo por entrada dividido por el
+intervalo efectivo de la ventana (56,871888 s, con disponibilidad 0,85). La
+cota anual usa 5.640 h de apertura sin aplicar esa disponibilidad. Para
+`OP-10`, `OP-120` y `OP-140` la cota al takt resulta 2, 2 y 2 personas para
+el ciclo, 3, 2 y 2 con preparación, y los picos dedicados observados son
+3, 3 y 2. Cada fase solicita una persona. Los picos superiores a la cota
+surgen de peticiones coincidentes de piezas distintas.
+
+La espera de personal se publica por petición y por pieza. En una cesta,
+una petición puede afectar a todas las piezas. Para conciliar la estancia,
+el contraste separa la espera de personal del agregado `sobre_recurso`.
+La cola fuera del recurso conserva su métrica y la formación de cesta se
+identifica dentro de esa espera. La integración estocástica deberá mantener
+estas identidades, resolver habilitaciones, relevos e interrupciones e invalidar
+los eventos afectados al parar o liberar recursos. Deberá distinguir también
+la ocupación de laboratorio, su atención efectiva y la retención por calidad.
 
 ### Ensayos de servicios y límites del cierre
 

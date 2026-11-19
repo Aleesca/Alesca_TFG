@@ -21,15 +21,24 @@ class FaseAtencion:
 
 
 class MotorPersonal(base.Motor):
-    """Pools dedicados a cada recurso, FCFS; retención de máquina al esperar.
+    """Grupos FCFS de atención, dedicados por defecto; la máquina espera ocupada.
 
     La preparación completa solicita una persona del mismo pool. Los contadores
     de preparación son los de planta del motor original, no por máquina.
     """
 
-    def __init__(self, rutas, parque, dotacion, fases, cola_max=None):
+    def __init__(
+        self, rutas, parque, dotacion, fases, cola_max=None, *, grupo_por_recurso=None
+    ):
         super().__init__(rutas, parque, cola_max)
-        if set(dotacion) != set(parque):
+        self.grupo_por_recurso = (
+            {recurso: recurso for recurso in parque}
+            if grupo_por_recurso is None
+            else dict(grupo_por_recurso)
+        )
+        if set(self.grupo_por_recurso) != set(parque) or set(dotacion) != set(
+            self.grupo_por_recurso.values()
+        ):
             raise ValueError("dotacion incompleta")
         for n in dotacion.values():
             if isinstance(n, bool) or not isinstance(n, int) or n < 1:
@@ -60,9 +69,10 @@ class MotorPersonal(base.Motor):
                         raise ValueError(f"fases no concilian ciclo: {sub.id}")
         self.fases = fases
         self.libres = {r: list(range(n)) for r, n in dotacion.items()}
-        self.peticiones = {r: deque() for r in parque}
+        self.peticiones = {grupo: deque() for grupo in dotacion}
         self.traza_personal = []
         self.espera_personal_s = defaultdict(float)
+        self.espera_personal_pieza_s = defaultdict(float)
         self.reserva_personal_s = defaultdict(float)
 
     def correr(self, llegadas, paradas=(), **kwargs):
@@ -144,28 +154,33 @@ class MotorPersonal(base.Motor):
         )
 
     def _solicitar(self, nombre, indice, op, duracion, siguiente):
-        self.peticiones[nombre].append((self.ahora, indice, op, duracion, siguiente))
-        self._despachar_personal(nombre)
+        grupo = self.grupo_por_recurso[nombre]
+        self.peticiones[grupo].append(
+            (self.ahora, nombre, indice, op, duracion, siguiente)
+        )
+        self._despachar_personal(grupo)
 
-    def _despachar_personal(self, nombre):
-        while self.libres[nombre] and self.peticiones[nombre]:
-            persona = min(self.libres[nombre])
-            self.libres[nombre].remove(persona)
-            solicitud, indice, op, duracion, siguiente = self.peticiones[
-                nombre
+    def _despachar_personal(self, grupo):
+        while self.libres[grupo] and self.peticiones[grupo]:
+            persona = min(self.libres[grupo])
+            self.libres[grupo].remove(persona)
+            solicitud, nombre, indice, op, duracion, siguiente = self.peticiones[
+                grupo
             ].popleft()
             inicio = self.ahora
-            self.espera_personal_s[nombre] += inicio - solicitud
+            espera = inicio - solicitud
+            self.espera_personal_s[nombre] += espera
             unidad = self.recursos[nombre].parque[indice]
             familia, _paso, piezas, _tramos = unidad.trabajo
             for identificador, _desde in piezas:
-                self.piezas[(familia, identificador)]["sobre_recurso"] += (
-                    inicio - solicitud
-                )
+                clave = familia, identificador
+                self.espera_personal_pieza_s[clave] += espera
+                self.piezas[clave]["sobre_recurso"] += espera
             self.reserva_personal_s[nombre] += duracion
             self.traza_personal.append(
                 {
                     "recurso": nombre,
+                    "grupo": grupo,
                     "persona": persona,
                     "unidad": indice,
                     "operacion": op,
@@ -175,10 +190,10 @@ class MotorPersonal(base.Motor):
                 }
             )
 
-            def liberar(persona=persona, siguiente=siguiente, nombre=nombre):
-                self.libres[nombre].append(persona)
+            def liberar(persona=persona, siguiente=siguiente, grupo=grupo):
+                self.libres[grupo].append(persona)
                 # Peticiones anteriores tienen precedencia sobre la nueva fase.
-                self._despachar_personal(nombre)
+                self._despachar_personal(grupo)
                 siguiente()
 
             self._programar_fin(nombre, indice, duracion, liberar)

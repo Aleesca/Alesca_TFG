@@ -11,6 +11,8 @@ from heapq import heapify, heappop, heappush
 from pathlib import Path
 
 import almacen_datos as datos
+from catalogar_fases_atencion import DESTINO as CATALOGO
+from catalogar_fases_atencion import leer_catalogo
 
 ROOT = Path(__file__).resolve().parents[1]
 TAPA = "data/fabricacion/resultados/balance-tapa.json"
@@ -141,7 +143,12 @@ def calcular():
     manual_cig = datos.load(
         ROOT / CIGUENAL, pointer="/resumen_pieza/trabajo_operario_directo_s_pieza"
     )
+    catalogo = leer_catalogo()
     operaciones_cul = datos.load(ROOT / CULATA, pointer="/operaciones")
+    if any("operario_s" in op for op in operaciones_cul):
+        raise ValueError(
+            "La ruta de culata incorpora atención propia: conciliar con el catálogo"
+        )
     jornada_teruel = datos.load(
         ROOT / COMPARACION,
         pointer="/parcelas/1/evidencia_criterios/13/medida/jornada_anual_h",
@@ -157,8 +164,39 @@ def calcular():
         or not math.isclose(sum(op["operario_s"] for op in operaciones_cig), manual_cig)
     ):
         raise ValueError("programas o suma manual incompatibles")
-    if any("operario_s" in op for op in operaciones_cul):
-        raise ValueError("culata incorpora datos nuevos: revisar suficiencia")
+    filas_cul = []
+    for i, op in enumerate(catalogo["operaciones"]):
+        if op["familia"] != "CUL":
+            continue
+        por_procedencia = {}
+        for fase in op["fases"]:
+            if fase["manual"]:
+                clase = fase["procedencia_o_hipotesis"]["clase"]
+                if (
+                    "fraccion_humana_efectiva" in fase
+                    and fase["fraccion_humana_efectiva"] is None
+                ):
+                    clase = "reserva_con_fraccion_humana_indeterminada"
+                reserva = (
+                    fase["duracion_s"] * fase["personas_requeridas"] / op["piezas_base"]
+                )
+                por_procedencia[clase] = por_procedencia.get(clase, 0) + reserva
+        filas_cul.append(
+            {
+                "operacion": op["operacion"],
+                "manual_s_entrada": math.fsum(por_procedencia.values()),
+                "reserva_s_persona_entrada_por_procedencia": por_procedencia,
+                "fuente": f"{CATALOGO}#/operaciones/{i}",
+            }
+        )
+    manual_cul = math.fsum(fila["manual_s_entrada"] for fila in filas_cul)
+    prep_cul = math.fsum(
+        fase["duracion_s"] * fase["personas_requeridas"] / grupo["piezas_base"]
+        for grupo in catalogo["preparaciones"]
+        if grupo["familia"] == "CUL"
+        for fase in grupo["fases"]
+        if fase["manual"]
+    )
     filas_tapa = [
         {"operacion": op["id"], "manual_s_entrada": op["manual_s_pieza"]}
         for op in finales
@@ -202,22 +240,40 @@ def calcular():
                 else "sensibilidad_no_adoptada_para_ciguenal",
             }
         )
+    bloques.append(
+        {
+            "bloque": "culata",
+            "estado": "reserva_segun_hipotesis_academicas",
+            "operaciones": filas_cul,
+            "sin_suplemento": cota_carga(entradas, manual_cul, apertura, 1.0),
+            "con_fraccion_manual": cota_carga(entradas, manual_cul, apertura, fraccion),
+            "alcance_fraccion": "sensibilidad_no_adoptada_para_culata",
+            "preparacion_reserva_s_persona_entrada": prep_cul,
+            "ciclo_y_preparacion_sin_suplemento": cota_carga(
+                entradas, manual_cul + prep_cul, apertura, 1.0
+            ),
+            "ciclo_y_preparacion_con_fraccion_manual": cota_carga(
+                entradas, manual_cul + prep_cul, apertura, fraccion
+            ),
+            "limite": "Reserva de estudio. La reserva con fracción humana indeterminada es una subpartida de las hipótesis de diseño. Las preparaciones se reservan por completo como hipótesis.",
+        }
+    )
     recursos = []
     for identificador, familias, falta in (
         (
             "produccion_culata",
             ["culata"],
-            "desglose manual completo, preparaciones y cronograma de atencion",
+            "validar las hipotesis de atencion y preparacion, habilitaciones y relevos",
         ),
         (
             "produccion_tapa",
             ["tapa"],
-            "cronograma, desplazamientos y preparaciones humanas",
+            "validar cronograma, desplazamientos y atencion efectiva en preparaciones",
         ),
         (
             "produccion_ciguenal",
             ["ciguenal"],
-            "cronograma, OP-80, OP-95 condicional y preparaciones humanas",
+            "validar cronograma, OP-95 condicional y atencion efectiva en preparaciones",
         ),
         (
             "metrologia_compartida",
@@ -253,6 +309,7 @@ def calcular():
         TAPA,
         CIGUENAL,
         CULATA,
+        CATALOGO,
         COMPARACION,
         COSTE,
         "scripts/dimensionar_plantilla.py",
@@ -268,8 +325,7 @@ def calcular():
         },
         "cargas": bloques,
         "exclusiones_de_carga": [
-            "culata sin carga manual total",
-            "preparaciones humanas sin desglose",
+            "atencion efectiva de las preparaciones sin desglose; reserva de culata explicitada aparte",
             "laboratorio sin fraccion humana",
             "transporte",
             "mantenimiento",
@@ -278,7 +334,7 @@ def calcular():
         "plantilla_entrada": {
             "lista_para_simular": False,
             "recursos": recursos,
-            "recepcion": "TAP-R incluida una vez en tapa; no sumar recepcion comun como otro bloque. OP-10 permanece separada.",
+            "recepcion": "CUL-R y TAP-R incluidos una vez en su familia. OP-10 permanece separada.",
             "nomina": {
                 "personas": None,
                 "jornada_anual_individual_h": None,

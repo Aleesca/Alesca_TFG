@@ -53,7 +53,7 @@ def test_concurrencia_sintetica_cambia_cuello_y_conserva_trabajo():
 
 def test_datos_vigentes_cuadran_sin_liberar_plantilla():
     resultado = calcular()
-    tapa, alternativa, cig = resultado["cargas"]
+    tapa, alternativa, cig, cul = resultado["cargas"]
     assert tapa["con_fraccion_manual"]["manual_s_entrada"] == pytest.approx(
         760.9946015524
     )
@@ -61,13 +61,16 @@ def test_datos_vigentes_cuadran_sin_liberar_plantilla():
         580.9946015524
     )
     assert cig["con_fraccion_manual"]["manual_s_entrada"] == 434
+    assert cul["sin_suplemento"]["manual_s_entrada"] == 2170
+    assert cul["preparacion_reserva_s_persona_entrada"] == 300
+    assert cul["ciclo_y_preparacion_sin_suplemento"]["techo_inferior_por_carga"] == 37
     assert [
         b["sin_suplemento"]["techo_inferior_por_carga"] for b in resultado["cargas"]
-    ] == [12, 9, 7]
+    ] == [12, 9, 7, 33]
     assert [
         b["con_fraccion_manual"]["techo_inferior_por_carga"]
         for b in resultado["cargas"]
-    ] == [14, 11, 8]
+    ] == [14, 11, 8, 39]
     assert not resultado["plantilla_entrada"]["lista_para_simular"]
     assert all(
         r["personas_simultaneas_por_turno"] is None

@@ -37,7 +37,7 @@ def comprobar_traza(traza):
     """Verifica que la asignación no solapa personas dentro de su habilitación."""
     libres = {}
     for fila in sorted(traza, key=lambda f: (f["inicio_s"], f["fin_s"])):
-        clave = fila["recurso"], fila["persona"]
+        clave = fila.get("grupo", fila["recurso"]), fila["persona"]
         if fila["inicio_s"] < libres.get(clave, 0) - 1e-8:
             raise AssertionError("persona simultanea en dos fases")
         libres[clave] = fila["fin_s"]
