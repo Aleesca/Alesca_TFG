@@ -10,6 +10,12 @@ LAVADO = "data/fabricacion/soluciones-procesos-posteriores.json"
 BRIDA = "data/fabricacion/resultados/taladrado-brida-ciguenal.json"
 MECANICA_TAPA = "data/fabricacion/resultados/mecanica-tapa.json"
 ABS_TOL_S = 1e-6
+AUDITORIA_TAPA = f"{TAP}#/auditoria_compartida_hipotesis"
+OPERACIONES_CULATA = "data/fabricacion/operaciones-estudio.json"
+FUENTE_CUL04 = f"{OPERACIONES_CULATA}#/operaciones/9"
+FICHAS_CIG = (
+    "docs/rutas-fabricacion.md#fichas-de-operaciones-y-transferencias-op-10-a-op-140"
+)
 
 REGISTRO = "dato_registrado"
 DERIVACION = "derivacion"
@@ -121,7 +127,7 @@ def cronograma_culata(op, origen, lavado):
             "control", auxiliares["control"], f"{origen}/auxiliares_s/control"
         )
         if identificador == "CUL-04":
-            control["pendiente_paso_4_laboratorio"] = True
+            control["imputacion_laboratorio"] = "CUL-04"
         fases.append(control)
     if manipulacion and centro:
         descarga = fase(
@@ -403,7 +409,7 @@ def cronograma_ciguenal(op, origen, brida):
             f"{origen}/desglose_proceso_s/resto_control_final_y_proteccion",
             "Atención imputada en el total de la ruta, pendiente de deslindar del laboratorio.",
         )
-        control["pendiente_paso_4_laboratorio"] = True
+        control["imputacion_laboratorio"] = "OP-140"
         return [
             fase(
                 "control_paso_y_aspecto_de_brida",
@@ -535,14 +541,155 @@ def operacion(
     return resultado
 
 
+def auditoria_tapa(
+    datos_auditoria, entradas_anuales, equipo, campo_duracion, campo_frecuencia
+):
+    duracion = datos_auditoria[campo_duracion]
+    frecuencia = datos_auditoria[campo_frecuencia]
+    equivalente = duracion / frecuencia
+    return {
+        "familia": "TAP",
+        "equipo": equipo,
+        "ocupacion_equipo_s_muestra": duracion,
+        "frecuencia_piezas_por_muestra": frecuencia,
+        "ocupacion_equivalente_s_pieza": equivalente,
+        "carga_equipo_h_anuales": equivalente * entradas_anuales / 3600,
+        "atencion_efectiva_s_persona_muestra": None,
+        "reserva_sensibilidad_s_persona_muestra": duracion,
+        "disparador": "Al completar cada intervalo de piezas elegibles desde contador cero.",
+        "estado_imputacion": "fuera_del_ciclo_de_estacion",
+        "fuente": AUDITORIA_TAPA,
+    }
+
+
+def deslindar_laboratorio(tapa):
+    presupuesto = tapa["auditoria_compartida_hipotesis"]
+    entradas = tapa["escenarios"][0]["entradas_anuales"]
+    auditorias = [
+        auditoria_tapa(
+            presupuesto, entradas, "CMM", "cmm_s_por_muestra", "frecuencia_cmm_piezas"
+        ),
+        auditoria_tapa(
+            presupuesto,
+            entradas,
+            "extraccion_ISO_16232",
+            "extraccion_s_por_muestra",
+            "frecuencia_extraccion_piezas",
+        ),
+    ]
+    for (
+        familia,
+        equipo,
+        operacion_origen,
+        disparador,
+        intervalo_documental,
+        fuente,
+        imputacion,
+    ) in (
+        (
+            "CUL",
+            "CMM",
+            "CUL-04",
+            "Frecuencia por determinar.",
+            None,
+            FUENTE_CUL04,
+            "CUL-04",
+        ),
+        (
+            "CUL",
+            "extraccion_ISO_16232",
+            "CUL-04",
+            "Por muestreo tras el lavado.",
+            None,
+            FUENTE_CUL04,
+            "CUL-04",
+        ),
+        (
+            "CIG",
+            "CMM",
+            "OP-110",
+            "Brida: primera pieza de cada lote y cada 20 piezas.",
+            20,
+            FICHAS_CIG,
+            "OP-140",
+        ),
+        (
+            "CIG",
+            "extraccion_ISO_16232",
+            "OP-120",
+            "PC-CIG-7: por lote tras el lavado.",
+            None,
+            FICHAS_CIG,
+            "OP-140",
+        ),
+    ):
+        auditorias.append(
+            {
+                "familia": familia,
+                "equipo": equipo,
+                "operacion_origen": operacion_origen,
+                "disparador": disparador,
+                "frecuencia_piezas_por_muestra": None,
+                "intervalo_muestreo_documental_piezas": intervalo_documental,
+                "ocupacion_equipo_s_muestra": None,
+                "ocupacion_equivalente_s_pieza": None,
+                "carga_equipo_h_anuales": None,
+                "atencion_efectiva_s_persona_muestra": None,
+                "estado_imputacion": "pendiente_de_reparto",
+                "imputacion_laboratorio": imputacion,
+                "fuente": fuente,
+            }
+        )
+    auditorias[0]["operacion_origen"] = "TAP-04"
+    auditorias[1]["operacion_origen"] = "TAP-03"
+    subtotal = math.fsum(fila["carga_equipo_h_anuales"] for fila in auditorias[:2])
+    if round(subtotal, 1) != presupuesto["total_laboratorio_horas_anuales"]:
+        raise ValueError(
+            "El subtotal de carga de equipo de tapa no concilia con su balance"
+        )
+    return {
+        "bloque": "SUP-03",
+        "entradas_anuales_por_familia": entradas,
+        "auditorias": auditorias,
+        "imputaciones_en_estacion": {
+            "CUL-04": {"fase": "control", "estado": "desglose_indeterminado"},
+            "OP-140": {
+                "fase": "control_final_y_proteccion",
+                "estado": "desglose_indeterminado",
+            },
+        },
+        "subtotal_cuantificado_equipo_h_anuales": subtotal,
+        "carga_conjunta_equipo_h_anuales": None,
+        "capacidad_libre_acreditada": presupuesto["capacidad_libre_acreditada"],
+        "liberacion": {
+            "CUL": "Conformidad aplicable en la puerta final de CUL-04.",
+            "TAP": "Conformidad aplicable en PC-TAP-5.",
+            "CIG": "PC-CIG-8 comprueba la conformidad de las puertas previas y de las auditorías aplicables de brida, limpieza y metalografía.",
+            "criterio": "Retener la pieza o lote hasta disponer del resultado. La retención no reserva la estación, el equipo de ensayo ni la persona.",
+        },
+        "limite_comparticion_extraccion": "Compatibilidad aluminio-acero por verificar mediante segregación o limpieza y blanco entre usos. Sin equipo asignado.",
+        "limite_temporal_extraccion": "La estimación agregada no permite separar extracción, filtración, secado ni análisis por equipo o técnico.",
+        "criterio_sensibilidad_tapa": "Reserva íntegra de una persona durante la ocupación de cada auditoría como sensibilidad ajena a la carga humana vigente.",
+    }
+
+
 def validar(catalogo):
     claves = set()
+    imputaciones = {}
     for op in catalogo["operaciones"]:
         clave = op["familia"], op["operacion"], op["escenario"]
         if clave in claves:
             raise ValueError(f"Operación duplicada: {clave}")
         claves.add(clave)
         fases = op["fases"]
+        for tramo in fases:
+            if "imputacion_laboratorio" in tramo:
+                imputacion = tramo["imputacion_laboratorio"]
+                if imputacion in imputaciones or imputacion != op["operacion"]:
+                    raise ValueError(
+                        f"Imputación de laboratorio duplicada o incoherente: {imputacion}"
+                    )
+                imputaciones[imputacion] = tramo["nombre"]
         ciclo = math.fsum(tramo["duracion_s"] for tramo in fases)
         if not fases or not math.isclose(
             ciclo, op["ciclo_objetivo_s"], rel_tol=0, abs_tol=ABS_TOL_S
@@ -565,6 +712,43 @@ def validar(catalogo):
             ocupacion, preparacion["preparacion_s_lote"], rel_tol=0, abs_tol=ABS_TOL_S
         ):
             raise ValueError(f"Preparación incoherente: {preparacion['grupo']}")
+    laboratorio = catalogo["laboratorio_compartido"]
+    esperadas = {
+        op: info["fase"] for op, info in laboratorio["imputaciones_en_estacion"].items()
+    }
+    if imputaciones != esperadas:
+        raise ValueError("Las imputaciones de laboratorio no concilian con sus fases")
+    horas = []
+    for fila in laboratorio["auditorias"]:
+        carga = fila["carga_equipo_h_anuales"]
+        if carga is None:
+            continue
+        if fila["estado_imputacion"] != "fuera_del_ciclo_de_estacion":
+            raise ValueError(
+                "La carga adicional de laboratorio duplicaría un ciclo de estación"
+            )
+        equivalente = (
+            fila["ocupacion_equipo_s_muestra"] / fila["frecuencia_piezas_por_muestra"]
+        )
+        anual = equivalente * laboratorio["entradas_anuales_por_familia"] / 3600
+        if not (
+            math.isclose(
+                equivalente,
+                fila["ocupacion_equivalente_s_pieza"],
+                rel_tol=0,
+                abs_tol=ABS_TOL_S,
+            )
+            and math.isclose(anual, carga, rel_tol=0, abs_tol=ABS_TOL_S)
+        ):
+            raise ValueError(f"Carga de laboratorio incoherente: {fila['equipo']}")
+        horas.append(carga)
+    if not math.isclose(
+        math.fsum(horas),
+        laboratorio["subtotal_cuantificado_equipo_h_anuales"],
+        rel_tol=0,
+        abs_tol=ABS_TOL_S,
+    ):
+        raise ValueError("Subtotal de laboratorio incoherente")
 
 
 def calcular():
@@ -685,9 +869,19 @@ def calcular():
         "criterio": "Las fases en serie ocupan el recurso. El campo manual indica reserva de una persona en el escenario. Las preparaciones y las esperas de formación de cesta quedan fuera de los ciclos.",
         "operaciones": operaciones,
         "preparaciones": preparaciones,
+        "laboratorio_compartido": deslindar_laboratorio(tapa),
         "fuentes_sha256": {
             ruta: datos.digest(ruta)
-            for ruta in (CUL, TAP, CIG, RECUENTO, LAVADO, BRIDA, MECANICA_TAPA)
+            for ruta in (
+                CUL,
+                TAP,
+                CIG,
+                RECUENTO,
+                LAVADO,
+                BRIDA,
+                MECANICA_TAPA,
+                OPERACIONES_CULATA,
+            )
         },
     }
     validar(catalogo)

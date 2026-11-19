@@ -88,3 +88,30 @@ def test_los_dos_escenarios_tap01_conservan_su_propio_ciclo_y_atencion():
     tap01["E1"]["fases"][0]["duracion_s"] += 0.01
     with pytest.raises(ValueError, match="no concilian el ciclo"):
         validar(catalogo)
+
+
+def test_laboratorio_distingue_equipo_conocido_y_atencion_efectiva():
+    catalogo = calcular()
+    laboratorio = catalogo["laboratorio_compartido"]
+    assert Counter(a["familia"] for a in laboratorio["auditorias"]) == {
+        "CUL": 2,
+        "TAP": 2,
+        "CIG": 2,
+    }
+    assert laboratorio["subtotal_cuantificado_equipo_h_anuales"] == pytest.approx(
+        1517.305
+    )
+    assert laboratorio["carga_conjunta_equipo_h_anuales"] is None
+    cuantificadas = [
+        a for a in laboratorio["auditorias"] if a["carga_equipo_h_anuales"] is not None
+    ]
+    assert {a["familia"] for a in cuantificadas} == {"TAP"}
+    assert [a["ocupacion_equivalente_s_pieza"] for a in cuantificadas] == [15, 3]
+    assert all(
+        a["atencion_efectiva_s_persona_muestra"] is None
+        for a in laboratorio["auditorias"]
+    )
+
+    cuantificadas[0]["estado_imputacion"] = "pendiente_de_reparto"
+    with pytest.raises(ValueError, match="duplicaría un ciclo"):
+        validar(catalogo)

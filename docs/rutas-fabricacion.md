@@ -409,10 +409,26 @@ el número de reglajes reales de estas rutas ni una campaña de 20 piezas.
 - **Tapa (separación ya cuantificada, no volver a sumar):** `TAP-04` (`135,0 s` ciclo + `0,6 s` prep.) integra inspección 100 % en línea, identificación y protección (`45 s` incluidos). Aparte figuran las auditorías compartidas de laboratorio en `balance-tapa.json#/auditoria_compartida_hipotesis`: **CMM `300 s` cada `20` piezas (`15,0 s/pz` = `1.264,4 h/año`)** y **extracción gravimétrica ISO 16232 `900 s` cada `300` piezas (`3,0 s/pz` = `252,9 h/año`)**, total **`1.517,3 h/año`** con `capacidad_libre_acreditada: false`. Liberación/retención en `PC-TAP-1`..`PC-TAP-5` (`Q-TAP-1..3`, `REJ-TAP`).
 - **Culata (`CUL-04` y `CUL-R`, sin desglose en registro):** `CUL-04` (`630 s` sin prep.: `30 s` manipulación + `600 s` `control` en `tiempos-ruta-estudio.json#/operaciones/9`) agrupa CMM, rugosímetro, extracción de limpieza y protección/bastidor sin desglose de tiempo por apoyo y con frecuencia industrial sin fijar (`operaciones-estudio.json#/operaciones/9`: *"limpieza por muestreo no fijado industrialmente"*). `CUL-R` (`210 s`) tampoco separa END/probeta por lote de la inspección 100 %. Puerta de liberación final en `CUL-04` (retención junto a detección, sin ruta de reparación).
 - **Cigüeñal (`OP-140` y controles de lote):** el ciclo de `96,0 s` comprende `78,0 s` de proceso y `18,0 s` auxiliares. El desglose del proceso asigna `30,0 s` al control visual de los diez taladros de brida y `48,0 s` al resto de control y protección. Los `30,0 s` proceden de `taladrado-brida-ciguenal.json#/auxiliares_hipotesis/control_pasante_visual_diez_agujeros_s` y se imputan una sola vez, en `OP-140`. Con la preparación amortizada de `1,5 s/pieza`, la ocupación asciende a `97,5 s/pieza`. Sigue pendiente separar la imputación a CMM e ISO 16232 de la inspección en línea y relacionar las auditorías de lote con `PC-CIG-1`..`PC-CIG-8`.
-- **Consecuencia:** mientras `CUL-04` (`600 s` de control) y el resto de `OP-140` no separen CMM, extracción y sus frecuencias, no se puede sumar la carga conjunta de laboratorio de las tres familias ni comprobar su capacidad.
+El catálogo registra estas seis auditorías en `laboratorio_compartido`, fuera
+de las fases de estación. Los ciclos de `CUL-04`, `TAP-04` y `OP-140` conservan
+`630`, `135` y `96 s/pieza`. Los bloques agregados de `600 s` de culata y `48 s`
+de cigüeñal conservan su imputación en la estación hasta disponer de un reparto
+propio. Sus auditorías carecen de duración de equipo y de atención humana
+cuantificadas. La auditoría CMM de brida se prevé para la primera pieza de
+cada lote y cada 20 piezas. La extracción de `OP-120` se prevé por lote y el
+tamaño de ese lote queda por fijar.
 
-La CMM citada en `OP-110`, la microdureza de `OP-70`/`OP-80` y la extracción de
-`OP-120` siguen sin tiempos ni frecuencias propios en el balance de recursos.
+La conformidad se consulta en la puerta de liberación correspondiente. Una
+pieza o lote puede seguir retenido tras el ensayo mientras se espera el
+resultado. Esa espera se imputará aparte de la ocupación del equipo y la
+atención humana. Para tapa, la reserva íntegra de una persona durante cada
+ensayo solo sirve como sensibilidad. La carga cuantificada de equipo sigue
+limitada a tapa y la capacidad libre conjunta queda por acreditar. Para
+compartir la extracción entre aluminio y acero habría que verificar la
+compatibilidad mediante segregación o limpieza y control del blanco.
+
+La microdureza de `OP-70`/`OP-80` pertenece al ensayo metalográfico y sigue
+pendiente de cuantificar en el balance de recursos.
 
 ### Tiempos reproducibles, recursos compartidos y sensibilidad
 
