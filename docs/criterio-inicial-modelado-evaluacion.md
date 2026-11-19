@@ -178,8 +178,13 @@ Se conservan dos referencias para orientar esa revisión posterior:
 
 El [dimensionado de plantilla](dimensionado-plantilla.md) reúne las cargas
 manuales calculables, los bloques sin datos suficientes y el contrato de fases
-de atención. Su ensayo sintético comprueba contención de operarios por separado;
-la incorporación de personal directo al motor de planta sigue sin implementar.
+de atención. El ensayo sintético comprueba la contención de operarios en un
+prototipo separado. [MotorPersonal](../scripts/simulacion_estocastica/personal_planta.py)
+ejecuta fases ordenadas con grupos de operarios dedicados por recurso sobre el
+motor determinista. La cobertura continua `H-RES-01` reserva personal durante
+todo el ciclo. Sigue pendiente integrar el personal directo de producción en
+el [motor estocástico](../scripts/simulacion_estocastica/motor.py) y en la
+[campaña de referencia](../scripts/simulacion_estocastica/campana.py).
 
 Python será la plataforma principal del modelo reproducible. Simio queda como
 ampliación opcional para contraste o visualización si está disponible y aporta

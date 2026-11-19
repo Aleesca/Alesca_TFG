@@ -391,7 +391,3 @@ los tres ensayos; otra ventana no puede sobrescribirla con bloques omitidos.
 .\scripts\uv.ps1 run --locked pytest tests/test_dimensionar_cobertura.py tests/test_personal.py tests/test_personal_planta.py -q
 .\scripts\uv.ps1 run --locked python scripts/gestionar_datos.py verificar
 ```
-
-Las fuentes técnicas anteriores se consultaron el 17-11-2026. No se incorpora
-un PDF nuevo al repositorio ni se atribuye a esas fuentes una cifra de
-atención o suplemento propia de esta planta.
