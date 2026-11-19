@@ -11,6 +11,7 @@ CIG = "data/fabricacion/resultados/ruta-tiempos-ciguenal.json"
 
 
 def filas(recuento, ciguenal):
+    """Combina los recuentos y calcula márgenes y utilización con un calendario común."""
     horas = recuento["horas_nominales_comunes"]
     programa = ciguenal["programa"]
     entradas = programa["entradas_anuales_hipotesis"]
@@ -79,6 +80,7 @@ def sensibilidad_centro_culata(recuento, ciguenal):
 
 
 def main():
+    """Imprime el balance conjunto y la sensibilidad del centro de culata."""
     registros = [datos.load(ROOT / ruta) for ruta in (RECUENTO, CIG)]
     print("Recurso | Carga s/pz | Unidades | Margen s/pz | Utilización | Origen")
     print("--- | ---: | ---: | ---: | ---: | ---")

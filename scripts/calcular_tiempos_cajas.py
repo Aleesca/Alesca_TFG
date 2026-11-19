@@ -15,6 +15,7 @@ OUTPUT = ROOT / "data/fabricacion/tiempos-cajas-preliminares.json"
 
 
 def main():
+    """Publica el tiempo parcial de corte para las ocho cajas de culata."""
     source = _datos_sqlite.load(SOURCE)
     prep = source["preparacion"]
     cut = prep["condiciones_elegidas"]

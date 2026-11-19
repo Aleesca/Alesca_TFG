@@ -24,6 +24,7 @@ from calcular_deformacion_util_cul_02 import (
 
 
 def skew(point):
+    """Construye la matriz que representa el producto vectorial del punto."""
     x, y, z = point
     return np.array([[0.0, -z, y], [z, 0.0, -x], [-y, x, 0.0]])
 
@@ -57,6 +58,7 @@ def wrench_forces(xyz, weights, center, targets):
 
 
 def triangle_weights(triangle, axis=None, axial_limit=None):
+    """Integra pesos de área baricéntricos sobre el triángulo recortado."""
     polygon = triangle
     if axis is not None:
         polygon = clip_polygon(polygon, axis, axial_limit)
@@ -74,6 +76,7 @@ def triangle_weights(triangle, axis=None, axial_limit=None):
 
 
 def surface_weights(xyz, tet10, face_nodes, axis=None, limit=None):
+    """Acumula los pesos nodales de las caras de malla seleccionadas."""
     member = np.zeros(len(xyz), dtype=bool)
     member[face_nodes] = True
     weights = np.zeros(len(xyz))
@@ -92,6 +95,7 @@ def surface_weights(xyz, tet10, face_nodes, axis=None, limit=None):
 
 
 def tri6_shape(points):
+    """Evalúa las funciones de forma y derivadas del triángulo de seis nodos."""
     bary = np.column_stack((1 - points.sum(axis=1), points))
     gradients = np.array([[-1.0, -1.0], [1.0, 0.0], [0.0, 1.0]])
     shape = np.empty((len(points), 6))
@@ -248,6 +252,7 @@ def surface_load_basis(xyz, tet10, face_nodes, center, targets, axis=None, limit
 
 
 def main():
+    """Prepara cargas y restricciones de corte para la malla seleccionada."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--malla", choices=("malla4-10mm", "malla6-4mm"), required=True)
     args = parser.parse_args()

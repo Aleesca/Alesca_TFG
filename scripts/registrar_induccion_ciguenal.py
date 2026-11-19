@@ -12,6 +12,7 @@ GEOMETRIA = (
 
 
 def main():
+    """Publica la especificación nominal de inducción con su referencia geométrica."""
     datos.save(
         DESTINO,
         {

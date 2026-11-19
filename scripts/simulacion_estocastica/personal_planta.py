@@ -15,6 +15,8 @@ from simulacion_determinista import simulacion_determinista as base
 
 @dataclass(frozen=True)
 class FaseAtencion:
+    """Describe una fase temporizada con su reserva humana y su fundamento."""
+
     duracion_s: float
     manual: bool
     fundamento: str
@@ -30,6 +32,7 @@ class MotorPersonal(base.Motor):
     def __init__(
         self, rutas, parque, dotacion, fases, cola_max=None, *, grupo_por_recurso=None
     ):
+        """Configura grupos, dotaciones y fases de atención para cada recurso."""
         super().__init__(rutas, parque, cola_max)
         self.grupo_por_recurso = (
             {recurso: recurso for recurso in parque}
@@ -76,6 +79,7 @@ class MotorPersonal(base.Motor):
         self.reserva_personal_s = defaultdict(float)
 
     def correr(self, llegadas, paradas=(), **kwargs):
+        """Ejecuta el escenario de cobertura continua con el motor determinista."""
         if paradas:
             raise ValueError(
                 "usar cobertura continua; calendarios pendientes de relevo"
@@ -83,6 +87,7 @@ class MotorPersonal(base.Motor):
         return super().correr(llegadas, **kwargs)
 
     def _ocupar(self, nombre, indice, familia, paso, piezas):
+        """Reserva la unidad y ordena fases de preparación y proceso por trabajo."""
         recurso = self.recursos[nombre]
         unidad = recurso.parque[indice]
         definicion = self.rutas[familia][paso]
@@ -105,6 +110,7 @@ class MotorPersonal(base.Motor):
         self._suboperacion(nombre, indice, pendientes)
 
     def _suboperacion(self, nombre, indice, pendientes):
+        """Ejecuta la preparación que corresponde al lote y encadena sus fases."""
         unidad = self.recursos[nombre].parque[indice]
         if not pendientes:
             unidad.fin_trabajo = self.ahora
@@ -130,6 +136,7 @@ class MotorPersonal(base.Motor):
             despues_preparacion()
 
     def _fases(self, nombre, indice, op, pendientes, acabar):
+        """Avanza por la secuencia de fases con o sin solicitud de operario."""
         if not pendientes:
             acabar()
             return
@@ -144,6 +151,7 @@ class MotorPersonal(base.Motor):
             self._programar_fin(nombre, indice, fase.duracion_s, siguiente)
 
     def _programar_fin(self, nombre, indice, duracion, accion):
+        """Encola el fin de fase con las prioridades del motor determinista."""
         unidad = self.recursos[nombre].parque[indice]
         familia, paso, piezas, _tramos = unidad.trabajo
         # Conservar las prioridades del motor publicado también en los
@@ -154,6 +162,7 @@ class MotorPersonal(base.Motor):
         )
 
     def _solicitar(self, nombre, indice, op, duracion, siguiente):
+        """Añade una petición a la cola del grupo de personal asignado."""
         grupo = self.grupo_por_recurso[nombre]
         self.peticiones[grupo].append(
             (self.ahora, nombre, indice, op, duracion, siguiente)
@@ -161,6 +170,7 @@ class MotorPersonal(base.Motor):
         self._despachar_personal(grupo)
 
     def _despachar_personal(self, grupo):
+        """Asigna operarios en orden de solicitud y mide su espera y ocupación."""
         while self.libres[grupo] and self.peticiones[grupo]:
             persona = min(self.libres[grupo])
             self.libres[grupo].remove(persona)

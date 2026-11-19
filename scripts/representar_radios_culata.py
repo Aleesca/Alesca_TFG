@@ -8,6 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def main():
+    """Genera la sección esquemática de radios a partir de las medidas registradas."""
     data = _datos_sqlite.load(
         ROOT / "data/definicion-piezas/resultados/radios-culata-fusion.json"
     )

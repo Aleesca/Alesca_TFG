@@ -24,6 +24,7 @@ PREFORMA = "data/cad/estudio/preforma-ciguenal-reservas-axiales.step"
 
 
 def run(_context):
+    """Comprueba las reservas de los apoyos en la preforma y emite sus medidas."""
     reference = load(ROOT / SOURCE, pointer="/export")
     assert reference["path"] == PREFORMA
     sha = hashlib.sha256((ROOT / PREFORMA).read_bytes()).hexdigest()

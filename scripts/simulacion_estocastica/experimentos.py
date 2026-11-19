@@ -83,6 +83,7 @@ def rutas_publicadas():
 
 
 def _paso(recurso, proceso, piezas=1):
+    """Crea un paso del contraste sintético con una operación sin preparación."""
     return determinista.Paso(
         recurso,
         piezas,
@@ -173,6 +174,7 @@ def contraste_sintetico(semilla: int = 20261116):
 
 
 def recuperacion_sintetica():
+    """Compara las salidas sintéticas con y sin avería para medir la recuperación."""
     tabla = contraste_sintetico()
     return recuperacion(
         tabla["fines_base"],
@@ -183,6 +185,7 @@ def recuperacion_sintetica():
 
 
 def informar() -> None:
+    """Imprime los contrastes sintéticos de ciclos, averías, buffers y transporte."""
     tabla = contraste_sintetico()
     ritmo = recuperacion_sintetica()
     print("Linea sintetica. No es produccion de planta ni calibracion.")
@@ -209,6 +212,7 @@ def informar() -> None:
 
 
 def main():
+    """Ejecuta e imprime la demostración estocástica sintética."""
     informar()
 
 

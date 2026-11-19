@@ -25,6 +25,7 @@ PREFORMA = "data/cad/estudio/preforma-ciguenal-reservas-axiales.step"
 
 
 def run(_context):
+    """Contrasta la preparación del apoyo central en la sesión de Fusion."""
     app = adsk.core.Application.get()
     old = app.activeDocument
     original = adsk.fusion.Design.cast(app.activeProduct).rootComponent.bRepBodies.item(

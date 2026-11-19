@@ -32,10 +32,12 @@ SUBTRI = ((0, 3, 5), (3, 1, 4), (5, 4, 2), (3, 4, 5))
 
 
 def load(path):
+    """Abre un registro de entrada del caso de deformación."""
     return _datos_sqlite.load(path)
 
 
 def save(path, value):
+    """Publica un resultado del caso y prepara su directorio si procede."""
     path.parent.mkdir(parents=True, exist_ok=True)
     _datos_sqlite.save(
         path, value, ensure_ascii=False, indent=2, encoding="utf-8", suffix="\n"
@@ -43,10 +45,12 @@ def save(path, value):
 
 
 def sha(path):
+    """Recupera la huella SHA-256 de una dependencia del cálculo."""
     return _datos_sqlite.digest(path)
 
 
 def read_mesh(name):
+    """Lee nodos y tetraedros cuadráticos y valida sus referencias."""
     with gzip.open(EXPORT / f"{name}-nodos.csv.gz", "rt") as stream:
         nodes = np.loadtxt(stream, delimiter=",", skiprows=1)
     ids = nodes[:, 0].astype(np.int64)
@@ -189,6 +193,7 @@ def pad_weights(xyz, elements, point, normal, radius=6.0):
 
 
 def documented_pads(definition, sampling):
+    """Reconstruye la lista de apoyos y aprietes desde el muestreo registrado."""
     setup = next(
         s for s in sampling["contactos"] if s["montaje"] == "CUL guias y cajas"
     )
@@ -211,6 +216,7 @@ def documented_pads(definition, sampling):
 
 
 def write_geometry(path, node_ids, xyz, elements):
+    """Escribe los nodos y elementos C3D10 de la malla en formato CalculiX."""
     with path.open("w", encoding="ascii", newline="\n") as stream:
         stream.write("*NODE,NSET=SOLIDO\n")
         for ids in np.array_split(node_ids, max(1, len(node_ids) // 10000)):
@@ -225,6 +231,7 @@ def write_geometry(path, node_ids, xyz, elements):
 
 
 def write_preload(path, geometry, xyz, elements, pads, study, definition):
+    """Prepara el modelo de precarga y devuelve su inventario de cargas."""
     steel, part = [study["materiales_hipotesis"][k] for k in ("acero", "aluminio")]
     maximum_node, maximum_element = len(xyz) - 1, int(elements[:, 0].max())
     coupling = []
@@ -328,6 +335,8 @@ def write_preload(path, geometry, xyz, elements, pads, study, definition):
 
 
 class MemoryCounters(ctypes.Structure):
+    """Representa los contadores de memoria de proceso de la API de Windows."""
+
     _fields_ = [("cb", ctypes.c_ulong), ("PageFaultCount", ctypes.c_ulong)] + [
         (name, ctypes.c_size_t)
         for name in (
@@ -345,6 +354,8 @@ class MemoryCounters(ctypes.Structure):
 
 
 class MemoryStatus(ctypes.Structure):
+    """Representa la memoria física y comprometida disponible en Windows."""
+
     _fields_ = [("length", ctypes.c_ulong), ("load", ctypes.c_ulong)] + [
         (name, ctypes.c_ulonglong)
         for name in (
@@ -368,6 +379,7 @@ def solve(
     memory_limit_gib=32,
     system_reserve_gib=2,
 ):
+    """Ejecuta una variante de CalculiX, vigila recursos y registra su estado final."""
     inp = _datos_sqlite.read_text(job, encoding="ascii")
     assert solver in ("ITERATIVE SCALING", "ITERATIVE CHOLESKY", "PASTIX")
     if solver != "ITERATIVE SCALING":
@@ -510,6 +522,7 @@ def solve(
 
 
 def main():
+    """Prepara el caso de precarga y ejecuta el solver solo cuando se solicita."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--malla", choices=("malla4-10mm", "malla6-4mm"), required=True)
     parser.add_argument("--resolver", action="store_true")

@@ -5,10 +5,12 @@ from itertools import pairwise
 
 
 def distancia(a, b):
+    """Mide la longitud recta entre dos puntos de trayectoria."""
     return math.dist(a, b)
 
 
 def calcular():
+    """Presupuesta el ciclo de tapa a partir de trayectorias y maniobras supuestas."""
     # Coordenadas de ejes medidas en Fusion, proyectadas en el plano de junta.
     ejes = [
         (179.375391, -80.375874),

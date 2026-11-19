@@ -12,6 +12,7 @@ OUT = "data/definicion-piezas/resultados/suministro-preformas.json"
 
 
 def main():
+    """Contrasta la especificación nominal con sus registros y publica los límites."""
     hashes = {}
 
     def read(path):

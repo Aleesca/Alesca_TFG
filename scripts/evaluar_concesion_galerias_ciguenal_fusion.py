@@ -38,18 +38,22 @@ PIN_SPANS = [
 
 
 def pt(p):
+    """Convierte coordenadas de milímetros a un punto en las unidades de Fusion."""
     return adsk.core.Point3D.create(p[0] / 10.0, p[1] / 10.0, p[2] / 10.0)
 
 
 def vec(v):
+    """Construye un vector de Fusion a partir de sus tres componentes."""
     return adsk.core.Vector3D.create(v[0], v[1], v[2])
 
 
 def cyl_mm(mgr, p1, p2, r_mm):
+    """Crea un cilindro temporal con extremos y radio en milímetros."""
     return mgr.createCylinderOrCone(pt(p1), r_mm / 10.0, pt(p2), r_mm / 10.0)
 
 
 def sleeve_mm(mgr, x1, x2, yc, zc, r_in, r_out):
+    """Construye un anillo coaxial restando el cilindro interior al exterior."""
     c_out = cyl_mm(mgr, [x1, yc, zc], [x2, yc, zc], r_out)
     c_in = cyl_mm(mgr, [x1, yc, zc], [x2, yc, zc], r_in)
     assert mgr.booleanOperation(
@@ -59,6 +63,7 @@ def sleeve_mm(mgr, x1, x2, yc, zc, r_in, r_out):
 
 
 def vol_inter(mgr, a, b):
+    """Devuelve el volumen de intersección en mm³ o un negativo si falla."""
     t = mgr.copy(a)
     ok = mgr.booleanOperation(t, b, adsk.fusion.BooleanTypes.IntersectionBooleanType)
     if not ok:
@@ -67,6 +72,7 @@ def vol_inter(mgr, a, b):
 
 
 def run(_context):
+    """Contrasta las variantes de galerías y emite las comprobaciones de la concesión."""
     app = adsk.core.Application.get()
     doc = app.activeDocument
     design = adsk.fusion.Design.cast(app.activeProduct)

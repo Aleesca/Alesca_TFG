@@ -16,6 +16,7 @@ FOLDER = ROOT / "data/definicion-piezas/resultados/vistas"
 
 
 def start(title, height):
+    """Inicia el SVG de la pieza con su título y sus estilos."""
     return [
         f'<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="{height}" viewBox="0 0 1000 {height}">',
         '<rect width="100%" height="100%" fill="white"/>',
@@ -26,6 +27,7 @@ def start(title, height):
 
 
 def panel(out, name, y):
+    """Incrusta una vista PNG en el panel SVG."""
     data = base64.b64encode(_datos_sqlite.read_bytes(FOLDER / name)).decode("ascii")
     out.append(
         f'<image x="50" y="{y}" width="900" height="475" href="data:image/png;base64,{data}"/>'
@@ -33,6 +35,7 @@ def panel(out, name, y):
 
 
 def callout(out, text, x, y, target_x, target_y):
+    """Añade una etiqueta y una flecha hacia la característica señalada."""
     out.append(
         f'<rect x="{x - 5}" y="{y - 20}" width="{len(text) * 9.2 + 12}" height="26" rx="3" fill="#2d3440"/>'
     )
@@ -41,6 +44,7 @@ def callout(out, text, x, y, target_x, target_y):
 
 
 def save(out, name):
+    """Cierra el SVG, comprueba su XML y guarda el dibujo."""
     out.append("</svg>")
     value = "\n".join(out)
     ET.fromstring(value)
@@ -48,6 +52,7 @@ def save(out, name):
 
 
 def main():
+    """Dibuja los esquemas anotados de culata y cigüeñal y registra su salida."""
     cul = start("Culata v2 · revisión 2 · cuerpo Culata", 1160)
     panel(cul, "culata-inferior.png", 55)
     callout(cul, "CUL-1 · plano A · F784", 280, 100, 370, 185)

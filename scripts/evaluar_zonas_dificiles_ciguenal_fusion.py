@@ -79,14 +79,17 @@ PIN_SPANS = [
 
 
 def pt(p):
+    """Convierte coordenadas de milímetros a un punto en las unidades de Fusion."""
     return adsk.core.Point3D.create(p[0] / 10.0, p[1] / 10.0, p[2] / 10.0)
 
 
 def cyl_mm(mgr, p1, p2, r_mm):
+    """Crea un cilindro temporal entre dos puntos con radio en milímetros."""
     return mgr.createCylinderOrCone(pt(p1), r_mm / 10.0, pt(p2), r_mm / 10.0)
 
 
 def sleeve_mm(mgr, x1, x2, yc, zc, r_in, r_out):
+    """Construye una envolvente anular coaxial mediante una diferencia booleana."""
     c_out = cyl_mm(mgr, [x1, yc, zc], [x2, yc, zc], r_out)
     c_in = cyl_mm(mgr, [x1, yc, zc], [x2, yc, zc], r_in)
     assert mgr.booleanOperation(
@@ -96,6 +99,7 @@ def sleeve_mm(mgr, x1, x2, yc, zc, r_in, r_out):
 
 
 def vol_inter(mgr, a, b):
+    """Mide la intersección en mm³ y devuelve un negativo si falla la operación."""
     t = mgr.copy(a)
     ok = mgr.booleanOperation(t, b, adsk.fusion.BooleanTypes.IntersectionBooleanType)
     if not ok:
@@ -104,6 +108,7 @@ def vol_inter(mgr, a, b):
 
 
 def max_radius_around_axis(body, yc_mm, zc_mm):
+    """Busca el vértice de mayor radio respecto a un eje paralelo a X."""
     max_r = 0.0
     worst_pt = None
     for i in range(body.vertices.count):
@@ -140,6 +145,7 @@ def max_radius_around_axis(body, yc_mm, zc_mm):
 
 
 def sample_normal_stock(mgr, app, face, pre_body):
+    """Muestrea la reserva en normales de la cara y devuelve sus extremos."""
     ev = face.evaluator
     pr = ev.parametricRange()
     dists = []
@@ -182,6 +188,7 @@ def sample_normal_stock(mgr, app, face, pre_body):
 
 
 def run(_context):
+    """Emite los cribados de acceso y reserva de las zonas difíciles del cigüeñal."""
     app = adsk.core.Application.get()
     doc = app.activeDocument
     design = adsk.fusion.Design.cast(app.activeProduct)

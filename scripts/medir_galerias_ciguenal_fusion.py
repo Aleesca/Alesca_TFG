@@ -53,14 +53,17 @@ NETWORKS = [
 
 
 def xyz(p):
+    """Extrae las tres coordenadas de un punto de Fusion en milímetros."""
     return [p.x * 10, p.y * 10, p.z * 10]
 
 
 def distance(a, b):
+    """Calcula la distancia euclídea entre dos puntos expresados en milímetros."""
     return math.sqrt(sum((x - y) ** 2 for x, y in zip(a, b, strict=False)))
 
 
 def run(_context):
+    """Mide las transiciones y comunicaciones internas del cigüeñal en Fusion."""
     app = adsk.core.Application.get()
     doc = app.activeDocument
     component = adsk.fusion.Design.cast(app.activeProduct).rootComponent

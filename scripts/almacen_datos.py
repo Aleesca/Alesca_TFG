@@ -73,11 +73,13 @@ def physical_path(path):
 
 
 def database_path():
+    """Calcula la ruta de la base local a partir del usuario y la raíz del proyecto."""
     identity = hashlib.sha256(str(ROOT.resolve()).encode()).hexdigest()[:16]
     return Path.home() / "TFG" / "datos" / identity / "datos.sqlite"
 
 
 def logical_name(path):
+    """Resuelve el identificador SQLite de un JSON interno o devuelve None."""
     path = Path(path).resolve()
     try:
         name = path.relative_to(ROOT.resolve()).as_posix()
@@ -92,6 +94,7 @@ def logical_name(path):
 
 
 def _connect(path):
+    """Abre SQLite con claves foráneas y exige la versión de esquema admitida."""
     db = sqlite3.connect(path, timeout=60)
     db.execute("PRAGMA foreign_keys = ON")
     if db.execute("PRAGMA user_version").fetchone()[0] != VERSION:
@@ -101,6 +104,7 @@ def _connect(path):
 
 
 def _schema(db):
+    """Crea las tablas de documentos y nodos con su índice de hijos."""
     db.executescript("""
         CREATE TABLE documents (
           name TEXT PRIMARY KEY, sha256 TEXT NOT NULL,
@@ -118,6 +122,7 @@ def _schema(db):
 
 @contextmanager
 def _writer_lock():
+    """Serializa el acceso local a la base y a su copia portable."""
     path = database_path().with_suffix(".lock")
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("a+b") as stream:
@@ -152,6 +157,7 @@ def _writer_lock():
 
 
 def _snapshot_signature():
+    """Obtiene el tamaño y la fecha de modificación de la copia portable."""
     stat = SNAPSHOT.stat()
     return stat.st_size, stat.st_mtime_ns
 
@@ -195,6 +201,7 @@ def _ensure_locked():
 
 @contextmanager
 def connection():
+    """Restaura la base si procede y abre una conexión bajo bloqueo."""
     # El bloqueo cubre también lectores: no se sustituye una base abierta.
     with _writer_lock():
         _ensure_locked()
@@ -266,6 +273,7 @@ def _publish(db, expected_signature=None):
 
 
 def _unique(pairs):
+    """Convierte los pares JSON en un diccionario y rechaza claves duplicadas."""
     result = {}
     for key, value in pairs:
         if key in result:
@@ -275,6 +283,7 @@ def _unique(pairs):
 
 
 def _rows(name, value, pointer="", parent=None, key=None, ordinal=0):
+    """Descompone un valor en filas tipadas con punteros y orden de hijos."""
     kind = (
         "null"
         if value is None
@@ -311,6 +320,7 @@ def _put(
     suffix="\n",
     original=False,
 ):
+    """Reemplaza un documento, su huella y sus nodos en la conexión dada."""
     db.execute("DELETE FROM documents WHERE name = ?", (name,))
     db.execute(
         "INSERT INTO documents VALUES (?,?,?,?,?,?,?)",
@@ -328,6 +338,7 @@ def _put(
 
 
 def _get(db, name, pointer=""):
+    """Reconstruye el subárbol de un documento a partir de sus filas ordenadas."""
     name = logical_identifier(name)
     rows = list(
         db.execute(
@@ -414,6 +425,7 @@ def save(path, value, *, encoding="utf-8", newline=None, suffix="\n", **options)
 
 
 def read_bytes(path):
+    """Recupera los bytes originales o reconstruye la representación registrada."""
     name = logical_name(path)
     if name is None:
         return physical_path(path).read_bytes()
@@ -433,6 +445,7 @@ def read_bytes(path):
 
 
 def read_text(path, encoding="utf-8", errors=None):
+    """Lee la representación como texto y normaliza los saltos de línea."""
     if logical_name(path) is None:
         return physical_path(path).read_text(encoding=encoding, errors=errors)
     return (
@@ -444,6 +457,7 @@ def read_text(path, encoding="utf-8", errors=None):
 
 
 def write_text(path, text, encoding="utf-8", errors=None, newline=None):
+    """Escribe texto físico o incorpora sus valores JSON al almacén."""
     if logical_name(path) is None:
         return physical_path(path).write_text(
             text, encoding=encoding, errors=errors, newline=newline
@@ -459,10 +473,12 @@ def write_text(path, text, encoding="utf-8", errors=None, newline=None):
 
 
 def is_file(path):
+    """Comprueba si la ruta identifica un documento o un archivo regular."""
     return exists(path) if logical_name(path) else physical_path(path).is_file()
 
 
 def exists(path):
+    """Comprueba la presencia de la ruta en SQLite o en el sistema de archivos."""
     name = logical_name(path)
     if name is None:
         return physical_path(path).exists()
@@ -475,6 +491,7 @@ def exists(path):
 
 
 def size(path):
+    """Devuelve el tamaño en bytes de la representación o del archivo físico."""
     return (
         len(read_bytes(path))
         if logical_name(path)
@@ -483,6 +500,7 @@ def size(path):
 
 
 def digest(path):
+    """Devuelve el SHA-256 registrado en SQLite o calculado sobre el archivo."""
     if logical_name(path) is None:
         with physical_path(path).open("rb") as stream:
             return hashlib.file_digest(stream, "sha256").hexdigest()
@@ -497,6 +515,7 @@ def digest(path):
 
 
 def glob_paths(folder, pattern):
+    """Combina coincidencias físicas y registros del directorio lógico."""
     folder = physical_path(folder)
     paths = set(folder.glob(pattern))
     try:
@@ -516,6 +535,7 @@ def glob_paths(folder, pattern):
 
 
 def unlink(path, missing_ok=False):
+    """Retira un documento o archivo y aplica la política indicada si falta."""
     name = logical_name(path)
     if name is None:
         return physical_path(path).unlink(missing_ok=missing_ok)

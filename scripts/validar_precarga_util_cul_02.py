@@ -9,6 +9,7 @@ from calcular_deformacion_util_cul_02 import EXPORT, OUT, ROOT, load, save, sha
 
 
 def read_displacements(path, expected_ids):
+    """Lee el bloque de desplazamientos y exige un valor para cada nodo esperado."""
     displacement = np.full((int(expected_ids.max()) + 1, 3), np.nan)
     seen = np.zeros(len(displacement), dtype=bool)
     blocks, count = 0, 0
@@ -37,6 +38,7 @@ def read_displacements(path, expected_ids):
 
 
 def validate(name, attempt="precarga-t6-campo20"):
+    """Comprueba el resultado de precarga del intento de CalculiX indicado."""
     folder = OUT / name
     model_path = folder / "precarga-t6-campo20-modelo.json"
     assert Path(attempt).name == attempt and not Path(attempt).suffix
@@ -119,6 +121,7 @@ def validate(name, attempt="precarga-t6-campo20"):
 
 
 def main():
+    """Selecciona la malla y el intento que deben validarse."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--malla", choices=("malla4-10mm", "malla6-4mm"), required=True)
     parser.add_argument("--intento", default="precarga-t6-campo20")

@@ -206,6 +206,7 @@ def rigid_point(point):
 
 
 def series(*stiffnesses):
+    """Calcula la rigidez equivalente de un conjunto de resortes en serie."""
     return 1 / sum(1 / stiffness for stiffness in stiffnesses)
 
 
@@ -323,6 +324,7 @@ def variation_envelope(metric, displacement, responses, fn, ft, moment, normal):
 
 
 def relative_point(stations, point, reference):
+    """Expresa el desplazamiento del punto respecto al movimiento rígido de referencia."""
     return point_matrix(stations, point) - rigid_point(point) @ reference
 
 
@@ -753,6 +755,7 @@ def local_bore_cases(definition, study, allowances):
 
 
 def field_variation(preload, transfer, fn, ft, moment, normal):
+    """Obtiene la envolvente de diferencias de desplazamiento dentro del campo."""
     difference = preload[:, None] - preload[None, :]
     response = transfer[:, None, :] - transfer[None, :, :]
     total, increment = scalar_envelope(difference, response, fn, ft, moment, normal)

@@ -15,14 +15,17 @@ SOURCES = "data/fabricacion/fuentes/preformas-fabricabilidad/"
 
 
 def read(path):
+    """Lee un registro usado para plantear las entradas de fabricación."""
     return _datos_sqlite.load(ROOT / path)
 
 
 def digest(path):
+    """Calcula la huella de la representación de una entrada relativa al proyecto."""
     return hashlib.sha256(_datos_sqlite.read_bytes(ROOT / path)).hexdigest()
 
 
 def zone(identity, received, transformed, delivered, stock_basis, references):
+    """Define la propuesta de entrada, transformación y entrega de una zona."""
     return {
         "id": identity,
         "entrada_propuesta": received,
@@ -36,6 +39,7 @@ def zone(identity, received, transformed, delivered, stock_basis, references):
 
 
 def main():
+    """Contrasta las huellas registradas y publica la propuesta de preformas."""
     measurement = read(BASE + "fabricabilidad-fusion.json")
     codigos_historicos = {}
     for path, expected in measurement["huellas_sha256"].items():

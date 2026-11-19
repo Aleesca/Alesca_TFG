@@ -81,6 +81,9 @@ equivalencia de resultados con una nueva ejecución del cálculo. Una huella de
 archivo no es el identificador de objeto Git. Cambiar un script puede hacer que
 las huellas de resultados históricos señalen revisión; no se actualizan para
 fingir que esos resultados se han recalculado.
+Los scripts que entran en las huellas de los contrastes de plantilla se
+extraen con saltos LF según [.gitattributes](../.gitattributes). Así se
+pueden comprobar las mismas huellas al cambiar de sistema operativo.
 
 El exportador de mallas ejecutado en IronPython escribe temporalmente cuatro
 salidas JSON físicas. Tras finalizar por completo la exportación, ejecutar

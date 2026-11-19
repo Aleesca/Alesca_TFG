@@ -14,10 +14,12 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def read(path):
+    """Lee un registro de definición por su identificador relativo al proyecto."""
     return _datos_sqlite.load(ROOT / path)
 
 
 def main():
+    """Consolida mediciones de las piezas y sus referencias de masa con trazabilidad."""
     folder = "data/definicion-piezas/resultados/"
     paths = [
         folder + "culata-fusion.json",

@@ -9,6 +9,7 @@ DEST = ROOT / "data/definicion-piezas/resultados/requisitos-apoyos-ciguenal.json
 
 
 def main():
+    """Registra los criterios de estudio de las superficies funcionales y su control."""
     resultado = {
         "alcance": "Hipótesis de estudio, no especificación del motor ni ajuste de cojinete",
         "fuente_geometria": "data/definicion-piezas/resultados/ciguenal-fusion.json",

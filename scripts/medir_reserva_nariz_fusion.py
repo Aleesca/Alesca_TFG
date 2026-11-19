@@ -26,6 +26,7 @@ ORIGINAL = "data/cad/Ciguenal.step"
 
 
 def run(_context):
+    """Muestrea en Fusion la distancia de salida a lo largo de normales de la nariz."""
     app = adsk.core.Application.get()
     original_doc = app.activeDocument
     design = adsk.fusion.Design.cast(app.activeProduct)

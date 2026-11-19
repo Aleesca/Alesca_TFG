@@ -12,6 +12,7 @@ DEST = ROOT / "data/definicion-piezas/resultados/apoyo-central-ciguenal-fusion.j
 
 
 def main():
+    """Verifica las entradas de la captura y publica el contraste de apoyo central."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("captura", type=Path, help="JSON temporal emitido por Fusion")
     args = parser.parse_args()

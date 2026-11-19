@@ -13,6 +13,7 @@ OUTPUT = ROOT / "data/fabricacion/ocupacion-lavado-preliminar.json"
 
 
 def main():
+    """Publica la residencia y ocupación candidatas del lavado de culata."""
     data = _datos_sqlite.load(SOURCE)["lavado"]
     head = data["culata"]["tiempos_s"]["total"]
     result = {

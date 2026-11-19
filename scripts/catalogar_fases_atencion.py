@@ -23,6 +23,7 @@ HIPOTESIS = "hipotesis_diseno"
 
 
 def fase(nombre, segundos, manual, clase, fuente, criterio=""):
+    """Registra duración, reserva de personas y procedencia de una fase."""
     if not math.isfinite(segundos) or segundos < 0:
         raise ValueError(f"Duración de fase inválida: {nombre} ({segundos})")
     return {
@@ -40,6 +41,7 @@ def fase(nombre, segundos, manual, clase, fuente, criterio=""):
 
 
 def reserva(nombre, segundos, fuente):
+    """Reserva una persona durante todo el tramo sin estimar su atención efectiva."""
     tramo = fase(
         nombre,
         segundos,
@@ -53,6 +55,7 @@ def reserva(nombre, segundos, fuente):
 
 
 def cronograma_culata(op, origen, lavado):
+    """Desglosa los tiempos de culata en fases ordenadas por operación."""
     identificador = op["id"]
     auxiliares = op["auxiliares_s"]
     manipulacion = auxiliares["manipulacion"]
@@ -144,6 +147,7 @@ def cronograma_culata(op, origen, lavado):
 
 
 def cronograma_tapa(op, origen):
+    """Ordena las fases de tapa en la base de pieza o cesta que corresponda."""
     bloques = op["desglose_s"]
     fuente = f"{origen}/desglose_s"
     if op["id"] == "TAP-03":
@@ -334,6 +338,7 @@ def cronograma_tap01(tapa, escenario):
 
 
 def cronograma_ciguenal(op, origen, brida):
+    """Distribuye la atención de cigüeñal dentro del ciclo de la operación."""
     identificador = op["op"]
     proceso = op["proceso_s"]
     auxiliares = op["auxiliares_s"]
@@ -517,6 +522,7 @@ def operacion(
     escenario=None,
     ciclo_publicado=None,
 ):
+    """Reúne las fases de una operación y conserva el residuo de redondeo."""
     base = "pieza" if piezas == 1 else "cesta"
     resultado = {
         "familia": familia,
@@ -544,6 +550,7 @@ def operacion(
 def auditoria_tapa(
     datos_auditoria, entradas_anuales, equipo, campo_duracion, campo_frecuencia
 ):
+    """Convierte duración y frecuencia de muestreo en carga equivalente de equipo."""
     duracion = datos_auditoria[campo_duracion]
     frecuencia = datos_auditoria[campo_frecuencia]
     equivalente = duracion / frecuencia
@@ -563,6 +570,7 @@ def auditoria_tapa(
 
 
 def deslindar_laboratorio(tapa):
+    """Separa la auditoría de laboratorio de la carga en las estaciones."""
     presupuesto = tapa["auditoria_compartida_hipotesis"]
     entradas = tapa["escenarios"][0]["entradas_anuales"]
     auditorias = [
@@ -674,6 +682,7 @@ def deslindar_laboratorio(tapa):
 
 
 def validar(catalogo):
+    """Comprueba unicidad, unidades, conciliación temporal y carga de laboratorio."""
     claves = set()
     imputaciones = {}
     for op in catalogo["operaciones"]:
@@ -752,6 +761,7 @@ def validar(catalogo):
 
 
 def calcular():
+    """Construye y valida el catálogo con las duraciones y las huellas de entrada."""
     culata, tapa, ciguenal, recuento = (
         datos.load(ruta) for ruta in (CUL, TAP, CIG, RECUENTO)
     )
@@ -889,6 +899,7 @@ def calcular():
 
 
 def leer_catalogo():
+    """Carga el catálogo, verifica las huellas de sus entradas y valida sus fases."""
     catalogo = datos.load(DESTINO)
     for ruta, huella in catalogo["fuentes_sha256"].items():
         if datos.digest(ruta) != huella:
@@ -898,6 +909,7 @@ def leer_catalogo():
 
 
 def main():
+    """Genera el catálogo y publica en SQLite sus fases y preparaciones."""
     catalogo = calcular()
     datos.save(DESTINO, catalogo, ensure_ascii=False, indent=2)
     print(

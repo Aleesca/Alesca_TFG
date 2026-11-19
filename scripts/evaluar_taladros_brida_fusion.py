@@ -26,6 +26,7 @@ HOLES = [1, 4, 5, 6, 7, 8, 9, 10, 11, 12]
 
 
 def run(_context):
+    """Contrasta los taladros de brida y la envolvente de la herramienta en Fusion."""
     app = adsk.core.Application.get()
     doc = app.activeDocument
     body = adsk.fusion.Design.cast(app.activeProduct).rootComponent.bRepBodies.item(0)

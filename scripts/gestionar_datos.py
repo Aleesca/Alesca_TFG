@@ -10,6 +10,7 @@ import almacen_datos as datos
 
 
 def inventory():
+    """Enumera las llamadas de persistencia mediante el análisis estático de Python."""
     rows = []
     for area in ("scripts", "src", "tests"):
         for path in sorted((datos.ROOT / area).glob("*.py")):
@@ -44,6 +45,7 @@ def inventory():
 
 
 def verify():
+    """Comprueba integridad, claves foráneas, huellas y valores reconstruidos."""
     with datos.connection() as db:
         if db.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
             raise ValueError("Integridad SQLite no válida")
@@ -125,6 +127,7 @@ def import_export():
 
 
 def main():
+    """Despacha las operaciones de consulta, verificación y migración del almacén."""
     sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(

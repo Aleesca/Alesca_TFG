@@ -16,10 +16,12 @@ DESCARGA_CULATA_S_HIPOTESIS = 30.0
 
 
 def read(path):
+    """Abre una entrada de la ruta relativa a la raíz del proyecto."""
     return _datos_sqlite.load(ROOT / path)
 
 
 def main():
+    """Calcula y publica los tiempos de operación, residencia y ocupación."""
     inputs = read("data/fabricacion/operaciones-estudio.json")
     guide = read(inputs["fuentes"]["toolguide"])["consultas"]
 

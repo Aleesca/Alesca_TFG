@@ -12,6 +12,7 @@ DESTINO = ROOT / "data/definicion-piezas/resultados/requisitos-brida-ciguenal.js
 
 
 def main():
+    """Publica los límites de estudio de los agujeros de brida y la huella geométrica."""
     datos.save(
         DESTINO,
         {

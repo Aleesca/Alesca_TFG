@@ -12,10 +12,12 @@ DEST = ROOT / "data/definicion-piezas/resultados/reservas-axiales-ciguenal-fusio
 
 
 def sha(path):
+    """Calcula el SHA-256 de un archivo físico."""
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def main():
+    """Verifica las entradas y registra las reservas y accesos de los hombros."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("captura", type=Path, help="JSON temporal emitido por Fusion")
     args = parser.parse_args()

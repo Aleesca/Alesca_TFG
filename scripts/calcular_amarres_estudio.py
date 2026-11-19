@@ -11,6 +11,7 @@ import numpy as np
 
 
 def wrench(p, force, origin):
+    """Combina una fuerza y su momento respecto del origen en seis componentes."""
     return np.r_[force, np.cross(np.array(p) - origin, force)]
 
 
@@ -50,6 +51,7 @@ def separating_translations(normals):
 
 
 def translation_closure(setups, extra_key):
+    """Comprueba si los contactos permiten traslaciones que los separen."""
     rows = []
     for setup in setups:
         normals = [contact["normal_exterior"] for contact in setup["contactos"]]
@@ -69,6 +71,7 @@ def translation_closure(setups, extra_key):
 
 
 def system(contacts, clamps):
+    """Resuelve el sistema de reacciones de contacto bajo la precarga definida."""
     origin = np.mean([c["punto_mm"] for c in contacts], axis=0)
     matrix = np.column_stack(
         [
@@ -87,6 +90,7 @@ def system(contacts, clamps):
 
 
 def head_fixture(data, fusion):
+    """Evalúa el equilibrio rígido y los límites de los amarres de culata."""
     d = data["culata_util"]
     results = []
     area = math.pi * d["contacto_diametro_mm"] ** 2 / 4

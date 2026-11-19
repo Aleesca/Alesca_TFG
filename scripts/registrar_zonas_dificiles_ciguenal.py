@@ -12,10 +12,12 @@ DEST = ROOT / "data/definicion-piezas/resultados/zonas-dificiles-ciguenal-fusion
 
 
 def sha(path):
+    """Calcula el SHA-256 de un archivo físico."""
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def unwrap_fusion_output(raw_text):
+    """Extrae el JSON de la captura directa o de la respuesta del conector de Fusion."""
     obj = json.loads(raw_text)
     if "result" in obj and "content" in obj["result"]:
         inner = json.loads(obj["result"]["content"][0]["text"])
@@ -26,9 +28,12 @@ def unwrap_fusion_output(raw_text):
 
 
 def main():
+    """Verifica la captura y registra los cribados de acceso y reservas del cigüeñal."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "captura", type=Path, help="JSON emitido por run_fusion.py o Fusion"
+        "captura",
+        type=Path,
+        help="Captura JSON directa de Fusion o respuesta de su MCP",
     )
     args = parser.parse_args()
     result = unwrap_fusion_output(args.captura.read_text(encoding="utf-8-sig"))

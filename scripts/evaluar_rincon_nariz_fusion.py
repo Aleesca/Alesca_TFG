@@ -30,6 +30,7 @@ BOXES = {
 
 
 def run(_context):
+    """Contrasta el acceso de herramienta a la transición de nariz del modelo."""
     app = adsk.core.Application.get()
     doc = app.activeDocument
     design = adsk.fusion.Design.cast(app.activeProduct)

@@ -20,6 +20,7 @@ OUTPUT = ROOT / "data/fabricacion/fuerzas-planeado-preliminares.json"
 
 
 def main():
+    """Convierte los pares de ToolGuide en referencias de fuerza de planeado."""
     data = _datos_sqlite.load(SOURCE)
     rows = []
     for index, diameter_field in ((4, "DC_mm"), (5, "DCX_mm")):

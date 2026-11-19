@@ -22,6 +22,7 @@ ENTRADAS_VENTANA = 540
 
 
 def adaptar_fases(catalogo, rutas):
+    """Concilia el catálogo activo con las suboperaciones del motor determinista."""
     agrupadas = defaultdict(list)
     ajustes = {}
     grupos = {}
@@ -98,6 +99,7 @@ def adaptar_fases(catalogo, rutas):
 
 
 def ejecutar(caso, llegadas, dotacion, fases, *, grupo_por_recurso=None):
+    """Simula una dotación y exige el vaciado completo de la ventana de referencia."""
     motor = MotorPersonal(
         caso["rutas"],
         caso["parque"],
@@ -116,6 +118,7 @@ def ejecutar(caso, llegadas, dotacion, fases, *, grupo_por_recurso=None):
 
 
 def resumir(motor, resultado, dotacion, corte):
+    """Calcula salidas, estancias, esperas y ocupación humana para una ejecución."""
     terminadas_corte = dict.fromkeys(det.FAMILIAS, 0)
     espera_pieza = dict.fromkeys(det.FAMILIAS, 0.0)
     sobre_recurso = dict.fromkeys(det.FAMILIAS, 0.0)
@@ -165,6 +168,7 @@ def resumir(motor, resultado, dotacion, corte):
 
 
 def cotas_por_recurso(catalogo, intervalo, picos):
+    """Compara carga humana equivalente y pico de dotación dedicada por recurso."""
     ciclos = defaultdict(float)
     preparaciones = defaultdict(float)
     for op in catalogo["operaciones"]:
@@ -195,6 +199,7 @@ def cotas_por_recurso(catalogo, intervalo, picos):
 
 
 def calcular():
+    """Contrasta dotaciones con coberturas dedicadas y grupos de atención compartidos."""
     catalogo = leer_catalogo()
     caso = det.construir_referencia()
     parque = caso["parque"]
@@ -308,6 +313,7 @@ def calcular():
 
 
 def main():
+    """Publica el contraste determinista y muestra las esperas por perfil."""
     contraste = calcular()
     datos.save(DESTINO, contraste, ensure_ascii=False, indent=2)
     for nombre, escenario in contraste["escenarios"].items():

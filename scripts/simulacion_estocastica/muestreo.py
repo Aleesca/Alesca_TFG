@@ -61,16 +61,19 @@ def duracion(rng, media: float, cv: float) -> float:
 
 
 def exponencial(rng, media: float) -> float:
+    """Extrae una duración exponencial con media positiva."""
     if not media > 0:
         raise ValueError("media")
     return float(rng.exponential(media))
 
 
 def exige_ciclo(politica: Politica, rng) -> None:
+    """Exige un generador cuando se activa la variabilidad de tiempos."""
     if (politica.cv_proceso or politica.cv_preparacion) and rng is None:
         raise ValueError("falta el generador de ciclo")
 
 
 def exige_fallo(politica: Politica, rng) -> None:
+    """Exige un generador cuando se configura una ley de fallos."""
     if politica.ley is not None and rng is None:
         raise ValueError("falta el generador de fallo")

@@ -50,6 +50,8 @@ _T95 = (
 
 @dataclass(frozen=True)
 class Estimacion:
+    """Agrupa media, tamaño, desviación muestral e intervalo de confianza."""
+
     media: float
     n: int
     desviacion: float
@@ -83,6 +85,7 @@ def critico_ic95(n: int) -> float:
 
 
 def estimar(valores: list[float]) -> Estimacion:
+    """Calcula la media y el intervalo t al 95 % para las réplicas disponibles."""
     if not valores:
         raise ValueError("sin replicas")
     n = len(valores)
@@ -95,12 +98,14 @@ def estimar(valores: list[float]) -> Estimacion:
 
 
 def proporcion(aciertos: int, n: int) -> float:
+    """Devuelve la fracción de aciertos de un recuento válido."""
     if n < 1 or not 0 <= aciertos <= n:
         raise ValueError("proporcion")
     return aciertos / n
 
 
 def fines_de(intervalos, familia: str) -> list[float]:
+    """Ordena los finales de la última operación de las piezas de una familia."""
     fines = [
         tramos[-1][2]
         for (clave, _identificador), tramos in intervalos.items()
@@ -147,6 +152,7 @@ def recuperacion(
 
 
 def _ritmo(fines: list[float], desde: float, intervalo_s: float, sostener: int):
+    """Busca el primer final que completa una racha al ritmo de referencia."""
     posteriores = [t for t in fines if t >= desde]
     if len(posteriores) < sostener + 1:
         return None

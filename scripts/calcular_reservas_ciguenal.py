@@ -15,6 +15,7 @@ DEST = ROOT / "data/fabricacion/resultados/presupuesto-reservas-ciguenal.json"
 
 
 def caso(nominal, variacion, localizacion, distorsion, saneado, acabado):
+    """Calcula el remanente de una reserva tras descontar sus partidas."""
     restante = round(
         nominal - variacion - localizacion - distorsion - saneado - acabado, 6
     )
@@ -30,6 +31,7 @@ def caso(nominal, variacion, localizacion, distorsion, saneado, acabado):
 
 
 def main():
+    """Publica los presupuestos de reservas a partir de la preforma registrada."""
     axial = datos.load(SOURCE, pointer="/nominal_axial_addition_mm")
     volumen = datos.load(SOURCE, pointer="/candidate_volume_mm3")
     caja = datos.load(SOURCE, pointer="/candidate_bbox_mm")

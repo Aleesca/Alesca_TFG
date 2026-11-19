@@ -12,10 +12,12 @@ DEST = ROOT / "data/definicion-piezas/resultados/acceso-broca-brida-fusion.json"
 
 
 def sha(path):
+    """Calcula el SHA-256 de un archivo físico."""
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def main():
+    """Comprueba la medición y los STEP antes de registrar el ensayo de broca."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("captura", type=Path, help="JSON temporal emitido por Fusion")
     args = parser.parse_args()

@@ -29,6 +29,7 @@ PINS = [100, 102, 122, 124, 144, 146, 160, 162]
 
 
 def run(_context):
+    """Evalúa reservas axiales, refrentado y accesos en una sesión de Fusion."""
     app = adsk.core.Application.get()
     doc = app.activeDocument
     body = adsk.fusion.Design.cast(app.activeProduct).rootComponent.bRepBodies.item(0)

@@ -13,6 +13,7 @@ DEST = ROOT / "data/fabricacion/resultados/taladrado-brida-ciguenal.json"
 
 
 def main():
+    """Publica el tiempo incremental de taladrado y su sensibilidad al avance."""
     diametro, angulo, espesor = 10.0, 135.0, 16.7
     punta = (diametro / 2) / math.tan(math.radians(angulo / 2))
     salida = 1.0

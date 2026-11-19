@@ -86,6 +86,7 @@ IMPORTANT = sorted(
 
 
 def run(_context):
+    """Contrasta la identidad del cuerpo activo y vuelca su inventario de caras."""
     expected = load(ROOT / SOURCE, pointer="/faces")
     app = adsk.core.Application.get()
     doc = app.activeDocument

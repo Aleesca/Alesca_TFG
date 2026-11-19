@@ -16,6 +16,8 @@ from itertools import combinations
 
 @dataclass(frozen=True)
 class Fase:
+    """Define una fase con duración, habilitación, dotación simultánea y fundamento."""
+
     id: str
     duracion_s: float
     habilitacion: str | None
@@ -25,6 +27,8 @@ class Fase:
 
 @dataclass(frozen=True)
 class Operacion:
+    """Define el recurso, las fases y las reglas de lote y preparación."""
+
     id: str
     recurso: str
     ciclo_s: float
@@ -38,6 +42,8 @@ class Operacion:
 
 @dataclass(frozen=True)
 class Trabajo:
+    """Identifica una orden con su ruta, tamaño y momento de llegada."""
+
     id: str
     ruta: tuple[str, ...]
     llegada_s: float = 0
@@ -46,6 +52,8 @@ class Trabajo:
 
 @dataclass(frozen=True)
 class Persona:
+    """Describe las habilitaciones y el calendario de disponibilidad de un operario."""
+
     id: str
     habilitaciones: frozenset[str]
     # Intervalos absolutos y no repetidos; None significa apertura continua.
@@ -53,6 +61,7 @@ class Persona:
 
 
 def _numero(valor, nombre, *, cero=False):
+    """Exige una magnitud finita y aplica la condición indicada para el cero."""
     if (
         isinstance(valor, bool)
         or not isinstance(valor, int | float)
@@ -63,11 +72,13 @@ def _numero(valor, nombre, *, cero=False):
 
 
 def _entero(valor, nombre):
+    """Exige un recuento entero positivo y rechaza valores booleanos."""
     if isinstance(valor, bool) or not isinstance(valor, int) or valor < 1:
         raise ValueError(nombre)
 
 
 def _validar(trabajos, operaciones, parque, personas):
+    """Comprueba rutas, recursos, fases y disponibilidad de habilitaciones."""
     if not trabajos or not operaciones or not parque:
         raise ValueError("trabajos, operaciones y parque completos obligatorios")
     for nombre, cantidad in parque.items():
@@ -135,6 +146,7 @@ def _validar(trabajos, operaciones, parque, personas):
 
 
 def _hueco(persona, desde, duracion):
+    """Busca el primer inicio que permite completar la fase dentro del calendario."""
     if persona.calendario is None:
         return desde
     for inicio, fin in persona.calendario:

@@ -165,6 +165,7 @@ def transporte_parametrico(caso, referencia):
 
 
 def calcular_cobertura(piezas=540):
+    """Contrasta la cobertura conservadora con 540 entradas por familia."""
     if isinstance(piezas, bool) or not isinstance(piezas, int) or piezas != 540:
         raise ValueError("ventana publicable fija de 540 por familia")
     caso = det.construir_referencia()
@@ -258,6 +259,7 @@ def calcular_cobertura(piezas=540):
 
 
 def main():
+    """Publica la cobertura simultánea H-RES-01 y resume el contraste de flujo."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--piezas", type=int, choices=(540,), default=540)
     args = parser.parse_args()

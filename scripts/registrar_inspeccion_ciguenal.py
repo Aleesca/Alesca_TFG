@@ -12,6 +12,7 @@ DEST = ROOT / "data/definicion-piezas/resultados/censo-exterior-ciguenal-fusion.
 
 
 def main():
+    """Verifica la medición y el STEP y publica la inspección de identidad del cuerpo."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("captura", type=Path, help="JSON temporal emitido por Fusion")
     args = parser.parse_args()

@@ -10,6 +10,7 @@ import math
 
 
 def acotar_distancia(distancia_mm, cota_dominio_mm=None, cota_exterior_mm=None):
+    """Acota una distancia con las desviaciones de ambos dominios, si se conocen."""
     valores = (distancia_mm, cota_dominio_mm, cota_exterior_mm)
     if any(x is not None and (not math.isfinite(x) or x < 0) for x in valores):
         raise ValueError("Distancia y cotas deben ser finitas y no negativas")

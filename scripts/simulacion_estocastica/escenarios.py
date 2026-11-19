@@ -70,6 +70,7 @@ class Politica:
 
 
 def _finito_no_negativo(valor: float, nombre: str) -> None:
+    """Exige un número finito y no negativo y rechaza booleanos."""
     if isinstance(valor, bool) or not isinstance(valor, int | float):
         raise TypeError(nombre)
     if not math.isfinite(valor) or valor < 0:
@@ -77,6 +78,7 @@ def _finito_no_negativo(valor: float, nombre: str) -> None:
 
 
 def validar_politica(politica: Politica) -> None:
+    """Comprueba los límites de variabilidad, transporte y averías del escenario."""
     _finito_no_negativo(politica.cv_proceso, "cv de proceso")
     _finito_no_negativo(politica.cv_preparacion, "cv de preparacion")
     _finito_no_negativo(politica.transporte_s, "transporte")
@@ -110,6 +112,7 @@ def validate_run_limits(
     horizonte_s: float | None,
     limite_eventos: int,
 ) -> None:
+    """Comprueba los topes de réplicas, piezas, horizonte y eventos."""
     if not 1 <= replicas <= MAX_REPLICAS:
         raise ValueError("replicas")
     if not 1 <= piezas <= MAX_PIEZAS:

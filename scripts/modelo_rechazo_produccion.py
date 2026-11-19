@@ -53,6 +53,7 @@ def limite_superior(rechazos, muestra, alpha):
 
 
 def calcular(rechazos=164, muestra=17441, buenas=300000, familias=3):
+    """Dimensiona las entradas mínimas según el riesgo binomial repartido por familia."""
     # Riesgo total 5%: 2.5% para estimar p y 2.5% conjunto de producción.
     alpha_estimacion = 0.025
     alpha_produccion = 0.025 / familias

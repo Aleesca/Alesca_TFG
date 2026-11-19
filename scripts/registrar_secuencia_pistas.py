@@ -12,6 +12,7 @@ DEST = ROOT / "data/definicion-piezas/resultados/secuencia-pistas-ciguenal-fusio
 
 
 def main():
+    """Verifica la traza de captura y publica la secuencia de preparación de pistas."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("captura", type=Path, help="JSON temporal emitido por Fusion")
     args = parser.parse_args()

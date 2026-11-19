@@ -115,6 +115,7 @@ SUBZONAS = [
 
 
 def main():
+    """Verifica la partición completa de caras y publica cobertura y requisitos."""
     faces = datos.load(SOURCE, pointer="/faces")
     if len(faces) != 176:
         raise ValueError(f"Se esperaban 176 caras, leídas {len(faces)}")

@@ -21,15 +21,18 @@ EDGES = ((0, 1), (1, 2), (0, 2), (0, 3), (1, 3), (2, 3))
 
 
 def sha(path):
+    """Recupera la huella SHA-256 de una entrada de la auditoría de mallas."""
     return _datos_sqlite.digest(path)
 
 
 def read(path, dtype):
+    """Carga una matriz numérica desde un CSV comprimido con encabezado."""
     with gzip.open(path, "rt", encoding="ascii") as f:
         return np.loadtxt(f, dtype=dtype, delimiter=",", skiprows=1)
 
 
 def derivatives():
+    """Calcula derivadas de forma TET10 en los cuatro puntos de integración."""
     a, b = 0.5854101966249685, 0.1381966011250105
     ls = np.array([[a, b, b, b], [b, a, b, b], [b, b, a, b], [b, b, b, a]])
     grad = np.array(
@@ -44,6 +47,7 @@ def derivatives():
 
 
 def inventory(path, ids, xyz, axes):
+    """Compara caras de la malla con los cilindros funcionales registrados."""
     groups = _datos_sqlite.load(path)["grupos"]
     result = {}
     for group in ("guias_d6", "cajas_escape_d31", "cajas_admision_d35"):
@@ -94,6 +98,7 @@ def inventory(path, ids, xyz, axes):
 
 
 def process(name, face_name, expected_nodes, expected_elems, axes):
+    """Valida la conectividad y los jacobianos de una exportación de malla."""
     npth = DIR / (name + "-nodos.csv.gz")
     epth = DIR / (name + "-tet10.csv.gz")
     fpth = DIR / (face_name + "-caras-estaciones.json")
@@ -184,6 +189,7 @@ def process(name, face_name, expected_nodes, expected_elems, axes):
 
 
 def main():
+    """Audita las dos mallas exportadas y publica su contraste de geometría."""
     axes = _datos_sqlite.load(AXES)["geometria_torsion"]["cilindros_funcionales_culata"]
     results = {name: process(name, face, nn, ne, axes) for name, face, nn, ne in MESHES}
     fusion = _datos_sqlite.load(FUSION)["solido"]

@@ -11,6 +11,7 @@ RENDIMIENTO = MODELO["calidad_estimada"]
 
 
 def main():
+    """Aplica la demanda V300000 y publica la hipótesis de rendimiento en SQLite."""
     calendario = ROOT / "data/emplazamiento/calendario-2025.json"
     valor = datos.load(calendario)
     valor["volumenes_por_familia"] = [300000]

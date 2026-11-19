@@ -15,6 +15,7 @@ DEST = ROOT / "data/fabricacion/resultados/mecanica-ciguenal.json"
 
 
 def cutting_force_sandvik(ap_mm, fn_mm, kappa_deg=95.0, kc1=2000.0, mc=0.25):
+    """Estima la fuerza tangencial a partir del espesor de viruta y la sección de corte."""
     h_mm = fn_mm * math.sin(math.radians(kappa_deg))
     kc = kc1 * (h_mm ** (-mc))
     fc_n = kc * ap_mm * fn_mm
@@ -22,6 +23,7 @@ def cutting_force_sandvik(ap_mm, fn_mm, kappa_deg=95.0, kc1=2000.0, mc=0.25):
 
 
 def beam_deflection_mm(force_n, span_mm, diam_mm=64.8, e_mpa=210_000.0):
+    """Estima la flecha central de una viga cilíndrica simplemente apoyada."""
     i_mm4 = math.pi * (diam_mm**4) / 64.0
     delta_mm = force_n * (span_mm**3) / (48.0 * e_mpa * i_mm4)
     return {
@@ -32,6 +34,7 @@ def beam_deflection_mm(force_n, span_mm, diam_mm=64.8, e_mpa=210_000.0):
 
 
 def main():
+    """Publica las estimaciones de fuerza, amarre y flexión de la ruta de cigüeñal."""
     swing = datos.load(ZONAS, pointer="/swing_preform_mm")
 
     # 1. Par de corte y amarre

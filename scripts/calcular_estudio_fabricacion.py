@@ -2,8 +2,8 @@
 
 Ejecutar: ./scripts/uv.ps1 run --locked python scripts/calcular_estudio_fabricacion.py
 La opción --fusion-sha256 fija la traza CAD del cálculo.
-La huella fija la versión calculada y se contrastan todas sus dependencias.
-No modifica datos, CAD ni documentación.
+La huella fija la versión de la medición y se contrastan sus dependencias.
+El comando publica los resultados derivados en SQLite y conserva los archivos CAD.
 """
 
 import argparse
@@ -22,10 +22,12 @@ OUT = "data/definicion-piezas/resultados/estudio-fabricacion-calculos.json"
 
 
 def digest(path):
+    """Calcula el SHA-256 de la representación física o lógica de una fuente."""
     return hashlib.sha256(_datos_sqlite.read_bytes(path)).hexdigest()
 
 
 def read_source(name, hashes):
+    """Lee una entrada dentro del proyecto y añade su huella a la traza."""
     path = (ROOT / name).resolve()
     if not path.is_relative_to(ROOT):
         raise ValueError(f"Fuente fuera del repositorio: {name}")
@@ -34,11 +36,13 @@ def read_source(name, hashes):
 
 
 def require(condition, message):
+    """Rechaza una entrada o un resultado que incumple la condición del estudio."""
     if not condition:
         raise ValueError(message)
 
 
 def nominal_allowances(data):
+    """Deriva las reservas nominales y las contrasta con las partidas declaradas."""
     c = data["preformas"]["culata"]
     guide = c["guias_diametros_mm"]
     boxes = [(hi - lo) / 2 for lo, hi in c["cajas_diametros_mm"]]
@@ -69,6 +73,7 @@ def nominal_allowances(data):
 
 
 def budgets(data):
+    """Resta variación, saneado y acabado de cada reserva en el peor caso."""
     result = []
     for item in data["presupuestos_mm"]:
         variation = sum(item["variacion_desfavorable"].values())
@@ -95,6 +100,7 @@ def budgets(data):
 
 
 def acceptance(data):
+    """Aplica las cuotas de incertidumbre a los límites de aceptación."""
     result = []
     for criterion in data["aceptacion"]["criterios"]:
         c = dict(criterion)
@@ -122,6 +128,7 @@ def acceptance(data):
 
 
 def cleanliness(data):
+    """Calcula los límites de aceptación de limpieza con sus cuotas de incertidumbre."""
     d = data["limpieza"]
     limits = {}
     for part, mass in d["limites_masa_mg"].items():
@@ -150,6 +157,7 @@ def cleanliness(data):
 
 
 def fusion_calculations(data, confirmed_hash, hashes):
+    """Verifica la traza de Fusion y deriva masas de las mediciones registradas."""
     require(confirmed_hash is not None, "Falta huella de geometría")
     path = data["fuentes"]["fusion"]
     require(len(confirmed_hash) == 64, "SHA256 debe tener 64 caracteres")
@@ -237,6 +245,7 @@ def fusion_calculations(data, confirmed_hash, hashes):
 
 
 def calculate(confirmed_hash=None):
+    """Reúne reservas, aceptación, cargas de amarre y huellas del estudio."""
     hashes = {
         name: digest(ROOT / name)
         for name in [
@@ -291,6 +300,7 @@ def calculate(confirmed_hash=None):
 
 
 def main():
+    """Calcula el estudio, publica su registro SQLite e imprime un resumen."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--fusion-sha256",

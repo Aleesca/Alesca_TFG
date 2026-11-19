@@ -30,6 +30,7 @@ PLANS = [
 
 
 def run(_context):
+    """Contrasta en Fusion las etapas de mecanizado previo de las pistas."""
     app = adsk.core.Application.get()
     old = app.activeDocument
     body = adsk.fusion.Design.cast(app.activeProduct).rootComponent.bRepBodies.item(0)

@@ -10,6 +10,7 @@ from calcular_rigidez_amarres import cuota
 
 
 def main():
+    """Consolida el estado de mallas, contactos y resultados del estudio de deformación."""
     audit_path = (
         ROOT
         / "data/definicion-piezas/resultados/mallas/export-calculix/auditoria-mallas-calculix.json"

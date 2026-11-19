@@ -15,6 +15,7 @@ BRIEF_LIMIT = 24_576
 
 
 def search(db, query, limit=10):
+    """Busca las palabras en cada escalar y sus metadatos y devuelve extractos."""
     words = re.findall(r"[^\s\"]+", query)
     if not words or not 1 <= limit <= 30:
         raise ValueError("Indique palabras y un límite entre 1 y 30")
@@ -52,6 +53,7 @@ def search(db, query, limit=10):
 
 
 def read_fragment(db, name, pointer):
+    """Recupera un subárbol por su puntero junto con su identificador y huella."""
     name = datos.logical_identifier(name)
     datos.check_conflict(db, name)
     if pointer and (not pointer.startswith("/") or re.search(r"~(?![01])", pointer)):
@@ -70,6 +72,7 @@ def read_fragment(db, name, pointer):
 
 
 def render_response(response):
+    """Serializa la respuesta y rechaza las que exceden el límite UTF-8."""
     output = json.dumps(response, ensure_ascii=False, indent=2) + "\n"
     if len(output.encode("utf-8")) > BRIEF_LIMIT:
         raise ValueError(
@@ -79,6 +82,7 @@ def render_response(response):
 
 
 def main():
+    """Ejecuta una consulta acotada o una comprobación de integridad SQLite."""
     sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("consulta", nargs="?")
