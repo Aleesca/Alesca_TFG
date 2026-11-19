@@ -131,10 +131,11 @@ Las exclusiones de Ruff están en `pyproject.toml`.
 el [diagnóstico completo regenerable](data/emplazamiento/README.md#reproducción).
 
 Para inventariar las docstrings de `src/` y `scripts/`, ejecuta
-`.\scripts\uv.ps1 run --locked python -X utf8 scripts/auditar_documentacion.py`.
+`.\scripts\uv.ps1 run --locked python scripts/auditar_documentacion.py`.
 El auditor indica las definiciones sin docstring, salvo las anidadas dentro de
-funciones. La vigencia de la documentación se comprueba contrastándola con
-el comportamiento del código y sus pruebas.
+funciones, y devuelve código 1 si detecta ausencias. La vigencia de la
+documentación se comprueba contrastándola con el comportamiento del código
+y sus pruebas.
 
 Para compilar la memoria necesitas LaTeX y `latexmk`. El comando está en las
 [instrucciones de compilación](TFG_Memoria/README.md#compilación).

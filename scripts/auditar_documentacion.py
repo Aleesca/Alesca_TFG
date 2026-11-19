@@ -238,6 +238,7 @@ def main():
     """
     analizador = argparse.ArgumentParser(description=__doc__)
     analizador.parse_args()
+    sys.stdout.reconfigure(encoding="utf-8")
     raiz = Path(__file__).resolve().parents[1]
     informe = auditar([raiz / "src", raiz / "scripts"], raiz)
     print(informe["texto"])

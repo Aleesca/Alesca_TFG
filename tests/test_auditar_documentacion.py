@@ -1,6 +1,9 @@
 """Comprueba la auditoría de docstrings sin ejecutar el código medido."""
 
 import importlib.util
+import os
+import subprocess
+import sys
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[1]
@@ -46,3 +49,22 @@ def test_missing_function_docstring_is_reported():
         "fragmento.py:sin_prosa",
         "fragmento.py:Caja.vacio",
     ]
+
+
+def test_cli_prints_unicode_with_a_legacy_console_encoding(tmp_path):
+    scripts = tmp_path / "scripts"
+    scripts.mkdir()
+    auditor = scripts / RUTA.name
+    auditor.write_bytes(RUTA.read_bytes())
+    (scripts / "fragmento.py").write_text(
+        '"""Medida en µm y símbolo α."""\n', encoding="utf-8"
+    )
+
+    result = subprocess.run(
+        [sys.executable, str(auditor)],
+        env={**os.environ, "PYTHONIOENCODING": "cp1252"},
+        capture_output=True,
+        check=True,
+    )
+
+    assert "Medida en µm y símbolo α." in result.stdout.decode("utf-8")
