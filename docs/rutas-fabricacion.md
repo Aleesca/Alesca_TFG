@@ -540,9 +540,11 @@ Los cuatro conjuntos de paredes del STEP contienen tramos Ø5 mm con
 transiciones curvas. La continuidad superficial descrita en la ficha no
 demuestra un procedimiento de fabricación, caudal o limpieza. Una broca
 convencional de eje recto no reproduce por sí sola una trayectoria curva.
-No se modifica el objetivo ni se incorporan tapones o perforaciones auxiliares
-por hipótesis. La obtención exacta de estas superficies permanece sin resolver;
-sin ella la secuencia no demuestra la fabricación completa del STEP.
+El cribado siguiente explica por qué se aprobó la
+[concesión CIG-5](definicion-tecnica-piezas.md#concesión-geométrica-aprobada-para-fabricación-cig-5).
+`OP-60` aplica cuatro taladros rectos pasantes sin tapones. La reproducción
+exacta de las redes curvas del STEP original y la validación funcional de las
+bocas reubicadas siguen pendientes.
 
 La inspección de las caras tóricas en el documento abierto de Fusion da los
 siguientes radios de la superficie matemática, en milímetros:
@@ -660,7 +662,10 @@ recomendación devuelta por ToolGuide.
    - Con la tasa de arranque de viruta $Q = 1.270\text{ cm}^3\text{/min}$ ($21,167\text{ cm}^3\text{/s}$) obtenida en ToolGuide para la fresa **CoroMill® 245 `R245-160Q40-12H`** con 16 plaquitas **`R245-12 T3 E-AL H10`** ($v_c = 830\text{ m/min}$, $v_f = 6.260\text{ mm/min}$, centro de mecanizado universal 28 kW, 18000 1/min), la **residencia de corte del metal es $3,33\text{ s}$** ($70,576 / 21,167 = 3,334\text{ s}$). Los $9,344\text{ s}$ corresponden al hueco del rectángulo envolvente ($566,9 \times 270\text{ mm}$) recorrido a avance de trabajo ($6.260\text{ mm/min}$), no al aire entre caras. *(Segunda recomendación de contraste: CoroMill® 200 `RA200-114R38-13M` con 10 plaquitas `RCKT 13 04 00-WM H10F`).*
    - La pasada es única, de $1,5\text{ mm}$. El disco del apriete de $7.500\text{ N}$ mide $\varnothing 12\text{ mm}$ ($113\text{ mm}^2$). A la misma tasa, esa huella son $0,008\text{ s}$ y el resto de las nueve caras, $3,326\text{ s}$. El traslado de ese apriete ocupa $30\text{ s}$. Cada manipulación manual de amarre de esta ruta usa ese mismo tiempo de estudio.
 
-### Ruta de fabricación de la tapa de culata
+### Antecedente de TAP-01: subtotal de corte y manipulación
+
+Esta secuencia dio el subtotal histórico de 228,85 s. Para la ocupación del
+centro, usa el [ciclo repetitivo preliminar](#ciclo-repetitivo-preliminar-de-la-tapa).
 
 | Fase / Op. | Operación | Referencia y amarre | Herramienta | Plaquita | Máquina | Condiciones de corte | Residencia (s) |
 | :---: | :--- | :--- | :--- | :--- | :--- | :--- | :---: |
@@ -989,8 +994,8 @@ El baseline activo mantiene el Escenario 0 (`7` nominales / `8` condicionados, `
 ## Fichas de operación y escenario de ruta completa
 
 Las tablas de [culata](#secuencia-de-cul-01-y-transferencia-de-referencias) y
-[tapa](#ruta-de-fabricacion-de-la-tapa-de-culata) son las fichas
-únicas de cada ruta. Las entradas de operación (`data/fabricacion/operaciones-estudio.json`)
+[tapa](#ciclo-repetitivo-preliminar-de-la-tapa) recogen las secuencias de estudio
+que se usan para reproducir las rutas. Las entradas de operación (`data/fabricacion/operaciones-estudio.json`)
 contienen condiciones, auxiliares, comparadores y limitaciones por fila.
 Los requisitos se consultan en el diseño, sin convertir una ficha de catálogo
 en máquina seleccionada o propiedades de lote.
@@ -1021,10 +1026,11 @@ El [recuento de puestos](distribucion-planta.md#recuento-nominal-de-puestos)
 incluye la preparación amortizada de tapa y la preparación agrupada de culata.
 Mantiene los términos abiertos y no selecciona equipos.
 
-Reproducción de los tiempos desde las entradas guardadas:
+Para recalcular los tiempos desde las entradas guardadas y publicar
+`tiempos-ruta-estudio.json` en SQLite:
 
 ```powershell
-& scripts/uv.ps1 run --locked python scripts/calcular_ruta_completa.py
+.\scripts\uv.ps1 run --locked python scripts/calcular_ruta_completa.py
 ```
 
 ## Esperas, calidad y retornos comunes

@@ -178,8 +178,8 @@ def test_documentacion_tapa_sin_enlaces_rotos_ni_erratas_historicas():
 
     assert "81,575" not in rutas
     assert "80,057 mm" in rutas
-    assert "#ruta-de-fabricación-de-la-tapa-de-culata" not in rutas
-    assert "#ruta-de-fabricacion-de-la-tapa-de-culata" in rutas
+    assert "[tapa](#ciclo-repetitivo-preliminar-de-la-tapa)" in rutas
+    assert "### Ciclo repetitivo preliminar de la tapa" in rutas.splitlines()
     assert "PC-TAP-1" in rutas and "PC-TAP-5" in rutas
     assert "comparativa_escenarios_TAP_01" in rutas
 

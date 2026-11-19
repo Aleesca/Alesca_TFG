@@ -2,17 +2,20 @@
 
 ## Base para las operaciones de mecanizado
 
-Para el cigüeñal, el objetivo de fabricación es el original
-[Ciguenal.step](Ciguenal.step); se conserva una preforma nominal de estudio
-como entrada geométrica, sin sustituir el objetivo. La culata mantiene el par definido en
-[diseno-fabricacion-estudio.md](../../docs/diseno-fabricacion-estudio.md).
+El original [Ciguenal.step](Ciguenal.step) conserva la referencia geométrica.
+La ruta aplica la [concesión CIG-5](../../docs/definicion-tecnica-piezas.md#concesión-geométrica-aprobada-para-fabricación-cig-5)
+en las galerías. El [diseño de estudio](../../docs/diseno-fabricacion-estudio.md)
+recoge las preformas y las comprobaciones de fabricación.
 
 | Pieza y función | Diseño | STEP de intercambio | Fusion editable |
 | --- | --- | --- | --- |
-| Culata: entrada de material | PF-CUL-02 | [preforma-culata-estudio.step](estudio/preforma-culata-estudio.step) | [preforma-culata-estudio.f3d](estudio/preforma-culata-estudio.f3d) |
+| Culata: entrada de material | PF-CUL-J | [preforma-culata-juntas.step](estudio/preforma-culata-juntas.step) | — |
 | Culata: objetivo final | CUL-E-02, revisión 1 de estudio | [culata-radios-estudio.step](estudio/culata-radios-estudio.step) | [culata-radios-estudio.f3d](estudio/culata-radios-estudio.f3d) |
 | Cigüeñal: entrada nominal de estudio | Preforma con reservas de cono y hombros | [preforma-ciguenal-reservas-axiales.step](estudio/preforma-ciguenal-reservas-axiales.step) | Sin F3D |
-| Cigüeñal: objetivo de fabricación | Original indicado por el usuario | [Ciguenal.step](Ciguenal.step) | Sin revisión de entrega derivada |
+| Cigüeñal: referencia de la ruta | Original con concesión CIG-5 en la ruta | [Ciguenal.step](Ciguenal.step) | Sin revisión de entrega derivada |
+
+PF-CUL-02 se conserva como antecedente en
+[STEP](estudio/preforma-culata-estudio.step) y [F3D](estudio/preforma-culata-estudio.f3d).
 
 La preforma anterior [preforma-ciguenal-estudio.step](estudio/preforma-ciguenal-estudio.step)
 se conserva como entrada reproducible de la variante con reservas axiales.
@@ -54,9 +57,8 @@ radios-culata-fusion.json (`data/definicion-piezas/resultados/radios-culata-fusi
 
 ## Originales y entrega de culata
 
-Los STEP de la raíz respaldan las mediciones iniciales y de emplazamiento;
-[Ciguenal.step](Ciguenal.step) es también el único objetivo de fabricación
-vigente para el cigüeñal. En [entrega/](entrega/) se conserva únicamente la
+Los STEP de la raíz respaldan las mediciones iniciales y de emplazamiento.
+En [entrega/](entrega/) se conserva únicamente la
 revisión anterior de culata CUL-E-01
 ([culata-entrega.step](entrega/culata-entrega.step) y
 [culata-entrega.f3d](entrega/culata-entrega.f3d)), cuyo F3D sirvió de base para
@@ -106,7 +108,7 @@ originales de referencia, sin añadir familias al estudio de planta.
 Los CATProduct requieren sus componentes externos y no se presentan como
 ensamblajes autónomos completos.
 
-Para el cigüeñal se usa únicamente [Ciguenal.step](Ciguenal.step).
+Para las mediciones de la pieza de referencia se usa [Ciguenal.step](Ciguenal.step).
 
 ## Incorporación de las exportaciones iniciales
 
@@ -118,20 +120,19 @@ cigüeñal, generadas desde Autodesk Fusion según sus cabeceras:
 | [`Culata.step`](Culata.step) | Culata |
 | [`Ciguenal.step`](Ciguenal.step) | Cigüeñal |
 
-Se conservan como material inicial del caso. Su incorporación no supone que
-las geometrías estén validadas. Su uso como cuerpos finales en la recogida de
-emplazamiento se detalla a continuación; para el cigüeñal, además, constituye
-la única geometría de fabricación válida.
+Se conservan como material inicial del caso. Se usaron como geometrías finales
+de referencia en la recogida de emplazamiento, según la sección siguiente.
 
-El [criterio metodológico confirmado](../../docs/criterio-inicial-modelado-evaluacion.md#modelos-cad-de-culata-y-cigüeñal)
+El [criterio metodológico confirmado](../../docs/criterio-inicial-modelado-evaluacion.md#modelos-cad-de-culata-cigüeñal-y-tapa-de-culata)
 define su función en el estudio.
 
 ## Uso confirmado en la recogida de emplazamiento
 
-El 2026-10-13 el usuario confirma que representan las piezas finales y que
-se estudian solo los cuerpos «Culata» y «Ciguenal v1». Los componentes del
-ensamblaje de culata no se agregan como familias de fabricación. La decisión,
-materiales propuestos, medidas, métodos y límites se conservan en el
+El 2026-10-13 el usuario acotó esa recogida de datos a las piezas finales
+«Culata» y «Ciguenal v1». La tapa se incorporó después como familia de
+mecanizado, con su propia [ficha técnica](../../docs/definicion-tecnica-piezas.md#ficha-de-tapa-de-culata).
+La decisión inicial, los materiales propuestos, las medidas, los métodos y
+los límites se conservan en el
 [registro propietario del caso](../../TFG_Memoria/docs/emplazamiento-ahp-caso-datos.md#cad-de-referencia-y-contraste-de-materiales-bmwtoyota).
 
 Las envolventes por producto (`data/cad/envolventes-productos.json`) conservan las

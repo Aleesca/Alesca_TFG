@@ -310,11 +310,12 @@ Las acciones de resultados históricos no son órdenes de reanudar un solver.
 
 ## Preformas nominales
 
-Se adopta PF-CUL-02 (y posteriormente PF-CUL-J para los laterales). Es un
-sólido de entrada para el estudio del mecanizado, no plano de molde, machos
-ni suministro contratado. Las superficies que no se mecanizan conservan el
-nominal de referencia; esta idealización no demuestra salidas, llenado,
-fibra, integridad ni variación real de fundición. No se escala el cuerpo completo.
+La entrada nominal de culata es [PF-CUL-J](#definición-lateral-adoptada-para-la-culata).
+Deriva de PF-CUL-02 y conserva sus reservas salvo el cambio lateral indicado
+en esa sección. Ambas son geometrías de estudio. Las superficies que no se
+mecanizan conservan el nominal de referencia, sin escalar el cuerpo completo.
+Salidas, llenado, fibra,
+integridad y variación de fundición requieren comprobaciones de suministro.
 
 | Zona | Entrada nominal elegida | Reserva o transformación |
 | --- | --- | --- |
@@ -324,8 +325,6 @@ fibra, integridad ni variación real de fundición. No se escala el cuerpo compl
 | Culata, asientos | Cámaras Ø30/34 de la referencia | Cajas Ø31/35 y fondos modelados. La reserva radial de 0,5 mm es la semidiferencia de esos diámetros de estudio; las cámaras no se desplazan en la preforma |
 | Culata, distribución | Catorce superficies parciales Ø9 | Reserva radial de 1 mm hasta las catorce caras Ø11 |
 
-La entrada de CUL-01.3 es la
-[PF-CUL-J definida en suministro](diseno-fabricacion-estudio.md#definición-lateral-adoptada-para-la-culata).
 Los balances siguientes de PF-CUL-02 conservan su alcance histórico.
 
 Fusion comprueba un sólido por preforma, contención completa de la entrega
@@ -611,10 +610,17 @@ de pieza conforme. La geometría CAD nominal no sustituye la metrología.
 | Cierres y laterales | Cierres: planitud 0,03 y perfil respecto de A 0,05 mm; laterales: planitud 0,05, error de posición ±0,10 mm y Ra ≤1,6 µm | Comprobar relación entre referencias antes de invertir o terminar el lateral opuesto; aplicar la cuota de incertidumbre del criterio de laterales |
 | Distribución | Perfil total 0,03 mm de las catorce caras parciales | Medir cada superficie respecto del sistema; no aceptar un alojamiento completo sin cierres |
 | Guías y cajas | Ø6,000–6,010; Ø31,000–31,020; Ø35,000–35,020 mm; coaxialidad diametral 0,030; fondo ±0,03 mm; Ra ≤0,8 µm | Medición dimensional, eje y fondo anular antes de desbarbado y lavado |
-| Tapa, junta y taladros | Junta: planitud global 0,05 mm, posición nominal N·x = 82,141 mm (±0,10 mm), Ra ≤ 1,6 µm; taladros: Ø10,000–10,090 mm (H11, ISO 286-2 +0,090/0,000), posición Ø0,20 mm respecto a A\|B\|C, Ra ≤ 3,2 µm; aristas [−0,2; 0,0] mm (ISO 13715); residuo ≤ 3,0 mg/tapa (ISO 16232), metálicas < 100 µm, no metálicas < 200 µm | Calibres pasa/no pasa Ø10 H11 en puesto, mármol y comparadores para planitud, rugosímetro en junta, inspección visual 100 % de aristas y limpieza visible; auditoría metrológica CMM (cada 20 piezas) y gravimétrica (cada 300 piezas) |
 | Limpieza final | Residuo extraíble ≤5 mg/culata y ≤3 mg/tapa; ninguna partícula metálica ≥100 µm ni otra ≥200 µm | Extracción y medida, blanco ≤10 %, recuperación ≥90 % y decaimiento ≤10 %, elegidos como criterios de estudio. Secado y películas requieren comprobación separada |
 
-El Ra ≤0,8 µm queda en el plano inferior de culata y en guías y cajas. Para los dos laterales de gases se aplica Ra ≤1,6 µm con cuota U ≤0,2 µm: el usuario confirmó el criterio ya registrado al resolver la discrepancia entre este texto y los datos. En la tapa de culata, el plano de junta mecanizado con fresa R245 recibe Ra ≤1,6 µm (U ≤0,2 µm) para garantizar el cierre estanco con la junta elastomérica, y los siete taladros mandrinados con CoroBore 824 XS reciben Ra ≤3,2 µm (U ≤0,3 µm). Son hipótesis funcionales de estudio para definir acabado e inspección en puesto; se contrastarán físicamente si se dispone de especificación OEM. Los criterios y reglas de aceptación (`data/fabricacion/estudio-fabricacion.json`) aplican banda de guarda a todos los límites: en el plano de junta se exige `medida + U ≤ 0,05 mm` en planitud y `medida + U ≤ 1,6 µm` en Ra; en los taladros, `10,000 + U ≤ diámetro ≤ 10,090 − U` mm con U ≤ 0,005 mm y posición `medida + U ≤ 0,20 mm` con U ≤ 0,02 mm. Las aristas de las 14 bocas y el contorno de junta se desbarban en intervalo [−0,20; 0,0] mm conforme a UNE-EN ISO 13715:2019, asegurando bordes sin filo cortante ni desprendimiento de virutas hacia el tren de válvulas. Para la limpieza acuosa se adopta una masa residual extraíble ≤3,0 mg/tapa (conforme a ISO 16232). Cierres, distribución y taladros de culata no reciben un Ra de familia: la tabla no se lo asigna, y copiar el de otra zona lo convertiría en objetivo.
+El Ra ≤0,8 µm queda en el plano inferior de culata y en guías y cajas. Para los
+dos laterales de gases se aplica Ra ≤1,6 µm con cuota U ≤0,2 µm, según el
+criterio confirmado por el usuario. Cierres, distribución y taladros de culata
+conservan sus propios criterios.
+
+La [ficha de tapa](definicion-tecnica-piezas.md#cobertura-de-las-143-caras-ligamentos-y-requisitos-completos-de-la-tapa)
+reúne tolerancias, cuotas de incertidumbre y banda de guarda. La
+[ruta de tapa](rutas-fabricacion.md#controles-de-parada-cuarentena-y-flujo-de-calidad-de-la-tapa-pc-tap-1-a-pc-tap-5)
+describe la inspección y las auditorías de proceso.
 
 ## Suministro nominal y recepción
 
@@ -650,7 +656,7 @@ cualificación física pertenecen a la implantación industrial, fuera del TFG.
 
 | Preforma | Requisito del caso | Condición que aún debe demostrar el suministro |
 | --- | --- | --- |
-| PF-CUL-02 | AlSi7MgCu0.5 T5, fundición por gravedad. Se concreta como hipótesis coquilla metálica con machos. | Composición certificable y correspondencia EN; ciclo T5 y propiedades sobre zonas representativas de la pieza. No se adopta T6 ni se trasladan sus propiedades. |
+| Culata (PF-CUL-J) | AlSi7MgCu0.5 T5, fundición por gravedad. Se concreta como hipótesis coquilla metálica con machos. | Composición certificable y correspondencia EN; ciclo T5 y propiedades sobre zonas representativas de la pieza. No se adopta T6 ni se trasladan sus propiedades. |
 
 La [definición de materiales](definicion-tecnica-piezas.md#correspondencia-de-la-aleación-de-culata-y-condición-t5)
 conserva las equivalencias candidatas y la alternativa T6 sin aprobar. La
@@ -794,11 +800,13 @@ Planos de proveedor, capacidad de herramienta y cualificación física no se
 presentan como obtenidos. La recepción exige demostrar sus métodos y su U.
 
 Los diseños guardados están identificados en la [base CAD](../data/cad/README.md).
-El código utilizado para construirlos se conserva en el historial de Git, no
-en el conjunto de trabajo. Los cálculos con las mediciones guardadas se ejecutan:
+El código histórico que los construyó se conserva en Git. El cálculo siguiente
+usa las mediciones guardadas y publica `estudio-fabricacion-calculos.json` en
+SQLite. Su comprobación de huellas conserva como históricos los scripts de
+Fusion retirados.
 
 ```powershell
-& scripts/uv.ps1 run --locked python scripts/calcular_estudio_fabricacion.py
+.\scripts\uv.ps1 run --locked python scripts/calcular_estudio_fabricacion.py
 ```
 
 Las mediciones de CUL-E-02 se conservan en

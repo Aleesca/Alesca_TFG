@@ -140,8 +140,8 @@ La partición de las 817 caras de `CUL-E-02` está en `data/definicion-piezas/re
 | CIG-2 | Cuatro muñequillas Ø60 mm: F163, F147, F125 y F103. Extensión axial 38,0 mm; paso 114,0 mm; excentricidad 44,0 mm. Disposición +Z, −Z, −Z, +Z en X creciente. | Articulación con las bielas. La carrera cinemática derivada es **88,0 mm**, s = 2e. No determina cargas, régimen o prestaciones. Faltan cojinetes y holgura lateral; los acuerdos y los criterios de estudio se detallan abajo. |
 | CIG-3 | Brida F003 Ø152 mm, espesor 16,7 mm; diez agujeros Ø10 mm sobre circunferencia Ø119 mm; cara extrema F002. | Unión al elemento que recibe el par. No acredita rosca, centrado o compatibilidad con una unión comercial. |
 | CIG-4 | Extremo F069 Ø32 mm, extensión cilíndrica 146,0 mm. | Accionamiento/accesorios: faltan elementos conjugados, ajustes y detalles de transmisión de par. |
-| CIG-5 | Doce caras cilíndricas Ø5 mm agrupadas con transiciones tóricas y NURBS en **cuatro conjuntos conexos de paredes**, con dos bocas sobre apoyos/muñequillas en cada conjunto. | Geometría de comunicación entre las parejas de superficies indicadas abajo. No son doce taladros independientes ni se ha validado una ruta de taladrado, capacidad de lubricación o caudal. |
-| CIG-6 | Brazos, masas de compensación y transiciones entre diámetros. | Esfuerzos y compensación de masas: faltan análisis de fatiga y zonas autorizadas de corrección de desequilibrio. |
+| CIG-5 | Doce caras cilíndricas Ø5 mm agrupadas con transiciones tóricas y NURBS en **cuatro conjuntos conexos de paredes**, con dos bocas sobre apoyos/muñequillas en cada conjunto. | El STEP original representa cuatro comunicaciones. El estudio de fabricación aplica la [concesión de cuatro taladros rectos](#concesión-geométrica-aprobada-para-fabricación-cig-5). Quedan por validar el proceso y la lubricación. |
+| CIG-6 | Brazos, masas de compensación y transiciones entre diámetros. | Se autoriza la corrección puntual en los ocho arcos exteriores Ø160 mm indicados en la [cobertura de caras](#cobertura-completa-de-las-176-caras-y-requisitos-extendidos-de-estudio). Falta el análisis de fatiga. |
 
 **Referencias descriptivas propuestas:** A = eje común de los cinco apoyos; B = cara F002, x = −656,70 mm; C = plano que contiene A y el eje de la muñequilla F163 en +Z. A expresa las excentricidades, B sitúa las cotas axiales y C fija la fase. El apoyo axial funcional y el sistema de referencias de inspección siguen pendientes. No se eligen sujeciones.
 
@@ -320,12 +320,8 @@ por `scripts/registrar_cobertura_requisitos_ciguenal.py`.
 | Entrega | [Tapa Culata.step](../data/cad/CAD%20-%20Piezas/Tapa%20Culata.step), un sólido. Medición de referencia (`data/fabricacion/tapa-culata-solido-2026-11-07.json`); sus índices solo valen para esa importación |
 | Material | EN 1706 AC-46000-D-F, aluminio inyectado a alta presión en estado F. Densidad nominal 2,75 kg/dm³, volumen de entrega 2.029,3344 cm³ y masa nominal aproximada 5,5807 kg |
 | Entrada | [Preforma de tapa](../data/cad/estudio/preforma-tapa-culata-estudio.step): 1,5 mm de reserva en las caras mecanizadas (`2.102,6329 cm³`, `5,7822 kg`, arranque `3,486 %`). Medición de preforma (`data/fabricacion/tapa-culata-preforma-2026-11-07.json`), con entrega contenida |
-| Mecanizado de junta | Nueve caras coplanarias de unión con culata; su normal es (0; sen 8°; cos 8°). Cota mecanizada N·x = 82,141 mm (sobreespesor 1,5 mm retirado). Tolerancia de planitud global ≤ 0,05 mm y posición nominal ±0,10 mm respecto a apoyos A |
-| Fijaciones | Siete taladros pasantes de entrada Ø7 terminados a Ø10 H11 (+0,090 / 0,000 mm según ISO 286-2:2010 en tramo >6..10 mm), profundidad de corte 12,5 mm (11,5 mm de pieza más 0,5 mm de entrada y 0,5 mm de salida; 10,0 mm acabados). Tolerancia geométrica de localización Ø0,20 mm respecto a A\|B\|C |
-| Textura y rugosidad | Plano de junta mecanizado con fresa R245: Ra ≤ 1,6 µm (U ≤ 0,2 µm). Paredes de los siete taladros mandrinados con CoroBore 824 XS: Ra ≤ 3,2 µm (U ≤ 0,3 µm) |
-| Aristas y desbarbado | Matado de bordes según UNE-EN ISO 13715:2019 en intervalo [−0,20; 0,0] mm, sin rebaba cortante, viruta adherida ni redondeo destructivo de las caras de junta |
-| Limpieza final | Residuo particulado extraíble según ISO 16232: masa total ≤ 3,0 mg/tapa (U ≤ 0,3 mg); ninguna partícula metálica ≥ 100 µm ni no metálica ≥ 200 µm |
-| Control y liberación | 100 % en línea: calibres pasa/no pasa Ø10 H11, mármol/comparadores para planitud, rugosímetro en junta e inspección visual de aristas y secado. Auditoría CMM cada 20 piezas y gravimétrica cada 300 piezas |
+| Mecanizado de junta | Nueve caras coplanarias de unión con culata, con normal (0; sen 8°; cos 8°) y 1,5 mm de sobreespesor retirado |
+| Fijaciones | Siete taladros pasantes de entrada Ø7. La profundidad de corte es 12,5 mm (11,5 mm de pieza, 0,5 mm de entrada y 0,5 mm de salida). La longitud acabada es 10,0 mm |
 | Superficies conservadas | Diámetros Ø11, Ø160 y Ø180 y restantes paredes conservan la geometría de entrega en bruto HPDC, bajo tolerancias generales de fundición ISO 8062-3. No inferir funciones de bujía, aceite o sensor ni añadir ranuras o roscas |
 
 La ficha Raffmetal de AC-46000 (`data/fabricacion/fuentes/definicion-piezas/tapa-culata-raffmetal-2026-11-07.json`)
@@ -333,10 +329,10 @@ respalda la densidad nominal; no identifica esta pieza ni convierte propiedades
 informativas en garantías del suministro. El material genérico «Acero» y sus propiedades de importación no son la
 especificación del caso. La reserva es decisión geométrica del estudio;
 los ejemplos de ISO 8062-3 no asignan automáticamente un grado a esta tapa.
-Los requisitos dimensionales, geométricos, de rugosidad, aristas y limpieza arriba tabulados
-son decisiones funcionales del TFG para garantizar estanqueidad con la junta elastomérica,
-paso libre de tornillería sin acuñamiento y ausencia de contaminantes hacia la distribución;
-no se atribuyen tolerancias OEM inexistentes.
+Los [requisitos de aceptación](#cobertura-de-las-143-caras-ligamentos-y-requisitos-completos-de-la-tapa)
+son decisiones de estudio para comprobar la estanqueidad con la junta
+elastomérica, el paso libre de tornillería y la limpieza antes de liberar la tapa.
+Su validación funcional requeriría la especificación industrial de la pieza.
 La consulta normativa archivada (`data/fabricacion/fuentes/definicion-piezas/tapa-culata-aenor-2026-11-07.json`)
 conserva alcance, designación y límites, sin atribuirle a la norma la elección de pieza.
 La pieza de entrega es la que apoya en la culata; la reserva no forma parte
@@ -364,12 +360,13 @@ El inventario de requisitos y cuotas de incertidumbre `U` (`data/definicion-piez
 
 | Característica de la tapa | Criterio nominal de estudio | Cuota `U` | Control y norma de referencia |
 | --- | --- | ---: | --- |
-| Diámetro `7` taladros (`TAP-2`) | `Ø10 H11` (`[10,000; 10,090] mm`, ISO 286-2 tramo `>6..10 mm`) | `0,005 mm` | Calibre P/NP en puesto + CMM c/20 pz (`ISO 286-2`) |
+| Diámetro `7` taladros (`TAP-2`) | `Ø10 H11` (`[10,000; 10,090] mm`, ISO 286-2:2010 tramo `>6..10 mm`) | `0,005 mm` | Calibre P/NP en puesto + CMM c/20 pz |
 | Localización de taladros | `Ø0,20 mm` respecto a `A\|B\|C` | `0,020 mm` | Auditoría CMM c/20 pz (`ISO 1101 / ISO 5459`) |
 | Planitud global de junta (`TAP-1`) | `≤ 0,05 mm` sobre `9` caras coplanarias (incl. huella `JI1`) | `0,005 mm` | Mármol/comparadores `100 %` + CMM c/20 pz |
 | Cota de plano de junta | `N·x = 82,141 ± 0,10 mm` respecto a `A` (espesor `10,00 ± 0,10 mm`) | `0,020 mm` | Galga/comparador respecto a `A` + CMM c/20 pz |
 | Rugosidad `Ra` junta / taladros | Junta `≤ 1,6 µm`; taladros `≤ 3,2 µm` (validar BUE en `1125`) | `0,2 / 0,3 µm` | Rugosímetro (`UNE-EN ISO 21920-1/-2/-3:2023`) |
-| Matado de aristas (`14` bocas y junta) | `[−0,20; 0,0] mm` sin rebaba desprendible ni rayado | `0,050 mm` | Visual `100 %` (`UNE-EN ISO 13715:2019`) |
+| Matado de aristas (`14` bocas y junta) | `[−0,20; 0,0] mm` sin rebaba cortante o desprendible, viruta adherida, rayado ni redondeo destructivo de las caras de junta | `0,050 mm` | Visual `100 %` (`UNE-EN ISO 13715:2019`) |
+| Limpieza final | Masa extraíble `≤ 3,0 mg/tapa`, partículas metálicas `< 100 µm` y no metálicas `< 200 µm` | `0,3 mg` para masa extraíble | Inspección visual de limpieza y secado por pieza y auditoría gravimétrica c/300 pz (`ISO 16232`) |
 | Limpieza técnica | Residuo `≤ 3,0 mg/tapa`; metálicas `< 100 µm`, no met. `< 200 µm` | `0,3 mg / 10 µm` | Gravimetría/granulometría c/300 pz (`ISO 16232:2018`) |
 | `127` superficies HPDC conservadas | `DCTG 9 = 3,6 mm` (`>400..630 mm`), `GCTG 3 = 0,9 mm`, pared `DCTG 10 = 2,2 mm` | — | Control de recepción de lote (`UNE-EN ISO 8062-3:2023`) |
 
